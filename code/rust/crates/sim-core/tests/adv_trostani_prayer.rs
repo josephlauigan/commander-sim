@@ -398,7 +398,7 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     }
     let cache: Value =
         serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap();
-    for (heading, ty, count) in [("Enchantments", "Enchantment", 13), ("Instants", "Instant", 7)] {
+    for (heading, ty, count) in [("Enchantments", "Enchantment", 12), ("Instants", "Instant", 7)] {
         assert!(guide.contains(&format!("**{heading} ({count}).**")));
         assert_eq!(
             exported
@@ -459,16 +459,16 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         "Mondrak, Glory Dominus",
         "Ojer Taq, Deepest Foundation // Temple of Civilization",
         "Selvala, Heart of the Wilds",
-        "Master Chef",
         "Inspiring Leader",
     ] {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
     assert!(ownership["deck"]["captain_sisay"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some("Emiel the Blessed")));
-    for cut in ["Grand Abolisher", "Clever Concealment"] {
+    // 2026-12-24 (JD): Master Chef (a proxy) left for Conjurer's Closet (JD's copy)
+    for cut in ["Grand Abolisher", "Clever Concealment", "Master Chef"] {
         assert!(!proxy.iter().any(|v| v.as_str() == Some(cut)), "{cut} left the deck");
     }
-    for owned in ["Worldly Tutor", "Natural Order", "Reclamation Sage", "Wood Elves"] {
+    for owned in ["Worldly Tutor", "Natural Order", "Reclamation Sage", "Wood Elves", "Conjurer's Closet"] {
         assert!(
             ownership["deck"]["captain_sisay"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(owned)),
             "{owned} is have"

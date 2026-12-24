@@ -11,7 +11,7 @@
 # the goldfish's "Ready turn" and "Crude best case" count them: they are `pieces` rows that count READINESS ONLY, no
 # catalogue combo resolves them, and the simulator still plays the fair game (documents/engine-limits.md EM-L1, EM-L5, EM-L6).
 # 2026-12-20 (list change, not simulated): the new Emiel and doubler rows (Emiel the Blessed as a tutor target, the legendary
-# doublers Mondrak, Elspeth, Storm Slayer, Ojer Taq and Elesh Norn) are PROVISIONAL (unmeasured). Master Chef, Inspiring
+# doublers Mondrak, Elspeth, Storm Slayer, Ojer Taq and Elesh Norn) are PROVISIONAL (unmeasured). Inspiring
 # Leader, Selvala and Three Tree City have no row. Natural Order and Birthing Pod (Green Sun's Zenith left the list 2026-12-11)
 # find only creatures that are not devoid: Eyeless Watcher is devoid (colourless), so Natural Order cannot find it, and only
 # Worldly Tutor, Eladamri's Call and Birthing Pod can. (Genesis Hydra and Wildwood Scourge, which enter with X = 0 and die when

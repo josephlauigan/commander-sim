@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-21",
+  "fetched": "2026-12-24",
   "deck": "noctis",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "332cfad07965578ed9a9795474da612bc8ad901a5c445e50a05245f8b4b01c3b",
+  "request_sha256": "c5b0fa3bb6688aa4025a6e1235f36c80ae2b061ebd95c39239d22b4ef0fce518",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,7 +37,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 384785,
+      "popularity": 386289,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -68,7 +68,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 64207,
+      "popularity": 64338,
       "missing": [
         "Exquisite Blood"
       ]
@@ -97,9 +97,9 @@
       "requires": [],
       "prerequisites": "An opponent has a library size that is at least half their life total.",
       "mana": "{4}{B}{B}{B}",
-      "bracket": "O",
+      "bracket": "E",
       "legal": true,
-      "popularity": 55774,
+      "popularity": 56175,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -130,7 +130,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 52433,
+      "popularity": 52562,
       "missing": [
         "Bloodthirsty Conqueror"
       ]
@@ -159,7 +159,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39242,
+      "popularity": 39323,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -196,7 +196,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 28123,
+      "popularity": 28325,
       "missing": [
         "Sensei's Divining Top"
       ]
@@ -223,9 +223,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4}{U}{U}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 25367,
+      "popularity": 25517,
       "missing": [
         "Bruvac the Grandiloquent"
       ]
@@ -252,7 +252,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 23544,
+      "popularity": 23596,
       "missing": [
         "Mycosynth Lattice"
       ]
@@ -281,7 +281,7 @@
       "mana": "{6}{U}{U}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 20333,
+      "popularity": 20428,
       "missing": [
         "Riverchurn Monument"
       ]
@@ -310,7 +310,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 14062,
+      "popularity": 14130,
       "missing": [
         "Fraying Sanity"
       ]
@@ -337,7 +337,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10693,
+      "popularity": 10713,
       "missing": [
         "Felidar Guardian"
       ]
@@ -367,7 +367,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10284,
+      "popularity": 10319,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -394,9 +394,40 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8774,
+      "popularity": 8792,
       "missing": [
         "Stasis"
+      ]
+    },
+    {
+      "id": "2498-8192",
+      "cards": [
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Niv-Mizzet, Ghost Counsel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite lifegain triggers",
+        "Near-infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to draw a card.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 8570,
+      "missing": [
+        "Niv-Mizzet, Ghost Counsel"
       ]
     },
     {
@@ -423,40 +454,9 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 8479,
+      "popularity": 8481,
       "missing": [
         "Dramatic Reversal"
-      ]
-    },
-    {
-      "id": "2498-8192",
-      "cards": [
-        {
-          "name": "Niv-Mizzet, Ghost Counsel",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain triggers",
-        "Near-infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to draw a card.",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 8298,
-      "missing": [
-        "Niv-Mizzet, Ghost Counsel"
       ]
     },
     {
@@ -481,7 +481,7 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7874,
+      "popularity": 7889,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -510,9 +510,40 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 7136,
+      "popularity": 7144,
       "missing": [
         "Mindslaver"
+      ]
+    },
+    {
+      "id": "2498-4322",
+      "cards": [
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Griselbrand",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 8.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 6562,
+      "missing": [
+        "Griselbrand"
       ]
     },
     {
@@ -541,7 +572,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6262,
+      "popularity": 6297,
       "missing": [
         "Drogskol Reaver"
       ]
@@ -572,40 +603,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5907,
+      "popularity": 5937,
       "missing": [
         "Lich's Mastery"
-      ]
-    },
-    {
-      "id": "2498-4322",
-      "cards": [
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Griselbrand",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is at least 8.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 5519,
-      "missing": [
-        "Griselbrand"
       ]
     },
     {
@@ -630,9 +630,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{14}{W}{W}{B}{B}",
-      "bracket": "C",
+      "bracket": "E",
       "legal": true,
-      "popularity": 4248,
+      "popularity": 4270,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -659,7 +659,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2427,
+      "popularity": 2442,
       "missing": [
         "Felidar Guardian"
       ]
@@ -688,9 +688,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{5}{U}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 1922,
+      "popularity": 1944,
       "missing": [
         "Marina Vendrell's Grimoire"
       ]
@@ -717,7 +717,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 736,
+      "popularity": 743,
       "missing": [
         "Ancestral Statue"
       ]
@@ -746,7 +746,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 454,
+      "popularity": 459,
       "missing": [
         "Lich"
       ]
@@ -779,7 +779,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 450,
+      "popularity": 452,
       "missing": [
         "Mirror-Mad Phantasm"
       ]
@@ -808,7 +808,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 373,
+      "popularity": 377,
       "missing": [
         "Nefarious Lich"
       ]
@@ -862,7 +862,7 @@
       "mana": "{3}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 194,
+      "popularity": 192,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -889,7 +889,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 188,
+      "popularity": 189,
       "missing": [
         "Wispweaver Angel"
       ]
@@ -920,7 +920,7 @@
       "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 180,
+      "popularity": 179,
       "missing": [
         "To Arms!"
       ]
@@ -980,7 +980,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 110,
+      "popularity": 109,
       "missing": [
         "Mirror-Mad Phantasm"
       ]
@@ -1009,7 +1009,7 @@
       "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 80,
+      "popularity": 79,
       "missing": [
         "Rustler Rampage"
       ]
@@ -1151,7 +1151,7 @@
       "requires": [],
       "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
       "mana": "{4}{W/U}{W/U}",
-      "bracket": "S",
+      "bracket": "O",
       "legal": true,
       "popularity": 21,
       "missing": [
@@ -1183,7 +1183,7 @@
       "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 18,
+      "popularity": 17,
       "missing": [
         "Call to Glory"
       ]

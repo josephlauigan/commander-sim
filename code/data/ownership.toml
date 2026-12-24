@@ -254,6 +254,7 @@ missing = []
 
 
 [deck.noctis]
+# 2026-12-23 (JD: "i own archmage"; list change only, not simulated by the engine): Sauron, the Necromancer (`have`) out, no spare record, for Archmage of Runes (`have`: JD's copy, printing fdn 450).
 # 2026-12-21 (JD, his tagged list): Choked Estuary and Fetid Pools (`proxy`) out for Watery Grave and Morphic Pool (`proxy`, back); Arcane Sanctum is his copy (`have`, brc 173).
 # 2026-12-21 (JD): Adarkar Wastes (`proxy`) out for Port Town (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Polluted Delta => Swamp, Scalding Tarn => Plains, Hallowed Fountain => Adarkar Wastes, Watery Grave => Choked Estuary, Raffine's Tower => Arcane Sanctum, Morphic Pool => Fetid Pools. The six outgoing lands were `proxy` and leave no spare record (Morphic Pool and Raffine's Tower stay `proxy` in other decks). The four incoming nonbasics are `proxy`, PROVISIONAL (JD has not said whether JD owns them; no printing lines); basics are never listed.
@@ -275,6 +276,7 @@ have = [
   "Arcane Denial",
   "Arcane Sanctum",
   { card = "Arcane Signet", copies = 4 },
+  "Archmage of Runes",
   "Baleful Strix",
   "Barrin, Master Wizard",
   { card = "Bitter Triumph", copies = 3 },
@@ -322,7 +324,6 @@ have = [
   "Prairie Stream",
   "Rewrite Regrets",
   "Sai, Master Thopterist",
-  "Sauron, the Necromancer",
   { card = "Skullclamp", copies = 2 },
   "Smothering Tithe",
   "Snapcaster Mage",
@@ -360,6 +361,7 @@ missing = []
 # 2026-12-13 (JD): Orcish Bowmasters, Overlord of the Balemurk, Force of Negation (all `proxy` here; they leave the deck, no spare record; JD's real Bowmasters is `have` in the Noctis deck and is not touched) and Teleportation Circle (`have`: his copy; it leaves the deck with no home in any deck and there is no spares file) out for Beseech the Mirror, Clutch of the Undercity, Perplex and Dimir House Guard (all `proxy`, PROVISIONAL: JD has not said whether he owns them, move each to `have` if he does; no printing lines yet). Beseech the Mirror was `proxy` in the Emet-Selch and Thraximundar decks earlier and is in no deck now. Mana Confluence and Diabolic Intent stay. JD's choice after the Opus paper consults, list change only, not simulated.
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 [deck.tymna_esior]
+# 2026-12-24 (JD: JD has the card; list change only, not simulated): Idyllic Tutor (`proxy`) out for The Wind Crystal (`have`: JD's copy, no printing line yet). Proxy 21 => 20.
 # 2026-12-21 (JD, list change only, not simulated): Mana Vault (`proxy`) out for Abeyance (`have`: JD owns it; no printing line yet). Mana Vault leaves no spare record and its printing line goes. Proxy 22 => 21, have 72 => 73.
 # 2026-12-21 (JD, steal-and-exile package, three for three; list change only, not simulated): Teferi, Time Raveler, Overlord of the Mistmoors and Vault of Champions (all `proxy`) leave with no spare record (their printing lines go too); Treachery, Control Magic and City of Shadows are `have` (JD: "I will own them": Getting counts as `have`; no printing lines yet). Proxy 25 => 22, have 69 => 72.
 # 2026-12-21 (JD): JD owns Trouble in Pairs: `proxy` => `have` (no printing line, JD's choice).
@@ -440,6 +442,7 @@ have = [
   "The Eldest Reborn",
   "The Queen of Dale",
   "The Restoration of Eiganjo // Architect of Restoration",
+  "The Wind Crystal",
   "Three Blind Mice",
   "Treachery",
   "Trouble in Pairs",
@@ -457,7 +460,6 @@ proxy = [
   "Enlightened Tutor",
   "Flooded Strand",
   "Hall of Heliod's Generosity",
-  "Idyllic Tutor",
   "Imperial Seal",
   "Ishgard, the Holy See // Faith & Grief",
   "Marsh Flats",
@@ -570,6 +572,7 @@ missing = []
 
 
 [deck.lurrus]
+# 2026-12-24 (JD: JD has both cards; list change only, not simulated): Tithing Blade (`proxy`) and Conjurer's Closet (`have`; JD's copy moves to the Captain Sisay deck) out for Liliana, Dreadhorde General and Volrath the Fallen (`have`: JD's copies, no printing lines yet). Proxy 18 => 17.
 # 2026-12-21 (JD): Shineshadow Snarl (`proxy`, PROVISIONAL) out for Concealed Courtyard (`proxy`: back in the list, JD keeps it over the Snarl; printing sld 1372 as on main).
 # 2026-12-21 (JD): Fetid Heath (`proxy`) out for Ash Barrens (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD): Concealed Courtyard and Silent Clearing (`proxy`) out for Temple of Silence and Vivid Meadow (`have`: JD's copies, no printing lines yet).
@@ -615,7 +618,6 @@ have = [
   "Chainer's Edict",
   "Chrome Companion",
   { card = "Command Tower", copies = 6 },
-  "Conjurer's Closet",
   "Dark Matter Manipulator",
   "Diabolic Edict",
   { card = "Feed the Swarm", copies = 3 },
@@ -630,6 +632,7 @@ have = [
   "Liliana of the Veil",
   "Liliana the Repentant",
   "Liliana's Triumph",
+  "Liliana, Dreadhorde General",
   "Lotho, Corrupt Shirriff",
   "Lurrus of the Dream-Den",
   "Marionette Apprentice",
@@ -663,6 +666,7 @@ have = [
   "Varragoth, Bloodsky Sire",
   "Victimize",
   "Vivid Meadow",
+  "Volrath the Fallen",
   "Warren Soultrader",
   "Woe Strider",
   "Animate Dead",
@@ -684,7 +688,6 @@ proxy = [
   "Skullclamp",
   "Swords to Plowshares",
   "Takenuma, Abandoned Mire",
-  "Tithing Blade // Consuming Sepulcher",
   "Urborg, Tomb of Yawgmoth",
   "Vindicate",
 ]
@@ -790,6 +793,7 @@ missing = []
 
 
 [deck.captain_sisay]
+# 2026-12-24 (JD, list change only, not simulated): Master Chef (`proxy`) out for Conjurer's Closet (`have`: JD's copy, moved from the Lurrus deck with its printing inr 321). Proxy 20 => 19.
 # 2026-12-21 (JD): Gavony Township (`proxy`) out for Karn's Bastion (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Temple Garden => Canopy Vista. Temple Garden was `proxy` and leaves no spare record. Canopy Vista is `proxy`, PROVISIONAL (JD has not said whether JD owns it; no printing line). Evolving Wilds and Fabled Passage (JD's own copies, landfall fuel) stay.
 # 2026-12-20 (JD, list change only, not simulated): the Captain Sisay deck (key `captain_sisay`, was `emiel`): nine pairs. Captain Sisay becomes the commander and Emiel the Blessed (`have`) moves into the 99 in place of Grand Abolisher (`proxy`; it stays `have` in `[deck.tymna_esior]` and `proxy` in `[deck.arzakon]`, so no spare record). Emergence Zone and Clever Concealment (`proxy`) and Wildwood Scourge, Genesis Hydra, Hardbristle Bandit, Topiary Lecturer and Wall of Omens (the last five `have`: his copies; no deck has them now and there is no spares file, so they leave the records, printing lines removed) are out for Three Tree City, Elspeth, Storm Slayer, Mondrak, Glory Dominus, Ojer Taq, Deepest Foundation // Temple of Civilization, Selvala, Heart of the Wilds, Master Chef and Inspiring Leader. JD: every incoming card is a proxy (his word, not provisional): Captain Sisay, Mondrak, Elspeth, Storm Slayer, Ojer Taq, Master Chef, Inspiring Leader, Selvala and Three Tree City are `proxy`, with no printing lines. Emiel the Blessed stays `have` (printing 2x2 338).
@@ -812,6 +816,7 @@ have = [
   "Castle Ardenvale",
   { card = "Command Tower", copies = 6 },
   "Conclave Mentor",
+  "Conjurer's Closet",
   "Craterhoof Behemoth",
   "Darksteel Mutation",
   "Delighted Halfling",
@@ -873,7 +878,6 @@ proxy = [
   "Finale of Devastation",
   "Fyndhorn Elves",
   "Inspiring Leader",
-  "Master Chef",
   "Mirri, Weatherlight Duelist",
   "Mondrak, Glory Dominus",
   "Ojer Taq, Deepest Foundation // Temple of Civilization",

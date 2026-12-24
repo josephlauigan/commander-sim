@@ -15,6 +15,17 @@ Not measured for the current list (no sim has run on it; see Tested). Nothing he
 
 ## Tested
 
+### Master Chef => Conjurer's Closet (2026-12-24): NOT simulated
+- **Why:** JD asked to move JD's Closet from the Lurrus deck; blink is part of this deck's plan. The cut is a proxy.
+- **Job lost:** a +1/+1 counter on each creature that enters, only while Sisay is on the battlefield (Cathars' Crusade and Emiel still give counters); one of 15 legendary targets.
+- **Job gained:** a free blink at each of our end steps (Eternal Witness, Avenger of Zendikar, Wood Elves, Reclamation Sage, the Watcher or the Predator). Once a turn, so no new loop; not legendary, so Sisay does not find it.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** repeatable blinks 2 => 3 (23% => 33%; Emiel, the harnessed Mind Stone, the Closet). A consistency gain.
+- **Counts:** mana value 3 => 5; enchantments 13 => 12, artifacts 4 => 5; creatures 34, lands 34, Game Changers (3) unchanged.
+- **Checks:** Conjurer's Closet is Commander-legal, colourless, not a Game Changer; Master Chef was in the `captain_sisay` list on origin/main (59c188f9f). Commander Spellbook was not refetched.
+- **Ownership:** Closet `have` (printing inr 321, from the Lurrus deck); Master Chef was `proxy`. Proxies 20 => 19.
+- **Engine facts (after the verdict):** the Closet is Full; Master Chef was Unmodeled. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Conjurer's Closet, Master Chef, Mirri, Inspiring Leader and Privileged Position (data 2026-12-23, roles rules-only).
+
 ### Gavony Township => Karn's Bastion (2026-12-21): NOT simulated
 - **Why:** JD owns Karn's Bastion; Gavony Township was a proxy (about $4.52). JD wants the Bracket 3 decks close to proxy-free.
 - **Out => In (land for land):** Gavony Township ({2}{G}{W}, {T}: a +1/+1 counter on each creature you control) => Karn's Bastion ({4}, {T}: proliferate). Both tap for {C}.

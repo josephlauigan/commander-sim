@@ -3,6 +3,7 @@
 1 Arcane Denial (all) 22a
 1 Arcane Sanctum (brc) 173
 1 Arcane Signet (msc) 191
+1 Archmage of Runes (fdn) 450
 1 Baleful Strix (blc) 86
 1 Barrin, Master Wizard (usg) 63
 1 Bitter Triumph (soa) 26
@@ -59,7 +60,6 @@
 1 Prairie Stream (msc) 257
 1 Rewrite Regrets (fra) 62
 1 Sai, Master Thopterist (m19) 69
-1 Sauron, the Necromancer (ltr) 310
 1 Sheoldred, the Apocalypse (dmu) 436
 1 Skullclamp (sld) 1663
 1 Smothering Tithe (p22) 5
