@@ -1241,7 +1241,7 @@ pub fn sheoldred_card(g: &Game, m: PermId) -> bool {
 }
 
 // ------------------------------------------------------------------ Tome of Legends and Diary of Dreams
-fn pages(g: &Game, m: PermId) -> i32 {
+pub(crate) fn pages(g: &Game, m: PermId) -> i32 {
     g.perm(m).data.int(DataKey::Counters) as i32
 }
 

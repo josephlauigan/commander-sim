@@ -124,6 +124,11 @@ fn creature_targets(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
         .collect()
 }
 
+/// is there a counter on one of p's lands to move, and a creature to take it? (without one no card is drawn)
+pub(crate) fn can_move(g: &Game, p: PlayerId, src: PermId) -> bool {
+    !loaded(g, p, src).is_empty() && !creature_targets(g, p, src).is_empty()
+}
+
 /// {3}: a person may use it at any time, on any land (the ability needs no counter on it: it then moves none); the AI
 /// uses it at an opponent's end step with a loaded land and the mana to spare
 fn mine_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {

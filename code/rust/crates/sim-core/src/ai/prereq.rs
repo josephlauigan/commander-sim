@@ -164,15 +164,18 @@ const DRAWS: &[(&str, &str, bool, Needs)] = {
         ("Azami, Lady of Scrolls", "", false, Nothing),
         ("Ayara, First of Locthwain", "", true, Creatures(1)),
         ("Bag of Holding", "2", true, Nothing),
+        ("Black Panther, Wakandan King", "3", false, Nothing),
         ("Biomechan Engineer", "8", false, Nothing),
         ("Bonders' Enclave", "3", true, Nothing),
         ("Carnage Altar", "3", false, Creatures(1)),
         ("Castle Locthwain", "1BB", true, Nothing),
         ("Collector's Vault", "2", true, Nothing),
+        ("Commissar Severina Raine", "2", false, Creatures(1)),
         ("Commander's Sphere", "", false, Nothing),
+        ("Cryptbreaker", "", false, Nothing),
         ("Currency Converter", "2", true, Nothing),
         ("Desolate Lighthouse", "1UR", true, Nothing),
-        ("Diary of Dreams", "5", true, Nothing),
+        ("Diary of Dreams", "5", true, Nothing), // ({1} less for each page counter: `usable`)
         ("Dockside Chef", "1B", false, Nothing),
         ("Doctor Doom, Unrivaled", "", true, Nothing),
         ("Endbringer", "CC", true, Nothing),
@@ -199,7 +202,7 @@ const DRAWS: &[(&str, &str, bool, Needs)] = {
         ("Sensei's Divining Top", "", true, Nothing),
         ("Shorikai, Genesis Engine", "1", true, Nothing),
         ("Silent Clearing", "1", true, Nothing),
-        ("Skullport Merchant", "1B", false, Creatures(1)),
+        ("Skullport Merchant", "1B", false, Nothing),
         ("Soul-Guide Lantern", "1", true, Nothing),
         ("Spectral Sailor", "3U", false, Nothing),
         ("Sphinx's Tutelage", "5U", false, Nothing),
@@ -217,7 +220,7 @@ const DRAWS: &[(&str, &str, bool, Needs)] = {
         ("Vampiric Rites", "1B", false, Creatures(1)),
         ("Vexing Bauble", "1", true, Nothing),
         ("Vohar, Vodalian Desecrator", "", true, Nothing),
-        ("War Room", "3", true, Life(2)),
+        ("War Room", "3", true, Nothing),
         ("Waterlogged Grove", "1", true, Nothing),
         ("Yawgmoth's Bargain", "", false, Life(1)),
         ("Yawgmoth, Thran Physician", "", false, Creatures(1)),
@@ -280,7 +283,10 @@ fn usable(g: &Game, p: PlayerId, name: &str, cost: &str, tap: bool, needs: Needs
                 && x.loyalty.unwrap_or(0) + d >= 0
         }
     };
-    let (generic, pips) = parse_cost(cost);
+    let (mut generic, pips) = parse_cost(cost);
+    if name == "Diary of Dreams" {
+        generic = generic.saturating_sub(crate::impls::sheoldred::pages(g, m).max(0) as u32);
+    }
     met && text_allows(g, p, name, m) && ((generic == 0 && pips.is_empty()) || can_pay(g, p, generic, &pips, false))
 }
 
@@ -299,6 +305,14 @@ fn text_allows(g: &Game, p: PlayerId, name: &str, src: PermId) -> bool {
         "Bonders' Enclave" => {
             pl.perms.iter().any(|&o| !g.perm(o).phased && g.is_creature(o) && crate::engine::values::epow(g, o) >= 4)
         }
+        "Black Panther, Wakandan King" => crate::impls::trostani_panther::can_move(g, p, src),
+        "Cryptbreaker" => crate::impls::gix_outlets::zombies(g, p).len() >= 3,
+        // "another creature or a Treasure"
+        "Skullport Merchant" => {
+            pl.treasures > 0 || pl.perms.iter().any(|&o| o != src && !g.perm(o).phased && g.is_creature(o))
+        }
+        // "pay life equal to the number of colors in your commanders' color identity"
+        "War Room" => pl.life > pl.ident.count() as i32,
         "Endless Atlas" => crate::impls::karn_engines::atlas_ready(g, p),
         "Idol of Oblivion" => pl.tok_made.0 == Some(g.turn_stamp()) && pl.tok_made.1 > 0,
         "Kaito, Bane of Nightmares" => g.opps(p).any(|q| crate::impls::yshtola::lost_this_turn(g, q) > 0),
