@@ -429,7 +429,9 @@ fn escape_fuel(g: &mut Game, p: PlayerId, skip: Option<CardId>) -> bool {
 /// nothing forbids the cast the step `act` begins with (Silence, Teferi, Drannith Magistrate and the like)
 fn act_castable(g: &Game, p: PlayerId, st: &LineState, act: &LineAct) -> bool {
     let next = match act {
-        LineAct::Breach => g.player(p).hand.iter().copied().find(|&x| g.db.get(x).tag(Tag::Breach)).map(|c| (c, "hand")),
+        LineAct::Breach => {
+            g.player(p).hand.iter().copied().find(|&x| g.db.get(x).tag(Tag::Breach)).map(|c| (c, "hand"))
+        }
         LineAct::Card(LED) if st.led_bf => None,
         LineAct::Card(name) => st.w(name).zip(g.db.id(name)).map(|(w, c)| (c, zone_sym(w))),
         LineAct::Setup => st.setup_hand.as_ref().map(|x| (x.0, "hand")),

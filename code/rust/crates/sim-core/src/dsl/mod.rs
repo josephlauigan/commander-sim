@@ -3284,7 +3284,8 @@ pub fn choose_on_push(
                 return Ok(Some(c));
             }
             let harmful = matches!(kind, "destroy" | "exile" | "bounce" | "tuck" | "damage" | "tap");
-            let mode: Vec<Effect> = c.modes.iter().flatten().filter_map(|&i| e.modes.get(i)).flatten().cloned().collect();
+            let mode: Vec<Effect> =
+                c.modes.iter().flatten().filter_map(|&i| e.modes.get(i)).flatten().cloned().collect();
             c.target = choose_spread(g, p, &mode, sel, harmful, &c, src);
         }
     } else {

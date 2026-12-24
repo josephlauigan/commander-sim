@@ -1260,11 +1260,7 @@ fn right_kind(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
 /// an instant or sorcery all of whose targets are permanents that are gone or illegal. `typed`: its one target was of
 /// the right kind as it was aimed, so it must still be
 fn fizzles(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx, typed: bool) -> bool {
-    if g.db.get(c).perm
-        || ctx.face.is_some()
-        || !ctx.faces.is_empty()
-        || !ctx.cards.is_empty()
-        || ctx.counter.is_some()
+    if g.db.get(c).perm || ctx.face.is_some() || !ctx.faces.is_empty() || !ctx.cards.is_empty() || ctx.counter.is_some()
     {
         return false;
     }
