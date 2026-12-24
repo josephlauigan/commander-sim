@@ -293,15 +293,14 @@ fn token_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let exc = (n == "Molten Duplication").then(|| CopyExc { add_types: Types::ARTIFACT, ..CopyExc::default() });
     if let Some(m) = crate::engine::zones::enter_copy_of(g, p, t, exc)?
         && g.perm(m).on_bf
+        && !lasting
     {
-        if !lasting {
-            let x = g.perm_mut(m);
-            x.sick = false; // haste
-            if n == "Heat Shimmer" {
-                x.temp = true; // exiled at the end step
-            } else {
-                x.data.set(DataKey::EotSac, Val::Bool(true)); // sacrificed at the end step
-            }
+        let x = g.perm_mut(m);
+        x.sick = false; // haste
+        if n == "Heat Shimmer" {
+            x.temp = true; // exiled at the end step
+        } else {
+            x.data.set(DataKey::EotSac, Val::Bool(true)); // sacrificed at the end step
         }
     }
     Ok("gy")
