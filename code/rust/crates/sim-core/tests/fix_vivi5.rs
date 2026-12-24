@@ -1666,3 +1666,21 @@ fn thrasios_leaves_the_ai_its_next_draw_and_a_person_any_card() {
         }
     }
 }
+
+/// a margin of play is kept only where an empty library loses: not with a Laboratory Maniac, nor with the draw step
+/// skipped, nor by a person
+#[test]
+fn a_margin_of_play_is_kept_only_while_there_is_a_draw_to_keep_cards_for() {
+    for (with, kept) in [(None, true), (Some("Laboratory Maniac"), false), (Some("Necropotence"), false)] {
+        let mut g = base("cloud");
+        if let Some(c) = with {
+            perm(&mut g, P, c);
+        }
+        g.player_mut(P).library.truncate(5);
+        assert!(guards::may_draw(&g, P, 1), "{with:?}: the card itself may be taken");
+        assert_eq!(guards::may_draw_keeping(&g, P, 1, 8), !kept, "{with:?}");
+        assert!(guards::may_draw_keeping(&g, P, 1, 5), "{with:?}: at the margin");
+        g.humans.add(P, Arc::new(Picks(std::sync::Mutex::new((vec![], vec![])))));
+        assert!(guards::may_draw_keeping(&g, P, 1, 8), "{with:?}: a person decides");
+    }
+}

@@ -726,6 +726,17 @@ pub fn may_draw(g: &Game, p: PlayerId, n: usize) -> bool {
             || left >= n.saturating_add(library_reserve(g, p)))
 }
 
+/// `may_draw` for a play of choice that also keeps a margin: below `keep` cards in the library the AI makes it only
+/// where an empty library is no loss to it (it cannot lose, or has no draw it cannot turn down)
+pub fn may_draw_keeping(g: &Game, p: PlayerId, n: usize, keep: usize) -> bool {
+    let left = g.player(p).library.len();
+    if left >= keep || is_human(g, p) {
+        may_draw(g, p, n)
+    } else {
+        !g.sizing && left >= n && library_reserve(g, p) == 0
+    }
+}
+
 /// the cards p's next upkeep and draw step take from its library, on a copy: everyone's hand is lands (nothing to
 /// answer with) and p's library is lands nothing is lost to
 fn next_draws(g: &Game, p: PlayerId) -> usize {

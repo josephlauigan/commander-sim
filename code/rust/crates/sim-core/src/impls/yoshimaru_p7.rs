@@ -290,7 +290,7 @@ fn takenuma_options(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -
     let lands = pl.lands.len() + pl.hand.iter().filter(|&&x| g.db.get(x).land).count();
     if post != Some(false)
         || lands < 6
-        || !crate::ai::guards::may_draw(g, p, 3)
+        || !crate::ai::guards::may_draw_keeping(g, p, 3, 4)
         || super::t6_stax::needle_stops(g, TAKENUMA)
         || !can_pay(g, p, cost, "B", false)
     {

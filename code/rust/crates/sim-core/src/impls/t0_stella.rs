@@ -1175,7 +1175,11 @@ const DOWSER: &str = "Leyline Dowser";
 /// {1}, {T}: mill a card; you may put an instant or sorcery card milled this way into your hand. Tap an untapped
 /// legendary creature you control: untap the Dowser.
 fn dowser_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if owner(g, src) != p || !can_tap(g, src) || !can_pay(g, p, 1, "", false) || !crate::ai::guards::may_draw(g, p, 1) {
+    if owner(g, src) != p
+        || !can_tap(g, src)
+        || !can_pay(g, p, 1, "", false)
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 12)
+    {
         return Ok(vec![]);
     }
     // a hole in the mana: at the end of an opponent's turn, or after combat on your own with the mana to spare
@@ -1191,10 +1195,7 @@ fn dowser_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let mut done = false;
     for _ in 0..3 {
-        // (the margin of eight is a choice of the AI's play, kept only while an empty library loses)
-        let margin =
-            !crate::human::is_human(g, p) && crate::ai::guards::empty_is_loss(g, p) && g.player(p).library.len() < 8;
-        if !can_tap(g, src) || !can_pay(g, p, 1, "", false) || !crate::ai::guards::may_draw(g, p, 1) || margin {
+        if !can_tap(g, src) || !can_pay(g, p, 1, "", false) || !crate::ai::guards::may_draw_keeping(g, p, 1, 8) {
             break;
         }
         pay(g, p, 1, "", false)?;

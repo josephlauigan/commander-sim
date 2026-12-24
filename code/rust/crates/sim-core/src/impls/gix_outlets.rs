@@ -125,7 +125,11 @@ fn cryptbreaker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
         return Ok(o);
     }
     let pl = g.player(p);
-    if post != Some(false) && zombies(g, p).len() >= 3 && pl.life > 10 && crate::ai::guards::may_draw(g, p, 1) {
+    if post != Some(false)
+        && zombies(g, p).len() >= 3
+        && pl.life > 10
+        && crate::ai::guards::may_draw_keeping(g, p, 1, 6)
+    {
         let utility = if post.is_none() { 2.0 } else { 0.8 };
         o.push(ability(utility, "Cryptbreaker (tap three Zombies: draw a card)".into(), src, cryptbreaker_go, 0));
     }
@@ -266,7 +270,7 @@ fn copter_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Player
     if !atk.contains(&src) || g.perm(src).owner != p {
         return Ok(vec![]);
     }
-    if !crate::ai::guards::may_draw(g, p, 1) {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 6) {
         return Ok(vec![]);
     }
     let prompt = "Smuggler's Copter: draw a card, then discard a card?";

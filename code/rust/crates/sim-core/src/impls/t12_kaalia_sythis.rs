@@ -563,7 +563,7 @@ fn vilis_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Re
         let label = format!("Vilis: -1/-1 on {}", g.perm(t).name);
         return Ok(vec![ability(2.5 + pval(g, t) * 0.3, label, src, vilis_go, t.0 as i64)]);
     }
-    if g.player(p).life < 14 || !crate::ai::guards::may_draw(g, p, 2) {
+    if g.player(p).life < 14 || !crate::ai::guards::may_draw_keeping(g, p, 2, 10) {
         return Ok(vec![]);
     }
     let t = max_by(&theirs, |m| epow(g, m) as f64).unwrap_or(src);

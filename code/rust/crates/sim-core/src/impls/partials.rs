@@ -2504,7 +2504,7 @@ fn vault(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// (it will be discarded) or few lands, and negative for a library about to run out
 fn card_use(g: &Game, x: PlayerId) -> f64 {
     let pl = g.player(x);
-    if !crate::ai::guards::may_draw(g, x, 1) {
+    if !crate::ai::guards::may_draw_keeping(g, x, 1, 7) {
         return -2.0;
     }
     let base = match pl.hand.len() {
@@ -2526,7 +2526,7 @@ fn loran(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt
     if g.perm(src).owner != p || post.is_some() || g.perm(src).tapped || g.perm(src).sick {
         return Ok(vec![]);
     }
-    if !crate::ai::guards::may_draw(g, p, 1) || g.player(p).hand.len() >= 7 {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 8) || g.player(p).hand.len() >= 7 {
         return Ok(vec![]);
     }
     let os: Vec<PlayerId> =

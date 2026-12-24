@@ -668,8 +668,8 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
 pub fn loam_dredge(g: &mut Game, p: PlayerId) -> Res<bool> {
     let pl = g.player(p);
     let Some(c) = pl.gy.iter().copied().find(|&x| g.db.get(x).tag(Tag::Loam)) else { return Ok(false) };
-    // (dredging mills three: it needs three cards; the margin of play is kept only while an empty library loses)
-    let short = pl.library.len() < 3 || crate::ai::guards::empty_is_loss(g, p) && pl.library.len() < 25;
+    // (dredging mills three: it needs three cards; the margin of play is kept only where an empty library loses)
+    let short = pl.library.len() < 3 || pl.library.len() < 25 && crate::ai::guards::library_reserve(g, p) > 0;
     if short || pl.hand.iter().filter(|&&x| g.db.get(x).land).count() >= 2 {
         return Ok(false);
     }
@@ -700,13 +700,13 @@ pub fn more_lands(g: &mut Game, p: PlayerId) -> Res {
     let allowed = 1 + cardcode::extra_lands(g, p) + g.player(p).extra_land_now;
     let top_ok = cardcode::lands_from_top(g, p);
     let gy_ok = cardcode::lands_from_gy(g, p);
-    // optional land drops stop before they deck you (the margin of play only while an empty library loses)
+    // optional land drops stop before they deck you (the margin of play only where an empty library loses)
     let draws = landfall_draws(g, p) as usize;
     let safe = 12 + 4 * draws;
     while g.player(p).lands_played < allowed
         && !g.over
         && g.player(p).library.len() >= draws
-        && (!crate::ai::guards::empty_is_loss(g, p) || g.player(p).library.len() > safe)
+        && (g.player(p).library.len() > safe || crate::ai::guards::library_reserve(g, p) == 0)
     {
         let pl = g.player(p);
         if top_ok && pl.library.last().is_some_and(|&c| g.db.get(c).land) {

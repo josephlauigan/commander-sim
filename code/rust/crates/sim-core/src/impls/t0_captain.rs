@@ -877,7 +877,10 @@ fn tower_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
 
 /// {4},{T}: look at the top three cards; a Hero card may go to your hand, the rest to the bottom
 fn tower_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if g.perm(l).tapped || !crate::ai::guards::may_draw(g, p, 1) || !super::lands::can_pay_without(g, p, l, 4, "") {
+    if g.perm(l).tapped
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 3)
+        || !super::lands::can_pay_without(g, p, l, 4, "")
+    {
         return Ok(vec![]);
     }
     Ok(vec![opt(if post.is_none() { 1.1 } else { 0.5 }, "Avengers Tower digs for a Hero".into(), tower_go, l.0 as i64)])

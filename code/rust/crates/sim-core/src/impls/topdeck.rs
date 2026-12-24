@@ -94,7 +94,7 @@ pub fn put_back(g: &mut Game, p: PlayerId, n: usize, exclude: Option<CardId>) ->
 // ------------------------------------------------------------------ cantrips
 fn cantrip_prio(n: i32) -> impl Fn(&Game, PlayerId) -> i32 {
     // (Brainstorm takes three before it puts two back)
-    move |g, p| if crate::ai::guards::may_draw(g, p, 3) { n } else { 0 }
+    move |g, p| if crate::ai::guards::may_draw_keeping(g, p, 3, 11) { n } else { 0 }
 }
 
 fn prio_40(g: &Game, p: PlayerId, _c: CardId) -> i32 {

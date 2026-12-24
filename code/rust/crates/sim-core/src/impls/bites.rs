@@ -348,7 +348,7 @@ fn track_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 }
 
 fn track_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    if crate::ai::guards::may_draw(g, p, 1) { 32 } else { 0 }
+    if crate::ai::guards::may_draw_keeping(g, p, 1, 8) { 32 } else { 0 }
 }
 
 // ------------------------------------------------------------------ cost reductions
@@ -391,7 +391,7 @@ pub fn becomes_target(g: &mut Game, m: PermId, _by: PlayerId) -> Res {
     }
     let o = owner(g, m);
     if !g.player(o).library.is_empty()
-        && crate::ai::guards::may_draw(g, o, 1)
+        && crate::ai::guards::may_draw_keeping(g, o, 1, 3)
         && may_window(g, o, Some(m), "you may draw a card", Some(3.0))?
     {
         draw(g, o, 1, false)?;

@@ -3362,7 +3362,7 @@ static LILIANA: [WalkerAb; 3] = [
 // ---- Narset, Parter of Veils (Full: static: each opponent can't draw more than one card each turn (engine.draw,
 // tag narset); -2: the best noncreature, nonland card of the top four)
 fn narset_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
-    crate::ai::guards::may_draw(g, p, 1).then_some(2.5)
+    crate::ai::guards::may_draw_keeping(g, p, 1, 4).then_some(2.5)
 }
 
 /// common.narset_dig: -2: look at the top four; a noncreature, nonland card into your hand (the AI's best); the rest

@@ -134,7 +134,7 @@ fn freeze(g: &mut Game, p: PlayerId) -> Res<bool> {
 /// a mana spell for the next round: Manamorphose while the library can take its draws, else a ritual
 fn mana_round(g: &mut Game, p: PlayerId) -> Res<bool> {
     let draws = freeze_copies(g, p); // Manamorphose's copies: as many as Brain Freeze's
-    if crate::ai::guards::may_draw(g, p, draws) && escape(g, p, MANAMORPHOSE, Ctx::default())? {
+    if crate::ai::guards::may_draw_keeping(g, p, draws, draws + 3) && escape(g, p, MANAMORPHOSE, Ctx::default())? {
         return Ok(true);
     }
     for r in RITUALS {
@@ -237,7 +237,7 @@ fn ready_prismari(g: &Game, p: PlayerId) -> Ready {
     let (mm, bfz) = (mm_hand.or(in_gy(g, p, MANAMORPHOSE)), in_hand(g, p, BRAIN_FREEZE).or(in_gy(g, p, BRAIN_FREEZE)));
     let (Some(mm), Some(_)) = (mm, bfz) else { return no() };
     let from_gy = usize::from(mm_hand.is_none()) + usize::from(in_hand(g, p, BRAIN_FREEZE).is_none());
-    if fuel(g, p) < 3 * from_gy || crate::ai::guards::empty_is_loss(g, p) && g.player(p).library.len() < 12 {
+    if fuel(g, p) < 3 * from_gy || g.player(p).library.len() < 12 && crate::ai::guards::library_reserve(g, p) > 0 {
         // (Brain Freeze mills its caster for the escapes' fuel: a margin, kept only while an empty library loses)
         return no();
     }

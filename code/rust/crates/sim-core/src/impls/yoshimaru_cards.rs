@@ -86,7 +86,7 @@ fn minas_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Re
         || crate::human::is_human(g, p)
         || g.perm(l).tapped
         || !attacked_with_two(g, p)
-        || !crate::ai::guards::may_draw(g, p, 1)
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 4)
         || !super::lands::can_pay_without(g, p, l, 1, "W")
     {
         return Ok(vec![]);

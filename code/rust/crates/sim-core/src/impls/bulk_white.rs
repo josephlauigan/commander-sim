@@ -1003,7 +1003,7 @@ fn officer_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         || !live(g, src)
         || x.neutered
         || !can_pay(g, p, 3, "W", false)
-        || !crate::ai::guards::may_draw(g, p, 1)
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 4)
     {
         return Ok(vec![]);
     }

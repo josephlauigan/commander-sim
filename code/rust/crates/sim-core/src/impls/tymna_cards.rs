@@ -116,8 +116,7 @@ fn thrasios_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
 /// is the library too short for Thrasios's {4}? Never for a person who has a card to decide about; the AI leaves what
 /// its next draws need, and its plan keeps a margin of three cards, only while an empty library loses
 fn thrasios_short(g: &Game, p: PlayerId) -> bool {
-    !crate::ai::guards::may_draw(g, p, 1)
-        || !crate::human::is_human(g, p) && crate::ai::guards::empty_is_loss(g, p) && g.player(p).library.len() < 3
+    !crate::ai::guards::may_draw_keeping(g, p, 1, 3)
 }
 
 fn thrasios_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
@@ -1220,7 +1219,10 @@ fn prison_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let pl = g.player(p);
-    if pl.lands.len() < 6 || pl.hand.iter().any(|&c| g.db.get(c).land) || !crate::ai::guards::may_draw(g, p, 1) {
+    if pl.lands.len() < 6
+        || pl.hand.iter().any(|&c| g.db.get(c).land)
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 8)
+    {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -1598,7 +1600,7 @@ fn farmland_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     let pl = g.player(p);
     if post == Some(true)
         || !pl.hand.contains(&c)
-        || !crate::ai::guards::may_draw(g, p, 1)
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 8)
         || !can_pay(g, p, 2, "", false)
     {
         return Ok(vec![]);

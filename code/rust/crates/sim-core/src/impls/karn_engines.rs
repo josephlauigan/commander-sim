@@ -234,7 +234,7 @@ fn urzas_tome_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
     if owner(g, src) != p || !live(g, src) || g.perm(src).tapped || locked(g, src, p) {
         return Ok(out);
     }
-    if !crate::ai::guards::may_draw(g, p, 1) || !can_pay(g, p, 3, "", false) {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 9) || !can_pay(g, p, 3, "", false) {
         return Ok(out);
     }
     let hand = g.player(p).hand.len() as f64;
@@ -424,7 +424,7 @@ fn forge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         && !g.perm(src).tapped
         && !locked(g, src, p)
         && g.player(p).life > 8
-        && crate::ai::guards::may_draw(g, p, 1)
+        && crate::ai::guards::may_draw_keeping(g, p, 1, 13)
     {
         let pl = g.player(p);
         let in_hand = pl.hand.iter().filter(|&&c| g.db.get(c).land).count();
@@ -480,7 +480,8 @@ fn blueprints_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let total = total_mana(g, p, false);
     let hand = g.player(p).hand.len();
-    let pays = can_pay(g, p, 6, "", false) && crate::ai::guards::may_draw(g, p, 1) && (total >= 9 || hand <= 2);
+    let pays =
+        can_pay(g, p, 6, "", false) && crate::ai::guards::may_draw_keeping(g, p, 1, 13) && (total >= 9 || hand <= 2);
     g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
     if pays && pay(g, p, 6, "", false)? {
         crate::glog!(g, "    {} pays {{6}} for Urza's Blueprints' echo", pname(g, p));
@@ -833,7 +834,7 @@ fn atlas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
-        || !crate::ai::guards::may_draw(g, p, 1)
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 9)
     {
         return Ok(vec![]);
     }
@@ -1075,9 +1076,9 @@ pub fn infinite_mana(g: &Game, p: PlayerId) -> bool {
 /// win need no further draws.
 pub const SAFE_LIBRARY: usize = 3;
 
-/// The margin is a choice of play: it is kept only while an empty library loses (`guards::empty_is_loss`)
+/// The margin is a choice of play: it is kept only where an empty library loses (`guards::library_reserve`)
 fn staff_floor(g: &Game, p: PlayerId) -> usize {
-    if crate::ai::guards::empty_is_loss(g, p) { SAFE_LIBRARY } else { 0 }
+    if crate::ai::guards::library_reserve(g, p) > 0 { SAFE_LIBRARY } else { 0 }
 }
 
 /// Draw cards with Staff of Domination's loop until a Walking Ballista (the win) is in the hand or on the battlefield,

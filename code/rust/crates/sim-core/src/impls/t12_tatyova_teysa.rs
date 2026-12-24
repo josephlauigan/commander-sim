@@ -220,7 +220,7 @@ fn loot_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res
     if owner(g, src) != p || !live(g, src) || x.tapped || x.sick || !can_pay(g, p, 4, "GG", false) {
         return Ok(vec![]);
     }
-    if !crate::ai::guards::may_draw(g, p, 1) {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 10) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {

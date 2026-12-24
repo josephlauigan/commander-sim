@@ -308,7 +308,7 @@ fn teferi_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 
 /// -2: look at the top three cards, one into your hand, the rest on the bottom (the one the deck wants most)
 fn teferi_minus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
-    (g.perm(src).loyalty.unwrap_or(0) >= 4 && crate::ai::guards::may_draw(g, p, 1)).then_some(2.2)
+    (g.perm(src).loyalty.unwrap_or(0) >= 4 && crate::ai::guards::may_draw_keeping(g, p, 1, 3)).then_some(2.2)
 }
 
 fn teferi_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {

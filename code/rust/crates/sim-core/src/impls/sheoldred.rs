@@ -193,7 +193,7 @@ fn cost_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         }]);
     }
     let pl = g.player(p);
-    if pl.life <= 6 || !crate::ai::guards::may_draw(g, p, 2) {
+    if pl.life <= 6 || !crate::ai::guards::may_draw_keeping(g, p, 2, 6) {
         return Ok(vec![]);
     }
     let mut u = 3.2 + if pl.hand.len() <= 2 { 1.2 } else { 0.0 } - if pl.life < 12 { 1.0 } else { 0.0 };
@@ -384,7 +384,7 @@ fn plunderer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let target = if let Some(q) = drain_target(g, p, None, 1) {
         q // Sheoldred is out: an opponent draws and loses 3 in all
-    } else if g.player(p).life > 3 && crate::ai::guards::may_draw(g, p, 1) {
+    } else if g.player(p).life > 3 && crate::ai::guards::may_draw_keeping(g, p, 1, 3) {
         p
     } else if let Some(q) = min_by(&opps, |q| g.player(q).life as f64) {
         q
@@ -405,7 +405,7 @@ fn plunderer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 fn seymour_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let human = crate::human::is_human(g, p); // a person decides for themselves whether it is worth the life
     if p != owner(g, src)
-        || (!human && (g.player(p).life <= 8 || !crate::ai::guards::may_draw(g, p, 1)))
+        || (!human && (g.player(p).life <= 8 || !crate::ai::guards::may_draw_keeping(g, p, 1, 3)))
         || g.player(p).life < 1
     {
         return Ok(());
@@ -1782,7 +1782,7 @@ fn lesson_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         }]);
     }
     let pl = g.player(p);
-    if pl.life <= 6 || !crate::ai::guards::may_draw(g, p, 2) {
+    if pl.life <= 6 || !crate::ai::guards::may_draw_keeping(g, p, 2, 6) {
         return Ok(vec![]);
     }
     let mut u = 3.0 + if pl.hand.len() <= 2 { 1.2 } else { 0.0 } - if pl.life < 12 { 1.0 } else { 0.0 };
@@ -2098,7 +2098,7 @@ fn bell_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// tap the Bell / use the Sanitarium or Mikokoro: only while a draw punisher is out, at the end of an opponent's turn
 /// (post: None), or in a main phase when it kills. None: don't.
 fn punish_window_utility(g: &Game, p: PlayerId, post: Option<bool>, card: &str) -> Option<f64> {
-    if !plays(g, p, card) || human(g, p) || draw_toll(g, p) == 0 || !crate::ai::guards::may_draw(g, p, 1) {
+    if !plays(g, p, card) || human(g, p) || draw_toll(g, p) == 0 || !crate::ai::guards::may_draw_keeping(g, p, 1, 4) {
         return None;
     }
     match post {
@@ -2306,9 +2306,9 @@ fn peer_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         }
     }
     // no kill: draw half our own library only with plenty of both library and life (the margin of thirty is a choice
-    // of play, kept only while an empty library loses)
+    // of play, kept only where an empty library loses)
     let pl = g.player(p);
-    if crate::ai::guards::empty_is_loss(g, p) && pl.library.len() < 30 || pl.life < 30 || pl.hand.len() > 2 {
+    if pl.library.len() < 30 && crate::ai::guards::library_reserve(g, p) > 0 || pl.life < 30 || pl.hand.len() > 2 {
         return Ok(vec![]);
     }
     Ok(vec![Opt {

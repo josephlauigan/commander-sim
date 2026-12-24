@@ -1403,7 +1403,7 @@ fn greenwarden(g: &Game, src: Src, p: PlayerId, kind: Sym, _x: Option<PermId>) -
 /// landfall: you may draw (the AI does with more than 15 cards in library)
 fn aesi(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if g.perm(src).owner == p
-        && crate::ai::guards::may_draw(g, p, 1)
+        && crate::ai::guards::may_draw_keeping(g, p, 1, 16)
         && trigger_window(g, p, Some(src), "draw a card", None)?
     {
         draw(g, p, 1, false)?;

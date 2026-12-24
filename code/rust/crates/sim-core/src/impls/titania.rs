@@ -776,8 +776,8 @@ pub fn titania_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
         "Overwhelming Stampede" | "End-Raze Forerunners" => finisher_prio(g, p, name, base),
         // the graveyard fillers: before Titania while no fetch land waits in the graveyard
         "Satyr Wayfinder" | "Malevolent Rumble" | "Something Worth Saving" | "Scout the City" => {
-            // (they mill: a margin of play, kept only while an empty library loses)
-            if crate::ai::guards::empty_is_loss(g, p) && pl.library.len() <= 12 {
+            // (they mill: a margin of play, kept only where an empty library loses)
+            if pl.library.len() <= 12 && crate::ai::guards::library_reserve(g, p) > 0 {
                 0
             } else if filler {
                 86
@@ -786,9 +786,11 @@ pub fn titania_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
             }
         }
         "Follow the Lumarets" => {
-            // (it takes cards: a margin of play, kept only while an empty library loses)
-            let deep = !crate::ai::guards::empty_is_loss(g, p) || pl.library.len() > 12;
-            if deep && crate::ai::guards::may_draw(g, p, 1) { 48 } else { 0 }
+            if crate::ai::guards::may_draw_keeping(g, p, 1, 13) {
+                48
+            } else {
+                0
+            }
         }
         // ramp and landfall in one card (two lands from the top seven, tapped): early, before the threats
         "Cartographer's Survey" => {
