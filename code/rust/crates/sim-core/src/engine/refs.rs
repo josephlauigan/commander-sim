@@ -593,10 +593,10 @@ pub fn retarget(g: &mut Game, from: PermId, to: PermId, creature_ended: bool) {
         .iter()
         .map(|s| !creature_ended || s.kind == StackKind::Trigger || may_keep(g, s.controller, s.card, &s.ctx, to))
         .collect();
-    let casting = g
-        .cur_cast
-        .as_ref()
-        .is_some_and(|x| !creature_ended || may_keep(g, g.active.unwrap_or(PlayerId(0)), Some(x.0), &x.1, to));
+    let casting = g.cur_cast.as_ref().is_some_and(|x| {
+        let caster = x.1.caster.or(g.active).unwrap_or(PlayerId(0));
+        !creature_ended || may_keep(g, caster, Some(x.0), &x.1, to)
+    });
     if casting && let Some(x) = g.cur_cast.as_mut() {
         targets(&mut x.1, from, to);
         opt(&mut g.cast_target, from, to);

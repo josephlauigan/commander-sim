@@ -1014,7 +1014,8 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         ctx.target = crate::impls::t6_copies::ai_token_target(g, p, c);
     }
     g.cast_treasure = Some((c, std::mem::take(&mut g.treasure_paid))); // Kalain: Treasure mana paid for this spell
-    let prev = g.cur_cast.replace((c, ctx.clone(), zone)); // cast triggers see its targets and X
+    let seen = Ctx { caster: Some(p), ..ctx.clone() };
+    let prev = g.cur_cast.replace((c, seen, zone)); // cast triggers see its targets and X
     let mut fin: Option<StackItem> = None; // the item as it left the stack (stolen, re-aimed)
     let r = (|| -> Res<Option<(bool, Option<CardId>, Ctx)>> {
         let grants = crate::impls::t45_urdragon::rivaz_cast(g, p, c, zone)?;

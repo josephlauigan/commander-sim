@@ -1378,6 +1378,8 @@ pub enum StackKind {
 pub struct Ctx {
     /// the permanent it targets
     pub target: Option<PermId>,
+    /// who is casting it, on the copy `Game::cur_cast` holds while it is cast
+    pub caster: Option<PlayerId>,
     /// the player it targets (burn to the face)
     pub face: Option<PlayerId>,
     /// a counterspell: the stack item it counters (by `StackItem::id`)
