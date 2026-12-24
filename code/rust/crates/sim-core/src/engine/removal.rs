@@ -354,7 +354,8 @@ pub fn etb_removal(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if !LOCK_KINDS.contains(&rem) {
         let prev = g.rem_src.replace(m);
         // (an Aura cast at a target takes that one: `cast::resolve` has checked it)
-        let aimed = g.cast_target.filter(|&t| crate::engine::zones::rem_is_static(rem) && !g.aura_put && g.perm(t).on_bf);
+        let aimed =
+            g.cast_target.filter(|&t| crate::engine::zones::rem_is_static(rem) && !g.aura_put && g.perm(t).on_bf);
         let r = match aimed {
             Some(t) => apply_removal(g, Some(p), t, rem, Some(cd)),
             None => etb_removal_pick(g, p, m),

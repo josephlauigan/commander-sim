@@ -775,8 +775,7 @@ fn under_the_flail_abilities_and_cycling_are_still_offered() {
 #[test]
 fn under_a_lock_no_face_or_back_face_is_cast() {
     let mut bad = vec![];
-    for card in [ANGEL, "Brazen Borrower // Petty Theft", "Sink into Stupor // Soporific Springs"]
-    {
+    for card in [ANGEL, "Brazen Borrower // Petty Theft", "Sink into Stupor // Soporific Springs"] {
         let mut g = flail_game();
         seat(&mut g, P0, vec![pick(0), pick(0), pick(0)]);
         lands(&mut g, P0, "Island", 6, false);
