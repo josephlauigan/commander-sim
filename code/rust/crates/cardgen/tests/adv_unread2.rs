@@ -194,18 +194,18 @@ fn marking_a_name_in_another_spelling_marks_that_card() {
 fn marking_reads_its_arguments_right() {
     let p = Copy::new(|d| d);
     for (args, ok) in [
-        (vec!["--mark", "Read the Bones", "read"], true),
-        (vec!["--mark", "Read the Bones", "faulty", "--why", "unread, not read"], true),
-        (vec!["--mark", "Counterspell", "faulty", "--why", "read"], true),
-        (vec!["--mark", "Counterspell", "faulty"], false),
-        (vec!["--mark", "Counterspell", "faulty", "--why", " "], false),
-        (vec!["--mark", "Counterspell"], false),
-        (vec!["--mark", "Counterspell", "read", "unread"], false),
-        (vec!["--mark", "Counterspell", "read", "--why", "x"], false),
+        (vec!["--mark", "Parallel Lives", "read"], true),
+        (vec!["--mark", "Parallel Lives", "faulty", "--why", "unread, not read"], true),
+        (vec!["--mark", "Lyra Dawnbringer", "faulty", "--why", "read"], true),
+        (vec!["--mark", "Lyra Dawnbringer", "faulty"], false),
+        (vec!["--mark", "Lyra Dawnbringer", "faulty", "--why", " "], false),
+        (vec!["--mark", "Lyra Dawnbringer"], false),
+        (vec!["--mark", "Lyra Dawnbringer", "read", "unread"], false),
+        (vec!["--mark", "Lyra Dawnbringer", "read", "--why", "x"], false),
         (vec!["--mark", "No Such Card", "faulty", "--why", "x"], false),
         (vec!["--mark", "Vivi Ornitier", "read"], false),   // in no deck
         (vec!["--mark", "Night's Whisper", "read"], false), // its witnesses are open
-        (vec!["--mark", "Counterspell", "read", "--mine"], false),
+        (vec!["--mark", "Lyra Dawnbringer", "read", "--mine"], false),
     ] {
         let before = p.baseline();
         let out = p.run(&args);
@@ -216,8 +216,8 @@ fn marking_reads_its_arguments_right() {
         assert_eq!((before.cards.len(), &before.strings), (after.cards.len(), &after.strings), "{args:?}");
     }
     let b = p.baseline();
-    assert_eq!(b.cards["Read the Bones"].why, ["unread, not read"]);
-    assert_eq!(b.cards["Counterspell"].why, ["read"]);
+    assert_eq!(b.cards["Parallel Lives"].why, ["unread, not read"]);
+    assert_eq!(b.cards["Lyra Dawnbringer"].why, ["read"]);
 }
 
 #[test]
@@ -238,7 +238,7 @@ fn the_printed_command_settles_a_gone_witness() {
 
 #[test]
 fn a_read_card_that_left_changed_and_came_back_is_unread() {
-    let (base, name) = (baseline(), "Counterspell");
+    let (base, name) = (baseline(), "Lyra Dawnbringer");
     assert_eq!(base.cards[name].state, State::Read);
     let mut cards = fixture().clone();
     let i = cards.iter().position(|c| c.name == name).unwrap();
@@ -251,7 +251,7 @@ fn a_read_card_that_left_changed_and_came_back_is_unread() {
     card.digest.oracle = "changed".into();
     cards[i] = card;
     let said = check(&cards, &out, &open());
-    assert!(said.iter().any(|l| l.starts_with("Counterspell | changed since")), "{said:?}");
+    assert!(said.iter().any(|l| l.starts_with("Lyra Dawnbringer | changed since")), "{said:?}");
     assert_eq!(regenerate(&cards, &out, &open()).cards[name].state, State::Unread);
 }
 

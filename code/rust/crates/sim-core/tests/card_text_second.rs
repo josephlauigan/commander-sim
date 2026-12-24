@@ -3,8 +3,8 @@
 use sim_core::ai::brain;
 use sim_core::control::Answer;
 use sim_core::dsl;
-use sim_core::engine::{life, stack, turn, zones};
-use sim_core::human::{human, script::ScriptHuman};
+use sim_core::engine::{combat, life, mana, stack, turn, zones};
+use sim_core::human::{abilities, human, script::ScriptHuman};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::settings::Profile;
 use sim_core::state::Game;
@@ -274,13 +274,32 @@ fn an_artifact_token_kept_as_a_count_can_be_sacrificed() {
 fn mycologist_grows_spores() {
     says("Mycologist", "At the beginning of your upkeep, put a spore counter on this creature");
     says("Mycologist", "Remove three spore counters from this creature: Create a 1/1 green Saproling");
-    let mut g = game();
-    let m = perm(&mut g, P, "Mycologist");
-    let before = format!("{:?}", g.perm(m).data);
-    turn::upkeep(&mut g, P).unwrap();
-    stack::settle_stack(&mut g).unwrap();
-    let abilities = dsl::human_abilities(&g, P, m).len();
-    assert!(format!("{:?}", g.perm(m).data) != before && abilities == 2, "no counter; abilities: {abilities}");
+    for (upkeeps, want) in [(2, 0), (3, 1)] {
+        let mut g = game();
+        person(&mut g, P, "");
+        let m = perm(&mut g, P, "Mycologist");
+        for _ in 0..upkeeps {
+            turn::upkeep(&mut g, P).unwrap();
+            stack::settle_stack(&mut g).unwrap();
+        }
+        // every ability a person is offered, tried twice: three counters make one Saproling
+        for _ in 0..2 {
+            for a in abilities::permanent_abilities(&g, P, m) {
+                (a.act)(&mut g, P, m).unwrap();
+                stack::settle_stack(&mut g).unwrap();
+            }
+            for (_, i) in dsl::human_abilities(&g, P, m) {
+                dsl::activate(&mut g, P, m, i).unwrap();
+                stack::settle_stack(&mut g).unwrap();
+            }
+        }
+        let tokens: Vec<PermId> = g.player(P).perms.iter().copied().filter(|&t| g.perm(t).token).collect();
+        assert_eq!(tokens.len(), want, "Saprolings after {upkeeps} upkeeps");
+        for t in tokens {
+            assert_eq!((g.perm(t).pow, g.perm(t).tgh), (1, 1));
+            assert!(g.perm(t).ttypes.contains(&"saproling"));
+        }
+    }
 }
 
 #[test]
@@ -365,6 +384,18 @@ fn a_persons_defy_death_gives_counters_to_an_angel_only() {
 
 /// what a person's `spell` puts onto the battlefield from a graveyard holding one card of each kind
 fn after_casting(spell: &str) -> Vec<String> {
+    on_battlefield(&cast_over_graveyard(spell))
+}
+
+fn on_battlefield(g: &Game) -> Vec<String> {
+    let mut on: Vec<String> = names(g, &g.player(P).perms);
+    on.extend(names(g, &g.player(P).lands));
+    on.sort();
+    on
+}
+
+/// a person casts `spell` with a creature, an artifact, an enchantment and two lands in the graveyard
+fn cast_over_graveyard(spell: &str) -> Game {
     let mut g = game();
     person(&mut g, P, "");
     for n in ["Serra Angel", "Sol Ring", "Ajani's Welcome", "Forest", "Forest"] {
@@ -373,17 +404,16 @@ fn after_casting(spell: &str) -> Vec<String> {
     }
     pool(&mut g, P, "WWWWWGGGGG");
     cast_person(&mut g, spell);
-    let mut on: Vec<String> = names(&g, &g.player(P).perms);
-    on.extend(names(&g, &g.player(P).lands));
-    on.sort();
-    on
+    g
 }
 
 #[test]
 #[ignore = "card-text: a person's Splendid Reclamation returns a creature card, not the land cards, open"]
 fn a_persons_splendid_reclamation_returns_the_lands() {
     says("Splendid Reclamation", "Return all land cards from your graveyard to the battlefield tapped");
-    assert_eq!(after_casting("Splendid Reclamation"), ["Forest", "Forest"]);
+    let g = cast_over_graveyard("Splendid Reclamation");
+    assert_eq!(on_battlefield(&g), ["Forest", "Forest"]);
+    assert!(g.player(P).lands.iter().all(|&l| g.perm(l).tapped), "they enter tapped");
 }
 
 #[test]
@@ -449,7 +479,7 @@ fn metallic_mimic_chooses_its_creature_type() {
 }
 
 #[test]
-#[ignore = "card-text: Urza's Factory's Assembly-Worker token is no artifact, open"]
+#[ignore = "card-text: compiled filters do not see Urza's Factory's Assembly-Worker token as an artifact, open"]
 fn urzas_factory_makes_an_artifact_creature() {
     says("Urza's Factory", "Assembly-Worker artifact creature token");
     let mut g = game();
@@ -459,7 +489,10 @@ fn urzas_factory_makes_an_artifact_creature() {
     assert!(dsl::activate(&mut g, P, f, i).unwrap());
     stack::settle_stack(&mut g).unwrap();
     let t = g.player(P).perms[0];
-    assert!(g.perm(t).token && sim_core::engine::chars::card_types(&g, t).has(sim_core::cards::Types::ARTIFACT));
+    assert!(g.perm(t).token && g.perm(t).ttypes.contains(&"artifact"), "control: its own type line says artifact");
+    let artifact: dsl::model::Filter = serde_json::from_value(serde_json::json!({"type":"artifact"})).unwrap();
+    assert!(dsl::matches(&g, P, t, Some(&artifact), None), "a compiled \"artifact\" filter does not see the token");
+    assert!(sim_core::engine::chars::card_types(&g, t).has(sim_core::cards::Types::ARTIFACT), "nor do card types");
 }
 
 #[test]
@@ -485,7 +518,38 @@ fn the_ai_keeps_mardu_ascendancy_until_it_needs_the_toughness() {
     perm(&mut g, P, "Mardu Ascendancy");
     perm(&mut g, P, "Llanowar Elves");
     brain::main(&mut g, P, false).unwrap(); // nothing threatens anything
-    assert!(names(&g, &g.player(P).perms).contains(&"Mardu Ascendancy".to_string()));
+    assert!(names(&g, &g.player(P).perms).contains(&"Mardu Ascendancy".to_string()), "sacrificed for nothing");
+
+    // and it is used when the toughness saves the creature: Q's Blasphemous Act deals 13, so take a 3 damage Pyroclasm
+    let board = |ascendancy: bool| {
+        let mut g = game();
+        if ascendancy {
+            perm(&mut g, P, "Mardu Ascendancy");
+        }
+        let elf = perm(&mut g, P, "Llanowar Elves");
+        (g, elf)
+    };
+    // control: 2 damage to the Elves (1/1) kills them, and not with +0/+3
+    for (bonus, lives) in [(0, false), (3, true)] {
+        let (mut g, elf) = board(false);
+        g.perm_mut(elf).eot_pt.1 = bonus;
+        deluge(&mut g);
+        stack::settle_stack(&mut g).unwrap();
+        assert_eq!(g.perm(elf).on_bf, lives, "control: -2/-2 against +0/+{bonus}");
+    }
+    let (mut g, elf) = board(true);
+    deluge(&mut g);
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(elf).on_bf, "the Elves die with Mardu Ascendancy still unused");
+}
+
+/// Q casts Toxic Deluge for X = 2; P's AI has priority with it on the stack
+fn deluge(g: &mut Game) {
+    g.active = Some(Q);
+    person(g, Q, "2");
+    let c = hand(g, Q, &["Toxic Deluge"])[0];
+    pool(g, Q, "BBB");
+    assert_eq!(human::cast(g, Q, c, "hand").unwrap(), None, "Q casts Toxic Deluge");
 }
 
 /// Q's Archivist of Oghma watches P search with `name`; what Q gained
@@ -563,4 +627,282 @@ fn get_lost_does_nothing_when_its_target_is_gone() {
     sim_core::engine::cast::cast_card(&mut g, P, c, "hand", ctx).unwrap();
     stack::settle_stack(&mut g).unwrap();
     assert!(g.perm(kept).on_bf, "the enchantment was never its target");
+}
+
+// ================================================================== found by the third review
+/// a attacks Q and b blocks it: is b still there
+fn blocker_survives(g: &mut Game, a: PermId, b: PermId) -> bool {
+    life::check_state(g).unwrap();
+    combat::resolve_blocks(g, P, vec![a], Q, vec![(a, b)], &mut 0).unwrap();
+    stack::settle_stack(g).unwrap();
+    life::check_state(g).unwrap();
+    g.perm(b).on_bf
+}
+
+#[test]
+#[ignore = "advt: Alpharael: combat never sees the deathtouch of its controller's turn, open"]
+fn alpharaels_deathtouch_kills_in_combat() {
+    says("Alpharael, Dreaming Acolyte", "During your turn, Alpharael has deathtouch.");
+    let mut g = game();
+    let (a, b) = (perm(&mut g, P, "Baleful Strix"), perm(&mut g, Q, "Serra Angel"));
+    assert!(!blocker_survives(&mut g, a, b), "control: a printed deathtouch");
+    let mut g = game();
+    let (a, b) = (perm(&mut g, P, "Alpharael, Dreaming Acolyte"), perm(&mut g, Q, "Serra Angel"));
+    assert!(combat::kw(&g, a, "deathtouch"), "control: it is P's turn");
+    assert!(!blocker_survives(&mut g, a, b), "Serra Angel lives through deathtouch damage");
+}
+
+#[test]
+#[ignore = "advt: Faeburrow Elder: with haste it can't tap for mana the turn it enters, open"]
+fn a_hasty_faeburrow_elder_taps_for_mana() {
+    says("Faeburrow Elder", "{T}: For each color among permanents you control, add one mana of that color.");
+    for (name, want) in [("Birds of Paradise", 1), ("Faeburrow Elder", 2)] {
+        let mut g = game();
+        let m = perm(&mut g, P, name);
+        g.perm_mut(m).sick = true;
+        assert_eq!(mana::total_mana(&g, P, false), 0, "control: {name} is summoning sick");
+        g.perm_mut(m).eot_kw.push("haste");
+        assert_eq!(mana::total_mana(&g, P, false), want, "{name} with haste");
+    }
+}
+
+#[test]
+#[ignore = "advt: Dragon Tempest: its two abilities are one trigger for a flying Dragon, open"]
+fn dragon_tempest_triggers_twice_for_a_flying_dragon() {
+    says("Dragon Tempest", "Whenever a creature you control with flying enters, it gains haste until end of turn.");
+    says("Dragon Tempest", "Whenever a Dragon you control enters, it deals X damage to any target");
+    let mut g = game();
+    let h = person(&mut g, Q, "");
+    lands(&mut g, Q, "Island", 4, false);
+    hand(&mut g, Q, &["Counterspell"]);
+    perm(&mut g, P, "Dragon Tempest");
+    perm(&mut g, P, "Dragonlord Dromoka");
+    stack::settle_stack(&mut g).unwrap();
+    let asked = h.asked_kind("priority");
+    let n = asked.iter().filter(|r| r.prompt.contains("trigger: Dragon Tempest")).count();
+    assert!(n > 0, "control: Q gets priority with the trigger on the stack");
+    assert_eq!(n, 2, "haste and damage are answered together");
+}
+
+#[test]
+#[ignore = "advt: Sorin's +1 gives deathtouch that combat never sees, open"]
+fn sorins_deathtouch_kills_in_combat() {
+    says("Sorin, Imperious Bloodlord", "+1: Target creature you control gains deathtouch and lifelink");
+    let mut g = game();
+    let s = perm(&mut g, P, "Sorin, Imperious Bloodlord");
+    let (a, b) = (perm(&mut g, P, "Llanowar Elves"), perm(&mut g, Q, "Serra Angel"));
+    let options = {
+        let cd = g.perm(s).cd.unwrap();
+        g.registry.get(cd).unwrap().options.unwrap()(&mut g, s, P, Some(false)).unwrap()
+    };
+    let plus = options.into_iter().next().expect("control: the +1 is offered"); // the first ability
+    assert!(sim_core::ai::act::perform(&mut g, P, &plus.act.unwrap()).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    assert!(combat::kw(&g, a, "deathtouch"), "control: it resolved");
+    assert!(!blocker_survives(&mut g, a, b), "Serra Angel lives through deathtouch damage");
+}
+
+#[test]
+#[ignore = "advt: the AI never sacrifices to Krark-Clan Ironworks, open"]
+fn the_ai_counts_or_is_offered_krark_clan_ironworks_mana() {
+    says("Krark-Clan Ironworks", "Sacrifice an artifact: Add {C}{C}.");
+    let mut g = game();
+    perm(&mut g, P, "Krark-Clan Ironworks");
+    let r = perm(&mut g, P, "Sol Ring");
+    g.perm_mut(r).tapped = true;
+    let offered = dsl::ability_options(&mut g, P, true).unwrap().len();
+    assert!(offered > 0 || mana::total_mana(&g, P, false) > 0, "the AI has no use of it");
+}
+
+// ================================================================== the causes swept over every card, fifth round
+/// across these seeds, does the AI at `life` use Force of Will on Q's Craterhoof Behemoth, and does it live
+fn forced(seed: u64, life: i32) -> (bool, bool) {
+    let mut g = game();
+    g.rng = sim_core::rng::Rng::named(&format!("fow:{seed}"));
+    g.active = Some(Q);
+    hand(&mut g, P, &["Force of Will", "Ponder"]);
+    g.player_mut(P).life = life;
+    for _ in 0..2 {
+        perm(&mut g, Q, "Serra Angel");
+    }
+    lands(&mut g, Q, "Forest", 12, false);
+    let big = hand(&mut g, Q, &["Craterhoof Behemoth"])[0];
+    assert!(brain::do_cast(&mut g, Q, big, None).unwrap(), "control: Q casts it");
+    stack::settle_stack(&mut g).unwrap();
+    (g.player(P).hand.len() < 2, g.player(P).alive)
+}
+
+#[test]
+#[ignore = "advt: Force of Will: the AI pays its last life for it and loses, open"]
+fn the_ai_does_not_pay_its_last_life_for_force_of_will() {
+    says("Force of Will", "You may pay 1 life and exile a blue card from your hand");
+    assert!((1..40).any(|s| forced(s, 40).0), "control: the AI uses it on this spell");
+    let died: Vec<u64> = (1..40).filter(|&s| !forced(s, 1).1).collect();
+    assert!(died.is_empty(), "the AI paid its last life for Force of Will at seeds {died:?}");
+}
+
+/// the AI's first main phase holding `name` with five Swamps at `life`: is it still in hand, and is P alive
+fn main_phase_with(name: &str, life: i32) -> (bool, bool) {
+    let mut g = game();
+    lands(&mut g, P, "Swamp", 5, false);
+    let c = hand(&mut g, P, &[name])[0];
+    g.player_mut(P).life = life;
+    brain::main(&mut g, P, false).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    life::check_state(&mut g).unwrap();
+    (g.player(P).hand.contains(&c), g.player(P).alive)
+}
+
+#[test]
+#[ignore = "advt: Read the Bones: the AI casts it at 2 life and dies, open"]
+fn the_ai_does_not_cast_read_the_bones_to_die() {
+    says("Read the Bones", "You lose 2 life.");
+    assert_eq!(main_phase_with("Read the Bones", 40), (false, true), "control: the AI casts it");
+    assert!(main_phase_with("Read the Bones", 2).1, "the AI cast it at 2 life and lost");
+}
+
+#[test]
+#[ignore = "advt: Bitterblossom and Phyrexian Arena: the AI casts them at 1 life, open"]
+fn the_ai_does_not_cast_an_upkeep_life_loss_at_one_life() {
+    says("Bitterblossom", "At the beginning of your upkeep, you lose 1 life");
+    says("Phyrexian Arena", "At the beginning of your upkeep, you draw a card and lose 1 life.");
+    let mut bad = vec![];
+    for n in ["Bitterblossom", "Phyrexian Arena"] {
+        assert!(!main_phase_with(n, 40).0, "control: the AI casts {n}");
+        if !main_phase_with(n, 1).0 {
+            bad.push(n);
+        }
+    }
+    assert!(bad.is_empty(), "cast at 1 life, so the next upkeep loses the game: {bad:?}");
+}
+
+/// is Liliana, the Last Hope's -2 offered to the AI with this many cards in its library
+fn minus_two_offered(cards: usize) -> bool {
+    let mut g = game();
+    let lib = card(&g, "Island");
+    g.player_mut(P).library = vec![lib; cards];
+    let titan = card(&g, "Grave Titan");
+    g.player_mut(P).gy.push(titan);
+    let s = perm(&mut g, P, "Liliana, the Last Hope");
+    g.perm_mut(s).loyalty = Some(5);
+    let cd = g.perm(s).cd.unwrap();
+    let options = g.registry.get(cd).unwrap().options.unwrap()(&mut g, s, P, Some(false)).unwrap();
+    options.iter().any(|o| o.label.contains("-2") || o.label.contains("−2") || o.label.to_lowercase().contains("return"))
+}
+
+#[test]
+#[ignore = "advt: Liliana, the Last Hope: the AI won't use the -2 with 25 cards in its library, open"]
+fn the_ai_uses_the_last_hopes_minus_two_with_25_cards() {
+    says("Liliana, the Last Hope", "Mill two cards, then you may return a creature card from your graveyard");
+    assert!(minus_two_offered(40), "control: the -2 is offered");
+    assert!(minus_two_offered(25), "milling 2 of 25 cards is safe, but the -2 is not offered");
+}
+
+#[test]
+#[ignore = "advt: Akroma's Will: the flying it gives does not let a creature block a flyer, open"]
+fn akromas_will_flyers_block_flyers() {
+    says("Akroma's Will", "Creatures you control gain flying, vigilance, and double strike until end of turn.");
+    let mut g = game();
+    person(&mut g, P, "flying");
+    let (b, a) = (perm(&mut g, P, "Llanowar Elves"), perm(&mut g, Q, "Serra Angel"));
+    pool(&mut g, P, "WWWW");
+    cast_person(&mut g, "Akroma's Will");
+    assert!(combat::kw(&g, b, "flying"), "control: it resolved");
+    assert!(combat::can_block(&g, b, a), "a flying Llanowar Elves can't block Serra Angel");
+}
+
+#[test]
+#[ignore = "advt: Arasta of the Endless Web: the Spider token has no reach, open"]
+fn arastas_spiders_have_reach() {
+    says("Arasta of the Endless Web", "create a 1/2 green Spider creature token with reach");
+    let mut g = game();
+    let arasta = perm(&mut g, P, "Arasta of the Endless Web");
+    let a = perm(&mut g, Q, "Serra Angel");
+    assert!(combat::can_block(&g, arasta, a), "control: Arasta's own reach");
+    lands(&mut g, Q, "Island", 1, false);
+    let c = hand(&mut g, Q, &["Ponder"])[0];
+    g.active = Some(Q);
+    assert!(brain::do_cast(&mut g, Q, c, None).unwrap(), "control: Q casts a sorcery");
+    stack::settle_stack(&mut g).unwrap();
+    let spider = g.player(P).perms.iter().copied().find(|&m| g.perm(m).token).expect("control: a Spider is made");
+    assert!(combat::can_block(&g, spider, a), "the Spider can't block Serra Angel");
+}
+
+#[test]
+#[ignore = "advt: Hawkeye, Avenging Archer: with Lightning Greaves the AI treats him as sick, open"]
+fn the_ai_taps_a_hasty_hawkeye() {
+    says("Hawkeye, Avenging Archer", "1 damage to any target");
+    says("Lightning Greaves", "Equipped creature has haste and shroud.");
+    let offered = |sick: bool| {
+        let mut g = game();
+        let h = perm(&mut g, P, "Hawkeye, Avenging Archer");
+        g.perm_mut(h).sick = sick;
+        let boots = perm(&mut g, P, "Lightning Greaves");
+        g.perm_mut(boots).attached = Some(h);
+        assert!(combat::has_haste(&g, h), "control: the Greaves give haste");
+        perm(&mut g, Q, "Llanowar Elves");
+        lands(&mut g, P, "Mountain", 6, false);
+        let cd = g.perm(h).cd.unwrap();
+        g.registry.get(cd).unwrap().options.unwrap()(&mut g, h, P, Some(false)).unwrap().len()
+    };
+    assert!(offered(false) > 0, "control: the ability is offered");
+    assert!(offered(true) > 0, "with haste from the Greaves the ability is not offered");
+}
+
+#[test]
+#[ignore = "advt: Mavren Fein: a token is made when it enters and not by its attack trigger, open"]
+fn mavren_fein_makes_no_token_on_entering() {
+    says("Mavren Fein, Dusk Apostle", "Whenever one or more nontoken Vampires you control attack");
+    let mut g = game();
+    pool(&mut g, P, "WWWW");
+    cast_person_as_is(&mut g, "Mavren Fein, Dusk Apostle");
+    assert!(g.player(P).perms.iter().any(|&m| g.perm(m).name.starts_with("Mavren")), "control: it is on the battlefield");
+    assert_eq!(g.player(P).perms.iter().filter(|&&m| g.perm(m).token).count(), 0, "a Vampire token without an attack");
+}
+
+fn cast_person_as_is(g: &mut Game, name: &str) {
+    person(g, P, "");
+    cast_person(g, name);
+}
+
+#[test]
+#[ignore = "advt: Doubling Season: a loyalty counter Brokers Ascendancy puts is not doubled, open"]
+fn doubling_season_doubles_brokers_ascendancys_loyalty_counter() {
+    says("Doubling Season", "If an effect would put one or more counters on a permanent you control");
+    says("Brokers Ascendancy", "a loyalty counter on each planeswalker you control");
+    let mut g = game();
+    perm(&mut g, P, "Doubling Season");
+    perm(&mut g, P, "Brokers Ascendancy");
+    let elves = perm(&mut g, P, "Llanowar Elves");
+    let walker = perm(&mut g, P, "Elspeth, Sun's Champion");
+    g.perm_mut(walker).loyalty = Some(4);
+    turn::end_step(&mut g, P).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert_eq!(g.perm(elves).plus, 2, "control: the +1/+1 counter is doubled");
+    assert_eq!(g.perm(walker).loyalty, Some(6), "the loyalty counter is not doubled");
+}
+
+/// does Q's Swords to Plowshares answer P's combo piece on P's turn at some seed, with or without Dromoka
+fn answered(dromoka: bool) -> bool {
+    (1..30).any(|seed| {
+        let mut g = game();
+        g.rng = sim_core::rng::Rng::named(&format!("combo:{seed}"));
+        if dromoka {
+            perm(&mut g, P, "Dragonlord Dromoka");
+        }
+        let key = perm(&mut g, P, "Llanowar Elves");
+        lands(&mut g, Q, "Plains", 2, false);
+        hand(&mut g, Q, &["Swords to Plowshares"]);
+        sim_core::ai::combo_interrupted(&mut g, P, "basalt", &[key]).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        !g.perm(key).on_bf
+    })
+}
+
+#[test]
+#[ignore = "advt: Dragonlord Dromoka: an opponent still answers a combo on her controller's turn, open"]
+fn dromoka_stops_the_answer_to_a_combo() {
+    says("Dragonlord Dromoka", "Your opponents can't cast spells during your turn.");
+    assert!(answered(false), "control: without Dromoka the piece is answered");
+    assert!(!answered(true), "Swords to Plowshares was cast during Dromoka's controller's turn");
 }

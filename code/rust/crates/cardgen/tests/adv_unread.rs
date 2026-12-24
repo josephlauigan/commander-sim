@@ -270,7 +270,7 @@ fn a_repaired_witness_is_not_kept_open_by_other_text() {
 #[test]
 fn the_report_does_not_call_a_changed_card_read() {
     let base = baseline();
-    let name = "Counterspell";
+    let name = "Lyra Dawnbringer";
     assert_eq!(base.cards[name].state, State::Read);
     let inp = Inputs::load(&project()).unwrap();
     let mut built = inp.build().cards;

@@ -3,7 +3,7 @@
 //! should happen; the others are attacks that held.
 use sim_core::control::Answer;
 use sim_core::dsl;
-use sim_core::engine::{combat, life, mana, stack, turn, values};
+use sim_core::engine::{combat, life, stack, turn, values};
 use sim_core::human::{human, script::ScriptHuman};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::settings::Profile;
@@ -75,96 +75,8 @@ fn play(g: &mut Game, name: &str) -> PermId {
     *g.player(P).lands.last().unwrap()
 }
 
-/// a attacks Q and b blocks it: is b still there
-fn blocker_survives(g: &mut Game, a: PermId, b: PermId) -> bool {
-    life::check_state(g).unwrap();
-    combat::resolve_blocks(g, P, vec![a], Q, vec![(a, b)], &mut 0).unwrap();
-    stack::settle_stack(g).unwrap();
-    life::check_state(g).unwrap();
-    g.perm(b).on_bf
-}
-
-// ================================================================== cards marked "read"
+// ================================================================== reasons that were false
 #[test]
-#[ignore = "advt: Alpharael is marked read, but combat never sees the deathtouch of its controller's turn, open"]
-fn alpharaels_deathtouch_kills_in_combat() {
-    says("Alpharael, Dreaming Acolyte", "During your turn, Alpharael has deathtouch.");
-    let mut g = game();
-    let (a, b) = (perm(&mut g, P, "Baleful Strix"), perm(&mut g, Q, "Serra Angel"));
-    assert!(!blocker_survives(&mut g, a, b), "control: a printed deathtouch");
-    let mut g = game();
-    let (a, b) = (perm(&mut g, P, "Alpharael, Dreaming Acolyte"), perm(&mut g, Q, "Serra Angel"));
-    assert!(combat::kw(&g, a, "deathtouch"), "control: it is P's turn");
-    assert!(!blocker_survives(&mut g, a, b), "Serra Angel lives through deathtouch damage");
-}
-
-#[test]
-#[ignore = "advt: Faeburrow Elder is marked read, but with haste it can't tap for mana the turn it enters, open"]
-fn a_hasty_faeburrow_elder_taps_for_mana() {
-    says("Faeburrow Elder", "{T}: For each color among permanents you control, add one mana of that color.");
-    for (name, want) in [("Birds of Paradise", 1), ("Faeburrow Elder", 2)] {
-        let mut g = game();
-        let m = perm(&mut g, P, name);
-        g.perm_mut(m).sick = true;
-        assert_eq!(mana::total_mana(&g, P, false), 0, "control: {name} is summoning sick");
-        g.perm_mut(m).eot_kw.push("haste");
-        assert_eq!(mana::total_mana(&g, P, false), want, "{name} with haste");
-    }
-}
-
-#[test]
-#[ignore = "advt: Dragon Tempest is marked read, but its two abilities are one trigger for a flying Dragon, open"]
-fn dragon_tempest_triggers_twice_for_a_flying_dragon() {
-    says("Dragon Tempest", "Whenever a creature you control with flying enters, it gains haste until end of turn.");
-    says("Dragon Tempest", "Whenever a Dragon you control enters, it deals X damage to any target");
-    let mut g = game();
-    let h = person(&mut g, Q);
-    lands(&mut g, Q, "Island", 4, false);
-    hand(&mut g, Q, &["Counterspell"]);
-    perm(&mut g, P, "Dragon Tempest");
-    perm(&mut g, P, "Dragonlord Dromoka");
-    stack::settle_stack(&mut g).unwrap();
-    let asked = h.asked_kind("priority");
-    let n = asked.iter().filter(|r| r.prompt.contains("trigger: Dragon Tempest")).count();
-    assert!(n > 0, "control: Q gets priority with the trigger on the stack");
-    assert_eq!(n, 2, "haste and damage are answered together");
-}
-
-// ================================================================== reasons that are missing
-#[test]
-#[ignore = "advt: Sorin's +1 gives deathtouch that combat never sees; not in its entry, open"]
-fn sorins_deathtouch_kills_in_combat() {
-    says("Sorin, Imperious Bloodlord", "+1: Target creature you control gains deathtouch and lifelink");
-    let mut g = game();
-    let s = perm(&mut g, P, "Sorin, Imperious Bloodlord");
-    let (a, b) = (perm(&mut g, P, "Llanowar Elves"), perm(&mut g, Q, "Serra Angel"));
-    let options = {
-        let cd = g.perm(s).cd.unwrap();
-        g.registry.get(cd).unwrap().options.unwrap()(&mut g, s, P, Some(false)).unwrap()
-    };
-    let plus = options.into_iter().next().expect("control: the +1 is offered"); // the first ability
-    assert!(sim_core::ai::act::perform(&mut g, P, &plus.act.unwrap()).unwrap());
-    stack::settle_stack(&mut g).unwrap();
-    assert!(combat::kw(&g, a, "deathtouch"), "control: it resolved");
-    assert!(!blocker_survives(&mut g, a, b), "Serra Angel lives through deathtouch damage");
-}
-
-#[test]
-#[ignore = "advt: the AI never sacrifices to Krark-Clan Ironworks; its entry has no AI reason, open"]
-fn the_ai_counts_or_is_offered_krark_clan_ironworks_mana() {
-    says("Krark-Clan Ironworks", "Sacrifice an artifact: Add {C}{C}.");
-    let mut g = game();
-    perm(&mut g, P, "Krark-Clan Ironworks");
-    let r = perm(&mut g, P, "Sol Ring");
-    g.perm_mut(r).tapped = true;
-    let offered = dsl::ability_options(&mut g, P, true).unwrap().len();
-    let recorded = review("Krark-Clan Ironworks")["why"].as_array().unwrap();
-    let recorded = recorded.iter().any(|w| w.as_str().unwrap().contains(" ai: "));
-    assert!(recorded || offered > 0 || mana::total_mana(&g, P, false) > 0, "no use of it, and no reason says so");
-}
-
-#[test]
-#[ignore = "advt: Thundering Falls is recorded with \"an AI fetch ... no surveil\", which is false, open"]
 fn thundering_falls_has_no_false_reason() {
     // the AI fetches a compiled surveil land: the surveil runs (`an_ai_fetch_of_a_surveil_land_surveils`)
     let why = review("Thundering Falls")["why"].as_array().unwrap();
