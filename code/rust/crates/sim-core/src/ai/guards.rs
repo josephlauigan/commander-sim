@@ -390,12 +390,34 @@ pub fn kills_player(g: &Game, p: PlayerId, a: &Action) -> bool {
     !g.tolling && !is_human(g, p) && tries && fails_its_trial(g, p, a)
 }
 
-/// Would the play `a` be a cast a lock forbids p (Silence, Drannith Magistrate, Rule of Law ...)? A card's own play
-/// pays before it casts, so under a lock it is made on a copy first, and the card it casts there is asked about where
-/// it lies now
+/// Would the play `a` be a cast a lock forbids p (Silence, Drannith Magistrate, Rule of Law ...)? A play that names
+/// its card asks about it; a card's own play pays before it casts, so under a lock it is made on a copy first, and the
+/// card it casts there is asked about where it lies now
 pub fn locked_as_made(g: &Game, p: PlayerId, a: &Action) -> bool {
-    if g.tolling || !crate::engine::cast::casting_restricted(g, p) {
+    if g.tolling || matches!(a, Action::Clue | Action::Equip { .. }) || !crate::engine::cast::casting_restricted(g, p) {
         return false;
+    }
+    let lies_in = |c: CardId| {
+        let pl = g.player(p);
+        if pl.cmd_zone_of(c) {
+            "cmd"
+        } else if pl.hand.contains(&c) {
+            "hand"
+        } else if g.players.iter().any(|q| q.gy.contains(&c)) {
+            "gy"
+        } else if pl.library.last() == Some(&c) {
+            "lib"
+        } else {
+            "exile"
+        }
+    };
+    if let Action::Cast { card, .. }
+    | Action::Removal { card, .. }
+    | Action::Wipe { card, .. }
+    | Action::Face { card, .. }
+    | Action::Crackle { card, .. } = *a
+    {
+        return crate::engine::cast::forbidden(g, p, card, card, lies_in(card));
     }
     let mut after = crate::ai::search::copy_of(g);
     (after.tolling, after.in_search) = (true, true);
@@ -405,19 +427,7 @@ pub fn locked_as_made(g: &Game, p: PlayerId, a: &Action) -> bool {
     after.cast_watch = Some((p, None));
     let _ = crate::ai::act::perform(&mut after, p, a);
     let Some((_, Some((c, spell)))) = after.cast_watch else { return false };
-    let pl = g.player(p);
-    let zone = if pl.cmd_zone_of(c) {
-        "cmd"
-    } else if pl.hand.contains(&c) {
-        "hand"
-    } else if g.players.iter().any(|q| q.gy.contains(&c)) {
-        "gy"
-    } else if pl.library.last() == Some(&c) {
-        "lib"
-    } else {
-        "exile"
-    };
-    crate::engine::cast::forbidden(g, p, c, spell, zone)
+    crate::engine::cast::forbidden(g, p, c, spell, lies_in(c))
 }
 
 /// would the play `a` kill p, asked by `act::perform` as it is made. A cast asks for itself where it is cast
