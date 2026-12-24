@@ -1040,3 +1040,13 @@ fn a_split_card_cast_as_its_front_half_has_that_halfs_colour() {
     assert!(!g.db.get(c[0]).colors.has('W'));
     assert!(!g.db.get(c[1]).colors.has('B'));
 }
+
+#[test]
+fn a_mystic_forge_does_not_cast_the_blue_pact_from_the_top() {
+    // Pact of Negation has a blue colour indicator (CR 204): neither artifact nor colourless
+    let mut g = game();
+    perm(&mut g, P0, "Mystic Forge");
+    let pact = card(&g, "Pact of Negation");
+    g.player_mut(P0).library.push(pact);
+    assert_eq!(sim_core::engine::stack::counter_on_top(&g, P0), None);
+}

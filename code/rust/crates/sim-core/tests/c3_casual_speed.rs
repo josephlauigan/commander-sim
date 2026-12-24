@@ -177,12 +177,13 @@ fn an_outside_deck_wants_its_commander_first() {
 
 // ------------------------------------------------------------------ the look-ahead's counter from the library top
 
-/// A Mystic Forge lets a colourless counterspell (Pact of Negation) be cast from the top of the library: `pick_counter`
-/// offers it, and the look-ahead's copy cast it with `cast_counter`, which took it out of the hand and panicked
+/// A Mystic Forge lets a colourless counterspell be cast from the top of the library (no card of the pool is one, so the
+/// test makes Pact of Negation colourless): `pick_counter` offers it, and the look-ahead's copy cast it with `cast_counter`, which took it out of the hand and panicked
 /// (seed 500000 Thanos Tier 5, game 111).
 #[test]
 fn a_counterspell_on_top_of_the_library_is_cast_from_there() {
     let mut g = table(&["sauron", "cloud"]);
+    make_colourless(&mut g, "Pact of Negation");
     perm(&mut g, P0, "Mystic Forge");
     lands(&mut g, P0, "Island", 5, false);
     let pact = card(&g, "Pact of Negation");

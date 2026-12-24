@@ -261,6 +261,8 @@ fn a_person_is_asked_whether_to_pay_a_ward() {
 /// P1 casts a big spell; P0 has a Mystic Forge and Pact of Negation on top of the library (no cards in hand)
 fn forge_game(seed: u64) -> Game {
     let mut g = table_with(&["karn", "kefka", "sauron"], seed, 40);
+    // no counterspell of the pool is colourless or an artifact: Pact of Negation (blue) stands in for one
+    make_colourless(&mut g, "Pact of Negation");
     perm(&mut g, P0, "Mystic Forge");
     lands(&mut g, P0, "Island", 5, false);
     g.player_mut(P0).hand.clear();

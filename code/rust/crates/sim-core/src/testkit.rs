@@ -29,6 +29,14 @@ pub fn db() -> Arc<CardDb> {
     DB.get_or_init(|| Arc::new(CardDb::load(&data_dir().join("cards.json")).unwrap())).clone()
 }
 
+/// Give `g` a card database in which `name` has no colour: for a rule only a colourless card reaches, when the pool has
+/// none of the kind (no counterspell a Mystic Forge may cast from the top: Pact of Negation is blue).
+pub fn make_colourless(g: &mut Game, name: &str) {
+    let mut raw = crate::export::load_cards(&data_dir().join("cards.json")).unwrap();
+    raw.iter_mut().find(|c| c.name == name).expect("a card of that name").indicator.clear();
+    g.db = Arc::new(CardDb::from_raw(&raw).unwrap());
+}
+
 /// Decks that used to be registered (garland, omnath, godo, sephfs, retired pool decks) and now exist only for
 /// tests of their engine and card code: the real commanders and colour identity, a library of basic lands (omnath,
 /// godo and sephfs: their real lists). The deck AI keys on the seat key alone, so these seats still run the key-gated code.

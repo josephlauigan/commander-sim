@@ -170,6 +170,10 @@ fn orchards_and_filter_lands_on_both_sides_do_not_recurse() {
 #[test]
 fn dryad_arbor_cannot_tap_the_turn_it_enters() {
     let mut g = table(&["marwyn-mono-green-elves", "cloud"]);
-    let c = take(&mut g, P0, "Dryad Arbor");
-    assert!(sim_core::engine::turn::land_enters_tapped(&g, P0, c), "summoning sick: no mana this turn");
+    g.active = Some(P0);
+    let c = hand(&mut g, P0, &["Dryad Arbor"])[0];
+    sim_core::engine::turn::play_land_card(&mut g, P0, c, "plays").unwrap();
+    let a = *g.player(P0).lands.last().unwrap();
+    assert!(!g.perm(a).tapped, "it enters untapped");
+    assert!(mana_units(&g, P0, false).is_empty(), "summoning sick: no mana this turn (CR 302.6)");
 }
