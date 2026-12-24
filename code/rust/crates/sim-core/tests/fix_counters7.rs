@@ -548,3 +548,79 @@ fn sorins_reflexive_trigger_names_its_target_before_the_responses() {
     assert!(g.perm(second).on_bf, "the trigger may not turn to another creature");
     assert_eq!(g.player(P1).life, life.1, "every target gone: no life either");
 }
+
+/// p's precombat-main Saga hook for m
+fn saga_main1(g: &mut Game, m: PermId) {
+    let p = g.perm(m).owner;
+    let f = g.registry.get(g.perm(m).card()).unwrap().main1.unwrap();
+    f(g, m, p).unwrap();
+    stack::settle_stack(g).unwrap();
+}
+
+#[test]
+fn the_eldest_reborn_names_its_card_before_the_responses() {
+    let mut g = game();
+    let s = perm(&mut g, P1, "The Eldest Reborn");
+    saga_main1(&mut g, s);
+    for (p, name) in [(P0, "Lathliss, Dragon Queen"), (P1, "Grim Hireling")] {
+        let c = take(&mut g, p, name);
+        g.player_mut(p).gy.push(c);
+    }
+    hand(&mut g, P0, &["Noxious Revival"]);
+    pool(&mut g, P0, &[('G', 1)]);
+    let h = responds_to(&mut g, P0, "reanimate", "Lathliss");
+    saga_main1(&mut g, s);
+    assert!(perms_named(&g, P1, "Lathliss, Dragon Queen").is_empty(), "{:?}", h.asked());
+    assert!(perms_named(&g, P1, "Grim Hireling").is_empty(), "the card it named is gone: no other comes back");
+}
+
+#[test]
+fn a_reanimated_card_of_an_opponent_stays_theirs() {
+    let mut g = game();
+    let s = perm(&mut g, P1, "The Eldest Reborn");
+    saga_main1(&mut g, s);
+    let c = take(&mut g, P0, "Lathliss, Dragon Queen");
+    g.player_mut(P0).gy.push(c);
+    saga_main1(&mut g, s);
+    let m = perms_named(&g, P1, "Lathliss, Dragon Queen");
+    assert_eq!(m.len(), 1);
+    zones::die(&mut g, m[0], sim_core::sym::intern("destroy")).unwrap();
+    assert!(g.player(P0).gy.contains(&c) && !g.player(P1).gy.contains(&c), "it goes to its owner's graveyard");
+}
+
+#[test]
+fn bahamuts_chapter_names_its_permanent_before_the_responses() {
+    let mut g = game();
+    let big = perm(&mut g, P0, "Lathliss, Dragon Queen");
+    let second = perm(&mut g, P0, "Archangel of Thune");
+    swords(&mut g, "Lathliss");
+    perm(&mut g, P1, "Summon: Bahamut");
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(big).on_bf);
+    assert!(g.perm(second).on_bf, "the target it named is gone: nothing else is destroyed");
+}
+
+#[test]
+fn a_person_is_offered_only_nonland_permanents_by_bahamut() {
+    let mut g = game();
+    g.active = Some(P0);
+    perm(&mut g, P1, "Lathliss, Dragon Queen");
+    lands(&mut g, P1, "Island", 1, false);
+    let h = responder(&mut g, P0, "Lathliss");
+    perm(&mut g, P0, "Summon: Bahamut");
+    stack::settle_stack(&mut g).unwrap();
+    let asked = h.asked();
+    let q = asked.iter().find(|r| r.prompt.contains("Bahamut") && !r.choices.is_empty()).expect("asked");
+    assert!(q.choices.iter().all(|c| !c.contains("Island")), "{:?}", q.choices);
+    assert!(perms_named(&g, P1, "Lathliss, Dragon Queen").is_empty());
+}
+
+#[test]
+fn a_saga_counts_one_lore_counter_a_turn_with_a_person_at_the_table() {
+    let mut g = game();
+    responder(&mut g, P0, "none");
+    let s = perm(&mut g, P1, "The Eldest Reborn");
+    stack::settle_stack(&mut g).unwrap();
+    turn::continue_turn(&mut g, P1, Step::Start).unwrap();
+    assert_eq!(g.perm(s).data.int(DataKey::Lore), 2);
+}

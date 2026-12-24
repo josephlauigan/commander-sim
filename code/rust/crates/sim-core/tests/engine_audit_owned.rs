@@ -922,7 +922,6 @@ fn person_makes_the_choices_the_engine_makes_for_them() {
 }
 
 #[test]
-#[ignore = "engine audit: The Eldest Reborn chapter III choice, open"]
 fn person_picks_the_card_the_eldest_reborn_returns() {
     let mut g = game();
     yard(&mut g, P, "Solemn Simulacrum");

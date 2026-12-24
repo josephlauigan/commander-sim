@@ -8,10 +8,11 @@ use super::common::{oring_exile, oring_return};
 use super::partials::remove_card;
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::discard_worst;
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::repl;
 use crate::engine::stack::ability_window;
-use crate::engine::stack::trigger_window;
+use crate::engine::stack::{target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, pval};
 use crate::engine::zones::{
@@ -131,12 +132,19 @@ fn saga_wants(g: &Game, p: PlayerId, m: PermId) -> bool {
 /// chapter n triggers; once the final chapter has resolved the Saga is sacrificed
 fn run_chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
     if n <= 3 {
-        let (text, imp) = chapter_text(&cname(g, src).to_string(), n);
-        if trigger_window(g, p, Some(src), text, Some(imp))? {
+        let name = cname(g, src).to_string();
+        let (text, imp) = chapter_text(&name, n);
+        // a chapter with a target names it on the stack; the others just wait there
+        let resolved = if name == ELDEST && n == 3 {
+            eldest_reanimate(g, p, src, text, imp)?
+        } else if trigger_window(g, p, Some(src), text, Some(imp))? {
             chapter(g, p, src, n)?;
-            if n == 3 {
-                saga_final(g, p, src)?;
-            }
+            true
+        } else {
+            false
+        };
+        if resolved && n == 3 {
+            saga_final(g, p, src)?;
         }
     }
     if n >= 3 && on_bf(g, src) {
@@ -197,7 +205,6 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
             }
             Ok(())
         }
-        (ELDEST, _) => eldest_reanimate(g, p),
         (MENDING, 1 | 2) => {
             mill(g, p, 2)?;
             let cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).creature).collect();
@@ -405,25 +412,42 @@ fn edict_creature_or_walker(g: &mut Game, q: PlayerId) -> Res {
     Ok(())
 }
 
-/// The Eldest Reborn III: the best creature or planeswalker card in any graveyard onto the battlefield under p's
-/// control
-fn eldest_reanimate(g: &mut Game, p: PlayerId) -> Res {
-    let mut cands: Vec<(PlayerId, CardId)> = vec![];
-    for q in g.players.iter().filter(|q| q.alive || q.id == p).map(|q| q.id).collect::<Vec<_>>() {
-        for &c in &g.player(q).gy {
-            let d = g.db.get(c);
-            if d.creature || d.start_loyalty.is_some() {
-                cands.push((q, c));
+/// The Eldest Reborn III: "put target creature or planeswalker card from a graveyard onto the battlefield under your
+/// control", the card named as the chapter goes on the stack (CR 603.3d). The AI's: the best one. False when the chapter
+/// did not resolve (no card to name, countered, or the card gone)
+fn eldest_reanimate(g: &mut Game, p: PlayerId, src: PermId, text: &str, imp: f64) -> Res<bool> {
+    let cands = |g: &Game| -> Vec<Tgt> {
+        let mut out = vec![];
+        for q in g.players.iter().filter(|q| q.alive || q.id == p) {
+            for &c in &q.gy {
+                let d = g.db.get(c);
+                if d.creature || d.start_loyalty.is_some() {
+                    out.push(Tgt::Card(c, q.id));
+                }
             }
         }
-    }
-    let Some((q, c)) = max_by(&cands, |(_, c)| card_worth(g, p, c, true) + g.db.get(c).cmc as f64 * 0.2) else {
-        return Ok(());
+        out
     };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let prompt = "The Eldest Reborn III: put which creature or planeswalker card onto the battlefield?";
+    let slot = Slot::one(prompt, &cands, &legal).always_asked();
+    let ai = |g: &Game| {
+        let all = cands(g);
+        let best = max_by(&all, |t| match t {
+            Tgt::Card(c, _) => card_worth(g, p, c, true) + g.db.get(c).cmc as f64 * 0.2,
+            _ => 0.0,
+        });
+        best.map(TrigChoice::of)
+    };
+    let Some(ch) = target_window(g, p, Some(src), text, Some(imp), &Spec::single(&slot), &ai)? else {
+        return Ok(false);
+    };
+    let Some(&(_, Tgt::Card(c, q))) = ch.targets.first() else { return Ok(false) };
+    g.player_mut(p).stat(intern("t0a_chapters"), 1);
     remove_card(&mut g.player_mut(q).gy, c);
     crate::glog!(g, "    {} reanimates {}", g.player(p).name, g.db.get(c).name);
-    enter(g, p, c, Enter::default())?;
-    Ok(())
+    enter(g, p, c, Enter { orig: (q != p).then_some(q), ..Default::default() })?;
+    Ok(true)
 }
 
 /// Battle for Bretagard III: for each creature token with a different name (types and colours) and each kind of

@@ -10,6 +10,7 @@ use crate::ai::brain::{Situation, card_utility};
 use crate::ai::decks::{breach_candidates, wipe_eval};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, cast_spell_copy, castable, casts_this_turn, discard_worst, is_casts, magecraft};
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::combat::{attack_restrictions, blocked, has_haste, kw};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, lose_life, prevents_damage};
@@ -22,12 +23,13 @@ use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
 use crate::engine::stack::{
-    abilities_answered, ability_run, ability_window, ability_window_card, equip_to, stack_window, trigger_window,
+    abilities_answered, ability_run, ability_window, ability_window_card, equip_to, stack_window, target_window,
+    trigger_window,
 };
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{
     card_name, card_tag, chasm, commander_out, epow, equipped, etgh, find, has, has_type, indestructible,
-    player_hexproof, protected_from, pval, stopped, threat, untargetable,
+    player_hexproof, protected_from, ptypes, pval, stopped, threat, untargetable,
 };
 use crate::engine::zones::{
     Enter, TOKEN_CAP, Tokens, Zone, amass, die, discard_cards, discard_index, draw, enter, enter_token_copy,
@@ -2089,32 +2091,39 @@ pub fn bahamut_restart(g: &Game, p: PlayerId, m: PermId) -> f64 {
     1.0 + t.map_or(0.0, |t| 5.0f64.min(pval(g, t))) + (lo - 1) as f64
 }
 
-/// mine._bahamut_chapter. A person picks the chapter I/II target (up to one).
+/// chapters I and II, "destroy up to one target nonland permanent": the target is named as the chapter goes on the
+/// stack (CR 603.3d). The AI's is `bahamut_target`. `entering`: chapter I, whose enters statistic is counted here, once,
+/// after the window (a probe stops there), countered or not
+fn bahamut_destroy(g: &mut Game, p: PlayerId, src: PermId, n: i64, entering: bool) -> Res {
+    let cands = |g: &Game| -> Vec<Tgt> {
+        g.players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().copied())
+            .filter(|&m| !g.perm(m).phased && !untargetable(g, m) && !ptypes(g, m).has(Types::LAND))
+            .map(Tgt::Perm)
+            .collect()
+    };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let prompt = format!("Summon: Bahamut, {}: which one?", bahamut_ch(n));
+    let slot = Slot::up_to(1, &prompt, &cands, &legal);
+    let ai = |g: &Game| Some(bahamut_target(g, p).map_or_else(TrigChoice::none, TrigChoice::of_perm));
+    let choice = target_window(g, p, Some(src), bahamut_ch(n), Some(5.0), &Spec::single(&slot), &ai)?;
+    if entering {
+        g.player_mut(p).stat("bahamut_enters", 1);
+    }
+    let Some(choice) = choice else { return Ok(()) };
+    g.player_mut(p).stat("bahamut_chapters", 1);
+    if let Some(t) = choice.perm(0) {
+        apply_removal(g, Some(p), t, "destroy", None)?;
+    }
+    Ok(())
+}
+
+/// mine._bahamut_chapter: chapters III and IV, as they resolve
 fn bahamut_chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
     g.player_mut(p).stat("bahamut_chapters", 1);
-    if n <= 2 {
-        let t = if human_of(g, p).is_some() {
-            // practice mode: up to one target, your pick
-            let cands: Vec<PermId> = g
-                .players
-                .iter()
-                .filter(|q| q.alive)
-                .flat_map(|q| q.perms.iter().copied())
-                .filter(|&m| !g.perm(m).phased && !untargetable(g, m))
-                .collect();
-            if cands.is_empty() {
-                None
-            } else {
-                let prompt = format!("Summon: Bahamut, {}?", bahamut_ch(n));
-                cards::pick_perm(g, p, "target", &prompt, &cands, Some("none"))?
-            }
-        } else {
-            bahamut_target(g, p)
-        };
-        if let Some(t) = t {
-            apply_removal(g, Some(p), t, "destroy", None)?;
-        }
-    } else if n == 3 {
+    if n == 3 {
         draw(g, p, 2, false)?;
     } else {
         let x = mega_flare(g, p, src);
@@ -2139,13 +2148,7 @@ fn bahamut_enters(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
-    // counted once, as it resolves: after the window (a probe stops there), whether or not the trigger was countered
-    let resolves = trigger_window(g, o, Some(src), bahamut_ch(1), Some(5.0))?;
-    g.player_mut(o).stat("bahamut_enters", 1);
-    if !resolves {
-        return Ok(());
-    }
-    bahamut_chapter(g, o, src, 1)
+    bahamut_destroy(g, o, src, 1, true)
 }
 
 /// after your draw step: a lore counter
@@ -2161,7 +2164,9 @@ fn bahamut_main1(g: &mut Game, src: Src, p: PlayerId) -> Res {
 pub fn bahamut_lore(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let n = lore(g, src).unwrap_or(0) + 1;
     g.perm_mut(src).data.set(DataKey::Lore, Val::Int(n));
-    if n <= 4 && trigger_window(g, p, Some(src), bahamut_ch(n), Some(if n == 4 { 7.0 } else { 5.0 }))? {
+    if n <= 2 {
+        bahamut_destroy(g, p, src, n, false)?;
+    } else if n <= 4 && trigger_window(g, p, Some(src), bahamut_ch(n), Some(if n == 4 { 7.0 } else { 5.0 }))? {
         bahamut_chapter(g, p, src, n)?;
     }
     if n >= 4 && on_bf_of(g, p, src) {
