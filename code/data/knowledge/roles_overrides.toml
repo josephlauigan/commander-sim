@@ -449,11 +449,6 @@ remove = ["recursion"]
 note = "Hand patch 2026-12-22: both modes search the library for a card (tutor); the delirium clause only checks your graveyard's card types and returns nothing from it, so no recursion."
 
 [[patch]]
-name = "Prowling Geistcatcher"
-remove = ["removal"]
-note = "Hand patch 2026-12-22: it exiles only creatures YOU sacrifice, and returns them when it leaves; nothing opposing is removed. The +1/+1 counter on itself (counters, kept) is a repeatable trigger on the card itself (convention 4)."
-
-[[patch]]
 name = "Vault Plunderer"
 remove = ["draw"]
 note = "Hand patch 2026-12-22: 'When this creature enters, target player draws a card and loses 1 life' is one fixed card on an enter trigger (clause C19: replaces itself, not draw); the 1 life is incidental (convention 16)."

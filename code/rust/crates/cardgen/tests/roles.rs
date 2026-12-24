@@ -212,7 +212,10 @@ const EXTRA_ORACLE: &str = r###"{"meta":{"schema":1,"bulk_updated_at":"2026-12-1
 {"name":"Stasis","mana_cost":"{1}{U}","cmc":2.0,"type_line":"Enchantment","oracle_text":"Players skip their untap steps.\nAt the beginning of your upkeep, sacrifice this enchantment unless you pay {U}.","colors":["U"],"color_identity":["U"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"a8cf1379-0195-4e11-b994-481ef1284245"},
 {"name":"Brine Elemental","mana_cost":"{4}{U}{U}","cmc":6.0,"type_line":"Creature — Elemental","oracle_text":"Morph {5}{U}{U} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)\nWhen this creature is turned face up, each opponent skips their next untap step.","colors":["U"],"color_identity":["U"],"keywords":["Morph"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"0e7b02fd-f2a3-493c-939b-ff9bca337774"},
 {"name":"Custodi Squire","mana_cost":"{4}{W}","cmc":5.0,"type_line":"Creature — Spirit Cleric","oracle_text":"Flying\nWill of the council — When this creature enters, starting with you, each player votes for an artifact, creature, or enchantment card in your graveyard. Return each card with the most votes or tied for most votes to your hand.","colors":["W"],"color_identity":["W"],"keywords":["Flying","Will of the council"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"07c7193e-f591-4aee-a3cc-3a2c52a38f9b"},
-{"name":"Scrounge","mana_cost":"{2}{B}","cmc":3.0,"type_line":"Sorcery","oracle_text":"Target opponent chooses an artifact card in their graveyard. Put that card onto the battlefield under your control.","colors":["B"],"color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"e6f0d7a9-41bd-4297-a07a-b81554a30262"}
+{"name":"Scrounge","mana_cost":"{2}{B}","cmc":3.0,"type_line":"Sorcery","oracle_text":"Target opponent chooses an artifact card in their graveyard. Put that card onto the battlefield under your control.","colors":["B"],"color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"e6f0d7a9-41bd-4297-a07a-b81554a30262"},
+{"name":"Curse of Exhaustion","mana_cost":"{2}{W}{W}","cmc":4.0,"type_line":"Enchantment — Aura Curse","oracle_text":"Enchant player\nEnchanted player can't cast more than one spell each turn.","colors":["W"],"color_identity":["W"],"keywords":["Enchant"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"6659fae5-09d9-4095-8de3-643afd6ad3be"},
+{"name":"Mortuary","mana_cost":"{3}{B}","cmc":4.0,"type_line":"Enchantment","oracle_text":"Whenever a creature is put into your graveyard from the battlefield, put that card on top of your library.","colors":["B"],"color_identity":["B"],"keywords":[],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"8bd2af55-5a48-4300-a893-ae6cd548db24"},
+{"name":"Duskmantle Seer","mana_cost":"{2}{U}{B}","cmc":4.0,"type_line":"Creature — Vampire Wizard","oracle_text":"Flying\nAt the beginning of your upkeep, each player reveals the top card of their library, loses life equal to that card's mana value, then puts it into their hand.","colors":["B","U"],"color_identity":["B","U"],"keywords":["Flying"],"layout":"normal","legalities":{"commander":"legal"},"oracle_id":"d8d9c7e2-8ae7-4e1c-9859-bb3b85a48117","power":"4","toughness":"4"}
 ]}"###;
 fn extra_index() -> Index {
     // Tests share a process, so each call needs its own directory.
@@ -370,6 +373,7 @@ fn every_rule_has_real_positive_and_decoy_oracle_text() {
         ("edict-clause", "Fatal Grudge", "Tariff"),
         ("target-shield", "Samite Blessing", "Reverse Damage"),
         ("step-skip", "Stasis", "Brine Elemental"),
+        ("aura-lock", "Curse of Exhaustion", "Pacifism"),
     ];
     let i = index();
     let extra = extra_index();

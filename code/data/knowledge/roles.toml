@@ -271,7 +271,7 @@ clauses = [
 ]
 no = "a card's own flashback, escape or unearth; returning creature cards only to the battlefield (`reanimate` only); returning a card from exile (`blink`); putting cards into the graveyard."
 src = "rules"
-guard = '(?i)graveyard|flashback|soulshift|dies[^.]*return'
+guard = '(?i)graveyard|flashback|soulshift|dies[^.]*return|return (?:that card|those cards) to your hand'
 keep_rule = true
 llm_add = false
 
@@ -283,7 +283,7 @@ clauses = [
 ]
 no = "putting a noncreature permanent card onto the battlefield (`recursion` only); returning cards to a hand (`recursion`)."
 src = "rules"
-guard = '(?i)graveyard|creature.*dies.*return|creature card.*battlefield|opponent sacrifices a nontoken permanent'
+guard = '(?i)graveyard|creature.*di(?:es|ed).*(?:return|put that card)|creature card.*battlefield|opponent sacrifices a nontoken permanent'
 keep_rule = true
 llm_add = false
 

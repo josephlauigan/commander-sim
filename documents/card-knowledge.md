@@ -391,11 +391,15 @@ too) are the coordinator's readings, open to JD's veto.
   `cheat` 447, `untap` 358, `goad` 155. Sub-tags: `removal:shrink` 434, `theft:temporary` 131, `counters:minus` 86,
   `mill:self` 534, `mill:opponent` 314. 2,478 cards changed roles, `self-mill` renames included.
 
-The audit fixes and rulings of 2026-12-23 are tested in `tests/roles_audit.rs`, and the review of them in
-`tests/adv_roles_audit.rs`. On the 2026-12-22 catalog they change the roles of about 1,150 cards; on the regression gold
-they give 1,197 right, 52 wrong, 37 missed (before: 1,185, 59, 49). The tuning gold stays at 253 right. Its hand-tag
-`draw` recall is 13 of 15: the check leaves out Big Score, which `data/cards.json` tags `draw` and ruling 11 calls
-`selection`.
+The audit fixes and rulings of 2026-12-23 are tested in `tests/roles_audit.rs`, and the two reviews of them in
+`tests/adv_roles_audit.rs` and `tests/adv_roles_audit_2.rs`. On the 2026-12-22 catalog they change the roles of about
+1,250 cards; on the regression gold they give 1,197 right, 50 wrong, 37 missed (before: 1,185, 59, 49). The tuning gold
+stays at 253 right. Its hand-tag `draw` recall is 13 of 15: the check leaves out Big Score, which `data/cards.json` tags
+`draw` and ruling 11 calls `selection`.
+
+A one-turn `protection` that rides on a +1/+1 counter, or that the permanent gives when it enters (unless it covers your
+whole team), ranks after the lasting effects, both for the primary role and at the four-role cap (The One Ring is `draw`
+first, Snakeskin Veil `counters` first).
 
 ## Roles: the rule stage (phase 3)
 
