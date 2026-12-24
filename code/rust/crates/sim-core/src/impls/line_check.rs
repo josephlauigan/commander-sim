@@ -262,6 +262,12 @@ fn can_lose(g: &Game, q: PlayerId) -> bool {
     g.player(q).alive && !crate::impls::t0_giada::cant_lose(g, q) && !crate::impls::t6_stax::grace_active(g, q)
 }
 
+/// however much damage one step or one spell deals q, q lives: Phyrexian Unlife with life still left (the poison comes
+/// only with damage dealt at 0 or less)
+fn outlasts_one_hit(g: &Game, q: PlayerId) -> bool {
+    g.player(q).life > 0 && crate::impls::tymna_cards::unlife(g, q)
+}
+
 /// unlimited damage aimed at one player at a time
 pub(crate) fn pinged(g: &Game, p: PlayerId) -> Takes {
     let who = opps_where(g, p, |q| targets(g, p, q) && can_kill(g, p, q, Kill::Damage));
@@ -306,7 +312,11 @@ pub(crate) fn attacked(g: &Game, p: PlayerId, one_swing: bool) -> Takes {
     }
     let who = opps_where(g, p, |q| {
         let (tax, cap) = crate::engine::combat::attack_restrictions(g, p, q);
-        tax == 0 && cap.is_none_or(|n| !one_swing && n > 0) && !chasm(g, q) && can_kill(g, p, q, Kill::Damage)
+        tax == 0
+            && cap.is_none_or(|n| !one_swing && n > 0)
+            && !chasm(g, q)
+            && can_kill(g, p, q, Kill::Damage)
+            && !(one_swing && outlasts_one_hit(g, q))
     });
     Takes::by(who, Way::Attack)
 }
@@ -329,6 +339,7 @@ pub(crate) fn swung(g: &Game, p: PlayerId) -> Takes {
         crate::engine::combat::attack_restrictions(g, p, q).1.is_none()
             && !chasm(g, q)
             && can_kill(g, p, q, Kill::Damage)
+            && !outlasts_one_hit(g, q)
     });
     Takes::by(who, Way::Attack)
 }

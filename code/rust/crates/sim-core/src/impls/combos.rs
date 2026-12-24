@@ -688,7 +688,15 @@ fn urza_reservoir(g: &Game, p: PlayerId, pinged: &Takes, line: &[(CardId, &'stat
     let before = crate::engine::cast::casts_this_turn(g, p) as i64 + first.len() as i64;
     let n = (rest.len() - slow.saturating_sub(1)) as i64;
     let gained = n * before + n * (n + 1) / 2;
-    let shots: i64 = pinged.who.iter().map(|&q| (i64::from(g.player(q).life) + 49) / 50).sum();
+    // (under Phyrexian Unlife one more shot after the last life: its 50 damage is poison)
+    let shots: i64 = pinged
+        .who
+        .iter()
+        .map(|&q| {
+            let n = (i64::from(g.player(q).life.max(0)) + 49) / 50;
+            n + i64::from(crate::impls::tymna_cards::unlife(g, q))
+        })
+        .sum();
     first.extend(two);
     i64::from(pl.life) + gained > 50 * shots && casts_in_a_row(g, p, &first)
 }
@@ -2312,7 +2320,15 @@ pub(crate) fn split_attack(
             check::works(g, q, m) && crate::engine::values::card_name(g, m).is_some_and(|n| GAINS_ON_ENTRY.contains(&n))
         });
         let gained = if check::can_gain(g, q) { each.count() * entries } else { 0 };
-        i64::from(g.player(q).life) + gained as i64
+        let life = i64::from(g.player(q).life) + gained as i64;
+        // (Phyrexian Unlife at 0 or less: ten poison counters to go; gained back above 0, one attack can't do it)
+        if !crate::impls::tymna_cards::unlife(g, q) {
+            life
+        } else if life <= 0 {
+            (10 - i64::from(g.player(q).poison)).max(1)
+        } else {
+            i64::MAX / 4
+        }
     };
     // a creature still to be put onto the battlefield can't attack where it would enter tapped
     if pool.iter().any(|a| a.on.is_none()) && crate::engine::repl::would_enter_tapped(g, p, false) {

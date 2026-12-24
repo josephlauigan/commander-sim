@@ -451,3 +451,342 @@ fn urzas_odds_on_a_full_library_are_quick_and_hold() {
         assert!((want - f64::from(wins)).abs() < 4.0 * sd + 1.0, "offered at {want:.0} of {games}, won {wins}");
     });
 }
+
+// ------------------------------------------------------------------ claims of the other lines against play
+
+struct Dice(u64);
+
+impl Dice {
+    fn new(seed: u64) -> Dice {
+        Dice(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1)
+    }
+    fn roll(&mut self, n: u64) -> usize {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        ((self.0 >> 11) % n) as usize
+    }
+    fn one<'a>(&mut self, names: &[&'a str]) -> &'a str {
+        names[self.roll(names.len() as u64)]
+    }
+    fn of(&mut self, odds: u64) -> bool {
+        self.roll(odds) != 0
+    }
+}
+
+/// p's main phase at a table where the opponents have random life, libraries, creatures and whatever stops a line
+fn hostile(key: &str, seed: u64, d: &mut Dice) -> Game {
+    const LOCKS: [&str; 16] = [
+        "Authority of the Consuls",
+        "Soul Warden",
+        "Rest in Peace",
+        "Leyline of Sanctity",
+        "Platinum Angel",
+        "Blind Obedience",
+        "Ghostly Prison",
+        "Propaganda",
+        "Containment Priest",
+        "Cursed Totem",
+        "Aven Mindcensor",
+        "Rule of Law",
+        "Phyrexian Unlife",
+        "Shalai, Voice of Plenty",
+        "Drannith Magistrate",
+        "Collector Ouphe",
+    ];
+    let mut g = table_with(&[key, KR, KRENKO, EDGAR], seed, 40);
+    let mut s = (*g.settings).clone();
+    s.profile = Profile::Loose;
+    g.settings = Arc::new(s);
+    g.active = Some(P);
+    g.step = Step::Main1;
+    for q in 0..4 {
+        g.player_mut(PlayerId(q)).hand.clear();
+    }
+    for q in [Q, R, S] {
+        g.player_mut(q).life = [1, 6, 14, 40, 95, 900][d.roll(6)];
+        let keep = 1 + d.roll(60);
+        g.player_mut(q).library.truncate(keep);
+        for _ in 0..d.roll(4) {
+            let (pow, tgh) = (1 + d.roll(9) as i32, 1 + d.roll(18) as i32);
+            let m = body(&mut g, q, pow, tgh);
+            if !d.of(4) {
+                g.perm_mut(m).fly = true;
+            }
+        }
+        if !d.of(5) {
+            let n = d.one(&LOCKS);
+            if g.db.id(n).is_some() {
+                perm(&mut g, q, n);
+            }
+        }
+    }
+    g
+}
+
+/// boards of a line until `want` claims were played out: (claims, boards, takes that did not happen, deaths not claimed)
+fn claims_against_play(
+    lines: &[&str],
+    want: usize,
+    build: impl Fn(u64, &mut Dice) -> Game,
+) -> (usize, u64, Vec<String>, usize) {
+    let (mut claims, mut wrong_yes, mut wrong_no, mut seed) = (0, vec![], 0, 0);
+    while claims < want && seed < 20_000 {
+        let mut d = Dice::new(seed + 1);
+        let mut g = build(seed, &mut d);
+        settle(&mut g);
+        seed += 1;
+        let ready: Vec<usize> = lines
+            .iter()
+            .map(|n| combos::combo_index(n).unwrap_or_else(|| panic!("{n}")))
+            .filter(|&i| combos::ready_to_go(&g, P, i))
+            .collect();
+        if ready.is_empty() {
+            continue;
+        }
+        let i = ready[d.roll(ready.len() as u64)];
+        let takes = combos::all()[i].takes.unwrap()(&g, P);
+        if takes.who.is_empty() || takes.chance.is_some() {
+            continue;
+        }
+        claims += 1;
+        combos::attempt(&mut g, P, i as i64).unwrap();
+        settle(&mut g);
+        let alive: Vec<PlayerId> = takes.who.iter().copied().filter(|&q| g.player(q).alive).collect();
+        if !alive.is_empty() {
+            wrong_yes.push(format!("seed {}: {} claimed {:?}, alive {alive:?}", seed - 1, lines[0], takes.who));
+        }
+        wrong_no += usize::from([Q, R, S].iter().any(|q| !g.player(*q).alive && !takes.who.contains(q)));
+    }
+    (claims, seed, wrong_yes, wrong_no)
+}
+
+fn holds_in_play(lines: &[&str], build: impl Fn(u64, &mut Dice) -> Game + Send) {
+    big(|| {
+        let (claims, boards, wrong_yes, wrong_no) = claims_against_play(lines, 300, build);
+        eprintln!(
+            "PLAYOUT {}: {boards} boards, {claims} claims, wrong yes {}, wrong no {wrong_no}",
+            lines[0],
+            wrong_yes.len()
+        );
+        assert!(claims >= 300, "only {claims} claims on {boards} boards");
+        assert!(wrong_yes.is_empty(), "{} wrong: {:?}", wrong_yes.len(), &wrong_yes[..wrong_yes.len().min(8)]);
+    });
+}
+
+fn creature_out(g: &mut Game, name: &str) {
+    let m = perm(g, P, name);
+    g.perm_mut(m).sick = false;
+}
+
+#[test]
+fn horror_claims_hold_in_play() {
+    const ROCKS: [&str; 5] = ["Mox Amber", "Sol Ring", "Mox Opal", "Grim Monolith", "Mana Vault"];
+    holds_in_play(&["Hullbreaker Horror + Kinnan + two rocks cast between each other"], |seed, d| {
+        let mut g = hostile(KIN, seed, d);
+        creature_out(&mut g, "Kinnan, Bonder Prodigy");
+        perm(&mut g, P, d.one(&ROCKS));
+        let second = d.one(&ROCKS);
+        if !g.player(P).perms.iter().any(|&m| &*g.perm(m).name == second) {
+            hand(&mut g, P, &[second]);
+        }
+        if d.of(2) {
+            creature_out(&mut g, "Hullbreaker Horror");
+        } else {
+            hand(&mut g, P, &["Hullbreaker Horror"]);
+        }
+        lands(&mut g, P, "Island", 4 + d.roll(5), false);
+        lands(&mut g, P, "Forest", d.roll(5), false);
+        match d.roll(4) {
+            0 => creature_out(&mut g, "Thrasios, Triton Hero"),
+            1 => {
+                let t = card(&g, "Thrasios, Triton Hero");
+                g.player_mut(P).library.retain(|&c| c != t);
+            }
+            _ => {}
+        }
+        if d.of(3) {
+            hand(&mut g, P, &["Finale of Devastation"]);
+        }
+        if d.of(3) {
+            let b = card(&g, "Walking Ballista");
+            g.player_mut(P).library.push(b);
+        }
+        for _ in 0..d.roll(3) {
+            let (pow, tgh) = (1 + d.roll(4) as i32, 1 + d.roll(4) as i32);
+            body(&mut g, P, pow, tgh);
+        }
+        g
+    });
+}
+
+#[test]
+fn horror_and_urza_claims_hold_in_play() {
+    const FREE: [&str; 6] =
+        ["Ornithopter", "Mishra's Bauble", "Mox Opal", "Lotus Petal", "Welding Jar", "Tormod's Crypt"];
+    holds_in_play(&["Hullbreaker Horror + Urza / Sol Ring + free artifacts"], |seed, d| {
+        let mut g = hostile("urza-mono-blue-artifacts", seed, d);
+        if d.of(4) {
+            creature_out(&mut g, "Urza, Lord High Artificer");
+        }
+        if !d.of(2) {
+            perm(&mut g, P, "Sol Ring");
+        }
+        if d.of(2) {
+            creature_out(&mut g, "Hullbreaker Horror");
+        } else {
+            hand(&mut g, P, &["Hullbreaker Horror"]);
+        }
+        let first = d.roll(6);
+        hand(&mut g, P, &[FREE[first]]);
+        if d.of(2) {
+            perm(&mut g, P, FREE[(first + 1 + d.roll(5)) % 6]);
+        }
+        lands(&mut g, P, "Island", 3 + d.roll(8), false);
+        // (the line's payoff: in hand, or still to be found)
+        if d.of(3) {
+            hand(&mut g, P, &["Walking Ballista"]);
+        } else {
+            let b = card(&g, "Walking Ballista");
+            g.player_mut(P).library.push(b);
+        }
+        g
+    });
+}
+
+#[test]
+fn godo_claims_hold_in_play() {
+    const LINES: [&str; 11] = [
+        "Godo + Helm of the Host (Hammer of Nazahn out)",
+        "Godo + Helm of the Host (Brass Squire attaches)",
+        "Godo + Helm of the Host (Magnetic Theft attaches)",
+        "Godo + Helm of the Host (equip {5})",
+        "Godo + Peter Parker's Camera copies the enter trigger",
+        "Godo + Hammer first, then a copy spell on Godo",
+        "Godo + Hammer first, then Cursed Mirror / Sculpting Steel as Godo",
+        "Godo + Hammer first, then Jaxis copies Godo",
+        "Dualcaster Mage + a copy spell",
+        "Goblin Welder + Goblin Engineer, then Godo",
+        "Godo already out, Hammer out: Cursed Mirror / Sculpting Steel as a second Godo",
+    ];
+    holds_in_play(&LINES, |seed, d| {
+        let mut g = hostile(KR, seed, d);
+        let family = d.roll(8);
+        hand(&mut g, P, &["Godo, Bandit Warlord"]);
+        for n in ["Helm of the Host", "Hammer of Nazahn"] {
+            let c = card(&g, n);
+            g.player_mut(P).library.push(c);
+        }
+        if family != 3 && d.of(2) {
+            perm(&mut g, P, "Hammer of Nazahn");
+        }
+        match family {
+            0 => creature_out(&mut g, "Brass Squire"),
+            1 => {
+                hand(&mut g, P, &["Magnetic Theft"]);
+            }
+            2 => {
+                perm(&mut g, P, "Peter Parker's Camera");
+            }
+            4 => {
+                hand(&mut g, P, &[d.one(&["Twinflame", "Molten Duplication", "Heat Shimmer", "Electroduplicate"])]);
+                if d.of(2) {
+                    hand(&mut g, P, &["Dualcaster Mage"]);
+                    creature_out(&mut g, "Ornithopter");
+                }
+            }
+            5 => {
+                hand(&mut g, P, &[d.one(&["Cursed Mirror", "Sculpting Steel"])]);
+            }
+            6 => creature_out(&mut g, "Jaxis, the Troublemaker"),
+            7 => {
+                creature_out(&mut g, "Goblin Welder");
+                hand(&mut g, P, &["Goblin Engineer"]);
+                perm(&mut g, P, "Mind Stone");
+            }
+            _ => {}
+        }
+        if family == 7 && !d.of(3) {
+            perm(&mut g, P, "Sol Ring");
+        }
+        lands(&mut g, P, "Mountain", 6 + d.roll(10), false);
+        for _ in 0..d.roll(2) {
+            body(&mut g, P, 2, 2);
+        }
+        g
+    });
+}
+
+#[test]
+fn prismari_claims_hold_in_play() {
+    holds_in_play(
+        &["Scion as Prismari + Underworld Breach + Manamorphose + Brain Freeze (at the table)"],
+        |seed, d| {
+            let mut g = hostile("scion_retired", seed, d);
+            creature_out(&mut g, "Scion of the Ur-Dragon");
+            let prismari = card(&g, "Prismari, the Inspiration");
+            g.player_mut(P).library.retain(|&c| c != prismari);
+            g.player_mut(P).library.push(prismari);
+            if d.of(2) {
+                perm(&mut g, P, "Underworld Breach");
+            } else {
+                hand(&mut g, P, &["Underworld Breach"]);
+            }
+            hand(&mut g, P, &["Manamorphose", "Brain Freeze"]);
+            for _ in 0..d.roll(30) {
+                let c = card(&g, "Island");
+                g.player_mut(P).gy.push(c);
+            }
+            lands(&mut g, P, "Steam Vents", 3 + d.roll(10), false);
+            lands(&mut g, P, "Forest", d.roll(3), false);
+            g
+        },
+    );
+}
+
+#[test]
+fn wrathful_claims_hold_in_play() {
+    holds_in_play(&["Wrathful Red Dragon + Blasphemous Act"], |seed, d| {
+        let mut g = hostile("miirym-temur-dragons", seed, d);
+        creature_out(&mut g, "Wrathful Red Dragon");
+        if !d.of(3) {
+            creature_out(&mut g, "Miirym, Sentinel Wyrm");
+        }
+        if !d.of(4) {
+            creature_out(&mut g, "Twinflame Tyrant");
+        }
+        hand(&mut g, P, &["Blasphemous Act"]);
+        lands(&mut g, P, "Mountain", 2 + d.roll(8), false);
+        g
+    });
+}
+
+/// Phyrexian Unlife with life left outlasts any one attack; unlimited damage still gets there, ten poison after the
+/// last life (the Finale's claim, then Urza's loop played out)
+#[test]
+fn unlife_outlasts_one_attack_but_not_unlimited_damage() {
+    big(|| {
+        let mut g = finale_board();
+        body(&mut g, P, 1, 1);
+        g.player_mut(R).life = 5000;
+        g.player_mut(S).life = 5000;
+        assert_eq!(taken(&g), vec![Q]);
+        perm(&mut g, Q, "Phyrexian Unlife");
+        settle(&mut g);
+        assert_eq!(taken(&g), Vec::<PlayerId>::new());
+
+        let i = combos::combo_index("Power Artifact / Rings of Brighthearth + Monolith").unwrap();
+        let mut wins = 0;
+        for seed in 0..40 {
+            let mut g = urza_full(seed);
+            perm(&mut g, Q, "Phyrexian Unlife");
+            settle(&mut g);
+            combos::attempt(&mut g, P, i as i64).unwrap();
+            settle(&mut g);
+            // (the loop finds its Ballista or not; when it does, the player under Unlife goes too)
+            assert_eq!(g.player(Q).alive, g.player(R).alive, "seed {seed}: Q at {}", g.player(Q).life);
+            wins += u32::from(!g.player(Q).alive);
+        }
+        assert!(wins >= 20, "{wins} of 40");
+    });
+}

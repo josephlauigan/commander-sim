@@ -451,8 +451,13 @@ fn act_takes(g: &Game, p: PlayerId) -> Takes {
         let faces: Vec<PlayerId> = left.iter().map(|x| x.0).collect();
         let life = |q: PlayerId| left.iter().find(|x| x.0 == q).map_or(0, |x| x.1);
         if let Some(q) = wrathful_kill(g, p, &faces, &life, 13) {
-            left.retain(|x| x.0 != q);
-            dead.push(q);
+            // (Phyrexian Unlife: the hit that takes the last life is not the one that takes q out)
+            if life(q) > 0 && crate::impls::tymna_cards::unlife(g, q) {
+                left.iter_mut().filter(|x| x.0 == q).for_each(|x| x.1 -= 13);
+            } else {
+                left.retain(|x| x.0 != q);
+                dead.push(q);
+            }
         } else if let Some(q) = crate::engine::zones::min_by(&faces, |q| life(q) as f64) {
             left.iter_mut().filter(|x| x.0 == q).for_each(|x| x.1 -= 13);
         }

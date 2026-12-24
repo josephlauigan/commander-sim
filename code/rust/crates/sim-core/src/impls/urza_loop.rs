@@ -1160,7 +1160,15 @@ fn use_held(g: &mut Game, p: PlayerId, used: &mut Vec<CardId>) -> Res<bool> {
 
 /// Carry the loop out: true once a Walking Ballista with enough counters is on p's battlefield.
 pub fn run(g: &mut Game, p: PlayerId) -> Res<bool> {
-    let need: i64 = check::pinged(g, p).who.iter().map(|&q| i64::from(g.player(q).life.max(0))).sum();
+    // (under Phyrexian Unlife ten poison counters after the last life)
+    let need: i64 = check::pinged(g, p)
+        .who
+        .iter()
+        .map(|&q| {
+            let poison = if crate::impls::tymna_cards::unlife(g, q) { (10 - g.player(q).poison).max(0) } else { 0 };
+            i64::from(g.player(q).life.max(0)) + i64::from(poison)
+        })
+        .sum();
     let x = need.clamp(1, 10_000) as i32;
     // the loop's mana
     g.player_mut(p).mana.add(Kind::C, 100_000);
