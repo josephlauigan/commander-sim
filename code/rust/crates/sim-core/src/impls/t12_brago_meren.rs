@@ -60,8 +60,7 @@ use crate::engine::stack::{ability_window, ability_window_card, flush_triggers, 
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, epow, protected_from, pval, untargetable};
 use crate::engine::zones::{
-    Enter, agent_for, agent_take, bounce, die, draw, enter, exile_perm, exile_perm_keep_cmd,
-    landfall, max_by, min_by,
+    Enter, agent_for, agent_take, bounce, die, draw, enter, exile_perm, exile_perm_keep_cmd, landfall, max_by, min_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};

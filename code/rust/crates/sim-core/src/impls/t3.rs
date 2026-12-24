@@ -22,8 +22,8 @@ use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, edict, enter, exile_perm, make_artifact_tokens,
-    make_tokens, max_by, min_by, searchable,
+    Enter, Tokens, die, discard_cards, draw, edict, enter, exile_perm, make_artifact_tokens, make_tokens, max_by,
+    min_by, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Sacrificed, Src};

@@ -19,8 +19,7 @@ use crate::engine::values::{
     artifact_perms, epow, etgh, has_type, is_artifact_perm as is_artifact, pval, threat, untargetable,
 };
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, enter, make_tokens, max_by, mill, minus_counter,
-    searchable,
+    Enter, Tokens, die, discard_cards, draw, enter, make_tokens, max_by, mill, minus_counter, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
