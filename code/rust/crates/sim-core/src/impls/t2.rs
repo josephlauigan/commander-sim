@@ -23,6 +23,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Src};
+use crate::human::mana::may_pay;
 use crate::human::{cards, choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, PermData, Val};
@@ -1288,10 +1289,8 @@ fn mulch_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 
 /// kicked when {2} more is available
 fn grow(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let n = if can_pay(g, p, 2, "", false) { 2 } else { 1 };
-    if n == 2 {
-        pay(g, p, 2, "", false)?;
-    }
+    let kicked = may_pay(g, p, &[(2, "")], "Grow from the Ashes: kick it (two basic lands)")?;
+    let n = if kicked.is_some() { 2 } else { 1 };
     land_ramp(g, p, n, false)?;
     Ok("gy")
 }

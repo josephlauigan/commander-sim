@@ -7,7 +7,7 @@ use crate::cards::{EnterRule, Types};
 use crate::engine::combat::{blocked, combat};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, lose_life};
-use crate::engine::mana::{can_pay, land_colors_now, pay, total_mana};
+use crate::engine::mana::{can_pay, land_colors_added, pay, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::{step_priority, trigger_window};
@@ -196,12 +196,12 @@ fn colors_have(g: &Game, p: PlayerId, except: Option<PermId>) -> crate::cards::C
         .lands
         .iter()
         .filter(|&&l| Some(l) != except)
-        .fold(crate::cards::Colors::NONE, |a, &l| a.union(land_colors_now(g, p, l)))
+        .fold(crate::cards::Colors::NONE, |a, &l| a.union(land_colors_added(g, p, l)))
 }
 
 pub(crate) fn tag_cols(g: &Game, p: PlayerId, cd: CardId) -> crate::cards::Colors {
     match g.db.get(cd).tags.str(Tag::C).unwrap_or("") {
-        "A" => g.player(p).ident,
+        "A" | "I" => g.player(p).ident,
         "C" | "" => crate::cards::Colors::NONE,
         c => crate::cards::Colors::from_letters(c),
     }
@@ -453,9 +453,10 @@ pub(crate) fn land_arrives(g: &mut Game, p: PlayerId, l: PermId, c: CardId) -> R
         for _ in 0..times {
             // Glacial Chasm: when it enters, sacrifice a land
             let others: Vec<PermId> = g.player(p).lands.iter().copied().filter(|&x| g.perm(x).card() != c).collect();
-            let x =
-                min_by(&others, |x| (!g.perm(x).tapped) as i32 as f64 * 10.0 + land_colors_now(g, p, x).count() as f64)
-                    .or_else(|| g.player(p).lands.contains(&l).then_some(l));
+            let x = min_by(&others, |x| {
+                (!g.perm(x).tapped) as i32 as f64 * 10.0 + land_colors_added(g, p, x).count() as f64
+            })
+            .or_else(|| g.player(p).lands.contains(&l).then_some(l));
             let Some(x) = x else { break };
             let cd = g.perm(x).card();
             remove_land(g, p, x, Some(Zone::Gy));
@@ -473,7 +474,7 @@ pub(crate) fn land_arrives(g: &mut Game, p: PlayerId, l: PermId, c: CardId) -> R
                 .filter(|&x| g.perm(x).card() != c && !g.db.get(g.perm(x).card()).tag(Tag::Bounceland))
                 .collect();
             // with no other land to return it returns itself (a first-turn bounceland is a wasted land drop)
-            let x = min_by(&others, |x| land_colors_now(g, p, x).count() as f64)
+            let x = min_by(&others, |x| land_colors_added(g, p, x).count() as f64)
                 .or_else(|| g.player(p).lands.contains(&l).then_some(l));
             let Some(x) = x else { break };
             remove_land(g, p, x, Some(Zone::Hand));

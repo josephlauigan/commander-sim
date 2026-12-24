@@ -133,7 +133,10 @@ fn emet_selchs_trigger_resolves_after_it_has_left_the_battlefield() {
     assert_eq!(g.trig_queue.len(), 1);
     zones::die(&mut g, emet, "destroy").unwrap();
     settle(&mut g);
-    assert!(in_exile(&g, P0, ex), "the trigger was already on its way: no {{2}} discount, X = 4 from six lands, a kill");
+    assert!(
+        in_exile(&g, P0, ex),
+        "the trigger was already on its way: no {{2}} discount, X = 4 from six lands, a kill"
+    );
 }
 
 // ------------------------------------------------------------------ Vohar, Vodalian Desecrator
@@ -149,7 +152,11 @@ fn vohar_loots_and_drains_one_for_an_instant_or_sorcery_discarded() {
     assert!(play(&mut g, P0, &o));
     assert_eq!(g.player(P0).hand.len(), 1, "drew one, discarded one");
     assert!(in_gy(&g, P0, hand));
-    assert_eq!((g.player(P1).life, g.player(P2).life, g.player(P0).life), (39, 39, 41), "each opponent loses 1, you gain 1");
+    assert_eq!(
+        (g.player(P1).life, g.player(P2).life, g.player(P0).life),
+        (39, 39, 41),
+        "each opponent loses 1, you gain 1"
+    );
 }
 
 #[test]

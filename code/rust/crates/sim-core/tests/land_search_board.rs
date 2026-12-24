@@ -2,7 +2,7 @@
 //! Cabal Coffers and Urborg, Tomb of Yawgmoth as a pair, a colour the hand needs, and nothing when no land is worth
 //! the sacrifice. Y'shtola's list holds Urborg, Coffers and Serra's Sanctum.
 
-use sim_core::engine::mana::land_colors_now;
+use sim_core::engine::mana::land_colors_with_board;
 use sim_core::hooks::Opt;
 use sim_core::ids::PlayerId;
 use sim_core::state::Game;
@@ -70,7 +70,7 @@ fn urzas_cave_fetches_the_colour_the_hand_needs_without_the_pair() {
     assert!(run(&mut g, "Urza's Cave"));
     assert_eq!(lands_named(&g, "Urborg, Tomb of Yawgmoth") + lands_named(&g, "Cabal Coffers"), 0);
     let l = *g.player(P0).lands.last().unwrap();
-    assert!(land_colors_now(&g, P0, l).has('U'), "a blue source for Rhystic Study");
+    assert!(land_colors_with_board(&g, P0, l).has('U'), "a blue source for Rhystic Study");
 }
 
 #[test]

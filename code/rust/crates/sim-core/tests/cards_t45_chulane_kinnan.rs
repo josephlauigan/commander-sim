@@ -4,7 +4,7 @@
 
 use sim_core::engine::combat::can_block;
 use sim_core::engine::hooks::{fire_trigger, run_hook};
-use sim_core::engine::mana::{land_colors_now, mana_units, total_mana};
+use sim_core::engine::mana::{land_colors_with_board, mana_units, total_mana};
 use sim_core::engine::removal::apply_removal;
 use sim_core::engine::zones;
 use sim_core::hooks::{Call, Event};
@@ -174,11 +174,11 @@ fn barkchannel_pathway_taps_for_the_face_chosen() {
     let c = take(&mut g, P0, "Barkchannel Pathway // Tidechannel Pathway");
     sim_core::engine::turn::play_land_card(&mut g, P0, c, "plays").unwrap();
     let l = *g.player(P0).lands.last().unwrap();
-    let cols = land_colors_now(&g, P0, l);
+    let cols = land_colors_with_board(&g, P0, l);
     assert!(cols.has('U') && !cols.has('G'), "with three Forests it is played as Tidechannel Pathway");
     // a fourth and fifth Island don't change a face already chosen
     lands(&mut g, P0, "Island", 5, false);
-    assert!(land_colors_now(&g, P0, l).has('U'));
+    assert!(land_colors_with_board(&g, P0, l).has('U'));
 }
 
 // ------------------------------------------------------------------ Koma, Cosmos Serpent

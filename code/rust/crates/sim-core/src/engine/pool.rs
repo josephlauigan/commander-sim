@@ -27,10 +27,10 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// the colours this mana may pay as, for a player whose colour identity is `ident`
-    pub fn cols(self, ident: Colors) -> Colors {
+    /// the colours this mana may pay as (`Any`: every colour)
+    pub fn cols(self) -> Colors {
         match self {
-            Kind::Any => ident,
+            Kind::Any => Colors::ALL,
             Kind::C => Colors::NONE,
             k => Colors::from_letters(k.letter()),
         }
@@ -125,6 +125,8 @@ pub enum Restr {
     CreatureSpell,
     /// only to cast a creature spell or activate an ability of a creature (Castle Garenbrig)
     CreatureSpellOrAbility,
+    /// only for activating abilities of creature sources (Shang-Chi)
+    CreatureAbility,
     /// only to cast a colourless Eldrazi spell (a colourless spell with the Eldrazi type, or a changeling): Eldrazi Temple's
     /// {C}{C}. A person may also spend it on an activated ability of a colourless Eldrazi (`human::mana::ManaPool::eldrazi`)
     ColorlessEldrazi,

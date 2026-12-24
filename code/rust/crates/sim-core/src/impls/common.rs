@@ -663,8 +663,7 @@ fn cartouche_etb(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
 /// Utopia Sprawl: "As this Aura enters, choose a color." The person is asked; the AI takes the colour its cards want
 fn sprawl_colour(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
     let k = crate::engine::mana::pick_one_colour_for(g, p, 1, "Utopia Sprawl: choose a color")?;
-    let ident = g.player(p).ident;
-    let cols: String = "WUBRG".chars().filter(|&c| k.cols(ident).has(c)).collect();
+    let cols: String = "WUBRG".chars().filter(|&c| k.cols().has(c)).collect();
     g.perm_mut(a).data.set(DataKey::ChosenColor, Val::Str(crate::sym::intern(&cols)));
     Ok(())
 }
@@ -3759,7 +3758,11 @@ fn lavinia(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool 
         return true;
     }
     d.cmc as usize <= crate::impls::lands::count(g, caster)
-        && !(d.tag(Tag::Free) && !can_pay(g, caster, d.generic, &d.pips, false))
+        && !(d.tag(Tag::Free)
+            && !match crate::human::is_human(g, caster) {
+                true => crate::human::mana::can_tap_to_pay_for(g, caster, c, d.generic, &d.pips),
+                false => can_pay(g, caster, d.generic, &d.pips, false),
+            })
 }
 
 /// Thalia, Heretic Cathar: creatures your opponents control enter tapped (the `enters_tapped` replacement; their nonbasic

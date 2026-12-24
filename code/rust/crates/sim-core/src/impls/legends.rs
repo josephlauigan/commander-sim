@@ -32,6 +32,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::human::{cards, choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, PermData, Val};
@@ -1293,10 +1294,10 @@ fn caparocti(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
 /// (pub(crate) for card-models-2: Skithiryx)
 pub(crate) fn regen(g: &mut Game, m: PermId, gn: u32, pips: &str) -> Res<bool> {
     let p = owner(g, m);
-    if !can_pay(g, p, gn, pips, false) {
+    let what = format!("{}: regenerate", g.perm(m).name);
+    if crate::engine::mana::for_ability(g, m, |g| may_pay(g, p, &[(gn, pips)], &what))?.is_none() {
         return Ok(false);
     }
-    pay(g, p, gn, pips, false)?;
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)
@@ -1318,18 +1319,23 @@ fn cromat_combat(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != owner(g, src) || g.perm(src).tapped || g.perm(src).sick {
         return Ok(());
     }
+    // (a person says each time; the AI pays for flying where no flier can block it, and pumps with spare mana)
+    let human = crate::human::is_human(g, p);
     let opp_fly = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
         .any(|m| g.perm(m).fly && g.is_creature(m) && !g.perm(m).tapped);
-    if !g.perm(src).fly && !opp_fly && can_pay(g, p, 0, "UR", false) && total_mana(g, p, false) >= 4 {
-        pay(g, p, 0, "UR", false)?;
+    if !g.perm(src).fly
+        && (human || !opp_fly && can_pay(g, p, 0, "UR", false) && total_mana(g, p, false) >= 4)
+        && crate::engine::mana::for_ability(g, src, |g| may_pay(g, p, &[(0, "UR")], "Cromat, flying"))?.is_some()
+    {
         eot_kw(g, src, "flying");
         g.dsl_on = true;
         crate::glog!(g, "  Cromat gains flying");
     }
-    while total_mana(g, p, false) >= 4 && can_pay(g, p, 0, "RW", false) {
-        pay(g, p, 0, "RW", false)?;
+    while (human || total_mana(g, p, false) >= 4 && can_pay(g, p, 0, "RW", false))
+        && crate::engine::mana::for_ability(g, src, |g| may_pay(g, p, &[(0, "RW")], "Cromat, +1/+1"))?.is_some()
+    {
         let x = g.perm_mut(src);
         x.eot_pt = (x.eot_pt.0 + 1, x.eot_pt.1 + 1);
         g.dsl_on = true;
@@ -1580,8 +1586,11 @@ fn sisters(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId, ass
         return Ok(());
     }
     let Some(b) = assign.iter().find(|x| x.0 == src).map(|x| x.1) else { return Ok(()) };
-    if on(g, d, b) && can_pay(g, p, 0, "BG", false) && !untargetable(g, b) {
-        pay(g, p, 0, "BG", false)?;
+    let what = format!("Sisters of Stone Death, exile {}", g.perm(b).name);
+    if on(g, d, b)
+        && !untargetable(g, b)
+        && crate::engine::mana::for_ability(g, src, |g| may_pay(g, p, &[(0, "BG")], &what))?.is_some()
+    {
         if !crate::engine::ward::pay_ward(g, p, b)? {
             return Ok(());
         }
@@ -1795,22 +1804,20 @@ const MIRARI_WORTH: [&str; 5] =
 fn mirari(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = owner(g, src);
     let d = g.db.get(c);
-    if caster != o || !(d.instant || d.sorcery) || !can_pay(g, o, 3, "", false) {
+    if caster != o || !(d.instant || d.sorcery) || !could_pay(g, o, 3, "") {
         return Ok(());
     }
+    // (the AI's value test; a person decides for any spell)
     let worth =
         [Tag::Draw, Tag::Rem, Tag::Tut, Tag::Drawcre].iter().any(|&k| d.tag(k)) || MIRARI_WORTH.contains(&&*d.name);
-    if !worth || d.tag(Tag::Ctr) {
+    if !crate::human::is_human(g, o) && (!worth || d.tag(Tag::Ctr)) {
         return Ok(());
     }
     let label = format!("pay {{3}}: copy {}", d.name);
-    if human_of(g, o).is_some() && !choices::yes_no(g, o, &format!("Mirari: pay {{3}} to copy {}?", d.name))? {
+    let what = format!("Mirari: copy {}", d.name);
+    if !trigger_window(g, o, Some(src), &label, None)? || may_pay(g, o, &[(3, "")], &what)?.is_none() {
         return Ok(());
     }
-    if !trigger_window(g, o, Some(src), &label, None)? {
-        return Ok(());
-    }
-    pay(g, o, 3, "", false)?;
     copy_spell(g, o, c, None, false)
 }
 
@@ -1958,7 +1965,7 @@ fn elder_mana(_g: &Game, _p: PlayerId, _m: PermId) -> u32 {
 /// permanents (its {C} is the empty set)
 fn plaza_colors(g: &Game, p: PlayerId, _l: PermId) -> Colors {
     if restr_ok(g, p, Restr::Legendary) {
-        return g.player(p).ident;
+        return Colors::ALL;
     }
     let mut cols = Colors::NONE;
     for &m in &g.player(p).perms {
@@ -2008,7 +2015,7 @@ fn territory_colors(g: &Game, p: PlayerId, l: PermId) -> Colors {
         Some(Val::Str(s)) => *s,
         _ => territory_type(g, p),
     };
-    if restr_ok(g, p, Restr::CreatureType(t)) { g.player(p).ident } else { Colors::NONE }
+    if restr_ok(g, p, Restr::CreatureType(t)) { Colors::ALL } else { Colors::NONE }
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {

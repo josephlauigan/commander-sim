@@ -564,7 +564,7 @@ fn board_land_want(g: &Game, p: PlayerId, c: CardId) -> f64 {
     let have = pl
         .lands
         .iter()
-        .fold(crate::cards::Colors::NONE, |a, &l| a.union(crate::engine::mana::land_colors_now(g, p, l)));
+        .fold(crate::cards::Colors::NONE, |a, &l| a.union(crate::engine::mana::land_colors_added(g, p, l)));
     let need = pl
         .hand
         .iter()

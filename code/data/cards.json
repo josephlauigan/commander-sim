@@ -5621,7 +5621,7 @@
    "generic": 2,
    "pips": "",
    "tags": {
-    "rock": "1:A"
+    "rock": "1:I"
    },
    "pow": 0,
    "tgh": 0,
@@ -26181,7 +26181,7 @@
    "generic": 0,
    "pips": "",
    "tags": {
-    "c": "A"
+    "c": "I"
    },
    "pow": 0,
    "tgh": 0,
@@ -26329,7 +26329,7 @@
    "generic": 3,
    "pips": "",
    "tags": {
-    "rock": "1:A"
+    "rock": "1:I"
    },
    "pow": 0,
    "tgh": 0,
@@ -101906,7 +101906,7 @@
    "generic": 0,
    "pips": "",
    "tags": {
-    "c": "A",
+    "c": "I",
     "t": true
    },
    "pow": 0,

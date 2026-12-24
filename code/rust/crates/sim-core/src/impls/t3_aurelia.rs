@@ -203,14 +203,37 @@ fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
         .filter(|&m| live(g, m) && m != t && !untargetable(g, m) && !indestructible(g, m))
         .filter(|&m| if first_art { is_ench(g, m) } else { is_art(g, m) })
         .collect();
-    if let Some(b) = max_by(&other, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
-        && can_pay_spell(g, p, c, 0, "W", false)
-    {
-        pay_spell(g, p, c, 0, "W", false)?;
+    let second = if crate::human::is_human(g, p) {
+        fuse_choice(g, p, c, t, first_art)?
+    } else {
+        let pick = max_by(&other, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0);
+        match pick.filter(|_| can_pay_spell(g, p, c, 0, "W", false)) {
+            Some(b) => pay_spell(g, p, c, 0, "W", false)?.then_some(b),
+            None => None,
+        }
+    };
+    if let Some(b) = second {
         crate::glog!(g, "    {} fuses Wear // Tear: {} too", pname(g, p), g.perm(b).name);
         apply_removal(g, Some(p), b, "destroy", Some(c))?;
     }
     Ok("gy")
+}
+
+/// a person fusing Wear // Tear: the other half's target (any player's), paid {W} with mana that may cast the spell
+fn fuse_choice(g: &mut Game, p: PlayerId, c: CardId, first: PermId, first_art: bool) -> Res<Option<PermId>> {
+    use crate::human::{choices, mana};
+    let legal = |g: &Game, m: PermId| {
+        m != first && live(g, m) && !untargetable(g, m) && if first_art { is_ench(g, m) } else { is_art(g, m) }
+    };
+    let other: Vec<PermId> = g.players.iter().flat_map(|q| q.perms.clone()).filter(|&m| legal(g, m)).collect();
+    if other.is_empty() || !mana::can_tap_to_pay_for(g, p, c, 0, "W") {
+        return Ok(None);
+    }
+    let labels: Vec<String> =
+        other.iter().map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m))).collect();
+    let prompt = "Wear // Tear: pay {W} to fuse, and destroy which?";
+    let Some(i) = choices::choose(g, p, "choose", prompt, &labels, Some("no"), None)? else { return Ok(None) };
+    Ok(mana::tap_to_pay_for(g, p, c, 0, "W")?.then_some(other[i]))
 }
 
 // ================================================================== Angelic Skirmisher

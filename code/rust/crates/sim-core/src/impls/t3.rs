@@ -26,6 +26,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Sacrificed, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
@@ -306,15 +307,16 @@ fn trail(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 fn trail_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
     if p != g.perm(src).owner
         || what != Sacrificed::Token("Food")
-        || !can_pay(g, p, 1, "", false)
-        || g.player(p).library.len() <= 5
+        || !could_pay(g, p, 1, "")
+        || !crate::human::is_human(g, p) && g.player(p).library.len() <= 5
     {
         return Ok(());
     }
-    if !trigger_window(g, p, Some(src), "pay 1: look at the top two", Some(2.0))? || !can_pay(g, p, 1, "", false) {
+    if !trigger_window(g, p, Some(src), "pay 1: look at the top two", Some(2.0))?
+        || may_pay(g, p, &[(1, "")], "look at the top two")?.is_none()
+    {
         return Ok(());
     }
-    pay(g, p, 1, "", false)?;
     let mut top = vec![];
     for _ in 0..g.player(p).library.len().min(2) {
         top.push(g.player_mut(p).library.pop().unwrap());
@@ -956,9 +958,9 @@ fn combat_spell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// an additional combat (Relentless Assault, Seize the Day; Savage Beating entwined: double strike)
 fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     g.player_mut(p).extra_combats += 1;
-    match &*g.db.get(c).name {
-        "Savage Beating" if can_pay_spell(g, p, c, 1, "R", false) => {
-            pay_spell(g, p, c, 1, "R", false)?;
+    let name = g.db.get(c).name.clone();
+    match &*name {
+        "Savage Beating" if entwine(g, p, c)? => {
             for m in creatures(g, p) {
                 eot_kw(g, m, "double strike");
             }
@@ -970,6 +972,20 @@ fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         _ => {}
     }
     Ok("gy")
+}
+
+/// Savage Beating's entwine ({1}{R}), paid: a person is asked
+fn entwine(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    if !crate::human::is_human(g, p) {
+        return Ok(can_pay_spell(g, p, c, 1, "R", false) && pay_spell(g, p, c, 1, "R", false)?);
+    }
+    use crate::human::{choices, mana};
+    if !mana::can_tap_to_pay_for(g, p, c, 1, "R")
+        || !choices::yes_no(g, p, "Savage Beating: entwine for {1}{R} (both effects)?")?
+    {
+        return Ok(false);
+    }
+    mana::tap_to_pay_for(g, p, c, 1, "R")
 }
 
 /// World at War's rebound: another additional combat

@@ -1119,7 +1119,7 @@ mod round4 {
             assert_eq!((chars::power(&g, m), chars::toughness(&g, m)), (3, 3));
             // flying is not checked: under Blood Moon the copy exception's flying should be lost (CR 305.7, 707.9b), but the
             // engine keeps it (engine/turn.rs:440, combat.rs:132), an inherited Astral Dragon ticket
-            assert_eq!(sim_core::engine::mana::land_colors_now(&g, P0, m), Colors::from_letters("R"));
+            assert_eq!(sim_core::engine::mana::land_colors_with_board(&g, P0, m), Colors::from_letters("R"));
         }
     }
 
@@ -1151,7 +1151,7 @@ mod round4 {
         human(&mut g, P0, |_| Some(1));
         let l = meadow(&mut g);
         zones::leave(&mut g, moon).unwrap();
-        assert_eq!(sim_core::engine::mana::land_colors_now(&g, P0, l), Colors::from_letters("W"));
+        assert_eq!(sim_core::engine::mana::land_colors_with_board(&g, P0, l), Colors::from_letters("W"));
         assert!(!g.is_creature(l));
         assert_eq!(chars::colors(&g, l), Colors::NONE);
     }

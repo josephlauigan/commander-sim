@@ -53,6 +53,8 @@ pub struct Colors(u8);
 
 impl Colors {
     pub const NONE: Colors = Colors(0);
+    /// "one mana of any color": all five, whatever a commander's identity (CR 106.4)
+    pub const ALL: Colors = Colors(31);
 
     fn bit(ch: char) -> Option<u8> {
         Some(match ch {

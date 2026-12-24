@@ -30,7 +30,7 @@ fn urborg_lets_every_land_tap_for_black() {
     lands(&mut g, P0, "Urborg, Tomb of Yawgmoth", 1, false);
     assert_eq!(unit(&g, P0, island), (1, true), "an Island is a Swamp too");
     assert_eq!(unit(&g, P0, mountain), (1, true));
-    assert!(mana::land_colors_now(&g, P0, island).has('B'), "Fellwar Stone's read agrees");
+    assert!(mana::land_colors_with_board(&g, P0, island).has('B'), "Fellwar Stone's read agrees");
     // any player's Urborg: the opponent's lands too
     let opp_island = lands(&mut g, P1, "Island", 1, false)[0];
     assert!(unit(&g, P1, opp_island).1);

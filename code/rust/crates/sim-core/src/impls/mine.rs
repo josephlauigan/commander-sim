@@ -3142,7 +3142,7 @@ fn ralz_minus7(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// mine.plaza_colors: {C}; any colour for legendary spells; colours among your legendary permanents
 fn plaza_colors(g: &Game, p: PlayerId, _l: PermId) -> crate::cards::Colors {
     if restr_ok(g, p, Restr::Legendary) {
-        return g.player(p).ident; // a legendary spell: any colour
+        return crate::cards::Colors::ALL; // a legendary spell: any colour
     }
     let mut cols = crate::cards::Colors::NONE;
     for &m in &g.player(p).perms {
@@ -3200,7 +3200,7 @@ fn territory_colors(g: &Game, p: PlayerId, l: PermId) -> crate::cards::Colors {
         Some(Val::Str(s)) => *s,
         _ => territory_type(g, p),
     };
-    if restr_ok(g, p, Restr::CreatureType(t)) { g.player(p).ident } else { crate::cards::Colors::NONE }
+    if restr_ok(g, p, Restr::CreatureType(t)) { crate::cards::Colors::ALL } else { crate::cards::Colors::NONE }
 }
 
 // ------------------------------------------------------------------ Andúril, Flame of the West
@@ -4626,7 +4626,7 @@ fn relic_mana(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
                 && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Leg))
                 && (x.sick || free_now)
         })
-        .map(|m| Unit::free(Source::Perm(m), g.player(p).ident, 1))
+        .map(|m| Unit::free(Source::Perm(m), crate::cards::Colors::ALL, 1))
         .collect()
 }
 

@@ -924,6 +924,18 @@ fn use_perm(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
         return Ok(None);
     };
     let (label, kind) = abil.into_iter().nth(k).unwrap();
+    mana::for_ability_of(g, p, m, |g| perm_ability(g, p, m, &mname, &label, kind))
+}
+
+/// the chosen ability of p's permanent m: what is paid here is paid for it
+fn perm_ability(
+    g: &mut Game,
+    p: PlayerId,
+    m: PermId,
+    mname: &str,
+    label: &str,
+    kind: AbilityKind,
+) -> Res<Option<String>> {
     match kind {
         AbilityKind::Equip => {
             let cre: Vec<PermId> = g

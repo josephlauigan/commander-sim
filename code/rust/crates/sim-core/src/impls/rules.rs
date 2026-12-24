@@ -72,7 +72,7 @@ pub fn petal_sac(g: &mut Game, p: PlayerId, m: PermId, _used: u32) -> Res {
 
 /// rules.halfling_colors: Delighted Halfling's coloured mana only pays for legendary spells (None: colourless)
 pub fn halfling_colors(g: &Game, p: PlayerId) -> Option<Colors> {
-    restr_ok(g, p, Restr::Legendary).then(|| g.player(p).ident).filter(|x| !x.is_empty())
+    restr_ok(g, p, Restr::Legendary).then_some(Colors::ALL)
 }
 
 /// rules.dryad_colors: Dryad of the Ilysian Grove: p's lands tap for any colour in its identity
@@ -726,10 +726,11 @@ pub fn ezuri_regen(g: &mut Game, m: PermId) -> Res<bool> {
     if !g.player(p).perms.iter().any(|&x| !g.perm(x).phased && name_of(g, x) == "Ezuri, Renegade Leader") {
         return Ok(false);
     }
-    if pval(g, m) < 3.0 || !can_pay(g, p, 0, "G", false) {
+    let worth = crate::human::is_human(g, p) || pval(g, m) >= 3.0;
+    let what = format!("Ezuri: regenerate {}", g.perm(m).name);
+    if !worth || crate::human::mana::may_pay(g, p, &[(0, "G")], &what)?.is_none() {
         return Ok(false);
     }
-    pay(g, p, 0, "G", false)?;
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "    Ezuri regenerates {}", g.perm(m).name);
     Ok(true)
@@ -987,7 +988,7 @@ pub fn stuff_value(g: &Game, q: PlayerId, s: Stuff) -> f64 {
         Stuff::Token(_) => 0.2,
         Stuff::Perm(m) if g.player(q).lands.contains(&m) => {
             let d = g.db.get(g.perm(m).card());
-            let cols = crate::engine::mana::land_colors_now(g, q, m).count() as f64;
+            let cols = crate::engine::mana::land_colors_added(g, q, m).count() as f64;
             1.0 + 0.05 * cols + (d.tags.int(Tag::Amt).unwrap_or(1) - 1).max(0) as f64 + pval(g, m)
         }
         Stuff::Perm(m) => pval(g, m),

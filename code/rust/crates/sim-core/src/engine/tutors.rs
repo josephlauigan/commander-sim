@@ -546,7 +546,6 @@ pub fn jeskas_will(g: &mut Game, p: PlayerId) -> Res {
 /// a piece of the deck's own lines (Demonic Consultation, Underworld Breach)
 pub fn chrome_imprint_cands(g: &Game, p: PlayerId) -> Vec<CardId> {
     let t6_ai = crate::impls::t6_plans::is_t6(g, p) && !crate::human::is_human(g, p);
-    let ident = g.player(p).ident;
     g.player(p)
         .hand
         .iter()
@@ -555,7 +554,7 @@ pub fn chrome_imprint_cands(g: &Game, p: PlayerId) -> Vec<CardId> {
             let d = g.db.get(c);
             !d.land
                 && !d.types.has(crate::cards::Types::ARTIFACT)
-                && d.colors.intersects(ident)
+                && !d.colors.is_empty()
                 && !(t6_ai && crate::impls::t6_pieces::is_line_piece(g, p, &d.name))
         })
         .collect()
@@ -563,7 +562,6 @@ pub fn chrome_imprint_cands(g: &Game, p: PlayerId) -> Vec<CardId> {
 
 /// Chrome Mox: you may exile a nonartifact, nonland card from your hand; it taps for that card's colours
 pub fn chrome_imprint(g: &mut Game, p: PlayerId, m: PermId) -> Res {
-    let ident = g.player(p).ident;
     let cs = chrome_imprint_cands(g, p); // --- t6 fast mana: the filter is shared with the Tier 6 must-cast rule
     let Some(c) = min_by(&cs, |c| card_worth(g, p, c, false)) else { return Ok(()) };
     let pl = g.player_mut(p);
@@ -571,9 +569,6 @@ pub fn chrome_imprint(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     pl.hand.remove(i);
     pl.exile.push(c);
     let cols = g.db.get(c).colors;
-    let cols = crate::cards::Colors::from_letters(
-        &"WUBRG".chars().filter(|&ch| cols.has(ch) && ident.has(ch)).collect::<String>(),
-    );
     g.perm_mut(m).colors = cols;
     crate::glog!(g, "    Chrome Mox imprints {}", g.db.get(c).name);
     Ok(())

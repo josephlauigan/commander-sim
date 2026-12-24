@@ -63,8 +63,8 @@ pub(crate) fn traitors_check(g: &mut Game, p: PlayerId, l: PermId) -> Res {
 /// clause (begin the game with it on the battlefield with a luck counter, exiling a card) is
 /// `card_models::caverns_opening`, run by `turn::setup_game`. The luck counter is `DataKey::Counters` (an Int) on
 /// the land.
-fn caverns_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
-    if g.perm(l).data.int(DataKey::Counters) > 0 { g.player(p).ident } else { Colors::NONE }
+fn caverns_cols(g: &Game, _p: PlayerId, l: PermId) -> Colors {
+    if g.perm(l).data.int(DataKey::Counters) > 0 { Colors::ALL } else { Colors::NONE }
 }
 
 // ================================================================== Abstergo Entertainment

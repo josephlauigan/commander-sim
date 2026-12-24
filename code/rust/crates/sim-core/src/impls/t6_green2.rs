@@ -15,7 +15,7 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::on_cast;
-use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, pay, total_mana_spell};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_added, pay, total_mana_spell};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::turn::entry_tapped;
 use crate::engine::tutors::{card_worth, shuffle_library};
@@ -145,11 +145,11 @@ pub fn mycospawn_pick(g: &Game, p: PlayerId) -> Option<CardId> {
         return Some(w);
     }
     let creatures = g.player(p).perms.iter().filter(|&&m| g.perm(m).on_bf && g.is_creature(m)).count();
-    let have = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(land_colors_now(g, p, l)));
+    let have = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(land_colors_added(g, p, l)));
     max_by(&lands, |c| {
         let d = g.db.get(c);
         let cols = match d.tags.str(Tag::C).unwrap_or("") {
-            "A" => g.player(p).ident,
+            "A" | "I" => g.player(p).ident,
             "C" | "" => Colors::NONE,
             s => Colors::from_letters(s),
         };

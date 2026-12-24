@@ -2484,7 +2484,7 @@ fn pact_affordable(g: &Game, q: PlayerId) -> bool {
     if !crate::impls::t6_plans::is_t6(g, q) {
         return lands >= 5;
     }
-    let blue = g.player(q).lands.iter().filter(|&&l| crate::engine::mana::land_colors_now(g, q, l).has('U')).count();
+    let blue = g.player(q).lands.iter().filter(|&&l| crate::engine::mana::land_colors_added(g, q, l).has('U')).count();
     lands >= 5 * (1 + g.player(q).pacts as usize) && blue >= 2
 }
 

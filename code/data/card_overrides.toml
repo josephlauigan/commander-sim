@@ -207,6 +207,7 @@ status = "Full"
 note = "counter; the caster draws two and you draw one at the next upkeep"
 
 ["Arcane Signet"]
+add_tags = ["rock=1:I"]
 status = "Full"
 note = "one mana of any colour in your commander's identity"
 
@@ -11104,3 +11105,12 @@ note = "{T}, exile a creature you control: a storage counter; {T}: {C} for each 
 status = "Full"
 note = "an Aura on a land: that land can tap for one mana of any colour (no extra mana); draws a card as it enters"
 paths_ok = "compiled: the draw as it enters; card code: the Aura's host and its colours (impls/common.rs AURAS, engine/mana.rs)"
+
+["Command Tower"]
+add_tags = ["c=I"]
+
+["Commander's Sphere"]
+add_tags = ["rock=1:I"]
+
+["Path of Ancestry"]
+add_tags = ["c=I"]

@@ -53,7 +53,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, copy_spell, discard_worst, on_cast};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, mana_units, pay, pay_spell, plan_pay,
+    Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_added, mana_units, pay, pay_spell, plan_pay,
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
@@ -217,7 +217,7 @@ fn alarm_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// the land q returns to hand: a tapped one first, then the one making the fewest colours
 fn breach_land(g: &Game, q: PlayerId) -> Option<PermId> {
     let lands = crate::impls::lands::present(g, q);
-    min_by(&lands, |l| (!g.perm(l).tapped) as i32 as f64 * 10.0 + land_colors_now(g, q, l).count() as f64)
+    min_by(&lands, |l| (!g.perm(l).tapped) as i32 as f64 * 10.0 + land_colors_added(g, q, l).count() as f64)
 }
 
 /// Whenever a player casts a spell, that player returns a land they control to its owner's hand.
@@ -241,7 +241,7 @@ fn breach_cast(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
 /// more (blue on a tie)
 fn pathway_pick(g: &Game, p: PlayerId, l: PermId) -> char {
     let others: Vec<PermId> = g.player(p).lands.iter().copied().filter(|&x| x != l).collect();
-    let src = |c: char| others.iter().filter(|&&x| land_colors_now(g, p, x).has(c)).count() as i32;
+    let src = |c: char| others.iter().filter(|&&x| land_colors_added(g, p, x).has(c)).count() as i32;
     let need = |c: char| g.player(p).hand.iter().map(|&x| g.db.get(x).pips.chars().filter(|&y| y == c).count()).sum();
     let (u, gr): (i32, i32) = (src('U'), src('G'));
     let (nu, ng): (usize, usize) = (need('U'), need('G'));

@@ -29,6 +29,7 @@ use crate::engine::zones::{discard_cards, land_to_hand};
 use crate::engine::zones::{draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
@@ -242,14 +243,14 @@ pub fn unblockable_by(g: &Game, b: PermId, a: PermId) -> bool {
 
 /// Venomous Brutalizer: when it enters, you may pay {1}{G}; if you do, proliferate
 fn brutalizer_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m != src || !can_pay(g, p, 1, "G", false) {
+    if m != src || !could_pay(g, p, 1, "G") {
         return Ok(());
     }
     let (total, _) = doubling_gain(g, p);
     let poison = g.opps(p).any(|q| g.player(q).poison > 0);
-    if (total > 0 || poison)
+    if (crate::human::is_human(g, p) || total > 0 || poison)
         && trigger_window(g, p, Some(src), "pay {1}{G}: proliferate", None)?
-        && crate::engine::mana::pay(g, p, 1, "G", false)?
+        && may_pay(g, p, &[(1, "G")], "Venomous Brutalizer, proliferate")?.is_some()
     {
         super::common::proliferate(g, p, 1)?;
     }

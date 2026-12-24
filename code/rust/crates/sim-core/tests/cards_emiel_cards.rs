@@ -241,7 +241,12 @@ fn predator_makes_two_spawn() {
 /// for Spawn. Parallel Lives is Full-auto, not hand-verified: this is its first hand check, and it passes.
 #[test]
 fn doublers_multiply_the_tokens() {
-    for (doublers, want) in [(vec![], 2), (vec!["Doubling Season"], 4), (vec!["Parallel Lives"], 4), (vec!["Doubling Season", "Parallel Lives"], 8)] {
+    for (doublers, want) in [
+        (vec![], 2),
+        (vec!["Doubling Season"], 4),
+        (vec!["Parallel Lives"], 4),
+        (vec!["Doubling Season", "Parallel Lives"], 8),
+    ] {
         for (name, count) in [(WATCHER, scions as fn(&Game) -> usize), (PREDATOR, spawn as fn(&Game) -> usize)] {
             let mut g = tbl();
             for d in &doublers {

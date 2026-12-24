@@ -1191,7 +1191,7 @@ fn blue_land(g: &Game, p: PlayerId) -> bool {
     g.player(p).lands.iter().any(|&l| {
         g.perm(l).on_bf
             && !matches!(cname(g, g.perm(l).card()), CRADLE | GATES | super::t6_green2::RITES)
-            && crate::engine::mana::land_colors_now(g, p, l).has('U')
+            && crate::engine::mana::land_colors_added(g, p, l).has('U')
     })
 }
 

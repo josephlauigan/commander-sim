@@ -26,8 +26,13 @@ pub struct Ability<T> {
 pub type PermAbility = Ability<PermId>;
 pub type LandAbility = Ability<PermId>;
 
-pub fn ability<T>(label: impl Into<String>, f: impl Fn(&mut Game, PlayerId, T) -> Res<Why> + 'static) -> Ability<T> {
-    Ability { label: label.into(), act: Box::new(f) }
+/// (T is the permanent or land whose ability it is: what is paid inside is paid for that ability)
+pub fn ability(
+    label: impl Into<String>,
+    f: impl Fn(&mut Game, PlayerId, PermId) -> Res<Why> + 'static,
+) -> Ability<PermId> {
+    let act = move |g: &mut Game, p: PlayerId, m: PermId| mana::for_ability_of(g, p, m, |g| f(g, p, m));
+    Ability { label: label.into(), act: Box::new(act) }
 }
 
 fn name(g: &Game, c: CardId) -> String {

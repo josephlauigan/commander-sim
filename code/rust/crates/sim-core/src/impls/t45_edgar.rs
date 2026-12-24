@@ -868,7 +868,7 @@ fn socialite_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res
 // ------------------------------------------------------------------ Voldaren Estate
 /// {C}, or (paying 1 life) any colour, spent only on a Vampire spell
 fn estate_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    if restr_ok(g, p, Restr::Subtype("vampire")) { g.player(p).ident } else { Colors::NONE }
+    if restr_ok(g, p, Restr::Subtype("vampire")) { Colors::ALL } else { Colors::NONE }
 }
 
 fn estate_cost(g: &Game, p: PlayerId) -> u32 {

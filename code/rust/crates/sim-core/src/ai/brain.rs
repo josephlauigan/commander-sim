@@ -1493,7 +1493,8 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
             if g.perm(src).owner == p
                 && (!crate::cardcode::ability_locked(g, src, p) || crate::engine::gycast::static_source(g, src))
             {
-                o.extend((imp.options.unwrap())(g, src, p, post)?);
+                // (its activated abilities: restricted mana reads whose)
+                o.extend(crate::engine::mana::for_ability(g, src, |g| (imp.options.unwrap())(g, src, p, post))?);
             }
         }
     }
@@ -2262,7 +2263,7 @@ fn ability_options_of(g: &mut Game, p: PlayerId, srcs: &[PermId]) -> Res<(Vec<Op
         for (src, imp) in crate::engine::hooks::hooked(g, Event::Options) {
             if srcs.contains(&src) && g.perm(src).owner == p {
                 asked.push(src);
-                o.extend((imp.options.unwrap())(g, src, p, Some(false))?);
+                o.extend(crate::engine::mana::for_ability(g, src, |g| (imp.options.unwrap())(g, src, p, Some(false)))?);
             }
         }
     }

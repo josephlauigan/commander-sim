@@ -428,9 +428,9 @@ fn clavileno_makes_an_attacker_a_demon_that_pays_off_on_death() {
 fn voldaren_estate_colours_only_vampire_spells_and_makes_blood() {
     let mut g = edgar();
     let l = lands(&mut g, P0, "Voldaren Estate", 1, false)[0];
-    assert!(mana::land_colors_now(&g, P0, l).count() == 0, "{{C}} for anything else");
+    assert!(mana::land_colors_with_board(&g, P0, l).count() == 0, "{{C}} for anything else");
     g.pay_for = Some(card(&g, "Malakir Bloodwitch"));
-    assert!(mana::land_colors_now(&g, P0, l).count() > 0, "any colour for a Vampire spell");
+    assert!(mana::land_colors_with_board(&g, P0, l).count() > 0, "any colour for a Vampire spell");
     g.pay_for = None;
     lands(&mut g, P0, "Swamp", 2, false);
     for _ in 0..3 {

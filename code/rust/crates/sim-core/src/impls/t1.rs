@@ -15,6 +15,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Sacrificed, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{DataKey, Game, PermData, Val};
@@ -309,19 +310,28 @@ fn tilonalli(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
     if g.perm(src).owner != p || !atk.contains(&src) {
         return Ok(vec![]);
     }
+    let human = crate::human::is_human(g, p);
     let spare = |g: &Game| total_mana(g, p, false) as i32 - 1;
-    let x = spare(g);
-    if x < 1 || !can_pay(g, p, x as u32, "R", false) {
+    let x = if human { i32::from(could_pay(g, p, 1, "R")) } else { spare(g) };
+    if x < 1 || !human && !can_pay(g, p, x as u32, "R", false) {
         return Ok(vec![]);
     }
     if !trigger_window(g, p, Some(src), "pay X: X attacking tokens", None)? {
         return Ok(vec![]);
     }
-    let x = spare(g);
-    if x < 1 || !can_pay(g, p, x as u32, "R", false) {
+    let x = if human {
+        summoner_x(g, p)?
+    } else {
+        let x = spare(g);
+        if x < 1 || !can_pay(g, p, x as u32, "R", false) {
+            return Ok(vec![]);
+        }
+        pay(g, p, x as u32, "R", false)?;
+        x
+    };
+    if x < 1 {
         return Ok(vec![]);
     }
-    pay(g, p, x as u32, "R", false)?;
     let made = attacking_tokens(g, p, x as u32, 1, "R")?;
     if !crate::impls::lands::city_blessing(g, p) {
         for &m in &made {
@@ -329,6 +339,21 @@ fn tilonalli(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
         }
     }
     Ok(made)
+}
+
+/// Tilonalli's Summoner for a person: the X they choose and pay ({X}{R}); 0 if they don't
+fn summoner_x(g: &mut Game, p: PlayerId) -> Res<i32> {
+    let most = (1..=99).take_while(|&x| could_pay(g, p, x, "R")).count();
+    if most == 0 {
+        return Ok(0);
+    }
+    let labels: Vec<String> = (1..=most).map(|x| format!("X = {x}")).collect();
+    let prompt = "Tilonalli's Summoner: pay {X}{R} for X attacking tokens?";
+    let Some(i) = crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("no"), None)? else {
+        return Ok(0);
+    };
+    let paid = crate::human::mana::pay_cost_ask(g, p, i as u32 + 1, "R", "Tilonalli's Summoner", None)?;
+    Ok(if paid { i as i32 + 1 } else { 0 })
 }
 
 /// t1._shares_type: two permanents share a subtype
@@ -725,12 +750,11 @@ fn leafcrowned(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster == g.perm(src).owner
         && g.db.get(c).creature
         && card_sub(g, c, "elf")
-        && can_pay(g, caster, 0, "G", false)
-        && g.player(caster).hand.len() < 7
+        && could_pay(g, caster, 0, "G")
+        && (crate::human::is_human(g, caster) || g.player(caster).hand.len() < 7)
         && trigger_window(g, caster, Some(src), "pay {G}: draw a card", None)?
-        && can_pay(g, caster, 0, "G", false)
+        && may_pay(g, caster, &[(0, "G")], "Leaf-Crowned Visionary, draw a card")?.is_some()
     {
-        pay(g, caster, 0, "G", false)?;
         draw(g, caster, 1, false)?;
     }
     Ok(())

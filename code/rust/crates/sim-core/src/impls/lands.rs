@@ -996,9 +996,9 @@ fn vivid_charge(g: &Game, l: PermId) -> i64 {
 }
 
 /// {T}: its own colour, or (with a charge counter left) any colour in p's identity
-fn vivid_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
+fn vivid_cols(g: &Game, _p: PlayerId, l: PermId) -> Colors {
     let own = Colors::from_letters(&vivid_color(g, l).to_string());
-    if vivid_charge(g, l) != 0 { own.union(g.player(p).ident) } else { own }
+    if vivid_charge(g, l) != 0 { Colors::ALL } else { own }
 }
 
 /// a colour other than its own used a charge counter
@@ -1241,7 +1241,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 /// `pain` tag's). Without an artifact it makes colourless only
 fn spire_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
     let art = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)));
-    if art { g.player(p).ident } else { Colors::NONE }
+    if art { Colors::ALL } else { Colors::NONE }
 }
 
 /// **Exotic Orchard**: {T}: one mana of any colour that a land an opponent controls could produce. Opponents'
@@ -1257,9 +1257,7 @@ fn orchard_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
             cols = cols.union(crate::engine::mana::land_colors_could(g, q, x));
         }
     }
-    let ident = g.player(p).ident;
-    let keep: String = "WUBRG".chars().filter(|&ch| cols.has(ch) && ident.has(ch)).collect();
-    Colors::from_letters(&keep)
+    cols
 }
 
 pub fn register_audit2(r: &mut Registry, db: &CardDb) -> Result<(), String> {

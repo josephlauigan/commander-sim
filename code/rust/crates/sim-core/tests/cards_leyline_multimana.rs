@@ -42,7 +42,11 @@ fn tomb_under_leyline_is_one_unit_with_two_alternative_abilities() {
     let u = unit_of(&g, t);
     assert_eq!((u.cols, u.amt, u.shape, u.lent, u.lent_n), (Colors::NONE, 2, Shape::Free, wubrg(), 1));
     assert_eq!(mana::mana_units(&g, P0, false).len(), 1, "one land, one unit: it cannot be tapped twice");
-    assert_eq!(mana::land_colors_now(&g, P0, t), wubrg(), "it can make any colour (Fellwar Stone, colours_have)");
+    assert_eq!(
+        mana::land_colors_with_board(&g, P0, t),
+        wubrg(),
+        "it can make any colour (Fellwar Stone, colours_have)"
+    );
 }
 
 #[test]

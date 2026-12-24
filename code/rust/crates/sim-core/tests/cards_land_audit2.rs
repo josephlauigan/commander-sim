@@ -1,7 +1,7 @@
 //! land-audit2: nonbasic lands that made more mana than their Oracle text allows (filter lands, {1},{T} lands, Spire of
 //! Industry, Exotic Orchard, Cavern of Souls, Hall of the Bandit Lord, Spectator Seating, Sulfur Falls, Fabled Passage).
 
-use sim_core::engine::mana::{self, Source, land_colors_now, mana_units};
+use sim_core::engine::mana::{self, Source, land_colors_with_board, mana_units};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::Game;
 use sim_core::tag::Tag;
@@ -15,7 +15,7 @@ fn amt(g: &Game, l: PermId) -> u32 {
 }
 
 fn cols(g: &Game, l: PermId) -> String {
-    let c = land_colors_now(g, P0, l);
+    let c = land_colors_with_board(g, P0, l);
     "WUBRG".chars().filter(|&ch| c.has(ch)).collect()
 }
 
@@ -72,7 +72,7 @@ fn spire_of_industry_needs_an_artifact_and_costs_a_life() {
     let spire = lands(&mut g, P0, "Spire of Industry", 1, false)[0];
     assert_eq!(cols(&g, spire), "", "no artifact: colourless only");
     perm(&mut g, P0, "Arcane Signet");
-    assert!(land_colors_now(&g, P0, spire).count() > 1, "with an artifact, any colour of the identity");
+    assert!(land_colors_with_board(&g, P0, spire).count() > 1, "with an artifact, any colour of the identity");
     assert!(g.db.get(g.perm(spire).card()).tag(Tag::Pain), "coloured mana costs 1 life (the pain tag)");
 }
 

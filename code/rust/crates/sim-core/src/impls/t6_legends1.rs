@@ -4,11 +4,12 @@
 
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
-use crate::engine::stack::{may_window_ask, trigger_window};
+use crate::engine::stack::trigger_window;
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::ids::{PermId, PlayerId};
 use crate::state::Game;
 use crate::tag::Tag;
@@ -137,16 +138,13 @@ fn emiel_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m == src || p != owner(g, src) || !live(g, m) || !g.is_creature(m) || owner(g, m) != p {
         return Ok(());
     }
-    let col = if can_pay(g, p, 0, "W", false) {
-        "W"
-    } else if can_pay(g, p, 0, "G", false) {
-        "G"
-    } else {
+    if !could_pay(g, p, 0, "W") && !could_pay(g, p, 0, "G") {
         return Ok(());
-    };
-    // ("you may pay": a person is asked at resolution; for the AI this is `trigger_window`, its value test above)
-    let ask = "Emiel the Blessed: pay {G/W} for a +1/+1 counter?";
-    if !may_window_ask(g, p, Some(src), "pay {G/W} for a +1/+1 counter", None, ask)? || !pay(g, p, 0, col, false)? {
+    }
+    // ("you may pay": a person is asked at resolution; the AI pays whenever it can)
+    if !trigger_window(g, p, Some(src), "pay {G/W} for a +1/+1 counter", None)?
+        || may_pay(g, p, &[(0, "W"), (0, "G")], "Emiel the Blessed, a +1/+1 counter")?.is_none()
+    {
         return Ok(());
     }
     let n = if crate::engine::values::has_type(g, m, "unicorn") { 2 } else { 1 };

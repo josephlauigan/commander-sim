@@ -25,7 +25,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::combat::{can_block, first_strike, has_haste, kw};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, land_colors_now, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, cost_of, land_colors_added, pay, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, counter_window, may_window, trigger_window};
@@ -673,7 +673,7 @@ fn opposition_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         }
         let d = g.db.get(g.perm(l).card());
         let amt = d.tags.int(Tag::Amt).filter(|&v| v != 0).unwrap_or(1);
-        srcs.push((amt as f64 + 0.1 * land_colors_now(g, p, l).count() as f64, Tapped::Land(l), d.name.to_string()));
+        srcs.push((amt as f64 + 0.1 * land_colors_added(g, p, l).count() as f64, Tapped::Land(l), d.name.to_string()));
     }
     srcs.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal)); // stable: Python's key=-x[0]
     for (tapper, (_, what, name)) in use_.into_iter().zip(srcs) {
@@ -805,7 +805,7 @@ fn hub_spare(g: &Game, p: PlayerId) -> i32 {
 
 /// {T}: {C}, or pay {E} for any colour (energy that Static Prison needs is kept)
 fn hub_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    if hub_spare(g, p) > 0 { g.player(p).ident } else { Colors::NONE }
+    if hub_spare(g, p) > 0 { Colors::ALL } else { Colors::NONE }
 }
 
 fn hub_tap(g: &mut Game, p: PlayerId, _l: PermId, _used: u32) -> Res {

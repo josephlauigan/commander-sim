@@ -310,7 +310,7 @@ fn haven_of_the_harvest_enters_tapped_for_g_or_w() {
     assert!(run(&mut g, &o[0], P0));
     let l = *g.player(P0).lands.last().unwrap();
     assert!(g.perm(l).tapped, "enters tapped");
-    let cols = mana::land_colors_now(&g, P0, l);
+    let cols = mana::land_colors_with_board(&g, P0, l);
     assert!(cols.has('G') && cols.has('W'));
 }
 
@@ -323,7 +323,7 @@ fn branchloft_pathway_is_played_as_the_face_the_hand_needs() {
     let name = "Branchloft Pathway // Boulderloft Pathway";
     let l = lands(&mut g, P0, name, 1, false)[0];
     (g.registry.get(card(&g, name)).unwrap().land_etb.unwrap())(&mut g, P0, l).unwrap();
-    let cols = mana::land_colors_now(&g, P0, l);
+    let cols = mana::land_colors_with_board(&g, P0, l);
     assert!(cols.has('W') && !cols.has('G'), "white needed: Boulderloft");
 }
 

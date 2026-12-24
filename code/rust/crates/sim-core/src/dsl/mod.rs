@@ -1324,7 +1324,7 @@ fn run(
                 let worth = |l| {
                     let t = &g.db.get(g.perm(l).card()).tags;
                     10 * t.int(crate::tag::Tag::Amt).unwrap_or(1) as i32
-                        + crate::engine::mana::land_colors_now(g, p, l).count() as i32
+                        + crate::engine::mana::land_colors_added(g, p, l).count() as i32
                 };
                 tapped.sort_by_key(|&l| -worth(l));
                 for l in tapped.into_iter().take(k) {
@@ -2430,7 +2430,7 @@ fn ability_mana_with(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost, aur
 fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, dry: bool) -> Res<bool> {
     let human = crate::human::is_human(g, p);
     let prev = human.then(|| g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Perm(src)));
-    let paid = pay_ability_cost_in(g, p, src, cost, dry);
+    let paid = crate::engine::mana::for_ability(g, src, |g| pay_ability_cost_in(g, p, src, cost, dry));
     if let Some(prev) = prev {
         g.player_mut(p).pool.spending = prev;
     }
@@ -2692,7 +2692,9 @@ pub fn ability_options(g: &mut Game, p: PlayerId, sorcery_ok: bool) -> Res<Vec<c
         .collect();
     let mut srcs = g.player(p).perms.clone();
     srcs.extend(lands);
+    let paying = g.paying_ability;
     for src in srcs {
+        g.paying_ability = Some(src); // (restricted mana reads whose ability would be paid)
         let x = g.perm(src);
         let Some(cd) = x.cd else { continue };
         if x.phased || !g.db.get(cd).has_dsl() || crate::engine::values::stopped(g, &g.db.get(cd).name) {
@@ -2749,6 +2751,7 @@ pub fn ability_options(g: &mut Game, p: PlayerId, sorcery_ok: bool) -> Res<Vec<c
             }
         }
     }
+    g.paying_ability = paying;
     Ok(out)
 }
 

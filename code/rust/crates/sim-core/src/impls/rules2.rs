@@ -26,6 +26,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
+use crate::human::mana::may_pay;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
@@ -1200,8 +1201,12 @@ fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     remove_card(&mut g.player_mut(p).library, best);
     shuffle_library(g, p);
     let diff = g.db.get(best).cmc.saturating_sub(mv);
-    if can_pay(g, p, diff, "", false) {
-        pay(g, p, diff, "", false)?;
+    let what = format!("Transmute Artifact: put {} onto the battlefield", g.db.get(best).name);
+    let paid = match diff {
+        0 => true,
+        _ => may_pay(g, p, &[(diff, "")], &what)?.is_some(),
+    };
+    if paid {
         enter(g, p, best, Enter::default())?;
     } else {
         g.player_mut(p).gy.push(best);

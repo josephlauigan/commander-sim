@@ -327,13 +327,34 @@ struct Left {
     untapped: Vec<V>,
     now: Vec<V>,
 }
-/// Is `a` better than `b`: the untapped cards of `a` pay everything those of `b` do and more; or they pay the same, `a`
-/// tapped nothing `b` kept, and with the floating mana `a` pays everything `b` does and more
-fn beats(a: &Left, b: &Left) -> bool {
-    if !within(&b.untapped, &a.untapped) {
-        return false;
+/// What a leftover is worth, from the largest pools it can make: how many different costs it can pay, then how much of
+/// each kind. A coloured mana pays its colour or generic, {C} pays {C} or generic. The payer here has a five-colour
+/// identity, no card in hand or command zone and no ability asking {C}: a cost is up to five coloured pips (WUBRG) and any
+/// generic part, {C} only paying generic, so {C} decides only between equals
+fn measure(pools: &[V]) -> (u64, u64) {
+    let total = |m: &V| m.iter().map(|&x| u64::from(x)).sum::<u64>();
+    static COSTS: std::sync::OnceLock<Vec<[u8; 5]>> = std::sync::OnceLock::new();
+    let every = COSTS.get_or_init(|| {
+        let all = (0..6usize.pow(5)).map(|n| std::array::from_fn(|k| (n / 6usize.pow(k as u32) % 6) as u8));
+        all.filter(|p: &[u8; 5]| p.iter().sum::<u8>() <= 5).collect()
+    });
+    let mut costs = 0u64;
+    for pips in every {
+        let asked: u64 = pips.iter().map(|&x| u64::from(x)).sum();
+        // the most generic mana a pool that pays those pips has left
+        let spare = pools.iter().filter(|m| (0..5).all(|k| m[k] >= pips[k])).map(|m| total(m) - asked).max();
+        if let Some(spare) = spare {
+            costs += spare + u64::from(asked > 0);
+        }
     }
-    !within(&a.untapped, &b.untapped) || a.gone & !b.gone == 0 && within(&b.now, &a.now) && !within(&a.now, &b.now)
+    let kinds = (0..6).map(|k| pools.iter().map(|m| u64::from(m[k])).max().unwrap_or(0)).sum();
+    (costs, kinds)
+}
+/// Is `a` better than `b`: the untapped cards of `a` are worth more; or as much, `a` tapped nothing `b` kept, and with the
+/// floating mana `a` is worth more
+fn beats(a: &Left, b: &Left) -> bool {
+    let (x, y) = (measure(&a.untapped), measure(&b.untapped));
+    x > y || x == y && a.gone & !b.gone == 0 && measure(&a.now) > measure(&b.now)
 }
 type Untapped = HashMap<(u16, i32), Vec<V>>;
 /// what the cards not in `gone` can still make, at `now` life, on top of `float`

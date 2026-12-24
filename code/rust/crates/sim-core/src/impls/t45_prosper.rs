@@ -45,7 +45,7 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, land_colors_now, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, land_colors_added, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
@@ -325,7 +325,7 @@ fn pathway_pick(g: &Game, p: PlayerId, l: PermId) -> char {
             .filter(|&&c| !g.db.get(c).land)
             .map(|&c| g.db.get(c).pips.chars().filter(|&x| x == col).count() as i32)
             .sum();
-        let have = g.player(p).lands.iter().filter(|&&x| x != l && land_colors_now(g, p, x).has(col)).count() as i32;
+        let have = g.player(p).lands.iter().filter(|&&x| x != l && land_colors_added(g, p, x).has(col)).count() as i32;
         2 * pips - 3 * have
     };
     let mut best = cols.first().copied().unwrap_or('C');

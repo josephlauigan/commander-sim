@@ -21,6 +21,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, CardImpl, Event, Opt, Registry, Sacrificed, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
@@ -492,7 +493,8 @@ pub fn special_unit_paid(g: &mut Game, p: PlayerId, u: Unit) -> Res {
                 }
             }
         }
-        Source::Quirion(src, _dork) => {
+        Source::Quirion(src, dork) => {
+            crate::engine::mana::tapped_again(g, p, dork, u.cols, u.amt)?;
             let now = turn_now(g);
             g.perm_mut(src).data.set(DataKey::Used, now);
             let forest = g.player(p).lands.iter().copied().find(|&l| &*g.db.get(g.perm(l).card()).name == "Forest");
@@ -500,7 +502,8 @@ pub fn special_unit_paid(g: &mut Game, p: PlayerId, u: Unit) -> Res {
                 crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Hand));
             }
         }
-        Source::Symbiote(src, _dork, elf) => {
+        Source::Symbiote(src, dork, elf) => {
+            crate::engine::mana::tapped_again(g, p, dork, u.cols, u.amt)?;
             let now = turn_now(g);
             g.perm_mut(src).data.set(DataKey::Used, now);
             if on(g, p, elf) {
@@ -1319,8 +1322,12 @@ fn incubate_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
 // ======================================================== Tajic, Legion's Edge
 /// {R}{W}: first strike when it attacks (with the mana to spare)
 fn tajic_fs(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
-    if g.perm(src).owner == p && atk.contains(&src) && can_pay(g, p, 0, "RW", false) && total_mana(g, p, false) >= 4 {
-        pay(g, p, 0, "RW", false)?;
+    if g.perm(src).owner == p
+        && atk.contains(&src)
+        && could_pay(g, p, 0, "RW")
+        && (crate::human::is_human(g, p) || total_mana(g, p, false) >= 4)
+        && crate::engine::mana::for_ability(g, src, |g| may_pay(g, p, &[(0, "RW")], "Tajic, first strike"))?.is_some()
+    {
         eot_kw(g, src, "first strike");
     }
     Ok(vec![])
@@ -1941,15 +1948,18 @@ fn extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
     if caster != g.perm(src).owner || g.perm(src).phased {
         return Ok(());
     }
-    let ok = |g: &Game| total_mana(g, caster, false) >= 3 && can_pay(g, caster, 0, "B", false);
+    // ({W/B}; the AI only with mana to spare)
+    let ok = |g: &Game| {
+        (crate::human::is_human(g, caster) || total_mana(g, caster, false) >= 3)
+            && (could_pay(g, caster, 0, "B") || could_pay(g, caster, 0, "W"))
+    };
     if ok(g) {
         if !trigger_window(g, caster, Some(src), "extort", None)? {
             return Ok(());
         }
-        if !ok(g) {
+        if !ok(g) || may_pay(g, caster, &[(0, "B"), (0, "W")], "extort")?.is_none() {
             return Ok(());
         }
-        pay(g, caster, 0, "B", false)?;
         let mut n = 0;
         for q in g.opps(caster).collect::<Vec<_>>() {
             lose_life(g, q, 1, Some(caster), "drain", None)?;

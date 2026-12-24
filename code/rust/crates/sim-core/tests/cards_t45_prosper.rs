@@ -128,12 +128,12 @@ fn a_pathway_taps_for_the_face_it_was_played_as() {
     hand(&mut g, P0, &["Goldspan Dragon"]); // {3}{R}{R}
     let l = lands(&mut g, P0, "Blightstep Pathway // Searstep Pathway", 1, false)[0];
     (imp(&g, "Blightstep Pathway // Searstep Pathway").land_etb.unwrap())(&mut g, P0, l).unwrap();
-    let cols = sim_core::engine::mana::land_colors_now(&g, P0, l);
+    let cols = sim_core::engine::mana::land_colors_with_board(&g, P0, l);
     assert!(cols.has('R') && !cols.has('B'), "red needed: Searstep");
     // the colours the hand needs change: the face does not
     g.player_mut(P0).hand.clear();
     hand(&mut g, P0, &["Toxic Deluge"]);
-    let cols = sim_core::engine::mana::land_colors_now(&g, P0, l);
+    let cols = sim_core::engine::mana::land_colors_with_board(&g, P0, l);
     assert!(cols.has('R') && !cols.has('B'));
 }
 
@@ -405,7 +405,7 @@ fn pathways_and_exotic_orchards_on_both_sides_read_their_colours_without_looping
     let my_orchard = lands(&mut g, P0, "Exotic Orchard", 1, false)[0];
     let theirs = lands(&mut g, P1, "Clearwater Pathway // Murkwater Pathway", 1, false)[0];
     lands(&mut g, P1, "Exotic Orchard", 1, false);
-    let cols = |g: &Game, p, l| sim_core::engine::mana::land_colors_now(g, p, l);
+    let cols = |g: &Game, p, l| sim_core::engine::mana::land_colors_with_board(g, p, l);
     assert!(cols(&g, P0, mine).has('B') && !cols(&g, P0, mine).has('R'), "Blightstep's front face");
     assert!(cols(&g, P1, theirs).has('U') && !cols(&g, P1, theirs).has('B'), "Clearwater's front face");
     let _ = cols(&g, P0, my_orchard); // the call that looped

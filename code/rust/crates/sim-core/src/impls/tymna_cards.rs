@@ -24,6 +24,7 @@ use crate::engine::values::{colors_of, epow, etgh, once_per_turn, pval, silenced
 use crate::engine::zones::{Enter, Tokens, die, draw, enter, landfall, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
+use crate::human::mana::may_pay;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
 use crate::state::{DataKey, Game, Val};
@@ -480,10 +481,9 @@ fn surveyor_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 /// **Spectral Lynx**: protection from green is the card data's; {B}: regenerate (the AI pays when it can)
 fn lynx_regen(g: &mut Game, m: PermId) -> Res<bool> {
     let p = owner(g, m);
-    if !can_pay(g, p, 0, "B", false) {
+    if crate::engine::mana::for_ability(g, m, |g| may_pay(g, p, &[(0, "B")], "Spectral Lynx, regenerate"))?.is_none() {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)

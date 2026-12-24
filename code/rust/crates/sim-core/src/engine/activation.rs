@@ -25,8 +25,9 @@ pub enum Makes {
     GreatestPower,
     /// {U} for each artifact, once the land has that many charge counters (Uthros)
     Artifacts { charge: i64 },
-    /// the mana of the best Elf mana creature, untapped to be tapped again (Wirewood Lodge)
-    Elf,
+    /// what the own unit of the permanent it untaps makes, that permanent tapped again (Wirewood Lodge, Voltaic Key:
+    /// `engine::mana::untap_units`)
+    Untapped,
 }
 
 /// The source's plain "{T}: Add", beside the costed ability.
@@ -168,7 +169,9 @@ pub static SPECS: [Spec; 45] = [
 ];
 
 /// "{G}, {T}: Untap target Elf": the Elf taps again, so the Lodge stands for that second tap
-pub static LODGE: Spec = Spec { pips: "G", ..spec("Wirewood Lodge", 0, Makes::Elf, Plain::Colorless) };
+pub static LODGE: Spec = Spec { pips: "G", ..spec("Wirewood Lodge", 0, Makes::Untapped, Plain::Colorless) };
+/// "{1}, {T}: Untap target artifact": as the Lodge
+pub static KEY: Spec = spec("Voltaic Key", 1, Makes::Untapped, Plain::None);
 
 /// (equal entries share a name, and each name is one string of the table: where it is tells them apart)
 impl std::hash::Hash for Spec {

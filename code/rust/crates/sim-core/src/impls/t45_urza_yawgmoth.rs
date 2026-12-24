@@ -191,7 +191,7 @@ pub fn untap_lock(g: &Game, p: PlayerId) -> Option<UntapLock> {
 
 /// how much p wants land l untapped: one mana, a little more for each colour it makes
 fn land_value(g: &Game, p: PlayerId, l: PermId) -> f64 {
-    let cols = crate::engine::mana::land_colors_now(g, p, l);
+    let cols = crate::engine::mana::land_colors_added(g, p, l);
     1.0 + 0.05 * cols.count() as f64 + if g.db.get(g.perm(l).card()).basic { 0.01 } else { 0.0 }
 }
 

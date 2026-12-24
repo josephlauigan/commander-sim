@@ -95,7 +95,7 @@ pub const ANY_COLOUR_AND_C_LANDS: [&str; 23] = [
 /// Does the land card `cd` make {C}? Every land does but one tagged `c=A` that makes mana of any colour only.
 fn land_has_c_ability(g: &Game, cd: CardId) -> bool {
     let d = g.db.get(cd);
-    d.tags.str(Tag::C) != Some("A") || ANY_COLOUR_AND_C_LANDS.contains(&&*d.name)
+    !matches!(d.tags.str(Tag::C), Some("A" | "I")) || ANY_COLOUR_AND_C_LANDS.contains(&&*d.name)
 }
 
 /// The rock or dork that makes the mana of permanent `m`'s ability: Marvin's is the creature it copies.

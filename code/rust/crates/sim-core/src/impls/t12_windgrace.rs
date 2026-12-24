@@ -45,7 +45,7 @@ use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, land_colors_now, pay, pay_spell, total_mana, total_mana_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, land_colors_added, pay, pay_spell, total_mana, total_mana_spell};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
@@ -156,7 +156,7 @@ fn worst_land(g: &Game, p: PlayerId, except: Option<PermId>) -> Option<PermId> {
         let d = g.db.get(g.perm(l).card());
         100.0 * key_land(g, l) as i32 as f64
             + 10.0 * !g.perm(l).tapped as i32 as f64
-            + land_colors_now(g, p, l).count() as f64
+            + land_colors_added(g, p, l).count() as f64
             + 0.5 * !d.basic as i32 as f64
     })
 }
@@ -204,9 +204,11 @@ fn land_want(g: &Game, p: PlayerId, c: CardId, chosen: &[CardId]) -> f64 {
     if !on_bf(name) {
         v += 1.5; // a new name (Field of the Dead)
     }
-    let have: Colors = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(land_colors_now(g, p, l)));
-    let cols =
-        d.tags.str(Tag::C).map_or(Colors::NONE, |s| if s == "A" { g.player(p).ident } else { Colors::from_letters(s) });
+    let have: Colors = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(land_colors_added(g, p, l)));
+    let cols = d
+        .tags
+        .str(Tag::C)
+        .map_or(Colors::NONE, |s| if matches!(s, "A" | "I") { g.player(p).ident } else { Colors::from_letters(s) });
     v += 2.0 * "WUBRG".chars().filter(|&ch| cols.has(ch) && !have.has(ch) && g.player(p).ident.has(ch)).count() as f64;
     v += d.tags.int(Tag::Amt).unwrap_or(1).max(1) as f64 - 1.0;
     if d.tag(Tag::F) {

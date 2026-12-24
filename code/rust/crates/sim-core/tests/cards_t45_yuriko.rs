@@ -337,7 +337,7 @@ fn a_spell_land_is_played_as_a_land_when_short() {
     assert!(run(&mut g, P0, &o[0]));
     let l = *g.player(P0).lands.last().unwrap();
     assert_eq!(g.perm(l).card(), c);
-    assert!(sim_core::engine::mana::land_colors_now(&g, P0, l).has('U'));
+    assert!(sim_core::engine::mana::land_colors_with_board(&g, P0, l).has('U'));
 }
 
 #[test]
@@ -348,7 +348,7 @@ fn clearwater_pathway_picks_the_missing_colour() {
     g.player_mut(P0).hand.retain(|&x| x != c);
     sim_core::engine::turn::play_land_card(&mut g, P0, c, "plays").unwrap();
     let l = *g.player(P0).lands.last().unwrap();
-    let cols = sim_core::engine::mana::land_colors_now(&g, P0, l);
+    let cols = sim_core::engine::mana::land_colors_with_board(&g, P0, l);
     assert!(cols.has('B') && !cols.has('U'), "two Islands: it is Murkwater Pathway");
 }
 

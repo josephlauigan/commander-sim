@@ -58,6 +58,8 @@ pub struct ManaPool {
     pub ktype: Option<Sym>,
     /// colourless from Karn, Legacy Reforged: not for nonartifact spells, and it stays all turn (`empty` leaves it)
     pub art: u32,
+    /// how much of `art` empties as the step ends (a person's Mightstone or Powerstone tap); it is spent first
+    pub art_step: u32,
     /// Klauth: any colour, only for spells, kept until the turn ends.
     pub spell: u32,
     /// Rivaz: coloured mana only for Dragon creature spells, separate from a land's chosen type.
@@ -87,14 +89,15 @@ struct Left {
 }
 
 /// may a held mana of `key` pay a coloured pip or {C} `c`?
-fn held_pays(key: Key, ident: crate::cards::Colors, c: char) -> bool {
+fn held_pays(key: Key, c: char) -> bool {
     match key.kind {
         Kind::C => c == 'C',
-        kind => c != 'C' && kind.cols(ident).has(c),
+        kind => c != 'C' && kind.cols().has(c),
     }
 }
 
-fn plan_plain(mut m: [u32; 7], generic: u32, pips: &str) -> Option<[u32; 7]> {
+/// `outside`: the colours that are not the owner's: their mana goes first, as {C} does
+fn plan_plain(mut m: [u32; 7], generic: u32, pips: &str, outside: &[bool; 5]) -> Option<[u32; 7]> {
     for c in pips.chars() {
         match idx(c) {
             Some(i) if m[i] > 0 => m[i] -= 1,
@@ -103,19 +106,21 @@ fn plan_plain(mut m: [u32; 7], generic: u32, pips: &str) -> Option<[u32; 7]> {
         }
     }
     let mut need = generic;
-    let mut order: Vec<usize> = vec![5];
-    let mut wubrg: Vec<usize> = (0..5).collect();
-    wubrg.sort_by_key(|&i| std::cmp::Reverse(m[i])); // stable, like Python's sorted(key=-m[c])
-    order.extend(wubrg);
-    order.push(6);
-    for i in order {
+    for i in std::iter::once(5).chain((0..5).filter(|&i| outside[i])) {
         let k = m[i].min(need);
         m[i] -= k;
         need -= k;
-        if need == 0 {
-            break;
-        }
     }
+    // one at a time from the colour there is most of (the first of W U B R G among equals): what stays floating pays
+    // the most different costs
+    while need > 0 {
+        let Some(i) = (0..5).filter(|&i| m[i] > 0).max_by_key(|&i| (m[i], std::cmp::Reverse(i))) else { break };
+        m[i] -= 1;
+        need -= 1;
+    }
+    let k = m[6].min(need);
+    m[6] -= k;
+    need -= k;
     (need == 0).then_some(m)
 }
 
@@ -165,6 +170,8 @@ impl ManaPool {
         self.creature = [0; 5];
         self.eldrazi = 0;
         self.cless = 0;
+        self.art -= self.art_step.min(self.art);
+        self.art_step = 0;
         self.held.retain(|h| h.0.keep == Keep::Turn);
     }
 
@@ -242,15 +249,10 @@ impl ManaPool {
 
     /// may held restricted mana pay for what is being paid for now
     fn held_ok(&self, g: &Game, owner: PlayerId, key: Key) -> bool {
-        // (the Temple's {C}{C} floating: also for a colourless Eldrazi's ability)
-        if key.restr == Restr::ColorlessEldrazi
-            && matches!(self.spending, Some(Spending::Perm(m)) if crate::impls::colourless::eldrazi_permanent(g, m))
-        {
-            return true;
-        }
         let card = match self.spending {
+            Some(Spending::Perm(m)) => return crate::engine::mana::may_pay_ability(g, key.restr, m),
             Some(Spending::Card(c)) => Some(c),
-            _ => None,
+            None => None,
         };
         crate::engine::mana::restr_ok_for(g, owner, card, key.restr)
     }
@@ -296,7 +298,6 @@ impl ManaPool {
         let mut art = self.art;
         let mut held = self.held.clone();
         let held_ok: Vec<bool> = held.iter().map(|h| self.held_ok(g, owner, h.0)).collect();
-        let ident = g.player(owner).ident;
         let mut plain = self.m;
         let mut covered = String::new();
         let mut uncovered = String::new();
@@ -317,7 +318,7 @@ impl ManaPool {
             {
                 creature[i] -= 1;
             } else if let Some(i) = (0..held.len())
-                .find(|&i| held_ok[i] && held[i].1 > 0 && held[i].0.kind != Kind::Any && held_pays(held[i].0, ident, c))
+                .find(|&i| held_ok[i] && held[i].1 > 0 && held[i].0.kind != Kind::Any && held_pays(held[i].0, c))
             {
                 held[i].1 -= 1;
             } else if c == 'C' && eldrazi_ok && eldrazi > 0 {
@@ -338,9 +339,8 @@ impl ManaPool {
         // Use flexible restricted mana for pips the plain colours cannot cover first, then any other pips.
         let mut rest = String::new();
         for c in uncovered.chars().chain(covered.chars()) {
-            let any = (0..held.len()).find(|&i| {
-                held_ok[i] && held[i].1 > 0 && held[i].0.kind == Kind::Any && held_pays(held[i].0, ident, c)
-            });
+            let any = (0..held.len())
+                .find(|&i| held_ok[i] && held[i].1 > 0 && held[i].0.kind == Kind::Any && held_pays(held[i].0, c));
             if let Some(i) = any {
                 held[i].1 -= 1;
             } else if spell_ok && c != 'C' && spell > 0 {
@@ -386,7 +386,9 @@ impl ManaPool {
         need -= used_spell;
         let used_art = if art_ok { art.min(need) } else { 0 };
         art -= used_art;
-        let m = plan_plain(self.m, need - used_art, &rest)?;
+        let ident = g.player(owner).ident;
+        let outside = std::array::from_fn(|i| !ident.has(COLOURS[i..].chars().next().unwrap_or('C')));
+        let m = plan_plain(self.m, need - used_art, &rest, &outside)?;
         held.retain(|h| h.1 > 0);
         Some(Left { m, k, art, spell, dragon, creature, eldrazi, cless, held })
     }
@@ -421,7 +423,6 @@ impl ManaPool {
     }
 
     fn missing_for(&self, g: &Game, owner: PlayerId, generic: u32, pips: &str) -> String {
-        let ident = g.player(owner).ident;
         let mut held: Vec<(Key, u32)> = self.held.iter().copied().filter(|h| self.held_ok(g, owner, h.0)).collect();
         let mut m = self.m;
         let mut spell = if matches!(self.spending, Some(Spending::Card(_))) { self.spell } else { 0 };
@@ -432,7 +433,7 @@ impl ManaPool {
         let mut short = vec![];
         for c in pips.chars() {
             match idx(c) {
-                _ if let Some(h) = held.iter_mut().find(|h| h.1 > 0 && held_pays(h.0, ident, c)) => h.1 -= 1,
+                _ if let Some(h) = held.iter_mut().find(|h| h.1 > 0 && held_pays(h.0, c)) => h.1 -= 1,
                 _ if c == 'C' && eldrazi > 0 => eldrazi -= 1,
                 _ if c == 'C' && cless > 0 => cless -= 1,
                 Some(i) if m[i] > 0 => m[i] -= 1,
@@ -597,8 +598,8 @@ fn unit_colours(g: &Game, u: &Unit) -> String {
     let mut cols: String = "WUBRG".chars().filter(|&c| u.cols.has(c)).collect();
     cols.extend("WUBRG".chars().filter(|&c| u.lent.has(c) && !u.cols.has(c)));
     if u.cols.is_empty() {
-        // no colours: {C}, unless the unit stands for "any colour" in a colourless-identity deck (Mox Diamond, Lotus Petal, a
-        // Treasure): that is one mana of any colour, never {C} (E3a)
+        // no colours: {C}, unless the unit stands for a colour of a set that has none now (limited to the commander's
+        // identity, and that has no colour): one mana of any colour, never {C} (E3a)
         if crate::impls::colourless::makes_colourless(g, u) {
             cols.push('C');
         } else if cols.is_empty() {
@@ -716,7 +717,7 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
         }
         if let Some(kt) = restricted_type(g, u.src).filter(|_| u.shape != Shape::Lent) {
             let plain = if matches!(u.src, Source::Land(_)) { "C" } else { "" };
-            d.colours = format!("{plain}{}", "WUBRG".chars().filter(|&c| pl.ident.has(c)).collect::<String>());
+            d.colours = format!("{plain}WUBRG");
             d.restricted = Some(kt);
         }
         if let Source::RestrLand(l) = u.src {
@@ -819,14 +820,17 @@ enum Symbol {
 }
 
 /// pay the cost of the ability of source `src` from p's pool: it activates an ability, so no mana kept for spells pays
-/// it (Castle Garenbrig's also pays a creature's). The person says which mana when more than one kind could pay a symbol.
-/// False: nothing was paid
+/// it (`may_pay_ability`). The person says which mana when more than one kind could pay a symbol. False: nothing was
+/// paid, and the pool and the floating mana are as they were
 fn pay_activation(g: &mut Game, p: PlayerId, src: Source, act: &Act) -> Res<bool> {
-    let creature = matches!(src, Source::Perm(m) if g.is_creature(m));
-    let spending = g.player_mut(p).pool.spending.take();
+    let (before, floating) = (g.player(p).pool.clone(), g.player(p).mana.clone());
+    let spending = before.spending;
     let pay_for = g.pay_for.take();
+    g.player_mut(p).pool.spending = match src {
+        Source::Land(m) | Source::Perm(m) => Some(Spending::Perm(m)),
+        _ => None,
+    };
     gather_floating(g, p);
-    let before = g.player(p).pool.clone();
     // (the coloured symbols first: any mana pays the rest)
     let mut symbols = vec![];
     for (k, &n) in act.pips.iter().enumerate() {
@@ -839,9 +843,10 @@ fn pay_activation(g: &mut Game, p: PlayerId, src: Source, act: &Act) -> Res<bool
     symbols.extend((0..act.generic).map(|_| Symbol::Generic));
     let mut paid = Ok(true);
     for s in symbols {
-        paid = pay_one_of_choice(g, p, &s, creature);
+        paid = pay_one_of_choice(g, p, &s);
         if !matches!(paid, Ok(true)) {
-            g.player_mut(p).pool = before;
+            let pl = g.player_mut(p);
+            (pl.pool, pl.mana) = (before, floating);
             break;
         }
     }
@@ -850,7 +855,22 @@ fn pay_activation(g: &mut Game, p: PlayerId, src: Source, act: &Act) -> Res<bool
     paid
 }
 
-fn pay_one_of_choice(g: &mut Game, p: PlayerId, symbol: &Symbol, creature: bool) -> Res<bool> {
+/// Pay what tapping `u` asks, if its ability costs mana: the reason it could not be, with nothing changed. Called only
+/// once every other choice of the tap is made and checked
+fn pay_to_activate(g: &mut Game, p: PlayerId, u: &Unit) -> Res<Option<String>> {
+    if let (Shape::Filter, Some(act)) = (u.shape, u.act)
+        && !pay_activation(g, p, u.src, act)?
+    {
+        return Ok(Some(format!(
+            "{} costs {} to activate: tap something else for mana first.",
+            source_name(g, u.src),
+            act_cost_text(act)
+        )));
+    }
+    Ok(None)
+}
+
+fn pay_one_of_choice(g: &mut Game, p: PlayerId, symbol: &Symbol) -> Res<bool> {
     let pool = &g.player(p).pool;
     let fits = |colour: usize| match symbol {
         Symbol::Generic => true,
@@ -866,7 +886,7 @@ fn pay_one_of_choice(g: &mut Game, p: PlayerId, symbol: &Symbol, creature: bool)
         kinds.push((Activates::Art, "{C} (from Karn)".into()));
     }
     for (i, h) in pool.held.iter().enumerate() {
-        let may = pool.held_ok(g, p, h.0) || creature && h.0.restr == Restr::CreatureSpellOrAbility;
+        let may = pool.held_ok(g, p, h.0);
         let colour = PIPS.iter().position(|c| h.0.kind.letter().starts_with(*c)).unwrap_or(6);
         if h.1 > 0 && may && any(colour) {
             kinds.push((Activates::Held(i), format!("{{{}}} (restricted)", h.0.kind.letter())));
@@ -905,6 +925,9 @@ fn pay_one_of_choice(g: &mut Game, p: PlayerId, symbol: &Symbol, creature: bool)
 fn add_made(g: &mut Game, p: PlayerId, restr: Restr, c: char, n: u32) {
     if restr == Restr::None {
         g.player_mut(p).pool.add(c, n);
+    } else if restr == Restr::NotNonartifact && c == 'C' {
+        let pool = &mut g.player_mut(p).pool;
+        (pool.art, pool.art_step) = (pool.art + n, pool.art_step + n);
     } else {
         g.player_mut(p).mana.add_key(Key { restr, kind: Kind::of_letter(c), keep: Keep::Step }, n);
         gather_floating(g, p);
@@ -958,20 +981,18 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
     if let Some(kt) = restricted
         && let Some(col) = colour
             .or_else(|| {
-                // the first colour of the identity it makes (a colourless identity has none: the refusal below)
-                matches!(u.src, Source::Perm(_))
-                    .then(|| unit_colours(g, &u))
-                    .and_then(|cols| cols.chars().find(|&c| c == 'C' || g.player(p).ident.has(c)))
+                // the first colour it makes
+                matches!(u.src, Source::Perm(_)).then(|| unit_colours(g, &u)).and_then(|cols| cols.chars().next())
             })
             .filter(|&c| c != 'C')
     {
-        if !g.player(p).ident.has(col) {
+        // ("any color" and "any combination of colors": all five, whatever the commander's colours)
+        if !"WUBRG".contains(col) {
             return Ok(Some(format!("That source can't make {} mana.", colour_name(col))));
         }
         let mut colours = vec![col];
         if matches!(u.src, Source::Perm(_)) {
-            let labels: Vec<String> =
-                "WUBRG".chars().filter(|&c| g.player(p).ident.has(c)).map(|c| c.to_string()).collect();
+            let labels: Vec<String> = "WUBRG".chars().map(|c| c.to_string()).collect();
             for _ in 1..base {
                 let Some(k) = super::choices::choose(
                     g,
@@ -1010,29 +1031,25 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
         add_extras(g, p, x, col);
         return Ok(None);
     }
-    if let (Shape::Filter, Some(act)) = (u.shape, u.act)
-        && !pay_activation(g, p, u.src, act)?
-    {
-        return Ok(Some(format!(
-            "{} costs {} to activate: tap something else for mana first.",
-            source_name(g, u.src),
-            act_cost_text(act)
-        )));
-    }
-    // (how what it makes divides among its colours, and what that mana may be spent on)
+    // (how what it makes divides among its colours, and what that mana may be spent on: the restriction of the ability
+    // tapped, never a lent one's)
     let shape = u.out_shape();
     let only = match (u.shape, u.act) {
         (Shape::Filter, Some(act)) => act.spec.restr,
-        _ => Restr::None,
+        (Shape::Lent, _) => Restr::None,
+        _ => crate::engine::mana::source_restr(g, u.src),
     };
     if shape == Shape::Each {
         // a Karoo, a Signet: one mana of each colour it makes (whole sets of them), whichever button was pressed; the
         // few mana beyond whole sets are of the colour asked for, or the first
         let cols: Vec<char> = "WUBRG".chars().filter(|&c| u.cols.has(c)).collect();
+        if let Some(why) = pay_to_activate(g, p, &u)? {
+            return Ok(Some(why));
+        }
         if cols.is_empty() {
             // (Damping Sphere: the land makes {C} instead of its colours)
             spend_unit(g, p, u, u.amt, "")?;
-            g.player_mut(p).pool.add('C', base);
+            add_made(g, p, only, 'C', base);
             let sn = unit_label(g, u.src);
             crate::glog!(g, "  {} taps {} for {}", name, sn, "{C}".repeat(base as usize));
             add_extras(g, p, x, 'C');
@@ -1058,6 +1075,9 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
         // Eldrazi Temple / Shrine of the Forsaken Gods: the restricted {C}{C} (tripled by Nyxbloom) goes into its bucket;
         // Forsaken Monument's extra {C} is a separate trigger and is plain {C}
         let Some((what, _)) = restricted_cc_text(g, l) else { return Ok(Some("That source is gone.".into())) };
+        if let Some(why) = pay_to_activate(g, p, &u)? {
+            return Ok(Some(why));
+        }
         let plain = crate::impls::colourless::monument_count(g, p).min(base);
         let restr = base - plain;
         spend_unit(g, p, u, u.amt, "")?;
@@ -1115,6 +1135,9 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
             };
             picked.push(choices[k].chars().next().unwrap());
         }
+        if let Some(why) = pay_to_activate(g, p, &u)? {
+            return Ok(Some(why));
+        }
         let paid: String = picked.iter().collect();
         spend_unit(g, p, u, u.amt, &paid)?;
         for &c in &picked {
@@ -1125,6 +1148,9 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
         crate::glog!(g, "  {} taps {} for {}", name, sn, mana);
         add_extras(g, p, x, picked[0]);
         return Ok(None);
+    }
+    if let Some(why) = pay_to_activate(g, p, &u)? {
+        return Ok(Some(why));
     }
     let paid = colour.to_string();
     spend_unit(g, p, u, u.amt, &paid)?;
@@ -1237,6 +1263,43 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
 /// pay {n}. Paid from p's floating mana first, then by tapping p's sources (as you would at the table).
 pub fn pay_tax(g: &mut Game, p: PlayerId, n: u32, what: &str) -> Res<bool> {
     pay_tax_ask(g, p, n, what, Some(format!("{what}: pay {{{n}}}?")))
+}
+
+/// Could p pay {generic}+pips for a "you may pay"? A person by their pool or by tapping their sources, the AI as its
+/// planner sees the board
+pub fn could_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
+    if super::is_human(g, p) {
+        pool_can_pay(g, p, generic, pips) || can_tap_to_pay(g, p, generic, pips)
+    } else {
+        crate::engine::mana::can_pay(g, p, generic, pips, false)
+    }
+}
+
+/// "You may pay ...", as a card's code resolves it. `costs`: the ways to pay it (two for a hybrid symbol), `what`: the
+/// card and what it gets for it. A person who could pay is asked before any mana is spent, their pool's included, and
+/// says which way; the AI pays the first way it can (whether it wants to is the caller's test, made before). Which of
+/// `costs` was paid, or None
+pub fn may_pay(g: &mut Game, p: PlayerId, costs: &[(u32, &str)], what: &str) -> Res<Option<usize>> {
+    if !super::is_human(g, p) {
+        let can = |c: &(u32, &str)| crate::engine::mana::can_pay(g, p, c.0, c.1, false);
+        let Some(i) = costs.iter().position(can) else { return Ok(None) };
+        return Ok(crate::engine::mana::pay(g, p, costs[i].0, costs[i].1, false)?.then_some(i));
+    }
+    let can: Vec<usize> = (0..costs.len()).filter(|&i| could_pay(g, p, costs[i].0, costs[i].1)).collect();
+    if can.is_empty() {
+        return Ok(None);
+    }
+    let labels: Vec<String> = can.iter().map(|&i| cost_text(costs[i].0, costs[i].1)).collect();
+    if !super::choices::yes_no(g, p, &format!("{what}: pay {}?", labels.join(" or ")))? {
+        return Ok(None);
+    }
+    let k = if can.len() > 1 {
+        super::choices::choose_one(g, p, "choose", &format!("{what}: pay which?"), &labels)?
+    } else {
+        0
+    };
+    let i = can[k.min(can.len() - 1)];
+    Ok(pay_cost_ask(g, p, costs[i].0, costs[i].1, what, None)?.then_some(i))
 }
 
 /// `pay_tax` with its own question (None: no question, pay if it can)
@@ -1357,6 +1420,15 @@ pub fn paying_for<T>(g: &mut Game, p: PlayerId, c: CardId, f: impl FnOnce(&mut G
     let out = f(g);
     g.player_mut(p).pool.spending = spending;
     g.pay_for = pay_for;
+    out
+}
+
+/// Run `f`, which pays for and uses an activated ability of p's permanent m: restricted mana reads whose it is, from
+/// the sources (`Game::paying_ability`) and from the pool (`Spending::Perm`; rule 106.6)
+pub(crate) fn for_ability_of<T>(g: &mut Game, p: PlayerId, m: PermId, f: impl FnOnce(&mut Game) -> T) -> T {
+    let spending = g.player_mut(p).pool.spending.replace(Spending::Perm(m));
+    let out = crate::engine::mana::for_ability(g, m, f);
+    g.player_mut(p).pool.spending = spending;
     out
 }
 
@@ -1513,7 +1585,7 @@ fn auto_pay(g: &mut Game, p: PlayerId, plan: Auto) -> Res {
         if !matches!(w.src, Source::Perm(m) if crate::impls::t6_mana::mana_on_demand(g, m)) {
             // (the mana that activated another source is spent: it does not float)
             let spent = col[i].chars().filter(|&c| c != 'F').count() as u32;
-            float_made(g, p, &u, &used, i, lent, spent, &col[i]);
+            float_made(g, p, &u, &used, &col, i, lent, spent, &col[i]);
         }
     }
     land_aura_taps(g, p, &u, &used)?;

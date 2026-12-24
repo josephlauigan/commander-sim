@@ -622,12 +622,12 @@ fn thalisse_makes_one_spirit_per_token_created_this_turn() {
 
 #[test]
 fn filter_lands_need_a_matching_land_and_the_temple_needs_five_lands() {
-    use sim_core::engine::mana::{land_colors_now, mana_units};
+    use sim_core::engine::mana::{land_colors_with_board, mana_units};
     let mut g = pod();
     let fh = lands(&mut g, P0, "Fetid Heath", 1, false)[0];
-    assert_eq!(land_colors_now(&g, P0, fh).count(), 0, "alone it makes colourless only");
+    assert_eq!(land_colors_with_board(&g, P0, fh).count(), 0, "alone it makes colourless only");
     lands(&mut g, P0, "Plains", 1, false);
-    let c = land_colors_now(&g, P0, fh);
+    let c = land_colors_with_board(&g, P0, fh);
     assert!(c.has('W') && c.has('B'), "with a Plains to pay the filter cost");
     let mut g = pod();
     let t = lands(&mut g, P0, "Temple of the False God", 1, false)[0];

@@ -554,7 +554,7 @@ fn pathway_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
             .player(p)
             .lands
             .iter()
-            .filter(|&&x| x != l && crate::engine::mana::land_colors_now(g, p, x).has(ch))
+            .filter(|&&x| x != l && crate::engine::mana::land_colors_added(g, p, x).has(ch))
             .count();
         pips as f64 - 0.8 * have as f64
     };

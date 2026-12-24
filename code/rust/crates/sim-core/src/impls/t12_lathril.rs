@@ -43,6 +43,7 @@ use crate::engine::values::{epow, etgh, has_type, no_sac, pval, untargetable};
 use crate::engine::zones::{Enter, die, draw, enter, exile_perm, landfall, max_by, min_by, minus_counter, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{AURA, AuraSpec, WalkerAb, aura, walker};
 use crate::impls::t1::elf_tokens;
@@ -496,11 +497,15 @@ fn morcant_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 
 // ================================================================== Miara, Thorn of the Glade
 fn miara_draw(g: &mut Game, src: Src, me: PlayerId) -> Res {
-    if g.player(me).life <= 6 || !can_pay(g, me, 1, "", false) || g.player(me).library.is_empty() {
+    // (the AI keeps its life above 6 and never draws from an empty library)
+    let pl = g.player(me);
+    let wants = crate::human::is_human(g, me) && pl.life >= 1 || pl.life > 6 && !pl.library.is_empty();
+    if !wants || !could_pay(g, me, 1, "") {
         return Ok(());
     }
-    if trigger_window(g, me, Some(src), "pay {1} and 1 life: draw a card", None)? && can_pay(g, me, 1, "", false) {
-        pay(g, me, 1, "", false)?;
+    if trigger_window(g, me, Some(src), "pay {1} and 1 life: draw a card", None)?
+        && may_pay(g, me, &[(1, "")], "Miara, 1 life and draw a card")?.is_some()
+    {
         lose_life(g, me, 1, Some(me), "other", None)?;
         draw(g, me, 1, false)?;
     }
@@ -588,16 +593,36 @@ fn tide(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// {B}, sacrifice another Elf (the least valuable, worth less than Rhys): regenerate
 fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     let p = owner(g, m);
-    if !can_pay(g, p, 0, "B", false) {
+    if !could_pay(g, p, 0, "B") {
         return Ok(false);
     }
+    let human = crate::human::is_human(g, p);
     let fod: Vec<PermId> =
-        elves_of(g, p).into_iter().filter(|&x| x != m && !no_sac(g, x) && !g.perm(x).is_cmd).collect();
-    let Some(f) = min_by(&fod, |x| sac_worth(g, x)) else { return Ok(false) };
-    if pval(g, f) >= pval(g, m) {
+        elves_of(g, p).into_iter().filter(|&x| x != m && !no_sac(g, x) && (human || !g.perm(x).is_cmd)).collect();
+    let f = if human {
+        if fod.is_empty() {
+            return Ok(false);
+        }
+        let labels: Vec<String> = fod.iter().map(|&x| g.perm(x).name.to_string()).collect();
+        let prompt = "Rhys the Exiled would die: pay {B} and sacrifice which Elf to regenerate it?";
+        let Some(k) = crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("none"), None)? else {
+            return Ok(false);
+        };
+        fod[k]
+    } else {
+        let Some(f) = min_by(&fod, |x| sac_worth(g, x)) else { return Ok(false) };
+        if pval(g, f) >= pval(g, m) {
+            return Ok(false);
+        }
+        f
+    };
+    let paid = crate::engine::mana::for_ability(g, m, |g| match human {
+        true => crate::human::mana::pay_cost_ask(g, p, 0, "B", "Rhys the Exiled", None),
+        false => pay(g, p, 0, "B", false),
+    })?;
+    if !paid {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
     crate::glog!(g, "    {} pays {{B}} and sacrifices {} to regenerate Rhys", pname(g, p), g.perm(f).name);
     die(g, f, "sac")?;
     if !ability_window(g, p, Some(m), "regenerate Rhys the Exiled", Some(3.0), Some(m))? || !g.perm(m).on_bf {

@@ -1897,7 +1897,8 @@ fn hold_b_garth_in_the_library_needs_a_tutor_of_its_own() {
     let mut g = hold_row("scion_dragons_retired", Z::Library, Z::Bf, Z::Library, &["Vampiric Tutor", "Worldly Tutor"]);
     held_spark(&mut g);
     // Season, Twinflame and Garth all in the library: the line is not near (Spark Double's own test), no hold
-    let mut g = hold_row("scion_dragons_retired", Z::Library, Z::Library, Z::Library, &["Vampiric Tutor", "Demonic Tutor"]);
+    let mut g =
+        hold_row("scion_dragons_retired", Z::Library, Z::Library, Z::Library, &["Vampiric Tutor", "Demonic Tutor"]);
     offered_spark(&mut g);
 }
 
