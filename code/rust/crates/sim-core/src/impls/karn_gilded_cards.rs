@@ -309,7 +309,7 @@ fn breya_kill(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
 
 /// the opponent the 3 damage mode finishes (life 3 or less), the one with the least life
 fn breya_burn(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    crate::engine::choice::target_opps(g, p)
+    crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("WUBR"))
         .into_iter()
         .filter(|&q| g.player(q).life <= 3)
         .min_by_key(|&q| g.player(q).life)
@@ -376,7 +376,10 @@ fn breya_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(mode) = ask(g, p, "Breya: choose one", &modes)? else { return Ok(false) };
         let (mut t, mut q) = (None, None);
         if mode == 0 {
-            let opps: Vec<PlayerId> = g.opps(p).collect();
+            let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("WUBR"));
+            if opps.is_empty() {
+                return Ok(false);
+            }
             let labels: Vec<String> = opps.iter().map(|&o| pname(g, o).to_string()).collect();
             let Some(i) = ask(g, p, "Breya: 3 damage to which player?", &labels)? else { return Ok(false) };
             q = Some(opps[i]);

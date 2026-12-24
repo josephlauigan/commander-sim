@@ -1476,9 +1476,11 @@ pub fn judgment_strike(g: &mut Game, q: PlayerId, hit: &[PermId]) -> Res {
         if n > 0 && live(g, a) {
             crate::glog!(g, "    Judgment of Alexander: {} takes {} from the commanders", g.perm(a).name, n);
         }
-        // (damage is not kept marked in this engine: it kills at the toughness, as `partials::deal_noncombat`)
-        if n > 0 && live(g, a) && etgh(g, a) <= n {
+        if n > 0 && live(g, a) && etgh(g, a) - crate::engine::life::marked(g, a) <= n {
             crate::engine::removal::apply_removal(g, Some(q), a, &format!("dmg{n}"), None)?;
+        } else if n > 0 && live(g, a) {
+            let d = crate::engine::life::creature_damage(g, q, None, a, n);
+            crate::engine::life::mark(g, a, d);
         }
     }
     Ok(())

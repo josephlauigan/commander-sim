@@ -8,6 +8,8 @@ use crate::ai;
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cardcode;
 use crate::cards::Types;
+use crate::engine::chars::card_types;
+use crate::engine::life::{mark, marked, unmark};
 use crate::engine::hooks::{self, fire_trigger};
 use crate::engine::life::{check_state, gain, lose_life, prevents_damage};
 use crate::engine::mana::{can_pay, pay};
@@ -127,13 +129,15 @@ pub fn can_block(g: &Game, b: PermId, a: PermId) -> bool {
     {
         return false; // Sheoldred, Whispering One: swampwalk
     }
-    let reach = cb.is_some_and(|d| d.tag(Tag::Reach));
+    // (printed or granted, by an Aura or for the turn, whether or not a compiled ability is in the game; asked only
+    // where a flyer makes it matter)
+    let reach = || cb.is_some_and(|d| d.tag(Tag::Reach)) || kw(g, b, "reach");
     let (a_fly, b_fly) =
         (xa.fly && !crate::impls::cloud::loses_flying(g, a), xb.fly && !crate::impls::cloud::loses_flying(g, b));
-    if a_fly && !b_fly && !reach && !(g.player(xb.owner).elspeth_emblem && g.is_creature(b)) {
+    if a_fly && !b_fly && !reach() && !(g.player(xb.owner).elspeth_emblem && g.is_creature(b)) {
         return false;
     }
-    if xa.eot_kw.contains(&"flying") && !(xb.fly || reach || xb.eot_kw.contains(&"flying")) {
+    if xa.eot_kw.contains(&"flying") && !(xb.fly || reach() || xb.eot_kw.contains(&"flying")) {
         return false; // Iron Man
     }
     if cardcode::ring_unblockable(g, b, a) {
@@ -386,8 +390,15 @@ pub fn split_attack(
     // `to`: where each attacker goes, in the order Python's dict keeps (attackers first, then held ones as moved)
     let mut to: Vec<(PermId, PlayerId)> = atk.iter().map(|&a| (a, d)).collect();
     let dest = |to: &[(PermId, PlayerId)], a: PermId| to.iter().find(|x| x.0 == a).map(|x| x.1);
-    let d_kill: Vec<PermId> = atk.iter().copied().filter(|&a| !blockable(g, d, a)).collect();
-    let d_dies = d_kill.iter().map(|&a| hit(a)).ssum() >= g.player(d).life;
+    // of those d can't block, as few as kill it stay on d, when they can
+    let mut d_kill: Vec<PermId> = atk.iter().copied().filter(|&a| !blockable(g, d, a)).collect();
+    d_kill.sort_by_key(|&a| std::cmp::Reverse(hit(a)));
+    let mut have = 0;
+    let enough = d_kill.iter().position(|&a| {
+        have += hit(a);
+        have >= g.player(d).life
+    });
+    d_kill.truncate(enough.map_or(0, |i| i + 1));
     let mut by_life = others.clone();
     by_life.sort_by_key(|&q| g.player(q).life);
     for q in by_life {
@@ -400,7 +411,7 @@ pub fn split_attack(
             .chain(held)
             .copied()
             .filter(|&a| {
-                dest(&to, a).unwrap_or(d) == d && !blockable(g, q, a) && !(d_dies && d_kill.contains(&a)) && hit(a) > 0
+                dest(&to, a).unwrap_or(d) == d && !blockable(g, q, a) && !d_kill.contains(&a) && hit(a) > 0
             })
             .collect();
         free.sort_by_key(|&a| std::cmp::Reverse(hit(a)));
@@ -699,7 +710,12 @@ fn attack_triggers_once(
 /// Archon of Cruelty's attack trigger
 pub fn archon_attack(g: &mut Game, p: PlayerId, d: PlayerId) -> Res {
     let d = if crate::human::is_human(g, p) {
-        crate::human::choices::target_opponent(g, p, "Archon of Cruelty attacks")? // the person picks the opponent
+        // the person picks the opponent
+        let black = crate::cards::Colors::from_letters("B");
+        let Some(q) = crate::human::choices::target_opponent(g, p, "Archon of Cruelty attacks", black)? else {
+            return Ok(());
+        };
+        q
     } else if crate::engine::choice::player_legal(g, p, d, &|_, _| true) {
         d
     } else {
@@ -901,8 +917,6 @@ struct DamageCombat {
 struct DamageStep {
     first: bool,
     first_strikers: Vec<PermId>,
-    /// the damage marked on creatures, both steps together (wither's and infect's is counters instead)
-    marked: Vec<(PermId, i32)>,
     /// (source, creature it dealt damage to), both steps together (Dread Slaver)
     hurt: Vec<(PermId, PermId)>,
 }
@@ -913,9 +927,6 @@ impl DamageStep {
         } else {
             !self.first_strikers.contains(&m) || double_strike(g, m)
         }
-    }
-    fn marked(&self, m: PermId) -> i32 {
-        self.marked.iter().filter(|x| x.0 == m).map(|x| x.1).ssum()
     }
 }
 
@@ -1000,7 +1011,7 @@ fn hurt_creature(g: &mut Game, step: &mut DamageStep, dealt: &mut Dealt, src: Pe
     if kw(g, src, "wither") || kw(g, src, "infect") {
         repl::put_plus(g, to, -amount);
     } else {
-        step.marked.push((to, amount));
+        mark(g, to, amount);
     }
     if g.perm(src).dt {
         dealt.touched.push(to);
@@ -1024,12 +1035,13 @@ fn decide_strike(
 ) -> Option<Strike> {
     let d = c.d;
     let x = g.perm(a);
-    if !x.on_bf || x.phased || x.owner != p {
+    if !x.on_bf || x.phased || x.owner != p || g.out_of_combat.contains(&a) {
         return None; // removed from combat
     }
     let blocker = c.assign.iter().find(|x| x.0 == a).map(|x| x.1);
     // a blocker that left, phased out or changed controller deals and takes nothing; its attacker stays blocked
-    let b = blocker.filter(|&b| g.perm(b).on_bf && !g.perm(b).phased && g.perm(b).owner == d);
+    let b = blocker
+        .filter(|&b| g.perm(b).on_bf && !g.perm(b).phased && g.perm(b).owner == d && !g.out_of_combat.contains(&b));
     let a_hits = step.hits(g, a);
     let b_hits = b.is_some_and(|b| step.hits(g, b));
     if !a_hits && !b_hits {
@@ -1051,7 +1063,7 @@ fn decide_strike(
         (Some(_), Some(b)) => {
             // trample: lethal damage to the blocker (1 with deathtouch, CR 702.2c), counting what it already has and
             // what is assigned to it in this step; the rest goes past it
-            let had = step.marked(b).saturating_add(planned.iter().filter(|x| x.0 == b).map(|x| x.1).ssum());
+            let had = marked(g, b).saturating_add(planned.iter().filter(|x| x.0 == b).map(|x| x.1).ssum());
             let mut lethal = etgh(g, b).saturating_sub(had).max(0);
             if g.perm(a).dt {
                 lethal = lethal.min(1);
@@ -1065,7 +1077,7 @@ fn decide_strike(
         // --- card-models-3: Zilortha, Apex of Ikoria: a non-Human may assign its damage as though unblocked
         let whole = scaled(g, ap.saturating_mul(fs), p, d);
         let dies =
-            whole > 0 && (whole >= etgh(g, b).saturating_sub(step.marked(b)) || g.perm(a).dt) && damage_lands(g, a, b);
+            whole > 0 && (whole >= etgh(g, b).saturating_sub(marked(g, b)) || g.perm(a).dt) && damage_lands(g, a, b);
         if crate::impls::card_models3::zilortha_unblocked(g, p, a, b, dies) {
             (assign_b, past) = (0, ap);
         }
@@ -1301,7 +1313,6 @@ fn hit_player(
         // instead: +1/+1 counters, and they mill that many
         repl::put_plus(g, a, base);
         mill(g, d, base as usize)?;
-        conn.push(a);
         crate::glog!(g, "    Szadek: {} +1/+1 counters, {} mills {}", base, g.player(d).name, base);
         return Ok(0);
     }
@@ -1334,43 +1345,22 @@ fn hit_player(
         cardcode::become_monarch(g, p)?;
     }
     if card_tag(g, a, Tag::Hellkite) {
-        // These are gained, not created: Visitor must not replace a stolen artifact token.
-        let (treasures, tapped, foods, clues, bloods) = {
-            let q = g.player_mut(d);
-            (
-                std::mem::take(&mut q.treasures),
-                std::mem::take(&mut q.tapped_treasures),
-                std::mem::take(&mut q.foods),
-                std::mem::take(&mut q.clues),
-                std::mem::take(&mut q.bloods),
-            )
-        };
-        let q = g.player_mut(p);
-        q.treasures = q.treasures.saturating_add(treasures);
-        q.tapped_treasures = q.tapped_treasures.saturating_add(tapped);
-        q.foods = q.foods.saturating_add(foods);
-        q.clues = q.clues.saturating_add(clues);
-        q.bloods = q.bloods.saturating_add(bloods);
-        // Hellkite Tyrant steals their artifacts
+        // Hellkite Tyrant gains control of all artifacts that player controls: creatures, lands and the Treasures,
+        // Food, Clues and Blood kept as counts (they are gained, not created: Visitor replaces none of them)
+        crate::engine::control::steal_token_artifacts(g, p, d);
         let arts: Vec<PermId> = g
             .player(d)
             .perms
             .iter()
+            .chain(&g.player(d).lands)
             .copied()
-            .filter(|&x| {
-                !g.is_creature(x)
-                    && !g.perm(x).phased
-                    && g.perm(x).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
-            })
+            .filter(|&x| !g.perm(x).phased && card_types(g, x).has(Types::ARTIFACT))
             .collect();
         for x in arts {
-            crate::impls::kr_weaponry::control_changed(g, x);
-            g.player_mut(d).perms.retain(|&y| y != x);
-            let px = g.perm_mut(x);
-            px.owner = p;
-            px.attached = None;
-            g.player_mut(p).perms.push(x);
-            g.bf_ver += 1;
+            if g.player(d).perms.contains(&x) || g.player(d).lands.contains(&x) {
+                crate::impls::kr_weaponry::control_changed(g, x);
+                crate::engine::control::gain_control(g, p, x, crate::engine::control::Duration::Permanent);
+            }
         }
     }
     Ok(amount)
@@ -1384,7 +1374,7 @@ fn after_connect(g: &mut Game, p: PlayerId, a: PermId, d: PlayerId, amount: i32)
     }
     if g.perm(a).army {
         crate::impls::mine::army_hit_milestone(g, p); // reports: with or without Sauron out
-        if has(g, p, Tag::Sauron) {
+        for _ in 0..crate::engine::values::sources(g, p, Tag::Sauron).len() {
             cardcode::ring_tempt(g, p)?; // Sauron: an Army's combat damage tempts
         }
     }
@@ -1417,7 +1407,7 @@ fn after_connect(g: &mut Game, p: PlayerId, a: PermId, d: PlayerId, amount: i32)
 }
 
 /// lethal damage, deathtouch damage or no toughness left: how the step's state-based actions take `m`
-fn lethal(g: &Game, step: &DamageStep, touched: &[PermId], m: PermId) -> Option<&'static str> {
+fn lethal(g: &Game, touched: &[PermId], m: PermId) -> Option<&'static str> {
     let x = g.perm(m);
     if !x.on_bf || x.phased || !g.is_creature(m) {
         return None;
@@ -1426,18 +1416,13 @@ fn lethal(g: &Game, step: &DamageStep, touched: &[PermId], m: PermId) -> Option<
     if tgh <= 0 {
         return Some("sba");
     }
-    let dmg = step.marked(m).saturating_add(crate::impls::t12_lightpaws::pariah_damage(g, m));
+    let dmg = marked(g, m).saturating_add(crate::impls::t12_lightpaws::pariah_damage(g, m));
     ((dmg > 0 && dmg >= tgh) || touched.contains(&m)).then_some("destroy")
 }
 
 /// the state-based actions after a damage step, together (CR 704.3): creatures with lethal damage (redirected damage
 /// included), planeswalkers with no loyalty, defeated battles
 fn damage_deaths(g: &mut Game, p: PlayerId, combats: &[DamageCombat], step: &mut DamageStep, dealt: &Dealt) -> Res {
-    for &(src, to, _) in &dealt.creatures {
-        if g.perm(to).on_bf {
-            cardcode::kaldra_exile(g, src, to)?; // Sword of Kaldra: exiles what it damages
-        }
-    }
     let mut hit: Vec<PermId> = vec![];
     for &(_, to, _) in &dealt.creatures {
         if !hit.contains(&to) {
@@ -1451,7 +1436,7 @@ fn damage_deaths(g: &mut Game, p: PlayerId, combats: &[DamageCombat], step: &mut
         let q = PlayerId(q as u8);
         if let Some(t) = crate::impls::t0_captain::sac_active(g, q)
             && hit.contains(&t)
-            && let Some(cause) = lethal(g, step, &touched, t)
+            && let Some(cause) = lethal(g, &touched, t)
         {
             let plus = g.perm(t).plus;
             die(g, t, cause)?;
@@ -1462,7 +1447,7 @@ fn damage_deaths(g: &mut Game, p: PlayerId, combats: &[DamageCombat], step: &mut
     }
     loop {
         let dying: Vec<(PermId, &str)> =
-            hit.iter().filter_map(|&m| lethal(g, step, &touched, m).map(|cause| (m, cause))).collect();
+            hit.iter().filter_map(|&m| lethal(g, &touched, m).map(|cause| (m, cause))).collect();
         let mut died = false;
         for (m, cause) in dying {
             if !g.perm(m).on_bf {
@@ -1478,13 +1463,19 @@ fn damage_deaths(g: &mut Game, p: PlayerId, combats: &[DamageCombat], step: &mut
                 died = true;
             } else if !indestructible(g, m) {
                 // regenerated or otherwise saved: the damage is removed from it
-                step.marked.retain(|x| x.0 != m);
+                unmark(g, m);
                 touched.retain(|&x| x != m);
                 crate::impls::t12_lightpaws::pariah_forgive(g, m);
             }
         }
         if !died {
             break; // (a death can lower another's toughness below its damage)
+        }
+    }
+    // Sword of Kaldra's trigger exiles what it damaged: after the deaths (undying and dies triggers have seen them)
+    for &(src, to, _) in &dealt.creatures {
+        if g.perm(to).on_bf {
+            cardcode::kaldra_exile(g, src, to)?;
         }
     }
     for &(w, i) in &dealt.objects {
@@ -1515,7 +1506,7 @@ fn damage_deaths(g: &mut Game, p: PlayerId, combats: &[DamageCombat], step: &mut
 /// the combat damage of one combat phase, for every defender at once: the first-strike step when anyone has first or
 /// double strike (state-based actions, triggers and priority follow it), then the regular step
 fn damage_steps(g: &mut Game, p: PlayerId, combats: &[DamageCombat], totals: &mut [i32]) -> Res<Vec<PermId>> {
-    let mut step = DamageStep { first: true, first_strikers: vec![], marked: vec![], hurt: vec![] };
+    let mut step = DamageStep { first: true, first_strikers: vec![], hurt: vec![] };
     let mut attackers = vec![];
     let mut blockers = vec![];
     for c in combats {
@@ -1705,13 +1696,27 @@ pub fn walker_attacks(
         if wanderer {
             avail.reverse();
         }
+        let hit = |a: PermId| {
+            epow(g, a).saturating_mul(if double_strike(g, a) { 2 } else { 1 }).saturating_mul(fiery(g, p))
+        };
+        let sent = out.len();
         for a in avail {
             if need <= 0 || cap <= 0 {
                 break;
             }
             cap -= 1;
             out.push((a, w));
-            need -= epow(g, a).saturating_mul(if double_strike(g, a) { 2 } else { 1 });
+            need = need.saturating_sub(hit(a));
+        }
+        // damage past what it takes is lost: the biggest it can do without stays on the player
+        let mut k = out.len();
+        while k > sent {
+            k -= 1;
+            let without = need.saturating_add(hit(out[k].0));
+            if without <= 0 {
+                need = without;
+                out.remove(k);
+            }
         }
     }
     out
@@ -2007,6 +2012,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             continue;
         }
         g.in_combat = atk.clone(); // attacking creatures (Divine Verdict's targets)
+        g.out_of_combat.clear();
         let mut conn = vec![];
         g.blocking.clear();
         g.block_pairs.clear();

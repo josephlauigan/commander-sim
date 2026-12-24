@@ -26,7 +26,7 @@ use crate::engine::mana::{
 use crate::engine::removal::legal_targets;
 use crate::engine::stack::free_counter;
 use crate::engine::values::{
-    commander_out, epow, etgh, has, player_hexproof_from, pval, shielded, threat, untargetable,
+    commander_out, epow, etgh, has, pval, shielded, threat, untargetable,
 };
 use crate::engine::zones::{die, draw, max_by, min_by, sac_worth};
 use crate::flow::Res;
@@ -1439,7 +1439,7 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         let aragorn = crate::impls::aragorn::aragorn_out(g, p);
         let low_q = s.opps.iter().copied().filter(|&q| g.player(q).life > 0).min_by_key(|&q| g.player(q).life);
         for &q in &s.opps {
-            if player_hexproof_from(g, q, d.colors) {
+            if !crate::engine::values::may_target_player(g, p, q, d.colors) {
                 continue;
             }
             let life = g.player(q).life;

@@ -380,7 +380,8 @@ pub fn rhystic_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// Jeska's Will: {R} per card in the biggest opposing hand (net of its own 3) and, with your commander out, three
 /// exiled cards to play this turn; the mana counts only if a spell in hand can use it
 pub fn jeska_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let most = g.opps(p).map(|q| g.player(q).hand.len() as i32).max().unwrap_or(0);
+    let targets = crate::engine::values::target_opponents(g, p, g.db.get(c).colors);
+    let most = targets.iter().map(|&q| g.player(q).hand.len() as i32).max().unwrap_or(0);
     let mut v = 25 + if commander_out(g, p) { 12 } else { 0 };
     let gain = most - 3;
     if gain >= 2 && unlocks(g, p, c, most) {

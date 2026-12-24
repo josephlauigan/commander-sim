@@ -492,7 +492,8 @@ pub fn spell_targeted(g: &mut Game, ctx: &Ctx) -> Res {
         let priests: Vec<PermId> =
             g.player(o).perms.iter().copied().filter(|&y| live(g, y) && g.perm(y).cd == Some(rp)).collect();
         for y in priests {
-            let Some(q) = g.opps(o).max_by_key(|&q| (g.player(q).poison, -g.player(q).life, q.0)) else { break };
+            let opps = crate::engine::values::target_opponents(g, o, crate::engine::values::colors_of(g, y));
+            let Some(q) = opps.into_iter().max_by_key(|&q| (g.player(q).poison, -g.player(q).life, q.0)) else { break };
             if trigger_window(g, o, Some(y), "target opponent gets a poison counter", None)? {
                 crate::engine::repl::give_poison(g, o, q, 1, crate::engine::repl::Path::POISON);
                 crate::glog!(g, "    {ROTPRIEST}: {} gets a poison counter", g.player(q).name);
@@ -591,7 +592,8 @@ pub fn ajani_emblem_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     for _ in 0..k {
-        let Some(q) = g.opps(p).max_by_key(|&q| (g.player(q).poison, -g.player(q).life, q.0)) else { break };
+        let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::NONE);
+        let Some(q) = opps.into_iter().max_by_key(|&q| (g.player(q).poison, -g.player(q).life, q.0)) else { break };
         if trigger_window(g, p, None, "target opponent gets two poison counters", None)? {
             crate::engine::repl::give_poison(g, p, q, 2, crate::engine::repl::Path::POISON);
             crate::glog!(g, "    Ajani's emblem: {} gets two poison counters", g.player(q).name);

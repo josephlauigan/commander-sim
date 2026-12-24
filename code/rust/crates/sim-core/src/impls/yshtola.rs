@@ -411,7 +411,7 @@ pub fn inheritance_sac_options(g: &mut Game, src: Src, p: PlayerId, post: Option
     if p != g.perm(src).owner
         || human(g, p)
         || !can_pay(g, p, 5, "B", false)
-        || crate::engine::choice::target_opps(g, p).is_empty()
+        || crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B")).is_empty()
     {
         return Ok(vec![]);
     }
@@ -440,10 +440,11 @@ fn inheritance_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
 /// yshtola.inheritance_target: the opponent it kills (the most threatening), else the most threatening
 pub fn inheritance_target(g: &Game, p: PlayerId) -> (PlayerId, bool) {
     let per = 4 + drain_extra(g, p);
-    let mut opps: Vec<PlayerId> =
-        crate::engine::choice::target_opps(g, p).into_iter().filter(|&q| !prevents_damage(g, q, Some(p))).collect();
+    let black = crate::cards::Colors::from_letters("B");
+    let legal = crate::engine::values::target_opponents(g, p, black);
+    let mut opps: Vec<PlayerId> = legal.iter().copied().filter(|&q| !prevents_damage(g, q, Some(p))).collect();
     if opps.is_empty() {
-        opps = crate::engine::choice::target_opps(g, p);
+        opps = legal;
     }
     if opps.is_empty() {
         opps = g.opps(p).collect(); // nobody can be targeted: the options offer nothing
@@ -465,7 +466,7 @@ pub fn inheritance_sac(g: &mut Game, p: PlayerId, src: PermId, t: PlayerId) -> R
         let mut t = t;
         if is_copy && crate::human::is_human(g, p) {
             // "you may choose a new target for the copy" (a person's Rings of Brighthearth / Peter Parker's Camera)
-            let now: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive).collect();
+            let now = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B"));
             let labels: Vec<String> = now.iter().map(|&q| g.player(q).name.to_string()).collect();
             let prompt = "The copy of Ill-Gotten Inheritance's ability: 4 damage to which opponent?";
             if let Some(k) =
@@ -474,9 +475,11 @@ pub fn inheritance_sac(g: &mut Game, p: PlayerId, src: PermId, t: PlayerId) -> R
                 t = now[k];
             }
         }
-        if g.player(t).alive {
-            lose_life(g, t, 4, Some(p), "triggers", Some(true))?;
+        // a target that can't be targeted any more: the whole ability does nothing (CR 608.2b)
+        if !crate::engine::values::may_target_player(g, p, t, crate::cards::Colors::from_letters("B")) {
+            return Ok(());
         }
+        lose_life(g, t, 4, Some(p), "triggers", Some(true))?;
         gain(g, p, 4)?;
         check_state(g)
     })
@@ -631,13 +634,15 @@ fn gonti(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
-    if !g.opps(o).any(|q| !g.player(q).library.is_empty()) {
+    let black = crate::cards::Colors::from_letters("B");
+    if !crate::engine::values::target_opponents(g, o, black).into_iter().any(|q| !g.player(q).library.is_empty()) {
         return Ok(());
     }
     if !trigger_window(g, o, Some(src), "look at the top four of an opponent's library, exile one", Some(4.0))? {
         return Ok(());
     }
-    let opps: Vec<PlayerId> = g.opps(o).filter(|&q| !g.player(q).library.is_empty()).collect();
+    let mut opps = crate::engine::values::target_opponents(g, o, crate::cards::Colors::from_letters("B"));
+    opps.retain(|&q| !g.player(q).library.is_empty());
     if opps.is_empty() {
         return Ok(());
     }

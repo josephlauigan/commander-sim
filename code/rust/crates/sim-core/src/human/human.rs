@@ -1263,12 +1263,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if d.tags.str(Tag::Wipe) == Some("rebuke") {
         // River's Rebuke: "return all nonland permanents target player controls to their owner's hand": the person
         // names the player (the AI's wipe evaluation does it for a seat without one; without it the wipe hit nobody)
-        let ps: Vec<PlayerId> = g
-            .players
-            .iter()
-            .filter(|q| q.alive && (q.id == p || legal::player_targetable(g, q.id)))
-            .map(|q| q.id)
-            .collect();
+        let ps = crate::engine::values::target_players(g, p, crate::cards::Colors::from_letters("U"));
         let labels: Vec<String> = ps.iter().map(|&q| legal::describe_target(g, p, Target::Player(q))).collect();
         let prompt = format!("{cname}: return all nonland permanents of which player?");
         let k = pick!(choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)?);

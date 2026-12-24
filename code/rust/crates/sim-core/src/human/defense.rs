@@ -2,7 +2,7 @@
 //! `hand_defend`, `hand_blocks`, `land_defend` and its triggers; nothing of a person's is cast, activated, sacrificed
 //! or paid that way, so the person gets the same cards here, with the choices they print.
 
-use super::{cards::pick_perm, choices, legal, mana};
+use super::{cards::pick_perm, choices, mana};
 use crate::engine::values::untargetable;
 use crate::engine::{self, stack, zones};
 use crate::flow::Res;
@@ -90,8 +90,8 @@ pub fn resolve_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Opt
 }
 
 /// a person's "target opponent"
-pub fn pick_opponent(g: &Game, p: PlayerId, opps: &[PlayerId], what: &str) -> Res<Option<PlayerId>> {
-    let opps: Vec<PlayerId> = opps.iter().copied().filter(|&q| legal::player_targetable(g, q)).collect();
+pub fn pick_opponent(g: &Game, p: PlayerId, what: &str, colours: crate::cards::Colors) -> Res<Option<PlayerId>> {
+    let opps = crate::engine::values::target_opponents(g, p, colours);
     if opps.is_empty() {
         return Ok(None);
     }
@@ -123,12 +123,16 @@ pub fn tap_creatures(g: &mut Game, p: PlayerId, what: &str) -> Res {
             .filter(|q| q.alive)
             .flat_map(|q| q.perms.iter().copied())
             .filter(|&m| g.is_creature(m) && !g.perm(m).phased && may_target(g, p, m) && !picked.contains(&m))
+            .filter(|&m| !crate::engine::values::protected_from(g, m, crate::cards::Colors::from_letters("U"))) // Amazing Acrobatics is blue
             .collect();
         let prompt = format!("{what}: also tap which creature? ({} of up to 2)", i + 1);
         let Some(m) = pick_perm(g, p, "target", &prompt, &all, Some("no more"))? else { break };
         picked.push(m);
     }
     for m in picked {
+        if !crate::engine::ward::pay_ward(g, p, m)? {
+            continue;
+        }
         g.perm_mut(m).tapped = true;
         crate::glog!(g, "    {} is tapped", g.perm(m).name);
     }
@@ -232,6 +236,7 @@ fn fighting_with(g: &Game, p: PlayerId, m: PermId) -> Vec<PermId> {
         .iter()
         .filter_map(|&(a, b)| (a == m).then_some(b).or_else(|| (b == m).then_some(a)))
         .filter(|&x| stands(g, x) && (g.perm(x).owner == p || !untargetable(g, x)) && may_target(g, p, x))
+        .filter(|&x| !crate::engine::values::protected_from(g, x, crate::engine::values::colors_of(g, m)))
         .collect()
 }
 
@@ -251,6 +256,11 @@ pub fn cromat(g: &mut Game, p: PlayerId, m: PermId, k: usize) -> Res<Option<Stri
     }
     if let Some(why) = mana::pay_from_pool(g, p, 0, pips) {
         return Ok(Some(format!("Can't activate Cromat. {why}")));
+    }
+    if let Some(t) = target
+        && !crate::engine::ward::pay_ward(g, p, t)?
+    {
+        return Ok(None);
     }
     let what =
         ["destroy it", "flying until end of turn", "+1/+1 until end of turn", "on top of its owner's library"][k];

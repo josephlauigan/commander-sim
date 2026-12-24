@@ -22,7 +22,7 @@ use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, has_type, pval};
+use crate::engine::values::{epow, has_type, protected_from, pval};
 use crate::engine::zones::{Tokens, bounce, discard_cards, draw, exile_perm, make_tokens, mill, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -476,20 +476,20 @@ fn torrent_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym>
     let x = casts_this_turn(g, p);
     crate::glog!(g, "    Volcanic Torrent deals {x} damage to each opposing creature and planeswalker");
     if x > 0 {
-        let kind = format!("dmg{x}");
+        let cols = g.db.get(c).colors;
         let victims: Vec<PermId> = g
             .opps(p)
             .flat_map(|q| g.player(q).perms.clone())
-            .filter(|&m| g.perm(m).on_bf && (g.is_creature(m) || g.perm(m).loyalty.is_some()))
+            .filter(|&m| g.perm(m).on_bf && !protected_from(g, m, cols))
+            .filter(|&m| g.is_creature(m) || g.perm(m).loyalty.is_some())
             .collect();
+        let mut hits = vec![];
         for m in victims {
             if !g.perm(m).on_bf {
                 continue;
             }
             if g.is_creature(m) {
-                if crate::engine::values::etgh(g, m) <= x {
-                    apply_removal(g, Some(p), m, &kind, Some(c))?; // damage that kills; smaller damage wears off
-                }
+                hits.push((m, x));
             } else if let Some(l) = g.perm(m).loyalty {
                 g.perm_mut(m).loyalty = Some(l - x);
                 if l - x <= 0 {
@@ -497,6 +497,7 @@ fn torrent_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym>
                 }
             }
         }
+        crate::engine::life::damage_creatures(g, p, None, &hits)?;
     }
     check_state(g)?;
     Ok(intern("gy"))

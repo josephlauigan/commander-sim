@@ -115,7 +115,7 @@ fn grafter_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let land = g.player(o).hand.iter().copied().find(|&c| g.db.get(c).land);
     if let Some(c) = land {
         crate::impls::partials::remove_card(&mut g.player_mut(o).hand, c);
-        let tapped = crate::engine::turn::land_enters_tapped(g, o, c);
+        let tapped = crate::engine::turn::entering_tapped(g, o, c)?;
         g.add_land(o, c, tapped);
         landfall(g, o)?;
         crate::glog!(g, "    Contaminant Grafter: draws, then puts {} onto the battlefield", g.db.get(c).name);
@@ -162,15 +162,9 @@ fn engine_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     };
     let legal = crate::engine::choice::target_opps(g, o).into_iter();
     let Some(q) = legal.max_by(|&a, &b| score(g, a).total_cmp(&score(g, b))) else { return Ok(()) };
-    for x in g.player(q).perms.clone() {
-        if live(g, x) && g.is_creature(x) {
-            repl::put_plus(g, x, -1);
-            if etgh(g, x) <= 0 {
-                die(g, x, intern("sba"))?;
-            }
-        }
-    }
+    let hits: Vec<(PermId, i32)> = g.player(q).perms.iter().filter(|&&x| live(g, x)).map(|&x| (x, 1)).collect();
     crate::glog!(g, "    Contagion Engine: a -1/-1 counter on each of {}'s creatures", g.player(q).name);
+    crate::engine::life::shrink_creatures(g, &hits, true)?;
     Ok(())
 }
 
@@ -225,20 +219,17 @@ fn canker_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 
 // ================================================================== Phyresis Outbreak
 fn outbreak_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    let mut hits = vec![];
     for q in g.opps(p).collect::<Vec<_>>() {
         repl::give_poison(g, p, q, 1, repl::Path::POISON); // Melira, Vorinclex
         let x = g.player(q).poison as i32;
-        for m in g.player(q).perms.clone() {
-            if live(g, m) && g.is_creature(m) && etgh(g, m) <= x {
-                die(g, m, intern("sba"))?;
-            }
-        }
+        hits.extend(g.player(q).perms.iter().filter(|&&m| live(g, m)).map(|&m| (m, x)));
     }
     crate::glog!(
         g,
         "    Phyresis Outbreak: each opponent gets a poison counter; their creatures shrink by their poison"
     );
-    crate::engine::life::check_state(g)?;
+    crate::engine::life::shrink_creatures(g, &hits, false)?;
     Ok(intern("gy"))
 }
 

@@ -1423,6 +1423,10 @@ pub struct Game {
     pub entered: Vec<(TurnStamp, PermId)>,
     /// creatures in combat now (Settle the Wreckage, Prophesied End)
     pub in_combat: Vec<PermId>,
+    /// creatures that left this combat without leaving the battlefield (they regenerated): they deal no more damage
+    pub out_of_combat: Vec<PermId>,
+    /// the damage being dealt is a deathtouch source's: any amount is lethal
+    pub deathtouch_damage: bool,
     /// an Aura put onto the battlefield without being cast (Zur): placed by its card code
     pub aura_put: bool,
     /// Uro, Titan of Nature's Wrath is entering by escape: it isn't sacrificed (Python's `g.uro_escaping`)
@@ -1615,6 +1619,9 @@ pub struct Game {
     pub last_x: i32,
     /// creatures dealt damage this turn: (the creature, the turn) (Rooftop Assassin); cleared of old turns on write
     pub dmg_marks: Vec<(PermId, TurnStamp)>,
+    /// a creature land a Containment Priest exiled instead of letting it enter, for the `landfall` its caller asks for
+    /// next: one entry a land
+    pub lands_kept_out: Vec<PlayerId>,
     /// the order each person chose for their simultaneous triggers last time (practice mode; Python's `trig_orders`)
     pub trig_orders: Vec<(Sym, Vec<String>)>,
     /// a look-ahead copy playing out one attack plan: (defender, 'filtered' | 'all' | 'none')
@@ -1688,6 +1695,8 @@ pub struct Game {
     pub loop_blue: u8,
     /// token artifacts kept as counts that changed hands: (holder, their owner, [Treasures, Clues, Food, Blood])
     pub token_loans: Vec<(PlayerId, PlayerId, [u32; 4])>,
+    /// permanents that left the game with their owner, until the effects they sustained have ended
+    pub left_game: Vec<PermId>,
     /// the persons who passed a loop's window, at what board and hand size: not asked again there for the same loop
     pub window_passed: Vec<(PlayerId, TurnStamp, u64, usize)>,
     /// creatures that died this turn while Mahadi, Emporium Master was out (t4's `g.deaths_turn`, current turn only)
@@ -1790,6 +1799,8 @@ impl Game {
             enter_no: 0,
             entered: vec![],
             in_combat: vec![],
+            out_of_combat: vec![],
+            deathtouch_damage: false,
             aura_put: false,
             uro_escaping: false,
             last_removed: None,
@@ -1877,6 +1888,7 @@ impl Game {
             search_tape: Default::default(),
             last_x: 0,
             dmg_marks: vec![],
+            lands_kept_out: vec![],
             trig_orders: vec![],
             forced_attack: None,
             release_attack: None,
@@ -1906,6 +1918,7 @@ impl Game {
             loop_takes: None,
             targeting: crate::cards::Colors::NONE,
             token_loans: vec![],
+            left_game: vec![],
             loop_wants: vec![],
             loop_blue: 0,
             window_passed: vec![],
@@ -2058,6 +2071,19 @@ impl Game {
         id
     }
 
+    /// l was to enter under p's control from owner's cards: if it was exiled instead, it is in its owner's exile
+    pub fn owners_exile(&mut self, l: PermId, p: PlayerId, owner: PlayerId) {
+        if self.perm(l).on_bf || p == owner {
+            return;
+        }
+        let cd = self.perm(l).card();
+        let mine = &mut self.player_mut(p).exile;
+        if let Some(i) = mine.iter().rposition(|&c| c == cd) {
+            mine.remove(i);
+            self.player_mut(owner).exile.push(cd);
+        }
+    }
+
     /// A land put onto p's battlefield, without its enter effects (the engine's land play adds those).
     pub fn add_land_entering(&mut self, p: PlayerId, cd: CardId, tapped: bool) -> PermId {
         self.add_land(p, cd, tapped)
@@ -2072,6 +2098,15 @@ impl Game {
         x.tapped = tapped;
         x.sick = false;
         x.on_bf = true;
+        // a creature land (Dryad Arbor) put onto the battlefield is a creature that wasn't cast: under a Containment
+        // Priest it is exiled instead. What this returns then is a permanent that never entered (`on_bf` false)
+        if self.db.get(cd).creature && self.db.get(cd).land && crate::engine::repl::contained(self) {
+            self.perm_mut(id).on_bf = false;
+            self.player_mut(p).exile.push(cd);
+            self.lands_kept_out.push(p);
+            crate::glog!(self, "    Containment Priest: {} is exiled instead of entering", self.db.get(cd).name);
+            return id;
+        }
         if !self.dsl_on && crate::dsl::land_live(self.db.get(cd)) {
             self.dsl_on = true; // its compiled abilities run (Phase 3), as zones::enter does for other permanents
         }

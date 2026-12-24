@@ -29,7 +29,7 @@ use crate::engine::stack::{
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{
     card_name, card_tag, chasm, commander_out, epow, equipped, etgh, find, has, has_type, indestructible,
-    player_hexproof, protected_from, pval, stopped, threat, untargetable,
+    protected_from, pval, stopped, threat, untargetable,
 };
 use crate::engine::zones::{
     Enter, TOKEN_CAP, Tokens, Zone, amass, die, discard_cards, discard_index, draw, enter, enter_token_copy,
@@ -1058,9 +1058,9 @@ pub fn storm_count(g: &Game) -> i32 {
     (g.players.iter().map(|q| casts_this_turn(g, q.id)).ssum() - 1).max(0)
 }
 
-/// mine._opp_by: the living opponent (not life-locked) with the lowest key
-fn opp_by(g: &Game, p: PlayerId, key: impl Fn(PlayerId) -> f64) -> Option<PlayerId> {
-    let mut opps = crate::engine::choice::target_opps(g, p);
+/// mine._opp_by: the living opponent (not life-locked) p's spell of these colours may target, with the lowest key
+fn opp_by(g: &Game, p: PlayerId, colours: crate::cards::Colors, key: impl Fn(PlayerId) -> f64) -> Option<PlayerId> {
+    let mut opps = crate::engine::values::target_opponents(g, p, colours);
     opps.retain(|&q| !g.player(q).life_locked);
     min_by(&opps, key)
 }
@@ -1069,13 +1069,15 @@ fn opp_by(g: &Game, p: PlayerId, key: impl Fn(PlayerId) -> f64) -> Option<Player
 /// line, where it mills you for fuel, then the table. The line passes its targets in ctx.mill (one per copy).
 fn brain_freeze(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let n = ctx.storm.unwrap_or_else(|| storm_count(g)) + 1;
+    let blue = crate::cards::Colors::from_letters("U");
     for i in 0..n.max(0) as usize {
         let q = match ctx.mill.get(i) {
             Some(&q) => Some(q),
-            None => opp_by(g, p, |x| g.player(x).library.len() as f64),
+            None => opp_by(g, p, blue, |x| g.player(x).library.len() as f64),
         };
+        // a copy whose target can't be targeted does nothing
         if let Some(q) = q
-            && g.player(q).alive
+            && crate::engine::values::may_target_player(g, p, q, blue)
         {
             mill(g, q, 3)?;
         }
@@ -1090,7 +1092,8 @@ fn grapeshot(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let n = ctx.storm.unwrap_or_else(|| storm_count(g)) + 1;
     let mut left = n;
     while left > 0 {
-        let Some(q) = opp_by(g, p, |x| g.player(x).life as f64) else { break };
+        let red = crate::cards::Colors::from_letters("R");
+        let Some(q) = opp_by(g, p, red, |x| g.player(x).life as f64) else { break };
         let k = left.min(g.player(q).life.max(1));
         lose_life(g, q, k, Some(p), "burn", None)?;
         left -= k;
@@ -1537,7 +1540,7 @@ fn citadel_land(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).library.pop();
-    let tapped = crate::engine::turn::land_enters_tapped(g, p, top);
+    let tapped = crate::engine::turn::entering_tapped(g, p, top)?;
     g.add_land(p, top, tapped);
     let turns = g.player(p).turns as i32;
     g.player_mut(p).land_turn = turns;
@@ -2409,7 +2412,7 @@ fn alania(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let ctx = cast_ctx(g, c);
     let name = g.db.get(c).name.to_string();
     let hum = human_of(g, p).is_some();
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::values::target_opponents(g, p, crate::engine::values::colors_of(g, src));
     if opps.is_empty() || g.over {
         return Ok(());
     }
@@ -2419,7 +2422,7 @@ fn alania(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if !trigger_window(g, p, Some(src), &format!("copy {name}"), None)? {
         return Ok(());
     }
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::values::target_opponents(g, p, crate::engine::values::colors_of(g, src));
     if opps.is_empty() {
         return Ok(());
     }
@@ -2644,11 +2647,13 @@ pub fn cast_copy_with(
         fire_trigger(g, Event::Copycast, Call::Copycast { p, effect: e })?; // Thousand-Year Storm
     }
     for q in g.opps(p).collect::<Vec<_>>() {
-        if has(g, q, Tag::Sauron) {
+        for _ in 0..crate::engine::values::sources(g, q, Tag::Sauron).len() {
             amass(g, q, 1)?;
         }
-        if has(g, q, Tag::Rhystic) && crate::cardcode::rhystic_unpaid(g, p)? {
-            draw(g, q, 1, false)?;
+        for _ in 0..crate::engine::values::sources(g, q, Tag::Rhystic).len() {
+            if crate::cardcode::rhystic_unpaid(g, p)? {
+                draw(g, q, 1, false)?;
+            }
         }
     }
     run(g)?;
@@ -3056,7 +3061,8 @@ fn ralz(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>
         label: "Ral Zarek +1 (surveil 2)".into(),
         act: Some(Action::Ability { src, f: ralz_plus1, arg: 0 }),
     }];
-    let hands = g.opps(p).filter(|&q| !g.player(q).hand.is_empty()).count();
+    let black = crate::cards::Colors::from_letters("B");
+    let hands = crate::engine::values::target_opponents(g, p, black).into_iter().filter(|&q| !g.player(q).hand.is_empty()).count();
     if hands > 0 && loyalty >= 2 {
         out.push(Opt {
             utility: 0.8 + 0.5 * hands as f64,
@@ -3104,7 +3110,7 @@ fn ralz_minus1(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let cd = g.perm(src).cd.unwrap();
     pw_use(g, src, -1)?;
     if ability_window_card(g, p, cd, "-1", None, None)? {
-        for q in g.opps(p).collect::<Vec<_>>() {
+        for q in crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B")) {
             let n = crate::engine::values::hand_count(g, q);
             if crate::human::is_human(g, q) {
                 crate::engine::cast::discard_worst(g, q, 1)?; // the person chooses the card
@@ -3139,6 +3145,9 @@ fn ralz_minus7(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let cd = g.perm(src).cd.unwrap();
     pw_use(g, src, -7)?;
     if !ability_window_card(g, p, cd, "-7", Some(10.0), None)? {
+        return Ok(true);
+    }
+    if !crate::engine::values::may_target_player(g, p, q, crate::cards::Colors::from_letters("B")) {
         return Ok(true);
     }
     let n = (0..5).filter(|_| g.rng.random() < 0.5).count() as u32;
@@ -3874,7 +3883,7 @@ fn twinflame_reach(g: &Game, p: PlayerId, tg: &[PermId], post: bool) -> Vec<(Pla
             let combat =
                 if blocked_in_the_air || capped || taxed || fogged || shielded || guarded { 0 } else { fliers };
             // Terror's triggers do not depend on blockers; a hexproof player can't be targeted, whatever the engine's aim
-            let hit = if player_hexproof(g, q) { 0 } else { taken.iter().find(|x| x.0 == q).map_or(0, |x| x.1) };
+            let hit = if !crate::engine::values::may_target_player(g, p, q, crate::cards::Colors::from_letters("R")) { 0 } else { taken.iter().find(|x| x.0 == q).map_or(0, |x| x.1) };
             Some((q, combat as i64 + hit))
         })
         .collect()

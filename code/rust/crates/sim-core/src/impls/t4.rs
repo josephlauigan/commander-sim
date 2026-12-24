@@ -20,7 +20,7 @@ use crate::engine::values::{
     epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable,
 };
 use crate::engine::zones::{
-    Enter, Tokens, bounce, die, draw, enter, enter_token_copy, leave, make_artifact_tokens, make_tokens, max_by,
+    Enter, Tokens, bounce, draw, enter, enter_token_copy, leave, make_artifact_tokens, make_tokens, max_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -754,14 +754,14 @@ fn sharpshooter(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 fn chainwhirler(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = owner(g, src);
     if m == src && trigger_window(g, o, Some(src), "1 damage to each opponent and their creatures", Some(5.0))? {
+        let mut hits = vec![];
         for q in opps(g, o) {
             lose_life(g, q, 1, Some(o), "triggers", None)?;
-            for x in g.player(q).perms.clone() {
-                if g.is_creature(x) && etgh(g, x) <= 1 {
-                    die(g, x, "destroy")?;
-                }
-            }
+            hits.extend(g.player(q).perms.iter().map(|&x| (x, 1)));
         }
+        let ll = crate::engine::life::has_lifelink(g, src);
+        let dealt = crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
+        crate::engine::life::lifelink(g, src, ll, dealt)?;
     }
     Ok(())
 }

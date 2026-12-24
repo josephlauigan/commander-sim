@@ -709,14 +709,9 @@ fn untap_key(g: &mut Game, p: PlayerId, m: PermId, what: &str, cost: u32) -> Res
     Ok(None)
 }
 
-/// the players p can target with Gleaming Splendor: p themselves and every other living player without hexproof
+/// the players p can target with Gleaming Splendor
 fn splendor_targets(g: &Game, p: PlayerId) -> Vec<PlayerId> {
-    g.players
-        .iter()
-        .filter(|q| q.alive)
-        .map(|q| q.id)
-        .filter(|&q| q == p || (legal::player_targetable(g, q) && !engine::values::player_hexproof(g, q)))
-        .collect()
+    engine::values::target_players(g, p, crate::cards::Colors::from_letters("W"))
 }
 
 /// Gleaming Splendor: {2}{W}: two target players each draw a card. The person picks the two players (themselves

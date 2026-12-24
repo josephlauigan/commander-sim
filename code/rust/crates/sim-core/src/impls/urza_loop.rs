@@ -891,8 +891,9 @@ fn take_and_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &'static str) -> Re
         }
         return cast_from(g, p, c, zone);
     }
-    let lands_played = g.player(p).lands_played;
-    if (g.db.get(c).land && lands_played >= 1) || !cast_allowed(g, p, c, zone) {
+    // (a land is played, not cast: what forbids casting it from exile doesn't stop that)
+    let may = if g.db.get(c).land { g.player(p).lands_played < 1 } else { cast_allowed(g, p, c, zone) };
+    if !may {
         g.player_mut(p).exile.push(c);
         return Ok(false);
     }

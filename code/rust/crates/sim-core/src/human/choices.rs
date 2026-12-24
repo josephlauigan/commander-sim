@@ -6,7 +6,7 @@
 //! `Err(Stop::Cancelled)`, which unwinds the whole game through the engine's `?`.
 
 use super::{Target, human_of, legal};
-use crate::cards::Types;
+use crate::cards::{Colors, Types};
 use crate::control::{Answer, Request};
 use crate::dsl::model::{Effect, Num, To};
 use crate::engine::repl;
@@ -482,7 +482,7 @@ pub fn damage_targets(g: &Game, p: PlayerId, colours: crate::cards::Colors) -> V
             out.push(Target::Perm(m));
         }
     }
-    out.extend(g.players.iter().filter(|q| legal::player_targetable(g, q.id)).map(|q| Target::Player(q.id)));
+    out.extend(crate::engine::values::target_players(g, p, colours).into_iter().map(Target::Player));
     out
 }
 
@@ -526,7 +526,7 @@ pub fn deal_damage_batched_by(g: &mut Game, p: PlayerId, n: i32, source: &str, k
         return Ok(());
     }
     let Some(mut b) = g.damage_batch.clone() else { return deal_damage_by(g, p, n, source, kind, by) };
-    let tg = damage_targets(g, p, Default::default());
+    let tg = targets_by(g, p, by);
     if let Some(t) = b.same {
         if tg.contains(&t) {
             return apply_damage_by(g, p, t, n, source, kind, by).map(|_| ());
@@ -561,6 +561,20 @@ pub fn by(g: &Game, m: Option<PermId>) -> By {
     m.map(|m| (m, engine::life::has_lifelink(g, m)))
 }
 
+/// what damage from `by` may target: its colours count (protection, hexproof from them), and a creature can't target a
+/// player protected from creatures (Serra's Emissary)
+pub fn targets_by(g: &Game, p: PlayerId, by: By) -> Vec<Target> {
+    let src = by.map(|b| b.0);
+    let colours = src.map_or(Default::default(), |m| crate::engine::values::colors_of(g, m));
+    let mut out = damage_targets(g, p, colours);
+    if let Some(m) = src
+        && g.is_creature(m)
+    {
+        out.retain(|&t| !matches!(t, Target::Player(q) if crate::impls::t12_kaalia_sythis::emissary_shields(g, q)));
+    }
+    out
+}
+
 /// p's `source` deals n damage to a target p picks: a creature dies if n reaches its toughness, a planeswalker
 /// loses that much loyalty, a player loses that much life.
 pub fn deal_damage(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str) -> Res {
@@ -572,7 +586,7 @@ pub fn deal_damage_by(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &st
     if n <= 0 {
         return Ok(());
     }
-    let tg = damage_targets(g, p, Default::default());
+    let tg = targets_by(g, p, by);
     if tg.is_empty() {
         return Ok(());
     }
@@ -596,7 +610,7 @@ pub fn deal_damage_from(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &
         crate::glog!(g, "  {source}: {n} damage to {} (your standing choice)", g.player(q).name);
         return apply_damage_by(g, p, Target::Player(q), n, source, kind, by).map(|_| ());
     }
-    let tg = damage_targets(g, p, Default::default());
+    let tg = targets_by(g, p, by);
     if tg.is_empty() {
         return Ok(());
     }
@@ -645,9 +659,9 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
     } else if g.is_creature(m) && etgh(g, m) <= n + super::combos::marked(g, m) {
         dealt = engine::life::removal_damage(g, p, src, m, n, None)?;
     } else if g.is_creature(m) {
-        super::combos::mark(g, m, n); // a person's damage stays marked on the creature
         crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, n, name);
         dealt = engine::life::creature_damage(g, p, src, m, n);
+        super::combos::mark(g, m, dealt); // it stays marked on the creature
         crate::impls::smaug::impenetrable_damaged(g, m, dealt)?;
     }
     let x = g.perm(m);
@@ -844,14 +858,15 @@ pub fn sac_artifact_or_creature(g: &mut Game, p: PlayerId, what: &str) -> Res<bo
     Ok(true)
 }
 
-/// p picks a target opponent (Archon of Cruelty).
-pub fn target_opponent(g: &Game, p: PlayerId, source: &str) -> Res<PlayerId> {
-    let all: Vec<PlayerId> = g.opps(p).collect();
-    let t: Vec<PlayerId> = all.iter().copied().filter(|&q| legal::player_targetable(g, q)).collect();
-    let opps = if t.is_empty() { all } else { t };
+/// p picks a target opponent (Archon of Cruelty). None: no opponent can be targeted, and nothing happens
+pub fn target_opponent(g: &Game, p: PlayerId, source: &str, colours: Colors) -> Res<Option<PlayerId>> {
+    let opps = crate::engine::values::target_opponents(g, p, colours);
+    if opps.is_empty() {
+        return Ok(None);
+    }
     let labels: Vec<String> = opps.iter().map(|&q| legal::describe_target(g, p, Target::Player(q))).collect();
     let k = choose_one(g, p, "target", &format!("{source}: target opponent?"), &labels)?;
-    Ok(opps[k])
+    Ok(Some(opps[k]))
 }
 
 /// Alania, Divergent Storm: copy spell c by having a target opponent draw a card? That opponent, or None.

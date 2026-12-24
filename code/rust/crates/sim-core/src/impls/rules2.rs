@@ -353,7 +353,7 @@ fn kotwo(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         if let Some(&x) = cs.first() {
             remove_card(&mut g.player_mut(o).library, x);
             shuffle_library(g, o);
-            g.add_land(o, x, false);
+            crate::engine::turn::put_land(g, o, x, false)?;
         }
     }
     Ok(())
@@ -2130,25 +2130,7 @@ fn forest_ramp(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     // the land's own enters rule, as `turn::play_land_card` applies it
-    let tapped = match crate::engine::turn::shock_cost(g, p, x) {
-        Some(n) => {
-            let pay = if human {
-                g.player(p).life >= n
-                    && crate::human::choices::yes_no(
-                        g,
-                        p,
-                        &format!("{}: pay {n} life so it enters untapped?", g.db.get(x).name),
-                    )?
-            } else {
-                crate::engine::turn::pays_for_land(g, p, x, n)
-            };
-            if pay {
-                crate::engine::life::lose_life(g, p, n, Some(p), "other", None)?;
-            }
-            !pay
-        }
-        None => crate::engine::turn::land_enters_tapped(g, p, x),
-    };
+    let tapped = crate::engine::turn::entering_tapped(g, p, x)?;
     let l = g.add_land_entering(p, x, tapped);
     crate::glog!(g, "    {} finds {}", name, g.db.get(x).name);
     crate::cardcode::land_etb(g, p, l)?;

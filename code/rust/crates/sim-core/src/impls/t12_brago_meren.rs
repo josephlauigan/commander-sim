@@ -908,7 +908,7 @@ fn journey_dies(g: &mut Game, p: PlayerId, a: PermId, host: PermId) -> Res {
     let o = g.perm(a).orig;
     let Some(i) = g.player(o).gy.iter().position(|&x| x == jc) else { return Ok(()) };
     g.player_mut(o).gy.remove(i);
-    let l = g.add_land_entering(p, jc, false);
+    let l = crate::engine::turn::put_land(g, p, jc, false)?;
     crate::cardcode::land_etb(g, p, l)?; // the land face: Atzal is a land, not the Aura
     crate::glog!(g, "    Journey to Eternity returns transformed: Atzal, Cave of Eternity");
     landfall(g, p)

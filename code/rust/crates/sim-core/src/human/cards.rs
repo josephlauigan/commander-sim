@@ -258,17 +258,14 @@ pub fn damage_by(g: &mut Game, p: PlayerId, x: Target, n: i32, source: &str, kin
     let name = g.perm(m).name;
     let creature = g.is_creature(m);
     let mut dealt = 0;
-    // a person's damage stays marked on the creature (Triskelion pinging itself): the lethal check counts it
-    let person = crate::human::is_human(g, p);
-    let prior = if person { super::combos::marked(g, m) } else { 0 };
+    // damage stays marked on the creature (Triskelion pinging itself): the lethal check counts it
+    let prior = super::combos::marked(g, m);
     if creature && crate::engine::values::etgh(g, m) <= n + prior {
         dealt = life::removal_damage(g, p, src, m, n, None)?;
     } else if creature {
-        if person {
-            super::combos::mark(g, m, n);
-        }
         crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, n, name);
         dealt = life::creature_damage(g, p, src, m, n);
+        super::combos::mark(g, m, dealt);
     }
     let x = g.perm(m);
     let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER));
@@ -529,9 +526,12 @@ pub(super) fn walker_run(
 
 /// cards._any_player: any living player (you included), None if cancelled
 pub(super) fn any_player(g: &Game, p: PlayerId, prompt: &str) -> Res<Option<PlayerId>> {
-    let ps: Vec<PlayerId> = g.players.iter().filter(|q| q.alive).map(|q| q.id).collect();
+    let ps = crate::engine::values::target_players(g, p, crate::cards::Colors::NONE);
     let labels: Vec<String> =
         ps.iter().map(|&q| format!("{}{}", pname(g, q), if q == p { " (you)" } else { "" })).collect();
+    if ps.is_empty() {
+        return Ok(None);
+    }
     Ok(pick(g, p, "target", prompt, &labels)?.map(|k| ps[k]))
 }
 
@@ -583,7 +583,7 @@ fn ralz_plus1(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
 
 fn ralz_minus1(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     go(move |g| {
-        for q in g.opps(p).collect::<Vec<_>>() {
+        for q in crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B")) {
             if !g.player(q).hand.is_empty() {
                 crate::engine::cast::discard_worst(g, q, 1)?;
             }
@@ -613,7 +613,7 @@ fn ralz_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
 }
 
 fn ralz_minus7(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B"));
     if opps.is_empty() {
         return Ok(Ready::Why("There is no opponent to target.".into()));
     }
@@ -2208,7 +2208,7 @@ pub fn jeskas_will(g: &mut Game, p: PlayerId) -> Res<bool> {
     );
     let k = choices::choose_one(g, p, "choose", &prompt, &opts)?;
     if k == 0 || k == 2 {
-        let opps: Vec<PlayerId> = g.opps(p).collect();
+        let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("R"));
         if !opps.is_empty() {
             let labels: Vec<String> = opps
                 .iter()
@@ -2903,7 +2903,7 @@ fn inheritance(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = cost(g, p, 5, "B", "Ill-Gotten Inheritance") {
         return Ok(Some(why));
     }
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B"));
     if opps.is_empty() {
         return Ok(Some("There is no opponent to target.".into()));
     }

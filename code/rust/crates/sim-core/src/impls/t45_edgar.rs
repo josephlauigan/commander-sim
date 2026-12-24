@@ -655,31 +655,16 @@ fn wrath_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
     if x == 0 {
         return Ok("gy");
     }
-    g.batch += 1; // they die together
-    let prev = g.cur_batch.replace(g.batch);
-    let victims: Vec<PermId> = g
+    let hits: Vec<(PermId, i32)> = g
         .players
         .iter()
         .filter(|q| q.alive)
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && !vampire(g, m))
+        .map(|m| (m, x))
         .collect();
-    let mut r = Ok(());
-    for v in victims {
-        if !g.perm(v).on_bf {
-            continue;
-        }
-        let y = g.perm_mut(v);
-        y.eot_pt = (y.eot_pt.0 - x, y.eot_pt.1 - x);
-        if etgh(g, v) <= 0 {
-            r = die(g, v, intern("sba"));
-            if r.is_err() {
-                break;
-            }
-        }
-    }
-    g.cur_batch = prev;
-    r.map(|_| "gy")
+    crate::engine::life::shrink_creatures(g, &hits, false)?;
+    Ok("gy")
 }
 
 // ------------------------------------------------------------------ Sorin, Imperious Bloodlord

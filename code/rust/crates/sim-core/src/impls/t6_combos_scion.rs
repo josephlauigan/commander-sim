@@ -120,7 +120,7 @@ fn freeze_targets(g: &Game, p: PlayerId) -> Vec<PlayerId> {
     let need = (FUEL + escaping).saturating_sub(fuel(g, p)).div_ceil(3);
     let spare = g.player(p).library.len().saturating_sub(2 * n + 4) / 3; // Manamorphose's draws come out of it
     let mut whom: Vec<PlayerId> = std::iter::repeat_n(p, need.min(spare)).collect();
-    for q in g.opps(p).collect::<Vec<_>>() {
+    for q in crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("U")) {
         whom.extend(std::iter::repeat_n(q, g.player(q).library.len().div_ceil(3)));
     }
     whom.truncate(n); // copies past the list mill the opponent with the fewest cards (Brain Freeze's default)

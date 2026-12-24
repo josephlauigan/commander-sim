@@ -208,34 +208,61 @@ pub fn can_pay_ug(g: &Game, p: PlayerId) -> bool {
 
 // ------------------------------------------------------------------ the other outlets
 fn finale_combat(g: &Game, p: PlayerId) -> bool {
-    !finale_takes(g, p).is_empty()
+    !finale_attack(g, p, true).is_empty()
 }
 
 /// Finale of Devastation with a large X: one hasty attack with every creature, the one it finds among them, against
 /// each opponent's best blocks
 fn finale_takes(g: &Game, p: PlayerId) -> Takes {
+    finale_attack(g, p, false)
+}
+
+/// `any`: only whether it takes anyone (`combos::split_attack`)
+fn finale_attack(g: &Game, p: PlayerId, any: bool) -> Takes {
     // (X is all the colourless mana the loop makes)
     const PUMP: i64 = 1000;
-    let mut pool: Vec<combos::Attacker> = g
+    let ready = g
         .player(p)
         .perms
         .iter()
         .copied()
-        .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !crate::dsl::has_kw(g, m, "defender"))
-        .map(|m| combos::Attacker::on_board(g, p, m, PUMP, false))
-        .collect();
-    if check::search_ok(g, p) {
-        let found = g.player(p).library.iter().chain(&g.player(p).gy).copied().filter(|&c| {
+        .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !crate::dsl::has_kw(g, m, "defender"));
+    let pool = combos::attackers(g, p, ready, PUMP, false);
+    // the creatures it could find, without those another one of them is no worse than in the attack
+    let mut finds: Vec<combos::Attacker> = vec![];
+    if check::search_ok(g, p) && !crate::engine::repl::contained(g) {
+        for &c in g.player(p).library.iter().chain(&g.player(p).gy) {
             let d = g.db.get(c);
-            d.creature && !d.has_kw("defender")
-        });
-        let best = found.max_by_key(|&c| (g.db.get(c).has_kw("flying"), g.db.get(c).pow));
-        pool.extend(best.map(|c| combos::Attacker::card(g, p, c, PUMP, false)));
+            if d.creature && !d.has_kw("defender") {
+                let a = combos::Attacker::card(g, p, c, PUMP, false);
+                if !finds.iter().any(|b| b.covers(&a)) {
+                    finds.retain(|b| !a.covers(b));
+                    finds.push(a);
+                }
+            }
+        }
+        finds.sort_by_key(|a| std::cmp::Reverse(a.rank()));
     }
-    let mut takes = check::attacked(g, p, true);
+    let takes = check::attacked(g, p, true);
     // (the mana loop puts nothing in: only the Finale's creature)
-    combos::split_attack(g, p, &mut takes, pool, false, 1);
-    takes
+    let split = |found: Option<combos::Attacker>| {
+        let mut takes = takes.clone();
+        let pool = pool.iter().copied().chain(found).collect();
+        combos::split_attack(g, p, &mut takes, pool, false, 1, any);
+        takes
+    };
+    let mut best: Option<Takes> = None;
+    for &a in &finds {
+        let t = split(Some(a));
+        let done = t.who.len() == takes.who.len() || any && !t.who.is_empty();
+        if best.as_ref().is_none_or(|b| t.who.len() > b.who.len()) {
+            best = Some(t);
+        }
+        if done {
+            break;
+        }
+    }
+    best.unwrap_or_else(|| split(None))
 }
 
 /// the Finale the outlet draws into, or has in hand, can still be cast this turn

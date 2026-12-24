@@ -1003,8 +1003,13 @@ fn nath_up(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if g.perm(src).owner != p || g.opps(p).next().is_none() {
         return Ok(());
     }
-    let opps: Vec<PlayerId> = g.opps(p).collect();
-    let q = first_max(&opps, |o| (!g.player(o).hand.is_empty(), threat(g, p, o))).unwrap();
+    let cols = crate::engine::values::colors_of(g, src);
+    let opps = crate::engine::values::target_opponents(g, p, cols);
+    let Some(mut q) = first_max(&opps, |o| (!g.player(o).hand.is_empty(), threat(g, p, o))) else { return Ok(()) };
+    if crate::human::is_human(g, p) {
+        let Some(x) = crate::human::gaps_t2::pick_opponent(g, p, "Nath of the Gilt-Leaf", cols)? else { return Ok(()) };
+        q = x;
+    }
     if !g.player(q).hand.is_empty()
         && trigger_window(g, p, Some(src), "target opponent discards at random", None)?
         && !g.player(q).hand.is_empty()
@@ -1429,7 +1434,7 @@ fn burgeoning(g: &mut Game, src: Src, p: PlayerId, _c: CardId) -> Res {
         && let Some(&x) = g.player(o).hand.iter().find(|&&x| g.db.get(x).land)
     {
         remove_first(&mut g.player_mut(o).hand, x);
-        let tapped = crate::engine::turn::land_enters_tapped(g, o, x);
+        let tapped = crate::engine::turn::entering_tapped(g, o, x)?;
         g.add_land(o, x, tapped);
         landfall(g, o)?;
     }
@@ -1693,7 +1698,7 @@ fn coiling(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     {
         let c = g.player_mut(o).library.pop().unwrap();
         if g.db.get(c).land {
-            g.add_land(o, c, false);
+            crate::engine::turn::put_land(g, o, c, false)?;
             landfall(g, o)?;
         } else {
             g.player_mut(o).hand.push(c);
@@ -1746,7 +1751,7 @@ pub fn put_land(g: &mut Game, p: PlayerId) -> Res {
         t.str(Tag::C).map_or(0, |s| s.chars().count()) as f64 * 10.0 + t.has(Tag::F) as i32 as f64
     }) {
         remove_first(&mut g.player_mut(p).hand, c);
-        let tapped = crate::engine::turn::land_enters_tapped(g, p, c);
+        let tapped = crate::engine::turn::entering_tapped(g, p, c)?;
         let l: PermId = g.add_land(p, c, tapped);
         landfall(g, p)?;
         if g.db.get(c).tag(Tag::F) && g.player(p).lands.last() == Some(&l) {

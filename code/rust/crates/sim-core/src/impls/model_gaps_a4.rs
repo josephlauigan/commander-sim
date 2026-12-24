@@ -115,7 +115,7 @@ fn siege_fodder(g: &Game, p: PlayerId, src: PermId, any: bool) -> Option<PermId>
 pub fn ping_legal(g: &Game, p: PlayerId, src: PermId, t: Tgt) -> bool {
     match t {
         Tgt::Player(q) => {
-            g.player(q).alive && (q == p || !crate::engine::values::player_hexproof_from(g, q, colors_of(g, src)))
+            crate::engine::values::may_target_player(g, p, q, colors_of(g, src))
         }
         Tgt::Perm(m) => {
             live(g, m)

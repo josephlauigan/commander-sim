@@ -222,7 +222,7 @@ pub fn chirurgeon_regen(g: &mut Game, m: PermId) -> Res<bool> {
     if !ability_window(g, p, Some(ch), &label, Some(4.0), Some(m))? || !g.perm(m).on_bf {
         return Ok(false);
     }
-    g.perm_mut(m).tapped = true;
+    crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)
 }

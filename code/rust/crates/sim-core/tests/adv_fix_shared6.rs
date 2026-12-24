@@ -126,7 +126,6 @@ impl Dice {
 /// CR 701.19c: a creature that regenerates is removed from combat. A blocker the first strike would have killed deals
 /// no damage in the regular step
 #[test]
-#[ignore = "advs6: a regenerated creature stays in combat, open"]
 fn a_creature_that_regenerated_in_the_first_step_deals_no_regular_damage() {
     let mut g = seats(&["arzakon", KR]);
     let a = body(&mut g, P, 3, 2);
@@ -141,7 +140,6 @@ fn a_creature_that_regenerated_in_the_first_step_deals_no_regular_damage() {
 
 /// Lead (c): Sword of Kaldra's exile is a trigger: what the damage kills has died by the time it resolves
 #[test]
-#[ignore = "advs6: Sword of Kaldra exiles before the deaths, open"]
 fn sword_of_kaldras_exile_waits_for_the_deaths() {
     let mut g = seats(&["arzakon", KR]);
     let a = body(&mut g, P, 5, 5);
@@ -187,7 +185,6 @@ fn a_pariah_that_takes_nothing_gives_no_lifelink() {
 
 /// Lead (b): Szadek's damage is replaced: none is dealt, so nothing that reads combat damage to a player triggers
 #[test]
-#[ignore = "advs6: replaced damage still counts as combat damage dealt, open"]
 fn szadek_deals_no_combat_damage() {
     let mut g = seats(&["arzakon", KR]);
     let s = perm(&mut g, P, "Szadek, Lord of Secrets");
@@ -203,7 +200,6 @@ fn szadek_deals_no_combat_damage() {
 
 /// CR 514.2: damage stays on a creature until the cleanup step: a second combat adds to the first one's
 #[test]
-#[ignore = "advs6: damage is not kept for the next combat of the turn, open"]
 fn damage_stays_marked_over_an_extra_combat() {
     let mut g = seats(&["arzakon", KR]);
     let b = body(&mut g, Q, 0, 5);
@@ -217,7 +213,6 @@ fn damage_stays_marked_over_an_extra_combat() {
 /// combat damage is dealt at once, so an attacker more than a planeswalker needs is wasted on it: the AI sends none it
 /// could leave out
 #[test]
-#[ignore = "advs6: spare attackers are sent at a planeswalker, open"]
 fn the_ai_sends_no_attacker_too_many_at_a_planeswalker() {
     let mut bad = vec![];
     for (powers, loyalty) in [(&[1, 2, 4][..], 5), (&[2, 3], 3), (&[1, 1, 5], 5), (&[3, 3], 5), (&[1, 2], 3)] {
@@ -237,7 +232,6 @@ fn the_ai_sends_no_attacker_too_many_at_a_planeswalker() {
 
 /// Lead (e): Hellkite Tyrant: "gain control of all artifacts that player controls": creatures and lands among them
 #[test]
-#[ignore = "advs6: Hellkite Tyrant leaves artifact creatures and lands, open"]
 fn hellkite_tyrant_takes_artifact_creatures_and_lands() {
     let mut g = seats(&["zirda", KR]);
     let t = perm(&mut g, P, "Hellkite Tyrant");
@@ -252,7 +246,6 @@ fn hellkite_tyrant_takes_artifact_creatures_and_lands() {
 /// Lead (e): the token artifacts the Tyrant took go back to their owner when its controller leaves (CR 800.4a), as the
 /// Agent of Treachery's do, and leave with their owner
 #[test]
-#[ignore = "advs6: Hellkite Tyrant records no token loans, open"]
 fn hellkite_tyrants_token_artifacts_follow_their_owner() {
     let board = || {
         let mut g = seats(&["zirda", KR, KRENKO]);
@@ -345,7 +338,6 @@ fn grim_hireling_counts_players_copies_and_steps() {
 /// "until this enchantment leaves the battlefield": the exiled card returns when the enchantment's owner leaves the
 /// game too (CR 610.3; the rulings of Banishing Light and Grasp of Fate say so)
 #[test]
-#[ignore = "advs6: an exile until ~ leaves does not end as its owner leaves the game, open"]
 fn what_an_enchantment_exiled_returns_when_its_owner_leaves() {
     let mut bad = vec![];
     for name in ["Banishing Light", "Grasp of Fate"] {
@@ -364,7 +356,6 @@ fn what_an_enchantment_exiled_returns_when_its_owner_leaves() {
 
 /// CR 903.9a: a commander exiled as the player it entered under leaves goes to the command zone
 #[test]
-#[ignore = "advs6: a reanimated commander is exiled for good as its reanimator leaves, open"]
 fn a_reanimated_commander_goes_to_its_command_zone() {
     let mut g = seats(&[KR, KRENKO, EDGAR]);
     let c = g.player(Q).cmd;
@@ -377,7 +368,6 @@ fn a_reanimated_commander_goes_to_its_command_zone() {
 
 /// the card that is exiled is the physical one, not what it was a copy of
 #[test]
-#[ignore = "advs6: a reanimated copy is exiled as the card it copied, open"]
 fn a_reanimated_copy_is_exiled_as_its_own_card() {
     let mut g = seats(&[KR, KRENKO, EDGAR]);
     perm(&mut g, R, "Sol Ring");
@@ -392,7 +382,7 @@ fn a_reanimated_copy_is_exiled_as_its_own_card() {
 
 /// CR 800.4c: control ends, the player it entered under has left: it is exiled, not given to its owner
 #[test]
-#[ignore = "advs6: a creature whose first controller left goes to its owner, not to exile, open"]
+#[ignore = "adv6: after the copy-effects branch"]
 fn a_creature_whose_first_controller_is_gone_is_exiled() {
     let mut g = seats(&[KR, KRENKO, EDGAR, CHU]);
     let c = card(&g, "Llanowar Elves");
@@ -408,7 +398,7 @@ fn a_creature_whose_first_controller_is_gone_is_exiled() {
 
 /// control until end of turn of a creature its controller had reanimated goes back to that player, not to its owner
 #[test]
-#[ignore = "advs6: a borrowed creature goes to its owner, not to who controlled it, open"]
+#[ignore = "adv6: after the copy-effects branch"]
 fn a_borrowed_creature_goes_back_to_who_controlled_it() {
     let mut g = seats(&[KR, KRENKO, EDGAR]);
     let c = card(&g, "Llanowar Elves");
@@ -421,7 +411,6 @@ fn a_borrowed_creature_goes_back_to_who_controlled_it() {
 
 /// token artifacts over two thefts: they leave with their owner and stay when a player in the middle leaves
 #[test]
-#[ignore = "advs6: treasures stolen twice are lost to their owner, open"]
 fn stolen_treasures_follow_their_owner_over_two_thefts() {
     let board = || {
         let mut g = seats(&["brago-azorius-blink-control", KR, KRENKO]);
@@ -557,7 +546,6 @@ fn the_reservoir_counts_its_controllers_spells() {
 
 /// the AI's Planar Genesis is cast (and is one spell): it was taken out of the hand before `cast_card` looks for it there
 #[test]
-#[ignore = "advs6: Planar Genesis is paid for and lost, open"]
 fn the_ais_planar_genesis_resolves() {
     let mut g = seats(&["tatyova-simic-landfall", KR]);
     lands(&mut g, P, "Island", 3, false);
@@ -577,7 +565,6 @@ fn the_ais_planar_genesis_resolves() {
 
 /// two Reservoirs trigger twice
 #[test]
-#[ignore = "advs6: two Reservoirs gain once, open"]
 fn two_reservoirs_gain_twice() {
     let mut g = seats(&["urza-mono-blue-artifacts", KR]);
     for _ in 0..2 {
@@ -645,7 +632,6 @@ fn deck_cards(g: &Game, key: &str) -> Vec<CardId> {
 
 /// a land creature put onto the battlefield is a nontoken creature that wasn't cast (its ruling: Dryad Arbor is exiled)
 #[test]
-#[ignore = "advs6: Dryad Arbor put in passes the Priest, open"]
 fn dryad_arbor_does_not_enter_past_the_priest() {
     let mut g = seats(&["marwyn-mono-green-elves", KR]);
     perm(&mut g, Q, "Containment Priest");
@@ -659,7 +645,6 @@ fn dryad_arbor_does_not_enter_past_the_priest() {
 
 /// Rabble Rousing: "you may play the exiled card": a land only with a land play left, in their own turn (CR 305.2b)
 #[test]
-#[ignore = "advs6: Rabble Rousing plays a land past the land drops, open"]
 fn rabble_rousing_plays_a_land_only_with_a_land_drop() {
     for person_plays in [false, true] {
         let mut g = seats(&[KR, KRENKO]);
@@ -691,7 +676,6 @@ fn rabble_rousing_plays_a_land_only_with_a_land_drop() {
 
 /// Amazing Acrobatics' second mode with its first: ward is paid as for the mode alone, or the creature stays untapped
 #[test]
-#[ignore = "advs6: the second mode of Amazing Acrobatics pays no ward, open"]
 fn acrobatics_extra_mode_pays_ward() {
     let mut tapped = vec![];
     for (name, want) in [("Llanowar Elves", &["Llanowar"][..]), ("Miirym, Sentinel Wyrm", &["Miirym"][..])] {
@@ -707,7 +691,6 @@ fn acrobatics_extra_mode_pays_ward() {
 
 /// Cromat's and the Sisters' target: ward counters both, protection from their colours stops both
 #[test]
-#[ignore = "advs6: Cromat skips ward, both skip protection, open"]
 fn cromat_and_the_sisters_meet_ward_and_protection() {
     let mut bad = vec![];
     for (me, k) in [("Cromat", 0), ("Sisters of Stone Death", 1)] {
@@ -738,20 +721,18 @@ fn cromat_and_the_sisters_meet_ward_and_protection() {
 
 /// "target opponent": a person isn't offered a hexproof one
 #[test]
-#[ignore = "advs6: a hexproof opponent is offered, open"]
 fn a_person_cannot_target_a_hexproof_opponent() {
     let mut g = seats(&[KR, KRENKO, EDGAR]);
     perm(&mut g, Q, "Shalai, Voice of Plenty");
     let name = g.player(Q).name;
     let asked = person(&mut g, P, None, &[], false);
-    let _ = sim_core::human::defense::pick_opponent(&g, P, &[Q, R], "Duress");
+    let _ = sim_core::human::defense::pick_opponent(&g, P, "Duress", sim_core::cards::Colors::from_letters("B"));
     let offered = asked.lock().unwrap().join(" ");
     assert!(!offered.contains(name), "{name} is offered: {offered}");
 }
 
 /// ... nor does the AI's Duress take a hexproof opponent's card
 #[test]
-#[ignore = "advs6: a hexproof opponent is made to discard, open"]
 fn the_ais_duress_cannot_target_a_hexproof_opponent() {
     let mut g = seats(&[KR, KRENKO]);
     perm(&mut g, Q, "Shalai, Voice of Plenty");
@@ -987,7 +968,6 @@ fn the_thrasios_finale_takes_what_an_attack_can() {
 
 /// a Containment Priest exiles the creature the Finale finds
 #[test]
-#[ignore = "advs6: the Finale counts a creature the Priest exiles, open"]
 fn the_thrasios_finale_under_a_priest() {
     big(|| {
         let (claims, wrong) = finale_claims(true);
@@ -997,7 +977,6 @@ fn the_thrasios_finale_under_a_priest() {
 
 /// the smallest board of that: the only creature that could attack is the one Finale finds, and the Priest exiles it
 #[test]
-#[ignore = "advs6: the Finale counts a creature the Priest exiles, open"]
 fn a_finale_past_a_priest_claims_nobody() {
     let mut g = seats(&[KIN, KR, KRENKO, EDGAR]);
     for n in ["Kinnan, Bonder Prodigy", "Basalt Monolith", "Thrasios, Triton Hero"] {
@@ -1207,7 +1186,6 @@ fn urzas_odds_hold_over_random_boards() {
 /// a Drannith Magistrate stops casting from exile, not playing a land: Inventors' Fair found by the {5} still wins at the
 /// odds the line is offered at
 #[test]
-#[ignore = "advs6: the loop cannot play a land under a Magistrate, open"]
 fn urzas_loop_plays_a_land_under_a_magistrate() {
     big(|| {
         let i = idx(MONOLITH);
@@ -1394,7 +1372,6 @@ fn sweep(person: bool) -> Vec<String> {
 /// a wide board does not make every decision slow: 11 attackers against 9 blockers for each opponent take over 80 ms for
 /// one reading of the options (0.1 ms before the Finale's attack was split over every set of attackers)
 #[test]
-#[ignore = "advs6: the Finale's attack is read in exponential time, open"]
 fn a_wide_board_is_read_quickly() {
     let mut g = seats(&[KIN, KR, KRENKO, EDGAR]);
     for n in ["Kinnan, Bonder Prodigy", "Basalt Monolith", "Thrasios, Triton Hero"] {

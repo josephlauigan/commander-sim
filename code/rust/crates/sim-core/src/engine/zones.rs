@@ -125,9 +125,11 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
         }
         crate::gf_audit::draw(g, p, c); // --- ai-audit
         crate::t6stats::flow_draw(g, p, step && k == 0, new); // --- ai-flow
-        if has(g, p, Tag::Ironman) && crate::human::is_human(g, p) {
-            crate::human::triggers_t1::ironman_counter(g, p)?; // the person picks the creature
-        } else if has(g, p, Tag::Ironman) {
+        for _ in 0..sources(g, p, Tag::Ironman).len() {
+            if crate::human::is_human(g, p) {
+                crate::human::triggers_t1::ironman_counter(g, p)?; // the person picks the creature
+                continue;
+            }
             // "put a +1/+1 counter on target creature": the AI picks the creature it values most (the Army before,
             // whatever else it had; the Army still wins a tie)
             // (our own creature with shroud or protection from Iron Man's colours is no legal target; hexproof is)
@@ -172,13 +174,15 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
         }
         let opps: Vec<PlayerId> = g.opps(p).collect();
         for q in opps {
-            if has(g, q, Tag::SheoA) {
+            for _ in 0..sources(g, q, Tag::SheoA).len() {
                 lose_life(g, p, 2, Some(q), "drain", None)?; // Sheoldred, the Apocalypse: they lose 2
                 let turns = g.player(q).turns;
                 g.player_mut(q).milestone.entry("sheoldred").or_insert(turns); // the sheoldred deck's plan online
             }
-            if has(g, q, Tag::Tithe) && cardcode::tithe_unpaid(g, p)? {
-                add_treasure(g, q, 1)?;
+            for _ in 0..sources(g, q, Tag::Tithe).len() {
+                if cardcode::tithe_unpaid(g, p)? {
+                    add_treasure(g, q, 1)?;
+                }
             }
             if extra && has(g, q, Tag::Bowmasters) {
                 let human = crate::human::is_human(g, q);
@@ -204,7 +208,7 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
                 }
             }
         }
-        if has(g, p, Tag::SheoA) {
+        for _ in 0..sources(g, p, Tag::SheoA).len() {
             gain(g, p, 2)?;
         }
     }
@@ -503,7 +507,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
             let n = k * find(g, p, Tag::Crusade).len() as i32 * copies;
             repl::crusade_counters(g, p, n); // a placement for each creature and trigger: the counter effects apply
         }
-        if has(g, p, Tag::Warleader) {
+        for _ in 0..sources(g, p, Tag::Warleader).len() {
             let copies = 1 + hooks::enter_copies(g, p, Some(out[0])) as i32;
             for q in g.opps(p).collect::<Vec<_>>() {
                 lose_life(g, q, k * copies, Some(p), "drain", Some(true))?; // Warleader's Call deals damage
@@ -528,7 +532,9 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         // greater you control enters" counts tokens; Titania's 5/3 Elementals)
         let big: Vec<_> = out.iter().copied().filter(|&m| epow(g, m) >= 4).collect();
         if let Some(&m) = big.first() {
-            draw(g, p, big.len() as u32 * (1 + hooks::enter_copies(g, p, Some(m))), false)?;
+            for _ in 0..sources(g, p, Tag::Uprising).len() {
+                draw(g, p, big.len() as u32 * (1 + hooks::enter_copies(g, p, Some(m))), false)?;
+            }
         }
     }
     if let Some(&m) = out.first() {
@@ -663,7 +669,7 @@ fn creature_entered_rest(g: &mut Game, p: PlayerId, m: PermId) -> Res {
             let n = find(g, p, Tag::Crusade).len() as i32 * (1 + hooks::enter_copies(g, p, Some(m)) as i32);
             repl::crusade_counters(g, p, n); // a placement for each creature and trigger: the counter effects apply
         }
-        if has(g, p, Tag::Warleader) {
+        for _ in 0..sources(g, p, Tag::Warleader).len() {
             let copies = 1 + hooks::enter_copies(g, p, Some(m)) as i32;
             for q in g.opps(p).collect::<Vec<_>>() {
                 lose_life(g, q, copies, Some(p), "drain", Some(true))?; // Warleader's Call deals damage
@@ -680,8 +686,10 @@ fn creature_entered_rest(g: &mut Game, p: PlayerId, m: PermId) -> Res {
                 }
             }
         }
-        if has(g, p, Tag::Uprising) && epow(g, m) >= 4 {
-            draw(g, p, 1 + hooks::enter_copies(g, p, Some(m)), false)?;
+        for _ in 0..sources(g, p, Tag::Uprising).len() {
+            if epow(g, m) >= 4 {
+                draw(g, p, 1 + hooks::enter_copies(g, p, Some(m)), false)?;
+            }
         }
     }
     shards_trigger(g, p, 1, Some(m))
@@ -1055,6 +1063,13 @@ fn grace_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
 }
 
 // ------------------------------------------------------------------ dying
+/// m regenerated (CR 701.15a): tapped, its damage removed, and out of the combat it was in
+pub(crate) fn regenerated(g: &mut Game, m: PermId) {
+    g.perm_mut(m).tapped = true;
+    crate::engine::life::unmark(g, m);
+    g.out_of_combat.push(m);
+}
+
 /// m dies (cause: 'destroy', 'sac', 'sba', 'combat' ...). Python's `die`.
 pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     let p = g.perm(m).owner;
@@ -1071,6 +1086,7 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         g.player_mut(p).stat("creatures_sacrificed", 1);
     }
     if matches!(cause, "destroy" | "combat") && !g.auras.is_empty() && cardcode::umbra_save(g, m)? {
+        crate::engine::life::unmark(g, m); // umbra armor: the Aura is destroyed instead, and the damage removed
         return Ok(());
     }
     // --- Tiers 4/5 (urza-yawgmoth): Welding Jar regenerates an artifact
@@ -1091,7 +1107,7 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         return Ok(());
     }
     if cause == "destroy" && creature && g.player(p).regen_turn == Some(g.turn_stamp()) && !g.noregen {
-        g.perm_mut(m).tapped = true;
+        crate::engine::zones::regenerated(g, m);
         crate::glog!(g, "    {} regenerates", g.perm(m).name);
         return Ok(());
     }
@@ -1316,7 +1332,7 @@ fn hand_tag_death(g: &mut Game, q: PlayerId, p: PlayerId, m: PermId, creature: b
     let artists = if creature { seeing(g, Tag::Bartist) } else { 0 };
     for _ in 0..artists {
         let target = if crate::human::is_human(g, q) {
-            crate::human::gaps_t2::pick_player(g, q, "Blood Artist")? // "target player": the person's pick, you included
+            crate::human::gaps_t2::pick_player(g, q, "Blood Artist", crate::cards::Colors::from_letters("B"))? // "target player": the person's pick, you included
         } else {
             // "target player": an opponent that can be targeted, else its own controller (lose 1, gain 1)
             let opps = crate::engine::choice::target_opps(g, q);
@@ -1344,8 +1360,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     if creature {
         for q in g.opps(p).collect::<Vec<_>>() {
             // each of their triggers happens once more per Teysa Karlov, Drivnod or Gandalf the White of theirs
-            if has(g, q, Tag::Wurmdrain) {
-                let src = find(g, q, Tag::Wurmdrain)[0];
+            for src in sources(g, q, Tag::Wurmdrain) {
                 let name = format!("{} loses 2 life", g.player(p).name);
                 for _ in 0..dies_times(g, q, m) {
                     if trigger_window(g, q, Some(src), &name, None)? {
@@ -2628,18 +2643,8 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     }
     if t.has(Tag::Heir) {
         // Sephiroth, Planet's Heir: opponents' creatures get -2/-2
-        for &q in &opps {
-            for x in g.player(q).perms.clone() {
-                if !g.is_creature(x) || g.perm(x).phased {
-                    continue;
-                }
-                let y = g.perm_mut(x);
-                y.eot_pt = (y.eot_pt.0 - 2, y.eot_pt.1 - 2);
-                if etgh(g, x) <= 0 {
-                    die(g, x, "sba")?;
-                }
-            }
-        }
+        let hits: Vec<(PermId, i32)> = opps.iter().flat_map(|&q| g.player(q).perms.iter().map(|&x| (x, 2))).collect();
+        crate::engine::life::shrink_creatures(g, &hits, false)?;
     }
     if t.has(Tag::Suntitan) {
         sun_titan(g, p, m)?;
@@ -2750,7 +2755,11 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 /// Archon of Cruelty: an opponent sacrifices a creature, discards a card and loses 3 life; you gain 3 and draw
 pub fn archon_trig(g: &mut Game, p: PlayerId, q: Option<PlayerId>) -> Res {
     let q = if q.is_none() && crate::human::is_human(g, p) {
-        Some(crate::human::choices::target_opponent(g, p, "Archon of Cruelty")?) // the person picks the opponent
+        // the person picks the opponent
+        let Some(q) = crate::human::choices::target_opponent(g, p, "Archon of Cruelty", crate::cards::Colors::from_letters("B"))? else {
+            return Ok(());
+        };
+        Some(q)
     } else {
         q
     };
@@ -2837,7 +2846,7 @@ pub fn land_ramp(g: &mut Game, p: PlayerId, n: u32, tapped: bool) -> Res {
             let prompt =
                 format!("Search for a basic land to put onto the battlefield{}", if tapped { " tapped" } else { "" });
             let Some(c) = crate::human::choices::pick_basic(g, p, &prompt)? else { return Ok(()) };
-            g.add_land_entering(p, c, tapped);
+            crate::engine::turn::put_land(g, p, c, tapped)?;
             landfall(g, p)?;
             continue;
         }
@@ -2850,7 +2859,7 @@ pub fn land_ramp(g: &mut Game, p: PlayerId, n: u32, tapped: bool) -> Res {
             agent_take(g, a, p, c);
             continue;
         }
-        g.add_land_entering(p, c, tapped);
+        crate::engine::turn::put_land(g, p, c, tapped)?;
         landfall(g, p)?;
     }
     Ok(())
@@ -2895,6 +2904,13 @@ pub fn lands_entered(g: &mut Game, p: PlayerId) -> Res<Vec<PermId>> {
 /// call is one land; if the sweep found none (a state check swept it first), no doubler adds anything.
 pub fn landfall(g: &mut Game, p: PlayerId) -> Res {
     let land = lands_entered(g, p)?.first().copied();
+    // no landfall for a land that was exiled instead of entering
+    if land.is_none() {
+        if let Some(i) = g.lands_kept_out.iter().position(|&q| q == p) {
+            g.lands_kept_out.remove(i);
+            return Ok(());
+        }
+    }
     let inline =
         (has(g, p, Tag::Landfall2) || g.player(p).lands.iter().any(|&l| card_tag(g, l, Tag::Fotd))).then_some(p);
     let copies = hooks::listener_copies_for(g, Event::Landfall, "landfall", land, inline);
@@ -3102,13 +3118,8 @@ pub fn sun_titan(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let i = gy.iter().position(|&c| c == x).unwrap();
     gy.remove(i);
     if g.db.get(x).land {
-        if human {
-            let tapped = crate::engine::turn::land_enters_tapped(g, p, x);
-            g.add_land_entering(p, x, tapped);
-            landfall(g, p)?;
-        } else {
-            g.add_land_entering(p, x, true);
-        }
+        crate::engine::turn::put_land(g, p, x, false)?;
+        landfall(g, p)?;
     } else {
         enter(g, p, x, Enter::default())?;
     }
@@ -3359,7 +3370,8 @@ pub fn tergrid_steal(g: &mut Game, loser: PlayerId, c: CardId, gy_owner: PlayerI
         let k = gy.iter().position(|&x| x == c).unwrap();
         gy.remove(k);
         if g.db.get(c).land {
-            g.add_land_entering(t, c, false);
+            let l = crate::engine::turn::put_land(g, t, c, false)?;
+            g.owners_exile(l, t, gy_owner);
         } else {
             enter(g, t, c, Enter { orig: Some(gy_owner), ..Enter::default() })?;
         }

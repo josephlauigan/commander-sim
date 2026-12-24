@@ -365,7 +365,7 @@ fn mirror_land(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     crate::glog!(g, "    Mirrorworks copies {}", g.db.get(c).name);
-    let tapped = crate::engine::turn::land_enters_tapped(g, o, c);
+    let tapped = crate::engine::turn::entering_tapped(g, o, c)?;
     let t = g.add_land(o, c, tapped);
     g.perm_mut(t).token = true;
     crate::engine::zones::landfall(g, o)
@@ -629,7 +629,7 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
         pl.hand.push(c);
         pl.seen.insert(c);
     } else {
-        g.add_land_entering(p, c, tapped);
+        crate::engine::turn::put_land(g, p, c, tapped)?;
         crate::engine::zones::landfall(g, p)?;
     }
     crate::engine::tutors::shuffle_library(g, p);

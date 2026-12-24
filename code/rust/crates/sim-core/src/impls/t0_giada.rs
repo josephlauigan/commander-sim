@@ -182,9 +182,18 @@ fn premises_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Playe
 // ================================================================== Secret Rendezvous
 /// **Secret Rendezvous**: you and the target opponent each draw three cards. The opponent is the one with the
 /// weakest board (the least able to use the cards).
-fn rendezvous(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive).collect();
-    let q = opps.iter().copied().min_by_key(|&q| (g.player(q).perms.len(), g.player(q).hand.len()));
+fn rendezvous(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    // "target opponent": with opponents and none that can be targeted, the spell has no legal target and does nothing
+    let cols = g.db.get(c).colors;
+    let opps = crate::engine::values::target_opponents(g, p, cols);
+    if opps.is_empty() && g.opps(p).next().is_some() {
+        return Ok("gy");
+    }
+    let q = if crate::human::is_human(g, p) {
+        crate::human::gaps_t2::pick_opponent(g, p, "Secret Rendezvous", cols)?
+    } else {
+        opps.iter().copied().min_by_key(|&q| (g.player(q).perms.len(), g.player(q).hand.len()))
+    };
     draw(g, p, 3, false)?;
     if let Some(q) = q {
         draw(g, q, 3, false)?;
@@ -194,7 +203,7 @@ fn rendezvous(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 
 fn rendezvous_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let hand = g.player(p).hand.iter().filter(|&&x| x != c).count();
-    if hand >= 5 {
+    if hand >= 5 || crate::engine::values::target_opponents(g, p, g.db.get(c).colors).is_empty() {
         0
     } else if hand >= 3 {
         35

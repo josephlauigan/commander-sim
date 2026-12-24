@@ -6,7 +6,7 @@ use crate::engine::values::chasm;
 use crate::flow::Res;
 use crate::hooks::{Call, Event};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::Game;
+use crate::state::{DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 
 /// lose_life kinds that are damage (prevented by protection); 'drain' and 'other' are life loss. 'triggers' is mostly
@@ -176,13 +176,111 @@ pub fn removal_damage(
         }
     }
     let prev = g.last_removed.take();
-    crate::engine::removal::apply_removal(g, Some(actor), m, &format!("dmg{n}"), spell)?;
+    let dt = src.is_some_and(|s| g.perm(s).dt);
+    let dt = std::mem::replace(&mut g.deathtouch_damage, dt);
+    let r = crate::engine::removal::apply_removal(g, Some(actor), m, &format!("dmg{n}"), spell);
+    g.deathtouch_damage = dt;
+    r?;
     let hit = g.last_removed.is_some();
     if !hit {
         g.last_removed = prev;
     }
     let indestructible = g.perm(m).on_bf && crate::engine::values::indestructible(g, m);
     Ok(if hit || indestructible { dealt } else { 0 })
+}
+
+/// the damage marked on creature m this turn (CR 120.3): it stays until the cleanup step, whatever dealt it, for every
+/// combat of the turn
+pub fn marked(g: &Game, m: PermId) -> i32 {
+    match g.perm(m).data.get(DataKey::Marked) {
+        Some(Val::List(v)) if v.len() == 2 && v[0] == Val::Stamp(g.turn_stamp()) => v[1].int() as i32,
+        _ => 0,
+    }
+}
+
+/// mark n more damage on creature m (it wears off with the turn)
+pub fn mark(g: &mut Game, m: PermId, n: i32) {
+    if n <= 0 {
+        return;
+    }
+    let total = marked(g, m).saturating_add(n);
+    let st = g.turn_stamp();
+    g.perm_mut(m).data.set(DataKey::Marked, Val::List(vec![Val::Stamp(st), Val::Int(total as i64)]));
+}
+
+/// the damage is removed from creature m (it regenerated, or its umbra was destroyed in its place)
+pub fn unmark(g: &mut Game, m: PermId) {
+    g.perm_mut(m).data.remove(DataKey::Marked);
+}
+
+/// Several creatures dealt damage at once, `n` each from actor's `src` (CR 120.3, 704.3): every amount is dealt and kept
+/// on its creature first, then those with lethal damage marked die together. Returns the damage dealt, what lifelink
+/// reads. Every "damage to each creature" comes here.
+pub fn damage_creatures(g: &mut Game, actor: PlayerId, src: Option<PermId>, hits: &[(PermId, i32)]) -> Res<i32> {
+    let deathtouch = src.is_some_and(|s| g.perm(s).dt);
+    let mut dealt = vec![];
+    for &(m, n) in hits {
+        if !g.perm(m).on_bf || g.perm(m).phased || !g.is_creature(m) {
+            continue;
+        }
+        let d = creature_damage(g, actor, src, m, n);
+        if d > 0 {
+            mark(g, m, d);
+            dealt.push((m, d));
+        }
+    }
+    for &(m, d) in &dealt {
+        crate::impls::t0_giada::damaged(g, m, d)?;
+        crate::impls::smaug::impenetrable_damaged(g, m, d)?;
+    }
+    let batch = crate::engine::removal::batch_begin(g);
+    g.resolving += 1; // nothing their deaths trigger resolves before all of them have died
+    let prev = g.destroyer.replace(actor);
+    let r = (|| -> Res {
+        for &(m, _) in &dealt {
+            if g.perm(m).on_bf && (deathtouch || marked(g, m) >= crate::engine::values::etgh(g, m)) {
+                crate::engine::zones::die(g, m, "destroy")?;
+            }
+        }
+        Ok(())
+    })();
+    g.destroyer = prev;
+    g.resolving -= 1;
+    crate::engine::removal::batch_end(g, batch);
+    r?;
+    check_state(g)?;
+    Ok(dealt.iter().fold(0, |t, x| t.saturating_add(x.1)))
+}
+
+/// Several creatures get -n/-n at once, `n` each, until end of turn (`counters`: as -1/-1 counters): all of them are
+/// changed first, then those left with no toughness die together (CR 704.3). Every "creatures get -X/-X" comes here.
+pub fn shrink_creatures(g: &mut Game, hits: &[(PermId, i32)], counters: bool) -> Res {
+    for &(m, n) in hits {
+        if !g.perm(m).on_bf || g.perm(m).phased || !g.is_creature(m) || n <= 0 {
+            continue;
+        }
+        if counters {
+            repl::put_plus(g, m, -n);
+        } else {
+            let x = g.perm_mut(m);
+            x.eot_pt = (x.eot_pt.0 - n, x.eot_pt.1 - n);
+        }
+    }
+    let batch = crate::engine::removal::batch_begin(g);
+    g.resolving += 1; // nothing their deaths trigger resolves before all of them have died
+    let r = (|| -> Res {
+        for &(m, _) in hits {
+            if g.perm(m).on_bf && g.is_creature(m) && crate::engine::values::etgh(g, m) <= 0 {
+                crate::glog!(g, "    {} has toughness 0 or less and dies", g.perm(m).name);
+                crate::engine::zones::die(g, m, "sba")?;
+            }
+        }
+        Ok(())
+    })();
+    g.resolving -= 1;
+    crate::engine::removal::batch_end(g, batch);
+    r?;
+    check_state(g)
 }
 
 /// does the permanent `src` have lifelink now (printed, granted until end of turn or by a static such as Sorin's)?
@@ -330,6 +428,12 @@ pub fn check_state(g: &mut Game) -> Res {
 /// enters). `die(.., "sba")` ignores indestructible and regeneration. Cheap: the full `etgh` runs only for a creature
 /// whose stored toughness (base + counters + until-end-of-turn bonus) is below 6, since static effects shift it by
 /// a few points at most. Armies (amass) are skipped as on entering.
+/// has creature m lethal damage marked on it (CR 704.5g)?
+fn lethal_marks(g: &Game, m: PermId) -> bool {
+    let n = marked(g, m);
+    n > 0 && n >= crate::engine::values::etgh(g, m) && !crate::engine::values::indestructible(g, m)
+}
+
 fn sba_toughness(g: &mut Game) -> Res {
     // every player's doomed creatures die at the same time (704.3)
     let doomed: Vec<_> = g
@@ -339,12 +443,13 @@ fn sba_toughness(g: &mut Game) -> Res {
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf
-                && !x.phased
-                && !x.army
-                && x.tgh + x.plus + x.eot_pt.1 < 6
-                && g.is_creature(m)
-                && crate::engine::values::etgh(g, m) <= 0
+            if !x.on_bf || x.phased || !g.is_creature(m) {
+                return false;
+            }
+            // damage marked and now lethal (its toughness fell after it was dealt); a resolving effect or damage step
+            // finishes first
+            (!x.army && x.tgh + x.plus + x.eot_pt.1 < 6 && crate::engine::values::etgh(g, m) <= 0)
+                || (g.resolving == 0 && lethal_marks(g, m))
         })
         .collect();
     if doomed.is_empty() {
@@ -356,8 +461,13 @@ fn sba_toughness(g: &mut Game) -> Res {
     let r = (|| -> Res {
         for m in doomed {
             if g.perm(m).on_bf {
-                crate::glog!(g, "    {} has toughness 0 or less and dies", g.perm(m).name);
-                crate::engine::zones::die(g, m, "sba")?;
+                if crate::engine::values::etgh(g, m) <= 0 {
+                    crate::glog!(g, "    {} has toughness 0 or less and dies", g.perm(m).name);
+                    crate::engine::zones::die(g, m, "sba")?;
+                } else {
+                    crate::glog!(g, "    {} has lethal damage marked on it and dies", g.perm(m).name);
+                    crate::engine::zones::die(g, m, "destroy")?;
+                }
             }
         }
         Ok(())

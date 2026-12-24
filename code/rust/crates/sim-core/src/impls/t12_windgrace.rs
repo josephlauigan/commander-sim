@@ -163,7 +163,7 @@ fn worst_land(g: &Game, p: PlayerId, except: Option<PermId>) -> Option<PermId> {
 /// card c (already out of its zone) enters as p's land: its enter effect (Lotus Field, Bojuka Bog), landfall, a
 /// fetch land cracked at once
 pub(crate) fn land_onto_bf(g: &mut Game, p: PlayerId, c: CardId, tapped: bool) -> Res {
-    let l = g.add_land(p, c, tapped);
+    let l = crate::engine::turn::put_land(g, p, c, tapped)?;
     crate::glog!(g, "    {} puts {} onto the battlefield", pname(g, p), cname(g, c));
     crate::cardcode::land_etb(g, p, l)?;
     landfall(g, p)?;

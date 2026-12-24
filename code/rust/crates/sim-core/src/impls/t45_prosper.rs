@@ -51,7 +51,7 @@ use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, indestructible, pval, threat};
-use crate::engine::zones::{Tokens, add_treasure, die, draw, make_tokens};
+use crate::engine::zones::{Tokens, add_treasure, draw, make_tokens};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Sacrificed, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -216,13 +216,14 @@ fn fireball_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sy
     let n = if flag_now(g, p, FIREBALL_EXILE) { 5 } else { 2 };
     clear_flag(g, p, FIREBALL_EXILE);
     crate::glog!(g, "    {FIREBALL}: {n} damage to each opponent and each creature they control");
-    for q in opps(g, p) {
-        for m in g.player(q).perms.clone() {
-            if live(g, m) && g.is_creature(m) && etgh(g, m) <= n && !indestructible(g, m) && !repl::no_damage(g, m) {
-                die(g, m, "destroy")?;
-            }
-        }
-    }
+    let cols = g.db.get(_c).colors;
+    let hits: Vec<(PermId, i32)> = opps(g, p)
+        .into_iter()
+        .flat_map(|q| g.player(q).perms.clone())
+        .filter(|&m| live(g, m) && g.is_creature(m) && !crate::engine::values::protected_from(g, m, cols))
+        .map(|m| (m, n))
+        .collect();
+    crate::engine::life::damage_creatures(g, p, None, &hits)?;
     for q in opps(g, p) {
         lose_life(g, q, n, Some(p), "burn", None)?;
     }

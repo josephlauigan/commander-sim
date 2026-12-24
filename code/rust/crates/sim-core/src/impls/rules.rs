@@ -854,7 +854,7 @@ pub fn ezuri_regen(g: &mut Game, m: PermId) -> Res<bool> {
         return Ok(false);
     }
     pay(g, p, 0, "G", false)?;
-    g.perm_mut(m).tapped = true;
+    crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    Ezuri regenerates {}", g.perm(m).name);
     Ok(true)
 }

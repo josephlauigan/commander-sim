@@ -191,7 +191,7 @@ fn on_table(g: &Game, m: PermId) -> bool {
 
 // ------------------------------------------------------------------ Karn Liberated
 fn karn_lib_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
-    let ps: Vec<PlayerId> = g.players.iter().map(|q| q.id).filter(|&q| legal::player_targetable(g, q)).collect();
+    let ps = crate::engine::values::target_players(g, p, crate::cards::Colors::NONE);
     let labels: Vec<String> = ps
         .iter()
         .map(|&q| {
@@ -618,8 +618,7 @@ fn lotv_plus(_g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
 /// the target player (any, you included) the person picks for Liliana's -2 or -6, before the loyalty is paid (None:
 /// cancelled)
 fn lotv_target(g: &mut Game, p: PlayerId, prompt: &str) -> Res<Option<PlayerId>> {
-    let ps: Vec<PlayerId> =
-        g.players.iter().filter(|q| q.alive).map(|q| q.id).filter(|&q| legal::player_targetable(g, q)).collect();
+    let ps = crate::engine::values::target_players(g, p, crate::cards::Colors::from_letters("B"));
     let labels: Vec<String> =
         ps.iter().map(|&q| format!("{}{}", pname(g, q), if q == p { " (you)" } else { "" })).collect();
     Ok(choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)?.map(|k| ps[k]))

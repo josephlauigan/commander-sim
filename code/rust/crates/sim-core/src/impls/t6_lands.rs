@@ -430,8 +430,8 @@ pub fn emergence_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ================================================================== Forbidden Orchard
 /// **Forbidden Orchard**: {T}: one mana of any colour (tag c=A). Whenever you tap it for mana, target opponent creates a
 /// 1/1 colorless Spirit creature token: the AI gives it to the opponent who threatens it least
-fn orchard_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive).collect();
+fn orchard_tap(g: &mut Game, p: PlayerId, l: PermId, _n: u32) -> Res {
+    let opps = crate::engine::values::target_opponents(g, p, crate::engine::values::colors_of(g, l));
     let Some(q) = min_by(&opps, |q| threat(g, p, q)) else { return Ok(()) };
     crate::glog!(g, "    Forbidden Orchard: {} creates a 1/1 Spirit", g.player(q).name);
     make_tokens(g, q, Tokens { color: Some(Colors::NONE), types: vec!["spirit".into()], ..Tokens::new(1, 1) })?;

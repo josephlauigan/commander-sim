@@ -252,7 +252,7 @@ fn wave_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         }
         crate::glog!(g, "    {} enters (Genesis Wave)", g.db.get(c).name);
         if g.db.get(c).land {
-            let tapped = crate::engine::turn::land_enters_tapped(g, p, c);
+            let tapped = crate::engine::turn::entering_tapped(g, p, c)?;
             g.add_land(p, c, tapped);
             lands = true;
         } else {

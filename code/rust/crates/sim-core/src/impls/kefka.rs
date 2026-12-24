@@ -18,14 +18,14 @@ use super::partials::remove_card;
 use super::yshtola::take_card;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, copy_spell};
-use crate::engine::life::{check_state, gain, lose_life};
+use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell, phyrexian_life, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{etgh, pval, untargetable};
+use crate::engine::values::{etgh, protected_from, pval, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, bounce, die, discard_cards, draw, enter, exile_perm, make_tokens, max_by, min_by,
 };
@@ -213,13 +213,12 @@ pub fn gy_left(g: &mut Game, p: PlayerId, n: usize) -> Res {
 fn hand_attack(g: &mut Game, p: PlayerId, ok: fn(&Game, CardId) -> bool, what: &str) -> Res {
     if crate::human::is_human(g, p) {
         // "target opponent reveals their hand; you choose": a person chooses both
-        let opps = alive_opps(g, p);
-        let Some(q) = crate::human::defense::pick_opponent(g, p, &opps, what)? else { return Ok(()) };
+        let Some(q) = crate::human::defense::pick_opponent(g, p, what, crate::cards::Colors::from_letters("B"))? else { return Ok(()) };
         let cands: Vec<CardId> = crate::engine::values::hand_proper(g, q).into_iter().filter(|&c| ok(g, c)).collect();
         return crate::human::defense::take_from(g, p, q, &cands, what);
     }
     let mut best: Option<(PlayerId, CardId, f64)> = None;
-    for q in alive_opps(g, p) {
+    for q in crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B")) {
         for &c in &g.player(q).hand {
             if !ok(g, c) {
                 continue;
@@ -305,7 +304,10 @@ fn decorum(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         // the person names the player (a Paradigm copy asks too)
         match ctx.face.filter(|&q| g.player(q).alive) {
             Some(q) => q,
-            None => crate::human::specs::ask_player(g, p, "Decorum Dissertation")?,
+            None => {
+                let Some(q) = crate::human::specs::ask_player(g, p, "Decorum Dissertation")? else { return Ok("exile") };
+                q
+            }
         }
     } else {
         decorum_target(g, p)
@@ -348,11 +350,16 @@ pub fn paradigm(g: &mut Game, p: PlayerId) -> Res {
 }
 
 /// **Arcane Omens**: converge: target player discards X cards, X the number of colours of mana spent to cast it
-fn omens(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+fn omens(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x.max(1) as usize;
-    let opps = alive_opps(g, p);
-    // the opponent hurt most: the one holding the most cards
-    let Some(q) = max_by(&opps, |q| g.player(q).hand.len() as f64) else { return Ok("gy") };
+    let cols = g.db.get(c).colors;
+    // "target player": a person names them; the AI takes the opponent hurt most, the one holding the most cards
+    let q = match ctx.face {
+        Some(q) => Some(q),
+        None if crate::human::is_human(g, p) => crate::human::specs::ask_player(g, p, "Arcane Omens")?,
+        None => max_by(&crate::engine::values::target_opponents(g, p, cols), |q| g.player(q).hand.len() as f64),
+    };
+    let Some(q) = q.filter(|&q| crate::engine::values::may_target_player(g, p, q, cols)) else { return Ok("gy") };
     if crate::human::is_human(g, q) {
         crate::engine::cast::discard_worst(g, q, x as u32)?; // the person chooses
         return Ok("gy");
@@ -705,9 +712,9 @@ fn disintegrate_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
         return Ok(vec![]);
     }
     let mut out = vec![];
-    for q in alive_opps(g, p) {
+    for q in crate::engine::values::target_opponents(g, p, g.db.get(c).colors) {
         let life = g.player(q).life;
-        if life as u32 <= maxx && !crate::engine::values::player_hexproof(g, q) {
+        if life as u32 <= maxx {
             out.push(Opt {
                 utility: 9.0,
                 label: format!("Disintegrate the face of {}", g.player(q).name),
@@ -773,16 +780,16 @@ fn splatter(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     crate::glog!(g, "    Splatter Technique: 4 damage to each creature and planeswalker");
+    let cols = g.db.get(c).colors;
     let all: Vec<PermId> =
         g.players.iter().filter(|q| q.alive).flat_map(|q| q.perms.iter().copied().collect::<Vec<_>>()).collect();
+    let mut hits = vec![];
     for m in all {
-        if !g.perm(m).on_bf || g.perm(m).phased {
+        if !g.perm(m).on_bf || g.perm(m).phased || protected_from(g, m, cols) {
             continue;
         }
         if g.is_creature(m) {
-            if etgh(g, m) <= 4 {
-                apply_removal(g, Some(p), m, "dmg4", Some(c))?;
-            }
+            hits.push((m, 4));
         } else if g.perm(m).cd.is_some_and(|cd| g.db.get(cd).types.has(Types::PLANESWALKER)) {
             let l = g.perm(m).loyalty.unwrap_or(0) - 4;
             g.perm_mut(m).loyalty = Some(l.max(0));
@@ -791,7 +798,7 @@ fn splatter(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             }
         }
     }
-    check_state(g)?;
+    crate::engine::life::damage_creatures(g, p, None, &hits)?;
     Ok("gy")
 }
 
@@ -1462,7 +1469,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 fn disintegrate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let n: i32 = ctx.x;
     if let Some(q) = ctx.face {
-        if !crate::engine::values::player_hexproof(g, q) {
+        if crate::engine::values::may_target_player(g, p, q, g.db.get(c).colors) {
             lose_life(g, q, n, Some(p), "burn", Some(true))?;
         }
     } else if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) {

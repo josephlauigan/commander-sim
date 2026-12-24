@@ -836,29 +836,40 @@ fn run(
                         }
                     }
                 }
-                _ => {
+                _ if to.sel.as_deref() == Some("target") => {
                     for m in select(g, p, &to, true, ctx, src, spell) {
-                        if to.sel.as_deref() == Some("target") {
-                            snapshot(g, m, ctx);
-                        }
-                        let amt = if g.perm(m).owner != p { eff } else { dmg };
-                        if etgh(g, m) <= amt {
-                            if to.sel.as_deref() == Some("target") {
-                                let d = crate::engine::life::removal_damage(g, p, by.map(|x| x.0), m, dmg, spell)?;
-                                dealt = dealt.saturating_add(d);
-                            } else {
-                                if by.is_some_and(|x| x.1) {
-                                    let d = crate::engine::life::creature_damage(g, p, by.map(|x| x.0), m, amt);
-                                    dealt = dealt.saturating_add(d);
-                                }
-                                zones::die(g, m, "destroy")?;
-                            }
-                        } else if by.is_some_and(|x| x.1) && g.is_creature(m) {
-                            // damage that does not kill is dealt all the same (the AI does not record it on the creature)
-                            let d = crate::engine::life::creature_damage(g, p, by.map(|x| x.0), m, amt);
+                        snapshot(g, m, ctx);
+                        if etgh(g, m) - crate::engine::life::marked(g, m) <= eff {
+                            let d = crate::engine::life::removal_damage(g, p, by.map(|x| x.0), m, dmg, spell)?;
+                            dealt = dealt.saturating_add(d);
+                        } else if g.is_creature(m) {
+                            let d = crate::engine::life::creature_damage(g, p, by.map(|x| x.0), m, dmg);
+                            crate::engine::life::mark(g, m, d);
                             dealt = dealt.saturating_add(d);
                         }
                     }
+                }
+                _ => {
+                    // several at once: all dealt, then the deaths together
+                    let cols = src_colors(g, src, spell);
+                    let (mut hits, mut others) = (vec![], vec![]);
+                    for m in select(g, p, &to, true, ctx, src, spell) {
+                        if protected_from(g, m, cols) {
+                            continue;
+                        }
+                        if g.is_creature(m) {
+                            hits.push((m, dmg));
+                        } else {
+                            others.push(m);
+                        }
+                    }
+                    for m in others {
+                        if etgh(g, m) <= eff {
+                            zones::die(g, m, "destroy")?;
+                        }
+                    }
+                    let d = crate::engine::life::damage_creatures(g, p, src.filter(|_| spell.is_none()), &hits)?;
+                    dealt = dealt.saturating_add(d);
                 }
             }
             if let Some((s, ll)) = by {
@@ -1001,7 +1012,7 @@ fn run(
                             Some(c) => g.db.get(c).name.to_string(),
                             None => "An ability".to_string(),
                         };
-                        crate::human::gaps_t2::pick_player(g, p, &what)?.into_iter().collect()
+                        crate::human::gaps_t2::pick_player(g, p, &what, cols)?.into_iter().collect()
                     }
                 }
             } else {
@@ -1089,7 +1100,7 @@ fn run(
                     let Some(i) = gy.iter().position(|&x| x == c) else { continue };
                     gy.remove(i);
                     if g.db.get(c).land {
-                        g.add_land_entering(p, c, tapped);
+                        crate::engine::turn::put_land(g, p, c, tapped)?;
                         lands += 1;
                     } else {
                         let m = zones::enter(g, p, c, Enter::default())?;
@@ -1604,7 +1615,7 @@ fn run(
                         pl.gy.remove(i)
                     }
                 };
-                let tapped = crate::engine::turn::land_enters_tapped(g, p, c);
+                let tapped = crate::engine::turn::entering_tapped(g, p, c)?;
                 let l = g.add_land(p, c, tapped);
                 zones::landfall(g, p)?;
                 if g.db.get(c).tag(Tag::F) && g.player(p).lands.last() == Some(&l) {
@@ -1686,7 +1697,7 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
         match to {
             "battlefield" => {
                 if g.db.get(c).land {
-                    g.add_land(p, c, tapped);
+                    crate::engine::turn::put_land(g, p, c, tapped)?;
                 } else {
                     zones::enter(g, p, c, Enter::default())?;
                 }

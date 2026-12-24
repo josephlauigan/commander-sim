@@ -88,6 +88,36 @@ pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
     false
 }
 
+/// Does land c enter tapped for p as it comes in now? Its own condition applies however it enters (CR 614.1c), and a
+/// shock land's controller chooses now whether to pay, and pays here. (A fetch land has no such condition: the AI's
+/// "counts as tapped" is for choosing a land drop only.)
+pub fn entering_tapped(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    if let Some(n) = shock_cost(g, p, c) {
+        let pay = if crate::human::is_human(g, p) {
+            g.player(p).life >= n && {
+                let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
+                crate::human::choices::yes_no(g, p, &prompt)?
+            }
+        } else {
+            pays_for_land(g, p, c, n)
+        };
+        if pay {
+            lose_life(g, p, n, Some(p), "other", None)?;
+            crate::glog!(g, "  {} pays {} life for an untapped {}", g.player(p).name, n, g.db.get(c).name);
+        }
+        return Ok(!pay);
+    }
+    Ok(!g.db.get(c).tag(Tag::F) && land_enters_tapped(g, p, c))
+}
+
+/// An effect puts land card c (already out of its zone) onto the battlefield under p's control, `tapped` if the effect
+/// says so. Every "put onto the battlefield" comes here or asks `entering_tapped`; the enter effects and landfall are
+/// the caller's.
+pub fn put_land(g: &mut Game, p: PlayerId, c: CardId, tapped: bool) -> Res<PermId> {
+    let tapped = tapped || entering_tapped(g, p, c)?;
+    Ok(g.add_land(p, c, tapped))
+}
+
 /// the basic land types of a land on the battlefield (Blood Moon, Yavimaya, Urborg): layer 4 of the characteristics pass
 fn land_types(g: &Game, l: PermId) -> crate::cards::Colors {
     crate::engine::chars::land_types(g, l)
@@ -477,7 +507,7 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
     if have >= crate::engine::zones::TOKEN_CAP {
         return Ok(None);
     }
-    let tapped = land_enters_tapped(g, p, cd);
+    let tapped = entering_tapped(g, p, cd)?;
     let l = g.add_land(p, cd, tapped);
     g.enter_no += 1;
     let born = g.enter_no;
@@ -655,8 +685,7 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     if kinds.is_some() {
         lose_life(g, p, 1, Some(p), "other", None)?;
     }
-    let t = g.db.get(c).tag(Tag::T);
-    g.add_land(p, c, tapped || t);
+    put_land(g, p, c, tapped)?;
     crate::glog!(g, "    cracks {} for {}", name, g.db.get(c).name);
     if went && !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![fetch] })?;
@@ -1153,9 +1182,8 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
             leave(g, m)?;
         }
     }
-    if has(g, p, Tag::Pvprolif) {
+    for src in sources(g, p, Tag::Pvprolif) {
         // Atraxa, Praetors' Voice
-        let src = find(g, p, Tag::Pvprolif)[0];
         if trigger_window(g, p, Some(src), "proliferate", None)? {
             for m in g.player(p).perms.clone() {
                 if g.perm(m).plus > 0 {
@@ -1321,9 +1349,11 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     g.active = Some(p);
     g.turn_round = g.round;
     g.turn_enter = g.enter_no; // t0-zurgo: tokens born after this entered this turn
+    g.out_of_combat.clear();
     for m in &mut g.perms {
         m.eot_pt = (0, 0);
         m.eot_kw.clear();
+        m.data.remove(DataKey::Marked); // damage wears off at cleanup (an extra turn can carry the same turn stamp)
         // Rivaz refreshes each turn, including consecutive extra turns with the same round/active stamp.
         if matches!(m.data.get(DataKey::T45Dragon), Some(Val::Stamp(_))) {
             m.data.remove(DataKey::T45Dragon);

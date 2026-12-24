@@ -267,27 +267,12 @@ const LOOP_MANA: u32 = 60;
 /// those of a player whose permanents are phased out: Teferi's Protection)
 fn take_token_artifacts(g: &mut Game, p: PlayerId, opps: &[PlayerId]) {
     for &q in opps {
-        let x = g.player_mut(q);
-        if x.ring_prot && x.life_locked {
+        let x = g.player(q);
+        let got = (x.treasures, x.tapped_treasures, x.clues, x.foods, x.bloods);
+        if (x.ring_prot && x.life_locked) || got == (0, 0, 0, 0, 0) {
             continue;
         }
-        let got = (
-            std::mem::take(&mut x.treasures),
-            std::mem::take(&mut x.tapped_treasures),
-            std::mem::take(&mut x.clues),
-            std::mem::take(&mut x.foods),
-            std::mem::take(&mut x.bloods),
-        );
-        if got == (0, 0, 0, 0, 0) {
-            continue;
-        }
-        g.token_loans.push((p, q, [got.0, got.2, got.3, got.4]));
-        let me = g.player_mut(p);
-        me.treasures += got.0;
-        me.tapped_treasures += got.1;
-        me.clues += got.2;
-        me.foods += got.3;
-        me.bloods += got.4;
+        crate::engine::control::steal_token_artifacts(g, p, q);
         crate::glog!(
             g,
             "    {} takes {}'s Treasures ({}), Clues ({}), Food ({}) and Blood ({})",

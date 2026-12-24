@@ -800,17 +800,9 @@ fn balefire(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, dmg: i
         let label = format!("{dmg} damage to each creature {} controls", pname(g, d));
         if trigger_window(g, o, Some(src), &label, Some(6.0))? {
             let ll = crate::engine::life::has_lifelink(g, src);
-            let mut dealt = 0i32;
-            for m in g.player(d).perms.clone() {
-                if g.is_creature(m) {
-                    if ll {
-                        dealt = dealt.saturating_add(crate::engine::life::creature_damage(g, o, Some(src), m, dmg));
-                    }
-                    if etgh(g, m) <= dmg {
-                        die(g, m, "destroy")?;
-                    }
-                }
-            }
+            let hits: Vec<(PermId, i32)> =
+                g.player(d).perms.iter().filter(|&&m| g.is_creature(m)).map(|&m| (m, dmg)).collect();
+            let dealt = crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
             crate::engine::life::lifelink(g, src, ll, dealt)?;
         }
     }
@@ -979,21 +971,19 @@ fn thundermaw(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), "1 damage to each opposing flier and tap them", Some(5.0))? {
         return Ok(());
     }
-    for q in g.opps(o).collect::<Vec<_>>() {
-        for x in g.player(q).perms.clone() {
-            if !g.perm(x).phased && g.is_creature(x) && (g.perm(x).fly || crate::dsl::has_kw(g, x, "flying")) {
-                g.perm_mut(x).tapped = true;
-                let n = crate::engine::life::creature_damage(g, o, Some(src), x, 1);
-                if n > 0 {
-                    crate::human::combos::mark(g, x, n);
-                    g.mark_damaged(x);
-                    crate::human::combos::die_if_lethal(g, x)?;
-                    crate::engine::life::lifelink(g, src, false, n)?;
-                }
-            }
-        }
+    let fliers: Vec<PermId> = g
+        .opps(o)
+        .flat_map(|q| g.player(q).perms.clone())
+        .filter(|&x| !g.perm(x).phased && g.is_creature(x) && (g.perm(x).fly || crate::dsl::has_kw(g, x, "flying")))
+        .collect();
+    // "Tap them" is the same instruction's: they are tapped whether or not the damage kills
+    for &x in &fliers {
+        g.perm_mut(x).tapped = true;
     }
-    Ok(())
+    let ll = crate::engine::life::has_lifelink(g, src);
+    let hits: Vec<(PermId, i32)> = fliers.iter().map(|&x| (x, 1)).collect();
+    let dealt = crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
+    crate::engine::life::lifelink(g, src, ll, dealt)
 }
 
 /// mentor; +2/+0, trample and vigilance on the best attacker each combat
@@ -1020,12 +1010,7 @@ fn aurelia_ex(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// upkeep: target player draws a card and loses 1 life. The AI picks itself (above 10 life); a person picks the player
 fn bloodgift(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p == owner(g, src) && crate::human::is_human(g, p) {
-        let who: Vec<PlayerId> = g
-            .players
-            .iter()
-            .map(|x| x.id)
-            .filter(|&q| q == p || crate::human::legal::player_targetable(g, q))
-            .collect();
+        let who = crate::engine::values::target_players(g, p, crate::cards::Colors::from_letters("B"));
         let labels: Vec<String> =
             who.iter().map(|&q| crate::human::legal::describe_target(g, p, crate::human::Target::Player(q))).collect();
         let k = choices::choose_one(
@@ -1120,7 +1105,7 @@ fn wg_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     ls.truncate(2);
     for c in ls {
         remove_card(&mut g.player_mut(p).gy, c);
-        let l = g.add_land(p, c, false);
+        let l = crate::engine::turn::put_land(g, p, c, false)?;
         landfall(g, p)?;
         if g.db.get(c).tag(Tag::F) && g.player(p).lands.last() == Some(&l) {
             crack_fetch(g, p, l)?;

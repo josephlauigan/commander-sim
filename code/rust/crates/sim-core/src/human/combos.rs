@@ -46,20 +46,7 @@ fn named(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
 }
 
 // ------------------------------------------------------------------ marked damage
-/// the damage a person has dealt to creature m this turn
-pub fn marked(g: &Game, m: PermId) -> i32 {
-    match g.perm(m).data.get(DataKey::Marked) {
-        Some(Val::List(v)) if v.len() == 2 && v[0] == Val::Stamp(g.turn_stamp()) => v[1].int() as i32,
-        _ => 0,
-    }
-}
-
-/// mark n more damage on creature m (it wears off with the turn: the stamp no longer matches)
-pub fn mark(g: &mut Game, m: PermId, n: i32) {
-    let total = marked(g, m) + n;
-    let st = g.turn_stamp();
-    g.perm_mut(m).data.set(DataKey::Marked, Val::List(vec![Val::Stamp(st), Val::Int(total as i64)]));
-}
+pub use crate::engine::life::{mark, marked};
 
 /// n more damage from a person would kill creature m (it already has damage marked on it)
 pub fn lethal_with(g: &Game, m: PermId, n: i32) -> bool {
@@ -419,7 +406,7 @@ fn is_niv(g: &Game, m: PermId) -> bool {
 pub fn standing_ping(g: &Game, m: PermId) -> Option<PlayerId> {
     match g.perm(m).data.get(DataKey::Ping) {
         Some(Val::List(v)) if v.len() == 2 && v[0] == Val::Stamp(g.turn_stamp()) => match v[1] {
-            Val::Player(q) if g.player(q).alive && legal::player_targetable(g, q) => Some(q),
+            Val::Player(q) if crate::engine::values::may_target_player(g, g.perm(m).owner, q, crate::engine::values::colors_of(g, m)) => Some(q),
             _ => None,
         },
         _ => None,
@@ -449,7 +436,7 @@ pub fn niv_abilities(g: &Game, m: PermId) -> Vec<PermAbility> {
     vec![ability(
         "choose where all of its pings go this turn (or go back to asking each time)",
         |g: &mut Game, p: PlayerId, m: PermId| {
-            let opps: Vec<PlayerId> = g.opps(p).filter(|&q| legal::player_targetable(g, q)).collect();
+            let opps = crate::engine::values::target_opponents(g, p, crate::engine::values::colors_of(g, m));
             let mut labels: Vec<String> =
                 opps.iter().map(|&q| format!("{} ({} life)", pname(g, q), g.player(q).life)).collect();
             labels.push("ask me each time".into());

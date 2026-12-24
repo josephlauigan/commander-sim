@@ -3,17 +3,19 @@
 //!
 //! The three sorcery sweepers are `wipe` kinds ("fear", "brutal", "ignite"): [`Sweep`] is the one rule for which
 //! permanents each hits, read by the AI's wipe valuation (ai/decks.rs `wipe_eval`, `WipeRule`) and by the resolution
-//! (engine/removal.rs `apply_wipe_inner`), so what the AI expects is what happens. Damage that does not kill a
-//! creature is not tracked (as for every damage effect in the engine), so a creature is hit when the damage is at
-//! least its toughness.
+//! (engine/removal.rs `apply_wipe_inner`), so what the AI expects is what happens. A creature is hit when the damage,
+//! with what is already marked on it, is at least its toughness; the two damage sweepers deal it to every creature they
+//! reach, so it stays on the survivors.
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
-use crate::engine::life::{check_state, lose_life};
+use crate::engine::life::{check_state, damage_creatures, lose_life, marked};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
-use crate::engine::values::{army_of, epow, etgh, has_type, indestructible, pval, subtypes, untargetable};
+use crate::engine::values::{
+    army_of, epow, etgh, has_type, indestructible, protected_from, pval, subtypes, untargetable,
+};
 use crate::engine::zones::{Tokens, amass, die, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
@@ -130,11 +132,16 @@ impl Sweep {
         match self.kind {
             "fear" => !of_type(g, m, self.ty) && etgh(g, m) <= 3,
             "dominance" => !of_type(g, m, self.ty), // --- urdragon: destroyed (indestructible ones survive, `die`)
-            "brutal" => !g.perm(m).army && etgh(g, m) <= self.power && !repl::no_damage(g, m) && !indestructible(g, m),
+            "brutal" => {
+                !g.perm(m).army
+                    && etgh(g, m) - marked(g, m) <= self.power
+                    && !repl::no_damage(g, m)
+                    && !indestructible(g, m)
+            }
             "ignite" => {
                 self.src.is_some_and(|s| s != m)
                     && self.power > 0
-                    && etgh(g, m) <= self.power
+                    && etgh(g, m) - marked(g, m) <= self.power
                     && !repl::no_damage(g, m)
                     && !indestructible(g, m)
             }
@@ -211,7 +218,15 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
             continue;
         }
         for m in g.player(q).perms.clone() {
-            if !g.perm(m).on_bf || g.perm(m).phased || !rule.hits(g, m) {
+            // the damage sweepers deal their damage to every creature they reach, not only to those it kills
+            let reached = if kind == "brutal" {
+                g.is_creature(m) && !g.perm(m).army
+            } else if kind == "ignite" {
+                g.is_creature(m) && rule.src != Some(m)
+            } else {
+                rule.hits(g, m)
+            };
+            if !g.perm(m).on_bf || g.perm(m).phased || !reached {
                 continue;
             }
             if prot == Some("indes") && kind != "fear" {
@@ -220,9 +235,19 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
             doomed.push(m);
         }
     }
-    for m in doomed {
-        if g.perm(m).on_bf {
-            die(g, m, if kind == "fear" { "sba" } else { "destroy" })?;
+    if kind == "brutal" || kind == "ignite" {
+        let src = if kind == "ignite" { rule.src } else { army_of(g, p) };
+        let hits: Vec<(PermId, i32)> = doomed.iter().map(|&m| (m, rule.power)).collect();
+        let dealt = damage_creatures(g, p, src, &hits)?;
+        if let Some(s) = src {
+            let ll = crate::engine::life::has_lifelink(g, s);
+            crate::engine::life::lifelink(g, s, ll, dealt)?;
+        }
+    } else {
+        for m in doomed {
+            if g.perm(m).on_bf {
+                die(g, m, if kind == "fear" { "sba" } else { "destroy" })?;
+            }
         }
     }
     if kind == "ignite" && rule.power > 0 {
@@ -412,28 +437,30 @@ fn playable_until_next_turn(g: &mut Game, p: PlayerId, c: CardId) {
 fn ral_run(g: &mut Game, p: PlayerId, n: i64) -> Res {
     match n {
         1 => {
+            let red = Colors::from_letters("R");
+            let (mut hits, mut walkers) = (vec![], vec![]);
             for q in g.opps(p).collect::<Vec<_>>() {
-                for m in g.player(q).perms.clone() {
-                    if !g.perm(m).on_bf || g.perm(m).phased {
+                for &m in &g.player(q).perms {
+                    if !g.perm(m).on_bf || g.perm(m).phased || protected_from(g, m, red) {
                         continue;
                     }
-                    let walker = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
-                    // a creature is hit when 2 damage kills it (other damage is not tracked); a planeswalker
-                    // loses 2 loyalty
                     if g.is_creature(m) {
-                        if etgh(g, m) <= 2 {
-                            apply_removal(g, Some(p), m, "dmg2", None)?;
-                        }
-                    } else if walker {
-                        let l = g.perm(m).loyalty.unwrap_or(0);
-                        if l <= 2 {
-                            apply_removal(g, Some(p), m, "dmg6", None)?;
-                        } else {
-                            g.perm_mut(m).loyalty = Some(l - 2);
-                        }
+                        hits.push((m, 2));
+                    } else if g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)) {
+                        walkers.push(m);
                     }
                 }
             }
+            // a planeswalker loses 2 loyalty
+            for m in walkers {
+                let l = g.perm(m).loyalty.unwrap_or(0);
+                if l <= 2 {
+                    apply_removal(g, Some(p), m, "dmg6", None)?;
+                } else {
+                    g.perm_mut(m).loyalty = Some(l - 2);
+                }
+            }
+            damage_creatures(g, p, None, &hits)?;
         }
         2 => {
             if crate::human::is_human(g, p) {

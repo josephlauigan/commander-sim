@@ -488,7 +488,7 @@ fn lynx_regen(g: &mut Game, m: PermId) -> Res<bool> {
     } else {
         pay(g, p, 0, "B", false)?;
     }
-    g.perm_mut(m).tapped = true;
+    crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)
 }

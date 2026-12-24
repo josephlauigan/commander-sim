@@ -283,23 +283,25 @@ pub fn acrobatics_tap(g: &mut Game, q: PlayerId) -> Res {
         // "one or both": whether to tap, and which creatures, is theirs
         return crate::human::defense::tap_creatures(g, q, "Amazing Acrobatics");
     }
-    tap_best(g, q, 2);
-    Ok(())
+    tap_best(g, q, 2)
 }
 
-fn tap_best(g: &mut Game, q: PlayerId, n: usize) -> usize {
+fn tap_best(g: &mut Game, q: PlayerId, n: usize) -> Res {
     let mut cs: Vec<PermId> = g
         .opps(q)
         .flat_map(|o| g.player(o).perms.iter().copied().collect::<Vec<_>>())
         .filter(|&m| g.is_creature(m) && on_bf(g, m) && !g.perm(m).tapped && !untargetable(g, m))
+        .filter(|&m| !crate::engine::values::protected_from(g, m, crate::cards::Colors::from_letters("U")))
         .collect();
     cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     cs.truncate(n);
     for &m in &cs {
-        g.perm_mut(m).tapped = true;
-        crate::glog!(g, "    {} is tapped", g.perm(m).name);
+        if crate::engine::ward::pay_ward(g, q, m)? {
+            g.perm_mut(m).tapped = true;
+            crate::glog!(g, "    {} is tapped", g.perm(m).name);
+        }
     }
-    cs.len()
+    Ok(())
 }
 
 // ================================================================== Kasmina's Transmutation
@@ -410,7 +412,7 @@ fn relm_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             if let Some(&l) = ls.last() {
                 let cd = g.perm(l).card();
                 crate::glog!(g, "    {} creates a token copy of {}", pname(g, p), g.db.get(cd).name);
-                g.add_land(p, cd, false);
+                crate::engine::turn::put_land(g, p, cd, false)?;
             }
         }
     }

@@ -4,6 +4,7 @@
 use crate::ai;
 use crate::cardcode;
 use crate::cards::{Colors, Types};
+use crate::engine::life::{mark, marked};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::can_pay;
 use crate::engine::repl;
@@ -231,6 +232,18 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
     }
     if kind.starts_with("dmg") && repl::tajic_prevents(g, m) {
         crate::glog!(g, "    damage to {} is prevented (Tajic)", g.perm(m).name);
+        return Ok(());
+    }
+    // damage short of lethal stays marked, and only damage (a card that exiles "instead" still waits for the death)
+    if let Some(n) = dmg_amount(kind, "dmg")
+        && g.is_creature(m)
+        && !g.deathtouch_damage
+        && n.saturating_add(crate::engine::life::marked(g, m)) < etgh(g, m)
+    {
+        crate::glog!(g, "    {} ({}) is dealt {} damage and survives", g.perm(m).name, g.player(owner).name, n);
+        crate::impls::t0_giada::damaged(g, m, n)?;
+        crate::impls::smaug::impenetrable_damaged(g, m, n)?;
+        crate::engine::life::mark(g, m, n);
         return Ok(());
     }
     crate::glog!(g, "    {} ({}) is removed: {}", g.perm(m).name, g.player(owner).name, kind);
@@ -609,8 +622,12 @@ pub fn wipe_victim(
             "minus" => die(g, m, if mon_q { "sba" } else { "destroy" })?,
             "exile" => exile_perm(g, m)?,
             "dmg13" => {
-                if etgh(g, m) <= 13 && !repl::no_damage(g, m) {
-                    die(g, m, "destroy")?;
+                if !repl::no_damage(g, m) {
+                    if etgh(g, m) - marked(g, m) <= 13 {
+                        die(g, m, "destroy")?;
+                    } else {
+                        mark(g, m, 13);
+                    }
                 }
             }
             "austere" => {
@@ -618,7 +635,13 @@ pub fn wipe_victim(
                     die(g, m, "destroy")?;
                 }
             }
-            "nib" if Some(m) != biggest && etgh(g, m) <= x_dmg && !repl::no_damage(g, m) => die(g, m, "destroy")?,
+            "nib" if Some(m) != biggest && !repl::no_damage(g, m) => {
+                if etgh(g, m) - marked(g, m) <= x_dmg {
+                    die(g, m, "destroy")?;
+                } else {
+                    mark(g, m, x_dmg);
+                }
+            }
             _ => {}
         }
         if !g.perm(m).on_bf && !g.perm(m).phased {

@@ -14,7 +14,7 @@ use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{abilities_answered, ability_window, counter_window, stack_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, pval, threat, untargetable};
+use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, bounce, die, discard_cards, draw, enter, enter_token_copy, exile_perm, leave, make_tokens, max_by,
     min_by,
@@ -289,7 +289,7 @@ fn chaos_warp(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             enter(g, q, top, Enter::default())?;
         } else if d.land {
             g.player_mut(q).library.pop();
-            g.add_land(q, top, false);
+            crate::engine::turn::put_land(g, q, top, false)?;
         }
     }
     Ok("gy")
@@ -777,16 +777,16 @@ fn mardu_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// Mardu Charm's third mode: the most threatening opponent reveals their hand; p takes the noncreature, nonland card worth
 /// most among the cards really in it (`hand_proper`); one discard event (`zones::discard_cards`)
 pub fn mardu_discard(g: &mut Game, p: PlayerId) -> Res {
-    let os: Vec<PlayerId> = g.opps(p).collect();
+    let os = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("RWB"));
     if crate::human::is_human(g, p) {
-        let Some(q) = crate::human::defense::pick_opponent(g, p, &os, "Mardu Charm")? else { return Ok(()) };
+        let Some(q) = crate::human::defense::pick_opponent(g, p, "Mardu Charm", crate::cards::Colors::from_letters("RWB"))? else { return Ok(()) };
         let cands: Vec<CardId> = crate::engine::values::hand_proper(g, q)
             .into_iter()
             .filter(|&x| !g.db.get(x).creature && !g.db.get(x).land)
             .collect();
         return crate::human::defense::take_from(g, p, q, &cands, "Mardu Charm");
     }
-    let q = max_by(&os, |q| threat(g, p, q)).unwrap();
+    let Some(q) = max_by(&os, |q| threat(g, p, q)) else { return Ok(()) };
     let cs: Vec<CardId> = crate::engine::values::hand_proper(g, q)
         .into_iter()
         .filter(|&x| !g.db.get(x).creature && !g.db.get(x).land)
@@ -933,14 +933,21 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         if !trigger_window(g, p, Some(src), "play the hidden card", Some(5.0))? || !hidden(g) {
             return Ok(vec![]);
         }
-        let Some(Val::Card(c)) = g.perm_mut(src).data.remove(DataKey::Hidden) else { return Ok(vec![]) };
+        let Some(&Val::Card(c)) = g.perm(src).data.get(DataKey::Hidden) else { return Ok(vec![]) };
+        // playing a land takes a land drop, on p's own turn (CR 305.2, 305.3); without one it stays hidden
+        if g.db.get(c).land
+            && (g.active != Some(p) || g.player(p).lands_played as i32 >= crate::human::legal::land_drops(g, p))
+        {
+            return Ok(vec![]);
+        }
+        g.perm_mut(src).data.remove(DataKey::Hidden);
         if crate::human::is_human(g, p) {
             // "you may play the exiled card": theirs to say; unplayed, it stays hidden
             let played = if g.db.get(c).land {
                 let ask = format!("Rabble Rousing: play the hidden {}?", g.db.get(c).name);
                 let yes = crate::human::choices::yes_no(g, p, &ask)?;
                 if yes {
-                    g.add_land(p, c, false);
+                    crate::engine::turn::play_land_card(g, p, c, "plays (Rabble Rousing)")?;
                 }
                 yes
             } else {
@@ -953,7 +960,7 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         }
         crate::glog!(g, "    Rabble Rousing plays the hidden {}", g.db.get(c).name);
         if g.db.get(c).land {
-            g.add_land(p, c, false);
+            crate::engine::turn::play_land_card(g, p, c, "plays (Rabble Rousing)")?;
         } else {
             crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, c, "lib", Ctx::default())?;
@@ -1506,22 +1513,6 @@ fn data_val(g: &Game, m: PermId, k: DataKey) -> Option<&Val> {
     g.perm(m).data.get(k)
 }
 
-/// partials.deal_noncombat: n damage to creature m from a non-combat source (Tajic prevents it for the other
-/// creatures of its owner)
-pub fn deal_noncombat(g: &mut Game, _src_owner: PlayerId, m: PermId, n: i32) -> Res {
-    if !g.perm(m).on_bf {
-        return Ok(());
-    }
-    if repl::tajic_prevents(g, m) {
-        crate::glog!(g, "    damage to {} is prevented (Tajic)", g.perm(m).name);
-        return Ok(());
-    }
-    if etgh(g, m) <= n && !indestructible(g, m) {
-        die(g, m, "destroy")?;
-    }
-    Ok(())
-}
-
 // ======================================================== Archangel Avacyn
 /// Full: transforms at the next upkeep after a non-Angel creature of yours dies
 fn avacyn_flag(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
@@ -1560,13 +1551,11 @@ fn avacyn_flip(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     x.pow = 6;
     x.tgh = 5;
     crate::glog!(g, "    Archangel Avacyn transforms: 3 damage to each other creature and each opponent");
-    for q in 0..g.players.len() {
-        for m in g.players[q].perms.clone() {
-            if m != src && g.is_creature(m) {
-                deal_noncombat(g, o, m, 3)?;
-            }
-        }
-    }
+    let hits: Vec<(PermId, i32)> =
+        g.players.iter().flat_map(|q| q.perms.iter().filter(|&&m| m != src).map(|&m| (m, 3))).collect();
+    let ll = crate::engine::life::has_lifelink(g, src);
+    let dealt = crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
+    crate::engine::life::lifelink(g, src, ll, dealt)?;
     for q in g.opps(o).collect::<Vec<_>>() {
         lose_life(g, q, 3, Some(o), "burn", Some(true))?;
     }
@@ -2280,16 +2269,8 @@ fn golgari_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             return Ok("gy");
         }
         Some("shrink") => {
-            for q in 0..g.players.len() {
-                for m in g.players[q].perms.clone() {
-                    if g.is_creature(m) {
-                        super::common::eot(g, m, -1, -1);
-                        if etgh(g, m) <= 0 {
-                            die(g, m, "sba")?;
-                        }
-                    }
-                }
-            }
+            let hits: Vec<(PermId, i32)> = g.players.iter().flat_map(|q| q.perms.iter().map(|&m| (m, 1))).collect();
+            crate::engine::life::shrink_creatures(g, &hits, false)?;
             return Ok("gy");
         }
         _ => {}
@@ -2551,8 +2532,7 @@ fn loran(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt
     if g.player(p).library.len() < 8 || g.player(p).hand.len() >= 7 {
         return Ok(vec![]);
     }
-    let os: Vec<PlayerId> =
-        g.opps(p).filter(|&q| g.player(q).alive && !crate::engine::values::player_hexproof(g, q)).collect();
+    let os = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("W"));
     let Some(q) = min_by(&os, |q| card_use(g, q) + 0.02 * threat(g, p, q)) else { return Ok(vec![]) };
     let gain = card_use(g, p) - card_use(g, q);
     if gain < 0.0 {
@@ -2589,21 +2569,9 @@ fn massacre(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let mut shrink = 1;
     while shrink != 0 {
         let before = count(g);
-        for q in 0..g.players.len() {
-            for x in g.players[q].perms.clone() {
-                if x == src || !g.is_creature(x) {
-                    continue;
-                }
-                super::common::eot(g, x, -shrink, -shrink);
-            }
-        }
-        for q in 0..g.players.len() {
-            for x in g.players[q].perms.clone() {
-                if x != src && g.is_creature(x) && etgh(g, x) <= 0 {
-                    die(g, x, "sba")?;
-                }
-            }
-        }
+        let hits: Vec<(PermId, i32)> =
+            g.players.iter().flat_map(|q| q.perms.iter().filter(|&&x| x != src).map(|&x| (x, shrink))).collect();
+        crate::engine::life::shrink_creatures(g, &hits, false)?;
         let after = count(g);
         shrink = before - after;
         if shrink <= 0 || after <= 1 {

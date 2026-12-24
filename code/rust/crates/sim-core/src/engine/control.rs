@@ -149,6 +149,75 @@ pub fn end_links(g: &mut Game) {
     }
 }
 
+/// thief gains control of the Treasures, Food, Clues and Blood victim controls (permanents kept as counts). They stay
+/// their owners': the loan is kept so they go home, or leave with their owner, when a player leaves (CR 800.4a), also
+/// after a second theft.
+pub fn steal_token_artifacts(g: &mut Game, thief: PlayerId, victim: PlayerId) {
+    let v = g.player_mut(victim);
+    let got = [v.treasures, v.clues, v.foods, v.bloods]; // the order `token_loans` keeps
+    let tapped = v.tapped_treasures;
+    if thief == victim || got == [0; 4] {
+        return;
+    }
+    (v.treasures, v.tapped_treasures, v.clues, v.foods, v.bloods) = (0, 0, 0, 0, 0);
+    let t = g.player_mut(thief);
+    t.treasures = t.treasures.saturating_add(got[0]);
+    t.tapped_treasures = t.tapped_treasures.saturating_add(tapped);
+    t.clues = t.clues.saturating_add(got[1]);
+    t.foods = t.foods.saturating_add(got[2]);
+    t.bloods = t.bloods.saturating_add(got[3]);
+    // what victim had borrowed passes on with its owner; the rest is victim's own
+    let mut own = got;
+    let mut passed = vec![];
+    for l in g.token_loans.iter_mut().filter(|l| l.0 == victim) {
+        let n: [u32; 4] = std::array::from_fn(|i| own[i].min(l.2[i]));
+        for i in 0..4 {
+            own[i] -= n[i];
+            l.2[i] -= n[i];
+        }
+        if l.1 != thief && n != [0; 4] {
+            passed.push((thief, l.1, n));
+        }
+    }
+    g.token_loans.retain(|l| l.2 != [0; 4]);
+    g.token_loans.extend(passed);
+    if own != [0; 4] {
+        g.token_loans.push((thief, victim, own));
+    }
+}
+
+/// A loan of artifacts the lender had itself borrowed, and holds no more, is the first owner's: two loans in a chain
+/// become one
+fn pass_on_loans(g: &mut Game) {
+    'again: loop {
+        for i in 0..g.token_loans.len() {
+            let (holder, lender, n) = g.token_loans[i];
+            for j in 0..g.token_loans.len() {
+                let (mid, owner, m) = g.token_loans[j];
+                if mid != lender || owner == lender {
+                    continue;
+                }
+                let x = g.player(mid);
+                let held = [x.treasures, x.clues, x.foods, x.bloods];
+                let k: [u32; 4] = std::array::from_fn(|t| n[t].min(m[t].saturating_sub(held[t])));
+                if k == [0; 4] {
+                    continue;
+                }
+                for t in 0..4 {
+                    g.token_loans[i].2[t] -= k[t];
+                    g.token_loans[j].2[t] -= k[t];
+                }
+                if holder != owner {
+                    g.token_loans.push((holder, owner, k));
+                }
+                g.token_loans.retain(|l| l.2 != [0; 4]);
+                continue 'again;
+            }
+        }
+        return;
+    }
+}
+
 /// CR 800.4a, as p leaves the game (the linked control effects have ended: `end_links`): every object p owns leaves
 /// with them, whoever controls it; the other control effects that gave p control end; what p still controls after that
 /// (it entered under p's control) is exiled. Spells and abilities of p's on the stack cease to exist. An Aura left on
@@ -157,6 +226,7 @@ pub fn leave_game(g: &mut Game, p: PlayerId) {
     let gone = |g: &mut Game, m: PermId| {
         g.perm_mut(m).on_bf = false;
         g.perm_mut(m).data.remove(DataKey::PhaseInWith);
+        g.left_game.push(m); // its "until this leaves the battlefield" effects end (`drop_orphans`)
     };
     // p's objects that others control
     for q in 0..g.players.len() {
@@ -194,12 +264,9 @@ pub fn leave_game(g: &mut Game, p: PlayerId) {
             _ => None,
         };
         if under == Some(p) {
-            gone(g, m); // no control effect to end: it is exiled
-            if !g.perm(m).token
-                && let Some(c) = g.perm(m).cd
-            {
-                g.player_mut(orig).exile.push(c);
-            }
+            // no control effect to end: it is exiled (a copy as its own card; a commander may go to the command zone)
+            gone(g, m);
+            crate::engine::zones::to_zone_card(g, m, crate::engine::zones::Zone::Exile);
             continue;
         }
         let to = under.filter(|&q| g.player(q).alive).unwrap_or(orig);
@@ -218,6 +285,7 @@ pub fn leave_game(g: &mut Game, p: PlayerId) {
         crate::glog!(g, "    {} returns to {}", g.perm(m).name, g.player(to).name);
     }
     // token artifacts kept as counts: those p owns leave with p, those p held go back
+    pass_on_loans(g);
     for (holder, owner, n) in std::mem::take(&mut g.token_loans) {
         if holder != p && owner != p {
             g.token_loans.push((holder, owner, n));
@@ -249,6 +317,18 @@ pub fn leave_game(g: &mut Game, p: PlayerId) {
 /// What left with a player is no longer there: an Aura that left ends what it did, one left on nothing goes to its
 /// owner's graveyard (CR 704.5m), Equipment on it comes off
 pub fn drop_orphans(g: &mut Game) -> Res {
+    // an effect that lasts "until this leaves the battlefield" ends with the permanent that left with its owner; that is
+    // no trigger (a "when this leaves" ability of a player who has left does nothing, CR 800.4a)
+    for m in std::mem::take(&mut g.left_game) {
+        let imp = g.perm(m).cd.and_then(|c| g.registry.get(c).copied());
+        if let Some(imp) = imp
+            && let Some(f) = imp.leaves
+            && !crate::engine::hooks::leave_hook_is_trigger(&imp, crate::hooks::Event::Leaves)
+        {
+            f(g, m, m)?;
+        }
+        crate::impls::t0_anikthea::calix_link_left(g, m)?;
+    }
     for a in g.auras.clone() {
         if !g.auras.contains(&a) {
             continue;

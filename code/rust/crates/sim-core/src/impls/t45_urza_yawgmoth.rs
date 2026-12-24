@@ -325,7 +325,7 @@ pub fn welding_jar(g: &mut Game, m: PermId) -> Res<bool> {
     if !ability_window(g, p, Some(jar), &label, Some(pval(g, m)), Some(m))? || !g.perm(m).on_bf {
         return Ok(false);
     }
-    g.perm_mut(m).tapped = true;
+    crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    {} regenerates (Welding Jar)", g.perm(m).name);
     Ok(true)
 }
@@ -844,34 +844,16 @@ fn meathook_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     crate::glog!(g, "    The Meathook Massacre: X = {x}");
-    let prev = crate::engine::removal::batch_begin(g); // they die together
-    // hold `resolving` as `removal::apply_wipe` does: no trigger of the first deaths resolves before the rest of the
-    // batch has died (CR 603.3)
-    g.resolving += 1;
-    let victims: Vec<PermId> = g
+    let hits: Vec<(PermId, i32)> = g
         .players
         .iter()
         .filter(|q| q.alive)
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&v| live(g, v) && g.is_creature(v))
+        .map(|v| (v, x))
         .collect();
-    let mut r = Ok(());
-    for v in victims {
-        if !g.perm(v).on_bf {
-            continue;
-        }
-        let y = g.perm_mut(v);
-        y.eot_pt = (y.eot_pt.0 - x, y.eot_pt.1 - x);
-        if etgh(g, v) <= 0 {
-            r = die(g, v, intern("sba"));
-            if r.is_err() {
-                break;
-            }
-        }
-    }
-    crate::engine::removal::batch_end(g, prev);
-    g.resolving -= 1;
-    r?;
+    // no trigger of the first deaths resolves before the rest of the batch has died (CR 603.3)
+    crate::engine::life::shrink_creatures(g, &hits, false)?;
     if g.resolving == 0 && !g.trig_queue.is_empty() {
         crate::engine::stack::flush_triggers(g)?;
     }

@@ -456,7 +456,7 @@ fn sisay_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             // a legendary land (Mount Doom, Gaea's Cradle) enters as a land, not as a permanent: the lines look for it
             // among the lands (a fetched Mount Doom was not found, and the DDR and Flash Unicorn lines stopped). It
             // is not the land drop
-            let tapped = crate::engine::turn::land_enters_tapped(g, p, t);
+            let tapped = crate::engine::turn::entering_tapped(g, p, t)?;
             let l = g.add_land(p, t, tapped);
             crate::cardcode::land_etb(g, p, l)?;
             crate::engine::zones::landfall(g, p)?;
@@ -756,8 +756,7 @@ fn garland_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = owner(g, src);
     crate::impls::garland::entered(g, o, src);
     let cols = colors_of(g, src);
-    let mut opps: Vec<PlayerId> =
-        g.opps(o).filter(|&q| g.player(q).alive && !crate::engine::values::player_hexproof_from(g, q, cols)).collect();
+    let mut opps = crate::engine::values::target_opponents(g, o, cols);
     if opps.len() > 1 {
         if g.player(o).key == crate::impls::garland::KEY {
             opps.retain(|&q| g.monarch != Some(q)); // crowning the monarch changes nothing: no new steal
@@ -1316,7 +1315,7 @@ pub(crate) fn regen(g: &mut Game, m: PermId, gn: u32, pips: &str) -> Res<bool> {
     } else {
         pay(g, p, gn, pips, false)?;
     }
-    g.perm_mut(m).tapped = true;
+    crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)
 }

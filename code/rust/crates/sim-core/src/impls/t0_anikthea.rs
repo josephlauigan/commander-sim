@@ -211,7 +211,7 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
             let ls: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).land).collect();
             for c in ls {
                 remove_card(&mut g.player_mut(p).gy, c);
-                g.add_land(p, c, false);
+                crate::engine::turn::put_land(g, p, c, false)?;
                 landfall(g, p)?;
             }
             let gy = std::mem::take(&mut g.player_mut(p).gy);
@@ -574,18 +574,8 @@ fn doomwake(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), "opponents' creatures get -1/-1", Some(5.0))? {
         return Ok(());
     }
-    for q in g.opps(o).collect::<Vec<_>>() {
-        for x in g.player(q).perms.clone() {
-            if !g.is_creature(x) || g.perm(x).phased {
-                continue;
-            }
-            super::common::eot(g, x, -1, -1);
-            if crate::engine::values::etgh(g, x) <= 0 {
-                die(g, x, "sba")?;
-            }
-        }
-    }
-    Ok(())
+    let hits: Vec<(PermId, i32)> = g.opps(o).flat_map(|q| g.player(q).perms.clone()).map(|x| (x, 1)).collect();
+    crate::engine::life::shrink_creatures(g, &hits, false)
 }
 
 /// **Ondu Spiritdancer**: whenever an enchantment you control enters, you may create a token copy of it; only once

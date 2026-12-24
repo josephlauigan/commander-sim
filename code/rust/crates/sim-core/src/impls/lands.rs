@@ -853,7 +853,7 @@ fn hollow(g: &mut Game, l: PermId, p: PlayerId, m: PermId) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    g.perm_mut(m).tapped = true;
+    crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    {} regenerates {} with Yavimaya Hollow", g.player(p).name, g.perm(m).name);
     Ok(true)
 }

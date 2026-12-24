@@ -1533,7 +1533,8 @@ fn discard_random(g: &mut Game, q: PlayerId, n: i32) -> Res {
 
 /// the opponent with the fullest hand (then the most threatening)
 fn fullest_hand(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    // "target player": Hymn to Tourach and Mind Twist, both black
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B"));
     first_max(&opps, |q| (g.player(q).hand.len(), threat(g, p, q)))
 }
 

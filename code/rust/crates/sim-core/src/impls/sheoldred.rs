@@ -19,7 +19,8 @@ use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, may_window, may_window_ask, target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, etgh, player_hexproof_from, pval, untargetable};
+use crate::cards::Colors;
+use crate::engine::values::{epow, etgh, may_target_player, pval, untargetable};
 use crate::engine::zones::{
     Enter, Zone, discard_cards, draw, enter, exile_perm, land_to_hand, leave, make_artifact_tokens, max_by, min_by,
     returns_left, to_zone_card,
@@ -375,7 +376,7 @@ fn plunderer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         // the person names the player after the trigger's window (the engine's probe run stops at the first window:
         // asking before it asked twice)
         if trigger_window(g, p, Some(src), "target player draws a card and loses 1 life", Some(3.0))? {
-            let target = crate::human::specs::ask_player(g, p, "Vault Plunderer")?;
+            let Some(target) = crate::human::specs::ask_player(g, p, "Vault Plunderer")? else { return Ok(()) };
             if target != p {
                 crime(g, p)?;
             }
@@ -386,7 +387,7 @@ fn plunderer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let target = if let Some(q) = drain_target(g, p, None, 1) {
         q // Sheoldred is out: an opponent draws and loses 3 in all
-    } else if g.player(p).life > 3 && g.player(p).library.len() > 2 {
+    } else if g.player(p).life > 3 && g.player(p).library.len() > 2 && may_target_player(g, p, p, Colors::NONE) {
         p
     } else if let Some(q) = min_by(&crate::engine::choice::target_opps(g, p), |q| g.player(q).life as f64) {
         q
@@ -463,7 +464,7 @@ fn salvagers_drain(g: &mut Game, src: Src) -> Res {
     }
     // practice mode: "target opponent" is the person's pick, not the weakest (asked after the window: the engine
     // probes a trigger up to its first window, and a question before it would be asked twice)
-    let picked = if human(g, o) { crate::human::gaps_t2::pick_opponent(g, o, "Al Bhed Salvagers")? } else { None };
+    let picked = if human(g, o) { crate::human::gaps_t2::pick_opponent(g, o, "Al Bhed Salvagers", crate::cards::Colors::from_letters("B"))? } else { None };
     if let Some(q) = picked.or_else(|| weakest_opp(g, o)).filter(|&q| g.player(q).alive) {
         lose_life(g, q, 1, Some(o), "drain", Some(false))?;
         gain(g, o, 1)?;
@@ -1814,7 +1815,7 @@ fn lesson_plan(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// can p's spell c (Damnable Pact, Painful Lesson) still target the player q: a live player, and not one with hexproof
 /// (Shalai; p itself is always a legal target of its own spell)
 pub(crate) fn player_target_ok(g: &Game, p: PlayerId, c: CardId, q: PlayerId) -> bool {
-    g.player(q).alive && (q == p || !player_hexproof_from(g, q, g.db.get(c).colors))
+    may_target_player(g, p, q, g.db.get(c).colors)
 }
 
 /// Damnable Pact ({X}{B}{B}): target player draws X cards, then loses X life (X from `ctx.x`; the draws go through the
@@ -2495,7 +2496,7 @@ fn seph_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
 /// target opponent (the one with the least life) loses 1 life and p gains 1
 fn seph_drain(g: &mut Game, p: PlayerId) -> Res {
     // practice mode: "target opponent" is the person's pick, not the one with the least life
-    let picked = if human(g, p) { crate::human::gaps_t2::pick_opponent(g, p, "Sephiroth")? } else { None };
+    let picked = if human(g, p) { crate::human::gaps_t2::pick_opponent(g, p, "Sephiroth", crate::cards::Colors::from_letters("B"))? } else { None };
     if let Some(q) = picked.or_else(|| weakest_opp(g, p)) {
         lose_life(g, q, 1, Some(p), "drain", Some(false))?;
     }

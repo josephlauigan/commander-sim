@@ -11,13 +11,6 @@ use crate::state::{Game, Perm, Step};
 use crate::tag::Tag;
 use std::sync::OnceLock;
 
-/// Teferi's Protection and The One Ring give protection from everything; shroud (Solitary Confinement) stops q's own
-/// spells and abilities too.
-pub fn player_targetable(g: &Game, q: PlayerId) -> bool {
-    let x = g.player(q);
-    x.alive && !x.life_locked && !x.ring_prot && !crate::engine::hooks::any_player_shroud(g, q)
-}
-
 type Guesser = fn(&Game, &Perm) -> Option<String>;
 static GUESSER: OnceLock<Guesser> = OnceLock::new();
 
@@ -373,8 +366,7 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
             g.players
                 .iter()
                 .filter(|q| {
-                    player_targetable(g, q.id)
-                        && (q.id == p || !crate::engine::values::player_hexproof_from(g, q.id, pips))
+                    crate::engine::values::may_target_player(g, p, q.id, pips)
                 })
                 .map(|q| Target::Player(q.id)),
         );

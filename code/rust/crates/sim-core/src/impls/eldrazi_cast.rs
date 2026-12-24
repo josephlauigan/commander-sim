@@ -134,26 +134,9 @@ fn names_of(g: &Game, cs: &[CardId]) -> String {
 /// land drop; a shock land asks a person about the life; its enters ability and landfall), but its owner is `owner` from the
 /// moment it exists, so an effect that destroys it as it enters puts the card where it belongs
 fn land_enters_owned(g: &mut Game, p: PlayerId, owner: PlayerId, cd: CardId) -> Res<PermId> {
-    let tapped = match turn::shock_cost(g, p, cd) {
-        Some(n) => {
-            let pay = if crate::human::is_human(g, p) {
-                g.player(p).life >= n
-                    && crate::human::choices::yes_no(
-                        g,
-                        p,
-                        &format!("{}: pay {n} life so it enters untapped?", g.db.get(cd).name),
-                    )?
-            } else {
-                turn::pays_for_land(g, p, cd, n)
-            };
-            if pay {
-                crate::engine::life::lose_life(g, p, n, Some(p), "other", None)?;
-            }
-            !pay
-        }
-        None => turn::land_enters_tapped(g, p, cd),
-    };
+    let tapped = crate::engine::turn::entering_tapped(g, p, cd)?;
     let l = g.add_land(p, cd, tapped);
+    g.owners_exile(l, p, owner);
     g.perm_mut(l).orig = owner;
     crate::cardcode::land_etb(g, p, l)?;
     turn::land_arrives(g, p, l, cd)?;

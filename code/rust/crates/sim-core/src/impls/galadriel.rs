@@ -1035,7 +1035,7 @@ fn nimbus_regen(g: &mut Game, m: PermId) -> Res<bool> {
             return Ok(false);
         }
     }
-    g.perm_mut(m).tapped = true;
+    crate::engine::zones::regenerated(g, m);
     add_kw(g, m, "regenerated");
     crate::glog!(g, "    Knight of the Holy Nimbus regenerates");
     Ok(true)
@@ -1252,7 +1252,10 @@ fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     let (q, pick) = if human_of(g, p).is_some() {
-        let opps: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive).collect();
+        let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("U"));
+        if opps.is_empty() {
+            return Ok("gy");
+        }
         let q = cards::pick_player(g, p, "target", "Bribery: search which opponent's library?", &opps)?;
         let mut cs: Vec<CardId> = g.player(q).library.iter().copied().filter(|&x| g.db.get(x).creature).collect();
         cs.sort_by(|&a, &b| {
@@ -1286,7 +1289,8 @@ fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// galadriel.bribery_pick: (the opponent, the creature card): bomb rating twice, mana value, and 3 for a flier
 pub fn bribery_pick(g: &Game, p: PlayerId) -> (Option<PlayerId>, Option<CardId>) {
     let mut best: (Option<PlayerId>, Option<CardId>, f64) = (None, None, -1.0);
-    for q in g.opps(p) {
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("U"));
+    for &q in &opps {
         for &x in &g.player(q).library {
             let d = g.db.get(x);
             if d.creature {
@@ -1297,7 +1301,7 @@ pub fn bribery_pick(g: &Game, p: PlayerId) -> (Option<PlayerId>, Option<CardId>)
             }
         }
     }
-    (best.0.or_else(|| g.opps(p).next()), best.1)
+    (best.0.or_else(|| opps.first().copied()), best.1)
 }
 
 /// galadriel.eerie_return: the cards come back at the beginning of the next end step
@@ -1533,9 +1537,7 @@ fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay_spell(g, p, c, 0, "GU", false)?;
-    remove_first(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).spells_this_turn += 1;
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?; // it takes the card from the hand and counts the spell
     Ok(true)
 }
 

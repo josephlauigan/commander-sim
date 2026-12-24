@@ -293,18 +293,21 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
         return Ok(());
     }
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let mut opp = max_by(&crate::engine::choice::target_opps(g, p), |q| threat(g, p, q))
-        .or_else(|| max_by(&opps, |q| threat(g, p, q)));
+    // "target opponent": with none that can be targeted nothing happens
+    let colours = crate::cards::Colors::from_letters("U");
+    let legal = crate::engine::values::target_opponents(g, p, colours);
+    if legal.is_empty() && !opps.is_empty() {
+        return Ok(());
+    }
+    let mut opp = max_by(&legal, |q| threat(g, p, q));
     if opps.len() > 1 && crate::human::is_human(g, p) {
-        // "target opponent": with several, the person picks who splits the pile. One opponent who can be targeted is
-        // forced, however many are alive
-        let legal: Vec<PlayerId> =
-            opps.iter().copied().filter(|&q| crate::human::legal::player_targetable(g, q)).collect();
+        // with several, the person picks who splits the pile. One opponent who can be targeted is forced, however many
+        // are alive
         if let [only] = legal[..] {
             opp = Some(only);
         } else {
             let by = if n == 4 { "Gifts Ungiven" } else { "Intuition" };
-            opp = Some(crate::human::choices::target_opponent(g, p, by)?);
+            opp = crate::human::choices::target_opponent(g, p, by, colours)?;
         }
     }
     // the Doomsday line's Gifts takes four different names, whatever the pile holds (basic lands repeat a name)
@@ -504,7 +507,9 @@ pub fn jeskas_will(g: &mut Game, p: PlayerId) -> Res {
     if crate::human::is_human(g, p) && crate::human::cards::jeskas_will(g, p)? {
         return Ok(());
     }
-    let most = g.opps(p).map(|q| crate::engine::values::hand_count(g, q)).max().unwrap_or(0) as u32;
+    let red = crate::cards::Colors::from_letters("R");
+    let targets = crate::engine::values::target_opponents(g, p, red);
+    let most = targets.iter().map(|&q| crate::engine::values::hand_count(g, q)).max().unwrap_or(0) as u32;
     let both = commander_out(g, p);
     let need: i64 =
         g.player(p).hand.iter().filter(|&&x| !g.db.get(x).land).map(|&x| g.db.get(x).cmc as i64).sum::<i64>()
@@ -535,7 +540,7 @@ pub fn jeskas_will(g: &mut Game, p: PlayerId) -> Res {
             pl.hand.retain(|&c| c != l);
             pl.impulse.retain(|&c| c != l);
             pl.land_turn = pl.turns as i32;
-            let tapped = crate::engine::turn::land_enters_tapped(g, p, l);
+            let tapped = crate::engine::turn::entering_tapped(g, p, l)?;
             g.add_land(p, l, tapped);
             landfall(g, p)?;
         }

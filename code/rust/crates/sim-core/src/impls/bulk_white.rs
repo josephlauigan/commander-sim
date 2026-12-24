@@ -1311,7 +1311,7 @@ fn map_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
         let hand = &mut g.player_mut(o).hand;
         let i = hand.iter().position(|&x| x == c).unwrap();
         hand.remove(i);
-        g.add_land_entering(o, c, false);
+        crate::engine::turn::put_land(g, o, c, false)?;
         landfall(g, o)?;
     }
     Ok(())

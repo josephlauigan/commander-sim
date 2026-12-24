@@ -718,7 +718,7 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
     remove_card(&mut g.player_mut(p).library, target);
     shuffle_library(g, p);
     g.player_mut(p).stat("tutored", 1);
-    let tapped = crate::engine::turn::land_enters_tapped(g, p, target);
+    let tapped = crate::engine::turn::entering_tapped(g, p, target)?;
     g.add_land(p, target, tapped);
     crate::glog!(
         g,

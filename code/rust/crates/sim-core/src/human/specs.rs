@@ -214,8 +214,9 @@ fn my_creatures(g: &Game, p: PlayerId, not: Option<PermId>) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && Some(m) != not).collect()
 }
 
-fn players(g: &Game) -> Vec<PlayerId> {
-    g.players.iter().filter(|q| legal::player_targetable(g, q.id) && q.alive).map(|q| q.id).collect()
+/// the players a spell or ability of p's may target (`values::may_target_player`)
+fn players(g: &Game, p: PlayerId, colours: Colors) -> Vec<PlayerId> {
+    crate::engine::values::target_players(g, p, colours)
 }
 
 /// A creature with a counter, or Equipment/an Aura of yours attached (Lethal Throwdown's "modified").
@@ -229,7 +230,7 @@ pub fn problem(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     let Some(asks) = spec(&d.name) else { return generic_problem(g, p, c) };
     for a in asks {
         match *a {
-            Ask::Target(Tk::Player) if players(g).is_empty() => {
+            Ask::Target(Tk::Player) if players(g, p, d.colors).is_empty() => {
                 return Some(format!("{} has no legal target.", d.name));
             }
             Ask::Target(k) if k != Tk::Player && perm_cands(g, p, c, k).is_empty() => {
@@ -280,21 +281,12 @@ pub fn target_player_effect(g: &Game, c: CardId) -> Option<&'static str> {
     })
 }
 
-/// the players a person may name for `who` (seat order): alive, not protected from everything (Ring, life lock) and not
-/// hexproof from the spell's colours; you too for "target player", never for "target opponent"
+/// the players a person may name for `who` (seat order), by `values::may_target_player`; you too for "target player",
+/// never for "target opponent"
 fn target_player_cands(g: &Game, p: PlayerId, c: CardId, who: &str) -> Vec<PlayerId> {
-    let cols = g.db.get(c).colors;
-    g.players
-        .iter()
-        .filter(|q| q.alive)
-        .map(|q| q.id)
-        .filter(|&q| {
-            (q == p && who == "target_player")
-                || (q != p
-                    && legal::player_targetable(g, q)
-                    && !crate::engine::values::player_hexproof_from(g, q, cols))
-        })
-        .collect()
+    let mut out = players(g, p, g.db.get(c).colors);
+    out.retain(|&q| q != p || who == "target_player");
+    out
 }
 
 /// `problem` for a card with no `spec` row: a compiled target-player spell with nobody to name
@@ -337,7 +329,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
     for a in asks {
         match *a {
             Ask::Target(Tk::Player) => {
-                let ps = players(g);
+                let ps = players(g, p, g.db.get(c).colors);
                 let t: Vec<Target> = ps.iter().map(|&q| Target::Player(q)).collect();
                 let pr = format!("{name}: choose a target (player)");
                 let Some(k) = choices::choose(g, p, "target", &pr, &labels_of(g, p, &t), Some("cancel"), None)? else {
@@ -563,7 +555,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                     kicked = k == 1;
                 }
                 if kicked {
-                    let ps = players(g);
+                    let ps = players(g, p, g.db.get(c).colors);
                     let t: Vec<Target> = ps.iter().map(|&q| Target::Player(q)).collect();
                     let pr = format!("{name}: choose a target (player)");
                     let Some(k) = choices::choose(g, p, "target", &pr, &labels_of(g, p, &t), Some("cancel"), None)?
@@ -690,10 +682,13 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
     Ok(())
 }
 
-/// The person names a player (any alive, targetable one; you too).
-pub fn ask_player(g: &Game, p: PlayerId, name: &str) -> Res<PlayerId> {
-    let ps = players(g);
+/// The person names a player (any alive, targetable one; you too). None: there is none
+pub fn ask_player(g: &Game, p: PlayerId, name: &str) -> Res<Option<PlayerId>> {
+    let ps = players(g, p, Colors::NONE);
+    if ps.is_empty() {
+        return Ok(None);
+    }
     let t: Vec<Target> = ps.iter().map(|&q| Target::Player(q)).collect();
     let k = choices::choose_one(g, p, "target", &format!("{name}: choose a target (player)"), &labels_of(g, p, &t))?;
-    Ok(ps[k])
+    Ok(Some(ps[k]))
 }
