@@ -93,6 +93,7 @@ pub fn lose_life_dealt(
         && g.humans.get(p).is_none()
         && crate::impls::t6_plans::is_t6(g, p)
         && !crate::impls::t6_stax::grace_active(g, p)
+        && !crate::impls::t0_giada::cant_lose(g, p)
     {
         crate::ai::t6_table::grace_save(g, p)?;
         if !g.player(p).alive {
@@ -300,6 +301,7 @@ pub fn check_state(g: &mut Game) -> Res {
         if dying
             && crate::impls::t6_plans::is_t6(g, PlayerId(i as u8))
             && !crate::impls::t6_stax::grace_active(g, PlayerId(i as u8))
+            && !crate::impls::t0_giada::cant_lose(g, PlayerId(i as u8))
         {
             crate::ai::t6_table::grace_save(g, PlayerId(i as u8))?; // Angel's Grace, if it holds one and {W} is open
         }
