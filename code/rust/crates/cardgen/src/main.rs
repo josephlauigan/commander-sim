@@ -7,7 +7,12 @@ const USAGE: &str = "usage:
   cardgen audit [--deck KEY | --cards FILE | --mine | --md FILE | --hooks [--all]]
   cardgen audit --paths [--deck KEY] [--md FILE]
   cardgen audit --unread [--mine] [--deck KEY] [--json]  # offline Oracle coverage candidates; no status changes
-  cardgen audit --unread --write-baseline       regenerate that check's baseline (tests/fixtures/unread_known.json)
+  cardgen audit --unread --write-baseline [--from-nothing]
+                                                regenerate that check's baseline (tests/fixtures/unread_known.json);
+                                                --from-nothing: there is no file, and every review is lost
+  cardgen audit --unread --mark CARD read|unread|faulty [--why TEXT]
+                                                a person's word on one card (faulty needs --why; read and unread are
+                                                refused while a witness of the card is open)
                                                 how faithfully the cards are modeled; what is left to port;
                                                 --paths: each card's paths into the sim and its doubles
   cardgen validate                              check every pool deck and each of your decks, under its own format
@@ -169,6 +174,16 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
     let unread = flag(args, "--unread");
     let json = flag(args, "--json");
     let write = flag(args, "--write-baseline");
+    let from_nothing = flag(args, "--from-nothing");
+    let why = opt(args, "--why")?;
+    let mark = match opt(args, "--mark")? {
+        Some(card) => {
+            let at = args.iter().position(|a| matches!(a.as_str(), "read" | "unread" | "faulty"));
+            let state = args.remove(at.ok_or("--mark CARD needs a state: read, unread or faulty")?);
+            Some((card, state))
+        }
+        None => None,
+    };
     if let Some(f) = &md {
         // before anything else: a refused path writes nothing
         if paths { a::check_md_target_for(f, cardgen::paths::MD_HEADER)? } else { a::check_md_target(f)? }
@@ -189,40 +204,81 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
     if json && !unread {
         return Err("audit --json requires --unread".into());
     }
-    if write && (!unread || json || mine || deck.is_some()) {
-        return Err("--write-baseline goes with --unread alone: the baseline covers every deck".into());
+    if (write || mark.is_some()) && (!unread || json || mine || deck.is_some() || write && mark.is_some()) {
+        return Err("--write-baseline and --mark go with --unread alone: the baseline covers every deck".into());
+    }
+    if from_nothing && !write || why.is_some() && mark.is_none() {
+        return Err("--from-nothing goes with --write-baseline, --why with --mark".into());
     }
     if unread {
         if !args.is_empty() {
             return Err(format!("audit --unread: unknown arguments: {}", args.join(" ")));
         }
+        use cardgen::unread as u;
         let built = inp.build();
-        let mut cards = cardgen::unread::collect(&inp, &built.cards, mine, deck.as_deref())?;
-        let path = project.root.join(cardgen::unread::BASELINE);
+        let mut cards = u::collect(&inp, &built.cards, mine, deck.as_deref())?;
+        let path = project.root.join(u::BASELINE);
         let mut base = match std::fs::read_to_string(&path) {
-            Ok(text) => cardgen::unread::Baseline::parse(&text)?,
-            // a missing baseline is written from nothing: every card unread
-            Err(e) if write && e.kind() == std::io::ErrorKind::NotFound => Default::default(),
-            Err(e) => return Err(format!("{}: {e}", path.display())),
+            Ok(text) => u::Baseline::parse(&text)?,
+            Err(e) if from_nothing && e.kind() == std::io::ErrorKind::NotFound => Default::default(),
+            Err(e) => {
+                return Err(format!(
+                    "{}: {e}. Restore the file from git: writing one from nothing (--write-baseline --from-nothing) \
+                     loses every review",
+                    path.display()
+                ));
+            }
         };
+        let open = u::open_tests(&project.root)?;
+        let save =
+            |base: &u::Baseline| std::fs::write(&path, base.render()).map_err(|e| format!("{}: {e}", path.display()));
+        if let Some((card, state)) = &mark {
+            if !cards.iter().any(|c| c.name == *card) && inp.cache.get(card).is_none() {
+                return Err(format!("{card}: no such card"));
+            }
+            let state = match state.as_str() {
+                "read" => u::State::Read,
+                "unread" => u::State::Unread,
+                _ => u::State::Faulty,
+            };
+            save(&u::mark(&cards, &base, &open, card, state, why.as_deref())?)?;
+            println!("{card}: {}", state.name());
+            return Ok(());
+        }
         if write {
-            let open = cardgen::unread::open_tests(&project.root)?;
-            let changes = cardgen::unread::check(&cards, &base, &open);
-            base = cardgen::unread::regenerate(&cards, &base, &open);
-            std::fs::write(&path, base.render()).map_err(|e| format!("{}: {e}", path.display()))?;
+            let changes = u::check(&cards, &base, &open);
+            base = u::regenerate(&cards, &base, &open);
+            save(&base)?;
             for c in &changes {
                 println!("{c}");
             }
-            cardgen::unread::annotate(&mut cards, &base);
+            u::annotate(&mut cards, &base);
             println!("{} written ({} change(s))", path.display(), changes.len());
-            print!("{}", cardgen::unread::counts(&cards));
+            for line in u::check(&cards, &base, &open) {
+                println!("still to settle: {line}");
+            }
+            print!("{}", u::counts(&cards));
             return Ok(());
         }
-        cardgen::unread::annotate(&mut cards, &base);
+        // the check's own lines: for the cards shown, and on a full run for those no deck holds any more
+        let selected = mine || deck.is_some();
+        let shown: std::collections::BTreeSet<&str> = cards.iter().map(|c| c.name.as_str()).collect();
+        let failures: Vec<String> = u::check(&cards, &base, &open)
+            .into_iter()
+            .filter(|f| !selected || f.split(" | ").next().is_some_and(|n| shown.contains(n)))
+            .collect();
+        u::annotate(&mut cards, &base);
         if json {
             println!("{}", serde_json::to_string_pretty(&cards).map_err(|e| e.to_string())?);
+            for line in &failures {
+                eprintln!("check: {line}");
+            }
         } else {
-            print!("{}", cardgen::unread::report(&cards));
+            print!("{}", u::report(&cards));
+            println!("\nCheck against the baseline: {} line(s) to review", failures.len());
+            for line in &failures {
+                println!("{line}");
+            }
         }
         return Ok(());
     }

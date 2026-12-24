@@ -1664,7 +1664,7 @@ pub fn parse_cost(s: &str) -> Option<Obj> {
                 &[
                     r"^sacrifice (?:a|an|one) (?:artifact|creature|enchantment|land|permanent)$",
                     r"^sacrifice\b",
-                    r"\b(?:a|an|one)\b",
+                    r"\b(?:a|an|one|another)\b", // the source is never offered for a sacrifice cost
                     &format!(r"\b{held}s?\b"),
                 ],
             );

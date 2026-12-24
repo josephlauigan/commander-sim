@@ -1,5 +1,5 @@
-//! Adversarial tests of the unread-text check (`cardgen/src/unread.rs`), by a reviewer who wrote none of it. A test that
-//! fails for an open defect is ignored with its reason and states what should happen; the others are attacks that held.
+//! Adversarial tests of the unread-text check (`cardgen/src/unread.rs`), by a reviewer who wrote none of it. Each was
+//! written as an attack: the ones that found a defect pass since it was repaired.
 use cardgen::audit::engine_db_from;
 use cardgen::cd::Cd;
 use cardgen::data::Project;
@@ -67,7 +67,8 @@ impl Scratch {
     /// what the check reads as open in a witness file holding `text`
     fn open(&self, text: &str) -> BTreeSet<String> {
         self.write("rust/crates/sim-core/tests/card_text_fixture.rs", text);
-        open_tests(&self.0).unwrap()
+        let open = open_tests(&self.0).unwrap(); // each as file::test
+        open.iter().filter_map(|w| w.strip_prefix("card_text_fixture::")).map(String::from).collect()
     }
 }
 impl Drop for Scratch {
@@ -78,7 +79,6 @@ impl Drop for Scratch {
 
 // ================================================================== a fault leaves the baseline without a decision
 #[test]
-#[ignore = "advt: a faulty card that leaves its deck and comes back is no longer faulty, open"]
 fn a_fault_survives_a_swap_out_and_back() {
     // Mondrak's doubling is not implemented at all (four audit lines, no witness), and only captain_sisay plays it
     let name = "Mondrak, Glory Dominus";
@@ -99,7 +99,6 @@ fn a_fault_survives_a_swap_out_and_back() {
 }
 
 #[test]
-#[ignore = "advt: renaming a witness and regenerating drops the fault it stood for, open"]
 fn a_fault_survives_a_renamed_witness() {
     let mut now = open();
     let mut lost = vec![];
@@ -141,7 +140,6 @@ fn a_faulty_or_unread_card_never_becomes_read() {
 
 // ================================================================== what the digest leaves out
 #[test]
-#[ignore = "advt: a loyalty ability removed or repriced and an Aura's changed bonus leave the digest alone, open"]
 fn a_changed_walker_or_aura_table_fails() {
     // data in the registry, not a function body: what the printed abilities and bonuses are compared with
     let (db, reg) = engine();
@@ -172,7 +170,6 @@ fn a_changed_walker_or_aura_table_fails() {
 }
 
 #[test]
-#[ignore = "advt: how a hook runs (at once, on the stack, with a target) is not in the digest, open"]
 fn a_changed_trigger_flag_fails() {
     // the same functions, but run at once where they waited on the stack for responses, or the other way round
     let (db, reg) = engine();
@@ -204,7 +201,6 @@ fn a_changed_trigger_flag_fails() {
 }
 
 #[test]
-#[ignore = "advt: a guarded card's new unread clause is not named by the failure or kept in the baseline, open"]
 fn a_new_unread_clause_on_a_guarded_card_is_named() {
     // the compiler reads nothing of the new line, and says so for a card without a digest
     let clause = "Skip your next turn";
@@ -241,7 +237,6 @@ fn ordinary_ignored_tests_are_open_and_repaired_ones_are_not() {
 }
 
 #[test]
-#[ignore = "advt: ignored tests written in other legal ways are taken for repaired, open"]
 fn every_way_to_ignore_a_test_is_open() {
     let s = Scratch::new();
     let missed: Vec<_> = [
@@ -259,7 +254,6 @@ fn every_way_to_ignore_a_test_is_open() {
 }
 
 #[test]
-#[ignore = "advt: a comment or another file's test of the same name keeps a repaired witness open, open"]
 fn a_repaired_witness_is_not_kept_open_by_other_text() {
     let s = Scratch::new();
     let repaired = "#[test]\nfn witness() {}\n";
@@ -267,12 +261,12 @@ fn a_repaired_witness_is_not_kept_open_by_other_text() {
     let commented = s.open(&format!("{repaired}// open!(witness, \"card-text: the old reason, open\", run());\n"));
     s.write("rust/crates/sim-core/tests/card_text_other.rs", "#[test]\n#[ignore]\nfn witness() {}\n");
     let twin = s.open(repaired);
+    assert!(open_tests(&s.0).unwrap().contains("card_text_other::witness"), "each test under its own file");
     assert!(commented.is_empty() && twin.is_empty(), "comment: {commented:?}; same name elsewhere: {twin:?}");
 }
 
 // ================================================================== the command
 #[test]
-#[ignore = "advt: the report prints a stale \"read\" for a card that changed since, open"]
 fn the_report_does_not_call_a_changed_card_read() {
     let base = baseline();
     let name = "Counterspell";
@@ -312,7 +306,6 @@ fn the_baseline_is_stable_and_export_changes_nothing() {
 }
 
 #[test]
-#[ignore = "advt: two branches that review neighbouring cards conflict in the baseline, open"]
 fn reviews_of_neighbouring_cards_merge() {
     let base = baseline();
     let (a, b) = ("Night's Whisper", "Nim Deathmantle"); // two lines that touch
@@ -572,6 +565,6 @@ fn no_mutation_of_a_guarded_card_passes() {
             eprintln!("MUTATION {kind} | {group}: {unseen} of {n} unseen; {some:?}");
         }
     }
-    let bad: Vec<_> = rates.iter().filter(|(k, g)| k.ends_with("digest") && g.values().any(|r| r.1 > 0)).collect();
+    let bad: Vec<_> = rates.iter().filter(|(_, g)| g.values().any(|r| r.1 > 0)).collect();
     assert!(bad.is_empty(), "{bad:?}");
 }

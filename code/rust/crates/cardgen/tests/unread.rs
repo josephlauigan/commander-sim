@@ -7,8 +7,11 @@ use cardgen::data::Project;
 use cardgen::dsl_parse::{compile_card, compile_card_unread};
 use cardgen::export::Inputs;
 use cardgen::unread::{
-    Baseline, CardText, State, check, collect, collect_with, missing_words, open_tests, regenerate, vocabulary,
+    Baseline, CardText, Reviewed, State, check, collect, collect_with, mark, missing_words, open_tests, regenerate,
+    vocabulary,
 };
+use sim_core::ids::PlayerId;
+use sim_core::testkit::{hand, perm, table};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::OnceLock;
@@ -160,16 +163,88 @@ fn a_new_finding_and_a_repaired_one_both_fail() {
 }
 
 #[test]
-fn a_witness_that_is_no_longer_open_must_leave_the_baseline() {
+fn a_witness_that_is_no_longer_open_is_settled_by_a_person() {
+    let witness = "card_text_owned::whisper_ai";
     let mut fixed = open();
-    assert!(fixed.remove("whisper_ai"), "Night's Whisper's AI witness is open");
+    assert!(fixed.remove(witness), "Night's Whisper's AI witness is open");
     let failures = check(fixture(), &baseline(), &fixed);
     assert_eq!(failures.len(), 1, "{failures:?}");
-    assert!(failures[0].starts_with("Night's Whisper | witness whisper_ai is no longer an open test"));
-    assert!(failures[0].contains("remove it from the baseline"));
+    let want = format!("Night's Whisper | witness {witness} is no longer an open test");
+    assert!(failures[0].starts_with(&want), "{failures:?}");
+    assert!(failures[0].contains("cardgen audit --unread --mark \"Night's Whisper\" read"));
+    // regenerating does not take the card out of "faulty": the reason stays until a person settles it
     let new = regenerate(fixture(), &baseline(), &fixed);
-    assert!(!new.cards["Night's Whisper"].why.contains(&"witness whisper_ai".to_string()));
-    assert!(check(fixture(), &new, &fixed).is_empty());
+    let r = &new.cards["Night's Whisper"];
+    assert_eq!(r.state, State::Faulty);
+    assert!(r.why.contains(&format!("witness {witness} is gone: check and edit by hand")), "{:?}", r.why);
+    assert_eq!(check(fixture(), &new, &fixed).len(), 1);
+}
+
+#[test]
+fn marking_a_card_is_one_step_and_refused_while_a_witness_is_open() {
+    let (cards, base) = (fixture(), baseline());
+    let name = "Night's Whisper";
+    for state in [State::Read, State::Unread] {
+        let e = mark(cards, &base, &open(), name, state, None).unwrap_err();
+        assert!(e.contains("still open"), "{e}");
+    }
+    let mut repaired = open();
+    repaired.retain(|w| !base.cards[name].why.contains(&format!("witness {w}")));
+    let gone = regenerate(cards, &base, &repaired);
+    assert_eq!(gone.cards[name].state, State::Faulty);
+    for state in [State::Read, State::Unread] {
+        let new = mark(cards, &gone, &repaired, name, state, None).unwrap();
+        assert_eq!((new.cards[name].state, new.cards[name].why.len()), (state, 0));
+        assert!(check(cards, &new, &repaired).is_empty(), "{:?}", check(cards, &new, &repaired));
+        // one card, nothing else
+        assert_eq!(new.strings, gone.strings);
+        assert!(new.cards.iter().all(|(n, r)| n == name || gone.cards[n] == *r));
+    }
+    // a fault needs a reason; a new one replaces the gone witness's line
+    assert!(mark(cards, &gone, &repaired, name, State::Faulty, None).is_err());
+    let new = mark(cards, &gone, &repaired, name, State::Faulty, Some("another fault")).unwrap();
+    assert!(new.cards[name].why.iter().any(|w| w == "another fault"));
+    assert!(new.cards[name].why.iter().all(|w| !w.ends_with("check and edit by hand")), "{:?}", new.cards[name].why);
+    assert!(mark(cards, &base, &open(), name, State::Faulty, Some("witness card_text_owned::no_such")).is_err());
+    assert!(mark(cards, &base, &open(), "No Such Card", State::Read, None).is_err());
+}
+
+#[test]
+fn a_card_in_no_deck_keeps_its_fault_and_it_counts_when_the_card_comes_in() {
+    let mut base = baseline();
+    let name = "Mondrak, Glory Dominus";
+    let without: Vec<CardText> = fixture().iter().filter(|c| c.name != name).cloned().collect();
+    // an entry written by hand or by --mark for a card no deck holds: no digest, no strings
+    base.cards
+        .insert(name.into(), Reviewed { state: State::Faulty, why: vec!["a fault".into()], ..Default::default() });
+    base.strings.remove(name);
+    assert!(check(&without, &base, &open()).is_empty(), "{:?}", check(&without, &base, &open()));
+    assert_eq!(regenerate(&without, &base, &open()).cards[name], base.cards[name]);
+    let failures = check(fixture(), &base, &open());
+    let counts = format!("{name} | now in a deck, and its entry counts: faulty (a fault)");
+    assert!(failures.contains(&counts), "{failures:?}");
+    let new = regenerate(fixture(), &base, &open());
+    assert_eq!((new.cards[name].state, new.cards[name].why.len()), (State::Faulty, 1));
+    assert!(check(fixture(), &new, &open()).is_empty());
+}
+
+#[test]
+fn every_missing_word_is_decided() {
+    let base = baseline();
+    let undecided: Vec<&String> = base
+        .strings
+        .iter()
+        .filter(|(n, s)| s.iter().any(|s| s.starts_with("missing word:")) && base.cards[*n].state == State::Unread)
+        .map(|(n, _)| n)
+        .collect();
+    assert!(undecided.is_empty(), "read the card against the engine and --mark it faulty or read: {undecided:?}");
+}
+
+#[test]
+fn a_file_with_conflict_markers_says_how_to_resolve_it() {
+    let text = BASELINE.replacen("\n", "\n<<<<<<< HEAD\n", 1);
+    let e = Baseline::parse(&text).unwrap_err();
+    assert!(e.contains("conflict") && e.contains("line by line"), "{e}");
 }
 
 #[test]
@@ -274,6 +349,7 @@ fn a_basic_search_and_a_sacrifice_cost_are_not_unread() {
         ("S", "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."),
         ("C", "Sacrifice a creature: Draw a card."),
         ("A", "{T}, Sacrifice an artifact: Draw a card."),
+        ("C", "Sacrifice another creature: Draw a card."), // see the engine test below
     ] {
         let (abilities, residual) = compile_card_unread("Test Card", text, types, None);
         assert!(!abilities.is_empty() && residual.is_empty(), "{text}: {residual:?}");
@@ -282,11 +358,92 @@ fn a_basic_search_and_a_sacrifice_cost_are_not_unread() {
     for (types, text, want) in [
         ("S", "Search your library for a Forest or Plains card, put it onto the battlefield, then shuffle.", "forest"),
         ("C", "Sacrifice a Goblin: Draw a card.", "goblin"),
-        ("C", "Sacrifice another creature: Draw a card.", "another"),
+        ("C", "Sacrifice another black creature: Draw a card.", "black"),
+        ("C", "Sacrifice another creature or artifact: Draw a card.", "artifact"),
     ] {
         let (_, residual) = compile_card_unread("Test Card", text, types, None);
         assert!(residual.iter().any(|r| r.text.to_lowercase().contains(want)), "{text}: {residual:?}");
     }
+}
+
+/// Why the check may drop "another": a compiled sacrifice cost never offers its own source.
+#[test]
+fn the_engine_does_not_offer_the_source_for_a_sacrifice_another_cost() {
+    let mut g = table(&["arzakon", "kraum-tymna-blue-breach-midrange"]);
+    let p = PlayerId(0);
+    let name = "Warren Soultrader";
+    assert!(card(fixture(), name).oracle.contains("Sacrifice another creature"));
+    let words = vocabulary(&Inputs::load(&project()).unwrap());
+    let v = missing_words(name, &card(fixture(), name).oracle, "C", None, &words);
+    assert!(!v.iter().any(|s| s.contains("\"another\"")), "{v:?}");
+    let m = perm(&mut g, p, name);
+    assert!(sim_core::dsl::human_abilities(&g, p, m).iter().any(|a| a.0.contains("sacrifice a creature")));
+    let ability = sim_core::dsl::human_abilities(&g, p, m)[0].1;
+    assert!(!sim_core::dsl::activate(&mut g, p, m, ability).unwrap(), "no other creature: refused");
+    assert!(g.perm(m).on_bf);
+}
+
+/// Why the check may drop a true fetch's land types: the engine's table says what each card prints, and its search
+/// follows the table.
+#[test]
+fn the_engine_fetches_only_the_printed_land_types() {
+    let words = vocabulary(&Inputs::load(&project()).unwrap());
+    for name in ["Polluted Delta", "Arid Mesa", "Windswept Heath"] {
+        let c = card(fixture(), name);
+        assert!(c.missing.is_empty() && !c.unread.iter().any(|u| u.starts_with("search filter")), "{c:?}");
+        // without the card's name the table has no row: the words are reported
+        let v = missing_words("Test Card", &c.oracle, "L", None, &words);
+        assert_eq!(v.iter().filter(|s| s.starts_with("missing word:")).count(), 2, "{v:?}");
+    }
+    for (lib, fetched) in [(["Forest", "Island"], Some("Island")), (["Forest", "Mountain"], None)] {
+        let mut g = table(&["arzakon", "kraum-tymna-blue-breach-midrange"]);
+        let p = PlayerId(0);
+        g.player_mut(p).library = lib.iter().map(|n| sim_core::testkit::card(&g, n)).collect();
+        let c = hand(&mut g, p, &["Polluted Delta"])[0];
+        sim_core::engine::turn::play_land_card(&mut g, p, c, "hand").unwrap();
+        sim_core::engine::stack::settle_stack(&mut g).unwrap();
+        let got = g.player(p).lands.iter().map(|&l| g.perm(l).name.to_string()).find(|n| lib.contains(&n.as_str()));
+        assert_eq!(got.as_deref(), fetched);
+    }
+}
+
+#[test]
+fn a_changed_card_is_listed_by_the_normal_report() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_cardgen"))
+        .current_dir(&project().root)
+        .args(["audit", "--unread"])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        text.contains("Check against the baseline: 0 line(s) to review"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+#[test]
+fn the_baseline_is_not_written_from_nothing_without_the_flag() {
+    let dir = std::process::Command::new("mktemp").args(["-d", "/tmp/unread-cli.XXXXXXXX"]).output().unwrap();
+    let dir = PathBuf::from(String::from_utf8(dir.stdout).unwrap().trim());
+    // a project of links to this one, without the baseline
+    let root = project().root.canonicalize().unwrap();
+    let copy = dir.join("code");
+    std::fs::create_dir_all(copy.join("rust/crates/cardgen/tests/fixtures")).unwrap();
+    for (from, to) in [(root.join("data"), "data"), (root.join("rust/crates/sim-core"), "rust/crates/sim-core")] {
+        std::os::unix::fs::symlink(from, copy.join(to)).unwrap();
+    }
+    std::os::unix::fs::symlink(root.join("../decklists"), dir.join("decklists")).unwrap();
+    let run = |args: &[&str]| {
+        std::process::Command::new(env!("CARGO_BIN_EXE_cardgen")).arg("--root").arg(&copy).args(args).output().unwrap()
+    };
+    let out = run(&["audit", "--unread", "--write-baseline"]);
+    let err = String::from_utf8_lossy(&out.stderr).into_owned();
+    let written = copy.join("rust/crates/cardgen/tests/fixtures/unread_known.json");
+    assert!(!out.status.success() && err.contains("--from-nothing") && !written.exists(), "{err}");
+    let out = run(&["audit", "--unread", "--write-baseline", "--from-nothing"]);
+    assert!(out.status.success() && written.exists(), "{}", String::from_utf8_lossy(&out.stderr));
+    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 #[test]
