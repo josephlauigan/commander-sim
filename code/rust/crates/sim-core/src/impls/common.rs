@@ -4022,7 +4022,9 @@ pub fn saga_lore_one(g: &mut Game, p: PlayerId, l: PermId) -> Res {
                     d.types.has(Types::ARTIFACT) && d.cmc <= 1 && !d.land && !d.tag(Tag::X)
                 })
                 .collect();
-            if !cs.is_empty() {
+            if cs.is_empty() {
+                shuffle_library(g, p);
+            } else {
                 // the deck's wish list first (a Breach piece, a combo part)
                 let want = crate::ai::tutor_pick(g, p, "art");
                 let c = cs

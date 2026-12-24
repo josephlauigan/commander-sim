@@ -1632,7 +1632,8 @@ fn run(
     Ok(())
 }
 
-/// search effects: a land to the battlefield or hand, or a card matching the filter, with the card `by`
+/// search effects: a land to the battlefield or hand, or a card matching the filter, with the card `by`. One search,
+/// however many cards it finds, and one shuffle after it
 fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
     let mut f = e.filter.clone().unwrap_or_default();
     if f.max_mv_x == Some(true) {
@@ -1646,50 +1647,55 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
         Some(Num::Int(k)) => *k,
         _ => 1,
     };
+    let k = k.max(0) as u32;
     let tapped = e.tapped == Some(true);
-    for _ in 0..k {
-        if f.kind.as_deref() == Some("land") && to == "battlefield" {
-            zones::land_ramp(g, p, 1, tapped)?;
-            continue;
+    if f.kind.as_deref() == Some("land") && to == "battlefield" {
+        return zones::land_ramp(g, p, k, tapped);
+    }
+    // a basic land to hand; "a land card" (Sylvan Scrying) takes any land through the pick below (it took a basic only,
+    // so a land tutor never found Gaea's Cradle)
+    if f.kind.as_deref() == Some("land") && to == "hand" && f.basic == Some(true) {
+        return zones::lands_to_hand(g, p, k);
+    }
+    let mut found: Vec<CardId> = vec![];
+    if crate::human::is_human(g, p) {
+        // practice mode: the person searches; "a card" with no quality named must be found
+        let named = f != Filter { kind: f.kind.clone(), ..Filter::default() }
+            || f.kind.as_deref().is_some_and(|t| t != "any" && t != "card");
+        let fc = f.clone();
+        let mut prompt = "Search your library".to_string();
+        if let Some(t) = f.kind.as_deref().filter(|t| *t != "any") {
+            prompt.push_str(&format!(" for {t} card"));
         }
-        // a basic land to hand; "a land card" (Sylvan Scrying) takes any land through the pick below (it took a basic
-        // only, so a land tutor never found Gaea's Cradle)
-        if f.kind.as_deref() == Some("land") && to == "hand" && f.basic == Some(true) {
-            zones::land_to_hand(g, p)?;
-            continue;
-        }
-        let cands: Vec<CardId> =
-            zones::searchable(g, p).into_iter().filter(|&c| card_matches(g, c, Some(&f))).collect();
-        if cands.is_empty() {
-            return Ok(());
-        }
-        let c = if crate::human::is_human(g, p) {
-            // practice mode: the person searches
-            let fc = f.clone();
-            let mut prompt = "Search your library".to_string();
-            if let Some(t) = f.kind.as_deref().filter(|t| *t != "any") {
-                prompt.push_str(&format!(" for {t} card"));
+        found = crate::human::choices::search_cards(
+            g,
+            p,
+            &|g: &Game, x: CardId| card_matches(g, x, Some(&fc)),
+            k as usize,
+            &prompt,
+            named,
+            false,
+        )?;
+    } else {
+        for _ in 0..k {
+            let cands: Vec<CardId> =
+                zones::searchable(g, p).into_iter().filter(|&c| card_matches(g, c, Some(&f))).collect();
+            if cands.is_empty() {
+                break;
             }
-            let got = crate::human::choices::search(
-                g,
-                p,
-                &|g: &Game, x: CardId| card_matches(g, x, Some(&fc)),
-                1,
-                &prompt,
-                true,
-            )?;
-            let Some(&c) = got.first() else { return Ok(()) };
-            g.player_mut(p).library.push(c); // put back: removed below like the AI's pick
-            c
-        } else {
             let wanted = g.loop_wants.iter().copied().find(|c| cands.contains(c));
             let pick = wanted.or_else(|| crate::ai::dsl_search_pick(g, p, &f, &cands));
-            pick.unwrap_or_else(|| max_by(&cands, |c| card_value(g, p, c) * 1000.0 + g.db.get(c).cmc as f64).unwrap())
-        };
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
+            let c = pick
+                .unwrap_or_else(|| max_by(&cands, |c| card_value(g, p, c) * 1000.0 + g.db.get(c).cmc as f64).unwrap());
+            let lib = &mut g.player_mut(p).library;
+            if let Some(i) = lib.iter().position(|&x| x == c) {
+                lib.remove(i);
+            }
+            found.push(c);
         }
+        crate::engine::tutors::shuffle_library(g, p);
+    }
+    for c in found {
         if let Some(a) = zones::agent_for(g, p) {
             zones::agent_take(g, a, p, c); // Opposition Agent
             continue;
@@ -1703,10 +1709,7 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
                 }
             }
             "graveyard" => g.player_mut(p).gy.push(c),
-            "top" => {
-                crate::engine::tutors::shuffle_library(g, p);
-                crate::engine::tutors::put_known_top(g, p, c); // --- ai-fix: B: p knows the card it put there
-            }
+            "top" => crate::engine::tutors::put_known_top(g, p, c), // --- ai-fix: B: p knows the card it put there
             _ => {
                 g.player_mut(p).hand.push(c);
                 g.player_mut(p).seen.insert(c);

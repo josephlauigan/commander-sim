@@ -779,7 +779,11 @@ fn mardu_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 pub fn mardu_discard(g: &mut Game, p: PlayerId) -> Res {
     let os = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("RWB"));
     if crate::human::is_human(g, p) {
-        let Some(q) = crate::human::defense::pick_opponent(g, p, "Mardu Charm", crate::cards::Colors::from_letters("RWB"))? else { return Ok(()) };
+        let Some(q) =
+            crate::human::defense::pick_opponent(g, p, "Mardu Charm", crate::cards::Colors::from_letters("RWB"))?
+        else {
+            return Ok(());
+        };
         let cands: Vec<CardId> = crate::engine::values::hand_proper(g, q)
             .into_iter()
             .filter(|&x| !g.db.get(x).creature && !g.db.get(x).land)

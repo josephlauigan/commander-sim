@@ -718,7 +718,10 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     let pl = g.player_mut(p);
-    let Some(i) = pl.library.iter().position(|&x| x == c) else { return Ok(true) };
+    let Some(i) = pl.library.iter().position(|&x| x == c) else {
+        shuffle_library(g, p);
+        return Ok(true);
+    };
     pl.library.remove(i);
     shuffle_library(g, p);
     g.last_x = 0;

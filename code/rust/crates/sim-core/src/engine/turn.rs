@@ -638,6 +638,7 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| fetch_legal(g, c, kinds)).collect();
     if cands.is_empty() {
         if crate::impls::titania::is_deck(g.player(p).key) {
+            crate::engine::tutors::shuffle_library(g, p); // it searched, and shuffles
             // the sacrifice is a cost: the land goes to the graveyard even with nothing to find (Titania)
             let fetch = g.perm(l).card();
             if remove_land(g, p, l, Some(Zone::Gy)) {

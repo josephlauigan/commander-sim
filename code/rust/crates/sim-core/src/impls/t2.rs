@@ -1453,7 +1453,9 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "search for a creature", None, None)? {
         return Ok(true);
     }
-    if g.player(p).library.contains(&want) {
+    if !g.player(p).library.contains(&want) {
+        shuffle_library(g, p);
+    } else {
         let pl = g.player_mut(p);
         remove_card(&mut pl.library, want);
         pl.hand.push(want);
@@ -1549,7 +1551,11 @@ fn pod_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.perm_mut(src).tapped = true;
     die(g, m, "sac")?;
     let label = format!("search for {}", g.db.get(c).name);
-    if !ability_window(g, p, Some(src), &label, Some(6.0), None)? || !g.player(p).library.contains(&c) {
+    if !ability_window(g, p, Some(src), &label, Some(6.0), None)? {
+        return Ok(true);
+    }
+    if !g.player(p).library.contains(&c) {
+        shuffle_library(g, p);
         return Ok(true);
     }
     remove_card(&mut g.player_mut(p).library, c);

@@ -596,7 +596,16 @@ fn tron_land_want(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// search p's library for a land card (any land, not only a basic) and put it onto the battlefield (tapped or not) or
 /// into the hand, then shuffle; the AI takes the one it wants most (`land_want`). The card, if one was found.
 pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res<Option<CardId>> {
-    let c = if crate::human::is_human(g, p) {
+    let human = crate::human::is_human(g, p);
+    // (a person's `search` has been seen already: what follows only shuffles again)
+    let shuffle = |g: &mut Game| {
+        if human {
+            crate::engine::tutors::shuffle_only(g, p);
+        } else {
+            crate::engine::tutors::shuffle_library(g, p);
+        }
+    };
+    let c = if human {
         let got = crate::human::choices::search(
             g,
             p,
@@ -619,7 +628,7 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
         pick
     };
     let Some(c) = c else {
-        crate::engine::tutors::shuffle_library(g, p);
+        shuffle(g);
         return Ok(None);
     };
     if let Some(a) = crate::engine::zones::agent_for(g, p) {
@@ -632,7 +641,7 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
         crate::engine::turn::put_land(g, p, c, tapped)?;
         crate::engine::zones::landfall(g, p)?;
     }
-    crate::engine::tutors::shuffle_library(g, p);
+    shuffle(g);
     crate::glog!(g, "    {} searches for {}", pname(g, p), g.db.get(c).name);
     Ok(Some(c))
 }

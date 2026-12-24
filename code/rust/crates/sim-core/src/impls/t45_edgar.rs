@@ -550,7 +550,10 @@ fn forerunner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| vampire_card(g, c)).collect();
-    let Some(c) = max_by(&lib, |c| card_worth(g, p, c, false)) else { return Ok(()) };
+    let Some(c) = max_by(&lib, |c| card_worth(g, p, c, false)) else {
+        shuffle_library(g, p);
+        return Ok(());
+    };
     remove_card(&mut g.player_mut(p).library, c);
     shuffle_library(g, p);
     g.player_mut(p).library.push(c); // the end of the list is the top

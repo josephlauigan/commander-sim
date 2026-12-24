@@ -213,7 +213,9 @@ pub fn gy_left(g: &mut Game, p: PlayerId, n: usize) -> Res {
 fn hand_attack(g: &mut Game, p: PlayerId, ok: fn(&Game, CardId) -> bool, what: &str) -> Res {
     if crate::human::is_human(g, p) {
         // "target opponent reveals their hand; you choose": a person chooses both
-        let Some(q) = crate::human::defense::pick_opponent(g, p, what, crate::cards::Colors::from_letters("B"))? else { return Ok(()) };
+        let Some(q) = crate::human::defense::pick_opponent(g, p, what, crate::cards::Colors::from_letters("B"))? else {
+            return Ok(());
+        };
         let cands: Vec<CardId> = crate::engine::values::hand_proper(g, q).into_iter().filter(|&c| ok(g, c)).collect();
         return crate::human::defense::take_from(g, p, q, &cands, what);
     }
@@ -305,7 +307,9 @@ fn decorum(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         match ctx.face.filter(|&q| g.player(q).alive) {
             Some(q) => q,
             None => {
-                let Some(q) = crate::human::specs::ask_player(g, p, "Decorum Dissertation")? else { return Ok("exile") };
+                let Some(q) = crate::human::specs::ask_player(g, p, "Decorum Dissertation")? else {
+                    return Ok("exile");
+                };
                 q
             }
         }

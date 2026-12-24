@@ -354,6 +354,8 @@ fn kotwo(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             remove_card(&mut g.player_mut(o).library, x);
             shuffle_library(g, o);
             crate::engine::turn::put_land(g, o, x, false)?;
+        } else {
+            shuffle_library(g, o);
         }
     }
     Ok(())
@@ -1158,6 +1160,8 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         remove_card(&mut g.player_mut(p).library, y);
         shuffle_library(g, p);
         enter(g, p, y, Enter::default())?;
+    } else {
+        shuffle_library(g, p);
     }
     Ok("gy")
 }
@@ -1190,6 +1194,7 @@ fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     die(g, s, "sac")?;
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&y| g.db.get(y).types.has(Types::ARTIFACT)).collect();
     if cs.is_empty() {
+        shuffle_library(g, p);
         return Ok("gy");
     }
     let wish = crate::ai::plans::wish_list(g, p);
@@ -2165,6 +2170,8 @@ fn farseek(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         shuffle_library(g, p);
         g.add_land(p, x, true);
         crate::glog!(g, "    Farseek finds {}", g.db.get(x).name);
+    } else {
+        shuffle_library(g, p);
     }
     Ok("gy")
 }

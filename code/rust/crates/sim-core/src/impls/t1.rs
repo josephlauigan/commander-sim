@@ -1067,6 +1067,8 @@ fn harbinger(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         remove_first(&mut g.player_mut(p).library, c);
         shuffle_library(g, p);
         g.player_mut(p).library.push(c);
+    } else {
+        shuffle_library(g, p);
     }
     Ok(())
 }
@@ -1116,6 +1118,7 @@ fn lightpaws(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let cands: Vec<CardId> =
         cands.into_iter().filter(|c| g.player(o).library.contains(c) && !have.contains(c)).collect();
     if cands.is_empty() || !controls(g, o, src) {
+        shuffle_library(g, o);
         return Ok(());
     }
     let c = first_max(&cands, |c| (g.db.get(c).cmc, card_worth(g, o, c, false))).unwrap();

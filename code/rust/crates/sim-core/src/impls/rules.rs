@@ -732,6 +732,8 @@ pub fn emblem_combat(g: &mut Game, p: PlayerId, a: PermId, d: PlayerId, dmg: i32
             remove_card(&mut g.player_mut(p).library, c);
             shuffle_library(g, p);
             enter(g, p, c, Enter::default())?;
+        } else {
+            shuffle_library(g, p);
         }
     }
     Ok(())

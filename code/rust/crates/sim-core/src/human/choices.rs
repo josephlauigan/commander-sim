@@ -255,8 +255,9 @@ pub fn sacrifice_permanent(g: &mut Game, q: PlayerId, cands: &[PermId], why: &st
 }
 
 // ------------------------------------------------------------------ searching the library
-/// p searches their library for up to k cards matching `pred`; returns them (taken out of the library, not yet put
-/// anywhere). Then the library is shuffled.
+/// p searches their library for up to k cards matching `pred`, no two with one name; returns them (taken out of the
+/// library, not yet put anywhere). Then the library is shuffled, found or not (`tutors::shuffle_library`: what watches
+/// searches sees it). `allow_none`: only where the card's text names a quality, or says "up to" (CR 701.23b, d).
 pub fn search(
     g: &mut Game,
     p: PlayerId,
@@ -265,37 +266,44 @@ pub fn search(
     prompt: &str,
     allow_none: bool,
 ) -> Res<Vec<CardId>> {
-    let mut pool: Vec<CardId> = vec![];
-    for c in zones::searchable(g, p) {
-        if pred(g, c) && !pool.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
-            pool.push(c);
-        }
-    }
-    pool.sort_by(|&a, &b| g.db.get(a).name.cmp(&g.db.get(b).name));
+    search_cards(g, p, pred, k, prompt, allow_none, true)
+}
+
+/// `search`, taking two cards with one name where the text allows it (`distinct` false)
+pub fn search_cards(
+    g: &mut Game,
+    p: PlayerId,
+    pred: &dyn Fn(&Game, CardId) -> bool,
+    k: usize,
+    prompt: &str,
+    allow_none: bool,
+    distinct: bool,
+) -> Res<Vec<CardId>> {
     let mut got = vec![];
     for i in 0..k {
+        let mut pool: Vec<CardId> = vec![];
+        for c in zones::searchable(g, p) {
+            let same = |x: CardId| g.db.get(x).name == g.db.get(c).name;
+            if pred(g, c) && !pool.iter().any(|&x| same(x)) && !(distinct && got.iter().any(|&x| same(x))) {
+                pool.push(c);
+            }
+        }
         if pool.is_empty() {
             break;
         }
+        pool.sort_by(|&a, &b| g.db.get(a).name.cmp(&g.db.get(b).name));
         let labels: Vec<String> = pool.iter().map(|&c| card_label(g, c)).collect();
         let pr = if k > 1 { format!("{prompt} ({} of {k})", i + 1) } else { prompt.to_string() };
         let j = choose(g, p, "search", &pr, &labels, if allow_none { Some("find nothing") } else { None }, None)?;
         let Some(j) = j else { break };
-        let c = pool.remove(j);
+        let c = pool[j];
         let lib = &mut g.player_mut(p).library;
         let at = lib.iter().position(|&x| x == c).unwrap();
         lib.remove(at);
         got.push(c);
     }
-    shuffle_library(g, p);
+    crate::engine::tutors::shuffle_library(g, p);
     Ok(got)
-}
-
-/// `g.rng.shuffle(p.library)`
-pub fn shuffle_library(g: &mut Game, p: PlayerId) {
-    let mut lib = std::mem::take(&mut g.player_mut(p).library);
-    g.rng.shuffle(&mut lib);
-    g.player_mut(p).library = lib;
 }
 
 /// One basic land card of p's choice (by name), taken out of the library, or None.

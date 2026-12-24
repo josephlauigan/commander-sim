@@ -234,6 +234,8 @@ fn tezz_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         remove_card(&mut g.player_mut(p).library, c);
         shuffle_library(g, p);
         enter(g, p, c, Enter::default())?;
+    } else {
+        shuffle_library(g, p);
     }
     Ok(())
 }
@@ -324,6 +326,8 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         remove_card(&mut g.player_mut(p).library, y);
         shuffle_library(g, p);
         enter(g, p, y, Enter::default())?;
+    } else {
+        shuffle_library(g, p);
     }
     Ok("gy")
 }
@@ -778,6 +782,7 @@ fn zur(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res
         let name = &*g.db.get(c).name;
         (ZUR_PREF.iter().position(|&n| n == name).unwrap_or(99), -card_worth(g, p, c, false))
     }) else {
+        shuffle_library(g, p);
         return Ok(vec![]);
     };
     remove_card(&mut g.player_mut(p).library, c);

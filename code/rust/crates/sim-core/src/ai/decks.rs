@@ -319,7 +319,7 @@ pub fn tut_kind(g: &Game, p: PlayerId, k: &str) -> String {
 }
 
 /// the kinds TUTOR_OK knows (any other kind finds anything)
-fn tutor_ok_known(kind: &str) -> &str {
+pub(crate) fn tutor_ok_known(kind: &str) -> &str {
     match kind {
         "is" | "art" | "perm" | "ubr" | "cre2" | "cre" | "ench" | "ae" | "legcol" => kind, // --- ai-fix: B: "ae"
         k if k.starts_with("col:") => k,

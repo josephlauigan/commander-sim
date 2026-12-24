@@ -443,9 +443,11 @@ fn sisay_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     pay(g, p, 0, "WUBRG", false)?;
     stat(g, p, "jr_sisay", 1);
     crate::glog!(g, "  {} activates Sisay: {}", pname(g, p), cname(g, t));
-    if !ability_window(g, p, Some(src), &format!("search for {}", cname(g, t)), None, None)?
-        || !g.player(p).library.contains(&t)
-    {
+    if !ability_window(g, p, Some(src), &format!("search for {}", cname(g, t)), None, None)? {
+        return Ok(true);
+    }
+    if !g.player(p).library.contains(&t) {
+        shuffle_library(g, p);
         return Ok(true);
     }
     remove_card(&mut g.player_mut(p).library, t);

@@ -675,6 +675,7 @@ pub fn put_creature(
 ) -> Res<Option<CardId>> {
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).creature && pred(g, c)).collect();
     if cs.is_empty() {
+        shuffle_library(g, p);
         return Ok(None);
     }
     if crate::human::is_human(g, p) {

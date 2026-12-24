@@ -801,10 +801,8 @@ fn recruiter(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     for &c in &gs {
         remove_first(&mut g.player_mut(o).library, c);
     }
-    let mut lib = std::mem::take(&mut g.player_mut(o).library);
-    g.rng.shuffle(&mut lib);
-    lib.extend(gs);
-    g.player_mut(o).library = lib;
+    crate::engine::tutors::shuffle_library(g, o);
+    g.player_mut(o).library.extend(gs);
     Ok(())
 }
 

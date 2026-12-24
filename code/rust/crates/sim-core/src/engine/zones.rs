@@ -2756,7 +2756,9 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 pub fn archon_trig(g: &mut Game, p: PlayerId, q: Option<PlayerId>) -> Res {
     let q = if q.is_none() && crate::human::is_human(g, p) {
         // the person picks the opponent
-        let Some(q) = crate::human::choices::target_opponent(g, p, "Archon of Cruelty", crate::cards::Colors::from_letters("B"))? else {
+        let Some(q) =
+            crate::human::choices::target_opponent(g, p, "Archon of Cruelty", crate::cards::Colors::from_letters("B"))?
+        else {
             return Ok(());
         };
         Some(q)
@@ -2840,6 +2842,12 @@ fn basics_in(g: &Game, p: PlayerId) -> Vec<CardId> {
 
 /// search for n basic lands and put them onto the battlefield (tapped or not)
 pub fn land_ramp(g: &mut Game, p: PlayerId, n: u32, tapped: bool) -> Res {
+    ramp_lands(g, p, n, tapped)?;
+    crate::engine::tutors::shuffle_library(g, p); // one search, shuffled once, found or not
+    Ok(())
+}
+
+fn ramp_lands(g: &mut Game, p: PlayerId, n: u32, tapped: bool) -> Res {
     let human = crate::human::is_human(g, p);
     for _ in 0..n {
         if human {
@@ -3002,16 +3010,35 @@ fn landfall_once(g: &mut Game, p: PlayerId, pass: i32, copies: &[i32], land: Opt
 /// search for a basic land and put it into your hand. Every such search in the pool reveals the land (landcycling,
 /// Land Tax, Cultivate, Strixhaven Skycoach), so the log names it for everyone
 pub fn land_to_hand(g: &mut Game, p: PlayerId) -> Res {
-    if crate::human::is_human(g, p) {
-        if let Some(c) = crate::human::choices::pick_basic(g, p, "Search for a basic land to put into your hand")? {
+    lands_to_hand(g, p, 1)
+}
+
+/// one search for up to n basic lands, then one shuffle
+pub fn lands_to_hand(g: &mut Game, p: PlayerId, n: u32) -> Res {
+    hand_lands(g, p, n)?;
+    crate::engine::tutors::shuffle_library(g, p);
+    Ok(())
+}
+
+/// one search for basic lands, some put onto the battlefield and some into the hand (Cultivate), then one shuffle
+pub fn land_ramp_and_hand(g: &mut Game, p: PlayerId, n: u32, tapped: bool, to_hand: u32) -> Res {
+    ramp_lands(g, p, n, tapped)?;
+    hand_lands(g, p, to_hand)?;
+    crate::engine::tutors::shuffle_library(g, p);
+    Ok(())
+}
+
+fn hand_lands(g: &mut Game, p: PlayerId, n: u32) -> Res {
+    for _ in 0..n {
+        if crate::human::is_human(g, p) {
+            let prompt = "Search for a basic land to put into your hand";
+            let Some(c) = crate::human::choices::pick_basic(g, p, prompt)? else { break };
             g.player_mut(p).hand.push(c);
             crate::glog!(g, "    {} reveals {} and puts it into their hand", g.player(p).name, g.db.get(c).name);
+            continue;
         }
-        crate::human::choices::shuffle_library(g, p);
-        return Ok(());
-    }
-    let basics = basics_in(g, p);
-    if let Some(&c) = g.rng.choice(&basics) {
+        let basics = basics_in(g, p);
+        let Some(&c) = g.rng.choice(&basics) else { break };
         let lib = &mut g.player_mut(p).library;
         let i = lib.iter().position(|&x| x == c).unwrap();
         lib.remove(i);

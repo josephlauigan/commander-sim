@@ -281,7 +281,10 @@ fn clancaller_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !ability_window(g, p, Some(src), "search for Elvish Clancaller", None, None)? {
         return Ok(true);
     }
-    let Some(c) = find(g) else { return Ok(true) };
+    let Some(c) = find(g) else {
+        shuffle_library(g, p);
+        return Ok(true);
+    };
     remove_card(&mut g.player_mut(p).library, c);
     shuffle_library(g, p);
     enter(g, p, c, Enter::default())?;
@@ -525,6 +528,8 @@ fn reshape(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         remove_card(&mut g.player_mut(p).library, y);
         shuffle_library(g, p);
         enter(g, p, y, Enter::default())?;
+    } else {
+        shuffle_library(g, p);
     }
     Ok("gy")
 }
@@ -714,7 +719,10 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
     if went && !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger_for_land(g, sac, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
     }
-    let Some(target) = target.filter(|t| g.player(p).library.contains(t)) else { return Ok("gy") };
+    let Some(target) = target.filter(|t| g.player(p).library.contains(t)) else {
+        shuffle_library(g, p);
+        return Ok("gy");
+    };
     remove_card(&mut g.player_mut(p).library, target);
     shuffle_library(g, p);
     g.player_mut(p).stat("tutored", 1);

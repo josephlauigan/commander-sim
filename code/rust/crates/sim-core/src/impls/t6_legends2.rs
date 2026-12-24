@@ -158,9 +158,11 @@ fn magda_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         }
     }
     crate::glog!(g, "  {} sacrifices five Treasures: Magda searches for {}", g.player(p).name, g.db.get(t).name);
-    if !ability_window(g, p, Some(src), &format!("search for {}", g.db.get(t).name), None, None)?
-        || !g.player(p).library.contains(&t)
-    {
+    if !ability_window(g, p, Some(src), &format!("search for {}", g.db.get(t).name), None, None)? {
+        return Ok(true);
+    }
+    if !g.player(p).library.contains(&t) {
+        shuffle_library(g, p);
         return Ok(true);
     }
     remove_card(&mut g.player_mut(p).library, t);

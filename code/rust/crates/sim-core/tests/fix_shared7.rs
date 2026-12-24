@@ -1,13 +1,16 @@
 //! Repairs after the fifth shared-deck review: the Finale's reading, Containment Priest and creature lands, and the
 //! rest of the round by item.
 
-use sim_core::engine::{life, stack, turn};
-use sim_core::ids::{PermId, PlayerId};
+use sim_core::ai::brain;
+use sim_core::control::Answer;
+use sim_core::engine::{cast, life, stack, turn, zones};
+use sim_core::human::{human, script::ScriptHuman};
+use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::combos;
 use sim_core::settings::Profile;
-use sim_core::state::{Game, Step};
+use sim_core::state::{Ctx, Game, Step};
 use sim_core::testkit::*;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
@@ -145,10 +148,8 @@ fn a_walker_gets_no_attacker_it_can_do_without() {
         let w = perm(&mut g, Q, "Karn, the Great Creator");
         g.perm_mut(w).loyalty = Some(loyalty);
         let atk: Vec<PermId> = powers.iter().map(|&p| body(&mut g, P, p, p)).collect();
-        let mut got: Vec<i32> = sim_core::engine::combat::walker_attacks(&g, P, &atk, Q, &[])
-            .iter()
-            .map(|x| g.perm(x.0).pow)
-            .collect();
+        let mut got: Vec<i32> =
+            sim_core::engine::combat::walker_attacks(&g, P, &atk, Q, &[]).iter().map(|x| g.perm(x.0).pow).collect();
         got.sort_unstable();
         assert_eq!(got, sent, "{powers:?} at {loyalty}");
     }
@@ -187,5 +188,199 @@ fn a_drain_and_a_feeder_run_until_the_opponents_are_out() {
                 assert!(!g.player(Q).alive, "{drain} + {feeder} (loss {by_loss}): Q at {}", g.player(Q).life);
             }
         }
+    }
+}
+
+// ------------------------------------------------------------------ a land put onto the battlefield
+
+/// "enters tapped unless ..." is the land's own, fetched as well as played
+#[test]
+fn a_fetched_land_asks_its_own_condition() {
+    for (name, basics, tapped) in [
+        ("Canopy Vista", 0, true),
+        ("Canopy Vista", 2, false),
+        ("Prairie Stream", 0, true),
+        ("Prairie Stream", 2, false),
+    ] {
+        let mut g = seats(&[KR, KRENKO]);
+        lands(&mut g, P, "Swamp", basics, false);
+        let found = card(&g, name);
+        g.player_mut(P).library = vec![found];
+        let c = hand(&mut g, P, &["Flooded Strand"])[0];
+        turn::play_land_card(&mut g, P, c, "hand").unwrap();
+        settle(&mut g);
+        let l = g.player(P).lands.iter().copied().find(|&l| g.perm(l).card() == found).expect("fetched");
+        assert_eq!(g.perm(l).tapped, tapped, "{name} with {basics} basics: {:?}", g.log);
+    }
+}
+
+// ------------------------------------------------------------------ searches
+
+fn library(g: &mut Game, p: PlayerId, names: &[&str]) {
+    let cs: Vec<CardId> = names.iter().map(|n| card(g, n)).collect();
+    g.player_mut(p).library = cs;
+}
+
+/// a person who takes the first choice of everything, and what they were offered in searches
+fn searcher(g: &mut Game) -> Arc<Mutex<Vec<Vec<String>>>> {
+    let asked: Arc<Mutex<Vec<Vec<String>>>> = Arc::default();
+    let seen = asked.clone();
+    let h = ScriptHuman::from_fn(move |r| {
+        if r.kind == "search" {
+            seen.lock().unwrap().push(r.choices.clone());
+        }
+        match r.kind {
+            "priority" | "respond" => Answer::Action(serde_json::json!({"do": "pass"})),
+            _ if r.choices.is_empty() => Answer::Yes,
+            _ => Answer::Pick(0),
+        }
+    });
+    g.humans.add(P, Arc::new(h));
+    asked
+}
+
+/// floating mana of every colour (a person pays from the pool)
+fn fill_pool(g: &mut Game) {
+    for col in ['W', 'U', 'B', 'R', 'G'] {
+        g.player_mut(P).pool.add(col, 4);
+    }
+}
+
+/// Archivist of Oghma sees every search once, the AI's and a person's, whether it finds anything or not
+#[test]
+fn every_search_is_shuffled_and_seen_once() {
+    let found = ["Island", "Island", "Sol Ring", "Swamp", "Forest"];
+    for name in ["Demonic Tutor", "Vampiric Tutor", "Nature's Lore", "Farseek", "Rampant Growth", "Cultivate"] {
+        for person in [false, true] {
+            for empty in [false, true] {
+                let mut g = seats(&[KR, KRENKO]);
+                perm(&mut g, Q, "Archivist of Oghma");
+                settle(&mut g);
+                lands(&mut g, P, "Bayou", 3, false);
+                lands(&mut g, P, "Underground Sea", 2, false);
+                if empty {
+                    library(&mut g, P, &["Lightning Bolt", "Lightning Bolt"]);
+                } else {
+                    library(&mut g, P, &found);
+                }
+                // Demonic and Vampiric Tutor always find a card
+                if empty && name.ends_with("Tutor") {
+                    continue;
+                }
+                let life = g.player(Q).life;
+                if person {
+                    searcher(&mut g);
+                    fill_pool(&mut g);
+                    let c = hand(&mut g, P, &[name])[0];
+                    assert_eq!(human::cast(&mut g, P, c, "hand").unwrap(), None, "{name}");
+                } else {
+                    let c = hand(&mut g, P, &[name])[0];
+                    assert!(brain::do_cast(&mut g, P, c, None).unwrap(), "{name}");
+                }
+                settle(&mut g);
+                assert_eq!(g.player(Q).life, life + 1, "{name} person {person} empty {empty}: {:?}", g.log);
+            }
+        }
+    }
+}
+
+/// "search your library for a card" has no quality to fail to find (CR 701.23d)
+#[test]
+fn a_search_for_any_card_offers_no_way_out() {
+    for name in ["Demonic Tutor", "Diabolic Tutor", "Vampiric Tutor", "Imperial Seal", "Gamble", "Intuition"] {
+        let mut g = seats(&[KR, KRENKO]);
+        fill_pool(&mut g);
+        library(&mut g, P, &["Island", "Sol Ring", "Swamp", "Forest"]);
+        let asked = searcher(&mut g);
+        let c = hand(&mut g, P, &[name])[0];
+        assert_eq!(human::cast(&mut g, P, c, "hand").unwrap(), None, "{name}");
+        settle(&mut g);
+        let asked = asked.lock().unwrap();
+        assert!(!asked.is_empty(), "{name} asked");
+        assert!(asked.iter().all(|c| c.iter().all(|x| x != "find nothing")), "{name}: {asked:?}");
+    }
+}
+
+// ------------------------------------------------------------------ creatures that die together
+
+/// a death watcher among them, first in the order, still sees the rest die
+#[test]
+fn creatures_hit_together_die_together() {
+    for name in ["Golgari Charm", "Doomwake Giant", "Thundermaw Hellkite", "Olivia's Wrath"] {
+        let mut g = seats(&[KR, KRENKO]);
+        let artist = perm(&mut g, Q, "Zulaport Cutthroat");
+        g.perm_mut(artist).fly = true;
+        for _ in 0..3 {
+            let m = body(&mut g, Q, 1, 1);
+            g.perm_mut(m).fly = true;
+        }
+        if name == "Olivia's Wrath" {
+            perm(&mut g, P, "Vampire Nighthawk"); // one Vampire: -1/-1
+        }
+        settle(&mut g);
+        let (mine, theirs) = (g.player(P).life, g.player(Q).life);
+        if name == "Doomwake Giant" || name == "Thundermaw Hellkite" {
+            let c = card(&g, name);
+            zones::enter(&mut g, P, c, zones::Enter::default()).unwrap();
+        } else {
+            fill_pool(&mut g);
+            searcher(&mut g);
+            let c = hand(&mut g, P, &[name])[0];
+            if name == "Golgari Charm" {
+                // (a person is not asked for the Charm's mode: reported open)
+                let ctx = Ctx { mode: Some("shrink"), ..Ctx::default() };
+                cast::cast_card(&mut g, P, c, "hand", ctx).unwrap();
+            } else {
+                assert_eq!(human::cast(&mut g, P, c, "hand").unwrap(), None, "{name}");
+            }
+        }
+        settle(&mut g);
+        assert_eq!(creatures(&g, Q), 0, "{name}: {:?}", g.log);
+        assert_eq!((g.player(P).life, g.player(Q).life), (mine - 4, theirs + 4), "{name}: {:?}", g.log);
+    }
+}
+
+// ------------------------------------------------------------------ damage stays on a creature
+
+/// two sources' damage in one turn adds up, a sweep's too, and it is gone after the turn
+#[test]
+fn damage_adds_up_until_cleanup() {
+    let mut g = seats(&[KR, KRENKO]);
+    let m = body(&mut g, Q, 4, 4);
+    life::damage_creatures(&mut g, P, None, &[(m, 2)]).unwrap();
+    assert!(g.perm(m).on_bf);
+    life::damage_creatures(&mut g, P, None, &[(m, 1)]).unwrap();
+    assert!(g.perm(m).on_bf, "3 of 4");
+    life::damage_creatures(&mut g, P, None, &[(m, 1)]).unwrap();
+    assert!(!g.perm(m).on_bf, "4 of 4: {:?}", g.log);
+
+    let n = body(&mut g, Q, 4, 4);
+    life::damage_creatures(&mut g, P, None, &[(n, 3)]).unwrap();
+    turn::step_start(&mut g, Q).unwrap();
+    life::damage_creatures(&mut g, P, None, &[(n, 3)]).unwrap();
+    assert!(g.perm(n).on_bf, "last turn's damage is gone: {:?}", g.log);
+}
+
+// ------------------------------------------------------------------ a partial kill against the whole table
+
+/// the Finale now reaches one opponent; next turn, with Kinnan, Thrasios and a third creature untapped, all of them. It
+/// is kept, unless the opponent it takes out now is the one who threatens most
+#[test]
+fn a_partial_kill_waits_for_the_table_unless_it_takes_the_threat() {
+    for threat in [R, Q] {
+        let mut g = finale_board();
+        body(&mut g, P, 2, 2);
+        let m = body(&mut g, P, 2, 2);
+        g.perm_mut(m).tapped = true;
+        body(&mut g, R, 2, 2);
+        g.player_mut(S).life = 900;
+        for n in ["Sol Ring", "Mana Crypt", "Thran Dynamo"] {
+            perm(&mut g, threat, n);
+        }
+        settle(&mut g);
+        let taken = taken(&g);
+        assert!(!taken.is_empty() && !taken.contains(&R), "{taken:?}");
+        let offered = brain::main_options(&mut g, P, false).unwrap().iter().any(|o| o.label.contains(THRASIOS_LINE));
+        assert_eq!(offered, taken.contains(&threat), "threat {threat:?}, taken {taken:?}: {:?}", g.log);
     }
 }

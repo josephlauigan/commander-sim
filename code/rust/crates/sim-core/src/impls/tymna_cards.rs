@@ -1176,9 +1176,7 @@ fn godo_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if live(g, e) && live(g, src) {
         super::cloud::attach(g, e, src);
     }
-    let mut lib = std::mem::take(&mut g.player_mut(o).library);
-    g.rng.shuffle(&mut lib);
-    g.player_mut(o).library = lib;
+    crate::engine::tutors::shuffle_library(g, o);
     Ok(())
 }
 
