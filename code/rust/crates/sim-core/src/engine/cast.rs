@@ -663,7 +663,7 @@ pub struct Cast {
     /// its context as it left the stack (Desertion's controller: `Ctx::desert_to`)
     pub ctx: Ctx,
     /// the mana spent on it, and whether any of it was coloured: what a permanent it becomes enters with
-    pub(crate) spent: (u32, bool),
+    pub spent: (u32, bool),
 }
 
 impl Cast {

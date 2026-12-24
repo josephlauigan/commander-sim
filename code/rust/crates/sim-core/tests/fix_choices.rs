@@ -1011,7 +1011,7 @@ fn a_commander_spell_countered_as_card_code_casts_it_may_go_back_to_the_command_
     set_commander(&mut g, P, "Kinnan, Bonder Prodigy");
     let c = card(&g, "Kinnan, Bonder Prodigy");
     g.player_mut(P).set_cmd_zone(c, false);
-    let done = cast::Cast { resolves: false, by: None, ctx: Ctx::default() };
+    let done = cast::Cast { resolves: false, by: None, ctx: Ctx::default(), spent: (0, false) };
     cast::countered(&mut g, P, c, "hand", &done).unwrap();
     assert!(g.player(P).cmd_zone_of(c) && !g.player(P).gy.contains(&c));
 }

@@ -27,9 +27,7 @@ fn paid_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &'static str) {
     let (gn, pi) = parts::cost_of(g, p, c);
     assert!(parts::pay_spell(g, p, c, gn, &pi, false).unwrap(), "payment for {}: {gn} {pi}", g.db.get(c).name);
     assert!(
-        cast::cast_card(g, p, c, zone.into(), Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
-            .unwrap(),
+        cast::cast_card(g, p, c, zone, Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap(),
         "cast {}",
         g.db.get(c).name
     );

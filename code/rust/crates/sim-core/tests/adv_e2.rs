@@ -52,7 +52,7 @@ fn servant(g: &mut Game, library: &[&str]) -> PermId {
 fn unsummon(g: &mut Game, m: PermId) {
     let c = hand(g, P0, &[UNSUMMON])[0];
     assert!(
-        cast::cast_card(g, P0, c, "hand".into(), Ctx { target: Some(m), ..Ctx::default() })
+        cast::cast_card(g, P0, c, "hand", Ctx { target: Some(m), ..Ctx::default() })
             .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
