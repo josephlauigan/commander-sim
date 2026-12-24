@@ -160,7 +160,7 @@ fn first_replaced_draw_of_draw_two_consumes_no_ordinal() {
             g.player_mut(P1).urabrask = Some(g.turn_stamp());
             resolving_with(&mut g, |g| zones::draw(g, P1, 2, false)).unwrap();
             assert_eq!(g.player(P1).draw_n, prior + 1);
-            assert_eq!(g.player(P0).tokens_there().treasures as u32, prior);
+            assert_eq!(g.player(P0).tokens_there().treasures, prior);
             zones::draw(&mut g, P1, 1, false).unwrap();
             assert_eq!(g.player(P0).tokens_there().treasures, 1);
         }

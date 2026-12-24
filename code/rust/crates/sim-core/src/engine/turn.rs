@@ -1335,7 +1335,7 @@ fn return_phased_lands(g: &mut Game) {
         g.players[i].phased_lands.retain(|&l| perms[l.index()].phased);
         let mut at: Vec<(i64, PermId)> = back
             .into_iter()
-            .map(|l| (g.perm_mut(l).data.remove(DataKey::LandSlot).map_or(i64::MAX, |v| i64::from(v.int())), l))
+            .map(|l| (g.perm_mut(l).data.remove(DataKey::LandSlot).map_or(i64::MAX, |v| v.int()), l))
             .collect();
         at.sort_by_key(|x| x.0); // (a stable sort: ties keep the order they phased out in)
         for (place, l) in at {

@@ -9,7 +9,7 @@ use sim_core::engine::life::check_state;
 use sim_core::engine::mana::{Source, can_pay, mana_units};
 use sim_core::engine::{cast, combat, removal, stack, turn, zones};
 use sim_core::hooks::Action;
-use sim_core::ids::{CardId, PermId, PlayerId};
+use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game, Val};
 use sim_core::sym::intern;
 use sim_core::testkit::*;
@@ -701,9 +701,7 @@ fn strip(src: &str) -> Vec<u8> {
             && (b.get(i + 2) == Some(&b'\'') || (b.get(i + 1) == Some(&b'\\') && b.get(i + 3) == Some(&b'\'')))
         {
             let n = if b[i + 1] == b'\\' { 4 } else { 3 };
-            for k in i + 1..i + n - 1 {
-                out[k] = b'_';
-            }
+            out[i + 1..i + n - 1].fill(b'_');
             i += n;
         } else {
             i += 1;
