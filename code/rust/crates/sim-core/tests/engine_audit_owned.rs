@@ -475,7 +475,6 @@ fn abrade_does_not_kill_a_toughness_five_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: Abrade artifact mode for a person, open"]
 fn abrade_can_destroy_a_noncreature_artifact_for_a_person() {
     let mut g = game();
     let m = perm(&mut g, Q, "Sol Ring");
@@ -1516,7 +1515,8 @@ fn clean_smaug_the_magnificent_damage_equals_treasures() {
 #[test]
 fn clean_solemn_simulacrum_finds_only_basics_and_draws() {
     let mut g = game();
-    library(&mut g, P, &["Command Tower", "Island"]);
+    // (a card to spare: the AI does not take its last card with a "you may draw")
+    library(&mut g, P, &["Command Tower", "Command Tower", "Island"]);
     let s = perm(&mut g, P, "Solemn Simulacrum");
     assert_eq!(g.player(P).lands.len(), 1, "one basic land");
     assert!(g.perm(g.player(P).lands[0]).tapped);

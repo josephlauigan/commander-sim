@@ -224,9 +224,12 @@ fn a_card_an_effect_holds_is_not_moved_or_paid_for_when_a_lock_forbids_it() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// where the card is held, the card, and the board
+type Site = (&'static str, &'static str, fn() -> Game);
+
 #[test]
 fn a_card_an_effect_holds_is_in_one_zone_whether_cast_countered_or_refused() {
-    let sites: [(&str, &str, fn() -> Game); 4] = [
+    let sites: [Site; 4] = [
         ("Mosswort Bridge", "Divination", || hideaway("Mosswort Bridge")),
         ("Windbrisk Heights", "Divination", || hideaway("Windbrisk Heights")),
         ("Dauthi Voidwalker", "Damnation", voidwalker),

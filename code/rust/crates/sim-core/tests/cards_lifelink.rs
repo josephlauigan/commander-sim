@@ -354,7 +354,8 @@ fn a_spell_gains_nothing_with_a_lifelinker_out() {
     g.perm_mut(k).lifelink = true;
     let axe = take(&mut g, P0, "Lava Axe");
     let before = (g.player(P0).life, g.player(P1).life + g.player(P2).life);
-    sim_core::dsl::resolve_spell(&mut g, P0, axe, &Ctx::default()).unwrap();
+    let at = Ctx { face: Some(P1), ..Ctx::default() }; // (a player or planeswalker: named as it is cast)
+    sim_core::engine::cast::resolve(&mut g, P0, axe, &at, "hand").unwrap();
     assert_eq!(g.player(P1).life + g.player(P2).life, before.1 - 5, "Lava Axe: 5 damage");
     assert_eq!(g.player(P0).life, before.0, "a spell has no lifelink");
 }

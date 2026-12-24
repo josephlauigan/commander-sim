@@ -61,8 +61,6 @@ impls/mine.rs | twinflame_go | 2 | ticket |
 impls/opp_discard.rs | lantern_go | 1 | ticket | 
 impls/partials.rs | answer_ability | 1 | ticket | 
 impls/partials.rs | bestow_go | 1 | ticket | 
-impls/partials.rs | cast_mode | 1 | ticket | 
-impls/partials.rs | insight_go | 1 | ticket | 
 impls/partials.rs | jaxis_blitz_go | 1 | ticket | 
 impls/partials.rs | jaxis_copy_go | 1 | ticket | 
 impls/partials.rs | tidebinder_response | 1 | ticket | 
