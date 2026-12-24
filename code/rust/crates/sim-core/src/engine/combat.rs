@@ -111,8 +111,8 @@ pub fn blockable(g: &Game, q: PlayerId, a: PermId) -> bool {
 
 pub fn can_block(g: &Game, b: PermId, a: PermId) -> bool {
     let (xb, xa) = (g.perm(b), g.perm(a));
-    let cb = xb.cd.map(|c| g.db.get(c));
-    let ca = xa.cd.map(|c| g.db.get(c));
+    let cb = xb.ability_cd().map(|c| g.db.get(c));
+    let ca = xa.ability_cd().map(|c| g.db.get(c));
     if cb.is_some_and(|d| d.tag(Tag::Noblock)) {
         return false;
     }
@@ -583,7 +583,7 @@ fn attack_triggers_once(
     let own_pass = copies[p.0 as usize] >= pass;
     let mut new = vec![];
     for &m in if own_pass { atk } else { &[] } {
-        let Some(c) = g.perm(m).cd else { continue };
+        let Some(c) = g.perm(m).ability_cd() else { continue };
         let t = g.db.get(c).tags.clone();
         let name = g.db.get(c).name.to_string();
         let mut skip_animist = false;

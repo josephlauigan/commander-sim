@@ -3147,11 +3147,8 @@ fn plaza_colors(g: &Game, p: PlayerId, _l: PermId) -> crate::cards::Colors {
     }
     let mut cols = crate::cards::Colors::NONE;
     for &m in &g.player(p).perms {
-        if let Some(cd) = g.perm(m).cd
-            && is_legendary(g, m)
-        {
-            let pips: String = g.db.get(cd).pips.chars().filter(|ch| "WUBRG".contains(*ch)).collect();
-            cols = cols.union(crate::cards::Colors::from_letters(&pips));
+        if is_legendary(g, m) {
+            cols = cols.union(crate::engine::chars::colors(g, m));
         }
     }
     cols

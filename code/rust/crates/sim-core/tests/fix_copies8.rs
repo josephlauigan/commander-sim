@@ -7,9 +7,12 @@
 
 use sim_core::cardcode::transform_away;
 use sim_core::cards::{Colors, Types};
+use sim_core::engine::hooks::fire_trigger;
 use sim_core::engine::removal::apply_wipe;
-use sim_core::engine::{chars, stack, values};
+use sim_core::engine::{chars, combat, stack, values};
+use sim_core::hooks::{Call, Event};
 use sim_core::ids::{PermId, PlayerId};
+use sim_core::impls::t3_aurelia;
 use sim_core::state::Game;
 use sim_core::sym::intern;
 use sim_core::testkit::*;
@@ -171,4 +174,69 @@ fn boros_charm_saves_the_counted_tokens_with_the_permanents() {
 #[test]
 fn flawless_maneuver_saves_no_counted_token() {
     assert_eq!(wiped_behind("Flawless Maneuver", &["Plains", "Plains", "Plains"]), (true, false, 0));
+}
+
+// ---- abilities that are gone, and abilities already on the stack
+
+/// CR 113.7a: the enter trigger was on the stack before the loss, so it still resolves
+#[test]
+fn a_trigger_on_the_stack_outlives_its_sources_abilities() {
+    let mut g = game();
+    let c = card(&g, "Spell Pierce");
+    g.player_mut(P0).library.push(c);
+    let m = perm(&mut g, P0, "Spellseeker");
+    let n = g.player(P0).hand.len();
+    g.resolving = 1; // (hold the stack: the trigger waits on it)
+    fire_trigger(&mut g, Event::Etb, Call::Etb { p: P0, m }).unwrap();
+    oko(&mut g, m);
+    g.resolving = 0;
+    stack::flush_if_idle(&mut g).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert_eq!(g.player(P0).hand.len(), n + 1);
+    assert_eq!(values::card_name(&g, m), None, "and it has no ability again afterwards");
+}
+
+/// ... and an enter trigger fired after the loss is none at all
+#[test]
+fn a_permanent_without_abilities_triggers_nothing_new() {
+    let mut g = game();
+    let c = card(&g, "Spell Pierce");
+    g.player_mut(P0).library.push(c);
+    let m = perm(&mut g, P0, "Spellseeker");
+    oko(&mut g, m);
+    let n = g.player(P0).hand.len();
+    fire_trigger(&mut g, Event::Etb, Call::Etb { p: P0, m }).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert_eq!(g.player(P0).hand.len(), n);
+}
+
+#[test]
+fn a_neutered_shadow_creature_blocks_and_is_blocked_as_any_other() {
+    let mut g = game();
+    let shade = perm(&mut g, P0, "Dauthi Voidwalker");
+    let elf = perm(&mut g, P1, "Llanowar Elves");
+    assert!(!combat::can_block(&g, elf, shade) && !combat::can_block(&g, shade, elf));
+    oko(&mut g, shade);
+    assert!(combat::can_block(&g, elf, shade) && combat::can_block(&g, shade, elf));
+}
+
+#[test]
+fn a_neutered_gisela_doubles_nothing() {
+    let mut g = game();
+    let a = perm(&mut g, P0, "Gisela, Blade of Goldnight");
+    assert_eq!(t3_aurelia::gisela_scale(&g, P1, 3), 6);
+    oko(&mut g, a);
+    assert_eq!(t3_aurelia::gisela_scale(&g, P1, 3), 3);
+}
+
+/// a person's Marvin without abilities borrows none
+#[test]
+fn a_neutered_marvin_offers_a_person_nothing() {
+    let mut g = game();
+    let m = perm(&mut g, P0, "Marvin, Murderous Mimic");
+    perm(&mut g, P0, "Viscera Seer");
+    perm(&mut g, P0, "Wayfarer's Bauble");
+    g.perm_mut(m).neutered = true;
+    let l = sim_core::human::human::abilities_of(&mut g, P0, m).unwrap();
+    assert!(l.is_empty(), "{:?}", l.iter().map(|a| &a.0).collect::<Vec<_>>());
 }

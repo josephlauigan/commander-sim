@@ -40,7 +40,7 @@ pub fn dyn_mana_land(g: &Game, p: PlayerId, l: PermId) -> Option<u32> {
 
 /// CI.DYN_MANA for a nonland permanent (Priest of Titania)
 pub fn dyn_mana_perm(g: &Game, p: PlayerId, m: PermId) -> Option<u32> {
-    imp_of(g, g.perm(m).cd?)?.dyn_mana_perm.map(|f| f(g, p, m))
+    imp_of(g, g.perm(m).ability_cd()?)?.dyn_mana_perm.map(|f| f(g, p, m))
 }
 
 /// CI.locked(g, m, kind) (zur.locked): an Aura locks m (Arrest: no activated abilities; Pacify: can't attack).
@@ -80,10 +80,11 @@ pub fn ult_pressure(g: &Game, m: PermId) -> f64 {
 }
 
 /// cardimpl.threat_value: what a permanent is worth removing beyond its tags (its card code and compiled abilities,
-/// and the value of a combo piece)
-pub fn threat_value(g: &Game, m: PermId) -> f64 {
-    let Some(c) = g.perm(m).cd else { return 0.0 };
-    crate::ai::pool::card_threat_value(g, c) + piece_threat(g, m) + crate::impls::marchesa::monument_threat(g, m)
+/// and the value of a combo piece). `c`: the card whose abilities are rated, m's own or a copy's
+pub fn threat_value(g: &Game, m: PermId, c: CardId) -> f64 {
+    crate::ai::pool::card_threat_value(g, c)
+        + crate::impls::combos::piece_threat_as(g, m, c)
+        + crate::impls::marchesa::monument_threat(g, m, c)
 }
 
 /// how much of m's value is left under the Auras locking it (zur.lock_factor; zur.py's lock Auras only)
@@ -111,7 +112,7 @@ pub fn on_tap_land(g: &mut Game, p: PlayerId, l: PermId, n: u32) -> crate::flow:
 
 /// CI.ON_TAP for a permanent (Heritage Druid, Mana Vault's damage ...)
 pub fn on_tap_perm(g: &mut Game, p: PlayerId, m: PermId, n: u32) -> crate::flow::Res {
-    match g.perm(m).cd.and_then(|c| imp_of(g, c)).and_then(|i| i.on_tap_perm) {
+    match g.perm(m).ability_cd().and_then(|c| imp_of(g, c)).and_then(|i| i.on_tap_perm) {
         Some(f) => f(g, p, m, n),
         None => Ok(()),
     }

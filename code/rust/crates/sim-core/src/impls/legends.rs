@@ -1965,10 +1965,8 @@ fn plaza_colors(g: &Game, p: PlayerId, _l: PermId) -> Colors {
     }
     let mut cols = Colors::NONE;
     for &m in &g.player(p).perms {
-        if let Some(c) = g.perm(m).cd
-            && super::mine::is_legendary(g, m)
-        {
-            cols = cols.union(g.db.get(c).colors);
+        if super::mine::is_legendary(g, m) {
+            cols = cols.union(crate::engine::chars::colors(g, m));
         }
     }
     cols

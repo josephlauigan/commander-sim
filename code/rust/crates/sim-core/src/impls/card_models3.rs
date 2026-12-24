@@ -495,7 +495,7 @@ fn targeted_by_spell(g: &mut Game, ctx: &Ctx) -> Res {
         }
         let o = g.perm(m).owner;
         let priests: Vec<PermId> =
-            g.player(o).perms.iter().copied().filter(|&y| live(g, y) && g.perm(y).cd == Some(rp)).collect();
+            g.player(o).perms.iter().copied().filter(|&y| live(g, y) && g.perm(y).ability_cd() == Some(rp)).collect();
         for y in priests {
             let Some(q) = g.opps(o).max_by_key(|&q| (g.player(q).poison, -g.player(q).life, q.0)) else { break };
             if trigger_window(g, o, Some(y), "target opponent gets a poison counter", None)? {

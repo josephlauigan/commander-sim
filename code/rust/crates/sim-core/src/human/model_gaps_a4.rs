@@ -283,7 +283,7 @@ pub fn replaced_label(label: &str) -> bool {
 pub fn marvin_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
     let me = g.perm(m).name;
     let mut out = vec![];
-    if crate::cardcode::ability_locked(g, m, p) {
+    if g.perm(m).neutered || crate::cardcode::ability_locked(g, m, p) {
         return out;
     }
     let mut seen: Vec<crate::sym::Sym> = vec![];

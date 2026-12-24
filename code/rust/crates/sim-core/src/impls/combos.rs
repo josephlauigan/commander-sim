@@ -1058,7 +1058,11 @@ pub(crate) fn mana_for_lines(g: &Game, p: PlayerId) -> Vec<CardId> {
 /// combos.piece_threat: extra value of m if it's a piece of a combo whose other pieces its controller has on the
 /// battlefield (7), or all but one of them in hand or play (2.5)
 pub fn piece_threat(g: &Game, m: PermId) -> f64 {
-    let Some(c) = g.perm(m).cd else { return 0.0 };
+    g.perm(m).ability_cd().map_or(0.0, |c| piece_threat_as(g, m, c))
+}
+
+/// `piece_threat` of m taken as card `c` (what it has now, or what a copy of it would be)
+pub fn piece_threat_as(g: &Game, m: PermId, c: CardId) -> f64 {
     let name = name_of(g, c);
     if !is_piece_name(name) {
         return 0.0;
@@ -1728,7 +1732,7 @@ pub fn normal_play_window(g: &mut Game, p: PlayerId, acting: PermId) -> Res<bool
     {
         return Ok(false);
     }
-    let Some(cd) = g.perm(acting).cd else { return Ok(false) };
+    let Some(cd) = g.perm(acting).ability_cd() else { return Ok(false) };
     let an = name_of(g, cd).to_string();
     let mut found: Option<(&'static str, Vec<PermId>)> = None;
     for i in lines_of(g, p).iter().copied() {

@@ -532,7 +532,7 @@ fn pval_sized(g: &Game, m: PermId, copied: bool) -> f64 {
         let loy = x.loyalty.unwrap_or(0) as f64;
         v = v.max(3.0 + 0.4 * loy + if x.is_cmd { 2.0 } else { 0.0 } + 5.0 * cardcode::ult_pressure(g, m).min(1.2));
     }
-    v = v.max(cardcode::threat_value(g, m));
+    v = v.max(cardcode::threat_value(g, m, c));
     if x.is_cmd {
         v += 1.0; // commanders matter more at a real table
     }

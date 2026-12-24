@@ -827,9 +827,9 @@ fn monument_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 /// opposing removal aims at a Monument whose controller holds Tombspawn of a live Stairwell (removing it kills the army)
-pub fn monument_threat(g: &Game, m: PermId) -> f64 {
+pub fn monument_threat(g: &Game, m: PermId, c: CardId) -> f64 {
     let x = g.perm(m);
-    if x.ability_name(&g.db) != MONUMENT || !x.on_bf {
+    if &*g.db.get(c).name != MONUMENT || !x.on_bf {
         return 0.0; // every other permanent: one name compare, no change
     }
     let p = x.owner;

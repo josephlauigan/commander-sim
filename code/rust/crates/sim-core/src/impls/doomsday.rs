@@ -1028,7 +1028,7 @@ fn draw_step_extra(g: &Game) -> usize {
         .iter()
         .flat_map(|q| q.perms.iter())
         .filter(|&&m| !g.perm(m).phased && g.perm(m).on_bf)
-        .map(|&m| match g.perm(m).cd.map(|c| &*g.db.get(c).name) {
+        .map(|&m| match g.perm(m).ability_cd().map(|c| &*g.db.get(c).name) {
             Some("Howling Mine") if !g.perm(m).tapped => 1,
             _ => 0,
         })

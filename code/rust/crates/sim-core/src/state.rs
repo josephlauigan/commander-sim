@@ -30,6 +30,8 @@ pub const MAX_SEATS: usize = 4;
 /// code is ported.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DataKey {
+    /// set while an ability of this permanent resolves (`stack::resolving`): CR 113.7a, `Perm::lost_abilities`
+    Resolving,
     Abducted,
     Act,
     Age,
@@ -689,13 +691,19 @@ impl Perm {
     /// Elk, Kenrith's Transformation, a face-down creature: CR 613 layer 6, 708.2). Every reader of what it does now (a
     /// card's abilities, tags or name-based effect) reads this
     pub fn ability_cd(&self) -> Option<CardId> {
-        if self.neutered { None } else { self.cd }
+        if self.lost_abilities() { None } else { self.cd }
+    }
+
+    /// It has no abilities: it lost them (`neutered`). Not while an ability it already had on the stack resolves: that
+    /// one is not lost with them (CR 113.7a), and what reads its name or tags then is the ability itself
+    pub fn lost_abilities(&self) -> bool {
+        self.neutered && !self.data.truthy(DataKey::Resolving)
     }
 
     /// Which abilities does it have now? The name they go by: empty once it lost them. What it is called (the legend
     /// rule, "with the same name") is `name`
     pub fn ability_name(&self, db: &crate::cards::CardDb) -> Sym {
-        if self.neutered { crate::sym::intern("") } else { self.copy_name(db) }
+        if self.lost_abilities() { crate::sym::intern("") } else { self.copy_name(db) }
     }
 
     /// What would a copy of it be? The card it is, or the copy it is: losing its abilities is no copiable value (CR

@@ -42,7 +42,6 @@ fn mk(g: &mut Game, p: PlayerId, kind: &'static str, n: u32) {
 // ---- 1. lost abilities
 
 #[test]
-#[ignore = "adv7: attack triggers of a creature without abilities, open"]
 fn a_neutered_attacker_has_no_attack_trigger() {
     let mut bad = vec![];
     for name in ["Archon of Cruelty", "Grave Titan", "Adeline, Resplendent Cathar", "Sun Titan"] {
@@ -66,7 +65,6 @@ fn a_neutered_attacker_has_no_attack_trigger() {
 }
 
 #[test]
-#[ignore = "adv7: compiled triggers of a permanent without abilities, open"]
 fn a_neutered_permanent_has_no_compiled_trigger() {
     let mut bad = vec![];
     // upkeep
@@ -103,7 +101,6 @@ fn a_neutered_permanent_has_no_compiled_trigger() {
 }
 
 #[test]
-#[ignore = "adv7: Uba Mask without abilities replaces draws, open"]
 fn a_neutered_uba_mask_replaces_no_draw() {
     let mut g = game();
     let u = perm(&mut g, P1, "Uba Mask");
@@ -115,7 +112,6 @@ fn a_neutered_uba_mask_replaces_no_draw() {
 }
 
 #[test]
-#[ignore = "adv7: a person is offered abilities that are gone, open"]
 fn a_person_can_use_no_compiled_ability_of_a_neutered_permanent() {
     let mut bad = vec![];
     for name in ["Wayfarer's Bauble", "Bag of Holding", "Blasting Station", "Walking Ballista", "Steel Hellkite"] {

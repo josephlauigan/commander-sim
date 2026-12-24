@@ -520,7 +520,7 @@ fn reaper_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// does it.
 fn reaper_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     let p = owner(g, src);
-    if !live(g, src) || g.perm(src).neutered || m == src {
+    if !live(g, src) || g.perm(src).lost_abilities() || m == src {
         return Ok(());
     }
     let (ctl, plus, token, card, orig) = {
@@ -722,7 +722,7 @@ fn tiller_land_worth(g: &Game, p: PlayerId, c: CardId, gy: bool, made: Colors, h
 /// (each card of each zone is listed) and may decline. The land is not played (no land drop) and enters tapped, with its
 /// own enters ability and landfall.
 fn tiller_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
-    if g.perm(src).neutered || g.perm(m).plus >= 0 || !g.is_creature(m) {
+    if g.perm(src).lost_abilities() || g.perm(m).plus >= 0 || !g.is_creature(m) {
         return Ok(());
     }
     let p = crate::engine::hooks::trigger_controller(g, src);

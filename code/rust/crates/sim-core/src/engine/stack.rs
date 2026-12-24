@@ -9,10 +9,10 @@
 
 use crate::ai;
 use crate::engine::altcost;
-use crate::engine::gycast;
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{castable, on_cast};
 use crate::engine::choice::{AiPick, Spec, TrigChoice};
+use crate::engine::gycast;
 use crate::engine::hooks::run_hook;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, pay};
@@ -20,8 +20,8 @@ use crate::engine::values::{colors_of, commander_out, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens};
 use crate::flow::{Probe, Res, Stop};
 use crate::hooks::{TrigAct, Trigger};
-use crate::impls::gy_casters;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::gy_casters;
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
 use crate::sym::Sym;
@@ -289,21 +289,21 @@ pub fn is_late(g: &Game, t: &Trigger) -> bool {
         return true; // after the controller's other triggers of the discard: Bone Miser's {B}{B} can pay the madness cost
     }
     let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
-    g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_late(*event))
+    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_late(*event))
 }
 
 /// Does this trigger resolve before the others that go on the stack with it (a hook marked `CardImpl::first` for its
 /// event: Near-Death Experience's and Triskaidekaphile's upkeep wins)?
 pub fn is_first(g: &Game, t: &Trigger) -> bool {
     let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
-    g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_first(*event))
+    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_first(*event))
 }
 
 /// Is this trigger a hook marked `CardImpl::checks_on_trigger` for its event (its ability has a CR 603.4 intervening
 /// "if")? The no-response path probes only these (`triggered_now`).
 fn checked_on_trigger(g: &Game, t: &Trigger) -> bool {
     let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
-    g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_checked_on_trigger(*event))
+    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_checked_on_trigger(*event))
 }
 
 /// Within each controller's group (`apnap` keeps a group together), the late triggers resolve last: after the others in
@@ -338,6 +338,20 @@ fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
     out
 }
 
+/// Resolve an ability of `src` with `f`. It was on the stack (or being activated) while `src` had it, so losing its
+/// abilities meanwhile takes nothing from it (CR 113.7a)
+pub fn resolving<R>(g: &mut Game, src: PermId, f: impl FnOnce(&mut Game) -> R) -> R {
+    let nested = g.perm(src).data.truthy(DataKey::Resolving);
+    if !nested {
+        g.perm_mut(src).data.set(DataKey::Resolving, Val::Bool(true));
+    }
+    let r = f(g);
+    if !nested {
+        g.perm_mut(src).data.remove(DataKey::Resolving);
+    }
+    r
+}
+
 /// carry out a trigger's effect
 fn call(g: &mut Game, t: &Trigger) -> Res {
     g.keep_object(|g| {
@@ -356,7 +370,7 @@ fn call_one(g: &mut Game, t: &Trigger) -> Res {
             let prev = g.trig_ctl.replace((src, t.controller));
             let prev_abs = std::mem::replace(&mut g.trig_abs, t.abs);
             let prev_choice = std::mem::replace(&mut g.trig_choice, t.choice.clone());
-            let r = run_hook(g, src, *event, call);
+            let r = resolving(g, src, |g| run_hook(g, src, *event, call));
             g.trig_choice = prev_choice;
             g.trig_abs = prev_abs;
             g.trig_ctl = prev;
@@ -425,7 +439,7 @@ fn choose_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
 /// stack)?
 fn chooses_on_push(g: &Game, t: &Trigger) -> bool {
     let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
-    g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.chooses_on_push(*event))
+    g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.chooses_on_push(*event))
 }
 
 /// `probe`, saying which path asks: `fast` (the no-response path's `triggered_now` and `audit_drop`) only changes how
@@ -1538,10 +1552,9 @@ pub fn abilities_answered(g: &Game, p: Option<PlayerId>) -> bool {
         q.hand.iter().any(|&c| {
             let n = &*g.db.get(c).name;
             ABILITY_ANSWERS.contains(&n) || ABILITY_ANSWERS_HAND.contains(&n)
-        }) || q
-            .perms
-            .iter()
-            .any(|&m| !g.perm(m).phased && g.perm(m).ability_cd().is_some_and(|c| ABILITY_ANSWERS.contains(&&*g.db.get(c).name)))
+        }) || q.perms.iter().any(|&m| {
+            !g.perm(m).phased && g.perm(m).ability_cd().is_some_and(|c| ABILITY_ANSWERS.contains(&&*g.db.get(c).name))
+        })
     })
 }
 
@@ -1977,7 +1990,9 @@ pub fn equip_ability(g: &mut Game, p: PlayerId, e: PermId, m: PermId) -> Res<boo
     ability_run_w(g, p, Some(e), None, &name, None, Some(m), 0.0, |g, is_copy| {
         let mut t = m;
         if is_copy && crate::human::is_human(g, p) {
-            let cre: Vec<PermId> = g.creature_field(p).copied()
+            let cre: Vec<PermId> = g
+                .creature_field(p)
+                .copied()
                 .filter(|&x| x != e && g.perm(x).on_bf && !g.perm(x).phased && g.is_creature(x))
                 .collect();
             let labels: Vec<String> = cre.iter().map(|&x| g.perm(x).name.to_string()).collect();
@@ -2258,7 +2273,8 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     if counter_on_top(g, q).is_none()
         && !hand.iter().any(|&x| g.db.get(x).tag(Tag::Ctr) || &*g.db.get(x).name == "Venser, Shaper Savant")
         && gycast::gy_counters(g, q).is_empty() // --- gycast P2c: a counterspell the graveyard lets q cast
-        && gy_casters::strip_counter(g, q).is_none() // ... or one a Bösium Strip would
+        && gy_casters::strip_counter(g, q).is_none()
+    // ... or one a Bösium Strip would
     {
         return Ok(()); // nothing to respond with
     }
@@ -2375,7 +2391,8 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
     let pays = gycast::with_now(g, q, ctr, None, |g| {
         let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
         can_pay(g, q, cg + 3, &cp, false)
-            || (counter_alt_label(g, q, ctr, Some(c)).is_some() && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
+            || (counter_alt_label(g, q, ctr, Some(c)).is_some()
+                && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
     });
     if pays && gycast::with_now(g, q, ctr, None, |g| pick_counter_only(g, q, c, Some(&name))) == Some(ctr) {
         // the Strip's {3} must leave the sources the counterspell's own mana needs (the planner pays a generic cost from the most

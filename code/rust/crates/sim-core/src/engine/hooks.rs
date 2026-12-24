@@ -115,7 +115,7 @@ fn left_copies(g: &Game, p: PlayerId, kind: crate::sym::Sym, x: PermId) -> i32 {
         .iter()
         .filter(|&&v| !g.perm(v).on_bf && together(v))
         .filter_map(|&v| {
-            let imp = g.registry.get(g.perm(v).cd?)?;
+            let imp = g.registry.get(g.perm(v).ability_cd()?)?;
             imp.trigger_copies.map(|f| f(g, v, p, kind, Some(x)))
         })
         .sum()

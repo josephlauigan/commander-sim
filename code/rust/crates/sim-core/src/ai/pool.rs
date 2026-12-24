@@ -1252,7 +1252,7 @@ fn protector_options(g: &Game, p: PlayerId, m: Option<PermId>) -> Vec<(usize, Op
     }
     for &x in g.creature_field(p) {
         let px = g.perm(x);
-        let Some(cd) = px.cd else { continue };
+        let Some(cd) = px.ability_cd() else { continue };
         // --- model-gaps-a3: Marvin, Murderous Mimic has the protective abilities (Mother of Runes ...) of the other
         // creatures p controls: each of their names is a protector with Marvin as its source
         let mut names: Vec<&str> = vec![&g.db.get(cd).name];

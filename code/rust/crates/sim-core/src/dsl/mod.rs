@@ -319,10 +319,9 @@ pub fn matches(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option
     {
         return false; // "creatures you control with flying" (Alela)
     }
-    if f.nonlegendary == Some(true) && cd.is_some_and(|d| d.tag(Tag::Leg)) {
-        return false;
-    }
-    if f.legendary == Some(true) && !cd.is_some_and(|d| d.tag(Tag::Leg)) {
+    if (f.nonlegendary == Some(true) && crate::cardcode::is_legendary(g, m))
+        || (f.legendary == Some(true) && !crate::cardcode::is_legendary(g, m))
+    {
         return false;
     }
     if let Some(st) = f.subtype.as_deref().filter(|s| !s.is_empty()) {
@@ -1892,7 +1891,8 @@ fn fire_inner(g: &mut Game, event: &str, kw: &Fired, keep: &dyn Fn(&Game, Player
         }
         for src in srcs {
             let x = g.perm(src);
-            let Some(cd) = x.cd else { continue };
+            // (a permanent without abilities has no compiled trigger; one that died with its own still has them)
+            let Some(cd) = x.cd.filter(|_| !x.neutered) else { continue };
             if !g.db.get(cd).has_dsl() || (x.phased && Some(src) != kw.dying) {
                 continue;
             }
@@ -2818,7 +2818,7 @@ pub fn ability_options(g: &mut Game, p: PlayerId, sorcery_ok: bool) -> Res<Vec<c
 /// the person's pool), so an ability shows even before its mana is in the pool.
 pub fn human_abilities(g: &Game, p: PlayerId, src: PermId) -> Vec<(String, u16)> {
     let x = g.perm(src);
-    let Some(cd) = x.cd else { return vec![] };
+    let Some(cd) = x.ability_cd() else { return vec![] };
     if !active(g) || x.phased || !g.db.get(cd).has_dsl() || crate::cardcode::ability_locked(g, src, p) {
         return vec![];
     }
@@ -2903,7 +2903,7 @@ fn effects_text(effects: &[model::Effect]) -> String {
 
 /// p activates src's compiled ability idx (an option from ability_options); false if it can't now
 pub fn activate(g: &mut Game, p: PlayerId, src: PermId, idx: u16) -> Res<bool> {
-    let Some(cd) = g.perm(src).cd else { return Ok(false) };
+    let Some(cd) = g.perm(src).ability_cd() else { return Ok(false) };
     activate_ability(g, p, src, cd, idx, idx)
 }
 
@@ -2970,7 +2970,7 @@ fn flush_held_triggers(g: &mut Game) -> Res {
 
 /// p uses planeswalker src's loyalty ability idx
 pub fn use_loyalty(g: &mut Game, p: PlayerId, src: PermId, idx: u16) -> Res<bool> {
-    let Some(cd) = g.perm(src).cd else { return Ok(false) };
+    let Some(cd) = g.perm(src).ability_cd() else { return Ok(false) };
     let ab = abilities(g, cd);
     let Ability::Loyalty { loyalty, effects } = &ab[idx as usize] else { return Ok(false) };
     let stamp = round_stamp(g, p);
@@ -3157,7 +3157,7 @@ pub fn equip(g: &mut Game, p: PlayerId, src: PermId, target: PermId, n: u32) -> 
 /// name than `src`'s, as (card, ability index); a card once however many creatures show it. Token copies count.
 pub fn borrowed_abilities(g: &Game, p: PlayerId, src: PermId) -> Vec<(CardId, u16)> {
     let mut out: Vec<(CardId, u16)> = vec![];
-    if !active(g) {
+    if !active(g) || g.perm(src).neutered {
         return out;
     }
     let me = g.perm(src).name;

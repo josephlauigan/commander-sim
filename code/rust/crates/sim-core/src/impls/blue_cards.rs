@@ -111,7 +111,7 @@ pub fn gandalf_draw(g: &mut Game, p: PlayerId, bearer: PermId) -> Res {
 /// Ring tempt you
 fn elrond_enters(g: &mut Game, src: Src) -> Res {
     let o = g.perm(src).owner;
-    if !live(g, src) || g.perm(src).neutered {
+    if !live(g, src) || g.perm(src).lost_abilities() {
         return Ok(());
     }
     if !trigger_window(g, o, Some(src), "scry 1; the second time each turn, the Ring tempts you", Some(4.0))? {
@@ -526,7 +526,7 @@ fn winder_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, d
 /// toughness (the lesser of the two)
 fn tabulator_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = g.perm(src).owner;
-    if caster != o || !live(g, src) || g.perm(src).neutered {
+    if caster != o || !live(g, src) || g.perm(src).lost_abilities() {
         return Ok(());
     }
     let low = epow(g, src).min(etgh(g, src));

@@ -29,6 +29,10 @@ fn perform_one(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
         Action::Crackle { card, x } => crackle(g, p, *card, *x),
         Action::Clue => clue(g, p),
         Action::Plan { f, arg } => f(g, p, *arg),
+        // (once it is being activated, a response that takes src's abilities takes nothing from it)
+        Action::Ability { src, f, arg } if !g.perm(*src).neutered => {
+            crate::engine::stack::resolving(g, *src, |g| f(g, *src, p, *arg))
+        }
         Action::Ability { src, f, arg } => f(g, *src, p, *arg),
         Action::Dsl { src, idx } => crate::dsl::activate(g, p, *src, *idx),
         Action::Loyalty { src, idx } => crate::dsl::use_loyalty(g, p, *src, *idx),

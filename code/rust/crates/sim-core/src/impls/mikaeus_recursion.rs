@@ -188,7 +188,7 @@ fn undying_covers(g: &Game, p: PlayerId, f: PermId) -> bool {
         && !d.tag(Tag::Human)
         && !d.tag(Tag::Mikaeus)
         && (crate::human::is_human(g, p) || !x.undying);
-    mikaeus || d.has_kw("undying") && !g.player(p).is_commander(x.real_card())
+    mikaeus || !x.neutered && d.has_kw("undying") && !g.player(p).is_commander(x.real_card())
 }
 
 /// the best (gain, target, fodder), where the gain is at least `NIGHTMARE_MIN_GAIN`

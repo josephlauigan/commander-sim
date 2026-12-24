@@ -306,7 +306,7 @@ fn pump_source(g: &Game, q: PlayerId, s: PermId) -> Option<(i32, u32, bool)> {
     if !live(g, s) || x.tapped {
         return None;
     }
-    let name = match x.cd {
+    let name = match x.ability_cd() {
         Some(c) if g.player(q).lands.contains(&s) => &*g.db.get(c).name,
         None if x.data.get(crate::state::DataKey::Land).is_some() && x.ttypes.contains(&"assembly-worker") => &*x.name,
         _ => return None,

@@ -399,9 +399,7 @@ fn kinnan_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 pub fn bloom_tender_colours(g: &Game, p: PlayerId) -> Colors {
     let mut cols = Colors::NONE;
     for &x in &g.player(p).perms {
-        if let Some(c) = g.perm(x).cd {
-            cols = cols.union(g.db.get(c).colors);
-        }
+        cols = cols.union(crate::engine::chars::colors(g, x)); // (as the effects left it: an Elk is green)
     }
     cols
 }

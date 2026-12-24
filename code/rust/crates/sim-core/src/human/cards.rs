@@ -937,12 +937,18 @@ fn outlet_of(text: &'static str, effect: OutletEffect, another: bool) -> Vec<Per
 
 /// --- model-gaps-a3: Marvin, Murderous Mimic has the sacrifice abilities of the creature outlets its controller has
 pub fn marvin_outlets(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
-    if pm_name(g, m) != crate::impls::newcards_b::MARVIN {
+    if pm_name(g, m) != crate::impls::newcards_b::MARVIN || g.perm(m).neutered {
         return vec![];
     }
     let has = |n: &str| {
-        g.creature_field(p)
-            .any(|&x| x != m && g.perm(x).on_bf && !g.perm(x).phased && g.is_creature(x) && pm_name(g, x) == n)
+        g.creature_field(p).any(|&x| {
+            x != m
+                && g.perm(x).on_bf
+                && !g.perm(x).phased
+                && !g.perm(x).neutered
+                && g.is_creature(x)
+                && pm_name(g, x) == n
+        })
     };
     let mut out = vec![];
     if has("Carrion Feeder") {

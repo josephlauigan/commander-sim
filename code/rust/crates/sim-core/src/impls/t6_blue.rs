@@ -356,7 +356,7 @@ pub fn static_flash(g: &Game, p: PlayerId, creature_spell: bool) -> bool {
             let x = g.perm(m);
             x.on_bf
                 && !x.phased
-                && match x.cd.map(|c| &*g.db.get(c).name) {
+                && match x.ability_cd().map(|c| &*g.db.get(c).name) {
                     Some("High Fae Trickster") => true,
                     Some("Valley Floodcaller") => !creature_spell,
                     _ => false,

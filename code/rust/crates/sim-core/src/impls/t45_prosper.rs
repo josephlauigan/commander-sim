@@ -292,7 +292,8 @@ const UBA: &str = "Uba Mask";
 /// waits in the hand, playable this turn (`impulse`); on another player's turn it goes to exile. True: replaced.
 pub fn uba_draw(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(uba) = g.db.id(UBA) else { return Ok(false) };
-    let mask = g.players.iter().any(|q| q.alive && q.perms.iter().any(|&m| g.perm(m).cd == Some(uba) && live(g, m)));
+    let mask =
+        g.players.iter().any(|q| q.alive && q.perms.iter().any(|&m| g.perm(m).ability_cd() == Some(uba) && live(g, m)));
     if !mask {
         return Ok(false);
     }

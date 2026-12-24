@@ -67,7 +67,7 @@ fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// how many permanents named `name` p controls
 fn count_named(g: &Game, p: PlayerId, name: &str) -> usize {
     let Some(c) = g.db.id(name) else { return 0 };
-    g.player(p).perms.iter().filter(|&&m| live(g, m) && g.perm(m).cd == Some(c)).count()
+    g.player(p).perms.iter().filter(|&&m| live(g, m) && g.perm(m).ability_cd() == Some(c)).count()
 }
 
 /// an until-end-of-turn keyword, once
@@ -403,7 +403,7 @@ fn fighters(g: &Game, p: PlayerId, lvl: i64) -> Vec<PermId> {
         .perms
         .iter()
         .copied()
-        .filter(|&m| live(g, m) && g.perm(m).cd == Some(c) && class_level(g, m) >= lvl)
+        .filter(|&m| live(g, m) && g.perm(m).ability_cd() == Some(c) && class_level(g, m) >= lvl)
         .collect()
 }
 
@@ -517,7 +517,7 @@ pub fn gisela_scale(g: &Game, victim: PlayerId, n: i32) -> i32 {
     let Some(gc) = g.db.id(GISELA) else { return n };
     let (mut halve, mut double) = (0u32, 0u32);
     for q in g.players.iter().filter(|q| q.alive) {
-        let k = q.perms.iter().filter(|&&m| live(g, m) && g.perm(m).cd == Some(gc)).count() as u32;
+        let k = q.perms.iter().filter(|&&m| live(g, m) && g.perm(m).ability_cd() == Some(gc)).count() as u32;
         if q.id == victim {
             halve += k;
         } else {

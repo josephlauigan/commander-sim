@@ -962,8 +962,10 @@ const CARD_READS: &[(&str, &str, &str)] = &[
     ("sim-core/src/impls/mine.rs", "kefka_ruin_do", "its own ability resolving: which card transforms"),
     ("sim-core/src/impls/sephfs.rs", "dread_fodder", "Reassembling Skeleton's ability works from the graveyard"),
     ("sim-core/src/impls/t0_zurgo.rs", "goaded_by", "which Aura goads"),
+    ("sim-core/src/impls/t12_brago_meren.rs", "flicker_picks", "what is worth blinking: it comes back with its mana"),
     ("sim-core/src/impls/t2.rs", "brago", "what is worth blinking: it comes back with its abilities"),
     ("sim-core/src/impls/t2.rs", "constellation", "the card type"),
+    ("sim-core/src/impls/t5.rs", "felidar", "which creature to leave out of a blink: it comes back with its abilities"),
     ("sim-core/src/impls/t6_green2.rs", "woodland_can_copy", "the same legendary name (the legend rule)"),
     ("sim-core/src/impls/t6_scion.rs", "copy_clash", "the same legendary name (the legend rule)"),
 ];
@@ -1005,6 +1007,126 @@ fn no_ability_is_read_past_a_loss_of_abilities() {
     assert!(new.is_empty(), "read `ability_cd`, or say why not in CARD_READS:\n{}", new.join("\n"));
     let gone: Vec<_> = CARD_READS.iter().filter(|a| !found.contains_key(&(a.0.to_string(), a.1.to_string()))).collect();
     assert!(gone.is_empty(), "no longer needed in CARD_READS: {gone:?}");
+}
+
+/// the two forms the scan above missed (the seventh review): a card bound out of `.cd` and then asked for its
+/// abilities, and a permanent picked by `.cd == Some(..)`. Allowed, by what the site asks: what the permanent is, what a
+/// copy or a blink of it would be, which card it is, or an ability that is resolving
+const BOUND_READS: &[(&str, &str)] = &[
+    // the ability already resolving, or the card that has just entered and resolves its own enters ability
+    ("sim-core/src/engine/hooks.rs", "run_hook"),
+    ("sim-core/src/human/choices.rs", "etb_removal"),
+    ("sim-core/src/impls/t0_anikthea.rs", "ondu"),
+    // every loss of abilities is filtered out first (`neutered`)
+    ("sim-core/src/dsl/mod.rs", "borrowed_abilities"),
+    ("sim-core/src/dsl/mod.rs", "fire_inner"),
+    ("sim-core/src/dsl/mod.rs", "note_batch_death"),
+    ("sim-core/src/engine/chars.rs", "has_keyword"),
+    ("sim-core/src/engine/chars.rs", "pt_changes"),
+    ("sim-core/src/engine/chars.rs", "static_bonus"),
+    ("sim-core/src/engine/chars.rs", "subtypes"),
+    ("sim-core/src/engine/hooks.rs", "hooked"),
+    ("sim-core/src/engine/mana.rs", "marvin_donor"),
+    ("sim-core/src/human/combos.rs", "fodder_pool"),
+    ("sim-core/src/impls/mikaeus_recursion.rs", "undying_covers"),
+    // what a copy, a blink or a recast of it would be
+    ("sim-core/src/impls/common.rs", "blink_value"),
+    ("sim-core/src/impls/common.rs", "mine_etb_value"),
+    ("sim-core/src/impls/karn_gilded_cards.rs", "copy_value"),
+    ("sim-core/src/impls/mine.rs", "etb_value"),
+    ("sim-core/src/impls/mine.rs", "t2_blink_value"),
+    ("sim-core/src/impls/mine.rs", "twinflame_reach"),
+    ("sim-core/src/impls/mine.rs", "twinflame_value"),
+    ("sim-core/src/impls/partials.rs", "etb_val"),
+    ("sim-core/src/impls/rules2.rs", "etb_val"),
+    ("sim-core/src/impls/t12_brago_meren.rs", "worth"),
+    ("sim-core/src/impls/t45_chulane_kinnan.rs", "rebuy_value"),
+    ("sim-core/src/impls/t45_krenko.rs", "untap_gain"),
+    ("sim-core/src/impls/bulk_white.rs", "face_up_go"),
+    // which card it is: found again after it was put out, or "do I already have one"
+    ("sim-core/src/ai/plan_data.rs", "wish_for"),
+    ("sim-core/src/ai/pool.rs", "tutor_pick"),
+    ("sim-core/src/human/human.rs", "cast_rean"),
+    ("sim-core/src/impls/blue_cards.rs", "warp_go"),
+    ("sim-core/src/impls/card_models3.rs", "cornucopia_cast"),
+    ("sim-core/src/impls/karn_engines.rs", "mirror_land"),
+    ("sim-core/src/impls/kefka.rs", "voidborn_warp"),
+    ("sim-core/src/impls/mikaeus_recursion.rs", "nightmare_best"),
+    ("sim-core/src/impls/mine.rs", "necro_flash_go"),
+    ("sim-core/src/impls/sheoldred.rs", "warp_go"),
+    ("sim-core/src/impls/t1.rs", "guardian"),
+    ("sim-core/src/impls/t3_marwyn.rs", "kick_go"),
+    ("sim-core/src/impls/t45_heliod_zur.rs", "haliya_warp"),
+    ("sim-core/src/impls/t45_prosper.rs", "ardent_warp"),
+    ("sim-core/src/impls/t6_combos_godo.rs", "cast_mirror"),
+    ("sim-core/src/impls/t6_dack.rs", "stalker_warp"),
+    ("sim-core/src/impls/t6_godo.rs", "tez_finds"),
+    ("sim-core/src/impls/threats.rs", "dualcaster_perm"),
+    ("sim-core/src/t6stats.rs", "flow_turn_end"),
+];
+
+/// does the function holding `p` ask the card bound as `x` (or a `CardDef` named for it) about its abilities?
+fn asks_abilities(body: &str, x: &str) -> bool {
+    const ASKS: &[&str] = &[".abilities", ".tags", ".tag(", ".has_kw(", ".kws"];
+    let direct = [format!("abilities(g, {x})"), format!("registry.get({x})"), format!("imp_of(g, {x})")];
+    if direct.iter().any(|n| body.contains(n.as_str())) {
+        return true;
+    }
+    let get = format!("db.get({x})");
+    let mut names: Vec<String> = vec![get.clone()];
+    for (i, _) in body.match_indices(&format!(" = g.{get};")) {
+        let head = &body[..i];
+        if let Some(n) = head.rsplit("let ").next() {
+            names.push(n.to_string());
+        }
+    }
+    names.iter().any(|n| {
+        ASKS.iter().any(|a| {
+            let read = format!("{n}{a}");
+            // (legendary is what it is, not an ability)
+            body.match_indices(&read).any(|(i, _)| {
+                !body[i + read.len()..].starts_with("Tag::Leg") && !body[..i].ends_with(|c: char| c.is_alphanumeric())
+            })
+        })
+    })
+}
+
+#[test]
+fn no_ability_is_read_through_a_card_taken_from_a_permanent() {
+    let mut found = BTreeMap::new();
+    for (file, _, s) in sources() {
+        let text = String::from_utf8_lossy(&s).into_owned();
+        for p in find_all(&s, ".cd") {
+            if s.get(p + 3).copied().is_some_and(word) {
+                continue;
+            }
+            let (a, b) = statement(&s, p);
+            let st = String::from_utf8_lossy(&s[a..b]).into_owned();
+            let head = String::from_utf8_lossy(&s[a..p]).into_owned();
+            let line = s[..p].iter().filter(|&&c| c == b'\n').count() + 1;
+            let bound = head.rfind("let Some(").map(|i| {
+                head[i + "let Some(".len()..]
+                    .chars()
+                    .take_while(|&c| c.is_alphanumeric() || c == '_')
+                    .collect::<String>()
+            });
+            // the rest of the function: up to the next item at the left margin
+            let body: String = text[text.floor_char_boundary(p)..].split("\n}").next().unwrap_or("").to_string();
+            let picked = s[p + 3..].starts_with(b" == Some(") && !st.contains("neutered");
+            if picked || bound.is_some_and(|x| !x.is_empty() && asks_abilities(&body, &x)) {
+                found.entry((file.clone(), fn_name(&s, p))).or_insert(line);
+            }
+        }
+    }
+    let new: Vec<_> = found
+        .iter()
+        .filter(|((f, n), _)| !BOUND_READS.iter().any(|a| a.0 == f && a.1 == n))
+        .map(|((f, n), line)| format!("{f}:{line} fn {n}"))
+        .collect();
+    assert!(new.is_empty(), "read `ability_cd`, or say why not in BOUND_READS:\n{}", new.join("\n"));
+    let gone: Vec<_> =
+        BOUND_READS.iter().filter(|a| !found.contains_key(&(a.0.to_string(), a.1.to_string()))).collect();
+    assert!(gone.is_empty(), "no longer needed in BOUND_READS: {gone:?}");
 }
 
 /// the counted tokens are changed through `CountedTokens`' own methods, never through the read-only view (a write to

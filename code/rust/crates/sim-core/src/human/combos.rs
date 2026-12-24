@@ -26,11 +26,9 @@ fn pname(g: &Game, p: PlayerId) -> String {
     g.player(p).name.to_string()
 }
 
+/// which abilities it has, by name ("" once it lost them)
 fn card_name(g: &Game, m: PermId) -> String {
-    match g.perm(m).cd {
-        Some(c) => g.db.get(c).name.to_string(),
-        None => g.perm(m).name.to_string(),
-    }
+    g.perm(m).ability_name(&g.db).to_string()
 }
 
 fn on_bf(g: &Game, p: PlayerId, m: PermId) -> bool {
@@ -194,7 +192,7 @@ fn fodder_pool(g: &Game, p: PlayerId, yawg: PermId) -> Vec<PermId> {
                 && d.creature
                 && !g.player(p).is_commander(x.real_card())
                 && !d.tag(Tag::Mikaeus)
-                && ((mik && !d.tag(Tag::Human)) || d.has_kw("undying"))
+                && ((mik && !d.tag(Tag::Human)) || !x.neutered && d.has_kw("undying"))
         })
         .collect()
 }
