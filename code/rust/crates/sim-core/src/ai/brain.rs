@@ -370,9 +370,6 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     if (d.has_dsl() || crate::impls::draconic_visitor::piece(&d.name)) && super::plan_data::held_back(g, p, c) {
         return None;
     }
-    if d.has_dsl() && !crate::human::is_human(g, p) && crate::dsl::nothing_to_aim_at(g, p, c) {
-        return None;
-    }
     let main = is_main(hand_key(g, p));
     let mut base = decks::deck_prio_f(g, p, c);
     // (karn_gilded alone: a live Laboratory Maniac or Jace turns a draw from a small or empty library into a win)
@@ -1669,6 +1666,9 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         if crate::impls::grim_servant::kills_its_caster(g, p, c) {
             continue; // Grim Servant at 3 life or less: its own "you lose 3 life" would end the game for its caster
         }
+        if crate::dsl::nothing_to_aim_at(g, p, c) {
+            continue;
+        }
         let Some(mut u) = card_utility(g, p, &s, c) else { continue };
         let (cg, cp) = cost_of(g, p, c);
         g.pay_for = Some(c);
@@ -1721,7 +1721,7 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         // Yawgmoth's Will: spells from the graveyard (reanimation has its own path)
         for c in g.player(p).gy.clone() {
             let d = g.db.get(c);
-            if d.land || !g.player(p).yawg_gy.contains(&c) || special(g, c) {
+            if d.land || !g.player(p).yawg_gy.contains(&c) || special(g, c) || crate::dsl::nothing_to_aim_at(g, p, c) {
                 continue;
             }
             let Some(u) = card_utility(g, p, &s, c) else { continue };
@@ -2205,7 +2205,7 @@ pub fn end_of_turn_window(g: &mut Game, p: PlayerId) -> Res {
             }
             const EOT: [Tag; 8] =
                 [Tag::Draw, Tag::Tokx, Tag::Treas, Tag::Gifts, Tag::Intuition, Tag::Seal, Tag::Adnaus, Tag::Top];
-            if EOT.iter().any(|&k| t.has(k)) || d.sorcery {
+            if (EOT.iter().any(|&k| t.has(k)) || d.sorcery) && !crate::dsl::nothing_to_aim_at(g, p, c) {
                 let mut u = card_utility(g, p, &s, c);
                 if u.is_none() && !t.has(Tag::Tokx) {
                     continue; // the deck's AI said no (Ad Nauseam at low life)
