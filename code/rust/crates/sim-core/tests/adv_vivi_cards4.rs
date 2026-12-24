@@ -255,7 +255,6 @@ fn a_card_an_effect_holds_is_in_one_zone_whether_cast_countered_or_refused() {
 }
 
 #[test]
-#[ignore = "advv4: the trial of an ability makes a cast the game itself would decline, so the ability is refused, open"]
 fn an_ability_that_may_cast_a_harmful_spell_is_still_used() {
     // Chandra's first +1: exile the top card, you may cast it; if you don't, 2 damage to each opponent
     let mut g = seat3("prosper-rakdos-exile-treasure");
@@ -393,7 +392,6 @@ fn draw_beside(spell: &str, watcher: &str, rocks: usize, life_: i32) -> bool {
 }
 
 #[test]
-#[ignore = "advv4: the draws of an X spell are bounded by lands and hand, not by the mana there is, open"]
 fn a_big_draw_spell_is_not_cast_to_death_beside_a_draw_punisher() {
     let mut dead = vec![];
     for watcher in ["Orcish Bowmasters", "Sheoldred, the Apocalypse"] {
@@ -886,7 +884,6 @@ fn a_claimed_kill_kills_however_the_defender_blocks() {
 }
 
 #[test]
-#[ignore = "advv4: under Phyrexian Unlife the blocks that stop most are picked by each attacker's damage alone, open"]
 fn a_claimed_kill_through_phyrexian_unlife_kills() {
     let (claims, failed) = claimed_kills(&["Phyrexian Unlife"], 20000);
     assert!(claims > 0);

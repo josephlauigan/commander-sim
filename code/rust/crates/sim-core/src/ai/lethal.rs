@@ -281,8 +281,15 @@ pub fn finishes_through_after(
     }
     start.life = start.life.saturating_add(death_gain(g, q, attackers, &blockers)).saturating_add(gain);
     let hit = |t: &mut Toll, m: PermId| strikes(g, p, m, extra(m)).for_each(|b| t.hit(g, b));
+    // Phyrexian Unlife turns the damage past q's last life into poison, so what a blocker stops depends on what got
+    // through before it: with a blocker about, only the poison of infect is claimed
+    let unsure = crate::impls::tymna_cards::unlife(g, q) && can.iter().any(|c| !c.is_empty());
     let commanders = attackers.iter().copied().filter(|&m| g.perm(m).is_cmd).map(Way::Commander);
     [Way::Life, Way::Poison].into_iter().chain(commanders).any(|way| {
+        let mut start = start.clone();
+        if unsure && matches!(way, Way::Poison) {
+            start.life = i32::MAX; // no damage turns into poison
+        }
         let weight: Vec<i32> = attackers
             .iter()
             .map(|&m| {

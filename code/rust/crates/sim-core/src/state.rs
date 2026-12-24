@@ -1598,6 +1598,9 @@ pub struct Game {
     pub chump_policy: Option<bool>,
     /// a copy on which a cast is tried out for what it takes from its caster (`ai::guards::toll`): no cast is refused
     pub tolling: bool,
+    /// a trial of a play that is not itself a cast (an ability, a card's own way of casting): the casts it leads to are
+    /// asked about as in the game
+    pub trial_of_play: bool,
     /// a copy on which its player's next upkeep and draw step are played to count the cards they take
     /// (`ai::guards::library_reserve`): the turn stops after the draw step and no optional draw is taken
     pub sizing: bool,
@@ -1867,6 +1870,7 @@ impl Game {
             in_search: false,
             chump_policy: None,
             tolling: false,
+            trial_of_play: false,
             sizing: false,
             cast_watch: None,
             cleared: None,

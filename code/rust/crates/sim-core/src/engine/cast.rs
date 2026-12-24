@@ -1009,7 +1009,7 @@ fn cast_outcome(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Re
     let tried = g.cleared.take() == Some(c);
     let refused = zone != "copy"
         && (!crate::impls::vivi_cards::free_choices(g, p, c, zone, &mut ctx)?
-            || !tried && crate::ai::guards::kills_caster(g, p, c, |h| cast_card(h, p, c, zone, ctx.clone())));
+            || !tried && crate::ai::guards::kills_caster_paid(g, p, c, |h| cast_card(h, p, c, zone, ctx.clone())));
     if refused {
         not_cast(g, p, c, zone, &ctx);
         return Ok(CastOutcome::NotCast);

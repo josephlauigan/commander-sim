@@ -117,6 +117,7 @@ pub fn toll(g: &Game, p: PlayerId, cast: impl FnOnce(&mut Game) -> Res<bool>) ->
     let mut after = crate::ai::search::copy_of(g);
     (after.tolling, after.in_search) = (true, true);
     after.trials = g.trials.saturating_add(1);
+    after.trial_of_play = false;
     hide(&mut after, p, &mut Rng::named(&format!("toll:{}:{}", g.round, p.index())));
     disarm(&mut after, p);
     let before = after.player(p).life;
@@ -297,8 +298,11 @@ fn punished(g: &Game, p: PlayerId, c: Option<CardId>) -> bool {
             bound = bound.saturating_add(match takes {
                 Takes::Once(a) => a,
                 Takes::ManaValue => c.map_or(16, |c| g.db.get(c).cmc as i32),
-                // a wheel draws seven; an X spell draws about what the lands pay for
-                Takes::Draws(a) => many(a, 8.max(pl.lands.len()).max(pl.hand.len() + 1)),
+                // a wheel draws seven; an X spell draws about what all the mana there is pays for
+                Takes::Draws(a) => {
+                    let mana = crate::engine::mana::total_mana(g, p, false) as usize;
+                    many(a, 8.max(mana).max(pl.hand.len() + 1))
+                }
                 Takes::Discards(a) => many(a, pl.hand.len()),
                 Takes::Deaths(a) => many(a, pl.perms.iter().filter(|&&m| g.is_creature(m)).count() + 1),
                 Takes::Sacrifices(a) => many(a, pl.perms.len() + 1),
@@ -357,6 +361,21 @@ fn own_harm_reaches(g: &Game, p: PlayerId, c: CardId) -> bool {
     harm_bound(g, p, c).is_some_and(|b| g.player(p).life <= b.saturating_mul(2))
 }
 
+/// is the play `a` one p should not make: its trial takes p out of the game, or it does nothing at all. A cast is the
+/// thing tried; anything else is asked about each cast it leads to (one that would kill is declined there, as in the
+/// game, and the play goes on without it; a play that was only that cast then does nothing)
+fn fails_its_trial(g: &Game, p: PlayerId, a: &Action) -> bool {
+    let cast = matches!(a, Action::Cast { .. } | Action::Removal { .. } | Action::Wipe { .. });
+    let mut idle = false;
+    let t = toll(g, p, |h| {
+        h.trial_of_play = !cast;
+        let made = crate::ai::act::perform(h, p, a);
+        idle = !cast && matches!(made, Ok(false));
+        made
+    });
+    t.dies || idle
+}
+
 /// would the play `a` kill p: what `main_options` leaves out. A spell that hurts by its own data is tried; any other
 /// play (a card's own way of casting, an ability paid in life) is tried when p is low. Punishers are not asked about
 /// here, where every option would be tried at every decision: the play that is made asks (`kills_as_made`,
@@ -368,7 +387,7 @@ pub fn kills_player(g: &Game, p: PlayerId, a: &Action) -> bool {
         }
         _ => g.player(p).life <= LOW_LIFE,
     };
-    !g.tolling && !is_human(g, p) && tries && toll(g, p, |h| crate::ai::act::perform(h, p, a)).dies
+    !g.tolling && !is_human(g, p) && tries && fails_its_trial(g, p, a)
 }
 
 /// Would the play `a` be a cast a lock forbids p (Silence, Drannith Magistrate, Rule of Law ...)? A card's own play
@@ -408,16 +427,26 @@ pub fn kills_as_made(g: &Game, p: PlayerId, a: &Action) -> bool {
         && !g.tolling
         && !is_human(g, p)
         && (g.player(p).life <= LOW_LIFE || punished(g, p, None))
-        && toll(g, p, |h| crate::ai::act::perform(h, p, a)).dies
+        && fails_its_trial(g, p, a)
 }
 
-/// would casting c kill p? `cast` is the whole cast as it would be made. Asked wherever the AI casts. (A player who
-/// is already out of life, and about to lose for it, has nothing left to save by holding a card)
+/// would casting c kill p? `cast` is the whole cast as it would be made. Asked wherever the AI casts, before anything
+/// is paid or moved. (A player who is already out of life, and about to lose for it, has nothing left to save by
+/// holding a card)
 pub fn kills_caster(g: &Game, p: PlayerId, c: CardId, cast: impl FnOnce(&mut Game) -> Res<bool>) -> bool {
-    // (inside a trial, the cast tried is not tried again; a cast it leads to, a cascade, is declined as in the game, a
-    // few trials deep)
-    (!g.tolling || g.cast_depth > 0 && g.trials < MAX_TRIALS)
-        && !is_human(g, p)
+    // (inside a trial of a cast, that cast is not tried again; a cast it leads to, a cascade, is declined as in the
+    // game, and so is one a trial of an ability leads to; a few trials deep)
+    (!g.tolling || (g.cast_depth > 0 || g.trial_of_play) && g.trials < MAX_TRIALS) && kills(g, p, c, cast)
+}
+
+/// `kills_caster` asked by the cast itself, of a caller that has not asked and may have paid already. A trial of an
+/// ability makes that cast, so that a play that pays first is refused whole
+pub fn kills_caster_paid(g: &Game, p: PlayerId, c: CardId, cast: impl FnOnce(&mut Game) -> Res<bool>) -> bool {
+    (!g.tolling || g.cast_depth > 0 && g.trials < MAX_TRIALS) && kills(g, p, c, cast)
+}
+
+fn kills(g: &Game, p: PlayerId, c: CardId, cast: impl FnOnce(&mut Game) -> Res<bool>) -> bool {
+    !is_human(g, p)
         && can_pay_away(g, p, 0)
         && (g.player(p).life <= LOW_LIFE || own_harm_reaches(g, p, c) || punished(g, p, Some(c)))
         && toll(g, p, cast).dies
