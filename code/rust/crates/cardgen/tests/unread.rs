@@ -443,6 +443,17 @@ fn the_baseline_is_not_written_from_nothing_without_the_flag() {
     assert!(!out.status.success() && err.contains("--from-nothing") && !written.exists(), "{err}");
     let out = run(&["audit", "--unread", "--write-baseline", "--from-nothing"]);
     assert!(out.status.success() && written.exists(), "{}", String::from_utf8_lossy(&out.stderr));
+    // an entry for a card no deck or card cache holds can still be settled, and a name nothing knows is refused
+    let mut base = Baseline::parse(&std::fs::read_to_string(&written).unwrap()).unwrap();
+    let entry = Reviewed { state: State::Faulty, why: vec!["a fault".into()], ..Default::default() };
+    base.cards.insert("Card Of No Deck".into(), entry);
+    std::fs::write(&written, base.render()).unwrap();
+    for (name, ok) in [("Card Of No Deck", true), ("No Such Card", false)] {
+        let out = run(&["audit", "--unread", "--mark", name, "unread"]);
+        assert_eq!(out.status.success(), ok, "{name}: {}", String::from_utf8_lossy(&out.stderr));
+    }
+    let left = Baseline::parse(&std::fs::read_to_string(&written).unwrap()).unwrap();
+    assert!(!left.cards.contains_key("Card Of No Deck"));
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

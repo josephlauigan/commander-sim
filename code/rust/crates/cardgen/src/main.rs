@@ -233,7 +233,8 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
         let save =
             |base: &u::Baseline| std::fs::write(&path, base.render()).map_err(|e| format!("{}: {e}", path.display()));
         if let Some((card, state)) = &mark {
-            if !cards.iter().any(|c| c.name == *card) && inp.cache.get(card).is_none() {
+            let known = cards.iter().any(|c| c.name == *card) || base.cards.contains_key(card);
+            if !known && inp.cache.get(card).is_none() {
                 return Err(format!("{card}: no such card"));
             }
             let state = match state.as_str() {
