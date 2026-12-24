@@ -687,7 +687,7 @@ fn spider_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ================================================================== disguise (Greenbelt Radical)
-const RADICAL: &str = "Greenbelt Radical";
+pub(crate) const RADICAL: &str = "Greenbelt Radical";
 
 /// a face-down Greenbelt Radical (a 2/2 with ward {2}; `galadriel::enter_face_down`)
 fn is_face_down_radical(g: &Game, m: PermId) -> bool {
@@ -705,14 +705,19 @@ fn radical_up(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     super::galadriel::turn_face_up(g, p, m);
-    if g.perm(m).neutered {
-        return Ok(true); // turned into something with no abilities: nothing more happens
+    if !g.perm(m).neutered {
+        radical_turned(g, p); // (turned into something with no abilities: nothing more happens)
     }
+    Ok(true)
+}
+
+/// "When this creature is turned face up": a +1/+1 counter on each creature you control, which gain trample until end
+/// of turn
+pub(crate) fn radical_turned(g: &mut Game, p: PlayerId) {
     for x in creatures(g, p) {
         repl::put_plus(g, x, 1);
         super::partials::eot_kw(g, x, "trample");
     }
-    Ok(true)
 }
 
 /// Greenbelt Radical's turn-face-up option for p's own turn (a deck's `special_options` offers it)

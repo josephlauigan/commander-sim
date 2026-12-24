@@ -134,12 +134,14 @@ pub fn reenter_value(g: &Game, p: PlayerId, m: PermId) -> f64 {
 }
 
 // ================================================================== face down: morph and disguise
-/// (generic, pips) to turn it face up, for the cards this module handles
+/// (generic, pips) to turn it face up, for every card that can be cast face down
 fn up_cost(name: &str) -> Option<(u32, &'static str)> {
     match name {
         EXALTED => Some((2, "WW")),
         FAMILIAR | GATEKEEPER => Some((1, "W")),
         EXIT => Some((1, "U")),
+        "Whipcorder" => Some((0, "W")),
+        crate::impls::green_cards::RADICAL => Some((5, "GG")),
         _ => None,
     }
 }
@@ -301,12 +303,16 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     super::galadriel::turn_face_up(g, p, m);
-    if let Some(cd) = g.perm(m).cd.filter(|_| !g.perm(m).neutered) {
+    if g.perm(m).neutered {
+        return Ok(true); // turned into something with no abilities: nothing more happens
+    }
+    if let Some(cd) = g.perm(m).cd {
         let t = g.db.get(cd).tags.clone();
         let x = g.perm_mut(m);
         (x.fly, x.dt, x.vig, x.lifelink) = (t.has(Tag::Fly), t.has(Tag::Dt), t.has(Tag::Vig), t.has(Tag::Lifelink));
     }
     match name.as_str() {
+        crate::impls::green_cards::RADICAL => crate::impls::green_cards::radical_turned(g, p),
         FAMILIAR => {
             // return another target permanent you control to its owner's hand and put a +1/+1 counter on this creature
             if let Some((_, mut t)) = familiar_target(g, p, Some(m))

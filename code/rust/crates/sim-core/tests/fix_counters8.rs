@@ -708,3 +708,34 @@ fn a_clone_of_a_face_down_permanent_is_blank() {
     let m = sim_core::engine::zones::enter(&mut g, P0, c, Default::default()).unwrap();
     assert_blank(&g, m);
 }
+
+/// turning a face-down permanent up is a special action: split second leaves it, for every card that can be cast face
+/// down
+#[test]
+fn every_face_down_card_is_turned_up_under_split_second() {
+    let mut bad = vec![];
+    for card in [ANGEL, "Whipcorder", "Greenbelt Radical"] {
+        let mut g = game();
+        g.active = Some(P0);
+        seat(&mut g, P0, vec![]);
+        let c = take(&mut g, P0, card);
+        let m = sim_core::impls::galadriel::enter_face_down(&mut g, P0, c).unwrap();
+        let grip = take(&mut g, P1, "Krosan Grip");
+        let it = stack::spell_item(&mut g, P1, grip, Ctx::default(), 3.0);
+        stack::push_item(&mut g, it);
+        assert!(sim_core::engine::cast::split_second_up(&g));
+        pool(&mut g, P0, &[('W', 6), ('G', 6)]);
+        lands(&mut g, P0, "Plains", 4, false);
+        lands(&mut g, P0, "Forest", 4, false);
+        let offered = sim_core::human::cards::abilities(&mut g, P0, m).unwrap_or_default();
+        let Some(a) = offered.iter().find(|a| a.label.contains("face up")) else {
+            bad.push(format!("{card}: not offered"));
+            continue;
+        };
+        (a.act)(&mut g, P0, m).unwrap();
+        if sim_core::impls::galadriel::face_down(g.perm(m)) {
+            bad.push(format!("{card}: still face down"));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
