@@ -155,8 +155,13 @@ pub(crate) fn free_cast(
 ) -> Res<CastOutcome> {
     g.last_x = 0; // X is 0
     let ctx = Ctx { exile_after, ..spell_targets(g, p, c, None) };
-    crate::glog!(g, "    {} casts {} without paying its mana cost", pname(g, p), cname(g, c));
-    crate::engine::cast::cast_held(g, p, c, "lib", from, ctx, take)
+    crate::engine::cast::cast_held(g, p, c, "lib", from, ctx, |h| {
+        let taken = take(h)?;
+        if taken {
+            crate::glog!(h, "    {} casts {} without paying its mana cost", pname(h, p), cname(h, c));
+        }
+        Ok(taken)
+    })
 }
 
 /// storm: a copy for each spell cast before c this turn (the copies go on the stack above it)

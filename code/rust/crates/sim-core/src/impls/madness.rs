@@ -137,12 +137,12 @@ pub fn resolve(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let cast = if crate::human::is_human(g, p) {
         crate::human::gix::madness_cast(g, p, c, generic, &pips)?
     } else if let Some(target) = ai_wants(g, p, c) {
-        crate::glog!(g, "    {} casts {name} for its madness cost", g.player(p).name);
         let ctx = Ctx { target, ..Ctx::default() };
         // not cast (it would kill p): nothing is paid, and it goes to the graveyard as when declined
         crate::engine::cast::cast_held(g, p, c, intern("madness"), "exile", ctx, |h| {
             let paid = pay_spell(h, p, c, generic, &pips, false)?;
             if paid {
+                crate::glog!(h, "    {} casts {name} for its madness cost", h.player(p).name);
                 leave_exile(h, p, c);
             }
             Ok(paid)

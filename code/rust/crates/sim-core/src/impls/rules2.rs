@@ -1089,7 +1089,6 @@ fn beseech(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         && castable(g, p, x, "exile")
         && beseech_free_ok(g, p, x)
     {
-        crate::glog!(g, "    bargained: {} is cast free", g.db.get(x).name);
         // not cast, the found card is in hand and nothing is sacrificed
         let _ = crate::engine::cast::cast_held(g, p, x, "lib", "exile", Ctx::default(), |h| {
             if h.perm(m).token {
@@ -1097,7 +1096,11 @@ fn beseech(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
             } else {
                 die(h, m, "sac")?;
             }
-            Ok(remove_card(&mut h.player_mut(p).hand, x))
+            let taken = remove_card(&mut h.player_mut(p).hand, x);
+            if taken {
+                crate::glog!(h, "    bargained: {} is cast free", h.db.get(x).name);
+            }
+            Ok(taken)
         })?;
     }
     Ok("gy")

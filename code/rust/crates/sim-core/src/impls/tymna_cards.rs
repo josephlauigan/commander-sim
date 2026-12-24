@@ -1778,9 +1778,14 @@ fn archfiend_save(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
     if !can_pay_spell(g, p, c, 3, "W", false) {
         return Ok(false);
     }
-    crate::glog!(g, "  {} casts {} in response to the oil counter trigger", g.player(p).name, RESTO);
     g.resto_target = Some(src);
-    let pay = |h: &mut Game| pay_spell(h, p, c, 3, "W", false);
+    let pay = |h: &mut Game| {
+        let paid = pay_spell(h, p, c, 3, "W", false)?;
+        if paid {
+            crate::glog!(h, "  {} casts {} in response to the oil counter trigger", h.player(p).name, RESTO);
+        }
+        Ok(paid)
+    };
     let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay);
     g.resto_target = None;
     let _ = r?;

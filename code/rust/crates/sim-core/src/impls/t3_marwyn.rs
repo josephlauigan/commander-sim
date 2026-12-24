@@ -481,9 +481,14 @@ pub fn ambush_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     if !can_pay_spell(g, d, c, gn, &pips, false) || !castable(g, d, c, "hand") {
         return Ok(false);
     }
-    crate::glog!(g, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(g, d), atk.len());
     let ctx = Ctx { x: atk.len() as i32, ..Ctx::default() };
-    let pay = |h: &mut Game| pay_spell(h, d, c, gn, &pips, false);
+    let pay = |h: &mut Game| {
+        let paid = pay_spell(h, d, c, gn, &pips, false)?;
+        if paid {
+            crate::glog!(h, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(h, d), atk.len());
+        }
+        Ok(paid)
+    };
     Ok(crate::engine::cast::cast_held(g, d, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 

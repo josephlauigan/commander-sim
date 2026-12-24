@@ -2839,15 +2839,19 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
         let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(q))? else { return Ok(true) };
         Some(ctx)
     };
-    crate::glog!(g, "  Dauthi Voidwalker: {} plays {} free", player_name(g, p), g.db.get(c).name);
+    let said = |h: &mut Game| {
+        crate::glog!(h, "  Dauthi Voidwalker: {} plays {} free", player_name(h, p), h.db.get(c).name);
+    };
     match ctx {
         None => {
+            said(g);
             g.player_mut(q).exile.take(c);
             enter(g, p, c, Enter { orig: Some(q), ..Enter::default() })?;
         }
         Some(ctx) => {
             // still q's (`ctx.owner`): back to q's graveyard; not cast, it stays exiled
             let _ = crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
+                said(h);
                 h.player_mut(q).exile.take(c);
                 h.player_mut(p).hand.push(c);
                 Ok(true)
