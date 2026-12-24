@@ -1,6 +1,6 @@
 //! Adversarial review of the fifth repair round of the mana set (69480b3fc..adc8dc5b9): what a payment leaves, abilities
-//! that cost mana, a person's payments. The oracle here is written from the card texts alone. An ignored test is an open
-//! defect: it fails with `--ignored`.
+//! that cost mana, a person's payments. The oracle here is written from the card texts alone. Each test was an open
+//! defect when written.
 mod play_common;
 use play_common::*;
 use serde_json::json;
@@ -87,7 +87,6 @@ fn strands(cases: &[(&str, &[&str], (u32, &str), (u32, &str))]) -> Vec<String> {
 }
 
 #[test]
-#[ignore = "adv6: a payment taps coloured sources and keeps a land that needs mana for a colour, open"]
 fn a_payment_does_not_strand_the_coloured_mana_of_the_rest() {
     let bad = strands(&[
         // jin_gitaxias, dack, rograkh-thrasios: {1}, then Counterspell
@@ -144,7 +143,6 @@ fn a_painless_source_pays_the_coloured_pip() {
 
 // ------------------------------------------------------------------ the AI's reading of a land's colours
 #[test]
-#[ignore = "adv6: the AI's land drop counts a colour that costs three mana as one it has, open"]
 fn the_land_drop_wants_a_colour_no_land_makes_for_itself() {
     let mut g = with("GW", &["Three Tree City", "Forest", "Fyndhorn Elves"]);
     hand(&mut g, P0, &["Plains", "Karn's Bastion", "Captain Sisay"]);
@@ -160,7 +158,6 @@ fn the_land_drop_wants_a_colour_no_land_makes_for_itself() {
 }
 
 #[test]
-#[ignore = "adv6: next_turn_mana counts a land that was exerted and will not untap, open"]
 fn an_exerted_land_makes_no_mana_next_turn() {
     let mut g = with("R", &["Mountain", "Mountain", "Arena of Glory"]);
     let arena = find(&g, "Arena of Glory");
@@ -171,7 +168,6 @@ fn an_exerted_land_makes_no_mana_next_turn() {
 
 // ------------------------------------------------------------------ a person taps by hand
 #[test]
-#[ignore = "adv6: cancelling the colour of the second mana loses the mana that paid the activation, open"]
 fn a_cancelled_colour_choice_gives_the_activation_cost_back() {
     let mut bad = vec![];
     for (feed, src, colour) in [
@@ -194,7 +190,6 @@ fn a_cancelled_colour_choice_gives_the_activation_cost_back() {
 }
 
 #[test]
-#[ignore = "adv6: a refused colour loses the mana that paid the activation, open"]
 fn a_refused_colour_gives_the_activation_cost_back() {
     let mut g = with("WUBRG", &["Swamp", "Graven Cairns"]);
     seat(&mut g, P0, vec![]);
@@ -204,7 +199,6 @@ fn a_refused_colour_gives_the_activation_cost_back() {
 }
 
 #[test]
-#[ignore = "adv6: Arena of Glory tapped by hand before the cast gives no haste, open"]
 fn arena_of_glory_tapped_by_hand_gives_the_creature_haste() {
     let mut g = with("R", &["Mountain", "Arena of Glory"]);
     hand(&mut g, P0, &["Goblin Piledriver"]);
@@ -218,7 +212,6 @@ fn arena_of_glory_tapped_by_hand_gives_the_creature_haste() {
 }
 
 #[test]
-#[ignore = "adv6: the AI never exerts Arena of Glory for a creature's haste, open"]
 fn the_ai_exerts_arena_of_glory_for_a_hasty_creature() {
     // {R} into Arena and {R}{R} out: the same two mana as tapping it plainly, and the creature can attack
     let mut g = with("R", &["Mountain", "Arena of Glory"]);
@@ -228,7 +221,6 @@ fn the_ai_exerts_arena_of_glory_for_a_hasty_creature() {
 }
 
 #[test]
-#[ignore = "adv6: the haste of a creature spell that was countered stays for its next cast, open"]
 fn arenas_haste_ends_with_the_spell_it_was_spent_on() {
     // Nyxbloom Ancient: three from the Mountain, one of them into Arena, six out of it
     let mut g = with("R", &["Nyxbloom Ancient", "Mountain", "Arena of Glory"]);
@@ -244,7 +236,6 @@ fn arenas_haste_ends_with_the_spell_it_was_spent_on() {
 }
 
 #[test]
-#[ignore = "adv6: Castle Garenbrig's mana does not pay a creature's ability, open"]
 fn castle_garenbrigs_mana_activates_a_creatures_ability() {
     let mut g = with("G", &["Forest", "Forest", "Forest", "Forest", "Castle Garenbrig", "Ezuri, Renegade Leader"]);
     seat(&mut g, P0, vec![]);
@@ -261,7 +252,6 @@ fn castle_garenbrigs_mana_activates_a_creatures_ability() {
 
 /// "you may pay": with untapped lands a person is asked, as with mana already in the pool
 #[test]
-#[ignore = "adv6: may-pay triggers are not offered to a person whose lands are untapped (Emiel, extort), open"]
 fn a_person_with_untapped_lands_is_offered_a_may_pay_trigger() {
     let mut bad = vec![];
     for (land, who) in [
@@ -284,7 +274,6 @@ fn a_person_with_untapped_lands_is_offered_a_may_pay_trigger() {
 
 // ------------------------------------------------------------------ Wirewood Lodge
 #[test]
-#[ignore = "adv6: Wirewood Lodge untaps an Elf that was never tapped, and its first mana is lost, open"]
 fn wirewood_lodge_untaps_an_elf_the_payment_tapped() {
     // Priest: 3, {G} of it into the Lodge, Priest again: 3. Five mana with one Priest and the Lodge, or with both
     // Priests and no Lodge; never both Priests and the Lodge
@@ -308,7 +297,6 @@ fn wirewood_lodge_untaps_an_elf_the_payment_tapped() {
 }
 
 #[test]
-#[ignore = "adv6: Wirewood Lodge ignores what its Elf's mana costs and how it divides, open"]
 fn wirewood_lodge_reads_the_elf_it_untaps() {
     let elf_tapped = |elf: &str| {
         let mut g = with("WUBRG", &["Forest", "Wirewood Lodge", elf]);
@@ -340,7 +328,6 @@ fn wirewood_lodge_reads_the_elf_it_untaps() {
 
 // ------------------------------------------------------------------ amounts
 #[test]
-#[ignore = "adv6: Uthros counts the artifact sacrificed to pay for it, open"]
 fn uthros_counts_the_artifacts_left_as_it_resolves() {
     // the Petal pays the {U}: two artifacts are left
     let names = ["Uthros, Titanic Godcore", "Lotus Petal", "Ornithopter", "Ornithopter"];
@@ -356,7 +343,6 @@ fn uthros_counts_the_artifacts_left_as_it_resolves() {
 }
 
 #[test]
-#[ignore = "adv6: Nykthos gives a colour with less devotion the amount of the largest, open"]
 fn nykthos_makes_each_colour_by_its_own_devotion() {
     // Kinnan: Sol Ring makes three. Two pay Nykthos: {U}, or {B}{B} (one {U} pip, two {B})
     let g = with("UB", &["Kinnan, Bonder Prodigy", "Sol Ring", "Nykthos, Shrine to Nyx", "Gray Merchant of Asphodel"]);
@@ -365,7 +351,6 @@ fn nykthos_makes_each_colour_by_its_own_devotion() {
 }
 
 #[test]
-#[ignore = "adv6: a payable cost is refused with Nykthos, Nyxbloom Ancient and a Petal, open"]
 fn nykthos_with_nyxbloom_and_a_petal_pays_a_blue_and_a_black() {
     // the Petal: {U}{U}{U}. Two pay Nykthos: {B} for each of two pips, three times over. Seven mana, one of it {U}
     let names = ["Nyxbloom Ancient", "Lotus Petal", "Nykthos, Shrine to Nyx", "Gray Merchant of Asphodel"];
@@ -375,7 +360,6 @@ fn nykthos_with_nyxbloom_and_a_petal_pays_a_blue_and_a_black() {
 }
 
 #[test]
-#[ignore = "adv6: the last starter is counted both as the start and as the ability it then has, open"]
 fn a_source_that_starts_the_others_is_not_activated_itself() {
     // Nykthos taps for {C}, that turns a Signet, that the other: three mana. No {2} is there while Nykthos is untapped
     let mut g = with("UBR", &["Nykthos, Shrine to Nyx", "Dimir Signet", "Izzet Signet"]);
@@ -387,7 +371,6 @@ fn a_source_that_starts_the_others_is_not_activated_itself() {
 }
 
 #[test]
-#[ignore = "adv6: more than 32 sources activated in one payment panic, open"]
 fn thirty_four_signets_do_not_panic() {
     let mut g = with("UB", &["Island"]);
     for _ in 0..34 {

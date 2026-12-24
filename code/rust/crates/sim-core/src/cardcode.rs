@@ -675,8 +675,11 @@ pub fn defend_hooks(
     d: PlayerId,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
+    // (the cards these play by themselves are the AI's: a person casts and activates at their own priority)
     for c in g.player(p).hand.clone() {
-        if let Some(f) = imp_of(g, c).and_then(|i| i.hand_blocks) {
+        if !crate::human::is_human(g, p)
+            && let Some(f) = imp_of(g, c).and_then(|i| i.hand_blocks)
+        {
             f(g, c, p, atk, d, assign)?;
         }
     }
@@ -689,10 +692,15 @@ pub fn defend_hooks(
                 }
             }
         }
+        let person = crate::human::is_human(g, d);
         for c in g.player(d).hand.clone() {
-            if let Some(f) = imp_of(g, c).and_then(|i| i.hand_defend) {
+            if !person && let Some(f) = imp_of(g, c).and_then(|i| i.hand_defend) {
                 f(g, c, d, p, atk, assign)?;
             }
+        }
+        if person {
+            // (Talon Gates' {4} from hand has no other way for a person: they are asked)
+            crate::impls::t6_lands::gates_defend_person(g, d, p, atk)?;
         }
         for l in g.player(d).lands.clone() {
             if crate::engine::mana::moon_land(g, l) {
@@ -703,7 +711,7 @@ pub fn defend_hooks(
             }
         }
     }
-    if !crate::ai::is_main(hand_key(g, p)) {
+    if !crate::ai::is_main(hand_key(g, p)) && !crate::human::is_human(g, p) {
         ninjutsu(g, p, atk, d, assign)?;
     }
     Ok(())
@@ -783,6 +791,9 @@ pub fn ring_attack(g: &mut Game, p: PlayerId, atk: &[PermId]) -> Res {
 
 /// CI.hand_cards(p, 'hand_attack'): cards in p's hand as p attacks d
 pub fn hand_attack(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) -> Res {
+    if crate::human::is_human(g, p) {
+        return Ok(()); // (they cast at their own priority)
+    }
     for c in g.player(p).hand.clone() {
         if let Some(f) = imp_of(g, c).and_then(|i| i.hand_attack) {
             f(g, c, p, atk, d)?;

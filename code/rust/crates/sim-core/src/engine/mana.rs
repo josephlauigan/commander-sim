@@ -18,7 +18,7 @@ use crate::flow::Res;
 use crate::hooks::{Call, Event};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::LandMana;
-use crate::state::{DataKey, Game, Val};
+use crate::state::{DataKey, Game, Step, Val};
 use crate::sym::intern;
 use crate::tag::Tag;
 
@@ -206,7 +206,40 @@ pub(crate) fn as_planned<'a>(u: &'a [Unit], col: &[String]) -> std::borrow::Cow<
     if !(0..u.len()).any(chosen) {
         return u.into();
     }
-    (0..u.len()).map(|i| if chosen(i) { activated(&u[i]) } else { u[i] }).collect::<Vec<_>>().into()
+    let mut v: Vec<Unit> = (0..u.len()).map(|i| if chosen(i) { activated(&u[i]) } else { u[i] }).collect();
+    for i in (0..u.len()).filter(|&i| chosen(i) && counts_artifacts(&u[i])) {
+        v[i].amt = artifacts_left(&v, col, i);
+    }
+    v.into()
+}
+
+/// is w's activation "an amount for each artifact you control" (Uthros)?
+fn counts_artifacts(w: &Unit) -> bool {
+    w.act.is_some_and(|a| matches!(a.spec.makes, Makes::Artifacts { .. }))
+}
+
+/// what such a unit i of `v` really makes when `col` pays: an artifact sacrificed to pay an activation is no longer
+/// there to be counted
+fn artifacts_left(v: &[Unit], col: &[String], i: usize) -> u32 {
+    let gone = (0..v.len())
+        .filter(|&j| j != i && v[j].last && !matches!(v[j].src, Source::Land(_) | Source::RestrLand(_)))
+        .filter(|&j| col[j].chars().any(activation_pip))
+        .count();
+    v[i].amt.saturating_sub(gone as u32)
+}
+
+/// `plan` from units `v`, the activated among them `chosen`: planned again with less where it takes more from a unit
+/// counting artifacts than is left once its cost is paid
+fn counted_plan(v: &mut [Unit], chosen: &[usize], plan: impl Fn(&[Unit]) -> Option<Plan>) -> Option<Plan> {
+    loop {
+        let p = plan(v)?;
+        let short =
+            chosen.iter().copied().find(|&i| counts_artifacts(&v[i]) && p.used[i] > artifacts_left(v, &p.col, i));
+        match short {
+            Some(i) => v[i].amt = artifacts_left(v, &p.col, i),
+            None => return Some(p),
+        }
+    }
 }
 
 /// Mana that triggered abilities add to a tap (Crypt Ghast, Mirari's Wake, Kinnan): it is not mana the source produced,
@@ -3019,10 +3052,14 @@ impl Costs {
         payable.iter_mut().zip(within).for_each(|(a, b)| *a &= b);
     }
 
-    /// how many costs the multisets of `pips` make with `total` mana: each with every generic part it leaves room for
-    fn count(&self, pips: &Bits, total: u32) -> u64 {
+    /// how many costs the multisets of `pips` make with `total` mana (each with every generic part it leaves room for),
+    /// and the mana value of those costs summed
+    fn count(&self, pips: &Bits, total: u32) -> (u64, u64) {
         let ones = |n: usize| -> u32 { pips.iter().zip(&self.of[n]).map(|(a, b)| (a & b).count_ones()).sum() };
-        (0..=PIP_DEPTH.min(total)).map(|n| u64::from(ones(n as usize)) * u64::from(total - n + 1)).sum()
+        (0..=PIP_DEPTH.min(total)).fold((0, 0), |(costs, value), n| {
+            let (sets, n, spare) = (u64::from(ones(n as usize)), u64::from(n), u64::from(total - n));
+            (costs + sets * (spare + 1), value + sets * (n * (spare + 1) + spare * (spare + 1) / 2))
+        })
     }
 }
 
@@ -3075,13 +3112,14 @@ impl Sets {
             set = (set - 1) & self.asked;
         }
         // (the cost of nothing aside)
-        let costs = self.costs.count(&payable, most[ANY_KIND as usize]).saturating_sub(1);
-        self.encode(costs, (0..6).map(|k| most[1 << k]).sum())
+        let (costs, value) = self.costs.count(&payable, most[ANY_KIND as usize]);
+        self.encode(costs.saturating_sub(1), value, (0..6).map(|k| most[1 << k]).sum())
     }
 
-    /// the costs first, then how much of each kind it can make ({C} and a colour outside the identity decide only there)
-    fn encode(&self, costs: u64, kinds: u32) -> u64 {
-        costs.min(u64::MAX >> 25) << 24 | u64::from(kinds).min((1 << 24) - 1)
+    /// the costs first, then their mana value summed (of as many costs, the larger ones: {G}{G}{G} over a lone {W}), then
+    /// how much of each kind it can make ({C} and a colour outside the identity decide only there)
+    fn encode(&self, costs: u64, value: u64, kinds: u32) -> u64 {
+        costs.min((1 << 24) - 1) << 40 | value.min((1 << 24) - 1) << 16 | u64::from(kinds).min((1 << 16) - 1)
     }
 }
 
@@ -3467,13 +3505,14 @@ impl Pools {
             }
         }
         by_total.sort_unstable_by_key(|x| std::cmp::Reverse(x.0));
-        let (mut costs, mut counted) = (0u64, [0u64; 8]);
+        let (mut costs, mut value, mut counted) = (0u64, 0u64, [0u64; 8]);
         for (total, mut payable) in by_total {
             payable.iter_mut().zip(&counted).for_each(|(a, b)| *a &= !b);
-            costs += sets.costs.count(&payable, total);
+            let more = sets.costs.count(&payable, total);
+            (costs, value) = (costs + more.0, value + more.1);
             counted.iter_mut().zip(&payable).for_each(|(a, b)| *a |= b);
         }
-        sets.encode(costs.saturating_sub(1), kinds.iter().sum())
+        sets.encode(costs.saturating_sub(1), value, kinds.iter().sum())
     }
 }
 
@@ -3617,7 +3656,10 @@ fn each_choice(g: &Game, u: &[Unit], mut f: impl FnMut(Vec<Unit>, &[usize], &str
                 }
             }
         }
-        if any > 0 {
+        if any > 0 && chosen.len() == 1 {
+            // (one activated source can't pay what activates itself)
+            coloured.extend(std::iter::repeat_n('S', any as usize));
+        } else if any > 0 {
             // (with generic costs alone, one of them is paid by mana that needs no activation)
             coloured.push(if coloured.is_empty() { 'S' } else { 'T' });
             coloured.extend(std::iter::repeat_n('T', any as usize - 1));
@@ -3639,12 +3681,13 @@ fn plan_filtered(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: boo
     let who = u.iter().find_map(|w| payer(g, w.src));
     let mut best: Option<((CostKey, LeftKey), Plan)> = None;
     let mut sets = None;
-    each_choice(g, u, |v, chosen, costs| {
+    each_choice(g, u, |mut v, chosen, costs| {
         let all = [pips, costs].concat();
         if !enough(&v, generic, &all) {
             return false;
         }
-        let Some(mut plan) = plan_plain(g, &v, generic, &all, pool_first) else { return false };
+        let planned = counted_plan(&mut v, chosen, |v| plan_plain(g, v, generic, &all, pool_first));
+        let Some(mut plan) = planned else { return false };
         // (each activated one pays, or is a land tapped for its Aura's mana)
         let auras = if v.iter().any(|w| matches!(w.src, Source::LandAura(_))) { hosts(g, &v) } else { vec![] };
         let pays = |i: usize| plan.used[i] > 0 || (0..auras.len()).any(|a| plan.used[a] > 0 && auras[a] == Some(i));
@@ -3685,13 +3728,15 @@ pub(crate) fn most_activated(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
         return total;
     }
     let mut best = 0;
-    each_choice(g, u, |v, _, costs| {
+    each_choice(g, u, |v, chosen, costs| {
         let cost = costs.len() as u32;
         let room = crate::engine::mana_search::most_plain(g, p, &v);
         let can = |total: u32| {
-            enough(&v, total, costs)
-                && (greedy_plan(g, &v, total, costs, false).is_some()
-                    || crate::engine::mana_search::exact(g, &v, total, costs, false, None, true).is_some())
+            let plan = |v: &[Unit]| {
+                greedy_plan(g, v, total, costs, false)
+                    .or_else(|| crate::engine::mana_search::exact(g, v, total, costs, false, None, true))
+            };
+            enough(&v, total, costs) && counted_plan(&mut v.clone(), chosen, plan).is_some()
         };
         // (what can be paid in all, any less can too: the most is tried first, then the range halved)
         let top = room.saturating_sub(cost);
@@ -3818,6 +3863,18 @@ pub(crate) fn host_price(g: &Game, u: &[Unit], host: &[Option<usize>], used: &[u
 
 /// Python's `plan_pay`, with its tie-breaking (the first best unit wins): coloured pips first (the scarcest colour
 /// first), then generic mana, one source at a time, never looking back.
+/// how much of `n` more generic mana the tap of w already paying `used` mana (pips `col`) can give: Nykthos, one of
+/// whose colours paid a pip, makes no more than its devotion to that one
+fn generic_room(g: &Game, w: &Unit, lent: bool, used: u32, col: &str, mut n: u32) -> u32 {
+    if !lent && w.shape == Shape::Filter && w.act.is_some_and(|a| a.per != [0; 5]) {
+        let r = counts(col);
+        while n > 0 && !fits(g, w, false, used + n, r) {
+            n -= 1;
+        }
+    }
+    n
+}
+
 fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
     let mut rem: Vec<u32> = u.iter().map(|w| w.amt).collect();
     let mut used = vec![0u32; u.len()];
@@ -3955,7 +4012,7 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
             } else {
                 mode[i]
             };
-            let left = if fresh && use_lent { w.lent_n } else { rem[i] };
+            let left = generic_room(g, w, use_lent, used[i], pips, if fresh && use_lent { w.lent_n } else { rem[i] });
             if left == 0 {
                 continue;
             }
@@ -3989,7 +4046,7 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
             mode[i] = use_lent;
             rem[i] = ability(&u[i], use_lent).map_or(0, |a| a.1);
         }
-        let take = rem[i].min(need);
+        let take = generic_room(g, &u[i], mode[i], used[i], &col[i], rem[i].min(need));
         rem[i] -= take;
         used[i] += take;
         need -= take;
@@ -4030,8 +4087,85 @@ pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str,
     payable(g, &units(g, p, convoke, false, Some(c)), generic, pips)
 }
 
+/// The AI exerts Arena of Glory for a creature spell's haste: its attack choice would send the creature this turn and
+/// the plain payment taps Arena anyway (the exert then costs only the next untap), or the haste wins. The {R} comes from
+/// another source and Arena's {R}{R} floats, marked, for the spell
+fn exert_for_haste(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> Res {
+    let d = g.db.get(c);
+    if !d.creature || d.has_kw("haste") || g.active != Some(p) || g.step != Step::Main1 {
+        return Ok(());
+    }
+    let arena_of = |w: &Unit| match (w.src, w.act) {
+        (Source::Land(l), Some(a)) if a.spec.gives == ActGives::Untap && a.amt == 2 => Some(l),
+        _ => None,
+    };
+    let u = units(g, p, convoke, false, Some(c));
+    let Some((i, arena)) = u.iter().enumerate().find_map(|(i, w)| Some((i, arena_of(w)?))) else { return Ok(()) };
+    let Some((used, col)) = plan_pay(g, &u, generic, pips) else { return Ok(()) };
+    // (a plan that needs the two mana exerts it itself)
+    if col[i].contains(OWN_FILTER) {
+        return Ok(());
+    }
+    let (sent, lethal) = hasty_attack(g, p, c)?;
+    let wins = lethal || crate::cardcode::combo_imp(g, p, c) >= 9.0;
+    if !wins && !(sent && used[i] > 0) {
+        return Ok(());
+    }
+    // tried on a copy first: the {R} from the rest, and the spell still paid
+    let exert = |g: &mut Game| -> Res<bool> {
+        let was = std::mem::replace(&mut g.perm_mut(arena).tapped, true);
+        let paid = for_ability(g, arena, |g| pay(g, p, 0, "R", false))?;
+        if !paid {
+            g.perm_mut(arena).tapped = was;
+            return Ok(false);
+        }
+        g.perm_mut(arena).data.set(DataKey::Frozen, Val::Int(1));
+        let pool = &mut g.player_mut(p).mana;
+        pool.add(Kind::R, 2);
+        pool.mark_haste(2);
+        Ok(true)
+    };
+    let mut trial = g.clone();
+    let still = {
+        let ok = exert(&mut trial)?;
+        ok && {
+            let _peek = peek(c);
+            payable(&trial, &units(&trial, p, convoke, false, Some(c)), generic, pips)
+        }
+    };
+    if still {
+        exert(g)?;
+        crate::glog!(g, "    {} exerts {} for haste", g.player(p).name, g.perm(arena).name);
+    }
+    Ok(())
+}
+
+/// would p's own attack choice send creature card c this turn if it had haste, and would that attack kill the defender
+/// only with it
+fn hasty_attack(g: &Game, p: PlayerId, c: CardId) -> Res<(bool, bool)> {
+    let mut h = g.clone();
+    let m = h.new_perm(p, Some(c), intern(""), 0, 0);
+    let x = h.perm_mut(m);
+    (x.sick, x.on_bf) = (false, true);
+    h.player_mut(p).perms.push(m);
+    h.bf_ver += 1;
+    let d = crate::ai::choose_defender(&mut h, p);
+    let all = crate::engine::combat::ai_attackers(&h, p).into_iter().map(|a| a.0).collect();
+    let atk = crate::ai::filter_attackers(&mut h, p, all);
+    let atk = crate::ai::attack_filter(&mut h, p, atk, d);
+    let power: i32 = atk.iter().map(|&a| crate::engine::values::epow(&h, a)).sum();
+    let sent = atk.contains(&m);
+    let life = h.player(d).life;
+    Ok((sent, sent && power >= life && power - crate::engine::values::epow(&h, m) < life))
+}
+
 /// Pay a spell's cost, restoring both payment contexts even if payment is interrupted.
 pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
+    // (haste an earlier, abandoned cast of this card paid for is gone)
+    g.haste_cast.take_if(|x| x.0 == c);
+    if !crate::human::is_human(g, p) {
+        exert_for_haste(g, p, c, generic, pips, convoke)?;
+    }
     let prev = g.pay_for.replace(c);
     let spending = g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Card(c));
     let result = pay(g, p, generic, pips, convoke);
@@ -4093,6 +4227,10 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
                 && !on_demand
             {
                 float_leftover(g, p, &u, &used, &col, i, &col[i]);
+                // (Arena of Glory's second {R}, floating, keeps the haste)
+                if w.act.is_some_and(|a| a.spec.gives == ActGives::Untap) {
+                    g.player_mut(p).mana.mark_haste(w.amt - used[i]);
+                }
             }
         }
     }
@@ -4495,7 +4633,10 @@ fn activation_paid(g: &mut Game, p: PlayerId, w: &Unit, m: PermId, used: bool) -
         ActGives::Itself => crate::engine::zones::die(g, m, intern("sac"))?,
         ActGives::Untap => {
             g.perm_mut(m).data.set(DataKey::Frozen, Val::Int(1)); // exerted: it skips its next untap
-            if let Some(c) = g.pay_for.filter(|&c| g.db.get(c).creature) {
+            // (a person's mana goes to their pool and keeps the haste there; the AI's pays this spell)
+            if crate::human::is_human(g, p) {
+                g.player_mut(p).pool.haste += act.amt;
+            } else if let Some(c) = g.pay_for.filter(|&c| g.db.get(c).creature) {
                 g.haste_cast = Some((c, g.turn_stamp()));
             }
         }
@@ -4584,7 +4725,13 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
                 )?;
             }
         }
-        Source::Pool(k) => g.player_mut(p).mana.take(k, n),
+        Source::Pool(k) => {
+            if g.player_mut(p).mana.take(k, n) > 0
+                && let Some(c) = g.pay_for.filter(|&c| g.db.get(c).creature)
+            {
+                g.haste_cast = Some((c, g.turn_stamp()));
+            }
+        }
         Source::SacLand(l) => {
             if g.player(p).lands.contains(&l) {
                 crate::glog!(g, "    {} sacrifices {} for {{B}} (Rain of Filth)", g.player(p).name, g.perm(l).name);

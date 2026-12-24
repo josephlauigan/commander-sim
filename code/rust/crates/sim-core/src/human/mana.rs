@@ -40,6 +40,9 @@ fn colour_name(c: char) -> String {
     .to_string()
 }
 
+/// {R}'s bucket in `ManaPool::m`
+const RED: usize = 3;
+
 /// What is being paid for now: a card, or a creature whose ability it is (restricted mana's test; Python's
 /// `mana.SPENDING`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,6 +63,8 @@ pub struct ManaPool {
     pub art: u32,
     /// how much of `art` empties as the step ends (a person's Mightstone or Powerstone tap); it is spent first
     pub art_step: u32,
+    /// how much of the {R} in `m` is Arena of Glory's: a creature spell it pays for gains haste
+    pub haste: u32,
     /// Klauth: any colour, only for spells, kept until the turn ends.
     pub spell: u32,
     /// Rivaz: coloured mana only for Dragon creature spells, separate from a land's chosen type.
@@ -142,6 +147,7 @@ impl ManaPool {
         let i = kind.letter().chars().next().and_then(idx).unwrap_or(6);
         if self.m[i] > 0 {
             self.m[i] -= 1;
+            self.haste -= u32::from(kind == Kind::R && self.haste > 0);
         } else if kind == Kind::C && self.art > 0 {
             self.art -= 1;
         } else if let Some(h) =
@@ -172,6 +178,7 @@ impl ManaPool {
         self.cless = 0;
         self.art -= self.art_step.min(self.art);
         self.art_step = 0;
+        self.haste = 0;
         self.held.retain(|h| h.0.keep == Keep::Turn);
     }
 
@@ -464,6 +471,7 @@ fn gathered(g: &Game, p: PlayerId) -> ManaPool {
     let f = &pl.mana;
     pool.art += f.art();
     pool.spell += f.spell();
+    pool.haste += f.haste();
     if pool.spending.is_none() {
         pool.spending = g.pay_for.map(Spending::Card);
     }
@@ -544,7 +552,17 @@ pub fn pay_from_pool(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Opt
     if pool.spending.is_none() {
         pool.spending = g.pay_for.map(Spending::Card);
     }
+    let red = pool.m[RED];
     let ok = pool.pay(g, p, generic, pips);
+    // (Arena of Glory's {R} is taken to go first: the payer would have it so)
+    let hasty = pool.haste.min(red - pool.m[RED].min(red));
+    pool.haste -= hasty;
+    if hasty > 0
+        && let Some(Spending::Card(c)) = pool.spending
+        && g.db.get(c).creature
+    {
+        g.haste_cast = Some((c, g.turn_stamp()));
+    }
     let why = if ok { None } else { Some(problem(g, p, &pool, generic, pips)) };
     pool.spending = prev;
     g.player_mut(p).pool = pool;

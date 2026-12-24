@@ -1225,6 +1225,9 @@ pub struct Ctx {
     pub muld_type: Option<Sym>,
     /// Mizzix's Mastery overloaded
     pub overload: bool,
+    /// Arena of Glory's mana paid for it: a creature enters with haste (kept with the spell, gone when it leaves the
+    /// stack any other way; a copy has none)
+    pub hasty: bool,
     /// Toxic Deluge's X when a person chose it
     pub deluge_x: Option<i32>,
     /// Cyclonic Rift-style wipes of one player (rebuke): the player

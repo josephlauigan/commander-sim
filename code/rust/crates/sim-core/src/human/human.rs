@@ -1034,6 +1034,8 @@ fn mockingbird_pick(g: &mut Game, p: PlayerId, spent: u32, ctx: &mut Ctx) -> Res
 /// cast card c from zone (its costs from your pool); restricted mana (Secluded Courtyard) may pay for it if it's a
 /// creature spell of the named type
 pub fn cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<String>> {
+    // (haste an earlier, abandoned cast of this card paid for is gone)
+    g.haste_cast.take_if(|x| x.0 == c);
     let prev = std::mem::replace(&mut g.player_mut(p).pool.spending, Some(Spending::Card(c)));
     let r = cast_inner(g, p, c, zone);
     g.player_mut(p).pool.spending = prev;

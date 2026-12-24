@@ -772,15 +772,41 @@ fn ruins_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 /// {1}{W},{T}: prevents the combat damage of the biggest unblocked attacker (4+ power): it leaves the attack
-fn kor_haven(g: &mut Game, l: PermId, d: PlayerId, p: PlayerId, atk: &mut Vec<PermId>, assign: &mut Assign) -> Res {
-    if g.perm(l).tapped || !can_pay_without(g, d, l, 1, "W") {
+/// Kor Haven for a person: whether they use it, and on which of the unblocked attackers
+fn kor_haven_person(g: &mut Game, l: PermId, d: PlayerId, unb: &[PermId], atk: &mut Vec<PermId>) -> Res {
+    if g.perm(l).tapped || unb.is_empty() {
         return Ok(());
     }
+    // (it can't pay its own {1}{W})
+    g.perm_mut(l).tapped = true;
+    let mut used = false;
+    if crate::human::mana::could_pay(g, d, 1, "W") {
+        let labels: Vec<String> = unb.iter().map(|&m| g.perm(m).name.to_string()).collect();
+        let prompt = "Kor Haven ({1}{W}): prevent the combat damage of which attacker?";
+        if let Some(k) = crate::human::choices::choose(g, d, "target", prompt, &labels, Some("none"), None)?
+            && crate::human::mana::pay_cost_ask(g, d, 1, "W", "Kor Haven", None)?
+        {
+            used = true;
+            atk.retain(|&x| x != unb[k]);
+            crate::glog!(g, "    {} uses Kor Haven on {}", g.player(d).name, g.perm(unb[k]).name);
+        }
+    }
+    g.perm_mut(l).tapped = used;
+    Ok(())
+}
+
+fn kor_haven(g: &mut Game, l: PermId, d: PlayerId, p: PlayerId, atk: &mut Vec<PermId>, assign: &mut Assign) -> Res {
     let unb: Vec<PermId> = atk
         .iter()
         .copied()
         .filter(|&a| !assign.iter().any(|x| x.0 == a) && g.perm(a).on_bf && g.perm(a).owner == p)
         .collect();
+    if crate::human::is_human(g, d) {
+        return kor_haven_person(g, l, d, &unb, atk);
+    }
+    if g.perm(l).tapped || !can_pay_without(g, d, l, 1, "W") {
+        return Ok(());
+    }
     let Some(a) = max_by(&unb, |m| epow(g, m) as f64) else { return Ok(()) };
     if epow(g, a) < 4 || !pay_without(g, d, l, 1, "W")? {
         return Ok(());

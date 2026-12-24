@@ -919,6 +919,8 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         g.locks_used = true; // from now on `castable` looks at the stack for it
     }
     let mut ctx = ctx;
+    let stamp = g.turn_stamp();
+    ctx.hasty = g.haste_cast.take_if(|x| *x == (c, stamp)).is_some();
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
         && zone != "copy"
         && ctx.target.is_none()
@@ -1327,8 +1329,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         g.cast_target = prev;
         let m = r?;
         // Arena of Glory: mana of its exert paid for this creature spell
-        if g.haste_cast == Some((c, g.turn_stamp())) && g.db.get(c).creature {
-            g.haste_cast = None;
+        if ctx.hasty && zone != "copy" && g.db.get(c).creature {
             crate::impls::partials::eot_kw(g, m, "haste");
         }
         if g.player(p).is_commander(c) {

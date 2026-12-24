@@ -912,6 +912,48 @@ fn gates_put_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(gates_put(g, p, CardId(arg as u16))?.is_some() || !g.player(p).hand.contains(&CardId(arg as u16)))
 }
 
+/// Talon Gates of Madara's {4} from hand as d is attacked, for a person: whether they pay, and which creature (if any)
+/// its enters trigger phases out
+pub(crate) fn gates_defend_person(g: &mut Game, d: PlayerId, p: PlayerId, atk: &mut Vec<PermId>) -> Res {
+    const GATES: &str = "Talon Gates of Madara";
+    let Some(c) = g.player(d).hand.iter().copied().find(|&c| &*g.db.get(c).name == GATES) else { return Ok(()) };
+    let what = "Talon Gates of Madara onto the battlefield";
+    if !atk.iter().any(|&a| g.perm(a).owner == p && g.perm(a).on_bf)
+        || crate::impls::t6_stax::needle_stops(g, GATES)
+        || crate::human::mana::may_pay(g, d, &[(4, "")], what)?.is_none()
+    {
+        return Ok(());
+    }
+    let Some(i) = g.player(d).hand.iter().position(|&x| x == c) else { return Ok(()) };
+    g.player_mut(d).hand.remove(i);
+    let l = g.add_land(d, c, false);
+    crate::glog!(g, "  {} puts {GATES} onto the battlefield", g.player(d).name);
+    for _ in 0..crate::engine::hooks::enters_trigger_times(g, d, Some(l), Some(l)) {
+        let all: Vec<PermId> = g
+            .players
+            .iter()
+            .flat_map(|q| q.perms.iter().copied())
+            .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !untargetable(g, m))
+            .collect();
+        let labels: Vec<String> = all.iter().map(|&m| g.perm(m).name.to_string()).collect();
+        let prompt = "Talon Gates of Madara: which creature phases out?";
+        let Some(k) = crate::human::choices::choose(g, d, "target", prompt, &labels, Some("none"), None)? else {
+            continue;
+        };
+        let m = all[k];
+        if ability_window_card(g, d, c, "target creature phases out", None, Some(m))? && g.perm(m).on_bf {
+            g.perm_mut(m).phased = true;
+            if !g.control_links.is_empty() {
+                crate::engine::control::end_links(g);
+            }
+            g.bf_ver += 1;
+            atk.retain(|&a| a != m);
+            crate::glog!(g, "    {GATES}: {} phases out", g.perm(m).name);
+        }
+    }
+    crate::engine::zones::landfall(g, d)
+}
+
 fn gates_defend(
     g: &mut Game,
     c: CardId,
