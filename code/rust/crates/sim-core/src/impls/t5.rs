@@ -1010,12 +1010,12 @@ pub fn yawg_defend(g: &mut Game, src: Src, d: PlayerId, p: PlayerId, atk: &[Perm
 /// shadow; returns for B when another creature of yours dies
 fn traitor(g: &mut Game, c: CardId, p: PlayerId, _m: PermId) -> Res {
     if g.player(p).gy.contains(&c) && can_pay(g, p, 0, "B", false) {
-        remove_card(&mut g.player_mut(p).gy, c);
         if !pay(g, p, 0, "B", false)?.checked() {
-            g.player_mut(p).gy.push(c); // nothing was paid: the card goes back
             return Ok(());
         }
-        enter(g, p, c, Enter::default())?;
+        if remove_card(&mut g.player_mut(p).gy, c) {
+            enter(g, p, c, Enter::default())?;
+        }
     }
     Ok(())
 }

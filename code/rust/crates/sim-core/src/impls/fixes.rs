@@ -211,7 +211,7 @@ fn drs_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
     Ok(o)
 }
 
-/// {T} is part of the cost, so Deathrite can't also tap for the mana; the card leaves the graveyard before paying
+/// {T} is part of the cost, so Deathrite can't also tap for the mana; the card moves once the mana is paid
 fn drs_pay(g: &mut Game, src: PermId, p: PlayerId, q: PlayerId, x: CardId, pip: &str) -> Res<bool> {
     if g.perm(src).tapped || !g.player(q).gy.contains(&x) {
         return Ok(false);
@@ -221,12 +221,12 @@ fn drs_pay(g: &mut Game, src: PermId, p: PlayerId, q: PlayerId, x: CardId, pip: 
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(q).gy, x);
     if !pay(g, p, 0, pip, false)?.checked() {
-        g.player_mut(q).gy.push(x); // nothing was paid: the card goes back
         return Ok(false);
     }
-    g.player_mut(q).exile.push(x);
+    if remove_card(&mut g.player_mut(q).gy, x) {
+        g.player_mut(q).exile.push(x);
+    }
     Ok(true)
 }
 

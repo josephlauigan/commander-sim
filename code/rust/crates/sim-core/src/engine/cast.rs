@@ -1260,6 +1260,7 @@ impl CastOutcome {
         self == CastOutcome::Resolved
     }
     /// for a cast whose permission the caller asked for before it paid: not casting it then is a bug. True: cast
+    #[track_caller]
     pub fn checked(self) -> bool {
         debug_assert!(self != CastOutcome::NotCast, "a cast refused after it was allowed and paid for");
         self.was_cast()

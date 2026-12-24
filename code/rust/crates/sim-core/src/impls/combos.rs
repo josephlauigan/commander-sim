@@ -986,8 +986,9 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         }
     }
     let (gn, pips) = cmb.mana;
-    if (gn > 0 || !pips.is_empty()) && !pay(g, p, gn, pips, false)?.checked() {
-        return Ok(false);
+    // (the casts above were paid one at a time, and may have spent what the line's own cost needed)
+    if (gn > 0 || !pips.is_empty()) && !pay(g, p, gn, pips, false)?.ok() {
+        return Ok(out_of_mana(g, p, cmb));
     }
     // the Power Artifact route is read again once the table has had its window: the Aura still on that Monolith, the
     // Monolith still p's and not locked (the Rings route is not)
@@ -1028,10 +1029,18 @@ fn finish_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> 
     }
 }
 
+/// the line's own mana is not there: it stops, and that is a change to the turn (the line was gone for)
+fn out_of_mana(g: &mut Game, p: PlayerId, cmb: &Combo) -> bool {
+    crate::glog!(g, "    ...{} fizzles (its mana is gone)", cmb.name);
+    g.player_mut(p).stat("combo_stopped", 1);
+    crate::t6stats::combo_stop(g, p, cmb.name, "fizzled");
+    true
+}
+
 fn run_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res<bool> {
     let (gn, pips) = cmb.mana;
     if (gn > 0 || !pips.is_empty()) && !pay(g, p, gn, pips, false)?.ok() {
-        return Ok(false); // the line's own mana is not there: nothing of it happens
+        return Ok(out_of_mana(g, p, cmb)); // none of its steps happens
     }
     let mut earlier: Option<CardId> = None; // --- t6-stops: the last answer an earlier step met
     for (n, st) in cmb.steps.iter().enumerate() {

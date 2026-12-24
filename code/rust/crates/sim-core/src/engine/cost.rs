@@ -121,6 +121,7 @@ impl Paid {
     }
 
     /// The caller asked first whether it could be paid, and nothing moved since: not paying it now is a bug.
+    #[track_caller]
     pub fn checked(self) -> bool {
         debug_assert!(self.0, "a payment failed after its check passed");
         self.0
