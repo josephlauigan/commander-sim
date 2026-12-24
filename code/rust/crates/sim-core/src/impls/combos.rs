@@ -386,7 +386,8 @@ pub(crate) fn loop_payoff(g: &Game, p: PlayerId) -> Option<PermId> {
     let bomb = |m: PermId| g.perm(m).cd.is_some_and(|c| name_of(g, c) == "Goblin Bombardment");
     DRAIN_PAYOFFS.iter().filter_map(|n| on_bf(g, p, n)).find(|&m| !bomb(m)).or_else(|| {
         g.player(p).perms.iter().copied().find(|&m| {
-            !bomb(m) && g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Bartist) || g.db.get(c).tag(Tag::Drain))
+            !bomb(m)
+                && g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Bartist) || g.db.get(c).tag(Tag::Drain))
         })
     })
 }
@@ -1483,7 +1484,8 @@ fn gravecrawler(g: &Game, p: PlayerId) -> Ready {
     if !gc {
         return NOT_READY();
     }
-    let zombies = g.creature_field(p)
+    let zombies = g
+        .creature_field(p)
         .any(|&m| has_type(g, m, "zombie") && !g.perm(m).cd.is_some_and(|c| name_of(g, c) == "Gravecrawler"));
     let Some(payoff) = loop_payoff(g, p) else { return NOT_READY() };
     if !zombies {

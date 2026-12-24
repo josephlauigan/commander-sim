@@ -235,10 +235,8 @@ pub fn num(g: &Game, p: PlayerId, n: Option<&Num>, ctx: &DslCtx, src: Option<Per
             } else {
                 g.players.iter().filter(|q| q.alive).map(|q| q.id).collect()
             };
-            qs.iter()
-                .flat_map(|&q| g.creature_field(q))
-                .filter(|&&m| !g.perm(m).phased && has_type(g, m, t))
-                .count() as i32
+            qs.iter().flat_map(|&q| g.creature_field(q)).filter(|&&m| !g.perm(m).phased && has_type(g, m, t)).count()
+                as i32
         }
         // --- Tiers 4/5 (krenko): "the number of Goblins that entered the battlefield under your control this turn"
         s if s.starts_with("type_entered_you:") => crate::impls::t45_krenko::entered_this_turn(g, p, &s[17..]),
@@ -940,7 +938,9 @@ fn run(
                             _ => zones::Swept::Returned,
                         };
                         let pr = prot.iter().find(|y| y.0 == q).and_then(|y| y.1);
-                        if pr == Some("all") || (how == zones::Swept::Destroyed && !crate::engine::removal::reaches_tokens(pr)) {
+                        if pr == Some("all")
+                            || (how == zones::Swept::Destroyed && !crate::engine::removal::reaches_tokens(pr))
+                        {
                             continue;
                         }
                         let n = zones::sweep_counter_tokens(g, q, how)?;
@@ -1444,7 +1444,9 @@ fn run(
                 // only blink a nontoken creature that gets something from entering again
                 let pl_c = g.player(p);
                 let (cmd, cmd2) = (pl_c.cmd, pl_c.cmd2);
-                let cands: Vec<PermId> = g.creature_field(p).copied()
+                let cands: Vec<PermId> = g
+                    .creature_field(p)
+                    .copied()
                     .filter(|&m| {
                         let x = g.perm(m);
                         g.is_creature(m)
@@ -2540,7 +2542,9 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
             fod = Some(all[0]);
             human_pick = Some((all, format!("{}: sacrifice which {sac}?", g.perm(src).name)));
         }
-        let fods: Vec<PermId> = g.creature_field(p).copied()
+        let fods: Vec<PermId> = g
+            .creature_field(p)
+            .copied()
             .filter(|&m| {
                 fod.is_none()
                     && m != src

@@ -1043,7 +1043,9 @@ fn forced_draws(g: &Game, p: PlayerId) -> usize {
         .perms
         .iter()
         .filter(|&&m| {
-            !g.perm(m).phased && g.perm(m).on_bf && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Esper Sentinel")
+            !g.perm(m).phased
+                && g.perm(m).on_bf
+                && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Esper Sentinel")
         })
         .count();
     let casters = g.opps(p).filter(|&q| g.player(q).alive && !g.player(q).hand.is_empty()).count();

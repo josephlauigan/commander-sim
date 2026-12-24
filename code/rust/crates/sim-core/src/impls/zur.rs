@@ -226,7 +226,9 @@ fn guildmage_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// zur.guildmage_target: an untapped opposing creature that could block your best attacker (your commander first)
 /// and win the fight (also Galadriel's tappers)
 pub fn guildmage_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    let mine: Vec<PermId> = g.creature_field(p).copied()
+    let mine: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.phased && (!x.sick || x.is_cmd)

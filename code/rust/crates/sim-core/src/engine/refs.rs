@@ -125,18 +125,18 @@ pub fn move_refs(g: &mut Game, from: PermId, to: PermId, attached: bool) {
         karn_anim,
         resto_target,
         jailed,
-        cast_target: _, // a target: `retarget`
-        in_combat: _, // combat
-        blocking: _, // combat
-        new_attackers: _, // combat
-        atk_targets: _, // combat
+        cast_target: _,      // a target: `retarget`
+        in_combat: _,        // combat
+        blocking: _,         // combat
+        new_attackers: _,    // combat
+        atk_targets: _,      // combat
         human_walker_atk: _, // combat
-        hooks: _, // the caller lists what has hooks
-        probe_wins: _, // of a probe in progress, never across this
-        trig_choice: _, // targets: `retarget`
-        trig_pending: _, // targets: `retarget`
-        animated: _, // the caller keeps the list of animations
-        coat_cache: _, // rebuilt when `bf_ver` moves
+        hooks: _,            // the caller lists what has hooks
+        probe_wins: _,       // of a probe in progress, never across this
+        trig_choice: _,      // targets: `retarget`
+        trig_pending: _,     // targets: `retarget`
+        animated: _,         // the caller keeps the list of animations
+        coat_cache: _,       // rebuilt when `bf_ver` moves
         // (no permanent is named by the rest)
         db: _,
         settings: _,
@@ -281,9 +281,9 @@ pub fn move_refs(g: &mut Game, from: PermId, to: PermId, attached: bool) {
             sagas,
             insight,
             attackers,
-            lands: _, // the caller lists it (`control::relist`)
+            lands: _,        // the caller lists it (`control::relist`)
             phased_lands: _, // the caller lists it (`control::relist`)
-            perms: _, // the caller lists it (`control::relist`)
+            perms: _,        // the caller lists it (`control::relist`)
             // (no permanent is named by the rest)
             id: _,
             key: _,
@@ -591,13 +591,12 @@ pub fn retarget(g: &mut Game, from: PermId, to: PermId, creature_ended: bool) {
     let keeps: Vec<bool> = g
         .stack
         .iter()
-        .map(|s| {
-            !creature_ended || s.kind == StackKind::Trigger || may_keep(g, s.controller, s.card, &s.ctx, to)
-        })
+        .map(|s| !creature_ended || s.kind == StackKind::Trigger || may_keep(g, s.controller, s.card, &s.ctx, to))
         .collect();
-    let casting = g.cur_cast.as_ref().is_some_and(|x| {
-        !creature_ended || may_keep(g, g.active.unwrap_or(PlayerId(0)), Some(x.0), &x.1, to)
-    });
+    let casting = g
+        .cur_cast
+        .as_ref()
+        .is_some_and(|x| !creature_ended || may_keep(g, g.active.unwrap_or(PlayerId(0)), Some(x.0), &x.1, to));
     if casting && let Some(x) = g.cur_cast.as_mut() {
         targets(&mut x.1, from, to);
         opt(&mut g.cast_target, from, to);

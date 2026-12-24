@@ -581,7 +581,8 @@ pub fn keyword_attack(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) ->
     }
     let grant = has(g, p, crate::tag::Tag::Marchesa); // Marchesa: other creatures you control have dethrone
     let any_kws = atk.iter().any(|&m| g.perm(m).ability_cd().is_some_and(|c| !g.db.get(c).kws.is_empty()));
-    let exalted = g.player(p).perms.iter().any(|&m| g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).has_kw("exalted")));
+    let exalted =
+        g.player(p).perms.iter().any(|&m| g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).has_kw("exalted")));
     if !grant && !any_kws && !exalted {
         return Ok(vec![]);
     }

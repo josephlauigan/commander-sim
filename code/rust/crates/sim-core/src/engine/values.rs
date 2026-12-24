@@ -205,7 +205,8 @@ pub fn indestructible(g: &Game, m: PermId) -> bool {
 
 /// p's legendary creatures and artifacts (Sauron's ward: sacrifice one)
 pub fn ward_legends(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.creature_field(p).copied()
+    g.creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             !x.phased

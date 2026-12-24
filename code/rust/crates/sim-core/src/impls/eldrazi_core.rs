@@ -113,7 +113,8 @@ pub fn annihilator_n(g: &Game, m: PermId) -> Option<i32> {
 
 /// does the card of permanent m "attack each combat if able"?
 pub fn must_attack(g: &Game, m: PermId) -> bool {
-    crate::engine::chars::abilities_on(g, m) && g.perm(m).ability_cd().is_some_and(|c| MUST_ATTACK.contains(&&*g.db.get(c).name))
+    crate::engine::chars::abilities_on(g, m)
+        && g.perm(m).ability_cd().is_some_and(|c| MUST_ATTACK.contains(&&*g.db.get(c).name))
 }
 
 // ------------------------------------------------------------------ annihilator

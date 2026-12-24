@@ -96,7 +96,11 @@ fn lotho_drains_and_makes_a_treasure_on_each_players_second_spell_each_turn() {
     assert_eq!(g.player(P0).tokens_there().treasures, t0, "the first spell does nothing");
     assert_eq!(g.player(P0).life, 40);
     cast_free(&mut g, P1, "Opt");
-    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1, "an opponent's second spell: a Treasure for Lotho's controller");
+    assert_eq!(
+        g.player(P0).tokens_there().treasures,
+        t0 + 1,
+        "an opponent's second spell: a Treasure for Lotho's controller"
+    );
     assert_eq!(g.player(P0).life, 39, "and Lotho's controller loses 1 life");
     cast_free(&mut g, P1, "Brainstorm");
     assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1, "the third spell does nothing");

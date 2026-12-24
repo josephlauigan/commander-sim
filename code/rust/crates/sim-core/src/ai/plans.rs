@@ -167,11 +167,9 @@ pub const DRAIN_PAYOFFS: [&str; 13] = [
 pub fn drain_payoff(g: &Game, p: PlayerId) -> Option<PermId> {
     use crate::tag::Tag;
     DRAIN_PAYOFFS.iter().find_map(|n| on_bf(g, p, n)).or_else(|| {
-        g.player(p)
-            .perms
-            .iter()
-            .copied()
-            .find(|&m| g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Bartist) || g.db.get(c).tag(Tag::Drain)))
+        g.player(p).perms.iter().copied().find(|&m| {
+            g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Bartist) || g.db.get(c).tag(Tag::Drain))
+        })
     })
 }
 
@@ -400,7 +398,8 @@ pub fn seedborn_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     use crate::tag::Tag;
     let pl = g.player(p);
     let mut k = pl.hand.iter().filter(|&&x| g.db.get(x).instant || g.db.get(x).tag(Tag::Flash)).count() as i32;
-    k += pl.perms.iter().filter(|&&m| g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Nountap))).count() as i32;
+    k += pl.perms.iter().filter(|&&m| g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Nountap))).count()
+        as i32;
     70.min(40 + 6 * k)
 }
 
@@ -449,7 +448,9 @@ pub fn drannith_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let mut k = g.opps(p).filter(|&q| g.player(q).any_cmd_in_zone()).count() as i32;
     k += g
         .opps(p)
-        .filter(|&q| g.player(q).perms.iter().any(|&m| g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Breach))))
+        .filter(|&q| {
+            g.player(q).perms.iter().any(|&m| g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Breach)))
+        })
         .count() as i32;
     76.min(40 + 10 * k)
 }

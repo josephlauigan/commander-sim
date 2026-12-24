@@ -439,7 +439,11 @@ pub fn artifact_count(g: &Game, p: PlayerId) -> i32 {
                 && (x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || x.ttypes.contains(&"artifact"))
         })
         .count();
-    (perms as u32 + pl.tokens_there().treasures + pl.tokens_there().foods + pl.tokens_there().clues + pl.tokens_there().bloods) as i32
+    (perms as u32
+        + pl.tokens_there().treasures
+        + pl.tokens_there().foods
+        + pl.tokens_there().clues
+        + pl.tokens_there().bloods) as i32
 }
 
 /// a creature or artifact (a permanent that has just left the battlefield keeps its card)
@@ -698,7 +702,11 @@ fn seeker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
         return Ok(out);
     }
     if !flipped(g, src) {
-        if post == Some(false) && g.active == Some(p) && g.player(p).tokens_there().bloods >= 2 && g.perm(src).can_transform() {
+        if post == Some(false)
+            && g.active == Some(p)
+            && g.player(p).tokens_there().bloods >= 2
+            && g.perm(src).can_transform()
+        {
             out.push(Opt {
                 utility: 2.2,
                 label: "Restless Bloodseeker: transform".into(),
@@ -2561,12 +2569,9 @@ fn seph_kw(g: &Game, src: Src, m: PermId, k: Sym) -> bool {
 /// per emblem after he flips) and the turn the fourth drain is next, which flips him
 pub fn seph_flip_bonus(g: &Game, p: PlayerId) -> f64 {
     let emblems = g.player(p).emblems.iter().filter(|&&e| e == "seph").count() as f64;
-    let seph = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .find(|&m| g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == SEPH) && !g.perm(m).phased && !flipped(g, m));
+    let seph = g.player(p).perms.iter().copied().find(|&m| {
+        g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == SEPH) && !g.perm(m).phased && !flipped(g, m)
+    });
     let drains = emblems + if seph.is_some() { 1.0 } else { 0.0 };
     let mut v = drains * g.opps(p).count() as f64 * 0.8;
     if let Some(s) = seph {

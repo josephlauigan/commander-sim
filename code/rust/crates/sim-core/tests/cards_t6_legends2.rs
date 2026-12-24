@@ -138,7 +138,11 @@ fn tataru_enters_you_draw_and_an_opponent_may_draw() {
         g.player(P1).hand.len() - h1 + g.player(PlayerId(2)).hand.len() - h2 + g.player(PlayerId(3)).hand.len() - h3;
     assert_eq!(drawn, 1, "exactly one opponent drew");
     // that opponent drew on our turn: Scions' Secretary made a tapped Treasure
-    assert_eq!((g.player(P0).tokens_there().treasures, g.player(P0).tokens_there().tapped_treasures), (1, 1), "a tapped Treasure");
+    assert_eq!(
+        (g.player(P0).tokens_there().treasures, g.player(P0).tokens_there().tapped_treasures),
+        (1, 1),
+        "a tapped Treasure"
+    );
     assert_eq!(g.player(P0).live_treasures(), 0, "no mana from it yet");
 }
 

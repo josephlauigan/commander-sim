@@ -42,7 +42,12 @@ fn candidates(g: &Game, p: PlayerId, src: PermId) -> Vec<Back> {
     let mut v: Vec<Back> =
         g.player(p).perms.iter().copied().filter(|&m| m != src && nonland(g, p, m, src)).map(Back::Perm).collect();
     let pl = g.player(p);
-    for (kind, n) in [("Treasure", pl.tokens_there().treasures), ("Food", pl.tokens_there().foods), ("Clue", pl.tokens_there().clues), ("Blood", pl.tokens_there().bloods)] {
+    for (kind, n) in [
+        ("Treasure", pl.tokens_there().treasures),
+        ("Food", pl.tokens_there().foods),
+        ("Clue", pl.tokens_there().clues),
+        ("Blood", pl.tokens_there().bloods),
+    ] {
         if n > 0 {
             v.push(Back::Token(kind));
         }

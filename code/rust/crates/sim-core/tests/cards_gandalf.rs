@@ -898,7 +898,11 @@ fn a_creature_that_dies_under_hushbringer_causes_no_leaves_trigger() {
     let (tokens, clues) = (tokens_of(&g, P1), g.player(P0).tokens_there().clues);
     zones::die(&mut g, sky, "destroy").unwrap();
     assert_eq!(tokens_of(&g, P1) - tokens, 0, "Skyclave Apparition's leaves ability is caused by it dying");
-    assert_eq!(g.player(P0).tokens_there().clues - clues, 0, "and so is Angelic Sleuth's, for a creature with a counter");
+    assert_eq!(
+        g.player(P0).tokens_there().clues - clues,
+        0,
+        "and so is Angelic Sleuth's, for a creature with a counter"
+    );
 }
 
 #[test]

@@ -445,7 +445,8 @@ fn bretagard_copy(g: &mut Game, p: PlayerId) -> Res {
         }
         crate::engine::zones::token_copy_of(g, p, m, &[])?;
     }
-    let (t, f, c) = (g.player(p).tokens_there().treasures, g.player(p).tokens_there().foods, g.player(p).tokens_there().clues);
+    let (t, f, c) =
+        (g.player(p).tokens_there().treasures, g.player(p).tokens_there().foods, g.player(p).tokens_there().clues);
     for (n, kind) in [(t, "Treasure"), (f, "Food"), (c, "Clue")] {
         if n > 0 {
             make_artifact_tokens(g, p, kind, 1)?;

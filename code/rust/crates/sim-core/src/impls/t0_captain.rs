@@ -297,7 +297,9 @@ fn folk_hero(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     let spell = g.db.get(c);
-    let cmds: Vec<PermId> = g.creature_field(caster).copied()
+    let cmds: Vec<PermId> = g
+        .creature_field(caster)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             live(g, m) && x.is_cmd && x.orig == caster && g.is_creature(m) && {

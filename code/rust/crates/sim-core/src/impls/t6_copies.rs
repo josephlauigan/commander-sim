@@ -112,7 +112,10 @@ pub(crate) fn copy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     }
     let mut v = pval_copied(g, x) + 0.5 * copy_etb(g, p, x).max(0.0);
     v += crate::impls::karn_gilded_cards::reaper_king_bonus_perm(g, p, x); // a Scarecrow's copy makes Reaper King destroy
-    let mana = g.perm(x).ability_cd().and_then(|c| g.db.get(c).tags.str(Tag::Rock).or_else(|| g.db.get(c).tags.str(Tag::Dork)));
+    let mana = g
+        .perm(x)
+        .ability_cd()
+        .and_then(|c| g.db.get(c).tags.str(Tag::Rock).or_else(|| g.db.get(c).tags.str(Tag::Dork)));
     if let Some(r) = mana {
         v += 0.5 * r.split(':').next().and_then(|s| s.parse::<f64>().ok()).unwrap_or(1.0); // a rock or a dork: mana
     }
@@ -816,7 +819,9 @@ const FLARE: &str = "Flare of Duplication";
 
 /// a nontoken red creature p can sacrifice to Flare of Duplication that isn't worth more than the copy
 fn flare_fodder(g: &Game, p: PlayerId, worth: f64) -> Option<PermId> {
-    let cands: Vec<PermId> = g.creature_field(p).copied()
+    let cands: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf

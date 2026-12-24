@@ -97,7 +97,8 @@ pub fn marchesa_return(g: &mut Game) -> Res {
 fn returns(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
     let p = x.owner;
-    if x.token || x.plus <= 0 || !(marchesa_out(g, p) || x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Marchesa))) {
+    if x.token || x.plus <= 0 || !(marchesa_out(g, p) || x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Marchesa)))
+    {
         return false;
     }
     !repl::no_graveyard(g, p)
@@ -781,7 +782,9 @@ fn monument_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if !trigger_window(g, ctl, Some(src), "sacrifice a creature", Some(4.0))? {
         return Ok(());
     }
-    let cr: Vec<PermId> = g.creature_field(ctl).copied()
+    let cr: Vec<PermId> = g
+        .creature_field(ctl)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf && !x.phased && g.is_creature(m) && !no_sac(g, m)

@@ -184,7 +184,9 @@ fn touch_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     }
     let arg = |m: PermId| ((c.0 as i64) << 32) | m.0 as i64;
     let mut out = vec![];
-    let mine: Vec<PermId> = g.creature_field(p).copied()
+    let mine: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf && !x.phased && x.owner == p && x.orig == p && !x.token && g.is_creature(m)
@@ -281,7 +283,8 @@ fn solar_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
 // ================================================================== Preston, the Vanisher
 /// the creature type Illusion on a creature of p's (a token copy made by Preston, or any Illusion)
 fn illusions(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.creature_field(p).copied()
+    g.creature_field(p)
+        .copied()
         .filter(|&m| {
             g.perm(m).on_bf && !g.perm(m).phased && crate::engine::values::subtypes(g, m).contains(&"illusion")
         })

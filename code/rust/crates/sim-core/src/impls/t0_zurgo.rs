@@ -166,7 +166,9 @@ pub fn goaded_by(g: &Game, m: PermId) -> Option<PlayerId> {
 
 /// combat::combat: goaded creatures attack if able, and a player other than the goader if able
 pub fn goad_attackers(g: &mut Game, p: PlayerId, groups: &mut Vec<(PlayerId, Vec<PermId>)>, _d: PlayerId) -> Res {
-    let cands: Vec<(PermId, PlayerId)> = g.creature_field(p).copied()
+    let cands: Vec<(PermId, PlayerId)> = g
+        .creature_field(p)
+        .copied()
         .filter_map(|m| {
             let x = g.perm(m);
             if !x.on_bf
@@ -724,7 +726,10 @@ fn token_kinds(g: &Game, p: PlayerId) -> usize {
         }
     }
     let pl = g.player(p);
-    seen.len() + (pl.tokens_there().treasures > 0) as usize + (pl.tokens_there().foods > 0) as usize + (pl.tokens_there().clues > 0) as usize
+    seen.len()
+        + (pl.tokens_there().treasures > 0) as usize
+        + (pl.tokens_there().foods > 0) as usize
+        + (pl.tokens_there().clues > 0) as usize
 }
 
 /// whenever it attacks, exile cards from the top of your library equal to the number of differently named tokens you
@@ -798,7 +803,8 @@ const TOKEN_SPELLS: [&str; 6] = [
 ];
 
 fn kaya_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
-    let attackers = g.creature_field(p)
+    let attackers = g
+        .creature_field(p)
         .filter(|&&m| {
             let x = g.perm(m);
             !x.sick

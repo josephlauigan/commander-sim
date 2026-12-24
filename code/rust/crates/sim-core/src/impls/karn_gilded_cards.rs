@@ -452,9 +452,7 @@ pub fn thopteryx_ward(g: &Game, m: PermId) -> u32 {
         .player(owner(g, m))
         .perms
         .iter()
-        .filter(|&&t| {
-            live(g, t) && g.perm(t).ability_cd().is_some_and(|c| &*g.db.get(c).name == THOPTERYX)
-        })
+        .filter(|&&t| live(g, t) && g.perm(t).ability_cd().is_some_and(|c| &*g.db.get(c).name == THOPTERYX))
         .count() as u32;
     2 * n
 }
@@ -1207,7 +1205,9 @@ const HEIRLOOM_DRAW: &str = "heirloom_draw";
 /// the creature the ability is worth putting on: ours, power 4 or more, not marked yet, one that can attack (not sick,
 /// not tapped, may attack), the one with the most power
 fn heirloom_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cs: Vec<PermId> = g.creature_field(p).copied()
+    let cs: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             live(g, m)

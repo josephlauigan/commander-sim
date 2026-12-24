@@ -586,7 +586,8 @@ pub fn deal_damage_by(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &st
 /// `src` is the source of the damage: if it has lifelink, its controller gains what it dealt.
 pub fn deal_damage_from(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str, src: Option<PermId>) -> Res {
     let by = by(g, src);
-    let Some(s) = src.filter(|&s| g.perm(s).ability_cd().is_some_and(|c| g.db.get(c).name.starts_with("Niv-Mizzet"))) else {
+    let Some(s) = src.filter(|&s| g.perm(s).ability_cd().is_some_and(|c| g.db.get(c).name.starts_with("Niv-Mizzet")))
+    else {
         return deal_damage_by(g, p, n, source, kind, by);
     };
     if n <= 0 {
@@ -820,7 +821,9 @@ pub fn fill(g: &mut Game, p: PlayerId, kind: &str) -> Res {
 
 /// An additional cost: sacrifice an artifact or creature (a Treasure counts). False if p has none.
 pub fn sac_artifact_or_creature(g: &mut Game, p: PlayerId, what: &str) -> Res<bool> {
-    let cands: Vec<PermId> = g.creature_field(p).copied()
+    let cands: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             (g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))) && !x.phased

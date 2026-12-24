@@ -537,7 +537,9 @@ pub(crate) fn special(g: &Game, c: CardId) -> bool {
 /// brain.spare_creature: the creature p would sacrifice to pay a spell's cost: the cheapest, never its commander or
 /// the Army, and nothing worth more than a utility body; None: wait for a better time
 pub fn spare_creature(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cands: Vec<PermId> = g.creature_field(p).copied()
+    let cands: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.phased && (!x.is_cmd || free_commander(g, m)) && !x.army
@@ -776,7 +778,8 @@ fn swamp_land(g: &Game, p: PlayerId) -> bool {
 /// sacrifice fodder for removal costs: creatures that are tokens or no bomb
 fn rem_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
     let fodder_max = if super::values::on(g, p) { super::values::BOMB } else { f64::MIN_POSITIVE }; // --- phase4-values
-    g.creature_field(p).copied()
+    g.creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && (x.token || x.cd.is_none_or(|cd| super::values::bomb_of(g, p, cd) < fodder_max))
@@ -1464,7 +1467,9 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     }
     // Clues
     // --- Tiers 4/5 (urza-yawgmoth): Forensic Gadgeteer makes it {1}
-    if g.player(p).tokens_there().clues > 0 && can_pay(g, p, crate::impls::t45_urza_yawgmoth::clue_cost(g, p), "", false) {
+    if g.player(p).tokens_there().clues > 0
+        && can_pay(g, p, crate::impls::t45_urza_yawgmoth::clue_cost(g, p), "", false)
+    {
         o.push(Opt { utility: if post { 2.5 } else { 1.5 }, label: "crack a Clue".into(), act: Some(Action::Clue) });
     }
     o
@@ -1982,7 +1987,9 @@ pub fn choose_defender(g: &mut Game, p: PlayerId) -> PlayerId {
     if g.player(p).key == crate::impls::garland::KEY {
         opps = crate::impls::garland::attack_targets(g, p, opps); // never the monarch: the hit would end the steals
     }
-    let able: Vec<PermId> = g.creature_field(p).copied()
+    let able: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.noatk && !x.sick

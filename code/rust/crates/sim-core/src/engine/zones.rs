@@ -1080,7 +1080,10 @@ pub fn destroy_counter_tokens(g: &mut Game, q: PlayerId) -> Res<u32> {
     }
     if !g.hooks.is_empty() {
         let on_death = |g: &Game, src: PermId| {
-            g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.is_enter_trigger(Event::Sacrifice))
+            g.perm(src)
+                .ability_cd()
+                .and_then(|c| g.registry.get(c))
+                .is_some_and(|imp| imp.is_enter_trigger(Event::Sacrifice))
         };
         for (kind, k) in kinds {
             for _ in 0..k {

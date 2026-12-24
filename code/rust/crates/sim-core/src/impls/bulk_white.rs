@@ -1493,7 +1493,8 @@ pub fn soulbond_partner(g: &Game, m: PermId) -> Option<PermId> {
 /// how much a creature gains from a soulbond partner: an equipped Cloud first, then the most Equipment, then power
 fn soulbond_score(g: &Game, m: PermId) -> f64 {
     let eq = super::cloud::equipment_on(g, m).len() as f64;
-    let cloud = if g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == super::cloud::CLOUD) { 100.0 } else { 0.0 };
+    let cloud =
+        if g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == super::cloud::CLOUD) { 100.0 } else { 0.0 };
     cloud + eq * 10.0 + epow(g, m) as f64
 }
 

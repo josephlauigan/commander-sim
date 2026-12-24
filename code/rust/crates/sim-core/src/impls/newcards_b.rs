@@ -114,7 +114,9 @@ pub(crate) fn marvin_options(g: &mut Game, src: Src, p: PlayerId, post: Option<b
     // `common::outlets`, the creatures' mana abilities by `mana::mana_units`)
     if !crate::cardcode::ability_locked(g, src, p) {
         let me = g.perm(src).name;
-        let donors: Vec<PermId> = g.creature_field(p).copied()
+        let donors: Vec<PermId> = g
+            .creature_field(p)
+            .copied()
             .filter(|&m| {
                 let x = g.perm(m);
                 m != src && x.name != me && x.cd.is_some() && x.on_bf && !x.phased && !x.neutered && g.is_creature(m)

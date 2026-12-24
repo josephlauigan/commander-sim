@@ -370,7 +370,8 @@ fn face_breaker_chance(g: &Game, p: PlayerId) -> f64 {
         return 0.0;
     }
     // a tapped Treasure is free to give up; a live one is a mana less
-    let mana = total_mana(g, p, false).saturating_sub(if pl.live_treasures() == pl.tokens_there().treasures { 1 } else { 0 });
+    let mana =
+        total_mana(g, p, false).saturating_sub(if pl.live_treasures() == pl.tokens_there().treasures { 1 } else { 0 });
     let drop = crate::human::legal::land_drops(g, p) > 0;
     let land = lib_frac(g, p, |g, c| g.db.get(c).land);
     let cheap = lib_frac(g, p, |g, c| !g.db.get(c).land && g.db.get(c).cmc <= mana);

@@ -308,7 +308,10 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
     }) {
         return true;
     }
-    g.player(q).perms.iter().any(|&m| g.perm(m).ability_cd().is_some_and(|c| ABILITY_ANSWERS.contains(&&*g.db.get(c).name)))
+    g.player(q)
+        .perms
+        .iter()
+        .any(|&m| g.perm(m).ability_cd().is_some_and(|c| ABILITY_ANSWERS.contains(&&*g.db.get(c).name)))
 }
 
 /// q (the person) has priority in response to something (a spell on the stack, attackers, the end of a turn). They

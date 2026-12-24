@@ -1418,7 +1418,9 @@ fn oko_steal_target(g: &Game, p: PlayerId) -> Option<PermId> {
 /// Oko -5: exchange a spare creature (or Food) for their best creature with power 3 or less (targeted: it can be
 /// answered)
 fn oko_exchange(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    let mine: Vec<PermId> = g.creature_field(p).copied()
+    let mine: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             !x.phased && ((x.token && x.ttypes.contains(&"food")) || (g.is_creature(m) && pval(g, m) < 2.0))

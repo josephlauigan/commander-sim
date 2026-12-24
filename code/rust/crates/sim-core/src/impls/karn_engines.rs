@@ -386,7 +386,11 @@ pub fn forge_top_card(g: &Game, p: PlayerId) -> Option<CardId> {
 }
 
 fn forge_up(g: &Game, p: PlayerId) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == FORGE))
+    g.player(p)
+        .perms
+        .iter()
+        .copied()
+        .find(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == FORGE))
 }
 
 /// You may cast artifact spells and colorless spells from the top of your library: the AI casts the top card when it
@@ -1087,10 +1091,9 @@ pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
     let have_ballista = |g: &Game| {
         let pl = g.player(p);
         pl.hand.iter().any(|&c| &*g.db.get(c).name == "Walking Ballista")
-            || pl
-                .perms
-                .iter()
-                .any(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Walking Ballista"))
+            || pl.perms.iter().any(|&m| {
+                live(g, m) && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Walking Ballista")
+            })
     };
     let cap = g.player(p).library.len() as u32; // never more draws than cards
     while g.player(p).library.len() > SAFE_LIBRARY && !have_ballista(g) && !g.over && n < cap {

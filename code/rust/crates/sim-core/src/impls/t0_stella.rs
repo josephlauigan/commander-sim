@@ -243,7 +243,9 @@ pub fn foundry_exiles(g: &mut Game, p: PlayerId, c: CardId) -> bool {
 pub fn boots_ward(g: &Game, m: PermId) -> u32 {
     let o = owner(g, m);
     let attached = g.player(o).perms.iter().any(|&e| {
-        g.perm(e).on_bf && g.perm(e).attached == Some(m) && g.perm(e).ability_cd().is_some_and(|c| &*g.db.get(c).name == BOOTS)
+        g.perm(e).on_bf
+            && g.perm(e).attached == Some(m)
+            && g.perm(e).ability_cd().is_some_and(|c| &*g.db.get(c).name == BOOTS)
     });
     if attached { 4 } else { 0 }
 }
@@ -1230,7 +1232,9 @@ fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         if arg == 0 || !can_pay(g, p, 1, "", false) {
             break;
         }
-        let legs: Vec<PermId> = g.creature_field(p).copied()
+        let legs: Vec<PermId> = g
+            .creature_field(p)
+            .copied()
             .filter(|&m| {
                 let x = g.perm(m);
                 x.on_bf && !x.tapped && !x.phased && g.is_creature(m) && crate::impls::legends::legendary(g, m)

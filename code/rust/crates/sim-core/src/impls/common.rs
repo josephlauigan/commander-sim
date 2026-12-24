@@ -326,7 +326,9 @@ pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId
             g.creature_field(p).copied().filter(|&m| can_attach_host(g, spec, colors, aura_perm, m)).collect();
         return crate::impls::power_artifact::best_host(g, &cands);
     }
-    let mut cands: Vec<PermId> = g.creature_field(p).copied()
+    let mut cands: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             let cr = g.is_creature(m);
@@ -1329,7 +1331,8 @@ pub fn outlet_name<'a>(g: &'a Game, p: PlayerId, x: PermId) -> &'a str {
     if n != super::newcards_b::MARVIN || is_sac_outlet(n) {
         return n;
     }
-    g.creature_field(p).copied()
+    g.creature_field(p)
+        .copied()
         .filter(|&m| {
             let y = g.perm(m);
             m != x && y.cd.is_some() && y.on_bf && !y.phased && !y.neutered && g.is_creature(m)
@@ -1483,7 +1486,8 @@ pub fn aristocrat_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<
     // commander) out of the fodder, as JD's decks do: a fresh Blood Artist sacrificed for its own drain loses the loop
     let keep = main || g.player(p).key == super::cc_teysa::DECK;
     let fod_for = |g: &Game, src: PermId| -> Vec<PermId> {
-        g.creature_field(p).copied()
+        g.creature_field(p)
+            .copied()
             .filter(|&m| {
                 let x = g.perm(m);
                 let cr = g.is_creature(m);
@@ -2006,7 +2010,9 @@ fn soul_stone_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// the creature exiled to harness it: a token or the cheapest body, never the commander
 fn soul_stone_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
     let pl = g.player(p);
-    let cs: Vec<PermId> = g.creature_field(pl.id).copied()
+    let cs: Vec<PermId> = g
+        .creature_field(pl.id)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.phased && !x.phys.or(x.cd).is_some_and(|c| pl.is_commander(c))
@@ -2401,7 +2407,11 @@ pub fn sac_food(g: &mut Game, p: PlayerId, n: u32) -> Res<bool> {
 pub fn food_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     // Forensic Gadgeteer: an artifact's activation costs {1} less, never under {1}
     let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0);
-    if g.player(p).tokens_there().foods < 1 || !can_pay(g, p, cost, "", false) || g.player(p).life > 15 || post == Some(false) {
+    if g.player(p).tokens_there().foods < 1
+        || !can_pay(g, p, cost, "", false)
+        || g.player(p).life > 15
+        || post == Some(false)
+    {
         return Ok(vec![]);
     }
     Ok(vec![Opt { utility: 2.0, label: "eat a Food".into(), act: Some(Action::Plan { f: eat_food, arg: 0 }) }])
@@ -2780,7 +2790,9 @@ fn reflector_lock(g: &Game, _src: Src, caster: PlayerId, c: CardId, _zone: Sym) 
 /// Garth line: with Doubling Season and Twinflame in hand or out (or a tutor for the missing one), it copies Garth
 /// (`t45_urdragon_combos::spark_garth_target`).
 fn spark_copy(g: &mut Game, p: PlayerId, _c: CardId) -> Option<crate::state::CopyOf> {
-    let cands: Vec<PermId> = g.creature_field(p).copied()
+    let cands: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&x| {
             let y = g.perm(x);
             y.on_bf && !y.phased && (g.is_creature(x) || card_is(g, x, Types::PLANESWALKER))

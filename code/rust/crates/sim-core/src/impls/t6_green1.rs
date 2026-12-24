@@ -157,7 +157,9 @@ fn is_basic_land(g: &Game, l: PermId) -> bool {
 /// the creature the AI taps for Earthcraft: one that has nothing better to do (summoning sick, or can't attack, or
 /// any untapped one after combat), never a mana creature (tapping it for mana is as good), the cheapest to idle
 fn earthcraft_creature(g: &Game, p: PlayerId, src: PermId, post: bool) -> Option<PermId> {
-    let cs: Vec<PermId> = g.creature_field(p).copied()
+    let cs: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             let d = x.ability_cd().map(|c| g.db.get(c));

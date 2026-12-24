@@ -186,7 +186,10 @@ fn first_sphere(g: &Game, src: Src) -> bool {
     !g.players.iter().any(|q| {
         q.perms.iter().any(|&m| {
             let x = g.perm(m);
-            m.0 < src.0 && x.on_bf && !x.phased && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == "Damping Sphere")
+            m.0 < src.0
+                && x.on_bf
+                && !x.phased
+                && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == "Damping Sphere")
         })
     })
 }

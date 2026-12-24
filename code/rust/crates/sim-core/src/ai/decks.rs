@@ -442,7 +442,8 @@ pub fn rean_options(g: &Game, p: PlayerId) -> Vec<(CardId, Sym, u32, String)> {
             "dread" => {
                 // --- phase4-values: fodder is no bomb by the reader's reading
                 let fodder_max = if super::values::on(g, p) { super::values::BOMB } else { f64::MIN_POSITIVE };
-                let fod = g.creature_field(pl.id)
+                let fod = g
+                    .creature_field(pl.id)
                     .filter(|&&m| {
                         let x = g.perm(m);
                         g.is_creature(m)
@@ -777,8 +778,12 @@ pub fn wipe_modes(g: &Game, p: PlayerId, kind: &str) -> Vec<Sym> {
         |m: PermId, t: Types| g.perm(m).cd.map_or(t == Types::CREATURE, |_| crate::engine::values::ptypes(g, m).has(t));
     let cmc = |m: PermId| g.perm(m).cd.map(|_| crate::engine::values::mana_value(g, m));
     // (the counted tokens are artifacts, and not in `perms`)
-    let tokens: f64 =
-        g.players.iter().filter(|q| q.alive).map(|q| if q.id == p { -1.2 } else { 1.0 } * counter_token_value(g, q.id)).sum();
+    let tokens: f64 = g
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .map(|q| if q.id == p { -1.2 } else { 1.0 } * counter_token_value(g, q.id))
+        .sum();
     let mut opts: Vec<(Sym, f64)> =
         vec![("art", val(&|m| ty(m, Types::ARTIFACT)) + tokens), ("ench", val(&|m| ty(m, Types::ENCHANTMENT)))];
     if kind == "farewell" {

@@ -265,7 +265,10 @@ fn ward_tokens_count_as_permanents() {
     assert!(ward::ward_affordable(&g, P1, e, 0, ""), "a Food, a Clue and a Treasure are three permanents");
     removal::apply_removal(&mut g, Some(P1), e, "destroy", None).unwrap();
     assert!(!g.perm(e).on_bf);
-    assert_eq!((g.player(P1).tokens_there().foods, g.player(P1).tokens_there().clues, g.player(P1).tokens_there().treasures), (0, 0, 0));
+    assert_eq!(
+        (g.player(P1).tokens_there().foods, g.player(P1).tokens_there().clues, g.player(P1).tokens_there().treasures),
+        (0, 0, 0)
+    );
 }
 
 #[test]

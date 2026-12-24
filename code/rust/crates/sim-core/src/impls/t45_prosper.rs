@@ -89,7 +89,11 @@ fn is_artifact(g: &Game, m: PermId) -> bool {
 }
 
 fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == name))
+    g.player(p)
+        .perms
+        .iter()
+        .copied()
+        .find(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == name))
 }
 
 /// the opponent a "target opponent" damage or life loss of n goes to: one it puts out, else the most threatening

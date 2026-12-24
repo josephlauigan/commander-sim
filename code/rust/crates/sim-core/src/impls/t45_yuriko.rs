@@ -361,7 +361,9 @@ fn shizo_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Re
     if !crate::impls::lands::can_pay_without(g, p, l, 0, "B") {
         return Ok(vec![]);
     }
-    let cands: Vec<PermId> = g.creature_field(p).copied()
+    let cands: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             live(g, m)

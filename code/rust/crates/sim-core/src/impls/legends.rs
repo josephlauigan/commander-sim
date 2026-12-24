@@ -1262,7 +1262,9 @@ fn caparocti(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
     if p != owner(g, src) || !atk.contains(&src) {
         return Ok(vec![]);
     }
-    let mut cand: Vec<PermId> = g.creature_field(p).copied()
+    let mut cand: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             !x.tapped

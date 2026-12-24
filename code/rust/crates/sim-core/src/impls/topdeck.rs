@@ -215,7 +215,8 @@ fn top_draw(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec
     if p != g.perm(src).owner || g.perm(src).tapped {
         return Ok(vec![]);
     }
-    let citadel = g.player(p).perms.iter().any(|&m| g.perm(m).ability_cd().is_some_and(|x| g.db.get(x).tag(Tag::Citadel)));
+    let citadel =
+        g.player(p).perms.iter().any(|&m| g.perm(m).ability_cd().is_some_and(|x| g.db.get(x).tag(Tag::Citadel)));
     if !citadel && desire(g, p, c) < 150.0 {
         return Ok(vec![]);
     }

@@ -180,7 +180,8 @@ fn hordechief_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
     {
         return Ok(vec![]);
     }
-    let ready = g.creature_field(p)
+    let ready = g
+        .creature_field(p)
         .filter(|&&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.sick && !x.tapped && !x.noatk
@@ -1151,7 +1152,9 @@ fn coralhelm(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let tapped: Vec<PermId> = g
         .creature_field(p)
         .copied()
-        .filter(|&m| g.is_creature(m) && g.perm(m).tapped && g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Dork)))
+        .filter(|&m| {
+            g.is_creature(m) && g.perm(m).tapped && g.perm(m).ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Dork))
+        })
         .collect();
     if let Some(m) = max_by(&tapped, |m| cardcode::dyn_mana_perm(g, p, m).unwrap_or(1) as f64) {
         g.perm_mut(m).tapped = false;
@@ -2407,7 +2410,9 @@ fn insight_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     if post != Some(false) || !can_pay_spell(g, p, c, 2, "G", false) {
         return Ok(vec![]);
     }
-    let good: Vec<PermId> = g.creature_field(p).copied()
+    let good: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.sick && !x.tapped && !x.noatk
@@ -2796,7 +2801,9 @@ fn mons_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 // ======================================================== Quirion Ranger / Wirewood Symbiote
 fn best_dork(g: &Game, p: PlayerId) -> Option<(PermId, u32)> {
-    let dorks: Vec<PermId> = g.creature_field(p).copied()
+    let dorks: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && x.tapped && x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Dork)) && !x.sick
@@ -2832,7 +2839,9 @@ fn symbiote(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
         g.is_creature(m)
             && m != src
             && has_type(g, m, "elf")
-            && g.perm(m).ability_cd().is_some_and(|c| crate::engine::values::mana_value(g, m) <= 2 && !g.db.get(c).tag(Tag::Dork))
+            && g.perm(m)
+                .ability_cd()
+                .is_some_and(|c| crate::engine::values::mana_value(g, m) <= 2 && !g.db.get(c).tag(Tag::Dork))
     });
     let Some(elf) = cheap else { return vec![] };
     let Some((d, amt)) = best_dork(g, p) else { return vec![] };

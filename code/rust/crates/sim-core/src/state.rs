@@ -1482,7 +1482,10 @@ pub enum Until {
     Monarch(PlayerId),
     /// until the end of the turn that is `player`'s turn number `turn` (`Player::turns`): "until the end of your next turn"
     /// (Treasure Nabber). If that player leaves, it ends then (800.4a)
-    EndOfTurnOf { player: PlayerId, turn: u32 },
+    EndOfTurnOf {
+        player: PlayerId,
+        turn: u32,
+    },
 }
 
 #[derive(Debug, Clone)]

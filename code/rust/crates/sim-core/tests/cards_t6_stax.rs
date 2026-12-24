@@ -300,7 +300,11 @@ fn obedience_makes_opposing_treasures_tapped_until_their_untap_step() {
     lands(&mut g, P1, "Plains", 1, false);
     let before = total_mana(&g, P1, false);
     sim_core::engine::zones::add_treasure(&mut g, P1, 2).unwrap();
-    assert_eq!((g.player(P1).tokens_there().treasures, g.player(P1).tokens_there().tapped_treasures), (2, 2), "enter tapped");
+    assert_eq!(
+        (g.player(P1).tokens_there().treasures, g.player(P1).tokens_there().tapped_treasures),
+        (2, 2),
+        "enter tapped"
+    );
     assert_eq!(total_mana(&g, P1, false), before, "a tapped Treasure can't be tapped for mana");
     sim_core::engine::zones::add_treasure(&mut g, P0, 1).unwrap();
     assert_eq!(g.player(P0).tokens_there().tapped_treasures, 0, "its controller's own Treasure is untapped");

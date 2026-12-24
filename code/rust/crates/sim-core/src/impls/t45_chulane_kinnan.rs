@@ -170,7 +170,9 @@ fn curio_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let kinds = perm_types(g, m);
-    let cands: Vec<PermId> = g.creature_field(o).copied()
+    let cands: Vec<PermId> = g
+        .creature_field(o)
+        .copied()
         .filter(|&x| x != m && live(g, x) && perm_types(g, x).iter().any(|k| kinds.contains(k)))
         .filter(|&x| rebuy_value(g, o, x) >= 2.0)
         .collect();

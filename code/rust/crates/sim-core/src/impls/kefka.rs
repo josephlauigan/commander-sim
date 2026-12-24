@@ -762,8 +762,12 @@ fn splatter(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     crate::glog!(g, "    Splatter Technique: 4 damage to each creature and planeswalker");
-    let all: Vec<PermId> =
-        g.players.iter().filter(|q| q.alive).flat_map(|q| g.creature_field(q.id).copied().collect::<Vec<_>>()).collect();
+    let all: Vec<PermId> = g
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| g.creature_field(q.id).copied().collect::<Vec<_>>())
+        .collect();
     for m in all {
         if !g.perm(m).on_bf || g.perm(m).phased {
             continue;

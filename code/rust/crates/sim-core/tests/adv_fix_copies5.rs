@@ -86,7 +86,11 @@ fn culling_ritual_destroys_blood_and_the_incubator() {
     g.player_mut(P1).tokens.put("Blood", 2);
     lands(&mut g, P0, "Command Tower", 4, false);
     cast_at(&mut g, P0, "Culling Ritual", None);
-    assert_eq!((g.player(P1).tokens_there().bloods, g.player(P0).mana.total()), (0, 2), "two Blood tokens: mana value 0");
+    assert_eq!(
+        (g.player(P1).tokens_there().bloods, g.player(P0).mana.total()),
+        (0, 2),
+        "two Blood tokens: mana value 0"
+    );
 }
 
 #[test]
@@ -97,7 +101,11 @@ fn culling_ritual_does_not_reach_phased_out_treasures() {
     lands(&mut g, P0, "Command Tower", 4, false);
     cast_at(&mut g, P0, "Culling Ritual", None);
     turn::phase_in_for(&mut g, P1);
-    assert_eq!((g.player(P1).tokens_there().treasures, g.player(P0).mana.total()), (3, 0), "phased out: treated as not there");
+    assert_eq!(
+        (g.player(P1).tokens_there().treasures, g.player(P0).mana.total()),
+        (3, 0),
+        "phased out: treated as not there"
+    );
 }
 
 /// a copy until end of turn whose enter trigger exiled "until this leaves": the permanent still holds the card when it is

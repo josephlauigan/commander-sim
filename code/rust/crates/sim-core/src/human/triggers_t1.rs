@@ -109,8 +109,11 @@ pub fn korvold_sacrifice(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         Land(PermId),
     }
     let mut opts: Vec<(Pick, String)> = vec![];
-    for (kind, have) in [("Food", g.player(p).tokens_there().foods), ("Clue", g.player(p).tokens_there().clues), ("Treasure", g.player(p).tokens_there().treasures)]
-    {
+    for (kind, have) in [
+        ("Food", g.player(p).tokens_there().foods),
+        ("Clue", g.player(p).tokens_there().clues),
+        ("Treasure", g.player(p).tokens_there().treasures),
+    ] {
         if have > 0 {
             opts.push((Pick::Token(kind), format!("a {kind} token ({have})")));
         }

@@ -105,7 +105,8 @@ pub fn prefer_discard(g: &Game, p: PlayerId) -> bool {
 
 /// p's untapped Zombies (a changeling is one; a summoning-sick one counts: tapping them has no {T} symbol)
 pub fn zombies(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.creature_field(p).copied()
+    g.creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf && !x.phased && !x.tapped && g.is_creature(m) && has_type(g, m, "zombie")

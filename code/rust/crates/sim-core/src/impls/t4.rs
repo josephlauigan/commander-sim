@@ -1402,7 +1402,8 @@ fn heliod_ind(_g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 /// protected from Heliod (protection from white: a permanent can't be targeted by a source with that quality)
 fn heliod_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
     let cols = crate::engine::values::colors_of(g, src);
-    g.creature_field(p).copied()
+    g.creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf
@@ -1490,7 +1491,9 @@ fn heliod_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
             return Ok(vec![]); // the held answer's mana stays up
         }
     }
-    let cands: Vec<PermId> = g.creature_field(p).copied()
+    let cands: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&m| {
             let y = g.perm(m);
             heliod_grant_legal(g, p, src, m)

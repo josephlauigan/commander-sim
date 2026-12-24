@@ -48,7 +48,11 @@ fn is_art_card(g: &Game, c: CardId) -> bool {
 
 /// p's Karn on the battlefield, if any
 pub fn karn_of(g: &Game, p: PlayerId) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == KARN))
+    g.player(p)
+        .perms
+        .iter()
+        .copied()
+        .find(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == KARN))
 }
 
 /// the artifacts p controls: artifact permanents (cards and artifact tokens), Treasure / Food / Clue / Blood tokens,

@@ -91,12 +91,20 @@ fn curse_of_opulence_makes_gold_when_its_player_is_attacked() {
     let t1 = token(&mut g, P1, 2);
     let (tr0, tr1) = (g.player(P0).tokens_there().treasures, g.player(P1).tokens_there().treasures);
     combat::attack_triggers(&mut g, P1, &[t1], P2).unwrap();
-    assert_eq!((g.player(P0).tokens_there().treasures, g.player(P1).tokens_there().treasures), (tr0 + 1, tr1 + 1), "you and the attacker");
+    assert_eq!(
+        (g.player(P0).tokens_there().treasures, g.player(P1).tokens_there().treasures),
+        (tr0 + 1, tr1 + 1),
+        "you and the attacker"
+    );
     combat::attack_triggers(&mut g, P1, &[t1], P0).unwrap();
     assert_eq!(g.player(P0).tokens_there().treasures, tr0 + 1, "attacking another player: nothing");
     let t0 = token(&mut g, P0, 2);
     combat::attack_triggers(&mut g, P0, &[t0], P2).unwrap();
-    assert_eq!((g.player(P0).tokens_there().treasures, g.player(P1).tokens_there().treasures), (tr0 + 2, tr1 + 1), "your own attack: one Gold");
+    assert_eq!(
+        (g.player(P0).tokens_there().treasures, g.player(P1).tokens_there().treasures),
+        (tr0 + 2, tr1 + 1),
+        "your own attack: one Gold"
+    );
 }
 
 // ======================================================== Reconnaissance

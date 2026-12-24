@@ -800,7 +800,12 @@ static SORIN_ABS: [WalkerAb; 3] = [
 fn permanents(g: &Game, p: PlayerId) -> u32 {
     let pl = g.player(p);
     let perms = pl.perms.iter().filter(|&&m| live(g, m)).count() as u32;
-    perms + pl.lands.len() as u32 + pl.tokens_there().treasures + pl.tokens_there().clues + pl.tokens_there().foods + pl.tokens_there().bloods
+    perms
+        + pl.lands.len() as u32
+        + pl.tokens_there().treasures
+        + pl.tokens_there().clues
+        + pl.tokens_there().foods
+        + pl.tokens_there().bloods
 }
 
 /// ascend: the city's blessing once you control ten permanents (kept on the Prophet)
@@ -904,7 +909,11 @@ fn estate_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> R
     }
     let bloodseeker = g.player(p).perms.iter().any(|&m| live(g, m) && named(g, m, "Restless Bloodseeker"));
     let blood_cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0); // Forensic Gadgeteer (never under {1})
-    if !bloodseeker && g.player(p).tokens_there().bloods > 0 && can_pay(g, p, blood_cost, "", false) && g.player(p).hand.len() > 1 {
+    if !bloodseeker
+        && g.player(p).tokens_there().bloods > 0
+        && can_pay(g, p, blood_cost, "", false)
+        && g.player(p).hand.len() > 1
+    {
         let hand = g.player(p).hand.clone();
         let worst = min_by(&hand, |c| card_worth(g, p, c, false));
         if worst.is_some_and(|c| card_worth(g, p, c, false) < 15.0) && !g.player(p).library.is_empty() {

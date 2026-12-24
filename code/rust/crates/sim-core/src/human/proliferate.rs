@@ -160,7 +160,11 @@ pub fn candidates(g: &Game, p: PlayerId) -> Vec<(Item, String, bool)> {
             ));
         }
         if pl.tokens_there().incubator > 0 {
-            out.push((Item::Incubator(q), format!("{}'s Incubator token: {} +1/+1", pl.name, pl.tokens_there().incubator), q == p));
+            out.push((
+                Item::Incubator(q),
+                format!("{}'s Incubator token: {} +1/+1", pl.name, pl.tokens_there().incubator),
+                q == p,
+            ));
         }
         if pl.ozolith_counters > 0 {
             out.push((

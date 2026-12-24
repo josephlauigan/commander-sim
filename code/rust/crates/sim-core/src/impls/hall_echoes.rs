@@ -15,7 +15,8 @@ use crate::state::{DataKey, Game};
 pub const HALL: &str = "Hall of Echoes";
 /// Tokens without a card cannot be copied by this model. Animations and counters are not copiable values.
 pub fn targets(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.creature_field(p).copied()
+    g.creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf

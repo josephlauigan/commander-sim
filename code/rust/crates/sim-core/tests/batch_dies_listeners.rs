@@ -479,7 +479,10 @@ fn doubling_season_and_panharmonicon_do_not_change_how_many_dies_triggers_there_
         }
         settle(&mut g);
         if extra == Some("Doubling Season") {
-            assert!(g.player(P0).tokens_there().treasures >= 3, "Doubling Season only adds to the Treasures the triggers make");
+            assert!(
+                g.player(P0).tokens_there().treasures >= 3,
+                "Doubling Season only adds to the Treasures the triggers make"
+            );
         } else {
             assert_eq!(g.player(P0).tokens_there().treasures, 3);
         }

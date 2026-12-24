@@ -441,7 +441,8 @@ pub fn prot_unblockable(g: &Game, b: PermId, a: PermId) -> bool {
 // ================================================================== helpers
 /// rules2.ready_attackers: p's creatures that could attack now
 fn ready_attackers(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.creature_field(p).copied()
+    g.creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.phased && !x.noatk && (!x.sick || crate::dsl::has_kw(g, m, "haste"))
@@ -911,7 +912,8 @@ fn joraga_elves(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
     if g.perm(src).owner != p || joraga_level(g, src) < 5 {
         return vec![];
     }
-    g.creature_field(p).copied()
+    g.creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             g.is_creature(m)
@@ -1926,7 +1928,11 @@ fn sfm_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// {1}{G}, {T}: a Food (at end of turn)
 fn goose_food(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if p != g.perm(src).owner || g.perm(src).tapped || !can_pay(g, p, 1, "G", false) || g.player(p).tokens_there().foods > 0 {
+    if p != g.perm(src).owner
+        || g.perm(src).tapped
+        || !can_pay(g, p, 1, "G", false)
+        || g.player(p).tokens_there().foods > 0
+    {
         return Ok(vec![]);
     }
     if post.is_some() {

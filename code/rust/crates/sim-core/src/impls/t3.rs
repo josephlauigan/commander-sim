@@ -158,7 +158,8 @@ pub fn sac_worst_permanent(g: &mut Game, p: PlayerId, exclude: Option<PermId>) -
         sac_food(g, p, 1)?;
         return Ok(Some(Sacrificed::Token("Food")));
     }
-    for (kind, have) in [("Clue", g.player(p).tokens_there().clues), ("Treasure", g.player(p).tokens_there().treasures)] {
+    for (kind, have) in [("Clue", g.player(p).tokens_there().clues), ("Treasure", g.player(p).tokens_there().treasures)]
+    {
         if have > 0 {
             g.player_mut(p).tokens.sacrifice(kind, 1);
             if !g.hooks.is_empty() {
@@ -1255,7 +1256,11 @@ fn vraska_fodder(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
 
 fn vraska_plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     let pl = g.player(p);
-    (!vraska_fodder(g, p, src).is_empty() || pl.tokens_there().foods > 0 || pl.tokens_there().treasures > 0 || pl.tokens_there().clues > 0).then_some(2.5)
+    (!vraska_fodder(g, p, src).is_empty()
+        || pl.tokens_there().foods > 0
+        || pl.tokens_there().treasures > 0
+        || pl.tokens_there().clues > 0)
+        .then_some(2.5)
 }
 
 fn vraska_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
@@ -1264,7 +1269,10 @@ fn vraska_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         die(g, m, "sac")?;
         gain(g, p, 1)?;
         draw(g, p, 1, false)?;
-    } else if g.player(p).tokens_there().foods > 0 || g.player(p).tokens_there().treasures > 0 || g.player(p).tokens_there().clues > 0 {
+    } else if g.player(p).tokens_there().foods > 0
+        || g.player(p).tokens_there().treasures > 0
+        || g.player(p).tokens_there().clues > 0
+    {
         sac_worst_permanent(g, p, Some(src))?;
         gain(g, p, 1)?;
         draw(g, p, 1, false)?;

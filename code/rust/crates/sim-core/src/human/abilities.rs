@@ -263,7 +263,9 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, true) {
         return Ok(Some(why));
     }
-    let fodder: Vec<PermId> = g.creature_field(p).copied()
+    let fodder: Vec<PermId> = g
+        .creature_field(p)
+        .copied()
         .filter(|&x| {
             let y = g.perm(x);
             y.on_bf && !y.phased && g.is_creature(x) && !engine::values::no_sac(g, x)

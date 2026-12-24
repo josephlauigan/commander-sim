@@ -190,7 +190,9 @@ pub fn best_holder_from(g: &Game, p: PlayerId, source: crate::cards::Colors) -> 
 fn metalcraft(g: &Game, p: PlayerId) -> bool {
     // three or more artifacts: the Treasure, Food, Clue and Blood tokens (counters on the player) are artifacts too
     let pl = g.player(p);
-    let tokens = (pl.tokens_there().treasures + pl.tokens_there().foods + pl.tokens_there().clues + pl.tokens_there().bloods) as usize;
+    let tokens =
+        (pl.tokens_there().treasures + pl.tokens_there().foods + pl.tokens_there().clues + pl.tokens_there().bloods)
+            as usize;
     pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() + tokens >= 3
 }
 

@@ -60,7 +60,11 @@ fn batched_draws_cross_second_exactly_once_on_ai_and_person_paths() {
                 perm(&mut g, P0, SPLENDOR);
                 resolving_with(&mut g, |g| zones::draw(g, P1, count, false)).unwrap();
                 let want = i32::from(prior < 2 && prior + count >= 2);
-                assert_eq!(g.player(P0).tokens_there().treasures as i32, want, "mode={mode}, prior={prior}, count={count}");
+                assert_eq!(
+                    g.player(P0).tokens_there().treasures as i32,
+                    want,
+                    "mode={mode}, prior={prior}, count={count}"
+                );
                 assert_eq!(g.draw_ord, 0);
                 assert!(g.trig_queue.is_empty() && g.stack.is_empty());
             }

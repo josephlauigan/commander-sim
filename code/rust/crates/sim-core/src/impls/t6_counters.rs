@@ -68,7 +68,8 @@ pub fn islands(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 /// the nontoken blue creatures p controls (Flare of Denial's sacrifice)
 pub fn flare_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.creature_field(p).copied()
+    g.creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf && !x.phased && !x.token && g.is_creature(m) && x.cd.is_some_and(|c| is_blue(g, c))
@@ -656,7 +657,9 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     let sac = if with_mana {
         None
     } else if can_pay_spell(g, q, c, gn, &pips, false) {
-        let legends: Vec<PermId> = g.creature_field(q).copied()
+        let legends: Vec<PermId> = g
+            .creature_field(q)
+            .copied()
             .filter(|&m| {
                 let x = g.perm(m);
                 x.on_bf && !x.phased && x.cd.is_some() && g.is_creature(m) && super::mine::is_legendary(g, m)

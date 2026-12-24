@@ -70,7 +70,11 @@ pub fn is_copy(g: &Game, m: PermId) -> bool {
 
 /// p's Scion of the Ur-Dragon on the battlefield as itself (with its ability)
 pub fn scion_of(g: &Game, p: PlayerId) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == SCION))
+    g.player(p)
+        .perms
+        .iter()
+        .copied()
+        .find(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| cname(g, c) == SCION))
 }
 
 /// p controls a Prismari (the card, or Scion as a copy of it): its instants and sorceries have storm

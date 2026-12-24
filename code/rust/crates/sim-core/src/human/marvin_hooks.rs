@@ -1753,7 +1753,11 @@ fn scoundrel(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let mut others = mine(g, p, |_, x| x != m);
     others.retain(|&x| !g.perm(x).is_cmd);
     let pl = g.player(p);
-    let tokens: Vec<(&str, u32)> = vec![("a Treasure", pl.tokens_there().treasures), ("a Food", pl.tokens_there().foods), ("a Clue", pl.tokens_there().clues)];
+    let tokens: Vec<(&str, u32)> = vec![
+        ("a Treasure", pl.tokens_there().treasures),
+        ("a Food", pl.tokens_there().foods),
+        ("a Clue", pl.tokens_there().clues),
+    ];
     let mut labels: Vec<String> = others.iter().map(|&x| g.perm(x).name.to_string()).collect();
     let base = labels.len();
     let avail: Vec<usize> = (0..3).filter(|&i| tokens[i].1 > 0).collect();

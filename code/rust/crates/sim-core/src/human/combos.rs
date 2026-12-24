@@ -180,7 +180,8 @@ const TRISK: &str = "Triskelion";
 /// creatures that come back from a sacrifice: undying from Mikaeus (non-Humans) or their own
 fn fodder_pool(g: &Game, p: PlayerId, yawg: PermId) -> Vec<PermId> {
     let mik = named(g, p, MIKAEUS).is_some();
-    g.creature_field(p).copied()
+    g.creature_field(p)
+        .copied()
         .filter(|&m| {
             let x = g.perm(m);
             let Some(cd) = x.cd else { return false };
