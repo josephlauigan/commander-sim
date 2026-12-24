@@ -376,6 +376,17 @@ too) are the coordinator's readings, open to JD's veto.
 13. Getting a card from outside the game is not `tutor`, and neither is a companion.
 14. A huge creature is not a `finisher` for its size: it must win the game, make opponents lose, or be a team pump or
     extra damage meant to kill.
+15. Hand patches: Mirri, Weatherlight Duelist is also `evasion`, Unbreakable Formation `anthem`, Beluna Grandsquall
+    `draw`, Boiling Rock Rioter `recursion`.
+16. A lasting "if it would die or go to a graveyard, exile it instead" over opponents' or everyone's cards is `gy-hate`
+    (Kalitas, Anafenza). Not: the card's own death, only your own cards, a one-turn rider on a spell, or only creatures
+    the card damaged.
+17. Containment Priest is `stax`, not `removal`. The one-turn versions (Hallowed Moonlight, Mistcaller) are neither.
+18. A repeatable one-turn freeze of a permanent an opponent can control is `stax` (Frost Titan); this narrows ruling 10.
+    Repeatable is an activated ability that does not use the card up, or a trigger that can happen again. A spell, a
+    trigger only on entering or dying, and a drawback on the card or your own permanents are not.
+19. A land that gains 2 or more life, or a variable amount, is `lifegain`. Lands that gain 1 as they enter stay without.
+20. A card that puts only itself back into the library is not `recursion` (Gate Colossus), as rulings 1 and 2.
 
 **Measured** on the 32-role taxonomy (before the 2026-12-23 audit fixes):
 - Tuning gold (`roles_gold.toml`, 207 cards): 253 role assignments right, 0 wrong, 0 missed. Regression gold (932 cards):
@@ -396,7 +407,11 @@ The audit fixes and rulings of 2026-12-23 are tested in `tests/roles_audit.rs`, 
 authors never saw, cards with a clear mistake fell from 70 (11.3%) to 55 (8.9%), none newly wrong. On the 2026-12-22
 catalog they change the roles of about 1,250 cards; on the regression gold they give 1,197 right, 50 wrong, 37 missed
 (before: 1,185, 59, 49). The tuning gold stays at 253 right. Its hand-tag `draw` recall is 13 of 15: the check leaves
-out Big Score, which `data/cards.json` tags `draw` and ruling 11 calls `selection`.
+out Big Score, which `data/cards.json` tags `draw` and ruling 11 calls `selection`. Rulings 15 to 20 came later that day
+(`tests/roles_rulings_2.rs`): on the 2026-12-23 catalog they change the roles of 84 more cards, and the regression gold
+gives 1,198 right, 50 wrong, 36 missed, with no gold label changed.
+Their review is `tests/adv_roles_rulings_2.rs`. Its three ignored tests are known gaps older than these rulings: Planar
+Void and Niv-Mizzet's Diary lack `gy-hate`; Tsabo's Web, Temporal Distortion and Merchant Raiders lack `stax`.
 
 A one-turn `protection` that rides on a +1/+1 counter, or that the permanent gives when it enters (unless it covers your
 whole team), ranks after the lasting effects, both for the primary role and at the four-role cap (The One Ring is `draw`

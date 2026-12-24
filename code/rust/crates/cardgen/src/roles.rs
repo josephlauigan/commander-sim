@@ -1201,6 +1201,40 @@ const SORCERY_SPEED: &str = concat!(
     r"(?: and activate abilities)? only during their own turns\b"
 );
 const EXTRA_TURN_SKIP: &str = r"\bwould begin an extra turn, that player skips that turn\b";
+// Ruling 16: a lasting "would die / would go to a graveyard: exile it instead" over opponents' or everyone's cards.
+const DEATH_EXILE: &str = concat!(
+    r"\bif (?:a|an|another|one or more) [^.\x22]*?\bwould (?:die|be put into (?:a|an opponent.s|their owner.s) graveyard)\b",
+    r"[^.]*?, (?:instead )?exile (?:it|that card|that creature|that permanent|them)\b|",
+    r"\byour opponents control [^.]*?\bgain \x22if this (?:creature|permanent) would die, exile it instead\b|",
+    r"\bexile it instead of putting it into a graveyard as it resolves\b"
+);
+const OWN_DEATH: &str = r"^if (?:~|this \w+) would\b";
+// Ruling 17: a standing replacement on creatures that enter without being cast (Containment Priest).
+const ENTRY_LOCK: &str =
+    r"\bif (?:a|an) (?:nontoken )?(?:creature|permanent) would enter\b[^.]*?\bwasn.t cast, exile it instead\b";
+// Ruling 18: a permanent kept from its controller's next untap step.
+const FREEZE_LOCK: &str = concat!(
+    r"\b(?:doesn.t|don.t) untap during (?:its controller.s|their controller.s|their controllers.|that player.s|",
+    r"the player.s|their) next (?:two )?untap steps?\b|\bskips? their next untap step\b"
+);
+// A freeze that can happen again: a trigger other than the card's own entry or death.
+const FREEZE_TRIGGER: &str = r"\bwhenever\b|\bat the beginning of\b|\bat end of combat\b|\benters or attacks\b";
+// A drawback on the card itself, its equipped creature or a permanent of your own.
+const FREEZE_OWN: &str = concat!(
+    r"\bwhenever (?:~|this creature|equipped creature)\b[^,.]*, it (?:doesn.t|don.t) untap\b|",
+    r"\btarget (?:[a-z-]+ )*?(?:creature|permanent|land|artifact)s? you control\b[^.]*(?:\. [^.]*)?",
+    r"\b(?:doesn.t|don.t) untap\b"
+);
+/// Ruling 18: a one-untap freeze is a lock only when it can happen again: not a spell, not an ability that uses the card
+/// up, not a trigger that happens once, and not a drawback on your own permanent.
+fn repeatable_freeze(full: &str, typ: &str) -> bool {
+    !has(typ, &["Instant", "Sorcery"])
+        && !has(full, &["exhaust —", "activate only once."])
+        && (activation_cost(full).is_some_and(|(cost, _)| {
+            !has(cost, &["sacrifice ~", "sacrifice this", "exile ~", "exile this", "discard this", "discard ~"])
+        }) || grammar!(FREEZE_TRIGGER, full))
+        && !grammar!(FREEZE_OWN, full)
+}
 // One permanent kept tapped for one untap step is not a standing lock (ruling 10).
 const ONE_UNTAP: &str = r"\bnext (?:two |three )?untap steps?\b";
 // Casting or playing other cards from a graveyard (yours or one that can be yours).
@@ -1745,6 +1779,10 @@ pub const RULES: &[Rule] = &[
     Rule { role: "protection", pattern: TARGET_SHIELD, negative: r"", id: "target-shield" },
     Rule { role: "stax", pattern: STEP_SKIP, negative: r"", id: "step-skip" },
     Rule { role: "stax", pattern: AURA_LOCK, negative: r"", id: "aura-lock" },
+    // JD's second rulings of 2026-12-23 (16 to 18).
+    Rule { role: "gy-hate", pattern: DEATH_EXILE, negative: r"", id: "death-exile" },
+    Rule { role: "stax", pattern: ENTRY_LOCK, negative: r"", id: "entry-lock" },
+    Rule { role: "stax", pattern: FREEZE_LOCK, negative: r"", id: "freeze-lock" },
     Rule { role: "evasion", pattern: CANT_BLOCK_YOURS, negative: r"", id: "cant-block-yours" },
     Rule { role: "fixing", pattern: EVERY_LAND_TYPE, negative: r"", id: "every-land-type" },
     Rule { role: "fixing", pattern: SPEND_ANY, negative: r"", id: "spend-any" },
@@ -2029,6 +2067,10 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         "recursion" | "reanimate" if returns_only_self(full) => Some("returns only itself"),
         "blink" if self_flip(_card, effect) => Some("a card turning over"),
         "removal" if grammar!(TARGET_SHIELD, full) => Some("damage prevention"),
+        "removal" if full.contains("would enter") && full.contains("wasn't cast") => {
+            Some("an entry replacement removes no permanent")
+        }
+        "gy-hate" if grammar!(OWN_DEATH, full) => Some("the card's own exile"),
         "removal" if mass_edict(effect) => Some("two or more sacrificed each (wipe)"),
         "drain" if grammar!(DAMAGE_EQUAL_PLAYER, effect) => Some("one-shot damage to a player"),
         "stax" if grammar!(ONE_UNTAP, full) => Some("one missed untap step"),
@@ -2780,6 +2822,9 @@ pub const RULE_WORDS: &[(&[&str], &[&str])] = &[
             "map token",
         ],
     ),
+    (&["death-exile"], &["would die", "would be put", "instead of putting"]),
+    (&["entry-lock"], &["would enter"]),
+    (&["freeze-lock"], &["untap"]),
 ];
 
 pub struct Classifier {
@@ -3075,6 +3120,13 @@ fn applies(r: &Rule, s: &str, typ: &str, face_text: &str) -> bool {
     match r.id {
         "spell-rummage" => has(typ, &["Instant", "Sorcery"]) && spell_rummage(face_text),
         "edict-mass" => mass_edict(s),
+        // One turn, your own cards, only what was damaged or a spell cast this way: not ruling 16's replacement.
+        "death-exile" => {
+            !has(s, &["this turn", "until end of turn", "dealt damage", "this way"])
+                && !has(s, &["your graveyard", "you control ", "you own "])
+                && (!s.contains("as it resolves") || s.contains("whenever a player casts"))
+        }
+        "entry-lock" => !has(s, &["this turn", "until end of turn"]),
         // A one-shot prevention spell or a self-sacrifice is not repeatable.
         "prevention-shield" => {
             !has(typ, &["Instant", "Sorcery"])
@@ -3217,9 +3269,11 @@ fn returns_only_self(full: &str) -> bool {
             regex(r"\x22[^\x22]*\x22?").expect("fixed grammar"),
             regex(concat!(
                 // "Is put into a graveyard" is the trigger; a verb never reaches across a second one.
-                r"\b(?<!\bis )(?<!\bwas )(?<!\bare )(?<!\bbe )(?:returns?|puts?) ",
-                r"((?:(?!\b(?:returns?|puts?)\b)[^.:])*?)(?: from (?:your|a|their|its owner.s) graveyards?)?",
-                r"(?: at [^.,]*?)? (?:to|onto) (?:the battlefield|(?:your|its owner.s|their owners?.) hands?)"
+                r"\b(?<!\bis )(?<!\bwas )(?<!\bare )(?<!\bbe )(?:returns?|puts?|shuffles?) ",
+                r"((?:(?!\b(?:returns?|puts?|shuffles?)\b)[^.:])*?)(?: from (?:your|a|their|its owner.s) graveyards?)?",
+                r"(?: at [^.,]*?)? (?:(?:to|onto) (?:the battlefield|(?:your|its owner.s|their owners?.) hands?)|",
+                // Ruling 20: back into the library.
+                r"(?:on top of|on the bottom of|into) (?:(?:your|its owner.s|their owners?.) )?librar(?:y|ies))"
             ))
             .expect("fixed grammar"),
         )
@@ -3244,6 +3298,7 @@ fn returns_only_self(full: &str) -> bool {
     let own_antecedent = grammar!(
         concat!(
             r"\bwhen(?:ever)? (?:~|this [a-z]+) (?:dies|is put into (?:a|your) graveyard from (?:the battlefield|anywhere))\b|",
+            r"\bif (?:~|this [a-z]+) would die\b|",
             r"\b(?:~|this card) is in your graveyard\b"
         ),
         full,
@@ -3704,6 +3759,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str, f
             if r.id == "edict-clause" {
                 return !s.contains("unless") && !mass_edict(s);
             }
+            // Ruling 17: exiling what would enter removes no permanent.
+            if s.contains("would enter") && s.contains("wasn't cast") {
+                return false;
+            }
             if grammar!(TARGET_SHIELD, s) || grammar!(EXILE_RIDER, s) && !grammar!(RIDER_DAMAGE, full) {
                 return false;
             }
@@ -4082,6 +4141,13 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str, f
                     && your_cards(&loot, "discard") <= your_cards(&loot, "draw"))
         }
         "gy-hate" => {
+            if r.id == "death-exile" {
+                return true;
+            }
+            // The card's own exile as it dies stops nobody's graveyard (ruling 16; Ugin's Nexus).
+            if grammar!(OWN_DEATH, s) {
+                return false;
+            }
             // Exile of creatures from the battlefield or a graveyard (Angel of Serenity) is removal; the graveyard is a rider.
             if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", s) {
                 return false;
@@ -4104,7 +4170,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str, f
                 return true;
             }
             if r.id == "graveyard-shuffle" {
-                return !s.contains("hand");
+                return !s.contains("hand") && !returns_only_self(full);
             }
             if creature_cards_only(s) {
                 return false;
@@ -4541,6 +4607,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str, f
         }
         "evasion" => (grant || s.starts_with("all ")) && keyword_grant(s) && !s.contains("can't attack"),
         "stax" if r.id == "stun-lock" => stun_lock(s),
+        "stax" if r.id == "freeze-lock" => repeatable_freeze(full, typ),
         "stax" if r.id != "restriction" => true,
         "stax" => {
             // A tax on your own spells only is a drawback (the Leeches).
@@ -5194,6 +5261,11 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         SPARSE_AUDIT,
     ),
     (r"\benchanted (?:creature|permanent).s controller sacrifices (?:a|an|one) ", SPARSE_AUDIT),
+    (
+        r"\byour opponents control [^.]*?\bgain \x22if this (?:creature|permanent) would die, exile it instead\b",
+        SPARSE_AUDIT,
+    ),
+    (r"\bexile it instead of putting it into a graveyard as it resolves\b", SPARSE_AUDIT),
     (r"\btap all [^.]*\. they don.t untap during their controllers. untap steps?\b", SPARSE_AUDIT),
     (
         r"\b(?:each player|each opponent|your opponents|opponents|players) can (?:cast spells|activate abilities)(?: and activate abilities)? only during their own turns\b",

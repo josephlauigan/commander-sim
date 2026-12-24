@@ -226,7 +226,8 @@ no = "keywords printed on the card; bare tapping; a restriction on the card itse
 src = "llm"
 guard = """\
 (?i)can't|cannot|cost|stun counter|unless.*pay|only.*(?:spell|turn)|loses all abilities|enter tapped|don't untap|\
-lands are Mountains|shuffle their library|instead.*sacrifices.*land|^each [^.]*doesn't untap during its controller's|target [^.]*doesn't untap during its controller's|tap target [^.]*[.] it doesn't untap during its controller's|taps an? (?:snow )?land for mana.*that land doesn't untap|no more than [a-z]+ creatures? can attack|that player may pay|(?:that|each) player (?:skips|taps)|a player would (?:draw|begin an extra)|player's maximum hand size is (?:one|two|three|four|five|six|seven|[0-9])|whenever a land (?:an opponent controls )?is tapped for mana, (?:tap|return)|they lose [0-9]+ life for each|tap all untapped [^.]*that player controls|cause abilities|cast spells only any time|would begin an extra turn|skips? (?:their|his or her) (?:untap|upkeep|draw) steps?"""
+lands are Mountains|shuffle their library|instead.*sacrifices.*land|^each [^.]*doesn't untap during its controller's|target [^.]*doesn't untap during its controller's|tap target [^.]*[.] it doesn't untap during its controller's|taps an? (?:snow )?land for mana.*that land doesn't untap|no more than [a-z]+ creatures? can attack|that player may pay|(?:that|each) player (?:skips|taps)|a player would (?:draw|begin an extra)|player's maximum hand size is (?:one|two|three|four|five|six|seven|[0-9])|whenever a land (?:an opponent controls )?is tapped for mana, (?:tap|return)|they lose [0-9]+ life for each|tap all untapped [^.]*that player controls|cause abilities|cast spells only any time|would begin an extra turn|skips? (?:their|his or her) (?:untap|upkeep|draw) steps?|\
+doesn't untap during|skips their next untap step|would enter and it wasn't cast"""
 keep_rule = true
 llm_add = false
 
@@ -258,7 +259,7 @@ clauses = [
 ]
 no = "exiling your own card to pay a cost (an additional cost, escape); your own flashback exiling the card; putting cards into a graveyard."
 src = "rules"
-guard = '(?i)graveyard|opponent controls would die'
+guard = '(?i)graveyard|would die, [^.]*exile|opponent controls would die'
 keep_rule = true
 llm_add = false
 

@@ -470,11 +470,12 @@ fn ruling_9_countered_creatures_only() {
     ]);
 }
 
-/// Ruling 10: one missed untap step is not stax; standing locks and stun counters are.
+/// Ruling 10: one missed untap step is not stax; standing locks and stun counters are. Ruling 18 narrows it: a freeze
+/// that can happen again (Junk Winder) is stax.
 #[test]
 fn ruling_10_one_missed_untap_is_no_lock() {
     check(&[
-        ("Junk Winder", "removal", "stax"),
+        ("Junk Winder", "removal stax", ""),
         ("Icy Blast", "", "stax"),
         ("Frost Breath", "", "stax"),
         ("Sleep", "", "stax"),
