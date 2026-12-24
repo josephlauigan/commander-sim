@@ -171,12 +171,12 @@ fn black_deck_pays_generic_and_coloured_costs_as_before() {
     let mut g = tbl_black();
     lands(&mut g, P0, "Swamp", 2, false);
     perm(&mut g, P0, "Lotus Petal");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     assert!(can_pay_spell(&g, P0, card(&g, "Sheoldred, the Apocalypse"), 2, "BB", false));
     // a Treasure and a Petal alone pay {B}{B}: one mana of any colour is {B}
     let mut g = tbl_black();
     perm(&mut g, P0, "Lotus Petal");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     assert!(mana::can_pay(&g, P0, 0, "BB", false), "any-colour mana pays black pips in a black deck");
     // Sol Ring makes {C}{C}: no black pip
     let mut g = tbl_black();

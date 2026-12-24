@@ -141,12 +141,13 @@ fn a_control_effect_anchored_on_an_animated_land_follows_the_land() {
 fn lands_and_counted_tokens_phase_out_and_in() {
     let mut g = game();
     let ls = lands(&mut g, P1, "Mountain", 3, false);
-    (g.player_mut(P1).treasures, g.player_mut(P1).foods) = (3, 2);
+    g.player_mut(P1).tokens.put("Treasure", 3);
+    g.player_mut(P1).tokens.put("Food", 2);
     zones::teferis_protection(&mut g, P1);
     assert!(ls.iter().all(|&l| g.perm(l).phased));
     assert_eq!(g.player(P1).live_treasures(), 0);
     assert!(!sim_core::engine::mana::can_pay(&g, P1, 1, "", false), "no mana from phased lands or Treasures");
-    g.player_mut(P1).treasures += 1; // one made meanwhile is there
+    g.player_mut(P1).tokens.make("Treasure", 1, false); // one made meanwhile is there
     assert_eq!(g.player(P1).live_treasures(), 1);
     turn::step_start(&mut g, P1).unwrap();
     assert!(ls.iter().all(|&l| !g.perm(l).phased));

@@ -23,9 +23,9 @@ fn hit_with_ragavan(g: &mut Game, top: &str) -> sim_core::ids::CardId {
 #[test]
 fn ragavan_lets_you_cast_an_exiled_instant_this_turn() {
     let mut g = table(&["sauron", "seph"]);
-    let treasures = g.player(P0).treasures;
+    let treasures = g.player(P0).tokens_there().treasures;
     let c = hit_with_ragavan(&mut g, "Lightning Bolt");
-    assert_eq!(g.player(P0).treasures, treasures + 1, "the Treasure");
+    assert_eq!(g.player(P0).tokens_there().treasures, treasures + 1, "the Treasure");
     assert!(!g.player(P1).library.contains(&c), "exiled from the top of their library");
     assert!(g.player(P0).hand.contains(&c) && g.player(P0).impulse.contains(&c), "castable this turn");
     assert_eq!(g.player(P0).stolen.get(&c), Some(&P1), "still their card");
@@ -66,14 +66,14 @@ fn goldspan_dragon_makes_a_treasure_when_a_spell_targets_it() {
     let mut g = table(&["aurelia-boros-extra-combats", "sauron"]);
     let d = perm(&mut g, P0, "Goldspan Dragon");
     let other = token(&mut g, P0, 2);
-    let t0 = g.player(P0).treasures;
+    let t0 = g.player(P0).tokens_there().treasures;
     sim_core::impls::card_models3::spell_targeted(&mut g, &Ctx { target: Some(other), ..Ctx::default() }).unwrap();
-    assert_eq!(g.player(P0).treasures, t0, "another permanent");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0, "another permanent");
     sim_core::impls::card_models3::spell_targeted(&mut g, &Ctx { target: Some(d), ..Ctx::default() }).unwrap();
-    assert_eq!(g.player(P0).treasures, t0 + 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1);
     // through a real cast: an opponent's removal spell aimed at the Dragon makes its owner a Treasure
     lands(&mut g, P1, "Plains", 1, false);
     let stp = hand(&mut g, P1, &["Swords to Plowshares"])[0];
     sim_core::engine::cast::cast_card(&mut g, P1, stp, "hand", Ctx { target: Some(d), ..Ctx::default() }).unwrap();
-    assert_eq!(g.player(P0).treasures, t0 + 2, "once for that spell");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 2, "once for that spell");
 }

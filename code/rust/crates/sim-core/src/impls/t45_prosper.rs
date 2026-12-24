@@ -577,9 +577,9 @@ fn master_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let pl = g.player(o);
-    let fodder = pl.treasures
-        + pl.clues
-        + pl.foods
+    let fodder = pl.tokens_there().treasures
+        + pl.tokens_there().clues
+        + pl.tokens_there().foods
         + pl.perms.iter().filter(|&&x| x != src && live(g, x) && is_artifact(g, x)).count() as u32;
     // with the Master gone no counter can be put on it: the Servos (CR 702.123a)
     if fodder >= 2 && live(g, src) {

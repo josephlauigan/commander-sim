@@ -2147,7 +2147,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 pub fn sisay_fetch_card(g: &mut Game, p: PlayerId, t: CardId) -> Res<bool> {
     let Some(src) = g.player(p).perms.iter().copied().find(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && x.cd.is_some_and(|c| &*g.db.get(c).name == "Sisay, Weatherlight Captain")
+        x.on_bf && !x.phased && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == "Sisay, Weatherlight Captain")
     }) else {
         return Ok(false);
     };

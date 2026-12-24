@@ -373,7 +373,7 @@ fn treasure_vault_makes_x_treasures() {
     let l = lands(&mut g, P0, "Treasure Vault", 1, false)[0];
     pool(&mut g, P0, &[('C', 5)]);
     use_land(&mut g, l, "Treasure", vec![by_text("X = 2")]);
-    assert_eq!(g.player(P0).treasures, 2);
+    assert_eq!(g.player(P0).tokens_there().treasures, 2);
     assert_eq!(pool_total(&g, P0), 1, "{{X}}{{X}} with X = 2 costs 4");
     assert!(!g.player(P0).lands.contains(&l));
 }

@@ -225,7 +225,7 @@ impl<'a> Env<'a> {
             .iter()
             .any(|&m| {
                 let x = g.perm(m);
-                x.on_bf && !x.phased && x.cd.is_some_and(|c| &*g.db.get(c).name == "Thrasios, Triton Hero")
+                x.on_bf && !x.phased && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == "Thrasios, Triton Hero")
             })
             .then(|| crate::impls::t6_green1::creature_ability_cost(&g, p, 4).min(9) as u8);
         let veil_ok = veil_answers(&g, p);
@@ -891,7 +891,7 @@ fn build_uncached(g: &Game, p: PlayerId, scn: Scn, b: u8, skip: &[CardId], led_p
     let necro = pl
         .perms
         .iter()
-        .any(|&m| g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == "Necropotence") && !g.perm(m).phased);
+        .any(|&m| g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Necropotence") && !g.perm(m).phased);
     // the draw step takes the first card (and what Howling Mine adds); skipped under Necropotence
     let first_draws = if scn == Scn::EndStep && !necro { 1 + draw_step_extra(g) } else { 0 };
     let forced = forced_draws(g, p);
@@ -902,6 +902,7 @@ fn build_uncached(g: &Game, p: PlayerId, scn: Scn, b: u8, skip: &[CardId], led_p
         let mut g2 = g.clone();
         for l in g2.player(p).lands.clone() {
             g2.perm_mut(l).tapped = false;
+            g2.perm_mut(l).sick = false; // a creature land (Dryad Arbor)
         }
         for m in g2.player(p).perms.clone() {
             g2.perm_mut(m).tapped = false;
@@ -1042,7 +1043,7 @@ fn forced_draws(g: &Game, p: PlayerId) -> usize {
         .perms
         .iter()
         .filter(|&&m| {
-            !g.perm(m).phased && g.perm(m).on_bf && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == "Esper Sentinel")
+            !g.perm(m).phased && g.perm(m).on_bf && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == "Esper Sentinel")
         })
         .count();
     let casters = g.opps(p).filter(|&q| g.player(q).alive && !g.player(q).hand.is_empty()).count();

@@ -210,7 +210,7 @@ fn real_cast_damnation_and_toxic_deluge_treasures_do_not_depend_on_plunderer_pos
             cast_wipe(&mut g, P2, name);
             settle(&mut g);
             assert!(!g.perm(pl).on_bf, "{name} first={first}: Plunderer died");
-            assert_eq!(g.player(P0).treasures, 3, "{name} first={first}: a Treasure for each of the other three");
+            assert_eq!(g.player(P0).tokens_there().treasures, 3, "{name} first={first}: a Treasure for each of the other three");
         }
     }
 }

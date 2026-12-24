@@ -165,9 +165,9 @@ mod thraximundar_tests {
     fn food_treasure_land_and_noncreature_permanent_sacrifices_give_nothing() {
         let (mut g, t) = tbl();
         // a Food token (a counter on the player) and a Treasure token
-        g.player_mut(P0).foods = 2;
+        g.player_mut(P0).tokens.put("Food", 2);
         sim_core::impls::common::sac_food(&mut g, P0, 2).unwrap();
-        g.player_mut(P1).treasures = 1;
+        g.player_mut(P1).tokens.put("Treasure", 1);
         assert!(sim_core::impls::model_gaps_a4::sac_treasure(&mut g, P1).unwrap());
         assert_eq!(counters(&g, t), 0, "Food and Treasure");
         // a land sacrificed as a cost (what `cast` does: the land leaves, then the event names its card)

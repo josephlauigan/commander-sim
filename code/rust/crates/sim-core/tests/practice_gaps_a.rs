@@ -431,7 +431,7 @@ fn seize_the_spoils_discards_the_card_the_person_names() {
     assert!(asked(&log, "discard a card as an additional cost"), "{}", dump(&log));
     assert!(in_gy(&g, P0, "Swamp") && !in_gy(&g, P0, "Plains"));
     assert_eq!(g.player(P0).hand.len(), 3, "Plains plus the two drawn");
-    assert_eq!(g.player(P0).treasures, 1, "and a Treasure");
+    assert_eq!(g.player(P0).tokens_there().treasures, 1, "and a Treasure");
 }
 
 // ------------------------------------------------------------------ Twinned Vision (the flashback's discard)

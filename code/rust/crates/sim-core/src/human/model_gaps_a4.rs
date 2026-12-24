@@ -111,7 +111,7 @@ fn konrad(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 }
 
 fn face_breaker(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if g.player(p).treasures == 0 {
+    if g.player(p).tokens_there().treasures == 0 {
         return Ok(Some("You control no Treasure to sacrifice.".into()));
     }
     crate::glog!(g, "  {} activates {}: sacrifices a Treasure", g.player(p).name, g.perm(m).name);

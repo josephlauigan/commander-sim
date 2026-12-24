@@ -102,7 +102,7 @@ fn korvolds_sacrifice_takes_the_treasure_first_and_a_land_over_a_card_with_tergr
     perm(&mut g, P1, TERGRID_CARD);
     lands(&mut g, P0, "Forest", 5, false);
     perm(&mut g, P0, "Birds of Paradise");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     let got = sim_core::impls::t3::sac_worst_permanent(&mut g, P0, None).unwrap();
     assert_eq!(got, Some(sim_core::hooks::Sacrificed::Token("Treasure")), "a Treasure is no card for Tergrid");
     // no token left: five lands, a land goes as before (about one point to her; Birds would cost three)

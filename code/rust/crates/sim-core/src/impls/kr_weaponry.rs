@@ -93,6 +93,11 @@ fn named(g: &Game, m: PermId, name: &str) -> bool {
     g.perm(m).ability_name(&g.db) == name
 }
 
+/// m is a Weaponry, its abilities on or not (its echo history follows the permanent)
+fn is_weaponry(g: &Game, m: PermId) -> bool {
+    g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == WEAPONRY)
+}
+
 /// can p's permanent `m` pay its {T} cost and be activated now: it is on the battlefield, p's, untapped, has its
 /// abilities, is not summoning sick (an artifact animated this turn) and no lock (Pithing Needle ...) stops it
 pub fn ready(g: &Game, p: PlayerId, m: PermId) -> bool {
@@ -732,7 +737,7 @@ pub fn weaponry_pump_lethal(
 /// permanent `m` is changing hands (called where control changes: `control::note_phase_holder`, the steal effects): a Thran
 /// Weaponry's echo is due again for its new controller, however often it was handled before
 pub fn control_changed(g: &mut Game, m: PermId) {
-    if named(g, m, WEAPONRY) {
+    if is_weaponry(g, m) {
         g.perm_mut(m).data.remove(DataKey::Echo);
     }
 }
@@ -747,7 +752,7 @@ pub fn echo_lapse(g: &mut Game, p: PlayerId) {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf && x.owner == p && (x.phased || x.neutered) && named(g, m, WEAPONRY)
+            x.on_bf && x.owner == p && (x.phased || x.neutered) && is_weaponry(g, m)
         })
         .collect();
     for m in lapsed {

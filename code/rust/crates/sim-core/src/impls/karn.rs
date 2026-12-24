@@ -68,8 +68,8 @@ pub fn max_mv(g: &Game, p: PlayerId) -> u32 {
         .perms
         .iter()
         .filter(|&&m| live(g, m))
-        .filter_map(|&m| g.perm(m).cd.filter(|_| crate::impls::t5::is_artifact(g, m))) // (Liquimetal Torque's mark counts)
-        .map(|c| g.db.get(c).cmc)
+        .filter(|&&m| crate::impls::t5::is_artifact(g, m)) // (Liquimetal Torque's mark counts)
+        .map(|&m| crate::engine::values::mana_value(g, m))
         .max()
         .unwrap_or(0)
 }

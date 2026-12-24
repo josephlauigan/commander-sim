@@ -130,7 +130,7 @@ fn korvold_grows_and_draws_on_each_sacrifice() {
     // it entered: sacrificed the least valuable other permanent (none: a land)
     let plus = g.perm(k).plus;
     let hand0 = g.player(P0).hand.len();
-    g.player_mut(P0).foods = 1;
+    g.player_mut(P0).tokens.put("Food", 1);
     let f = g.registry.get(card(&g, "Korvold, Fae-Cursed King")).unwrap().sacrifice.unwrap();
     f(&mut g, k, P0, Sacrificed::Token("Food")).unwrap();
     assert_eq!(g.perm(k).plus, plus + 1);
@@ -142,8 +142,8 @@ fn korvold_grows_and_draws_on_each_sacrifice() {
 #[test]
 fn sac_worst_permanent_spends_food_first_then_the_cheapest() {
     let mut g = table(&["korvold-jund-sacrifice", "sauron"]);
-    g.player_mut(P0).foods = 1;
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Food", 1);
+    g.player_mut(P0).tokens.put("Treasure", 1);
     let elf = perm(&mut g, P0, "Llanowar Elves");
     assert_eq!(t3::sac_worst_permanent(&mut g, P0, None).unwrap(), Some(Sacrificed::Token("Food")));
     assert_eq!(t3::sac_worst_permanent(&mut g, P0, None).unwrap(), Some(Sacrificed::Token("Treasure")));
@@ -155,11 +155,11 @@ fn sac_worst_permanent_spends_food_first_then_the_cheapest() {
 fn mayhem_devil_pings_on_any_sacrifice() {
     let mut g = table(&["korvold-jund-sacrifice", "sauron"]);
     perm(&mut g, P0, "Mayhem Devil");
-    g.player_mut(P1).treasures = 1;
+    g.player_mut(P1).tokens.put("Treasure", 1);
     g.player_mut(P1).life = 1;
     t3::sac_worst_permanent(&mut g, P1, None).unwrap();
     stack::settle_stack(&mut g).unwrap();
-    assert_eq!(g.player(P1).treasures, 0);
+    assert_eq!(g.player(P1).tokens_there().treasures, 0);
     assert!(g.player(P1).life <= 0); // 1 damage at the player it kills
 }
 
@@ -194,7 +194,7 @@ fn witchs_oven_cooks_a_spare_creature_when_deaths_pay() {
     let a = option_with(&mut g, oven, P0, Some(false), "Witch's Oven");
     assert!(perform(&mut g, P0, &a).unwrap());
     assert!(!g.perm(t).on_bf && g.perm(oven).tapped);
-    assert_eq!(g.player(P0).foods, 1);
+    assert_eq!(g.player(P0).tokens_there().foods, 1);
 }
 
 // ------------------------------------------------------------------ Marwyn

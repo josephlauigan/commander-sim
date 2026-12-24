@@ -130,10 +130,10 @@ fn landfall_payoffs() {
     lands(&mut g, P0, "Forest", 4, false);
     perm(&mut g, P0, "Tireless Provisioner");
     perm(&mut g, P0, "Tireless Tracker");
-    let t0 = g.player(P0).treasures;
+    let t0 = g.player(P0).tokens_there().treasures;
     zones::landfall(&mut g, P0).unwrap();
-    assert_eq!(g.player(P0).treasures, t0 + 1);
-    assert_eq!(g.player(P0).clues, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1);
+    assert_eq!(g.player(P0).tokens_there().clues, 1);
 }
 
 #[test]

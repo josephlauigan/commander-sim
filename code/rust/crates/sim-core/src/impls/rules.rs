@@ -961,13 +961,7 @@ pub enum Stuff {
 const TOKEN_KINDS: [&str; 4] = ["Treasure", "Clue", "Food", "Blood"];
 
 fn token_count(g: &Game, q: PlayerId, kind: &str) -> u32 {
-    let t = g.player(q).tokens_there();
-    match kind {
-        "Treasure" => t.treasures,
-        "Clue" => t.clues,
-        "Food" => t.foods,
-        _ => t.bloods,
-    }
+    g.player(q).tokens_there().of(kind)
 }
 
 /// everything q controls that isn't phased out: its permanents, its lands, one entry per token
@@ -1061,12 +1055,7 @@ fn sac_stuff(g: &mut Game, q: PlayerId, s: Stuff) -> Res {
             if token_count(g, q, k) == 0 {
                 return Ok(());
             }
-            match k {
-                "Treasure" => g.player_mut(q).sac_treasure(),
-                "Clue" => g.player_mut(q).clues -= 1,
-                "Food" => g.player_mut(q).foods -= 1,
-                _ => g.player_mut(q).bloods -= 1,
-            }
+            g.player_mut(q).tokens.sacrifice(k, 1);
             if !g.hooks.is_empty() {
                 crate::engine::hooks::fire_trigger(
                     g,

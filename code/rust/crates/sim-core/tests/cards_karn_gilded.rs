@@ -307,7 +307,7 @@ fn an_opponents_artifact_made_in_response_is_not_counted() {
     // an opponent's Clue is not Karn's controller's artifact: still 0
     assert_eq!(karn_draws(&mut g), 0);
     assert!(cast_it.load(Ordering::SeqCst));
-    assert_eq!(g.player(P1).clues, 1);
+    assert_eq!(g.player(P1).tokens_there().clues, 1);
 }
 
 // ------------------------------------------------------------------ copies

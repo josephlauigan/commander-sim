@@ -84,10 +84,10 @@ pub fn fingerprint(g: &Game) -> Vec<String> {
         out.push(format!(
             "P{} tokens treasures={} clues={} bloods={} foods={}",
             p.index(),
-            pl.treasures,
-            pl.clues,
-            pl.bloods,
-            pl.foods
+            pl.tokens_there().treasures,
+            pl.tokens_there().clues,
+            pl.tokens_there().bloods,
+            pl.tokens_there().foods
         ));
         out.push(format!("P{} pool={} engine_mana={:?}", p.index(), pl.pool.text(), pl.mana));
     }

@@ -28,7 +28,7 @@ fn game(stack: bool) -> Game {
 }
 
 fn treasures(g: &Game) -> i32 {
-    g.player(P0).treasures as i32
+    g.player(P0).tokens_there().treasures as i32
 }
 
 #[test]

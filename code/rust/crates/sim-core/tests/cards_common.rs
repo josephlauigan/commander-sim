@@ -299,10 +299,10 @@ fn revel_in_riches_makes_treasure_from_opponents_deaths() {
     perm(&mut g, P0, "Revel in Riches");
     let mine = token(&mut g, P0, 1);
     zones::die(&mut g, mine, "sac").unwrap();
-    assert_eq!(g.player(P0).treasures, 0);
+    assert_eq!(g.player(P0).tokens_there().treasures, 0);
     let theirs = token(&mut g, P1, 1);
     zones::die(&mut g, theirs, "sac").unwrap();
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
 }
 
 #[test]

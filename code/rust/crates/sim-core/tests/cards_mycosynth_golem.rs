@@ -41,10 +41,10 @@ fn g1_complete_counter_and_floor() {
     lands(&mut g, P, "Darksteel Citadel", 1, false);
     {
         let p = g.player_mut(P);
-        p.treasures = 1;
-        p.foods = 1;
-        p.clues = 1;
-        p.bloods = 1;
+        p.tokens.put("Treasure", 1);
+        p.tokens.put("Food", 1);
+        p.tokens.put("Clue", 1);
+        p.tokens.put("Blood", 1);
     }
     assert_eq!(artifacts(&g, P), 7);
     assert_eq!(cost(&g, GOLEM), 4);
@@ -53,14 +53,14 @@ fn g1_complete_counter_and_floor() {
     assert_eq!(artifacts(&g, P), 7, "an artifact land in both lists counts once");
     g.perm_mut(m).phased = true;
     assert_eq!(artifacts(&g, P), 6);
-    g.player_mut(P).treasures = 100;
+    g.player_mut(P).tokens.put("Treasure", 100);
     assert_eq!(cost(&g, GOLEM), 0);
 }
 #[test]
 fn g2_grant_only_to_your_artifact_creatures_and_only_from_live_sources() {
     let mut g = tbl();
     let go = perm(&mut g, P, GOLEM);
-    g.player_mut(P).treasures = 2;
+    g.player_mut(P).tokens.put("Treasure", 2);
     assert_eq!(cost(&g, "Wurmcoil Engine"), 3);
     assert_eq!(cost(&g, "Sculpting Steel"), 3);
     assert_eq!(cost(&g, "Batterskull"), 5);
@@ -88,20 +88,20 @@ fn g4_commander_tax_is_in_the_same_reduced_generic_cost() {
     let mut g = tbl();
     set_commander(&mut g, P, "Karn, Legacy Reforged"); // the jin_gitaxias deck's commander is Jin-Gitaxias since 2026-12-20
     perm(&mut g, P, GOLEM);
-    g.player_mut(P).treasures = 2;
+    g.player_mut(P).tokens.put("Treasure", 2);
     g.player_mut(P).tax = 4;
     assert_eq!(cost(&g, "Karn, Legacy Reforged"), 6);
 }
 #[test]
 fn g5_treasures_pay_the_price_locked_before_payment() {
     let mut g = tbl();
-    g.player_mut(P).treasures = 6;
+    g.player_mut(P).tokens.put("Treasure", 6);
     let c = card(&g, GOLEM);
     let (n, s) = cost_of(&g, P, c);
     assert_eq!(n, 5);
     assert!(can_pay_spell(&g, P, c, n, &s, false));
     cast(&mut g, GOLEM);
-    assert_eq!(g.player(P).treasures, 1);
+    assert_eq!(g.player(P).tokens_there().treasures, 1);
     assert_eq!(g.player(P).perms.len(), 1);
 }
 #[test]
@@ -118,10 +118,10 @@ fn g6_artifact_only_mana_can_pay_golem_not_a_nonartifact_spell() {
 fn g7_x_cost_reductions_and_g8_trinisphere_floor() {
     let mut g = tbl();
     perm(&mut g, P, GOLEM);
-    g.player_mut(P).treasures = 2;
+    g.player_mut(P).tokens.put("Treasure", 2);
     assert_eq!(cost_of_x(&g, P, card(&g, "Hangarback Walker"), 6).0, 3);
     let sphere = perm(&mut g, Q, "Trinisphere");
-    g.player_mut(P).treasures = 20;
+    g.player_mut(P).tokens.put("Treasure", 20);
     assert_eq!(cost(&g, GOLEM), 3);
     assert_eq!(cost(&g, "Wurmcoil Engine"), 3);
     g.perm_mut(sphere).tapped = true;
@@ -131,7 +131,7 @@ fn g7_x_cost_reductions_and_g8_trinisphere_floor() {
 fn g9_karn_reads_mana_value_not_the_price_paid() {
     let mut g = tbl();
     let k = perm(&mut g, P, "Karn, Legacy Reforged");
-    g.player_mut(P).treasures = 6;
+    g.player_mut(P).tokens.put("Treasure", 6);
     cast(&mut g, GOLEM);
     assert_eq!((epow(&g, k), etgh(&g, k)), (11, 11));
 }

@@ -184,10 +184,10 @@ fn snap(g: &Game) -> Snap {
     s.hand = p.hand.clone();
     s.gy = p.gy.clone();
     s.exile = p.exile.iter().copied().collect();
-    s.mana = p.pool.m.iter().sum::<u32>() + p.pool.k.iter().sum::<u32>() + p.pool.art + p.treasures;
+    s.mana = p.pool.m.iter().sum::<u32>() + p.pool.k.iter().sum::<u32>() + p.pool.art + p.tokens_there().treasures;
     s.life = p.life;
     let o = g.player(P1);
-    s.p1 = [o.hand.len(), o.perms.len() + o.lands.len(), o.library.len(), o.treasures as usize];
+    s.p1 = [o.hand.len(), o.perms.len() + o.lands.len(), o.library.len(), o.tokens_there().treasures as usize];
     s
 }
 

@@ -1610,10 +1610,7 @@ fn missed_effects_disable_controls() {
                 token(&mut g, P1, 1);
             }
             let r = adv_probe(&g);
-            // the engine's own named-card path ignores neutered for Opposition: the engine does not kill there, and the
-            // release follows the engine
-            let kills = name != "Opposition" || phased;
-            assert_eq!(r, (kills, kills, kills), "{name} phased={phased}");
+            assert_eq!(r, (true, true, true), "{name} phased={phased}");
         }
     }
 }

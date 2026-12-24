@@ -621,6 +621,18 @@ pub fn wipe_victim(
     if prot == Some("all") {
         return Ok(());
     }
+    // the counted tokens go first, so the watchers among the permanents see them leave
+    let artifacts = modes.contains(&"art");
+    let tokens = match kind {
+        "vandal" => Some(Swept::Destroyed),
+        "austere2" if artifacts => Some(Swept::Destroyed),
+        "farewell" if artifacts => Some(Swept::Exiled),
+        "rift" | "rebuke" => Some(Swept::Returned),
+        _ => None,
+    };
+    if let Some(how) = tokens.filter(|&how| how != Swept::Destroyed || reaches_tokens(prot)) {
+        sweep_counter_tokens(g, q, how)?;
+    }
     let (mut biggest, mut x_dmg) = (None, 0);
     if kind == "nib" {
         let cr: Vec<PermId> = g.creature_field(p).copied().filter(|&m| g.is_creature(m)).collect();

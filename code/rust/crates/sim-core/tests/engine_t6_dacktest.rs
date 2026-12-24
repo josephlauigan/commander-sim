@@ -215,8 +215,18 @@ fn swords_stops(pile: &[usize], key_name: &str) -> (usize, usize) {
             // the line that stops it is a Swords on the key card, or on the Felidar the loop blinks with (with the key
             // card back from Werefox Bodyguard's exile, the removal may take the Felidar instead)
             let log = g.log.clone().unwrap_or_default();
-            let named = log.iter().any(|l| {
-                l.contains("casts Swords to Plowshares ->") && (l.contains(key_name) || l.contains("Felidar Guardian"))
+            // it must have resolved: cast at one of the two, and neither countered nor fizzled
+            let named = log.iter().enumerate().any(|(at, l)| {
+                l.contains("casts Swords to Plowshares ->")
+                    && (l.contains(key_name) || l.contains("Felidar Guardian"))
+                    && !log[at + 1..]
+                        .iter()
+                        .take_while(|l| !l.contains("casts Swords to Plowshares"))
+                        .any(|l| {
+                            l.contains("counters Swords to Plowshares")
+                                || l.contains("Swords to Plowshares is countered")
+                                || l.contains("Swords to Plowshares fizzles")
+                        })
             });
             assert!(named, "seed {seed}: stopped by a Swords on {key_name} or the Felidar:\n{}", log.join("\n"));
         }

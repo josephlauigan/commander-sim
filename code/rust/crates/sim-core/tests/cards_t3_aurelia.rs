@@ -221,15 +221,15 @@ fn battle_angels_reward_hitting_the_player_with_the_most() {
     hand(&mut g, P1, &["Plains", "Plains", "Plains"]);
     lands(&mut g, P1, "Plains", 3, false);
     g.player_mut(P1).life = 50;
-    let (h, t, l) = (hand_len(&g, P0), g.player(P0).treasures, g.player(P0).life);
+    let (h, t, l) = (hand_len(&g, P0), g.player(P0).tokens_there().treasures, g.player(P0).life);
     f(&mut g, ba, P0, ba, P1, 4).unwrap();
     assert_eq!(hand_len(&g, P0), h + 1, "most cards in hand: draw");
-    assert_eq!(g.player(P0).treasures, t + 1, "most lands: a Treasure");
+    assert_eq!(g.player(P0).tokens_there().treasures, t + 1, "most lands: a Treasure");
     assert_eq!(g.player(P0).life, l + 3, "most life: 3 life");
     // P2 has the most of nothing
     f(&mut g, ba, P0, ba, P2, 4).unwrap();
     assert_eq!(hand_len(&g, P0), h + 1);
-    assert_eq!(g.player(P0).treasures, t + 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, t + 1);
     assert_eq!(g.player(P0).life, l + 3);
 }
 

@@ -224,10 +224,10 @@ fn artifact_count_includes_bridge_lands_token_permanents_and_aggregate_tokens_on
     let l = lands(&mut g, P0, "Darksteel Citadel", 1, false)[0];
     let t = token(&mut g, P0, 1);
     g.perm_mut(t).ttypes.push("artifact".into());
-    g.player_mut(P0).treasures = 2;
-    g.player_mut(P0).clues = 1;
-    g.player_mut(P0).foods = 1;
-    g.player_mut(P0).bloods = 1;
+    g.player_mut(P0).tokens.put("Treasure", 2);
+    g.player_mut(P0).tokens.put("Clue", 1);
+    g.player_mut(P0).tokens.put("Food", 1);
+    g.player_mut(P0).tokens.put("Blood", 1);
     assert_eq!(context(&g, P0, false, 0).arts, 8);
     // A land listed in both containers (as after gain_control) must count once.
     g.player_mut(P0).perms.push(l);
@@ -239,7 +239,7 @@ fn phased_artifact_land_does_not_meet_forges_four_artifact_gate() {
     let (mut g, _) = board(&["Darksteel Forge"]);
     let l = lands(&mut g, P0, "Darksteel Citadel", 1, false)[0];
     lands(&mut g, P0, "Treasure Vault", 1, false);
-    g.player_mut(P0).clues = 1;
+    g.player_mut(P0).tokens.put("Clue", 1);
     let wipe = card(&g, "Wrath of God");
     g.player_mut(P1).gy.push(wipe);
     assert_eq!(context(&g, P0, false, 0).arts, 4);

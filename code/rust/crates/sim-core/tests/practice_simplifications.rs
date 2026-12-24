@@ -475,10 +475,10 @@ fn goldspan_dragon_makes_a_treasure_when_a_copy_of_a_spell_targets_it() {
     let mut g = table(&["scion_dragons_retired", "seph"]);
     let gold = perm(&mut g, P1, "Goldspan Dragon");
     let swords = card(&g, "Swords to Plowshares");
-    let before = g.player(P1).treasures;
+    let before = g.player(P1).tokens_there().treasures;
     // Jin-Gitaxias-style copy: the bot re-aims the copy at the best opposing permanent (Goldspan Dragon is the only one)
     sim_core::engine::cast::copy_spell(&mut g, P0, swords, None, false).unwrap();
-    assert_eq!(g.player(P1).treasures, before + 1, "the copy targeted the Dragon: a Treasure");
+    assert_eq!(g.player(P1).tokens_there().treasures, before + 1, "the copy targeted the Dragon: a Treasure");
     assert!(!g.perm(gold).on_bf, "and the copy resolved");
 }
 
@@ -487,7 +487,7 @@ fn goldspan_dragon_ignores_a_spell_with_no_permanent_target() {
     // Oracle: "becomes the target of a spell": nothing targets it here, and abilities never count
     let mut g = table(&["scion_dragons_retired", "seph"]);
     perm(&mut g, P1, "Goldspan Dragon");
-    let before = g.player(P1).treasures;
+    let before = g.player(P1).tokens_there().treasures;
     sim_core::impls::card_models3::spell_targeted(&mut g, &Ctx::default()).unwrap();
-    assert_eq!(g.player(P1).treasures, before);
+    assert_eq!(g.player(P1).tokens_there().treasures, before);
 }

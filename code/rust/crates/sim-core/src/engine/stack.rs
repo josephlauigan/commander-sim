@@ -1541,7 +1541,7 @@ pub fn abilities_answered(g: &Game, p: Option<PlayerId>) -> bool {
         }) || q
             .perms
             .iter()
-            .any(|&m| !g.perm(m).phased && g.perm(m).cd.is_some_and(|c| ABILITY_ANSWERS.contains(&&*g.db.get(c).name)))
+            .any(|&m| !g.perm(m).phased && g.perm(m).ability_cd().is_some_and(|c| ABILITY_ANSWERS.contains(&&*g.db.get(c).name)))
     })
 }
 

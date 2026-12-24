@@ -1305,7 +1305,7 @@ fn power_artifact(g: &Game, p: PlayerId) -> Ready {
 /// m is a permanent named `name` that is not phased out
 fn on_bf_with_id(g: &Game, m: PermId, name: &str) -> bool {
     let x = g.perm(m);
-    !x.phased && x.cd.is_some_and(|c| name_of(g, c) == name)
+    !x.phased && x.ability_cd().is_some_and(|c| name_of(g, c) == name)
 }
 
 /// Kinnan's extra mana makes Basalt Monolith net one colourless per untap: infinite colourless mana (a tapped
@@ -1597,7 +1597,7 @@ fn heliod(g: &Game, p: PlayerId) -> Ready {
     let b = g.player(p).perms.iter().copied().find(|&m| {
         let x = g.perm(m);
         // two counters: paying "remove a counter" for the first ping leaves one, and the Ballista dies with none left
-        x.cd.is_some_and(|c| name_of(g, c) == "Walking Ballista") && x.plus >= 2 && !x.phased
+        x.ability_cd().is_some_and(|c| name_of(g, c) == "Walking Ballista") && x.plus >= 2 && !x.phased
     });
     if let Some(b) = b {
         return (true, vec![h, b], vec![]);

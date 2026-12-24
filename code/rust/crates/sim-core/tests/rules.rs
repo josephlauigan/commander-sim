@@ -46,7 +46,7 @@ fn treasure_is_spent_last() {
     lands(&mut g, P0, "Swamp", 1, false);
     zones::add_treasure(&mut g, P0, 1).unwrap();
     mana::pay(&mut g, P0, 1, "", false).unwrap();
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
     assert!(g.perm(g.player(P0).lands[0]).tapped);
 }
 

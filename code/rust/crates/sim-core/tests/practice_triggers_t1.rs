@@ -112,12 +112,12 @@ fn iron_man_puts_the_counter_on_the_creature_the_person_picks() {
 fn korvold_enter_trigger_sacrifices_what_the_person_picks() {
     let mut g = table(&["scion_dragons_retired", "seph"]);
     let ring = perm(&mut g, P0, "Sol Ring");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     let log = person(&mut g, |r| if r.prompt.starts_with("Korvold") { Some(text(r, "Sol Ring")) } else { None });
     let k = perm(&mut g, P0, "Korvold, Fae-Cursed King");
     assert!(asked(&log, "Korvold: sacrifice which other permanent"), "{}", dump(&log));
     assert!(!g.perm(ring).on_bf, "Sol Ring was sacrificed, not the Treasure the AI would have picked: {}", dump(&log));
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
     assert_eq!(g.perm(k).plus, 1, "Korvold's own trigger: a +1/+1 counter");
 }
 
@@ -125,17 +125,17 @@ fn korvold_enter_trigger_sacrifices_what_the_person_picks() {
 fn korvold_attack_trigger_can_sacrifice_a_treasure_or_a_land() {
     let mut g = table(&["scion_dragons_retired", "seph"]);
     let k = perm(&mut g, P0, "Korvold, Fae-Cursed King");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     let forest = lands(&mut g, P0, "Forest", 1, false)[0];
     let log = person(&mut g, |r| if r.prompt.starts_with("Korvold") { Some(text(r, "Forest")) } else { None });
     attack(&mut g, k, P1);
     assert!(asked(&log, "Korvold: sacrifice which other permanent"), "{}", dump(&log));
     assert!(!g.perm(forest).on_bf && !g.player(P0).lands.contains(&forest), "{}", dump(&log));
-    assert_eq!(g.player(P0).treasures, 1, "the Treasure stayed");
+    assert_eq!(g.player(P0).tokens_there().treasures, 1, "the Treasure stayed");
     let log = person(&mut g, |r| if r.prompt.starts_with("Korvold") { Some(text(r, "Treasure")) } else { None });
     attack(&mut g, k, P1);
     assert!(asked(&log, "Korvold"), "{}", dump(&log));
-    assert_eq!(g.player(P0).treasures, 0);
+    assert_eq!(g.player(P0).tokens_there().treasures, 0);
 }
 
 // ------------------------------------------------------------------ Kura, the Boundless Sky

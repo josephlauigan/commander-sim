@@ -422,6 +422,7 @@ pub fn lands(g: &mut Game, p: PlayerId, name: &str, n: usize, tapped: bool) -> V
         .map(|_| {
             let c = take(g, p, name);
             let l = g.add_land(p, c, tapped);
+            g.perm_mut(l).sick = false;
             g.lands_in.retain(|e| e.1 != l); // set up as already there
             l
         })

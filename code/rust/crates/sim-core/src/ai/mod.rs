@@ -385,7 +385,7 @@ pub fn cleanup_discard(g: &Game, p: PlayerId, hand: &[CardId]) -> CardId {
     let is_piece = |c: CardId| pieces.iter().any(|x| x.0 == c);
     let mana_perm = |m: PermId| {
         let x = g.perm(m);
-        !x.phased && x.cd.is_some_and(|c| [Tag::Rock, Tag::Dork, Tag::Fastmana].iter().any(|&t| g.db.get(c).tag(t)))
+        !x.phased && x.ability_cd().is_some_and(|c| [Tag::Rock, Tag::Dork, Tag::Fastmana].iter().any(|&t| g.db.get(c).tag(t)))
     };
     let sources =
         pl.lands.iter().filter(|&&l| g.perm(l).on_bf).count() + pl.perms.iter().filter(|&&m| mana_perm(m)).count();

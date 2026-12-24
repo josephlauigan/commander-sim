@@ -107,9 +107,9 @@ fn pilferer_encore_makes_a_hasty_attacker_per_opponent_that_leaves_a_treasure() 
         assert!(!g.perm(t).sick && g.perm(t).data.truthy(DataKey::EotSac));
         assert!(g.perm(t).data.get(DataKey::MustAttack).is_some());
     }
-    let before = g.player(P0).treasures;
+    let before = g.player(P0).tokens_there().treasures;
     zones::die(&mut g, toks[0], "sac").unwrap(); // sacrificed at the end step: its dies trigger
-    assert_eq!(g.player(P0).treasures, before + 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, before + 1);
 }
 
 // ------------------------------------------------------------------ Juri, Master of the Revue
@@ -169,20 +169,20 @@ fn mazirek_counters_on_any_players_sacrifice() {
 fn technomancer_sacrifices_for_treasures_and_reanimates_for_artifacts() {
     let mut g = korvold();
     let big = token(&mut g, P0, 4);
-    let before = g.player(P0).treasures;
+    let before = g.player(P0).tokens_there().treasures;
     let tm = perm(&mut g, P0, "Ruthless Technomancer");
     assert!(!g.perm(big).on_bf, "the 4/4 token goes");
-    assert_eq!(g.player(P0).treasures, before + 4, "Treasures equal to its power");
+    assert_eq!(g.player(P0).tokens_there().treasures, before + 4, "Treasures equal to its power");
     // {2}{B}, sacrifice X artifacts: a creature card with power X or less
     to_gy(&mut g, P0, "Smaug, Wicked Worm");
     lands(&mut g, P0, "Swamp", 3, false);
-    g.player_mut(P0).treasures = 5;
+    g.player_mut(P0).tokens.put("Treasure", 5);
     my_turn(&mut g, P0, Step::Main1);
     let f = g.registry.get(card(&g, "Ruthless Technomancer")).and_then(|i| i.options).unwrap();
     let o = f(&mut g, tm, P0, Some(false)).unwrap().pop().expect("reanimation option");
     assert!(run(&mut g, o, P0));
     assert!(on_bf(&g, P0, "Smaug, Wicked Worm").is_some());
-    assert_eq!(g.player(P0).treasures, 0, "five Treasures for a 5-power creature");
+    assert_eq!(g.player(P0).tokens_there().treasures, 0, "five Treasures for a 5-power creature");
 }
 
 // ------------------------------------------------------------------ Smaug, Wicked Worm
@@ -190,10 +190,10 @@ fn technomancer_sacrifices_for_treasures_and_reanimates_for_artifacts() {
 fn smaug_counts_opposing_artifacts_and_draws_off_treasure_mana() {
     let mut g = korvold();
     perm(&mut g, P1, "Sol Ring");
-    g.player_mut(P2).treasures = 2;
+    g.player_mut(P2).tokens.put("Treasure", 2);
     let s = perm(&mut g, P0, "Smaug, Wicked Worm");
-    assert_eq!(g.player(P0).treasures, 3);
-    assert_eq!(g.player(P0).tapped_treasures, 3, "tapped");
+    assert_eq!(g.player(P0).tokens_there().treasures, 3);
+    assert_eq!(g.player(P0).tokens_there().tapped_treasures, 3, "tapped");
     let c = card(&g, "Pox");
     let (h, l) = (g.player(P0).hand.len(), g.player(P0).life);
     g.cast_treasure = Some((c, 0));
@@ -213,10 +213,10 @@ fn reaver_cleaver_pumps_tramples_and_makes_treasures_per_damage() {
     g.perm_mut(e).attached = Some(m);
     assert_eq!((epow(&g, m), etgh(&g, m)), (4, 4));
     assert!(has_kw(&g, m, "trample"));
-    let before = g.player(P0).treasures;
+    let before = g.player(P0).tokens_there().treasures;
     fire(&mut g, "combat_damage", Fired { attacker: Some(m), defender: Some(P1), dmg: Some(4), ..Default::default() })
         .unwrap();
-    assert_eq!(g.player(P0).treasures, before + 4, "that many Treasures");
+    assert_eq!(g.player(P0).tokens_there().treasures, before + 4, "that many Treasures");
 }
 
 // ------------------------------------------------------------------ Blasphemous Edict

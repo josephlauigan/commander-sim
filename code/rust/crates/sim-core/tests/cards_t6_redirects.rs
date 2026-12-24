@@ -433,7 +433,7 @@ fn sunscour_alternative_cost_exiles_two_white_cards() {
 
 // ======================================================== Gleaming Splendor
 fn treasures(g: &Game, p: PlayerId) -> u32 {
-    g.player(p).treasures as u32
+    g.player(p).tokens_there().treasures as u32
 }
 
 #[test]

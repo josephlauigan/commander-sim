@@ -266,7 +266,7 @@ fn ward_sacrifice_of_two_drain_observers_drains_for_every_death_each_saw() {
 fn ward_person_declining_third_choice_sacrifices_nothing() {
     let mut g = board();
     let e = perm(&mut g, P0, EM);
-    g.player_mut(P1).treasures = 3;
+    g.player_mut(P1).tokens.put("Treasure", 3);
     g.humans.add(
         P1,
         Arc::new(ScriptHuman::from_fn(|r| {
@@ -280,7 +280,7 @@ fn ward_person_declining_third_choice_sacrifices_nothing() {
         })),
     );
     assert!(!ward::pay_ward(&mut g, P1, e).unwrap());
-    assert_eq!(g.player(P1).treasures, 3);
+    assert_eq!(g.player(P1).tokens_there().treasures, 3);
     assert!(g.perm(e).on_bf);
 }
 
@@ -288,10 +288,10 @@ fn ward_person_declining_third_choice_sacrifices_nothing() {
 fn ward_person_with_two_permanents_cannot_partially_pay() {
     let mut g = board();
     let e = perm(&mut g, P0, EM);
-    g.player_mut(P1).treasures = 2;
+    g.player_mut(P1).tokens.put("Treasure", 2);
     person(&mut g, P1, "Treasure");
     assert!(!ward::pay_ward(&mut g, P1, e).unwrap());
-    assert_eq!(g.player(P1).treasures, 2);
+    assert_eq!(g.player(P1).tokens_there().treasures, 2);
 }
 
 #[test]
@@ -299,12 +299,12 @@ fn ward_treasure_sacrifices_add_no_mana() {
     for person_seat in [false, true] {
         let mut g = board();
         let e = perm(&mut g, P0, EM);
-        g.player_mut(P1).treasures = 3;
+        g.player_mut(P1).tokens.put("Treasure", 3);
         if person_seat {
             person(&mut g, P1, "Treasure");
         }
         assert!(ward::pay_ward(&mut g, P1, e).unwrap());
-        assert_eq!(g.player(P1).treasures, 0);
+        assert_eq!(g.player(P1).tokens_there().treasures, 0);
         assert_eq!(g.player(P1).mana.total() + pool_total(&g, P1), 0);
     }
 }
@@ -330,7 +330,7 @@ fn cast_trigger_does_not_untap_a_phased_out_land() {
     // CR 702.26b: phased-out permanents are treated as though they do not exist.
     let mut g = board();
     let land = lands(&mut g, P0, "Wastes", 1, true)[0];
-    g.perm_mut(land).phased = true;
+    sim_core::engine::zones::phase_out(&mut g, &[land]);
     let c = hand(&mut g, P0, &[EM])[0];
     cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.perm(land).tapped, "untap all lands ignores phased-out lands");

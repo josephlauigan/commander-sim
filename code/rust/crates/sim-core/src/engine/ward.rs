@@ -234,13 +234,7 @@ pub enum Fodder {
 }
 
 fn token_count(g: &Game, p: PlayerId, kind: &str) -> u32 {
-    let pl = g.player(p);
-    match kind {
-        "Food" => pl.foods,
-        "Blood" => pl.bloods,
-        "Clue" => pl.clues,
-        _ => pl.treasures,
-    }
+    g.player(p).tokens_there().of(kind)
 }
 
 /// every permanent p can sacrifice to a ward (lands included, a creature land once) and each token it has, one entry each
@@ -320,12 +314,7 @@ fn sacrifice_fodder(g: &mut Game, actor: PlayerId, f: Fodder) -> Res {
     match f {
         Fodder::Token(k) => {
             let pl = g.player_mut(actor);
-            match k {
-                "Food" => pl.foods = pl.foods.saturating_sub(1),
-                "Blood" => pl.bloods = pl.bloods.saturating_sub(1),
-                "Clue" => pl.clues = pl.clues.saturating_sub(1),
-                _ => pl.sac_treasure(),
-            }
+            pl.tokens.sacrifice(k, 1);
             if !g.hooks.is_empty() {
                 crate::engine::hooks::fire_trigger(
                     g,

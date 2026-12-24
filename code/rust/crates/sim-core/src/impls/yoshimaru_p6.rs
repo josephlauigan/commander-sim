@@ -42,7 +42,7 @@ fn candidates(g: &Game, p: PlayerId, src: PermId) -> Vec<Back> {
     let mut v: Vec<Back> =
         g.player(p).perms.iter().copied().filter(|&m| m != src && nonland(g, p, m, src)).map(Back::Perm).collect();
     let pl = g.player(p);
-    for (kind, n) in [("Treasure", pl.treasures), ("Food", pl.foods), ("Clue", pl.clues), ("Blood", pl.bloods)] {
+    for (kind, n) in [("Treasure", pl.tokens_there().treasures), ("Food", pl.tokens_there().foods), ("Clue", pl.tokens_there().clues), ("Blood", pl.tokens_there().bloods)] {
         if n > 0 {
             v.push(Back::Token(kind));
         }
@@ -56,10 +56,10 @@ fn still_there(g: &Game, p: PlayerId, src: PermId, b: Back) -> bool {
         Back::Token(k) => {
             let pl = g.player(p);
             match k {
-                "Treasure" => pl.treasures > 0,
-                "Food" => pl.foods > 0,
-                "Clue" => pl.clues > 0,
-                _ => pl.bloods > 0,
+                "Treasure" => pl.tokens_there().treasures > 0,
+                "Food" => pl.tokens_there().foods > 0,
+                "Clue" => pl.tokens_there().clues > 0,
+                _ => pl.tokens_there().bloods > 0,
             }
         }
     }
@@ -135,12 +135,7 @@ fn kirin_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         }
         Back::Token(k) => {
             let pl = g.player_mut(p);
-            match k {
-                "Treasure" => pl.sac_treasure(),
-                "Food" => pl.foods -= 1,
-                "Clue" => pl.clues -= 1,
-                _ => pl.bloods -= 1,
-            }
+            pl.tokens.sacrifice(k, 1);
             crate::glog!(g, "    Sunpearl Kirin returns a {k} token to its owner's hand: it ceases to exist");
             true
         }

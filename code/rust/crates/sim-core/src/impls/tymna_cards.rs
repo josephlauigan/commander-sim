@@ -1463,7 +1463,7 @@ pub fn kraum_special(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         }
         out.push(Opt {
             utility: 4.5,
-            label: format!("equip {FLAIL} to {}", name_of(g, best)),
+            label: format!("equip {FLAIL} to {}", g.perm(best).name),
             act: Some(Action::Plan { f: flail_equip, arg: e.0 as i64 | ((best.0 as i64) << 32) }),
         });
     }
@@ -1490,7 +1490,8 @@ fn land_pick(g: &Game, p: PlayerId, okn: &[CardId]) -> Option<CardId> {
     max_by(&lands, |c| {
         let cs = cols(c);
         let new = "WUBR".chars().filter(|&ch| cs.contains(ch) && !have.contains(ch)).count() as f64;
-        3.0 * new + cs.len() as f64 - if g.db.get(c).tag(Tag::T) { 1.5 } else { 0.0 }
+        let slow = g.db.get(c).tag(Tag::T) || g.db.get(c).creature; // a creature land is sick: no mana yet
+        3.0 * new + cs.len() as f64 - if slow { 1.5 } else { 0.0 }
     })
 }
 

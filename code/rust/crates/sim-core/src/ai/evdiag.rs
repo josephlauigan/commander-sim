@@ -152,7 +152,7 @@ pub fn terms(g: &Game, p: PlayerId) -> [f64; 9] {
     use super::search::strength_seen;
     use crate::engine::values::{epow, pval};
     let pl = g.player(p);
-    let live = || pl.perms.iter().copied().filter(|&m| !g.perm(m).phased);
+    let live = || g.creature_field(p).copied().filter(|&m| !g.perm(m).phased); // with creature lands, as `search::strength`
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let mut so: Vec<f64> = opps.iter().map(|&q| strength_seen(g, p, q)).collect();
     so.sort_by(|a, b| b.total_cmp(a));
@@ -164,7 +164,7 @@ pub fn terms(g: &Game, p: PlayerId) -> [f64; 9] {
         0.35 * live().filter(|&m| g.is_creature(m)).map(|m| epow(g, m) as f64).sum::<f64>(),
         0.9 * pl.hand.len() as f64,
         0.6 * pl.lands.len() as f64,
-        0.4 * pl.treasures as f64,
+        0.4 * pl.tokens_there().treasures as f64,
         g.settings.search.combo_w * crate::cardcode::combo_progress(g, p),
         opp,
         12.0 * dead,

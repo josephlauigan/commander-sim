@@ -599,21 +599,21 @@ fn pitiless_plunderer_another_owned_creature_including_tokens_makes_one_treasure
     let plunderer = perms_named(&g, P0, "Pitiless Plunderer")[0];
     for is_token in [true, false] {
         let m = if is_token { token(&mut g, P0, 1) } else { perm(&mut g, P0, "Llanowar Elves") };
-        let before = g.player(P0).treasures;
+        let before = g.player(P0).tokens_there().treasures;
         zones::die(&mut g, m, "sac").unwrap();
-        assert_eq!(g.player(P0).treasures, before + 1);
+        assert_eq!(g.player(P0).tokens_there().treasures, before + 1);
     }
-    let before = g.player(P0).treasures;
+    let before = g.player(P0).tokens_there().treasures;
     let theirs = token(&mut g, P1, 1);
     zones::die(&mut g, theirs, "sac").unwrap();
     zones::die(&mut g, plunderer, "sac").unwrap();
-    assert_eq!(g.player(P0).treasures, before, "neither opponent's death nor its own death triggers");
+    assert_eq!(g.player(P0).tokens_there().treasures, before, "neither opponent's death nor its own death triggers");
     let mut g = game();
     perm(&mut g, P0, "Pitiless Plunderer");
     token(&mut g, P0, 1);
     perm(&mut g, P0, "Llanowar Elves");
     sim_core::engine::removal::apply_wipe(&mut g, P2, "destroy", None, &Ctx::default()).unwrap();
-    assert_eq!(g.player(P0).treasures, 2, "Plunderer sees the other creatures dying with it");
+    assert_eq!(g.player(P0).tokens_there().treasures, 2, "Plunderer sees the other creatures dying with it");
 }
 
 #[test]

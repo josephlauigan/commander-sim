@@ -130,10 +130,10 @@ fn gnawbone_copy_makes_treasures() {
     set_lib(&mut g, P0, &[GNAWBONE, "Plains"]);
     assert!(t6_scion::activate(&mut g, s, P0, &[GNAWBONE]).unwrap());
     assert_eq!((g.perm(s).pow, g.perm(s).tgh), (7, 7));
-    let (t0, l1) = (g.player(P0).treasures, g.player(P1).life);
+    let (t0, l1) = (g.player(P0).tokens_there().treasures, g.player(P1).life);
     sim_core::engine::combat::resolve_combat(&mut g, P0, &[s], P1, &[]).unwrap();
     assert_eq!(g.player(P1).life, l1 - 7);
-    assert_eq!(g.player(P0).treasures, t0 + 7);
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 7);
 }
 
 // ------------------------------------------------------------------ AI choices
@@ -239,7 +239,7 @@ fn gnawbone_is_a_fallback_and_korvold_is_never_chosen() {
     let mut g = tbl();
     let s = scion(&mut g, 2);
     set_lib(&mut g, P0, &["Korvold, Fae-Cursed King", "Plains"]);
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     assert!(opts(&mut g, s, Some(false)).is_empty());
 }
 

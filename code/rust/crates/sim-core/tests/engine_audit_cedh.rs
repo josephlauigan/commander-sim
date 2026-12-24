@@ -481,12 +481,12 @@ fn clean_kraum_only_opponents_second_spell_each_turn() {
 fn clean_lotho_counts_both_players_second_but_not_third_spell() {
     let mut g = game();
     perm(&mut g, P, "Lotho, Corrupt Shirriff");
-    assert_eq!(g.player(P).treasures, 0, "no Treasure simply for entering");
+    assert_eq!(g.player(P).tokens_there().treasures, 0, "no Treasure simply for entering");
     for caster in [P, Q] {
-        let before = g.player(P).treasures;
+        let before = g.player(P).tokens_there().treasures;
         for extra in [0, 1, 1] {
             resolve(&mut g, caster, "Lotus Petal");
-            assert_eq!(g.player(P).treasures, before + extra);
+            assert_eq!(g.player(P).tokens_there().treasures, before + extra);
         }
     }
     assert_eq!(g.player(P).life, 38);

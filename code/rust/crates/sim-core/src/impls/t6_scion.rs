@@ -161,7 +161,7 @@ pub fn scion_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
     }
     let pick = if dragon_in_lib(g, p, COPPER).is_some() {
         Some((0, 4.0))
-    } else if dragon_in_lib(g, p, KORVOLD).is_some() && g.player(p).treasures >= 1 {
+    } else if dragon_in_lib(g, p, KORVOLD).is_some() && g.player(p).tokens_there().treasures >= 1 {
         Some((1, 2.0))
     } else {
         None

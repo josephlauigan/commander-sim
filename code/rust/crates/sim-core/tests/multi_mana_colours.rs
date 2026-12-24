@@ -209,7 +209,7 @@ fn faeburrow_elder_and_bloom_tender_make_one_of_each_colour_and_tap_once() {
 fn a_treasure_under_goldspan_dragon_makes_two_of_one_colour() {
     let mut g = five_colours();
     perm(&mut g, P0, "Goldspan Dragon");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     assert!(can_pay(&g, P0, 0, "UU", false));
     assert!(!can_pay(&g, P0, 0, "UR", false), "two mana of any ONE colour");
 }

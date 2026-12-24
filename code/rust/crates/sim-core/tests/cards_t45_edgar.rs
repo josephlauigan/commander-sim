@@ -439,6 +439,6 @@ fn voldaren_estate_colours_only_vampire_spells_and_makes_blood() {
     let o = land_opts(&mut g, l, P0, None);
     let blood = o.iter().find(|x| x.label.contains("Blood token")).expect("{2} with three Vampires").clone();
     assert!(run(&mut g, P0, &blood));
-    assert_eq!(g.player(P0).bloods, 1);
+    assert_eq!(g.player(P0).tokens_there().bloods, 1);
     assert!(g.perm(l).tapped);
 }

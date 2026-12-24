@@ -938,15 +938,12 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     // the sacrificed Treasure can't also pay for the spell (Python pays first and can sacrifice a Treasure it spent,
     // leaving -1 Treasures; a u32 here would wrap to four billion)
     let tre = fod == Some(Fodder::Treasure);
-    let saved = g.player(p).tapped_treasures;
+    let before = g.player(p).tokens;
     if tre {
-        g.player_mut(p).sac_treasure();
+        g.player_mut(p).tokens.sacrifice("Treasure", 1);
     }
     if !can_pay_spell(g, p, c, gn, &pips, false) {
-        if tre {
-            g.player_mut(p).treasures += 1;
-            g.player_mut(p).tapped_treasures = saved;
-        }
+        g.player_mut(p).tokens = before;
         return Ok(false);
     }
     pay_spell(g, p, c, gn, &pips, false)?;

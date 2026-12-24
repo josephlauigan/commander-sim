@@ -1263,7 +1263,7 @@ fn clean_dockside_counts_artifact_lands_and_tokens() {
     zones::add_treasure(&mut g, Q, 1).unwrap();
     perm(&mut g, Q, "Rhystic Study");
     perm(&mut g, P, "Dockside Extortionist");
-    assert_eq!(g.player(P).treasures, 3, "artifact land, Treasure token and enchantment");
+    assert_eq!(g.player(P).tokens_there().treasures, 3, "artifact land, Treasure token and enchantment");
 }
 
 #[test]
@@ -1311,7 +1311,7 @@ fn clean_elesh_norn_doubles_yours_and_stops_theirs() {
     assert_eq!((g.player(P).hand.len(), g.player(Q).hand.len()), (a + 2, b));
     let l = take(&mut g, Q, "Island");
     turn::play_land_card(&mut g, Q, l, "plays").unwrap();
-    assert_eq!(g.player(Q).clues, 0, "a land entering doesn't trigger an opponent's landfall");
+    assert_eq!(g.player(Q).tokens_there().clues, 0, "a land entering doesn't trigger an opponent's landfall");
 }
 
 #[test]
@@ -1647,9 +1647,9 @@ fn clean_parallel_lives_doubles_clues_and_treasures() {
     perm(&mut g, P, "Tireless Tracker");
     let l = take(&mut g, P, "Forest");
     turn::play_land_card(&mut g, P, l, "plays").unwrap();
-    assert_eq!(g.player(P).clues, 2);
+    assert_eq!(g.player(P).tokens_there().clues, 2);
     zones::add_treasure(&mut g, P, 1).unwrap();
-    assert_eq!(g.player(P).treasures, 2);
+    assert_eq!(g.player(P).tokens_there().treasures, 2);
 }
 
 #[test]

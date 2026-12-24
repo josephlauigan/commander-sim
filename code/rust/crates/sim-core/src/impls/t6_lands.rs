@@ -338,7 +338,7 @@ fn minamo(g: &mut Game, l: PermId, p: PlayerId, _post: Option<bool>) -> Res<Vec<
     }
     for m in g.player(p).perms.clone() {
         let x = g.perm(m);
-        if x.on_bf && x.tapped && !x.phased && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Leg)) {
+        if x.on_bf && x.tapped && !x.phased && x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Leg)) {
             let d = perm_untap_gain(g, p, m);
             if d >= 3 && best.as_ref().is_none_or(|b| d > b.1) {
                 best = Some((pack(l.0, m.0 | 1 << 31), d, g.perm(m).name.to_string()));

@@ -60,7 +60,7 @@ fn batched_draws_cross_second_exactly_once_on_ai_and_person_paths() {
                 perm(&mut g, P0, SPLENDOR);
                 resolving_with(&mut g, |g| zones::draw(g, P1, count, false)).unwrap();
                 let want = i32::from(prior < 2 && prior + count >= 2);
-                assert_eq!(g.player(P0).treasures as i32, want, "mode={mode}, prior={prior}, count={count}");
+                assert_eq!(g.player(P0).tokens_there().treasures as i32, want, "mode={mode}, prior={prior}, count={count}");
                 assert_eq!(g.draw_ord, 0);
                 assert!(g.trig_queue.is_empty() && g.stack.is_empty());
             }
@@ -84,7 +84,7 @@ fn each_opponent_has_an_independent_second_draw_in_three_and_four_seats() {
                 Ok(())
             })
             .unwrap();
-            assert_eq!(g.player(P0).treasures as usize, seats - 1, "mode={mode}, seats={seats}");
+            assert_eq!(g.player(P0).tokens_there().treasures as usize, seats - 1, "mode={mode}, seats={seats}");
         }
     }
 }
@@ -101,8 +101,8 @@ fn two_sources_each_trigger_and_exclude_their_own_controller() {
             zones::draw(g, P2, 3, false)
         })
         .unwrap();
-        assert_eq!(g.player(P0).treasures, 2);
-        assert_eq!(g.player(P1).treasures, 2);
+        assert_eq!(g.player(P0).tokens_there().treasures, 2);
+        assert_eq!(g.player(P1).tokens_there().treasures, 2);
     }
 }
 
@@ -113,7 +113,7 @@ fn two_splendors_with_one_controller_create_two_treasures() {
         perm(&mut g, P0, SPLENDOR);
         perm(&mut g, P0, SPLENDOR);
         resolving_with(&mut g, |g| zones::draw(g, P1, 7, false)).unwrap();
-        assert_eq!(g.player(P0).treasures, 2);
+        assert_eq!(g.player(P0).tokens_there().treasures, 2);
     }
 }
 
@@ -127,7 +127,7 @@ fn entry_between_first_and_second_draw_counts_the_earlier_draw() {
             zones::draw(g, P1, 2, false)
         })
         .unwrap();
-        assert_eq!(g.player(P0).treasures, 1);
+        assert_eq!(g.player(P0).tokens_there().treasures, 1);
     }
 }
 
@@ -141,7 +141,7 @@ fn entry_after_second_draw_does_not_trigger_retroactively() {
             zones::draw(g, P1, 1, false)
         })
         .unwrap();
-        assert_eq!(g.player(P0).treasures, 0);
+        assert_eq!(g.player(P0).tokens_there().treasures, 0);
     }
 }
 
@@ -156,9 +156,9 @@ fn first_replaced_draw_of_draw_two_consumes_no_ordinal() {
             g.player_mut(P1).urabrask = Some(g.turn_stamp());
             resolving_with(&mut g, |g| zones::draw(g, P1, 2, false)).unwrap();
             assert_eq!(g.player(P1).draw_n, prior + 1);
-            assert_eq!(g.player(P0).treasures as u32, prior);
+            assert_eq!(g.player(P0).tokens_there().treasures as u32, prior);
             zones::draw(&mut g, P1, 1, false).unwrap();
-            assert_eq!(g.player(P0).treasures, 1);
+            assert_eq!(g.player(P0).tokens_there().treasures, 1);
         }
     }
 }
@@ -173,10 +173,10 @@ fn persistent_replacements_consume_no_draw_ordinals() {
             let replacement = perm(&mut g, P1, name);
             resolving_with(&mut g, |g| zones::draw(g, P1, 2, false)).unwrap();
             assert_eq!(g.player(P1).draw_n, 1, "{name}");
-            assert_eq!(g.player(P0).treasures, 0, "{name}");
+            assert_eq!(g.player(P0).tokens_there().treasures, 0, "{name}");
             zones::leave(&mut g, replacement).unwrap();
             zones::draw(&mut g, P1, 1, false).unwrap();
-            assert_eq!(g.player(P0).treasures, 1, "{name}");
+            assert_eq!(g.player(P0).tokens_there().treasures, 1, "{name}");
         }
     }
 }
@@ -191,7 +191,7 @@ fn stolen_draws_count_for_the_player_who_actually_draws() {
         resolving_with(&mut g, |g| zones::draw(g, P1, 3, false)).unwrap();
         assert_eq!(g.player(P1).draw_n, 1);
         assert_eq!(g.player(P2).draw_n, 3);
-        assert_eq!(g.player(P0).treasures, 1);
+        assert_eq!(g.player(P0).tokens_there().treasures, 1);
     }
 }
 
@@ -203,10 +203,10 @@ fn prohibited_second_draw_is_not_a_draw_event() {
         let narset = perm(&mut g, P2, "Narset, Parter of Veils");
         resolving_with(&mut g, |g| zones::draw(g, P1, 3, false)).unwrap();
         assert_eq!(g.player(P1).draw_n, 1);
-        assert_eq!(g.player(P0).treasures, 0);
+        assert_eq!(g.player(P0).tokens_there().treasures, 0);
         zones::leave(&mut g, narset).unwrap();
         zones::draw(&mut g, P1, 1, false).unwrap();
-        assert_eq!(g.player(P0).treasures, 1);
+        assert_eq!(g.player(P0).tokens_there().treasures, 1);
     }
 }
 
@@ -220,7 +220,7 @@ fn empty_library_never_increments_or_fires_a_draw() {
             resolving_with(&mut g, |g| zones::draw(g, P1, 3, false)).unwrap();
             assert_eq!(g.player(P1).draw_n as usize, cards);
             assert!(g.player(P1).decked);
-            assert_eq!(g.player(P0).treasures as i32, i32::from(cards == 2));
+            assert_eq!(g.player(P0).tokens_there().treasures as i32, i32::from(cards == 2));
         }
     }
 }
@@ -233,18 +233,18 @@ fn ordinals_reset_for_every_player_on_the_next_turn_and_round() {
         for (round, active) in [(1, P1), (1, P2), (2, P1)] {
             g.round = round;
             g.active = Some(active);
-            let before = g.player(P0).treasures;
+            let before = g.player(P0).tokens_there().treasures;
             for p in [P1, P2] {
                 zones::draw(&mut g, p, 1, p == active).unwrap();
                 assert_eq!(g.player(p).draw_n, 1);
             }
-            assert_eq!(g.player(P0).treasures, before);
+            assert_eq!(g.player(P0).tokens_there().treasures, before);
             resolving_with(&mut g, |g| {
                 zones::draw(g, P1, 2, false)?;
                 zones::draw(g, P2, 2, false)
             })
             .unwrap();
-            assert_eq!(g.player(P0).treasures, before + 2);
+            assert_eq!(g.player(P0).tokens_there().treasures, before + 2);
         }
     }
 }
@@ -285,9 +285,9 @@ fn nested_error_restores_context_and_does_not_contaminate_next_trigger() {
     zones::leave(&mut g, src).unwrap();
     perm(&mut g, P0, SPLENDOR);
     zones::draw(&mut g, P1, 1, false).unwrap();
-    assert_eq!(g.player(P0).treasures, 0);
+    assert_eq!(g.player(P0).tokens_there().treasures, 0);
     zones::draw(&mut g, P1, 1, false).unwrap();
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
 }
 
 #[test]
@@ -309,7 +309,7 @@ fn legacy_player_call_reads_current_count_and_restores_context() {
         g.player_mut(P1).draw_n = 2;
         g.draw_ord = 17;
         fire_trigger(&mut g, Event::Draw, Call::Player { p: P1 }).unwrap();
-        assert_eq!(g.player(P0).treasures, 1);
+        assert_eq!(g.player(P0).tokens_there().treasures, 1);
         assert_eq!(g.draw_ord, 17);
     }
 }
@@ -346,7 +346,7 @@ fn ai_activation_options_still_depend_on_live_opponent_count() {
     let opts = splendor_options(&mut g, src, P0, None).unwrap();
     assert_eq!(opts.len(), 1);
     assert!(sim_core::ai::act::perform(&mut g, P0, opts[0].act.as_ref().unwrap()).unwrap());
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
     assert_eq!(g.player(P1).draw_n, 2);
     assert!(splendor_options(&mut g, src, P0, None).unwrap().is_empty());
     assert_eq!(g.draw_ord, 99);
@@ -373,7 +373,7 @@ fn person_activation_can_give_two_opponents_their_second_card() {
     let ability = sim_core::human::abilities::permanent_abilities(&g, P0, src);
     let ability = ability.into_iter().find(|a| a.label.contains("two target players")).unwrap();
     assert_eq!((ability.act)(&mut g, P0, src).unwrap(), None);
-    assert_eq!(g.player(P0).treasures, 2);
+    assert_eq!(g.player(P0).tokens_there().treasures, 2);
     assert_eq!(h.asked().iter().filter(|r| r.prompt.contains("target player")).count(), 2);
 }
 
@@ -385,7 +385,7 @@ fn real_draw_step_then_response_draw_has_one_second_card_trigger() {
         turn::step_start(&mut g, P1).unwrap();
         assert_eq!(g.player(P1).draw_n, 1);
         resolving_with(&mut g, |g| zones::draw(g, P1, 2, false)).unwrap();
-        assert_eq!(g.player(P0).treasures, 1);
+        assert_eq!(g.player(P0).tokens_there().treasures, 1);
     }
 }
 
@@ -398,7 +398,7 @@ fn consecutive_extra_turns_start_a_new_draw_count() {
         perm(&mut g, P0, SPLENDOR);
         turn::step_start(&mut g, P1).unwrap();
         zones::draw(&mut g, P1, 1, false).unwrap();
-        assert_eq!(g.player(P0).treasures, 1);
+        assert_eq!(g.player(P0).tokens_there().treasures, 1);
         turn::end_step(&mut g, P1).unwrap();
         turn::step_start(&mut g, P1).unwrap();
         counts.push(g.player(P1).draw_n);
@@ -437,7 +437,7 @@ fn compiled_draw_trigger_cannot_change_the_original_draw_ordinal() {
             g.humans.add(P1, h);
             zones::draw(&mut g, P1, 1, true).unwrap();
             assert_eq!(g.player(P1).draw_n, prior + 2, "one draw plus Vilis after the self-ping");
-            treasures.push(g.player(P0).treasures);
+            treasures.push(g.player(P0).tokens_there().treasures);
         }
     }
     assert_eq!(treasures, [1; 6], "prior=0,1 on human stack paths: only one card was the second");
@@ -464,7 +464,7 @@ fn ai_compiled_draw_cascade_cannot_change_the_original_draw_ordinal() {
             zones::draw(&mut g, P1, 1, true).unwrap();
             assert_eq!(g.player(P1).draw_n, prior + 2);
             assert_eq!(g.player(P2).draw_n, 1);
-            treasures.push(g.player(P0).treasures);
+            treasures.push(g.player(P0).tokens_there().treasures);
         }
     }
     assert_eq!(treasures, [1; 4], "prior=0,1 on AI no-response and forced-stack paths");
@@ -490,7 +490,7 @@ fn resonator_copy_retains_the_second_draw_ordinal_after_further_draws() {
     stack::queue_triggers(&mut g, ts).unwrap();
     assert!(g.perm(resonator).tapped, "real Resonator paid its tap cost");
     assert!(g.player(P0).lands.iter().all(|&l| g.perm(l).tapped), "real Resonator paid two mana");
-    assert_eq!(g.player(P0).treasures, 2, "copy plus original, both for draw #2");
+    assert_eq!(g.player(P0).tokens_there().treasures, 2, "copy plus original, both for draw #2");
     assert_eq!(g.player(P1).draw_n, 4);
     assert_eq!(g.draw_ord, 0);
     assert!(g.trig_copies.is_empty() && g.stack.is_empty());
@@ -519,7 +519,7 @@ fn drawing_in_response_restores_the_pending_second_draw_context() {
     g.humans.add(P1, responder.clone());
     zones::draw(&mut g, P1, 1, false).unwrap();
     assert_eq!(g.player(P1).draw_n, 5, "the response actually drew three more cards");
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
     assert_eq!(g.draw_ord, 0);
     assert!(responder.told_kind("invalid").is_empty());
 }
@@ -536,6 +536,6 @@ fn copter_loot_still_discards_after_an_actual_second_draw() {
         assert_eq!(g.player(P1).draw_n, 2);
         assert_eq!(g.player(P1).hand.len(), before);
         assert_eq!(g.player(P1).gy.len(), 1);
-        assert_eq!(g.player(P0).treasures, 1);
+        assert_eq!(g.player(P0).tokens_there().treasures, 1);
     }
 }

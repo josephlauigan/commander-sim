@@ -245,7 +245,7 @@ fn foolish_fate_destroys_and_infusion_costs_three_life() {
 fn canyon_crawler_makes_a_food_and_swampcycles() {
     let mut g = game();
     perm(&mut g, P0, "Canyon Crawler");
-    assert_eq!(g.player(P0).foods, 1);
+    assert_eq!(g.player(P0).tokens_there().foods, 1);
     let mut g = game();
     lands(&mut g, P0, "Swamp", 3, false);
     let c = hand(&mut g, P0, &["Canyon Crawler"])[0];
@@ -306,7 +306,7 @@ fn callous_inspector_pings_you_and_leaves_a_clue() {
     let m = perm(&mut g, P0, "Callous Inspector");
     zones::die(&mut g, m, "sba".into()).unwrap();
     assert_eq!(life(&g, P0), 39);
-    assert_eq!(g.player(P0).clues, 1);
+    assert_eq!(g.player(P0).tokens_there().clues, 1);
 }
 
 #[test]
@@ -343,15 +343,15 @@ fn restless_bloodseeker_makes_blood_flips_and_drains() {
     let mut g = game();
     let m = perm(&mut g, P0, "Restless Bloodseeker // Bloodsoaked Reveler");
     turn::end_step(&mut g, P0).unwrap();
-    assert_eq!(g.player(P0).bloods, 0, "no lifegain, no Blood");
+    assert_eq!(g.player(P0).tokens_there().bloods, 0, "no lifegain, no Blood");
     gain(&mut g, P0, 1).unwrap();
     turn::end_step(&mut g, P0).unwrap();
-    assert_eq!(g.player(P0).bloods, 1);
-    g.player_mut(P0).bloods = 2;
+    assert_eq!(g.player(P0).tokens_there().bloods, 1);
+    g.player_mut(P0).tokens.put("Blood", 2);
     let o = perm_opts(&mut g, m, P0, Some(false));
     let flip = o.iter().find(|o| o.label.contains("transform")).expect("transform offered");
     run_plan(&mut g, P0, flip);
-    assert_eq!(g.player(P0).bloods, 0, "two Blood sacrificed");
+    assert_eq!(g.player(P0).tokens_there().bloods, 0, "two Blood sacrificed");
     assert_eq!(values::epow(&g, m), 3, "Bloodsoaked Reveler is 3/3");
     lands(&mut g, P0, "Swamp", 5, false);
     let o = perm_opts(&mut g, m, P0, Some(true));
@@ -710,7 +710,7 @@ fn deadly_dispute_sacrifices_draws_two_and_makes_a_treasure() {
     assert!(!g.perm(f).on_bf);
     assert!(!in_hand(&g, P0, "Deadly Dispute") && in_gy(&g, P0, "Deadly Dispute"));
     assert_eq!(g.player(P0).hand.len(), n - 1 + 2, "drew two");
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
     let _ = c;
 }
 

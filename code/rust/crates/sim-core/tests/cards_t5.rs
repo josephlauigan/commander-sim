@@ -254,7 +254,7 @@ fn karn_and_cursed_totem_shut_off_mana() {
     let mut g = table(&[UR, BR]);
     perm(&mut g, P1, "Sol Ring");
     lands(&mut g, P1, "Island", 1, false);
-    g.player_mut(P1).treasures = 1;
+    g.player_mut(P1).tokens.put("Treasure", 1);
     assert_eq!(total_mana(&g, P1, false), 4);
     perm(&mut g, P0, "Karn, the Great Creator");
     assert_eq!(total_mana(&g, P1, false), 1, "opponents' artifacts (Treasures too) make nothing");

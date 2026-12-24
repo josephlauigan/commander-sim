@@ -300,15 +300,15 @@ fn obedience_makes_opposing_treasures_tapped_until_their_untap_step() {
     lands(&mut g, P1, "Plains", 1, false);
     let before = total_mana(&g, P1, false);
     sim_core::engine::zones::add_treasure(&mut g, P1, 2).unwrap();
-    assert_eq!((g.player(P1).treasures, g.player(P1).tapped_treasures), (2, 2), "enter tapped");
+    assert_eq!((g.player(P1).tokens_there().treasures, g.player(P1).tokens_there().tapped_treasures), (2, 2), "enter tapped");
     assert_eq!(total_mana(&g, P1, false), before, "a tapped Treasure can't be tapped for mana");
     sim_core::engine::zones::add_treasure(&mut g, P0, 1).unwrap();
-    assert_eq!(g.player(P0).tapped_treasures, 0, "its controller's own Treasure is untapped");
+    assert_eq!(g.player(P0).tokens_there().tapped_treasures, 0, "its controller's own Treasure is untapped");
     assert_eq!(total_mana(&g, P0, false), 1);
     // a tapped Treasure can still be sacrificed as a cost; the tapped one goes first
-    g.player_mut(P1).treasures += 1; // a third, untapped
-    g.player_mut(P1).sac_treasure();
-    assert_eq!((g.player(P1).treasures, g.player(P1).tapped_treasures), (2, 1));
+    g.player_mut(P1).tokens.make("Treasure", 1, false); // a third, untapped
+    g.player_mut(P1).tokens.sacrifice("Treasure", 1);
+    assert_eq!((g.player(P1).tokens_there().treasures, g.player(P1).tokens_there().tapped_treasures), (2, 1));
     assert_eq!(g.player(P1).live_treasures(), 1);
 }
 

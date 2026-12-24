@@ -974,7 +974,7 @@ fn a_flashed_in_key_cannot_pay_mana_and_also_be_tapped_for_its_own_cost() {
     assert_eq!(key.len(), 1);
     assert!(g.perm(key[0]).tapped, "the Key was tapped once, as its cost");
     assert_eq!(
-        g.player(P0).treasures,
+        g.player(P0).tokens_there().treasures,
         0,
         "all nine mana were spent: the Key did not pay for itself with its own Urza mana"
     );

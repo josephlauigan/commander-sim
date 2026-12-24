@@ -149,7 +149,7 @@ fn fix_proliferate_adds_the_counters_the_engine_keeps() {
     let w = perm(&mut g, P0, "Narset, Parter of Veils");
     g.perm_mut(w).loyalty = Some(5);
     let v = lands(&mut g, P0, "Vivid Creek", 1, false)[0]; // two charge counters as it enters
-    g.player_mut(P0).incubator = 2;
+    g.player_mut(P0).tokens.put("Incubator", 2);
     g.player_mut(P1).poison = 3;
     let o = token(&mut g, P1, 3);
     g.perm_mut(o).plus = -1;
@@ -157,7 +157,7 @@ fn fix_proliferate_adds_the_counters_the_engine_keeps() {
     assert_eq!(g.perm(m).plus, 2);
     assert_eq!(g.perm(w).loyalty, Some(6));
     assert_eq!(g.perm(v).data.get(DataKey::Charge), Some(&Val::Int(3)));
-    assert_eq!(g.player(P0).incubator, 3);
+    assert_eq!(g.player(P0).tokens_there().incubator, 3);
     assert_eq!(g.player(P1).poison, 4);
     assert_eq!(g.perm(o).plus, -2);
     // no counters, nothing added: your poison and a player with none stay

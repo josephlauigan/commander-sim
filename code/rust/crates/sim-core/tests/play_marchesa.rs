@@ -34,7 +34,7 @@ fn person_deadly_dispute_treasure_drains_with_bats() {
     main(&mut g, P0, vec![act(json!({"do": "cast", "card": 0})), by_text("Treasure")]);
     assert_eq!(g.player(P1).life, life - 2);
     assert_eq!(g.player(P0).life, bats_life);
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
 }
 
 // ------------------------------------------------------------------ Triggers

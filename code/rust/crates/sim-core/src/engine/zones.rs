@@ -13,7 +13,7 @@ use crate::flow::Res;
 use crate::hooks::{Call, Event, Sacrificed, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{CopyExc, DataKey, Game, PermData, PhasedTokens, Val};
+use crate::state::{CopyExc, DataKey, Game, PermData, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -716,6 +716,7 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
         g.player_mut(p).perms.retain(|&x| x != m);
         // (a creature land, a copy of a land, and a creature token land, which is listed in both)
         g.player_mut(p).lands.retain(|&x| x != m);
+        g.player_mut(p).phased_lands.retain(|&x| x != m);
         g.perm_mut(m).on_bf = false;
         g.perm_mut(m).data.remove(DataKey::PhaseInWith);
         if !g.control_links.is_empty() {
@@ -949,13 +950,7 @@ pub fn teferis_protection(g: &mut Game, p: PlayerId) {
     pl.life_locked = true;
     pl.ring_prot = true;
     pl.mana.clear();
-    pl.phased_tokens = PhasedTokens {
-        treasures: pl.treasures,
-        foods: pl.foods,
-        clues: pl.clues,
-        bloods: pl.bloods,
-        incubator: pl.incubator,
-    };
+    pl.tokens.phase_out();
     let all: Vec<PermId> = pl.perms.iter().chain(&pl.lands).copied().collect();
     phase_out(g, &all);
     crate::glog!(
@@ -966,8 +961,8 @@ pub fn teferis_protection(g: &mut Game, p: PlayerId) {
 }
 
 /// These permanents phase out at once (702.26): each with everything attached to it, which phases in again with it
-/// (702.26g); out of combat (506.4). Like any permanent, a phased-out land stays in its list, marked: readers skip it.
-/// Then the effects that lasted "for as long as" one of them was there end.
+/// (702.26g); out of combat (506.4). A phased-out permanent stays in `perms`, marked, and readers skip it; a land leaves
+/// `lands` for `phased_lands`, so no count, cost, static or target there can find it. Then the effects that lasted "for as long as" one of them was there end.
 pub fn phase_out(g: &mut Game, ms: &[PermId]) {
     let mut any = false;
     let mut todo: Vec<(PermId, Option<PlayerId>)> = ms.iter().map(|&m| (m, None)).collect();
@@ -985,14 +980,85 @@ pub fn phase_out(g: &mut Game, ms: &[PermId]) {
         }
         any = true;
         crate::impls::land_auras::out_of_combat(g, m);
+        // (what is attached to an animated land is on the land parked under its creature: it phases out with them)
+        let parked = stands_for(g, m);
+        let host = |a: PermId| g.perm(a).attached.is_some_and(|h| h == m || Some(h) == parked);
         for q in &g.players {
-            todo.extend(q.perms.iter().filter(|&&a| g.perm(a).attached == Some(m)).map(|&a| (a, Some(holder))));
+            todo.extend(q.perms.iter().filter(|&&a| host(a)).map(|&a| (a, Some(holder))));
         }
+    }
+    if any {
+        park_phased_lands(g);
     }
     if any && !g.control_links.is_empty() {
         crate::engine::control::end_links(g);
     }
     g.bf_ver += 1;
+}
+
+/// move every phased-out land from `lands` to `phased_lands`, each with the place it goes back to
+fn park_phased_lands(g: &mut Game) {
+    for i in 0..g.players.len() {
+        let gone: Vec<(usize, PermId)> =
+            g.players[i].lands.iter().copied().enumerate().filter(|&(_, l)| g.perm(l).phased).collect();
+        for &(at, l) in &gone {
+            g.perm_mut(l).data.set(DataKey::LandSlot, Val::Int(at as i64));
+            g.players[i].phased_lands.push(l);
+        }
+        if !gone.is_empty() {
+            let perms = &g.perms;
+            g.players[i].lands.retain(|&l| !perms[l.index()].phased);
+        }
+    }
+}
+
+/// How a sweep takes permanents.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Swept {
+    Destroyed,
+    Exiled,
+    Returned,
+}
+
+/// A sweep whose clause takes an artifact token of mana value 0 (all artifacts, all nonland permanents, everything with
+/// mana value X or less ...) takes q's counted tokens, which are those, with the permanents. Every wipe and single sweep
+/// calls this: they are not in `perms`, so no walk of the permanents finds them. The caller asks first whether q's answer
+/// to the sweep covers them (`removal::reaches_tokens`). Destroyed ones are put into the graveyard (the watchers of that
+/// fire) unless q's artifacts are indestructible; exiled or returned ones only leave, and cease to exist. Returns how
+/// many went.
+pub fn sweep_counter_tokens(g: &mut Game, q: PlayerId, how: Swept) -> Res<u32> {
+    let there = g.player(q).tokens_there();
+    if there.total() == 0 {
+        return Ok(0);
+    }
+    if how == Swept::Destroyed {
+        return if artifacts_indestructible(g, q) { Ok(0) } else { destroy_counter_tokens(g, q) };
+    }
+    if there.incubator > 0 {
+        crate::impls::t0_giada::sleuth_saw_counters_leave(g, q)?; // the Incubator token left with counters on it
+    }
+    let st = g.turn_stamp();
+    let pl = g.player_mut(q);
+    pl.tokens.destroy_all();
+    pl.left_turn = Some(st); // revolt
+    let way = if how == Swept::Exiled { "exiled" } else { "returned" };
+    crate::glog!(g, "      {}'s {} artifact tokens are {way}", g.player(q).name, there.total());
+    Ok(there.total())
+}
+
+/// Darksteel Forge: the artifacts q controls are indestructible, the counted tokens among them (Shadowspear takes that
+/// from an opponent of the player who used it)
+fn artifacts_indestructible(g: &Game, q: PlayerId) -> bool {
+    let forge = |&m: &PermId| {
+        let x = g.perm(m);
+        !x.phased && !x.neutered && x.ability_name(&g.db) == "Darksteel Forge"
+    };
+    g.player(q).perms.iter().any(forge) && !(g.spear == Some(g.turn_stamp()) && g.active != Some(q))
+}
+
+/// what the AI's wipe valuations count q's counted tokens for: each a little less than a small permanent
+pub fn counter_token_value(g: &Game, q: PlayerId) -> f64 {
+    0.8 * f64::from(g.player(q).tokens_there().total())
 }
 
 /// Destroy the counted tokens of q that are there (Treasure, Food, Clue, Blood, the Incubator: artifact tokens of mana
@@ -1029,12 +1095,7 @@ pub fn destroy_counter_tokens(g: &mut Game, q: PlayerId) -> Res<u32> {
     }
     let st = g.turn_stamp();
     let pl = g.player_mut(q);
-    pl.treasures -= there.treasures;
-    pl.foods -= there.foods;
-    pl.clues -= there.clues;
-    pl.bloods -= there.bloods;
-    pl.incubator -= there.incubator;
-    pl.tapped_treasures = pl.tapped_treasures.min(pl.treasures);
+    pl.tokens.destroy_all();
     pl.left_turn = Some(st); // revolt
     Ok(n)
 }
@@ -1951,11 +2012,14 @@ fn place_entry(g: &mut Game, e: &Entry) -> Res {
         g.dsl_on = true;
     }
     if e.land {
-        g.perm_mut(m).sick = false;
+        g.perm_mut(m).sick = g.db.get(cd).creature; // a creature land has not been here since this turn began (302.6)
         g.player_mut(p).lands.push(m);
     } else if g.db.get(cd).land {
         g.land_creatures = true; // a creature land is a land: listed with them, walked by `creature_field`
         g.player_mut(p).lands.push(m);
+        if g.perm(m).token {
+            g.player_mut(p).perms.push(m); // a creature token that is a land is listed in both
+        }
     } else {
         g.player_mut(p).perms.push(m);
     }
@@ -2072,7 +2136,9 @@ pub fn mox_discard(g: &mut Game, p: PlayerId) -> Res<bool> {
 pub fn mox_discard_key(g: &Game, p: PlayerId, c: CardId) -> f64 {
     let t = &g.db.get(c).tags;
     let mine = t.str(Tag::C).unwrap_or("");
-    let mut key = mine.chars().count() as f64 * 2.0 - if t.has(Tag::T) { 1.0 } else { 0.0 };
+    // (a creature land makes no mana the turn it is played, as a tapped one)
+    let slow = t.has(Tag::T) || g.db.get(c).creature;
+    let mut key = mine.chars().count() as f64 * 2.0 - if slow { 1.0 } else { 0.0 };
     if !crate::impls::t6_plans::is_t6(g, p) {
         return key;
     }
@@ -3215,14 +3281,7 @@ pub fn make_artifact_tokens_tapped(g: &mut Game, p: PlayerId, kind: Sym, n: i32,
     let tap_all = repl::enters_tapped(g, p, None);
     for &k in &kinds {
         let pl = g.player_mut(p);
-        match k {
-            "Treasure" => {
-                pl.treasures = pl.treasures.saturating_add(n as u32);
-                pl.tapped_treasures = pl.tapped_treasures.saturating_add((tapped || tap_all) as u32 * n as u32);
-            }
-            "Food" => pl.foods = pl.foods.saturating_add(n as u32),
-            _ => pl.clues = pl.clues.saturating_add(n as u32),
-        }
+        pl.tokens.make(k, n as u32, tapped || tap_all);
     }
     note_tokens(g, p, (n * kinds.len() as i32) as u32);
     if !g.hooks.is_empty() {

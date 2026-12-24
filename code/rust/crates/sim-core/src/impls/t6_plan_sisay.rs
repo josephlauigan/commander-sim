@@ -80,7 +80,7 @@ pub fn fetch(g: &Game, p: PlayerId, power: i32) -> Option<CardId> {
     let mut have_cols = crate::cards::Colors::NONE;
     for &m in &g.player(p).perms {
         let x = g.perm(m);
-        if !x.phased && x.cd.is_some_and(|c| nm(g, c) != SISAY && g.db.get(c).tag(Tag::Leg)) {
+        if !x.phased && x.ability_cd().is_some_and(|c| nm(g, c) != SISAY && g.db.get(c).tag(Tag::Leg)) {
             have_cols = have_cols.union(crate::engine::values::colors_of(g, m));
         }
     }

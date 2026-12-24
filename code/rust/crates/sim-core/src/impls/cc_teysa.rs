@@ -35,7 +35,7 @@ const NOT_READY: fn() -> Ready = || (false, vec![], vec![]);
 fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
     g.player(p).perms.iter().copied().find(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && !x.neutered && x.cd.is_some_and(|c| &*g.db.get(c).name == name)
+        x.on_bf && !x.phased && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == name)
     })
 }
 

@@ -28,9 +28,9 @@ pub const KINDS: [&str; 3] = ["Clue", "Food", "Blood"];
 pub fn count(g: &Game, p: PlayerId, kind: &str) -> u32 {
     let pl = g.player(p);
     match kind {
-        "Clue" => pl.clues,
-        "Food" => pl.foods,
-        "Blood" => pl.bloods,
+        "Clue" => pl.tokens_there().clues,
+        "Food" => pl.tokens_there().foods,
+        "Blood" => pl.tokens_there().bloods,
         _ => 0,
     }
 }
@@ -42,10 +42,10 @@ fn foods_untapped(g: &Game, p: PlayerId) -> u32 {
         .perms
         .iter()
         .filter(|&&m| g.perm(m).on_bf && g.perm(m).ability_name(&g.db) == "The Cabbage Merchant")
-        .map(|&m| g.player(p).foods.saturating_sub(crate::impls::t6_green2::foods_untapped(g, m)))
+        .map(|&m| g.player(p).tokens_there().foods.saturating_sub(crate::impls::t6_green2::foods_untapped(g, m)))
         .max()
         .unwrap_or(0);
-    g.player(p).foods.saturating_sub(tapped)
+    g.player(p).tokens_there().foods.saturating_sub(tapped)
 }
 
 /// the generic mana the activation costs now (Forensic Gadgeteer)
@@ -85,14 +85,7 @@ pub fn use_token(g: &mut Game, p: PlayerId, kind: &str) -> Res<Option<String>> {
         crate::glog!(g, "  {me} discards {} to a Blood token", g.db.get(d).name);
     }
     // sacrificing it is a cost
-    {
-        let pl = g.player_mut(p);
-        match kind {
-            "Clue" => pl.clues -= 1,
-            "Food" => pl.foods -= 1,
-            _ => pl.bloods -= 1,
-        }
-    }
+    g.player_mut(p).tokens.sacrifice(kind, 1);
     crate::glog!(g, "  {me} sacrifices a {kind} token");
     if !g.hooks.is_empty() {
         let what = Sacrificed::Token(match kind {

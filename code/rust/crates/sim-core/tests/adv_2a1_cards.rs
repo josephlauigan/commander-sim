@@ -240,7 +240,7 @@ fn splendor_second_draw_trigger_survives_removal_of_the_enchantment() {
         let f = fixture(&mut g, remove_source);
         let ts = vec![hook(&g, m, Event::Draw, Call::Player { p: P1 }), before(&g, f)];
         queue_triggers(&mut g, ts).unwrap();
-        assert_eq!(g.player(P0).treasures, 1, "stack={stack}");
+        assert_eq!(g.player(P0).tokens_there().treasures, 1, "stack={stack}");
     }
 }
 
@@ -253,7 +253,7 @@ fn splendor_two_draws_in_one_resolution_create_exactly_one_treasure() {
         let c = card(&g, "Island");
         g.player_mut(P1).library = vec![c; 10];
         sim_core::engine::repl::resolving_with(&mut g, |g| draw(g, P1, 2, false)).unwrap();
-        assert_eq!(g.player(P0).treasures, 1, "stack={stack}");
+        assert_eq!(g.player(P0).tokens_there().treasures, 1, "stack={stack}");
     }
 }
 
@@ -419,13 +419,13 @@ fn merchant_damage_sacrifices_the_food_after_the_merchant_left_the_battlefield()
         let merchant = perm(&mut g, P0, "The Cabbage Merchant");
         let a = token(&mut g, P1, 1);
         sim_core::engine::zones::make_artifact_tokens(&mut g, P0, "Food", 1).unwrap();
-        assert_eq!(g.player(P0).foods, 1);
+        assert_eq!(g.player(P0).tokens_there().foods, 1);
         let f = fixture(&mut g, bounce_merchant);
         let t = hook(&g, merchant, Event::CombatDamage, Call::CombatDamage { p: P1, a, d: P0, dmg: 1 });
         let ts = vec![t, before(&g, f)];
         queue_triggers(&mut g, ts).unwrap();
         assert!(!g.perm(merchant).on_bf, "stack={stack}");
-        assert_eq!(g.player(P0).foods, 0, "stack={stack}: the Food was still sacrificed");
+        assert_eq!(g.player(P0).tokens_there().foods, 0, "stack={stack}: the Food was still sacrificed");
     }
 }
 
@@ -492,7 +492,7 @@ fn cabbage_damage_trigger_can_sacrifice_food_created_by_an_earlier_item() {
         let t = hook(&g, merchant, Event::CombatDamage, Call::CombatDamage { p: P1, a, d: P0, dmg: 1 });
         let ts = vec![t, before(&g, f)];
         queue_triggers(&mut g, ts).unwrap();
-        assert_eq!(g.player(P0).foods, 0);
+        assert_eq!(g.player(P0).tokens_there().foods, 0);
         assert!(g.probe_audit.as_ref().unwrap().stack_dropped.is_empty());
     }
 }

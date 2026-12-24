@@ -231,7 +231,7 @@ fn breaker_table() -> (Game, PermId) {
     lands(&mut g, P0, "Mountain", 3, false);
     let b = perm(&mut g, P0, mg::FACE_BREAKER);
     ready(&mut g, b);
-    g.player_mut(P0).treasures = 2;
+    g.player_mut(P0).tokens.put("Treasure", 2);
     g.player_mut(P0).hand.clear();
     g.player_mut(P0).lands_played = 0;
     (g, b)
@@ -245,11 +245,11 @@ fn face_breaker_exiles_the_top_card_playable_this_turn() {
     let o = opts(&mut g, b, Some(false));
     assert!(!o.is_empty(), "a land with the land drop open is worth a Treasure");
     assert!(run(&mut g, &o[0]));
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
     assert_eq!(g.player(P0).library.len(), 19);
     assert!(g.player(P0).hand.contains(&mtn) && g.player(P0).impulse.contains(&mtn), "playable this turn");
     // no Treasure, no ability
-    g.player_mut(P0).treasures = 0;
+    g.player_mut(P0).tokens.put("Treasure", 0);
     assert!(opts(&mut g, b, Some(false)).is_empty());
     // a library of expensive spells and no mana to spare: not worth it
     let (mut g, b) = breaker_table();
@@ -265,14 +265,14 @@ fn face_breaker_a_person_and_marvin() {
     person(&mut g, vec![]);
     let top = *g.player(P0).library.last().unwrap();
     assert!(use_ability(&mut g, b, "sacrifice a Treasure").is_none());
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
     assert!(g.player(P0).impulse.contains(&top));
     let (mut g, _b) = breaker_table();
     let marvin = perm(&mut g, P0, MARVIN);
     person(&mut g, vec![]);
     let top = *g.player(P0).library.last().unwrap();
     assert!(use_ability(&mut g, marvin, "Marvin copies Professional Face-Breaker").is_none());
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
     assert!(g.player(P0).impulse.contains(&top));
     // the AI's Marvin
     let (mut g, _b) = breaker_table();
@@ -283,7 +283,7 @@ fn face_breaker_a_person_and_marvin() {
     let o = opts(&mut g, marvin, Some(false));
     let o = o.iter().find(|x| x.label.contains("Face-Breaker")).expect("Marvin offers it");
     assert!(run(&mut g, o));
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
 }
 
 // ======================================================== Tinybones, Trinket Thief
@@ -676,8 +676,8 @@ fn rich(donor: &str) -> (Game, PermId, PermId) {
         lands(&mut g, P0, l, 3, true);
     }
     pool(&mut g, P0, &[('W', 6), ('U', 6), ('B', 6), ('R', 6), ('G', 6), ('C', 8)]);
-    g.player_mut(P0).treasures = 6;
-    g.player_mut(P0).foods = 2;
+    g.player_mut(P0).tokens.put("Treasure", 6);
+    g.player_mut(P0).tokens.put("Food", 2);
     g.player_mut(P0).life = 30;
     for _ in 0..2 {
         let _ = perm(&mut g, P0, "Llanowar Elves");

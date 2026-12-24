@@ -79,11 +79,11 @@ fn a_song_on_a_creature_is_no_landfall() {
     let mut g = game();
     perm(&mut g, P1, "Tireless Tracker");
     let t = perm(&mut g, P1, ANGEL);
-    let n = g.player(P1).clues;
+    let n = g.player(P1).tokens_there().clues;
     aura_on(&mut g, SONG, t);
     check_state(&mut g).unwrap();
     stack::settle_stack(&mut g).unwrap();
-    assert_eq!(g.player(P1).clues, n, "nothing investigated");
+    assert_eq!(g.player(P1).tokens_there().clues, n, "nothing investigated");
 }
 
 /// a creature that is no creature now is paired with nothing (702.95e), and is not paired again when it is one
@@ -460,7 +460,7 @@ fn a_person_pays_ward_from_the_battlefield() {
         move |g: &mut Game, _: PermId| {
             let a = perm(g, P0, name);
             let c = g.perm(a).card();
-            g.player_mut(P0).treasures = 4;
+            g.player_mut(P0).tokens.put("Treasure", 4);
             let f = g.registry.get(c).and_then(|i| i.attack).unwrap();
             f(g, a, P0, &[a], P1).unwrap();
         }
@@ -528,7 +528,7 @@ fn the_ai_pays_ward_or_the_effect_fails() {
             let c = g.perm(a).card();
             if name.starts_with("Smaug") {
                 // one Treasure: 1 damage, and not enough to pay the ward with
-                g.player_mut(P0).treasures = 1;
+                g.player_mut(P0).tokens.put("Treasure", 1);
                 g.perm_mut(t).tgh = 1;
             }
             let f = g.registry.get(c).and_then(|i| i.attack).unwrap();
@@ -626,7 +626,7 @@ fn culling_ritual_counts_what_it_destroys() {
         let t = token(&mut g, P2, 5);
         let big = perm(&mut g, P1, ANGEL);
         let land = lands(&mut g, P1, "Forest", 1, false)[0];
-        g.player_mut(P2).treasures = 2;
+        g.player_mut(P2).tokens.put("Treasure", 2);
         let h = human.then(|| person(&mut g, P0, &[("Culling Ritual: add", "1 {B}")]));
         let c = hand(&mut g, P0, &[RITUAL])[0];
         let resolve = g.registry.get(c).and_then(|i| i.resolve);
@@ -637,7 +637,7 @@ fn culling_ritual_counts_what_it_destroys() {
         for m in [elf, ring, t] {
             assert!(!g.perm(m).on_bf, "human {human}: {}", g.perm(m).name);
         }
-        assert!(g.perm(big).on_bf && g.perm(land).on_bf && g.player(P2).treasures == 0);
+        assert!(g.perm(big).on_bf && g.perm(land).on_bf && g.player(P2).tokens_there().treasures == 0);
         assert_eq!(g.player(P0).mana.total(), 5, "human {human}: elf, ring, token, two Treasures");
         if let Some(h) = h {
             assert!(h.asked().iter().any(|r| r.prompt.starts_with("Culling Ritual: add") && r.choices.len() == 6));

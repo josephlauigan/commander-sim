@@ -554,7 +554,7 @@ fn emry_costs_less_with_artifacts_and_casts_from_the_graveyard() {
     let mut g = table(&["alela", "cloud"]);
     let emry = card(&g, "Emry, Lurker of the Loch");
     perm(&mut g, P0, "Mind Stone");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     assert_eq!(sim_core::cardcode::self_cost(&g, P0, emry), -2);
     let e = perm(&mut g, P0, "Emry, Lurker of the Loch");
     lands(&mut g, P0, "Plains", 2, false);

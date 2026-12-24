@@ -177,7 +177,7 @@ fn staff_with_rings_no_copies_neither() {
 #[test]
 fn a_person_cracks_a_clue() {
     let mut g = table(&["karn", "cloud"]);
-    g.player_mut(P0).clues = 2;
+    g.player_mut(P0).tokens.put("Clue", 2);
     let hand0 = g.player(P0).hand.len();
     // the refusals
     assert_eq!(token(&mut g, P0, "Clue").unwrap().contains("Can't activate a Clue token"), true);
@@ -185,7 +185,7 @@ fn a_person_cracks_a_clue() {
     pool(&mut g, P0, &[('C', 3)]);
     let h = smart(&mut g, P0, vec![], |_| None);
     assert_eq!(token(&mut g, P0, "Clue"), None);
-    assert_eq!((g.player(P0).clues, g.player(P0).hand.len(), pool_total(&g, P0)), (1, hand0 + 1, 1));
+    assert_eq!((g.player(P0).tokens_there().clues, g.player(P0).hand.len(), pool_total(&g, P0)), (1, hand0 + 1, 1));
     assert!(asked(&h).is_empty());
     assert!(token(&mut g, P0, "Clue").is_some(), "{{2}} again: only {{1}} left");
 }
@@ -193,13 +193,13 @@ fn a_person_cracks_a_clue() {
 #[test]
 fn a_person_eats_a_food() {
     let mut g = table(&["karn", "cloud"]);
-    g.player_mut(P0).foods = 1;
+    g.player_mut(P0).tokens.put("Food", 1);
     let life = g.player(P0).life;
     assert!(token(&mut g, P0, "Food").unwrap().contains("Can't activate a Food token"));
     pool(&mut g, P0, &[('C', 2)]);
     smart(&mut g, P0, vec![], |_| None);
     assert_eq!(token(&mut g, P0, "Food"), None);
-    assert_eq!((g.player(P0).foods, g.player(P0).life, pool_total(&g, P0)), (0, life + 3, 0));
+    assert_eq!((g.player(P0).tokens_there().foods, g.player(P0).life, pool_total(&g, P0)), (0, life + 3, 0));
 }
 
 #[test]
@@ -207,7 +207,7 @@ fn sacrificing_a_token_is_a_cost_and_fires_sacrifice_triggers() {
     // Trail of Crumbs: whenever you sacrifice a Food, you may pay {1}: look at the top two cards
     let mut g = table(&["karn", "cloud"]);
     perm(&mut g, P0, "Trail of Crumbs");
-    g.player_mut(P0).foods = 1;
+    g.player_mut(P0).tokens.put("Food", 1);
     pool(&mut g, P0, &[('C', 3)]);
     let h = smart(&mut g, P0, vec![], |_| None);
     assert_eq!(token(&mut g, P0, "Food"), None);
@@ -217,7 +217,7 @@ fn sacrificing_a_token_is_a_cost_and_fires_sacrifice_triggers() {
 #[test]
 fn a_person_uses_a_blood_token_and_chooses_the_discard() {
     let mut g = table(&["karn", "cloud"]);
-    g.player_mut(P0).bloods = 1;
+    g.player_mut(P0).tokens.put("Blood", 1);
     g.player_mut(P0).hand.clear();
     pool(&mut g, P0, &[('C', 1)]);
     assert!(token(&mut g, P0, "Blood").unwrap().contains("no card in hand"));
@@ -230,7 +230,7 @@ fn a_person_uses_a_blood_token_and_chooses_the_discard() {
     let hand = g.player(P0).hand.iter().map(|&c| g.db.get(c).name.to_string()).collect::<Vec<_>>();
     assert!(hand.contains(&"Island".to_string()) && !hand.contains(&"Sol Ring".to_string()), "{hand:?}");
     assert_eq!(
-        (g.player(P0).bloods, hand.len(), pool_total(&g, P0)),
+        (g.player(P0).tokens_there().bloods, hand.len(), pool_total(&g, P0)),
         (0, 2, 1),
         "discarded one, drew one; {{1}} left of 2"
     );
@@ -240,18 +240,18 @@ fn a_person_uses_a_blood_token_and_chooses_the_discard() {
 #[test]
 fn a_blood_token_needs_mana() {
     let mut g = table(&["karn", "cloud"]);
-    g.player_mut(P0).bloods = 1;
+    g.player_mut(P0).tokens.put("Blood", 1);
     hand(&mut g, P0, &["Island"]);
     let why = token(&mut g, P0, "Blood").unwrap();
     assert!(why.contains("Can't activate a Blood token"), "{why}");
-    assert_eq!(g.player(P0).bloods, 1);
+    assert_eq!(g.player(P0).tokens_there().bloods, 1);
 }
 
 #[test]
 fn rings_copies_a_clue_activation() {
     let mut g = table(&["karn", "cloud"]);
     perm(&mut g, P0, RINGS);
-    g.player_mut(P0).clues = 1;
+    g.player_mut(P0).tokens.put("Clue", 1);
     pool(&mut g, P0, &[('C', 4)]);
     let hand0 = g.player(P0).hand.len();
     let h = smart(&mut g, P0, vec![], |_| None);
@@ -265,7 +265,7 @@ fn rings_copies_a_clue_activation() {
 #[test]
 fn the_text_client_and_the_view_know_the_tokens() {
     let mut g = table(&["karn", "cloud"]);
-    g.player_mut(P0).clues = 2;
+    g.player_mut(P0).tokens.put("Clue", 2);
     assert_eq!(sim_core::human::tokens::count(&g, P0, "Clue"), 2);
     assert_eq!(sim_core::human::tokens::count(&g, P0, "Food"), 0);
 }

@@ -17,8 +17,8 @@ use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
-use crate::engine::values::{card_name, colors_of, epow, indestructible, ptypes, pval, untargetable};
-use crate::engine::zones::{Enter, Tokens, die, enter, exile_perm, make_tokens, max_by};
+use crate::engine::values::{colors_of, epow, indestructible, ptypes, pval, untargetable};
+use crate::engine::zones::{Enter, Tokens, die, enter, exile_perm, make_tokens, max_by, Swept, counter_token_value, sweep_counter_tokens};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -35,7 +35,7 @@ fn live(g: &Game, m: PermId) -> bool {
 }
 
 fn name_of(g: &Game, m: PermId) -> &str {
-    card_name(g, m).unwrap_or("token")
+    g.perm(m).cd.map_or("token", |c| &g.db.get(c).name)
 }
 
 fn ability(utility: f64, label: &str, src: PermId, f: crate::hooks::AbilityFn, arg: i64) -> Opt {
@@ -105,6 +105,11 @@ impl Wipe {
         }
     }
 
+    /// does it take an artifact token of mana value 0 (the counted tokens, which are not in `perms`)?
+    fn takes_counted_tokens(self) -> bool {
+        matches!(self, Wipe::Disk | Wipe::Stone | Wipe::Bomb(0))
+    }
+
     /// destroy (indestructible survives) or sacrifice (nothing survives)
     fn sacrifices(self) -> bool {
         self == Wipe::Dust
@@ -128,6 +133,11 @@ pub fn eval(g: &Game, p: PlayerId, w: Wipe, skip: Option<PermId>) -> (f64, f64) 
             ml += if g.perm(m).is_cmd { v + 2.0 } else { v };
         } else {
             ol += v;
+        }
+    }
+    if w.takes_counted_tokens() {
+        for q in g.players.iter().filter(|q| q.alive) {
+            *(if q.id == p { &mut ml } else { &mut ol }) += counter_token_value(g, q.id);
         }
     }
     (ol, ml)
@@ -159,6 +169,11 @@ pub fn run(g: &mut Game, p: PlayerId, w: Wipe, skip: Option<PermId>) -> Res {
 fn run_inner(g: &mut Game, _p: PlayerId, w: Wipe, skip: Option<PermId>) -> Res {
     let doomed: Vec<PermId> =
         all_perms(g).into_iter().map(|x| x.1).filter(|&m| Some(m) != skip && w.hits(g, m)).collect();
+    if w.takes_counted_tokens() {
+        for q in g.players.iter().filter(|q| q.alive).map(|q| q.id).collect::<Vec<_>>() {
+            sweep_counter_tokens(g, q, Swept::Destroyed)?;
+        }
+    }
     for m in doomed {
         if g.over {
             break;
@@ -899,6 +914,11 @@ fn hellkite_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(i32, f64, f64)> 
                 ol += worth(g, m);
             }
         }
+        if x == 0 {
+            for &q in &hit {
+                *(if q == p { &mut ml } else { &mut ol }) += counter_token_value(g, q);
+            }
+        }
         if ol > 0.0 && (ol - 1.2 * ml) > best.map_or(0.0, |b| b.1 - 1.2 * b.2) {
             best = Some((x, ol, ml));
         }
@@ -993,6 +1013,11 @@ pub(crate) fn hellkite_go(g: &mut Game, src: PermId, p: PlayerId, x: i64) -> Res
         let doomed: Vec<PermId> =
             all_perms(g).into_iter().filter(|&(q, m)| hit.contains(&q) && mv(g, m) == x as i32).map(|y| y.1).collect();
         let mut r = Ok(());
+        if x == 0 {
+            for &q in &hit {
+                r = r.and(sweep_counter_tokens(g, q, Swept::Destroyed).map(|_| ()));
+            }
+        }
         for m in doomed {
             if live(g, m) {
                 r = r.and(die(g, m, "destroy"));

@@ -219,10 +219,10 @@ fn aura_shards_five_creatures_five_triggers() {
 fn aura_shards_cannot_hit_an_opposing_treasure() {
     let mut g = tbl();
     perm(&mut g, P0, "Aura Shards");
-    g.player_mut(P1).treasures = 2;
+    g.player_mut(P1).tokens.put("Treasure", 2);
     perm(&mut g, P0, WATCHER);
     settle(&mut g);
-    assert_eq!(g.player(P1).treasures, 2, "the Treasures are untouched");
+    assert_eq!(g.player(P1).tokens_there().treasures, 2, "the Treasures are untouched");
 }
 
 /// Practice mode asks for each trigger: three creatures entering, three questions (here the person says no to each)

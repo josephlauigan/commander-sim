@@ -161,7 +161,7 @@ fn effects<const N: usize>(g: &Game, sentinels: [PermId; N]) -> Vec<i64> {
             p.gy.len() as i64,
             p.exile.len() as i64,
             p.energy as i64,
-            p.treasures as i64,
+            p.tokens_there().treasures as i64,
         ]);
         let ms: Vec<_> = p.perms.iter().chain(p.lands.iter()).copied().filter(|m| !sentinels.contains(m)).collect();
         out.extend([
@@ -413,7 +413,7 @@ fn double_modes(
     battle: bool,
 ) -> Vec<DoubleOutcome> {
     let cd = card(template, name);
-    (0..9)
+    (0..12)
         .map(|mode| {
             let mut g = template.clone();
             if mode > 0 {
@@ -426,6 +426,10 @@ fn double_modes(
                     6 => (2, true),
                     7 => (3, false),
                     8 => (3, true),
+                    // the same bodies as modes 2, 5 and 7, with their abilities on and their card code not listening
+                    9 => (0, false),
+                    10 => (2, false),
+                    11 => (3, false),
                     _ => unreachable!(),
                 };
                 let m = sentinels[i];
@@ -433,7 +437,9 @@ fn double_modes(
                 g.perm_mut(m).on_bf = true;
                 g.perm_mut(m).neutered = inert;
                 g.player_mut(p).perms.push(m);
-                g.hooks.push(m);
+                if mode < 9 {
+                    g.hooks.push(m);
+                }
             }
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 if let Some(entrant) = observer {
@@ -587,7 +593,14 @@ fn every_enters_trigger_has_exactly_one_additional_instance_per_doubler() {
                 let applicable = d != "Panharmonicon" || case.map_or_else(|| pan_type(v), |c| c != "land");
                 let changed = runs[live].state != runs[inert].state;
                 if !applicable || !trig {
-                    if changed {
+                    // (the AI rates a body that lost its abilities below a live one, so those two runs may differ in a
+                    // choice alone: a copy is a difference from the same body whose ability is not listening, too)
+                    let deaf = match live {
+                        2 => 9,
+                        5 => 10,
+                        _ => 11,
+                    };
+                    if changed && runs[live].state != runs[deaf].state {
                         failures.push(format!("{d} copies SETUP/ineligible entry"));
                     }
                 } else if exercised {

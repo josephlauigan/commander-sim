@@ -237,7 +237,7 @@ fn breya_is_not_offered_with_nothing_to_gain_and_never_sacrifices_treasure_count
     g.player_mut(P0).life = 3;
     g.player_mut(P1).life = 3;
     assert!(options(&mut g, b, P0, Some(false)).is_empty(), "two artifacts needed: Treasures are not permanents");
-    assert_eq!(g.player(P0).treasures, 3);
+    assert_eq!(g.player(P0).tokens_there().treasures, 3);
 }
 
 // ======================================================== Gold-Forged Thopteryx

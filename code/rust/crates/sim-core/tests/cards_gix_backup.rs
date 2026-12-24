@@ -915,7 +915,7 @@ fn liliana_of_the_veil_minus_six_the_ai_ultimate_is_unchanged() {
     perm(&mut g, P1, "Sol Ring");
     perm(&mut g, P2, "Llanowar Elves");
     lands(&mut g, P1, "Swamp", 3, false);
-    g.player_mut(P1).treasures = 2;
+    g.player_mut(P1).tokens.put("Treasure", 2);
     g.log = Some(vec![]);
     let mut a = g.clone();
     let mut b = g.clone();
@@ -944,7 +944,7 @@ fn liliana_of_the_veil_minus_six_the_ai_ultimate_is_unchanged() {
     for m in g.player(q).perms.iter().chain(g.player(q).lands.iter()) {
         assert_eq!(a.perm(*m).on_bf, !lost_perms.contains(m), "{:?}: {:?}", g.perm(*m).name, a.log);
     }
-    assert_eq!(a.player(q).treasures, 2 - lost_tokens);
+    assert_eq!(a.player(q).tokens_there().treasures, 2 - lost_tokens);
     assert!(a.log.as_ref().unwrap().iter().any(|l| l.contains("sacrifices pile")), "{:?}", a.log);
     assert_eq!(a.player(P2).perms.len(), g.player(P2).perms.len(), "the other opponent is untouched");
     assert_eq!(a.rng.random(), g.clone().rng.random(), "no random number drawn");

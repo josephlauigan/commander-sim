@@ -315,7 +315,7 @@ fn witch_plan(g: &Game, p: PlayerId) -> Option<(CardId, f64)> {
     // Gix's ability, not affordable now, is with the {B}{B}{B}: the cards that stay are what it discards
     let gix = g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && x.owner == p && x.cd.is_some_and(|c| &*g.db.get(c).name == GIX)
+        x.on_bf && !x.phased && x.owner == p && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == GIX)
     });
     if gix && !can_pay(g, p, 4, "BBB", false) && now + 2 >= 7 {
         let junk = gix_discards(g, p);

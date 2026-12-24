@@ -436,7 +436,7 @@ pub fn strength_seen(g: &Game, viewer: PlayerId, q: PlayerId) -> f64 {
         + 0.35 * power
         + 0.9 * pl.hand.len() as f64
         + 0.6 * pl.lands.len() as f64
-        + 0.4 * pl.treasures as f64
+        + 0.4 * pl.tokens_there().treasures as f64
         + g.settings.search.combo_w * crate::cardcode::combo_progress_seen(g, viewer, q)
 }
 

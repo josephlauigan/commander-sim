@@ -31,7 +31,7 @@ fn v1_treasure_food_clue_become_sick_red_flying_dragons() {
     for kind in ["Treasure", "Food", "Clue"] {
         zones::make_artifact_tokens(&mut g, P0, kind, 1).unwrap();
     }
-    assert_eq!((g.player(P0).treasures, g.player(P0).foods, g.player(P0).clues), (0, 0, 0));
+    assert_eq!((g.player(P0).tokens_there().treasures, g.player(P0).tokens_there().foods, g.player(P0).tokens_there().clues), (0, 0, 0));
     assert_eq!(dragons(&g).len(), 3);
     for m in dragons(&g) {
         let x = g.perm(m);
@@ -55,10 +55,10 @@ fn v3_only_the_controllers_creation_is_replaced() {
     let mut g = tbl();
     perm(&mut g, P1, VISITOR);
     zones::add_treasure(&mut g, P0, 1).unwrap();
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
     perm(&mut g, P0, VISITOR);
     zones::add_treasure(&mut g, P2, 1).unwrap();
-    assert_eq!(g.player(P2).treasures, 1);
+    assert_eq!(g.player(P2).tokens_there().treasures, 1);
 }
 #[test]
 fn v4_neutered_and_phased_visitors_do_not_replace() {
@@ -69,7 +69,7 @@ fn v4_neutered_and_phased_visitors_do_not_replace() {
     g.perm_mut(v).neutered = false;
     g.perm_mut(v).phased = true;
     zones::add_treasure(&mut g, P0, 1).unwrap();
-    assert_eq!(g.player(P0).treasures, 2);
+    assert_eq!(g.player(P0).tokens_there().treasures, 2);
     assert!(dragons(&g).is_empty());
 }
 #[test]
@@ -139,12 +139,12 @@ fn v11_tyrant_stealing_is_not_creation() {
     perm(&mut g, P0, VISITOR);
     let t = perm(&mut g, P0, "Hellkite Tyrant");
     zones::add_treasure(&mut g, P0, 4).unwrap();
-    assert_eq!(g.player(P0).treasures, 0);
-    g.player_mut(P1).treasures = 3;
+    assert_eq!(g.player(P0).tokens_there().treasures, 0);
+    g.player_mut(P1).tokens.put("Treasure", 3);
     // Exercise the real combat path: Tyrant's artifact theft is inline there, not a CombatDamage hook.
     sim_core::engine::combat::resolve_combat(&mut g, P0, &[t], P1, &[t]).unwrap();
-    assert_eq!(g.player(P0).treasures, 3);
-    assert_eq!(g.player(P1).treasures, 0);
+    assert_eq!(g.player(P0).tokens_there().treasures, 3);
+    assert_eq!(g.player(P1).tokens_there().treasures, 0);
 }
 #[test]
 fn v12_smaug_noncombat_damage_creates_dragons_and_terror_is_bounded() {
@@ -154,7 +154,7 @@ fn v12_smaug_noncombat_damage_creates_dragons_and_terror_is_bounded() {
     perm(&mut g, P0, VISITOR);
     sim_core::human::choices::apply_damage(&mut g, P1, sim_core::human::Target::Perm(s), 3, "probe", "burn").unwrap();
     assert_eq!(dragons(&g).len(), 3);
-    assert_eq!(g.player(P0).treasures, 0);
+    assert_eq!(g.player(P0).tokens_there().treasures, 0);
     perm(&mut g, P0, "Terror of the Peaks");
     sim_core::human::choices::apply_damage(&mut g, P1, sim_core::human::Target::Perm(s), 24, "probe", "burn").unwrap();
     assert!(
@@ -221,7 +221,7 @@ fn prerequisite_smaug_makes_treasures_without_visitor() {
     let mut g = tbl();
     let s = perm(&mut g, P0, "Smaug the Impenetrable");
     sim_core::human::choices::apply_damage(&mut g, P1, sim_core::human::Target::Perm(s), 3, "probe", "burn").unwrap();
-    assert_eq!(g.player(P0).treasures, 3);
+    assert_eq!(g.player(P0).tokens_there().treasures, 3);
 }
 
 #[test]

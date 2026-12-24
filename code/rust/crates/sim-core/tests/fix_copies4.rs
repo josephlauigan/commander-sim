@@ -295,7 +295,7 @@ fn a_persons_vraska_pays_ward() {
     let t = perm(&mut g, P1, WARDED);
     let h = use_ability(&mut g, "Vraska, Betrayal's Sting", &[("which creature becomes", WARDED), ("Vraska", "-2")]);
     assert!(h.asked().iter().any(|r| r.prompt.contains("which creature becomes")), "{:?}", asked(&h));
-    assert!(g.perm(t).on_bf && g.player(P1).treasures == 0, "no mana for ward {{2}}");
+    assert!(g.perm(t).on_bf && g.player(P1).tokens_there().treasures == 0, "no mana for ward {{2}}");
 }
 
 #[test]
@@ -310,7 +310,7 @@ fn the_ais_vraska_pays_ward() {
     let x = o.iter().find(|x| x.label.contains("-2")).unwrap_or_else(|| panic!("{}", o.len()));
     sim_core::ai::act::perform(&mut g, P0, x.act.as_ref().unwrap()).unwrap();
     stack::settle_stack(&mut g).unwrap();
-    assert!(g.perm(t).on_bf && g.player(P1).treasures == 0, "no mana for ward {{2}}");
+    assert!(g.perm(t).on_bf && g.player(P1).tokens_there().treasures == 0, "no mana for ward {{2}}");
 }
 
 #[test]

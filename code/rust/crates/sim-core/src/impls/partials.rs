@@ -328,7 +328,11 @@ fn druid3_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let lands = g.player(p).lands.clone();
     let l = first_min(&lands, |l| {
         let d = g.db.get(g.perm(l).card());
-        (d.tags.str(Tag::C).map_or(0, |s| s.chars().count()), !matches!(&*d.name, "Forest" | "Island"))
+        (
+            crate::impls::lands::animate_rank(g, l),
+            d.tags.str(Tag::C).map_or(0, |s| s.chars().count()),
+            !matches!(&*d.name, "Forest" | "Island"),
+        )
     })
     .unwrap();
     let n = g.player(p).lands.len() as i32;
@@ -835,7 +839,7 @@ fn pia_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
     if g.perm(src).owner != p || post != Some(false) || !can_pay(g, p, 1, "", false) {
         return Ok(vec![]);
     }
-    if pia_arts(g, p).is_empty() && g.player(p).treasures < 1 {
+    if pia_arts(g, p).is_empty() && g.player(p).tokens_there().treasures < 1 {
         return Ok(vec![]);
     }
     let ready: i32 = g
@@ -861,8 +865,8 @@ fn pia_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     pay(g, p, 1, "", false)?;
     if let Some(&a) = arts.first().filter(|&&a| on(g, p, a)) {
         die(g, a, "sac")?;
-    } else if g.player(p).treasures > 0 {
-        g.player_mut(p).treasures -= 1;
+    } else if g.player(p).tokens_there().treasures > 0 {
+        g.player_mut(p).tokens.sacrifice("Treasure", 1);
     } else {
         return Ok(false);
     }
@@ -1275,7 +1279,7 @@ fn sunfall(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         }
     }
     if n > 0 {
-        g.player_mut(p).incubator += n;
+        g.player_mut(p).tokens.incubate(n);
         crate::glog!(g, "    {} incubates {}", pname(g, p), n);
     }
     Ok("gy")
@@ -1284,7 +1288,7 @@ fn sunfall(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// partials.incubator_options: {2}: the Incubator transforms into an X/X Phyrexian artifact creature (the
 /// coordinator wires it into `cardcode::pool_card_options`)
 pub fn incubator_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    let n = g.player(p).incubator;
+    let n = g.player(p).tokens_there().incubator;
     if n == 0 || !can_pay(g, p, 2, "", false) {
         return Ok(vec![]);
     }
@@ -1296,12 +1300,12 @@ pub fn incubator_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<
 }
 
 fn incubate_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
-    let n = g.player(p).incubator;
+    let n = g.player(p).tokens_there().incubator;
     if !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
     pay(g, p, 2, "", false)?;
-    g.player_mut(p).incubator = 0;
+    g.player_mut(p).tokens.hatch_incubator();
     make_tokens(g, p, Tokens { types: vec!["phyrexian", "artifact"], ..Tokens::new(1, n) })?;
     crate::glog!(g, "  {} transforms the Incubator ({}/{})", pname(g, p), n, n);
     Ok(true)
@@ -2305,7 +2309,7 @@ pub fn regen_wipe(g: &mut Game, p: PlayerId) -> Res<bool> {
 // ======================================================== Grim Hireling: -X/-X for Treasures
 /// Full: {B}, sacrifice X Treasures: -X/-X to a creature
 fn hireling(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let tr = g.player(p).treasures as i32;
+    let tr = g.player(p).tokens_there().treasures as i32;
     if g.perm(src).owner != p || post != Some(false) || !can_pay(g, p, 0, "B", false) || tr < 1 {
         return Ok(vec![]);
     }
@@ -2320,12 +2324,12 @@ fn hireling(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<
 fn hireling_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (t, x) = unpack(arg);
     let (t, x) = (PermId(t), x as i32);
-    if !g.perm(t).on_bf || (g.player(p).treasures as i32) < x || !can_pay(g, p, 0, "B", false) {
+    if !g.perm(t).on_bf || (g.player(p).tokens_there().treasures as i32) < x || !can_pay(g, p, 0, "B", false) {
         return Ok(false);
     }
     pay(g, p, 0, "B", false)?;
     let pl = g.player_mut(p);
-    pl.treasures = (pl.treasures as i32 - x).max(0) as u32;
+    pl.tokens.sacrifice("Treasure", x.max(0) as u32);
     for _ in 0..x {
         if !g.hooks.is_empty() {
             fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Token("Treasure") })?;

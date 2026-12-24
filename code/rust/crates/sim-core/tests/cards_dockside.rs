@@ -27,7 +27,7 @@ fn tbl() -> Game {
 }
 
 fn treasures(g: &Game, p: PlayerId) -> u32 {
-    g.player(p).treasures
+    g.player(p).tokens_there().treasures
 }
 
 fn artifact_token(g: &mut Game, p: PlayerId) -> PermId {
@@ -104,7 +104,7 @@ fn artifact_tokens_count_treasure_clue_food_blood_and_a_construct() {
     zones::add_treasure(&mut g, P1, 2).unwrap();
     zones::make_artifact_tokens(&mut g, P1, "Clue", 1).unwrap();
     zones::make_artifact_tokens(&mut g, P1, "Food", 1).unwrap();
-    g.player_mut(P1).bloods = 1;
+    g.player_mut(P1).tokens.put("Blood", 1);
     artifact_token(&mut g, P1);
     assert_eq!(x_of(&g, P0), 6);
     perm(&mut g, P0, DOCKSIDE);
@@ -274,7 +274,7 @@ fn it_counts_at_resolution_a_response_that_adds_an_artifact_raises_x() {
     });
     perm(&mut g, P0, DOCKSIDE);
     assert!(cast_it.load(Ordering::SeqCst), "P1 responded to the trigger");
-    assert_eq!(g.player(P1).clues, 1, "Deduce resolved before the trigger");
+    assert_eq!(g.player(P1).tokens_there().clues, 1, "Deduce resolved before the trigger");
     assert_eq!(treasures(&g, P0), 2, "Mana Vault and the Clue made in response");
 }
 
@@ -305,7 +305,7 @@ fn token_doublers_apply_to_the_treasures() {
     perm(&mut g, P0, DOCKSIDE);
     // Academy Manufactor: a Treasure also makes a Food and a Clue
     assert_eq!(treasures(&g, P0), 1);
-    assert_eq!((g.player(P0).foods, g.player(P0).clues), (1, 1));
+    assert_eq!((g.player(P0).tokens_there().foods, g.player(P0).tokens_there().clues), (1, 1));
 }
 
 // ------------------------------------------------------------------ the Treasures are real artifacts

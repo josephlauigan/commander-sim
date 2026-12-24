@@ -135,7 +135,7 @@ fn liliana_of_the_veil_the_person_sees_the_lands_in_the_piles() {
     g.humans.add(P0, h.clone());
     lands(&mut g, P0, "Swamp", 4, false);
     perm(&mut g, P0, "Sol Ring");
-    g.player_mut(P0).treasures = 2;
+    g.player_mut(P0).tokens.put("Treasure", 2);
     let src = perm(&mut g, P1, "Liliana of the Veil");
     (sim_core::impls::rules::LOTV_ULT.eff)(&mut g, P1, src).unwrap();
     let r = h.asked().into_iter().find(|r| r.prompt.contains("Liliana of the Veil")).expect("the person was asked");
@@ -146,7 +146,7 @@ fn liliana_of_the_veil_the_person_sees_the_lands_in_the_piles() {
     assert!(all.contains("Sol Ring"));
     // the person chose pile 1 to sacrifice: what it lists is gone
     assert_eq!(r.choices[0].contains("Sol Ring"), !on(&g, P0, "Sol Ring"), "{all}");
-    assert_eq!(r.choices[0].contains("Treasure"), g.player(P0).treasures < 2, "{all}");
+    assert_eq!(r.choices[0].contains("Treasure"), g.player(P0).tokens_there().treasures < 2, "{all}");
     assert_eq!(r.choices[0].contains("Swamp"), g.player(P0).lands.len() < 4, "{all}");
 }
 
@@ -435,7 +435,7 @@ fn revivalist_cannot_be_activated_for_a_card_that_has_left_the_graveyard() {
 #[test]
 fn gadgeteer_the_ai_eats_a_food_for_one_mana() {
     let mut g = table(&["kefka", "seph"]);
-    g.player_mut(P0).foods = 1;
+    g.player_mut(P0).tokens.put("Food", 1);
     g.player_mut(P0).life = 10;
     lands(&mut g, P0, "Swamp", 1, false);
     assert!(sim_core::impls::common::food_options(&mut g, P0, Some(true)).unwrap().is_empty(), "{{2}} without it");
@@ -444,7 +444,7 @@ fn gadgeteer_the_ai_eats_a_food_for_one_mana() {
     assert_eq!(o.len(), 1, "{{1}} with it");
     assert!(run(&mut g, o.into_iter().next().unwrap(), P0));
     assert_eq!(g.player(P0).life, 13);
-    assert_eq!(g.player(P0).foods, 0);
+    assert_eq!(g.player(P0).tokens_there().foods, 0);
 }
 
 #[test]
@@ -463,7 +463,7 @@ fn gadgeteer_the_blood_rummage_is_priced_by_the_same_rule() {
     // the Blood token costs {1}: the Gadgeteer can't reduce it, so it still needs one mana
     let mut g = table(&["sheoldred", "seph"]);
     perm(&mut g, P0, "Forensic Gadgeteer");
-    g.player_mut(P0).bloods = 1;
+    g.player_mut(P0).tokens.put("Blood", 1);
     let junk = card(&g, "Swamp");
     g.player_mut(P0).hand = vec![junk, junk];
     let seeker = perm(&mut g, P0, "Restless Bloodseeker // Bloodsoaked Reveler");
@@ -475,7 +475,7 @@ fn gadgeteer_the_blood_rummage_is_priced_by_the_same_rule() {
     let o: Vec<Opt> = options_of(&mut g, seeker, P0, Some(true));
     let r = o.into_iter().find(|x| x.label.contains("rummage")).expect("one mana pays it");
     assert!(run(&mut g, r, P0));
-    assert_eq!(g.player(P0).bloods, 0);
+    assert_eq!(g.player(P0).tokens_there().bloods, 0);
     assert_eq!(g.player(P0).hand.len(), before, "discard one, draw one");
 }
 
@@ -536,16 +536,16 @@ fn liliana_dreadhorde_the_person_may_keep_a_token_as_the_artifact() {
     g.humans.add(P0, h.clone());
     perm(&mut g, P0, "Sol Ring");
     perm(&mut g, P0, "Mind Stone");
-    g.player_mut(P0).treasures = 3;
-    g.player_mut(P0).clues = 2;
+    g.player_mut(P0).tokens.put("Treasure", 3);
+    g.player_mut(P0).tokens.put("Clue", 2);
     let src = perm(&mut g, P1, "Liliana, Dreadhorde General");
     (sim_core::impls::rules::LDG_ULT.eff)(&mut g, P1, src).unwrap();
     let r = h.asked().into_iter().find(|r| r.prompt.contains("artifact you keep")).expect("asked for the artifact");
     let all = r.choices.join(" | ");
     assert!(all.contains("Treasure token") && all.contains("Clue token"), "tokens are artifacts to choose: {all}");
     assert_eq!(r.choices.iter().filter(|c| c.contains("Treasure")).count(), 1, "a kind is one choice: {all}");
-    assert_eq!(g.player(P0).treasures, 1, "one Treasure kept");
-    assert_eq!(g.player(P0).clues, 0, "the Clues were sacrificed");
+    assert_eq!(g.player(P0).tokens_there().treasures, 1, "one Treasure kept");
+    assert_eq!(g.player(P0).tokens_there().clues, 0, "the Clues were sacrificed");
     assert!(!on(&g, P0, "Sol Ring") && !on(&g, P0, "Mind Stone"));
 }
 

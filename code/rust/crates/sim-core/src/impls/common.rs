@@ -787,7 +787,7 @@ pub fn umbra_save(g: &mut Game, m: PermId) -> Res<bool> {
     for a in auras_on(g, m) {
         // --- Tiers 1/2 (lightpaws): Umbra Mystic gives every Aura on its controller's permanents umbra armor
         if spec_of(g, a).is_some_and(|s| s.umbra) || crate::impls::t12_lightpaws::mystic_umbra(g, m) {
-            crate::glog!(g, "    {} is destroyed instead of {} (umbra armor)", card_name(g, a), name_of(g, m));
+            crate::glog!(g, "    {} is destroyed instead of {} (umbra armor)", card_name(g, a), g.perm(m).name);
             die(g, a, "destroy")?;
             return Ok(true);
         }
@@ -1806,9 +1806,9 @@ fn revel(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 
 fn revel_win(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p == owner(g, src)
-        && g.player(p).treasures >= 10
+        && g.player(p).tokens_there().treasures >= 10
         && trigger_window(g, p, Some(src), "you win the game", Some(10.0))?
-        && g.player(p).treasures >= 10
+        && g.player(p).tokens_there().treasures >= 10
     {
         crate::ai::win(g, p, "Revel in Riches", None)?;
     }
@@ -2182,7 +2182,9 @@ fn deed(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>
         let theirs =
             g.opps(p).flat_map(|q| g.player(q).perms.iter().copied()).filter(|&m| hit(m)).map(|m| pval(g, m)).psum();
         let mine = g.player(p).perms.iter().copied().filter(|&m| hit(m)).map(|m| pval(g, m)).psum();
-        let net = theirs - 1.3 * mine;
+        // (the counted tokens have mana value 0: any X takes them)
+        let tokens = g.opps(p).map(|q| crate::engine::zones::counter_token_value(g, q)).psum();
+        let net = theirs + tokens - 1.3 * (mine + crate::engine::zones::counter_token_value(g, p));
         if best.is_none_or(|b| net > b.0) {
             best = Some((net, x));
         }
@@ -2209,6 +2211,7 @@ fn deed_go(g: &mut Game, src: PermId, p: PlayerId, x: i64) -> Res<bool> {
     }
     let alive: Vec<PlayerId> = g.players.iter().filter(|q| q.alive).map(|q| q.id).collect();
     for q in alive {
+        crate::engine::zones::sweep_counter_tokens(g, q, crate::engine::zones::Swept::Destroyed)?;
         for m in g.creature_field(q).copied().collect::<Vec<_>>() {
             if g.perm(m).phased {
                 continue;
@@ -2382,10 +2385,10 @@ pub fn ult_pressure(g: &Game, m: PermId) -> f64 {
 // ======================================================== Food, adventures: the outside decks' card plays
 /// common.sac_food: p sacrifices n Food
 pub fn sac_food(g: &mut Game, p: PlayerId, n: u32) -> Res<bool> {
-    if g.player(p).foods < n {
+    if g.player(p).tokens_there().foods < n {
         return Ok(false);
     }
-    g.player_mut(p).foods -= n;
+    g.player_mut(p).tokens.sacrifice("Food", n);
     for _ in 0..n {
         if !g.hooks.is_empty() {
             fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Token("Food") })?;
@@ -2398,7 +2401,7 @@ pub fn sac_food(g: &mut Game, p: PlayerId, n: u32) -> Res<bool> {
 pub fn food_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     // Forensic Gadgeteer: an artifact's activation costs {1} less, never under {1}
     let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0);
-    if g.player(p).foods < 1 || !can_pay(g, p, cost, "", false) || g.player(p).life > 15 || post == Some(false) {
+    if g.player(p).tokens_there().foods < 1 || !can_pay(g, p, cost, "", false) || g.player(p).life > 15 || post == Some(false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt { utility: 2.0, label: "eat a Food".into(), act: Some(Action::Plan { f: eat_food, arg: 0 }) }])
@@ -2406,7 +2409,7 @@ pub fn food_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
 
 fn eat_food(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0);
-    if g.player(p).foods < 1 || !can_pay(g, p, cost, "", false) {
+    if g.player(p).tokens_there().foods < 1 || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
     pay(g, p, cost, "", false)?;
@@ -3763,9 +3766,7 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
         }
         let k = repl::counters(g, p, On::Kept(p), Ctr::Other, 1, Path::ALL); // the Incubator, The Ozolith
         let pl = g.player_mut(p);
-        if pl.incubator > 0 {
-            pl.incubator += k;
-        }
+        pl.tokens.grow_incubator(k);
         if pl.ozolith_counters > 0 {
             pl.ozolith_counters += k;
         }

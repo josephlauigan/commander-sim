@@ -159,8 +159,8 @@ pub fn candidates(g: &Game, p: PlayerId) -> Vec<(Item, String, bool)> {
                 q != p && pl.poison > 0,
             ));
         }
-        if pl.incubator > 0 {
-            out.push((Item::Incubator(q), format!("{}'s Incubator token: {} +1/+1", pl.name, pl.incubator), q == p));
+        if pl.tokens_there().incubator > 0 {
+            out.push((Item::Incubator(q), format!("{}'s Incubator token: {} +1/+1", pl.name, pl.tokens_there().incubator), q == p));
         }
         if pl.ozolith_counters > 0 {
             out.push((
@@ -248,9 +248,7 @@ pub fn once(g: &mut Game, p: PlayerId) -> Res {
             }
             Item::Incubator(q) => {
                 let k = repl::counters(g, p, On::Kept(q), Ctr::Other, 1, Path::ALL); // Solemnity, Doubling Season
-                if g.player(q).incubator > 0 {
-                    g.player_mut(q).incubator += k;
-                }
+                g.player_mut(q).tokens.grow_incubator(k);
             }
             Item::Ozolith(q) => {
                 let k = repl::counters(g, p, On::Kept(q), Ctr::Other, 1, Path::ALL);

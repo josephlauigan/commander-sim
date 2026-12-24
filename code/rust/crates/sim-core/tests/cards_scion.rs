@@ -153,10 +153,10 @@ fn copper_dragons_treasures_when_scion_is_the_copy() {
     let mut g = tbl();
     let s = scion(&mut g, 2);
     assert!(t6_scion::activate(&mut g, s, P0, &[COPPER]).unwrap());
-    let t0 = g.player(P0).treasures;
+    let t0 = g.player(P0).tokens_there().treasures;
     sim_core::engine::combat::resolve_combat(&mut g, P0, &[s], P1, &[]).unwrap();
     assert_eq!(g.player(P1).life, 34, "six flying damage");
-    assert!(g.player(P0).treasures > t0, "a d20 of Treasures");
+    assert!(g.player(P0).tokens_there().treasures > t0, "a d20 of Treasures");
 }
 
 #[test]
@@ -164,10 +164,10 @@ fn korvolds_draws_when_scion_is_the_copy() {
     let mut g = tbl();
     let s = scion(&mut g, 2);
     assert!(t6_scion::activate(&mut g, s, P0, &[KORVOLD]).unwrap());
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     let h0 = g.player(P0).hand.len();
     sim_core::engine::combat::attack_triggers(&mut g, P0, &[s], P1).unwrap();
-    assert_eq!(g.player(P0).treasures, 0, "the attack trigger sacrificed the Treasure");
+    assert_eq!(g.player(P0).tokens_there().treasures, 0, "the attack trigger sacrificed the Treasure");
     assert_eq!(g.player(P0).hand.len(), h0 + 1, "a card for the sacrifice");
     assert_eq!(g.perm(s).plus, 1, "and a +1/+1 counter");
 }

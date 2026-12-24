@@ -250,8 +250,8 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
         return Some(format!("{name} has no creature card to return."));
     }
     if name == "Deadly Dispute"
-        && g.player(p).treasures == 0
-        && !g.player(p).perms.iter().any(|&m| {
+        && g.player(p).tokens_there().treasures == 0
+        && !g.creature_field(p).any(|&m| {
             let x = g.perm(m);
             (g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))) && !x.phased
         })
@@ -292,7 +292,7 @@ fn ty_has(g: &Game, m: PermId, t: Types) -> bool {
     }
 }
 
-fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
+pub(crate) fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
     let cr = g.is_creature(m);
     let (a, pw, e) =
         (ty_has(g, m, Types::ARTIFACT), ty_has(g, m, Types::PLANESWALKER), ty_has(g, m, Types::ENCHANTMENT));
@@ -355,18 +355,14 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
             if t.has(Tag::Verdict) && !g.in_combat.contains(&m) {
                 continue; // Divine Verdict
             }
-            let mcd = x.cd.map(|c| g.db.get(c));
-            if t.has(Tag::Mv4) && mcd.is_some_and(|m| m.cmc > 4) {
+            if t.has(Tag::Mv4) && engine::values::mana_value(g, m) > 4 {
                 continue;
             }
             if t.has(Tag::Newonly) && !engine::removal::entered_since_last_turn(g, p, m) {
                 continue;
             }
-            if &*d.name == "Fatal Push"
-                && let Some(mc) = mcd
-                && mc.cmc > 2
-                && (mc.cmc > 4 || !crate::cardcode::revolt(g, p))
-            {
+            let mv = engine::values::mana_value(g, m);
+            if &*d.name == "Fatal Push" && mv > 2 && (mv > 4 || !crate::cardcode::revolt(g, p)) {
                 continue;
             }
             out.push(Target::Perm(m));

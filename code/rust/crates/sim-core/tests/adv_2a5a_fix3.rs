@@ -101,7 +101,7 @@ fn smaug_under_shalai_in_one_on_one_does_not_hit_its_own_board() {
         let mut g = game(stack);
         let src = put(&mut g, P0, "Smaug the Magnificent");
         let own = put(&mut g, P0, "Terror of the Peaks");
-        g.player_mut(P0).treasures = 2;
+        g.player_mut(P0).tokens.put("Treasure", 2);
         let shalai = put(&mut g, P1, "Shalai, Voice of Plenty");
         smaug_attacks(&mut g, src);
         own_untouched(&g, &[own, src], stack);
@@ -117,7 +117,7 @@ fn smaug_with_hexproof_and_no_targetable_creature_hits_nothing_of_its_own() {
         let mut g = game(stack);
         let src = put(&mut g, P0, "Smaug the Magnificent");
         let own = put(&mut g, P0, "Terror of the Peaks");
-        g.player_mut(P0).treasures = 5;
+        g.player_mut(P0).tokens.put("Treasure", 5);
         hexproof_without_a_target(&mut g);
         smaug_attacks(&mut g, src);
         own_untouched(&g, &[own, src], stack);

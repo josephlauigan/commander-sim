@@ -38,7 +38,6 @@ pub fn destroy_target_land(g: &mut Game, actor: PlayerId, q: PlayerId, l: PermId
 /// fixes.destroy_land: q's land is destroyed (its card to the graveyard)
 pub fn destroy_land(g: &mut Game, q: PlayerId, l: PermId) -> Res {
     if !g.player(q).lands.contains(&l)
-        || g.perm(l).phased
         || crate::dsl::lands_have_kw(g, q, "indestructible")
         || crate::engine::values::indestructible(g, l)
     {

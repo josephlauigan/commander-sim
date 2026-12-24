@@ -161,14 +161,14 @@ fn goldspan_targeted_throne_makes_two_treasures() {
     throne(&mut g);
     let gold = perm(&mut g, P0, "Goldspan Dragon");
     rules::goldspan_targeted(&mut g, gold).unwrap();
-    assert_eq!(g.player(P0).treasures, 2);
+    assert_eq!(g.player(P0).tokens_there().treasures, 2);
 }
 #[test]
 fn goldspan_targeted_without_throne_control_makes_one() {
     let mut g = dragons();
     let gold = perm(&mut g, P0, "Goldspan Dragon");
     rules::goldspan_targeted(&mut g, gold).unwrap();
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
 }
 fn sword_discards(cloud: bool, swords: usize) -> usize {
     let mut g = tbl();

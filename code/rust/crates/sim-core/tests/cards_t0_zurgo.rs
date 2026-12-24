@@ -200,7 +200,7 @@ fn kaya_minus_two_doubles_tokens_until_end_of_turn() {
     (kaya_ability(&g, 1).eff)(&mut g, P0, k).unwrap();
     assert_eq!(zones::make_tokens(&mut g, P0, zones::Tokens::new(2, 1)).unwrap().len(), 4);
     zones::add_treasure(&mut g, P0, 1).unwrap();
-    assert_eq!(g.player(P0).treasures, 2, "Treasures too");
+    assert_eq!(g.player(P0).tokens_there().treasures, 2, "Treasures too");
     assert_eq!(zones::make_tokens(&mut g, P1, zones::Tokens::new(1, 1)).unwrap().len(), 1, "only your tokens");
     g.round += 1; // next turn
     assert_eq!(zones::make_tokens(&mut g, P0, zones::Tokens::new(2, 1)).unwrap().len(), 2);

@@ -283,7 +283,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     let granted = granted_cols(g); // Urborg / Yavimaya
     for &l in &pl.lands {
         let land = g.perm(l);
-        if land.tapped || land.phased {
+        if land.tapped {
             continue;
         }
         if crate::engine::combat::tap_sick(g, l) {
@@ -435,7 +435,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             if &*d.name == "Fellwar Stone" {
                 cols = Colors::NONE;
                 for q in g.opps(p) {
-                    for &l in g.player(q).lands.iter().filter(|&&l| !g.perm(l).phased) {
+                    for &l in &g.player(q).lands {
                         cols = cols.union(land_colors_now(g, q, l));
                     }
                 }
@@ -497,7 +497,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     }
     if crate::impls::t6_blue::rain_of_filth_active(g, p) {
         // --- card-models-2: Rain of Filth: every land p controls, tapped or not, can be sacrificed for {B}
-        for &l in pl.lands.iter().filter(|&&l| !g.perm(l).phased) {
+        for &l in &pl.lands {
             u.push(Unit::free(Source::SacLand(l), Colors::from_letters("B"), 1));
         }
     }
@@ -1135,7 +1135,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             let pl = g.player_mut(p);
             // a trigger during the payment (Gilded Goose's Food sacrificed: Trail of Crumbs pays {1}) may have spent
             // the Treasure this plan counted on: Python's count goes negative, an unsigned one stays at 0
-            pl.treasures = pl.treasures.saturating_sub(1);
+            pl.tokens.spend_treasure();
             pl.left_turn = Some(st);
             if !g.hooks.is_empty() {
                 hooks::fire_trigger(
@@ -1167,6 +1167,13 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             g.tap_cols = Colors::from_letters(col);
             if !moon_land(g, l) && (!granted || TAP_TRIGGER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name)) {
                 cardcode::on_tap_land(g, p, l, n)?;
+            }
+            // an artifact land tapped for mana is an artifact tapped for mana (Treasure Nabber; the other watchers of
+            // this event ask for a creature or for themselves)
+            if !g.hooks.is_empty() && g.db.get(g.perm(l).card()).types.has(crate::cards::Types::ARTIFACT) {
+                for (src, imp) in hooks::hooked(g, Event::ManaTapped) {
+                    (imp.mana_tapped.unwrap())(g, src, p, l, n)?;
+                }
             }
             let t = &g.db.get(g.perm(l).card()).tags;
             let plain = moon_land(g, l); // Blood Moon: no Tomb damage, no pain

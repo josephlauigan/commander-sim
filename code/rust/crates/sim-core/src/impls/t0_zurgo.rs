@@ -724,7 +724,7 @@ fn token_kinds(g: &Game, p: PlayerId) -> usize {
         }
     }
     let pl = g.player(p);
-    seen.len() + (pl.treasures > 0) as usize + (pl.foods > 0) as usize + (pl.clues > 0) as usize
+    seen.len() + (pl.tokens_there().treasures > 0) as usize + (pl.tokens_there().foods > 0) as usize + (pl.tokens_there().clues > 0) as usize
 }
 
 /// whenever it attacks, exile cards from the top of your library equal to the number of differently named tokens you

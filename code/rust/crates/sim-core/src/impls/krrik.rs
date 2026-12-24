@@ -29,7 +29,7 @@ pub const LIFE_FLOOR: i32 = 15;
 pub fn out(g: &Game, p: PlayerId) -> bool {
     g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && x.owner == p && x.cd.is_some_and(|c| &*g.db.get(c).name == KRRIK)
+        x.on_bf && !x.phased && x.owner == p && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == KRRIK)
     })
 }
 

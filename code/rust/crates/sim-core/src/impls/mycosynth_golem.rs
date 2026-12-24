@@ -12,10 +12,10 @@ pub fn artifacts(g: &Game, p: PlayerId) -> i32 {
     let live = |m| g.perm(m).on_bf && !g.perm(m).phased && is_artifact_perm(g, m);
     let n = pl.perms.iter().filter(|&&m| live(m)).count() as u64
         + pl.lands.iter().filter(|&&m| !pl.perms.contains(&m) && live(m)).count() as u64
-        + pl.treasures as u64
-        + pl.foods as u64
-        + pl.clues as u64
-        + pl.bloods as u64;
+        + pl.tokens_there().treasures as u64
+        + pl.tokens_there().foods as u64
+        + pl.tokens_there().clues as u64
+        + pl.tokens_there().bloods as u64;
     n.min(i32::MAX as u64) as i32
 }
 fn affinity(g: &Game, p: PlayerId, _: CardId) -> i32 {

@@ -403,7 +403,7 @@ fn rhox_doubles_after_the_plus_one_of_angel_of_vitality() {
 fn treebeard_creates_two_food() {
     let mut g = tbl();
     perm(&mut g, P0, "Treebeard, Gracious Host");
-    assert_eq!(g.player(P0).foods, 2);
+    assert_eq!(g.player(P0).tokens_there().foods, 2);
 }
 
 #[test]
@@ -411,7 +411,7 @@ fn treebeard_creates_four_food_with_anointed_procession() {
     let mut g = tbl();
     perm(&mut g, P0, "Anointed Procession");
     perm(&mut g, P0, "Treebeard, Gracious Host");
-    assert_eq!(g.player(P0).foods, 4);
+    assert_eq!(g.player(P0).tokens_there().foods, 4);
 }
 
 /// "Whenever you gain life, put that many +1/+1 counters on target Halfling or Treefolk": a gain of 4 puts 4 on Treebeard;

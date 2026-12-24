@@ -339,7 +339,7 @@ fn populate_ignores_food_treasure_clue_and_creature_cards() {
     let before = tokens(&g).len();
     sim_core::impls::zur::populate(&mut g, P0).unwrap();
     assert_eq!(tokens(&g).len(), before);
-    assert_eq!((g.player(P0).foods, g.player(P0).treasures, g.player(P0).clues), (1, 1, 1));
+    assert_eq!((g.player(P0).tokens_there().foods, g.player(P0).tokens_there().treasures, g.player(P0).tokens_there().clues), (1, 1, 1));
 }
 
 #[test]

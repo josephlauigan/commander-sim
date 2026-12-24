@@ -130,7 +130,7 @@ fn magda_pick(g: &Game, p: PlayerId) -> Option<CardId> {
 
 /// Sacrifice five Treasures: search for an artifact or Dragon card, put it onto the battlefield, shuffle
 fn magda_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || !live(g, src) || owner(g, src) != p || g.player(p).treasures < 5 {
+    if post.is_none() || !live(g, src) || owner(g, src) != p || g.player(p).tokens_there().treasures < 5 {
         return Ok(vec![]);
     }
     let Some(t) = magda_pick(g, p) else { return Ok(vec![]) };
@@ -140,13 +140,13 @@ fn magda_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 
 fn magda_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let t = CardId(arg as u16);
-    if !on(g, p, src) || g.player(p).treasures < 5 || !g.player(p).library.contains(&t) {
+    if !on(g, p, src) || g.player(p).tokens_there().treasures < 5 || !g.player(p).library.contains(&t) {
         return Ok(false);
     }
     // the cost: all five at once, then their sacrifice triggers (a trigger between them could spend a Treasure and
     // leave fewer than five to pay with)
     for _ in 0..5 {
-        g.player_mut(p).sac_treasure();
+        g.player_mut(p).tokens.sacrifice("Treasure", 1);
     }
     for _ in 0..5 {
         if !g.hooks.is_empty() {

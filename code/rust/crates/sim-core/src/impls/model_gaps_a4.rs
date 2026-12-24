@@ -317,10 +317,10 @@ pub fn konrad_resolve(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 // ================================================================== Professional Face-Breaker
 /// sacrifice a Treasure as a cost (a tapped one first): its Sacrifice triggers fire
 pub fn sac_treasure(g: &mut Game, p: PlayerId) -> Res<bool> {
-    if g.player(p).treasures == 0 {
+    if g.player(p).tokens_there().treasures == 0 {
         return Ok(false);
     }
-    g.player_mut(p).sac_treasure();
+    g.player_mut(p).tokens.sacrifice("Treasure", 1);
     if !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger(
             g,
@@ -366,11 +366,11 @@ pub fn face_breaker_resolve(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 /// open, or a nonland card the mana left pays for (colours ignored)
 fn face_breaker_chance(g: &Game, p: PlayerId) -> f64 {
     let pl = g.player(p);
-    if pl.library.len() < 5 || pl.treasures == 0 {
+    if pl.library.len() < 5 || pl.tokens_there().treasures == 0 {
         return 0.0;
     }
     // a tapped Treasure is free to give up; a live one is a mana less
-    let mana = total_mana(g, p, false).saturating_sub(if pl.live_treasures() == pl.treasures { 1 } else { 0 });
+    let mana = total_mana(g, p, false).saturating_sub(if pl.live_treasures() == pl.tokens_there().treasures { 1 } else { 0 });
     let drop = crate::human::legal::land_drops(g, p) > 0;
     let land = lib_frac(g, p, |g, c| g.db.get(c).land);
     let cheap = lib_frac(g, p, |g, c| !g.db.get(c).land && g.db.get(c).cmc <= mana);
@@ -378,7 +378,7 @@ fn face_breaker_chance(g: &Game, p: PlayerId) -> f64 {
 }
 
 fn face_breaker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if !usable(g, src, p) || post.is_none() || g.active != Some(p) || g.player(p).treasures == 0 {
+    if !usable(g, src, p) || post.is_none() || g.active != Some(p) || g.player(p).tokens_there().treasures == 0 {
         return Ok(vec![]);
     }
     let chance = face_breaker_chance(g, p);

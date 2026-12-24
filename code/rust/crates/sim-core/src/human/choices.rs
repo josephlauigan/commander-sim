@@ -827,7 +827,7 @@ pub fn sac_artifact_or_creature(g: &mut Game, p: PlayerId, what: &str) -> Res<bo
         })
         .collect();
     let mut labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
-    if g.player(p).treasures > 0 {
+    if g.player(p).tokens_there().treasures > 0 {
         labels.push("a Treasure token".into());
     }
     if labels.is_empty() {

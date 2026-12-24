@@ -34,10 +34,6 @@ use crate::impls::common::proliferate;
 use crate::state::{Ctx, Game};
 use crate::sym::{Sym, intern};
 
-fn name(g: &Game, m: PermId) -> &str {
-    g.perm(m).cd.map_or("", |c| &*g.db.get(c).name)
-}
-
 fn live(g: &Game, m: PermId) -> bool {
     g.perm(m).on_bf && !g.perm(m).phased
 }
@@ -232,7 +228,7 @@ fn ichor_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
     if let Some(t) = ichor_target(g, p)
         && crate::engine::ward::pay_ward(g, p, t)?
     {
-        crate::glog!(g, "    Drown in Ichor: {} gets -4/-4", name(g, t));
+        crate::glog!(g, "    Drown in Ichor: {} gets -4/-4", g.perm(t).name);
         die(g, t, intern("sba"))?;
     }
     proliferate(g, p, 1)?;
@@ -268,7 +264,7 @@ fn bite_pair(g: &Game, p: PlayerId) -> Option<(PermId, PermId)> {
 /// kills), then each opponent gets a poison counter. Left out: damage to a creature it doesn't kill.
 fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     if let Some((mine, t)) = bite_pair(g, p) {
-        crate::glog!(g, "    {} bites {} (Infectious Bite)", name(g, mine), name(g, t));
+        crate::glog!(g, "    {} bites {} (Infectious Bite)", g.perm(mine).name, g.perm(t).name);
         crate::engine::removal::apply_removal(g, Some(p), t, "destroy", Some(c))?;
     }
     for q in g.opps(p).collect::<Vec<_>>() {

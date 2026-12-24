@@ -10,7 +10,7 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, pay, total_mana};
-use crate::engine::refs::move_refs;
+use crate::engine::refs::{move_refs, retarget};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::ability_window_card;
@@ -81,7 +81,7 @@ fn remove_first(v: &mut Vec<CardId>, c: CardId) -> bool {
 pub fn land_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let mut o = vec![];
     for l in g.player(p).lands.clone() {
-        if g.perm(l).phased || crate::engine::mana::moon_land(g, l) {
+        if crate::engine::mana::moon_land(g, l) {
             continue; // phased out, or Blood Moon: no abilities
         }
         if crate::impls::t6_stax::needle_stops(g, g.perm(l).name) {
@@ -104,7 +104,7 @@ pub fn land_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
 /// lands.land_upkeep: p's lands' upkeep abilities (Emeria, the Sky Ruin)
 pub fn land_upkeep(g: &mut Game, p: PlayerId) -> Res {
     for l in g.player(p).lands.clone() {
-        if g.perm(l).phased || crate::engine::mana::moon_land(g, l) {
+        if crate::engine::mana::moon_land(g, l) {
             continue;
         }
         if let Some(f) = g.registry.get(g.perm(l).card()).and_then(|i| i.land_upkeep) {
@@ -233,6 +233,7 @@ pub fn stand_in(g: &mut Game, p: PlayerId, l: PermId, name: &'static str, pw: i3
     data.set(DataKey::Land, Val::Land(l));
     g.perm_mut(l).plus = 0;
     move_refs(g, l, m, false);
+    retarget(g, l, m, false);
     let x = g.perm_mut(m);
     (x.orig, x.tapped, x.plus, x.age) = (was.orig, was.tapped, was.plus, was.age);
     (x.eot_pt, x.eot_kw) = (was.eot_pt, was.eot_kw);
@@ -243,6 +244,13 @@ pub fn stand_in(g: &mut Game, p: PlayerId, l: PermId, name: &'static str, pw: i3
     g.player_mut(p).perms.push(m);
     g.animated.push((p, m, l));
     m
+}
+
+/// Which land to make a creature ("target land you control becomes a creature"): the smallest first. One that is there
+/// and untapped can attack or block as a creature; a tapped one cannot. (A card that chooses among lands puts this
+/// before its own preference.)
+pub fn animate_rank(g: &Game, l: PermId) -> (bool, bool) {
+    (g.perm(l).phased, g.perm(l).tapped)
 }
 
 /// lands.open_attack: is there an opponent this creature could hit (no untapped blocker that stops it)?

@@ -224,7 +224,7 @@ pub fn num(g: &Game, p: PlayerId, n: Option<&Num>, ctx: &DslCtx, src: Option<Per
         // --- Tiers 1/2 (lathril): "Elves you control plus the number of Elf cards in your graveyard" (Abomination)
         s if s.starts_with("type_you_gy:") => {
             let t = &s[12..];
-            let bf = pl.perms.iter().filter(|&&m| !g.perm(m).phased && has_type(g, m, t)).count();
+            let bf = g.creature_field(pl.id).filter(|&&m| !g.perm(m).phased && has_type(g, m, t)).count();
             let gy = pl.gy.iter().filter(|&&c| g.db.get(c).has_subtype(t) || g.db.get(c).has_kw("changeling")).count();
             (bf + gy) as i32
         }
@@ -587,6 +587,19 @@ pub fn wipe_owners(g: &Game, ms: &[PermId]) -> Vec<PlayerId> {
     hit
 }
 
+/// does a "destroy / exile / return all" with this filter take an artifact token of mana value 0 (a counted token)?
+fn takes_counted_tokens(f: Option<&Filter>) -> bool {
+    let Some(f) = f else { return true };
+    let kind = f.kind.as_deref();
+    matches!(kind, None | Some("artifact" | "permanent" | "nonland" | "noncreature" | "ac" | "acp" | "ae"))
+        && f.min_mv.is_none_or(|v| v == 0)
+        && f.subtype.as_deref().is_none_or(str::is_empty)
+        && f.keyword.is_none()
+        && f.min_pow.is_none()
+        && f.max_pow.is_none()
+        && [f.nontoken, f.legendary, f.tapped, f.attacking].iter().all(|&x| x != Some(true))
+}
+
 fn snapshot(g: &Game, m: PermId, ctx: &mut DslCtx) {
     let x = g.perm(m);
     ctx.snapshot = Some((epow(g, m), x.tgh + x.plus, crate::engine::values::mana_value(g, m)));
@@ -894,7 +907,21 @@ fn run(
                     "bounce" => "evac",
                     _ => "destroy",
                 };
-                let hit = wipe_owners(g, &ms);
+                let mut hit = wipe_owners(g, &ms);
+                // the counted tokens are not in `perms`: their owners answer the wipe with the rest
+                let tokens: Vec<PlayerId> = if takes_counted_tokens(sel.filter.as_ref()) {
+                    let whose = sel.filter.as_ref().and_then(|f| f.controller.as_deref());
+                    g.players
+                        .iter()
+                        .filter(|q| q.alive && q.tokens_there().total() > 0)
+                        .map(|q| q.id)
+                        .filter(|&q| !(whose == Some("you") && q != p || whose == Some("opp") && q == p))
+                        .collect()
+                } else {
+                    vec![]
+                };
+                let unheard: Vec<PlayerId> = tokens.iter().copied().filter(|q| !hit.contains(q)).collect();
+                hit.extend(unheard);
                 let mut prot = vec![];
                 for q in hit {
                     prot.push((q, crate::ai::wipe_response(g, q, wipe_kind, p)?));
@@ -906,6 +933,21 @@ fn run(
                 // Angel, Elspeth Tirel) would otherwise flush the queue between the batch's deaths (CR 603.3)
                 g.resolving += 1;
                 let r = (|| -> Res {
+                    for q in tokens {
+                        let how = match e.kind.as_str() {
+                            "destroy" => zones::Swept::Destroyed,
+                            "exile" => zones::Swept::Exiled,
+                            _ => zones::Swept::Returned,
+                        };
+                        let pr = prot.iter().find(|y| y.0 == q).and_then(|y| y.1);
+                        if pr == Some("all") || (how == zones::Swept::Destroyed && !crate::engine::removal::reaches_tokens(pr)) {
+                            continue;
+                        }
+                        let n = zones::sweep_counter_tokens(g, q, how)?;
+                        if how == zones::Swept::Destroyed {
+                            ctx.destroyed += n as i32;
+                        }
+                    }
                     for m in ms {
                         let x = g.perm(m);
                         if !x.on_bf || x.phased {
@@ -3265,6 +3307,20 @@ pub fn retarget_ok(g: &Game, it: &crate::state::StackItem, new: PermId) -> bool 
         || !(untargetable(g, new)
             || protected_from(g, new, cols)
             || crate::impls::tymna_cards::hexproof_from(g, new, cols))
+}
+
+/// does the single target of the compiled ability (`ctx.dsl_ab`) or compiled spell `c` accept permanent `m` by its
+/// filter? (hexproof and protection are not asked: `m` is a target already)
+pub fn filter_takes(g: &Game, p: PlayerId, c: Option<CardId>, ctx: &crate::state::Ctx, m: PermId) -> bool {
+    let effects = match (ctx.dsl_ab, c) {
+        (Some((cd, idx)), _) => ability_effects(g, cd, idx),
+        (None, Some(c)) => abilities(g, c).iter().find_map(|a| match a {
+            Ability::Spell { effects } => Some(effects.clone()),
+            _ => None,
+        }),
+        (None, None) => None,
+    };
+    effects.as_deref().and_then(single_target).is_some_and(|s| matches(g, p, m, s.filter.as_ref(), ctx.source))
 }
 
 /// what the AI thinks compiled ability `idx` of card `cd` is worth to p (`value_of` its effects): the Camera's test

@@ -128,14 +128,14 @@ pub fn raw(g: &Game, p: PlayerId) -> Raw {
             continue;
         }
         let o = k * PER;
-        let live: Vec<_> = pl.perms.iter().copied().filter(|&m| !g.perm(m).phased).collect();
+        let live: Vec<_> = g.creature_field(q).copied().filter(|&m| !g.perm(m).phased).collect(); // with creature lands
         v[o + ALIVE] = 1.0;
         v[o + LIFE] = pl.life as f32;
         v[o + BOARD] = live.iter().map(|&m| search::board_value(g, m)).sum::<f64>() as f32;
         v[o + POWER] = live.iter().filter(|&&m| g.is_creature(m)).map(|&m| epow(g, m) as f64).sum::<f64>() as f32;
         v[o + HAND] = pl.hand.len() as f32;
         v[o + LANDS] = pl.lands.len() as f32;
-        v[o + TREASURES] = pl.treasures as f32;
+        v[o + TREASURES] = pl.tokens_there().treasures as f32;
         v[o + COMBO] = crate::cardcode::combo_progress_seen(g, p, q) as f32; // as p reads q
         v[o + STRENGTH] = search::strength_seen(g, p, q) as f32;
         v[o + THREAT] = live.iter().filter_map(|&m| g.perm(m).cd).map(|c| threat_of(g, c)).sum::<f64>() as f32;

@@ -688,7 +688,7 @@ const RADICAL: &str = "Greenbelt Radical";
 
 /// a face-down Greenbelt Radical (a 2/2 with ward {2}; `galadriel::enter_face_down`)
 fn is_face_down_radical(g: &Game, m: PermId) -> bool {
-    live(g, m) && g.perm(m).data.truthy(DataKey::Facedown) && card_name(g, m) == Some(RADICAL)
+    live(g, m) && g.perm(m).data.truthy(DataKey::Facedown) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == RADICAL)
 }
 
 /// turn a face-down Radical face up for {5}{G}{G}: a +1/+1 counter on each creature you control, which gain trample

@@ -66,11 +66,11 @@ fn crackle(g: &mut Game, p: PlayerId, c: CardId, x: u32) -> Res<bool> {
 /// {2}, sacrifice a Clue: draw a card
 fn clue(g: &mut Game, p: PlayerId) -> Res<bool> {
     let cost = crate::impls::t45_urza_yawgmoth::clue_cost(g, p); // --- Tiers 4/5 (urza-yawgmoth): Forensic Gadgeteer
-    if g.player(p).clues == 0 || !can_pay(g, p, cost, "", false) {
+    if g.player(p).tokens_there().clues == 0 || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
     pay(g, p, cost, "", false)?;
-    g.player_mut(p).clues -= 1;
+    g.player_mut(p).tokens.sacrifice("Clue", 1);
     draw(g, p, 1, false)?;
     if !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger(

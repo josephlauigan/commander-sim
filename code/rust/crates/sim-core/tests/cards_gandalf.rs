@@ -242,13 +242,13 @@ fn gandalf_adds_nothing_to_a_cast_trigger() {
     let mut g = mine();
     perm(&mut g, P0, GANDALF);
     perm(&mut g, P0, "Lotho, Corrupt Shirriff");
-    let t0 = g.player(P0).treasures;
+    let t0 = g.player(P0).tokens_there().treasures;
     g.active = Some(P1);
     for n in ["Opt", "Brainstorm"] {
         let c = hand(&mut g, P1, &[n])[0];
         cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
     }
-    assert_eq!(g.player(P0).treasures, t0 + 1, "a cast is not an entering");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1, "a cast is not an entering");
 }
 
 #[test]
@@ -622,9 +622,9 @@ fn angelic_sleuth_investigates_twice_for_a_legendary_permanent_with_counters_tha
         perm(&mut g, P0, "Angelic Sleuth");
         let x = perm(&mut g, P0, name);
         g.perm_mut(x).plus = 1;
-        let clues = g.player(P0).clues;
+        let clues = g.player(P0).tokens_there().clues;
         zones::bounce(&mut g, x).unwrap();
-        assert_eq!(g.player(P0).clues - clues, want, "{name} with a +1/+1 counter returned to hand");
+        assert_eq!(g.player(P0).tokens_there().clues - clues, want, "{name} with a +1/+1 counter returned to hand");
     }
 }
 
@@ -895,10 +895,10 @@ fn a_creature_that_dies_under_hushbringer_causes_no_leaves_trigger() {
     perm(&mut g, P0, "Angelic Sleuth");
     g.perm_mut(sky).plus = 1;
     perm(&mut g, P1, HUSH);
-    let (tokens, clues) = (tokens_of(&g, P1), g.player(P0).clues);
+    let (tokens, clues) = (tokens_of(&g, P1), g.player(P0).tokens_there().clues);
     zones::die(&mut g, sky, "destroy").unwrap();
     assert_eq!(tokens_of(&g, P1) - tokens, 0, "Skyclave Apparition's leaves ability is caused by it dying");
-    assert_eq!(g.player(P0).clues - clues, 0, "and so is Angelic Sleuth's, for a creature with a counter");
+    assert_eq!(g.player(P0).tokens_there().clues - clues, 0, "and so is Angelic Sleuth's, for a creature with a counter");
 }
 
 #[test]
@@ -942,10 +942,10 @@ fn a_treasure_spent_for_mana_is_an_artifact_put_into_a_graveyard_for_gandalf_but
         let mut g = mine();
         perm(&mut g, P0, "Disciple of the Vault");
         perm(&mut g, P0, copier);
-        g.player_mut(P0).treasures = 1;
+        g.player_mut(P0).tokens.put("Treasure", 1);
         let opp = g.player(P1).life + g.player(P2).life;
         mana::spend_unit(&mut g, P0, Unit::free(Source::Treasure, Colors::NONE, 1), 1, "").unwrap();
-        assert_eq!(g.player(P0).treasures, 0, "the Treasure was sacrificed");
+        assert_eq!(g.player(P0).tokens_there().treasures, 0, "the Treasure was sacrificed");
         opp - (g.player(P1).life + g.player(P2).life)
     };
     assert_eq!(drains(GANDALF), 2, "1 + Gandalf");

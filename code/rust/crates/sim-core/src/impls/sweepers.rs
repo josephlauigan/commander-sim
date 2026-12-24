@@ -166,8 +166,7 @@ pub fn eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerId>) {
             .filter(|&(_, m)| g.perm(m).on_bf && !g.perm(m).phased)
             .collect();
         for q in g.players.iter().filter(|q| q.alive) {
-            let t = q.tokens_there();
-            let v = 0.8 * (t.treasures + t.foods + t.clues + t.bloods + u32::from(t.incubator > 0)) as f64;
+            let v = crate::engine::zones::counter_token_value(g, q.id);
             if q.id == p {
                 ml += v;
             } else {

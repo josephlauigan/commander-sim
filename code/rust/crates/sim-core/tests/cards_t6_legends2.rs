@@ -52,19 +52,19 @@ fn magda_makes_a_treasure_when_a_dwarf_taps() {
     let m = perm(&mut g, P0, "Magda, Brazen Outlaw");
     let t = perm(&mut g, P0, "Tataru Taru");
     let human = perm(&mut g, P0, "The Queen of Dale");
-    let before = g.player(P0).treasures;
+    let before = g.player(P0).tokens_there().treasures;
     let c = g.perm(m).cd.unwrap();
     let f = g.registry.get(c).unwrap().mana_tapped.unwrap();
     f(&mut g, m, P0, t, 1).unwrap();
-    assert_eq!(g.player(P0).treasures, before + 1, "a Dwarf tapped for mana");
+    assert_eq!(g.player(P0).tokens_there().treasures, before + 1, "a Dwarf tapped for mana");
     f(&mut g, m, P0, human, 1).unwrap();
-    assert_eq!(g.player(P0).treasures, before + 1, "a Human did not");
+    assert_eq!(g.player(P0).tokens_there().treasures, before + 1, "a Human did not");
     // attacking: Magda and Tataru tap
     g.perm_mut(m).tapped = true;
     g.perm_mut(t).tapped = true;
     let a = g.registry.get(c).unwrap().attack.unwrap();
     a(&mut g, m, P0, &[m, t, human], P1).unwrap();
-    assert_eq!(g.player(P0).treasures, before + 3, "two attacking Dwarves, two Treasures");
+    assert_eq!(g.player(P0).tokens_there().treasures, before + 3, "two attacking Dwarves, two Treasures");
 }
 
 #[test]
@@ -72,13 +72,13 @@ fn magda_sacrifices_five_treasures_for_an_artifact_or_dragon() {
     let mut g = tbl();
     let m = perm(&mut g, P0, "Magda, Brazen Outlaw");
     set_library(&mut g, P0, &["Lightning Bolt", "Sol Ring", "Balefire Dragon"]);
-    g.player_mut(P0).treasures = 4;
+    g.player_mut(P0).tokens.put("Treasure", 4);
     assert!(options(&mut g, m, P0, Some(false)).is_empty(), "four Treasures are not enough");
-    g.player_mut(P0).treasures = 6;
+    g.player_mut(P0).tokens.put("Treasure", 6);
     let o = options(&mut g, m, P0, Some(false));
     assert_eq!(o.len(), 1);
     assert!(run(&mut g, P0, &o[0]));
-    assert_eq!(g.player(P0).treasures, 1, "five sacrificed");
+    assert_eq!(g.player(P0).tokens_there().treasures, 1, "five sacrificed");
     let got = has_perm(&g, P0, "Sol Ring") || has_perm(&g, P0, "Balefire Dragon");
     assert!(got, "an artifact or Dragon is on the battlefield");
     assert!(!has_perm(&g, P0, "Lightning Bolt"));
@@ -138,7 +138,7 @@ fn tataru_enters_you_draw_and_an_opponent_may_draw() {
         g.player(P1).hand.len() - h1 + g.player(PlayerId(2)).hand.len() - h2 + g.player(PlayerId(3)).hand.len() - h3;
     assert_eq!(drawn, 1, "exactly one opponent drew");
     // that opponent drew on our turn: Scions' Secretary made a tapped Treasure
-    assert_eq!((g.player(P0).treasures, g.player(P0).tapped_treasures), (1, 1), "a tapped Treasure");
+    assert_eq!((g.player(P0).tokens_there().treasures, g.player(P0).tokens_there().tapped_treasures), (1, 1), "a tapped Treasure");
     assert_eq!(g.player(P0).live_treasures(), 0, "no mana from it yet");
 }
 
@@ -152,21 +152,21 @@ fn scions_secretary_once_a_turn_and_not_on_their_own_turn() {
     }
     let t = perm(&mut g, P0, "Tataru Taru");
     sim_core::engine::stack::flush_triggers(&mut g).unwrap();
-    let base = g.player(P0).treasures;
+    let base = g.player(P0).tokens_there().treasures;
     set_library(&mut g, P1, &["Mountain", "Mountain", "Mountain", "Mountain"]);
     g.active = Some(P1);
     sim_core::engine::zones::draw(&mut g, P1, 1, false).unwrap();
     sim_core::engine::stack::flush_triggers(&mut g).unwrap();
-    assert_eq!(g.player(P0).treasures, base, "their own turn");
+    assert_eq!(g.player(P0).tokens_there().treasures, base, "their own turn");
     g.active = Some(P0);
     g.round = 2; // (a new turn: the Treasure from the enter-trigger draw used the first turn's)
-    let base = g.player(P0).treasures;
+    let base = g.player(P0).tokens_there().treasures;
     for _ in 0..3 {
         sim_core::engine::zones::draw(&mut g, P1, 1, false).unwrap();
         sim_core::engine::stack::flush_triggers(&mut g).unwrap();
     }
-    assert_eq!(g.player(P0).treasures, base + 1, "once each turn");
-    assert_eq!(g.player(P0).tapped_treasures, g.player(P0).treasures, "all tapped");
+    assert_eq!(g.player(P0).tokens_there().treasures, base + 1, "once each turn");
+    assert_eq!(g.player(P0).tokens_there().tapped_treasures, g.player(P0).tokens_there().treasures, "all tapped");
     let _ = t;
 }
 
@@ -182,7 +182,7 @@ fn tataru_with_ertai_in_hand() {
     perm(&mut g, P0, "Tataru Taru");
     sim_core::engine::stack::flush_triggers(&mut g).unwrap();
     assert!(g.player(P0).hand.iter().any(|&c| &*g.db.get(c).name == "Ertai Resurrected"));
-    assert_eq!(g.player(P0).treasures, 1, "the opponent's draw on our turn makes a Treasure");
+    assert_eq!(g.player(P0).tokens_there().treasures, 1, "the opponent's draw on our turn makes a Treasure");
 }
 
 // ======================================================== Teferi, Who Slows the Sunset
@@ -267,7 +267,7 @@ fn spider_woman_makes_opposing_artifacts_and_creatures_enter_tapped() {
     let own_tok = token(&mut g, P0, 2);
     assert!(!g.perm(own_tok).tapped);
     sim_core::engine::zones::add_treasure(&mut g, P1, 1).unwrap();
-    assert_eq!(g.player(P1).tapped_treasures, 1, "an opposing Treasure enters tapped");
+    assert_eq!(g.player(P1).tokens_there().tapped_treasures, 1, "an opposing Treasure enters tapped");
     let enchant = perm(&mut g, P1, "Rhystic Study");
     assert!(!g.perm(enchant).tapped, "an enchantment is not an artifact or creature");
 }

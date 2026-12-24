@@ -143,13 +143,13 @@ fn sac_artifact(g: &mut Game, q: PlayerId, keep: Option<PermId>) -> Res<bool> {
         }
         Ok(())
     };
-    if g.player(q).treasures > 0 {
-        g.player_mut(q).sac_treasure();
+    if g.player(q).tokens_there().treasures > 0 {
+        g.player_mut(q).tokens.sacrifice("Treasure", 1);
         fire(g, "Treasure")?;
         return Ok(true);
     }
-    if g.player(q).clues > 0 {
-        g.player_mut(q).clues -= 1;
+    if g.player(q).tokens_there().clues > 0 {
+        g.player_mut(q).tokens.sacrifice("Clue", 1);
         fire(g, "Clue")?;
         return Ok(true);
     }
@@ -176,14 +176,14 @@ fn spare_artifacts(g: &Game, q: PlayerId, keep: Option<PermId>) -> u32 {
         .iter()
         .filter(|&&m| Some(m) != keep && live(g, m) && is_artifact(g, m) && !g.perm(m).is_cmd && pval(g, m) < 2.5)
         .count() as u32;
-    pl.treasures + pl.clues + pl.foods + perms
+    pl.tokens_there().treasures + pl.tokens_there().clues + pl.tokens_there().foods + perms
 }
 
 /// the artifacts q controls (Smaug's X): artifact permanents and its Treasure, Food and Clue tokens
 fn artifacts_of(g: &Game, q: PlayerId) -> i32 {
     let pl = g.player(q);
     let perms = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() as u32;
-    (perms + pl.treasures + pl.foods + pl.clues) as i32
+    (perms + pl.tokens_there().treasures + pl.tokens_there().foods + pl.tokens_there().clues) as i32
 }
 
 /// a symmetric "each player loses / discards / sacrifices" spell or trigger: what player q gives up, in cards' worth
@@ -446,10 +446,10 @@ fn techno_target(g: &mut Game, o: PlayerId, src: PermId) -> Option<(CardId, u32)
         return None;
     }
     // the {2}{B} must still be payable once the Treasures are gone
-    let t = g.player(o).treasures.min(x);
-    g.player_mut(o).treasures -= t;
+    let before = g.player(o).tokens;
+    g.player_mut(o).tokens.sacrifice("Treasure", x);
     let ok = can_pay(g, o, 2, "B", false);
-    g.player_mut(o).treasures += t;
+    g.player_mut(o).tokens = before;
     ok.then_some((c, x))
 }
 

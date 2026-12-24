@@ -224,7 +224,7 @@ fn karn_table() -> Game {
 }
 
 fn treasures(g: &Game, p: PlayerId) -> u32 {
-    g.player(p).treasures
+    g.player(p).tokens_there().treasures
 }
 
 fn vault_options(g: &mut Game, vault: PermId, sorcery_ok: bool) -> Vec<Opt> {

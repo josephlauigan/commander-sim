@@ -379,9 +379,9 @@ fn a_treasure_food_or_clue_is_sacrificed_for_no_mana_and_leaves_the_count() {
         let pr = perm(&mut g, P0, PRIEST);
         zones::make_artifact_tokens(&mut g, P0, kind, 2).unwrap();
         let count = |g: &Game| match kind {
-            "Treasure" => g.player(P0).treasures,
-            "Food" => g.player(P0).foods,
-            _ => g.player(P0).clues,
+            "Treasure" => g.player(P0).tokens_there().treasures,
+            "Food" => g.player(P0).tokens_there().foods,
+            _ => g.player(P0).tokens_there().clues,
         };
         assert_eq!(count(&g), 2);
         let s = priest_sources(&g);

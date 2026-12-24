@@ -167,7 +167,7 @@ fn plunderer_does_not_trigger_on_its_own_death_but_does_for_each_other_creature_
         assert_eq!(queued(&g, plunderer), 3, "first={first}: two tokens and Elves, not itself, not P1's tokens");
         stack::flush_triggers(&mut g).unwrap();
         stack::settle_stack(&mut g).unwrap();
-        assert_eq!(g.player(P0).treasures, 3, "first={first}: a Treasure for each");
+        assert_eq!(g.player(P0).tokens_there().treasures, 3, "first={first}: a Treasure for each");
     }
 }
 
@@ -187,7 +187,7 @@ fn plunderer_and_an_enchantment_wipe_pay_out_after_the_wipe_ends() {
     g.resolving -= 1;
     settle(&mut g);
     assert_eq!(creatures(&g, P0), 0);
-    assert_eq!(g.player(P0).treasures, 2, "two other creatures died with it");
+    assert_eq!(g.player(P0).tokens_there().treasures, 2, "two other creatures died with it");
 }
 
 #[test]
@@ -479,9 +479,9 @@ fn doubling_season_and_panharmonicon_do_not_change_how_many_dies_triggers_there_
         }
         settle(&mut g);
         if extra == Some("Doubling Season") {
-            assert!(g.player(P0).treasures >= 3, "Doubling Season only adds to the Treasures the triggers make");
+            assert!(g.player(P0).tokens_there().treasures >= 3, "Doubling Season only adds to the Treasures the triggers make");
         } else {
-            assert_eq!(g.player(P0).treasures, 3);
+            assert_eq!(g.player(P0).tokens_there().treasures, 3);
         }
     }
 }

@@ -555,12 +555,15 @@ fn signature(g: &Game, p: PlayerId) -> u64 {
     let mut lands: Vec<(u16, bool)> = pl.lands.iter().map(|&l| (g.perm(l).card().0, g.perm(l).tapped)).collect();
     lands.sort_unstable();
     lands.hash(&mut h);
+    if !pl.phased_lands.is_empty() {
+        pl.phased_lands.iter().map(|&l| g.perm(l).card().0).collect::<Vec<_>>().hash(&mut h);
+    }
     use crate::engine::pool::Kind;
     let f = |k| pl.mana.get(k);
     let fl = [Kind::W, Kind::U, Kind::B, Kind::R, Kind::G, Kind::C, Kind::Any].map(f);
     (fl[0], fl[1], fl[2], fl[3], fl[4], fl[5], fl[6], pl.mana.art(), pl.mana.spell()).hash(&mut h);
     known_top(g, p).iter().map(|c| c.0).collect::<Vec<_>>().hash(&mut h);
-    (pl.life, pl.gy.len(), pl.library.len(), pl.treasures, pl.land_turn).hash(&mut h);
+    (pl.life, pl.gy.len(), pl.library.len(), pl.tokens_there().treasures, pl.land_turn).hash(&mut h);
     h.finish()
 }
 
@@ -593,12 +596,11 @@ pub fn next_turn(g: &mut Game, p: PlayerId) -> Res<Option<CardId>> {
     pl.spells_this_turn = 0;
     pl.lands_played = 0;
     pl.yawg = false;
-    pl.tapped_treasures = 0;
+    pl.tokens.untap();
     crate::engine::turn::phase_in_for(g, p); // what is still phased out belongs to another player's untap step
     for l in g.player(p).lands.clone() {
-        if !g.perm(l).phased {
-            g.perm_mut(l).tapped = false;
-        }
+        g.perm_mut(l).tapped = false;
+        g.perm_mut(l).sick = false; // a creature land (Dryad Arbor)
     }
     for m in g.player(p).perms.clone() {
         let keep = card_tag(g, m, Tag::Nountap);
@@ -901,9 +903,7 @@ fn window_of(mut w: Game, p: PlayerId) -> Game {
     }
     for q in w.after(p).collect::<Vec<_>>() {
         for l in w.player(q).lands.clone() {
-            if !w.perm(l).phased {
-                w.perm_mut(l).tapped = false;
-            }
+            w.perm_mut(l).tapped = false;
         }
         for m in w.player(q).perms.clone() {
             let keep = card_tag(&w, m, Tag::Nountap);
@@ -911,7 +911,7 @@ fn window_of(mut w: Game, p: PlayerId) -> Game {
                 w.perm_mut(m).tapped = false;
             }
         }
-        w.player_mut(q).tapped_treasures = 0;
+        w.player_mut(q).tokens.untap();
     }
     crate::impls::kr_weaponry::end_expired(&mut w); // a Thran Weaponry pump that ended in this forecast stays ended
     w

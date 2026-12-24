@@ -11,7 +11,7 @@ use crate::engine::removal::legal_targets;
 use crate::engine::stack::counter_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{army_of, epow, etgh, find, has, pval, silenced, threat};
-use crate::engine::zones::{max_by, searchable};
+use crate::engine::zones::{counter_token_value, max_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -516,7 +516,7 @@ pub fn gy_worth(g: &Game, q: PlayerId, c: CardId) -> f64 {
         && (has_rean_access(g, q)
             || g.player(q).perms.iter().any(|&m| {
                 let x = g.perm(m);
-                !x.phased && x.cd.is_some_and(|cd| GY_ENGINES.contains(&&*g.db.get(cd).name))
+                !x.phased && x.ability_cd().is_some_and(|cd| GY_ENGINES.contains(&&*g.db.get(cd).name))
             }))
     {
         let bomb = if super::values::on(g, q) {
@@ -565,6 +565,16 @@ impl WipeRule {
         r
     }
 
+    /// does it take q's counted tokens (the artifact tokens kept as counts)?
+    pub fn takes_counted_tokens(&self, q: PlayerId) -> bool {
+        match self.kind {
+            "farewell" | "austere2" => self.modes.contains(&"art"),
+            "vandal" | "rift" => q != self.caster,
+            "rebuke" => Some(q) == self.victim,
+            _ => false,
+        }
+    }
+
     /// does it hit permanent m, controlled by q?
     pub fn hits(&self, g: &Game, m: PermId, q: PlayerId) -> bool {
         let x = g.perm(m);
@@ -592,7 +602,7 @@ impl WipeRule {
                 }
                 match k {
                     "dmg13" => etgh(g, m) <= 13,
-                    "austere" => cd.is_some_and(|d| d.cmc >= 4),
+                    "austere" => crate::engine::values::mana_value(g, m) >= 4,
                     "nib" => self.biggest.is_some() && etgh(g, m) <= self.x,
                     _ => true,
                 }
@@ -609,8 +619,8 @@ fn mode_hit(g: &Game, modes: &[Sym], m: PermId) -> bool {
     (modes.contains(&"art") && ty(Types::ARTIFACT))
         || (modes.contains(&"ench") && ty(Types::ENCHANTMENT))
         || (modes.contains(&"cre") && cre)
-        || (modes.contains(&"le3") && cre && cd.is_none_or(|d| d.cmc <= 3))
-        || (modes.contains(&"ge4") && cre && cd.is_some_and(|d| d.cmc >= 4))
+        || (modes.contains(&"le3") && cre && crate::engine::values::mana_value(g, m) <= 3)
+        || (modes.contains(&"ge4") && cre && crate::engine::values::mana_value(g, m) >= 4)
 }
 
 /// ais.wipe_loss: what q loses to caster's wipe of this kind, by the wipe's own rule: bounced cards count half (they
@@ -620,7 +630,8 @@ pub fn wipe_loss(g: &Game, q: PlayerId, kind: &str, caster: PlayerId) -> f64 {
     let mut loss = 0.0;
     for &m in g.creature_field(q) {
         let x = g.perm(m);
-        if x.phased || !rule.hits(g, m, q) {
+        // (a creature land is a land: what returns nonland permanents leaves it)
+        if x.phased || !rule.hits(g, m, q) || (matches!(kind, "rift" | "rebuke") && g.player(q).lands.contains(&m)) {
             continue;
         }
         let mut v = pval(g, m);
@@ -628,6 +639,9 @@ pub fn wipe_loss(g: &Game, q: PlayerId, kind: &str, caster: PlayerId) -> f64 {
             v *= 0.5;
         }
         loss += v;
+    }
+    if rule.takes_counted_tokens(q) {
+        loss += counter_token_value(g, q);
     }
     loss
 }
@@ -655,6 +669,11 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
                 }
             }
         }
+        if modes.contains(&"art") {
+            for &q in &alive {
+                *(if q == p { &mut ml } else { &mut ol }) += counter_token_value(g, q);
+            }
+        }
         return (ol, ml, None);
     }
     if kind == "vandal" {
@@ -663,14 +682,18 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
             .flat_map(|q| g.player(q).perms.iter().copied())
             .filter(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
             .map(|m| pval(g, m))
-            .sum();
+            .sum::<f64>()
+            + g.opps(p).map(|q| counter_token_value(g, q)).sum::<f64>();
         return (ol, 0.0, None);
     }
     if matches!(kind, "rift" | "rebuke") {
         let bounced = |m: PermId| pval(g, m) * if g.perm(m).token || kind != "rift" { 1.0 } else { 0.5 };
         let vals: Vec<(PlayerId, f64)> = g
             .opps(p)
-            .map(|q| (q, g.player(q).perms.iter().filter(|&&m| !g.perm(m).phased).map(|&m| bounced(m)).sum()))
+            .map(|q| {
+                let perms = g.player(q).perms.iter().filter(|&&m| !g.perm(m).phased).map(|&m| bounced(m));
+                (q, perms.sum::<f64>() + counter_token_value(g, q))
+            })
             .collect();
         if vals.is_empty() {
             return (0.0, 0.0, None);
@@ -753,8 +776,11 @@ pub fn wipe_modes(g: &Game, p: PlayerId, kind: &str) -> Vec<Sym> {
     let ty =
         |m: PermId, t: Types| g.perm(m).cd.map_or(t == Types::CREATURE, |_| crate::engine::values::ptypes(g, m).has(t));
     let cmc = |m: PermId| g.perm(m).cd.map(|_| crate::engine::values::mana_value(g, m));
+    // (the counted tokens are artifacts, and not in `perms`)
+    let tokens: f64 =
+        g.players.iter().filter(|q| q.alive).map(|q| if q.id == p { -1.2 } else { 1.0 } * counter_token_value(g, q.id)).sum();
     let mut opts: Vec<(Sym, f64)> =
-        vec![("art", val(&|m| ty(m, Types::ARTIFACT))), ("ench", val(&|m| ty(m, Types::ENCHANTMENT)))];
+        vec![("art", val(&|m| ty(m, Types::ARTIFACT)) + tokens), ("ench", val(&|m| ty(m, Types::ENCHANTMENT)))];
     if kind == "farewell" {
         opts.push(("cre", val(&|m| g.is_creature(m))));
         // exile all graveyards: theirs (recursion) against yours (reanimation)
@@ -1004,7 +1030,7 @@ pub fn braids_sacrifice(g: &mut Game, p: PlayerId) -> Res {
             continue;
         }
         if g.is_creature(m) {
-            // (a creature land is a land lost as well)
+            // (a creature land is a land lost as well: more than either alone)
             let land = if !g.is_land_creature(m) {
                 0.0
             } else if g.player(p).lands.len() >= 6 {

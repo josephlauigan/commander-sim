@@ -86,14 +86,14 @@ fn smaug_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     let cands = |g: &Game| choice::any_target(g, o, Some(src));
     let legal = |g: &Game, t: Tgt| choice::any_target_legal(g, o, Some(src), t);
     let slot = Slot::one("Smaug: damage equal to your Treasures to which target?", &cands, &legal);
-    let ai = |g: &Game| smaug_pick(g, o, g.player(o).treasures as i32, src);
+    let ai = |g: &Game| smaug_pick(g, o, g.player(o).tokens_there().treasures as i32, src);
     let Some(ch) =
         target_window(g, o, Some(src), "damage equal to your Treasures", Some(4.0), &Spec::single(&slot), &ai)?
     else {
         return Ok(vec![]);
     };
     // X is the Treasures you control as the trigger resolves
-    let x = g.player(p).treasures as i32;
+    let x = g.player(p).tokens_there().treasures as i32;
     if x == 0 {
         return Ok(vec![]);
     }

@@ -202,7 +202,7 @@ fn gleaming_splendor_has_its_window_and_makes_the_treasure_on_both_paths() {
         g.player_mut(P1).draw_n = 2;
         let ts = vec![hook(&g, splendor, Event::Draw, Call::Player { p: P1 })];
         queue_triggers(&mut g, ts).unwrap();
-        assert_eq!(g.player(P0).treasures, 1, "stack={stack}");
+        assert_eq!(g.player(P0).tokens_there().treasures, 1, "stack={stack}");
         let a = g.probe_audit.as_ref().unwrap();
         assert!(a.impure.is_empty(), "stack={stack}: {a:?}");
     }
@@ -217,11 +217,11 @@ fn cabbage_merchant_triggers_without_a_food_and_sacrifices_one_if_held() {
             let mut g = table3(stack);
             let merchant = perm(&mut g, P0, "The Cabbage Merchant");
             let attacker = token(&mut g, P1, 2);
-            g.player_mut(P0).foods = foods;
+            g.player_mut(P0).tokens.put("Food", foods);
             let call = Call::CombatDamage { p: P1, a: attacker, d: P0, dmg: 2 };
             let ts = vec![hook(&g, merchant, Event::CombatDamage, call)];
             queue_triggers(&mut g, ts).unwrap();
-            assert_eq!(g.player(P0).foods, foods.saturating_sub(1), "stack={stack} foods={foods}");
+            assert_eq!(g.player(P0).tokens_there().foods, foods.saturating_sub(1), "stack={stack} foods={foods}");
             let a = g.probe_audit.as_ref().unwrap();
             assert!(a.stack_dropped.is_empty() && a.impure.is_empty(), "{a:?}");
             if stack {

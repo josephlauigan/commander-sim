@@ -88,23 +88,23 @@ fn thanos_token_copies_have_the_copied_cards_mana_value_and_other_tokens_zero() 
 #[test]
 fn lotho_drains_and_makes_a_treasure_on_each_players_second_spell_each_turn() {
     let mut g = tbl();
-    let t0 = g.player(P0).treasures;
+    let t0 = g.player(P0).tokens_there().treasures;
     perm(&mut g, P0, "Lotho, Corrupt Shirriff");
-    assert_eq!(g.player(P0).treasures, t0, "nothing happens when Lotho enters");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0, "nothing happens when Lotho enters");
     g.active = Some(P1);
     cast_free(&mut g, P1, "Lightning Bolt");
-    assert_eq!(g.player(P0).treasures, t0, "the first spell does nothing");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0, "the first spell does nothing");
     assert_eq!(g.player(P0).life, 40);
     cast_free(&mut g, P1, "Opt");
-    assert_eq!(g.player(P0).treasures, t0 + 1, "an opponent's second spell: a Treasure for Lotho's controller");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1, "an opponent's second spell: a Treasure for Lotho's controller");
     assert_eq!(g.player(P0).life, 39, "and Lotho's controller loses 1 life");
     cast_free(&mut g, P1, "Brainstorm");
-    assert_eq!(g.player(P0).treasures, t0 + 1, "the third spell does nothing");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1, "the third spell does nothing");
     // its controller's own second spell counts too
     g.active = Some(P0);
     cast_free(&mut g, P0, "Opt");
     cast_free(&mut g, P0, "Brainstorm");
-    assert_eq!(g.player(P0).treasures, t0 + 2);
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 2);
     assert_eq!(g.player(P0).life, 38);
 }
 

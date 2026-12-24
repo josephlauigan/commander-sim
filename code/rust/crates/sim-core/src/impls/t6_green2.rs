@@ -341,7 +341,7 @@ fn foods_tapped(g: &Game, m: PermId) -> u32 {
 
 /// the Foods p could tap now
 pub fn foods_untapped(g: &Game, m: PermId) -> u32 {
-    g.player(g.perm(m).owner).foods.saturating_sub(foods_tapped(g, m))
+    g.player(g.perm(m).owner).tokens_there().foods.saturating_sub(foods_tapped(g, m))
 }
 
 /// Whenever an opponent casts a noncreature spell, create a Food token.
@@ -366,9 +366,9 @@ fn merchant_damage(g: &mut Game, src: Src, _p: PlayerId, _a: PermId, d: PlayerId
         return Ok(());
     }
     // "sacrifice a Food": the trigger exists whether or not there is one (the Foods are read as it resolves)
-    if trigger_window(g, o, Some(src), "sacrifice a Food", Some(2.0))? && g.player(o).foods > 0 {
+    if trigger_window(g, o, Some(src), "sacrifice a Food", Some(2.0))? && g.player(o).tokens_there().foods > 0 {
         sac_food(g, o, 1)?;
-        let t = foods_tapped(g, src).min(g.player(o).foods);
+        let t = foods_tapped(g, src).min(g.player(o).tokens_there().foods);
         g.perm_mut(src).data.set(DataKey::Burden, Val::Int(t as i64));
     }
     Ok(())

@@ -89,14 +89,14 @@ fn curse_of_opulence_makes_gold_when_its_player_is_attacked() {
     let curse = perm(&mut g, P0, "Curse of Opulence");
     assert_eq!(g.perm(curse).data.get(DataKey::T12Isshin), Some(&Val::Player(P2)), "it enchants the leader");
     let t1 = token(&mut g, P1, 2);
-    let (tr0, tr1) = (g.player(P0).treasures, g.player(P1).treasures);
+    let (tr0, tr1) = (g.player(P0).tokens_there().treasures, g.player(P1).tokens_there().treasures);
     combat::attack_triggers(&mut g, P1, &[t1], P2).unwrap();
-    assert_eq!((g.player(P0).treasures, g.player(P1).treasures), (tr0 + 1, tr1 + 1), "you and the attacker");
+    assert_eq!((g.player(P0).tokens_there().treasures, g.player(P1).tokens_there().treasures), (tr0 + 1, tr1 + 1), "you and the attacker");
     combat::attack_triggers(&mut g, P1, &[t1], P0).unwrap();
-    assert_eq!(g.player(P0).treasures, tr0 + 1, "attacking another player: nothing");
+    assert_eq!(g.player(P0).tokens_there().treasures, tr0 + 1, "attacking another player: nothing");
     let t0 = token(&mut g, P0, 2);
     combat::attack_triggers(&mut g, P0, &[t0], P2).unwrap();
-    assert_eq!((g.player(P0).treasures, g.player(P1).treasures), (tr0 + 2, tr1 + 1), "your own attack: one Gold");
+    assert_eq!((g.player(P0).tokens_there().treasures, g.player(P1).tokens_there().treasures), (tr0 + 2, tr1 + 1), "your own attack: one Gold");
 }
 
 // ======================================================== Reconnaissance
@@ -171,9 +171,9 @@ fn breena_rewards_attacks_on_an_opponent_with_more_life() {
 fn lannery_storm_grows_when_you_sacrifice_a_treasure() {
     let mut g = game();
     let c = perm(&mut g, P0, "Captain Lannery Storm");
-    let tr = g.player(P0).treasures;
+    let tr = g.player(P0).tokens_there().treasures;
     combat::attack_triggers(&mut g, P0, &[c], P1).unwrap();
-    assert_eq!(g.player(P0).treasures, tr + 1, "attack: a Treasure (compiled)");
+    assert_eq!(g.player(P0).tokens_there().treasures, tr + 1, "attack: a Treasure (compiled)");
     let p = epow(&g, c);
     fire_trigger(&mut g, Event::Sacrifice, Call::Sacrifice { p: P0, what: Sacrificed::Token("Treasure") }).unwrap();
     assert_eq!(epow(&g, c), p + 1, "+1/+0");
@@ -188,14 +188,14 @@ fn firebender_ascension_counts_attack_triggers_and_copies_from_four() {
     let mut g = game();
     let fa = perm(&mut g, P0, "Firebender Ascension");
     let c = perm(&mut g, P0, "Captain Lannery Storm");
-    let tr = g.player(P0).treasures;
+    let tr = g.player(P0).tokens_there().treasures;
     combat::attack_triggers(&mut g, P0, &[c], P1).unwrap();
     assert_eq!(g.perm(fa).data.get(DataKey::T12Isshin), Some(&Val::Int(1)), "one quest counter");
-    assert_eq!(g.player(P0).treasures, tr + 1, "no copy yet");
+    assert_eq!(g.player(P0).tokens_there().treasures, tr + 1, "no copy yet");
     g.perm_mut(fa).data.set(DataKey::T12Isshin, Val::Int(3));
-    let tr = g.player(P0).treasures;
+    let tr = g.player(P0).tokens_there().treasures;
     combat::attack_triggers(&mut g, P0, &[c], P1).unwrap();
-    assert_eq!(g.player(P0).treasures, tr + 2, "the fourth counter copies the Treasure trigger");
+    assert_eq!(g.player(P0).tokens_there().treasures, tr + 2, "the fourth counter copies the Treasure trigger");
     let t = token(&mut g, P0, 2);
     combat::attack_triggers(&mut g, P0, &[t], P1).unwrap();
     assert_eq!(g.perm(fa).data.get(DataKey::T12Isshin), Some(&Val::Int(4)), "a vanilla attacker: no counter");
@@ -211,10 +211,10 @@ fn an_attacking_creature_firebender_ascension_does_not_count_itself() {
     combat::attack_triggers(&mut g, P0, &[fa], P1).unwrap();
     assert_eq!(g.perm(fa).data.get(DataKey::T12Isshin), Some(&Val::Int(5)), "no counter for its own ability");
     let c = perm(&mut g, P0, "Captain Lannery Storm");
-    let tr = g.player(P0).treasures;
+    let tr = g.player(P0).tokens_there().treasures;
     combat::attack_triggers(&mut g, P0, &[fa, c], P1).unwrap();
     assert_eq!(g.perm(fa).data.get(DataKey::T12Isshin), Some(&Val::Int(6)), "Lannery's trigger counts");
-    assert_eq!(g.player(P0).treasures, tr + 2, "and is copied");
+    assert_eq!(g.player(P0).tokens_there().treasures, tr + 2, "and is copied");
 }
 
 // ======================================================== Hammers of Moradin

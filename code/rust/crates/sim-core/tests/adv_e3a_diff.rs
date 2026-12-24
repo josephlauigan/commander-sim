@@ -17,7 +17,7 @@ fn digest(g: &Game) -> u64 {
     fnv(&mut h, g.winner.map_or(99, |w| w.0 as u64));
     for p in g.players.iter() {
         fnv(&mut h, p.life as u64);
-        fnv(&mut h, p.treasures as u64);
+        fnv(&mut h, p.tokens_there().treasures as u64);
         for c in p.hand.iter() {
             fnv(&mut h, c.0 as u64);
         }

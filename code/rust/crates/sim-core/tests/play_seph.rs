@@ -69,7 +69,7 @@ fn deadly_dispute_sacrifices_your_pick() {
     seat(&mut g, P0, vec![act(json!({"do": "cast", "card": 0})), pick(0), pass()]);
     human_main(&mut g, P0, false).unwrap();
     assert!(!g.player(P0).perms.contains(&a));
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
 }
 
 // ------------------------------------------------------------------ FromTheGraveyard

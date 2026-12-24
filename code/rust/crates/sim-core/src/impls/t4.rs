@@ -1117,7 +1117,7 @@ fn ragavan(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
 /// Xorn (Approximate: an extra Treasure for hooked Treasure makers)
 fn xorn(g: &mut Game, src: Src, p: PlayerId, kinds: &[Sym], _n: i32) -> Res {
     if p == owner(g, src) && kinds.contains(&"Treasure") {
-        g.player_mut(p).treasures += 1;
+        g.player_mut(p).tokens.make("Treasure", 1, false);
     }
     Ok(())
 }
@@ -1152,7 +1152,7 @@ fn scoundrel(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         || x.sick
         || post.is_none()
         || !can_pay(g, p, 1, "", false)
-        || (pl.treasures == 0 && pl.foods == 0 && pl.clues == 0)
+        || (pl.tokens_there().treasures == 0 && pl.tokens_there().foods == 0 && pl.tokens_there().clues == 0)
     {
         return Ok(vec![]);
     }

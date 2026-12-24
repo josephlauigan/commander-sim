@@ -186,7 +186,7 @@ pub fn untap_lock(g: &Game, p: PlayerId) -> Option<UntapLock> {
     let pl = g.player(p);
     let lands = pl.lands.iter().copied().filter(|&l| g.perm(l).tapped).collect();
     let perms = pl.perms.iter().copied().filter(|&m| g.perm(m).on_bf && g.perm(m).tapped).collect();
-    Some(UntapLock { winter, stat, b2b, lands, perms, treasures: pl.tapped_treasures })
+    Some(UntapLock { winter, stat, b2b, lands, perms, treasures: pl.tokens_there().tapped_treasures })
 }
 
 /// how much p wants land l untapped: one mana, a little more for each colour it makes
@@ -263,7 +263,7 @@ fn apply_lock(g: &mut Game, p: PlayerId, k: UntapLock) {
                 _ => {}
             }
         }
-        g.player_mut(p).tapped_treasures = k.treasures - kept_treasures;
+        g.player_mut(p).tokens.set_tapped(k.treasures - kept_treasures);
     }
     let after = g.player(p).lands.iter().filter(|&&l| !g.perm(l).tapped).count();
     crate::glog!(
@@ -301,11 +301,11 @@ fn unwinding_clock(g: &mut Game, p: PlayerId) {
             }
         }
         for l in g.player(q).lands.clone() {
-            if g.perm(l).tapped && !g.perm(l).phased && g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT) {
+            if g.perm(l).tapped && g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT) {
                 g.perm_mut(l).tapped = false;
             }
         }
-        g.player_mut(q).tapped_treasures = 0;
+        g.player_mut(q).tokens.untap();
         crate::glog!(g, "    Unwinding Clock untaps {}'s artifacts", pname(g, q));
     }
 }
@@ -497,7 +497,7 @@ fn artifacts_of(g: &Game, p: PlayerId) -> u32 {
     let pl = g.player(p);
     let perms = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() as u32;
     let lands = pl.lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT)).count() as u32;
-    perms + lands + pl.treasures
+    perms + lands + pl.tokens_there().treasures
 }
 
 /// 12+: {U},{T}: {U} for each artifact you control (net: one less, for the {U} it costs); else {T}: {U}

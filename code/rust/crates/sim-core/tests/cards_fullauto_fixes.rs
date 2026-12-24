@@ -316,7 +316,7 @@ fn the_dreadsire_ward_counts_only_permanents_with_a_mana_value_of_one_or_more() 
     assert!(!affordable(&g));
     token(&mut g, P1, 1);
     lands(&mut g, P1, "Wastes", 1, false);
-    g.player_mut(P1).treasures = 2;
+    g.player_mut(P1).tokens.put("Treasure", 2);
     assert!(!affordable(&g), "a plain token, a land and Treasures have no mana value of 1 or more");
     // a token copy of a card with mana value 1 or more counts (CR 707.2)
     let copy = perm(&mut g, P1, "Sol Ring");

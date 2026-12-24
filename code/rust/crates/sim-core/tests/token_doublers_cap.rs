@@ -43,14 +43,14 @@ fn the_multiplier_stops_at_the_cap() {
 #[test]
 fn forty_doublers_make_treasures_without_overflow() {
     let mut g = doublers(40);
-    let before = g.player(P0).treasures;
+    let before = g.player(P0).tokens_there().treasures;
     // before the cap: the first made u32::MAX Treasures (-1 read as u32), the second panicked in note_tokens
     zones::add_treasure(&mut g, P0, 1).unwrap();
     zones::add_treasure(&mut g, P0, 1).unwrap();
     zones::make_artifact_tokens(&mut g, P0, "Clue", 2).unwrap();
     let cap = repl::MULT_CAP;
-    assert_eq!(g.player(P0).treasures, before + 2 * cap);
-    assert_eq!(g.player(P0).clues, 2 * cap);
+    assert_eq!(g.player(P0).tokens_there().treasures, before + 2 * cap);
+    assert_eq!(g.player(P0).tokens_there().clues, 2 * cap);
     assert_eq!(g.player(P0).tok_made.1, 4 * cap);
     // creature tokens: the battlefield's cap, as before
     let made = zones::make_tokens(&mut g, P0, Tokens::new(1, 1)).unwrap();

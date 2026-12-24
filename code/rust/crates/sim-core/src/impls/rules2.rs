@@ -1926,7 +1926,7 @@ fn sfm_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// {1}{G}, {T}: a Food (at end of turn)
 fn goose_food(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if p != g.perm(src).owner || g.perm(src).tapped || !can_pay(g, p, 1, "G", false) || g.player(p).foods > 0 {
+    if p != g.perm(src).owner || g.perm(src).tapped || !can_pay(g, p, 1, "G", false) || g.player(p).tokens_there().foods > 0 {
         return Ok(vec![]);
     }
     if post.is_some() {
@@ -1976,7 +1976,7 @@ fn spinner_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     let lands = g.player(p).lands.clone();
-    let l = lands.iter().copied().find(|&l| g.perm(l).tapped).unwrap_or(lands[0]);
+    let l = lands.iter().copied().min_by_key(|&l| super::lands::animate_rank(g, l)).unwrap();
     super::lands::animate(g, p, l, x, x, &["trample", "haste"], false);
     Ok(true)
 }

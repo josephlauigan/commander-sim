@@ -109,7 +109,7 @@ pub fn korvold_sacrifice(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         Land(PermId),
     }
     let mut opts: Vec<(Pick, String)> = vec![];
-    for (kind, have) in [("Food", g.player(p).foods), ("Clue", g.player(p).clues), ("Treasure", g.player(p).treasures)]
+    for (kind, have) in [("Food", g.player(p).tokens_there().foods), ("Clue", g.player(p).tokens_there().clues), ("Treasure", g.player(p).tokens_there().treasures)]
     {
         if have > 0 {
             opts.push((Pick::Token(kind), format!("a {kind} token ({have})")));
@@ -138,8 +138,7 @@ pub fn korvold_sacrifice(g: &mut Game, p: PlayerId, src: PermId) -> Res {
                     crate::impls::common::sac_food(g, p, 1)?;
                     return Ok(());
                 }
-                "Clue" => g.player_mut(p).clues -= 1,
-                _ => g.player_mut(p).treasures -= 1,
+                k => _ = g.player_mut(p).tokens.sacrifice(k, 1),
             }
             if !g.hooks.is_empty() {
                 fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Token(kind) })?;

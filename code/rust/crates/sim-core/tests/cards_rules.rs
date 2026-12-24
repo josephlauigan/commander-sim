@@ -195,11 +195,11 @@ fn sunfall_exiles_everything_and_incubates() {
     let f = g.registry.get(c).unwrap().resolve.unwrap();
     f(&mut g, P0, c, &Ctx::default()).unwrap();
     assert!(g.players.iter().all(|q| q.perms.iter().all(|&m| !g.is_creature(m))));
-    assert_eq!(g.player(P0).incubator, 5);
+    assert_eq!(g.player(P0).tokens_there().incubator, 5);
     lands(&mut g, P0, "Plains", 2, false);
     let o = sim_core::impls::partials::incubator_options(&mut g, P0, Some(false)).unwrap();
     assert!(perform(&mut g, P0, o[0].act.as_ref().unwrap()).unwrap());
-    assert_eq!(g.player(P0).incubator, 0);
+    assert_eq!(g.player(P0).tokens_there().incubator, 0);
     let m = *g.player(P0).perms.last().unwrap();
     assert_eq!((g.perm(m).pow, g.perm(m).tgh), (5, 5));
 }
@@ -365,13 +365,13 @@ fn mystic_remora_draws_unless_the_caster_can_spare_four() {
 #[test]
 fn goldspan_dragon_makes_treasures_tap_for_two() {
     let mut g = table(&["aurelia-boros-extra-combats", "sauron"]);
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     assert_eq!(sim_core::engine::mana::total_mana(&g, P0, false), 1);
     let d = perm(&mut g, P0, "Goldspan Dragon");
     assert_eq!(sim_core::engine::mana::total_mana(&g, P0, false), 2);
     sim_core::engine::combat::attack_triggers(&mut g, P0, &[d], P1).unwrap();
     stack::settle_stack(&mut g).unwrap();
-    assert_eq!(g.player(P0).treasures, 2);
+    assert_eq!(g.player(P0).tokens_there().treasures, 2);
 }
 
 #[test]

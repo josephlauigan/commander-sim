@@ -368,7 +368,7 @@ fn hybrid_nonland_mana_sources() {
                     perm(&mut g, P0, "Lotus Petal");
                 }
             }
-            "treasure" => g.player_mut(P0).treasures = 4,
+            "treasure" => g.player_mut(P0).tokens.put("Treasure", 4),
             "mox" => {
                 for _ in 0..4 {
                     hand(&mut g, P0, &[LEYLINE]);
@@ -857,11 +857,11 @@ fn hybrid_insufficient_mixed_sources_spend_nothing() {
     let mut g = game();
     lands(&mut g, P0, "Forest", 1, false);
     perm(&mut g, P0, "Lotus Petal");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     let c = hand(&mut g, P0, &[LEYLINE])[0];
     let (gn, pi) = mana::cost_of(&g, P0, c);
     assert!(!mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
     assert!(!g.perm(g.player(P0).lands[0]).tapped);
     assert!(has_perm(&g, P0, "Lotus Petal"));
     assert_eq!(g.player(P0).life, 40);

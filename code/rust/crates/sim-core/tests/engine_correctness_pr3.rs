@@ -237,7 +237,7 @@ fn pitiless_plunderer_its_own_death_makes_no_treasure() {
     let mut g = gix_table();
     let pp = perm(&mut g, P0, "Pitiless Plunderer");
     zones::die(&mut g, pp, "destroy").unwrap();
-    assert_eq!(g.player(P0).treasures, 0, "{:?}", g.log);
+    assert_eq!(g.player(P0).tokens_there().treasures, 0, "{:?}", g.log);
 }
 
 #[test]

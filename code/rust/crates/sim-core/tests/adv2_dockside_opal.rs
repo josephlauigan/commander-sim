@@ -16,7 +16,7 @@ fn tbl() -> Game {
 }
 
 fn treasures(g: &Game, p: PlayerId) -> u32 {
-    g.player(p).treasures
+    g.player(p).tokens_there().treasures
 }
 
 // ------------------------------------------------------------------ Dockside

@@ -99,11 +99,11 @@ fn bretagard_copies_each_token_name_once() {
 #[test]
 fn bretagard_copies_a_treasure_kind_too() {
     let mut g = tbl();
-    g.player_mut(P0).treasures = 3;
+    g.player_mut(P0).tokens.put("Treasure", 3);
     let s = perm(&mut g, P0, "Battle for Bretagard");
     main1(&mut g, s, P0);
     main1(&mut g, s, P0);
-    assert_eq!(g.player(P0).treasures, 4, "one more Treasure, not one per Treasure");
+    assert_eq!(g.player(P0).tokens_there().treasures, 4, "one more Treasure, not one per Treasure");
 }
 
 #[test]

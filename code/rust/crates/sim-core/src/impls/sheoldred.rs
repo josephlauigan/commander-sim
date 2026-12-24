@@ -439,7 +439,7 @@ pub fn artifact_count(g: &Game, p: PlayerId) -> i32 {
                 && (x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || x.ttypes.contains(&"artifact"))
         })
         .count();
-    (perms as u32 + pl.treasures + pl.foods + pl.clues + pl.bloods) as i32
+    (perms as u32 + pl.tokens_there().treasures + pl.tokens_there().foods + pl.tokens_there().clues + pl.tokens_there().bloods) as i32
 }
 
 /// a creature or artifact (a permanent that has just left the battlefield keeps its card)
@@ -661,7 +661,7 @@ pub fn make_blood(g: &mut Game, p: PlayerId, n: i32) -> Res {
     if n <= 0 {
         return Ok(());
     }
-    g.player_mut(p).bloods += n as u32;
+    g.player_mut(p).tokens.make("Blood", n as u32, false);
     if !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger(
             g,
@@ -673,10 +673,10 @@ pub fn make_blood(g: &mut Game, p: PlayerId, n: i32) -> Res {
 }
 
 fn sac_blood(g: &mut Game, p: PlayerId, n: u32) -> Res<bool> {
-    if g.player(p).bloods < n {
+    if g.player(p).tokens_there().bloods < n {
         return Ok(false);
     }
-    g.player_mut(p).bloods -= n;
+    g.player_mut(p).tokens.sacrifice("Blood", n);
     for _ in 0..n {
         if !g.hooks.is_empty() {
             crate::engine::hooks::fire_trigger(
@@ -698,7 +698,7 @@ fn seeker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
         return Ok(out);
     }
     if !flipped(g, src) {
-        if post == Some(false) && g.active == Some(p) && g.player(p).bloods >= 2 && g.perm(src).can_transform() {
+        if post == Some(false) && g.active == Some(p) && g.player(p).tokens_there().bloods >= 2 && g.perm(src).can_transform() {
             out.push(Opt {
                 utility: 2.2,
                 label: "Restless Bloodseeker: transform".into(),
@@ -715,7 +715,7 @@ fn seeker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
         }
     }
     // a Blood's rummage: discard a card of no use to draw a new one
-    if g.player(p).bloods > 0
+    if g.player(p).tokens_there().bloods > 0
         && can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)
         && !g.player(p).hand.is_empty()
         && !g.player(p).library.is_empty()
@@ -735,7 +735,7 @@ fn seeker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 
 fn seeker_flip(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let m = PermId(arg as u32);
-    if !on_bf(g, m) || flipped(g, m) || g.player(p).bloods < 2 {
+    if !on_bf(g, m) || flipped(g, m) || g.player(p).tokens_there().bloods < 2 {
         return Ok(false);
     }
     sac_blood(g, p, 2)?;
@@ -768,7 +768,7 @@ fn reveler_drain(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 pub(crate) fn blood_rummage(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0); // Forensic Gadgeteer (never under {1})
-    if g.player(p).bloods == 0 || g.player(p).hand.is_empty() || !can_pay(g, p, cost, "", false) {
+    if g.player(p).tokens_there().bloods == 0 || g.player(p).hand.is_empty() || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
     pay(g, p, cost, "", false)?;
@@ -2566,7 +2566,7 @@ pub fn seph_flip_bonus(g: &Game, p: PlayerId) -> f64 {
         .perms
         .iter()
         .copied()
-        .find(|&m| g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == SEPH) && !g.perm(m).phased && !flipped(g, m));
+        .find(|&m| g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == SEPH) && !g.perm(m).phased && !flipped(g, m));
     let drains = emblems + if seph.is_some() { 1.0 } else { 0.0 };
     let mut v = drains * g.opps(p).count() as f64 * 0.8;
     if let Some(s) = seph {

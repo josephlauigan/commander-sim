@@ -146,7 +146,7 @@ fn voltaic_key_cancelling_the_target_costs_nothing() {
 
 // ------------------------------------------------------------------ Gleaming Splendor
 fn treasures(g: &Game, p: PlayerId) -> u32 {
-    g.player(p).treasures as u32
+    g.player(p).tokens_there().treasures as u32
 }
 
 #[test]

@@ -33,7 +33,7 @@ fn vraska_minus_two_on_your_pick() {
     perm(&mut g, P1, "Archmage Emeritus");
     use_perm(&mut g, P0, vr, vec![by_text("-2"), by_text("Guttersnipe")]);
     assert!(!g.player(P1).perms.contains(&small));
-    assert_eq!((g.perm(vr).loyalty, g.player(P1).treasures), (Some(4), 1));
+    assert_eq!((g.perm(vr).loyalty, g.player(P1).tokens_there().treasures), (Some(4), 1));
 }
 
 #[test]

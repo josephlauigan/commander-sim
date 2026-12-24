@@ -339,11 +339,11 @@ fn annihilator_4_ai_defender_gives_tokens_then_spare_land_keeps_best_creature() 
     let t1 = token(&mut g, P1, 1);
     let t2 = token(&mut g, P1, 1);
     lands(&mut g, P1, "Island", 7, false);
-    g.player_mut(P1).treasures = 1;
+    g.player_mut(P1).tokens.put("Treasure", 1);
     attack(&mut g, u, P1);
     assert!(on(&g, best), "its best creature is kept");
     assert!(!on(&g, t1) && !on(&g, t2), "both tokens go");
-    assert_eq!(g.player(P1).treasures, 0, "the Treasure goes");
+    assert_eq!(g.player(P1).tokens_there().treasures, 0, "the Treasure goes");
     assert_eq!(lands_of(&g, P1), 6, "and one land");
 }
 

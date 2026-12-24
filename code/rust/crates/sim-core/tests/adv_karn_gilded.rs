@@ -75,9 +75,9 @@ fn two_colour_artifacts_union() {
 #[test]
 fn food_clue_blood_counters_are_colourless() {
     let mut g = tbl();
-    g.player_mut(P0).clues = 3;
-    g.player_mut(P0).foods = 2;
-    g.player_mut(P0).bloods = 2;
+    g.player_mut(P0).tokens.put("Clue", 3);
+    g.player_mut(P0).tokens.put("Food", 2);
+    g.player_mut(P0).tokens.put("Blood", 2);
     assert_eq!(karn_draws(&mut g), 0);
 }
 

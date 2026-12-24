@@ -243,13 +243,7 @@ pub enum Sac {
 const TOKEN_KINDS: [&str; 4] = ["Treasure", "Food", "Clue", "Blood"];
 
 fn token_count(g: &Game, p: PlayerId, kind: &str) -> u32 {
-    let pl = g.player(p);
-    match kind {
-        "Treasure" => pl.treasures,
-        "Food" => pl.foods,
-        "Clue" => pl.clues,
-        _ => pl.bloods,
-    }
+    g.player(p).tokens_there().of(kind)
 }
 
 /// the name a person sees for what the Priest would sacrifice
@@ -342,13 +336,7 @@ pub fn priest_sacrifice(g: &mut Game, p: PlayerId, s: Sac) -> Res {
                 return Ok(());
             }
             crate::glog!(g, "    {} sacrifices a {k} token to Priest of Yawgmoth", g.player(p).name);
-            let pl = g.player_mut(p);
-            match k {
-                "Treasure" => pl.sac_treasure(),
-                "Food" => pl.foods -= 1,
-                "Clue" => pl.clues -= 1,
-                _ => pl.bloods -= 1,
-            }
+            g.player_mut(p).tokens.sacrifice(k, 1);
             if !g.hooks.is_empty() {
                 let what = Call::Sacrifice { p, what: Sacrificed::Token(k) };
                 crate::engine::hooks::fire_trigger(g, Event::Sacrifice, what)?;

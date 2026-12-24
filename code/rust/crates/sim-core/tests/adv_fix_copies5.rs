@@ -83,20 +83,21 @@ fn an_animated_land_that_phased_out_comes_back() {
 #[test]
 fn culling_ritual_destroys_blood_and_the_incubator() {
     let mut g = game();
-    g.player_mut(P1).bloods = 2;
+    g.player_mut(P1).tokens.put("Blood", 2);
     lands(&mut g, P0, "Command Tower", 4, false);
     cast_at(&mut g, P0, "Culling Ritual", None);
-    assert_eq!((g.player(P1).bloods, g.player(P0).mana.total()), (0, 2), "two Blood tokens: mana value 0");
+    assert_eq!((g.player(P1).tokens_there().bloods, g.player(P0).mana.total()), (0, 2), "two Blood tokens: mana value 0");
 }
 
 #[test]
 fn culling_ritual_does_not_reach_phased_out_treasures() {
     let mut g = game();
-    g.player_mut(P1).treasures = 3;
+    g.player_mut(P1).tokens.put("Treasure", 3);
     zones::teferis_protection(&mut g, P1);
     lands(&mut g, P0, "Command Tower", 4, false);
     cast_at(&mut g, P0, "Culling Ritual", None);
-    assert_eq!((g.player(P1).treasures, g.player(P0).mana.total()), (3, 0), "phased out: treated as not there");
+    turn::phase_in_for(&mut g, P1);
+    assert_eq!((g.player(P1).tokens_there().treasures, g.player(P0).mana.total()), (3, 0), "phased out: treated as not there");
 }
 
 /// a copy until end of turn whose enter trigger exiled "until this leaves": the permanent still holds the card when it is
@@ -620,8 +621,12 @@ fn invariants(g: &Game) -> Result<(), String> {
             .iter()
             .flat_map(|q| {
                 let a = q.perms.iter().filter(|&&y| y == m).map(|_| (q.id.0, "perms"));
-                let b = q.lands.iter().filter(|&&y| y == m).map(|_| (q.id.0, "lands"));
-                a.chain(b).collect::<Vec<_>>()
+                // (a phased-out land is kept in `phased_lands`, and only one of the two holds it)
+                let b = q.lands.iter().filter(|&&y| y == m && !x.phased).map(|_| (q.id.0, "lands"));
+                let c = q.phased_lands.iter().filter(|&&y| y == m && x.phased).map(|_| (q.id.0, "lands"));
+                let wrong = q.lands.iter().filter(|&&y| y == m && x.phased);
+                let wrong = wrong.chain(q.phased_lands.iter().filter(|&&y| y == m && !x.phased));
+                a.chain(b).chain(c).chain(wrong.map(|_| (q.id.0, "the wrong land list"))).collect::<Vec<_>>()
             })
             .collect();
         if !x.on_bf {
@@ -834,8 +839,7 @@ fn random_events(deaths: bool) {
                 }
                 14 => {
                     if !land {
-                        g.perm_mut(t).phased = true;
-                        sim_core::engine::control::end_links(&mut g);
+                        zones::phase_out(&mut g, &[t]); // (the one way a permanent phases out: a land changes list)
                     }
                 }
                 15 => {
@@ -997,7 +1001,7 @@ fn storm_kiln_artist_counts_artifacts() {
     let mut g = game();
     let m = perm(&mut g, P0, "Storm-Kiln Artist");
     perm(&mut g, P0, "Sol Ring");
-    g.player_mut(P0).treasures = 2;
+    g.player_mut(P0).tokens.put("Treasure", 2);
     assert_eq!(epow(&g, m), 5);
 }
 
@@ -1212,12 +1216,12 @@ fn a_shield_for_creatures_does_not_save_artifacts_from_culling_ritual() {
     for _ in 0..5 {
         perm(&mut g, P1, "Llanowar Elves");
     }
-    g.player_mut(P1).treasures = 2;
+    g.player_mut(P1).tokens.put("Treasure", 2);
     hand(&mut g, P1, &["Flawless Maneuver"]);
     lands(&mut g, P1, "Plains", 3, false);
     cull(&mut g);
     let cast = g.player(P1).hand.is_empty();
-    assert!(!cast || (!g.perm(ring).on_bf && g.player(P1).treasures == 0));
+    assert!(!cast || (!g.perm(ring).on_bf && g.player(P1).tokens_there().treasures == 0));
 }
 
 /// "target creature with haste": none is there: nothing is paid

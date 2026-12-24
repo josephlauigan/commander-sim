@@ -145,9 +145,14 @@ fn up_cost(name: &str) -> Option<(u32, &'static str)> {
     }
 }
 
+/// the card under a face-down permanent (it has no name of its own, so not `values::card_name`)
+fn under(g: &Game, m: PermId) -> Option<&str> {
+    g.perm(m).cd.map(|c| &*g.db.get(c).name)
+}
+
 /// m is a face-down creature of this module's cards
 pub(crate) fn is_face_down(g: &Game, m: PermId) -> bool {
-    live(g, m) && g.perm(m).data.truthy(DataKey::Facedown) && card_name(g, m).is_some_and(|n| up_cost(n).is_some())
+    live(g, m) && g.perm(m).data.truthy(DataKey::Facedown) && under(g, m).is_some_and(|n| up_cost(n).is_some())
 }
 
 /// ward {2} extra: a face-down disguise creature, and each other Bronze Guardian's controller's artifacts
@@ -282,7 +287,7 @@ fn exit_target(g: &Game, p: PlayerId, me: Option<PermId>) -> Option<(f64, PermId
 
 /// what turning a face-down creature up is worth now (0: nothing to do with it)
 fn up_value(g: &Game, p: PlayerId, m: PermId) -> f64 {
-    match card_name(g, m) {
+    match under(g, m) {
         Some(EXALTED) => 4.0,
         Some(FAMILIAR) => familiar_target(g, p, Some(m)).map_or(0.0, |x| x.0),
         Some(GATEKEEPER) => gatekeeper_target(g, p, Some(m)).map_or(0.0, |x| x.0),
@@ -297,7 +302,7 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !is_face_down(g, m) || owner(g, m) != p {
         return Ok(false);
     }
-    let name = card_name(g, m).unwrap().to_string();
+    let name = under(g, m).unwrap().to_string();
     let (gn, pips) = up_cost(&name).unwrap();
     if !can_pay(g, p, gn, pips, false) || !pay(g, p, gn, pips, false)? {
         return Ok(false);
@@ -369,7 +374,7 @@ pub fn face_up_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec
         if !is_face_down(g, m) {
             continue;
         }
-        let name = card_name(g, m).unwrap().to_string();
+        let name = under(g, m).unwrap().to_string();
         let (gn, pips) = up_cost(&name).unwrap();
         if !can_pay(g, p, gn, pips, false) {
             continue;

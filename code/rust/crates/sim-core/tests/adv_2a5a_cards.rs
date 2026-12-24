@@ -133,7 +133,7 @@ fn forerunner_trigger_survives_its_source_leaving_before_resolution() {
 fn smaug_trigger_survives_its_source_leaving_before_resolution() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Smaug the Magnificent");
-    g.player_mut(P0).treasures = 2;
+    g.player_mut(P0).tokens.put("Treasure", 2);
     let ts = vec![attack(&g, src, vec![src])];
     run(&mut g, ts, move |g| {
         sim_core::engine::zones::leave(g, src).unwrap();
@@ -147,7 +147,7 @@ fn smaug_does_not_inflate_damage_to_kill_a_target_that_grew() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Smaug the Magnificent");
     let victim = put(&mut g, P1, "Snapcaster Mage");
-    g.player_mut(P0).treasures = 2;
+    g.player_mut(P0).tokens.put("Treasure", 2);
     let ts = vec![attack(&g, src, vec![src])];
     run(&mut g, ts, move |g| {
         g.perm_mut(victim).eot_pt.1 += 10;
@@ -160,10 +160,10 @@ fn smaug_recounts_treasures_without_making_a_small_hit_lethal() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Smaug the Magnificent");
     let victim = put(&mut g, P1, "Terror of the Peaks");
-    g.player_mut(P0).treasures = 5;
+    g.player_mut(P0).tokens.put("Treasure", 5);
     let ts = vec![attack(&g, src, vec![src])];
     run(&mut g, ts, |g| {
-        g.player_mut(P0).treasures = 1;
+        g.player_mut(P0).tokens.put("Treasure", 1);
     });
     assert!(g.perm(victim).on_bf, "one damage cannot kill a four-toughness creature");
 }
@@ -173,7 +173,7 @@ fn smaug_with_zero_treasures_still_triggers_and_counts_treasures_gained_in_respo
     let src = put(&mut g, P0, "Smaug the Magnificent");
     let ts = vec![attack(&g, src, vec![src])];
     run(&mut g, ts, |g| {
-        g.player_mut(P0).treasures = 3;
+        g.player_mut(P0).tokens.put("Treasure", 3);
     });
     assert_eq!(g.player(P1).life + g.player(P2).life, 77, "zero Treasures is not an intervening if");
 }

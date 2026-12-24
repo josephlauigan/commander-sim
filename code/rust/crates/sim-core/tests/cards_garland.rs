@@ -264,11 +264,11 @@ fn lazav_exiles_a_graveyard_card_investigates_and_copies_it_on_a_clue() {
     let laz = perm(&mut g, P0, "Lazav, Wearer of Faces");
     let t = card(&g, "Grave Titan");
     g.player_mut(P1).gy.push(t);
-    let clues = g.player(P0).clues;
+    let clues = g.player(P0).tokens_there().clues;
     let a = [laz];
     combat::attack_triggers(&mut g, P0, &a, P2).unwrap();
     assert!(g.player(P1).exile.contains(&t), "exiled from the graveyard");
-    assert_eq!(g.player(P0).clues, clues + 1, "investigate");
+    assert_eq!(g.player(P0).tokens_there().clues, clues + 1, "investigate");
     lands(&mut g, P0, "Island", 2, false);
     let o = act::perform(&mut g, P0, &sim_core::hooks::Action::Clue).unwrap();
     assert!(o);

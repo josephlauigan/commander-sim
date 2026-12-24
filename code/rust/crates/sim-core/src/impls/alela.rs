@@ -879,8 +879,10 @@ fn jackdaw_self(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
 
 /// alela._jackdaw_return
 fn jackdaw_return(g: &mut Game, o: PlayerId, src: PermId, dead: PermId) -> Res {
-    let Some(dcd) = g.perm(dead).cd else { return Ok(()) };
-    let mv = g.db.get(dcd).cmc; // the mana value it had
+    if g.perm(dead).cd.is_none() {
+        return Ok(());
+    }
+    let mv = crate::engine::values::mana_value(g, dead); // the mana value it had (0 face down)
     let own = (!g.perm(dead).token).then(|| g.perm(dead).real_card()); // "another" card: not the one that just died
     let cs: Vec<CardId> = g
         .player(o)
@@ -1104,7 +1106,7 @@ pub fn emry_cost(g: &Game, p: PlayerId, _c: CardId) -> i32 {
         .iter()
         .filter(|&&m| !g.perm(m).phased && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
         .count() as i32;
-    -(arts + pl.treasures as i32)
+    -(arts + pl.tokens_there().treasures as i32)
 }
 
 /// mill four on entry

@@ -126,7 +126,7 @@ fn any_colour_mana_never_pays_a_c_pip() {
     assert!(!payable(&g, "Kozilek's Command"), "Gilded Lotus makes coloured mana");
     // a Treasure
     let mut g = tbl();
-    g.player_mut(P0).treasures = 2;
+    g.player_mut(P0).tokens.put("Treasure", 2);
     assert!(!payable(&g, "Kozilek's Command"), "a Treasure is one mana of any colour");
     // floating mana of any colour (a ritual's)
     let mut g = tbl();
@@ -358,7 +358,7 @@ fn monument_adds_to_the_temples_restricted_tap_and_the_plain_one() {
 fn monument_adds_nothing_for_any_colour_a_treasure_a_sacrifice_priest_convoke_or_dark_depths() {
     let mut g = tbl();
     let petal = perm(&mut g, P0, "Lotus Petal");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     let dd = lands(&mut g, P0, "Dark Depths", 1, false)[0];
     let scion = {
         let spec = sim_core::engine::zones::Tokens {

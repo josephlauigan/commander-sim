@@ -198,7 +198,7 @@ fn amulet_put_does_not_untap() {
 
 // ================================================================== ward
 fn tokens_for_ward(g: &mut Game, p: PlayerId, n: u32) {
-    g.player_mut(p).treasures += n;
+    g.player_mut(p).tokens.make("Treasure", n, false);
 }
 
 #[test]
@@ -209,7 +209,7 @@ fn ward_ai_pays_three_tokens_first() {
     lands(&mut g, P1, "Swamp", 5, false);
     perm(&mut g, P1, "Sol Ring");
     removal::apply_removal(&mut g, Some(P1), e, "destroy", None).unwrap();
-    assert_eq!(g.player(P1).treasures, 0, "three tokens were sacrificed first");
+    assert_eq!(g.player(P1).tokens_there().treasures, 0, "three tokens were sacrificed first");
     assert_eq!(g.player(P1).lands.len(), 5, "no land, no nonland permanent");
     assert!(on_bf(&g, P1, "Sol Ring").is_some());
     assert!(!g.perm(e).on_bf, "and the destroy resolved");
@@ -259,13 +259,13 @@ fn ward_own_targeting_free() {
 fn ward_tokens_count_as_permanents() {
     let mut g = tbl();
     let e = perm(&mut g, P0, EM);
-    g.player_mut(P1).foods = 1;
-    g.player_mut(P1).clues = 1;
-    g.player_mut(P1).treasures = 1;
+    g.player_mut(P1).tokens.put("Food", 1);
+    g.player_mut(P1).tokens.put("Clue", 1);
+    g.player_mut(P1).tokens.put("Treasure", 1);
     assert!(ward::ward_affordable(&g, P1, e, 0, ""), "a Food, a Clue and a Treasure are three permanents");
     removal::apply_removal(&mut g, Some(P1), e, "destroy", None).unwrap();
     assert!(!g.perm(e).on_bf);
-    assert_eq!((g.player(P1).foods, g.player(P1).clues, g.player(P1).treasures), (0, 0, 0));
+    assert_eq!((g.player(P1).tokens_there().foods, g.player(P1).tokens_there().clues, g.player(P1).tokens_there().treasures), (0, 0, 0));
 }
 
 #[test]

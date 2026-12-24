@@ -203,7 +203,7 @@ fn kirin_token_draw_and_all_four_artifact_token_choices_survive() {
         if let Some(t) = t {
             assert!(!g.perm(t).on_bf);
         }
-        assert_eq!(g.player(P0).treasures + g.player(P0).foods + g.player(P0).clues + g.player(P0).bloods, 0);
+        assert_eq!(g.player(P0).tokens_there().treasures + g.player(P0).tokens_there().foods + g.player(P0).tokens_there().clues + g.player(P0).tokens_there().bloods, 0);
     }
 }
 

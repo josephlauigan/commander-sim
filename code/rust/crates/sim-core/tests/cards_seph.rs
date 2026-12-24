@@ -692,14 +692,14 @@ fn nim_deathmantle_card_exiled_while_paying() {
     // paying {4} with Treasures sets off Mayhem Devil; its ping kills Dark Confidant, and the state-based check that
     // follows runs Dauthi Voidwalker's sweep: the card has left the graveyard, so nothing returns (the mana is spent)
     let mut g = table(&["seph", "cloud", "cloud"]);
-    g.player_mut(P0).treasures = 4;
+    g.player_mut(P0).tokens.put("Treasure", 4);
     perm(&mut g, P0, "Nim Deathmantle");
     perm(&mut g, P1, "Mayhem Devil");
     perm(&mut g, P2, "Dauthi Voidwalker");
     perm(&mut g, P2, "Dark Confidant");
     let titan = perm(&mut g, P0, "Grave Titan");
     zones::die(&mut g, titan, "destroy").unwrap();
-    assert_eq!(g.player(P0).treasures, 0);
+    assert_eq!(g.player(P0).tokens_there().treasures, 0);
     let c = card(&g, "Grave Titan");
     assert!(g.player(P0).exile.contains(&c));
     assert!(named(&g, P0, "Grave Titan").is_none());

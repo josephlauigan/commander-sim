@@ -125,7 +125,7 @@ fn smaug_does_not_name_a_player_it_cannot_target() {
     for stack in [true, false] {
         let mut g = game(stack);
         let src = put(&mut g, P0, "Smaug the Magnificent");
-        g.player_mut(P0).treasures = 3;
+        g.player_mut(P0).tokens.put("Treasure", 3);
         put(&mut g, P1, "Shalai, Voice of Plenty");
         g.player_mut(P1).life = 3; // the opponent Smaug's three damage kills, but cannot be targeted
         let t = hook(&g, src, Event::Attack, Call::Attack { p: P0, atk: vec![src], d: P1 });
@@ -201,10 +201,10 @@ fn an_enters_removal_with_no_target_keeps_its_untargeted_scryfall_effect() {
     let m = g.new_perm(P0, Some(c), "", 0, 0);
     g.perm_mut(m).on_bf = true;
     g.player_mut(P0).perms.push(m);
-    let before = g.player(P0).treasures;
+    let before = g.player(P0).tokens_there().treasures;
     let ch = sim_core::engine::zones::etb_once_choice(&mut g, P0, m).unwrap();
     assert!(ch.keep, "its Treasure is a separate effect: the item is kept though the removal has no target");
     assert!(ch.choice.is_some_and(|c| c.targets.is_empty()), "the removal chose nothing");
     sim_core::engine::zones::etb_once(&mut g, P0, m).unwrap();
-    assert_eq!(g.player(P0).treasures, before + 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, before + 1);
 }

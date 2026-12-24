@@ -26,7 +26,7 @@ fn fingerprint(g: &Game) -> Fingerprint {
                 p.library.iter().map(|c| c.0).collect(),
                 p.perms.iter().map(|&m| g.perm(m).name.to_string()).collect(),
                 p.lands.iter().map(|&l| (g.perm(l).card().0, g.perm(l).tapped)).collect(),
-                p.treasures,
+                p.tokens_there().treasures,
             )
         })
         .collect()
@@ -329,11 +329,11 @@ fn deadly_dispute_cant_spend_the_treasure_it_sacrifices() {
     let mut g = table(&["korvold-jund-sacrifice", "sauron"]);
     let c = hand(&mut g, P0, &["Deadly Dispute"])[0];
     lands(&mut g, P0, "Swamp", 1, false);
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     let s = brain::Situation::new(&g, P0);
     let a = pool::spell_options(&g, P0, &s, Some(false)).into_iter().find(|o| o.label == "Deadly Dispute").unwrap();
     assert!(!sim_core::ai::act::perform(&mut g, P0, &a.act.unwrap()).unwrap());
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
     assert!(g.player(P0).hand.contains(&c));
     // with a second Swamp it's cast, sacrificing the Treasure
     lands(&mut g, P0, "Swamp", 1, false);
@@ -341,5 +341,5 @@ fn deadly_dispute_cant_spend_the_treasure_it_sacrifices() {
     let a = pool::spell_options(&g, P0, &s, Some(false)).into_iter().find(|o| o.label == "Deadly Dispute").unwrap();
     assert!(sim_core::ai::act::perform(&mut g, P0, &a.act.unwrap()).unwrap());
     assert!(!g.player(P0).hand.contains(&c));
-    assert!(g.player(P0).treasures <= 1);
+    assert!(g.player(P0).tokens_there().treasures <= 1);
 }

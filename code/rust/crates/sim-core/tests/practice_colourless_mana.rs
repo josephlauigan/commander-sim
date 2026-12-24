@@ -58,7 +58,7 @@ fn any_colour_pool_mana_does_not_pay_a_c_pip() {
 #[test]
 fn a_treasure_is_offered_as_five_colours_in_a_colourless_deck() {
     let mut g = person();
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     let s = mana::sources(&g, P0);
     assert_eq!(source_named(&s, "Treasure").colours, "WUBRG");
     // the automatic tapping (a tax) skips it for a {C} pip

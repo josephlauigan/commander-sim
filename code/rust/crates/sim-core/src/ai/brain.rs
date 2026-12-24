@@ -1464,7 +1464,7 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     }
     // Clues
     // --- Tiers 4/5 (urza-yawgmoth): Forensic Gadgeteer makes it {1}
-    if g.player(p).clues > 0 && can_pay(g, p, crate::impls::t45_urza_yawgmoth::clue_cost(g, p), "", false) {
+    if g.player(p).tokens_there().clues > 0 && can_pay(g, p, crate::impls::t45_urza_yawgmoth::clue_cost(g, p), "", false) {
         o.push(Opt { utility: if post { 2.5 } else { 1.5 }, label: "crack a Clue".into(), act: Some(Action::Clue) });
     }
     o
@@ -1504,7 +1504,7 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
         o.extend(pool::special_options(g, p, s, post)?);
     } else if g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        !x.phased && x.cd.is_some_and(|c| &*g.db.get(c).name == "Grave Pact")
+        !x.phased && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == "Grave Pact")
     }) || !crate::cardcode::outlets_of(g, p).is_empty()
     {
         o.extend(crate::cardcode::aristocrat_options(g, p, post)?); // Grave Pact: sacrifice for edicts

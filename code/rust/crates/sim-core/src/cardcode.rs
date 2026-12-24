@@ -632,7 +632,7 @@ pub fn keyword_attack(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) ->
             .player(p)
             .perms
             .iter()
-            .filter(|&&x| !g.perm(x).phased && g.perm(x).cd.is_some_and(|c| g.db.get(c).has_kw("exalted")))
+            .filter(|&&x| !g.perm(x).phased && g.perm(x).ability_cd().is_some_and(|c| g.db.get(c).has_kw("exalted")))
             .count() as i32;
         if n > 0 {
             let e = &mut g.perm_mut(atk[0]).eot_pt;

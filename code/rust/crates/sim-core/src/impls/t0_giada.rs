@@ -544,7 +544,7 @@ fn merchant_self_dies(g: &mut Game, src: Src, m: PermId, cause: Sym) -> Res {
 
 /// Clues you control have exalted: attacking alone, +1/+1 for each Clue
 fn merchant_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
-    let n = g.player(p).clues as i32;
+    let n = g.player(p).tokens_there().clues as i32;
     if p == owner(g, src) && atk.len() == 1 && n > 0 && g.perm(atk[0]).on_bf {
         let e = &mut g.perm_mut(atk[0]).eot_pt;
         *e = (e.0 + n, e.1 + n);

@@ -5,7 +5,7 @@
 
 use crate::engine::control::relist;
 use crate::engine::hooks::leave_hook_is_trigger;
-use crate::engine::refs::move_refs;
+use crate::engine::refs::{move_refs, retarget};
 use crate::engine::zones::{Zone, leave, stands_for, to_zone_card};
 use crate::flow::Res;
 use crate::hooks::Event;
@@ -149,6 +149,7 @@ pub fn end_animation(g: &mut Game, m: PermId) -> PermId {
     (x.plus, x.age, x.eot_pt, x.eot_kw, x.on_bf) = (c.plus, c.age, c.eot_pt, c.eot_kw, true);
     x.data.set_all(data);
     relist(g, l);
+    retarget(g, m, l, true);
     l
 }
 

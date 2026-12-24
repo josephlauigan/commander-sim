@@ -50,7 +50,7 @@ fn tokens_of(g: &Game, p: PlayerId) -> Vec<PermId> {
 }
 
 fn sac_treasure(g: &mut Game, p: PlayerId) {
-    g.player_mut(p).sac_treasure();
+    g.player_mut(p).tokens.sacrifice("Treasure", 1);
     fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Token("Treasure") }).unwrap();
 }
 
@@ -143,12 +143,12 @@ fn dracosaur_exiles_two_for_the_turn_with_a_dinosaur_and_a_treasure() {
     let mut g = tbl();
     let d = perm(&mut g, P0, "Bonehoard Dracosaur");
     let cs = stack_top(&mut g, P0, &["Mountain", "Sol Ring"]);
-    let t0 = g.player(P0).treasures;
+    let t0 = g.player(P0).tokens_there().treasures;
     (imp(&g, "Bonehoard Dracosaur").upkeep.unwrap())(&mut g, d, P0).unwrap();
     for c in cs {
         assert!(g.player(P0).hand.contains(&c) && g.player(P0).impulse.contains(&c), "playable this turn");
     }
-    assert_eq!(g.player(P0).treasures, t0 + 1, "a nonland card: a Treasure");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1, "a nonland card: a Treasure");
     let toks = tokens_of(&g, P0);
     assert_eq!(toks.len(), 1, "a land: a Dinosaur");
     assert_eq!((g.perm(toks[0]).pow, g.perm(toks[0]).tgh), (3, 1));
@@ -160,10 +160,10 @@ fn dracosaur_exiles_two_for_the_turn_with_a_dinosaur_and_a_treasure() {
 fn crime_novelist_grows_and_adds_red_when_you_sacrifice_an_artifact() {
     let mut g = tbl();
     let n = perm(&mut g, P0, "Crime Novelist");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     sac_treasure(&mut g, P0);
     assert_eq!((g.perm(n).plus, g.player(P0).mana.get(Kind::R)), (1, 1));
-    g.player_mut(P1).treasures = 1;
+    g.player_mut(P1).tokens.put("Treasure", 1);
     sac_treasure(&mut g, P1);
     assert_eq!(g.perm(n).plus, 1, "not an opponent's sacrifice");
 }
@@ -173,7 +173,7 @@ fn disciple_drains_for_any_artifact_to_the_graveyard() {
     let mut g = tbl();
     perm(&mut g, P0, "Disciple of the Vault");
     let total = |g: &Game| g.player(P1).life + g.player(P2).life;
-    g.player_mut(P1).treasures = 1;
+    g.player_mut(P1).tokens.put("Treasure", 1);
     sac_treasure(&mut g, P1);
     assert_eq!(total(&g), 79, "an opponent's Treasure");
     let r = perm(&mut g, P2, "Sol Ring");
@@ -187,7 +187,7 @@ fn disciple_drains_for_any_artifact_to_the_graveyard() {
 #[test]
 fn marionette_master_fabricates_and_drains_for_its_power() {
     let mut g = tbl();
-    g.player_mut(P0).treasures = 3;
+    g.player_mut(P0).tokens.put("Treasure", 3);
     let m = perm(&mut g, P0, "Marionette Master");
     assert_eq!(g.perm(m).plus, 3, "artifacts to sacrifice: the counters");
     let total = |g: &Game| g.player(P1).life + g.player(P2).life;
@@ -208,7 +208,7 @@ fn nightblade_drains_when_a_token_leaves() {
     let t = token(&mut g, P0, 1);
     zones::die(&mut g, t, "destroy").unwrap();
     assert_eq!((g.player(P1).life, g.player(P2).life, g.player(P0).life), (39, 39, 41));
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     sac_treasure(&mut g, P0);
     assert_eq!(g.player(P1).life, 38, "a Treasure is a token");
     let o = token(&mut g, P1, 1);
@@ -369,12 +369,12 @@ fn prosper_makes_a_treasure_for_a_cascaded_card() {
     let pr = perm(&mut g, P0, "Prosper, Tome-Bound");
     let c = take(&mut g, P0, "Sol Ring");
     let f = imp(&g, "Prosper, Tome-Bound").cast.unwrap();
-    let t0 = g.player(P0).treasures;
+    let t0 = g.player(P0).tokens_there().treasures;
     f(&mut g, pr, P0, c).unwrap();
-    assert_eq!(g.player(P0).treasures, t0);
+    assert_eq!(g.player(P0).tokens_there().treasures, t0);
     mark_exile_cast(&mut g, P0, c);
     f(&mut g, pr, P0, c).unwrap();
-    assert_eq!(g.player(P0).treasures, t0 + 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1);
 }
 
 #[test]

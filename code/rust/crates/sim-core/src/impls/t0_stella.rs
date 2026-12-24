@@ -256,7 +256,7 @@ pub fn magecraft_extra(g: &mut Game, p: PlayerId, _copy: bool) -> Res {
     }
     for o in g.creature_field(p).copied().collect::<Vec<_>>() {
         let x = g.perm(o);
-        if !x.on_bf || x.phased || x.neutered || x.cd.is_none_or(|c| &*g.db.get(c).name != OCTAVIA) {
+        if !x.on_bf || x.phased || x.ability_cd().is_none_or(|c| &*g.db.get(c).name != OCTAVIA) {
             continue;
         }
         let now = Val::Stamp(g.turn_stamp());
@@ -915,7 +915,7 @@ fn spell_payoffs(g: &Game, p: PlayerId) -> f64 {
     let mut veyran = false;
     for &m in &g.player(p).perms {
         let x = g.perm(m);
-        let Some(c) = x.cd.filter(|_| x.on_bf && !x.phased) else { continue };
+        let Some(c) = x.ability_cd().filter(|_| x.on_bf && !x.phased) else { continue };
         let d = g.db.get(c);
         veyran |= &*d.name == "Veyran, Voice of Duality";
         if PAY.iter().any(|&k| d.tag(k)) || NAMES.contains(&&*d.name) {

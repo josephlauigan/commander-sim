@@ -85,6 +85,10 @@ pub fn show_table(view: &Value, out: &mut dyn Write) {
             let untapped = lands.iter().filter(|l| !truthy(l, "tapped")).count();
             let _ = writeln!(out, "      lands: {} ({} untapped)", lands.len(), untapped);
         }
+        let phased = arr(p, "phased_lands");
+        if !phased.is_empty() {
+            let _ = writeln!(out, "      lands phased out: {}", phased.len());
+        }
         let mut lines = vec![];
         for m in arr(p, "battlefield") {
             let mut bits = vec![s(m, "name").to_string()];

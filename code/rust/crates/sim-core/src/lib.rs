@@ -5,6 +5,7 @@ pub mod ai;
 pub mod cardcode;
 pub mod cards;
 pub mod control;
+pub mod counted;
 pub mod dsl;
 pub mod engine;
 pub mod exec_tags;

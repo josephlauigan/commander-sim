@@ -265,7 +265,7 @@ fn ant_man_makes_treasures_equal_to_the_damage() {
     g.player_mut(P1).life = 40;
     sim_core::engine::combat::resolve_combat(&mut g, P0, &[ant], P1, &[ant]).unwrap();
     assert_eq!(g.player(P1).life, 39);
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
 }
 
 // ------------------------------------------------------------------ Avenge, Heroic Return

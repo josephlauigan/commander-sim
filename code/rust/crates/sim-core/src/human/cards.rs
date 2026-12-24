@@ -553,7 +553,7 @@ fn vraska_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
             let q = g.perm(t).owner;
             let name = g.perm(t).name;
             crate::engine::zones::leave(g, t)?;
-            g.player_mut(q).treasures += 1;
+            g.player_mut(q).tokens.make("Treasure", 1, false);
             crate::glog!(g, "    {} becomes a Treasure", name);
         }
         Ok(())

@@ -70,8 +70,8 @@ fn self_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     for l in g.player(p).lands.clone() {
-        if !g.perm(l).tapped || g.perm(l).phased {
-            continue; // a phased-out land is treated as though it does not exist (CR 702.26b)
+        if !g.perm(l).tapped {
+            continue;
         }
         let stun = g.perm(l).data.int(DataKey::Stun);
         if stun > 0 {

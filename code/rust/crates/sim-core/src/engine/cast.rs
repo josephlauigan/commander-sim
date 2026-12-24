@@ -51,7 +51,7 @@ pub fn sac_fodder(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) ->
     // --- phase4-values: by the sacrificing player's reading
     let best = crate::ai::values::read_as(g, p, || min_by(&cands, |m| sac_worth(g, m)));
     let worth = |b: PermId| crate::ai::values::read_as(g, p, || sac_worth(g, b));
-    if art && g.player(p).treasures > 0 && best.is_none_or(|b| worth(b) > 0.6) {
+    if art && g.player(p).tokens_there().treasures > 0 && best.is_none_or(|b| worth(b) > 0.6) {
         return Some(Fodder::Treasure);
     }
     best.map(Fodder::Perm)
@@ -108,7 +108,7 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
             if what.contains("green") {
                 cands.retain(|&m| colors_of(g, m).has('G'));
             }
-            let treasure = art && g.player(p).treasures > 0;
+            let treasure = art && g.player(p).tokens_there().treasures > 0;
             // "sacrifice a creature or discard a card" (Bone Shards): discarding is the other way to pay
             let discard_too =
                 t.contains("discard a card") && crate::engine::values::hand_proper(g, p).iter().any(|&x| x != c);
@@ -190,7 +190,7 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                 }
             }
             Choice::Sac(Fodder::Treasure) => {
-                g.player_mut(p).sac_treasure();
+                g.player_mut(p).tokens.sacrifice("Treasure", 1);
                 if !g.hooks.is_empty() {
                     fire_trigger(
                         g,
@@ -911,6 +911,8 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         g.locks_used = true; // from now on `castable` looks at the stack for it
     }
     let mut ctx = ctx;
+    // a target chosen before its land became a creature is that creature (the same object)
+    ctx.target = ctx.target.map(|t| crate::engine::refs::standing(g, t));
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
         && zone != "copy"
         && ctx.target.is_none()

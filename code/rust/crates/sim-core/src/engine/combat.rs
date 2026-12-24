@@ -1427,23 +1427,9 @@ fn resolve_damage(
                     }
                     if card_tag(g, a, Tag::Hellkite) {
                         // These are gained, not created: Visitor must not replace a stolen artifact token.
-                        let (treasures, tapped, foods, clues, bloods) = {
-                            let q = g.player_mut(d);
-                            let t = q.tokens_there(); // (a phased-out token is not there to steal)
-                            let tapped = q.tapped_treasures.min(t.treasures);
-                            q.treasures -= t.treasures;
-                            q.tapped_treasures -= tapped;
-                            q.foods -= t.foods;
-                            q.clues -= t.clues;
-                            q.bloods -= t.bloods;
-                            (t.treasures, tapped, t.foods, t.clues, t.bloods)
-                        };
-                        let q = g.player_mut(p);
-                        q.treasures = q.treasures.saturating_add(treasures);
-                        q.tapped_treasures = q.tapped_treasures.saturating_add(tapped);
-                        q.foods = q.foods.saturating_add(foods);
-                        q.clues = q.clues.saturating_add(clues);
-                        q.bloods = q.bloods.saturating_add(bloods);
+                        let mut theirs = g.player(d).tokens;
+                        g.player_mut(p).tokens.steal(&mut theirs); // (a phased-out token is not there to steal)
+                        g.player_mut(d).tokens = theirs;
                         // Hellkite Tyrant steals their artifacts
                         let arts: Vec<PermId> = g
                             .creature_field(d)

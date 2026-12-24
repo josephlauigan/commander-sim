@@ -445,7 +445,7 @@ fn bretagard_copy(g: &mut Game, p: PlayerId) -> Res {
         }
         crate::engine::zones::token_copy_of(g, p, m, &[])?;
     }
-    let (t, f, c) = (g.player(p).treasures, g.player(p).foods, g.player(p).clues);
+    let (t, f, c) = (g.player(p).tokens_there().treasures, g.player(p).tokens_there().foods, g.player(p).tokens_there().clues);
     for (n, kind) in [(t, "Treasure"), (f, "Food"), (c, "Clue")] {
         if n > 0 {
             make_artifact_tokens(g, p, kind, 1)?;
@@ -856,10 +856,8 @@ fn behemoth_cost(g: &Game, p: PlayerId, _c: CardId) -> i32 {
         .player(p)
         .perms
         .iter()
-        .filter(|&&m| on_bf(g, m))
-        .filter_map(|&m| g.perm(m).cd)
-        .filter(|&c| is_ench(g, c) && !g.db.get(c).creature)
-        .map(|c| g.db.get(c).cmc)
+        .filter(|&&m| on_bf(g, m) && g.perm(m).cd.is_some_and(|c| is_ench(g, c) && !g.db.get(c).creature))
+        .map(|&m| crate::engine::values::mana_value(g, m))
         .sum();
     -(x.min(10) as i32)
 }

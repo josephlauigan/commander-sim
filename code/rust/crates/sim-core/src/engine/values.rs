@@ -71,7 +71,7 @@ pub fn hand_count(g: &Game, p: PlayerId) -> usize {
 pub fn has(g: &Game, p: PlayerId, t: Tag) -> bool {
     g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        !x.phased && !x.neutered && x.cd.is_some_and(|c| g.db.get(c).tag(t))
+        !x.phased && x.ability_cd().is_some_and(|c| g.db.get(c).tag(t))
     })
 }
 
@@ -83,7 +83,7 @@ pub fn find(g: &Game, p: PlayerId, t: Tag) -> Vec<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            !x.phased && x.cd.is_some_and(|c| g.db.get(c).tag(t))
+            !x.phased && x.ability_cd().is_some_and(|c| g.db.get(c).tag(t))
         })
         .collect()
 }

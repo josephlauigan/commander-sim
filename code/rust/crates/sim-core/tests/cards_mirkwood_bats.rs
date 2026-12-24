@@ -207,6 +207,6 @@ fn treasure_mana_drains() {
     zones::add_treasure(&mut g, P0, 1).unwrap();
     let before = lives(&g);
     assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "", false).unwrap());
-    assert_eq!(g.player(P0).treasures, 0);
+    assert_eq!(g.player(P0).tokens_there().treasures, 0);
     assert_eq!(drained(&g, before), (1, 1, 0));
 }

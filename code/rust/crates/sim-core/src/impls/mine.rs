@@ -572,7 +572,7 @@ fn vraska_minus2(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         // the card itself goes nowhere (Python: leave without to_zone_card)
         let q = g.perm(t).owner;
         leave(g, t)?;
-        g.player_mut(q).treasures += 1;
+        g.player_mut(q).tokens.make("Treasure", 1, false);
     }
     Ok(true)
 }
@@ -2051,8 +2051,7 @@ pub fn mega_flare(g: &Game, p: PlayerId, src: PermId) -> i32 {
         .perms
         .iter()
         .filter(|&&m| m != src && !g.perm(m).phased)
-        .filter_map(|&m| g.perm(m).cd)
-        .map(|c| g.db.get(c).cmc as i32)
+        .map(|&m| crate::engine::values::mana_value(g, m) as i32)
         .sum()
 }
 

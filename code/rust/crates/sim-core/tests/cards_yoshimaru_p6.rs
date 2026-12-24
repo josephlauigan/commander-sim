@@ -183,7 +183,7 @@ fn kirin_can_return_a_treasure_token_for_a_card() {
     let (_h, asked) = person(&mut g, |r| choice_with(r, "Treasure"));
     perm(&mut g, P0, "Sunpearl Kirin");
     assert_eq!(asked.lock().unwrap().len(), 1, "a Treasure is a nonland permanent: it is offered");
-    assert_eq!(g.player(P0).treasures, 0, "the Treasure is returned: it ceases to exist");
+    assert_eq!(g.player(P0).tokens_there().treasures, 0, "the Treasure is returned: it ceases to exist");
     assert_eq!(g.player(P0).hand.len(), 1, "it was a token: a card is drawn");
 }
 
@@ -712,11 +712,11 @@ fn an_opponents_elesh_blanks_haliyas_life_but_the_tokens_still_enter() {
     perm(&mut g, P0, HALIYA);
     perm(&mut g, P1, ELESH);
     let l0 = g.player(P0).life;
-    let t0 = g.player(P0).treasures;
+    let t0 = g.player(P0).tokens_there().treasures;
     zones::add_treasure(&mut g, P0, 2).unwrap();
     zones::make_artifact_tokens(&mut g, P0, "Food", 1).unwrap();
-    assert_eq!(g.player(P0).treasures, t0 + 2, "the Treasures still enter");
-    assert_eq!(g.player(P0).foods, 1, "and the Food");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 2, "the Treasures still enter");
+    assert_eq!(g.player(P0).tokens_there().foods, 1, "and the Food");
     assert_eq!(g.player(P0).life, l0, "no entering causes Haliya's trigger");
     perm(&mut g, P0, "Sol Ring");
     assert_eq!(g.player(P0).life, l0, "nor does a permanent");
@@ -1210,7 +1210,7 @@ fn kirin_can_return_a_blood_token_for_a_card() {
     let (_h, asked) = person(&mut g, |r| choice_with(r, "Blood"));
     perm(&mut g, P0, "Sunpearl Kirin");
     assert_eq!(asked.lock().unwrap().len(), 1, "a Blood token is a nonland permanent: it is offered");
-    assert_eq!(g.player(P0).bloods, 0, "the Blood token is returned: it ceases to exist");
+    assert_eq!(g.player(P0).tokens_there().bloods, 0, "the Blood token is returned: it ceases to exist");
     assert_eq!(g.player(P0).library.len(), 4, "it was a token: a card is drawn");
 }
 

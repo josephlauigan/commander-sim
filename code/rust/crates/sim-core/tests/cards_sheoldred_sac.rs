@@ -219,7 +219,7 @@ fn common_crook_leaves_a_treasure() {
     let mut g = game();
     let c = perm(&mut g, P0, "Common Crook");
     die(&mut g, c, "sac").unwrap();
-    assert_eq!(g.player(P0).treasures, 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, 1);
 }
 
 #[test]
@@ -229,6 +229,6 @@ fn callous_inspector_hurts_you_and_leaves_a_clue() {
     let life = g.player(P0).life;
     die(&mut g, c, "sac").unwrap();
     assert_eq!(g.player(P0).life, life - 1);
-    assert_eq!(g.player(P0).clues, 1);
+    assert_eq!(g.player(P0).tokens_there().clues, 1);
     let _ = zones::sac_worth;
 }

@@ -484,7 +484,7 @@ fn hireling(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(w) = cost(g, p, 0, "B", W) {
         return say(w);
     }
-    let n = g.player(p).treasures;
+    let n = g.player(p).tokens_there().treasures;
     if n == 0 {
         return say("You control no Treasure to sacrifice.");
     }
@@ -697,7 +697,7 @@ fn pia_block(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         crate::impls::partials::of_type(g, x, crate::cards::Types::ARTIFACT)
             && !crate::impls::partials::of_type(g, x, crate::cards::Types::LAND)
     });
-    let tr = g.player(p).treasures;
+    let tr = g.player(p).tokens_there().treasures;
     if arts.is_empty() && tr == 0 {
         return say("You control no artifact to sacrifice.");
     }
@@ -738,7 +738,7 @@ fn sai(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         crate::impls::partials::of_type(g, x, crate::cards::Types::ARTIFACT)
             && !crate::impls::partials::of_type(g, x, crate::cards::Types::LAND)
     });
-    let tr = g.player(p).treasures as usize;
+    let tr = g.player(p).tokens_there().treasures as usize;
     if arts.len() + tr < 2 {
         return say("You control fewer than two artifacts to sacrifice.");
     }
@@ -879,10 +879,11 @@ fn spinner(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(w) = cost(g, p, 3, "G", W) {
         return say(w);
     }
-    let cands = mine(g, p, |g, x| crate::impls::partials::of_type(g, x, crate::cards::Types::LAND));
+    let mut cands = mine(g, p, |g, x| crate::impls::partials::of_type(g, x, crate::cards::Types::LAND));
     if cands.is_empty() {
         return say("You control no land.");
     }
+    cands.sort_by_key(|&l| crate::impls::lands::animate_rank(g, l)); // the default: one that can attack
     let Some(t) = pick_target(g, p, "Destiny Spinner: which land becomes a creature?", &cands)? else {
         return Ok(None);
     };
@@ -1143,7 +1144,7 @@ fn pick_artifacts(g: &Game, p: PlayerId, n: usize, prompt: &str, except: Option<
             && !crate::impls::partials::of_type(g, x, Types::LAND)
             && Some(x) != except
     });
-    let mut treasures = g.player(p).treasures as usize;
+    let mut treasures = g.player(p).tokens_there().treasures as usize;
     if perms.len() + treasures < n {
         return Ok(None);
     }
@@ -1402,7 +1403,7 @@ fn officer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 }
 
 fn magda(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if g.player(p).treasures < 5 {
+    if g.player(p).tokens_there().treasures < 5 {
         return say("You control fewer than five Treasures to sacrifice.");
     }
     for _ in 0..5 {
@@ -1645,7 +1646,7 @@ fn technomancer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(w) = cost(g, p, 2, "B", W) {
         return say(w);
     }
-    let arts = g.player(p).treasures as usize
+    let arts = g.player(p).tokens_there().treasures as usize
         + mine(g, p, |g, x| {
             crate::impls::partials::of_type(g, x, crate::cards::Types::ARTIFACT)
                 && !crate::impls::partials::of_type(g, x, crate::cards::Types::LAND)
@@ -1752,7 +1753,7 @@ fn scoundrel(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let mut others = mine(g, p, |_, x| x != m);
     others.retain(|&x| !g.perm(x).is_cmd);
     let pl = g.player(p);
-    let tokens: Vec<(&str, u32)> = vec![("a Treasure", pl.treasures), ("a Food", pl.foods), ("a Clue", pl.clues)];
+    let tokens: Vec<(&str, u32)> = vec![("a Treasure", pl.tokens_there().treasures), ("a Food", pl.tokens_there().foods), ("a Clue", pl.tokens_there().clues)];
     let mut labels: Vec<String> = others.iter().map(|&x| g.perm(x).name.to_string()).collect();
     let base = labels.len();
     let avail: Vec<usize> = (0..3).filter(|&i| tokens[i].1 > 0).collect();
@@ -1776,8 +1777,8 @@ fn scoundrel(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             0 => {
                 crate::impls::model_gaps_a4::sac_treasure(g, p)?;
             }
-            1 => g.player_mut(p).foods -= 1,
-            _ => g.player_mut(p).clues -= 1,
+            1 => _ = g.player_mut(p).tokens.sacrifice("Food", 1),
+            _ => _ = g.player_mut(p).tokens.sacrifice("Clue", 1),
         }
     }
     plain(g, p, m, false, "flip a coin", move |g| {

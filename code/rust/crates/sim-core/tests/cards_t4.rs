@@ -303,9 +303,9 @@ fn prosper_exiles_at_the_end_step_and_makes_treasure_for_exiled_casts() {
     let bolt = card(&g, "Lightning Bolt");
     assert_eq!(g.player(P0).impulse_long, vec![(bolt, 2)]);
     assert!(in_hand(&g, P0, "Lightning Bolt"));
-    let t = g.player(P0).treasures;
+    let t = g.player(P0).tokens_there().treasures;
     hooks::fire_trigger(&mut g, Event::Cast, Call::Cast { caster: P0, c: bolt }).unwrap();
-    assert_eq!(g.player(P0).treasures, t + 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, t + 1);
 }
 
 #[test]
@@ -316,9 +316,9 @@ fn mahadi_makes_a_treasure_per_death_this_turn() {
         let t = token(&mut g, P1, 1);
         zones::die(&mut g, t, "destroy").unwrap();
     }
-    let t = g.player(P0).treasures;
+    let t = g.player(P0).tokens_there().treasures;
     turn::end_step(&mut g, P0).unwrap();
-    assert_eq!(g.player(P0).treasures, t + 2);
+    assert_eq!(g.player(P0).tokens_there().treasures, t + 2);
 }
 
 #[test]
@@ -349,9 +349,9 @@ fn xorn_adds_a_treasure_and_fireweaver_pings() {
     let mut g = table(&[PROSPER, "seph"]);
     perm(&mut g, P0, "Xorn");
     perm(&mut g, P0, "Reckless Fireweaver");
-    let t = g.player(P0).treasures;
+    let t = g.player(P0).tokens_there().treasures;
     zones::make_artifact_tokens(&mut g, P0, "Treasure", 1).unwrap();
-    assert_eq!(g.player(P0).treasures, t + 2);
+    assert_eq!(g.player(P0).tokens_there().treasures, t + 2);
     assert_eq!(g.player(P1).life, 39);
 }
 

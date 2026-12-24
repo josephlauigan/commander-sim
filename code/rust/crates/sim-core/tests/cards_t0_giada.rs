@@ -31,7 +31,7 @@ fn cast_free(g: &mut Game, p: PlayerId, name: &str) -> CardId {
 }
 
 fn wspell(g: &Game, p: PlayerId) -> i32 {
-    g.player(p).clues as i32
+    g.player(p).tokens_there().clues as i32
 }
 
 #[test]
@@ -80,10 +80,10 @@ fn search_the_premises_investigates_for_each_attacker() {
     let a = token(&mut g, P1, 2);
     let b = token(&mut g, P1, 2);
     combat::attack_triggers(&mut g, P1, &[a, b], P0).unwrap();
-    assert_eq!(g.player(P0).clues, 2);
+    assert_eq!(g.player(P0).tokens_there().clues, 2);
     let c = token(&mut g, P1, 2);
     combat::attack_triggers(&mut g, P1, &[c], PlayerId(2)).unwrap(); // not attacking us
-    assert_eq!(g.player(P0).clues, 2);
+    assert_eq!(g.player(P0).tokens_there().clues, 2);
 }
 
 #[test]
@@ -271,8 +271,8 @@ fn fateful_absence_destroys_and_the_controller_investigates() {
     let c = hand(&mut g, P0, &["Fateful Absence"])[0];
     cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
     assert!(!g.perm(t).on_bf);
-    assert_eq!(g.player(P1).clues, 1);
-    assert_eq!(g.player(P0).clues, 0);
+    assert_eq!(g.player(P1).tokens_there().clues, 1);
+    assert_eq!(g.player(P0).tokens_there().clues, 0);
 }
 
 #[test]
@@ -347,10 +347,10 @@ fn merchant_of_truth_investigates_on_deaths_and_clues_are_exalted() {
     let nontoken = perm(&mut g, P0, "Metallic Mimic");
     let tok = token(&mut g, P0, 1);
     zones::die(&mut g, tok, "destroy").unwrap();
-    assert_eq!(g.player(P0).clues, 0); // a token
+    assert_eq!(g.player(P0).tokens_there().clues, 0); // a token
     zones::die(&mut g, nontoken, "destroy").unwrap();
-    assert_eq!(g.player(P0).clues, 1);
-    g.player_mut(P0).clues = 3;
+    assert_eq!(g.player(P0).tokens_there().clues, 1);
+    g.player_mut(P0).tokens.put("Clue", 3);
     let a = token(&mut g, P0, 2);
     combat::attack_triggers(&mut g, P0, &[a], P1).unwrap();
     assert_eq!(pt(&g, a), (5, 5)); // alone: +3/+3 for three Clues
@@ -358,7 +358,7 @@ fn merchant_of_truth_investigates_on_deaths_and_clues_are_exalted() {
     combat::attack_triggers(&mut g, P0, &[b, m], P1).unwrap();
     assert_eq!(pt(&g, b), (2, 2)); // not alone
     zones::die(&mut g, m, "destroy").unwrap();
-    assert_eq!(g.player(P0).clues, 4); // itself too
+    assert_eq!(g.player(P0).tokens_there().clues, 4); // itself too
 }
 
 #[test]
@@ -486,10 +486,10 @@ fn wojek_investigator_investigates_per_opponent_with_more_cards() {
     hand(&mut g, P0, &["Plains"]);
     let f = g.registry.get(g.perm(w).cd.unwrap()).unwrap().upkeep.unwrap();
     f(&mut g, w, P0).unwrap();
-    assert_eq!(g.player(P0).clues, 1); // seat 1 has more, seat 2 has none
+    assert_eq!(g.player(P0).tokens_there().clues, 1); // seat 1 has more, seat 2 has none
     hand(&mut g, PlayerId(2), &["Plains", "Plains"]);
     f(&mut g, w, P0).unwrap();
-    assert_eq!(g.player(P0).clues, 3);
+    assert_eq!(g.player(P0).tokens_there().clues, 3);
 }
 
 #[test]

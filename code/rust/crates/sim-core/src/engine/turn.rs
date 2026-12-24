@@ -307,6 +307,7 @@ fn land_parts(g: &Game, p: PlayerId, c: CardId, have: crate::cards::Colors) -> V
     };
     parts.push((new_cols * 2.0, colour_why));
     let tapped = land_enters_tapped(g, p, c);
+    let sick = d.creature && !tapped; // Dryad Arbor: it is summoning sick, so no mana this turn (302.6)
     let pay = match d.enters_rule {
         Some(EnterRule::Pay(n)) => Some(n),
         _ => None,
@@ -320,7 +321,8 @@ fn land_parts(g: &Game, p: PlayerId, c: CardId, have: crate::cards::Colors) -> V
         (true, None) if t.has(Tag::F) => "a fetch land: cracked at once for a land, so it counts as tapped".to_string(),
         (true, None) => "enters tapped".to_string(),
     };
-    parts.push((if tapped { 0.0 } else { 3.0 }, tap_why));
+    let tap_why = if sick { "a creature land: it can't tap for mana this turn".to_string() } else { tap_why };
+    parts.push((if tapped || sick { 0.0 } else { 3.0 }, tap_why));
     // the titania deck: fetch lands while Titania is out or about to be
     parts.push((crate::impls::titania::land_adjust(g, p, c), "Titania's land rule".to_string()));
     // --- casual speed: a bounceland with no other land to return returns itself (a lost land drop, every turn
@@ -533,6 +535,7 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
 /// True when a card went to a zone (a "land card put into the graveyard" trigger fires only then).
 pub fn remove_land(g: &mut Game, p: PlayerId, l: PermId, to: Option<crate::engine::zones::Zone>) -> bool {
     g.player_mut(p).lands.retain(|&x| x != l);
+    g.player_mut(p).phased_lands.retain(|&x| x != l);
     let token = g.perm(l).token;
     if token {
         g.player_mut(p).perms.retain(|&x| x != l); // (an Astral Dragon land is a creature too: listed in both)
@@ -1089,7 +1092,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     if g.dsl_on {
         crate::dsl::fire(g, "end_step", crate::dsl::Fired { player: Some(p), ..Default::default() })?;
     }
-    crate::engine::control::end_turn_control(g); // Zealous Conscripts: control returns
+    crate::engine::control::end_turn_control_of(g, p); // Zealous Conscripts: control returns
     if g.monarch == Some(p) {
         draw(g, p, 1, false)?; // the monarch draws
     }
@@ -1291,7 +1294,7 @@ pub fn phase_in_for(g: &mut Game, p: PlayerId) {
     let phase_in: Vec<_> = g
         .players
         .iter()
-        .flat_map(|q| q.perms.iter().chain(&q.lands).copied())
+        .flat_map(|q| q.perms.iter().chain(&q.lands).chain(&q.phased_lands).copied())
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf
@@ -1310,9 +1313,35 @@ pub fn phase_in_for(g: &mut Game, p: PlayerId) {
         x.data.remove(DataKey::PhaseInWith);
         g.unmark(m, DataKey::Kyodai); // Kyodai's "for as long as you control him" ended as he phased out (702.26)
     }
-    g.player_mut(p).phased_tokens = Default::default();
+    g.player_mut(p).tokens.phase_in();
     if !phase_in.is_empty() {
+        return_phased_lands(g);
         g.bf_ver += 1;
+        if !g.control_links.is_empty() {
+            crate::engine::control::end_links(g); // a control Aura that is back has its effect again
+        }
+    }
+}
+
+/// every land of `phased_lands` that has phased in goes back into `lands`, at the place it left (those that have come
+/// onto the battlefield since keep their order after it)
+fn return_phased_lands(g: &mut Game) {
+    for i in 0..g.players.len() {
+        let back: Vec<PermId> = g.players[i].phased_lands.iter().copied().filter(|&l| !g.perm(l).phased).collect();
+        if back.is_empty() {
+            continue;
+        }
+        let perms = &g.perms;
+        g.players[i].phased_lands.retain(|&l| perms[l.index()].phased);
+        let mut at: Vec<(i64, PermId)> = back
+            .into_iter()
+            .map(|l| (g.perm_mut(l).data.remove(DataKey::LandSlot).map_or(i64::MAX, |v| i64::from(v.int())), l))
+            .collect();
+        at.sort_by_key(|x| x.0); // (a stable sort: ties keep the order they phased out in)
+        for (place, l) in at {
+            let lands = &mut g.players[i].lands;
+            lands.insert((place.max(0) as usize).min(lands.len()), l);
+        }
     }
 }
 
@@ -1387,16 +1416,18 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     pl.combat_no = 0;
     pl.turns += 1;
     phase_in_for(g, p); // before Winter Orb and the other untap locks look at the table
+    crate::engine::control::turn_began(g, p);
     let orbs = crate::impls::t45_urza_yawgmoth::untap_lock(g, p); // --- Tiers 4/5 (urza-yawgmoth): Winter / Static Orb
+    // (a land that stays phased out, to come back under another player's untap step: p has had it since this turn began)
+    for l in g.player(p).phased_lands.clone() {
+        g.perm_mut(l).sick = false;
+    }
     for l in g.player(p).lands.clone() {
         if g.perm(l).token && g.player(p).perms.contains(&l) {
             continue; // (a creature too: with the permanents below)
         }
         let x = g.perm_mut(l);
         x.sick = false;
-        if x.phased && x.data.get(DataKey::PhaseInWith).is_some() {
-            continue;
-        }
         x.age += 1;
         // a freeze or a stun counter holds a land as it holds anything (122.1d), one an Aura made a land too
         if thaw(g, l) {
@@ -1410,7 +1441,7 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
             x.tapped = false;
         }
     }
-    g.player_mut(p).tapped_treasures = 0; // tapped Treasures untap
+    g.player_mut(p).tokens.untap(); // tapped Treasures untap
     let crack = cardcode::crackdown_on(g); // Crackdown: big nonwhite creatures stay tapped
     let alarm = crate::impls::t45_chulane_kinnan::alarm_on(g); // --- Tiers 4/5 (chulane-kinnan): Intruder Alarm
     for m in g.player(p).perms.clone() {

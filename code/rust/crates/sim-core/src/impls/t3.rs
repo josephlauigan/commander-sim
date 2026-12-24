@@ -154,18 +154,13 @@ const SPARE_LANDS: usize = 5;
 /// t3.sac_worst_permanent: sacrifice the least valuable permanent (Food / Clue / Treasure first); returns what was
 /// sacrificed
 pub fn sac_worst_permanent(g: &mut Game, p: PlayerId, exclude: Option<PermId>) -> Res<Option<Sacrificed>> {
-    if g.player(p).foods > 0 {
+    if g.player(p).tokens_there().foods > 0 {
         sac_food(g, p, 1)?;
         return Ok(Some(Sacrificed::Token("Food")));
     }
-    for (kind, have) in [("Clue", g.player(p).clues), ("Treasure", g.player(p).treasures)] {
+    for (kind, have) in [("Clue", g.player(p).tokens_there().clues), ("Treasure", g.player(p).tokens_there().treasures)] {
         if have > 0 {
-            let pl = g.player_mut(p);
-            if kind == "Clue" {
-                pl.clues -= 1;
-            } else {
-                pl.treasures -= 1;
-            }
+            g.player_mut(p).tokens.sacrifice(kind, 1);
             if !g.hooks.is_empty() {
                 fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Token(kind) })?;
             }
@@ -287,7 +282,7 @@ fn goose(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 /// Gilded Goose taps (and sacrifices a Food) for mana
 fn goose_mana(g: &Game, p: PlayerId, _m: PermId) -> u32 {
-    (g.player(p).foods > 0) as u32
+    (g.player(p).tokens_there().foods > 0) as u32
 }
 
 fn goose_tap(g: &mut Game, p: PlayerId, _m: PermId, _used: u32) -> Res {
@@ -364,14 +359,14 @@ fn savvy(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> R
 }
 
 fn savvy_draw(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if g.player(p).foods < 2 || post.is_none() {
+    if g.player(p).tokens_there().foods < 2 || post.is_none() {
         return Ok(vec![]);
     }
     Ok(vec![ability(2.0, "Savvy Hunter: two Foods for a card".into(), src, savvy_go, 0)])
 }
 
 fn savvy_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if g.player(p).foods < 2 {
+    if g.player(p).tokens_there().foods < 2 {
         return Ok(false);
     }
     sac_food(g, p, 2)?;
@@ -1260,7 +1255,7 @@ fn vraska_fodder(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
 
 fn vraska_plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     let pl = g.player(p);
-    (!vraska_fodder(g, p, src).is_empty() || pl.foods > 0 || pl.treasures > 0 || pl.clues > 0).then_some(2.5)
+    (!vraska_fodder(g, p, src).is_empty() || pl.tokens_there().foods > 0 || pl.tokens_there().treasures > 0 || pl.tokens_there().clues > 0).then_some(2.5)
 }
 
 fn vraska_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
@@ -1269,7 +1264,7 @@ fn vraska_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         die(g, m, "sac")?;
         gain(g, p, 1)?;
         draw(g, p, 1, false)?;
-    } else if g.player(p).foods > 0 || g.player(p).treasures > 0 || g.player(p).clues > 0 {
+    } else if g.player(p).tokens_there().foods > 0 || g.player(p).tokens_there().treasures > 0 || g.player(p).tokens_there().clues > 0 {
         sac_worst_permanent(g, p, Some(src))?;
         gain(g, p, 1)?;
         draw(g, p, 1, false)?;
@@ -1410,9 +1405,10 @@ static TAMIYO: [WalkerAb; 3] = [
 
 /// t3.IC_wipe_gain: what a wipe of every nonland permanent swings (theirs, less 1.3 times yours)
 fn wipe_gain(g: &Game, p: PlayerId) -> f64 {
+    let tokens = |q: PlayerId| crate::engine::zones::counter_token_value(g, q);
     let o = g.opps(p).flat_map(|q| g.player(q).perms.iter().copied()).map(|m| pval(g, m)).psum();
     let mine = g.player(p).perms.iter().map(|&m| pval(g, m)).psum();
-    o - 1.3 * mine
+    o + g.opps(p).map(tokens).psum() - 1.3 * (mine + tokens(p))
 }
 
 fn hour_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
@@ -1422,8 +1418,13 @@ fn hour_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// destroys all nonland permanents when that swings the board
 fn hour_rev(g: &mut Game, _p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     for i in 0..g.players.len() {
+        let q = PlayerId(i as u8);
+        if g.players[i].alive {
+            crate::engine::zones::sweep_counter_tokens(g, q, crate::engine::zones::Swept::Destroyed)?;
+        }
         for m in g.players[i].perms.clone() {
-            if !g.perm(m).phased {
+            // (nonland: a creature standing in for a land, or a creature token that is one, is a land)
+            if !g.perm(m).phased && !crate::impls::common::is_land_object(g, m) {
                 die(g, m, "destroy")?;
             }
         }

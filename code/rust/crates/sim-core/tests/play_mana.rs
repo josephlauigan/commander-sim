@@ -86,12 +86,12 @@ fn talisman_hurts_only_for_colour() {
 fn sol_ring_and_treasure() {
     let mut g = table(&["sauron", "cloud"]);
     perm(&mut g, P0, "Sol Ring");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     let id = src(&g, P0, "Sol Ring");
     mana::tap(&mut g, P0, id, None).unwrap();
     let id = src(&g, P0, "Treasure");
     mana::tap(&mut g, P0, id, Some('R')).unwrap();
-    assert_eq!(g.player(P0).treasures, 0);
+    assert_eq!(g.player(P0).tokens_there().treasures, 0);
     assert_eq!(pool_text(&g, P0), "{R}{C}{C}");
 }
 
@@ -130,7 +130,7 @@ fn sources_name_their_land_permanent_or_treasure() {
     let mut g = table(&["sauron", "cloud"]);
     lands(&mut g, P0, "Island", 2, false);
     let rock = perm(&mut g, P0, "Sol Ring");
-    g.player_mut(P0).treasures = 1;
+    g.player_mut(P0).tokens.put("Treasure", 1);
     let srcs = mana::sources(&g, P0);
     let mut ls: Vec<usize> = srcs.iter().filter_map(|x| x.land).collect();
     ls.sort();

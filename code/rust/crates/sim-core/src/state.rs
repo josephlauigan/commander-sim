@@ -165,6 +165,8 @@ pub enum DataKey {
     /// is only a land: not a creature, no creature types, colourless, and its front face's compiled abilities do not
     /// work (set by the card's `land_etb` hook, as it enters). Only that card sets it.
     LandFace,
+    /// the place in its list a phased-out land goes back to (`Player::phased_lands`)
+    LandSlot,
     Legendary,
     Level,
     Lord,
@@ -676,8 +678,6 @@ impl Perm {
         self.phys.or(self.cd).expect("a permanent with a card")
     }
 
-    /// the name its abilities go by: the card it shows, also under a copy's "except its name is ..." (Sakashima the
-    /// Impostor as Platinum Angel has Platinum Angel's abilities). Code that asks what a permanent does reads this;
     /// the card whose abilities this permanent has: none once it lost them (Oko's Elk, Kenrith's Transformation, a
     /// face-down creature: CR 613 layer 6, 708.2). Every reader of a card's abilities, tags or name-based effect reads
     /// this; what it IS (types, mana cost, name, legendary) still reads `cd`
@@ -685,13 +685,15 @@ impl Perm {
         if self.neutered { None } else { self.cd }
     }
 
+    /// the name its abilities go by: the card it shows, also under a copy's "except its name is ..." (Sakashima the
+    /// Impostor as Platinum Angel has Platinum Angel's abilities). Code that asks what a permanent does reads this;
     /// what asks what it is called (the legend rule, "with the same name") reads `name`
     pub fn ability_name(&self, db: &crate::cards::CardDb) -> Sym {
-        match (self.exc.name, self.cd) {
-            (Some(_), Some(_)) if crate::impls::card_models3::is_zilortha(self, db) => {
         if self.neutered {
             return crate::sym::intern("");
         }
+        match (self.exc.name, self.cd) {
+            (Some(_), Some(_)) if crate::impls::card_models3::is_zilortha(self, db) => {
                 crate::sym::intern(crate::impls::card_models3::ZILORTHA)
             }
             (Some(_), Some(c)) => crate::sym::intern(&db.get(c).name),
@@ -737,16 +739,6 @@ impl SearchCost {
     pub const WIPE: usize = 5;
 }
 
-/// counts of the tokens the engine keeps as numbers (the Incubator's is its +1/+1 counters: one token while not zero)
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct PhasedTokens {
-    pub treasures: u32,
-    pub foods: u32,
-    pub clues: u32,
-    pub bloods: u32,
-    pub incubator: i32,
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub struct Player {
     pub id: PlayerId,
@@ -773,7 +765,11 @@ pub struct Player {
     pub hand: Vec<CardId>,
     pub gy: Vec<CardId>,
     pub exile: crate::engine::exile::ExileZone,
+    /// the lands that are there. A phased-out one is not (702.26b): it is in `phased_lands` until it phases in
     pub lands: Vec<PermId>,
+    /// the phased-out lands this player controls, out of every count, cost, static and target that reads `lands`.
+    /// `zones::phase_out` moves them here and `turn::phase_in_for` puts each back where it was
+    pub phased_lands: Vec<PermId>,
     pub perms: Vec<PermId>,
     pub life: i32,
     /// the life total the player started with (`Settings.rules.life`, set by `Game::new`): cards and the AI that
@@ -792,16 +788,8 @@ pub struct Player {
     /// Draconic Visitor's iterative replacement: nested Treasure creation queues the next batch.
     pub visitor_busy: bool,
     pub visitor_pending: u32,
-    pub treasures: u32,
-    /// how many of `treasures` are tapped (Tataru Taru, "artifacts enter tapped"): they untap in the owner's untap step,
-    /// make no mana until then (the ability needs {T}) but can still be sacrificed to a cost
-    pub tapped_treasures: u32,
-    pub clues: u32,
-    /// Blood tokens (Restless Bloodseeker; impls/sheoldred.rs)
-    pub bloods: u32,
-    pub foods: u32,
-    /// how many of the counted tokens above are phased out (Teferi's Protection), until their controller's untap step
-    pub phased_tokens: PhasedTokens,
+    /// the tokens kept as numbers (Treasure, Food, Clue, Blood, the Incubator): read them with `tokens_there`
+    pub tokens: crate::counted::CountedTokens,
     pub poison: u32,
     /// the mana pool: mana made and not spent yet (`engine::pool`; Python's `floatR`, `floatA` ...)
     pub mana: crate::engine::pool::Pool,
@@ -1037,8 +1025,6 @@ pub struct Player {
     pub combo_turn: Option<(u32, Sym)>,
     /// combos: the turn count of the last Yawgmoth loop without a payoff (it doesn't loop twice in a turn)
     pub yawg_loop: Option<u32>,
-    /// Sunfall's Incubator: its +1/+1 counters (0: none)
-    pub incubator: i32,
     /// Reflector Mage: (the card name this player can't cast, until the Mage's controller has this turn count, that
     /// controller) (Python's `locked_name`)
     pub locked_name: Option<(Sym, u32, PlayerId)>,
@@ -1089,25 +1075,13 @@ pub struct Player {
 impl Player {
     /// Treasures that can make mana now
     pub fn live_treasures(&self) -> u32 {
-        self.treasures.saturating_sub(self.phased_tokens.treasures).saturating_sub(self.tapped_treasures)
+        let t = self.tokens.there();
+        t.treasures.saturating_sub(t.tapped_treasures)
     }
 
-    /// the counted tokens that are there (not phased out)
-    pub fn tokens_there(&self) -> PhasedTokens {
-        let p = self.phased_tokens;
-        PhasedTokens {
-            treasures: self.treasures.saturating_sub(p.treasures),
-            foods: self.foods.saturating_sub(p.foods),
-            clues: self.clues.saturating_sub(p.clues),
-            bloods: self.bloods.saturating_sub(p.bloods),
-            incubator: (self.incubator - p.incubator).max(0),
-        }
-    }
-
-    /// sacrifice one Treasure as a cost (a tapped one first: it can't make mana anyway)
-    pub fn sac_treasure(&mut self) {
-        self.tapped_treasures = self.tapped_treasures.saturating_sub(1);
-        self.treasures -= 1;
+    /// the counted tokens that are there (a phased-out one is not)
+    pub fn tokens_there(&self) -> crate::counted::TokenCounts {
+        self.tokens.there()
     }
 
     pub fn new(id: PlayerId, key: Sym, name: Sym, ident: Colors, cmd: CardId, cards: Arc<[CardId]>) -> Player {
@@ -1132,6 +1106,7 @@ impl Player {
             gy: vec![],
             exile: crate::engine::exile::ExileZone::default(),
             lands: vec![],
+            phased_lands: vec![],
             perms: vec![],
             life: 40,
             start_life: 40,
@@ -1145,12 +1120,7 @@ impl Player {
             cmd2_dmg: [0; MAX_SEATS],
             visitor_busy: false,
             visitor_pending: 0,
-            treasures: 0,
-            tapped_treasures: 0,
-            clues: 0,
-            bloods: 0,
-            foods: 0,
-            phased_tokens: PhasedTokens::default(),
+            tokens: Default::default(),
             poison: 0,
             mana: Default::default(),
             pool: Default::default(),
@@ -1268,7 +1238,6 @@ impl Player {
             adv_done: vec![],
             combo_turn: None,
             yawg_loop: None,
-            incubator: 0,
             locked_name: None,
             sagas: vec![],
             insight: None,
@@ -1511,6 +1480,9 @@ pub enum Until {
     Attached,
     /// for as long as this player is the monarch (Garland of the Guild)
     Monarch(PlayerId),
+    /// until the end of the turn that is `player`'s turn number `turn` (`Player::turns`): "until the end of your next turn"
+    /// (Treasure Nabber). If that player leaves, it ends then (800.4a)
+    EndOfTurnOf { player: PlayerId, turn: u32 },
 }
 
 #[derive(Debug, Clone)]
@@ -2268,7 +2240,7 @@ impl Game {
         self.land_creatures |= d_creature;
         let x = self.perm_mut(id);
         x.tapped = tapped;
-        x.sick = false;
+        x.sick = d_creature; // a creature land (Dryad Arbor) came under p's control now (302.6)
         x.on_bf = true;
         if let Some((pw, th)) = size {
             (x.pow, x.tgh) = (pw, th);
@@ -2283,11 +2255,16 @@ impl Game {
         id
     }
 
-    /// Is l, listed among the lands, a creature too (Dryad Arbor)? A creature token that is a land is listed among the
-    /// permanents as well, so it is not one of these.
+    /// Is l a land that is a creature too (Dryad Arbor), listed among the lands alone? False for every permanent that is
+    /// no land. A creature token that is a land is listed among the permanents as well, so it is not one of these.
     pub fn is_land_creature(&self, l: PermId) -> bool {
         let x = self.perm(l);
-        !x.token && x.cd.is_some_and(|c| self.db.get(c).creature) && self.is_creature(l)
+        !x.token
+            && x.cd.is_some_and(|c| {
+                let d = self.db.get(c);
+                d.creature && (d.land || self.player(x.owner).lands.contains(&l))
+            })
+            && self.is_creature(l)
     }
 
     /// The one walk over the permanents of p that may be creatures: its nonland permanents, then the creature lands

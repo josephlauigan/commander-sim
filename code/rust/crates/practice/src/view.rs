@@ -99,9 +99,14 @@ fn player(g: &Game, p: PlayerId, me: &str) -> Value {
         "life": pl.life, "poison": pl.poison, "commander_damage": cmd_dmg,
         "hand_count": pl.hand.len(), "library": pl.library.len(),
         "graveyard": names(&pl.gy), "exile": names(&pl.exile),
-        "commander_in_zone": pl.cmd_in_zone, "tax": pl.tax, "treasures": pl.treasures,
+        "commander_in_zone": pl.cmd_in_zone, "tax": pl.tax, "treasures": pl.tokens_there().treasures,
         "battlefield": battlefield, "lands": lands,
     });
+    if !pl.phased_lands.is_empty() {
+        // phased out: not among the lands (nothing can use or target them) until their controller's untap step
+        let out: Vec<String> = pl.phased_lands.iter().map(|&l| g.db.get(g.perm(l).card()).name.to_string()).collect();
+        d["phased_lands"] = out.into();
+    }
     if let Some(c2) = pl.cmd2 {
         // Partner: the second commander, with its own zone, tax and damage (who dealt how much with each)
         d["commander2"] = (&*g.db.get(c2).name).into();

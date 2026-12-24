@@ -25,8 +25,8 @@
 //!   abilities as though they had haste (the ability language's tap costs and Krenko read `elixir`).
 //! - Sting, the Glinting Dagger: first strike while blocking or blocked by a Goblin or Orc (`combat` reads
 //!   `sting_first_strike`); its untap is in t6_godo.rs.
-//! - Treasure Nabber: an opponent taps an artifact for mana: you control it until the end of your next turn (it
-//!   comes back in your end step: an artifact taken on your own turn goes back that same turn).
+//! - Treasure Nabber: an opponent taps an artifact for mana: you control it until the end of your next turn (an
+//!   artifact land too).
 //! - Warren Instigator: double strike (keyword); deals combat damage to an opponent: put a Goblin creature card from
 //!   your hand onto the battlefield (the most expensive).
 //! - Impact Tremors and Purphoros, God of the Forge: Krenko's (and every card-code) Goblin tokens trigger them too
@@ -453,14 +453,14 @@ fn is_artifact(g: &Game, m: PermId) -> bool {
     g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
 }
 
-/// an opponent tapped an artifact for mana: take it until the end of your next turn (it stays tapped; the borrowed
-/// list hands it back in your end step)
+/// an opponent tapped an artifact for mana: take it until the end of your next turn (it stays tapped)
 fn nabber(g: &mut Game, src: Src, p: PlayerId, m: PermId, _n: u32) -> Res {
     let o = owner(g, src);
     if p == o || !live(g, src) || !g.perm(m).on_bf || owner(g, m) != p || !is_artifact(g, m) {
         return Ok(());
     }
-    if gain_control(g, o, m, Duration::EndOfTurn) {
+    let next = Duration::EndOfTurnOf { player: o, turn: g.player(o).turns + 1 };
+    if gain_control(g, o, m, next) {
         g.perm_mut(m).tapped = true;
     }
     Ok(())

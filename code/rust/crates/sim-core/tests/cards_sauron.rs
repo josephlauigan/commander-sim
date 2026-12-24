@@ -363,7 +363,7 @@ fn vraska_turns_a_creature_into_a_treasure() {
     perm(&mut g, P1, "Guttersnipe");
     assert!(take_option(&mut g, P0, "Vraska -2 -> Guttersnipe"));
     assert!(g.player(P1).perms.is_empty());
-    assert_eq!(g.player(P1).treasures, 1);
+    assert_eq!(g.player(P1).tokens_there().treasures, 1);
     assert_eq!(g.perm(v).loyalty, Some(4));
     assert!(!options(&mut g, P0).iter().any(|o| o.label.starts_with("Vraska"))); // once per turn
 }

@@ -306,7 +306,7 @@ pub fn enter_blanked(g: &Game, controller: PlayerId, _entering: Option<PermId>) 
     g.opps(controller).any(|q| {
         g.player(q).perms.iter().any(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.phased && !x.neutered && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Mother))
+            x.on_bf && !x.phased && x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Mother))
         })
     })
 }

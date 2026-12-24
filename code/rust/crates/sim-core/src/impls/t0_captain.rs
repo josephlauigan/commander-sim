@@ -830,7 +830,8 @@ fn wave_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
             .copied()
             .filter(|&m| live(g, m) && art_or_ench(g, m))
             .map(|m| pval(g, m).max(0.5))
-            .sum()
+            .sum::<f64>()
+            + crate::engine::zones::counter_token_value(g, q)
     };
     let theirs: f64 = g.opps(p).map(|q| value(g, q)).sum();
     let swing = theirs - value(g, p);
@@ -861,6 +862,9 @@ fn wave_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             .flat_map(|q| q.perms.iter().copied())
             .filter(|&m| live(g, m) && art_or_ench(g, m))
             .collect();
+        for q in g.players.iter().filter(|q| q.alive).map(|q| q.id).collect::<Vec<_>>() {
+            crate::engine::zones::sweep_counter_tokens(g, q, crate::engine::zones::Swept::Destroyed)?;
+        }
         for m in all {
             die(g, m, "destroy")?;
         }

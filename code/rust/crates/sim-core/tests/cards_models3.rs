@@ -157,18 +157,18 @@ fn magda_makes_a_treasure_whenever_a_dwarf_becomes_tapped_by_any_means() {
     let magda = perm(&mut g, P0, MAGDA);
     let tataru = perm(&mut g, P0, "Tataru Taru");
     sim_core::engine::life::check_state(&mut g).unwrap();
-    let t0 = g.player(P0).treasures;
+    let t0 = g.player(P0).tokens_there().treasures;
     g.perm_mut(tataru).tapped = true; // tapped by an effect (an opponent's tapper, a cost)
     sim_core::engine::life::check_state(&mut g).unwrap();
-    assert_eq!(g.player(P0).treasures, t0 + 1, "Tataru became tapped");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1, "Tataru became tapped");
     sim_core::engine::life::check_state(&mut g).unwrap();
-    assert_eq!(g.player(P0).treasures, t0 + 1, "once: it stays tapped");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1, "once: it stays tapped");
     g.perm_mut(tataru).tapped = false;
     sim_core::engine::life::check_state(&mut g).unwrap();
     g.perm_mut(tataru).tapped = true;
     g.perm_mut(magda).tapped = true;
     sim_core::engine::life::check_state(&mut g).unwrap();
-    assert_eq!(g.player(P0).treasures, t0 + 3, "again after untapping, and Magda herself is a Dwarf");
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 3, "again after untapping, and Magda herself is a Dwarf");
 }
 
 #[test]
@@ -180,10 +180,10 @@ fn magda_ignores_a_dwarf_that_entered_tapped_and_non_dwarves() {
     let how = sim_core::engine::zones::Enter { sick: false, ..Default::default() };
     let tataru = sim_core::engine::zones::enter(&mut g, P0, c, how).unwrap();
     g.perm_mut(tataru).tapped = true; // as if it entered tapped: no state check saw it untapped
-    let t0 = g.player(P0).treasures;
+    let t0 = g.player(P0).tokens_there().treasures;
     g.perm_mut(other).tapped = true;
     sim_core::engine::life::check_state(&mut g).unwrap();
-    assert_eq!(g.player(P0).treasures, t0);
+    assert_eq!(g.player(P0).tokens_there().treasures, t0);
 }
 
 #[test]
@@ -191,12 +191,12 @@ fn magdas_attack_trigger_is_not_counted_twice_by_the_state_check() {
     let mut g = t6("sisay-legends-toolbox");
     let magda = perm(&mut g, P0, MAGDA);
     sim_core::engine::life::check_state(&mut g).unwrap();
-    let t0 = g.player(P0).treasures;
+    let t0 = g.player(P0).tokens_there().treasures;
     g.perm_mut(magda).tapped = true;
     sim_core::engine::combat::attack_triggers(&mut g, P0, &[magda], P1).unwrap();
-    assert_eq!(g.player(P0).treasures, t0 + 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1);
     sim_core::engine::life::check_state(&mut g).unwrap();
-    assert_eq!(g.player(P0).treasures, t0 + 1);
+    assert_eq!(g.player(P0).tokens_there().treasures, t0 + 1);
 }
 
 // ======================================================== Astral Cornucopia (atraxa-infect, t3)

@@ -250,7 +250,7 @@ fn tyrant(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let pl = g.player(p);
     let arts = pl.perms.iter().filter(|&&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)));
-    let n = arts.count() as u32 + pl.treasures + pl.clues + pl.foods;
+    let n = arts.count() as u32 + pl.tokens_there().treasures + pl.tokens_there().clues + pl.tokens_there().foods;
     if n >= 20 && trigger_window(g, p, Some(src), "win the game", Some(10.0))? {
         crate::glog!(g, "  {} controls {n} artifacts: Hellkite Tyrant wins the game", g.player(p).name);
         crate::ai::win(g, p, "alt", None)?;
@@ -624,7 +624,7 @@ fn stair_cycle(g: &Game, p: PlayerId) -> f64 {
         .iter()
         .filter(|&&m| {
             let x = g.perm(m);
-            !x.phased && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Bartist))
+            !x.phased && x.ability_cd().is_some_and(|c| g.db.get(c).tag(Tag::Bartist))
         })
         .count() as f64;
     let konrad = if controls_named(g, p, "Syr Konrad, the Grim") { opps } else { 0.0 };
@@ -725,7 +725,7 @@ pub fn monument_live(g: &Game, p: PlayerId) -> bool {
     g.monument_deck
         && g.player(p).perms.iter().any(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.phased && !x.neutered && x.cd.is_some_and(|c| &*g.db.get(c).name == MONUMENT)
+            x.on_bf && !x.phased && x.ability_cd().is_some_and(|c| &*g.db.get(c).name == MONUMENT)
         })
 }
 

@@ -152,6 +152,7 @@ pub fn next_upkeep_affordable(g: &Game, p: PlayerId, due: (u32, &str)) -> bool {
     let mut g2 = g.clone();
     for l in g2.player(p).lands.clone() {
         g2.perm_mut(l).tapped = false;
+        g2.perm_mut(l).sick = false; // a creature land (Dryad Arbor)
     }
     for m in g2.player(p).perms.clone() {
         let x = g2.perm_mut(m);
