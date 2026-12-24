@@ -554,7 +554,14 @@ pub fn attack_triggers(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) -
         new.extend(crate::impls::t45_winota::gy_attack(g, p, atk)?); // --- Tiers 4/5 (winota): Phoenix Chick
     }
     check_state(g)?;
-    Ok(new.into_iter().filter(|&x| g.perm(x).tapped && g.perm(x).on_bf && g.perm(x).owner == p).collect())
+    // each joins the attack once: one already attacking, or handed back twice, would deal its damage again
+    let mut joined = vec![];
+    for x in new {
+        if !atk.contains(&x) && !joined.contains(&x) && g.perm(x).tapped && g.perm(x).on_bf && g.perm(x).owner == p {
+            joined.push(x);
+        }
+    }
+    Ok(joined)
 }
 
 fn attack_triggers_once(

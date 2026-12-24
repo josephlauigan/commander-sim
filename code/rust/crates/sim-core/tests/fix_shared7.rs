@@ -3,7 +3,8 @@
 
 use sim_core::ai::brain;
 use sim_core::control::Answer;
-use sim_core::engine::{cast, life, stack, turn, zones};
+use sim_core::engine::control::{Duration, gain_control};
+use sim_core::engine::{cast, combat, life, stack, turn, zones};
 use sim_core::human::{human, script::ScriptHuman};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::{combos, urza_loop};
@@ -788,5 +789,92 @@ fn unlife_outlasts_one_attack_but_not_unlimited_damage() {
             wins += u32::from(!g.player(Q).alive);
         }
         assert!(wins >= 20, "{wins} of 40");
+    });
+}
+
+// ------------------------------------------------------------------ L1: every "leaves" effect with an owner gone
+
+/// every card with code for leaving the battlefield goes with an eliminated owner, its own or stolen, without a panic
+#[test]
+fn every_leaves_effect_survives_its_owner_leaving() {
+    big(|| {
+        let (db, code) = (db(), registry());
+        let names: Vec<&str> = db
+            .iter()
+            .filter(|d| db.id(&d.name).and_then(|c| code.get(c)).is_some_and(|i| i.leaves.is_some()))
+            .map(|d| &*d.name)
+            .collect();
+        assert!(names.len() >= 20, "{names:?}");
+        for name in names {
+            for stolen in [false, true] {
+                let mut g = seats(&[KR, KRENKO, EDGAR]);
+                body(&mut g, P, 2, 2);
+                body(&mut g, R, 2, 2);
+                perm(&mut g, P, "Sol Ring");
+                perm(&mut g, R, "Rhystic Study");
+                hand(&mut g, R, &["Swords to Plowshares"]);
+                let m = perm(&mut g, Q, name);
+                settle(&mut g);
+                if stolen && g.perm(m).on_bf {
+                    gain_control(&mut g, P, m, Duration::Permanent);
+                    settle(&mut g);
+                }
+                g.player_mut(Q).life = 0;
+                life::check_state(&mut g).unwrap();
+                settle(&mut g);
+                assert!(!g.player(Q).alive, "{name}");
+                for pl in &g.players {
+                    let left = pl.perms.iter().filter(|&&x| g.perm(x).orig == Q).count();
+                    assert_eq!(left, 0, "{name} stolen {stolen}: {:?}", g.log);
+                }
+            }
+        }
+    });
+}
+
+// ------------------------------------------------------------------ an attacker joins the attack once
+
+/// Paladin Class watches its owner's attacks; it makes no attackers. One 3/3 swings for 3, whoever has the Class
+#[test]
+fn a_watched_attack_is_not_dealt_twice() {
+    for (attacker, class) in [(Q, P), (P, P)] {
+        let mut g = seats(&[KR, KRENKO, EDGAR]);
+        perm(&mut g, class, "Paladin Class");
+        let m = body(&mut g, attacker, 3, 3);
+        g.perm_mut(m).sick = false;
+        settle(&mut g);
+        g.active = Some(attacker);
+        let before: i32 = g.players.iter().map(|x| x.life).sum();
+        combat::combat(&mut g, attacker).unwrap();
+        assert_eq!(before - g.players.iter().map(|x| x.life).sum::<i32>(), 3, "{:?}", g.log);
+    }
+}
+
+/// no card's attack trigger hands back a creature that is already attacking: what it returns joins the attack
+#[test]
+fn no_attack_trigger_returns_an_attacker() {
+    big(|| {
+        let (db, code) = (db(), registry());
+        let mut seen = 0;
+        for d in db.iter() {
+            let Some(f) = db.id(&d.name).and_then(|c| code.get(c)).and_then(|i| i.attack) else { continue };
+            seen += 1;
+            for who in [P, Q] {
+                let mut g = seats(&[KR, KRENKO, EDGAR]);
+                let src = perm(&mut g, P, &d.name);
+                let atk = [body(&mut g, who, 3, 3), body(&mut g, who, 2, 2)];
+                for m in atk {
+                    g.perm_mut(m).tapped = true;
+                }
+                settle(&mut g);
+                if !g.perm(src).on_bf {
+                    continue;
+                }
+                g.active = Some(who);
+                let made = f(&mut g, src, who, &atk, R).unwrap();
+                assert!(made.iter().all(|m| !atk.contains(m)), "{}: {made:?} of {atk:?}", d.name);
+            }
+        }
+        assert!(seen >= 100, "{seen}");
     });
 }

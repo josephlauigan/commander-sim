@@ -711,11 +711,11 @@ fn paladin_pt(g: &Game, m: PermId) -> (i32, i32) {
 /// creature and gains double strike. Once per combat; the AI picks the attacker with the most power.
 fn paladin_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
     if g.perm(src).owner != p || paladin_level(g, src) < 3 || atk.is_empty() {
-        return Ok(atk.to_vec());
+        return Ok(vec![]);
     }
     let key = intern(&format!("paladin_{}_{}", src.0, g.player(p).combat_no));
     if !once_per_turn(g, p, key) {
-        return Ok(atk.to_vec());
+        return Ok(vec![]);
     }
     let all: Vec<PermId> = g
         .player(p)
@@ -737,7 +737,7 @@ fn paladin_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Playe
         }
         crate::glog!(g, "    Paladin Class: {} gets +{n}/+{n} and double strike", g.perm(t).name);
     }
-    Ok(atk.to_vec())
+    Ok(vec![])
 }
 
 // ================================================================== registration
