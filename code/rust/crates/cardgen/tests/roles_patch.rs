@@ -113,7 +113,6 @@ fn a_patch_cannot_take_a_card_over_four_roles_or_remove_a_certain_role() {
     assert!(err.contains("at most four"), "{err}");
     let (_, cname, cert) = find(&i, |a| a.roles.iter().any(|r| a.evidence[r].certain));
     let r = cert.roles.iter().find(|r| cert.evidence[*r].certain).unwrap();
-    let err =
-        roles::generate(&i, &format!("[[patch]]\nname={}\nremove=[{}]\nnote='x'\n", t(&cname), t(r))).unwrap_err();
+    let err = roles::generate(&i, &format!("[[patch]]\nname={}\nremove=[{}]\nnote='x'\n", t(&cname), t(r))).unwrap_err();
     assert!(err.contains("certain"), "{err}");
 }

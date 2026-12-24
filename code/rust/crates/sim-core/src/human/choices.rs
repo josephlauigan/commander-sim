@@ -13,10 +13,10 @@ use crate::engine::repl;
 use crate::engine::values::{
     etgh, is_artifact_perm, no_sac, protected_from, untargetable, untargetable_by_its_controller,
 };
+use crate::hooks::{Call, Event, Sacrificed};
 use crate::engine::zones::{self, Zone};
 use crate::engine::{self};
 use crate::flow::{Probe, Res, Stop};
-use crate::hooks::{Call, Event, Sacrificed};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game};
 use crate::sym::intern;

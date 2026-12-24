@@ -100,9 +100,8 @@ fn the_cardgen_loader_refuses_what_it_should() {
 #[test]
 fn my_decks_format_field_edge_cases() {
     let p = scratch("my_decks");
-    let base = std::fs::read_to_string(p.data("my_decks.toml"))
-        .unwrap()
-        .replace("[tymna_esior]\n", "[tymna_esior]\nformat = \"cali\"\n");
+    let base =
+        std::fs::read_to_string(p.data("my_decks.toml")).unwrap().replace("[tymna_esior]\n", "[tymna_esior]\nformat = \"cali\"\n");
     let try_with = |from: &str, to: &str| {
         std::fs::write(p.data("my_decks.toml"), base.replace(from, to)).unwrap();
         load_my_decks(&p)

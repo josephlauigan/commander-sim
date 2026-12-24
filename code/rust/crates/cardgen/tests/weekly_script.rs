@@ -45,11 +45,8 @@ impl Sandbox {
         // run (env()), keeps the tests' deliberate failures off the user's desktop
         std::fs::create_dir_all(root.join("quiet")).unwrap();
         let notify = root.join("quiet/notify-send");
-        std::fs::write(
-            &notify,
-            format!("#!/usr/bin/env bash\necho notify-send \"$@\" >> {}/notify-calls\n", root.display()),
-        )
-        .unwrap();
+        std::fs::write(&notify, format!("#!/usr/bin/env bash\necho notify-send \"$@\" >> {}/notify-calls\n", root.display()))
+            .unwrap();
         {
             use std::os::unix::fs::PermissionsExt;
             std::fs::set_permissions(&notify, std::fs::Permissions::from_mode(0o755)).unwrap();

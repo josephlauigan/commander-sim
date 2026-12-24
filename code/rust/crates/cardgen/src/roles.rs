@@ -491,7 +491,8 @@ const X_LAND: &str = concat!(
     r"\badd (?:\{[wubrgc]\})+ for each (?!storage counters? removed)|\badd an amount of mana\b|",
     r"\badd x mana of any one colou?r"
 );
-const CHOSEN_COLOUR_LAND: &str = r"(?:^|: )(?:add one mana of the chosen colou?r|choose a colou?r(?: of a permanent you control)?\. add one mana of that colou?r)";
+const CHOSEN_COLOUR_LAND: &str =
+    r"(?:^|: )(?:add one mana of the chosen colou?r|choose a colou?r(?: of a permanent you control)?\. add one mana of that colou?r)";
 // A replacement effect on the tokens you would create (Doubling Season, Divine Visitation, Chatterfang). One that only adds a
 // Food, Clue, Mutagen, Treasure or similar extra token (Peregrin Took, Flitwing) is not a token doubler.
 const TOKEN_DOUBLE: &str = concat!(
@@ -608,8 +609,7 @@ const MASS_SACRIFICE: &str = concat!(
     r"then) sacrifices (?:all|half) (?:of )?(?:the |their )?(?:other |non[a-z-]+ |nonland |nontoken )*",
     r"(?:[a-z]+ )?(?:creatures|permanents)\b"
 );
-const NAME_TUTOR: &str =
-    r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
+const NAME_TUTOR: &str = r"reveal cards from the top of your library until you reveal a card with (?:that|the chosen) name";
 // The owner of a permanent puts it into its library: a tuck.
 const TUCK: &str = concat!(
     r"\bowner (?:of [^.]*? )?(?:puts|shuffles) it (?:on (?:their choice of )?the (?:top|bottom)(?: or bottom)? of|into) their library|",
@@ -747,7 +747,9 @@ pub const RULES: &[Rule] = &[
     // Emrakul, Immolation and -N/-1 auras are removal; +N/-1 is a pump with a drawback). The accept check reads the Aura.
     Rule {
         role: "removal",
-        pattern: concat!(r"\benchanted creature gets? (?:[+-]?[0-9x]+/-(?:[2-9x]|[1-9][0-9]+)|-[1-9x][0-9]*/-1)\b"),
+        pattern: concat!(
+            r"\benchanted creature gets? (?:[+-]?[0-9x]+/-(?:[2-9x]|[1-9][0-9]+)|-[1-9x][0-9]*/-1)\b"
+        ),
         negative: r"",
         id: "aura-shrink",
     },
@@ -1316,9 +1318,7 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
         {
             Some("one-time self counter")
         }
-        "removal" | "counter" if full.contains("its owner shuffles it") && !full.contains("target") => {
-            Some("self tuck")
-        }
+        "removal" | "counter" if full.contains("its owner shuffles it") && !full.contains("target") => Some("self tuck"),
         "removal" | "wipe"
             if has(effect, &["graveyard", "your hand"])
                 && accepted.iter().any(|r| ["recursion", "reanimate", "gy-hate"].contains(r))
@@ -1457,16 +1457,15 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
 /// `stax`. A stun counter on the card itself ("enters tapped with six stun counters on it", "put a stun counter on it"
 /// after an attack, a cost) is a drawback and gets neither `stax` nor `counters` (JD, 2026-12-19).
 fn stun_lock(s: &str) -> bool {
-    grammar!(
-        r"\b(?:put|distribute) (?:twice |three times )?(?:a|an|one|two|three|x|that many|[a-z]+) stun counters? (?:on|among)\b",
-        s
-    ) && grammar!(
-        concat!(
-            r"\btarget\b|\beach of (?:those|them)\b|\bthose creatures\b|\bthat creature\b|",
-            r"\bcreatures? (?:your opponents|an opponent|opponents) control|\bcreatures? you don.t control\b"
-        ),
-        s,
-    ) && !grammar!(r"stun counters? on (?:up to one )?(?:another )?target [^.,]*\byou control\b", s)
+    grammar!(r"\b(?:put|distribute) (?:twice |three times )?(?:a|an|one|two|three|x|that many|[a-z]+) stun counters? (?:on|among)\b", s)
+        && grammar!(
+            concat!(
+                r"\btarget\b|\beach of (?:those|them)\b|\bthose creatures\b|\bthat creature\b|",
+                r"\bcreatures? (?:your opponents|an opponent|opponents) control|\bcreatures? you don.t control\b"
+            ),
+            s,
+        )
+        && !grammar!(r"stun counters? on (?:up to one )?(?:another )?target [^.,]*\byou control\b", s)
 }
 
 /// C12: tokens that its controller, that player or the card's owner creates compensate the other side of an exile or
@@ -2062,10 +2061,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 return true;
             }
             // A doubler that repeats the mana tapped does not fix; one that adds a mana of any colour does (Regal Behemoth).
-            if mana_doubler(full)
-                && !full.contains("enchanted land")
-                && !grammar!(r"additional one mana of any colou?r", full)
-            {
+            if mana_doubler(full) && !full.contains("enchanted land") && !grammar!(r"additional one mana of any colou?r", full) {
                 return false;
             }
             if r.id == "dual-land" {
@@ -2074,8 +2070,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if r.id == "chosen-colour-land" {
                 return land
                     && full.starts_with("{t}: ")
-                    && (chosen_colour_only(c)
-                        || grammar!(r"choose a colou?r(?: of a permanent you control)?\.", full));
+                    && (chosen_colour_only(c) || grammar!(r"choose a colou?r(?: of a permanent you control)?\.", full));
             }
             if s.contains("enchanted land is") {
                 return ["plains", "island", "swamp", "mountain", "forest"].iter().filter(|t| s.contains(**t)).count()
@@ -2647,8 +2642,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             // A stun counter is a lock (`stax`), so only the other counters on the sentence can make `counters`.
             if s.contains("stun counter") {
                 let rest = s.replace("stun counters", "").replace("stun counter", "");
-                if !has(&rest, &["counter", "proliferate", "backup", "bolster", "support", "adapt", "awaken", "amass"])
-                {
+                if !has(&rest, &["counter", "proliferate", "backup", "bolster", "support", "adapt", "awaken", "amass"]) {
                     return false;
                 }
             }
@@ -2935,11 +2929,7 @@ pub fn apply_patches(map: &mut RoleMap, patches: &[(String, Patch)]) -> Result<(
             );
         }
         if a.roles.len() > 4 {
-            return Err(format!(
-                "patch '{}': the result has {} roles, at most four are allowed",
-                p.name,
-                a.roles.len()
-            ));
+            return Err(format!("patch '{}': the result has {} roles, at most four are allowed", p.name, a.roles.len()));
         }
         a.primary = a.roles.first().cloned().unwrap_or_default();
     }

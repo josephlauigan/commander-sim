@@ -1360,8 +1360,7 @@ fn readable(c: &Card, i: Option<u32>, facts: &Facts, index: &Index) -> String {
 fn roles_block(c: &Card, a: Option<&crate::roles::Assignment>) -> String {
     use crate::roles::Source;
     let Some(a) = a else {
-        return "roles: unavailable (no current roles.json; run `cardgen roles --rules`; see the note on stderr)\n"
-            .into();
+        return "roles: unavailable (no current roles.json; run `cardgen roles --rules`; see the note on stderr)\n".into();
     };
     // Stickers and Attractions are outside the role table: they hold a blank row, which must not read as "classified,
     // no role"
@@ -1371,10 +1370,7 @@ fn roles_block(c: &Card, a: Option<&crate::roles::Assignment>) -> String {
     let route = if a.route.is_empty() {
         String::new()
     } else {
-        format!(
-            "  routed (roles unreviewed): {}\n",
-            a.route.iter().map(|r| format!("{r:?}")).collect::<Vec<_>>().join(", ")
-        )
+        format!("  routed (roles unreviewed): {}\n", a.route.iter().map(|r| format!("{r:?}")).collect::<Vec<_>>().join(", "))
     };
     if a.roles.is_empty() {
         return format!("roles: none\n{route}");

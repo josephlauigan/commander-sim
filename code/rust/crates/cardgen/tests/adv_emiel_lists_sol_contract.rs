@@ -364,7 +364,11 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
             continue;
         }
         // JD's tagged list of 2026-12-19 (later): Bloom Tender is his copy now
-        let want = if matches!(n, "Parallel Lives" | "Grand Abolisher") { "proxy" } else { "have" };
+        let want = if matches!(n, "Parallel Lives" | "Grand Abolisher") {
+            "proxy"
+        } else {
+            "have"
+        };
         assert_eq!(recorded.get(n), Some(&want), "{n}");
     }
     // the Bracket 3 move (2026-12-19): two incoming cards are his copies (from the retired Scion), five are proxies
