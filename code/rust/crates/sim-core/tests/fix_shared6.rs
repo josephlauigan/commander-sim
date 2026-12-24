@@ -1510,7 +1510,7 @@ fn a_shield_put_up_in_any_window_of_a_line_keeps_its_owner_in() {
         let mut g = seats(&[deck, KR, KRENKO, "edgar-markov-mardu-vampires"]);
         for &n in pieces {
             if n == "Walking Ballista" {
-                let c = card(&mut g, n);
+                let c = card(&g, n);
                 zones::enter(&mut g, P, c, zones::Enter { sick: false, plus: 2, ..Default::default() }).unwrap();
             } else {
                 let m = perm(&mut g, P, n);
