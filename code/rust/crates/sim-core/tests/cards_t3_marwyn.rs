@@ -157,7 +157,9 @@ fn three_tree_city_taps_for_its_type_less_the_activation() {
     for n in ["Dwynen, Gilt-Leaf Daen", "Joraga Warcaller", "Immaculate Magistrate", "Galadhrim Brigade"] {
         perm(&mut g, P0, n);
     }
-    assert_eq!(total_mana(&g, P0, false), 2, "four Elves: four mana for {{2}}, net two");
+    assert_eq!(total_mana(&g, P0, false), 1, "nothing else to pay its {{2}}: still {{C}} only");
+    lands(&mut g, P0, "Forest", 2, false);
+    assert_eq!(total_mana(&g, P0, false), 4, "two Forests pay the {{2}}, four Elves make four");
 }
 
 #[test]
@@ -170,7 +172,7 @@ fn wirewood_lodge_untaps_a_big_elf() {
     perm(&mut g, P0, "Elvish Mystic");
     let lodge_only = |g: &Game| total_mana(g, P0, false);
     let all = lodge_only(&g);
-    assert_eq!(all, 1 + 3 + 1 + 1, "Lodge {{C}}, Priest 3, two Elves");
+    assert_eq!(all, 3 + 1 + 1 - 1 + 3, "Priest 3 and two Elves, one Elf's {{G}} into the Lodge: the Priest again");
     g.perm_mut(priest).tapped = true;
     assert_eq!(lodge_only(&g), 2 + 1 + 1, "the Priest tapped: the Lodge untaps it for {{G}}, net two");
 }

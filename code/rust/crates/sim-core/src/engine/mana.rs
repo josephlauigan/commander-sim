@@ -397,19 +397,50 @@ fn granted_cols_for(g: &Game, p: PlayerId, granted: Colors, plain: bool) -> Colo
     }
 }
 
-/// the colours p's land L taps for now (Fellwar Stone reads opponents' lands)
+/// the colours p's land L taps for now: those of an ability that costs mana only where the rest of what p has
+/// untapped can pay for it (a filter land with nothing to feed it is colourless)
 pub fn land_colors_now(g: &Game, p: PlayerId, l: PermId) -> Colors {
+    colours_of_land(g, p, l, true)
+}
+
+/// the colours p's land L "could produce", whatever its abilities cost (Fellwar Stone, Exotic Orchard)
+pub(crate) fn land_colors_could(g: &Game, p: PlayerId, l: PermId) -> Colors {
+    colours_of_land(g, p, l, false)
+}
+
+/// can what p has untapped besides land L pay for L's ability?
+fn can_feed(g: &Game, p: PlayerId, l: PermId, spec: &'static Spec) -> bool {
+    let Some(act) = act_of(g, p, Some(l), spec, None, true) else { return false };
+    let mut others = mana_units(g, p, false);
+    others.retain(|w| w.src != Source::Land(l) && !matches!(w.src, Source::LandAura(x) if x == l));
+    let mut pips = String::new();
+    for (&c, &n) in WUBRG.iter().zip(&act.pips) {
+        pips.extend(std::iter::repeat_n(c, usize::from(n)));
+    }
+    let generic = u32::from(act.generic);
+    if act.hybrid.is_empty() {
+        return payable(g, &others, generic, &pips);
+    }
+    WUBRG.iter().filter(|&&c| act.hybrid.has(c)).any(|&c| payable(g, &others, generic, &format!("{pips}{c}")))
+}
+
+fn colours_of_land(g: &Game, p: PlayerId, l: PermId, now: bool) -> Colors {
     let moon = !g.hooks.is_empty() && cardcode::blood_moon(g);
     let dryad = !g.hooks.is_empty() && cardcode::dryad_colors(g, p);
-    let cols = land_cols(g, p, l, false, moon, dryad);
     let plain = moon_land(g, l);
+    // (the colour tags of a land with no coloured "{T}: Add" of its own are those of the ability that costs mana)
+    let activated_only = !plain
+        && matches!(g.db.get(g.perm(l).card()).activation.map(|x| x.plain), Some(Plain::None | Plain::Colorless));
+    let cols = if activated_only { Colors::NONE } else { land_cols(g, p, l, false, moon, dryad) };
     let lent = if (!plain && (lands_any_colour(g, p) || dryad)) || any_colour_aura(g, l) {
         Colors::from_letters("WUBRG")
     } else {
         granted_cols_for(g, p, granted_cols(g), plain)
     };
     match g.db.get(g.perm(l).card()).activation {
-        Some(spec) if !plain => cols.union(lent).union(printed_cols(spec, g.player(p).ident)),
+        Some(spec) if !plain && (!now || can_feed(g, p, l, spec)) => {
+            cols.union(lent).union(printed_cols(spec, g.player(p).ident))
+        }
         _ => cols.union(lent),
     }
 }
@@ -1596,7 +1627,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         } else if &*d.name == crate::impls::newcards_b::MARVIN && !crate::engine::combat::tap_sick(g, m) {
             let act = marvin_activation(g, p, m, pay_for, manual);
             match marvin_mana(g, p, m) {
-                Some(unit) => u.push(Unit { act, ..unit }),
+                Some(unit) => u.push(Unit { act: act.map(kept), ..unit }),
                 None if act.is_some() => u.push(with_act(Source::Perm(m), Colors::NONE, 0, Shape::Free, act)),
                 None => {}
             }
@@ -2308,8 +2339,12 @@ impl Leave<'_> {
         self.auras.get(i).copied().flatten()
     }
 
+    /// (a convoked creature gives up its attack or block: the first plan's are kept, and no other is tapped to leave
+    /// a land untapped)
     fn movable(&self, i: usize) -> bool {
-        !matches!(self.u[i].src, Source::Pool(_) | Source::LandAura(_)) && self.u[i].amt.max(self.u[i].lent_n) > 0
+        !matches!(self.u[i].src, Source::Pool(_) | Source::LandAura(_))
+            && self.u[i].shape != Shape::Convoke
+            && self.u[i].amt.max(self.u[i].lent_n) > 0
     }
 
     /// the sources a plan taps: those whose mana pays, and the lands tapped for their Auras' alone
@@ -2354,7 +2389,7 @@ impl Leave<'_> {
         let tapped = self.tapped(&p);
         let free = |j: usize| p.used[j] == 0 && !tapped[j] && self.host(j).is_none_or(|h| !tapped[h]);
         let kept = self.kept(free);
-        if (cost, std::cmp::Reverse(kept)) > (self.best.0.0, self.best.0.1.0) {
+        if (cost, convoked(self.u, &p), std::cmp::Reverse(kept)) > (self.best.0.0, self.best.0.1.0, self.best.0.1.1) {
             return false;
         }
         let key = (cost, left_key(self.g, self.u, &p, Some(kept)));
@@ -2372,6 +2407,7 @@ impl Leave<'_> {
         for (j, w) in v.iter_mut().enumerate() {
             let on = match self.host(j) {
                 Some(h) => self.set[h],
+                None if w.shape == Shape::Convoke => self.best.1.used[j] > 0,
                 None => self.set[j] || matches!(w.src, Source::Pool(_) | Source::LandAura(_)),
             };
             if !on {
@@ -2424,7 +2460,7 @@ impl Leave<'_> {
             self.looks += 1;
             let free = |j: usize| !self.set[j] && self.host(j).is_none_or(|h| !self.set[h]);
             let kept = std::cmp::Reverse(self.kept(free));
-            if (kept, taps + c) > (self.best.0.1.0, self.best.0.1.1) {
+            if (kept, taps + c) > (self.best.0.1.1, self.best.0.1.2) {
                 break;
             }
             self.go(k + 1, taps + c);
@@ -2453,7 +2489,7 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
         pools: None,
         groups: vec![],
         set: vec![false; n],
-        best: ((cost_key(g, who, plan.lr, plan.price), (std::cmp::Reverse(0), 0, std::cmp::Reverse(0))), plan),
+        best: ((cost_key(g, who, plan.lr, plan.price), (0, std::cmp::Reverse(0), 0, std::cmp::Reverse(0))), plan),
         looks: 0,
         plans: 0,
     };
@@ -2886,9 +2922,13 @@ fn tapped_by(g: &Game, w: &Unit) -> Option<PermId> {
     }
 }
 
-/// how good what a payment leaves is, the smallest first: what stays untapped, then as few taps as may be, then what
-/// stays untapped or floats
-type LeftKey = (std::cmp::Reverse<u64>, usize, std::cmp::Reverse<u64>);
+/// how good what a payment leaves is, the smallest first: as few creatures convoked, then what stays untapped, then as
+/// few taps as may be, then what stays untapped or floats
+type LeftKey = (usize, std::cmp::Reverse<u64>, usize, std::cmp::Reverse<u64>);
+
+fn convoked(u: &[Unit], plan: &Plan) -> usize {
+    u.iter().zip(&plan.used).filter(|(w, n)| w.shape == Shape::Convoke && **n > 0).count()
+}
 
 fn left_key(g: &Game, u: &[Unit], plan: &Plan, kept: Option<u64>) -> LeftKey {
     let (used, col) = (&plan.used, &plan.col);
@@ -2908,7 +2948,7 @@ fn left_key(g: &Game, u: &[Unit], plan: &Plan, kept: Option<u64>) -> LeftKey {
         Some(pools) => pools.count(|_| true),
         None => worth(g, &now, |_| true, life),
     };
-    (std::cmp::Reverse(untapped), taps, std::cmp::Reverse(after))
+    (convoked(u, plan), std::cmp::Reverse(untapped), taps, std::cmp::Reverse(after))
 }
 
 /// the most choices of activations weighed for one payment (the board's distinct sources with one, each on or off)
@@ -3016,7 +3056,7 @@ fn plan_filtered(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: boo
         }
         let cost = cost_key(g, who, plan.lr, plan.price);
         if first_only {
-            best = Some(((cost, (std::cmp::Reverse(0), 0, std::cmp::Reverse(0))), plan));
+            best = Some(((cost, (0, std::cmp::Reverse(0), 0, std::cmp::Reverse(0))), plan));
             return true;
         }
         if best.as_ref().is_none_or(|b| cost <= b.0.0) {

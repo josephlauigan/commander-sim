@@ -152,10 +152,13 @@ fn dynamic_amounts_keep_their_native_mana_and_one_alternative() {
         for &m in &g.player(P0).perms.clone() {
             g.perm_mut(m).tapped = true;
         }
-        let native = unit(&g, l);
+        // (what its own ability makes: Coffers' and Nykthos' cost mana, which the other lands pay)
+        let made = |w: Unit| w.act.map_or(w.amt, |a| a.amt);
+        let (native, total) = (unit(&g, l), mana::total_mana(&g, P0, false));
         grant(&mut g, "Chromatic Lantern");
-        assert_eq!(native.amt, unit(&g, l).amt, "{name}");
-        assert!(fits(&g, l, native.amt, ""), "{name}");
+        assert_eq!(made(native), made(unit(&g, l)), "{name}");
+        assert_eq!(total, mana::total_mana(&g, P0, false), "{name}");
+        assert!(mana::can_pay(&g, P0, total, "", false), "{name}");
         assert!(fits(&g, l, 0, "U"), "{name} gets one U");
         println!("{name}: native {native:?}, Lantern {:?}", unit(&g, l));
     }

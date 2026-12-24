@@ -139,8 +139,9 @@ fn spectator_seating_makes_red_or_white_and_sulfur_falls_deals_no_damage() {
 fn hidden_grotto_taps_for_colourless() {
     let mut g = table(&["alela", "cloud"]);
     let hg = lands(&mut g, P0, "Hidden Grotto", 1, false)[0];
+    assert_eq!(cols(&g, hg), "", "alone: colourless only");
     lands(&mut g, P0, "Plains", 1, false);
-    assert_eq!(cols(&g, hg), "", "the {{1}},{{T}} any-colour mode nets no mana and is left out");
+    assert_eq!(cols(&g, hg), "WUB", "the Plains pays the {{1}} of its {{1}},{{T}} any-colour mode");
     assert_eq!(amt(&g, hg), 1);
 }
 

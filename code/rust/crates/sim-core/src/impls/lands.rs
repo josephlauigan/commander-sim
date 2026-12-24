@@ -1254,7 +1254,7 @@ fn orchard_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
             if &*d.name == "Exotic Orchard" {
                 continue;
             }
-            cols = cols.union(crate::engine::mana::land_colors_now(g, q, x));
+            cols = cols.union(crate::engine::mana::land_colors_could(g, q, x));
         }
     }
     let ident = g.player(p).ident;

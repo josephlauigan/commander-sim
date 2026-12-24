@@ -534,8 +534,10 @@ fn selvalas_leftover_mana_stays_any_combination() {
     perm(&mut g, P0, "Selvala, Heart of the Wilds");
     let t = token(&mut g, P0, 5);
     g.perm_mut(t).tapped = true;
-    assert_eq!(total(&g), 4);
-    assert!(pays(&mut g, 1, ""));
+    assert_eq!(total(&g), 0, "nothing to pay its {{G}}");
+    lands(&mut g, P0, "Forest", 1, false);
+    assert_eq!(total(&g), 5);
+    assert!(pays(&mut g, 2, ""));
     assert!(can(&g, 0, "UB"), "three mana in any combination are floating");
 }
 

@@ -263,7 +263,7 @@ fn uthros_stations_with_a_creature_and_taps_for_each_artifact_at_twelve() {
     let mut g = urza();
     let l = lands(&mut g, P0, "Uthros, Titanic Godcore", 1, false)[0];
     let f = g.registry.get(card(&g, "Uthros, Titanic Godcore")).copied().unwrap();
-    assert_eq!((f.dyn_mana_land.unwrap())(&g, P0, l), 1);
+    assert_eq!(sim_core::cardcode::dyn_mana_land(&g, P0, l), Some(1));
     let big = token(&mut g, P0, 12);
     g.active = Some(P0);
     g.step = Step::Main2;
@@ -275,7 +275,7 @@ fn uthros_stations_with_a_creature_and_taps_for_each_artifact_at_twelve() {
     for n in ["Sol Ring", "Ornithopter", "Mox Opal", "Arcane Signet"] {
         perm(&mut g, P0, n);
     }
-    assert_eq!((f.dyn_mana_land.unwrap())(&g, P0, l), 3, "four artifacts, less the {{U}} it costs");
+    assert_eq!(sim_core::cardcode::dyn_mana_land(&g, P0, l), Some(3), "four artifacts, less the {{U}} it costs");
 }
 
 // ------------------------------------------------------------------ Entomb
