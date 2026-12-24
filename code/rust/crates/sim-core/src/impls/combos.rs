@@ -1326,7 +1326,54 @@ fn line_value(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId], takes: Optio
     if !short {
         return Some(WIN_VALUE * odds.unwrap_or(1.0));
     }
-    (!spends_a_win(g, p, cmb, casts)).then_some(PARTIAL_VALUE * odds.unwrap_or(1.0))
+    let keep = spends_a_win(g, p, cmb, casts) || takes.is_some_and(|t| keeps_for_the_table(g, p, cmb, casts, &t));
+    (!keep).then_some(PARTIAL_VALUE * odds.unwrap_or(1.0))
+}
+
+/// a partial kill that spends cards, weighed against keeping them for the whole table next turn: it is taken when it
+/// removes the player who threatens p most, or p is not expected to live to its next turn; otherwise the cards are kept
+/// if the same line would take everyone with one more turn's mana
+fn keeps_for_the_table(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId], now: &Takes) -> bool {
+    let Some(takes) = cmb.takes else { return false };
+    if used_up(g, p, cmb, casts).is_empty() {
+        return false;
+    }
+    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let worst = max_by(&opps, |q| crate::engine::values::threat(g, p, q));
+    if worst.is_some_and(|q| now.who.contains(&q) || now.alt_who.contains(&q)) || may_die_first(g, p) {
+        return false;
+    }
+    let mut next = next_turn(g, p);
+    let Some(land) = next.db.id("Wastes") else { return false };
+    next.add_land(p, land, false);
+    let later = takes(&next, p);
+    later.chance.is_none() && later.full(&next, p)
+}
+
+/// p may not live to its next turn: an opponent's creatures, less the biggest ones p's creatures can each block, have
+/// the power to take all of p's life
+fn may_die_first(g: &Game, p: PlayerId) -> bool {
+    let creatures = |q: PlayerId| g.player(q).perms.iter().copied().filter(|&m| !g.perm(m).phased && g.is_creature(m));
+    let blockers = creatures(p).count();
+    g.opps(p).any(|q| {
+        let mut power: Vec<i32> = creatures(q).map(|m| crate::engine::values::epow(g, m).max(0)).collect();
+        power.sort_unstable_by(|a, b| b.cmp(a));
+        power.into_iter().skip(blockers).fold(0i32, i32::saturating_add) >= g.player(p).life
+    })
+}
+
+/// the board as p's next main phase finds it, as far as p's own side goes: untapped and able to act
+fn next_turn(g: &Game, p: PlayerId) -> Game {
+    let mut next = g.clone();
+    next.active = Some(p);
+    next.step = TurnStep::Main1;
+    for m in next.player(p).perms.clone().into_iter().chain(next.player(p).lands.clone()) {
+        next.perm_mut(m).tapped = false;
+        next.perm_mut(m).sick = false;
+    }
+    next.player_mut(p).turn_casts = None;
+    next.player_mut(p).combat_no = 0;
+    next
 }
 
 /// a line whose payoff is the table's permanents (Agent of Treachery blinked without end): it takes no player out
@@ -1351,7 +1398,13 @@ fn used_up<'a>(g: &'a Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> Vec<&
     {
         cards.extend(g.perm(m).cd);
     }
-    cards.into_iter().map(|c| name_of(g, c)).collect()
+    let mut names: Vec<&str> = cards.into_iter().map(|c| name_of(g, c)).collect();
+    // (a line that draws into its Finale lists no Finale among its pieces)
+    const FINALE: &str = "Finale of Devastation";
+    if cmb.steps.iter().any(|s| matches!(s.kind, StepKind::Spell) && s.label.ends_with(FINALE)) {
+        names.push(FINALE);
+    }
+    names
 }
 
 /// do the cards the line uses up belong to another line of p's that would win now, or once p has untapped?
@@ -1360,15 +1413,7 @@ fn spends_a_win(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> bool {
     if spent.is_empty() {
         return false;
     }
-    let mut next = g.clone();
-    next.active = Some(p);
-    next.step = TurnStep::Main1;
-    for m in next.player(p).perms.clone().into_iter().chain(next.player(p).lands.clone()) {
-        next.perm_mut(m).tapped = false;
-        next.perm_mut(m).sick = false;
-    }
-    next.player_mut(p).turn_casts = None;
-    next.player_mut(p).combat_no = 0;
+    let next = next_turn(g, p);
     lines_of(g, p).iter().map(|&i| all()[i]).any(|other| {
         other.name != cmb.name
             && other.groups.iter().any(|grp| grp.iter().any(|n| spent.contains(n)))
@@ -2139,7 +2184,13 @@ fn alike(g: &Game, hosts: &[PermId], x: PermId, y: PermId) -> bool {
 }
 
 /// these creatures as attackers after the pump; creatures that are alike are read once
-pub(crate) fn attackers(g: &Game, p: PlayerId, ms: impl Iterator<Item = PermId>, pump: i64, trample: bool) -> Vec<Attacker> {
+pub(crate) fn attackers(
+    g: &Game,
+    p: PlayerId,
+    ms: impl Iterator<Item = PermId>,
+    pump: i64,
+    trample: bool,
+) -> Vec<Attacker> {
     let hosts = hosts(g);
     let mut pool: Vec<Attacker> = vec![];
     for m in ms {
@@ -2441,8 +2492,7 @@ fn most_killed(
     let mut known: Vec<Vec<Option<bool>>> = vec![vec![None; states]; opps];
     let mut killing = |k: usize, m: usize| {
         *known[k][m].get_or_insert_with(|| {
-            let sent: Vec<usize> =
-                kinds.iter().zip(&digits[m]).flat_map(|(x, &d)| x[..d].iter().copied()).collect();
+            let sent: Vec<usize> = kinds.iter().zip(&digits[m]).flat_map(|(x, &d)| x[..d].iter().copied()).collect();
             kills(k, &sent)
         })
     };
