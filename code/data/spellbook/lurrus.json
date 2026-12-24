@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-17",
+  "fetched": "2026-12-24",
   "deck": "lurrus",
   "commanders": [
     "Lurrus of the Dream-Den"
   ],
-  "request_sha256": "904736cd337d7f1784b8296c1eaf9aef057986c58a901f1ae0bc0fe6b4f2b1a5",
+  "request_sha256": "1bed9d55f46e9e8a5185eb90af74314cc8e9637f7208859c29e93195f81b3d4b",
   "identity": "WB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -38,7 +38,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 49015,
+      "popularity": 49600,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -67,38 +67,9 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 17554,
+      "popularity": 17668,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
-      ]
-    },
-    {
-      "id": "553-4105",
-      "cards": [
-        {
-          "name": "Approach of the Second Sun",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Demonic Tutor",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{13}{W}{W}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 10357,
-      "missing": [
-        "Approach of the Second Sun"
       ]
     },
     {
@@ -123,38 +94,9 @@
       "mana": "{1}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 9063,
+      "popularity": 9092,
       "missing": [
         "Leonin Relic-Warder"
-      ]
-    },
-    {
-      "id": "372-3605",
-      "cards": [
-        {
-          "name": "Abdel Adrian, Gorion's Ward",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Dance of the Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 8221,
-      "missing": [
-        "Abdel Adrian, Gorion's Ward"
       ]
     },
     {
@@ -187,7 +129,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7494,
+      "popularity": 7599,
       "missing": [
         "Nim Deathmantle"
       ]
@@ -223,36 +165,117 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6693,
+      "popularity": 6796,
       "missing": [
         "Gravecrawler"
       ]
     },
     {
-      "id": "3605-5276",
+      "id": "483-2577-5670",
       "cards": [
         {
-          "name": "Leonin Relic-Warder",
+          "name": "Warren Soultrader",
           "zones": [
-            "G"
+            "B"
           ]
         },
         {
-          "name": "Dance of the Dead",
+          "name": "Gravecrawler",
           "zones": [
-            "H"
+            "B"
+          ]
+        },
+        {
+          "name": "Cruel Celebrant",
+          "zones": [
+            "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4398,
+      "popularity": 5498,
       "missing": [
-        "Leonin Relic-Warder"
+        "Gravecrawler"
+      ]
+    },
+    {
+      "id": "2577-5670-6794",
+      "cards": [
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Susurian Voidborn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2747,
+      "missing": [
+        "Gravecrawler"
+      ]
+    },
+    {
+      "id": "5544-5670-6794",
+      "cards": [
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forsaken Miner",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Susurian Voidborn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "{B}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2674,
+      "missing": [
+        "Forsaken Miner"
       ]
     },
     {
@@ -286,7 +309,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2277,
+      "popularity": 2292,
       "missing": [
         "Nim Deathmantle"
       ]
@@ -314,15 +337,14 @@
         }
       ],
       "results": [
-        "Infinite colorless mana",
-        "Infinite lifeloss"
+        "Infinite colorless mana"
       ],
       "requires": [],
       "prerequisites": "",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2269,
+      "popularity": 2290,
       "missing": [
         "Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight"
       ]
@@ -357,7 +379,7 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 2244,
+      "popularity": 2243,
       "missing": [
         "Nim Deathmantle"
       ]
@@ -387,7 +409,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2004,
+      "popularity": 2032,
       "missing": [
         "Requiem Monolith"
       ]
@@ -420,7 +442,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1734,
+      "popularity": 1737,
       "missing": [
         "Nim Deathmantle"
       ]
@@ -449,7 +471,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1538,
+      "popularity": 1541,
       "missing": [
         "Enduring Renewal"
       ]
@@ -488,36 +510,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1389,
+      "popularity": 1401,
       "missing": [
         "Stridehangar Automaton"
-      ]
-    },
-    {
-      "id": "2034-2143",
-      "cards": [
-        {
-          "name": "Spawnsire of Ulamog",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1344,
-      "missing": [
-        "Spawnsire of Ulamog"
       ]
     },
     {
@@ -542,17 +537,42 @@
           ]
         }
       ],
-      "results": [
-        "Infinite lifeloss"
-      ],
+      "results": [],
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "S",
+      "bracket": "E",
       "legal": true,
-      "popularity": 1339,
+      "popularity": 1354,
       "missing": [
         "Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight"
+      ]
+    },
+    {
+      "id": "2034-2143",
+      "cards": [
+        {
+          "name": "Spawnsire of Ulamog",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1341,
+      "missing": [
+        "Spawnsire of Ulamog"
       ]
     },
     {
@@ -583,50 +603,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1076,
+      "popularity": 1082,
       "missing": [
         "Overseer of the Damned"
-      ]
-    },
-    {
-      "id": "2034-3175-3605-4812",
-      "cards": [
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Sun Titan",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Dance of the Dead",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 938,
-      "missing": [
-        "Sun Titan"
       ]
     },
     {
@@ -655,9 +634,87 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 820,
+      "popularity": 841,
       "missing": [
         "Flumph"
+      ]
+    },
+    {
+      "id": "483-5670-6291",
+      "cards": [
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cruel Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stridehangar Automaton",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.\nYour life total is at least 2.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 425,
+      "missing": [
+        "Stridehangar Automaton"
+      ]
+    },
+    {
+      "id": "5670-6291-6794",
+      "cards": [
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Susurian Voidborn",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stridehangar Automaton",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.\nYour life total is at least 2.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 357,
+      "missing": [
+        "Stridehangar Automaton"
       ]
     },
     {
@@ -682,48 +739,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 258,
+      "popularity": 261,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
-      ]
-    },
-    {
-      "id": "997-3175-3605-4812",
-      "cards": [
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Sun Titan",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Dance of the Dead",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Woe Strider",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 200,
-      "missing": [
-        "Sun Titan"
       ]
     },
     {
@@ -790,30 +808,18 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 124,
+      "popularity": 123,
       "missing": [
         "Enduring Renewal"
       ]
     },
     {
-      "id": "2034-3605-4812-5987",
+      "id": "1940-2034-2124",
       "cards": [
         {
-          "name": "Animate Dead",
+          "name": "Chivalric Alliance",
           "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Angel of Indemnity",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Dance of the Dead",
-          "zones": [
-            "G"
+            "B"
           ]
         },
         {
@@ -821,19 +827,63 @@
           "zones": [
             "B"
           ]
+        },
+        {
+          "name": "Liliana, Dreadhorde General",
+          "zones": [
+            "B"
+          ]
         }
       ],
       "results": [
-        "Infinite colorless mana"
+        "Infinite rummaging"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
+      "prerequisites": "You have at least one card in hand.",
+      "mana": "{2}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 78,
+      "missing": [
+        "Chivalric Alliance"
+      ]
+    },
+    {
+      "id": "483-678-5670--52",
+      "cards": [
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Enduring Renewal",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cruel Celebrant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [
+        "Creature Castable for One Colored Mana"
+      ],
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 73,
+      "popularity": 77,
       "missing": [
-        "Angel of Indemnity"
+        "Enduring Renewal"
       ]
     },
     {
@@ -867,7 +917,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 50,
+      "popularity": 51,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -935,124 +985,9 @@
       "mana": "{1}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 28,
+      "popularity": 29,
       "missing": [
         "Appa, Steadfast Guardian"
-      ]
-    },
-    {
-      "id": "997-3605-4812-5987",
-      "cards": [
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Angel of Indemnity",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Dance of the Dead",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Woe Strider",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 20,
-      "missing": [
-        "Angel of Indemnity"
-      ]
-    },
-    {
-      "id": "2034-3605-4812-6553",
-      "cards": [
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Brotherhood Outcast",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Dance of the Dead",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 17,
-      "missing": [
-        "Brotherhood Outcast"
-      ]
-    },
-    {
-      "id": "2034-3605-5145",
-      "cards": [
-        {
-          "name": "Archon of Falling Stars",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dance of the Dead",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 16,
-      "missing": [
-        "Archon of Falling Stars"
       ]
     },
     {
@@ -1089,12 +1024,50 @@
       ]
     },
     {
-      "id": "2034-3605-6867",
+      "id": "678-5670-6794--52",
       "cards": [
         {
-          "name": "Appa, Steadfast Guardian",
+          "name": "Warren Soultrader",
           "zones": [
-            "G"
+            "B"
+          ]
+        },
+        {
+          "name": "Enduring Renewal",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Susurian Voidborn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss"
+      ],
+      "requires": [
+        "Creature Castable for One Colored Mana"
+      ],
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 10,
+      "missing": [
+        "Enduring Renewal"
+      ]
+    },
+    {
+      "id": "744-1940-2034",
+      "cards": [
+        {
+          "name": "Pegasus Refuge",
+          "zones": [
+            "B"
           ]
         },
         {
@@ -1104,93 +1077,23 @@
           ]
         },
         {
-          "name": "Dance of the Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 7,
-      "missing": [
-        "Appa, Steadfast Guardian"
-      ]
-    },
-    {
-      "id": "997-3605-5145",
-      "cards": [
-        {
-          "name": "Archon of Falling Stars",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dance of the Dead",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Woe Strider",
+          "name": "Liliana, Dreadhorde General",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 6,
-      "missing": [
-        "Archon of Falling Stars"
-      ]
-    },
-    {
-      "id": "997-3605-4812-6553",
-      "cards": [
-        {
-          "name": "Animate Dead",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Brotherhood Outcast",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Dance of the Dead",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Woe Strider",
-          "zones": [
-            "B"
-          ]
-        }
+      "results": [
+        "Infinite rummaging"
       ],
-      "results": [],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "E",
+      "prerequisites": "You have at least one card in hand.",
+      "mana": "{2}",
+      "bracket": "R",
       "legal": true,
       "popularity": 2,
       "missing": [
-        "Brotherhood Outcast"
+        "Pegasus Refuge"
       ]
     }
   ]
