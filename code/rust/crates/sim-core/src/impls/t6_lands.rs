@@ -691,7 +691,8 @@ pub(crate) fn mdfc_land_opt(g: &Game, c: CardId, p: PlayerId, post: Option<bool>
     if post.is_none() || g.active != Some(p) || pl.lands_played >= allowed || !pl.hand.contains(&c) {
         return None;
     }
-    if pl.lands.len() >= 4 || pl.hand.iter().any(|&x| g.db.get(x).land) {
+    // (holding the face back for the spell is the AI's judgement; a person with a land drop may always play it)
+    if !crate::human::is_human(g, p) && (pl.lands.len() >= 4 || pl.hand.iter().any(|&x| g.db.get(x).land)) {
         return None;
     }
     Some(Opt {

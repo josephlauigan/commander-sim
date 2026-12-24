@@ -534,3 +534,93 @@ fn a_redirected_rogues_passage_lets_spellskite_through() {
     let marked = |g: &Game, m| g.perm(m).data.get(DataKey::Unbl).is_some();
     assert!(marked(&g, skite) && !marked(&g, titan), "{why:?} {:?}", g.log);
 }
+
+// ------------------------------------------------------------------ uses a person is offered, and what the log says
+
+/// p's ways to use card c besides casting it
+fn alts(g: &mut Game, p: PlayerId, c: sim_core::ids::CardId) -> Vec<String> {
+    sim_core::human::alt::hand_alts(g, p, c).unwrap().into_iter().map(|x| x.0).collect()
+}
+
+/// no creature to make X, no card in an opponent's hand, lands already in play and in hand: nothing the AI would do, and
+/// every one of these uses is still the person's to take
+#[test]
+fn a_person_is_offered_every_legal_use() {
+    let mut bad = vec![];
+    for (card, want) in [
+        ("Rousing Refrain", "suspend"),
+        ("Tumbleweed Rising", "plot"),
+        ("Lifestream's Blessing", "foretell"),
+        ("Shatterskull Smashing // Shatterskull, the Hammer Pass", "as a land"),
+        ("Razorgrass Ambush // Razorgrass Field", "as a land"),
+        ("Strength of the Harvest // Haven of the Harvest", "as a land"),
+        ("Locust Spray", "cycling"),
+    ] {
+        let mut g = game();
+        g.active = Some(P0);
+        seat(&mut g, P0, vec![]);
+        lands(&mut g, P0, "Island", 6, false);
+        let c = take(&mut g, P0, card);
+        g.player_mut(P0).hand.push(c);
+        let other = take(&mut g, P0, "Swamp");
+        g.player_mut(P0).hand.push(other);
+        pool(&mut g, P0, &[('R', 3), ('G', 3), ('W', 3), ('B', 3)]);
+        let got = alts(&mut g, P0, c);
+        if !got.iter().any(|x| x.contains(want)) {
+            bad.push(format!("{card}: {got:?}"));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+#[test]
+fn a_person_cycles_locust_spray() {
+    let mut g = game();
+    g.active = Some(P0);
+    seat(&mut g, P0, vec![]);
+    let c = take(&mut g, P0, "Locust Spray");
+    g.player_mut(P0).hand.push(c);
+    pool(&mut g, P0, &[('B', 1)]);
+    let (_, o) = sim_core::human::alt::hand_alts(&mut g, P0, c).unwrap().remove(0);
+    let n = g.player(P0).hand.len();
+    assert!(sim_core::human::alt::run(&mut g, P0, c, &o).unwrap().is_none());
+    assert!(g.player(P0).gy.contains(&c) && g.player(P0).hand.len() == n, "discarded and drew a card");
+}
+
+/// a spell returned to hand was not countered, and the log doesn't say it was
+#[test]
+fn the_log_says_what_happened_to_a_spell_taken_off_the_stack() {
+    for (ctr, want) in [("Reprieve", "returns Grave Titan to its owner's hand"), ("Counterspell", "counters Grave Titan")]
+    {
+        let mut g = game();
+        g.log = Some(vec![]);
+        let c = take(&mut g, P1, "Grave Titan");
+        let it = stack::spell_item(&mut g, P1, c, Ctx::default(), 3.0);
+        let id = stack::push_item(&mut g, it);
+        let ctr = g.db.id(ctr).unwrap();
+        stack::resolve_counter(&mut g, P0, ctr, id).unwrap();
+        let log = g.log.clone().unwrap();
+        assert!(log.iter().any(|l| l.contains(want)), "{log:?}");
+    }
+}
+
+/// Hydroelectric Specimen's trigger says which spell it moves while it is on the stack
+#[test]
+fn the_specimen_names_its_target_on_the_stack() {
+    let mut g = game();
+    let titan = perm(&mut g, P0, "Grave Titan");
+    let m = perm(&mut g, P0, "Hydroelectric Specimen // Hydroelectric Laboratory");
+    seat(&mut g, P0, vec![pick(0)]);
+    let bolt = take(&mut g, P1, "Lightning Bolt");
+    let it = stack::spell_item(&mut g, P1, bolt, Ctx { target: Some(titan), ..Ctx::default() }, 3.0);
+    stack::push_item(&mut g, it);
+    let seen = Arc::new(Mutex::new(vec![]));
+    let log = seen.clone();
+    watch(&mut g, P2, move |g, r| {
+        log.lock().unwrap().extend(g.stack.iter().map(|x| x.name.clone()));
+        if is_priority(r) { Answer::Action(json!({"do":"pass"})) } else { Answer::Pick(0) }
+    });
+    sim_core::human::redirect::specimen(&mut g, P0, m).unwrap();
+    let names = seen.lock().unwrap().clone();
+    assert!(names.iter().any(|n| n.contains("Lightning Bolt") && n.contains("Specimen")), "{names:?}");
+}

@@ -927,7 +927,8 @@ fn refrain_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
         return Ok(vec![]);
     }
     let theirs = g.opps(p).map(|q| g.player(q).hand.len()).max().unwrap_or(0);
-    if theirs < 3 || g.player(p).suspended.iter().any(|e| e.0 == c) {
+    // (when to suspend is the person's choice; the AI waits for three cards)
+    if (theirs < 3 && !crate::human::is_human(g, p)) || g.player(p).suspended.iter().any(|e| e.0 == c) {
         return Ok(vec![]);
     }
     Ok(vec![Opt::uses(

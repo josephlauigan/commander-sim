@@ -418,7 +418,9 @@ pub fn specimen(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("leave them"), None)? else { return Ok(()) };
     let id = spells[k];
     let src = Some(m);
-    if !stack::trigger_window(g, p, src, "change a spell's target to the Specimen", Some(4.0))? {
+    // the target is named on the stack, so the table can answer
+    let what = format!("change the target of {} to the Specimen", labels[k]);
+    if !stack::trigger_window(g, p, src, &what, Some(4.0))? {
         return Ok(());
     }
     if g.perm(m).on_bf && g.stack.iter().any(|x| x.id == id && !x.countered) {

@@ -1115,7 +1115,18 @@ fn spray_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 
 /// cast at an opposing creature the -1/-1 kills; otherwise cycle it ({B}) once the turn's real plays are made
 fn spray_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if human(g, p) || g.active != Some(p) || !affordable(g, p, c) {
+    if human(g, p) {
+        // (the person casts it the usual way; cycling {B} is theirs whenever they hold priority)
+        if !can_pay(g, p, 0, "B", false) {
+            return Ok(vec![]);
+        }
+        return Ok(vec![Opt {
+            utility: 0.9,
+            label: "Locust Spray (cycling)".into(),
+            act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: spray_cycle, arg: c.0 as i64 }),
+        }]);
+    }
+    if g.active != Some(p) || !affordable(g, p, c) {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = legal_targets(g, p, "destroy", "c", false, Some(c))
@@ -1155,7 +1166,10 @@ fn spray_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay(g, p, 0, "B", false)?;
     crate::glog!(g, "  {} cycles Locust Spray", pname(g, p));
     discard_cards(g, p, &[c])?;
-    draw(g, p, 1, false)?;
+    // cycling is an activated ability: it goes on the stack
+    crate::engine::stack::ability_run(g, p, None, Some(c), "cycling: draw a card", None, None, |g| {
+        draw(g, p, 1, false)
+    })?;
     Ok(true)
 }
 

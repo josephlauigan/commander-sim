@@ -4034,7 +4034,15 @@ fn resolve_counter_with(
     if &*g.db.get(ctr).name == "Perplex" && perplex_discard(g, p, &t)? {
         return Ok(()); // "unless its controller discards their hand"
     }
-    crate::glog!(g, "    {} counters {} with {}", g.player(q).name, g.db.get(c).name, g.db.get(ctr).name);
+    // (a spell taken off the stack without being countered is logged as what happens to it)
+    let (d, n) = (g.db.get(ctr), g.db.get(c).name.clone());
+    let verb = match () {
+        _ if &*d.name == "Mindbreak Trap" => format!("exiles {n}"),
+        _ if d.tag(Tag::Lapse) && moves_spell(g, ctr) => format!("puts {n} into its owner's library"),
+        _ if moves_spell(g, ctr) => format!("returns {n} to its owner's hand"),
+        _ => format!("counters {n}"),
+    };
+    crate::glog!(g, "    {} {verb} with {}", g.player(q).name, g.db.get(ctr).name);
     counter_riders(g, q, p, ctr, &t)?;
     g.player_mut(p).stat("spells_countered", 1);
     g.last_counter = Some(ctr);

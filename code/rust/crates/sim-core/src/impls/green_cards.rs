@@ -435,7 +435,8 @@ fn plot_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     Ok(match exiled_turn(g, p, c) {
         Some(t) if turns > t => {
             let u = plot_value(g, p, &name);
-            if u <= 0.0 {
+            // (a person may cast it even when it would do nothing)
+            if u <= 0.0 && !crate::human::is_human(g, p) {
                 vec![]
             } else {
                 vec![Opt {
@@ -446,7 +447,10 @@ fn plot_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
             }
         }
         Some(_) => vec![],
-        None if post && can_pay(g, p, gn, pips, false) && (name == FREESTRIDER || greatest_power(g, p) >= 3) => {
+        None if post
+            && can_pay(g, p, gn, pips, false)
+            && (name == FREESTRIDER || greatest_power(g, p) >= 3 || crate::human::is_human(g, p)) =>
+        {
             vec![Opt {
                 utility: 1.3,
                 label: format!("plot {name}"),
@@ -534,8 +538,11 @@ fn lifestream_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) 
     let x = greatest_power(g, p);
     let turns = g.player(p).turns;
     let mine = g.active == Some(p);
+    // when to foretell and when to cast it are the person's choice: the size of X is the AI's judgement
+    let person = crate::human::is_human(g, p);
+    let worth = x >= 3 || person;
     Ok(match exiled_turn(g, p, c) {
-        Some(t) if (turns > t || !mine) && x >= 3 && can_pay(g, p, 4, "G", false) => {
+        Some(t) if (turns > t || !mine) && worth && can_pay(g, p, 4, "G", false) => {
             let u = 1.5 + 0.35 * x as f64 + if post.is_none() { 1.5 } else { 0.0 };
             vec![Opt {
                 utility: u,
@@ -544,7 +551,7 @@ fn lifestream_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) 
             }]
         }
         Some(_) => vec![],
-        None if mine && post == Some(true) && x >= 3 && can_pay(g, p, 2, "", false) => vec![Opt {
+        None if mine && (post == Some(true) || person) && worth && can_pay(g, p, 2, "", false) => vec![Opt {
             utility: 1.4,
             label: "foretell Lifestream's Blessing".into(),
             act: Some(Action::Use { how: crate::hooks::CardUse::Foretell, f: lifestream_foretell, arg: c.0 as i64 }),
