@@ -473,3 +473,78 @@ fn a_person_chooses_the_player_exhibition_tidecaller_mills() {
     assert_eq!(mine - g.player(P0).library.len(), 5, "three milled and two drawn: {:?}", h.asked());
     assert_eq!(g.player(P1).library.len(), theirs);
 }
+
+/// a person who casts the first card in their hand at the first priority whose prompt holds `when`, choosing what holds
+/// `want`
+fn responds_to(g: &mut Game, p: PlayerId, when: &'static str, want: &'static str) -> Arc<ScriptHuman> {
+    let mut done = false;
+    let h = Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" || r.kind == "respond" {
+            let now = !done && r.prompt.contains(when);
+            done |= now;
+            Answer::Action(if now { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) })
+        } else if r.choices.is_empty() {
+            Answer::Yes
+        } else {
+            Answer::Pick(r.choices.iter().position(|c| c.contains(want)).unwrap_or(0))
+        }
+    }));
+    g.humans.add(p, h.clone());
+    h
+}
+
+#[test]
+fn tyvars_untap_is_one_ability_with_its_creature_named_on_activation() {
+    let mut g = game();
+    let t = perm(&mut g, P1, "Tyvar, Jubilant Brawler");
+    g.perm_mut(t).loyalty = Some(3);
+    let big = perm(&mut g, P1, "Lathliss, Dragon Queen");
+    let second = perm(&mut g, P1, "Archangel of Thune");
+    g.perm_mut(big).tapped = true;
+    g.perm_mut(second).tapped = true;
+    hand(&mut g, P0, &["Swords to Plowshares"]);
+    pool(&mut g, P0, &[('W', 1)]);
+    let h = responder(&mut g, P0, "Lathliss");
+    use_walker(&mut g, P1, t, "+1");
+    assert!(!g.perm(big).on_bf, "{:?}", h.asked());
+    assert!(g.perm(second).tapped, "the creature it named is gone: no other is untapped");
+}
+
+#[test]
+fn a_person_names_the_creature_tyvar_untaps() {
+    let mut g = game();
+    let t = perm(&mut g, P0, "Tyvar, Jubilant Brawler");
+    g.perm_mut(t).loyalty = Some(3);
+    let big = perm(&mut g, P0, "Lathliss, Dragon Queen");
+    let second = perm(&mut g, P0, "Archangel of Thune");
+    g.perm_mut(big).tapped = true;
+    g.perm_mut(second).tapped = true;
+    g.active = Some(P0);
+    let h = responder(&mut g, P0, "Archangel");
+    use_walker(&mut g, P0, t, "+1");
+    assert!(g.perm(big).tapped && !g.perm(second).tapped, "{:?}", h.asked());
+}
+
+/// Sorin's second +1: the sacrifice is made as the ability resolves; the trigger it makes names its target as it is put
+/// on the stack, and does nothing (no life either) if that target is gone
+#[test]
+fn sorins_reflexive_trigger_names_its_target_before_the_responses() {
+    let mut g = game();
+    let s = perm(&mut g, P1, "Sorin, Imperious Bloodlord");
+    g.perm_mut(s).loyalty = Some(4);
+    zones::make_tokens(&mut g, P1, Tokens { types: vec!["vampire"], ..Tokens::new(1, 1) }).unwrap();
+    let big = perm(&mut g, P0, "Grim Hireling");
+    let second = perm(&mut g, P0, "Blood Artist");
+    hand(&mut g, P0, &["Swords to Plowshares"]);
+    pool(&mut g, P0, &[('W', 1)]);
+    let h = responds_to(&mut g, P0, "3 damage", "Grim Hireling");
+    let life = (g.player(P0).life, g.player(P1).life);
+    let f = g.registry.get(g.perm(s).card()).copied().unwrap().options.unwrap();
+    let mut os = f(&mut g, s, P1, Some(false)).unwrap().into_iter().filter(|o| o.label.ends_with("+1"));
+    let o = os.nth(1).expect("the sacrifice is offered");
+    assert!(sim_core::ai::act::perform(&mut g, P1, &o.act.unwrap()).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(big).on_bf, "{:?}", h.asked());
+    assert!(g.perm(second).on_bf, "the trigger may not turn to another creature");
+    assert_eq!(g.player(P1).life, life.1, "every target gone: no life either");
+}

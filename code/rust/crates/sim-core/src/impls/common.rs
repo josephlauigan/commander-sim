@@ -2118,6 +2118,7 @@ fn walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Option<Vec<Tgt>> 
         ("Tezzeret the Seeker", 0) => super::t5::tezz_untap(g, p).into_iter().map(Tgt::Perm).collect(),
         ("Tezzeret, Cruel Captain", 0) => one(super::t6_godo::tez_untap_target(g, p, src).map(|x| x.0)),
         ("Teferi, Who Slows the Sunset", 0) => super::t6_legends2::teferi_targets(g, p),
+        ("Tyvar, Jubilant Brawler", 0) => one(super::t6_legends1b::tyvar_untap_pick(g, p)),
         _ => return None,
     })
 }
@@ -2125,6 +2126,18 @@ fn walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Option<Vec<Tgt>> 
 /// The targets a person names as they activate a loyalty ability here (CR 602.2b). None: the ability asks in its own
 /// effect, or targets nothing
 fn person_walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Res<Option<Vec<Tgt>>> {
+    if (card_name(g, src), i) == ("Tyvar, Jubilant Brawler", 0) {
+        let tg: Vec<PermId> = (0..g.players.len() as u8)
+            .flat_map(|q| g.player(PlayerId(q)).perms.iter().copied())
+            .filter(|&m| g.is_creature(m) && !g.perm(m).phased && (g.perm(m).owner == p || !untargetable(g, m)))
+            .collect();
+        let mut labels: Vec<String> =
+            tg.iter().map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m))).collect();
+        labels.push("none (no target)".to_string());
+        let prompt = "Tyvar, Jubilant Brawler +1: untap which creature?";
+        let k = crate::human::choices::choose_one(g, p, "target", prompt, &labels)?;
+        return Ok(Some(tg.get(k).map(|&m| Tgt::Perm(m)).into_iter().collect()));
+    }
     if (card_name(g, src), i) != ("Ugin, the Spirit Dragon", 0) {
         return Ok(None);
     }

@@ -754,13 +754,33 @@ fn sorin_sac(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         return Ok(());
     }
     die(g, f, intern("sac"))?;
-    if !trigger_window(g, p, Some(src), "3 damage to any target and gain 3 life", None)? {
-        return Ok(());
-    }
-    match sorin_hit(g, p) {
-        Some((Hit::Face(q), _)) => lose_life(g, q, 3, Some(p), "burn", Some(true))?,
-        Some((Hit::Creature(m), _)) => apply_removal(g, Some(p), m, "dmg3", None)?,
-        None => {}
+    // the reflexive trigger: its target is named as it is put on the stack, before anyone responds (CR 603.3d, 603.12)
+    let colors = crate::engine::values::colors_of(g, src);
+    let cands = move |g: &Game| -> Vec<Tgt> {
+        crate::human::choices::damage_targets(g, p, colors).into_iter().map(Tgt::from).collect()
+    };
+    let legal = move |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Sorin, Imperious Bloodlord: 3 damage to which target?", &cands, &legal);
+    let ai = |g: &Game| {
+        sorin_hit(g, p).map(|(h, _)| {
+            TrigChoice::of(match h {
+                Hit::Face(q) => Tgt::Player(q),
+                Hit::Creature(m) => Tgt::Perm(m),
+            })
+        })
+    };
+    let name = "3 damage to any target and gain 3 life";
+    let Some(c) = target_window(g, p, Some(src), name, None, &Spec::single(&slot), &ai)? else { return Ok(()) };
+    let Some(&(_, t)) = c.targets.first() else { return Ok(()) };
+    let person = crate::human::is_human(g, p);
+    match t {
+        Tgt::Perm(m) if person => {
+            let t = crate::human::Target::Perm(m);
+            crate::human::choices::apply_damage(g, p, t, 3, "Sorin, Imperious Bloodlord", "burn")?
+        }
+        Tgt::Perm(m) => apply_removal(g, Some(p), m, "dmg3", None)?,
+        Tgt::Player(q) => lose_life(g, q, 3, Some(p), "burn", Some(true))?,
+        _ => return Ok(()),
     }
     gain(g, p, 3)
 }

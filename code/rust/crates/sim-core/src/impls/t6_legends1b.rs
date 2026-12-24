@@ -189,16 +189,21 @@ fn tyvar_plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     Some(if tapped { 3.0 } else { 1.5 })
 }
 
-/// +1: untap up to one target creature (the best tapped one: a mana creature, then the highest-valued)
-fn tyvar_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+/// the AI's +1 target: the best tapped creature of its own (a mana creature, then the highest-valued)
+pub(crate) fn tyvar_untap_pick(g: &Game, p: PlayerId) -> Option<PermId> {
     let cands: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && g.perm(m).tapped && live(g, m)).collect();
-    let Some(t) = max_by(&cands, |m| perm_worth(g, p, m) * 10.0 + pval(g, m)) else { return Ok(()) };
-    if !ability_window(g, p, Some(src), "untap a creature", None, None)? || !live(g, t) {
-        return Ok(());
+    max_by(&cands, |m| perm_worth(g, p, m) * 10.0 + pval(g, m))
+}
+
+/// +1: untap up to one target creature, named as the ability was activated (`walker_go`)
+fn tyvar_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    for t in super::common::aimed_perms(g, p, |g| tyvar_untap_pick(g, p).into_iter().collect()) {
+        if g.is_creature(t) {
+            g.perm_mut(t).tapped = false;
+            crate::glog!(g, "    Tyvar untaps {}", g.perm(t).name);
+        }
     }
-    g.perm_mut(t).tapped = false;
-    crate::glog!(g, "    Tyvar untaps {}", g.perm(t).name);
     Ok(())
 }
 
@@ -216,10 +221,7 @@ fn tyvar_minus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 
 /// -2: mill three cards, then you may return a creature card with mana value 2 or less from your graveyard to the
 /// battlefield (Marvin, Ioreth's targets, or a mana creature that is then free of summoning sickness anyway)
-fn tyvar_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    if !ability_window(g, p, Some(src), "mill three, return a creature", None, None)? {
-        return Ok(());
-    }
+fn tyvar_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     mill(g, p, 3)?;
     let Some(c) = tyvar_pick(g, p) else { return Ok(()) };
     g.player_mut(p).gy.retain(|&x| x != c);
