@@ -1381,6 +1381,7 @@ fn leech_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         || g.active != Some(p)
         || !can_pay(g, p, 0, "B", false)
         || human(g, p)
+        || !crate::impls::mine::copy_allowed(g, p, "Bloodletting")
     {
         return Ok(vec![]);
     }

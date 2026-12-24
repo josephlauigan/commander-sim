@@ -101,7 +101,7 @@ pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !crate::engine::values::protected_from(g, m, cols))
         .collect();
-    if cre.is_empty() {
+    if cre.is_empty() || !crate::engine::cast::castable(g, p, c, "exile") {
         return Ok(());
     }
     let Some(m) = pick_perm(
@@ -670,6 +670,9 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
         }
         if let Some(why) = super::mana::cost_problem(g, p, gn, pips) {
             return Ok(Some(format!("Can't cast {spell}. {why}")));
+        }
+        if !crate::impls::mine::copy_allowed(g, p, spell) {
+            return Ok(Some("Something on the battlefield stops you casting that right now.".into()));
         }
         // the copy's effect; the number is prepared_effect's, for Thousand-Year Storm's copies of the cast
         let mut num: Option<u8> = None;
@@ -3166,6 +3169,9 @@ fn atlas() -> Vec<PermAbility> {
 /// Demonic Embrace from the graveyard: pay {1}{B}{B} (its mana cost), 3 life and discard a card; the person chooses the
 /// discard (the AI's `embrace_go` picks). Where it goes is still chosen by the Aura's own code.
 pub fn embrace_person(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    if !crate::engine::cast::castable(g, p, CardId(arg as u16), "gy") {
+        return Ok(false); // asked before the mana or the life
+    }
     let c = CardId(arg as u16);
     if !g.player(p).gy.contains(&c) || g.player(p).life <= 3 || g.player(p).hand.is_empty() {
         return Ok(false);

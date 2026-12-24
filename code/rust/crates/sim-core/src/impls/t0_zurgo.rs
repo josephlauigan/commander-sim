@@ -1149,8 +1149,7 @@ fn windbrisk_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.perm_mut(l).tapped = true;
     let what = format!("play {}", g.db.get(c).name);
     if !ability_window_card(g, p, g.perm(l).card(), &what, None, None)? {
-        super::lands::take_hidden(g, l, c);
-        return Ok(true);
+        return Ok(true); // the ability was countered: the card stays hidden
     }
     if g.db.get(c).land {
         super::lands::take_hidden(g, l, c);

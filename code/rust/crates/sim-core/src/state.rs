@@ -1598,6 +1598,9 @@ pub struct Game {
     pub chump_policy: Option<bool>,
     /// a copy on which a cast is tried out for what it takes from its caster (`ai::guards::toll`): no cast is refused
     pub tolling: bool,
+    /// on a copy made to ask what a play casts (`ai::guards::locked_as_made`): whose casts are watched, and the first one
+    /// made or refused, as (the card, the spell: a split card's half)
+    pub cast_watch: Option<(PlayerId, Option<(CardId, CardId)>)>,
     /// the card the AI's casting code has just tried out (`ai::guards::kills_caster`) and is now casting
     pub cleared: Option<CardId>,
     /// casts in progress (a cast made while another is: cascade, a free cast on resolution)
@@ -1861,6 +1864,7 @@ impl Game {
             in_search: false,
             chump_policy: None,
             tolling: false,
+            cast_watch: None,
             cleared: None,
             cast_depth: 0,
             trials: 0,

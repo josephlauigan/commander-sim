@@ -14,8 +14,9 @@ use crate::tag::Tag;
 
 /// make play `a` for p: true if it did anything
 pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
-    // a play that would end with p dead is not made: asked here, before card code pays or moves anything
-    if super::guards::kills_as_made(g, p, a) {
+    // a play that casts what a lock forbids, or that would end with p dead, is not made: asked here, before card code
+    // pays or moves anything
+    if super::guards::locked_as_made(g, p, a) || super::guards::kills_as_made(g, p, a) {
         return Ok(false);
     }
     match a {

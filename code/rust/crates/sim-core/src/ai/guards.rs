@@ -261,6 +261,36 @@ pub fn kills_player(g: &Game, p: PlayerId, a: &Action) -> bool {
     !g.tolling && !is_human(g, p) && tries && toll(g, p, |h| crate::ai::act::perform(h, p, a)).dies
 }
 
+/// Would the play `a` be a cast a lock forbids p (Silence, Drannith Magistrate, Rule of Law ...)? A card's own play
+/// pays before it casts, so under a lock it is made on a copy first, and the card it casts there is asked about where
+/// it lies now
+pub fn locked_as_made(g: &Game, p: PlayerId, a: &Action) -> bool {
+    if g.tolling || !crate::engine::cast::casting_restricted(g, p) {
+        return false;
+    }
+    let mut after = crate::ai::search::copy_of(g);
+    (after.tolling, after.in_search) = (true, true);
+    after.humans = Default::default();
+    after.work_cap = after.work + after.settings.search.playout_work;
+    after.board_cap = Some(after.settings.search.board_limit);
+    after.cast_watch = Some((p, None));
+    let _ = crate::ai::act::perform(&mut after, p, a);
+    let Some((_, Some((c, spell)))) = after.cast_watch else { return false };
+    let pl = g.player(p);
+    let zone = if pl.cmd_zone_of(c) {
+        "cmd"
+    } else if pl.hand.contains(&c) {
+        "hand"
+    } else if g.players.iter().any(|q| q.gy.contains(&c)) {
+        "gy"
+    } else if pl.library.last() == Some(&c) {
+        "lib"
+    } else {
+        "exile"
+    };
+    crate::engine::cast::forbidden(g, p, c, spell, zone)
+}
+
 /// would the play `a` kill p, asked by `act::perform` as it is made. A cast asks for itself where it is cast
 /// (`kills_caster`); any other play is tried when p is low or a punisher could reach p
 pub fn kills_as_made(g: &Game, p: PlayerId, a: &Action) -> bool {

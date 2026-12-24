@@ -2680,6 +2680,9 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         .filter(|&m| g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased)
         .collect();
     let Some(t) = max_by(&cands, |m| blink_worth(g, p, m)) else { return Ok(()) };
+    if !crate::engine::cast::castable(g, p, c, "exile") {
+        return Ok(()); // it stays in exile
+    }
     let pl = g.player_mut(p);
     pl.exile.take(c);
     pl.spells_this_turn += 1;

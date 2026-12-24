@@ -793,6 +793,7 @@ fn firstyear_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
         || g.active != Some(p)
         || !can_pay(g, p, 1, "G", false)
         || g.player(p).library.is_empty()
+        || !super::mine::copy_allowed(g, p, "Rampant Growth")
     {
         return Ok(vec![]);
     }

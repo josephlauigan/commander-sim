@@ -1047,8 +1047,7 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.perm_mut(l).tapped = true;
     let what = format!("play {}", name_of(g, c));
     if !ability_window_card(g, p, g.perm(l).card(), &what, None, None)? {
-        take_hidden(g, l, c);
-        return Ok(true);
+        return Ok(true); // the ability was countered: the card stays hidden
     }
     if g.db.get(c).land {
         take_hidden(g, l, c);

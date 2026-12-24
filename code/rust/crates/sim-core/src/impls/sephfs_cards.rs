@@ -534,6 +534,7 @@ fn researcher_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
         || g.active != Some(p)
         || !live(g, src)
         || !g.perm(src).data.truthy(DataKey::Prepared)
+        || !super::mine::copy_allowed(g, p, "Reanimate")
     {
         return Ok(vec![]);
     }

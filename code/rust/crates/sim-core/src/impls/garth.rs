@@ -145,18 +145,8 @@ pub fn cast_copy_at(
     if !crate::ai::brain::pay_x(g, p, c, x as i32, 1, false)? {
         return Ok(false);
     }
-    let (n_gy, n_ex) = (g.player(p).gy.len(), g.player(p).exile.len());
     let ctx = Ctx { target, face, x: x as i32, ..Ctx::default() };
-    let ok = cast_card(g, p, c, "copy", ctx)?;
-    // a countered copy ceases to exist instead of going to the graveyard
-    let pl = g.player_mut(p);
-    if let Some(k) = (n_gy..pl.gy.len()).rev().find(|&k| pl.gy[k] == c) {
-        pl.gy.remove(k);
-    }
-    if let Some(k) = (n_ex..pl.exile.len()).rev().find(|&k| pl.exile[k] == c) {
-        pl.exile.remove(k);
-    }
-    Ok(ok)
+    cast_card(g, p, c, "copy", ctx)
 }
 
 // ================================================================== the AI

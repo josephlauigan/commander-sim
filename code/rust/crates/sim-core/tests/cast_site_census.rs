@@ -61,7 +61,7 @@ const ASKS: &[&str] = &[
     "ai/act.rs face",
     "ai/act.rs crackle", // (its only cost is its mana, tried by `perform`)
     "ai/brain.rs cast_removal cast_wipe do_cast_with",
-    "engine/cast.rs cast_card cast_held will_cast flashback_grant",
+    "engine/cast.rs cast_outcome will_cast flashback_grant",
     "impls/generic_paths.rs warped_from_exile",
     "impls/legends.rs cascade discover",
     "impls/mine.rs citadel_cast",
@@ -80,7 +80,6 @@ const STAYS: &[&str] = &[
     "impls/cc_brago.rs get_agent",
     "impls/garth.rs cast_copy_at",
     "impls/legends.rs suspend_upkeep",
-    "impls/mine.rs triad_upkeep", // (hands it back to exile itself)
     "impls/partials.rs gix_go",
     "impls/t45_prosper.rs etali_attack ignite_resolve",
     "impls/vivi_spells.rs oath_played", // a copy of the game

@@ -357,28 +357,39 @@ pub fn castable(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
 /// `allowed` hooks). For a caller whose mana is not known yet, which the estimate reads from `cost_of` (a Walking Ballista
 /// cast for X >= 1 from a loop's coloured mana is not countered by a Chalice of the Void on 0 or a Vexing Bauble)
 pub fn cast_allowed(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
+    !forbidden(g, p, c, c, zone)
+        // an Aura whose host is a target (Power Artifact) with no legal artifact to enchant
+        && (!g.db.get(c).perm || crate::impls::common::cast_host_available(g, p, c))
+}
+
+/// what forbids p to cast c, whatever it would target: a lock, split second, Silence or an `allowed` hook. `spell` is
+/// what goes on the stack (a split card's half), `zone` where the card is cast from
+pub fn forbidden(g: &Game, p: PlayerId, c: CardId, spell: CardId, zone: &str) -> bool {
     let d = g.db.get(c);
-    if crate::impls::t0_giada::cast_locked(g, p, c) {
-        return false; // Serra Avenger: not on your first three turns
+    // Serra Avenger: not on your first three turns; Mandate of Peace: only during combat
+    crate::impls::t0_giada::cast_locked(g, p, c)
+        || crate::impls::card_models3::cast_restricted(g, c)
+        || spell_locked(g, p, spell)
+        || (g.locks_used && split_second_up(g))
+        || (!d.creature && !d.land && g.silence.is_some_and(|(st, q)| st == g.turn_stamp() && q != p))
+        || (!g.hooks.is_empty() && !hooks::allowed(g, p, c, lies_in(g, p, c, zone)))
+}
+
+/// is anything in force that may forbid p a cast this turn
+pub fn casting_restricted(g: &Game, p: PlayerId) -> bool {
+    !g.player(p).cast_locks.is_empty()
+        || (g.locks_used && split_second_up(g))
+        || g.silence.is_some_and(|(st, q)| st == g.turn_stamp() && q != p)
+        || (!g.hooks.is_empty() && !hooks::hooked(g, Event::CanCast).is_empty())
+}
+
+/// the watch of `ai::guards::locked_as_made`: p makes (or is refused) a cast of c; only the first one is kept
+fn watch_cast(g: &mut Game, p: PlayerId, c: CardId, spell: CardId) {
+    if let Some((q, first)) = g.cast_watch.as_mut()
+        && *q == p
+    {
+        first.get_or_insert((c, spell));
     }
-    if crate::impls::card_models3::cast_restricted(g, c) {
-        return false; // --- card-models-3: Mandate of Peace: only during combat
-    }
-    if spell_locked(g, p, c) || (g.locks_used && split_second_up(g)) {
-        return false;
-    }
-    if d.perm && !crate::impls::common::cast_host_available(g, p, c) {
-        return false; // an Aura whose host is a target (Power Artifact) with no legal artifact to enchant
-    }
-    if !d.creature && !d.land {
-        if let Some((st, q)) = g.silence
-            && st == g.turn_stamp()
-            && q != p
-        {
-            return false;
-        }
-    }
-    g.hooks.is_empty() || hooks::allowed(g, p, c, lies_in(g, p, c, zone))
 }
 
 /// the zone the rules say c is cast from, for what forbids a cast from a zone (Drannith Magistrate, Soulless Jailer):
@@ -449,6 +460,7 @@ pub fn record_cast(g: &mut Game, p: PlayerId, c: CardId) {
 
 /// what happens when p casts c (cast triggers of tagged cards, magecraft, copies). Python's `on_cast`.
 pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    watch_cast(g, p, c, c);
     crate::t6stats::cast(g, p, c);
     crate::holdstats::cast(g, p, c);
     crate::gf_audit::cast(g, p, c); // --- ai-audit
@@ -983,6 +995,13 @@ pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> R
     Ok(cast_outcome(g, p, c, zone, ctx)?.resolved())
 }
 
+/// c was not cast. A card its caller already took out of its zone stays exiled (a copy is no card: CR 707.10a).
+fn not_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: &Ctx) {
+    if !matches!(zone, "hand" | "gy" | "mgy" | "escape" | "cmd" | "copy") {
+        g.player_mut(ctx.owner.unwrap_or(p)).exile.push(c);
+    }
+}
+
 fn cast_outcome(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<CastOutcome> {
     // a spell cast by a card's effect with its questions unanswered (modes, targets ...): they are answered now
     let mut ctx = ctx;
@@ -992,11 +1011,7 @@ fn cast_outcome(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Re
         && (!crate::impls::vivi_cards::free_choices(g, p, c, zone, &mut ctx)?
             || !tried && crate::ai::guards::kills_caster(g, p, c, |h| cast_card(h, p, c, zone, ctx.clone())));
     if refused {
-        // not cast. A card its caller already took out of its zone stays exiled.
-        let pl = g.player_mut(ctx.owner.unwrap_or(p));
-        if !matches!(zone, "hand" | "gy" | "mgy" | "escape" | "cmd") {
-            pl.exile.push(c);
-        }
+        not_cast(g, p, c, zone, &ctx);
         return Ok(CastOutcome::NotCast);
     }
     // Payment has finished. Responses, triggers and resolution pay their own costs.
@@ -1015,8 +1030,12 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     crate::impls::t12_brago_meren::note_cast(g, c, zone); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
     // the spell on the stack: one half of a split card, an adventure, else the card itself
     let spell = crate::impls::faces::cast_as(g, c, &ctx);
-    if g.locks_used && (spell_locked(g, p, spell) || split_second_up(g)) {
-        return Ok(CastOutcome::NotCast); // a player cast lock or a split-second spell (callers check `castable` first)
+    watch_cast(g, p, c, spell);
+    if forbidden(g, p, c, spell, zone) {
+        // the backstop: whoever pays for the cast asks `castable` first, and a card's own play is asked about before
+        // it pays (`ai::guards::locked_as_made`)
+        not_cast(g, p, c, zone, &ctx);
+        return Ok(CastOutcome::NotCast);
     }
     if g.db.get(c).has_kw("split second") {
         g.locks_used = true; // from now on `castable` looks at the stack for it
@@ -1213,6 +1232,9 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
 /// which gives way to the counter's own destination). `cast_card` and card code that puts its own spell on the stack through
 /// `stack::counter_window_by` both end a countered spell here.
 pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: &Ctx, by: Option<CardId>) -> Res {
+    if zone == "copy" {
+        return Ok(()); // a countered copy of a card goes nowhere: it ceases to exist (CR 707.10a)
+    }
     let lt = by.map(|x| g.db.get(x));
     let land = g.db.get(c).land;
     let o = gy_of(ctx, p); // its owner: a card cast from another player's deck goes back to their zones
@@ -1263,11 +1285,14 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         .copied()
         .filter(|&x| {
             let d = g.db.get(x);
-            (d.instant || d.sorcery) && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k)) && {
-                // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
-                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-                can_pay_spell(g, p, x, gn, &pips, false)
-            }
+            (d.instant || d.sorcery)
+                && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k))
+                && castable(g, p, x, "gy")
+                && {
+                    // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
+                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                    can_pay_spell(g, p, x, gn, &pips, false)
+                }
         })
         .collect();
     let Some(x) = max_by(&cs, |c| {
@@ -1301,6 +1326,7 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
 pub fn countered_to_gy(g: &Game, zone: &str, ctx: &Ctx, by: Option<CardId>, land: bool) -> bool {
     let lt = by.map(|x| g.db.get(x));
     !(zone == "gy"
+        || zone == "copy"
         || ctx.exile_after
         || (lt.is_some_and(|x| x.tag(Tag::Lapse)) && !land)
         || lt.is_some_and(|x| &*x.name == "Venser, Shaper Savant" || x.tag(Tag::Remand))
@@ -1837,6 +1863,9 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
     if g.db.get(c).perm && !cast {
         return enter_permanent_copy(g, p, c, ctx);
     }
+    if cast && forbidden(g, p, c, c, "copy") {
+        return Ok(()); // "you may cast the copy": a lock stops it as it stops any cast
+    }
     let ctx = if crate::human::is_human(g, p) {
         crate::human::choices::copy_targets(g, p, c, &ctx.cloned().unwrap_or_default())?
     } else {
@@ -1865,6 +1894,9 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
 
 /// cast a copy of instant/sorcery card c (Panoptic Mirror): a real cast that can be countered; no card moves
 pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res<bool> {
+    if forbidden(g, p, c, c, "copy") {
+        return Ok(false);
+    }
     let ctx = ctx.cloned().unwrap_or_default();
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;

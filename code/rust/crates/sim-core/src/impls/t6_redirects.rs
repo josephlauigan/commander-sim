@@ -104,7 +104,9 @@ pub fn redirect_removal(
     }
     let Some(t) = redirect_to(g, actor, &kind, m) else { return Ok(false) };
     for name in ["Redirect Lightning", "Untimely Malfunction", "Ricochet Trap"] {
-        let Some(c) = g.db.id(name).filter(|c| g.player(owner).hand.contains(c)) else { continue };
+        let castable =
+            |c: &CardId| g.player(owner).hand.contains(c) && crate::engine::cast::castable(g, owner, *c, "hand");
+        let Some(c) = g.db.id(name).filter(castable) else { continue };
         match name {
             "Redirect Lightning" => {
                 let Some(life) = redirect_lightning_life(g, owner) else { continue };
@@ -160,6 +162,9 @@ fn redirect_held(g: &Game, q: PlayerId) -> Option<CardId> {
 /// (the caller then changes the item's target); the card is in the graveyard either way.
 fn cast_redirect(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<bool> {
     let Some(life) = redirect_lightning_life(g, q) else { return Ok(false) };
+    if !crate::engine::cast::castable(g, q, c, "hand") {
+        return Ok(false);
+    }
     if life {
         pay_spell(g, q, c, 0, "R", false)?;
         lose_life(g, q, 5, Some(q), "other", None)?;

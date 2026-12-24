@@ -2586,7 +2586,7 @@ fn prepared_opt(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     if post.is_none() && !instant && !has(g, p, Tag::Gandalf) {
         return Ok(vec![]); // Wild Idea is a sorcery
     }
-    if !can_pay(g, p, gn, pips, false) {
+    if !copy_allowed(g, p, spell) || !can_pay(g, p, gn, pips, false) {
         return Ok(vec![]);
     }
     let v = prepared_value(g, p, i);
@@ -2611,6 +2611,12 @@ fn prepared_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
+/// may p cast a copy of the spell `spell` now: Silence, Drannith Magistrate and the like forbid it as they forbid any
+/// cast. Asked before the copy is offered or paid for
+pub fn copy_allowed(g: &Game, p: PlayerId, spell: &str) -> bool {
+    g.db.id(spell).is_none_or(|c| crate::engine::cast::cast_allowed(g, p, c, "copy"))
+}
+
 /// engine.cast_copy: 'You may cast a copy of ...' (a back-face instant/sorcery): a real cast (magecraft, opponents'
 /// cast triggers, Thousand-Year Storm), no card moves. Named, it goes on the stack, where it can be countered.
 /// `effect` is the copy's effect (prepared_effect's number).
@@ -2633,6 +2639,9 @@ pub fn cast_copy_with(
     run: &mut dyn FnMut(&mut Game) -> Res,
 ) -> Res {
     if let Some(name) = name {
+        if !copy_allowed(g, p, name) {
+            return Ok(());
+        }
         crate::glog!(g, "  {} casts a copy of {name}", g.player(p).name);
         let c = g.db.id(name).expect("the back face is in the card data or made by the engine (cards::engine_made)");
         if !counter_window(g, p, c, imp, vec![])? {
@@ -2880,7 +2889,12 @@ fn reenact(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// +{1}: copy target instant or sorcery spell: your own big spell
 pub(crate) fn rtf_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     let sd = g.db.get(spell);
-    if g.in_rtf || !g.player(p).hand.contains(&c) || !(sd.instant || sd.sorcery) || spell == c {
+    if g.in_rtf
+        || !g.player(p).hand.contains(&c)
+        || !(sd.instant || sd.sorcery)
+        || spell == c
+        || !crate::engine::cast::castable(g, p, c, "hand")
+    {
         return Ok(());
     }
     if spell_copy_value(g, p, spell) < 5.0 || !can_pay_spell(g, p, c, 1, "RR", false) {
@@ -2911,7 +2925,7 @@ fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 /// mine._cast_response: cast c from hand as a response (paid unless free): its cast triggers (magecraft, Veyran)
 /// happen
 fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, gn: u32, pips: &str) -> Res<bool> {
-    if !g.player(owner).hand.contains(&c) {
+    if !g.player(owner).hand.contains(&c) || !crate::engine::cast::castable(g, owner, c, "hand") {
         return Ok(false);
     }
     if gn > 0 || !pips.is_empty() {
@@ -4912,15 +4926,22 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
             }
             g.player_mut(d).exile.remove(i);
             crate::engine::turn::play_land_card(g, p, c, "plays")?; // Triple Triad: a land drop
+        } else if !castable(g, p, c, "exile") {
+            continue; // it stays exiled: a lock, or a spell that may not be cast from there
         } else if perm {
             g.player_mut(d).exile.remove(i);
             enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
-        } else if castable(g, p, c, "hand") {
-            g.player_mut(d).exile.remove(i);
-            g.player_mut(p).hand.push(c);
+        } else {
+            let lend = |h: &mut Game| {
+                h.player_mut(d).exile.remove(i);
+                h.player_mut(p).hand.push(c);
+                Ok(true)
+            };
             let ctx = Ctx { owner: Some(d), ..Ctx::default() };
-            cast_card(g, p, c, "hand", ctx)?; // back to d's graveyard
-            if let Some(j) = g.player(p).hand.iter().position(|&x| x == c) {
+            // back to d's graveyard
+            if !crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, lend)?.was_cast()
+                && let Some(j) = g.player(p).hand.iter().position(|&x| x == c)
+            {
                 g.player_mut(p).hand.remove(j); // not cast after all: still d's, in exile
                 g.player_mut(d).exile.push(c);
             }

@@ -278,6 +278,7 @@ fn abigale_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         || g.active != Some(p)
         || g.perm(src).phased
         || !g.perm(src).data.truthy(DataKey::Prepared)
+        || !super::mine::copy_allowed(g, p, "Heroic Stanza")
         || stanza_pip(g, p).is_none()
         || counter_target(g, p).is_none()
     {
@@ -2197,6 +2198,9 @@ fn endurance_protect(g: &mut Game, owner_p: PlayerId, m: PermId, kind: Sym, acto
 /// pay for and cast Dark Endurance `c` on m ({1}{B}), apply it if it resolves; true when m has it
 pub fn cast_endurance(g: &mut Game, owner_p: PlayerId, c: CardId, m: PermId) -> Res<bool> {
     const ENDURANCE: &str = "Dark Endurance";
+    if !crate::engine::cast::castable(g, owner_p, c, "hand") {
+        return Ok(false);
+    }
     crate::ai::decks::remove_from_hand(g, owner_p, c);
     pay_spell(g, owner_p, c, 1, "B", false)?;
     let pl = g.player_mut(owner_p);

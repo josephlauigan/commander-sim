@@ -3038,23 +3038,13 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
             let mut ctx = Ctx::default();
             if crate::engine::cast::will_cast(g, o, c, "lib", "exile", &mut ctx)? {
                 cast_card(g, o, c, "lib", ctx)?;
+                cs.pop(); // it lies where the cast put it; another card of its name is not it
             }
             break;
         }
         cs.push(c);
     }
-    let pl = g.player(o);
-    let back: Vec<CardId> = cs
-        .iter()
-        .copied()
-        .filter(|c| {
-            !pl.hand.contains(c)
-                && !pl.gy.contains(c)
-                && !pl.perms.iter().any(|&x| g.perm(x).cd == Some(*c))
-                && !pl.exile.contains(c)
-        })
-        .collect();
-    g.player_mut(o).library.splice(0..0, back);
+    g.player_mut(o).library.splice(0..0, cs);
     Ok(())
 }
 

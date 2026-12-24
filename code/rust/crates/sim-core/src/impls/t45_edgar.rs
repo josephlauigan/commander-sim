@@ -524,6 +524,9 @@ fn emeritus_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     if !ok || !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 1, "B", false) {
         return Ok(vec![]);
     }
+    if !crate::impls::mine::copy_allowed(g, p, "Demonic Tutor") {
+        return Ok(vec![]);
+    }
     if g.player(p).library.is_empty() {
         return Ok(vec![]);
     }

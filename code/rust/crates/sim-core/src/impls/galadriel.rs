@@ -1533,9 +1533,7 @@ fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay_spell(g, p, c, 0, "GU", false)?;
-    remove_first(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).spells_this_turn += 1;
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?; // it takes the card from the hand and counts the spell
     Ok(true)
 }
 

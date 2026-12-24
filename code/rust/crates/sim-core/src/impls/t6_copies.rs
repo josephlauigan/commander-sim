@@ -391,6 +391,9 @@ fn copier_hook(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 }
 
 fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, sac: Option<PermId>) -> Res {
+    if !crate::engine::cast::castable(g, p, c, "hand") {
+        return Ok(()); // asked before the sacrifice or the mana
+    }
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
     if let Some(m) = sac {
         crate::glog!(g, "  {} sacrifices {} to cast {}", g.player(p).name, g.perm(m).name, name_of(g, c));

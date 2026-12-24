@@ -512,7 +512,7 @@ pub fn engine_made() -> Vec<RawCard> {
     // the halves of split cards and the spells of adventure cards (`impls/faces.rs`), with their printed costs
     // name, types, generic, pips, hybrid pips, tags
     type Face<'a> = (&'a str, &'a str, u32, &'a str, &'a str, &'a [(&'a str, &'a str)]);
-    let faces: [Face; 11] = [
+    let faces: [Face; 14] = [
         ("Embereth Blaze", "I", 1, "R", "", &[]),
         ("Petty Theft", "I", 1, "U", "", &[]),
         ("Fertile Footsteps", "S", 2, "G", "", &[]),
@@ -524,6 +524,10 @@ pub fn engine_made() -> Vec<RawCard> {
         ("Malice", "I", 3, "B", "", &[("rem", "destroy"), ("noregen", ""), ("nonblack", "")]),
         ("Expansion", "I", 0, "UU", "URUR", &[]),
         ("Explosion", "I", 0, "UURR", "", &[]),
+        // the back faces of prepared cards that a lock is asked about (`mine::copy_allowed`)
+        ("All Aboard", "I", 0, "U", "", &[]),
+        ("Heroic Stanza", "S", 1, "", "WB", &[]),
+        ("Bloodletting", "S", 0, "B", "", &[]),
     ];
     for (name, types, generic, pips, hybrid, tags) in faces {
         let mut f = r.clone();
