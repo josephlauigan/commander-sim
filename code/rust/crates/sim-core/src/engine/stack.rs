@@ -1210,6 +1210,24 @@ pub fn ability_target_window(
     window_choosing(g, p, src, name, imp, spec, ai, Some(ab), None)
 }
 
+/// `Spec::choose`, the AI's pick kept off the targets its other waiting items take for the same effect
+fn choose_spread(
+    g: &mut Game,
+    p: PlayerId,
+    name: &str,
+    spec: &Spec,
+    ai: AiPick,
+    who: &str,
+) -> Res<Option<TrigChoice>> {
+    let key = crate::engine::choice::claim_of(name);
+    let spread = |g: &Game| match key.as_deref() {
+        Some(k) => crate::engine::choice::spread(g, p, k, &ai, TrigChoice::all_perms),
+        None => ai(g),
+    };
+    let ch = spec.choose(g, p, &spread, who)?;
+    Ok(ch.map(|c| TrigChoice { claim: key.map(|k| (p, k)), ..c }))
+}
+
 #[allow(clippy::too_many_arguments)]
 fn window_choosing(
     g: &mut Game,
@@ -1232,7 +1250,7 @@ fn window_choosing(
                 return Ok(None); // another ability's item
             }
             let who = choose_label(g, src, name);
-            let Some(ch) = spec.choose(g, p, ai, &who)? else { return Ok(None) };
+            let Some(ch) = choose_spread(g, p, name, spec, ai, &who)? else { return Ok(None) };
             g.trig_probe = false;
             if let Some(a) = g.probe_audit.as_mut() {
                 a.choose_passes += 1;
@@ -1265,7 +1283,7 @@ fn window_choosing(
                 }
             }
             let who = choose_label(g, src, name);
-            match spec.choose(g, p, ai, &who)? {
+            match choose_spread(g, p, name, spec, ai, &who)? {
                 Some(c) => c,
                 None => return Ok(None), // CR 603.3d: no legal choice, no trigger
             }

@@ -818,7 +818,6 @@ fn an_enter_trigger_does_not_reach_an_answered_target() {
 
 /// a doubled removal trigger of an AI takes two creatures, with a person at the table as without one
 #[test]
-#[ignore = "advc7: both of an AI's doubled triggers take one target, open"]
 fn an_ais_doubled_removal_triggers_spread_their_targets() {
     let mut bad = vec![];
     let names = [
@@ -962,7 +961,6 @@ fn lattice_counts_each_permanent_once() {
 
 /// two combat damage triggers of Derevi wait together: they untap two permanents, not one of them twice
 #[test]
-#[ignore = "advc7: two waiting triggers of an AI take one target when a person is seated, open"]
 fn two_derevi_triggers_untap_two_permanents() {
     let mut left = vec![];
     for person in [false, true] {

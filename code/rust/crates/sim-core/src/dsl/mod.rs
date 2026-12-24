@@ -3238,7 +3238,7 @@ pub fn choose_on_push(
         if c.target.is_some() {
             return Ok(None);
         }
-        c.target = choose_target(g, p, sel, true, &c, src, None);
+        c.target = choose_spread(g, p, &effects, sel, true, &c, src);
     } else if let Some(e) = effects.iter().find(targets_player)
         && c.face.is_none()
     {
@@ -3284,13 +3284,57 @@ pub fn choose_on_push(
                 return Ok(Some(c));
             }
             let harmful = matches!(kind, "destroy" | "exile" | "bounce" | "tuck" | "damage" | "tap");
-            c.target = choose_target(g, p, sel, harmful, &c, src, None);
+            let mode: Vec<Effect> = c.modes.iter().flatten().filter_map(|&i| e.modes.get(i)).flatten().cloned().collect();
+            c.target = choose_spread(g, p, &mode, sel, harmful, &c, src);
         }
     } else {
         return Ok(None);
     }
     c.locked = true;
     Ok(Some(c))
+}
+
+/// the effect these targeted effects claim their target for (`engine::choice::claim_of`); None: they add up
+fn claim_key(effects: &[Effect]) -> Option<&str> {
+    let kind = effects.iter().find(|e| effect_target(e).is_some())?.kind.as_str();
+    match kind {
+        "destroy" | "exile" | "bounce" | "tuck" | "damage" => Some(crate::engine::choice::REMOVAL),
+        "tap" | "untap" => Some(kind),
+        _ => None,
+    }
+}
+
+/// does the compiled ability waiting as `it` take `t` for effect `key`? Damage does only if it alone is lethal
+pub(crate) fn takes(g: &Game, it: &crate::state::StackItem, cd: CardId, idx: u16, t: PermId, key: &str) -> bool {
+    let Some(mut effects) = ability_effects(g, cd, idx) else { return false };
+    if let Some(e) = effects.iter().find(|e| e.kind == "modal")
+        && let Some(crate::hooks::TrigAct::Dsl { ctx, .. }) = it.ctx.trigger.as_deref().map(|t| &t.act)
+    {
+        effects = ctx.modes.iter().flatten().filter_map(|&i| e.modes.get(i)).flatten().cloned().collect();
+    }
+    if claim_key(&effects) != Some(key) {
+        return false;
+    }
+    let ctx = DslCtx::base();
+    let lethal = |e: &Effect| num(g, it.controller, e.n.as_ref(), &ctx, it.ctx.source) >= etgh(g, t);
+    effects.iter().filter(|e| e.kind == "damage").all(lethal)
+}
+
+/// the AI's target for a compiled ability as it goes on the stack, kept off what its waiting items already take
+fn choose_spread(
+    g: &Game,
+    p: PlayerId,
+    effects: &[Effect],
+    sel: &Sel,
+    harmful: bool,
+    ctx: &DslCtx,
+    src: Option<PermId>,
+) -> Option<PermId> {
+    let pick = |g: &Game| choose_target(g, p, sel, harmful, ctx, src, None);
+    match claim_key(effects) {
+        Some(k) if !crate::human::is_human(g, p) => crate::engine::choice::spread(g, p, k, &pick, |&m| vec![m]),
+        _ => pick(g),
+    }
 }
 
 /// the AI's card for "return a card from your graveyard to your hand"

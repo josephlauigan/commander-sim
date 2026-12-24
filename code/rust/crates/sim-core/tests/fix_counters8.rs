@@ -300,3 +300,17 @@ fn a_persons_glissa_trigger_destroys_the_enchantment() {
     stack::settle_stack(&mut g).unwrap();
     assert!(!has_perm(&g, P0, "Rule of Law"));
 }
+
+// ------------------------------------------------------------------ two waiting effects, one target
+
+#[test]
+fn only_effects_that_are_wasted_twice_claim_their_target() {
+    use sim_core::engine::choice::{REMOVAL, claim_of};
+    for name in ["exile a creature", "destroy target permanent", "gain control of target creature"] {
+        assert_eq!(claim_of(name).as_deref(), Some(REMOVAL), "{name}");
+    }
+    assert!(claim_of("tap or untap target permanent").is_some_and(|k| k != REMOVAL));
+    for name in ["a -1/-1 counter on target creature", "target creature gets +1/+1", "damage equal to your Treasures"] {
+        assert_eq!(claim_of(name), None, "{name}");
+    }
+}
