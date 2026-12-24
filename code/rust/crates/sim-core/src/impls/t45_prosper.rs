@@ -581,11 +581,8 @@ fn master_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), "fabricate 3", None)? || !live(g, src) {
         return Ok(());
     }
-    let pl = g.player(o);
-    let fodder = pl.treasures
-        + pl.clues
-        + pl.foods
-        + pl.perms.iter().filter(|&&x| x != src && live(g, x) && is_artifact(g, x)).count() as u32;
+    let others = crate::engine::values::artifact_perms(g, o).filter(|&x| x != src).count() as u32;
+    let fodder = crate::engine::values::artifact_tokens(g, o) + others;
     if fodder >= 2 {
         repl::put_plus(g, src, 3);
         crate::glog!(g, "    fabricate 3: three +1/+1 counters");

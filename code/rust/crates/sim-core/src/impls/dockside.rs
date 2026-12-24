@@ -29,7 +29,7 @@ use crate::engine::zones::add_treasure;
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{DataKey, Game};
+use crate::state::Game;
 
 pub const DOCKSIDE: &str = "Dockside Extortionist";
 
@@ -44,8 +44,7 @@ const PRIO_MAX_COUNT: u32 = 6;
 /// is the permanent an artifact now (a card's type, an artifact token, Liquimetal Torque's mark)? Face-down ones are
 /// not: they have no types.
 fn artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    card_types(g, m).has(Types::ARTIFACT) || crate::impls::t5::is_artifact(g, m) || x.ttypes.contains(&"artifact")
+    card_types(g, m).has(Types::ARTIFACT)
 }
 
 fn enchantment(g: &Game, m: PermId) -> bool {
@@ -68,15 +67,14 @@ pub fn opposing_artifacts_and_enchantments(g: &Game, o: PlayerId) -> u32 {
             }
             seen.push(m);
             let x = g.perm(m);
-            if !x.on_bf || x.phased || x.data.truthy(DataKey::Facedown) {
+            if !x.on_bf || x.phased {
                 continue;
             }
             if artifact(g, m) || enchantment(g, m) {
                 n = n.saturating_add(1);
             }
         }
-        n = n.saturating_add(q.treasures).saturating_add(q.foods).saturating_add(q.clues).saturating_add(q.bloods);
-        n = n.saturating_add(u32::from(q.incubator > 0));
+        n = n.saturating_add(crate::engine::values::artifact_tokens(g, q.id));
     }
     n
 }

@@ -823,8 +823,9 @@ static SORIN_ABS: [WalkerAb; 3] = [
 /// p's permanents: the battlefield's, the lands and the Treasure / Clue / Food / Blood tokens
 fn permanents(g: &Game, p: PlayerId) -> u32 {
     let pl = g.player(p);
-    let perms = pl.perms.iter().filter(|&&m| live(g, m)).count() as u32;
-    perms + pl.lands.len() as u32 + pl.treasures + pl.clues + pl.foods + pl.bloods
+    let lands = pl.lands.iter().filter(|l| !pl.perms.contains(l)); // (an animated land is in both lists)
+    let perms = pl.perms.iter().chain(lands).filter(|&&m| live(g, m)).count() as u32;
+    perms + crate::engine::values::artifact_tokens(g, p)
 }
 
 /// ascend: the city's blessing once you control ten permanents (kept on the Prophet)

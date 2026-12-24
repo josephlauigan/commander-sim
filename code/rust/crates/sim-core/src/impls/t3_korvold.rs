@@ -176,7 +176,7 @@ fn spare_artifacts(g: &Game, q: PlayerId, keep: Option<PermId>) -> u32 {
         .iter()
         .filter(|&&m| Some(m) != keep && live(g, m) && is_artifact(g, m) && !g.perm(m).is_cmd && pval(g, m) < 2.5)
         .count() as u32;
-    pl.treasures + pl.clues + pl.foods + perms
+    pl.treasures + pl.clues + pl.foods + pl.bloods + perms
 }
 
 /// a symmetric "each player loses / discards / sacrifices" spell or trigger: what player q gives up, in cards' worth

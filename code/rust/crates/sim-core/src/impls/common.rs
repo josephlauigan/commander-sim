@@ -582,12 +582,14 @@ fn draw1_etb(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
 
 // ---- the Auras' bonuses
 fn glitters(g: &Game, p: PlayerId, _a: PermId, _m: PermId) -> (i32, i32) {
-    let k = g
-        .player(p)
-        .perms
-        .iter()
-        .filter(|&&x| crate::engine::values::ptypes(g, x).has(Types::union(Types::ARTIFACT, Types::ENCHANTMENT)))
-        .count() as i32;
+    // "for each artifact and/or enchantment you control": each once, enchantment lands and the artifact tokens too
+    let pl = g.player(p);
+    let both = Types::union(Types::ARTIFACT, Types::ENCHANTMENT);
+    let lands = pl.lands.iter().filter(|l| !pl.perms.contains(l));
+    let here = pl.perms.iter().chain(lands).filter(|&&x| {
+        g.perm(x).on_bf && !g.perm(x).phased && crate::engine::values::ptypes(g, x).has(both)
+    });
+    let k = here.count() as i32 + crate::engine::values::artifact_tokens(g, p) as i32;
     (k, k)
 }
 
@@ -4028,6 +4030,12 @@ fn magus(_g: &Game, _src: Src) -> bool {
     true
 }
 
+/// Mycosynth Lattice: "All permanents are artifacts in addition to their other types" (`chars::card_types`). The lock it
+/// makes with Karn is `t5::karn_lattice`
+fn lattice(_g: &Game, _src: Src) -> bool {
+    true
+}
+
 /// cardimpl.blood_moon: a Blood Moon effect is on (`bool(list(hooked(g, 'blood_moon')))`)
 pub fn blood_moon(g: &Game) -> bool {
     !hooked(g, Event::BloodMoon).is_empty()
@@ -4073,12 +4081,7 @@ fn saga_construct(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         g.perm_mut(l).tapped = false;
         return Ok(());
     }
-    let arts = g
-        .player(p)
-        .perms
-        .iter()
-        .filter(|&&m| !g.perm(m).phased && (card_is(g, m, Types::ARTIFACT) || g.perm(m).data.truthy(DataKey::Artifact)))
-        .count() as i64;
+    let arts = construct_arts(g, p);
     let avail = total_mana(g, p, false) as i64;
     let need = g
         .player(p)
@@ -4348,6 +4351,7 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     r.card(db, "Solitude")?.etb = Some(solitude);
     r.card(db, "Magus of the Moon")?.blood_moon = Some(magus);
+    r.card(db, "Mycosynth Lattice")?.all_artifacts = Some(lattice);
     r.card(db, "Ajani's Chosen")?.etb = Some(ajani_chosen);
     r.card(db, "Urza's Saga")?.land_etb = Some(saga_etb);
     r.card(db, "Static Net")?.etb = Some(static_net);

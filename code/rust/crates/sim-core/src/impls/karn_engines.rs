@@ -969,7 +969,7 @@ pub(crate) fn skull_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res
 
 // ================================================================== Liquimetal Torque
 /// {T}: target nonland permanent becomes an artifact in addition to its other types until end of turn (the mark is
-/// `DataKey::Artifact` holding the turn: `t5::is_artifact` reads it). The AI uses it in one case where it measurably
+/// `DataKey::Artifact` holding the turn: `values::is_artifact_perm` reads it). The AI uses it in one case where it measurably
 /// pays for the Torque's {C}: before combat, Karn, Legacy Reforged (power and toughness equal to the greatest mana value
 /// among your artifacts) is ready to attack, and a nonartifact permanent of ours with a mana value 2 or more above that
 /// (Ugin, the Spirit Dragon; Karn Liberated) becomes an artifact, making Karn that much bigger for the attack. Otherwise
@@ -983,7 +983,7 @@ fn torque_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
             .perms
             .iter()
             .copied()
-            .filter(|&m| live(g, m) && !crate::impls::t5::is_artifact(g, m))
+            .filter(|&m| live(g, m) && !crate::engine::values::is_artifact_perm(g, m))
             .collect::<Vec<_>>(),
         |m| pval(g, m),
     );
@@ -1001,7 +1001,7 @@ fn torque_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
             .perms
             .iter()
             .copied()
-            .filter(|&m| live(g, m) && !crate::impls::t5::is_artifact(g, m))
+            .filter(|&m| live(g, m) && !crate::engine::values::is_artifact_perm(g, m))
             .filter_map(|m| g.perm(m).cd.map(|c| (m, g.db.get(c).cmc as i32)))
             .max_by_key(|x| x.1);
         if let Some((m, mv)) = best

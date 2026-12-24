@@ -74,10 +74,6 @@ fn is_equipment_card(g: &Game, c: CardId) -> bool {
     g.db.get(c).has_subtype("equipment")
 }
 
-fn is_artifact(g: &Game, m: PermId) -> bool {
-    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
-}
-
 /// the Equipment attached to m (all of its controller's)
 pub fn equipment_on(g: &Game, m: PermId) -> Vec<PermId> {
     g.player(owner(g, m))
@@ -1143,7 +1139,7 @@ pub fn cmd_stays_in_hand(g: &Game, owner: PlayerId) -> bool {
 /// with metalcraft (counting the piece about to be cast), Ardenn on the battlefield (re-attaches every combat) and
 /// Kor Outfitter in hand (attaches on entering) make equips free.
 fn equip_engine(g: &Game, p: PlayerId) -> (bool, u32) {
-    let artifacts = g.player(p).perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count();
+    let artifacts = crate::engine::values::artifact_count(g, p);
     let puresteel = creature_named(g, p, "Puresteel Paladin").is_some() && artifacts + 1 >= 3;
     let ardenn = creature_named(g, p, "Ardenn, Intrepid Archaeologist").is_some();
     let outfitter = in_hand(g, p, "Kor Outfitter");

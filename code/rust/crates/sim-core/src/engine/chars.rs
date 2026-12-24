@@ -22,7 +22,9 @@
 use crate::cards::{Colors, Types};
 use crate::dsl::model::Ability;
 use crate::dsl::{self, DslCtx};
+use crate::engine::hooks::hooked;
 use crate::engine::values::{card_tag, equipped, has, norn_vs};
+use crate::hooks::Event;
 use crate::ids::{PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
 use crate::sym::Sym;
@@ -120,7 +122,13 @@ pub fn is_creature(g: &Game, m: PermId) -> bool {
 pub fn card_types(g: &Game, m: PermId) -> Types {
     let x = g.perm(m);
     let mut also = x.exc.add_types;
-    if x.cd.is_none() && x.ttypes.contains(&"artifact") || crate::impls::t5::is_artifact(g, m) {
+    // made an artifact: a token made as one (a Construct, a Thopter), Liquimetal Torque's mark (until the end of the turn
+    // it was put on), or Mycosynth Lattice's "all permanents are artifacts"
+    let marked = match x.data.get(DataKey::Artifact) {
+        Some(Val::Stamp(st)) => *st == g.turn_stamp(),
+        _ => x.data.truthy(DataKey::Artifact),
+    };
+    if marked || x.cd.is_none() && x.ttypes.contains(&"artifact") || !hooked(g, Event::AllArtifacts).is_empty() {
         also = Types::union(also, Types::ARTIFACT);
     }
     if x.cd.is_none() && x.ttypes.contains(&"enchantment") {

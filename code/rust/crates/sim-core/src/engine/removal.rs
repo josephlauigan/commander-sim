@@ -21,14 +21,23 @@ fn dmg_amount(kind: &str, prefix: &str) -> Option<i32> {
 
 /// the opposing permanents p may target with removal of this kind (`tgt`: which permanent types). Python's
 /// `legal_targets`.
+/// q's lands that a removal of target kind `tgt` reaches beside q's permanents: the lands that are artifacts (an artifact
+/// land, every land under Mycosynth Lattice) for a kind that takes an artifact, and, for a "blue permanent" (Red
+/// Elemental Blast), any land: it may have been made blue
+pub fn reached_lands<'a>(g: &'a Game, q: PlayerId, tgt: &'a str, alsoart: bool) -> impl Iterator<Item = PermId> + 'a {
+    let pl = g.player(q);
+    let art = alsoart || matches!(tgt, "a" | "ae" | "ac" | "cap" | "fa" | "fae");
+    let lands = pl.lands.iter().copied().filter(|l| !pl.perms.contains(l));
+    lands.filter(move |&l| tgt == "blue" || (art && is_artifact_perm(g, l)))
+}
+
 pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, spell: Option<CardId>) -> Vec<PermId> {
     let mut res = vec![];
     let st = spell.map(|s| g.db.get(s));
     let stag = |t: Tag| st.is_some_and(|s| s.tag(t));
     for q in g.opps(p) {
-        // "blue permanent" (Red Elemental Blast): a land may have been made blue
         let pl = g.player(q);
-        for &m in pl.perms.iter().chain(pl.lands.iter().filter(|_| tgt == "blue")) {
+        for m in pl.perms.iter().copied().chain(reached_lands(g, q, tgt, stag(Tag::Alsoart))) {
             if untargetable(g, m) {
                 continue;
             }

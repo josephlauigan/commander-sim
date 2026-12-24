@@ -46,7 +46,7 @@ fn ability(utility: f64, label: &str, src: PermId, f: crate::hooks::AbilityFn, a
 
 /// an artifact permanent (a token made as an artifact creature has "artifact" among its types)
 pub fn is_art(g: &Game, m: PermId) -> bool {
-    ptypes(g, m).has(Types::ARTIFACT) || g.perm(m).ttypes.contains(&"artifact")
+    ptypes(g, m).has(Types::ARTIFACT)
 }
 
 /// every live nonland permanent, with its controller (lands are listed apart, in `Player::lands`)

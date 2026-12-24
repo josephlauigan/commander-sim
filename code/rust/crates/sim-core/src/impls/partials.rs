@@ -856,7 +856,7 @@ fn pia_arts(g: &Game, p: PlayerId) -> Vec<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            (x.token && x.ttypes.contains(&"artifact")) || (of_type(g, m, Types::ARTIFACT) && pval(g, m) < 2.0)
+            of_type(g, m, Types::ARTIFACT) && (x.token || pval(g, m) < 2.0)
         })
         .collect()
 }
@@ -2976,7 +2976,7 @@ fn sai_thopters(g: &Game, p: PlayerId) -> Vec<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            x.token && (x.ttypes.contains(&"thopter") || x.ttypes.contains(&"artifact"))
+            x.token && (x.ttypes.contains(&"thopter") || of_type(g, m, Types::ARTIFACT))
         })
         .collect()
 }
@@ -3462,7 +3462,7 @@ fn whirler(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId) -> 
             let x = g.perm(m);
             !x.tapped
                 && !atk.contains(&m)
-                && ((x.token && x.ttypes.contains(&"artifact")) || of_type(g, m, Types::ARTIFACT))
+                && of_type(g, m, Types::ARTIFACT)
         })
         .collect();
     if arts.len() < 2 {

@@ -98,8 +98,7 @@ fn card_has(g: &Game, m: PermId, t: Types) -> bool {
 
 /// a permanent that is an artifact (a card's type, or an artifact token)
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    card_has(g, m, Types::ARTIFACT) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
+    card_has(g, m, Types::ARTIFACT)
 }
 
 /// p's live creatures

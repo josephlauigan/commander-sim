@@ -4704,7 +4704,7 @@ fn latulla_hit(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, _dm
         .perms
         .iter()
         .copied()
-        .filter(|&m| !g.perm(m).phased && super::t5::is_artifact(g, m) && !crate::engine::values::untargetable(g, m))
+        .filter(|&m| !g.perm(m).phased && crate::engine::values::is_artifact_perm(g, m) && !crate::engine::values::untargetable(g, m))
         .collect();
     let Some(t) = first_max(&arts, |m| crate::engine::values::pval(g, m)) else { return Ok(()) };
     if trigger_window(g, o, Some(src), "destroy an artifact", None)? {

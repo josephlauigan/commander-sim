@@ -10,7 +10,10 @@ use crate::cards::Types;
 use crate::control::{Answer, Request};
 use crate::dsl::model::{Effect, Num, To};
 use crate::engine::repl;
-use crate::engine::values::{etgh, protected_from, untargetable, untargetable_by_its_controller};
+use crate::engine::values::{
+    etgh, is_artifact_perm, no_sac, protected_from, untargetable, untargetable_by_its_controller,
+};
+use crate::hooks::{Call, Event, Sacrificed};
 use crate::engine::zones::{self, Zone};
 use crate::engine::{self};
 use crate::flow::{Probe, Res, Stop};
@@ -814,34 +817,65 @@ pub fn fill(g: &mut Game, p: PlayerId, kind: &str) -> Res {
     Ok(())
 }
 
-/// An additional cost: sacrifice an artifact or creature (a Treasure counts). False if p has none.
+/// An additional cost: sacrifice an artifact or creature (an artifact land and every artifact token count). False if p
+/// has none.
 pub fn sac_artifact_or_creature(g: &mut Game, p: PlayerId, what: &str) -> Res<bool> {
-    let cands: Vec<PermId> = g
-        .player(p)
+    let pl = g.player(p);
+    let lands = pl.lands.iter().filter(|l| !pl.perms.contains(l));
+    let cands: Vec<PermId> = pl
         .perms
         .iter()
+        .chain(lands)
         .copied()
-        .filter(|&m| {
-            let x = g.perm(m);
-            (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)) && !x.phased
-        })
+        .filter(|&m| (g.is_creature(m) || is_artifact_perm(g, m)) && !g.perm(m).phased && !no_sac(g, m))
         .collect();
     let mut labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
-    if g.player(p).treasures > 0 {
-        labels.push("a Treasure token".into());
-    }
+    let held = [pl.treasures > 0, pl.clues > 0, pl.foods > 0, pl.bloods > 0, pl.incubator > 0];
+    let tokens: Vec<&str> =
+        ["Treasure", "Clue", "Food", "Blood", "Incubator"].into_iter().zip(held).filter(|x| x.1).map(|x| x.0).collect();
+    labels.extend(tokens.iter().map(|t| format!("a {t} token")));
     if labels.is_empty() {
         return Ok(false);
     }
     let k = choose_one(g, p, "choose", &format!("{what}: sacrifice an artifact or creature"), &labels)?;
-    if k == cands.len() {
-        crate::impls::model_gaps_a4::sac_treasure(g, p)?; // fires the Sacrifice event (Mirkwood Bats, Marionette Apprentice)
-        let name = g.player(p).name;
-        crate::glog!(g, "  {} sacrifices a Treasure", name);
+    let Some(&m) = cands.get(k) else {
+        sac_artifact_token(g, p, tokens[k - cands.len()])?;
+        return Ok(true);
+    };
+    if g.player(p).perms.contains(&m) {
+        zones::die(g, m, "sac")?;
     } else {
-        zones::die(g, cands[k], "sac")?;
+        // an artifact land
+        let cd = g.perm(m).card();
+        crate::engine::turn::remove_land(g, p, m, Some(Zone::Gy));
+        if !g.hooks.is_empty() {
+            let what = Call::Sacrifice { p, what: Sacrificed::Card(cd) };
+            crate::engine::hooks::fire_trigger_for_land(g, m, Event::Sacrifice, what)?;
+        }
     }
     Ok(true)
+}
+
+/// p sacrifices one artifact token of `kind` that they have (the engine keeps them as numbers)
+fn sac_artifact_token(g: &mut Game, p: PlayerId, kind: &'static str) -> Res {
+    let name = g.player(p).name;
+    crate::glog!(g, "  {} sacrifices a {kind} token", name);
+    if kind == "Treasure" {
+        crate::impls::model_gaps_a4::sac_treasure(g, p)?; // fires the Sacrifice event (Mirkwood Bats, Marionette Apprentice)
+        return Ok(());
+    }
+    let pl = g.player_mut(p);
+    match kind {
+        "Clue" => pl.clues -= 1,
+        "Food" => pl.foods -= 1,
+        "Blood" => pl.bloods -= 1,
+        _ => pl.incubator = 0,
+    }
+    if !g.hooks.is_empty() {
+        let what = Call::Sacrifice { p, what: Sacrificed::Token(kind) };
+        crate::engine::hooks::fire_trigger(g, Event::Sacrifice, what)?;
+    }
+    Ok(())
 }
 
 /// p picks a target opponent (Archon of Cruelty).

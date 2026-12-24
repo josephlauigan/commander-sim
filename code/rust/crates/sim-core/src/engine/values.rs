@@ -136,9 +136,14 @@ pub fn artifact_perms(g: &Game, p: PlayerId) -> impl Iterator<Item = PermId> + '
 /// permanents (cards, tokens, artifact lands, Liquimetal Torque's marks) and the tokens the engine keeps as numbers on
 /// the player (Treasure, Food, Clue, Blood, and the one Incubator)
 pub fn artifact_count(g: &Game, p: PlayerId) -> u32 {
+    (artifact_perms(g, p).count() as u32).saturating_add(artifact_tokens(g, p))
+}
+
+/// the artifact tokens p has that the engine keeps as numbers: Treasure, Food, Clue, Blood, and the one Incubator
+pub fn artifact_tokens(g: &Game, p: PlayerId) -> u32 {
     let pl = g.player(p);
     let tokens = [pl.treasures, pl.foods, pl.clues, pl.bloods, u32::from(pl.incubator > 0)];
-    tokens.iter().fold(artifact_perms(g, p).count() as u32, |n, &t| n.saturating_add(t))
+    tokens.iter().fold(0, |n, &t| n.saturating_add(t))
 }
 
 pub fn card_name(g: &Game, m: PermId) -> Option<&str> {

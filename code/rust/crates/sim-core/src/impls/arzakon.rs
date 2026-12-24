@@ -44,7 +44,9 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::castable;
 use crate::engine::mana::{Shape, Source, Unit, cost_of, mana_units, plan_pay, ritual_net, total_mana};
 use crate::engine::pool::Kind;
-use crate::engine::values::{epow, etgh, hand_count, has, indestructible, is_artifact_perm, pval};
+use crate::engine::values::{
+    artifact_count, artifact_perms, epow, etgh, hand_count, has, indestructible, pval,
+};
 use crate::engine::zones::enter_token_copy;
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -203,11 +205,13 @@ fn lotus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     match after {
         a if a >= 2 => {
             let pl = g.player(p);
-            let artifacts = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact_perm(g, m)).count();
+            let artifacts = artifact_count(g, p);
             let named = |n: &str| pl.perms.iter().any(|&m| live(g, m) && &*g.perm(m).name == n);
             // Mox Opal's metalcraft needs three artifacts: with Opal and one other, the Lotus is the third
             let opal = named("Mox Opal") && artifacts == 2;
-            let tinker = pl.hand.iter().any(|&c| &*g.db.get(c).name == "Tinker") && artifacts == 0;
+            // (Tinker needs a permanent to sacrifice)
+            let tinker =
+                pl.hand.iter().any(|&c| &*g.db.get(c).name == "Tinker") && artifact_perms(g, p).next().is_none();
             Some(3.6 + if opal { 1.0 } else { 0.0 } + if tinker { 1.0 } else { 0.0 })
         }
         1 => Some(1.5),

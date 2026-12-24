@@ -20,7 +20,9 @@ use crate::engine::repl;
 use crate::engine::stack::cast_window;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
-use crate::engine::values::{colors_of, epow, etgh, has_type, protected_from, pval, untargetable};
+use crate::engine::values::{
+    artifact_perms, artifact_tokens, colors_of, epow, etgh, has_type, protected_from, pval, untargetable,
+};
 use crate::engine::zones::{
     Enter, Tokens, die, draw, enter, enter_token_copy, exile_perm, land_ramp, leave, make_artifact_tokens, make_tokens,
     max_by, min_by, searchable,
@@ -1126,18 +1128,14 @@ fn whir_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// --- t6-ai: the untapped artifacts Whir of Invention's improvise taps: every untapped artifact that is not a mana rock
 /// (a rock is tapped for mana instead) and every artifact token. Each pays for {1} of X.
 pub fn improvise_arts(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| {
-            let y = g.perm(m);
-            !y.tapped
-                && !y.phased
-                && ((card_is(g, m, Types::ARTIFACT) && !y.cd.is_some_and(|c| g.db.get(c).tag(Tag::Rock)))
-                    || (y.token && y.ttypes.contains(&"artifact")))
-        })
+    artifact_perms(g, p)
+        .filter(|&m| !g.perm(m).tapped && !g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Rock)))
         .collect()
+}
+
+/// the artifact tokens that can improvise and that no payment uses (a Treasure may be spent for mana instead)
+pub fn improvise_tokens(g: &Game, p: PlayerId) -> u32 {
+    artifact_tokens(g, p).saturating_sub(g.player(p).treasures)
 }
 
 /// X = spare mana (improvise: untapped artifacts help pay); the best artifact with mana value X or less. The line
@@ -1148,7 +1146,8 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     for &m in &arts {
         g.perm_mut(m).tapped = true;
     }
-    x += arts.len() as i32;
+    // the tokens too; a Treasure the mana payment did not sacrifice is untapped
+    x += arts.len() as i32 + artifact_tokens(g, p) as i32;
     let cs: Vec<CardId> = searchable(g, p)
         .into_iter()
         .filter(|&y| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x)

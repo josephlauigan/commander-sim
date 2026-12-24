@@ -63,7 +63,7 @@ use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, QUIET, Ready};
 use crate::impls::partials::at_once;
-use crate::impls::t5::is_artifact;
+use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::state::{Ctx, DataKey, Game, Perm, PermData, Step, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;

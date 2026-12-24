@@ -286,11 +286,8 @@ pub(super) fn cast_blocked(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> 
         return Some(format!("{name} has no creature card to return."));
     }
     if name == "Deadly Dispute"
-        && g.player(p).treasures == 0
-        && !g.player(p).perms.iter().any(|&m| {
-            let x = g.perm(m);
-            (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)) && !x.phased
-        })
+        && crate::engine::values::artifact_count(g, p) == 0
+        && !g.player(p).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased)
     {
         return Some("Deadly Dispute needs an artifact or creature to sacrifice as you cast it.".into());
     }
@@ -343,7 +340,8 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
     let pips = d.colors;
     let mut out = vec![];
     for q in g.players.iter().filter(|q| q.alive) {
-        for &m in &q.perms {
+        let lands = engine::removal::reached_lands(g, q.id, tgt, t.has(Tag::Alsoart));
+        for m in q.perms.iter().copied().chain(lands) {
             let x = g.perm(m);
             if x.phased || !tgt_ok(g, tgt, m) {
                 continue;

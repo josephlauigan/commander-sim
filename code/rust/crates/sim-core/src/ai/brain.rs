@@ -876,10 +876,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         if !free && !alt && !can_pay_spell(g, p, c, rg + extra, &rp, t.has(Tag::Convoke)) {
             continue;
         }
-        if t.has(Tag::Needart3)
-            && g.player(p).perms.iter().filter(|&&m| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)).count()
-                < 3
-        {
+        if t.has(Tag::Needart3) && crate::engine::values::artifact_count(g, p) < 3 {
             continue;
         }
         let (rk, tgt, mv4) = rem_spec(g, c);

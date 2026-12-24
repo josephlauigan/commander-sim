@@ -3,7 +3,7 @@
 //! card's doc comment says how it is modeled and what is left out; what needs the shared engine is in
 //! rust/agents/engine-needs-godo.md). Helm of the Host itself is already modeled (`t3::helm`, `combat_start`).
 
-use super::t5::is_artifact;
+use crate::engine::values::{artifact_perms, is_artifact_perm as is_artifact};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::mana::{can_pay, pay};
@@ -748,7 +748,8 @@ fn extra_turn_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let fortune = crate::engine::mana::cost_of(g, p, c);
     let now = crate::engine::mana::total_mana(g, p, false).saturating_sub(fortune.0 + fortune.1.len() as u32);
     let tapped = pl.lands.iter().filter(|&&l| g.perm(l).tapped).count() as u32
-        + pl.perms.iter().filter(|&&m| live(g, m) && g.perm(m).tapped && is_artifact(g, m)).count() as u32;
+        // (an artifact land is already among the tapped lands)
+        + artifact_perms(g, p).filter(|&m| g.perm(m).tapped && !pl.lands.contains(&m)).count() as u32;
     let all = crate::engine::mana::total_mana(g, p, false) + tapped;
     let equip = on_bf_named(g, p, "Helm of the Host")
         || on_bf_named(g, p, "Hammer of Nazahn")

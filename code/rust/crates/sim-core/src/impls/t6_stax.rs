@@ -10,7 +10,7 @@
 //! - Orim's Chant also sets `stax_no_attack` when kicked (`attack_lock`).
 //! - Angel's Grace: the turn flag `grace_active`.
 
-use super::t5::is_artifact;
+use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::cards::CardDb;
 use crate::engine::cast::{casts_this_turn, lock_this_turn};
 use crate::engine::life::{gain, lose_life};

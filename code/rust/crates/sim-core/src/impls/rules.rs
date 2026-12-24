@@ -23,7 +23,7 @@ use crate::engine::removal::apply_removal;
 use crate::engine::stack::cast_window;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{colors_of, epow, equipped, etgh, has_type, pval, shielded, threat};
+use crate::engine::values::{artifact_perms, colors_of, epow, equipped, etgh, has_type, pval, shielded, threat};
 use crate::engine::zones::{
     Enter, Tokens, Zone, add_treasure, die, discard_cards, draw, enter, exile_perm, leave, make_tokens, max_by, min_by,
     searchable, to_zone_card,
@@ -1354,13 +1354,16 @@ pub const NISSA_ULT: WalkerAb =
 /// Tezzeret the Seeker -5: your artifacts become 5/5 creatures (Python sets `p.tezz_turn`, which nothing reads, so
 /// they stay creatures)
 fn tezz_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    for m in g.player(p).perms.clone() {
-        if card_is(g, m, Types::ARTIFACT) {
-            let x = g.perm_mut(m);
-            x.data.set(DataKey::Anim, Val::Bool(true));
-            (x.pow, x.tgh) = (5, 5);
-            x.sick = false;
+    for mut m in artifact_perms(g, p).collect::<Vec<_>>() {
+        if !g.player(p).perms.contains(&m) {
+            // an artifact land: a creature stands in for it, as for any land that becomes one (`lands::animate`)
+            m = crate::impls::lands::animate(g, p, m, 5, 5, &[], false);
+            g.perm_mut(m).ttypes.push("artifact");
         }
+        let x = g.perm_mut(m);
+        x.data.set(DataKey::Anim, Val::Bool(true));
+        (x.pow, x.tgh) = (5, 5);
+        x.sick = false;
     }
     Ok(())
 }
@@ -1370,7 +1373,7 @@ pub const TEZZ_ULT: WalkerAb = WalkerAb {
     delta: -5,
     label: "artifacts become 5/5",
     val: |g, p, src| {
-        let n = g.player(p).perms.iter().filter(|&&m| card_is(g, m, Types::ARTIFACT) && !g.is_creature(m)).count();
+        let n = artifact_perms(g, p).filter(|&m| !g.is_creature(m)).count();
         (g.perm(src).loyalty.unwrap_or(0) >= 5).then(|| 1.5 * n as f64)
     },
     eff: tezz_ult,

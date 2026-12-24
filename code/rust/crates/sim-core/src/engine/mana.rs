@@ -10,7 +10,7 @@ use crate::cards::Colors;
 use crate::engine::hooks;
 use crate::engine::life::lose_life;
 use crate::engine::pool::{Keep, Key, Kind, Restr, Rider};
-use crate::engine::values::has;
+use crate::engine::values::{has, is_artifact_perm};
 use crate::flow::Res;
 use crate::hooks::{Call, Event};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -281,9 +281,11 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     let moon = hooked && cardcode::blood_moon(g);
     let dryad = hooked && cardcode::dryad_colors(g, p);
     let granted = granted_cols(g); // Urborg / Yavimaya
+    // Collector Ouphe: no mana ability of an artifact works, an artifact land's (Mycosynth Lattice: every land's) either
+    let no_art_mana = hooked && hooks::total_count(g, Event::NoArtifactMana, p) != 0;
     for &l in &pl.lands {
         let land = g.perm(l);
-        if land.tapped {
+        if land.tapped || (no_art_mana && is_artifact_perm(g, l)) {
             continue;
         }
         if crate::engine::combat::tap_sick(g, l) {
@@ -377,10 +379,9 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         u.extend(with_exigent_grant(g, p, l, Some(own), hooked, manual));
     }
     let rite = has(g, p, Tag::Rite);
-    let no_art_mana = hooked && hooks::total_count(g, Event::NoArtifactMana, p) != 0;
     for &m in &pl.perms {
         let x = g.perm(m);
-        if x.tapped || x.phased {
+        if x.tapped || x.phased || (no_art_mana && is_artifact_perm(g, m)) {
             continue;
         }
         if !g.auras.is_empty() && cardcode::locked(g, m, "noact") {
@@ -408,9 +409,6 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             continue;
         }
         if let Some(rock) = t.str(Tag::Rock) {
-            if no_art_mana && d.types.has(crate::cards::Types::ARTIFACT) {
-                continue;
-            }
             if !restr_ok_for(g, p, pay_for, d.mana_restr) && !(manual && d.mana_restr == Restr::CreatureSpell) {
                 continue; // Powerstone, The Mightstone and Weakstone: not for nonartifact spells; Herd Heirloom: creature spells
             }

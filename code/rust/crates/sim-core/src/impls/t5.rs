@@ -15,7 +15,7 @@ use crate::engine::repl;
 use crate::engine::stack::may_target_window;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor, tutor_to_top};
-use crate::engine::values::{epow, etgh, has_type, pval, threat, untargetable};
+use crate::engine::values::{artifact_perms, epow, etgh, has_type, is_artifact_perm as is_artifact, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, enter, enter_token_copy, make_tokens, max_by, mill, minus_counter,
     searchable,
@@ -50,17 +50,6 @@ fn is_art_card(g: &Game, c: CardId) -> bool {
 /// an activated ability of src for the AI's option list
 fn ability(utility: f64, label: String, src: PermId, f: crate::hooks::AbilityFn, arg: i64) -> Opt {
     Opt { utility, label, act: Some(Action::Ability { src, f, arg }) }
-}
-
-/// t5.is_artifact: an artifact card, or a token made as an artifact (a Construct, a Thopter)
-pub fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    x.cd.is_some_and(|c| is_art_card(g, c) && !x.data.truthy(DataKey::Facedown))
-        || match x.data.get(DataKey::Artifact) {
-            // Liquimetal Torque: an artifact until the end of the turn it was marked on
-            Some(Val::Stamp(st)) => *st == g.turn_stamp(),
-            _ => x.data.truthy(DataKey::Artifact),
-        }
 }
 
 /// the top n cards of p's library, top first (Python's `[p.library.pop() for _ in range(min(n, len))]`)
@@ -242,7 +231,7 @@ fn tezz_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 
 /// +1: untap two artifacts
 pub(crate) fn tezz_untap(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| is_artifact(g, m) && g.perm(m).tapped).take(2).collect()
+    artifact_perms(g, p).filter(|&m| g.perm(m).tapped).take(2).collect()
 }
 
 fn tezz_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {

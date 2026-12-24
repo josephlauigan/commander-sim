@@ -4,7 +4,7 @@
 
 use super::common::{WalkerAb, walker};
 use super::partials::{at_once, best_opp_creature, best_opp_nonland, eot_kw, first_max, on};
-use super::t5::is_artifact;
+use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{cast_card, castable};
