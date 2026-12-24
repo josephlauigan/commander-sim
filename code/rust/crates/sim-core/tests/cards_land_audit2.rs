@@ -1,7 +1,7 @@
 //! land-audit2: nonbasic lands that made more mana than their Oracle text allows (filter lands, {1},{T} lands, Spire of
 //! Industry, Exotic Orchard, Cavern of Souls, Hall of the Bandit Lord, Spectator Seating, Sulfur Falls, Fabled Passage).
 
-use sim_core::engine::mana::{self, Source, land_colors_now, mana_units};
+use sim_core::engine::mana::{Source, land_colors_now, mana_units};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::Game;
 use sim_core::tag::Tag;

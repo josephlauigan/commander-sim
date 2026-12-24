@@ -5,7 +5,7 @@
 
 use sim_core::ai::act::perform;
 use sim_core::cardcode;
-use sim_core::engine::{mana, zones};
+use sim_core::engine::zones;
 use sim_core::hooks::Opt;
 use sim_core::ids::{CardId, PlayerId};
 use sim_core::impls::{combos, lands as il};

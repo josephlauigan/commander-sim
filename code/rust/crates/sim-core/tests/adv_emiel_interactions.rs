@@ -10,7 +10,7 @@
 
 mod play_common;
 use play_common::*;
-use sim_core::engine::{mana, stack, zones};
+use sim_core::engine::{stack, zones};
 use sim_core::ids::CardId;
 use sim_core::state::{Ctx, Step};
 use sim_core::testkit::parts;
