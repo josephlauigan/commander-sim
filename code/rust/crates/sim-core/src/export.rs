@@ -53,6 +53,9 @@ pub struct RawCard {
     pub derived: Derived,
     /// the colours of its Phyrexian mana symbols ("B" for {B/P})
     pub phyrexian: String,
+    /// colours the card has that its cost doesn't show (a colour indicator; older exports have no field)
+    #[serde(default)]
+    pub indicator: String,
     /// its hybrid symbols in cost order ("GW" for {G/W}, "W2" for {2/W}); `pips` hold the first colour of each, the colour
     /// of a {2/W} (older exports have no field)
     #[serde(default)]

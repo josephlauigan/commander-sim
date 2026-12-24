@@ -24684,7 +24684,7 @@
           "what": {
            "sel": "all",
            "filter": {
-            "type": "artifact"
+            "type": "ae"
            }
           }
          }
@@ -39975,8 +39975,7 @@
    "pips": "",
    "tags": {
     "c": "G",
-    "pow": "1",
-    "t": true
+    "pow": "1"
    },
    "pow": 1,
    "tgh": 1,
@@ -40011,7 +40010,8 @@
    ],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "indicator": "G"
   },
   {
    "name": "Dryad of the Ilysian Grove",
@@ -100954,7 +100954,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "indicator": "U"
   },
   {
    "name": "Pact of the Serpent",
@@ -107416,7 +107417,8 @@
     "hand_options",
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "indicator": "B"
   },
   {
    "name": "Professional Face-Breaker",
@@ -114068,7 +114070,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "indicator": "W"
   },
   {
    "name": "Retether",
@@ -116170,7 +116173,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "indicator": "R"
   },
   {
    "name": "Rogue's Gloves",
@@ -128026,7 +128030,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "indicator": "B"
   },
   {
    "name": "Slayers' Stronghold",
@@ -132264,7 +132269,8 @@
    "python_hooks": [
     "hand_options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "indicator": "B"
   },
   {
    "name": "Splatter Technique",
@@ -148992,7 +148998,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "indicator": "BGRUW"
   },
   {
    "name": "Transmute Artifact",
@@ -159979,7 +159986,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "indicator": "W"
   },
   {
    "name": "Weathered Wayfarer",

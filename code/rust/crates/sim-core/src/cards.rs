@@ -383,7 +383,9 @@ impl CardDef {
             } else if r.kws.iter().any(|k| k == "devoid") {
                 Colors::NONE // devoid (CR 702.114a): colourless in every zone, whatever the cost shows (identity is unchanged)
             } else {
-                Colors::from_letters(&r.pips).union(Colors::from_letters(&r.hybrid.concat()))
+                Colors::from_letters(&r.pips)
+                    .union(Colors::from_letters(&r.hybrid.concat()))
+                    .union(Colors::from_letters(&r.indicator)) // a colour indicator (CR 204): Dryad Arbor is green
             },
             identity: r.identity.as_deref().map(Colors::from_letters),
             counters_mult: repl::counters_mult_of(&abilities),
@@ -448,6 +450,7 @@ pub fn engine_made() -> Vec<RawCard> {
             perm: false,
         },
         phyrexian: String::new(),
+        indicator: String::new(),
         hybrid: vec![],
         xcount: 0,
         enters_rule: None,

@@ -125,13 +125,14 @@ pub fn mana_str(s: &str) -> String {
 }
 
 // ------------------------------------------------------------------ filters and selectors
-const TYPE_WORDS: [(&str, &str); 17] = [
+const TYPE_WORDS: [(&str, &str); 18] = [
     ("nonland permanent", "nonland"),
     ("artifact, creature, or planeswalker", "acp"),
     ("artifact or creature", "ac"),
     ("creature or planeswalker", "cp"),
     ("creature or enchantment", "ce"),
     ("artifact or enchantment", "ae"),
+    ("artifacts and enchantments", "ae"),
     ("nonartifact creature", "nonartifact_creature"),
     ("noncreature", "noncreature"),
     ("creature", "creature"),

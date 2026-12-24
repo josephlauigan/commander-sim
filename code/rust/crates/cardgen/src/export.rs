@@ -189,7 +189,7 @@ pub fn card_record(cd: &Cd, cache: &Cache, hooks: Option<&Hooks>) -> J {
     let hybrid = cardinfo::hybrid(cache, cd);
     let mut events: Vec<&String> = hooks.map(|h| h.events.iter().collect()).unwrap_or_default();
     events.sort();
-    J::Obj(obj! {
+    let mut out = obj! {
         "name" => cd.name.as_str(),
         "types" => cd.types.as_str(),
         "generic" => cd.generic,
@@ -218,7 +218,17 @@ pub fn card_record(cd: &Cd, cache: &Cache, hooks: Option<&Hooks>) -> J {
         "basic" => basic,
         "python_hooks" => J::Arr(events.into_iter().map(|s| J::from(s.as_str())).collect()),
         "spell_prio" => hooks.is_some_and(|h| h.prio),
-    })
+    };
+    // a colour its cost doesn't show (a colour indicator: Dryad Arbor, Rograkh, Pact of Negation); only those cards
+    // carry the field
+    if let Some(r) = scryfall_of(cd, cache) {
+        let shown = format!("{}{}{}", cd.pips, hybrid.concat(), cardinfo::phyrexian(cache, cd));
+        let unshown: String = r.strs("colors").concat().chars().filter(|&c| !shown.contains(c)).collect();
+        if !unshown.is_empty() {
+            out.set("indicator", unshown.as_str());
+        }
+    }
+    J::Obj(out)
 }
 
 /// the colour identity in WUBRG order

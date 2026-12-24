@@ -8616,9 +8616,9 @@ status = "Full"
 note = "{T}, pay 3 life: {C} (not taken at 3 life or less; the haste rider is not modeled)"
 
 ["Dryad Arbor"]
-tags = "c=G pow=1 t"
+tags = "c=G pow=1"
 status = "Full"
-note = "a land creature with summoning sickness: it cannot tap for {G} the turn it enters, so it enters tapped (it tapped at once)"
+note = "a land creature, green by its colour indicator: it enters untapped and is summoning sick, so it cannot tap for {G} or attack the turn it enters"
 ["Dismember"]
 tags = "rem=shrink5 tgt=c"
 dsl = []

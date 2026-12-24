@@ -117,7 +117,7 @@ prot = ["hi", "phase", "indes", "blink", "boots"]
 "Patriar's Seal" = { status = "Approximate", note = "{T}: any colour (mana); {1},{T}: untap a tapped legendary creature of yours whose {T} ability is worth using again now (Krenko, Kiki-Jiki, Marvin) (impls/t45_krenko.rs); it isn't used on other legends" }
 "Sting, the Glinting Dagger" = { status = "Full", note = "+1/+1 and haste, equip {2} (compiled); untaps the equipped creature at the beginning of each combat (t6_godo.rs); first strike while blocking or blocked by a Goblin or Orc (impls/t45_krenko.rs, read by the combat damage step)" }
 "Thousand-Year Elixir" = { status = "Approximate", note = "hand-written (impls/t45_krenko.rs): your creatures' compiled {T} abilities and Krenko's / Marvin's can be used summoning sick; {1},{T}: untap a creature of yours whose {T} ability is worth using again (Krenko, Kiki-Jiki, Marvin). Left out: haste for other hand-written {T} abilities, untapping anything else" }
-"Treasure Nabber" = { status = "Approximate", note = "hand-written (impls/t45_krenko.rs): an opponent taps an artifact permanent for mana: you control it (tapped) until your end step; left out: one taken on your own turn goes back that turn instead of your next" }
+"Treasure Nabber" = { status = "Full", note = "hand-written (impls/t45_krenko.rs): an opponent taps an artifact for mana (an artifact land too): you control it, still tapped, until the end of your next turn" }
 "Warren Instigator" = { status = "Full", note = "double strike (keyword); deals combat damage to an opponent: puts the most expensive Goblin creature card from your hand onto the battlefield (impls/t45_krenko.rs)" }
 
 # --- Tiers 4/5 (prosper): hand-written in impls/t45_prosper.rs
