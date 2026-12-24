@@ -432,11 +432,6 @@ add = ["tutor"]
 note = "Hand patch 2026-12-22: 'Boast: Target player searches their library for a card, then shuffles and puts that card on top' can target yourself and finds any card (tutor), repeatable each turn it attacks."
 
 [[patch]]
-name = "Pithing Needle"
-add = ["stax"]
-note = "Hand patch 2026-12-22: 'Activated abilities of sources with the chosen name can't be activated unless they're mana abilities' restricts opponents' abilities (stax)."
-
-[[patch]]
 name = "Urborg, Tomb of Yawgmoth"
 add = ["fixing"]
 note = "Hand patch 2026-12-22: 'Each land is a Swamp in addition to its other land types' makes every land tap for {B}, so a deck whose lands lack black gets black mana from them. That is colour fixing by the definition (mana of colours you need) even though it names one colour; it adds no mana beyond the land drop, so not ramp. JD ruled 2026-12-22: a written exception to 'a source of ONE colour is not fixing', because every other land keeps its own colours and gains black."
@@ -449,25 +444,9 @@ note = "Hand patch 2026-12-22: 'Spells your opponents cast that target this crea
 # --- section B
 
 [[patch]]
-name = "Darkstar Augur"
-add = ["draw"]
-remove = ["selection"]
-note = "Hand patch 2026-12-22: 'At the beginning of your upkeep, reveal the top card of your library and put that card into your hand' draws a card every turn (draw), not a filter; the life loss is the cost (convention 16)."
-
-[[patch]]
 name = "Demonic Counsel"
 remove = ["recursion"]
 note = "Hand patch 2026-12-22: both modes search the library for a card (tutor); the delirium clause only checks your graveyard's card types and returns nothing from it, so no recursion."
-
-[[patch]]
-name = "Puppeteer Clique"
-remove = ["removal"]
-note = "Hand patch 2026-12-22: 'put target creature card from an opponent's graveyard onto the battlefield under your control' takes a card from a graveyard (reanimate, kept), not an opposing permanent; the exile is the temporary reanimate's own cleanup."
-
-[[patch]]
-name = "Prowling Geistcatcher"
-remove = ["removal"]
-note = "Hand patch 2026-12-22: it exiles only creatures YOU sacrifice, and returns them when it leaves; nothing opposing is removed. The +1/+1 counter on itself (counters, kept) is a repeatable trigger on the card itself (convention 4)."
 
 [[patch]]
 name = "Vault Plunderer"
@@ -510,11 +489,6 @@ name = "S.S. Botany Bay"
 add = ["gy-hate"]
 remove = ["wipe"]
 note = "Hand patch 2026-12-22: '{T}: Each opponent exiles a card from their graveyard' exiles graveyard cards repeatedly (gy-hate); nothing is swept off the battlefield, so no wipe. Whether the exiled-creature return is reanimate is left open."
-
-[[patch]]
-name = "Epochrasite"
-remove = ["removal"]
-note = "Hand patch 2026-12-22: three +1/+1 counters on entering are a one-time bookkeeping gift (convention 4) and suspend returns the card itself; nothing opposing is removed. No role."
 
 # --- section C
 

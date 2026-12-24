@@ -1060,6 +1060,295 @@ const MASS_PUMP_SHRINK: &str = concat!(
     r"(?:^|, |— |• )(?:other )?(?:[a-z-]+ )?creatures (?:get|your opponents control get) (?:\+[0-9x]+|-0)/-(?:x|[1-9])"
 );
 
+// A creature you control dealing X damage "where X is its power" is a bite in other words (Self-Destruct).
+const BITE_X: &str = concat!(
+    r"\btarget creature you control deals x damage to (?:any other target|another target (?:creature|planeswalker|permanent))",
+    r"[^.]*?, where x is its power"
+);
+// Airbend a target that can be an opponent's: it leaves the battlefield like a bounce. Your own permanent is not removal.
+const AIRBEND: &str = concat!(
+    r"\bairbends? (?:up to (?:one|two|three|four|x|[0-9]+) |any number of )?(?:other |another )?target ",
+    r"(?:nonland )?(?:creature|permanent)s?\b(?![^.]*\byou control\b)"
+);
+// Every opponent or each player sacrificing (ruling 8): one permanent each is an edict (`removal`); two or more, a
+// variable number, "all" or "the rest" sweep (`wipe`). `mass_edict` reads the count.
+const EDICT_MASS: &str =
+    r"\b(?:each player|each opponent|each other player|each of your opponents)\b[^.]*?\bsacrifices?\b";
+// The edict itself, as the effect: "an opponent sacrifices a creature" (not the trigger "whenever an opponent sacrifices").
+const EDICT: &str = concat!(
+    r"\b(?:each opponent|target opponent|an opponent|defending player|that player|each other player|each player|",
+    r"target player) (?:also |then )?sacrifices (?:a|an|one|two|three|x) (?:[a-z-]+ )*?",
+    r"(?:creature|land|permanent|planeswalker|artifact|enchantment)s?\b"
+);
+const EDICT_TRIGGER: &str = r"\b(?:whenever|when|if) [^.,]*\bsacrifices\b";
+// Ruling 8 for one permanent each, when words stand between the players and the sacrifice.
+const EDICT_CLAUSE: &str = concat!(
+    r"\b(?:each player|each opponent|each other player|each of your opponents) (?:who|whose|that) [^.]*?",
+    r"\bsacrifices (?:a|an|one) (?:[a-z-]+ )*?(?:creature|land|permanent|planeswalker|artifact|enchantment)\b|",
+    r"\b(?:each player|each opponent|each other player|each of your opponents) [a-z]+s [^.]*?(?:\band|\bthen|,) ",
+    r"sacrifices (?:a|an|one) (?:[a-z-]+ )*?(?:creature|land|permanent|planeswalker|artifact|enchantment)\b|",
+    r"\b(?:each player|each opponent|each other player|target opponent|target player) chooses (?:a|an|one) [^.]*?",
+    r"(?:\band|, then) sacrifices it\b|",
+    r"\bfor each (?:player|opponent), choose [^.]*?(?:permanent|creature|land|artifact|enchantment)[^.]*\. ",
+    r"those players sacrifice those\b|",
+    // An Aura that taxes what it enchants (Strangling Grasp), or ends it (Parasitic Implant, Lingering Death).
+    r"\benchanted (?:creature|permanent).s controller sacrifices (?:(?:a|an|one) |it\b)|",
+    r"\benchanted creature.s controller, that player sacrifices that creature\b|",
+    r"\bchoose a creature that player controls\b[^\x22]*?\bthat player sacrifices those creatures\b"
+);
+// Damage a source would deal to any target or a target creature is prevented or moved: a shield, never removal.
+const TARGET_SHIELD: &str = concat!(
+    r"\b(?:the next time|if) [^.]*?\bwould deal (?:combat |noncombat )?damage to ",
+    r"(?:any target|(?:up to one )?(?:another )?target [^,.]*?)(?: this turn)?, (?:instead )?",
+    r"(?:prevent|that source deals that damage to|that damage is dealt to)"
+);
+// Standing prevention for you or your permanents.
+const PREVENT_YOURS: &str = concat!(
+    r"\bprevent all (?:combat |noncombat )?damage (?:that would be )?dealt to ",
+    r"(?:you\b|(?:[a-z-]+ )*?[a-z-]+ you control\b)"
+);
+// "Creatures you control ... They gain hexproof".
+const TEAM_THEN_SHIELDED: &str = concat!(
+    r"\b(?:creatures|permanents) you control\b[^.\x22]*\. (?:until end of turn, )?(?:they|those creatures) ",
+    r"(?:also )?gain\b"
+);
+// "It gains hexproof" about a creature the line targeted earlier.
+const TARGET_THEN_SHIELDED: &str = concat!(
+    r"\btarget (?:[a-z-]+ )*?creature\b(?! (?:you don.t control|an opponent controls))[^\x22]*?\. ",
+    r"(?:[^\x22]*?(?:, |\. ))?(?:it|that creature)\b[^.]*?\bgains?\b[^.]*?",
+    r"\b(?:hexproof|shroud|indestructible|protection from)\b"
+);
+const PRONOUN_SHIELDED: &str = concat!(
+    r"(?:^|, )(?:it|that creature)\b[^.]*?\bgains?\b[^.]*?\b(?:hexproof|shroud|indestructible|protection from)\b"
+);
+// A shield for whatever carries the counter.
+const COUNTERED_SHIELD: &str = concat!(
+    r"\b(?:creature|permanent)s?(?: you control)? with (?:a|an) [^.]*?\bcounters? on (?:it|them) (?:has|have) ",
+    r"[^.]*?\b(?:hexproof|shroud|indestructible)\b"
+);
+// A standing skipped step is a lock; "their next ... step" is one time.
+const STEP_SKIP: &str = concat!(
+    r"\b(?:players|each player|each opponent|your opponents) skips? (?:their|his or her) ",
+    r"(?:untap|upkeep|draw) steps?\b"
+);
+// A lock an Aura puts on one player.
+const AURA_LOCK: &str = concat!(
+    r"\benchanted (?:player|creature.s controller|permanent.s controller) can.t ",
+    r"(?:cast|attack|activate|search|draw)\b"
+);
+// "If it would die this turn, exile it instead" only changes where the dying creature goes: the damage or the shrink
+// before it is what removes (Flaying Tendrils is `wipe` only). Damage to a target keeps it (RIDER_DAMAGE): the rider is
+// then the only line read for wordings such as "deals damage equal to ... to target creature" (Combustion Technique).
+const RIDER_DAMAGE: &str =
+    r"\bdeals? [^.]*?\bdamage\b[^.]*?\btarget (?:[a-z]+ )?(?:creature|planeswalker|battle)\b(?![^.]*\byou control\b)";
+const EXILE_RIDER: &str = concat!(
+    r"^if (?:a|an|that|one or more|any) [^,]*?(?:\bthis turn would (?:die|be destroyed|be put into a graveyard)|",
+    r"\bwould (?:die|be destroyed|be put into a graveyard) this turn), (?:instead )?",
+    r"exile (?:it|that card|that creature|them)\b"
+);
+// Repeatable prevention of the damage a source would deal to you or to your permanents (Circle of Protection, Sphere).
+const PREVENTION_SHIELD: &str = concat!(
+    r"\b(?:the next time|if) [^.]*?\bwould deal (?:combat |noncombat )?damage to ",
+    r"(?:you\b[^.,]*?|[^.,]*?\byou control[^.,]*?), (?:instead )?prevent ",
+    r"(?:that damage|(?:all but )?(?:[0-9]+|x) of that damage|half that damage)|",
+    r"\bif (?:combat |noncombat )?damage would be dealt to (?:you\b[^.,]*?|[^.,]*?\byou control[^.,]*?), ",
+    r"(?:instead )?prevent (?:that damage|(?:all but )?(?:[0-9]+|x) of that damage|half that damage)"
+);
+const OWN_DAMAGE_SOURCE: &str = r"\b(?:this creature|~) would deal\b";
+// Damage the creature itself would deal is not prevented for your protection (Ignoble Soldier); "to and dealt by" is.
+const OWN_DAMAGE_PREVENTION: &str = concat!(
+    r"\bprevent all (?:combat )?damage (?:that would be dealt by (?:it|this creature|~)\b|",
+    r"(?:that )?(?:this creature|~|it) would deal\b)"
+);
+// Shroud or hexproof for you, or for a class of permanents the plain grant list does not name.
+const PLAYER_SHIELD: &str = r"\byou (?:and [^,.]*? )?(?:have|gain) (?:hexproof|shroud|protection from)\b";
+const CLASS_SHIELD: &str = concat!(
+    r"(?:\bplaneswalkers you control of the chosen type|\bspacecraft you control|(?:^|, )other elves|",
+    r"\bcreatures of the chosen type|\bnoncreature artifacts) (?:have|gain) (?:shroud|hexproof)\b"
+);
+// A spell that puts a counter on a creature that can be yours and then grants "it" a protection keyword.
+const COUNTER_ON_CREATURE: &str = concat!(
+    r"\bput (?:a|an|one|two|three|x|[0-9]+) (?:\+1/\+1 |[a-z]+ )?counters? on (?:(?:up to one )?(?:other |another )?",
+    r"target creature\b(?! (?:you don.t control|an opponent controls))|each of them\b|each attacking creature\b)|",
+    r"\bwhenever a creature you control [^.]*?, put [^.]*?\bcounters? on it\b"
+);
+const THEN_SHIELDED: &str = concat!(
+    r"^(?:until (?:end of turn|your next turn), )?(?:it|that creature|they)(?: becomes [^.]*? and)? (?:also )?gains? ",
+    r"[^.]*?\b(?:hexproof|shroud|indestructible|protection from)\b"
+);
+// Standing restrictions the general restriction pattern misses.
+const TAPPED_ENTRY: &str = concat!(
+    r"\b(?:artifacts|creatures|lands|permanents)(?: (?:your opponents control|played by your opponents|",
+    r"enchanted player controls))? enter(?: the battlefield)? tapped\b(?! (?:and attacking|this turn))"
+);
+const TAPPED_ENTRY_NOT: &str = r"\b(?:the|those|these) (?:artifacts|creatures|lands|permanents) enter\b";
+const ATTACK_CAP: &str = r"\bno more than (?:one|two|three|four|five|x|[0-9]+) creatures? can attack\b(?! ~)";
+const UNTAP_LOCK: &str = concat!(
+    r"\b(?:artifacts|creatures|lands|permanents)\b[^.]*? don.t untap during their controllers. untap steps?\b|",
+    // A creature type (Root Cage), or everything just tapped for as long as the source stays (Kill Switch).
+    r"(?:^|\. )(?!they\b|those\b)[a-z-]+s don.t untap during their controllers. untap steps?\b|",
+    r"\btap all [^.]*\. they don.t untap during their controllers. untap steps?\b"
+);
+const ABILITY_LOCK: &str = concat!(
+    r"\bactivated abilities of (?:artifacts|creatures|lands|planeswalkers)",
+    r"(?:,? (?:and )?(?:artifacts|creatures|lands|planeswalkers))*(?: your opponents control)? can.t be activated\b",
+    r"(?! this turn)|\bactivated abilities of sources with the chosen name can.t be activated\b"
+);
+const SORCERY_SPEED: &str = concat!(
+    r"\b(?:each opponent|your opponents|opponents|players) can (?:cast|activate) [^.]*?",
+    r"only any time they could cast a sorcery\b|",
+    r"\b(?:each player|each opponent|your opponents|opponents|players) can (?:cast spells|activate abilities)",
+    r"(?: and activate abilities)? only during their own turns\b"
+);
+const EXTRA_TURN_SKIP: &str = r"\bwould begin an extra turn, that player skips that turn\b";
+// One permanent kept tapped for one untap step is not a standing lock (ruling 10).
+const ONE_UNTAP: &str = r"\bnext (?:two |three )?untap steps?\b";
+// Casting or playing other cards from a graveyard (yours or one that can be yours).
+const GRAVEYARD_CAST: &str = concat!(
+    r"\bmay (?:play|cast)\b(?! this card| ~| this spell)[^.]*?\bfrom (?:among (?:[a-z-]+ )*?cards? in )?",
+    r"(?:your |a |all )?(?:hand (?:and/or|or) )?graveyards?\b|",
+    r"\bcards? in your graveyard (?:gain|gains|have|has) .[^\x22]*?\bcast this card\b|",
+    r"\bmay cast target (?:[a-z-]+ )*?cards? in (?:a|your) graveyard\b"
+);
+const GRAVEYARD_EXILE_CAST: &str = concat!(
+    r"\bexiles? [^.]*?\bfrom (?:your|a) graveyard\b.*?\bmay (?:play|cast) (?:it\b|that card|them\b|those cards|",
+    r"that spell|the cop|any number of the cop|up to [a-z]+ of the cop)"
+);
+// Cards voted for or chosen in a graveyard, returned by a later sentence (Custodi Squire, Brought Back).
+const GRAVEYARD_CHOSEN: &str = concat!(
+    r"\bvotes for [^.]*?\bcards? in your graveyard\. return [^.]*?to your hand\b|",
+    // Permanents that are not creatures only come back this way; any chosen card may come back to hand.
+    r"\bchooses? [^.]*?\b(?:permanent|artifact|enchantment|land) cards? (?:with [^.]*? )?in (?:your )?graveyards?\b",
+    r"[^.]*\. (?:[^.\x22]*?\. ){0,2}?(?:[^.\x22]*?\b)?return (?:it|them|that card|those cards|the chosen cards?) ",
+    r"(?:from your graveyard )?to the battlefield\b|",
+    r"\bchooses? [^.]*?\bcards? (?:with [^.]*? )?in your graveyard\b[^.]*\. (?:[^.\x22]*?\. ){0,2}?(?:[^.\x22]*?\b)?",
+    r"return (?:it|them|that card|those cards|the chosen cards?) to your hand\b|",
+    // A die roll's rows return what the line before chose (Song of Inspiration).
+    r"^[0-9]+(?:[—–+-][0-9]*)? \| [^|]*?\breturn (?:that card|those cards) to your hand\b|",
+    // One of two cards for the opponent, the other for you (Phyrexian Grimoire).
+    r"\bcards? of your graveyard\b[^.]*\. [^.]*?\bput the (?:other|rest)(?: one)? into your hand\b|",
+    r"\bwhenever [^,.]*?\b(?:permanent|artifact|enchantment|land)s? [^,.]*?(?:is|are) put into (?:a|your) graveyard ",
+    r"from the battlefield, (?:you may )?return (?:that card|it) to (?:its owner.s|your) hand\b"
+);
+// Another creature that dies comes back: a standing trigger, or a delayed one on a creature named by the line.
+macro_rules! dying {
+    () => {
+        concat!(
+            r"\b(?:whenever (?:~ or )?(?:a|an|another|one or more) (?:(?!or\b)[a-z-]+,? )*?creatures?",
+            r"(?: you (?:control|own)| an opponent controls)?(?: with [^,.]*?| dealt damage by [^,.]*? this turn)? ",
+            r"(?:dies|die|is put into your graveyard from the battlefield|are put into your graveyard from the battlefield)",
+            r"(?: or is put into exile)?|",
+            r"when (?:target|that) creature(?: other than this creature)? ",
+            r"(?:dies this turn|is put into your graveyard this turn))\b",
+            // A search or a reveal on the way brings another card, not the one that died.
+            r"(?:(?!\b(?:search|reveal))[^\x22])*?"
+        )
+    };
+}
+const DIES_TO_HAND: &str = concat!(
+    dying!(),
+    r"\b(?:return (?:it|that card|them|those cards) to (?:your|its owner.s|their owner.s|their owners.) hands?|",
+    r"put (?:it|that card|them|those cards) on top of (?:your|its owner.s) library)\b"
+);
+const DIES_RETURN: &str = concat!(
+    dying!(),
+    r"\b(?:return (?:it|that card|them|those cards) (?:to the battlefield|under your control)|",
+    r"put (?:it|that card|them|those cards) onto the battlefield)\b|",
+    // A creature that already died by this one comes back (Krovikan Vampire).
+    r"\bif a creature dealt damage by [^,.]*? this turn died, put that card onto the battlefield\b"
+);
+// The same return, granted to another creature as a quoted death trigger.
+macro_rules! granted {
+    () => {
+        concat!(
+            r"\b(?:target (?:[a-z-]+ )*?creature\b|each of those creatures\b)[^\x22]*?\b(?:gains?|has|have) ",
+            r"\x22when (?:this creature|~) dies[^\x22]*?, (?:you may )?return (?:it|this card|that card) to "
+        )
+    };
+}
+const GRANTED_TO_HAND: &str = concat!(granted!(), r"(?:its owner.s|your) hand\b");
+const GRANTED_RETURN: &str = concat!(granted!(), r"the battlefield\b");
+// Cards chosen in a graveyard, then returned by a later sentence.
+const CHOSEN_REANIMATE: &str = concat!(
+    r"\b(?:chooses?|separate all) [^.]*?\b(?:creature|permanent)(?:(?: and/or| or| and) [a-z]+)? cards? ",
+    r"[^.]*?graveyards?\b[^.]*\. (?:(?!sacrifice )[^.\x22]*?\. ){0,2}?(?:[^.\x22]*?\b)?(?:put|return) ",
+    r"(?:it|them|that card|those cards|the other|the chosen cards?|each of them|each card chosen this way|",
+    r"(?:one|two|three) of them(?: at random)?)(?: and [^.]*?)? (?:from your graveyard )?(?:to|onto) the battlefield\b|",
+    r"\bcreature card is put into (?:a|an opponent.s) graveyard from anywhere, [^.]*\. if you do, put it onto the battlefield\b"
+);
+// A creature card returned from a graveyard, whatever its cost or its own return beside it says.
+const TARGET_REANIMATE: &str = concat!(
+    r"\b(?:return|put)s? (?:(?:~|this card) and )?(?:up to [a-z]+ )?(?:other |another )?target creature cards? ",
+    r"(?:with [^.]*? )?from (?:a|your) graveyard (?:to|onto) the battlefield\b"
+);
+const RETURN_ALL_CARDS: &str =
+    concat!(r"\breturn to the battlefield (?:tapped )?all [^.]*?\bcreature\b[^.]*?cards? in (?:your|all) graveyards?");
+// Shuffling your whole graveyard into your library as a main effect (ruling 12).
+const GRAVEYARD_SHUFFLE: &str = concat!(
+    r"\bshuffles? (?:[^.]*? and )?(?:all cards from )?your graveyard\b[^.]*? into ",
+    r"(?:your|their owner.s|their owners.|its owner.s) librar|",
+    // Chosen cards of yours go back too (The Bath Song).
+    r"\bshuffles? (?:any number of |up to [a-z]+ |[a-z]+ )(?:other )?(?:target )?(?:[a-z-]+ )*?cards? from your ",
+    r"graveyard into your library\b|",
+    // Your noncreature cards exiled and then put back (Scrap Mastery).
+    r"\bexiles all (?:artifact|enchantment|land)(?: and (?:artifact|enchantment|land))? cards from their graveyard",
+    r"[^\x22]*?\bputs all cards they exiled this way onto the battlefield\b"
+);
+const SHUFFLE_SAFETY: &str = r"^(?:when|whenever|if) (?:~|this [a-z]+)[^,]*?(?:dies|is put into|would be put into)";
+const CANT_BLOCK_YOURS: &str = r"\bcreatures\b[^.]*?\bcan.t block creatures you control\b";
+const EVERY_LAND_TYPE: &str = concat!(
+    r"\b(?:lands you control (?:are|gain|have)|each land you control (?:is|has)|enchanted land is) ",
+    r"(?:every|all) basic land types?\b"
+);
+const SPEND_ANY: &str =
+    r"\b(?:you|players) may spend mana as though it were mana of any (?:colou?r|type)(?=\.|$| and )";
+const TOP_LAND: &str = concat!(
+    r"\btop card of your library\. if it.s a (?:basic )?land card, (?:you may )?put (?:it|that card) ",
+    r"onto the battlefield\b"
+);
+// The top card put straight into your hand is a card, not a filter (Dark Confidant).
+const TOP_TO_HAND: &str =
+    r"\breveals? the top card of your library(?:,| and|\.) (?:then )?puts? (?:that card|it) into your hand\b";
+// Every outcome of the look nets a card, again and again: a land to the battlefield or else to hand (Nadu, Risen Reef),
+// or any top card to hand if you like (Sorin the Mirthless).
+const TOP_CARD_NETTED: &str = concat!(
+    r"\b(?:look at|reveal) the top card of your library\. ",
+    r"(?:if it.s [^.]*?, |you may )[^.]*?(?:onto the battlefield|without paying its mana cost|if it has)[^.]*\. ",
+    r"(?:if you do[^.]*\. )?(?:otherwise|if you don.t [^,.]*), (?:you )?put (?:it|that card) into your hand\b|",
+    r"\b(?:look at|reveal) the top card of your library\. you may (?:reveal (?:it|that card) and )?",
+    r"put (?:it|that card) into your hand\b|",
+    // Everyone takes the top card, you included (Duskmantle Seer, Keen Duelist).
+    r"\beach player reveals the top card of their library\b[^.]*?\bthen puts it into their hand\b|",
+    r"\byou and [^.]*? each reveal the top card of your library\.[^\x22]*?\byou each put the card you revealed into ",
+    r"your hand\b"
+);
+const COUNTER_ENTRY: &str = concat!(
+    r"\b(?:each (?:other )?|other )(?:[a-z-]+ )*?creatures? you control (?:of the chosen type )?",
+    r"enters? (?:the battlefield )?with [^.]*?counters? on (?:it|them)\b"
+);
+const COUNTER_SUBSET_GRANT: &str = concat!(
+    r"\b(?:each (?:other )?creature|creatures) you control (?:with|that (?:has|have)) [^.]*?counters? on (?:it|them) ",
+    r"(?:has|have|gains?) [^.]*?\b(?:flying|trample|menace|double strike|first strike|vigilance|fear|intimidate|",
+    r"shadow|horsemanship|skulk|deathtouch)\b"
+);
+const LAND_ONE_LIFE: &str = r"^when (?:~|this land) enters\b.*?\byou gain 1 life(?:\.|$)";
+const SELF_LIFELINK: &str = concat!(
+    r"(?:^|, |— )(?:~|this creature)(?: gets [^.]*? and)? has (?:[a-z ]+(?:, | and ))*lifelink\b|",
+    r"\b(?:~|this creature) (?:gets [^.]*? and )?has [a-z, ]*lifelink (?:as long as|if)\b|",
+    r"^(?:[a-z ]+ — )?as long as [^,]*?\b(?:~|this creature)\b[^,]*, it (?:gets [^.]*? and )?has [^.]*?lifelink\b"
+);
+const FORCED_TOP_CARD: &str = concat!(
+    r"\breveal the top card of your library\. if it.s a land card, put it onto the battlefield[^.]*\. ",
+    r"otherwise, (?:put (?:it|that card) into your hand|draw a card)|",
+    r"\byou each put the card you revealed into your hand\b"
+);
+const TEAM_INFECT: &str = r"\bcreatures you control\b[^.]*?\b(?:gain|have)\b[^.]*?\binfect\b";
+const DAMAGE_EQUAL_PLAYER: &str = concat!(
+    r"\bdeals? damage equal to [^.]*?\bto (?:that player|each opponent|each other opponent|target opponent|",
+    r"target player|defending player|each of your opponents)\b|",
+    r"\bdeals? that much damage to each other opponent\b"
+);
+
 pub const RULES: &[Rule] = &[
     Rule {
         role: "finisher",
@@ -1160,7 +1449,7 @@ pub const RULES: &[Rule] = &[
             r"owner of target .*shuffles|",
             r"enchanted .*?(?:can't attack|doesn't untap|loses all|sacrifice this creature)|",
             r"target permanent.*doesn't untap|tap[^.]*target[^.]*\. (?:it|that [a-z]+) doesn't untap|",
-            r"chosen creatures fight|\bannihilator [1-9]|",
+            r"chosen creatures fight|\bannihilator (?:[1-9]|x\b)|",
             r"\btap (?:it|enchanted creature)|it gets -[0-9x]+/-[1-9x]",
         ),
         negative: r"",
@@ -1213,7 +1502,7 @@ pub const RULES: &[Rule] = &[
         pattern: concat!(
             r"(?:gain|gains|have|has).*?(?:hexproof|shroud|indestructible|protection from|ward)|",
             r"put an indestructible counter on each|",
-            r"phases? out|prevent (?:all|the next [0-9x]+) (?:combat )?damage|you have protection|",
+            r"phases? out|prevent (?:all|the next [0-9x]+) (?:combat |noncombat )?damage|you have protection|",
             r"regenerate (?:target|another|each)|umbra armor",
         ),
         negative: r"",
@@ -1308,7 +1597,8 @@ pub const RULES: &[Rule] = &[
         pattern: concat!(
             r"\bcopy (?:target|that|it|the|up to)|(?:as|becomes?|that's|that is|are) (?:a )?cop(?:y|ies) of|",
             r"\bcopies (?:it|that spell)\b|",
-            r"^\b(?:casualty|conspire|replicate|storm)\b"
+            r"^\b(?:casualty|conspire|replicate|storm)\b|",
+            r"\bpopulate\b"
         ),
         negative: r"cast a copy of its spell",
         id: "copy",
@@ -1334,7 +1624,7 @@ pub const RULES: &[Rule] = &[
     Rule {
         role: "sac-outlet",
         pattern: r"sacrifice (?:a|an|another|two|three|any number|x|[a-z]+ or another) .*?:",
-        negative: r"sacrifice (?:a|an|x) (?:treasures?|clues?|foods?|blood|maps?|powerstones?)\b",
+        negative: r"",
         id: "sacrifice-cost",
     },
     Rule {
@@ -1368,7 +1658,7 @@ pub const RULES: &[Rule] = &[
     Rule {
         role: "extra-phase",
         pattern: r"(?:extra|additional) (?:turn|combat|beginning phase)",
-        negative: r"(?:can't|during|skip).*?extra|end the turn",
+        negative: r"(?:can't|during|skip).*?extra|end the turn|\bskips that turn\b",
         id: "extra-phase",
     },
     Rule {
@@ -1426,6 +1716,49 @@ pub const RULES: &[Rule] = &[
     Rule { role: "counters", pattern: MINUS_PUT, negative: MINUS_PUT_NOT, id: "minus-put" },
     Rule { role: "wipe", pattern: MASS_MINUS, negative: r"", id: "mass-minus-counters" },
     Rule { role: "wipe", pattern: MASS_PUMP_SHRINK, negative: r"", id: "mass-pump-shrink" },
+    // Blind audit and JD's rulings, 2026-12-23.
+    Rule { role: "drain", pattern: r"^extort\b", negative: r"", id: "extort-drain" },
+    Rule { role: "lifegain", pattern: r"^extort\b", negative: r"", id: "extort-lifegain" },
+    Rule { role: "drain", pattern: DAMAGE_EQUAL_PLAYER, negative: r"", id: "drain-damage-equal" },
+    Rule { role: "removal", pattern: BITE_X, negative: r"", id: "bite-x" },
+    Rule { role: "removal", pattern: AIRBEND, negative: r"", id: "airbend" },
+    Rule { role: "wipe", pattern: EDICT_MASS, negative: r"", id: "edict-mass" },
+    Rule { role: "protection", pattern: PREVENTION_SHIELD, negative: OWN_DAMAGE_SOURCE, id: "prevention-shield" },
+    Rule { role: "stax", pattern: TAPPED_ENTRY, negative: TAPPED_ENTRY_NOT, id: "tapped-entry" },
+    Rule { role: "stax", pattern: ATTACK_CAP, negative: r"", id: "attack-cap" },
+    Rule { role: "stax", pattern: UNTAP_LOCK, negative: r"", id: "untap-lock" },
+    Rule { role: "stax", pattern: ABILITY_LOCK, negative: r"", id: "ability-lock" },
+    Rule { role: "stax", pattern: SORCERY_SPEED, negative: r"", id: "sorcery-speed" },
+    Rule { role: "stax", pattern: EXTRA_TURN_SKIP, negative: r"", id: "extra-turn-skip" },
+    Rule { role: "recursion", pattern: GRAVEYARD_CAST, negative: r"can.t (?:play|cast)", id: "graveyard-cast" },
+    Rule { role: "recursion", pattern: GRAVEYARD_EXILE_CAST, negative: r"", id: "graveyard-exile-cast" },
+    Rule { role: "recursion", pattern: DIES_TO_HAND, negative: r"", id: "dies-to-hand" },
+    Rule { role: "recursion", pattern: GRAVEYARD_SHUFFLE, negative: SHUFFLE_SAFETY, id: "graveyard-shuffle" },
+    Rule { role: "reanimate", pattern: DIES_RETURN, negative: r"", id: "dies-return" },
+    Rule { role: "reanimate", pattern: CHOSEN_REANIMATE, negative: r"", id: "chosen-reanimate" },
+    Rule { role: "reanimate", pattern: RETURN_ALL_CARDS, negative: r"", id: "return-all-cards" },
+    Rule { role: "recursion", pattern: GRANTED_TO_HAND, negative: r"", id: "granted-to-hand" },
+    Rule { role: "recursion", pattern: GRAVEYARD_CHOSEN, negative: r"", id: "graveyard-chosen" },
+    Rule { role: "reanimate", pattern: GRANTED_RETURN, negative: r"", id: "granted-return" },
+    Rule { role: "draw", pattern: TOP_CARD_NETTED, negative: r"", id: "top-card-netted" },
+    Rule { role: "removal", pattern: EDICT_CLAUSE, negative: r"", id: "edict-clause" },
+    Rule { role: "protection", pattern: TARGET_SHIELD, negative: r"", id: "target-shield" },
+    Rule { role: "stax", pattern: STEP_SKIP, negative: r"", id: "step-skip" },
+    Rule { role: "stax", pattern: AURA_LOCK, negative: r"", id: "aura-lock" },
+    Rule { role: "evasion", pattern: CANT_BLOCK_YOURS, negative: r"", id: "cant-block-yours" },
+    Rule { role: "fixing", pattern: EVERY_LAND_TYPE, negative: r"", id: "every-land-type" },
+    Rule { role: "fixing", pattern: SPEND_ANY, negative: r"", id: "spend-any" },
+    Rule { role: "ramp", pattern: TOP_LAND, negative: r"", id: "top-land" },
+    Rule { role: "ramp", pattern: r"\bfirebending (?:[2-9]|[1-9][0-9]+|x)\b", negative: r"", id: "firebending" },
+    Rule { role: "tokens", pattern: r"\bendures? (?:[0-9]+|x)\b", negative: r"", id: "endure" },
+    Rule { role: "counters", pattern: COUNTER_ENTRY, negative: r"", id: "counter-entry" },
+    Rule { role: "anthem", pattern: COUNTER_SUBSET_GRANT, negative: r"", id: "counter-subset-grant" },
+    Rule {
+        role: "selection",
+        pattern: r"\bdiscards? (?:a|one|two|three|x|that many|[0-9]+) (?:[a-z]+ )?cards?\b",
+        negative: r"",
+        id: "spell-rummage",
+    },
 ];
 
 // The text of a removal that works by lowering toughness (the alternatives of `single-removal` that shrink).
@@ -1692,6 +2025,19 @@ fn incidental(role: &str, _card: &Card, full: &str, typ: &str, accepted: &BTreeS
     let cost = activation_cost(full).map_or("", |(cost, _)| cost);
     let self_cost = has(cost, &["sacrifice ~", "sacrifice this", "exile ~", "exile this", "discard this"]);
     match role {
+        "lifegain" if typ.contains("Land") && grammar!(LAND_ONE_LIFE, full) => Some("a land's one life on entering"),
+        "recursion" | "reanimate" if returns_only_self(full) => Some("returns only itself"),
+        "blink" if self_flip(_card, effect) => Some("a card turning over"),
+        "removal" if grammar!(TARGET_SHIELD, full) => Some("damage prevention"),
+        "removal" if mass_edict(effect) => Some("two or more sacrificed each (wipe)"),
+        "drain" if grammar!(DAMAGE_EQUAL_PLAYER, effect) => Some("one-shot damage to a player"),
+        "stax" if grammar!(ONE_UNTAP, full) => Some("one missed untap step"),
+        "stax" if grammar!(r"\bspells you cast[^.]*?\bcost [^.]*?\bmore\b", effect) => Some("a tax on your own spells"),
+        "draw" | "selection" if grammar!(TOP_TO_HAND, effect) => Some("the top card to hand"),
+        "draw" if spell && line_rummages(full, full) => Some("a spell's rummage"),
+        "sac-outlet" if sacrifices_only_tokens(cost) => Some("sacrificing only artifact tokens"),
+        "protection" if grammar!(OWN_DAMAGE_PREVENTION, effect) => Some("the creature's own damage"),
+        "counters" if effect.contains("bounty counter") => Some("a bounty marker"),
         "cheat" if accepted.contains("ramp") && puts_only_self_or_land(effect) => Some("a land put into play is ramp"),
         "finisher" if full.split(", ").any(|keyword| keyword.trim() == "infect") => {
             Some("printed infect below bomb stats")
@@ -2137,8 +2483,24 @@ fn loot(s: &str) -> bool {
     if hand_swap(&s) {
         return true;
     }
-    if grammar!(r"(?:discard|shuffle)[^.]*cards?[^.]*draw that many", &s) {
+    if grammar!(r"(?:discard|shuffle)[^.]*cards?[^.]*draw that many", &s)
+        || grammar!(
+            r"\bdiscard (?:up to [a-z]+|[a-z0-9]+) cards?\. (?:if you do, )?draw that many\b(?! cards? plus)",
+            &s
+        )
+    {
         return true;
+    }
+    // Drawing N and discarding more than N nets nothing either (Attunement).
+    static MORE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    let more = MORE.get_or_init(|| {
+        regex(r"\bdraws? (NUMBER) cards?,? (?:then |and )?discards? (NUMBER) cards?").expect("fixed grammar")
+    });
+    if let Ok(Some(c)) = more.captures(&s) {
+        let of = |i| c.get(i).and_then(|m| number(m.as_str()));
+        if of(1).zip(of(2)).is_some_and(|(drawn, discarded)| discarded >= drawn) {
+            return true;
+        }
     }
     if s.contains("discards any number") || s.contains("discard any number of cards, then draw that many") {
         return true;
@@ -2291,8 +2653,13 @@ fn draws_for_you(s: &str) -> bool {
         {
             return true;
         }
-        grammar!(r"(?:^|[,;:] |then |and )(?:• )?(?:you (?:may )?)?draw\b", sentence)
-            && !grammar!(r"SUBJECT[^.]*\bdraws?\b", sentence)
+        // "If target opponent has more cards in hand than you, draw cards equal to the difference."
+        grammar!(r"(?:^|, )(?:you (?:may )?)?draw cards equal to the difference\b", sentence)
+            // A mode or chapter after a dash counts when it draws more than one card.
+            || grammar!(r"— (?:you (?:may )?)?draw (?:two|three|four|five|six|seven|x|[2-9]|cards|a card for each)\b", sentence)
+                && !grammar!(r"SUBJECT[^.]*\bdraws?\b", sentence)
+            || grammar!(r"(?:^|[,;:] |then |and )(?:• )?(?:you (?:may )?)?draw\b", sentence)
+                && !grammar!(r"SUBJECT[^.]*\bdraws?\b", sentence)
     })
 }
 fn keyword_grant(s: &str) -> bool {
@@ -2353,6 +2720,66 @@ pub const RULE_WORDS: &[(&[&str], &[&str])] = &[
     (&["pump-shrink", "chosen-shrink", "mass-pump-shrink"], &["/-"]),
     (&["minus-shrink", "minus-put"], &["-1/-1 counter", "blight"]),
     (&["mass-minus-counters"], &["-1/-1 counter"]),
+    (&["extort-drain", "extort-lifegain"], &["extort"]),
+    (&["drain-damage-equal", "bite-x"], &["damage"]),
+    (&["airbend"], &["airbend"]),
+    (&["edict-mass", "edict-clause"], &["sacrifice"]),
+    (&["top-card-netted"], &["top card of"]),
+    (&["target-shield"], &["would deal"]),
+    (&["step-skip"], &["step"]),
+    (&["aura-lock"], &["enchanted"]),
+    (&["granted-to-hand", "granted-return"], &["dies"]),
+    (&["graveyard-chosen"], &["graveyard", "return"]),
+    (&["prevention-shield"], &["prevent"]),
+    (&["tapped-entry"], &["tapped"]),
+    (&["attack-cap"], &["can attack"]),
+    (&["untap-lock"], &["untap"]),
+    (&["ability-lock"], &["activated abilities"]),
+    (&["sorcery-speed"], &["sorcery", "own turns"]),
+    (&["extra-turn-skip"], &["extra turn"]),
+    (
+        &["graveyard-cast", "graveyard-exile-cast", "graveyard-shuffle", "chosen-reanimate", "return-all-cards"],
+        &["graveyard"],
+    ),
+    (&["dies-to-hand", "dies-return"], &["return", "put"]),
+    (&["cant-block-yours"], &["block"]),
+    (&["every-land-type"], &["land type"]),
+    (&["spend-any"], &["mana of any"]),
+    (&["top-land"], &["top card"]),
+    (&["firebending"], &["firebending"]),
+    (&["endure"], &["endure"]),
+    (&["counter-entry", "counter-subset-grant"], &["counter"]),
+    (&["spell-rummage"], &["discard"]),
+    // Older rules whose patterns cost the most on lines they cannot match.
+    (
+        &["create-token"],
+        &["create", "investigate", "amass", "populate", "incubate", "mobilize", "afterlife", "recruit", "fabricate"],
+    ),
+    (&["gain-life"], &["life", "food"]),
+    (&["double-strike-grant"], &["double strike"]),
+    (&["landwalk-grant"], &["walk"]),
+    (&["graveyard-exile"], &["graveyard"]),
+    (&["graveyard-reuse"], &["graveyard", "soulshift"]),
+    (&["copy"], &["cop", "casualty", "conspire", "replicate", "storm", "populate"]),
+    (
+        &["counters"],
+        &[
+            "counter",
+            "proliferate",
+            "backup",
+            "bolster",
+            "support",
+            "adapt",
+            "awaken",
+            "connive",
+            "dethrone",
+            "mentor",
+            "evolve",
+            "training",
+            "amass",
+            "map token",
+        ],
+    ),
 ];
 
 pub struct Classifier {
@@ -2386,7 +2813,17 @@ impl Classifier {
         let mut substantive = false;
         let mut modal_repeat = false;
         let mut modal_face = None;
-        for (line, &(face, original)) in lines.iter().enumerate() {
+        // Each face's text, for the roles that depend on the other lines of the face (ruling 11).
+        let mut face_texts: BTreeMap<Option<usize>, String> = BTreeMap::new();
+        let mut lowered = Vec::with_capacity(lines.len());
+        for &(face, original) in &lines {
+            let s = normalize(card, original).to_lowercase();
+            let text = face_texts.entry(face).or_default();
+            text.push_str(&s);
+            text.push('\n');
+            lowered.push(s);
+        }
+        for ((line, &(face, original)), s) in lines.iter().enumerate().zip(lowered) {
             let f = face.and_then(|i| card.raw.card_faces.as_ref()?.get(i));
             let typ = f.map_or(card.raw.type_line.as_str(), |f| &f.type_line);
             let land = typ.contains("Land");
@@ -2398,8 +2835,6 @@ impl Classifier {
                 Some(Skip::LandBack) => continue,
                 None => {}
             }
-            let text = normalize(card, original);
-            let s = text.to_lowercase();
             if !s.starts_with('•') {
                 modal_repeat =
                     has(&s, &["at the beginning", "whenever", ":"]) && has(&s, &["choose one", "choose up to"]);
@@ -2435,19 +2870,24 @@ impl Classifier {
                     continue;
                 }
                 let matched = (r.id == "fixing" && intrinsic_fixing) || safe_hit(positive, &s);
-                if !matched {
+                if !matched || !applies(r, &s, typ, &face_texts[&face]) {
                     continue;
                 }
                 matched_any = true;
                 // Effects are judged independently of costs, trigger subjects and unrelated sentences.
                 // Linked-zone abilities still need the rest of the line to resolve "it/that card".
                 let per_sentence = ["removal", "wipe", "counters", "anthem", "protection"].contains(&r.role)
-                    && r.id != "chosen-shrink";
+                    && r.id != "chosen-shrink"
+                    && r.id != "edict-clause";
                 // These roles are judged on the whole line: their cost or trigger is part of the effect.
                 let whole_line =
                     ["sac-outlet", "mill", "graveyard-fill", "wheel", "recursion", "reanimate", "lifegain", "stax"]
                         .contains(&r.role)
                         || r.id == "untap-trigger"
+                        || r.id == "top-land"
+                        || r.id == "top-card-netted"
+                        || r.id == "edict-mass"
+                        || r.id == "edict-clause"
                         || r.id.starts_with("wheel-draw");
                 let effect = if whole_line { contextual.as_str() } else { effect_text(&contextual) };
                 let candidates: Vec<&str> = if per_sentence
@@ -2463,7 +2903,7 @@ impl Classifier {
                         || r.role == "selection" && loot(&contextual)
                         || safe_hit(positive, part))
                         && (r.negative.is_empty() || !safe_hit(negative, part))
-                        && accept(r, card, part, typ, intrinsic_fixing, &contextual)
+                        && accept(r, card, part, typ, intrinsic_fixing, &contextual, &face_texts[&face])
                 };
                 if !candidates.iter().any(|part| judge(part)) {
                     rejected_roles.insert(r.role);
@@ -2521,6 +2961,17 @@ impl Classifier {
         ranked.sort_by_key(|(role, (p, _))| (*p, IDS.iter().position(|r| r == role).unwrap()));
         if ranked.len() > 4 {
             route.insert(RouteReason::Overflow);
+        }
+        // "Creature or planeswalker card" is both graveyard roles; at the cap the creature's outranks the other.
+        if ranked.len() > 4 {
+            let at = |role| ranked.iter().position(|(r, _)| *r == role);
+            if let (Some(to_hand), Some(to_play)) = (at("recursion"), at("reanimate")) {
+                let line = |i: usize| (ranked[i].1.1.face, ranked[i].1.1.line);
+                // Only when the cap would otherwise drop the creature's (Nicol Bolas); else the order stands.
+                if to_play >= 4 && to_hand < to_play && line(to_hand) == line(to_play) {
+                    ranked.swap(to_hand, to_play);
+                }
+            }
         }
         if ranked.len() > 4 && ranked.iter().any(|(r, _)| *r == "copy") {
             let copy_line = ranked.iter().find(|(r, _)| *r == "copy").unwrap().1.1.line;
@@ -2591,6 +3042,17 @@ fn prominence(role: &str, s: &str, line: usize, typ: &str) -> usize {
         "sac-outlet" => 20,
         "tutor" => 30,
         "wheel" => 100 + line * LINE_RANK + position("fixing"),
+        // A shield for a turn that rides on a counter or on the permanent's own entry: the lasting effects lead. An
+        // entry that shields your whole team is the card's point (Archangel Avacyn), not a rider.
+        "protection"
+            if has(s, &["until end of turn", "until your next turn", "this turn"])
+                && (grammar!(r"\+1/\+1 counters?\b.*\b(?:gains?|prevent)\b", s)
+                    || grammar!(r"^when (?:~|this [a-z]+) enters\b.*\bgains?\b", s)
+                        && !s.contains("+1/+1 counter")
+                        && !s.contains("creatures you control")) =>
+        {
+            usize::MAX - 1
+        }
         "protection" if has(typ, &["Instant", "Sorcery"]) => 40,
         "counter" => 50,
         "copy" => 60,
@@ -2607,7 +3069,391 @@ fn prominence(role: &str, s: &str, line: usize, typ: &str) -> usize {
     }
 }
 
-fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -> bool {
+/// Preconditions of the rules whose pattern is broad on purpose: without them the line is not a hit at all, so it is
+/// neither accepted nor reported as a rejected one.
+fn applies(r: &Rule, s: &str, typ: &str, face_text: &str) -> bool {
+    match r.id {
+        "spell-rummage" => has(typ, &["Instant", "Sorcery"]) && spell_rummage(face_text),
+        "edict-mass" => mass_edict(s),
+        // A one-shot prevention spell or a self-sacrifice is not repeatable.
+        "prevention-shield" => {
+            !has(typ, &["Instant", "Sorcery"])
+                && !activation_cost(s).is_some_and(|(cost, _)| has(cost, &["sacrifice ~", "sacrifice this", "exile ~"]))
+        }
+        _ => true,
+    }
+}
+
+/// Ruling 8: every opponent or each player sacrifices two or more permanents, a variable number, "all" or "the rest".
+fn mass_edict(s: &str) -> bool {
+    // A pile is many permanents (Whims of the Fates).
+    !s.contains("unless")
+        && (grammar!(
+            r"\b(?:each player|each opponent)\b[^.]*?\bpiles?\b[^.]*?\bsacrifices? (?:those|the) (?:permanents|creatures|lands)\b",
+            s
+        ) || grammar!(
+            concat!(
+                r"\b(?:each player|each opponent|each other player|each of your opponents)\b[^.]*?\bsacrifices? ",
+                r"(?:(?:two|three|four|five|six|seven|eight|nine|ten|x|[2-9]|[1-9][0-9]+|that many|half|all|any number|",
+                r"the (?:rest|chosen|creatures))\b|",
+                r"(?:a|an|one) (?:(?!and\b|or\b)[a-z-]+ ){0,3}?(?!and\b|or\b)[a-z-]+(?: of their choice)? for each\b|",
+                r"(?:a|an|one) [^.]*?(?:,| and| then) (?:then )?(?:sacrifices )?(?:a|an|one) [a-z])"
+            ),
+            s,
+        ))
+}
+
+fn number(word: &str) -> Option<u32> {
+    let words = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+    match word {
+        "a" | "an" => Some(1),
+        _ => words.iter().position(|w| *w == word).map(|i| i as u32 + 1).or_else(|| word.parse().ok()),
+    }
+}
+
+/// The largest number of cards `line` has you discard, or draw.
+fn your_cards(line: &str, verb: &str) -> u32 {
+    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| {
+        regex(concat!(
+            r"(?:^|[.,;:•—] |\bthen |\band |\byou (?:may )?)(discard|draw) ",
+            r"(a|an|one|two|three|four|five|six|seven|eight|nine|ten|[0-9]+) (?:(?:additional|[a-z-]+) )?cards?\b",
+            // "A card for each Island" is a variable number, not one.
+            r"(?!(?: at random)? (?:or\b|for each\b|unless\b(?! you discard)))"
+        ))
+        .expect("fixed grammar")
+    });
+    re.captures_iter(line)
+        .flatten()
+        .filter(|c| {
+            c.get(1).is_some_and(|v| v.as_str() == verb && !(verb == "discard" && conditional(line, v.start())))
+        })
+        .filter_map(|c| c.get(2).and_then(|n| number(n.as_str())))
+        .max()
+        .unwrap_or(0)
+}
+
+/// The verb at `at` is in a sentence that only applies on a condition ("if you control no artifacts, discard a card").
+fn conditional(line: &str, at: usize) -> bool {
+    let sentence = line[..at].rsplit(['.', '•', '—']).next().unwrap_or("").trim_start();
+    sentence.starts_with("if ") && !sentence.starts_with("if you do")
+}
+
+/// "Target player draws ..., then discards ..." read as the caster's own loot (Compulsive Research).
+fn as_yours(line: &str) -> String {
+    if !line.contains("target player draws") {
+        return line.to_string();
+    }
+    line.replace("target player draws", "draw")
+        .replace("that player draws", "draw")
+        .replace("that player discards", "discard")
+        .replace("then discards", "then discard")
+        .replace("unless they discard", "unless you discard")
+}
+
+/// A mode that replaces the first ("instead ...") and draws more than it discards plus one (Careful Consideration).
+fn instead_nets_a_card(line: &str) -> bool {
+    line.split(". ").any(|sentence| {
+        let mode = sentence.strip_prefix("if ").and_then(|rest| rest.split_once(", instead "));
+        mode.is_some_and(|(_, mode)| {
+            let mode = as_yours(&format!("target player draws nothing. {mode}"));
+            let (drawn, discarded) = (your_cards(&mode, "draw"), your_cards(&mode, "discard"));
+            discarded >= 1 && drawn > discarded + 1
+        })
+    })
+}
+
+/// Ruling 11: this line of a spell draws no more than it discards plus the spell itself. A rider beside a counter,
+/// destroy or exile effect gives neither role, so it is not read here.
+fn line_rummages(line: &str, face_text: &str) -> bool {
+    let line = &as_yours(line);
+    // X cards for X cards is a loot whatever X is (Laquatus's Creativity).
+    if grammar!(r"\bdraws? cards equal to [^.]*?, then discards? that many cards\b", line) {
+        return true;
+    }
+    let cost = face_text
+        .lines()
+        .filter(|l| l.starts_with("as an additional cost to cast this spell"))
+        .map(|l| your_cards(l, "discard"))
+        .max()
+        .unwrap_or(0);
+    let (discarded, drawn) = (your_cards(line, "discard").max(cost), your_cards(line, "draw"));
+    discarded >= 1
+        && !instead_nets_a_card(line)
+        && drawn >= 1
+        && drawn <= discarded + 1
+        && !line.contains("discard your hand")
+        // Cards already drawn are kept whether or not you then discard (Hypothesizzle).
+        && !grammar!(r"\bdraws? [^•]*?\bthen you may discard\b", line)
+}
+
+fn spell_rummage(face_text: &str) -> bool {
+    face_text
+        .lines()
+        .any(|line| !has(line, &["counter target", "destroy target", "exile target"]) && line_rummages(line, face_text))
+}
+
+/// Ruling 3: the cost sacrifices only Treasures, Foods, Clues or Blood (or Maps and Powerstones).
+fn sacrifices_only_tokens(cost: &str) -> bool {
+    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| {
+        regex(concat!(
+            r"sacrifice (?:(?:a|an|another|two|three|four|five|six|seven|ten|x|any number of|one or more|[0-9]+) )?",
+            r"(?:tapped )?(?:treasures?|clues?|foods?|blood|maps?|powerstones?)\b(?: tokens?)?",
+            r"(?:(?:, |,? or |,? and/or |,? and )(?:(?:a|an|another) )?(?:treasures?|clues?|foods?|blood|maps?|powerstones?)",
+            r"\b(?: tokens?)?)*(?!,? (?:or|and/or) )"
+        ))
+        .expect("fixed grammar")
+    });
+    let rest = re.replace_all(cost, "");
+    !grammar!(r"sacrifice (?:a|an|another|two|three|any number|x|[a-z]+ or another) ", &rest)
+}
+
+/// Rulings 1 and 2: everything the line brings back is the card itself (Rancor, Reassembling Skeleton).
+fn returns_only_self(full: &str) -> bool {
+    static RE: std::sync::OnceLock<(Regex, Regex)> = std::sync::OnceLock::new();
+    let (quoted, returned) = RE.get_or_init(|| {
+        (
+            regex(r"\x22[^\x22]*\x22?").expect("fixed grammar"),
+            regex(concat!(
+                // "Is put into a graveyard" is the trigger; a verb never reaches across a second one.
+                r"\b(?<!\bis )(?<!\bwas )(?<!\bare )(?<!\bbe )(?:returns?|puts?) ",
+                r"((?:(?!\b(?:returns?|puts?)\b)[^.:])*?)(?: from (?:your|a|their|its owner.s) graveyards?)?",
+                r"(?: at [^.,]*?)? (?:to|onto) (?:the battlefield|(?:your|its owner.s|their owners?.) hands?)"
+            ))
+            .expect("fixed grammar"),
+        )
+    });
+    // A quoted return belongs to whatever gets the ability; any other quote says nothing about the card's own return.
+    if quoted.find_iter(full).flatten().any(|q| q.as_str().contains("return")) {
+        return false;
+    }
+    // Nor does whom the card comes back attached to (Accursed Witch).
+    let full = &*quoted.replace_all(full, "");
+    let full = full.split(" attached to target ").next().unwrap_or(full);
+    // Other uses of the graveyard are read on their own; casting some spell is not one.
+    if grammar!(
+        concat!(
+            r"\b(?:may|can) (?:cast|play)\b[^.]*graveyard|\b(?:cast|play) [^.,]*?\bfrom [^.,]*graveyard|",
+            r"\bsoulshift\b|\bshuffle[^.]*graveyard|cards? in your graveyard (?:have|has|gains?)\b"
+        ),
+        full
+    ) {
+        return false;
+    }
+    let own_antecedent = grammar!(
+        concat!(
+            r"\bwhen(?:ever)? (?:~|this [a-z]+) (?:dies|is put into (?:a|your) graveyard from (?:the battlefield|anywhere))\b|",
+            r"\b(?:~|this card) is in your graveyard\b"
+        ),
+        full,
+    ) && !has(
+        full,
+        &[
+            "target",
+            "another",
+            "other creature",
+            "card in a",
+            "enchanted creature",
+            "equipped creature",
+            "creature card",
+            "or a ",
+        ],
+    );
+    let mut any = false;
+    for object in returned.captures_iter(full).flatten().filter_map(|c| c.get(1)) {
+        let object = object.as_str().trim();
+        // A card from hand or library is no graveyard return (Evershrike's Aura).
+        if has(object, &["from your hand", "from your library"]) {
+            continue;
+        }
+        let itself = object == "~"
+            || grammar!(
+                r"^this (?:card|creature|aura|enchantment|artifact|equipment|vehicle|land|spell|saga)$",
+                object
+            )
+            || own_antecedent && ["it", "that card", "her", "him"].contains(&object);
+        if !itself {
+            return false;
+        }
+        any = true;
+    }
+    any
+}
+
+/// A transforming card that exiles and returns only itself is turning over, not blinking.
+fn self_flip(c: &Card, s: &str) -> bool {
+    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| {
+        regex(concat!(
+            r"\bexile (?:it\b|~|this [a-z]+\b)[^.]*?(?:, then |\. if you do, )",
+            r"return (?:it|her|him|them|~) to the battlefield\b"
+        ))
+        .expect("fixed grammar")
+    });
+    c.raw.layout == "transform" && re.is_match(s).unwrap_or(false) && !re.replace_all(s, "").contains("exile")
+}
+
+fn typ_is_legendary(c: &Card) -> bool {
+    c.raw.type_line.contains("Legendary")
+}
+
+fn short_name(c: &Card) -> String {
+    c.raw.name.split([' ', ',']).next().unwrap_or("").to_lowercase()
+}
+
+/// The only exile or destruction in the sentence is a given ability about the creature that has it.
+fn own_exile_rider(s: &str) -> bool {
+    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| {
+        regex(concat!(
+            r"\bif this (?:permanent|creature|land|token) would (?:die|leave the battlefield)[^\x22.]*?, exile it\b|",
+            r"\bwhen this (?:creature|permanent) dies, exile it\b"
+        ))
+        .expect("fixed grammar")
+    });
+    re.is_match(s).unwrap_or(false)
+        && !has(&re.replace_all(s, ""), &["destroy ", "exile target", "exile it", "exile up to", "damage"])
+}
+
+/// Only creature cards come back, and to the battlefield: `reanimate` alone (C4), whatever a cost or a quote says.
+fn creature_cards_only(s: &str) -> bool {
+    static RE: std::sync::OnceLock<(Regex, Regex)> = std::sync::OnceLock::new();
+    let (returned, other) = RE.get_or_init(|| {
+        (
+            regex(TARGET_REANIMATE).expect("fixed grammar"),
+            // A quoted ability, or the card going back to hand as a cost, says nothing about the graveyard.
+            regex(r"\x22[^\x22]*\x22|\breturn this [a-z]+ to its owner.s hand\b").expect("fixed grammar"),
+        )
+    });
+    if !returned.is_match(s).unwrap_or(false) {
+        return false;
+    }
+    let rest = returned.replace_all(s, "");
+    !other.replace_all(&rest, "").contains("graveyard")
+}
+
+/// An exile or sacrifice that only takes your own cards: the removal it looks like is not one.
+fn takes_only_your_own(c: &Card, s: &str, full: &str) -> bool {
+    // Behold exiles a card of your own as a cost.
+    grammar!(r"^as an additional cost to cast this spell, behold [^.]*? and exile it\b", full)
+        && s.contains("exile it")
+        // A replacement for your own death, or for a death an opponent's creature would have had anyway (Liesa).
+        || grammar!(
+            concat!(
+                r"^if (?:(?:~|this [a-z]+|it) would (?:die|enter|be put into [^,]*|leave the battlefield)\b(?! this turn)|",
+                r"a(?:nother)? (?:nontoken )?creature(?: an opponent controls)? would die\b(?! this turn))",
+                r"[^,]*, (?:instead )?exile (?:it|~)"
+            ),
+            s
+        )
+        // The permanent ends itself (Nine Lives, Dark Maze, Cinder Wall), or your own creature it pumped.
+        || grammar!(r"\bcounters? on (?:~|this [a-z]+), (?:exile|sacrifice) it\b", full) && !s.contains("target")
+        || !full.contains("target")
+            && grammar!(r"(?:^|: |— )(?:~|this creature) (?:can|gets|gains)\b[^.]*\. (?:exile|sacrifice) it at\b", full)
+            && grammar!(r"^(?:exile|sacrifice) it at\b", s)
+        || grammar!(
+            concat!(
+                r"^when(?:ever)? (?:~|this creature) (?:attacks|blocks|attacks or blocks), ",
+                r"(?:destroy|sacrifice|exile) it at end of combat\b"
+            ),
+            full
+        )
+        || grammar!(r"\btarget creature you control\b[^.]*\. (?:destroy|sacrifice|exile) (?:it|that creature) at\b", full)
+            && grammar!(r"^(?:destroy|sacrifice|exile) (?:it|that creature) at\b", s)
+        // The creature an Aura returned from a graveyard is your own, whatever the Aura then does to it (Dance of the Dead).
+        || s.starts_with("enchanted creature") && c.text.to_lowercase().contains("enchant creature card in a graveyard")
+        // Your own creature, exiled as it dies (Nightmare Shepherd).
+        ||
+    grammar!(r"\bwhen(?:ever)? (?:~|this [a-z]+|[^,.]*?\byou control) dies, (?:you may )?exile (?:it|that card)\b", full)
+        && grammar!(r"^(?:you may )?exile (?:it|that card)\b", s)
+        // The drawback of the creature the card reanimated (Dance of the Dead).
+        || !s.contains("target")
+            && grammar!(r"\bthat creature.s controller sacrifices it\b|\b(?:sacrifice|exile) (?:it|that creature|them|those creatures)\b", s)
+            && grammar!(
+                r"\b(?:return|put)\b[^.]*?\bcreature card\b[^.]*?\b(?:to|onto) the battlefield\b|\bcreature card in a graveyard\b",
+                &c.text.to_lowercase()
+            )
+        // A card the line itself put onto the battlefield, gone again later (Zirilan, Moira and Teshar).
+        || !s.contains("target")
+            && grammar!(
+                concat!(
+                    r"\b(?:return|put)s? (?:[^.]*?\bcards?\b[^.]*?\b|the other )(?:to|onto) the battlefield\b|",
+                    r"\bput that card onto the battlefield\b|\bconjure [^.]*?\bonto the battlefield\b"
+                ),
+                full
+            )
+            && grammar!(
+                concat!(
+                    r"\b(?:exile|sacrifice) (?:it|that [a-z]+|them|those [a-z]+) at (?:the beginning of|the end of|end of)|",
+                    r"^if (?:it|that [a-z]+) would leave the battlefield, exile it instead"
+                ),
+                s
+            )
+        // A token the line itself made (Giantbaiting).
+        || grammar!(r"\bcreates?\b[^.]*\btoken", full)
+            && grammar!(
+                concat!(
+                    r"^(?:then )?(?:exile|sacrifice|destroy) (?:it|that token|them|those tokens|the tokens?)\b[^.]*",
+                    r"\bat (?:the beginning of|end of)|",
+                    r"^at the beginning of [^,]*, (?:exile|sacrifice|destroy) (?:it|that token|them|those tokens)\b"
+                ),
+                s
+            )
+        // The legendary's own death replaced, by its short name (Darigaaz).
+        || typ_is_legendary(c) && s.starts_with(&format!("if {} would ", short_name(c))) && s.contains("exile")
+        // Your targeted creature or Wall, ended afterwards (Goblin Sappers, Glyph of Destruction).
+        || grammar!(r"\btarget (?:[a-z-]+ )*?(?:creature|wall) you control\b", full)
+            && grammar!(r"^(?:destroy|sacrifice|exile) (?:it|that creature)(?: and (?:~|this creature))? at\b", s)
+        // A rider the returned card is given, about itself (The Eighth Doctor, Rivaz of the Claw).
+        || full.contains('"') && own_exile_rider(s)
+        // The permanent ends itself (Regenerations Restored, Demonlord of Ashmouth, Meandering Towershell).
+        || grammar!(r"\bif (?:~|this [a-z]+|it) has no [a-z]+ counters on it, exile it\b", s)
+        || grammar!(
+            concat!(
+                r"^when(?:ever)? (?:~|this [a-z]+) (?:attacks|blocks|attacks or blocks|deals damage|enters), ",
+                r"(?:exile|sacrifice|destroy) it\b"
+            ),
+            full
+        ) && grammar!(r"\b(?:exile|sacrifice|destroy) it\b", s) && !s.contains("target")
+        // Your own card, exiled once it has left (Colfenor's Urn, Bag of Devouring, Timothar, Eater of Virtue).
+        || !s.contains("target")
+            && grammar!(r"\bexile it\b", s)
+            && grammar!(
+                concat!(
+                    r"\bwhen(?:ever)? (?:[^,.]*? you control [^,.]*?dies|[^,.]*? you control dies|",
+                    r"you sacrifice [^,.]*?|equipped creature dies|",
+                    r"[^,.]*? is put into your graveyard from the battlefield), [^.]*?\bexile it\b"
+                ),
+                full
+            )
+        // The creature shrinking or tapping is the card itself (Jungle Wurm, Homarid, Mishra's War Machine).
+        || grammar!(SELF_SHRINK, full) && grammar!(r"\bit gets -", s) && !s.contains("target")
+        || grammar!(r"\btap it\b", s)
+            && grammar!(r"\b(?:this creature|this artifact)\b", full)
+            && !grammar!(r"\b(?:target|enchanted|blocks?|blocked|(?:a|an|another|each|that) creature)\b", full)
+        // A card in a library, a graveyard or on the stack is no permanent (Gonti, Thada Adel, Eye of the Storm).
+        || !s.contains("target")
+            && !has(s, &["destroy", "permanent you", "creature you"])
+            && grammar!(r"\bexile (?:it|that card)\b", s)
+            && grammar!(
+                concat!(
+                    r"(?:\btop card of (?:your|their|that player.s) library\b|",
+                    r"\bsearch (?:your|their|that player.s) library for (?:a|an) (?:[a-z-]+ )?card\b|",
+                    r"\bcard is put into your graveyard from your library\b|\bcasts an instant or sorcery card\b)",
+                    r"[^\x22]*?\bexile (?:it|that card)\b"
+                ),
+                full
+            )
+        // Libraries are not permanents (Doomsday Excruciator).
+        || !has(s, &["destroy", "target creature", "permanent"])
+            && grammar!(
+                r"\bexiles? [^.]*?\bcards? (?:of|from) (?:the (?:top|bottom) of )?(?:their|your|that player.s|its owner.s) librar",
+                s
+            )
+}
+
+fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str, face_text: &str) -> bool {
     let land = typ.contains("Land");
     let spell = has(typ, &["Instant", "Sorcery"]);
     let activation = activation_cost(full).is_some();
@@ -2646,7 +3492,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
     match r.role {
         "finisher" => {
             if s.contains("infect") {
-                return c.raw.power.as_deref().and_then(|p| p.parse::<u32>().ok()).is_some_and(|p| p >= 10);
+                // A team pump with infect is meant to kill (Triumph of the Hordes).
+                return grammar!(TEAM_INFECT, s)
+                    || c.raw.power.as_deref().and_then(|p| p.parse::<u32>().ok()).is_some_and(|p| p >= 10);
             }
             let trigger = s.split(',').next().unwrap_or(s);
             !(trigger.contains("loses the game") && has(trigger, &["when ", "whenever ", "if "]))
@@ -2655,6 +3503,13 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "ramp" => {
             if mana_filter(full) {
+                return false;
+            }
+            if r.id == "firebending" || r.id == "top-land" {
+                return true;
+            }
+            // A life payment or another cost in place of the card's own mana cost is not ramp (Snuff Out).
+            if grammar!(r"\brather than pay (?:this spell.s|~.s|its) mana cost\b", s) && !s.contains("add") {
                 return false;
             }
             if creates(s, "treasure") {
@@ -2684,7 +3539,10 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 return true;
             }
             if r.id == "land-ramp" {
-                return !land && !has(s, &["its controller", "their library", "that player"]);
+                // Someone else's search beside your own does not undo yours (Tempt with Discovery).
+                return !land
+                    && (!has(s, &["its controller", "their library", "that player"])
+                        || grammar!(r"(?:^|, |\. |— |\byou may )search your library\b", s));
             }
             if has(s, &["untap", "land creature token", "has affinity", "have affinity", "land card"])
                 && !s.contains("add")
@@ -2707,8 +3565,12 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             !has(s, &["its controller", "that player adds", "opponent adds"])
         }
         "fixing" => {
-            if intrinsic || mana_filter(full) {
+            if intrinsic || mana_filter(full) || r.id == "every-land-type" || r.id == "spend-any" {
                 return true;
+            }
+            // Mana the card's own Treasures give is not the card's own (C18, Goldspan Dragon).
+            if grammar!(r"\btreasures you control have\b", s) && creates(&c.text.to_lowercase(), "treasure") {
+                return false;
             }
             // A doubler that repeats the mana tapped does not fix; one that adds a mana of any colour does (Regal Behemoth).
             if mana_doubler(full) && !full.contains("enchanted land") && !grammar!(r"additional one mana of any colou?r", full) {
@@ -2770,8 +3632,19 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         "counter" => !has(full, &["whenever this creature becomes the target", "whenever ~ becomes the target"]),
         "wipe" if ["tuck-all", "mass-minus-counters", "mass-pump-shrink"].contains(&r.id) => true,
         "wipe" => {
-            if r.id == "mass-sacrifice" {
+            if r.id == "mass-sacrifice" || r.id == "edict-mass" {
                 return true;
+            }
+            // Only your own permanents leave (Day of the Dragons).
+            if grammar!(r"\b(?:exile|sacrifice|destroy|return) all (?:[a-z-]+ ){0,3}?you control\b", s)
+                && !has(s, &["opponent", "player", "all other"])
+            {
+                return false;
+            }
+            if grammar!(r"\breturns? (?:each|all)\b[^.]*? (?:to|onto) the battlefield\b", s)
+                && !has(s, &["destroy", "exile", "hand", "sacrifice"])
+            {
+                return false;
             }
             // A creature that sweeps as it leaves (Night Incarnate) is a wipe; one that only sacrifices or returns is not.
             if full.contains("leaves the battlefield")
@@ -2793,8 +3666,12 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 return false;
             }
             if s.contains("overload") {
+                // Overloading a target in a graveyard sweeps nothing (Mizzix's Mastery).
                 return c.text.to_lowercase().contains("damage")
-                    || has(&c.text.to_lowercase(), &["destroy", "exile", "return"]);
+                    || grammar!(
+                        r"\b(?:destroy|exile|return)\b[^.]*?\btarget\b(?![^.]*?\bcards?\b)",
+                        &c.text.to_lowercase()
+                    );
             }
             // C14: "1 damage to each opponent and each creature they control" still sweeps the creatures.
             let sweeps_creatures = grammar!(r"\beach (?:other )?creature", s);
@@ -2824,9 +3701,29 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "removal" => {
             let s = s.split(", where x is ").next().unwrap_or(s);
-            // "Each player sacrifices all permanents": a mass sacrifice (read by mass-sacrifice), not an edict.
-            if grammar!(MASS_SACRIFICE, s) {
+            if r.id == "edict-clause" {
+                return !s.contains("unless") && !mass_edict(s);
+            }
+            if grammar!(TARGET_SHIELD, s) || grammar!(EXILE_RIDER, s) && !grammar!(RIDER_DAMAGE, full) {
                 return false;
+            }
+            // "Each player sacrifices all permanents": a mass sacrifice (read by mass-sacrifice), not an edict.
+            // "At the beginning of each player's upkeep, that player sacrifices ... for each" (Smokestack).
+            if grammar!(MASS_SACRIFICE, s)
+                || mass_edict(s)
+                || s.starts_with("that player sacrifices") && mass_edict(full)
+            {
+                return false;
+            }
+            if r.id == "airbend" || r.id == "bite-x" {
+                return true;
+            }
+            if takes_only_your_own(c, s, full) {
+                return false;
+            }
+            // An opponent sacrificing as the effect is removal, whatever else the sentence names.
+            if s.contains("annihilator") || grammar!(EDICT, s) && !grammar!(EDICT_TRIGGER, s) && !s.contains("unless") {
+                return true;
             }
             // A fight takes on a creature that is not yours; "fights another target creature you control" is not removal.
             if r.id == "fight" {
@@ -2921,9 +3818,6 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if s.contains("unless") && has(s, &["pay", "pays"]) && s.contains("sacrific") {
                 return false;
             }
-            if s.contains("annihilator") {
-                return true;
-            }
             let counted = s.replace("cards in your hand", "cards held");
             if has(&counted, &["graveyard", "your hand", "target card"])
                 || grammar!(r"\btarget spells?\b(?! or (?:nonland )?permanent\b)", s)
@@ -2959,7 +3853,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             }
             !s.contains("gain control of this") && !s.contains("gain control of ~")
         }
-        "blink" => !s.contains("owner's hand") && !s.contains("your hand"),
+        "blink" => !s.contains("owner's hand") && !s.contains("your hand") && !self_flip(c, s),
         // A one-turn lock is protection; behind a counterspell or a bounce it is a rider with no role of its own.
         "protection" if r.id == "turn-cast-lock" || r.id == "turn-attack-lock" => {
             // "Players dealt damage this way can't cast ..." is a rider on the damage, not a lock of its own.
@@ -2970,6 +3864,25 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 )
         }
         "protection" => {
+            if r.id == "prevention-shield" || r.id == "target-shield" {
+                return true;
+            }
+            if grammar!(OWN_DAMAGE_PREVENTION, s) && !s.contains("dealt to") {
+                return false;
+            }
+            if grammar!(PLAYER_SHIELD, s) || grammar!(CLASS_SHIELD, s) {
+                return true;
+            }
+            let for_a_turn = has(s, &["until end of turn", "until your next turn", "this turn"]);
+            if for_a_turn && grammar!(TARGET_THEN_SHIELDED, full) && grammar!(PRONOUN_SHIELDED, s)
+                || grammar!(COUNTER_ON_CREATURE, full) && grammar!(THEN_SHIELDED, s)
+                || grammar!(TEAM_THEN_SHIELDED, full)
+                    && grammar!(r"^(?:until end of turn, )?(?:they|those creatures)\b", s)
+                || grammar!(COUNTERED_SHIELD, s)
+                || !spell && !self_sac && grammar!(PREVENT_YOURS, s)
+            {
+                return true;
+            }
             (grant && keyword_grant(s)
                 || s.contains("phase")
                 || has(
@@ -2991,6 +3904,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if r.id == "discover" {
                 return true;
             }
+            if r.id == "top-card-netted" {
+                return repeat && !self_sac && !spell;
+            }
             // A wheel you get nets cards whatever the count (a wheel is not a loot).
             if r.id.starts_with("wheel-draw") {
                 return !opponent_wheel(s);
@@ -3003,6 +3919,27 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             }
             if s.contains("you become the monarch") {
                 return true;
+            }
+            if spell && line_rummages(full, face_text) {
+                return false;
+            }
+            if !s.contains("draw") {
+                if repeat && !self_sac && !spell && grammar!(TOP_TO_HAND, s) {
+                    return true;
+                }
+                // The countered spell's controller gets the card (Tibalt's Trickery).
+                if grammar!(r"\bcounter target\b", full) && grammar!(r"\bthey may (?:cast|play)\b", s) {
+                    return false;
+                }
+                // Casting the card itself again later is not another card (Spara's Adjudicators).
+                if grammar!(r"\byou may cast (?:this card|~)(?: from exile\b| for as long as)", s)
+                    && !grammar!(
+                        r"\b(?:cast|play) (?:it|them|that card|those cards|cards|spells)\b|top of your library",
+                        s
+                    )
+                {
+                    return false;
+                }
             }
             if !s.contains("draw") && (s.contains("investigate") || creates(s, "clue") || creates(s, "junk")) {
                 return repeat && !self_sac && !spell;
@@ -3032,6 +3969,8 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 }
                 if has(s, &["draw a card", "draws a card"])
                     && !has(s, &["for each", "equal to"])
+                    // Two or more for you beside one for someone else (Words of Wisdom) is not a cantrip.
+                    && !grammar!(r"\bdraws? (?:two|three|four|five|six|seven|x) cards?, then each (?:other player|opponent) draws a card\b", s)
                     && (spell || self_sac)
                     && !c.text.to_lowercase().contains("choose the same mode more than once")
                     && !c.text.to_lowercase().contains("choose one or more")
@@ -3082,7 +4021,17 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                 || s.contains("pile into your hand")
         }
         "selection" => {
+            if r.id == "spell-rummage" {
+                return true;
+            }
             if wheel_line(full) || has(s, &["cast the exiled", "play the exiled"]) {
+                return false;
+            }
+            if grammar!(TOP_TO_HAND, s) && !has(s, &["scry", "surveil"]) {
+                return false;
+            }
+            // A land to the battlefield, anything else to hand: nothing is chosen (Coiling Oracle).
+            if grammar!(FORCED_TOP_CARD, full) && !has(full, &["scry", "surveil", "you may"]) {
                 return false;
             }
             if creates(s, "blood") {
@@ -3123,7 +4072,15 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "discard" if wheel_line(full) => false,
         "discard" if r.id == "reveal-discard" || r.id == "hand-exile" => true,
-        "discard" => !(s.contains("draw") && grammar!(r"(?:each player|players)\b[^.,]*?\bdiscards?\b", s)),
+        "discard" => {
+            let loot = as_yours(s);
+            // A draw-then-discard aimed at one player is one loot, not a discard effect (ruling 11).
+            !(s.contains("draw") && grammar!(r"(?:each player|players)\b[^.,]*?\bdiscards?\b", s))
+                && !(spell
+                    && loot != s
+                    && line_rummages(s, face_text)
+                    && your_cards(&loot, "discard") <= your_cards(&loot, "draw"))
+        }
         "gy-hate" => {
             // Exile of creatures from the battlefield or a graveyard (Angel of Serenity) is removal; the graveyard is a rider.
             if grammar!(r"target creatures from the battlefield and/or creature cards from graveyards", s) {
@@ -3141,9 +4098,27 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             !s.contains("your graveyard") && !s.contains("onto the battlefield") && !s.contains("then puts all cards")
         }
         "recursion" => {
+            if ["graveyard-cast", "graveyard-exile-cast", "dies-to-hand", "granted-to-hand", "graveyard-chosen"]
+                .contains(&r.id)
+            {
+                return true;
+            }
+            if r.id == "graveyard-shuffle" {
+                return !s.contains("hand");
+            }
+            if creature_cards_only(s) {
+                return false;
+            }
+            // Counting graveyard cards to cast this card returns nothing (Serpent of the Pass).
+            if returns_only_self(full)
+                || s.contains("cast this spell") && !grammar!(r"\b(?:return|put)\b|from (?:your|a) graveyard", s)
+            {
+                return false;
+            }
             if !has(s, &["hand", "library"]) {
                 if let Some(object) = battlefield_object(s) {
-                    return s.contains("your graveyard")
+                    return (s.contains("your graveyard")
+                        || s.contains("a graveyard") && object.contains("planeswalker"))
                         && has(
                             object,
                             &["artifact", "enchantment", "planeswalker", "land card", "permanent card", "noncreature"],
@@ -3164,8 +4139,17 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     || s.contains("cards in graveyards"))
         }
         "reanimate" => {
-            if has(s, &["return this", "return ~", "from anywhere"]) {
+            if r.id == "chosen-reanimate" || r.id == "return-all-cards" || r.id == "granted-return" {
+                return true;
+            }
+            if grammar!(TARGET_REANIMATE, s) {
+                return true;
+            }
+            if has(s, &["return this", "return ~", "from anywhere"]) || returns_only_self(full) {
                 return false;
+            }
+            if r.id == "dies-return" {
+                return true;
             }
             if let Some(object) = battlefield_object(s) {
                 return !object.contains("noncreature")
@@ -3181,6 +4165,8 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             r.id != "fill-manifest" || !spell || full.trim_start_matches("• ").starts_with("manifest dread")
         }
         "theft" => true,
+        // Lands put into play are `ramp`, whoever owned them (Oblivion Sower).
+        "cheat" if grammar!(r"\bputs? (?:[^ .]+ ){0,9}?land cards?\b", s) && puts_only_self_or_land(s) => false,
         "cheat" => match r.id {
             // "That player may put" is someone else's card, unless each player (you too) gets the turn (Braids style).
             "cheat-hand" => {
@@ -3211,7 +4197,7 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         "goad" => r.id != "force-one" || !s.contains("equipped creature"),
         "copy" => s.contains("create") || !s.contains("a copy of ~") && !s.contains("copy of this"),
         "tokens" => {
-            if r.id == "token-double" {
+            if r.id == "token-double" || r.id == "endure" {
                 return true;
             }
             if compensation_creator(s) {
@@ -3231,7 +4217,36 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                         || has(s.split("copy").nth(1).unwrap_or(""), &["creature", "permanent"]))
         }
         "anthem" => {
-            if grammar!(r"up to NUMBER target creatures", s) {
+            // C8: deathtouch for one turn alone is no stat pump, evasion or combat-damage keyword.
+            let one_turn_deathtouch = s.contains("deathtouch")
+                && s.contains("until end of turn")
+                && !has(
+                    s,
+                    &[
+                        "get +",
+                        "gets +",
+                        "double strike",
+                        "flying",
+                        "menace",
+                        "trample",
+                        "vigilance",
+                        "first strike",
+                        "fear",
+                        "+1/+1 counter on each",
+                    ],
+                );
+            if one_turn_deathtouch {
+                return false;
+            }
+            if r.id == "counter-subset-grant" {
+                return true;
+            }
+            if grammar!(r"up to NUMBER target creatures", s)
+                || grammar!(
+                    r"\b(?:two|three|one or two) (?:other )?target creatures(?: you control)? (?:each )?(?:get|gain)\b",
+                    s
+                )
+            {
                 return false;
             }
             if s.contains("+1/+1 counter on each creature") {
@@ -3283,21 +4298,40 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     ],
                 )
         }
-        "sac-outlet" => activation && !self_sac,
+        "sac-outlet" => {
+            activation && !self_sac && !activation_cost(full).is_some_and(|(cost, _)| sacrifices_only_tokens(cost))
+        }
+        "drain" if r.id == "extort-drain" => true,
+        "drain" if r.id == "drain-damage-equal" => {
+            // "That much damage to each other opponent" drains the table, though combat damage sets it off.
+            if grammar!(r"\bdeals? that much damage to each other opponent\b", s) {
+                return repeat && !self_sac;
+            }
+            !s.contains("combat damage") && (repeat && !self_sac || s.contains("each opponent"))
+        }
         "drain" => {
-            !has(
-                s,
-                &[
-                    "combat damage",
-                    "damage to any target",
-                    "damage to target creature",
-                    "damage to you",
-                    "whenever an opponent loses",
-                    "whenever a player loses",
-                ],
-            ) && (repeat || s.contains("each opponent"))
+            !s.contains("prevent that damage")
+                && !has(
+                    s,
+                    &[
+                        "combat damage",
+                        "damage to any target",
+                        "damage to target creature",
+                        "damage to you",
+                        "whenever an opponent loses",
+                        "whenever a player loses",
+                    ],
+                )
+                && (repeat || s.contains("each opponent"))
         }
         "lifegain" => {
+            if r.id == "extort-lifegain" {
+                return true;
+            }
+            // A land's one life as it enters is incidental.
+            if land && grammar!(LAND_ONE_LIFE, full) {
+                return false;
+            }
             if creates(s, "food") {
                 return repeat && !self_sac && !spell;
             }
@@ -3310,7 +4344,9 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             if s.contains("lifelink") {
                 return !spell
                     && (!s.contains("until end of turn") || activation)
-                    && (grant || !has(s, &["gain", "has", "have"]) && s.split(", ").any(|w| w == "lifelink"));
+                    && (grant
+                        || grammar!(SELF_LIFELINK, s)
+                        || !has(s, &["gain", "has", "have"]) && s.split(", ").any(|w| w == "lifelink"));
             }
             if repeat && has(s, &["target player gains", "target opponent gains"]) {
                 return true;
@@ -3346,8 +4382,34 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     || s.starts_with("you gain"))
         }
         "counters" => {
-            if r.id == "counter-double" {
+            // Time counters are bookkeeping (convention 4).
+            if grammar!(
+                r"\b(?:a|an|another|one|two|three|four|five|six|seven|x|that many|of|each|with a|more) time counters?\b",
+                s
+            ) && !has(s, &["+1/+1", "-1/-1", "proliferate"])
+            {
+                return false;
+            }
+            if r.id == "counter-double" || r.id == "counter-entry" {
                 return true;
+            }
+            // A bounty counter only marks a creature.
+            if s.contains("bounty counter") && !has(s, &["+1/+1", "proliferate"]) {
+                return false;
+            }
+            // One counter on the creature a one-time effect just returned rides on the reanimation (Kardur's).
+            let first = c.raw.name.split([' ', ',']).next().unwrap_or("").to_lowercase();
+            if (grammar!(
+                r"^(?:[ivx, ]+ — )?put (?:a|an additional) \+1/\+1 counter on (?:it|that creature|~|this creature)\b",
+                s
+            ) || s.starts_with(&format!("put a +1/+1 counter on {first}")))
+                && (spell || grammar!(r"^(?:[ivx]+(?:, [ivx]+)* — |exhaust )", full))
+                && grammar!(
+                    r"\b(?:return|put) [^.]*?\bcreature\b[^.]*?\bcards?\b[^.]*?\b(?:to|onto) the battlefield\b",
+                    full
+                )
+            {
+                return false;
             }
             // Explore puts a +1/+1 counter or a land in hand: counters when it repeats, not once as a creature enters.
             if r.id == "explore" {
@@ -3383,7 +4445,11 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
             }
             let effect = s;
             // Zone-change annotations are bookkeeping, independent of the counter's name.
-            if has(effect, &["with a ", "with an "]) && effect.contains("counter on it") {
+            // "Each creature you control with a +1/+1 counter on it" names the targets, not an annotation.
+            if has(effect, &["with a ", "with an "])
+                && effect.contains("counter on it")
+                && !grammar!(r"counters? on each [^.]*? with (?:a|an) [^.]*?counter on (?:it|them)", effect)
+            {
                 return false;
             }
             if !has(
@@ -3461,6 +4527,8 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
                     ))
                 && !has(full, &["an opponent controls", "opponents control", "defending player controls"])
         }
+        // One enchanted blocker is a restriction on it, not evasion for your team.
+        "evasion" if r.id == "cant-block-yours" => !s.contains("enchanted creature"),
         // The grant must go to another creature: not "this creature" (a self grant) and not an opponent's creature.
         "evasion" if r.id == "landwalk-grant" || r.id == "double-strike-grant" => {
             // A grant the card makes to itself (Camato Scout, Veldrane of Sengir) is not a grant to another creature.
@@ -3473,10 +4541,17 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str) -
         }
         "evasion" => (grant || s.starts_with("all ")) && keyword_grant(s) && !s.contains("can't attack"),
         "stax" if r.id == "stun-lock" => stun_lock(s),
+        "stax" if r.id != "restriction" => true,
         "stax" => {
-            // A one-turn lock is `protection`: the restriction must still read in what is left without it.
-            if r.id == "restriction" && turn_lock(s) {
-                let standing: Vec<&str> = s.split(". ").filter(|sentence| !turn_lock(sentence)).collect();
+            // A tax on your own spells only is a drawback (the Leeches).
+            if grammar!(r"\bspells you cast[^.]*?\bcost [^.]*?\bmore\b", s) && !s.contains("opponent") {
+                return false;
+            }
+            // A one-turn lock is `protection`, and one missed untap step is no lock: the restriction must still read in
+            // what is left without them.
+            let one_shot = |x: &str| turn_lock(x) || grammar!(ONE_UNTAP, x);
+            if one_shot(s) {
+                let standing: Vec<&str> = s.split(". ").filter(|sentence| !one_shot(sentence)).collect();
                 if !grammar!(RESTRICTION, &standing.join(". ")) {
                     return false;
                 }
@@ -3992,6 +5067,7 @@ pub fn audit(
 }
 
 const SPARSE_NEW: &str = "A printed wording of a 2026-12-22 role that few cards use.";
+const SPARSE_AUDIT: &str = "A printed wording from the 2026-12-23 audit, rulings or review that few cards use.";
 /// Rare alternatives are frozen here with semantic reasons; new sparse alternatives fail lint.
 const EXCEPTIONS: &[(&str, &str)] = &[
     (
@@ -4098,6 +5174,45 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         SPARSE_NEW,
     ),
     (r"\beach opponent must attack\b", SPARSE_NEW),
+    // The 2026-12-23 audit and rulings: each is the only printed form of its wording.
+    (
+        r"\btarget creature you control deals x damage to (?:any other target|another target (?:creature|planeswalker|permanent))[^.]*?, where x is its power",
+        SPARSE_AUDIT,
+    ),
+    (r"\bcards? in your graveyard (?:gain|gains|have|has) .[^\x22]*?\bcast this card\b", SPARSE_AUDIT),
+    (
+        r"\breturn to the battlefield (?:tapped )?all [^.]*?\bcreature\b[^.]*?cards? in (?:your|all) graveyards?",
+        SPARSE_AUDIT,
+    ),
+    (r"\b(?:you|players) may spend mana as though it were mana of any (?:colou?r|type)(?=\.|$| and )", SPARSE_AUDIT),
+    (
+        r"\b(?:each player|each opponent|each other player) chooses (?:a|an|one) [^.]*?(?:\band|, then) sacrifices it\b",
+        SPARSE_AUDIT,
+    ),
+    (
+        r"\bfor each (?:player|opponent), choose [^.]*?(?:permanent|creature|land|artifact|enchantment)[^.]*\. those players sacrifice those\b",
+        SPARSE_AUDIT,
+    ),
+    (r"\benchanted (?:creature|permanent).s controller sacrifices (?:a|an|one) ", SPARSE_AUDIT),
+    (r"\btap all [^.]*\. they don.t untap during their controllers. untap steps?\b", SPARSE_AUDIT),
+    (
+        r"\b(?:each player|each opponent|your opponents|opponents|players) can (?:cast spells|activate abilities)(?: and activate abilities)? only during their own turns\b",
+        SPARSE_AUDIT,
+    ),
+    (r"\bmay cast target (?:[a-z-]+ )*?cards? in (?:a|your) graveyard\b", SPARSE_AUDIT),
+    (r"\bvotes for [^.]*?\bcards? in your graveyard\. return [^.]*?to your hand\b", SPARSE_AUDIT),
+    (
+        r#"\bexiles all (?:artifact|enchantment|land)(?: and (?:artifact|enchantment|land))? cards from their graveyard[^\x22]*?\bputs all cards they exiled this way onto the battlefield\b"#,
+        SPARSE_AUDIT,
+    ),
+    (
+        r"\bcreature card is put into (?:a|an opponent.s) graveyard from anywhere, [^.]*\. if you do, put it onto the battlefield\b",
+        SPARSE_AUDIT,
+    ),
+    (
+        r"\b(?:look at|reveal) the top card of your library\. you may (?:reveal (?:it|that card) and )?put (?:it|that card) into your hand\b",
+        SPARSE_AUDIT,
+    ),
     (r"^• untap that (?:creature|land|permanent|artifact)\b", SPARSE_NEW),
     (
         r#"\btarget (?:players?|opponents?)\b[^"]*?\bcreatures? (?:they|those players) controls? attacks?\b[^.]*?\bif able\b"#,
@@ -4120,6 +5235,24 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         r"\b(?:all|each) (?:other )?(?:[a-z-]+ )?creatures?\b(?! you control)[^.]*?\bgets? \+[0-9x]+/-(?:x|[1-9])",
         SPARSE_NEW,
     ),
+    (r"\bif a creature dealt damage by [^,.]*? this turn died, put that card onto the battlefield\b", SPARSE_AUDIT),
+    (r"^[0-9]+(?:[—–+-][0-9]*)? \| [^|]*?\breturn (?:that card|those cards) to your hand\b", SPARSE_AUDIT),
+    (r"\bcards? of your graveyard\b[^.]*\. [^.]*?\bput the (?:other|rest)(?: one)? into your hand\b", SPARSE_AUDIT),
+    (
+        r"\bwhenever [^,.]*?\b(?:permanent|artifact|enchantment|land)s? [^,.]*?(?:is|are) put into (?:a|your) graveyard from the battlefield, (?:you may )?return (?:that card|it) to (?:its owner.s|your) hand\b",
+        SPARSE_AUDIT,
+    ),
+    (r"\beach player reveals the top card of their library\b[^.]*?\bthen puts it into their hand\b", SPARSE_AUDIT),
+    (
+        r"\byou and [^.]*? each reveal the top card of your library\.[^\x22]*?\byou each put the card you revealed into your hand\b",
+        SPARSE_AUDIT,
+    ),
+    (
+        r"\b(?:each player|each opponent|each other player|target opponent|target player) chooses (?:a|an|one) [^.]*?(?:\band|, then) sacrifices it\b",
+        SPARSE_AUDIT,
+    ),
+    (r"\benchanted creature.s controller, that player sacrifices that creature\b", SPARSE_AUDIT),
+    (r"\bchoose a creature that player controls\b[^\x22]*?\bthat player sacrifices those creatures\b", SPARSE_AUDIT),
 ];
 
 fn alternatives(pattern: &str) -> Vec<&str> {
@@ -4674,8 +5807,16 @@ pub fn validate_with(
             .iter()
             .filter(|i| names.contains(i) && !ctx.excluded.contains(&index.cards[**i as usize].raw.oracle_id))
         {
+            // Ruling 11: the engine counts the two cards an "additional cost: discard a card" spell draws; the role is
+            // `selection`, so its `draw` tag is no evidence for the `draw` role (Big Score).
+            let rummage = matches!(c["types"].as_str(), Some("I" | "S"))
+                && tags.contains_key("discard1")
+                && tags.get("draw").is_some_and(|n| n.as_str() == Some("2") || n.as_u64() == Some(2));
             for (tag, value) in tags {
                 for &role in tag_roles(tag, value).0 {
+                    if rummage && role == "draw" {
+                        continue;
+                    }
                     pairs.insert((i, role));
                 }
             }
