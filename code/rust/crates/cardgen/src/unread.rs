@@ -948,7 +948,12 @@ pub fn check(cards: &[CardText], base: &Baseline, open: &BTreeSet<String>) -> Ve
         } else {
             let changed = r.digest.changes(&c.digest);
             if !changed.is_empty() {
-                out.push(format!("{name} | changed since its digest was reviewed: {}", changed.join(", ")));
+                let mut line = format!("{name} | changed since its digest was reviewed: {}", changed.join(", "));
+                if r.state == State::Faulty {
+                    let how = settle_command(name, "read");
+                    line += &format!("; it is faulty: if this repairs it, `{how}`");
+                }
+                out.push(line);
             }
         }
         if r.state == State::Faulty && r.why.is_empty() {

@@ -250,7 +250,9 @@ fn a_file_with_conflict_markers_says_how_to_resolve_it() {
 #[test]
 fn losing_nights_whispers_draw_fails() {
     let failures = after(|_, built| built.get_mut("Night's Whisper").unwrap().remove_tag("draw"));
-    let want = "Night's Whisper | changed since its digest was reviewed: tags ('draw=2' -> '')";
+    // Night's Whisper is faulty, so the line also says how a person marks the repair
+    let want = "Night's Whisper | changed since its digest was reviewed: tags ('draw=2' -> ''); it is faulty: \
+                if this repairs it, `cardgen audit --unread --mark \"Night's Whisper\" read`";
     assert_eq!(failures, [want]);
 }
 
