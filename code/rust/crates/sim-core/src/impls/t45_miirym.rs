@@ -457,7 +457,9 @@ fn act_takes(g: &Game, p: PlayerId) -> Takes {
             left.iter_mut().filter(|x| x.0 == q).for_each(|x| x.1 -= 13);
         }
     }
-    Takes::life(dead)
+    let mut takes = check::pinged(g, p);
+    takes.who = dead;
+    takes
 }
 
 /// Wrathful Red Dragon on the battlefield and Blasphemous Act castable from hand: 13 damage per Dragon of yours (per

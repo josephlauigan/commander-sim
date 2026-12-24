@@ -227,6 +227,8 @@ pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Tak
     let by_life = |q: PlayerId| !takes.alt && !takes.alt_who.contains(&q);
     // the loop is one shortcut: everyone it would take out through their life answers it before anyone is gone, and
     // then everything is read again
+    let reread = g.loop_takes;
+    let was = reread.map(|f| f(g, p));
     for &q in &opps {
         if takes.who.contains(&q) && by_life(q) && !cant_lose_now(g, q) && !crate::engine::zones::loop_window(g, p, q)?
         {
@@ -234,6 +236,11 @@ pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Tak
             return crate::engine::life::check_state(g);
         }
     }
+    // whom the windows' answers put out of the line's reach (a shield against its damage, hexproof, a blocker): the
+    // line's own reading of the board dropped them
+    let now = reread.map(|f| f(g, p));
+    let out_of_reach =
+        |q: PlayerId| was.as_ref().zip(now.as_ref()).is_some_and(|(w, n)| w.who.contains(&q) && !n.who.contains(&q));
     // a random loop (Urza's {5}) is played out card by card: the Ballista comes, or it does not
     if takes.chance.is_some() && !crate::impls::urza_loop::run(g, p)? {
         crate::glog!(g, "    {}'s loop does not find a way to win", g.player(p).name);
@@ -241,7 +248,7 @@ pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Tak
     }
     let mut left = vec![];
     for q in opps {
-        if !takes.who.contains(&q) || cant_lose_now(g, q) {
+        if !takes.who.contains(&q) || cant_lose_now(g, q) || out_of_reach(q) || takes.stopped(g, p, q) {
             left.push(q);
             continue;
         }

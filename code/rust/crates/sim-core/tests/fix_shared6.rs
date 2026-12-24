@@ -1443,3 +1443,106 @@ fn a_leaving_player_takes_their_own_and_gives_back_what_they_only_controlled() {
         }
     }
 }
+
+/// D3: a damage loop's targets are read again after its window: Judgment of Alexander cast there by a person prevents
+/// the Ballista's damage to them
+#[test]
+fn a_persons_damage_prevention_in_the_loop_window_saves_them() {
+    let mut g = seats(&["jin_gitaxias", KR, KRENKO, "edgar-markov-mardu-vampires"]);
+    for n in ["Rings of Brighthearth", "Basalt Monolith"] {
+        let m = perm(&mut g, P, n);
+        g.perm_mut(m).sick = false;
+    }
+    lands(&mut g, P, "Island", 2, false);
+    hand(&mut g, P, &["Walking Ballista"]);
+    hand(&mut g, Q, &["Judgment of Alexander"]);
+    for c in "WWW".chars() {
+        g.player_mut(Q).pool.add(c, 1);
+    }
+    let asked: Arc<Mutex<bool>> = Arc::default();
+    let seen = asked.clone();
+    let h = ScriptHuman::from_fn(move |r| match r.kind {
+        "priority" if r.prompt.contains("combo loop") && !std::mem::replace(&mut *seen.lock().unwrap(), true) => {
+            Answer::Action(cast0())
+        }
+        "priority" => Answer::Action(serde_json::json!({"do":"pass"})),
+        _ => Answer::Cancel,
+    });
+    g.humans.add(Q, Arc::new(h));
+    let i = combos::combo_index("Power Artifact").unwrap();
+    combos::attempt(&mut g, P, i as i64).unwrap();
+    settle(&mut g);
+    assert!(*asked.lock().unwrap() && g.player(Q).hand.is_empty(), "control: asked and cast: {:?}", g.log);
+    let alive = [1, 2, 3].map(|q| g.player(PlayerId(q)).alive);
+    assert_eq!(alive, [true, false, false], "{:?}", g.log);
+    assert!(g.player(P).alive && !g.over);
+}
+
+/// D3: the same whenever in the line the shield goes up, and for the ways a line takes a seat: a fog, Judgment of
+/// Alexander and Teferi's Protection against a swarm's attack, the last two against pings. Who is not behind it dies
+#[test]
+fn a_shield_put_up_in_any_window_of_a_line_keeps_its_owner_in() {
+    let mut bad = vec![];
+    for (part, pieces, held, shield) in [
+        ("Kiki-Jiki", &["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"][..], None, "Constant Mists"),
+        ("Kiki-Jiki", &["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"][..], None, "Judgment of Alexander"),
+        ("Kiki-Jiki", &["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"][..], None, "Teferi's Protection"),
+        (
+            "Heliod, Sun-Crowned + Walking",
+            &["Heliod, Sun-Crowned", "Walking Ballista"][..],
+            None,
+            "Judgment of Alexander",
+        ),
+        (
+            "Heliod, Sun-Crowned + Walking",
+            &["Heliod, Sun-Crowned", "Walking Ballista"][..],
+            None,
+            "Teferi's Protection",
+        ),
+        (
+            "Power Artifact",
+            &["Rings of Brighthearth", "Basalt Monolith"][..],
+            Some("Walking Ballista"),
+            "Teferi's Protection",
+        ),
+    ] {
+        let deck = if part.starts_with("Heliod") { "zur-esper-enchantment-control" } else { "jin_gitaxias" };
+        let mut g = seats(&[deck, KR, KRENKO, "edgar-markov-mardu-vampires"]);
+        for &n in pieces {
+            if n == "Walking Ballista" {
+                let c = card(&mut g, n);
+                zones::enter(&mut g, P, c, zones::Enter { sick: false, plus: 2, ..Default::default() }).unwrap();
+            } else {
+                let m = perm(&mut g, P, n);
+                g.perm_mut(m).sick = false;
+            }
+        }
+        for land in ["Island", "Plains"] {
+            lands(&mut g, P, land, 3, false);
+        }
+        if let Some(n) = held {
+            hand(&mut g, P, &[n]);
+        }
+        hand(&mut g, Q, &[shield]);
+        for land in ["Plains", "Forest"] {
+            lands(&mut g, Q, land, 3, false);
+        }
+        for c in "WWWGGG".chars() {
+            g.player_mut(Q).pool.add(c, 1);
+        }
+        let who = person(&mut g, Q, cast0(), &["none"], false); // (no buyback)
+        let i = combos::combo_index(part).unwrap_or_else(|| panic!("no line {part}"));
+        assert!(combos::ready_to_go(&g, P, i), "control: {part} is ready");
+        combos::attempt(&mut g, P, i as i64)
+            .unwrap_or_else(|e| panic!("{e:?} {part} + {shield}: {}\n{:?}", who.log(), g.log));
+        settle(&mut g);
+        assert!(g.player(Q).hand.is_empty(), "control: {shield} cast: {}\n{:?}", who.log(), g.log);
+        let alive = [1, 2, 3].map(|q| g.player(PlayerId(q)).alive);
+        // (a fog stops every attacker's damage, not only that to the one who cast it)
+        let want = if shield == "Constant Mists" { [true; 3] } else { [true, false, false] };
+        if alive != want {
+            bad.push(format!("{part} + {shield}: {alive:?} {:?}", g.log));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}

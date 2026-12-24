@@ -631,7 +631,7 @@ pub(crate) fn mana_sink(g: &Game, p: PlayerId, supply: &Supply, line: &[(CardId,
     if outright {
         wins
     } else if let Some(q) = lone {
-        Takes::alt(vec![q])
+        Takes::alt(vec![]).aimed(vec![q])
     } else if damage {
         pinged
     } else if let Some(c) = crate::impls::urza_loop::chance(g, p, line).filter(|_| new_ballista) {
@@ -1066,12 +1066,14 @@ pub fn run_steps(g: &mut Game, p: PlayerId, cmb: &Combo) -> Res<bool> {
 /// every loop window in there (`zones::loop_window`)
 fn finish_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res {
     let before = std::mem::replace(&mut g.loop_groups, cmb.groups);
+    let read = std::mem::replace(&mut g.loop_takes, cmb.takes);
     let r = match (cmb.finish, takes) {
         (Some(f), _) => f(g, p),
         (None, Some(t)) => crate::ai::win_over(g, p, &t, "combo"),
         (None, None) => crate::ai::win(g, p, "combo", Some(true)),
     };
     g.loop_groups = before;
+    g.loop_takes = read;
     r
 }
 
@@ -2316,7 +2318,10 @@ fn drain_takes(g: &Game, p: PlayerId, casts: &[CardId], gone: Option<PermId>) ->
     }
     // an opponent who loses life for ever without losing makes it a draw (CR 104.4b): never start that, unless p can
     // break the loop
-    let reaches = |q| crate::impls::t4::drain_targets(g, p, q);
+    // (read once a seat: whether it may be targeted)
+    let reach =
+        g.opps(p).filter(|&q| !each && crate::impls::t4::drain_targets(g, p, q)).fold(0u64, |m, q| m | 1 << q.0);
+    let reaches = |q: PlayerId| reach & (1 << q.0) != 0;
     let endless =
         g.opps(p).any(|q| !g.player(q).life_locked && (each || reaches(q)) && !crate::impls::t4::can_die(g, q));
     if endless && crate::impls::t4::loop_break(g, p, casts).is_none() {
@@ -2789,7 +2794,7 @@ fn staff_takes(g: &Game, p: PlayerId) -> Takes {
             .any(|n| outlet(n).is_some_and(|m| check::mana_works(g, p, m)));
     let pinged = if ping { check::pinged(g, p) } else { Takes::none() };
     let dies = if free_outlet(g, p, None).is_some() { check::death_takes(g, p, false) } else { Takes::none() };
-    Takes::life(pinged.and(dies).who)
+    Takes { alt: false, alt_who: vec![], ..pinged.and(dies) }
 }
 
 fn staff(g: &Game, p: PlayerId) -> Ready {

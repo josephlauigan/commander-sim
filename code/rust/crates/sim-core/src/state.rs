@@ -1678,6 +1678,8 @@ pub struct Game {
     pub drain_loop: crate::impls::t4::LoopRecord,
     /// the card names (one group per piece) of the combo line now running, read around its loop windows
     pub loop_groups: &'static [&'static [&'static str]],
+    /// whom the running line takes, as a function of the board: read before and after its windows (`ai::win_over`)
+    pub loop_takes: Option<crate::impls::line_check::TakesFn>,
     /// the colours of the source whose targets are being chosen or checked (CR 702.11c: hexproof from a colour)
     pub targeting: crate::cards::Colors,
     /// the cards a loop in progress is looking for: a search or a Ponder takes one of them (`urza_loop::run`)
@@ -1901,6 +1903,7 @@ impl Game {
             sphinx_depth: 0,
             drain_loop: (None, 0, vec![]),
             loop_groups: &[],
+            loop_takes: None,
             targeting: crate::cards::Colors::NONE,
             token_loans: vec![],
             loop_wants: vec![],

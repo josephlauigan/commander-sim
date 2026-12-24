@@ -1515,8 +1515,8 @@ fn loop_long(g: &Game, p: PlayerId) -> bool {
 /// a drain of p's that targets (Sanguine Bond, Vito, Enduring Tenacity: black) can target q: shroud, hexproof,
 /// protection from everything and Veil of Summer's hexproof from black
 pub(crate) fn drain_targets(g: &Game, p: PlayerId, q: PlayerId) -> bool {
-    let black = crate::cards::Colors::from_letters("B");
-    choice::player_legal(g, p, q, &|_, _| true) && (q == p || !crate::engine::values::player_hexproof_from(g, q, black))
+    // (`player_legal` reads hexproof and shroud already: Veil of Summer's hexproof from black is what is left)
+    choice::player_legal(g, p, q, &|_, _| true) && (q == p || !crate::engine::values::veil_shield(g, q))
 }
 
 /// the opponents a drain of p's can take out of the game: they can die, and a drain that targets can target them
