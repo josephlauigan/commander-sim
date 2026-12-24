@@ -184,7 +184,7 @@ const LAST: u16 = 8;
 type S = (u16, V, V, i32);
 /// spell: None (an ability), Some(true) an artifact spell, Some(false) another spell
 fn reach(cards: &[(&str, bool)], r: R, life: i32, spell: Option<bool>, die: bool) -> HashMap<V, (bool, u32, u32)> {
-    explore(cards, r, life, spell, die, 0).0
+    explore(cards, r, life, spell, die, 0, [0; 6]).0
 }
 /// every state (which cards are activated, the mana floating, the life left) with each pool's best rank, the cards of
 /// `gone` not to be activated
@@ -195,10 +195,11 @@ fn explore(
     spell: Option<bool>,
     die: bool,
     gone: u16,
+    float: V,
 ) -> (HashMap<V, (bool, u32, u32)>, HashSet<S>) {
     let abs: Vec<Vec<A>> = (0..cards.len()).map(|i| abilities(cards, i, r)).collect();
     let mut seen: HashSet<S> = HashSet::new();
-    let mut todo: Vec<S> = vec![(0, [0; 6], [0; 6], life)];
+    let mut todo: Vec<S> = vec![(0, float, [0; 6], life)];
     let mut best: HashMap<V, (bool, u32, u32)> = HashMap::new();
     while let Some(st) = todo.pop() {
         if !seen.insert(st) {
@@ -358,8 +359,9 @@ fn beats(a: &Left, b: &Left) -> bool {
     let (x, y) = (measure(&a.untapped), measure(&b.untapped));
     x > y || x == y && a.gone & !b.gone == 0 && measure(&a.now) > measure(&b.now)
 }
-type Untapped = HashMap<(u16, i32), Vec<V>>;
-/// what the cards not in `gone` can still make, at `now` life, on top of `float`
+type Untapped = HashMap<(u16, i32, V), Vec<V>>;
+/// what the cards not in `gone` can still make, at `now` life, with `float` in the pool: that mana is there to spend,
+/// or to pay what activates a card still untapped
 fn still(
     cards: &[(&str, bool)],
     r: R,
@@ -369,9 +371,9 @@ fn still(
     now: i32,
     float: V,
 ) -> Vec<V> {
-    let base =
-        memo.entry((gone, now)).or_insert_with(|| maximal(explore(cards, r, now, spell, false, gone).0.into_keys()));
-    base.iter().map(|m| std::array::from_fn(|k| m[k] + float[k])).collect()
+    memo.entry((gone, now, float))
+        .or_insert_with(|| maximal(explore(cards, r, now, spell, false, gone, float).0.into_keys()))
+        .clone()
 }
 /// is there a payment of the cost, at the same rank, that leaves strictly more than `left`?
 #[allow(clippy::too_many_arguments)]
@@ -640,7 +642,7 @@ fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: b
             let b = reach(&cards, r, life, spell.map(|s| s == "Sol Ring"), false);
             let bd = reach(&cards, r, life, spell.map(|s| s == "Sol Ring"), true);
             let kind = spell.map(|s| s == "Sol Ring");
-            let states = explore(&cards, r, life, kind, false, 0).1;
+            let states = explore(&cards, r, life, kind, false, 0, [0; 6]).1;
             let mut memo = Untapped::new();
             let cd = spell.map(|s| g.db.id(s).unwrap_or_else(|| card(&g, "Birds of Paradise")));
             for pips in ["", "W", "U", "B", "R", "G", "C", "WU", "UB", "WUB", "WWUU", "UUBB", "GW", "RR", "CC"] {

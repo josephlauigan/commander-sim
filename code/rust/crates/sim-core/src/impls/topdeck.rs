@@ -196,7 +196,9 @@ fn visions(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 // ------------------------------------------------------------------ permanents
 /// Sensei's Divining Top: {1}: look at the top three and rearrange them (each upkeep, before the draw)
 fn top_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
+    // (a person activates it themselves)
     if p != g.perm(src).owner
+        || crate::human::is_human(g, p)
         || g.perm(src).tapped
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)
     {
@@ -252,7 +254,9 @@ fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// upkeep, tapping it (Python never tapped it, so it was free to use again: fixed in Rust).
 fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let pl = g.player(p);
+    // (a person activates it themselves)
     if p != g.perm(src).owner
+        || crate::human::is_human(g, p)
         || g.perm(src).tapped
         || !can_pay(g, p, 1, "", false)
         || pl.hand.is_empty()

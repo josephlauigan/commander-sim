@@ -3336,9 +3336,11 @@ impl Pools {
         };
         // (and where one tap makes several mana of a colour chosen once: a sum for each set of colours does not see that
         // Nyxbloom's {U}{U}{U} and {B}{B}{B} of one Underground River are not had together)
+        // So it is with a lent ability beside one making several (a Karoo, or Ancient Tomb, under Urborg)
         let one_colour =
             |w: &Unit| w.amt >= 2 && w.cols.count() >= 2 && matches!(w.shape, Shape::One | Shape::OrC { .. });
-        if !u.iter().any(|w| w.act.is_some() || one_colour(w)) && !tight() {
+        let either = |w: &Unit| w.amt >= 2 && !w.lent.is_empty();
+        if !u.iter().any(|w| w.act.is_some() || one_colour(w) || either(w)) && !tight() {
             return None;
         }
         Pools::any(g, u, life)
@@ -3450,11 +3452,14 @@ impl Pools {
     fn count(&self, sets: &Sets, free: impl Fn(usize) -> bool) -> u64 {
         let units = || (0..self.ways.len()).filter(|&i| free(i) && !self.ways[i].is_empty());
         let costed = |i: &usize| self.ways[*i].iter().any(|w| w.0.is_some());
-        // the sources with no activation: each adds its mana to every pool before it (tapping one never pays less)
+        // the sources with no activation: each adds its mana to every pool before it (tapping one never pays less, unless
+        // every tap of it costs life: then it is left untapped too)
         let alive = |p: &u64| (p >> LIFE) & 0xff < self.life;
         let mut pools: Vec<u64> = vec![0];
         for i in units().filter(|i| !costed(i)) {
+            let untapped = self.ways[i].iter().all(|w| w.1 >> LIFE != 0).then(|| pools.clone()).unwrap_or_default();
             pools = pools.iter().flat_map(|&p| self.ways[i].iter().map(move |w| p + w.1)).filter(alive).collect();
+            pools.extend(untapped);
             pools.sort_unstable();
             pools.dedup();
         }
@@ -4549,7 +4554,9 @@ fn plain_leftover(w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32)
             spare -= took;
             generic -= took;
             while generic > 0 {
-                let Some(r) = rem.iter_mut().filter(|r| r.1 > 0).max_by_key(|r| elsewhere(r.0)) else { break };
+                // (the colour the player has most of in all, so that what is left is not all of one)
+                let most = |r: &&mut (char, u32)| (elsewhere(r.0).saturating_add(r.1), elsewhere(r.0));
+                let Some(r) = rem.iter_mut().filter(|r| r.1 > 0).max_by_key(most) else { break };
                 r.1 -= 1;
                 generic -= 1;
             }
@@ -4564,12 +4571,23 @@ fn plain_leftover(w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32)
 
 /// how much mana of colour c the units other than i still have or leave floating: a whole set's mana (a Karoo, a
 /// Signet) leaves only the colours that paid no pip
+/// how much of colour c the player has apart from unit i, to tell which of i's leftover colours to keep: the more, the
+/// sooner one is spent. A source not tapped that needs mana first does not count, and a colour that only an untapped
+/// source's activation asks for is the one to keep (0)
 fn spare_elsewhere(u: &[Unit], used: &[u32], col: &[String], i: usize, c: char) -> u32 {
-    (0..u.len())
+    let untapped = |j: usize| used[j] == 0 && !col[j].contains(OWN_FILTER);
+    let spare: u32 = (0..u.len())
         .filter(|&j| j != i && u[j].colours().has(c))
+        .filter(|&j| !(untapped(j) && u[j].shape == Shape::Filter))
         .filter(|&j| !(used[j] > 0 && u[j].shape == Shape::Each && u[j].colours().count() > 1 && col[j].contains(c)))
         .map(|j| u[j].amt - used[j].min(u[j].amt))
-        .sum()
+        .sum();
+    let asks = |a: &Act| WUBRG.iter().position(|&x| x == c).is_some_and(|k| a.pips[k] > 0);
+    if spare == 0 && (0..u.len()).any(|j| j != i && untapped(j) && u[j].act.is_some_and(|a| asks(&a))) {
+        0
+    } else {
+        spare.saturating_add(1)
+    }
 }
 
 /// The units left once a payment `plan_pay` planned is made (for a look ahead; `pay` floats the same mana): a unit it
