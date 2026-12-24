@@ -224,10 +224,10 @@ fn swords_stops(pile: &[usize], key_name: &str) -> (usize, usize) {
 #[test]
 fn swords_to_plowshares_on_preston_stops_a_class_a_pile() {
     let (stopped, won) = swords_stops(&[PR, FE, AB], "Preston, the Vanisher");
-    // Swords stops every game in which Preston or Felidar is still there to hit (seeds 2, 3, 4 and 6). In the others a
-    // donated banisher holds both: the opponent that got Felidar no longer blinks a banisher back to Dack (a permanent
-    // another player owns is worth nothing to blink), and the combo still counts those games as won (open: it asks only
-    // what the table can answer, not whether the pieces are there)
+    // Swords stops every game in which Preston or Felidar is still there to hit (seeds 2, 3, 4 and 6). In the others
+    // donated banishers have already exiled both: the opponent that got Felidar no longer blinks a banisher back to Dack
+    // (a permanent another player owns is worth nothing to blink). The combo still counts those games as won (open: it
+    // asks only what the table can answer, not whether the pieces are there)
     assert!(stopped >= 4, "Swords on Preston stops the line ({stopped} stopped, {won} won of 10)");
 }
 
