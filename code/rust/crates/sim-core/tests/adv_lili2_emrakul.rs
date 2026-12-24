@@ -125,7 +125,6 @@ fn opponent_land_ward_must_be_paid() {
 }
 
 #[test]
-#[ignore = "BUG: LX-D08 (accepted limit, JD 2026-12-06): animated land representation rejected as a target land"]
 fn animated_mutavault_is_still_a_legal_target_land() {
     let mut g = board();
     let land = lands(&mut g, P0, "Mutavault", 1, false)[0];
@@ -145,7 +144,6 @@ fn animated_mutavault_is_still_a_legal_target_land() {
 }
 
 #[test]
-#[ignore = "BUG: LX-D09 (accepted limit, JD 2026-12-06): grant expiration misses an animated land"]
 fn animating_granted_land_does_not_restart_ended_grant() {
     let mut g = board();
     let land = lands(&mut g, P0, "Mutavault", 1, false)[0];
@@ -157,7 +155,6 @@ fn animating_granted_land_does_not_restart_ended_grant() {
 }
 
 #[test]
-#[ignore = "BUG: LX-D04 (accepted limit, JD 2026-12-06): second land grant overwrites the first"]
 fn two_independent_grants_on_one_land_survive_either_cast_order() {
     // CR 611.2a: each effect has its own duration. Multiplayer supplies two different owners' copies.
     for first_owner in [P0, P1] {

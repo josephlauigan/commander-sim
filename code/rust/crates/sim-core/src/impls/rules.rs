@@ -1359,8 +1359,15 @@ fn nissa_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 pub const NISSA_ULT: WalkerAb =
     WalkerAb { delta: -8, label: "emblem and Forests", val: |_, _, _| Some(8.0), eff: nissa_ult };
 
-/// Tezzeret the Seeker -5: your artifacts become 5/5 creatures (Python sets `p.tezz_turn`, which nothing reads, so
-/// they stay creatures)
+/// p's artifact lands that are no creature (an artifact creature land is among the permanents it animates anyway)
+fn artifact_lands(g: &Game, p: PlayerId) -> Vec<PermId> {
+    let lands = g.player(p).lands.iter().copied();
+    lands.filter(|&l| !g.perm(l).phased && !g.is_creature(l) && card_is(g, l, Types::ARTIFACT)).collect()
+}
+
+/// Tezzeret the Seeker -5: your artifacts, artifact lands too, become 5/5 creatures. (A land goes back at the next turn;
+/// the others stay creatures: Python sets `p.tezz_turn`, which nothing reads, although the card says "until end of
+/// turn")
 fn tezz_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     for m in g.player(p).perms.clone() {
         if card_is(g, m, Types::ARTIFACT) || (g.perm(m).token && g.perm(m).ttypes.contains(&"artifact")) {
@@ -1370,6 +1377,10 @@ fn tezz_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
             x.sick = false;
         }
     }
+    for l in artifact_lands(g, p) {
+        let m = crate::impls::lands::animate(g, p, l, 5, 5, &[], false);
+        g.perm_mut(m).data.set(DataKey::Artifact, Val::Bool(true)); // (the creature record has no card to say so)
+    }
     Ok(())
 }
 
@@ -1378,7 +1389,8 @@ pub const TEZZ_ULT: WalkerAb = WalkerAb {
     delta: -5,
     label: "artifacts become 5/5",
     val: |g, p, src| {
-        let n = g.creature_field(p).filter(|&&m| card_is(g, m, Types::ARTIFACT) && !g.is_creature(m)).count();
+        let n = g.creature_field(p).filter(|&&m| card_is(g, m, Types::ARTIFACT) && !g.is_creature(m)).count()
+            + artifact_lands(g, p).len();
         (g.perm(src).loyalty.unwrap_or(0) >= 5).then(|| 1.5 * n as f64)
     },
     eff: tezz_ult,

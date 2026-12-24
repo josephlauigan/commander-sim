@@ -137,13 +137,38 @@ fn exigent_granted(g: &Game, l: PermId) -> bool {
     crate::engine::mana::exigent_grant(g, l)
 }
 
+/// the grants on land l, one for each exile object that gave it (each ends on its own: CR 611.2a). One grant is stored
+/// as itself (player, exile object), more as a list of them
+fn grants(g: &Game, l: PermId) -> Vec<Val> {
+    match g.perm(l).data.get(DataKey::ExigentGrant) {
+        Some(Val::List(v)) if matches!(v.first(), Some(Val::List(_))) => v.clone(),
+        Some(one) => vec![one.clone()],
+        None => vec![],
+    }
+}
+
+fn set_grants(g: &mut Game, l: PermId, mut all: Vec<Val>) {
+    match all.len() {
+        0 => {
+            g.perm_mut(l).data.remove(DataKey::ExigentGrant);
+        }
+        1 => g.perm_mut(l).data.set(DataKey::ExigentGrant, all.remove(0)),
+        _ => g.perm_mut(l).data.set(DataKey::ExigentGrant, Val::List(all)),
+    }
+}
+
 /// the grant on every land that has it from the exile object `id` of p's: gone (the card was cast from exile)
 pub fn grant_ends(g: &mut Game, p: PlayerId, id: crate::engine::exile::ExileId) {
     let key = Val::List(vec![Val::Player(p), Val::Int(id.0 as i64)]);
-    let lands: Vec<PermId> = g.players.iter().flat_map(|q| q.lands.iter().copied()).collect();
+    // (an animated land is its creature record until it goes back)
+    let lands: Vec<PermId> =
+        g.players.iter().flat_map(|q| q.lands.iter().copied()).chain(g.animated.iter().map(|a| a.1)).collect();
     for l in lands {
-        if g.perm(l).data.get(DataKey::ExigentGrant) == Some(&key) {
-            g.perm_mut(l).data.remove(DataKey::ExigentGrant);
+        let mut left = grants(g, l);
+        let had = left.len();
+        left.retain(|x| *x != key);
+        if left.len() < had {
+            set_grants(g, l, left);
         }
     }
     g.bf_ver += 1;
@@ -152,7 +177,11 @@ pub fn grant_ends(g: &mut Game, p: PlayerId, id: crate::engine::exile::ExileId) 
 /// the ability as it resolves: the card gets its permission and the land its ability, if the land is still a legal target;
 /// otherwise nothing (the card stays exiled, with no permission)
 pub fn grant_resolves(g: &mut Game, p: PlayerId, id: crate::engine::exile::ExileId, land: PermId) -> Res {
-    if !live(g, land) || !g.players.iter().any(|q| q.lands.contains(&land)) {
+    // a land animated in response is the same object: its creature record
+    let land = g.animated.iter().find(|a| a.2 == land).map_or(land, |a| a.1);
+    let is_land =
+        |g: &Game| g.players.iter().any(|q| q.lands.contains(&land)) || g.animated.iter().any(|a| a.1 == land);
+    if !live(g, land) || !is_land(g) {
         crate::glog!(g, "    the target land is gone: Emrakul's ability does nothing");
         return Ok(());
     }
@@ -165,7 +194,9 @@ pub fn grant_resolves(g: &mut Game, p: PlayerId, id: crate::engine::exile::Exile
         return Ok(());
     }
     g.player_mut(p).exile.set_may_cast(id);
-    g.perm_mut(land).data.set(DataKey::ExigentGrant, Val::List(vec![Val::Player(p), Val::Int(id.0 as i64)]));
+    let mut all = grants(g, land);
+    all.push(Val::List(vec![Val::Player(p), Val::Int(id.0 as i64)]));
+    set_grants(g, land, all);
     g.bf_ver += 1;
     crate::glog!(
         g,

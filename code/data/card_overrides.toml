@@ -5202,7 +5202,7 @@ note = "death-caused triggers of your permanents fire twice: a creature dying (d
 tags = "leg"
 dsl = []
 status = "Full"
-note = "+1 untap two artifacts, -X artifact tutor onto the battlefield, -5 artifacts become 5/5 creatures this turn"
+note = "+1 untap two artifacts, -X artifact tutor onto the battlefield, -5 artifacts (artifact lands too) become 5/5 creatures; the artifact lands go back at the next turn, the others stay creatures (not modelled: until end of turn)"
 
 ["Tezzeret's Gambit"]
 status = "Full"

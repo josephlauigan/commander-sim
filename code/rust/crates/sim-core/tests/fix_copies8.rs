@@ -19,6 +19,7 @@ use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
+const P2: PlayerId = PlayerId(2);
 
 fn game() -> Game {
     let mut g = table(&["sheoldred", "seph", "sauron"]);
@@ -434,4 +435,60 @@ fn a_person_picks_marchs_x_and_exiles_an_artifact() {
     assert_eq!(sim_core::human::human::cast(&mut g, P0, c, "hand").unwrap(), None);
     stack::settle_stack(&mut g).unwrap();
     assert!(!g.perm(ring).on_bf, "{:?}", h.asked());
+}
+
+// ---- what a player can sacrifice (O4), and who takes a tapped artifact (O7)
+
+#[test]
+fn phyrexian_obliterator_takes_counted_tokens_and_lands() {
+    let mut g = game();
+    let ob = perm(&mut g, P0, "Phyrexian Obliterator");
+    let atk = perm(&mut g, P1, "Llanowar Elves"); // power 1: one permanent
+    let angel = perm(&mut g, P0, "Serra Angel");
+    let f = g.registry.get(card(&g, "Phyrexian Obliterator")).unwrap().blocks.unwrap();
+    let block = |g: &mut Game| {
+        let mut assign = vec![(atk, ob)];
+        f(g, ob, P1, &[atk], P0, &mut assign).unwrap();
+        stack::settle_stack(g).unwrap();
+    };
+    g.player_mut(P1).tokens.put("Treasure", 1);
+    block(&mut g);
+    assert_eq!((g.player(P1).tokens_there().treasures, g.perm(atk).on_bf), (0, true));
+    let mut h = game();
+    let ob = perm(&mut h, P0, "Phyrexian Obliterator");
+    let atk = perm(&mut h, P1, "Serra Angel"); // power 4: the Angel and three lands
+    lands(&mut h, P1, "Swamp", 3, false);
+    let mut assign = vec![(atk, ob)];
+    f(&mut h, ob, P1, &[atk], P0, &mut assign).unwrap();
+    assert!(h.player(P1).lands.is_empty() && !h.perm(atk).on_bf);
+    assert!(g.perm(angel).on_bf);
+}
+
+#[test]
+fn two_treasure_nabbers_resolve_in_turn_order() {
+    for (active, takes) in [(P1, P2), (P0, P0), (P2, P2)] {
+        let mut g = game();
+        perm(&mut g, P0, "Treasure Nabber");
+        perm(&mut g, P2, "Treasure Nabber");
+        let ring = perm(&mut g, P1, "Sol Ring");
+        g.active = Some(active);
+        sim_core::engine::mana::pay(&mut g, P1, 2, "", false).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        // the triggers go on the stack in turn order from the active player, so the first of them resolves last and
+        // keeps the Ring
+        assert_eq!(g.perm(ring).owner, takes, "active {active:?}");
+    }
+}
+
+#[test]
+fn tezzerets_ultimate_animates_artifact_lands() {
+    let mut g = game();
+    let t = perm(&mut g, P0, "Tezzeret the Seeker");
+    g.perm_mut(t).loyalty = Some(6);
+    let seat = lands(&mut g, P0, "Seat of the Synod", 1, false)[0];
+    (sim_core::impls::rules::TEZZ_ULT.eff)(&mut g, P0, t).unwrap();
+    let c: Vec<PermId> = g.creature_field(P0).copied().filter(|&m| g.is_creature(m)).collect();
+    assert_eq!(c.len(), 1, "the Seat is a creature");
+    assert!(values::is_artifact_perm(&g, c[0]) && c[0] != seat);
+    assert_eq!((values::epow(&g, c[0]), values::etgh(&g, c[0])), (5, 5));
 }

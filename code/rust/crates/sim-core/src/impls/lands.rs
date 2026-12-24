@@ -225,7 +225,7 @@ pub fn stand_in(g: &mut Game, p: PlayerId, l: PermId, name: &'static str, pw: i3
     crate::engine::turn::remove_land(g, p, l, None);
     let m = g.new_perm(p, None, name, pw, tg);
     let mut data = PermData::default();
-    for k in super::land_auras::COUNTERS.into_iter().chain([DataKey::Frozen]) {
+    for k in super::land_auras::COUNTERS.into_iter().chain([DataKey::Frozen, DataKey::ExigentGrant]) {
         if let Some(v) = g.perm_mut(l).data.remove(k) {
             data.set(k, v);
         }
