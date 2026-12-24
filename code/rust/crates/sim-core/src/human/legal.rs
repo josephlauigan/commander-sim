@@ -444,7 +444,7 @@ pub fn mode_targets(g: &Game, p: PlayerId, c: CardId, mode: &[crate::dsl::model:
 /// the modes of modal card c that can be chosen as it is cast: those with nothing to target, and those with a target
 /// (a counter mode needs a spell, which only the response window has)
 pub fn open_modes(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<usize>> {
-    let (modes, _) = crate::engine::removal::spell_modes(g.db.get(c))?;
+    let (modes, _) = crate::engine::removal::cast_modes(g, c)?;
     let open = |i: &usize| {
         !modes[*i].iter().any(|e| e.kind == "counter_spell")
             && mode_targets(g, p, c, &modes[*i]).is_none_or(|t| !t.is_empty())
@@ -454,7 +454,7 @@ pub fn open_modes(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<usize>> {
 
 /// the new targets a spell or a copy of it may be given: what c may target, within the modes chosen and the X paid
 pub fn new_targets(g: &Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Option<Vec<Target>> {
-    let modes = crate::engine::removal::spell_modes(g.db.get(c)).map(|x| x.0);
+    let modes = crate::engine::removal::cast_modes(g, c).map(|x| x.0);
     let keeps = |m: PermId| {
         crate::engine::removal::x_allows(g, c, ctx.x, m)
             && modes.is_none_or(|all| {

@@ -463,13 +463,17 @@ pub fn pick_modes(g: &Game, p: PlayerId, modes: &[Vec<Effect>], k: usize, name: 
 pub fn cast_aim(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Option<Vec<Target>>> {
     let all = legal::spell_targets(g, p, c);
     let d = g.db.get(c);
-    let Some((modes, k)) = crate::engine::removal::spell_modes(d).filter(|_| all.is_some()) else { return Ok(all) };
+    let Some((modes, k)) = crate::engine::removal::cast_modes(g, c).filter(|_| all.is_some()) else { return Ok(all) };
     let open = legal::open_modes(g, p, c).unwrap_or_default();
     if open.is_empty() {
         return Ok(Some(vec![]));
     }
-    let offered: Vec<Vec<Effect>> = open.iter().map(|&i| modes[i].clone()).collect();
-    ctx.modes = pick_modes(g, p, &offered, k, &d.name)?.into_iter().map(|j| open[j]).collect();
+    if open.len() <= k {
+        ctx.modes = open; // nothing to choose between
+    } else {
+        let offered: Vec<Vec<Effect>> = open.iter().map(|&i| modes[i].clone()).collect();
+        ctx.modes = pick_modes(g, p, &offered, k, &d.name)?.into_iter().map(|j| open[j]).collect();
+    }
     Ok(ctx.modes.iter().find_map(|&i| legal::mode_targets(g, p, c, &modes[i])))
 }
 

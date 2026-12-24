@@ -104,6 +104,15 @@ pub fn spell_modes(d: &crate::cards::CardDef) -> Option<(&[Vec<Effect>], usize)>
     })
 }
 
+/// the modes chosen as card c is cast: those of a compiled modal spell that the ability language resolves. A card with
+/// a resolve of its own asks for its modes there, and its compiled list may not name them all
+pub fn cast_modes(g: &Game, c: CardId) -> Option<(&[Vec<Effect>], usize)> {
+    if g.registry.get(c).is_some_and(|i| i.resolve.is_some()) {
+        return None;
+    }
+    spell_modes(g.db.get(c))
+}
+
 /// the permanent selection effect e targets ("destroy target ...", "deals N damage to target ...")
 fn targeted(e: &Effect) -> Option<&Sel> {
     let to = match &e.to {
