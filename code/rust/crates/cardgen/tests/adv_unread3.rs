@@ -56,9 +56,15 @@ fn clean() -> (Baseline, BTreeSet<String>) {
     (base, all)
 }
 
+/// what a shell hands a program for the word `w` of a command line
+fn shell_word(w: &str) -> String {
+    let out = std::process::Command::new("sh").args(["-c", &format!("printf %s {w}")]).output().unwrap();
+    assert!(out.status.success(), "{w}");
+    String::from_utf8(out.stdout).unwrap()
+}
+
 // ================================================================== a reason leaves the baseline
 #[test]
-#[ignore = "advt: the printed --repaired numbers shift: run in order they take away a fault nobody repaired, open"]
 fn the_printed_repaired_commands_take_only_the_repaired_faults() {
     let (base, all) = clean();
     let unrepaired = "rules: a fault found later";
@@ -66,13 +72,10 @@ fn the_printed_repaired_commands_take_only_the_repaired_faults() {
     let own = witnesses(&base, WHISPER);
     assert_eq!(own.len(), 2, "{own:?}");
     let now: BTreeSet<String> = all.into_iter().filter(|w| !own.contains(w)).collect(); // both repaired in one PR
-    let command = format!("--mark \"{WHISPER}\" --repaired ");
+    let command = format!("cardgen audit --unread --mark \"{WHISPER}\" --repaired ");
     let said = check(fixture(), &base, &now);
-    let printed: Vec<String> = said
-        .iter()
-        .filter_map(|l| l.split_once(&command))
-        .map(|(_, rest)| rest.split('`').next().unwrap().trim().trim_matches('"').to_string())
-        .collect();
+    let printed: Vec<String> =
+        said.iter().flat_map(|l| l.lines()).filter_map(|l| l.trim().strip_prefix(&command)).map(shell_word).collect();
     assert_eq!(printed.len(), 2, "one command for each repaired witness: {said:?}");
     let mut after = base;
     for which in &printed {
@@ -83,7 +86,6 @@ fn the_printed_repaired_commands_take_only_the_repaired_faults() {
 }
 
 #[test]
-#[ignore = "advt: a former witness that is open again is plain text: the check is silent and --repaired takes it, open"]
 fn a_former_witness_that_is_open_again_still_holds_its_fault() {
     let (base, all) = clean();
     let own = witnesses(&base, CHEF);
@@ -95,7 +97,7 @@ fn a_former_witness_that_is_open_again_still_holds_its_fault() {
     assert_eq!(base.cards[CHEF].why[at], format!("the fault of the former witness {}", own[0]), "control");
     let mut said = check(fixture(), &base, &all);
     said.retain(|l| l.contains(CHEF) || l.contains(&own[0]));
-    let taken = repaired(fixture(), &base, &all, CHEF, &(at + 1).to_string());
+    let taken = repaired(fixture(), &base, &all, CHEF, &base.cards[CHEF].why[at]);
     assert!(
         !said.is_empty() || taken.is_err(),
         "{} fails, the check is silent and its fault can be taken away",
@@ -104,7 +106,6 @@ fn a_former_witness_that_is_open_again_still_holds_its_fault() {
 }
 
 #[test]
-#[ignore = "advt: a reason that is a number can be stored, and --repaired reads it as a position, open"]
 fn a_reason_that_is_a_number_is_not_another_reasons_position() {
     let (base, all) = clean();
     let Ok(base) = mark(fixture(), &base, &all, WHISPER, State::Faulty, Some("1")) else { return };
@@ -113,7 +114,6 @@ fn a_reason_that_is_a_number_is_not_another_reasons_position() {
 }
 
 #[test]
-#[ignore = "advt: a faulty entry under a card's other printed name is hidden behind an unread one, open"]
 fn a_faulty_entry_under_the_known_name_is_not_hidden() {
     // a deck may list a card by a name printed on one version of it; the cache knows it by its own name (`known_as`)
     let (mut base, all) = clean();
@@ -143,7 +143,8 @@ fn a_repaired_reason_is_taken_once_and_named() {
     }
     for (i, w) in base.cards[WHISPER].why.iter().enumerate().filter(|(_, w)| w.starts_with("witness ")) {
         assert!(repaired(fixture(), &base, &all, WHISPER, &(i + 1).to_string()).is_err(), "{w} is open");
-        assert!(repaired(fixture(), &base, &all, WHISPER, w).is_err(), "{w} is open");
+        let e = repaired(fixture(), &base, &all, WHISPER, w).unwrap_err();
+        assert!(e.contains("still open"), "{w} is open: {e}");
     }
 }
 
@@ -152,7 +153,8 @@ fn taking_the_last_reason_leaves_the_card_unread() {
     let (base, all) = clean();
     let mut b = base;
     for left in (0..b.cards["Mondrak, Glory Dominus"].why.len()).rev() {
-        b = repaired(fixture(), &b, &all, "Mondrak, Glory Dominus", "1").unwrap().0;
+        let first = b.cards["Mondrak, Glory Dominus"].why[0].clone();
+        b = repaired(fixture(), &b, &all, "Mondrak, Glory Dominus", &first).unwrap().0;
         let r = &b.cards["Mondrak, Glory Dominus"];
         assert_eq!((r.why.len(), r.state), (left, if left == 0 { State::Unread } else { State::Faulty }));
     }

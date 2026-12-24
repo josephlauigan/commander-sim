@@ -203,7 +203,7 @@ fn marking_a_card_is_one_step_and_refused_while_a_witness_is_open() {
     let mut now = gone.clone();
     while !now.cards[name].why.is_empty() {
         let reason = now.cards[name].why[0].clone();
-        let (next, taken) = repaired(cards, &now, &mended, name, "1").unwrap();
+        let (next, taken) = repaired(cards, &now, &mended, name, &reason).unwrap();
         assert_eq!((taken, next.cards[name].why.len() + 1), (reason, now.cards[name].why.len()));
         now = next;
     }
@@ -225,23 +225,140 @@ fn marking_a_card_is_one_step_and_refused_while_a_witness_is_open() {
 }
 
 #[test]
-fn a_reason_leaves_only_by_its_name_or_number() {
+fn a_reason_leaves_only_by_its_text() {
     let (cards, base) = (fixture(), baseline());
     let name = "Mondrak, Glory Dominus";
     let why = base.cards[name].why.clone();
-    for which in ["0", "99", "not one of them", ""] {
+    // a number names no reason: it would be another reason's as soon as one before it went
+    for which in ["0", "1", "2", "99", "not one of them", ""] {
         let e = repaired(cards, &base, &open(), name, which).unwrap_err();
         assert!(e.contains(&why[0]), "{which:?}: {e}");
     }
-    for which in [why[1].as_str(), "2"] {
-        let (new, taken) = repaired(cards, &base, &open(), name, which).unwrap();
-        assert_eq!((taken.as_str(), new.cards[name].state), (why[1].as_str(), State::Faulty), "{which}");
-        assert_eq!(new.cards[name].why, [&why[..1], &why[2..]].concat());
-    }
+    let (new, taken) = repaired(cards, &base, &open(), name, &why[1]).unwrap();
+    assert_eq!((taken.as_str(), new.cards[name].state), (why[1].as_str(), State::Faulty));
+    assert_eq!(new.cards[name].why, [&why[..1], &why[2..]].concat());
     // an open witness is not repaired
-    let w = base.cards["Night's Whisper"].why.iter().position(|w| w.starts_with("witness ")).unwrap() + 1;
-    let e = repaired(cards, &base, &open(), "Night's Whisper", &w.to_string()).unwrap_err();
+    let w = base.cards["Night's Whisper"].why.iter().find(|w| w.starts_with("witness ")).unwrap();
+    let e = repaired(cards, &base, &open(), "Night's Whisper", w).unwrap_err();
     assert!(e.contains("still open"), "{e}");
+}
+
+#[test]
+fn a_reason_is_in_words() {
+    let (cards, base) = (fixture(), baseline());
+    for why in ["1", " 12 ", "-2", "#3", "4.", " ", ""] {
+        let r = mark(cards, &base, &open(), "Night's Whisper", State::Faulty, Some(why));
+        assert!(r.is_err(), "{why:?} is stored as a reason");
+    }
+}
+
+#[test]
+fn a_gone_witness_that_is_open_again_is_a_witness_again() {
+    let (cards, base) = (fixture(), baseline());
+    let (name, witness) = ("Night's Whisper", "witness card_text_owned::whisper_ai");
+    let mut fixed = open();
+    fixed.remove("card_text_owned::whisper_ai");
+    let gone = regenerate(cards, &base, &fixed);
+    let left = gone.cards[name].why.iter().find(|w| w.ends_with("check and edit by hand")).unwrap().clone();
+    // the test is back: nothing to say, and it is claimed
+    assert_eq!(check(cards, &gone, &open()), Vec::<String>::new());
+    let e = repaired(cards, &gone, &open(), name, &left).unwrap_err();
+    assert!(e.contains("still open"), "{e}");
+    let mut only = gone.clone();
+    only.cards.get_mut(name).unwrap().why = vec![left.clone()];
+    let e = mark(cards, &only, &open(), name, State::Read, None).unwrap_err();
+    assert!(e.contains("still open"), "{e}");
+    let again = regenerate(cards, &gone, &open());
+    assert!(again.cards[name].why.iter().any(|w| w == witness), "{:?}", again.cards[name].why);
+    let marked = mark(cards, &gone, &open(), name, State::Faulty, Some(witness)).unwrap();
+    assert_eq!(marked.cards[name].why.iter().filter(|w| w.ends_with("whisper_ai")).count(), 1);
+}
+
+#[test]
+fn an_entry_in_another_letter_case_is_found() {
+    let (cards, mut base) = (fixture(), baseline());
+    let name = "Counterspell";
+    let mut entry = base.cards.remove(name).unwrap();
+    (entry.state, entry.why) = (State::Faulty, vec!["a fault".into()]);
+    base.cards.insert("counterSPELL".into(), entry.clone());
+    let said = check(cards, &base, &open());
+    assert!(said.iter().any(|l| l.contains("its entry is under \"counterSPELL\", faulty")), "{said:?}");
+    let new = regenerate(cards, &base, &open());
+    assert_eq!((new.cards[name].state, new.cards.contains_key("counterSPELL")), (State::Faulty, false));
+    base.cards.insert(name.into(), baseline().cards[name].clone());
+    let said = check(cards, &base, &open());
+    assert!(said.iter().any(|l| l.contains("two entries") && l.contains("counterSPELL")), "{said:?}");
+}
+
+/// Every command the check prints is run as printed, by a shell: texts and names with quotes, `$`, backticks,
+/// backslashes and `!`.
+#[test]
+fn the_printed_commands_run_in_a_shell() {
+    let dir = std::process::Command::new("mktemp").args(["-d", "/tmp/unread-sh.XXXXXXXX"]).output().unwrap();
+    let dir = PathBuf::from(String::from_utf8(dir.stdout).unwrap().trim());
+    let root = project().root.canonicalize().unwrap();
+    let copy = dir.join("code");
+    std::fs::create_dir_all(copy.join("rust/crates/cardgen/tests/fixtures")).unwrap();
+    for (from, to) in [(root.join("data"), "data"), (root.join("rust/crates/sim-core"), "rust/crates/sim-core")] {
+        std::os::unix::fs::symlink(from, copy.join(to)).unwrap();
+    }
+    std::os::unix::fs::symlink(root.join("../decklists"), dir.join("decklists")).unwrap();
+    let why: Vec<String> = [
+        r#"rules: "lose 2 life" is missing"#,
+        "rules: costs $5 and $HOME and $(false) and `false`",
+        r#"ai: it's "both" kinds \ of ! quote"#,
+        "ai: plain, it's plain",
+        "witness card_text_owned::no_such_test",
+    ]
+    .map(String::from)
+    .to_vec();
+    let entry = Reviewed { state: State::Faulty, why: why.clone(), ..Default::default() };
+    let undecked = [r#"Card "Of" No $Deck"#, "Card `Of` No Deck's"];
+    let mut base = baseline();
+    for name in undecked {
+        base.cards.insert(name.into(), entry.clone());
+    }
+    let written = copy.join("rust/crates/cardgen/tests/fixtures/unread_known.json");
+    std::fs::write(&written, base.render()).unwrap();
+    let bin = env!("CARGO_BIN_EXE_cardgen");
+    let sh = |command: &str| {
+        let rest = command.strip_prefix("cardgen ").unwrap();
+        let line = format!("'{bin}' --root '{}' {rest}", copy.display());
+        std::process::Command::new("sh").args(["-c", &line]).output().unwrap()
+    };
+    let text = |o: &std::process::Output| {
+        format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr))
+    };
+    for name in undecked {
+        // the refusal of "read" prints a command for each reason
+        let read = sh(&format!("cardgen audit --unread --mark '{}' unread", name.replace('\'', r"'\''")));
+        assert!(!read.status.success(), "{}", text(&read));
+        let said = text(&read);
+        let commands: Vec<&str> =
+            said.lines().map(str::trim).filter(|l| l.starts_with("cardgen audit") && l.contains(" --repaired ")).collect();
+        assert_eq!(commands.len(), why.len(), "{said}");
+        let mut last = String::new();
+        for c in commands {
+            let out = sh(c);
+            assert!(out.status.success(), "{c}\n{}", text(&out));
+            last = text(&out);
+        }
+        assert!(last.contains("can't be read until a deck holds it"), "{last}");
+    }
+    let left = Baseline::parse(&std::fs::read_to_string(&written).unwrap()).unwrap();
+    assert!(undecked.iter().all(|n| !left.cards.contains_key(*n)), "every reason was taken");
+    // the check's own lines print commands too
+    std::fs::write(&written, base.render()).unwrap();
+    let said = text(&sh("cardgen audit --unread"));
+    let commands: Vec<&str> =
+        said.lines().map(str::trim).filter(|l| l.starts_with("cardgen audit") && l.contains(" --repaired ")).collect();
+    assert_eq!(commands.len(), undecked.len(), "one for each gone witness: {said}");
+    assert!(said.contains("it can't be read until a deck holds it"), "{said}");
+    for c in commands {
+        let out = sh(c);
+        assert!(out.status.success(), "{c}\n{}", text(&out));
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 #[test]
@@ -305,7 +422,8 @@ fn losing_nights_whispers_draw_fails() {
     let want = "Night's Whisper | changed since its digest was reviewed: tags ('draw=2' -> ''); it is faulty: ";
     assert_eq!(failures.len(), 1, "{failures:?}");
     assert!(failures[0].starts_with(want), "{failures:?}");
-    assert!(failures[0].contains("--mark \"Night's Whisper\" --repaired NUMBER"), "{failures:?}");
+    let command = r#"cardgen audit --unread --mark "Night's Whisper" --repaired 'audit 2026-12-23, rules: "lose 2 life": The record has only draw=2: no life is lost'"#;
+    assert!(failures[0].contains(command), "{failures:?}");
     assert!(baseline().cards["Night's Whisper"].why.iter().all(|w| failures[0].contains(w.as_str())));
 }
 

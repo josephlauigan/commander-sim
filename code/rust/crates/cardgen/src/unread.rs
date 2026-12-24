@@ -973,19 +973,53 @@ fn witness(why: &str) -> Option<&str> {
 /// What a witness that is no longer open leaves behind, until a person settles the card.
 const GONE: &str = " is gone: check and edit by hand";
 
+/// What a gone witness's line becomes once a person has marked the card again.
+const FORMER: &str = "the fault of the former witness ";
+
+/// The test a `why` line speaks of: as a witness, or in the words a witness that was gone left behind.
+fn named(why: &str) -> Option<&str> {
+    let gone = || why.strip_prefix("witness ")?.strip_suffix(GONE);
+    witness(why).or_else(gone).or_else(|| why.strip_prefix(FORMER).filter(|w| !w.contains(' ')))
+}
+
+/// The open test a `why` line stands for, in whatever words: a gone witness that is open again counts as before.
+fn held<'a>(why: &'a str, open: &BTreeSet<String>) -> Option<&'a str> {
+    named(why).filter(|w| open.contains(*w))
+}
+
+/// `s` as one word of a shell command line: in double quotes when nothing in it means something there, else in single
+/// quotes.
+fn quoted(s: &str) -> String {
+    if s.contains(['"', '$', '`', '\\', '!']) {
+        format!("'{}'", s.replace('\'', r"'\''"))
+    } else {
+        format!("\"{s}\"")
+    }
+}
+
 /// The command that settles a card.
-fn settle_command(name: &str, state: &str) -> String {
-    format!("cardgen audit --unread --mark \"{name}\" {state}")
+pub fn settle_command(name: &str, state: &str) -> String {
+    format!("cardgen audit --unread --mark {} {state}", quoted(name))
 }
 
-/// The command that takes one repaired reason away.
+/// The command that takes one repaired reason away. It names the reason by its text: a number would be another
+/// reason's as soon as one before it went.
 fn repaired_command(name: &str, reason: &str) -> String {
-    format!("cardgen audit --unread --mark \"{name}\" --repaired {reason}")
+    format!("cardgen audit --unread --mark {} --repaired {}", quoted(name), quoted(reason))
 }
 
-/// A card's reasons with the numbers `--repaired` takes.
+/// A card's reasons.
 pub fn listed(why: &[String]) -> String {
-    why.iter().enumerate().map(|(i, w)| format!("\n    {}. {w}", i + 1)).collect()
+    why.iter().map(|w| format!("\n    - {w}")).collect()
+}
+
+/// A card's reasons, each with the command that takes it away once it is repaired; an open test has none.
+fn commands(name: &str, why: &[String], open: &BTreeSet<String>) -> String {
+    let line = |w: &String| match held(w, open) {
+        Some(_) => format!("\n    - {w}\n      (its test is open: repair the card first)"),
+        None => format!("\n    - {w}\n      {}", repaired_command(name, w)),
+    };
+    why.iter().map(line).collect()
 }
 
 /// The front face of a name.
@@ -993,12 +1027,26 @@ fn front(name: &str) -> &str {
     name.split(" // ").next().unwrap_or(name)
 }
 
+/// The front face of a name in any letter case.
+fn loose_front(name: &str) -> String {
+    front(name).to_lowercase()
+}
+
 /// The entry that holds a card's review: under its name, or under another form of it (its front face, the full name of a
-/// double-faced card, the card cache's own name).
+/// double-faced card, the card cache's own name), or one of these in another letter case.
 pub fn entry_key<'a>(entries: &'a BTreeMap<String, Reviewed>, name: &str, known_as: &str) -> Option<&'a String> {
     let exact = |n: &str| entries.get_key_value(n).map(|x| x.0);
     let face = |n: &str| entries.keys().find(|k| front(k) == front(n));
-    exact(name).or_else(|| exact(known_as)).or_else(|| face(name)).or_else(|| face(known_as))
+    let loose = |n: &str| {
+        let want = loose_front(n);
+        entries.keys().find(|k| loose_front(k) == want)
+    };
+    exact(name)
+        .or_else(|| exact(known_as))
+        .or_else(|| face(name))
+        .or_else(|| face(known_as))
+        .or_else(|| loose(name))
+        .or_else(|| loose(known_as))
 }
 
 /// The card a person means by `asked`, as the decks or the entries name it: exact, then front face, then in any case,
@@ -1032,6 +1080,10 @@ pub fn check(cards: &[CardText], base: &Baseline, open: &BTreeSet<String>) -> Ve
     let mut out = vec![];
     let none = BTreeSet::new();
     let names: BTreeSet<&String> = cards.iter().map(|c| &c.name).collect();
+    let mut by_front: BTreeMap<String, Vec<&String>> = BTreeMap::new();
+    for k in base.cards.keys() {
+        by_front.entry(loose_front(k)).or_default().push(k);
+    }
     let mut used = BTreeSet::new();
     for c in cards {
         let name = &c.name;
@@ -1047,7 +1099,9 @@ pub fn check(cards: &[CardText], base: &Baseline, open: &BTreeSet<String>) -> Ve
             out.push(format!("{name} | no reviewed digest"));
             continue;
         };
-        for other in base.cards.keys().filter(|k| *k != key && !names.contains(k) && front(k) == front(name)) {
+        let fronts = BTreeSet::from([loose_front(name), loose_front(&c.known_as)]);
+        let others = fronts.iter().filter_map(|f| by_front.get(f)).flatten();
+        for other in others.filter(|k| **k != key && !names.contains(**k)) {
             out.push(format!("{name} | two entries: \"{key}\" and \"{other}\": put their reasons on one line"));
         }
         if key != name {
@@ -1068,12 +1122,11 @@ pub fn check(cards: &[CardText], base: &Baseline, open: &BTreeSet<String>) -> Ve
             if !changed.is_empty() {
                 let mut line = format!("{name} | changed since its digest was reviewed: {}", changed.join(", "));
                 if r.state == State::Faulty {
-                    let how = repaired_command(name, "NUMBER");
                     line += &format!(
-                        "; it is faulty: take each reason this repairs away with `{how}`, and once none is left read it \
-                         and `{}`. Reasons:{}",
+                        "; it is faulty: take each reason this repairs away with its command, and once none is left \
+                         read it and `{}`. Reasons:{}",
                         settle_command(name, "read"),
-                        listed(&r.why)
+                        commands(name, &r.why, open)
                     );
                 }
                 out.push(line);
@@ -1086,34 +1139,38 @@ pub fn check(cards: &[CardText], base: &Baseline, open: &BTreeSet<String>) -> Ve
         }
         if r.state != State::Faulty && !r.why.is_empty() {
             out.push(format!(
-                "{name} | {}, but reasons are left: mark it faulty (`{} --why TEXT`) or take each away with `{}`. \
-                 Reasons:{}",
+                "{name} | {}, but reasons are left: mark it faulty (`{} --why TEXT`) or take each away with its \
+                 command. Reasons:{}",
                 r.state.name(),
                 settle_command(name, "faulty"),
-                repaired_command(name, "NUMBER"),
-                listed(&r.why)
+                commands(name, &r.why, open)
             ));
         }
-        for (i, w) in r.why.iter().enumerate() {
+        for w in r.why.iter().filter(|w| held(w, open).is_none()) {
             let settle = || {
+                let read = settle_command(name, "read");
+                let read = if names.contains(name) {
+                    format!("read the card and `{read}`")
+                } else {
+                    format!("it is unread: it is in no deck, so it can't be read until a deck holds it (then `{read}`)")
+                };
                 format!(
-                    "if that fault is repaired, `{}`; if not, `{} --why TEXT`. Once no reason is left, read the card \
-                     and `{}`. Reasons:{}",
-                    repaired_command(name, &(i + 1).to_string()),
+                    "if that fault is repaired, run\n      {}\n    if not, `{} --why TEXT`. Once no reason is left, \
+                     {read}. Reasons:{}",
+                    repaired_command(name, w),
                     settle_command(name, "faulty"),
-                    settle_command(name, "read"),
                     listed(&r.why)
                 )
             };
-            if let Some(w) = witness(w).filter(|w| !open.contains(*w)) {
-                out.push(format!("{name} | witness {w} is no longer an open test: {}", settle()));
+            if let Some(t) = witness(w) {
+                out.push(format!("{name} | witness {t} is no longer an open test: {}", settle()));
             } else if w.ends_with(GONE) {
                 out.push(format!("{name} | {w}: {}", settle()));
             }
         }
     }
     let faulty = base.cards.values().filter(|r| r.state == State::Faulty);
-    let claimed: BTreeSet<&str> = faulty.flat_map(|r| r.why.iter().filter_map(|w| witness(w))).collect();
+    let claimed: BTreeSet<&str> = faulty.flat_map(|r| r.why.iter().filter_map(|w| named(w))).collect();
     out.extend(open.iter().filter(|w| !claimed.contains(w.as_str())).map(|w| {
         format!("witness {w} | an open test that no faulty entry names: `--mark CARD faulty --why \"witness {w}\"`")
     }));
@@ -1130,15 +1187,24 @@ pub fn check(cards: &[CardText], base: &Baseline, open: &BTreeSet<String>) -> Ve
     out
 }
 
-/// A review carried into a new baseline: a faulty card stays faulty (a witness that is gone stays as a reason), and no
-/// reason is dropped.
+/// A review carried into a new baseline: a faulty card stays faulty (a witness that is gone stays as a reason, and one
+/// that is open again is a witness again), and no reason is dropped.
 fn carried(mut r: Reviewed, open: &BTreeSet<String>) -> Reviewed {
     for w in &mut r.why {
-        if let Some(t) = witness(w).filter(|t| !open.contains(*t)) {
+        if let Some(t) = held(w, open) {
+            *w = format!("witness {t}");
+        } else if let Some(t) = witness(w) {
             *w = format!("witness {t}{GONE}");
         }
     }
+    one_each_witness(&mut r.why);
     r
+}
+
+/// A witness named twice (it was gone, and was named again) is one reason.
+fn one_each_witness(why: &mut Vec<String>) {
+    let mut seen = BTreeSet::new();
+    why.retain(|w| witness(w).is_none() || seen.insert(w.clone()));
 }
 
 /// The baseline for the cards as they are now, keeping the reviews that still hold (see the module doc).
@@ -1212,8 +1278,8 @@ fn put_entry(base: &mut Baseline, cards: &[CardText], name: &str, mut r: Reviewe
 }
 
 /// A person's word on one card, and nothing else changes. `read` and `unread` are refused while the card has a reason
-/// left ([`repaired`] takes them away one by one). `faulty` needs a reason, which is added to the card's; a witness that
-/// is gone stays as the fault it stood for. A card that is in no deck can only be marked faulty or unread.
+/// left ([`repaired`] takes them away one by one). `faulty` needs a reason in words, which is added to the card's; a
+/// witness that is gone stays as the fault it stood for. A card that is in no deck can only be marked faulty or unread.
 pub fn mark(
     cards: &[CardText],
     base: &Baseline,
@@ -1227,17 +1293,20 @@ pub fn mark(
     let why = why.map(str::trim).filter(|w| !w.is_empty());
     if state == State::Faulty {
         let why = why.ok_or("marking a card faulty needs --why TEXT")?;
+        if !why.chars().any(char::is_alphabetic) {
+            return Err(format!("--why {why:?} is no reason: say what is wrong in words"));
+        }
         if let Some(w) = witness(why).filter(|w| !open.contains(*w)) {
             return Err(format!("{w} is not an open test"));
         }
         for w in &mut r.why {
-            let dead = witness(w)
-                .filter(|t| !open.contains(*t))
-                .or_else(|| w.strip_suffix(GONE).and_then(|w| w.strip_prefix("witness ")));
-            if let Some(t) = dead {
-                *w = format!("the fault of the former witness {t}");
+            if let Some(t) = held(w, open) {
+                *w = format!("witness {t}");
+            } else if let Some(t) = witness(w).or_else(|| w.strip_suffix(GONE)?.strip_prefix("witness ")) {
+                *w = format!("{FORMER}{t}");
             }
         }
+        one_each_witness(&mut r.why);
         r.why.retain(|w| w != why);
         r.why.push(why.into());
     } else {
@@ -1247,14 +1316,13 @@ pub fn mark(
         if state == State::Read && !cards.iter().any(|c| c.name == name) {
             return Err(format!("{name} is in no deck: there is nothing to read it against"));
         }
-        if let Some(w) = r.why.iter().filter_map(|w| witness(w)).find(|w| open.contains(*w)) {
+        if let Some(w) = r.why.iter().find_map(|w| held(w, open)) {
             return Err(format!("{name}: witness {w} is still open: repair the card and un-ignore the test first"));
         }
         if !r.why.is_empty() {
             return Err(format!(
-                "{name} still has reasons: once one is repaired, take it away with `{}`. Reasons:{}",
-                repaired_command(name, "NUMBER"),
-                listed(&r.why)
+                "{name} still has reasons: once one is repaired, take it away with its command. Reasons:{}",
+                commands(name, &r.why, open)
             ));
         }
     }
@@ -1263,8 +1331,8 @@ pub fn mark(
     Ok(out)
 }
 
-/// Takes one repaired reason off a card: `which` is its number in the list or its whole text. Refused for a witness that
-/// is still open. With the last one gone the card is "unread": "read" is a separate word. Returns the reason.
+/// Takes one repaired reason off a card: `which` is its whole text. Refused for a witness that is still open. With the
+/// last one gone the card is "unread": "read" is a separate word. Returns the reason.
 pub fn repaired(
     cards: &[CardText],
     base: &Baseline,
@@ -1274,11 +1342,10 @@ pub fn repaired(
 ) -> Result<(Baseline, String), String> {
     let mut out = base.clone();
     let mut r = take_entry(&mut out, cards, name);
-    let number = which.parse::<usize>().ok().filter(|n| (1..=r.why.len()).contains(n)).map(|n| n - 1);
-    let Some(at) = number.or_else(|| r.why.iter().position(|w| w == which.trim())) else {
-        return Err(format!("{name} has no reason {which:?}. Reasons:{}", listed(&r.why)));
+    let Some(at) = r.why.iter().position(|w| w == which) else {
+        return Err(format!("{name} has no reason {which:?} (give its whole text). Reasons:{}", listed(&r.why)));
     };
-    if let Some(w) = witness(&r.why[at]).filter(|w| open.contains(*w)) {
+    if let Some(w) = held(&r.why[at], open) {
         return Err(format!("{name}: witness {w} is still open: repair the card and un-ignore the test first"));
     }
     let taken = r.why.remove(at);

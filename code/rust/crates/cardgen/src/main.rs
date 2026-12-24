@@ -14,7 +14,7 @@ const USAGE: &str = "usage:
                                                 a person's word on one card (faulty needs --why; read and unread are
                                                 refused while the card has a reason left)
   cardgen audit --unread --mark CARD --repaired REASON
-                                                take one repaired reason (its number or its text) off the card
+                                                take one repaired reason (its whole text) off the card
                                                 how faithfully the cards are modeled; what is left to port;
                                                 --paths: each card's paths into the sim and its doubles
   cardgen validate                              check every pool deck and each of your decks, under its own format
@@ -249,7 +249,13 @@ fn audit(project: &Project, args: &mut Vec<String>) -> Result<(), String> {
                 let why = left(&new);
                 println!("{card}: took away: {taken}");
                 if why.is_empty() {
-                    println!("no reason left, so it is unread: read it, then `--mark \"{card}\" read`");
+                    if cards.iter().any(|c| &c.name == card) {
+                        println!("no reason left, so it is unread: read it, then `{}`", u::settle_command(card, "read"));
+                    } else {
+                        println!(
+                            "no reason left, so it is unread: it is in no deck, so it can't be read until a deck holds it"
+                        );
+                    }
                 } else {
                     println!("left:{}", u::listed(&why));
                 }
