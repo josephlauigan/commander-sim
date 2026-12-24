@@ -473,13 +473,14 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || exiled_turn(g, p, c).is_none_or(|t| g.player(p).turns <= t) {
         return Ok(false);
     }
-    clear_mark(g, p, c);
-    crate::glog!(g, "  {} casts the plotted {} for free", pname(g, p), g.db.get(c).name);
-    set_flag(g, p, "green_plot_free");
-    let r = crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default());
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "exile", Ctx::default(), |h| {
+        clear_mark(h, p, c);
+        crate::glog!(h, "  {} casts the plotted {} for free", pname(h, p), h.db.get(c).name);
+        set_flag(h, p, "green_plot_free");
+        Ok(true)
+    });
     clear_flag(g, p, "green_plot_free");
-    r?;
-    Ok(true)
+    Ok(r?.was_cast())
 }
 
 /// Freestrider Commando enters with two +1/+1 counters if it wasn't cast or no mana was spent to cast it (a free

@@ -23,7 +23,7 @@ use super::galadriel::{best_steal, blink, blink_value, steal};
 use super::partials::at_once;
 use crate::ai::decks::protect_response;
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable};
+use crate::engine::cast::castable;
 use crate::engine::combat::{can_block, first_strike, has_haste, kw};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, cost_of_alt, land_colors_now, pay, pay_spell};
@@ -1161,23 +1161,21 @@ pub(crate) fn emry_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, p, c);
-    let r = (|| -> Res<Option<bool>> {
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
-            return Ok(Some(false));
-        }
-        g.perm_mut(src).tapped = true;
-        let text = format!("cast {} from the graveyard", g.db.get(c).name);
-        if !ability_window(g, p, Some(src), &text, None, None)? {
-            return Ok(Some(true));
-        }
-        pay_spell(g, p, c, gn, &pips, false)?;
-        Ok(None)
-    })();
-    if let Some(done) = r? {
-        return Ok(done);
+    if !castable(g, p, c, "gy") || !can_pay_spell(g, p, c, gn, &pips, false) {
+        return Ok(false);
     }
-    crate::glog!(g, "  {} casts {} from the graveyard (Emry)", pname(g, p), g.db.get(c).name);
-    cast_card(g, p, c, "mgy", Ctx::default())?;
+    g.perm_mut(src).tapped = true;
+    let text = format!("cast {} from the graveyard", g.db.get(c).name);
+    if !ability_window(g, p, Some(src), &text, None, None)? || !g.player(p).gy.contains(&c) {
+        return Ok(true);
+    }
+    let _ = crate::engine::cast::cast_held(g, p, c, "mgy", "gy", Ctx::default(), |h| {
+        let paid = pay_spell(h, p, c, gn, &pips, false)?;
+        if paid {
+            crate::glog!(h, "  {} casts {} from the graveyard (Emry)", pname(h, p), h.db.get(c).name);
+        }
+        Ok(paid)
+    })?;
     Ok(true)
 }
 

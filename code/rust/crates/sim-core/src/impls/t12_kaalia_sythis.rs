@@ -40,7 +40,7 @@
 //!   copies of other triggered and activated abilities.
 
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, casts_this_turn};
+use crate::engine::cast::casts_this_turn;
 use crate::engine::life::{check_state, lose_life};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
@@ -498,7 +498,7 @@ fn valg_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     let life = g.player(p).life;
     let cs: Vec<(CardId, PlayerId)> = valg_cards(g)
         .into_iter()
-        .filter(|&(c, _)| (g.db.get(c).cmc as i32) + 10 <= life && crate::engine::cast::castable(g, p, c, "lib"))
+        .filter(|&(c, _)| (g.db.get(c).cmc as i32) + 10 <= life && crate::engine::cast::castable(g, p, c, "exile"))
         .collect();
     let Some((c, q)) = max_by(&cs, |(c, _)| card_worth(g, p, c, false) + g.db.get(c).cmc as f64 * 5.0) else {
         return Ok(vec![]);
@@ -514,15 +514,18 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let mv = g.db.get(c).cmc as i32;
-    g.player_mut(q).exile.take(c);
-    if let Some(i) = g.t12_void.iter().position(|&e| e == (c, q)) {
-        g.t12_void.remove(i);
-    }
-    g.t12_pass.push((c, q)); // its controller controlled it: back to q's graveyard for good
-    crate::glog!(g, "  {} casts {} with Valgavoth, paying {} life", pname(g, p), cname(g, c), mv);
-    lose_life(g, p, mv, Some(p), "life", Some(false))?;
-    cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
-    Ok(true)
+    let ctx = Ctx { owner: Some(q), ..Ctx::default() };
+    let cast = crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |h| {
+        h.player_mut(q).exile.take(c);
+        if let Some(i) = h.t12_void.iter().position(|&e| e == (c, q)) {
+            h.t12_void.remove(i);
+        }
+        h.t12_pass.push((c, q)); // its controller controlled it: back to q's graveyard for good
+        crate::glog!(h, "  {} casts {} with Valgavoth, paying {} life", pname(h, p), cname(h, c), mv);
+        lose_life(h, p, mv, Some(p), "life", Some(false))?;
+        Ok(true)
+    })?;
+    Ok(cast.was_cast())
 }
 
 // ================================================================== Vilis, Broker of Blood

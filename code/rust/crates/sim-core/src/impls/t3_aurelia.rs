@@ -717,12 +717,19 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "search for an instant and cast it", None, None)? {
         return Ok(true);
     }
+    if !g.player(p).library.contains(&c) {
+        return Ok(true);
+    }
+    let mut ctx = spell_targets(g, p, c, None);
+    if !crate::engine::cast::will_cast(g, p, c, "lib", "lib", &mut ctx)? {
+        shuffle_library(g, p); // not cast: it stays in the library
+        return Ok(true);
+    }
     let pl = g.player_mut(p);
     let Some(i) = pl.library.iter().position(|&x| x == c) else { return Ok(true) };
     pl.library.remove(i);
     shuffle_library(g, p);
     g.last_x = 0;
-    let ctx = spell_targets(g, p, c, None);
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
     cast_card(g, p, c, "lib", ctx)?;
     Ok(true)

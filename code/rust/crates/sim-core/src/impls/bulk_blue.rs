@@ -198,9 +198,8 @@ fn cast_paid(g: &mut Game, p: PlayerId, c: CardId, extra: u32, extra_pips: &str,
     if !can_pay_spell(g, p, c, gn + extra, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn + extra, &pips, false)?;
-    cast_card(g, p, c, "hand", ctx)?;
-    Ok(true)
+    let pay = |h: &mut Game| pay_spell(h, p, c, gn + extra, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
 /// does the owner of card c want it back on top of the library (a spell it can cast soon) rather than on the bottom?

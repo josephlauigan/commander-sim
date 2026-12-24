@@ -1013,7 +1013,7 @@ fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
 
 /// World at War's rebound: cast it again from exile (a real cast), for another additional combat
 fn war_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
-    if !castable(g, p, c, "lib") || !g.player_mut(p).exile.take(c) {
+    if !castable(g, p, c, "exile") || !g.player_mut(p).exile.take(c) {
         return Ok(());
     }
     let pl = g.player_mut(p);

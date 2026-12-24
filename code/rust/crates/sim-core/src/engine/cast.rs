@@ -410,7 +410,19 @@ fn nothing_locks_cast(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
             return false;
         }
     }
-    g.hooks.is_empty() || hooks::allowed(g, p, c, zone)
+    g.hooks.is_empty() || hooks::allowed(g, p, c, lies_in(g, p, c, zone))
+}
+
+/// the zone the rules say c is cast from, for what forbids a cast from a zone (Drannith Magistrate, Soulless Jailer):
+/// a cast from a graveyard by any way, a madness cast and a copy are from the graveyard or exile, and a card p holds
+/// only as an exiled card it may play (an impulse draw, a card taken from an opponent) is in exile
+fn lies_in<'a>(g: &Game, p: PlayerId, c: CardId, zone: &'a str) -> &'a str {
+    match zone {
+        "escape" | "mgy" => "gy",
+        "madness" | "copy" => "exile",
+        "hand" if g.player(p).hand.contains(&c) && !crate::engine::values::hand_proper(g, p).contains(&c) => "exile",
+        _ => zone,
+    }
 }
 
 /// The AI does not cast a spell that Vexing Bauble, Chalice of the Void or Void Mirror would counter as it is cast. The
@@ -929,12 +941,85 @@ fn gy_of(ctx: &Ctx, p: PlayerId) -> PlayerId {
     ctx.owner.unwrap_or(p)
 }
 
+/// What became of a cast (`cast_held`)
+#[must_use]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CastOutcome {
+    /// nothing was cast (forbidden, no target, refused, the card gone): the card is where it was and nothing was paid
+    NotCast,
+    /// cast, then countered or stopped: the card has gone where a countered spell goes
+    Countered,
+    /// cast, and resolved
+    Resolved,
+}
+
+impl CastOutcome {
+    pub fn was_cast(self) -> bool {
+        self != CastOutcome::NotCast
+    }
+    pub fn resolved(self) -> bool {
+        self == CastOutcome::Resolved
+    }
+}
+
+/// will `cast_card` cast c for p: nothing forbids casting it from `from`, the zone it really lies in? An effect that
+/// does something else with a card that is not cast, and a caller that pays first, ask this before they move or pay
+/// anything (`zone` and `ctx`: what `cast_card` will be given)
+pub fn will_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, from: &str, ctx: &mut Ctx) -> Res<bool> {
+    Ok(cast_allowed(g, p, c, from) && !hostless_aura(g, p, c, zone, ctx))
+}
+
+/// an Aura spell that targets its host, with none chosen and none to choose: it cannot be cast (CR 601.2c)
+fn hostless_aura(g: &Game, p: PlayerId, c: CardId, zone: Sym, ctx: &Ctx) -> bool {
+    let Some(spec) = crate::impls::common::cast_target_spec(g, c) else { return false };
+    zone != "copy"
+        && ctx.target.is_none()
+        && match crate::human::is_human(g, p) {
+            true => crate::impls::common::cast_hosts(g, p, c, spec).is_empty(),
+            false => crate::impls::common::ai_cast_host(g, p, c, spec).is_none(),
+        }
+}
+
+/// p casts c, which still lies where an effect or a permission holds it, or is still to be paid for. `from` is the zone
+/// it really lies in ("hand", "lib", "exile", "gy", "their_hand"); `zone` is what `cast_card` is given ("hand" for a
+/// card lent to p through its hand). Whether anything forbids the cast is asked first, and only then does `take` run: c
+/// out of where it lies and whatever the cast costs; false from it: it could not. `NotCast`: nothing moved or paid.
+/// `Countered` and `Resolved`: c was taken and cast, and lies where the stack put it
+pub fn cast_held(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    zone: Sym,
+    from: &str,
+    ctx: Ctx,
+    take: impl Fn(&mut Game) -> Res<bool>,
+) -> Res<CastOutcome> {
+    if !cast_allowed(g, p, c, from) || hostless_aura(g, p, c, zone, &ctx) || !take(g)? {
+        return Ok(CastOutcome::NotCast);
+    }
+    cast_outcome(g, p, c, zone, ctx)
+}
+
 /// p casts card c (already paid for) from zone ('hand', 'gy', 'cmd', 'escape', 'mgy', 'lib'). It goes on the stack;
 /// true if it resolved. Python's `cast_card`.
 /// p casts c from `zone`: its triggers, the responses and its resolution. True: it resolved for p. False: it was countered
 /// or not cast, or a response took it (Commandeer: it resolved for someone else), so card code that carries part of the
 /// effect out afterwards does nothing for p.
 pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
+    Ok(cast_outcome(g, p, c, zone, ctx)?.resolved())
+}
+
+/// c was not cast. A card its caller already took out of its zone stays exiled (a copy is no card: CR 707.10a), and
+/// what the payment spent is not the next spell's
+fn not_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: &Ctx) {
+    let _ = (std::mem::take(&mut g.mana_spent), std::mem::take(&mut g.mana_colored));
+    let _ = std::mem::take(&mut g.treasure_paid);
+    if !matches!(zone, "hand" | "gy" | "mgy" | "escape" | "cmd" | "copy") {
+        g.player_mut(ctx.owner.unwrap_or(p)).exile.push(c);
+    }
+}
+
+fn cast_outcome(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<CastOutcome> {
     // Payment has finished. Responses, triggers and resolution pay their own costs.
     let spending = g.player_mut(p).pool.spending.take();
     let paying = g.pay_for.take();
@@ -944,12 +1029,13 @@ pub fn cast_card(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> R
     result
 }
 
-fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<bool> {
+fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) -> Res<CastOutcome> {
     g.tick()?;
-    crate::impls::t12_brago_meren::note_cast(g, c, zone); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
     if !nothing_locks_cast(g, p, c, zone) {
-        return Ok(false); // a lock: no path round it (callers check `use_allowed` before they pay)
+        not_cast(g, p, c, zone, &ctx); // a lock: no path round it (callers ask `use_allowed` before they pay)
+        return Ok(CastOutcome::NotCast);
     }
+    crate::impls::t12_brago_meren::note_cast(g, c, zone); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
     if g.db.get(c).has_kw("split second") {
         g.locks_used = true; // from now on `castable` looks at the stack for it
     }
@@ -968,10 +1054,8 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             crate::impls::common::ai_cast_host(g, p, c, spec)
         };
         if ctx.target.is_none() {
-            // what the payment spent is not the next spell's
-            let _ = (std::mem::take(&mut g.mana_spent), std::mem::take(&mut g.mana_colored));
-            let _ = std::mem::take(&mut g.treasure_paid);
-            return Ok(false);
+            not_cast(g, p, c, zone, &ctx);
+            return Ok(CastOutcome::NotCast);
         }
     }
     if zone != "gy" && zone != "copy" {
@@ -983,7 +1067,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     match zone {
         "hand" => {
             let pl = g.player_mut(p);
-            let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(false) }; // paying moved it
+            let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(CastOutcome::NotCast) }; // paying moved it
             pl.hand.remove(i);
         }
         "gy" | "escape" | "mgy" => {
@@ -1127,7 +1211,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     }
     let ctx_now = g.cur_cast.take().map(|x| x.1);
     g.cur_cast = prev;
-    let Some(ok) = r? else { return Ok(false) };
+    let Some(ok) = r? else { return Ok(CastOutcome::Countered) }; // cast, and the game or the caster ended
     let mut ctx = ctx_now.unwrap_or(ctx);
     // a response changed the spell: Misdirection re-aimed it, Commandeer / Sudden Substitution gave it a new controller
     // (it resolves under them, new targets chosen; the card still goes to its owner's zones: `ctx.owner`)
@@ -1142,18 +1226,19 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         crate::t6stats::flow_countered(g, p, c); // --- ai-flow
         g.last_counter = by.or(g.last_counter); // --- c1-t6-lines: keep the card the stack window named
         countered_to_zone(g, p, c, &zone, &ctx, by)?;
-        return Ok(false);
+        return Ok(CastOutcome::Countered);
     }
     // CR 608.2b: a spell whose only target is gone does not resolve
     if fizzles(g, rp, c, &ctx) {
         crate::glog!(g, "    {} fizzles (its target is gone)", g.db.get(c).name);
         to_gy_or_exile(g, rp, c, &ctx, zone, false);
         crate::engine::stack::flush_gy_shuffles(g)?;
-        return Ok(false);
+        return Ok(CastOutcome::Countered);
     }
     resolve(g, rp, c, &ctx, zone)?;
     check_state(g)?;
-    Ok(rp == p)
+    // (taken by a response, it resolved for someone else: not for p)
+    Ok(if rp == p { CastOutcome::Resolved } else { CastOutcome::Countered })
 }
 
 /// an instant or sorcery whose one target, a permanent, has left the battlefield or phased out
@@ -1224,11 +1309,14 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         .copied()
         .filter(|&x| {
             let d = g.db.get(x);
-            (d.instant || d.sorcery) && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k)) && {
-                // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
-                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-                can_pay_spell(g, p, x, gn, &pips, false)
-            }
+            (d.instant || d.sorcery)
+                && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k))
+                && castable(g, p, x, "gy")
+                && {
+                    // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
+                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                    can_pay_spell(g, p, x, gn, &pips, false)
+                }
         })
         .collect();
     let Some(x) = max_by(&cs, |c| {

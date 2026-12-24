@@ -15,7 +15,7 @@ use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, oring_exile, 
 use super::lands::{can_pay_without, sac_land};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_card, unpack};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, copy_spell};
+use crate::engine::cast::{cast_card, castable, copy_spell, will_cast};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, restr_ok, total_mana, total_mana_spell};
 use crate::engine::pool::Restr;
@@ -209,7 +209,8 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
         } else {
             !g.db.get(h).tag(Tag::Ctr)
         };
-        if want && castable(g, o, h, "lib") {
+        let mut ctx = Ctx::default();
+        if want && castable(g, o, h, "exile") && will_cast(g, o, h, "lib", "exile", &mut ctx)? {
             g.last_x = 0; // cast free: X is 0
             if jodah {
                 stat(g, o, "jodah_cascades", 1);
@@ -217,7 +218,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
                 stat(g, o, "jr_cascade_hits", 1);
             }
             crate::glog!(g, "    {who} reveals {} ({} other cards): cast free", cname(g, h), seen.len());
-            cast_card(g, o, h, "lib", Ctx::default())?;
+            cast_card(g, o, h, "lib", ctx)?;
             cast = true;
         } else {
             crate::glog!(g, "    {who} reveals {} ({} other cards): not cast", cname(g, h), seen.len());
@@ -1246,10 +1247,14 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
         seen.push(x);
     }
     if let Some(h) = hit {
-        if castable(g, o, h, "lib") && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty()) {
+        let mut ctx = Ctx::default();
+        if castable(g, o, h, "exile")
+            && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty())
+            && will_cast(g, o, h, "lib", "exile", &mut ctx)?
+        {
             g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));
-            cast_card(g, o, h, "lib", Ctx::default())?;
+            cast_card(g, o, h, "lib", ctx)?;
         } else {
             g.player_mut(o).hand.push(h);
         }
@@ -1775,11 +1780,12 @@ pub fn suspend_upkeep(g: &mut Game, p: PlayerId) -> Res {
         if left > 0 {
             continue;
         }
-        let pl = g.player_mut(p);
-        pl.suspended.remove(i);
-        pl.exile.take(c);
-        crate::glog!(g, "  {} casts {} from suspend", pname(g, p), cname(g, c));
-        cast_card(g, p, c, "lib", Ctx::default())?;
+        g.player_mut(p).suspended.remove(i); // its last time counter is gone
+        let _ = crate::engine::cast::cast_held(g, p, c, "lib", "exile", Ctx::default(), |h| {
+            h.player_mut(p).exile.take(c);
+            crate::glog!(h, "  {} casts {} from suspend", pname(h, p), cname(h, c));
+            Ok(true)
+        })?; // not cast, it stays exiled (CR 702.62d)
     }
     Ok(())
 }

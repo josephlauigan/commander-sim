@@ -252,7 +252,7 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         .into_iter()
         .filter(|&(c, _)| {
             let d = g.db.get(c);
-            !d.land && (d.cmc as i32) < life - 8 && castable(g, p, c, "hand")
+            !d.land && (d.cmc as i32) < life - 8 && castable(g, p, c, "exile")
         })
         .collect();
     let Some(best) = ok.iter().copied().max_by(|x, y| {
@@ -266,12 +266,15 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         return Ok(());
     }
     let mv = g.db.get(c).cmc as i32;
-    g.player_mut(q).exile.take(c);
-    lose_life(g, p, mv, Some(p), "other", None)?;
-    crate::glog!(g, "    {} casts {} with Nashi for {} life", pname(g, p), cname(g, c), mv);
-    g.player_mut(p).hand.push(c);
     let own = if q == p { None } else { Some(q) };
-    cast_card(g, p, c, "hand", Ctx { owner: own, ..Ctx::default() })?;
+    let ctx = Ctx { owner: own, ..Ctx::default() };
+    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
+        crate::glog!(h, "    {} casts {} with Nashi for {} life", pname(h, p), cname(h, c), mv);
+        h.player_mut(q).exile.take(c);
+        lose_life(h, p, mv, Some(p), "other", None)?; // the life is the cost
+        h.player_mut(p).hand.push(c);
+        Ok(true)
+    })?;
     Ok(())
 }
 

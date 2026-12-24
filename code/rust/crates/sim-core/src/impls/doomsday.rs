@@ -47,7 +47,7 @@
 //!   (`teferi_plus`, read by `cast::grants_flash`).
 
 use super::combos::{Combo, Ready, Step, StepKind, no_keys, no_src};
-use crate::engine::cast::{cast_card, castable, grants_flash};
+use crate::engine::cast::{castable, grants_flash};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell, rituals_in_hand};
 use crate::engine::tutors::card_worth;
@@ -1294,8 +1294,8 @@ fn cast_one(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
-    cast_card(g, p, c, "hand", Ctx::default())
+    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
 /// the mana the line from `acts` on needs, as (generic, pips): what `pile_dig` leaves untapped

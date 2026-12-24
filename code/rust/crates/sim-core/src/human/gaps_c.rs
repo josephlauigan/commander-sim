@@ -609,7 +609,7 @@ fn gix(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             let d = g.db.get(c);
             let my_main = g.active == Some(p) && matches!(g.step, Step::Main1 | Step::Main2);
             let land_ok = d.land && my_main && (g.player(p).lands_played as i32) < legal::land_drops(g, p);
-            let spell_ok = !d.land && engine::cast::castable(g, p, c, "hand");
+            let spell_ok = !d.land && engine::cast::castable(g, p, c, "exile");
             let play = (land_ok || spell_ok)
                 && choices::yes_no(
                     g,

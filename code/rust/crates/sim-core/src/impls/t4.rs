@@ -6,7 +6,7 @@
 //! Dancer's combat_start, Valakut Exploration's landfall and end_step, and Purphoros, God of the Forge's etb.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, discard_worst};
+use crate::engine::cast::discard_worst;
 use crate::engine::choice::Modes;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::hooked;
@@ -417,9 +417,13 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
         if def.perm {
             enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
         } else if def.instant || def.sorcery {
-            g.player_mut(d).exile.take(c);
-            g.player_mut(p).hand.push(c);
-            cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
+            // back to d's graveyard (`ctx.owner`); not cast, it stays exiled
+            let ctx = Ctx { owner: Some(d), ..Ctx::default() };
+            let _ = crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
+                h.player_mut(d).exile.take(c);
+                h.player_mut(p).hand.push(c);
+                Ok(true)
+            })?;
         }
     }
     Ok(())
@@ -438,12 +442,17 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
     }
     let cs = cards(g);
     let Some(c) = max_by(&cs, |c| card_worth(g, d, c, false)) else { return Ok(()) };
-    remove_first(&mut g.player_mut(d).hand, c);
     if g.db.get(c).perm {
+        remove_first(&mut g.player_mut(d).hand, c);
         enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
     } else {
-        g.player_mut(p).hand.push(c);
-        cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
+        // back to d's graveyard (`ctx.owner`); not cast, it stays in d's hand
+        let ctx = Ctx { owner: Some(d), ..Ctx::default() };
+        let _ = crate::engine::cast::cast_held(g, p, c, "hand", "their_hand", ctx, |h| {
+            remove_first(&mut h.player_mut(d).hand, c);
+            h.player_mut(p).hand.push(c);
+            Ok(true)
+        })?;
     }
     Ok(())
 }
@@ -861,10 +870,18 @@ fn chandra_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let Some(c) = g.player_mut(p).library.pop() else { return Ok(()) };
     let d = g.db.get(c);
     let (gen_, pips) = (d.generic, d.pips.to_string());
-    if !d.land && can_pay_spell(g, p, c, gen_, &pips, false) && !d.tag(Tag::Ctr) {
-        g.player_mut(p).hand.push(c);
-        pay_spell(g, p, c, gen_, &pips, false)?;
-        cast_card(g, p, c, "hand", Ctx::default())?;
+    if !d.land
+        && can_pay_spell(g, p, c, gen_, &pips, false)
+        && !d.tag(Tag::Ctr)
+        && crate::engine::cast::cast_held(g, p, c, "hand", "exile", Ctx::default(), |h| {
+            let paid = pay_spell(h, p, c, gen_, &pips, false)?;
+            if paid {
+                h.player_mut(p).hand.push(c);
+            }
+            Ok(paid)
+        })?
+        .was_cast()
+    {
     } else {
         g.player_mut(p).exile.push(c);
         each_opp_loses(g, p, 2)?;
@@ -1323,6 +1340,10 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let Some(c) = imprinted(g, src) else { return Ok(false) };
+    let mut asked = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
+    if !crate::engine::cast::will_cast(g, p, c, "lib", "copy", &mut asked)? {
+        return Ok(false); // the copy would not be cast: nothing is activated
+    }
     pay(g, p, cost, "", false)?;
     g.perm_mut(src).tapped = true;
     let n = name(g, c).to_string();

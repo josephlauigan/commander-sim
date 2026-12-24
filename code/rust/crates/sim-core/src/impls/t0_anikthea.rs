@@ -1274,7 +1274,10 @@ fn rhetoric_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
             }
         } else if d.cmc > 0 && !crate::engine::mana::can_pay_spell(g, p, c, d.generic, &d.pips, false) {
             // not payable with its own colours: pay the whole mana value as generic
-            if crate::engine::mana::can_pay_spell(g, p, c, d.cmc, "", false) && !d.tag(crate::tag::Tag::Ctr) {
+            if crate::engine::cast::castable(g, p, c, "exile")
+                && crate::engine::mana::can_pay_spell(g, p, c, d.cmc, "", false)
+                && !d.tag(crate::tag::Tag::Ctr)
+            {
                 out.push(Opt {
                     utility: 1.0 + 0.5 * d.cmc as f64,
                     label: format!("Cunning Rhetoric: cast {} with any colour", d.name),
@@ -1301,12 +1304,15 @@ fn rhetoric_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         crate::engine::turn::play_land_card(g, p, c, "plays")?;
         return Ok(true);
     }
-    if !crate::engine::mana::pay_spell(g, p, c, d.cmc, "", false)? {
-        return Ok(false);
-    }
-    g.player_mut(p).impulse_long.retain(|x| x.0 != c);
-    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
-    Ok(true)
+    let mv = d.cmc;
+    let cast = crate::engine::cast::cast_held(g, p, c, "hand", "exile", crate::state::Ctx::default(), |h| {
+        let paid = crate::engine::mana::pay_spell(h, p, c, mv, "", false)?;
+        if paid {
+            h.player_mut(p).impulse_long.retain(|x| x.0 != c);
+        }
+        Ok(paid)
+    })?;
+    Ok(cast.was_cast())
 }
 
 pub fn register_rhetoric_demon(r: &mut Registry, db: &CardDb) -> Result<(), String> {

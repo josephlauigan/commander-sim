@@ -527,7 +527,7 @@ fn card_usable(g: &Game, q: PlayerId, c: CardId, zone: Zone) -> bool {
             sim.player_mut(q).hand.push(c);
             sim.waived = Some((q, c));
             !engine::values::silenced(g, q)
-                && cast::castable(g, q, c, "lib")
+                && cast::castable(g, q, c, "exile")
                 && engine::altcost::tax_payable(g, q, c)
                 && cast_usable(&sim, q, c)
         }
@@ -535,13 +535,13 @@ fn card_usable(g: &Game, q: PlayerId, c: CardId, zone: Zone) -> bool {
             counter_cands(g, q, c).iter().any(|it| it.controller != q)
                 && engine::stack::additional_counter_cost_ok(g, q, c)
                 && !engine::values::silenced(g, q)
-                && cast::castable(g, q, c, "lib")
+                && cast::castable(g, q, c, "exile")
                 && tax_reachable(g, q, c)
         }
-        Zone::Exile => ready("lib") && tax_reachable(g, q, c),
+        Zone::Exile => ready("exile") && tax_reachable(g, q, c),
         Zone::Warp => {
             let (gn, pips) = legal::base_cost(g, q, c);
-            ready("lib") && mana::could_pay_card(g, q, c, gn, &pips)
+            ready("exile") && mana::could_pay_card(g, q, c, gn, &pips)
         }
         Zone::Cmd => {
             let (gn, pips) = legal::base_cost(g, q, c);

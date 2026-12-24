@@ -832,11 +832,10 @@ fn mardu_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "RWB", false) {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 0, "RWB", false)?;
     let mode = if arg >> 16 == 1 { Some("discard") } else { None };
-    cast_card(g, p, c, "lib", Ctx { mode, ..Ctx::default() })?;
-    Ok(true)
+    let pay = |h: &mut Game| pay_spell(h, p, c, 0, "RWB", false);
+    let ctx = Ctx { mode, ..Ctx::default() };
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
 // ======================================================== Pia Nalaar
@@ -948,12 +947,17 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         if !trigger_window(g, p, Some(src), "play the hidden card", Some(5.0))? || !hidden(g) {
             return Ok(vec![]);
         }
-        let Some(Val::Card(c)) = g.perm_mut(src).data.remove(DataKey::Hidden) else { return Ok(vec![]) };
+        let Some(&Val::Card(c)) = g.perm(src).data.get(DataKey::Hidden) else { return Ok(vec![]) };
+        let mut ctx = Ctx::default();
+        if !g.db.get(c).land && !crate::engine::cast::will_cast(g, p, c, "lib", "exile", &mut ctx)? {
+            return Ok(vec![]); // not cast: it stays hidden
+        }
+        g.perm_mut(src).data.remove(DataKey::Hidden);
         crate::glog!(g, "    Rabble Rousing plays the hidden {}", g.db.get(c).name);
         if g.db.get(c).land {
             g.add_land(p, c, false);
         } else {
-            cast_card(g, p, c, "lib", Ctx::default())?;
+            cast_card(g, p, c, "lib", ctx)?;
         }
     }
     Ok(vec![])
@@ -1000,11 +1004,15 @@ fn miracle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "R", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "R", false)?;
-    g.player_mut(p).miracle = None;
-    crate::glog!(g, "  {} casts Reforge the Soul for its miracle cost", pname(g, p));
-    cast_card(g, p, c, "hand", Ctx::default())?;
-    Ok(true)
+    let cast = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), |h| {
+        let paid = pay_spell(h, p, c, 1, "R", false)?;
+        if paid {
+            h.player_mut(p).miracle = None;
+            crate::glog!(h, "  {} casts Reforge the Soul for its miracle cost", pname(h, p));
+        }
+        Ok(paid)
+    })?;
+    Ok(cast.was_cast())
 }
 
 // ======================================================== Molecule Man: nonland cards in your hand have miracle {0}
@@ -1901,7 +1909,7 @@ fn conduit(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
         .gy
         .iter()
         .copied()
-        .filter(|&c| g.db.get(c).perm && !g.db.get(c).land && can_pay_cost(g, p, c))
+        .filter(|&c| g.db.get(c).perm && !g.db.get(c).land && castable(g, p, c, "gy") && can_pay_cost(g, p, c))
         .collect();
     let Some(c) = first_max(&cs, |c| (card_worth(g, p, c, false), g.db.get(c).cmc)) else { return Ok(vec![]) };
     let label = format!("Conduit of Worlds ({})", g.db.get(c).name);
@@ -1918,10 +1926,14 @@ fn conduit_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), &label, None, None)? || !g.player(p).gy.contains(&c) {
         return Ok(true);
     }
-    pay_cost(g, p, c)?;
-    crate::glog!(g, "  {} casts {} from the graveyard with Conduit of Worlds", pname(g, p), g.db.get(c).name);
-    cast_card(g, p, c, "gy", Ctx::default())?;
-    g.player_mut(p).conduit_lock = Some(g.turn_stamp());
+    let cast = crate::engine::cast::cast_held(g, p, c, "gy", "gy", Ctx::default(), |h| {
+        pay_cost(h, p, c)?;
+        crate::glog!(h, "  {} casts {} from the graveyard with Conduit of Worlds", pname(h, p), h.db.get(c).name);
+        Ok(true)
+    })?;
+    if cast.was_cast() {
+        g.player_mut(p).conduit_lock = Some(g.turn_stamp()); // "if you do"
+    }
     Ok(true)
 }
 
@@ -1939,7 +1951,7 @@ fn snoop(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt
     let d = g.db.get(top);
     let goblin = d.has_subtype("goblin");
     let mut o = vec![];
-    if post == Some(false) && goblin && d.creature && can_pay_cost(g, p, top) && castable(g, p, top, "hand") {
+    if post == Some(false) && goblin && d.creature && can_pay_cost(g, p, top) && castable(g, p, top, "lib") {
         let label = format!("Snoop: cast {}", d.name);
         o.push(opt_ability(2.0 + card_worth(g, p, top, false) / 20.0, label, src, snoop_go, top.0 as i64));
     }
@@ -1958,10 +1970,14 @@ fn snoop_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if g.player(p).library.last() != Some(&top) || !can_pay_cost(g, p, top) {
         return Ok(false);
     }
+    let mut ctx = Ctx::default();
+    if !crate::engine::cast::will_cast(g, p, top, "lib", "lib", &mut ctx)? {
+        return Ok(false); // nothing is paid and it stays on top
+    }
     g.player_mut(p).library.pop();
     pay_cost(g, p, top)?;
     crate::glog!(g, "  {} casts {} from the top of the library (Snoop)", pname(g, p), g.db.get(top).name);
-    cast_card(g, p, top, "lib", Ctx::default())?;
+    cast_card(g, p, top, "lib", ctx)?;
     Ok(true)
 }
 
@@ -2218,10 +2234,14 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             && g.player(p).lands_played < 1 + cardcode::extra_lands(g, p) + g.player(p).extra_land_now;
         if is_land && land_ok {
             crate::engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
-        } else if !is_land && castable(g, p, c, "hand") {
-            cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
         } else {
-            g.player_mut(q).exile.push(c);
+            let ctx = Ctx { owner: Some(q), ..Ctx::default() };
+            // a land that cannot be played, and a spell that is not cast, stay exiled
+            let cast = !is_land
+                && crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |_| Ok(true))?.was_cast();
+            if !cast {
+                g.player_mut(q).exile.push(c);
+            }
         }
     }
     Ok(true)
@@ -2317,9 +2337,9 @@ fn cast_mode(g: &mut Game, p: PlayerId, c: CardId, mode: Sym) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "BG", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 0, "BG", false)?;
-    cast_card(g, p, c, "hand", Ctx { mode: Some(mode), ..Ctx::default() })?;
-    Ok(true)
+    let pay = |h: &mut Game| pay_spell(h, p, c, 0, "BG", false);
+    let ctx = Ctx { mode: Some(mode), ..Ctx::default() };
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
 /// partials.regen_wipe: a destroy wipe is coming: Golgari Charm regenerates p's creatures
@@ -2459,9 +2479,9 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !on(g, p, t) || !can_pay_spell(g, p, c, 2, "G", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 2, "G", false)?;
-    cast_card(g, p, c, "hand", Ctx { host: Some(t), ..Ctx::default() })?;
-    Ok(true)
+    let pay = |h: &mut Game| pay_spell(h, p, c, 2, "G", false);
+    let ctx = Ctx { host: Some(t), ..Ctx::default() };
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
 /// partials.insight_draw: the creature Hunter's Insight was cast on deals combat damage to a player: draw that many
@@ -3030,23 +3050,16 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
         if !d.land && d.cmc < 6 {
             crate::glog!(g, "    cascade: {}", d.name);
             cs.push(c);
-            cast_card(g, o, c, "lib", Ctx::default())?;
+            let mut ctx = Ctx::default();
+            if crate::engine::cast::will_cast(g, o, c, "lib", "exile", &mut ctx)? {
+                cast_card(g, o, c, "lib", ctx)?;
+                cs.pop(); // it lies where the cast put it
+            }
             break;
         }
         cs.push(c);
     }
-    let pl = g.player(o);
-    let back: Vec<CardId> = cs
-        .iter()
-        .copied()
-        .filter(|c| {
-            !pl.hand.contains(c)
-                && !pl.gy.contains(c)
-                && !pl.perms.iter().any(|&x| g.perm(x).cd == Some(*c))
-                && !pl.exile.contains(c)
-        })
-        .collect();
-    g.player_mut(o).library.splice(0..0, back);
+    g.player_mut(o).library.splice(0..0, cs);
     Ok(())
 }
 

@@ -670,6 +670,9 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
             let nm = pm_name(g, m);
             return Ok(Some(format!("{} is not prepared.", nm.split(" //").next().unwrap_or(&nm))));
         }
+        if !crate::impls::mine::copy_allowed(g, p, spell) {
+            return Ok(Some(format!("Can't cast {spell}: something in play forbids it.")));
+        }
         if !instant && !crate::engine::values::has(g, p, crate::tag::Tag::Gandalf) {
             if let Some(why) = legal::sorcery_timing(g, p) {
                 return Ok(Some(why.replace("do that", &format!("cast {spell} (a sorcery)"))));

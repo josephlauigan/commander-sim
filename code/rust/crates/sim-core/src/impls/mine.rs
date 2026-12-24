@@ -479,18 +479,25 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
             }
         }
     }
-    g.player_mut(p).exile.take(c);
-    remove_card(&mut held, c);
-    save(g, &held);
-    crate::glog!(g, "    Scarlet Witch: {} casts {} free", g.player(p).name, g.db.get(c).name);
-    let ctx = match human_cast {
-        Some((ctx, costs)) => {
-            crate::human::specs::pay_costs(g, p, c, &costs)?;
-            ctx
-        }
-        None => crate::engine::cast::spell_targets(g, p, c, None),
+    let (ctx, costs) = match human_cast {
+        Some((ctx, costs)) => (ctx, Some(costs)),
+        None => (crate::engine::cast::spell_targets(g, p, c, None), None),
     };
-    cast_card(g, p, c, "lib", ctx)?;
+    let mut rest = held.clone();
+    remove_card(&mut rest, c);
+    // not cast, it stays exiled with her
+    let cast = crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |h| {
+        h.player_mut(p).exile.take(c);
+        save(h, &rest);
+        crate::glog!(h, "    Scarlet Witch: {} casts {} free", h.player(p).name, h.db.get(c).name);
+        if let Some(costs) = &costs {
+            crate::human::specs::pay_costs(h, p, c, costs)?;
+        }
+        Ok(true)
+    })?;
+    if !cast.was_cast() {
+        save(g, &held);
+    }
     Ok(())
 }
 
@@ -1568,12 +1575,14 @@ fn citadel_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if let Some(kind) = t.str(Tag::Wipe) {
         ctx.victim = wipe_eval(g, p, kind).2;
     }
-    g.player_mut(p).library.pop();
-    lose_life(g, p, cmc, Some(p), "other", None)?;
-    g.player_mut(p).stat("citadel_casts", 1);
-    crate::glog!(g, "  {} casts {} from the top for {cmc} life (Citadel)", g.player(p).name, g.db.get(top).name);
-    cast_card(g, p, top, "lib", ctx)?;
-    Ok(true)
+    let cast = crate::engine::cast::cast_held(g, p, top, "lib", "lib", ctx, |h| {
+        h.player_mut(p).library.pop();
+        lose_life(h, p, cmc, Some(p), "other", None)?;
+        h.player_mut(p).stat("citadel_casts", 1);
+        crate::glog!(h, "  {} casts {} from the top for {cmc} life (Citadel)", h.player(p).name, h.db.get(top).name);
+        Ok(true)
+    })?;
+    Ok(cast.was_cast())
 }
 
 fn citadel_boom(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -2585,7 +2594,7 @@ fn prepared_opt(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     if post.is_none() && !instant && !has(g, p, Tag::Gandalf) {
         return Ok(vec![]); // Wild Idea is a sorcery
     }
-    if !can_pay(g, p, gn, pips, false) {
+    if !copy_allowed(g, p, spell) || !can_pay(g, p, gn, pips, false) {
         return Ok(vec![]);
     }
     let v = prepared_value(g, p, i);
@@ -2601,13 +2610,19 @@ fn prepared_opt(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
 
 fn prepared_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (_, gn, pips, instant, spell) = PREPARED[arg as usize];
-    if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, gn, pips, false) {
+    if !g.perm(src).data.truthy(DataKey::Prepared) || !copy_allowed(g, p, spell) || !can_pay(g, p, gn, pips, false) {
         return Ok(false);
     }
     pay(g, p, gn, pips, false)?;
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
     cast_copy(g, p, Some(arg as u8), Some(spell), instant, 4.0)?;
     Ok(true)
+}
+
+/// may p cast a copy of the spell `spell` now: Silence, Drannith Magistrate and the like forbid it as they forbid any
+/// cast. Asked before the copy is offered or paid for
+pub fn copy_allowed(g: &Game, p: PlayerId, spell: &str) -> bool {
+    g.db.id(spell).is_none_or(|c| crate::engine::cast::cast_allowed(g, p, c, "copy"))
 }
 
 /// engine.cast_copy: 'You may cast a copy of ...' (a back-face instant/sorcery): a real cast (magecraft, opponents'
@@ -2631,6 +2646,9 @@ pub fn cast_copy_with(
     imp: f64,
     run: &mut dyn FnMut(&mut Game, PlayerId) -> Res,
 ) -> Res {
+    if name.is_some_and(|n| !copy_allowed(g, p, n)) {
+        return Ok(());
+    }
     // a named copy goes on the stack, under its cast triggers (below); `run` acts for whoever controls it as it resolves
     let spell = name.map(|name| {
         crate::glog!(g, "  {} casts a copy of {name}", g.player(p).name);
@@ -4929,6 +4947,9 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         if (def.has_subtype("aura") && !land) || def.tag(Tag::Ctr) || !(land || perm || spell) {
             continue;
         }
+        if !land && !castable(g, p, c, "exile") {
+            continue; // a lock: it stays exiled
+        }
         if land {
             if g.player(p).lands_played >= 1 + crate::cardcode::extra_lands(g, p) + g.player(p).extra_land_now {
                 continue;
@@ -4938,12 +4959,17 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         } else if perm {
             g.player_mut(d).exile.remove(i);
             enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
-        } else if castable(g, p, c, "hand") {
-            g.player_mut(d).exile.remove(i);
-            g.player_mut(p).hand.push(c);
+        } else {
+            let lend = |h: &mut Game| {
+                h.player_mut(d).exile.remove(i);
+                h.player_mut(p).hand.push(c);
+                Ok(true)
+            };
             let ctx = Ctx { owner: Some(d), ..Ctx::default() };
-            cast_card(g, p, c, "hand", ctx)?; // back to d's graveyard
-            if let Some(j) = g.player(p).hand.iter().position(|&x| x == c) {
+            // back to d's graveyard
+            if !crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, lend)?.was_cast()
+                && let Some(j) = g.player(p).hand.iter().position(|&x| x == c)
+            {
                 g.player_mut(p).hand.remove(j); // not cast after all: still d's, in exile
                 g.player_mut(d).exile.push(c);
             }

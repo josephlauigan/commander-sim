@@ -29,7 +29,7 @@
 use super::kefka::slick_target;
 use super::tymna_cards::hexproof_from;
 use crate::cards::CardDb;
-use crate::engine::cast::{cast_allowed, cast_card};
+use crate::engine::cast::cast_allowed;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay_spell, cost_of_alt, pay_spell, total_mana};
@@ -136,13 +136,18 @@ pub fn resolve(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let Some((generic, pips)) = priced(g, p, c) else { return decline(g, p, c) };
     let cast = if crate::human::is_human(g, p) {
         crate::human::gix::madness_cast(g, p, c, generic, &pips)?
-    } else if let Some(target) = ai_wants(g, p, c)
-        && pay_spell(g, p, c, generic, &pips, false)?
-    {
-        leave_exile(g, p, c);
-        crate::glog!(g, "    {} casts {name} for its madness cost", g.player(p).name);
-        cast_card(g, p, c, intern("madness"), Ctx { target, ..Ctx::default() })?;
-        true
+    } else if let Some(target) = ai_wants(g, p, c) {
+        let ctx = Ctx { target, ..Ctx::default() };
+        // not cast: nothing is paid, and it goes to the graveyard as when declined
+        crate::engine::cast::cast_held(g, p, c, intern("madness"), "exile", ctx, |h| {
+            let paid = pay_spell(h, p, c, generic, &pips, false)?;
+            if paid {
+                crate::glog!(h, "    {} casts {name} for its madness cost", h.player(p).name);
+                leave_exile(h, p, c);
+            }
+            Ok(paid)
+        })?
+        .was_cast()
     } else {
         false
     };

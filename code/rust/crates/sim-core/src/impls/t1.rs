@@ -1,7 +1,7 @@
 //! Python's `cards/impl/t1.py`: the Tier 1 pool decks (Isshin, Lathril, Light-Paws, Tatyova, Teysa).
 
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{bolt_something, cast_card};
+use crate::engine::cast::bolt_something;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
@@ -1115,8 +1115,9 @@ fn lightpaws(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// {W}: return to hand, recast for W: each cast re-triggers Light-Paws for a one-mana Aura
 fn ward_loop(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let lp = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == LIGHT_PAWS));
-    if post.is_none() || !lp || !can_pay(g, p, 0, "WW", false) {
-        return Ok(vec![]);
+    let ward = g.perm(src).cd.unwrap();
+    if post.is_none() || !lp || !can_pay(g, p, 0, "WW", false) || !crate::engine::cast::castable(g, p, ward, "hand") {
+        return Ok(vec![]); // (a recast that is forbidden gains nothing)
     }
     let have = aura_names(g, p);
     if !g.player(p).library.iter().any(|&c| {
@@ -1140,11 +1141,9 @@ fn ward_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     leave(g, src)?;
     crate::engine::zones::to_zone_card(g, src, crate::engine::zones::Zone::Hand);
     let c = g.perm(src).cd.unwrap();
-    if !pay_spell(g, p, c, 0, "W", false)? {
-        return Ok(true);
-    }
     if g.player(p).hand.contains(&c) {
-        cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
+        let pay = |h: &mut Game| pay_spell(h, p, c, 0, "W", false);
+        let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?;
     }
     Ok(true)
 }

@@ -473,7 +473,7 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     }
     got.sort_by(|a, b| card_worth(g, o, b.0, false).total_cmp(&card_worth(g, o, a.0, false)));
     for (c, q) in got {
-        if g.over || !g.player(o).alive || !etali_wants(g, c) || !castable(g, o, c, "lib") {
+        if g.over || !g.player(o).alive || !etali_wants(g, c) || !castable(g, o, c, "exile") {
             continue;
         }
         let Some(i) = g.player(q).exile.iter().position(|&x| x == c) else { continue };

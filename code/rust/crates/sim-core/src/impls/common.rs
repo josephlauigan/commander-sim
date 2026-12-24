@@ -10,7 +10,7 @@
 
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::{CardDb, CardDef, Colors, Types};
-use crate::engine::cast::{cast_card, castable};
+use crate::engine::cast::castable;
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::{fire_trigger, hooked};
 use crate::engine::life::{check_state, gain, lose_life};
@@ -3024,13 +3024,22 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
     if !ability_window_card(g, p, cd, &label, Some(5.0), None)? || !g.player(q).exile.contains(&c) {
         return Ok(true);
     }
-    g.player_mut(q).exile.take(c);
-    crate::glog!(g, "  Dauthi Voidwalker: {} plays {} free", player_name(g, p), g.db.get(c).name);
+    let said = |h: &mut Game| {
+        crate::glog!(h, "  Dauthi Voidwalker: {} plays {} free", player_name(h, p), h.db.get(c).name);
+    };
     if g.db.get(c).perm {
+        said(g);
+        g.player_mut(q).exile.take(c);
         enter(g, p, c, Enter { orig: Some(q), ..Enter::default() })?;
     } else {
-        g.player_mut(p).hand.push(c);
-        cast_card(g, p, c, "hand", Ctx { owner: Some(q), ..Ctx::default() })?; // still q's: back to q's graveyard
+        // still q's (`ctx.owner`): back to q's graveyard; not cast, it stays exiled
+        let ctx = Ctx { owner: Some(q), ..Ctx::default() };
+        let _ = crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
+            said(h);
+            h.player_mut(q).exile.take(c);
+            h.player_mut(p).hand.push(c);
+            Ok(true)
+        })?;
     }
     Ok(true)
 }

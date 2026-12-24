@@ -421,9 +421,14 @@ pub(crate) fn cast_dualcaster(g: &mut Game, p: PlayerId) -> Res<bool> {
     if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
-    crate::glog!(g, "  {} flashes in Dualcaster Mage over its own copy spell", g.player(p).name);
-    let ok = crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
+    let pay = |h: &mut Game| {
+        let paid = pay_spell(h, p, c, gn, &pips, false)?;
+        if paid {
+            crate::glog!(h, "  {} flashes in Dualcaster Mage over its own copy spell", h.player(p).name);
+        }
+        Ok(paid)
+    };
+    let ok = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?.resolved();
     Ok(ok && bf(g, p, DUALCASTER).is_some())
 }
 

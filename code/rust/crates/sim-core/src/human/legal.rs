@@ -782,7 +782,7 @@ pub fn check_cast_exile(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     if engine::values::silenced(g, p) {
         return Some("You can't cast spells during this player's turn (Conqueror's Flail).".into());
     }
-    if !cast::castable(g, p, c, "lib") {
+    if !cast::castable(g, p, c, "exile") {
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
     }
     None
@@ -872,7 +872,7 @@ pub fn check_cast_warp(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     if engine::values::silenced(g, p) {
         return Some("You can't cast spells during this player's turn (Conqueror's Flail).".into());
     }
-    if !cast::castable(g, p, c, "lib") {
+    if !cast::castable(g, p, c, "exile") {
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
     }
     let (gn, pips) = base_cost(g, p, c);

@@ -619,13 +619,13 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
     }
     let mut cast = None;
     if let Some(h) = hit {
-        let can = castable(g, p, h, "lib") && !g.db.get(h).tag(crate::tag::Tag::Ctr);
+        let can = castable(g, p, h, "exile") && !g.db.get(h).tag(crate::tag::Tag::Ctr);
         let want = can
             && (!crate::human::is_human(g, p) || {
                 let prompt = format!("Tibalt's Trickery: cast {} without paying its mana cost?", cname(g, h));
                 crate::human::choices::yes_no(g, p, &prompt)?
             });
-        if want {
+        if want && crate::engine::cast::will_cast(g, p, h, "lib", "exile", &mut Ctx::default())? {
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
             g.last_x = 0;
             let ctx = if crate::human::is_human(g, p) {

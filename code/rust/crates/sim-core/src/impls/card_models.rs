@@ -217,14 +217,15 @@ fn buster_hit(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, dmg:
         buster_pick(g, p, dmg)
     };
     let Some(x) = pick else { return Ok(()) };
-    g.player_mut(p).hand.retain(|&y| y != x);
-    g.player_mut(p).stat("jr_buster_free", 1);
-    if g.db.get(x).perm {
-        g.last_x = 0;
-        crate::glog!(g, "    {} casts {} free (Buster Sword)", g.player(p).name, g.db.get(x).name);
-        crate::engine::cast::cast_card(g, p, x, "lib", Ctx::default())?;
-    } else {
-        crate::impls::t0_stella::free_cast(g, p, x, false)?;
+    g.last_x = 0; // X is 0
+    let ctx = if g.db.get(x).perm { Ctx::default() } else { crate::engine::cast::spell_targets(g, p, x, None) };
+    // from the hand: not cast, it stays there
+    let said = |h: &mut Game| {
+        crate::glog!(h, "    {} casts {} free (Buster Sword)", h.player(p).name, h.db.get(x).name);
+        Ok(true)
+    };
+    if crate::engine::cast::cast_held(g, p, x, "hand", "hand", ctx, said)?.was_cast() {
+        g.player_mut(p).stat("jr_buster_free", 1);
     }
     Ok(())
 }

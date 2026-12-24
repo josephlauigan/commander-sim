@@ -118,10 +118,14 @@ pub fn veil_respond(g: &mut Game, q: PlayerId, top_id: u32) -> Res<bool> {
     if !castable(g, q, v, "hand") || !can_pay_spell(g, q, v, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, q, v, gn, &pips, false)?;
-    crate::glog!(g, "    {} responds with Veil of Summer", pname(g, q));
-    crate::engine::cast::cast_card(g, q, v, "hand", Ctx::default())?;
-    Ok(true)
+    let pay = |h: &mut Game| {
+        let paid = pay_spell(h, q, v, gn, &pips, false)?;
+        if paid {
+            crate::glog!(h, "    {} responds with Veil of Summer", pname(h, q));
+        }
+        Ok(paid)
+    };
+    Ok(crate::engine::cast::cast_held(g, q, v, "hand", "hand", Ctx::default(), pay)?.was_cast())
 }
 
 pub const VEIL: &str = "Veil of Summer";

@@ -191,7 +191,7 @@ pub fn exile_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
         let Some(c) = g.player(p).exile.iter().copied().find(|&c| &*g.db.get(c).name == name) else { continue };
         let (cg, cp) = cost_of(g, p, c);
         // (cast from exile is a cast from the "lib" zone to the can_cast hooks: Drannith Magistrate stops it)
-        if !crate::engine::cast::castable(g, p, c, "lib") || !can_pay_spell(g, p, c, cg, &cp, false) {
+        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_spell(g, p, c, cg, &cp, false) {
             continue;
         }
         out.push(Opt {
@@ -219,7 +219,7 @@ fn may_cast_options(g: &Game, p: PlayerId) -> Res<Vec<Opt>> {
             continue; // (an instant or sorcery would be cast at its own time: nothing here needs it yet)
         }
         let (cg, cp) = cost_of(g, p, c);
-        if !crate::engine::cast::castable(g, p, c, "lib") || !can_pay_spell(g, p, c, cg, &cp, false) {
+        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_spell(g, p, c, cg, &cp, false) {
             continue;
         }
         let Some(u) = crate::ai::brain::card_utility(g, p, &s, c) else { continue };
@@ -312,7 +312,7 @@ fn warped_from_exile(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let (cg, cp) = cost_of(g, p, c);
     if !g.player(p).exile.contains(&c)
-        || !crate::engine::cast::castable(g, p, c, "lib")
+        || !crate::engine::cast::castable(g, p, c, "exile")
         || !can_pay_spell(g, p, c, cg, &cp, false)
     {
         return Ok(false);

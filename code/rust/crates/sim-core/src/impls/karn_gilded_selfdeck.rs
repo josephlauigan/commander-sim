@@ -53,7 +53,7 @@
 //! table (the AI casts no protection for the line).
 
 use crate::cards::CardDb;
-use crate::engine::cast::{cast_card, castable};
+use crate::engine::cast::castable;
 use crate::engine::mana::{Source, can_pay_spell, cost_of, mana_units, pay_spell, plan_pay, units_after_cast};
 use crate::engine::repl;
 use crate::engine::tutors::card_worth;
@@ -313,17 +313,20 @@ fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Res<bool
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, p, c);
-    for &m in keep {
-        g.perm_mut(m).tapped = true; // out of reach of the payment
-    }
-    let paid = if can_pay_spell(g, p, c, gn, &pips, false) { pay_spell(g, p, c, gn, &pips, false) } else { Ok(false) };
-    for &m in keep {
-        g.perm_mut(m).tapped = false;
-    }
-    if !paid? {
+    if !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())
+    let pay = |h: &mut Game| {
+        for &m in keep {
+            h.perm_mut(m).tapped = true; // out of reach of the payment
+        }
+        let paid = pay_spell(h, p, c, gn, &pips, false);
+        for &m in keep {
+            h.perm_mut(m).tapped = false;
+        }
+        paid
+    };
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
 /// play the line: the exile spell (its effect is the spell's own resolution, `resolve_exile_spell`, also for a copy of it),

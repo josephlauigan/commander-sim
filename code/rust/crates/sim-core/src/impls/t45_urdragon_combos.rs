@@ -43,7 +43,7 @@
 use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
 use super::t6_combos_godo::{affordable, bf, bf_last, cname, cost, in_hand, in_lib, live, nm, no, ok_ready};
 use crate::cards::Colors;
-use crate::engine::cast::{cast_card, castable};
+use crate::engine::cast::castable;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::repl;
@@ -233,11 +233,11 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     if !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
     g.combo_spell = true;
-    let r = cast_card(g, p, c, "hand", Ctx::default());
+    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
     g.combo_spell = false;
-    r
+    Ok(r?.resolved())
 }
 
 // ------------------------------------------------------------------ ready checks
