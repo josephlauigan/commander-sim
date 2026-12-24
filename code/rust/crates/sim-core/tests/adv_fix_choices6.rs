@@ -90,7 +90,11 @@ fn stop(g: &mut Game, how: &str) {
             g.locks_used = true;
         }
         name => {
-            g.player_mut(P).spells_this_turn = 1; // (Rule of Law: the turn's one spell is spent)
+            // (Rule of Law: the turn's one spell is spent. The hook reads the turn's record of casts, which `on_cast` writes
+            // with the count)
+            let (st, first) = (g.turn_stamp(), card(g, "Counterspell"));
+            g.player_mut(P).spells_this_turn = 1;
+            g.player_mut(P).turn_casts = Some((st, vec![first]));
             perm(g, R, name);
         }
     }
@@ -137,7 +141,6 @@ fn free_play(who: &str, name: &str, how: &str, seed: u64) -> Vec<String> {
 }
 
 #[test]
-#[ignore = "adv6: a countered free play leaves a second copy of the card, open"]
 fn a_free_played_permanent_is_in_one_zone_whatever_stops_it() {
     let mut bad = vec![];
     for who in ["Dauthi Voidwalker", "Fallen Shinobi", "Silent-Blade Oni", "Triple Triad"] {
@@ -325,7 +328,6 @@ fn swap_hidden(g: &mut Game, keep: Option<CardId>) {
 }
 
 #[test]
-#[ignore = "adv6: the rating reads the caster's hand, open"]
 fn a_rating_does_not_read_hidden_cards() {
     let mut bad = vec![];
     for (n, r) in table::rows().iter().enumerate() {
@@ -359,7 +361,6 @@ fn engine_wins(mut g: Game, i: usize) -> bool {
 }
 
 #[test]
-#[ignore = "adv6: stoppers missing from LINE_STOPPERS, open"]
 fn stoppers_outside_the_list_are_rated_as_the_engine_plays_them() {
     let mut bad = vec![];
     for (n, r) in table::rows().iter().enumerate() {
@@ -392,7 +393,6 @@ fn stoppers_outside_the_list_are_rated_as_the_engine_plays_them() {
 // ------------------------------------------------------------------ 8. Angel's Grace
 /// every line run against Q with Angel's Grace in hand and {W} open: Q is still there at the end of it
 #[test]
-#[ignore = "adv6: no Grace before a line that wins outright, open"]
 fn angels_grace_outlasts_every_line() {
     let mut bad = vec![];
     for (n, r) in table::rows().iter().enumerate() {
@@ -457,7 +457,6 @@ fn angels_grace_is_cast_at_a_lethal_hit_only() {
 
 /// a seat that can't lose anyway keeps its Grace
 #[test]
-#[ignore = "adv6: a Grace is wasted beside Platinum Angel, open"]
 fn angels_grace_is_kept_by_a_seat_that_cannot_lose() {
     grace_at_hits(&[(5, 9, Some("Platinum Angel"), false)]);
 }
@@ -556,7 +555,6 @@ fn the_record_is_the_mana_that_left_the_lands() {
 /// a permanent card played free off another player's cards is cast: what forbids the cast (Drannith Magistrate: only from
 /// one's own hand; Rule of Law after a spell) keeps it where it was
 #[test]
-#[ignore = "adv6: free plays ignore Drannith Magistrate and Rule of Law, open"]
 fn a_free_play_asks_what_forbids_the_cast() {
     let mut bad = vec![];
     for who in ["Dauthi Voidwalker", "Fallen Shinobi", "Silent-Blade Oni", "Triple Triad"] {
@@ -572,7 +570,6 @@ fn a_free_play_asks_what_forbids_the_cast() {
 
 /// an instant or sorcery that a lock keeps from being cast stays the other player's card
 #[test]
-#[ignore = "adv6: a spell that could not be cast stays in the wrong hand, open"]
 fn a_spell_that_could_not_be_cast_free_is_not_kept() {
     let mut bad = vec![];
     for who in ["Dauthi Voidwalker", "Fallen Shinobi", "Silent-Blade Oni", "Triple Triad"] {
@@ -589,7 +586,6 @@ fn a_spell_that_could_not_be_cast_free_is_not_kept() {
 /// every deck's own lines, every other part of the line out, a card that stops lines out: the rating of the last part is
 /// one number whatever the caster's hand and library hold
 #[test]
-#[ignore = "adv6: the rating reads the caster's hand in two real decks, open"]
 fn a_real_decks_rating_does_not_read_its_hand() {
     let mut bad = vec![];
     let (mut cells, mut rated) = (0, 0);
@@ -650,7 +646,6 @@ fn a_real_decks_rating_does_not_read_its_hand() {
 
 /// Disrupting Shoal reads the mana value of the spell on the stack: X counted, and of the half that was cast
 #[test]
-#[ignore = "adv6: Disrupting Shoal reads the printed mana value, open"]
 fn disrupting_shoal_reads_the_mana_value_on_the_stack() {
     let mut bad = vec![];
     for (name, ctx, mv) in [
@@ -693,7 +688,6 @@ fn a_probe_paid_with_blue_mana_is_a_spell_with_mana_spent() {
 /// a card that stops lines but not this one changes nothing: a Walking Ballista cast for X = 0 dies as it enters, with a
 /// Narset out as without
 #[test]
-#[ignore = "adv6: the X is not read once a stopper is out, open"]
 fn a_ballista_for_zero_is_no_win_beside_a_stopper_of_other_lines() {
     let i = combos::combo_index("Heliod, Sun-Crowned + Walking").unwrap();
     let rate = |h: Option<&str>, x: i32| {
