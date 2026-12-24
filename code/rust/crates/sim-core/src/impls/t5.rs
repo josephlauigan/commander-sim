@@ -15,9 +15,7 @@ use crate::engine::repl;
 use crate::engine::stack::may_target_window;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor, tutor_to_top};
-use crate::engine::values::{
-    artifact_perms, epow, etgh, has_type, is_artifact_perm as is_artifact, pval, threat, untargetable,
-};
+use crate::engine::values::{artifact_perms, epow, etgh, has_type, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, enter, make_tokens, max_by, mill, minus_counter, searchable,
 };
@@ -27,6 +25,9 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{CopyExc, CopyOf, Ctx, DataKey, Game, PermData, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
+
+/// is permanent `m` an artifact: `values::is_artifact_perm`, the one reader, under the name its callers use
+pub use crate::engine::values::is_artifact_perm as is_artifact;
 
 // ------------------------------------------------------------------ helpers
 fn owner(g: &Game, m: PermId) -> PlayerId {
