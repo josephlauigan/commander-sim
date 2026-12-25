@@ -612,3 +612,25 @@ fn a_put_in_land_enters_by_its_own_rule() {
     assert!(g.perm(l).tapped, "a shock land at 8 life is not paid for");
     assert_eq!(g.player(P).life, 9, "and it is a landfall: {:?}", g.log);
 }
+
+// ------------------------------------------------------------------ paying for an untapped land
+
+#[test]
+fn a_shock_or_modal_land_is_paid_for_only_when_the_mana_is_used() {
+    // (the card in hand, the land, what p's other lands are, how many, pays?)
+    for (spell, land, lands_of, n, pays) in [
+        ("Lightning Bolt", "Shatterskull Smashing // Shatterskull, the Hammer Pass", "Island", 2, true),
+        ("Mind Stone", "Shatterskull Smashing // Shatterskull, the Hammer Pass", "Island", 2, false),
+        ("Lightning Bolt", "Steam Vents", "Island", 2, true),
+        ("Mind Stone", "Steam Vents", "Island", 1, true),
+        ("Mind Stone", "Steam Vents", "Island", 2, false),
+        ("Gitaxian Probe", "Steam Vents", "Island", 0, false),
+    ] {
+        let mut g = seats(&[KR, KRENKO]);
+        lands(&mut g, P, lands_of, n, false);
+        hand(&mut g, P, &[spell]);
+        let c = card(&g, land);
+        settle(&mut g);
+        assert_eq!(turn::pays_for_land(&g, P, c, 2), pays, "{spell} with {land} and {n} {lands_of}");
+    }
+}

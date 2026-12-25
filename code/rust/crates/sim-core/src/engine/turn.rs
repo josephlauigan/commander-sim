@@ -246,19 +246,76 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
     }
 }
 
-/// the AI: pay n life so land cd enters untapped? Yes when the extra mana casts something this turn (or it's an
-/// early turn) and life is comfortable
+/// the AI: pay n life so land cd enters untapped? Yes when life is comfortable and the untapped land lets p cast
+/// something this turn (or keep an answer up) that it could not with the land tapped (`untapped_land_casts`)
 pub fn pays_for_land(g: &Game, p: PlayerId, cd: CardId, n: i32) -> bool {
+    g.player(p).life > n + 10 && untapped_land_casts(g, p, cd)
+}
+
+/// Is there a spell, or two, that p can cast this turn with land card cd untapped on its battlefield and cannot
+/// without it, colours included? From the hand, the command zone and the graveyard; only instant speed when p can
+/// cast no sorcery any more this turn
+fn untapped_land_casts(g: &Game, p: PlayerId, cd: CardId) -> bool {
+    use crate::engine::mana::{can_pay_spell, cost_of, cost_of_x, mana_units, plan_pay};
     let pl = g.player(p);
-    if pl.life <= n + 10 {
+    let sorcery_later = g.active == Some(p) && g.step != crate::state::Step::End;
+    let in_time = |c: CardId| sorcery_later || crate::human::legal::instant_speed(g, p, c);
+    // (card, generic, pips)
+    let mut spells: Vec<(CardId, u32, String)> = vec![];
+    let own = pl.hand.iter().map(|&c| (c, "hand")).chain(pl.cmds_in_zone().map(|c| (c, "cmd")));
+    for (c, zone) in own {
+        let d = g.db.get(c);
+        if d.land || c == cd || !in_time(c) || !crate::engine::cast::castable(g, p, c, zone) {
+            continue;
+        }
+        // an {X} spell is worth casting from X = 1
+        let (gn, pips) = if d.xcount > 0 { cost_of_x(g, p, c, d.xcount as i32) } else { cost_of(g, p, c) };
+        spells.push((c, gn, pips));
+    }
+    for &c in &pl.gy {
+        if g.db.get(c).land || !in_time(c) {
+            continue;
+        }
+        let price = crate::engine::gycast::flashback_price(g, p, c).or_else(|| {
+            let may = !crate::engine::gycast::ways(g, p, c).is_empty() || crate::engine::gycast::gyp(g, p, c).is_some();
+            may.then(|| crate::engine::gycast::price(g, p, c, 1))
+        });
+        if let Some((gn, pips)) = price {
+            spells.push((c, gn, pips));
+        }
+    }
+    if spells.is_empty() {
         return false;
     }
-    let mana_after = total_mana(g, p, false) + 1;
-    let fits = pl.hand.iter().filter(|&&c| !g.db.get(c).land && c != cd).any(|&c| {
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        gn + pips.chars().count() as u32 == mana_after
-    });
-    fits || (pl.turns <= 3 && pl.life >= 30)
+    let units = mana_units(g, p, false);
+    let reach = units.iter().map(|u| u.amt).sum::<u32>() + 3; // (what one land can add, doublers included)
+    spells.retain(|s| s.1 + s.2.len() as u32 <= reach);
+    let one: Vec<usize> =
+        (0..spells.len()).filter(|&i| !can_pay_spell(g, p, spells[i].0, spells[i].1, &spells[i].2, false)).collect();
+    let both = |a: usize, b: usize| (spells[a].1 + spells[b].1, format!("{}{}", spells[a].2, spells[b].2));
+    let mut two = vec![];
+    for a in 0..spells.len() {
+        for b in a + 1..spells.len() {
+            let (gn, pips) = both(a, b);
+            if gn + pips.len() as u32 <= reach && plan_pay(g, &units, gn, &pips).is_none() {
+                two.push((gn, pips));
+            }
+        }
+    }
+    if one.is_empty() && two.is_empty() {
+        return false;
+    }
+    let mut after = g.clone();
+    let l = after.add_land(p, cd, false);
+    if !g.db.get(cd).land {
+        after.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true)); // a modal card as its land face
+    }
+    after.bf_ver += 1;
+    if one.iter().any(|&i| can_pay_spell(&after, p, spells[i].0, spells[i].1, &spells[i].2, false)) {
+        return true;
+    }
+    let units = mana_units(&after, p, false);
+    two.iter().any(|(gn, pips)| plan_pay(&after, &units, *gn, pips).is_some())
 }
 
 /// the colours p's lands make (for land choice: which new colours a land adds)
@@ -733,11 +790,15 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     let mut scored = vec![];
     // --- ai-planner: the line planner chose the land to fetch (`Player::plan_tutor`, legal: one of `cands`)
     let forced = g.player(p).plan_tutor.filter(|t| cands.contains(t));
+    // when a candidate would come in tapped (a shock land not paid for, a tapped dual), one that comes in untapped and
+    // lets p cast something this turn goes first
+    let some_tapped = kinds.is_some() && cands.iter().any(|&c| land_enters_tapped(g, p, c));
     for &c in cands.iter().filter(|&&c| forced.is_none_or(|t| t == c)) {
         let cols = tag_cols(g, p, c);
         let new_cols = "WUBRG".chars().filter(|&ch| cols.has(ch) && !have.has(ch)).count() as f64;
         let ncols = g.db.get(c).tags.str(Tag::C).map_or(0, |s| s.chars().count()) as f64;
-        scored.push((c, new_cols * 1000.0 + ncols * 10.0 + g.rng.random()));
+        let now = some_tapped && !land_enters_tapped(g, p, c) && untapped_land_casts(g, p, c);
+        scored.push((c, f64::from(now) * 100_000.0 + new_cols * 1000.0 + ncols * 10.0 + g.rng.random()));
     }
     let c = scored
         .iter()

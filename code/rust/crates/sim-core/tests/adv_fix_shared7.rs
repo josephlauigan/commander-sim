@@ -353,7 +353,6 @@ fn trample_counts_the_marks() {
 
 /// the AI fetches a shock land for the colour it is missing: Yuriko, with only Islands out, needs the black mana
 #[test]
-#[ignore = "advs7: a fetched shock land enters tapped when only its colour is missing, open"]
 fn a_fetched_shock_land_is_paid_for_when_its_colour_is_needed() {
     let castable = |fetch: bool, n: usize| {
         let mut g = seats(&["yuriko-dimir-ninjas", KR]);
