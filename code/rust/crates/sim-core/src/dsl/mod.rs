@@ -1686,6 +1686,10 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
     }
     if to == "battlefield" {
         let (lands, others): (Vec<CardId>, Vec<CardId>) = found.iter().partition(|&&c| g.db.get(c).land);
+        for &c in &found {
+            g.player_mut(p).stat("tutored", 1);
+            crate::glog!(g, "    {} searches for {}", g.player(p).name, g.db.get(c).name);
+        }
         for c in others {
             zones::enter(g, p, c, Enter::default())?;
         }
@@ -1702,10 +1706,10 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
             }
         }
         g.player_mut(p).stat("tutored", 1);
-        if !matches!(to, "battlefield" | "graveyard") {
+        if to != "graveyard" {
             crate::ai::rules::mark_tutored(g, p, c); // --- phase4-rules
         }
-        if matches!(to, "battlefield" | "graveyard") {
+        if to == "graveyard" {
             crate::glog!(g, "    {} searches for {}", g.player(p).name, g.db.get(c).name);
         } else {
             crate::engine::tutors::log_found(g, p, c, to, by);

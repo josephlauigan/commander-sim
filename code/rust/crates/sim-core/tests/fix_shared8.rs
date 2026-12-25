@@ -899,3 +899,16 @@ fn an_army_gets_one_counter_for_each_proliferate() {
         assert_eq!(army(&g), Some(3), "{name}: {:?}", g.log);
     }
 }
+
+/// a compiled search that puts its card onto the battlefield says so and counts as a tutor, as it did
+#[test]
+fn a_tinkered_artifact_is_logged_and_counted() {
+    let mut g = seats(&[KR, KRENKO]);
+    let c = take(&mut g, P, "Sol Ring");
+    g.player_mut(P).library = vec![c];
+    let was = g.player(P).stats.get("tutored").copied().unwrap_or(0);
+    resolve(&mut g, P, "Tinker", Ctx::default());
+    assert!(g.player(P).perms.iter().any(|&m| &*g.perm(m).name == "Sol Ring"), "{:?}", g.log);
+    assert_eq!(g.player(P).stats.get("tutored").copied().unwrap_or(0) - was, 1);
+    assert!(g.log.iter().flatten().any(|l| l.contains("searches for Sol Ring")), "{:?}", g.log);
+}
