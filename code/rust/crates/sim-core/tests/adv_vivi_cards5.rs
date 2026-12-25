@@ -100,7 +100,6 @@ fn short_of(boards: &[(&'static str, &[&str])]) -> Vec<String> {
 
 // ------------------------------------------------------------------ the library reserve
 #[test]
-#[ignore = "advv5: the reserve leaves out The Theorist's draws in the opponents' draw steps, open"]
 fn the_reserve_counts_the_theorists_draws() {
     let short = short_of(&[
         ("noctis", &["The Theorist, Jace Beleren"]),
@@ -110,7 +109,6 @@ fn the_reserve_counts_the_theorists_draws() {
 }
 
 #[test]
-#[ignore = "advv5: the reserve stops at the draw step, before Summon: Bahamut's chapter III, open"]
 fn the_reserve_counts_bahamuts_third_chapter() {
     let mut g = seat("zirda");
     let b = perm(&mut g, P, "Summon: Bahamut");
@@ -122,7 +120,6 @@ fn the_reserve_counts_bahamuts_third_chapter() {
 }
 
 #[test]
-#[ignore = "advv5: the reserve leaves out what p's own end step draws (Rakdos, Patron of Chaos), open"]
 fn the_reserve_counts_the_draws_of_ps_own_end_step() {
     let mut g = seat("kaalia-mardu-creature-cheat");
     perm(&mut g, P, "Rakdos, Patron of Chaos");
@@ -151,7 +148,6 @@ fn the_reserve_covers_the_draws_of_the_next_upkeep_and_draw_step() {
 }
 
 #[test]
-#[ignore = "advv5: Staff of Domination stops at 3 cards though the next draws take more, open"]
 fn staff_of_domination_leaves_what_the_next_draws_take() {
     let mut g = seat("jin_gitaxias");
     perm(&mut g, P, "Phyrexian Arena");
@@ -165,7 +161,6 @@ fn staff_of_domination_leaves_what_the_next_draws_take() {
 
 /// the draws a triggered ability makes without "may" are made, however small the library
 #[test]
-#[ignore = "advv5: Bloodgift Demon, Korvold and The Gitrog Monster skip a mandatory draw at a small library, open"]
 fn a_draw_that_is_no_choice_is_made() {
     let mut skipped = vec![];
     // Bloodgift Demon: "target player draws a card and loses 1 life" (an opponent may be the target, nobody may not)
@@ -275,7 +270,6 @@ fn an_x_removal_spell_pays_its_x_and_a_tax() {
 }
 
 #[test]
-#[ignore = "advv5: X removal is overpaid under Trinisphere or a cost reducer (X is added after them), open"]
 fn an_x_removal_spell_is_not_overpaid() {
     let mut wrong = vec![];
     for mine in ["Trinisphere", "Pearl Medallion"] {
@@ -292,7 +286,6 @@ fn an_x_removal_spell_is_not_overpaid() {
 }
 
 #[test]
-#[ignore = "advv5: X removal that the lands do pay for is offered and then not cast (Trinisphere, a reducer), open"]
 fn an_x_removal_spell_offered_can_be_cast() {
     let mut refused = vec![];
     for (mine, at, n) in [("Trinisphere", "Sol Ring", 3), ("Pearl Medallion", "Sol Ring", 1)] {
@@ -377,7 +370,6 @@ fn a_wipe_is_not_cast_into_a_copied_or_doubled_death_punisher() {
 }
 
 #[test]
-#[ignore = "advv5: two trigger doublers take three times a punisher's bound, the trial is asked at twice it, open"]
 fn a_wipe_is_not_cast_into_a_punisher_doubled_twice() {
     let beside = [ZULAPORT, "Teysa Karlov", "Drivnod, Carnage Dominus"];
     let dead: Vec<i32> = (1..=40).filter(|&life| after_its_wipe(&beside, false, life) == 0).collect();
@@ -386,7 +378,7 @@ fn a_wipe_is_not_cast_into_a_punisher_doubled_twice() {
 
 /// creatures destroyed at the same time see each other die (CR 603.10a), in whatever order they lie on the table
 #[test]
-#[ignore = "advv5: a punisher listed before the creatures that die with it misses their deaths (older), open"]
+#[ignore = "advv5: after the shared-deck and copy-effects branches"]
 fn every_punisher_sees_the_deaths_it_shares() {
     let mut missed = vec![];
     for (who, takes) in [
@@ -441,7 +433,6 @@ fn infect_is_still_a_claimed_kill_through_phyrexian_unlife() {
 }
 
 #[test]
-#[ignore = "advv5: a kill by trample over a blocker (Blightsteel Colossus) is not claimed (older), open"]
 fn a_trampling_infect_kill_over_a_blocker_is_claimed() {
     let mut g = seat("arzakon");
     let b = token(&mut g, Q, 1);
@@ -487,7 +478,6 @@ fn a_spell_that_cant_be_countered_can_be_returned_and_not_countered() {
 
 /// "target spell or nonland permanent an opponent controls"
 #[test]
-#[ignore = "advv5: a person may return their own spell with Sink into Stupor (an opponent's only), open"]
 fn sink_into_stupor_takes_only_an_opponents_spell() {
     let mut g = seat("kinnan-bonder-mana-combo");
     for (who, id, name) in [(P, 77, "Grave Titan"), (Q, 78, "Counterspell")] {
@@ -502,7 +492,6 @@ fn sink_into_stupor_takes_only_an_opponents_spell() {
 // ------------------------------------------------------------------ life paid for a land
 /// a fetch land costs 1 life to use: at 1 life the AI does not use it, and nobody acts at 0 life
 #[test]
-#[ignore = "advv5: at 1 life the AI cracks a fetch land and dies (older), open"]
 fn the_ai_does_not_pay_its_last_life_for_a_land() {
     for key in ["arzakon", "sisay-legends-toolbox"] {
         let mut g = seat(key);
