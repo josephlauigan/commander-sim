@@ -1535,8 +1535,11 @@ fn run(
         }
         "modal" => {
             let k = (e.choose.unwrap_or(1) as usize).min(e.modes.len());
+            // chosen modes are carried out in the printed order, whoever chose them (CR 608.2c)
             if spell.is_some() && !ctx.modes.is_empty() {
-                for i in ctx.modes.clone().into_iter().filter(|&i| i < e.modes.len()) {
+                let mut chosen = ctx.modes.clone();
+                chosen.sort_unstable();
+                for i in chosen.into_iter().filter(|&i| i < e.modes.len()) {
                     execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
                 }
             } else if crate::human::is_human(g, p) {
@@ -1544,7 +1547,8 @@ fn run(
                     Some(c) => g.db.get(c).name.to_string(),
                     None => "Choose".to_string(),
                 };
-                let picked = crate::human::choices::pick_modes(g, p, &e.modes, k, &what)?;
+                let mut picked = crate::human::choices::pick_modes(g, p, &e.modes, k, &what)?;
+                picked.sort_unstable();
                 for i in picked {
                     execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
                 }
@@ -1569,7 +1573,9 @@ fn run(
                     })
                     .collect();
                 order.sort_by(|a, b| (b.1, b.2).cmp(&(a.1, a.2)).then(b.3.total_cmp(&a.3))); // stable, best first
-                for &(i, ..) in order.iter().take(k) {
+                order.truncate(k);
+                order.sort_by_key(|m| m.0);
+                for &(i, ..) in &order {
                     execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
                 }
             }
