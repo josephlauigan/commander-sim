@@ -177,7 +177,6 @@ const TRISK: &str = "Triskelion";
 
 /// creatures that come back from a sacrifice: undying from Mikaeus (non-Humans) or their own
 fn fodder_pool(g: &Game, p: PlayerId, yawg: PermId) -> Vec<PermId> {
-    let mik = named(g, p, MIKAEUS).is_some();
     g.creature_field(p)
         .copied()
         .filter(|&m| {
@@ -192,7 +191,7 @@ fn fodder_pool(g: &Game, p: PlayerId, yawg: PermId) -> Vec<PermId> {
                 && d.creature
                 && !g.player(p).is_commander(x.real_card())
                 && !d.tag(Tag::Mikaeus)
-                && ((mik && !d.tag(Tag::Human)) || !x.neutered && d.has_kw("undying"))
+                && (crate::engine::values::mikaeus_gives_undying(g, p, m) || !x.neutered && d.has_kw("undying"))
         })
         .collect()
 }

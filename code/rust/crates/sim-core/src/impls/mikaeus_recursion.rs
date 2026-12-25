@@ -28,7 +28,7 @@ use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window_card, trigger_window};
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{has, indestructible, no_sac, pval};
+use crate::engine::values::{indestructible, no_sac, pval};
 use crate::engine::zones::{Enter, bounce, die, enter, returns_left};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -36,7 +36,6 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::partials::{pack, remove_card, unpack};
 use crate::state::{Ctx, Game, Perm, Step as TurnStep};
 use crate::sym::Sym;
-use crate::tag::Tag;
 
 pub const NIGHTMARE: &str = "Recurring Nightmare";
 pub const FEIGN: &str = "Feign Death";
@@ -184,10 +183,7 @@ fn undying_covers(g: &Game, p: PlayerId, f: PermId) -> bool {
     if x.token || !d.creature || x.plus > 0 || x.orig != p {
         return false;
     }
-    let mikaeus = has(g, p, Tag::Mikaeus)
-        && !d.tag(Tag::Human)
-        && !d.tag(Tag::Mikaeus)
-        && (crate::human::is_human(g, p) || !x.undying);
+    let mikaeus = crate::engine::values::mikaeus_gives_undying(g, p, f) && (crate::human::is_human(g, p) || !x.undying);
     mikaeus || !x.neutered && d.has_kw("undying") && !g.player(p).is_commander(x.real_card())
 }
 

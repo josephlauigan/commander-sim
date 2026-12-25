@@ -67,6 +67,41 @@ fn eldrazi_monument_eats_the_creature_mikaeus_brings_back_abilities_or_not() {
     assert!(g.perm(recruiter).on_bf && !g.perm(angel).on_bf);
 }
 
+/// P0's `m` dies; is its card on the battlefield again?
+fn comes_back(g: &mut Game, m: PermId) -> bool {
+    let card = g.perm(m).cd.unwrap();
+    zones::die(g, m, "destroy").unwrap();
+    stack::settle_stack(g).unwrap();
+    g.player(P0).perms.iter().any(|&x| g.perm(x).cd == Some(card))
+}
+
+#[test]
+fn mikaeuss_undying_is_lost_with_the_abilities_that_go_after_he_arrives() {
+    let mut g = game();
+    perm(&mut g, P0, "Mikaeus, the Unhallowed");
+    let angel = perm(&mut g, P0, "Serra Angel");
+    oko(&mut g, angel);
+    assert!(!comes_back(&mut g, angel));
+}
+
+#[test]
+fn mikaeus_arriving_after_the_loss_gives_undying() {
+    let mut g = game();
+    let angel = perm(&mut g, P0, "Serra Angel");
+    oko(&mut g, angel);
+    perm(&mut g, P0, "Mikaeus, the Unhallowed");
+    assert!(comes_back(&mut g, angel));
+}
+
+#[test]
+fn an_elk_made_of_a_human_is_no_human_to_mikaeus() {
+    let mut g = game();
+    let recruiter = perm(&mut g, P0, "Recruiter of the Guard");
+    oko(&mut g, recruiter);
+    perm(&mut g, P0, "Mikaeus, the Unhallowed");
+    assert!(comes_back(&mut g, recruiter));
+}
+
 fn fire_upkeep(g: &mut Game, p: PlayerId) {
     sim_core::engine::hooks::fire_trigger(g, sim_core::hooks::Event::Upkeep, sim_core::hooks::Call::Player { p })
         .unwrap();

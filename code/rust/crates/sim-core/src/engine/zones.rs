@@ -1500,11 +1500,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     let is_cmd_card = g.player(p).is_commander(real);
     // undying from Mikaeus
     let person = crate::human::is_human(g, p);
-    if has(g, p, Tag::Mikaeus)
-        && d.creature
-        && g.is_creature(m) // not a returned Enduring Tenacity / Vitality (an enchantment, `DataKey::NotCreature`)
-        && !d.tag(Tag::Human)
-        && !d.tag(Tag::Mikaeus)
+    if mikaeus_gives_undying(g, p, m) // (not a returned Enduring Tenacity / Vitality, an enchantment)
         && (person || !x.undying) // (a person's creature may come back again: undying only asks that it has no +1/+1 counter now)
         && x.plus <= 0
         && x.orig == p

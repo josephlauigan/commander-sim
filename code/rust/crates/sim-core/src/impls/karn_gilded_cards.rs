@@ -597,18 +597,14 @@ fn tiller_targets(g: &Game, src: PermId) -> Vec<PermId> {
 /// cap on returns in one turn (`zones::returns_left`) is not looked at: it changes state
 fn tiller_returns(g: &Game, t: PermId) -> bool {
     let x = g.perm(t);
-    let Some(cd) = x.ability_cd() else { return false };
+    let Some(cd) = x.cd else { return false };
     let p = x.owner;
     if x.token || x.orig != p || x.plus > 0 || g.player(p).is_commander(x.real_card()) || repl::no_graveyard(g, p) {
         return false;
     }
     let d = g.db.get(cd);
-    let mikaeus = crate::engine::values::has(g, p, Tag::Mikaeus)
-        && d.creature
-        && !d.tag(Tag::Human)
-        && !d.tag(Tag::Mikaeus)
-        && (human(g, p) || !x.undying);
-    mikaeus || d.has_kw("undying")
+    let mikaeus = crate::engine::values::mikaeus_gives_undying(g, p, t) && (human(g, p) || !x.undying);
+    mikaeus || !x.neutered && d.has_kw("undying")
 }
 
 /// what the AI thinks a counter on t is worth to o (see `tiller_etb`): an opposing creature it kills is worth most, then

@@ -75,6 +75,21 @@ pub fn has(g: &Game, p: PlayerId, t: Tag) -> bool {
     })
 }
 
+/// Mikaeus, the Unhallowed gives p's creature m undying ("other non-Human creatures you control"): an Elk or a Coward
+/// is no Human whatever its card says, and a creature that lost all abilities after he arrived lost this one with the
+/// rest (layer 6, in timestamp order)
+pub fn mikaeus_gives_undying(g: &Game, p: PlayerId, m: PermId) -> bool {
+    let x = g.perm(m);
+    let Some(d) = x.cd.map(|c| g.db.get(c)) else { return false };
+    let remade = crate::engine::remade::now(x).and_then(|n| n.subtype);
+    let human = remade.map_or_else(|| d.tag(Tag::Human), |s| s == "human");
+    (d.creature || remade.is_some())
+        && g.is_creature(m)
+        && !human
+        && !d.tag(Tag::Mikaeus)
+        && find(g, p, Tag::Mikaeus).iter().any(|&k| !crate::engine::remade::shadowed(g, m, k))
+}
+
 /// p's permanents with tag t (not phased out): Python's `find`
 pub fn find(g: &Game, p: PlayerId, t: Tag) -> Vec<PermId> {
     g.player(p)
