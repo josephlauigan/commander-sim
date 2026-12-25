@@ -731,7 +731,9 @@ fn jaxis_copy_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         return Ok(false);
     }
     let x = min_by(&junk, |c| card_worth(g, p, c, false)).unwrap();
-    if !crate::engine::reserve::pay_keeping_cards(g, p, 0, "R", &[x])? {
+    let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() }; // {T}: Jaxis pays none of it
+    if !crate::engine::reserve::holding(g, p, taps, |g| crate::engine::reserve::pay_keeping_cards(g, p, 0, "R", &[x]))?
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

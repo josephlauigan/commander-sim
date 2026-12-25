@@ -212,7 +212,7 @@ pub(crate) fn mazemind_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> R
         return Ok(false);
     }
     if arg == 1 {
-        if !can_pay(g, p, 2, "", false) || !pay(g, p, 2, "", false)?.ok() {
+        if !can_pay(g, p, 2, "", false) || !crate::engine::reserve::pay_tapping(g, p, &[src], 2, "")? {
             return Ok(false);
         }
     }
@@ -253,7 +253,7 @@ fn urzas_tome_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !live(g, src) || owner(g, src) != p || g.perm(src).tapped || !can_pay(g, p, 3, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 3, "", false)?.ok() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 3, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -716,7 +716,13 @@ fn map_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src)
         || g.perm(src).tapped
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false)?.ok()
+        || !crate::engine::reserve::pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0),
+            "",
+        )?
     {
         return Ok(false);
     }
@@ -855,7 +861,13 @@ pub(crate) fn atlas_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res
         || g.perm(src).tapped
         || !atlas_ready(g, p)
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?.ok()
+        || !crate::engine::reserve::pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0),
+            "",
+        )?
     {
         return Ok(false);
     }

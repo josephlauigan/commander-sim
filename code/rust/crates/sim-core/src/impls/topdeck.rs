@@ -267,7 +267,7 @@ fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
         if big.is_empty() {
             return Ok(());
         }
-        if !pay(g, p, 1, "", false)?.checked() {
+        if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "")? {
             return Ok(());
         }
         g.perm_mut(src).tapped = true;

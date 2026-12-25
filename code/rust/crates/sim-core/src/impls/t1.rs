@@ -1391,7 +1391,7 @@ fn wayfarer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 0, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "W", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 0, "W")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

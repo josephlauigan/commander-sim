@@ -739,7 +739,7 @@ pub fn resonator_wants(g: &Game, q: PlayerId, it: &StackItem) -> bool {
 pub fn resonator_copy(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     let Some(r) = resonator(g, q) else { return Ok(false) };
     let Some(it) = g.stack.iter().find(|x| x.id == item).cloned() else { return Ok(false) };
-    if !resonator_wants(g, q, &it) || !pay(g, q, 2, "", false)?.ok() {
+    if !resonator_wants(g, q, &it) || !crate::engine::reserve::pay_tapping(g, q, &[r], 2, "")? {
         return Ok(false);
     }
     g.perm_mut(r).tapped = true;

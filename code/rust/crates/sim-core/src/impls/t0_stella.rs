@@ -1162,7 +1162,7 @@ fn foundry_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_tap(g, src) || owner(g, src) != p || !can_pay(g, p, 3, "UU", false) {
         return Ok(false);
     }
-    if !pay(g, p, 3, "UU", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 3, "UU")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1213,7 +1213,7 @@ fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         if !can_tap(g, src) || !can_pay(g, p, 1, "", false) || g.player(p).library.len() < 8 {
             break;
         }
-        if !pay(g, p, 1, "", false)?.checked() {
+        if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "")? {
             break;
         }
         g.perm_mut(src).tapped = true;

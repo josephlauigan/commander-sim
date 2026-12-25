@@ -915,7 +915,7 @@ fn patriot_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || s.tapped || s.sick || s.neutered || !live(g, t) || t == src || owner(g, t) != p {
         return Ok(false);
     }
-    if !can_pay(g, p, 2, "", false) || !pay(g, p, 2, "", false)?.ok() {
+    if !can_pay(g, p, 2, "", false) || !crate::engine::reserve::pay_tapping(g, p, &[src], 2, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

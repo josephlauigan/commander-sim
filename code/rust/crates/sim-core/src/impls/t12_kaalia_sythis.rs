@@ -725,7 +725,7 @@ fn weaver_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if crate::cardcode::ability_locked(g, src, o) {
         return Ok(());
     }
-    if !pay(g, o, 0, "G", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, o, &[src], 0, "G")? {
         return Ok(());
     }
     g.perm_mut(src).tapped = true;

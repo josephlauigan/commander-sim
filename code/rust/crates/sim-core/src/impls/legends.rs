@@ -571,7 +571,7 @@ pub(crate) fn sundering_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> 
     if !on(g, p, src) || g.perm(src).tapped || !g.perm(t).on_bf || !can_pay(g, p, 7, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 7, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 7, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1555,7 +1555,7 @@ fn urza_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

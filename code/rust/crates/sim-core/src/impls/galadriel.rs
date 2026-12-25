@@ -358,7 +358,7 @@ fn maskwood_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -662,7 +662,7 @@ fn searcher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !searcher_ok(g, p, src) || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -712,7 +712,7 @@ fn lin_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !searcher_ok(g, p, src) || !can_pay(g, p, x, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, x, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], x, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -760,7 +760,7 @@ fn revivalist_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if !searcher_ok(g, p, src) || !can_pay(g, p, 6, "", false) || !g.player(p).gy.contains(&c) {
         return Ok(false); // (the target must be in the graveyard to activate)
     }
-    if !pay(g, p, 6, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 6, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -864,7 +864,7 @@ fn tapper_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, gen_: u32, pips
     if !searcher_ok(g, p, src) || !on_bf(g, t) || g.perm(t).tapped || !can_pay(g, p, gen_, pips, false) {
         return Ok(false);
     }
-    if !pay(g, p, gen_, pips, false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], gen_, pips)? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -984,7 +984,7 @@ fn ballista_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, x: u32) -> Re
     if !searcher_ok(g, p, src) || !on_bf(g, t) || !can_pay(g, p, x, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, x, "W", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], x, "W")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

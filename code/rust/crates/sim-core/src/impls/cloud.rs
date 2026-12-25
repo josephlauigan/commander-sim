@@ -752,7 +752,7 @@ fn cid_regrow(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 2, "", false) || g.perm(src).tapped {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 2, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

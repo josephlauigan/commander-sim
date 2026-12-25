@@ -1592,7 +1592,13 @@ fn voucher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0),
+        "",
+    )? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -2200,7 +2206,13 @@ pub(crate) fn chimes_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Re
     {
         return Ok(false);
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0),
+        "",
+    )? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

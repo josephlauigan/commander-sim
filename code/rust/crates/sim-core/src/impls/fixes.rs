@@ -281,7 +281,7 @@ fn clancaller_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if g.perm(src).tapped || find(g).is_none() || !can_pay(g, p, 4, "GG", false) {
         return Ok(false);
     }
-    if !pay(g, p, 4, "GG", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 4, "GG")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -602,7 +602,7 @@ fn foundry_make(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

@@ -1360,7 +1360,13 @@ fn idol_draw(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 fn idol_eldrazi(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on_bf(g, src)
         || g.perm(src).tapped
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 8, 0), "", false)?.ok()
+        || !crate::engine::reserve::pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 8, 0),
+            "",
+        )?
     {
         return Ok(false);
     }

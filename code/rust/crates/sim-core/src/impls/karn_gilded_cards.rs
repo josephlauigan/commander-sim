@@ -24,7 +24,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::chars::colors;
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::{check_state, gain, lose_life_dealt};
-use crate::engine::mana::{can_pay, pay};
+use crate::engine::mana::can_pay;
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, ability_run_w, target_window, trigger_window};
 use crate::engine::values::{
@@ -1785,7 +1785,7 @@ fn fire_crystal_ai(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool
         return Ok(false);
     }
     let v = copy_value(g, p, src, t, at_eot);
-    if copy_utility(v, at_eot).is_none() || !pay(g, p, 4, "RR", false)?.ok() {
+    if copy_utility(v, at_eot).is_none() || !crate::engine::reserve::pay_tapping(g, p, &[src], 4, "RR")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the cost

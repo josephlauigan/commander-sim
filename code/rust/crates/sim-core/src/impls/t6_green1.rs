@@ -265,7 +265,7 @@ fn candelabra_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     } else {
         crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, ls.len() as u32, 0)
     };
-    if !pay(g, p, cost, "", false)?.ok() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the cost
@@ -383,7 +383,7 @@ fn speaker_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         None if !land_on(g, p, PermId(arg as _)) => return Ok(false),
         _ => {}
     }
-    if !pay(g, p, cost, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

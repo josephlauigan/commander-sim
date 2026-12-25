@@ -1251,7 +1251,7 @@ fn mirror_imprint(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !pay(g, p, cmc, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[m], cmc, "")? {
         return Ok(false);
     }
     g.perm_mut(m).tapped = true;

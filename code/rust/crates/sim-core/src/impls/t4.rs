@@ -1160,7 +1160,7 @@ fn scoundrel_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if g.perm(src).tapped || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1313,7 +1313,7 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let Some(c) = imprinted(g, src) else { return Ok(false) };
-    if !pay(g, p, cost, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

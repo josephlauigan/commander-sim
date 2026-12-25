@@ -15,7 +15,7 @@
 
 use crate::cards::CardDb;
 use crate::engine::cast::cast_card;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell, total_mana_spell};
 use crate::engine::stack::trigger_window;
 use crate::engine::values::has;
 use crate::engine::zones::{discard_cards, draw, exile_perm};
@@ -75,7 +75,7 @@ fn archivist_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if x.owner != p || !x.on_bf || x.tapped || x.sick || !archivist_worth(g, p) || !can_pay(g, p, 0, "U", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "U", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 0, "U")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

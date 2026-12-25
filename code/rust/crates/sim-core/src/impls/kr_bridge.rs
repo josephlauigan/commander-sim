@@ -37,7 +37,7 @@
 
 use crate::cards::CardDb;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, pay, total_mana};
+use crate::engine::mana::{can_pay, total_mana};
 use crate::engine::stack::ability_run;
 use crate::engine::tutors::card_worth;
 use crate::engine::zones::{Enter, enter, max_by, searchable};
@@ -310,7 +310,7 @@ pub fn bridge_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if !pick_now(g, p, src, eot).is_some_and(|(_, v)| v >= MIN_VALUE) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)?.ok() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the {T} cost

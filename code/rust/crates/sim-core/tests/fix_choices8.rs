@@ -699,3 +699,15 @@ fn deadly_dispute_takes_a_treasure_when_the_mana_needs_the_scion() {
     assert!(sim_core::ai::act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap());
     assert!(!g.player(P).hand.contains(&c) && !g.perm(s).on_bf, "cast, the Scion having paid");
 }
+
+/// "{1}{G}, {T}: create a Food": a Gilded Goose that could make the mana by being tapped pays none of it
+#[test]
+fn a_source_tapped_by_the_cost_pays_none_of_the_mana() {
+    let mut g = game_of(&[SISAY, KRAUM, KRENKO], 1);
+    let elf = ready_perm(&mut g, P, "Llanowar Elves");
+    assert!(!reserve::pay_tapping(&mut g, P, &[elf], 0, "G").unwrap(), "its own mana is not there to pay with");
+    assert!(!g.perm(elf).tapped, "nothing is spent");
+    let forest = lands(&mut g, P, "Forest", 1, false)[0];
+    assert!(reserve::pay_tapping(&mut g, P, &[elf], 0, "G").unwrap());
+    assert!(g.perm(forest).tapped && !g.perm(elf).tapped);
+}

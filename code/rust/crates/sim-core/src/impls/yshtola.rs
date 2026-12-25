@@ -523,7 +523,10 @@ fn syphon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !x.on_bf || x.owner != p || x.tapped || !hand_has(g, p, worst) || !can_pay(g, p, 2, "B", false) {
         return Ok(false);
     }
-    if !crate::engine::reserve::pay_keeping_cards(g, p, 2, "B", &[worst])? {
+    let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() }; // {T}: the Mage pays none of it
+    if !crate::engine::reserve::holding(g, p, taps, |g| {
+        crate::engine::reserve::pay_keeping_cards(g, p, 2, "B", &[worst])
+    })? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

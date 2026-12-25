@@ -403,7 +403,11 @@ fn engineer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 0, "R", false) {
         return Ok(false);
     }
-    if !crate::engine::reserve::pay_sparing(g, p, 0, "R", &[s])? && !pay(g, p, 0, "R", false)?.ok() {
+    let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() }; // {T}: the Engineer pays none of it
+    let paid = crate::engine::reserve::holding(g, p, taps, |g| -> Res<bool> {
+        Ok(crate::engine::reserve::pay_sparing(g, p, 0, "R", &[s])? || pay(g, p, 0, "R", false)?.ok())
+    })?;
+    if !paid {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

@@ -16,7 +16,7 @@ use super::mine::{etb_value, is_legendary, spell_copy_value};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, copy_spell};
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay_spell};
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, enter_token_copy_with, max_by};
 use crate::flow::Res;
@@ -462,7 +462,7 @@ pub fn camera_copy(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     if it.controller != q || it.countered || !crate::engine::stack::copyable(&it) || !can_pay(g, q, 2, "", false) {
         return Ok(false);
     }
-    if !pay(g, q, 2, "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, q, &[cam], 2, "")? {
         return Ok(false);
     }
     g.perm_mut(cam).tapped = true;

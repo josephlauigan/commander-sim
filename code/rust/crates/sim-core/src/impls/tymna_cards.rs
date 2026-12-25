@@ -1900,7 +1900,7 @@ pub(crate) fn skrelv_activate(g: &mut Game, s: PermId, p: PlayerId, target: Perm
     {
         return Ok(false);
     }
-    if !(can_pay(g, p, 0, "W", false) && pay(g, p, 0, "W", false)?.checked()) {
+    if !(can_pay(g, p, 0, "W", false) && crate::engine::reserve::pay_tapping(g, p, &[s], 0, "W")?) {
         crate::engine::life::lose_life(g, p, 2, Some(p), "life", None)?;
     }
     g.perm_mut(s).tapped = true;

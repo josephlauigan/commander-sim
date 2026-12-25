@@ -272,10 +272,15 @@ pub struct Held {
     pub treasures: u32,
 }
 
-/// runs `f` with `held` kept out of p's mana
-pub fn holding<R>(g: &mut Game, p: PlayerId, held: Held, f: impl FnOnce(&mut Game) -> R) -> R {
+/// runs `f` with `held` kept out of p's mana, besides what is held already
+pub fn holding<R>(g: &mut Game, p: PlayerId, mut held: Held, f: impl FnOnce(&mut Game) -> R) -> R {
     if held == Held::default() {
         return f(g);
+    }
+    if let Some(h) = g.held.as_deref().filter(|h| h.0 == p) {
+        held.cards.extend_from_slice(&h.1.cards);
+        held.perms.extend_from_slice(&h.1.perms);
+        held.treasures += h.1.treasures;
     }
     let prev = g.held.replace(Box::new((p, held)));
     let r = f(g);
@@ -373,6 +378,13 @@ pub fn can_pay_sparing(g: &mut Game, p: PlayerId, generic: u32, pips: &str, perm
         return Ok(true);
     }
     Ok(hold_taken(g, p, generic, pips, takes, |g| perms.iter().all(|&m| g.perm(m).on_bf))?.is_some())
+}
+
+/// pays the mana of an ability that taps `perms` as part of its cost ({T}): none of them pays it (CR 602.2b, 601.2g-h).
+/// False, nothing paid, when the rest can't
+pub fn pay_tapping(g: &mut Game, p: PlayerId, perms: &[PermId], generic: u32, pips: &str) -> Res<bool> {
+    let held = Held { perms: perms.to_vec(), ..Held::default() };
+    Ok(holding(g, p, held, |g| mana::pay(g, p, generic, pips, false))?.ok())
 }
 
 /// pays an ability's mana and leaves what `takes` names (`hold_taken`); false, nothing paid, when it cannot be both

@@ -28,7 +28,7 @@ use crate::cardcode;
 use crate::cards::CardDb;
 use crate::engine::cast::{cost_discard_pick, discard_worst};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, cost_of, pay, total_mana};
+use crate::engine::mana::{can_pay, cost_of, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::stack::{ability_run_w, may_window_ask};
 use crate::engine::tutors::card_worth;
@@ -175,7 +175,7 @@ fn cryptbreaker_token_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> R
         return Ok(false);
     }
     let Some(cs) = spare_cards(g, p, 1, CRYPTBREAKER_COST) else { return Ok(false) };
-    if !pay(g, p, 1, "B", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "B")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -376,7 +376,10 @@ pub fn witch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let want = CardId(arg as u16);
     let victim = if hand.contains(&want) { want } else { pick_victim(g, p, &hand) };
-    if !crate::engine::reserve::pay_keeping_cards(g, p, 0, "B", &[victim])? {
+    let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() }; // {T}: the Witch pays none of it
+    if !crate::engine::reserve::holding(g, p, taps, |g| {
+        crate::engine::reserve::pay_keeping_cards(g, p, 0, "B", &[victim])
+    })? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

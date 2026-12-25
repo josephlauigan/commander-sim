@@ -1496,7 +1496,13 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false) {
         return Ok(false);
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0),
+        "",
+    )? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -2150,7 +2156,7 @@ fn sfm_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || g.perm(src).tapped || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "W", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "W")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -2179,7 +2185,7 @@ fn goose_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 1, "G", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "G", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "G")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

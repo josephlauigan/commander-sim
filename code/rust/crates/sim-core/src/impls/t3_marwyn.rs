@@ -29,9 +29,7 @@ use crate::ai::brain::{Situation, card_utility, do_cast_with};
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::cost::Cost;
-use crate::engine::mana::{
-    can_pay, can_pay_spell, cost_of, cost_of_with, pay, pay_spell, total_mana, total_mana_spell,
-};
+use crate::engine::mana::{can_pay, can_pay_spell, cost_of, cost_of_with, pay_spell, total_mana, total_mana_spell};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::ability_window;
@@ -417,7 +415,7 @@ fn eladamri_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 0, "G", false) || eladamri_pick(g, p).is_none() {
         return Ok(false);
     }
-    if !pay(g, p, 0, "G", false)?.checked() {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src, a, b], 0, "G")? {
         return Ok(false);
     }
     for m in [src, a, b] {

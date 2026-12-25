@@ -216,7 +216,11 @@ fn disk_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
 
 /// {1}, {T}: destroy all artifacts, creatures and enchantments
 pub(crate) fn disk_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || owner(g, src) != p || g.perm(src).tapped || !pay(g, p, 1, "", false)?.ok() {
+    if !live(g, src)
+        || owner(g, src) != p
+        || g.perm(src).tapped
+        || !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "")?
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -281,7 +285,13 @@ pub(crate) fn stone_mark(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Re
         || owner(g, src) != p
         || g.perm(src).tapped
         || !live(g, t)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0), "", false)?.ok()
+        || !crate::engine::reserve::pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0),
+            "",
+        )?
     {
         return Ok(false);
     }
@@ -313,7 +323,13 @@ pub(crate) fn stone_wipe(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> R
     if !live(g, src)
         || owner(g, src) != p
         || g.perm(src).tapped
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 0), "", false)?.ok()
+        || !crate::engine::reserve::pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 0),
+            "",
+        )?
     {
         return Ok(false);
     }
@@ -818,7 +834,13 @@ fn obelisk_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let Some(t) = obelisk_target(g, p) else { return Ok(false) };
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0), "", false)?.ok() {
+    if !crate::engine::reserve::pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0),
+        "",
+    )? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1326,7 +1348,10 @@ fn amulet_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 /// ability resolves (the chosen one when it is still in hand, else the best wanted one; none when nothing is left)
 fn amulet_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let cost = amulet_cost(g, p, src);
-    if !amulet_ready(g, p, src) || !can_pay(g, p, cost, "", false) || !pay(g, p, cost, "", false)?.ok() {
+    if !amulet_ready(g, p, src)
+        || !can_pay(g, p, cost, "", false)
+        || !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")?
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the cost
