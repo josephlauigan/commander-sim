@@ -53,7 +53,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, copy_spell, discard_worst, on_cast};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_added, mana_units, pay, pay_spell, plan_pay,
+    Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_added, mana_units, pay, pay_spell,
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
@@ -598,7 +598,7 @@ fn creature_units(g: &Game, p: PlayerId) -> Vec<Unit> {
 
 /// p's creatures can pay this cost again and again (they untap each time, Intruder Alarm)
 fn creatures_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
-    plan_pay(g, &creature_units(g, p), generic, pips).is_some()
+    crate::engine::mana::can_plan(g, &creature_units(g, p), generic, pips)
 }
 
 /// Intruder Alarm (on the battlefield, or cast from hand) + Shrieking Drake or Whitemane Lion in hand, whose cost p's

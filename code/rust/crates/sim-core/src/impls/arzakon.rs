@@ -42,7 +42,7 @@ use super::model_gaps_a4::{Tgt, ping, ping_legal};
 use crate::ai::brain::{RITUAL_DISCOUNT, Situation, card_utility, extra_mana_play};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::castable;
-use crate::engine::mana::{Shape, Source, Unit, cost_of, mana_units, plan_pay, ritual_net, total_mana};
+use crate::engine::mana::{Shape, Source, Unit, can_plan, cost_of, mana_units, ritual_net, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::values::{epow, etgh, hand_count, has, indestructible, is_artifact_perm, pval};
 use crate::engine::zones::enter_token_copy;
@@ -175,7 +175,7 @@ fn worth_the_loyalty(g: &Game, p: PlayerId, s: &Situation, me: crate::ids::CardI
     let cands = hand.map(|x| (x, "hand")).chain(pl.cmds_in_zone().map(|x| (x, "cmd")));
     cands.into_iter().any(|(x, zone)| {
         let (xg, xp) = cost_of(g, p, x);
-        if plan_pay(g, u, xg, &xp).is_some() || plan_pay(g, with, xg, &xp).is_none() || !castable(g, p, x, zone) {
+        if can_plan(g, u, xg, &xp) || !can_plan(g, with, xg, &xp) || !castable(g, p, x, zone) {
             return false; // payable without the token, or not even with it
         }
         let d = g.db.get(x);

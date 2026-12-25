@@ -13,20 +13,18 @@ use crate::tag::Tag;
 
 /// (source permanent, its card code) for every live permanent handling event e
 pub fn hooked(g: &Game, e: Event) -> Vec<(PermId, CardImpl)> {
-    let mut out = vec![];
-    for &m in &g.hooks {
+    hooked_iter(g, e).map(|(m, imp)| (m, *imp)).collect()
+}
+
+/// `hooked` without collecting it, for the questions asked of every source in every payment
+pub fn hooked_iter(g: &Game, e: Event) -> impl Iterator<Item = (PermId, &CardImpl)> {
+    g.hooks.iter().filter_map(move |&m| {
         let x = g.perm(m);
         if x.phased || x.neutered || !x.on_bf || !g.player(x.owner).alive {
-            continue;
+            return None;
         }
-        let Some(c) = x.cd else { continue };
-        if let Some(imp) = g.registry.get(c)
-            && imp.handles(e)
-        {
-            out.push((m, *imp));
-        }
-    }
-    out
+        g.registry.get(x.cd?).filter(|imp| imp.handles(e)).map(|imp| (m, imp))
+    })
 }
 
 /// Shalai, Voice of Plenty and kin: q can't be targeted by opponents
@@ -46,8 +44,7 @@ pub fn any_no_lifegain(g: &Game, p: PlayerId) -> bool {
 
 /// the sum of a count hook over the hooked permanents (Python's `CI.total(g, event, p)`)
 pub fn total_count(g: &Game, e: Event, p: PlayerId) -> i32 {
-    hooked(g, e)
-        .iter()
+    hooked_iter(g, e)
         .map(|(src, imp)| {
             let f = match e {
                 Event::ManaLock => imp.mana_lock,
@@ -63,7 +60,7 @@ pub fn total_count(g: &Game, e: Event, p: PlayerId) -> i32 {
                 Event::LoyaltyExtra => imp.loyalty_extra,
                 _ => panic!("{e:?} is not a count event"),
             };
-            (f.unwrap())(g, *src, p)
+            (f.unwrap())(g, src, p)
         })
         .sum()
 }

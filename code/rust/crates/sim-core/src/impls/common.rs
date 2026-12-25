@@ -3920,7 +3920,7 @@ fn magus(_g: &Game, _src: Src) -> bool {
 
 /// cardimpl.blood_moon: a Blood Moon effect is on (`bool(list(hooked(g, 'blood_moon')))`)
 pub fn blood_moon(g: &Game) -> bool {
-    !hooked(g, Event::BloodMoon).is_empty()
+    crate::engine::hooks::hooked_iter(g, Event::BloodMoon).next().is_some()
 }
 
 /// common.blood_moon_active

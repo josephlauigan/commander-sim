@@ -492,7 +492,7 @@ pub fn extra_mana_play(
     u: &[crate::engine::mana::Unit],
     after: &[crate::engine::mana::Unit],
 ) -> Option<(f64, bool)> {
-    use crate::engine::mana::{plan_pay, ritual_net};
+    use crate::engine::mana::{can_plan, ritual_net};
     let mut best = crate::impls::combos::line_enabled_by(g, p, skip, after);
     let mut line = best.is_some();
     let pl = g.player(p);
@@ -506,7 +506,7 @@ pub fn extra_mana_play(
     cands.extend(pl.cmds_in_zone().map(|x| (x, "cmd")));
     for (x, zone) in cands {
         let (xg, xp) = cost_of(g, p, x);
-        if plan_pay(g, u, xg, &xp).is_some() || plan_pay(g, after, xg, &xp).is_none() || !castable(g, p, x, zone) {
+        if can_plan(g, u, xg, &xp) || !can_plan(g, after, xg, &xp) || !castable(g, p, x, zone) {
             continue; // payable without the extra mana, or not even with it
         }
         let d = g.db.get(x);

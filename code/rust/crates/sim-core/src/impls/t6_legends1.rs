@@ -9,7 +9,7 @@ use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
-use crate::human::mana::{could_pay, may_pay, may_pay_asking};
+use crate::human::mana::{could_pay, may_pay_asking};
 use crate::ids::{PermId, PlayerId};
 use crate::state::Game;
 use crate::tag::Tag;

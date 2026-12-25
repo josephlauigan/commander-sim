@@ -377,7 +377,7 @@ pub fn fblthp_groups(
 fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec<PermId>> {
     let units = mana::mana_units(g, p, false);
     let (gn, pips) = cost_of(g, p, second);
-    if mana::units_after_cast(g, p, first, &units).is_some_and(|u| mana::plan_pay(g, &u, gn, &pips).is_some()) {
+    if mana::units_after_cast(g, p, first, &units).is_some_and(|u| mana::can_plan(g, &u, gn, &pips)) {
         return Some(vec![]);
     }
     // These exile spells have one coloured pip; the other cost is generic, supplied by any remaining source.
@@ -389,7 +389,7 @@ fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec
         let rest: Vec<_> = units.iter().filter(|v| v.src != u.src).copied().collect();
         let Some(mut left) = mana::units_after_cast(g, p, first, &rest) else { continue };
         left.extend(units.iter().filter(|v| v.src == u.src).copied());
-        if mana::plan_pay(g, &left, gn, &pips).is_some() {
+        if mana::can_plan(g, &left, gn, &pips) {
             return Some(vec![m]);
         }
     }

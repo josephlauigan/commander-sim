@@ -344,7 +344,7 @@ pub fn rites_fodder(g: &Game, p: PlayerId, m: PermId, person: bool, taken: &[Sac
 /// the sacrifice half of the Priest's (and Master of Dark Rites') cost, once the unit of `m` is paid with: what it
 /// sacrificed goes if p still has it (a trigger during the payment may have taken it: the mana was made all the same)
 pub fn priest_sacrifice(g: &mut Game, p: PlayerId, m: PermId, s: Sac) -> Res {
-    let to = g.perm(m).name.clone();
+    let to = g.perm(m).name;
     match s {
         Sac::Perm(a) => {
             let is_land = g.player(p).lands.contains(&a);

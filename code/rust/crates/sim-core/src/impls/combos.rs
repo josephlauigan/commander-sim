@@ -929,7 +929,7 @@ pub fn line_enabled_by(g: &Game, p: PlayerId, r: CardId, after: &[crate::engine:
             continue;
         }
         let (gn, pips) = mana_need(g, p, cmb, &casts);
-        if can_pay(g, p, gn, &pips, false) || crate::engine::mana::plan_pay(g, after, gn, &pips).is_none() {
+        if can_pay(g, p, gn, &pips, false) || !crate::engine::mana::can_plan(g, after, gn, &pips) {
             continue;
         }
         if crate::impls::t6_plans::go_rules(g, p) && !crate::ai::t6_table::go_ok(g, p, cmb.name) {

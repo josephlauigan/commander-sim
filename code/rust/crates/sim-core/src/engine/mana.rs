@@ -1154,20 +1154,20 @@ fn coloured_cost(g: &Game, l: PermId) -> Option<(i32, bool)> {
 fn flat_cost(g: &Game, src: Source) -> Option<(i32, bool)> {
     match src {
         Source::Land(l) => {
-            if moon_land(g, l) {
-                return None;
-            }
             let d = g.db.get(g.perm(l).card());
-            if d.tags.has(Tag::Tomb) {
-                return Some((2, true));
-            }
-            match &*d.name {
-                "Mana Confluence" | "Mount Doom" | "Horizon Canopy" | "Silent Clearing" | "Sunbaked Canyon"
-                | "Waterlogged Grove" => Some((1, false)),
-                "Hall of the Bandit Lord" => Some((3, false)),
-                "Boseiju, Who Shelters All" => Some((2, false)),
-                _ => None,
-            }
+            let cost = if d.tags.has(Tag::Tomb) {
+                Some((2, true))
+            } else {
+                match &*d.name {
+                    "Mana Confluence" | "Mount Doom" | "Horizon Canopy" | "Silent Clearing" | "Sunbaked Canyon"
+                    | "Waterlogged Grove" => Some((1, false)),
+                    "Hall of the Bandit Lord" => Some((3, false)),
+                    "Boseiju, Who Shelters All" => Some((2, false)),
+                    _ => None,
+                }
+            };
+            // (Blood Moon asked last: most lands have no such cost)
+            cost.filter(|_| !moon_land(g, l))
         }
         Source::Perm(m) | Source::Priest(m, _) => {
             let d = g.db.get(mana_card(g, m)?);
@@ -1189,7 +1189,7 @@ fn own_hurts(g: &Game, src: Source) -> bool {
 
 /// City of Brass: 1 damage whenever it becomes tapped (its `on_tap_land` hook deals it)
 fn brass_cost(g: &Game, src: Source) -> i32 {
-    matches!(src, Source::Land(l) if !moon_land(g, l) && &*g.db.get(g.perm(l).card()).name == "City of Brass") as i32
+    matches!(src, Source::Land(l) if &*g.db.get(g.perm(l).card()).name == "City of Brass" && !moon_land(g, l)) as i32
 }
 
 /// What a tap costs in life, as the life code would take it now
@@ -2518,6 +2518,11 @@ pub(crate) fn activation_order(g: &Game, u: &[Unit], used: &[u32], col: &[String
 /// no more than it has to; else `mana_search` looks for every way to pay.
 pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
     plan_with(g, u, generic, pips, false)
+}
+
+/// Can `u` pay it at all? For the questions that only ask that: no search for what is left over
+pub fn can_plan(g: &Game, u: &[Unit], generic: u32, pips: &str) -> bool {
+    payable(g, u, generic, pips)
 }
 
 /// `plan_pay`; `pool_first`: floating mana (`Source::Pool`) is used before anything is tapped (a person's automatic
@@ -5486,13 +5491,13 @@ pub fn can_pay_with_rituals(g: &Game, p: PlayerId, generic: u32, pips: &str, ski
         return can_pay(g, p, generic, pips, false);
     }
     let mut u = mana_units(g, p, false);
-    if plan_pay(g, &u, generic, pips).is_some() {
+    if can_plan(g, &u, generic, pips) {
         return true;
     }
     for c in rituals_in_hand(g, p, skip) {
         if let Some(v) = units_after_ritual(g, p, c, &u) {
             u = v;
-            if plan_pay(g, &u, generic, pips).is_some() {
+            if can_plan(g, &u, generic, pips) {
                 return true;
             }
         }
@@ -5560,14 +5565,14 @@ pub fn units_after_cast(g: &Game, p: PlayerId, c: CardId, u: &[Unit]) -> Option<
 
 /// can units `u` pay `generic` + `pips`, with p's rituals in hand cast first if they must (as `can_pay_with_rituals`)?
 pub fn units_pay_with_rituals(g: &Game, p: PlayerId, u: &[Unit], generic: u32, pips: &str, skip: &[CardId]) -> bool {
-    if plan_pay(g, u, generic, pips).is_some() {
+    if can_plan(g, u, generic, pips) {
         return true;
     }
     let mut u = u.to_vec();
     for c in rituals_in_hand(g, p, skip) {
         if let Some(v) = units_after_ritual(g, p, c, &u) {
             u = v;
-            if plan_pay(g, &u, generic, pips).is_some() {
+            if can_plan(g, &u, generic, pips) {
                 return true;
             }
         }
@@ -5591,7 +5596,7 @@ pub fn choose_one_colour(g: &Game, p: PlayerId, n: u32) -> Kind {
         .iter()
         .map(|&c| {
             let (gn, pips) = cost_of(g, p, c);
-            let now = plan_pay(g, &u, gn, &pips).is_some();
+            let now = can_plan(g, &u, gn, &pips);
             (gn, pips, now)
         })
         .collect();
@@ -5608,7 +5613,7 @@ pub fn choose_one_colour(g: &Game, p: PlayerId, n: u32) -> Kind {
             if *now {
                 continue;
             }
-            if plan_pay(g, &v, *gn, pips).is_some() {
+            if can_plan(g, &v, *gn, pips) {
                 enabled += 1;
             }
             asked += pips.chars().filter(|&x| x == ch).count() as u32;

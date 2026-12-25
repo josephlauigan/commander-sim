@@ -54,7 +54,7 @@
 
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{Source, can_pay_spell, cost_of, mana_units, pay_spell, plan_pay, units_after_cast};
+use crate::engine::mana::{Source, can_pay_spell, can_plan, cost_of, mana_units, pay_spell, units_after_cast};
 use crate::engine::repl;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::hand_proper;
@@ -271,7 +271,7 @@ fn jace_plus(g: &mut Game, m: PermId, p: PlayerId) -> Res<bool> {
 fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec<PermId>> {
     let units = mana_units(g, p, false);
     let (g2, p2) = cost_of(g, p, second);
-    if units_after_cast(g, p, first, &units).is_some_and(|left| plan_pay(g, &left, g2, &p2).is_some()) {
+    if units_after_cast(g, p, first, &units).is_some_and(|left| can_plan(g, &left, g2, &p2)) {
         return Some(vec![]);
     }
     let held: Vec<usize> =
@@ -289,7 +289,7 @@ fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec
             let Some(left) = units_after_cast(g, p, first, &rest) else { continue };
             let mut for_second: Vec<_> = chosen.iter().map(|&i| units[i]).collect();
             for_second.extend(left);
-            if plan_pay(g, &for_second, g2, &p2).is_some() {
+            if can_plan(g, &for_second, g2, &p2) {
                 return Some(
                     chosen
                         .iter()
