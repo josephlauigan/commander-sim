@@ -5,9 +5,9 @@ use play_common::{by_text, pool, seat};
 use sim_core::cardcode::transform_away;
 use sim_core::cards::{Colors, Types};
 use sim_core::engine::remade::{self, Kind};
-use sim_core::engine::{chars, mana, removal, stack, turn, values, zones};
-use sim_core::ids::{PermId, PlayerId};
-use sim_core::state::{DataKey, Game};
+use sim_core::engine::{chars, hooks, mana, removal, stack, turn, values, zones};
+use sim_core::ids::{CardId, PermId, PlayerId};
+use sim_core::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
 use sim_core::sym::intern;
 use sim_core::testkit::*;
 
@@ -699,4 +699,60 @@ fn a_removal_cards_other_half_is_offered_from_the_graveyard() {
     g.player_mut(P0).gy = vec![charm];
     lands(&mut g, P0, "Swamp", 2, false);
     assert!(sim_core::ai::brain::gy_value(&mut g, P0, charm).unwrap().is_some(), "two life from an opponent");
+}
+
+// ---- CR 202.3e: a spell's mana value on the stack counts its X
+
+fn march_on_the_stack(g: &mut Game, x: i32) -> (CardId, u32) {
+    let march = card(g, "March of Otherworldly Light");
+    g.stack_pushes += 1;
+    let id = g.stack_pushes;
+    g.stack.push(StackItem {
+        id,
+        controller: P1,
+        card: Some(march),
+        ctx: Ctx { x, ..Ctx::default() },
+        zone: "hand",
+        imp: 6.0,
+        aff: vec![],
+        generic: true,
+        kind: StackKind::Spell,
+        name: "March of Otherworldly Light".into(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
+    (march, id)
+}
+
+#[test]
+fn mental_misstep_takes_march_only_with_no_x() {
+    for (x, takes) in [(0, true), (1, false), (3, false)] {
+        let mut g = game();
+        let (march, _) = march_on_the_stack(&mut g, x);
+        assert_eq!(stack::counter_ok(&g, card(&g, "Mental Misstep"), march), takes, "X = {x}");
+        // {X}{W} at mana value 4 or more: Disdainful Stroke
+        assert_eq!(stack::counter_ok(&g, card(&g, "Disdainful Stroke"), march), x >= 3, "X = {x}");
+    }
+}
+
+#[test]
+fn chalice_of_the_void_reads_the_x_of_the_spell_being_cast() {
+    let mut g = game();
+    let chalice = perm(&mut g, P0, "Chalice of the Void");
+    g.perm_mut(chalice).data.set(DataKey::Charge, Val::Int(1));
+    let march = card(&g, "March of Otherworldly Light");
+    for (x, countered) in [(0, true), (2, false)] {
+        let ctx = Ctx { x, ..Ctx::default() };
+        assert_eq!(hooks::cast_countered(&g, P1, march, &ctx), countered, "X = {x}");
+    }
+}
+
+#[test]
+fn mana_drain_gives_the_mana_value_the_spell_had_on_the_stack() {
+    let mut g = game();
+    let (_, id) = march_on_the_stack(&mut g, 3);
+    let drain = card(&g, "Mana Drain");
+    stack::resolve_counter(&mut g, P0, drain, id).unwrap();
+    assert_eq!(g.player(P0).drain_mana, 4);
 }

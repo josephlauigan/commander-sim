@@ -2460,6 +2460,17 @@ pub fn value_seen_by(g: &Game, q: PlayerId, it: &StackItem) -> f64 {
 }
 
 // ------------------------------------------------------------------ counterspells
+/// CR 202.3e: card c's mana value while it is a spell cast with this X
+pub fn mv_with_x(g: &Game, c: CardId, x: i32) -> u32 {
+    let d = g.db.get(c);
+    d.cmc + d.xcount * x.max(0) as u32
+}
+
+/// card c's mana value as it lies on the stack (its printed one when it is not there)
+pub fn stack_mv(g: &Game, c: CardId) -> u32 {
+    mv_with_x(g, c, g.stack.iter().rev().find(|it| it.card == Some(c)).map_or(0, |it| it.ctx.x))
+}
+
 /// can counterspell ctr counter spell c (its `ctr` tag's restriction)
 pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
     let d = g.db.get(c);
@@ -2468,9 +2479,9 @@ pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
         Some("nc") => !d.creature,
         Some("ise") => d.instant || d.sorcery || (d.types.has(crate::cards::Types::ENCHANTMENT) && !d.creature),
         Some("is") => d.instant || d.sorcery, // Muddle the Mixture
-        Some("mv4") => d.cmc >= 4,
+        Some("mv4") => stack_mv(g, c) >= 4,
         Some("cre") => d.creature,
-        Some("mv1") => d.cmc == 1,                                // Mental Misstep
+        Some("mv1") => stack_mv(g, c) == 1,                       // Mental Misstep
         Some("cre2") => d.creature && (d.pow <= 2 || d.tgh <= 2), // Stern Scolding
         Some("blue") => d.colors.has('U'),                        // Pyroblast / Red Elemental Blast
         Some("crleg") => d.creature || d.tag(Tag::Leg),           // Icy Reception: creature or legendary spell
@@ -2502,7 +2513,7 @@ fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<Pla
     if &*d.name == "Disrupting Shoal"
         && let Some(s) = spell
     {
-        return (g.db.get(s).cmc, d.pips.to_string()); // {X}{U}{U}, X = the spell's mana value
+        return (stack_mv(g, s), d.pips.to_string()); // {X}{U}{U}, X = the spell's mana value
     }
     if &*d.name == "Louisoix's Sacrifice" {
         return (d.generic + 2, d.pips.to_string()); // the additional cost: pay {2} (or sacrifice a legendary creature)
@@ -3060,7 +3071,7 @@ fn resolve_counter_with(
     crate::glog!(g, "    {} counters {} with {}", g.player(q).name, g.db.get(c).name, g.db.get(ctr).name);
     counter_side_effects(g, q, p, ctr)?;
     if &*g.db.get(ctr).name == "Mana Drain" {
-        g.player_mut(q).drain_mana += g.db.get(c).cmc;
+        g.player_mut(q).drain_mana += mv_with_x(g, c, t.ctx.x);
     }
     g.player_mut(p).stat("spells_countered", 1);
     g.last_counter = Some(ctr);

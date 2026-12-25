@@ -91,7 +91,7 @@ pub fn shoal_pitch(g: &Game, p: PlayerId, shoal: CardId, x: u32) -> Option<CardI
 /// Disrupting Shoal resolves: the spell is countered only if its mana value is X (X is the pitched card's value, or
 /// what was paid when it is cast for {X}{U}{U})
 pub fn shoal_counters(g: &Game, spell: CardId, x: u32) -> bool {
-    g.db.get(spell).cmc == x
+    crate::engine::stack::stack_mv(g, spell) == x
 }
 
 /// can p cast `card` for its alternative cost now? `spell` is the spell it answers (Disrupting Shoal needs its mana
@@ -102,7 +102,9 @@ pub fn alt_cost_ok(g: &Game, p: PlayerId, card: CardId, spell: Option<CardId>) -
         "Flare of Denial" => !flare_fodder(g, p).is_empty(),
         "Misdirection" | "Snapback" => !blue_pitch(g, p, card).is_empty(),
         "Commandeer" => blue_pitch(g, p, card).len() >= 2,
-        "Disrupting Shoal" => spell.is_some_and(|s| shoal_pitch(g, p, card, g.db.get(s).cmc).is_some()),
+        "Disrupting Shoal" => {
+            spell.is_some_and(|s| shoal_pitch(g, p, card, crate::engine::stack::stack_mv(g, s)).is_some())
+        }
         "Mindbreak Trap" => mindbreak_free(g, p),
         _ => false,
     }
@@ -146,7 +148,7 @@ pub fn pay_alt_cost(g: &mut Game, p: PlayerId, card: CardId, spell: Option<CardI
             }
         }
         "Disrupting Shoal" => {
-            let x = g.db.get(spell.unwrap()).cmc;
+            let x = crate::engine::stack::stack_mv(g, spell.unwrap());
             let c = shoal_pitch(g, p, card, x).unwrap();
             exile_from_hand(g, p, c);
         }
