@@ -102,6 +102,7 @@ fn every_emet_selch_instant_and_sorcery_the_ai_casts_from_the_hand_is_cast_from_
             perm(&mut g, P1, n);
         }
         perm(&mut g, P2, "Burnished Hart");
+        perm(&mut g, P2, "Kinnan, Bonder Prodigy"); // a target worth Cut Down (total power and toughness 5 or less)
         let emet = perm(&mut g, P0, "Emet-Selch of the Third Seat");
         let Some(c) = g.db.id(&name) else { panic!("{name} is not in the card data") };
         let d = g.db.get(c).clone();

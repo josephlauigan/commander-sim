@@ -404,22 +404,22 @@ fn a_rings_copy_keeps_the_target_the_original_was_moved_from() {
     assert!(!g.perm(skite).on_bf, "the original: {}", logged(&g));
 }
 
-/// a copy of a spell whose only target has left does nothing, like the spell (CR 608.2b): no life for the Titan
+/// a copy of a spell whose only target has left does nothing, like the spell (CR 608.2b): no card for Rapier Wit
 #[test]
 fn a_copy_of_a_spell_whose_target_left_does_nothing() {
     let mut g = game();
     let titan = perm(&mut g, P1, "Grave Titan");
     lands(&mut g, P1, "Island", 1, false);
-    let c = g.db.id("Swords to Plowshares").unwrap();
+    let c = g.db.id("Rapier Wit").unwrap();
     hand(&mut g, P1, &["Unsummon"]);
     pool(&mut g, P1, &[('U', 1)]);
     answers(&mut g, P1, json!({"do":"cast","card":0}), "Grave Titan");
-    let life = g.player(P1).life;
+    let held = g.player(P0).hand.len();
     let ctx = sim_core::state::Ctx { target: Some(titan), ..Default::default() };
     cast::copy_spell(&mut g, P0, c, Some(&ctx), false).unwrap();
     stack::settle_stack(&mut g).unwrap();
     assert!(!g.perm(titan).on_bf, "{}", logged(&g));
-    assert_eq!(g.player(P1).life, life, "{}", logged(&g));
+    assert_eq!(g.player(P0).hand.len(), held, "{}", logged(&g));
 }
 
 /// Abrade's other mode: a person may aim it at an artifact, and Spellskite (an artifact creature) may take it
@@ -593,7 +593,7 @@ fn a_moved_abeyance_locks_the_player_it_has() {
 
 // ------------------------------------------------------------------ 3. second targets, chosen as the spell is cast
 
-/// Return to Dust in the main phase: both targets are chosen as it is cast, and the first moved leaves the second
+/// Return to Dust in the main phase: both targets are chosen as it is cast, so Spellskite may take the second
 #[test]
 fn return_to_dusts_second_target_is_chosen_as_it_is_cast() {
     let mut g = game();
@@ -602,12 +602,12 @@ fn return_to_dusts_second_target_is_chosen_as_it_is_cast() {
     let skite = perm(&mut g, P0, "Spellskite");
     pool(&mut g, P0, &[('U', 1)]);
     let i = g.player(P0).perms.iter().position(|&x| x == skite).unwrap();
-    answers(&mut g, P0, json!({"do":"use","perm":i}), "Sol Ring");
+    answers(&mut g, P0, json!({"do":"use","perm":i}), "Hedron Archive");
     hand(&mut g, P1, &["Return to Dust"]);
     pool(&mut g, P1, &[('W', 4)]);
     casts_choosing(&mut g, P1, vec!["Sol Ring", "Hedron Archive"]);
-    assert!(g.perm(ring).on_bf, "{}", logged(&g));
-    assert!(!g.perm(skite).on_bf && !g.perm(archive).on_bf, "{}", logged(&g));
+    assert!(g.perm(archive).on_bf, "{}", logged(&g));
+    assert!(!g.perm(skite).on_bf && !g.perm(ring).on_bf, "{}", logged(&g));
 }
 
 /// a person fuses Wear // Tear only by saying so

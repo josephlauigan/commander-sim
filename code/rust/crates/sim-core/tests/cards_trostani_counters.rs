@@ -633,7 +633,8 @@ fn walking_ballista_enters_with_x_doubled_by_branching_and_season() {
     perm(&mut g, P0, "Branching Evolution");
     perm(&mut g, P0, "Doubling Season");
     let c = take(&mut g, P0, "Walking Ballista");
-    let b = zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, sick: false, x: 2, ..Default::default() }).unwrap();
+    let b =
+        zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, sick: false, x: 2, ..Default::default() }).unwrap();
     assert_eq!(plus(&g, b), 8);
 }
 
@@ -863,7 +864,8 @@ fn heliod_with_one_counter_on_the_ballista_is_not_a_ready_line() {
     let mut g = tbl();
     perm(&mut g, P0, "Heliod, Sun-Crowned");
     let c = take(&mut g, P0, "Walking Ballista");
-    let b = zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, sick: false, x: 1, ..Default::default() }).unwrap();
+    let b =
+        zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, sick: false, x: 1, ..Default::default() }).unwrap();
     let i = sim_core::impls::combos::combo_index("Heliod, Sun-Crowned + Walking Ballista").unwrap();
     assert_eq!(plus(&g, b), 1);
     assert!(!sim_core::impls::combos::ready(&g, P0, i), "one counter is spent as the cost: the Ballista dies");
