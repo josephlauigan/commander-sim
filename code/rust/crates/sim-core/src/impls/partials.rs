@@ -2178,7 +2178,8 @@ fn prio_40(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 // ======================================================== Gix, Yawgmoth Praetor
 fn gix_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    first_max(&g.opps(p).collect::<Vec<_>>(), |q| g.player(q).library.len())
+    let black = crate::cards::Colors::from_letters("B");
+    first_max(&crate::engine::values::target_opponents(g, p, black), |q| g.player(q).library.len())
 }
 
 /// Full: {4}{B}{B}{B}, discard X cards: plays the top X of an opponent's library free. The AI discards the cards of little
@@ -3498,7 +3499,7 @@ fn druid2_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// what Mardu Charm's discard mode is worth: the most threatening opponent's hand (its size is public), the card it
 /// would take being a noncreature, nonland one (a counterspell, a combo piece, a wipe)
 fn mardu_discard_value(g: &Game, p: PlayerId) -> f64 {
-    let os: Vec<PlayerId> = g.opps(p).collect();
+    let os = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("RWB"));
     let Some(q) = max_by(&os, |q| threat(g, p, q)) else { return 0.0 };
     0.3 * g.player(q).hand.len() as f64
 }

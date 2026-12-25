@@ -709,7 +709,7 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay_spell(g, p, c, gn + 1, "B", false)?;
     g.player_mut(p).spells_this_turn += 1;
     on_cast(g, p, c)?;
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::values::target_opponents(g, p, g.db.get(c).colors);
     if let Some(q) = max_by(&opps, |o| g.player(o).library.len() as f64) {
         let n = g.player(q).library.len().min(3);
         let mut top = vec![];

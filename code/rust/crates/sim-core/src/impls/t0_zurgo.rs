@@ -936,7 +936,8 @@ fn summoning_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 /// the player with the most creatures, and that count
 fn most_creatures(g: &Game, p: PlayerId) -> (PlayerId, i32) {
     let mut best = (p, creatures(g, p).len() as i32);
-    for q in g.opps(p).collect::<Vec<_>>() {
+    // "the number of creatures target player controls"
+    for q in crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("RWB")) {
         let n = creatures(g, q).len() as i32;
         if n > best.1 {
             best = (q, n);

@@ -870,10 +870,24 @@ fn revelation_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<S
 // ================================================================== Rousing Refrain (suspend)
 const REFRAIN: &str = "Rousing Refrain";
 
+/// the opponents Rousing Refrain may target
+fn refrain_targets(g: &Game, p: PlayerId) -> Vec<PlayerId> {
+    crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("R"))
+}
+
 /// Add {R} for each card in target opponent's hand (kept until the end of the turn, as
 /// steps and phases end). Exile it with three time counters; the suspend upkeep casts it free when the last is removed.
 fn refrain_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let n = g.opps(p).map(|q| g.player(q).hand.len()).max().unwrap_or(0) as u32;
+    let opps = refrain_targets(g, p);
+    if opps.is_empty() {
+        return Ok(intern("gy")); // no legal target: it doesn't resolve (CR 608.2b)
+    }
+    let q = if crate::human::is_human(g, p) {
+        crate::human::cards::pick_player(g, p, "target", "Rousing Refrain: whose hand do you count?", &opps)?
+    } else {
+        crate::engine::zones::max_by(&opps, |q| g.player(q).hand.len() as f64).unwrap()
+    };
+    let n = g.player(q).hand.len() as u32;
     crate::glog!(g, "    Rousing Refrain adds {n} red mana");
     g.player_mut(p).mana.add_kept(Kind::R, n);
     let pl = g.player_mut(p);
@@ -887,7 +901,7 @@ fn refrain_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "R", false) {
         return Ok(vec![]);
     }
-    let theirs = g.opps(p).map(|q| g.player(q).hand.len()).max().unwrap_or(0);
+    let theirs = refrain_targets(g, p).into_iter().map(|q| g.player(q).hand.len()).max().unwrap_or(0);
     if theirs < 3 || g.player(p).suspended.iter().any(|e| e.0 == c) {
         return Ok(vec![]);
     }

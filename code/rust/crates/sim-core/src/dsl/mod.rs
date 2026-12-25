@@ -796,7 +796,8 @@ fn run(
                     let best = max_by(&tg, |m| pval(g, m));
                     let mut faces = crate::engine::choice::target_opps(g, p);
                     faces.retain(|&q| !crate::engine::values::player_hexproof_from(g, q, cols));
-                    let lethal: Vec<PlayerId> = faces.iter().copied().filter(|&q| g.player(q).life <= eff).collect();
+                    let lethal: Vec<PlayerId> =
+                        faces.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, eff)).collect();
                     if let Some(&q) = lethal.first() {
                         dealt = crate::engine::life::lose_life_dealt(g, q, dmg, Some(p), kind, None)?;
                     } else if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {

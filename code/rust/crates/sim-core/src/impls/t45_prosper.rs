@@ -92,7 +92,8 @@ use super::line_check::bf as on_bf;
 /// the opponent a "target opponent" damage or life loss of n goes to: one it puts out, else the most threatening
 fn pick_opp(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
     let qs = crate::engine::choice::target_opps(g, p);
-    if let Some(&q) = qs.iter().filter(|&&q| g.player(q).life <= n).min_by_key(|&&q| g.player(q).life) {
+    if let Some(&q) = qs.iter().filter(|&&q| crate::engine::life::would_die(g, q, n)).min_by_key(|&&q| g.player(q).life)
+    {
         return Some(q);
     }
     qs.into_iter().max_by(|&a, &b| threat(g, p, a).total_cmp(&threat(g, p, b)))
@@ -178,7 +179,7 @@ fn fireball_value(g: &Game, p: PlayerId, n: i32) -> f64 {
     let mut v = 0.0;
     for q in opps(g, p) {
         v += 0.25 * n.min(g.player(q).life) as f64;
-        if g.player(q).life <= n {
+        if crate::engine::life::would_die(g, q, n) {
             v += 20.0;
         }
         for &m in &g.player(q).perms {

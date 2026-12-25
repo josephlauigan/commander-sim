@@ -430,7 +430,7 @@ pub fn pest_value(g: &Game, p: PlayerId, n: i32) -> (f64, bool) {
     for q in g.opps(p) {
         if g.player(q).alive {
             v += 0.5 * n as f64;
-            if g.player(q).life <= n {
+            if crate::engine::life::would_die(g, q, n) {
                 lethal = true;
             }
         }
@@ -1063,8 +1063,8 @@ fn gix_hand_value(g: &Game, c: CardId) -> f64 {
 
 /// chapter I for the AI: the opponent and the creature or planeswalker card in their hand worth most, if any
 fn gix_hand_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, CardId)> {
-    g.opps(p)
-        .filter(|&q| g.player(q).alive)
+    crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B"))
+        .into_iter()
         .flat_map(|q| g.player(q).hand.iter().map(move |&c| (q, c)))
         .filter(|&(_, c)| gix_hand_value(g, c) > 0.0)
         .max_by(|a, b| gix_hand_value(g, a.1).total_cmp(&gix_hand_value(g, b.1)))

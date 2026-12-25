@@ -546,9 +546,9 @@ const RECURSIVE: [&str; 5] =
     ["Gravecrawler", "Bloodghast", "Reassembling Skeleton", "Nether Traitor", "Forsaken Miner"];
 
 /// the card Entomb puts into p's graveyard (None: not worth casting now)
-fn entomb_pick(g: &Game, p: PlayerId) -> Option<CardId> {
+fn entomb_pick(g: &Game, p: PlayerId, among: &[CardId]) -> Option<CardId> {
     let pl = g.player(p);
-    let lib: Vec<CardId> = pl.library.iter().copied().filter(|&c| g.db.get(c).creature).collect();
+    let lib: Vec<CardId> = among.iter().copied().filter(|&c| g.db.get(c).creature).collect();
     let big = |c: CardId| card_worth(g, p, c, true) + epow_card(g, c) as f64 * 0.5 + g.db.get(c).cmc as f64 * 0.2;
     if pl.hand.iter().any(|&c| REANIMATE.contains(&cname(g, c))) {
         return max_by(&lib, big);

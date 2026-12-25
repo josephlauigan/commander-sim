@@ -1562,7 +1562,8 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         let mut cands: Vec<(f64, Tgt)> = vec![];
         for q in crate::engine::choice::target_opps(g, p) {
             let life = g.player(q).life;
-            let v = if life <= eff { 100.0 + (60 - life) as f64 } else { 0.4 * dmg as f64 };
+            let v =
+                if crate::engine::life::would_die(g, q, eff) { 100.0 + (60 - life) as f64 } else { 0.4 * dmg as f64 };
             cands.push((v, Tgt::Face(q)));
         }
         for q in g.opps(p).collect::<Vec<_>>() {

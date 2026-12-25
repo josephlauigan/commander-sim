@@ -439,8 +439,10 @@ fn henge_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// the opponent whose hand the Apple takes: the one holding the most nonland cards (at least two)
 fn apple_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
     let n = |q: PlayerId| g.player(q).hand.iter().filter(|&&c| !g.db.get(c).land).count();
-    let qs: Vec<PlayerId> =
-        g.opps(p).filter(|&q| g.player(q).alive && !crate::human::is_human(g, q) && n(q) >= 2).collect();
+    let qs: Vec<PlayerId> = crate::engine::values::target_opponents(g, p, crate::cards::Colors::NONE)
+        .into_iter()
+        .filter(|&q| !crate::human::is_human(g, q) && n(q) >= 2)
+        .collect();
     max_by(&qs, |q| n(q) as f64)
 }
 

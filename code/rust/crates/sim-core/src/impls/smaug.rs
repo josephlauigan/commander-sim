@@ -58,7 +58,9 @@ pub fn smaug_target(g: &Game, p: PlayerId, x: i32, ok: &dyn Fn(PermId) -> bool) 
 fn smaug_pick(g: &Game, p: PlayerId, x: i32, src: PermId) -> Option<TrigChoice> {
     let legal = choice::any_target(g, p, Some(src));
     let opps: Vec<PlayerId> = g.opps(p).filter(|&q| legal.contains(&Tgt::Player(q))).collect();
-    if let Some(q) = opps.iter().copied().filter(|&q| g.player(q).life <= x).min_by_key(|&q| g.player(q).life) {
+    if let Some(q) =
+        opps.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, x)).min_by_key(|&q| g.player(q).life)
+    {
         return Some(TrigChoice::of_player(q));
     }
     if let Some((m, _)) = smaug_target(g, p, x, &|m| legal.contains(&Tgt::Perm(m))) {

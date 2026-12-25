@@ -134,7 +134,7 @@ pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
         return choices::deal_damage_batched(g, p, n, "Damage", "triggers");
     }
     let faces = crate::engine::choice::target_opps(g, p);
-    if let Some(&q) = faces.iter().find(|&&q| g.player(q).life <= n) {
+    if let Some(&q) = faces.iter().find(|&&q| crate::engine::life::would_die(g, q, n)) {
         return lose_life(g, q, n, Some(p), "triggers", None);
     }
     let tg: Vec<PermId> = opps
@@ -1182,14 +1182,14 @@ static JTMS: [WalkerAb; 4] = [
     super::rules::JTMS_ULT,
 ];
 
-/// +4: the opponent with the most cards loses its least useful one (Python removes it from the hand without putting
-/// it in exile)
+/// +4: the targetable opponent with the most cards exiles its least useful one
 fn karn_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::NONE);
     let Some(q) = first_max(&opps, |q| g.player(q).hand.len()) else { return Ok(()) };
     let hand = g.player(q).hand.clone();
     if let Some(c) = min_by(&hand, |c| card_worth(g, q, c, false)) {
         remove_card(&mut g.player_mut(q).hand, c);
+        g.player_mut(q).exile.push(c);
     }
     Ok(())
 }

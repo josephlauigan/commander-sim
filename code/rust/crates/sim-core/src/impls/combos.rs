@@ -2344,7 +2344,9 @@ pub(crate) fn split_attack(
         let gained = if check::can_gain(g, q) { each.count() * entries } else { 0 };
         let life = i64::from(g.player(q).life) + gained as i64;
         // (Phyrexian Unlife at 0 or less: ten poison counters to go; gained back above 0, one attack can't do it)
-        if !crate::impls::tymna_cards::unlife(g, q) {
+        if g.player(q).life_locked {
+            i64::MAX / 4 // a life total that can't change: no attack takes it
+        } else if !crate::impls::tymna_cards::unlife(g, q) {
             life
         } else if life <= 0 {
             (10 - i64::from(g.player(q).poison)).max(1)

@@ -718,7 +718,7 @@ fn disintegrate_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
     let mut out = vec![];
     for q in crate::engine::values::target_opponents(g, p, g.db.get(c).colors) {
         let life = g.player(q).life;
-        if life as u32 <= maxx {
+        if life as u32 <= maxx && crate::engine::life::would_die(g, q, life) {
             out.push(Opt {
                 utility: 9.0,
                 label: format!("Disintegrate the face of {}", g.player(q).name),

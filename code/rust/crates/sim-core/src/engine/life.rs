@@ -26,6 +26,13 @@ pub fn loss_event_key(g: &Game) -> (i64, i64) {
     (g.work as i64, g.stack_pushes as i64)
 }
 
+/// Would n damage to q, or losing n life, put q out of the game? The question behind every burn, drain and ping chosen
+/// to kill: a life total that can't change loses nothing, and a player who can't lose stays in.
+pub fn would_die(g: &Game, q: PlayerId, n: i32) -> bool {
+    let x = g.player(q);
+    !x.life_locked && x.life <= n && !crate::impls::t0_giada::cant_lose(g, q)
+}
+
 /// p loses n life (or is dealt n damage) from src. Python's `lose_life`.
 pub fn lose_life(g: &mut Game, p: PlayerId, n: i32, src: Option<PlayerId>, kind: Sym, damage: Option<bool>) -> Res {
     lose_life_dealt(g, p, n, src, kind, damage).map(|_| ())

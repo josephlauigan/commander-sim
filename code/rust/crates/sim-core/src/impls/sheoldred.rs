@@ -188,7 +188,9 @@ fn cost_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     let host = best_creature(g, p);
     if let Some(q) = drain_target(g, p, Some(c), 2) {
         // each card they draw costs them 2 life, and the spell 2 more: six in all
-        let u = 5.0 + if g.player(q).life <= 6 { 3.0 } else { 0.0 } + if host.is_some() { 0.3 } else { 0.0 };
+        let u = 5.0
+            + if crate::engine::life::would_die(g, q, 6) { 3.0 } else { 0.0 }
+            + if host.is_some() { 0.3 } else { 0.0 };
         return Ok(vec![Opt {
             utility: u,
             label: format!("Cost of Brilliance ({} draws two)", g.player(q).name),
@@ -715,7 +717,7 @@ fn seeker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     } else if post.is_some() && can_pay(g, p, 4, "B", false) {
         if let Some(q) = weakest_opp(g, p) {
             out.push(Opt {
-                utility: if g.player(q).life <= 2 { 9.0 } else { 1.0 },
+                utility: if crate::engine::life::would_die(g, q, 2) { 9.0 } else { 1.0 },
                 label: "Bloodsoaked Reveler: drain 2".into(),
                 act: Some(Action::Plan { f: reveler_drain, arg: src.0 as i64 }),
             });
@@ -787,9 +789,9 @@ pub(crate) fn blood_rummage(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
 // ------------------------------------------------------------------ End of the Hunt
 /// the opponent whose greatest-mana-value creature or planeswalker is worth the most loses it; they exile the least
 /// valuable among those tied for the greatest mana value
-fn hunt_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
+fn hunt_pick(g: &Game, among: &[PlayerId]) -> Option<(PlayerId, PermId)> {
     let mut best: Option<(PlayerId, PermId, f64)> = None;
-    for q in g.opps(p) {
+    for &q in among {
         let cands: Vec<PermId> = g
             .player(q)
             .perms
@@ -813,7 +815,14 @@ fn hunt_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
 }
 
 fn hunt_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::Ctx) -> Res<Sym> {
-    if let Some((q, m)) = hunt_pick(g, p) {
+    // "target opponent": a person names them; the AI takes the one that loses the most
+    let black = crate::cards::Colors::from_letters("B");
+    let among = if crate::human::is_human(g, p) {
+        crate::human::choices::target_opponent(g, p, "End of the Hunt", black)?.into_iter().collect()
+    } else {
+        crate::engine::values::target_opponents(g, p, black)
+    };
+    if let Some((q, m)) = hunt_pick(g, &among) {
         let mut m = m;
         if crate::human::is_human(g, q) {
             // the person picks among their creatures and planeswalkers tied for the greatest mana value
@@ -853,7 +862,8 @@ fn hunt_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::Ctx)
 }
 
 fn hunt_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    match hunt_pick(g, p) {
+    let black = crate::cards::Colors::from_letters("B");
+    match hunt_pick(g, &crate::engine::values::target_opponents(g, p, black)) {
         Some((_, m)) if pval(g, m) >= 2.0 => (45.0 + 4.0 * pval(g, m)).min(75.0) as i32,
         _ => 0,
     }
@@ -1392,7 +1402,7 @@ fn leech_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     let opps = g.opps(p).filter(|&q| g.player(q).alive).count() as f64;
-    let near = g.opps(p).any(|q| g.player(q).alive && g.player(q).life <= 2);
+    let near = g.opps(p).any(|q| g.player(q).alive && crate::engine::life::would_die(g, q, 2));
     Ok(vec![Opt {
         utility: 1.4 + 0.5 * opps + if near { 6.0 } else { 0.0 },
         label: "Bloodletting (prepared copy)".into(),
@@ -1780,7 +1790,7 @@ fn lesson_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     if let Some(q) = drain_target(g, p, Some(c), 2) {
-        let u = 4.8 + if g.player(q).life <= 6 { 3.0 } else { 0.0 };
+        let u = 4.8 + if crate::engine::life::would_die(g, q, 6) { 3.0 } else { 0.0 };
         return Ok(vec![Opt {
             utility: u,
             label: format!("Painful Lesson ({} draws two)", g.player(q).name),
@@ -1904,7 +1914,7 @@ fn pact_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         if let Some(q) = min_by(&opps, |q| g.player(q).life as f64) {
             let per = per_of(g, q);
             let life = g.player(q).life;
-            let kills = !crate::impls::t0_giada::cant_lose(g, q) && xmax * per >= life; // Platinum Angel: no kill
+            let kills = crate::engine::life::would_die(g, q, xmax * per); // not through Platinum Angel or a locked total
             let x = if kills { ((life + per - 1) / per).max(1) } else { xmax };
             let total = (x * per).min(life.max(0));
             if kills || (x >= 2 && total >= 10) {
@@ -2292,7 +2302,7 @@ fn peer_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// would Peer kill q: the draws cost `toll` life each, then half of what is left (rounded up) goes
 fn peer_kills(g: &Game, q: PlayerId, toll: i32) -> bool {
     let draws = g.player(q).library.len().div_ceil(2) as i32;
-    g.player(q).life - draws * toll <= 1
+    !g.player(q).life_locked && g.player(q).life - draws * toll <= 1
 }
 
 fn peer_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {

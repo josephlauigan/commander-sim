@@ -501,7 +501,12 @@ fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, 
     }
     let mut victims: Vec<PlayerId> = match kind {
         "rift" | "vandal" => g.opps(p).collect(),
-        "rebuke" => ctx.victim.filter(|&v| g.player(v).alive).into_iter().collect(),
+        // the player River's Rebuke targets, still a legal target as it resolves
+        "rebuke" => ctx
+            .victim
+            .filter(|&v| crate::engine::values::may_target_player(g, p, v, Colors::from_letters("U")))
+            .into_iter()
+            .collect(),
         _ => g.players.iter().filter(|q| q.alive).map(|q| q.id).collect(),
     };
     let deluge_x = ctx.deluge_x;

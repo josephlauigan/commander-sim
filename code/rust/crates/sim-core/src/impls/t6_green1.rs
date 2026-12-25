@@ -474,7 +474,7 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
             .filter(|&m| g.is_creature(m) && crate::engine::values::etgh(g, m) <= 3)
             .map(|m| crate::engine::values::pval(g, m))
             .fold(0.0, f64::max);
-        let lethal = g.opps(p).any(|q| g.player(q).life <= 3);
+        let lethal = g.opps(p).any(|q| crate::engine::life::would_die(g, q, 3));
         if kill >= 3.0 || lethal {
             o.push(plan(if lethal { 6.0 } else { kill - 0.5 }, "evoke Vibrance ({R}{R}: 3 damage)", 1));
         }

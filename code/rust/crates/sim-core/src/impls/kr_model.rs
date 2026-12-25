@@ -451,7 +451,7 @@ pub fn jitte_combat(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, assi
     let dmg = |g: &Game, a: PermId| epow(g, a).max(0) * if double_strike(g, a) { 2 } else { 1 };
     let total: i32 = free.iter().map(|&a| dmg(g, a)).sum();
     let life = g.player(d).life;
-    if total >= life {
+    if total >= life && !g.player(d).life_locked {
         return Ok(());
     }
     for &a in &free {

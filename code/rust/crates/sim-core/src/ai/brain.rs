@@ -1401,7 +1401,7 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         if x < 1 {
             continue;
         }
-        let lethal = s.opps.iter().filter(|&&q| g.player(q).life <= 5 * x).count();
+        let lethal = s.opps.iter().filter(|&&q| crate::engine::life::would_die(g, q, 5 * x)).count();
         o.push(Opt {
             utility: 2.0 + 3.0 * lethal as f64 + x as f64,
             label: format!("Crackle with Power X={x}"),
@@ -1456,13 +1456,13 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
                 continue;
             }
             let dmg = total;
-            if life <= dmg {
+            if crate::engine::life::would_die(g, q, dmg) {
                 o.push(Opt {
                     utility: 9.0,
                     label: format!("{} to the face ({})", d.name, g.player(q).name),
                     act: Some(Action::Face { card: c, q, kick: 0 }),
                 });
-            } else if kick > 0 && life <= dmg + 2 {
+            } else if kick > 0 && crate::engine::life::would_die(g, q, dmg + 2) {
                 o.push(Opt {
                     utility: 9.0,
                     label: format!("{} kicked to the face ({})", d.name, g.player(q).name),

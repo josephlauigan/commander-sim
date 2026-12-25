@@ -174,7 +174,7 @@ fn lethal_victim(g: &Game, p: PlayerId) -> Option<PlayerId> {
     g.opps(p)
         .filter(|&q| {
             let life = g.player(q).life;
-            damage_through(g, p, q, false) < life && damage_through(g, p, q, true) >= life
+            !g.player(q).life_locked && damage_through(g, p, q, false) < life && damage_through(g, p, q, true) >= life
         })
         .min_by_key(|&q| g.player(q).life)
 }

@@ -579,7 +579,7 @@ fn lathril_drain(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if elves < 10 {
         return Ok(vec![]);
     }
-    let lethal = g.opps(p).any(|q| g.player(q).life <= 10);
+    let lethal = g.opps(p).any(|q| crate::engine::life::would_die(g, q, 10));
     Ok(vec![ability(if lethal { 9.0 } else { 6.0 }, "Lathril drain 10", src, lathril_go)])
 }
 

@@ -311,7 +311,7 @@ fn breya_kill(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
 fn breya_burn(g: &Game, p: PlayerId) -> Option<PlayerId> {
     crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("WUBR"))
         .into_iter()
-        .filter(|&q| g.player(q).life <= 3)
+        .filter(|&q| crate::engine::life::would_die(g, q, 3))
         .min_by_key(|&q| g.player(q).life)
 }
 

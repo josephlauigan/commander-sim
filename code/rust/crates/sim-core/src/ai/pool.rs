@@ -1766,7 +1766,7 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
         return atk;
     }
     let total: i32 = atk.iter().map(|&m| epow(g, m)).ssum();
-    if total >= g.player(d).life {
+    if crate::engine::life::would_die(g, d, total) {
         return atk; // lethal-ish: everyone goes
     }
     if combat_reserve(g, p).is_some() {

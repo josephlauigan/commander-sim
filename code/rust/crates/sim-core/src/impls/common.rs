@@ -932,7 +932,7 @@ fn bombard(g: &mut Game, p: PlayerId, _src: PermId, _m: PermId) -> Res {
     if os.is_empty() {
         return Ok(());
     }
-    let lethal: Vec<PlayerId> = os.iter().copied().filter(|&q| g.player(q).life <= 1).collect();
+    let lethal: Vec<PlayerId> = os.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, 1)).collect();
     let q = match lethal.first() {
         Some(&q) => q,
         None => min_by(&os, |q| g.player(q).life as f64).unwrap(),
@@ -1565,7 +1565,8 @@ fn priest_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "each opponent loses 2 life and sacrifices a creature", Some(6.0), None)? {
         return Ok(true);
     }
-    for q in opps(g, p) {
+    // "any number of target players": the opponents who can be targeted
+    for q in crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B")) {
         lose_life(g, q, 2, Some(p), "drain", None)?;
         edict(g, q, false)?;
     }
@@ -2752,9 +2753,16 @@ pub fn gy_worth(g: &Game, owner_: PlayerId, q: PlayerId) -> f64 {
     v
 }
 
-/// the opponent whose graveyard is worth the most to exile (`max(g.opps(p), key=gy_worth, default=None)`)
-fn worst_gy(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    let os = opps(g, p);
+/// may p's "target player" ability of a colourless permanent (Bojuka Bog, Tormod's Crypt) target q?
+fn may_aim(g: &Game, p: PlayerId, q: PlayerId) -> bool {
+    crate::engine::values::may_target_player(g, p, q, Colors::NONE)
+}
+
+/// the opponent whose graveyard is worth the most to exile (`max(g.opps(p), key=gy_worth, default=None)`); with
+/// `targeted`, among those p may target
+fn worst_gy(g: &Game, p: PlayerId, targeted: bool) -> Option<PlayerId> {
+    let mut os = opps(g, p);
+    os.retain(|&q| !targeted || may_aim(g, p, q));
     max_by(&os, |q| gy_worth(g, p, q))
 }
 
@@ -2762,7 +2770,8 @@ fn worst_gy(g: &Game, p: PlayerId) -> Option<PlayerId> {
 fn bog(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     if crate::human::is_human(g, p) {
         // "exile target player's graveyard": the person picks whose (or none)
-        let ps: Vec<PlayerId> = g.players.iter().filter(|q| q.alive && !q.gy.is_empty()).map(|q| q.id).collect();
+        let ps: Vec<PlayerId> =
+            g.players.iter().filter(|q| !q.gy.is_empty() && may_aim(g, p, q.id)).map(|q| q.id).collect();
         let labels: Vec<String> =
             ps.iter().map(|&q| format!("{} ({} cards)", g.player(q).name, g.player(q).gy.len())).collect();
         if let Some(k) = crate::human::choices::choose(
@@ -2781,10 +2790,11 @@ fn bog(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     // One instance picks over every opponent. When the entering happens more than once, each instance picks again
     // among the graveyards that still have cards, so an emptied graveyard's recursion engine cannot win the next pick.
     let pick = if crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) > 1 {
-        let candidates: Vec<_> = opps(g, p).into_iter().filter(|&q| !g.player(q).gy.is_empty()).collect();
+        let candidates: Vec<_> =
+            opps(g, p).into_iter().filter(|&q| !g.player(q).gy.is_empty() && may_aim(g, p, q)).collect();
         max_by(&candidates, |q| gy_worth(g, p, q))
     } else {
-        worst_gy(g, p)
+        worst_gy(g, p, true)
     };
     if let Some(q) = pick
         && gy_worth(g, p, q) > 0.0
@@ -2874,6 +2884,10 @@ fn gy_hate(g: &mut Game, src: Src, _reanimator: PlayerId, gy_owner: PlayerId) ->
     if g.perm(src).tapped || !can_pay(g, o, 0, "", false) {
         return Ok(false);
     }
+    // Tormod's Crypt targets the player; Soul-Guide Lantern's sacrifice targets nothing ("each opponent's graveyard")
+    if card_name(g, src) == "Tormod's Crypt" && !may_aim(g, o, gy_owner) {
+        return Ok(false);
+    }
     pay(g, o, 0, "", false)?;
     die(g, src, "sac")?;
     let name = card_name(g, src).to_string();
@@ -2885,7 +2899,7 @@ fn gy_hate_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> 
     if g.perm(src).tapped || !can_pay(g, p, 0, "", false) {
         return Ok(vec![]);
     }
-    let Some(q) = worst_gy(g, p) else { return Ok(vec![]) };
+    let Some(q) = worst_gy(g, p, card_name(g, src) == "Tormod's Crypt") else { return Ok(vec![]) };
     let w = gy_worth(g, p, q);
     if w < 8.0 {
         return Ok(vec![]);
