@@ -750,3 +750,17 @@ fn master_of_dark_rites_sacrifices_a_creature_for_vampire_cleric_and_demon_spell
         }
     }
 }
+
+#[test]
+fn a_person_taps_for_tinder_walls_damage() {
+    let mut g = game();
+    g.active = Some(Q);
+    let wall = perm(&mut g, P, "Tinder Wall");
+    let mountain = lands(&mut g, P, "Mountain", 1, false)[0];
+    let big = perm(&mut g, Q, "Grave Titan");
+    person(&mut g, P, "yes");
+    let mut assign: sim_core::hooks::Assign = vec![(big, wall)];
+    let f = g.registry.get(card(&g, "Tinder Wall")).unwrap().blocks.unwrap();
+    f(&mut g, wall, Q, &[big], P, &mut assign).unwrap();
+    assert!(g.perm(mountain).tapped && !g.perm(wall).on_bf);
+}

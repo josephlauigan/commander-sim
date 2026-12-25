@@ -314,7 +314,14 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
     if !go {
         return Ok(());
     }
-    pay(g, d, 0, "R", false)?;
+    // (a person taps for it; the AI's mana is `pay`'s)
+    if crate::human::is_human(g, d) {
+        if !crate::human::mana::pay_cost_ask(g, d, 0, "R", "Tinder Wall", None)? {
+            return Ok(());
+        }
+    } else if !pay(g, d, 0, "R", false)? {
+        return Ok(());
+    }
     let cd = g.perm(src).cd;
     crate::engine::zones::die(g, src, "sac")?;
     g.player_mut(d).stat("jr_tinder_wall", 1);
