@@ -422,6 +422,40 @@ fn a_copy_of_a_spell_whose_target_left_does_nothing() {
     assert_eq!(g.player(P0).hand.len(), held, "{}", logged(&g));
 }
 
+/// CR 707.10: an AI's copy of a spell card code aims has the original's targets or new ones it chooses, never none
+#[test]
+fn an_ai_copy_of_a_card_code_spell_keeps_its_modes_and_targets() {
+    let mut g = game();
+    let elves = perm(&mut g, P0, "Llanowar Elves");
+    let c = g.db.id("Kozilek's Command").unwrap();
+    let ctx = sim_core::state::Ctx {
+        x: 1,
+        target: Some(elves),
+        modes: Some(vec![2, 0]),
+        slots: vec![(Some(elves), None), (None, Some(P1))],
+        ..Default::default()
+    };
+    cast::copy_spell(&mut g, P1, c, Some(&ctx), false).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(elves).on_bf, "{}", logged(&g));
+    let spawn = g.player(P1).perms.iter().filter(|&&m| g.perm(m).ttypes.iter().any(|t| *t == "spawn")).count();
+    assert_eq!(spawn, 1, "{}", logged(&g));
+}
+
+/// CR 115.7, 707.10c: an AI's copy of Abrade's destroy mode stays at an artifact
+#[test]
+fn an_ai_copy_of_abrade_keeps_its_mode() {
+    let mut g = game();
+    let ring = perm(&mut g, P0, "Sol Ring");
+    let titan = perm(&mut g, P0, "Grave Titan");
+    let c = g.db.id("Abrade").unwrap();
+    cast::copy_spell(&mut g, P1, c, Some(&at(ring)), false).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(ring).on_bf, "{}", logged(&g));
+    assert!(g.perm(titan).on_bf, "{}", logged(&g));
+    assert!(!logged(&g).contains("Grave Titan"), "{}", logged(&g));
+}
+
 /// Abrade's other mode: a person may aim it at an artifact, and Spellskite (an artifact creature) may take it
 #[test]
 fn a_person_aims_abrade_at_an_artifact() {
@@ -430,6 +464,44 @@ fn a_person_aims_abrade_at_an_artifact() {
     let c = g.db.id("Abrade").unwrap();
     let t = sim_core::human::legal::spell_targets(&g, P1, c).unwrap();
     assert!(t.contains(&sim_core::human::Target::Perm(ring)), "{t:?}");
+}
+
+/// CR 115.7: a new target never changes the mode. Abrade's damage, moved, takes another creature and no artifact;
+/// its destroy mode takes another artifact and no creature
+#[test]
+fn a_moved_abrade_keeps_its_mode() {
+    for (aimed_at_creature, yes, no) in [(true, "Llanowar Elves", "Sol Ring"), (false, "Mana Vault", "Llanowar Elves")]
+    {
+        let mut g = game();
+        let titan = perm(&mut g, P0, "Grave Titan");
+        perm(&mut g, P0, "Llanowar Elves");
+        let ring = perm(&mut g, P0, "Sol Ring");
+        perm(&mut g, P0, "Mana Vault");
+        let c = hand(&mut g, P1, &["Abrade"])[0];
+        hand(&mut g, P0, &["Deflecting Swat"]);
+        pool(&mut g, P0, &[('R', 3)]);
+        let offered = Arc::new(Mutex::new(vec![]));
+        let log = offered.clone();
+        let mut cast = false;
+        watch(&mut g, P0, move |g, r| {
+            if is_priority(r) {
+                let go = !cast && g.stack.last().is_some_and(|it| it.controller == P1);
+                cast |= go;
+                Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) })
+            } else if r.prompt.contains("choose a new target") {
+                log.lock().unwrap().extend(r.choices.clone());
+                Answer::Decline
+            } else {
+                Answer::Pick(0)
+            }
+        });
+        let ctx = at(if aimed_at_creature { titan } else { ring });
+        cast::cast_card(&mut g, P1, c, "hand", ctx).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        let offered = offered.lock().unwrap().join("; ");
+        assert!(offered.contains(yes), "{offered}: {}", logged(&g));
+        assert!(!offered.contains(no), "{offered}");
+    }
 }
 
 /// an adventure half acts on the target it has as it resolves: moved to Spellskite, Petty Theft returns Spellskite

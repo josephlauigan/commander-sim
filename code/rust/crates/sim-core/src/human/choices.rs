@@ -953,7 +953,10 @@ pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
         return Ok(ctx);
     }
     let old = ctx.target.map(Target::Perm).or(ctx.face.map(Target::Player));
-    let Some(tg) = legal::spell_targets(g, p, c) else { return Ok(ctx) };
+    let Some(mut tg) = legal::spell_targets(g, p, c) else { return Ok(ctx) };
+    if let Some(Target::Perm(o)) = old {
+        tg.retain(|t| !matches!(*t, Target::Perm(n) if !crate::engine::removal::keeps_mode(g, c, o, n)));
+    }
     if tg.is_empty() {
         return Ok(ctx);
     }

@@ -238,6 +238,9 @@ fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>,
     {
         all = coded;
     }
+    if let Target::Perm(o) = old {
+        all.retain(|t| !matches!(*t, Target::Perm(n) if !crate::engine::removal::keeps_mode(g, card, o, n)));
+    }
     let taken = |t: Target| match t {
         Target::Perm(m) => now.contains(&Old::Perm(m)),
         Target::Player(p) => now.contains(&Old::Player(p)),

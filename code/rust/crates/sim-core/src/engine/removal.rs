@@ -176,6 +176,13 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
     res
 }
 
+/// Abrade, Suplex, Glorious Decay: the mode of the spell is read from what it is aimed at (damage at a creature,
+/// destroy at an artifact), so a new target may not change that (CR 115.7)
+pub fn keeps_mode(g: &Game, c: CardId, old: PermId, new: PermId) -> bool {
+    let t = &g.db.get(c).tags;
+    !(t.has(Tag::Alsoart) || t.str(Tag::Tgt) == Some("fa")) || g.is_creature(old) == g.is_creature(new)
+}
+
 /// CR 704.5g, 704.5i: `n` more damage destroys `m`: a creature with that much damage marked on it then has lethal
 /// damage, a planeswalker has no loyalty left. (Damage aimed at anything else is a card's "destroy target artifact"
 /// mode, Abrade: it destroys.)

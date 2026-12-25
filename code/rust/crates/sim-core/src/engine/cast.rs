@@ -1989,7 +1989,12 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
 pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx {
     let t = &g.db.get(c).tags;
     let mut ctx = ctx.cloned().unwrap_or_default();
-    let old = ctx.target;
+    // the two commands' copy keeps the modes and targets it was made with (new targets are optional, CR 707.10c)
+    use crate::impls::t6_redirects::{CONFLUENCE, KOZILEK};
+    if ctx.modes.is_some() && matches!(&*g.db.get(c).name, KOZILEK | CONFLUENCE) {
+        return ctx;
+    }
+    let (old, old_face) = (ctx.target, ctx.face);
     ctx.target = None;
     ctx.face = None;
     let slots = crate::dsl::spell_slots(g, c, ctx.modes.as_deref());
@@ -2012,6 +2017,15 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
         (ctx.target, ctx.face) = if m.is_some() || q.is_some() { (m, q) } else { (old, None) };
         ctx.announced = true;
     }
+    // a spell card code aims as it is cast (`impls::aimed`): the AI's pick for the copy, the original's when it has none
+    if !t.has(Tag::Rem) {
+        let (m, q) = crate::impls::aimed::ai_pick(g, p, c, ctx.x);
+        if m.is_some() || q.is_some() {
+            (ctx.target, ctx.face, ctx.announced) = (m, q, true);
+        } else if crate::impls::aimed::candidates(g, p, c).is_some() {
+            (ctx.target, ctx.face, ctx.announced) = (old, old_face, true);
+        }
+    }
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c) {
         // an Aura whose host is a target (Power Artifact): the copy keeps its target while it is legal, else one of p's own
         ctx.target = old
@@ -2023,6 +2037,7 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
         let tg: Vec<PermId> = legal_targets(g, p, kind, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(c))
             .into_iter()
             .filter(|&m| g.perm(m).owner != p)
+            .filter(|&m| old.is_none_or(|o| crate::engine::removal::keeps_mode(g, c, o, m)))
             .collect();
         let best = max_by(&tg, |m| pval(g, m));
         let opps: Vec<PlayerId> = g.opps(p).filter(|&q| !player_hexproof_from(g, q, g.db.get(c).colors)).collect();
@@ -2032,6 +2047,8 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
             ctx.target = Some(b);
         } else if t.has(Tag::Face) && !opps.is_empty() {
             ctx.face = min_by(&opps, |o| g.player(o).life as f64);
+        } else if t.has(Tag::Alsoart) {
+            ctx.target = old; // unchanged: the mode goes with the target
         }
     }
     ctx

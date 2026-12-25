@@ -278,6 +278,7 @@ fn other_permanent_targets(g: &Game, it: &StackItem, t: PermId) -> Vec<PermId> {
         .iter()
         .copied()
         .filter(|&x| x != t && crate::engine::values::may_target(g, caster, d.colors, x))
+        .filter(|&x| crate::engine::removal::keeps_mode(g, c, t, x))
         .filter(|&x| match &known {
             Some(all) => all.contains(&crate::human::Target::Perm(x)),
             None => !creature_only || g.is_creature(x),

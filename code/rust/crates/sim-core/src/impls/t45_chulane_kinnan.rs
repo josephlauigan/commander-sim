@@ -420,6 +420,7 @@ fn skite_redirect(
     if !(g.perm(m).is_cmd || pval(g, m) > pval(g, s) + 0.5)
         || !skite_legal(g, m, kind, spell)
         || words.is_some_and(|w| !w.contains(&crate::human::Target::Perm(s)))
+        || spell.is_some_and(|c| !crate::engine::removal::keeps_mode(g, c, m, s))
     {
         return Ok(false);
     }

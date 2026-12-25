@@ -4987,6 +4987,8 @@ fn veyran_protect_swat(g: &mut Game, owner: PlayerId, kind: Sym, actor: PlayerId
             .iter()
             .copied()
             .filter(|&x| !g.perm(x).phased && !untargetable(g, x) && (g.is_creature(x) || kind != "dmg"))
+            // (Abrade protected against was aimed at a creature of ours: it stays at a creature)
+            .filter(|&x| g.is_creature(x) || !g.db.get(spell).tag(crate::tag::Tag::Alsoart))
             .collect();
         // (a new target the spell's own words take: CR 115.7a)
         let legal = crate::human::legal::spell_targets(g, actor, spell);
