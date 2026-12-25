@@ -746,6 +746,7 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         pl.hand.extend(&top);
         let until = pl.turns + 1;
         pl.impulse_long.extend(top.iter().map(|&x| (x, until)));
+        pl.any_type_ids.extend(top.iter().copied()); // "mana of any type can be spent to cast it"
         if g.log.is_some() {
             let names: Vec<&str> = top.iter().map(|&x| &*g.db.get(x).name).collect();
             crate::glog!(

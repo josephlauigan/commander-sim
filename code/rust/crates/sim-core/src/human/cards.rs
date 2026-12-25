@@ -1747,6 +1747,7 @@ fn insight(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let pl = g.player_mut(p);
     pl.hand.extend(top.iter().copied());
     pl.impulse_long.extend(top.iter().map(|&x| (x, until)));
+    pl.any_type_ids.extend(top.iter().copied()); // "mana of any type can be spent to cast it"
     let names: Vec<String> = top.iter().map(|&x| cname(g, x)).collect();
     crate::glog!(g, "    {} from {}: playable until the end of your next turn", names.join(", "), pname(g, q));
     gy_push(g, p, c);

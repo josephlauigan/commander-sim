@@ -559,10 +559,16 @@ pub fn syphon(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 }
 
 // ======================================================== cards taken from opponents
-/// yshtola.take_card: p may cast c (owner's card, in exile) with mana of any type: held in p's hand, as Opposition
-/// Agent's cards
+/// yshtola.take_card: p may cast c (owner's card, in exile) with mana of any colour, or of any type where the card
+/// that took it says so: held in p's hand, as Opposition Agent's cards
 pub fn take_card(g: &mut Game, p: PlayerId, c: CardId, owner: PlayerId, why: &str) {
+    // "mana of any type can be spent to cast it" (the others say "as though it were mana of any color": no {C})
+    const ANY_TYPE: [&str; 5] = ["Gonti", "Hostage Taker", "Thief of Sanity", "Apple of Eden", "Mnemonic Betrayal"];
     let pl = g.player_mut(p);
+    pl.any_type_ids.retain(|&x| x != c);
+    if ANY_TYPE.iter().any(|n| why.starts_with(n)) {
+        pl.any_type_ids.push(c);
+    }
     pl.hand.push(c);
     if !pl.agent_ids.contains(&c) {
         pl.agent_ids.push(c);

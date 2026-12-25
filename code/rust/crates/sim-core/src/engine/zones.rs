@@ -3345,6 +3345,9 @@ fn take_play_mark(g: &mut Game, p: PlayerId, c: CardId) -> bool {
         pl.impulse_long.iter().enumerate().filter(|(_, x)| x.0 == c && x.1 < u32::MAX / 2).min_by_key(|(_, x)| x.1);
     if let Some((i, _)) = soonest {
         pl.impulse_long.remove(i);
+        if !pl.impulse_long.iter().any(|x| x.0 == c) {
+            pl.any_type_ids.retain(|&x| x != c);
+        }
         return true;
     }
     false

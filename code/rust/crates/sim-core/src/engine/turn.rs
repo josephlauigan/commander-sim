@@ -1162,6 +1162,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         if pl.hand.contains(&c) && t <= turns {
             let i = pl.hand.iter().position(|&x| x == c).unwrap();
             pl.hand.remove(i);
+            pl.any_type_ids.retain(|&x| x != c);
             pl.exile.push(c);
         } else if pl.hand.contains(&c) {
             keep.push((c, t));
