@@ -50,6 +50,32 @@ fn int_or(v: Option<&J>, default: i64) -> i64 {
     }
 }
 
+/// the `tgt` word of a targeted effect `d` with this filter (`engine::removal::takes`)
+fn tgt_code(filter: &Obj, d: &str, sel_kind: Option<&str>) -> &'static str {
+    match s(filter, "type") {
+        Some("creature" | "artifact_creature" | "enchantment_creature") => "c",
+        Some("cp") => "cp",
+        Some("acp") => "cap",
+        Some("ac") => "ac",
+        Some("ce") => "ce",
+        Some("cep") => "cep",
+        Some("nonland") => "nl",
+        Some("permanent") => "p",
+        Some("artifact") => "a",
+        Some("enchantment") => "en",
+        Some("planeswalker") => "pw",
+        Some("ae") => "ae",
+        Some("al") => "al",
+        Some("ace") => "ace",
+        Some("land") if filter.get("basic") == Some(&J::Bool(false)) => "nbl",
+        Some("nonartifact_creature") => "cna",
+        // "any target" (CR 115.4: a creature, planeswalker or player)
+        _ if d == "damage" && sel_kind == Some("any_target") => "cp",
+        _ if d == "damage" => "c",
+        _ => "nl",
+    }
+}
+
 /// AI hint tags derived from abilities (what the card is *for*); execution stays in the interpreter
 pub fn hints(abilities: &[Obj], types: &str) -> Obj {
     let mut h = Obj::new();
@@ -68,6 +94,7 @@ pub fn hints(abilities: &[Obj], types: &str) -> Obj {
             Some(J::Arr(v)) => v.iter().filter_map(|x| x.as_obj().cloned()).collect(),
             _ => vec![],
         };
+        let modal = effs.iter().any(|e| s(e, "do") == Some("modal"));
         for e in effs.clone() {
             if s(&e, "do") == Some("modal") {
                 if let Some(J::Arr(modes)) = e.get("modes") {
@@ -79,6 +106,7 @@ pub fn hints(abilities: &[Obj], types: &str) -> Obj {
                 }
             }
         }
+        let mut words: Vec<&str> = vec![];
         for e in &effs {
             let d = s(e, "do");
             // `e.get('what') or e.get('to') or {}`
@@ -104,28 +132,20 @@ pub fn hints(abilities: &[Obj], types: &str) -> Obj {
                     };
                     h.set("rem", format!("dmg{n}"));
                 }
-                let t = s(&filter, "type");
-                let tgt = match t {
-                    Some("creature") => "c",
-                    Some("cp") => "cp",
-                    Some("acp") | Some("ac") => "cap",
-                    Some("ce") => "ce",
-                    Some("cep") => "cep",
-                    Some("nonland") => "nl",
-                    Some("permanent") => "p",
-                    Some("artifact") => "a",
-                    Some("nonartifact_creature") => "cna",
-                    _ => {
-                        if d == "damage" {
-                            "c"
-                        } else {
-                            "nl"
-                        }
-                    }
-                };
-                h.set("tgt", tgt);
+                h.set("tgt", tgt_code(&filter, d, sel_kind));
                 if sel_kind == Some("any_target") {
                     h.set("face", true);
+                }
+            }
+            // (a modal spell may be aimed at what any of its modes takes)
+            if modal
+                && matches!(d, Some("destroy" | "exile" | "bounce" | "tuck" | "damage"))
+                && matches!(sel_kind, Some("target" | "any_target"))
+            {
+                let word = tgt_code(&filter, d.unwrap(), sel_kind);
+                if !words.contains(&word) {
+                    words.push(word);
+                    h.set("tgt", words.join("|"));
                 }
             }
             if matches!(d, Some("destroy" | "exile" | "bounce"))

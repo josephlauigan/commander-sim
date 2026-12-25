@@ -120,7 +120,7 @@ Blasphemous Act|S|8R|wipe=dmg13 perCreature
 Blazing Firesinger // Seething Song|C|2R|vfire pow=2 tgh=3 noatk prepare
 Blazing Firesinger|C|2R|pow=2 tgh=3 prepare
 Burning Prophet|C|1R|pow=1 tgh=3 noatk
-Burst Lightning|I|R|rem=dmg2 tgt=c face kick=4
+Burst Lightning|I|R|rem=dmg2 tgt=cp face kick=4
 Chaos Warp|I|2R|rem=tuck tgt=p
 Coastal Peak|L|-|c=UR t
 Crackle with Power|S|RR|crackle
@@ -147,7 +147,7 @@ Hydro-Channeler|C|1U|pow=1 tgh=3 noatk dork=U
 Jin-Gitaxias, Progress Tyrant|C|5UU|pow=5 leg jin
 Kylox, Visionary Inventor|C|5UR|pow=4 haste leg kylox
 Light Up the Stage|S|2R|draw=2 spectacle
-Lightning Bolt|I|R|rem=dmg3 tgt=c face
+Lightning Bolt|I|R|rem=dmg3 tgt=cp face
 Mistrise Village|L|-|c=U ck mistrise
 Mizzix's Mastery|S|3R|mastery
 Murmuring Mystic|C|3U|mystic pow=1 tgh=5 noatk wizard
@@ -186,9 +186,9 @@ Think Twice|I|1U|draw=1 fb=2U
 Thor, Asgard's Avenger|C|2RR|pow=4 thor
 Thought Vessel|A|2|rock=1:C nomax
 Thunderdrum Soloist|C|1R|ping=1 pow=1 tgh=3 noatk opus3
-Venser, Shaper Savant|C|2UU|pow=2 rem=bounce tgt=nl etb flash
+Venser, Shaper Savant|C|2UU|pow=2 rem=bounce tgt=p etb flash
 Veyran, Voice of Duality|C|1UR|veyran pow=2 leg noatk
-Vibrant Outburst|I|UR|rem=dmg3 tgt=c face
+Vibrant Outburst|I|UR|rem=dmg3 tgt=cp face
 Aggravated Assault|E|2R|assault
 Arcane Denial|I|1U|ctr=any denial
 Barad-dûr|L|-|c=B leg

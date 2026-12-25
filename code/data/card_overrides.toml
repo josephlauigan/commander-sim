@@ -612,7 +612,7 @@ note = "{1},{T}: two mana of its colours (net one coloured mana)"
 ["Boseiju, Who Endures"]
 paths_ok = "compiled: the channel ability, never offered from the battlefield (dsl::ability_options skips a land's ability with a discard cost and no {T}); card code: hand_options channels it from the hand; the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 status = "Full"
-note = "channel {1}{G} from hand: destroys a valuable artifact or enchantment"
+note = "channel {1}{G} from hand (less per legendary creature), an ability on the stack: destroys an opponent's artifact, enchantment or nonbasic land, and that player may search for a land with a basic land type; a person picks the target, the AI takes a valuable artifact or enchantment. tests/fix_copies9.rs"
 
 ["Bound in Silence"]
 paths_ok = "rem tag (pacify): attaches the lock as it enters (removal::etb_removal, zur::apply_lock); card code: the aura slot is the lock Aura's spec (no bonus, no enter hook of its own; zur.rs LOCK_AURA)"
@@ -3643,7 +3643,7 @@ note = "{1},{T}: two mana of its colours (net one coloured mana)"
 ["Otawara, Soaring City"]
 paths_ok = "compiled: the channel ability, never offered from the battlefield (dsl::ability_options skips a land's ability with a discard cost and no {T}); card code: hand_options channels it from the hand; the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 status = "Full"
-note = "land; channelled from hand to bounce a real threat"
+note = "channel {3}{U} from hand (less per legendary creature), an ability on the stack: returns an artifact, creature, enchantment or planeswalker; a person picks any one, their own included, the AI bounces a real opposing threat. tests/fix_copies9.rs"
 
 ["Outlaws' Merriment"]
 types = "E"
@@ -6232,7 +6232,7 @@ status = "Full"
 note = "6 damage to a creature; excess damage empowers Jace (the Jace token of the Alela deck's code)"
 
 ["Orcish Cannonade"]
-tags = "rem=dmg2 tgt=c face draw=1 selfdmg=3"
+tags = "rem=dmg2 tgt=cp face draw=1 selfdmg=3"
 dsl = []
 status = "Full"
 note = "2 damage to a creature or an opponent, 3 damage to you, draw a card"
@@ -8674,7 +8674,7 @@ note = "target creature gets -3/-0 until end of turn (also cast as the defender 
 
 ["Into the Flood Maw"]
 types = "I"
-tags = "rem=bounce tgt=nl"
+tags = "rem=bounce tgt=nl|c"
 dsl = []
 status = "Full"
 note = "returns the best opposing creature to hand; a noncreature nonland target is the gift mode (an opponent gets a tapped 1/1 Fish first, given to an opponent other than the target's controller if there is one)"
@@ -11077,6 +11077,16 @@ note = "as it enters it may become a copy of any creature on the battlefield (a 
 ["Sakashima the Impostor"]
 status = "Full"
 note = "as it enters it may become a copy of any creature on the battlefield, except its name is Sakashima the Impostor, it is legendary in addition, and it has {2}{U}{U}: return it to its owner's hand at the beginning of the next end step (t6_copies::return_activated / end_step_returns; the AI uses it after combat when something else is worth much more to copy). Declined, it is the printed 3/1. tests/fix_copies.rs"
+
+["Ugin's Binding"]
+status = "Full"
+note = "return target nonland permanent you don't control; and from the graveyard, as its controller casts a colorless spell with mana value 7 or greater, they may exile it to return each nonland permanent they don't control (card code: card_models::binding_from_gy). tests/fix_copies9.rs"
+
+["Reprieve"]
+tags = "ctr=any remand draw=1"
+dsl = []
+status = "Partial"
+note = "returns a spell to its owner's hand for {1}{W} and draws a card (the Remand return: the engine's counter path, so a spell that can't be countered is not returned either)"
 
 ["Bag of Holding"]
 paths_ok = "card code: the discard trigger that exiles the card under it (impls/discard_engine.rs bag_discard); compiled: the two activated abilities"

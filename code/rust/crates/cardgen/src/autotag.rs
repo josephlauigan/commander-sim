@@ -166,6 +166,12 @@ fn target_kind(phrase: &str) -> Option<&'static str> {
     let p = phrase.to_lowercase();
     Some(if p.contains("nonland permanent") {
         "nl"
+    } else if p.contains("artifact, enchantment, or creature") {
+        "ace"
+    } else if p.contains("artifact or enchantment") {
+        "ae"
+    } else if p.contains("artifact or land") {
+        "al"
     } else if p.contains("artifact, creature, or planeswalker") || p.contains("artifact or creature") {
         "cap"
     } else if p.contains("creature, enchantment, or planeswalker") {
@@ -182,8 +188,10 @@ fn target_kind(phrase: &str) -> Option<&'static str> {
         "p"
     } else if p.contains("artifact") {
         "a"
-    } else if p.contains("enchantment") || p.contains("planeswalker") {
-        "nl"
+    } else if p.contains("enchantment") {
+        "en"
+    } else if p.contains("planeswalker") {
+        "pw"
     } else {
         return None;
     })
@@ -514,7 +522,8 @@ pub fn autotag(rec: &J) -> AutoTags {
             if !castrig && eff {
                 let d = if m.gs(1) == "x" { 3 } else { m.gs(1).parse::<i64>().unwrap() };
                 add!("rem", format!("dmg{d}"));
-                add!("tgt", "c");
+                let walkers = m.gs(2).contains("any") || m.gs(2).contains("planeswalker");
+                add!("tgt", if walkers { "cp" } else { "c" });
                 if m.gs(2).contains("any") {
                     add!("face");
                 }

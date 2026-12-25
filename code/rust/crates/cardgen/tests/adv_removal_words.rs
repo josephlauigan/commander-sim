@@ -18,13 +18,13 @@ fn a_condition_is_kept_or_leaves_the_effect_unread() {
         ("Destroy target white creature.", r#""color": "W""#),
         ("Destroy target creature you don't control.", r#""controller": "opp""#),
         ("Destroy another target creature.", r#""other": true"#),
+        ("Destroy target nonbasic land.", r#""basic": false"#),
     ] {
         assert!(compiled(oracle).contains(filter), "{oracle} -> {}", compiled(oracle));
     }
     for oracle in [
         "Destroy one or two target creatures.",
         "Destroy two target creatures.",
-        "Destroy target nonbasic land.",
         "Destroy target red or green creature.",
         "Destroy target creature that's red or green.",
         "Destroy the creature.",
@@ -35,7 +35,6 @@ fn a_condition_is_kept_or_leaves_the_effect_unread() {
 
 /// two types side by side are both asked for: "artifact creature" is no plain creature
 #[test]
-#[ignore = "adv8: \"artifact creature\" is read as creature, open (no card in cards.json has it)"]
 fn an_artifact_creature_is_not_any_creature() {
     let mut bad = vec![];
     for oracle in ["Destroy target artifact creature.", "Destroy target enchantment creature."] {
@@ -49,7 +48,6 @@ fn an_artifact_creature_is_not_any_creature() {
 
 /// a spell on the stack is no permanent (Reprieve: "Return target spell to its owner's hand")
 #[test]
-#[ignore = "adv8: \"target spell\" is read as an object of removal, open (older)"]
 fn a_spell_is_no_permanent_to_return() {
     let c = compiled("Return target spell to its owner's hand.");
     assert!(!c.contains(r#""do": "bounce""#), "{c}");

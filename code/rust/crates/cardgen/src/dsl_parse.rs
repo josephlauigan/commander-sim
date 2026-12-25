@@ -125,16 +125,23 @@ pub fn mana_str(s: &str) -> String {
 }
 
 // ------------------------------------------------------------------ filters and selectors
-const TYPE_WORDS: [(&str, &str); 19] = [
+const TYPE_WORDS: [(&str, &str); 25] = [
     ("nonland permanent", "nonland"),
+    ("artifact, enchantment, or nonbasic land", "ael"),
+    ("artifact, enchantment, or creature", "ace"),
     ("artifact, creature, or planeswalker", "acp"),
     ("creature, enchantment, or planeswalker", "cep"),
     ("artifact or creature", "ac"),
+    ("artifact or land", "al"),
     ("creature or planeswalker", "cp"),
     ("creature or enchantment", "ce"),
     ("artifact or enchantment", "ae"),
     ("artifacts and enchantments", "ae"),
     ("nonartifact creature", "nonartifact_creature"),
+    ("nonenchantment creature", "creature"),
+    // (two type words side by side ask for both)
+    ("artifact creature", "artifact_creature"),
+    ("enchantment creature", "enchantment_creature"),
     ("noncreature", "noncreature"),
     ("creature", "creature"),
     ("planeswalker", "planeswalker"),
@@ -178,7 +185,13 @@ pub fn filt(phrase: &str) -> Obj {
         f.set("max_pow", int(m.gs(1)));
     }
     if let Some(m) = search(r"power (\d+) or greater", &p) {
-        f.set("min_pow", int(m.gs(1)));
+        // "artifact, enchantment, or creature with power 4 or greater": the power is asked of a creature only
+        let key =
+            if f.0.iter().any(|(k, v)| k == "type" && *v == J::from("ace")) { "min_pow_creature" } else { "min_pow" };
+        f.set(key, int(m.gs(1)));
+    }
+    if p.contains("nonbasic land") {
+        f.set("basic", false);
     }
     if p.contains("nontoken") {
         f.set("nontoken", true);
@@ -236,7 +249,7 @@ const SAID_CONDITIONS: [&str; 8] = [
 ];
 
 /// an object made of nothing but these words
-const PLAIN_OBJECT: &str = r"^(?:(?:~|it|this|target|all|each|another|other|up|to|one|two|three|the|and|or|nonland|noncreature|nonartifact|nontoken|nonlegendary|nonenchantment|nonplaneswalker|non-dragon|legendary|permanents?|creatures?|artifacts?|enchantments?|planeswalkers?|lands?|spells?|dragons?|white|blue|black|red|green|tapped|untapped|enchanted|unenchanted)(?:[ ,]+|$))*$";
+const PLAIN_OBJECT: &str = r"^(?:(?:~|it|this|target|all|each|another|other|up|to|one|two|three|the|and|or|nonland|noncreature|nonartifact|nontoken|nonlegendary|nonenchantment|nonplaneswalker|nonbasic|non-dragon|legendary|permanents?|creatures?|artifacts?|enchantments?|planeswalkers?|lands?|spells?|dragons?|white|blue|black|red|green|tapped|untapped|enchanted|unenchanted)(?:[ ,]+|$))*$";
 
 /// A selection from the words of a destroy, exile or bounce effect. None when the words carry a condition the filter
 /// cannot say: compiled without it the effect would reach more than the card does, so it stays unread
@@ -248,6 +261,17 @@ pub(crate) fn narrowed(phrase: &str, mass: bool) -> Option<Obj> {
     }
     if matches!(p.as_str(), "~" | "it" | "this creature" | "this permanent") {
         return Some(selector(&p));
+    }
+    // a spell on the stack is no permanent; of "target spell or nonland permanent" the permanent half is read
+    let p = sub(r"\bspell or ", "", &p);
+    if search(r"\bspells?\b", &p).is_some() {
+        return None;
+    }
+    // two type words side by side ask for both ("artifact creature"); only the pairs the filter can name are read
+    let pairs = sub(r"\b(artifact|enchantment) creatures?\b", "", &p);
+    let types = r"(artifact|enchantment|creature|land|planeswalker)";
+    if search(&format!(r"\b{types}s? {types}s?\b"), &pairs).is_some() {
+        return None;
     }
     let mut sel = selector(&p);
     let mut f = filt(&p);
@@ -345,6 +369,7 @@ pub(crate) fn narrowed(phrase: &str, mass: bool) -> Option<Obj> {
         ("nonlegendary", f.contains("nonlegendary")),
         ("nonenchantment", of("not_type", "enchantment")),
         ("nonplaneswalker", of("not_type", "planeswalker")),
+        ("nonbasic", f.contains("basic")),
     ]
     .iter()
     .any(|&(word, said)| !said && p.contains(word));
@@ -542,7 +567,9 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
         |m| {
             let n = n_(m.gs(1));
             let t = m.gs(2);
-            let to = if matches!(t, "any target" | "any other target" | "target player or planeswalker") {
+            let to = if t == "target player or planeswalker" {
+                obj! {"sel" => "any_target", "filter" => obj!{"type" => "planeswalker"}}
+            } else if matches!(t, "any target" | "any other target") {
                 obj! {"sel" => "any_target"}
             } else if matches!(t, "target player" | "target opponent" | "each opponent" | "each player") {
                 obj! {"sel" => "player", "who" => who(t)}
