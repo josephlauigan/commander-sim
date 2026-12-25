@@ -93,7 +93,13 @@ pub fn reached_lands<'a>(
 /// the opposing permanents p may target with removal of this kind (`tgt`: which permanent types). Python's
 /// `legal_targets`.
 pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, spell: Option<CardId>) -> Vec<PermId> {
-    targets_of(g, p, kind, tgt, mv4, spell, false)
+    targets_of(g, p, kind, tgt, mv4, spell, false, false)
+}
+
+/// is `legal_targets` not empty? (it stops at the first: asked of every removal card in a hand, each time it could be
+/// cast)
+pub fn has_legal_target(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, spell: Option<CardId>) -> bool {
+    !targets_of(g, p, kind, tgt, mv4, spell, false, true).is_empty()
 }
 
 /// `legal_targets`; `paid`: `spell`'s own cost has been paid (its enters trigger is being aimed), so a ward only has to
@@ -107,6 +113,7 @@ fn targets_of(
     mv4: bool,
     spell: Option<CardId>,
     paid: bool,
+    first: bool,
 ) -> Vec<PermId> {
     let mut res = vec![];
     let st = spell.map(|s| g.db.get(s));
@@ -116,9 +123,6 @@ fn targets_of(
         // lands are listed apart
         let lands = reached_lands(g, q, kind, tgt, stag(Tag::Alsoart));
         for m in g.player(q).perms.iter().copied().chain(lands) {
-            if untargetable(g, m) {
-                continue;
-            }
             let is_c = g.is_creature(m);
             let cd = g.perm(m).cd.map(|c| g.db.get(c));
             let ty = crate::engine::values::ptypes(g, m);
@@ -173,6 +177,9 @@ fn targets_of(
             }
             if !destroy_art && (!ok || !allowed.takes(g, p, m)) {
                 continue;
+            }
+            if untargetable(g, m) {
+                continue; // (asked after the types: it reads every static on the battlefield)
             }
             if g.perm(m).token && st.is_some_and(|s| &*s.name == "Skyclave Apparition") {
                 continue; // "nonland, nontoken permanent"
@@ -234,6 +241,9 @@ fn targets_of(
                 continue;
             }
             res.push(m);
+            if first {
+                return res;
+            }
         }
     }
     res
@@ -498,7 +508,7 @@ fn etb_removal_pick(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 pub fn etb_removal_ai(g: &Game, p: PlayerId, cd: CardId) -> Option<PermId> {
     let t = &g.db.get(cd).tags;
     let rem = t.str(Tag::Rem).unwrap_or("destroy");
-    let tg = targets_of(g, p, rem, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(cd), true);
+    let tg = targets_of(g, p, rem, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(cd), true, false);
     max_by(&tg, |x| pval(g, x)).filter(|&best| pval(g, best) >= 2.0)
 }
 

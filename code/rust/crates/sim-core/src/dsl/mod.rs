@@ -547,6 +547,44 @@ fn ask_target(
     Some(cands[k])
 }
 
+/// the permanents an effect of p's with this filter reads as one of its kind, in the order of the table: what it may
+/// target, those of an opponent's that are `hidden_from` it aside
+fn filtered<'a>(
+    g: &'a Game,
+    p: PlayerId,
+    f: Option<&'a Filter>,
+    src: Option<PermId>,
+) -> impl Iterator<Item = PermId> + 'a {
+    // a filter that names more than creatures chooses among every permanent and land, else among the creatures
+    let wide = f.and_then(|f| f.kind.as_deref()).is_some_and(|k| {
+        !matches!(k, "creature" | "artifact_creature" | "enchantment_creature" | "nonartifact_creature")
+    });
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(move |q| {
+            let all = wide.then(|| q.perms.iter().chain(q.lands.iter()).copied());
+            let creatures = (!wide).then(|| g.creature_field(q.id).copied());
+            all.into_iter().flatten().chain(creatures.into_iter().flatten())
+        })
+        .filter(move |&m| matches(g, p, m, f, src))
+}
+
+/// is m an opponent's permanent that p's effect of these colours can't target? (it reads every static on the
+/// battlefield: asked after everything else)
+fn hidden_from(g: &Game, p: PlayerId, m: PermId, cols: Colors) -> bool {
+    g.perm(m).owner != p
+        && (untargetable(g, m) || protected_from(g, m, cols) || crate::impls::tymna_cards::hexproof_from(g, m, cols))
+}
+
+/// would `choose_target` find one for a harmful effect of spell card c? (it stops at the first and asks nobody)
+fn has_harmful_target(g: &Game, p: PlayerId, sel: &Sel, c: CardId) -> bool {
+    let f = sel.filter.as_ref();
+    let own = f.and_then(|f| f.controller.as_deref()) == Some("you"); // a cost may be one's own
+    let cols = src_colors(g, None, Some(c));
+    filtered(g, p, f, None).any(|m| (own || g.perm(m).owner != p) && !hidden_from(g, p, m, cols))
+}
+
 /// pick the most sensible legal target (or reuse the one chosen as the spell was cast)
 pub fn choose_target(
     g: &Game,
@@ -565,28 +603,30 @@ pub fn choose_target(
         return Some(pre);
     }
     let cols = src_colors(g, src, spell);
-    // a filter that names more than creatures chooses among every permanent and land, else among the creatures
-    let wide = f.and_then(|f| f.kind.as_deref()).is_some_and(|k| {
-        !matches!(k, "creature" | "artifact_creature" | "enchantment_creature" | "nonartifact_creature")
-    });
-    let cands: Vec<PermId> = g
-        .players
-        .iter()
-        .filter(|q| q.alive)
-        .flat_map(|q| {
-            let all = wide.then(|| q.perms.iter().chain(q.lands.iter()).copied());
-            let creatures = (!wide).then(|| g.creature_field(q.id).copied());
-            all.into_iter().flatten().chain(creatures.into_iter().flatten())
-        })
-        .filter(|&m| {
-            matches(g, p, m, f, src)
-                && !(g.perm(m).owner != p
-                    && (untargetable(g, m)
-                        || protected_from(g, m, cols)
-                        || crate::impls::tymna_cards::hexproof_from(g, m, cols)))
-        })
-        .collect();
-    if crate::human::is_human(g, p) && !cands.is_empty() {
+    let person = crate::human::is_human(g, p);
+    if harmful && !person {
+        // the most valuable of the opponents' (the first of equals); whether it can be targeted is asked only of one
+        // that would be the new best, not of every permanent on the table
+        let spared = |m: PermId| ctx.destroying.get() && crate::engine::values::indestructible(g, m);
+        let mut best: Option<(PermId, f64)> = None;
+        for m in filtered(g, p, f, src).filter(|&m| g.perm(m).owner != p) {
+            let v = if spared(m) { -1.0 } else { pval(g, m) };
+            if best.is_none_or(|b| v > b.1) && !hidden_from(g, p, m, cols) {
+                best = Some((m, v));
+            }
+        }
+        if let Some((m, _)) = best {
+            return Some(m);
+        }
+        if f.and_then(|f| f.controller.as_deref()) != Some("you") {
+            return None;
+        }
+        // a cost on your own: the least valuable
+        let own: Vec<PermId> = filtered(g, p, f, src).filter(|&m| g.perm(m).owner == p).collect();
+        return min_by(&own, |m| pval(g, m));
+    }
+    let cands: Vec<PermId> = filtered(g, p, f, src).filter(|&m| !hidden_from(g, p, m, cols)).collect();
+    if person && !cands.is_empty() {
         // the same selection as an earlier effect of this ability: the same target, not a second question
         if let Some((s, m)) = ctx.picked.borrow().clone()
             && s == *sel
@@ -601,15 +641,7 @@ pub fn choose_target(
         return t;
     }
     if harmful {
-        let opp: Vec<PermId> = cands.iter().copied().filter(|&m| g.perm(m).owner != p).collect();
-        if !opp.is_empty() {
-            let spared = |m: PermId| ctx.destroying.get() && crate::engine::values::indestructible(g, m);
-            return max_by(&opp, |m| if spared(m) { -1.0 } else { pval(g, m) });
-        }
-        if f.and_then(|f| f.controller.as_deref()) != Some("you") {
-            return None;
-        }
-        return min_by(&cands, |m| pval(g, m)); // a cost on your own: the least valuable
+        return None; // (a person with candidates has been asked: here there are none)
     }
     let mine: Vec<PermId> = cands.iter().copied().filter(|&m| g.perm(m).owner == p).collect();
     if !mine.is_empty() { max_by(&mine, |m| pval(g, m)) } else { max_by(&cands, |m| pval(g, m)) }
@@ -652,19 +684,21 @@ fn removal_filters<'a>(abilities: &'a [Ability], rem: Option<&str>) -> Vec<&'a F
 
 /// What a removal spell's compiled words let it aim at, read once for all the permanents it is asked about
 pub struct Allowed {
-    card: Option<(CardId, Arc<[Ability]>)>,
+    filters: Vec<Filter>,
 }
 
 impl Allowed {
     pub fn new(g: &Game, spell: Option<CardId>) -> Allowed {
-        Allowed { card: spell.map(|c| (c, abilities(g, c))) }
+        let filters = spell.map_or_else(Vec::new, |c| {
+            let abs = abilities(g, c);
+            removal_filters(&abs, g.db.get(c).tags.str(Tag::Rem)).into_iter().cloned().collect()
+        });
+        Allowed { filters }
     }
 
     /// may the spell, cast by p, target m? (true when nothing compiled says)
     pub fn takes(&self, g: &Game, p: PlayerId, m: PermId) -> bool {
-        let Some((c, abs)) = &self.card else { return true };
-        let fs = removal_filters(abs, g.db.get(*c).tags.str(Tag::Rem));
-        fs.is_empty() || fs.iter().any(|f| matches(g, p, m, Some(f), None))
+        self.filters.is_empty() || self.filters.iter().any(|f| matches(g, p, m, Some(f), None))
     }
 }
 
@@ -672,7 +706,8 @@ impl Allowed {
 /// theirs for p to cast it: compiled, hand-tagged or with its own code alike
 pub fn lacks_targets(g: &Game, p: PlayerId, c: CardId) -> bool {
     let Some(t) = g.db.get(c).targets.as_deref() else { return false };
-    let ready = t.modes.iter().filter(|m| m.iter().all(|r| has_targets(g, p, c, r))).count();
+    // (it stops at the modes it needs)
+    let ready = t.modes.iter().filter(|m| m.iter().all(|r| has_targets(g, p, c, r))).take(t.choose as usize).count();
     ready < t.choose as usize
 }
 
@@ -719,20 +754,16 @@ fn has_targets(g: &Game, p: PlayerId, c: CardId, r: &crate::export::TargetReq) -
                 });
                 if bound && named(d.types, d.perm || d.land, &|s| d.has_subtype(s)) {
                     found += 1;
+                    if found >= r.n {
+                        return true;
+                    }
                 }
             }
             continue;
         }
         let lands = q.lands.iter().copied().filter(|l| !q.perms.contains(l));
         for m in q.perms.iter().copied().chain(lands) {
-            let hidden = if q.id == p {
-                untargetable_by_its_controller(g, m, spell)
-            } else {
-                untargetable(g, m)
-                    || protected_from(g, m, spell)
-                    || crate::impls::tymna_cards::hexproof_from(g, m, spell)
-            };
-            if g.perm(m).phased || hidden || r.combat && !g.in_combat.contains(&m) || r.tapped && !g.perm(m).tapped {
+            if g.perm(m).phased || r.combat && !g.in_combat.contains(&m) || r.tapped && !g.perm(m).tapped {
                 continue;
             }
             let bound = r.bound.as_deref().is_none_or(|b| match b {
@@ -741,8 +772,22 @@ fn has_targets(g: &Game, p: PlayerId, c: CardId, r: &crate::export::TargetReq) -
                 _ => held(etgh(g, m)),
             });
             let sub = |s: &str| crate::engine::chars::subtypes(g, m).iter().any(|x| x.eq_ignore_ascii_case(s));
-            if bound && named(ptypes(g, m), true, &sub) {
+            if !(bound && named(ptypes(g, m), true, &sub)) {
+                continue;
+            }
+            // (asked last: it reads every static on the battlefield)
+            let hidden = if q.id == p {
+                untargetable_by_its_controller(g, m, spell)
+            } else {
+                untargetable(g, m)
+                    || protected_from(g, m, spell)
+                    || crate::impls::tymna_cards::hexproof_from(g, m, spell)
+            };
+            if !hidden {
                 found += 1;
+                if found >= r.n {
+                    return true;
+                }
             }
         }
     }
@@ -766,7 +811,7 @@ pub fn nothing_to_aim_at(g: &Game, p: PlayerId, c: CardId) -> bool {
         let kind = t.str(Tag::Rem).unwrap_or("destroy");
         let tgt = t.str(Tag::Tgt).unwrap_or("c");
         let face = d.tag(Tag::Face) && g.opps(p).any(|q| crate::human::legal::player_targetable(g, q));
-        if !face && crate::engine::removal::legal_targets(g, p, kind, tgt, t.has(Tag::Mv4), Some(c)).is_empty() {
+        if !face && !crate::engine::removal::has_legal_target(g, p, kind, tgt, t.has(Tag::Mv4), Some(c)) {
             return true;
         }
     }
@@ -779,7 +824,7 @@ pub fn nothing_to_aim_at(g: &Game, p: PlayerId, c: CardId) -> bool {
                 && e.what.as_ref().is_some_and(|s| {
                     s.sel.as_deref() == Some("target")
                         && !s.upto.unwrap_or(false)
-                        && choose_target(g, p, s, true, &DslCtx::default(), None, Some(c)).is_none()
+                        && !has_harmful_target(g, p, s, c)
                 })
         }))
     })

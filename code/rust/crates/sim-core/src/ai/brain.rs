@@ -1668,15 +1668,13 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         if crate::impls::grim_servant::kills_its_caster(g, p, c) {
             continue; // Grim Servant at 3 life or less: its own "you lose 3 life" would end the game for its caster
         }
-        if crate::dsl::nothing_to_aim_at(g, p, c) {
-            continue;
-        }
         let Some(mut u) = card_utility(g, p, &s, c) else { continue };
         let (cg, cp) = cost_of(g, p, c);
         g.pay_for = Some(c);
         let ok = can_pay_spell(g, p, c, cg, &cp, d.tag(Tag::Convoke));
         g.pay_for = None;
-        if !ok {
+        // (asked of what can be paid for only: it reads the board)
+        if !ok || crate::dsl::nothing_to_aim_at(g, p, c) {
             continue;
         }
         // Tier 6 near a win, or an opposing commander one card from its combo: the answer stays up
