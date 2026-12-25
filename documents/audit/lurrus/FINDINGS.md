@@ -19,7 +19,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Counts:** lands 33, Game Changers (2) unchanged; creatures 29 => 30; planeswalkers 1 => 2; artifacts 10 => 8; mana value 6 or more 4 => 6; {B}{B}{B} cards 2 => 3.
 - **Checks:** both are Commander-legal, identity B, not Game Changers; both cuts were in the `lurrus` list on origin/main (59c188f9f). Commander Spellbook refetched 2026-12-24: 0 included combinations, 32 near-misses (35 on the list of 2026-12-17). Liliana is in two of them (Ashnod's Altar with Chivalric Alliance or Pegasus Refuge: infinite rummaging), Volrath in none.
 - **Plan file:** unchanged; Volrath is not added to the finisher row (he does nothing on entering).
-- **Ownership:** Liliana and Volrath `have` (no printing lines yet); Tithing Blade was `proxy`; the Closet's `have` record and printing move with it. Proxies 18 => 17.
+- **Ownership:** Liliana and Volrath `have` (printings fdn 176 and nem 75); Tithing Blade was `proxy`; the Closet's `have` record and printing move with it. Proxies 18 => 17.
 - **Engine facts (after the verdict):** Liliana is Full; Volrath is Partial (new record: a 6/4 body, his discard ability is not modelled). No engine sim has run on this change.
 - **KB:** `cardgen find --name NAME --full` for the four cards (data 2026-12-23, roles rules-only).
 
