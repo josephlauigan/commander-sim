@@ -40,7 +40,7 @@ use crate::cards::Types;
 use crate::engine::cast::{cast_card, castable, parse_cost};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
-    PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_spell, cost_of, cost_of_alt, cost_of_x, pay_spell, phyrexian_life,
+    PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_spell, cost_of_alt, cost_of_x, pay_spell, phyrexian_life,
 };
 use crate::engine::values::{card_name, hand_proper};
 use crate::engine::zones::discard_cards;
@@ -448,14 +448,19 @@ pub fn ai_life_ok(g: &Game, p: PlayerId, w: &GyWay) -> bool {
 /// granted flashback (Snapcaster Mage, Flashback), whichever is cheaper; each with every tax and reduction (the base of the
 /// pipeline, CR 601.2f). None: no flashback now
 pub fn flashback_price(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)> {
+    flashback_price_with(g, p, c, 0, "")
+}
+
+/// `flashback_price` with `more` generic mana and `syms` symbols of additional cost in the total (CR 601.2f)
+pub fn flashback_price_with(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> Option<(u32, String)> {
     let d = g.db.get(c);
     let printed = d.tags.str(Tag::Fb).filter(|s| !s.is_empty()).map(|s| {
         let (gn, pips) = parse_cost(s);
-        cost_of_alt(g, p, c, gn, &pips)
+        cost_of_alt(g, p, c, gn + more, &format!("{pips}{syms}"))
     });
     // (the mark is `Player::fb_grant`, read for a person and for the AI alike)
     let granted = ((d.instant || d.sorcery) && crate::human::cards::granted_flashback(g, p, c))
-        .then(|| cost_of(g, p, c));
+        .then(|| crate::engine::cast::price_with(g, p, c, more, syms));
     let total = |x: &(u32, String)| x.0 + x.1.chars().count() as u32;
     match (printed, granted) {
         (Some(a), Some(b)) => Some(if total(&b) < total(&a) { b } else { a }),

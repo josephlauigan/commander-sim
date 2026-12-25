@@ -655,7 +655,8 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, q, c);
-    let with_mana = can_pay_spell(g, q, c, gn + 2, &pips, false);
+    let (tn, tp) = crate::engine::cast::price_with(g, q, c, 2, ""); // or pay {2} more: in the one total
+    let with_mana = can_pay_spell(g, q, c, tn, &tp, false);
     let sac = if with_mana {
         None
     } else if can_pay_spell(g, q, c, gn, &pips, false) {
@@ -682,7 +683,7 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         if !pay_spell(g, q, c, gn, &pips, false)? {
             return Ok(false);
         }
-    } else if !pay_spell(g, q, c, gn + 2, &pips, false)? {
+    } else if !pay_spell(g, q, c, tn, &tp, false)? {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);

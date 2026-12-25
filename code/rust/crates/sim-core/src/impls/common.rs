@@ -3682,14 +3682,23 @@ fn abolisher(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> bo
 }
 
 /// Lavinia, Azorius Renegade (Approximate): opponents can't cast noncreature spells above their land count; free
-/// spells (Force of Will) are off
+/// spells (Force of Will) are off (`lavinia_free_off`)
 fn lavinia(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
     let d = g.db.get(c);
-    if caster == owner(g, src) || d.creature {
-        return true;
-    }
-    d.cmc as usize <= g.player(caster).lands.len()
-        && !(d.tag(Tag::Free) && !can_pay(g, caster, d.generic, &d.pips, false))
+    caster == owner(g, src) || d.creature || d.cmc as usize <= g.player(caster).lands.len()
+}
+
+/// Lavinia's other half as it is modelled: a spell with a free cost whose mana cost p can't pay is off past an
+/// opponent's Lavinia. Asked before the payment only (`cast::cast_allowed`): afterwards the mana that paid is gone
+pub fn lavinia_free_off(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let d = g.db.get(c);
+    d.tag(Tag::Free)
+        && !d.creature
+        && !g.hooks.is_empty()
+        && crate::engine::hooks::hooked(g, Event::CanCast)
+            .iter()
+            .any(|(src, _)| owner(g, *src) != p && name_of(g, *src) == "Lavinia, Azorius Renegade")
+        && !can_pay(g, p, d.generic, &d.pips, false)
 }
 
 /// Thalia, Heretic Cathar: creatures your opponents control enter tapped (the `enters_tapped` replacement; their nonbasic

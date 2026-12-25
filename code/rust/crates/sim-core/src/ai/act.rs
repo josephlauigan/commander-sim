@@ -39,8 +39,7 @@ pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
 /// burn at q's face (kicked: 2 more damage)
 fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32) -> Res<bool> {
     let d = g.db.get(c);
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    let gn = gn + kick;
+    let (gn, pips) = crate::engine::cast::price_with(g, p, c, kick, "");
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
         return Ok(false);
     }

@@ -78972,8 +78972,7 @@
    "tags": {
     "leg": true,
     "pow": "12",
-    "bomb": "9",
-    "ctr": "any"
+    "bomb": "9"
    },
    "pow": 12,
    "tgh": 12,
@@ -78990,10 +78989,8 @@
    "ward": 0,
    "identity": "",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "When you cast ~, if you have fewer than seven cards in hand, draw cards equal to the difference."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 10,
     "land": false,
@@ -127193,8 +127190,7 @@
    "tags": {
     "wizard": true,
     "pow": "1",
-    "fly": true,
-    "ctr": "any"
+    "fly": true
    },
    "pow": 1,
    "tgh": 1,
@@ -127213,7 +127209,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 1,

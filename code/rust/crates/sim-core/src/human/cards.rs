@@ -1441,11 +1441,8 @@ fn twinflame(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
             break;
         }
         let n = picked.len();
-        let prompt = format!(
-            "Twinflame: target creature #{} ({} in all)",
-            n + 1,
-            super::mana::cost_text(1 + 2 * n as u32, &"R".repeat(n + 1))
-        );
+        let (gn, pips) = crate::impls::mine::twinflame_cost(g, p, c, n + 1);
+        let prompt = format!("Twinflame: target creature #{} ({} in all)", n + 1, super::mana::cost_text(gn, &pips));
         let cancel = if picked.is_empty() { "cancel" } else { "done" };
         let Some(m) = pick_perm(g, p, "target", &prompt, &left, Some(cancel))? else { break };
         picked.push(m);
@@ -1453,8 +1450,9 @@ fn twinflame(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if picked.is_empty() {
         return Ok(None);
     }
-    let extra = picked.len() - 1;
-    if let Some(why) = super::mana::pay_card_from_pool(g, p, c, 1 + 2 * extra as u32, &"R".repeat(extra + 1)) {
+    // strive's {2}{R} for each target beyond the first, in the one total with every tax and reduction (601.2f)
+    let (gn, pips) = crate::impls::mine::twinflame_cost(g, p, c, picked.len());
+    if let Some(why) = super::mana::pay_card_from_pool(g, p, c, gn, &pips) {
         return Ok(Some(format!("Can't cast Twinflame on {} creatures. {why}", picked.len())));
     }
     let what = format!("Twinflame copying {}", names_of(g, &picked));
@@ -2146,7 +2144,9 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<Card
     }
     let Some(k) = pick(g, p, "choose", "Return the Favor (spree): which modes?", &labels)? else { return Ok(None) };
     let chosen: Vec<&str> = if k < modes.len() { vec![modes[k].0] } else { modes.iter().map(|m| m.0).collect() };
-    if let Some(why) = super::mana::card_cost_problem(g, p, c, chosen.len() as u32, "RR") {
+    // spree: each mode's {1} is in the one total with {R}{R} and every tax and reduction (601.2f)
+    let (gn, pips) = crate::engine::cast::price_with(g, p, c, chosen.len() as u32, "");
+    if let Some(why) = super::mana::card_cost_problem(g, p, c, gn, &pips) {
         return Ok(Some(format!("Can't cast Return the Favor. {why}")));
     }
     let mut new: Option<Target> = None;
@@ -2169,7 +2169,7 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId, spell: Option<Card
         };
         new = Some(tg[j]);
     }
-    super::mana::pay_card_from_pool(g, p, c, chosen.len() as u32, "RR");
+    super::mana::pay_card_from_pool(g, p, c, gn, &pips);
     let what = format!("Return the Favor ({}) at {}", chosen.join(" and "), sname);
     if !spell_cast(g, p, c, 5.0, Some(&what))? {
         gy_push(g, p, c);

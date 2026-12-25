@@ -4566,7 +4566,7 @@ status = "Full"
 note = "{1},{T}: two mana of its colours (net one coloured mana)"
 
 ["Siren Stormtamer"]
-pool_remove_tags = ["ctr"]
+tags = "wizard pow=1 fly"
 status = "Full"
 note = "flying; {U}, sacrifice: counters a spell targeting you or one of your creatures"
 
@@ -11260,3 +11260,9 @@ note = "one of: a player draws two, destroy an artifact, 5 damage to a creature;
 tags = "rem=dmg6 tgt=cp"
 status = "Full"
 note = "6 damage to a creature or planeswalker"
+
+["Kozilek, the Great Distortion"]
+# no `ctr` tag: it is not cast as a counterspell; its counter is an ability of the permanent
+tags = "leg pow=12 bomb=9"
+status = "Partial"
+note = "menace; the cast trigger (draw until seven) and discarding a card to counter a spell of its mana value are not modelled"

@@ -2451,13 +2451,57 @@ pub fn value_seen_by(g: &Game, q: PlayerId, it: &StackItem) -> f64 {
 }
 
 // ------------------------------------------------------------------ counterspells
-/// can counterspell ctr counter spell c (its `ctr` tag's restriction)
+/// can counterspell ctr counter spell c: its `ctr` tag's restriction, and the kind of spell its text names beyond that
+/// (`counter_text_ok`). Whose spell it is and what it targets are `counter_aim_ok`'s
 pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
+    counter_text_ok(g, ctr, c) && counter_tag_ok(g, ctr, c)
+}
+
+/// the kinds of spell a counterspell's text names that the `ctr` tag does not say, read from the card's text
+/// (`tests/fix_vivi6.rs` lists every `ctr` card whose text limits what it takes and how each is held to it)
+fn counter_text_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
+    let d = g.db.get(c);
+    match &*g.db.get(ctr).name {
+        "Dispel" => d.instant,
+        "Flusterstorm" => d.instant || d.sorcery,
+        "Warping Wail" => d.sorcery,
+        "Precise Redaction" => d.colors.has('W') || d.colors.has('B'),
+        _ => true,
+    }
+}
+
+/// may q's counterspell ctr target this spell, as to whose it is, what it targets and its mana value against q's board
+/// (CR 115.1)? The kind of spell is `counter_ok`'s
+pub fn counter_aim_ok(g: &Game, q: PlayerId, ctr: CardId, it: &StackItem) -> bool {
+    match &*g.db.get(ctr).name {
+        // "target spell ... an opponent controls"
+        "Sink into Stupor // Soporific Springs" | "Hope-Ender Coatl" => it.controller != q,
+        // "target spell that targets a permanent you control"
+        "Rebuff the Wicked" => {
+            it.ctx.target.iter().chain(&it.ctx.perms).any(|&m| g.perm(m).on_bf && g.perm(m).owner == q)
+        }
+        // "mana value X or less, where X is the number of Faeries you control" (the Sprite itself is one as it asks)
+        "Spellstutter Sprite" => {
+            let faeries = g.player(q).perms.iter().filter(|&&m| has_type(g, m, "faerie") && !g.perm(m).phased).count();
+            it.card.is_some_and(|s| g.db.get(s).cmc as usize <= faeries + 1)
+        }
+        _ => true,
+    }
+}
+
+/// `counter_aim_ok` for the spell with card c on the stack (the topmost); true when no such spell is there
+pub fn counter_aim_card(g: &Game, q: PlayerId, ctr: CardId, c: CardId) -> bool {
+    let it = g.stack.iter().rev().find(|x| x.kind == StackKind::Spell && x.card == Some(c));
+    it.is_none_or(|it| counter_aim_ok(g, q, ctr, it))
+}
+
+fn counter_tag_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
     let d = g.db.get(c);
     match g.db.get(ctr).tags.str(Tag::Ctr) {
         Some("any") => true,
         Some("nc") => !d.creature,
-        Some("ise") => d.instant || d.sorcery || (d.types.has(crate::cards::Types::ENCHANTMENT) && !d.creature),
+        // (an enchantment creature spell is an enchantment spell too: Swan Song)
+        Some("ise") => d.instant || d.sorcery || d.types.has(crate::cards::Types::ENCHANTMENT),
         Some("is") => d.instant || d.sorcery, // Muddle the Mixture
         Some("mv4") => d.cmc >= 4,
         Some("cre") => d.creature,
@@ -2582,7 +2626,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
             }
             continue;
         }
-        if !t.has(Tag::Ctr) || !counter_ok(g, ctr, c) {
+        if !t.has(Tag::Ctr) || !counter_ok(g, ctr, c) || !counter_aim_card(g, q, ctr, c) {
             continue;
         }
         if g.cast_checks() && !castable(g, q, ctr, zone) {

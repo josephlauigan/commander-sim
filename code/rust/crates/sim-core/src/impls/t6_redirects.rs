@@ -246,6 +246,7 @@ pub fn redirect_counter(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
                 && x.controller != q
                 && !x.countered
                 && x.card.is_some_and(|s| crate::engine::stack::counter_ok(g, ctr, s))
+                && crate::engine::stack::counter_aim_ok(g, it.controller, ctr, x)
                 && crate::engine::stack::counterable(g, x)
         })
         .map(|x| {
@@ -434,7 +435,10 @@ fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> 
         (target.map_or(0.0, |m| pval(g, m).max(2.5)), 0), // exile a creature
     ];
     modes.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-    for &(_, mode) in modes.iter().take(2) {
+    modes.truncate(2);
+    // carried out in the printed order (CR 608.2c): Spawn, scry and draw, exile a creature, graveyards
+    modes.sort_by_key(|&(_, mode)| [2, 1, 0, 3][mode as usize]);
+    for &(_, mode) in &modes {
         match mode {
             0 => {
                 if let Some(m) = target.filter(|&m| g.perm(m).on_bf) {

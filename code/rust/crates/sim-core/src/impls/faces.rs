@@ -42,6 +42,13 @@ pub fn face(g: &Game, name: &str) -> CardId {
     g.db.id(name).expect("every face is an engine-made card (cards::engine_made)")
 }
 
+/// the two halves of split card c
+pub fn halves(g: &Game, c: CardId) -> Option<[CardId; 2]> {
+    let name = &*g.db.get(c).name;
+    let mut h = FACES.iter().skip(3).filter(|f| f.1 == name).map(|f| face(g, f.0));
+    Some([h.next()?, h.next()?])
+}
+
 /// the adventure of card c, if it has one
 pub fn adventure_of(g: &Game, c: CardId) -> Option<CardId> {
     let name = &*g.db.get(c).name;

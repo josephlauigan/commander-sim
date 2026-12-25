@@ -169,7 +169,12 @@ pub fn cost_changers(g: &Game, p: PlayerId, c: CardId) -> String {
 /// person chooses mana or life as they cast it: `phyrexian_ways`). The engine stores a few cards at the cost the AI
 /// always pays; the person pays the printed cost.
 pub fn base_cost(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
-    let (gn, mut pips) = engine::mana::cost_of(g, p, c);
+    base_cost_with(g, p, c, 0, "")
+}
+
+/// `base_cost` with `more` generic mana and `syms` symbols of additional cost in the total (`cast::price_with`)
+pub fn base_cost_with(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> (u32, String) {
+    let (gn, mut pips) = cast::price_with(g, p, c, more, syms);
     let d = g.db.get(c);
     let mut seen = vec![];
     for col in phyrexian(g, p, c).chars() {
@@ -465,25 +470,13 @@ pub fn new_targets(g: &Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) ->
     spell_targets(g, p, c).map(|t| t.into_iter().filter(|x| !matches!(x, Target::Perm(m) if !keeps(*m))).collect())
 }
 
-/// Additional spell costs for this target (Bloodchief's Thirst's kicker, the {X} of Disembowel and the like); ward is
-/// paid separately.
+/// What this target adds to the spell's mana cost (Bloodchief's Thirst's kicker, the {X} of Disembowel and the like),
+/// for `cast::price_with`: never added to a price already worked out. Ward is paid separately, at its trigger.
 pub fn target_extra_cost(g: &Game, p: PlayerId, c: CardId, x: Target) -> (u32, String) {
-    let (mut gn, mut pips) = (0, String::new());
-    if let Target::Perm(m) = x {
-        if let Some(extra) = crate::engine::removal::x_extra(g, p, c, m) {
-            return extra; // {X}: what this target's mana value asks
-        }
-        let xm = g.perm(m);
-        if let Some(cd) = xm.cd {
-            let md = g.db.get(cd);
-            // Ward is paid separately at its trigger, never as part of the spell cost.
-            if nm(g, c) == "Bloodchief's Thirst" && md.cmc > 2 {
-                gn += 2;
-                pips.push('B'); // kicked: {2}{B} more, any mana value
-            }
-        }
+    match x {
+        Target::Perm(m) => crate::engine::removal::target_add(g, p, c, m).unwrap_or_default(),
+        Target::Player(_) => Default::default(),
     }
-    (gn, pips)
 }
 
 // ------------------------------------------------------------------ equipment
@@ -598,7 +591,7 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     if !g.db.get(ctr).tag(Tag::Ctr) {
         return Some(format!("{} isn't a counterspell.", nm(g, ctr)));
     }
-    if !engine::stack::counter_ok(g, ctr, spell) {
+    if !engine::stack::counter_ok(g, ctr, spell) || !engine::stack::counter_aim_card(g, p, ctr, spell) {
         return Some(format!("{} can't counter {}.", nm(g, ctr), nm(g, spell)));
     }
     if engine::values::silenced(g, p) {
@@ -649,6 +642,17 @@ pub enum GyKind {
 /// cost; flashback: its own cost; Dread Return: sacrifice three creatures; Underworld Breach: the normal cost plus
 /// three other cards from your graveyard exiled.
 pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)> {
+    gy_mode_with(g, p, c, 0, "")
+}
+
+/// `gy_mode` with `more` generic mana and `syms` symbols of additional cost in the price (CR 601.2f: with the flashback
+/// or mana cost they are one total, before any increase, reduction or Trinisphere's minimum)
+pub fn gy_mode_with(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> Option<(GyKind, u32, String)> {
+    let priced = || cast::price_with(g, p, c, more, syms);
+    let alt = |gn: u32, pips: &str| engine::mana::cost_of_alt(g, p, c, gn + more, &format!("{pips}{syms}"));
+    // --- gycast: the price (at X = 0: a person chooses X as they cast, capped by the way) when some permission lets p cast
+    // c from the graveyard now (`engine::gycast::ways`: Lurrus, Noctis, Rona). It does not depend on the way
+    let way = || (!engine::gycast::ways(g, p, c).is_empty()).then(priced);
     let pl = g.player(p);
     let d = g.db.get(c);
     if !pl.gy.contains(&c) || d.land {
@@ -656,17 +660,17 @@ pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)
     }
     // --- gycast: Emet-Selch's trigger is resolving: its way first (the cast stamps its once-each-turn permission)
     if engine::gycast::emet_now(g, p, c)
-        && let Some((gn, pips)) = gycast_way_price(g, p, c)
+        && let Some((gn, pips)) = way()
     {
         return Some((GyKind::Way, gn, pips));
     }
     if (pl.yawg && pl.yawg_gy.contains(&c)) || super::gaps_c::emry_permits(g, p, c) {
         // Yawgmoth's Will, or a person's Emry this turn: the normal cost
-        let (gn, pips) = engine::mana::cost_of(g, p, c);
+        let (gn, pips) = priced();
         return Some((GyKind::Yawg, gn, pips));
     }
     if rivaz_source(g, p, c).is_some() {
-        let (gn, pips) = engine::mana::cost_of(g, p, c);
+        let (gn, pips) = priced();
         return Some((GyKind::Yawg, gn, pips));
     }
     // flashback costs the engine's tags leave out
@@ -679,47 +683,41 @@ pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(GyKind, u32, String)
     }
     if fb.as_deref() == Some("sac3") {
         // the flashback cost is the three sacrifices; the mana the pipeline adds to it (a tax) is still paid (601.2f)
-        let (gn, pips) = engine::mana::cost_of_alt(g, p, c, 0, "");
+        let (gn, pips) = alt(0, "");
         return Some((GyKind::Sac3, gn, pips));
     }
     // a flashback cost is the base of the cost pipeline: every tax and reduction applies to it (601.2f); a card with a
     // printed flashback that was also given flashback (Snapcaster Mage) takes the cheaper of the two
     let granted = (d.instant || d.sorcery) && super::cards::granted_flashback(g, p, c);
     if let Some((gn, pips)) = fb_cost {
-        let (gn, pips) = engine::mana::cost_of_alt(g, p, c, gn, &pips);
+        let (gn, pips) = alt(gn, &pips);
         return Some((GyKind::Flashback, gn, pips));
     }
     if fb.is_some() || granted {
-        let (gn, pips) = engine::gycast::flashback_price(g, p, c)?;
+        let (gn, pips) = engine::gycast::flashback_price_with(g, p, c, more, syms)?;
         return Some((GyKind::Flashback, gn, pips));
     }
     // --- gycast: a permission with its own extra cost (Lurrus, Noctis, Rona)
-    if let Some((gn, pips)) = gycast_way_price(g, p, c) {
+    if let Some((gn, pips)) = way() {
         return Some((GyKind::Way, gn, pips));
     }
     if engine::values::has(g, p, Tag::Breach) && pl.gy.len() >= 4 {
-        let (gn, pips) = engine::mana::cost_of(g, p, c);
+        let (gn, pips) = priced();
         return Some((GyKind::Escape, gn, pips));
     }
     if crate::cardcode::muld_types(g, p, c) {
         // Muldrotha: a permanent of an unused type
-        let (gn, pips) = engine::mana::cost_of(g, p, c);
+        let (gn, pips) = priced();
         return Some((GyKind::Muldrotha, gn, pips));
     }
     if pl.emblems.contains(&crate::impls::t12_windgrace::WRENN_EMBLEM)
         && (d.instant || d.sorcery)
         && pl.hand.iter().any(|&h| g.db.get(h).land)
     {
-        let (gn, pips) = engine::mana::cost_of(g, p, c);
+        let (gn, pips) = priced();
         return Some((GyKind::Retrace, gn, pips));
     }
     None
-}
-
-/// --- gycast: the price (at X = 0: a person chooses X as they cast, capped by the way) when some permission lets p cast c
-/// from the graveyard now (`engine::gycast::ways`: Lurrus, Noctis, Rona). The price does not depend on the way
-pub fn gycast_way_price(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)> {
-    (!engine::gycast::ways(g, p, c).is_empty()).then(|| engine::gycast::price(g, p, c, 0))
 }
 
 /// The Rivaz supplying a normal-cost cast, unless Will or Emry already provides permission.

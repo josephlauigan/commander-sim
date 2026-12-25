@@ -3412,7 +3412,7 @@ pub(crate) fn twinflame_value(g: &Game, p: PlayerId, m: PermId, post: bool, spel
 /// what Twinflame costs for n targets: the printed {1}{R} and strive's {2}{R} for each target beyond the first, which is a
 /// cost increase (601.2f): the {2} goes in as X and the {R} in the coloured part, so `cost_of_with` applies every reducer,
 /// tax and the Trinisphere minimum to the whole cost in the engine's order. One target is exactly `cost_of`
-fn twinflame_cost(g: &Game, p: PlayerId, c: CardId, n: usize) -> (u32, String) {
+pub(crate) fn twinflame_cost(g: &Game, p: PlayerId, c: CardId, n: usize) -> (u32, String) {
     let extra = n.saturating_sub(1);
     // Tamiyo's emblem casts the spell without paying its mana cost, but strive is an additional cost and is still paid
     // (601.2f, 118.9d): the engine prices the emblem's {0} with the strive added, so the taxes, Disruptor Flute and the

@@ -209,10 +209,16 @@ pub fn x_extra(g: &Game, p: PlayerId, c: CardId, m: PermId) -> Option<(u32, Stri
     Some((0, found.unwrap_or(first)))
 }
 
-fn x_payable(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> bool {
-    let d = g.db.get(c);
-    let (gn, pips) = crate::engine::mana::cost_of_with(g, p, c, (d.generic + gn) as i32, &format!("{}{pips}", d.pips));
+fn x_payable(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> bool {
+    let (gn, pips) = crate::engine::cast::price_with(g, p, c, more, syms);
     crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false)
+}
+
+/// what aiming c at m adds to its mana cost (for `cast::price_with`): the {X} that target's mana value asks, or
+/// Bloodchief's Thirst's kicker ({2}{B}, for a mana value of 3 or more). None: the price does not depend on this target
+pub fn target_add(g: &Game, p: PlayerId, c: CardId, m: PermId) -> Option<(u32, String)> {
+    x_extra(g, p, c, m)
+        .or_else(|| (&*g.db.get(c).name == "Bloodchief's Thirst" && mana_value(g, m) > 2).then(|| (2, "B".to_string())))
 }
 
 /// every mode of card c destroys or exiles a target (Destroy Evil), or it has no modes
@@ -343,7 +349,7 @@ fn targets_of(
             if LOCK_KINDS.contains(&kind) && !g.auras.is_empty() && cardcode::lock_factor(g, m) < 1.0 {
                 continue;
             }
-            if let (Some(s), Some(d), Some(spell)) = (st, cd, spell) {
+            if let (Some(s), Some(d)) = (st, cd) {
                 if &*s.name == "Fatal Push" && d.cmc > 2 && !cardcode::revolt(g, p) {
                     continue;
                 }
@@ -352,15 +358,6 @@ fn targets_of(
                 }
                 if &*s.name == "Depressurize" && crate::engine::values::epow(g, m) > 3 {
                     continue; // -3/-0 must leave it at 0 power or less
-                }
-                if &*s.name == "Bloodchief's Thirst"
-                    && d.cmc > 2
-                    && !{
-                        let (gn, pips) = crate::engine::mana::cost_of_with(g, p, spell, 2, "BB");
-                        crate::engine::mana::can_pay_spell(g, p, spell, gn, &pips, false)
-                    }
-                {
-                    continue;
                 }
             }
             // damage to a planeswalker that takes its last loyalty removes it ("any target" names one too)
@@ -399,12 +396,14 @@ fn targets_of(
                 continue;
             }
             if let Some(s) = spell {
+                let payable = || target_add(g, p, s, m).is_none_or(|(n, syms)| x_payable(g, p, s, n, &syms));
                 let reached = match copy_x {
-                    Some(x) => x_allows(g, s, x, m),
-                    None => x_extra(g, p, s, m).is_none_or(|(gn, pips)| x_payable(g, p, s, gn, &pips)),
+                    // a copy pays no {X} (it has the original's); a kicked target still asks the kicker's mana of it
+                    Some(x) => x_allows(g, s, x, m) && (x_limit(&g.db.get(s).name).is_some() || payable()),
+                    None => payable(),
                 };
                 if !reached {
-                    continue; // the {X} that reaches this target can't be paid, or isn't the copy's
+                    continue; // the {X} or kicker that reaches this target can't be paid, or the {X} isn't the copy's
                 }
             }
             if burnt && repl::no_damage(g, m) {

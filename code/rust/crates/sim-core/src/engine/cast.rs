@@ -362,13 +362,18 @@ pub fn castable(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
 /// `allowed` hooks). For a caller whose mana is not known yet, which the estimate reads from `cost_of` (a Walking Ballista
 /// cast for X >= 1 from a loop's coloured mana is not countered by a Chalice of the Void on 0 or a Vexing Bauble)
 pub fn cast_allowed(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
-    !forbidden(g, p, c, c, zone)
+    // a split card is cast as one of its halves: it is off only when every half is (the half chosen is asked about
+    // again, before it is paid)
+    (!forbidden(g, p, c, c, zone)
+        || crate::impls::faces::halves(g, c).is_some_and(|h| h.iter().any(|&s| !forbidden(g, p, c, s, zone))))
+        && !crate::impls::common::lavinia_free_off(g, p, c)
         // an Aura whose host is a target (Power Artifact) with no legal artifact to enchant
         && (!g.db.get(c).perm || crate::impls::common::cast_host_available(g, p, c))
 }
 
 /// what forbids p to cast c, whatever it would target: a lock, split second, Silence or an `allowed` hook. `spell` is
-/// what goes on the stack (a split card's half), `zone` where the card is cast from
+/// what goes on the stack (a split card's half, an adventure), whose types and mana value the lock judges; `zone` is where
+/// the card is cast from
 pub fn forbidden(g: &Game, p: PlayerId, c: CardId, spell: CardId, zone: &str) -> bool {
     let d = g.db.get(c);
     // Serra Avenger: not on your first three turns; Mandate of Peace: only during combat
@@ -377,7 +382,7 @@ pub fn forbidden(g: &Game, p: PlayerId, c: CardId, spell: CardId, zone: &str) ->
         || spell_locked(g, p, spell)
         || (g.locks_used && split_second_up(g))
         || (!d.creature && !d.land && g.silence.is_some_and(|(st, q)| st == g.turn_stamp() && q != p))
-        || (!g.hooks.is_empty() && !hooks::allowed(g, p, c, lies_in(g, p, c, zone)))
+        || (!g.hooks.is_empty() && !hooks::allowed(g, p, spell, lies_in(g, p, c, zone)))
 }
 
 /// is anything in force that may forbid p a cast this turn
@@ -404,7 +409,12 @@ fn lies_in<'a>(g: &Game, p: PlayerId, c: CardId, zone: &'a str) -> &'a str {
     match zone {
         "escape" | "mgy" => "gy",
         "madness" | "copy" => "exile",
-        "hand" if g.player(p).hand.contains(&c) && !crate::engine::values::hand_proper(g, p).contains(&c) => "exile",
+        "hand" => {
+            // (an adventure's spell is asked about before it is cast: its card is what lies somewhere)
+            let held = &g.player(p).hand;
+            let c = if held.contains(&c) { c } else { crate::impls::faces::real(g, c) };
+            if held.contains(&c) && !crate::engine::values::hand_proper(g, p).contains(&c) { "exile" } else { zone }
+        }
         _ => zone,
     }
 }
@@ -905,6 +915,22 @@ pub fn spell_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(Play
 
 /// importance of an outside deck's commander spell (counter decisions)
 pub const CMD_IMP: f64 = 6.0;
+
+/// what casting c costs p with `more` generic mana and the symbols `syms` beyond its mana cost: the {X} a target asks, a
+/// kicker, strive, a spree mode, another additional cost. All of it is in the total before any increase, reduction or
+/// Trinisphere's minimum (CR 601.2f), so the whole price goes through the pipeline at once: never add to `cost_of`. A card
+/// cast without paying its mana cost still pays its additional costs (118.9d)
+pub fn price_with(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> (u32, String) {
+    use crate::engine::mana::{cost_of, cost_of_alt, cost_of_with, x_free};
+    if more == 0 && syms.is_empty() {
+        return cost_of(g, p, c);
+    }
+    if x_free(g, p, c) {
+        return cost_of_alt(g, p, c, more, syms);
+    }
+    // (the pipeline adds its x to the printed generic part)
+    cost_of_with(g, p, c, more.min(i32::MAX as u32) as i32, &format!("{}{syms}", g.db.get(c).pips))
+}
 
 pub fn parse_cost(s: &str) -> (u32, String) {
     let digits: String = s.chars().take_while(|c| c.is_ascii_digit()).collect();

@@ -407,7 +407,10 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// Spite // Malice: Spite is held to counter a noncreature spell; Malice ({3}{B}) destroys a nonblack creature (no
 /// regeneration) when the creature is worth more than holding the counter
 fn malice(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "B", false) {
+    if !g.player(p).hand.contains(&c)
+        || !crate::engine::cast::castable(g, p, super::faces::face(g, "Malice"), "hand")
+        || !can_pay_spell(g, p, c, 3, "B", false)
+    {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = legal_targets(g, p, "destroy", "c", false, Some(c))

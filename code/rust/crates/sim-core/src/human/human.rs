@@ -463,6 +463,7 @@ pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
             // (a counterspell targets a spell: --- gycast P2c: not an ability or a trigger, which has a source card)
             ok && it.kind == StackKind::Spell
                 && it.card.is_some_and(|sc| stack::counter_ok(g, c, sc))
+                && stack::counter_aim_ok(g, q, c, it)
                 && (stack::counterable(g, it) || exile)
         })
         .collect()
@@ -1054,7 +1055,20 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         zone = "lib".into();
     }
     let mut ctx = Ctx::default();
-    let mut tgt_extra: (u32, String) = (0, String::new()); // the extra cost of the chosen target (paid with an alternative cost too)
+    // the price of this cast with `more` generic mana and `syms` of additional cost in its one total (CR 601.2f): the {X}
+    // or kicker a target asks, the {X} the person chooses, kickers. Nothing is ever added to a price already worked out
+    let from_gy = zone == "gy";
+    let price = move |g: &Game, more: u32, syms: &str| -> (u32, String) {
+        if cit || free {
+            let none = more == 0 && syms.is_empty();
+            return if none { (0, String::new()) } else { engine::mana::cost_of_alt(g, p, c, more, syms) };
+        }
+        match from_gy.then(|| legal::gy_mode_with(g, p, c, more, syms)).flatten() {
+            Some((_, gn, pips)) => (gn, pips),
+            None => legal::base_cost_with(g, p, c, more, syms),
+        }
+    };
+    let mut add: (u32, String) = (0, String::new()); // the additional cost chosen so far (paid with an alternative cost too)
     let mut gymode = None;
     let mut gyway: Option<engine::gycast::GyWay> = None; // --- gycast: the permission this graveyard cast uses
     if zone == "gy" {
@@ -1227,10 +1241,11 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         ctx.target = Some(pick!(choices::aura_cast_target(g, p, c, spec, true)?));
     }
+    // cast without paying its mana cost (Citadel, a free cast, Molecule Man's miracle {0}): X is 0 (CR 107.3b)
+    let x_locked = cit || free || crate::impls::partials::miracle_free(g, p, c);
     let aim = if asked.is_none() { choices::cast_aim(g, p, c, &mut ctx)? } else { None };
     if let Some(mut tgts) = aim {
-        if free {
-            // cast without paying its mana cost: X = 0 (CR 107.3b)
+        if x_locked {
             tgts.retain(|x| !matches!(x, Target::Perm(m) if !engine::removal::x_allows(g, c, 0, *m)));
         }
         // targets are chosen before the spell is paid for
@@ -1243,10 +1258,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let prompt = format!("{cname}: choose a target ({what})");
         let k = pick!(choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)?);
         let x = tgts[k];
-        let (eg, ep) = legal::target_extra_cost(g, p, c, x);
-        gn += eg;
-        pips.push_str(&ep);
-        tgt_extra = (eg, ep.clone());
+        add = legal::target_extra_cost(g, p, c, x);
+        if add != (0, String::new()) {
+            (gn, pips) = price(g, add.0, &add.1);
+        }
         if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips)
             && !(alt_ok && legal::spell_alt_label(g, p, c).is_some())
         {
@@ -1349,54 +1364,70 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             true
         };
         if use_alt {
-            if let Some(why) = mana::card_cost_problem(g, p, c, tgt_extra.0, &tgt_extra.1) {
+            if let Some(why) = mana::card_cost_problem(g, p, c, add.0, &add.1) {
                 return Ok(Some(format!("Can't cast {cname} on that target. {why}")));
             }
             if !pay_spell_alt(g, p, c)? {
                 return Ok(Some(format!("Can't pay {cname}'s alternative cost.")));
             }
-            (gn, pips) = tgt_extra.clone(); // a target's extra cost is still paid
+            (gn, pips) = add.clone(); // an additional cost is still paid
             snuff_alt = d.tags.has(Tag::Snuff);
         }
     }
-    // --- gycast: a graveyard permission's X is chosen first and the whole price at that X is paid at once (601.2b, 601.2f):
-    // the X mana is not split from the cost reductions (Emet-Selch's {2} comes off the total), and the way's cap on X applies
-    let mut gy_x: Option<u32> = None;
-    // Disembowel and the like: the X their target asks was paid with the cost, so it is not asked; Kozilek's Command,
+    // X and the kickers are chosen before anything is paid, and the whole price is paid at once (601.2b, 601.2f)
+    let tagged_x = d.tags.has(Tag::Tokx) || d.tags.has(Tag::Xtutor) || d.tags.has(Tag::Xdrain);
+    // a spell whose own asks choose X (Stargaze, Comet Storm) or Crackle with Power is not asked again
+    let spec_x = specs::spec(&d.name).is_some_and(|a| a.iter().any(|k| matches!(k, specs::Ask::X | specs::Ask::Comet)));
+    // (a split card's record counts no {X}: Shatterskull Smashing)
+    let smashing = crate::impls::vivi_lands::is_smashing(&d.name);
+    // Disembowel and the like: the X their target asks is in the price already, so it is not asked; Kozilek's Command,
     // whose other modes read X too, may still take more
     let aimed_x = ctx.target.filter(|&m| engine::removal::x_extra(g, p, c, m).is_some()).map(|_| ctx.x.max(0) as u32);
     let may_ask_x = aimed_x.is_none() || cname == "Kozilek's Command";
-    if let Some(w) = &gyway
+    let x_cap = gyway.as_ref().and_then(|w| w.x_cap).map_or(specs::X_MOST, |k| k.max(0) as u32);
+    let mut priced = specs::Price { at: &price, add: add.clone(), x_locked, x_cap };
+    if d.tags.has(Tag::Crackle) && !x_locked {
+        // {X}{X}{X}{R}{R}: 5X damage to each of up to X targets
+        let top = priced.most(g, p, c, 3, x_cap);
+        let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
+        let prompt = format!("{cname}: choose X (it costs {{X}}{{X}}{{X}} more; 5X damage to each of up to X targets)");
+        let k = choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0) as u32;
+        priced.add.0 += 3 * k;
+        ctx.x = k as i32;
+    }
+    specs::choose_post(g, p, c, &mut ctx, &mut priced)?;
+    // every {X} in the cost costs X ({X}{X}: 2X each)
+    let per = d.xcount.max(1);
+    let mut x_asked = None;
+    if x_locked && d.tags.has(Tag::Xtutor) {
+        g.last_x = 0;
+    }
+    if asked.is_none()
+        && !x_locked
         && may_ask_x
-        && d.xcount > 0
-        && !free
+        && (tagged_x || (d.xcount > 0 || smashing) && !d.tags.has(Tag::Crackle) && !spec_x)
     {
-        let per = d.xcount;
-        let cap = w.x_cap.map_or(64, |k| k.clamp(0, 64)) as u32;
-        let cost_at = |g: &Game, x: u32| {
-            let (xg, xp) = engine::gycast::price(g, p, c, x as i32);
-            (xg + tgt_extra.0, format!("{xp}{}", tgt_extra.1))
-        };
-        let mut top = 0;
-        while top < cap {
-            let (xg, xp) = cost_at(g, top + 1);
-            if mana::card_cost_problem(g, p, c, xg, &xp).is_some() {
-                break;
-            }
-            top += 1;
-        }
+        // Before 2026-11-07 only the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were
+        // cast with X = 0 in practice mode
+        let top = priced.most(g, p, c, per, x_cap);
         let x = if top > 0 {
+            // every number up to 24, then round ones and the whole pool (infinite mana)
             let xs = choices::amount_choices(top);
-            let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
-            let each = if per > 1 { format!(", {per} mana for each before reductions") } else { String::new() };
-            let prompt = format!("{cname}: choose X (the whole price is paid from your pool{each})");
+            let least = aimed_x.unwrap_or(0);
+            let labels: Vec<String> = xs.iter().map(|x| format!("X = {}", least + x)).collect();
+            let each = if per > 1 { format!(", {per} mana for each") } else { String::new() };
+            let prompt = format!("{cname}: choose X (paid from what is left in your pool{each})");
             xs[choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0)]
         } else {
             0
         };
-        (gn, pips) = cost_at(g, x);
-        gy_x = Some(x);
-        ctx.x = x as i32;
+        priced.add.0 += per * x;
+        ctx.x = (aimed_x.unwrap_or(0) + x) as i32;
+        x_asked = Some(x);
+    }
+    if priced.add != add {
+        add = priced.add;
+        (gn, pips) = price(g, add.0, &add.1);
     }
     let mut life = 0;
     // (Snuff Out for 4 life: K'rrik's {B} is not paid, so there is no Phyrexian choice, and no question after the
@@ -1451,6 +1482,11 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             return Ok(None); // cancelled
         }
     }
+    // a lock judges the half that was chosen (Invent, Tear), before anything is paid
+    let spell = crate::impls::faces::cast_as(g, c, &ctx);
+    if spell != c && engine::cast::forbidden(g, p, c, spell, &zone) {
+        return Ok(Some(format!("Something on the battlefield stops you casting {} right now.", card_name(g, spell))));
+    }
     // convoke: the chosen creatures are tapped with the payment, and untapped again if it fails
     let tap = asked.as_ref().map(|a| a.tap.clone()).unwrap_or_default();
     crate::impls::vivi_cards::set_tapped(g, &tap, true);
@@ -1478,65 +1514,20 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         g.player_mut(p).stat(intern("citadel_casts"), 1);
         crate::glog!(g, "  {me} casts {cname} from the top for {} life (Citadel)", d.cmc);
     }
-    if d.tags.has(Tag::Crackle) {
-        // {X}{X}{X}{R}{R}: X from what's left in the pool
-        let top = g.player(p).pool.total() / 3;
-        let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
-        let prompt = format!("{cname}: choose X (it costs {{X}}{{X}}{{X}} more; 5X damage to each of up to X targets)");
-        let k = choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0) as u32;
-        mana::pay_card_from_pool(g, p, c, 3 * k, "");
-        ctx.x = k as i32;
-    }
-    specs::choose_post(g, p, c, &mut ctx)?;
-    let tagged_x = d.tags.has(Tag::Tokx) || d.tags.has(Tag::Xtutor) || d.tags.has(Tag::Xdrain);
-    // a spell whose own asks choose X (Stargaze, Comet Storm) or Crackle with Power (above) is not asked again
-    let spec_x = specs::spec(&d.name).is_some_and(|a| a.iter().any(|k| matches!(k, specs::Ask::X | specs::Ask::Comet)));
-    // a card cast for Molecule Man's miracle {0} has X = 0 too (107.3b: the alternative cost has no X)
-    let miracle0 = crate::impls::partials::miracle_free(g, p, c);
-    if miracle0 && d.tags.has(Tag::Xtutor) {
-        g.last_x = 0;
-    }
-    // (a split card's record counts no {X}: Shatterskull Smashing)
-    let smashing = crate::impls::vivi_lands::is_smashing(&d.name);
-    if asked.is_none()
-        && !miracle0
-        && may_ask_x
-        && (tagged_x || (d.xcount > 0 || smashing) && !d.tags.has(Tag::Crackle) && !spec_x && !free)
-    {
-        // X: up to what's left in the pool. Every {X} in the cost costs X ({X}{X}: 2X each). Before 2026-11-07 only
-        // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
-        // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `free` is not asked.)
-        let per = d.xcount.max(1);
-        let top = g.player(p).pool.total() / per;
-        let x = if let Some(x) = gy_x {
-            x // (a graveyard permission's X was chosen and paid with the rest of the price, above)
-        } else if top > 0 {
-            // every number up to 24, then round ones and the whole pool (infinite mana)
-            let xs = choices::amount_choices(top);
-            let least = aimed_x.unwrap_or(0);
-            let labels: Vec<String> = xs.iter().map(|x| format!("X = {}", least + x)).collect();
-            let each = if per > 1 { format!(", {per} mana for each") } else { String::new() };
-            let prompt = format!("{cname}: choose X (paid from what is left in your pool{each})");
-            xs[choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0)]
-        } else {
-            0
-        };
-        let x_paid = if gy_x.is_some() { 0 } else { per * x }; // (already in `gn` for a graveyard permission)
-        mana::pay_card_from_pool(g, p, c, x_paid, "");
-        ctx.x = (aimed_x.unwrap_or(0) + x) as i32;
+    if let Some(x) = x_asked {
         if d.tags.has(Tag::Xtutor) {
             g.last_x = (per * x) as i32; // Walking Ballista reads the X mana paid (`karn_engines::enters_with`)
         }
         if !tagged_x {
             // the mana spent on it, which an enters effect reads (Chalice of the Void; Hangarback Walker reads `Enter::x`
             // instead); the pool payment keeps no such record
-            g.mana_spent = gn + pips.chars().count() as u32 + x_paid;
+            g.mana_spent = gn + pips.chars().count() as u32;
         }
         if smashing {
             crate::impls::vivi_lands::smash_pick(g, p, ctx.x, &mut ctx)?;
         }
         if &*d.name == "Mockingbird" {
-            mockingbird_pick(g, p, gn + pips.chars().count() as u32 + x_paid, &mut ctx)?;
+            mockingbird_pick(g, p, gn + pips.chars().count() as u32, &mut ctx)?;
         }
     }
     specs::pay_costs(g, p, c, &spec_costs)?;

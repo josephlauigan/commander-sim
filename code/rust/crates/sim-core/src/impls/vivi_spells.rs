@@ -281,8 +281,11 @@ fn ask_shoal(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> 
             x = g.db.get(cands[k]).cmc;
             pay = Pay { gn: tax, pips: String::new(), pitch: Some(cands[k]), ..Pay::default() };
         } else {
+            // what X adds to the price once every reduction and Trinisphere's minimum have their say (601.2f)
+            let at = |g: &Game, x: u32| crate::engine::mana::cost_of_x(g, p, c, x as i32).0;
+            let more = |g: &Game, x: u32| at(g, x).saturating_sub(at(g, 0));
             let mut top = 0;
-            while top < 40 && mana::card_cost_problem(g, p, c, pay.gn + top + 1, &pay.pips).is_none() {
+            while top < 40 && mana::card_cost_problem(g, p, c, pay.gn + more(g, top + 1), &pay.pips).is_none() {
                 top += 1;
             }
             let xs: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
@@ -291,7 +294,7 @@ fn ask_shoal(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> 
                 return Ok(Asked::Backed);
             };
             x = k as u32;
-            pay.gn += x;
+            pay.gn += more(g, x);
         }
     }
     let Some(t) = pick_creature(g, p, &format!("{SHOAL}: which creature gets +{x}/+0?"), &targets)? else {
@@ -335,7 +338,10 @@ fn shoal_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: PlayerI
             exile_from_hand(h, p, y, SHOAL);
             Ok(true)
         }
-        None => pay_spell(h, p, c, tax + need as u32, "RR", false),
+        None => {
+            let (gn, pips) = crate::engine::mana::cost_of_x(h, p, c, need); // {X}{R}{R}: X is in the total (601.2f)
+            pay_spell(h, p, c, gn, &pips, false)
+        }
     })?;
     Ok(())
 }
