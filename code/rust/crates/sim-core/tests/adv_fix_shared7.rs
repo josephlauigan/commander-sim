@@ -169,7 +169,6 @@ fn artist_board(keys: &[&str]) -> Game {
 
 /// Massacre Wurm: four creatures die at once, so the Artist among them sees all four (Q: -2 and +1 for each)
 #[test]
-#[ignore = "advs7: Massacre Wurm shrinks and kills one creature at a time, open"]
 fn massacre_wurms_victims_die_together() {
     let mut g = artist_board(&["lurrus", EDGAR]);
     comes(&mut g, P, "Massacre Wurm");
@@ -222,7 +221,6 @@ fn undying_creatures_of_a_batch_come_back_once() {
 
 /// a person reads why a creature died
 #[test]
-#[ignore = "advs7: a death from damage_creatures writes no log line, open"]
 fn a_creature_killed_by_a_batch_is_in_the_log() {
     let mut g = seats(&["zirda", KR]);
     let b = perm(&mut g, Q, "Llanowar Elves");
@@ -235,7 +233,6 @@ fn a_creature_killed_by_a_batch_is_in_the_log() {
 
 /// CR 702.12b: damage dealt to an indestructible creature is still marked
 #[test]
-#[ignore = "advs7: removal damage to an indestructible creature is not marked, open"]
 fn an_indestructible_creature_keeps_the_damage() {
     let mut g = seats(&["zirda", KR]);
     let b = body(&mut g, Q, 1, 4);
@@ -247,7 +244,6 @@ fn an_indestructible_creature_keeps_the_damage() {
 
 /// the damage dealt is what lifelink and "dealt damage this way" read, dead or not
 #[test]
-#[ignore = "advs7: removal_damage reports 0 for damage a creature survives, open"]
 fn removal_damage_reports_what_a_survivor_took() {
     let mut g = seats(&["zirda", KR]);
     let b = body(&mut g, Q, 1, 4);
@@ -257,7 +253,6 @@ fn removal_damage_reports_what_a_survivor_took() {
 
 /// CR 702.16e: all damage from a red source is prevented
 #[test]
-#[ignore = "advs7: removal_damage kills a creature with protection from the source, open"]
 fn prevented_removal_damage_marks_and_kills_nothing() {
     let mut g = seats(&["zirda", KR]);
     let s = body(&mut g, P, 1, 1);
@@ -272,7 +267,6 @@ fn prevented_removal_damage_marks_and_kills_nothing() {
 
 /// CR 120.3d: damage from a source with infect is -1/-1 counters, not marked damage
 #[test]
-#[ignore = "advs7: damage_creatures ignores infect and wither, open"]
 fn infect_damage_is_counters() {
     let mut g = seats(&["zirda", KR]);
     let s = body(&mut g, P, 1, 1);
@@ -283,7 +277,6 @@ fn infect_damage_is_counters() {
 }
 
 #[test]
-#[ignore = "advs7: damage_creatures reads printed deathtouch only, open"]
 fn granted_deathtouch_kills_outside_combat() {
     let mut g = seats(&["zirda", KR]);
     let s = body(&mut g, P, 1, 1);
@@ -488,7 +481,6 @@ fn a_land_kept_out_does_not_swallow_the_next_landfall() {
 /// CR 701.23, 603.3: an ability's search ends with its shuffle before the landfall trigger draws, so the card known to be on
 /// top is not what Tatyova draws (1 in 40)
 #[test]
-#[ignore = "advs7: a land found by an ability gives its landfall before the shuffle, open"]
 fn an_abilitys_search_is_shuffled_before_landfall() {
     let mut known = 0;
     for seed in 0..20 {
@@ -556,7 +548,6 @@ fn the_agent_takes_what_the_ai_finds() {
 }
 
 #[test]
-#[ignore = "advs7: a person's searches ignore Opposition Agent, open"]
 fn the_agent_takes_what_a_person_finds() {
     let wrong: Vec<_> =
         SEARCHES.iter().map(|&n| (n, searched_under_agent(n, true))).filter(|x| x.1.0 > 0 || x.1.1 == 0).collect();
@@ -564,14 +555,12 @@ fn the_agent_takes_what_a_person_finds() {
 }
 
 #[test]
-#[ignore = "advs7: Farseek ignores Opposition Agent, open"]
 fn the_agent_takes_farseeks_land() {
     assert_eq!(searched_under_agent("Farseek", false), (0, 1));
 }
 
 /// CR 701.23d: "a card" names no quality, so a person must find one
 #[test]
-#[ignore = "advs7: a person may fail to find with Entomb, open"]
 fn entomb_must_find_a_card() {
     let mut g = seats(&[KR, KRENKO]);
     let asked = person(&mut g, P, None, &["Sol Ring"], true);
@@ -586,7 +575,6 @@ fn entomb_must_find_a_card() {
 
 /// a life total that can't change makes a player a legal target, not a player the burn finishes
 #[test]
-#[ignore = "advs7: Breya and Disintegrate count a player whose life can't change as dead, open"]
 fn burn_is_not_aimed_to_kill_a_locked_player() {
     let offered = |locked: bool, name: &str| {
         let mut g = seats(&["kefka", KR, KRENKO]);
@@ -619,7 +607,6 @@ fn burn_is_not_aimed_to_kill_a_locked_player() {
 /// Bojuka Bog targets a player: with protection from everything (Teferi's Protection, The One Ring) that player keeps
 /// the graveyard, the other opponent is the target
 #[test]
-#[ignore = "advs7: Bojuka Bog exiles the graveyard of a player it can't target, open"]
 fn bojuka_bog_does_not_target_a_protected_player() {
     let bogged = |seated: bool, protected: bool| {
         let mut g = seats(&["lurrus", KR, KRENKO]);
@@ -630,7 +617,7 @@ fn bojuka_bog_does_not_target_a_protected_player() {
         }
         g.player_mut(Q).ring_prot = protected;
         if seated {
-            person(&mut g, P, None, &["Kraum"], true);
+            person(&mut g, P, None, &["cards)"], true); // the first graveyard offered
         }
         let c = card(&g, "Bojuka Bog");
         turn::play_land_card(&mut g, P, c, "plays").unwrap();
