@@ -1744,7 +1744,8 @@ fn line_reach(g: &Game, p: PlayerId, cmb: &Combo) -> Vec<PlayerId> {
 /// that could take someone out
 pub(crate) fn combo_threats(g: &Game, p: PlayerId, c: CardId, x: Option<i32>) -> Vec<(f64, Vec<PlayerId>)> {
     let name = name_of(g, c);
-    if !is_piece_name(name) {
+    // (in a planner's copy only the planner's player acts: nobody answers its spells, so nobody rates them)
+    if g.in_search || !is_piece_name(name) {
         return vec![];
     }
     (0..all().len()).filter_map(|i| line_threat(g, p, c, x, i)).collect()
