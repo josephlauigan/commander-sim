@@ -1058,7 +1058,11 @@ fn conqueror_and_blight_priest_do_not_stop() {
     perm(&mut g, P, "Bloodthirsty Conqueror");
     perm(&mut g, P, "Marauding Blight-Priest");
     sim_core::engine::life::gain(&mut g, P, 1).unwrap();
-    assert!(g.over || !g.player(Q).alive || g.player(Q).life <= 0, "Q still has {} life", g.player(Q).life);
+    assert!(
+        g.over || !g.player(Q).alive || g.player(Q).life <= 0,
+        "Bloodthirsty Conqueror and Marauding Blight-Priest: Q still has {} life",
+        g.player(Q).life
+    );
 }
 
 // ================================================================== Elesh Norn

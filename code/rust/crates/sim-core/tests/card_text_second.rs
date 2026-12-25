@@ -436,6 +436,7 @@ fn a_persons_brilliant_restoration_returns_artifacts_and_enchantments() {
 #[test]
 #[ignore = "card-text: a person casting Dismember or Gut Shot can't pay a Phyrexian symbol with life, open"]
 fn a_person_can_pay_life_for_a_targeted_phyrexian_spell() {
+    let mut refused = vec![];
     for (name, clause) in [
         ("Dismember", "({B/P} can be paid with either {B} or 2 life.)"),
         ("Gut Shot", "({R/P} can be paid with either {R} or 2 life.)"),
@@ -446,8 +447,11 @@ fn a_person_can_pay_life_for_a_targeted_phyrexian_spell() {
         perm(&mut g, Q, "Llanowar Elves");
         hand(&mut g, P, &[name]);
         pool(&mut g, P, "C");
-        assert_eq!(human::apply(&mut g, P, &serde_json::json!({"do":"cast","card":0})).unwrap(), None, "{name}");
+        if let Some(why) = human::apply(&mut g, P, &serde_json::json!({"do":"cast","card":0})).unwrap() {
+            refused.push(format!("{name}: {why}"));
+        }
     }
+    assert!(refused.is_empty(), "a person is refused: {refused:?}");
 }
 
 #[test]
