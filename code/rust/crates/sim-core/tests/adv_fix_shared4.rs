@@ -348,7 +348,9 @@ fn a_regular_attacker_whose_planeswalker_died_to_first_strike_deals_nothing() {
     give(&mut g, a, "first strike");
     assert_eq!(combat::walker_attacks(&g, P, &[a, b], Q, &[]).len(), 2, "control: both attack Karn");
     g.perm_mut(a).eot_pt = (3, 0); // pumped after the declaration: it kills Karn alone
-    assert_eq!(combat::walker_attacks(&g, P, &[a, b], Q, &[]).len(), 2, "control: still both");
+    assert_eq!(combat::walker_attacks(&g, P, &[a, b], Q, &[]), vec![(a, w)], "the AI keeps the other off Karn");
+    attacks_as(&mut g, &[]); // so a person declares both at Karn
+    g.human_walker_atk = vec![(a, w), (b, w)];
     fight(&mut g, &[a, b], &[]);
     assert_eq!(g.player(Q).life, 40);
 }

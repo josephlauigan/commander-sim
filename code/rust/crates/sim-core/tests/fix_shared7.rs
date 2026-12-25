@@ -208,15 +208,14 @@ fn a_fetched_land_asks_its_own_condition() {
         ("Canopy Vista", 2, false),
         ("Prairie Stream", 0, true),
         ("Prairie Stream", 2, false),
+        // (tagged as a fetch for the AI's choice of land drop, and printed "enters tapped")
+        ("Myriad Landscape", 2, true),
+        ("Terramorphic Expanse", 0, false),
     ] {
         let mut g = seats(&[KR, KRENKO]);
         lands(&mut g, P, "Swamp", basics, false);
         let found = card(&g, name);
-        g.player_mut(P).library = vec![found];
-        let c = hand(&mut g, P, &["Flooded Strand"])[0];
-        turn::play_land_card(&mut g, P, c, "hand").unwrap();
-        settle(&mut g);
-        let l = g.player(P).lands.iter().copied().find(|&l| g.perm(l).card() == found).expect("fetched");
+        let l = turn::put_land(&mut g, P, found, false).unwrap();
         assert_eq!(g.perm(l).tapped, tapped, "{name} with {basics} basics: {:?}", g.log);
     }
 }

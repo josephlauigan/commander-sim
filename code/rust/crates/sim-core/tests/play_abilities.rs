@@ -51,7 +51,9 @@ fn burn_can_target_players() {
     let tg = legal::spell_targets(&g, P0, bolt).unwrap();
     assert!(tg.contains(&Target::Player(P1)));
     assert!(tg.contains(&Target::Player(P0)));
-    g.player_mut(P1).life_locked = true; // Teferi's Protection
+    g.player_mut(P1).life_locked = true; // a life total that can't change is no protection from being targeted
+    assert!(legal::spell_targets(&g, P0, bolt).unwrap().contains(&Target::Player(P1)));
+    sim_core::engine::zones::teferis_protection(&mut g, P1); // protection from everything is
     assert!(!legal::spell_targets(&g, P0, bolt).unwrap().contains(&Target::Player(P1)));
 }
 

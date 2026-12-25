@@ -200,7 +200,12 @@ pub fn card_legal(g: &Game, owner: PlayerId, c: CardId) -> bool {
 /// the opponents `p`'s spell or ability may target: where the AI picks the player of a drain, a ping or any other
 /// "target opponent" or "target player"
 pub fn target_opps(g: &Game, p: PlayerId) -> Vec<PlayerId> {
-    g.opps(p).filter(|&q| player_legal(g, p, q, &|_, _| true)).collect()
+    let mut out: Vec<PlayerId> = g.opps(p).filter(|&q| player_legal(g, p, q, &|_, _| true)).collect();
+    // one whose life can't change may be targeted, and the AI picks it only where there is no other
+    if out.iter().any(|&q| !g.player(q).life_locked) {
+        out.retain(|&q| !g.player(q).life_locked);
+    }
+    out
 }
 
 // ------------------------------------------------------------------ the spec

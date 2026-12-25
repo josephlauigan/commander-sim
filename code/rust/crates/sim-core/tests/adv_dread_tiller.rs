@@ -572,7 +572,10 @@ fn a_fetchland_from_the_hand_cracks_at_once() {
     let names = land_names(&g, P0);
     assert_eq!(names.len(), 1, "{names:?}");
     assert_ne!(names[0], "Wooded Foothills", "the fetch was cracked: {names:?}");
-    assert_eq!(g.player(P0).life, life - 1);
+    // the fetch's 1 life, and 2 for the shock land it finds: the AI pays to have it untapped (CR 614.1c)
+    let l = g.player(P0).lands[0];
+    assert!(!g.perm(l).tapped, "{names:?}");
+    assert_eq!(g.player(P0).life, life - 1 - 2);
     assert!(g.player(P0).gy.contains(&card(&g, "Wooded Foothills")));
 }
 

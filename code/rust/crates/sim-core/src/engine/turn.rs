@@ -69,6 +69,13 @@ pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
         // the AI cracks it at once, so it counts as tapped; a person keeps it untapped to activate it (`human::fetch`)
         return !(crate::human::is_human(g, p) && crate::human::fetch::person_fetch(&d.name));
     }
+    printed_tapped(g, p, cd)
+}
+
+/// the card's own condition, and what makes it enter tapped or untapped whatever it is
+fn printed_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
+    let d = g.db.get(cd);
+    let t = &d.tags;
     if crate::impls::t12_windgrace::lands_enter_untapped(g, p) {
         return false; // --- Tiers 1/2 (windgrace): Spelunking
     }
@@ -89,8 +96,8 @@ pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
 }
 
 /// Does land c enter tapped for p as it comes in now? Its own condition applies however it enters (CR 614.1c), and a
-/// shock land's controller chooses now whether to pay, and pays here. (A fetch land has no such condition: the AI's
-/// "counts as tapped" is for choosing a land drop only.)
+/// shock land's controller chooses now whether to pay, and pays here. (For a fetch land the AI's "counts as tapped" is
+/// for choosing a land drop only: what is printed decides, as for Myriad Landscape.)
 pub fn entering_tapped(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if let Some(n) = shock_cost(g, p, c) {
         let pay = if crate::human::is_human(g, p) {
@@ -107,7 +114,7 @@ pub fn entering_tapped(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         }
         return Ok(!pay);
     }
-    Ok(!g.db.get(c).tag(Tag::F) && land_enters_tapped(g, p, c))
+    Ok(!crate::engine::mana::moon_card(g, c) && printed_tapped(g, p, c))
 }
 
 /// An effect puts land card c (already out of its zone) onto the battlefield under p's control, `tapped` if the effect

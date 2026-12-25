@@ -249,6 +249,7 @@ pub fn damage_creatures(g: &mut Game, actor: PlayerId, src: Option<PermId>, hits
     crate::engine::removal::batch_end(g, batch);
     r?;
     check_state(g)?;
+    flush_waiting(g)?;
     Ok(dealt.iter().fold(0, |t, x| t.saturating_add(x.1)))
 }
 
@@ -280,7 +281,16 @@ pub fn shrink_creatures(g: &mut Game, hits: &[(PermId, i32)], counters: bool) ->
     g.resolving -= 1;
     crate::engine::removal::batch_end(g, batch);
     r?;
-    check_state(g)
+    check_state(g)?;
+    flush_waiting(g)
+}
+
+/// what the deaths of a batch triggered resolves now, unless something is still resolving
+fn flush_waiting(g: &mut Game) -> Res {
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
 }
 
 /// does the permanent `src` have lifelink now (printed, granted until end of turn or by a static such as Sorin's)?
