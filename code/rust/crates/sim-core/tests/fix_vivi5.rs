@@ -1684,3 +1684,17 @@ fn a_margin_of_play_is_kept_only_while_there_is_a_draw_to_keep_cards_for() {
         assert!(guards::may_draw_keeping(&g, P, 1, 8), "{with:?}: a person decides");
     }
 }
+
+/// the board is past the search's limit: the next draw step's card is still kept
+#[test]
+fn a_large_board_does_not_make_the_ai_forget_its_next_draw() {
+    let mut g = base("cloud");
+    let limit = g.settings.search.board_limit;
+    token(&mut g, Q, 1);
+    for _ in 0..=limit {
+        token(&mut g, P, 1);
+    }
+    g.board_cap = Some(limit);
+    g.player_mut(P).library.truncate(5);
+    assert_eq!(guards::library_reserve(&g, P), 1);
+}

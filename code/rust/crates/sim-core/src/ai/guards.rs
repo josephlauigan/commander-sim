@@ -751,10 +751,12 @@ fn next_draws(g: &Game, p: PlayerId) -> usize {
     h.player_mut(p).library = vec![filler; FILL];
     (h.step, h.active) = (Step::End, g.opps(p).last());
     h.work_cap = h.work + h.settings.search.playout_work;
-    h.board_cap = Some(h.settings.search.board_limit);
-    // (an error is a spent budget or a game that ended: what was drawn until then is read)
-    let _ = crate::engine::turn::step_start(&mut h, p);
-    FILL.saturating_sub(h.player(p).library.len())
+    // (no cap on the board: one turn's start is played however large it is)
+    h.board_cap = None;
+    let played = crate::engine::turn::step_start(&mut h, p);
+    let taken = FILL.saturating_sub(h.player(p).library.len());
+    // (an error is a spent budget or a game that ended: the draw step's card is kept even if the trial stopped short)
+    if played.is_err() { taken.max(1) } else { taken }
 }
 
 /// the library size from which no single play draws it out
