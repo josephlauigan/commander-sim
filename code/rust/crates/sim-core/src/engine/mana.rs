@@ -2897,18 +2897,21 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
     if made <= total {
         return (plan, after);
     }
+    // (a land and the Aura on it are one tap: either may be left with nothing while the other pays)
+    let one_tap = |i: usize, j: usize| tapped_by(g, &u[i]).is_some_and(|x| tapped_by(g, &u[j]) == Some(x));
     // the life the taps of sources i and j take, where each can pay what is asked of it
     let price = |used: &[u32], col: &[String], i: usize, j: usize| -> Option<Price> {
         let now = as_planned(u, col);
+        let held = |k: usize| (0..u.len()).any(|m| m != k && used[m] > 0 && one_tap(k, m));
         let one = |k: usize| match used[k] {
+            // (a land tapped for its Aura's mana alone costs what its tap does)
+            0 if matches!(u[k].src, Source::Land(_) | Source::RestrLand(_)) && held(k) => Some(tap_price(g, &now[k])),
             0 => Some(Price::default()),
             n => cheapest(g, &now[k], n, &real_pips(&col[k])).map(|x| x.0),
         };
         Some(one(i)? + one(j)?)
     };
     let movable = |i: usize| !matches!(u[i].src, Source::Pool(_)) && u[i].shape != Shape::Convoke;
-    // (a land and the Aura on it are one tap: either may be left with nothing while the other pays)
-    let one_tap = |i: usize, j: usize| tapped_by(g, &u[i]).is_some_and(|x| tapped_by(g, &u[j]) == Some(x));
     'better: loop {
         for i in (0..u.len()).filter(|&i| tapped(&plan, i) && movable(i)) {
             for j in (0..u.len()).filter(|&j| j != i && (tapped(&plan, j) || one_tap(i, j)) && movable(j)) {
