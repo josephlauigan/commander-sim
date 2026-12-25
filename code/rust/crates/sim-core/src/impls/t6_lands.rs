@@ -49,7 +49,7 @@ fn confluence_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
 }
 
 fn confluence_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    (confluence_always_free(g, p) || (g.player(p).life > 1 && !g.player(p).life_locked)) as u32
+    (confluence_always_free(g, p) || (pays_one_life(g, p) && !g.player(p).life_locked)) as u32
 }
 
 /// p has a free "{T}: add one mana of any colour" on its lands whatever is being paid, so a tap of Mana Confluence
@@ -560,7 +560,14 @@ fn vault_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// the AI keeps its own two best creatures and does it when that kills at least 8 more worth of opposing creatures
 /// than it loses, after the artifact)
 fn mount_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    (g.player(p).life > 1) as u32
+    u32::from(pays_one_life(g, p))
+}
+
+/// may p pay 1 life for a land's mana: with more than 1 left, or (an AI seat, `lands::last_life`) with the last one where
+/// that cannot lose it the game
+fn pays_one_life(g: &Game, p: PlayerId) -> bool {
+    let life = g.player(p).life;
+    life > 1 || life == 1 && !crate::human::is_human(g, p) && !crate::impls::lands::last_life(g, p, 1)
 }
 
 fn mount_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {

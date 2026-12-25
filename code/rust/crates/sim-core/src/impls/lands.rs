@@ -630,7 +630,11 @@ fn war_room(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec
 pub(crate) fn war_room_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let l = PermId(arg as u32);
     let n = g.player(p).ident.count() as i32;
-    if !has_land(g, p, l) || g.perm(l).tapped || !pay_without(g, p, l, 3, "")? {
+    // (life can't be paid beyond what there is, CR 119.4)
+    if !has_land(g, p, l) || g.perm(l).tapped || !crate::engine::mana::can_pay_life(g, p, n) {
+        return Ok(false);
+    }
+    if !pay_without(g, p, l, 3, "")? {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
@@ -1140,7 +1144,7 @@ pub fn dakmor_dredge(g: &mut Game, p: PlayerId) -> Res<bool> {
     let pl = g.player(p);
     // (dredging mills two: it needs two cards; the margin of play is kept only where an empty library loses)
     let short = pl.library.len() < 2 || pl.library.len() < 25 && crate::ai::guards::library_reserve(g, p) > 0;
-    if short || pl.hand.iter().filter(|&&x| g.db.get(x).land).count() >= 1 {
+    if short || g.sizing || pl.hand.iter().filter(|&&x| g.db.get(x).land).count() >= 1 {
         return Ok(false);
     }
     mill(g, p, 2)?;
@@ -1216,7 +1220,7 @@ fn pay_one_for_two(g: &Game, p: PlayerId, l: PermId) -> u32 {
 /// `pain` tag's). Without an artifact it makes colourless only
 fn spire_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
     let art = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)));
-    if art { g.player(p).ident } else { Colors::NONE }
+    if art && !last_life(g, p, 1) { g.player(p).ident } else { Colors::NONE }
 }
 
 /// **Exotic Orchard**: {T}: one mana of any colour that a land an opponent controls could produce. Opponents'
@@ -1251,7 +1255,39 @@ fn hall_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
     lose_life(g, p, 3, Some(p), "other", None)
 }
 
+/// would `n` more life, paid or dealt, be all AI seat p has left, with nothing that keeps it in the game? A land is not
+/// tapped for mana or cracked for that. A person decides for themselves; on the turn p tries to win the payment may be
+/// the win
+pub(crate) fn last_life(g: &Game, p: PlayerId, n: i32) -> bool {
+    let pl = g.player(p);
+    !crate::human::is_human(g, p)
+        && !pl.life_locked
+        && pl.life <= n
+        && g.t6_going != Some(p)
+        && !crate::impls::t0_giada::cant_lose(g, p)
+}
+
+/// a pain land (tag `pain`: {C}, or a colour and 1 damage): colourless alone at the last life
+fn pain_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
+    if last_life(g, p, 1) { Colors::NONE } else { crate::engine::turn::tag_cols(g, p, g.perm(l).card()) }
+}
+
+/// a land that is tapped for 1 life or 1 damage whatever it makes (City of Brass, the horizon lands): no mana at the
+/// last life
+fn last_life_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
+    u32::from(!last_life(g, p, 1))
+}
+
 pub fn register_audit2(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    let pain: Vec<String> = db.iter().filter(|d| d.land && d.tag(Tag::Pain)).map(|d| d.name.to_string()).collect();
+    for name in pain {
+        r.card(db, &name)?.land_cols = Some(pain_cols);
+    }
+    for name in
+        ["City of Brass", "Horizon Canopy", "Silent Clearing", "Sunbaked Canyon", "Waterlogged Grove", "Fiery Islet"]
+    {
+        r.card(db, name)?.dyn_mana_land = Some(last_life_mana);
+    }
     for name in ["Sungrass Prairie", "Ferrous Lake"] {
         r.card(db, name)?.dyn_mana_land = Some(pay_one_for_two);
     }
