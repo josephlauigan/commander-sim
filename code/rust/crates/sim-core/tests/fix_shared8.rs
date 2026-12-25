@@ -552,3 +552,63 @@ fn the_copied_kinnan_line_counts_the_copy_and_godo() {
     assert!(ready(false), "control");
     assert!(!ready(true));
 }
+
+// ------------------------------------------------------------------ lands put in
+
+/// p with Tatyova (a life and a card for each landfall), lands to cast anything, and `top` on the library
+fn tatyova(top: &[&str]) -> Game {
+    let mut g = seats(&["tatyova-simic-landfall", KR]);
+    perm(&mut g, P, "Tatyova, Benthic Druid");
+    let mut lib: Vec<CardId> = (0..20).map(|_| take(&mut g, P, "Island")).collect();
+    lib.extend(top.iter().map(|n| take(&mut g, P, n)));
+    g.player_mut(P).library = lib;
+    settle(&mut g);
+    g
+}
+
+fn resolve(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) {
+    for col in ['W', 'U', 'B', 'R', 'G'] {
+        g.player_mut(p).pool.add(col, 6);
+    }
+    let c = hand(g, p, &[name]);
+    cast::cast_card(g, p, *c.last().unwrap(), "hand", ctx).unwrap();
+    settle(g);
+}
+
+#[test]
+fn lands_put_in_at_once_are_a_landfall_each() {
+    for (name, ctx) in [
+        ("Genesis Wave", Ctx { x: 3, ..Ctx::default() }),
+        ("Splendid Reclamation", Ctx::default()),
+    ] {
+        let mut g = tatyova(&["Forest", "Swamp", "Mountain"]);
+        if name == "Splendid Reclamation" {
+            let lands: Vec<CardId> = ["Forest", "Swamp", "Mountain"].iter().map(|n| take(&mut g, P, n)).collect();
+            g.player_mut(P).gy = lands;
+        }
+        let life = g.player(P).life;
+        resolve(&mut g, P, name, ctx);
+        assert_eq!((g.player(P).lands.len(), g.player(P).life - life), (3, 3), "{name}: {:?}", g.log);
+    }
+}
+
+#[test]
+fn a_land_that_is_transformed_has_not_entered() {
+    let mut g = tatyova(&[]);
+    let elf = perm(&mut g, Q, "Llanowar Elves");
+    sim_core::impls::rules::transform_away(&mut g, elf, sim_core::sym::intern("forest")).unwrap();
+    let life = g.player(Q).life;
+    zones::lands_entered(&mut g, Q).map(|x| assert!(x.is_empty(), "the transform entered")).unwrap();
+    assert_eq!(g.player(Q).life, life);
+}
+
+#[test]
+fn a_put_in_land_enters_by_its_own_rule() {
+    let mut g = tatyova(&["Temple Garden"]);
+    g.player_mut(P).life = 8;
+    let c = g.player_mut(P).library.pop().unwrap();
+    let l = turn::land_put_in(&mut g, P, c, Default::default()).unwrap();
+    settle(&mut g);
+    assert!(g.perm(l).tapped, "a shock land at 8 life is not paid for");
+    assert_eq!(g.player(P).life, 9, "and it is a landfall: {:?}", g.log);
+}

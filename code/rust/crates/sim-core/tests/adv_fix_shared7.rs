@@ -440,7 +440,6 @@ fn ramp_spells_give_a_landfall_a_land() {
 }
 
 #[test]
-#[ignore = "advs7: Farseek's land gives no landfall, open"]
 fn farseeks_land_is_a_landfall() {
     let mut g = tatyova();
     let life = g.player(P).life;
@@ -450,7 +449,6 @@ fn farseeks_land_is_a_landfall() {
 
 /// Chaos Warp reveals a land and puts it onto the battlefield
 #[test]
-#[ignore = "advs7: the land Chaos Warp puts in gives no landfall, open"]
 fn chaos_warps_land_is_a_landfall() {
     let mut g = tatyova();
     let ring = perm(&mut g, P, "Sol Ring");
