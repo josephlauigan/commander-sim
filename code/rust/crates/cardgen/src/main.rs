@@ -73,6 +73,12 @@ const USAGE: &str = "usage:
                                                 any position, --view roleless|new through the complete lists;
                                                 --budget-tokens defaults to 42000 (estimated as bytes/4);
                                                 --stdout also prints the text
+  cardgen census --deck KEY [--swap \"Out=>In\" ...] [--seen N] [--json] [--data-dir DIR]
+                                                what a deck is made of: roles and role families with the odds of
+                                                seeing one among N cards (default 12), curve, types, mana sources and
+                                                pips, limits; with --swap (repeatable, one package) before, after and
+                                                change, the slot rule per pair, ownership and engine status of the
+                                                incoming cards. Counts and flags, no verdict; read-only
   cardgen ownership --check [--file PATH] [--data-dir DIR] [--json] [--strict]
                                                 validate data/ownership.toml (JD's record of which cards of his
                                                 decks he has, plays as a proxy or is missing) against the deck
@@ -142,6 +148,7 @@ fn run(args: &[String]) -> Result<(), String> {
         "map" => map(&project, &args),
         "digest" => digest(&project, &args),
         "weekly-report" => weekly_report(&project, &args),
+        "census" => print_text(&cardgen::census::command(&project, &args)?),
         "ownership" => {
             let (out, ok) = cardgen::ownership::command(&project, &args)?;
             print_text(&out)?;

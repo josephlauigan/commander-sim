@@ -7,6 +7,7 @@ pub mod autotag;
 pub mod bulk;
 pub mod cardinfo;
 pub mod cd;
+pub mod census;
 pub mod data;
 pub mod decks;
 pub mod digest;

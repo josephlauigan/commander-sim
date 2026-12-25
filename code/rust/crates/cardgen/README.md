@@ -490,6 +490,46 @@ deck change that leaves `data/ownership.toml` behind fails `cargo test`.
 Invalid reference data stops the command with an error (exit 1, no report): a deck of `mine` whose `cards` is missing
 or not a list, or has an entry that is not a string, is never read as an empty or shorter list.
 
+## Census (`cardgen census`)
+
+What a deck of `data/decks.json` is made of, and what a package of swaps changes. Read-only: it needs `oracle.json` and
+a current `roles.json` (an error names `bulk-sync` or `roles --rules`; it never runs them), and it writes nothing.
+
+```
+cardgen census --deck KEY [--swap "Out=>In" ...] [--seen N] [--json] [--data-dir DIR]
+```
+
+`--swap` is repeatable and every pair is applied together, as one package; each number is then shown before, after and
+as a change. Names fold like `find --name` (case, accents, apostrophes, face names). `--json` has the same data: without
+`--swap` under `census`, with it under `before`, `after` and `change` (a list of names becomes `added` and `removed`).
+
+The report, in order:
+
+1. **Header**: commanders, identity, tiers, catalog date, role table (rules-only or merged).
+2. **Roles**: per role family of the slot rule (mana, answer, cards, find, graveyard, drain) and per role, the count,
+   the odds of seeing at least one among `--seen` cards (default 12, about turn 5) and the names. A card counts once per
+   family. `ramp`, `fixing` and the mana family are counted apart for lands and nonlands. `?` marks unreviewed role
+   tags. **Tutors** that could find one of the cards are a separate number, never added in: the search is read from the
+   tutor's Oracle text (card type, subtype, supertype, colour, mana value, name), and a limit that cannot be read is
+   listed apart. Land searches without the `tutor` role are not tutors here.
+3. **Curve and types** of the library. A card with two types counts in both.
+4. **Mana**: lands, basics, nonland ramp, sources of each colour (lands, nonlands, and lands on another face, apart) and
+   the coloured pips of the nonland cards. A source is what the catalog's `produced_mana` says (every colour for "any
+   color" cards, and also Treasure makers, filters and restricted mana); a fetchland gives the colours of the lands of
+   the library it can find. Effects that change other lands and nonland land searches are not counted.
+5. **Limits**: deck size, cards not Commander-legal (noting those `data/my_decks.toml` allows), cards outside the
+   identity, Game Changers. No Game Changer rule is recorded for your own decks; a pool deck shows its tier's.
+6. **Swaps** (with `--swap`): one line per pair, `slot swap` or `package` by Slot rule v2 with the failing condition.
+   A heuristic over role tags.
+7. **Ownership** (with `--swap`): the status of each card out, and which of your other decks hold each card in.
+8. **Engine status** (with `--swap`) of the incoming cards, last: not a reason for or against a card.
+
+Commanders are not in the library: they are named apart and are in no odds, curve, type, mana or pip count (the limits
+do read them). Cards are read by their front face; a split card counts the mana value of its first half.
+
+It does not judge a card, recommend a swap, check deck invariants (they are not recorded yet), set a mana floor, or run
+a sim.
+
 ## Equivalence
 
 `cardgen export` once reproduced the old Python exporter's `data/cards.json` and `data/decks.json` byte for byte

@@ -628,15 +628,15 @@ FINDINGS can name cards that have since left a list: check `code/data/decks.json
 A single swap is allowed on its own only when both cards sit in the same slot. Slot rule v2 (JD, 2026-11-22):
 
 - **Lands match lands only**, judged by colour sources: state the deck's sources of each colour before
-  and after (a floor comes with the planned census).
+  and after (`cardgen census` counts them; it sets no floor).
 - **Nonlands need role-family overlap.** Families: mana = ramp + fixing; answer = removal + wipe + counter; cards = draw +
   selection; find = tutor; graveyard = recursion + reanimate; drain = drain + lifegain; every other role is its own
   family.
 - **Mana value in is at most mana value out plus one** (cheaper is always fine).
 - **Type is shown, not gating.**
 - **No deck invariant may move.** Invariants are counts the plan relies on (trigger spells, Zur targets, a Game Changer
-  cap). Until the planned `[invariants]` table in `code/data/plans/<deck>.toml` exists (the census reads it),
-  take them from the deck's guide and plan file.
+  cap). Until the planned `[invariants]` table exists ([Planned tools](#planned-tools)), take them from the deck's
+  guide and plan file.
 
 Scored by a one-off script on the 14 pairs the records call same-slot or a true upgrade (labels not yet confirmed by
 JD), v1 (same primary role, same type, mana value within one)
@@ -649,7 +649,7 @@ Double is cross-slot, declared inside A2 as one ramp card fewer.
 ### Ownership
 
 Standing rule (JD, 2026-11-06): take cards from proxies or cards not owned first; take an owned card only for a true
-upgrade. The record will be `code/data/ownership.toml` (tracked; planned, not in the repo yet), a full inventory in this format:
+upgrade. The record is `code/data/ownership.toml` (tracked), a full inventory in this format:
 
 - Each deck in `code/data/my_decks.toml` lists every card of its current list, commanders included, in exactly one of
   `have`, `proxy`, `missing`. Basic lands are not listed; a basic land cut is judged by the land rule, not ownership.
@@ -662,21 +662,30 @@ upgrade. The record will be `code/data/ownership.toml` (tracked; planned, not in
 - Cut order: `missing` or `proxy` first, then `have` (only for a true upgrade). Incoming cards come from another
   deck (`d:` in the digest) or a buy. A card taken from another of JD's decks is a cut in that deck: name it there,
   with its replacement, in the same proposal. After a package is adopted, propose the file edit as a diff.
-- Checks (planned: `cardgen ownership --check`): each deck's three lists equal its list in `code/data/decks.json`, every name
+- Checks (`cardgen ownership --check`): each deck's three lists equal its list in `code/data/decks.json`, every name
   resolves in the catalog, no card has two statuses in a deck, and a `have` card in two decks is a warning until JD records the confirmed copies
-  (how is defined with the tool).
+  (`copies = N` in each of the N decks).
 
 The file is JD's record. Anything seeded from past records is not true until JD confirms the deck.
 
+### The census
+
+`cardgen census --deck KEY [--swap "A=>B" ...]` (`code/rust/crates/cardgen/README.md`, "Census") counts a deck, and a
+package before and after: roles and role families with the odds of seeing one, the tutors that could find one, curve and
+types, lands, colour sources and pips, Commander legality, identity and Game Changers, the slot rule per pair, ownership
+and the engine status of the incoming cards. It gives counts and flags, never a verdict or a recommendation. It does not
+check deck invariants (not recorded yet: read them from the deck's guide), set a mana floor, see effects that change
+other lands, or run a sim; its role counts are only as good as the role tags.
+
 ### Planned tools
 
-In this order, each built on its own branch and reviewed: `cardgen ownership --check`; `cardgen census --deck KEY
-[--swap "A=>B" ...]` (the `[invariants]` table in each `code/data/plans/<deck>.toml` comes with it; role-family and type counts, curve, lands and rocks, colour sources and pips, Game Changers,
-invariants, model status; before, after and delta for a package); `find --like CARD [--deck KEY]` (same role family,
+Each built on its own branch and reviewed: an `[invariants]` table per deck in
+`code/data/knowledge/deck_invariants.toml` for the census to read (not in `code/data/plans`: the sim's plan loader
+rejects unknown keys, and some decks have no plan file); `find --like CARD [--deck KEY]` (same role family,
 mana-value ceiling, inside the identity, legal, not in the deck, by EDHREC rank); a Commander Spellbook near-miss view
 for combo packages; exact-type tags (equipment, aura, saga, vehicle, treasure, food, clue, blood). Mechanic "matters"
 and "needs" tags and an automatic package proposer are built only if JD asks after using these. Until then the agent
-works with `find --role`, `--text`, `--status`, the digest sections and the records above.
+works with `census`, `find --role`, `--text`, `--status`, the digest sections and the records above.
 
 ### Limits of the package rule
 
