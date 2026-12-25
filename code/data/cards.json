@@ -24736,7 +24736,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "keyword": "defender"
         },
         "upto": false
        }
@@ -25419,7 +25420,8 @@
          "controller": "you"
         },
         "upto": false
-       }
+       },
+       "yours": true
       }
      ]
     }
@@ -30835,7 +30837,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "max_total": 5
         },
         "upto": false
        }
@@ -35207,7 +35210,8 @@
           "what": {
            "sel": "target",
            "filter": {
-            "type": "creature"
+            "type": "creature",
+            "min_tgh": 4
            },
            "upto": false
           }
@@ -36917,7 +36921,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "combat": true
         },
         "upto": false
        }
@@ -47030,7 +47035,7 @@
    "pips": "W",
    "tags": {
     "rem": "exile",
-    "tgt": "c"
+    "tgt": "p"
    },
    "pow": 0,
    "tgh": 0,
@@ -47044,8 +47049,19 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature",
-         "min_pow": 4
+         "type": "permanent",
+         "any_of": [
+          {
+           "type": "artifact"
+          },
+          {
+           "type": "enchantment"
+          },
+          {
+           "type": "creature",
+           "min_pow": 4
+          }
+         ]
         },
         "upto": false
        }
@@ -59512,8 +59528,10 @@
        "do": "damage",
        "n": "type_you:goblin",
        "to": {
-        "sel": "player",
-        "who": "target_player"
+        "sel": "any_target",
+        "filter": {
+         "type": "planeswalker"
+        }
        }
       }
      ]
@@ -64206,7 +64224,15 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "noncreature"
+         "type": "noncreature",
+         "any_of": [
+          {
+           "type": "artifact"
+          },
+          {
+           "type": "enchantment"
+          }
+         ]
         },
         "upto": false
        }
@@ -79943,11 +79969,7 @@
    "types": "S",
    "generic": 4,
    "pips": "R",
-   "tags": {
-    "rem": "dmg5",
-    "tgt": "c",
-    "face": true
-   },
+   "tags": {},
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
@@ -79959,7 +79981,10 @@
        "do": "damage",
        "n": 5,
        "to": {
-        "sel": "any_target"
+        "sel": "any_target",
+        "filter": {
+         "type": "planeswalker"
+        }
        }
       }
      ]
@@ -85281,7 +85306,7 @@
    "pips": "W",
    "tags": {
     "rem": "destroy",
-    "tgt": "c"
+    "tgt": "p"
    },
    "pow": 0,
    "tgh": 0,
@@ -85295,8 +85320,19 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature",
-         "min_pow": 4
+         "type": "permanent",
+         "any_of": [
+          {
+           "type": "artifact"
+          },
+          {
+           "type": "enchantment"
+          },
+          {
+           "type": "creature",
+           "min_pow": 4
+          }
+         ]
         },
         "upto": false
        }
@@ -98464,7 +98500,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "keyword": "defender"
         },
         "upto": false
        }
@@ -108281,7 +108318,8 @@
         "sel": "target",
         "filter": {
          "type": "creature",
-         "max_pow": 3
+         "max_pow": 3,
+         "combat": true
         },
         "upto": false
        }
@@ -113343,7 +113381,15 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "any_of": [
+          {
+           "min_pow": 4
+          },
+          {
+           "min_tgh": 4
+          }
+         ]
         },
         "upto": false
        }
@@ -118761,7 +118807,10 @@
        "do": "damage",
        "n": 4,
        "to": {
-        "sel": "any_target"
+        "sel": "any_target",
+        "filter": {
+         "type": "planeswalker"
+        }
        }
       }
      ]
@@ -136845,7 +136894,8 @@
           "what": {
            "sel": "target",
            "filter": {
-            "type": "creature"
+            "type": "creature",
+            "min_tgh": 4
            },
            "upto": false
           }
@@ -154750,7 +154800,8 @@
           "what": {
            "sel": "target",
            "filter": {
-            "type": "creature"
+            "type": "creature",
+            "min_tgh": 4
            },
            "upto": false
           }
