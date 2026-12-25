@@ -1380,6 +1380,14 @@ fn makes_c(g: &Game, w: &Unit) -> bool {
     }
 }
 
+/// How many times over a filter land's two mana come (Nyxbloom Ancient): each of the two is one colour that many times,
+/// so {B/R} then makes six {B}, six {R}, or three of each, never four and two
+fn times_over(w: &Unit) -> Option<u32> {
+    let act = w.act.filter(|a| w.shape == Shape::Filter && matches!(a.spec.makes, Makes::Either(_)))?;
+    let f = act.amt / 2;
+    (f > 1).then_some(f)
+}
+
 /// Can one tap of that ability of w make `n` mana that pays the pips `r` (`counts`), the rest of the `n` generic?
 pub(crate) fn fits(g: &Game, w: &Unit, second: bool, n: u32, mut r: [u8; 8]) -> bool {
     let Some((cols, cap, shape)) = ability(w, second) else { return false };
@@ -1419,6 +1427,12 @@ pub(crate) fn fits(g: &Game, w: &Unit, second: bool, n: u32, mut r: [u8; 8]) -> 
             }
             kinds += 1;
         }
+    }
+    if !second
+        && let Some(f) = times_over(w)
+        && r[..5].iter().map(|&k| u32::from(k).div_ceil(f)).sum::<u32>() > 2
+    {
+        return false;
     }
     match shape {
         // each mana of its own chosen separately; the extra of a type it produced copies one of them
@@ -4481,7 +4495,14 @@ fn float_ways(
             ways = ways.iter().flat_map(|a| of.iter().map(move |b| with(a, b))).take(FLOAT_WAYS).collect();
         }
         for way in ways {
-            if out.len() < FLOAT_WAYS && !out.contains(&way) {
+            // (a filter land's mana made three times over floats in threes of a colour)
+            let can_be = || {
+                let floated = way.iter().flat_map(|x| std::iter::repeat_n(x.0, x.1 as usize));
+                let all: String =
+                    real_pips(pips).chars().chain(floated.filter_map(|k| k.letter().chars().next())).collect();
+                fits(g, w, false, w.amt, counts(&all))
+            };
+            if out.len() < FLOAT_WAYS && !out.contains(&way) && (times_over(w).is_none() || can_be()) {
                 out.push(way);
             }
         }
