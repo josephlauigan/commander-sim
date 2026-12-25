@@ -569,26 +569,11 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
             }
         }
     }
-    if has(g, p, Tag::Prolifall) && creature {
-        let src = find(g, p, Tag::Prolifall)[0];
-        if trigger_window(g, p, Some(src), "counters on your Army", None)?
-            && let Some(a) = army_of(g, p)
-        {
-            repl::put_plus(g, a, find(g, p, Tag::Prolifall).len() as i32);
-        }
-    }
     let birgis = sources(g, p, Tag::Birgi).len();
     if birgis > 0 {
         // Birgi: add R whenever you cast a spell; an instant/sorcery trigger is doubled by Veyran
         let times = 1 + if instant_or_sorcery { sources(g, p, Tag::Veyran).len() } else { 0 };
         g.player_mut(p).mana.add_kept(Kind::R, (birgis * times) as _); // "you don't lose this mana as steps and phases end"
-    }
-    if !creature && let Some(a) = army_of(g, p) {
-        for x in find(g, p, Tag::Prolif) {
-            if trigger_window(g, p, Some(x), "a counter on your Army", None)? && g.perm(a).on_bf {
-                repl::put_plus(g, a, 1);
-            }
-        }
     }
     check_state(g)
 }

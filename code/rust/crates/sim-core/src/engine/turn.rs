@@ -1318,16 +1318,6 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
             leave(g, m)?;
         }
     }
-    for src in sources(g, p, Tag::Pvprolif) {
-        // Atraxa, Praetors' Voice
-        if trigger_window(g, p, Some(src), "proliferate", None)? {
-            for m in g.player(p).perms.clone() {
-                if g.perm(m).plus > 0 {
-                    repl::put_plus(g, m, 1);
-                }
-            }
-        }
-    }
     let nomax = |g: &Game| no_max_hand(g, p);
     let held = |g: &Game| -> Vec<CardId> {
         crate::engine::values::hand_proper(g, p) // (also leaves out the exiled cards held in the hand: impulse, Prosper)

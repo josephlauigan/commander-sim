@@ -3435,8 +3435,7 @@ static NARSET: [WalkerAb; 1] =
 pub(crate) const VIVID: [&str; 5] = ["Vivid Creek", "Vivid Grove", "Vivid Marsh", "Vivid Meadow", "Vivid Crag"];
 
 /// common.proliferate: each permanent / player with counters gets one more of each kind it has (you choose: your
-/// +1/+1, loyalty and other counters, opponents' -1/-1 and poison). Orc Armies are left to their hand tag in the four
-/// main decks.
+/// +1/+1, loyalty and other counters, opponents' -1/-1 and poison); an Orc Army is a permanent like any other.
 ///
 /// Bug fix (phase 6): Python also adds to `m.data['counters']`, which nothing writes, so the counters the engine
 /// keeps elsewhere were never proliferated. Here proliferate also adds: a poison counter to each opponent who has
@@ -3465,7 +3464,7 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
         let mut sagas = vec![];
         for m in g.player(p).perms.clone() {
             let x = g.perm(m);
-            if x.army || x.phased {
+            if x.phased {
                 continue;
             }
             if x.plus > 0 {
