@@ -2513,8 +2513,8 @@ fn most_killed(
     }
     // attackers that are the same are one kind: what is sent is how many of each
     let mut kinds: Vec<Vec<usize>> = vec![];
-    for a in 0..n {
-        match kinds.iter_mut().find(|k| k[0] == like[a]) {
+    for (a, &first) in like.iter().enumerate() {
+        match kinds.iter_mut().find(|k| k[0] == first) {
             Some(k) => k.push(a),
             None => kinds.push(vec![a]),
         }
@@ -2556,8 +2556,7 @@ fn most_killed(
                     let free: Vec<usize> = kinds.iter().zip(&digits[used]).map(|(x, &d)| x.len() - d).collect();
                     // every way to take some of what is left, counted up as the digits of a number
                     let (mut take, mut m) = (vec![0; kinds.len()], 0);
-                    loop {
-                        let Some(i) = (0..kinds.len()).find(|&i| take[i] < free[i]) else { break };
+                    while let Some(i) = (0..kinds.len()).find(|&i| take[i] < free[i]) {
                         for j in 0..i {
                             m -= take[j] * step[j];
                             take[j] = 0;

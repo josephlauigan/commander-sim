@@ -588,7 +588,7 @@ fn horror_claims_hold_in_play() {
         creature_out(&mut g, "Kinnan, Bonder Prodigy");
         perm(&mut g, P, d.one(&ROCKS));
         let second = d.one(&ROCKS);
-        if !g.player(P).perms.iter().any(|&m| &*g.perm(m).name == second) {
+        if !g.player(P).perms.iter().any(|&m| g.perm(m).name == second) {
             hand(&mut g, P, &[second]);
         }
         if d.of(2) {

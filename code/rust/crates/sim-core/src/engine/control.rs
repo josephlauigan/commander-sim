@@ -203,9 +203,9 @@ fn pass_on_loans(g: &mut Game) {
                 if k == [0; 4] {
                     continue;
                 }
-                for t in 0..4 {
-                    g.token_loans[i].2[t] -= k[t];
-                    g.token_loans[j].2[t] -= k[t];
+                for (t, &n) in k.iter().enumerate() {
+                    g.token_loans[i].2[t] -= n;
+                    g.token_loans[j].2[t] -= n;
                 }
                 if holder != owner {
                     g.token_loans.push((holder, owner, k));

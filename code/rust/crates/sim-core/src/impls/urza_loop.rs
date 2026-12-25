@@ -1165,7 +1165,8 @@ pub fn run(g: &mut Game, p: PlayerId) -> Res<bool> {
         .who
         .iter()
         .map(|&q| {
-            let poison = if crate::impls::tymna_cards::unlife(g, q) { (10 - g.player(q).poison).max(0) } else { 0 };
+            let poison =
+                if crate::impls::tymna_cards::unlife(g, q) { 10u32.saturating_sub(g.player(q).poison) } else { 0 };
             i64::from(g.player(q).life.max(0)) + i64::from(poison)
         })
         .sum();
