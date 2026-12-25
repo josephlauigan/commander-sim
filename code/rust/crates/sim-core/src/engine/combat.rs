@@ -574,9 +574,10 @@ fn attack_triggers_once(
     let own_pass = copies[p.0 as usize] >= pass;
     let mut new = vec![];
     for &m in if own_pass { atk } else { &[] } {
-        let Some(c) = g.perm(m).cd else { continue };
-        let t = g.db.get(c).tags.clone();
-        let name = g.db.get(c).name.to_string();
+        // (a token has no card: only what an Equipment on it triggers)
+        let cd = g.perm(m).cd;
+        let t = cd.map(|c| g.db.get(c).tags.clone()).unwrap_or_default();
+        let name = cd.map(|c| g.db.get(c).name.to_string()).unwrap_or_default();
         let mut skip_animist = false;
         // Isshin's later passes are additional instances too: source extras apply only to the original.
         for k in 0..1 + if repeat { 0 } else { crate::engine::stack::extra_for(g, m) } {
