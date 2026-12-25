@@ -1002,7 +1002,7 @@ fn finish_spell(g: &mut Game, p: PlayerId) -> Res<bool> {
                 return Ok(true);
             }
             let Some(c) = hand_card(g, p, &[MASTERMIND]) else { return Ok(false) };
-            cast_named(g, p, c)
+            cast_on_the_loop(g, p, c)
         }
         None => Ok(false),
     }
@@ -1025,14 +1025,20 @@ fn cast_thrasios(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(true);
     }
     let Some(c) = thrasios_card(g, p) else { return Ok(false) };
+    cast_on_the_loop(g, p, c)
+}
+
+/// cast the permanent `c` with the loop's mana: floating mana added for exactly that cast; true if it is on the
+/// battlefield
+fn cast_on_the_loop(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     let cost = cost_of(g, p, c);
     let before = g.player(p).mana.get(Kind::Any);
     g.player_mut(p).mana.add(Kind::Any, cost.total());
-    crate::ai::brain::do_cast(g, p, c, None)?;
+    let r = cast_named(g, p, c);
     let f = &mut g.player_mut(p).mana;
     let left = f.get(Kind::Any).min(before);
     f.set(Kind::Any, left);
-    Ok(bf(g, p, THRASIOS).is_some())
+    r
 }
 
 const S_FIN_THRASIOS: Step = step("cast Thrasios (the unbounded mana pays the tax)", StepKind::Spell, cast_thrasios);
