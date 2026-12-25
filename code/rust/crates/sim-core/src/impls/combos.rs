@@ -971,7 +971,7 @@ fn line_after_cast(g: &Game, p: PlayerId, cmb: &Combo, spell: CardId) -> Option<
 
 fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
     let cmb = all()[i as usize];
-    let (ok, keys, casts) = (cmb.ready)(g, p);
+    let ((ok, keys, casts), read) = ready_and_takes(g, p, cmb);
     if !ok || !playable(g, p, cmb, &casts) {
         return Ok(false);
     }
@@ -980,7 +980,7 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         return Ok(false);
     }
     // the opponents the line takes out, read before anything of it is spent
-    let takes = cmb.takes.map(|f| f(g, p));
+    let takes = read.or_else(|| cmb.takes.map(|f| f(g, p)));
     // --- ai-fix: C: the rituals the line counted on are cast first; then the line is read again
     let (gn, pips) = mana_need(g, p, cmb, &casts);
     let (keys, casts) = if can_pay(g, p, gn, &pips, false) {
@@ -3580,8 +3580,8 @@ pub fn plan_lines(g: &Game, p: PlayerId, table: bool) -> Vec<(usize, Vec<CardId>
         if g.player(p).combo_turn == Some((g.player(p).turns, cmb.name)) {
             continue;
         }
-        let (ok, _, casts) = (cmb.ready)(g, p);
-        if !ok || !playable(g, p, cmb, &casts) || line_value(g, p, cmb, &casts, None).is_none() {
+        let ((ok, _, casts), takes) = ready_and_takes(g, p, cmb);
+        if !ok || !playable(g, p, cmb, &casts) || line_value(g, p, cmb, &casts, takes).is_none() {
             continue;
         }
         if table && t6 && !crate::ai::t6_table::go_ok(g, p, cmb.name) {
