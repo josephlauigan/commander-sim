@@ -1189,7 +1189,9 @@ const UNTAP_LOCK: &str = concat!(
     r"(?:^|\. )(?!they\b|those\b)[a-z-]+s don.t untap during their controllers. untap steps?\b|",
     r"\btap all [^.]*\. they don.t untap during their controllers. untap steps?\b|",
     // Every permanent of a kind, one by one (Tsabo's Web, Temporal Distortion).
-    r"(?:^|\. )each [a-z]+ with [^.]*? doesn.t untap during its controller.s untap step\b"
+    r"(?:^|\. )each [a-z]+ with [^.]*? doesn.t untap during its controller.s untap step\b|",
+    // The same as a replacement (Freyalise's Winds).
+    r"^if a permanent with [^.]*? would untap during its controller.s untap step, remove\b"
 );
 const ABILITY_LOCK: &str = concat!(
     r"\bactivated abilities of (?:artifacts|creatures|lands|planeswalkers)",
@@ -1220,7 +1222,15 @@ const ENTRY_LOCK: &str =
 const FREEZE_LOCK: &str = concat!(
     r"\b(?:doesn.t|don.t) untap during (?:its controller.s|their controller.s|their controllers.|that player.s|",
     r"the player.s|their) next (?:two )?untap steps?\b|\bskips? their next untap step\b|",
-    r"\b(?:doesn.t|don.t) untap during (?:its|their) controller(?:.s|s.) untap steps? for as long as\b"
+    r"\b(?:doesn.t|don.t) untap during (?:its|their) controller(?:.s|s.) untap steps? for as long as\b|",
+    // The duration first (Giant Oyster), or as an ability the frozen creature gains (Mindbender Spores).
+    r"\bfor as long as [^,.]*, [^.]*?\btarget [^.]*?\bdoesn.t untap during its controller.s untap step\b|",
+    r"\bcreature gains \x22(?:~|this creature) doesn.t untap during your untap step if it has\b"
+);
+// A freeze on what was just tapped, for as long as something holds (Shipbreaker Kraken; Spider-Woman, Secret Agent).
+const LASTING_FREEZE: &str = concat!(
+    r"\b(?:those [a-z]+ don.t untap during their controllers. untap steps?|that [a-z]+ can.t become untapped) ",
+    r"for as long as\b"
 );
 // A freeze that can happen again: a trigger other than the card's own entry or death.
 const FREEZE_TRIGGER: &str = r"\bwhenever\b|\bat the beginning of\b|\bat end of combat\b|\benters or attacks\b";
@@ -1488,6 +1498,7 @@ pub const RULES: &[Rule] = &[
             r"owner of target .*shuffles|",
             r"enchanted .*?(?:can't attack|doesn't untap|loses all|sacrifice this creature)|",
             r"target permanent.*doesn't untap|tap[^.]*target[^.]*\. (?:it|that [a-z]+) doesn't untap|",
+            r"\btap [^.]*?target[^.]*\. (?:those [a-z]+ don't untap during [^.]*?|that [a-z]+ can't become untapped) for as long as\b|",
             r"chosen creatures fight|\bannihilator (?:[1-9]|x\b)|",
             r"\btap (?:it|enchanted creature)|it gets -[0-9x]+/-[1-9x]",
         ),
@@ -2942,7 +2953,9 @@ impl Classifier {
                         || r.id.starts_with("wheel-draw");
                 let effect = if whole_line { contextual.as_str() } else { effect_text(&contextual) };
                 let candidates: Vec<&str> = if per_sentence
-                    && !(r.role == "removal" && effect.contains("tap ") && effect.contains("doesn't untap"))
+                    && !(r.role == "removal"
+                        && effect.contains("tap ")
+                        && (effect.contains("doesn't untap") || grammar!(LASTING_FREEZE, effect)))
                 {
                     effect.split(". ").collect()
                 } else {
@@ -3907,6 +3920,12 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str, f
             }
             // "-1/-1 for each Swamp you control" counts your permanents; it does not target them.
             let object = if s.contains(" gets -") { s.split(" for each ").next().unwrap_or(s) } else { s };
+            // Nor does a freeze's duration, "for as long as you control this creature" (Merchant Raiders).
+            let object = if s.contains("untap") {
+                object.split(" for as long as you control ").next().unwrap_or(object)
+            } else {
+                object
+            };
             if object.contains("you control")
                 && !has(
                     s,
@@ -4630,6 +4649,8 @@ fn accept(r: &Rule, c: &Card, s: &str, typ: &str, intrinsic: bool, full: &str, f
         "evasion" => (grant || s.starts_with("all ")) && keyword_grant(s) && !s.contains("can't attack"),
         "stax" if r.id == "stun-lock" => stun_lock(s),
         "stax" if r.id == "freeze-lock" => repeatable_freeze(full, typ),
+        // Ruling 21: a lasting freeze that happens once is no standing lock.
+        "stax" if grammar!(LASTING_FREEZE, s) && !repeatable_freeze(full, typ) => false,
         "stax" if r.id != "restriction" => true,
         "stax" => {
             // A tax on your own spells only is a drawback (the Leeches).
@@ -5294,6 +5315,16 @@ const EXCEPTIONS: &[(&str, &str)] = &[
     ),
     (r"\btap all [^.]*\. they don.t untap during their controllers. untap steps?\b", SPARSE_AUDIT),
     (r"(?:^|\. )each [a-z]+ with [^.]*? doesn.t untap during its controller.s untap step\b", SPARSE_AUDIT),
+    (r"^if a permanent with [^.]*? would untap during its controller.s untap step, remove\b", SPARSE_AUDIT),
+    (
+        r"\bfor as long as [^,.]*, [^.]*?\btarget [^.]*?\bdoesn.t untap during its controller.s untap step\b",
+        SPARSE_AUDIT,
+    ),
+    (r"\bcreature gains \x22(?:~|this creature) doesn.t untap during your untap step if it has\b", SPARSE_AUDIT),
+    (
+        r"\btap [^.]*?target[^.]*\. (?:those [a-z]+ don't untap during [^.]*?|that [a-z]+ can't become untapped) for as long as\b",
+        SPARSE_AUDIT,
+    ),
     (
         r"\b(?:each player|each opponent|your opponents|opponents|players) can (?:cast spells|activate abilities)(?: and activate abilities)? only during their own turns\b",
         SPARSE_AUDIT,

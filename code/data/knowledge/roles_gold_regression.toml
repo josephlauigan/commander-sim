@@ -6865,7 +6865,7 @@ note = "\"Put a -1/-1 counter on target creature\""
 [[card]]
 name = "Giant Oyster"
 oracle_id = "062b4d84-5ba3-417b-b8e1-65afce7b05e3"
-roles = ["removal", "counters"]
+roles = ["removal", "counters", "stax"]
 primary = "removal"
 sub_tags = { "counters" = ["minus"], "removal" = ["shrink"] }
 source = "new-nr"
