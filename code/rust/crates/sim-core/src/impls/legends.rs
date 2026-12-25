@@ -28,8 +28,7 @@ use crate::engine::values::{
     board_power, colors_of, epow, etgh, once_for, protected_from, pval, threat, untargetable, used_for,
 };
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, enter, exile_perm, leave, make_tokens,
-    max_by, min_by, searchable,
+    Enter, Tokens, die, discard_cards, draw, enter, exile_perm, leave, make_tokens, max_by, min_by, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
@@ -516,11 +515,7 @@ fn hydaelyn(g: &Game, m: PermId) -> bool {
 /// Venat: whenever you cast a legendary spell, draw a card; only once each turn
 fn venat_draw(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = owner(g, src);
-    if caster != o
-        || hydaelyn(g, src)
-        || !legend_card(g, c)
-        || used_for(g, src, DataKey::Once)
-    {
+    if caster != o || hydaelyn(g, src) || !legend_card(g, c) || used_for(g, src, DataKey::Once) {
         return Ok(());
     }
     if !trigger_window(g, o, Some(src), "draw a card", None)? || !once_for(g, src, DataKey::Once) {

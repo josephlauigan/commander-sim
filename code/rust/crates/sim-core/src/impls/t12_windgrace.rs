@@ -51,9 +51,7 @@ use crate::engine::stack::{ability_window, ability_window_card, counter_window, 
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::epow;
 use crate::engine::zones::take_found;
-use crate::engine::zones::{
-    Enter, Tokens, discard_cards, draw, enter, make_tokens, max_by, mill, min_by, searchable,
-};
+use crate::engine::zones::{Enter, Tokens, discard_cards, draw, enter, make_tokens, max_by, mill, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};

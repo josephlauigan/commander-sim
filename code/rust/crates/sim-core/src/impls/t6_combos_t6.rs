@@ -889,8 +889,7 @@ fn finish_ok(g: &Game, p: PlayerId, casts: &[CardId], again: &[CardId]) -> bool 
         line.extend([(c, "hand"); 2]);
     }
     // the finisher is one more spell, wherever the line takes it from
-    let finale =
-        hand_card(g, p, &[FINALE]).or_else(|| gy_card(g, p, FINALE)).or_else(|| lib_card(g, p, FINALE));
+    let finale = hand_card(g, p, &[FINALE]).or_else(|| gy_card(g, p, FINALE)).or_else(|| lib_card(g, p, FINALE));
     let finisher_card = match finisher(g, p) {
         Some(Fin::Mastermind) if bf(g, p, MASTERMIND).is_some() => None,
         Some(Fin::Mastermind) => hand_card(g, p, &[MASTERMIND]).or_else(|| lib_card(g, p, MASTERMIND)),

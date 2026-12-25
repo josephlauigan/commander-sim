@@ -566,10 +566,7 @@ fn resolve(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) {
 
 #[test]
 fn lands_put_in_at_once_are_a_landfall_each() {
-    for (name, ctx) in [
-        ("Genesis Wave", Ctx { x: 3, ..Ctx::default() }),
-        ("Splendid Reclamation", Ctx::default()),
-    ] {
+    for (name, ctx) in [("Genesis Wave", Ctx { x: 3, ..Ctx::default() }), ("Splendid Reclamation", Ctx::default())] {
         let mut g = tatyova(&["Forest", "Swamp", "Mountain"]);
         if name == "Splendid Reclamation" {
             let lands: Vec<CardId> = ["Forest", "Swamp", "Mountain"].iter().map(|n| take(&mut g, P, n)).collect();
@@ -823,7 +820,8 @@ fn a_second_copy_of_each_table_card_triggers() {
 
     let mut g = two("Sauron, the Dark Lord");
     cast(&mut g, Q);
-    let army: i32 = g.player(P).perms.iter().filter(|&&m| g.perm(m).token).map(|&m| sim_core::engine::values::epow(&g, m)).sum();
+    let army: i32 =
+        g.player(P).perms.iter().filter(|&&m| g.perm(m).token).map(|&m| sim_core::engine::values::epow(&g, m)).sum();
     assert_eq!(army, 2, "Sauron: {:?}", g.log);
 
     let mut g = two("Birgi, God of Storytelling");
@@ -876,8 +874,11 @@ fn a_second_atraxa_proliferates_at_the_end_step_too() {
 /// that stood in for it gave a second one to a person, and one Atraxa none once its own loop is gone)
 #[test]
 fn an_army_gets_one_counter_for_each_proliferate() {
-    for (name, spell) in [("Flux Channeler", Some("Mind Stone")), ("Inexorable Tide", Some("Llanowar Elves")),
-                          ("Atraxa, Praetors' Voice", None)] {
+    for (name, spell) in [
+        ("Flux Channeler", Some("Mind Stone")),
+        ("Inexorable Tide", Some("Llanowar Elves")),
+        ("Atraxa, Praetors' Voice", None),
+    ] {
         let mut g = seats(&[KR, KRENKO]);
         perm(&mut g, P, name);
         settle(&mut g);

@@ -242,8 +242,7 @@ fn wave_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let n = x.min(g.player(p).library.len());
     let top: Vec<CardId> = (0..n).filter_map(|_| g.player_mut(p).library.pop()).collect();
     crate::glog!(g, "    {} reveals the top {n} cards (Genesis Wave, X = {x})", pname(g, p));
-    let (put, rest): (Vec<CardId>, Vec<CardId>) =
-        top.into_iter().partition(|&c| {
+    let (put, rest): (Vec<CardId>, Vec<CardId>) = top.into_iter().partition(|&c| {
         let d = g.db.get(c);
         (d.perm || d.land) && d.cmc as usize <= x // (a land is a permanent card)
     });

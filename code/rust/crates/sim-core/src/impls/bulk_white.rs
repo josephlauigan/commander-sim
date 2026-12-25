@@ -26,9 +26,7 @@ use crate::engine::stack::{ability_window, counter_window, may_window, trigger_a
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, epow, pval, untargetable};
 use crate::engine::zones::take_found;
-use crate::engine::zones::{
-    Enter, Tokens, bounce, draw, enter, exile_perm, leave, make_tokens, max_by, searchable,
-};
+use crate::engine::zones::{Enter, Tokens, bounce, draw, enter, exile_perm, leave, make_tokens, max_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
