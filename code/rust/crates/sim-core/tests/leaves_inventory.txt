@@ -145,7 +145,6 @@ The Reaper, King No More | Dies | T | | 'Whenever a creature an opponent control
 Thought-Knot Seer | Leaves | T | | 'When this creature leaves the battlefield, target opponent draws a card': a trigger (the target is chosen as it goes on the stack)
 Thraximundar | Sacrifice | N | | 'whenever a player sacrifices a creature': a sacrifice is not a leaving
 Tireless Tracker | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not a leaving
-Tishana's Tidebinder | Leaves | S | | 'for as long as this creature remains on the battlefield': a duration ending
 Titania, Protector of Argoth | LandGy | T
 Tithe Taker | SelfDies | T
 Tombstone Stairwell | Leaves | T | | 'when this enchantment leaves the battlefield, destroy all tokens created with it': a trigger (a plain enchantment: no Teysa, Drivnod or Gandalf copy)

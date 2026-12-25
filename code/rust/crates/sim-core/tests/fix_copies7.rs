@@ -941,7 +941,6 @@ const CARD_READS: &[(&str, &str, &str)] = &[
     ("sim-core/src/impls/alela.rs", "venser_blink_target", "which card to blink: it comes back with its abilities"),
     ("sim-core/src/impls/breach_line.rs", "breach_line", "the same name already on the table (the legend rule)"),
     ("sim-core/src/impls/breach_line.rs", "line_state", "the same name already on the table (the legend rule)"),
-    ("sim-core/src/impls/bulk_blue.rs", "kasmina_detach", "which Aura left: its own effect ends with it"),
     ("sim-core/src/impls/bulk_white.rs", "extra_ward", "disguise: the ward a face-down creature has"),
     ("sim-core/src/impls/combos.rs", "gravecrawler", "another Zombie: not Gravecrawler itself, by name"),
     ("sim-core/src/impls/combos.rs", "loop_payoff", "leaves Goblin Bombardment itself out, by name"),
@@ -1017,6 +1016,8 @@ const BOUND_READS: &[(&str, &str)] = &[
     ("sim-core/src/engine/hooks.rs", "run_hook"),
     ("sim-core/src/human/choices.rs", "etb_removal"),
     ("sim-core/src/impls/t0_anikthea.rs", "ondu"),
+    // every read of an ability is behind `neutered`; Mikaeus's grant reaches a creature without abilities
+    ("sim-core/src/impls/marchesa.rs", "mon_tier"),
     // every loss of abilities is filtered out first (`neutered`)
     ("sim-core/src/dsl/mod.rs", "borrowed_abilities"),
     ("sim-core/src/dsl/mod.rs", "fire_inner"),

@@ -106,7 +106,6 @@ fn sword_of_the_animist_triggers_for_a_whole_attacker() {
 
 /// the trigger is the Equipment's, not the attacker's
 #[test]
-#[ignore = "adv8: Sword of the Animist on an attacker without abilities, open (new in this round)"]
 fn sword_of_the_animist_triggers_for_an_attacker_without_abilities() {
     assert_eq!(animist_lands(true), 1);
 }
@@ -114,7 +113,6 @@ fn sword_of_the_animist_triggers_for_an_attacker_without_abilities() {
 /// one ability that is already on the stack does not give the permanent its static abilities back (CR 113.7a: the
 /// ability resolves by itself; the source is still without abilities)
 #[test]
-#[ignore = "adv8: statics come back while an ability of the source resolves, open (latent)"]
 fn the_statics_stay_lost_while_an_ability_resolves() {
     let mut bad = vec![];
     let mut g = game();
@@ -167,7 +165,6 @@ fn an_enter_trigger_on_the_stack_survives_the_loss() {
 }
 
 #[test]
-#[ignore = "adv8: a person is offered Equip of an Equipment without abilities, open (older)"]
 fn a_person_cannot_equip_with_an_equipment_without_abilities() {
     let mut bad = vec![];
     for name in ["Lightning Greaves", "Sword of the Animist", "Umezawa's Jitte"] {
@@ -185,7 +182,6 @@ fn a_person_cannot_equip_with_an_equipment_without_abilities() {
 }
 
 #[test]
-#[ignore = "adv8: an Aura or Equipment without abilities still gives its bonus, open (older)"]
 fn an_aura_without_abilities_gives_nothing() {
     let mut bad = vec![];
     for name in ["Ethereal Armor", "Rancor", "All That Glitters", "Mammoth Umbra"] {
@@ -220,7 +216,6 @@ fn a_type_added_after_the_loss_is_there() {
 
 /// Kenrith's Transformation (creature only), then Oko's +1 (which keeps the types there are)
 #[test]
-#[ignore = "adv8: the second of two such effects forgets the first, open (new code, older gap)"]
 fn oko_after_kenriths_transformation_brings_no_type_back() {
     let mut g = game();
     let w = perm(&mut g, P1, "Wurmcoil Engine");
@@ -232,7 +227,6 @@ fn oko_after_kenriths_transformation_brings_no_type_back() {
 
 /// Oko's +1 made it green; Darksteel Mutation and Reprobation set no colour
 #[test]
-#[ignore = "adv8: the second of two such effects forgets the first, open (new code, older gap)"]
 fn darksteel_mutation_after_oko_leaves_it_green() {
     for (name, kind) in [("Darksteel Mutation", "mutate"), ("Reprobation", "coward")] {
         let mut g = game();
@@ -245,7 +239,6 @@ fn darksteel_mutation_after_oko_leaves_it_green() {
 
 /// "Target artifact or creature loses all abilities and becomes a green Elk creature with base power and toughness 3/3"
 #[test]
-#[ignore = "adv8: Oko's +1 on a noncreature artifact makes no creature, open (older)"]
 fn oko_makes_a_creature_of_an_artifact() {
     let mut g = game();
     let r = perm(&mut g, P1, "Sol Ring");
@@ -286,14 +279,12 @@ fn each_counted_token_and_permanent_is_one_sacrifice() {
 
 /// "Whenever a player sacrifices a permanent": a land is one
 #[test]
-#[ignore = "adv8: sacrifice_one of a land fires no sacrifice trigger, open (new in this round)"]
 fn a_land_is_a_sacrifice_too() {
     assert_eq!(devil_damage(|g| zones::Sacrifice::Perm(lands(g, P1, "Swamp", 1, false)[0])), 1);
 }
 
 /// the same through a card: the only permanent of the attacker is a land
 #[test]
-#[ignore = "adv8: sacrifice_one of a land fires no sacrifice trigger, open (new in this round)"]
 fn a_land_given_to_the_obliterator_is_a_sacrifice() {
     let mut g = game();
     perm(&mut g, P0, "Mayhem Devil");
@@ -307,7 +298,6 @@ fn a_land_given_to_the_obliterator_is_a_sacrifice() {
 
 /// "Alexios can't be sacrificed": it is not among the things to give, so the player gives up something else
 #[test]
-#[ignore = "adv8: sacrificeable lists what can't be sacrificed, so nothing is paid, open (older at its callers)"]
 fn a_permanent_that_cannot_be_sacrificed_pays_nothing() {
     let mut g = game();
     g.player_mut(P1).perms.clear();
@@ -332,7 +322,6 @@ fn a_removal_with_a_condition_sees_an_artifact_token() {
 }
 
 #[test]
-#[ignore = "adv8: artifact removal cannot aim at an artifact token, open (new in this round)"]
 fn artifact_removal_that_could_aim_at_a_thopter_still_can() {
     let mut bad = vec![];
     for name in ["Broken Bond", "Invoke the Divine", "Dismantling Wave"] {
@@ -347,7 +336,6 @@ fn artifact_removal_that_could_aim_at_a_thopter_still_can() {
 }
 
 #[test]
-#[ignore = "adv8: artifact removal cannot aim at an artifact token, open (older)"]
 fn artifact_removal_can_aim_at_a_thopter() {
     let mut bad = vec![];
     for name in ["Vandalblast", "Disenchant", "Return to Dust", "Nature's Claim"] {
@@ -362,7 +350,6 @@ fn artifact_removal_can_aim_at_a_thopter() {
 }
 
 #[test]
-#[ignore = "adv8: \"target permanent\" cannot aim at a land, open (older)"]
 fn a_removal_of_any_permanent_can_aim_at_a_land() {
     let mut bad = vec![];
     for name in ["Vindicate", "Beast Within", "Generous Gift", "Chaos Warp"] {
@@ -376,7 +363,6 @@ fn a_removal_of_any_permanent_can_aim_at_a_land() {
 }
 
 #[test]
-#[ignore = "adv8: a person aims \"nonland permanent\" at Dryad Arbor, open (older)"]
 fn a_nonland_removal_cannot_aim_at_dryad_arbor() {
     let mut bad = vec![];
     for name in ["Anguished Unmaking", "Cyclonic Rift", "Chain of Vapor"] {
@@ -430,7 +416,6 @@ fn the_ai_casts_no_plain_removal_without_a_target_and_casts_it_with_one() {
 }
 
 #[test]
-#[ignore = "adv8: modal removal and removal with its own code are cast without a target, open (older)"]
 fn the_ai_casts_no_modal_or_coded_removal_without_a_target() {
     let mut bad = vec![];
     for name in ["Erode", "Get Lost", "Destroy Evil", "Heartless Act", "Valorous Stance", "Damn"] {
