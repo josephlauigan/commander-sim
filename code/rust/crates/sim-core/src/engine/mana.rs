@@ -2940,8 +2940,9 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
                 let owed = |c: char| c != OWN_FILTER && !activation_pip(c);
                 let n_owed = plan.col[i].chars().filter(|&c| owed(c)).count() as u32;
                 let all = (0..=n_owed).map(|m| (None, m, true)).filter(|_| n_owed > 1);
-                let moves = std::iter::once((None, 1, false))
-                    .filter(|_| spare_i)
+                let generic = plan.used[i].saturating_sub(letters(&plan.col[i]));
+                let moves = (1..=generic)
+                    .map(|m| (None, m, false))
                     .chain(pips.flat_map(|(at, _)| [(Some(at), 1, false), (Some(at), 0, false)]))
                     .chain(all);
                 for (pip, mana, every) in moves {
