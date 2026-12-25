@@ -1044,7 +1044,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// abilities), the `OppDestroy` / `OppCast` / `UseAbility` moments and the placements in `run` (Jocasta, Urza's Saga,
 /// Walking Ballista) give each card what its trigger waits for. Rings of Brighthearth is driven with Grim Monolith's
 /// untap: the person's Rings offer exists only for the abilities that carry out their copies (`stack::ability_run`,
-/// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
+/// `ability_window_ex`, `ability_window_card_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
     (
         "captain_sisay: Elspeth, Storm Slayer",

@@ -103,7 +103,6 @@ fn logged(g: &Game) -> String {
 
 /// "Regenerate target artifact": Spellskite took the shield, so the artifact being destroyed is destroyed
 #[test]
-#[ignore = "advc8: Welding Jar saves its first target after Spellskite took the shield, open"]
 fn a_redirected_welding_jar_does_not_save_the_artifact() {
     let mut g = game();
     let engine = perm(&mut g, P1, "Wurmcoil Engine");
@@ -115,7 +114,6 @@ fn a_redirected_welding_jar_does_not_save_the_artifact() {
 }
 
 #[test]
-#[ignore = "advc8: Goblin Chirurgeon saves its first target after Spellskite took the shield, open"]
 fn a_redirected_goblin_chirurgeon_does_not_save_the_creature() {
     let mut g = game();
     let titan = perm(&mut g, P1, "Grave Titan");
@@ -129,7 +127,6 @@ fn a_redirected_goblin_chirurgeon_does_not_save_the_creature() {
 
 /// "Exile another target creature, then return it to the battlefield tapped"
 #[test]
-#[ignore = "advc8: a redirected Eldrazi Displacer exiles Spellskite for good, open"]
 fn a_redirected_displacer_returns_the_card() {
     let mut g = game();
     let d = perm(&mut g, P1, "Eldrazi Displacer");
@@ -147,7 +144,6 @@ fn a_redirected_displacer_returns_the_card() {
 
 /// 1 damage does not kill a 0/4
 #[test]
-#[ignore = "advc8: 1, 2 or 3 damage moved to Spellskite kills the 0/4, open"]
 fn one_damage_moved_to_spellskite_does_not_kill_it() {
     let mut bad = vec![];
     for (name, land) in [
@@ -184,7 +180,6 @@ fn one_damage_moved_to_spellskite_does_not_kill_it() {
 
 /// CR 608.2b: only the illegal target is unaffected
 #[test]
-#[ignore = "advc8: one lost target of several cancels the whole ability, open"]
 fn teferi_acts_on_the_targets_that_are_left() {
     let mut g = game();
     let w = perm(&mut g, P1, "Teferi, Who Slows the Sunset");
@@ -201,7 +196,6 @@ fn teferi_acts_on_the_targets_that_are_left() {
 }
 
 #[test]
-#[ignore = "advc8: one lost target of several cancels the whole ability, open"]
 fn the_theorist_bounces_the_target_that_is_left() {
     let mut g = game();
     let w = perm(&mut g, P1, "The Theorist, Jace Beleren");
@@ -221,7 +215,6 @@ fn the_theorist_bounces_the_target_that_is_left() {
 
 /// Garth's ability has no target: the copy is made, and its target chosen as it is cast
 #[test]
-#[ignore = "advc8: Garth's untargeted ability is cancelled by its later target, open"]
 fn garths_copy_is_cast_at_what_can_be_targeted_when_it_is_made() {
     let mut g = game();
     let garth = perm(&mut g, P1, "Garth One-Eye");
@@ -238,7 +231,6 @@ fn garths_copy_is_cast_at_what_can_be_targeted_when_it_is_made() {
 
 /// the copy is of the permanent the ability targets as it resolves
 #[test]
-#[ignore = "advc8: a redirected Mirage Mirror copies its first target, open"]
 fn a_redirected_mirage_mirror_copies_spellskite() {
     let mut g = game();
     let m = perm(&mut g, P1, "Mirage Mirror");
@@ -253,7 +245,6 @@ fn a_redirected_mirage_mirror_copies_spellskite() {
 
 /// CR 115.7a: a target that can't be changed to a legal one stays: Spellskite is an artifact, so Terror still kills
 #[test]
-#[ignore = "advc8: Spellskite takes and so counters Terror, open"]
 fn spellskite_does_not_counter_a_spell_it_may_not_be_the_target_of() {
     let mut bad = vec![];
     for (name, prey) in
@@ -287,7 +278,6 @@ fn spellskite_does_not_counter_a_spell_it_may_not_be_the_target_of() {
 
 /// a card on an adventure is in exile, not in hand
 #[test]
-#[ignore = "advc8: a creature on an adventure is read as a card in hand (older), open"]
 fn drannith_magistrate_stops_a_creature_on_an_adventure() {
     let mut bad = vec![];
     for name in ["Brazen Borrower // Petty Theft", "Beanstalk Giant // Fertile Footsteps"] {
@@ -322,7 +312,6 @@ fn who_may(g: &mut Game, p: PlayerId, card: &str) -> Vec<String> {
 
 /// "if it was kicked": the trigger does not exist without the kicker
 #[test]
-#[ignore = "advc8: an unkicked Kor Sanctifiers must destroy something, open"]
 fn unkicked_kor_sanctifiers_destroy_nothing() {
     let mut g = game();
     perm(&mut g, P0, "Sol Ring");
@@ -332,7 +321,6 @@ fn unkicked_kor_sanctifiers_destroy_nothing() {
 
 /// "up to one target nonland, nontoken permanent you don't control with mana value 4 or less"
 #[test]
-#[ignore = "advc8: Skyclave Apparition is offered own permanents and tokens (older), open"]
 fn skyclave_apparition_is_offered_its_targets_only() {
     let mut g = game();
     perm(&mut g, P0, "Mind Stone");
@@ -345,7 +333,6 @@ fn skyclave_apparition_is_offered_its_targets_only() {
 
 /// "Untap target creature", "Target 1/1 creature gets +1/+2", "Target creature gets +X/+X": any player's
 #[test]
-#[ignore = "advc8: the Elixir's and Pendelhaven's target rules are too narrow, open"]
 fn a_target_creature_ability_may_be_moved_to_any_creature() {
     use sim_core::engine::stack::ability_new_targets;
     let mut bad = vec![];
@@ -425,7 +412,6 @@ fn conjurers_closet_keeps_a_stolen_creature() {
 
 /// Vandalblast overloaded: "Destroy each artifact you don't control": artifact lands, and every land under the Lattice
 #[test]
-#[ignore = "advc8: wipes miss artifact lands and Treasures (older), open"]
 fn an_overloaded_vandalblast_destroys_the_lands_that_are_artifacts() {
     let mut bad = vec![];
     for (lattice, left) in [(false, 2), (true, 0)] {
@@ -438,16 +424,26 @@ fn an_overloaded_vandalblast_destroys_the_lands_that_are_artifacts() {
         g.player_mut(P0).treasures = 2;
         sim_core::engine::removal::apply_wipe(&mut g, P1, "vandal", None, &Ctx::default()).unwrap();
         let p = g.player(P0);
-        if p.lands.len() != left || p.treasures != 0 {
-            bad.push(format!("Lattice {lattice}: {} lands and {} Treasures are left", p.lands.len(), p.treasures));
+        if p.lands.len() != left {
+            bad.push(format!("Lattice {lattice}: {} lands are left", p.lands.len()));
         }
     }
     assert!(bad.is_empty(), "{bad:#?}");
 }
 
+/// ... and each Treasure, kept as a number
+#[test]
+#[ignore = "counted tokens in wipes are done on the copies branch (its `Swept` in wipe_victim): waits for that merge"]
+fn an_overloaded_vandalblast_destroys_the_treasures() {
+    let mut g = game();
+    g.player_mut(P0).treasures = 2;
+    sim_core::engine::removal::apply_wipe(&mut g, P1, "vandal", None, &Ctx::default()).unwrap();
+    assert_eq!(g.player(P0).treasures, 0);
+}
+
 /// "gain control of all artifacts that player controls"
 #[test]
-#[ignore = "advc8: Hellkite Tyrant leaves artifact creatures and lands (older), open"]
+#[ignore = "done on the shared-deck branch (fix-counters9 leaves Hellkite Tyrant)"]
 fn hellkite_tyrant_takes_artifact_creatures_and_artifact_lands() {
     let mut bad = vec![];
     for lattice in [false, true] {
@@ -478,7 +474,6 @@ fn face_down_angel(g: &mut Game, p: PlayerId) -> PermId {
 
 /// "Untap target creature an opponent controls and gain control of it until end of turn"
 #[test]
-#[ignore = "advc8: a person's Ray of Command does nothing (older), open"]
 fn a_persons_ray_of_command_takes_the_creature() {
     let mut g = game();
     let e = perm(&mut g, P1, "Shadowspear");
