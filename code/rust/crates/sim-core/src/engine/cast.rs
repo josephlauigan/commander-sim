@@ -846,7 +846,19 @@ pub fn spell_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(Play
     if let Some(tg) = ctx.target
         && crate::impls::common::cast_target_spec(g, c).is_none()
     {
-        return (0.0, vec![(g.perm(tg).owner, pval(g, tg))]);
+        // every permanent it is aimed at, each once, summed by its controller
+        let mut aff = vec![(g.perm(tg).owner, pval(g, tg))];
+        for (i, &m) in ctx.perms.iter().enumerate() {
+            if m == tg || ctx.perms[..i].contains(&m) {
+                continue;
+            }
+            let owner = g.perm(m).owner;
+            match aff.iter_mut().find(|x| x.0 == owner) {
+                Some(x) => x.1 += pval(g, m),
+                None => aff.push((owner, pval(g, m))),
+            }
+        }
+        return (0.0, aff);
     }
     // (an Aura that is cast with its host as a target, Power Artifact, keeps the importance it has with no target: the
     // importance of a spell that aims at a permanent is that permanent's, which it is not)

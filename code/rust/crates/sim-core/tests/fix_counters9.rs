@@ -1551,3 +1551,22 @@ mod walk {
         assert!(bad.is_empty(), "{}", bad.join("\n"));
     }
 }
+
+/// an item knows all its targets: the second target's controller is affected too, so may answer it
+#[test]
+fn every_targeted_players_share_of_a_spell_is_counted() {
+    let mut g = game();
+    let ring = perm(&mut g, P0, "Sol Ring");
+    let archive = perm(&mut g, P2, "Wurmcoil Engine");
+    let vault = perm(&mut g, P2, "Solemn Simulacrum");
+    let c = g.db.id("Return to Dust").unwrap();
+    let two = sim_core::state::Ctx { target: Some(ring), perms: vec![archive], ..Default::default() };
+    let aff = cast::spell_imp(&g, P1, c, &two).1;
+    let players: Vec<PlayerId> = aff.iter().map(|x| x.0).collect();
+    assert_eq!(players, [P0, P2], "{aff:?}");
+    let same = sim_core::state::Ctx { target: Some(archive), perms: vec![archive, vault], ..Default::default() };
+    let aff = cast::spell_imp(&g, P1, c, &same).1;
+    let alone = cast::spell_imp(&g, P1, c, &at(archive)).1;
+    assert_eq!(aff.len(), 1, "{aff:?}");
+    assert!(aff[0].1 > alone[0].1, "two permanents of one player weigh more, each once: {aff:?} {alone:?}");
+}
