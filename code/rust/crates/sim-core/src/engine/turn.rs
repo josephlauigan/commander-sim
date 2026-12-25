@@ -790,22 +790,28 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     let mut scored = vec![];
     // --- ai-planner: the line planner chose the land to fetch (`Player::plan_tutor`, legal: one of `cands`)
     let forced = g.player(p).plan_tutor.filter(|t| cands.contains(t));
-    // when a candidate would come in tapped (a shock land not paid for, a tapped dual), one that comes in untapped and
-    // lets p cast something this turn goes first
-    let some_tapped = kinds.is_some() && cands.iter().any(|&c| land_enters_tapped(g, p, c));
     for &c in cands.iter().filter(|&&c| forced.is_none_or(|t| t == c)) {
         let cols = tag_cols(g, p, c);
         let new_cols = "WUBRG".chars().filter(|&ch| cols.has(ch) && !have.has(ch)).count() as f64;
         let ncols = g.db.get(c).tags.str(Tag::C).map_or(0, |s| s.chars().count()) as f64;
-        let now = some_tapped && !land_enters_tapped(g, p, c) && untapped_land_casts(g, p, c);
-        scored.push((c, f64::from(now) * 100_000.0 + new_cols * 1000.0 + ncols * 10.0 + g.rng.random()));
+        scored.push((c, new_cols * 1000.0 + ncols * 10.0 + g.rng.random()));
     }
-    let c = scored
-        .iter()
-        .copied()
-        .fold(None, |b: Option<(CardId, f64)>, x| if b.is_none_or(|b| x.1 > b.1) { Some(x) } else { b })
-        .unwrap()
-        .0;
+    let best = |cs: &[(CardId, f64)]| {
+        cs.iter()
+            .copied()
+            .fold(None, |b: Option<(CardId, f64)>, x| if b.is_none_or(|b| x.1 > b.1) { Some(x) } else { b })
+    };
+    let mut c = best(&scored).unwrap().0;
+    // where that one would come in tapped (a shock land not paid for, a tapped dual), one that comes in untapped and
+    // lets p cast something this turn goes first
+    if kinds.is_some() && land_enters_tapped(g, p, c) {
+        let now: Vec<_> = scored
+            .iter()
+            .copied()
+            .filter(|&(x, _)| !land_enters_tapped(g, p, x) && untapped_land_casts(g, p, x))
+            .collect();
+        c = best(&now).map_or(c, |x| x.0);
+    }
     let fetch = g.perm(l).card();
     let went = remove_land(g, p, l, Some(Zone::Gy));
     let found = take_found(g, p, c);
