@@ -9,7 +9,7 @@ use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
-use crate::human::mana::{could_pay, may_pay};
+use crate::human::mana::{could_pay, may_pay, may_pay_asking};
 use crate::ids::{PermId, PlayerId};
 use crate::state::Game;
 use crate::tag::Tag;
@@ -132,6 +132,8 @@ fn derevi_hit(g: &mut Game, src: Src, p: PlayerId, _a: PermId, d: PlayerId, _dmg
 /// **Emiel the Blessed**: {3}: blink another creature you control (compiled from the Oracle text). Whenever another
 /// creature you control enters, you may pay {G/W} (paid with W, else G) to put a +1/+1 counter on it (two if it is a
 /// Unicorn). The AI pays whenever it can spare the mana.
+const EMIEL_ASK: &str = "Emiel the Blessed: pay {G/W} for a +1/+1 counter?";
+
 fn emiel_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     // (no `live(src)` test: a triggered ability exists apart from its source, CR 113.7a; `hooked` already left out a source that was
     // gone as the creature entered)
@@ -143,7 +145,7 @@ fn emiel_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     }
     // ("you may pay": a person is asked at resolution; the AI pays whenever it can)
     if !trigger_window(g, p, Some(src), "pay {G/W} for a +1/+1 counter", None)?
-        || may_pay(g, p, &[(0, "W"), (0, "G")], "Emiel the Blessed, a +1/+1 counter")?.is_none()
+        || may_pay_asking(g, p, &[(0, "W"), (0, "G")], "Emiel the Blessed, a +1/+1 counter", Some(EMIEL_ASK))?.is_none()
     {
         return Ok(());
     }

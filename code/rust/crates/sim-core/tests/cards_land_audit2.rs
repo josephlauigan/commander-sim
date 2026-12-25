@@ -118,7 +118,7 @@ fn cavern_of_souls_makes_coloured_mana_for_creature_spells_of_one_type_only() {
         .expect("another creature");
     let spell = lib.iter().copied().find(|&c| !g.db.get(c).creature && !g.db.get(c).land).unwrap();
     g.pay_for = Some(same);
-    assert_eq!(cols(&g, cavern), "WUG", "a creature of the chosen type: any colour of the deck (Chulane)");
+    assert_eq!(cols(&g, cavern), "WUBRG", "a creature of the chosen type: \"any color\" is all five");
     g.pay_for = Some(other);
     assert_eq!(cols(&g, cavern), "", "another creature type");
     g.pay_for = Some(spell);
@@ -141,7 +141,7 @@ fn hidden_grotto_taps_for_colourless() {
     let hg = lands(&mut g, P0, "Hidden Grotto", 1, false)[0];
     assert_eq!(cols(&g, hg), "", "alone: colourless only");
     lands(&mut g, P0, "Plains", 1, false);
-    assert_eq!(cols(&g, hg), "WUB", "the Plains pays the {{1}} of its {{1}},{{T}} any-colour mode");
+    assert_eq!(cols(&g, hg), "WUBRG", "the Plains pays the {{1}} of its {{1}},{{T}} any-colour mode");
     assert_eq!(amt(&g, hg), 1);
 }
 

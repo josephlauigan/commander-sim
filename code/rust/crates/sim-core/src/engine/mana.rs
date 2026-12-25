@@ -903,7 +903,9 @@ fn own_restricted(g: &Game, src: Source) -> bool {
             let d = g.db.get(g.perm(l).card());
             d.mana_restr != Restr::None || crate::human::mana::RESTRICTED_LANDS.contains(&&*d.name)
         }
-        Source::Perm(m) => mana_card(g, m).is_some_and(|c| g.db.get(c).mana_restr != Restr::None),
+        Source::Perm(m) | Source::Priest(m, _) => {
+            mana_card(g, m).is_some_and(|c| g.db.get(c).mana_restr != Restr::None)
+        }
         _ => false,
     }
 }
@@ -1868,6 +1870,22 @@ fn units_with(
             for (a, mv) in crate::impls::mikaeus_cards::priest_fodder(g, p, m, manual, &taken) {
                 u.push(Unit::free(Source::Priest(m, a), Colors::from_letters("B"), mv));
             }
+        } else if &*d.name == crate::impls::mikaeus_cards::DARK_RITES
+            && !crate::engine::combat::tap_sick(g, m)
+            && (manual || !crate::human::is_human(g, p))
+            && (manual || restr_ok_for(g, p, pay_for, d.mana_restr))
+        {
+            // "{T}, Sacrifice another creature: Add {B}{B}{B}": as the Priest's, a unit for what it would sacrifice
+            let taken: Vec<_> = u
+                .iter()
+                .filter_map(|w| match w.src {
+                    Source::Priest(_, s) => Some(s),
+                    _ => None,
+                })
+                .collect();
+            for a in crate::impls::mikaeus_cards::rites_fodder(g, p, m, manual, &taken) {
+                u.push(Unit::free(Source::Priest(m, a), Colors::from_letters("B"), 3));
+            }
         } else if &*d.name == crate::impls::tymna_cards::ELDER {
             u.extend(crate::impls::tymna_cards::elder_mana(g, m, p));
         } else if &*d.name == crate::impls::newcards_b::MARVIN && !crate::engine::combat::tap_sick(g, m) {
@@ -1978,6 +1996,8 @@ pub(crate) fn may_pay_ability(g: &Game, r: Restr, m: PermId) -> bool {
         Restr::None | Restr::NotNonartifact => true,
         Restr::CreatureSpellOrAbility | Restr::CreatureAbility => g.is_creature(m),
         Restr::ColorlessEldrazi => crate::impls::colourless::eldrazi_permanent(g, m),
+        // Avengers Tower: "a Hero spell or ... an ability of a Hero source" (the other subtype lands name spells only)
+        Restr::Subtype("hero") => crate::engine::values::has_type(g, m, "hero"),
         _ => false,
     }
 }
@@ -2045,6 +2065,8 @@ pub(crate) fn restr_ok_for(g: &Game, p: PlayerId, pay_for: Option<CardId>, r: Re
             spell().is_some_and(|d| d.creature && (d.has_subtype("dragon") || d.has_kw("changeling")))
         }
         Restr::Subtype(t) => spell().is_some_and(|d| d.has_subtype(t) || d.has_kw("changeling")),
+        Restr::DarkRites => spell()
+            .is_some_and(|d| ["vampire", "cleric", "demon"].iter().any(|t| d.has_subtype(t)) || d.has_kw("changeling")),
         Restr::CreatureType(t) => {
             pay_for.is_some_and(|c| g.db.get(c).creature && crate::impls::galadriel::card_is(g, p, c, t))
         }
@@ -2079,6 +2101,7 @@ pub fn restr_of(name: &str, tags: &crate::cards::Tags) -> Restr {
         "Rivaz of the Claw" => Restr::DragonCreature,
         "Herd Heirloom" => Restr::CreatureSpell,
         "Shang-Chi, Master of Kung Fu" => Restr::CreatureAbility,
+        crate::impls::mikaeus_cards::DARK_RITES => Restr::DarkRites,
         _ => Restr::None,
     }
 }
@@ -2677,7 +2700,8 @@ impl Leave<'_> {
         let tapped = self.tapped(&p);
         let free = |j: usize| p.used[j] == 0 && !tapped[j] && self.host(j).is_none_or(|h| !tapped[h]);
         let kept = self.kept(free);
-        if (cost, convoked(self.u, &p), std::cmp::Reverse(kept)) > (self.best.0.0, self.best.0.1.0, self.best.0.1.1) {
+        let (b, head) = (self.best.0.1, held_tapped(self.g, self.u, &p.used));
+        if (cost, convoked(self.u, &p), head, std::cmp::Reverse(kept)) > (self.best.0.0, b.0, b.1, b.2) {
             return false;
         }
         let head = (cost, left_head(self.g, self.u, &p, kept));
@@ -2767,7 +2791,8 @@ impl Leave<'_> {
             if c > 0 {
                 held = self.kept_out();
             }
-            if (std::cmp::Reverse(held), taps + c) > (self.best.0.1.1, self.best.0.1.2) {
+            let held_tapped = (0..self.u.len()).filter(|&j| self.set[j] && holds_tapped(self.g, &self.u[j])).count();
+            if (held_tapped, std::cmp::Reverse(held), taps + c) > (self.best.0.1.1, self.best.0.1.2, self.best.0.1.3) {
                 break;
             }
             self.go(k + 1, taps + c, held);
@@ -2796,7 +2821,7 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
         pools: None,
         groups: vec![],
         set: vec![false; n],
-        best: ((cost_key(g, who, plan.lr, plan.price), (0, std::cmp::Reverse(0), 0)), plan),
+        best: ((cost_key(g, who, plan.lr, plan.price), (0, 0, std::cmp::Reverse(0), 0)), plan),
         after: None,
         looks: 0,
         plans: 0,
@@ -2988,7 +3013,7 @@ fn no_more_than_needed(g: &Game, u: &[Unit], mut plan: Plan, generic: u32, pips:
 
 /// The cards whose own text asks {C} to activate or kick something (a {C} pip in a mana cost is read from the card).
 /// `tests/fix_mana9.rs` reads the Oracle texts and fails when such a card is missing
-const C_ABILITY_CARDS: [&str; 5] =
+pub const C_ABILITY_CARDS: [&str; 5] =
     ["Eldrazi Displacer", "Endbringer", "Spawn-Gang Commander", "Thanos, the Mad Titan", "Sowing Mycospawn"];
 
 /// the most coloured pips of the costs a leftover is weighed by (five: one of each colour; more mana counts as generic)
@@ -3336,9 +3361,12 @@ impl Pools {
         };
         // (and where one tap makes several mana of a colour chosen once: a sum for each set of colours does not see that
         // Nyxbloom's {U}{U}{U} and {B}{B}{B} of one Underground River are not had together)
-        // So it is with a lent ability beside one making several (a Karoo, or Ancient Tomb, under Urborg)
-        let one_colour =
-            |w: &Unit| w.amt >= 2 && w.cols.count() >= 2 && matches!(w.shape, Shape::One | Shape::OrC { .. });
+        // So it is with Kinnan's mana of the same type, and a lent ability beside one making several (a Karoo, or
+        // Ancient Tomb, under Urborg)
+        let one_colour = |w: &Unit| {
+            let same = w.extra.same > 0 || matches!(w.shape, Shape::One | Shape::OrC { .. });
+            w.amt >= 2 && w.cols.count() >= 2 && same
+        };
         let either = |w: &Unit| w.amt >= 2 && !w.lent.is_empty();
         if !u.iter().any(|w| w.act.is_some() || one_colour(w) || either(w)) && !tight() {
             return None;
@@ -3541,9 +3569,20 @@ fn tapped_by(g: &Game, w: &Unit) -> Option<PermId> {
 
 /// how good what a payment leaves is, the smallest first: as few creatures convoked, then what stays untapped, then as
 /// few taps as may be, then what stays untapped or floats
-type LeftKey = (usize, std::cmp::Reverse<u64>, usize, std::cmp::Reverse<u64>);
+type LeftKey = (usize, usize, std::cmp::Reverse<u64>, usize, std::cmp::Reverse<u64>);
 /// `LeftKey` without its last part, the costly one (`left_after`)
-type LeftHead = (usize, std::cmp::Reverse<u64>, usize);
+type LeftHead = (usize, usize, std::cmp::Reverse<u64>, usize);
+
+/// does unit w's permanent stay tapped once it is tapped (Mana Vault, Grim Monolith)? Then it is not spent where a
+/// source that untaps will do
+fn holds_tapped(g: &Game, w: &Unit) -> bool {
+    matches!(w.src, Source::Perm(m) if crate::engine::values::card_tag(g, m, Tag::Nountap))
+}
+
+/// how many such sources a payment that used `used` taps
+fn held_tapped(g: &Game, u: &[Unit], used: &[u32]) -> usize {
+    (0..u.len()).filter(|&i| used[i] > 0 && holds_tapped(g, &u[i])).count()
+}
 
 fn convoked(u: &[Unit], plan: &Plan) -> usize {
     u.iter().zip(&plan.used).filter(|(w, n)| w.shape == Shape::Convoke && **n > 0).count()
@@ -3552,8 +3591,8 @@ fn convoked(u: &[Unit], plan: &Plan) -> usize {
 fn left_key(g: &Game, u: &[Unit], sets: &Sets, plan: &Plan) -> LeftKey {
     let life = life_after(g, u, plan);
     let untapped = worth(g, u, sets, untouched(g, u, &plan.used), life);
-    let (convoked, untapped, taps) = left_head(g, u, plan, untapped);
-    (convoked, untapped, taps, std::cmp::Reverse(left_after(g, u, sets, plan)))
+    let (convoked, held_tapped, untapped, taps) = left_head(g, u, plan, untapped);
+    (convoked, held_tapped, untapped, taps, std::cmp::Reverse(left_after(g, u, sets, plan)))
 }
 
 /// the payer's life once `plan` is paid
@@ -3575,7 +3614,7 @@ fn left_head(g: &Game, u: &[Unit], plan: &Plan, untapped: u64) -> LeftHead {
     taps.sort_unstable();
     taps.dedup();
     let taps = taps.len() + (0..u.len()).filter(|&i| used[i] > 0 && tapped_by(g, &u[i]).is_none()).count();
-    (convoked(u, plan), std::cmp::Reverse(untapped), taps)
+    (convoked(u, plan), held_tapped(g, u, used), std::cmp::Reverse(untapped), taps)
 }
 
 /// what stays untapped or floats once `plan` is paid (`worth`)
@@ -3597,6 +3636,19 @@ const CHOICES: usize = 4096;
 /// Every choice of which mana abilities with a cost are activated, sources alike taken alike, none activated first.
 /// `f` gets the units as that choice taps them, those activated, and the pips their costs ask (marks of their own,
 /// `PIPS`); true stops
+/// do two activations do the same, whatever cards print them? (Two Signets of other colours don't; a Coffers-like
+/// pair under other names does: as kinds apart, a board of them took hundreds of milliseconds a payment)
+fn same_ability(a: Option<&Act>, b: Option<&Act>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => {
+            let unnamed = |x: &Act| Spec { name: "", ..*x.spec };
+            (a.generic, a.pips, a.hybrid, a.cols, a.amt, a.shape, a.per, a.untaps, unnamed(a))
+                == (b.generic, b.pips, b.hybrid, b.cols, b.amt, b.shape, b.per, b.untaps, unnamed(b))
+        }
+        (a, b) => a.is_none() && b.is_none(),
+    }
+}
+
 fn each_choice(g: &Game, u: &[Unit], mut f: impl FnMut(Vec<Unit>, &[usize], &str) -> bool) {
     let auras = if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) { hosts(g, u) } else { vec![] };
     let hosting = |i: usize| auras.contains(&Some(i));
@@ -3605,8 +3657,9 @@ fn each_choice(g: &Game, u: &[Unit], mut f: impl FnMut(Vec<Unit>, &[usize], &str
     for (i, w) in u.iter().enumerate().filter(|x| x.1.act.is_some()) {
         let alike = |k: &&mut Vec<usize>| {
             let x = u[k[0]];
-            (x.cols, x.amt, x.lent, x.lent_n, x.extra, x.act, x.shape, x.last)
-                == (w.cols, w.amt, w.lent, w.lent_n, w.extra, w.act, w.shape, w.last)
+            (x.cols, x.amt, x.lent, x.lent_n, x.extra, x.shape, x.last)
+                == (w.cols, w.amt, w.lent, w.lent_n, w.extra, w.shape, w.last)
+                && same_ability(x.act, w.act)
                 && !hosting(k[0])
                 && !hosting(i)
                 && can_hurt(g, x.src) == can_hurt(g, w.src)
@@ -3712,7 +3765,7 @@ fn plan_filtered(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: boo
         }
         let cost = cost_key(g, who, plan.lr, plan.price);
         if first_only {
-            best = Some(((cost, (0, std::cmp::Reverse(0), 0, std::cmp::Reverse(0))), plan));
+            best = Some(((cost, (0, 0, std::cmp::Reverse(0), 0, std::cmp::Reverse(0))), plan));
             return true;
         }
         if best.as_ref().is_none_or(|b| cost <= b.0.0) {
@@ -4337,7 +4390,8 @@ pub(crate) fn float_made(
         _ => Restr::None,
     };
     // how much of each colour the player still has from the other units: a Lotus's free choice keeps the scarcer colour
-    let elsewhere = |c: char| spare_elsewhere(u, used, col, i, c);
+    let wanted = wanted_colours(g, p);
+    let elsewhere = |c: char| if wanted.has(c) { spare_elsewhere(u, used, col, i, c) } else { u32::MAX };
     // Mana of any colour in a colourless-identity deck has an empty colour set (the identity is empty), but it is not
     // {C}: a Lotus's two leftover mana float as `Kind::Any`, which pays no {C} pip. Real {C} (`makes_colourless`) floats as {C}.
     let any_colour =
@@ -4353,6 +4407,13 @@ pub(crate) fn float_made(
     }
 }
 
+/// The colours floating mana is worth keeping in for p: those of p's commander, and the coloured pips of the cards p
+/// holds (a stolen or off-colour card)
+fn wanted_colours(g: &Game, p: PlayerId) -> Colors {
+    let pl = g.player(p);
+    pl.hand.iter().fold(pl.ident, |of, &c| of.union(Colors::from_letters(&g.db.get(c).pips)))
+}
+
 /// How `n` leftover mana that could each be of `cols` float: a source's own tap gives one kind for each. `pain`: a pain
 /// source tapped for {C}; `base`: the source's own mana; `elsewhere(c)`: the mana of colour c from the other units
 fn float_kinds(
@@ -4363,8 +4424,10 @@ fn float_kinds(
     any_colour: bool,
     elsewhere: &impl Fn(char) -> u32,
 ) -> Vec<(Kind, u32)> {
+    // (a colour the player has no use for comes last: `elsewhere` calls it the most plentiful there is)
     let scarcest = |taken: &[u32; 5]| {
-        (0..5).filter(|&k| cols.has(WUBRG[k])).min_by_key(|&k| (taken[k], elsewhere(WUBRG[k]))).unwrap()
+        let key = |k: usize| (elsewhere(WUBRG[k]) == u32::MAX, taken[k], elsewhere(WUBRG[k]));
+        (0..5).filter(|&k| cols.has(WUBRG[k])).min_by_key(|&k| key(k)).unwrap()
     };
     if pain {
         vec![(Kind::C, n)]
@@ -4598,6 +4661,7 @@ fn spare_elsewhere(u: &[Unit], used: &[u32], col: &[String], i: usize, c: char) 
 /// did not touch stays as it is, one it used keeps what it could still make (`leftover_groups`).
 fn units_left(g: &Game, u: &[Unit], used: &[u32], col: &[String]) -> Vec<Unit> {
     let mut v = Vec::with_capacity(u.len());
+    let wanted = u.iter().find_map(|w| payer(g, w.src)).map_or(Colors::ALL, |p| wanted_colours(g, p));
     for (i, w) in u.iter().enumerate() {
         // (a land activated for its Aura's mana alone floats all its own)
         if used[i] == 0 && !col[i].contains(OWN_FILTER) {
@@ -4607,7 +4671,7 @@ fn units_left(g: &Game, u: &[Unit], used: &[u32], col: &[String]) -> Vec<Unit> {
             v.push(if tapped { Unit { act: None, ..*w } } else { *w });
             continue;
         }
-        let elsewhere = |c: char| spare_elsewhere(u, used, col, i, c);
+        let elsewhere = |c: char| if wanted.has(c) { spare_elsewhere(u, used, col, i, c) } else { u32::MAX };
         let lent = uses_lent(g, w, used[i], &col[i]);
         let colourless = colourless_tap(g, w, lent, &col[i]);
         for (cols, amt, extra) in leftover_groups(w, lent, used[i], &col[i], elsewhere, colourless) {
@@ -4628,7 +4692,7 @@ pub(crate) fn source_restr(g: &Game, src: Source) -> Restr {
         Source::RestrLand(l) => {
             crate::impls::colourless::restricted_cc(&g.db.get(g.perm(l).card()).name).map_or(Restr::None, |(r, _)| r)
         }
-        Source::Perm(m) => mana_card(g, m).map_or(Restr::None, |c| g.db.get(c).mana_restr),
+        Source::Perm(m) | Source::Priest(m, _) => mana_card(g, m).map_or(Restr::None, |c| g.db.get(c).mana_restr),
         _ => Restr::None,
     }
 }
@@ -4804,7 +4868,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
                 }
             }
             if let Source::Priest(_, s) = w.src {
-                crate::impls::mikaeus_cards::priest_sacrifice(g, p, s)?; // the artifact is part of the cost
+                crate::impls::mikaeus_cards::priest_sacrifice(g, p, m, s)?; // the sacrifice is part of the cost
             }
             activation_paid(g, p, &w, m, !lent)?;
         }

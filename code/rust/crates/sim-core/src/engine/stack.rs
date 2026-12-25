@@ -9,10 +9,10 @@
 
 use crate::ai;
 use crate::engine::altcost;
+use crate::engine::gycast;
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{castable, on_cast};
 use crate::engine::choice::{AiPick, Spec, TrigChoice};
-use crate::engine::gycast;
 use crate::engine::hooks::run_hook;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, pay};
@@ -20,8 +20,8 @@ use crate::engine::values::{colors_of, commander_out, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens};
 use crate::flow::{Probe, Res, Stop};
 use crate::hooks::{TrigAct, Trigger};
-use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::gy_casters;
+use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
 use crate::sym::Sym;
@@ -2214,8 +2214,7 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     if counter_on_top(g, q).is_none()
         && !hand.iter().any(|&x| g.db.get(x).tag(Tag::Ctr) || &*g.db.get(x).name == "Venser, Shaper Savant")
         && gycast::gy_counters(g, q).is_empty() // --- gycast P2c: a counterspell the graveyard lets q cast
-        && gy_casters::strip_counter(g, q).is_none()
-    // ... or one a Bösium Strip would
+        && gy_casters::strip_counter(g, q).is_none() // ... or one a Bösium Strip would
     {
         return Ok(()); // nothing to respond with
     }
@@ -2332,8 +2331,7 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
     let pays = gycast::with_now(g, q, ctr, None, |g| {
         let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
         can_pay(g, q, cg + 3, &cp, false)
-            || (counter_alt_label(g, q, ctr, Some(c)).is_some()
-                && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
+            || (counter_alt_label(g, q, ctr, Some(c)).is_some() && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
     });
     if pays && gycast::with_now(g, q, ctr, None, |g| pick_counter_only(g, q, c, Some(&name))) == Some(ctr) {
         // the Strip's {3} must leave the sources the counterspell's own mana needs (the planner pays a generic cost from the most

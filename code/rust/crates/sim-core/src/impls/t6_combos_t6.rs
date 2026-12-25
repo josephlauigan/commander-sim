@@ -439,7 +439,7 @@ fn is_legend_creature(g: &Game, c: CardId) -> bool {
 /// taps for mana without help: Selvala, or a legendary mana creature (not Shang-Chi: his mana only pays creature abilities)
 fn natural_source(g: &Game, c: CardId) -> bool {
     let d = g.db.get(c);
-    &*d.name == SELVALA || d.tags.str(Tag::Dork).is_some_and(|k| k != "C")
+    &*d.name == SELVALA || (&*d.name != SHANG && d.tags.str(Tag::Dork).is_some_and(|k| k != "C"))
 }
 
 fn pb_cd(g: &Game, m: PermId) -> Option<CardId> {

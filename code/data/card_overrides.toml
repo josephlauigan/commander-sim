@@ -9295,8 +9295,9 @@ status = "Full"
 note = "{T}: untap another target permanent (a tapped land, mana creature or rock) or untap two other target legendary creatures; the AI taps only for a gain of at least one mana, six times a turn at most (t6_legends1b.rs)"
 
 ["Shang-Chi, Master of Kung Fu"]
-status = "Partial"
-note = "taps for mana as a dork; 'activate abilities as though haste' is honored by the engine's creature mana sources and the card code (ability_haste); missing: the two mana of one colour is not limited to creature abilities (restricted mana, engine-needs-legends1b.md)"
+add_tags = ["dork=A"]
+status = "Full"
+note = "{T}: two mana of any one colour, for abilities of creature sources only; 'activate abilities as though haste' is honored by the engine's creature mana sources and the card code (ability_haste)"
 
 ["Tyvar, Jubilant Brawler"]
 dsl = []
@@ -11114,3 +11115,8 @@ add_tags = ["rock=1:I"]
 
 ["Path of Ancestry"]
 add_tags = ["c=I"]
+
+["Master of Dark Rites"]
+pool_remove_tags = ["dork"]
+status = "Full"
+note = "{T}, sacrifice another creature: {B}{B}{B} for Vampire, Cleric and Demon spells (engine::mana, impls::mikaeus_cards::rites_fodder); the AI gives up only a creature token of power 1 or less"

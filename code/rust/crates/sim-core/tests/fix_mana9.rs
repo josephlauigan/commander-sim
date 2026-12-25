@@ -8,7 +8,7 @@ use sim_core::human::mana as human_mana;
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::settings::Profile;
-use sim_core::state::Game;
+use sim_core::state::{DataKey, Game, Val};
 use sim_core::testkit::*;
 use std::sync::{Arc, OnceLock};
 
@@ -58,22 +58,6 @@ fn person(g: &mut Game, s: PlayerId, want: &'static str) -> Arc<ScriptHuman> {
     }));
     g.humans.add(s, h.clone());
     h
-}
-
-fn pool(g: &mut Game, p: PlayerId, mana: &str) {
-    use sim_core::engine::pool::Kind;
-    for c in mana.chars() {
-        let k = match c {
-            'W' => Kind::W,
-            'U' => Kind::U,
-            'B' => Kind::B,
-            'R' => Kind::R,
-            'G' => Kind::G,
-            _ => Kind::C,
-        };
-        g.player_mut(p).pool.add(c, 1);
-        g.player_mut(p).mana.add(k, 1);
-    }
 }
 
 fn elk(g: &mut Game, m: PermId) {
@@ -286,4 +270,483 @@ fn vivid_meadow_makes_other_colours_twice() {
         }
     }
     assert!(mana::can_pay(&g, P, 0, "W", false), "white needs no counter");
+}
+
+// ================================================================== item 6: "may pay" is offered to a person
+
+/// hooks the dispatchers run for the AI's seats only (`cardcode::defend_hooks` and `hand_attack`, `engine::cast`)
+const AI_DISPATCHED: [&str; 5] = ["hand_blocks", "hand_defend", "hand_attack", "hand_cast", "hand_opp_cast"];
+
+/// hook functions that may ask the pool without looking at who the player is, and why
+const ALLOWED: [(&str, &str); 5] = [
+    ("gy_hate", "the cost is nothing"),
+    ("transmute", "the AI's pick of a card; the difference is asked with may_pay"),
+    ("winds", "the AI's: a person's Winds of Abandon resolves in human::cloud"),
+    ("ai_score", "Snapcaster Mage's AI target; a person is asked by target_window"),
+    ("rebuy_value", "Cloudstone Curio's valuing of what to return"),
+];
+
+/// does `code` call `name(g, ...)`?
+fn calls(code: &str, name: &str) -> bool {
+    let word = |c: char| c.is_alphanumeric() || c == '_';
+    code.match_indices(name).any(|(i, _)| {
+        let rest = &code[i + name.len()..];
+        !code[..i].ends_with(word)
+            && rest.strip_prefix('(').is_some_and(|r| {
+                let r = r.trim_start().trim_start_matches("&mut ").trim_start_matches('&');
+                r.starts_with("g,")
+            })
+    })
+}
+
+/// the top-level functions of a source file, comments taken out: (name, body)
+fn functions(src: &str) -> std::collections::HashMap<String, String> {
+    let mut out = std::collections::HashMap::new();
+    let mut open: Option<(String, String)> = None;
+    for line in src.lines() {
+        let line = line.split("//").next().unwrap_or("");
+        let head = ["fn ", "pub fn ", "pub(crate) fn ", "pub(super) fn "].iter().find_map(|h| line.strip_prefix(h));
+        if let Some(head) = head {
+            let name = head.split(['(', '<']).next().unwrap().to_string();
+            open = Some((name, String::new()));
+        }
+        if let Some((_, body)) = &mut open {
+            body.push_str(line);
+            body.push('\n');
+            if (line == "}" || head.is_some() && line.trim_end().ends_with('}'))
+                && let Some((n, b)) = open.take()
+            {
+                out.insert(n, b);
+            }
+        }
+    }
+    out
+}
+
+/// The functions of a rule hook that ask the pool, or pay from it, without looking at who the player is: a person with
+/// untapped lands and an empty pool would never be offered what they do
+fn gates_on_the_pool(rule_slots: &[String], files: &[String]) -> Vec<String> {
+    const PAY: [&str; 8] = [
+        "can_pay",
+        "pay",
+        "can_pay_spell",
+        "pay_spell",
+        "can_pay_without",
+        "pay_without",
+        "can_pay_phyrexian",
+        "pay_phyrexian",
+    ];
+    let guarded = |code: &str| ["is_human", "human_of", ".humans"].iter().any(|w| code.contains(w));
+    let mut found = std::collections::BTreeSet::new();
+    for src in files {
+        let fns = functions(src);
+        let mut todo: Vec<String> = vec![];
+        for line in src.lines() {
+            let Some((at, value)) = line.split_once(" = Some(") else { continue };
+            let slot = at.rsplit('.').next().unwrap_or("").to_string();
+            if rule_slots.contains(&slot) && !AI_DISPATCHED.contains(&slot.as_str()) {
+                let name = value.split(')').next().unwrap_or("");
+                todo.push(name.rsplit("::").next().unwrap().to_string());
+            }
+        }
+        let mut seen = std::collections::HashSet::new();
+        while let Some(f) = todo.pop() {
+            let Some(body) = fns.get(&f) else { continue };
+            if !seen.insert(f.clone()) || guarded(body) {
+                continue;
+            }
+            if PAY.iter().any(|p| calls(body, p)) {
+                found.insert(f.clone());
+            }
+            todo.extend(fns.keys().filter(|n| **n != f && calls(body, n)).cloned());
+        }
+    }
+    found.into_iter().collect()
+}
+
+fn rule_slots() -> Vec<String> {
+    include_str!("../src/hooks.rs")
+        .split("(\"")
+        .skip(1)
+        .filter_map(|x| x.split_once("\", SlotClass::Rule)").map(|y| y.0.to_string()))
+        .filter(|n| n.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'))
+        .collect()
+}
+
+#[test]
+fn no_rule_hook_gates_a_person_on_the_pool() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/impls");
+    let files: Vec<String> =
+        std::fs::read_dir(dir).unwrap().map(|f| std::fs::read_to_string(f.unwrap().path()).unwrap()).collect();
+    let slots = rule_slots();
+    assert!(slots.len() > 20 && slots.iter().any(|s| s == "etb"), "{slots:?}");
+    let found = gates_on_the_pool(&slots, &files);
+    let new: Vec<&String> = found.iter().filter(|f| !ALLOWED.iter().any(|a| a.0 == *f)).collect();
+    assert!(new.is_empty(), "these hooks gate a person on their pool (use human::mana::may_pay): {new:?}");
+}
+
+#[test]
+fn the_scan_sees_a_new_hook_that_gates_a_person_on_the_pool() {
+    let src = "fn helper(g: &mut Game, p: PlayerId) -> Res {\n    if can_pay(g, p, 1, \"\", false) {\n        \
+               pay(g, p, 1, \"\", false)?;\n    }\n    Ok(())\n}\nfn bad(g: &mut Game, p: PlayerId) -> Res {\n    \
+               helper(g, p)\n}\npub fn register(r: &mut Registry) {\n    c.etb = Some(bad);\n}\n";
+    assert_eq!(gates_on_the_pool(&["etb".into()], &[src.into()]), vec!["helper".to_string()]);
+}
+
+fn attack(g: &mut Game, attacker: PermId) -> Vec<PermId> {
+    let (mut atk, mut assign) = (vec![attacker], vec![]);
+    sim_core::cardcode::defend_hooks(g, Q, &mut atk, P, &mut assign).unwrap();
+    atk
+}
+
+#[test]
+fn a_person_uses_kor_haven_with_untapped_lands() {
+    for yes in [true, false] {
+        let mut g = game();
+        g.active = Some(Q);
+        let haven = lands(&mut g, P, "Kor Haven", 1, false)[0];
+        let w = lands(&mut g, P, "Plains", 2, false);
+        let big = perm(&mut g, Q, "Grave Titan");
+        person(&mut g, P, if yes { "Grave Titan" } else { "none" });
+        assert_eq!(attack(&mut g, big).is_empty(), yes, "the attacker's damage is prevented");
+        assert_eq!([haven, w[0], w[1]].map(|l| g.perm(l).tapped), [yes; 3]);
+    }
+}
+
+#[test]
+fn a_person_puts_talon_gates_in_from_hand_and_their_other_cards_stay() {
+    let mut g = game();
+    g.active = Some(Q);
+    let w = lands(&mut g, P, "Forest", 4, false);
+    let held = hand(&mut g, P, &["Talon Gates of Madara", "Eiganjo, Seat of the Empire"]);
+    let big = perm(&mut g, Q, "Grave Titan");
+    person(&mut g, P, "Grave Titan");
+    assert!(attack(&mut g, big).is_empty() && g.perm(big).phased);
+    assert!(w.iter().all(|&l| g.perm(l).tapped));
+    assert_eq!(g.player(P).hand, vec![held[1]], "Eiganjo is the person's to channel, not the AI's hook's");
+}
+
+#[test]
+fn a_person_chooses_the_x_of_well_of_lost_dreams() {
+    let mut g = game();
+    perm(&mut g, P, "Well of Lost Dreams");
+    let w = lands(&mut g, P, "Forest", 3, false);
+    person(&mut g, P, "X = 2");
+    sim_core::engine::life::gain(&mut g, P, 3).unwrap();
+    assert_eq!(g.player(P).hand.len(), 2);
+    assert_eq!(w.iter().filter(|&&l| g.perm(l).tapped).count(), 2);
+}
+
+// ================================================================== item 3: a refused activation changes nothing
+
+/// every card of `engine::activation`'s table
+fn activation_cards() -> Vec<String> {
+    let src = include_str!("../src/engine/activation.rs");
+    let mut names: Vec<String> = src
+        .split(['\n'])
+        .filter(|l| !l.trim_start().starts_with("//"))
+        .filter_map(|l| {
+            let at =
+                ["spec(\"", "any(\"", "pair(\"", "either(\""].iter().find_map(|f| l.find(f).map(|i| i + f.len()))?;
+            l[at..].split('"').next().map(str::to_string)
+        })
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+}
+
+#[test]
+fn a_refused_activation_changes_nothing() {
+    // (the table also names cards the data does not have)
+    let db = game().db.clone();
+    let cards: Vec<String> = activation_cards().into_iter().filter(|n| db.id(n).is_some()).collect();
+    let (mut refused, mut missing) = (0, vec![]);
+    for name in &cards {
+        // with nothing floating (the cost can't be paid), then with mana floating and every choice cancelled
+        for floating in [false, true] {
+            let mut g = game();
+            let c = card(&g, name);
+            let m = if g.db.get(c).types.has(sim_core::cards::Types::LAND) {
+                lands(&mut g, P, name, 1, false)[0]
+            } else {
+                perm(&mut g, P, name)
+            };
+            // (something for an untapper to untap, a creature to sacrifice, a card to discard)
+            perm(&mut g, P, "Llanowar Elves");
+            perm(&mut g, P, "Sol Ring");
+            hand(&mut g, P, &["Island"]);
+            if floating {
+                for (letter, kind) in [('B', 1), ('G', 1), ('R', 1), ('U', 1), ('C', 3)] {
+                    g.player_mut(P).pool.add(letter, kind);
+                }
+            }
+            let h = Arc::new(ScriptHuman::from_fn(|r| if r.choices.is_empty() { Answer::No } else { Answer::Decline }));
+            g.humans.add(P, h);
+            let ids: Vec<usize> =
+                human_mana::sources(&g, P).iter().filter(|s| s.name.contains(name.as_str())).map(|s| s.id).collect();
+            if ids.is_empty() && floating {
+                missing.push(name.clone());
+            }
+            for id in ids {
+                for colour in [None, Some('W'), Some('U'), Some('B'), Some('R'), Some('G'), Some('C')] {
+                    let mut h = g.clone();
+                    let before = format!("{h:?}");
+                    if human_mana::tap(&mut h, P, id as i64, colour).unwrap().is_some() {
+                        refused += 1;
+                        let after = format!("{h:?}");
+                        let at = before.bytes().zip(after.bytes()).position(|(a, b)| a != b).unwrap_or(0);
+                        assert!(
+                            before == after,
+                            "{name} {colour:?} floating={floating}, permanent {m:?}:\n{}\n{}",
+                            &before[at.saturating_sub(200)..(at + 100).min(before.len())],
+                            &after[at.saturating_sub(200)..(at + 100).min(after.len())]
+                        );
+                    }
+                }
+            }
+        }
+    }
+    eprintln!("activation refusals checked: {refused} over {} cards; no source listed: {missing:?}", cards.len());
+    assert!(cards.len() >= 30 && refused > 100, "{} cards, {refused} refusals", cards.len());
+}
+
+// ================================================================== items 4 and 11: restricted mana
+
+/// (source, the type it names, the colour asked, a spell it may pay, one it may not, a permanent whose ability it may
+/// pay (None: no ability), a permanent whose ability it may not)
+type Restricted =
+    (&'static str, Option<&'static str>, &'static str, &'static str, &'static str, Option<&'static str>, &'static str);
+
+#[test]
+fn restricted_mana_pays_what_its_text_names_and_nothing_else() {
+    const HERO: &str = "Captain America, Team Leader";
+    const ELF: &str = "Llanowar Elves";
+    let table: [Restricted; 17] = [
+        ("Cavern of Souls", Some("elf"), "G", ELF, "Cultivate", None, ELF),
+        ("Unclaimed Territory", Some("elf"), "G", ELF, "Cultivate", None, ELF),
+        ("Secluded Courtyard", Some("elf"), "G", ELF, "Cultivate", Some(ELF), "Spectral Sailor"),
+        ("Avengers Tower", None, "W", HERO, "Baneslayer Angel", Some(HERO), ELF),
+        ("Plaza of Heroes", None, "G", "Kinnan, Bonder Prodigy", ELF, None, ELF),
+        ("Haven of the Spirit Dragon", None, "R", "Utvara Hellkite", ELF, None, ELF),
+        ("Voldaren Estate", None, "B", "Vampire Nighthawk", ELF, None, ELF),
+        ("Delighted Halfling", None, "G", "Kinnan, Bonder Prodigy", ELF, None, ELF),
+        ("Giada, Font of Hope", None, "W", "Baneslayer Angel", HERO, None, ELF),
+        ("Hydro-Channeler", None, "U", "Counterspell", "Spectral Sailor", None, ELF),
+        ("Rivaz of the Claw", None, "B", "Utvara Hellkite", "Vampire Nighthawk", None, ELF),
+        ("Herd Heirloom", None, "G", ELF, "Cultivate", None, ELF),
+        ("Shang-Chi, Master of Kung Fu", None, "G", "", ELF, Some(ELF), "Sol Ring"),
+        ("Eldrazi Temple", None, "CC", "Thought-Knot Seer", "Sol Ring", Some("Eldrazi Displacer"), ELF),
+        ("Mishra's Workshop", None, "CCC", "Thran Dynamo", "Thought-Knot Seer", None, "Sol Ring"),
+        ("The Mightstone and Weakstone", None, "CC", "Sol Ring", "Thought-Knot Seer", Some(ELF), ""),
+        ("Castle Garenbrig", None, "G", ELF, "", None, ""),
+    ];
+    let mut wrong = vec![];
+    for (source, ctype, pips, yes, no, may, may_not) in table {
+        // (Castle Garenbrig's plain {G} is unrestricted: its six are tested in adv_fix_mana6)
+        if source == "Castle Garenbrig" {
+            continue;
+        }
+        let board = || {
+            let mut g = game();
+            let c = card(&g, source);
+            let m = if g.db.get(c).types.has(sim_core::cards::Types::LAND) {
+                lands(&mut g, P, source, 1, false)[0]
+            } else {
+                perm(&mut g, P, source)
+            };
+            if let Some(t) = ctype {
+                g.perm_mut(m).data.set(DataKey::Ctype, Val::Str(t));
+            }
+            g
+        };
+        for (spell, want) in [(yes, true), (no, false)] {
+            if spell.is_empty() {
+                continue;
+            }
+            let mut g = board();
+            let c = hand(&mut g, P, &[spell])[0];
+            let (generic, pips) = if pips.starts_with('C') { (pips.len() as u32, "") } else { (0, pips) };
+            let ai = mana::can_pay_spell(&g, P, c, generic, pips, false);
+            person(&mut g, P, "");
+            let by_hand = human_mana::can_tap_to_pay_for(&g, P, c, generic, pips);
+            if (ai, by_hand) != (want, want) {
+                wrong.push(format!("{source} -> spell {spell}: AI {ai}, person {by_hand}, want {want}"));
+            }
+        }
+        for (name, want) in [(may.unwrap_or(""), true), (may_not, false)] {
+            if name.is_empty() {
+                continue;
+            }
+            let mut g = board();
+            let m = perm(&mut g, P, name);
+            // (the permanent asked for makes no such mana itself)
+            g.perm_mut(m).tapped = true;
+            g.paying_ability = Some(m);
+            let (generic, pips) = if pips.starts_with('C') { (pips.len() as u32, "") } else { (0, pips) };
+            let got = mana::can_pay(&g, P, generic, pips, false);
+            if got != want {
+                wrong.push(format!("{source} -> ability of {name}: {got}, want {want}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+// ================================================================== item 1: {C} counts where something asks for it
+
+/// every card in the data whose activated ability has {C} in its cost is one the leftover measure knows
+#[test]
+fn the_cards_with_a_colourless_pip_in_a_cost_are_all_listed() {
+    let cache: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap();
+    let g = game();
+    let mut found: Vec<String> = vec![];
+    for i in 0..g.db.len() {
+        let name = g.db.get(sim_core::ids::CardId(i as u16)).name.to_string();
+        let Some(text) = cache[name.to_lowercase()]["oracle_text"].as_str() else { continue };
+        let asks = text.lines().any(|l| l.split_once(": ").is_some_and(|(cost, _)| cost.contains("{C}")));
+        if asks {
+            found.push(name);
+        }
+    }
+    found.sort();
+    found.dedup();
+    let missing: Vec<&String> = found.iter().filter(|n| !mana::C_ABILITY_CARDS.contains(&n.as_str())).collect();
+    assert!(missing.is_empty(), "add to C_ABILITY_CARDS: {missing:?} (found {found:?})");
+}
+
+/// only a card whose text limits its mana to the commander's colour identity is limited
+#[test]
+fn only_cards_that_name_the_colour_identity_are_limited_to_it() {
+    let cache: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap();
+    let g = game();
+    let (mut wrong, mut named) = (vec![], 0);
+    for i in 0..g.db.len() {
+        let d = g.db.get(sim_core::ids::CardId(i as u16));
+        let Some(text) = cache[d.name.to_lowercase()]["oracle_text"].as_str() else { continue };
+        let says = text.lines().any(|l| l.contains("Add ") && l.contains("commander's color identity"));
+        let tagged = d.tags.str(sim_core::tag::Tag::C).is_some_and(|c| c.contains('I'))
+            || d.tags.str(sim_core::tag::Tag::Rock).is_some_and(|c| c.contains('I'))
+            || d.tags.str(sim_core::tag::Tag::Dork).is_some_and(|c| c.contains('I'));
+        named += usize::from(says);
+        if says != tagged {
+            wrong.push(format!("{}: text {says}, tagged {tagged}", d.name));
+        }
+    }
+    assert!(named >= 4 && wrong.is_empty(), "{named} cards: {wrong:#?}");
+}
+
+// ================================================================== item 1: what a payment leaves
+
+#[test]
+fn a_city_of_brass_is_kept_over_an_underground_river_at_six_life() {
+    let mut g = game();
+    lands(&mut g, P, "Ancient Tomb", 2, false);
+    let city = lands(&mut g, P, "City of Brass", 1, false)[0];
+    lands(&mut g, P, "Underground River", 1, false);
+    g.player_mut(P).treasures = 1;
+    g.player_mut(P).life = 6;
+    assert!(mana::pay(&mut g, P, 0, "WU", false).unwrap());
+    assert!(!g.perm(city).tapped);
+}
+
+#[test]
+fn kinnans_treasure_is_two_of_one_colour_when_the_rest_is_weighed() {
+    let mut g = game();
+    perm(&mut g, P, "Kinnan, Bonder Prodigy");
+    perm(&mut g, P, "Sol Ring");
+    lands(&mut g, P, "Azorius Chancery", 1, false);
+    g.player_mut(P).treasures = 1;
+    let river = lands(&mut g, P, "Underground River", 1, false)[0];
+    g.player_mut(P).life = 6;
+    assert!(mana::pay(&mut g, P, 1, "", false).unwrap());
+    // (keeping the River pays more costs than keeping the Ring: {U}{B} and the like)
+    assert!(!g.perm(river).tapped);
+}
+
+// ================================================================== item 13
+
+#[test]
+fn nykthos_of_one_colour_under_damping_sphere() {
+    // devotion 1: it makes one {G}, which the Sphere leaves alone; devotion 2: two mana, so one {C}
+    for (devotion, want) in [(1, true), (2, false)] {
+        let mut g = game();
+        perm(&mut g, Q, "Damping Sphere");
+        lands(&mut g, P, "Nykthos, Shrine to Nyx", 1, false);
+        lands(&mut g, P, "Forest", 1, false);
+        lands(&mut g, P, "Wastes", 2, false);
+        for _ in 0..devotion {
+            perm(&mut g, P, "Sylvan Library");
+        }
+        assert_eq!(mana::can_pay(&g, P, 0, "GG", false), want, "devotion {devotion}");
+    }
+}
+
+#[test]
+fn an_incubator_token_counts_toward_the_citys_blessing_which_comes_as_soon_as_there_are_ten() {
+    let mut g = game();
+    perm(&mut g, P, "Tendershoot Dryad");
+    lands(&mut g, P, "Forest", 8, false);
+    sim_core::engine::life::check_state(&mut g).unwrap();
+    let has = |g: &Game| g.player(P).stats.iter().any(|(k, &n)| *k == sim_core::sym::intern("city_blessing") && n > 0);
+    assert!(!has(&g), "nine permanents");
+    g.player_mut(P).incubator = 3;
+    sim_core::engine::life::check_state(&mut g).unwrap();
+    assert!(has(&g));
+}
+
+#[test]
+fn shang_chi_taps_for_two_of_one_colour_for_creature_abilities_only() {
+    says("Shang-Chi, Master of Kung Fu", "Add two mana of any one color");
+    let mut g = game();
+    perm(&mut g, P, "Shang-Chi, Master of Kung Fu");
+    let elf = perm(&mut g, P, "Llanowar Elves");
+    g.perm_mut(elf).tapped = true;
+    g.paying_ability = Some(elf);
+    assert!(mana::can_pay(&g, P, 0, "UU", false));
+    assert!(!mana::can_pay(&g, P, 0, "UB", false) && !mana::can_pay(&g, P, 3, "", false));
+}
+
+#[test]
+fn at_two_life_the_river_and_the_gates_are_left_over_the_swamp_and_the_gates() {
+    // {2} taps the Swamp and one Underground River for {C}: the other River still makes {U} or feeds Talon Gates
+    let mut g = game();
+    g.player_mut(P).life = 2;
+    let swamp = lands(&mut g, P, "Swamp", 1, false)[0];
+    let gates = lands(&mut g, P, "Talon Gates of Madara", 1, false)[0];
+    let rivers = lands(&mut g, P, "Underground River", 2, false);
+    assert!(mana::pay(&mut g, P, 2, "", false).unwrap());
+    assert_eq!(g.player(P).life, 2);
+    assert!(g.perm(swamp).tapped && !g.perm(gates).tapped);
+    assert_eq!(rivers.iter().filter(|&&l| g.perm(l).tapped).count(), 1);
+}
+
+#[test]
+fn master_of_dark_rites_sacrifices_a_creature_for_vampire_cleric_and_demon_spells() {
+    says("Master of Dark Rites", "Sacrifice another creature: Add {B}{B}{B}");
+    for by_hand in [false, true] {
+        let mut g = game();
+        perm(&mut g, P, "Master of Dark Rites");
+        let vampire = hand(&mut g, P, &["Vampire Nighthawk"])[0];
+        let other = hand(&mut g, P, &["Sign in Blood"])[0];
+        let pays = |g: &mut Game, c| {
+            if by_hand {
+                person(g, P, "");
+                human_mana::can_tap_to_pay_for(g, P, c, 1, "BB")
+            } else {
+                mana::can_pay_spell(g, P, c, 1, "BB", false)
+            }
+        };
+        assert!(!pays(&mut g, vampire), "nothing to sacrifice (by hand: {by_hand})");
+        let token = sim_core::testkit::token(&mut g, P, 1);
+        assert!(pays(&mut g, vampire), "by hand: {by_hand}");
+        assert!(!pays(&mut g, other), "not a Vampire, Cleric or Demon spell (by hand: {by_hand})");
+        if !by_hand {
+            assert!(!mana::can_pay(&g, P, 0, "B", false), "no ability, no tax");
+            assert!(mana::pay_spell(&mut g, P, vampire, 1, "BB", false).unwrap());
+            assert!(!g.perm(token).on_bf, "the token was sacrificed");
+        }
+    }
 }

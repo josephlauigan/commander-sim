@@ -1065,6 +1065,7 @@ fn unfinished_business(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::stat
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, CLOUD)?.etb = Some(cloud_etb);
     let c = r.card(db, NARSIL)?;
+    c.sba = Some(crate::impls::lands::ascend_sba);
     c.attack = Some(narsil_attack);
     c.prio = Some(narsil_prio);
     r.card(db, "Hero's Blade")?.etb = Some(blade_etb);

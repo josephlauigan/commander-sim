@@ -1156,11 +1156,13 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         .copied()
         .filter(|&x| {
             let d = g.db.get(x);
-            (d.instant || d.sorcery) && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k)) && {
-                // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
-                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-                can_pay_spell(g, p, x, gn, &pips, false)
-            }
+            (d.instant || d.sorcery)
+                && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k))
+                && {
+                    // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
+                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                    can_pay_spell(g, p, x, gn, &pips, false)
+                }
         })
         .collect();
     let Some(x) = max_by(&cs, |c| {

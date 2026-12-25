@@ -741,6 +741,10 @@ pub fn sources(g: &Game, p: PlayerId) -> Vec<SourceInfo> {
         if let Source::RestrLand(l) = u.src {
             d.restricted = restricted_cc_text(g, l).map(|(_, kind)| kind); // (auto-tapping never uses it)
         }
+        if matches!(u.src, Source::Priest(..)) && crate::engine::mana::source_restr(g, u.src) == Restr::DarkRites {
+            d.restricted = Some("Vampire, Cleric or Demon spell");
+            d.name.push_str(" (Vampire, Cleric and Demon spells only)");
+        }
         if let Source::Land(l) | Source::RestrLand(l) = u.src {
             let extra = aura_mana(g, p, l);
             d.amount += extra.iter().map(|e| e.1.amt).sum::<u32>();
@@ -1298,6 +1302,17 @@ pub fn could_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
 /// says which way; the AI pays the first way it can (whether it wants to is the caller's test, made before). Which of
 /// `costs` was paid, or None
 pub fn may_pay(g: &mut Game, p: PlayerId, costs: &[(u32, &str)], what: &str) -> Res<Option<usize>> {
+    may_pay_asking(g, p, costs, what, None)
+}
+
+/// `may_pay` with the card's own words for the question
+pub fn may_pay_asking(
+    g: &mut Game,
+    p: PlayerId,
+    costs: &[(u32, &str)],
+    what: &str,
+    ask: Option<&str>,
+) -> Res<Option<usize>> {
     if !super::is_human(g, p) {
         let can = |c: &(u32, &str)| crate::engine::mana::can_pay(g, p, c.0, c.1, false);
         let Some(i) = costs.iter().position(can) else { return Ok(None) };
@@ -1308,7 +1323,8 @@ pub fn may_pay(g: &mut Game, p: PlayerId, costs: &[(u32, &str)], what: &str) -> 
         return Ok(None);
     }
     let labels: Vec<String> = can.iter().map(|&i| cost_text(costs[i].0, costs[i].1)).collect();
-    if !super::choices::yes_no(g, p, &format!("{what}: pay {}?", labels.join(" or ")))? {
+    let ask = ask.map_or_else(|| format!("{what}: pay {}?", labels.join(" or ")), str::to_string);
+    if !super::choices::yes_no(g, p, &ask)? {
         return Ok(None);
     }
     let k = if can.len() > 1 {
@@ -1505,6 +1521,9 @@ fn auto_plan(g: &Game, p: PlayerId, card: Option<CardId>, generic: u32, pips: &s
         let mut taken = vec![];
         for w in priests {
             let Source::Priest(m, a) = w.src else { continue };
+            if !crate::engine::mana::restr_ok_for(g, p, pay_for, crate::engine::mana::source_restr(g, w.src)) {
+                continue; // (Master of Dark Rites' {B}{B}{B} is for its three creature types)
+            }
             if !taken.iter().any(|&(x, y)| x == m || y == a) {
                 taken.push((m, a));
                 units.push(w);

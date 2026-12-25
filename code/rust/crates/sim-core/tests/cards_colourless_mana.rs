@@ -550,17 +550,18 @@ fn emrakuls_grant_makes_an_any_colour_land_pay_c_pips() {
     assert!(payable(&g, "Kozilek's Command"), "the granted {{C}}{{C}} is real {{C}}");
 }
 
-/// what Gilded Lotus leaves floating is mana of any colour, in a colourless deck: it pays no {C} pip, and Sol Ring's
-/// {C}{C} floats as {C}
+/// what Gilded Lotus leaves floating is coloured mana of one colour ("any one color"), in a colourless deck too: it
+/// pays no {C} pip, and Sol Ring's {C}{C} floats as {C}
 #[test]
-fn a_lotus_leftover_floats_as_any_colour_not_c() {
+fn a_lotus_leftover_floats_as_one_colour_not_c() {
     let mut g = tbl();
     perm(&mut g, P0, "Gilded Lotus");
     let sol = hand(&mut g, P0, &["Sol Ring"])[0];
     let (gn, pips) = cost_of(&g, P0, sol);
     assert!(pay_spell(&mut g, P0, sol, gn, &pips, false).unwrap());
-    let any: u32 = g.player(P0).mana.iter().filter(|m| m.key.kind == Kind::Any).map(|m| m.amt).sum();
-    assert_eq!((any, floating(&g, Restr::None)), (2, 0), "two mana of any colour, no {{C}}");
+    let left: Vec<(Kind, u32)> = g.player(P0).mana.iter().map(|m| (m.key.kind, m.amt)).collect();
+    assert_eq!(floating(&g, Restr::None), 0, "no {{C}}");
+    assert!(matches!(left[..], [(k, 2)] if k != Kind::C && k != Kind::Any), "two mana of one colour: {left:?}");
     // a Sol Ring tapped for {C}{C} to pay {1} floats one {C}
     let mut g = tbl();
     perm(&mut g, P0, "Sol Ring");

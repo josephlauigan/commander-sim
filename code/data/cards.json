@@ -87651,7 +87651,6 @@
    "pips": "B",
    "tags": {
     "pow": "1",
-    "dork": "B",
     "noatk": true
    },
    "pow": 1,
@@ -123534,7 +123533,7 @@
     "warrior": true,
     "pow": "2",
     "oneclr": true,
-    "dork": "C",
+    "dork": "A",
     "noatk": true
    },
    "pow": 2,
@@ -123553,9 +123552,7 @@
    "identity": "G",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "You may activate abilities of creatures you control as though those creatures had haste."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 2,
     "land": false,

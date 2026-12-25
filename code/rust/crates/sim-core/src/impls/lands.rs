@@ -208,7 +208,8 @@ pub fn permanents(g: &Game, p: PlayerId) -> u32 {
     let pl = g.player(p);
     let body = |m: PermId| g.animated.iter().any(|a| a.1 == m);
     let perms = pl.perms.iter().filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && !body(m)).count();
-    (perms + count(g, p)) as u32 + pl.treasures + pl.clues + pl.foods + pl.bloods
+    // (the engine keeps the one Incubator token as its counters on the player)
+    (perms + count(g, p)) as u32 + pl.treasures + pl.clues + pl.foods + pl.bloods + u32::from(pl.incubator > 0)
 }
 
 /// The city's blessing (ascend: ten or more permanents; once had, kept for the game, CR 702.131c): does p have it, or
@@ -224,6 +225,13 @@ pub fn city_blessing(g: &mut Game, p: PlayerId) -> bool {
         return true;
     }
     false
+}
+
+/// An ascend permanent gives its controller the blessing as soon as they have ten, not only when the card asks
+pub fn ascend_sba(g: &mut Game, src: PermId) -> Res {
+    let p = g.perm(src).owner;
+    city_blessing(g, p);
+    Ok(())
 }
 
 /// how many lands p controls (`controlled`)

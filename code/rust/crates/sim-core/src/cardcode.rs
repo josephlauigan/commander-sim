@@ -683,7 +683,10 @@ pub fn defend_hooks(
             f(g, c, p, atk, d, assign)?;
         }
     }
-    if !crate::ai::is_main(hand_key(g, d)) {
+    // (a person's two are asked whatever their deck: it is their choice, not the deck's AI)
+    let person = crate::human::is_human(g, d);
+    let ai = !crate::ai::is_main(hand_key(g, d));
+    if ai {
         if !g.hooks.is_empty() {
             for (src, imp) in hooks::hooked(g, Event::Defend) {
                 (imp.defend.unwrap())(g, src, d, p, atk, assign)?;
@@ -692,16 +695,17 @@ pub fn defend_hooks(
                 }
             }
         }
-        let person = crate::human::is_human(g, d);
         for c in g.player(d).hand.clone() {
             if !person && let Some(f) = imp_of(g, c).and_then(|i| i.hand_defend) {
                 f(g, c, d, p, atk, assign)?;
             }
         }
-        if person {
-            // (Talon Gates' {4} from hand has no other way for a person: they are asked)
-            crate::impls::t6_lands::gates_defend_person(g, d, p, atk)?;
-        }
+    }
+    if person {
+        // (Talon Gates' {4} from hand has no other way for a person: they are asked)
+        crate::impls::t6_lands::gates_defend_person(g, d, p, atk)?;
+    }
+    if ai || person {
         for l in g.player(d).lands.clone() {
             if crate::engine::mana::moon_land(g, l) {
                 continue; // Blood Moon: no abilities

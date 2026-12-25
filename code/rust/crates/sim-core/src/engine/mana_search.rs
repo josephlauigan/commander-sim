@@ -289,32 +289,43 @@ impl<'a> Search<'a> {
         }
         let c = self.pips[j];
         let next_same = self.pips.get(j + 1) == Some(&c);
-        let mut tried: Vec<usize> = vec![];
+        // (the classes of untapped units tried at this pip, as bits; past 128 classes, a list)
+        let (mut tried, mut more): (u128, Vec<usize>) = (0, vec![]);
         for pos in start..self.order.len() {
             let i = self.order[pos];
             if self.used[i] == 0 {
-                if tried.contains(&self.class[i]) {
+                let k = self.class[i];
+                if if k < 128 { tried & (1 << k) != 0 } else { more.contains(&k) } {
                     continue;
                 }
-                tried.push(self.class[i]);
+                if k < 128 {
+                    tried |= 1 << k;
+                } else {
+                    more.push(k);
+                }
                 // (a unit alike that is tapped already and takes this pip at no more cost: two such units are
                 // interchangeable, so the pip moved to the tapped one costs nothing and leaves this one free)
                 // (not between activated ones: which of them a pip pays for decides the order they can be activated in)
                 if self.u[i].shape != Shape::Filter
                     && self.order[start..pos].iter().any(|&k| {
                         self.class[k] == self.class[i] && self.used[k] > 0 && {
-                            let mut pips = self.col[k].clone();
-                            pips.push(c);
-                            cheapest(self.g, &self.u[k], self.used[k] + 1, &pips).is_some_and(|x| x.0 == self.price[k])
+                            self.col[k].push(c);
+                            let at = cheapest(self.g, &self.u[k], self.used[k] + 1, &self.col[k]);
+                            self.col[k].pop();
+                            at.is_some_and(|x| x.0 == self.price[k])
                         }
                     })
                 {
                     continue;
                 }
             }
-            let mut pips = self.col[i].clone();
-            pips.push(c);
-            let Some((price, _)) = cheapest(self.g, &self.u[i], self.used[i] + 1, &pips) else { continue };
+            // (the pip is put on the unit's own list and taken off again: no copy for each node)
+            self.col[i].push(c);
+            let Some((price, _)) = cheapest(self.g, &self.u[i], self.used[i] + 1, &self.col[i]) else {
+                self.col[i].pop();
+                continue;
+            };
+            self.col[i].pop();
             let total = self.total - self.price[i] + price + host_price(self.g, self.u, &self.host, &self.used, i);
             let lr = self.lr + u32::from(self.used[i] == 0 && self.u[i].last);
             if !self.ok(total) || !self.better(lr, total) {
@@ -322,8 +333,8 @@ impl<'a> Search<'a> {
             }
             // (the room it had is read with the pips it had)
             let was = self.room(i);
-            let (old_col, old_price, old_total, old_room) =
-                (std::mem::replace(&mut self.col[i], pips), self.price[i], self.total, self.room_left);
+            let (old_price, old_total, old_room) = (self.price[i], self.total, self.room_left);
+            self.col[i].push(c);
             self.used[i] += 1;
             let old_lr = std::mem::replace(&mut self.lr, lr);
             (self.price[i], self.total) = (price, total);
@@ -331,7 +342,7 @@ impl<'a> Search<'a> {
             self.place(j + 1, if next_same { pos } else { 0 });
             self.lr = old_lr;
             self.used[i] -= 1;
-            self.col[i] = old_col;
+            self.col[i].pop();
             (self.price[i], self.total, self.room_left) = (old_price, old_total, old_room);
         }
     }

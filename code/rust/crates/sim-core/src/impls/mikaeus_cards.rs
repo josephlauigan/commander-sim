@@ -311,16 +311,47 @@ pub fn priest_fodder(g: &Game, p: PlayerId, m: PermId, person: bool, taken: &[Sa
     out
 }
 
-/// the sacrifice half of the Priest's cost, once its unit is paid with: what the Priest sacrificed goes if p still has it
-/// (a trigger during the payment may have taken it: the mana was made all the same)
-pub fn priest_sacrifice(g: &mut Game, p: PlayerId, s: Sac) -> Res {
+pub const DARK_RITES: &str = "Master of Dark Rites";
+
+/// The creatures p's Master of Dark Rites `m` could sacrifice. A person may give up any other creature of theirs; the AI
+/// only a creature token of power 1 or less, the weakest, not one `taken` already
+pub fn rites_fodder(g: &Game, p: PlayerId, m: PermId, person: bool, taken: &[Sac]) -> Vec<Sac> {
+    let pl = g.player(p);
+    let mut out: Vec<(Sac, i32)> = vec![];
+    for &a in pl.perms.iter().chain(&pl.lands) {
+        if a == m
+            || !live(g, a)
+            || !g.is_creature(a)
+            || no_sac(g, a)
+            || g.sac_reserved == Some(a)
+            || out.iter().any(|f| f.0 == Sac::Perm(a))
+        {
+            continue;
+        }
+        let power = crate::engine::chars::power(g, a);
+        if !person && (!g.perm(a).token || power > 1 || g.perm(a).is_cmd || taken.contains(&Sac::Perm(a))) {
+            continue;
+        }
+        out.push((Sac::Perm(a), power));
+    }
+    if !person {
+        out.sort_by_key(|&(_, power)| power);
+        out.truncate(1);
+    }
+    out.into_iter().map(|f| f.0).collect()
+}
+
+/// the sacrifice half of the Priest's (and Master of Dark Rites') cost, once the unit of `m` is paid with: what it
+/// sacrificed goes if p still has it (a trigger during the payment may have taken it: the mana was made all the same)
+pub fn priest_sacrifice(g: &mut Game, p: PlayerId, m: PermId, s: Sac) -> Res {
+    let to = g.perm(m).name.clone();
     match s {
         Sac::Perm(a) => {
             let is_land = g.player(p).lands.contains(&a);
             if !live(g, a) || !(is_land || g.player(p).perms.contains(&a)) {
                 return Ok(());
             }
-            crate::glog!(g, "    {} sacrifices {} to Priest of Yawgmoth", g.player(p).name, g.perm(a).name);
+            crate::glog!(g, "    {} sacrifices {} to {to}", g.player(p).name, g.perm(a).name);
             if is_land && !g.is_creature(a) {
                 // a land goes to the graveyard as a land: its sacrifice and its leaving are both events
                 let cd = g.perm(a).real_card();
@@ -341,7 +372,7 @@ pub fn priest_sacrifice(g: &mut Game, p: PlayerId, s: Sac) -> Res {
             if token_count(g, p, k) == 0 {
                 return Ok(());
             }
-            crate::glog!(g, "    {} sacrifices a {k} token to Priest of Yawgmoth", g.player(p).name);
+            crate::glog!(g, "    {} sacrifices a {k} token to {to}", g.player(p).name);
             let pl = g.player_mut(p);
             match k {
                 "Treasure" => pl.sac_treasure(),

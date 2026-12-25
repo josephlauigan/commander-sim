@@ -846,16 +846,18 @@ fn rivaz_second_colour_cancel_reports_failure_without_tapping_or_adding_mana() {
     assert_eq!(g.player(P0).pool.total(), 0);
 }
 
+/// "any combination of colors" is all five, whoever plays it
 #[test]
-fn rivaz_controlled_by_a_colourless_player_refuses_mana_without_panicking() {
+fn rivaz_controlled_by_a_colourless_player_offers_every_colour_without_panicking() {
     let mut g = tbl();
     g.player_mut(P0).ident = sim_core::cards::Colors::NONE;
     let src = perm(&mut g, P0, RIVAZ);
     g.perm_mut(src).sick = false;
-    passes(&mut g);
+    seat(&mut g, P0, vec![cancel()]);
     let source =
         hm::sources(&g, P0).into_iter().find(|s| s.perm.is_some_and(|i| g.player(P0).perms[i] == src)).unwrap();
-    assert!(hm::tap(&mut g, P0, source.id as i64, None).unwrap().unwrap().contains("coloured mana"));
+    assert_eq!(source.colours, "WUBRG");
+    assert!(hm::tap(&mut g, P0, source.id as i64, None).unwrap().unwrap().contains("Cancelled"));
     assert!(!g.perm(src).tapped);
     assert_eq!(g.player(P0).pool.total(), 0);
 }

@@ -260,6 +260,7 @@ fn loki_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    r.card(db, SHANG)?.dyn_mana_perm = Some(|_, _, _| 2); // "{T}: Add two mana of any one color"
     r.card(db, IORETH)?.options = Some(untap_options);
     r.card(db, MARVIN)?.options = Some(marvin_both);
     walker(r, db, TYVAR, &TYVAR_AB)?;

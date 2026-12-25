@@ -165,7 +165,7 @@ pub fn pile_dig(g: &mut Game, p: PlayerId, rest: (u32, String)) -> Res<bool> {
 fn pay_leaving(g: &mut Game, p: PlayerId, generic: u32, rest: &(u32, String)) -> Res<bool> {
     let units = crate::engine::mana::mana_units(g, p, false);
     let set_aside = crate::engine::mana::plan_pay(g, &units, rest.0, &rest.1);
-    let Some((reserved, _)) = set_aside.filter(|_| units.iter().all(|w| w.amt == 1)) else {
+    let Some((reserved, _)) = set_aside.filter(|_| units.iter().all(|w| w.amt == 1 && w.act.is_none())) else {
         return pay(g, p, generic, "", false);
     };
     let free: Vec<Unit> = units.iter().enumerate().filter(|(i, _)| reserved[*i] == 0).map(|(_, w)| *w).collect();

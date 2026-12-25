@@ -127,6 +127,8 @@ pub enum Restr {
     CreatureSpellOrAbility,
     /// only for activating abilities of creature sources (Shang-Chi)
     CreatureAbility,
+    /// only to cast Vampire, Cleric and Demon spells (Master of Dark Rites)
+    DarkRites,
     /// only to cast a colourless Eldrazi spell (a colourless spell with the Eldrazi type, or a changeling): Eldrazi Temple's
     /// {C}{C}. A person may also spend it on an activated ability of a colourless Eldrazi (`human::mana::ManaPool::eldrazi`)
     ColorlessEldrazi,

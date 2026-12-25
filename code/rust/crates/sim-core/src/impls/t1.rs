@@ -1854,7 +1854,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Goblin Rabblemaster")?;
     c.attack = Some(rabble_attack); // its upkeep Goblin: rules2's hook (goblin_upkeep is overridden in Python)
     // Legion Warboss: rules2's upkeep hook replaces t1's (goblin_upkeep)
-    r.card(db, "Tilonalli's Summoner")?.attack = Some(tilonalli);
+    let summoner = r.card(db, "Tilonalli's Summoner")?;
+    summoner.attack = Some(tilonalli);
+    summoner.sba = Some(crate::impls::lands::ascend_sba);
     r.card(db, "Shared Animosity")?.attack = Some(animosity);
     r.card(db, "Moonshaker Cavalry")?.etb = Some(moonshaker);
     r.card(db, "Ogre Battledriver")?.etb = Some(battledriver);
@@ -1901,7 +1903,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     // Ezuri, Renegade Leader: its options hook is model_gaps_a4.rs (the overrun)
     r.card(db, "Allosaurus Shepherd")?.options = Some(allosaurus);
     r.card(db, "Beastmaster Ascension")?.attack = Some(bma);
-    r.card(db, "Tendershoot Dryad")?.upkeep = Some(tendershoot);
+    let dryad = r.card(db, "Tendershoot Dryad")?;
+    dryad.upkeep = Some(tendershoot);
+    dryad.sba = Some(crate::impls::lands::ascend_sba);
     r.card(db, "Guardian Project")?.etb = Some(guardian);
     let c = r.card(db, "Nath of the Gilt-Leaf")?;
     c.upkeep = Some(nath_up);
