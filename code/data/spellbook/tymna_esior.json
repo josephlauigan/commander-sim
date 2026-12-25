@@ -1,13 +1,13 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-22",
+  "fetched": "2026-12-24",
   "deck": "tymna_esior",
   "commanders": [
     "Tymna the Weaver",
     "Esior, Wardwing Familiar"
   ],
-  "request_sha256": "e6b139a81f3834a2973bb2e8846d8583a45b4e8ab3344e7e29ee85203ec78738",
+  "request_sha256": "93c2c9c8cc04c79e2941c486a3b5aee180e70580c03935fe144e398b17bae788",
   "identity": "WUB",
   "included": [
     {
@@ -32,7 +32,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1681
+      "popularity": 1690
     },
     {
       "id": "2517-5299",
@@ -56,7 +56,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1632
+      "popularity": 1635
     }
   ],
   "included_by_changing_commanders": [],
@@ -87,38 +87,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 385313,
-      "missing": [
-        "Hullbreaker Horror"
-      ]
-    },
-    {
-      "id": "513-2364--47",
-      "cards": [
-        {
-          "name": "Hullbreaker Horror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mana Vault",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [
-        "Permanent Castable for {C}{C}"
-      ],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 81930,
+      "popularity": 386879,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -145,7 +114,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 58265,
+      "popularity": 58459,
       "missing": [
         "Felidar Guardian"
       ]
@@ -174,7 +143,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39281,
+      "popularity": 39353,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -203,7 +172,7 @@
       "mana": "{12}{W}{W}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 27048,
+      "popularity": 27096,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -239,38 +208,9 @@
       "mana": "{4}{W}{W} plus enough mana to pay for command tax, if applicable",
       "bracket": "S",
       "legal": true,
-      "popularity": 17983,
+      "popularity": 18005,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
-      ]
-    },
-    {
-      "id": "542-2364",
-      "cards": [
-        {
-          "name": "Tidespout Tyrant",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mana Vault",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control a nontoken permanent that can be cast using {C}{C}.",
-      "mana": "{1}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 14165,
-      "missing": [
-        "Tidespout Tyrant"
       ]
     },
     {
@@ -300,7 +240,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13810,
+      "popularity": 13873,
       "missing": [
         "Walking Ballista"
       ]
@@ -330,7 +270,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12007,
+      "popularity": 11993,
       "missing": [
         "Secret Arcade // Dusty Parlor"
       ]
@@ -357,7 +297,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10621,
+      "popularity": 10648,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -386,7 +326,7 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10416,
+      "popularity": 10459,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -413,9 +353,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{B}{B}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 8494,
+      "popularity": 8533,
       "missing": [
         "Ad Nauseam"
       ]
@@ -444,7 +384,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 8262,
+      "popularity": 8288,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -473,7 +413,7 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8123,
+      "popularity": 8158,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -503,7 +443,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4950,
+      "popularity": 4943,
       "missing": [
         "Enchanted Evening"
       ]
@@ -530,7 +470,7 @@
       "mana": "{1}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 4397,
+      "popularity": 4416,
       "missing": [
         "Leonin Relic-Warder"
       ]
@@ -557,7 +497,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3658,
+      "popularity": 3675,
       "missing": [
         "Felidar Guardian"
       ]
@@ -584,7 +524,7 @@
       "mana": "{2}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 3470,
+      "popularity": 3480,
       "missing": [
         "Touch the Spirit Realm"
       ]
@@ -613,7 +553,7 @@
       "mana": "{2}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 2175,
+      "popularity": 2179,
       "missing": [
         "Zethi, Arcane Blademaster"
       ]
@@ -645,7 +585,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2166,
+      "popularity": 2175,
       "missing": [
         "Triskelion"
       ]
@@ -672,7 +612,7 @@
       "mana": "{2}{W}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2068,
+      "popularity": 2060,
       "missing": [
         "Naru Meha, Master Wizard"
       ]
@@ -699,7 +639,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1923,
+      "popularity": 1932,
       "missing": [
         "Felidar Guardian"
       ]
@@ -732,7 +672,7 @@
       "mana": "{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1723,
+      "popularity": 1726,
       "missing": [
         "Lumbering Battlement"
       ]
@@ -761,7 +701,7 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1566,
+      "popularity": 1572,
       "missing": [
         "Demonic Pact"
       ]
@@ -788,7 +728,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1554,
+      "popularity": 1558,
       "missing": [
         "Enchanted Evening"
       ]
@@ -817,9 +757,50 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1514,
+      "popularity": 1521,
       "missing": [
         "Spellbinder"
+      ]
+    },
+    {
+      "id": "1090-1895-6626-6867",
+      "cards": [
+        {
+          "name": "Appa, Steadfast Guardian",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Restoration Angel",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Pearl Medallion",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Wind Crystal",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{W}{W} plus commander tax if applicable",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1117,
+      "missing": [
+        "Appa, Steadfast Guardian"
       ]
     },
     {
@@ -846,7 +827,7 @@
       "mana": "{2}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1053,
+      "popularity": 1059,
       "missing": [
         "Demonic Pact"
       ]
@@ -881,7 +862,7 @@
       "mana": "{4}{W}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 981,
+      "popularity": 982,
       "missing": [
         "Lethal Vapors"
       ]
@@ -908,7 +889,7 @@
       "mana": "{4}{W}{W}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 812,
+      "popularity": 817,
       "missing": [
         "Balancing Act"
       ]
@@ -937,7 +918,7 @@
       "mana": "{3}{U}{W} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 699,
+      "popularity": 700,
       "missing": [
         "Second Chance"
       ]
@@ -964,38 +945,9 @@
       "mana": "{1}{W}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 637,
+      "popularity": 640,
       "missing": [
         "Out of Time"
-      ]
-    },
-    {
-      "id": "3605-4413",
-      "cards": [
-        {
-          "name": "Kederekt Leviathan",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Dance of the Dead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Return all nonland permanents to owner's hand each turn"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}{B}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 583,
-      "missing": [
-        "Kederekt Leviathan"
       ]
     },
     {
@@ -1022,9 +974,38 @@
       "mana": "{2}",
       "bracket": "S",
       "legal": true,
-      "popularity": 582,
+      "popularity": 618,
       "missing": [
         "Kobayashi Maru Scenario"
+      ]
+    },
+    {
+      "id": "3605-4413",
+      "cards": [
+        {
+          "name": "Kederekt Leviathan",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Dance of the Dead",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Return all nonland permanents to owner's hand each turn"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{B}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 588,
+      "missing": [
+        "Kederekt Leviathan"
       ]
     },
     {
@@ -1049,9 +1030,38 @@
       "mana": "{2}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 515,
+      "popularity": 520,
       "missing": [
         "Touch the Spirit Realm"
+      ]
+    },
+    {
+      "id": "2770-8297",
+      "cards": [
+        {
+          "name": "Kobayashi Maru Scenario",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Donate",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game at the beginning of their next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "All modes but \"Abandon Ship\" have been chosen for Kobayashi Maru Scenario.",
+      "mana": "{2}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 451,
+      "missing": [
+        "Kobayashi Maru Scenario"
       ]
     },
     {
@@ -1084,38 +1094,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 438,
+      "popularity": 440,
       "missing": [
         "Enchanted Evening"
-      ]
-    },
-    {
-      "id": "2770-8297",
-      "cards": [
-        {
-          "name": "Kobayashi Maru Scenario",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Donate",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Target opponent loses the game at the beginning of their next upkeep"
-      ],
-      "requires": [],
-      "prerequisites": "All modes but \"Abandon Ship\" have been chosen for Kobayashi Maru Scenario.",
-      "mana": "{2}{U}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 424,
-      "missing": [
-        "Kobayashi Maru Scenario"
       ]
     },
     {
@@ -1140,7 +1121,7 @@
       "mana": "{1}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 343,
+      "popularity": 346,
       "missing": [
         "Journey to Nowhere"
       ]
@@ -1228,7 +1209,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{6}{U}{U}",
-      "bracket": "P",
+      "bracket": "C",
       "legal": true,
       "popularity": 128,
       "missing": [
@@ -1257,7 +1238,7 @@
       "mana": "{4}{U}{U}{U}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 117,
+      "popularity": 119,
       "missing": [
         "Azor, the Lawbringer"
       ]
@@ -1284,7 +1265,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 109,
+      "popularity": 112,
       "missing": [
         "Wispweaver Angel"
       ]
@@ -1311,7 +1292,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4}{U}{U}{U}",
-      "bracket": "P",
+      "bracket": "C",
       "legal": true,
       "popularity": 67,
       "missing": [
@@ -1340,7 +1321,7 @@
       "requires": [],
       "prerequisites": "You control at least three additional nontoken enchantments.",
       "mana": "{4}{U}{U}{U}",
-      "bracket": "O",
+      "bracket": "E",
       "legal": true,
       "popularity": 65,
       "missing": [
@@ -1375,7 +1356,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 62,
+      "popularity": 63,
       "missing": [
         "Skybind"
       ]

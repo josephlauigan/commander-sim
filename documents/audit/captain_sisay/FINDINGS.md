@@ -21,7 +21,7 @@ Not measured for the current list (no sim has run on it; see Tested). Nothing he
 - **Job gained:** a free blink at each of our end steps (Eternal Witness, Avenger of Zendikar, Wood Elves, Reclamation Sage, the Watcher or the Predator). Once a turn, so no new loop; not legendary, so Sisay does not find it.
 - **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** repeatable blinks 2 => 3 (23% => 33%; Emiel, the harnessed Mind Stone, the Closet). A consistency gain.
 - **Counts:** mana value 3 => 5; enchantments 13 => 12, artifacts 4 => 5; creatures 34, lands 34, Game Changers (3) unchanged.
-- **Checks:** Conjurer's Closet is Commander-legal, colourless, not a Game Changer; Master Chef was in the `captain_sisay` list on origin/main (59c188f9f). Commander Spellbook was not refetched.
+- **Checks:** Conjurer's Closet is Commander-legal, colourless, not a Game Changer; Master Chef was in the `captain_sisay` list on origin/main (59c188f9f). Commander Spellbook refetched 2026-12-24: the same 10 included combinations and 77 near-misses, none naming the Closet.
 - **Ownership:** Closet `have` (printing inr 321, from the Lurrus deck); Master Chef was `proxy`. Proxies 20 => 19.
 - **Engine facts (after the verdict):** the Closet is Full; Master Chef was Unmodeled. No engine sim has run on this change.
 - **KB:** `cardgen find --name NAME --full` for Conjurer's Closet, Master Chef, Mirri, Inspiring Leader and Privileged Position (data 2026-12-23, roles rules-only).
