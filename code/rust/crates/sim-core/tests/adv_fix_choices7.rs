@@ -365,8 +365,8 @@ fn both_modes_of_phantom_interference_cost_their_sum() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
-/// the cost with what was chosen as the spell was cast is one total, whether it is priced at once (`plus`) or what is
-/// left is asked for later (`still_due`). Return the Favor {R}{R}, spree +{1}; Orim's Chant {W}, kicker {W}
+/// the cost with what was chosen as the spell was cast is one total (`plus`). Return the Favor {R}{R}, spree +{1};
+/// Orim's Chant {W}, kicker {W}
 #[test]
 fn an_added_cost_is_part_of_the_one_total() {
     let mut bad = vec![];
@@ -379,13 +379,12 @@ fn an_added_cost_is_part_of_the_one_total() {
         let one = mana::named_cost(&g, P, c, 0, "RR").plus(1, "").total();
         let c = card(&g, "Orim's Chant");
         let cost = mana::cost_of(&g, P, c);
-        let kicked = cost.total() + cost.still_due(0, "W").total();
-        assert_eq!(cost.plus(0, "W").total(), chant, "{name}: priced at once");
+        let kicked = cost.plus(0, "W").total();
         if one != favor {
             bad.push(format!("{name}: Return the Favor with one mode costs {one}, not {favor}"));
         }
         if kicked != chant {
-            bad.push(format!("{name}: Orim's Chant, then its kicker, costs {kicked}, not {chant}"));
+            bad.push(format!("{name}: Orim's Chant kicked costs {kicked}, not {chant}"));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));

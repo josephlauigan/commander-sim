@@ -74,14 +74,6 @@ impl Cost {
         Cost { raw: self.raw.saturating_add(generic as i64), pips: all, off, ..self.clone() }
     }
 
-    /// what an additional cost adds to the total: `plus` less this cost
-    pub fn still_due(&self, generic: u32, pips: &str) -> Cost {
-        let whole = self.plus(generic, pips);
-        let due = whole.total().saturating_sub(self.total()) as usize;
-        let pips: String = whole.pips.chars().skip(self.pips.chars().count()).take(due).collect();
-        Cost::new((due - pips.chars().count()) as u32, pips)
-    }
-
     /// this total with nothing left over to cover an addition (an alternative cost was paid in its place, or what is
     /// added is the cost of something else)
     pub fn no_slack(&self) -> Cost {
