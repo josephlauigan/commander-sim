@@ -790,7 +790,6 @@ fn coalition_relic_charge_reaches_the_main_phase() {
 }
 
 #[test]
-#[ignore = "engine audit: Elspeth Tirel -5, open"]
 fn elspeth_tirel_destroys_other_nonland_permanents() {
     let mut g = game();
     let e = perm(&mut g, P, "Elspeth Tirel");

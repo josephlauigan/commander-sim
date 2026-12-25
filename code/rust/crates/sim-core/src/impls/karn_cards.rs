@@ -135,11 +135,11 @@ pub fn eval(g: &Game, p: PlayerId, w: Wipe, skip: Option<PermId>) -> (f64, f64) 
     (ol, ml)
 }
 
-/// what wipe `w` looks at: the nonland permanents, and for the Disk ("all artifacts") the artifact lands
+/// what wipe `w` looks at: the nonland permanents, and for the Disk ("all artifacts ... and enchantments") the lands that are either
 fn looked_at(g: &Game, w: Wipe) -> Vec<(PlayerId, PermId)> {
     let mut out = all_perms(g);
     if w == Wipe::Disk {
-        out.extend(crate::engine::removal::artifact_lands(g));
+        out.extend(crate::engine::removal::typed_lands(g));
     }
     out
 }

@@ -24679,7 +24679,7 @@
           "what": {
            "sel": "all",
            "filter": {
-            "type": "artifact"
+            "type": "ae"
            }
           }
          }
@@ -42533,7 +42533,8 @@
        "what": {
         "sel": "all",
         "filter": {
-         "type": "land",
+         "type": "nonland",
+         "nontoken": true,
          "other": true
         }
        }

@@ -586,12 +586,12 @@ pub fn select(
     }
 }
 
-/// the artifact lands an "all ..." removal reaches beside the permanents `select` gives (`removal::artifact_lands`)
-fn all_artifact_lands(g: &Game, p: PlayerId, sel: &Sel, src: Option<PermId>) -> Vec<PermId> {
+/// the lands an "all ..." removal reaches beside the permanents `select` gives (`removal::typed_lands`)
+fn all_typed_lands(g: &Game, p: PlayerId, sel: &Sel, src: Option<PermId>) -> Vec<PermId> {
     if sel.sel.as_deref() != Some("all") {
         return vec![];
     }
-    let lands = crate::engine::removal::artifact_lands(g).into_iter().map(|x| x.1);
+    let lands = crate::engine::removal::typed_lands(g).into_iter().map(|x| x.1);
     lands.filter(|&m| matches(g, p, m, sel.filter.as_ref(), src)).collect()
 }
 
@@ -974,7 +974,7 @@ fn run(
         "destroy" | "exile" | "bounce" | "tuck" => {
             let sel = sel_or_empty(&e.what);
             let mut ms = select(g, p, &sel, true, ctx, src, spell);
-            ms.extend(all_artifact_lands(g, p, &sel, src));
+            ms.extend(all_typed_lands(g, p, &sel, src));
             if e.kind == "bounce"
                 && let Some(t) = src.and_then(|s| crate::impls::garland::ropemaster_target(g, p, s))
             {
@@ -2372,7 +2372,7 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
                 match sel.sel.as_deref() {
                     Some("all") => {
                         let mut ms = select(g, p, &sel, true, &DslCtx::default(), None, spell);
-                        ms.extend(all_artifact_lands(g, p, &sel, None));
+                        ms.extend(all_typed_lands(g, p, &sel, None));
                         v +=
                             ms.iter().map(|&m| pval(g, m) * if g.perm(m).owner != p { 1.0 } else { -1.2 }).psum() / 2.0;
                     }

@@ -169,6 +169,15 @@ pub fn filt(phrase: &str) -> Obj {
             break;
         }
     }
+    // "destroy all other permanents except for lands and tokens" (Elspeth Tirel): the word "lands" is what is left out
+    if p.contains("permanents except for lands and tokens") {
+        f.set("type", "nonland");
+        f.set("nontoken", true);
+    }
+    // "destroy all artifacts and enchantments" (Cleansing Nova): both
+    if p.contains("artifacts and enchantments") {
+        f.set("type", "ae");
+    }
     // "noncreature artifact or noncreature enchantment" (Haywire Mite): one of the two, not any noncreature permanent
     if p.contains("noncreature artifact or noncreature enchantment") {
         let alts = [obj! {"type" => "artifact"}, obj! {"type" => "enchantment"}];

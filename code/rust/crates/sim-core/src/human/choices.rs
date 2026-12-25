@@ -431,7 +431,7 @@ pub fn describe_mode(ms: &[Effect]) -> String {
             _ => None,
         };
         if let Some(t) = filter.and_then(|f| f.kind.as_ref()).filter(|t| !t.is_empty()) {
-            let t = t.replace('_', " ");
+            let t = if t == "ae" { "artifact or enchantment".to_string() } else { t.replace('_', " ") };
             // a sacrifice mode names the tokens it takes or spares, so a person can tell the modes apart
             match filter {
                 Some(f) if e.kind == "sacrifice" && f.nontoken == Some(true) => w += &format!(" (nontoken {t})"),

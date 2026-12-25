@@ -1949,7 +1949,7 @@ fn deed(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>
     let mut best: Option<(f64, u32)> = None;
     for x in 0..=avail {
         let hit = |m: PermId| !g.perm(m).phased && m != src && deed_hit(g, m, x);
-        let lands = crate::engine::removal::artifact_lands(g);
+        let lands = crate::engine::removal::typed_lands(g);
         let of = |q: PlayerId| {
             let theirs = lands.iter().filter(move |x| x.0 == q).map(|x| x.1);
             g.player(q).perms.iter().copied().chain(theirs).filter(|&m| hit(m)).map(|m| pval(g, m)).psum()
@@ -1983,7 +1983,7 @@ fn deed_go(g: &mut Game, src: PermId, p: PlayerId, x: i64) -> Res<bool> {
     }
     let alive: Vec<PlayerId> = g.players.iter().filter(|q| q.alive).map(|q| q.id).collect();
     for q in alive {
-        let lands = crate::engine::removal::artifact_lands(g);
+        let lands = crate::engine::removal::typed_lands(g);
         for (_, l) in lands.into_iter().filter(|y| y.0 == q) {
             if deed_hit(g, l, x) {
                 crate::impls::fixes::destroy_land(g, q, l)?;

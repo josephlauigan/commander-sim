@@ -1571,15 +1571,17 @@ fn every_targeted_players_share_of_a_spell_is_counted() {
     assert!(aff[0].1 > alone[0].1, "two permanents of one player weigh more, each once: {aff:?} {alone:?}");
 }
 
-/// "destroy all artifacts": the artifact lands go too, under Nevinyrral's Disk, Pernicious Deed and Cleansing Nova
+/// "destroy all artifacts": the artifact lands go too, under Nevinyrral's Disk, Pernicious Deed and Cleansing Nova, and
+/// so does Urza's Saga, a land that is an enchantment
 #[test]
 fn a_mass_effect_that_names_artifacts_takes_the_artifact_lands() {
     let mut bad = vec![];
     for name in ["Nevinyrral's Disk", "Pernicious Deed", "Cleansing Nova"] {
         let mut g = game();
         lands(&mut g, P0, "Great Furnace", 1, false);
+        lands(&mut g, P0, "Urza's Saga", 1, false);
         lands(&mut g, P0, "Mountain", 1, false);
-        for n in ["Grave Titan", "Wurmcoil Engine", "Blightsteel Colossus"] {
+        for n in ["Rhystic Study", "Grave Titan", "Wurmcoil Engine", "Blightsteel Colossus"] {
             perm(&mut g, P0, n);
         }
         match name {
@@ -1599,12 +1601,36 @@ fn a_mass_effect_that_names_artifacts_takes_the_artifact_lands() {
                 hand(&mut g, P1, &[name]);
                 pool(&mut g, P1, &[('W', 5)]);
                 casts_choosing(&mut g, P1, vec!["artifact"]);
+                stack::settle_stack(&mut g).unwrap(); // (under Rhystic Study's trigger)
             }
         }
         let left: Vec<&str> = g.player(P0).lands.iter().map(|&l| g.perm(l).name).collect();
-        if left != ["Mountain"] {
-            bad.push(format!("{name}: {left:?} {}", logged(&g)));
+        let study = g.player(P0).perms.iter().any(|&m| g.perm(m).name == "Rhystic Study");
+        if left != ["Mountain"] || study {
+            bad.push(format!("{name}: {left:?} study {study} {}", logged(&g)));
         }
     }
     assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// "destroy all other permanents except for lands and tokens": no land, no token, not Elspeth
+#[test]
+fn elspeth_tirels_ultimate_leaves_lands_and_tokens() {
+    let mut g = game();
+    let e = perm(&mut g, P0, "Elspeth Tirel");
+    g.perm_mut(e).loyalty = Some(6);
+    lands(&mut g, P1, "Seat of the Synod", 1, false);
+    lands(&mut g, P1, "Urza's Saga", 1, false);
+    lands(&mut g, P1, "Island", 1, false);
+    for n in ["Grave Titan", "Sol Ring", "Rhystic Study"] {
+        perm(&mut g, P1, n);
+    }
+    let tokens = g.player(P1).perms.iter().filter(|&&m| g.perm(m).token).count();
+    let idx = g.db.get(g.perm(e).card()).abilities.len() - 1;
+    assert!(sim_core::dsl::use_loyalty(&mut g, P0, e, idx as u16).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(e).on_bf, "other");
+    assert_eq!(g.player(P1).lands.len(), 3, "lands: {}", logged(&g));
+    assert!(tokens > 0 && g.player(P1).perms.len() == tokens, "{} {}", g.player(P1).perms.len(), logged(&g));
+    assert!(g.player(P1).perms.iter().all(|&m| g.perm(m).token), "tokens only: {}", logged(&g));
 }
