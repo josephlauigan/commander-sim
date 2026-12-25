@@ -592,6 +592,18 @@ impl Plan {
     }
 }
 
+/// what the plan of a Sisay line still fetches and casts (nothing for another line)
+pub(crate) fn plan_bill(g: &Game, p: PlayerId, combo: &str) -> Vec<Later> {
+    let plan = if combo.contains("DDR") {
+        ddr_plan(g, p, false)
+    } else if combo.contains("Flash Unicorn") {
+        uni_plan(g, p, false)
+    } else {
+        None
+    };
+    plan.map_or_else(Vec::new, |x| x.rest(g, p, x.casts.len(), 0))
+}
+
 /// Sisay fetches the next planned piece (a step of the Sisay lines)
 fn fetch_next(g: &mut Game, p: PlayerId, plan: Option<Plan>) -> Res<bool> {
     let Some(plan) = plan else {

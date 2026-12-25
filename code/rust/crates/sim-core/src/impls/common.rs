@@ -879,6 +879,7 @@ fn sentinel(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if x != 0
         && can_pay(g, caster, x.max(0) as u32, "", false)
         && total_mana(g, caster, false) as i32 >= x + 2
+        && crate::engine::reserve::spares(g, caster, x.max(0) as u32)
         && pay(g, caster, x.max(0) as u32, "", false)?.checked()
     {
         crate::t6stats::flow_tax(g, o, "Esper Sentinel", true); // --- ai-flow

@@ -449,6 +449,17 @@ pub fn payable(g: &Game, p: PlayerId, parts: &[Later]) -> bool {
     Search { g, p, budget: BUDGET }.solve(parts, &lists).is_some()
 }
 
+/// whether p can pay an optional {generic} (a tax an opponent's permanent asks for) and still pay what is held for later
+/// (`keeping`). True when nothing is held, or what is held can't be paid anyway
+pub fn spares(g: &Game, p: PlayerId, generic: u32) -> bool {
+    let Some((_, rest)) = g.later.as_deref().filter(|x| x.0 == p && !x.1.is_empty()) else { return true };
+    if !payable(g, p, rest) {
+        return true;
+    }
+    let parts: Vec<Later> = std::iter::once(Later::ability(generic, "")).chain(rest.iter().cloned()).collect();
+    payable(g, p, &parts)
+}
+
 /// which sources of `u` pay {generic} + `pips` now so that what `Game::later` holds for p can still be paid. None: no
 /// such payment (or nothing is held): the planner's own pick is made
 pub(crate) fn choose(g: &Game, p: PlayerId, u: &[Unit], generic: u32, pips: &str, convoke: bool) -> Option<Choice> {

@@ -499,7 +499,11 @@ fn archaic_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         if crate::human::choices::pay_tax(g, caster, 2, "Wandering Archaic (or its owner may copy the spell)")? {
             return Ok(());
         }
-    } else if worth >= 2.0 && can_pay(g, caster, 2, "", false) && pay(g, caster, 2, "", false)?.checked() {
+    } else if worth >= 2.0
+        && can_pay(g, caster, 2, "", false)
+        && crate::engine::reserve::spares(g, caster, 2)
+        && pay(g, caster, 2, "", false)?.checked()
+    {
         crate::glog!(g, "    {} pays {{2}} (Wandering Archaic)", pname(g, caster));
         return Ok(());
     }

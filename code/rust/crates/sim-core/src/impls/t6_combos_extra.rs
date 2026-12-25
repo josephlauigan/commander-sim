@@ -667,13 +667,7 @@ fn ad_ready(g: &Game, p: PlayerId) -> Ready {
     {
         return no();
     }
-    let oracle_line = in_hand_or_lib(g, p, ORACLE)
-        && (in_hand_or_lib(g, p, CONSULT) || in_hand_or_lib(g, p, PACT))
-        && can_pay(g, p, 3, "BBUUB", false);
-    let breach_line = in_hand_or_lib(g, p, BREACH)
-        && in_hand_or_lib(g, p, LED)
-        && in_hand_or_lib(g, p, BRAIN_FREEZE)
-        && can_pay(g, p, 4, "BBR", false);
+    let (oracle_line, breach_line) = (oracle_dig(g, p), breach_dig(g, p));
     if !(oracle_line || breach_line) {
         return no();
     }
@@ -770,7 +764,7 @@ fn found_a_line(g: &mut Game, p: PlayerId) -> Res<bool> {
 
 const AD_STEPS: [Step; 2] = [
     step("cast Ad Nauseam", StepKind::Spell, cast_ad).billed(bill_ad),
-    step("play the line the cards drawn made ready", StepKind::Engine, found_a_line),
+    step("play the line the cards drawn made ready", StepKind::Engine, found_a_line).billed(bill_found),
 ];
 
 /// the line found (if any) ran its own steps and finish; nothing more to do
@@ -1181,6 +1175,33 @@ fn bill_led(g: &Game, p: PlayerId) -> Vec<Later> {
 
 fn bill_ad(g: &Game, p: PlayerId) -> Vec<Later> {
     spell_bill(g, p, in_hand(g, p, AD))
+}
+
+/// the line the dig is for: the mana `ad_ready` asks for besides Ad Nauseam's own, so that nothing paid before the line
+/// is found (a protection spell, an opponent's tax) takes it
+fn bill_found(g: &Game, p: PlayerId) -> Vec<Later> {
+    if oracle_dig(g, p) {
+        vec![Later::ability(0, "UUB")]
+    } else if breach_dig(g, p) {
+        vec![Later::ability(1, "R")]
+    } else {
+        vec![]
+    }
+}
+
+/// Thassa's Oracle with an exile spell can be found and paid for after Ad Nauseam
+fn oracle_dig(g: &Game, p: PlayerId) -> bool {
+    in_hand_or_lib(g, p, ORACLE)
+        && (in_hand_or_lib(g, p, CONSULT) || in_hand_or_lib(g, p, PACT))
+        && can_pay(g, p, 3, "BBUUB", false)
+}
+
+/// the Underworld Breach line can be found and paid for after Ad Nauseam
+fn breach_dig(g: &Game, p: PlayerId) -> bool {
+    in_hand_or_lib(g, p, BREACH)
+        && in_hand_or_lib(g, p, LED)
+        && in_hand_or_lib(g, p, BRAIN_FREEZE)
+        && can_pay(g, p, 4, "BBR", false)
 }
 
 fn bill_horror(g: &Game, p: PlayerId) -> Vec<Later> {

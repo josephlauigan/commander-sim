@@ -756,3 +756,15 @@ fn deadly_dispute_is_offered_only_with_a_sacrifice_the_mana_leaves() {
     assert!(!g.player(P).hand.contains(&c) && !g.perm(elf).on_bf && !g.perm(s).on_bf);
     assert_eq!(g.player(P).treasures, 1, "the old one paid; Dispute made one");
 }
+
+/// an opponent's optional tax is not paid out of the mana a line under way still needs
+#[test]
+fn a_tax_is_declined_when_paying_it_would_starve_a_line() {
+    let mut g = game_of(&[SISAY, KRAUM, KRENKO], 1);
+    g.active = Some(P);
+    let islands = lands(&mut g, P, "Island", 2, false);
+    let line = vec![Later::ability(2, "")];
+    let unpaid = reserve::keeping(&mut g, P, line, |g| sim_core::cardcode::rhystic_unpaid(g, P).unwrap());
+    assert!(unpaid && islands.iter().all(|&l| !g.perm(l).tapped), "both Islands are the line's");
+    assert!(!sim_core::cardcode::rhystic_unpaid(&mut g, P).unwrap(), "with nothing held the {{1}} is paid");
+}

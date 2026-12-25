@@ -305,7 +305,13 @@ pub fn go_ok(g: &Game, p: PlayerId, combo: &str) -> bool {
 /// Cast Silence (two or more opponents could answer) or Orim's Chant (one) before the line starts, when the mana for
 /// both is there. Returns true if a protection spell was cast.
 pub fn protect_before_go(g: &mut Game, p: PlayerId, need: (u32, String)) -> Res<bool> {
-    protect_step(g, p, need, None)
+    protect_step(g, p, need, vec![], None)
+}
+
+/// `protect_before_go` for a line whose costs are known one by one (`parts`): the protection leaves them payable. A
+/// line with steps pays more than its `need`
+pub(crate) fn protect_line(g: &mut Game, p: PlayerId, need: (u32, String), parts: Vec<Later>) -> Res<bool> {
+    protect_step(g, p, need, parts, None)
 }
 
 /// --- stage4: the protection step of a plan deck that opted in (`knobs.protect_before_go`), which is not a Tier 6 deck.
@@ -320,7 +326,18 @@ pub fn protect_before_go_opt_in(
     need: (u32, String),
     reprice: &dyn Fn(&Game, CardId) -> Option<(u32, String)>,
 ) -> Res<bool> {
-    protect_step(g, p, need, Some(reprice))
+    protect_step(g, p, need, vec![], Some(reprice))
+}
+
+/// `protect_before_go_opt_in` with the line's costs one by one
+pub(crate) fn protect_line_opt_in(
+    g: &mut Game,
+    p: PlayerId,
+    need: (u32, String),
+    parts: Vec<Later>,
+    reprice: &dyn Fn(&Game, CardId) -> Option<(u32, String)>,
+) -> Res<bool> {
+    protect_step(g, p, need, parts, Some(reprice))
 }
 
 /// `opt_in`: None for a Tier 6 player (the rules above, unchanged); Some(reprice) for a plan deck that opted in
@@ -328,6 +345,7 @@ fn protect_step(
     g: &mut Game,
     p: PlayerId,
     need: (u32, String),
+    parts: Vec<Later>,
     opt_in: Option<&dyn Fn(&Game, CardId) -> Option<(u32, String)>>,
 ) -> Res<bool> {
     let stops: Vec<(PlayerId, f64)> = g.opps(p).map(|q| (q, stop_chance(g, q))).filter(|x| x.1 >= 0.15).collect();
@@ -360,8 +378,13 @@ fn protect_step(
         };
         // the protection is paid so that the line's mana is left (`reserve`); without such a payment it is not cast
         let cost = crate::engine::mana::cost_of(g, p, c);
-        let line = vec![Later::ability(need.0, &need.1)];
-        if !reserve::payable(g, p, &[Later::spell(c, &cost), line[0].clone()]) {
+        // one by one where they are known and the mana pays them (a repriced line: only when it has no sum of its own)
+        let listed = !parts.is_empty()
+            && (opt_in.is_none() || (need.0 == 0 && need.1.is_empty()))
+            && reserve::payable(g, p, &parts);
+        let line = if listed { parts.clone() } else { vec![Later::ability(need.0, &need.1)] };
+        let all: Vec<Later> = std::iter::once(Later::spell(c, &cost)).chain(line.iter().cloned()).collect();
+        if !reserve::payable(g, p, &all) {
             continue;
         }
         let ctx = if silence { Ctx::default() } else { Ctx { face: Some(stops[0].0), ..Ctx::default() } };

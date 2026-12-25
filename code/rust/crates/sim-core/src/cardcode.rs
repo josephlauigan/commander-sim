@@ -144,7 +144,8 @@ pub fn revolt(g: &Game, p: PlayerId) -> bool {
 /// anyway don't stop it paying.
 pub fn spare_after(g: &Game, p: PlayerId, n: u32) -> bool {
     use crate::engine::mana::{can_pay, cost_of, total_mana};
-    if !can_pay(g, p, n, "", false) {
+    // (nor what a line under way still has to pay: `reserve::keeping`)
+    if !can_pay(g, p, n, "", false) || !crate::engine::reserve::spares(g, p, n) {
         return false;
     }
     let avail = total_mana(g, p, false);

@@ -913,13 +913,16 @@ pub fn attempt(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         let turns = g.player(p).turns;
         if ok && playable(g, p, cmb, &casts) && g.player(p).combo_turn != Some((turns, cmb.name)) {
             let need = mana_need(g, p, cmb, &casts);
+            // what the protection has to leave: the line's costs, and what a Sisay line's plan still fetches and casts
+            let mut parts = line_parts(g, p, cmb, &casts);
+            parts.extend(crate::impls::t6_combos_t6::plan_bill(g, p, cmb.name));
             if t6 {
-                crate::ai::t6_table::protect_before_go(g, p, need)?;
+                crate::ai::t6_table::protect_line(g, p, need, parts)?;
             } else {
                 // --- stage4: the opt-in deck's step: Silence also against a single answer when it holds no Orim's Chant,
                 // and only if the line is still playable and priced right with the protection spell counted as cast
                 let reprice = |g: &Game, c: CardId| line_after_cast(g, p, cmb, c);
-                crate::ai::t6_table::protect_before_go_opt_in(g, p, need, &reprice)?;
+                crate::ai::t6_table::protect_line_opt_in(g, p, need, parts, &reprice)?;
             }
         }
     }
