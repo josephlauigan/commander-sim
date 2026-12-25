@@ -430,17 +430,6 @@ fn no_card_reaches_a_protected_player_it_targets() {
     assert!(reached.is_empty(), "{reached:#?}");
 }
 
-#[test]
-#[ignore]
-fn debug_drive() {
-    for name in std::env::var("DRIVE").unwrap().split(';') {
-        for person in [false, true] {
-            let (g, _) = drive(name, "Opposition Agent", person, TOP, false);
-            println!("== {name} person {person}: {:#?}", g.log);
-        }
-    }
-}
-
 // ------------------------------------------------------------------ once each turn, per permanent
 
 /// a second permanent with the same ability, as a copy that the legend rule leaves alone
@@ -632,5 +621,280 @@ fn a_shock_or_modal_land_is_paid_for_only_when_the_mana_is_used() {
         let c = card(&g, land);
         settle(&mut g);
         assert_eq!(turn::pays_for_land(&g, P, c, 2), pays, "{spell} with {land} and {n} {lands_of}");
+    }
+}
+
+// ------------------------------------------------------------------ a fog against a combo claim
+
+#[test]
+fn a_persons_fog_in_the_loop_window_stops_an_attack_claim() {
+    for cast_it in [false, true] {
+        let mut g = seats(&["kinnan-bonder-mana-combo", KR]);
+        for n in ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"] {
+            let m = perm(&mut g, P, n);
+            g.perm_mut(m).sick = false;
+        }
+        lands(&mut g, Q, "Forest", 8, false);
+        hand(&mut g, Q, &["Constant Mists"]);
+        g.player_mut(Q).pool.add('G', 2); // floating, as a person taps before casting
+        let mut act = cast_it.then(|| serde_json::json!({"do":"cast","card":0}));
+        let h = ScriptHuman::from_fn(move |r| match r.kind {
+            "priority" => Answer::Action(act.take().unwrap_or_else(|| serde_json::json!({"do":"pass"}))),
+            _ => r.choices.iter().position(|c| c.contains("none")).map_or(Answer::Cancel, Answer::Pick),
+        });
+        g.humans.add(Q, Arc::new(h));
+        settle(&mut g);
+        let line = combos::combo_index("Kiki-Jiki + Zealous Conscripts / Felidar / Resto").unwrap();
+        assert!(combos::attempt(&mut g, P, line as i64).unwrap());
+        assert_eq!(g.player(Q).alive, cast_it, "cast {cast_it}: {:?}", g.log);
+    }
+}
+
+// ------------------------------------------------------------------ the sixth review's untested points
+
+#[test]
+fn a_creature_damaged_by_dragonfire_that_dies_later_is_exiled() {
+    let mut g = seats(&[KR, KRENKO]);
+    let m = perm(&mut g, Q, "Archon of Cruelty"); // 6/6
+    settle(&mut g);
+    let fire = card(&g, "Scorching Dragonfire");
+    sim_core::engine::removal::apply_removal(&mut g, Some(P), m, "dmg3", Some(fire)).unwrap();
+    settle(&mut g);
+    assert!(g.perm(m).on_bf, "{:?}", g.log);
+    zones::die(&mut g, m, "destroy").unwrap();
+    let cd = g.perm(m).card();
+    assert!(g.player(Q).exile.contains(&cd) && !g.player(Q).gy.contains(&cd), "{:?}", g.log);
+}
+
+#[test]
+fn an_umbra_takes_the_damage_with_it_and_a_phased_creature_keeps_out_of_it() {
+    let mut g = seats(&[KR, KRENKO]);
+    let m = perm(&mut g, Q, "Llanowar Elves");
+    let a = perm(&mut g, Q, "Hyena Umbra");
+    g.perm_mut(a).attached = Some(m);
+    g.auras.push(a);
+    settle(&mut g);
+    life::damage_creatures(&mut g, P, None, &[(m, 3)]).unwrap();
+    settle(&mut g);
+    assert!(g.perm(m).on_bf && !g.perm(a).on_bf, "the Umbra is destroyed instead: {:?}", g.log);
+    assert_eq!(life::marked(&g, m), 0, "and the damage is removed");
+    let t = perm(&mut g, Q, "Archon of Cruelty");
+    life::mark(&mut g, t, 6);
+    g.perm_mut(t).phased = true;
+    settle(&mut g);
+    assert!(g.perm(t).on_bf, "a phased-out creature is not looked at: {:?}", g.log);
+}
+
+#[test]
+fn archivist_sees_each_search_that_puts_a_land_in() {
+    let mut g = seats(&[KR, KRENKO]);
+    perm(&mut g, Q, "Archivist of Oghma");
+    let top: Vec<CardId> = (0..10).map(|_| take(&mut g, P, "Forest")).collect();
+    g.player_mut(P).library = top;
+    let life = g.player(Q).life;
+    for (n, name) in ["Rampant Growth", "Cultivate", "Farseek"].iter().enumerate() {
+        if *name == "Farseek" {
+            let swamp = take(&mut g, P, "Swamp");
+            g.player_mut(P).library.push(swamp);
+        }
+        resolve(&mut g, P, name, Ctx::default());
+        assert_eq!(g.player(Q).life - life, n as i32 + 1, "{name}: {:?}", g.log);
+    }
+}
+
+#[test]
+fn put_in_lands_keep_the_table_rules_and_their_own() {
+    let put = |g: &mut Game, name: &str| {
+        let c = take(g, P, name);
+        let l = turn::land_put_in(g, P, c, Default::default()).unwrap();
+        settle(g);
+        l
+    };
+    let mut g = seats(&[KR, KRENKO]);
+    let l = put(&mut g, "Glacial Fortress");
+    assert!(g.perm(l).tapped, "a check land with no Plains or Island");
+    let l = put(&mut g, "Spirebluff Canal");
+    assert!(!g.perm(l).tapped, "a fast land with one other land");
+    lands(&mut g, P, "Island", 3, false);
+    let l = put(&mut g, "Spirebluff Canal");
+    assert!(g.perm(l).tapped, "a fast land with five others");
+    let l = put(&mut g, "Glacial Fortress");
+    assert!(!g.perm(l).tapped, "a check land with an Island");
+    let l = put(&mut g, "Simic Growth Chamber");
+    assert!(g.perm(l).tapped, "a bounce land comes in tapped");
+    let mut g = seats(&[KR, KRENKO]);
+    perm(&mut g, Q, "Blood Moon");
+    let life = g.player(P).life;
+    let l = put(&mut g, "Steam Vents");
+    assert!(!g.perm(l).tapped && g.player(P).life == life, "a Mountain under Blood Moon: nothing to pay");
+    let mut g = seats(&[KR, KRENKO]);
+    perm(&mut g, P, "Spelunking");
+    let l = put(&mut g, "Glacial Fortress");
+    assert!(!g.perm(l).tapped, "Spelunking");
+}
+
+/// each of two copies triggers, and a doubler adds one to each
+#[test]
+fn two_copies_and_a_doubler_count_each_trigger() {
+    // (the card, the doubler, what its controller's opponent loses when a creature comes in or dies)
+    for (copies, doubler, want) in [(1, false, 1), (2, false, 2), (1, true, 2), (2, true, 4)] {
+        let mut g = seats(&[KR, KRENKO]);
+        for i in 0..copies {
+            let m = perm(&mut g, P, "Warleader's Call");
+            if i > 0 {
+                g.perm_mut(m).name = "a copy";
+            }
+        }
+        if doubler {
+            perm(&mut g, P, "Panharmonicon");
+        }
+        settle(&mut g);
+        let life = g.player(Q).life;
+        let c = card(&g, "Llanowar Elves");
+        zones::enter(&mut g, P, c, zones::Enter::default()).unwrap();
+        settle(&mut g);
+        assert_eq!(life - g.player(Q).life, want, "Warleader's Call x{copies}, {doubler}: {:?}", g.log);
+    }
+    for (copies, doubler, want) in [(1, false, 2), (2, false, 4), (2, true, 8)] {
+        let mut g = seats(&[KR, KRENKO]);
+        for i in 0..copies {
+            let m = perm(&mut g, P, "Massacre Wurm");
+            if i > 0 {
+                g.perm_mut(m).name = "a copy";
+            }
+        }
+        if doubler {
+            perm(&mut g, P, "Teysa Karlov");
+        }
+        let elf = perm(&mut g, Q, "Llanowar Elves");
+        settle(&mut g);
+        let life = g.player(Q).life;
+        zones::die(&mut g, elf, "destroy").unwrap();
+        settle(&mut g);
+        assert_eq!(life - g.player(Q).life, want, "Massacre Wurm x{copies}, {doubler}: {:?}", g.log);
+    }
+}
+
+/// Tergrid's theft of a creature land that Containment Priest keeps out: the card stays its owner's
+#[test]
+fn a_stolen_land_that_never_entered_stays_its_owners_card() {
+    let mut g = seats(&[KR, KRENKO]);
+    perm(&mut g, P, "Tergrid, God of Fright // Tergrid's Lantern");
+    perm(&mut g, Q, "Containment Priest");
+    let arbor = take(&mut g, Q, "Dryad Arbor");
+    g.player_mut(Q).gy.push(arbor);
+    zones::tergrid_steal(&mut g, Q, arbor, Q).unwrap();
+    settle(&mut g);
+    assert!(g.player(Q).exile.contains(&arbor) || g.player(Q).gy.contains(&arbor), "its owner's: {:?}", g.log);
+    assert!(!g.player(P).exile.contains(&arbor), "not the thief's: {:?}", g.log);
+}
+
+/// the rest of the review's table: a second copy (not a legend-rule casualty) triggers too
+#[test]
+fn a_second_copy_of_each_table_card_triggers() {
+    let two = |name: &str| {
+        let mut g = seats(&[KR, KRENKO]);
+        let top: Vec<CardId> = (0..10).map(|_| take(&mut g, P, "Island")).collect();
+        g.player_mut(P).library = top;
+        for tag in ["Copy A", "Copy B"] {
+            let m = perm(&mut g, P, name);
+            g.perm_mut(m).name = tag;
+        }
+        settle(&mut g);
+        g
+    };
+    let cast = |g: &mut Game, who: PlayerId| {
+        let c = hand(g, who, &["Mind Stone"])[0];
+        lands(g, who, "Mountain", 2, false);
+        g.active = Some(who);
+        assert!(sim_core::ai::brain::do_cast(g, who, c, None).unwrap(), "{:?}", g.log);
+        settle(g);
+    };
+
+    let mut g = two("Aetherflux Reservoir");
+    let life = g.player(P).life;
+    cast(&mut g, P);
+    assert_eq!(g.player(P).life - life, 2, "Aetherflux: {:?}", g.log);
+
+    let mut g = two("Kaervek the Merciless");
+    let life = g.player(Q).life;
+    cast(&mut g, Q);
+    assert_eq!(life - g.player(Q).life, 4, "Kaervek: {:?}", g.log);
+
+    let mut g = two("Sauron, the Dark Lord");
+    cast(&mut g, Q);
+    let army: i32 = g.player(P).perms.iter().filter(|&&m| g.perm(m).token).map(|&m| sim_core::engine::values::epow(&g, m)).sum();
+    assert_eq!(army, 2, "Sauron: {:?}", g.log);
+
+    let mut g = two("Birgi, God of Storytelling");
+    cast(&mut g, P);
+    assert_eq!(g.player(P).mana.total(), 2, "Birgi: {:?}", g.log);
+
+    let mut g = two("Eris, Roar of the Storm");
+    let n = g.player(P).perms.len();
+    cast(&mut g, P);
+    cast(&mut g, P);
+    let tokens = g.player(P).perms.iter().filter(|&&m| g.perm(m).token).count();
+    assert_eq!(tokens, 2, "Eris ({n} before): {:?}", g.log);
+
+    let mut g = two("Iron Man, Armored Avenger");
+    let pow = |g: &Game| g.player(P).perms.iter().map(|&m| sim_core::engine::values::epow(g, m)).sum::<i32>();
+    let before = pow(&g);
+    zones::draw(&mut g, P, 1, false).unwrap();
+    settle(&mut g);
+    assert_eq!(pow(&g) - before, 2, "Iron Man: {:?}", g.log);
+
+    let mut g = two("Garruk's Uprising");
+    let had = g.player(P).hand.len();
+    let c = card(&g, "Archon of Cruelty");
+    zones::enter(&mut g, P, c, zones::Enter::default()).unwrap();
+    settle(&mut g);
+    // (the Archon's own entry draws one card)
+    assert_eq!(g.player(P).hand.len() - had, 3, "Garruk's Uprising: {:?}", g.log);
+}
+
+/// one proliferate for each Atraxa: a single one used to proliferate twice (the card's hook, and a second loop by tag)
+#[test]
+fn a_second_atraxa_proliferates_at_the_end_step_too() {
+    for copies in [1, 2] {
+        let mut g = seats(&[KR, KRENKO]);
+        for tag in ["Copy A", "Copy B"].into_iter().take(copies) {
+            let m = perm(&mut g, P, "Atraxa, Praetors' Voice");
+            g.perm_mut(m).name = tag;
+        }
+        let elf = perm(&mut g, P, "Llanowar Elves");
+        g.perm_mut(elf).plus = 1;
+        settle(&mut g);
+        g.active = Some(P);
+        turn::end_step(&mut g, P).unwrap();
+        settle(&mut g);
+        assert_eq!(g.perm(elf).plus, 1 + copies as i32, "{copies} Atraxa: {:?}", g.log);
+    }
+}
+
+/// the Army is a permanent like any other: one counter for each proliferate, from whatever source (the hand loops
+/// that stood in for it gave a second one to a person, and one Atraxa none once its own loop is gone)
+#[test]
+fn an_army_gets_one_counter_for_each_proliferate() {
+    for (name, spell) in [("Flux Channeler", Some("Mind Stone")), ("Inexorable Tide", Some("Llanowar Elves")),
+                          ("Atraxa, Praetors' Voice", None)] {
+        let mut g = seats(&[KR, KRENKO]);
+        perm(&mut g, P, name);
+        settle(&mut g);
+        zones::amass(&mut g, P, 2).unwrap();
+        settle(&mut g);
+        let army = |g: &Game| g.player(P).perms.iter().find(|&&m| g.perm(m).army).map(|&m| g.perm(m).plus);
+        assert_eq!(army(&g), Some(2), "{:?}", g.log);
+        g.active = Some(P);
+        match spell {
+            Some(s) => {
+                let c = hand(&mut g, P, &[s])[0];
+                lands(&mut g, P, "Forest", 3, false);
+                assert!(sim_core::ai::brain::do_cast(&mut g, P, c, None).unwrap(), "{:?}", g.log);
+            }
+            None => turn::end_step(&mut g, P).unwrap(),
+        }
+        settle(&mut g);
+        assert_eq!(army(&g), Some(3), "{name}: {:?}", g.log);
     }
 }
