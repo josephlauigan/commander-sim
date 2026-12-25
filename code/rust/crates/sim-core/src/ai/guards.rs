@@ -266,8 +266,42 @@ pub fn death_take(d: &crate::cards::CardDef) -> Option<Death> {
     DEATH_CODE.iter().find(|x| x.0 == &*d.name).map(|x| x.1).or_else(|| compiled_death(d))
 }
 
+/// how many times over what punisher `m` of q's takes from p is counted: twice at the least, one more for each doubler
+/// that applies to it, and no less than what they multiply to. `event` is what its ability hears ("dies", "cast", ""):
+/// the engine's own trigger copiers for it (Teysa Karlov, Drivnod, Gandalf the White, over whatever may set it off) and
+/// for the source (Delney, Roaming Throne, Harmonic Prodigy), The Masamune and Echoes of Eternity (not modelled, so read
+/// from the text); then the damage and life-loss doublers
+fn punish_times(g: &Game, p: PlayerId, q: PlayerId, m: PermId, event: &'static str) -> i32 {
+    let mut triggers = 0;
+    if !event.is_empty() {
+        let all = g.players.iter().flat_map(|q| q.perms.iter().copied());
+        let kind = crate::sym::intern(event);
+        triggers = all.map(|x| crate::engine::repl::trigger_copies(g, q, kind, Some(x))).max().unwrap_or(0).max(0);
+    }
+    triggers += i32::try_from(crate::engine::stack::extra_for(g, m)).unwrap_or(0);
+    let has =
+        |name: &str| g.player(q).perms.iter().any(|&x| g.perm(x).on_bf && !g.perm(x).phased && g.perm(x).name == name);
+    let equipped = g.players.iter().flat_map(|q| &q.perms).any(|&e| {
+        let x = g.perm(e);
+        x.attached == Some(m) && x.name == "The Masamune"
+    });
+    triggers += i32::from(event == "dies" && equipped);
+    let colourless = crate::engine::values::colors_of(g, m).count() == 0;
+    triggers += i32::from(colourless && g.perm(m).name != "Echoes of Eternity" && has("Echoes of Eternity"));
+    // damage: q's own sources (Fiery Emancipation, Angrath's Marauders, Twinflame Tyrant), Stagger and Gisela; life
+    // loss: Bloodletter of Aclazotz
+    let own = if q == p { 1 } else { crate::engine::combat::fiery(g, q) };
+    let gisela = crate::impls::t3_aurelia::gisela_scale(g, p, 8) / 8;
+    let mult = own
+        .saturating_mul(crate::engine::life::stagger_mult(g, p))
+        .saturating_mul(gisela.max(1))
+        .saturating_mul(crate::impls::t45_edgar::bloodletter(g, p, 1));
+    let doublers = triggers + mult.max(1).ilog2() as i32;
+    (2 + doublers).max((1 + triggers).saturating_mul(mult))
+}
+
 /// could what the punishers on the battlefield take for a play of p's (casting `c`, when the play is a card) reach p's
-/// life total? Twice the amount counts, as for the spell's own harm
+/// life total? Twice the amount counts, as for the spell's own harm, and more for each doubler (`punish_times`)
 fn punished(g: &Game, p: PlayerId, c: Option<CardId>) -> bool {
     let pl = g.player(p);
     let mut bound = 0i32;
@@ -288,14 +322,19 @@ fn punished(g: &Game, p: PlayerId, c: Option<CardId>) -> bool {
                     Of::Itself => 1,
                 };
                 let each = if d.each == 0 { crate::engine::values::epow(g, m).max(1) } else { d.each };
-                bound = bound.saturating_add(many(each, n));
+                bound = bound.saturating_add(many(each, n).saturating_mul(punish_times(g, p, q.id, m, "dies")));
             }
             // (Liesa takes life from every player, her controller too)
             if q.id == p && x.name != "Liesa, Shroud of Dusk" {
                 continue;
             }
             let Some(&(_, takes)) = PUNISHERS.iter().find(|(n, _)| *n == &*x.name) else { continue };
-            bound = bound.saturating_add(match takes {
+            let event = match takes {
+                Takes::Once(_) | Takes::ManaValue => "cast",
+                Takes::Deaths(_) | Takes::Sacrifices(_) => "dies",
+                Takes::Draws(_) | Takes::Discards(_) => "",
+            };
+            let taken = match takes {
                 Takes::Once(a) => a,
                 Takes::ManaValue => c.map_or(16, |c| g.db.get(c).cmc as i32),
                 // a wheel draws seven; an X spell draws about what all the mana there is pays for
@@ -306,10 +345,11 @@ fn punished(g: &Game, p: PlayerId, c: Option<CardId>) -> bool {
                 Takes::Discards(a) => many(a, pl.hand.len()),
                 Takes::Deaths(a) => many(a, pl.perms.iter().filter(|&&m| g.is_creature(m)).count() + 1),
                 Takes::Sacrifices(a) => many(a, pl.perms.len() + 1),
-            });
+            };
+            bound = bound.saturating_add(taken.saturating_mul(punish_times(g, p, q.id, m, event)));
         }
     }
-    bound > 0 && pl.life <= bound.saturating_mul(2)
+    bound > 0 && pl.life <= bound
 }
 
 /// at this life or less every cast is tried out: a permanent's trigger or a land's damage could be the death of p
@@ -697,14 +737,19 @@ pub fn empty_is_loss(g: &Game, p: PlayerId) -> bool {
     !crate::impls::t0_giada::cant_lose(g, p) && !crate::engine::repl::labman(g, p)
 }
 
-/// the size from which a library holds more than one turn's upkeep and draw step can take (with `delayed_draws`): the
-/// pool's draws there are a few from each permanent, and no seat's cards together reach this many. Below it the reserve
-/// is asked
+/// the size from which a library holds more than the draws up to p's next main phase can take (with `delayed_draws`): the
+/// draws p cannot turn down are a few from each permanent, and no seat's cards together reach this many
+/// (`tests/fix_vivi6.rs` puts each deck's whole board out). Below it the reserve is asked
 pub const SMALL_LIBRARY: usize = 20;
 
-/// the cards p's library has to keep for the draws p cannot turn down before p can act again: what p's next upkeep and
-/// draw step take, played on a copy (no optional draw is taken there), and the monarch's card at the end of this turn.
-/// 0 for a player an empty library does not put out, and on the turn p tries to win
+/// is p's library too large for any draw it cannot turn down to run it out before p's next main phase?
+fn library_safe(g: &Game, p: PlayerId) -> bool {
+    g.player(p).library.len() >= SMALL_LIBRARY + g.player(p).delayed_draws as usize
+}
+
+/// the cards p's library has to keep for the draws p cannot turn down before p can act in its own next main phase,
+/// played on a copy (no optional draw is taken there, `next_draws`). 0 for a player an empty library does not put out,
+/// and on the turn p tries to win
 pub fn library_reserve(g: &Game, p: PlayerId) -> usize {
     if g.sizing {
         return usize::MAX / 2; // inside the trial itself: nothing optional is drawn
@@ -712,8 +757,7 @@ pub fn library_reserve(g: &Game, p: PlayerId) -> usize {
     if g.t6_going == Some(p) || !empty_is_loss(g, p) {
         return 0;
     }
-    let crown = g.monarch == Some(p) && g.active == Some(p) && g.step != Step::End;
-    next_draws(g, p) + usize::from(crown)
+    next_draws(g, p)
 }
 
 /// may p take `n` cards it does not have to from its own library (a draw or a mill it chooses)? A person decides for
@@ -723,7 +767,8 @@ pub fn may_draw(g: &Game, p: PlayerId, n: usize) -> bool {
     !g.sizing
         && (is_human(g, p)
             || left >= n + SMALL_LIBRARY + g.player(p).delayed_draws as usize
-            || left >= n.saturating_add(library_reserve(g, p)))
+            // (a library that does not hold them needs no trial)
+            || left >= n && left >= n.saturating_add(library_reserve(g, p)))
 }
 
 /// `may_draw` for a play of choice that also keeps a margin: below `keep` cards in the library the AI makes it only
@@ -737,9 +782,38 @@ pub fn may_draw_keeping(g: &Game, p: PlayerId, n: usize, keep: usize) -> bool {
     }
 }
 
-/// the cards p's next upkeep and draw step take from its library, on a copy: everyone's hand is lands (nothing to
-/// answer with) and p's library is lands nothing is lost to
+/// what the forced draws depend on: whose turn and how far it is, the permanents and what is owed. A trial is a turn
+/// cycle on a copy, and a long row of optional draws asks again after each: unchanged, the last answer stands
+fn reserve_key(g: &Game, p: PlayerId) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    (p.0, g.turn_stamp(), g.step as u8, g.turn_ahead, g.active.map(|a| a.0), g.monarch.map(|m| m.0)).hash(&mut h);
+    for q in &g.players {
+        (q.alive, q.treasures, q.delayed_draws).hash(&mut h);
+        for &m in &q.perms {
+            let x = g.perm(m);
+            (m.0, x.cd.map(|c| c.0), x.tapped, x.phased, x.plus).hash(&mut h);
+        }
+    }
+    h.finish()
+}
+
+/// the cards the turns between now and p's next main phase take from p's library, on a copy (`play_ahead`): everyone's
+/// hand is lands (nothing to answer with) and every library is lands nothing is lost to. The trial is a copy of the game
+/// and up to a turn start for each seat, so it is asked only below `SMALL_LIBRARY`
 fn next_draws(g: &Game, p: PlayerId) -> usize {
+    let key = reserve_key(g, p);
+    if let Some((k, taken)) = *g.reserve_memo.0.borrow()
+        && k == key
+    {
+        return taken;
+    }
+    let taken = tried_draws(g, p);
+    *g.reserve_memo.0.borrow_mut() = Some((key, taken));
+    taken
+}
+
+fn tried_draws(g: &Game, p: PlayerId) -> usize {
     const FILL: usize = 2 * SMALL_LIBRARY;
     let Some(filler) = g.db.id("Wastes") else { return 1 };
     let mut h = crate::ai::search::copy_of(g);
@@ -747,16 +821,45 @@ fn next_draws(g: &Game, p: PlayerId) -> usize {
     h.humans = Default::default();
     for q in &mut h.players {
         q.hand.fill(filler);
+        q.library = vec![filler; FILL];
     }
-    h.player_mut(p).library = vec![filler; FILL];
-    (h.step, h.active) = (Step::End, g.opps(p).last());
     h.work_cap = h.work + h.settings.search.playout_work;
-    // (no cap on the board: one turn's start is played however large it is)
+    // (no cap on the board: the turns are played however large it is)
     h.board_cap = None;
-    let played = crate::engine::turn::step_start(&mut h, p);
+    let played = play_ahead(&mut h, p);
     let taken = FILL.saturating_sub(h.player(p).library.len());
     // (an error is a spent budget or a game that ended: the draw step's card is kept even if the trial stopped short)
     if played.is_err() { taken.max(1) } else { taken }
+}
+
+/// what lies between now and p's next chance to act in its own main phase: the rest of the current turn if it is p's
+/// (its end step too), the start of each opponent's turn that comes before p's (and the rest of the current one's draw
+/// step), then p's own turn start through the beginning of its first main phase. Extra turns are not foreseen
+fn play_ahead(h: &mut Game, p: PlayerId) -> crate::flow::Res {
+    use crate::engine::turn;
+    if let Some(a) = h.active {
+        if h.turn_ahead == 2 {
+            turn::draw_step(h, a)?;
+        }
+        if a == p {
+            if h.turn_ahead >= 1 && !h.over {
+                turn::main1_begins(h, p)?;
+            }
+            if h.step != Step::End && !h.over {
+                h.step = Step::End;
+                turn::end_step(h, p)?;
+            }
+        }
+        for q in h.after(a).take_while(|&q| q != p).collect::<Vec<_>>() {
+            if h.player(q).alive && !h.over {
+                turn::step_start(h, q)?;
+            }
+        }
+    }
+    if h.over || !h.player(p).alive {
+        return Ok(());
+    }
+    turn::step_start(h, p)
 }
 
 /// the library size from which no single play draws it out
@@ -788,7 +891,7 @@ const LOOP_RESERVE: usize = 4;
 /// Kefka on p's turn), few cards are left and the loop does not end the game first? (`lethal`: the damage finishes that
 /// opponent.) A ping that may hit anything then hits its controller, which draws nothing.
 pub fn ping_runs_out(g: &Game, p: PlayerId, lethal: bool) -> bool {
-    if !empty_is_loss(g, p) {
+    if !empty_is_loss(g, p) || library_safe(g, p) {
         return false;
     }
     let left = g.player(p).library.len();
@@ -804,7 +907,7 @@ pub fn ping_runs_out(g: &Game, p: PlayerId, lethal: bool) -> bool {
 /// the AI's attackers without those whose combat damage would draw it out: a paired Lookout draws a card for each
 /// hit (up to four with both striking twice), and a paired pinger starts the loop
 pub fn keep_in_library(g: &Game, p: PlayerId, atk: &mut Vec<PermId>) {
-    if is_human(g, p) || !draws_from_damage(g, p) || !empty_is_loss(g, p) {
+    if is_human(g, p) || !draws_from_damage(g, p) || !empty_is_loss(g, p) || library_safe(g, p) {
         return;
     }
     let (left, reserve) = (g.player(p).library.len(), library_reserve(g, p));

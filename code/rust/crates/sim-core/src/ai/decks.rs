@@ -941,7 +941,7 @@ pub fn wipe_response(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> 
 /// ais.necro_pay: Necropotence, pay 1 life per card (exiled face down, to hand at this end step); keep life at the
 /// floor (`necro_floor`: what the table could hit you for) and don't overshoot the hand size
 pub fn necro_pay(g: &mut Game, p: PlayerId, floor: Option<i32>) -> Res {
-    if blocked(g, p, "Necropotence") || g.player(p).life_locked {
+    if blocked(g, p, "Necropotence") || g.player(p).life_locked || g.sizing {
         return Ok(()); // a life total that can't change (Teferi's Protection) can't pay life
     }
     let floor = floor.unwrap_or_else(|| super::necro_floor(g, p));
@@ -949,6 +949,13 @@ pub fn necro_pay(g: &mut Game, p: PlayerId, floor: Option<i32>) -> Res {
     // with Triskaidekaphile out the target is exactly thirteen cards in hand, not eight (`triskaidekaphile::necro_target`)
     let n = crate::impls::triskaidekaphile::necro_target(g, p, floor)
         .unwrap_or_else(|| 0.max((pl.life - floor).min(8 - pl.hand.len() as i32).min(pl.library.len() as i32)));
+    // the cards the draws before p's next main phase take stay in the library (Phyrexian Arena beside it)
+    let left = pl.library.len();
+    let n = if n > 0 && !crate::ai::guards::may_draw(g, p, n as usize) {
+        n.min(left.saturating_sub(crate::ai::guards::library_reserve(g, p)) as i32)
+    } else {
+        n
+    };
     if n == 0 {
         return Ok(());
     }

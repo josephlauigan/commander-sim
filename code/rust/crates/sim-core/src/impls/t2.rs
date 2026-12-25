@@ -1042,15 +1042,33 @@ fn bloodgift(g: &mut Game, src: Src, p: PlayerId) -> Res {
         }
         return Ok(());
     }
-    if p == owner(g, src)
-        && g.player(p).life > 10
-        && crate::ai::guards::may_draw(g, p, 1)
-        && trigger_window(g, p, Some(src), "draw a card, lose 1 life", None)?
-    {
-        draw(g, p, 1, false)?;
-        lose_life(g, p, 1, Some(p), "other", None)?;
+    if p == owner(g, src) {
+        // no "may": some player draws and loses 1 life
+        let who = bloodgift_target(g, p);
+        if trigger_window(g, p, Some(src), "target player draws a card and loses 1 life", None)? {
+            draw(g, who, 1, false)?;
+            lose_life(g, who, 1, Some(p), "other", None)?;
+        }
     }
     Ok(())
+}
+
+/// whom the AI's Bloodgift Demon targets: an opponent it kills (1 life left, or no card to draw), else itself while it
+/// has the card and the life to spare, else the opponent with the least life (itself when none can be targeted)
+fn bloodgift_target(g: &Game, p: PlayerId) -> PlayerId {
+    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| crate::human::legal::player_targetable(g, q)).collect();
+    let dies = |q: PlayerId| {
+        let x = g.player(q);
+        !crate::impls::t0_giada::cant_lose(g, q)
+            && (x.life <= 1 && !x.life_locked || x.library.is_empty() && crate::ai::guards::empty_is_loss(g, q))
+    };
+    if let Some(&q) = opps.iter().find(|&&q| dies(q)) {
+        return q;
+    }
+    if g.player(p).life > 10 && crate::ai::guards::may_draw(g, p, 1) {
+        return p;
+    }
+    opps.into_iter().min_by_key(|&q| g.player(q).life).unwrap_or(p)
 }
 
 /// nonland cards to hand until one with MV < 4 (the exiled lands are skipped)
@@ -1241,10 +1259,7 @@ fn gitrog_up(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// a land card of yours went to the graveyard: draw
 fn gitrog_draw(g: &mut Game, src: Src, p: PlayerId, _cd: CardId) -> Res {
-    if p == owner(g, src)
-        && crate::ai::guards::may_draw_keeping(g, p, 1, 9)
-        && trigger_window(g, p, Some(src), "draw a card", None)?
-    {
+    if p == owner(g, src) && trigger_window(g, p, Some(src), "draw a card", None)? {
         draw(g, p, 1, false)?;
     }
     Ok(())
@@ -1259,7 +1274,6 @@ fn own_one(g: &Game, src: Src, p: PlayerId) -> i32 {
 fn gitrog_discards(g: &mut Game, src: Src, q: PlayerId, cards: &[CardId]) -> Res {
     if q == owner(g, src)
         && cards.iter().any(|&c| g.db.get(c).land)
-        && crate::ai::guards::may_draw_keeping(g, q, 1, 9)
         && trigger_window(g, q, Some(src), "draw a card", None)?
     {
         draw(g, q, 1, false)?;

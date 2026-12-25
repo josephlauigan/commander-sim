@@ -250,9 +250,7 @@ fn korvold_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
             return Ok(());
         }
         repl::put_plus(g, src, 1);
-        if crate::ai::guards::may_draw_keeping(g, p, 1, 11) {
-            draw(g, p, 1, false)?;
-        }
+        draw(g, p, 1, false)?;
     }
     Ok(())
 }
@@ -560,7 +558,8 @@ fn fable_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         let mut hand = g.player(p).hand.clone();
         sort_asc(&mut hand, |c| card_worth(g, p, c, false));
         let worst: Vec<CardId> = hand.into_iter().take(k).collect();
-        if !worst.is_empty() {
+        // "you may discard": not when the cards drawn for it cannot be spared
+        if !worst.is_empty() && crate::ai::guards::may_draw(g, p, worst.len()) {
             discard_cards(g, p, &worst)?;
             draw(g, p, worst.len() as u32, false)?;
         }
@@ -1754,6 +1753,11 @@ fn braids(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let name = "sacrifice a creature: opponents sacrifice or you drain";
     if !trigger_window(g, p, Some(src), name, None)? {
+        return Ok(());
+    }
+    // "you may": not when the cards it draws (one for each opponent with nothing to give up) cannot be spared
+    let drawn = g.opps(p).filter(|&q| creatures(g, q).is_empty()).count();
+    if drawn > 0 && !crate::ai::guards::may_draw(g, p, drawn) {
         return Ok(());
     }
     let fod = fodder(g);

@@ -1326,6 +1326,16 @@ pub struct ControlLink {
     pub prev: PlayerId,
 }
 
+/// (what the reserve was worked out for, the reserve). A cache, no part of the game's state: it prints as nothing
+#[derive(Clone, Default)]
+pub struct ReserveMemo(pub std::cell::RefCell<Option<(u64, usize)>>);
+
+impl std::fmt::Debug for ReserveMemo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ReserveMemo")
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Game {
     pub db: Arc<CardDb>,
@@ -1606,9 +1616,13 @@ pub struct Game {
     /// a trial of a play that is not itself a cast (an ability, a card's own way of casting): the casts it leads to are
     /// asked about as in the game
     pub trial_of_play: bool,
-    /// a copy on which its player's next upkeep and draw step are played to count the cards they take
-    /// (`ai::guards::library_reserve`): the turn stops after the draw step and no optional draw is taken
+    /// a copy on which the turns up to its player's next main phase are played to count the cards they take
+    /// (`ai::guards::library_reserve`): each turn stops once its first main phase has begun, nobody gets priority and no
+    /// optional draw is taken
     pub sizing: bool,
+    /// what of the start of the current turn is still ahead: 2 the draw step and the beginnings of the first main phase,
+    /// 1 the latter, 0 nothing (`engine::turn::step_start`)
+    pub turn_ahead: u8,
     /// on a copy made to ask what a play casts (`ai::guards::locked_as_made`): whose casts are watched, and the first one
     /// made or refused, as (the card, the spell: a split card's half)
     pub cast_watch: Option<(PlayerId, Option<(CardId, CardId)>)>,
@@ -1683,6 +1697,8 @@ pub struct Game {
     pub lineage: bool,
     /// partials.coat_bonus's cache: (bf_ver, each creature's bonus), as Python's `g.coat_cache`
     pub coat_cache: std::cell::RefCell<Option<(u64, Vec<(PermId, i32)>)>>,
+    /// `ai::guards::library_reserve`'s last answer
+    pub reserve_memo: ReserveMemo,
     /// the colours the hybrid symbols of a card were last priced at (engine::hybrid; per game, never shared)
     pub hybrid_paid: std::cell::RefCell<std::collections::HashMap<CardId, String>>,
     /// some seat's deck holds Leyline of the Guildpact (set in `Game::new`); false: `chars::leyline` skips its scan
@@ -1878,6 +1894,7 @@ impl Game {
             tolling: false,
             trial_of_play: false,
             sizing: false,
+            turn_ahead: 0,
             cast_watch: None,
             cleared: None,
             cast_depth: 0,
@@ -1909,6 +1926,7 @@ impl Game {
             coat: false,
             lineage: false,
             coat_cache: std::cell::RefCell::new(None),
+            reserve_memo: Default::default(),
             hybrid_paid: Default::default(),
             leyline_deck,
             monument_deck,

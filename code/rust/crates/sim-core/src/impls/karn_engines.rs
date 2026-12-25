@@ -1076,9 +1076,13 @@ pub fn infinite_mana(g: &Game, p: PlayerId) -> bool {
 /// win need no further draws.
 pub const SAFE_LIBRARY: usize = 3;
 
-/// The margin is a choice of play: it is kept only where an empty library loses (`guards::library_reserve`)
+/// The margin is a choice of play: it is kept only where an empty library loses (`guards::library_reserve`), and is
+/// never less than what the draws before p's next main phase take
 fn staff_floor(g: &Game, p: PlayerId) -> usize {
-    if crate::ai::guards::library_reserve(g, p) > 0 { SAFE_LIBRARY } else { 0 }
+    match crate::ai::guards::library_reserve(g, p) {
+        0 => 0,
+        n => n.max(SAFE_LIBRARY),
+    }
 }
 
 /// Draw cards with Staff of Domination's loop until a Walking Ballista (the win) is in the hand or on the battlefield,
@@ -1094,7 +1098,8 @@ pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
                 .any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == "Walking Ballista"))
     };
     let cap = g.player(p).library.len() as u32; // never more draws than cards
-    while g.player(p).library.len() > staff_floor(g, p) && !have_ballista(g) && !g.over && n < cap {
+    let floor = staff_floor(g, p);
+    while g.player(p).library.len() > floor && !have_ballista(g) && !g.over && n < cap {
         let before = g.player(p).library.len();
         draw(g, p, 1, false)?;
         n += 1;

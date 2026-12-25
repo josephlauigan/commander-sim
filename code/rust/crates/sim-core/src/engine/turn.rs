@@ -237,6 +237,11 @@ fn land_candidates(g: &Game, p: PlayerId) -> Vec<CardId> {
     {
         lands.retain(|&c| !chasm_card(c)); // hold Glacial Chasm until it's needed
     }
+    // at the last life a fetch land is not cracked: another land goes first
+    let fetch = |c: CardId| true_fetch(&g.db.get(c).name).is_some();
+    if crate::impls::lands::last_life(g, p, 1) && lands.iter().any(|&c| !fetch(c)) {
+        lands.retain(|&c| !fetch(c));
+    }
     lands
 }
 
@@ -392,7 +397,8 @@ pub fn play_land_card_tapped(g: &mut Game, p: PlayerId, c: CardId, how: &str, ta
         {
             let paid = if crate::human::is_human(g, p) {
                 let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
-                crate::human::choices::yes_no(g, p, &prompt)?
+                // (life can't be paid beyond what there is, CR 119.4)
+                crate::engine::mana::can_pay_life(g, p, n) && crate::human::choices::yes_no(g, p, &prompt)?
             } else {
                 pays_for_land(g, p, c, n)
             };
@@ -605,6 +611,9 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     // the other fetch-style lands (Blighted Woodland, Krosan Verge ...) are still cracked at once, by the AI's pick
     crate::human::auto_note(g, p, &format!("{name} is cracked at once and the land it finds is picked for you"));
     let kinds = true_fetch(&name);
+    if kinds.is_some() && crate::impls::lands::last_life(g, p, 1) {
+        return Ok(()); // cracking it would cost the last life: it stays on the battlefield
+    }
     let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| fetch_legal(g, c, kinds)).collect();
     if cands.is_empty() {
         if crate::impls::titania::is_deck(g.player(p).key) {
@@ -670,7 +679,7 @@ pub fn loam_dredge(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = pl.gy.iter().copied().find(|&x| g.db.get(x).tag(Tag::Loam)) else { return Ok(false) };
     // (dredging mills three: it needs three cards; the margin of play is kept only where an empty library loses)
     let short = pl.library.len() < 3 || pl.library.len() < 25 && crate::ai::guards::library_reserve(g, p) > 0;
-    if short || pl.hand.iter().filter(|&&x| g.db.get(x).land).count() >= 2 {
+    if short || g.sizing || pl.hand.iter().filter(|&&x| g.db.get(x).land).count() >= 2 {
         return Ok(false);
     }
     mill(g, p, 3)?;
@@ -845,7 +854,8 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
                 g.player_mut(p).gy.push(c);
                 continue;
             }
-            if name == "Sylvan Library" && g.player(p).life <= 20 {
+            // ("you may draw two additional cards": not when the card cannot be spared)
+            if name == "Sylvan Library" && (g.player(p).life <= 20 || !crate::ai::guards::may_draw(g, p, 1)) {
                 continue;
             }
             if !trigger_window(g, p, Some(m), "draw a card", None)? {
@@ -947,7 +957,11 @@ pub fn erebos_draw(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(false);
     }
     let st = g.turn_stamp();
-    if g.player(p).life < 16 || g.player(p).erebos_t == Some(st) || !can_pay(g, p, 1, "B", false) {
+    if g.player(p).life < 16
+        || g.player(p).erebos_t == Some(st)
+        || !can_pay(g, p, 1, "B", false)
+        || !crate::ai::guards::may_draw(g, p, 1)
+    {
         return Ok(false);
     }
     pay(g, p, 1, "B", false)?;
@@ -1316,6 +1330,78 @@ fn skips_first_draw(g: &Game, p: PlayerId) -> bool {
     !g.settings.rules.first_player_draws && p.index() == 0 && g.round == 1 && g.player(p).turns == 1
 }
 
+/// p's draw step: its turn-based draw and what goes with it, then priority
+pub fn draw_step(g: &mut Game, p: PlayerId) -> Res {
+    if skips_first_draw(g, p) {
+        // CR 103.8a: the player who goes first skips the draw step of their first turn (Mana Vault, Howling Mine, the
+        // Theorist and the draw-step priority go with it); a Commander game never gets here
+        crate::glog!(g, "  {} skips the draw step of the first turn", g.player(p).name);
+    } else {
+        for m in find(g, p, Tag::Vaultping) {
+            // Mana Vault: at the beginning of your draw step, 1 damage if tapped
+            if g.perm(m).tapped {
+                lose_life(g, p, 1, Some(p), "other", Some(true))?;
+            }
+        }
+        // Necropotence and Solitary Confinement skip the whole step (no beginning-of-draw-step trigger); a dredge only
+        // replaces the draw, so the step still happens
+        let skipped = has(g, p, Tag::Necro) || cardcode::skip_draw(g, p);
+        if !skipped {
+            crate::impls::sheoldred::howling_mines(g, p)?; // Howling Mine: an additional card at the beginning of the draw step
+        }
+        if has(g, p, Tag::Necro) {
+            // Necropotence: skip your draw step
+        } else if loam_dredge(g, p)? || cardcode::dakmor_dredge(g, p)? || cardcode::skip_draw(g, p) {
+            // Life from the Loam, Dakmor Salvage dredged; Solitary Confinement
+        } else {
+            if crate::human::is_human(g, p) {
+                if !crate::human::cards::dredge(g, p)? {
+                    draw(g, p, 1, true)?;
+                }
+            } else {
+                draw(g, p, 1, true)?;
+            }
+        }
+        g.turn_ahead = 1;
+        check_state(g)?;
+        if g.over || !g.player(p).alive {
+            return Ok(());
+        }
+        if !skipped {
+            // The Theorist, Jace Beleren: its controller draws on an opponent's draw step; the trigger resolves after the
+            // active player's draw and the state-based actions that follow it
+            crate::impls::common::theorist_draws(g, p)?;
+            if g.over || !g.player(p).alive {
+                return Ok(());
+            }
+        }
+        if !g.sizing {
+            step_priority(g, "draw", None, &[])?;
+        }
+        if g.over || !g.player(p).alive {
+            return Ok(());
+        }
+    }
+    g.turn_ahead = 1;
+    Ok(())
+}
+
+/// the beginning of p's first main phase: the draw step ends, then its triggers (Sagas, paradigm)
+pub fn main1_begins(g: &mut Game, p: PlayerId) -> Res {
+    end_step_pools(g); // the draw step ends (rule 500.4): the upkeep's and draw step's mana is gone
+    let drain = std::mem::take(&mut g.player_mut(p).drain_mana);
+    g.player_mut(p).mana.add(Kind::C, drain); // Mana Drain: at the beginning of your next main phase
+    if !g.hooks.is_empty() {
+        fire_trigger(g, Event::Main1, Call::Player { p })?; // at the beginning of your precombat main phase (Sagas)
+    }
+    crate::impls::kefka::paradigm(g, p)?; // Decorum Dissertation
+    if g.over || !g.player(p).alive {
+        return Ok(());
+    }
+    g.turn_ahead = 0;
+    Ok(())
+}
+
 /// the start of p's turn: untap, upkeep, draw, the land drop (Python's `_step_start`)
 pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     // End land copies before the stamp changes or any other reversion can run SBAs (a Hall copying Karn).
@@ -1324,6 +1410,7 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
         q.flag_turn.shift_remove("hall_no_legend");
     }
     g.active = Some(p);
+    g.turn_ahead = 2;
     g.turn_round = g.round;
     g.turn_enter = g.enter_no; // t0-zurgo: tokens born after this entered this turn
     for m in &mut g.perms {
@@ -1458,66 +1545,12 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     if g.over || !g.player(p).alive {
         return Ok(());
     }
-    if skips_first_draw(g, p) {
-        // CR 103.8a: the player who goes first skips the draw step of their first turn (Mana Vault, Howling Mine, the
-        // Theorist and the draw-step priority go with it); a Commander game never gets here
-        crate::glog!(g, "  {} skips the draw step of the first turn", g.player(p).name);
-    } else {
-        for m in find(g, p, Tag::Vaultping) {
-            // Mana Vault: at the beginning of your draw step, 1 damage if tapped
-            if g.perm(m).tapped {
-                lose_life(g, p, 1, Some(p), "other", Some(true))?;
-            }
-        }
-        // Necropotence and Solitary Confinement skip the whole step (no beginning-of-draw-step trigger); a dredge only
-        // replaces the draw, so the step still happens
-        let skipped = has(g, p, Tag::Necro) || cardcode::skip_draw(g, p);
-        if !skipped {
-            crate::impls::sheoldred::howling_mines(g, p)?; // Howling Mine: an additional card at the beginning of the draw step
-        }
-        if has(g, p, Tag::Necro) {
-            // Necropotence: skip your draw step
-        } else if loam_dredge(g, p)? || cardcode::dakmor_dredge(g, p)? || cardcode::skip_draw(g, p) {
-            // Life from the Loam, Dakmor Salvage dredged; Solitary Confinement
-        } else {
-            if crate::human::is_human(g, p) {
-                if !crate::human::cards::dredge(g, p)? {
-                    draw(g, p, 1, true)?;
-                }
-            } else {
-                draw(g, p, 1, true)?;
-            }
-        }
-        check_state(g)?;
-        if g.over || !g.player(p).alive {
-            return Ok(());
-        }
-        if !skipped {
-            // The Theorist, Jace Beleren: its controller draws on an opponent's draw step; the trigger resolves after the
-            // active player's draw and the state-based actions that follow it
-            crate::impls::common::theorist_draws(g, p)?;
-            if g.over || !g.player(p).alive {
-                return Ok(());
-            }
-        }
-        if !g.sizing {
-            step_priority(g, "draw", None, &[])?;
-        }
-        if g.over || !g.player(p).alive {
-            return Ok(());
-        }
-    }
-    if g.sizing {
+    draw_step(g, p)?;
+    if g.over || !g.player(p).alive {
         return Ok(());
     }
-    end_step_pools(g); // the draw step ends (rule 500.4): the upkeep's and draw step's mana is gone
-    let drain = std::mem::take(&mut g.player_mut(p).drain_mana);
-    g.player_mut(p).mana.add(Kind::C, drain); // Mana Drain: at the beginning of your next main phase
-    if !g.hooks.is_empty() {
-        fire_trigger(g, Event::Main1, Call::Player { p })?; // at the beginning of your precombat main phase (Sagas)
-    }
-    crate::impls::kefka::paradigm(g, p)?; // Decorum Dissertation
-    if g.over || !g.player(p).alive {
+    main1_begins(g, p)?;
+    if g.sizing || g.over || !g.player(p).alive {
         return Ok(());
     }
     let nl = g.player(p).lands.len();
