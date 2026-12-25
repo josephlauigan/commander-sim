@@ -7,6 +7,7 @@ use sim_core::hooks::Event;
 use sim_core::human::human::{AbilityKind, abilities_of, use_land};
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
+use sim_core::impls::combos;
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, Game, Step};
 use sim_core::testkit::*;
@@ -438,4 +439,116 @@ fn debug_drive() {
             println!("== {name} person {person}: {:#?}", g.log);
         }
     }
+}
+
+// ------------------------------------------------------------------ once each turn, per permanent
+
+/// a second permanent with the same ability, as a copy that the legend rule leaves alone
+fn second(g: &mut Game, name: &str) -> PermId {
+    let m = perm(g, P, name);
+    g.perm_mut(m).name = "a copy";
+    m
+}
+
+#[test]
+fn a_second_leech_collector_triggers_and_a_late_one_waits_for_the_next_turn() {
+    let mut g = seats(&[KR, KRENKO]);
+    let a = perm(&mut g, P, "Leech Collector // Bloodletting");
+    let b = second(&mut g, "Leech Collector // Bloodletting");
+    life::gain(&mut g, P, 1).unwrap();
+    settle(&mut g);
+    let prepared = |g: &Game, m: PermId| g.perm(m).data.truthy(sim_core::state::DataKey::Prepared);
+    assert!(prepared(&g, a) && prepared(&g, b), "both see the first gain");
+    let late = second(&mut g, "Leech Collector // Bloodletting");
+    life::gain(&mut g, P, 1).unwrap();
+    settle(&mut g);
+    assert!(!prepared(&g, late), "it was not the first gain of the turn");
+}
+
+#[test]
+fn each_urza_makes_a_powerstone_for_any_artifact_discard() {
+    let mut g = seats(&[KR, KRENKO]);
+    perm(&mut g, P, "Urza, Powerstone Prodigy");
+    second(&mut g, "Urza, Powerstone Prodigy");
+    let stones = |g: &Game| g.player(P).perms.iter().filter(|&&m| g.perm(m).name == "Powerstone").count();
+    for (card, want) in [("Island", 0), ("Mind Stone", 2), ("Sol Ring", 2)] {
+        let c = hand(&mut g, P, &[card]);
+        zones::discard_cards(&mut g, P, &c[c.len() - 1..]).unwrap();
+        settle(&mut g);
+        assert_eq!(stones(&g), want, "{card}: {:?}", g.log);
+    }
+}
+
+#[test]
+fn a_second_venat_draws_for_the_next_legendary_spell() {
+    let mut g = seats(&[KR, KRENKO]);
+    let venat = "Venat, Heart of Hydaelyn // Hydaelyn, the Mothercrystal";
+    lands(&mut g, P, "Island", 6, false);
+    lands(&mut g, P, "Forest", 6, false);
+    let top: Vec<CardId> = (0..8).map(|_| take(&mut g, P, "Island")).collect();
+    g.player_mut(P).library = top;
+    perm(&mut g, P, venat);
+    let mut drawn = vec![];
+    for _ in 0..2 {
+        let c = hand(&mut g, P, &["Kinnan, Bonder Prodigy"]);
+        let before = g.player(P).library.len();
+        sim_core::ai::brain::do_cast(&mut g, P, *c.last().unwrap(), None).unwrap();
+        settle(&mut g);
+        drawn.push(before - g.player(P).library.len());
+        second(&mut g, venat);
+    }
+    assert_eq!(drawn, [1, 1], "the first Venat has had its turn, the second has not: {:?}", g.log);
+}
+
+#[test]
+fn jins_counter_leaves_an_uncounterable_spell_and_a_second_jin_takes_the_next() {
+    let mut g = seats(&[KR, "jin_gitaxias"]);
+    for l in ["Island", "Swamp", "Forest"] {
+        lands(&mut g, P, l, 5, false);
+    }
+    perm(&mut g, Q, "Jin-Gitaxias, Progress Tyrant");
+    let ring = perm(&mut g, Q, "Sol Ring");
+    let decay = hand(&mut g, P, &["Abrupt Decay"]);
+    let at = Ctx { target: Some(ring), ..Default::default() };
+    assert!(sim_core::ai::brain::do_cast_with(&mut g, P, decay[0], None, at).unwrap());
+    settle(&mut g);
+    assert!(!g.perm(ring).on_bf, "an uncounterable spell resolves through Jin: {:?}", g.log);
+    let j = perm(&mut g, Q, "Jin-Gitaxias, Progress Tyrant");
+    g.perm_mut(j).name = "a copy";
+    let cast = |g: &mut Game| {
+        let c = hand(g, P, &["Mind Stone"]);
+        let had = g.player(P).perms.len();
+        sim_core::ai::brain::do_cast(g, P, *c.last().unwrap(), None).unwrap();
+        settle(g);
+        g.player(P).perms.len() - had
+    };
+    assert_eq!(cast(&mut g), 0, "countered: {:?}", g.log);
+    assert_eq!(cast(&mut g), 1, "both Jins have triggered");
+    let j = perm(&mut g, Q, "Jin-Gitaxias, Progress Tyrant");
+    g.perm_mut(j).name = "another copy";
+    assert_eq!(cast(&mut g), 0, "the third Jin has not: {:?}", g.log);
+}
+
+// ------------------------------------------------------------------ lines of two spells under Rule of Law
+
+#[test]
+fn the_copied_kinnan_line_counts_the_copy_and_godo() {
+    let ready = |lock: bool| {
+        let mut g = seats(&[KR, KRENKO, "edgar-markov-mardu-vampires"]);
+        perm(&mut g, P, "Basalt Monolith");
+        perm(&mut g, PlayerId(2), "Kinnan, Bonder Prodigy");
+        lands(&mut g, P, "Mountain", 12, false);
+        hand(&mut g, P, &["Godo, Bandit Warlord", "Heat Shimmer"]);
+        let top: Vec<CardId> =
+            ["Helm of the Host", "Hammer of Nazahn", "Mountain"].iter().map(|n| take(&mut g, P, n)).collect();
+        g.player_mut(P).library = top;
+        if lock {
+            perm(&mut g, Q, "Rule of Law");
+        }
+        settle(&mut g);
+        let line = combos::combo_index("Godo + Basalt Monolith + a copied Kinnan").unwrap();
+        combos::ready_to_go(&g, P, line)
+    };
+    assert!(ready(false), "control");
+    assert!(!ready(true));
 }

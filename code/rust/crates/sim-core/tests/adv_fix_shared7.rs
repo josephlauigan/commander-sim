@@ -672,7 +672,6 @@ fn only_working_copies_trigger() {
 
 /// "This ability triggers only once each turn" is said by each Jin-Gitaxias of itself
 #[test]
-#[ignore = "advs7: the once-each-turn mark is shared by all copies of Jin-Gitaxias, open"]
 fn a_second_jin_gitaxias_has_its_own_trigger() {
     let mut g = seats(&["jin_gitaxias", KR]);
     lands(&mut g, P, "Island", 12, false);
@@ -716,7 +715,6 @@ fn attackers_that_join_deal_their_damage_once() {
 
 /// Rule of Law: Goblin Engineer and then Godo are two spells
 #[test]
-#[ignore = "advs7: the Welder and Engineer line ignores a one-spell lock, open"]
 fn the_welder_line_counts_its_two_spells() {
     let ready = |lock: Option<&str>| {
         let mut g = seats(&[KR, KRENKO, EDGAR, CHU]);
