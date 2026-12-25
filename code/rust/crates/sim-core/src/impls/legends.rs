@@ -211,7 +211,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
         };
         if want
             && !crate::engine::cast::ai_wastes_free_cast(g, o, h)
-            && crate::engine::cast::pay_free(g, o, h, "exile")?.ok()
+            && crate::engine::cast::pay_free_resolving(g, o, h, "exile")?.ok()
         {
             g.last_x = 0; // cast free: X is 0
             if jodah {
@@ -1262,7 +1262,7 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
     if let Some(h) = hit {
         if !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty())
             && !crate::engine::cast::ai_wastes_free_cast(g, o, h)
-            && crate::engine::cast::pay_free(g, o, h, "exile")?.ok()
+            && crate::engine::cast::pay_free_resolving(g, o, h, "exile")?.ok()
         {
             g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));
@@ -1805,7 +1805,9 @@ pub fn suspend_upkeep(g: &mut Game, p: PlayerId) -> Res {
         if left > 0 {
             continue;
         }
-        if crate::engine::cast::ai_wastes_free_cast(g, p, c) || !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
+        if crate::engine::cast::ai_wastes_free_cast(g, p, c)
+            || !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok()
+        {
             g.player_mut(p).suspended.remove(i); // "you may cast it": not into a hoser; it stays exiled
             continue;
         }

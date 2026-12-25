@@ -378,6 +378,9 @@ pub fn cast_forbidden(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
     if spell_locked(g, p, c) || (g.locks_used && split_second_up(g)) {
         return true;
     }
+    if !d.land && crate::engine::values::silenced(g, p) {
+        return true; // Conqueror's Flail
+    }
     if !d.creature && !d.land {
         if let Some((st, q)) = g.silence
             && st == g.turn_stamp()
@@ -392,7 +395,7 @@ pub fn cast_forbidden(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
 /// May q cast this card from hand at all now, whatever it costs? Silence and Orim's Chant, Ranger-Captain of Eos,
 /// Grand Abolisher, Teferi, Conqueror's Flail, Rule of Law, split second and the like (public: the locks and the board).
 pub fn may_cast(g: &Game, q: PlayerId, c: CardId) -> bool {
-    !crate::engine::values::silenced(g, q) && cast_allowed(g, q, c, "hand")
+    cast_allowed(g, q, c, "hand")
 }
 
 /// May q cast a noncreature spell now (`noncreature`), or any spell at all? Asked with an instant and a creature card
@@ -512,6 +515,16 @@ pub fn ai_wastes_free_cast(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// paid: p may not cast it (`castable`), the increases can't be paid (or the person declines), and the spell is not cast.
 pub fn pay_free(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Paid> {
     pay_free_asking(g, p, c, zone, None)
+}
+
+/// `pay_free` for a spell cast while a spell or ability is resolving (cascade, discover, a suspended card, "you may
+/// cast it" of a trigger). That is never a time a sorcery could be cast: an opponent's Teferi, Time Raveler forbids it
+pub fn pay_free_resolving(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Paid> {
+    if !g.db.get(c).land && !crate::impls::line_check::instant_speed_ok(g, p) {
+        clear_mana_record(g);
+        return Ok(Paid(false));
+    }
+    pay_free(g, p, c, zone)
 }
 
 /// `pay_free`, with the question a person is asked when the card that lets them cast free words its own
@@ -1820,7 +1833,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             })
             .collect();
         if let Some(x) = max_by(&free, |x| g.db.get(x).cmc as f64 * 1000.0 + card_worth(g, p, x, false)) {
-            if pay_free(g, p, x, "hand")?.ok() {
+            if pay_free_resolving(g, p, x, "hand")?.ok() {
                 g.last_x = 0; // X is 0
                 cast_card(g, p, x, "hand", Ctx::default())?.checked();
             }
@@ -2122,7 +2135,7 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
     };
     let mut through = true;
     if cast {
-        if !pay_free(g, p, c, "copy")?.ok() {
+        if !pay_free_resolving(g, p, c, "copy")?.ok() {
             return Ok(()); // a cost increase is unpaid: the copy is not cast
         }
         let pl = g.player_mut(p);
@@ -2151,7 +2164,7 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
 /// cast a copy of instant/sorcery card c (Panoptic Mirror): a real cast that can be countered; no card moves
 pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res<bool> {
     let ctx = ctx.cloned().unwrap_or_default();
-    if !pay_free(g, p, c, "copy")?.ok() {
+    if !pay_free_resolving(g, p, c, "copy")?.ok() {
         return Ok(false); // a copy is cast without paying its mana cost, but not without the cost increases
     }
     let pl = g.player_mut(p);

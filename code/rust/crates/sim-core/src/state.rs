@@ -1592,6 +1592,8 @@ pub struct Game {
     pub trig_queue: Vec<crate::hooks::Trigger>,
     /// > 0 while a spell or effect is resolving: its triggers wait until it's done
     pub resolving: u32,
+    /// the player who holds priority to respond (a stack item, or a step that is not a main phase), while they do
+    pub priority_of: Option<PlayerId>,
     /// engine steps taken, and allowed (Python's `work`, `work_cap`; see `tick`)
     pub work: u64,
     pub work_cap: u64,
@@ -1855,6 +1857,7 @@ impl Game {
             confluence: None,
             trig_queue: vec![],
             resolving: 0,
+            priority_of: None,
             work: 0,
             work_cap,
             board_cap: None,

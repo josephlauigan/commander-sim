@@ -474,7 +474,7 @@ fn witch(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
             }
         }
     }
-    if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
+    if !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok() {
         save(g, &held); // forbidden, or a cost increase is unpaid: it stays exiled with her
         return Ok(());
     }

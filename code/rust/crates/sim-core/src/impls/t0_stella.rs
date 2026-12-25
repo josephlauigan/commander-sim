@@ -600,7 +600,7 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         }
     }
     if let Some(x) = baral_pick(g, p, c)
-        && crate::engine::cast::pay_free(g, p, x, "hand")?.ok()
+        && crate::engine::cast::pay_free_resolving(g, p, x, "hand")?.ok()
     {
         if g.db.get(x).perm {
             g.last_x = 0;
@@ -727,7 +727,7 @@ fn experiment_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<S
         if g.over || !g.player(p).alive {
             break;
         }
-        if !crate::engine::cast::pay_free(g, p, x, "exile")?.ok() {
+        if !crate::engine::cast::pay_free_resolving(g, p, x, "exile")?.ok() {
             continue;
         }
         remove_card(&mut pile, x);
@@ -774,7 +774,7 @@ pub fn free_from_gy(g: &mut Game, p: PlayerId, x: u32) -> Res<bool> {
         .filter_map(|c| cast_worth(g, p, c).map(|w| (w, c)))
         .max_by(|a, b| a.0.total_cmp(&b.0));
     let Some((_, c)) = best else { return Ok(false) };
-    if !crate::engine::cast::pay_free(g, p, c, "mgy")?.ok() {
+    if !crate::engine::cast::pay_free_resolving(g, p, c, "mgy")?.ok() {
         return Ok(false);
     }
     Ok(free_cast(g, p, c, "mgy", true)?.checked())
@@ -820,7 +820,7 @@ fn promise_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym>
         if g.over
             || !g.player(p).alive
             || !g.player(p).gy.contains(&x)
-            || !crate::engine::cast::pay_free(g, p, x, "mgy")?.ok()
+            || !crate::engine::cast::pay_free_resolving(g, p, x, "mgy")?.ok()
         {
             continue;
         }
@@ -1172,7 +1172,7 @@ fn foundry_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         if g.over
             || !g.player(p).alive
             || !g.player(p).exile.contains(&x)
-            || !crate::engine::cast::pay_free(g, p, x, "exile")?.ok()
+            || !crate::engine::cast::pay_free_resolving(g, p, x, "exile")?.ok()
         {
             continue;
         }

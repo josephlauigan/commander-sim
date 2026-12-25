@@ -2060,11 +2060,10 @@ fn take_priority(g: &mut Game, q: PlayerId, _id: u32) -> Res<bool> {
         return Ok(false);
     }
     let n = g.stack_pushes;
-    if crate::human::is_human(g, q) {
-        crate::human::human::stack_priority(g, q)?;
-    } else {
-        ai_respond(g, q)?;
-    }
+    let prev = g.priority_of.replace(q);
+    let r = if crate::human::is_human(g, q) { crate::human::human::stack_priority(g, q) } else { ai_respond(g, q) };
+    g.priority_of = prev;
+    r?;
     Ok(g.stack_pushes != n)
 }
 
@@ -3323,7 +3322,11 @@ pub fn step_priority(g: &mut Game, step: &str, defender: Option<PlayerId>, attac
             continue;
         }
         if crate::human::is_human(g, q) {
-            crate::human::human::step_priority(g, q, step, defender, attackers)?;
+            // (priority in an upkeep, combat or end step: never a time to cast a sorcery, `Game::priority_of`)
+            let prev = g.priority_of.replace(q);
+            let r = crate::human::human::step_priority(g, q, step, defender, attackers);
+            g.priority_of = prev;
+            r?;
         } else if step == "attackers" && Some(q) == defender {
             ai::attack_response(g, q, a, attackers)?;
         } else if step == "combat" && q != a {

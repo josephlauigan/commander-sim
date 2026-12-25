@@ -89,7 +89,8 @@ pub fn cube_choose(
             n_cost.generic() == 0 || mana::can_tap_to_pay(g, p, n_cost.generic(), "")
         })
         .collect();
-    if ok.is_empty() {
+    // (cast as the trigger resolves: not under an opponent's Teferi, Time Raveler)
+    if ok.is_empty() || !crate::impls::line_check::instant_speed_ok(g, p) {
         return Ok(None);
     }
     let labels: Vec<String> = ok.iter().map(|&c| choices::card_label(g, c)).collect();

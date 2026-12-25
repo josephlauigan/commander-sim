@@ -117,7 +117,7 @@ pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     else {
         return Ok(());
     };
-    if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
+    if !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok() {
         return Ok(()); // the cost increase is declined or can't be paid: it stays in exile
     }
     let pl = g.player_mut(p);

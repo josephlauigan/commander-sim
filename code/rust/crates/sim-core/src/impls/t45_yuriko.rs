@@ -269,7 +269,7 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         return Ok(());
     }
     let mv = g.db.get(c).cmc as i32;
-    if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
+    if !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok() {
         return Ok(());
     }
     let spent = crate::engine::cast::take_mana_record(g, p);

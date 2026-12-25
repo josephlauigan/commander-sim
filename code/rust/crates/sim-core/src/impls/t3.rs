@@ -1232,8 +1232,16 @@ static TTR: [WalkerAb; 2] = [
     WalkerAb { delta: -3, label: "bounce and draw", val: ttr_minus_val, eff: ttr_minus },
 ];
 
+/// Teferi, Time Raveler: opponents cast spells only when they could cast a sorcery. On their own turn that rules out a
+/// response: a spell on the stack, or priority in a step that is not a main phase (`Game::priority_of`). (A cast made
+/// while something resolves is refused where it is made, `cast::pay_free_resolving`.) While another player holds
+/// priority the question is that player's estimate of what the active player could do, not a cast
 fn ttr_lock(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> bool {
-    caster == g.perm(src).owner || g.active == Some(caster)
+    let off_timing = match g.priority_of {
+        Some(q) => q == caster,
+        None => !g.stack.is_empty(),
+    };
+    caster == g.perm(src).owner || g.active == Some(caster) && !off_timing
 }
 
 fn garruk_untap(g: &mut Game, p: PlayerId, _src: PermId) -> Res {

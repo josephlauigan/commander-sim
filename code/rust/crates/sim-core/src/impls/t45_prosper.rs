@@ -473,7 +473,7 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         {
             continue;
         }
-        if !g.player(q).exile.contains(&c) || !crate::engine::cast::pay_free(g, o, c, "exile")?.ok() {
+        if !g.player(q).exile.contains(&c) || !crate::engine::cast::pay_free_resolving(g, o, c, "exile")?.ok() {
             continue;
         }
         g.last_x = 0; // cast free: X is 0
@@ -558,7 +558,7 @@ fn ignite_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
             if !castable(g, p, c, "hand") || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
                 continue;
             }
-            if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
+            if !crate::engine::cast::pay_free_resolving(g, p, c, "hand")?.ok() {
                 continue;
             }
             g.last_x = 0;

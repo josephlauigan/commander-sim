@@ -945,7 +945,7 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         }
         if let Some(Val::Card(c)) = g.perm(src).data.get(DataKey::Hidden).cloned()
             && !g.db.get(c).land
-            && !crate::engine::cast::pay_free(g, p, c, "exile")?.ok()
+            && !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok()
         {
             return Ok(vec![]); // forbidden, or a cost increase is unpaid: it stays hidden
         }
@@ -2228,7 +2228,7 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             crate::engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
         } else if !is_land
             && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-            && crate::engine::cast::pay_free(g, p, c, "exile")?.ok()
+            && crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok()
         {
             g.last_x = 0; // X is 0
             if !crate::engine::cast::cast_held(g, p, c, q, Ctx::default())?.was_cast() {
@@ -3087,7 +3087,7 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
             cs.push(c);
             // (not into a permanent that counters free spells: it goes to the bottom with the rest)
             if !crate::engine::cast::ai_wastes_free_cast(g, o, c)
-                && crate::engine::cast::pay_free(g, o, c, "exile")?.ok()
+                && crate::engine::cast::pay_free_resolving(g, o, c, "exile")?.ok()
             {
                 g.last_x = 0; // X is 0
                 if crate::engine::cast::cast_held(g, o, c, o, Ctx::default())?.was_cast() {

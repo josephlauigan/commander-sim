@@ -362,7 +362,7 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
         let want = !g.db.get(h).tag(crate::tag::Tag::Ctr);
         if want
             && !crate::engine::cast::ai_wastes_free_cast(g, p, h)
-            && crate::engine::cast::pay_free(g, p, h, "exile")?.ok()
+            && crate::engine::cast::pay_free_resolving(g, p, h, "exile")?.ok()
         {
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
             g.last_x = 0;

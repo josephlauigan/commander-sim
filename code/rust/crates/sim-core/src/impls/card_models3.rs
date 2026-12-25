@@ -173,7 +173,7 @@ fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(()); // it stays in exile
     }
-    if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
+    if !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok() {
         return Ok(());
     }
     let ex = &mut g.player_mut(p).exile;

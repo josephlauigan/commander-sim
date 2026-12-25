@@ -220,7 +220,7 @@ fn buster_hit(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, dmg:
         buster_pick(g, p, dmg)
     };
     let Some(x) = pick else { return Ok(()) };
-    if !crate::engine::cast::pay_free(g, p, x, "hand")?.ok() {
+    if !crate::engine::cast::pay_free_resolving(g, p, x, "hand")?.ok() {
         return Ok(());
     }
     g.player_mut(p).stat("jr_buster_free", 1);

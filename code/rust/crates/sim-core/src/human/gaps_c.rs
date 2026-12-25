@@ -626,7 +626,7 @@ fn gix(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 )?;
             if play && land_ok {
                 engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
-            } else if play && engine::cast::pay_free(g, p, c, "exile")?.ok() {
+            } else if play && engine::cast::pay_free_resolving(g, p, c, "exile")?.ok() {
                 g.last_x = 0; // X is 0
                 if !engine::cast::cast_held(g, p, c, q, Default::default())?.was_cast() {
                     g.player_mut(q).exile.push(c);

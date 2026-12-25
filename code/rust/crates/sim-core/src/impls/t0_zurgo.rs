@@ -1156,7 +1156,7 @@ fn windbrisk_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     if g.db.get(c).land {
         crate::impls::lands::play_land_card_free(g, p, c);
-    } else if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
+    } else if !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok() {
         super::lands::put_hidden(g, l, c); // forbidden, or a cost increase is unpaid: it is not cast
     } else {
         g.last_x = 0; // X is 0

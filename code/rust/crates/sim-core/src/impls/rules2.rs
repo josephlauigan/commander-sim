@@ -1273,7 +1273,7 @@ fn beseech(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         && !g.db.get(x).land
         && beseech_free_ok(g, p, x)
         && !crate::engine::cast::ai_wastes_free_cast(g, p, x)
-        && crate::engine::cast::pay_free(g, p, x, "exile")?.ok()
+        && crate::engine::cast::pay_free_resolving(g, p, x, "exile")?.ok()
     {
         remove_card(&mut g.player_mut(p).hand, x);
         crate::glog!(g, "    bargained: {} is cast free", g.db.get(x).name);
