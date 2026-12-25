@@ -894,7 +894,7 @@ fn real_catalog_output_and_scan_performance() {
         if args.contains(&"--json") {
             let rows: Vec<Value> = serde_json::from_slice(&o.stdout).expect("all-catalog JSON is valid");
             assert_eq!(rows.len(), idx.cards.len());
-            // The catalog grows with the weekly sync: the range `bulk-sync` accepts, not one day's count.
+            // The catalog grows with the weekly sync: phase 1's acceptance range (card-knowledge.md), not one day's count.
             assert!((25_000..=40_000).contains(&rows.len()), "{}", rows.len());
         }
     }

@@ -44,7 +44,7 @@ say which digest and data date the answer used, as the closing `KB:` line (Claud
 | `cardgen find ...` | any slice of the catalog, with engine status, deck usage and FINDINGS hits | nothing |
 
 Keeping it fresh is the weekly job ([The weekly job](#the-weekly-job-phase-6): `bulk-sync`, `roles --rules`, `roles
---merge`, the LLM stage, `map`, `digest`, a report), which JD installs by hand; by hand it is the same commands. A recommendation
+--merge`, the LLM stage, `map`, `digest`, a report), which JD has installed; by hand it is the same commands. A recommendation
 session never runs `bulk-sync`, `roles` or `export`; a refresh is its own step that JD approves.
 `map` and `digest` write only their gitignored views.
 
@@ -115,7 +115,7 @@ card text, the taxonomy version, the prompt version and the model id, so reruns 
 script that builds from a separate clone of origin/main, syncs the bulk file only if `updated_at` changed, refreshes
 roles, runs the LLM stage, regenerates the map and digests, and writes a report. It starts the dense Qwen3.6-27B server
 only if none answers on port 8080 and the GPU is free, and stops it only if it started it. It never commits, pushes, edits a
-tracked file, runs a sim, proposes a swap or merges pending LLM rows. JD installs the timer by hand. Details:
+tracked file, runs a sim, proposes a swap or merges pending LLM rows. JD installed the timer by hand. Details:
 [The weekly job](#the-weekly-job-phase-6).
 
 ## Acceptance
@@ -531,7 +531,7 @@ the current prompt).
   of GPU, so it comes after the audit.
 - ~~The ramp and fixing rule gaps (Gaea's Cradle, Cabal Coffers, the Verge lands)~~: closed by the colour-neutral rule
   fixes below.
-- Installing the weekly job (JD, by hand, after the knowledge branches are merged into main).
+- ~~Installing the weekly job~~: done (JD, by hand); the timer is enabled.
 - The phase status table rows below: the LLM stage is run, with additions off.
 
 ### Colour-neutral rule fixes (2026-12-19 to 2026-12-22)
