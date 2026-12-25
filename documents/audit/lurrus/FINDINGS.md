@@ -9,7 +9,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 ## Plan (what the deck is meant to do)
 - **Engines:** edicts and forced sacrifice (Chainer's Edict, Diabolic Edict, Sheoldred's Edict, Liliana's Triumph, Innocent Blood, Fleshbag Marauder, Plaguecrafter, Liliana of the Veil, Liliana, Dreadhorde General, Accursed Marauder) and Lurrus in the command zone, who recasts one permanent of mana value 2 or less each turn: a free body for the lock.
 - **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Cruel Celebrant, Susurian Voidborn, Elas il-Kor, Syr Konrad, Massacre Wurm), reanimated finishers (Archon of Cruelty, Grave Titan, Massacre Wurm, Butcher of Malakir, Volrath the Fallen), Lurrus's lifelink attacks and Rogue's Passage to get a finisher past blockers (Vrock and Torment of Hailfire left on 2026-12-18, Whip of Erebos on 2026-12-20, Indulging Patrician and Vault of the Archangel on 2026-12-21).
-- **Rule 0:** no infinite combo known; the Spellbook file `code/data/spellbook/lurrus.json` was refetched for the Lurrus list on 2026-12-17 (JD's yes): 0 included combos, 35 near-misses; the guide names the completing cards never to add.
+- **Rule 0:** no infinite combo known; the Spellbook file `code/data/spellbook/lurrus.json` was refetched on 2026-12-24 (JD's yes): 0 included combos, 32 near-misses; the guide names the completing cards never to add.
 
 ## 2026-12-24: Tithing Blade => Liliana, Dreadhorde General, Conjurer's Closet => Volrath the Fallen (JD's choice; list change only, not simulated)
 - **Why:** JD owns both incoming cards and wants them in this deck. The Blade is a proxy (JD: cut proxies first); the Closet is JD's copy and moves to the Captain Sisay deck, where blink is part of the plan.
@@ -17,7 +17,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Conjurer's Closet => Volrath:** mana value 5 => 6, a package change. Job lost: the one repeatable blink (edict bodies, Phyrexian Delver, Archon of Cruelty). Job gained: a fifth reanimation target and a discard outlet for finishers in hand. A consistency gain; he does nothing on entering, so he is the last choice to reanimate.
 - **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** reanimation targets 4 => 5 (41% => 49%); edicts 10 => 10; Lurrus targets 22 => 21; blink 1 => 0.
 - **Counts:** lands 33, Game Changers (2) unchanged; creatures 29 => 30; planeswalkers 1 => 2; artifacts 10 => 8; mana value 6 or more 4 => 6; {B}{B}{B} cards 2 => 3.
-- **Checks:** both are Commander-legal, identity B, not Game Changers; both cuts were in the `lurrus` list on origin/main (59c188f9f). Commander Spellbook was not refetched.
+- **Checks:** both are Commander-legal, identity B, not Game Changers; both cuts were in the `lurrus` list on origin/main (59c188f9f). Commander Spellbook refetched 2026-12-24: 0 included combinations, 32 near-misses (35 on the list of 2026-12-17). Liliana is in two of them (Ashnod's Altar with Chivalric Alliance or Pegasus Refuge: infinite rummaging), Volrath in none.
 - **Plan file:** unchanged; Volrath is not added to the finisher row (he does nothing on entering).
 - **Ownership:** Liliana and Volrath `have` (no printing lines yet); Tithing Blade was `proxy`; the Closet's `have` record and printing move with it. Proxies 18 => 17.
 - **Engine facts (after the verdict):** Liliana is Full; Volrath is Partial (new record: a 6/4 body, his discard ability is not modelled). No engine sim has run on this change.

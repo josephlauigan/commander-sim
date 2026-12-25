@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-21",
+  "fetched": "2026-12-24",
   "deck": "captain_sisay",
   "commanders": [
     "Captain Sisay"
   ],
-  "request_sha256": "1428b992364e2db64175c27c0df138cb335db702ed95990652187fe7c3cb58ed",
+  "request_sha256": "13b26c08a71ebbc3099c0785d7f538bf870e10d1c0eaf004573bd483df6a1049",
   "identity": "GW",
   "included": [
     {
@@ -40,7 +40,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 140
+      "popularity": 138
     },
     {
       "id": "2038-2557-4499",
@@ -73,7 +73,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 120
+      "popularity": 119
     },
     {
       "id": "108-4499-4772",
@@ -106,7 +106,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 101
+      "popularity": 99
     },
     {
       "id": "108-4365-4499",
@@ -139,7 +139,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 92
+      "popularity": 90
     },
     {
       "id": "2038-4499-4772",
@@ -172,7 +172,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 81
+      "popularity": 80
     },
     {
       "id": "2038-4365-4499",
@@ -238,7 +238,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 59
+      "popularity": 60
     },
     {
       "id": "1270-2038-4499",
@@ -271,7 +271,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 46
+      "popularity": 48
     },
     {
       "id": "108-4499-6441",
@@ -304,7 +304,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 32
+      "popularity": 33
     },
     {
       "id": "2038-4499-6441",
@@ -337,7 +337,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 28
+      "popularity": 29
     }
   ],
   "included_by_changing_commanders": [],
@@ -364,7 +364,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 58207,
+      "popularity": 58459,
       "missing": [
         "Felidar Guardian"
       ]
@@ -397,7 +397,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 39118,
+      "popularity": 39349,
       "missing": [
         "Staff of Domination"
       ]
@@ -430,7 +430,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 35419,
+      "popularity": 35625,
       "missing": [
         "Staff of Domination"
       ]
@@ -457,7 +457,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 26496,
+      "popularity": 26772,
       "missing": [
         "Glacial Chasm"
       ]
@@ -490,7 +490,7 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 25551,
+      "popularity": 25708,
       "missing": [
         "Staff of Domination"
       ]
@@ -522,7 +522,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "E",
       "legal": true,
-      "popularity": 24976,
+      "popularity": 25085,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -553,7 +553,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 23357,
+      "popularity": 23515,
       "missing": [
         "Umbral Mantle"
       ]
@@ -584,7 +584,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 20334,
+      "popularity": 20467,
       "missing": [
         "Umbral Mantle"
       ]
@@ -616,7 +616,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "E",
       "legal": true,
-      "popularity": 19962,
+      "popularity": 20052,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -647,7 +647,7 @@
       "mana": "{2}{G} at most",
       "bracket": "S",
       "legal": true,
-      "popularity": 16545,
+      "popularity": 16668,
       "missing": [
         "Umbral Mantle"
       ]
@@ -680,7 +680,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 15845,
+      "popularity": 15964,
       "missing": [
         "Staff of Domination"
       ]
@@ -709,7 +709,7 @@
       "mana": "{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 12635,
+      "popularity": 12757,
       "missing": [
         "Jumbo Cactuar"
       ]
@@ -740,7 +740,7 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 12276,
+      "popularity": 12322,
       "missing": [
         "Basking Broodscale"
       ]
@@ -776,7 +776,7 @@
       "mana": "{1}{G}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10961,
+      "popularity": 11058,
       "missing": [
         "Gaea's Cradle"
       ]
@@ -803,7 +803,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10590,
+      "popularity": 10648,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -833,7 +833,7 @@
       "mana": "{2}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 9954,
+      "popularity": 10005,
       "missing": [
         "Scurry Oak"
       ]
@@ -865,7 +865,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "S",
       "legal": true,
-      "popularity": 6393,
+      "popularity": 6420,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -893,9 +893,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{8}{W}{W}",
-      "bracket": "C",
+      "bracket": "E",
       "legal": true,
-      "popularity": 6132,
+      "popularity": 6157,
       "missing": [
         "Storm Herd"
       ]
@@ -923,9 +923,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{G}{G}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 6086,
+      "popularity": 6099,
       "missing": [
         "Herd Baloth"
       ]
@@ -955,7 +955,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5776,
+      "popularity": 5810,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -985,7 +985,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5363,
+      "popularity": 5399,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -1014,7 +1014,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5284,
+      "popularity": 5305,
       "missing": [
         "Village Bell-Ringer"
       ]
@@ -1046,7 +1046,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "E",
       "legal": true,
-      "popularity": 4899,
+      "popularity": 4947,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -1079,7 +1079,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4265,
+      "popularity": 4283,
       "missing": [
         "Staff of Domination"
       ]
@@ -1109,7 +1109,7 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 4237,
+      "popularity": 4258,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -1144,39 +1144,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2464,
+      "popularity": 2475,
       "missing": [
         "Lightning Greaves"
-      ]
-    },
-    {
-      "id": "372-4499",
-      "cards": [
-        {
-          "name": "Abdel Adrian, Gorion's Ward",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens",
-        "Infinite mana nonland permanents you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Abdel Adrian has exiled nonland permanent card(s) you own that can produce at least {4} on the turn they enter.",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1978,
-      "missing": [
-        "Abdel Adrian, Gorion's Ward"
       ]
     },
     {
@@ -1209,9 +1179,39 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1972,
+      "popularity": 1999,
       "missing": [
         "Hollowhenge Overlord"
+      ]
+    },
+    {
+      "id": "372-4499",
+      "cards": [
+        {
+          "name": "Abdel Adrian, Gorion's Ward",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens",
+        "Infinite mana nonland permanents you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Abdel Adrian has exiled nonland permanent card(s) you own that can produce at least {4} on the turn they enter.",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1987,
+      "missing": [
+        "Abdel Adrian, Gorion's Ward"
       ]
     },
     {
@@ -1245,7 +1245,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1905,
+      "popularity": 1901,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1275,7 +1275,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1660,
+      "popularity": 1669,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -1308,7 +1308,7 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1606,
+      "popularity": 1618,
       "missing": []
     },
     {
@@ -1342,7 +1342,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1533,
+      "popularity": 1531,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1378,7 +1378,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1181,
+      "popularity": 1173,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1405,7 +1405,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1114,
+      "popularity": 1116,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1432,7 +1432,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1060,
+      "popularity": 1059,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1468,7 +1468,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 928,
+      "popularity": 921,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1522,7 +1522,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 815,
+      "popularity": 814,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1558,7 +1558,7 @@
       "mana": "{2}{C}",
       "bracket": "S",
       "legal": true,
-      "popularity": 759,
+      "popularity": 758,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1593,7 +1593,7 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 730,
+      "popularity": 739,
       "missing": [
         "Thousand-Year Elixir"
       ]
@@ -1628,7 +1628,7 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 688,
+      "popularity": 690,
       "missing": [
         "Concordant Crossroads"
       ]
@@ -1694,7 +1694,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 562,
+      "popularity": 563,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -1723,7 +1723,7 @@
       "mana": "{4}",
       "bracket": "R",
       "legal": true,
-      "popularity": 554,
+      "popularity": 553,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1754,7 +1754,7 @@
       "mana": "{G}, plus an additional {1} available if you do not control a creature with power 5 or greater",
       "bracket": "S",
       "legal": true,
-      "popularity": 544,
+      "popularity": 547,
       "missing": [
         "Seedcradle Witch"
       ]
@@ -1781,7 +1781,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 478,
+      "popularity": 481,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1839,7 +1839,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 433,
+      "popularity": 438,
       "missing": [
         "Workhorse"
       ]
@@ -1869,7 +1869,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 419,
+      "popularity": 420,
       "missing": [
         "Gauntlets of Light"
       ]
@@ -1905,7 +1905,7 @@
       "mana": "{2}{C}",
       "bracket": "S",
       "legal": true,
-      "popularity": 399,
+      "popularity": 401,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -1941,7 +1941,7 @@
       "mana": "{3}{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 370,
+      "popularity": 375,
       "missing": [
         "Nykthos, Shrine to Nyx"
       ]
@@ -1977,7 +1977,7 @@
       "mana": "{2}{C}",
       "bracket": "S",
       "legal": true,
-      "popularity": 354,
+      "popularity": 357,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -2007,7 +2007,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 265,
+      "popularity": 263,
       "missing": [
         "Gauntlets of Light"
       ]
@@ -2042,7 +2042,7 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 249,
+      "popularity": 254,
       "missing": [
         "Akroma's Memorial"
       ]
@@ -2077,7 +2077,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 248,
+      "popularity": 249,
       "missing": [
         "Hollowhenge Overlord"
       ]
@@ -2113,44 +2113,9 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 243,
+      "popularity": 245,
       "missing": [
         "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "2557-4365-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 239,
-      "missing": [
-        "Hollowhenge Overlord"
       ]
     },
     {
@@ -2184,9 +2149,44 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 239,
+      "popularity": 243,
       "missing": [
         "Ashnod's Altar"
+      ]
+    },
+    {
+      "id": "2557-4365-7858",
+      "cards": [
+        {
+          "name": "Hollowhenge Overlord",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Parallel Lives",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mondrak, Glory Dominus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 241,
+      "missing": [
+        "Hollowhenge Overlord"
       ]
     },
     {
@@ -2219,7 +2219,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 229,
+      "popularity": 228,
       "missing": [
         "Hollowhenge Overlord"
       ]
@@ -2283,7 +2283,7 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 219,
+      "popularity": 221,
       "missing": [
         "Gauntlets of Light"
       ]
@@ -2319,7 +2319,7 @@
       "mana": "{2}{C}",
       "bracket": "E",
       "legal": true,
-      "popularity": 213,
+      "popularity": 216,
       "missing": [
         "Eldrazi Displacer"
       ]
@@ -2354,7 +2354,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 174,
+      "popularity": 173,
       "missing": [
         "Hollowhenge Overlord"
       ]
@@ -2383,7 +2383,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 152,
+      "popularity": 154,
       "missing": [
         "Aerie Ouphes"
       ]
@@ -2418,7 +2418,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 146,
+      "popularity": 148,
       "missing": [
         "Hollowhenge Overlord"
       ]
@@ -2453,42 +2453,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 127,
-      "missing": [
-        "Hollowhenge Overlord"
-      ]
-    },
-    {
-      "id": "4365-6441-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 100,
+      "popularity": 129,
       "missing": [
         "Hollowhenge Overlord"
       ]
@@ -2523,9 +2488,44 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 99,
+      "popularity": 102,
       "missing": [
         "Pili-Pala"
+      ]
+    },
+    {
+      "id": "4365-6441-7858",
+      "cards": [
+        {
+          "name": "Hollowhenge Overlord",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mondrak, Glory Dominus",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elspeth, Storm Slayer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 102,
+      "missing": [
+        "Hollowhenge Overlord"
       ]
     },
     {
@@ -2559,7 +2559,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 94,
+      "popularity": 93,
       "missing": [
         "Anointed Procession"
       ]
@@ -2667,7 +2667,7 @@
       "mana": "{1}{G}",
       "bracket": "P",
       "legal": true,
-      "popularity": 76,
+      "popularity": 78,
       "missing": [
         "Serra's Sanctum"
       ]
@@ -2703,7 +2703,7 @@
       "mana": "{3}",
       "bracket": "S",
       "legal": true,
-      "popularity": 33,
+      "popularity": 34,
       "missing": [
         "Primal Vigor"
       ]
