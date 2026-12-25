@@ -141,6 +141,58 @@ fn every_part_of_a_payable_sum_is_paid() {
     assert!(bad.is_empty(), "{} of {payable}:\n{}", bad.len(), bad[..bad.len().min(10)].join("\n"));
 }
 
+/// the same with spells among the parts: one restricted mana may pay (Mishra's Workshop), one with convoke (the
+/// creatures that make mana too), one with Phyrexian symbols
+#[test]
+fn every_part_is_paid_with_spells_among_them() {
+    let (mut payable, mut convoked, mut restricted, mut bad) = (0, 0, 0, vec![]);
+    for seed in 0..6000 {
+        let (mut g, mut d, mut added) = board(seed);
+        for n in ["Mishra's Workshop", "Island"] {
+            if d.below(2) == 0 {
+                let c = card(&g, n);
+                g.add_land(P, c, false);
+                added.push(n.to_string());
+            }
+        }
+        for n in ["Llanowar Elves", "Birds of Paradise", "Grave Titan"] {
+            if d.below(2) == 0 && !added.iter().any(|x| x == n) {
+                ready_perm(&mut g, P, n);
+                added.push(n.to_string());
+            }
+        }
+        let mut later: Vec<Later> = parts(&mut d).iter().take(2).map(|(n, s)| Later::ability(*n, s)).collect();
+        let mut kinds = [false; 3];
+        for (k, name) in ["Chromatic Lantern", "Chord of Calling", "Dismember"].into_iter().enumerate() {
+            if d.below(2) != 0 {
+                continue;
+            }
+            let c = hand(&mut g, P, &[name])[0];
+            let part = match k {
+                1 => Later::Cost { card: Some(c), generic: d.below(3) as u32, pips: "G".into(), convoke: true },
+                _ => Later::spell(c, &mana::cost_of(&g, P, c)),
+            };
+            kinds[k] = true;
+            let at = d.below(later.len() + 1);
+            later.insert(at, part);
+        }
+        if !reserve::payable(&g, P, &later) {
+            continue;
+        }
+        payable += 1;
+        restricted += u32::from(kinds[0] && added.iter().any(|x| x == "Mishra's Workshop"));
+        convoked += u32::from(kinds[1]);
+        for k in 0..later.len() {
+            if !reserve::pay_part(&mut g, P, &later[k], &later[k + 1..]).unwrap().ok() {
+                bad.push(format!("seed {seed}: part {k} of {} from {added:?}, spells {kinds:?}", later.len()));
+                break;
+            }
+        }
+    }
+    assert!(payable > 800 && convoked > 100 && restricted > 100, "{payable} {convoked} {restricted}");
+    assert!(bad.is_empty(), "{} of {payable}:\n{}", bad.len(), bad[..bad.len().min(10)].join("\n"));
+}
+
 /// nothing is paid when the rest could not be paid after
 #[test]
 fn a_part_is_not_paid_when_the_rest_could_not_be() {
