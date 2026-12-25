@@ -69,9 +69,7 @@ pub(crate) fn ai_pick(g: &Game, p: PlayerId, c: CardId, x: i32) -> Pick {
         "Rapier Wit" => perm(crate::impls::blue_cards::stun_target(g, p)),
         "Drown in Ichor" => perm(crate::impls::t3_atraxa::ichor_target(g, p)),
         "Flicker" => perm(crate::impls::galadriel::flicker_target(g, p)),
-        "Sundering Eruption // Volcanic Fissure" => {
-            perm(crate::impls::t45_winota::eruption_target(g, p).map(|x| x.1))
-        }
+        "Sundering Eruption // Volcanic Fissure" => perm(crate::impls::t45_winota::eruption_target(g, p).map(|x| x.1)),
         "Worldsoul's Rage" => match crate::impls::t3::best_any_pick(g, p, x) {
             _ if x <= 0 => (None, None),
             Some(crate::engine::choice::Tgt::Perm(m)) => perm(Some(m)),
@@ -80,9 +78,7 @@ pub(crate) fn ai_pick(g: &Game, p: PlayerId, c: CardId, x: i32) -> Pick {
         },
         "Baleful Mastery" => perm(best(&|m| g.is_creature(m) || ptypes(g, m).has(Types::PLANESWALKER))),
         "Damn" => perm(best(&|m| g.is_creature(m))),
-        "Get Lost" => perm(best(&|m| {
-            ptypes(g, m).has(Types::ENCHANTMENT) || ptypes(g, m).has(Types::PLANESWALKER)
-        })),
+        "Get Lost" => perm(best(&|m| ptypes(g, m).has(Types::ENCHANTMENT) || ptypes(g, m).has(Types::PLANESWALKER))),
         "Emerald Charm" => perm(best(&|m| {
             g.perm(m).cd.is_some_and(|c| {
                 let d = g.db.get(c);

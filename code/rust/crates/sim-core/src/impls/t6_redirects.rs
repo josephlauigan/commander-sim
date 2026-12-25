@@ -432,7 +432,7 @@ pub(crate) const SHRINK: usize = 0;
 pub(crate) const FLICKER: usize = 1;
 pub(crate) const SCION: usize = 2;
 
-type Pick = (Option<PermId>, Option<PlayerId>);
+pub(crate) type Pick = (Option<PermId>, Option<PlayerId>);
 
 /// what mode `mode` of p's command c may target now (`x`: the X chosen). Empty for a mode that targets no permanent
 /// or player, and for a card that is neither

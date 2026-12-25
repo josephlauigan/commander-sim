@@ -595,7 +595,7 @@ fn command(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         ]
     };
     let count = if kozilek { 2 } else { 3 };
-    let mut picks: Vec<(usize, (Option<PermId>, Option<PlayerId>))> = vec![];
+    let mut picks: Vec<(usize, crate::impls::t6_redirects::Pick)> = vec![];
     let mut cards: Vec<CardId> = vec![];
     for i in 1..=count {
         let open: Vec<&(usize, &str, bool)> = all

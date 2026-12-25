@@ -4159,7 +4159,7 @@ pub fn settle_stack(g: &mut Game) -> Res {
             }
             let c = it.card.unwrap();
             let o = it.ctx.owner.unwrap_or(p); // a card cast from another player's deck goes back to theirs
-            let to_gy = crate::engine::cast::countered_to_gy(g, &it.zone, &it.ctx, it.countered_by);
+            let to_gy = crate::engine::cast::countered_to_gy(g, it.zone, &it.ctx, it.countered_by);
             if g.player(o).is_commander(c) {
                 if to_gy {
                     crate::engine::zones::gy_arrival(g, o, c, false); // its graveyard trigger, then the command zone

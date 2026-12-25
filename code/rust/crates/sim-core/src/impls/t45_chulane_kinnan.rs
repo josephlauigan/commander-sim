@@ -418,7 +418,7 @@ fn skite_redirect(
     };
     let words = spell.and_then(|c| crate::human::legal::spell_targets(g, actor, c)); // the spell's own legality
     if !(g.perm(m).is_cmd || pval(g, m) > pval(g, s) + 0.5)
-        || !skite_legal(g, m, &kind, spell)
+        || !skite_legal(g, m, kind, spell)
         || words.is_some_and(|w| !w.contains(&crate::human::Target::Perm(s)))
     {
         return Ok(false);
