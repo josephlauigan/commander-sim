@@ -682,3 +682,20 @@ fn a_creature_tapped_for_mana_may_then_be_sacrificed() {
     assert!(reserve::pay_sparing(&mut g, P, 0, "G", &[elf]).unwrap());
     assert!(g.perm(elf).on_bf && g.perm(elf).tapped);
 }
+
+/// Deadly Dispute ({1}{B}, sacrifice an artifact or creature) with a cheap Scion that the mana needs: the Treasure is
+/// sacrificed instead, and the spell is cast
+#[test]
+fn deadly_dispute_takes_a_treasure_when_the_mana_needs_the_scion() {
+    let mut g = game_of(&[SISAY, KRAUM, KRENKO], 1);
+    let c = hand(&mut g, P, &["Deadly Dispute"])[0];
+    lands(&mut g, P, "Swamp", 1, false);
+    let s = scion(&mut g, P);
+    g.player_mut(P).treasures = 1;
+    g.player_mut(P).tapped_treasures = 1;
+    let sit = sim_core::ai::brain::Situation::new(&g, P);
+    let o = sim_core::ai::pool::spell_options(&g, P, &sit, Some(false));
+    let o = o.iter().find(|o| o.label == "Deadly Dispute").expect("offered");
+    assert!(sim_core::ai::act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap());
+    assert!(!g.player(P).hand.contains(&c) && !g.perm(s).on_bf, "cast, the Scion having paid");
+}

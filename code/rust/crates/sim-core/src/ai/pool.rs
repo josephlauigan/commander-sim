@@ -1084,7 +1084,7 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     // the sacrificed Treasure can't also pay for the spell (Python pays first and can sacrifice a Treasure it spent,
     // leaving -1 Treasures; a u32 here would wrap to four billion)
-    let tre = fod == Some(Fodder::Treasure);
+    let mut tre = fod == Some(Fodder::Treasure);
     let saved = g.player(p).tapped_treasures;
     if tre {
         g.player_mut(p).sac_treasure();
@@ -1098,7 +1098,11 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         && let Some(Fodder::Perm(m)) = fod
     {
         fod = sac_fodder(g, p, "artifact or creature", Some(m));
-        if fod.is_some_and(|f| f != Fodder::Treasure) {
+        if fod == Some(Fodder::Treasure) {
+            tre = true;
+            g.player_mut(p).sac_treasure();
+        }
+        if fod.is_some() {
             held = keeps(g, fod)?;
         }
     }
