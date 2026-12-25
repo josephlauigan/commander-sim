@@ -211,7 +211,6 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
         };
         let mut ctx = Ctx::default();
         if want && castable(g, o, h, "exile") && will_cast(g, o, h, "lib", "exile", &mut ctx)? {
-            g.last_x = 0; // cast free: X is 0
             if jodah {
                 stat(g, o, "jodah_cascades", 1);
             } else {
@@ -1264,7 +1263,6 @@ pub fn discover(g: &mut Game, o: PlayerId, n: u32, src_name: &str) -> Res {
             && !(g.db.get(h).tag(Tag::Ctr) && g.stack.is_empty())
             && will_cast(g, o, h, "lib", "exile", &mut ctx)?
         {
-            g.last_x = 0;
             crate::glog!(g, "    {src_name}: discover {n} casts {}", cname(g, h));
             cast_card(g, o, h, "lib", ctx)?;
         } else {
@@ -1389,7 +1387,6 @@ fn hydra_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     // X paid is the original's, still on the stack
     let copy = g.perm(m).token;
     let x = match g.perm(m).data.get(DataKey::CastX) {
-        _ if !copy => std::mem::take(&mut g.last_x),
         Some(Val::Int(x)) => *x as i32,
         _ => 0,
     };

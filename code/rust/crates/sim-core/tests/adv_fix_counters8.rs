@@ -380,7 +380,6 @@ fn a_target_creature_ability_may_be_moved_to_any_creature() {
 
 /// CR 707.10: the copy has the spell's X, not the mana paid for {X}{X}
 #[test]
-#[ignore = "advc8: the copy of an AI's Walking Ballista has twice its X, open"]
 fn jin_gitaxias_copy_of_an_ais_walking_ballista_has_its_x() {
     let mut g = game();
     perm(&mut g, P1, "Jin-Gitaxias, Progress Tyrant");

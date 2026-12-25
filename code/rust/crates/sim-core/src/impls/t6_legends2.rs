@@ -770,14 +770,13 @@ pub fn wan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
-    g.last_x = x;
     crate::glog!(g, "  {} casts Wan Shi Tong for X={}", g.player(p).name, x);
     let aimed = Ctx { x, ..Ctx::default() };
     let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 5.0, vec![])? else {
         return Ok(true);
     };
     let orig = (who != p).then_some(p);
-    let m = enter(g, who, c, Enter { was_cast: true, sick: false, orig, ..Enter::default() })?;
+    let m = enter(g, who, c, Enter { was_cast: true, sick: false, orig, x, ..Enter::default() })?;
     // "When Wan Shi Tong enters, put X +1/+1 counters on him. Then draw half X cards": a triggered ability
     for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(m), Some(m)) {
         repl::put_plus(g, m, x);

@@ -747,7 +747,6 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let Some(i) = pl.library.iter().position(|&x| x == c) else { return Ok(true) };
     pl.library.remove(i);
     shuffle_library(g, p);
-    g.last_x = 0;
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
     cast_card(g, p, c, "lib", ctx)?;
     Ok(true)

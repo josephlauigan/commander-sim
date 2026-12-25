@@ -936,6 +936,13 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
         g.mana_spent = 0;
         g.mana_colored = false;
     }
+    // the X an {X}{X} permanent is priced at, read before the sources are tapped (`Game::priced_x`)
+    if let Some(c) = g.pay_for.filter(|&c| g.db.get(c).xcount > 0)
+        && let Some(Some(x)) = cardcode::auto_x(g, p, c)
+        && generic >= cost_of(g, p, c).0
+    {
+        g.priced_x = Some((c, x.max(0)));
+    }
     let u = mana_units(g, p, convoke);
     let Some((used, col)) = plan_pay(g, &u, generic, pips) else { return Ok(false) };
     for (i, w) in u.iter().enumerate() {

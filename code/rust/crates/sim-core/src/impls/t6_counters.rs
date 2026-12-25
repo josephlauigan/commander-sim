@@ -627,7 +627,6 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
             });
         if want && crate::engine::cast::will_cast(g, p, h, "lib", "exile", &mut Ctx::default())? {
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
-            g.last_x = 0;
             let ctx = if crate::human::is_human(g, p) {
                 crate::human::choices::copy_targets(g, p, h, &spell_targets(g, p, h, None))?
             } else {

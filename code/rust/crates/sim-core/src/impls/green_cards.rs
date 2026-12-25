@@ -332,7 +332,7 @@ pub fn enters_with(g: &Game, p: PlayerId, cd: CardId, was_cast: bool, x: i32) ->
     if !g.db.get(cd).creature {
         return 0;
     }
-    let x = crate::impls::karn_engines::enters_with(g, cd, was_cast, x); // Walking Ballista's X, a copy's included
+    let x = crate::impls::karn_engines::enters_with(g, cd, x); // Walking Ballista's X, a copy's included
     if !was_cast {
         return x;
     }

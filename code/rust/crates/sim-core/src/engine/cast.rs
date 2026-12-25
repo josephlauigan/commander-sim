@@ -1065,6 +1065,16 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     // what the payment spent (altcost.rs and mana::pay keep the record); a free cast spent nothing
     ctx.mana_spent = std::mem::take(&mut g.mana_spent);
     ctx.mana_colored = std::mem::take(&mut g.mana_colored);
+    // an AI cast by card code that paid `cost_of` (an {X}{X} permanent is priced at the AI's X, `CardImpl::auto_x`) and
+    // recorded no X: it is the X that was priced (a cast for nothing has X = 0, 107.3b)
+    if let Some((pc, x)) = g.priced_x.take()
+        && pc == c
+        && ctx.x == 0
+        && ctx.mana_spent > 0
+        && !crate::engine::mana::x_free(g, p, c)
+    {
+        ctx.x = x;
+    }
     match zone {
         "hand" => {
             let pl = g.player_mut(p);
@@ -1507,7 +1517,6 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
                 return Ok(());
             }
         }
-        g.entering_spent = ctx.mana_spent; // Chalice of the Void: X is half the mana paid
         if g.attach_to.is_some() && ctx.target.is_some() {
             g.attach_to = ctx.target; // an Aura its card code casts onto a permanent: where it is aimed now
         }

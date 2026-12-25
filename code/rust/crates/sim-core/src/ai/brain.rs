@@ -686,7 +686,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         }
     }
     if zone != "gy" && (d.tag(Tag::Tokx) || d.tag(Tag::Xtutor) || hook_x.is_some()) {
-        let per = if hook_x.is_some() { d.xcount } else { 1 };
+        let per = d.xcount.max(1); // ({X}{X}: two mana for each, Walking Ballista)
         let x = match g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)) {
             Some(x) => x as i32, // --- t6-xtutor: paid with the cost
             None => {
@@ -706,9 +706,6 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         }
         cp = px;
         ctx.x = x;
-        if d.tag(Tag::Xtutor) {
-            g.last_x = x;
-        }
     } else {
         // --- t6-xtutor: the planner pays X = its target's mana value (set only around its cast), not all the spare mana;
         // the X is paid with the cost
@@ -723,15 +720,13 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
             let x = match g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)) {
                 Some(x) => x, // --- t6-xtutor: paid with the cost
                 None => {
-                    let x = total_mana_spell(g, p, c, cv);
-                    pay_spell(g, p, c, x, "", cv)?;
+                    let per = d.xcount.max(1);
+                    let x = total_mana_spell(g, p, c, cv) / per;
+                    pay_spell(g, p, c, x * per, "", cv)?;
                     x
                 }
             };
             ctx.x = x as i32;
-            if d.tag(Tag::Xtutor) {
-                g.last_x = x as i32;
-            }
         }
         if let Some(f) = hook_x {
             let spare = total_mana_spell(g, p, c, cv) / d.xcount;

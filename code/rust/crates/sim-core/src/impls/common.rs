@@ -3943,17 +3943,6 @@ fn thalia_hc(g: &Game, src: Src, p: PlayerId, m: Option<PermId>) -> bool {
 }
 
 // ======================================================== staples: Walking Ballista, tutors, Solitude, Magus
-/// Walking Ballista (Approximate): cast with X = spare mana ({X}{X}: two mana per counter). The counters are given as
-/// it enters (`karn_engines::enters_with`, before the 0/0 check; Python added them here, after it, so a cast Ballista
-/// died); this only clears the X so it isn't read again. A copy (a token) has its own X (`Enter::x`), and the X of the
-/// spell it copies, still on the stack, is not its to clear
-fn ballista(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m == src && !g.perm(m).token {
-        g.last_x = 0;
-    }
-    Ok(())
-}
-
 /// pings X/1 creatures or lethal players (infinite-mana kills are in the combo framework)
 fn ballista_ping(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let plus = g.perm(src).plus;
@@ -4398,8 +4387,6 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.enters_tapped = Some(thalia_hc);
     // staples
     let c = r.card(db, "Walking Ballista")?;
-    c.etb = Some(ballista);
-    *c = c.at_once(Event::Etb);
     c.options = Some(ballista_ping);
     c.prio = Some(ballista_prio);
     for name in ["Spellseeker", "Recruiter of the Guard", "Goblin Matron"] {

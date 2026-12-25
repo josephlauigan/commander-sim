@@ -2090,10 +2090,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let spec_x = specs::spec(&d.name).is_some_and(|a| a.iter().any(|k| matches!(k, specs::Ask::X | specs::Ask::Comet)));
     // a card cast for Molecule Man's miracle {0} has X = 0 too (107.3b: the alternative cost has no X)
     let miracle0 = crate::impls::partials::miracle_free(g, p, c);
-    if miracle0 && d.tags.has(Tag::Xtutor) {
-        g.last_x = 0;
-    }
-    if !miracle0 && (tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x && !free)) {
+    // (107.3b: cast without paying the mana cost, for Citadel's life or with no price that X changes, X = 0)
+    let no_x = miracle0 || free || cit || (gy_x.is_none() && d.xcount > 0 && engine::mana::x_free(g, p, c));
+    if !no_x && (tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x)) {
         // X: up to what's left in the pool. Every {X} in the cost costs X ({X}{X}: 2X each). Before 2026-11-07 only
         // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
         // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `free` is not asked.)
@@ -2114,9 +2113,6 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let x_paid = if gy_x.is_some() { 0 } else { per * x }; // (already in `gn` for a graveyard permission)
         mana::pay_card_from_pool(g, p, c, x_paid, "");
         ctx.x = x as i32;
-        if d.tags.has(Tag::Xtutor) {
-            g.last_x = (per * x) as i32; // Walking Ballista reads the X mana paid (`karn_engines::enters_with`)
-        }
         if !tagged_x {
             // the mana spent on it, which an enters effect reads (Chalice of the Void; Hangarback Walker reads `Enter::x`
             // instead); the pool payment keeps no such record

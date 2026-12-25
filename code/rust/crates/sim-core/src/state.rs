@@ -1487,8 +1487,8 @@ pub struct Game {
     pub mana_colored: bool,
     /// an alternative cost is being paid: its several payments add up instead of restarting the record
     pub spent_keep: bool,
-    /// the mana spent to cast the permanent spell that is entering (Chalice of the Void: X is half of it)
-    pub entering_spent: u32,
+    /// (an AI seat) the X an {X}{X} permanent's payment was priced at, for a cast whose card code did not record it
+    pub priced_x: Option<(CardId, i32)>,
     /// permanents entered, numbered in order (born)
     pub enter_no: u32,
     /// permanents that entered this turn
@@ -1697,8 +1697,6 @@ pub struct Game {
     pub link: Link,
     /// practice mode: the real game's look-ahead decisions, recorded and replayed (a copy has none)
     pub search_tape: crate::ai::tape::TapeSlot,
-    /// the X paid for the last X spell (card code that reads it: Walking Ballista ...)
-    pub last_x: i32,
     /// creatures dealt damage this turn: (the creature, the turn) (Rooftop Assassin); cleared of old turns on write
     pub dmg_marks: Vec<(PermId, TurnStamp)>,
     /// the order each person chose for their simultaneous triggers last time (practice mode; Python's `trig_orders`)
@@ -1857,7 +1855,7 @@ impl Game {
             mana_spent: 0,
             mana_colored: false,
             spent_keep: false,
-            entering_spent: 0,
+            priced_x: None,
             enter_no: 0,
             entered: vec![],
             in_combat: vec![],
@@ -1951,7 +1949,6 @@ impl Game {
             humans: Humans::none(),
             link: Link::default(),
             search_tape: Default::default(),
-            last_x: 0,
             dmg_marks: vec![],
             trig_orders: vec![],
             forced_attack: None,

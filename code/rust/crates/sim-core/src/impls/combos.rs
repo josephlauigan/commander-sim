@@ -660,12 +660,10 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
             }
             return Ok(i > 0); // something already happened: the turn state changed
         }
-        if x > 0 {
-            g.last_x = x as i32;
-        }
         g.combo_spell = true;
+        let chosen = Ctx { x: (x / g.db.get(c).xcount.max(1)) as i32, ..Ctx::default() }; // `x` is the mana spent on X
         let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
-        let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
+        let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", chosen, pay);
         g.combo_spell = false;
         let r = r?;
         if !r.was_cast() {

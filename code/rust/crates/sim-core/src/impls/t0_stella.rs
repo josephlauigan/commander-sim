@@ -153,7 +153,6 @@ pub(crate) fn free_cast(
     exile_after: bool,
     take: impl Fn(&mut Game) -> Res<bool>,
 ) -> Res<CastOutcome> {
-    g.last_x = 0; // X is 0
     let ctx = Ctx { exile_after, ..spell_targets(g, p, c, None) };
     crate::engine::cast::cast_held(g, p, c, "lib", from, ctx, |h| {
         let taken = take(h)?;
@@ -636,7 +635,6 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         }
     }
     if let Some(x) = baral_pick(g, p, c) {
-        g.last_x = 0; // X is 0
         let ctx = if g.db.get(x).perm { Ctx::default() } else { spell_targets(g, p, x, None) };
         // from the hand: not cast, it stays there
         let _ = crate::engine::cast::cast_held(g, p, x, "hand", "hand", ctx, |_| Ok(true))?;
@@ -1459,7 +1457,6 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || plotted_turn(g, p, c).is_none_or(|t| g.player(p).turns <= t) {
         return Ok(false);
     }
-    g.last_x = 0;
     let cast = crate::engine::cast::cast_held(g, p, c, "hand", "exile", Ctx::default(), |h| {
         h.player_mut(p).impulse_long.retain(|x| x.0 != c);
         crate::glog!(h, "  {} casts the plotted {} for free", pname(h, p), cname(h, c));
