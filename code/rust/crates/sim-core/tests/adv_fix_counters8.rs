@@ -380,7 +380,6 @@ fn jin_gitaxias_copy_of_an_ais_walking_ballista_has_its_x() {
 
 /// "return that card to the battlefield under your control": a borrowed creature is kept for good
 #[test]
-#[ignore = "advc8: a blink \"under your control\" gives a stolen creature back (older), open"]
 fn conjurers_closet_keeps_a_stolen_creature() {
     let mut bad = vec![];
     for person in [false, true] {
