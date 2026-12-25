@@ -27,6 +27,11 @@ pub fn kw(g: &Game, m: PermId, k: &str) -> bool {
     crate::dsl::has_kw(g, m, k)
 }
 
+/// does p's attacker `a` deal its excess over a blocker to the player
+pub fn tramples(g: &Game, p: PlayerId, a: PermId) -> bool {
+    g.player(p).trample || has(g, p, Tag::Uprising) || card_tag(g, a, Tag::Trample) || kw(g, a, "trample")
+}
+
 /// --- c3: the poison counters attacker `a` gives a player it connects with: infect (its power) and toxic N, twice with
 /// double strike. 0 for a creature that deals plain damage.
 pub fn poison_hit(g: &Game, a: PermId) -> i32 {
@@ -1062,8 +1067,7 @@ fn resolve_damage(
             }
             let fs = crate::impls::kuja::flare_star(g, Some(a)); // Trance Kuja: a Wizard's damage is doubled
             let (ap_raw, ap) = (ap, ap.saturating_mul(fs));
-            let tr =
-                g.player(p).trample || has(g, p, Tag::Uprising) || card_tag(g, a, Tag::Trample) || kw(g, a, "trample");
+            let tr = tramples(g, p, a);
             // Umezawa's Jitte: the damage steps already counted for `a` (its damage to a blocker): one damage step is
             // one trigger, however many recipients (trample into the player, a planeswalker or a battle) it has
             let mut jit_cov = [false; 2];

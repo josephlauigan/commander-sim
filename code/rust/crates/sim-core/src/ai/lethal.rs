@@ -3,7 +3,7 @@
 //! player: life, poison to 10, commander damage to 21, a life total that can't change, a player who can't lose,
 //! prevented and redirected damage, double strike. It errs towards "no".
 
-use crate::engine::combat::{can_block, double_strike, kw};
+use crate::engine::combat::{can_block, double_strike, first_strike, kw, tramples};
 use crate::engine::values::{cmd_dmg_by, epow, etgh};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Game;
@@ -206,7 +206,18 @@ pub fn finishes(g: &Game, q: PlayerId, blows: &[Blow]) -> bool {
 /// the blows attacker m lands unblocked, with `boost` more power: two with double strike
 fn strikes(g: &Game, p: PlayerId, m: PermId, boost: i32) -> impl Iterator<Item = Blow> {
     let blow = Blow { actor: p, source: Some(m), n: (epow(g, m) + boost).max(0), combat: true };
-    std::iter::repeat_n(blow, if double_strike(g, m) { 2 } else { 1 })
+    // (damage a lock or a replacement stops at the source lands nothing)
+    let stopped = crate::engine::repl::source_prevented(g, m) || crate::engine::repl::dovin(g, m);
+    std::iter::repeat_n(
+        blow,
+        if stopped {
+            0
+        } else if double_strike(g, m) {
+            2
+        } else {
+            1
+        },
+    )
 }
 
 /// the blows p's `attackers` land when nothing blocks them; `boost` names one of them and the power it gains
@@ -245,9 +256,10 @@ impl Way {
 }
 
 /// do p's `attackers`, all sent at q, finish q however q blocks? (`boost` as in `landed`.) Each untapped creature of q's
-/// blocks one attacker it can, and a blocked attacker deals q nothing (trample is not counted, and one blocker is taken
-/// to stop a menace creature). One way of losing has to hold after the blocks that take the most off that way, with the
-/// life q's lifelink blockers and death triggers could gain back
+/// blocks one attacker it can, and a blocked attacker deals q nothing, but for a trampler's excess over its blocker's
+/// toughness (none when the blocker strikes first and kills it; one blocker is taken to stop a menace creature). One way
+/// of losing has to hold after the blocks that take the most off that way, with the life q's lifelink blockers and death
+/// triggers could gain back
 pub fn finishes_through(
     g: &Game,
     p: PlayerId,
@@ -290,43 +302,125 @@ pub fn finishes_through_after(
         if unsure && matches!(way, Way::Poison) {
             start.life = i32::MAX; // no damage turns into poison
         }
-        let weight: Vec<i32> = attackers
+        // what gets through attacker a when blocker k blocks it: nothing, or a trampler's excess, a blow for each of
+        // its damage steps
+        let through = |a: usize, k: usize| -> Vec<Blow> {
+            let (m, x) = (attackers[a], blockers[k]);
+            let power = (epow(g, m) + extra(m)).max(0);
+            let total = power.saturating_mul(if double_strike(g, m) { 2 } else { 1 });
+            if !tramples(g, p, m) || strikes_down(g, p, q, x, (m, total)) {
+                return vec![];
+            }
+            let tough = etgh(g, x).max(0);
+            let first = power.saturating_sub(tough);
+            // (the second step: all of it past a blocker the first one removed, else past what is left of it)
+            let second = double_strike(g, m).then(|| power.saturating_sub(tough.saturating_sub(power).max(0)));
+            let stopped = crate::engine::repl::source_prevented(g, m) || crate::engine::repl::dovin(g, m);
+            [Some(first), second]
+                .into_iter()
+                .flatten()
+                .filter(|&n| n > 0 && !stopped)
+                .map(|n| Blow { actor: p, source: Some(m), n, combat: true })
+                .collect()
+        };
+        // what a block takes off this way of losing
+        let stops: Vec<Vec<(usize, i64)>> = attackers
             .iter()
-            .map(|&m| {
-                let mut t = start.clone();
-                hit(&mut t, m);
-                way.gone(&start, &t)
+            .enumerate()
+            .map(|(a, &m)| {
+                let gone = |blows: &mut dyn Iterator<Item = Blow>| {
+                    let mut t = start.clone();
+                    blows.for_each(|b| t.hit(g, b));
+                    i64::from(way.gone(&start, &t))
+                };
+                let whole = gone(&mut strikes(g, p, m, extra(m)));
+                can[a].iter().map(|&k| (k, (whole - gone(&mut through(a, k).into_iter())).max(0))).collect()
             })
             .collect();
-        // q stops the most: the heaviest attackers that can all be given a blocker of their own
-        let mut order: Vec<usize> = (0..attackers.len()).collect();
-        order.sort_by_key(|&a| std::cmp::Reverse(weight[a]));
-        let mut blocking: Vec<Option<usize>> = vec![None; blockers.len()];
-        let mut blocked = vec![false; attackers.len()];
-        for a in order {
-            blocked[a] = give_blocker(a, &can, &mut blocking, &mut vec![false; blockers.len()]);
-        }
+        // q blocks to take the most off
+        let blocking = best_blocks(&stops, blockers.len());
         let mut t = start.clone();
         for (a, &m) in attackers.iter().enumerate() {
-            if !blocked[a] {
-                hit(&mut t, m);
+            match blocking.iter().position(|&x| x == Some(a)) {
+                Some(k) => through(a, k).into_iter().for_each(|b| t.hit(g, b)),
+                None => hit(&mut t, m),
             }
         }
         way.met(g, p, &t)
     })
 }
 
-/// an augmenting path: a blocker for attacker a, moving those already given to others where one can stand in
-fn give_blocker(a: usize, can: &[Vec<usize>], blocking: &mut [Option<usize>], tried: &mut [bool]) -> bool {
-    for &k in &can[a] {
-        if !std::mem::replace(&mut tried[k], true)
-            && blocking[k].is_none_or(|other| give_blocker(other, can, blocking, tried))
-        {
+/// does q's blocker b kill p's trampler a, so that nothing of it gets through? The engine's combat deals a dead
+/// attacker's excess nowhere. Not when a strikes first, b does not, and what a deals (`total`) removes b
+fn strikes_down(g: &Game, p: PlayerId, q: PlayerId, b: PermId, (a, total): (PermId, i32)) -> bool {
+    use crate::engine::{combat::fiery, life::stagger_mult};
+    let sting = crate::impls::t45_krenko::sting_first_strike;
+    let flare = |m: PermId| crate::impls::kuja::flare_star(g, Some(m));
+    let halved = crate::impls::t3_aurelia::gisela_scale;
+    let back =
+        epow(g, b).max(0).saturating_mul(flare(b)).saturating_mul(fiery(g, q).saturating_mul(stagger_mult(g, p)));
+    let lethal = back > 0 && (halved(g, p, back) >= etgh(g, a) || g.perm(b).dt);
+    if !lethal {
+        return false;
+    }
+    let ahead = (first_strike(g, a) || sting(g, a, b)) && !(first_strike(g, b) || sting(g, b, a));
+    let hit = total.saturating_mul(flare(a)).saturating_mul(fiery(g, p).saturating_mul(stagger_mult(g, q)));
+    let removes = halved(g, q, hit) >= etgh(g, b)
+        && !crate::engine::values::indestructible(g, b)
+        && !crate::engine::repl::no_damage(g, b)
+        && !crate::engine::values::protected_from(g, b, crate::engine::values::colors_of(g, a));
+    !(ahead && removes)
+}
+
+/// the blocks that take the most off: attacker `a` blocked by blocker k takes `stops[a]`'s weight for k off, each blocker
+/// blocks one attacker and each attacker is blocked once. The blocker-to-attacker assignment (a heaviest matching, grown
+/// along the augmenting path that gains most until none gains)
+fn best_blocks(stops: &[Vec<(usize, i64)>], blockers: usize) -> Vec<Option<usize>> {
+    let weight = |a: usize, k: usize| stops[a].iter().find(|x| x.0 == k).map_or(0, |x| x.1);
+    let mut blocking: Vec<Option<usize>> = vec![None; blockers];
+    loop {
+        // the most an alternating path gains by ending with attacker a freed of a blocker (Bellman-Ford; a free attacker
+        // starts at 0), and the blocker it came through
+        let mut gain: Vec<i64> =
+            (0..stops.len()).map(|a| if blocking.contains(&Some(a)) { i64::MIN } else { 0 }).collect();
+        let mut via: Vec<Option<(usize, usize)>> = vec![None; stops.len()];
+        let mut best: Option<(i64, usize, usize)> = None;
+        for _ in 0..=stops.len() {
+            let mut changed = false;
+            for a in 0..stops.len() {
+                if gain[a] == i64::MIN {
+                    continue;
+                }
+                for &(k, w) in &stops[a] {
+                    match blocking[k] {
+                        None => {
+                            if best.is_none_or(|b| gain[a] + w > b.0) {
+                                best = Some((gain[a] + w, a, k));
+                            }
+                        }
+                        Some(other) if other != a => {
+                            let next = gain[a] + w - weight(other, k);
+                            if next > gain[other] {
+                                (gain[other], via[other], changed) = (next, Some((a, k)), true);
+                            }
+                        }
+                        Some(_) => {}
+                    }
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        let Some((total, mut a, mut k)) = best.filter(|b| b.0 > 0) else { return blocking };
+        debug_assert!(total > 0);
+        // walk the path back, each attacker taking the blocker after it
+        for _ in 0..=stops.len() {
             blocking[k] = Some(a);
-            return true;
+            let Some((before, freed)) = via[a] else { break };
+            (a, k) = (before, freed);
         }
     }
-    false
 }
 
 /// the least power one of the unblocked `open` attackers must gain for their damage to finish d, for each that could
