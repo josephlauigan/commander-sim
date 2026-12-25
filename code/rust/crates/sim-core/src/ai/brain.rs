@@ -25,6 +25,7 @@ use crate::engine::mana::{
     total_mana_spell,
 };
 use crate::engine::removal::legal_targets;
+use crate::engine::reserve::{self, Held};
 use crate::engine::stack::free_counter;
 use crate::engine::values::{
     commander_out, epow, etgh, has, player_hexproof_from, pval, shielded, threat, untargetable,
@@ -589,6 +590,63 @@ pub fn do_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>) -> Res<b
 
 /// do_cast with the spell's choices made as it is cast (a bite names its creature and target here)
 pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: Ctx) -> Res<bool> {
+    // what the spell's other cost takes is not what pays its mana (`reserve::hold_for`); the payment below ends it
+    let prev = g.held.take();
+    let r = match cast_held_back(g, p, c, zone) {
+        Ok(Some(held)) => {
+            g.held = (held != Held::default()).then(|| Box::new((p, held)));
+            do_cast_held(g, p, c, zone, ctx0)
+        }
+        Ok(None) => Ok(false),
+        Err(e) => Err(e),
+    };
+    g.held = prev;
+    r
+}
+
+/// does the card have an additional cost that takes something p has: a sacrifice, a discard, a tapped creature?
+fn takes_something(g: &Game, c: CardId) -> bool {
+    let d = g.db.get(c);
+    d.tag(Tag::Needsac) || d.abilities.iter().any(|a| matches!(a, crate::dsl::model::Ability::AdditionalCost { .. }))
+}
+
+/// what the mana of p's cast of `c` must leave alone so that its additional cost can be paid after it: nothing for most
+/// spells and whenever a person casts (their mana is in the pool). None: the mana would take what the cost needs, so the
+/// spell is not cast
+fn cast_held_back(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>) -> Res<Option<Held>> {
+    if !takes_something(g, c) || crate::human::is_human(g, p) {
+        return Ok(Some(Held::default()));
+    }
+    let sac = g.db.get(c).tag(Tag::Needsac).then(|| spare_creature(g, p).or_else(|| planned_fodder(g, p))).flatten();
+    let cost = match zone {
+        Some("gy") => crate::engine::gycast::flashback_price(g, p, c).unwrap_or_else(|| cost_of(g, p, c)),
+        _ => cost_of(g, p, c),
+    };
+    let convoke = g.db.get(c).tag(Tag::Convoke);
+    if !can_pay_spell(g, p, c, &cost, convoke) {
+        return Ok(Some(Held::default())); // (it is paid some other way, or not at all)
+    }
+    reserve::hold_for(g, p, c, &cost, convoke, |g| {
+        Ok(sac.is_none_or(|m| g.perm(m).on_bf) && additional_cost(g, p, c, true)?)
+    })
+}
+
+/// the largest X (of `per` mana each) with which `cost` can still be paid for c; 0 when even that cannot
+fn most_x(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, per: u32, convoke: bool) -> u32 {
+    let per = per.max(1);
+    let (mut low, mut high) = (0, total_mana_spell(g, p, c, convoke).saturating_add(cost.total()) / per);
+    while low < high {
+        let mid = low + (high - low).div_ceil(2);
+        if can_pay_for(g, p, c, &cost.plus(mid.saturating_mul(per), ""), convoke) {
+            low = mid;
+        } else {
+            high = mid - 1;
+        }
+    }
+    low
+}
+
+fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: Ctx) -> Res<bool> {
     let db = g.db.clone();
     let d = db.get(c);
     let main = is_main(hand_key(g, p));
@@ -623,6 +681,10 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         },
         None => vec![],
     };
+    if !discards.is_empty() {
+        // the cards to be discarded are not what pays the mana (a Simian Spirit Guide)
+        g.held.get_or_insert_with(|| Box::new((p, Held::default()))).1.cards.extend(discards.iter().copied());
+    }
     let pl = g.player(p);
     let in_hand = pl.hand.contains(&c);
     if matches!(zone, None | Some("hand")) && !in_hand && !pl.cmd_zone_of(c) {
@@ -751,41 +813,38 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
             cost = whole;
             ctx.mode = mode.or(ctx.mode);
         }
-        if !can_pay_for(g, p, c, &cost, cv) || !pay_spell(g, p, c, &cost, cv)?.checked() {
-            return Ok(false);
-        }
+        // X is chosen before anything is paid, and is part of the one total (601.2b, 601.2f)
+        let mut x_paid = None;
         if d.tag(Tag::Tokx) || d.tag(Tag::Xtutor) {
-            // (a flashback of an X spell, its own cost paid above) X = all spare mana
+            // (a flashback of an X spell, its own cost) X = all the mana the cost leaves
             let x = match g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)) {
-                Some(x) => x, // --- t6-xtutor: paid with the cost
+                Some(x) => x, // --- t6-xtutor: in the cost already
                 None => {
-                    let x = total_mana_spell(g, p, c, cv);
-                    g.spent_keep = true; // X adds to what the cost took
-                    let paid = pay_spell(g, p, c, &cost.still_due(x, ""), cv);
-                    g.spent_keep = false;
-                    let x = if paid?.ok() { x } else { 0 };
+                    let x = most_x(g, p, c, &cost, 1, cv);
+                    cost = cost.plus(x, "");
                     x
                 }
             };
+            x_paid = Some(x);
+        }
+        if let Some(f) = hook_x {
+            let spare = most_x(g, p, c, &cost, d.xcount, cv);
+            let x = f(g, p, c, spare).min(spare);
+            cost = cost.plus(x * d.xcount, "");
+            ctx.x = x as i32;
+        }
+        if !can_pay_for(g, p, c, &cost, cv) || !pay_spell(g, p, c, &cost, cv)?.checked() {
+            return Ok(false);
+        }
+        if let Some(x) = x_paid {
             ctx.x = x as i32;
             ctx.mv = Some(mv_for_x_mana(g, c, x)); // the X mana paid
             if d.tag(Tag::Xtutor) {
                 g.last_x = x as i32;
             }
         }
-        if let Some(f) = hook_x {
-            let spare = total_mana_spell(g, p, c, cv) / d.xcount;
-            let x = f(g, p, c, spare).min(spare);
-            if x > 0 {
-                g.spent_keep = true; // X adds to what the cost took
-                let paid = pay_spell(g, p, c, &cost.still_due(x * d.xcount, ""), cv);
-                g.spent_keep = false;
-                ctx.x = if paid?.ok() { x as i32 } else { 0 };
-            } else {
-                ctx.x = x as i32;
-            }
-        }
     }
+    g.held = None; // the mana is paid: the rest of the cost takes what was held back
     let spent = crate::engine::cast::take_mana_record(g, p);
     if d.has_dsl() {
         additional_cost(g, p, c, false)?;
@@ -1248,23 +1307,37 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         }
         fod = min_by(&fods, |x| sac_worth(g, x));
     }
-    if alt {
-        if !altcost::pay_alt(g, p, c, None)?.ok() {
-            return Ok(false);
-        }
-    } else if free {
-        // free: only the cost increases are paid
-        if !crate::engine::cast::pay_free(g, p, c, cz)?.ok() {
-            return Ok(false);
-        }
-        if d.tag(Tag::Snuff) && !(d.tag(Tag::Freecmd) && commander_out(g, p)) {
-            lose_life(g, p, 4, Some(p), "life", None)?;
-        }
-    } else {
-        if !pay_spell(g, p, c, &cost.plus(extra, ""), cv)?.checked() {
-            return Ok(false);
-        }
-        if rlife > 0 {
+    // what the other costs take is not what pays: the creature sacrificed (unless its mana can be made first) and the
+    // cards discarded
+    let mut held = Held::default();
+    if let Some(f) = fod
+        && !alt
+        && !free
+    {
+        let whole = cost.plus(extra, "");
+        let Some(h) = reserve::hold_for(g, p, c, &whole, cv, |g| Ok(g.perm(f).on_bf))? else { return Ok(false) };
+        held = h;
+    }
+    held.cards.extend(&discards);
+    let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
+        Ok(if alt {
+            altcost::pay_alt(g, p, c, None)?.ok()
+        } else if free {
+            crate::engine::cast::pay_free(g, p, c, cz)?.ok() // free: only the cost increases are paid
+        } else {
+            let whole = cost.plus(extra, "");
+            can_pay_for(g, p, c, &whole, cv) && pay_spell(g, p, c, &whole, cv)?.checked()
+        })
+    })?;
+    if !paid {
+        return Ok(false);
+    }
+    if !alt {
+        if free {
+            if d.tag(Tag::Snuff) && !(d.tag(Tag::Freecmd) && commander_out(g, p)) {
+                lose_life(g, p, 4, Some(p), "life", None)?;
+            }
+        } else if rlife > 0 {
             lose_life(g, p, rlife, Some(p), "life", None)?; // {B/P} paid with 2 life (Dismember)
         }
     }
@@ -1385,17 +1458,19 @@ pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>)
     };
     let cz = cast_zone_of(g, p, c, zone);
     let alt = zone == "hand" && altcost::use_alt(g, p, c, None, &cost);
-    if !alt && !can_pay_for(g, p, c, &cost, false) {
-        return Ok(false);
-    }
     if g.cast_checks() && !castable(g, p, c, cz) {
         return Ok(false);
     }
-    if alt {
-        if !altcost::pay_alt(g, p, c, None)?.ok() {
-            return Ok(false);
-        }
-    } else if !pay_spell(g, p, c, &cost, false)?.checked() {
+    // a card to be discarded is not exiled for mana first
+    let held = Held { cards: discards.clone(), ..Held::default() };
+    let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
+        Ok(if alt {
+            altcost::pay_alt(g, p, c, None)?.ok()
+        } else {
+            can_pay_for(g, p, c, &cost, false) && pay_spell(g, p, c, &cost, false)?.checked()
+        })
+    })?;
+    if !paid {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
@@ -1723,6 +1798,9 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         // what do_cast would refuse is not offered: an additional cost that can't be paid (Culling the Weak with no
         // creature), a lock, or a free spell Vexing Bauble or Chalice of the Void would counter
         if g.db.get(c).has_dsl() && !g.db.get(c).land && !additional_cost(g, p, c, true)? {
+            continue;
+        }
+        if !g.db.get(c).land && cast_held_back(g, p, c, None)?.is_none() {
             continue;
         }
         let d = g.db.get(c);

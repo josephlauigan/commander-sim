@@ -341,8 +341,17 @@ pub static COMBOS: [Combo; 1] = [Combo {
             pay: (0, ""),
             run: stage_copy,
             keys: crate::impls::combos::no_keys,
+            bill: crate::impls::combos::no_bill,
         },
-        Step { label: "Marit Lage", kind: StepKind::Permanent, src: no_src, pay: (0, ""), run: done, keys: lages },
+        Step {
+            label: "Marit Lage",
+            kind: StepKind::Permanent,
+            src: no_src,
+            pay: (0, ""),
+            run: done,
+            keys: lages,
+            bill: crate::impls::combos::no_bill,
+        },
     ],
 }];
 
@@ -935,9 +944,8 @@ fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
     }
     let land = |g: &Game, c: CardId| g.db.get(c).land;
     let prompt = "Scapeshift: search for land cards";
-    let got = crate::engine::zones::search_cards(g, p, n, prompt, &land, &mut |g, lib| {
-        pick_lands(g, p, lib, n, false)
-    })?;
+    let got =
+        crate::engine::zones::search_cards(g, p, n, prompt, &land, &mut |g, lib| pick_lands(g, p, lib, n, false))?;
     crate::glog!(g, "    Scapeshift: {} sacrifices {n} lands and finds {}", pname(g, p), got.len());
     for c in got {
         land_onto_bf(g, p, c, true)?;

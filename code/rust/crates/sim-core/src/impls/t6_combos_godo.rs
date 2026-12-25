@@ -16,12 +16,15 @@
 //! needed). Left out: Goblin Welder + Goblin Engineer (line 4), a rebuild with Godo already out (line 5's second
 //! half), Basalt Monolith + a copied Kinnan (line 8).
 
-use super::combos::{Combo, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, stopped_once_out};
+use super::combos::{
+    Combo, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, spell_bill, stopped_once_out,
+};
 use super::line_check::{self as check, Takes, TakesFn};
 use super::t6_godo::{godo_fetch, godo_wants};
 use crate::engine::cast::castable;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
+use crate::engine::reserve::Later;
 use crate::engine::stack::camera_ready;
 use crate::engine::zones::{Enter, enter, enter_token_copy};
 use crate::flow::Res;
@@ -483,10 +486,10 @@ pub(crate) fn dualcaster_src(g: &Game, p: PlayerId) -> Option<PermId> {
 
 // ------------------------------------------------------------------ the step tables
 pub(crate) const fn step(label: &'static str, kind: StepKind, run: fn(&mut Game, PlayerId) -> Res<bool>) -> Step {
-    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys }
+    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys, bill: crate::impls::combos::no_bill }
 }
 
-pub(crate) const S_CAST: Step = step("cast Godo", StepKind::Spell, cast_godo);
+pub(crate) const S_CAST: Step = step("cast Godo", StepKind::Spell, cast_godo).billed(bill_godo);
 pub(crate) const S_FETCH_HELM: Step =
     step("Godo's enter trigger fetches Helm of the Host", StepKind::Engine, helm_fetched);
 pub(crate) const S_FETCH_BOTH: Step =
@@ -501,8 +504,10 @@ pub(crate) const S_SQUIRE: Step = Step {
     pay: (0, ""),
     run: squire_attach,
     keys: no_keys,
+    bill: crate::impls::combos::no_bill,
 };
-pub(crate) const S_THEFT: Step = step("Magnetic Theft attaches Helm to Godo", StepKind::Spell, cast_theft);
+pub(crate) const S_THEFT: Step =
+    step("Magnetic Theft attaches Helm to Godo", StepKind::Spell, cast_theft).billed(bill_theft);
 pub(crate) const S_EQUIP: Step = Step {
     label: "equip Helm of the Host to Godo",
     kind: StepKind::Equip,
@@ -510,9 +515,12 @@ pub(crate) const S_EQUIP: Step = Step {
     pay: (5, ""),
     run: equip_helm,
     keys: no_keys,
+    bill: crate::impls::combos::no_bill,
 };
-pub(crate) const S_COPY_SPELL: Step = step("copy spell on Godo", StepKind::Spell, cast_copier_on_godo);
-pub(crate) const S_MIRROR: Step = step("Cursed Mirror enters as a copy of Godo", StepKind::Spell, cast_mirror);
+pub(crate) const S_COPY_SPELL: Step =
+    step("copy spell on Godo", StepKind::Spell, cast_copier_on_godo).billed(bill_copier);
+pub(crate) const S_MIRROR: Step =
+    step("Cursed Mirror enters as a copy of Godo", StepKind::Spell, cast_mirror).billed(bill_mirror);
 pub(crate) const S_MIRROR_TRIGGER: Step = Step {
     label: "the Godo copy's enter trigger fetches Helm of the Host",
     kind: StepKind::Trigger,
@@ -520,8 +528,9 @@ pub(crate) const S_MIRROR_TRIGGER: Step = Step {
     pay: (0, ""),
     run: copy_fetch,
     keys: no_keys,
+    bill: crate::impls::combos::no_bill,
 };
-pub(crate) const S_JAXIS_IN: Step = step("Jaxis enters (blitz)", StepKind::Spell, jaxis_in);
+pub(crate) const S_JAXIS_IN: Step = step("Jaxis enters (blitz)", StepKind::Spell, jaxis_in).billed(bill_jaxis);
 pub(crate) const S_JAXIS_COPY: Step = Step {
     label: "Jaxis copies Godo",
     kind: StepKind::Ability,
@@ -529,6 +538,7 @@ pub(crate) const S_JAXIS_COPY: Step = Step {
     pay: (0, "R"),
     run: jaxis_copy,
     keys: no_keys,
+    bill: crate::impls::combos::no_bill,
 };
 pub(crate) const S_COMBAT: Step = Step {
     label: "Helm of the Host makes a token copy of Godo at the beginning of combat",
@@ -537,6 +547,7 @@ pub(crate) const S_COMBAT: Step = Step {
     pay: (0, ""),
     run: done,
     keys: no_keys,
+    bill: crate::impls::combos::no_bill,
 };
 pub(crate) const S_LOOP: Step = Step {
     label: "Godo and Helm of the Host stay: each token's first attack adds a combat",
@@ -545,6 +556,7 @@ pub(crate) const S_LOOP: Step = Step {
     pay: (0, ""),
     run: done,
     keys: godo_keys,
+    bill: crate::impls::combos::no_bill,
 };
 
 pub(crate) const fn combo(
@@ -591,7 +603,7 @@ pub static COMBOS: [Combo; 9] = [
         "Godo + Peter Parker's Camera copies the enter trigger",
         &[&[GODO], &[HELM], &[HAMMER], &[CAMERA]],
         ready_camera,
-        &[S_CAST, S_FETCH_BOTH, S_WORN, S_COMBAT, S_LOOP],
+        &[S_CAST, S_FETCH_BOTH.billed(bill_camera), S_WORN, S_COMBAT, S_LOOP],
         godo_takes,
     ),
     combo(
@@ -620,8 +632,9 @@ pub static COMBOS: [Combo; 9] = [
         &[&[DUALCASTER], TOKEN_COPIERS],
         ready_dualcaster,
         &[
-            step("cast the copy spell and hold priority", StepKind::Spell, cast_original_copy_spell),
-            step("flash in Dualcaster Mage", StepKind::Spell, cast_dualcaster),
+            step("cast the copy spell and hold priority", StepKind::Spell, cast_original_copy_spell)
+                .billed(bill_copier),
+            step("flash in Dualcaster Mage", StepKind::Spell, cast_dualcaster).billed(bill_dualcaster),
             Step {
                 label: "Dualcaster Mage's enter trigger copies the spell (again and again)",
                 kind: StepKind::Trigger,
@@ -629,8 +642,41 @@ pub static COMBOS: [Combo; 9] = [
                 pay: (0, ""),
                 run: done,
                 keys: no_keys,
+                bill: crate::impls::combos::no_bill,
             },
         ],
         dualcaster_takes,
     ),
 ];
+
+// what each step's casts will cost (`Step::bill`)
+pub(crate) fn bill_godo(g: &Game, p: PlayerId) -> Vec<Later> {
+    if bf(g, p, GODO).is_some() { vec![] } else { spell_bill(g, p, godo_card(g, p)) }
+}
+
+fn bill_theft(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, THEFT))
+}
+
+fn bill_copier(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, token_copier(g, p))
+}
+
+fn bill_dualcaster(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, DUALCASTER))
+}
+
+fn bill_mirror(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, mirror_card(g, p))
+}
+
+/// Jaxis for its blitz cost {1}{R}, when it is not out yet
+fn bill_jaxis(g: &Game, p: PlayerId) -> Vec<Later> {
+    let c = in_hand(g, p, JAXIS).filter(|_| bf(g, p, JAXIS).is_none());
+    c.map(|c| Later::spell(c, &crate::engine::mana::named_cost(g, p, c, 1, "R"))).into_iter().collect()
+}
+
+/// Peter Parker's Camera's {2}
+fn bill_camera(_g: &Game, _p: PlayerId) -> Vec<Later> {
+    vec![Later::ability(2, "")]
+}

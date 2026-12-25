@@ -2348,24 +2348,12 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
                 && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
     });
     if pays && gycast::with_now(g, q, ctr, None, |g| pick_counter_only(g, q, c, Some(&name))) == Some(ctr) {
-        // the Strip's {3} must leave the sources the counterspell's own mana needs (the planner pays a generic cost from the most
-        // plentiful colour, which can be the blue sources of a mixed base): they are held back while it is paid
-        let held = counter_lands(g, q, ctr, c);
-        for &l in &held {
-            g.perm_mut(l).tapped = true;
-        }
-        let spare = !held.is_empty() && can_pay(g, q, 3, "", false);
-        if !spare {
-            for &l in &held {
-                g.perm_mut(l).tapped = false; // not enough besides them: pay as before
-            }
-        }
-        let activated = gy_casters::strip_activate(g, m, q);
-        if spare {
-            for &l in &held {
-                g.perm_mut(l).tapped = false;
-            }
-        }
+        // the Strip's {3} is paid with the counterspell's own mana still to come
+        let cost = gycast::with_now(g, q, ctr, None, |g| counter_cost(g, ctr, Some(c), q));
+        let activated =
+            crate::engine::reserve::keeping(g, q, vec![crate::engine::reserve::Later::spell(ctr, &cost)], |g| {
+                gy_casters::strip_activate(g, m, q)
+            });
         if activated?
             && item(g, top_id).is_some()
             && let Some(ctr) = pick_counter_only(g, q, c, None)
@@ -2374,26 +2362,6 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
         }
     }
     Ok(())
-}
-
-/// --- gycast P2c: the untapped lands the mana cost of counterspell ctr (at spell c, priced as if cast from the graveyard) would
-/// tap by itself; none when that mana can't be paid after the Strip's {3} (the counterspell is then paid by an alternative cost)
-fn counter_lands(g: &mut Game, q: PlayerId, ctr: CardId, c: CardId) -> Vec<PermId> {
-    use crate::engine::mana::{self, Source};
-    let cost = gycast::with_now(g, q, ctr, None, |g| counter_cost(g, ctr, Some(c), q));
-    if !can_pay(g, q, cost.generic() + 3, cost.pips(), false) {
-        return vec![];
-    }
-    let prev = g.pay_for.replace(ctr);
-    let u = mana::mana_units(g, q, false);
-    let plan = mana::plan_pay(g, &u, cost.generic(), cost.pips());
-    g.pay_for = prev;
-    let Some((used, _)) = plan else { return vec![] };
-    u.iter()
-        .zip(used)
-        .filter(|(_, n)| *n > 0)
-        .filter_map(|(w, _)| if let Source::Land(l) = w.src { Some(l) } else { None })
-        .collect()
 }
 
 /// The importance of `it` as responder q reads it: its own `imp`, which is read from public information and is the same
@@ -2763,7 +2731,7 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     if mana_only {
         // the mana cost through the pipeline; a Phyrexian symbol it left out because the mana was missing (Mental Misstep's
         // {U/P}: not a second alternative cost, CR 107.4f) is paid with 2 life, after the mana
-        let cost = counter_cost(g, ctr, spell, q);
+        let cost = crate::impls::bulk_blue::spree_cost(g, q, ctr, counter_cost(g, ctr, spell, q));
         if !crate::engine::mana::pay_spell(g, q, ctr, &cost, false)?.ok() {
             return Ok(false);
         }
@@ -2825,6 +2793,7 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     if altcost::use_alt(g, q, ctr, spell, &cost) {
         return altcost::pay_alt(g, q, ctr, spell).map(Paid::ok); // Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap
     }
+    let cost = crate::impls::bulk_blue::spree_cost(g, q, ctr, cost);
     crate::engine::mana::pay_spell(g, q, ctr, &cost, false).map(Paid::ok)
 }
 
@@ -2894,6 +2863,7 @@ pub fn cast_counter_spell_from_gy(
 fn start_record(g: &mut Game) {
     if !g.free_counter {
         crate::engine::cast::clear_mana_record(g);
+        g.spree_paid = false;
     }
 }
 
@@ -2930,13 +2900,14 @@ fn cast_counter_spell_core(
     let mana_only = gp.as_ref().is_some_and(gycast::counter_mana_only);
     start_record(g);
     if !paying(g, |g| pay_counter_mode(g, q, ctr, t.card, mana_only))? {
+        g.spree_paid = false;
         flush_if_idle(g)?;
         return Ok(false);
     }
-    g.spent_keep = true; // the second mode's mana adds to what was spent on the spell
-    let spree = crate::impls::bulk_blue::spree_extra(g, q, ctr); // Phantom Interference: the Spirit mode too
-    g.spent_keep = false;
-    let spree = spree?;
+    let spree = std::mem::take(&mut g.spree_paid); // Phantom Interference: the Spirit mode too, paid with it
+    if spree {
+        crate::glog!(g, "    {} also chooses the Spirit mode", g.player(q).name);
+    }
     let spent = crate::engine::cast::take_mana_record(g, q);
     let mut ctx = Ctx { counter: Some(target), cards: also.to_vec(), ..Ctx::default() };
     (ctx.mana_spent, ctx.mana_colored) = spent;

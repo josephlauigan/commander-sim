@@ -686,8 +686,11 @@ pub struct Player {
     pub speed_rose: Option<TurnStamp>,
     /// emblems from planeswalker ultimates ('tamiyo', 'nissa' ...)
     pub emblems: Vec<Sym>,
-    /// cards taken with Opposition Agent (castable with mana of any type)
+    /// cards taken with Opposition Agent and the like (castable with mana as though of any colour)
     pub agent_ids: Vec<CardId>,
+    /// cards mana of any TYPE may be spent on (a {C} too): those of `agent_ids` taken by Gonti, Hostage Taker and the
+    /// like, and those Bloodsoaked Insight lets p play (`impulse_long`)
+    pub any_type_ids: Vec<CardId>,
     /// --- card-models-2: cards taken with Mnemonic Betrayal: at the next end step those not cast go back to their
     /// owners' graveyards (`t6_blue::betrayal_return`)
     pub betrayed: Vec<CardId>,
@@ -1006,6 +1009,7 @@ impl Player {
             speed_rose: None,
             emblems: vec![],
             agent_ids: vec![],
+            any_type_ids: vec![],
             betrayed: vec![],
             left_turn: None,
             gy_left: None,
@@ -1362,6 +1366,12 @@ pub struct Game {
     /// permanents the AI keeps out of its mana payment for now (a combo piece that must stay untapped: Ioreth in
     /// the Sisay DDR line); set around a step and restored after it
     pub keep_untapped: Vec<PermId>,
+    /// what the AI's mana leaves alone while it pays for a cast whose other cost takes it, and whose it is
+    /// (`engine::cast::holding`)
+    pub held: Option<Box<(PlayerId, crate::engine::reserve::Held)>>,
+    /// the costs of a plan still to be paid, and whose they are (`engine::reserve`): every payment that player makes
+    /// keeps them payable where it can
+    pub later: Option<Box<(PlayerId, Vec<crate::engine::reserve::Later>)>>,
     /// the coloured pips the source being tapped paid for (read by on-tap card code): Python's `TAP_COLS`
     pub tap_cols: Colors,
     /// triggered abilities of a permanent that entered as it was cast see it was cast (Python's `last_cast_etb`)
@@ -1586,6 +1596,8 @@ pub struct Game {
     pub unc_cast: Option<(CardId, TurnStamp)>,
     /// practice mode: the person paid for a counterspell from their pool
     pub free_counter: bool,
+    /// the counterspell being cast was paid with its second spree mode (Phantom Interference's Spirit)
+    pub spree_paid: bool,
     /// practice mode: a person's Mystic Confluence modes, set as it is cast and used as it resolves: (counter modes,
     /// creatures to return, cards to draw) (`human::confluence`)
     pub confluence: Option<(u32, Vec<PermId>, u32)>,
@@ -1752,6 +1764,8 @@ impl Game {
             pay_for: None,
             gy_now: None,
             keep_untapped: vec![],
+            held: None,
+            later: None,
             tap_cols: Colors::NONE,
             last_cast_etb: false,
             skip_etb: false,
@@ -1854,6 +1868,7 @@ impl Game {
             bounced_spell: false,
             unc_cast: None,
             free_counter: false,
+            spree_paid: false,
             confluence: None,
             trig_queue: vec![],
             resolving: 0,

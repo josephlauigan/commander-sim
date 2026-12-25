@@ -12,7 +12,8 @@
 use crate::ai::brain::{open_mana, prob_holding};
 use crate::cards::Types;
 use crate::engine::cast::{LIKELY_IMP, WIN_IMP, castable};
-use crate::engine::mana::{can_pay, can_pay_spell};
+use crate::engine::mana::can_pay_spell;
+use crate::engine::reserve::{self, Later};
 use crate::engine::stack::{self, free_counter};
 use crate::engine::values::commander_out;
 use crate::flow::Res;
@@ -357,13 +358,15 @@ fn protect_step(
             },
             None => need.clone(),
         };
+        // the protection is paid so that the line's mana is left (`reserve`); without such a payment it is not cast
         let cost = crate::engine::mana::cost_of(g, p, c);
-        if !can_pay(g, p, need.0 + cost.generic(), &format!("{}{}", need.1, cost.pips()), false) {
+        let line = vec![Later::ability(need.0, &need.1)];
+        if !reserve::payable(g, p, &[Later::spell(c, &cost), line[0].clone()]) {
             continue;
         }
         let ctx = if silence { Ctx::default() } else { Ctx { face: Some(stops[0].0), ..Ctx::default() } };
         crate::glog!(g, "  {} protects the win with {}", g.player(p).name, d.name);
-        if crate::ai::brain::do_cast_with(g, p, c, None, ctx)? {
+        if reserve::keeping(g, p, line, |g| crate::ai::brain::do_cast_with(g, p, c, None, ctx))? {
             g.player_mut(p).stat("t6_protect", 1);
             return Ok(true);
         }

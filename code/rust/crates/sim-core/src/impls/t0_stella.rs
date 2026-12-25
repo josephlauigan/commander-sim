@@ -1039,7 +1039,11 @@ fn adversary_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, p, Some(src), &format!("pay {{2}}{{R}} x{k}: counters and copies"), None)? {
         return Ok(());
     }
-    if !pay(g, p, 2 * k, &"R".repeat(k as usize), false)?.checked() {
+    // how many times is chosen as the trigger resolves (CR 603.2): what a response left may be less
+    while k > 0 && !can_pay(g, p, 2 * k, &"R".repeat(k as usize), false) {
+        k -= 1;
+    }
+    if k == 0 || !pay(g, p, 2 * k, &"R".repeat(k as usize), false)?.checked() {
         return Ok(());
     }
     repl::put_plus(g, m, k as i32);

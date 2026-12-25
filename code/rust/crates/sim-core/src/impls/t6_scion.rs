@@ -30,6 +30,7 @@ use crate::engine::cast::castable;
 use crate::engine::cast::copy_spell;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, cost_of, next_turn_mana, pay};
+use crate::engine::reserve::{self, Later};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{epow, has_type};
 use crate::flow::Res;
@@ -377,7 +378,10 @@ fn urd_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if dragon_in_lib(g, p, &name).is_none() {
         return Ok(false);
     }
-    let ok = activate(g, src, p, &[&name])?;
+    // a bin made for a reanimation spell now leaves that spell's mana (`reserve`)
+    let rean = (arg >> 16 == 1).then(|| rean_spell(g, p)).flatten();
+    let rest = rean.map(|(spell, _)| Later::spell(spell, &cost_of(g, p, spell))).into_iter().collect();
+    let ok = reserve::keeping(g, p, rest, |g| activate(g, src, p, &[&name]))?;
     if ok {
         let kind = ["copy", "bin_now", "bin_eot"][((arg >> 16) as usize).min(2)];
         g.player_mut(p).stat(intern(&format!("scion|urd|{kind}")), 1);

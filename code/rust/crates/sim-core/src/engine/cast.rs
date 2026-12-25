@@ -449,7 +449,7 @@ fn paid_colored(g: &Game, p: PlayerId, c: CardId, spent: u32, pips: &str) -> boo
         || (spent > pips.chars().count() as u32
             && "WUBRG"
                 .chars()
-                .any(|ch| crate::engine::mana::can_pay_spell(g, p, c, &Cost::new(0, ch.to_string(), 0), false)))
+                .any(|ch| crate::engine::mana::can_pay_spell(g, p, c, &Cost::new(0, ch.to_string()), false)))
 }
 
 /// Would a permanent counter c as p casts it, cast as `spell` says (`mana_spent`, `mana_colored`, the mana value)? The
@@ -484,10 +484,13 @@ pub fn free_cast_countered(g: &Game, p: PlayerId, c: CardId, paid: u32) -> bool 
     if !hooks::any_cast_counter(g) || g.db.get(c).land {
         return false;
     }
-    // (`paid`: the mana of an alternative cost, which the increases and the floor apply to with it)
-    let tax = if paid > 0 { crate::engine::altcost::extra(g, p, c) } else { crate::engine::altcost::tax(g, p, c) };
-    let mana_colored = paid > 0 || (tax > 0 && pays_with_colour(g, p, c, tax));
-    would_be_countered(g, p, c, &Ctx { mana_spent: paid + tax, mana_colored, ..Ctx::default() })
+    // (an alternative cost with mana in it is one total with its increases; a free cast pays the increases alone)
+    let spent = match paid {
+        0 => crate::engine::altcost::tax(g, p, c),
+        _ => crate::engine::altcost::total(g, p, c).total(),
+    };
+    let mana_colored = paid > 0 || (spent > 0 && pays_with_colour(g, p, c, spent));
+    would_be_countered(g, p, c, &Ctx { mana_spent: spent, mana_colored, ..Ctx::default() })
 }
 
 /// would the payment of {generic} for spell c spend coloured mana? The AI's payment, made on a copy of the game
@@ -497,7 +500,7 @@ fn pays_with_colour(g: &Game, p: PlayerId, c: CardId, generic: u32) -> bool {
     }
     let mut g2 = g.clone();
     clear_mana_record(&mut g2);
-    matches!(pay_spell(&mut g2, p, c, &Cost::new(generic, String::new(), 0), false), Ok(Paid(true))) && g2.mana_colored
+    matches!(pay_spell(&mut g2, p, c, &Cost::new(generic, String::new()), false), Ok(Paid(true))) && g2.mana_colored
 }
 
 /// Would the AI throw c away by casting it for free? Every AI option that casts without paying asks this first: the card

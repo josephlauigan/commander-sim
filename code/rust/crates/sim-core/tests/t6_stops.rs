@@ -91,8 +91,24 @@ fn no_keys(_g: &Game, _p: PlayerId) -> Vec<sim_core::ids::PermId> {
 fn two_steps() -> combos::Combo {
     use combos::{Step, StepKind};
     let st: &'static [Step] = Box::leak(Box::new([
-        Step { label: "first", kind: StepKind::Engine, src: no_src, pay: (0, ""), run: yes, keys: no_keys },
-        Step { label: "second", kind: StepKind::Engine, src: no_src, pay: (0, ""), run: refuse, keys: no_keys },
+        Step {
+            label: "first",
+            kind: StepKind::Engine,
+            src: no_src,
+            pay: (0, ""),
+            run: yes,
+            keys: no_keys,
+            bill: sim_core::impls::combos::no_bill,
+        },
+        Step {
+            label: "second",
+            kind: StepKind::Engine,
+            src: no_src,
+            pay: (0, ""),
+            run: refuse,
+            keys: no_keys,
+            bill: sim_core::impls::combos::no_bill,
+        },
     ]));
     combos::Combo {
         name: "synthetic",

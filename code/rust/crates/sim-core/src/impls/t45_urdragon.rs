@@ -56,6 +56,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, cost_of_free, pay, pa
 use crate::engine::pool::Kind;
 use crate::engine::pool::Restr;
 use crate::engine::repl;
+use crate::engine::reserve;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, colors_of, epow, has_type};
@@ -187,16 +188,22 @@ pub fn free_dragon(g: &Game, p: PlayerId, c: CardId) -> bool {
 }
 
 /// Morophon: spells of the chosen type cost {W}{U}{B}{R}{G} less (only coloured mana), once per Morophon
-pub fn morophon_pips(g: &Game, p: PlayerId, c: CardId, pips: &mut String) {
+/// (the colours it did not use come back: they take a coloured symbol off a cost added later)
+pub fn morophon_pips(g: &Game, p: PlayerId, c: CardId, pips: &mut String) -> String {
+    let mut unused = String::new();
     for m in named(g, p, MOROPHON) {
         if chosen(g, m).is_some_and(|t| of_type(g, c, t)) {
             for col in ['W', 'U', 'B', 'R', 'G'] {
-                if let Some(i) = pips.find(col) {
-                    pips.remove(i);
+                match pips.find(col) {
+                    Some(i) => {
+                        pips.remove(i);
+                    }
+                    None => unused.push(col),
                 }
             }
         }
     }
+    unused
 }
 
 /// Urza's Incubator: creature spells of the chosen type cost {2} less
@@ -1317,7 +1324,10 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
         }
     } else if let Some(c) = cube_ai_pick(g, o, &top, cap)? {
         g.last_x = 0; // X is 0
-        if crate::engine::cast::pay_free(g, o, c, "lib")?.ok() {
+        // (the mana of the taxes leaves what the spell's additional cost takes)
+        let tax = cost_of_free(g, o, c);
+        let held = reserve::hold_for(g, o, c, &tax, false, |g| additional_cost(g, o, c, true))?.unwrap_or_default();
+        if reserve::holding(g, o, held, |g| crate::engine::cast::pay_free_resolving(g, o, c, "lib"))?.ok() {
             let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
             chosen = Some((c, ctx, None));
         }

@@ -1930,8 +1930,9 @@ fn conduit_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), &label, None, None)? || !g.player(p).gy.contains(&c) {
         return Ok(true);
     }
-    if !pay_cost(g, p, c)?.checked() {
-        return Ok(true); // the permanent is tapped
+    // (a response may have taken the mana: the permanent is tapped and nothing is cast)
+    if !pay_cost(g, p, c)?.ok() {
+        return Ok(true);
     }
     crate::glog!(g, "  {} casts {} from the graveyard with Conduit of Worlds", pname(g, p), g.db.get(c).name);
     cast_card(g, p, c, "gy", Ctx::default())?.checked();

@@ -679,11 +679,11 @@ fn cleave_flash(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     if atk.len() < 2 && atk.iter().map(|&m| epow(g, m)).ssum() < 5 {
         return Ok(());
     }
-    remove_card(&mut g.player_mut(p).hand, c);
-    let cost = cost_of(g, p, c);
+    // paid while the card is still in hand: its price may depend on that (Tamiyo's emblem)
     if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(());
     }
+    remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} flashes in Embercleave", pname(g, p));
     let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
     if !through.window(g, p, c, 5.0, vec![])? {
@@ -1097,14 +1097,32 @@ fn harmonize_cost(g: &Game, p: PlayerId, c: CardId, x: i32) -> Cost {
     crate::engine::mana::cost_of_with(g, p, c, x, "GGGG")
 }
 
+/// the creature to tap for the reduction (if any), the X' the mana then pays and the X in all: the choice with the
+/// largest X. A creature that taps for the reduction cannot tap for mana, so each is tried with its mana gone
+fn harmonize_tap(g: &mut Game, p: PlayerId, c: CardId) -> Option<(Option<PermId>, i32, i32)> {
+    let mut best = harmonize_x(g, p, c).map(|x| (None, x, x));
+    let untapped: Vec<PermId> =
+        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).tapped).collect();
+    for m in untapped {
+        g.perm_mut(m).tapped = true;
+        let paid = harmonize_x(g, p, c);
+        g.perm_mut(m).tapped = false;
+        let r = epow(g, m);
+        if let Some(x) = paid
+            && best.is_none_or(|(_, _, all)| x + r > all)
+        {
+            best = Some((Some(m), x, x + r));
+        }
+    }
+    best
+}
+
 /// harmonize {X}{G}{G}{G}{G} (tapping a creature reduces it by its power): cast from the graveyard, then exile it
 fn harmonize(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post != Some(false) {
         return Ok(vec![]);
     }
-    let red = g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).tapped).map(|&m| epow(g, m)).max();
-    let Some(paid) = harmonize_x(g, p, c) else { return Ok(vec![]) };
-    let x = paid + red.unwrap_or(0);
+    let Some((_, _, x)) = harmonize_tap(g, p, c) else { return Ok(vec![]) };
     if x < 3 {
         return Ok(vec![]);
     }
@@ -1116,19 +1134,14 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) {
         return Ok(false);
     }
-    let untapped: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).tapped).collect();
-    let tapper = max_by(&untapped, |m| epow(g, m) as f64);
-    let r = tapper.map_or(0, |m| epow(g, m));
+    let Some((tapper, paid_x, xx)) = harmonize_tap(g, p, c) else { return Ok(false) };
     if let Some(m) = tapper {
         g.perm_mut(m).tapped = true;
     }
-    let Some(paid_x) = harmonize_x(g, p, c) else { return Ok(false) }; // X - r: the part of X the mana pays
     let cost = harmonize_cost(g, p, c, paid_x);
     if !pay_spell(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
-    let xx = paid_x + r;
     remove_card(&mut g.player_mut(p).gy, c);
     g.player_mut(p).exile.push(c);
     crate::glog!(g, "  {} harmonizes Nature's Rhythm (X={})", pname(g, p), xx);

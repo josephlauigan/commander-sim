@@ -954,17 +954,28 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     use crate::engine::mana::{can_pay, pay};
+    use crate::engine::reserve::{self, Later};
     let pacts = std::mem::take(&mut g.player_mut(p).pacts);
-    for _ in 0..pacts {
-        if !(can_pay(g, p, 3, "UU", false) && pay(g, p, 3, "UU", false)?.checked()) {
+    // each pact's mana is paid so that the others' is left (`reserve`)
+    let owed = |from: usize, debts: &[(u32, String)]| -> Vec<Later> {
+        let pacts = (from..pacts as usize).map(|_| Later::ability(3, "UU"));
+        pacts.chain(debts.iter().map(|(generic, pips)| Later::ability(*generic, pips))).collect()
+    };
+    let waiting = g.player(p).pact_debts.clone();
+    for i in 0..pacts {
+        let rest = owed(i as usize + 1, &waiting);
+        if !(can_pay(g, p, 3, "UU", false) && reserve::keeping(g, p, rest, |g| pay(g, p, 3, "UU", false))?.checked()) {
             crate::glog!(g, "  {} can't pay for Pact of Negation and loses", g.player(p).name);
             lose_to_pact(g, p)?;
             break;
         }
     }
     let debts = std::mem::take(&mut g.player_mut(p).pact_debts);
-    for (generic, pips) in debts {
-        if !(can_pay(g, p, generic, &pips, false) && pay(g, p, generic, &pips, false)?.checked()) {
+    for (i, (generic, pips)) in debts.iter().enumerate() {
+        let (generic, rest) = (*generic, owed(pacts as usize, &debts[i + 1..]));
+        if !(can_pay(g, p, generic, pips, false)
+            && reserve::keeping(g, p, rest, |g| pay(g, p, generic, pips, false))?.checked())
+        {
             crate::glog!(g, "  {} can't pay for a pact and loses", g.player(p).name);
             lose_to_pact(g, p)?;
             break;

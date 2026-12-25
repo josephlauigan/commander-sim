@@ -15,6 +15,7 @@ use super::common::{AURA, AuraSpec, WalkerAb, aura, eot, walker};
 use super::galadriel::blink_value;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, cast_spell_copy, castable, discard_worst};
+use crate::engine::cost::Cost;
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
@@ -254,18 +255,16 @@ pub fn spirit_token(g: &mut Game, p: PlayerId) -> Res {
     Ok(())
 }
 
-/// Phantom Interference cast as a counterspell ({1}{U}) with {3} to spare: the Spirit mode too (spree). Pays the
-/// extra cost; true if it did.
-pub fn spree_extra(g: &mut Game, q: PlayerId, ctr: CardId) -> Res<bool> {
-    let more = cost_of(g, q, ctr).still_due(3, ""); // spree: the second mode's {3}
-    if &*g.db.get(ctr).name != "Phantom Interference" || !can_pay_spell(g, q, ctr, &more, false) {
-        return Ok(false);
+/// Phantom Interference cast as a counterspell ({1}{U}) with {3} more to spare takes the Spirit mode too (spree): both
+/// modes are one total cost (CR 601.2f, 700.2h), chosen before the first mana is paid. The cost to pay, from the cost of
+/// the counter mode alone; a person chose as they paid (`human::cast_counterspell`)
+pub fn spree_cost(g: &mut Game, q: PlayerId, ctr: CardId, cost: Cost) -> Cost {
+    if &*g.db.get(ctr).name != "Phantom Interference" || crate::human::is_human(g, q) {
+        return cost;
     }
-    if !pay_spell(g, q, ctr, &more, false)?.checked() {
-        return Ok(false);
-    }
-    crate::glog!(g, "    {} also chooses the Spirit mode", pname(g, q));
-    Ok(true)
+    let both = cost.plus(3, "");
+    g.spree_paid = can_pay_spell(g, q, ctr, &both, false);
+    if g.spree_paid { both } else { cost }
 }
 
 /// Amazing Acrobatics countered a spell: its other mode taps one or two target creatures (opposing ones: the biggest

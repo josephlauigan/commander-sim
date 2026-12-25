@@ -1173,11 +1173,13 @@ pub(crate) fn emry_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
         }
         g.perm_mut(src).tapped = true;
         let text = format!("cast {} from the graveyard", g.db.get(c).name);
-        if !ability_window(g, p, Some(src), &text, None, None)? {
+        if !ability_window(g, p, Some(src), &text, None, None)? || !g.player(p).gy.contains(&c) {
             return Ok(Some(true));
         }
-        if !pay_spell(g, p, c, &cost, false)?.checked() {
-            return Ok(Some(false));
+        // a response may have taken the mana (CR 601.2g is after the ability resolved): the ability was used, nothing
+        // is cast
+        if !pay_spell(g, p, c, &cost, false)?.ok() {
+            return Ok(Some(true));
         }
         Ok(None)
     })();

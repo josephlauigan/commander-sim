@@ -16,10 +16,11 @@ use crate::engine::cast::{cast_allowed, cast_card, castable};
 use crate::engine::cost::Cost;
 use crate::engine::hooks::hooked;
 use crate::engine::life::{check_state, lose_life, prevents_damage};
-use crate::engine::mana::{can_pay, can_pay_with_rituals, cost_of, cost_of_x, pay, seq_cost_x}; // --- ai-fix: C
-use crate::engine::mana::{can_pay_spell, pay_spell};
+use crate::engine::mana::can_pay_spell;
+use crate::engine::mana::{can_pay, can_pay_with_rituals, cost_of, cost_of_x, pay}; // --- ai-fix: C
 use crate::engine::removal::legal_targets;
 use crate::engine::repl;
+use crate::engine::reserve::{self, Later};
 use crate::engine::stack::{ability_run_w, ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{has, pval, stopped, untargetable};
@@ -95,6 +96,29 @@ pub struct Step {
     pub run: fn(&mut Game, PlayerId) -> Res<bool>,
     /// Permanent: what opponents may answer, looked up after `run`
     pub keys: fn(&Game, PlayerId) -> Vec<PermId>,
+    /// what `run` will pay, in order (only what no later step's bill names), read from the position before the step:
+    /// the payments before it leave this payable (`reserve::keeping`). `pay` is not repeated here
+    pub bill: fn(&Game, PlayerId) -> Vec<Later>,
+}
+
+impl Step {
+    pub const fn billed(self, bill: fn(&Game, PlayerId) -> Vec<Later>) -> Step {
+        Step { bill, ..self }
+    }
+}
+
+pub fn no_bill(_g: &Game, _p: PlayerId) -> Vec<Later> {
+    vec![]
+}
+
+/// the bill of a step that casts `c` from p's hand (nothing when it is not there to be cast)
+pub fn spell_bill(g: &Game, p: PlayerId, c: Option<CardId>) -> Vec<Later> {
+    // a card still to be cast: in hand, or a commander in the command zone
+    let pl = g.player(p);
+    c.filter(|&c| pl.hand.contains(&c) || (pl.is_commander(c) && pl.cmd_zone_of(c)))
+        .map(|c| Later::spell(c, &cost_of(g, p, c)))
+        .into_iter()
+        .collect()
 }
 
 pub fn no_src(_g: &Game, _p: PlayerId) -> Option<PermId> {
@@ -700,24 +724,17 @@ fn combo_cost(g: &Game, p: PlayerId, c: CardId, x: u32) -> Cost {
     }
 }
 
-/// combos.mana_need: the loop's own mana plus the pieces still to cast, in order, at what the engine will charge for them
-/// (`seq_cost_x`: taxes such as Thorn of Amethyst, Defense Grid and Damping Sphere included), X included: a piece with
-/// an `xcost` is priced at that X through the cost pipeline (a reducer takes its {1} off the generic part that includes X)
-pub fn mana_need(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> (u32, String) {
-    if !casts.iter().any(|&c| aluren_free(g, p, c)) {
-        let xs: Vec<_> = casts.iter().map(|&c| (c, cmb.x_for(name_of(g, c)) as i32)).collect();
-        let (gn, pips) = seq_cost_x(g, p, &xs);
-        return (cmb.mana.0 + gn, format!("{}{pips}", cmb.mana.1));
-    }
-    let sphere = g.players.iter().any(|q| check::bf(g, q.id, "Damping Sphere").is_some());
-    let (mut gn, mut pips) = (cmb.mana.0, cmb.mana.1.to_string());
+/// the line's pieces still to cast, in order, each at what the engine will charge for it after the ones before it (taxes
+/// such as Thorn of Amethyst, Defense Grid and Damping Sphere included), X included: a piece with an `xcost` is priced
+/// at that X through the cost pipeline (a reducer takes its {1} off the generic part that includes X)
+pub(crate) fn cast_costs(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> Vec<(CardId, Cost)> {
+    let sphere = casts.len() > 1 && g.players.iter().any(|q| check::bf(g, q.id, "Damping Sphere").is_some());
     let mut copy = None;
+    let mut out = vec![];
     for (i, &c) in casts.iter().enumerate() {
         let now = copy.as_ref().unwrap_or(g);
-        let n_cost = combo_cost(now, p, c, cmb.x_for(name_of(g, c)));
-        gn += n_cost.generic();
-        pips.push_str(n_cost.pips());
-        if sphere && i + 1 < casts.len() {
+        out.push((c, combo_cost(now, p, c, cmb.x_for(name_of(g, c)))));
+        if sphere && i + 1 < casts.len() && !g.db.get(c).land {
             let next = copy.get_or_insert_with(|| g.clone());
             let st = next.turn_stamp();
             match &mut next.player_mut(p).turn_casts {
@@ -726,7 +743,41 @@ pub fn mana_need(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> (u32, 
             }
         }
     }
+    out
+}
+
+/// combos.mana_need: the loop's own mana plus the pieces still to cast (`cast_costs`), as one sum
+pub fn mana_need(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> (u32, String) {
+    let (mut gn, mut pips) = (cmb.mana.0, cmb.mana.1.to_string());
+    for (_, cost) in cast_costs(g, p, cmb, casts) {
+        gn += cost.generic();
+        pips.push_str(cost.pips());
+    }
     (gn, pips)
+}
+
+/// what line `cmb` pays, one cost after another: its pieces, then its own mana (`attempt_run`). A line with steps pays
+/// its own mana first, then what its steps bill
+pub(crate) fn line_parts(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> Vec<Later> {
+    let (gn, pips) = cmb.mana;
+    let own = (gn > 0 || !pips.is_empty()).then(|| Later::ability(gn, pips));
+    if !cmb.steps.is_empty() {
+        return own.into_iter().chain(bill_from(g, p, cmb, 0)).collect();
+    }
+    cast_costs(g, p, cmb, casts).iter().map(|(c, cost)| Later::spell(*c, cost)).chain(own).collect()
+}
+
+/// what the steps of `cmb` from the `n`th on pay, each step's own cost before what its `run` pays
+fn bill_from(g: &Game, p: PlayerId, cmb: &Combo, n: usize) -> Vec<Later> {
+    let mut out = vec![];
+    for st in cmb.steps.iter().skip(n) {
+        let (cg, cp) = st.pay;
+        if cg > 0 || !cp.is_empty() {
+            out.push(Later::ability(cg, cp));
+        }
+        out.extend((st.bill)(g, p));
+    }
+    out
 }
 
 /// the combo and its mana (the loop's own and the pieces' still to cast) can be paid for
@@ -807,9 +858,12 @@ fn cast_rituals_for(g: &mut Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) ->
             return Ok((true, cast));
         }
         let skip = line_cards(g, p, cmb, casts);
-        let Some(&r) = crate::engine::mana::rituals_in_hand(g, p, &skip).first() else { return Ok((false, cast)) };
+        let rituals = crate::engine::mana::rituals_in_hand(g, p, &skip);
+        let Some(&r) = rituals.first() else { return Ok((false, cast)) };
         crate::glog!(g, "    {} casts {} for {}", g.player(p).name, name_of(g, r), cmb.name);
-        if !crate::ai::brain::do_cast(g, p, r, None)? {
+        // the ritual's own payment leaves what it, with the rituals after it, is to pay for
+        let rest = reserve::ritual_rest(g, p, r, &rituals[1..], &line_parts(g, p, cmb, casts));
+        if !reserve::keeping(g, p, rest, |g| crate::ai::brain::do_cast(g, p, r, None))? {
             return Ok((false, cast));
         }
         cast = true;
@@ -959,7 +1013,14 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         // (a piece with an X is priced at it: the check and the payment are one price, as `mana_need` counted it)
         let x = cmb.x_for(name_of(g, c));
         let cost = combo_cost(g, p, c, x);
-        if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
+        // what is paid after this piece, read from the position as it is now
+        let mut rest = line_parts(g, p, cmb, &casts[i..]);
+        let now = Later::spell(c, &cost);
+        if !rest.is_empty() {
+            rest.remove(0);
+        }
+        let held = g.player(p).hand.contains(&c) && castable(g, p, c, "hand") && can_pay_spell(g, p, c, &cost, false);
+        if !held || !reserve::pay_part(g, p, &now, &rest)?.ok() {
             if i > 0 {
                 crate::glog!(g, "    ...{} fizzles ({} is gone)", cmb.name, name_of(g, c));
                 g.player_mut(p).stat("combo_stopped", 1);
@@ -967,15 +1028,12 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
             }
             return Ok(i > 0); // something already happened: the turn state changed
         }
-        if !pay_spell(g, p, c, &cost, false)?.ok() {
-            return Ok(i > 0); // (can_pay_spell said yes; nothing was paid, the state is as it was)
-        }
         if x > 0 {
             g.last_x = x as i32;
         }
         g.combo_spell = true;
         let mv = (x > 0).then(|| crate::engine::cast::mv_for_x_mana(g, c, x));
-        let r = cast_card(g, p, c, "hand", Ctx { mv, ..Ctx::default() });
+        let r = reserve::keeping(g, p, rest, |g| cast_card(g, p, c, "hand", Ctx { mv, ..Ctx::default() }));
         g.combo_spell = false;
         if !r?.resolved() {
             crate::glog!(g, "    ...{} is countered: {} stopped", name_of(g, c), cmb.name);
@@ -1039,18 +1097,25 @@ fn out_of_mana(g: &mut Game, p: PlayerId, cmb: &Combo) -> bool {
 
 fn run_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res<bool> {
     let (gn, pips) = cmb.mana;
-    if (gn > 0 || !pips.is_empty()) && !pay(g, p, gn, pips, false)?.ok() {
+    let later = bill_from(g, p, cmb, 0);
+    if (gn > 0 || !pips.is_empty()) && !reserve::keeping(g, p, later, |g| pay(g, p, gn, pips, false))?.ok() {
         return Ok(out_of_mana(g, p, cmb)); // none of its steps happens
     }
     let mut earlier: Option<CardId> = None; // --- t6-stops: the last answer an earlier step met
     for (n, st) in cmb.steps.iter().enumerate() {
         earlier = g.last_counter.or(earlier);
         g.last_counter = None;
+        // held while the step runs: what it pays after its first cost, and what the steps after it pay
+        let (own, after) = ((st.bill)(g, p), bill_from(g, p, cmb, n + 1));
+        let rest: Vec<Later> = own.iter().skip(1).chain(&after).cloned().collect();
         let ok = match st.kind {
-            StepKind::Spell | StepKind::Engine => (st.run)(g, p)?,
+            StepKind::Spell | StepKind::Engine => reserve::keeping(g, p, rest, |g| (st.run)(g, p))?,
             StepKind::Trigger | StepKind::Ability | StepKind::Equip => {
                 let (cg, cp) = st.pay;
-                if !can_pay(g, p, cg, cp, false) || ((cg > 0 || !cp.is_empty()) && !pay(g, p, cg, cp, false)?.checked())
+                let all: Vec<Later> = own.iter().chain(&after).cloned().collect();
+                if !can_pay(g, p, cg, cp, false)
+                    || ((cg > 0 || !cp.is_empty())
+                        && !reserve::keeping(g, p, all, |g| pay(g, p, cg, cp, false))?.checked())
                 {
                     false
                 } else {
@@ -1059,7 +1124,7 @@ fn run_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res
                         // model-gaps-a4: the equip is on the stack as a copyable ability (Camera, Rings)
                         let mut ran = false;
                         let resolved = ability_run_w(g, p, src, None, st.label, Some(6.0), None, 0.0, |g, _| {
-                            ran = (st.run)(g, p)?;
+                            ran = reserve::keeping(g, p, rest.clone(), |g| (st.run)(g, p))?;
                             Ok(())
                         })?;
                         resolved && ran
@@ -1069,12 +1134,12 @@ fn run_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res
                         } else {
                             ability_window(g, p, src, st.label, Some(6.0), None)?
                         };
-                        if resolved && !g.over { (st.run)(g, p)? } else { resolved }
+                        if resolved && !g.over { reserve::keeping(g, p, rest, |g| (st.run)(g, p))? } else { resolved }
                     }
                 }
             }
             StepKind::Permanent => {
-                if !(st.run)(g, p)? {
+                if !reserve::keeping(g, p, rest, |g| (st.run)(g, p))? {
                     false
                 } else {
                     let keys: Vec<PermId> = (st.keys)(g, p).into_iter().filter(|&k| g.perm(k).on_bf).collect();

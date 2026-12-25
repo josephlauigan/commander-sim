@@ -571,6 +571,7 @@ fn an_equip_step_can_be_copied_by_a_camera_and_responded_to() {
         pay: (5, ""),
         run: attach_helm,
         keys: sim_core::impls::combos::no_keys,
+        bill: sim_core::impls::combos::no_bill,
     };
     static STEPS: [sim_core::impls::combos::Step; 1] = [STEP];
     let cmb = sim_core::impls::combos::Combo {

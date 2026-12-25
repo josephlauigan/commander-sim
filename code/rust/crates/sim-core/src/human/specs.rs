@@ -4,14 +4,13 @@
 //! resolve hook reads it. For a person the cast flow (`human::cast_inner`) used to hand the hook an empty `Ctx`, so
 //! the card did nothing or the code picked for the person. A card lists here, in the order the person is asked, what
 //! it needs: a target, a mode, cards from the graveyard, an additional cost, X. The cast flow runs `choose_pre`
-//! before paying, `pay_costs` once the mana is paid, and `choose_post` for what comes out of the mana left in the pool.
+//! and then `choose_mana` before paying, and `pay_costs` once the mana is paid.
 //! The result lands in the same `Ctx` fields the AI's plan fills, so the hook reads both alike.
 //!
 //! Never reached for an AI seat.
 
 use super::{Target, choices, legal, mana};
 use crate::cards::{Colors, Types};
-use crate::engine::cost::Cost;
 use crate::engine::values::{protected_from, untargetable};
 use crate::engine::zones;
 use crate::flow::Res;
@@ -578,7 +577,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                 };
                 costs.sac_land = Some(ls[k]);
             }
-            Ask::X | Ask::Comet | Ask::Kick(..) => {} // after the mana is paid (choose_post)
+            Ask::X | Ask::Comet | Ask::Kick(..) => {} // chosen next, before the mana is paid (choose_mana)
         }
     }
     Ok(Pre::Ok(costs))
@@ -600,44 +599,57 @@ pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
     Ok(())
 }
 
-/// What comes out of the mana left in the pool (X, kicks) and the targets that depend on it. Pays that mana.
-pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bool, paid_for: &Cost) -> Res {
+/// The choices that add mana to the cost (X, kicks) and the targets that depend on them, made before anything is paid:
+/// the (generic, coloured symbols) chosen, part of the one total (601.2b, 601.2f). `pays` says whether the pool pays the
+/// cost with that much more.
+pub fn choose_mana(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    ctx: &mut Ctx,
+    no_x: bool,
+    pays: &dyn Fn(&Game, u32, &str) -> bool,
+) -> Res<(u32, String)> {
     let name = g.db.get(c).name.to_string();
-    let Some(asks) = spec(&name) else { return Ok(()) };
+    let (mut more, mut more_pips) = (0u32, String::new());
+    let Some(asks) = spec(&name) else { return Ok((more, more_pips)) };
     for a in asks {
         match *a {
             Ask::X if no_x => ctx.x = 0,
             Ask::X => {
-                let top = g.player(p).pool.total();
+                let mut top = 0;
+                while pays(g, more + top + 1, &more_pips) {
+                    top += 1;
+                }
                 let x = if top > 0 {
                     let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
-                    let pr = format!("{name}: choose X (paid from what is left in your pool)");
+                    let pr = format!("{name}: choose X (paid from your pool)");
                     choices::choose(g, p, "choose", &pr, &labels, None, None)?.unwrap_or(0) as u32
                 } else {
                     0
                 };
-                let more = paid_for.still_due(x, "");
-                let paid = mana::pay_card_extra(g, p, c, more.generic(), more.pips()).is_none();
-                ctx.x = if paid { x as i32 } else { 0 };
+                more += x;
+                ctx.x = x as i32;
             }
             Ask::Kick(generic, pips) => {
-                let more = paid_for.still_due(generic, pips);
-                let ok = mana::card_extra_problem(g, p, c, more.generic(), more.pips()).is_none();
+                let ok = pays(g, more + generic, &format!("{more_pips}{pips}"));
                 let mut cost = if generic > 0 { format!("{{{generic}}}") } else { String::new() };
                 cost.extend(pips.chars().map(|x| format!("{{{x}}}")));
                 let pr = format!("{name}: pay the kicker {cost}?");
                 let labels = vec![format!("kick it ({cost})"), "no kicker".to_string()];
                 if ok && choices::choose(g, p, "choose", &pr, &labels, None, None)? == Some(0) {
-                    if mana::pay_card_extra(g, p, c, more.generic(), more.pips()).is_none() {
-                        ctx.kicks = 1;
-                    }
+                    more += generic;
+                    more_pips.push_str(pips);
+                    ctx.kicks = 1;
                 }
             }
             Ask::Comet => {
                 // {X}{R}{R}, multikicker {1}: X damage to each of 1 + kicks distinct targets
-                let pool = g.player(p).pool.total();
                 let tg = choices::damage_targets(g, p, Colors::from_letters("R"));
-                let max_k = (pool as usize).min(tg.len().saturating_sub(1));
+                let mut max_k = 0;
+                while max_k + 1 < tg.len() && pays(g, more + max_k as u32 + 1, &more_pips) {
+                    max_k += 1;
+                }
                 let labels: Vec<String> = (0..=max_k)
                     .map(|k| match k {
                         0 => "no kicker: 1 target".to_string(),
@@ -647,17 +659,18 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bo
                     .collect();
                 let pr = format!("{name}: multikicker {{1}}: how many times?");
                 let k = choices::choose(g, p, "choose", &pr, &labels, None, None)?.unwrap_or(0);
-                let rest = pool - k as u32;
                 let x = if no_x {
                     0
                 } else {
-                    let xl: Vec<String> = (0..=rest).map(|x| format!("X = {x}")).collect();
+                    let mut top = 0;
+                    while pays(g, more + k as u32 + top + 1, &more_pips) {
+                        top += 1;
+                    }
+                    let xl: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
                     let pr = format!("{name}: choose X (damage to each target)");
                     choices::choose(g, p, "choose", &pr, &xl, None, None)?.unwrap_or(0) as u32
                 };
-                let more = paid_for.still_due(x + k as u32, "");
-                let paid = mana::pay_card_extra(g, p, c, more.generic(), more.pips()).is_none();
-                let (x, k) = if paid { (x, k) } else { (0, 0) };
+                more += x + k as u32;
                 ctx.x = x as i32;
                 ctx.kicks = k as u32;
                 let mut left = tg;
@@ -677,7 +690,7 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bo
             _ => {}
         }
     }
-    Ok(())
+    Ok((more, more_pips))
 }
 
 /// The person names a player (any alive, targetable one; you too).

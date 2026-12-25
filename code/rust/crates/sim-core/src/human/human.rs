@@ -574,7 +574,7 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
     // --- gycast P2c: the permission the card is cast under is fixed before the costs are paid (CR 601.2a): a cost that changes
     // the graveyard (Louisoix's Sacrifice) can't take it away
     let gp = if g.player(q).hand.contains(&c) { None } else { engine::gycast::counter_permission(g, q, c) };
-    let cost = stack::counter_cost(g, c, Some(spell), q);
+    let mut cost = stack::counter_cost(g, c, Some(spell), q);
     let can_mana = mana::card_cost_problem(g, q, c, &cost).is_none();
     // --- gycast P2c: under a flashback mark only the mana cost
     let mana_only = !g.player(q).hand.contains(&c)
@@ -600,6 +600,18 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
             return Ok(Some(format!("Can't cast {}. {why}", card_name(g, c))));
         }
     };
+    // spree (Phantom Interference): the second mode is chosen before the one total is paid (CR 601.2b, 700.2h)
+    let mut spree = false;
+    if !use_alt
+        && card_name(g, c) == "Phantom Interference"
+        && mana::card_cost_problem(g, q, c, &cost.plus(3, "")).is_none()
+    {
+        let prompt = "Phantom Interference: also make a Spirit token ({3} more)?";
+        spree = choices::yes_no(g, q, prompt)?;
+        if spree {
+            cost = cost.plus(3, "");
+        }
+    }
     // --- gycast P2c: a trigger the payment causes (a pitch's life) waits for the spell to be on the stack (`stack::paying`)
     let paid = stack::paying(g, |g| {
         if use_alt {
@@ -627,6 +639,7 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
         return Ok(Some(why));
     }
     g.free_counter = true; // already paid
+    g.spree_paid = spree;
     let r = match gp {
         Some(gp) => stack::cast_counter_spell_from_gy(g, q, c, id, &also, gp),
         None => stack::cast_counter_spell_with(g, q, c, id, &also),
@@ -1519,9 +1532,78 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         cast::put_mana_record(g, spent);
     }
+    // every other choice that adds to the cost is made now, and the one total is paid at once (601.2b, 601.2f-h)
+    let pays = |g: &Game, generic: u32, pips: &str| {
+        match alt_paid {
+            true => mana::card_extra_problem(g, p, c, tgt_extra.0 + generic, &format!("{}{pips}", tgt_extra.1)),
+            false => mana::card_cost_problem(g, p, c, &cost.plus(generic, pips)),
+        }
+        .is_none()
+    };
+    // cast without paying its mana cost (or for Citadel's life): X is 0 (107.3b)
+    let no_x = free || cit;
+    let (mut more, mut more_pips) = (0u32, String::new());
+    if d.tags.has(Tag::Crackle) && !no_x {
+        // {X}{X}{X}{R}{R}: X from what's in the pool
+        let mut top = 0;
+        while pays(g, 3 * (top + 1), "") {
+            top += 1;
+        }
+        let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
+        let prompt = format!("{cname}: choose X (it costs {{X}}{{X}}{{X}} more; 5X damage to each of up to X targets)");
+        let k = choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0) as u32;
+        more = 3 * k;
+        ctx.x = k as i32;
+    }
+    let (sg, sp) =
+        specs::choose_mana(g, p, c, &mut ctx, no_x, &|g, a, b| pays(g, more + a, &format!("{more_pips}{b}")))?;
+    more += sg;
+    more_pips.push_str(&sp);
+    let tagged_x = d.tags.has(Tag::Tokx) || d.tags.has(Tag::Xtutor) || d.tags.has(Tag::Xdrain);
+    // a spell whose own asks choose X (Stargaze, Comet Storm) or Crackle with Power (above) is not asked again
+    let spec_x = specs::spec(&d.name).is_some_and(|a| a.iter().any(|k| matches!(k, specs::Ask::X | specs::Ask::Comet)));
+    // a card cast for Molecule Man's miracle {0} has X = 0 too (107.3b: the alternative cost has no X)
+    let miracle0 = crate::impls::partials::miracle_free(g, p, c);
+    if (miracle0 || no_x) && d.tags.has(Tag::Xtutor) {
+        g.last_x = 0;
+    }
+    if !miracle0 && !no_x && (tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x)) {
+        // X: up to what the pool pays. Every {X} in the cost costs X ({X}{X}: 2X each). Before 2026-11-07 only
+        // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
+        // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `no_x` is not asked.)
+        let per = d.xcount.max(1);
+        let x = if let Some(x) = gy_x {
+            x // (a graveyard permission's X was chosen and is in the price, above)
+        } else {
+            let mut top = 0;
+            while pays(g, more + per * (top + 1), &more_pips) {
+                top += 1;
+            }
+            if top > 0 {
+                // every number up to 24, then round ones and the whole pool (infinite mana)
+                let xs = choices::amount_choices(top);
+                let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
+                let each = if per > 1 { format!(", {per} mana for each") } else { String::new() };
+                let prompt = format!("{cname}: choose X (paid from your pool{each})");
+                xs[choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0)]
+            } else {
+                0
+            }
+        };
+        if gy_x.is_none() {
+            more += per * x;
+        }
+        ctx.x = x as i32;
+        if d.tags.has(Tag::Xtutor) {
+            g.last_x = (per * x) as i32; // Walking Ballista reads the X mana paid (`karn_engines::enters_with`)
+        }
+        if &*d.name == "Mockingbird" {
+            mockingbird_pick(g, p, cost.plus(more, &more_pips).total(), &mut ctx)?;
+        }
+    }
     let problem = match alt_paid {
-        true => mana::pay_card_extra(g, p, c, tgt_extra.0, &tgt_extra.1),
-        false => mana::pay_card_from_pool(g, p, c, &cost),
+        true => mana::pay_card_extra(g, p, c, tgt_extra.0 + more, &format!("{}{more_pips}", tgt_extra.1)),
+        false => mana::pay_card_from_pool(g, p, c, &cost.plus(more, &more_pips)),
     };
     if let Some(why) = problem {
         return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
@@ -1539,65 +1621,6 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         engine::life::lose_life(g, p, mv as i32, Some(p), "other", None)?;
         g.player_mut(p).stat(intern("citadel_casts"), 1);
         crate::glog!(g, "  {me} casts {cname} from the top for {mv} life (Citadel)");
-    }
-    // what a further payment (an {X}, a kicker) is added to
-    let paid_for = if alt_paid { cost.no_slack() } else { cost.clone() };
-    if d.tags.has(Tag::Crackle) && !free && !cit {
-        // {X}{X}{X}{R}{R}: X from what's left in the pool
-        let mut top = g.player(p).pool.total() / 3;
-        while top > 0 && mana::card_extra_problem(g, p, c, paid_for.still_due(3 * top, "").total(), "").is_some() {
-            top -= 1;
-        }
-        let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
-        let prompt = format!("{cname}: choose X (it costs {{X}}{{X}}{{X}} more; 5X damage to each of up to X targets)");
-        let k = choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0) as u32;
-        let paid = mana::pay_card_extra(g, p, c, paid_for.still_due(3 * k, "").total(), "");
-        debug_assert!(paid.is_none(), "X was offered up to what the pool pays");
-        ctx.x = if paid.is_none() { k as i32 } else { 0 };
-    }
-    // cast without paying its mana cost (or for Citadel's life): X is 0 (107.3b)
-    let no_x = free || cit;
-    specs::choose_post(g, p, c, &mut ctx, no_x, &paid_for)?;
-    let tagged_x = d.tags.has(Tag::Tokx) || d.tags.has(Tag::Xtutor) || d.tags.has(Tag::Xdrain);
-    // a spell whose own asks choose X (Stargaze, Comet Storm) or Crackle with Power (above) is not asked again
-    let spec_x = specs::spec(&d.name).is_some_and(|a| a.iter().any(|k| matches!(k, specs::Ask::X | specs::Ask::Comet)));
-    // a card cast for Molecule Man's miracle {0} has X = 0 too (107.3b: the alternative cost has no X)
-    let miracle0 = crate::impls::partials::miracle_free(g, p, c);
-    if (miracle0 || no_x) && d.tags.has(Tag::Xtutor) {
-        g.last_x = 0;
-    }
-    if !miracle0 && !no_x && (tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x)) {
-        // X: up to what's left in the pool. Every {X} in the cost costs X ({X}{X}: 2X each). Before 2026-11-07 only
-        // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
-        // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `no_x` is not asked.)
-        let per = d.xcount.max(1);
-        let mut top = g.player(p).pool.total() / per;
-        while top > 0 && mana::card_extra_problem(g, p, c, paid_for.still_due(per * top, "").total(), "").is_some() {
-            top -= 1;
-        }
-        let x = if let Some(x) = gy_x {
-            x // (a graveyard permission's X was chosen and paid with the rest of the price, above)
-        } else if top > 0 {
-            // every number up to 24, then round ones and the whole pool (infinite mana)
-            let xs = choices::amount_choices(top);
-            let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
-            let each = if per > 1 { format!(", {per} mana for each") } else { String::new() };
-            let prompt = format!("{cname}: choose X (paid from what is left in your pool{each})");
-            xs[choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0)]
-        } else {
-            0
-        };
-        let x_paid = if gy_x.is_some() { 0 } else { per * x }; // (already in `cost.generic()` for a graveyard permission)
-        let paid = mana::pay_card_extra(g, p, c, paid_for.still_due(x_paid, "").total(), "");
-        debug_assert!(paid.is_none(), "X was offered up to what the pool pays");
-        let x = if paid.is_none() { x } else { 0 };
-        ctx.x = x as i32;
-        if d.tags.has(Tag::Xtutor) {
-            g.last_x = (per * x) as i32; // Walking Ballista reads the X mana paid (`karn_engines::enters_with`)
-        }
-        if &*d.name == "Mockingbird" {
-            mockingbird_pick(g, p, cost.total() + x_paid, &mut ctx)?;
-        }
     }
     // every mana payment is made: a cost paid from here on (a discard that casts a madness card) leaves the record alone
     let spent = cast::take_mana_record(g, p);

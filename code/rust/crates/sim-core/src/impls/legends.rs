@@ -1853,8 +1853,8 @@ fn mirari(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if !trigger_window(g, o, Some(src), &label, None)? {
         return Ok(());
     }
-    if !pay(g, o, 3, "", false)?.checked() {
-        return Ok(());
+    if !pay(g, o, 3, "", false)?.ok() {
+        return Ok(()); // the mana went in response to the trigger
     }
     copy_spell(g, o, c, None, false)
 }

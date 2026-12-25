@@ -499,7 +499,8 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             u.push(Unit::free(Source::SacLand(l), Colors::from_letters("B"), 1));
         }
     }
-    let tre = if no_art_mana { 0 } else { pl.live_treasures() };
+    let held = g.held.as_deref().filter(|h| h.0 == p).map(|h| &h.1);
+    let tre = if no_art_mana { 0 } else { pl.live_treasures().saturating_sub(held.map_or(0, |h| h.treasures)) };
     let bonus = if hooked { hooks::total_count(g, Event::TreasureBonus, p) } else { 0 };
     // one unit per Treasure, at most 1000: a doubling loop (Miirym t5: Thrakkus copies doubling the power of Old
     // Gnawbone copies) can make billions, and a unit each ran the game out of memory; 1000 mana pays for anything
@@ -544,6 +545,14 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         // Enduring Vitality add theirs through `extra_mana`)
         u.retain(|w| !matches!(w.src, Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) if g.keep_untapped.contains(&m)));
     }
+    // what another cost of the cast takes (a card it discards, a creature it taps) is no mana (`engine::cast::holding`)
+    if let Some(h) = held {
+        u.retain(|w| match w.src {
+            Source::HandCard(c) => !h.cards.contains(&c),
+            Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) => !h.perms.contains(&m),
+            _ => true,
+        });
+    }
     // a card being cast is no mana for itself (a Spirit Guide paid for as a creature spell)
     if let Some(c) = pay_for {
         u.retain(|w| w.src != Source::HandCard(c));
@@ -586,7 +595,7 @@ pub fn paying(g: &Game) -> Option<CardId> {
     PAY_PEEK.with(|c| c.get()).or(g.pay_for)
 }
 
-fn restr_ok_for(g: &Game, p: PlayerId, pay_for: Option<CardId>, r: Restr) -> bool {
+pub(crate) fn restr_ok_for(g: &Game, p: PlayerId, pay_for: Option<CardId>, r: Restr) -> bool {
     let spell = || pay_for.map(|c| g.db.get(c));
     match r {
         Restr::None => true,
@@ -967,13 +976,19 @@ pub fn named_cost(g: &Game, p: PlayerId, c: CardId, generic: u32, named: &str) -
             }
         }
     }
-    Cost::new(cost.generic(), pips, 0)
+    cost.with_pips(pips)
 }
 
 /// Mana usable for this spell, for X and other cast-affordability estimates.
 pub fn total_mana_spell(g: &Game, p: PlayerId, c: CardId, convoke: bool) -> u32 {
     let _peek = peek(c);
     units(g, p, convoke, false, Some(c)).iter().map(|w| w.amt).sum()
+}
+
+/// the sources that may pay for spell `c` (None: an ability or another cost), as `pay_spell` would read them
+pub(crate) fn units_for(g: &Game, p: PlayerId, c: Option<CardId>, convoke: bool) -> Vec<Unit> {
+    let _peek = c.map(peek);
+    units(g, p, convoke, false, c)
 }
 
 /// p pays the cost; false (nothing paid) if it can't
@@ -994,16 +1009,21 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
         crate::engine::cast::clear_mana_record(g);
     }
     let u = mana_units(g, p, convoke);
-    let Some((used, col)) = plan_pay(g, &u, generic, pips) else { return Ok(Paid(false)) };
+    // while more of a plan is still to be paid, the sources are picked so that it can be (`engine::reserve`)
+    let held = crate::engine::reserve::choose(g, p, &u, generic, pips, convoke);
+    let (used, col, keep) = match held {
+        Some(x) => (x.used, x.col, x.keep),
+        None => {
+            let Some((used, col)) = plan_pay(g, &u, generic, pips) else { return Ok(Paid(false)) };
+            (used, col, vec![])
+        }
+    };
     for (i, w) in u.iter().enumerate() {
         if used[i] > 0 {
             spend_unit(g, p, *w, used[i], &col[i])?;
-            let on_demand = matches!(w.src, Source::Perm(m) if crate::impls::t6_mana::mana_on_demand(g, m));
-            if used[i] < w.amt
-                && matches!(w.src, Source::Land(_) | Source::RestrLand(_) | Source::Perm(_) | Source::Priest(..))
-                && !on_demand
-            {
-                float_leftover(g, p, &u, &used, i, &col[i]);
+            let keep = keep.get(i).copied().unwrap_or(Colors::NONE);
+            for (key, n) in leftover_floats(g, p, &u, &used, i, &col[i], keep) {
+                g.player_mut(p).mana.add_key(key, n);
             }
         }
     }
@@ -1016,21 +1036,48 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
 /// colour, none as {C}, several as any; mana of a restricted source keeps its restriction (Mishra's Workshop's
 /// {C}{C} after a one-mana artifact still pays only for artifact spells). A source of several mana floats what it could
 /// really make: a Lotus tapped for {U}{U}{U} floats blue, a Karoo that paid its {B} floats the {G} (`leftover_groups`).
-fn float_leftover(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32], i: usize, pips: &str) {
+/// `keep`: the colours a later cost of the same plan needs from this source, chosen for the leftover where the source
+/// leaves a choice
+pub(crate) fn leftover_floats(
+    g: &Game,
+    p: PlayerId,
+    u: &[Unit],
+    used: &[u32],
+    i: usize,
+    pips: &str,
+    keep: Colors,
+) -> Vec<(Key, u32)> {
     let w = &u[i];
+    let on_demand = matches!(w.src, Source::Perm(m) if crate::impls::t6_mana::mana_on_demand(g, m));
+    if used[i] == 0
+        || used[i] >= w.amt
+        || !matches!(w.src, Source::Land(_) | Source::RestrLand(_) | Source::Perm(_) | Source::Priest(..))
+        || on_demand
+    {
+        return vec![];
+    }
     let restr = source_restr(g, w.src);
     // how much of each colour the player still has from the other units: a Lotus's free choice keeps the scarcer colour
     let elsewhere = |c: char| -> u32 {
-        (0..u.len()).filter(|&j| j != i && u[j].cols.has(c)).map(|j| u[j].amt - used[j].min(u[j].amt)).sum()
+        let n = (0..u.len()).filter(|&j| j != i && u[j].cols.has(c)).map(|j| u[j].amt - used[j].min(u[j].amt)).sum();
+        // (a colour the plan needs later counts as the scarcest: the one colour of a Lotus is chosen for it, and a
+        // Karoo's generic mana takes its other colour)
+        match keep {
+            k if k.is_empty() || k.has(c) => n,
+            _ => n + 10_000,
+        }
     };
     // Mana of any colour in a colourless-identity deck has an empty colour set (the identity is empty), but it is not
     // {C}: a Lotus's two leftover mana float as `Kind::Any`, which pays no {C} pip. Real {C} (`makes_colourless`) floats as {C}.
     let any_colour =
         g.player(p).ident.is_empty() && w.cols.is_empty() && !crate::impls::colourless::makes_colourless(g, w);
-    for (cols, n) in leftover_groups(w, used[i], pips, elsewhere) {
-        let kind = if any_colour && cols.is_empty() { Kind::Any } else { Kind::of_leftover(cols) };
-        g.player_mut(p).mana.add_key(Key { restr, kind, keep: Keep::Step }, n);
-    }
+    leftover_groups(w, used[i], pips, elsewhere)
+        .into_iter()
+        .map(|(cols, n)| {
+            let kind = if any_colour && cols.is_empty() { Kind::Any } else { Kind::of_leftover(cols) };
+            (Key { restr, kind, keep: Keep::Step }, n)
+        })
+        .collect()
 }
 
 /// What unit `w` has left once `n` of its mana paid the coloured `pips` and generic mana, as groups of mana each
@@ -1383,7 +1430,7 @@ pub fn cost_of(g: &Game, p: PlayerId, c: CardId) -> Cost {
             Some(Some(x)) => return cost_of_x(g, p, c, x.max(0).saturating_mul(xcount as i32)),
             Some(None) if !x_free(g, p, c) => {
                 let cost = cost_of_x(g, p, c, 0);
-                return Cost::new(cost.generic().saturating_add(99), cost.pips().to_string(), 0);
+                return cost.plus(99, "");
             }
             _ => {}
         }
@@ -1587,7 +1634,7 @@ fn cost_of_pipeline(
     if t.has(Tag::Dawning) {
         delta -= pl.gy.iter().filter(|&&x| g.db.get(x).instant || g.db.get(x).sorcery).count() as i64;
     }
-    crate::impls::t45_urdragon::morophon_pips(g, p, c, &mut pips); // --- Tiers 4/5 (urdragon): Morophon (coloured)
+    let off = crate::impls::t45_urdragon::morophon_pips(g, p, c, &mut pips); // --- Tiers 4/5 (urdragon): Morophon
     delta += crate::impls::t45_urdragon::eminence(g, p, c) as i64; // --- Tiers 4/5 (urdragon): The Ur-Dragon's eminence
     delta += crate::dsl::cost_delta(g, p, c) as i64; // Medallions, The Fire Crystal, compiled taxes and reductions
     delta += crate::impls::t0_stella::kaza_delta(g, p, c) as i64; // Kaza, Roil Chaser
@@ -1610,46 +1657,55 @@ fn cost_of_pipeline(
         delta += pl.tax_of(c) as i64; // no tax from hand
     }
     // 3. the one floor
-    // (a reduction with nothing left to take covers that much of a cost added later: `Cost::plus`)
-    let mut slack = (-(gn + delta)).max(0);
-    gn = (gn + delta).max(0);
+    // (the sum itself is kept: a reduction with nothing left to take covers that much of a cost added later)
+    let mut raw = gn.saturating_add(delta);
+    gn = raw.max(0);
     // 4. after the floor: Trinisphere's minimum, delve, Phyrexian life, K'rrik, Opposition Agent, hybrid (as before)
+    let mut min = 0;
     if !g.hooks.is_empty() {
         // Trinisphere: the minimum applies to the total cost, every symbol counted (the pips a player may later pay with
         // life are part of it), after every reduction and tax (601.2f)
         let floor = hooks::max_min_cost(g, p, c);
-        let raised = gn.max(floor as i64 - pips.chars().count() as i64);
-        slack += raised - gn;
-        gn = raised;
+        min = to_u32(floor as i64);
+        gn = gn.max(floor as i64 - pips.chars().count() as i64);
     }
     if delve {
-        gn = (gn + cardcode::self_cost(g, p, c) as i64).max(0);
+        // (delve pays the total, the minimum included: what is left of it is the total from here on)
+        raw = gn + cardcode::self_cost(g, p, c) as i64;
+        gn = raw.max(0);
+        min = 0;
     }
+    let symbols = pips.chars().count();
     // Paying life for a coloured pip is decided against the generic cost as it now stands, after every reduction and tax
     // above (a reducer such as Jet Medallion may make the mana enough, so no life is paid) and before Opposition Agent
     phyrexian_split(g, p, to_u32(gn), &mut pips, &d.phyrexian, |gn, pips| {
-        can_pay_spell(g, p, c, &Cost::new(gn, pips.to_string(), 0), false)
+        can_pay_spell(g, p, c, &Cost::new(gn, pips.to_string()), false)
     });
     // K'rrik: 2 life for a {B}. Not for an alternative cost (`cost_of_alt`: flashback, escape, madness): `phyrexian_life` counts
     // K'rrik's life against the card's printed mana-cost pips, so a pip dropped from another cost would be paid for nothing
     if !(free && extra.is_some()) {
         crate::impls::krrik::drop_black(g, p, c, &mut pips, |pips| {
-            can_pay_spell(g, p, c, &Cost::new(to_u32(gn), pips.to_string(), 0), false)
+            can_pay_spell(g, p, c, &Cost::new(to_u32(gn), pips.to_string()), false)
         });
     }
-    if pl.agent_ids.contains(&c) {
-        // Opposition Agent: spend mana as though it were mana of any type (a pip turned into generic keeps the total
-        // the same, so the minimum above is unaffected)
-        let off: String = pips.chars().filter(|&x| !pl.ident.has(x)).collect();
-        if !off.is_empty() {
-            gn += off.chars().count() as i64;
-            pips = pips.chars().filter(|&x| pl.ident.has(x)).collect();
+    let life = (symbols - pips.chars().count()) as u32;
+    let mut any = 0;
+    // "mana of any type" lasts as long as the permission it came with (a card taken, or one playable for a while)
+    let typed = pl.any_type_ids.contains(&c) && (pl.agent_ids.contains(&c) || pl.impulse_long.iter().any(|x| x.0 == c));
+    if typed || pl.agent_ids.contains(&c) {
+        // Opposition Agent and the like: spend mana as though it were mana of any colour (a pip turned into generic
+        // keeps the total the same, so the minimum above is unaffected). A {C} is no colour: only "mana of any type"
+        let off = |x: char| !pl.ident.has(x) && (x != 'C' || typed);
+        any = pips.chars().filter(|&x| off(x)).count() as u32;
+        if any > 0 {
+            gn += any as i64;
+            pips.retain(|x| !off(x));
         }
     }
     if !fixed {
         crate::engine::hybrid::resolve(g, p, c, to_u32(gn), &mut pips); // {G/W}: the other colour when the first can't be paid
     }
-    Cost::new(to_u32(gn), pips, to_u32(slack))
+    Cost::parted(raw, any, pips, min, life, off)
 }
 
 /// The body `cost_of_base` had before the 601.2f restructure, verbatim: every step floored the generic part at 0 before the
@@ -1737,14 +1793,14 @@ fn cost_of_base_legacy(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> 
         if pl.life - paid_life > 10
             && can_pay_life(g, p, paid_life + 2)
             && pips.contains(col)
-            && !can_pay_spell(g, p, c, &Cost::new(to_u32(gn), pips.clone(), 0), false)
+            && !can_pay_spell(g, p, c, &Cost::new(to_u32(gn), pips.clone()), false)
         {
             pips = pips.replacen(col, "", 1);
             paid_life += 2;
         }
     }
     crate::impls::krrik::drop_black(g, p, c, &mut pips, |pips| {
-        can_pay_spell(g, p, c, &Cost::new(to_u32(gn), pips.to_string(), 0), false)
+        can_pay_spell(g, p, c, &Cost::new(to_u32(gn), pips.to_string()), false)
     }); // K'rrik: 2 life for a {B}
     if pl.agent_ids.contains(&c) {
         // Opposition Agent: spend mana as though it were mana of any type (a pip turned into generic keeps the total

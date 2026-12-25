@@ -48,8 +48,10 @@
 
 use super::combos::{Combo, Ready, Step, StepKind, no_keys, no_src};
 use crate::engine::cast::{cast_card, castable, grants_flash};
+use crate::engine::cost::Cost;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell, rituals_in_hand};
+use crate::engine::reserve::{self, Later};
 use crate::engine::tutors::card_worth;
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry};
@@ -1424,6 +1426,15 @@ fn enabler(g: &Game, p: PlayerId) -> Option<CardId> {
         .find_map(|n| hand.iter().copied().find(|&c| &*g.db.get(c).name == *n))
 }
 
+/// cast the next ritual in hand toward spell `c`, its payment leaving what is to come after it (`reserve`); false when
+/// there is none or it was countered
+fn ritual_toward(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost) -> Res<bool> {
+    let rituals = rituals_in_hand(g, p, &[]);
+    let Some(&r) = rituals.first() else { return Ok(false) };
+    let rest = reserve::ritual_rest(g, p, r, &rituals[1..], &[Later::spell(c, cost)]);
+    reserve::keeping(g, p, rest, |g| crate::ai::brain::do_cast(g, p, r, None))
+}
+
 /// can the player pay Doomsday (with the cost of `extra` more, an enabler) now: Some(owed) is what the lands still pay for
 /// it, as {B} pips + 16 x generic (`Env::owed_black`, `owed_generic`): 3 when they pay the {B}{B}{B}, 1 when a Dark Ritual
 /// ({B}: add {B}{B}{B}) makes them, 17 ({1}{B}) when a Cabal Ritual ({1}{B}: add {B}{B}{B}) does
@@ -1772,8 +1783,7 @@ pub fn go_doomsday(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
     }
     while !can_pay_spell(g, p, c, &cost, false) {
-        let Some(&r) = rituals_in_hand(g, p, &[]).first() else { return Ok(true) };
-        if !crate::ai::brain::do_cast(g, p, r, None)? {
+        if !ritual_toward(g, p, c, &cost)? {
             return Ok(true);
         }
     }
@@ -1821,6 +1831,7 @@ static STEPS: [Step; 1] = [Step {
     pay: (0, ""),
     run: play_pile,
     keys: no_keys,
+    bill: crate::impls::combos::no_bill,
 }];
 
 pub static COMBOS: [Combo; 1] = [Combo {
@@ -2269,8 +2280,7 @@ fn novel_go(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     let gifts = named_in_hand(g, p, GIFTS);
     let cost = cost_of(g, p, c);
     while !can_pay_spell(g, p, c, &cost, false) {
-        let Some(&r) = rituals_in_hand(g, p, &[]).first() else { return Ok(true) };
-        if !crate::ai::brain::do_cast(g, p, r, None)? {
+        if !ritual_toward(g, p, c, &cost)? {
             return Ok(true);
         }
     }

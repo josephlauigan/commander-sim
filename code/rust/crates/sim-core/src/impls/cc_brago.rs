@@ -20,9 +20,10 @@ use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::mana::{Source, can_pay_spell, cost_of, mana_units, pay_spell};
 use crate::engine::pool::Kind;
+use crate::engine::reserve::Later;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, Ready, Step, StepKind, draws_freely, no_src};
+use crate::impls::combos::{Combo, Ready, Step, StepKind, draws_freely, no_src, spell_bill};
 use crate::impls::line_check::{self as check};
 use crate::state::{Ctx, Game};
 
@@ -143,6 +144,7 @@ const AGENT_STEP: Step = Step {
     pay: (0, ""),
     run: get_agent,
     keys: crate::impls::combos::no_keys,
+    bill: crate::impls::combos::no_bill,
 };
 
 // ------------------------------------------------------------------ Peregrine Drake + Archaeomancer + Ghostly Flicker
@@ -179,6 +181,7 @@ pub const FLICKER_STEPS: &[Step] = &[
         pay: (0, ""),
         run: flicker_cast,
         keys: crate::impls::combos::no_keys,
+        bill: bill_flicker,
     },
     AGENT_STEP,
     Step {
@@ -188,6 +191,7 @@ pub const FLICKER_STEPS: &[Step] = &[
         pay: (0, ""),
         run: crate::impls::combos::done,
         keys: flicker_keys,
+        bill: crate::impls::combos::no_bill,
     },
 ];
 
@@ -244,6 +248,7 @@ const KITTEN_STEPS: &[Step] = &[
         pay: (0, ""),
         run: kitten_cast,
         keys: crate::impls::combos::no_keys,
+        bill: bill_kitten,
     },
     AGENT_STEP,
     Step {
@@ -253,6 +258,7 @@ const KITTEN_STEPS: &[Step] = &[
         pay: (0, ""),
         run: crate::impls::combos::done,
         keys: kitten_keys,
+        bill: crate::impls::combos::no_bill,
     },
 ];
 
@@ -320,3 +326,12 @@ pub static COMBOS: [Combo; 1] = [Combo {
     steps: KITTEN_STEPS,
     takes: None,
 }];
+
+// what each step's casts will cost (`Step::bill`)
+fn bill_kitten(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, kitten_pick(g, p).map(|x| x.1))
+}
+
+fn bill_flicker(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, held(g, p, FLICKER))
+}

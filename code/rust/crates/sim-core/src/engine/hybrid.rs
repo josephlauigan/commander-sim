@@ -114,7 +114,7 @@ pub fn resolve(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &mut String) {
         }
         tried.push(key);
         let cand: String = if m == 0 { pips.clone() } else { rest.chars().chain(chosen.iter().copied()).collect() };
-        if can_pay_spell(g, p, c, &Cost::new(gn, cand.clone(), 0), false) {
+        if can_pay_spell(g, p, c, &Cost::new(gn, cand.clone()), false) {
             record(g, c, &mut chosen);
             *pips = cand;
             return;

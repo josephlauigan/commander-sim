@@ -56,9 +56,9 @@
 use crate::ai::prereq;
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::cost::Paid;
-use crate::engine::mana::{Source, can_pay_spell, cost_of, mana_units, pay_spell, plan_pay, units_after_cast};
+use crate::engine::mana::{can_pay_spell, cost_of};
 use crate::engine::repl;
+use crate::engine::reserve::{self, Later};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::hand_proper;
 use crate::flow::Res;
@@ -262,91 +262,33 @@ fn jace_plus(g: &mut Game, m: PermId, p: PlayerId) -> Res<bool> {
     Ok(false)
 }
 
-/// the permanents to keep untapped while `first` is paid so that `second` can be paid afterwards (the engine pays the generic
-/// part of a cost with whichever source it ranks first, which can be the only source of the next spell's colour). Empty when
-/// the natural payment leaves `second` payable, None when no reservation does. Only the colour of `second` needs protecting
-/// (generic mana is the same from any source), so only sets of as many sources as it has coloured pips are tried (one source
-/// for Brainstorm and Visions of Beyond: n sets for n sources), and a set is good when `first` can be paid from the rest and
-/// `second` then from the set together with what `first` leaves: the way `cast_spell` pays. Only lands and permanents can be
-/// held back. The cases this does not model (mana restricted to a spell type, a source that makes more than it is asked for,
-/// a per-spell tax that changes the price of `second` once `first` is cast) decline the line: the dry run, which pays for real,
-/// is the authority.
-fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec<PermId>> {
-    let units = mana_units(g, p, false);
-    let g2_cost = cost_of(g, p, second);
-    if units_after_cast(g, p, first, &units)
-        .is_some_and(|left| plan_pay(g, &left, g2_cost.generic(), g2_cost.pips()).is_some())
-    {
-        return Some(vec![]);
-    }
-    let held: Vec<usize> =
-        (0..units.len()).filter(|&i| matches!(units[i].src, Source::Land(_) | Source::Perm(_))).collect();
-    let mut sets: Vec<Vec<usize>> = vec![vec![]]; // lists of places in `held`, increasing
-    for _ in 0..g2_cost.pips().chars().count() {
-        let mut next = vec![];
-        for set in &sets {
-            let from = set.last().map_or(0, |&k| k + 1);
-            next.extend((from..held.len()).map(|k| set.iter().copied().chain([k]).collect::<Vec<usize>>()));
-        }
-        for set in &next {
-            let chosen: Vec<usize> = set.iter().map(|&k| held[k]).collect();
-            let rest: Vec<_> = units.iter().enumerate().filter(|(i, _)| !chosen.contains(i)).map(|(_, u)| *u).collect();
-            let Some(left) = units_after_cast(g, p, first, &rest) else { continue };
-            let mut for_second: Vec<_> = chosen.iter().map(|&i| units[i]).collect();
-            for_second.extend(left);
-            if plan_pay(g, &for_second, g2_cost.generic(), g2_cost.pips()).is_some() {
-                return Some(
-                    chosen
-                        .iter()
-                        .filter_map(|&i| match units[i].src {
-                            Source::Land(m) | Source::Perm(m) => Some(m),
-                            _ => None,
-                        })
-                        .collect(),
-                );
-            }
-        }
-        sets = next;
-    }
-    None
-}
-
-/// pay for and cast a spell of the line from the hand, the permanents in `keep` left untapped for the next one; false if it
-/// cannot be paid or cast now, or was countered
-fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Res<bool> {
+/// pay for and cast a spell of the line from the hand, `rest` left payable after it (`reserve`); false if it cannot be
+/// paid or cast now, or was countered
+fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, rest: &[Later]) -> Res<bool> {
     if !hand_proper(g, p).contains(&c) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
     let cost = cost_of(g, p, c);
-    for &m in keep {
-        g.perm_mut(m).tapped = true; // out of reach of the payment
-    }
-    let paid =
-        if can_pay_spell(g, p, c, &cost, false) { pay_spell(g, p, c, &cost, false).map(Paid::ok) } else { Ok(false) };
-    for &m in keep {
-        g.perm_mut(m).tapped = false;
-    }
-    if !paid? {
+    if !can_pay_spell(g, p, c, &cost, false) || !reserve::pay_part(g, p, &Later::spell(c, &cost), rest)?.ok() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default()).map(crate::engine::cast::CastOutcome::resolved)
+    let r = reserve::keeping(g, p, rest.to_vec(), |g| cast_card(g, p, c, "hand", Ctx::default()))?;
+    Ok(r.resolved())
 }
 
 /// play the line: the exile spell (its effect is the spell's own resolution, `resolve_exile_spell`, also for a copy of it),
 /// then the draw if the library is empty with the outlet still out. True when something happened (the turn's state
 /// changed); the winner is read from the game. Each spell goes through the normal counter window.
 fn run_line(g: &mut Game, p: PlayerId, plan: Plan) -> Res<bool> {
-    let keep = match plan.draw {
-        Draw::Spell(d) => match hold_back(g, p, plan.exiler, d) {
-            Some(keep) => keep,
-            None => return Ok(false), // the mana pays for one of the two spells only
-        },
+    // (the draw spell's mana is left payable; nothing is cast when it pays for one of the two spells only)
+    let rest = match plan.draw {
+        Draw::Spell(d) => vec![Later::spell(d, &cost_of(g, p, d))],
         Draw::Jace(_) => vec![],
     };
     // the intent of the resolution hook, for the cast of the exile spell only (and so for a copy of it and a rebuilt stack
     // made inside it): restored on every way out of the cast
     let prev = g.exile_intent.replace((p, plan.exiler));
-    let cast = cast_spell(g, p, plan.exiler, &keep);
+    let cast = cast_spell(g, p, plan.exiler, &rest);
     g.exile_intent = prev;
     let cast = cast?;
     if !cast && hand_proper(g, p).contains(&plan.exiler) {

@@ -253,6 +253,7 @@ static NIGHTMARE_LOOP_STEPS: [Step; 3] = [
         pay: (0, ""),
         run: nightmare_loop_first,
         keys: no_keys,
+        bill: crate::impls::combos::no_bill,
     },
     Step {
         label: "sacrifice a Spawn to Ashnod's Altar and cast Recurring Nightmare again",
@@ -261,6 +262,7 @@ static NIGHTMARE_LOOP_STEPS: [Step; 3] = [
         pay: (0, ""),
         run: nightmare_loop_recast,
         keys: no_keys,
+        bill: crate::impls::combos::no_bill,
     },
     Step {
         label: "Recurring Nightmare, Pawn of Ulamog, Ashnod's Altar and Priest of Gix stay",
@@ -269,6 +271,7 @@ static NIGHTMARE_LOOP_STEPS: [Step; 3] = [
         pay: (0, ""),
         run: done,
         keys: nightmare_loop_keys,
+        bill: crate::impls::combos::no_bill,
     },
 ];
 

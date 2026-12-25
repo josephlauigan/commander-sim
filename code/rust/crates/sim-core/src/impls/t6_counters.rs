@@ -695,14 +695,15 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     } else {
         return Ok(false);
     };
+    // mana abilities first, then the sacrifice (CR 601.2g, h): the legend may be what pays the {U}
+    if !pay_spell(g, q, c, if sac.is_some() { &cost } else { &extra }, false)?.checked() {
+        return Ok(false);
+    }
     if let Some(m) = sac {
         crate::glog!(g, "    {} sacrifices {} to Louisoix's Sacrifice", pname(g, q), g.perm(m).name);
+        let spent = crate::engine::cast::take_mana_record(g, q);
         die(g, m, "sac")?;
-        if !pay_spell(g, q, c, &cost, false)?.ok() {
-            return Ok(false);
-        }
-    } else if !pay_spell(g, q, c, &extra, false)?.checked() {
-        return Ok(false);
+        crate::engine::cast::put_mana_record(g, spent);
     }
     remove_card(&mut g.player_mut(q).hand, c);
     crate::glog!(g, "    {} casts Louisoix's Sacrifice: {} is countered", pname(g, q), it.name);

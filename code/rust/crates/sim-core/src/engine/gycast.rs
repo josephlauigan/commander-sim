@@ -43,6 +43,7 @@ use crate::engine::life::lose_life;
 use crate::engine::mana::{
     PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_spell, cost_of, cost_of_alt, cost_of_x, pay_spell, phyrexian_life,
 };
+use crate::engine::reserve::{self, Held};
 use crate::engine::values::{card_name, hand_proper};
 use crate::engine::zones::discard_cards;
 use crate::flow::Res;
@@ -333,7 +334,12 @@ pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
     } else {
         vec![]
     };
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    // a card to be discarded is not exiled for mana first
+    let held = Held { cards: discards.clone(), ..Held::default() };
+    let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
+        Ok(affordable(g, p, c, &cost) && pay_spell(g, p, c, &cost, false)?.checked())
+    })?;
+    if !paid {
         return Ok(false);
     }
     let db = g.db.clone();
@@ -609,7 +615,8 @@ pub fn order_batch(g: &mut Game, p: PlayerId, batch: &[CardId]) -> Res {
         let mut rest: Vec<CardId> = tail.iter().rev().copied().collect();
         while rest.len() > 1 {
             let labels: Vec<String> = rest.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-            let prompt = format!("Bösium Strip: which card goes on top of your graveyard ({} left to place)?", rest.len());
+            let prompt =
+                format!("Bösium Strip: which card goes on top of your graveyard ({} left to place)?", rest.len());
             let j = crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)?;
             top_first.push(rest.remove(j));
         }

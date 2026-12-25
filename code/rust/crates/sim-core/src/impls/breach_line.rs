@@ -14,6 +14,7 @@ use crate::engine::life::check_state;
 use crate::engine::mana::{Source, mana_units, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
+use crate::engine::reserve::{self, Later};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, has};
 use crate::engine::zones::{Zone, discard_cards, leave, min_by, to_zone_card};
@@ -404,8 +405,14 @@ fn pay_line_pieces(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, col: &str)
     } else if col == "R" && fr > 0 {
         g.player_mut(p).mana.take_kind(Kind::R, 1); // red ritual mana
         (g.mana_spent, g.mana_colored) = (g.mana_spent + 1, true);
-    } else if !pay_spell(g, p, c, &cost.left(0, col.to_string()), false)?.ok() {
-        return Ok(false);
+    } else {
+        // the generic the ritual mana will not cover keeps its sources
+        let short = gn.saturating_sub(fb + fr + fa);
+        let rest = if short > 0 { vec![Later::ability(short, "")] } else { vec![] };
+        let pip = cost.left(0, col.to_string());
+        if !reserve::keeping(g, p, rest, |g| pay_spell(g, p, c, &pip, false))?.ok() {
+            return Ok(false);
+        }
     }
     // generic from ritual mana, black first (red also pays Grapeshot, Breach and the red rituals)
     let mut k = 0;

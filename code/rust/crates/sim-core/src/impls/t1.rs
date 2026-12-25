@@ -6,6 +6,7 @@ use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
+use crate::engine::reserve::{self, Later};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{commander_out, epow, etgh, has_type, once_per_turn, pval, subtypes, threat, untargetable};
@@ -1148,7 +1149,9 @@ fn ward_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !controls(g, p, src) || !can_pay(g, p, 0, "WW", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "W", false)?.checked() {
+    // the {W} to cast it again is left (`reserve`)
+    let again = g.perm(src).cd.map(|c| Later::spell(c, &crate::engine::mana::named_cost(g, p, c, 0, "W")));
+    if !reserve::keeping(g, p, again.into_iter().collect(), |g| pay(g, p, 0, "W", false))?.checked() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(src), "return to hand", None, None)? || !controls(g, p, src) {

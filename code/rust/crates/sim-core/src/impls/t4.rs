@@ -1828,7 +1828,15 @@ fn heliod_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !pay(g, p, 1, "W", false)?.checked() {
+    // (the answer the AI holds mana up for keeps its sources, `heliod_options`)
+    let rest = match crate::ai::brain::hold_value(g, p, &crate::ai::brain::Situation::new(g, p)) {
+        (Some(h), v) if v > 0.0 => {
+            let (generic, pips) = crate::engine::mana::seq_cost(g, p, &[h]);
+            vec![crate::engine::reserve::Later::Cost { card: Some(h), generic, pips, convoke: false }]
+        }
+        _ => vec![],
+    };
+    if !crate::engine::reserve::keeping(g, p, rest, |g| pay(g, p, 1, "W", false))?.checked() {
         return Ok(false);
     }
     if ability_window(g, p, Some(src), "lifelink", None, None)? && heliod_grant_legal(g, p, src, t) {

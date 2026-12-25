@@ -54,8 +54,15 @@ fn ready_now(_g: &Game, _p: PlayerId) -> combos::Ready {
 }
 
 fn synthetic(kind: StepKind, keys: fn(&Game, PlayerId) -> Vec<PermId>) -> Combo {
-    let st: &'static [Step] =
-        Box::leak(Box::new([Step { label: "the step", kind, src: no_src, pay: (0, ""), run: yes, keys }]));
+    let st: &'static [Step] = Box::leak(Box::new([Step {
+        label: "the step",
+        kind,
+        src: no_src,
+        pay: (0, ""),
+        run: yes,
+        keys,
+        bill: sim_core::impls::combos::no_bill,
+    }]));
     Combo {
         name: "synthetic",
         groups: &[],

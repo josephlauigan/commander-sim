@@ -40,7 +40,7 @@
 //! choice about the newest Garths is `human::urdragon::garth_spare`), Garth Lotus mana
 //! paying for the first Twinflame (the mana must be open), the Regrowth copy's cast triggers.
 
-use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
+use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src, spell_bill};
 use super::line_check::{self as check, Takes};
 use super::t6_combos_godo::{affordable, bf, bf_last, cname, cost, in_hand, in_lib, live, nm, no, ok_ready};
 use crate::cards::Colors;
@@ -49,6 +49,7 @@ use crate::engine::life::check_state;
 use crate::engine::mana::cost_of;
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::repl;
+use crate::engine::reserve::Later;
 use crate::engine::zones::{TOKEN_CAP, Tokens, enter_token_copy_with, make_tokens};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -451,7 +452,7 @@ pub fn dragon_flood_n(g: &mut Game, p: PlayerId, n: u32) -> Res {
 
 // ------------------------------------------------------------------ the step tables
 const fn step(label: &'static str, kind: StepKind, run: fn(&mut Game, PlayerId) -> Res<bool>) -> Step {
-    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys }
+    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys, bill: crate::impls::combos::no_bill }
 }
 
 const fn trigger(
@@ -460,15 +461,23 @@ const fn trigger(
     src: fn(&Game, PlayerId) -> Option<PermId>,
     run: fn(&mut Game, PlayerId) -> Res<bool>,
 ) -> Step {
-    Step { label, kind, src, pay: (0, ""), run, keys: no_keys }
+    Step { label, kind, src, pay: (0, ""), run, keys: no_keys, bill: crate::impls::combos::no_bill }
 }
 
 const fn held(label: &'static str, keys: fn(&Game, PlayerId) -> Vec<PermId>) -> Step {
-    Step { label, kind: StepKind::Permanent, src: no_src, pay: (0, ""), run: done, keys }
+    Step {
+        label,
+        kind: StepKind::Permanent,
+        src: no_src,
+        pay: (0, ""),
+        run: done,
+        keys,
+        bill: crate::impls::combos::no_bill,
+    }
 }
 
 const MIRROR_STEPS: [Step; 3] = [
-    step("cast Astral Dragon", StepKind::Spell, cast_astral),
+    step("cast Astral Dragon", StepKind::Spell, cast_astral).billed(bill_astral),
     trigger(
         "Project Image: two Cursed Mirror tokens, each entering as another Astral Dragon",
         StepKind::Trigger,
@@ -479,7 +488,7 @@ const MIRROR_STEPS: [Step; 3] = [
 ];
 
 const MIIRYM_STEPS: [Step; 4] = [
-    step("cast Astral Dragon", StepKind::Spell, cast_astral),
+    step("cast Astral Dragon", StepKind::Spell, cast_astral).billed(bill_astral),
     step("Miirym's trigger: a token copy of Astral Dragon", StepKind::Engine, miirym_copied),
     trigger(
         "Project Image: token copies of Doubling Season, which double the next batch",
@@ -491,14 +500,14 @@ const MIIRYM_STEPS: [Step; 4] = [
 ];
 
 const GARTH_STEPS: [Step; 4] = [
-    step("cast Twinflame on Spark Double's Garth", StepKind::Spell, cast_twinflame),
+    step("cast Twinflame on Spark Double's Garth", StepKind::Spell, cast_twinflame).billed(bill_twinflame),
     trigger(
         "a hasty token Garth taps and chooses Regrowth",
         StepKind::Ability,
         token_garth_src,
         garth_chooses_regrowth,
     ),
-    step("cast the copy of Regrowth: Twinflame returns", StepKind::Spell, cast_regrowth_copy),
+    step("cast the copy of Regrowth: Twinflame returns", StepKind::Spell, cast_regrowth_copy).billed(bill_regrowth),
     held("the Garths and Doubling Season stay: Black Lotus, Braingeyser and Twinflame again", garth_keys),
 ];
 
@@ -535,3 +544,16 @@ pub static COMBOS: [Combo; 3] = [
         takes: Some(swarm_takes),
     },
 ];
+
+// what each step's casts will cost (`Step::bill`)
+fn bill_astral(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, ASTRAL).filter(|_| bf(g, p, ASTRAL).is_none()))
+}
+
+fn bill_twinflame(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, TWINFLAME))
+}
+
+fn bill_regrowth(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, g.db.id(REGROWTH))
+}

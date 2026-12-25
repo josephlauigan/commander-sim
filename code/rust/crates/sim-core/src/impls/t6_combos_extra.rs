@@ -15,7 +15,7 @@
 //!   a token copy spell), and Basalt Monolith with a copied opposing Kinnan.
 
 use super::combos::{
-    self, Combo, QUIET, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, stopped_once_out,
+    self, Combo, QUIET, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, spell_bill, stopped_once_out,
 };
 use super::line_check::{self as check, Takes, TakesFn};
 use super::t6_combos_godo as gd;
@@ -25,6 +25,7 @@ use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::pool::Kind;
+use crate::engine::reserve::Later;
 use crate::engine::zones::die;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -112,7 +113,7 @@ fn cast_unless_out(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
 }
 
 const fn step(label: &'static str, kind: StepKind, run: fn(&mut Game, PlayerId) -> Res<bool>) -> Step {
-    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys }
+    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys, bill: crate::impls::combos::no_bill }
 }
 
 const fn trig(
@@ -121,11 +122,19 @@ const fn trig(
     src: fn(&Game, PlayerId) -> Option<PermId>,
     run: fn(&mut Game, PlayerId) -> Res<bool>,
 ) -> Step {
-    Step { label, kind, src, pay: (0, ""), run, keys: no_keys }
+    Step { label, kind, src, pay: (0, ""), run, keys: no_keys, bill: crate::impls::combos::no_bill }
 }
 
 const fn held(label: &'static str, keys: fn(&Game, PlayerId) -> Vec<PermId>) -> Step {
-    Step { label, kind: StepKind::Permanent, src: no_src, pay: (0, ""), run: done, keys }
+    Step {
+        label,
+        kind: StepKind::Permanent,
+        src: no_src,
+        pay: (0, ""),
+        run: done,
+        keys,
+        bill: crate::impls::combos::no_bill,
+    }
 }
 
 const fn combo(
@@ -185,7 +194,7 @@ fn oracle_second(g: &mut Game, p: PlayerId) -> Res<bool> {
 }
 
 pub const ORACLE_STEPS: [Step; 3] = [
-    step("cast the first spell of the Oracle line", StepKind::Spell, oracle_first),
+    step("cast the first spell of the Oracle line", StepKind::Spell, oracle_first).billed(bill_oracle),
     step("cast the second spell of the Oracle line", StepKind::Spell, oracle_second),
     trig("Thassa's Oracle's trigger: X is at least the library size", StepKind::Trigger, oracle_src, done),
 ];
@@ -314,7 +323,7 @@ fn thrasios_finale(g: &mut Game, p: PlayerId) -> Res<bool> {
 
 const THRASIOS_STEPS: [Step; 4] = [
     held("Kinnan, Basalt Monolith and Thrasios stay in play", thrasios_keys),
-    step("start Basalt Monolith", StepKind::Engine, basalt_start),
+    step("start Basalt Monolith", StepKind::Engine, basalt_start).billed(bill_basalt),
     trig("Thrasios: {4}, scry and reveal, again and again (draw the deck)", StepKind::Ability, thrasios_src, done),
     step("cast Finale of Devastation", StepKind::Spell, thrasios_finale),
 ];
@@ -617,9 +626,9 @@ fn table_finish(g: &mut Game, p: PlayerId) -> Res {
 }
 
 const BREACH_OPEN: [Step; 5] = [
-    step("cast Underworld Breach", StepKind::Spell, cast_breach),
+    step("cast Underworld Breach", StepKind::Spell, cast_breach).billed(bill_breach),
     held("Underworld Breach stays in play (enchantment removal before the first escape)", breach_keys),
-    step("cast Lion's Eye Diamond", StepKind::Spell, cast_led),
+    step("cast Lion's Eye Diamond", StepKind::Spell, cast_led).billed(bill_led),
     step("crack Lion's Eye Diamond, escape Brain Freeze on yourself", StepKind::Spell, first_freeze),
     step(
         "Lion's Eye Diamond and Brain Freeze escape again until the library is empty",
@@ -760,7 +769,7 @@ fn found_a_line(g: &mut Game, p: PlayerId) -> Res<bool> {
 }
 
 const AD_STEPS: [Step; 2] = [
-    step("cast Ad Nauseam", StepKind::Spell, cast_ad),
+    step("cast Ad Nauseam", StepKind::Spell, cast_ad).billed(bill_ad),
     step("play the line the cards drawn made ready", StepKind::Engine, found_a_line),
 ];
 
@@ -880,9 +889,10 @@ fn cast_loop_rock(g: &mut Game, p: PlayerId) -> Res<bool> {
 }
 
 const HORROR_STEPS: [Step; 5] = [
-    step("cast Hullbreaker Horror (flash, can't be countered)", StepKind::Spell, horror_in),
+    step("cast Hullbreaker Horror (flash, can't be countered)", StepKind::Spell, horror_in).billed(bill_horror),
     held("Kinnan and Hullbreaker Horror stay in play", horror_keys),
-    step("cast the first rock (a counter on any loop spell ends the loop)", StepKind::Spell, cast_loop_rock),
+    step("cast the first rock (a counter on any loop spell ends the loop)", StepKind::Spell, cast_loop_rock)
+        .billed(bill_rock),
     trig(
         "Hullbreaker Horror's trigger returns the other rock to its owner's hand",
         StepKind::Trigger,
@@ -944,7 +954,7 @@ fn welder_swap(g: &mut Game, p: PlayerId) -> Res<bool> {
 }
 
 const WELDER_STEPS: [Step; 7] = [
-    step("cast Goblin Engineer", StepKind::Spell, cast_engineer),
+    step("cast Goblin Engineer", StepKind::Spell, cast_engineer).billed(bill_engineer),
     step("Goblin Engineer's enter trigger puts Helm of the Host into the graveyard", StepKind::Engine, helm_in_gy),
     gd::S_CAST,
     gd::S_FETCH_HAMMER,
@@ -1037,10 +1047,12 @@ const S_EQUIP_LOOP: Step = Step {
     pay: (0, ""),
     run: gd::equip_helm,
     keys: no_keys,
+    bill: crate::impls::combos::no_bill,
 };
 
 const BASALT_KINNAN_STEPS: [Step; 8] = [
-    step("a copy of the opposing Kinnan (Heat Shimmer / Cursed Mirror)", StepKind::Spell, copy_kinnan),
+    step("a copy of the opposing Kinnan (Heat Shimmer / Cursed Mirror)", StepKind::Spell, copy_kinnan)
+        .billed(bill_shimmer),
     held("the Kinnan copy and Basalt Monolith stay in play", copied_kinnan_keys),
     step("the loop makes unlimited colourless mana", StepKind::Engine, infinite_colourless),
     gd::S_CAST,
@@ -1141,3 +1153,48 @@ pub static COMBOS: [Combo; 11] = [
 const REBUILD_MIRROR: [Step; 5] = [gd::S_MIRROR, gd::S_MIRROR_TRIGGER, gd::S_WORN, gd::S_COMBAT, gd::S_LOOP];
 const REBUILD_JAXIS: [Step; 5] = [gd::S_JAXIS_IN, gd::S_JAXIS_COPY, gd::S_WORN, gd::S_COMBAT, gd::S_LOOP];
 const REBUILD_SPELL: [Step; 4] = [gd::S_COPY_SPELL, gd::S_WORN, gd::S_COMBAT, gd::S_LOOP];
+
+// what each step's casts will cost (`Step::bill`)
+fn bill_oracle(g: &Game, p: PlayerId) -> Vec<Later> {
+    let oracle = spell_bill(g, p, in_hand(g, p, ORACLE).filter(|_| bf(g, p, ORACLE).is_none()));
+    let exiler = spell_bill(g, p, in_hand(g, p, CONSULT).or_else(|| in_hand(g, p, PACT)));
+    let (a, b) = if check::instant_speed_ok(g, p) { (oracle, exiler) } else { (exiler, oracle) };
+    a.into_iter().chain(b).collect()
+}
+
+fn bill_basalt(g: &Game, p: PlayerId) -> Vec<Later> {
+    bf(g, p, BASALT).map(|b| Later::ability(if g.perm(b).tapped { 3 } else { 0 }, "GG")).into_iter().collect()
+}
+
+/// a permanent a step casts unless it is out already
+fn bill_out(g: &Game, p: PlayerId, name: &str) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, name).filter(|_| bf(g, p, name).is_none()))
+}
+
+fn bill_breach(g: &Game, p: PlayerId) -> Vec<Later> {
+    bill_out(g, p, BREACH)
+}
+
+fn bill_led(g: &Game, p: PlayerId) -> Vec<Later> {
+    bill_out(g, p, LED)
+}
+
+fn bill_ad(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, AD))
+}
+
+fn bill_horror(g: &Game, p: PlayerId) -> Vec<Later> {
+    bill_out(g, p, HORROR)
+}
+
+fn bill_rock(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, rock_pair(g, p).map(|x| x.1))
+}
+
+fn bill_engineer(g: &Game, p: PlayerId) -> Vec<Later> {
+    bill_out(g, p, ENGINEER)
+}
+
+fn bill_shimmer(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, SHIMMER).or_else(|| in_hand(g, p, gd::MIRROR)))
+}

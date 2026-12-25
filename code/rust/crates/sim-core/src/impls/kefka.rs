@@ -24,6 +24,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell, phy
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
+use crate::engine::reserve::{self, Held};
 use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{etgh, pval, untargetable};
@@ -547,7 +548,13 @@ fn grab_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let hand: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
     let nonland = !g.db.get(d).land;
-    if !crate::engine::mana::pay_cast(g, p, c, 1, "R")?.checked() {
+    // the card discarded is not exiled for mana first
+    let held = Held { cards: vec![d], ..Held::default() };
+    let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
+        Ok(crate::engine::mana::can_pay_cast(g, p, c, 1, "R")
+            && crate::engine::mana::pay_cast(g, p, c, 1, "R")?.checked())
+    })?;
+    if !paid {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
@@ -605,7 +612,12 @@ fn twinned_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
         d
     };
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    // the card discarded is not exiled for mana first
+    let held = Held { cards: vec![d], ..Held::default() };
+    let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
+        Ok(can_pay_spell(g, p, c, &cost, false) && pay_spell(g, p, c, &cost, false)?.checked())
+    })?;
+    if !paid {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
@@ -889,7 +901,13 @@ fn embrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let hand = g.player(p).hand.clone();
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
-    if !crate::engine::mana::pay_cast(g, p, c, 1, "BB")?.checked() {
+    // the card discarded is not exiled for mana first
+    let held = Held { cards: vec![d], ..Held::default() };
+    let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
+        Ok(crate::engine::mana::can_pay_cast(g, p, c, 1, "BB")
+            && crate::engine::mana::pay_cast(g, p, c, 1, "BB")?.checked())
+    })?;
+    if !paid {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
