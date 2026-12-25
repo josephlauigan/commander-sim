@@ -330,13 +330,20 @@ fn deadly_dispute_cant_spend_the_treasure_it_sacrifices() {
     let c = hand(&mut g, P0, &["Deadly Dispute"])[0];
     lands(&mut g, P0, "Swamp", 1, false);
     g.player_mut(P0).treasures = 1;
-    let s = brain::Situation::new(&g, P0);
-    let a = pool::spell_options(&g, P0, &s, Some(false)).into_iter().find(|o| o.label == "Deadly Dispute").unwrap();
+    let dispute = |g: &Game| {
+        let s = brain::Situation::new(g, P0);
+        pool::spell_options(g, P0, &s, Some(false)).into_iter().find(|o| o.label == "Deadly Dispute")
+    };
+    assert!(dispute(&g).is_none(), "not offered: paying would leave nothing to sacrifice");
+    // the action of a board that can pay it, run on the board that can't: the cast refuses too
+    let spare = lands(&mut g, P0, "Swamp", 1, false)[0];
+    let a = dispute(&g).unwrap();
+    g.perm_mut(spare).tapped = true;
     assert!(!sim_core::ai::act::perform(&mut g, P0, &a.act.unwrap()).unwrap());
     assert_eq!(g.player(P0).treasures, 1);
     assert!(g.player(P0).hand.contains(&c));
-    // with a second Swamp it's cast, sacrificing the Treasure
-    lands(&mut g, P0, "Swamp", 1, false);
+    // with the second Swamp untapped it's cast, sacrificing the Treasure
+    g.perm_mut(spare).tapped = false;
     let s = brain::Situation::new(&g, P0);
     let a = pool::spell_options(&g, P0, &s, Some(false)).into_iter().find(|o| o.label == "Deadly Dispute").unwrap();
     assert!(sim_core::ai::act::perform(&mut g, P0, &a.act.unwrap()).unwrap());

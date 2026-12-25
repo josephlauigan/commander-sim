@@ -796,12 +796,11 @@ fn the_ais_batterskull_returns_for_one_with_the_aura_and_the_threshold_moves_wit
 
 #[test]
 fn the_ais_unstable_obelisk_costs_five_with_the_aura() {
-    // BUG-REPRODUCING: {7} on the parent. (The Obelisk's own {T}: add {C} counts toward the cost in the offer and in the
-    // payment, as it always did: n lands pay for a cost of n + 1, so the lands tapped are one fewer than the cost)
+    // BUG-REPRODUCING: {7} on the parent. ({T} is part of the cost, so the Obelisk's own {T}: add {C} pays none of it,
+    // CR 602.2b and 601.2g-h: the lands tapped are the whole cost)
     for (aura, cost) in [(true, 5), (false, 7)] {
-        agree_from(
-            cost - 1,
-            cost - 1,
+        agree(
+            cost,
             8,
             |n| {
                 let mut g = table_of(KARN);
