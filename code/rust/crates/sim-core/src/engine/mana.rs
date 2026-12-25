@@ -926,6 +926,38 @@ pub fn can_pay_tapping(g: &Game, p: PlayerId, perms: &[PermId], generic: u32, pi
     plan_pay(g, &u, generic, pips).is_some()
 }
 
+/// could p pay for spell `c` and still have the permanent `fodder`, or a Treasure, to sacrifice for it? What makes
+/// mana by being sacrificed is gone once it has paid; what only taps may pay and then be sacrificed (CR 601.2g-h)
+pub(crate) fn can_pay_leaving(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    cost: &Cost,
+    fodder: crate::engine::cast::Fodder,
+) -> bool {
+    use crate::engine::cast::Fodder;
+    let mut u = units_for(g, p, Some(c), false);
+    match fodder {
+        Fodder::Perm(x) => u.retain(|w| match w.src {
+            Source::Scion(m) | Source::SacLand(m) => m != x,
+            Source::Priest(_, a) => !matches!(a, crate::impls::mikaeus_cards::Sac::Perm(m) if m == x),
+            _ => true,
+        }),
+        Fodder::Treasure => {
+            if g.player(p).treasures == 0 {
+                return false;
+            }
+            // (a tapped Treasure is no mana and is as good to sacrifice)
+            if g.player(p).tapped_treasures == 0
+                && let Some(i) = u.iter().position(|w| w.src == Source::Treasure)
+            {
+                u.remove(i);
+            }
+        }
+    }
+    plan_pay(g, &u, cost.generic(), cost.pips()).is_some()
+}
+
 /// Affordability for a spell, including sources restricted to casting it and the colours its mana hooks give for it.
 pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> bool {
     let (generic, pips) = (cost.generic(), cost.pips());

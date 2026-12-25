@@ -949,11 +949,7 @@ pub fn spell_options(g: &Game, p: PlayerId, s: &Situation, post: Option<bool>) -
             });
         }
         if fill == Some("dispute") && payable() {
-            let ok = match sac_fodder(g, p, "artifact or creature", None) {
-                None => false,
-                Some(crate::engine::cast::Fodder::Treasure) => true,
-                Some(crate::engine::cast::Fodder::Perm(m)) => pval(g, m) < 3.0,
-            };
+            let ok = dispute_fodder(g, p, c).is_some();
             if ok {
                 o.push(Opt {
                     utility: 3.5,
@@ -1074,38 +1070,53 @@ fn plain_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 /// Deadly Dispute: sacrifice an artifact or creature (a Treasure first), then cast it
+/// what Deadly Dispute sacrifices: the cheapest Treasure, artifact or creature, or the cheapest one that the mana
+/// does not need (`mana::can_pay_leaving`). A permanent has to be worth little; None: the card isn't offered
+fn dispute_fodder(g: &Game, p: PlayerId, c: CardId) -> Option<crate::engine::cast::Fodder> {
+    use crate::engine::cast::Fodder;
+    let cost = cost_of(g, p, c);
+    let leaves = |f: Fodder| crate::engine::mana::can_pay_leaving(g, p, c, &cost, f);
+    let first = sac_fodder(g, p, "artifact or creature", None)?;
+    let fits = |f: Fodder| matches!(f, Fodder::Treasure) || matches!(f, Fodder::Perm(m) if pval(g, m) < 3.0);
+    if !fits(first) {
+        return None;
+    }
+    if leaves(first) {
+        return Some(first);
+    }
+    // the others in the order `sac_fodder` prefers them: a permanent worth next to nothing, a Treasure, the rest
+    let others = crate::ai::values::read_as(g, p, || {
+        let worth = |m: PermId| crate::engine::zones::sac_worth(g, m);
+        let mut ms = crate::engine::cast::sac_candidates(g, p, "artifact or creature", None);
+        ms.sort_by(|&a, &b| worth(a).total_cmp(&worth(b)));
+        let at = ms.iter().position(|&m| worth(m) > 0.6).unwrap_or(ms.len());
+        let mut fs: Vec<Fodder> = ms.into_iter().map(Fodder::Perm).collect();
+        if g.player(p).treasures > 0 {
+            fs.insert(at, Fodder::Treasure);
+        }
+        fs
+    });
+    others.into_iter().find(|&f| fits(f) && leaves(f))
+}
+
 fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::cast::Fodder;
     let c = card_arg(arg);
     let cost = cost_of(g, p, c);
-    let mut fod = sac_fodder(g, p, "artifact or creature", None);
+    let fod = dispute_fodder(g, p, c);
     if !g.player(p).hand.contains(&c) || fod.is_none() {
         return Ok(false);
     }
     // the sacrificed Treasure can't also pay for the spell (Python pays first and can sacrifice a Treasure it spent,
     // leaving -1 Treasures; a u32 here would wrap to four billion)
-    let mut tre = fod == Some(Fodder::Treasure);
+    let tre = fod == Some(Fodder::Treasure);
     let saved = g.player(p).tapped_treasures;
     if tre {
         g.player_mut(p).sac_treasure();
     }
-    // the permanent sacrificed is not used up by paying (`reserve::hold_for`): another one, if the mana needs this one
-    let keeps = |g: &mut Game, f: Option<Fodder>| {
-        reserve::hold_for(g, p, c, &cost, false, |g| Ok(!matches!(f, Some(Fodder::Perm(m)) if !g.perm(m).on_bf)))
-    };
-    let mut held = keeps(g, fod)?;
-    if held.is_none()
-        && let Some(Fodder::Perm(m)) = fod
-    {
-        fod = sac_fodder(g, p, "artifact or creature", Some(m));
-        if fod == Some(Fodder::Treasure) {
-            tre = true;
-            g.player_mut(p).sac_treasure();
-        }
-        if fod.is_some() {
-            held = keeps(g, fod)?;
-        }
-    }
+    // the permanent sacrificed is not used up by paying (`reserve::hold_for`)
+    let held =
+        reserve::hold_for(g, p, c, &cost, false, |g| Ok(!matches!(fod, Some(Fodder::Perm(m)) if !g.perm(m).on_bf)))?;
     let paid = match held {
         Some(h) => reserve::holding(g, p, h, |g| pay_spell(g, p, c, &cost, false))?.ok(),
         None => false,

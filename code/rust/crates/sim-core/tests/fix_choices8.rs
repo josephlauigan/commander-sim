@@ -735,3 +735,24 @@ fn an_ability_is_not_offered_when_only_its_own_source_pays() {
     lands(&mut g, P, "Forest", 1, false);
     assert!(offered(&mut g), "the Forest pays, and the Speaker taps");
 }
+
+/// with a Scion and a Treasure as the only mana neither can be the sacrifice: a third creature is, and without one the
+/// card isn't offered
+#[test]
+fn deadly_dispute_is_offered_only_with_a_sacrifice_the_mana_leaves() {
+    let mut g = game_of(&[SISAY, KRAUM, KRENKO], 1);
+    let c = hand(&mut g, P, &["Deadly Dispute"])[0];
+    let s = scion(&mut g, P);
+    g.player_mut(P).treasures = 1;
+    let offer = |g: &Game| {
+        let sit = sim_core::ai::brain::Situation::new(g, P);
+        sim_core::ai::pool::spell_options(g, P, &sit, Some(false)).into_iter().find(|o| o.label == "Deadly Dispute")
+    };
+    assert!(offer(&g).is_none(), "the mana takes both");
+    let elf = ready_perm(&mut g, P, "Llanowar Elves");
+    g.perm_mut(elf).tapped = true;
+    let o = offer(&g).expect("offered");
+    assert!(sim_core::ai::act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap());
+    assert!(!g.player(P).hand.contains(&c) && !g.perm(elf).on_bf && !g.perm(s).on_bf);
+    assert_eq!(g.player(P).treasures, 1, "the old one paid; Dispute made one");
+}

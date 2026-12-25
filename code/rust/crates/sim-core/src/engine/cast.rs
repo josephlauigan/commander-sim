@@ -31,7 +31,8 @@ pub enum Fodder {
     Treasure,
 }
 
-pub fn sac_fodder(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) -> Option<Fodder> {
+/// p's permanents that fit "sacrifice a `what`", in play order
+pub(crate) fn sac_candidates(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) -> Vec<PermId> {
     let art = what.contains("artifact") || what == "permanent";
     let cre = what.contains("creature") || what == "permanent";
     let mut cands: Vec<PermId> = g
@@ -53,6 +54,12 @@ pub fn sac_fodder(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) ->
     if what.contains("green") {
         cands.retain(|&m| colors_of(g, m).has('G'));
     }
+    cands
+}
+
+pub fn sac_fodder(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) -> Option<Fodder> {
+    let art = what.contains("artifact") || what == "permanent";
+    let cands = sac_candidates(g, p, what, exclude);
     // --- phase4-values: by the sacrificing player's reading
     let best = crate::ai::values::read_as(g, p, || min_by(&cands, |m| sac_worth(g, m)));
     let worth = |b: PermId| crate::ai::values::read_as(g, p, || sac_worth(g, b));
