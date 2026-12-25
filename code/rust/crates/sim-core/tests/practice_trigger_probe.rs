@@ -560,13 +560,12 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
         lands(&mut g, P0, put, 1, false)[0]
     } else if put == "Walking Ballista" {
         // cast with X = 6: it enters with three counters (a card put onto the battlefield enters with none and dies)
-        g.last_x = 6;
         let c = take(&mut g, P0, put);
         sim_core::engine::zones::enter(
             &mut g,
             P0,
             c,
-            sim_core::engine::zones::Enter { sick: false, was_cast: true, ..Default::default() },
+            sim_core::engine::zones::Enter { sick: false, was_cast: true, x: 3, ..Default::default() },
         )
         .unwrap()
     } else if put == "Guiding Hydra" {

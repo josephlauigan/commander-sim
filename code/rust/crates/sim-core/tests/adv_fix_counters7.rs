@@ -713,7 +713,6 @@ fn an_ais_jin_gitaxias_copies_x() {
     let mut g = game();
     perm(&mut g, P1, "Jin-Gitaxias, Progress Tyrant");
     let c = hand(&mut g, P1, &["Walking Ballista"])[0];
-    g.last_x = 6; // the mana paid for {X}{X}, which the Ballista reads
     cast::cast_card(&mut g, P1, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
     stack::settle_stack(&mut g).unwrap();
     let v: Vec<i32> = perms_named(&g, P1, "Walking Ballista").iter().map(|&m| g.perm(m).plus).collect();

@@ -257,12 +257,11 @@ fn heliods_counter_goes_on_a_ballista_before_other_creatures() {
     perm(&mut g, P0, HELIOD);
     perm(&mut g, P0, "Grave Titan");
     let c = take(&mut g, P0, "Walking Ballista");
-    g.last_x = 2;
     let b = sim_core::engine::zones::enter(
         &mut g,
         P0,
         c,
-        sim_core::engine::zones::Enter { was_cast: true, sick: false, ..Default::default() },
+        sim_core::engine::zones::Enter { was_cast: true, sick: false, x: 1, ..Default::default() },
     )
     .unwrap();
     let before = counters(&g, b);
@@ -383,8 +382,7 @@ fn body(g: &mut Game, p: PlayerId, power: i32, toughness: i32) -> PermId {
 /// a Walking Ballista with `n` +1/+1 counters, not summoning sick
 fn ballista(g: &mut Game, n: i32) -> PermId {
     let c = take(g, P0, "Walking Ballista");
-    g.last_x = 2 * n;
-    let b = zones::enter(g, P0, c, zones::Enter { was_cast: true, sick: false, ..Default::default() }).unwrap();
+    let b = zones::enter(g, P0, c, zones::Enter { was_cast: true, sick: false, x: n, ..Default::default() }).unwrap();
     assert_eq!(g.perm(b).plus, n);
     b
 }

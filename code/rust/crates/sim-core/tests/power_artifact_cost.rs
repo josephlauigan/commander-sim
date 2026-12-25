@@ -101,9 +101,8 @@ fn aura_on(g: &mut Game, p: PlayerId, host: PermId) -> PermId {
 }
 
 fn ballista(g: &mut Game, p: PlayerId, x: i32) -> PermId {
-    g.last_x = x;
     let c = take(g, p, "Walking Ballista");
-    let how = zones::Enter { sick: false, was_cast: true, ..Default::default() };
+    let how = zones::Enter { sick: false, was_cast: true, x: x / 2, ..Default::default() };
     let b = zones::enter(g, p, c, how).unwrap();
     assert!(g.perm(b).on_bf, "the Ballista entered with counters");
     b

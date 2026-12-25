@@ -51,8 +51,7 @@ fn run(g: &mut Game, effect: &str, x: i32) {
     let i = g.player(P0).hand.iter().position(|&v| v == c).expect("effect in hand");
     g.player_mut(P0).hand.remove(i);
     if effect == WAY || effect == HYDRA {
-        g.last_x = x;
-        zones::enter(g, P0, c, zones::Enter { was_cast: true, ..Default::default() }).unwrap();
+        zones::enter(g, P0, c, zones::Enter { was_cast: true, x: x, ..Default::default() }).unwrap();
     } else {
         cast::resolve(g, P0, c, &Ctx::default(), "hand").unwrap();
     }

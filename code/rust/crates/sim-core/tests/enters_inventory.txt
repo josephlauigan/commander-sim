@@ -491,7 +491,6 @@ Verdant Sun's Avatar | TokensEnter | T |  | enter_queues: runs once; queues each
 Vibrance | Etb | T
 Void Winnower | Etb | S
 Volatile Stormdrake | Etb | T
-Walking Ballista | Etb | S
 Weftstalker Ardent | Etb | T
 Weftstalker Ardent | TokenCreated | T
 Welcoming Vampire | Etb | T

@@ -345,7 +345,6 @@ fn a_copy_of_an_x_creature_spell_has_its_x_and_leaves_the_originals() {
         perm(&mut g, P1, "Jin-Gitaxias, Progress Tyrant");
         g.player_mut(P1).library.clear();
         let c = hand(&mut g, P1, &[name])[0];
-        g.last_x = if name == "Walking Ballista" { 6 } else { 3 };
         let ctx = Ctx { x: 3, ..Ctx::default() };
         if name == "Genesis Hydra" {
             cast::copy_spell(&mut g, P1, c, Some(&ctx), false).unwrap(); // (no artifact, so Jin-Gitaxias does not)

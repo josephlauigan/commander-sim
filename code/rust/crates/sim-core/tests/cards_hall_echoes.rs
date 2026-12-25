@@ -153,7 +153,6 @@ fn h7_refuses_no_card_tokens_animations_opponents_and_counter_bodies() {
     let mutavault = lands(&mut g, P, "Mutavault", 1, false)[0];
     let anim = sim_core::impls::lands::animate(&mut g, P, mutavault, 2, 2, &[], false);
     let walker = card(&g, "Hangarback Walker");
-    g.last_x = 4;
     let h = zones::enter(&mut g, P, walker, Enter { was_cast: true, x: 4, ..Default::default() }).unwrap();
     assert!(g.perm(h).on_bf);
     for t in [tok, opp, anim, h] {

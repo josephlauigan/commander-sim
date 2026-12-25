@@ -1669,9 +1669,10 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         Some(l) => (0, Some(l + spark)),
         None => (if d.creature { spark } else { 0 }, None),
     };
-    // (`how.x` is the X of the spell that resolved, or of the spell copy; every other entry has 0)
-    let plus = how.plus + spark_plus + crate::impls::green_cards::enters_with(g, p, cd, how.was_cast, how.x) // Wildgrowth Archaic
-        + crate::impls::karn_engines::hangar_counters(g, cd, how.was_cast, how.x); // Hangarback Walker: X counters
+    // only a spell has an X: the one that resolved, or a spell copy (a token); any other entry's is 0 (CR 107.3m)
+    let x = if how.was_cast || how.token { how.x } else { 0 };
+    let plus = how.plus + spark_plus + crate::impls::green_cards::enters_with(g, p, cd, how.was_cast, x) // Wildgrowth Archaic
+        + crate::impls::karn_engines::hangar_counters(g, cd, how.was_cast, x); // Hangarback Walker: X counters
     // the enter step's counters (614.1c): Doubling Season doubles a planeswalker's loyalty (once: the old `etb` hook
     // in impls/t3.rs doubled it again), undying's counter and the counters it enters with; Scales, Vorinclex, Solemnity
     let (v_loy, v_undying, v_plus) = repl::enter_counters(g, p, m, loyalty, plus);
