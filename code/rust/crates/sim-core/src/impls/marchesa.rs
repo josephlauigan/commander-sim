@@ -750,18 +750,19 @@ fn mon_tier(g: &Game, p: PlayerId, m: PermId) -> u8 {
     if returns(g, m) {
         return 1;
     }
-    if let Some(cd) = x.ability_cd() {
+    if let Some(cd) = x.cd {
+        // (Mikaeus's undying is his, so a creature without abilities of its own has it too, as `die` gives it)
         let d = g.db.get(cd);
         let back = x.plus <= 0
             && x.orig == p
             && !g.player(p).is_commander(x.real_card())
             && !repl::no_graveyard(g, p)
             && ((has(g, p, Tag::Mikaeus) && d.creature && !d.tag(Tag::Human) && !d.tag(Tag::Mikaeus) && !x.undying)
-                || d.has_kw("undying"));
+                || !x.neutered && d.has_kw("undying"));
         if back {
             return 1;
         }
-        if x.is_cmd || matches!(&*d.name, "Mikaeus, the Unhallowed" | "Yawgmoth, Thran Physician") {
+        if x.is_cmd || !x.neutered && matches!(&*d.name, "Mikaeus, the Unhallowed" | "Yawgmoth, Thran Physician") {
             return 3;
         }
     }

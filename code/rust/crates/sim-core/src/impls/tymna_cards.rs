@@ -2138,7 +2138,7 @@ fn archfiend_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     if q == o
         || !g.perm(src).on_bf
         || g.perm(src).phased
-        || g.perm(src).lost_abilities()
+        || g.own_cd(src).is_none()
         || !g.is_creature(m)
         || !g.player(q).alive
     {

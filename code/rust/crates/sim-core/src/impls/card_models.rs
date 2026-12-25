@@ -340,3 +340,37 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, TINDER)?.blocks = Some(tinder_blocks);
     Ok(())
 }
+
+// ------------------------------------------------------------------ Ugin's Binding
+const BINDING: &str = "Ugin's Binding";
+
+/// "Whenever you cast a colorless spell with mana value 7 or greater, you may exile this card from your graveyard. When
+/// you do, return each nonland permanent you don't control to its owner's hand." Each copy in p's graveyard triggers
+pub(crate) fn binding_from_gy(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    let d = g.db.get(c);
+    let x = match &g.cur_cast {
+        Some((cc, ctx, _)) if *cc == c => ctx.x * d.xcount as i32,
+        _ => 0,
+    };
+    if !d.colors.is_empty() || d.cmc as i32 + x < 7 {
+        return Ok(());
+    }
+    let bindings: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| &*g.db.get(c).name == BINDING).collect();
+    for b in bindings {
+        // the AI: worth it for a permanent worth taking back, or for several
+        let theirs: Vec<f64> = g.opps(p).flat_map(|q| g.player(q).perms.iter().map(|&m| pval(g, m))).collect();
+        if !crate::human::is_human(g, p) && theirs.len() < 2 && !theirs.iter().any(|&v| v >= 4.0) {
+            continue;
+        }
+        let ask = "Ugin's Binding: exile it from your graveyard to return each nonland permanent you don't control?";
+        if !crate::engine::stack::may_window_ask(g, p, None, "Ugin's Binding", Some(7.0), ask)? {
+            continue;
+        }
+        let Some(i) = g.player(p).gy.iter().position(|&x| x == b) else { continue };
+        let card = g.player_mut(p).gy.remove(i);
+        g.player_mut(p).exile.push(card);
+        crate::glog!(g, "  {} exiles Ugin's Binding from the graveyard", g.player(p).name);
+        crate::engine::removal::apply_wipe(g, p, "rift", Some(card), &Ctx::default())?;
+    }
+    Ok(())
+}

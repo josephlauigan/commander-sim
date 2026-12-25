@@ -29,7 +29,7 @@ fn owner(g: &Game, m: PermId) -> PlayerId {
 }
 
 fn cname(g: &Game, m: PermId) -> &str {
-    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
+    g.own_cd(m).map_or("", |c| &g.db.get(c).name) // (an ability of m's own that is resolving reads it: CR 113.7a)
 }
 
 fn on_bf(g: &Game, m: PermId) -> bool {

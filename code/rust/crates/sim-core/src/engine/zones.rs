@@ -780,6 +780,7 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
         crate::impls::land_auras::left(g, m)?; // "until it leaves" ends; Calix's -3 link
         crate::impls::t12_brago_meren::creature_left(g, m)?; // --- Tiers 1/2 (brago-meren): Dour Port-Mage
     }
+    crate::engine::remade::settle(g); // what it had made of another permanent ends as it leaves
     Ok(())
 }
 
@@ -993,6 +994,7 @@ pub fn phase_out(g: &mut Game, ms: &[PermId]) {
     if any && !g.control_links.is_empty() {
         crate::engine::control::end_links(g);
     }
+    crate::engine::remade::settle(g);
     g.bf_ver += 1;
 }
 
@@ -1183,10 +1185,10 @@ fn grace_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
 /// m dies (cause: 'destroy', 'sac', 'sba', 'combat' ...). Python's `die`.
 pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     let p = g.perm(m).owner;
-    if !(g.land_creatures && !g.perm(m).token && g.player(p).lands.contains(&m)) {
+    if g.perm(m).token || !g.player(p).lands.contains(&m) {
         return die_permanent(g, m, cause);
     }
-    // a creature land that dies is also a land put into a graveyard from the battlefield
+    // a land that dies or is destroyed is also a land put into a graveyard from the battlefield
     let (cd, orig) = (g.perm(m).real_card(), g.perm(m).orig);
     let in_gy = |g: &Game| g.player(orig).gy.iter().filter(|&&c| c == cd).count();
     let before = in_gy(g);
@@ -3034,8 +3036,9 @@ pub enum Sacrifice {
 pub fn sacrificeable(g: &Game, q: PlayerId) -> Vec<Sacrifice> {
     let pl = g.player(q);
     let lands = pl.lands.iter().filter(|l| !pl.perms.contains(l));
-    let mut out: Vec<Sacrifice> =
-        pl.perms.iter().chain(lands).filter(|&&m| !g.perm(m).phased).map(|&m| Sacrifice::Perm(m)).collect();
+    // (what can't be sacrificed is not among the things to give: Alexios, a creature held under Garland)
+    let there = |&&m: &&PermId| !g.perm(m).phased && !crate::engine::values::no_sac(g, m);
+    let mut out: Vec<Sacrifice> = pl.perms.iter().chain(lands).filter(there).map(|&m| Sacrifice::Perm(m)).collect();
     let there = pl.tokens_there();
     out.extend(
         ["Treasure", "Food", "Clue", "Blood", "Incubator"]
@@ -3080,6 +3083,7 @@ pub fn sacrifice_one(g: &mut Game, q: PlayerId, x: Sacrifice) -> Res {
     match x {
         Sacrifice::Token(kind) => {
             if kind == "Incubator" {
+                crate::impls::t0_giada::sleuth_saw_counters_leave(g, q)?; // it leaves with counters on it
                 g.player_mut(q).tokens.hatch_incubator(); // (gone: its counters with it)
             } else {
                 g.player_mut(q).tokens.sacrifice(kind, 1);
@@ -3091,12 +3095,7 @@ pub fn sacrifice_one(g: &mut Game, q: PlayerId, x: Sacrifice) -> Res {
             Ok(())
         }
         Sacrifice::Perm(m) if !g.is_creature(m) && g.player(q).lands.contains(&m) => {
-            let cd = g.perm(m).card();
-            crate::glog!(g, "    {} sacrifices {}", g.player(q).name, g.db.get(cd).name);
-            if crate::engine::turn::remove_land(g, q, m, Some(Zone::Gy)) {
-                tergrid_steal(g, q, cd, q)?;
-            }
-            Ok(())
+            crate::impls::t3_korvold::sac_given_land(g, q, m)
         }
         Sacrifice::Perm(m) => {
             crate::glog!(g, "    {} sacrifices {}", g.player(q).name, g.perm(m).name);

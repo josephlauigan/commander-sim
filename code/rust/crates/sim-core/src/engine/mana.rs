@@ -292,7 +292,15 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         if land.neutered {
             // it lost its abilities (an Elk): only what another effect gives it remains (Urborg, a Lantern, Emrakul)
             let given = if anyc { ident } else { granted_cols_for(g, p, granted, false) };
-            let own = (!given.is_empty()).then(|| Unit::free(Source::Land(l), given, 1));
+            // (what other permanents add to it, a Wild Growth on it say, is theirs: it lost nothing of that)
+            let amt = 1 + if hooked { hooks::total_land_mana(g, p, l).max(0) as u32 } else { 0 };
+            let own = (!given.is_empty()).then(|| {
+                if amt > 1 && hooked && hooks::land_colorless(g, p, l, amt) {
+                    Unit::free(Source::Land(l), Colors::NONE, 1) // Damping Sphere
+                } else {
+                    Unit::free(Source::Land(l), given, amt)
+                }
+            });
             u.extend(with_exigent_grant(g, p, l, own, hooked, manual));
             continue;
         }

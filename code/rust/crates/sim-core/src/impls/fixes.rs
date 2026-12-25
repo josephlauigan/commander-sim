@@ -714,10 +714,7 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
     let sac = lands[i];
     let (target, _) = crop_target(g, p);
     let cd = g.perm(sac).real_card();
-    let went = crate::engine::turn::remove_land(g, p, sac, Some(crate::engine::zones::Zone::Gy));
-    if went && !g.hooks.is_empty() {
-        crate::engine::hooks::fire_trigger_for_land(g, sac, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
-    }
+    crate::impls::lands::sac_land(g, p, sac)?;
     let Some(target) = target.filter(|t| g.player(p).library.contains(t)) else { return Ok("gy") };
     remove_card(&mut g.player_mut(p).library, target);
     shuffle_library(g, p);

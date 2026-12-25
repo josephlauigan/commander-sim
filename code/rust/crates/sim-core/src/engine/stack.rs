@@ -341,14 +341,9 @@ fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
 /// Resolve an ability of `src` with `f`. It was on the stack (or being activated) while `src` had it, so losing its
 /// abilities meanwhile takes nothing from it (CR 113.7a)
 pub fn resolving<R>(g: &mut Game, src: PermId, f: impl FnOnce(&mut Game) -> R) -> R {
-    let nested = g.perm(src).data.truthy(DataKey::Resolving);
-    if !nested {
-        g.perm_mut(src).data.set(DataKey::Resolving, Val::Bool(true));
-    }
+    let prev = g.resolving_src.replace(src);
     let r = f(g);
-    if !nested {
-        g.perm_mut(src).data.remove(DataKey::Resolving);
-    }
+    g.resolving_src = prev;
     r
 }
 

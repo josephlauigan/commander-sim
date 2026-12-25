@@ -318,16 +318,7 @@ pub fn priest_sacrifice(g: &mut Game, p: PlayerId, s: Sac) -> Res {
             crate::glog!(g, "    {} sacrifices {} to Priest of Yawgmoth", g.player(p).name, g.perm(a).name);
             if is_land && !g.is_creature(a) {
                 // a land goes to the graveyard as a land: its sacrifice and its leaving are both events
-                let cd = g.perm(a).real_card();
-                let went = crate::engine::turn::remove_land(g, p, a, Some(crate::engine::zones::Zone::Gy));
-                if !g.hooks.is_empty() {
-                    let what = Call::Sacrifice { p, what: Sacrificed::Card(cd) };
-                    crate::engine::hooks::fire_trigger_for_land(g, a, Event::Sacrifice, what)?;
-                    if went {
-                        let gone = Call::Cards { p, cards: vec![cd] };
-                        crate::engine::hooks::fire_trigger_for_land(g, a, Event::LandGy, gone)?;
-                    }
-                }
+                crate::impls::lands::sac_land(g, p, a)?;
             } else {
                 die(g, a, "sac")?;
             }

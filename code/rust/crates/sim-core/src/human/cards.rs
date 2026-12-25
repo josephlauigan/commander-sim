@@ -535,6 +535,71 @@ pub(super) fn any_player(g: &Game, p: PlayerId, prompt: &str) -> Res<Option<Play
     Ok(pick(g, p, "target", prompt, &labels)?.map(|k| ps[k]))
 }
 
+/// "target artifact or creature": anyone's, the person's own included
+fn oko_artifacts_and_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
+    use crate::cards::Types;
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| {
+            g.creature_field(q.id)
+                .copied()
+                .chain(q.lands.iter().copied().filter(|&l| !g.is_land_creature(l) && !q.perms.contains(&l)))
+        })
+        .filter(|&x| {
+            let t = crate::engine::values::ptypes(g, x);
+            (t.has(Types::ARTIFACT) || t.has(Types::CREATURE))
+                && !g.perm(x).phased
+                && !(g.perm(x).owner != p && crate::engine::values::untargetable(g, x))
+        })
+        .collect()
+}
+
+fn oko_food(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
+    go(move |g| crate::engine::zones::make_artifact_tokens(g, p, "Food", 1))
+}
+
+fn oko_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
+    let cands = oko_artifacts_and_creatures(g, p);
+    if cands.is_empty() {
+        return go(|_| Ok(())); // (the loyalty is still gained: it may be activated with no target only if one exists)
+    }
+    let why = "Oko +1: which artifact or creature becomes a 3/3 Elk with no abilities?";
+    let Some(t) = pick_perm(g, p, "target", why, &cands, Some("cancel"))? else { return Ok(Ready::Cancel) };
+    go(move |g| {
+        if oko_artifacts_and_creatures(g, p).contains(&t) && crate::engine::ward::pay_ward(g, p, t)? && g.perm(t).on_bf
+        {
+            crate::cardcode::transform_away(g, t, crate::sym::intern("elk"))?;
+        }
+        Ok(())
+    })
+}
+
+fn oko_minus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
+    let mine: Vec<PermId> = oko_artifacts_and_creatures(g, p).into_iter().filter(|&x| g.perm(x).owner == p).collect();
+    let theirs: Vec<PermId> = oko_artifacts_and_creatures(g, p)
+        .into_iter()
+        .filter(|&x| g.perm(x).owner != p && g.is_creature(x) && crate::engine::values::epow(g, x) <= 3)
+        .collect();
+    if mine.is_empty() || theirs.is_empty() {
+        return Ok(Ready::Why("It needs an artifact or creature of yours and a creature with power 3 or less.".into()));
+    }
+    let Some(x) = pick_perm(g, p, "target", "Oko -5: which of yours do you give away?", &mine, Some("cancel"))? else {
+        return Ok(Ready::Cancel);
+    };
+    let why = "Oko -5: which creature with power 3 or less do you take?";
+    let Some(t) = pick_perm(g, p, "target", why, &theirs, Some("cancel"))? else { return Ok(Ready::Cancel) };
+    go(move |g| {
+        let q = g.perm(t).owner;
+        if g.perm(x).on_bf && g.perm(t).on_bf && g.perm(x).owner == p && crate::engine::ward::pay_ward(g, p, t)? {
+            use crate::engine::control::{Duration, gain_control};
+            gain_control(g, p, t, Duration::Permanent);
+            gain_control(g, q, x, Duration::Permanent);
+        }
+        Ok(())
+    })
+}
+
 fn vraska_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     let cre = creatures(g, p, false);
     if cre.is_empty() {
@@ -1155,6 +1220,11 @@ pub fn abilities(g: &Game, p: PlayerId, m: PermId) -> Option<Vec<PermAbility>> {
             (-2, "target creature becomes a Treasure", vraska_minus2),
             (-9, "a player's poison counters become nine", vraska_minus9),
         ]),
+        "Oko, Thief of Crowns" => walker(&[
+            (2, "create a Food", oko_food),
+            (1, "target artifact or creature becomes a 3/3 Elk with no abilities", oko_plus),
+            (-5, "exchange control of an artifact or creature of yours and a creature with power 3 or less", oko_minus),
+        ]),
         "Ral Zarek, Guest Lecturer" => walker(&[
             (1, "surveil 2", ralz_plus1),
             (-1, "each opponent discards a card", ralz_minus1),
@@ -1197,7 +1267,7 @@ fn strip(_g: &Game) -> Vec<LandAbility> {
         let Some(k) = pick(g, p, "target", "Strip Mine: destroy which land?", &labels)? else { return Ok(None) };
         let (q, x) = tg[k];
         let cd = g.perm(l).real_card();
-        crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
+        crate::impls::lands::sac_land(g, p, l)?; // the sacrifice is a cost
         crate::glog!(
             g,
             "  {} sacrifices Strip Mine: destroy {} ({})",

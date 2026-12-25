@@ -441,8 +441,8 @@ pub(crate) fn land_arrives(g: &mut Game, p: PlayerId, l: PermId, c: CardId) -> R
                     .or_else(|| g.player(p).lands.contains(&l).then_some(l));
             let Some(x) = x else { break };
             let cd = g.perm(x).card();
-            remove_land(g, p, x, Some(Zone::Gy));
             crate::glog!(g, "    sacrifices {}", g.db.get(cd).name);
+            crate::impls::lands::sac_land(g, p, x)?;
         }
     }
     if t.has(Tag::Bounceland) {
@@ -609,15 +609,7 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     if cands.is_empty() {
         if crate::impls::titania::is_deck(g.player(p).key) {
             // the sacrifice is a cost: the land goes to the graveyard even with nothing to find (Titania)
-            let fetch = g.perm(l).card();
-            if remove_land(g, p, l, Some(Zone::Gy)) {
-                crate::engine::hooks::fire_trigger_for_land(
-                    g,
-                    l,
-                    Event::LandGy,
-                    Call::Cards { p, cards: vec![fetch] },
-                )?;
-            }
+            crate::impls::lands::sac_land(g, p, l)?;
         }
         return Ok(());
     }
@@ -637,17 +629,13 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         .fold(None, |b: Option<(CardId, f64)>, x| if b.is_none_or(|b| x.1 > b.1) { Some(x) } else { b })
         .unwrap()
         .0;
-    let fetch = g.perm(l).card();
-    let went = remove_land(g, p, l, Some(Zone::Gy));
     let lib = &mut g.player_mut(p).library;
     let i = lib.iter().position(|&x| x == c).unwrap();
     lib.remove(i);
     crate::engine::tutors::shuffle_library(g, p);
+    crate::impls::lands::sac_land(g, p, l)?; // (after the card is taken out: a trigger of the sacrifice may draw)
     if let Some(a) = agent_for(g, p) {
         agent_take(g, a, p, c);
-        if went && !g.hooks.is_empty() {
-            crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![fetch] })?;
-        }
         return Ok(());
     }
     // Fabled Passage: untap the new land if you control four or more lands then (the Passage is gone: three others)
@@ -658,9 +646,6 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     let t = g.db.get(c).tag(Tag::T);
     g.add_land(p, c, tapped || t);
     crate::glog!(g, "    cracks {} for {}", name, g.db.get(c).name);
-    if went && !g.hooks.is_empty() {
-        crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![fetch] })?;
-    }
     landfall(g, p)
 }
 
@@ -792,7 +777,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
             crate::glog!(g, "  {} pays {} life for Glacial Chasm", g.player(p).name, cost);
         } else {
             let l = g.player(p).lands.iter().copied().find(|&l| g.db.get(g.perm(l).card()).tag(Tag::Chasm)).unwrap();
-            remove_land(g, p, l, Some(Zone::Gy));
+            crate::impls::lands::sac_land(g, p, l)?;
             g.player_mut(p).chasm_age = 0;
             crate::glog!(g, "  {} lets Glacial Chasm go", g.player(p).name);
         }
@@ -1320,6 +1305,7 @@ pub fn phase_in_for(g: &mut Game, p: PlayerId) {
         if !g.control_links.is_empty() {
             crate::engine::control::end_links(g); // a control Aura that is back has its effect again
         }
+        crate::engine::remade::settle(g);
     }
 }
 
@@ -1393,6 +1379,7 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
             new_turn_marks(&mut w.perm); // a land now: what it will be again changes turns with everything else
         }
     }
+    crate::engine::remade::settle(g); // "until end of turn" ends
     for q in &mut g.players {
         if q.life_lock_eot {
             q.life_lock_eot = false; // --- Tiers 4/5 (winota): Flare of Fortitude's lock ends with the turn

@@ -277,6 +277,7 @@ pub fn check_state(g: &mut Game) -> Res {
         }
     }
     crate::impls::kr_weaponry::end_expired(g); // Thran Weaponry: a pump whose source untapped, left or phased out ends
+    crate::engine::remade::settle(g);
     crate::impls::land_auras::sync(g)?;
     sba_land_auras(g)?;
     sba_attachments(g)?;

@@ -9,7 +9,7 @@
 //!   West Coast Expansion, Sleight of Hand.
 //!
 //! Engine hooks into this file (each a one-line call): stack.rs `spree_extra`/`spirit_token`/`acrobatics_tap`,
-//! cast.rs `spell_to_library`, removal.rs `top_or_bottom`, zur.rs `kasmina_attach`, common.rs `kasmina_detach`.
+//! cast.rs `spell_to_library`, removal.rs `top_or_bottom`, zur.rs `kasmina_attach`, `engine::remade` ends it.
 
 use super::common::{AURA, AuraSpec, WalkerAb, aura, eot, walker};
 use super::galadriel::blink_value;
@@ -291,39 +291,9 @@ fn tap_best(g: &mut Game, q: PlayerId, n: usize) -> Res<usize> {
 
 // ================================================================== Kasmina's Transmutation
 /// Kasmina's Transmutation `a` enchants `host` (zur::lock_attach calls this): it loses all abilities and has base
-/// power and toughness 1/1 (counters and other effects still count). The creature's old state is kept on the Aura.
+/// power and toughness 1/1 for as long as the Aura is on it
 pub fn kasmina_attach(g: &mut Game, a: PermId, host: PermId) {
-    let x = g.perm(host);
-    let saved = vec![
-        Val::Int(x.pow as i64),
-        Val::Int(x.tgh as i64),
-        Val::Bool(x.fly),
-        Val::Bool(x.dt),
-        Val::Bool(x.vig),
-        Val::Bool(x.lifelink),
-        Val::Bool(x.neutered),
-    ];
-    g.perm_mut(a).data.set(DataKey::Held, Val::List(saved));
-    let x = g.perm_mut(host);
-    (x.pow, x.tgh) = (1, 1);
-    (x.fly, x.dt, x.vig, x.lifelink, x.neutered) = (false, false, false, false, true);
-    g.bf_ver += 1;
-}
-
-/// Kasmina's Transmutation `a` left the battlefield: its creature is itself again
-pub fn kasmina_detach(g: &mut Game, a: PermId) {
-    if g.perm(a).cd.is_none_or(|c| &*g.db.get(c).name != "Kasmina's Transmutation") {
-        return;
-    }
-    let Some(Val::List(v)) = g.perm(a).data.get(DataKey::Held).cloned() else { return };
-    g.perm_mut(a).data.set(DataKey::Held, Val::None);
-    let Some(host) = g.perm(a).attached.filter(|&h| g.perm(h).on_bf) else { return };
-    let int = |i: usize| if let Some(Val::Int(n)) = v.get(i) { *n as i32 } else { 0 };
-    let flag = |i: usize| matches!(v.get(i), Some(Val::Bool(true)));
-    let x = g.printed_mut(host);
-    (x.pow, x.tgh) = (int(0), int(1));
-    (x.fly, x.dt, x.vig, x.lifelink, x.neutered) = (flag(2), flag(3), flag(4), flag(5), flag(6));
-    g.bf_ver += 1;
+    crate::engine::remade::apply(g, host, crate::engine::remade::Kind::Kasmina, Some(a));
 }
 
 // ================================================================== token copies

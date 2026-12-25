@@ -1706,6 +1706,7 @@ pub fn turn_face_up(g: &mut Game, p: PlayerId, m: PermId) {
     x.tgh = tg;
     x.neutered = false;
     x.data.remove(DataKey::Facedown);
+    crate::engine::remade::rebase(g, m, pw, tg); // what else changed it still holds
     crate::glog!(g, "  {} turns {} face up", pname(g, p), name_of(g, m));
 }
 

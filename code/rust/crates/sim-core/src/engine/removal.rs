@@ -15,6 +15,11 @@ use crate::state::{Ctx, Game};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
+/// a planeswalker that is no creature
+fn walker_only(g: &Game, m: PermId) -> bool {
+    !g.is_creature(m) && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
+}
+
 fn dmg_amount(kind: &str, prefix: &str) -> Option<i32> {
     kind.strip_prefix(prefix).and_then(|x| x.parse().ok())
 }
@@ -27,6 +32,62 @@ pub fn aura_reaches_land(g: &Game, kind: &str, m: PermId) -> bool {
         "encrust" => is_artifact_perm(g, m),
         _ => false,
     }
+}
+
+/// Does target kind `tgt` (the `tgt` tag) take permanent m, which is a `ty` (`values::ptypes`)? The one reading of
+/// "what may this aim at" for the AI and a person.
+pub fn takes(g: &Game, tgt: &str, m: PermId, ty: Types) -> bool {
+    let (cre, art) = (ty.has(Types::CREATURE), ty.has(Types::ARTIFACT));
+    let (ench, walker) = (ty.has(Types::ENCHANTMENT), ty.has(Types::PLANESWALKER));
+    let flier = || cre && (g.perm(m).fly || crate::dsl::has_kw(g, m, "flying"));
+    if let Some((one, rest)) = tgt.split_once('|') {
+        return takes(g, one, m, ty) || takes(g, rest, m, ty); // a modal spell: what any of its modes takes
+    }
+    match tgt {
+        "p" => true,
+        "nl" => !ty.has(Types::LAND), // neither a land nor a creature standing in for one
+        "blue" => colors_of(g, m).has('U'),
+        "cp" => cre || walker,
+        "pw" => walker,
+        "en" => ench,
+        "al" => art || ty.has(Types::LAND),
+        "nbl" => ty.has(Types::LAND) && !g.perm(m).cd.is_some_and(|c| g.db.get(c).basic),
+        "cap" => cre || art || walker,
+        "ce" => cre || ench,
+        "cep" => cre || ench || walker,
+        "a" => art,
+        "cna" => cre && !art,
+        "ae" => art || ench,
+        "ac" => cre || art,
+        "ace" => cre || art || ench,
+        "c1" => cre && (crate::engine::values::epow(g, m) <= 1 || etgh(g, m) <= 1), // Warping Wail
+        "fe" => ench || flier(),                                                    // Crushing Canopy
+        "fa" => art || flier(),                                                     // Glorious Decay
+        "fae" => art || ench || flier(),                                            // Carnivorous Canopy
+        _ => cre,
+    }
+}
+
+/// q's lands, listed apart from q's permanents, that a removal of target kind `tgt` can reach: a creature land, a land
+/// the kind takes (any for "permanent", an artifact land for an artifact, ...), an artifact land for a removal that
+/// may destroy an artifact too (`alsoart`), and what a land Aura of this `kind` may enchant
+pub fn reached_lands<'a>(
+    g: &'a Game,
+    q: PlayerId,
+    kind: &'a str,
+    tgt: &'a str,
+    alsoart: bool,
+) -> impl Iterator<Item = PermId> + 'a {
+    let pl = g.player(q);
+    pl.lands.iter().copied().filter(move |&l| {
+        !pl.perms.contains(&l) && {
+            let ty = crate::engine::values::ptypes(g, l);
+            g.is_land_creature(l)
+                || takes(g, tgt, l, ty)
+                || alsoart && ty.has(Types::ARTIFACT)
+                || aura_reaches_land(g, kind, l)
+        }
+    })
 }
 
 /// the opposing permanents p may target with removal of this kind (`tgt`: which permanent types). Python's
@@ -50,54 +111,26 @@ fn targets_of(
     let mut res = vec![];
     let st = spell.map(|s| g.db.get(s));
     let stag = |t: Tag| st.is_some_and(|s| s.tag(t));
+    let allowed = crate::dsl::Allowed::new(g, spell); // (once for the spell, not for each permanent)
     for q in g.opps(p) {
-        // lands are listed apart: an Aura that may enchant one reaches them
-        let lands =
-            g.player(q).lands.iter().filter(|&&l| {
-                !g.player(q).perms.contains(&l) && (g.is_land_creature(l) || aura_reaches_land(g, kind, l))
-            });
-        for &m in g.player(q).perms.iter().chain(lands) {
+        // lands are listed apart
+        let lands = reached_lands(g, q, kind, tgt, stag(Tag::Alsoart));
+        for m in g.player(q).perms.iter().copied().chain(lands) {
             if untargetable(g, m) {
-                continue;
-            }
-            // "target nonland permanent": neither a land nor a creature standing in for one
-            if tgt == "nl" && !aura_reaches_land(g, kind, m) && crate::impls::common::is_land_object(g, m) {
                 continue;
             }
             let is_c = g.is_creature(m);
             let cd = g.perm(m).cd.map(|c| g.db.get(c));
             let ty = crate::engine::values::ptypes(g, m);
-            let ok = match tgt {
-                "c" => is_c,
-                "cp" => is_c || ty.has(Types::PLANESWALKER),
-                "cap" => is_c || ty.has(Types::ARTIFACT) || ty.has(Types::PLANESWALKER),
-                "ce" => is_c || ty.has(Types::ENCHANTMENT),
-                "cep" => is_c || ty.has(Types::ENCHANTMENT) || ty.has(Types::PLANESWALKER), // --- card-models-3: Get Lost
-                "nl" | "p" | "blue" => true,
-                "a" => ty.has(Types::ARTIFACT),
-                "cna" => is_c && !ty.has(Types::ARTIFACT),
-                "ae" => ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT),
-                "ac" => is_c || ty.has(Types::ARTIFACT),
-                "ace" => is_c || ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT),
-                "fe" => {
-                    // Crushing Canopy: an enchantment or a creature with flying
-                    ty.has(Types::ENCHANTMENT) || (is_c && (g.perm(m).fly || crate::dsl::has_kw(g, m, "flying")))
-                }
-                "fa" => {
-                    // Glorious Decay: an artifact, or a creature with flying that 4 damage kills
-                    ty.has(Types::ARTIFACT)
-                        || (is_c && (g.perm(m).fly || crate::dsl::has_kw(g, m, "flying")) && etgh(g, m) <= 4)
-                }
-                "fae" => {
-                    // Carnivorous Canopy: an artifact, an enchantment or a creature with flying
-                    ty.has(Types::ARTIFACT)
-                        || ty.has(Types::ENCHANTMENT)
-                        || (is_c && (g.perm(m).fly || crate::dsl::has_kw(g, m, "flying")))
-                }
-                _ => is_c,
-            } || aura_reaches_land(g, kind, m) && ty.has(Types::LAND);
+            let art = ty.has(Types::ARTIFACT);
+            // Abrade and the like: the other mode destroys an artifact, which need be no creature
+            let destroy_art = stag(Tag::Alsoart) && art && !is_c;
+            let ok = takes(g, tgt, m, ty) || aura_reaches_land(g, kind, m) && ty.has(Types::LAND);
             if tgt == "blue" && !colors_of(g, m).has('U') {
                 continue;
+            }
+            if tgt == "fa" && !art && etgh(g, m) > 4 {
+                continue; // Glorious Decay deals a flier 4 damage: cast at one it kills
             }
             if stag(Tag::Nonblack) && colors_of(g, m).has('B') {
                 continue;
@@ -138,11 +171,7 @@ fn targets_of(
                     continue;
                 }
             }
-            if stag(Tag::Alsoart) && ty.has(Types::ARTIFACT) && !is_c {
-                res.push(m); // Abrade: destroy target artifact mode
-                continue;
-            }
-            if !ok || spell.is_some_and(|s| !crate::dsl::removal_allows(g, p, s, m)) {
+            if !destroy_art && (!ok || !allowed.takes(g, p, m)) {
                 continue;
             }
             if g.perm(m).token && st.is_some_and(|s| &*s.name == "Skyclave Apparition") {
@@ -180,8 +209,13 @@ fn targets_of(
             {
                 continue;
             }
-            if let Some(n) = dmg_amount(kind, "dmg")
-                && (!is_c || etgh(g, m) > crate::impls::t3_aurelia::gisela_scale(g, q, n) || repl::no_damage(g, m))
+            // damage is aimed where it kills: a creature's toughness, or a planeswalker's loyalty
+            let walker = !is_c && ty.has(Types::PLANESWALKER);
+            if let Some(n) = dmg_amount(kind, "dmg").filter(|_| !destroy_art)
+                && (match crate::impls::t3_aurelia::gisela_scale(g, q, n) {
+                    n if walker => g.perm(m).loyalty.unwrap_or(0) > n,
+                    n => !is_c || etgh(g, m) > n,
+                } || repl::no_damage(g, m))
             {
                 continue; // (Gisela, Blade of Goldnight changes the damage)
             }
@@ -196,7 +230,7 @@ fn targets_of(
             if stag(Tag::Newonly) && !entered_since_last_turn(g, p, m) {
                 continue;
             }
-            if (kind == "destroy" || kind.starts_with("dmg")) && indestructible(g, m) {
+            if (kind == "destroy" || kind.starts_with("dmg") && !walker) && indestructible(g, m) {
                 continue;
             }
             res.push(m);
@@ -259,7 +293,7 @@ fn remove_one(
     if aimed && crate::impls::t6_copies::image_targeted(g, m)? && !g.perm(m).on_bf {
         return Ok(()); // --- card-models-2: a Phantasmal Image that became the target is sacrificed
     }
-    if (kind == "destroy" || kind.starts_with("dmg")) && indestructible(g, m) {
+    if (kind == "destroy" || kind.starts_with("dmg") && !walker_only(g, m)) && indestructible(g, m) {
         if g.perm(m).ability_name(&g.db) == "Smaug the Impenetrable"
             && let Some(n) = dmg_amount(kind, "dmg")
             && !repl::no_damage(g, m)
@@ -347,7 +381,14 @@ pub fn apply_removal_rest_for(
     }
     let (power, mv, tgh) = (epow(g, m), crate::engine::values::mana_value(g, m), g.perm(m).tgh);
     let st = spell.map(|s| g.db.get(s).tags.clone()).unwrap_or_default();
-    if st.has(Tag::Exiledie) && (kind == "destroy" || kind.starts_with("dmg") || kind.starts_with("shrink")) {
+    if let Some(n) = dmg_amount(kind, "dmg").filter(|_| walker_only(g, m)) {
+        // damage to a planeswalker is loyalty lost (CR 120.3c): at none it goes to the graveyard
+        let l = (g.perm(m).loyalty.unwrap_or(0) - n).max(0);
+        g.perm_mut(m).loyalty = Some(l);
+        if l == 0 {
+            if st.has(Tag::Exiledie) { exile_perm(g, m)? } else { die(g, m, "sba")? }
+        }
+    } else if st.has(Tag::Exiledie) && (kind == "destroy" || kind.starts_with("dmg") || kind.starts_with("shrink")) {
         exile_perm(g, m)?; // Scorching Dragonfire: exiled instead of dying
     } else if let Some(n) = dmg_amount(kind, "shrink") {
         if etgh(g, m) <= n {

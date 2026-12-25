@@ -29,6 +29,7 @@ pub mod life;
 pub mod mana;
 pub mod pool;
 pub mod refs;
+pub mod remade;
 pub mod removal;
 pub mod repl;
 pub mod stack;

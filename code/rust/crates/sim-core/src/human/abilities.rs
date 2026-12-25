@@ -970,7 +970,7 @@ fn grounds(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     }
     g.perm_mut(l).tapped = true;
     let d = if deserts.contains(&l) { l } else { deserts[0] }; // it is a Desert itself: sacrifice it (the usual choice)
-    engine::turn::remove_land(g, p, d, Some(crate::engine::zones::Zone::Gy));
+    crate::impls::lands::sac_land(g, p, d)?;
     crate::glog!(g, "  {} activates Scavenger Grounds", g.player(p).name);
     let cd = g.perm(l).card();
     stack::ability_run_w(g, p, None, Some(cd), "exile all graveyards", Some(9.0), None, 0.0, |g, _| {

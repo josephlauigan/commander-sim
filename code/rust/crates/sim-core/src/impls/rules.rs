@@ -20,6 +20,7 @@ use crate::engine::cast::{castable, on_cast};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
+use crate::engine::remade::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
@@ -216,31 +217,16 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         crate::glog!(g, "    {was} becomes a {}", g.perm(l).name);
         return crate::engine::life::sba_attachments(g);
     }
-    // an Aura's "is a ... creature" takes the other card types; Oko's Elk keeps them (`chars::remade`)
-    let from_aura =
-        g.rem_src.is_some_and(|a| g.perm(a).on_bf && g.perm(a).cd.is_some_and(|c| g.db.get(c).has_subtype("aura")));
-    let x = g.perm_mut(m);
-    x.neutered = true;
+    // an Aura's "is a ... creature" takes the other card types and lasts as long as the Aura; Oko's Elk keeps them and
+    // has no duration
+    let aura = g.rem_src.filter(|&a| g.perm(a).on_bf && g.perm(a).cd.is_some_and(|c| g.db.get(c).has_subtype("aura")));
     let made = match kind {
-        "elk" if !from_aura => "oko",
-        "elk" => "elk",
-        "coward" => "coward",
-        _ => "mutate",
+        "elk" if aura.is_none() => Kind::Oko,
+        "elk" => Kind::Kenrith,
+        "coward" => Kind::Coward, // --- Tiers 1/2 (lightpaws): Reprobation, a 0/1 Coward (not indestructible)
+        _ => Kind::Insect,
     };
-    x.data.set(DataKey::Elk, Val::Str(made));
-    if kind == "elk" {
-        (x.pow, x.tgh) = (3, 3);
-    } else if kind == "coward" {
-        (x.pow, x.tgh) = (0, 1); // --- Tiers 1/2 (lightpaws): Reprobation, a 0/1 Coward (not indestructible)
-    } else {
-        (x.pow, x.tgh) = (0, 1);
-        x.data.set(DataKey::Indestr, Val::Bool(true));
-    }
-    (x.fly, x.dt, x.lifelink) = (false, false, false);
-    if kind == "mutate" {
-        x.plus = x.plus.min(0);
-    }
-    g.bf_ver += 1;
+    crate::engine::remade::apply(g, m, made, aura);
     crate::glog!(
         g,
         "    {} becomes a {} with no abilities",
@@ -1365,16 +1351,12 @@ fn artifact_lands(g: &Game, p: PlayerId) -> Vec<PermId> {
     lands.filter(|&l| !g.perm(l).phased && !g.is_creature(l) && card_is(g, l, Types::ARTIFACT)).collect()
 }
 
-/// Tezzeret the Seeker -5: your artifacts, artifact lands too, become 5/5 creatures. (A land goes back at the next turn;
-/// the others stay creatures: Python sets `p.tezz_turn`, which nothing reads, although the card says "until end of
-/// turn")
+/// Tezzeret the Seeker -5: your artifacts, artifact lands too, become 5/5 artifact creatures until end of turn
 fn tezz_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     for m in g.player(p).perms.clone() {
-        if card_is(g, m, Types::ARTIFACT) || (g.perm(m).token && g.perm(m).ttypes.contains(&"artifact")) {
-            let x = g.perm_mut(m);
-            x.data.set(DataKey::Anim, Val::Bool(true));
-            (x.pow, x.tgh) = (5, 5);
-            x.sick = false;
+        if crate::engine::values::is_artifact_perm(g, m) {
+            crate::engine::remade::apply(g, m, Kind::Tezzeret, None);
+            g.perm_mut(m).sick = false;
         }
     }
     for l in artifact_lands(g, p) {

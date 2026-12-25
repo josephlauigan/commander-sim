@@ -1573,13 +1573,15 @@ fn gyp_generic(g: &mut Game, p: PlayerId, s: &Situation, c: CardId) -> Res<Optio
     let Some(Gyp::Way(w)) = gycast::gyp(g, p, c) else { return Ok(None) };
     let db = g.db.clone();
     let d = db.get(c);
-    if d.land || special(g, c) || d.tag(Tag::Rem) || d.tag(Tag::Wipe) || d.tag(Tag::Ctr) {
+    // (a removal card with a mode that needs no permanent is offered for that half too)
+    let removal_only = d.tag(Tag::Rem) && !crate::dsl::has_targetless_mode(g, c);
+    if d.land || special(g, c) || removal_only || d.tag(Tag::Wipe) || d.tag(Tag::Ctr) {
         return Ok(None);
     }
     if d.has_dsl() && !additional_cost(g, p, c, true)? {
         return Ok(None);
     }
-    if !castable(g, p, c, "mgy") || gycast::extra_ok(g, p, &w).is_none() {
+    if !castable(g, p, c, "mgy") || gycast::extra_ok(g, p, &w).is_none() || crate::dsl::nothing_to_aim_at(g, p, c) {
         return Ok(None);
     }
     let Some(u) = card_utility(g, p, s, c) else { return Ok(None) };

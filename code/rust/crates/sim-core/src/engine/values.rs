@@ -119,7 +119,7 @@ pub fn card_tag(g: &Game, m: PermId, t: Tag) -> bool {
     let cd = match t {
         Tag::Leg => x.cd,
         Tag::Human | Tag::Warrior | Tag::Shaman | Tag::Wizard if x.neutered => {
-            x.copy_cd().filter(|_| chars::remade(x).is_none())
+            x.copy_cd().filter(|_| crate::engine::remade::now(x).is_none())
         }
         _ => x.ability_cd(),
     };
@@ -131,7 +131,9 @@ pub fn card_tag(g: &Game, m: PermId, t: Tag) -> bool {
 pub fn is_artifact_perm(g: &Game, m: PermId) -> bool {
     // a face-down permanent is a 2/2 creature and nothing else (CR 708.2), whatever its card is
     !g.perm(m).data.truthy(DataKey::Facedown)
-        && (chars::card_types(g, m).has(crate::cards::Types::ARTIFACT) || crate::impls::t5::is_artifact(g, m))
+        && (chars::card_types(g, m).has(crate::cards::Types::ARTIFACT)
+            || crate::impls::t5::is_artifact(g, m)
+            || named_type(g.perm(m), "artifact"))
 }
 
 /// What is it called? (the legend rule, "with the same name"): the name the effects left it. Losing its abilities changes
@@ -186,9 +188,38 @@ pub fn mana_value(g: &Game, m: PermId) -> u32 {
     x.cd.map_or(0, |c| g.db.get(c).cmc)
 }
 
-/// m's card types, including those a copy has in addition: `chars::card_types`
+/// What a permanent is now: the one reading of its card types for every target, filter and choice, whatever it is made
+/// of: a card, a token with no card (its maker's words: a Thopter is an artifact), one marked an artifact (Liquimetal),
+/// a creature or not as it is at the moment, a land or the creature an animated land stands as. (`chars::card_types`
+/// is what a copy would take of it)
 pub fn ptypes(g: &Game, m: PermId) -> crate::cards::Types {
-    chars::card_types(g, m)
+    use crate::cards::Types;
+    let mut t = chars::card_types(g, m);
+    let x = g.perm(m);
+    if x.data.truthy(DataKey::Facedown) {
+        return t; // a 2/2 creature and nothing else (CR 708.2)
+    }
+    if crate::impls::t5::is_artifact(g, m) || named_type(x, "artifact") {
+        t = t.union(Types::ARTIFACT);
+    }
+    if named_type(x, "enchantment") {
+        t = t.union(Types::ENCHANTMENT);
+    }
+    let stand_in = matches!(x.data.get(DataKey::Land), Some(Val::Land(_)));
+    if (stand_in || x.ttypes.contains(&"land")) && !typeless(x) {
+        t = t.union(Types::LAND);
+    }
+    if g.is_creature(m) { t.union(Types::CREATURE) } else { t.without(Types::CREATURE) }
+}
+
+/// an Aura that made it a creature and nothing else took its other types (Kenrith's Transformation, Reprobation)
+fn typeless(x: &crate::state::Perm) -> bool {
+    crate::engine::remade::now(x).is_some_and(|n| n.only == Some(crate::cards::Types::CREATURE))
+}
+
+/// a token with no card whose maker named it this card type
+fn named_type(x: &crate::state::Perm, word: &str) -> bool {
+    x.cd.is_none() && !typeless(x) && x.ttypes.contains(&word)
 }
 
 /// m has subtype t (Mirror Entity and Maskwood Nexus make creatures every type): `chars::has_subtype`

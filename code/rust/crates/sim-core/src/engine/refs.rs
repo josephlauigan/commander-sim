@@ -173,6 +173,8 @@ pub fn move_refs(g: &mut Game, from: PermId, to: PermId, attached: bool) {
         entering_spent: _,
         entry_was_cast: _,
         enter_no: _,
+        resolving_src,
+        changed: _, // the changes stay on the record they were made on
         aura_put: _,
         uro_escaping: _,
         last_removed: _,
@@ -491,6 +493,7 @@ pub fn move_refs(g: &mut Game, from: PermId, to: PermId, attached: bool) {
     }
     opt(line_copy, from, to);
     opt(attach_to, from, to);
+    opt(resolving_src, from, to);
     opt(dying, from, to);
     opt(exiling, from, to);
     opt(leaving, from, to);

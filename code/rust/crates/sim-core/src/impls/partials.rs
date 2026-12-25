@@ -1359,8 +1359,7 @@ pub fn tidebinder_response(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
             return Ok(false);
         }
         let tb = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
-        g.perm_mut(tb).data.set(DataKey::Bound, Val::Perm(m));
-        g.perm_mut(m).neutered = true;
+        crate::engine::remade::apply(g, m, crate::engine::remade::Kind::Bound, Some(tb));
         g.last_counter = Some(c); // the combo report names the card that stopped a line
         crate::t6stats::counter_hit(g, q, c, p);
         return Ok(true);
@@ -1426,17 +1425,8 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
                 g.is_creature(src) || t.has(Types::ARTIFACT) || t.has(Types::PLANESWALKER)
             })
         {
-            g.perm_mut(tb).data.set(DataKey::Bound, Val::Perm(src));
-            g.perm_mut(src).neutered = true;
+            crate::engine::remade::apply(g, src, crate::engine::remade::Kind::Bound, Some(tb));
         }
-    }
-    Ok(())
-}
-
-/// the bound permanent gets its abilities back when Tidebinder leaves.
-fn tide_free(g: &mut Game, _src: Src, m: PermId) -> Res {
-    if let Some(&Val::Perm(b)) = g.perm(m).data.get(DataKey::Bound) {
-        g.perm_mut(b).neutered = false;
     }
     Ok(())
 }
@@ -3406,8 +3396,7 @@ fn tide_etb_you(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if let Some(s) = source
         && g.perm(s).on_bf
     {
-        g.perm_mut(src).data.set(DataKey::Bound, Val::Perm(s));
-        g.perm_mut(s).neutered = true;
+        crate::engine::remade::apply(g, s, crate::engine::remade::Kind::Bound, Some(src));
     }
     crate::glog!(g, "    Tishana's Tidebinder counters {}", name);
     Ok(())
@@ -3564,7 +3553,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.attack = Some(tajic_fs);
     at_once(c, Event::Attack, true);
     let c = r.card(db, "Tishana's Tidebinder")?;
-    c.leaves = Some(tide_free);
     at_once(c, Event::Leaves, true);
     r.card(db, "Tyvar the Bellicose")?.mana_tapped = Some(tyvar);
     register_phase6(r, db)

@@ -72,6 +72,8 @@ pub struct DslCtx {
     pub attack: bool,
     /// --- Tiers 1/2 (isshin): an attack trigger: the creatures attacking as it triggered (0 outside one)
     pub atk_count: i32,
+    /// the effect choosing a target now destroys it: the AI does not pick what can't be destroyed
+    pub destroying: std::cell::Cell<bool>,
 }
 
 impl DslCtx {
@@ -125,7 +127,7 @@ pub fn land_live(d: &crate::cards::CardDef) -> bool {
 
 /// does m's card exile something "until this leaves the battlefield"?
 pub fn exiles_until_it_leaves(g: &Game, m: PermId) -> bool {
-    g.perm(m).ability_cd().is_some_and(|c| {
+    g.own_cd(m).is_some_and(|c| {
         g.db.get(c).abilities.iter().any(|a| {
             let effects = match a {
                 Ability::Spell { effects }
@@ -248,16 +250,20 @@ pub fn num(g: &Game, p: PlayerId, n: Option<&Num>, ctx: &DslCtx, src: Option<Per
 }
 
 fn type_ok(g: &Game, m: PermId, t: &str) -> Option<bool> {
-    let ty = g.perm(m).cd.map(|_| crate::engine::values::ptypes(g, m));
-    let has_t = |x: Types| ty.is_some_and(|t| t.has(x));
     let cre = g.is_creature(m);
+    if t == "creature" {
+        return Some(cre);
+    }
+    let ty = crate::engine::values::ptypes(g, m);
+    let has_t = |x: Types| ty.has(x);
     Some(match t {
-        "creature" => cre,
         "artifact" => has_t(Types::ARTIFACT),
         "enchantment" => has_t(Types::ENCHANTMENT),
         "planeswalker" => has_t(Types::PLANESWALKER),
-        "land" => false,
-        "nonland" => !has_t(Types::LAND) && crate::engine::zones::stands_for(g, m).is_none(),
+        "land" => has_t(Types::LAND),
+        "nonland" => !has_t(Types::LAND),
+        "artifact_creature" => cre && has_t(Types::ARTIFACT),
+        "enchantment_creature" => cre && has_t(Types::ENCHANTMENT),
         "permanent" => true,
         "cp" => cre || has_t(Types::PLANESWALKER),
         "ac" => cre || has_t(Types::ARTIFACT),
@@ -265,6 +271,9 @@ fn type_ok(g: &Game, m: PermId, t: &str) -> Option<bool> {
         "ce" => cre || has_t(Types::ENCHANTMENT),
         "cep" => cre || has_t(Types::ENCHANTMENT) || has_t(Types::PLANESWALKER),
         "ae" => has_t(Types::ARTIFACT) || has_t(Types::ENCHANTMENT),
+        "ace" => cre || has_t(Types::ARTIFACT) || has_t(Types::ENCHANTMENT),
+        "ael" => has_t(Types::ARTIFACT) || has_t(Types::ENCHANTMENT) || has_t(Types::LAND),
+        "al" => has_t(Types::ARTIFACT) || has_t(Types::LAND),
         "nonartifact_creature" => cre && !has_t(Types::ARTIFACT),
         "noncreature" => !cre,
         _ => return None,
@@ -282,6 +291,17 @@ pub fn matches(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option
         && type_ok(g, m, t) == Some(false)
     {
         return false;
+    }
+    if f.min_pow_creature.is_some() || f.basic == Some(false) {
+        let ty = crate::engine::values::ptypes(g, m);
+        let otherwise = ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT);
+        if f.min_pow_creature.is_some_and(|n| g.is_creature(m) && !otherwise && crate::engine::values::epow(g, m) < n) {
+            return false;
+        }
+        let in_a_list = f.kind.as_deref() == Some("ael") && otherwise;
+        if f.basic == Some(false) && !in_a_list && x.cd.is_some_and(|c| g.db.get(c).basic) {
+            return false;
+        }
     }
     match f.controller.as_deref() {
         Some("you") if x.owner != p => return false,
@@ -376,7 +396,7 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
         None | Some("any") => true,
         Some("permanent") => d.perm || d.land,
         Some("creature") => d.creature,
-        Some("land") => d.land && (f.basic != Some(true) || zones::BASIC_LANDS.contains(&&*d.name)),
+        Some("land") => d.land && f.basic.is_none_or(|b| b == zones::BASIC_LANDS.contains(&&*d.name)),
         Some("artifact") => ty(Types::ARTIFACT),
         Some("equipment") => d.has_subtype("equipment"), // Steelshaper's Gift: "an Equipment card"
         Some("enchantment") => ty(Types::ENCHANTMENT),
@@ -391,6 +411,8 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
         Some("cep") => d.creature || ty(Types::ENCHANTMENT) || ty(Types::PLANESWALKER),
         Some("ae") => ty(Types::ARTIFACT) || ty(Types::ENCHANTMENT),
         Some("nonartifact_creature") => d.creature && !ty(Types::ARTIFACT),
+        Some("artifact_creature") => d.creature && ty(Types::ARTIFACT),
+        Some("enchantment_creature") => d.creature && ty(Types::ENCHANTMENT),
         Some(_) => true,
     };
     if !ok {
@@ -543,11 +565,19 @@ pub fn choose_target(
         return Some(pre);
     }
     let cols = src_colors(g, src, spell);
+    // a filter that names more than creatures chooses among every permanent and land, else among the creatures
+    let wide = f.and_then(|f| f.kind.as_deref()).is_some_and(|k| {
+        !matches!(k, "creature" | "artifact_creature" | "enchantment_creature" | "nonartifact_creature")
+    });
     let cands: Vec<PermId> = g
         .players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| g.creature_field(q.id).copied())
+        .flat_map(|q| {
+            let all = wide.then(|| q.perms.iter().chain(q.lands.iter()).copied());
+            let creatures = (!wide).then(|| g.creature_field(q.id).copied());
+            all.into_iter().flatten().chain(creatures.into_iter().flatten())
+        })
         .filter(|&m| {
             matches(g, p, m, f, src)
                 && !(g.perm(m).owner != p
@@ -573,7 +603,8 @@ pub fn choose_target(
     if harmful {
         let opp: Vec<PermId> = cands.iter().copied().filter(|&m| g.perm(m).owner != p).collect();
         if !opp.is_empty() {
-            return max_by(&opp, |m| pval(g, m));
+            let spared = |m: PermId| ctx.destroying.get() && crate::engine::values::indestructible(g, m);
+            return max_by(&opp, |m| if spared(m) { -1.0 } else { pval(g, m) });
         }
         if f.and_then(|f| f.controller.as_deref()) != Some("you") {
             return None;
@@ -588,8 +619,8 @@ pub fn choose_target(
 /// what a removal target has to satisfy besides the card's tags ("with toughness 4 or greater" is in no tag). Only the
 /// effects of the kind the `rem` tag names: the words of a "destroy" mode say nothing about a damage mode (Rip Apart).
 /// Empty: nothing compiled says
-fn removal_filters(g: &Game, c: CardId) -> Vec<Filter> {
-    fn walk(effects: &[Effect], rem: Option<&str>, out: &mut Vec<Filter>) {
+fn removal_filters<'a>(abilities: &'a [Ability], rem: Option<&str>) -> Vec<&'a Filter> {
+    fn walk<'a>(effects: &'a [Effect], rem: Option<&str>, out: &mut Vec<&'a Filter>) {
         for e in effects {
             if matches!(e.kind.as_str(), "destroy" | "exile" | "bounce" | "tuck")
                 && rem.is_none_or(|k| k == e.kind)
@@ -597,7 +628,7 @@ fn removal_filters(g: &Game, c: CardId) -> Vec<Filter> {
                 && matches!(s.sel.as_deref(), Some("target"))
                 && let Some(f) = &s.filter
             {
-                out.push(f.clone());
+                out.push(f);
             }
             for mode in &e.modes {
                 walk(mode, rem, out);
@@ -605,8 +636,7 @@ fn removal_filters(g: &Game, c: CardId) -> Vec<Filter> {
         }
     }
     let mut out = vec![];
-    let rem = g.db.get(c).tags.str(Tag::Rem);
-    for a in abilities(g, c).iter() {
+    for a in abilities {
         match a {
             Ability::Spell { effects } => walk(effects, rem, &mut out),
             Ability::Triggered { event, source, effects, .. }
@@ -620,17 +650,127 @@ fn removal_filters(g: &Game, c: CardId) -> Vec<Filter> {
     out
 }
 
-/// may card c's compiled removal, cast by p, target m? (true when nothing compiled says)
-pub fn removal_allows(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
-    let fs = removal_filters(g, c);
-    fs.is_empty() || fs.iter().any(|f| matches(g, p, m, Some(f), None))
+/// What a removal spell's compiled words let it aim at, read once for all the permanents it is asked about
+pub struct Allowed {
+    card: Option<(CardId, Arc<[Ability]>)>,
+}
+
+impl Allowed {
+    pub fn new(g: &Game, spell: Option<CardId>) -> Allowed {
+        Allowed { card: spell.map(|c| (c, abilities(g, c))) }
+    }
+
+    /// may the spell, cast by p, target m? (true when nothing compiled says)
+    pub fn takes(&self, g: &Game, p: PlayerId, m: PermId) -> bool {
+        let Some((c, abs)) = &self.card else { return true };
+        let fs = removal_filters(abs, g.db.get(*c).tags.str(Tag::Rem));
+        fs.is_empty() || fs.iter().any(|f| matches(g, p, m, Some(f), None))
+    }
+}
+
+/// CR 601.2c: card c's spell has to have targets (its Oracle text, `cards.json` `targets`) and too few of its modes have
+/// theirs for p to cast it: compiled, hand-tagged or with its own code alike
+pub fn lacks_targets(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let Some(t) = g.db.get(c).targets.as_deref() else { return false };
+    let ready = t.modes.iter().filter(|m| m.iter().all(|r| has_targets(g, p, c, r))).count();
+    ready < t.choose as usize
+}
+
+/// are there `r.n` things p's spell c can aim this requirement at?
+fn has_targets(g: &Game, p: PlayerId, c: CardId, r: &crate::export::TargetReq) -> bool {
+    use crate::engine::values::{mana_value, ptypes, untargetable_by_its_controller};
+    let spell = g.db.get(c).colors;
+    let named = |types: Types, permanent: bool, sub: &dyn Fn(&str) -> bool| {
+        let word = |w: &str| match w {
+            "creature" => types.has(Types::CREATURE),
+            "artifact" => types.has(Types::ARTIFACT),
+            "enchantment" => types.has(Types::ENCHANTMENT),
+            "land" => types.has(Types::LAND),
+            "planeswalker" => types.has(Types::PLANESWALKER),
+            "instant" => types.has(Types::INSTANT),
+            "sorcery" => types.has(Types::SORCERY),
+            "permanent" => permanent,
+            "nonland" => permanent && !types.has(Types::LAND),
+            w => w.strip_prefix("sub:").is_none_or(sub),
+        };
+        r.of.is_empty() || r.of.iter().any(|all| all.iter().all(|w| word(w)))
+    };
+    let whose = |q: PlayerId| match r.who.as_str() {
+        "you" => q == p,
+        "opp" => q != p,
+        _ => true,
+    };
+    let held = |v: i32| r.min.is_none_or(|n| v >= n) && r.max.is_none_or(|n| v <= n);
+    let mut found = 0;
+    for q in g.players.iter().filter(|q| q.alive && whose(q.id)) {
+        if r.graveyard {
+            // a spell cast from the graveyard is on the stack by then: no target of its own
+            let mut own = q.id == p && !q.hand.contains(&c);
+            for &x in q.gy.iter() {
+                if own && x == c {
+                    own = false;
+                    continue;
+                }
+                let d = g.db.get(x);
+                let bound = r.bound.as_deref().is_none_or(|b| match b {
+                    "mv" => held(d.cmc as i32),
+                    "pow" => held(d.pow),
+                    _ => held(d.tgh),
+                });
+                if bound && named(d.types, d.perm || d.land, &|s| d.has_subtype(s)) {
+                    found += 1;
+                }
+            }
+            continue;
+        }
+        let lands = q.lands.iter().copied().filter(|l| !q.perms.contains(l));
+        for m in q.perms.iter().copied().chain(lands) {
+            let hidden = if q.id == p {
+                untargetable_by_its_controller(g, m, spell)
+            } else {
+                untargetable(g, m)
+                    || protected_from(g, m, spell)
+                    || crate::impls::tymna_cards::hexproof_from(g, m, spell)
+            };
+            if g.perm(m).phased || hidden || r.combat && !g.in_combat.contains(&m) || r.tapped && !g.perm(m).tapped {
+                continue;
+            }
+            let bound = r.bound.as_deref().is_none_or(|b| match b {
+                "mv" => held(mana_value(g, m) as i32),
+                "pow" => held(epow(g, m)),
+                _ => held(etgh(g, m)),
+            });
+            let sub = |s: &str| crate::engine::chars::subtypes(g, m).iter().any(|x| x.eq_ignore_ascii_case(s));
+            if bound && named(ptypes(g, m), true, &sub) {
+                found += 1;
+            }
+        }
+    }
+    found >= r.n
 }
 
 /// card c's compiled spell has to destroy, exile or bounce a target and p has none it would take: cast, it would do
 /// nothing (CR 601.2c: it couldn't be cast at all without a legal target)
 pub fn nothing_to_aim_at(g: &Game, p: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
-    if !(d.instant || d.sorcery) || g.registry.get(c).is_some_and(|i| i.resolve.is_some()) {
+    if !(d.instant || d.sorcery) {
+        return false;
+    }
+    if lacks_targets(g, p, c) {
+        return true;
+    }
+    // a removal spell (modal ones and those with their own code too) with no permanent of an opponent's it takes and no
+    // face to burn, unless one of its modes asks for no permanent
+    if d.tag(Tag::Rem) && !d.tag(Tag::Wipe) && !has_targetless_mode(g, c) {
+        let t = &d.tags;
+        let kind = t.str(Tag::Rem).unwrap_or("destroy");
+        let tgt = t.str(Tag::Tgt).unwrap_or("c");
+        let face = d.tag(Tag::Face) && g.opps(p).any(|q| crate::human::legal::player_targetable(g, q));
+        if !face && crate::engine::removal::legal_targets(g, p, kind, tgt, t.has(Tag::Mv4), Some(c)).is_empty() {
+            return true;
+        }
+    }
+    if g.registry.get(c).is_some_and(|i| i.resolve.is_some()) {
         return false;
     }
     abilities(g, c).iter().any(|a| {
@@ -642,6 +782,23 @@ pub fn nothing_to_aim_at(g: &Game, p: PlayerId, c: CardId) -> bool {
                         && choose_target(g, p, s, true, &DslCtx::default(), None, Some(c)).is_none()
                 })
         }))
+    })
+}
+
+/// card c's compiled modal spell has a mode that can be chosen with no permanent to aim at (a player loses life, a card
+/// returns from a graveyard): the spell may be cast with no permanent target
+pub fn has_targetless_mode(g: &Game, c: CardId) -> bool {
+    let needs_permanent = |e: &Effect| {
+        let aimed = |s: &Sel| {
+            s.sel.as_deref() == Some("target")
+                && !s.upto.unwrap_or(false)
+                && s.filter.as_ref().and_then(|f| f.kind.as_deref()) != Some("spell")
+        };
+        e.what.as_ref().is_some_and(aimed) || matches!(&e.to, Some(To::Sel(s)) if aimed(s))
+    };
+    abilities(g, c).iter().any(|a| {
+        matches!(a, Ability::Spell { effects }
+            if effects.iter().flat_map(|e| e.modes.iter()).any(|mode| !mode.iter().any(needs_permanent)))
     })
 }
 
@@ -659,15 +816,25 @@ pub fn spell_allows(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
     });
     let modes: Vec<&Vec<Effect>> = modes.by_ref().flatten().flat_map(|e| e.modes.iter()).collect();
     if modes.is_empty() {
-        return removal_allows(g, p, c, m);
+        return Allowed::new(g, Some(c)).takes(g, p, m);
     }
+    // a mode's permanent targets: what it destroys, exiles, returns or damages. A mode with none makes no permanent a
+    // target (choosing it, the spell asks for none)
     modes.iter().any(|mode| {
-        let aimed: Vec<&Filter> = mode
-            .iter()
-            .filter_map(|e| e.what.as_ref().filter(|s| s.sel.as_deref() == Some("target")))
-            .filter_map(|s| s.filter.as_ref())
-            .collect();
-        aimed.is_empty() || aimed.iter().any(|f| matches(g, p, m, Some(f), None))
+        mode.iter().any(|e| {
+            let takes = |f: Option<&Filter>| f.is_none_or(|f| matches(g, p, m, Some(f), None));
+            if let Some(s) = e.what.as_ref().filter(|s| s.sel.as_deref() == Some("target")) {
+                return takes(s.filter.as_ref());
+            }
+            match &e.to {
+                Some(To::Sel(s)) if s.sel.as_deref() == Some("target") => takes(s.filter.as_ref()),
+                Some(To::Sel(s)) if s.sel.as_deref() == Some("any_target") => {
+                    let t = crate::engine::values::ptypes(g, m);
+                    t.has(Types::CREATURE) || t.has(Types::PLANESWALKER)
+                }
+                _ => false,
+            }
+        })
     })
 }
 
@@ -1033,7 +1200,9 @@ fn run(
         }
         "destroy" | "exile" | "bounce" | "tuck" => {
             let sel = sel_or_empty(&e.what);
+            ctx.destroying.set(e.kind == "destroy");
             let mut ms = select(g, p, &sel, true, ctx, src, spell);
+            ctx.destroying.set(false);
             if e.kind == "bounce"
                 && let Some(t) = src.and_then(|s| crate::impls::garland::ropemaster_target(g, p, s))
             {
@@ -2450,6 +2619,11 @@ fn eff_value(kind: &str) -> f64 {
 }
 
 /// how much these effects are worth to p now
+/// a context for choosing a target outside a resolving effect, `destroying` it or not
+fn destroying(destroying: bool) -> DslCtx {
+    DslCtx { destroying: std::cell::Cell::new(destroying), ..DslCtx::default() }
+}
+
 pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>) -> f64 {
     let mut v = 0.0;
     for e in effects {
@@ -2491,8 +2665,9 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
                             * n
                             * if sel.who.as_deref() == Some("each_opponent") { g.opps(p).count() as f64 } else { 1.0 };
                     }
-                    _ => match choose_target(g, p, &sel, true, &DslCtx::default(), None, spell) {
+                    _ => match choose_target(g, p, &sel, true, &destroying(d == "destroy"), None, spell) {
                         None => v -= 1.0,
+                        Some(t) if d == "destroy" && crate::engine::values::indestructible(g, t) => v -= 1.0,
                         Some(t) if g.perm(t).owner == p => v -= pval(g, t) + 0.5, // it would hit your own permanent
                         Some(t) => v += pval(g, t) - 1.5,
                     },
@@ -3458,7 +3633,9 @@ pub fn aim(g: &Game, p: PlayerId, cd: CardId, idx: u16, src: Option<PermId>) -> 
     }
     let effects = ability_effects(g, cd, idx)?;
     let sel = single_target(&effects)?;
-    choose_target(g, p, sel, true, &DslCtx::base(), src, None)
+    let ctx = DslCtx::base();
+    ctx.destroying.set(effects.iter().any(|e| e.kind == "destroy" && effect_target(e) == Some(sel)));
+    choose_target(g, p, sel, true, &ctx, src, None)
 }
 
 /// could the single target of the ability on the stack `it` (`ctx.dsl_ab`) be changed to permanent `new`: a legal

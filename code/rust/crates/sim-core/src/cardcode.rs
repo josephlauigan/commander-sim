@@ -519,7 +519,8 @@ pub fn granted_kw(g: &Game, m: PermId, kw: &str) -> bool {
         return false;
     }
     let kw = crate::sym::intern(kw);
-    hooks::hooked(g, Event::GrantKw).iter().any(|(src, imp)| (imp.grant_kw.unwrap())(g, *src, m, kw))
+    let older = |src| crate::engine::remade::shadowed(g, m, src); // lost with its abilities since
+    hooks::hooked(g, Event::GrantKw).iter().any(|(src, imp)| !older(*src) && (imp.grant_kw.unwrap())(g, *src, m, kw))
 }
 
 /// mine.ring_unblockable (the Ring, level 1)

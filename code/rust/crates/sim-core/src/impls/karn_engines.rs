@@ -600,19 +600,32 @@ fn tron_land_want(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// search p's library for a land card (any land, not only a basic) and put it onto the battlefield (tapped or not) or
 /// into the hand, then shuffle; the AI takes the one it wants most (`land_want`). The card, if one was found.
 pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res<Option<CardId>> {
+    fetch_land_where(g, p, to_hand, tapped, |d| d.land)
+}
+
+/// `fetch_land` for a narrower search ("a land card with a basic land type")
+pub fn fetch_land_where(
+    g: &mut Game,
+    p: PlayerId,
+    to_hand: bool,
+    tapped: bool,
+    wanted: fn(&crate::cards::CardDef) -> bool,
+) -> Res<Option<CardId>> {
     let c = if crate::human::is_human(g, p) {
         let got = crate::human::choices::search(
             g,
             p,
-            &|g: &Game, c: CardId| g.db.get(c).land,
+            &|g: &Game, c: CardId| g.db.get(c).land && wanted(g.db.get(c)),
             1,
             "Search for a land card",
             true,
         )?;
         got.first().copied()
     } else {
-        let cands: Vec<CardId> =
-            crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+        let cands: Vec<CardId> = crate::engine::zones::searchable(g, p)
+            .into_iter()
+            .filter(|&c| g.db.get(c).land && wanted(g.db.get(c)))
+            .collect();
         let pick = max_by(&cands, |c| land_want(g, p, c));
         if let Some(c) = pick {
             let lib = &mut g.player_mut(p).library;

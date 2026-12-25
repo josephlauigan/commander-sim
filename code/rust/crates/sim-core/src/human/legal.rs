@@ -237,10 +237,14 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.has_dsl() && !cast::additional_cost(g, p, c, true).unwrap_or(false) {
         return Some(format!("You can't pay {name}'s additional cost."));
     }
+    if crate::dsl::lacks_targets(g, p, c) {
+        return Some(format!("{name} has no legal target right now."));
+    }
     let tg = spell_targets(g, p, c);
     if let Some(t) = &tg
         && t.is_empty()
         && !d.tag(Tag::Wipe)
+        && !crate::dsl::has_targetless_mode(g, c)
     {
         return Some(format!("{name} has no legal target right now."));
     }
@@ -284,32 +288,12 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     None
 }
 
-// ------------------------------------------------------------------ targets
 fn ty_has(g: &Game, m: PermId, t: Types) -> bool {
-    match g.perm(m).cd {
-        Some(c) => g.db.get(c).types.has(t),
-        None => t == Types::CREATURE, // a token's 'C'
-    }
+    engine::values::ptypes(g, m).has(t)
 }
 
 pub(crate) fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
-    let cr = g.is_creature(m);
-    let (a, pw, e) =
-        (ty_has(g, m, Types::ARTIFACT), ty_has(g, m, Types::PLANESWALKER), ty_has(g, m, Types::ENCHANTMENT));
-    match kind {
-        "cp" => cr || pw,
-        "cap" => cr || a || pw,
-        "ce" => cr || e,
-        "cep" => cr || e || pw, // --- card-models-3: Get Lost
-        "nl" | "p" => true,
-        "a" => a,
-        "cna" => cr && !a,
-        "ae" => a || e,
-        "blue" => colors_of(g, m).has('U'),
-        "ac" => cr || a,
-        "ace" => cr || a || e, // March of Otherworldly Light
-        _ => cr,               // 'c' and anything unknown
-    }
+    engine::removal::takes(g, kind, m, engine::values::ptypes(g, m))
 }
 
 /// What spell c may target, by the rules (not by what the AI would pick): a list of permanents and players, or None
@@ -329,15 +313,13 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
     let kind = t.str(Tag::Rem).unwrap_or("destroy");
     for q in g.players.iter().filter(|q| q.alive) {
         let reach = |m: PermId| engine::removal::aura_reaches_land(g, kind, m);
-        // lands are listed apart: an Aura that may enchant one reaches them, and a creature land is a creature
-        let lands = q.lands.iter().copied().filter(|&l| (g.is_land_creature(l) || reach(l)) && !q.perms.contains(&l));
+        // lands are listed apart
+        let lands = engine::removal::reached_lands(g, q.id, kind, tgt, t.has(Tag::Alsoart));
         for m in q.perms.iter().copied().chain(lands) {
             let x = g.perm(m);
-            let land = reach(m) && crate::engine::values::ptypes(g, m).has(Types::LAND);
-            if x.phased || !(land || tgt_ok(g, tgt, m)) {
-                continue;
-            }
-            if t.has(Tag::Alsoart) && !g.is_creature(m) && !ty_has(g, m, Types::ARTIFACT) {
+            let land = reach(m) && ty_has(g, m, Types::LAND);
+            let destroy_art = t.has(Tag::Alsoart) && ty_has(g, m, Types::ARTIFACT); // Abrade's other mode
+            if x.phased || !(land || destroy_art || tgt_ok(g, tgt, m)) {
                 continue;
             }
             if untargetable(g, m)
@@ -407,7 +389,7 @@ pub fn target_extra_cost(g: &Game, _p: PlayerId, c: CardId, x: Target) -> (u32, 
 // ------------------------------------------------------------------ equipment
 /// the equip cost of equipment m, or None if m isn't equipment
 pub fn equip_cost(g: &Game, m: PermId) -> Option<u32> {
-    let cd = g.db.get(g.perm(m).cd?);
+    let cd = g.db.get(g.perm(m).ability_cd()?); // (an Equipment without abilities has no equip)
     for a in cd.abilities.iter() {
         if let crate::dsl::model::Ability::Static { kind, mana, .. } = a
             && kind == "equip_cost"
@@ -843,6 +825,10 @@ pub fn what(kind: &str) -> &'static str {
     match kind {
         "c" => "creature",
         "cp" => "creature or planeswalker",
+        "pw" => "planeswalker",
+        "en" => "enchantment",
+        "al" => "artifact or land",
+        "nbl" => "nonbasic land",
         "cap" => "creature, artifact or planeswalker",
         "ce" => "creature or enchantment",
         "cep" => "creature, enchantment or planeswalker",

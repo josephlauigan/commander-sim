@@ -945,8 +945,14 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
                 crate::human::choices::sacrifice_one_of(g, q, &all, why)?;
                 continue;
             }
-            let toks: Vec<PermId> =
-                g.player(q).perms.iter().copied().filter(|&m| g.perm(m).token && !g.perm(m).phased).collect();
+            let perms: Vec<PermId> = g
+                .player(q)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&m| !g.perm(m).phased && !crate::engine::values::no_sac(g, m))
+                .collect();
+            let toks: Vec<PermId> = perms.iter().copied().filter(|&m| g.perm(m).token).collect();
             let cheapest = min_by(&toks, |m| pval(g, m)); // their choice: the cheapest thing
             let counted = crate::engine::zones::sacrificeable(g, q)
                 .into_iter()
@@ -956,13 +962,12 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
             } else if let Some(m) = cheapest {
                 die(g, m, "sac")?;
             } else if g.player(q).lands.len() > 4 {
-                sac_last_land(g, q);
-            } else if !g.player(q).perms.is_empty() {
-                let perms = g.player(q).perms.clone();
+                sac_last_land(g, q)?;
+            } else if !perms.is_empty() {
                 let m = min_by(&perms, |m| pval(g, m)).unwrap();
                 die(g, m, "sac")?;
             } else if !g.player(q).lands.is_empty() {
-                sac_last_land(g, q);
+                sac_last_land(g, q)?;
             }
         }
         // (a copy of Kefka has no other face, like Marvin)
@@ -988,9 +993,9 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
 }
 
 /// q's last land to the graveyard (Python: `L = q.lands.pop(); q.gy.append(L.cd)`)
-fn sac_last_land(g: &mut Game, q: PlayerId) {
+fn sac_last_land(g: &mut Game, q: PlayerId) -> Res {
     let l = *g.player(q).lands.last().unwrap();
-    crate::engine::turn::remove_land(g, q, l, Some(crate::engine::zones::Zone::Gy));
+    crate::impls::t3_korvold::sac_given_land(g, q, l)
 }
 
 /// Kefka, Ruler of Ruin: whenever an opponent loses life during your turn, you draw that many cards (not optional,
@@ -1935,7 +1940,7 @@ fn strip_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let cd = g.perm(l).real_card();
-    crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
+    crate::impls::lands::sac_land(g, p, l)?; // the sacrifice is a cost
     let xn = g.db.get(g.perm(x).card()).name.to_string();
     crate::glog!(g, "  {} sacrifices Strip Mine: destroy {xn} ({})", g.player(p).name, g.player(q).name);
     if ability_window_card(g, p, cd, &format!("destroy {xn}"), None, None)? && g.player(q).lands.contains(&x) {

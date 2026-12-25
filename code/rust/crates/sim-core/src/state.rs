@@ -30,8 +30,6 @@ pub const MAX_SEATS: usize = 4;
 /// code is ported.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DataKey {
-    /// set while an ability of this permanent resolves (`stack::resolving`): CR 113.7a, `Perm::lost_abilities`
-    Resolving,
     /// the cards a permanent exiled and an ability of it looks for (`common::exile_with`): a `Val::List` of entries
     ExiledWith,
     Abducted,
@@ -650,6 +648,8 @@ pub struct Perm {
     pub before_copy: Option<BeforeCopy>,
     /// while Song of the Dryads or Imprisoned in the Moon makes it a land (`impls::land_auras`): what it was before
     pub land_was: Option<Box<LandWas>>,
+    /// the effects that changed what it is, and what it was before them (`engine::remade`)
+    pub changes: Option<Box<crate::engine::remade::Changes>>,
 }
 
 /// what a permanent was before an Aura made it a land
@@ -696,10 +696,10 @@ impl Perm {
         if self.lost_abilities() { None } else { self.cd }
     }
 
-    /// It has no abilities: it lost them (`neutered`). Not while an ability it already had on the stack resolves: that
-    /// one is not lost with them (CR 113.7a), and what reads its name or tags then is the ability itself
+    /// It has no abilities: it lost them (`neutered`). An ability it already had on the stack still resolves (CR
+    /// 113.7a): that ability's own code reads its card with `Game::own_cd`
     pub fn lost_abilities(&self) -> bool {
-        self.neutered && !self.data.truthy(DataKey::Resolving)
+        self.neutered
     }
 
     /// Which abilities does it have now? The name they go by: empty once it lost them. What it is called (the legend
@@ -1624,7 +1624,11 @@ pub struct Game {
     /// whether the entry now being made is of a spell that was cast (Mockingbird reads the mana spent only then)
     pub entry_was_cast: bool,
     /// permanents entered, numbered in order (born)
+    /// the source of the ability that is resolving or being activated (`stack::resolving`)
+    pub resolving_src: Option<PermId>,
     pub enter_no: u32,
+    /// the permanents with a change in force or waiting (`engine::remade`)
+    pub changed: Vec<PermId>,
     /// permanents that entered this turn
     pub entered: Vec<(TurnStamp, PermId)>,
     /// lands put onto the battlefield this turn (`add_land`): with `entered`, every permanent that entered this turn
@@ -1987,7 +1991,9 @@ impl Game {
             spent_keep: false,
             entering_spent: 0,
             entry_was_cast: false,
+            resolving_src: None,
             enter_no: 0,
+            changed: vec![],
             entered: vec![],
             lands_in: vec![],
             in_combat: vec![],
@@ -2163,6 +2169,13 @@ impl Game {
         self.dmg_marks.iter().any(|x| x.0 == m && x.1 == ts)
     }
 
+    /// the card of m as the resolving ability of m reads it: its own card, abilities lost since or not (CR 113.7a).
+    /// Nothing else reads through a loss: statics, mana, keywords and other triggers ask `Perm::ability_cd`
+    pub fn own_cd(&self, m: PermId) -> Option<CardId> {
+        let x = self.perm(m);
+        if self.resolving_src == Some(m) { x.cd } else { x.ability_cd() }
+    }
+
     pub fn turn_stamp(&self) -> TurnStamp {
         TurnStamp { round: self.round, active: self.active }
     }
@@ -2234,6 +2247,7 @@ impl Game {
             exc: CopyExc::default(),
             before_copy: None,
             land_was: None,
+            changes: None,
         };
         if let Some(c) = cd {
             use crate::tag::Tag;

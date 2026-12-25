@@ -106,7 +106,7 @@ pub fn dauthi_exiles(g: &Game, owner: PlayerId) -> bool {
 /// N of m's annihilator, read from its card as last known (it works after m left): `x` is its +1/+1 counters, any other
 /// value the number. None for a card without the ability.
 pub fn annihilator_n(g: &Game, m: PermId) -> Option<i32> {
-    let cd = g.perm(m).ability_cd()?;
+    let cd = g.own_cd(m)?; // (its own attack trigger still resolves if it lost its abilities since: CR 113.7a)
     let v = g.db.get(cd).tags.str(Tag::Annihilator)?;
     if v == "x" { Some(g.perm(m).plus.max(0)) } else { v.parse().ok() }
 }

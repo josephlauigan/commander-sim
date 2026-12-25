@@ -136,7 +136,7 @@ fn name_of(g: &Game, c: CardId) -> &str {
 // ------------------------------------------------------------------ what may be copied
 /// is x of the kind? (its current types: a token made as an artifact is one, an animated land is a creature)
 fn of_kind(g: &Game, x: PermId, kind: Kind) -> bool {
-    let mut ty = crate::engine::values::ptypes(g, x); // a copy may have types in addition
+    let mut ty = crate::engine::chars::card_types(g, x); // a copy may have types in addition
     if g.perm(x).data.get(DataKey::Land).is_some() {
         ty = Types::union(ty, Types::LAND); // the creature standing in for an animated land
     }

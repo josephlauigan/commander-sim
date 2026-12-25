@@ -122,12 +122,7 @@ pub fn sac_worst_land(g: &mut Game, q: PlayerId) -> Res {
 pub fn sac_given_land(g: &mut Game, q: PlayerId, l: PermId) -> Res {
     let cd = g.perm(l).card();
     crate::glog!(g, "    {} sacrifices {}", pname(g, q), g.db.get(cd).name);
-    super::lands::sac_land(g, q, l)?;
-    if !g.hooks.is_empty() {
-        let what = Call::Sacrifice { p: q, what: Sacrificed::Card(cd) };
-        crate::engine::hooks::fire_trigger_for_land(g, l, Event::Sacrifice, what)?;
-    }
-    crate::engine::zones::tergrid_steal(g, q, cd, q)
+    super::lands::sac_land(g, q, l)
 }
 
 /// q sacrifices one artifact as a cost: a Treasure, then a Clue, a Food, then its least valuable artifact permanent

@@ -1180,7 +1180,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         ctx.target = Some(pick!(choices::aura_cast_target(g, p, c, spec, true)?));
     }
-    if let Some(tgts) = legal::spell_targets(g, p, c) {
+    // (a modal spell with a mode that asks for no permanent is cast with no target when there is none)
+    if let Some(tgts) = legal::spell_targets(g, p, c)
+        && !(tgts.is_empty() && crate::dsl::has_targetless_mode(g, c))
+    {
         // targets are chosen before the spell is paid for
         if tgts.is_empty() {
             return Ok(Some(format!("{cname} has no legal target right now.")));

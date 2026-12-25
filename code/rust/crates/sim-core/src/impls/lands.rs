@@ -11,7 +11,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, pay, total_mana};
 use crate::engine::refs::{move_refs, retarget};
-use crate::engine::removal::apply_removal;
+use crate::engine::removal::apply_removal_each;
 use crate::engine::repl;
 use crate::engine::stack::ability_window_card;
 use crate::engine::tutors::{card_worth, shuffle_library};
@@ -133,31 +133,30 @@ pub fn can_pay_without(g: &mut Game, p: PlayerId, l: PermId, generic: u32, pips:
     ok
 }
 
-/// lands.sac_land: p sacrifices land l (it goes to the graveyard)
+/// The one way a land is sacrificed, with every event of it: it leaves the battlefield, a land card is put into the
+/// graveyard, the sacrifice triggers see it and an opposing Tergrid takes it. A land creature (Dryad Arbor) dies, which
+/// sees to all of that. A land that is no longer there is not sacrificed.
 pub fn sac_land(g: &mut Game, p: PlayerId, l: PermId) -> Res {
-    if has_land(g, p, l) && g.is_land_creature(l) {
-        return crate::engine::zones::die(g, l, "sac"); // a creature (Dryad Arbor): it dies as one too
+    if !has_land(g, p, l) {
+        return Ok(());
     }
-    let cd = g.perm(l).real_card();
-    let mut card = false; // (a token land, a Mirrorworks copy, just ceases to exist: no card goes to the graveyard)
-    if has_land(g, p, l) {
-        card = crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
+    if g.is_land_creature(l) {
+        return crate::engine::zones::die(g, l, "sac");
     }
-    if card && !g.hooks.is_empty() {
-        crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
+    let (was, cd) = (g.perm(l).card(), g.perm(l).real_card());
+    // (a token land, a Mirrorworks copy, just ceases to exist: no card goes to the graveyard)
+    let card = crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
+    if !g.hooks.is_empty() {
+        if card {
+            crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
+        }
+        let what = Call::Sacrifice { p, what: crate::hooks::Sacrificed::Card(was) };
+        crate::engine::hooks::fire_trigger_for_land(g, l, Event::Sacrifice, what)?;
+    }
+    if card {
+        crate::engine::zones::tergrid_steal(g, p, cd, p)?;
     }
     Ok(())
-}
-
-/// common.best_opp_nonland (a copy: common.rs is ported separately): the most valuable opposing permanent passing
-/// `pred`
-fn best_opp_nonland(g: &Game, p: PlayerId, pred: impl Fn(PermId) -> bool) -> Option<PermId> {
-    let cs: Vec<PermId> = g
-        .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| !g.perm(m).phased && !untargetable(g, m) && pred(m))
-        .collect();
-    max_by(&cs, |m| pval(g, m))
 }
 
 // ------------------------------------------------------------------ creature lands
@@ -371,20 +370,53 @@ fn cycler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ------------------------------------------------------------------ channel lands (from hand)
 const BOSEIJU: &str = "Boseiju, Who Endures";
 
-fn boseiju_pred(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| {
-        let t = g.db.get(c).types;
-        !g.is_creature(m) && (t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT))
+/// the generic mana of a channel cost, {1} less for each legendary creature p controls
+pub(crate) fn channel_generic(g: &Game, p: PlayerId, generic: u32) -> u32 {
+    let legends = g
+        .creature_field(p)
+        .filter(|&&m| g.is_creature(m) && !g.perm(m).phased && crate::cardcode::is_legendary(g, m))
+        .count() as u32;
+    generic.saturating_sub(legends)
+}
+
+/// every permanent and land, anyone's, that p's channel ability can target and `takes` accepts
+pub(crate) fn channel_targets(g: &Game, p: PlayerId, takes: impl Fn(&Game, PermId, Types) -> bool) -> Vec<PermId> {
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().chain(q.lands.iter().filter(|l| !q.perms.contains(l))).copied())
+        .filter(|&m| {
+            !g.perm(m).phased
+                && (g.perm(m).owner == p || !untargetable(g, m))
+                && takes(g, m, crate::engine::values::ptypes(g, m))
+        })
+        .collect()
+}
+
+/// "target artifact, enchantment, or nonbasic land an opponent controls"
+fn boseiju_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+    channel_targets(g, p, |g, m, t| {
+        let x = g.perm(m);
+        x.owner != p
+            && (t.has(Types::ARTIFACT)
+                || t.has(Types::ENCHANTMENT)
+                || t.has(Types::LAND) && !x.cd.is_some_and(|c| g.db.get(c).basic))
     })
 }
 
-/// channel {1}{G}: destroy an opponent's artifact, enchantment or nonbasic land (they may search for a basic); used
-/// on a valuable artifact or enchantment
+/// channel {1}{G}: destroy an opponent's artifact, enchantment or nonbasic land; its controller may search for a land
+/// with a basic land type. The AI uses it on a valuable artifact or enchantment; a person picks any legal target
 fn boseiju(g: &mut Game, _c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if !can_pay(g, p, 1, "G", false) {
+    if !can_pay(g, p, channel_generic(g, p, 1), "G", false) {
         return Ok(vec![]);
     }
-    let Some(t) = best_opp_nonland(g, p, |m| boseiju_pred(g, m)) else { return Ok(vec![]) };
+    let cands = boseiju_targets(g, p);
+    if crate::human::is_human(g, p) {
+        return Ok(if cands.is_empty() { vec![] } else { vec![opt(0.0, "channel Boseiju".into(), boseiju_go, 0)] });
+    }
+    let nonland: Vec<PermId> =
+        cands.into_iter().filter(|&m| !crate::engine::values::ptypes(g, m).has(Types::LAND)).collect();
+    let Some(t) = max_by(&nonland, |m| pval(g, m)) else { return Ok(vec![]) };
     let v = pval(g, t);
     if v < 4.0 {
         return Ok(vec![]);
@@ -393,17 +425,54 @@ fn boseiju(g: &mut Game, _c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Ve
 }
 
 fn boseiju_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
-    let t = PermId(arg as u32);
+    let n = channel_generic(g, p, 1);
     let Some(c) = g.db.id(BOSEIJU) else { return Ok(false) };
-    if !hand_proper(g, p).contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, 1, "G", false) {
+    if !hand_proper(g, p).contains(&c) || !can_pay(g, p, n, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "G", false)?;
+    let cands = boseiju_targets(g, p);
+    let t = if crate::human::is_human(g, p) {
+        let why = "Boseiju: destroy which artifact, enchantment or nonbasic land?";
+        let Some(t) = crate::human::cards::pick_perm(g, p, "destroy", why, &cands, Some("cancel"))? else {
+            return Ok(false);
+        };
+        t
+    } else {
+        PermId(arg as u32)
+    };
+    if !cands.contains(&t) {
+        return Ok(false);
+    }
+    pay(g, p, n, "G", false)?;
     channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Boseiju", g.player(p).name);
-    if g.perm(t).on_bf {
-        apply_removal(g, Some(p), t, "destroy", None)?;
+    if !crate::engine::ward::pay_ward(g, p, t)? {
+        return Ok(true); // countered by ward: nothing else happens
     }
+    // an ability on the stack: it can be answered, and a person's Rings of Brighthearth copy it
+    crate::engine::stack::ability_run_w(g, p, None, Some(c), "destroy", None, Some(t), 0.0, |g, is_copy| {
+        let cands = boseiju_targets(g, p);
+        let mut t = t;
+        if is_copy && crate::human::is_human(g, p) {
+            let why = "The copy of Boseiju's ability: destroy which permanent?";
+            t = crate::human::cards::pick_perm(g, p, "destroy", why, &cands, Some("keep the target"))?.unwrap_or(t);
+        }
+        if !cands.contains(&t) {
+            return Ok(()); // no legal target any more: the ability does nothing
+        }
+        if is_copy && !crate::engine::ward::pay_ward(g, p, t)? {
+            return Ok(()); // a copy targets anew: its ward counters it
+        }
+        let q = g.perm(t).owner;
+        if g.player(q).lands.contains(&t) {
+            crate::impls::fixes::destroy_land(g, q, t)?;
+        } else {
+            apply_removal_each(g, Some(p), t, "destroy", None)?; // (targeted above: the ward is paid once)
+        }
+        // "That player may search their library for a land card with a basic land type"
+        crate::impls::karn_engines::fetch_land_where(g, q, false, false, |d| !d.land_types.is_empty())?;
+        Ok(())
+    })?;
     Ok(true)
 }
 

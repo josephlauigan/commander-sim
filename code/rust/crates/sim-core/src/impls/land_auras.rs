@@ -35,7 +35,6 @@ pub fn make_land(g: &mut Game, m: PermId, kind: Sym, lasting: bool) -> Res<PermI
     if fresh {
         // an Aura that becomes a land is an Aura no longer: what it did ends
         if g.auras.contains(&m) {
-            crate::impls::bulk_blue::kasmina_detach(g, m);
             crate::impls::garland_cards::coerce_detach(g, m);
             crate::impls::galadriel::abduction_detach(g, m);
             g.auras.retain(|&a| a != m);

@@ -24,7 +24,7 @@ use crate::engine::zones::{
     min_by, searchable,
 };
 use crate::flow::Res;
-use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Sacrificed, Src};
+use crate::hooks::{Action, Assign, Event, Opt, Registry, Sacrificed, Src};
 use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
@@ -198,14 +198,7 @@ pub fn sac_worst_permanent(g: &mut Game, p: PlayerId, exclude: Option<PermId>) -
     if let Some(l) = first_max(&lands, |l| (g.perm(l).tapped, std::cmp::Reverse(colours(l)))) {
         // Python: min(p.lands, key=lambda L: (not L.tapped, len(L.cd.tags.get('c', ''))))
         let cd = g.perm(l).card();
-        let went = crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
-        if !g.hooks.is_empty() {
-            let what = Call::Sacrifice { p, what: Sacrificed::Card(cd) };
-            crate::engine::hooks::fire_trigger_for_land(g, l, Event::Sacrifice, what)?;
-            if went {
-                crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
-            }
-        }
+        crate::impls::lands::sac_land(g, p, l)?;
         return Ok(Some(Sacrificed::Card(cd)));
     }
     Ok(None)
@@ -1755,40 +1748,93 @@ fn depravity(g: &mut Game, src: Src, p: PlayerId) -> Res {
     Ok(())
 }
 
-/// sacrifices a spare creature each end step (creature type only): each opponent sacrifices a creature, or loses 2 and
-/// you draw
+/// the permanent card types of something that can be sacrificed (a counted token is an artifact)
+fn permanent_types(g: &Game, x: crate::engine::zones::Sacrifice) -> Vec<Types> {
+    use crate::engine::zones::Sacrifice;
+    let t = match x {
+        Sacrifice::Perm(m) => crate::engine::values::ptypes(g, m),
+        Sacrifice::Token(_) => Types::ARTIFACT,
+    };
+    [Types::ARTIFACT, Types::CREATURE, Types::ENCHANTMENT, Types::LAND, Types::PLANESWALKER]
+        .into_iter()
+        .filter(|&w| t.has(w))
+        .collect()
+}
+
+/// person q picks one of `of` to sacrifice for Braids, or none (`none`: what that answer says)
+fn braids_pick(
+    g: &mut Game,
+    q: PlayerId,
+    of: &[crate::engine::zones::Sacrifice],
+    why: &str,
+    none: &str,
+) -> Res<Option<crate::engine::zones::Sacrifice>> {
+    use crate::engine::zones::Sacrifice;
+    let labels: Vec<String> = of
+        .iter()
+        .map(|&x| match x {
+            Sacrifice::Perm(m) => crate::human::legal::describe_target(g, q, crate::human::Target::Perm(m)),
+            Sacrifice::Token(kind) => format!("a {kind}"),
+        })
+        .collect();
+    Ok(crate::human::choices::choose(g, q, "sacrifice", why, &labels, Some(none), None)?.map(|k| of[k]))
+}
+
+/// "At the beginning of your end step, you may sacrifice an artifact, creature, enchantment, land, or planeswalker. If
+/// you do, each opponent may sacrifice a permanent of their own that shares a card type with it. For each opponent who
+/// doesn't, that player loses 2 life and you draw a card." A person chooses both; the AI gives up a spare creature
 fn braids(g: &mut Game, src: Src, p: PlayerId) -> Res {
+    use crate::engine::zones::{Sacrifice, sacrifice_cheapest, sacrifice_one, sacrificeable};
     if p != g.perm(src).owner {
         return Ok(());
     }
-    let fodder = |g: &Game| creatures(g, p).into_iter().filter(|&m| m != src && spare(g, m, 2.0)).collect::<Vec<_>>();
+    let human = crate::human::is_human(g, p);
+    let fodder = |g: &Game| -> Vec<Sacrifice> {
+        if human {
+            return sacrificeable(g, p);
+        }
+        creatures(g, p).into_iter().filter(|&m| m != src && spare(g, m, 2.0)).map(Sacrifice::Perm).collect()
+    };
     if fodder(g).is_empty() {
         return Ok(());
     }
-    let name = "sacrifice a creature: opponents sacrifice or you drain";
+    let name = "sacrifice a permanent: opponents sacrifice or you drain";
     if !trigger_window(g, p, Some(src), name, None)? {
         return Ok(());
     }
     let fod = fodder(g);
-    let Some(m) = min_by(&fod, |m| pval(g, m)) else { return Ok(()) };
-    // "a permanent of their own that shares a card type with it": an artifact creature lets them give an artifact, a
-    // counted token too
-    let types = crate::engine::chars::card_types(g, m);
-    die(g, m, "sac")?;
+    let chosen = if human {
+        let why = "Braids: sacrifice which artifact, creature, enchantment, land or planeswalker?";
+        braids_pick(g, p, &fod, why, "sacrifice nothing")?
+    } else {
+        let spare: Vec<PermId> =
+            fod.iter().filter_map(|&x| if let Sacrifice::Perm(m) = x { Some(m) } else { None }).collect();
+        min_by(&spare, |m| pval(g, m)).map(Sacrifice::Perm)
+    };
+    let Some(m) = chosen else { return Ok(()) };
+    let types = permanent_types(g, m);
+    sacrifice_one(g, p, m)?;
     for q in g.opps(p).collect::<Vec<_>>() {
-        use crate::engine::zones::Sacrifice;
-        let shares: Vec<Sacrifice> = crate::engine::zones::sacrificeable(g, q)
+        let shares: Vec<Sacrifice> = sacrificeable(g, q)
             .into_iter()
-            .filter(|&x| {
-                matches!(x, Sacrifice::Perm(y) if g.is_creature(y))
-                    || (types.has(Types::ARTIFACT) && x.is_artifact(g))
-                    || matches!(x, Sacrifice::Perm(y) if types.has(Types::ENCHANTMENT)
-                        && crate::engine::chars::card_types(g, y).has(Types::ENCHANTMENT))
-            })
+            .filter(|&x| permanent_types(g, x).iter().any(|t| types.contains(t)))
             .collect();
-        if !shares.is_empty() {
-            crate::engine::zones::sacrifice_cheapest(g, q, &shares)?;
+        let gives = if shares.is_empty() {
+            false
+        } else if crate::human::is_human(g, q) {
+            let why = "Braids: sacrifice a permanent that shares a card type, or lose 2 life?";
+            match braids_pick(g, q, &shares, why, "lose 2 life")? {
+                Some(y) => {
+                    sacrifice_one(g, q, y)?;
+                    true
+                }
+                None => false,
+            }
         } else {
+            sacrifice_cheapest(g, q, &shares)?;
+            true
+        };
+        if !gives {
             lose_life(g, q, 2, Some(p), "drain", None)?;
             draw(g, p, 1, false)?;
         }

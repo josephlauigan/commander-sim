@@ -324,20 +324,7 @@ fn sacrifice_fodder(g: &mut Game, actor: PlayerId, f: Fodder) -> Res {
             }
         }
         Fodder::Perm(x) if g.player(actor).lands.contains(&x) && !g.is_creature(x) => {
-            let cd = g.perm(x).real_card();
-            let went = crate::engine::turn::remove_land(g, actor, x, Some(Zone::Gy));
-            if !g.hooks.is_empty() {
-                let what = crate::hooks::Call::Sacrifice { p: actor, what: crate::hooks::Sacrificed::Card(cd) };
-                crate::engine::hooks::fire_trigger_for_land(g, x, crate::hooks::Event::Sacrifice, what)?;
-                if went {
-                    crate::engine::hooks::fire_trigger_for_land(
-                        g,
-                        x,
-                        crate::hooks::Event::LandGy,
-                        crate::hooks::Call::Cards { p: actor, cards: vec![cd] },
-                    )?;
-                }
-            }
+            crate::impls::lands::sac_land(g, actor, x)?
         }
         Fodder::Perm(x) => die(g, x, "sac")?,
     }

@@ -31,7 +31,7 @@ fn owner(g: &Game, m: PermId) -> PlayerId {
 
 /// a permanent's card name ("" for a token without a card)
 fn cname(g: &Game, m: PermId) -> &str {
-    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
+    g.own_cd(m).map_or("", |c| &g.db.get(c).name) // (an ability of m's own that is resolving reads it: CR 113.7a)
 }
 
 /// `c.bomb or c.pow`
@@ -53,7 +53,7 @@ fn ability(utility: f64, label: String, src: PermId, f: crate::hooks::AbilityFn,
 pub fn is_artifact(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
     // (an Aura that made it a creature and nothing else took the type; Liquimetal's later mark still gives it back)
-    let typeless = matches!(crate::engine::chars::remade(x), Some("elk" | "coward"));
+    let typeless = crate::engine::remade::now(x).is_some_and(|n| n.only == Some(Types::CREATURE));
     (!typeless && x.cd.is_some_and(|c| is_art_card(g, c)))
         || match x.data.get(DataKey::Artifact) {
             // Liquimetal Torque: an artifact until the end of the turn it was marked on

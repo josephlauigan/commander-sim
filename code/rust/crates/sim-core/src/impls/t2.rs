@@ -14,7 +14,7 @@ use crate::engine::mana::{can_pay, can_pay_phyrexian, can_pay_spell, cost_of, pa
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::turn::{crack_fetch, remove_land};
+use crate::engine::turn::crack_fetch;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, pval, threat, untargetable};
 use crate::engine::zones::{
@@ -56,7 +56,7 @@ fn card_sub(g: &Game, c: CardId, s: &str) -> bool {
 
 /// a permanent's card name ("" for a token without a card)
 fn cname(g: &Game, m: PermId) -> &str {
-    g.perm(m).ability_cd().map_or("", |c| &g.db.get(c).name)
+    g.own_cd(m).map_or("", |c| &g.db.get(c).name) // (an ability of m's own that is resolving reads it: CR 113.7a)
 }
 
 /// `c.bomb or c.pow`
@@ -1221,10 +1221,7 @@ fn gitrog_up(g: &mut Game, src: Src, p: PlayerId) -> Res {
             (!land.tapped, g.db.get(land.card()).tags.str(Tag::C).map_or(0, |s| s.chars().count()))
         })
         .unwrap();
-        let cd = g.perm(l).card();
-        if remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy)) {
-            crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
-        }
+        crate::impls::lands::sac_land(g, p, l)?;
     } else {
         die(g, src, "sac")?;
     }

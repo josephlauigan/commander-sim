@@ -45,6 +45,10 @@ impl Types {
     pub fn union(self, o: Types) -> Types {
         Types(self.0 | o.0)
     }
+
+    pub fn without(self, o: Types) -> Types {
+        Types(self.0 & !o.0)
+    }
 }
 
 /// A set of colours (W U B R G).
@@ -303,6 +307,8 @@ pub struct CardDef {
     pub basic: bool,
     /// events its Python implementation handles (for tracking the port; empty for cards with no hooks)
     pub python_hooks: Box<[Box<str>]>,
+    /// the targets its spell has to have (`dsl::lacks_targets`)
+    pub targets: Option<Box<crate::export::CastTargets>>,
 }
 
 impl CardDef {
@@ -409,6 +415,7 @@ impl CardDef {
             ),
             basic: r.basic,
             python_hooks: r.python_hooks.iter().map(|s| s.as_str().into()).collect(),
+            targets: r.targets.clone().map(Box::new),
         })
     }
 }
@@ -458,6 +465,7 @@ pub fn engine_made() -> Vec<RawCard> {
         basic: false,
         python_hooks: vec![],
         spell_prio: false,
+        targets: None,
     };
     r.derived = r.compute_derived();
     let mut out = vec![r.clone()];

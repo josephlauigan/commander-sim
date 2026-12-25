@@ -185,14 +185,7 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
             continue;
         }
         match choice {
-            Choice::Land(l) => {
-                let cd = g.perm(l).card();
-                crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
-                if !g.hooks.is_empty() {
-                    let what = Call::Sacrifice { p, what: crate::hooks::Sacrificed::Card(cd) };
-                    crate::engine::hooks::fire_trigger_for_land(g, l, Event::Sacrifice, what)?;
-                }
-            }
+            Choice::Land(l) => crate::impls::lands::sac_land(g, p, l)?,
             Choice::Sac(Fodder::Treasure) => {
                 g.player_mut(p).tokens.sacrifice("Treasure", 1);
                 if !g.hooks.is_empty() {
@@ -506,6 +499,7 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         fire_trigger(g, Event::Cast, Call::Cast { caster: p, c })?;
     }
     crate::impls::t45_urza_yawgmoth::spell_crime(g, p, c)?; // --- Tiers 4/5 (urza-yawgmoth): Forsaken Miner
+    crate::impls::card_models::binding_from_gy(g, p, c)?; // Ugin's Binding, from the graveyard
     crate::impls::t45_edgar::eminence(g, p, c)?; // --- Tiers 4/5 (edgar): Edgar Markov, from the command zone too
     if has(g, p, Tag::Jin) && (artifact || instant_or_sorcery) && once_per_turn(g, p, "jincopy") {
         let src = find(g, p, Tag::Jin)[0];

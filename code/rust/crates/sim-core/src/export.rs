@@ -71,6 +71,40 @@ pub struct RawCard {
     /// Events the card's Python implementation handles: what has to be ported by hand.
     pub python_hooks: Vec<String>,
     pub spell_prio: bool,
+    /// the targets an instant or sorcery has to have (cardgen `targets`); absent: it can always be cast
+    #[serde(default)]
+    pub targets: Option<CastTargets>,
+}
+
+/// CR 601.2c: of a spell's modes (one for a spell with no choice), `choose` must have all their targets
+#[derive(Debug, Clone, Deserialize)]
+pub struct CastTargets {
+    pub choose: u32,
+    pub modes: Vec<Vec<TargetReq>>,
+}
+
+/// one target a mode has to have: `n` different things, each all the words of one of `of` ("artifact", "creature",
+/// "nonland", "sub:cleric" ...; empty: any card)
+#[derive(Debug, Clone, Deserialize)]
+pub struct TargetReq {
+    pub n: u32,
+    pub of: Vec<Vec<String>>,
+    #[serde(default)]
+    pub graveyard: bool,
+    /// "you", "opp" or "" (anyone's)
+    #[serde(default)]
+    pub who: String,
+    #[serde(default)]
+    pub combat: bool,
+    #[serde(default)]
+    pub tapped: bool,
+    /// "mv", "pow" or "tgh", held to `min` or `max`
+    #[serde(default)]
+    pub bound: Option<String>,
+    #[serde(default)]
+    pub min: Option<i32>,
+    #[serde(default)]
+    pub max: Option<i32>,
 }
 
 impl RawCard {

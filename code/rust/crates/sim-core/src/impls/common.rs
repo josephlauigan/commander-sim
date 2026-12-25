@@ -313,8 +313,9 @@ pub fn human_aura_host(g: &Game, p: PlayerId, spec: &AuraSpec, a: PermId) -> Res
     )
 }
 
+/// what the Aura `a` does now: nothing for one without abilities
 fn spec_of(g: &Game, a: PermId) -> Option<&'static AuraSpec> {
-    aura_spec(g, g.perm(a).cd?)
+    aura_spec(g, g.perm(a).ability_cd()?)
 }
 
 /// common.own_host: the creature an Aura should go on: the commander in a voltron deck, else the best creature
@@ -773,14 +774,16 @@ fn partials_bonus(g: &Game, m: PermId) -> i32 {
 
 /// common.attached_kw: an Aura on m gives it keyword kw
 pub fn attached_kw(g: &Game, m: PermId, kw: &str) -> bool {
-    auras_on_iter(g, m).any(|a| spec_of(g, a).is_some_and(|s| s.kws.contains(&kw)))
+    auras_on_iter(g, m)
+        .any(|a| !crate::engine::remade::shadowed(g, m, a) && spec_of(g, a).is_some_and(|s| s.kws.contains(&kw)))
 }
 
 /// common.attached_prot: the colours m's Auras give it protection from
 pub fn attached_prot(g: &Game, m: PermId) -> Colors {
     auras_on_iter(g, m).fold(Colors::NONE, |s, a| {
         let fixed = spec_of(g, a).map_or(Colors::NONE, |spec| Colors::from_letters(spec.prot));
-        s.union(fixed).union(super::bulk_white::chosen_color(g, a)) // Cho-Manno's Blessing: the colour chosen
+        let s = s.union(fixed);
+        if g.perm(a).neutered { s } else { s.union(super::bulk_white::chosen_color(g, a)) } // Cho-Manno's Blessing
     })
 }
 
@@ -804,7 +807,6 @@ pub fn aura_fall(g: &mut Game, m: PermId) -> Res {
     for a in g.auras.clone() {
         if a == m {
             reanimator_detach(g, a)?;
-            crate::impls::bulk_blue::kasmina_detach(g, a); // Kasmina's Transmutation leaves: the creature is itself again
             crate::impls::garland_cards::coerce_detach(g, a); // Coerced to Kill leaves: control goes back
             if let Some(i) = g.auras.iter().position(|&x| x == a) {
                 g.auras.remove(i);
@@ -1071,7 +1073,8 @@ pub fn oring_exile_min(
 /// whatever it has become by then), and not give the card back with an ability of its own (607.2a: which it must still
 /// have as it leaves)?
 pub fn exiles_for_a_duration(g: &Game, src: PermId) -> bool {
-    match g.perm(src).ability_cd().and_then(|c| g.registry.get(c)).filter(|i| i.leaves.is_some()) {
+    // (read by the ability that exiles: the duration is part of it, abilities lost since it triggered or not)
+    match g.own_cd(src).and_then(|c| g.registry.get(c)).filter(|i| i.leaves.is_some()) {
         Some(imp) => !crate::engine::hooks::leave_hook_is_trigger(imp, crate::hooks::Event::Leaves),
         None => crate::dsl::exiles_until_it_leaves(g, src),
     }
@@ -2735,46 +2738,67 @@ fn sign_in_blood(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 
 // ---- Otawara, Soaring City: channel {3}{U} (less per legendary creature), discard: bounce
 /// Full: land; channelled from hand to bounce a real threat
+/// "target artifact, creature, enchantment, or planeswalker", anyone's
+fn otawara_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+    crate::impls::lands::channel_targets(g, p, |g, m, t| {
+        g.is_creature(m) || t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT) || t.has(Types::PLANESWALKER)
+    })
+}
+
+/// channel {3}{U} (less per legendary creature): return one to its owner's hand. The AI bounces a valuable opposing
+/// permanent; a person picks any legal target
 fn otawara(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    let legends =
-        g.creature_field(p).filter(|&&m| g.is_creature(m) && def(g, m).is_some_and(|d| d.tag(Tag::Leg))).count() as i64;
-    let n = (3 - legends).max(0) as u32;
+    let n = crate::impls::lands::channel_generic(g, p, 3);
     if !can_pay(g, p, n, "U", false) {
         return Ok(vec![]);
     }
-    let cands: Vec<PermId> = g
-        .opps(p)
-        .flat_map(|q| g.creature_field(q).copied())
-        .filter(|&m| {
-            !untargetable(g, m)
-                && !g.perm(m).phased
-                && (g.is_creature(m)
-                    || def(g, m).is_some_and(|d| {
-                        d.types.has(Types::ARTIFACT)
-                            || d.types.has(Types::ENCHANTMENT)
-                            || d.types.has(Types::PLANESWALKER)
-                    }))
-        })
-        .collect();
-    let Some(t) = max_by(&cands, |m| pval(g, m)) else { return Ok(vec![]) };
+    let cands = otawara_targets(g, p);
+    let arg = |t: PermId| (c.0 as i64) | ((n as i64) << 16) | ((t.0 as i64) << 24);
+    if crate::human::is_human(g, p) {
+        let label = "Channel Otawara".into();
+        return Ok(cands.first().map(|&t| opt_plan(0.0, label, otawara_go, arg(t))).into_iter().collect());
+    }
+    let theirs: Vec<PermId> = cands.into_iter().filter(|&m| g.perm(m).owner != p).collect();
+    let Some(t) = max_by(&theirs, |m| pval(g, m)) else { return Ok(vec![]) };
     if pval(g, t) < 4.0 {
         return Ok(vec![]);
     }
-    let arg = (c.0 as i64) | ((n as i64) << 16) | ((t.0 as i64) << 24);
-    Ok(vec![opt_plan(pval(g, t) - 4.0, format!("Channel Otawara -> {}", name_of(g, t)), otawara_go, arg)])
+    Ok(vec![opt_plan(pval(g, t) - 4.0, format!("Channel Otawara -> {}", name_of(g, t)), otawara_go, arg(t))])
 }
 
 fn otawara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
-    let (c, n, t) = (CardId((arg & 0xffff) as u16), ((arg >> 16) & 0xff) as u32, PermId((arg >> 24) as u32));
-    if !crate::engine::values::hand_proper(g, p).contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, n, "U", false) {
+    let (c, mut t) = (CardId((arg & 0xffff) as u16), PermId((arg >> 24) as u32));
+    let n = crate::impls::lands::channel_generic(g, p, 3);
+    if !crate::engine::values::hand_proper(g, p).contains(&c) || !can_pay(g, p, n, "U", false) {
+        return Ok(false);
+    }
+    let cands = otawara_targets(g, p);
+    if crate::human::is_human(g, p) {
+        let why = "Otawara: return which artifact, creature, enchantment or planeswalker to its owner's hand?";
+        let Some(picked) = crate::human::cards::pick_perm(g, p, "bounce", why, &cands, Some("cancel"))? else {
+            return Ok(false);
+        };
+        t = picked;
+    }
+    if !cands.contains(&t) {
         return Ok(false);
     }
     pay(g, p, n, "U", false)?;
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Otawara", player_name(g, p));
-    if g.perm(t).on_bf {
-        apply_removal(g, Some(p), t, "bounce", None)?;
-    }
+    // an ability on the stack: it can be answered, and a person's Rings of Brighthearth copy it
+    crate::engine::stack::ability_run_w(g, p, None, Some(c), "return to hand", None, Some(t), 0.0, |g, is_copy| {
+        let cands = otawara_targets(g, p);
+        let mut t = t;
+        if is_copy && crate::human::is_human(g, p) {
+            let why = "The copy of Otawara's ability: return which permanent?";
+            t = crate::human::cards::pick_perm(g, p, "bounce", why, &cands, Some("keep the target"))?.unwrap_or(t);
+        }
+        if cands.contains(&t) {
+            apply_removal(g, Some(p), t, "bounce", None)?;
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -4114,9 +4138,10 @@ fn ballista_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// common._tutor_etb: a creature tutor's enter trigger (Spellseeker, Recruiter of the Guard, Goblin Matron; t5.py
 /// registers Trophy Mage and Tribute Mage with it): t1.tutor_named with the card's TUTOR_PRED
 pub fn tutor_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    let Some(pred) = tutor_pred(card_name(g, src)) else { return Ok(()) };
+    let name = g.own_cd(src).map_or("", |c| &g.db.get(c).name); // (lost since it triggered or not: CR 113.7a)
+    let Some(pred) = tutor_pred(name) else { return Ok(()) };
     if m == src && trigger_window(g, owner(g, src), Some(src), "search for a card", None)? {
-        let by = card_name(g, src).to_string();
+        let by = g.own_cd(src).map_or(String::new(), |c| g.db.get(c).name.to_string());
         super::t1::tutor_named(g, owner(g, src), &|g, c| pred(g.db.get(c)), 1, "hand", &by)?;
     }
     Ok(())
@@ -4331,7 +4356,7 @@ pub fn saga_lore_one(g: &mut Game, p: PlayerId, l: PermId) -> Res {
             }
             if g.player(p).lands.contains(&l) {
                 // (it may have left in response: bounced, destroyed)
-                crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
+                crate::impls::lands::sac_land(g, p, l)?; // 714.4: the Saga is sacrificed
             }
             if let Some(i) = g.player(p).sagas.iter().position(|x| x.0 == l) {
                 g.player_mut(p).sagas.remove(i);
@@ -4363,7 +4388,7 @@ pub fn saga_lore_one(g: &mut Game, p: PlayerId, l: PermId) -> Res {
                     g.db.get(c).name
                 );
             }
-            crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
+            crate::impls::lands::sac_land(g, p, l)?; // 714.4: the Saga is sacrificed
             if let Some(i) = g.player(p).sagas.iter().position(|x| x.0 == l) {
                 g.player_mut(p).sagas.remove(i);
             }

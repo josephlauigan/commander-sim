@@ -32,6 +32,9 @@ pub struct Filter {
     pub nonlegendary: Option<bool>,
     pub max_pow: Option<i32>,
     pub min_pow: Option<i32>,
+    /// "... or creature with power 4 or greater" (Exorcise): the least power of a creature; what else the type names
+    /// qualifies as it is
+    pub min_pow_creature: Option<i32>,
     pub nontoken: Option<bool>,
     /// "a creature token" (Sheoldred's Edict): tokens only
     pub token: Option<bool>,
