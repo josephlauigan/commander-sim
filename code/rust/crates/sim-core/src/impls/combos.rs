@@ -1247,9 +1247,8 @@ fn castable_any(g: &Game, q: PlayerId) -> bool {
 
 /// combos.combo_options: go for a ready combo (an outside deck's; ctr_risk: the chance a spell in it is countered)
 pub fn combo_options(g: &mut Game, p: PlayerId, ctr_risk: f64, post: Option<bool>) -> Res<Vec<Opt>> {
-    if g.player(p).t6 && post.is_some() {
-        t6_measure(g, p); // Tier 6 speed measurement: stats only
-    }
+    // Tier 6 speed measurement: stats only. What it reads of a line is read once: the loop below takes it over
+    let mut read = if g.player(p).t6 && post.is_some() { t6_measure(g, p) } else { vec![] };
     let key = hand_key(g, p);
     if post.is_none() || crate::ai::is_main(key) {
         return Ok(vec![]); // g.combo_decks: the outside decks
@@ -1273,7 +1272,10 @@ pub fn combo_options(g: &mut Game, p: PlayerId, ctr_risk: f64, post: Option<bool
         if g.player(p).combo_turn == Some((g.player(p).turns, cmb.name)) {
             continue; // already gone for this turn: `attempt_run` refuses a second try
         }
-        let ((ok, _, casts), takes) = ready_and_takes(g, p, cmb);
+        let ((ok, _, casts), takes) = match read.iter().position(|x| x.0 == i) {
+            Some(at) => read.swap_remove(at).1,
+            None => ready_and_takes(g, p, cmb),
+        };
         if !ok || !playable(g, p, cmb, &casts) {
             continue;
         }
@@ -1315,6 +1317,9 @@ fn ready_and_takes(g: &Game, p: PlayerId, cmb: &Combo) -> (Ready, Option<Takes>)
         "Sanguine Bond + Exquisite Blood" => both(bond_halves(g, p).and_then(|pair| started(g, p, pair))),
         "Aluren + Chulane + a bouncing creature" => both(aluren_plan(g, p)),
         "Kinnan + Basalt Monolith" => both(kinnan_basalt_plan(g, p).map(|(keys, takes)| (keys, vec![], takes))),
+        "Kinnan + Basalt Monolith + Thrasios (draw the deck)" => {
+            both(crate::impls::t6_combos_extra::thrasios_plan(g, p))
+        }
         "Kinnan + Freed from the Real / Pemmin's Aura" => {
             both(kinnan_aura_plan(g, p).map(|(keys, takes)| (keys, vec![], takes)))
         }
@@ -2122,6 +2127,13 @@ impl Attacker {
             && self.menace >= other.menace
     }
 
+    /// no more power or toughness than the pump alone gives: what a creature has on top of so large a pump decides
+    /// nothing, and the found creatures are told apart by what does. (Less never claims a kill that more would not)
+    pub(crate) fn capped(mut self, pump: i64) -> Self {
+        (self.pow, self.tgh) = (self.pow.min(pump), self.tgh.min(pump));
+        self
+    }
+
     /// the likelier to get through, the higher
     pub(crate) fn rank(&self) -> (bool, i64) {
         (self.flies, self.pow)
@@ -2299,6 +2311,16 @@ impl Blocker {
     }
 }
 
+/// q's creatures that could block the attack
+fn walls(g: &Game, q: PlayerId, untaps: bool) -> Vec<PermId> {
+    g.player(q)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| g.is_creature(m) && !g.perm(m).phased && (untaps || !g.perm(m).tapped))
+        .collect()
+}
+
 /// keep the opponents one attack by `pool` takes out, each creature attacking one of them. An attacker without trample
 /// that is blocked deals nothing; with it the blocker takes its own toughness (1 from deathtouch, whatever protects it:
 /// CR 702.19b), all of the damage when its first strike kills the attacker first. A blocker with lifelink gains its
@@ -2335,14 +2357,6 @@ pub(crate) fn split_attack(
         pool.retain(|a| a.on.is_some());
     }
     pool.sort_by_key(|a| std::cmp::Reverse(a.pow));
-    let walls = |q: PlayerId| -> Vec<PermId> {
-        g.player(q)
-            .perms
-            .iter()
-            .copied()
-            .filter(|&m| g.is_creature(m) && !g.perm(m).phased && (untaps || !g.perm(m).tapped))
-            .collect()
-    };
     // creatures no rule can tell apart block and are blocked alike: each pair of kinds is judged once, and only when
     // a split asks for it
     let hosts = hosts(g);
@@ -2361,7 +2375,7 @@ pub(crate) fn split_attack(
         .iter()
         .map(|&q| {
             let mut ws: Vec<Blocker> = vec![];
-            for b in walls(q) {
+            for b in walls(g, q, untaps) {
                 let at = ws.len();
                 let w = match ws.iter().find(|w| alike(w.m, b)) {
                     Some(w) => Blocker { m: b, ..*w },
@@ -2392,7 +2406,19 @@ pub(crate) fn split_attack(
     // these attackers (indices into the pool) kill the k-th opponent through its best blocks. The blocks are bounded
     // from both sides first, and matched exactly only where the bounds leave it open
     let lives: Vec<i64> = order.iter().map(|x| life(x.1)).collect();
+    // the fewest attackers that can kill the k-th opponent: where each of its blockers stops any of them whole, more
+    // than it has blockers
+    let whole = pool.iter().all(|a| !a.trample && !a.menace && a.pow > 0);
+    let need: Vec<usize> = (0..order.len())
+        .map(|k| {
+            let ws = &order[k].2;
+            if whole && (0..ws.len()).all(|b| (0..pool.len()).all(|a| worth(k, b, a) > 0)) { ws.len() + 1 } else { 1 }
+        })
+        .collect();
     let kills = |k: usize, sent: &[usize]| {
+        if sent.len() < need[k] {
+            return false;
+        }
         let total: i64 = sent.iter().map(|&a| pool[a].pow).sum();
         let spare = total - lives[k];
         if sent.is_empty() || spare < 0 {
@@ -2443,7 +2469,7 @@ pub(crate) fn split_attack(
     let all: Vec<usize> = (0..pool.len()).collect();
     let dead = match (0..order.len()).find(|&k| any && kills(k, &all)) {
         Some(k) => vec![k],
-        None => most_killed(order.len(), &like, &stoppable, &kills),
+        None => most_killed(&need, &like, &stoppable, &kills),
     };
     let out: Vec<PlayerId> = dead.into_iter().map(|k| order[k].1).collect();
     takes.who.retain(|q| out.contains(q));
@@ -2456,15 +2482,16 @@ const GAINS_ON_ENTRY: [&str; 4] = ["Authority of the Consuls", "Soul Warden", "S
 /// many ways to send some of them; beyond it only the quick splits are read, which may miss a kill and claim none
 const SPLIT_STATES: usize = 1024;
 
-/// the most opponents that disjoint groups of attackers kill, the earlier ones first among equals. `like`: for each
+/// the most opponents that disjoint groups of attackers kill, the earlier ones first among equals. `need`: for each
+/// opponent, the fewest attackers that can kill it. `like`: for each
 /// attacker the first one that is the same to every defender; `stoppable`: can the k-th opponent block it
 fn most_killed(
-    opps: usize,
+    need: &[usize],
     like: &[usize],
     stoppable: &dyn Fn(usize, usize) -> bool,
     kills: &dyn Fn(usize, &[usize]) -> bool,
 ) -> Vec<usize> {
-    let n = like.len();
+    let (opps, n) = (need.len(), like.len());
     // the quick splits: the weakest opponent first, the biggest attackers or first those it has nothing to block with
     let mut left: Vec<usize> = (0..n).collect();
     let mut quick = vec![];
@@ -2518,6 +2545,7 @@ fn most_killed(
     groups
         .into_iter()
         .take_while(|group| *group != quick)
+        .filter(|group| group.iter().map(|&k| need[k]).sum::<usize>() <= n)
         .find(|group| {
             // the sets of attackers that can have been sent once each of these opponents is dead
             let mut sent = vec![false; states];
@@ -3288,12 +3316,13 @@ pub fn normal_play_window(g: &mut Game, p: PlayerId, acting: PermId) -> Res<bool
 /// lines was ready (every piece in hand or in play and the mana to run it, now) and the first round one was a tutor
 /// away (exactly one piece group missing, a piece of it in the library, a tutor in hand, mana for tutor + that piece +
 /// the line). Hidden information is used: this is a measurement. Writes only `sp|` stats; no decisions, no RNG.
-fn t6_measure(g: &mut Game, p: PlayerId) {
+fn t6_measure(g: &mut Game, p: PlayerId) -> Vec<(usize, (Ready, Option<Takes>))> {
     use crate::t6stats::{speed_flag, speed_mark};
     let st = |g: &Game, k: &str| g.player(p).stats.contains_key(&crate::sym::intern(k));
     let (has_ready, gone) = (st(g, "sp|ready"), st(g, "sp|go"));
+    let mut read = vec![];
     if has_ready && gone {
-        return;
+        return read;
     }
     let mut any_ready = false;
     let mut reach = false; // one tutor away now (checked at every decision, for `sp|away_now`)
@@ -3311,8 +3340,9 @@ fn t6_measure(g: &mut Game, p: PlayerId) {
         if !in_deck && !cmb.groups.iter().any(|grp| grp.iter().any(|n| held.contains(n))) && cmb.steps.is_empty() {
             continue;
         }
-        let (ok, _, casts) = (cmb.ready)(g, p);
-        if ok && playable(g, p, cmb, &casts) {
+        read.push((i, ready_and_takes(g, p, cmb)));
+        let Some((_, ((ok, _, casts), _))) = read.last() else { continue };
+        if *ok && playable(g, p, cmb, casts) {
             any_ready = true;
             break;
         }
@@ -3328,6 +3358,7 @@ fn t6_measure(g: &mut Game, p: PlayerId) {
     } else if reach {
         speed_mark(g, p, "reach");
     }
+    read
 }
 
 // --- ai-audit: read-only accessors for the goldfish loss accounting (gf_audit.rs), stats only

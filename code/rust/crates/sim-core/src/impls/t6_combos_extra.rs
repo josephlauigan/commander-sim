@@ -234,7 +234,7 @@ fn finale_attack(g: &Game, p: PlayerId, any: bool) -> Takes {
         for &c in g.player(p).library.iter().chain(&g.player(p).gy) {
             let d = g.db.get(c);
             if d.creature && !d.has_kw("defender") {
-                let a = combos::Attacker::card(g, p, c, PUMP, false);
+                let a = combos::Attacker::card(g, p, c, PUMP, false).capped(PUMP);
                 if !finds.iter().any(|b| b.covers(&a)) {
                     finds.retain(|b| !a.covers(b));
                     finds.push(a);
@@ -273,22 +273,36 @@ fn finale_castable(g: &Game, p: PlayerId) -> bool {
         .is_some_and(|c| casts_in_a_row(g, p, &[(c, "hand")]))
 }
 
-fn outlet_ready(g: &Game, p: PlayerId, outlet: &str) -> Ready {
-    let (Some(k), Some(b), Some(o)) = (bf(g, p, KINNAN), bf(g, p, BASALT), bf(g, p, outlet)) else { return no() };
+/// the outlet's line with everything but its attack: the pieces, when the rest is in order
+fn outlet_pieces(g: &Game, p: PlayerId, outlet: &str) -> Option<Vec<PermId>> {
+    let (k, b, o) = (bf(g, p, KINNAN)?, bf(g, p, BASALT)?, bf(g, p, outlet)?);
     // Only Thrasios into a reachable Finale is currently modeled with a verified payoff.
     // Reserve the startup mana and Finale's GG together; the loop makes colorless only.
     if outlet != THRASIOS
         || !check::works(g, p, o)
         || !check::works(g, p, b)
         || !check::mana_works(g, p, b)
-        || !finale_combat(g, p)
         || !in_hand_or_lib(g, p, "Finale of Devastation")
         || !can_pay(g, p, if g.perm(b).tapped { 3 } else { 0 }, "GG", false)
         || !finale_castable(g, p)
     {
-        return no();
+        return None;
     }
-    (true, vec![k, b, o], vec![])
+    Some(vec![k, b, o])
+}
+
+fn outlet_ready(g: &Game, p: PlayerId, outlet: &str) -> Ready {
+    match outlet_pieces(g, p, outlet) {
+        Some(keys) if finale_combat(g, p) => (true, keys, vec![]),
+        _ => no(),
+    }
+}
+
+/// the Thrasios line's readiness and whom it takes out, from one reading of the attack
+pub(crate) fn thrasios_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Takes)> {
+    let keys = outlet_pieces(g, p, THRASIOS)?;
+    let takes = finale_takes(g, p);
+    (!takes.is_empty()).then_some((keys, vec![], takes))
 }
 
 fn ready_thrasios(g: &Game, p: PlayerId) -> Ready {
