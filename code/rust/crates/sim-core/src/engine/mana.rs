@@ -2892,7 +2892,7 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
     let mut after = left_after(g, u, sets, &plan);
     let made: u32 = {
         let now = as_planned(u, &plan.col);
-        (0..u.len()).filter(|&i| tapped(&plan, i)).map(|i| now[i].amt.max(now[i].lent_n)).sum()
+        left_untapped(g, u, &plan.used, &plan.col).1.into_iter().map(|i| now[i].amt.max(now[i].lent_n)).sum()
     };
     if made <= total {
         return (plan, after);
@@ -2907,33 +2907,51 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
         Some(one(i)? + one(j)?)
     };
     let movable = |i: usize| !matches!(u[i].src, Source::Pool(_)) && u[i].shape != Shape::Convoke;
+    // (a land and the Aura on it are one tap: either may be left with nothing while the other pays)
+    let one_tap = |i: usize, j: usize| tapped_by(g, &u[i]).is_some_and(|x| tapped_by(g, &u[j]) == Some(x));
     'better: loop {
         for i in (0..u.len()).filter(|&i| tapped(&plan, i) && movable(i)) {
-            for j in (0..u.len()).filter(|&j| j != i && tapped(&plan, j) && movable(j)) {
+            for j in (0..u.len()).filter(|&j| j != i && (tapped(&plan, j) || one_tap(i, j)) && movable(j)) {
                 let was = price(&plan.used, &plan.col, i, j);
                 let Some(was) = was else { continue };
                 let spare_i = plan.used[i] > letters(&plan.col[i]);
                 let spare_j = plan.used[j] > letters(&plan.col[j]);
                 let pips = plan.col[i].chars().enumerate().filter(|x| x.1 != OWN_FILTER);
-                // (a generic mana over to j; a pip over to j with its mana; a pip for one of j's generic)
-                let moves = std::iter::once((None, true))
+                // (a generic mana over to j; a pip over to j with its mana; a pip for one of j's generic; and every pip
+                // of i over at once, with as many of its mana as may be: where one alone leaves i tapped for the same
+                // colour. An activation's cost stays)
+                let owed = |c: char| c != OWN_FILTER && !activation_pip(c);
+                let n_owed = plan.col[i].chars().filter(|&c| owed(c)).count() as u32;
+                let all = (0..=n_owed).map(|m| (None, m, true)).filter(|_| n_owed > 1);
+                let moves = std::iter::once((None, 1, false))
                     .filter(|_| spare_i)
-                    .chain(pips.flat_map(|(at, _)| [(Some(at), true), (Some(at), false)]));
-                for (pip, with_mana) in moves {
-                    if !with_mana && !spare_j {
+                    .chain(pips.flat_map(|(at, _)| [(Some(at), 1, false), (Some(at), 0, false)]))
+                    .chain(all);
+                for (pip, mana, every) in moves {
+                    if mana == 0 && !every && !spare_j {
                         continue;
                     }
                     let (mut used, mut col) = (plan.used.clone(), plan.col.clone());
-                    if with_mana {
+                    if mana > 0 {
                         // (a source left with nothing to pay would be untapped: that is another choice of taps)
-                        if used[i] <= 1 {
+                        let held = || (0..u.len()).any(|k| k != i && plan.used[k] > 0 && one_tap(i, k));
+                        if used[i] < mana || used[i] == mana && !one_tap(i, j) && !held() {
                             continue;
                         }
-                        (used[i], used[j]) = (used[i] - 1, used[j] + 1);
+                        (used[i], used[j]) = (used[i] - mana, used[j] + mana);
                     }
                     if let Some(at) = pip {
                         let c = col[i].remove(at);
                         col[j].insert(0, c);
+                    }
+                    if every {
+                        let pips: String = col[i].chars().filter(|&c| owed(c)).collect();
+                        col[i].retain(|c| !owed(c));
+                        col[j].insert_str(0, &pips);
+                        // (j pays no more pips than it pays mana)
+                        if (col[j].chars().filter(|&c| c != OWN_FILTER).count() as u32) > used[j] {
+                            continue;
+                        }
                     }
                     let Some(now) = price(&used, &col, i, j) else { continue };
                     if (now.fatal, now.loss, now.paid) > (was.fatal, was.loss, was.paid) {
@@ -3335,8 +3353,8 @@ fn worth_of(sets: &Sets, reach: &[Option<Reach>], free: impl Fn(usize) -> bool) 
 /// boards of this many units or fewer, with a source that needs mana to be activated, are measured exactly (`Pools`)
 const EXACT_UNITS: usize = 8;
 /// ... none of which makes more than this, nor all of them together more than `EXACT_MANA`
-const EXACT_SOURCE: u32 = 8;
-const EXACT_MANA: u32 = 20;
+const EXACT_SOURCE: u32 = 12;
+const EXACT_MANA: u32 = 36;
 
 /// every way each unit can be tapped, for counting what a set of them can make: a source that needs mana to be
 /// activated is not told apart from the others by sets of colours (its {1} and a colour want the same source)
@@ -4272,6 +4290,8 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
     let u = mana_units(g, p, convoke);
     let Some((used, col)) = plan_pay(g, &u, generic, pips) else { return Ok(false) };
     let u = as_planned(&u, &col).into_owned();
+    // (what each tap leaves floating is chosen for the whole payment, before any of it is spent)
+    let floats = float_plan(g, Some(p), &u, &used, &col);
     for i in spend_order(g, &u, &used, &col) {
         let w = &u[i];
         if used[i] > 0 {
@@ -4289,7 +4309,8 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
                 )
                 && !on_demand
             {
-                float_leftover(g, p, &u, &used, &col, i, &col[i]);
+                let lent = uses_lent(g, &u[i], used[i], &col[i]);
+                float_add(g, p, &u, i, lent, &col[i], &floats[i]);
                 // (Arena of Glory's second {R}, floating, keeps the haste)
                 if w.act.is_some_and(|a| a.spec.gives == ActGives::Untap) {
                     g.player_mut(p).mana.mark_haste(w.amt - used[i]);
@@ -4298,7 +4319,7 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
         }
     }
     if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) {
-        land_aura_taps(g, p, &u, &used)?;
+        land_aura_taps(g, p, &u, &used, &floats)?;
     }
     g.mana_spent = g.mana_spent.saturating_sub(activation_mana(&u, &col));
     Ok(true)
@@ -4325,12 +4346,7 @@ pub(crate) fn spend_order(g: &Game, u: &[Unit], used: &[u32], col: &[String]) ->
 
 /// A payment that used a land or an Aura on it taps the land for all of it: the land is tapped if only the Aura's mana
 /// was used, and what was not used (the land's, or another Aura's) floats.
-pub(crate) fn land_aura_taps(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32]) -> Res {
-    let land_of = |g: &Game, s: Source| match s {
-        Source::Land(l) | Source::RestrLand(l) => Some(l),
-        Source::LandAura(a) => g.perm(a).attached,
-        _ => None,
-    };
+pub(crate) fn land_aura_taps(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32], floats: &[Floats]) -> Res {
     let auras: Vec<(usize, PermId)> = (0..u.len())
         .filter(|&i| matches!(u[i].src, Source::LandAura(_)))
         .filter_map(|i| Some((i, land_of(g, u[i].src)?)))
@@ -4350,11 +4366,11 @@ pub(crate) fn land_aura_taps(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32]
             let colored = g.mana_colored;
             spend_unit(g, p, u[i], 0, "")?;
             g.mana_colored = colored; // none of the land's mana was spent
-            float_leftover(g, p, u, used, &none, i, "");
+            float_leftover(g, p, u, used, &none, i, &floats[i]);
         }
         for &(i, x) in &auras {
             if x == l && used[i] == 0 {
-                float_leftover(g, p, u, used, &none, i, "");
+                float_leftover(g, p, u, used, &none, i, &floats[i]);
             }
         }
     }
@@ -4367,12 +4383,20 @@ pub(crate) fn land_aura_taps(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32]
 /// colour, none as {C}, several as any; mana of a restricted source keeps its restriction (Mishra's Workshop's
 /// {C}{C} after a one-mana artifact still pays only for artifact spells). A source of several mana floats what it could
 /// really make: a Lotus tapped for {U}{U}{U} floats blue, a Karoo that paid its {B} floats the {G} (`leftover_groups`).
-fn float_leftover(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32], col: &[String], i: usize, pips: &str) {
-    let lent = uses_lent(g, &u[i], used[i], pips);
-    float_made(g, p, u, used, col, i, lent, used[i], pips);
+fn float_leftover(g: &mut Game, p: PlayerId, u: &[Unit], used: &[u32], col: &[String], i: usize, left: &Floats) {
+    let lent = uses_lent(g, &u[i], used[i], &col[i]);
+    float_made(g, p, u, used, col, i, lent, used[i], &col[i], left);
 }
 
-/// The mana of the tap of unit i (with the lent ability: `lent`) past `n`, of which `pips` paid those colours, floats
+/// What a tap floats: kinds and counts, those of a trigger's extra mana apart (`true`)
+pub(crate) type Floats = Vec<(Kind, u32, bool)>;
+
+/// the most ways one tap's leftover, and the leftovers of one payment together, are weighed by
+const FLOAT_WAYS: usize = 16;
+const FLOAT_MIXES: usize = 64;
+
+/// The mana of the tap of unit i (with the lent ability: `lent`) past `n`, of which `pips` paid those colours, floats:
+/// with `left` among it, where that can be (what the whole payment means to leave of this tap)
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn float_made(
     g: &mut Game,
@@ -4384,7 +4408,20 @@ pub(crate) fn float_made(
     lent: bool,
     n: u32,
     pips: &str,
+    left: &Floats,
 ) {
+    let pool = &g.player(p).mana;
+    let held: [u32; 5] = std::array::from_fn(|k| pool.get(Kind::of_letter(WUBRG[k])));
+    let mut ways = float_ways(g, Some(p), u, used, col, i, lent, n, pips, held);
+    let of = |way: &Floats, kind: Kind| way.iter().filter(|x| x.0 == kind).map(|x| x.1).sum::<u32>();
+    let at = ways.iter().position(|way| left.iter().all(|x| of(way, x.0) >= of(left, x.0)));
+    if let Some(floats) = (!ways.is_empty()).then(|| ways.swap_remove(at.unwrap_or(0))) {
+        float_add(g, p, u, i, lent, pips, &floats);
+    }
+}
+
+/// puts what the tap of unit i floats in the pool, with the restriction of its source
+fn float_add(g: &mut Game, p: PlayerId, u: &[Unit], i: usize, lent: bool, pips: &str, floats: &Floats) {
     let w = &u[i];
     let pips = &*real_pips(pips);
     // (the lent ability's mana has none of the source's restrictions, and neither has the extra mana of a trigger)
@@ -4394,22 +4431,144 @@ pub(crate) fn float_made(
         _ if own => source_restr(g, w.src),
         _ => Restr::None,
     };
+    for &(kind, n, extra) in floats {
+        let restr = if extra { Restr::None } else { own_restr };
+        g.player_mut(p).mana.add_key(Key { restr, kind, keep: Keep::Step }, n);
+    }
+}
+
+/// Every way the tap of unit i can float what it has left once `n` of its mana paid, the one that keeps the colours
+/// scarcest elsewhere first. `held`: the mana of each colour floating already. `p` (here and in `float_plan`): none
+/// where no source tells whose payment it is (Treasures alone): every colour is wanted then
+#[allow(clippy::too_many_arguments)]
+fn float_ways(
+    g: &Game,
+    p: Option<PlayerId>,
+    u: &[Unit],
+    used: &[u32],
+    col: &[String],
+    i: usize,
+    lent: bool,
+    n: u32,
+    pips: &str,
+    held: [u32; 5],
+) -> Vec<Floats> {
+    let w = &u[i];
     // how much of each colour the player still has from the other units: a Lotus's free choice keeps the scarcer colour
-    let wanted = wanted_colours(g, p);
-    let elsewhere = |c: char| if wanted.has(c) { spare_elsewhere(u, used, col, i, c) } else { u32::MAX };
+    let wanted = p.map_or(Colors::ALL, |p| wanted_colours(g, p));
+    let elsewhere = |c: char| {
+        let floating = WUBRG.iter().position(|&x| x == c).map_or(0, |k| held[k]);
+        if wanted.has(c) { spare_elsewhere(u, used, col, i, c, floating) } else { u32::MAX }
+    };
     // Mana of any colour in a colourless-identity deck has an empty colour set (the identity is empty), but it is not
     // {C}: a Lotus's two leftover mana float as `Kind::Any`, which pays no {C} pip. Real {C} (`makes_colourless`) floats as {C}.
-    let any_colour =
-        g.player(p).ident.is_empty() && w.cols.is_empty() && !crate::impls::colourless::makes_colourless(g, w);
+    let any_colour = p.is_some_and(|p| g.player(p).ident.is_empty())
+        && w.cols.is_empty()
+        && !crate::impls::colourless::makes_colourless(g, w);
     // a pain source that paid no coloured pip was tapped for {C}: a colour would have cost life
     let colourless = colourless_tap(g, w, lent, pips);
-    for (cols, n, extra) in leftover_groups(w, lent, n, pips, elsewhere, colourless) {
-        let restr = if extra { Restr::None } else { own_restr };
-        let pain = !extra && colourless;
-        for (kind, n) in float_kinds(cols, n, w.base(), pain, any_colour, &elsewhere) {
-            g.player_mut(p).mana.add_key(Key { restr, kind, keep: Keep::Step }, n);
+    let mut out: Vec<Floats> = vec![];
+    for groups in leftover_groups(w, lent, n, pips, elsewhere, colourless) {
+        let mut ways: Vec<Floats> = vec![vec![]];
+        for (cols, n, extra) in groups {
+            let of = float_kinds(cols, n, w.base(), !extra && colourless, any_colour, &elsewhere);
+            let with = |a: &Floats, b: &Vec<(Kind, u32)>| {
+                a.iter().copied().chain(b.iter().map(|&(k, n)| (k, n, extra))).collect::<Floats>()
+            };
+            ways = ways.iter().flat_map(|a| of.iter().map(move |b| with(a, b))).take(FLOAT_WAYS).collect();
+        }
+        for way in ways {
+            if out.len() < FLOAT_WAYS && !out.contains(&way) {
+                out.push(way);
+            }
         }
     }
+    out
+}
+
+/// the land a tap of `src` taps: the land itself, or the one its Aura is on
+fn land_of(g: &Game, src: Source) -> Option<PermId> {
+    match src {
+        Source::Land(l) | Source::RestrLand(l) => Some(l),
+        Source::LandAura(a) => g.perm(a).attached,
+        _ => None,
+    }
+}
+
+/// the units a payment leaves as they were, and those it floats the rest of: a land or an Aura on it is tapped with
+/// the other (`land_aura_taps`)
+fn left_untapped(g: &Game, u: &[Unit], used: &[u32], col: &[String]) -> (Vec<Unit>, Vec<usize>) {
+    let mut lands: Vec<PermId> = vec![];
+    if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) {
+        let paying = |i: &usize| used[*i] > 0;
+        lands.extend((0..u.len()).filter(paying).filter_map(|i| land_of(g, u[i].src)));
+        // (only a land that has an Aura's unit)
+        lands.retain(|&l| u.iter().any(|w| matches!(w.src, Source::LandAura(_)) && land_of(g, w.src) == Some(l)));
+    }
+    let (mut v, mut tapped) = (Vec::with_capacity(u.len()), vec![]);
+    for (i, w) in u.iter().enumerate() {
+        let with_it = !lands.is_empty() && land_of(g, w.src).is_some_and(|l| lands.contains(&l));
+        if used[i] == 0 && !col[i].contains(OWN_FILTER) && !with_it {
+            v.push(*w);
+        } else {
+            tapped.push(i);
+        }
+    }
+    (v, tapped)
+}
+
+/// What each tapped unit of a payment floats (nothing for one left untapped). Where sources leave a choice of colours,
+/// the choices are taken together: the mix that leaves the most to pay (`worth`), the scarcest colours at a tie
+pub(crate) fn float_plan(g: &Game, p: Option<PlayerId>, u: &[Unit], used: &[u32], col: &[String]) -> Vec<Floats> {
+    let (untapped, tapped) = left_untapped(g, u, used, col);
+    let mut held = [0u32; 5];
+    let ways: Vec<Vec<Floats>> = tapped
+        .iter()
+        .map(|&i| {
+            let lent = uses_lent(g, &u[i], used[i], &col[i]);
+            let ways = float_ways(g, p, u, used, col, i, lent, used[i], &col[i], held);
+            for &(kind, n, _) in ways.first().into_iter().flatten() {
+                if let Some(k) = WUBRG.iter().position(|&c| Kind::of_letter(c) == kind) {
+                    held[k] += n;
+                }
+            }
+            ways
+        })
+        .collect();
+    let mut pick = vec![0; ways.len()];
+    if ways.iter().any(|w| w.len() > 1) {
+        let sets = Sets::of(g, p);
+        let life = p.map(|p| g.player(p).life);
+        let exact = Pools::of(g, u, life).is_some();
+        let mut mix = vec![0; ways.len()];
+        let mut best = None;
+        for _ in 0..FLOAT_MIXES {
+            let mut v = untapped.clone();
+            for (w, &k) in ways.iter().zip(&mix) {
+                v.extend(w.get(k).into_iter().flatten().map(|&(kind, n, _)| float_unit(kind, n)));
+            }
+            let value = match exact.then(|| Pools::any(g, &v, life)).flatten() {
+                Some(pools) => pools.count(&sets, |_| true),
+                None => worth(g, &v, &sets, |_| true, life),
+            };
+            if best.is_none_or(|b| value > b) {
+                (best, pick) = (Some(value), mix.clone());
+            }
+            // the next mix: an odometer over the ways
+            let Some(at) = (0..ways.len()).find(|&j| mix[j] + 1 < ways[j].len()) else { break };
+            mix[..at].fill(0);
+            mix[at] += 1;
+        }
+    }
+    let mut out: Vec<Floats> = vec![vec![]; u.len()];
+    for ((i, w), k) in tapped.into_iter().zip(ways).zip(pick) {
+        out[i] = w.into_iter().nth(k).unwrap_or_default();
+    }
+    out
+}
+
+fn float_unit(kind: Kind, n: u32) -> Unit {
+    Unit::free(Source::float(kind), kind.cols(), n)
 }
 
 /// The colours floating mana is worth keeping in for p: those of p's commander, and the coloured pips of the cards p
@@ -4419,7 +4578,8 @@ fn wanted_colours(g: &Game, p: PlayerId) -> Colors {
     pl.hand.iter().fold(pl.ident, |of, &c| of.union(Colors::from_letters(&g.db.get(c).pips)))
 }
 
-/// How `n` leftover mana that could each be of `cols` float: a source's own tap gives one kind for each. `pain`: a pain
+/// The ways `n` leftover mana that could each be of `cols` can float, the scarcest colours first: a source's own tap
+/// gives one kind for each. `pain`: a pain
 /// source tapped for {C}; `base`: the source's own mana; `elsewhere(c)`: the mana of colour c from the other units
 fn float_kinds(
     cols: Colors,
@@ -4428,17 +4588,19 @@ fn float_kinds(
     pain: bool,
     any_colour: bool,
     elsewhere: &impl Fn(char) -> u32,
-) -> Vec<(Kind, u32)> {
+) -> Vec<Vec<(Kind, u32)>> {
     // (a colour the player has no use for comes last: `elsewhere` calls it the most plentiful there is)
     let scarcest = |taken: &[u32; 5]| {
         let key = |k: usize| (elsewhere(WUBRG[k]) == u32::MAX, taken[k], elsewhere(WUBRG[k]));
         (0..5).filter(|&k| cols.has(WUBRG[k])).min_by_key(|&k| key(k)).unwrap()
     };
     if pain {
-        vec![(Kind::C, n)]
+        vec![vec![(Kind::C, n)]]
     } else if cols.count() > 1 && base == 1 {
         // one mana of a dual land (only its Aura's mana was used): one colour of them
-        vec![(Kind::of_letter(WUBRG[scarcest(&[0; 5])]), n)]
+        let first = WUBRG[scarcest(&[0; 5])];
+        let rest = WUBRG.iter().copied().filter(|&c| cols.has(c) && c != first);
+        std::iter::once(first).chain(rest).map(|c| vec![(Kind::of_letter(c), n)]).collect()
     } else if cols.count() > 1 && cols != Colors::ALL {
         // "two mana in any combination of" some colours: split among them
         let mut taken = [0u32; 5];
@@ -4452,12 +4614,34 @@ fn float_kinds(
                 None => out.push((kind, 1)),
             }
         }
-        out
+        let kinds: Vec<Kind> = WUBRG.iter().copied().filter(|&c| cols.has(c)).map(Kind::of_letter).collect();
+        let others = splits(&vec![n; kinds.len()], n)
+            .into_iter()
+            .map(|t| kinds.iter().copied().zip(t).filter(|x| x.1 > 0).collect::<Vec<_>>());
+        std::iter::once(out).chain(others).collect()
     } else if any_colour && cols.is_empty() {
-        vec![(Kind::Any, n)]
+        vec![vec![(Kind::Any, n)]]
     } else {
-        vec![(Kind::of_leftover(cols), n)] // any combination of all five stays one
+        vec![vec![(Kind::of_leftover(cols), n)]] // any combination of all five stays one
     }
+}
+
+/// the ways to take `n` from counts of at most `caps`, at most `FLOAT_WAYS` of them
+fn splits(caps: &[u32], n: u32) -> Vec<Vec<u32>> {
+    let mut out = vec![];
+    let mut at = vec![0u32; caps.len()];
+    loop {
+        if at.iter().sum::<u32>() == n {
+            out.push(at.clone());
+        }
+        let Some(k) = (0..caps.len()).find(|&k| at[k] < caps[k].min(n)) else { break };
+        if out.len() >= FLOAT_WAYS {
+            break;
+        }
+        at[..k].fill(0);
+        at[k] += 1;
+    }
+    out
 }
 
 /// was w's tap one for {C}? A pain source's own ability, with no coloured pip of its own to pay (one a trigger's mana
@@ -4478,7 +4662,7 @@ fn leftover_groups(
     pips: &str,
     elsewhere: impl Fn(char) -> u32,
     colourless: bool,
-) -> Vec<(Colors, u32, bool)> {
+) -> Vec<Vec<(Colors, u32, bool)>> {
     let pips = &*real_pips(pips);
     let (amt, cols, shape) = if !lent {
         (w.amt, w.cols, w.out_shape())
@@ -4488,7 +4672,7 @@ fn leftover_groups(
         (w.lent_n, w.lent, Shape::One)
     };
     if amt <= n {
-        return vec![];
+        return vec![vec![]];
     }
     let x = w.extra;
     let base = amt.saturating_sub(x.total());
@@ -4547,62 +4731,79 @@ fn leftover_groups(
     }
     let one = |c: char| Colors::from_letters(&c.to_string());
     let plain = Unit::shaped(w.src, cols, base, shape);
-    let mut out: Vec<(Colors, u32, bool)> =
-        plain_leftover(&plain, mine.chars().count() as u32 + from_base, &mine, &elsewhere)
-            .into_iter()
-            .map(|(c, k)| (c, k, false))
-            .collect();
-    let same_left = same.saturating_sub(by_same + from_same);
-    if same_left > 0 {
-        // "of a type the permanent produced": {C} from a colourless tap, else one colour the tap made
-        let made = own_pips.first().copied();
-        if made == Some('C') || (made.is_none() && (cols.is_empty() || colourless)) {
-            out.push((Colors::NONE, same_left, true));
-        } else if base == 1 && made.is_none() && out.len() == 1 && out[0].1 == 1 {
+    let mut ways = vec![];
+    // generic mana the source's own paid may as well have been paid by the mana of the same type added to it
+    for shift in 0..=from_base.min(same.saturating_sub(by_same + from_same)) {
+        let same_left = same.saturating_sub(by_same + from_same + shift);
+        for way in plain_leftover(&plain, mine.chars().count() as u32 + from_base - shift, &mine, &elsewhere) {
+            let mut out: Vec<(Colors, u32, bool)> = way.into_iter().map(|(c, k)| (c, k, false)).collect();
+            for (k, &c) in WUBRG.iter().enumerate() {
+                if fixed[k] > 0 {
+                    out.push((one(c), u32::from(fixed[k]), true));
+                }
+            }
+            if same_left == 0 {
+                ways.push(out);
+                continue;
+            }
+            // "of a type the permanent produced": {C} from a colourless tap, else any one colour the tap made
+            let made = own_pips.first().copied();
+            if made == Some('C') || (made.is_none() && (cols.is_empty() || colourless)) {
+                out.push((Colors::NONE, same_left, true));
+                ways.push(out);
+                continue;
+            }
+            let mut colours: Vec<char> = WUBRG.iter().copied().filter(|&c| cols.has(c)).collect();
+            colours.sort_by_key(|&c| (made != Some(c), elsewhere(c)));
             // one mana made, unspent: it and the added mana are of one colour
-            let c = WUBRG.iter().copied().filter(|&c| out[0].0.has(c)).min_by_key(|&c| elsewhere(c));
-            let c = c.map_or(out[0].0, one);
-            out = vec![(c, 1, false), (c, same_left, true)];
-        } else {
-            let c = made.or_else(|| WUBRG.iter().copied().filter(|&c| cols.has(c)).min_by_key(|&c| elsewhere(c)));
-            out.push((c.map_or(Colors::NONE, one), same_left, true));
+            let lone = base == 1 && made.is_none() && out.len() == 1 && out[0].1 == 1 && !out[0].2;
+            if colours.is_empty() {
+                out.push((Colors::NONE, same_left, true));
+                ways.push(out);
+                continue;
+            }
+            for c in colours {
+                if lone && !out[0].0.has(c) {
+                    continue;
+                }
+                let mut with = out.clone();
+                if lone {
+                    with[0].0 = one(c);
+                }
+                with.push((one(c), same_left, true));
+                ways.push(with);
+            }
         }
     }
-    for (k, &c) in WUBRG.iter().enumerate() {
-        if fixed[k] > 0 {
-            out.push((one(c), u32::from(fixed[k]), true));
-        }
-    }
-    out
+    ways
 }
 
 /// `leftover_groups` of what a source made itself: `w.amt` mana of `w.cols` in `w.shape`
-fn plain_leftover(w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32) -> Vec<(Colors, u32)> {
+fn plain_leftover(w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32) -> Vec<Vec<(Colors, u32)>> {
     let left = w.amt.saturating_sub(n);
     if left == 0 {
-        return vec![];
+        return vec![vec![]];
     }
     let one = |c: char| Colors::from_letters(&c.to_string());
     match w.shape {
-        Shape::Free | Shape::Convoke => vec![(w.cols, left)],
+        Shape::Free | Shape::Convoke => vec![vec![(w.cols, left)]],
         // the granted {C}{C} (only {C} pips paid), else what its own ability has left
         Shape::OrC { each } => {
             if !pips.is_empty() && pips.chars().all(|c| c == 'C') {
-                vec![(Colors::NONE, left)]
+                vec![vec![(Colors::NONE, left)]]
             } else if each {
                 plain_leftover(&Unit { shape: Shape::Each, ..*w }, n, pips, elsewhere)
             } else {
-                vec![(w.cols, left)]
+                vec![vec![(w.cols, left)]]
             }
         }
         Shape::One | Shape::Lent => {
             // the colour it was tapped for: the colour of the pips it paid, else the scarcest the player has elsewhere
-            let c = pips
-                .chars()
-                .next()
-                .filter(|&c| c != 'C')
-                .or_else(|| WUBRG.iter().copied().filter(|&c| w.cols.has(c)).min_by_key(|&c| elsewhere(c)));
-            vec![(c.map_or(Colors::NONE, one), left)]
+            let paid = pips.chars().next().filter(|&c| c != 'C');
+            let c = paid.or_else(|| WUBRG.iter().copied().filter(|&c| w.cols.has(c)).min_by_key(|&c| elsewhere(c)));
+            let others = WUBRG.iter().copied().filter(|&x| paid.is_none() && w.cols.has(x) && Some(x) != c);
+            let first = vec![(c.map_or(Colors::NONE, one), left)];
+            std::iter::once(first).chain(others.map(|c| vec![(one(c), left)])).collect()
         }
         Shape::Each | Shape::Filter => {
             let sets = w.sets();
@@ -4621,6 +4822,8 @@ fn plain_leftover(w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32)
             let took = generic.min(spare);
             spare -= took;
             generic -= took;
+            let all = rem.clone();
+            let takes = generic.min(all.iter().map(|r| r.1).sum());
             while generic > 0 {
                 // (the colour the player has most of in all, so that what is left is not all of one)
                 let most = |r: &&mut (char, u32)| (elsewhere(r.0).saturating_add(r.1), elsewhere(r.0));
@@ -4628,11 +4831,20 @@ fn plain_leftover(w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32)
                 r.1 -= 1;
                 generic -= 1;
             }
-            let mut out: Vec<(Colors, u32)> = rem.into_iter().filter(|r| r.1 > 0).map(|r| (one(r.0), r.1)).collect();
-            if spare > 0 {
-                out.push((w.cols, spare));
-            }
-            out
+            let caps: Vec<u32> = all.iter().map(|r| r.1).collect();
+            let first: Vec<u32> = all.iter().zip(&rem).map(|(a, b)| a.1 - b.1).collect();
+            let others = splits(&caps, takes).into_iter().filter(|t| *t != first);
+            std::iter::once(first.clone())
+                .chain(others)
+                .map(|t| {
+                    let mut out: Vec<(Colors, u32)> =
+                        all.iter().zip(t).filter(|(r, t)| r.1 > *t).map(|(r, t)| (one(r.0), r.1 - t)).collect();
+                    if spare > 0 {
+                        out.push((w.cols, spare));
+                    }
+                    out
+                })
+                .collect()
         }
     }
 }
@@ -4640,52 +4852,40 @@ fn plain_leftover(w: &Unit, n: u32, pips: &str, elsewhere: &dyn Fn(char) -> u32)
 /// how much mana of colour c the units other than i still have or leave floating: a whole set's mana (a Karoo, a
 /// Signet) leaves only the colours that paid no pip
 /// how much of colour c the player has apart from unit i, to tell which of i's leftover colours to keep: the more, the
-/// sooner one is spent. Mana ready counts twice what a source that needs mana first could make; a colour that pays what
-/// activates an untapped source, and that nothing else ready makes, is the one to keep (0)
-fn spare_elsewhere(u: &[Unit], used: &[u32], col: &[String], i: usize, c: char) -> u32 {
+/// sooner one is spent. `floating`: the mana of c already in the pool (what the units before i left too: a second
+/// Treasure's surplus takes another colour than the first's). Mana ready counts twice what a source that needs mana
+/// first could make; a colour that pays what activates an untapped source, and that nothing else ready makes, is the one
+/// to keep (0)
+fn spare_elsewhere(u: &[Unit], used: &[u32], col: &[String], i: usize, c: char, floating: u32) -> u32 {
     let Some(k) = WUBRG.iter().position(|&x| x == c) else { return 0 };
     let untapped = |j: usize| used[j] == 0 && !col[j].contains(OWN_FILTER);
     let needs_mana = |j: usize| untapped(j) && u[j].shape == Shape::Filter;
     let ready = |but: Option<usize>| -> u32 {
         (0..u.len())
             .filter(|&j| j != i && Some(j) != but && u[j].colours().has(c) && !needs_mana(j))
+            // (a unit before i that was tapped has floated what it had left: that is in `floating`)
+            .filter(|&j| !(j < i && used[j] > 0))
             .filter(|&j| {
                 !(used[j] > 0 && u[j].shape == Shape::Each && u[j].colours().count() > 1 && col[j].contains(c))
             })
             .fold(0, |n, j| n.saturating_add(u[j].amt - used[j].min(u[j].amt)))
     };
     let asks = |a: &Act| a.pips[k] > 0 || a.hybrid.has(c);
-    if (0..u.len()).any(|j| j != i && untapped(j) && u[j].act.is_some_and(|a| asks(&a)) && ready(Some(j)) == 0) {
+    if floating == 0
+        && (0..u.len()).any(|j| j != i && untapped(j) && u[j].act.is_some_and(|a| asks(&a)) && ready(Some(j)) == 0)
+    {
         return 0;
     }
     let later = (0..u.len()).any(|j| j != i && needs_mana(j) && u[j].act.is_some_and(|a| a.cols.has(c)));
-    ready(None).saturating_mul(2).saturating_add(1 + u32::from(later))
+    ready(None).saturating_add(floating).saturating_mul(2).saturating_add(1 + u32::from(later))
 }
 
 /// The units left once a payment `plan_pay` planned is made (for a look ahead; `pay` floats the same mana): a unit it
 /// did not touch stays as it is, one it used keeps what it could still make (`leftover_groups`).
 fn units_left(g: &Game, u: &[Unit], used: &[u32], col: &[String]) -> Vec<Unit> {
-    let mut v = Vec::with_capacity(u.len());
-    let wanted = u.iter().find_map(|w| payer(g, w.src)).map_or(Colors::ALL, |p| wanted_colours(g, p));
-    for (i, w) in u.iter().enumerate() {
-        // (a land activated for its Aura's mana alone floats all its own)
-        if used[i] == 0 && !col[i].contains(OWN_FILTER) {
-            let tapped = w.act.is_some()
-                && matches!(w.src, Source::Land(l) if (0..u.len())
-                    .any(|j| used[j] > 0 && matches!(u[j].src, Source::LandAura(a) if g.perm(a).attached == Some(l))));
-            v.push(if tapped { Unit { act: None, ..*w } } else { *w });
-            continue;
-        }
-        let elsewhere = |c: char| if wanted.has(c) { spare_elsewhere(u, used, col, i, c) } else { u32::MAX };
-        let lent = uses_lent(g, w, used[i], &col[i]);
-        let colourless = colourless_tap(g, w, lent, &col[i]);
-        for (cols, amt, extra) in leftover_groups(w, lent, used[i], &col[i], elsewhere, colourless) {
-            // (as `float_made` floats it: floating mana asks no life and gives nothing more up)
-            for (kind, amt) in float_kinds(cols, amt, w.base(), !extra && colourless, false, &elsewhere) {
-                v.push(Unit::free(Source::float(kind), kind.cols(), amt));
-            }
-        }
-    }
+    let (mut v, _) = left_untapped(g, u, used, col);
+    let p = u.iter().find_map(|w| payer(g, w.src));
+    v.extend(float_plan(g, p, u, used, col).into_iter().flatten().map(|(kind, n, _)| float_unit(kind, n)));
     v
 }
 

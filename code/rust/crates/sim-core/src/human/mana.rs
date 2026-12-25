@@ -78,6 +78,9 @@ pub struct ManaPool {
     /// any other restricted mana the engine floated (a land's restriction on what it made beyond a payment): by key
     pub held: Vec<(Key, u32)>,
     pub spending: Option<Spending>,
+    /// of each colour and {C}, the mana the automatic payment means to leave: the next payment's generic mana takes
+    /// what is past it first
+    pub keep: [u32; 6],
 }
 
 /// the pool left after a payment
@@ -101,8 +104,8 @@ fn held_pays(key: Key, c: char) -> bool {
     }
 }
 
-/// `outside`: the colours that are not the owner's: their mana goes first, as {C} does
-fn plan_plain(mut m: [u32; 7], generic: u32, pips: &str, outside: &[bool; 5]) -> Option<[u32; 7]> {
+/// `outside`: the colours that are not the owner's: their mana goes first, as {C} does. Before all, what is past `keep`
+fn plan_plain(mut m: [u32; 7], generic: u32, pips: &str, outside: &[bool; 5], keep: [u32; 6]) -> Option<[u32; 7]> {
     for c in pips.chars() {
         match idx(c) {
             Some(i) if m[i] > 0 => m[i] -= 1,
@@ -111,6 +114,13 @@ fn plan_plain(mut m: [u32; 7], generic: u32, pips: &str, outside: &[bool; 5]) ->
         }
     }
     let mut need = generic;
+    if keep != [0; 6] {
+        for i in std::iter::once(5).chain(0..5) {
+            let k = m[i].saturating_sub(keep[i]).min(need);
+            m[i] -= k;
+            need -= k;
+        }
+    }
     for i in std::iter::once(5).chain((0..5).filter(|&i| outside[i])) {
         let k = m[i].min(need);
         m[i] -= k;
@@ -395,7 +405,7 @@ impl ManaPool {
         art -= used_art;
         let ident = g.player(owner).ident;
         let outside = std::array::from_fn(|i| !ident.has(COLOURS[i..].chars().next().unwrap_or('C')));
-        let m = plan_plain(self.m, need - used_art, &rest, &outside)?;
+        let m = plan_plain(self.m, need - used_art, &rest, &outside, self.keep)?;
         held.retain(|h| h.1 > 0);
         Some(Left { m, k, art, spell, dragon, creature, eldrazi, cless, held })
     }
@@ -408,6 +418,7 @@ impl ManaPool {
         match self.plan(g, owner, generic, pips) {
             None => false,
             Some(l) => {
+                self.keep = [0; 6];
                 self.m = l.m;
                 self.art = l.art;
                 self.spell = l.spell;
@@ -1604,6 +1615,14 @@ fn auto_pay(g: &mut Game, p: PlayerId, plan: Auto) -> Res {
             }
         }
     }
+    // what the payment leaves floating: all the mana of each tap goes to the pool, which pays what was asked out of it
+    let floats = crate::engine::mana::float_plan(g, Some(p), &u, &used, &col);
+    let mut keep = [0u32; 6];
+    for &(kind, n, _) in floats.iter().flatten() {
+        if let Some(k) = idx(kind.letter().chars().next().unwrap_or('A')).filter(|&k| k < 6) {
+            keep[k] += n;
+        }
+    }
     for i in spend_order(g, &u, &used, &col) {
         if i < pooled || used[i] == 0 {
             continue;
@@ -1622,11 +1641,12 @@ fn auto_pay(g: &mut Game, p: PlayerId, plan: Auto) -> Res {
         if !matches!(w.src, Source::Perm(m) if crate::impls::t6_mana::mana_on_demand(g, m)) {
             // (the mana that activated another source is spent: it does not float)
             let spent = col[i].chars().filter(|&c| c != 'F').count() as u32;
-            float_made(g, p, &u, &used, &col, i, lent, spent, &col[i]);
+            float_made(g, p, &u, &used, &col, i, lent, spent, &col[i], &floats[i]);
         }
     }
-    land_aura_taps(g, p, &u, &used)?;
+    land_aura_taps(g, p, &u, &used, &floats)?;
     gather_floating(g, p);
+    g.player_mut(p).pool.keep = keep;
     Ok(())
 }
 
