@@ -1,8 +1,8 @@
 //! Adversarial review of role rulings 21 and 22 (commit 48ce010c8). Every row is a real card with its real Oracle text;
 //! roles come from the rules alone (no hand patches).
 //!
-//! The `fails_*` tests are known gaps, ignored: they fail, and the cards in them were already wrong at the parent
-//! 32c9a3406; each says why above it.
+//! The last five tests cover seven cards this review found wrong before and after that commit; they were fixed later the
+//! same day, and each says what the cause was.
 
 use cardgen::knowledge::{Card, Index};
 use cardgen::roles::{Assignment, Classifier};
@@ -128,44 +128,39 @@ fn ruling_22_order_at_and_over_the_cap() {
     }
 }
 
-/// FAILS (the parent too). Ruling 21: a freeze that happens once stays `removal` only, and a creature becomes monstrous
+/// Was wrong until 2026-12-24. Ruling 21: a freeze that happens once stays `removal` only, and a creature becomes monstrous
 /// once. `restriction` reads "creatures don't untap during their controllers' untap steps" as a standing lock, and the
 /// `removal` hit is refused (cause as in the next test).
 #[test]
-#[ignore = "KNOWN GAP (before rulings 21 and 22 too): Shipbreaker Kraken's one freeze is stax and not removal"]
-fn fails_ruling_21_a_freeze_on_becoming_monstrous_happens_once() {
+fn ruling_21_a_freeze_on_becoming_monstrous_happens_once() {
     check(&[("Shipbreaker Kraken", "removal", "stax")]);
 }
 
-/// FAILS (the parent too). Ruling 21: a lasting freeze is `removal`, and a repeatable one is `stax` "as well as `removal`".
+/// Was wrong until 2026-12-24. Ruling 21: a lasting freeze is `removal`, and a repeatable one is `stax` "as well as `removal`".
 /// The `removal` check refuses any sentence with "you control" that does not also name an opponent, so the duration "for
 /// as long as you control this creature" costs both cards the role. Merchant Raiders gets only `stax`, Ty Lee nothing.
 #[test]
-#[ignore = "KNOWN GAP (before rulings 21 and 22 too): \"for as long as you control\" hides the removal"]
-fn fails_ruling_21_the_duration_you_control_hides_removal() {
+fn ruling_21_the_duration_you_control_hides_removal() {
     check(&[("Merchant Raiders", "removal stax", ""), ("Ty Lee, Chi Blocker", "removal", "stax")]);
 }
 
-/// FAILS (the parent too). Ruling 21: a repeatable freeze for as long as Giant Oyster stays tapped, exactly as Rust Tick;
+/// Was wrong until 2026-12-24. Ruling 21: a repeatable freeze for as long as Giant Oyster stays tapped, exactly as Rust Tick;
 /// the duration stands before "doesn't untap", and `freeze-lock` reads it only after "untap step".
 #[test]
-#[ignore = "KNOWN GAP (before rulings 21 and 22 too): a duration written before the freeze is not read as stax"]
-fn fails_ruling_21_giant_oyster_names_its_duration_first() {
+fn ruling_21_giant_oyster_names_its_duration_first() {
     check(&[("Giant Oyster", "removal counters stax", "")]);
 }
 
-/// FAILS (the parent too). Rulings 10 and 21: Mindbender Spores repeats a freeze that lasts while its counters do (as Dread
+/// Was wrong until 2026-12-24. Rulings 10 and 21: Mindbender Spores repeats a freeze that lasts while its counters do (as Dread
 /// Wight); Freyalise's Winds is a standing symmetric lock (as Temporal Distortion). Neither has any role.
 #[test]
-#[ignore = "KNOWN GAP (before rulings 21 and 22 too): two rare lock wordings are not read as stax"]
-fn fails_rulings_10_and_21_rare_lock_wordings() {
+fn rulings_10_and_21_rare_lock_wordings() {
     check(&[("Mindbender Spores", "stax", ""), ("Freyalise's Winds", "stax", "")]);
 }
 
-/// FAILS (the parent too). Ruling 21: "can't become untapped for as long as you control" is Dungeon Geists' freeze in other
+/// Was wrong until 2026-12-24. Ruling 21: "can't become untapped for as long as you control" is Dungeon Geists' freeze in other
 /// words, once on entering: `removal` only. The card has no role.
 #[test]
-#[ignore = "KNOWN GAP (before rulings 21 and 22 too): \"can't become untapped\" is not read as removal"]
-fn fails_ruling_21_cannot_become_untapped() {
+fn ruling_21_cannot_become_untapped() {
     check(&[("Spider-Woman, Secret Agent", "removal", "stax")]);
 }
