@@ -554,6 +554,17 @@ fn burn_aimed_at_a_planeswalker_takes_its_loyalty() {
 
 /// does the AI cast `name` with `mine` on its battlefield, `theirs` on an opponent's and `gy` in its graveyard?
 fn ai_casts(name: &str, mine: &[&str], theirs: &[&str], gy: &[&str]) -> (bool, bool) {
+    ai_casts_after(name, mine, theirs, gy, |_| {})
+}
+
+/// `ai_casts` once `set` has had the table
+fn ai_casts_after(
+    name: &str,
+    mine: &[&str],
+    theirs: &[&str],
+    gy: &[&str],
+    set: impl FnOnce(&mut Game),
+) -> (bool, bool) {
     let mut g = table(&["molecule_man", "seph", "sauron"]);
     let sw = card(&g, "Swamp");
     for p in &mut g.players {
@@ -582,6 +593,7 @@ fn ai_casts(name: &str, mine: &[&str], theirs: &[&str], gy: &[&str]) -> (bool, b
     }
     let c = hand(&mut g, P0, &[name])[0];
     (g.active, g.round) = (Some(P0), 4);
+    set(&mut g);
     pool(&mut g, P0, &[('W', 9), ('U', 9), ('B', 9), ('R', 9), ('G', 9)]);
     let person = sim_core::human::legal::check_cast(&mut g, P0, c, "hand").is_none();
     g.player_mut(P0).pool = Default::default();
@@ -755,4 +767,17 @@ fn mana_drain_gives_the_mana_value_the_spell_had_on_the_stack() {
     let drain = card(&g, "Mana Drain");
     stack::resolve_counter(&mut g, P0, drain, id).unwrap();
     assert_eq!(g.player(P0).drain_mana, 4);
+}
+
+#[test]
+fn the_ai_casts_no_march_into_the_chalice_its_x_would_meet() {
+    // for a two-drop March is {2}{W}, mana value 3
+    for (charge, cast) in [(3, false), (5, true)] {
+        let charged = |g: &mut Game| {
+            let chalice = perm(g, P0, "Chalice of the Void");
+            g.perm_mut(chalice).data.set(DataKey::Charge, Val::Int(charge));
+        };
+        let (cast_it, _) = ai_casts_after("March of Otherworldly Light", &[], &["Stoneforge Mystic"], &[], charged);
+        assert_eq!(cast_it, cast, "Chalice on {charge}");
+    }
 }

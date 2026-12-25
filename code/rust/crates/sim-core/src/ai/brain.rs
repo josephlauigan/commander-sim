@@ -1176,7 +1176,10 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         if &*d.name == crate::impls::t6_redirects::MARCH { crate::engine::values::mana_value(g, target) } else { 0 };
     if x > 0 {
         rg += x;
-        if !can_pay_for(g, p, c, rg + extra, &rp, cv) {
+        // (with X its mana value is another: a Chalice of the Void it passed at X = 0 may meet it)
+        if !can_pay_for(g, p, c, rg + extra, &rp, cv)
+            || g.cast_checks() && crate::engine::cast::ai_cast_countered(g, p, c, x as i32)
+        {
             return Ok(false);
         }
     }

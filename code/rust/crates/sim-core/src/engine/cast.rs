@@ -339,7 +339,8 @@ pub fn grants_flash(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// can p cast c right now as far as locks go (Rule of Law, Drannith Magistrate, Grand Abolisher ...), and does the AI
 /// expect it to get through (Vexing Bauble, Chalice of the Void, Void Mirror: `ai_cast_countered`)
 pub fn castable(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
-    cast_allowed(g, p, c, zone) && (g.hooks.is_empty() || crate::human::is_human(g, p) || !ai_cast_countered(g, p, c))
+    cast_allowed(g, p, c, zone)
+        && (g.hooks.is_empty() || crate::human::is_human(g, p) || !ai_cast_countered(g, p, c, 0))
 }
 
 /// `castable` without the AI's counter estimate: only what forbids the cast (the locks, split second, Silence and the
@@ -373,7 +374,8 @@ pub fn cast_allowed(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
 /// The AI does not cast a spell that Vexing Bauble, Chalice of the Void or Void Mirror would counter as it is cast. The
 /// mana it would spend is estimated from the cost; a card with an alternative cost it can only use because the mana
 /// cost is out of reach spends none (a free Force of Will into a Bauble is a wasted card). A person may cast it anyway.
-fn ai_cast_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
+/// `x`: the value chosen for its {X}, 0 while there is none yet.
+pub fn ai_cast_countered(g: &Game, p: PlayerId, c: CardId, x: i32) -> bool {
     if g.db.get(c).land {
         return false;
     }
@@ -385,7 +387,8 @@ fn ai_cast_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
     if crate::engine::altcost::slot(g, c).is_some() && !crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false) {
         (spent, colored) = (0, false);
     }
-    hooks::would_be_cast_countered(g, p, c, spent, colored)
+    spent += g.db.get(c).xcount * x.max(0) as u32;
+    hooks::would_be_cast_countered(g, p, c, x, spent, colored)
 }
 
 /// spells p has cast during the current turn (anyone's turn)

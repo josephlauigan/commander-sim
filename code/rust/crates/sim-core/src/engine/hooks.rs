@@ -256,8 +256,15 @@ pub fn cast_countered(g: &Game, p: PlayerId, c: crate::ids::CardId, ctx: &crate:
 
 /// Would a battlefield cast-counter counter c as p casts it having spent `spent` mana, `colored` of it coloured? The AI
 /// asks before it casts (`cast::castable`): it never means to cast a Mox into a Vexing Bauble.
-pub fn would_be_cast_countered(g: &Game, p: PlayerId, c: crate::ids::CardId, spent: u32, colored: bool) -> bool {
-    let ctx = crate::state::Ctx { mana_spent: spent, mana_colored: colored, ..Default::default() };
+pub fn would_be_cast_countered(
+    g: &Game,
+    p: PlayerId,
+    c: crate::ids::CardId,
+    x: i32,
+    spent: u32,
+    colored: bool,
+) -> bool {
+    let ctx = crate::state::Ctx { x, mana_spent: spent, mana_colored: colored, ..Default::default() };
     cast_countered(g, p, c, &ctx)
 }
 
