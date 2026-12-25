@@ -1516,7 +1516,8 @@ fn radical_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "U") {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_cast(g, p, c, 1, "U")?.checked() {
+    let held = crate::engine::reserve::Held { cards: vec![d], ..Default::default() };
+    if !crate::engine::reserve::holding(g, p, held, |g| crate::engine::mana::pay_cast(g, p, c, 1, "U"))?.ok() {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);

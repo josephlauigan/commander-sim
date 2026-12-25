@@ -780,7 +780,7 @@ pub(crate) fn blood_rummage(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.player(p).bloods == 0 || g.player(p).hand.is_empty() || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)?.checked() {
+    if !crate::engine::reserve::pay_leaving_a_card(g, p, cost, "")? {
         return Ok(false);
     }
     discard_worst(g, p, 1)?;

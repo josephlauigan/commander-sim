@@ -635,3 +635,50 @@ fn mana_of_any_type_pays_colorless() {
         assert_eq!((cost.generic(), cost.pips()), (4, ""), "{way}");
     }
 }
+
+// ------------------------------------------------------------------ what an ability's cost takes
+fn scion(g: &mut Game, p: PlayerId) -> PermId {
+    let spec = zones::Tokens { sick: false, types: vec!["eldrazi", "scion"], ..zones::Tokens::new(1, 1) };
+    zones::make_tokens(g, p, spec).unwrap()[0]
+}
+
+/// Vampiric Rites is "{1}{B}, Sacrifice a creature". A Scion sacrificed for its mana is not also the creature
+#[test]
+fn a_creature_sacrificed_for_mana_is_not_the_creature_sacrificed_for_the_cost() {
+    let mut g = game_of(&[SISAY, KRAUM, KRENKO], 1);
+    let rites = ready_perm(&mut g, P, "Vampiric Rites");
+    let swamp = lands(&mut g, P, "Swamp", 1, false)[0];
+    let s = scion(&mut g, P);
+    let life = g.player(P).life;
+    assert!(!sim_core::dsl::activate(&mut g, P, rites, 0).unwrap(), "the only creature is the only {{1}}");
+    assert!(g.perm(s).on_bf && !g.perm(swamp).tapped, "nothing is spent");
+    assert_eq!(g.player(P).life, life);
+    // with another creature the Scion pays and the other is sacrificed
+    let other = token(&mut g, P, 1);
+    assert!(sim_core::dsl::activate(&mut g, P, rites, 0).unwrap());
+    assert!(!g.perm(s).on_bf && !g.perm(other).on_bf, "both are gone");
+    assert_eq!(g.player(P).life, life + 1);
+}
+
+/// Survival of the Fittest's cost is {G} and a discarded creature card: an Elvish Spirit Guide exiled for the {G} is
+/// not discarded
+#[test]
+fn a_card_exiled_for_mana_is_not_the_card_discarded_for_the_cost() {
+    let mut g = game_of(&[SISAY, KRAUM, KRENKO], 1);
+    let guide = hand(&mut g, P, &["Elvish Spirit Guide"])[0];
+    assert!(!reserve::pay_keeping_cards(&mut g, P, 0, "G", &[guide]).unwrap());
+    assert!(!reserve::pay_leaving_a_card(&mut g, P, 0, "G").unwrap());
+    assert!(g.player(P).hand.contains(&guide), "nothing is spent");
+    let forest = lands(&mut g, P, "Forest", 1, false)[0];
+    assert!(reserve::pay_keeping_cards(&mut g, P, 0, "G", &[guide]).unwrap());
+    assert!(g.perm(forest).tapped && g.player(P).hand.contains(&guide));
+}
+
+/// a creature tapped for mana may be sacrificed by the same ability: its mana ability is activated first (CR 601.2g-h)
+#[test]
+fn a_creature_tapped_for_mana_may_then_be_sacrificed() {
+    let mut g = game_of(&[SISAY, KRAUM, KRENKO], 1);
+    let elf = ready_perm(&mut g, P, "Llanowar Elves");
+    assert!(reserve::pay_sparing(&mut g, P, 0, "G", &[elf]).unwrap());
+    assert!(g.perm(elf).on_bf && g.perm(elf).tapped);
+}

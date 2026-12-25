@@ -403,7 +403,7 @@ fn engineer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 0, "R", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "R", false)?.checked() {
+    if !crate::engine::reserve::pay_sparing(g, p, 0, "R", &[s])? && !pay(g, p, 0, "R", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

@@ -17,6 +17,7 @@ use crate::engine::mana::{can_pay, pay, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl::{self, Ctr, On, Path};
+use crate::engine::reserve::{self, Held};
 use crate::engine::values::{colors_of, epow, etgh, has, has_type, protected_from, pval, threat, untargetable};
 use crate::engine::zones::{self, Enter, Tokens, max_by, min_by};
 use crate::flow::Res;
@@ -2493,7 +2494,19 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
             })
             .collect();
         if fod.is_none() {
-            let Some(f0) = min_by(&fods, |m| pval(g, m)) else { return Ok(false) };
+            // one the mana does not need (`reserve::hold_taken`)
+            let taps = cost.tap == Some(true);
+            g.perm_mut(src).tapped |= taps;
+            let mut spare = vec![];
+            for &m in &fods {
+                if reserve::can_pay_sparing(g, p, gn, &pips, &[m])? {
+                    spare.push(m);
+                }
+            }
+            if taps {
+                g.perm_mut(src).tapped = false; // it was untapped (checked above)
+            }
+            let Some(f0) = min_by(&spare, |m| pval(g, m)) else { return Ok(false) };
             fod = Some(f0);
         }
     }
@@ -2518,10 +2531,34 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
             can_pay(g, p, n, &pips, false)
         }
     };
+    // what the rest of the cost takes (the permanent sacrificed, the cards discarded) is not used up by paying its
+    // mana (`reserve::hold_taken`); a person chooses once the mana is in the pool
+    let human = crate::human::is_human(g, p);
+    let hold = |g: &mut Game, n: u32| -> Res<Option<Held>> {
+        // (a person pays from the pool: what was tapped or sacrificed for it is gone before they choose)
+        if human || (fod.is_none() && cost.discard.is_none()) {
+            return Ok(Some(Held::default()));
+        }
+        let takes = Held { perms: fod.into_iter().collect(), ..Held::default() };
+        let taps = cost.tap == Some(true);
+        g.perm_mut(src).tapped |= taps;
+        let held = reserve::hold_taken(g, p, n, &pips, takes, |g| {
+            fod.is_none_or(|f| g.perm(f).on_bf)
+                && cost.discard.is_none_or(|k| match cost.discard_type.as_deref() {
+                    Some(t) => discard_typed(g, p, t).len() >= k as usize,
+                    None => crate::engine::values::hand_count(g, p) >= k as usize,
+                })
+        });
+        if taps {
+            g.perm_mut(src).tapped = false; // it was untapped (checked above)
+        }
+        held
+    };
     let mut gn = gn;
     if let Some(k) = cost.x.filter(|&k| k > 0) {
         // an {X} cost: the largest X the mana pays (at least 1: X = 0 does nothing worth a card)
-        let xv = (1..=30u32).take_while(|&x| can(&mut *g, gn + k * x)).last().unwrap_or(0);
+        let fits = |g: &mut Game, n: u32| can(g, n) && matches!(hold(g, n), Ok(Some(_)));
+        let xv = (1..=30u32).take_while(|&x| fits(&mut *g, gn + k * x)).last().unwrap_or(0);
         if xv == 0 {
             return Ok(false);
         }
@@ -2532,6 +2569,7 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
     if !payable {
         return Ok(false);
     }
+    let Some(held) = hold(g, gn)? else { return Ok(false) };
     if dry {
         return Ok(true);
     }
@@ -2542,18 +2580,19 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
             None => return Ok(false),
         }
     }
-    if land_tap {
-        if !crate::impls::lands::pay_without(g, p, src, gn, &pips)? {
-            return Ok(false);
+    let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
+        if land_tap {
+            crate::impls::lands::pay_without(g, p, src, gn, &pips)
+        } else if self_tap {
+            g.perm_mut(src).tapped = true;
+            let paid = pay(g, p, gn, &pips, false);
+            g.perm_mut(src).tapped = false; // the {T} cost below taps it, with its tap triggers
+            Ok(paid?.ok())
+        } else {
+            Ok(pay(g, p, gn, &pips, false)?.ok())
         }
-    } else if self_tap {
-        g.perm_mut(src).tapped = true;
-        let paid = pay(g, p, gn, &pips, false);
-        g.perm_mut(src).tapped = false; // the {T} cost below taps it, with its tap triggers
-        if !paid?.checked() {
-            return Ok(false);
-        }
-    } else if !pay(g, p, gn, &pips, false)?.checked() {
+    })?;
+    if !paid {
         return Ok(false);
     }
     if cost.tap == Some(true) {

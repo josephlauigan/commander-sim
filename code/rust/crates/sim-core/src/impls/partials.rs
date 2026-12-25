@@ -730,11 +730,11 @@ fn jaxis_copy_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if g.perm(src).tapped || !on(g, p, t) || !can_pay(g, p, 0, "R", false) || junk.is_empty() {
         return Ok(false);
     }
-    if !pay(g, p, 0, "R", false)?.checked() {
+    let x = min_by(&junk, |c| card_worth(g, p, c, false)).unwrap();
+    if !crate::engine::reserve::pay_keeping_cards(g, p, 0, "R", &[x])? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    let x = min_by(&junk, |c| card_worth(g, p, c, false)).unwrap();
     crate::engine::zones::discard_cards(g, p, &[x])?; // the discard is a cost
     let label = format!("copy {}", g.perm(t).name);
     if !ability_window(g, p, Some(src), &label, None, Some(t))? || !on(g, p, t) {
@@ -880,7 +880,8 @@ fn pia_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let arts = pia_arts(g, p);
-    if !pay(g, p, 1, "", false)?.checked() {
+    let takes: Vec<PermId> = arts.first().copied().filter(|&a| on(g, p, a)).into_iter().collect();
+    if !crate::engine::reserve::pay_sparing(g, p, 1, "", &takes)? {
         return Ok(false);
     }
     if let Some(&a) = arts.first().filter(|&&a| on(g, p, a)) {
@@ -2206,7 +2207,7 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 4, "BBB", false) {
         return Ok(false);
     }
-    if !pay(g, p, 4, "BBB", false)?.checked() {
+    if !crate::engine::reserve::pay_keeping_cards(g, p, 4, "BBB", &junk)? {
         return Ok(false);
     }
     discard_cards(g, p, &junk)?; // one discard event: the payoffs resolve here, before the ability

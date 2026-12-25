@@ -946,7 +946,7 @@ fn yawg_prol(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 0, "BB", false) || g.player(p).hand.is_empty() {
         return Ok(false);
     }
-    if !pay(g, p, 0, "BB", false)?.checked() {
+    if !crate::engine::reserve::pay_leaving_a_card(g, p, 0, "BB")? {
         return Ok(false);
     }
     discard_worst(g, p, 1)?;

@@ -763,7 +763,7 @@ fn erebos_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let v = PermId(arg as u32);
     let fodder: Vec<PermId> = creatures(g, p).into_iter().filter(|&x| x != src).collect();
     let Some(f) = min_by(&fodder, |x| pval(g, x)) else { return Ok(false) };
-    if !on_bf(g, v) || !crate::engine::mana::pay(g, p, 1, "B", false)?.ok() {
+    if !on_bf(g, v) || !crate::engine::reserve::pay_sparing(g, p, 1, "B", &[f])? {
         return Ok(false);
     }
     die(g, f, "sac")?;

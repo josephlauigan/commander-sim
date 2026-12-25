@@ -321,6 +321,90 @@ pub fn hold_for(
     Ok(None)
 }
 
+/// What p's mana must leave alone while it pays an ability, so that what the rest of the cost takes (a permanent it
+/// sacrifices, a card it discards) is still there once it is paid (CR 602.2b, 601.2g-h). Nothing when the planner's own
+/// pick leaves it (a creature may be tapped for mana and sacrificed after); else all of `takes`; else one source the
+/// mana can do without. `left` is what must hold after the payment. None: every way of paying takes it
+pub fn hold_taken(
+    g: &mut Game,
+    p: PlayerId,
+    generic: u32,
+    pips: &str,
+    takes: Held,
+    left: impl Fn(&Game) -> bool,
+) -> Res<Option<Held>> {
+    if generic == 0 && pips.is_empty() {
+        return Ok(Some(Held::default()));
+    }
+    let mut ways = vec![Held::default()];
+    if takes != Held::default() {
+        ways.push(takes);
+    }
+    for w in mana::units_for(g, p, None, false) {
+        match w.src {
+            Source::HandCard(x) => ways.push(Held { cards: vec![x], ..Held::default() }),
+            Source::Perm(m)
+            | Source::Scion(m)
+            | Source::Priest(_, crate::impls::mikaeus_cards::Sac::Perm(m))
+            | Source::SacLand(m) => ways.push(Held { perms: vec![m], ..Held::default() }),
+            _ => {}
+        }
+    }
+    for held in ways {
+        let ok = holding(g, p, held.clone(), |g| -> Res<bool> {
+            if !mana::can_pay(g, p, generic, pips, false) {
+                return Ok(false);
+            }
+            let mut after = g.clone();
+            after.log = None;
+            Ok(mana::pay(&mut after, p, generic, pips, false)?.ok() && left(&after))
+        })?;
+        if ok {
+            return Ok(Some(held));
+        }
+    }
+    Ok(None)
+}
+
+/// is there a way to pay {generic} + `pips` that leaves `perms` to be sacrificed?
+pub fn can_pay_sparing(g: &mut Game, p: PlayerId, generic: u32, pips: &str, perms: &[PermId]) -> Res<bool> {
+    let takes = Held { perms: perms.to_vec(), ..Held::default() };
+    if holding(g, p, takes.clone(), |g| mana::can_pay(g, p, generic, pips, false)) {
+        return Ok(true);
+    }
+    Ok(hold_taken(g, p, generic, pips, takes, |g| perms.iter().all(|&m| g.perm(m).on_bf))?.is_some())
+}
+
+/// pays an ability's mana and leaves what `takes` names (`hold_taken`); false, nothing paid, when it cannot be both
+pub fn pay_taking(
+    g: &mut Game,
+    p: PlayerId,
+    generic: u32,
+    pips: &str,
+    takes: Held,
+    left: impl Fn(&Game) -> bool,
+) -> Res<bool> {
+    let Some(held) = hold_taken(g, p, generic, pips, takes, left)? else { return Ok(false) };
+    Ok(holding(g, p, held, |g| mana::pay(g, p, generic, pips, false))?.ok())
+}
+
+/// the mana of an ability that then sacrifices `perms`: what is sacrificed is not used up by paying it
+pub fn pay_sparing(g: &mut Game, p: PlayerId, generic: u32, pips: &str, perms: &[PermId]) -> Res<bool> {
+    let takes = Held { perms: perms.to_vec(), ..Held::default() };
+    pay_taking(g, p, generic, pips, takes, |g| perms.iter().all(|&m| g.perm(m).on_bf))
+}
+
+/// the mana of an ability that then discards `cards`: a card exiled for mana is not one of them
+pub fn pay_keeping_cards(g: &mut Game, p: PlayerId, generic: u32, pips: &str, cards: &[CardId]) -> Res<bool> {
+    let takes = Held { cards: cards.to_vec(), ..Held::default() };
+    pay_taking(g, p, generic, pips, takes, |g| cards.iter().all(|c| g.player(p).hand.contains(c)))
+}
+
+/// the mana of an ability that then discards a card of the player's choice: one is left to discard
+pub fn pay_leaving_a_card(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Res<bool> {
+    pay_taking(g, p, generic, pips, Held::default(), |g| crate::engine::values::hand_count(g, p) > 0)
+}
+
 /// the sources of each cost of a plan: what may pay for it, without the cards the plan casts (a Spirit Guide that is
 /// cast later is not exiled for mana now). `first` is the sources of the first, already read
 fn sources(g: &Game, p: PlayerId, parts: &[Later], first: Option<Vec<Unit>>) -> Vec<Vec<Unit>> {

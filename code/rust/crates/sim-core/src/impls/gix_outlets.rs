@@ -376,7 +376,7 @@ pub fn witch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let want = CardId(arg as u16);
     let victim = if hand.contains(&want) { want } else { pick_victim(g, p, &hand) };
-    if !pay(g, p, 0, "B", false)?.ok() {
+    if !crate::engine::reserve::pay_keeping_cards(g, p, 0, "B", &[victim])? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

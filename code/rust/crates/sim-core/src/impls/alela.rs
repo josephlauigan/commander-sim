@@ -2052,7 +2052,11 @@ fn patriarch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             break;
         }
         let Some(cost) = patriarch_costs(g, p, src, 1).and_then(|v| v.first().copied()) else { break };
-        if !pay(g, p, 2, "B", false)?.checked() {
+        let paid = match cost {
+            Pay::Sac(m) => crate::engine::reserve::pay_sparing(g, p, 2, "B", &[m])?,
+            Pay::Gy(_) => pay(g, p, 2, "B", false)?.checked(),
+        };
+        if !paid {
             break;
         }
         match cost {

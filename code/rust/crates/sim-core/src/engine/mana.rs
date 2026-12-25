@@ -549,7 +549,11 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     if let Some(h) = held {
         u.retain(|w| match w.src {
             Source::HandCard(c) => !h.cards.contains(&c),
-            Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) => !h.perms.contains(&m),
+            Source::Perm(m) | Source::Scion(m) => !h.perms.contains(&m),
+            Source::Priest(m, a) => {
+                !h.perms.contains(&m) && !matches!(a, crate::impls::mikaeus_cards::Sac::Perm(x) if h.perms.contains(&x))
+            }
+            Source::SacLand(l) => !h.perms.contains(&l),
             _ => true,
         });
     }

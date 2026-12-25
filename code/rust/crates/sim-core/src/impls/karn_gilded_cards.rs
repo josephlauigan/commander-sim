@@ -365,7 +365,20 @@ fn breya_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let (mode, fodder, target, victim) = if arg >= 0 {
         let Some((mode, _, t, q)) = breya_plan(g, p, src, Some(arg)) else { return Ok(false) };
-        let Some(f) = breya_fodder(g, p, src) else { return Ok(false) };
+        let Some(mut f) = breya_fodder(g, p, src) else { return Ok(false) };
+        if !crate::engine::reserve::can_pay_sparing(g, p, 2, "", &f)? {
+            // the mana needs one of the two: the two it does not need, if there are
+            let mut spare = vec![];
+            for m in artifacts(g, p).into_iter().filter(|&m| m != src) {
+                if crate::engine::reserve::can_pay_sparing(g, p, 2, "", &[m])? {
+                    spare.push(m);
+                }
+            }
+            spare.sort_by(|&a, &b| sac_worth(g, a).total_cmp(&sac_worth(g, b)));
+            if let [a, b, ..] = spare[..] {
+                f = [a, b];
+            }
+        }
         (mode, f.to_vec(), t, q)
     } else {
         let modes = vec![
@@ -402,7 +415,7 @@ fn breya_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if fodder.len() < 2 || fodder.iter().any(|&m| !live(g, m) || owner(g, m) != p) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)?.ok() {
+    if !crate::engine::reserve::pay_sparing(g, p, 2, "", &fodder)? {
         return Ok(false);
     }
     for m in fodder {

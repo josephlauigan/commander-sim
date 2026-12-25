@@ -11,6 +11,7 @@ use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
+use crate::engine::reserve;
 use crate::engine::values::{commander_out, epow, etgh, find, has_type, pval, stopped, untargetable};
 use crate::engine::zones::{Enter, die, draw, enter, leave, max_by, min_by, searchable, teferis_protection};
 use crate::flow::Res;
@@ -1077,7 +1078,7 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::cast::Fodder;
     let c = card_arg(arg);
     let cost = cost_of(g, p, c);
-    let fod = sac_fodder(g, p, "artifact or creature", None);
+    let mut fod = sac_fodder(g, p, "artifact or creature", None);
     if !g.player(p).hand.contains(&c) || fod.is_none() {
         return Ok(false);
     }
@@ -1088,14 +1089,28 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if tre {
         g.player_mut(p).sac_treasure();
     }
-    if !can_pay_spell(g, p, c, &cost, false) {
+    // the permanent sacrificed is not used up by paying (`reserve::hold_for`): another one, if the mana needs this one
+    let keeps = |g: &mut Game, f: Option<Fodder>| {
+        reserve::hold_for(g, p, c, &cost, false, |g| Ok(!matches!(f, Some(Fodder::Perm(m)) if !g.perm(m).on_bf)))
+    };
+    let mut held = keeps(g, fod)?;
+    if held.is_none()
+        && let Some(Fodder::Perm(m)) = fod
+    {
+        fod = sac_fodder(g, p, "artifact or creature", Some(m));
+        if fod.is_some_and(|f| f != Fodder::Treasure) {
+            held = keeps(g, fod)?;
+        }
+    }
+    let paid = match held {
+        Some(h) => reserve::holding(g, p, h, |g| pay_spell(g, p, c, &cost, false))?.ok(),
+        None => false,
+    };
+    if !paid {
         if tre {
             g.player_mut(p).treasures += 1;
             g.player_mut(p).tapped_treasures = saved;
         }
-        return Ok(false);
-    }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);

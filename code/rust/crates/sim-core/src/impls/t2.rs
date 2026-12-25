@@ -1464,7 +1464,7 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&d) || !can_pay(g, p, 0, "G", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "G", false)?.checked() {
+    if !crate::engine::reserve::pay_keeping_cards(g, p, 0, "G", &[d])? {
         return Ok(false);
     }
     discard_cards(g, p, &[d])?;
@@ -1605,7 +1605,7 @@ fn leap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !on(g, p, m) || !can_pay(g, p, 0, "G", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "G", false)?.checked() {
+    if !crate::engine::reserve::pay_sparing(g, p, 0, "G", &[m])? {
         return Ok(false);
     }
     die(g, m, "sac")?;

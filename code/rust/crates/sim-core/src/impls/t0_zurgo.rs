@@ -555,7 +555,7 @@ fn witch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !can_pay(g, p, 1, "B", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "B", false)?.checked() {
+    if !crate::engine::reserve::pay_sparing(g, p, 1, "B", &[f])? {
         return Ok(false);
     }
     die(g, f, "sac")?;
