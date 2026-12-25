@@ -22,6 +22,7 @@ use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{
     epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable,
 };
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, edict, enter, enter_token_copy_with, exile_perm, make_artifact_tokens,
     make_tokens, max_by, min_by, searchable,
@@ -716,8 +717,11 @@ pub fn put_creature(
             }
         }
     };
-    remove_card(&mut g.player_mut(p).library, c);
+    let found = take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(None);
+    }
     g.player_mut(p).stat("tutored", 1);
     enter(g, p, c, Enter::default())?;
     Ok(Some(c))

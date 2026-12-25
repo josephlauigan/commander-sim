@@ -1055,19 +1055,18 @@ fn scion_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "a Dragon into the graveyard", None, None)? {
         return Ok(true);
     }
-    let cs: Vec<CardId> = g.player(p).library.iter().copied().filter(|&c| dragon_creature_card(g, c)).collect();
-    if let Some(c) = crate::engine::zones::max_by(&cs, |c| body_worth(g, p, c)) {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-            g.player_mut(p).gy.push(c);
-            crate::glog!(g, "    {} puts {} into the graveyard (Scion of the Ur-Dragon)", pname(g, p), cname(g, c));
-            if live(g, src) {
-                crate::impls::t6_scion::become_copy(g, src, c); // "Scion becomes a copy of that card until end of turn"
-            }
+    let cs: Vec<CardId> =
+        crate::engine::zones::searchable(g, p).into_iter().filter(|&c| dragon_creature_card(g, c)).collect();
+    let found = crate::engine::zones::max_by(&cs, |c| body_worth(g, p, c))
+        .filter(|&c| crate::engine::zones::take_found(g, p, c));
+    shuffle_library(g, p);
+    if let Some(c) = found {
+        g.player_mut(p).gy.push(c);
+        crate::glog!(g, "    {} puts {} into the graveyard (Scion of the Ur-Dragon)", pname(g, p), cname(g, c));
+        if live(g, src) {
+            crate::impls::t6_scion::become_copy(g, src, c); // "Scion becomes a copy of that card until end of turn"
         }
     }
-    shuffle_library(g, p);
     Ok(true)
 }
 
@@ -1096,8 +1095,10 @@ fn tiamat_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         }
         return Ok(());
     }
-    let mut cs: Vec<CardId> =
-        g.player(p).library.iter().copied().filter(|&c| dragon_card(g, c) && cname(g, c) != TIAMAT).collect();
+    let mut cs: Vec<CardId> = crate::engine::zones::searchable(g, p)
+        .into_iter()
+        .filter(|&c| dragon_card(g, c) && cname(g, c) != TIAMAT)
+        .collect();
     cs.sort_by(|&a, &b| body_worth(g, p, b).total_cmp(&body_worth(g, p, a)));
     let mut got: Vec<CardId> = vec![];
     for c in cs {
@@ -1105,13 +1106,10 @@ fn tiamat_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
             got.push(c);
         }
     }
+    got.retain(|&c| crate::engine::zones::take_found(g, p, c));
     for &c in &got {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-            g.player_mut(p).hand.push(c);
-            crate::engine::tutors::log_found(g, p, c, "hand", "Tiamat");
-        }
+        g.player_mut(p).hand.push(c);
+        crate::engine::tutors::log_found(g, p, c, "hand", "Tiamat");
     }
     let names: Vec<&str> = got.iter().map(|&c| cname(g, c)).collect();
     crate::glog!(g, "    Tiamat finds {}", names.join(", "));

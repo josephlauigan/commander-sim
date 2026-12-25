@@ -21,8 +21,10 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{counter_window, trigger_window};
+use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{colors_of, epow, equipped, etgh, has_type, pval, shielded, threat};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, Zone, add_treasure, die, discard_cards, draw, enter, exile_perm, leave, make_tokens, max_by, min_by,
     searchable, to_zone_card,
@@ -729,9 +731,11 @@ pub fn emblem_combat(g: &mut Game, p: PlayerId, a: PermId, d: PlayerId, dmg: i32
             })
             .collect();
         if let Some(c) = first_max(&cs, |c| (g.db.get(c).bomb, card_worth(g, p, c, false))) {
-            remove_card(&mut g.player_mut(p).library, c);
+            let found = take_found(g, p, c);
             shuffle_library(g, p);
-            enter(g, p, c, Enter::default())?;
+            if found {
+                enter(g, p, c, Enter::default())?;
+            }
         } else {
             shuffle_library(g, p);
         }
@@ -1421,7 +1425,7 @@ fn jtms_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let lib = std::mem::take(&mut pl.library);
     pl.exile.extend(lib);
     pl.library = std::mem::take(&mut pl.hand);
-    shuffle_library(g, q);
+    shuffle_only(g, q);
     crate::glog!(g, "    Jace exiles {}'s library", pname(g, q));
     Ok(())
 }
@@ -1477,11 +1481,11 @@ fn nissa_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
             d.land && (&*d.name == "Forest" || d.has_subtype("forest"))
         })
         .collect();
-    for c in forests {
-        remove_card(&mut g.player_mut(p).library, c);
+    let found: Vec<CardId> = forests.into_iter().filter(|&c| take_found(g, p, c)).collect();
+    shuffle_library(g, p);
+    for c in found {
         g.add_land(p, c, true);
     }
-    shuffle_library(g, p);
     Ok(())
 }
 

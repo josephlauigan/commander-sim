@@ -286,10 +286,9 @@ fn ruins_cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::impls::partials::remove_card(&mut g.player_mut(p).hand, c);
     g.player_mut(p).gy.push(c);
     crate::glog!(g, "    {} plainscycles Angel of the Ruins", g.player(p).name);
-    let lib = &g.player(p).library;
-    if let Some(i) = lib.iter().rposition(|&x| &*g.db.get(x).name == "Plains") {
+    let plains = crate::engine::zones::searchable(g, p).into_iter().rev().find(|&x| &*g.db.get(x).name == "Plains");
+    if let Some(land) = plains.filter(|&x| crate::engine::zones::take_found(g, p, x)) {
         let pl = g.player_mut(p);
-        let land = pl.library.remove(i);
         pl.hand.push(land);
         pl.seen.insert(land);
     }

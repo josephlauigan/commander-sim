@@ -125,18 +125,6 @@ pub fn put_onto_battlefield(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<
     Ok(Some(m))
 }
 
-/// take card `c` out of p's library, if it is there
-fn take_from_library(g: &mut Game, p: PlayerId, c: CardId) -> bool {
-    let lib = &mut g.player_mut(p).library;
-    match lib.iter().position(|&x| x == c) {
-        Some(i) => {
-            lib.remove(i);
-            true
-        }
-        None => false,
-    }
-}
-
 // ------------------------------------------------------------------ what the AI wants
 /// the facts the AI's choice reads, taken once
 #[derive(Debug, Clone, Copy)]
@@ -323,7 +311,7 @@ pub fn bridge_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         };
         // the library is shuffled before the card enters: `ability_run` holds no triggers, so an enters trigger that draws
         // or searches would otherwise run on the unshuffled library (CR 603.3: it waits until the search has finished)
-        let got = pick.filter(|&c| take_from_library(g, p, c));
+        let got = pick.filter(|&c| crate::engine::zones::take_found(g, p, c));
         shuffle_library(g, p);
         if let Some(c) = got {
             put_onto_battlefield(g, p, c)?;

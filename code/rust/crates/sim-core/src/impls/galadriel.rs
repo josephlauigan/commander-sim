@@ -615,10 +615,14 @@ pub fn put_rebel(g: &mut Game, p: PlayerId, src: &str, cap: u32, from_gy: bool) 
         }
         return Ok(None);
     };
-    let pl = g.player_mut(p);
-    remove_first(if from_gy { &mut pl.gy } else { &mut pl.library }, c);
-    if !from_gy {
+    if from_gy {
+        remove_first(&mut g.player_mut(p).gy, c);
+    } else {
+        let found = crate::engine::zones::take_found(g, p, c);
         shuffle_library(g, p);
+        if !found {
+            return Ok(None);
+        }
     }
     crate::glog!(g, "    {} puts {} onto the battlefield", src, g.db.get(c).name);
     g.player_mut(p).stat("rebels_fetched", 1);
@@ -1257,7 +1261,8 @@ fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
             return Ok("gy");
         }
         let q = cards::pick_player(g, p, "target", "Bribery: search which opponent's library?", &opps)?;
-        let mut cs: Vec<CardId> = g.player(q).library.iter().copied().filter(|&x| g.db.get(x).creature).collect();
+        let mut cs: Vec<CardId> =
+            crate::engine::zones::searchable_in(g, p, q).into_iter().filter(|&x| g.db.get(x).creature).collect();
         cs.sort_by(|&a, &b| {
             let (da, db) = (g.db.get(a), g.db.get(b));
             db.cmc.cmp(&da.cmc).then_with(|| da.name.cmp(&db.name))
@@ -1280,9 +1285,11 @@ fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     if let Some(x) = pick {
         remove_first(&mut g.player_mut(q).library, x);
         crate::glog!(g, "    Bribery: {} takes {} from {}'s library", pname(g, p), g.db.get(x).name, pname(g, q));
+    }
+    crate::engine::tutors::shuffle_only(g, q); // p searched q's library, q did not
+    if let Some(x) = pick {
         enter(g, p, x, Enter { orig: Some(q), ..Enter::default() })?;
     }
-    shuffle_library(g, q);
     Ok("gy")
 }
 
@@ -1291,7 +1298,7 @@ pub fn bribery_pick(g: &Game, p: PlayerId) -> (Option<PlayerId>, Option<CardId>)
     let mut best: (Option<PlayerId>, Option<CardId>, f64) = (None, None, -1.0);
     let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("U"));
     for &q in &opps {
-        for &x in &g.player(q).library {
+        for x in crate::engine::zones::searchable_in(g, p, q) {
             let d = g.db.get(x);
             if d.creature {
                 let v = (d.bomb * 2) as f64 + d.cmc as f64 + if d.tag(Tag::Fly) { 3.0 } else { 0.0 };
@@ -1667,7 +1674,8 @@ fn drum_tap(g: &mut Game, p: PlayerId, _m: PermId, _used: u32) -> Res {
 /// galadriel.mirror: Mirror Entity: until end of turn your creatures have base power and toughness X/X and every
 /// creature type (practice mode's activation, play/cards.py: phase 9 calls it)
 pub fn mirror(g: &mut Game, p: PlayerId, x: i32) -> Res {
-    for m in g.player(p).perms.clone() {
+    let mine = g.player(p).perms.clone();
+    for &m in &mine {
         if !g.is_creature(m) || g.perm(m).phased {
             continue;
         }

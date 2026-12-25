@@ -1453,13 +1453,20 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "search for a creature", None, None)? {
         return Ok(true);
     }
-    if !g.player(p).library.contains(&want) {
-        shuffle_library(g, p);
+    let seen = crate::engine::zones::searchable(g, p);
+    // the card is chosen as the search resolves: under Aven Mindcensor the best creature of the top four
+    let want = if seen.contains(&want) {
+        Some(want)
     } else {
-        let pl = g.player_mut(p);
-        remove_card(&mut pl.library, want);
-        pl.hand.push(want);
-        shuffle_library(g, p);
+        let cs: Vec<CardId> = seen.into_iter().filter(|&c| g.db.get(c).creature).collect();
+        crate::engine::zones::max_by(&cs, |c| card_worth(g, p, c, false))
+    };
+    let found = want.filter(|&c| crate::engine::zones::take_found(g, p, c));
+    if let Some(want) = found {
+        g.player_mut(p).hand.push(want);
+    }
+    shuffle_library(g, p); // found or not
+    if let Some(want) = found {
         g.player_mut(p).stat("tutored", 1);
         crate::ai::rules::mark_tutored(g, p, want); // --- phase4-rules
     }
@@ -1554,13 +1561,20 @@ fn pod_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), &label, Some(6.0), None)? {
         return Ok(true);
     }
-    if !g.player(p).library.contains(&c) {
-        shuffle_library(g, p);
-        return Ok(true);
-    }
-    remove_card(&mut g.player_mut(p).library, c);
+    // the card is chosen as the search resolves: under Aven Mindcensor another of that mana value in the top four
+    let seen = crate::engine::zones::searchable(g, p);
+    let mv = g.db.get(c).cmc;
+    let c = if seen.contains(&c) {
+        Some(c)
+    } else {
+        let cs: Vec<CardId> = seen.into_iter().filter(|&x| g.db.get(x).creature && g.db.get(x).cmc == mv).collect();
+        crate::engine::zones::max_by(&cs, |x| card_worth(g, p, x, false))
+    };
+    let found = c.filter(|&c| crate::engine::zones::take_found(g, p, c));
     shuffle_library(g, p);
-    enter(g, p, c, Enter::default())?;
+    if let Some(c) = found {
+        enter(g, p, c, Enter::default())?;
+    }
     Ok(true)
 }
 

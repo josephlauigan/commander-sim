@@ -38,7 +38,8 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total
 use crate::engine::repl;
 use crate::engine::stack::{ability_run_w, trigger_window};
 use crate::engine::tutors::shuffle_library;
-use crate::engine::zones::{Enter, agent_for, agent_take, enter, mill};
+use crate::engine::zones::take_found;
+use crate::engine::zones::{Enter, enter, mill};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
 use crate::human::{choices, is_human};
@@ -520,7 +521,7 @@ fn unmarked_score(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// engine's one reading of legendary), the best score, at least `UG_MIN`
 fn unmarked_pick(g: &Game, p: PlayerId) -> Option<(CardId, f64)> {
     let mut best: Option<(CardId, f64)> = None;
-    for &c in &g.player(p).library {
+    for c in crate::engine::zones::searchable(g, p) {
         let d = g.db.get(c);
         if !d.creature || d.tag(Tag::Leg) {
             continue;
@@ -617,17 +618,15 @@ fn unmarked_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym
         shuffle_library(g, p);
         return Ok("gy");
     };
-    remove_card(&mut g.player_mut(p).library, pick);
+    let found = take_found(g, p, pick);
     note_pick(g, p, pick);
-    if let Some(a) = agent_for(g, p) {
-        agent_take(g, a, p, pick); // Opposition Agent takes what they search for
-    } else {
+    shuffle_library(g, p); // before anything the card's arrival sets off
+    if found {
         cards_to_gy(g, p, vec![pick])?;
         g.player_mut(p).gy.push(pick);
         crate::impls::t12_brago_meren::note_gy(g, pick); // Twilight Diviner's record
         crate::glog!(g, "    {} puts {} into the graveyard (Unmarked Grave)", g.player(p).name, g.db.get(pick).name);
     }
-    shuffle_library(g, p);
     Ok("gy")
 }
 

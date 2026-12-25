@@ -1023,13 +1023,8 @@ fn ballista_live(g: &Game, p: PlayerId) -> bool {
 /// search p's library for a card and put it into the hand (a fetcher's effect)
 fn fetch(g: &mut Game, p: PlayerId, src: Option<PermId>, cd: Option<CardId>, what: &'static str) -> Res {
     ability_run(g, p, src, cd, "search for Walking Ballista", None, None, |g| {
-        if !check::search_ok(g, p) {
-            return Ok(());
-        }
-        let db = g.db.clone();
-        let pl_lib = &mut g.player_mut(p).library;
-        if let Some(i) = pl_lib.iter().position(|&x| &*db.get(x).name == BALLISTA) {
-            let c = pl_lib.remove(i);
+        let ballista = zones::searchable(g, p).into_iter().find(|&c| name(g, c) == BALLISTA);
+        if let Some(c) = ballista.filter(|&c| zones::take_found(g, p, c)) {
             g.player_mut(p).hand.push(c);
             g.player_mut(p).seen.insert(c);
             crate::engine::tutors::log_found(g, p, c, "hand", what);
@@ -1098,12 +1093,11 @@ fn use_held(g: &mut Game, p: PlayerId, used: &mut Vec<CardId>) -> Res<bool> {
                     g.perm_mut(m).data.set(DataKey::Used, Val::Stamp(st));
                     g.perm_mut(m).loyalty = loyalty.map(|l| l - 3);
                     ability_run(g, p, Some(m), None, "search for Staff of Domination", None, None, |g| {
-                        let lib = &mut g.player_mut(p).library;
-                        if let Some(i) = lib.iter().position(|&x| x == staff) {
-                            lib.remove(i);
+                        let found = zones::take_found(g, p, staff);
+                        crate::engine::tutors::shuffle_library(g, p);
+                        if found {
                             zones::enter(g, p, staff, Enter::default())?;
                         }
-                        crate::engine::tutors::shuffle_library(g, p);
                         Ok(())
                     })?;
                 }
@@ -1256,7 +1250,7 @@ fn activate(g: &mut Game, p: PlayerId, searching: bool) -> Res<bool> {
         if g.player(p).library.is_empty() {
             return Ok(());
         }
-        crate::engine::tutors::shuffle_library(g, p);
+        crate::engine::tutors::shuffle_only(g, p); // not a search
         got = g.player_mut(p).library.pop();
         Ok(())
     })?;

@@ -1166,9 +1166,10 @@ fn godo_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let Some(c) = max_by(&gear, |c| godo_gear_score(g, c, src)) else { return Ok(()) };
-    let lib = &mut g.player_mut(o).library;
-    if let Some(i) = lib.iter().position(|&x| x == c) {
-        lib.remove(i);
+    let found = crate::engine::zones::take_found(g, o, c);
+    crate::engine::tutors::shuffle_library(g, o); // before the Equipment's arrival sets anything off
+    if !found {
+        return Ok(());
     }
     g.player_mut(o).seen.insert(c);
     let e = enter(g, o, c, Enter { sick: false, ..Default::default() })?;
@@ -1176,7 +1177,6 @@ fn godo_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if live(g, e) && live(g, src) {
         super::cloud::attach(g, e, src);
     }
-    crate::engine::tutors::shuffle_library(g, o);
     Ok(())
 }
 

@@ -23,7 +23,7 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
+use crate::engine::tutors::shuffle_only;
 use crate::engine::values::{epow, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{Enter, die, discard_cards, enter, enter_token_copy_with, exile_perm, max_by};
 use crate::flow::Res;
@@ -467,7 +467,7 @@ fn flip_and_donate_inner(g: &mut Game, p: PlayerId) -> Res<Vec<PermId>> {
     for c in found {
         pile.push(enter(g, p, c, Enter::default())?);
     }
-    shuffle_library(g, p);
+    shuffle_only(g, p);
     record_first_flip(g, p, &flipped);
     // the most valuable creature goes to the least threatening opponent; each opponent gets at most one
     let mut order: Vec<PermId> = pile.iter().copied().filter(|&m| g.perm(m).on_bf).collect();

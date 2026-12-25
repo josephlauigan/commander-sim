@@ -18,6 +18,7 @@ use crate::engine::cast::on_cast;
 use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, pay, total_mana_spell};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, die, discard_cards, draw, enter, make_artifact_tokens, max_by, min_by};
 use crate::engine::zones::{landfall, searchable};
 use crate::flow::Res;
@@ -165,9 +166,9 @@ fn mycospawn_cast(g: &mut Game, p: PlayerId, _c: CardId) -> Res {
         return Ok(());
     }
     if let Some(c) = mycospawn_pick(g, p) {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
+        if !take_found(g, p, c) {
+            shuffle_library(g, p);
+            return Ok(());
         }
         let tapped = crate::engine::turn::entering_tapped(g, p, c)?;
         g.add_land(p, c, tapped);
@@ -640,8 +641,11 @@ fn ikoria_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     for _ in 0..times {
         if let Some((c, lib)) = ikoria_pick(g, p, x) {
             if lib {
-                remove_card(&mut g.player_mut(p).library, c);
+                let found = take_found(g, p, c);
                 shuffle_library(g, p);
+                if !found {
+                    continue;
+                }
                 g.player_mut(p).stat("tutored", 1);
             } else {
                 remove_card(&mut g.player_mut(p).gy, c);

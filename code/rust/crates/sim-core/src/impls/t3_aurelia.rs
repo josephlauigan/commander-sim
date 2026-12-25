@@ -717,13 +717,11 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "search for an instant and cast it", None, None)? {
         return Ok(true);
     }
-    let pl = g.player_mut(p);
-    let Some(i) = pl.library.iter().position(|&x| x == c) else {
-        shuffle_library(g, p);
-        return Ok(true);
-    };
-    pl.library.remove(i);
+    let found = crate::engine::zones::take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(true);
+    }
     g.last_x = 0;
     let ctx = spell_targets(g, p, c, None);
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));

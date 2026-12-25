@@ -21,11 +21,10 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::stack::trigger_window;
+use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{colors_of, has_type, pval, untargetable};
-use crate::engine::zones::{
-    Enter, Tokens, agent_for, agent_take, discard_cards, draw, enter, make_tokens, max_by, mill, searchable,
-};
+use crate::engine::zones::{Enter, Tokens, discard_cards, draw, enter, make_tokens, max_by, mill, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -106,7 +105,7 @@ pub(crate) fn twister_all(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     for &q in &order {
-        shuffle_library(g, q);
+        shuffle_only(g, q);
     }
     for &q in &order {
         draw(g, q, 7, false)?;
@@ -146,12 +145,7 @@ fn counsel_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym
     }
     let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| is_demon(g, c)).collect();
     if let Some(c) = max_by(&cands, |c| card_worth(g, p, c, false)) {
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(i);
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, c);
-        } else {
+        if crate::engine::zones::take_found(g, p, c) {
             let pl = g.player_mut(p);
             pl.hand.push(c);
             pl.stat("tutored", 1);
@@ -405,12 +399,7 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     discard_cards(g, p, &[c])?;
     let mv = g.db.get(c).cmc;
     if let Some(t) = transmute_pick(g, p, mv) {
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == t).unwrap();
-        lib.remove(i);
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, t);
-        } else {
+        if crate::engine::zones::take_found(g, p, t) {
             let pl = g.player_mut(p);
             pl.hand.push(t);
             pl.stat("tutored", 1);

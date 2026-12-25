@@ -50,6 +50,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::epow;
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, discard_cards, draw, enter, landfall, make_tokens, max_by, mill, min_by, searchable,
 };
@@ -432,12 +433,10 @@ fn reclaimer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if !ability_window(g, p, Some(src), "search for a land card", None, None)? {
         return Ok(true);
     }
-    if let Some((c, _)) = reclaimer_target(g, p) {
-        remove_card(&mut g.player_mut(p).library, c);
-        shuffle_library(g, p);
+    let found = reclaimer_target(g, p).map(|x| x.0).filter(|&c| take_found(g, p, c));
+    shuffle_library(g, p);
+    if let Some(c) = found {
         land_onto_bf(g, p, c, true)?;
-    } else {
-        shuffle_library(g, p);
     }
     Ok(true)
 }
@@ -872,9 +871,7 @@ fn mists_defend(
 fn realms_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
     let mut got = pick_lands(g, p, &lib, 4, true);
-    for &c in &got {
-        remove_card(&mut g.player_mut(p).library, c);
-    }
+    got.retain(|&c| take_found(g, p, c));
     shuffle_library(g, p);
     got.sort_by(|&a, &b| land_want(g, p, b, &[]).total_cmp(&land_want(g, p, a, &[])));
     for (i, &c) in got.iter().enumerate() {
@@ -926,10 +923,8 @@ fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         sac_land(g, p, l)?;
     }
     let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-    let got = pick_lands(g, p, &lib, n, false);
-    for &c in &got {
-        remove_card(&mut g.player_mut(p).library, c);
-    }
+    let mut got = pick_lands(g, p, &lib, n, false);
+    got.retain(|&c| take_found(g, p, c));
     shuffle_library(g, p);
     crate::glog!(g, "    Scapeshift: {} sacrifices {n} lands and finds {}", pname(g, p), got.len());
     for c in got {

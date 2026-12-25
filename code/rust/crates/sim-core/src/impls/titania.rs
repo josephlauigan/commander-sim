@@ -893,45 +893,44 @@ fn titan_land_score(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// Primeval Titan's trigger: up to two land cards from the library onto the battlefield tapped (each is a landfall),
 /// then shuffle. A person may choose zero, one or two lands; Opposition Agent takes what it can
 fn titan_search(g: &mut Game, p: PlayerId) -> Res {
-    for _ in 0..2 {
-        let lands: Vec<CardId> =
-            crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-        if lands.is_empty() {
-            break;
+    // one search: what it saw as it began. Nothing the lands set off resolves before the shuffle
+    let mut seen = crate::engine::zones::searchable(g, p);
+    crate::engine::repl::resolving_with(g, |g| {
+        for _ in 0..2 {
+            let lands: Vec<CardId> = seen.iter().copied().filter(|&c| g.db.get(c).land).collect();
+            if lands.is_empty() {
+                break;
+            }
+            let picked = if crate::human::is_human(g, p) {
+                let labels: Vec<String> = lands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+                crate::human::choices::choose(
+                    g,
+                    p,
+                    "search",
+                    "Primeval Titan: search your library for a land card (up to two)",
+                    &labels,
+                    Some("find nothing"),
+                    None,
+                )?
+                .map(|i| lands[i])
+            } else {
+                max_by(&lands, |c| titan_land_score(g, p, c))
+            };
+            let Some(c) = picked else { break };
+            seen.remove(seen.iter().position(|&x| x == c).unwrap());
+            if !crate::engine::zones::take_found(g, p, c) {
+                continue;
+            }
+            let l = g.add_land_entering(p, c, true);
+            if is_fetch(g, c) {
+                g.perm_mut(l).data.set(DataKey::TitanTapped, Val::Bool(true));
+            }
+            crate::glog!(g, "    {} puts {} onto the battlefield tapped", g.player(p).name, g.db.get(c).name);
+            crate::engine::zones::landfall(g, p)?;
         }
-        let picked = if crate::human::is_human(g, p) {
-            let labels: Vec<String> = lands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-            crate::human::choices::choose(
-                g,
-                p,
-                "search",
-                "Primeval Titan: search your library for a land card (up to two)",
-                &labels,
-                Some("find nothing"),
-                None,
-            )?
-            .map(|i| lands[i])
-        } else {
-            max_by(&lands, |c| titan_land_score(g, p, c))
-        };
-        let Some(c) = picked else { break };
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-        }
-        if let Some(a) = crate::engine::zones::agent_for(g, p) {
-            crate::engine::zones::agent_take(g, a, p, c);
-            continue;
-        }
-        let l = g.add_land_entering(p, c, true);
-        if is_fetch(g, c) {
-            g.perm_mut(l).data.set(DataKey::TitanTapped, Val::Bool(true));
-        }
-        crate::glog!(g, "    {} puts {} onto the battlefield tapped", g.player(p).name, g.db.get(c).name);
-        crate::engine::zones::landfall(g, p)?;
-    }
-    crate::engine::tutors::shuffle_library(g, p);
-    Ok(())
+        crate::engine::tutors::shuffle_library(g, p);
+        Ok(())
+    })
 }
 
 fn titan_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {

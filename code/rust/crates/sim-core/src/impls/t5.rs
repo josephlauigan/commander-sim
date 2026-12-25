@@ -12,8 +12,10 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor, tutor_to_top};
 use crate::engine::values::{epow, etgh, has_type, pval, threat, untargetable};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, enter, enter_token_copy, make_tokens, max_by, mill, minus_counter,
     searchable,
@@ -134,7 +136,7 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
         if g.player(p).library.is_empty() {
             return Ok(());
         }
-        shuffle_library(g, p);
+        shuffle_only(g, p); // not a search: nothing that watches searches sees it
         let c = g.player_mut(p).library.pop().unwrap();
         crate::glog!(g, "  Urza: {} off the top, free", g.db.get(c).name);
         if crate::human::is_human(g, p) {
@@ -231,9 +233,11 @@ fn tezz_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     if let Some(c) =
         first_max(&cs, |c| (pref.contains(&&*g.db.get(c).name), card_worth(g, p, c, false), g.db.get(c).cmc))
     {
-        remove_card(&mut g.player_mut(p).library, c);
+        let found = take_found(g, p, c);
         shuffle_library(g, p);
-        enter(g, p, c, Enter::default())?;
+        if found {
+            enter(g, p, c, Enter::default())?;
+        }
     } else {
         shuffle_library(g, p);
     }
@@ -323,9 +327,11 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(y) =
         first_max(&cs, |y| (IC_COMBO_ART.contains(&&*g.db.get(y).name), card_worth(g, p, y, false), g.db.get(y).cmc))
     {
-        remove_card(&mut g.player_mut(p).library, y);
+        let found = take_found(g, p, y);
         shuffle_library(g, p);
-        enter(g, p, y, Enter::default())?;
+        if found {
+            enter(g, p, y, Enter::default())?;
+        }
     } else {
         shuffle_library(g, p);
     }
@@ -785,8 +791,11 @@ fn zur(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res
         shuffle_library(g, p);
         return Ok(vec![]);
     };
-    remove_card(&mut g.player_mut(p).library, c);
+    let found = take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(vec![]);
+    }
     let host = zur_host(g, p, src, c).flatten();
     g.attach_to = host;
     // a lock Aura (Arrest ...) has no enter hook of its own that honours `attach_to`: its removal code picks a target

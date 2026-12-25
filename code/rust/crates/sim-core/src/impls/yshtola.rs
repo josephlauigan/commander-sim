@@ -28,7 +28,7 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window_card, may_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library, tutor};
+use crate::engine::tutors::{card_worth, tutor};
 use crate::engine::values::{card_name, epow, protected_from, pval, threat, untargetable};
 use crate::engine::zones::{Enter, die, discard_cards, draw, enter, max_by, min_by};
 use crate::flow::Res;
@@ -843,7 +843,6 @@ fn cap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// yshtola.cap_picks: the three cards of q's library p exiles: combo pieces, wished cards and bombs first
 pub fn cap_picks(g: &Game, p: PlayerId, q: PlayerId) -> (Vec<CardId>, f64) {
-    let _ = p;
     let wish = wish_list(g, q); // empty for your decks (Python: `if q.key in E.SEATS`)
     let worth = |c: CardId| -> f64 {
         let d = g.db.get(c);
@@ -852,7 +851,8 @@ pub fn cap_picks(g: &Game, p: PlayerId, q: PlayerId) -> (Vec<CardId>, f64) {
             + 2.0 * d.bomb as f64
             + if !d.land { card_worth(g, q, c, false) / 10.0 } else { 0.0 }
     };
-    let mut lib: Vec<(f64, CardId)> = g.player(q).library.iter().map(|&c| (-worth(c), c)).collect();
+    let mut lib: Vec<(f64, CardId)> =
+        crate::engine::zones::searchable_in(g, p, q).into_iter().map(|c| (-worth(c), c)).collect();
     lib.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal)); // stable, as Python's sorted
     let mut out: Vec<CardId> = vec![]; // one of each name
     for (_, c) in lib {
@@ -898,7 +898,7 @@ pub fn cap_use(g: &mut Game, p: PlayerId, src: PermId, q: PlayerId) -> Res {
         let mut picks: Vec<CardId> = vec![];
         for i in 0..3 {
             let mut pool: Vec<CardId> = vec![];
-            for &c in &g.player(q).library {
+            for c in crate::engine::zones::searchable_in(g, p, q) {
                 if !picks.contains(&c) && !pool.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
                     pool.push(c);
                 }
@@ -909,7 +909,8 @@ pub fn cap_use(g: &mut Game, p: PlayerId, src: PermId, q: PlayerId) -> Res {
             }
             let labels: Vec<String> = pool.iter().map(|&c| g.db.get(c).name.to_string()).collect();
             let prompt = format!("Jester's Cap: exile which card from {}'s library? ({} of 3)", pname(g, q), i + 1);
-            let Some(k) = choices::choose(g, p, "search", &prompt, &labels, Some("stop"), None)? else { break };
+            // "for three cards", no quality named: all three must be found (CR 701.23d)
+            let Some(k) = choices::choose(g, p, "search", &prompt, &labels, None, None)? else { break };
             picks.push(pool[k]);
         }
         picks
@@ -922,7 +923,7 @@ pub fn cap_use(g: &mut Game, p: PlayerId, src: PermId, q: PlayerId) -> Res {
             pl.exile.push(c);
         }
     }
-    shuffle_library(g, q);
+    crate::engine::tutors::shuffle_only(g, q); // p searched q's library, q did not
     let names: Vec<&str> = picks.iter().map(|&c| &*g.db.get(c).name).collect();
     crate::glog!(
         g,

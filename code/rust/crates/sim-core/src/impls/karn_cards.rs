@@ -568,8 +568,10 @@ fn duplicant_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 // ================================================================== Kuldotha Forgemaster
 /// the artifact card in p's library the Forgemaster would fetch (the most powerful), with its value
 fn forge_pick(g: &Game, p: PlayerId) -> Option<(CardId, f64)> {
-    let lib: Vec<CardId> =
-        g.player(p).library.iter().copied().filter(|&c| g.db.get(c).types.has(Types::ARTIFACT)).collect();
+    let lib: Vec<CardId> = crate::engine::zones::searchable(g, p)
+        .into_iter()
+        .filter(|&c| g.db.get(c).types.has(Types::ARTIFACT))
+        .collect();
     let v = |c: CardId| {
         let d = g.db.get(c);
         (d.bomb as f64).max(0.6 * d.cmc as f64)
@@ -637,13 +639,14 @@ fn forgemaster_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
         die(g, m, "sac")?;
     }
     if ability_window(g, p, Some(src), "search for an artifact", Some(6.0), None)? {
-        let pl = g.player_mut(p);
-        if let Some(i) = pl.library.iter().position(|&x| x == c) {
-            pl.library.remove(i);
+        let seen = crate::engine::zones::searchable(g, p);
+        let c = if seen.contains(&c) { Some(c) } else { forge_pick(g, p).map(|x| x.0) };
+        let found = c.filter(|&c| crate::engine::zones::take_found(g, p, c));
+        shuffle_library(g, p); // before the artifact's arrival sets anything off
+        if let Some(c) = found {
             crate::glog!(g, "    Kuldotha Forgemaster fetches {}", g.db.get(c).name);
             enter(g, p, c, Enter::default())?;
         }
-        shuffle_library(g, p);
     }
     Ok(true)
 }

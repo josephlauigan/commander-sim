@@ -132,11 +132,7 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
         shuffle_library(g, p); // a search that finds nothing is still a search
         return Ok(());
     };
-    let lib = &mut g.player_mut(p).library;
-    let i = lib.iter().position(|&x| x == c).unwrap();
-    lib.remove(i);
-    if let Some(a) = agent_for(g, p) {
-        agent_take(g, a, p, c);
+    if !take_found(g, p, c) {
         shuffle_library(g, p);
         return Ok(());
     }
@@ -162,6 +158,11 @@ pub fn shuffle_only(g: &mut Game, p: PlayerId) {
 /// p shuffles their library after a search
 pub fn shuffle_library(g: &mut Game, p: PlayerId) {
     shuffle_only(g, p);
+    searched(g, p);
+}
+
+/// p searched their library (a search that ends without a shuffle, Doomsday's, comes here itself)
+pub fn searched(g: &mut Game, p: PlayerId) {
     crate::impls::t45_heliod_zur::searched(g, p); // --- Tiers 4/5 (heliod-zur): Archivist of Oghma
     crate::impls::t6_legends2::searched(g, p); // --- card-models-2: Wan Shi Tong, Librarian
 }
@@ -314,7 +315,7 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
     // the Doomsday line's Gifts takes four different names, whatever the pile holds (basic lands repeat a name)
     let names = gifts && g.gifts_intent.is_some_and(|(q, _)| q == p);
     let mut cs: Vec<CardId> = vec![];
-    for &c in &g.player(p).library {
+    for c in searchable(g, p) {
         if !cs.contains(&c) && !(names && cs.iter().any(|&x| g.db.get(x).name == g.db.get(c).name)) {
             cs.push(c);
         }
@@ -401,15 +402,8 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
     {
         hand = h; // a person who is the opponent chooses the split themselves
     }
-    for &c in &pile {
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(i);
-    }
-    if let Some(a) = agent_for(g, p) {
-        for &c in &pile {
-            agent_take(g, a, p, c);
-        }
+    let pile: Vec<CardId> = pile.into_iter().filter(|&c| take_found(g, p, c)).collect();
+    if pile.is_empty() {
         shuffle_library(g, p);
         return Ok(());
     }
@@ -625,11 +619,7 @@ pub fn tutor_to_top(g: &mut Game, p: PlayerId, kind: &str, life: i32, by: &str) 
         shuffle_library(g, p);
         return Ok(());
     };
-    let lib = &mut g.player_mut(p).library;
-    let i = lib.iter().position(|&x| x == c).unwrap();
-    lib.remove(i);
-    if let Some(a) = agent_for(g, p) {
-        agent_take(g, a, p, c);
+    if !take_found(g, p, c) {
         shuffle_library(g, p);
         return Ok(());
     }

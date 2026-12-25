@@ -60,6 +60,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{epow, etgh, has_type, indestructible, pval, threat, untargetable};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, Tokens, die, draw, enter, make_tokens, max_by, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -554,8 +555,11 @@ fn forerunner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         shuffle_library(g, p);
         return Ok(());
     };
-    remove_card(&mut g.player_mut(p).library, c);
+    let found = take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(());
+    }
     g.player_mut(p).library.push(c); // the end of the list is the top
     crate::glog!(g, "    Forerunner of the Legion puts a Vampire card on top");
     Ok(())

@@ -12,6 +12,7 @@ use crate::engine::life::{gain, lose_life};
 use crate::engine::repl;
 use crate::engine::stack::ability_window;
 use crate::engine::stack::trigger_window;
+use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, pval};
 use crate::engine::zones::{
@@ -216,7 +217,7 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
             }
             let gy = std::mem::take(&mut g.player_mut(p).gy);
             g.player_mut(p).library.extend(gy);
-            shuffle_library(g, p);
+            shuffle_only(g, p);
             Ok(())
         }
         (BRETAGARD, 1) => {
@@ -264,12 +265,12 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
             let pick = max_by(&forests, |c| {
                 g.db.get(c).pips.len() as f64 + if g.db.get(c).tag(crate::tag::Tag::F) { 0.0 } else { 0.0 }
             });
-            if let Some(c) = pick {
-                remove_card(&mut g.player_mut(p).library, c);
+            let found = pick.filter(|&c| crate::engine::zones::take_found(g, p, c));
+            shuffle_library(g, p); // before the land's arrival sets anything off
+            if let Some(c) = found {
                 g.add_land(p, c, true);
                 landfall(g, p)?;
             }
-            shuffle_library(g, p);
             Ok(())
         }
         (OLD_GODS, _) => {

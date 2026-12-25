@@ -60,8 +60,7 @@ use crate::engine::stack::{ability_window, ability_window_card, flush_triggers, 
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, epow, protected_from, pval, untargetable};
 use crate::engine::zones::{
-    Enter, agent_for, agent_take, bounce, die, draw, enter, enter_token_copy, exile_perm, exile_perm_keep_cmd,
-    landfall, max_by, min_by,
+    Enter, bounce, die, draw, enter, enter_token_copy, exile_perm, exile_perm_keep_cmd, landfall, max_by, min_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
@@ -822,7 +821,8 @@ fn buried_worth(g: &Game, _p: PlayerId, c: CardId) -> f64 {
 
 /// the (up to three) creature cards Buried Alive puts into p's graveyard, best first
 fn buried_picks(g: &Game, p: PlayerId) -> Vec<CardId> {
-    let mut lib: Vec<CardId> = g.player(p).library.iter().copied().filter(|&c| g.db.get(c).creature).collect();
+    let mut lib: Vec<CardId> =
+        crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).creature).collect();
     lib.sort_by(|&a, &b| buried_worth(g, p, b).total_cmp(&buried_worth(g, p, a)));
     lib.dedup();
     lib.truncate(3);
@@ -870,11 +870,7 @@ fn buried_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> 
         return Ok("gy");
     }
     for c in buried_picks(g, p) {
-        let lib = &mut g.player_mut(p).library;
-        let Some(i) = lib.iter().position(|&x| x == c) else { continue };
-        lib.remove(i);
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, c); // Opposition Agent takes what they search for
+        if !crate::engine::zones::take_found(g, p, c) {
             continue;
         }
         g.player_mut(p).gy.push(c);

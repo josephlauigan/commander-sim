@@ -176,10 +176,11 @@ pub fn kura_dies(g: &mut Game, p: PlayerId) -> Res {
     ];
     let k = choices::choose_one(g, p, "choose", "Kura, the Boundless Sky: choose one", &labels)?;
     if k == 0 {
+        let mut seen = crate::engine::zones::searchable(g, p); // one search: what it saw as it began
         for i in 0..3 {
             // the library may hold several copies of a land: the pool is rebuilt after each pick, one entry per name
             let mut pool: Vec<CardId> = vec![];
-            for c in crate::engine::zones::searchable(g, p) {
+            for &c in &seen {
                 if g.db.get(c).land && !pool.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
                     pool.push(c);
                 }
@@ -194,11 +195,10 @@ pub fn kura_dies(g: &mut Game, p: PlayerId) -> Res {
                 break;
             };
             let c = pool[j];
-            let lib = &mut g.player_mut(p).library;
-            if let Some(at) = lib.iter().position(|&x| x == c) {
-                lib.remove(at);
+            seen.remove(seen.iter().position(|&x| x == c).unwrap());
+            if crate::engine::zones::take_found(g, p, c) {
+                g.player_mut(p).hand.push(c);
             }
-            g.player_mut(p).hand.push(c);
         }
         crate::engine::tutors::shuffle_library(g, p);
     } else {

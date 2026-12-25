@@ -1671,9 +1671,9 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
             false,
         )?;
     } else {
+        let mut seen = zones::searchable(g, p); // one search: what it saw as it began
         for _ in 0..k {
-            let cands: Vec<CardId> =
-                zones::searchable(g, p).into_iter().filter(|&c| card_matches(g, c, Some(&f))).collect();
+            let cands: Vec<CardId> = seen.iter().copied().filter(|&c| card_matches(g, c, Some(&f))).collect();
             if cands.is_empty() {
                 break;
             }
@@ -1681,19 +1681,14 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
             let pick = wanted.or_else(|| crate::ai::dsl_search_pick(g, p, &f, &cands));
             let c = pick
                 .unwrap_or_else(|| max_by(&cands, |c| card_value(g, p, c) * 1000.0 + g.db.get(c).cmc as f64).unwrap());
-            let lib = &mut g.player_mut(p).library;
-            if let Some(i) = lib.iter().position(|&x| x == c) {
-                lib.remove(i);
+            seen.remove(seen.iter().position(|&x| x == c).unwrap());
+            if zones::take_found(g, p, c) {
+                found.push(c);
             }
-            found.push(c);
         }
         crate::engine::tutors::shuffle_library(g, p);
     }
     for c in found {
-        if let Some(a) = zones::agent_for(g, p) {
-            zones::agent_take(g, a, p, c); // Opposition Agent
-            continue;
-        }
         match to {
             "battlefield" => {
                 if g.db.get(c).land {

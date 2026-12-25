@@ -15,9 +15,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};
-use crate::engine::zones::{
-    Enter, Tokens, add_treasure, agent_for, agent_take, draw, enter, make_tokens, max_by, min_by, searchable,
-};
+use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens, max_by, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -161,17 +159,10 @@ fn magda_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), &format!("search for {}", g.db.get(t).name), None, None)? {
         return Ok(true);
     }
-    if !g.player(p).library.contains(&t) {
-        shuffle_library(g, p);
-        return Ok(true);
-    }
-    remove_card(&mut g.player_mut(p).library, t);
+    let found = crate::engine::zones::take_found(g, p, t);
     shuffle_library(g, p);
-    match agent_for(g, p) {
-        Some(a) => agent_take(g, a, p, t),
-        None => {
-            enter(g, p, t, Enter::default())?;
-        }
+    if found {
+        enter(g, p, t, Enter::default())?;
     }
     Ok(true)
 }

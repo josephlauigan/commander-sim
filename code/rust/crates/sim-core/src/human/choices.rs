@@ -269,7 +269,8 @@ pub fn search(
     search_cards(g, p, pred, k, prompt, allow_none, true)
 }
 
-/// `search`, taking two cards with one name where the text allows it (`distinct` false)
+/// `search`, taking two cards with one name where the text allows it (`distinct` false). What Opposition Agent takes is
+/// not returned (`zones::take_found`).
 pub fn search_cards(
     g: &mut Game,
     p: PlayerId,
@@ -280,11 +281,13 @@ pub fn search_cards(
     distinct: bool,
 ) -> Res<Vec<CardId>> {
     let mut got = vec![];
+    let mut taken: Vec<CardId> = vec![]; // every card picked, what an Opposition Agent took too
+    let mut seen = zones::searchable(g, p); // what the search saw as it began (Aven Mindcensor: the top four)
     for i in 0..k {
         let mut pool: Vec<CardId> = vec![];
-        for c in zones::searchable(g, p) {
+        for &c in &seen {
             let same = |x: CardId| g.db.get(x).name == g.db.get(c).name;
-            if pred(g, c) && !pool.iter().any(|&x| same(x)) && !(distinct && got.iter().any(|&x| same(x))) {
+            if pred(g, c) && !pool.iter().any(|&x| same(x)) && !(distinct && taken.iter().any(|&x| same(x))) {
                 pool.push(c);
             }
         }
@@ -297,22 +300,23 @@ pub fn search_cards(
         let j = choose(g, p, "search", &pr, &labels, if allow_none { Some("find nothing") } else { None }, None)?;
         let Some(j) = j else { break };
         let c = pool[j];
-        let lib = &mut g.player_mut(p).library;
-        let at = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(at);
-        got.push(c);
+        seen.remove(seen.iter().position(|&x| x == c).unwrap());
+        taken.push(c);
+        if zones::take_found(g, p, c) {
+            got.push(c);
+        }
     }
     crate::engine::tutors::shuffle_library(g, p);
     Ok(got)
 }
 
-/// One basic land card of p's choice (by name), taken out of the library, or None.
-pub fn pick_basic(g: &mut Game, p: PlayerId, prompt: &str) -> Res<Option<CardId>> {
-    let cands = zones::searchable(g, p);
+/// One basic land card of p's choice (by name) among `basics` (what the search saw), removed from `basics`, or None.
+/// The caller takes it (`zones::take_found`) and shuffles.
+pub fn pick_basic(g: &mut Game, p: PlayerId, prompt: &str, basics: &mut Vec<CardId>) -> Res<Option<CardId>> {
     let mut names: Vec<&str> = vec![];
-    for &c in &cands {
+    for &c in basics.iter() {
         let d = g.db.get(c);
-        if d.land && BASICS.contains(&&*d.name) && !names.contains(&&*d.name) {
+        if BASICS.contains(&&*d.name) && !names.contains(&&*d.name) {
             names.push(&d.name);
         }
     }
@@ -322,11 +326,8 @@ pub fn pick_basic(g: &mut Game, p: PlayerId, prompt: &str) -> Res<Option<CardId>
     }
     let labels: Vec<String> = names.iter().map(|s| s.to_string()).collect();
     let Some(j) = choose(g, p, "search", prompt, &labels, Some("find nothing"), None)? else { return Ok(None) };
-    let c = cands.iter().copied().find(|&c| *g.db.get(c).name == *labels[j]).unwrap();
-    let lib = &mut g.player_mut(p).library;
-    let at = lib.iter().position(|&x| x == c).unwrap();
-    lib.remove(at);
-    Ok(Some(c))
+    let at = basics.iter().position(|&c| *g.db.get(c).name == *labels[j]).unwrap();
+    Ok(Some(basics.remove(at)))
 }
 
 // ------------------------------------------------------------------ the top of the library
@@ -797,7 +798,8 @@ pub fn choose_rean(g: &Game, p: PlayerId, c: CardId) -> Res<Option<(CardId, Play
 pub fn fill(g: &mut Game, p: PlayerId, kind: &str) -> Res {
     match kind {
         "entomb" => {
-            for c in search(g, p, &|_, _| true, 1, "Entomb: put a card from your library into your graveyard", true)? {
+            // "a card", no quality named: one must be found (CR 701.23d)
+            for c in search(g, p, &|_, _| true, 1, "Entomb: put a card from your library into your graveyard", false)? {
                 g.player_mut(p).gy.push(c);
             }
         }

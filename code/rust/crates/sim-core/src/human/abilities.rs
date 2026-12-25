@@ -318,12 +318,13 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 && let Some(k) = choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?
             {
                 let c = cands[k];
-                let lib = &mut g.player_mut(p).library;
-                if let Some(at) = lib.iter().position(|&x| x == c) {
-                    lib.remove(at);
+                let found = zones::take_found(g, p, c);
+                engine::tutors::shuffle_library(g, p); // before the creature's arrival sets anything off
+                if found {
                     crate::glog!(g, "    {} finds {}", g.player(p).name, name(g, c));
                     zones::enter(g, p, c, zones::Enter::default())?;
                 }
+                return Ok(());
             }
             engine::tutors::shuffle_library(g, p);
             Ok(())

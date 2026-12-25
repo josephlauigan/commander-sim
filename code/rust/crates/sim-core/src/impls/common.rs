@@ -22,6 +22,7 @@ use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{
     colors_of, epow, etgh, has_type, once_per_turn, protected_from, pval, stopped, untargetable,
 };
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, Zone, add_treasure, die, draw, edict, enter, exile_perm, exiled_from_bf, leave, make_tokens, max_by,
     mill, min_by, sac_worth, searchable, to_zone_card,
@@ -3028,9 +3029,11 @@ fn grove_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         shuffle_library(g, p); // (Aven Mindcensor: maybe none in the top four)
         return Ok(true);
     };
-    remove_first(&mut g.player_mut(p).library, c);
+    let found = take_found(g, p, c);
     shuffle_library(g, p);
-    g.player_mut(p).library.push(c);
+    if found {
+        g.player_mut(p).library.push(c);
+    }
     Ok(true)
 }
 
@@ -4032,15 +4035,17 @@ pub fn saga_lore_one(g: &mut Game, p: PlayerId, l: PermId) -> Res {
                     .copied()
                     .find(|&x| Some(x) == want)
                     .unwrap_or_else(|| max_by(&cs, |c| crate::ai::tutor_value(g, p, c)).unwrap());
-                remove_first(&mut g.player_mut(p).library, c);
+                let found = take_found(g, p, c);
                 shuffle_library(g, p);
-                enter(g, p, c, Enter::default())?;
-                crate::glog!(
-                    g,
-                    "    Urza's Saga: {} puts {} onto the battlefield",
-                    player_name(g, p),
-                    g.db.get(c).name
-                );
+                if found {
+                    enter(g, p, c, Enter::default())?;
+                    crate::glog!(
+                        g,
+                        "    Urza's Saga: {} puts {} onto the battlefield",
+                        player_name(g, p),
+                        g.db.get(c).name
+                    );
+                }
             }
             crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
             if let Some(i) = g.player(p).sagas.iter().position(|x| x.0 == l) {

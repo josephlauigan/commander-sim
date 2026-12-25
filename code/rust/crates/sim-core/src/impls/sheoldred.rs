@@ -35,7 +35,6 @@ use crate::tag::Tag;
 use super::bites::crime;
 pub use super::bites::gained_life;
 use super::lands::{can_pay_without, pay_without};
-use super::partials::remove_card;
 
 // ------------------------------------------------------------------ helpers
 fn name_of(g: &Game, c: CardId) -> &str {
@@ -305,8 +304,8 @@ fn crawler_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::engine::mana::pay(g, p, 2, "", false)?;
     crate::glog!(g, "  {} swampcycles Canyon Crawler", g.player(p).name);
     discard_cards(g, p, &[c])?;
-    if let Some(s) = g.player(p).library.iter().rev().copied().find(|&x| name_of(g, x) == "Swamp") {
-        remove_card(&mut g.player_mut(p).library, s);
+    let swamp = crate::engine::zones::searchable(g, p).into_iter().rev().find(|&x| name_of(g, x) == "Swamp");
+    if let Some(s) = swamp.filter(|&s| crate::engine::zones::take_found(g, p, s)) {
         g.player_mut(p).hand.push(s);
     }
     shuffle_library(g, p);

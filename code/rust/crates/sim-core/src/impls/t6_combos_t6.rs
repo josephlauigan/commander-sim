@@ -1059,8 +1059,9 @@ fn tutor_onto_bf(g: &mut Game, p: PlayerId, piece: &str) -> Res<bool> {
         pl.library.push(t);
         crate::engine::tutors::shuffle_library(g, p);
     }
-    let Some(c) = lib_card(g, p, piece) else { return Ok(false) };
-    g.player_mut(p).library.retain(|&x| x != c);
+    let found = lib_card(g, p, piece).filter(|&c| crate::engine::zones::take_found(g, p, c));
+    crate::engine::tutors::shuffle_library(g, p);
+    let Some(c) = found else { return Ok(false) };
     crate::glog!(g, "    {} puts {} onto the battlefield", cname(g, t), piece);
     crate::engine::zones::enter(g, p, c, crate::engine::zones::Enter::default())?;
     Ok(bf(g, p, piece).is_some())

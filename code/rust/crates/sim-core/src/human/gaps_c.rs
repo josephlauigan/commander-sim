@@ -317,7 +317,7 @@ fn voucher(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             }
             pl.library.push(c);
         }
-        engine::tutors::shuffle_library(g, p);
+        engine::tutors::shuffle_only(g, p);
         crate::glog!(g, "    shuffles {} card(s) into the library and draws {}", picked.len(), picked.len());
         zones::draw(g, p, picked.len() as u32, false)
     })?;

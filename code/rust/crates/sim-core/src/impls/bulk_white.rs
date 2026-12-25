@@ -25,6 +25,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, may_window, trigger_ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, epow, pval, untargetable};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, bounce, draw, enter, exile_perm, landfall, leave, make_tokens, max_by, searchable,
 };
@@ -1182,27 +1183,35 @@ fn behind_on_lands(g: &Game, p: PlayerId) -> bool {
 /// Search p's library for up to `n` Plains cards (`basic`: only basic Plains), then shuffle. They go to the hand
 /// (revealed) or onto the battlefield, tapped. Returns how many were found.
 fn fetch_plains(g: &mut Game, p: PlayerId, n: u32, basic: bool, to_hand: bool) -> Res<u32> {
+    let plains = move |g: &Game, c: CardId| {
+        let d = g.db.get(c);
+        d.land && d.has_subtype("plains") && (!basic || d.basic)
+    };
     let mut found = 0;
-    for _ in 0..n {
-        let Some(c) = searchable(g, p).into_iter().find(|&c| {
-            let d = g.db.get(c);
-            d.land && d.has_subtype("plains") && (!basic || d.basic)
-        }) else {
-            break;
-        };
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(i);
-        found += 1;
-        if to_hand {
-            g.player_mut(p).hand.push(c);
-            g.player_mut(p).seen.insert(c);
+    // nothing the lands set off resolves before the shuffle
+    crate::engine::repl::resolving_with(g, |g| {
+        let got = if crate::human::is_human(g, p) {
+            let prompt = "Search your library for a Plains card";
+            crate::human::choices::search_cards(g, p, &plains, n as usize, prompt, true, false)?
         } else {
-            g.add_land_entering(p, c, true);
-            landfall(g, p)?;
+            let mut got: Vec<CardId> =
+                searchable(g, p).into_iter().filter(|&c| plains(g, c)).take(n as usize).collect();
+            got.retain(|&c| take_found(g, p, c));
+            shuffle_library(g, p);
+            got
+        };
+        for c in got {
+            found += 1;
+            if to_hand {
+                g.player_mut(p).hand.push(c);
+                g.player_mut(p).seen.insert(c);
+            } else {
+                g.add_land_entering(p, c, true);
+                landfall(g, p)?;
+            }
         }
-    }
-    shuffle_library(g, p);
+        Ok(())
+    })?;
     Ok(found)
 }
 

@@ -20,6 +20,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{colors_of, epow, etgh, has_type, protected_from, pval, untargetable};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, die, draw, enter, enter_token_copy, exile_perm, land_ramp, leave, make_artifact_tokens, make_tokens,
     max_by, min_by, searchable,
@@ -351,9 +352,11 @@ fn kotwo(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             })
             .collect();
         if let Some(&x) = cs.first() {
-            remove_card(&mut g.player_mut(o).library, x);
+            let found = take_found(g, o, x);
             shuffle_library(g, o);
-            crate::engine::turn::put_land(g, o, x, false)?;
+            if found {
+                crate::engine::turn::put_land(g, o, x, false)?;
+            }
         } else {
             shuffle_library(g, o);
         }
@@ -1157,9 +1160,11 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(y) = planned.or_else(|| {
         first_max(&cs, |y| (IC_COMBO_ART.contains(&&*g.db.get(y).name), card_worth(g, p, y, false), g.db.get(y).cmc))
     }) {
-        remove_card(&mut g.player_mut(p).library, y);
+        let found = take_found(g, p, y);
         shuffle_library(g, p);
-        enter(g, p, y, Enter::default())?;
+        if found {
+            enter(g, p, y, Enter::default())?;
+        }
     } else {
         shuffle_library(g, p);
     }
@@ -1207,8 +1212,11 @@ fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         })
         .unwrap()
     });
-    remove_card(&mut g.player_mut(p).library, best);
+    let found = take_found(g, p, best);
     shuffle_library(g, p);
+    if !found {
+        return Ok("gy");
+    }
     let diff = g.db.get(best).cmc.saturating_sub(mv);
     if can_pay(g, p, diff, "", false) {
         pay(g, p, diff, "", false)?;
@@ -1280,17 +1288,20 @@ fn wishclaw(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<
 fn wishclaw_search(g: &mut Game, p: PlayerId) -> Res {
     if super::t6_plans::is_t6(g, p) && !crate::human::is_human(g, p) {
         let left = (total_mana(g, p, false) as i32).max(0);
+        let seen = searchable(g, p);
         let pick = super::t6_pieces::completers_in_library(g, p)
             .into_iter()
+            .filter(|x| seen.contains(x))
             .filter(|&x| g.db.get(x).cmc as i32 <= left)
             .min_by_key(|&x| g.db.get(x).cmc);
         if let Some(x) = pick {
-            remove_card(&mut g.player_mut(p).library, x);
-            g.player_mut(p).hand.push(x);
-            g.player_mut(p).stat("tutored", 1);
-            crate::ai::rules::mark_tutored(g, p, x); // --- phase4-rules
+            if take_found(g, p, x) {
+                g.player_mut(p).hand.push(x);
+                g.player_mut(p).stat("tutored", 1);
+                crate::ai::rules::mark_tutored(g, p, x); // --- phase4-rules
+                crate::engine::tutors::log_found(g, p, x, "hand", "Wishclaw Talisman");
+            }
             shuffle_library(g, p);
-            crate::engine::tutors::log_found(g, p, x, "hand", "Wishclaw Talisman");
             return Ok(());
         }
     }
@@ -2121,19 +2132,12 @@ fn forest_ramp(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     } else {
         let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&x| is_forest(g, x)).collect();
         let best = max_by(&cs, |x| g.db.get(x).tags.str(Tag::C).map_or(0, |s| s.len()) as f64);
-        if let Some(x) = best {
-            remove_card(&mut g.player_mut(p).library, x);
-        }
-        best
+        best.filter(|&x| take_found(g, p, x))
     };
     if !human {
         shuffle_library(g, p); // "then shuffle", found or not (a person's search shuffles itself)
     }
     let Some(x) = found else { return Ok("gy") };
-    if let Some(a) = crate::engine::zones::agent_for(g, p) {
-        crate::engine::zones::agent_take(g, a, p, x); // Opposition Agent: the searcher's card is theirs to exile
-        return Ok("gy");
-    }
     // the land's own enters rule, as `turn::play_land_card` applies it
     let tapped = crate::engine::turn::entering_tapped(g, p, x)?;
     let l = g.add_land_entering(p, x, tapped);
@@ -2165,13 +2169,11 @@ fn farseek(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     } else {
         max_by(&cs, |x| g.db.get(x).tags.str(Tag::C).map_or(0, |s| s.len()) as f64)
     };
-    if let Some(x) = best {
-        remove_card(&mut g.player_mut(p).library, x);
-        shuffle_library(g, p);
+    let found = best.filter(|&x| take_found(g, p, x));
+    shuffle_library(g, p);
+    if let Some(x) = found {
         g.add_land(p, x, true);
         crate::glog!(g, "    Farseek finds {}", g.db.get(x).name);
-    } else {
-        shuffle_library(g, p);
     }
     Ok("gy")
 }

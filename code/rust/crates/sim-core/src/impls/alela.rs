@@ -29,6 +29,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, land_colors_now, pay,
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, counter_window, may_window, trigger_window};
+use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{card_name, colors_of, epow, etgh, no_sac, pval, untargetable};
 use crate::engine::zones::{
@@ -480,12 +481,19 @@ fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             }
         }
         if !taken {
-            if !g.player(p).library.contains(&best) {
-                shuffle_library(g, p);
+            // the card is chosen as the search resolves: under Aven Mindcensor one of the top four with that mana value
+            let seen = crate::engine::zones::searchable(g, p);
+            if !seen.contains(&best) {
+                let mv = g.db.get(c).cmc;
+                let cs: Vec<CardId> =
+                    seen.into_iter().filter(|&x| !g.db.get(x).land && g.db.get(x).cmc == mv).collect();
+                best = crate::engine::zones::max_by(&cs, |x| card_worth(g, p, x, false)).unwrap_or(best);
+            }
+            let found = crate::engine::zones::take_found(g, p, best);
+            shuffle_library(g, p);
+            if !found {
                 return Ok(());
             }
-            remove_first(&mut g.player_mut(p).library, best);
-            shuffle_library(g, p);
         }
         g.player_mut(p).hand.push(best);
         crate::glog!(g, "  {} transmutes Muddle the Mixture for {}", pname(g, p), g.db.get(best).name);
@@ -1586,7 +1594,7 @@ fn voucher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         remove_first(&mut g.player_mut(p).hand, c);
         g.player_mut(p).library.push(c);
     }
-    shuffle_library(g, p);
+    shuffle_only(g, p);
     crate::glog!(g, "  {} Credit Voucher: shuffles {} card(s) away and draws {}", pname(g, p), junk.len(), junk.len());
     draw(g, p, junk.len() as u32, false)?;
     Ok(true)

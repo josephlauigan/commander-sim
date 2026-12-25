@@ -2835,33 +2835,32 @@ fn basics_in(g: &Game, p: PlayerId) -> Vec<CardId> {
 
 /// search for n basic lands and put them onto the battlefield (tapped or not)
 pub fn land_ramp(g: &mut Game, p: PlayerId, n: u32, tapped: bool) -> Res {
-    ramp_lands(g, p, n, tapped)?;
-    crate::engine::tutors::shuffle_library(g, p); // one search, shuffled once, found or not
-    Ok(())
+    // nothing the lands set off resolves before the shuffle (CR 701.23, 603.3)
+    crate::engine::repl::resolving_with(g, |g| {
+        ramp_lands(g, p, n, tapped, &mut basics_in(g, p))?;
+        crate::engine::tutors::shuffle_library(g, p); // one search, shuffled once, found or not
+        Ok(())
+    })
 }
 
-fn ramp_lands(g: &mut Game, p: PlayerId, n: u32, tapped: bool) -> Res {
+/// the basic lands of one search put onto the battlefield, from `basics` (what the search saw as it began)
+fn ramp_lands(g: &mut Game, p: PlayerId, n: u32, tapped: bool, basics: &mut Vec<CardId>) -> Res {
     let human = crate::human::is_human(g, p);
     for _ in 0..n {
-        if human {
+        let c = if human {
             let prompt =
                 format!("Search for a basic land to put onto the battlefield{}", if tapped { " tapped" } else { "" });
-            let Some(c) = crate::human::choices::pick_basic(g, p, &prompt)? else { return Ok(()) };
+            let Some(c) = crate::human::choices::pick_basic(g, p, &prompt, basics)? else { return Ok(()) };
+            c
+        } else {
+            let Some(&c) = g.rng.choice(basics) else { return Ok(()) };
+            basics.remove(basics.iter().position(|&x| x == c).unwrap());
+            c
+        };
+        if take_found(g, p, c) {
             crate::engine::turn::put_land(g, p, c, tapped)?;
             landfall(g, p)?;
-            continue;
         }
-        let basics = basics_in(g, p);
-        let Some(&c) = g.rng.choice(&basics) else { return Ok(()) };
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(i);
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, c);
-            continue;
-        }
-        crate::engine::turn::put_land(g, p, c, tapped)?;
-        landfall(g, p)?;
     }
     Ok(())
 }
@@ -3008,39 +3007,36 @@ pub fn land_to_hand(g: &mut Game, p: PlayerId) -> Res {
 
 /// one search for up to n basic lands, then one shuffle
 pub fn lands_to_hand(g: &mut Game, p: PlayerId, n: u32) -> Res {
-    hand_lands(g, p, n)?;
+    hand_lands(g, p, n, &mut basics_in(g, p))?;
     crate::engine::tutors::shuffle_library(g, p);
     Ok(())
 }
 
 /// one search for basic lands, some put onto the battlefield and some into the hand (Cultivate), then one shuffle
 pub fn land_ramp_and_hand(g: &mut Game, p: PlayerId, n: u32, tapped: bool, to_hand: u32) -> Res {
-    ramp_lands(g, p, n, tapped)?;
-    hand_lands(g, p, to_hand)?;
-    crate::engine::tutors::shuffle_library(g, p);
-    Ok(())
+    crate::engine::repl::resolving_with(g, |g| {
+        let mut basics = basics_in(g, p);
+        ramp_lands(g, p, n, tapped, &mut basics)?;
+        hand_lands(g, p, to_hand, &mut basics)?;
+        crate::engine::tutors::shuffle_library(g, p);
+        Ok(())
+    })
 }
 
-fn hand_lands(g: &mut Game, p: PlayerId, n: u32) -> Res {
+fn hand_lands(g: &mut Game, p: PlayerId, n: u32, basics: &mut Vec<CardId>) -> Res {
     for _ in 0..n {
-        if crate::human::is_human(g, p) {
+        let c = if crate::human::is_human(g, p) {
             let prompt = "Search for a basic land to put into your hand";
-            let Some(c) = crate::human::choices::pick_basic(g, p, prompt)? else { break };
+            let Some(c) = crate::human::choices::pick_basic(g, p, prompt, basics)? else { break };
+            c
+        } else {
+            let Some(&c) = g.rng.choice(basics) else { break };
+            basics.remove(basics.iter().position(|&x| x == c).unwrap());
+            c
+        };
+        if take_found(g, p, c) {
             g.player_mut(p).hand.push(c);
             crate::glog!(g, "    {} reveals {} and puts it into their hand", g.player(p).name, g.db.get(c).name);
-            continue;
-        }
-        let basics = basics_in(g, p);
-        let Some(&c) = g.rng.choice(&basics) else { break };
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(i);
-        match agent_for(g, p) {
-            Some(a) => agent_take(g, a, p, c),
-            None => {
-                g.player_mut(p).hand.push(c);
-                crate::glog!(g, "    {} reveals {} and puts it into their hand", g.player(p).name, g.db.get(c).name);
-            }
         }
     }
     Ok(())
@@ -3048,11 +3044,34 @@ fn hand_lands(g: &mut Game, p: PlayerId, n: u32) -> Res {
 
 /// the cards p can find when searching its library (Aven Mindcensor: only the top four)
 pub fn searchable(g: &Game, p: PlayerId) -> Vec<CardId> {
-    let lib = &g.player(p).library;
-    let lim = hooks::min_search_limit(g, p);
-    match lim {
-        Some(n) => lib[lib.len().saturating_sub(n as usize)..].to_vec(),
-        None => lib.clone(),
+    searchable_in(g, p, p)
+}
+
+/// the cards p can find when searching `of`'s library: an opposing Aven Mindcensor limits p, whoever's library it is
+pub fn searchable_in(g: &Game, p: PlayerId, of: PlayerId) -> Vec<CardId> {
+    let lib = &g.player(of).library;
+    lib[search_from(g, p, lib.len())..].to_vec()
+}
+
+/// where the part of a `len`-card library that p may search begins (its end is the top)
+fn search_from(g: &Game, p: PlayerId, len: usize) -> usize {
+    hooks::min_search_limit(g, p).map_or(0, |n| len.saturating_sub(n as usize))
+}
+
+/// p found card c searching its own library, and it leaves the library. **Every card a search of one's own library
+/// finds comes here**, a person's and the AI's: what changes a search (with `searchable`, Aven Mindcensor) is asked in
+/// these two places and nowhere else. False: c goes nowhere else — it is not among the cards p may search, or p exiles
+/// it instead under an opponent's Opposition Agent.
+pub fn take_found(g: &mut Game, p: PlayerId, c: CardId) -> bool {
+    let from = search_from(g, p, g.player(p).library.len());
+    let Some(i) = g.player(p).library[from..].iter().position(|&x| x == c) else { return false };
+    g.player_mut(p).library.remove(from + i);
+    match agent_for(g, p) {
+        Some(a) => {
+            agent_take(g, a, p, c);
+            false
+        }
+        None => true,
     }
 }
 

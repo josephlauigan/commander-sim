@@ -677,12 +677,9 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         .0;
     let fetch = g.perm(l).card();
     let went = remove_land(g, p, l, Some(Zone::Gy));
-    let lib = &mut g.player_mut(p).library;
-    let i = lib.iter().position(|&x| x == c).unwrap();
-    lib.remove(i);
+    let found = take_found(g, p, c);
     crate::engine::tutors::shuffle_library(g, p);
-    if let Some(a) = agent_for(g, p) {
-        agent_take(g, a, p, c);
+    if !found {
         if went && !g.hooks.is_empty() {
             crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![fetch] })?;
         }

@@ -57,7 +57,8 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, pval, stopped};
-use crate::engine::zones::{Enter, Tokens, agent_for, agent_take, die, enter, make_tokens, max_by};
+use crate::engine::zones::take_found;
+use crate::engine::zones::{Enter, Tokens, die, enter, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -573,7 +574,7 @@ fn entomb_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if !can_pay_spell(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let Some(pick) = entomb_pick(g, p) else { return Ok(vec![]) };
+    let Some(pick) = entomb_pick(g, p, &g.player(p).library) else { return Ok(vec![]) };
     let u = if post.is_none() { 2.4 } else { 1.4 };
     Ok(vec![plan(u, format!("Entomb ({})", cname(g, pick)), entomb_go, c.0 as i64)])
 }
@@ -597,14 +598,11 @@ fn entomb_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> 
         crate::ai::seph_fill_resolve(g, p, intern("entomb"), ctx)?; // JD's decks: their own Entomb plan
         return Ok(intern("gy"));
     }
-    let Some(pick) = entomb_pick(g, p) else {
+    let Some(pick) = entomb_pick(g, p, &crate::engine::zones::searchable(g, p)) else {
         shuffle_library(g, p);
         return Ok(intern("gy"));
     };
-    remove_card(&mut g.player_mut(p).library, pick);
-    if let Some(a) = agent_for(g, p) {
-        agent_take(g, a, p, pick); // Opposition Agent takes what they search for
-    } else {
+    if take_found(g, p, pick) {
         g.player_mut(p).gy.push(pick);
         crate::impls::t12_brago_meren::note_gy(g, pick); // --- Tiers 1/2 (brago-meren)
         crate::glog!(g, "    {} puts {} into the graveyard (Entomb)", pname(g, p), cname(g, pick));

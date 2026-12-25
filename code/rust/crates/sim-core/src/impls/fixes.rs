@@ -14,6 +14,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{epow, has_type, pval, threat};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, Tokens, bounce, die, enter, landfall, leave, make_tokens, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
@@ -285,8 +286,11 @@ fn clancaller_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
         shuffle_library(g, p);
         return Ok(true);
     };
-    remove_card(&mut g.player_mut(p).library, c);
+    let found = take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(true);
+    }
     enter(g, p, c, Enter::default())?;
     crate::glog!(g, "  {} fetches another Elvish Clancaller", pname(g, p));
     Ok(true)
@@ -525,9 +529,11 @@ fn reshape(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         let d = g.db.get(y);
         (IC_COMBO_ART.contains(&&*d.name), card_worth(g, p, y, false), d.cmc)
     }) {
-        remove_card(&mut g.player_mut(p).library, y);
+        let found = take_found(g, p, y);
         shuffle_library(g, p);
-        enter(g, p, y, Enter::default())?;
+        if found {
+            enter(g, p, y, Enter::default())?;
+        }
     } else {
         shuffle_library(g, p);
     }
@@ -723,8 +729,11 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         shuffle_library(g, p);
         return Ok("gy");
     };
-    remove_card(&mut g.player_mut(p).library, target);
+    let found = take_found(g, p, target);
     shuffle_library(g, p);
+    if !found {
+        return Ok("gy");
+    }
     g.player_mut(p).stat("tutored", 1);
     let tapped = crate::engine::turn::entering_tapped(g, p, target)?;
     g.add_land(p, target, tapped);

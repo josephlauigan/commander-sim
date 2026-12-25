@@ -795,12 +795,10 @@ fn recruiter(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let mut gs: Vec<CardId> =
-        g.player(o).library.iter().copied().filter(|&c| g.db.get(c).has_subtype("goblin")).collect();
+        crate::engine::zones::searchable(g, o).into_iter().filter(|&c| g.db.get(c).has_subtype("goblin")).collect();
     sort_by_key(&mut gs, |c| card_worth(g, o, c, false));
-    let gs: Vec<CardId> = gs[gs.len().saturating_sub(4)..].to_vec();
-    for &c in &gs {
-        remove_first(&mut g.player_mut(o).library, c);
-    }
+    let mut gs: Vec<CardId> = gs[gs.len().saturating_sub(4)..].to_vec();
+    gs.retain(|&c| crate::engine::zones::take_found(g, o, c));
     crate::engine::tutors::shuffle_library(g, o);
     g.player_mut(o).library.extend(gs);
     Ok(())

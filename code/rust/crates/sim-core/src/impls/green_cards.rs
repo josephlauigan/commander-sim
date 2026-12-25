@@ -1064,15 +1064,18 @@ fn kura_dies(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
     if lands_mode {
         // nonbasic lands first (they are the deck's best), then basics
         let mut found = 0;
+        let mut seen = crate::engine::zones::searchable(g, p); // one search: what it saw as it began
         for basic in [false, true] {
             while found < 3 {
-                let pick = g.player(p).library.iter().position(|&c| {
+                let pick = seen.iter().position(|&c| {
                     let d = g.db.get(c);
                     d.land && is_basic_name(&d.name) == basic
                 });
                 let Some(i) = pick else { break };
-                let c = g.player_mut(p).library.remove(i);
-                g.player_mut(p).hand.push(c);
+                let c = seen.remove(i);
+                if crate::engine::zones::take_found(g, p, c) {
+                    g.player_mut(p).hand.push(c);
+                }
                 found += 1;
             }
         }

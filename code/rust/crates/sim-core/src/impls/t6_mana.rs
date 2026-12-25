@@ -475,7 +475,13 @@ fn apple_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || owner(g, src) != p || g.perm(src).tapped || g.player(p).life < 5 {
         return Ok(false);
     }
-    let Some(q) = apple_target(g, p) else { return Ok(false) };
+    // a person names the opponent; the AI takes the fullest hand
+    let target = if crate::human::is_human(g, p) {
+        crate::human::choices::target_opponent(g, p, "Apple of Eden", crate::cards::Colors::NONE)?
+    } else {
+        apple_target(g, p)
+    };
+    let Some(q) = target else { return Ok(false) };
     g.perm_mut(src).tapped = true;
     lose_life(g, p, 4, Some(p), "other", Some(true))?;
     crate::glog!(g, "  {} uses Apple of Eden on {}'s hand", g.player(p).name, g.player(q).name);

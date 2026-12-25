@@ -80,7 +80,7 @@ pub fn prismari_on(g: &Game, p: PlayerId) -> bool {
 
 /// a Dragon permanent card of this name in p's library
 fn dragon_in_lib(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
-    g.player(p).library.iter().copied().find(|&c| {
+    crate::engine::zones::searchable(g, p).into_iter().find(|&c| {
         let d = g.db.get(c);
         &*d.name == name && d.perm && super::t45_urdragon::dragon_card(g, c)
     })
@@ -132,18 +132,15 @@ pub fn activate(g: &mut Game, src: PermId, p: PlayerId, dragons: &[&str]) -> Res
         if !ability_window(g, p, Some(src), &label, None, None)? || g.over {
             continue; // countered (Stifle)
         }
-        if let Some(c) = dragon_in_lib(g, p, name) {
-            let lib = &mut g.player_mut(p).library;
-            if let Some(i) = lib.iter().position(|&x| x == c) {
-                lib.remove(i);
-            }
+        let found = dragon_in_lib(g, p, name).filter(|&c| crate::engine::zones::take_found(g, p, c));
+        shuffle_library(g, p); // before the copy's abilities are there to see anything
+        if let Some(c) = found {
             g.player_mut(p).gy.push(c);
             g.player_mut(p).stat(intern(&format!("scion|act|{name}")), 1);
             if live(g, src) {
                 become_copy(g, src, c);
             }
         }
-        shuffle_library(g, p);
     }
     Ok(true)
 }

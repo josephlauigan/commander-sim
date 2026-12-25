@@ -124,10 +124,6 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
             crate::glog!(g, "    {} finds nothing", g.player(p).name);
             return Ok(());
         };
-        if let Some(a) = zones::agent_for(g, p) {
-            zones::agent_take(g, a, p, c); // Opposition Agent
-            return Ok(());
-        }
         // the land comes in tapped unless the card says otherwise; Fabled Passage untaps it with four or more lands
         // (the Passage is gone: three others, and the new one)
         let forced = kinds.is_none() && !(name == "Fabled Passage" && g.player(p).lands.len() >= 3);

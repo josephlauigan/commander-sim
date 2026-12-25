@@ -1112,9 +1112,12 @@ fn tolaria_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     remove_first(&mut g.player_mut(p).hand, c);
     pay(g, p, 1, "UU", false)?;
     g.player_mut(p).gy.push(c);
-    remove_first(&mut g.player_mut(p).library, t);
-    g.player_mut(p).hand.push(t);
+    let found = crate::engine::zones::take_found(g, p, t);
     shuffle_library(g, p);
+    if !found {
+        return Ok(true);
+    }
+    g.player_mut(p).hand.push(t);
     crate::glog!(g, "  {} transmutes Tolaria West for {}", g.player(p).name, name_of(g, t));
     Ok(true)
 }

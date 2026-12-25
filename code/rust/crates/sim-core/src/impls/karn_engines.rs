@@ -618,22 +618,13 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
     } else {
         let cands: Vec<CardId> =
             crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-        let pick = max_by(&cands, |c| land_want(g, p, c));
-        if let Some(c) = pick {
-            let lib = &mut g.player_mut(p).library;
-            if let Some(i) = lib.iter().position(|&x| x == c) {
-                lib.remove(i);
-            }
-        }
-        pick
+        max_by(&cands, |c| land_want(g, p, c)).filter(|&c| crate::engine::zones::take_found(g, p, c))
     };
+    shuffle(g); // before the land's arrival sets anything off
     let Some(c) = c else {
-        shuffle(g);
         return Ok(None);
     };
-    if let Some(a) = crate::engine::zones::agent_for(g, p) {
-        crate::engine::zones::agent_take(g, a, p, c); // Opposition Agent
-    } else if to_hand {
+    if to_hand {
         let pl = g.player_mut(p);
         pl.hand.push(c);
         pl.seen.insert(c);
@@ -641,7 +632,6 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
         crate::engine::turn::put_land(g, p, c, tapped)?;
         crate::engine::zones::landfall(g, p)?;
     }
-    shuffle(g);
     crate::glog!(g, "    {} searches for {}", pname(g, p), g.db.get(c).name);
     Ok(Some(c))
 }
