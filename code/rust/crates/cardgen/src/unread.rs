@@ -965,9 +965,18 @@ pub fn open_tests(root: &Path) -> Result<BTreeSet<String>, String> {
     Ok(out)
 }
 
+/// The rest of a `why` line that starts with the word "witness", however it is spaced or capitalised.
+fn witness_words(why: &str) -> Option<Vec<&str>> {
+    let mut words = why.split_whitespace();
+    words.next()?.eq_ignore_ascii_case("witness").then(|| words.collect())
+}
+
 /// The witness a `why` line names.
 fn witness(why: &str) -> Option<&str> {
-    why.strip_prefix("witness ").filter(|w| !w.contains(' '))
+    match witness_words(why)?[..] {
+        [test] => Some(test),
+        _ => None,
+    }
 }
 
 /// What a witness that is no longer open leaves behind, until a person settles the card.
@@ -983,8 +992,9 @@ fn named(why: &str) -> Option<&str> {
 }
 
 /// The open test a `why` line stands for, in whatever words: a gone witness that is open again counts as before.
-fn held<'a>(why: &'a str, open: &BTreeSet<String>) -> Option<&'a str> {
-    named(why).filter(|w| open.contains(*w))
+fn held<'a>(why: &str, open: &'a BTreeSet<String>) -> Option<&'a str> {
+    let name = named(why)?;
+    open.get(name).or_else(|| open.iter().find(|t| t.eq_ignore_ascii_case(name))).map(String::as_str)
 }
 
 /// `s` as one word of a shell command line: in double quotes when nothing in it means something there, else in single
@@ -1162,11 +1172,13 @@ pub fn check(cards: &[CardText], base: &Baseline, open: &BTreeSet<String>) -> Ve
                 out.push(format!("{name} | witness {t} is no longer an open test: {}", settle()));
             } else if w.ends_with(GONE) {
                 out.push(format!("{name} | {w}: {}", settle()));
+            } else if witness_words(w).is_some() {
+                out.push(format!("{name} | \"{w}\" starts with \"witness\" and names no open test: {}", settle()));
             }
         }
     }
     let faulty = base.cards.values().filter(|r| r.state == State::Faulty);
-    let claimed: BTreeSet<&str> = faulty.flat_map(|r| r.why.iter().filter_map(|w| named(w))).collect();
+    let claimed: BTreeSet<&str> = faulty.flat_map(|r| r.why.iter().filter_map(|w| held(w, open))).collect();
     out.extend(open.iter().filter(|w| !claimed.contains(w.as_str())).map(|w| {
         format!("witness {w} | an open test that no faulty entry names: `--mark CARD faulty --why \"witness {w}\"`")
     }));
@@ -1292,9 +1304,12 @@ pub fn mark(
         if !why.chars().any(char::is_alphabetic) {
             return Err(format!("--why {why:?} is no reason: say what is wrong in words"));
         }
-        if let Some(w) = witness(why).filter(|w| !open.contains(*w)) {
+        let test = witness(why).and_then(|_| held(why, open));
+        if test.is_none() && witness_words(why).is_some() {
+            let w = witness(why).unwrap_or(why);
             return Err(format!("{w} is not an open test"));
         }
+        let why = test.map_or_else(|| why.to_string(), |t| format!("witness {t}"));
         for w in &mut r.why {
             if let Some(t) = held(w, open) {
                 *w = format!("witness {t}");
@@ -1303,8 +1318,8 @@ pub fn mark(
             }
         }
         one_each_witness(&mut r.why);
-        r.why.retain(|w| w != why);
-        r.why.push(why.into());
+        r.why.retain(|w| *w != why);
+        r.why.push(why);
     } else {
         if why.is_some() {
             return Err("--why goes with faulty".into());

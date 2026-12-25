@@ -54,7 +54,6 @@ fn the_baseline_passes_its_own_check() {
 
 // ================================================================== a reason or a faulty state that leaves
 #[test]
-#[ignore = "advt: a witness line with a capital or a second space is plain text: the check is silent and it can be taken away while its test is open, open"]
 fn a_witness_line_written_a_little_differently_still_holds_its_fault() {
     // the words "witness X" written by hand with one character more, for a test two other cards also name
     let all = open();
