@@ -528,6 +528,29 @@ fn ray(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>
     Ok(vec![plan(u, format!("Ray of Command on {}", name_of(g, t)), ray_go, pack(c.0 as u32, t.0))])
 }
 
+/// Ray of Command cast by any other way (a person's cast, a taken or copied spell): the same on the target it has
+fn ray_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if let Some(t) = ctx.target {
+        ray_take(g, p, _c, t)?;
+    }
+    Ok("gy")
+}
+
+/// "Untap target creature an opponent controls and gain control of it until end of turn ... When you lose control of
+/// the creature, tap it"
+fn ray_take(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res {
+    if !on_bf(g, t) || g.perm(t).owner == who || untargetable(g, t) {
+        return Ok(());
+    }
+    let to = g.perm(t).owner;
+    if protect_response(g, to, t, "steal", Some(who), Some(c))? || !on_bf(g, t) {
+        return Ok(());
+    }
+    steal(g, who, t, true)?;
+    g.perm_mut(t).data.set(DataKey::TapOnReturn, Val::Bool(true));
+    Ok(())
+}
+
 fn ray_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
@@ -540,16 +563,9 @@ fn ray_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let aimed = Ctx { target: Some(t), ..Ctx::default() };
     let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 4.0, vec![])? else { return Ok(true) };
     g.player_mut(p).gy.push(c);
-    let Some(t) = now.target else { return Ok(true) };
-    if !on_bf(g, t) || g.perm(t).owner == who || untargetable(g, t) {
-        return Ok(true);
+    if let Some(t) = now.target {
+        ray_take(g, who, c, t)?;
     }
-    let to = g.perm(t).owner;
-    if protect_response(g, to, t, "steal", Some(who), Some(c))? || !on_bf(g, t) {
-        return Ok(true);
-    }
-    steal(g, who, t, true)?;
-    g.perm_mut(t).data.set(DataKey::TapOnReturn, Val::Bool(true));
     Ok(true)
 }
 
@@ -1324,7 +1340,7 @@ pub fn helping_hand(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym
 }
 
 /// alela._daydream_target
-fn daydream_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn daydream_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let cs: Vec<PermId> = g
         .player(p)
         .perms
@@ -1343,10 +1359,10 @@ fn daydream_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 /// Daydream: blinks your creature with the best entry ability (+1/+1 counter); flashback {2}{W}
 pub fn daydream(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let t = if crate::human::is_human(g, p) {
-        ctx.target.filter(|&t| g.perm(t).on_bf && g.perm(t).cd.is_some())
-    } else {
-        daydream_target(g, p)
+    let t = match ctx.target {
+        Some(t) => Some(t).filter(|&t| g.perm(t).on_bf && g.perm(t).cd.is_some()),
+        None if crate::human::is_human(g, p) => None,
+        None => daydream_target(g, p),
     };
     let Some(t) = t else { return Ok("gy") };
     if let Some(n) = blink(g, p, t)? {
@@ -1720,8 +1736,8 @@ fn mirror_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
 
 /// pay {2} and become a copy of t until end of turn
 fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool> {
-    let Some(tcd) = g.perm(t).cd else { return Ok(false) };
-    if !controls(g, p, src)
+    if g.perm(t).cd.is_none()
+        || !controls(g, p, src)
         || !on_bf(g, t)
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
     {
@@ -1744,6 +1760,8 @@ fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool>
     if !controls(g, p, src) || !on_bf(g, t) {
         return Ok(true); // the target left: the ability fizzles
     }
+    // (what it copies is read after the window: its target may have been changed there)
+    let Some(tcd) = g.perm(t).cd else { return Ok(true) };
     let own = g.perm(src).cd;
     crate::glog!(g, "  {} Mirage Mirror becomes a copy of {}", pname(g, p), name_of(g, t));
     set_face(g, src, tcd);
@@ -2317,7 +2335,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Fatehold Charm")?.hand_options = Some(fatehold_draw);
     r.card(db, "Spite // Malice")?.hand_options = Some(malice);
     r.card(db, "Muddle the Mixture")?.hand_options = Some(transmute);
-    r.card(db, "Ray of Command")?.hand_options = Some(ray);
+    let c = r.card(db, "Ray of Command")?;
+    c.hand_options = Some(ray);
+    c.resolve = Some(ray_resolve);
     let c = r.card(db, "Karmic Justice")?;
     c.dies = Some(karmic);
     c.self_dies = Some(karmic_self);

@@ -942,7 +942,12 @@ fn rage_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn rage_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x.max(0);
     if x > 0 {
-        crate::impls::t3::best_target_any(g, p, x)?;
+        match (ctx.target, ctx.face) {
+            (Some(m), _) if g.perm(m).on_bf => crate::impls::t3::hit_any(g, p, crate::engine::choice::Tgt::Perm(m), x)?,
+            (Some(_), _) => {}
+            (None, Some(q)) => crate::impls::t3::hit_any(g, p, crate::engine::choice::Tgt::Player(q), x)?,
+            (None, None) => crate::impls::t3::best_target_any(g, p, x)?,
+        }
     }
     let pl = g.player(p);
     let cands: Vec<CardId> = pl.hand.iter().chain(&pl.gy).copied().filter(|&c| g.db.get(c).land).collect();

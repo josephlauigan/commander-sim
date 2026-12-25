@@ -223,17 +223,25 @@ fn outbreak_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sy
 
 // ================================================================== Drown in Ichor
 /// the best opposing creature that -4/-4 kills
-fn ichor_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn ichor_target(g: &Game, p: PlayerId) -> Option<PermId> {
     g.opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && etgh(g, m) <= 4 && !untargetable(g, m))
         .max_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)))
 }
 
-fn ichor_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some(t) = ichor_target(g, p) {
+fn ichor_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let t = match ctx.target {
+        Some(t) => Some(t).filter(|&t| live(g, t) && g.is_creature(t)),
+        None => ichor_target(g, p),
+    };
+    if let Some(t) = t {
         crate::glog!(g, "    Drown in Ichor: {} gets -4/-4", name(g, t));
-        die(g, t, intern("sba"))?;
+        if etgh(g, t) <= 4 {
+            die(g, t, intern("sba"))?;
+        } else {
+            super::common::eot(g, t, -4, -4);
+        }
     }
     proliferate(g, p, 1)?;
     Ok(intern("gy"))

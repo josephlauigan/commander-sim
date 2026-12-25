@@ -599,7 +599,10 @@ fn legolas_effect(g: &mut Game, t: PermId) {
 
 /// when it resolves (cast by the engine's usual path, or by a person): the chosen creature, else the best of ours
 fn legolas_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let t = ctx.target.filter(|&m| live(g, m) && g.is_creature(m)).or_else(|| legolas_pick(g, p));
+    let t = match ctx.target {
+        Some(m) => Some(m).filter(|&m| live(g, m) && g.is_creature(m)),
+        None => legolas_pick(g, p),
+    };
     if let Some(t) = t {
         legolas_effect(g, t);
     }

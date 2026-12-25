@@ -707,6 +707,34 @@ pub fn ring_bearer(g: &Game, p: PlayerId, cands: &[PermId]) -> Res<PermId> {
     Ok(cands[k])
 }
 
+// ------------------------------------------------------------------ the one target of the ability language
+/// p's pick for the target slot (`dsl::Slot`) of `name`. None: backed out (`cancel`). "No target" is an empty pair
+pub fn slot_target(
+    g: &Game,
+    p: PlayerId,
+    slot: &crate::dsl::Slot,
+    src: Option<PermId>,
+    spell: Option<CardId>,
+    name: &str,
+    cancel: Option<&'static str>,
+) -> Res<Option<(Option<PermId>, Option<PlayerId>)>> {
+    let tg = crate::dsl::slot_targets(g, p, slot, src, spell);
+    if tg.is_empty() {
+        return Ok(Some((None, None)));
+    }
+    let mut labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
+    if slot.upto {
+        labels.push("no target".to_string());
+    }
+    let prompt = format!("{name}: choose a target");
+    let Some(k) = choose(g, p, "target", &prompt, &labels, cancel, None)? else { return Ok(None) };
+    Ok(Some(match tg.get(k) {
+        Some(&Target::Perm(m)) => (Some(m), None),
+        Some(&Target::Player(q)) => (None, Some(q)),
+        None => (None, None),
+    }))
+}
+
 // ------------------------------------------------------------------ creatures that remove something when they enter
 /// Noxious Gearhulk and similar: "when this enters, you may destroy another target creature" (pick, or none).
 pub fn etb_removal(g: &mut Game, p: PlayerId, m: PermId) -> Res {
@@ -900,6 +928,30 @@ pub fn alania(g: &Game, p: PlayerId, c: CardId, opps: &[PlayerId]) -> Res<Option
 /// new targets for it. Returns the copy's ctx.
 pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
     let mut ctx = ctx.clone();
+    // several targets: each may be changed on its own, to what its own words allow (CR 707.10c)
+    if ctx.slots.len() > 1 {
+        let slots = crate::dsl::spell_slots(g, c, ctx.modes.as_deref());
+        let mut picks = ctx.slots.clone();
+        for (i, pick) in picks.iter_mut().enumerate() {
+            let old = pick.0.map(Target::Perm).or(pick.1.map(Target::Player));
+            let Some(old) = old else { continue };
+            let tg = match (slots.get(i), ctx.modes.as_ref().and_then(|m| m.get(i))) {
+                (Some(s), _) => crate::dsl::slot_targets(g, p, s, None, Some(c)),
+                (None, Some(&mode)) => crate::impls::t6_redirects::command_targets(g, p, c, mode, ctx.x),
+                (None, None) => continue,
+            };
+            let labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
+            let keep = format!("keep the same target ({})", legal::describe_target(g, p, old));
+            let pr = format!("The copy of {}: choose target {}", g.db.get(c).name, i + 1);
+            match choose(g, p, "target", &pr, &labels, Some(&keep), None)?.map(|k| tg[k]) {
+                Some(Target::Player(q)) => *pick = (None, Some(q)),
+                Some(Target::Perm(m)) => *pick = (Some(m), None),
+                None => {}
+            }
+        }
+        crate::engine::cast::set_targets(&mut ctx, picks);
+        return Ok(ctx);
+    }
     let old = ctx.target.map(Target::Perm).or(ctx.face.map(Target::Player));
     let Some(tg) = legal::spell_targets(g, p, c) else { return Ok(ctx) };
     if tg.is_empty() {

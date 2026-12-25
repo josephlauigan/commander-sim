@@ -72,6 +72,9 @@ pub fn resolve_rest(g: &mut Game, p: PlayerId, bounce: &[PermId], draws: u32) ->
 /// a person casts Mystic Confluence with no counter mode (nothing to counter, or they chose not to): the modes, its
 /// mana from the pool, then it goes on the stack like any spell. None, or why it can't be cast
 pub fn cast_plain(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<String>> {
+    if let Some(why) = super::modes::may_cast(g, p, c) {
+        return Ok(Some(why));
+    }
     let (gn, pips) = engine::mana::cost_of(g, p, c);
     if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
         return Ok(Some(format!("Can't cast {NAME}. {why}")));

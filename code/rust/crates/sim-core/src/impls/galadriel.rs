@@ -1097,7 +1097,7 @@ fn mangara_cast(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
 /// draw a card
 fn tocasia(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
-    if g.perm(m).owner != o || !g.is_creature(m) || g.perm(m).cd.is_some_and(|cd| g.db.get(cd).cmc > 3) {
+    if g.perm(m).owner != o || !g.is_creature(m) || (g.perm(m).cd.is_some() && crate::engine::values::mv_of(g, m) > 3) {
         return Ok(());
     }
     let k = intern(&format!("tocasia{}", src.0));
@@ -1274,13 +1274,16 @@ fn abduction_sba(g: &mut Game, src: Src) -> Res {
 // ================================================================== spells
 /// Bribery: the best creature in an opponent's library onto the battlefield under your control (a person chooses
 /// the opponent and the card).
-fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+fn bribery(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if g.opps(p).next().is_none() {
         return Ok("gy");
     }
     let (q, pick) = if human_of(g, p).is_some() {
         let opps: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive).collect();
-        let q = cards::pick_player(g, p, "target", "Bribery: search which opponent's library?", &opps)?;
+        let q = match ctx.face {
+            Some(q) => q,
+            None => cards::pick_player(g, p, "target", "Bribery: search which opponent's library?", &opps)?,
+        };
         let mut cs: Vec<CardId> = g.player(q).library.iter().copied().filter(|&x| g.db.get(x).creature).collect();
         cs.sort_by(|&a, &b| {
             let (da, db) = (g.db.get(a), g.db.get(b));
@@ -1298,7 +1301,10 @@ fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         }
         (Some(q), pick)
     } else {
-        bribery_pick(g, p)
+        match ctx.face {
+            Some(q) => (Some(q), bribery_from(g, q).map(|x| x.0)),
+            None => bribery_pick(g, p),
+        }
     };
     let Some(q) = q else { return Ok("gy") };
     if let Some(x) = pick {
@@ -1314,17 +1320,28 @@ fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 pub fn bribery_pick(g: &Game, p: PlayerId) -> (Option<PlayerId>, Option<CardId>) {
     let mut best: (Option<PlayerId>, Option<CardId>, f64) = (None, None, -1.0);
     for q in g.opps(p) {
-        for &x in &g.player(q).library {
-            let d = g.db.get(x);
-            if d.creature {
-                let v = (d.bomb * 2) as f64 + d.cmc as f64 + if d.tag(Tag::Fly) { 3.0 } else { 0.0 };
-                if v > best.2 {
-                    best = (Some(q), Some(x), v);
-                }
-            }
+        if let Some((x, v)) = bribery_from(g, q)
+            && v > best.2
+        {
+            best = (Some(q), Some(x), v);
         }
     }
     (best.0.or_else(|| g.opps(p).next()), best.1)
+}
+
+/// the best creature card in q's library for Bribery, and its rating
+fn bribery_from(g: &Game, q: PlayerId) -> Option<(CardId, f64)> {
+    let mut best: Option<(CardId, f64)> = None;
+    for &x in &g.player(q).library {
+        let d = g.db.get(x);
+        if d.creature {
+            let v = (d.bomb * 2) as f64 + d.cmc as f64 + if d.tag(Tag::Fly) { 3.0 } else { 0.0 };
+            if best.is_none_or(|b| v > b.1) {
+                best = Some((x, v));
+            }
+        }
+    }
+    best
 }
 
 /// galadriel.eerie_return: the cards come back at the beginning of the next end step
@@ -1564,37 +1581,33 @@ fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-/// Return to Dust: exile target artifact or enchantment; cast in your main phase, a second one too (a person picks
-/// the second).
-fn dust(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let t = ctx.target;
-    if let Some(t) = t
-        && on_bf(g, t)
-        && !untargetable(g, t)
-    {
-        apply_removal(g, Some(p), t, "exile", Some(c))?;
+pub(crate) const RETURN_TO_DUST: &str = "Return to Dust";
+
+/// what a target of Return to Dust must be: an artifact or enchantment p may target
+fn dust_ok(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
+    let ty = crate::engine::values::ptypes(g, m);
+    on_bf(g, m)
+        && !g.perm(m).phased
+        && (ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT))
+        && crate::engine::values::may_target(g, p, g.db.get(c).colors, m)
+}
+
+/// Return to Dust cast in your main phase: "up to one other target", chosen as it is cast (CR 601.2c)
+pub(crate) fn dust_second(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+    let Some(t) = ctx.target else { return Ok(()) };
+    if !ctx.perms.is_empty() || g.active != Some(p) || !in_main(g) {
+        return Ok(());
     }
-    if g.active != Some(p) || !in_main(g) {
-        return Ok("gy");
-    }
-    let mut cands = vec![];
-    for q in g.players.iter().filter(|q| q.alive) {
-        for &m in &q.perms {
-            let x = g.perm(m);
-            let ty = crate::engine::values::ptypes(g, m);
-            if Some(m) != t
-                && !x.phased
-                && (ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT))
-                && !g.is_creature(m)
-                && !(x.owner != p && untargetable(g, m))
-            {
-                cands.push(m);
-            }
-        }
-    }
-    let t2 = if human_of(g, p).is_some() {
+    let cands: Vec<PermId> = g
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().chain(q.lands.iter().filter(|l| !q.perms.contains(l))).copied())
+        .filter(|&m| m != t && dust_ok(g, p, c, m))
+        .collect();
+    let second = if human_of(g, p).is_some() {
         if cands.is_empty() {
-            return Ok("gy");
+            return Ok(());
         }
         cards::pick_perm(
             g,
@@ -1608,8 +1621,16 @@ fn dust(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         let theirs: Vec<PermId> = cands.into_iter().filter(|&m| g.perm(m).owner != p).collect();
         max_by(&theirs, |m| pval(g, m)).filter(|&m| pval(g, m) >= 1.0)
     };
-    if let Some(t2) = t2 {
-        apply_removal(g, Some(p), t2, "exile", Some(c))?;
+    ctx.perms.extend(second);
+    Ok(())
+}
+
+/// Return to Dust: exile its targets, those that are still legal
+fn dust(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    for t in ctx.target.into_iter().chain(ctx.perms.iter().copied()) {
+        if dust_ok(g, p, c, t) {
+            apply_removal(g, Some(p), t, "exile", Some(c))?;
+        }
     }
     Ok("gy")
 }

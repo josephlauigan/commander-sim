@@ -292,6 +292,8 @@ pub enum DataKey {
     Dauthi,
     /// the X a permanent spell was cast with (Int, set as it enters: `Enter::x`); absent when it did not enter from a cast
     CastX,
+    /// it was cast with its kicker paid (`Enter::kicked`)
+    Kicked,
     /// Kyodai, Soul of Kamigawa: the controller as its enter trigger resolved, then each permanent it made indestructible
     /// (a `Val::List` of `Val::Player` and `Val::Perm`s); read by `impls::kyodai::grants`
     Kyodai,
@@ -1207,6 +1209,9 @@ pub struct AimRule {
     pub ok: std::sync::Arc<AimCheck>,
     /// the ability has another target beside this one: not an ability "with a single target"
     pub more: bool,
+    /// its targets are independent ("untap the chosen ...", "return up to one per opponent"): one that becomes illegal
+    /// is left out, the others are still acted on (CR 608.2b), so the effect checks each itself
+    pub each: bool,
 }
 
 impl std::fmt::Debug for AimRule {
@@ -1306,6 +1311,14 @@ pub struct Ctx {
     pub finality: bool,
     /// --- gycast: the permission used for this cast that is spent once per turn (Lurrus), stamped on the actual cast
     pub gy_once: Option<PermId>,
+    /// the modes of a modal spell of the ability language, chosen as it was cast
+    pub modes: Option<Vec<usize>>,
+    /// the spell's targets were chosen as it was cast (CR 601.2c), "none" for "up to" included: none is chosen anew
+    pub announced: bool,
+    /// a spell with several targets: the one taken for each (`dsl::spell_slots`' order); empty otherwise
+    pub slots: Vec<(Option<PermId>, Option<PlayerId>)>,
+    /// the adventure half of the card is being cast
+    pub adventure: bool,
 }
 
 /// What a person passed on: a copy of a spell, and what they could do about it then

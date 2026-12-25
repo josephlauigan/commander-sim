@@ -1697,9 +1697,9 @@ fn despair_one(g: &mut Game, p: PlayerId, q: PlayerId, kind: Types) -> Res {
 
 /// Invoke Despair: the most threatening opponent sacrifices a creature, an enchantment and a planeswalker (their
 /// least valuable); for each they can't, they lose 2 and you draw
-fn invoke(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+fn invoke(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let Some(q) = max_by(&opps, |o| threat(g, p, o)) else { return Ok("gy") };
+    let Some(q) = ctx.face.or_else(|| max_by(&opps, |o| threat(g, p, o))) else { return Ok("gy") };
     if !g.player(q).alive {
         return Ok("gy");
     }
@@ -1717,7 +1717,7 @@ fn purge(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
     }
     let tg: Vec<PermId> = legal_targets(g, p, "destroy", "c", false, Some(c))
         .into_iter()
-        .filter(|&m| g.perm(m).cd.is_some_and(|cd| can_pay_spell(g, p, c, g.db.get(cd).cmc, "BR", false)))
+        .filter(|&m| g.perm(m).cd.is_some() && can_pay_spell(g, p, c, crate::engine::values::mv_of(g, m), "BR", false))
         .collect();
     let Some(t) = max_by(&tg, |m| pval(g, m) + 0.2 * epow(g, m) as f64) else { return Ok(vec![]) };
     if pval(g, t) < 3.0 {
@@ -1731,7 +1731,7 @@ fn purge(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
 fn purge_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
-    let x = g.perm(t).cd.map_or(0, |cd| g.db.get(cd).cmc);
+    let x = crate::engine::values::mv_of(g, t);
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, x, "BR", false) || !g.perm(t).on_bf {
         return Ok(false);
     }

@@ -326,10 +326,12 @@ fn flier_target(g: &Game, p: PlayerId, ctx: &Ctx, max_toughness: i32) -> Option<
             && !crate::engine::values::untargetable(g, m)
             && etgh(g, m) <= max_toughness
     };
-    ctx.target.filter(|&t| ok(g, t)).or_else(|| {
-        let cands: Vec<PermId> = g.opps(p).flat_map(|q| g.player(q).perms.clone()).filter(|&m| ok(g, m)).collect();
-        max_by(&cands, |m| pval(g, m))
-    })
+    if let Some(t) = ctx.target {
+        // the chosen target, anyone's, or nothing
+        return Some(t).filter(|&t| live(g, t) && is_flier(g, t) && etgh(g, t) <= max_toughness);
+    }
+    let cands: Vec<PermId> = g.opps(p).flat_map(|q| g.player(q).perms.clone()).filter(|&m| ok(g, m)).collect();
+    max_by(&cands, |m| pval(g, m))
 }
 
 /// Scout the City, {1}{G}: mill three, a permanent card from among them to your hand, gain 3 life; or destroy target
@@ -410,30 +412,14 @@ fn lumarets_person(g: &mut Game, p: PlayerId, k: usize) -> Res {
 /// from a graveyard and draw a card. A target the AI aims it at (`tgt=fa`) picks the first two modes; with none it
 /// exiles the best card of an opponent's graveyard.
 fn decay_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let art_ok = |g: &Game, m: PermId| {
-        live(g, m)
-            && g.perm(m).owner != p
-            && !crate::engine::values::untargetable(g, m)
-            && crate::engine::values::ptypes(g, m).has(crate::cards::Types::ARTIFACT)
-    };
-    let mut cands: Vec<PermId> = vec![];
+    // the target it has as it resolves: an artifact is destroyed, else the creature with flying takes 4
     if let Some(t) = ctx.target {
-        cands.push(t);
-    } else {
-        cands.extend(g.opps(p).flat_map(|q| g.player(q).perms.clone()));
-    }
-    let pick = max_by(
-        &cands
-            .into_iter()
-            .filter(|&m| art_ok(g, m) || (is_flier(g, m) && etgh(g, m) <= 4 && live(g, m)))
-            .collect::<Vec<_>>(),
-        |m| pval(g, m),
-    );
-    if let Some(t) = pick {
-        if art_ok(g, t) {
-            apply_removal(g, Some(p), t, "destroy", Some(c))?;
-        } else {
-            apply_removal(g, Some(p), t, "dmg4", Some(c))?;
+        if live(g, t) && !crate::engine::values::untargetable(g, t) {
+            if crate::engine::values::ptypes(g, t).has(crate::cards::Types::ARTIFACT) {
+                apply_removal(g, Some(p), t, "destroy", Some(c))?;
+            } else if is_flier(g, t) {
+                apply_removal(g, Some(p), t, "dmg4", Some(c))?;
+            }
         }
         return Ok(intern("gy"));
     }

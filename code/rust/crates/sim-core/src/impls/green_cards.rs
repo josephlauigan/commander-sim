@@ -269,20 +269,22 @@ fn canopy_ok(g: &Game, m: PermId, artifacts: bool) -> bool {
     flier || t.has(crate::cards::Types::ENCHANTMENT) || (artifacts && t.has(crate::cards::Types::ARTIFACT))
 }
 
-/// the permanent a Canopy destroys: the chosen target if it is still legal, else the best of theirs
+/// the permanent a Canopy destroys: the chosen target, if it is still legal (else nothing); the best of theirs for a
+/// spell that was given none
 fn canopy_target(g: &Game, p: PlayerId, ctx: &Ctx, artifacts: bool) -> Option<PermId> {
-    ctx.target.filter(|&t| canopy_ok(g, t, artifacts)).or_else(|| {
-        let cands: Vec<PermId> =
-            g.opps(p).flat_map(|q| g.player(q).perms.clone()).filter(|&m| canopy_ok(g, m, artifacts)).collect();
-        max_by(&cands, |m| pval(g, m) + if g.is_creature(m) { 1.0 } else { 0.0 })
-    })
+    if let Some(t) = ctx.target {
+        return Some(t).filter(|&t| canopy_ok(g, t, artifacts));
+    }
+    let cands: Vec<PermId> =
+        g.opps(p).flat_map(|q| g.player(q).perms.clone()).filter(|&m| canopy_ok(g, m, artifacts)).collect();
+    max_by(&cands, |m| pval(g, m) + if g.is_creature(m) { 1.0 } else { 0.0 })
 }
 
 /// Carnivorous Canopy: destroy target artifact, enchantment or creature with flying; if its mana value was 3 or less,
 /// proliferate
 fn canopy_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(t) = canopy_target(g, p, ctx, true) {
-        let mv = g.perm(t).cd.map_or(0, |c| g.db.get(c).cmc);
+        let mv = crate::engine::values::mv_of(g, t);
         apply_removal(g, Some(p), t, "destroy", Some(c))?;
         if mv <= 3 {
             super::common::proliferate(g, p, 1)?;

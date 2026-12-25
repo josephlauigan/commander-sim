@@ -1516,6 +1516,7 @@ fn new_item(
     name: String,
 ) -> StackItem {
     let id = g.stack_pushes + 1; // stack_window counts the push
+    let aff = channel_stake(g, kind, card, &ctx);
     StackItem {
         id,
         controller: p,
@@ -1523,7 +1524,7 @@ fn new_item(
         ctx,
         zone,
         imp,
-        aff: vec![],
+        aff,
         generic: false,
         kind,
         name,
@@ -1531,6 +1532,29 @@ fn new_item(
         countered: false,
         countered_by: None,
     }
+}
+
+/// the channel abilities that are aimed at a permanent
+const CHANNEL_AIMED: [&str; 5] = [
+    "Boseiju, Who Endures",
+    "Otawara, Soaring City",
+    "Eiganjo, Seat of the Empire",
+    "Colossal Skyturtle",
+    "Touch the Spirit Realm",
+];
+
+/// a channel ability matters to the owner of its target by what that permanent is worth, as a removal spell aimed at
+/// it does (`cast::spell_imp`): the AI answers it on that worth. Eiganjo's 4 damage matters only if it kills.
+fn channel_stake(g: &Game, kind: StackKind, card: Option<CardId>, ctx: &Ctx) -> Vec<(PlayerId, f64)> {
+    let (StackKind::Ability, Some(c), Some(t)) = (kind, card, ctx.target) else { return vec![] };
+    let name = &*g.db.get(c).name;
+    if !CHANNEL_AIMED.contains(&name)
+        || !g.perm(t).on_bf
+        || (name == "Eiganjo, Seat of the Empire" && g.is_creature(t) && crate::engine::values::etgh(g, t) > 4)
+    {
+        return vec![];
+    }
+    vec![(g.perm(t).owner, pval(g, t))]
 }
 
 /// A spell item for card c with a fresh id, as cast_card would make it (tests and card code that put a spell on the
@@ -1722,19 +1746,25 @@ pub struct AimCell<'a> {
 }
 
 pub fn aim<'a>(at: &'a mut PermId, ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static) -> Option<Aim<'a>> {
-    Some(Aim { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false } })
+    Some(Aim { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false } })
 }
 
 pub fn aim_cell<'a>(
     at: &'a Cell<PermId>,
     ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static,
 ) -> Option<AimCell<'a>> {
-    Some(AimCell { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false } })
+    Some(AimCell { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false } })
 }
 
 impl AimCell<'_> {
     pub fn one_of_more(mut self) -> Self {
         self.ok.more = true;
+        self
+    }
+
+    /// more targets, each acted on alone (`AimRule::each`)
+    pub fn each_of_more(mut self) -> Self {
+        (self.ok.more, self.ok.each) = (true, true);
         self
     }
 }
@@ -1818,6 +1848,21 @@ pub fn ability_new_targets(g: &Game, it: &StackItem) -> Vec<PermId> {
     all
 }
 
+/// every new target the ability `it` on the stack could be given: those permanents, and the players its words take
+pub fn ability_new_all(g: &Game, it: &StackItem) -> Vec<crate::human::Target> {
+    use crate::human::Target;
+    let mut out: Vec<Target> = ability_new_targets(g, it).into_iter().map(Target::Perm).collect();
+    if let Some((cd, idx)) = it.ctx.dsl_ab
+        && let Some(s) = crate::dsl::ability_slot(g, cd, idx)
+    {
+        let (p, src) = (it.controller, it.ctx.source);
+        let qs = g.players.iter().map(|q| q.id);
+        let qs = qs.filter(|&q| it.ctx.face != Some(q) && crate::dsl::slot_takes_player(g, p, &s, q, src, None));
+        out.extend(qs.map(Target::Player));
+    }
+    out
+}
+
 /// may the one target of the ability `it` on the stack be changed to permanent `n`? An ability of the ability language
 /// is asked its own restriction (`dsl::retarget_ok`), card code the rule it gave with its target (`Aim`); an item made
 /// with neither takes a permanent of the same kind (a creature for a creature)
@@ -1859,6 +1904,8 @@ pub struct AbilityRes {
     pub resolves: bool,
     /// its single target as it resolves (changed on the stack by Redirect Lightning), as given if it had none
     pub target: Option<PermId>,
+    /// the player it targets as it resolves
+    pub face: Option<PlayerId>,
     /// copies of it that resolved before it (Peter Parker's Camera): the caller applies the effect once for each
     /// first, choosing new targets
     pub copies: usize,
@@ -1881,10 +1928,10 @@ pub fn ability_window_ex(
     if let Some(m) = src
         && crate::impls::combos::normal_play_window(g, p, m)?
     {
-        return Ok(AbilityRes { resolves: false, target, copies: 0 });
+        return Ok(AbilityRes { resolves: false, target, face: ctx.face, copies: 0 });
     }
     if g.over || !abilities_answered(g, Some(p)) {
-        return Ok(AbilityRes { resolves: true, target, copies: 0 });
+        return Ok(AbilityRes { resolves: true, target, face: ctx.face, copies: 0 });
     }
     let imp = imp.unwrap_or_else(|| 3.0 + src.filter(|&m| g.perm(m).on_bf).map_or(0.0, |m| 0.5 * pval(g, m)));
     let card = src.and_then(|m| g.perm(m).cd);
@@ -1893,8 +1940,9 @@ pub fn ability_window_ex(
     let it = new_item(g, p, card, ctx, "ability", imp, StackKind::Ability, full);
     let out = window_item(g, p, it, crate::human::is_human(g, p))?; // the person's Rings of Brighthearth may copy it
     let copies = ability_copies(g, &out);
-    let resolves = !out.countered && !target_lost(g, p, src, card, out.ctx.target);
-    Ok(AbilityRes { resolves, target: out.ctx.target, copies })
+    let each = out.ctx.aim_rule.as_ref().is_some_and(|r| r.each);
+    let resolves = !out.countered && (each || !target_lost(g, p, src, card, out.ctx.target));
+    Ok(AbilityRes { resolves, target: out.ctx.target, face: out.ctx.face, copies })
 }
 
 /// ability_window for an ability whose source is a card, not a permanent (a land's ability, a card in hand or the
@@ -1987,39 +2035,9 @@ fn rings_offer(g: &mut Game, p: PlayerId, id: u32) -> Res<()> {
     Ok(())
 }
 
-/// `ability_window` for an ability of the person's whose caller carries out its copies (Rings of Brighthearth): the
-/// result is whether it resolves, and how many copies resolved before it. Anyone else gets `ability_window` as is.
-pub fn ability_window_rc(
-    g: &mut Game,
-    p: PlayerId,
-    src: Option<PermId>,
-    name: &str,
-    imp: Option<f64>,
-    target: Option<Aim>,
-) -> Res<(bool, usize)> {
-    if !crate::human::is_human(g, p) {
-        return Ok((ability_window(g, p, src, name, imp, target)?, 0));
-    }
-    let flow = src.and_then(|m| g.perm(m).cd);
-    crate::t6stats::flow_source(g, p, flow);
-    if let Some(m) = src
-        && crate::impls::combos::normal_play_window(g, p, m)?
-    {
-        return Ok((false, 0));
-    }
-    if g.over {
-        return Ok((true, 0));
-    }
-    let imp = imp.unwrap_or_else(|| 3.0 + src.filter(|&m| g.perm(m).on_bf).map_or(0.0, |m| 0.5 * pval(g, m)));
-    let card = src.and_then(|m| g.perm(m).cd);
-    let full = format!("{}: {name}", src_name(g, src));
-    let it = new_item(g, p, card, Aim::ctx(&target, src), "ability", imp, StackKind::Ability, full);
-    let out = window_item(g, p, it, true)?;
-    Aim::read_back(target, out.ctx.target);
-    Ok((!out.countered, ability_copies(g, &out)))
-}
-
-/// `ability_window_card` for the person's ability whose source is a card (see `ability_window_rc`)
+/// `ability_window_card` for the person's ability whose source is a card, its caller carrying out the Rings of
+/// Brighthearth copies: the result is whether it resolves, and how many copies resolved before it. Anyone else gets
+/// `ability_window_card` as is.
 pub fn ability_window_card_rc(
     g: &mut Game,
     p: PlayerId,
@@ -2074,14 +2092,14 @@ pub fn ability_window_card_ex(
     let target = ctx.target;
     crate::t6stats::flow_source(g, p, Some(cd));
     if g.over || !abilities_answered(g, Some(p)) {
-        return Ok(AbilityRes { resolves: true, target, copies: 0 });
+        return Ok(AbilityRes { resolves: true, target, face: ctx.face, copies: 0 });
     }
     let full = format!("{}: {name}", g.db.get(cd).name);
     let it = new_item(g, p, Some(cd), ctx, "ability", imp.unwrap_or(3.0), StackKind::Ability, full);
     let out = window_item(g, p, it, crate::human::is_human(g, p))?;
     let copies = ability_copies(g, &out);
     let resolves = !out.countered && !target_lost(g, p, None, Some(cd), out.ctx.target);
-    Ok(AbilityRes { resolves, target: out.ctx.target, copies })
+    Ok(AbilityRes { resolves, target: out.ctx.target, face: out.ctx.face, copies })
 }
 
 /// --- model-gaps-a3: a hand-written activated ability (card code) whose cost is already paid, split from its effect:
@@ -2163,7 +2181,8 @@ pub fn equip_ability(g: &mut Game, p: PlayerId, e: PermId, m: PermId) -> Res<boo
                 t = cre[j];
             }
         }
-        if g.perm(t).on_bf && g.perm(e).on_bf {
+        // (checked again as it resolves: "target creature you control", CR 608.2b; the Equipment stays where it was)
+        if g.perm(t).on_bf && g.perm(e).on_bf && g.perm(t).owner == p && g.is_creature(t) {
             g.perm_mut(e).attached = Some(t);
         }
         Ok(())
@@ -2328,7 +2347,7 @@ pub fn carry_targets(ctx: &mut Ctx, sent: &Ctx, now: &Ctx) {
             }
         )*};
     }
-    carry!(target, face, perms, faces, cards, rean_target, rean_src, counter, also, owner);
+    carry!(target, face, perms, faces, slots, cards, rean_target, rean_src, counter, also, owner);
 }
 
 // ------------------------------------------------------------------ a spell cast by its own card code
@@ -2523,7 +2542,7 @@ pub fn coded_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Option<(Vec
         "Spite" => (perms(&|m| creature(m) && !crate::engine::values::colors_of(g, m).has('B')), false),
         "Ray of Command" => (perms(&|m| creature(m) && !mine(m)), false),
         "Kaervek's Purge" => {
-            let x = |m: PermId| g.perm(m).cd.map_or(0, |x| g.db.get(x).cmc as i32);
+            let x = |m: PermId| crate::engine::values::mv_of(g, m) as i32;
             (perms(&|m| creature(m) && x(m) == ctx.x), false)
         }
         _ => return None,
@@ -2572,7 +2591,7 @@ pub fn stack_window_item(g: &mut Game, p: PlayerId, new: StackItem) -> Res<Stack
 }
 
 /// `stack_window_item`; with `rings`, the person's Rings of Brighthearth get their trigger between the push and the
-/// round of priority (an activated ability of theirs: `ability_window_ex`, `ability_window_rc`)
+/// round of priority (an activated ability of theirs: `ability_window_ex`, `ability_window_card_rc`)
 fn window_item(g: &mut Game, p: PlayerId, new: StackItem, rings: bool) -> Res<StackItem> {
     let id = push_item(g, new);
     window_pushed(g, p, id, rings)
@@ -2712,7 +2731,8 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
         {
             return Ok(());
         }
-        if top.imp >= 6.0 {
+        // (a channel ability aimed at q's permanent is weighed as a removal spell aimed at it: q's own threshold)
+        if top.imp >= 6.0 || (!top.aff.is_empty() && value_seen_by(g, q, &top) >= ai_counter_threshold(g, q)) {
             crate::cardcode::answer_ability(g, q, top_id)?;
         }
         return Ok(());
@@ -3003,6 +3023,9 @@ pub fn counter_ok_item(g: &Game, q: PlayerId, ctr: CardId, it: &StackItem) -> bo
 }
 
 fn counter_restriction(g: &Game, q: PlayerId, ctr: CardId, c: CardId, it: Option<&StackItem>) -> bool {
+    // an adventure on the stack is its instant or sorcery half (CR 715.3b)
+    let half = it.filter(|x| x.ctx.adventure).and_then(|_| crate::impls::common::adventure_half(g, c));
+    let c = half.unwrap_or(c);
     let d = g.db.get(c);
     let mv = spell_mv(g, c, it.map_or(0, |x| x.ctx.x));
     if &*g.db.get(ctr).name == RETURNS_ON_ENTER {
@@ -4136,8 +4159,7 @@ pub fn settle_stack(g: &mut Game) -> Res {
             }
             let c = it.card.unwrap();
             let o = it.ctx.owner.unwrap_or(p); // a card cast from another player's deck goes back to theirs
-            let land = g.db.get(c).land;
-            let to_gy = crate::engine::cast::countered_to_gy(g, &it.zone, &it.ctx, it.countered_by, land);
+            let to_gy = crate::engine::cast::countered_to_gy(g, &it.zone, &it.ctx, it.countered_by);
             if g.player(o).is_commander(c) {
                 if to_gy {
                     crate::engine::zones::gy_arrival(g, o, c, false); // its graveyard trigger, then the command zone
@@ -4155,7 +4177,7 @@ pub fn settle_stack(g: &mut Game) -> Res {
                     && it.countered_by.is_some_and(|x| g.db.get(x).tag(Tag::Ctrexile) || g.db.get(x).tag(Tag::Fon)))
             {
                 g.player_mut(o).exile.push(c);
-            } else if !land {
+            } else {
                 crate::engine::zones::put_in_gy(g, o, c);
             }
             // what the arrival queued goes on the stack above the spells still under this one: it resolves before them

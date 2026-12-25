@@ -83,12 +83,17 @@ pub fn pick_creature(
 
 /// cards._blink: a token is exiled for good; else t2.blink
 pub fn blink(g: &mut Game, p: PlayerId, m: PermId) -> Res {
+    blink_to(g, p, m, false)
+}
+
+/// `blink`, under p's own control when the card says so (`t2::blink_to`)
+pub fn blink_to(g: &mut Game, p: PlayerId, m: PermId, yours: bool) -> Res {
     if g.perm(m).token {
         crate::engine::zones::leave(g, m)?;
         crate::glog!(g, "    {} (a token) is exiled for good", g.perm(m).name);
         return crate::engine::zones::exiled_from_bf(g, m, None);
     }
-    crate::impls::t2::blink(g, p, m)?;
+    crate::impls::t2::blink_to(g, p, m, yours)?;
     Ok(())
 }
 
@@ -1452,6 +1457,161 @@ fn spell_cast_aimed(
     crate::engine::stack::cast_window(g, p, c, "hand", ctx, imp, vec![])
 }
 
+/// could p cast the adventure of c now: locks, a sorcery's timing, mana
+fn adventure_ready(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let Some(h) = crate::impls::common::adventure_half(g, c) else { return false };
+    let d = g.db.get(h);
+    crate::impls::common::adventure_allowed(g, p, c)
+        && (!d.sorcery || legal::sorcery_timing(g, p).is_none())
+        && super::mana::could_pay(g, p, d.generic, &d.pips)
+}
+
+/// the half p is about to cast from c, or why they can't (the locks and a sorcery's timing; `cast_adventure` pays)
+fn adventure_or_why(g: &Game, p: PlayerId, c: CardId) -> Result<CardId, String> {
+    let Some(h) = crate::impls::common::adventure_half(g, c) else { return Err("It has no adventure.".into()) };
+    let d = g.db.get(h);
+    if !crate::impls::common::adventure_allowed(g, p, c) {
+        return Err(format!("Can't cast {}: something in play forbids it.", d.name));
+    }
+    if d.sorcery
+        && let Some(why) = legal::sorcery_timing(g, p)
+    {
+        return Err(why.replace("do that", &format!("cast {} (a sorcery)", d.name)));
+    }
+    Ok(h)
+}
+
+/// p casts the adventure half `h` of c, paid from the pool: it goes on the stack, `eff` carries it out for the player
+/// it resolves for, and the card goes on its adventure (held with the hand, marked). Countered: where the counter sends
+/// the card.
+fn cast_adventure(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    h: CardId,
+    ctx: Ctx,
+    eff: impl FnOnce(&mut Game, PlayerId, &Ctx) -> Res,
+) -> Res<Why> {
+    let d = g.db.get(h);
+    let (name, gn, pips) = (d.name.to_string(), d.generic, d.pips.to_string());
+    if !crate::engine::mana::can_pay_spell(g, p, h, gn, &pips, false)
+        || !crate::engine::mana::pay_spell(g, p, h, gn, &pips, false)?
+    {
+        return Ok(Some(format!("Can't cast {name}: not enough mana in your pool.")));
+    }
+    let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(None) };
+    g.player_mut(p).hand.remove(i);
+    let pl = g.player_mut(p);
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    crate::glog!(g, "  {} casts {name} (the adventure of {})", pname(g, p), cname(g, c));
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", ctx, 3.0, vec![])? else {
+        return Ok(None);
+    };
+    // (its targets as it resolves: a response may have changed them)
+    eff(g, who, &now)?;
+    let pl = g.player_mut(p);
+    if who == p {
+        pl.hand.push(c);
+        pl.adv_done.push(c);
+    } else {
+        pl.exile.push(c);
+    }
+    Ok(None)
+}
+
+fn footsteps(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    let h = match adventure_or_why(g, p, c) {
+        Ok(h) => h,
+        Err(why) => return Ok(Some(why)),
+    };
+    cast_adventure(g, p, c, h, Ctx { adventure: true, ..Ctx::default() }, |g, who, _| {
+        crate::engine::zones::land_ramp(g, who, 1, false)?;
+        crate::engine::tutors::shuffle_library(g, who);
+        Ok(())
+    })
+}
+
+fn petty_theft(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    let h = match adventure_or_why(g, p, c) {
+        Ok(h) => h,
+        Err(why) => return Ok(Some(why)),
+    };
+    let colors = g.db.get(h).colors;
+    let cands: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&m| !g.perm(m).phased && crate::engine::values::may_target(g, p, colors, m))
+        .collect();
+    let prompt = "Petty Theft: return which permanent?";
+    let Some(t) = pick_perm(g, p, "target", prompt, &cands, Some("cancel"))? else { return Ok(None) };
+    let ctx = Ctx { target: Some(t), adventure: true, ..Ctx::default() };
+    cast_adventure(g, p, c, h, ctx, |g, who, now| {
+        let Some(t) = now.target else { return Ok(()) };
+        // (still an opponent's permanent it may target as it resolves)
+        if !g.perm(t).on_bf || g.perm(t).owner == who || !crate::engine::values::may_target(g, who, colors, t) {
+            return Ok(());
+        }
+        crate::engine::removal::apply_removal(g, Some(who), t, "bounce", None)
+    })
+}
+
+fn overture(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    let h = match adventure_or_why(g, p, c) {
+        Ok(h) => h,
+        Err(why) => return Ok(Some(why)),
+    };
+    let colors = g.db.get(h).colors;
+    let cands: Vec<PlayerId> = g
+        .opps(p)
+        .filter(|&q| legal::player_targetable(g, q) && !crate::engine::values::player_hexproof_from(g, q, colors))
+        .collect();
+    let labels: Vec<String> = cands.iter().map(|&q| pname(g, q)).collect();
+    let Some(k) = pick(g, p, "target", "Overture: which opponent mills half their library?", &labels)? else {
+        return Ok(None);
+    };
+    let q = cands[k];
+    cast_adventure(g, p, c, h, Ctx { face: Some(q), adventure: true, ..Ctx::default() }, |g, who, now| {
+        // "target opponent", of whoever controls it now
+        let Some(q) = now.face.filter(|&q| g.player(q).alive && g.opps(who).any(|o| o == q)) else { return Ok(()) };
+        let n = g.player(q).library.len() / 2;
+        crate::engine::zones::mill(g, q, n)
+    })
+}
+
+fn faith_and_grief(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    let h = match adventure_or_why(g, p, c) {
+        Ok(h) => h,
+        Err(why) => return Ok(Some(why)),
+    };
+    let artifact_or_enchantment =
+        crate::cards::Types::union(crate::cards::Types::ARTIFACT, crate::cards::Types::ENCHANTMENT);
+    let mut cands: Vec<CardId> =
+        g.player(p).gy.iter().copied().filter(|&x| g.db.get(x).types.has(artifact_or_enchantment)).collect();
+    let mut chosen = vec![];
+    for (i, prompt) in ["Faith & Grief: return which card?", "Faith & Grief: a second card?"].into_iter().enumerate() {
+        if cands.is_empty() {
+            break;
+        }
+        let labels: Vec<String> = cands.iter().map(|&x| cname(g, x)).collect();
+        let decline = if i == 0 { "cancel" } else { "no second card" };
+        match choices::choose(g, p, "target", prompt, &labels, Some(decline), None)? {
+            Some(k) => chosen.push(cands.remove(k)),
+            None if i == 0 => return Ok(None),
+            None => break,
+        }
+    }
+    cast_adventure(g, p, c, h, Ctx { cards: chosen, adventure: true, ..Ctx::default() }, |g, _, now| {
+        for &x in &now.cards {
+            if let Some(i) = g.player(p).gy.iter().position(|&y| y == x) {
+                g.player_mut(p).gy.remove(i);
+                g.player_mut(p).hand.push(x);
+            }
+        }
+        Ok(())
+    })
+}
+
 /// cards._cast_normally
 fn cast_normally(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = legal::check_cast(g, p, c, "hand") {
@@ -1764,6 +1924,9 @@ pub(super) fn hand_ability_ready(g: &Game, p: PlayerId, c: CardId) -> bool {
     if matches!(name.as_str(), "Reconnaissance Mission" | "Unearth") {
         return super::mana::could_pay(g, p, 2, ""); // cycling {2}
     }
+    if adventure_ready(g, p, c) {
+        return true;
+    }
     channels(g, p, &name)
         .into_iter()
         .any(|(gn, pips, which)| channel_has_use(g, p, c, which) && super::mana::could_pay(g, p, gn, pips))
@@ -1871,6 +2034,9 @@ fn insight(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = legal::sorcery_timing(g, p) {
         return Ok(Some(why.replace("do that", "cast Bloodsoaked Insight (a sorcery)")));
     }
+    if let Some(why) = timing(g, p, c) {
+        return Ok(Some(why));
+    }
     let gn = crate::impls::mine::insight_cost(g, p);
     let Some(ok) = ["BB", "BR", "RR"].into_iter().find(|pp| super::mana::card_cost_problem(g, p, c, gn, pp).is_none())
     else {
@@ -1919,6 +2085,21 @@ fn hand_ways(name: &str) -> Option<Vec<(&'static str, HandFn)>> {
             vec![("strive: token copies of creatures you control ({1}{R}, plus {2}{R} per extra target)", twinflame)]
         }
         "Ephemerate" => vec![("exile a creature you control, then return it (rebound)", ephemerate)],
+        "Beanstalk Giant // Fertile Footsteps" => vec![
+            ("cast it", cast_normally),
+            ("Fertile Footsteps, its adventure ({2}{G} sorcery): a basic land onto the battlefield", footsteps),
+        ],
+        "Brazen Borrower // Petty Theft" => vec![
+            ("cast it", cast_normally),
+            ("Petty Theft, its adventure ({1}{U} instant): return an opponent's nonland permanent", petty_theft),
+        ],
+        "Jidoor, Aristocratic Capital // Overture" => {
+            vec![("Overture, its adventure ({4}{U}{U} sorcery): an opponent mills half their library", overture)]
+        }
+        "Ishgard, the Holy See // Faith & Grief" => vec![(
+            "Faith & Grief, its adventure ({3}{W}{W} sorcery): return up to two artifacts or enchantments to your hand",
+            faith_and_grief,
+        )],
         "Boseiju, Who Endures" => vec![(
             "channel ({1}{G}, {1} less per legendary creature), discard it: destroy an opponent's artifact, enchantment or nonbasic land",
             channel_first as HandFn,
@@ -1991,7 +2172,13 @@ pub fn cast_from_hand(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if hand_ways(&cname(g, c)).is_none() {
         return cast_or_alt(g, p, c);
     }
-    let ways = hand_ways(&cname(g, c)).unwrap_or_default();
+    let mut ways = hand_ways(&cname(g, c)).unwrap_or_default();
+    if crate::impls::common::adventure_half(g, c).is_some() && g.player(p).adv_done.contains(&c) {
+        ways.retain(|w| w.0 == "cast it"); // on its adventure: only the card itself is left to play
+        if ways.is_empty() {
+            return Ok(Some(format!("{}: play it as your land drop.", cname(g, c))));
+        }
+    }
     let mut k = 0;
     if ways.len() > 1 {
         let labels: Vec<String> = ways.iter().map(|w| w.0.to_string()).collect();
@@ -2098,6 +2285,9 @@ fn timing(g: &Game, p: PlayerId, c: CardId) -> Why {
         if let Some(why) = legal::sorcery_timing(g, p) {
             return Some(why.replace("do that", &format!("cast {}", cname(g, c))));
         }
+    }
+    if !crate::engine::cast::castable(g, p, c, "hand") {
+        return Some(format!("Something on the battlefield stops you casting {} right now.", cname(g, c)));
     }
     None
 }
@@ -2452,13 +2642,13 @@ pub(super) fn favor_copies(g: &Game) -> Vec<u32> {
 
 /// the spells and activated abilities on the stack with a single target, the top first (Return the Favor's other mode)
 pub(super) fn retargetable_spells(g: &Game) -> Vec<u32> {
-    let single = |it: &&StackItem| super::redirect::single_target(it);
+    let single = |it: &&StackItem| super::redirect::single_target(g, it);
     let spell = |it: &&StackItem| {
         it.kind == StackKind::Spell && single(it) && (it.ctx.target.is_some() || it.ctx.face.is_some())
     };
     let ability = |it: &&StackItem| {
         let one = it.ctx.aim_rule.as_ref().is_none_or(|r| !r.more);
-        it.kind == StackKind::Ability && one && !crate::engine::stack::ability_new_targets(g, it).is_empty()
+        it.kind == StackKind::Ability && one && !crate::engine::stack::ability_new_all(g, it).is_empty()
     };
     let items = g.stack.iter().rev().filter(|it| !it.countered && it.card.is_some());
     items.filter(|it| spell(it) || ability(it)).map(|it| it.id).collect()
@@ -2613,7 +2803,7 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         let ability = g.stack.iter().find(|x| x.id == id && x.kind == StackKind::Ability);
         of_ability = ability.is_some();
         let all = match ability {
-            Some(it) => crate::engine::stack::ability_new_targets(g, it).into_iter().map(Target::Perm).collect(),
+            Some(it) => crate::engine::stack::ability_new_all(g, it),
             None => legal::spell_targets(g, by, card).unwrap_or_default(),
         };
         let tg: Vec<Target> = all

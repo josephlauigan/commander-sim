@@ -325,7 +325,7 @@ pub fn welding_jar(g: &mut Game, m: PermId) -> Res<bool> {
     let Some(jar) = all_named(g, p, JAR).into_iter().find(|&j| j != m) else { return Ok(false) };
     let label = format!("Welding Jar: regenerate {}", g.perm(m).name);
     die(g, jar, intern("sac"))?;
-    let mut m = m;
+    let (dying, mut m) = (m, m);
     if !ability_window(
         g,
         p,
@@ -335,6 +335,11 @@ pub fn welding_jar(g: &mut Game, m: PermId) -> Res<bool> {
         crate::engine::stack::aim(&mut m, crate::engine::stack::rule::artifact),
     )? || !g.perm(m).on_bf
     {
+        return Ok(false);
+    }
+    if m != dying {
+        // (moved on the stack: the shield is the new target's, and what was being destroyed is destroyed)
+        crate::glog!(g, "    {} regenerates (Welding Jar)", g.perm(m).name);
         return Ok(false);
     }
     g.perm_mut(m).tapped = true;
@@ -392,7 +397,7 @@ fn padeem_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 }
 
 fn mv(g: &Game, m: PermId) -> u32 {
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc)
+    crate::engine::values::mv_of(g, m)
 }
 
 /// your upkeep: draw if you control the artifact with the greatest mana value (or one tied for it)

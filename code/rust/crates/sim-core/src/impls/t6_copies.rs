@@ -107,7 +107,7 @@ fn best_copy(g: &Game, p: PlayerId, kind: Kind, skip: Option<PermId>, max_mv: Op
         .filter(|&x| {
             Some(x) != skip
                 && copyable(g, p, x, kind)
-                && max_mv.is_none_or(|m| g.perm(x).cd.is_some_and(|c| g.db.get(c).cmc <= m))
+                && max_mv.is_none_or(|m| g.perm(x).cd.is_some() && crate::engine::values::mv_of(g, x) <= m)
         })
         .collect();
     let b = max_by(&cands, |x| copy_value(g, p, x))?;
@@ -201,7 +201,8 @@ fn mockingbird_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, PermId, f6
         gn + pips.chars().count() as u32
     };
     let (t, v) = best_copy(g, p, Kind::Creature, None, Some(spent(most)))?;
-    let mv = g.db.get(g.perm(t).cd?).cmc;
+    g.perm(t).cd?;
+    let mv = crate::engine::values::mv_of(g, t);
     // the smallest X whose whole cost reaches it, which a reducer makes larger than mv - 1 and a tax smaller
     let x = (0..=most).find(|&x| spent(x) >= mv)?;
     if v < 3.0 || !payable(x) {
@@ -486,7 +487,7 @@ fn stormdrake_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
                 && y.cd.is_some()
                 && g.is_creature(x)
                 && !untargetable(g, x)
-                && y.cd.is_some_and(|c| g.db.get(c).cmc as i32 <= energy)
+                && crate::engine::values::mv_of(g, x) as i32 <= energy
         })
         .collect();
     let Some(t) = max_by(&cands, |x| pval(g, x)) else { return Ok(()) };
@@ -508,7 +509,7 @@ fn stormdrake_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         gain_control(g, q, src, Duration::Permanent); // and they control the Drake
     }
     g.player_mut(o).energy += 4;
-    let mv = g.perm(t).cd.map_or(0, |c| g.db.get(c).cmc as i32);
+    let mv = crate::engine::values::mv_of(g, t) as i32;
     if g.player(o).energy >= mv {
         g.player_mut(o).energy -= mv;
         crate::glog!(g, "    Volatile Stormdrake: {} pays {{E}} x{mv} for {}", g.player(o).name, g.perm(t).name);

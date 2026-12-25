@@ -1175,7 +1175,7 @@ fn transmute_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 pub fn transmute_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
     let arts: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| card_is(g, m, Types::ARTIFACT) && !g.perm(m).phased).collect();
-    let cmc = |m: PermId| g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc);
+    let cmc = |m: PermId| crate::engine::values::mv_of(g, m);
     if g.player(p).plan_tutor.is_some() {
         let cheap: Vec<PermId> = arts.iter().copied().filter(|&m| pval(g, m) < 3.0).collect();
         if let Some(m) = cheap.iter().copied().max_by_key(|&m| cmc(m)) {
@@ -1187,7 +1187,7 @@ pub fn transmute_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
 
 fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let Some(s) = transmute_fodder(g, p) else { return Ok("gy") };
-    let mv = g.db.get(g.perm(s).cd.unwrap()).cmc;
+    let mv = crate::engine::values::mv_of(g, s);
     die(g, s, "sac")?;
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&y| g.db.get(y).types.has(Types::ARTIFACT)).collect();
     if cs.is_empty() {
@@ -1656,9 +1656,14 @@ fn displacer_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         crate::engine::stack::aim(&mut t, crate::engine::stack::rule::other(src)),
     )? && g.perm(t).on_bf
     {
-        leave(g, t)?;
-        crate::engine::zones::exiled_from_bf(g, t, None)?;
-        crate::glog!(g, "  {} blinks {} with Eldrazi Displacer (a token: gone)", pname(g, p), g.perm(t).name);
+        if g.perm(t).token {
+            leave(g, t)?;
+            crate::engine::zones::exiled_from_bf(g, t, None)?;
+            crate::glog!(g, "  {} blinks {} with Eldrazi Displacer (a token: gone)", pname(g, p), g.perm(t).name);
+        } else if let Some(n) = crate::impls::t2::blink(g, p, t)? {
+            g.perm_mut(n).tapped = true; // "return it to the battlefield tapped under its owner's control"
+            crate::glog!(g, "  {} blinks {} with Eldrazi Displacer", pname(g, p), g.perm(n).name);
+        }
     }
     Ok(true)
 }

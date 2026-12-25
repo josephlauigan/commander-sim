@@ -197,7 +197,7 @@ pub fn champion_hit(g: &mut Game, p: PlayerId, n: i32) -> Res {
 // ================================================================== Earthquake Dragon
 /// the total mana value of the Dragons p controls (a token copy has its card's; other tokens 0)
 fn dragons_mv(g: &Game, p: PlayerId) -> i32 {
-    dragons_of(g, p).into_iter().filter_map(|m| g.perm(m).cd).map(|c| g.db.get(c).cmc as i32).sum()
+    dragons_of(g, p).into_iter().map(|m| crate::engine::values::mv_of(g, m) as i32).sum()
 }
 
 /// This spell costs {X} less to cast, where X is the total mana value of Dragons you control

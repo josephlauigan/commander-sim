@@ -829,13 +829,11 @@ fn pendelhaven_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         "+1/+2",
         None,
         crate::engine::stack::aim(&mut m, move |g: &Game, n| {
-            g.is_creature(n)
-                && g.perm(n).owner == p
+            g.is_creature(n) // "target 1/1 creature": anyone's
                 && crate::engine::values::epow(g, n) == 1
                 && crate::engine::values::etgh(g, n) == 1
         }),
     )? && g.perm(m).on_bf
-        && g.perm(m).owner == p
     {
         let x = g.perm_mut(m);
         x.eot_pt.0 += 1;

@@ -55,9 +55,24 @@ fn target_count(c: &Ctx) -> usize {
         + distinct(c.counter, &c.also)
 }
 
-/// the spell has exactly one target
-pub fn single_target(it: &StackItem) -> bool {
-    target_count(&it.ctx) == 1
+/// a permanent spell has no targets, an Aura's (and a bestowed card's) and an adventure's aside (CR 115.1, 303.4a):
+/// what one records is for its enters ability, which is not the spell's to change
+fn no_targets(g: &Game, it: &StackItem) -> bool {
+    let Some(c) = it.card.filter(|_| it.kind == crate::state::StackKind::Spell && !it.ctx.adventure) else {
+        return false;
+    };
+    let d = g.db.get(c);
+    d.perm && !d.has_subtype("aura") && stack::coded_targets(g, it.controller, c, &it.ctx).is_none()
+}
+
+/// the targets of the item `it` that something could change
+fn targets_of(g: &Game, it: &StackItem) -> Vec<Old> {
+    if no_targets(g, it) { vec![] } else { old_targets(&it.ctx) }
+}
+
+/// the spell or ability has exactly one target
+pub fn single_target(g: &Game, it: &StackItem) -> bool {
+    !no_targets(g, it) && target_count(&it.ctx) == 1
 }
 
 /// one of the things a spell targets now
@@ -122,7 +137,7 @@ fn new_grave_targets(g: &Game, q: PlayerId, it: &StackItem, card: CardId) -> Vec
     } else {
         vec![]
     };
-    let now = old_targets(&it.ctx);
+    let now = targets_of(g, it);
     let whose = |p: PlayerId| if p == q { "your".into() } else { format!("{}'s", g.player(p).name) };
     cands
         .into_iter()
@@ -134,7 +149,7 @@ fn new_grave_targets(g: &Game, q: PlayerId, it: &StackItem, card: CardId) -> Vec
 /// the other targets the spell's controller could have given it, described for q. `misdirection`: the Misdirection being
 /// cast, which a counterspell may be turned on
 pub(super) fn new_targets(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>) -> Vec<(String, New)> {
-    let first = item(g, id).and_then(|it| old_targets(&it.ctx).first().copied());
+    let first = item(g, id).and_then(|it| targets_of(g, it).first().copied());
     first.map_or_else(Vec::new, |old| new_targets_for(g, q, id, misdirection, old))
 }
 
@@ -143,8 +158,8 @@ fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>,
     let Some(it) = item(g, id) else { return vec![] };
     if it.kind == crate::state::StackKind::Ability {
         // an ability: the permanents its own restriction allows (the card's spell targeting is not the ability's)
-        let perms = stack::ability_new_targets(g, it).into_iter();
-        return perms.map(Target::Perm).map(|t| (legal::describe_target(g, q, t), New::Target(t))).collect();
+        let tg = stack::ability_new_all(g, it).into_iter();
+        return tg.map(|t| (legal::describe_target(g, q, t), New::Target(t))).collect();
     }
     let (caster, Some(card)) = (it.controller, it.card) else { return vec![] };
     let now = old_targets(&it.ctx);
@@ -189,6 +204,33 @@ fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>,
     if matches!(old, Target::Player(_)) && !g.db.get(card).tag(Tag::Rem) {
         all = g.players.iter().filter(|p| p.alive).map(|p| Target::Player(p.id)).collect();
     }
+    // a spell of the ability language with modes or several targets: what the slot that holds `old` says, as at
+    // announcement
+    if it.ctx.modes.is_some() || it.ctx.slots.len() > 1 {
+        use crate::impls::t6_redirects::command_targets;
+        let holds = |&(m, q): &(Option<PermId>, Option<PlayerId>)| match old {
+            Target::Perm(x) => m == Some(x),
+            Target::Player(x) => q == Some(x),
+        };
+        let slots = crate::dsl::spell_slots(g, card, it.ctx.modes.as_deref());
+        // (a spell with one target records it in the target fields only)
+        let slot = if it.ctx.slots.is_empty() {
+            slots.first().filter(|_| slots.len() == 1)
+        } else {
+            slots.iter().zip(&it.ctx.slots).find(|(_, t)| holds(t)).map(|x| x.0)
+        };
+        if let Some(slot) = slot {
+            all = crate::dsl::slot_targets(g, caster, slot, None, Some(card));
+        }
+        // (Kozilek's Command and Eldrazi Confluence: card code, by mode)
+        let mode = it.ctx.modes.iter().flatten().zip(&it.ctx.slots).find(|(_, t)| holds(t)).map(|x| *x.0);
+        if let Some(mode) = mode {
+            let command = command_targets(g, caster, card, mode, it.ctx.x);
+            if !command.is_empty() {
+                all = command;
+            }
+        }
+    }
     // a spell its own card code aims (not one a person cast through `cast_card`, whose targets are those above), or
     // one whose targets nothing above knows (a protection Aura)
     if (!it.generic || all.is_empty())
@@ -210,8 +252,15 @@ fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>,
         .collect()
 }
 
+/// may the target `old` of the spell or ability `id` be changed to permanent `n`: its own words, as at announcement
+pub(super) fn may_change_to(g: &Game, id: u32, old: Old, n: PermId) -> bool {
+    let Some(q) = item(g, id).map(|it| it.controller) else { return false };
+    let to = new_targets_for(g, q, id, None, old);
+    to.iter().any(|(_, t)| matches!(t, New::Target(Target::Perm(m)) if *m == n))
+}
+
 pub(super) fn retarget(g: &mut Game, id: u32, new: New) {
-    let first = item(g, id).and_then(|it| old_targets(&it.ctx).first().copied());
+    let first = item(g, id).and_then(|it| targets_of(g, it).first().copied());
     if let Some(old) = first {
         retarget_from(g, id, old, new);
     }
@@ -223,6 +272,15 @@ pub(super) fn retarget_from(g: &mut Game, id: u32, old: Old, new: New) {
     let c = &mut it.ctx;
     // (a spell that records its only target in a list alone gets it in the single field too)
     let only = old_targets(c).len() == 1;
+    for s in &mut c.slots {
+        match (old, new) {
+            (Old::Perm(o), New::Target(Target::Perm(m))) if s.0 == Some(o) => *s = (Some(m), None),
+            (Old::Perm(o), New::Target(Target::Player(q))) if s.0 == Some(o) => *s = (None, Some(q)),
+            (Old::Player(o), New::Target(Target::Perm(m))) if s.1 == Some(o) => *s = (Some(m), None),
+            (Old::Player(o), New::Target(Target::Player(q))) if s.1 == Some(o) => *s = (None, Some(q)),
+            _ => {}
+        }
+    }
     match (old, new) {
         (Old::Perm(o), New::Target(Target::Perm(m))) => {
             c.perms.iter_mut().filter(|x| **x == o).for_each(|x| *x = m);
@@ -307,7 +365,7 @@ pub fn own_gy_targets(g: &Game, q: PlayerId, holder: PlayerId, c: CardId, ctx: &
 /// "you may choose new targets": q goes through the targets of the spell `id`, keeping or changing each (`skip`: one
 /// they have just chosen)
 pub(super) fn choose_new_targets(g: &mut Game, q: PlayerId, id: u32, what: &str, skip: Option<Old>) -> Res {
-    let olds = item(g, id).map_or_else(Vec::new, |it| old_targets(&it.ctx));
+    let olds = item(g, id).map_or_else(Vec::new, |it| targets_of(g, it));
     // (cards in "your graveyard" are asked for together, below)
     let card = item(g, id).and_then(|it| Some((it.controller, it.card?, it.ctx.clone())));
     let own_gy = card.as_ref().is_some_and(|x| super::specs::gy_spec(&cname(g, x.1)).is_some());
@@ -405,7 +463,7 @@ pub fn specimen(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         .stack
         .iter()
         .rev()
-        .filter(|it| it.kind == StackKind::Spell && !it.countered && single_target(it))
+        .filter(|it| it.kind == StackKind::Spell && !it.countered && single_target(g, it))
         .filter(|it| it.card.is_some_and(|x| g.db.get(x).instant || g.db.get(x).sorcery))
         .map(|it| it.id)
         .filter(|&id| new_targets(g, p, id, None).iter().any(|n| n.1 == New::Target(Target::Perm(m))))
@@ -439,7 +497,7 @@ pub fn misdirection(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>>
         .stack
         .iter()
         .rev()
-        .filter(|it| it.kind == StackKind::Spell && !it.countered && it.card.is_some() && single_target(it))
+        .filter(|it| it.kind == StackKind::Spell && !it.countered && it.card.is_some() && single_target(g, it))
         .map(|it| it.id)
         .collect();
     if spells.is_empty() {

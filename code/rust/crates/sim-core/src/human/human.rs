@@ -664,7 +664,7 @@ fn can_redirect_now(g: &Game, q: PlayerId, c: CardId) -> bool {
                 if commandeer {
                     it.controller != q && !g.db.get(s).creature
                 } else {
-                    super::redirect::single_target(it)
+                    super::redirect::single_target(g, it)
                 }
             })
     };
@@ -1634,7 +1634,7 @@ pub fn use_land(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<String>> {
 fn mockingbird_pick(g: &mut Game, p: PlayerId, spent: u32, ctx: &mut Ctx) -> Res {
     let cands: Vec<PermId> = crate::impls::t6_copies::creature_copies(g, p)
         .into_iter()
-        .filter(|&m| g.perm(m).cd.is_some_and(|cd| g.db.get(cd).cmc <= spent))
+        .filter(|&m| g.perm(m).cd.is_some() && crate::engine::values::mv_of(g, m) <= spent)
         .collect();
     if cands.is_empty() {
         return Ok(());
@@ -1848,7 +1848,24 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         ctx.target = Some(pick!(choices::aura_cast_target(g, p, c, spec, true)?));
     }
-    if let Some(tgts) = legal::spell_targets(g, p, c) {
+    // a modal spell of the ability language: its modes, then their targets, are asked as it is cast (`cast::announce`)
+    let modes = crate::dsl::open_modes(g, p, c);
+    let slot = crate::dsl::spell_slot(g, c, None).filter(|_| !d.tags.has(Tag::Rem));
+    if let Some(open) = &modes {
+        if open.is_empty() {
+            return Ok(Some(format!("{cname} has no legal target right now.")));
+        }
+    } else if let Some(slot) = &slot {
+        // targets are chosen before the spell is paid for (one already named, or asked below, is not asked twice)
+        if specs::spec(&d.name).is_none() && ctx.target.is_none() && ctx.face.is_none() {
+            if !slot.upto && crate::dsl::slot_targets(g, p, slot, None, Some(c)).is_empty() {
+                return Ok(Some(format!("{cname} has no legal target right now.")));
+            }
+            let t = pick!(choices::slot_target(g, p, slot, None, Some(c), &cname, Some("cancel"))?);
+            (ctx.target, ctx.face) = t;
+            ctx.announced = true;
+        }
+    } else if let Some(tgts) = legal::spell_targets(g, p, c) {
         // targets are chosen before the spell is paid for
         if tgts.is_empty() {
             return Ok(Some(format!("{cname} has no legal target right now.")));

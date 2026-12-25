@@ -408,7 +408,10 @@ fn token_copy(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 /// Relm's Sketching: a token copy of target artifact, creature or land (the target chosen as it resolves when none was
 /// named: the best creature or artifact on the table, else one of our lands)
 fn relm_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let named = ctx.target.filter(|&t| copy_value(g, p, t) > 0.0);
+    let named = ctx.target.filter(|&t| g.perm(t).on_bf);
+    if ctx.target.is_some() && named.is_none() {
+        return Ok("gy");
+    }
     match named.map(|t| (t, 1.0)).or_else(|| best_copy(g, p, false)) {
         Some((t, v)) if v >= land_copy_value(g, p) || named.is_some() => token_copy(g, p, t)?,
         _ => {
@@ -434,8 +437,11 @@ fn relm_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn echo_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let para = ctx.mode == Some("para");
     let who = ctx.face.filter(|&q| g.player(q).alive).unwrap_or(p);
-    let named = ctx.target.filter(|&t| g.perm(t).owner == p && g.is_creature(t) && copy_value(g, p, t) > 0.0);
-    if let Some(t) = named.or_else(|| best_copy(g, p, true).map(|b| b.0)) {
+    let named = match ctx.target {
+        Some(t) => Some(t).filter(|&t| g.perm(t).on_bf && g.is_creature(t)),
+        None => best_copy(g, p, true).map(|b| b.0),
+    };
+    if let Some(t) = named {
         token_copy(g, who, t)?;
     }
     if para {

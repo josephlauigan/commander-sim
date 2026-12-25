@@ -4988,6 +4988,12 @@ fn veyran_protect_swat(g: &mut Game, owner: PlayerId, kind: Sym, actor: PlayerId
             .copied()
             .filter(|&x| !g.perm(x).phased && !untargetable(g, x) && (g.is_creature(x) || kind != "dmg"))
             .collect();
+        // (a new target the spell's own words take: CR 115.7a)
+        let legal = crate::human::legal::spell_targets(g, actor, spell);
+        let alt: Vec<PermId> = alt
+            .into_iter()
+            .filter(|&x| legal.as_ref().is_none_or(|l| l.contains(&crate::human::Target::Perm(x))))
+            .collect();
         // free with the commander out, but still taxed (Defense Grid): `altcost::tax` is 0 when nothing taxes spells
         let swat_generic = if free { crate::engine::altcost::tax(g, owner, sw) } else { 2 };
         if !alt.is_empty()

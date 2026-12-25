@@ -222,7 +222,7 @@ pub fn chirurgeon_regen(g: &mut Game, m: PermId) -> Res<bool> {
     crate::glog!(g, "    {} sacrifices {} to Goblin Chirurgeon", g.player(p).name, g.perm(f).name);
     die(g, f, "sac")?;
     let label = format!("regenerate {}", g.perm(m).name);
-    let mut m = m;
+    let (dying, mut m) = (m, m);
     if !ability_window(
         g,
         p,
@@ -232,6 +232,11 @@ pub fn chirurgeon_regen(g: &mut Game, m: PermId) -> Res<bool> {
         crate::engine::stack::aim(&mut m, crate::engine::stack::rule::creature),
     )? || !g.perm(m).on_bf
     {
+        return Ok(false);
+    }
+    if m != dying {
+        // (moved on the stack: the shield is the new target's, and what was being destroyed is destroyed)
+        crate::glog!(g, "    {} regenerates (Goblin Chirurgeon)", g.perm(m).name);
         return Ok(false);
     }
     g.perm_mut(m).tapped = true;
@@ -452,7 +457,7 @@ fn untap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         Some(src),
         &label,
         None,
-        crate::engine::stack::aim(&mut m, move |g: &Game, n| crate::engine::stack::rule::yours(p)(g, n)),
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::creature), // "target creature": anyone's
     )? && live(g, m)
     {
         g.perm_mut(m).tapped = false;

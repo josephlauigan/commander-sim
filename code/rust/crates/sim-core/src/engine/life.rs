@@ -182,7 +182,12 @@ pub fn removal_damage(
         }
     }
     let prev = g.last_removed.take();
-    crate::engine::removal::apply_removal(g, Some(actor), m, &format!("dmg{n}"), spell)?;
+    // deathtouch: any damage it deals destroys (CR 702.2b)
+    let kills = dealt > 0
+        && g.is_creature(m)
+        && src.is_some_and(|s| g.perm(s).dt || crate::engine::chars::has_keyword(g, s, "deathtouch"));
+    let kind = if kills { "destroy".to_string() } else { format!("dmg{n}") };
+    crate::engine::removal::apply_removal(g, Some(actor), m, &kind, spell)?;
     let hit = g.last_removed.is_some();
     if !hit {
         g.last_removed = prev;

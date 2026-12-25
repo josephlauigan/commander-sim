@@ -1457,7 +1457,8 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
     {
         pay(g, q, 2, "U", false)?;
         crate::glog!(g, "  {} activates Azorius Guildmage: counters {}", pname(g, q), it.name);
-        if ability_window(g, q, Some(gm), "counter target activated ability", Some(it.imp), None)?
+        let worth = crate::engine::stack::value_seen_by(g, q, &it);
+        if ability_window(g, q, Some(gm), "counter target activated ability", Some(worth), None)?
             && g.stack.iter().any(|x| x.id == item)
         {
             countered_by(g, q, item, it.controller, g.perm(gm).cd);
@@ -1751,7 +1752,7 @@ fn controller_of(g: &Game, m: PermId) -> PlayerId {
 fn chain(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
     let ctrl = controller_of(g, t);
-    let mv = g.perm(t).cd.map(|c| g.db.get(c).cmc);
+    let mv = g.perm(t).cd.map(|_| crate::engine::values::mv_of(g, t));
     apply_removal(g, Some(p), t, "bounce", None)?;
     // an AI that bounced its own permanent on its own turn is re-casting it: the copy may re-cast another
     let recast = if ctrl == p && g.active == Some(p) { mv } else { None };
@@ -2936,7 +2937,8 @@ fn symbiote(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
         g.is_creature(m)
             && m != src
             && has_type(g, m, "elf")
-            && g.perm(m).cd.is_some_and(|c| g.db.get(c).cmc <= 2 && !g.db.get(c).tag(Tag::Dork))
+            && crate::engine::values::mv_of(g, m) <= 2
+            && g.perm(m).cd.is_some_and(|c| !g.db.get(c).tag(Tag::Dork))
     });
     let Some(elf) = cheap else { return vec![] };
     let Some((d, amt)) = best_dork(g, p) else { return vec![] };
@@ -3091,7 +3093,11 @@ fn protege(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         leave(g, src)?;
         let cd = g.perm(src).cd.unwrap();
         remove_card(&mut g.player_mut(o).gy, cd);
-        crate::engine::zones::enter_copy_of(g, o, t, None)?;
+        // the copy is the card itself: it goes to the graveyard when the permanent leaves
+        if let Some(m) = crate::engine::zones::enter_copy_of(g, o, t, None)? {
+            let x = g.perm_mut(m);
+            (x.phys, x.token) = (Some(cd), false);
+        }
     }
     Ok(())
 }
@@ -3310,15 +3316,8 @@ fn sabertooth_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     }
     pay(g, p, 1, "G", false)?;
     let label = format!("return {} to hand", g.perm(m).name);
-    let mut m = m;
-    if !ability_window(
-        g,
-        p,
-        Some(src),
-        &label,
-        None,
-        crate::engine::stack::aim(&mut m, move |g: &Game, n| crate::engine::stack::rule::yours(p)(g, n) && n != src),
-    )? {
+    // ("you may return another creature you control": not a target, so nothing changes it on the stack)
+    if !ability_window(g, p, Some(src), &label, None, None)? {
         return Ok(true);
     }
     if on(g, p, m) {

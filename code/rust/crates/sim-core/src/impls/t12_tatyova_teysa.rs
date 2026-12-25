@@ -133,7 +133,10 @@ fn footsteps_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
     if post != Some(false) || g.active != Some(p) || !pl.hand.contains(&c) || pl.adv_done.contains(&c) {
         return Ok(vec![]);
     }
-    if !can_pay_spell(g, p, c, 2, "G", false) || can_pay_spell(g, p, c, 6, "G", false) {
+    if !crate::impls::common::adventure_allowed(g, p, c)
+        || !can_pay_spell(g, p, c, 2, "G", false)
+        || can_pay_spell(g, p, c, 6, "G", false)
+    {
         return Ok(vec![]);
     }
     let basic = pl.library.iter().any(|&x| g.db.get(x).basic && g.db.get(x).land);
@@ -150,7 +153,7 @@ fn footsteps_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
 
 /// Search your library for a basic land card, put it onto the battlefield, then shuffle. The card goes on an
 /// adventure (here: back to the hand, castable as the Giant; taken, it stays exiled); countered, where the counter sends it.
-fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 2, "G", false) || !pay_spell(g, p, c, 2, "G", false)? {
         return Ok(false);
@@ -160,7 +163,8 @@ fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts Fertile Footsteps (the adventure of Beanstalk Giant)", pname(g, p));
-    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 1.5, vec![])? else {
+    let ctx = Ctx { adventure: true, ..Ctx::default() };
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", ctx, 1.5, vec![])? else {
         return Ok(true);
     };
     land_ramp(g, who, 1, false)?;

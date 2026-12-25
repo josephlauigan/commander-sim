@@ -51,7 +51,7 @@ fn mv_fodder(g: &Game, actor: PlayerId, m: PermId) -> Vec<PermId> {
         .copied()
         .filter(|&x| {
             let p = g.perm(x);
-            x != m && p.on_bf && !p.phased && !no_sac(g, x) && p.cd.map_or(0, |c| g.db.get(c).cmc) >= 1
+            x != m && p.on_bf && !p.phased && !no_sac(g, x) && crate::engine::values::mv_of(g, x) >= 1
         })
         .collect()
 }

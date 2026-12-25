@@ -904,7 +904,7 @@ fn witherbloom_victim(g: &Game, p: PlayerId) -> Option<PermId> {
                 && !y.is_cmd
                 && !untargetable(g, x)
                 && !y.cd.is_some_and(|c| g.db.get(c).land)
-                && y.cd.is_none_or(|c| g.db.get(c).cmc <= 2)
+                && crate::engine::values::mv_of(g, x) <= 2
         })
         .collect();
     max_by(&vs, |x| pval(g, x))
@@ -963,7 +963,7 @@ fn witherbloom_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state:
             }
         }
         (2, _) => crate::engine::life::gain(g, p, 5)?,
-        (3, Some(t)) if g.perm(t).on_bf && g.perm(t).cd.is_none_or(|c| g.db.get(c).cmc <= 2) => {
+        (3, Some(t)) if g.perm(t).on_bf && crate::engine::values::mv_of(g, t) <= 2 => {
             apply_removal(g, Some(p), t, "destroy", Some(c))?;
         }
         _ => {}

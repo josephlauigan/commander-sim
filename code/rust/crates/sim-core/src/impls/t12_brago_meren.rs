@@ -67,7 +67,7 @@ use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
 use crate::impls::common::{AURA, AuraSpec, aura};
-use crate::impls::t2::{blink, blink_value, etb_again_value};
+use crate::impls::t2::{blink_value, etb_again_value};
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Step, Val};
 use crate::sym::Sym;
 
@@ -548,7 +548,7 @@ fn flicker_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym
     together(g, |g| {
         for m in ms {
             if live(g, m) {
-                blink(g, p, m)?;
+                crate::impls::t2::blink_to(g, p, m, true)?; // "under your control"
             }
         }
         Ok(())

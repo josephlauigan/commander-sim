@@ -273,8 +273,16 @@ pub(super) fn cast_blocked(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> 
     if d.has_dsl() && !cast::additional_cost(g, p, c, true).unwrap_or(false) {
         return Some(format!("You can't pay {name}'s additional cost."));
     }
+    // (a modal spell needs one mode it can be cast in)
+    let modes = crate::dsl::open_modes(g, p, c);
+    if modes.as_ref().is_some_and(|m| m.is_empty()) {
+        return Some(format!("{name} has no legal target right now."));
+    }
     let tg = spell_targets(g, p, c);
+    let commands = [crate::impls::t6_redirects::KOZILEK, crate::impls::t6_redirects::CONFLUENCE];
     if let Some(t) = &tg
+        && modes.is_none()
+        && !commands.contains(&name.as_str())
         && t.is_empty()
         && !d.tag(Tag::Wipe)
     {
@@ -321,6 +329,11 @@ fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
         "blue" => colors_of(g, m).has('U'),
         "c1" => cr && (engine::values::epow(g, m) <= 1 || etgh(g, m) <= 1), // Warping Wail
         "ac" => cr || a,
+        // Crushing Canopy, Glorious Decay, Carnivorous Canopy: "creature with flying" or an artifact, enchantment
+        "fe" | "fa" | "fae" => {
+            let flies = cr && (g.perm(m).fly || crate::dsl::has_kw(g, m, "flying"));
+            flies || (kind != "fe" && a) || (kind != "fa" && e)
+        }
         _ => cr, // 'c' and anything unknown
     }
 }
@@ -328,10 +341,15 @@ fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
 /// What spell c may target, by the rules (not by what the AI would pick): a list of permanents and players, or None
 /// if c doesn't target. Your own permanents count too; hexproof, shroud and protection are respected.
 pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
+    // (a spell card code carries out, whose tags don't say what it targets)
+    if let Some(t) = crate::impls::aimed::candidates(g, p, c) {
+        return Some(t);
+    }
     let d = g.db.get(c);
     let t = &d.tags;
+    let slot = crate::dsl::spell_slot(g, c, None);
     if !t.has(Tag::Rem) {
-        return None;
+        return slot.map(|s| crate::dsl::slot_targets(g, p, &s, None, Some(c)));
     }
     if &*d.name == "Prayer of Binding" {
         return None; // the enchantment is cast with no target: its enters trigger asks for the permanent (and it may take none)
@@ -343,13 +361,18 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
         let lands = engine::removal::reached_lands(g, q.id, tgt, t.has(Tag::Alsoart));
         for m in q.perms.iter().copied().chain(lands) {
             let x = g.perm(m);
-            if x.phased || !tgt_ok(g, tgt, m) {
+            // (Abrade, Suplex: "or destroy target artifact")
+            if x.phased || !(tgt_ok(g, tgt, m) || t.has(Tag::Alsoart) && ty_has(g, m, Types::ARTIFACT)) {
                 continue;
             }
             if t.has(Tag::Alsoart) && !g.is_creature(m) && !ty_has(g, m, Types::ARTIFACT) {
                 continue;
             }
             if !engine::values::may_target(g, p, pips, m) {
+                continue;
+            }
+            // "nonland, nontoken permanent you don't control" (Skyclave Apparition)
+            if &*d.name == "Skyclave Apparition" && (x.token || q.id == p) {
                 continue;
             }
             if t.has(Tag::Nonblack) && colors_of(g, m).has('B') {
@@ -361,19 +384,20 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
             if t.has(Tag::Verdict) && !g.in_combat.contains(&m) {
                 continue; // Divine Verdict
             }
-            let mcd = x.cd.map(|c| g.db.get(c));
-            if t.has(Tag::Mv4) && mcd.is_some_and(|m| m.cmc > 4) {
+            if t.has(Tag::Mv4) && crate::engine::values::mv_of(g, m) > 4 {
                 continue;
             }
             if t.has(Tag::Newonly) && !engine::removal::entered_since_last_turn(g, p, m) {
                 continue;
             }
             if &*d.name == "Fatal Push"
-                && let Some(mc) = mcd
-                && mc.cmc > 2
-                && (mc.cmc > 4 || !crate::cardcode::revolt(g, p))
+                && crate::engine::values::mv_of(g, m) > 2
+                && (crate::engine::values::mv_of(g, m) > 4 || !crate::cardcode::revolt(g, p))
             {
                 continue;
+            }
+            if slot.as_ref().is_some_and(|s| !crate::dsl::slot_takes(g, p, s, m, None, Some(c))) {
+                continue; // the words of the card ("mana value 4 or greater")
             }
             out.push(Target::Perm(m));
         }
@@ -396,11 +420,9 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
 pub fn target_extra_cost(g: &Game, _p: PlayerId, c: CardId, x: Target) -> (u32, String) {
     let (mut gn, mut pips) = (0, String::new());
     if let Target::Perm(m) = x {
-        let xm = g.perm(m);
-        if let Some(cd) = xm.cd {
-            let md = g.db.get(cd);
+        if g.perm(m).cd.is_some() {
             // Ward is paid separately at its trigger, never as part of the spell cost.
-            if nm(g, c) == "Bloodchief's Thirst" && md.cmc > 2 {
+            if nm(g, c) == "Bloodchief's Thirst" && crate::engine::values::mv_of(g, m) > 2 {
                 gn += 2;
                 pips.push('B'); // kicked: {2}{B} more, any mana value
             }

@@ -103,6 +103,13 @@ fn plan_for(g: &Game, p: PlayerId, i: usize, extra: u32) -> Option<(CardId, Opti
     }
 }
 
+/// may the copy `c` still be cast at `t`
+fn still_takes(g: &Game, p: PlayerId, c: CardId, t: PermId) -> bool {
+    let d = g.db.get(c);
+    let (Some(kind), Some(tgt)) = (d.tags.str(Tag::Rem), d.tags.str(Tag::Tgt)) else { return false };
+    legal_targets(g, p, kind, tgt, false, Some(c)).contains(&t)
+}
+
 /// {T}: choose a name, create the copy, cast it (paying its costs). False if it can't be done now (Garth stays untapped).
 fn garth_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (i, extra) = unpack(arg);
@@ -114,11 +121,18 @@ fn garth_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let mask = g.perm(src).data.int(DataKey::Garth) | (1 << i);
     g.perm_mut(src).data.set(DataKey::Garth, Val::Int(mask));
     crate::glog!(g, "  {} chooses {}: a copy of it", g.perm(src).name, NAMES[i]);
-    let mut copied = target; // (what the copy targets, not the ability)
-    let aim = copied.as_mut().and_then(|t| crate::engine::stack::aim(t, crate::engine::stack::rule::untargeted));
-    if !ability_window(g, p, Some(src), &format!("create a copy of {}", NAMES[i]), None, aim)? {
+    // (the ability targets nothing: the target is the copy's, taken as the copy is cast)
+    if !ability_window(g, p, Some(src), &format!("create a copy of {}", NAMES[i]), None, None)? {
         return Ok(true); // countered: no copy
     }
+    // (a target lost while the ability waited: the copy, made now, takes one that is legal now)
+    let target = match target {
+        Some(t) if !still_takes(g, p, c, t) => match best_target(g, p, c) {
+            Some((now, _)) => Some(now),
+            None => return Ok(true), // nothing it may target: the copy is not cast
+        },
+        t => t,
+    };
     cast_copy(g, p, c, target, x)?;
     Ok(true)
 }

@@ -284,7 +284,7 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(f) = cards::pick_perm(g, p, "choose", prompt, &fodder, Some("cancel"))? else {
         return Ok(None); // nothing has been paid yet
     };
-    let mv = g.perm(f).cd.map_or(0, |c| g.db.get(c).cmc); // its last known mana value (CR 608.2h)
+    let mv = crate::engine::values::mv_of(g, f); // its last known mana value (CR 608.2h)
     if engine::mana::pay_phyrexian(g, p, cost, "G", "G", "Birthing Pod")?.is_none() {
         return Ok(None); // cancelled, or the mana is not there: nothing is paid, the creature stays
     }
@@ -995,19 +995,17 @@ fn skite_targets(g: &Game, m: PermId) -> Vec<(u32, super::redirect::Old)> {
     for it in g.stack.iter().rev().filter(|it| !it.countered) {
         if it.kind == crate::state::StackKind::Ability {
             // an activated or loyalty ability: its own restriction says whether Spellskite could be its target
-            if let Some(t) = it.ctx.target
+            if let Some(old) = it.ctx.target.map(Old::Perm).or(it.ctx.face.map(Old::Player))
                 && stack::ability_may_retarget(g, it, m)
             {
-                out.push((it.id, Old::Perm(t)));
+                out.push((it.id, old));
             }
             continue;
         }
-        let colors = it.card.map_or_else(Default::default, |c| g.db.get(c).colors);
-        let olds = super::redirect::old_targets(&it.ctx);
-        if olds.contains(&Old::Perm(m)) || !crate::engine::values::may_target(g, it.controller, colors, m) {
-            continue;
-        }
-        out.extend(olds.into_iter().filter(|o| matches!(o, Old::Perm(_) | Old::Player(_))).map(|o| (it.id, o)));
+        // a spell: may this target be changed to Spellskite by the spell's own words (CR 115.7a)
+        let olds = super::redirect::old_targets(&it.ctx).into_iter();
+        let olds = olds.filter(|o| matches!(o, Old::Perm(_) | Old::Player(_)));
+        out.extend(olds.filter(|&o| super::redirect::may_change_to(g, it.id, o, m)).map(|o| (it.id, o)));
     }
     out
 }

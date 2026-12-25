@@ -1122,7 +1122,7 @@ fn annotation_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sy
 /// 3 life. (The mana value limit is in `legal_targets`.)
 fn lay_down_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| live(g, t) && g.is_creature(t)) else { return Ok(intern("gy")) };
-    let mv = g.perm(t).cd.map_or(0, |cd| g.db.get(cd).cmc);
+    let mv = crate::engine::values::mv_of(g, t);
     if mv > plains(g, p) {
         return Ok(intern("gy"));
     }
@@ -1155,7 +1155,8 @@ fn repel_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             v.extend(repel_targets(g, p).into_iter().filter(|&m| m != t).take(1));
             v
         }
-        _ => repel_targets(g, p),
+        Some(_) => vec![],
+        None => repel_targets(g, p),
     };
     for m in tg {
         if live(g, m) && !untargetable(g, m) && crate::engine::ward::pay_ward(g, p, m)? {

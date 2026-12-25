@@ -227,7 +227,7 @@ fn stack_index(g: &Game, id: u32) -> Option<usize> {
 pub fn misdirect(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     let Some(i) = stack_index(g, id) else { return Ok(false) };
     let it = g.stack[i].clone();
-    if it.kind != StackKind::Spell || !crate::human::redirect::single_target(&it) {
+    if it.kind != StackKind::Spell || !crate::human::redirect::single_target(g, &it) {
         return Ok(false); // no target, or several
     }
     let caster = it.controller;
@@ -762,7 +762,10 @@ fn maw_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// non-mana abilities this turn; draw a card
 fn abeyance_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let target = ctx.face.filter(|f| opps.contains(f)).or_else(|| max_by(&opps, |o| g.player(o).hand.len() as f64));
+    let target = match ctx.face {
+        Some(f) => Some(f).filter(|&f| g.player(f).alive), // "target player": whoever it names
+        None => max_by(&opps, |o| g.player(o).hand.len() as f64),
+    };
     if let Some(t) = target {
         crate::engine::cast::lock_this_turn(g, t, crate::state::LockKind::InstSorcAbilities);
         crate::glog!(g, "    {} can't cast instants or sorceries this turn (Abeyance)", pname(g, t));
@@ -892,7 +895,9 @@ pub(crate) fn would_redirect(g: &Game, q: PlayerId, id: u32) -> bool {
     let Some(i) = stack_index(g, id) else { return false };
     let it = &g.stack[i];
     let Some(t) = it.ctx.target else { return false };
-    crate::human::redirect::single_target(it) && g.perm(t).owner == q && !other_permanent_targets(g, it, t).is_empty()
+    crate::human::redirect::single_target(g, it)
+        && g.perm(t).owner == q
+        && !other_permanent_targets(g, it, t).is_empty()
 }
 
 // ================================================================== registration
@@ -965,7 +970,7 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     let sac = if can_pay_spell(g, q, c, all, &all_pips, false) {
         None
     } else {
-        match louisoix_fodder(g, q, c, it.imp) {
+        match louisoix_fodder(g, q, c, crate::engine::stack::value_seen_by(g, q, &it)) {
             Some(m) => Some(m),
             None => return Ok(false),
         }

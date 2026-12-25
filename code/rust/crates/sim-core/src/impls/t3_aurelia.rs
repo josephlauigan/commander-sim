@@ -189,21 +189,52 @@ fn is_ench(g: &Game, m: PermId) -> bool {
     ptypes(g, m).has(Types::ENCHANTMENT)
 }
 
-/// Wear ({1}{R}): destroy target artifact; Tear ({W}): destroy target enchantment; fuse: both. The AI casts it as
-/// removal at the best opposing artifact or enchantment (tags `rem=destroy tgt=ae`, paying Wear's {1}{R}); as it
-/// resolves, it fuses when the other half has a target worth it and {W} is open (the fused {1}{R}{W} in all). Left
-/// out: Tear alone costs {1}{R} here, not {W}.
-fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let Some(t) = ctx.target.filter(|&t| live(g, t) && (is_art(g, t) || is_ench(g, t))) else { return Ok("gy") };
+pub(crate) const WEAR_TEAR: &str = "Wear // Tear";
+
+/// Wear // Tear fused: the second half's target, chosen as it is cast (CR 601.2c, 702.102). Its {W} is paid as it
+/// resolves. A person says whether to fuse; the AI does when the other half has a target worth it
+pub(crate) fn fuse_second(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+    let Some(t) = ctx.target.filter(|_| ctx.perms.is_empty()) else { return Ok(()) };
     let first_art = is_art(g, t);
-    apply_removal(g, Some(p), t, "destroy", Some(c))?;
-    let other: Vec<PermId> = g
-        .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| live(g, m) && m != t && !untargetable(g, m) && !indestructible(g, m))
+    let cols = g.db.get(c).colors;
+    let cands: Vec<PermId> = g
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| live(g, m) && m != t && crate::engine::values::may_target(g, p, cols, m))
         .filter(|&m| if first_art { is_ench(g, m) } else { is_art(g, m) })
         .collect();
-    if let Some(b) = max_by(&other, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
+    // (the spell's own cost is paid by now)
+    if cands.is_empty() || !can_pay_spell(g, p, c, 0, "W", false) {
+        return Ok(());
+    }
+    let second = if crate::human::is_human(g, p) {
+        let prompt = "Wear // Tear: fuse it (+{W})? Destroy which with the other half?";
+        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, Some("don't fuse"))?
+    } else {
+        let theirs: Vec<PermId> =
+            cands.into_iter().filter(|&m| g.perm(m).owner != p && !indestructible(g, m)).collect();
+        max_by(&theirs, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
+    };
+    ctx.perms.extend(second);
+    Ok(())
+}
+
+/// Wear ({1}{R}): destroy target artifact; Tear ({W}): destroy target enchantment; fuse: both. The AI casts it as
+/// removal at the best opposing artifact or enchantment (tags `rem=destroy tgt=ae`, paying Wear's {1}{R}). Left out:
+/// Tear alone costs {1}{R} here, not {W}.
+fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let Some(t) = ctx.target else { return Ok("gy") };
+    let first_art = is_art(g, t);
+    let cols = g.db.get(c).colors;
+    let legal = |g: &Game, m: PermId| live(g, m) && crate::engine::values::may_target(g, p, cols, m);
+    if legal(g, t) && (is_art(g, t) || is_ench(g, t)) {
+        apply_removal(g, Some(p), t, "destroy", Some(c))?;
+    }
+    if let Some(&b) = ctx.perms.first()
+        && legal(g, b)
+        && if first_art { is_ench(g, b) } else { is_art(g, b) }
         && can_pay_spell(g, p, c, 0, "W", false)
     {
         pay_spell(g, p, c, 0, "W", false)?;

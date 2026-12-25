@@ -60,7 +60,7 @@ fn all_perms(g: &Game) -> Vec<(PlayerId, PermId)> {
 }
 
 fn mv(g: &Game, m: PermId) -> i32 {
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc as i32)
+    crate::engine::values::mv_of(g, m) as i32
 }
 
 /// what losing m is worth: its value to removal, with a floor (a mana rock or a token still counts for something)

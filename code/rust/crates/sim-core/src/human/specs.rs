@@ -85,6 +85,8 @@ const BLOOD: &[(&str, &str)] = &[("destroy all creatures", "creatures"), ("destr
 /// The asks for a card, if the person's cast flow needs any.
 pub fn spec(name: &str) -> Option<&'static [Ask]> {
     Some(match name {
+        "Kor Sanctifiers" => &[Ask::Kick("W")],
+        "Ray of Command" => &[Ask::Target(Tk::OppCreature)],
         "Lethal Throwdown" => &[Ask::Target(Tk::CreatureOrPw), Ask::SacModified],
         "Presumed Dead" | "Dark Endurance" => &[Ask::Target(Tk::Creature)],
         "Stargaze" => &[Ask::X],

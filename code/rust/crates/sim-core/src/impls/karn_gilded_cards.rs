@@ -1696,7 +1696,7 @@ pub fn copy_value(g: &Game, p: PlayerId, _src: PermId, m: PermId, at_eot: bool) 
                 Some(t) => {
                     // Skyclave Apparition: its owner gets an X/X Illusion when the copy is sacrificed
                     let illusion = if &*d.name == "Skyclave Apparition" {
-                        let cmc = g.perm(t).cd.map_or(0, |c| g.db.get(c).cmc);
+                        let cmc = crate::engine::values::mv_of(g, t);
                         0.5 + 0.25 * cmc as f64
                     } else {
                         0.0

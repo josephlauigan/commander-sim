@@ -250,6 +250,15 @@ const PERSON_BLINK_DEPTH: u32 = 10;
 /// t2.blink: exile m and return it under its owner's control (ETBs again, untapped, summoning sick); the permanent
 /// it came back as, None if it didn't (a token, or a blink chain at its depth limit: those are combos, not loops here)
 pub fn blink(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<PermId>> {
+    blink_to(g, p, m, false)
+}
+
+/// the cards whose text returns what they exile under YOUR control: a stolen permanent stays with the thief
+pub const RETURNS_YOURS: [&str; 5] =
+    ["Cloudshift", "Conjurer's Closet", "Deadeye Navigator", "Ghostly Flicker", "Restoration Angel"];
+
+/// `blink` by a card of p's: back under p's control when it says "under your control" (`yours`), else its owner's
+pub fn blink_to(g: &mut Game, p: PlayerId, m: PermId, yours: bool) -> Res<Option<PermId>> {
     let x = g.perm(m);
     if x.token || x.cd.is_none() || !x.on_bf {
         return Ok(None);
@@ -260,7 +269,7 @@ pub fn blink(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<PermId>> {
         return Ok(None);
     }
     g.blink_depth += 1;
-    let r = blink_inner(g, p, m);
+    let r = blink_inner(g, p, m, yours);
     g.blink_depth -= 1;
     r.map(Some)
 }
@@ -268,15 +277,17 @@ pub fn blink(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<PermId>> {
 /// t2._blink: the card goes out of the battlefield and comes back as a new object. A land is listed apart from the
 /// permanents (`remove_land` takes it out); what comes back is decided by the card: a land card enters as a land
 /// (`land_enters`), any other as a permanent, so a double-faced land card (Witch-Blessed Meadow) returns front face up.
-fn blink_inner(g: &mut Game, _p: PlayerId, m: PermId) -> Res<PermId> {
+fn blink_inner(g: &mut Game, p: PlayerId, m: PermId, yours: bool) -> Res<PermId> {
     let (cd, orig, cmd) = (g.perm(m).cd.unwrap(), g.perm(m).orig, g.perm(m).is_cmd);
+    let under = if yours { p } else { orig };
     super::yoshimaru_p7::leave_battlefield(g, m)?;
     crate::impls::bulk_white::note_exile(g, m); // Ennis: a card was put into exile (a token is skipped)
     let n = if g.db.get(cd).land {
-        super::yoshimaru_p7::land_enters(g, orig, cd)?
+        super::yoshimaru_p7::land_enters(g, under, cd)?
     } else {
-        enter(g, orig, cd, Enter { orig: Some(orig), ..Enter::default() })?
+        enter(g, under, cd, Enter { orig: Some(orig), ..Enter::default() })?
     };
+    g.perm_mut(n).orig = orig;
     g.perm_mut(n).is_cmd = cmd;
     // (a land has no entry number, so no leaves-the-battlefield listener hears a blinked land: they are all about
     // creatures)
@@ -292,6 +303,16 @@ pub fn blink_value(g: &Game, p: PlayerId, m: PermId) -> i32 {
         return 0;
     }
     etb_again_value(g, p, m)
+}
+
+/// `blink_value` for a blink "under your control": another player's permanent comes back p's own to keep, so one
+/// borrowed until end of turn is worth its whole value too
+pub fn blink_value_yours(g: &Game, p: PlayerId, m: PermId) -> i32 {
+    if g.perm(m).orig == p {
+        return blink_value(g, p, m);
+    }
+    let kept = if g.player(p).borrowed.contains(&m) { pval(g, m).round() as i32 } else { 0 };
+    etb_again_value(g, p, m) + kept
 }
 
 /// what m entering again is worth (a copy of it enters; a copy of its enters trigger)
@@ -329,6 +350,14 @@ pub fn flicker_worth(g: &Game, p: PlayerId, m: PermId) -> f64 {
     blink_value(g, p, m) as f64
 }
 
+/// `flicker_worth` for the card `by`
+pub fn flicker_worth_by(g: &Game, p: PlayerId, m: PermId, by: &str) -> f64 {
+    if g.perm(m).orig != p && RETURNS_YOURS.contains(&by) {
+        return blink_value_yours(g, p, m) as f64;
+    }
+    flicker_worth(g, p, m)
+}
+
 /// the person picks what to flicker from `cands` (or nothing) and it is blinked (a token is exiled for good)
 pub(crate) fn flicker_choice(g: &mut Game, src: PermId, p: PlayerId, mut cands: Vec<PermId>) -> Res {
     cands.retain(|&m| on(g, p, m));
@@ -353,6 +382,7 @@ pub fn end_step_flicker(g: &mut Game, src: PermId, p: PlayerId, other: bool, roc
         return Ok(());
     }
     let sname = cname(g, src).to_string();
+    let yours = RETURNS_YOURS.contains(&sname.as_str());
     let human = crate::human::is_human(g, p);
     // every legal target (the Circle's also an artifact)
     let all = |g: &Game| -> Vec<PermId> {
@@ -371,7 +401,7 @@ pub fn end_step_flicker(g: &mut Game, src: PermId, p: PlayerId, other: bool, roc
     // the AI's: a creature worth blinking, else (the Circle) a tapped mana rock
     let worth = |g: &Game| -> Vec<PermId> {
         let creatures: Vec<PermId> =
-            all(g).into_iter().filter(|&m| g.is_creature(m) && flicker_worth(g, p, m) > 0.0).collect();
+            all(g).into_iter().filter(|&m| g.is_creature(m) && flicker_worth_by(g, p, m, &sname) > 0.0).collect();
         if !creatures.is_empty() || !rocks {
             return creatures;
         }
@@ -395,7 +425,7 @@ pub fn end_step_flicker(g: &mut Game, src: PermId, p: PlayerId, other: bool, roc
     let slot = Slot::one(&label, &cands, &legal);
     let ai = |g: &Game| {
         let cs = worth(g);
-        let best = max_by(&cs, |m| if g.is_creature(m) { flicker_worth(g, p, m) } else { pval(g, m) });
+        let best = max_by(&cs, |m| if g.is_creature(m) { flicker_worth_by(g, p, m, &sname) } else { pval(g, m) });
         Some(best.map_or_else(TrigChoice::none, |m| TrigChoice::of(Tgt::Perm(m))))
     };
     let mut what = "blink a creature";
@@ -412,11 +442,11 @@ pub fn end_step_flicker(g: &mut Game, src: PermId, p: PlayerId, other: bool, roc
     let Some(ch) = may_target_window(g, p, Some(src), what, None, &spec, &ai, &may)? else { return Ok(()) };
     let Some(m) = ch.perm(0).filter(|&m| on(g, p, m)) else { return Ok(()) };
     if human {
-        return crate::human::cards::blink(g, p, m);
+        return crate::human::cards::blink_to(g, p, m, yours);
     }
     stat(g, p, &format!("flicker {sname}"));
     stat(g, p, &format!("flicker {sname} -> {}", g.perm(m).name));
-    blink(g, p, m)?;
+    blink_to(g, p, m, yours)?;
     Ok(())
 }
 
@@ -605,6 +635,11 @@ fn blink_option_spec(name: &str) -> (u32, &'static str, bool) {
     }
 }
 
+/// what the blink option of `name` finds in blinking m
+fn option_value(g: &Game, p: PlayerId, m: PermId, name: &str) -> i32 {
+    if RETURNS_YOURS.contains(&name) { blink_value_yours(g, p, m) } else { blink_value(g, p, m) }
+}
+
 /// t2._blink_option: pay to blink your best ETB creature (Deadeye Navigator; Eldrazi Displacer's is rules2's)
 fn blink_option(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let name = cname(g, src).to_string();
@@ -620,11 +655,11 @@ fn blink_option(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
         .perms
         .iter()
         .copied()
-        .filter(|&m| g.is_creature(m) && (m != src || !other) && blink_value(g, p, m) >= 3)
+        .filter(|&m| g.is_creature(m) && (m != src || !other) && option_value(g, p, m, &name) >= 3)
         .collect();
-    let Some(t) = max_by(&cands, |m| blink_value(g, p, m) as f64) else { return Ok(vec![]) };
+    let Some(t) = max_by(&cands, |m| option_value(g, p, m, &name) as f64) else { return Ok(vec![]) };
     let label = format!("{name}: blink {}", g.perm(t).name);
-    Ok(vec![ability(0.5 + 0.5 * blink_value(g, p, t) as f64, label, src, blink_option_go, t.0 as i64)])
+    Ok(vec![ability(0.5 + 0.5 * option_value(g, p, t, &name) as f64, label, src, blink_option_go, t.0 as i64)])
 }
 
 fn blink_option_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
@@ -645,7 +680,8 @@ fn blink_option_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool
         crate::engine::stack::aim(&mut t, move |g: &Game, n| crate::engine::stack::rule::yours(p)(g, n) && n != src),
     )? && on(g, p, t)
     {
-        blink(g, p, t)?;
+        let yours = RETURNS_YOURS.contains(&cname(g, src));
+        blink_to(g, p, t, yours)?;
     }
     Ok(true)
 }
@@ -1523,7 +1559,7 @@ fn pod(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
         if !pod_payable_without(g, p, cost, m) {
             continue; // the cost has to be payable when this creature is the one sacrificed (not also a Priest's fodder)
         }
-        let cmc = g.db.get(g.perm(m).cd.unwrap()).cmc;
+        let cmc = crate::engine::values::mv_of(g, m);
         let up: Vec<CardId> = lib
             .iter()
             .copied()
@@ -1865,14 +1901,17 @@ fn value_blink(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
         .iter()
         .copied()
         .filter(|&m| {
-            g.is_creature(m) && !g.perm(m).token && blink_value(g, p, m) >= 3 && !(resto && has_type(g, m, "angel"))
+            g.is_creature(m)
+                && !g.perm(m).token
+                && option_value(g, p, m, &name) >= 3
+                && !(resto && has_type(g, m, "angel"))
         })
         .collect();
-    let t = max_by(&cands, |m| blink_value(g, p, m) as f64);
+    let t = max_by(&cands, |m| option_value(g, p, m, &name) as f64);
     if t.is_none() && !resto {
         return Ok(vec![]);
     }
-    let v = t.map_or(0, |t| blink_value(g, p, t)) as f64 + if resto { 2.5 } else { 0.0 };
+    let v = t.map_or(0, |t| option_value(g, p, t, &name)) as f64 + if resto { 2.5 } else { 0.0 };
     if v < 3.0 {
         return Ok(vec![]);
     }
@@ -1952,7 +1991,7 @@ fn resto_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             .perms
             .iter()
             .filter(|&&x| ok(g, x))
-            .map(|&x| flicker_worth(g, o, x))
+            .map(|&x| flicker_worth_by(g, o, x, "Restoration Angel"))
             .fold(None, |a: Option<f64>, v| Some(a.map_or(v, |a| if v > a { v } else { a })))
             .unwrap_or(0.0);
         if best < 3.0 {
@@ -1968,7 +2007,8 @@ fn resto_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let meant = g.resto_target;
     let ai = |g: &Game| {
         let mine: Vec<PermId> = g.player(o).perms.iter().copied().filter(|&x| ok(g, x)).collect();
-        let best = max_by(&mine, |x| flicker_worth(g, o, x)).filter(|&b| flicker_worth(g, o, b) >= 3.0);
+        let best = max_by(&mine, |x| flicker_worth_by(g, o, x, "Restoration Angel"))
+            .filter(|&b| flicker_worth_by(g, o, b, "Restoration Angel") >= 3.0);
         Some(
             meant.filter(|t| mine.contains(t)).or(best).map_or_else(TrigChoice::none, |t| TrigChoice::of(Tgt::Perm(t))),
         )
@@ -1987,7 +2027,7 @@ fn resto_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             exiled_from_bf(g, t, None)?;
             crate::glog!(g, "    {} (a token) is exiled for good", g.perm(t).name);
         } else {
-            blink(g, o, t)?;
+            blink_to(g, o, t, true)?;
         }
     }
     Ok(())

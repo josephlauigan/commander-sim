@@ -8,6 +8,7 @@
 use crate::cards::CardDb;
 use crate::hooks::Registry;
 
+pub(crate) mod aimed;
 pub mod alela;
 pub mod aragorn; // --- aragorn (2026-11-06): Aragorn, the Uniter's four cast triggers
 pub mod arzakon; // --- arzakon (2026-11-23): Arzakon, once the `arzakon` deck's commander (the card is in the Ur-Dragon list now)

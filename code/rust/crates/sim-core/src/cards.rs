@@ -507,6 +507,22 @@ pub fn engine_made() -> Vec<RawCard> {
         b.derived = b.compute_derived();
         out.push(b);
     }
+    // the adventure halves (`impls::common::adventure_half`): the locks and the counterspells read them
+    for (name, types, generic, pips) in [
+        ("Petty Theft", "I", 1, "U"),
+        ("Fertile Footsteps", "S", 2, "G"),
+        ("Overture", "S", 4, "UU"),
+        ("Faith & Grief", "S", 3, "WW"),
+    ] {
+        let mut b = r.clone();
+        b.name = name.into();
+        b.types = types.into();
+        b.generic = generic;
+        b.pips = pips.into();
+        b.tags = indexmap::IndexMap::new();
+        b.derived = b.compute_derived();
+        out.push(b);
+    }
     out
 }
 

@@ -155,7 +155,7 @@ pub(crate) fn best_any_pick(g: &Game, p: PlayerId, n: i32) -> Option<Tgt> {
     }
 }
 
-fn hit_any(g: &mut Game, p: PlayerId, t: Tgt, n: i32) -> Res {
+pub(crate) fn hit_any(g: &mut Game, p: PlayerId, t: Tgt, n: i32) -> Res {
     match t {
         Tgt::Player(q) if g.player(q).alive => lose_life(g, q, n, Some(p), "triggers", None),
         Tgt::Perm(m) if g.perm(m).on_bf && !g.perm(m).phased && !untargetable(g, m) => {
@@ -1334,7 +1334,7 @@ fn vraska_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 }
 
 fn vraska_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    best_opp_nonland(g, p, |m| g.perm(m).cd.is_some_and(|c| g.db.get(c).cmc <= 3))
+    best_opp_nonland(g, p, |m| g.perm(m).cd.is_some() && crate::engine::values::mv_of(g, m) <= 3)
 }
 
 fn vraska_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {

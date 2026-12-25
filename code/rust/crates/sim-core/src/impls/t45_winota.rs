@@ -659,7 +659,7 @@ fn jailer_lock(g: &Game, src: Src, _caster: PlayerId, c: CardId, zone: Sym) -> b
 
 // ================================================================== Sundering Eruption // Volcanic Fissure
 /// the land Sundering Eruption destroys: the best opposing nonbasic, else a land of the most threatening opponent
-fn eruption_target(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
+pub(crate) fn eruption_target(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
     if let Some(x) = crate::impls::fixes::best_opp_land(g, p) {
         return Some(x);
     }
@@ -675,8 +675,12 @@ fn eruption_target(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
 
 /// Destroy target land. Its controller may search their library for a basic land card, put it onto the battlefield
 /// tapped, then shuffle. Creatures without flying can't block this turn.
-fn eruption_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some((q, l)) = eruption_target(g, p) {
+fn eruption_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let t = match ctx.target {
+        Some(l) => g.players.iter().find(|q| q.lands.contains(&l)).map(|q| (q.id, l)),
+        None => eruption_target(g, p),
+    };
+    if let Some((q, l)) = t {
         crate::impls::fixes::destroy_land(g, q, l)?;
         land_ramp(g, q, 1, true)?;
     }

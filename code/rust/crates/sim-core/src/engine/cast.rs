@@ -208,7 +208,7 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                 }
             }
             Choice::Sac(Fodder::Perm(m)) => {
-                g.sac_snapshot = Some((g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc), etgh(g, m)));
+                g.sac_snapshot = Some((crate::engine::values::mv_of(g, m), etgh(g, m)));
                 die(g, m, "sac")?;
             }
             Choice::Tap(m) => g.perm_mut(m).tapped = true,
@@ -420,7 +420,13 @@ fn lies_in<'a>(g: &Game, p: PlayerId, c: CardId, zone: &'a str) -> &'a str {
     match zone {
         "escape" | "mgy" => "gy",
         "madness" | "copy" => "exile",
-        "hand" if g.player(p).hand.contains(&c) && !crate::engine::values::hand_proper(g, p).contains(&c) => "exile",
+        // (a card on an adventure is in exile, though held with the hand: `adv_done`)
+        "hand"
+            if g.player(p).hand.contains(&c)
+                && (g.player(p).adv_done.contains(&c) || !crate::engine::values::hand_proper(g, p).contains(&c)) =>
+        {
+            "exile"
+        }
         _ => zone,
     }
 }
@@ -1058,6 +1064,9 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             return Ok(CastOutcome::NotCast);
         }
     }
+    if zone != "copy" {
+        announce(g, p, c, &mut ctx)?;
+    }
     let typed = right_kind(g, p, c, &ctx); // asked again as it resolves
     if zone != "gy" && zone != "copy" {
         crate::impls::snapcaster::forget(g, p, c); // a card cast from another zone is a new object: no flashback from a mark
@@ -1240,7 +1249,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         return Ok(CastOutcome::Countered);
     }
     // CR 608.2b: a spell whose targets are all gone or illegal does not resolve
-    if fizzles(g, rp, c, &ctx, typed) {
+    if fizzles(g, rp, c, &ctx, typed) || all_lost(g, rp, c, &ctx) {
         crate::glog!(g, "    {} fizzles (its target is gone or no longer legal)", g.db.get(c).name);
         to_gy_or_exile(g, rp, c, &ctx, zone, false);
         crate::engine::stack::flush_gy_shuffles(g)?;
@@ -1250,6 +1259,105 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     check_state(g)?;
     // (taken by a response, it resolved for someone else: not for p)
     Ok(if rp == p { CastOutcome::Resolved } else { CastOutcome::Countered })
+}
+
+/// CR 601.2c: a spell of the ability language with one target takes it as it is cast, however it is cast. One whose
+/// caster named it (or card code aimed) keeps that.
+fn announce(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+    // the AI kicks when the kicked trigger has something worth taking (a person is asked: `human::specs`)
+    if let Some(pips) = crate::engine::zones::kicked_only(g, c)
+        && ctx.kicks == 0
+        && !crate::human::is_human(g, p)
+        && crate::engine::removal::etb_removal_ai(g, p, c).is_some()
+        && crate::engine::mana::can_pay(g, p, 0, pips, false)
+        && crate::engine::mana::pay(g, p, 0, pips, false)?
+    {
+        ctx.kicks = 1;
+    }
+    // card code's second targets ("up to one other", fuse)
+    match &*g.db.get(c).name.clone() {
+        crate::impls::galadriel::RETURN_TO_DUST => crate::impls::galadriel::dust_second(g, p, c, ctx)?,
+        crate::impls::t3_aurelia::WEAR_TEAR => crate::impls::t3_aurelia::fuse_second(g, p, c, ctx)?,
+        _ => {}
+    }
+    // the two commands card code carries out: the AI's modes and targets (a person's are chosen in `human::modes`)
+    if ctx.modes.is_none() && ctx.counter.is_none() && !crate::human::is_human(g, p) {
+        crate::impls::t6_redirects::ai_command(g, p, c, ctx);
+    }
+    if ctx.modes.is_none() && ctx.mode.is_none() && ctx.counter.is_none() {
+        ctx.modes = crate::dsl::cast_modes(g, p, c, ctx)?;
+    }
+    let slots = crate::dsl::spell_slots(g, c, ctx.modes.as_deref());
+    if slots.len() > 1 {
+        if !ctx.announced && ctx.slots.is_empty() {
+            announce_each(g, p, c, &slots, ctx)?;
+        }
+        return Ok(());
+    }
+    if ctx.announced
+        || ctx.target.is_some()
+        || ctx.face.is_some()
+        || ctx.counter.is_some()
+        || !ctx.perms.is_empty()
+        || !ctx.faces.is_empty()
+        || !ctx.cards.is_empty()
+    {
+        return Ok(());
+    }
+    // a spell card code carries out: the AI's target (a person was asked: `legal::spell_targets`)
+    if !ctx.overload && !crate::human::is_human(g, p) {
+        let (target, face) = crate::impls::aimed::ai_pick(g, p, c, ctx.x);
+        if target.is_some() || face.is_some() {
+            (ctx.target, ctx.face, ctx.announced) = (target, face, true);
+            return Ok(());
+        }
+    }
+    let Some(slot) = crate::dsl::spell_slot(g, c, ctx.modes.as_deref()) else { return Ok(()) };
+    (ctx.target, ctx.face) = if crate::human::is_human(g, p) {
+        let name = g.db.get(c).name.to_string();
+        let t = crate::human::choices::slot_target(g, p, &slot, None, Some(c), &name, None)?;
+        t.unwrap_or_default()
+    } else {
+        crate::dsl::ai_slot_pick(g, p, &slot, ctx.x, None, Some(c))
+    };
+    ctx.announced = true;
+    Ok(())
+}
+
+/// several targets, each taken as the spell is cast (CR 601.2c): one the caster already named goes to the first that
+/// takes it; a person chooses the others, the AI picks them
+fn announce_each(g: &mut Game, p: PlayerId, c: CardId, slots: &[crate::dsl::Slot], ctx: &mut Ctx) -> Res {
+    let (mut pre, mut face) = (ctx.target, ctx.face);
+    let mut picks = vec![];
+    for s in slots {
+        let named = if pre.is_some_and(|m| crate::dsl::slot_takes(g, p, s, m, None, Some(c))) {
+            Some((pre.take(), None))
+        } else {
+            face.filter(|&q| crate::dsl::slot_takes_player(g, p, s, q, None, Some(c))).map(|_| (None, face.take()))
+        };
+        picks.push(match named {
+            Some(t) => t,
+            None if crate::human::is_human(g, p) => {
+                let name = g.db.get(c).name.to_string();
+                crate::human::choices::slot_target(g, p, s, None, Some(c), &name, None)?.unwrap_or_default()
+            }
+            None => crate::dsl::ai_slot_pick(g, p, s, ctx.x, None, Some(c)),
+        });
+    }
+    set_targets(ctx, picks);
+    Ok(())
+}
+
+/// record several targets on the cast: each in the list its kind is read from, and by slot
+pub(crate) fn set_targets(ctx: &mut Ctx, picks: Vec<(Option<PermId>, Option<PlayerId>)>) {
+    let perms: Vec<PermId> = picks.iter().filter_map(|x| x.0).collect();
+    let faces: Vec<PlayerId> = picks.iter().filter_map(|x| x.1).collect();
+    ctx.target = perms.first().copied();
+    ctx.face = faces.first().copied();
+    ctx.perms = perms.into_iter().skip(1).filter(|m| Some(*m) != ctx.target).collect();
+    ctx.faces = faces.into_iter().skip(1).filter(|q| Some(*q) != ctx.face).collect();
+    ctx.slots = picks;
+    ctx.announced = true;
 }
 
 /// is `t`, a permanent spell `c` was aimed at, still one `p` may target: on the battlefield, not phased out, and no
@@ -1282,12 +1390,33 @@ fn fizzles(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx, typed: bool) -> bool {
         return false;
     }
     let gone = |t: PermId| !still_targetable(g, p, c, t);
+    if !ctx.slots.is_empty() {
+        return false; // (players too: asked below, `all_lost`)
+    }
     if !ctx.perms.is_empty() {
         return ctx.perms.iter().all(|&t| gone(t));
     }
     ctx.target.is_some_and(|t| {
         crate::human::legal::spell_targets(g, p, c).is_some() && (gone(t) || typed && !right_kind(g, p, c, ctx))
     })
+}
+
+/// a spell with several targets all of which are illegal by now does nothing (CR 608.2b)
+fn all_lost(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
+    if ctx.slots.is_empty() || ctx.counter.is_some() {
+        return false;
+    }
+    let slots = crate::dsl::spell_slots(g, c, ctx.modes.as_deref());
+    let mut any = false;
+    for (s, &(m, q)) in slots.iter().zip(&ctx.slots) {
+        if m.is_some_and(|m| crate::dsl::slot_takes(g, p, s, m, None, Some(c)))
+            || q.is_some_and(|q| crate::dsl::slot_takes_player(g, p, s, q, None, Some(c)))
+        {
+            return false;
+        }
+        any |= m.is_some() || q.is_some();
+    }
+    any
 }
 
 /// Where a countered spell goes (cast from `zone` with `ctx`, countered by `by`, `p` its caster): its owner's graveyard, unless
@@ -1299,21 +1428,21 @@ pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: 
     if zone == "copy" {
         return Ok(()); // a copy of a spell just ceases to exist (CR 704.5e)
     }
+    // (a land card that is countered was cast as its other face, or its adventure: it goes where any card goes)
     let lt = by.map(|x| g.db.get(x));
-    let land = g.db.get(c).land;
     let o = gy_of(ctx, p); // its owner: a card cast from another player's deck goes back to their zones
     if g.player(o).is_commander(c) {
         // a countered commander that would go to the graveyard is put into it first (CR 903.9a), so its "put into a
         // graveyard from anywhere" trigger (Ulamog, the Infinite Gyre's) happens; to exile, hand or library (903.9b) it
         // goes to the command zone directly
-        let to_gy = countered_to_gy(g, zone, ctx, by, land);
+        let to_gy = countered_to_gy(g, zone, ctx, by);
         if to_gy {
             crate::engine::zones::gy_arrival(g, o, c, false);
         }
         g.player_mut(o).set_cmd_zone(c, true);
     } else if zone == "gy" || ctx.exile_after {
         g.player_mut(o).exile.push(c);
-    } else if lt.is_some_and(|x| x.tag(Tag::Lapse)) && !land {
+    } else if lt.is_some_and(|x| x.tag(Tag::Lapse)) {
         // Sudden Setback: its owner chooses the top or the bottom (bulk_blue.rs); Lapse of Certainty: the top
         let choose = lt.is_some_and(|x| &*x.name == "Sudden Setback");
         crate::impls::bulk_blue::spell_to_library(g, o, c, choose)?;
@@ -1325,11 +1454,11 @@ pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: 
     } else if let Some(q) = ctx.desert_to.filter(|&q| g.player(q).alive) {
         enter(g, q, c, Enter { orig: Some(o), ..Enter::default() })?; // Desertion
         crate::glog!(g, "    {} enters under {}'s control (Desertion)", g.db.get(c).name, g.player(q).name);
-    } else if lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon)) && !land {
+    } else if lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon)) {
         g.player_mut(o).exile.push(c); // Dissipate; Force of Negation ("exile it instead")
-    } else if !land && ctx.gy_exile {
+    } else if ctx.gy_exile {
         g.player_mut(o).exile.push(c); // --- gycast: "if that spell would be put into your graveyard, exile it instead"
-    } else if !land {
+    } else {
         put_in_gy(g, o, c); // (a Colossus is shuffled into the library; a Kozilek queues its shuffle trigger)
     }
     crate::engine::stack::flush_gy_shuffles(g)?; // what the graveyard arrival queued goes on the stack now
@@ -1380,17 +1509,16 @@ pub(crate) fn returns_to_hand(d: &crate::cards::CardDef) -> bool {
 /// cast from a graveyard or exiles itself (flashback), or the counter sends it elsewhere: exile (Dissipate, Force of
 /// Negation), the library (Lapse of Certainty), the hand (Remand, a bounced spell) or Desertion's controller. A land is
 /// never put there. The live path and the look-ahead (`stack::settle_stack`) share it.
-pub fn countered_to_gy(g: &Game, zone: &str, ctx: &Ctx, by: Option<CardId>, land: bool) -> bool {
+pub fn countered_to_gy(g: &Game, zone: &str, ctx: &Ctx, by: Option<CardId>) -> bool {
     let lt = by.map(|x| g.db.get(x));
     !(zone == "gy"
         || ctx.exile_after
-        || (lt.is_some_and(|x| x.tag(Tag::Lapse)) && !land)
+        || lt.is_some_and(|x| x.tag(Tag::Lapse))
         || lt.is_some_and(returns_to_hand)
         || g.bounced_spell
         || ctx.desert_to.is_some_and(|q| g.player(q).alive)
-        || (lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon)) && !land)
-        || ctx.gy_exile // --- gycast: exiled instead of reaching the graveyard
-        || land)
+        || lt.is_some_and(|x| x.tag(Tag::Ctrexile) || x.tag(Tag::Fon))
+        || ctx.gy_exile) // --- gycast: exiled instead of reaching the graveyard
 }
 
 /// spell c resolves; the abilities it triggers go on the stack once it has finished
@@ -1530,6 +1658,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
                 orig: ctx.owner,
                 rivaz_exile: ctx.rivaz_exile,
                 x: ctx.x,
+                kicked: ctx.kicks > 0,
                 finality: ctx.finality,
                 ..Enter::default()
             },
@@ -1863,6 +1992,26 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
     let old = ctx.target;
     ctx.target = None;
     ctx.face = None;
+    let slots = crate::dsl::spell_slots(g, c, ctx.modes.as_deref());
+    if slots.len() > 1 && !t.has(Tag::Rem) {
+        let was = std::mem::take(&mut ctx.slots);
+        let picks = slots.iter().enumerate().map(|(i, s)| {
+            let (m, q) = crate::dsl::ai_slot_pick(g, p, s, ctx.x, None, Some(c));
+            if m.is_some() || q.is_some() { (m, q) } else { was.get(i).copied().unwrap_or_default() }
+        });
+        let picks = picks.collect();
+        set_targets(&mut ctx, picks);
+        return ctx;
+    }
+    ctx.slots.clear();
+    if let Some(slot) = crate::dsl::spell_slot(g, c, ctx.modes.as_deref())
+        && !t.has(Tag::Rem)
+    {
+        // "you may choose new targets for the copy": the AI's pick, the original's when it has none
+        let (m, q) = crate::dsl::ai_slot_pick(g, p, &slot, ctx.x, None, Some(c));
+        (ctx.target, ctx.face) = if m.is_some() || q.is_some() { (m, q) } else { (old, None) };
+        ctx.announced = true;
+    }
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c) {
         // an Aura whose host is a target (Power Artifact): the copy keeps its target while it is legal, else one of p's own
         ctx.target = old
@@ -2010,8 +2159,9 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
         let aimed = ctx.counter.and_then(|t| g.stack.iter().find(|x| x.id == t));
         imp = aimed.map_or(6.0, |x| x.imp.max(6.0));
     }
+    let typed = right_kind(g, p, c, &ctx);
     let Some((who, ctx)) = copy_window_on_stack(g, p, c, ctx, imp, aff)? else { return Ok(()) };
-    resolve_copy(g, who, c, &ctx)
+    resolve_copy(g, who, c, &ctx, typed)
 }
 
 /// a copy of spell c that would do nothing: an X spell (X copies as 0), or a counterspell with no spell to aim at and
@@ -2022,12 +2172,17 @@ fn copy_does_nothing(g: &Game, c: CardId, ctx: &Ctx) -> bool {
     (t.has(Tag::Ctr) && ctx.counter.is_none() && !other_mode) || (t.has(Tag::Crackle) && ctx.x == 0)
 }
 
-/// a copy of an instant or sorcery resolves under p: a counterspell's at the spell it is aimed at
-fn resolve_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res {
+/// a copy of an instant or sorcery resolves under p: a counterspell's at the spell it is aimed at. One all of whose
+/// targets are gone or illegal does nothing, like the spell (CR 608.2b). `typed`: as `fizzles`
+fn resolve_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, typed: bool) -> Res {
     match ctx.counter.filter(|_| g.db.get(c).tags.has(Tag::Ctr)) {
         Some(t) => {
             crate::engine::stack::resolve_counter(g, p, c, t)?;
             check_state(g)
+        }
+        None if fizzles(g, p, c, ctx, typed) || all_lost(g, p, c, ctx) => {
+            crate::glog!(g, "    the copy of {} fizzles (its target is gone or no longer legal)", g.db.get(c).name);
+            Ok(())
         }
         None => resolve(g, p, c, ctx, "copy"),
     }
@@ -2040,6 +2195,7 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts a copy of {}", g.player(p).name, g.db.get(c).name);
+    let typed = right_kind(g, p, c, &ctx);
     let (imp, aff) = spell_imp(g, p, c, &ctx);
     // (a person at the table gets their round of priority on any copy, whatever the AI rates it; an AI answers it when
     // it would with nobody there)
@@ -2073,7 +2229,7 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     // taken, its card (a copy) still goes where its owner's would
     let owner = ctx.owner.unwrap_or(who);
     let (n_gy, n_ex) = (g.player(owner).gy.len(), g.player(owner).exile.len());
-    resolve_copy(g, who, c, &ctx)?;
+    resolve_copy(g, who, c, &ctx, typed)?;
     // the copy ceases to exist instead of going to a zone
     let pl = g.player_mut(owner);
     if let Some(i) = (n_gy..pl.gy.len()).rev().find(|&i| pl.gy[i] == c) {

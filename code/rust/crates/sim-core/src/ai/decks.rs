@@ -592,7 +592,7 @@ impl WipeRule {
                 }
                 match k {
                     "dmg13" => etgh(g, m) <= 13,
-                    "austere" => cd.is_some_and(|d| d.cmc >= 4),
+                    "austere" => cd.is_some() && crate::engine::values::mv_of(g, m) >= 4,
                     "nib" => self.biggest.is_some() && etgh(g, m) <= self.x,
                     _ => true,
                 }
@@ -603,15 +603,14 @@ impl WipeRule {
 
 /// Farewell's and Austere Command's modes: does the wipe hit m?
 fn mode_hit(g: &Game, modes: &[Sym], m: PermId) -> bool {
-    let cd = g.perm(m).cd.map(|c| g.db.get(c));
     let types = crate::engine::values::ptypes(g, m);
     let ty = |t: Types| types.has(t);
     let cre = g.is_creature(m);
     (modes.contains(&"art") && ty(Types::ARTIFACT))
         || (modes.contains(&"ench") && ty(Types::ENCHANTMENT))
         || (modes.contains(&"cre") && cre)
-        || (modes.contains(&"le3") && cre && cd.is_none_or(|d| d.cmc <= 3))
-        || (modes.contains(&"ge4") && cre && cd.is_some_and(|d| d.cmc >= 4))
+        || (modes.contains(&"le3") && cre && crate::engine::values::mv_of(g, m) <= 3)
+        || (modes.contains(&"ge4") && cre && crate::engine::values::mv_of(g, m) >= 4)
 }
 
 /// ais.wipe_loss: what q loses to caster's wipe of this kind, by the wipe's own rule: bounced cards count half (they
@@ -619,7 +618,7 @@ fn mode_hit(g: &Game, modes: &[Sym], m: PermId) -> bool {
 pub fn wipe_loss(g: &Game, q: PlayerId, kind: &str, caster: PlayerId) -> f64 {
     let rule = WipeRule::new(g, caster, kind);
     let mut loss = 0.0;
-    for &m in &g.player(q).perms {
+    for m in crate::engine::removal::in_reach(g, q, kind) {
         let x = g.perm(m);
         if x.phased || !rule.hits(g, m, q) {
             continue;
@@ -643,7 +642,7 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
         let modes = wipe_modes(g, p, kind);
         let (mut ol, mut ml) = (0.0, 0.0);
         for &q in &alive {
-            for &m in &g.player(q).perms {
+            for m in crate::engine::removal::in_reach(g, q, kind) {
                 if !g.perm(m).phased
                     && mode_hit(g, &modes, m)
                     && !(kind == "austere2" && crate::impls::marchesa::monument_shields(g, m))
@@ -661,7 +660,7 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
     if kind == "vandal" {
         let ol = g
             .opps(p)
-            .flat_map(|q| g.player(q).perms.iter().copied())
+            .flat_map(|q| crate::engine::removal::in_reach(g, q, kind))
             .filter(|&m| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
             .map(|m| pval(g, m))
             .sum();
@@ -703,7 +702,7 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
             {
                 continue;
             }
-            let cmc = pm.cd.map(|c| g.db.get(c).cmc);
+            let cmc = pm.cd.map(|_| crate::engine::values::mv_of(g, m));
             let hit = match kind {
                 "dmg13" => etgh(g, m) <= 13,
                 "austere" | "austere2" => cmc.is_some_and(|v| v >= 4),
@@ -753,7 +752,7 @@ pub fn wipe_modes(g: &Game, p: PlayerId, kind: &str) -> Vec<Sym> {
     };
     let ty =
         |m: PermId, t: Types| g.perm(m).cd.map_or(t == Types::CREATURE, |_| crate::engine::values::ptypes(g, m).has(t));
-    let cmc = |m: PermId| g.perm(m).cd.map(|c| g.db.get(c).cmc);
+    let cmc = |m: PermId| g.perm(m).cd.map(|_| crate::engine::values::mv_of(g, m));
     let mut opts: Vec<(Sym, f64)> =
         vec![("art", val(&|m| ty(m, Types::ARTIFACT))), ("ench", val(&|m| ty(m, Types::ENCHANTMENT)))];
     if kind == "farewell" {

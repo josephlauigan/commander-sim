@@ -345,7 +345,7 @@ fn karn_gc_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     };
     go(move |g| {
         let Some(t) = t.filter(|&t| on_table(g, t) && !g.is_creature(t)) else { return Ok(()) };
-        let mv = g.perm(t).cd.map_or(0, |c| g.db.get(c).cmc as i32);
+        let mv = crate::engine::values::mv_of(g, t) as i32;
         let x = g.perm_mut(t);
         let (pw, tg) = (x.pow, x.tgh);
         x.data.set(DataKey::Anim, Val::Bool(true));

@@ -11,6 +11,8 @@
 //!   no spell to counter (Ertai always: its enters trigger asks for its mode, `t6_legends2`).
 //! - **Muddle the Mixture** / **Perplex**: transmute. **Louisoix's Sacrifice**: abilities too, and sacrifice or pay.
 //!
+//! - **Kozilek's Command** / **Eldrazi Confluence**: X, the modes and each mode's target, chosen as it is cast.
+//!
 //! (Mystic Confluence is `human::confluence`.)
 
 use super::{Target, choices, legal, mana};
@@ -18,6 +20,8 @@ use crate::engine::values::{colors_of, epow, etgh, may_target};
 use crate::engine::{self, stack, zones};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::t6_redirects as commands;
+use crate::impls::t6_redirects::{CONFLUENCE, KOZILEK};
 use crate::state::{Ctx, Game, LockKind, StackKind};
 use crate::sym::intern;
 
@@ -43,9 +47,12 @@ enum Way {
     Scion,
     Malice,
     Transmute,
+    Command,
 }
 
-const CARDS: [&str; 19] = [
+const CARDS: [&str; 21] = [
+    KOZILEK,
+    CONFLUENCE,
     "Pyroblast",
     "Red Elemental Blast",
     "Sudden Setback",
@@ -180,6 +187,7 @@ fn ways(g: &Game, p: PlayerId, c: CardId) -> Vec<(Way, String)> {
             add(true, Way::Buff, "creatures you control get +1/+2 until end of turn");
         }
         "Cryptic Command" => add(true, Way::ChooseTwo, "choose two"),
+        KOZILEK | CONFLUENCE => add(true, Way::Command, "choose its modes and targets"),
         "Amazing Acrobatics" => {
             add(counter, Way::Counter, "counter target spell");
             add(any_creature, Way::Tap, "tap one or two creatures");
@@ -377,6 +385,7 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
         }
         Way::CounterSpirit => counter_with(g, p, c, Ctx { mode: Some(intern("spirit")), ..Ctx::default() }),
         Way::ChooseTwo => cryptic(g, p, c),
+        Way::Command => command(g, p, c),
         Way::Destroy => {
             let any = name == "Pyroblast";
             let mut ms = targets(g, p, c, |m| any || blue(g, m));
@@ -545,6 +554,103 @@ fn counter_with(g: &mut Game, p: PlayerId, c: CardId, modes: Ctx) -> Res<Why> {
     let r = super::human::cast_counterspell(g, p, c);
     g.person_modes = None; // (taken as it was cast, or not cast)
     r
+}
+
+/// Kozilek's Command (X, choose two different modes) and Eldrazi Confluence (choose three, a mode as often as you
+/// like): X, the modes and each mode's target (CR 601.2b-c), then the cast
+fn command(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    let name = cname(g, c);
+    let cancelled = || Ok(Some("Cancelled.".into()));
+    let kozilek = name == KOZILEK;
+    let (gn, pips) = engine::mana::cost_of(g, p, c);
+    if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
+        return Ok(Some(format!("Can't cast {name}. {why}")));
+    }
+    let mut x = 0u32;
+    if kozilek {
+        let mut max = 0;
+        while max < 60 && mana::card_cost_problem(g, p, c, gn + max + 1, &pips).is_none() {
+            max += 1;
+        }
+        let labels: Vec<String> = (0..=max).map(|x| format!("X = {x}")).collect();
+        let prompt = format!("{name}: choose X");
+        let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
+            return cancelled();
+        };
+        x = k as u32;
+    }
+    // (the mode, its words, does it target a permanent or a player)
+    let all: &[(usize, &str, bool)] = if kozilek {
+        &[
+            (commands::SPAWN, "target player creates X 0/1 Eldrazi Spawn", true),
+            (commands::SCRY, "target player scries X, then draws a card", true),
+            (commands::EXILE, "exile target creature with mana value X or less", true),
+            (commands::GRAVES, "exile up to X cards from graveyards", false),
+        ]
+    } else {
+        &[
+            (commands::SHRINK, "target creature gets +3/-3 until end of turn", true),
+            (commands::FLICKER, "exile target nonland permanent, then return it tapped", true),
+            (commands::SCION, "create a 1/1 Eldrazi Scion", false),
+        ]
+    };
+    let count = if kozilek { 2 } else { 3 };
+    let mut picks: Vec<(usize, (Option<PermId>, Option<PlayerId>))> = vec![];
+    let mut cards: Vec<CardId> = vec![];
+    for i in 1..=count {
+        let open: Vec<&(usize, &str, bool)> = all
+            .iter()
+            .filter(|m| !kozilek || !picks.iter().any(|x| x.0 == m.0))
+            .filter(|m| !m.2 || !commands::command_targets(g, p, c, m.0, x as i32).is_empty())
+            .collect();
+        let labels: Vec<String> = open.iter().map(|m| m.1.to_string()).collect();
+        let prompt = format!("{name}: choose mode {i} of {count}");
+        let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
+            return cancelled();
+        };
+        let &(mode, words, targeted) = open[k];
+        let mut target = (None, None);
+        if targeted {
+            let tg = commands::command_targets(g, p, c, mode, x as i32);
+            let labels: Vec<String> = tg.iter().map(|&t| legal::describe_target(g, p, t)).collect();
+            let prompt = format!("{name}: {words}");
+            let Some(k) = choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)? else {
+                return cancelled();
+            };
+            match tg[k] {
+                Target::Perm(m) => target.0 = Some(m),
+                Target::Player(q) => target.1 = Some(q),
+            }
+        } else if kozilek {
+            // "up to X target cards from graveyards"
+            while cards.len() < x as usize {
+                let now: &Game = g;
+                let left: Vec<(CardId, String)> = now
+                    .players
+                    .iter()
+                    .flat_map(|q| q.gy.iter().map(move |&card| (card, format!("{} ({}'s)", cname(now, card), q.name))))
+                    .filter(|(card, _)| !cards.contains(card))
+                    .collect();
+                if left.is_empty() {
+                    break;
+                }
+                let labels: Vec<String> = left.iter().map(|x| x.1.clone()).collect();
+                let prompt = format!("{name}: exile which card ({} of up to {x})?", cards.len() + 1);
+                let Some(k) = choices::choose(g, p, "target", &prompt, &labels, Some("done"), None)? else { break };
+                cards.push(left[k].0);
+            }
+        }
+        picks.push((mode, target));
+    }
+    picks.sort_by_key(|x| x.0); // modes are carried out in the printed order
+    let mut ctx = Ctx { x: x as i32, cards, ..Ctx::default() };
+    commands::set_command(&mut ctx, picks);
+    spell(g, p, c, (gn + x, pips), ctx, move |g, who, done| {
+        if let Some(f) = g.registry.get(c).and_then(|i| i.resolve) {
+            f(g, who, c, done)?;
+        }
+        Ok(())
+    })
 }
 
 const TAP_ALL: u32 = 1;

@@ -126,7 +126,7 @@ fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 /// a permanent's mana value (a token's is 0, a token copy's is its card's)
 fn mv(g: &Game, m: PermId) -> u32 {
-    if g.perm(m).token && g.perm(m).cd.is_none() { 0 } else { g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc) }
+    crate::engine::values::mv_of(g, m)
 }
 
 /// the permanent types of m that matter to Cloudstone Curio
@@ -416,7 +416,11 @@ fn skite_redirect(
     let Some(s) = mine(g, p, SKITE).filter(|&s| s != m && !crate::cardcode::ability_locked(g, s, p)) else {
         return Ok(false);
     };
-    if !(g.perm(m).is_cmd || pval(g, m) > pval(g, s) + 0.5) || !skite_legal(g, m, &kind, spell) {
+    let words = spell.and_then(|c| crate::human::legal::spell_targets(g, actor, c)); // the spell's own legality
+    if !(g.perm(m).is_cmd || pval(g, m) > pval(g, s) + 0.5)
+        || !skite_legal(g, m, &kind, spell)
+        || words.is_some_and(|w| !w.contains(&crate::human::Target::Perm(s)))
+    {
         return Ok(false);
     }
     if can_pay(g, p, 0, "U", false) {

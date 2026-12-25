@@ -639,7 +639,10 @@ fn new_blood_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 fn new_blood_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let t = ctx.target.filter(|&t| live(g, t) && g.is_creature(t) && owner(g, t) != p).or_else(|| steal_pick(g, p));
+    let t = match ctx.target {
+        Some(t) => Some(t).filter(|&t| live(g, t) && g.is_creature(t)),
+        None => steal_pick(g, p),
+    };
     if let Some(t) = t {
         take_as_vampire(g, p, t, NEW_BLOOD)?;
     }

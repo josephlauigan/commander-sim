@@ -1004,7 +1004,7 @@ fn torque_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
             .iter()
             .copied()
             .filter(|&m| live(g, m) && !crate::engine::values::is_artifact_perm(g, m))
-            .filter_map(|m| g.perm(m).cd.map(|c| (m, g.db.get(c).cmc as i32)))
+            .filter_map(|m| g.perm(m).cd.map(|_| (m, crate::engine::values::mv_of(g, m) as i32)))
             .max_by_key(|x| x.1);
         if let Some((m, mv)) = best
             && mv >= cur + 2

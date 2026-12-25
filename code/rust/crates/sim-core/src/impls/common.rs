@@ -10,7 +10,6 @@
 
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::{CardDb, CardDef, Colors, Types};
-use crate::engine::cast::castable;
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::{fire_trigger, hooked};
 use crate::engine::life::{check_state, gain, lose_life};
@@ -1937,7 +1936,7 @@ fn deed_hit(g: &Game, m: PermId, x: u32) -> bool {
     let p = g.perm(m);
     let t = crate::engine::values::ptypes(g, m);
     let kind = p.cd.is_none() || g.is_creature(m) || t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT);
-    kind && p.cd.map_or(0, |c| g.db.get(c).cmc) <= x
+    kind && crate::engine::values::mv_of(g, m) <= x
 }
 
 /// Full: {X}, sacrifice: destroys every artifact, creature and enchantment with mana value X or less; used when
@@ -2238,8 +2237,24 @@ pub(crate) fn walker_pay_run(
     let at = target.map(std::cell::Cell::new);
     let name = card_name(g, src).to_string();
     let more = g.walker_aim.as_ref().is_some_and(|a| a.len() > 1);
-    let aim = at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, move |g, n| walker_target(g, &name, i, p, n)));
-    let aim = if more { aim.map(crate::engine::stack::AimCell::one_of_more) } else { aim };
+    // (the Theorist's -2 takes one of each opponent: a moved target may not be of a player another one is of)
+    let taken: Vec<PlayerId> = match &g.walker_aim {
+        Some(all) if name == THEORIST => all
+            .iter()
+            .filter_map(|t| match t {
+                Tgt::Perm(m) if Some(*m) != target => Some(g.perm(*m).owner),
+                _ => None,
+            })
+            .collect(),
+        _ => vec![],
+    };
+    let aim = at.as_ref().and_then(|c| {
+        crate::engine::stack::aim_cell(c, move |g, n| {
+            walker_target(g, &name, i, p, n) && !taken.contains(&g.perm(n).owner)
+        })
+    });
+    // (a walker's several targets are each acted on alone: `aimed_perms`, `theorist_go`)
+    let aim = if more { aim.map(crate::engine::stack::AimCell::each_of_more) } else { aim };
     crate::engine::stack::ability_run(g, p, Some(src), None, &format!("{delta:+}"), imp, aim, |g| {
         eff(g, at.as_ref().map(std::cell::Cell::get))
     })?;
@@ -2301,8 +2316,28 @@ fn eat_food(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
 /// common.ADVENTURE: (the adventure half's cost (generic, pips), its removal kind, its targets)
 const ADVENTURE: [(&str, (u32, &str), &str, &str); 1] = [
     // Approximate: Petty Theft bounces a threat, then the Faerie is castable (as from exile)
-    ("Brazen Borrower", (1, "U"), "bounce", "nl"),
+    ("Brazen Borrower // Petty Theft", (1, "U"), "bounce", "nl"),
 ];
+
+/// each adventure card and the name of its adventure half (an engine-made card of that name)
+const HALVES: [(&str, &str); 4] = [
+    ("Brazen Borrower // Petty Theft", "Petty Theft"),
+    ("Beanstalk Giant // Fertile Footsteps", "Fertile Footsteps"),
+    ("Jidoor, Aristocratic Capital // Overture", "Overture"),
+    ("Ishgard, the Holy See // Faith & Grief", "Faith & Grief"),
+];
+
+/// the adventure half of card c, as the card a lock or a counterspell reads
+pub fn adventure_half(g: &Game, c: CardId) -> Option<CardId> {
+    let name = &*g.db.get(c).name;
+    HALVES.iter().find(|x| x.0 == name).and_then(|x| g.db.id(x.1))
+}
+
+/// may p cast the adventure of c from their hand, as far as locks go (a card already on an adventure may not)
+pub fn adventure_allowed(g: &Game, p: PlayerId, c: CardId) -> bool {
+    !g.player(p).adv_done.contains(&c)
+        && adventure_half(g, c).is_some_and(|h| crate::engine::cast::castable(g, p, h, "hand"))
+}
 
 /// common.adventure_options: cast an adventure card's spell half at a real threat; the creature half is the card's
 /// normal cast later
@@ -2312,10 +2347,7 @@ pub fn adventure_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<
         let Some(&(_, (generic, pips), kind, tgt)) = ADVENTURE.iter().find(|x| *x.0 == *g.db.get(c).name) else {
             continue;
         };
-        if g.player(p).adv_done.contains(&c) {
-            continue;
-        }
-        if !can_pay_spell(g, p, c, generic, pips, false) || !castable(g, p, c, "hand") {
+        if !adventure_allowed(g, p, c) || !can_pay_spell(g, p, c, generic, pips, false) {
             continue;
         }
         let tg = legal_targets(g, p, kind, tgt, false, None);
@@ -2346,7 +2378,7 @@ fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts the adventure of {} -> {}", player_name(g, p), g.db.get(c).name, name_of(g, t));
-    let aimed = Ctx { target: Some(t), ..Ctx::default() };
+    let aimed = Ctx { target: Some(t), adventure: true, ..Ctx::default() };
     let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 3.0, vec![])? else {
         return Ok(true);
     };
@@ -4081,6 +4113,24 @@ fn lattice(_g: &Game, _src: Src) -> bool {
     true
 }
 
+/// when the AI casts Lattice: what JD plays it for. With Karn, the Great Creator out it locks; with Vandalblast in hand
+/// the overload then takes every permanent the opponents have, lands too; with single artifact removal in hand any
+/// permanent becomes a target of it. Else it waits (its "mana of any colour" is not modelled)
+fn lattice_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
+    let pl = g.player(p);
+    if pl.perms.iter().any(|&m| card_name(g, m) == "Karn, the Great Creator") {
+        return 75;
+    }
+    let has = |f: &dyn Fn(&crate::cards::CardDef) -> bool| pl.hand.iter().any(|&c| f(g.db.get(c)));
+    if has(&|d| d.tags.str(Tag::Wipe) == Some("vandal")) {
+        return 55;
+    }
+    if has(&|d| d.tags.has(Tag::Rem) && matches!(d.tags.str(Tag::Tgt), Some("a" | "ae" | "ac"))) {
+        return 35;
+    }
+    0
+}
+
 /// cardimpl.blood_moon: a Blood Moon effect is on (`bool(list(hooked(g, 'blood_moon')))`)
 pub fn blood_moon(g: &Game) -> bool {
     !hooked(g, Event::BloodMoon).is_empty()
@@ -4394,7 +4444,9 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     r.card(db, "Solitude")?.etb = Some(solitude);
     r.card(db, "Magus of the Moon")?.blood_moon = Some(magus);
-    r.card(db, "Mycosynth Lattice")?.all_artifacts = Some(lattice);
+    let c = r.card(db, "Mycosynth Lattice")?;
+    c.all_artifacts = Some(lattice);
+    c.prio = Some(lattice_prio);
     r.card(db, "Ajani's Chosen")?.etb = Some(ajani_chosen);
     r.card(db, "Urza's Saga")?.land_etb = Some(saga_etb);
     r.card(db, "Static Net")?.etb = Some(static_net);

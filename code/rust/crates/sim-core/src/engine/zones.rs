@@ -1478,6 +1478,8 @@ pub struct Enter {
     /// it enters with a finality counter (`DataKey::Finality`: Noctis, Prince of Lucis): if it would die it is exiled
     /// instead (`die`, `to_zone_card_inner`)
     pub finality: bool,
+    /// its kicker was paid as it was cast (kept as `DataKey::Kicked`)
+    pub kicked: bool,
 }
 
 impl Default for Enter {
@@ -1491,6 +1493,7 @@ impl Default for Enter {
             plus: 0,
             exc: None,
             token: false,
+            kicked: false,
             x: 0,
             not_creature: false,
             finality: false,
@@ -1683,6 +1686,9 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
     x.born = born;
     if how.rivaz_exile > 0 {
         x.data.set(DataKey::RivazExile, Val::Int(how.rivaz_exile as i64));
+    }
+    if how.kicked {
+        x.data.set(DataKey::Kicked, Val::Bool(true));
     }
     if how.x > 0 {
         x.data.set(DataKey::CastX, Val::Int(how.x as i64));
@@ -2069,7 +2075,9 @@ pub fn do_etb(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         return Ok(()); // the ability language handles its abilities
     }
     etb_static(g, p, m)?; // as it enters, not triggered: an opponent's Elesh Norn leaves it alone
-    if hooks::enter_silenced(g, p, Some(m)) || !etb_triggers(g, cd) {
+    // ("when this enters, if it was kicked": the trigger does not exist without the kicker, CR 603.4)
+    let unkicked = kicked_only(g, cd).is_some() && g.perm(m).data.get(DataKey::Kicked).is_none();
+    if hooks::enter_silenced(g, p, Some(m)) || !etb_triggers(g, cd) || unkicked {
         return Ok(());
     }
     let (name, imp) = etb_text(g, cd);
@@ -2091,6 +2099,14 @@ pub fn do_etb(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         queue_triggers(g, vec![t])?;
     }
     Ok(())
+}
+
+/// the cards whose whole enters trigger is "if it was kicked", with the kicker's coloured pips
+const KICKED_ENTERS: [(&str, &str); 1] = [("Kor Sanctifiers", "W")];
+
+pub fn kicked_only(g: &Game, cd: CardId) -> Option<&'static str> {
+    let name = &*g.db.get(cd).name;
+    KICKED_ENTERS.iter().find(|x| x.0 == name).map(|x| x.1)
 }
 
 /// enters-the-battlefield tags that are triggered abilities (the rest: as it enters, or static)
@@ -2449,6 +2465,7 @@ fn with_etb_spec_mut<R>(
                 crate::engine::removal::etb_removal_ai(g, p, cd)
                     .map(TrigChoice::of_perm)
                     .or_else(|| theirs.max_by(|a, b| a.2.total_cmp(&b.2)).map(|x| item(x.0)))
+                    .or_else(|| crate::engine::removal::etb_forced_target(g, p, m, cd).map(TrigChoice::of_perm))
             };
             f(g, &Spec::single(&slot), &ai)
         }
@@ -3269,8 +3286,14 @@ fn take_play_mark(g: &mut Game, p: PlayerId, c: CardId) -> bool {
 /// (`impulse`, `impulse_long`), that is the copy played. The mark is used up (it would otherwise hide the next real copy
 /// of the card drawn, and the end step would exile that copy) and the card counts as cast from exile this turn
 /// (`t45_prosper::cast_from_exile`). A card taken from another player (`stolen`, `agent_ids`) is left to the cast code,
-/// which has its own rule for it. True if a mark was used up.
+/// which has its own rule for it. A card on an adventure (`adv_done`) is one too. True if a mark was used up.
 pub fn played_from_hand(g: &mut Game, p: PlayerId, c: CardId) -> bool {
+    // a card on an adventure is cast from exile, and is on it no longer
+    if let Some(i) = g.player(p).adv_done.iter().position(|&x| x == c) {
+        g.player_mut(p).adv_done.remove(i);
+        crate::impls::t45_prosper::mark_exile_cast(g, p, c);
+        return true;
+    }
     let pl = g.player(p);
     if pl.stolen.contains_key(&c) || pl.agent_ids.contains(&c) || !take_play_mark(g, p, c) {
         return false;
