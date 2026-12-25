@@ -129,6 +129,13 @@ pub(crate) fn godo_base(g: &Game, p: PlayerId) -> Option<Cost> {
     Some(cost(g, p, c))
 }
 
+/// `first` (from hand) and then Godo can be cast this turn
+pub(crate) fn godo_after(g: &Game, p: PlayerId, first: CardId) -> bool {
+    let Some(c) = godo_card(g, p) else { return false };
+    let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };
+    casts_in_a_row(g, p, &[(first, "hand"), (c, zone)])
+}
+
 /// Godo and then `after` (from hand) can be cast this turn (no one-spell lock in the way)
 pub(crate) fn godo_then(g: &Game, p: PlayerId, after: &[CardId]) -> bool {
     let Some(c) = godo_card(g, p) else { return false };

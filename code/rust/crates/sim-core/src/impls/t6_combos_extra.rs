@@ -894,7 +894,8 @@ fn ready_horror(g: &Game, p: PlayerId) -> Ready {
     let horror = bf(g, p, HORROR);
     if horror.is_none() {
         let Some(h) = in_hand(g, p, HORROR) else { return no() };
-        if !castable(g, p, h, "hand") {
+        // the Horror, then the rock again and again
+        if !casts_in_a_row(g, p, &[(h, "hand"), (rock, "hand"), (rock, "hand")]) {
             return no();
         }
         parts.push(cost(g, p, h));
@@ -959,7 +960,7 @@ fn ready_welder(g: &Game, p: PlayerId) -> Ready {
         || !spare_artifact(g, p)
         || !in_lib(g, p, gd::HAMMER)
         || bf(g, p, gd::HAMMER).is_some()
-        || !castable(g, p, eng, "hand")
+        || !gd::godo_after(g, p, eng) // the Engineer and Godo are two spells
         || !affordable(g, p, &[godo, cost(g, p, eng)])
     {
         return no();
@@ -1040,7 +1041,8 @@ fn ready_basalt_kinnan(g: &Game, p: PlayerId) -> Ready {
     }
     // The copier is paid from lands, and so are Godo's coloured pips: the loop makes only colourless mana (Basalt
     // Monolith {C}{C}{C}, the copy adds one more {C}), which pays Godo's generic part and the equip, never his {R}.
-    if !castable(g, p, c, "hand") || !affordable(g, p, &[cost(g, p, c), gd::extra(0, &godo.1)]) {
+    // the copy and Godo are two spells
+    if !gd::godo_after(g, p, c) || !affordable(g, p, &[cost(g, p, c), gd::extra(0, &godo.1)]) {
         return no();
     }
     ok_ready()
