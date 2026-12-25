@@ -114,7 +114,7 @@ fn a_fault_survives_a_renamed_witness() {
             lost.push(name.clone());
         }
     }
-    assert_eq!(lost.len(), 24, "cards whose only reason is a witness: {lost:?}");
+    assert_eq!(lost.len(), 23, "cards whose only reason is a witness: {lost:?}");
     let new = regenerate(fixture(), &base, &now);
     lost.retain(|n| new.cards.get(n).is_none_or(|r| r.state != State::Faulty));
     assert!(lost.is_empty(), "no longer faulty, though no test was repaired: {lost:?}");

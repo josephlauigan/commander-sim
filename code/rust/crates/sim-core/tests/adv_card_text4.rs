@@ -120,7 +120,6 @@ fn uses(name: &str, sick: bool) -> Vec<String> {
 
 // ================================================================== reasons that are false or name the wrong seat
 #[test]
-#[ignore = "advt: Tireless Tracker's reason says the AI never cracks a Clue at the end of a turn, and it does, open"]
 fn tireless_trackers_reason_is_true() {
     let mut g = game();
     g.active = Some(Q);
@@ -134,7 +133,6 @@ fn tireless_trackers_reason_is_true() {
 }
 
 #[test]
-#[ignore = "advt: Yawgmoth's Bargain is refused to a person at 6 life too, and its reason names the AI alone, open"]
 fn yawgmoths_bargains_life_floor_is_recorded_for_a_person() {
     says("Yawgmoth's Bargain", "Pay 1 life: Draw a card.");
     let pays = |life: i32| {
@@ -163,7 +161,6 @@ fn copies_while_sick(name: &str) -> bool {
 }
 
 #[test]
-#[ignore = "advt: Kiki-Jiki, Kaza and Fable are never stopped by sickness, and their reasons say they are, open"]
 fn a_card_that_sickness_never_stops_has_no_reason_that_says_so() {
     says("Kiki-Jiki, Mirror Breaker", "Haste");
     says("Kaza, Roil Chaser", "Flying, haste");
@@ -179,7 +176,6 @@ fn a_card_that_sickness_never_stops_has_no_reason_that_says_so() {
 }
 
 #[test]
-#[ignore = "advt: Scourge of Valkas's reason names Dragon Tempest, which clears the sickness, open"]
 fn scourge_of_valkass_reason_names_a_card_that_shows_the_fault() {
     let mut g = game();
     perm(&mut g, P, "Dragon Tempest");
@@ -203,7 +199,6 @@ fn after_main(deck: &str, n: usize, names: &[&str]) -> Vec<String> {
 }
 
 #[test]
-#[ignore = "advt: Dark Ritual's reason says a 5.0 floor holds it, but in JD's decks it is cast with nothing to spend it on, open"]
 fn dark_rituals_reason_is_true() {
     let bargain = ["Yawgmoth's Bargain", "Dark Ritual"]; // the Bargain is rated 4.1 here
     assert!(!after_main("arzakon", 4, &bargain).contains(&bargain[0].to_string()), "control: cast through the ritual");
@@ -244,7 +239,6 @@ fn stella_copies(sick: bool) -> bool {
 }
 
 #[test]
-#[ignore = "advt: Eladamri, Ioreth and Stella Lee are refused with Swiftfoot Boots on and no reason says so, open"]
 fn every_creature_refused_with_the_boots_on_is_recorded() {
     let recorded = |n: &str| reasons(n).iter().any(|w| w.contains("sick") || w.contains("haste"));
     let mut missed = vec![];
@@ -300,7 +294,6 @@ fn bog(how: &str) -> usize {
 }
 
 #[test]
-#[ignore = "advt: Coiling Oracle and Lord Windgrace: the land's own enters trigger does not run and no reason says so, open"]
 fn a_land_put_onto_the_battlefield_whose_own_trigger_is_lost_is_recorded() {
     says("Bojuka Bog", "When this land enters, exile target player's graveyard.");
     assert_eq!(bog("played"), 0, "control");
@@ -308,46 +301,6 @@ fn a_land_put_onto_the_battlefield_whose_own_trigger_is_lost_is_recorded() {
     let missed: Vec<_> =
         ["Coiling Oracle", "Lord Windgrace"].into_iter().filter(|n| bog(n) == 4 && !recorded(n)).collect();
     assert!(missed.is_empty(), "{missed:?}");
-}
-
-// ================================================================== cards marked "read" that are not right
-#[test]
-#[ignore = "advt: Near-Death Experience is marked read, but it wins from 2 life when a compiled upkeep trigger costs 1 first, open"]
-fn near_death_experience_asks_the_life_total_as_the_upkeep_begins() {
-    says("Near-Death Experience", "At the beginning of your upkeep, if you have exactly 1 life, you win the game.");
-    says("Bitterblossom", "At the beginning of your upkeep, you lose 1 life");
-    let mut wrong = vec![];
-    for human in [false, true] {
-        let mut g = game();
-        if human {
-            person(&mut g, P);
-        }
-        perm(&mut g, P, "Near-Death Experience");
-        perm(&mut g, P, "Bitterblossom");
-        g.player_mut(P).life = 2;
-        turn::upkeep(&mut g, P).unwrap();
-        assert_eq!(g.player(P).life, 1, "control: Bitterblossom's trigger resolved");
-        if g.winner == Some(P) {
-            wrong.push(if human { "person" } else { "AI" });
-        }
-    }
-    assert!(wrong.is_empty(), "the life was 2 as the upkeep began, so it never triggers (CR 603.4): {wrong:?} won");
-}
-
-#[test]
-#[ignore = "advt: Conclave Mentor is marked read, but it still gains life on dying after it lost all abilities, open"]
-fn conclave_mentor_without_abilities_gains_no_life() {
-    says("Conclave Mentor", "When this creature dies, you gain life equal to its power.");
-    let mut g = game();
-    let m = perm(&mut g, P, "Conclave Mentor");
-    let elf = perm(&mut g, P, "Llanowar Elves");
-    elk(&mut g, m);
-    repl::put_plus(&mut g, elf, 2);
-    assert_eq!(g.perm(elf).plus, 2, "control: the counters part is off");
-    let life = g.player(P).life;
-    zones::die(&mut g, m, "destroy").unwrap();
-    stack::settle_stack(&mut g).unwrap();
-    assert_eq!(g.player(P).life, life, "it has no abilities");
 }
 
 // ================================================================== sweeps that held

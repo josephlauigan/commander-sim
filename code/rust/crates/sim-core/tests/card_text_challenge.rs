@@ -671,35 +671,67 @@ fn search_shuffles_person() {
     assert_eq!(bad, Vec::<&str>::new(), "a person searched the library and it was never shuffled");
 }
 
+/// whether Q's Archivist of Oghma sees the search `name` gives P, a person or the AI
+fn archivist_sees(name: &str, human: bool) -> bool {
+    let mut g = game();
+    perm(&mut g, Q, "Archivist of Oghma");
+    let cards = ["Forest", "Counterspell", "Serra Angel", "Sol Ring", "Mind Stone", "Coalition Relic"];
+    library(&mut g, P, &[&cards[..], &["Karn, Legacy Reforged"]].concat());
+    let h = human.then(|| person(&mut g, P, ""));
+    pool(&mut g, P, "BBBBUUUUGGGGRRCCCCCCCC");
+    token(&mut g, P, 1); // something for Diabolic Intent to sacrifice
+    let (life, n) = (g.player(Q).life, g.player(Q).hand.len());
+    match name {
+        "Captain Sisay" | "Planar Portal" => {
+            let m = perm(&mut g, P, name);
+            activate(&mut g, m);
+        }
+        "Planar Bridge" => {
+            perm(&mut g, P, name);
+            let i = g.player(P).perms.len() - 1;
+            assert_eq!(human::apply(&mut g, P, &serde_json::json!({"do":"use","perm":i})).unwrap(), None);
+        }
+        "Spellseeker" | "Tribute Mage" | "Trophy Mage" => {
+            perm(&mut g, P, name);
+        }
+        _ if human => cast_person(&mut g, P, name),
+        _ => cast_ai(&mut g, P, name),
+    }
+    stack::settle_stack(&mut g).unwrap();
+    sim_core::engine::life::check_state(&mut g).unwrap();
+    if let Some(h) = h {
+        assert!(!h.asked_kind("search").is_empty(), "control: {name} asks the person to search");
+    }
+    (g.player(Q).life, g.player(Q).hand.len()) == (life + 1, n + 1)
+}
+
 /// a search is seen by the cards that watch searches (Archivist of Oghma), whoever searches
 #[test]
 #[ignore = "card-text: a person's search triggers no Archivist of Oghma, open"]
 fn a_persons_search_is_a_search() {
     says("Archivist of Oghma", "searches their library");
-    for (name, human) in [("Demonic Tutor", false), ("Demonic Tutor", true), ("Sylvan Scrying", true)] {
-        let mut g = game();
-        perm(&mut g, Q, "Archivist of Oghma");
-        library(&mut g, P, &["Forest", "Sol Ring", "Karn, Legacy Reforged"]);
-        if !human {
-            // the control: the same search by the AI
-            let (life, n) = (g.player(Q).life, g.player(Q).hand.len());
-            lands(&mut g, P, "Swamp", 2, false);
-            cast_ai(&mut g, P, name);
-            sim_core::engine::life::check_state(&mut g).unwrap();
-            assert_eq!((g.player(Q).life, g.player(Q).hand.len()), (life + 1, n + 1), "control: the AI's search");
-            continue;
-        }
-        let (life, n) = (g.player(Q).life, g.player(Q).hand.len());
-        person(&mut g, P, "");
-        pool(&mut g, P, "BBGGCC");
-        cast_person(&mut g, P, name);
-        sim_core::engine::life::check_state(&mut g).unwrap();
-        assert_eq!(
-            (g.player(Q).life, g.player(Q).hand.len()),
-            (life + 1, n + 1),
-            "{name}: Archivist of Oghma triggers"
-        );
-    }
+    assert!(archivist_sees("Demonic Tutor", false), "control: the AI's search");
+    let cards = [
+        "Captain Sisay",
+        "Demonic Tutor",
+        "Diabolic Intent",
+        "Diabolic Tutor",
+        "Fabricate",
+        "Gamble",
+        "Imperial Seal",
+        "Intuition",
+        "Mystical Tutor",
+        "Planar Bridge",
+        "Planar Portal",
+        "Spellseeker",
+        "Sylvan Scrying",
+        "Tribute Mage",
+        "Trophy Mage",
+        "Vampiric Tutor",
+        "Worldly Tutor",
+    ];
+    let unseen: Vec<&str> = cards.into_iter().filter(|c| !archivist_sees(c, true)).collect();
+    assert!(unseen.is_empty(), "a person's search and no Archivist of Oghma trigger: {unseen:?}");
 }
 
 /// CR 701.23d: a search for "a card" with no stated quality has to find one

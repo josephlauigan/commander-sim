@@ -1,21 +1,24 @@
 //! Open faults the second review of the unread-text check found (`cardgen/src/unread.rs`): each test is ignored with its
 //! reason, fails when it is run, and is named by the cards it speaks of in the unread baseline.
-use sim_core::ai::brain;
+use sim_core::ai::{act, brain};
 use sim_core::control::Answer;
 use sim_core::dsl;
-use sim_core::engine::{combat, life, mana, stack, turn, zones};
+use sim_core::engine::hooks::fire_trigger;
+use sim_core::engine::{combat, life, mana, repl, stack, turn, zones};
+use sim_core::hooks::{Call, Event};
 use sim_core::human::{abilities, human, script::ScriptHuman};
 use sim_core::ids::{PermId, PlayerId};
+use sim_core::impls::rules::transform_away;
 use sim_core::settings::Profile;
-use sim_core::state::Game;
+use sim_core::state::{DataKey, Game, Val};
 use sim_core::testkit::*;
 use std::sync::{Arc, OnceLock};
 
 const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 
-fn game() -> Game {
-    let mut g = table(&["arzakon", "kraum-tymna-blue-breach-midrange"]);
+fn game_of(p: &str, q: &str) -> Game {
+    let mut g = table(&[p, q]);
     let mut settings = (*g.settings).clone();
     settings.profile = Profile::Loose;
     g.settings = Arc::new(settings);
@@ -28,12 +31,18 @@ fn game() -> Game {
     g
 }
 
+fn game() -> Game {
+    game_of("arzakon", "kraum-tymna-blue-breach-midrange")
+}
+
 fn says(name: &str, clause: &str) {
     static CACHE: OnceLock<serde_json::Value> = OnceLock::new();
     let c = CACHE.get_or_init(|| {
         serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap()
     });
-    let text = c[name.to_lowercase()]["oracle_text"].as_str().unwrap_or_else(|| panic!("no text for {name}"));
+    let e = &c[name.to_lowercase()];
+    let front = &e["card_faces"][0]["oracle_text"];
+    let text = e["oracle_text"].as_str().or_else(|| front.as_str()).unwrap_or_else(|| panic!("no text for {name}"));
     assert!(text.contains(clause), "{name} prints {text:?}, not {clause:?}");
 }
 
@@ -830,25 +839,61 @@ fn arastas_spiders_have_reach() {
     assert!(combat::can_block(&g, spider, a), "the Spider can't block Serra Angel");
 }
 
+/// whether the AI is offered an ability of `name`'s while it wears Swiftfoot Boots, summoning sick or not
+fn offered_in_boots(name: &str, sick: bool) -> bool {
+    let mut g = game();
+    let m = perm(&mut g, P, name);
+    g.perm_mut(m).sick = sick;
+    g.player_mut(P).turns = 6;
+    let b = perm(&mut g, P, "Swiftfoot Boots");
+    g.perm_mut(b).attached = Some(m);
+    assert!(combat::has_haste(&g, m), "control: the boots give haste");
+    for n in ["Llanowar Elves", "Elvish Mystic", "Grave Titan", "Goblin Matron", "Sol Ring", "Bloodghast"] {
+        perm(&mut g, P, n);
+    }
+    for n in ["Llanowar Elves", "Serra Angel", "Sol Ring", "Goblin Matron"] {
+        perm(&mut g, Q, n);
+    }
+    lands(&mut g, P, "Command Tower", 12, false);
+    lands(&mut g, P, "Forest", 3, true);
+    hand(&mut g, P, &["Forest", "Island", "Grave Titan", "Craterhoof Behemoth", "Ponder"]);
+    for n in ["Grave Titan", "Sol Ring", "Forest", "Ponder", "Counterspell"] {
+        let c = card(&g, n);
+        g.player_mut(P).gy.push(c);
+    }
+    let cd = g.perm(m).cd.unwrap();
+    let f = g.registry.get(cd).unwrap().options.unwrap();
+    [Some(false), Some(true), None].into_iter().any(|post| !f(&mut g.clone(), m, P, post).unwrap().is_empty())
+}
+
 #[test]
-#[ignore = "advt: Hawkeye, Avenging Archer: with Lightning Greaves the AI treats him as sick, open"]
-fn the_ai_taps_a_hasty_hawkeye() {
-    says("Hawkeye, Avenging Archer", "1 damage to any target");
-    says("Lightning Greaves", "Equipped creature has haste and shroud.");
-    let offered = |sick: bool| {
-        let mut g = game();
-        let h = perm(&mut g, P, "Hawkeye, Avenging Archer");
-        g.perm_mut(h).sick = sick;
-        let boots = perm(&mut g, P, "Lightning Greaves");
-        g.perm_mut(boots).attached = Some(h);
-        assert!(combat::has_haste(&g, h), "control: the Greaves give haste");
-        perm(&mut g, Q, "Llanowar Elves");
-        lands(&mut g, P, "Mountain", 6, false);
-        let cd = g.perm(h).cd.unwrap();
-        g.registry.get(cd).unwrap().options.unwrap()(&mut g, h, P, Some(false)).unwrap().len()
-    };
-    assert!(offered(false) > 0, "control: the ability is offered");
-    assert!(offered(true) > 0, "with haste from the Greaves the ability is not offered");
+#[ignore = "advt: with Swiftfoot Boots on a new creature the AI still treats it as sick, open"]
+fn the_ai_uses_a_creature_the_boots_made_hasty() {
+    says("Swiftfoot Boots", "has hexproof and haste");
+    let cards = [
+        "Bloodline Keeper // Lord of Lineage",
+        "Deathrite Shaman",
+        "Eladamri, Korvecdal",
+        "Emry, Lurker of the Loch",
+        "Garth One-Eye",
+        "Hawkeye, Avenging Archer",
+        "Ioreth of the Healing House",
+        "Krenko, Mob Boss",
+        "Loot, Exuberant Explorer",
+        "Loran of the Third Path",
+        "Patriot, Shield Wielder",
+        "Priest of Forgotten Gods",
+        "Skrelv, Defector Mite",
+        "Timberwatch Elf",
+    ];
+    let refused: Vec<&str> = cards
+        .into_iter()
+        .filter(|c| {
+            assert!(offered_in_boots(c, false), "control: {c}'s ability is offered");
+            !offered_in_boots(c, true)
+        })
+        .collect();
+    assert!(refused.is_empty(), "haste from the boots, and no ability offered: {refused:?}");
 }
 
 #[test]
@@ -862,7 +907,14 @@ fn mavren_fein_makes_no_token_on_entering() {
         g.player(P).perms.iter().any(|&m| g.perm(m).name.starts_with("Mavren")),
         "control: it is on the battlefield"
     );
-    assert_eq!(g.player(P).perms.iter().filter(|&&m| g.perm(m).token).count(), 0, "a Vampire token without an attack");
+    let tokens = |g: &Game| g.player(P).perms.iter().filter(|&&m| g.perm(m).token).count();
+    assert_eq!(tokens(&g), 0, "a Vampire token without an attack");
+    for m in g.player(P).perms.clone() {
+        g.perm_mut(m).sick = false;
+    }
+    combat::combat(&mut g, P).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert_eq!(tokens(&g), 1, "no Vampire token from its attack");
 }
 
 fn cast_person_as_is(g: &mut Game, name: &str) {
@@ -961,6 +1013,15 @@ fn vedalken_orrery_grants_flash() {
     perm(&mut g, P, "Vedalken Orrery");
     let c = hand(&mut g, P, &["Damnation"])[0];
     assert!(sim_core::engine::cast::grants_flash(&g, P, c), "a sorcery may be cast as though it had flash");
+    // and a real cast, on an opponent's turn
+    let angel = perm(&mut g, Q, "Serra Angel");
+    person(&mut g, P, "");
+    pool(&mut g, P, "BBBB");
+    g.active = Some(Q);
+    let cast = serde_json::json!({"do": "cast", "card": 0});
+    assert_eq!(human::apply(&mut g, P, &cast).unwrap(), None, "the person casts it on an opponent's turn");
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(angel).on_bf, "it resolves");
 }
 
 #[test]
@@ -1003,11 +1064,90 @@ fn archivist_draws_on(name: &str, mana: &str) -> usize {
     g.player(Q).hand.len()
 }
 
+/// the cards Q's Archivist of Oghma gives Q when `name` shuffles P's library without searching it, less the seven a
+/// wheel deals Q
+fn extra_cards_on_a_shuffle(name: &str) -> usize {
+    if name == "Timetwister" {
+        return archivist_draws_on(name, "UUU") - 7;
+    }
+    let mut g = game();
+    perm(&mut g, Q, "Archivist of Oghma");
+    g.log = Some(Default::default());
+    let wheel = name == "Arzakon";
+    match name {
+        "Ponder" | "Lim-Dûl's Vault" => {
+            lands(&mut g, P, "Island", 10, false);
+            lands(&mut g, P, "Swamp", 4, false);
+            let c = hand(&mut g, P, &[name])[0];
+            assert!(brain::do_cast(&mut g, P, c, None).unwrap(), "control: {name} is cast");
+        }
+        "Finale of Revelation" => {
+            lands(&mut g, P, "Island", 14, false);
+            hand(&mut g, P, &[name]);
+            let o = brain::main_options(&mut g, P, false).unwrap();
+            let o = o.iter().find(|o| o.label.starts_with(name)).expect("control: the AI offers it");
+            assert!(act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap(), "control: {name} is cast");
+            stack::settle_stack(&mut g).unwrap();
+            assert!(g.player(P).hand.len() >= 10, "control: cast with X of 10 or more, so it shuffles");
+        }
+        "Midnight Clock" => {
+            let m = perm(&mut g, P, name);
+            g.perm_mut(m).data.set(DataKey::T0Stella, Val::Int(11));
+            turn::upkeep(&mut g, P).unwrap();
+        }
+        "The Mending of Dominaria" => {
+            let c = card(&g, name);
+            let m = zones::enter(&mut g, P, c, zones::Enter::default()).unwrap();
+            stack::settle_stack(&mut g).unwrap();
+            g.perm_mut(m).data.set(DataKey::Lore, Val::Int(2));
+            let gy = card(&g, "Sol Ring");
+            g.player_mut(P).gy.push(gy);
+            fire_trigger(&mut g, Event::Main1, Call::Player { p: P }).unwrap();
+            stack::settle_stack(&mut g).unwrap();
+            assert!(g.player(P).gy.iter().all(|&c| c != gy), "control: chapter III shuffles the graveyard away");
+        }
+        "Urza, Lord High Artificer" => {
+            let m = perm(&mut g, P, name);
+            sim_core::impls::t5::urza_top(&mut g, m, P).unwrap();
+        }
+        _ => {
+            let m = perm(&mut g, P, name);
+            g.perm_mut(m).loyalty = Some(20);
+            lands(&mut g, P, "Island", 4, false);
+            hand(&mut g, Q, &["Sol Ring"; 4]); // the AI wheels only when it is three cards behind
+            let o = brain::main_options(&mut g, P, false).unwrap();
+            let o = o.iter().find(|o| o.label == "Arzakon -7").expect("control: the wheel");
+            assert!(act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap(), "control: the wheel is used");
+        }
+    }
+    stack::settle_stack(&mut g).unwrap();
+    life::check_state(&mut g).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    let got = g.player(Q).hand.len();
+    if wheel {
+        assert!(got >= 7, "control: the wheel deals seven");
+        got - 7
+    } else {
+        got
+    }
+}
+
 #[test]
 #[ignore = "card-text: a shuffle without a search counts as a search (Archivist of Oghma, Wan Shi Tong), open"]
 fn a_wheel_is_not_a_search() {
     says("Timetwister", "Each player shuffles their hand and graveyard into their library, then draws seven cards.");
-    assert_eq!(archivist_draws_on("Timetwister", "UUU"), 7, "the seven of the wheel and nothing more");
+    let cards = [
+        "Timetwister",
+        "Arzakon",
+        "Finale of Revelation",
+        "Lim-Dûl's Vault",
+        "Midnight Clock",
+        "Ponder",
+        "The Mending of Dominaria",
+        "Urza, Lord High Artificer",
+    ];
+    let seen: Vec<&str> = cards.into_iter().filter(|c| extra_cards_on_a_shuffle(c) != 0).collect();
+    assert!(seen.is_empty(), "the Archivist takes these shuffles for searches: {seen:?}");
 }
 
 #[test]
@@ -1058,18 +1198,492 @@ fn the_ai_phases_out_against_all_is_dust() {
     assert_eq!(board_after_a_wipe("All Is Dust"), 4, "and against the sacrifice");
 }
 
+/// whether `card` puts an Arcane Sanctum onto P's battlefield tapped
+fn sanctum_put_by(card_name: &str) -> bool {
+    let mut g = game();
+    let sanctum = card(&g, "Arcane Sanctum");
+    lands(&mut g, P, "Forest", 1, false);
+    lands(&mut g, P, "Island", 1, false);
+    match card_name {
+        "Coiling Oracle" => {
+            library(&mut g, P, &["Island", "Arcane Sanctum"]);
+            let c = hand(&mut g, P, &[card_name])[0];
+            assert!(brain::do_cast(&mut g, P, c, None).unwrap(), "control: cast");
+        }
+        "Chaos Warp" => {
+            let x = perm(&mut g, P, "Sol Ring");
+            g.player_mut(P).library = vec![sanctum; 30];
+            lands(&mut g, Q, "Mountain", 3, false);
+            let c = hand(&mut g, Q, &[card_name])[0];
+            assert!(brain::cast_removal(&mut g, Q, c, &[x], 0, None).unwrap(), "control: cast");
+        }
+        "The Mending of Dominaria" => {
+            let c = card(&g, card_name);
+            let m = zones::enter(&mut g, P, c, zones::Enter::default()).unwrap();
+            stack::settle_stack(&mut g).unwrap();
+            g.player_mut(P).gy = vec![sanctum];
+            g.perm_mut(m).data.set(DataKey::Lore, Val::Int(2));
+            fire_trigger(&mut g, Event::Main1, Call::Player { p: P }).unwrap();
+        }
+        _ => {
+            let m = perm(&mut g, P, card_name);
+            g.perm_mut(m).loyalty = Some(20);
+            g.player_mut(P).gy = vec![sanctum, sanctum];
+            let cd = g.perm(m).cd.unwrap();
+            let f = g.registry.get(cd).unwrap().options.unwrap();
+            let n = f(&mut g.clone(), m, P, Some(false)).unwrap().len();
+            for k in 0..n {
+                let mut h = g.clone();
+                let o = f(&mut h, m, P, Some(false)).unwrap().remove(k);
+                act::perform(&mut h, P, o.act.as_ref().unwrap()).unwrap();
+                stack::settle_stack(&mut h).unwrap();
+                if h.player(P).lands.iter().any(|&l| h.perm(l).name == "Arcane Sanctum") {
+                    g = h;
+                    break;
+                }
+            }
+        }
+    }
+    stack::settle_stack(&mut g).unwrap();
+    let l = g.player(P).lands.iter().find(|&&l| g.perm(l).name == "Arcane Sanctum");
+    g.perm(*l.unwrap_or_else(|| panic!("control: {card_name} puts the land"))).tapped
+}
+
 #[test]
 #[ignore = "card-text: a land put onto the battlefield by an effect ignores that it enters tapped, open"]
 fn a_land_put_onto_the_battlefield_keeps_its_enters_tapped() {
     says("Arcane Sanctum", "This land enters tapped.");
     says("Coiling Oracle", "If it's a land card, put it onto the battlefield.");
+    let cards = ["Coiling Oracle", "Chaos Warp", "Lord Windgrace", "The Mending of Dominaria"];
+    let untapped: Vec<&str> = cards.into_iter().filter(|c| !sanctum_put_by(c)).collect();
+    assert!(untapped.is_empty(), "these put a land that enters tapped onto the battlefield untapped: {untapped:?}");
+}
+
+// ================================================================== "if" clauses asked too late
+/// P's upkeep on a board `setup` builds: whether P has won
+fn won_in_upkeep(human: bool, setup: impl Fn(&mut Game)) -> bool {
     let mut g = game();
-    library(&mut g, P, &["Island", "Arcane Sanctum"]);
-    lands(&mut g, P, "Forest", 1, false);
-    lands(&mut g, P, "Island", 1, false);
-    let c = hand(&mut g, P, &["Coiling Oracle"])[0];
-    assert!(brain::do_cast(&mut g, P, c, None).unwrap(), "control: cast");
+    if human {
+        person(&mut g, P, "");
+    }
+    setup(&mut g);
+    turn::upkeep(&mut g, P).unwrap();
     stack::settle_stack(&mut g).unwrap();
-    let l = *g.player(P).lands.iter().find(|&&l| g.perm(l).name == "Arcane Sanctum").expect("control: it arrives");
-    assert!(g.perm(l).tapped, "it enters tapped");
+    g.winner == Some(P)
+}
+
+#[test]
+#[ignore = "advt: Near-Death Experience: it wins from 2 life when a compiled upkeep trigger costs 1 first, open"]
+fn near_death_experience_asks_the_life_total_as_the_upkeep_begins() {
+    says("Near-Death Experience", "At the beginning of your upkeep, if you have exactly 1 life, you win the game.");
+    says("Bitterblossom", "At the beginning of your upkeep, you lose 1 life");
+    let mut wrong = vec![];
+    for human in [false, true] {
+        let won = won_in_upkeep(human, |g| {
+            perm(g, P, "Near-Death Experience");
+            perm(g, P, "Bitterblossom");
+            g.player_mut(P).life = 2;
+        });
+        if won {
+            wrong.push(if human { "person" } else { "AI" });
+        }
+    }
+    assert!(wrong.is_empty(), "the life was 2 as the upkeep began, so it never triggers (CR 603.4): {wrong:?} won");
+}
+
+#[test]
+#[ignore = "advt: Test of Endurance: a compiled upkeep trigger always resolves before it, open"]
+fn test_of_endurance_wins_at_fifty_life_beside_bitterblossom() {
+    says("Test of Endurance", "At the beginning of your upkeep, if you have 50 or more life, you win the game.");
+    says("Bitterblossom", "At the beginning of your upkeep, you lose 1 life");
+    for human in [false, true] {
+        let win = |blossom: bool| {
+            won_in_upkeep(human, |g| {
+                perm(g, P, "Test of Endurance");
+                if blossom {
+                    perm(g, P, "Bitterblossom");
+                }
+                g.player_mut(P).life = 50;
+            })
+        };
+        assert!(win(false), "control: it wins at 50 life");
+        assert!(win(true), "person {human}: its controller orders the two triggers, and it resolves first at 50 life");
+    }
+}
+
+/// whether Hellkite Tyrant or Revel in Riches wins when the twentieth artifact, or the tenth Treasure, is Smaug's
+fn smaug_wins_with(name: &str, have: usize) -> bool {
+    won_in_upkeep(false, |g| {
+        perm(g, P, "Smaug the Magnificent");
+        perm(g, P, name);
+        if name == "Hellkite Tyrant" {
+            for _ in 0..have {
+                perm(g, P, "Sol Ring");
+            }
+        } else {
+            g.player_mut(P).treasures = have as u32;
+        }
+    })
+}
+
+/// whether Padeem draws when Reya Dawnbringer returns the biggest artifact during the upkeep
+fn padeem_draws(reya: bool, bigger: bool) -> bool {
+    let mut g = game();
+    if reya {
+        perm(&mut g, P, "Reya Dawnbringer");
+    }
+    perm(&mut g, P, "Padeem, Consul of Innovation");
+    perm(&mut g, P, "Sol Ring");
+    if bigger {
+        perm(&mut g, Q, "The One Ring");
+    }
+    let c = card(&g, "Wurmcoil Engine");
+    g.player_mut(P).gy.push(c);
+    turn::upkeep(&mut g, P).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    !g.player(P).hand.is_empty()
+}
+
+/// whether Growing Rites transforms at P's end step with `elves` creatures, beside Sandwurm Convergence or not
+fn rites_transform(elves: usize, sandwurm: bool) -> bool {
+    let mut g = game();
+    if sandwurm {
+        perm(&mut g, P, "Sandwurm Convergence");
+    }
+    perm(&mut g, P, "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun");
+    for _ in 0..elves {
+        perm(&mut g, P, "Llanowar Elves");
+    }
+    turn::end_step(&mut g, P).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    !g.player(P).lands.is_empty()
+}
+
+/// Knight of the Ebon Legion's counters after an end step, Q having lost `lost` life before it
+fn knight_counters(lost: i32, daemogoth: bool) -> i32 {
+    let mut g = game();
+    if daemogoth {
+        perm(&mut g, P, "Defiling Daemogoth");
+        life::gain(&mut g, P, 2).unwrap();
+    }
+    let k = perm(&mut g, P, "Knight of the Ebon Legion");
+    life::lose_life(&mut g, Q, lost, Some(P), "drain", None).unwrap();
+    turn::end_step(&mut g, P).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    g.perm(k).plus
+}
+
+/// the cards P draws from Breena attacking Q (`q` life) with a third player at `r`, Firemane Avenger's 3 damage aimed at
+/// the third player or not attacking at all
+fn breena_draws(q: i32, r: i32, firemane: bool) -> usize {
+    let mut g = table(&["arzakon", "kraum-tymna-blue-breach-midrange", "noctis"]);
+    let third = PlayerId(2);
+    for s in [P, Q, third] {
+        let lib = card(&g, "Island");
+        g.player_mut(s).library = vec![lib; 30];
+        g.player_mut(s).hand.clear();
+    }
+    g.active = Some(P);
+    let h = Arc::new(ScriptHuman::from_fn(|r| {
+        if r.kind == "priority" || r.kind == "respond" {
+            Answer::Action(serde_json::json!({"do":"pass"}))
+        } else if r.choices.is_empty() {
+            Answer::Yes
+        } else {
+            Answer::Pick(r.choices.iter().position(|c| c.contains("Noctis")).unwrap_or(0))
+        }
+    }));
+    g.humans.add(P, h);
+    perm(&mut g, P, "Breena, the Demagogue");
+    let a = perm(&mut g, P, "Grave Titan");
+    let b = perm(&mut g, P, "Llanowar Elves");
+    let c = perm(&mut g, P, if firemane { "Firemane Avenger" } else { "Serra Angel" });
+    g.player_mut(Q).life = q;
+    g.player_mut(third).life = r;
+    combat::attack_triggers(&mut g, P, &[a, b, c], Q).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!firemane || g.player(third).life == r - 3, "control: Firemane Avenger's damage hits the third player");
+    g.player(P).hand.len()
+}
+
+#[test]
+#[ignore = "advt: a compiled trigger of the same step resolves before an intervening if is asked, open"]
+fn an_intervening_if_is_asked_as_the_ability_triggers() {
+    says("Hellkite Tyrant", "if you control twenty or more artifacts, you win the game");
+    says("Revel in Riches", "if you control ten or more Treasures, you win the game");
+    says("Padeem, Consul of Innovation", "if you control the artifact with the greatest mana value");
+    says("Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun", "if you control four or more creatures");
+    says("Knight of the Ebon Legion", "if a player lost 4 or more life this turn");
+    says("Breena, the Demagogue", "if that opponent has more life than another of your opponents");
+    assert!(smaug_wins_with("Hellkite Tyrant", 20), "control: twenty artifacts win");
+    assert!(smaug_wins_with("Revel in Riches", 10), "control: ten Treasures win");
+    assert!(padeem_draws(false, false), "control: Padeem draws");
+    assert!(rites_transform(4, false), "control: four creatures transform it");
+    assert_eq!(knight_counters(4, false), 1, "control: four life lost gives a counter");
+    assert_eq!(breena_draws(40, 38, false), 1, "control: Breena draws");
+    assert_eq!(breena_draws(38, 40, false), 0, "control: no draw against the lower life total");
+    let wrong: Vec<&str> = [
+        ("Hellkite Tyrant", smaug_wins_with("Hellkite Tyrant", 19)),
+        ("Revel in Riches", smaug_wins_with("Revel in Riches", 9)),
+        ("Padeem, Consul of Innovation", padeem_draws(true, true)),
+        ("Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun", rites_transform(3, true)),
+        ("Knight of the Ebon Legion", knight_counters(3, true) > 0),
+        ("Breena, the Demagogue", breena_draws(38, 40, true) > 0),
+    ]
+    .into_iter()
+    .filter_map(|(name, happened)| happened.then_some(name))
+    .collect();
+    assert!(wrong.is_empty(), "false as it would have triggered, and it did: {wrong:?}");
+}
+
+// ================================================================== a permanent that lost its abilities still triggers
+#[test]
+#[ignore = "advt: Conclave Mentor: it still gains life on dying after it lost all abilities, open"]
+fn conclave_mentor_without_abilities_gains_no_life() {
+    says("Conclave Mentor", "When this creature dies, you gain life equal to its power.");
+    let mut g = game();
+    let m = perm(&mut g, P, "Conclave Mentor");
+    let elf = perm(&mut g, P, "Llanowar Elves");
+    transform_away(&mut g, m, "elk").unwrap();
+    repl::put_plus(&mut g, elf, 2);
+    assert_eq!(g.perm(elf).plus, 2, "control: the counters part is off");
+    let life = g.player(P).life;
+    zones::die(&mut g, m, "destroy").unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert_eq!(g.player(P).life, life, "it has no abilities");
+}
+
+/// a board for `name`, having lost its abilities or not; `event` happens; what each seat then has
+fn after_event(name: &str, elk: bool, other: &str, event: &str) -> String {
+    let mut g = game();
+    g.player_mut(P).turns = 6;
+    let titan = card(&g, "Grave Titan");
+    let island = card(&g, "Island");
+    let angel = card(&g, "Serra Angel");
+    for s in [P, Q] {
+        let mut library = vec![titan; 20];
+        library.extend(vec![island; 10]);
+        g.player_mut(s).library = library;
+        g.player_mut(s).gy = vec![angel, island];
+    }
+    lands(&mut g, P, "Command Tower", 10, false);
+    lands(&mut g, Q, "Command Tower", 10, false);
+    let o = perm(&mut g, P, other);
+    let v = perm(&mut g, Q, "Serra Angel");
+    perm(&mut g, Q, "Sol Ring");
+    perm(&mut g, Q, "Amrou Seekers"); // something small for an exile on entering to take
+    let x = perm(&mut g, P, name);
+    stack::settle_stack(&mut g).unwrap();
+    if elk {
+        transform_away(&mut g, x, "elk").unwrap();
+    }
+    if name == "Bone Devourer" {
+        g.perm_mut(x).plus = 2;
+    }
+    let count = |g: &Game, p: PlayerId| {
+        let pl = g.player(p);
+        [
+            pl.life as i64,
+            pl.hand.len() as i64,
+            pl.library.len() as i64,
+            pl.gy.len() as i64,
+            pl.exile.len() as i64,
+            pl.treasures as i64,
+            pl.clues as i64,
+            pl.lands.len() as i64,
+            pl.perms.iter().filter(|&&m| g.perm(m).on_bf).count() as i64,
+            pl.perms.iter().filter(|&&m| g.perm(m).on_bf).map(|&m| g.perm(m).plus as i64).sum(),
+        ]
+    };
+    let before = [count(&g, P), count(&g, Q)];
+    match event {
+        "it dies" => zones::die(&mut g, x, "destroy").unwrap(),
+        "it is sacrificed" => zones::die(&mut g, x, "sac").unwrap(),
+        "another of yours dies" => zones::die(&mut g, o, "destroy").unwrap(),
+        "an opponent's creature dies" => zones::die(&mut g, v, "destroy").unwrap(),
+        "upkeep" => turn::upkeep(&mut g, P).unwrap(),
+        "end step" => turn::end_step(&mut g, P).unwrap(),
+        "land" => {
+            let c = hand(&mut g, P, &["Forest"])[0];
+            g.player_mut(P).hand.retain(|&y| y != c);
+            turn::play_land_card(&mut g, P, c, "plays").unwrap();
+        }
+        "enters" => {
+            zones::enter(&mut g, P, titan, zones::Enter::default()).unwrap();
+        }
+        "creature spell" | "instant" | "artifact spell" => {
+            let n = match event {
+                "creature spell" => "Elvish Mystic",
+                "instant" => "Brainstorm",
+                _ => "Sol Ring",
+            };
+            let c = hand(&mut g, P, &[n])[0];
+            assert!(brain::do_cast(&mut g, P, c, None).unwrap(), "control: {n} is cast");
+        }
+        "draw" => zones::draw(&mut g, P, 2, false).unwrap(),
+        "gain" => life::gain(&mut g, P, 3).unwrap(),
+        _ => unreachable!("{event}"),
+    }
+    stack::settle_stack(&mut g).unwrap();
+    // what comes back at the end of the turn counts too
+    if event.starts_with("it ") {
+        turn::end_step(&mut g, P).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+    }
+    life::check_state(&mut g).unwrap();
+    let after = [count(&g, P), count(&g, Q)];
+    let mut change = vec![];
+    for (a, b) in after.iter().flatten().zip(before.iter().flatten()) {
+        change.push(a - b);
+    }
+    format!("{change:?} stays {}", g.perm(x).on_bf)
+}
+
+/// the (card, another permanent of yours, event) cases where a card that lost its abilities does not behave like a
+/// vanilla creature that lost them; each case first shows that the card with its abilities behaves differently
+fn still_triggers(cases: &[(&'static str, &str, &str)]) -> Vec<String> {
+    let mut wrong = vec![];
+    for &(name, other, event) in cases {
+        let vanilla = after_event("Amrou Seekers", true, other, event);
+        assert_ne!(after_event(name, false, other, event), vanilla, "control: {name}, {event}");
+        if after_event(name, true, other, event) != vanilla {
+            wrong.push(format!("{name}: {event}"));
+        }
+    }
+    wrong
+}
+
+#[test]
+#[ignore = "advt: a permanent that lost its abilities still has its dies, leaves and return abilities, open"]
+fn a_permanent_without_abilities_has_no_dies_or_leaves_trigger() {
+    let elf = "Llanowar Elves";
+    let mut cases: Vec<(&str, &str, &str)> = [
+        "Angel of Serenity",
+        "Atsushi, the Blazing Sky",
+        "Avacyn, Angel of Horror",
+        "Bone Devourer",
+        "Butcher Ghoul",
+        "Butcher of Malakir",
+        "Conclave Mentor",
+        "Cryogen Relic",
+        "Doomed Traveler",
+        "Edgar, Charmed Groom // Edgar Markov's Coffin",
+        "Elenda, the Dusk Rose",
+        "Enduring Tenacity",
+        "Enduring Vitality",
+        "Falkenrath Noble",
+        "Fiend Hunter",
+        "Geralf's Messenger",
+        "Hallowed Spiritkeeper",
+        "Hancock, Ghoulish Mayor",
+        "Haywire Mite",
+        "Hunted Witness",
+        "Impulsive Pilferer",
+        "Indebted Spirit",
+        "Infestation Sage",
+        "Kura, the Boundless Sky",
+        "Merchant of Truth",
+        "Miara, Thorn of the Glade",
+        "Ministrant of Obligation",
+        "Orzhov Enforcer",
+        "Pawn of Ulamog",
+        "Putrid Goblin",
+        "Rundvelt Hordemaster",
+        "Skithiryx, the Blight Dragon",
+        "Skyclave Apparition",
+        "Solemn Simulacrum",
+        "Stitcher's Supplier",
+        "The Mind Stone",
+        "The Soul Stone",
+        "Tithe Taker",
+        "Vengeful Bloodwitch",
+        "World Shaper",
+        "Wurmcoil Engine",
+    ]
+    .into_iter()
+    .map(|n| (n, elf, "it dies"))
+    .collect();
+    cases.push(("Chromatic Star", elf, "it is sacrificed"));
+    for n in [
+        "Butcher of Malakir",
+        "Cauldron of Essence",
+        "Deathgreeter",
+        "Elas il-Kor, Sadistic Pilgrim",
+        "Elenda, the Dusk Rose",
+        "Falkenrath Noble",
+        "Pitiless Plunderer",
+        "Poison-Tip Archer",
+        "Vengeful Bloodwitch",
+    ] {
+        cases.push((n, elf, "another of yours dies"));
+    }
+    cases.push(("Plague Belcher", "Gravecrawler", "another of yours dies"));
+    cases.push(("Rundvelt Hordemaster", "Goblin Matron", "another of yours dies"));
+    for n in ["Cordial Vampire", "Sangromancer", "Yahenni, Undying Partisan"] {
+        cases.push((n, elf, "an opponent's creature dies"));
+    }
+    let wrong = still_triggers(&cases);
+    assert!(wrong.is_empty(), "these lost all abilities and still have this one: {wrong:?}");
+}
+
+#[test]
+#[ignore = "advt: a permanent that lost its abilities still has its other compiled triggers, open"]
+fn a_permanent_without_abilities_has_no_compiled_trigger() {
+    let cases: Vec<(&str, &str, &str)> = [
+        ("Archangel of Thune", "gain"),
+        ("Beast Whisperer", "creature spell"),
+        ("Champions of the Perfect", "creature spell"),
+        ("Dazzling Angel", "enters"),
+        ("Deadpool, Trading Card", "upkeep"),
+        ("Dragon's Rage Channeler", "instant"),
+        ("Emeria Angel", "land"),
+        ("General Kreat, the Boltbringer", "enters"),
+        ("Icetill Explorer", "land"),
+        ("Koma, Cosmos Serpent", "upkeep"),
+        ("Manaform Hellkite", "instant"),
+        ("Mindwrack Harpy", "upkeep"),
+        ("Niv-Mizzet, Parun", "draw"),
+        ("Niv-Mizzet, Parun", "instant"),
+        ("Nyx Weaver", "upkeep"),
+        ("Ob Nixilis, the Fallen", "land"),
+        ("Rampaging Baloths", "land"),
+        ("Reya Dawnbringer", "upkeep"),
+        ("Sheoldred, Whispering One", "upkeep"),
+        ("Spawnbed Protector", "end step"),
+        ("Sporemound", "land"),
+        ("Tatyova, Benthic Druid", "land"),
+        ("Tidespout Tyrant", "artifact spell"),
+        ("Wolverine Riders", "upkeep"),
+    ]
+    .into_iter()
+    .map(|(n, e)| (n, "Llanowar Elves", e))
+    .collect();
+    let wrong = still_triggers(&cases);
+    assert!(wrong.is_empty(), "these lost all abilities and still trigger: {wrong:?}");
+}
+
+// ================================================================== Dark Ritual with nothing to spend it on
+#[test]
+#[ignore = "advt: Dark Ritual: the AI casts it with nothing to spend the mana on, open"]
+fn the_ai_keeps_dark_ritual_with_nothing_to_spend_it_on() {
+    says("Dark Ritual", "Add {B}{B}{B}.");
+    let kept = |deck: &str, rest: &[&str]| {
+        let mut g = game_of(deck, "kraum-tymna-blue-breach-midrange");
+        lands(&mut g, P, "Swamp", 1, false);
+        let c = hand(&mut g, P, &["Dark Ritual"])[0];
+        hand(&mut g, P, rest);
+        brain::main(&mut g, P, false).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        g.player(P).hand.contains(&c)
+    };
+    assert!(!kept("arzakon", &["Phyrexian Arena"]), "control: it is cast when the mana has a use");
+    let mut wasted = vec![];
+    for deck in ["arzakon", "mikaeus"] {
+        for rest in [&[] as &[&str], &["Serra Angel"]] {
+            if !kept(deck, rest) {
+                wasted.push(format!("{deck} holding {rest:?}"));
+            }
+        }
+    }
+    assert!(wasted.is_empty(), "cast, and the mana lost: {wasted:?}");
 }
