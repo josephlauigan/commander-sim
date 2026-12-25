@@ -4186,7 +4186,7 @@ types = "I"
 tags = "rem=exile tgt=ae"
 dsl = []
 status = "Full"
-note = "exile target artifact or enchantment; cast in your main phase, a second one too"
+note = "exile target artifact or enchantment; cast in your main phase, a second one too, both chosen as it is cast"
 
 ["Revel in Riches"]
 types = "E"
@@ -7143,7 +7143,7 @@ note = "when it enters, tap target creature an opponent controls and put a stun 
 ["Rapier Wit"]
 dsl = []
 status = "Full"
-note = "tap target creature; if it's your turn, a stun counter on it; draw a card (the target is the cast's own or the best untapped creature an opponent controls)"
+note = "tap target creature; if it's your turn, a stun counter on it; draw a card (the target is named as it is cast: a person chooses, the AI takes the best untapped creature an opponent controls)"
 
 ["Matterbending Mage"]
 status = "Full"
@@ -8908,19 +8908,19 @@ note = "draws a card and lets the next creature card this turn be cast as though
 paths_ok = "the hand-written resolve does the card; the compiled spell, two of draw / exile a creature (no Spawn, scry, X limit or graveyard exile), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
 tags = "tokx rem=exile tgt=c draw=1"
 status = "Full"
-note = "X = all spare mana; takes the best two of four modes: exile the best opposing creature with mana value X or less, scry X then draw, X 0/1 Eldrazi Spawn, exile up to X creature cards from opposing graveyards (its {X}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
+note = "X, the two modes and their targets chosen as it is cast (a person chooses each). The AI: X = all spare mana; takes the best two of four modes: exile the best opposing creature with mana value X or less, scry X then draw, X 0/1 Eldrazi Spawn, exile up to X creature cards from opposing graveyards (its {X}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
 ["Eldrazi Confluence"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, one exile mode only (no return, no +3/-3, no Scion), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
 tags = "rem=shrink3 tgt=c"
 status = "Full"
-note = "three choices: +3/-3 on the opposing creatures worth the most per choice (two or three choices for a bigger creature, toughness 0 dies), then each left over exiles and returns tapped a different own permanent with an enters effect worth 3 or more, else makes a 1/1 Eldrazi Scion; cast when an opposing creature of toughness 3 or less can be killed (its {2}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
+note = "modes and targets chosen as it is cast (a person chooses each). The AI: three choices: +3/-3 on the opposing creatures worth the most per choice (two or three choices for a bigger creature, toughness 0 dies), then each left over exiles and returns tapped a different own permanent with an enters effect worth 3 or more, else makes a 1/1 Eldrazi Scion; cast when an opposing creature of toughness 3 or less can be killed (its {2}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
 ["Get Lost"]
 tags = "rem=destroy tgt=cep"
 paths_ok = "the hand-written resolve does the card; the compiled spell, destroy target creature only (no enchantment or planeswalker, no Maps), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
 status = "Approximate"
-note = "destroy target creature, enchantment, or planeswalker: the engine's removal aims it at any of the three (target kind cep, card-models-3), and with no target chosen it takes the best opposing enchantment or planeswalker; left out: the two Map tokens its controller creates (the engine has no Map tokens or explore from them), a small gift to the opponent"
+note = "destroy target creature, enchantment, or planeswalker: the engine's removal aims it at any of the three (target kind cep, card-models-3), and when its removal named none the AI names the best opposing enchantment or planeswalker as it casts; left out: the two Map tokens its controller creates (the engine has no Map tokens or explore from them), a small gift to the opponent"
 
 ["Erode"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, the destroy only (no basic land for its controller), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
@@ -8940,7 +8940,7 @@ note = "exiles all graveyards and itself, and puts the engine cast lock (LockKin
 ["Emerald Charm"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, untap or destroy an enchantment (Auras too, no loses-flying mode), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
 status = "Partial"
-note = "destroys the best opposing non-Aura enchantment (the chosen target first), else untaps one of your tapped lands or your best tapped permanent; missing: the third mode (a creature loses flying until end of turn; no way to remove a keyword for a turn) and the AI aims it with the old nonland-target tag"
+note = "destroys the non-Aura enchantment it was cast at (the AI names the best opposing one), else untaps one of your tapped lands or your best tapped permanent; missing: the third mode (a creature loses flying until end of turn; no way to remove a keyword for a turn) and the AI aims it with the old nonland-target tag"
 
 ["Sunscour"]
 paths_ok = "compiled: destroy all creatures; card code: the alt_cost, exiling two white cards from hand (t6_redirects.rs)"
