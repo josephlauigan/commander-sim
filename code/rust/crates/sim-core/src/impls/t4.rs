@@ -1826,7 +1826,7 @@ fn heliod_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     if post != Some(false) || owner(g, src) != p || g.active != Some(p) || !x.on_bf || x.phased {
         return Ok(vec![]);
     }
-    if g.player(p).flag_turn.get(intern("heliod_grant")) == Some(&g.turn_stamp()) || !can_pay(g, p, 1, "W", false) {
+    if crate::engine::values::used_for(g, src, DataKey::Once) || !can_pay(g, p, 1, "W", false) {
         return Ok(vec![]);
     }
     if crate::impls::t6_plans::hold_up(g, p).is_some_and(|u| u > 0.0) {
@@ -1870,7 +1870,7 @@ fn heliod_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         || owner(g, src) != p
         || !heliod_grant_legal(g, p, src, t)
         || !can_pay(g, p, 1, "W", false)
-        || !once_per_turn(g, p, intern("heliod_grant"))
+        || !crate::engine::values::once_for(g, src, DataKey::Once)
     {
         return Ok(false);
     }

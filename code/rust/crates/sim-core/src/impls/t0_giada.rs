@@ -699,21 +699,12 @@ fn aspirant_cost(g: &Game, src: Src, caster: PlayerId, c: CardId) -> i32 {
     if caster == owner(g, src) && g.db.get(c).has_subtype("angel") { -2 } else { 0 }
 }
 
-// ================================================================== Vanguard Seraph
-fn flag_set(g: &Game, p: PlayerId, key: Sym) -> bool {
-    g.player(p).flag_turn.get(key) == Some(&g.turn_stamp())
-}
-
 /// **Vanguard Seraph**: whenever you gain life for the first time each turn, surveil 1
 fn seraph_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
-    let key = intern(&format!("vseraph_{}", src.0));
-    if p != owner(g, src) || n <= 0 || flag_set(g, p, key) {
+    if p != owner(g, src) || n <= 0 || !trigger_window(g, p, Some(src), "surveil 1", None)? {
         return Ok(());
     }
-    if trigger_window(g, p, Some(src), "surveil 1", None)? && crate::engine::values::once_per_turn(g, p, key) {
-        crate::cardcode::scry(g, p, 1, true)?;
-    }
-    Ok(())
+    crate::cardcode::scry(g, p, 1, true)
 }
 
 // ================================================================== Wojek Investigator
@@ -886,7 +877,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.grant_kw = Some(sephara_kw);
     c.hand_options = Some(sephara_hand);
     r.card(db, "Starnheim Aspirant")?.cost = Some(aspirant_cost);
-    r.card(db, "Vanguard Seraph")?.gain_life = Some(seraph_gain);
+    let c = r.card(db, "Vanguard Seraph")?;
+    c.gain_life = Some(seraph_gain);
+    c.first_gain_only = true;
     r.card(db, "Wojek Investigator")?.upkeep = Some(wojek_upkeep);
     let c = r.card(db, "Youthful Valkyrie")?;
     c.etb = Some(youthful_etb);

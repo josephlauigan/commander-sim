@@ -382,6 +382,24 @@ pub fn once_per_turn(g: &mut Game, p: PlayerId, key: Sym) -> bool {
     true
 }
 
+/// has the permanent `m` used its once-each-turn ability (`slot`) this turn?
+pub fn used_for(g: &Game, m: PermId, slot: DataKey) -> bool {
+    g.perm(m).data.get(slot) == Some(&Val::Stamp(g.turn_stamp()))
+}
+
+/// "This ability triggers only once each turn" belongs to the permanent that has the ability: true the first time this
+/// turn for `m` (and the use is recorded). A second copy, or `m` as a new object, has its own
+pub fn once_for(g: &mut Game, m: PermId, slot: DataKey) -> bool {
+    if used_for(g, m, slot) {
+        return false;
+    }
+    if !g.trig_probe {
+        let st = g.turn_stamp();
+        g.perm_mut(m).data.set(slot, Val::Stamp(st));
+    }
+    true
+}
+
 pub fn commander_out(g: &Game, p: PlayerId) -> bool {
     g.player(p).perms.iter().any(|&m| g.perm(m).is_cmd && !g.perm(m).phased)
 }

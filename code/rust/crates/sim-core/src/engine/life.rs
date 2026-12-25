@@ -107,7 +107,7 @@ pub fn lose_life_dealt(
     let before = pl.lost_turn.filter(|x| x.0 == st).map_or(0, |x| x.1);
     pl.lost_turn = Some((st, before.saturating_add(n))); // Bloodsoaked Insight, Archfiend, Y'shtola
     if !g.hooks.is_empty() && n > 0 {
-        hooks::fire_trigger(g, Event::LoseLife, Call::Life { p, n })?;
+        hooks::fire_trigger(g, Event::LoseLife, Call::Life { p, n, first: false })?;
     }
     match src {
         Some(s) if s != p => {
@@ -405,14 +405,16 @@ pub fn gain(g: &mut Game, p: PlayerId, n: i32) -> Res {
     let pl = g.player_mut(p);
     pl.life = pl.life.saturating_add(n).clamp(-LIFE_CAP, LIFE_CAP);
     // (recorded with no hooked permanent out too: infusion cards cast later this turn read it)
+    let mut first = false;
     if n > 0 {
         let st = g.turn_stamp();
         let pl = g.player_mut(p);
         let before = pl.gained_turn.filter(|x| x.0 == st).map_or(0, |x| x.1);
+        first = before == 0;
         pl.gained_turn = Some((st, before.saturating_add(n).min(LIFE_CAP))); // huge gains (Exquisite Blood off doubled damage) stay in range
     }
     if !g.hooks.is_empty() {
-        hooks::fire_trigger(g, Event::GainLife, Call::Life { p, n })?;
+        hooks::fire_trigger(g, Event::GainLife, Call::Life { p, n, first })?;
     }
     if n > 0 {
         // --- Tiers 4/5 (heliod-zur): the compiled "whenever you gain life" triggers
@@ -487,16 +489,16 @@ pub fn check_state(g: &mut Game) -> Res {
     Ok(())
 }
 
-/// 704.5f: a creature with toughness 0 or less is put into its owner's graveyard, at every check (not only as it
-/// enters). `die(.., "sba")` ignores indestructible and regeneration. Cheap: the full `etgh` runs only for a creature
-/// whose stored toughness (base + counters + until-end-of-turn bonus) is below 6, since static effects shift it by
-/// a few points at most. Armies (amass) are skipped as on entering.
 /// has creature m lethal damage marked on it (CR 704.5g)?
 fn lethal_marks(g: &Game, m: PermId) -> bool {
     let n = marked(g, m);
     n > 0 && n >= crate::engine::values::etgh(g, m) && !crate::engine::values::indestructible(g, m)
 }
 
+/// 704.5f: a creature with toughness 0 or less is put into its owner's graveyard, at every check (not only as it
+/// enters). `die(.., "sba")` ignores indestructible and regeneration. Cheap: the full `etgh` runs only for a creature
+/// whose stored toughness (base + counters + until-end-of-turn bonus) is below 6, since static effects shift it by
+/// a few points at most. Armies (amass) are skipped as on entering.
 fn sba_toughness(g: &mut Game) -> Res {
     // every player's doomed creatures die at the same time (704.3)
     let doomed: Vec<_> = g

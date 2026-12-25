@@ -689,7 +689,7 @@ fn ob_lose(g: &mut Game, src: Src, q: PlayerId, n: i32) -> Res {
         g.perm_mut(src).data.set(DataKey::ObBatch, Val::List(nv));
         return Ok(());
     }
-    let act = TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0 } };
+    let act = TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0, first: false } };
     crate::engine::stack::queue_triggers(g, vec![Trigger::new(o, Some(src), act)])?;
     let (w, s) = crate::engine::life::loss_event_key(g);
     g.perm_mut(src).data.set(DataKey::ObBatch, Val::List(vec![Val::Int(w), Val::Int(s), Val::Player(q)]));

@@ -25,10 +25,10 @@ use crate::engine::stack::{ability_window, ability_window_card, counter_window, 
 use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{
-    board_power, colors_of, epow, etgh, once_per_turn, protected_from, pval, threat, untargetable,
+    board_power, colors_of, epow, etgh, once_for, protected_from, pval, threat, untargetable, used_for,
 };
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, enter, exile_perm, landfall, leave, make_artifact_tokens, make_tokens,
+    Enter, Tokens, die, discard_cards, draw, enter, exile_perm, landfall, leave, make_tokens,
     max_by, min_by, searchable,
 };
 use crate::flow::Res;
@@ -521,11 +521,11 @@ fn venat_draw(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != o
         || hydaelyn(g, src)
         || !legend_card(g, c)
-        || g.player(o).flag_turn.get("venat") == Some(&g.turn_stamp())
+        || used_for(g, src, DataKey::Once)
     {
         return Ok(());
     }
-    if !trigger_window(g, o, Some(src), "draw a card", None)? || !once_per_turn(g, o, "venat") {
+    if !trigger_window(g, o, Some(src), "draw a card", None)? || !once_for(g, src, DataKey::Once) {
         return Ok(());
     }
     draw(g, o, 1, false)?;
@@ -612,7 +612,7 @@ fn hydaelyn_indestructible(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 /// Hydaelyn, beginning of combat on your turn: a +1/+1 counter on another creature you control, indestructible until
 /// your next turn, a card if it is legendary. Jodah first, else the most valuable (a legend counts 2 more)
 fn blessing(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if p != owner(g, src) || !hydaelyn(g, src) || !once_per_turn(g, p, "blessing") {
+    if p != owner(g, src) || !hydaelyn(g, src) {
         return Ok(());
     }
     stat(g, p, "jr_hyd_turns", 1);
@@ -677,7 +677,7 @@ fn tymna_hit(g: &mut Game, src: Src, p: PlayerId, _a: PermId, d: PlayerId, _dmg:
 /// 6, at least 10) and the library has more than X cards. A person decides.
 fn tymna(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let st = g.turn_stamp();
-    if p != owner(g, src) || g.player(p).flag_turn.get("tymna") == Some(&st) {
+    if p != owner(g, src) || used_for(g, src, DataKey::Once) {
         return Ok(());
     }
     let x = (0..g.players.len())
@@ -698,7 +698,7 @@ fn tymna(g: &mut Game, src: Src, p: PlayerId) -> Res {
             continue;
         }
         if !started {
-            if !once_per_turn(g, p, "tymna") {
+            if !once_for(g, src, DataKey::Once) {
                 return Ok(());
             }
             started = true;
@@ -1524,7 +1524,7 @@ fn tolsimir_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-/// Urza, Powerstone Prodigy: {1}, {T}: draw then discard; discarding an artifact makes a Powerstone (once a turn)
+/// Urza, Powerstone Prodigy: {1}, {T}: draw then discard
 fn urza_loot(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let x = g.perm(src);
     if p != x.owner
@@ -1559,11 +1559,23 @@ fn urza_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         let pool = if arts.is_empty() { &hand } else { &arts };
         let x = min_by(pool, |c| card_worth(g, p, c, false)).unwrap();
         discard_cards(g, p, &[x])?;
-        if g.db.get(x).types.has(Types::ARTIFACT) && once_per_turn(g, p, "urza_stone") {
-            make_artifact_tokens(g, p, "Powerstone", 1)?; // (common.make_artifact_tokens makes a Clue of it)
-        }
     }
     Ok(true)
+}
+
+/// Urza: whenever you discard one or more artifact cards (his ability or any other discard), create a tapped
+/// Powerstone token; this ability triggers only once each turn
+fn urza_stone(g: &mut Game, src: Src, q: PlayerId, cards: &[CardId]) -> Res {
+    let o = crate::engine::hooks::trigger_controller(g, src);
+    if q != o
+        || !cards.iter().any(|&c| g.db.get(c).types.has(Types::ARTIFACT))
+        || used_for(g, src, DataKey::Once)
+        || !trigger_window(g, o, Some(src), "create a tapped Powerstone", None)?
+        || !once_for(g, src, DataKey::Once)
+    {
+        return Ok(());
+    }
+    crate::impls::common::make_powerstone(g, o, 1, true)
 }
 
 /// King Darien XLVIII: {3}{G}{W}: a +1/+1 counter and a 1/1 Soldier with spare mana (the sacrifice-for-protection
@@ -2123,7 +2135,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.cast = Some(solkanar);
     at_once(c, Event::Cast, true);
     r.card(db, "Tolsimir Wolfblood")?.options = Some(tolsimir);
-    r.card(db, "Urza, Powerstone Prodigy")?.options = Some(urza_loot);
+    let c = r.card(db, "Urza, Powerstone Prodigy")?;
+    c.options = Some(urza_loot);
+    c.discard_batch = Some(urza_stone);
     r.card(db, "King Darien XLVIII")?.options = Some(darien);
     let c = r.card(db, "Sisters of Stone Death")?;
     c.blocks = Some(sisters);

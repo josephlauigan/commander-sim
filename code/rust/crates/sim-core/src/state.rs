@@ -31,6 +31,10 @@ pub const MAX_SEATS: usize = 4;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DataKey {
     Abducted,
+    /// "this ability triggers only once each turn", used by this permanent this turn (a `Val::Stamp`); `Once2` for a
+    /// second such ability of the same card
+    Once,
+    Once2,
     Act,
     Age,
     Alliance,

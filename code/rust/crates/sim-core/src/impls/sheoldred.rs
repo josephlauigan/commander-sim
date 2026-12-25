@@ -1379,8 +1379,7 @@ fn diary_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 // ------------------------------------------------------------------ Leech Collector // Bloodletting
 /// the first time each turn you gain life, it becomes prepared
 fn leech_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
-    if n > 0 && p == owner(g, src) && on_bf(g, src) && crate::engine::values::once_per_turn(g, p, intern("leech_prep"))
-    {
+    if n > 0 && p == owner(g, src) && on_bf(g, src) {
         g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(true));
         crate::glog!(g, "    Leech Collector becomes prepared");
     }
@@ -1727,6 +1726,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.prio = Some(tome_prio);
     let c = r.card(db, "Leech Collector // Bloodletting")?;
     c.gain_life = Some(leech_gain);
+    c.first_gain_only = true;
     c.options = Some(leech_options);
     r.card(db, "Moseo, Vein's New Dean")?.end_step = Some(moseo_end);
     r.card(db, "Witch of the Moors")?.end_step = Some(witch_end);

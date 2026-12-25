@@ -509,10 +509,11 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     }
     crate::impls::t45_urza_yawgmoth::spell_crime(g, p, c)?; // --- Tiers 4/5 (urza-yawgmoth): Forsaken Miner
     crate::impls::t45_edgar::eminence(g, p, c)?; // --- Tiers 4/5 (edgar): Edgar Markov, from the command zone too
-    if has(g, p, Tag::Jin) && (artifact || instant_or_sorcery) && once_per_turn(g, p, "jincopy") {
+    if has(g, p, Tag::Jin) && (artifact || instant_or_sorcery) {
         let name = format!("copy {}", g.db.get(c).name);
         for src in sources(g, p, Tag::Jin) {
-            if trigger_window(g, p, Some(src), &name, Some(5.0))? {
+            // each Jin-Gitaxias has its own once-each-turn trigger
+            if once_for(g, src, DataKey::Once) && trigger_window(g, p, Some(src), &name, Some(5.0))? {
                 // a person's copy starts from the original's targets (and X), so "keep the same target" is offered; the
                 // AI's copy picks its own (it was never given the original's ctx)
                 let orig = match &g.cur_cast {
@@ -1038,12 +1039,13 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         let (imp, aff) = spell_imp(g, p, c, &ctx);
         let d = g.db.get(c);
         let jin_kind = d.types.has(Types::ARTIFACT) || d.instant || d.sorcery;
-        let jin: Vec<PlayerId> = g.opps(p).filter(|&q| has(g, q, Tag::Jin)).collect();
-        if jin_kind && !jin.is_empty() && once_per_turn(g, jin[0], "jincounter") {
-            crate::glog!(g, "    Jin-Gitaxias counters {}", g.db.get(c).name);
-            // where it goes (its owner's graveyard, exile after flashback, the command zone): below, as for any
-            // countered spell. Moving it here too put a second copy in the graveyard.
-            return Ok(Some((false, None, ctx.clone())));
+        let mut jin = false; // every opponent's Jin-Gitaxias that has not triggered this turn does now
+        if jin_kind {
+            for q in g.opps(p).collect::<Vec<_>>() {
+                for src in sources(g, q, Tag::Jin) {
+                    jin |= once_for(g, src, DataKey::Once2);
+                }
+            }
         }
         g.last_counter = None;
         let id = g.stack_pushes + 1;
@@ -1062,6 +1064,12 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             countered: false,
             countered_by: None,
         };
+        if jin && counterable(g, &item) {
+            crate::glog!(g, "    Jin-Gitaxias counters {}", g.db.get(c).name);
+            // where it goes (its owner's graveyard, exile after flashback, the command zone): below, as for any
+            // countered spell. Moving it here too put a second copy in the graveyard.
+            return Ok(Some((false, None, ctx.clone())));
+        }
         // a permanent that counters a spell as it is cast (Vexing Bauble, Chalice of the Void, Void Mirror): the cast
         // and its triggers happened; the spell goes to its owner's graveyard like any countered spell
         if crate::engine::hooks::cast_countered(g, p, c, &ctx) && counterable(g, &item) {
