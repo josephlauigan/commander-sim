@@ -1434,7 +1434,8 @@ pub fn cost_of(g: &Game, p: PlayerId, c: CardId) -> Cost {
             Some(Some(x)) => return cost_of_x(g, p, c, x.max(0).saturating_mul(xcount as i32)),
             Some(None) if !x_free(g, p, c) => {
                 let cost = cost_of_x(g, p, c, 0);
-                return cost.plus(99, "");
+                // (a marker that the card can't be cast, not an addition a reduction could take some of)
+                return Cost::new(cost.generic().saturating_add(99), cost.pips().to_string());
             }
             _ => {}
         }

@@ -60,7 +60,7 @@ impls/t45_urza_yawgmoth.rs | entomb_resolve | 1 | ticket |
 impls/t6_blue.rs | betrayal_return | 1 | ticket | 
 impls/t6_combos_extra.rs | crack_led | 1 | ticket | 
 impls/t6_combos_godo.rs | cast_copy_spell | 1 | ticket | 
-impls/t6_combos_t6.rs | cast_abstract | 1 | ticket | 
+impls/t6_combos_t6.rs | cast_abstract_for | 1 | ticket | 
 impls/t6_combos_t6.rs | cast_witness | 1 | ticket | 
 impls/t6_counters.rs | dizzy_defend | 1 | ticket | 
 impls/t6_counters.rs | louisoix_answer | 1 | ticket | 
