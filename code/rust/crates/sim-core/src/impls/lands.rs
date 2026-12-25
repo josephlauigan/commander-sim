@@ -1042,7 +1042,7 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     if g.db.get(c).land {
-        play_land_card_free(g, p, c);
+        play_land_card_free(g, p, c)?;
     } else {
         crate::engine::cast::clear_mana_record(g);
         crate::engine::cast::cast_card(g, p, c, "lib", crate::state::Ctx::default())?;
@@ -1050,10 +1050,9 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-/// lands.play_land_card_free: land card c onto p's battlefield, tapped
-pub fn play_land_card_free(g: &mut Game, p: PlayerId, c: CardId) {
-    g.add_land(p, c, true);
-    crate::glog!(g, "  {} puts {} onto the battlefield", g.player(p).name, name_of(g, c));
+/// lands.play_land_card_free: a hideaway land's card that is a land is played
+pub fn play_land_card_free(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    crate::engine::turn::play_land_card(g, p, c, "plays")
 }
 
 // ------------------------------------------------------------------ Emeria, the Sky Ruin

@@ -26,7 +26,7 @@ use crate::cards::{CardDb, Types};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::values::{etgh, pval, untargetable};
-use crate::engine::zones::{die, draw, landfall};
+use crate::engine::zones::{die, draw};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -115,10 +115,8 @@ fn grafter_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let land = g.player(o).hand.iter().copied().find(|&c| g.db.get(c).land);
     if let Some(c) = land {
         crate::impls::partials::remove_card(&mut g.player_mut(o).hand, c);
-        let tapped = crate::engine::turn::entering_tapped(g, o, c)?;
-        g.add_land(o, c, tapped);
-        landfall(g, o)?;
         crate::glog!(g, "    Contaminant Grafter: draws, then puts {} onto the battlefield", g.db.get(c).name);
+        crate::engine::turn::land_put_in(g, o, c, Default::default())?;
     }
     Ok(())
 }

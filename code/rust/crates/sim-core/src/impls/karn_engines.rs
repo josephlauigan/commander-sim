@@ -629,8 +629,8 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
         pl.hand.push(c);
         pl.seen.insert(c);
     } else {
-        crate::engine::turn::put_land(g, p, c, tapped)?;
-        crate::engine::zones::landfall(g, p)?;
+        let how = crate::engine::turn::PutIn { tapped, ..Default::default() };
+        crate::engine::turn::land_put_in(g, p, c, how)?;
     }
     crate::glog!(g, "    {} searches for {}", pname(g, p), g.db.get(c).name);
     Ok(Some(c))

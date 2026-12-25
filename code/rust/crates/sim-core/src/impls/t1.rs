@@ -11,7 +11,7 @@ use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{commander_out, epow, etgh, has_type, once_per_turn, pval, subtypes, threat, untargetable};
 use crate::engine::zones::take_found;
 use crate::engine::zones::{
-    Enter, Tokens, add_treasure, die, discard_index, draw, enter, enter_token_copy, land_to_hand, landfall, leave,
+    Enter, Tokens, add_treasure, die, discard_index, draw, enter, enter_token_copy, land_to_hand, leave,
     make_tokens, max_by, mill, searchable,
 };
 use crate::flow::Res;
@@ -537,7 +537,7 @@ fn landing(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) ->
         }
         leave(g, src)?;
         let adanto = g.db.id(ADANTO).expect("Adanto, the First Fort: an engine-made card (cards.rs)");
-        g.add_land(p, adanto, false);
+        crate::engine::turn::land_in_place(g, p, adanto, false);
         crate::glog!(g, "    Legion's Landing transforms into Adanto");
     }
     Ok(vec![])
@@ -802,8 +802,7 @@ pub fn look_take(
                 pl.seen.insert(c);
             }
             "land_bf" => {
-                g.add_land(p, c, true);
-                landfall(g, p)?;
+                crate::engine::turn::land_put_in(g, p, c, crate::engine::turn::PutIn::TAPPED)?;
             }
             "bf" => {
                 enter(g, p, c, Enter::default())?;
@@ -1435,9 +1434,7 @@ fn burgeoning(g: &mut Game, src: Src, p: PlayerId, _c: CardId) -> Res {
         && let Some(&x) = g.player(o).hand.iter().find(|&&x| g.db.get(x).land)
     {
         remove_first(&mut g.player_mut(o).hand, x);
-        let tapped = crate::engine::turn::entering_tapped(g, o, x)?;
-        g.add_land(o, x, tapped);
-        landfall(g, o)?;
+        crate::engine::turn::land_put_in(g, o, x, Default::default())?;
     }
     Ok(())
 }
@@ -1666,8 +1663,7 @@ pub fn titania(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         let cols = |c: CardId| g.db.get(c).tags.str(Tag::C).map_or(0, |s| s.chars().count());
         if let Some(c) = first_max(&ls, cols) {
             remove_first(&mut g.player_mut(o).gy, c);
-            g.add_land(o, c, true);
-            landfall(g, o)?;
+            crate::engine::turn::land_put_in(g, o, c, crate::engine::turn::PutIn::TAPPED)?;
         }
     }
     Ok(())
@@ -1699,8 +1695,7 @@ fn coiling(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     {
         let c = g.player_mut(o).library.pop().unwrap();
         if g.db.get(c).land {
-            crate::engine::turn::put_land(g, o, c, false)?;
-            landfall(g, o)?;
+            crate::engine::turn::land_put_in(g, o, c, Default::default())?;
         } else {
             g.player_mut(o).hand.push(c);
         }
@@ -1752,9 +1747,7 @@ pub fn put_land(g: &mut Game, p: PlayerId) -> Res {
         t.str(Tag::C).map_or(0, |s| s.chars().count()) as f64 * 10.0 + t.has(Tag::F) as i32 as f64
     }) {
         remove_first(&mut g.player_mut(p).hand, c);
-        let tapped = crate::engine::turn::entering_tapped(g, p, c)?;
-        let l: PermId = g.add_land(p, c, tapped);
-        landfall(g, p)?;
+        let l = crate::engine::turn::land_put_in(g, p, c, Default::default())?;
         if g.db.get(c).tag(Tag::F) && g.player(p).lands.last() == Some(&l) {
             crate::engine::turn::crack_fetch(g, p, l)?;
         }

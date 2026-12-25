@@ -16,7 +16,7 @@ use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, pval};
 use crate::engine::zones::{
-    Enter, Tokens, die, draw, enter, enter_token_copy, landfall, make_artifact_tokens, make_tokens, max_by, mill,
+    Enter, Tokens, die, draw, enter, enter_token_copy, make_artifact_tokens, make_tokens, max_by, mill,
     min_by, sac_worth,
 };
 use crate::flow::Res;
@@ -210,11 +210,10 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
         }
         (MENDING, _) => {
             let ls: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).land).collect();
-            for c in ls {
+            for &c in &ls {
                 remove_card(&mut g.player_mut(p).gy, c);
-                crate::engine::turn::put_land(g, p, c, false)?;
-                landfall(g, p)?;
             }
+            crate::engine::turn::lands_put_in(g, p, &ls, Default::default())?;
             let gy = std::mem::take(&mut g.player_mut(p).gy);
             g.player_mut(p).library.extend(gy);
             shuffle_only(g, p);
@@ -268,8 +267,7 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
             let found = pick.filter(|&c| crate::engine::zones::take_found(g, p, c));
             shuffle_library(g, p); // before the land's arrival sets anything off
             if let Some(c) = found {
-                g.add_land(p, c, true);
-                landfall(g, p)?;
+                crate::engine::turn::land_put_in(g, p, c, crate::engine::turn::PutIn::TAPPED)?;
             }
             Ok(())
         }
@@ -532,8 +530,7 @@ fn composer(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     remove_card(&mut g.player_mut(o).hand, c);
     if g.db.get(c).land {
-        g.add_land(o, c, true);
-        landfall(g, o)?;
+        crate::engine::turn::land_put_in(g, o, c, crate::engine::turn::PutIn::TAPPED)?;
     } else {
         let n = enter(g, o, c, Enter::default())?;
         g.perm_mut(n).tapped = true;

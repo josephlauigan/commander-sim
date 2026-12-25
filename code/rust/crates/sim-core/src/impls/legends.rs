@@ -28,7 +28,7 @@ use crate::engine::values::{
     board_power, colors_of, epow, etgh, once_for, protected_from, pval, threat, untargetable, used_for,
 };
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, enter, exile_perm, landfall, leave, make_tokens,
+    Enter, Tokens, die, discard_cards, draw, enter, exile_perm, leave, make_tokens,
     max_by, min_by, searchable,
 };
 use crate::flow::Res;
@@ -454,10 +454,8 @@ fn sisay_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             // a legendary land (Mount Doom, Gaea's Cradle) enters as a land, not as a permanent: the lines look for it
             // among the lands (a fetched Mount Doom was not found, and the DDR and Flash Unicorn lines stopped). It
             // is not the land drop
-            let tapped = crate::engine::turn::entering_tapped(g, p, t)?;
-            let l = g.add_land(p, t, tapped);
-            crate::cardcode::land_etb(g, p, l)?;
-            crate::engine::zones::landfall(g, p)?;
+            let how = crate::engine::turn::PutIn { own_etb: true, ..Default::default() };
+            crate::engine::turn::land_put_in(g, p, t, how)?;
         } else {
             enter(g, p, t, Enter::default())?;
         }
@@ -1636,11 +1634,10 @@ fn survey(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let ncol = |x: CardId| g.db.get(x).tags.str(Tag::C).map_or(0, |s| s.chars().count()) as i64;
     lands.sort_by_key(|&x| -ncol(x));
     lands.truncate(2);
-    for x in lands {
+    for &x in &lands {
         remove_card(&mut top, x);
-        g.add_land_entering(p, x, true);
-        landfall(g, p)?;
     }
+    crate::engine::turn::lands_put_in(g, p, &lands, crate::engine::turn::PutIn::TAPPED)?;
     g.rng.shuffle(&mut top);
     to_bottom(g, p, top);
     Ok("gy")

@@ -290,7 +290,7 @@ fn chaos_warp(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             enter(g, q, top, Enter::default())?;
         } else if d.land {
             g.player_mut(q).library.pop();
-            crate::engine::turn::put_land(g, q, top, false)?;
+            crate::engine::turn::land_put_in(g, q, top, Default::default())?;
         }
     }
     Ok("gy")

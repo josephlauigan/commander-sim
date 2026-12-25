@@ -212,7 +212,7 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         let (o, tapped) = (g.perm(m).owner, g.perm(m).tapped);
         leave(g, m)?;
         let forest = g.db.id(land).expect("Forest and Wastes are in the card database");
-        g.add_land(o, forest, tapped);
+        crate::engine::turn::land_in_place(g, o, forest, tapped);
         crate::glog!(g, "    {} becomes a {}", g.perm(m).name, land);
         return Ok(());
     }
@@ -1483,10 +1483,7 @@ fn nissa_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
         .collect();
     let found: Vec<CardId> = forests.into_iter().filter(|&c| take_found(g, p, c)).collect();
     shuffle_library(g, p);
-    for c in found {
-        g.add_land(p, c, true);
-    }
-    Ok(())
+    crate::engine::turn::lands_put_in(g, p, &found, crate::engine::turn::PutIn::TAPPED)
 }
 
 pub const NISSA_ULT: WalkerAb =

@@ -33,7 +33,7 @@ use crate::engine::values::{
 };
 use crate::engine::zones::{
     Enter, TOKEN_CAP, Tokens, Zone, amass, die, discard_cards, discard_index, draw, enter, enter_token_copy,
-    exiled_from_bf, landfall, leave, make_tokens, max_by, mill, min_by, to_zone_card,
+    exiled_from_bf, leave, make_tokens, max_by, mill, min_by, to_zone_card,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
@@ -1540,12 +1540,7 @@ fn citadel_land(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).library.pop();
-    let tapped = crate::engine::turn::entering_tapped(g, p, top)?;
-    g.add_land(p, top, tapped);
-    let turns = g.player(p).turns as i32;
-    g.player_mut(p).land_turn = turns;
-    crate::glog!(g, "  {} plays {} from the top (Citadel)", g.player(p).name, g.db.get(top).name);
-    landfall(g, p)?;
+    crate::engine::turn::play_land_card(g, p, top, "plays from the top (Citadel):")?;
     Ok(true)
 }
 

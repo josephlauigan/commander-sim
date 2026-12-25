@@ -18,7 +18,7 @@ use crate::engine::turn::{crack_fetch, remove_land};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, pval, threat, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, enter, exiled_from_bf, land_ramp, landfall, leave, make_tokens, max_by,
+    Enter, Tokens, die, discard_cards, draw, enter, exiled_from_bf, land_ramp, leave, make_tokens, max_by,
     min_by, searchable,
 };
 use crate::flow::Res;
@@ -1105,8 +1105,7 @@ fn wg_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     ls.truncate(2);
     for c in ls {
         remove_card(&mut g.player_mut(p).gy, c);
-        let l = crate::engine::turn::put_land(g, p, c, false)?;
-        landfall(g, p)?;
+        let l = crate::engine::turn::land_put_in(g, p, c, Default::default())?;
         if g.db.get(c).tag(Tag::F) && g.player(p).lands.last() == Some(&l) {
             crack_fetch(g, p, l)?;
         }

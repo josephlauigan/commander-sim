@@ -5,7 +5,7 @@
 
 use super::abilities::{Ability, Why, ability};
 use super::{choices, mana};
-use crate::engine::{self, stack, turn, zones};
+use crate::engine::{self, stack, turn};
 use crate::flow::Res;
 use crate::ids::{PermId, PlayerId};
 use crate::state::Game;
@@ -127,10 +127,9 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         // the land comes in tapped unless the card says otherwise; Fabled Passage untaps it with four or more lands
         // (the Passage is gone: three others, and the new one)
         let forced = kinds.is_none() && !(name == "Fabled Passage" && g.player(p).lands.len() >= 3);
-        let l2 = turn::put_land(g, p, c, forced)?;
         crate::glog!(g, "    cracks {} for {}", name, g.db.get(c).name);
-        crate::cardcode::land_etb(g, p, l2)?; // Bojuka Bog ...
-        zones::landfall(g, p)
+        let how = turn::PutIn { tapped: forced, own_etb: true, ..Default::default() }; // Bojuka Bog ...
+        turn::land_put_in(g, p, c, how).map(|_| ())
     })?;
     Ok(None)
 }

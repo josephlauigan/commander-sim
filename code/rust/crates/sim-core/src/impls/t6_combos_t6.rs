@@ -1158,7 +1158,7 @@ fn gates_loop(g: &mut Game, p: PlayerId) -> Res<bool> {
             if let Some(i) = hand.iter().position(|&x| x == c) {
                 hand.remove(i);
             }
-            g.add_land(p, c, false)
+            crate::engine::turn::land_put_in(g, p, c, Default::default())?
         }
     };
     if !ability_window_card(g, p, g.perm(l).card(), "target creature phases out (every time)", None, None)? {

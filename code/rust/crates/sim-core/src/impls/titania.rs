@@ -205,8 +205,7 @@ fn titania_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
             if let Some(i) = g.player(o).gy.iter().position(|&x| x == c) {
                 g.player_mut(o).gy.remove(i);
             }
-            crate::engine::turn::put_land(g, o, c, false)?;
-            crate::engine::zones::landfall(g, o)?;
+            crate::engine::turn::land_put_in(g, o, c, Default::default())?;
         }
     }
     // her trigger is on the battlefield now: the fetch lands held back make their 5/3s
@@ -921,12 +920,11 @@ fn titan_search(g: &mut Game, p: PlayerId) -> Res {
             if !crate::engine::zones::take_found(g, p, c) {
                 continue;
             }
-            let l = g.add_land_entering(p, c, true);
+            crate::glog!(g, "    {} puts {} onto the battlefield tapped", g.player(p).name, g.db.get(c).name);
+            let l = crate::engine::turn::land_put_in(g, p, c, crate::engine::turn::PutIn::TAPPED)?;
             if is_fetch(g, c) {
                 g.perm_mut(l).data.set(DataKey::TitanTapped, Val::Bool(true));
             }
-            crate::glog!(g, "    {} puts {} onto the battlefield tapped", g.player(p).name, g.db.get(c).name);
-            crate::engine::zones::landfall(g, p)?;
         }
         crate::engine::tutors::shuffle_library(g, p);
         Ok(())

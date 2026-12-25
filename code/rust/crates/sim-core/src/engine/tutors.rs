@@ -536,10 +536,7 @@ pub fn jeskas_will(g: &mut Game, p: PlayerId) -> Res {
             let pl = g.player_mut(p);
             pl.hand.retain(|&c| c != l);
             pl.impulse.retain(|&c| c != l);
-            pl.land_turn = pl.turns as i32;
-            let tapped = crate::engine::turn::entering_tapped(g, p, l)?;
-            g.add_land(p, l, tapped);
-            landfall(g, p)?;
+            crate::engine::turn::play_land_card(g, p, l, "plays")?;
         }
     }
     Ok(())

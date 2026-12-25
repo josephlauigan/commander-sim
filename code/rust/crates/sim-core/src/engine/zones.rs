@@ -2858,8 +2858,8 @@ fn ramp_lands(g: &mut Game, p: PlayerId, n: u32, tapped: bool, basics: &mut Vec<
             c
         };
         if take_found(g, p, c) {
-            crate::engine::turn::put_land(g, p, c, tapped)?;
-            landfall(g, p)?;
+            let how = crate::engine::turn::PutIn { tapped, ..Default::default() };
+            crate::engine::turn::land_put_in(g, p, c, how)?;
         }
     }
     Ok(())
@@ -2911,6 +2911,11 @@ pub fn landfall(g: &mut Game, p: PlayerId) -> Res {
             return Ok(());
         }
     }
+    landfall_of(g, p, land)
+}
+
+/// the landfall event of one land of p's, already swept by `lands_entered`; `land` is its cause
+pub(crate) fn landfall_of(g: &mut Game, p: PlayerId, land: Option<PermId>) -> Res {
     let inline =
         (has(g, p, Tag::Landfall2) || g.player(p).lands.iter().any(|&l| card_tag(g, l, Tag::Fotd))).then_some(p);
     let copies = hooks::listener_copies_for(g, Event::Landfall, "landfall", land, inline);
@@ -3157,8 +3162,7 @@ pub fn sun_titan(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let i = gy.iter().position(|&c| c == x).unwrap();
     gy.remove(i);
     if g.db.get(x).land {
-        crate::engine::turn::put_land(g, p, x, false)?;
-        landfall(g, p)?;
+        crate::engine::turn::land_put_in(g, p, x, Default::default())?;
     } else {
         enter(g, p, x, Enter::default())?;
     }
@@ -3409,8 +3413,8 @@ pub fn tergrid_steal(g: &mut Game, loser: PlayerId, c: CardId, gy_owner: PlayerI
         let k = gy.iter().position(|&x| x == c).unwrap();
         gy.remove(k);
         if g.db.get(c).land {
-            let l = crate::engine::turn::put_land(g, t, c, false)?;
-            g.owners_exile(l, t, gy_owner);
+            let how = crate::engine::turn::PutIn { owner: Some(gy_owner), ..Default::default() };
+            crate::engine::turn::land_put_in(g, t, c, how)?;
         } else {
             enter(g, t, c, Enter { orig: Some(gy_owner), ..Enter::default() })?;
         }

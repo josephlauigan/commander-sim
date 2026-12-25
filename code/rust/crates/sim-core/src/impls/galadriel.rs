@@ -36,7 +36,7 @@ use crate::engine::values::{
     protected_from, pval, subtypes, untargetable,
 };
 use crate::engine::zones::{
-    Enter, Tokens, Zone, die, draw, enter, landfall, leave, make_tokens, max_by, searchable, to_zone_card,
+    Enter, Tokens, Zone, die, draw, enter, leave, make_tokens, max_by, searchable, to_zone_card,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -1507,12 +1507,10 @@ fn genesis(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     }
     if let Some(l) = land {
         // not the land drop: onto the battlefield tapped
-        let lid = g.add_land(p, l, true);
-        if !crate::engine::mana::moon_land(g, lid) {
-            crate::cardcode::land_etb(g, p, lid)?; // its "When this land enters" trigger: an opponent's Elesh stops it
-        }
         crate::glog!(g, "    Planar Genesis: {} puts {} onto the battlefield tapped", pname(g, p), g.db.get(l).name);
-        landfall(g, p)?;
+        // (its "When this land enters" trigger runs too)
+        let how = crate::engine::turn::PutIn { tapped: true, own_etb: true, ..Default::default() };
+        crate::engine::turn::land_put_in(g, p, l, how)?;
     }
     if let Some(t) = take {
         g.player_mut(p).hand.push(t);

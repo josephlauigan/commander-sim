@@ -958,7 +958,7 @@ fn gates_put(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<PermId>> {
     }
     let i = g.player(p).hand.iter().position(|&x| x == c).unwrap();
     g.player_mut(p).hand.remove(i);
-    let l = g.add_land(p, c, false);
+    let l = crate::engine::turn::put_land(g, p, c, false)?;
     crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(p).name);
     let mut t = None;
     for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) {
@@ -987,7 +987,7 @@ pub fn gates_person(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<String>>
     }
     let i = g.player(p).hand.iter().position(|&x| x == c).unwrap();
     g.player_mut(p).hand.remove(i);
-    let l = g.add_land(p, c, false);
+    let l = crate::engine::turn::put_land(g, p, c, false)?;
     crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(p).name);
     for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) {
         gates_phase(g, p, l)?;
@@ -1040,7 +1040,7 @@ fn gates_defend(
     }
     let i = g.player(d).hand.iter().position(|&x| x == c).unwrap();
     g.player_mut(d).hand.remove(i);
-    let l = g.add_land(d, c, false);
+    let l = crate::engine::turn::put_land(g, d, c, false)?;
     crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(d).name);
     // "When this land enters, up to one target creature phases out": a triggered ability
     for _ in 0..crate::engine::hooks::enters_trigger_times(g, d, Some(l), Some(l)) {

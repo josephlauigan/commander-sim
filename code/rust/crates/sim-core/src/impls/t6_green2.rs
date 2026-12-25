@@ -20,7 +20,7 @@ use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, die, discard_cards, draw, enter, make_artifact_tokens, max_by, min_by};
-use crate::engine::zones::{landfall, searchable};
+use crate::engine::zones::searchable;
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -170,11 +170,9 @@ fn mycospawn_cast(g: &mut Game, p: PlayerId, _c: CardId) -> Res {
             shuffle_library(g, p);
             return Ok(());
         }
-        let tapped = crate::engine::turn::entering_tapped(g, p, c)?;
-        g.add_land(p, c, tapped);
         crate::glog!(g, "    {} fetches {} (Sowing Mycospawn)", pname(g, p), cname(g, c));
         shuffle_library(g, p);
-        landfall(g, p)?;
+        crate::engine::turn::land_put_in(g, p, c, Default::default())?;
     } else {
         shuffle_library(g, p);
     }
@@ -724,7 +722,7 @@ fn rites_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     // the condition counted the ability's controller; the land comes under the permanent's current controller
     let (cd, tapped, now) = (g.perm(src).cd.expect("Growing Rites is a card"), g.perm(src).tapped, g.perm(src).owner);
     crate::engine::zones::leave(g, src)?;
-    let l = g.add_land(now, cd, tapped);
+    let l = crate::engine::turn::land_in_place(g, now, cd, tapped);
     crate::cardcode::land_etb(g, now, l)?; // the land face: Itlimoc is a land, not the enchantment
     crate::glog!(g, "    Growing Rites of Itlimoc transforms into Itlimoc, Cradle of the Sun");
     Ok(())

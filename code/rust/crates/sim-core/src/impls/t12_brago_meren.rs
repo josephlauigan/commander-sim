@@ -60,7 +60,7 @@ use crate::engine::stack::{ability_window, ability_window_card, flush_triggers, 
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, epow, protected_from, pval, untargetable};
 use crate::engine::zones::{
-    Enter, bounce, die, draw, enter, enter_token_copy, exile_perm, exile_perm_keep_cmd, landfall, max_by, min_by,
+    Enter, bounce, die, draw, enter, enter_token_copy, exile_perm, exile_perm_keep_cmd, max_by, min_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
@@ -904,10 +904,9 @@ fn journey_dies(g: &mut Game, p: PlayerId, a: PermId, host: PermId) -> Res {
     let o = g.perm(a).orig;
     let Some(i) = g.player(o).gy.iter().position(|&x| x == jc) else { return Ok(()) };
     g.player_mut(o).gy.remove(i);
-    let l = crate::engine::turn::put_land(g, p, jc, false)?;
-    crate::cardcode::land_etb(g, p, l)?; // the land face: Atzal is a land, not the Aura
     crate::glog!(g, "    Journey to Eternity returns transformed: Atzal, Cave of Eternity");
-    landfall(g, p)
+    let how = crate::engine::turn::PutIn { own_etb: true, ..Default::default() }; // the land face: Atzal is a land
+    crate::engine::turn::land_put_in(g, p, jc, how).map(|_| ())
 }
 
 static JOURNEY_SPEC: AuraSpec =

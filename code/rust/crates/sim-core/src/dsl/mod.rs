@@ -1089,14 +1089,13 @@ fn run(
                 let cs: Vec<CardId> =
                     g.player(p).gy.iter().copied().filter(|&c| card_matches_except(g, c, Some(&f), own)).collect();
                 let tapped = e.tapped == Some(true);
-                let mut lands = 0;
+                let mut lands = vec![];
                 for c in cs {
                     let gy = &mut g.player_mut(p).gy;
                     let Some(i) = gy.iter().position(|&x| x == c) else { continue };
                     gy.remove(i);
                     if g.db.get(c).land {
-                        crate::engine::turn::put_land(g, p, c, tapped)?;
-                        lands += 1;
+                        lands.push(c);
                     } else {
                         let m = zones::enter(g, p, c, Enter::default())?;
                         if tapped {
@@ -1105,10 +1104,8 @@ fn run(
                     }
                     crate::glog!(g, "    {} returns to the battlefield", g.db.get(c).name);
                 }
-                for _ in 0..lands {
-                    zones::landfall(g, p)?;
-                }
-                return Ok(());
+                let how = crate::engine::turn::PutIn { tapped, ..Default::default() };
+                return crate::engine::turn::lands_put_in(g, p, &lands, how);
             }
             let mut pool: Vec<(CardId, PlayerId)> = g
                 .player(p)
@@ -1610,9 +1607,7 @@ fn run(
                         pl.gy.remove(i)
                     }
                 };
-                let tapped = crate::engine::turn::entering_tapped(g, p, c)?;
-                let l = g.add_land(p, c, tapped);
-                zones::landfall(g, p)?;
+                let l = crate::engine::turn::land_put_in(g, p, c, Default::default())?;
                 if g.db.get(c).tag(Tag::F) && g.player(p).lands.last() == Some(&l) {
                     crate::engine::turn::crack_fetch(g, p, l)?;
                 }
@@ -1689,15 +1684,16 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
         }
         crate::engine::tutors::shuffle_library(g, p);
     }
+    if to == "battlefield" {
+        let (lands, others): (Vec<CardId>, Vec<CardId>) = found.iter().partition(|&&c| g.db.get(c).land);
+        for c in others {
+            zones::enter(g, p, c, Enter::default())?;
+        }
+        let how = crate::engine::turn::PutIn { tapped, ..Default::default() };
+        return crate::engine::turn::lands_put_in(g, p, &lands, how);
+    }
     for c in found {
         match to {
-            "battlefield" => {
-                if g.db.get(c).land {
-                    crate::engine::turn::put_land(g, p, c, tapped)?;
-                } else {
-                    zones::enter(g, p, c, Enter::default())?;
-                }
-            }
             "graveyard" => g.player_mut(p).gy.push(c),
             "top" => crate::engine::tutors::put_known_top(g, p, c), // --- ai-fix: B: p knows the card it put there
             _ => {

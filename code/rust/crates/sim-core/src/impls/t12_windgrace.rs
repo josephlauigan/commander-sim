@@ -52,7 +52,7 @@ use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::epow;
 use crate::engine::zones::take_found;
 use crate::engine::zones::{
-    Enter, Tokens, discard_cards, draw, enter, landfall, make_tokens, max_by, mill, min_by, searchable,
+    Enter, Tokens, discard_cards, draw, enter, make_tokens, max_by, mill, min_by, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -164,10 +164,9 @@ fn worst_land(g: &Game, p: PlayerId, except: Option<PermId>) -> Option<PermId> {
 /// card c (already out of its zone) enters as p's land: its enter effect (Lotus Field, Bojuka Bog), landfall, a
 /// fetch land cracked at once
 pub(crate) fn land_onto_bf(g: &mut Game, p: PlayerId, c: CardId, tapped: bool) -> Res {
-    let l = crate::engine::turn::put_land(g, p, c, tapped)?;
     crate::glog!(g, "    {} puts {} onto the battlefield", pname(g, p), cname(g, c));
-    crate::cardcode::land_etb(g, p, l)?;
-    landfall(g, p)?;
+    let how = crate::engine::turn::PutIn { tapped, own_etb: true, ..Default::default() };
+    let l = crate::engine::turn::land_put_in(g, p, c, how)?;
     if g.db.get(c).tag(Tag::F) && g.player(p).lands.contains(&l) {
         crate::engine::turn::crack_fetch(g, p, l)?;
     }

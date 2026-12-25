@@ -36,7 +36,7 @@ use crate::engine::repl;
 use crate::engine::stack::ability_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, untargetable};
-use crate::engine::zones::{Enter, Tokens, enter, enter_token_copy, landfall, make_tokens, max_by};
+use crate::engine::zones::{Enter, Tokens, enter, enter_token_copy, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -243,24 +243,25 @@ fn wave_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let top: Vec<CardId> = (0..n).filter_map(|_| g.player_mut(p).library.pop()).collect();
     crate::glog!(g, "    {} reveals the top {n} cards (Genesis Wave, X = {x})", pname(g, p));
     let (put, rest): (Vec<CardId>, Vec<CardId>) =
-        top.into_iter().partition(|&c| g.db.get(c).perm && g.db.get(c).cmc as usize <= x);
+        top.into_iter().partition(|&c| {
+        let d = g.db.get(c);
+        (d.perm || d.land) && d.cmc as usize <= x // (a land is a permanent card)
+    });
     g.player_mut(p).gy.extend(rest);
-    let mut lands = false;
+    let mut lands = vec![];
     for c in put {
         if g.over {
             break;
         }
         crate::glog!(g, "    {} enters (Genesis Wave)", g.db.get(c).name);
         if g.db.get(c).land {
-            let tapped = crate::engine::turn::entering_tapped(g, p, c)?;
-            g.add_land(p, c, tapped);
-            lands = true;
+            lands.push(c);
         } else {
             enter(g, p, c, Enter::default())?;
         }
     }
-    if lands && !g.over {
-        landfall(g, p)?;
+    if !g.over {
+        crate::engine::turn::lands_put_in(g, p, &lands, Default::default())?;
     }
     Ok(intern("gy"))
 }

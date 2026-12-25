@@ -27,7 +27,7 @@ use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, epow, pval, untargetable};
 use crate::engine::zones::take_found;
 use crate::engine::zones::{
-    Enter, Tokens, bounce, draw, enter, exile_perm, landfall, leave, make_tokens, max_by, searchable,
+    Enter, Tokens, bounce, draw, enter, exile_perm, leave, make_tokens, max_by, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -1200,17 +1200,15 @@ fn fetch_plains(g: &mut Game, p: PlayerId, n: u32, basic: bool, to_hand: bool) -
             shuffle_library(g, p);
             got
         };
-        for c in got {
-            found += 1;
-            if to_hand {
+        found += got.len() as u32;
+        if to_hand {
+            for c in got {
                 g.player_mut(p).hand.push(c);
                 g.player_mut(p).seen.insert(c);
-            } else {
-                g.add_land_entering(p, c, true);
-                landfall(g, p)?;
             }
+            return Ok(());
         }
-        Ok(())
+        crate::engine::turn::lands_put_in(g, p, &got, crate::engine::turn::PutIn::TAPPED)
     })?;
     Ok(found)
 }
@@ -1320,8 +1318,7 @@ fn map_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
         let hand = &mut g.player_mut(o).hand;
         let i = hand.iter().position(|&x| x == c).unwrap();
         hand.remove(i);
-        crate::engine::turn::put_land(g, o, c, false)?;
-        landfall(g, o)?;
+        crate::engine::turn::land_put_in(g, o, c, Default::default())?;
     }
     Ok(())
 }

@@ -21,7 +21,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{colors_of, epow, etgh, once_per_turn, pval, silenced, untargetable};
-use crate::engine::zones::{Enter, Tokens, die, draw, enter, landfall, make_tokens, max_by};
+use crate::engine::zones::{Enter, Tokens, die, draw, enter, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -196,8 +196,7 @@ pub(crate) fn thrasios_resolve(g: &mut Game, p: PlayerId) -> Res {
         }
         g.player_mut(p).library.pop();
         g.player_mut(p).seen.insert(top);
-        let l = g.add_land(p, top, true);
-        landfall(g, p)?;
+        let l = crate::engine::turn::land_put_in(g, p, top, crate::engine::turn::PutIn::TAPPED)?;
         if g.db.get(top).tag(Tag::F) && g.player(p).lands.last() == Some(&l) {
             crate::engine::turn::crack_fetch(g, p, l)?;
         }
@@ -724,8 +723,7 @@ fn embrace_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::C
     });
     if let Some(c) = pick {
         super::partials::remove_card(&mut g.player_mut(p).hand, c);
-        let l = g.add_land(p, c, true);
-        landfall(g, p)?;
+        let l = crate::engine::turn::land_put_in(g, p, c, crate::engine::turn::PutIn::TAPPED)?;
         if g.db.get(c).tag(Tag::F) && g.player(p).lands.last() == Some(&l) {
             crate::engine::turn::crack_fetch(g, p, l)?;
         }

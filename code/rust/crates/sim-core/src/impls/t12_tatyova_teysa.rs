@@ -37,7 +37,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
 use crate::engine::tutors::shuffle_only;
 use crate::engine::values::{colors_of, epow, pval, untargetable};
-use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, landfall, make_tokens, max_by, sac_worth};
+use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, make_tokens, max_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -314,17 +314,8 @@ fn wrenn_zero_v(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 fn wrenn_zero(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let ls = lands_in_hand(g, p);
     crate::glog!(g, "    {} puts {} lands onto the battlefield tapped", pname(g, p), ls.len());
-    for c in ls {
-        if !remove_card(&mut g.player_mut(p).hand, c) {
-            continue;
-        }
-        g.add_land_entering(p, c, true);
-        landfall(g, p)?;
-        if g.over {
-            break;
-        }
-    }
-    Ok(())
+    let ls: Vec<CardId> = ls.into_iter().filter(|&c| remove_card(&mut g.player_mut(p).hand, c)).collect();
+    crate::engine::turn::lands_put_in(g, p, &ls, crate::engine::turn::PutIn::TAPPED)
 }
 
 /// -3: a body as big as the lands

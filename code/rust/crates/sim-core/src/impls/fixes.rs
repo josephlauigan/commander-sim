@@ -15,7 +15,7 @@ use crate::engine::stack::{ability_window, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{epow, has_type, pval, threat};
 use crate::engine::zones::take_found;
-use crate::engine::zones::{Enter, Tokens, bounce, die, enter, landfall, leave, make_tokens, min_by, searchable};
+use crate::engine::zones::{Enter, Tokens, bounce, die, enter, leave, make_tokens, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -735,8 +735,6 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         return Ok("gy");
     }
     g.player_mut(p).stat("tutored", 1);
-    let tapped = crate::engine::turn::entering_tapped(g, p, target)?;
-    g.add_land(p, target, tapped);
     crate::glog!(
         g,
         "    Crop Rotation: {} sacrifices {} for {}",
@@ -744,7 +742,7 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         g.db.get(cd).name,
         g.db.get(target).name
     );
-    landfall(g, p)?;
+    crate::engine::turn::land_put_in(g, p, target, Default::default())?;
     if g.db.get(target).tag(Tag::F) {
         let l = *g.player(p).lands.last().unwrap(); // `p.lands[-1]`, after the landfall triggers
         crate::engine::turn::crack_fetch(g, p, l)?;

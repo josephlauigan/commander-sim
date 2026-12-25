@@ -355,7 +355,7 @@ fn kotwo(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             let found = take_found(g, o, x);
             shuffle_library(g, o);
             if found {
-                crate::engine::turn::put_land(g, o, x, false)?;
+                crate::engine::turn::land_put_in(g, o, x, Default::default())?;
             }
         } else {
             shuffle_library(g, o);
@@ -2139,11 +2139,9 @@ fn forest_ramp(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     }
     let Some(x) = found else { return Ok("gy") };
     // the land's own enters rule, as `turn::play_land_card` applies it
-    let tapped = crate::engine::turn::entering_tapped(g, p, x)?;
-    let l = g.add_land_entering(p, x, tapped);
     crate::glog!(g, "    {} finds {}", name, g.db.get(x).name);
-    crate::cardcode::land_etb(g, p, l)?;
-    crate::engine::zones::landfall(g, p)?;
+    let how = crate::engine::turn::PutIn { own_etb: true, ..Default::default() };
+    crate::engine::turn::land_put_in(g, p, x, how)?;
     Ok("gy")
 }
 
@@ -2172,8 +2170,8 @@ fn farseek(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let found = best.filter(|&x| take_found(g, p, x));
     shuffle_library(g, p);
     if let Some(x) = found {
-        g.add_land(p, x, true);
         crate::glog!(g, "    Farseek finds {}", g.db.get(x).name);
+        crate::engine::turn::land_put_in(g, p, x, crate::engine::turn::PutIn::TAPPED)?;
     }
     Ok("gy")
 }

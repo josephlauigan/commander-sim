@@ -40,7 +40,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, no_sac, pval, untargetable};
-use crate::engine::zones::{Enter, die, draw, enter, exile_perm, landfall, max_by, min_by, minus_counter, sac_worth};
+use crate::engine::zones::{Enter, die, draw, enter, exile_perm, max_by, min_by, minus_counter, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -246,8 +246,7 @@ fn bounty(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     }
     if let Some(l) = land {
         crate::glog!(g, "    {} enters tapped", g.db.get(l).name);
-        g.add_land_entering(p, l, true);
-        landfall(g, p)?;
+        crate::engine::turn::land_put_in(g, p, l, crate::engine::turn::PutIn::TAPPED)?;
     }
     Ok(intern("gy"))
 }

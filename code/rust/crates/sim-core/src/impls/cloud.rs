@@ -852,9 +852,8 @@ fn scope_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     let Some(&top) = g.player(p).library.last() else { return Ok(vec![]) };
     if g.db.get(top).land {
         g.player_mut(p).library.pop();
-        g.add_land_entering(p, top, true);
         crate::glog!(g, "    Explorer's Scope puts {} onto the battlefield tapped", card_name(g, top));
-        crate::engine::zones::landfall(g, p)?;
+        crate::engine::turn::land_put_in(g, p, top, crate::engine::turn::PutIn::TAPPED)?;
     }
     Ok(vec![])
 }

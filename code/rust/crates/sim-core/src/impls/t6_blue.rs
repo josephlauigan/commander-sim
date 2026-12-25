@@ -247,10 +247,8 @@ fn reclaim_return(g: &mut Game, p: PlayerId) -> Res<bool> {
     let i = gy.iter().position(|&c| c == x).unwrap();
     gy.remove(i);
     if g.db.get(x).land {
-        let tapped = crate::engine::turn::entering_tapped(g, p, x)?;
-        let l = g.add_land(p, x, tapped);
-        crate::cardcode::land_etb(g, p, l)?;
-        crate::engine::zones::landfall(g, p)?;
+        let how = crate::engine::turn::PutIn { own_etb: true, ..Default::default() };
+        crate::engine::turn::land_put_in(g, p, x, how)?;
     } else {
         enter(g, p, x, Enter::default())?;
     }

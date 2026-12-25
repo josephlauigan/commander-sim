@@ -125,6 +125,76 @@ pub fn put_land(g: &mut Game, p: PlayerId, c: CardId, tapped: bool) -> Res<PermI
     Ok(g.add_land(p, c, tapped))
 }
 
+/// how an effect puts a land card onto the battlefield (`land_put_in`)
+#[derive(Clone, Copy, Default)]
+pub struct PutIn {
+    /// the effect says "tapped"
+    pub tapped: bool,
+    /// the card is this player's: it goes back to their zones
+    pub owner: Option<PlayerId>,
+    /// the caller's effect runs the land's own `land_etb` as it is put in
+    pub own_etb: bool,
+}
+
+impl PutIn {
+    pub const TAPPED: PutIn = PutIn { tapped: true, owner: None, own_etb: false };
+}
+
+/// An effect puts land card `c` (already out of its zone) onto the battlefield under p's control: with the land's own
+/// enters-tapped rule, and with landfall. Every effect that puts a land in comes here, apart from one that plays it
+pub fn land_put_in(g: &mut Game, p: PlayerId, c: CardId, how: PutIn) -> Res<PermId> {
+    let l = arrive_put_in(g, p, c, how)?;
+    landfall(g, p)?;
+    Ok(l)
+}
+
+/// `land_put_in` for lands put in at once: all are on the battlefield before the first landfall resolves, and each is
+/// a landfall of its own
+pub fn lands_put_in(g: &mut Game, p: PlayerId, cs: &[CardId], how: PutIn) -> Res {
+    if let [c] = cs {
+        return land_put_in(g, p, *c, how).map(|_| ());
+    }
+    crate::engine::repl::resolving_with(g, |g| {
+        let mut put = vec![];
+        for &c in cs {
+            put.push(arrive_put_in(g, p, c, how)?);
+        }
+        let entered = crate::engine::zones::lands_entered(g, p)?;
+        for l in put {
+            if g.over {
+                break;
+            }
+            if entered.contains(&l) {
+                crate::engine::zones::landfall_of(g, p, Some(l))?;
+            } else if let Some(i) = g.lands_kept_out.iter().position(|&q| q == p) {
+                g.lands_kept_out.remove(i); // exiled instead of entering: no landfall
+            }
+        }
+        Ok(())
+    })
+}
+
+/// the land on the battlefield, before its landfall
+fn arrive_put_in(g: &mut Game, p: PlayerId, c: CardId, how: PutIn) -> Res<PermId> {
+    let l = put_land(g, p, c, how.tapped)?;
+    if let Some(o) = how.owner {
+        g.owners_exile(l, p, o);
+    }
+    // The land's own "enters" ability (Bojuka Bog, a bounce land, Mystic Sanctuary) runs here only for the callers that
+    // ask: running it for every put-in land is a later item, and this is its one place
+    if how.own_etb && g.perm(l).on_bf {
+        cardcode::land_etb(g, p, l)?;
+    }
+    Ok(l)
+}
+
+/// a permanent that turns into a land (a transform, Song of the Dryads) has not entered: no sweep treats it as new
+pub fn land_in_place(g: &mut Game, p: PlayerId, c: CardId, tapped: bool) -> PermId {
+    let l = g.add_land(p, c, tapped);
+    g.perm_mut(l).data.set(DataKey::In, Val::Bool(true));
+    l
+}
+
 /// the basic land types of a land on the battlefield (Blood Moon, Yavimaya, Urborg): layer 4 of the characteristics pass
 fn land_types(g: &Game, l: PermId) -> crate::cards::Colors {
     crate::engine::chars::land_types(g, l)
