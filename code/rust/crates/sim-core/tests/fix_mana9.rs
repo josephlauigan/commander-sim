@@ -2,6 +2,7 @@
 //! of the card-text review (card_text_challenge.rs: F5 mana, F6, F7, F8), carried over with its assertions unchanged.
 
 use sim_core::control::Answer;
+use sim_core::engine::pool::Kind;
 use sim_core::engine::zones::{self, Tokens};
 use sim_core::engine::{mana, turn};
 use sim_core::human::mana as human_mana;
@@ -763,4 +764,91 @@ fn a_person_taps_for_tinder_walls_damage() {
     let f = g.registry.get(card(&g, "Tinder Wall")).unwrap().blocks.unwrap();
     f(&mut g, wall, Q, &[big], P, &mut assign).unwrap();
     assert!(g.perm(mountain).tapped && !g.perm(wall).on_bf);
+}
+
+// ================================================================== item 1: the colours left floating
+
+/// W U B R G C of p's floating mana, the AI's or a person's
+fn left_floating(g: &Game, by_hand: bool) -> [u32; 6] {
+    let kinds = [Kind::W, Kind::U, Kind::B, Kind::R, Kind::G, Kind::C];
+    let mut out = [0; 6];
+    if by_hand {
+        out.copy_from_slice(&g.player(P).pool.m[..6]);
+    } else {
+        for m in g.player(P).mana.iter() {
+            out[kinds.iter().position(|&k| k == m.key.kind).expect("a colour or {C}")] += m.amt;
+        }
+    }
+    out
+}
+
+/// pays, by the AI's payment or a person's automatic one, and returns what floats
+fn floats_after(board: &dyn Fn(&mut Game), by_hand: bool, generic: u32, pips: &str) -> [u32; 6] {
+    let mut g = game();
+    board(&mut g);
+    if by_hand {
+        person(&mut g, P, "");
+        assert!(human_mana::tap_to_pay(&mut g, P, generic, pips).unwrap(), "{{{generic}}}{pips} by hand");
+        assert_eq!(human_mana::pay_from_pool(&mut g, P, generic, pips), None, "{{{generic}}}{pips} from the pool");
+    } else {
+        assert!(mana::pay(&mut g, P, generic, pips, false).unwrap(), "{{{generic}}}{pips}");
+    }
+    left_floating(&g, by_hand)
+}
+
+/// City of Brass's three and Skycloud Expanse's {W}{W}{W}{U}{U}{U} under Nyxbloom Ancient: {1}{W}{W}{U}{U} leaves one
+/// mana each of three colours, not two {W}
+#[test]
+fn the_colours_left_floating_are_chosen_for_the_whole_payment() {
+    says("Nyxbloom Ancient", "it produces three times as much of that mana instead");
+    says("Skycloud Expanse", "{1}, {T}: Add {W}{U}");
+    let board = |g: &mut Game| {
+        perm(g, P, "Nyxbloom Ancient");
+        lands(g, P, "City of Brass", 1, false);
+        lands(g, P, "Skycloud Expanse", 1, false);
+    };
+    for by_hand in [false, true] {
+        let left = floats_after(&board, by_hand, 1, "WWUU");
+        let [w, u, ..] = left;
+        assert_eq!((w, u, left.iter().sum::<u32>(), left[5]), (1, 1, 3, 0), "by hand {by_hand}: {left:?}");
+    }
+}
+
+/// each of the two mana a filter land makes is one colour, three times over under Nyxbloom Ancient: six {B}, six {R} or
+/// three of each. What is spent of them and what floats add to one of those
+#[test]
+fn a_filter_lands_mana_under_nyxbloom_comes_in_threes() {
+    says("Graven Cairns", "Add {B}{B}, {B}{R}, or {R}{R}");
+    let board = |g: &mut Game| {
+        perm(g, P, "Nyxbloom Ancient");
+        lands(g, P, "Graven Cairns", 1, false);
+        // (one of its three {R} pays the Cairns: two are left to spend or float)
+        lands(g, P, "Mountain", 1, false);
+    };
+    for by_hand in [false, true] {
+        for pips in ["B", "BR", "BB", "BBR", "BBBB", "BRRRR", "BBBBRR"] {
+            let left = floats_after(&board, by_hand, 0, pips);
+            let spent = |c: char| pips.matches(c).count() as u32;
+            let made = (left[2] + spent('B'), (left[3] + spent('R')).wrapping_sub(2));
+            assert!([(6, 0), (3, 3), (0, 6)].contains(&made), "{pips}, by hand {by_hand}: made {made:?} {left:?}");
+        }
+    }
+}
+
+/// Ancient Tomb with Wild Growth and a Plains: {2}{W} floats the {G}, not a {C}
+#[test]
+fn an_auras_colour_is_what_floats_beside_colourless_mana() {
+    says("Wild Growth", "adds an additional {G}");
+    let board = |g: &mut Game| {
+        let tomb = lands(g, P, "Ancient Tomb", 1, false)[0];
+        let growth = perm(g, P, "Wild Growth");
+        g.perm_mut(growth).attached = Some(tomb);
+        if !g.auras.contains(&growth) {
+            g.auras.push(growth);
+        }
+        lands(g, P, "Plains", 1, false);
+    };
+    for by_hand in [false, true] {
+        assert_eq!(floats_after(&board, by_hand, 2, "W"), [0, 0, 0, 0, 1, 0], "by hand {by_hand}");
+    }
 }

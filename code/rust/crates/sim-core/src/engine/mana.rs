@@ -2931,7 +2931,6 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
             for j in (0..u.len()).filter(|&j| j != i && (tapped(&plan, j) || one_tap(i, j)) && movable(j)) {
                 let was = price(&plan.used, &plan.col, i, j);
                 let Some(was) = was else { continue };
-                let spare_i = plan.used[i] > letters(&plan.col[i]);
                 let spare_j = plan.used[j] > letters(&plan.col[j]);
                 let pips = plan.col[i].chars().enumerate().filter(|x| x.1 != OWN_FILTER);
                 // (a generic mana over to j; a pip over to j with its mana; a pip for one of j's generic; and every pip
