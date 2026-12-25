@@ -195,7 +195,6 @@ const STARVED: [&str; 8] = [
 ];
 
 #[test]
-#[ignore = "advc: a line's casts are checked as one sum and paid one by one, open"]
 fn a_line_the_mana_pays_for_is_paid_to_its_end() {
     let (boards, bad) = unfinished(&STARVED, 120);
     assert!(boards > 500, "{boards}");
@@ -215,20 +214,19 @@ fn the_other_lines_finish_on_exact_mana() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
-/// on every board where the Oracle line starves itself, some choice of sources for the Oracle leaves the {B}
+/// the enumeration behind the count above: on every such board some choice of sources for the Oracle leaves the {B}, so
+/// the line must finish on every one of them
 #[test]
 fn the_oracle_line_could_have_been_paid() {
     let row = table::rows().into_iter().find(|r| r.line.starts_with(STARVED[0])).unwrap();
     let i = line_index(row.line);
-    let mut starved = 0;
+    let mut boards = 0;
     for seed in 0..400 {
         let Some((g, added)) = exact_board(&row, seed) else { continue };
         let mut went = g.clone();
         combos::attempt(&mut went, P, i as i64).unwrap();
-        if !stat(&went, "combo_stopped") {
-            continue;
-        }
-        starved += 1;
+        assert!(!stat(&went, "combo_stopped"), "seed {seed}, {added:?}: the line stopped");
+        boards += 1;
         let (first, second) = (card(&g, "Thassa's Oracle"), card(&g, "Demonic Consultation"));
         let open: Vec<PermId> =
             g.player(P).lands.iter().chain(&g.player(P).perms).copied().filter(|&m| !g.perm(m).tapped).collect();
@@ -245,12 +243,11 @@ fn the_oracle_line_could_have_been_paid() {
         });
         assert!(works, "seed {seed}, {added:?}: not payable at all");
     }
-    assert!(starved > 5, "{starved}");
+    assert!(boards > 300, "{boards}");
 }
 
 /// Silence and Orim's Chant are cast first only "when the mana for both is there": the line is still payable then
 #[test]
-#[ignore = "advc: the protection spell is paid with the line's mana, open"]
 fn the_line_is_still_payable_after_its_protection() {
     let i = line_index("Demonic Consultation");
     let mut bad = vec![];
@@ -281,7 +278,6 @@ fn the_line_is_still_payable_after_its_protection() {
 
 /// the unbounded mana casts Faerie Mastermind too when Finale of Devastation is gone: it casts Thrasios and Finale
 #[test]
-#[ignore = "advc: the finishing Mastermind is paid from the lands and not from the loop, open"]
 fn a_thrasios_loop_finishes_through_faerie_mastermind() {
     let mut bad = vec![];
     for r in table::rows().iter().filter(|r| r.deck == THRAS && !r.line.contains("Hullbreaker")) {
@@ -345,7 +341,6 @@ const CHANGERS: [(&str, PlayerId); 5] = [
 /// Phantom Interference {U}, spree +{1} counter, +{3} Spirit. Both modes cost {4}{U}; Trinisphere adds nothing to
 /// that, a Sapphire Medallion takes {1} off once
 #[test]
-#[ignore = "advc: the second spree mode is charged too little beside a Medallion or a Trinisphere, open"]
 fn both_modes_of_phantom_interference_cost_their_sum() {
     let mut bad = vec![];
     for (k, (name, who)) in CHANGERS.into_iter().enumerate() {
@@ -373,7 +368,6 @@ fn both_modes_of_phantom_interference_cost_their_sum() {
 /// the cost with what was chosen as the spell was cast is one total, whether it is priced at once (`plus`) or what is
 /// left is asked for later (`still_due`). Return the Favor {R}{R}, spree +{1}; Orim's Chant {W}, kicker {W}
 #[test]
-#[ignore = "advc: named_cost forgets what a minimum covers, still_due charges a covered colour, open"]
 fn an_added_cost_is_part_of_the_one_total() {
     let mut bad = vec![];
     for (name, favor, chant) in
@@ -399,7 +393,6 @@ fn an_added_cost_is_part_of_the_one_total() {
 
 /// Baleful Mastery may be cast for {1}{B}: a Jet Medallion makes that {B} (CR 118.9d, 601.2f)
 #[test]
-#[ignore = "advc: a reduction is not taken off an alternative cost with mana in it, open"]
 fn a_medallion_reduces_an_alternative_cost() {
     for (medallion, price) in [(false, 2), (true, 1)] {
         for n in 0..4 {
@@ -417,7 +410,6 @@ fn a_medallion_reduces_an_alternative_cost() {
 
 /// "spend mana as though it were mana of any color" pays no {C}: colorless is not a color (CR 105.1, 107.4c)
 #[test]
-#[ignore = "advc: mana of any colour pays a {C}, open"]
 fn mana_of_any_colour_pays_no_colourless_symbol() {
     for (land, pays) in [("Wastes", true), ("Swamp", false)] {
         let mut g = game_of(&["anikthea-enduring-enchantments", KRAUM], 1);
@@ -532,7 +524,6 @@ fn a_cost_with_one_addition_is_the_rules_total() {
 }
 
 #[test]
-#[ignore = "advc: a coloured addition uses up a reduction it cannot use, open"]
 fn a_cost_with_two_additions_is_the_rules_total() {
     let (_, bad) = sums(&[&[(0, "U"), (1, "")], &[(1, "U"), (2, "")], &[(0, "UU"), (0, "U")]]);
     assert!(bad.is_empty(), "{}", bad.join("\n"));
@@ -583,7 +574,6 @@ fn a_persons_force_of_will_is_taxed_once() {
 // ------------------------------------------------------------------ 3. what an unpaid cost leaves behind
 /// Tamiyo, Field Researcher's emblem makes the Embercleave in hand free; it is priced again once it has left the hand
 #[test]
-#[ignore = "advc: Embercleave is priced and paid after it left the hand, and is lost, open"]
 fn an_embercleave_that_is_not_paid_for_stays_in_hand() {
     let mut g = game_of(&[SISAY, KRAUM], 1);
     let c = card(&g, "Embercleave");
@@ -603,7 +593,6 @@ fn an_embercleave_that_is_not_paid_for_stays_in_hand() {
 /// Emry, Lurker of the Loch; Q removes the creature whose mana was to pay for the card. Emry is tapped and the ability
 /// was used: that is a change, and no payment here can be called checked
 #[test]
-#[ignore = "advc: a payment after an answered ability is called checked, open"]
 fn an_ability_whose_mana_is_removed_in_response_was_still_used() {
     let mut g = game_of(&[URZA, KRAUM], 1);
     let emry = ready_perm(&mut g, P, "Emry, Lurker of the Loch");
@@ -642,7 +631,6 @@ fn an_ability_whose_mana_is_removed_in_response_was_still_used() {
 
 /// Nature's Rhythm: the harmonize option counts the mana of the creature it then taps
 #[test]
-#[ignore = "advc: the creature tapped for harmonize was also the mana, open"]
 fn harmonize_is_offered_only_when_it_can_be_cast() {
     let mut g = game_of(&[THRAS, KRAUM], 1);
     let v = ready_perm(&mut g, P, "Enduring Vitality"); // 3/3, and creatures tap for mana
@@ -660,7 +648,6 @@ fn harmonize_is_offered_only_when_it_can_be_cast() {
 
 /// Louisoix's Sacrifice: the legend sacrificed may not be the only source of the {U}
 #[test]
-#[ignore = "advc: Louisoix's Sacrifice sacrifices the legend that was to pay for it, open"]
 fn louisoixs_sacrifice_keeps_the_legend_that_pays() {
     let mut g = game_of(&[THRAS, KRAUM], 1);
     let legend = ready_perm(&mut g, P, "Tymna the Weaver");
@@ -679,7 +666,6 @@ fn louisoixs_sacrifice_keeps_the_legend_that_pays() {
 // ------------------------------------------------------------------ 5. what forbids a free cast
 /// Conqueror's Flail attached: "your opponents can't cast spells during your turn", free or not
 #[test]
-#[ignore = "advc: a free cast does not ask Conqueror's Flail, open"]
 fn a_free_cast_asks_conquerors_flail() {
     for name in ["Grand Abolisher", "Conqueror's Flail"] {
         let mut g = game_of(&[URZA, KRAUM], 1);
@@ -698,7 +684,6 @@ fn a_free_cast_asks_conquerors_flail() {
 /// Teferi, Time Raveler: "Each opponent can cast spells only any time they could cast a sorcery", so never while a
 /// spell or ability resolves (its ruling of 2019-05-03); Isochron Scepter asks it, cascade and discover do not
 #[test]
-#[ignore = "advc: a spell is cast free during a resolution past Teferi, Time Raveler, open"]
 fn no_spell_is_cast_during_a_resolution_past_teferi() {
     for teferi in [false, true] {
         for how in ["cascade", "discover"] {

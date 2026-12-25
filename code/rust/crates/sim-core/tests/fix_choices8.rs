@@ -1,0 +1,637 @@
+//! The sixth repair round of the card choices: a plan paid in parts, the one total of a cost (CR 601.2f), what a cast's
+//! other cost takes, and the locks every way of casting asks. Oracle source: code/data/scryfall_cache.json.
+
+use sim_core::control::{Answer, Request};
+use sim_core::engine::cast;
+use sim_core::engine::mana;
+use sim_core::engine::pool::Kind;
+use sim_core::engine::reserve::{self, Later};
+use sim_core::engine::zones;
+use sim_core::human::script::ScriptHuman;
+use sim_core::ids::{CardId, PermId, PlayerId};
+use sim_core::impls::legends;
+use sim_core::state::{Ctx, Game, Step};
+use sim_core::testkit::*;
+use std::sync::Arc;
+
+const P: PlayerId = PlayerId(0);
+const Q: PlayerId = PlayerId(1);
+const R: PlayerId = PlayerId(2);
+const SISAY: &str = "sisay-legends-toolbox";
+const KRAUM: &str = "kraum-tymna-blue-breach-midrange";
+const KRENKO: &str = "krenko-mono-red-goblins";
+
+fn game_of(keys: &[&str], seed: u64) -> Game {
+    let mut g = table_with(keys, seed, 40);
+    for p in &mut g.players {
+        p.hand.clear();
+    }
+    g.active = Some(P);
+    g.step = Step::Main1;
+    g
+}
+
+fn ready_perm(g: &mut Game, p: PlayerId, name: &str) -> PermId {
+    let m = perm(g, p, name);
+    g.perm_mut(m).sick = false;
+    m
+}
+
+/// a small generator of its own, so that a board does not depend on the game's
+struct Dice(u64);
+impl Dice {
+    fn below(&mut self, n: usize) -> usize {
+        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        ((self.0 >> 33) as usize) % n
+    }
+}
+
+// ------------------------------------------------------------------ a sum paid in parts
+/// sources that make one mana, two, one of several colours, a filter, a creature's and a restricted one
+const SOURCES: [&str; 24] = [
+    "Island",
+    "Swamp",
+    "Plains",
+    "Forest",
+    "Mountain",
+    "Command Tower",
+    "City of Brass",
+    "Mana Confluence",
+    "Underground Sea",
+    "Tundra",
+    "Ancient Tomb",
+    "Exotic Orchard",
+    "Dimir Signet",
+    "Azorius Signet",
+    "Orzhov Signet",
+    "Simic Signet",
+    "Talisman of Dominance",
+    "Sol Ring",
+    "Arcane Signet",
+    "Fellwar Stone",
+    "Prismatic Lens",
+    "Mana Vault",
+    "Birds of Paradise",
+    "Llanowar Elves",
+];
+
+fn board(seed: u64) -> (Game, Dice, Vec<String>) {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    let mut d = Dice(seed.wrapping_mul(7919) + 13);
+    let mut added = vec![];
+    for _ in 0..1 + d.below(5) {
+        let n = SOURCES[d.below(SOURCES.len())];
+        if added.iter().any(|x| x == n) {
+            continue;
+        }
+        added.push(n.to_string());
+        let c = card(&g, n);
+        if g.db.get(c).land {
+            g.add_land(P, c, false);
+        } else {
+            ready_perm(&mut g, P, n);
+        }
+    }
+    let treasures = d.below(3) as u32;
+    g.player_mut(P).treasures = treasures;
+    added.push(format!("{treasures} Treasures"));
+    // (a ritual's mana already in the pool)
+    if d.below(3) == 0 {
+        let n = 1 + d.below(3) as u32;
+        g.player_mut(P).mana.add(Kind::Any, n);
+        added.push(format!("{n} floating"));
+    }
+    (g, d, added)
+}
+
+/// one to four costs, each {0}-{3} and up to two symbols
+fn parts(d: &mut Dice) -> Vec<(u32, String)> {
+    (0..2 + d.below(3))
+        .map(|_| {
+            let generic = d.below(3) as u32;
+            let pips = (0..d.below(3)).map(|_| ['W', 'U', 'B', 'R', 'G', 'C'][d.below(6)]).collect();
+            (generic, pips)
+        })
+        .collect()
+}
+
+/// whenever the sum is payable from the sources there are, every part is paid, one after another
+#[test]
+fn every_part_of_a_payable_sum_is_paid() {
+    let (mut payable, mut bad) = (0, vec![]);
+    for seed in 0..6000 {
+        let (mut g, mut d, added) = board(seed);
+        let ps = parts(&mut d);
+        let gn: u32 = ps.iter().map(|x| x.0).sum();
+        let pips: String = ps.iter().map(|x| x.1.as_str()).collect();
+        if !mana::can_pay(&g, P, gn, &pips, false) {
+            continue;
+        }
+        payable += 1;
+        let later: Vec<Later> = ps.iter().map(|(n, s)| Later::ability(*n, s)).collect();
+        for k in 0..later.len() {
+            if !reserve::pay_part(&mut g, P, &later[k], &later[k + 1..]).unwrap().ok() {
+                bad.push(format!("seed {seed}: part {k} of {ps:?} from {added:?}"));
+                break;
+            }
+        }
+    }
+    assert!(payable > 800, "{payable}");
+    assert!(bad.is_empty(), "{} of {payable}:\n{}", bad.len(), bad[..bad.len().min(10)].join("\n"));
+}
+
+/// nothing is paid when the rest could not be paid after
+#[test]
+fn a_part_is_not_paid_when_the_rest_could_not_be() {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    lands(&mut g, P, "Island", 2, false);
+    let rest = [Later::ability(0, "B")];
+    assert!(!reserve::pay_part(&mut g, P, &Later::ability(1, ""), &rest).unwrap().ok());
+    assert!(g.player(P).lands.iter().all(|&m| !g.perm(m).tapped));
+}
+
+/// Mishra's Workshop's mana pays artifact spells only: the Island pays the ability, whichever comes first
+#[test]
+fn restricted_mana_is_left_for_the_part_it_may_pay() {
+    for ability_first in [true, false] {
+        let mut g = game_of(&[KRAUM, SISAY], 1);
+        lands(&mut g, P, "Mishra's Workshop", 1, false);
+        lands(&mut g, P, "Island", 1, false);
+        let rock = hand(&mut g, P, &["Chromatic Lantern"])[0];
+        let spell = Later::spell(rock, &mana::cost_of(&g, P, rock));
+        let ability = Later::ability(1, "");
+        let order = if ability_first { [ability, spell] } else { [spell, ability] };
+        for k in 0..2 {
+            assert!(
+                reserve::pay_part(&mut g, P, &order[k], &order[k + 1..]).unwrap().ok(),
+                "ability first: {ability_first}, part {k}"
+            );
+        }
+    }
+}
+
+/// a convoke spell after an ability: the creature that convokes is not the one tapped for the ability's mana
+#[test]
+fn a_convoke_part_keeps_its_creatures() {
+    for n in [2, 3] {
+        let mut g = game_of(&[SISAY, KRAUM], 1);
+        lands(&mut g, P, "Forest", 1, false);
+        for _ in 0..n {
+            ready_perm(&mut g, P, "Llanowar Elves");
+        }
+        let chord = hand(&mut g, P, &["Chord of Calling"])[0];
+        let spell = Later::Cost { card: Some(chord), generic: 0, pips: "GGG".into(), convoke: true };
+        let order = [Later::ability(0, "G"), spell];
+        let can = reserve::payable(&g, P, &order);
+        assert_eq!(can, n == 3, "{n} Elves");
+        if can {
+            for k in 0..2 {
+                assert!(reserve::pay_part(&mut g, P, &order[k], &order[k + 1..]).unwrap().ok(), "{n} Elves, part {k}");
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ one total (CR 601.2f)
+/// the cards that change costs, alone and in pairs: (name, its controller, generic more, generic less, at least)
+type Changer = (&'static str, PlayerId, u32, u32, u32);
+
+fn boards(medallion: &'static str) -> Vec<Vec<Changer>> {
+    let tri: Changer = ("Trinisphere", R, 0, 0, 3);
+    let thorn: Changer = ("Thorn of Amethyst", R, 1, 0, 0);
+    let grid: Changer = ("Defense Grid", R, 3, 0, 0);
+    let less: Changer = (medallion, P, 0, 1, 0);
+    vec![
+        vec![],
+        vec![tri],
+        vec![thorn],
+        vec![grid],
+        vec![less],
+        vec![tri, less],
+        vec![thorn, less],
+        vec![tri, thorn],
+        vec![grid, tri],
+        vec![grid, less],
+    ]
+}
+
+/// a person who answers by the prompt: the first of `picks` whose key is in it takes the first choice that holds its
+/// value
+fn person(g: &mut Game, picks: Vec<(&'static str, String)>) {
+    let mut used = vec![false; picks.len()];
+    let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        if r.kind == "priority" {
+            return Answer::Action(serde_json::json!({"do":"pass"}));
+        }
+        for (i, (key, want)) in picks.iter().enumerate() {
+            if used[i] || !r.prompt.contains(key) {
+                continue;
+            }
+            if let Some(k) = r.choices.iter().position(|c| c.contains(want.as_str())) {
+                used[i] = true;
+                return Answer::Pick(k);
+            }
+        }
+        if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
+    }));
+    g.humans.add(P, h);
+}
+
+/// a spell with something added to its cost: the card, the printed generic and symbols, what the choices add, and the
+/// answers that make them
+struct Added {
+    name: &'static str,
+    medallion: &'static str,
+    base: (u32, &'static str),
+    more: (u32, &'static str),
+    picks: &'static [(&'static str, &'static str)],
+}
+
+const ADDED: [Added; 9] = [
+    // multikicker {1} once and X = 2
+    Added {
+        name: "Comet Storm",
+        medallion: "Ruby Medallion",
+        base: (0, "RR"),
+        more: (3, ""),
+        picks: &[("multikicker", "kick once"), ("choose X", "X = 2")],
+    },
+    // X alone
+    Added {
+        name: "Comet Storm",
+        medallion: "Ruby Medallion",
+        base: (0, "RR"),
+        more: (2, ""),
+        picks: &[("multikicker", "no kicker"), ("choose X", "X = 2")],
+    },
+    // kicker {W}
+    Added {
+        name: "Orim's Chant",
+        medallion: "Pearl Medallion",
+        base: (0, "W"),
+        more: (0, "W"),
+        picks: &[("kicker", "kick it")],
+    },
+    // kicker {2}{W}
+    Added {
+        name: "Galadriel's Dismissal",
+        medallion: "Pearl Medallion",
+        base: (0, "W"),
+        more: (2, "W"),
+        picks: &[("kicker?", "kicker {2}{W}")],
+    },
+    // entwine {1}{R}
+    Added {
+        name: "Savage Beating",
+        medallion: "Ruby Medallion",
+        base: (3, "RR"),
+        more: (1, "R"),
+        picks: &[("entwine", "")],
+    },
+    // overload {6}{U} of {1}{U}
+    Added {
+        name: "Cyclonic Rift",
+        medallion: "Sapphire Medallion",
+        base: (1, "U"),
+        more: (5, ""),
+        picks: &[("cast", "overload")],
+    },
+    // overload {4}{R} of {R}
+    Added {
+        name: "Vandalblast",
+        medallion: "Ruby Medallion",
+        base: (0, "R"),
+        more: (4, ""),
+        picks: &[("cast", "overload")],
+    },
+    // overload {4}{W}{W} of {1}{W}
+    Added {
+        name: "Winds of Abandon",
+        medallion: "Pearl Medallion",
+        base: (1, "W"),
+        more: (3, "W"),
+        picks: &[("how?", "overload")],
+    },
+    // strive: {2}{R} for the second target
+    Added {
+        name: "Twinflame",
+        medallion: "Ruby Medallion",
+        base: (1, "R"),
+        more: (2, "R"),
+        picks: &[("target creature #1", ""), ("target creature #2", "")],
+    },
+];
+
+/// every kind of added cost, with real cards, under each pair of cards that change costs: a person pays exactly the
+/// rules' total, once
+#[test]
+fn a_cost_with_an_addition_is_one_total() {
+    let mut bad = vec![];
+    let mut n = 0;
+    for a in &ADDED {
+        for board in boards(a.medallion) {
+            let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias"], 1);
+            // (Defense Grid taxes what is cast on another player's turn; only the instants can be)
+            let grid = board.iter().any(|x| x.0 == "Defense Grid");
+            let c = card(&g, a.name);
+            if grid && !g.db.get(c).instant {
+                continue;
+            }
+            if grid {
+                g.active = Some(Q);
+            }
+            let c = hand(&mut g, P, &[a.name])[0];
+            ready_perm(&mut g, P, "Llanowar Elves");
+            ready_perm(&mut g, P, "Birds of Paradise");
+            ready_perm(&mut g, Q, "Sol Ring");
+            ready_perm(&mut g, Q, "Grave Titan");
+            let (mut more, mut less, mut floor) = (0, 0, 0);
+            for &(name, who, m, l, f) in &board {
+                perm(&mut g, who, name);
+                (more, less, floor) = (more + m, less + l, floor.max(f));
+            }
+            let pips = format!("{}{}", a.base.1, a.more.1);
+            let symbols = pips.len() as u32;
+            let generic = (a.base.0 + a.more.0 + more).saturating_sub(less).max(floor.saturating_sub(symbols));
+            let total = generic + symbols;
+            // three more than the total in the pool: what is left shows what was paid
+            for x in pips.chars() {
+                g.player_mut(P).pool.add(x, 1);
+            }
+            g.player_mut(P).pool.add('C', generic + 3);
+            // (an empty value: the first choice)
+            person(&mut g, a.picks.iter().map(|&(k, v)| (k, v.to_string())).collect());
+            let said = if a.name == "Twinflame" {
+                // (a person strives through the card's own way to cast it)
+                sim_core::human::cards::cast_from_hand(&mut g, P, c)
+            } else {
+                sim_core::human::human::cast(&mut g, P, c, "hand")
+            };
+            let left = g.player(P).pool.total();
+            n += 1;
+            if g.player(P).hand.contains(&c) || left != 3 {
+                let names: Vec<&str> = board.iter().map(|x| x.0).collect();
+                bad.push(format!(
+                    "{} under {names:?}: paid {} for {total} ({said:?})",
+                    a.name,
+                    total as i64 + 3 - i64::from(left)
+                ));
+            }
+        }
+    }
+    assert!(n > 70, "{n}");
+    assert!(bad.is_empty(), "{} of {n}:\n{}", bad.len(), bad.join("\n"));
+}
+
+// ------------------------------------------------------------------ the locks
+/// split second and Rule of Law stop a free cast as they stop any other
+#[test]
+fn a_free_cast_asks_split_second_and_rule_of_law() {
+    for lock in ["", "Krosan Grip", "Rule of Law"] {
+        let mut g = game_of(&[KRAUM, SISAY], 1);
+        let c = card(&g, "Brainstorm");
+        g.player_mut(P).library.retain(|&x| x != c);
+        g.player_mut(P).exile.push(c);
+        match lock {
+            "Krosan Grip" => {
+                let grip = card(&g, "Krosan Grip");
+                g.locks_used = true;
+                let it = sim_core::engine::stack::spell_item(&mut g, Q, grip, Ctx::default(), 5.0);
+                g.stack.push(it);
+            }
+            "Rule of Law" => {
+                perm(&mut g, Q, "Rule of Law");
+                let other = card(&g, "Ponder");
+                let st = g.turn_stamp();
+                g.player_mut(P).turn_casts = Some((st, vec![other]));
+            }
+            _ => {}
+        }
+        let paid = cast::pay_free(&mut g, P, c, "exile").unwrap().ok();
+        assert_eq!(paid, lock.is_empty(), "{lock}");
+    }
+}
+
+/// a spell cast while something resolves, or in response on the caster's own turn, is never at sorcery timing: Teferi,
+/// Time Raveler stops it, and only he does
+#[test]
+fn teferi_stops_a_cast_during_a_resolution_and_a_response() {
+    for teferi in [false, true] {
+        let mut g = game_of(&[KRAUM, SISAY], 1);
+        let c = card(&g, "Brainstorm");
+        if teferi {
+            perm(&mut g, Q, "Teferi, Time Raveler");
+        }
+        assert_eq!(cast::pay_free_resolving(&mut g, P, c, "exile").unwrap().ok(), !teferi);
+        assert!(cast::castable(&g, P, c, "hand"), "an empty stack in P's own main phase");
+        let it = sim_core::engine::stack::spell_item(&mut g, Q, c, Ctx::default(), 5.0);
+        g.stack.push(it);
+        assert_eq!(cast::castable(&g, P, c, "hand"), !teferi, "a spell on the stack");
+    }
+}
+
+/// Fierce Guardianship with a commander out is free: a tax is all its caster pays
+#[test]
+fn fierce_guardianship_is_free_with_a_commander_out() {
+    for (tax, cost) in [("", 0), ("Thorn of Amethyst", 1), ("Trinisphere", 3)] {
+        for n in 0..4 {
+            let mut g = game_of(&[KRAUM, SISAY, KRENKO], 1);
+            if !tax.is_empty() {
+                perm(&mut g, R, tax);
+            }
+            let commander = g.player(Q).cmds_in_zone().next().unwrap();
+            let name = g.db.get(commander).name.to_string();
+            let m = perm(&mut g, Q, &name);
+            g.perm_mut(m).is_cmd = true;
+            let tutor = card(&g, "Demonic Tutor");
+            let it = sim_core::engine::stack::spell_item(&mut g, P, tutor, Ctx::default(), 9.0);
+            let id = it.id;
+            g.stack.push(it);
+            let fg = hand(&mut g, Q, &["Fierce Guardianship"])[0];
+            let wastes = lands(&mut g, Q, "Wastes", n, false);
+            let went = sim_core::engine::stack::cast_counter_spell(&mut g, Q, fg, id).unwrap();
+            let paid = wastes.iter().filter(|&&m| g.perm(m).tapped).count();
+            assert_eq!((went, paid), (n >= cost, if n >= cost { cost } else { 0 }), "{tax}, {n} Wastes");
+        }
+    }
+}
+
+// ------------------------------------------------------------------ the record of the mana spent
+/// Satoru draws for a creature cast with no mana spent: a free spell's window holds a paid one, whose window holds a
+/// flash creature cast free by a cascade trigger. Each keeps its own record
+#[test]
+fn casts_nested_three_deep_keep_their_own_record_of_mana_spent() {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    ready_perm(&mut g, P, "Satoru, the Infiltrator");
+    let [outer, middle, inner] = ["Llanowar Elves", "Birds of Paradise", "Snapcaster Mage"].map(|n| card(&g, n));
+    for c in [outer, middle, inner] {
+        g.player_mut(P).library.retain(|&x| x != c);
+    }
+    let drawn = |g: &Game| g.player(P).hand.len();
+
+    cast::clear_mana_record(&mut g);
+    let mut first = cast::cast_unstacked(&mut g, P, outer).unwrap();
+    let record = cast::take_mana_record(&mut g, P);
+    assert_eq!(record, (0, false));
+
+    g.mana_spent = 2;
+    g.mana_colored = true;
+    let mut second = cast::cast_unstacked(&mut g, P, middle).unwrap();
+    assert!(second.window(&mut g, P, middle, 1.0, vec![]).unwrap());
+
+    // inside it: a cascade (a trigger) casts a flash creature free
+    g.player_mut(P).library.push(inner);
+    let before = drawn(&g);
+    assert!(legends::cascade(&mut g, P, 6, "Cascade").unwrap());
+    assert_eq!(drawn(&g), before + 1, "the cascaded creature had no mana spent on it");
+
+    let paid = cast::take_mana_record(&mut g, P);
+    assert_eq!(paid, (0, false), "the middle spell's record was taken as it was cast");
+    let before = drawn(&g);
+    assert!(first.window(&mut g, P, outer, 1.0, vec![]).unwrap());
+    zones::enter(&mut g, P, outer, zones::Enter { was_cast: true, ..Default::default() }).unwrap();
+    assert_eq!(drawn(&g), before + 1, "no mana was spent on the outer creature");
+}
+
+/// a copy of a permanent spell enters as a token: the record of the spell being paid for is not its own, and stays
+#[test]
+fn a_copy_of_a_permanent_spell_leaves_the_record_alone() {
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    let c: CardId = card(&g, "Grave Titan");
+    let creatures = g.player(P).perms.len();
+    g.mana_spent = 6;
+    g.mana_colored = true;
+    cast::copy_spell(&mut g, P, c, None, false).unwrap();
+    assert!(g.player(P).perms.len() > creatures, "the token entered");
+    assert_eq!(cast::take_mana_record(&mut g, P), (6, true));
+}
+
+// ------------------------------------------------------------------ the parts of a total after it is made
+/// convoke pays for the total after every increase and minimum (601.2f, 702.51a): what is left for mana is that total
+/// less the creatures, and neither the tax nor Trinisphere is put on it again
+#[test]
+fn convoke_leaves_the_total_less_the_creatures() {
+    for (spell, creature, total) in
+        [("Triplicate Spirits", "Llanowar Elves", 6), ("Clever Concealment", "Esper Sentinel", 4)]
+    {
+        for (tax, more) in [("", 0), ("Thorn of Amethyst", 1), ("Trinisphere", 0)] {
+            let mut g = game_of(&[KRAUM, SISAY, KRENKO], 1);
+            if !tax.is_empty() {
+                perm(&mut g, R, tax);
+            }
+            let c = hand(&mut g, P, &[spell])[0];
+            let creatures: Vec<PermId> = (0..3).map(|_| ready_perm(&mut g, P, creature)).collect();
+            g.player_mut(P).pool.add('W', 2);
+            g.player_mut(P).pool.add('C', 10);
+            let picks = [("phase out which", ""), ("convoke", creature), ("convoke", creature), ("convoke", creature)];
+            person(&mut g, picks.iter().map(|&(k, v)| (k, v.to_string())).collect());
+            let said = sim_core::human::cards::cast_from_hand(&mut g, P, c);
+            assert!(!g.player(P).hand.contains(&c), "{spell}, {tax}: {said:?}");
+            assert_eq!(12 - g.player(P).pool.total(), total + more - 3, "{spell}, {tax}: {said:?}");
+            // (Clever Concealment may phase the creatures out after they have paid)
+            assert!(creatures.iter().all(|&m| g.perm(m).tapped), "{spell}, {tax}");
+        }
+    }
+}
+
+/// a symbol paid with life (Phyrexian, K'rrik) still counts towards a minimum total, also when something is added to
+/// the cost afterwards
+#[test]
+fn a_symbol_paid_with_life_still_counts_towards_the_minimum() {
+    for (name, needs) in [("Mental Misstep", ""), ("Dark Ritual", "K'rrik, Son of Yawgmoth")] {
+        for trinisphere in [false, true] {
+            let mut g = game_of(&[KRAUM, SISAY, KRENKO], 1);
+            if !needs.is_empty() {
+                perm(&mut g, P, needs);
+            }
+            if trinisphere {
+                perm(&mut g, R, "Trinisphere");
+            }
+            let c = hand(&mut g, P, &[name])[0];
+            let by_life = mana::cost_of(&g, P, c).with_pips(String::new());
+            let floor = if trinisphere { 2 } else { 0 };
+            assert_eq!((by_life.generic(), by_life.pips()), (floor, ""), "{name}, Trinisphere {trinisphere}");
+            assert_eq!(by_life.plus(1, "").generic(), floor.max(1), "{name}: one added");
+            assert_eq!(by_life.plus(4, "").generic(), 4, "{name}: four added");
+        }
+    }
+}
+
+/// a reduction that was not used up covers what is added later (601.2f): Emet-Selch off a spell cast from a graveyard,
+/// and the same reduction put on a cost made for a card in no zone (Tergrid's Lantern)
+#[test]
+fn an_unused_reduction_covers_a_later_addition() {
+    for emet in [false, true] {
+        let mut g = game_of(&[KRAUM, SISAY], 1);
+        if emet {
+            perm(&mut g, P, "Emet-Selch of the Third Seat");
+        }
+        let c = card(&g, "Orim's Chant");
+        g.player_mut(P).gy.push(c);
+        let cost = mana::cost_of(&g, P, c);
+        for added in 0..5 {
+            let want = if emet { u32::saturating_sub(added, 2) } else { added };
+            assert_eq!(cost.plus(added, "").generic(), want, "Emet-Selch {emet}, {added} added");
+        }
+        assert_eq!(cost.pips(), "W", "no reduction takes a coloured symbol");
+    }
+    let mut g = game_of(&[KRAUM, SISAY], 1);
+    for n in ["Etherium Sculptor", "Foundry Inspector"] {
+        perm(&mut g, P, n);
+    }
+    let lantern = card(&g, "Tergrid's Lantern");
+    let cost = mana::named_cost(&g, P, lantern, 3, "B").reduced(2, 0);
+    assert_eq!((cost.generic(), cost.plus(1, "").generic(), cost.plus(3, "").generic()), (0, 0, 2));
+}
+
+// ------------------------------------------------------------------ what another cost takes
+/// Sephara's four flyers are not what pays her {W}: with no other source a mana flyer pays and four others are tapped,
+/// and with only three others she is not offered
+#[test]
+fn the_flyers_tapped_for_sephara_do_not_pay_her_white() {
+    for others in [3, 4] {
+        let mut g = game_of(&[KRAUM, SISAY], 1);
+        let birds = ready_perm(&mut g, P, "Birds of Paradise");
+        let flyers: Vec<PermId> = ["Lyra Dawnbringer", "Reya Dawnbringer", "Dazzling Angel", "Sunblast Angel"]
+            .iter()
+            .take(others)
+            .map(|n| ready_perm(&mut g, P, n))
+            .collect();
+        let c = hand(&mut g, P, &["Sephara, Sky's Blade"])[0];
+        let f = g.registry.get(c).unwrap().hand_options.unwrap();
+        let o = f(&mut g, c, P, Some(false)).unwrap();
+        assert_eq!(o.len(), others - 3, "{others} other flyers");
+        if let Some(act) = o.first().and_then(|o| o.act.as_ref()) {
+            assert!(sim_core::ai::act::perform(&mut g, P, act).unwrap());
+            assert!(!g.player(P).hand.contains(&c));
+            assert!(flyers.iter().chain(&[birds]).all(|&m| g.perm(m).tapped));
+        }
+    }
+}
+
+// ------------------------------------------------------------------ mana of any type
+/// "mana of any type can be spent to cast it" pays a {C} too: Gonti, Lord of Luxury's card and Bloodsoaked Insight's,
+/// taken through the cards' own code. Thought-Knot Seer is {3}{C}
+#[test]
+fn mana_of_any_type_pays_colorless() {
+    for way in ["Gonti, Lord of Luxury", "Bloodsoaked Insight // Sanguine Morass"] {
+        let mut g = game_of(&[KRAUM, SISAY], 1);
+        let seer = card(&g, "Thought-Knot Seer");
+        g.player_mut(Q).library = vec![seer];
+        if way.starts_with("Gonti") {
+            let gonti = card(&g, way);
+            zones::enter(&mut g, P, gonti, zones::Enter::default()).unwrap();
+        } else {
+            let insight = hand(&mut g, P, &[way])[0];
+            lands(&mut g, P, "Swamp", 7, false);
+            // (cheaper by what opponents lost this turn; the computer casts it only once it is cheap)
+            sim_core::engine::life::lose_life(&mut g, Q, 5, Some(P), sim_core::sym::intern("drain"), None).unwrap();
+            let f = g.registry.get(insight).unwrap().hand_options.unwrap();
+            let o = f(&mut g, insight, P, Some(false)).unwrap();
+            assert!(sim_core::ai::act::perform(&mut g, P, o[0].act.as_ref().unwrap()).unwrap());
+        }
+        assert!(g.player(P).hand.contains(&seer), "{way}: taken");
+        let cost = mana::cost_of(&g, P, seer);
+        assert_eq!((cost.generic(), cost.pips()), (4, ""), "{way}");
+    }
+}
