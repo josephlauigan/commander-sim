@@ -1130,7 +1130,11 @@ fn foundry_tapped(g: &mut Game, src: Src, p: PlayerId, m: PermId, _n: u32) -> Re
 
 /// {3}{U}{U}, {T}: cast any number of the spells exiled with the Foundry free. Activate only as a sorcery.
 fn foundry_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if owner(g, src) != p || post.is_none() || g.active != Some(p) || !can_tap(g, src) || !can_pay(g, p, 3, "UU", false)
+    if owner(g, src) != p
+        || post.is_none()
+        || g.active != Some(p)
+        || !can_tap(g, src)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 3, "UU")
     {
         return Ok(vec![]);
     }
@@ -1194,7 +1198,11 @@ const DOWSER: &str = "Leyline Dowser";
 /// {1}, {T}: mill a card; you may put an instant or sorcery card milled this way into your hand. Tap an untapped
 /// legendary creature you control: untap the Dowser.
 fn dowser_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if owner(g, src) != p || !can_tap(g, src) || !can_pay(g, p, 1, "", false) || g.player(p).library.len() < 12 {
+    if owner(g, src) != p
+        || !can_tap(g, src)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
+        || g.player(p).library.len() < 12
+    {
         return Ok(vec![]);
     }
     // a hole in the mana: at the end of an opponent's turn, or after combat on your own with the mana to spare
@@ -1210,7 +1218,10 @@ fn dowser_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let mut done = false;
     for _ in 0..3 {
-        if !can_tap(g, src) || !can_pay(g, p, 1, "", false) || g.player(p).library.len() < 8 {
+        if !can_tap(g, src)
+            || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
+            || g.player(p).library.len() < 8
+        {
             break;
         }
         if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "")? {
@@ -1231,7 +1242,7 @@ fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             }
         }
         // untap by tapping a legendary creature that has nothing better to do
-        if arg == 0 || !can_pay(g, p, 1, "", false) {
+        if arg == 0 || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "") {
             break;
         }
         let legs: Vec<PermId> = g

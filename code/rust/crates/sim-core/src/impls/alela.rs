@@ -1148,7 +1148,9 @@ fn emry_cast(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         .collect();
     for c in gy {
         let cost = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, &cost, false) {
+        // {T}: Emry is no mana for the card
+        let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() };
+        if !crate::engine::reserve::holding(g, p, taps, |g| can_pay_spell(g, p, c, &cost, false)) {
             continue;
         }
         let v = crate::ai::decks::deck_prio(g, p, c);
@@ -1571,7 +1573,13 @@ fn voucher_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         || !x.on_bf
         || x.tapped
         || x.phased
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0),
+            "",
+        )
     {
         return Ok(vec![]);
     }
@@ -2184,7 +2192,13 @@ fn chimes_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> R
         || !x.on_bf
         || x.tapped
         || x.phased
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0),
+            "",
+        )
     {
         return Ok(vec![]);
     }

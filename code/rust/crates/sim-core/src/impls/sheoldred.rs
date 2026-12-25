@@ -1302,7 +1302,13 @@ fn tome_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     if pages(g, src) < 1
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0),
+            "",
+        )
         || g.player(p).library.is_empty()
     {
         return Ok(vec![]);
@@ -1357,7 +1363,7 @@ fn diary_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     let cost = (5 - pages(g, src)).max(0) as u32;
-    if !can_pay(g, p, cost, "", false) || g.player(p).library.is_empty() {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], cost, "") || g.player(p).library.is_empty() {
         return Ok(vec![]);
     }
     let u = draw_utility(g, p) - 0.1 * cost as f64;

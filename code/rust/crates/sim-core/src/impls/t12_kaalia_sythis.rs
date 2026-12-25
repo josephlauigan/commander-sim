@@ -719,7 +719,9 @@ fn weaver_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != o || !live(g, src) || x.tapped || x.sick || !g.db.get(c).types.has(Types::ENCHANTMENT) {
         return Ok(());
     }
-    if !DRAW_ENGINES.iter().any(|n| mine(g, o, n).is_some_and(|m| is_ench(g, m))) || !can_pay(g, o, 0, "G", false) {
+    if !DRAW_ENGINES.iter().any(|n| mine(g, o, n).is_some_and(|m| is_ench(g, m)))
+        || !crate::engine::mana::can_pay_tapping(g, o, &[src], 0, "G")
+    {
         return Ok(());
     }
     if crate::cardcode::ability_locked(g, src, o) {

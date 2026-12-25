@@ -1378,7 +1378,11 @@ fn landtax(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// {W}, tap: search for a land when an opponent has more lands (and none in hand)
 fn wayfarer(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || g.perm(src).tapped || g.perm(src).sick || !can_pay(g, p, 0, "W", false) {
+    if post.is_none()
+        || g.perm(src).tapped
+        || g.perm(src).sick
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 0, "W")
+    {
         return Ok(vec![]);
     }
     if !behind_on_lands(g, p) || g.player(p).hand.iter().any(|&c| g.db.get(c).land) {

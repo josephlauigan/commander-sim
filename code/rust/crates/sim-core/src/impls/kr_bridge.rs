@@ -283,7 +283,7 @@ fn bridge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     if crate::human::is_human(g, p)
         || !ready(g, p, src)
         || g.player(p).library.is_empty()
-        || !can_pay(g, p, cost(g, p, src), "", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], cost(g, p, src), "")
     {
         return Ok(vec![]);
     }

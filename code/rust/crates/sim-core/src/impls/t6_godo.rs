@@ -387,7 +387,7 @@ fn engineer_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
         || owner(g, src) != p
         || g.perm(src).tapped
         || g.perm(src).sick
-        || !can_pay(g, p, 0, "R", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 0, "R")
         || swap_plan(g, p, Some(3)).is_none()
     {
         return Ok(vec![]);

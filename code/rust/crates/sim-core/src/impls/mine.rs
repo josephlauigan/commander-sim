@@ -1227,7 +1227,7 @@ fn mirror_imprint_options(g: &mut Game, p: PlayerId) -> Vec<Opt> {
             continue;
         }
         for (v, c) in mirror_candidates(g, p) {
-            if !can_pay(g, p, g.db.get(c).cmc, "", false) {
+            if !crate::engine::mana::can_pay_tapping(g, p, &[m], g.db.get(c).cmc, "") {
                 continue;
             }
             out.push(Opt {

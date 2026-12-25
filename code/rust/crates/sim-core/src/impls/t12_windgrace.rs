@@ -407,7 +407,9 @@ fn reclaimer_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
     if p != owner(g, src) || !live(g, src) || x.tapped || (x.sick && !crate::engine::combat::has_haste(g, src)) {
         return Ok(vec![]);
     }
-    if worst_land(g, p, None).is_none_or(|l| key_land(g, l)) || !can_pay(g, p, 2, "", false) {
+    if worst_land(g, p, None).is_none_or(|l| key_land(g, l))
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "")
+    {
         return Ok(vec![]);
     }
     let Some((c, v)) = reclaimer_target(g, p) else { return Ok(vec![]) };

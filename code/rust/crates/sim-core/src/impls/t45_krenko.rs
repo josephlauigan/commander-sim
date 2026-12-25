@@ -385,7 +385,13 @@ fn untapper_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>, leg
     if owner(g, src) != p
         || !live(g, src)
         || g.perm(src).tapped
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0),
+            "",
+        )
     {
         return Ok(vec![]);
     }

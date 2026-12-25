@@ -489,7 +489,8 @@ pub fn inheritance_sac(g: &mut Game, p: PlayerId, src: PermId, t: PlayerId) -> R
 /// yshtola._syphon: {2}{B}, {T}, discard a card: each other player loses 2 life; you gain the total
 pub fn syphon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let x = g.perm(src);
-    if p != x.owner || human(g, p) || x.tapped || x.sick || !can_pay(g, p, 2, "B", false) {
+    if p != x.owner || human(g, p) || x.tapped || x.sick || !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "B")
+    {
         return Ok(vec![]);
     }
     let Some(worst) = syphon_discard(g, p) else { return Ok(vec![]) };

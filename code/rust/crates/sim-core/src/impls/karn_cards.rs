@@ -203,7 +203,7 @@ fn disk_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     if post.is_none() || owner(g, src) != p || !live(g, src) || g.perm(src).tapped || crate::human::is_human(g, p) {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, 1, "", false) {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "") {
         return Ok(vec![]);
     }
     let (ol, ml) = eval(g, p, Wipe::Disk, None);
@@ -256,12 +256,25 @@ fn stone_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     let mut out = vec![];
     let (ol, ml) = stone_swing(g, p, src);
     let u = wipe_util(ol, ml);
-    if can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 0), "", false) && ol >= 5.0 && u >= 0.8 {
+    if crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 0),
+        "",
+    ) && ol >= 5.0
+        && u >= 0.8
+    {
         out.push(ability(u.min(9.0), "Oblivion Stone (destroy)", src, stone_wipe, 0));
     }
     // a fate counter on our best permanent, when the wipe would be good with it (this turn's mana is spare)
-    if can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0), "", false)
-        && let Some(t) = fate_target(g, p, src)
+    if crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0),
+        "",
+    ) && let Some(t) = fate_target(g, p, src)
     {
         let (ol2, ml2) = {
             let held = fate(g, t);
@@ -822,7 +835,13 @@ fn obelisk_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let Some(t) = obelisk_target(g, p) else { return Ok(vec![]) };
-    if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0), "", false) {
+    if !crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0),
+        "",
+    ) {
         return Ok(vec![]);
     }
     Ok(vec![ability(0.5 + 0.35 * pval(g, t).min(9.0), "Unstable Obelisk", src, obelisk_go, 0)])
@@ -1328,7 +1347,7 @@ fn amulet_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     let cost = amulet_cost(g, p, src);
     if !(at_eot || (post == Some(true) && g.active == Some(p)))
         || !amulet_ready(g, p, src)
-        || !can_pay(g, p, cost, "", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], cost, "")
     {
         return Ok(vec![]);
     }

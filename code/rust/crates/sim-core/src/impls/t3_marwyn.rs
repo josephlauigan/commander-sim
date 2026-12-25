@@ -390,10 +390,12 @@ fn eladamri_pick(g: &Game, p: PlayerId) -> Option<(CardId, bool)> {
 /// creature card enters. Only during your turn: the AI uses it in its main phase for a creature of mana value 3+.
 fn eladamri_options(g: &Game, src: PermId, p: PlayerId, post: Option<bool>) -> Vec<Opt> {
     let x = g.perm(src);
-    if post.is_none() || g.active != Some(p) || x.tapped || x.sick || !can_pay(g, p, 0, "G", false) {
+    if post.is_none() || g.active != Some(p) || x.tapped || x.sick {
         return vec![];
     }
-    if eladamri_tappers(g, p, src).is_none() {
+    if eladamri_tappers(g, p, src)
+        .is_none_or(|(a, b)| !crate::engine::mana::can_pay_tapping(g, p, &[src, a, b], 0, "G"))
+    {
         return vec![];
     }
     let Some((c, _)) = eladamri_pick(g, p) else { return vec![] };
@@ -412,7 +414,10 @@ fn eladamri_options(g: &Game, src: PermId, p: PlayerId, post: Option<bool>) -> V
 
 fn eladamri_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some((a, b)) = eladamri_tappers(g, p, src) else { return Ok(false) };
-    if g.perm(src).tapped || !can_pay(g, p, 0, "G", false) || eladamri_pick(g, p).is_none() {
+    if g.perm(src).tapped
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src, a, b], 0, "G")
+        || eladamri_pick(g, p).is_none()
+    {
         return Ok(false);
     }
     if !crate::engine::reserve::pay_tapping(g, p, &[src, a, b], 0, "G")? {

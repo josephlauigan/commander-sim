@@ -225,7 +225,7 @@ fn can_tap(g: &Game, m: PermId) -> bool {
 /// the tapped lands to untap for "{X},{T}: untap X target lands": the X best ones, and X, chosen to maximise the mana
 /// they make less the ability's cost; None unless that nets at least {2} and p can pay it. `creature`: the cost is
 /// reduced by Training Grounds / Biomancer's Familiar (Magus), `false` for the artifact.
-fn candelabra_plan(g: &Game, p: PlayerId, creature: bool) -> Option<Vec<PermId>> {
+fn candelabra_plan(g: &Game, p: PlayerId, src: PermId, creature: bool) -> Option<Vec<PermId>> {
     let mut tapped: Vec<(u32, PermId)> =
         g.player(p).lands.iter().copied().filter(|&l| g.perm(l).tapped).map(|l| (land_yield(g, p, l), l)).collect();
     tapped.sort_by_key(|x| std::cmp::Reverse(x.0));
@@ -235,7 +235,8 @@ fn candelabra_plan(g: &Game, p: PlayerId, creature: bool) -> Option<Vec<PermId>>
         let x = i as u32 + 1;
         let cost = if creature { creature_ability_cost(g, p, x) } else { x };
         let net = sum - cost as i64;
-        if net >= 2 && can_pay(g, p, cost, "", false) && best.is_none_or(|(_, n)| net > n) {
+        if net >= 2 && crate::engine::mana::can_pay_tapping(g, p, &[src], cost, "") && best.is_none_or(|(_, n)| net > n)
+        {
             best = Some((x, net));
         }
     }
@@ -247,7 +248,7 @@ fn candelabra_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
         return Ok(vec![]);
     }
     let creature = g.is_creature(src);
-    let Some(ls) = candelabra_plan(g, p, creature) else { return Ok(vec![]) };
+    let Some(ls) = candelabra_plan(g, p, src, creature) else { return Ok(vec![]) };
     Ok(vec![ability(2.2, "untap lands (Candelabra)", src, candelabra_go, ls.len() as i64)])
 }
 
@@ -259,7 +260,7 @@ fn candelabra_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if owner(g, src) != p || !can_tap(g, src) {
         return Ok(false);
     }
-    let Some(ls) = candelabra_plan(g, p, creature).filter(|l| l.len() as i64 == arg) else { return Ok(false) };
+    let Some(ls) = candelabra_plan(g, p, src, creature).filter(|l| l.len() as i64 == arg) else { return Ok(false) };
     let cost = if creature {
         creature_ability_cost(g, p, ls.len() as u32)
     } else {
@@ -326,7 +327,7 @@ fn untap_value(g: &Game, p: PlayerId, m: PermId) -> i64 {
     let name = &*g.db.get(c).name;
     if matches!(name, "Candelabra of Tawnos" | "Magus of the Candelabra") {
         let creature = g.is_creature(m);
-        return candelabra_plan(g, p, creature).map_or(0, |ls| {
+        return candelabra_plan(g, p, m, creature).map_or(0, |ls| {
             let sum: i64 = ls.iter().map(|&l| land_yield(g, p, l) as i64).sum();
             let n = ls.len() as u32;
             sum - if creature { creature_ability_cost(g, p, n) } else { n } as i64
@@ -345,7 +346,7 @@ fn speaker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let cost = creature_ability_cost(g, p, 1);
-    if !can_pay(g, p, cost, "", false) {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], cost, "") {
         return Ok(vec![]);
     }
     // chain onto a tapped Candelabra / Magus / mana rock when that nets more than the best land

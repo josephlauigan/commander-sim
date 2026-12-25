@@ -909,6 +909,23 @@ pub fn can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
     plan_pay(g, &u, generic, pips).is_some()
 }
 
+/// `can_pay` for an ability that taps `perms` as part of its cost ({T}): none of them is among the mana
+/// (`reserve::pay_tapping` pays it so)
+pub fn can_pay_tapping(g: &Game, p: PlayerId, perms: &[PermId], generic: u32, pips: &str) -> bool {
+    if crate::human::is_human(g, p) {
+        return crate::human::mana::pool_can_pay(g, p, generic, pips);
+    }
+    let mut u = mana_units(g, p, false);
+    u.retain(|w| match w.src {
+        Source::Perm(m) | Source::Scion(m) | Source::SacLand(m) => !perms.contains(&m),
+        Source::Priest(m, a) => {
+            !perms.contains(&m) && !matches!(a, crate::impls::mikaeus_cards::Sac::Perm(x) if perms.contains(&x))
+        }
+        _ => true,
+    });
+    plan_pay(g, &u, generic, pips).is_some()
+}
+
 /// Affordability for a spell, including sources restricted to casting it and the colours its mana hooks give for it.
 pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> bool {
     let (generic, pips) = (cost.generic(), cost.pips());

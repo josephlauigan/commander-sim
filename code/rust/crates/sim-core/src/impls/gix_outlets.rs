@@ -130,7 +130,11 @@ fn cryptbreaker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
         o.push(ability(utility, "Cryptbreaker (tap three Zombies: draw a card)".into(), src, cryptbreaker_go, 0));
     }
     let x = g.perm(src);
-    if !x.tapped && x.on_bf && !crate::engine::combat::tap_sick(g, src) && can_pay(g, p, 1, "B", false) {
+    if !x.tapped
+        && x.on_bf
+        && !crate::engine::combat::tap_sick(g, src)
+        && crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "B")
+    {
         if let Some(cs) = spare_cards(g, p, 1, CRYPTBREAKER_COST) {
             let bonus = discard_bonus_after(g, p, cs[0], CRYPTBREAKER_COST);
             let utility = 0.9 + if post.is_none() { 0.3 } else { 0.0 } + (bonus / 100.0).clamp(0.0, 1.0);
@@ -349,7 +353,7 @@ fn witch_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         || x.tapped
         || !x.on_bf
         || crate::engine::combat::tap_sick(g, src)
-        || !can_pay(g, p, 0, "B", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 0, "B")
     {
         return Ok(vec![]);
     }

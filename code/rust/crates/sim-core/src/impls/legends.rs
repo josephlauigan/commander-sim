@@ -546,7 +546,7 @@ fn sundering(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         || hydaelyn(g, src)
         || x.tapped
         || x.sick
-        || !can_pay(g, p, 7, "", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 7, "")
         || (cname(g, g.player(p).cmd) == JODAH && jodah_payable(g, p))
     {
         return Ok(vec![]);
@@ -1543,7 +1543,7 @@ fn urza_loot(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         || x.tapped
         || x.sick
         || post.is_none()
-        || !can_pay(g, p, 1, "", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
         || g.player(p).hand.is_empty()
     {
         return Ok(vec![]);

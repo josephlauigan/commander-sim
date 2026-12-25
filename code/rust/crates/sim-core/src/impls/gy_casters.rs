@@ -610,7 +610,7 @@ fn strip_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if g.perm(src).owner != p || !can_tap_perm(g, src) || g.player(p).strip_turn == Some(g.turn_stamp()) {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, 3, "", false) {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], 3, "") {
         return Ok(vec![]);
     }
     if human {
@@ -661,7 +661,7 @@ pub fn strip_counter(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
     let m = gycast::sources(g, p, STRIP)
         .into_iter()
         .find(|&m| can_tap_perm(g, m) && !crate::cardcode::ability_locked(g, m, p))?;
-    can_pay(g, p, 3, "", false).then_some((m, top))
+    crate::engine::mana::can_pay_tapping(g, p, &[m], 3, "").then_some((m, top))
 }
 
 /// --- gycast P2c: the AI's activation of the Strip in response (its {3} and tap)

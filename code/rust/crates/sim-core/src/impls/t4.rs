@@ -1148,7 +1148,7 @@ fn scoundrel(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
     if x.tapped
         || x.sick
         || post.is_none()
-        || !can_pay(g, p, 1, "", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
         || (pl.treasures == 0 && pl.foods == 0 && pl.clues == 0)
     {
         return Ok(vec![]);
@@ -1269,7 +1269,13 @@ fn scepter_use(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<
     if p != owner(g, src)
         || g.perm(src).tapped
         || g.perm(src).data.is_empty()
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0),
+            "",
+        )
     {
         return Ok(vec![]);
     }

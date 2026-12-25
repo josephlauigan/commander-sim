@@ -59,7 +59,7 @@ fn archivist_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
     if crate::engine::values::stopped(g, ARCHIVIST)
         || g.player(p).arch_t == Some(g.player(p).turns)
         || !archivist_worth(g, p)
-        || !can_pay(g, p, 0, "U", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 0, "U")
     {
         return Ok(vec![]);
     }

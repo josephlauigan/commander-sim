@@ -782,7 +782,7 @@ pub fn white_protect(
             let y = g.perm(x);
             x != m && live(g, x) && !y.neutered && !y.tapped && !y.sick && card_name(g, x) == Some(PATRIOT)
         })
-        && can_pay(g, owner_p, 2, "", false)
+        && crate::engine::mana::can_pay_tapping(g, owner_p, &[pat], 2, "")
         && patriot_go(g, pat, owner_p, m.0 as i64)?
     {
         return Ok(true);
@@ -915,7 +915,9 @@ fn patriot_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || s.tapped || s.sick || s.neutered || !live(g, t) || t == src || owner(g, t) != p {
         return Ok(false);
     }
-    if !can_pay(g, p, 2, "", false) || !crate::engine::reserve::pay_tapping(g, p, &[src], 2, "")? {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "")
+        || !crate::engine::reserve::pay_tapping(g, p, &[src], 2, "")?
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -947,7 +949,7 @@ fn patriot_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
     {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, 2, "", false) {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "") {
         return Ok(vec![]);
     }
     let cands: Vec<PermId> = creatures(g, p)

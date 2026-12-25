@@ -531,7 +531,11 @@ fn fodder(g: &Game, p: PlayerId, except: Option<PermId>, cap: f64) -> Option<Per
 /// {1}{B}, sacrifice a creature: target creature gets -2/-2. Aimed at a creature the -2/-2 kills that is worth more
 /// than the sacrifice (a token, usually).
 fn witch_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if owner(g, src) != p || post.is_none() || !on_bf(g, src) || !can_pay(g, p, 1, "B", false) {
+    if owner(g, src) != p
+        || post.is_none()
+        || !on_bf(g, src)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "B")
+    {
         return Ok(vec![]);
     }
     let Some(f) = fodder(g, p, None, 2.5) else { return Ok(vec![]) };
@@ -1335,7 +1339,13 @@ fn idol_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     }
     if post.is_none()
         && g.active == Some(p)
-        && can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 8, 0), "", false)
+        && crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 8, 0),
+            "",
+        )
     {
         out.push(Opt {
             utility: 3.0,

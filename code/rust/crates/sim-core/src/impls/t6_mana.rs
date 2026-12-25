@@ -44,7 +44,11 @@ fn ability(utility: f64, label: &str, src: PermId, f: crate::hooks::AbilityFn, a
 /// it dies: sacrificed or destroyed). The AI cracks it for the card in the second main phase or the end-of-turn
 /// window when it has a spare {1}. The data override drops the old `rock` tag: Star is not a free mana rock.
 fn star_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post == Some(false) || !live(g, src) || owner(g, src) != p || g.perm(src).tapped || !can_pay(g, p, 1, "", false)
+    if post == Some(false)
+        || !live(g, src)
+        || owner(g, src) != p
+        || g.perm(src).tapped
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
     {
         return Ok(vec![]);
     }
@@ -132,15 +136,26 @@ fn key_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
         return Ok(vec![]);
     }
     let mut o = vec![];
-    if can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)
-        && key_untap_target(g, p, src).is_some()
+    if crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0),
+        "",
+    ) && key_untap_target(g, p, src).is_some()
         && g.player(p).hand.iter().any(|&c| !g.db.get(c).land)
     {
         o.push(ability(2.0, "untap an artifact (Manifold Key)", src, key_untap, 0));
     }
     if post == Some(false)
         && g.active == Some(p)
-        && can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)
+        && crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0),
+            "",
+        )
         && key_unblockable_target(g, p).is_some()
     {
         o.push(ability(2.0, "unblockable (Manifold Key)", src, key_unblock, 0));
@@ -314,7 +329,13 @@ fn amulet_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
         || owner(g, src) != p
         || g.perm(src).tapped
         || amulet_noted(g, src).is_some()
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0),
+            "",
+        )
     {
         return Ok(vec![]);
     }

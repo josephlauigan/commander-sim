@@ -1883,8 +1883,8 @@ fn skrelv_ready(g: &Game, s: PermId, p: PlayerId) -> bool {
 }
 
 /// can p pay {W/P} for Skrelv: {W}, or 2 life above `floor`
-fn skrelv_can_pay(g: &Game, p: PlayerId, floor: i32) -> bool {
-    can_pay(g, p, 0, "W", false) || g.player(p).life > floor
+fn skrelv_can_pay(g: &Game, s: PermId, p: PlayerId, floor: i32) -> bool {
+    crate::engine::mana::can_pay_tapping(g, p, &[s], 0, "W") || g.player(p).life > floor
 }
 
 /// the ability: pay {W/P} and tap Skrelv; `target` (another creature of p's) gets toxic 1 and hexproof from colour
@@ -1896,7 +1896,7 @@ pub(crate) fn skrelv_activate(g: &mut Game, s: PermId, p: PlayerId, target: Perm
         || !g.perm(target).on_bf
         || g.perm(target).owner != p
         || !g.is_creature(target)
-        || !skrelv_can_pay(g, p, floor)
+        || !skrelv_can_pay(g, s, p, floor)
     {
         return Ok(false);
     }
@@ -1954,7 +1954,7 @@ fn skrelv_protect(
 /// the AI's other use, before combat: make the best attacker unblockable by the colour whose blockers matter most
 /// (post = Some(false), main phase 1). Needs a real blocker of that colour; paid with {W}, or life only above 20.
 fn skrelv_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(false) || g.active != Some(p) || !skrelv_ready(g, src, p) || !skrelv_can_pay(g, p, 20) {
+    if post != Some(false) || g.active != Some(p) || !skrelv_ready(g, src, p) || !skrelv_can_pay(g, src, p, 20) {
         return Ok(vec![]);
     }
     let best = max_by(

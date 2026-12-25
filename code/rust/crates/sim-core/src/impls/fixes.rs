@@ -263,7 +263,12 @@ fn drs_hate(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// {4}{G}{G},{T}: a card named Elvish Clancaller onto the battlefield
 fn clancaller(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let x = g.perm(src);
-    if x.owner != p || x.tapped || x.sick || post.is_none() || !can_pay(g, p, 4, "GG", false) {
+    if x.owner != p
+        || x.tapped
+        || x.sick
+        || post.is_none()
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 4, "GG")
+    {
         return Ok(vec![]);
     }
     if !g.player(p).library.iter().any(|&c| &*g.db.get(c).name == "Elvish Clancaller") {
@@ -547,8 +552,13 @@ fn foundry(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
     }
     if g.perm(src).tapped {
         // the untap and the spare mana it wants (5 for the {3}: two more than the cost) move down with a Power Artifact
-        if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0), "", false)
-            || total_mana(g, p, false) < 5 - crate::impls::power_artifact::saved(g, p, src, 3, 0)
+        if !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0),
+            "",
+        ) || total_mana(g, p, false) < 5 - crate::impls::power_artifact::saved(g, p, src, 3, 0)
         {
             return Ok(vec![]);
         }
@@ -565,11 +575,17 @@ fn foundry(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
         )]);
     }
     if let Some(sv) = tok("servo")
-        && can_pay(g, p, 1, "", false)
+        && crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
     {
         return Ok(vec![opt_ability(2.0, "Retrofitter Foundry: Thopter".into(), src, foundry_make, pack(1, sv.0 + 1))]);
     }
-    if can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false) {
+    if crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0),
+        "",
+    ) {
         return Ok(vec![opt_ability(1.5, "Retrofitter Foundry: Servo".into(), src, foundry_make, pack(2, 0))]);
     }
     Ok(vec![])

@@ -1,6 +1,7 @@
 //! The sixth repair round of the card choices: a plan paid in parts, the one total of a cost (CR 601.2f), what a cast's
 //! other cost takes, and the locks every way of casting asks. Oracle source: code/data/scryfall_cache.json.
 
+use sim_core::ai::brain;
 use sim_core::control::{Answer, Request};
 use sim_core::engine::cast;
 use sim_core::engine::mana;
@@ -710,4 +711,27 @@ fn a_source_tapped_by_the_cost_pays_none_of_the_mana() {
     let forest = lands(&mut g, P, "Forest", 1, false)[0];
     assert!(reserve::pay_tapping(&mut g, P, &[elf], 0, "G").unwrap());
     assert!(g.perm(forest).tapped && !g.perm(elf).tapped);
+}
+
+/// a creature that Enduring Vitality lets tap for mana is not offered its own {T} ability when no other source pays
+#[test]
+fn an_ability_is_not_offered_when_only_its_own_source_pays() {
+    let mut g = game_of(&[SISAY, KRAUM, KRENKO], 1);
+    g.active = Some(P);
+    let vitality = ready_perm(&mut g, P, "Enduring Vitality");
+    g.perm_mut(vitality).tapped = true;
+    ready_perm(&mut g, P, "Formidable Speaker");
+    for _ in 0..2 {
+        let c = ready_perm(&mut g, P, "Llanowar Elves"); // the Cradle is worth untapping
+        g.perm_mut(c).tapped = true;
+    }
+    lands(&mut g, P, "Gaea's Cradle", 1, true);
+    hand(&mut g, P, &["Birds of Paradise"]); // something waits for the mana
+    let offered = |g: &mut Game| {
+        let all = brain::main_options(g, P, false).unwrap();
+        all.iter().any(|o| o.label.contains("(Formidable Speaker)"))
+    };
+    assert!(!offered(&mut g), "the Speaker is the only untapped source");
+    lands(&mut g, P, "Forest", 1, false);
+    assert!(offered(&mut g), "the Forest pays, and the Speaker taps");
 }

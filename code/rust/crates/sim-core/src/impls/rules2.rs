@@ -1451,7 +1451,13 @@ pub fn wishclaw_ok(g: &Game, p: PlayerId) -> bool {
 fn wishclaw(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if p != g.perm(src).owner
         || g.perm(src).tapped
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0),
+            "",
+        )
         || wishes(g, src) <= 0
     {
         return Ok(vec![]);
@@ -2138,7 +2144,7 @@ fn rionya_exile(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// {1}{W}, {T}: put an Equipment card from your hand onto the battlefield
 fn sfm_put(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     let x = g.perm(src);
-    if p != x.owner || x.tapped || x.sick || !can_pay(g, p, 1, "W", false) {
+    if p != x.owner || x.tapped || x.sick || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "W") {
         return Ok(vec![]);
     }
     let eq: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&c| g.db.get(c).has_subtype("equipment")).collect();
@@ -2172,7 +2178,11 @@ fn sfm_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// {1}{G}, {T}: a Food (at end of turn)
 fn goose_food(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if p != g.perm(src).owner || g.perm(src).tapped || !can_pay(g, p, 1, "G", false) || g.player(p).foods > 0 {
+    if p != g.perm(src).owner
+        || g.perm(src).tapped
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "G")
+        || g.player(p).foods > 0
+    {
         return Ok(vec![]);
     }
     if post.is_some() {

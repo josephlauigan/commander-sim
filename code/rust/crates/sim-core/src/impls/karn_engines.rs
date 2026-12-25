@@ -197,7 +197,7 @@ fn mazemind_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     }
     let hand = g.player(p).hand.len() as f64;
     let lib = g.player(p).library.len();
-    if can_pay(g, p, 2, "", false) && lib > 8 {
+    if crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "") && lib > 8 {
         let u = 1.3 + if hand <= 2.0 { 1.0 } else { 0.0 } - 0.25 * (hand - 4.0).max(0.0);
         let u = if post.is_none() { u + 0.6 } else { u };
         out.push(ability(u, "Mazemind Tome: draw".into(), src, mazemind_go, 1));
@@ -212,7 +212,9 @@ pub(crate) fn mazemind_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> R
         return Ok(false);
     }
     if arg == 1 {
-        if !can_pay(g, p, 2, "", false) || !crate::engine::reserve::pay_tapping(g, p, &[src], 2, "")? {
+        if !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "")
+            || !crate::engine::reserve::pay_tapping(g, p, &[src], 2, "")?
+        {
             return Ok(false);
         }
     }
@@ -235,7 +237,7 @@ fn urzas_tome_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
     if owner(g, src) != p || !live(g, src) || g.perm(src).tapped || locked(g, src, p) {
         return Ok(out);
     }
-    if g.player(p).library.len() <= 8 || !can_pay(g, p, 3, "", false) {
+    if g.player(p).library.len() <= 8 || !crate::engine::mana::can_pay_tapping(g, p, &[src], 3, "") {
         return Ok(out);
     }
     let hand = g.player(p).hand.len() as f64;
@@ -702,7 +704,13 @@ fn map_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
     if post.is_none() || owner(g, src) != p || !live(g, src) || g.perm(src).tapped || locked(g, src, p) {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false) {
+    if !crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0),
+        "",
+    ) {
         return Ok(vec![]);
     }
     let w = best_land_in_library(g, p);
@@ -845,8 +853,13 @@ fn atlas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if owner(g, src) != p || !live(g, src) || g.perm(src).tapped || locked(g, src, p) || !atlas_ready(g, p) {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
-        || g.player(p).library.len() <= 8
+    if !crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0),
+        "",
+    ) || g.player(p).library.len() <= 8
     {
         return Ok(vec![]);
     }

@@ -221,7 +221,12 @@ fn loot_fits(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// {4}{G}{G}, {T}: used with the mana to spare (a main phase with nothing better, or the end-of-turn window)
 fn loot_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     let x = g.perm(src);
-    if owner(g, src) != p || !live(g, src) || x.tapped || x.sick || !can_pay(g, p, 4, "GG", false) {
+    if owner(g, src) != p
+        || !live(g, src)
+        || x.tapped
+        || x.sick
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 4, "GG")
+    {
         return Ok(vec![]);
     }
     if g.player(p).library.len() < 10 {

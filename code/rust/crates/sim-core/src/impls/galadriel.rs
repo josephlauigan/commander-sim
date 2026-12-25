@@ -346,7 +346,13 @@ fn maskwood_ai(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
         || x.phased
         || post.is_some()
         || g.active == Some(p)
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0),
+            "",
+        )
     {
         return Ok(vec![]);
     }
@@ -648,7 +654,8 @@ fn when_ok(g: &Game, p: PlayerId, post: Option<bool>) -> bool {
 fn searcher_opts(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let name = name_of(g, src);
     let Some((cost, cap)) = searcher(name) else { return Ok(vec![]) };
-    if !searcher_ok(g, p, src) || !when_ok(g, p, post) || !can_pay(g, p, cost, "", false) {
+    if !searcher_ok(g, p, src) || !when_ok(g, p, post) || !crate::engine::mana::can_pay_tapping(g, p, &[src], cost, "")
+    {
         return Ok(vec![]);
     }
     let Some(c) = best_rebel(g, p, cap, None) else { return Ok(vec![]) };
@@ -691,7 +698,11 @@ fn lin(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
             ));
         }
     }
-    if p == g.perm(src).owner && post == Some(true) && !ability_locked(g, src) && can_pay(g, p, 3, "", false) {
+    if p == g.perm(src).owner
+        && post == Some(true)
+        && !ability_locked(g, src)
+        && crate::engine::mana::can_pay_tapping(g, p, &[src], 3, "")
+    {
         let gy = rebel_cards(g, p, &g.player(p).gy, 99);
         if !gy.is_empty() && rebel_cards(g, p, &g.player(p).library, 99).is_empty() {
             let c2 = max_by(&gy, |c| rebel_value(g, p, c)).unwrap();
@@ -746,7 +757,7 @@ fn lin_back(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// battlefield. The AI picks the target as it activates (rule 602.2b: it is in the option's argument); the ability
 /// does nothing if that card has left the graveyard by the time it resolves.
 fn revivalist(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if !searcher_ok(g, p, src) || !when_ok(g, p, post) || !can_pay(g, p, 6, "", false) {
+    if !searcher_ok(g, p, src) || !when_ok(g, p, post) || !crate::engine::mana::can_pay_tapping(g, p, &[src], 6, "") {
         return Ok(vec![]);
     }
     let gy = g.player(p).gy.clone();
@@ -861,7 +872,11 @@ fn tapper_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// galadriel.tapper_use
 fn tapper_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, gen_: u32, pips: &str) -> Res<bool> {
-    if !searcher_ok(g, p, src) || !on_bf(g, t) || g.perm(t).tapped || !can_pay(g, p, gen_, pips, false) {
+    if !searcher_ok(g, p, src)
+        || !on_bf(g, t)
+        || g.perm(t).tapped
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], gen_, pips)
+    {
         return Ok(false);
     }
     if !crate::engine::reserve::pay_tapping(g, p, &[src], gen_, pips)? {
@@ -901,7 +916,7 @@ pub fn precombat(g: &mut Game, q: PlayerId) -> Res {
     for src in tappers {
         let name = name_of(g, src);
         let (gen_, pips) = tapper_cost(name).unwrap();
-        if !searcher_ok(g, q, src) || !can_pay(g, q, gen_, pips, false) {
+        if !searcher_ok(g, q, src) || !crate::engine::mana::can_pay_tapping(g, q, &[src], gen_, pips) {
             continue;
         }
         let tough = if name == "Errant Doomsayers" { 2 } else { 99 };
@@ -953,7 +968,11 @@ pub fn attack_answers(g: &Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -> Vec
                     continue;
                 }
                 let x = etgh(g, a);
-                if x > have || crate::engine::values::indestructible(g, a) {
+                // {T} is part of the cost: the Squad is no mana for it
+                if x > have
+                    || crate::engine::values::indestructible(g, a)
+                    || !crate::engine::mana::can_pay_tapping(g, d, &[src], x.max(0) as u32, "W")
+                {
                     continue;
                 }
                 let v = pval(g, a) + 0.3 * epow(g, a) as f64 - 0.4 * x as f64;

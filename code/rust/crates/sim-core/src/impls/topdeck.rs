@@ -255,7 +255,7 @@ fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let pl = g.player(p);
     if p != g.perm(src).owner
         || g.perm(src).tapped
-        || !can_pay(g, p, 1, "", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
         || pl.hand.is_empty()
         || pl.library.is_empty()
     {

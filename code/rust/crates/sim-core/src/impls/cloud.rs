@@ -734,7 +734,13 @@ fn cid_target(g: &Game, p: PlayerId) -> Option<CardId> {
 /// {2}, {T}: return target Equipment or Vehicle card from your graveyard to your hand
 fn cid_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let x = g.perm(src);
-    if p != owner(g, src) || post.is_none() || x.tapped || x.sick || !live(g, src) || !can_pay(g, p, 2, "", false) {
+    if p != owner(g, src)
+        || post.is_none()
+        || x.tapped
+        || x.sick
+        || !live(g, src)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "")
+    {
         return Ok(vec![]);
     }
     if cid_target(g, p).is_none() {

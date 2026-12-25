@@ -113,7 +113,7 @@ fn urza_mana(g: &Game, _src: Src, p: PlayerId, u: &[Unit]) -> Vec<Unit> {
 /// {5}: shuffle, then play the top card for free
 fn urza_five(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let Some(post) = post else { return Ok(vec![]) };
-    if !can_pay(g, p, 5, "", false) || g.player(p).library.len() < 5 {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], 5, "") || g.player(p).library.len() < 5 {
         return Ok(vec![]);
     }
     Ok(vec![ability(if post { 1.5 } else { 0.8 }, "Urza: free card".into(), src, urza_go, 0)])
@@ -1032,7 +1032,11 @@ fn beseech(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// Not registered: in Python rules2.py's options hook replaces this one.
 #[allow(dead_code)]
 fn wishclaw(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || g.perm(src).tapped || !can_pay(g, p, 1, "", false) || g.active != Some(p) {
+    if post.is_none()
+        || g.perm(src).tapped
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
+        || g.active != Some(p)
+    {
         return Ok(vec![]);
     }
     Ok(vec![ability(3.5, "Wishclaw Talisman".into(), src, wishclaw_go, 0)])

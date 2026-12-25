@@ -698,7 +698,12 @@ fn etb_val(g: &Game, m: PermId) -> f64 {
 /// {R}, {T}, discard a card: a hasty token copy of another creature (draw when it dies, sacrificed at end step)
 fn jaxis_copy(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let x = g.perm(src);
-    if x.owner != p || post != Some(false) || x.tapped || x.sick || !can_pay(g, p, 0, "R", false) {
+    if x.owner != p
+        || post != Some(false)
+        || x.tapped
+        || x.sick
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 0, "R")
+    {
         return Ok(vec![]);
     }
     let junk = jaxis_junk(g, p);
@@ -1911,13 +1916,16 @@ fn conduit(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
     if g.perm(src).owner != p || post != Some(false) || g.perm(src).tapped || casts_this_turn(g, p) != 0 {
         return Ok(vec![]);
     }
-    let cs: Vec<CardId> = g
-        .player(p)
-        .gy
-        .iter()
-        .copied()
-        .filter(|&c| g.db.get(c).perm && !g.db.get(c).land && can_pay_cost(g, p, c))
-        .collect();
+    // {T}: the Conduit is no mana for the card
+    let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() };
+    let cs: Vec<CardId> = crate::engine::reserve::holding(g, p, taps, |g| {
+        g.player(p)
+            .gy
+            .iter()
+            .copied()
+            .filter(|&c| g.db.get(c).perm && !g.db.get(c).land && can_pay_cost(g, p, c))
+            .collect()
+    });
     let Some(c) = first_max(&cs, |c| (card_worth(g, p, c, false), g.db.get(c).cmc)) else { return Ok(vec![]) };
     let label = format!("Conduit of Worlds ({})", g.db.get(c).name);
     Ok(vec![opt_ability(1.0 + card_worth(g, p, c, false) / 20.0, label, src, conduit_go, c.0 as i64)])
