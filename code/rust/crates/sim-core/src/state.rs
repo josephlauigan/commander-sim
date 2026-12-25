@@ -185,6 +185,8 @@ pub enum DataKey {
     Lure,
     /// practice mode: damage a person dealt to this creature this turn, [Stamp, Int] (Triskelion pinging itself)
     Marked,
+    /// "if it would die this turn, exile it instead" (Scorching Dragonfire), for a creature the damage didn't kill, [Stamp]
+    ExileIfDies,
     /// practice mode: where a person sends every ping of this Niv-Mizzet this turn, [Stamp, Player]
     Ping,
     /// Knight of the Holy Nimbus: an opponent paid {2}, it can't regenerate this turn
@@ -1425,8 +1427,11 @@ pub struct Game {
     pub in_combat: Vec<PermId>,
     /// creatures that left this combat without leaving the battlefield (they regenerated): they deal no more damage
     pub out_of_combat: Vec<PermId>,
-    /// the damage being dealt is a deathtouch source's: any amount is lethal
-    pub deathtouch_damage: bool,
+    /// the permanent dealing the damage a `dmgN` removal deals (`life::removal_damage`): its wither, infect,
+    /// deathtouch and colours
+    pub damage_src: Option<PermId>,
+    /// what that removal dealt to its creature, after prevention
+    pub damage_dealt: i32,
     /// an Aura put onto the battlefield without being cast (Zur): placed by its card code
     pub aura_put: bool,
     /// Uro, Titan of Nature's Wrath is entering by escape: it isn't sacrificed (Python's `g.uro_escaping`)
@@ -1800,7 +1805,8 @@ impl Game {
             entered: vec![],
             in_combat: vec![],
             out_of_combat: vec![],
-            deathtouch_damage: false,
+            damage_src: None,
+            damage_dealt: 0,
             aura_put: false,
             uro_escaping: false,
             last_removed: None,

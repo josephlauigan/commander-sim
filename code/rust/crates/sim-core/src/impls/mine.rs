@@ -615,6 +615,7 @@ pub fn proliferate_all(g: &mut Game, p: PlayerId) -> Res {
             g.perm_mut(m).loyalty = Some(l + k);
         }
     }
+    let mut shrunk = vec![];
     for q in g.opps(p).collect::<Vec<_>>() {
         if g.player(q).poison > 0 {
             repl::give_poison(g, p, q, 1, repl::Path::POISON); // Melira, Vorinclex
@@ -624,12 +625,11 @@ pub fn proliferate_all(g: &mut Game, p: PlayerId) -> Res {
                 if repl::put_counters(g, p, m, -1) == 0 {
                     continue; // Melira, Solemnity
                 }
-                if etgh(g, m) <= 0 {
-                    die(g, m, "sba")?;
-                }
+                shrunk.push(m);
             }
         }
     }
+    crate::engine::life::die_without_toughness(g, &shrunk)?; // all the counters first, then the deaths together
     check_state(g)
 }
 

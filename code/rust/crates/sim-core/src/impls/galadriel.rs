@@ -1675,12 +1675,9 @@ pub fn mirror(g: &mut Game, p: PlayerId, x: i32) -> Res {
         let e = &mut g.perm_mut(m).eot_pt;
         *e = (e.0 + x - pw, e.1 + x - tg);
         add_kw(g, m, "all types");
-        if etgh(g, m) <= 0 {
-            die(g, m, "sba")?;
-        }
     }
     crate::glog!(g, "    {}'s creatures are {x}/{x} until end of turn", pname(g, p));
-    Ok(())
+    crate::engine::life::die_without_toughness(g, &mine)
 }
 
 /// galadriel.enter_face_down: morph: a face-down 2/2 creature with no name and no abilities (Whipcorder); turned face

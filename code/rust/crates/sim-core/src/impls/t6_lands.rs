@@ -886,20 +886,23 @@ fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let dmg = smash_damage(ctx.x.max(0));
     let tg = smash_targets(g, p, dmg);
     crate::glog!(g, "    Shatterskull Smashing (X = {}, {dmg} damage)", ctx.x);
-    for (m, need, _) in tg {
-        if !g.perm(m).on_bf {
-            continue;
-        }
-        if g.is_creature(m) {
-            apply_removal(g, Some(p), m, &format!("dmg{need}"), None)?;
-        } else {
-            let l = g.perm(m).loyalty.unwrap_or(0) - need;
-            g.perm_mut(m).loyalty = Some(l.max(0));
-            if l <= 0 {
-                die(g, m, "sba")?;
+    crate::engine::removal::at_once(g, |g| {
+        for (m, need, _) in tg {
+            if !g.perm(m).on_bf {
+                continue;
+            }
+            if g.is_creature(m) {
+                apply_removal(g, Some(p), m, &format!("dmg{need}"), None)?;
+            } else {
+                let l = g.perm(m).loyalty.unwrap_or(0) - need;
+                g.perm_mut(m).loyalty = Some(l.max(0));
+                if l <= 0 {
+                    die(g, m, "sba")?;
+                }
             }
         }
-    }
+        Ok(())
+    })?;
     crate::engine::life::check_state(g)?;
     Ok("gy")
 }

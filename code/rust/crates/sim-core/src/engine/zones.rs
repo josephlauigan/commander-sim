@@ -1128,7 +1128,8 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     // of Grave Pact, Skullclamp, Syr Konrad, Hangarback Walker; no creature-to-graveyard event). It does leave the
     // battlefield, a sacrifice is still a sacrifice (CR 701.21a), and it is put into exile (the exile triggers). Placed after the
     // Colossus branch (that replacement shuffles it away instead) and before Rest in Peace (the same exile)
-    if finality(g, m) {
+    let st = g.turn_stamp();
+    if finality(g, m) || matches!(g.perm(m).data.get(DataKey::ExileIfDies), Some(Val::Stamp(s)) if *s == st) {
         leave(g, m)?;
         if !token {
             to_zone_card(g, m, Zone::Exile);
@@ -2588,17 +2589,9 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         gain(g, p, dev * opps.len() as i32)?;
     }
     if t.has(Tag::Wurm) {
-        for &q in &opps {
-            for x in g.player(q).perms.clone() {
-                if g.is_creature(x) && !g.perm(x).phased {
-                    g.perm_mut(x).eot_pt.0 -= 2;
-                    g.perm_mut(x).eot_pt.1 -= 2;
-                    if etgh(g, x) <= 0 {
-                        die(g, x, "sba")?; // the 2 life is its dies trigger ('wurmdrain', in die_rest)
-                    }
-                }
-            }
-        }
+        // -2/-2 to each at once; the 2 life for each that dies is its own trigger ('wurmdrain', in die_rest)
+        let hits: Vec<(PermId, i32)> = opps.iter().flat_map(|&q| g.player(q).perms.clone()).map(|x| (x, 2)).collect();
+        crate::engine::life::shrink_creatures(g, &hits, false)?;
     }
     if t.has(Tag::Rsd) {
         crate::engine::tutors::tutor(g, p, "any", "Rune-Scarred Demon")?;

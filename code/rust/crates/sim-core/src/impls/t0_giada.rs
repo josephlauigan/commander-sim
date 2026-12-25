@@ -115,6 +115,16 @@ pub fn combat_proof(g: &Game, m: PermId) -> bool {
 /// Metropolis Reformer: "Whenever this creature is dealt damage, you gain that much life" (engine/combat.rs for
 /// combat damage, engine/removal.rs for damage spells)
 pub fn damaged(g: &mut Game, m: PermId, dmg: i32) -> Res {
+    damaged_in_wipe(g, m, dmg)?;
+    // --- Tiers 4/5 (miirym): Wrathful Red Dragon: a Dragon of its controller's was dealt damage
+    if dmg > 0 && live(g, m) {
+        crate::impls::t45_miirym::wrathful_damaged(g, m, dmg)?;
+    }
+    Ok(())
+}
+
+/// `damaged` for a wipe, which reads its Wrathful triggers before it deals any damage (`t45_miirym::wrathful_wipe`)
+pub fn damaged_in_wipe(g: &mut Game, m: PermId, dmg: i32) -> Res {
     if dmg > 0 && live(g, m) {
         g.mark_damaged(m); // Rooftop Assassin: "dealt damage this turn"
     }
@@ -122,10 +132,6 @@ pub fn damaged(g: &mut Game, m: PermId, dmg: i32) -> Res {
         let p = owner(g, m);
         crate::glog!(g, "    Metropolis Reformer: {} gains {}", g.player(p).name, dmg);
         gain(g, p, dmg)?;
-    }
-    // --- Tiers 4/5 (miirym): Wrathful Red Dragon: a Dragon of its controller's was dealt damage
-    if dmg > 0 && live(g, m) {
-        crate::impls::t45_miirym::wrathful_damaged(g, m, dmg)?;
     }
     Ok(())
 }

@@ -1018,7 +1018,7 @@ fn hurt_creature(g: &mut Game, step: &mut DamageStep, dealt: &mut Dealt, src: Pe
     } else {
         mark(g, to, amount);
     }
-    if g.perm(src).dt {
+    if crate::engine::life::has_deathtouch(g, src) {
         dealt.touched.push(to);
     }
     step.hurt.push((src, to));
@@ -1070,7 +1070,7 @@ fn decide_strike(
             // what is assigned to it in this step; the rest goes past it
             let had = marked(g, b).saturating_add(planned.iter().filter(|x| x.0 == b).map(|x| x.1).ssum());
             let mut lethal = etgh(g, b).saturating_sub(had).max(0);
-            if g.perm(a).dt {
+            if crate::engine::life::has_deathtouch(g, a) {
                 lethal = lethal.min(1);
             }
             let to_b = ap.min(lethal);
@@ -1081,8 +1081,9 @@ fn decide_strike(
     if let Some(b) = b {
         // --- card-models-3: Zilortha, Apex of Ikoria: a non-Human may assign its damage as though unblocked
         let whole = scaled(g, ap.saturating_mul(fs), p, d);
-        let dies =
-            whole > 0 && (whole >= etgh(g, b).saturating_sub(marked(g, b)) || g.perm(a).dt) && damage_lands(g, a, b);
+        let dies = whole > 0
+            && (whole >= etgh(g, b).saturating_sub(marked(g, b)) || crate::engine::life::has_deathtouch(g, a))
+            && damage_lands(g, a, b);
         if crate::impls::card_models3::zilortha_unblocked(g, p, a, b, dies) {
             (assign_b, past) = (0, ap);
         }
@@ -1293,7 +1294,7 @@ fn hit_player(
         if sac.is_some() {
             hurt_creature(g, step, dealt, a, h, n)?;
         } else if crate::impls::t12_lightpaws::pariah_take(g, d, n) {
-            if g.perm(a).dt {
+            if crate::engine::life::has_deathtouch(g, a) {
                 dealt.touched.push(h);
             }
             dealt.hosts.push(h);

@@ -839,12 +839,11 @@ fn run(
                 _ if to.sel.as_deref() == Some("target") => {
                     for m in select(g, p, &to, true, ctx, src, spell) {
                         snapshot(g, m, ctx);
-                        if etgh(g, m) - crate::engine::life::marked(g, m) <= eff {
+                        if crate::engine::life::toughness_left(g, m) <= eff {
                             let d = crate::engine::life::removal_damage(g, p, by.map(|x| x.0), m, dmg, spell)?;
                             dealt = dealt.saturating_add(d);
                         } else if g.is_creature(m) {
-                            let d = crate::engine::life::creature_damage(g, p, by.map(|x| x.0), m, dmg);
-                            crate::engine::life::mark(g, m, d);
+                            let d = crate::engine::life::damage_creatures(g, p, by.map(|x| x.0), &[(m, dmg)])?;
                             dealt = dealt.saturating_add(d);
                         }
                     }
@@ -1052,13 +1051,8 @@ fn run(
                 x.eot_pt = (x.eot_pt.0 + dp, x.eot_pt.1 + dt);
             }
             if dt < 0 {
-                for i in 0..g.players.len() {
-                    for m in g.players[i].perms.clone() {
-                        if g.is_creature(m) && etgh(g, m) <= 0 {
-                            zones::die(g, m, "destroy")?;
-                        }
-                    }
-                }
+                let all: Vec<PermId> = g.players.iter().flat_map(|q| q.perms.iter().copied()).collect();
+                crate::engine::life::die_without_toughness(g, &all)?;
             }
         }
         "set_pt" => {

@@ -408,18 +408,21 @@ fn comet_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             .map(|&m| crate::human::Target::Perm(m))
             .chain(ctx.faces.iter().map(|&q| crate::human::Target::Player(q)))
             .collect();
-        for t in ts {
-            if g.over {
-                break;
+        crate::engine::removal::at_once(g, |g| {
+            for t in ts {
+                if g.over {
+                    break;
+                }
+                let alive = match t {
+                    crate::human::Target::Perm(m) => g.perm(m).on_bf,
+                    crate::human::Target::Player(q) => g.player(q).alive,
+                };
+                if alive && x > 0 {
+                    crate::human::choices::apply_damage(g, p, t, x, "Comet Storm", "burn")?;
+                }
             }
-            let alive = match t {
-                crate::human::Target::Perm(m) => g.perm(m).on_bf,
-                crate::human::Target::Player(q) => g.player(q).alive,
-            };
-            if alive && x > 0 {
-                crate::human::choices::apply_damage(g, p, t, x, "Comet Storm", "burn")?;
-            }
-        }
+            Ok(())
+        })?;
         crate::engine::life::check_state(g)?;
         return Ok("gy");
     }
@@ -430,30 +433,34 @@ fn comet_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             tg.push((Tgt::Face(q), 0.0, false));
         }
     }
-    for (t, _, _) in tg {
-        if g.over {
-            break;
-        }
-        match t {
-            Tgt::Face(q) => {
-                if g.player(q).alive && x > 0 {
-                    crate::glog!(g, "      {} takes {x}", g.player(q).name);
-                    lose_life(g, q, x, Some(p), "burn", None)?;
+    // one damage event: the deaths are simultaneous
+    crate::engine::removal::at_once(g, |g| {
+        for (t, _, _) in tg {
+            if g.over {
+                break;
+            }
+            match t {
+                Tgt::Face(q) => {
+                    if g.player(q).alive && x > 0 {
+                        crate::glog!(g, "      {} takes {x}", g.player(q).name);
+                        lose_life(g, q, x, Some(p), "burn", None)?;
+                    }
                 }
-            }
-            Tgt::Perm(m) if g.perm(m).on_bf && g.is_creature(m) => {
-                apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
-            }
-            Tgt::Perm(m) if g.perm(m).on_bf => {
-                let l = g.perm(m).loyalty.unwrap_or(0) - x;
-                g.perm_mut(m).loyalty = Some(l.max(0));
-                if l <= 0 {
-                    die(g, m, "sba")?;
+                Tgt::Perm(m) if g.perm(m).on_bf && g.is_creature(m) => {
+                    apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
                 }
+                Tgt::Perm(m) if g.perm(m).on_bf => {
+                    let l = g.perm(m).loyalty.unwrap_or(0) - x;
+                    g.perm_mut(m).loyalty = Some(l.max(0));
+                    if l <= 0 {
+                        die(g, m, "sba")?;
+                    }
+                }
+                Tgt::Perm(_) => {}
             }
-            Tgt::Perm(_) => {}
         }
-    }
+        Ok(())
+    })?;
     crate::engine::life::check_state(g)?;
     Ok("gy")
 }

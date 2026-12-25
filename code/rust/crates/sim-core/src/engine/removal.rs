@@ -5,14 +5,13 @@ use crate::ai;
 use crate::cardcode;
 use crate::cards::{Colors, Types};
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::life::{mark, marked};
 use crate::engine::mana::can_pay;
 use crate::engine::repl;
 use crate::engine::values::*;
 use crate::engine::zones::*;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{Ctx, Game};
+use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
@@ -190,13 +189,14 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
         return Ok(()); // --- card-models-2: a Phantasmal Image that became the target is sacrificed
     }
     if (kind == "destroy" || kind.starts_with("dmg")) && indestructible(g, m) {
-        if g.perm(m).name == "Smaug the Impenetrable"
-            && let Some(n) = dmg_amount(kind, "dmg")
-            && !repl::no_damage(g, m)
-            && !repl::tajic_prevents(g, m)
-            && (actor == Some(owner) || actor.is_none() || crate::engine::ward::pay_ward(g, actor.unwrap(), m)?)
+        // damage is dealt to it all the same and stays marked (CR 702.12b); an opponent's source pays ward first
+        let src = g.damage_src;
+        if let Some(n) = dmg_amount(kind, "dmg")
+            && g.is_creature(m)
+            && !crate::engine::life::damage_is_prevented(g, src, m)
+            && (actor.is_none_or(|a| a == owner) || crate::engine::ward::pay_ward(g, actor.unwrap(), m)?)
         {
-            crate::impls::smaug::impenetrable_damaged(g, m, n)?;
+            survive_damage(g, src, m, n, spell)?;
         }
         crate::glog!(g, "    {} ({}) is indestructible", g.perm(m).name, g.player(owner).name);
         return Ok(());
@@ -209,10 +209,23 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
     apply_removal_rest(g, actor, m, kind, spell)
 }
 
+/// `n` damage from `src` that doesn't kill creature m, or is dealt to an indestructible one
+fn survive_damage(g: &mut Game, src: Option<PermId>, m: PermId, n: i32, spell: Option<CardId>) -> Res {
+    g.damage_dealt = n;
+    crate::engine::life::put_damage(g, src, m, n);
+    if spell.is_some_and(|s| g.db.get(s).tags.has(Tag::Exiledie)) {
+        let st = g.turn_stamp();
+        g.perm_mut(m).data.set(DataKey::ExileIfDies, Val::Stamp(st));
+    }
+    crate::engine::life::damaged_creature(g, m, n)?;
+    crate::engine::life::die_without_toughness(g, &[m])
+}
+
 /// --- phase4-search-b: actor's removal of m once its owner has not protected it: ward, then the removal itself (the
 /// second half of `apply_removal`, also a protection playout's "let it resolve")
 pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: Sym, spell: Option<CardId>) -> Res {
     let owner = g.perm(m).owner;
+    let src = g.damage_src.take(); // (nothing this removal sets off deals its damage)
     if !g.perm(m).on_bf {
         return Ok(());
     }
@@ -226,30 +239,36 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
     {
         return Ok(());
     }
-    if kind.starts_with("dmg") && repl::no_damage(g, m) {
+    if kind.starts_with("dmg") && crate::engine::life::damage_is_prevented(g, src, m) {
         crate::glog!(g, "    the damage to {} is prevented", g.perm(m).name);
-        return Ok(());
-    }
-    if kind.starts_with("dmg") && repl::tajic_prevents(g, m) {
-        crate::glog!(g, "    damage to {} is prevented (Tajic)", g.perm(m).name);
         return Ok(());
     }
     // damage short of lethal stays marked, and only damage (a card that exiles "instead" still waits for the death)
     if let Some(n) = dmg_amount(kind, "dmg")
         && g.is_creature(m)
-        && !g.deathtouch_damage
-        && n.saturating_add(crate::engine::life::marked(g, m)) < etgh(g, m)
+        && !src.is_some_and(|s| crate::engine::life::has_deathtouch(g, s))
+        && n < crate::engine::life::toughness_left(g, m)
     {
         crate::glog!(g, "    {} ({}) is dealt {} damage and survives", g.perm(m).name, g.player(owner).name, n);
-        crate::impls::t0_giada::damaged(g, m, n)?;
-        crate::impls::smaug::impenetrable_damaged(g, m, n)?;
-        crate::engine::life::mark(g, m, n);
-        return Ok(());
+        return survive_damage(g, src, m, n, spell);
+    }
+    let mut cause = "destroy";
+    if let Some(n) = dmg_amount(kind, "dmg") {
+        g.damage_dealt = n;
+        // from a source with wither or infect it is counters, which stay if it isn't destroyed
+        if g.is_creature(m)
+            && src
+                .is_some_and(|s| crate::engine::combat::kw(g, s, "wither") || crate::engine::combat::kw(g, s, "infect"))
+        {
+            repl::put_plus(g, m, -n);
+            if etgh(g, m) <= 0 {
+                cause = "sba";
+            }
+        }
     }
     crate::glog!(g, "    {} ({}) is removed: {}", g.perm(m).name, g.player(owner).name, kind);
     if let Some(n) = dmg_amount(kind, "dmg") {
-        crate::impls::t0_giada::damaged(g, m, n)?; // Metropolis Reformer
-        crate::impls::smaug::impenetrable_damaged(g, m, n)?;
+        crate::engine::life::damaged_creature(g, m, n)?;
     }
     g.last_removed = Some((g.perm(m).cd, owner, kind, actor));
     if let Some(a) = actor {
@@ -284,7 +303,7 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
     } else if kind == "destroy" || kind.starts_with("dmg") {
         g.noregen = st.has(Tag::Noregen);
         let prev = std::mem::replace(&mut g.destroyer, actor); // Karmic Justice: who destroyed it
-        let r = die(g, m, "destroy");
+        let r = die(g, m, intern(cause));
         g.noregen = false;
         g.destroyer = prev;
         r?;
@@ -433,6 +452,21 @@ pub(crate) fn batch_end(g: &mut Game, prev: Option<u32>) {
     if prev.is_none() {
         g.batch_left.clear();
     }
+}
+
+/// run `f`, whose removals are one event (damage to several creatures at once): their deaths happen together (CR 704.3),
+/// and nothing they trigger resolves before the last of them
+pub(crate) fn at_once(g: &mut Game, f: impl FnOnce(&mut Game) -> Res) -> Res {
+    let batch = batch_begin(g);
+    g.resolving += 1;
+    let r = f(g);
+    g.resolving -= 1;
+    batch_end(g, batch);
+    r?;
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
 }
 
 /// a board wipe of this kind resolves (card: the wipe spell, whose tags matter). Python's `apply_wipe`.
@@ -622,12 +656,8 @@ pub fn wipe_victim(
             "minus" => die(g, m, if mon_q { "sba" } else { "destroy" })?,
             "exile" => exile_perm(g, m)?,
             "dmg13" => {
-                if !repl::no_damage(g, m) {
-                    if etgh(g, m) - marked(g, m) <= 13 {
-                        die(g, m, "destroy")?;
-                    } else {
-                        mark(g, m, 13);
-                    }
+                if crate::engine::life::strike(g, p, None, m, 13)? {
+                    die(g, m, "destroy")?;
                 }
             }
             "austere" => {
@@ -635,11 +665,9 @@ pub fn wipe_victim(
                     die(g, m, "destroy")?;
                 }
             }
-            "nib" if Some(m) != biggest && !repl::no_damage(g, m) => {
-                if etgh(g, m) - marked(g, m) <= x_dmg {
+            "nib" if Some(m) != biggest => {
+                if crate::engine::life::strike(g, p, biggest, m, x_dmg)? {
                     die(g, m, "destroy")?;
-                } else {
-                    mark(g, m, x_dmg);
                 }
             }
             _ => {}

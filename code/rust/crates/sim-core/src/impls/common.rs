@@ -3503,6 +3503,7 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
             }
         }
         let mut poisoned = false;
+        let mut shrunk = vec![];
         for q in opps(g, p) {
             for m in g.player(q).perms.clone() {
                 if g.is_creature(m) && g.perm(m).plus < 0 {
@@ -3510,9 +3511,7 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
                     if repl::put_counters(g, p, m, -1) == 0 {
                         continue;
                     }
-                    if etgh(g, m) <= 0 {
-                        die(g, m, "sba")?;
-                    }
+                    shrunk.push(m);
                 }
             }
             // the fix: opponents' poison counters
@@ -3520,6 +3519,7 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
                 poisoned |= repl::give_poison(g, p, q, 1, Path::POISON) > 0; // Melira, Vorinclex
             }
         }
+        crate::engine::life::die_without_toughness(g, &shrunk)?; // all the counters first, then the deaths together
         if poisoned {
             check_state(g)?;
         }

@@ -141,17 +141,61 @@ pub fn creature_damage(g: &Game, actor: PlayerId, src: Option<PermId>, m: PermId
     }
     n = n.saturating_mul(stagger_mult(g, owner));
     n = crate::impls::t3_aurelia::gisela_scale(g, owner, n);
-    if repl::no_damage(g, m) || repl::tajic_prevents(g, m) {
-        return 0;
-    }
-    if let Some(s) = src
-        && ((!g.unpreventable() && crate::impls::mine::damage_prevented(g, s))
-            || crate::engine::values::protected_from(g, m, crate::engine::values::colors_of(g, s))
-            || crate::cardcode::prot_vs(g, m, s))
-    {
+    if damage_is_prevented(g, src, m) {
         return 0;
     }
     n
+}
+
+/// is all damage from `src` to creature m prevented: by what protects m, what silences the source, or protection?
+pub fn damage_is_prevented(g: &Game, src: Option<PermId>, m: PermId) -> bool {
+    repl::no_damage(g, m)
+        || repl::tajic_prevents(g, m)
+        || src.is_some_and(|s| {
+            (!g.unpreventable() && crate::impls::mine::damage_prevented(g, s))
+                || crate::engine::values::protected_from(g, m, crate::engine::values::colors_of(g, s))
+                || crate::cardcode::prot_vs(g, m, s)
+        })
+}
+
+/// does s deal damage with deathtouch, printed or granted?
+pub fn has_deathtouch(g: &Game, s: PermId) -> bool {
+    g.perm(s).dt || crate::engine::chars::has_keyword(g, s, "deathtouch")
+}
+
+/// the toughness creature m has left once the damage marked on it is counted
+pub fn toughness_left(g: &Game, m: PermId) -> i32 {
+    crate::engine::values::etgh(g, m).saturating_sub(marked(g, m))
+}
+
+/// `n` damage from `src` (what is dealt, after prevention and doubling) lands on creature m (CR 120.3): -1/-1 counters
+/// from a source with wither or infect, marked damage otherwise. The caller then calls `damaged_creature`
+pub fn put_damage(g: &mut Game, src: Option<PermId>, m: PermId, n: i32) {
+    if src.is_some_and(|s| crate::engine::combat::kw(g, s, "wither") || crate::engine::combat::kw(g, s, "infect")) {
+        repl::put_plus(g, m, -n);
+    } else {
+        mark(g, m, n);
+    }
+}
+
+/// `n` damage from `src` to creature m, one part of an event whose deaths the caller brings about (a sweeper): has
+/// it done m in?
+pub fn strike(g: &mut Game, actor: PlayerId, src: Option<PermId>, m: PermId, n: i32) -> Res<bool> {
+    let d = creature_damage(g, actor, src, m, n);
+    if d <= 0 {
+        return Ok(false);
+    }
+    let deathtouch = src.is_some_and(|s| has_deathtouch(g, s));
+    put_damage(g, src, m, d);
+    crate::impls::t0_giada::damaged_in_wipe(g, m, d)?;
+    crate::impls::smaug::impenetrable_damaged(g, m, d)?;
+    Ok(deathtouch || toughness_left(g, m) <= 0)
+}
+
+/// what creature m's own card does when it is dealt damage
+pub fn damaged_creature(g: &mut Game, m: PermId, n: i32) -> Res {
+    crate::impls::t0_giada::damaged(g, m, n)?; // Metropolis Reformer
+    crate::impls::smaug::impenetrable_damaged(g, m, n)
 }
 
 /// `apply_removal(.., "dmgN")`, returning the damage it dealt to `m` (0 when ward, a protection response or a
@@ -165,28 +209,16 @@ pub fn removal_damage(
     n: i32,
     spell: Option<CardId>,
 ) -> Res<i32> {
-    let dealt = creature_damage(g, actor, src, m, n);
-    if g.perm(m).on_bf && crate::engine::values::indestructible(g, m) {
-        // `apply_removal` stops at "indestructible" before it pays ward: an untargetable creature is no target, and an
-        // opponent's ability pays the ward here (a ward it can't pay counters the ability)
-        let owner = g.perm(m).owner;
-        if crate::engine::values::untargetable(g, m) || (actor != owner && !crate::engine::ward::pay_ward(g, actor, m)?)
-        {
-            return Ok(0);
-        }
-    }
     let prev = g.last_removed.take();
-    let dt = src.is_some_and(|s| g.perm(s).dt);
-    let dt = std::mem::replace(&mut g.deathtouch_damage, dt);
+    let outer = (std::mem::replace(&mut g.damage_src, src), std::mem::take(&mut g.damage_dealt));
     let r = crate::engine::removal::apply_removal(g, Some(actor), m, &format!("dmg{n}"), spell);
-    g.deathtouch_damage = dt;
+    let dealt = std::mem::replace(&mut g.damage_dealt, outer.1);
+    g.damage_src = outer.0;
     r?;
-    let hit = g.last_removed.is_some();
-    if !hit {
+    if g.last_removed.is_none() {
         g.last_removed = prev;
     }
-    let indestructible = g.perm(m).on_bf && crate::engine::values::indestructible(g, m);
-    Ok(if hit || indestructible { dealt } else { 0 })
+    Ok(dealt)
 }
 
 /// the damage marked on creature m this turn (CR 120.3): it stays until the cleanup step, whatever dealt it, for every
@@ -217,7 +249,7 @@ pub fn unmark(g: &mut Game, m: PermId) {
 /// on its creature first, then those with lethal damage marked die together. Returns the damage dealt, what lifelink
 /// reads. Every "damage to each creature" comes here.
 pub fn damage_creatures(g: &mut Game, actor: PlayerId, src: Option<PermId>, hits: &[(PermId, i32)]) -> Res<i32> {
-    let deathtouch = src.is_some_and(|s| g.perm(s).dt);
+    let deathtouch = src.is_some_and(|s| has_deathtouch(g, s));
     let mut dealt = vec![];
     for &(m, n) in hits {
         if !g.perm(m).on_bf || g.perm(m).phased || !g.is_creature(m) {
@@ -225,22 +257,28 @@ pub fn damage_creatures(g: &mut Game, actor: PlayerId, src: Option<PermId>, hits
         }
         let d = creature_damage(g, actor, src, m, n);
         if d > 0 {
-            mark(g, m, d);
+            put_damage(g, src, m, d);
             dealt.push((m, d));
         }
     }
     for &(m, d) in &dealt {
-        crate::impls::t0_giada::damaged(g, m, d)?;
-        crate::impls::smaug::impenetrable_damaged(g, m, d)?;
+        damaged_creature(g, m, d)?;
     }
     let batch = crate::engine::removal::batch_begin(g);
     g.resolving += 1; // nothing their deaths trigger resolves before all of them have died
     let prev = g.destroyer.replace(actor);
     let r = (|| -> Res {
-        for &(m, _) in &dealt {
-            if g.perm(m).on_bf && (deathtouch || marked(g, m) >= crate::engine::values::etgh(g, m)) {
-                crate::engine::zones::die(g, m, "destroy")?;
+        for &(m, d) in &dealt {
+            if !g.perm(m).on_bf || !(deathtouch || toughness_left(g, m) <= 0) {
+                continue;
             }
+            // (-1/-1 counters may have left it no toughness: not a destruction, CR 704.5f)
+            let cause = if crate::engine::values::etgh(g, m) <= 0 { "sba" } else { "destroy" };
+            if cause == "sba" || !crate::engine::values::indestructible(g, m) {
+                let (name, owner) = (g.perm(m).name, g.perm(m).owner);
+                crate::glog!(g, "    {name} ({}) is dealt {d} damage and dies", g.player(owner).name);
+            }
+            crate::engine::zones::die(g, m, cause)?;
         }
         Ok(())
     })();
@@ -267,10 +305,18 @@ pub fn shrink_creatures(g: &mut Game, hits: &[(PermId, i32)], counters: bool) ->
             x.eot_pt = (x.eot_pt.0 - n, x.eot_pt.1 - n);
         }
     }
-    let batch = crate::engine::removal::batch_begin(g);
+    die_without_toughness(g, &hits.iter().map(|x| x.0).collect::<Vec<_>>())?;
+    check_state(g)?;
+    flush_waiting(g)
+}
+
+/// those of `ms` with toughness 0 or less die, all at once (CR 704.3, 704.5f: indestructible does not save them)
+pub fn die_without_toughness(g: &mut Game, ms: &[PermId]) -> Res {
+    // (a check inside combat damage or a wipe belongs to that event)
+    let opened = g.cur_batch.is_none().then(|| crate::engine::removal::batch_begin(g));
     g.resolving += 1; // nothing their deaths trigger resolves before all of them have died
     let r = (|| -> Res {
-        for &(m, _) in hits {
+        for &m in ms {
             if g.perm(m).on_bf && g.is_creature(m) && crate::engine::values::etgh(g, m) <= 0 {
                 crate::glog!(g, "    {} has toughness 0 or less and dies", g.perm(m).name);
                 crate::engine::zones::die(g, m, "sba")?;
@@ -279,10 +325,10 @@ pub fn shrink_creatures(g: &mut Game, hits: &[(PermId, i32)], counters: bool) ->
         Ok(())
     })();
     g.resolving -= 1;
-    crate::engine::removal::batch_end(g, batch);
-    r?;
-    check_state(g)?;
-    flush_waiting(g)
+    if let Some(prev) = opened {
+        crate::engine::removal::batch_end(g, prev);
+    }
+    r
 }
 
 /// what the deaths of a batch triggered resolves now, unless something is still resolving
