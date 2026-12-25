@@ -3372,6 +3372,7 @@ const EXACT_UNITS: usize = 8;
 /// ... none of which makes more than this, nor all of them together more than `EXACT_MANA`
 const EXACT_SOURCE: u32 = 12;
 const EXACT_MANA: u32 = 36;
+const EXACT_TOTAL: u32 = 120;
 
 /// every way each unit can be tapped, for counting what a set of them can make: a source that needs mana to be
 /// activated is not told apart from the others by sets of colours (its {1} and a colour want the same source)
@@ -3420,9 +3421,16 @@ impl Pools {
             return None;
         }
         let most = |w: &Unit| w.amt.max(w.lent_n).max(if w.act.is_some() { activated(w).amt } else { 0 });
-        let (each, all) =
-            if u.iter().any(|w| can_hurt(g, w.src)) { (EXACT_SOURCE, u32::MAX) } else { (EXACT_SOURCE, EXACT_MANA) };
-        if u.iter().any(|w| most(w) > each) || u.iter().map(most).sum::<u32>() > all {
+        let all = if u.iter().any(|w| can_hurt(g, w.src)) { u32::MAX } else { EXACT_MANA };
+        // (mana of one kind only adds no mixes to count: a byte a kind holds it)
+        let mixed = |w: &&Unit| {
+            let cols = w.cols.union(w.lent).union(w.act.map_or(Colors::NONE, |a| a.cols));
+            cols.count() > 1 || !w.cols.is_empty() && w.shape == Shape::OrC { each: false }
+        };
+        if u.iter().filter(mixed).any(|w| most(w) > EXACT_SOURCE)
+            || u.iter().filter(mixed).map(most).sum::<u32>() > all
+            || u.iter().map(most).sum::<u32>() > EXACT_TOTAL
+        {
             return None;
         }
         let ways = u.iter().map(|w| {
