@@ -183,6 +183,18 @@ pub fn keeps_mode(g: &Game, c: CardId, old: PermId, new: PermId) -> bool {
     !(t.has(Tag::Alsoart) || t.str(Tag::Tgt) == Some("fa")) || g.is_creature(old) == g.is_creature(new)
 }
 
+/// the artifact lands on the lands lists (under Mycosynth Lattice every land), each with its controller: a mass effect
+/// that names artifacts reaches them too
+pub fn artifact_lands(g: &Game) -> Vec<(PlayerId, PermId)> {
+    let mut out = vec![];
+    for q in g.players.iter().filter(|q| q.alive) {
+        let lands = q.lands.iter().copied().filter(|m| !q.perms.contains(m));
+        let lands = lands.filter(|&m| g.perm(m).on_bf && !g.perm(m).phased);
+        out.extend(lands.filter(|&m| crate::engine::values::is_artifact_perm(g, m)).map(|m| (q.id, m)));
+    }
+    out
+}
+
 /// CR 704.5g, 704.5i: `n` more damage destroys `m`: a creature with that much damage marked on it then has lethal
 /// damage, a planeswalker has no loyalty left. (Damage aimed at anything else is a card's "destroy target artifact"
 /// mode, Abrade: it destroys.)

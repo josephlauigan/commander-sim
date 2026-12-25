@@ -586,6 +586,15 @@ pub fn select(
     }
 }
 
+/// the artifact lands an "all ..." removal reaches beside the permanents `select` gives (`removal::artifact_lands`)
+fn all_artifact_lands(g: &Game, p: PlayerId, sel: &Sel, src: Option<PermId>) -> Vec<PermId> {
+    if sel.sel.as_deref() != Some("all") {
+        return vec![];
+    }
+    let lands = crate::engine::removal::artifact_lands(g).into_iter().map(|x| x.1);
+    lands.filter(|&m| matches(g, p, m, sel.filter.as_ref(), src)).collect()
+}
+
 /// the players whose permanents a "destroy all" effect selected, each once, in the order they first appear (the order
 /// the effect's selection can change: a Monument goes last, so its controller may appear twice apart)
 pub fn wipe_owners(g: &Game, ms: &[PermId]) -> Vec<PlayerId> {
@@ -965,6 +974,7 @@ fn run(
         "destroy" | "exile" | "bounce" | "tuck" => {
             let sel = sel_or_empty(&e.what);
             let mut ms = select(g, p, &sel, true, ctx, src, spell);
+            ms.extend(all_artifact_lands(g, p, &sel, src));
             if e.kind == "bounce"
                 && let Some(t) = src.and_then(|s| crate::impls::garland::ropemaster_target(g, p, s))
             {
@@ -998,8 +1008,22 @@ fn run(
                         if !x.on_bf || x.phased {
                             continue;
                         }
-                        let pr = prot.iter().find(|y| y.0 == x.owner).and_then(|y| y.1);
+                        let q = x.owner;
+                        let pr = prot.iter().find(|y| y.0 == q).and_then(|y| y.1);
                         if pr == Some("indes") && e.kind == "destroy" {
+                            continue;
+                        }
+                        if g.player(q).lands.contains(&m) && !g.player(q).perms.contains(&m) {
+                            let to = match e.kind.as_str() {
+                                "exile" => zones::Zone::Exile,
+                                "bounce" => zones::Zone::Hand,
+                                "tuck" => zones::Zone::Lib,
+                                _ => {
+                                    crate::impls::fixes::destroy_land(g, q, m)?;
+                                    continue;
+                                }
+                            };
+                            crate::engine::turn::remove_land(g, q, m, Some(to));
                             continue;
                         }
                         match e.kind.as_str() {
@@ -2347,7 +2371,8 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
                 let sel = sel.unwrap_or_default();
                 match sel.sel.as_deref() {
                     Some("all") => {
-                        let ms = select(g, p, &sel, true, &DslCtx::default(), None, spell);
+                        let mut ms = select(g, p, &sel, true, &DslCtx::default(), None, spell);
+                        ms.extend(all_artifact_lands(g, p, &sel, None));
                         v +=
                             ms.iter().map(|&m| pval(g, m) * if g.perm(m).owner != p { 1.0 } else { -1.2 }).psum() / 2.0;
                     }

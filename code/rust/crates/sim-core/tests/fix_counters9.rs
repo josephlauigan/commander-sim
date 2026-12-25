@@ -1570,3 +1570,41 @@ fn every_targeted_players_share_of_a_spell_is_counted() {
     assert_eq!(aff.len(), 1, "{aff:?}");
     assert!(aff[0].1 > alone[0].1, "two permanents of one player weigh more, each once: {aff:?} {alone:?}");
 }
+
+/// "destroy all artifacts": the artifact lands go too, under Nevinyrral's Disk, Pernicious Deed and Cleansing Nova
+#[test]
+fn a_mass_effect_that_names_artifacts_takes_the_artifact_lands() {
+    let mut bad = vec![];
+    for name in ["Nevinyrral's Disk", "Pernicious Deed", "Cleansing Nova"] {
+        let mut g = game();
+        lands(&mut g, P0, "Great Furnace", 1, false);
+        lands(&mut g, P0, "Mountain", 1, false);
+        for n in ["Grave Titan", "Wurmcoil Engine", "Blightsteel Colossus"] {
+            perm(&mut g, P0, n);
+        }
+        match name {
+            "Nevinyrral's Disk" => {
+                sim_core::impls::karn_cards::run(&mut g, P1, sim_core::impls::karn_cards::Wipe::Disk, None).unwrap()
+            }
+            "Pernicious Deed" => {
+                perm(&mut g, P1, name);
+                lands(&mut g, P1, "Swamp", 8, false);
+                let opts = sim_core::ai::brain::main_options(&mut g, P1, false).unwrap();
+                let act = opts.into_iter().find_map(|o| o.act.filter(|_| o.label.contains(name))).unwrap();
+                sim_core::ai::act::perform(&mut g, P1, &act).unwrap();
+                stack::settle_stack(&mut g).unwrap();
+            }
+            _ => {
+                lands(&mut g, P1, "Plains", 5, false);
+                hand(&mut g, P1, &[name]);
+                pool(&mut g, P1, &[('W', 5)]);
+                casts_choosing(&mut g, P1, vec!["artifact"]);
+            }
+        }
+        let left: Vec<&str> = g.player(P0).lands.iter().map(|&l| g.perm(l).name).collect();
+        if left != ["Mountain"] {
+            bad.push(format!("{name}: {left:?} {}", logged(&g)));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}

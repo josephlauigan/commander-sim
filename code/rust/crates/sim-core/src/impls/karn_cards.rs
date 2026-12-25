@@ -121,7 +121,7 @@ impl Wipe {
 /// what the opponents lose and what p loses to this wipe, `skip` (the wipe's own source, gone first) aside
 pub fn eval(g: &Game, p: PlayerId, w: Wipe, skip: Option<PermId>) -> (f64, f64) {
     let (mut ol, mut ml) = (0.0, 0.0);
-    for (q, m) in all_perms(g) {
+    for (q, m) in looked_at(g, w) {
         if Some(m) == skip || !w.removes(g, m) {
             continue;
         }
@@ -133,6 +133,15 @@ pub fn eval(g: &Game, p: PlayerId, w: Wipe, skip: Option<PermId>) -> (f64, f64) 
         }
     }
     (ol, ml)
+}
+
+/// what wipe `w` looks at: the nonland permanents, and for the Disk ("all artifacts") the artifact lands
+fn looked_at(g: &Game, w: Wipe) -> Vec<(PlayerId, PermId)> {
+    let mut out = all_perms(g);
+    if w == Wipe::Disk {
+        out.extend(crate::engine::removal::artifact_lands(g));
+    }
+    out
 }
 
 /// the utility of a wipe with this swing (on brain.wipe_options' scale)
@@ -160,13 +169,18 @@ pub fn run(g: &mut Game, p: PlayerId, w: Wipe, skip: Option<PermId>) -> Res {
 
 fn run_inner(g: &mut Game, _p: PlayerId, w: Wipe, skip: Option<PermId>) -> Res {
     let doomed: Vec<PermId> =
-        all_perms(g).into_iter().map(|x| x.1).filter(|&m| Some(m) != skip && w.hits(g, m)).collect();
+        looked_at(g, w).into_iter().map(|x| x.1).filter(|&m| Some(m) != skip && w.hits(g, m)).collect();
     for m in doomed {
         if g.over {
             break;
         }
         if live(g, m) {
             let nm = name_of(g, m).to_string();
+            let q = g.perm(m).owner;
+            if g.player(q).lands.contains(&m) && !g.player(q).perms.contains(&m) {
+                crate::impls::fixes::destroy_land(g, q, m)?;
+                continue;
+            }
             die(g, m, if w.sacrifices() { "sac" } else { "destroy" })?;
             if !g.perm(m).on_bf {
                 crate::glog!(g, "      {} ({}) is removed by {}", nm, g.player(g.perm(m).owner).name, w.label());
