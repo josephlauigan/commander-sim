@@ -254,14 +254,15 @@ pub fn pays_for_land(g: &Game, p: PlayerId, cd: CardId, n: i32) -> bool {
 
 /// Is there a spell, or two, that p can cast this turn with land card cd untapped on its battlefield and cannot
 /// without it, colours included? From the hand, the command zone, the graveyard, the top of the library and exile;
-/// only instant speed when p can cast no sorcery any more this turn
+/// only instant speed when p can cast no sorcery any more this turn. A ninjutsu p can still use this turn counts as
+/// one of them: the AI holds that mana back
 fn untapped_land_casts(g: &Game, p: PlayerId, cd: CardId) -> bool {
     use crate::engine::mana::{can_pay_spell, cost_of, cost_of_x, mana_units, plan_pay};
     let pl = g.player(p);
     let sorcery_later = g.active == Some(p) && g.step != crate::state::Step::End;
     let in_time = |c: CardId| sorcery_later || crate::human::legal::instant_speed(g, p, c);
-    // (card, generic, pips)
-    let mut spells: Vec<(CardId, u32, String)> = vec![];
+    // (card, generic, pips); no card: an activation
+    let mut spells: Vec<(Option<CardId>, u32, String)> = vec![];
     // (the top card under Mystic Forge or Realmwalker and their kind; a card p may cast from exile, warped or held)
     let top = crate::impls::karn_engines::forge_top_card(g, p).or_else(|| crate::impls::t3_marwyn::castable_top(g, p));
     let elsewhere = top.into_iter().chain(crate::impls::generic_paths::warped_in_exile(g, p)).map(|c| (c, "lib"));
@@ -273,7 +274,7 @@ fn untapped_land_casts(g: &Game, p: PlayerId, cd: CardId) -> bool {
         }
         // an {X} spell is worth casting from X = 1
         let (gn, pips) = if d.xcount > 0 { cost_of_x(g, p, c, d.xcount as i32) } else { cost_of(g, p, c) };
-        spells.push((c, gn, pips));
+        spells.push((Some(c), gn, pips));
     }
     for &c in &pl.gy {
         if g.db.get(c).land || !in_time(c) {
@@ -284,17 +285,21 @@ fn untapped_land_casts(g: &Game, p: PlayerId, cd: CardId) -> bool {
             may.then(|| crate::engine::gycast::price(g, p, c, 1))
         });
         if let Some((gn, pips)) = price {
-            spells.push((c, gn, pips));
+            spells.push((Some(c), gn, pips));
         }
     }
+    spells.extend(crate::impls::t4::ninjutsu_ahead(g, p).into_iter().map(|(gn, pips)| (None, gn, pips)));
     if spells.is_empty() {
         return false;
     }
     let units = mana_units(g, p, false);
     let reach = units.iter().map(|u| u.amt).sum::<u32>() + 3; // (what one land can add, doublers included)
     spells.retain(|s| s.1 + s.2.len() as u32 <= reach);
-    let one: Vec<usize> =
-        (0..spells.len()).filter(|&i| !can_pay_spell(g, p, spells[i].0, spells[i].1, &spells[i].2, false)).collect();
+    let pays = |g: &Game, units: &[crate::engine::mana::Unit], i: usize| match spells[i].0 {
+        Some(c) => can_pay_spell(g, p, c, spells[i].1, &spells[i].2, false),
+        None => plan_pay(g, units, spells[i].1, &spells[i].2).is_some(),
+    };
+    let one: Vec<usize> = (0..spells.len()).filter(|&i| !pays(g, &units, i)).collect();
     let both = |a: usize, b: usize| (spells[a].1 + spells[b].1, format!("{}{}", spells[a].2, spells[b].2));
     let mut two = vec![];
     for a in 0..spells.len() {
@@ -314,10 +319,10 @@ fn untapped_land_casts(g: &Game, p: PlayerId, cd: CardId) -> bool {
         after.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true)); // a modal card as its land face
     }
     after.bf_ver += 1;
-    if one.iter().any(|&i| can_pay_spell(&after, p, spells[i].0, spells[i].1, &spells[i].2, false)) {
+    let units = mana_units(&after, p, false);
+    if one.iter().any(|&i| pays(&after, &units, i)) {
         return true;
     }
-    let units = mana_units(&after, p, false);
     two.iter().any(|(gn, pips)| plan_pay(&after, &units, *gn, pips).is_some())
 }
 

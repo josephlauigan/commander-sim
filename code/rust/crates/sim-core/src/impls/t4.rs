@@ -196,6 +196,21 @@ pub fn ninjutsu_costs(g: &Game, p: PlayerId) -> Vec<(u32, String)> {
         .collect()
 }
 
+/// the ninjutsu p can still use this turn: on its turn before combat damage, with a creature that can attack; its
+/// Ninjas in hand, and Yuriko from the command zone
+pub fn ninjutsu_ahead(g: &Game, p: PlayerId) -> Vec<(u32, String)> {
+    let pl = g.player(p);
+    let attacks = || pl.perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).sick);
+    if g.active != Some(p) || matches!(g.step, crate::state::Step::Main2 | crate::state::Step::End) || !attacks() {
+        return vec![];
+    }
+    let mut out = ninjutsu_costs(g, p);
+    if name(g, pl.cmd) == "Yuriko, the Tiger's Shadow" && pl.cmd_in_zone {
+        out.push((0, "UB".to_string()));
+    }
+    out
+}
+
 /// t4.ninjutsu: after blockers: return an unblocked attacker to hand and put a Ninja onto the battlefield tapped and
 /// attacking (the AI up to three times). A person says which Ninja and which attacker, or none, each time.
 pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, assign: &[(PermId, PermId)]) -> Res {

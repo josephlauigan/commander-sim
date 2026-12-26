@@ -1105,3 +1105,20 @@ fn a_shock_land_is_paid_for_a_spell_cast_from_elsewhere() {
     settle(&mut g);
     assert!(turn::pays_for_land(&g, P, c, 2), "the Elves on top");
 }
+
+/// the AI holds mana for a ninjutsu it can still use: a land that lets it cast and do that too is paid for
+#[test]
+fn a_shock_land_is_paid_for_a_spell_beside_a_ninjutsu() {
+    let mut g = seats(&["yuriko-dimir-ninjas", KRENKO]);
+    g.player_mut(P).cmd_in_zone = false;
+    lands(&mut g, P, "Swamp", 1, false);
+    lands(&mut g, P, "Island", 1, false);
+    // Ingenious Infiltrator: four mana to cast, {U}{B} by ninjutsu
+    hand(&mut g, P, &["Wingcrafter", "Ingenious Infiltrator"]);
+    let c = card(&g, "Watery Grave");
+    assert!(!turn::pays_for_land(&g, P, c, 2), "nothing attacks: Wingcrafter is castable without it");
+    let m = perm(&mut g, P, "Tetsuko Umezawa, Fugitive");
+    g.perm_mut(m).sick = false;
+    settle(&mut g);
+    assert!(turn::pays_for_land(&g, P, c, 2), "Wingcrafter and the ninjutsu");
+}
