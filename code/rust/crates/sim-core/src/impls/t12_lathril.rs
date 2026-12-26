@@ -156,19 +156,29 @@ fn main_type(g: &Game, p: PlayerId) -> Option<(Sym, i32)> {
 }
 
 // ================================================================== blight (the ability language's "blight N")
-/// q blights n: q puts n -1/-1 counters on a creature it controls, the one it loses least by (a creature that
-/// survives them, else its least valuable). Called by the ability language ("each opponent blights 1": High Perfect
-/// Morcant).
-pub fn blight(g: &mut Game, q: PlayerId, n: i32) -> Res {
-    if n <= 0 || !g.player(q).alive {
+/// each player of `qs` blights n: each puts n -1/-1 counters on a creature they control, the one they lose least by (a
+/// creature that survives them, else their least valuable). All choose, then the counters are put at once and the
+/// creatures left with no toughness die together. Called by the ability language ("each opponent blights 1": High
+/// Perfect Morcant).
+pub fn blight(g: &mut Game, qs: &[PlayerId], n: i32) -> Res {
+    if n <= 0 {
         return Ok(());
     }
-    let cs = creatures_of(g, q);
-    let loss = |m: PermId| if etgh(g, m) > n { 0.4 * n as f64 + 0.1 * pval(g, m) } else { pval(g, m) };
-    let Some(m) = min_by(&cs, loss) else { return Ok(()) };
-    if minus_counter(g, m, n) {
-        crate::glog!(g, "    {} blights {n}: -1/-1 counters on {}", pname(g, q), g.perm(m).name);
+    let mut picks = vec![];
+    for &q in qs.iter().filter(|&&q| g.player(q).alive) {
+        let cs = creatures_of(g, q);
+        let loss = |m: PermId| if etgh(g, m) > n { 0.4 * n as f64 + 0.1 * pval(g, m) } else { pval(g, m) };
+        if let Some(m) = min_by(&cs, loss) {
+            picks.push((q, m));
+        }
     }
+    for &(q, m) in &picks {
+        if minus_counter(g, m, n) {
+            crate::glog!(g, "    {} blights {n}: -1/-1 counters on {}", pname(g, q), g.perm(m).name);
+        }
+    }
+    let ms: Vec<PermId> = picks.iter().map(|x| x.1).collect();
+    crate::engine::life::die_without_toughness(g, &ms)?;
     check_state(g)
 }
 

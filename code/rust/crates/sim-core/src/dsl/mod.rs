@@ -1510,9 +1510,8 @@ fn run(
         "blight" => {
             // --- Tiers 1/2 (lathril): "each opponent blights 1" (High Perfect Morcant)
             let k = n(g, ctx);
-            for q in players_from(g, p, Some(e.who.as_deref().unwrap_or("each_opponent")), ctx, cols) {
-                crate::impls::t12_lathril::blight(g, q, k)?;
-            }
+            let qs = players_from(g, p, Some(e.who.as_deref().unwrap_or("each_opponent")), ctx, cols);
+            crate::impls::t12_lathril::blight(g, &qs, k)?;
         }
         "creature_backlash" => {
             // --- Tiers 4/5 (prosper): each creature deals 1 damage to its controller (Rakdos Charm)

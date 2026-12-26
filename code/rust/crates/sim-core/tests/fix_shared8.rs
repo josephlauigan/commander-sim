@@ -1132,3 +1132,17 @@ fn a_shock_land_counts_the_free_mana_in_hand() {
     hand(&mut g, P, &["Lotus Petal"]);
     assert!(turn::pays_for_land(&g, P, c, 2), "the Pool and the Petal cast Kinnan");
 }
+
+/// "each opponent blights 1": the counters are put at once, so what dies of them dies together
+#[test]
+fn creatures_blighted_to_death_die_together() {
+    let mut g = seats(&["lathril-golgari-elves", KRENKO, KR]);
+    perm(&mut g, Q, "Blood Artist");
+    token(&mut g, PlayerId(2), 1);
+    settle(&mut g);
+    let life = g.player(Q).life;
+    perm(&mut g, P, "High Perfect Morcant");
+    settle(&mut g);
+    // the Artist sees its own death and the other opponent's creature's
+    assert_eq!(g.player(Q).life - life, 2, "{:?}", g.log);
+}
