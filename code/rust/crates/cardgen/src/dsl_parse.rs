@@ -677,7 +677,12 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
             let mut e = obj! {"do" => "search", "filter" => filter, "to" => to, "n" => n, "tapped" => dest.contains("tapped") || rest.contains("tapped")};
             if what.contains("basic land") || search(r"\b(forest|plains|island|swamp|mountain|land)\b", what).is_some()
             {
-                e.set("filter", obj! {"type" => "land", "basic" => what.contains("basic")});
+                // `basic` says what the card says: a basic card, a nonbasic one, or nothing of it
+                let mut land = obj! {"type" => "land"};
+                if what.contains("basic") {
+                    land.set("basic", !what.contains("nonbasic"));
+                }
+                e.set("filter", land);
             }
             let mut out = vec![];
             if rest.contains("the other into your hand") {

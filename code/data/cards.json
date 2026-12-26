@@ -7015,8 +7015,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -15269,8 +15268,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -54046,8 +54044,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -80178,8 +80175,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -81319,8 +81315,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "hand",
        "n": 1,
@@ -89440,8 +89435,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -93708,8 +93702,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -107995,8 +107988,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -122868,8 +122860,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -142076,8 +142067,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "hand",
        "n": 1,
@@ -151216,8 +151206,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "hand",
        "n": 1,
@@ -159882,8 +159871,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -164961,8 +164949,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -165651,8 +165638,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -166948,8 +166934,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -167013,8 +166998,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "battlefield",
        "n": 1,
@@ -167187,8 +167171,7 @@
       {
        "do": "search",
        "filter": {
-        "type": "land",
-        "basic": false
+        "type": "land"
        },
        "to": "hand",
        "n": 1,
