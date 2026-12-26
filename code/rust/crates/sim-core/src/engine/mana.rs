@@ -2867,6 +2867,10 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
         })
         .sum();
     let differs = differs || made > generic + pips.chars().count() as u32;
+    // (nor is one of several mana compared one for one: it may stand for several of the taps)
+    let many = |i: usize| u[i].amt.max(u[i].lent_n) > 1;
+    let large: Vec<usize> = (0..n).filter(|&j| !tapped[j] && s.movable(j) && many(j)).collect();
+    let differs = differs || !large.is_empty() && tapped.iter().filter(|&&x| x).count() > 1;
     if !differs && !(0..n).any(two) {
         return s.best.1;
     }
@@ -2879,13 +2883,20 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
     // the plan's own sources first, each in its other ways
     s.set = tapped.clone();
     s.try_set();
+    // and each untapped source of mana enough for all of it, alone (the search below may not get to it)
+    let total = s.total();
+    for &j in large.iter().filter(|&&j| u[j].amt.max(u[j].lent_n) >= total) {
+        s.set = vec![false; n];
+        s.set[j] = true;
+        s.try_set();
+    }
     s.set = vec![false; n];
     if differs {
         // the sources alike (a land with an Aura is like no other)
         let pain =
             |w: &Unit| if can_hurt(g, w.src) { Some((cheapest(g, w, 1, "").map(|x| x.0.loss), w.cols)) } else { None };
         let key = |w: &Unit| {
-            let attack = (attack_weight(g, w.src), taps_a_creature(g, w));
+            let attack = (attack_weight(g, w.src), taps_a_second(g, w));
             (w.cols, w.amt, w.lent, w.lent_n, w.extra, w.shape, w.last, w.act, pain(w), seeds(g, w), attack)
         };
         let hosted = s.auras.clone();
@@ -3647,9 +3658,9 @@ fn attacking(g: &Game, u: &[Unit], used: &[u32]) -> u32 {
     (0..u.len()).filter(|&i| used[i] > 0).map(|i| attack_weight(g, u[i].src)).sum()
 }
 
-/// does unit w's tap take a second permanent, a creature (Springleaf Drum, Jaspera Sentinel)?
-fn taps_a_creature(g: &Game, w: &Unit) -> bool {
-    matches!(w.src, Source::Perm(m) if crate::impls::rules::CREATURE_TAP_SOURCES.contains(&&*g.perm(m).name))
+/// does unit w's tap take a second permanent (Springleaf Drum's creature)?
+fn taps_a_second(g: &Game, w: &Unit) -> bool {
+    matches!(w.src, Source::Perm(m) if crate::impls::rules::SECOND_TAP_SOURCES.contains(&&*g.perm(m).name))
 }
 
 fn convoked(u: &[Unit], plan: &Plan) -> usize {
@@ -3678,7 +3689,7 @@ fn untouched<'a>(g: &'a Game, u: &'a [Unit], used: &'a [u32]) -> impl Fn(usize) 
 fn left_head(g: &Game, u: &[Unit], plan: &Plan, untapped: u64) -> LeftHead {
     let used = &plan.used;
     // (a land and the Aura on it are one tap; a Drum's takes a creature too)
-    let second = (0..u.len()).filter(|&i| used[i] > 0 && taps_a_creature(g, &u[i])).count();
+    let second = (0..u.len()).filter(|&i| used[i] > 0 && taps_a_second(g, &u[i])).count();
     let mut taps: Vec<PermId> = (0..u.len()).filter(|&i| used[i] > 0).filter_map(|i| tapped_by(g, &u[i])).collect();
     taps.sort_unstable();
     taps.dedup();

@@ -883,20 +883,38 @@ fn a_creature_lent_its_mana_is_kept_for_the_attack() {
     assert!(duals.iter().all(|&l| tapped(&h, l)) && (tapped(&h, rishkar) != tapped(&h, body)));
 }
 
-/// Springleaf Drum's tap takes a creature with it: where a land or a creature's own mana pays as well, the Drum stays
+/// Springleaf Drum's tap takes a creature with it (Gene Pollinator's another permanent): where a land or a creature's
+/// own mana pays as well, the Drum stays
 #[test]
 fn a_drum_is_not_tapped_where_another_source_pays_as_well() {
     says("Springleaf Drum", "Tap an untapped creature you control");
-    for (land, dork, cost) in [
+    says("Gene Pollinator", "Tap an untapped permanent you control");
+    let cases = [
         ("City of Brass", "Incubation Druid", (1, "")),
         ("Tropical Island", "Llanowar Elves", (0, "G")),
         ("Tropical Island", "Llanowar Elves", (1, "U")),
-    ] {
-        let mut g = game();
-        lands(&mut g, P, land, 1, false);
-        let drum = perm(&mut g, P, "Springleaf Drum");
-        perm(&mut g, P, dork);
-        assert!(mana::pay(&mut g, P, cost.0, cost.1, false).unwrap(), "{land} {dork} {cost:?}");
-        assert!(!tapped(&g, drum), "{land} {dork} {cost:?}: the Drum was tapped");
+    ];
+    for source in ["Springleaf Drum", "Gene Pollinator"] {
+        for (land, dork, cost) in cases {
+            let mut g = game();
+            lands(&mut g, P, land, 1, false);
+            let drum = perm(&mut g, P, source);
+            perm(&mut g, P, dork);
+            assert!(mana::pay(&mut g, P, cost.0, cost.1, false).unwrap(), "{source} {land} {dork} {cost:?}");
+            assert!(!tapped(&g, drum), "{source} {land} {dork} {cost:?}: it was tapped");
+        }
     }
+}
+
+/// One source of several mana stands for two taps: Bloom Tender pays {2} and leaves a land and a Mystic, which make two
+/// mana in more ways than the Tender does
+#[test]
+fn one_source_of_two_mana_is_weighed_against_two_of_one() {
+    let mut g = game();
+    let harbor = lands(&mut g, P, "Hinterland Harbor", 1, false)[0];
+    let mystic = perm(&mut g, P, "Elvish Mystic");
+    perm(&mut g, P, "Coiling Oracle");
+    let tender = perm(&mut g, P, "Bloom Tender");
+    assert!(mana::pay(&mut g, P, 2, "", false).unwrap());
+    assert!(tapped(&g, tender) && !tapped(&g, harbor) && !tapped(&g, mystic));
 }
