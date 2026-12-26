@@ -838,16 +838,22 @@ fn run(
                     }
                 }
                 _ if to.sel.as_deref() == Some("target") => {
-                    for m in select(g, p, &to, true, ctx, src, spell) {
-                        snapshot(g, m, ctx);
-                        if crate::engine::life::toughness_left(g, m) <= eff {
-                            let d = crate::engine::life::removal_damage(g, p, by.map(|x| x.0), m, dmg, spell)?;
-                            dealt = dealt.saturating_add(d);
-                        } else if g.is_creature(m) {
-                            let d = crate::engine::life::damage_creatures(g, p, by.map(|x| x.0), &[(m, dmg)])?;
+                    // one event, however many targets: what it kills dies together
+                    let targets = select(g, p, &to, true, ctx, src, spell);
+                    crate::engine::removal::at_once(g, |g| {
+                        for m in targets {
+                            snapshot(g, m, ctx);
+                            let d = if g.is_creature(m) {
+                                crate::engine::life::aimed_damage(g, p, by.map(|x| x.0), m, dmg, spell)?
+                            } else if crate::engine::life::toughness_left(g, m) <= eff {
+                                crate::engine::life::removal_damage(g, p, by.map(|x| x.0), m, dmg, spell)?
+                            } else {
+                                0
+                            };
                             dealt = dealt.saturating_add(d);
                         }
-                    }
+                        Ok(())
+                    })?;
                 }
                 _ => {
                     // several at once: all dealt, then the deaths together

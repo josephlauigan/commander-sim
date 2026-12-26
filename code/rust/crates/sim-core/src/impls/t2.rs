@@ -956,7 +956,7 @@ fn glorybringer(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         g.perm_mut(src).data = data;
         if ok && on(g, owner(g, best), best) {
             let cd = g.perm(src).cd;
-            apply_removal(g, Some(p), best, "dmg4", cd)?;
+            crate::engine::life::removal_damage(g, p, Some(src), best, 4, cd)?;
         }
     }
     Ok(vec![])
@@ -1175,7 +1175,7 @@ fn omnath_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     if (owner(g, m) == o && g.is_creature(m) && has_type(g, m, "elemental") || m == src)
         && trigger_window(g, o, Some(src), "3 damage to any target", Some(4.0))?
     {
-        best_target_any(g, o, 3)?;
+        best_target_any_by(g, o, 3, Some(src))?;
     }
     Ok(())
 }

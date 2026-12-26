@@ -18,11 +18,11 @@ use super::partials::eot_kw;
 use crate::cards::CardDb;
 use crate::engine::cast::{castable, is_casts};
 use crate::engine::mana::{can_pay_spell, cost_of};
-use crate::engine::removal::{apply_removal, legal_targets};
+use crate::engine::removal::legal_targets;
 use crate::engine::repl;
 use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::values::{epow, etgh, once_per_turn, pval};
-use crate::engine::zones::{Zone, die, draw, leave, max_by, to_zone_card};
+use crate::engine::zones::{Zone, draw, leave, max_by, to_zone_card};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -187,15 +187,7 @@ fn untargetable_by_me(_g: &Game, _m: PermId) -> bool {
 }
 
 /// `src` deals `amount` damage to t (a creature or planeswalker)
-fn deal(
-    g: &mut Game,
-    p: PlayerId,
-    src: PermId,
-    t: PermId,
-    amount: i32,
-    spell: Option<CardId>,
-    walker_src: bool,
-) -> Res {
+fn deal(g: &mut Game, p: PlayerId, src: PermId, t: PermId, amount: i32, spell: Option<CardId>) -> Res {
     if !live(g, t) || amount <= 0 {
         return Ok(());
     }
@@ -213,11 +205,9 @@ fn deal(
         return Ok(());
     }
     g.mark_damaged(t);
-    if kills(g, src, amount, t, walker_src) {
-        let n = if deathtouch(g, src) && !walker_src { 100_000 } else { amount };
-        apply_removal(g, Some(p), t, &format!("dmg{n}"), spell)?;
-    }
-    Ok(())
+    let ll = crate::engine::life::has_lifelink(g, src);
+    let dealt = crate::engine::life::aimed_damage(g, p, Some(src), t, amount, spell)?;
+    crate::engine::life::lifelink(g, src, ll, dealt)
 }
 
 /// Bite Down, Hard-Hitting Question, Compel Brutality, Diplomatic Relations, Burrog Barrage, Knockout Maneuver and
@@ -260,14 +250,17 @@ fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = tgt.filter(|&t| live(g, t)) else { return Ok("gy") };
     let amount = bite_power(g, s, 0, walker_src);
     if fight {
-        let back = epow(g, t);
-        let kill_back = back > 0 && (deathtouch(g, t) || back >= etgh(g, s));
-        deal(g, p, s, t, amount, Some(c), false)?;
-        if kill_back && live(g, s) {
-            die(g, s, "destroy")?;
-        }
+        // both deal their damage at once (CR 701.14): the two die together
+        let back = epow(g, t).max(0);
+        let q = owner(g, t);
+        crate::engine::removal::at_once(g, |g| {
+            let ll = crate::engine::life::has_lifelink(g, t);
+            let dealt = crate::engine::life::damage_creatures(g, q, Some(t), &[(s, back)])?;
+            deal(g, p, s, t, amount, Some(c))?;
+            crate::engine::life::lifelink(g, t, ll, dealt)
+        })?;
     } else {
-        deal(g, p, s, t, amount, Some(c), walker_src)?;
+        deal(g, p, s, t, amount, Some(c))?;
     }
     Ok("gy")
 }

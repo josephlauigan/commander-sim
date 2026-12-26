@@ -21,7 +21,6 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
-use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::values::{card_name, epow, etgh, has_type, once_per_turn, pval, subtypes, untargetable};
@@ -532,7 +531,7 @@ fn hawkeye_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     if let Some(t) = target {
         hawk_mark(g, t);
-        apply_removal(g, Some(p), t, "dmg1", None)?;
+        crate::engine::life::removal_damage(g, p, Some(src), t, 1, None)?;
     } else if let Some(q) = crate::engine::choice::target_opps(g, p).into_iter().min_by_key(|&q| g.player(q).life) {
         lose_life(g, q, 1, Some(p), "ping", None)?;
     }

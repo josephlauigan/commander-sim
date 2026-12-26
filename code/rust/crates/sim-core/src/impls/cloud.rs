@@ -1471,15 +1471,20 @@ pub fn judgment_strike(g: &mut Game, q: PlayerId, hit: &[PermId]) -> Res {
         if !trigger_window(g, q, Some(cmds[0]), "commanders deal damage to the creature", Some(5.0))? {
             continue;
         }
-        let n: i32 = cmd_creatures(g, q).iter().map(|&m| epow(g, m).max(0)).ssum();
+        // each commander is the source of its own damage (deathtouch, infect, lifelink), all of it at once
+        let hits: Vec<(Option<PermId>, PermId, i32)> =
+            cmd_creatures(g, q).iter().map(|&m| (Some(m), a, epow(g, m).max(0))).collect();
+        let n: i32 = hits.iter().map(|x| x.2).ssum();
         if n > 0 && live(g, a) {
             crate::glog!(g, "    Judgment of Alexander: {} takes {} from the commanders", g.perm(a).name, n);
-        }
-        if n > 0 && live(g, a) && etgh(g, a) - crate::engine::life::marked(g, a) <= n {
-            crate::engine::removal::apply_removal(g, Some(q), a, &format!("dmg{n}"), None)?;
-        } else if n > 0 && live(g, a) {
-            let d = crate::engine::life::creature_damage(g, q, None, a, n);
-            crate::engine::life::mark(g, a, d);
+            let lifelink: Vec<bool> =
+                hits.iter().map(|x| x.0.is_some_and(|c| crate::engine::life::has_lifelink(g, c))).collect();
+            let dealt = crate::engine::life::damage_by_sources(g, q, &hits)?;
+            for ((hit, ll), d) in hits.iter().zip(lifelink).zip(dealt) {
+                if let Some(c) = hit.0 {
+                    crate::engine::life::lifelink(g, c, ll, d)?;
+                }
+            }
         }
     }
     Ok(())

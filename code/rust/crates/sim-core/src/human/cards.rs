@@ -258,14 +258,11 @@ pub fn damage_by(g: &mut Game, p: PlayerId, x: Target, n: i32, source: &str, kin
     let name = g.perm(m).name;
     let creature = g.is_creature(m);
     let mut dealt = 0;
-    // damage stays marked on the creature (Triskelion pinging itself): the lethal check counts it
-    let prior = super::combos::marked(g, m);
-    if creature && crate::engine::values::etgh(g, m) <= n + prior {
-        dealt = life::removal_damage(g, p, src, m, n, None)?;
-    } else if creature {
-        crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, n, name);
-        dealt = life::creature_damage(g, p, src, m, n);
-        super::combos::mark(g, m, dealt);
+    if creature {
+        dealt = life::aimed_damage(g, p, src, m, n, None)?;
+        if dealt > 0 && g.perm(m).on_bf {
+            crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, dealt, name);
+        }
     }
     let x = g.perm(m);
     let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER));
@@ -330,9 +327,12 @@ pub fn prismari_charm(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         if let Some(b) = b {
             hit.push(tg[b]);
         }
-        for x in hit {
-            damage(g, p, x, 1, "Prismari Charm", "burn")?;
-        }
+        crate::engine::removal::at_once(g, |g| {
+            for x in hit {
+                damage(g, p, x, 1, "Prismari Charm", "burn")?;
+            }
+            Ok(())
+        })?;
         return Ok(());
     }
     let tg: Vec<PermId> = g
@@ -2250,9 +2250,12 @@ pub fn crackle(g: &mut Game, p: PlayerId, _c: CardId, ctx: &crate::state::Ctx) -
         let Some(k) = choices::choose(g, p, "target", &prompt, &labels, cancel, None)? else { break };
         picked.push(tg.remove(k));
     }
-    for t in picked {
-        damage(g, p, t, 5 * x, "Crackle with Power", "burn")?;
-    }
+    crate::engine::removal::at_once(g, |g| {
+        for t in picked {
+            damage(g, p, t, 5 * x, "Crackle with Power", "burn")?;
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -2670,11 +2673,7 @@ fn ballista(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         }
         let tn = g.perm(t).name;
         if g.player(g.perm(t).owner).perms.contains(&t) {
-            if repl::no_damage(g, t) {
-                crate::glog!(g, "    the damage to {} is prevented", tn);
-            } else if crate::engine::values::etgh(g, t) <= x as i32 {
-                crate::engine::removal::apply_removal(g, Some(p), t, &format!("dmg{x}"), None)?;
-            } else {
+            if crate::engine::life::removal_damage(g, p, Some(m), t, x as i32, None)? > 0 && g.perm(t).on_bf {
                 crate::glog!(g, "    {} survives", tn);
             }
         }

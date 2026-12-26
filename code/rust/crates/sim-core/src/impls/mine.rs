@@ -350,13 +350,14 @@ fn warmachine(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId)
 // ======================================================== Kaervek the Merciless
 /// mine.kaervek: an opponent casts a spell: damage equal to its mana value to any target (the best creature it kills,
 /// else the lowest life total). A person picks the target.
-pub fn kaervek(g: &mut Game, k: PlayerId, _caster: PlayerId, c: CardId) -> Res {
+pub fn kaervek(g: &mut Game, k: PlayerId, _caster: PlayerId, c: CardId, src: PermId) -> Res {
     let n = g.db.get(c).cmc as i32;
     if n <= 0 {
         return Ok(());
     }
     if human_of(g, k).is_some() {
-        return choices::deal_damage(g, k, n, "Kaervek the Merciless", "triggers");
+        let by = choices::by(g, Some(src));
+        return choices::deal_damage_by(g, k, n, "Kaervek the Merciless", "triggers", by);
     }
     let opps: Vec<PlayerId> = g.opps(k).collect();
     let cr: Vec<PermId> = opps
@@ -368,7 +369,7 @@ pub fn kaervek(g: &mut Game, k: PlayerId, _caster: PlayerId, c: CardId) -> Res {
     if let Some(b) = best
         && pval(g, b) >= 4.0
     {
-        apply_removal(g, Some(k), b, &format!("dmg{n}"), None)?;
+        crate::engine::life::removal_damage(g, k, Some(src), b, n, None)?;
     } else if let Some(q) = min_by(&crate::engine::choice::target_opps(g, k), |q| (g.player(q).life - n) as f64) {
         lose_life(g, q, n, Some(k), "triggers", None)?;
     }
@@ -2813,14 +2814,17 @@ fn charm(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let b = first_max(&bn, bv);
     let bounce_v = b.map_or(0.0, bv);
     if ping_v >= 4.0f64.max(bounce_v) {
-        for &q in faces.iter().take(2) {
-            lose_life(g, q, 1, Some(p), "burn", None)?;
-        }
-        for &m in x1.iter().take(2 - faces.len().min(2)) {
-            if g.perm(m).on_bf {
-                apply_removal(g, Some(p), m, "dmg1", Some(c))?;
+        crate::engine::removal::at_once(g, |g| {
+            for &q in faces.iter().take(2) {
+                lose_life(g, q, 1, Some(p), "burn", None)?;
             }
-        }
+            for &m in x1.iter().take(2 - faces.len().min(2)) {
+                if g.perm(m).on_bf {
+                    apply_removal(g, Some(p), m, "dmg1", Some(c))?;
+                }
+            }
+            Ok(())
+        })?;
     } else if bounce_v >= 6.0 {
         apply_removal(g, Some(p), b.unwrap(), "bounce", Some(c))?;
     } else {

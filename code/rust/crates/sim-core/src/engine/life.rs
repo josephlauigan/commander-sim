@@ -175,6 +175,32 @@ pub fn toughness_left(g: &Game, m: PermId) -> i32 {
     crate::engine::values::etgh(g, m).saturating_sub(marked(g, m))
 }
 
+/// `n` damage from `src` aimed at creature m, a target: when it would destroy it, a removal (`removal_damage`: ward, the
+/// owner's protection answers); otherwise ward, and dealt and marked as any damage. Returns the damage dealt, what
+/// lifelink reads. Every "n damage to" one creature comes here or to `removal_damage`.
+/// `spell`: the spell the damage is part of, if any (a protection may answer the spell itself).
+pub fn aimed_damage(
+    g: &mut Game,
+    actor: PlayerId,
+    src: Option<PermId>,
+    m: PermId,
+    n: i32,
+    spell: Option<CardId>,
+) -> Res<i32> {
+    let d = creature_damage(g, actor, src, m, n);
+    if d <= 0 {
+        crate::glog!(g, "    the damage to {} is prevented", g.perm(m).name);
+        return Ok(0);
+    }
+    if d >= toughness_left(g, m) || src.is_some_and(|s| has_deathtouch(g, s)) {
+        return removal_damage(g, actor, src, m, n, spell);
+    }
+    if actor != g.perm(m).owner && !crate::engine::ward::pay_ward(g, actor, m)? {
+        return Ok(0);
+    }
+    damage_creatures(g, actor, src, &[(m, n)])
+}
+
 /// `n` damage from `src` (what is dealt, after prevention and doubling) lands on creature m (CR 120.3): -1/-1 counters
 /// from a source with wither or infect, marked damage otherwise. The caller then calls `damaged_creature`
 pub fn put_damage(g: &mut Game, src: Option<PermId>, m: PermId, n: i32) {
@@ -256,26 +282,39 @@ pub fn unmark(g: &mut Game, m: PermId) {
 /// on its creature first, then those with lethal damage marked die together. Returns the damage dealt, what lifelink
 /// reads. Every "damage to each creature" comes here.
 pub fn damage_creatures(g: &mut Game, actor: PlayerId, src: Option<PermId>, hits: &[(PermId, i32)]) -> Res<i32> {
-    let deathtouch = src.is_some_and(|s| has_deathtouch(g, s));
-    let mut dealt = vec![];
-    for &(m, n) in hits {
+    let from: Vec<(Option<PermId>, PermId, i32)> = hits.iter().map(|&(m, n)| (src, m, n)).collect();
+    Ok(damage_by_sources(g, actor, &from)?.into_iter().fold(0, i32::saturating_add))
+}
+
+/// `damage_creatures` with a source for each amount (several creatures of actor's dealing damage at the same time).
+/// Returns what each amount dealt.
+pub fn damage_by_sources(g: &mut Game, actor: PlayerId, hits: &[(Option<PermId>, PermId, i32)]) -> Res<Vec<i32>> {
+    let mut each = vec![0; hits.len()];
+    // (creature, damage dealt to it, was some of it deathtouch)
+    let mut dealt: Vec<(PermId, i32, bool)> = vec![];
+    for (i, &(src, m, n)) in hits.iter().enumerate() {
         if !g.perm(m).on_bf || g.perm(m).phased || !g.is_creature(m) {
             continue;
         }
+        let deathtouch = src.is_some_and(|s| has_deathtouch(g, s));
         let d = creature_damage(g, actor, src, m, n);
         if d > 0 {
             put_damage(g, src, m, d);
-            dealt.push((m, d));
+            each[i] = d;
+            match dealt.iter_mut().find(|x| x.0 == m) {
+                Some(x) => (x.1, x.2) = (x.1.saturating_add(d), x.2 || deathtouch),
+                None => dealt.push((m, d, deathtouch)),
+            }
         }
     }
-    for &(m, d) in &dealt {
+    for &(m, d, _) in &dealt {
         damaged_creature(g, m, d)?;
     }
     let batch = crate::engine::removal::batch_begin(g);
     g.resolving += 1; // nothing their deaths trigger resolves before all of them have died
     let prev = g.destroyer.replace(actor);
     let r = (|| -> Res {
-        for &(m, d) in &dealt {
+        for &(m, d, deathtouch) in &dealt {
             if !g.perm(m).on_bf || !(deathtouch || toughness_left(g, m) <= 0) {
                 continue;
             }
@@ -295,7 +334,7 @@ pub fn damage_creatures(g: &mut Game, actor: PlayerId, src: Option<PermId>, hits
     r?;
     check_state(g)?;
     flush_waiting(g)?;
-    Ok(dealt.iter().fold(0, |t, x| t.saturating_add(x.1)))
+    Ok(each)
 }
 
 /// Several creatures get -n/-n at once, `n` each, until end of turn (`counters`: as -1/-1 counters): all of them are

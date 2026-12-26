@@ -126,16 +126,30 @@ pub(crate) fn top_threat(g: &Game, p: PlayerId) -> Option<PlayerId> {
 /// t2.best_target_any: 'deals n damage to any target': kill the best creature it kills, else the most threatening
 /// opponent's face. A copy until t2.rs has it (Mayhem Devil and Ugin's +2 are t3's).
 pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
+    best_target_any_from(g, p, n, None)
+}
+
+/// `best_target_any` for the damage of the permanent `src`: its colours, deathtouch, infect and lifelink are read
+pub(crate) fn best_target_any_from(g: &mut Game, p: PlayerId, n: i32, src: Option<PermId>) -> Res {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     if opps.is_empty() {
         return Ok(());
     }
     if human_of(g, p).is_some() {
-        return choices::deal_damage_batched(g, p, n, "Damage", "triggers");
+        let by = choices::by(g, src);
+        return choices::deal_damage_batched_by(g, p, n, "Damage", "triggers", by);
     }
+    let ll = src.is_some_and(|s| crate::engine::life::has_lifelink(g, s));
     let faces = crate::engine::choice::target_opps(g, p);
+    let face = |g: &mut Game, q: PlayerId| -> Res {
+        let dealt = crate::engine::life::lose_life_dealt(g, q, n, Some(p), intern("triggers"), None)?;
+        match src {
+            Some(s) => crate::engine::life::lifelink(g, s, ll, dealt),
+            None => Ok(()),
+        }
+    };
     if let Some(&q) = faces.iter().find(|&&q| crate::engine::life::would_die(g, q, n)) {
-        return lose_life(g, q, n, Some(p), "triggers", None);
+        return face(g, q);
     }
     let tg: Vec<PermId> = opps
         .iter()
@@ -143,9 +157,15 @@ pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
         .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n)
         .collect();
     match max_by(&tg, |m| pval(g, m)) {
-        Some(best) if pval(g, best) >= 3.0 => apply_removal(g, Some(p), best, &format!("dmg{n}"), None),
+        Some(best) if pval(g, best) >= 3.0 => {
+            let dealt = crate::engine::life::removal_damage(g, p, src, best, n, None)?;
+            match src {
+                Some(s) => crate::engine::life::lifelink(g, s, ll, dealt),
+                None => Ok(()),
+            }
+        }
         _ => match max_by(&faces, |q| threat(g, p, q)) {
-            Some(q) => lose_life(g, q, n, Some(p), "triggers", None),
+            Some(q) => face(g, q),
             None => Ok(()),
         },
     }
@@ -265,7 +285,7 @@ fn korvold_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
 fn mayhem(g: &mut Game, src: Src, _p: PlayerId, _what: Sacrificed) -> Res {
     let o = g.perm(src).owner;
     if trigger_window(g, o, Some(src), "1 damage to any target", None)? {
-        best_target_any(g, o, 1)?;
+        best_target_any_from(g, o, 1, Some(src))?;
     }
     Ok(())
 }
@@ -803,7 +823,7 @@ fn kogla(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     if let Some(t) = best_opp_creature(g, o, |x| etgh(g, x) <= 7) {
-        apply_removal(g, Some(o), t, "dmg7", None)?;
+        crate::engine::life::removal_damage(g, o, Some(src), t, 7, None)?;
     }
     Ok(())
 }
@@ -1366,7 +1386,12 @@ fn ugin_minus(g: &mut Game, _p: PlayerId, _src: PermId) -> Res {
 
 /// +2 3 damage, -X exiles coloured permanents (fixed at 4), -10 gain 7, draw 7, seven permanents (rules)
 static UGIN: [WalkerAb; 3] = [
-    WalkerAb { delta: 2, label: "3 damage", val: |_, _, _| Some(3.0), eff: |g, p, _| best_target_any(g, p, 3) },
+    WalkerAb {
+        delta: 2,
+        label: "3 damage",
+        val: |_, _, _| Some(3.0),
+        eff: |g, p, src| best_target_any_from(g, p, 3, Some(src)),
+    },
     WalkerAb { delta: -4, label: "exile coloured permanents MV 4 or less", val: ugin_minus_val, eff: ugin_minus },
     super::rules::UGIN_ULT,
 ];

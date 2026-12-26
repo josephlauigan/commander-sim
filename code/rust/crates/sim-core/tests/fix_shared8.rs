@@ -912,3 +912,112 @@ fn a_tinkered_artifact_is_logged_and_counted() {
     assert_eq!(g.player(P).stats.get("tutored").copied().unwrap_or(0) - was, 1);
     assert!(g.log.iter().flatten().any(|l| l.contains("searches for Sol Ring")), "{:?}", g.log);
 }
+
+// ------------------------------------------------------------------ damage: one function, one event
+
+/// P's life after `deal` against two of Q's Blood Artists: each sees both die when they die together (4 drains),
+/// while one at a time gives 3
+fn drains_when_both_artists_die(deal: impl FnOnce(&mut Game)) -> i32 {
+    let mut g = seats(&[KR, KRENKO]);
+    for _ in 0..2 {
+        perm(&mut g, Q, "Blood Artist");
+    }
+    settle(&mut g);
+    let life = g.player(P).life;
+    deal(&mut g);
+    settle(&mut g);
+    assert!(g.player(Q).perms.iter().all(|&m| &*g.perm(m).name != "Blood Artist"), "{:?}", g.log);
+    life - g.player(P).life
+}
+
+#[test]
+fn divided_damage_kills_at_once() {
+    let titan = drains_when_both_artists_die(|g| {
+        let c = card(g, "Inferno Titan");
+        zones::enter(g, P, c, zones::Enter::default()).unwrap();
+    });
+    assert_eq!(titan, 4, "Inferno Titan");
+    let pyro = drains_when_both_artists_die(|g| resolve(g, P, "Pyrokinesis", Ctx::default()));
+    assert_eq!(pyro, 4, "Pyrokinesis");
+    let person = drains_when_both_artists_die(|g| {
+        let mine: Vec<PermId> = g.player(Q).perms.clone();
+        let names: Vec<String> = mine.iter().map(|&m| g.perm(m).name.to_string()).collect();
+        let n = std::sync::atomic::AtomicUsize::new(0);
+        let h = ScriptHuman::from_fn(move |r| match r.kind {
+            "target" => {
+                // one point to each Blood Artist, the third to the first again
+                let artists: Vec<usize> = (0..r.choices.len()).filter(|&i| r.choices[i].contains(&names[0])).collect();
+                Answer::Pick(artists[n.fetch_add(1, std::sync::atomic::Ordering::Relaxed) % artists.len()])
+            }
+            "priority" => Answer::Action(serde_json::json!({"do":"pass"})),
+            _ => Answer::Pick(0),
+        });
+        g.humans.add(P, Arc::new(h));
+        let c = card(g, "Inferno Titan");
+        zones::enter(g, P, c, zones::Enter::default()).unwrap();
+    });
+    assert_eq!(person, 4, "a person's Inferno Titan");
+}
+
+/// a bite that doesn't kill stays marked, and a fight's two damages are both dealt and marked
+#[test]
+fn bite_and_fight_damage_is_marked() {
+    let mut g = seats(&[KR, KRENKO]);
+    let mine = token(&mut g, P, 2);
+    let theirs = token(&mut g, Q, 4);
+    let ctx = Ctx { host: Some(mine), target: Some(theirs), ..Ctx::default() };
+    resolve(&mut g, P, "Bite Down", ctx);
+    assert_eq!(life::marked(&g, theirs), 2, "{:?}", g.log);
+    // Chelonian Tackle: +0/+10, then they fight
+    let ctx = Ctx { host: Some(mine), target: Some(theirs), ..Ctx::default() };
+    resolve(&mut g, P, "Chelonian Tackle", ctx);
+    assert_eq!(life::marked(&g, mine), 4, "{:?}", g.log);
+    assert!(!g.perm(theirs).on_bf, "2 marked and 2 more: {:?}", g.log);
+}
+
+/// a permanent's damage carries its deathtouch and infect, whoever aims it
+#[test]
+fn a_permanents_damage_has_its_keywords() {
+    let ping = |set: fn(&mut Game, PermId)| {
+        let mut g = seats(&[KR, KRENKO]);
+        let src = perm(&mut g, P, "Walking Ballista");
+        set(&mut g, src);
+        let t = token(&mut g, Q, 5);
+        settle(&mut g);
+        let by = sim_core::human::choices::by(&g, Some(src));
+        let t2 = sim_core::human::Target::Perm(t);
+        sim_core::human::choices::apply_damage_by(&mut g, P, t2, 1, "a ping", "burn", by).unwrap();
+        settle(&mut g);
+        (g.perm(t).on_bf, g.perm(t).plus)
+    };
+    assert!(!ping(|g, m| g.perm_mut(m).dt = true).0, "deathtouch kills");
+    assert_eq!(ping(|g, m| g.perm_mut(m).eot_kw.push("infect")), (true, -1), "infect is a -1/-1 counter");
+}
+
+/// "each commander creature you control deals damage": each is a source, with its own deathtouch
+#[test]
+fn judgment_of_alexanders_damage_has_the_commanders_keywords() {
+    let mut g = seats(&[KR, KRENKO]);
+    let cmd = token(&mut g, Q, 1);
+    g.perm_mut(cmd).is_cmd = true;
+    g.perm_mut(cmd).dt = true;
+    let a = token(&mut g, P, 5);
+    sim_core::impls::cloud::judgment_strike(&mut g, Q, &[a]).unwrap();
+    settle(&mut g);
+    assert!(!g.perm(a).on_bf, "{:?}", g.log);
+}
+
+/// Disintegrate for less than the toughness stays marked, and the creature is exiled if it dies later in the turn
+#[test]
+fn a_disintegrate_that_does_not_kill_still_counts() {
+    let mut g = seats(&[KR, KRENKO]);
+    let t = perm(&mut g, Q, "Blood Artist");
+    g.perm_mut(t).plus = 3;
+    settle(&mut g);
+    let ctx = Ctx { x: 2, target: Some(t), ..Ctx::default() };
+    resolve(&mut g, P, "Disintegrate", ctx);
+    assert_eq!(life::marked(&g, t), 2, "{:?}", g.log);
+    life::removal_damage(&mut g, P, None, t, 2, None).unwrap();
+    settle(&mut g);
+    assert!(g.player(Q).exile.iter().any(|&c| &*g.db.get(c).name == "Blood Artist"), "{:?}", g.log);
+}

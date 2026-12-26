@@ -320,7 +320,7 @@ fn noon_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} sacrifices {NOON}: 5 damage", pname(g, p));
     die(g, src, "sac")?;
     if ability_window(g, p, None, "5 damage to any target", None, None)? {
-        crate::impls::t3::best_target_any(g, p, 5)?;
+        crate::impls::t3::best_target_any_from(g, p, 5, Some(src))?;
     }
     Ok(true)
 }

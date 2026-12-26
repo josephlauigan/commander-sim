@@ -1110,9 +1110,9 @@ fn w6_ping_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
     (pval(g, t) >= 1.5).then(|| pval(g, t))
 }
 
-fn w6_ping(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+fn w6_ping(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     if let Some(t) = best_opp_creature(g, p, |m| etgh(g, m) <= 1) {
-        apply_removal(g, Some(p), t, "dmg1", None)?;
+        crate::engine::life::removal_damage(g, p, Some(src), t, 1, None)?;
     } else {
         let opps = crate::engine::choice::target_opps(g, p);
         if let Some(q) = first_min(&opps, |q| g.player(q).life) {

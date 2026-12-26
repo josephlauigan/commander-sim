@@ -484,21 +484,24 @@ fn torrent_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym>
             .filter(|&m| g.perm(m).on_bf && !protected_from(g, m, cols))
             .filter(|&m| g.is_creature(m) || g.perm(m).loyalty.is_some())
             .collect();
-        let mut hits = vec![];
-        for m in victims {
-            if !g.perm(m).on_bf {
-                continue;
-            }
-            if g.is_creature(m) {
-                hits.push((m, x));
-            } else if let Some(l) = g.perm(m).loyalty {
-                g.perm_mut(m).loyalty = Some(l - x);
-                if l - x <= 0 {
-                    crate::engine::zones::die(g, m, "sba")?;
+        crate::engine::removal::at_once(g, |g| {
+            let mut hits = vec![];
+            for m in victims {
+                if !g.perm(m).on_bf {
+                    continue;
+                }
+                if g.is_creature(m) {
+                    hits.push((m, x));
+                } else if let Some(l) = g.perm(m).loyalty {
+                    g.perm_mut(m).loyalty = Some(l - x);
+                    if l - x <= 0 {
+                        crate::engine::zones::die(g, m, "sba")?;
+                    }
                 }
             }
-        }
-        crate::engine::life::damage_creatures(g, p, None, &hits)?;
+            crate::engine::life::damage_creatures(g, p, None, &hits)?;
+            Ok(())
+        })?;
     }
     check_state(g)?;
     Ok(intern("gy"))

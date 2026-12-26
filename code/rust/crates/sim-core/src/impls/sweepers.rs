@@ -318,7 +318,7 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         return Ok(());
     }
     if crate::human::is_human(g, p) {
-        return crate::human::choices::divide_damage(g, p, 3, "Inferno Titan", "burn");
+        return crate::human::choices::divide_damage(g, p, 3, "Inferno Titan", "burn", Some(src));
     }
     let mut left = 3;
     // lethal to a player: all of it at that player
@@ -373,12 +373,19 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
             best = (val, idx);
         }
     }
-    for i in best.1 {
-        let (m, cost, _) = cands[i];
-        crate::glog!(g, "    Inferno Titan deals {cost} damage to {}", g.perm(m).name);
-        apply_removal(g, Some(p), m, &format!("dmg{cost}"), None)?;
-        left -= cost;
-    }
+    // divided damage is one event: what it kills dies together
+    let lifelink = crate::engine::life::has_lifelink(g, src);
+    let mut dealt = 0;
+    crate::engine::removal::at_once(g, |g| {
+        for i in best.1 {
+            let (m, cost, _) = cands[i];
+            crate::glog!(g, "    Inferno Titan deals {cost} damage to {}", g.perm(m).name);
+            dealt += crate::engine::life::removal_damage(g, p, Some(src), m, cost, None)?;
+            left -= cost;
+        }
+        Ok(())
+    })?;
+    crate::engine::life::lifelink(g, src, lifelink, dealt)?;
     if left > 0 {
         // a planeswalker it cannot kill loses the rest of the loyalty, else the opponent with the least life
         let walker = opps
@@ -453,16 +460,19 @@ fn ral_run(g: &mut Game, p: PlayerId, n: i64) -> Res {
                     }
                 }
             }
-            // a planeswalker loses 2 loyalty
-            for m in walkers {
-                let l = g.perm(m).loyalty.unwrap_or(0);
-                if l <= 2 {
-                    apply_removal(g, Some(p), m, "dmg6", None)?;
-                } else {
-                    g.perm_mut(m).loyalty = Some(l - 2);
+            crate::engine::removal::at_once(g, |g| {
+                // a planeswalker loses 2 loyalty
+                for m in walkers {
+                    let l = g.perm(m).loyalty.unwrap_or(0);
+                    if l <= 2 {
+                        apply_removal(g, Some(p), m, "dmg6", None)?;
+                    } else {
+                        g.perm_mut(m).loyalty = Some(l - 2);
+                    }
                 }
-            }
-            damage_creatures(g, p, None, &hits)?;
+                damage_creatures(g, p, None, &hits)?;
+                Ok(())
+            })?;
         }
         2 => {
             if crate::human::is_human(g, p) {

@@ -337,11 +337,15 @@ pub fn pyro_split(g: &Game, p: PlayerId, first: Option<PermId>) -> Vec<(PermId, 
 
 /// Pyrokinesis: 4 damage divided among any number of target creatures
 fn pyro_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    for (m, n) in pyro_split(g, p, ctx.target) {
-        if g.perm(m).on_bf {
-            apply_removal(g, Some(p), m, &format!("dmg{n}"), Some(c))?;
+    let split = pyro_split(g, p, ctx.target);
+    crate::engine::removal::at_once(g, |g| {
+        for (m, n) in split {
+            if g.perm(m).on_bf {
+                apply_removal(g, Some(p), m, &format!("dmg{n}"), Some(c))?;
+            }
         }
-    }
+        Ok(())
+    })?;
     Ok("gy")
 }
 

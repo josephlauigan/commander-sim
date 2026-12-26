@@ -985,7 +985,7 @@ fn ballista_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, x: u32) -> Re
         && !repl::no_damage(g, t)
         && etgh(g, t) <= x as i32
     {
-        apply_removal(g, Some(p), t, &format!("dmg{x}"), None)?;
+        crate::engine::life::removal_damage(g, p, Some(src), t, x as i32, None)?;
     }
     Ok(true)
 }

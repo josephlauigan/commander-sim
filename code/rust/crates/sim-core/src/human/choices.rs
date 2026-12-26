@@ -9,8 +9,7 @@ use super::{Target, human_of, legal};
 use crate::cards::{Colors, Types};
 use crate::control::{Answer, Request};
 use crate::dsl::model::{Effect, Num, To};
-use crate::engine::repl;
-use crate::engine::values::{etgh, protected_from, untargetable, untargetable_by_its_controller};
+use crate::engine::values::{protected_from, untargetable, untargetable_by_its_controller};
 use crate::engine::zones::{self, Zone};
 use crate::engine::{self};
 use crate::flow::{Probe, Res, Stop};
@@ -663,15 +662,11 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
     let name = g.perm(m).name;
     let creature = g.is_creature(m);
     let mut dealt = 0;
-    if g.is_creature(m) && repl::no_damage(g, m) {
-        crate::glog!(g, "    the damage to {} is prevented", name);
-    } else if g.is_creature(m) && etgh(g, m) <= n + super::combos::marked(g, m) {
-        dealt = engine::life::removal_damage(g, p, src, m, n, None)?;
-    } else if g.is_creature(m) {
-        crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, n, name);
-        dealt = engine::life::creature_damage(g, p, src, m, n);
-        super::combos::mark(g, m, dealt); // it stays marked on the creature
-        crate::impls::smaug::impenetrable_damaged(g, m, dealt)?;
+    if creature {
+        dealt = engine::life::aimed_damage(g, p, src, m, n, None)?;
+        if dealt > 0 && g.perm(m).on_bf {
+            crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, dealt, name);
+        }
     }
     let x = g.perm(m);
     let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
@@ -696,8 +691,8 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
 
 /// "N damage divided as you choose among any number of targets" (Inferno Titan): one question per point, so a
 /// target may take several. Damage is dealt to each target chosen, in the order first picked.
-pub fn divide_damage(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str) -> Res {
-    let tg = damage_targets(g, p, Default::default());
+pub fn divide_damage(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str, src: Option<PermId>) -> Res {
+    let tg = targets_by(g, p, by(g, src));
     if tg.is_empty() || n <= 0 {
         return Ok(());
     }
@@ -711,13 +706,16 @@ pub fn divide_damage(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str
             None => shares.push((tg[k], 1)),
         }
     }
-    for (t, d) in shares {
-        if g.over {
-            break;
+    crate::engine::removal::at_once(g, |g| {
+        for (t, d) in shares {
+            if g.over {
+                break;
+            }
+            let by = by(g, src);
+            apply_damage_by(g, p, t, d, source, kind, by)?;
         }
-        apply_damage(g, p, t, d, source, kind)?;
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
 // ------------------------------------------------------------------ the Ring

@@ -55,7 +55,7 @@ use crate::engine::control::Duration;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
-use crate::engine::removal::{apply_removal, apply_wipe};
+use crate::engine::removal::apply_wipe;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
@@ -747,7 +747,7 @@ fn sorin_sac(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     }
     match sorin_hit(g, p) {
         Some((Hit::Face(q), _)) => lose_life(g, q, 3, Some(p), "burn", Some(true))?,
-        Some((Hit::Creature(m), _)) => apply_removal(g, Some(p), m, "dmg3", None)?,
+        Some((Hit::Creature(m), _)) => drop(crate::engine::life::removal_damage(g, p, Some(src), m, 3, None)?),
         None => {}
     }
     gain(g, p, 3)

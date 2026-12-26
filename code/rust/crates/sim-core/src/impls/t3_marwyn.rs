@@ -173,7 +173,8 @@ fn legolas_tapped(g: &mut Game, m: PermId) -> Res {
         g.perm(m).name,
         g.perm(t).name
     );
-    crate::human::choices::apply_damage(g, o, crate::human::Target::Perm(t), n, LEGOLAS, "burn")
+    let by = crate::human::choices::by(g, Some(m));
+    crate::human::choices::apply_damage_by(g, o, crate::human::Target::Perm(t), n, LEGOLAS, "burn", by).map(|_| ())
 }
 
 /// the tapped mana creature of p's worth untapping with Legolas: it makes two or more mana and its power kills an

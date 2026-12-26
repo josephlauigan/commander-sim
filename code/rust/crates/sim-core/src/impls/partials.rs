@@ -599,7 +599,7 @@ fn archers_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.perm_mut(src).tapped = true;
     let label = format!("{n} damage to {}", g.perm(t).name);
     if ability_window(g, p, Some(src), &label, None, Some(t))? && g.perm(t).on_bf {
-        apply_removal(g, Some(p), t, &format!("dmg{n}"), None)?;
+        crate::engine::life::removal_damage(g, p, Some(src), t, n as i32, None)?;
     }
     Ok(true)
 }
@@ -2260,7 +2260,11 @@ fn cratermaker_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
     let cd = g.perm(src).cd.unwrap();
     let label = g.perm(t).name.to_string();
     if crate::engine::stack::ability_window_card(g, p, cd, &label, None, Some(t))? && g.perm(t).on_bf {
-        apply_removal(g, Some(p), t, if dmg != 0 { "dmg2" } else { "destroy" }, None)?;
+        if dmg != 0 {
+            crate::engine::life::removal_damage(g, p, Some(src), t, 2, None)?;
+        } else {
+            apply_removal(g, Some(p), t, "destroy", None)?;
+        }
     }
     Ok(true)
 }
@@ -2650,7 +2654,7 @@ fn fanatic_ping(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let cd = g.perm(src).cd.unwrap();
     let label = format!("1 damage to {}", g.perm(t).name);
     if crate::engine::stack::ability_window_card(g, p, cd, &label, None, Some(t))? && g.perm(t).on_bf {
-        apply_removal(g, Some(p), t, "dmg1", None)?;
+        crate::engine::life::removal_damage(g, p, Some(src), t, 1, None)?;
     }
     Ok(true)
 }

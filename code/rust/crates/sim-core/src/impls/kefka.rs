@@ -787,22 +787,25 @@ fn splatter(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let cols = g.db.get(c).colors;
     let all: Vec<PermId> =
         g.players.iter().filter(|q| q.alive).flat_map(|q| q.perms.iter().copied().collect::<Vec<_>>()).collect();
-    let mut hits = vec![];
-    for m in all {
-        if !g.perm(m).on_bf || g.perm(m).phased || protected_from(g, m, cols) {
-            continue;
-        }
-        if g.is_creature(m) {
-            hits.push((m, 4));
-        } else if g.perm(m).cd.is_some_and(|cd| g.db.get(cd).types.has(Types::PLANESWALKER)) {
-            let l = g.perm(m).loyalty.unwrap_or(0) - 4;
-            g.perm_mut(m).loyalty = Some(l.max(0));
-            if l <= 0 {
-                die(g, m, "sba")?;
+    crate::engine::removal::at_once(g, |g| {
+        let mut hits = vec![];
+        for m in all {
+            if !g.perm(m).on_bf || g.perm(m).phased || protected_from(g, m, cols) {
+                continue;
+            }
+            if g.is_creature(m) {
+                hits.push((m, 4));
+            } else if g.perm(m).cd.is_some_and(|cd| g.db.get(cd).types.has(Types::PLANESWALKER)) {
+                let l = g.perm(m).loyalty.unwrap_or(0) - 4;
+                g.perm_mut(m).loyalty = Some(l.max(0));
+                if l <= 0 {
+                    die(g, m, "sba")?;
+                }
             }
         }
-    }
-    crate::engine::life::damage_creatures(g, p, None, &hits)?;
+        crate::engine::life::damage_creatures(g, p, None, &hits)?;
+        Ok(())
+    })?;
     Ok("gy")
 }
 
@@ -1477,8 +1480,15 @@ fn disintegrate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<
             lose_life(g, q, n, Some(p), "burn", Some(true))?;
         }
     } else if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) {
-        if etgh(g, t) > n {
-            return Ok("gy"); // damage that doesn't kill leaves nothing lasting
+        // damage that doesn't kill stays marked, and the creature is exiled if it dies later this turn
+        if g.is_creature(t)
+            && crate::engine::life::creature_damage(g, p, None, t, n) < crate::engine::life::toughness_left(g, t)
+        {
+            if crate::engine::life::aimed_damage(g, p, None, t, n, Some(c))? > 0 && g.perm(t).on_bf {
+                let st = g.turn_stamp();
+                g.perm_mut(t).data.set(crate::state::DataKey::ExileIfDies, crate::state::Val::Stamp(st));
+            }
+            return Ok("gy");
         }
         g.noregen = true;
         let r = apply_removal(g, Some(p), t, &format!("dmg{n}"), Some(c));

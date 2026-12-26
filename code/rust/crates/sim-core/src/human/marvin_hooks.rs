@@ -457,7 +457,10 @@ fn cratermaker(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     }
     sacrifice(g, p, m)?;
     aimed(g, p, m, true, if k == 0 { "2 damage" } else { "destroy" }, t, cands, move |g, t| {
-        apply_removal(g, Some(p), t, if k == 0 { "dmg2" } else { "destroy" }, None)
+        if k == 0 {
+            return crate::engine::life::removal_damage(g, p, Some(m), t, 2, None).map(|_| ());
+        }
+        apply_removal(g, Some(p), t, "destroy", None)
     })
 }
 
@@ -629,7 +632,8 @@ fn archers(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     tap(g, m);
     aimed(g, p, m, false, "damage", t, cands, move |g, t| {
         let n = epow(g, m).max(0);
-        crate::human::choices::apply_damage(g, p, Target::Perm(t), n, "Jagged-Scar Archers", "burn")
+        let by = crate::human::choices::by(g, Some(m));
+        crate::human::choices::apply_damage_by(g, p, Target::Perm(t), n, "Jagged-Scar Archers", "burn", by).map(|_| ())
     })
 }
 

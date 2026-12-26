@@ -484,7 +484,7 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         }
         for src in sources(g, q, Tag::Kaervek) {
             if cmc > 0 && trigger_window(g, q, Some(src), "damage", None)? {
-                cardcode::kaervek(g, q, p, c)?;
+                cardcode::kaervek(g, q, p, c, src)?;
             }
         }
     }
@@ -633,7 +633,8 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
             if t.has(Tag::Ral) {
                 if crate::human::is_human(g, p) {
                     let mname = g.perm(m).name.to_string();
-                    crate::human::choices::deal_damage(g, p, dmg, &mname, "burn")?;
+                    let by = crate::human::choices::by(g, Some(m));
+                    crate::human::choices::deal_damage_by(g, p, dmg, &mname, "burn", by)?;
                 } else {
                     let legal = crate::engine::choice::target_opps(g, p);
                     if let Some(tgt) = max_by(&legal, |o| threat(g, p, o)) {
@@ -1170,13 +1171,11 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         .copied()
         .filter(|&x| {
             let d = g.db.get(x);
-            (d.instant || d.sorcery)
-                && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k))
-                && {
-                    // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
-                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-                    can_pay_spell(g, p, x, gn, &pips, false)
-                }
+            (d.instant || d.sorcery) && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k)) && {
+                // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
+                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                can_pay_spell(g, p, x, gn, &pips, false)
+            }
         })
         .collect();
     let Some(x) = max_by(&cs, |c| {
@@ -1572,13 +1571,16 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             }
         }
         cands.sort_by(|a, b| b.0.total_cmp(&a.0)); // stable, highest first
-        for (_, tgt) in cands.into_iter().take(x as usize) {
-            match tgt {
-                Tgt::Face(q) => lose_life(g, q, dmg, Some(p), "burn", None)?,
-                Tgt::Perm(m) if g.perm(m).on_bf => apply_removal(g, Some(p), m, &format!("dmg{dmg}"), Some(c))?,
-                _ => {}
+        crate::engine::removal::at_once(g, |g| {
+            for (_, tgt) in cands.into_iter().take(x as usize) {
+                match tgt {
+                    Tgt::Face(q) => lose_life(g, q, dmg, Some(p), "burn", None)?,
+                    Tgt::Perm(m) if g.perm(m).on_bf => apply_removal(g, Some(p), m, &format!("dmg{dmg}"), Some(c))?,
+                    _ => {}
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     if t.has(Tag::Drawcre) {
         // Shamanic Revelation

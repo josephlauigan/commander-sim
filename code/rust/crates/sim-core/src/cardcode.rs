@@ -344,8 +344,8 @@ pub fn kindred_enter(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 }
 
 /// CI.kaervek (mine.kaervek): Kaervek the Merciless's damage, q's, for p's spell c
-pub fn kaervek(g: &mut Game, q: PlayerId, p: PlayerId, c: CardId) -> Res {
-    crate::impls::mine::kaervek(g, q, p, c)
+pub fn kaervek(g: &mut Game, q: PlayerId, p: PlayerId, c: CardId, src: PermId) -> Res {
+    crate::impls::mine::kaervek(g, q, p, c, src)
 }
 
 /// CI.ring_tempt (mine.ring_tempt): the Ring tempts p

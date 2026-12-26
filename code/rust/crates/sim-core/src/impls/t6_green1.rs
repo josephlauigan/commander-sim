@@ -424,7 +424,7 @@ fn vibrance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         };
     }
     if mode == 1 && trigger_window(g, p, Some(src), "3 damage to any target", None)? {
-        super::t2::best_target_any(g, p, 3)?;
+        super::t2::best_target_any_by(g, p, 3, Some(src))?;
     }
     if mode == 2 && trigger_window(g, p, Some(src), "search for a land, gain 2 life", None)? {
         let want = vibrance_land_wanted(g, p);

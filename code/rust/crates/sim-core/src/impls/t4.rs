@@ -12,7 +12,7 @@ use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
-use crate::engine::removal::{apply_removal, legal_targets};
+use crate::engine::removal::legal_targets;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::card_worth;
@@ -736,7 +736,7 @@ fn mons(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         && (m == src || has_type(g, m, "goblin"))
         && trigger_window(g, o, Some(src), "1 damage to any target", None)?
     {
-        super::t2::best_target_any(g, o, 1)?;
+        super::t2::best_target_any_by(g, o, 1, Some(src))?;
     }
     Ok(())
 }
@@ -745,7 +745,7 @@ fn mons(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 fn sharpshooter(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     let o = owner(g, src);
     if m != src && trigger_window(g, o, Some(src), "1 damage to any target", None)? {
-        super::t2::best_target_any(g, o, 1)?;
+        super::t2::best_target_any_by(g, o, 1, Some(src))?;
     }
     Ok(())
 }
@@ -922,10 +922,10 @@ fn chandra_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
     if pval(g, t) >= 4.0 { Some(pval(g, t) - 2.0) } else { None }
 }
 
-fn chandra_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+fn chandra_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     // (Python passes None on to apply_removal when nothing is left to hit; that can't happen right after the value)
     match best_opp_creature(g, p, |m| small_creature(g, m)) {
-        Some(t) => apply_removal(g, Some(p), t, "dmg4", None),
+        Some(t) => crate::engine::life::removal_damage(g, p, Some(src), t, 4, None).map(|_| ()),
         None => Ok(()),
     }
 }

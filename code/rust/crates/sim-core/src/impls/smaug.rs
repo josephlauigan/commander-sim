@@ -105,7 +105,7 @@ fn smaug_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
             Some(Tgt::Player(q)) => crate::human::Target::Player(q),
             _ => return Ok(vec![]),
         };
-        crate::human::choices::apply_damage_by(g, p, t, x, "Smaug", "burn", None)?;
+        crate::human::choices::apply_damage_by(g, p, t, x, "Smaug", "burn", crate::human::choices::by(g, Some(src)))?;
         return Ok(vec![]);
     }
     match ch.slot(0).next() {
@@ -124,13 +124,7 @@ fn smaug_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
             } else {
                 // exactly X, counted as the trigger resolves: the target was chosen as it went on the stack, so X is
                 // not raised to what kills it now. The creature dies only if X (with damage already marked) is lethal.
-                let dealt = crate::engine::life::creature_damage(g, p, Some(src), m, x);
-                if etgh(g, m) <= dealt + crate::human::combos::marked(g, m) {
-                    apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
-                } else if g.perm(m).owner == p || crate::engine::ward::pay_ward(g, p, m)? {
-                    crate::human::combos::mark(g, m, dealt);
-                    crate::glog!(g, "    {} survives the damage", g.perm(m).name);
-                }
+                crate::engine::life::aimed_damage(g, p, Some(src), m, x, None)?;
             }
         }
         _ => {}
