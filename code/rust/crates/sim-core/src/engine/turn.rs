@@ -54,6 +54,7 @@ pub(crate) fn modal_land_pay3_tapped(g: &mut Game, p: PlayerId, c: CardId, face:
         };
     if paid {
         lose_life(g, p, 3, Some(p), "other", None)?;
+        crate::glog!(g, "  {} pays 3 life for an untapped {}", g.player(p).name, face);
     }
     Ok(!paid && !free)
 }
