@@ -2630,7 +2630,9 @@ fn fanatic(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<
         return Ok(vec![]);
     }
     let t = best_opp_creature(g, p, |g, m| etgh(g, m) <= 1);
-    if let Some(q) = crate::engine::choice::target_opps(g, p).into_iter().find(|&q| crate::engine::life::would_die(g, q, 1)) {
+    if let Some(q) =
+        crate::engine::choice::target_opps(g, p).into_iter().find(|&q| crate::engine::life::would_die(g, q, 1))
+    {
         return Ok(vec![opt_ability(9.0, "Mogg Fanatic (lethal)".into(), src, fanatic_kill, q.0 as i64)]);
     }
     let Some(t) = t.filter(|&t| pval(g, t) >= 3.0) else { return Ok(vec![]) };

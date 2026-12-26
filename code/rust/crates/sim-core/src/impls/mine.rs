@@ -1864,7 +1864,8 @@ fn trisk_ping(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Ve
         return Ok(vec![]);
     }
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let lethal = crate::engine::choice::target_opps(g, p).into_iter().find(|&q| crate::engine::life::would_die(g, q, plus));
+    let lethal =
+        crate::engine::choice::target_opps(g, p).into_iter().find(|&q| crate::engine::life::would_die(g, q, plus));
     let tg = opps
         .iter()
         .flat_map(|&q| g.player(q).perms.iter().copied())

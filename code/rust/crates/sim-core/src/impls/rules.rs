@@ -568,8 +568,9 @@ fn boros_charm(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res
     if !can_pay_spell(g, p, c, 0, "RW", false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let lethal =
-        crate::engine::choice::target_opps(g, p).into_iter().find(|&q| crate::engine::life::would_die(g, q, 4) && !shielded(g, q));
+    let lethal = crate::engine::choice::target_opps(g, p)
+        .into_iter()
+        .find(|&q| crate::engine::life::would_die(g, q, 4) && !shielded(g, q));
     let Some(q) = lethal else { return Ok(vec![]) };
     Ok(vec![Opt {
         utility: 9.0,
@@ -678,7 +679,8 @@ pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
 pub fn emblem_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if g.player(p).emblems.contains(&"chandra") {
         let t = best_opp_creature(g, p, |g, m| etgh(g, m) <= 5);
-        let lethal = crate::engine::choice::target_opps(g, p).into_iter().find(|&q| crate::engine::life::would_die(g, q, 5));
+        let lethal =
+            crate::engine::choice::target_opps(g, p).into_iter().find(|&q| crate::engine::life::would_die(g, q, 5));
         if let Some(q) = lethal {
             lose_life(g, q, 5, Some(p), "burn", Some(true))?;
         } else if let Some(t) = t.filter(|&t| pval(g, t) >= 4.0) {

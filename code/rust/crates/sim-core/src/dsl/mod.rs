@@ -2276,7 +2276,8 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
                         let f = per_player_n(e).unwrap();
                         let k = |q: PlayerId| (f(g, q) * e.mult.unwrap_or(1)) as f64;
                         for q in g.opps(p) {
-                            v += 0.6 * k(q) + if crate::engine::life::would_die(g, q, k(q) as i32) { 20.0 } else { 0.0 };
+                            v +=
+                                0.6 * k(q) + if crate::engine::life::would_die(g, q, k(q) as i32) { 20.0 } else { 0.0 };
                         }
                         v -= 0.9 * k(p) + if crate::engine::life::would_die(g, p, k(p) as i32) { 100.0 } else { 0.0 };
                     }

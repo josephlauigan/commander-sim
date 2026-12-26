@@ -88,7 +88,11 @@ fn burn(g: &mut Game, p: PlayerId) -> Res {
         // an opponent the damage kills (the lowest such life), else the most threatening board (the combo player)
         let dmg = 3 * crate::engine::combat::fiery(g, p);
         let live: Vec<PlayerId> = opps.iter().copied().filter(|&q| g.player(q).life > 0).collect();
-        let killable = live.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, dmg)).min_by_key(|&q| g.player(q).life);
+        let killable = live
+            .iter()
+            .copied()
+            .filter(|&q| crate::engine::life::would_die(g, q, dmg))
+            .min_by_key(|&q| g.player(q).life);
         killable.unwrap_or_else(|| {
             *live
                 .iter()

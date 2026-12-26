@@ -346,7 +346,8 @@ fn free_mana_in_hand(g: &Game, p: PlayerId, land: CardId) -> Vec<crate::engine::
                 "Mana Crypt" => (Colors::NONE, 2),
                 "Mox Diamond" if hand.iter().any(|&x| x != land && g.db.get(x).land) => (any, 1),
                 "Chrome Mox" => {
-                    let imprint = hand.iter().map(|&x| g.db.get(x)).filter(|d| !d.land && !d.types.has(Types::ARTIFACT));
+                    let imprint =
+                        hand.iter().map(|&x| g.db.get(x)).filter(|d| !d.land && !d.types.has(Types::ARTIFACT));
                     let colours = imprint.fold(Colors::NONE, |a, d| a.union(d.colors));
                     (colours, u32::from(!colours.is_empty()))
                 }
