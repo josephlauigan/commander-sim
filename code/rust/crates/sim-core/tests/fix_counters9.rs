@@ -1003,7 +1003,21 @@ mod walk {
                 let slots = it.ctx.slots.iter().filter_map(|s| s.0);
                 rec.all = it.ctx.target.into_iter().chain(it.ctx.perms.iter().copied()).chain(slots).collect();
                 rec.swat_after_snap = false;
-                if target.is_none() && it.ctx.perms.is_empty() && it.ctx.faces.is_empty() && it.ctx.counter.is_none() {
+                // (a mode that targets nothing: announced with none, or one the ability language gives no slot)
+                let no_target_mode = it.ctx.modes.is_some()
+                    && it.ctx.slots.is_empty()
+                    && (it.ctx.announced
+                        || it.card.is_some_and(|c| {
+                            g.db.get(c).has_dsl()
+                                && sim_core::dsl::spell_slots(g, c, it.ctx.modes.as_deref()).is_empty()
+                        }));
+                if target.is_none()
+                    && it.ctx.perms.is_empty()
+                    && it.ctx.faces.is_empty()
+                    && it.ctx.cards.is_empty()
+                    && it.ctx.counter.is_none()
+                    && !no_target_mode
+                {
                     rec.unannounced = true;
                 }
                 rec.announced = rec.announced.or(target);
@@ -1285,7 +1299,7 @@ mod walk {
                 .filter(|&&m| !one.rec.all.contains(&PermId(m)))
                 .map(|m| one.rec.snap.as_ref().and_then(|s| s.perms.get(m)).map_or("?".into(), |x| x.0.clone()))
                 .collect();
-            return (Some(format!("OTHERS {tag}: {names:?}")), prompts, offered, n);
+            return (Some(format!("OTHERS {tag}: {names:?} {:?}", d1.players)), prompts, offered, n);
         }
         let two = run(name, act, picks, true);
         if let Some(e) = two.rec.no_news {
@@ -1409,18 +1423,23 @@ mod walk {
         ("MOVED", "Squire's Lightblade", "its enters trigger had it on the creature the equip is moved to"),
         ("NONEWS", "Pia Nalaar", "the walk's twin of the Thopter is a Zombie token, not an artifact creature"),
         ("NONEWS", "The Theorist, Jace Beleren", "one target of each opponent: the twin's owner has one already"),
+        (
+            "NONEWS",
+            "Dismantling Wave",
+            "each target is one player's (\"that player controls\"): another's is not offered",
+        ),
         ("OTHERS", "Black Panther, Wakandan King", "lands are tapped for the cost"),
         ("OTHERS", "Blastfire Bolt", "destroys the Equipment on the creature too"),
         ("OTHERS", "Carnivorous Canopy", "proliferates"),
+        ("OTHERS", "Chandra's Ignition", "the target deals damage to every other creature and each opponent"),
         ("OTHERS", "Chain of Vapor", "the controller may sacrifice a land to copy it"),
-        ("OTHERS", "Chelonian Tackle", "a second creature is fought"),
+        ("OTHERS", "Crackle with Power", "lethal damage to a player: their permanents leave with them"),
         ("OTHERS", "Cryptic Command", "the other mode taps creatures"),
-        ("OTHERS", "Diplomatic Relations", "a second creature is dealt damage"),
         ("OTHERS", "Drown in Ichor", "proliferates"),
         ("OTHERS", "Emiel the Blessed", "lands are tapped for the cost"),
         ("OTHERS", "Fiery Confluence", "the other modes damage creatures"),
-        ("OTHERS", "Knockout Maneuver", "a second creature is dealt damage"),
         ("OTHERS", "Methods of the Mighty", "the other modes"),
+        ("OTHERS", "Nibelheim Aflame", "the target deals damage to every other creature"),
         ("OTHERS", "Pyrokinesis", "damage divided among several creatures"),
         ("OTHERS", "Snap", "untaps two lands"),
         ("OTHERS", "Teferi, Who Slows the Sunset", "untaps and taps several permanents"),
@@ -1436,43 +1455,10 @@ mod walk {
         ("OTHERS", "Hammer of Nazahn", "equip takes it off the creature that had it"),
         ("OTHERS", "Magitek Scythe", "equip takes it off the creature that had it"),
         ("OTHERS", "Squire's Lightblade", "equip takes it off the creature that had it"),
-        ("UNANNOUNCED", "Baral's Expertise", "open: several targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Bite Down", "open: two targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Casualties of War", "open: modes and targets chosen as it resolves"),
-        ("UNANNOUNCED", "Chandra's Ignition", "open: the wipe code chooses its creature as it resolves"),
-        ("UNANNOUNCED", "Charge the Sanctum", "open: mode and target chosen as it resolves"),
-        ("UNANNOUNCED", "Chelonian Tackle", "open: two targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Comet Storm", "open: several targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Compel Brutality", "open: two targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Crackle with Power", "open: several targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Curse of the Swine", "open: X targets, chosen as it resolves"),
         ("UNANNOUNCED", "Cyclonic Rift", "the overloaded cast, which has no target"),
-        ("UNANNOUNCED", "Decimate", "open: four targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Diplomatic Relations", "open: two targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Dismantling Wave", "open: a target of each opponent, chosen as it resolves"),
-        ("UNANNOUNCED", "Eerie Interlude", "open: several targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Fatehold Charm", "open: mode and target chosen as it resolves"),
-        ("UNANNOUNCED", "Ghostly Flicker", "open: two targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Golgari Charm", "open: mode and target chosen as it resolves"),
-        ("UNANNOUNCED", "Hard-Hitting Question", "open: two targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Heliod's Intervention", "open: X targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Hidden Strings", "open: two targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Infectious Bite", "open: two targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Knockout Maneuver", "open: two targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Mystic Confluence", "open: a person's modes and targets outside a counter"),
-        ("UNANNOUNCED", "Nibelheim Aflame", "open: the wipe code chooses its creature as it resolves"),
-        ("UNANNOUNCED", "Prismari Charm", "open: mode and target chosen as it resolves"),
-        ("UNANNOUNCED", "Rabid Attack", "open: any number of targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Repel the Darkness", "open: two targets, chosen as it resolves"),
-        ("UNANNOUNCED", "River's Rebuke", "open: its player is kept apart from the targets a redirect reads"),
-        ("UNANNOUNCED", "Settle the Wreckage", "open: the wipe code chooses its player as it resolves"),
-        ("UNANNOUNCED", "Shatterskull Smashing", "open: two targets, chosen as it resolves"),
-        ("UNANNOUNCED", "Shatterskull Smashing // Shatterskull, the Hammer Pass", "open: two targets, at resolution"),
-        ("UNANNOUNCED", "Silverquill Charm", "open: mode and target chosen as it resolves"),
-        ("UNANNOUNCED", "Unnatural Restoration", "open: a graveyard card, chosen as it resolves"),
+        ("UNANNOUNCED", "Dismantling Wave", "cycled: \"destroy all artifacts and enchantments\", which has no target"),
         ("UNANNOUNCED", "Vandalblast", "the overloaded cast, which has no target"),
         ("UNANNOUNCED", "Winds of Abandon", "the overloaded cast, which has no target"),
-        ("UNANNOUNCED", "Witherbloom Charm", "open: mode and target chosen as it resolves"),
     ];
 
     /// all the runs of one card
