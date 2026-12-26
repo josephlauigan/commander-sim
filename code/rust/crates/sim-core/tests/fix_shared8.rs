@@ -1122,3 +1122,13 @@ fn a_shock_land_is_paid_for_a_spell_beside_a_ninjutsu() {
     settle(&mut g);
     assert!(turn::pays_for_land(&g, P, c, 2), "Wingcrafter and the ninjutsu");
 }
+
+/// a free mana card in hand helps: the land is paid for when the two together cast something
+#[test]
+fn a_shock_land_counts_the_free_mana_in_hand() {
+    let mut g = seats(&["kinnan-bonder-mana-combo", KR]);
+    let c = card(&g, "Breeding Pool");
+    assert!(!turn::pays_for_land(&g, P, c, 2), "Kinnan needs two mana");
+    hand(&mut g, P, &["Lotus Petal"]);
+    assert!(turn::pays_for_land(&g, P, c, 2), "the Pool and the Petal cast Kinnan");
+}

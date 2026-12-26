@@ -256,7 +256,7 @@ pub fn pays_for_land(g: &Game, p: PlayerId, cd: CardId, n: i32) -> bool {
 /// Is there a spell, or two, that p can cast this turn with land card cd untapped on its battlefield and cannot
 /// without it, colours included? From the hand, the command zone, the graveyard, the top of the library and exile;
 /// only instant speed when p can cast no sorcery any more this turn. A ninjutsu p can still use this turn counts as
-/// one of them: the AI holds that mana back
+/// one of them (the AI holds that mana back), and the free mana cards in hand help to pay
 fn untapped_land_casts(g: &Game, p: PlayerId, cd: CardId) -> bool {
     use crate::engine::mana::{can_pay_spell, cost_of, cost_of_x, mana_units, plan_pay};
     let pl = g.player(p);
@@ -293,12 +293,17 @@ fn untapped_land_casts(g: &Game, p: PlayerId, cd: CardId) -> bool {
     if spells.is_empty() {
         return false;
     }
-    let units = mana_units(g, p, false);
+    let rocks = free_mana_in_hand(g, p, cd);
+    let mut units = mana_units(g, p, false);
+    units.extend(rocks.iter().copied());
     let reach = units.iter().map(|u| u.amt).sum::<u32>() + 3; // (what one land can add, doublers included)
     spells.retain(|s| s.1 + s.2.len() as u32 <= reach);
-    let pays = |g: &Game, units: &[crate::engine::mana::Unit], i: usize| match spells[i].0 {
-        Some(c) => can_pay_spell(g, p, c, spells[i].1, &spells[i].2, false),
-        None => plan_pay(g, units, spells[i].1, &spells[i].2).is_some(),
+    let pays = |g: &Game, units: &[crate::engine::mana::Unit], i: usize| {
+        let with = || plan_pay(g, units, spells[i].1, &spells[i].2).is_some();
+        match spells[i].0 {
+            Some(c) => can_pay_spell(g, p, c, spells[i].1, &spells[i].2, false) || (!rocks.is_empty() && with()),
+            None => with(),
+        }
     };
     let one: Vec<usize> = (0..spells.len()).filter(|&i| !pays(g, &units, i)).collect();
     let both = |a: usize, b: usize| (spells[a].1 + spells[b].1, format!("{}{}", spells[a].2, spells[b].2));
@@ -320,11 +325,36 @@ fn untapped_land_casts(g: &Game, p: PlayerId, cd: CardId) -> bool {
         after.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true)); // a modal card as its land face
     }
     after.bf_ver += 1;
-    let units = mana_units(&after, p, false);
+    let mut units = mana_units(&after, p, false);
+    units.extend(rocks.iter().copied());
     if one.iter().any(|&i| pays(&after, &units, i)) {
         return true;
     }
     two.iter().any(|(gn, pips)| plan_pay(&after, &units, *gn, pips).is_some())
+}
+
+/// the mana cards in p's hand that cost nothing and can be used at once (`land` is the land in question)
+fn free_mana_in_hand(g: &Game, p: PlayerId, land: CardId) -> Vec<crate::engine::mana::Unit> {
+    use crate::cards::Colors;
+    use crate::engine::mana::{Source, Unit};
+    let hand = &g.player(p).hand;
+    let any = Colors::from_letters("WUBRG");
+    hand.iter()
+        .filter_map(|&c| {
+            let (colours, amount) = match &*g.db.get(c).name {
+                "Lotus Petal" => (any, 1),
+                "Mana Crypt" => (Colors::NONE, 2),
+                "Mox Diamond" if hand.iter().any(|&x| x != land && g.db.get(x).land) => (any, 1),
+                "Chrome Mox" => {
+                    let imprint = hand.iter().map(|&x| g.db.get(x)).filter(|d| !d.land && !d.types.has(Types::ARTIFACT));
+                    let colours = imprint.fold(Colors::NONE, |a, d| a.union(d.colors));
+                    (colours, u32::from(!colours.is_empty()))
+                }
+                _ => return None,
+            };
+            (amount > 0).then(|| Unit::free(Source::HandCard(c), colours, amount))
+        })
+        .collect()
 }
 
 /// the colours p's lands make (for land choice: which new colours a land adds)
