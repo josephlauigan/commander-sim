@@ -41,6 +41,9 @@ fn pname(g: &Game, p: PlayerId) -> Sym {
 }
 
 // ================================================================== mana sources
+/// the sources whose tap takes another creature with it (Springleaf Drum's own hooks are in galadriel.rs)
+pub(crate) const CREATURE_TAP_SOURCES: [&str; 2] = ["Springleaf Drum", "Jaspera Sentinel"];
+
 /// Springleaf Drum, Jaspera Sentinel: mana only while another untapped creature can be tapped
 fn drum(g: &Game, p: PlayerId, m: PermId) -> u32 {
     g.player(p).perms.iter().any(|&x| x != m && g.is_creature(x) && !g.perm(x).tapped && !g.perm(x).phased) as u32

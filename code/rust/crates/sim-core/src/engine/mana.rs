@@ -2614,10 +2614,12 @@ fn plan_any(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) ->
     plan_plain(g, u, generic, pips, pool_first)
 }
 
-/// does unit a do all that unit b does, at no more cost? Then tapping a to keep b never leaves less
+/// does unit a do all that unit b does, at no more cost, and is it as much worth keeping for the attack? Then tapping b
+/// and keeping a never leaves less
 fn covers(g: &Game, a: &Unit, b: &Unit) -> bool {
     let within = |x: Colors, y: Colors| x.union(y) == y;
-    within(b.cols, a.cols)
+    attack_weight(g, a.src) >= attack_weight(g, b.src)
+        && within(b.cols, a.cols)
         && within(b.lent, a.lent)
         && a.amt >= b.amt
         && a.lent_n >= b.lent_n
@@ -2714,13 +2716,14 @@ impl Leave<'_> {
         };
         let Some(p) = found else { return false };
         self.plans += u32::from(self.quick(v));
-        // (told without the full key: it keeps less than the best does)
+        // (told without the full key: it taps more attack or keeps less than the best does)
         let cost = cost_key(self.g, self.who, p.lr, p.price);
         let tapped = self.tapped(&p);
         let free = |j: usize| p.used[j] == 0 && !tapped[j] && self.host(j).is_none_or(|h| !tapped[h]);
         let kept = self.kept(free);
-        let (b, head) = (self.best.0.1, held_tapped(self.g, self.u, &p.used));
-        if (cost, convoked(self.u, &p), head, std::cmp::Reverse(kept)) > (self.best.0.0, b.0, b.1, b.2) {
+        let (b, attack, held) =
+            (self.best.0.1, attacking(self.g, self.u, &p.used), held_tapped(self.g, self.u, &p.used));
+        if (cost, convoked(self.u, &p), attack, held, std::cmp::Reverse(kept)) > (self.best.0.0, b.0, b.1, b.2, b.3) {
             return false;
         }
         let head = (cost, left_head(self.g, self.u, &p, kept));
@@ -2810,8 +2813,10 @@ impl Leave<'_> {
             if c > 0 {
                 held = self.kept_out();
             }
-            let held_tapped = (0..self.u.len()).filter(|&j| self.set[j] && holds_tapped(self.g, &self.u[j])).count();
-            if (held_tapped, std::cmp::Reverse(held), taps + c) > (self.best.0.1.1, self.best.0.1.2, self.best.0.1.3) {
+            let in_set: Vec<u32> = self.set.iter().map(|&x| u32::from(x)).collect();
+            let (attack, stuck) = (attacking(self.g, self.u, &in_set), held_tapped(self.g, self.u, &in_set));
+            let b = self.best.0.1;
+            if (attack, stuck, std::cmp::Reverse(held), taps + c) > (b.1, b.2, b.3, b.4) {
                 break;
             }
             self.go(k + 1, taps + c, held);
@@ -2840,7 +2845,7 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
         pools: None,
         groups: vec![],
         set: vec![false; n],
-        best: ((cost_key(g, who, plan.lr, plan.price), (0, 0, std::cmp::Reverse(0), 0)), plan),
+        best: ((cost_key(g, who, plan.lr, plan.price), (0, 0, 0, std::cmp::Reverse(0), 0)), plan),
         after: None,
         looks: 0,
         plans: 0,
@@ -2879,7 +2884,10 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
         // the sources alike (a land with an Aura is like no other)
         let pain =
             |w: &Unit| if can_hurt(g, w.src) { Some((cheapest(g, w, 1, "").map(|x| x.0.loss), w.cols)) } else { None };
-        let key = |w: &Unit| (w.cols, w.amt, w.lent, w.lent_n, w.extra, w.shape, w.last, w.act, pain(w), seeds(g, w));
+        let key = |w: &Unit| {
+            let attack = (attack_weight(g, w.src), taps_a_creature(g, w));
+            (w.cols, w.amt, w.lent, w.lent_n, w.extra, w.shape, w.last, w.act, pain(w), seeds(g, w), attack)
+        };
         let hosted = s.auras.clone();
         let plain = |a: usize| !hosted.contains(&Some(a));
         for i in (0..n).filter(|&i| s.movable(i)).collect::<Vec<_>>() {
@@ -3026,7 +3034,8 @@ fn no_more_than_needed(g: &Game, u: &[Unit], mut plan: Plan, generic: u32, pips:
                 && (u[*i].shape != Shape::Filter || u[*i].act.is_none())
         };
         let mut order: Vec<usize> = (0..u.len()).filter(drops).collect();
-        order.sort_by_key(|&i| std::cmp::Reverse((u[i].colours().count(), u[i].amt))); // stable
+        // (the attackers first: each left out is back for the attack)
+        order.sort_by_key(|&i| std::cmp::Reverse((attack_weight(g, u[i].src), u[i].colours().count(), u[i].amt))); // stable
         let key = cost_key(g, who, plan.lr, plan.price);
         let hosted = if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) { hosts(g, u) } else { vec![] };
         let better = order.into_iter().find_map(|out| {
@@ -3615,11 +3624,12 @@ fn tapped_by(g: &Game, w: &Unit) -> Option<PermId> {
     }
 }
 
-/// how good what a payment leaves is, the smallest first: as few creatures convoked, then what stays untapped, then as
-/// few taps as may be, then what stays untapped or floats
-type LeftKey = (usize, usize, std::cmp::Reverse<u64>, usize, std::cmp::Reverse<u64>);
+/// how good what a payment leaves is, the smallest first: as few creatures convoked, as little attack tapped
+/// (`attack_weight`: a creature only lent its mana pays after the other sources), as few sources that stay tapped, then
+/// what stays untapped, then as few taps as may be, then what stays untapped or floats
+type LeftKey = (usize, u32, usize, std::cmp::Reverse<u64>, usize, std::cmp::Reverse<u64>);
 /// `LeftKey` without its last part, the costly one (`left_after`)
-type LeftHead = (usize, usize, std::cmp::Reverse<u64>, usize);
+type LeftHead = (usize, u32, usize, std::cmp::Reverse<u64>, usize);
 
 /// does unit w's permanent stay tapped once it is tapped (Mana Vault, Grim Monolith)? Then it is not spent where a
 /// source that untaps will do
@@ -3632,6 +3642,16 @@ fn held_tapped(g: &Game, u: &[Unit], used: &[u32]) -> usize {
     (0..u.len()).filter(|&i| used[i] > 0 && holds_tapped(g, &u[i])).count()
 }
 
+/// how much attack the taps of a payment that used `used` take
+fn attacking(g: &Game, u: &[Unit], used: &[u32]) -> u32 {
+    (0..u.len()).filter(|&i| used[i] > 0).map(|i| attack_weight(g, u[i].src)).sum()
+}
+
+/// does unit w's tap take a second permanent, a creature (Springleaf Drum, Jaspera Sentinel)?
+fn taps_a_creature(g: &Game, w: &Unit) -> bool {
+    matches!(w.src, Source::Perm(m) if crate::impls::rules::CREATURE_TAP_SOURCES.contains(&&*g.perm(m).name))
+}
+
 fn convoked(u: &[Unit], plan: &Plan) -> usize {
     u.iter().zip(&plan.used).filter(|(w, n)| w.shape == Shape::Convoke && **n > 0).count()
 }
@@ -3639,8 +3659,8 @@ fn convoked(u: &[Unit], plan: &Plan) -> usize {
 fn left_key(g: &Game, u: &[Unit], sets: &Sets, plan: &Plan) -> LeftKey {
     let life = life_after(g, u, plan);
     let untapped = worth(g, u, sets, untouched(g, u, &plan.used), life);
-    let (convoked, held_tapped, untapped, taps) = left_head(g, u, plan, untapped);
-    (convoked, held_tapped, untapped, taps, std::cmp::Reverse(left_after(g, u, sets, plan)))
+    let (convoked, attack, held, untapped, taps) = left_head(g, u, plan, untapped);
+    (convoked, attack, held, untapped, taps, std::cmp::Reverse(left_after(g, u, sets, plan)))
 }
 
 /// the payer's life once `plan` is paid
@@ -3657,12 +3677,13 @@ fn untouched<'a>(g: &'a Game, u: &'a [Unit], used: &'a [u32]) -> impl Fn(usize) 
 /// `left_key` but for what stays untapped or floats; `untapped`: what the untouched sources can make (`worth`)
 fn left_head(g: &Game, u: &[Unit], plan: &Plan, untapped: u64) -> LeftHead {
     let used = &plan.used;
-    // (a land and the Aura on it are one tap)
+    // (a land and the Aura on it are one tap; a Drum's takes a creature too)
+    let second = (0..u.len()).filter(|&i| used[i] > 0 && taps_a_creature(g, &u[i])).count();
     let mut taps: Vec<PermId> = (0..u.len()).filter(|&i| used[i] > 0).filter_map(|i| tapped_by(g, &u[i])).collect();
     taps.sort_unstable();
     taps.dedup();
-    let taps = taps.len() + (0..u.len()).filter(|&i| used[i] > 0 && tapped_by(g, &u[i]).is_none()).count();
-    (convoked(u, plan), held_tapped(g, u, used), std::cmp::Reverse(untapped), taps)
+    let taps = taps.len() + second + (0..u.len()).filter(|&i| used[i] > 0 && tapped_by(g, &u[i]).is_none()).count();
+    (convoked(u, plan), attacking(g, u, used), held_tapped(g, u, used), std::cmp::Reverse(untapped), taps)
 }
 
 /// what stays untapped or floats once `plan` is paid (`worth`)
@@ -3813,7 +3834,7 @@ fn plan_filtered(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: boo
         }
         let cost = cost_key(g, who, plan.lr, plan.price);
         if first_only {
-            best = Some(((cost, (0, 0, std::cmp::Reverse(0), 0, std::cmp::Reverse(0))), plan));
+            best = Some(((cost, (0, 0, 0, std::cmp::Reverse(0), 0, std::cmp::Reverse(0))), plan));
             return true;
         }
         if best.as_ref().is_none_or(|b| cost <= b.0.0) {

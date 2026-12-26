@@ -852,3 +852,51 @@ fn an_auras_colour_is_what_floats_beside_colourless_mana() {
         assert_eq!(floats_after(&board, by_hand, 2, "W"), [0, 0, 0, 0, 1, 0], "by hand {by_hand}");
     }
 }
+
+// ================================================================== found by replaying same-seed games
+
+fn tapped(g: &Game, m: PermId) -> bool {
+    g.perm(m).tapped
+}
+
+/// A creature that is only lent its mana (Rishkar's counters, Enduring Vitality) pays after the other sources, though
+/// keeping the dual land instead would leave a {U} too: tapped, it does not attack
+#[test]
+fn a_creature_lent_its_mana_is_kept_for_the_attack() {
+    says("Rishkar, Peema Renegade", "has \"{T}: Add {G}.\"");
+    let mut g = game();
+    let rishkar = perm(&mut g, P, "Rishkar, Peema Renegade");
+    let body = token(&mut g, P, 3);
+    if g.perm(body).plus == 0 {
+        sim_core::engine::repl::put_plus(&mut g, body, 1);
+    }
+    let duals = lands(&mut g, P, "Tropical Island", 2, false);
+    for (generic, pips) in [(0, "G"), (1, ""), (0, "GG"), (1, "G"), (2, "")] {
+        let mut h = g.clone();
+        assert!(mana::pay(&mut h, P, generic, pips, false).unwrap(), "{generic} {pips}");
+        assert!(!tapped(&h, rishkar) && !tapped(&h, body), "{generic} {pips}: a creature was tapped for two Islands");
+        assert_eq!(duals.iter().filter(|&&l| tapped(&h, l)).count() as u32, generic + pips.len() as u32);
+    }
+    // the creatures still pay what the lands can't
+    let mut h = g.clone();
+    assert!(mana::pay(&mut h, P, 3, "", false).unwrap());
+    assert!(duals.iter().all(|&l| tapped(&h, l)) && (tapped(&h, rishkar) != tapped(&h, body)));
+}
+
+/// Springleaf Drum's tap takes a creature with it: where a land or a creature's own mana pays as well, the Drum stays
+#[test]
+fn a_drum_is_not_tapped_where_another_source_pays_as_well() {
+    says("Springleaf Drum", "Tap an untapped creature you control");
+    for (land, dork, cost) in [
+        ("City of Brass", "Incubation Druid", (1, "")),
+        ("Tropical Island", "Llanowar Elves", (0, "G")),
+        ("Tropical Island", "Llanowar Elves", (1, "U")),
+    ] {
+        let mut g = game();
+        lands(&mut g, P, land, 1, false);
+        let drum = perm(&mut g, P, "Springleaf Drum");
+        perm(&mut g, P, dork);
+        assert!(mana::pay(&mut g, P, cost.0, cost.1, false).unwrap(), "{land} {dork} {cost:?}");
+        assert!(!tapped(&g, drum), "{land} {dork} {cost:?}: the Drum was tapped");
+    }
+}
