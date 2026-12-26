@@ -803,7 +803,7 @@ fn run(
                     } else if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
                         snapshot(g, b, ctx);
                         dealt = crate::engine::life::removal_damage(g, p, by.map(|x| x.0), b, dmg, spell)?;
-                    } else if let Some(q) = min_by(&faces, |q| g.player(q).life as f64) {
+                    } else if let Some(q) = crate::engine::life::lowest_face(g, &faces) {
                         dealt = crate::engine::life::lose_life_dealt(g, q, dmg, Some(p), kind, None)?;
                     }
                 }
@@ -2276,9 +2276,9 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
                         let f = per_player_n(e).unwrap();
                         let k = |q: PlayerId| (f(g, q) * e.mult.unwrap_or(1)) as f64;
                         for q in g.opps(p) {
-                            v += 0.6 * k(q) + if k(q) >= g.player(q).life as f64 { 20.0 } else { 0.0 };
+                            v += 0.6 * k(q) + if crate::engine::life::would_die(g, q, k(q) as i32) { 20.0 } else { 0.0 };
                         }
-                        v -= 0.9 * k(p) + if k(p) >= g.player(p).life as f64 { 100.0 } else { 0.0 };
+                        v -= 0.9 * k(p) + if crate::engine::life::would_die(g, p, k(p) as i32) { 100.0 } else { 0.0 };
                     }
                     Some("player") | Some("any_target") if d == "damage" => {
                         v += 0.6
@@ -2316,7 +2316,7 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
                 // --- Tiers 4/5 (prosper): a point of life per creature, an opponent out worth a lot
                 let n = |q: PlayerId| g.player(q).perms.iter().filter(|&&m| g.is_creature(m)).count() as i32;
                 for q in g.opps(p) {
-                    v += 0.15 * n(q) as f64 + if n(q) >= g.player(q).life { 20.0 } else { 0.0 };
+                    v += 0.15 * n(q) as f64 + if crate::engine::life::would_die(g, q, n(q)) { 20.0 } else { 0.0 };
                 }
                 v -= 0.2 * n(p) as f64;
             }

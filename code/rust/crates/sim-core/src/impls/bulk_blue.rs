@@ -575,7 +575,7 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
         .copied()
         .filter(|&m| g.is_creature(m) && on_bf(g, m) && !g.perm(m).tapped && !untargetable(g, m))
         .collect();
-    let lethal = power >= g.player(d).life;
+    let lethal = crate::engine::life::would_die(g, d, power);
     if blockers.is_empty() || (!lethal && (power < 8 || blockers.len() < 2)) {
         return Ok(());
     }

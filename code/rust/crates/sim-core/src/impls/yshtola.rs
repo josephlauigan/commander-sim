@@ -449,7 +449,7 @@ pub fn inheritance_target(g: &Game, p: PlayerId) -> (PlayerId, bool) {
     if opps.is_empty() {
         opps = g.opps(p).collect(); // nobody can be targeted: the options offer nothing
     }
-    let dead: Vec<PlayerId> = opps.iter().copied().filter(|&q| g.player(q).life <= per).collect();
+    let dead: Vec<PlayerId> = opps.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, per)).collect();
     if !dead.is_empty() {
         return (max_by(&dead, |q| threat(g, p, q)).unwrap(), true);
     }

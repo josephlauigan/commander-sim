@@ -175,7 +175,7 @@ pub fn eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerId>) {
         if ol > 0.0 {
             ol += 0.25 * rule.power as f64 * opps.len() as f64; // the damage to each opponent, a bonus on a real sweep
         }
-        let dead: Vec<&PlayerId> = opps.iter().filter(|&&q| g.player(q).life <= rule.power).collect();
+        let dead: Vec<&PlayerId> = opps.iter().filter(|&&q| crate::engine::life::would_die(g, q, rule.power)).collect();
         ol += 30.0 * dead.len() as f64;
         if !opps.is_empty() && dead.len() == opps.len() {
             ol += 100.0; // it wins the game
@@ -402,7 +402,7 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
             if l <= 0 {
                 apply_removal(g, Some(p), w, "dmg6", None)?;
             }
-        } else if let Some(q) = faces.iter().copied().min_by_key(|&q| g.player(q).life) {
+        } else if let Some(q) = crate::engine::life::lowest_face(g, &faces) {
             lose_life(g, q, left, Some(p), "burn", None)?;
         }
     }

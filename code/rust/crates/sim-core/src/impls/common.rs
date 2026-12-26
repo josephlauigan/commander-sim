@@ -935,7 +935,7 @@ fn bombard(g: &mut Game, p: PlayerId, _src: PermId, _m: PermId) -> Res {
     let lethal: Vec<PlayerId> = os.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, 1)).collect();
     let q = match lethal.first() {
         Some(&q) => q,
-        None => min_by(&os, |q| g.player(q).life as f64).unwrap(),
+        None => crate::engine::life::lowest_face(g, &os).unwrap(),
     };
     lose_life(g, q, 1, Some(p), "triggers", None)
 }
@@ -3743,7 +3743,7 @@ fn ballista_ping(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     let os = opps(g, p);
-    let lethal = os.iter().copied().find(|&q| g.player(q).life <= plus);
+    let lethal = os.iter().copied().find(|&q| crate::engine::life::would_die(g, q, plus));
     let tg = os.iter().flat_map(|&q| g.player(q).perms.iter().copied()).find(|&m| {
         let v = pval(g, m);
         g.is_creature(m) && etgh(g, m) <= 1 && !untargetable(g, m) && v >= 2.5

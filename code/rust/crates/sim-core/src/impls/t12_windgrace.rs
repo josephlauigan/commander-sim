@@ -934,7 +934,7 @@ fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 fn rage_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let x = total_mana_spell(g, p, _c, false) as i32 - 2;
     let lands = (hand_lands(g, p).len() + gy_lands(g, p).len()) as i32;
-    let lethal = g.opps(p).any(|q| g.player(q).life <= x);
+    let lethal = g.opps(p).any(|q| crate::engine::life::would_die(g, q, x));
     if x >= 1 && (lethal || (x >= 3 && lands >= 2) || x >= 6) { 55 } else { 0 }
 }
 

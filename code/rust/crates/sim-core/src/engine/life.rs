@@ -33,6 +33,13 @@ pub fn would_die(g: &Game, q: PlayerId, n: i32) -> bool {
     !x.life_locked && x.life <= n && !crate::impls::t0_giada::cant_lose(g, q)
 }
 
+/// The face a burn or drain takes when it kills nobody: the lowest life among those it can still take from, else the
+/// lowest (it has to aim somewhere)
+pub fn lowest_face(g: &Game, faces: &[PlayerId]) -> Option<PlayerId> {
+    let spared = |q: PlayerId| g.player(q).life_locked || crate::impls::t0_giada::cant_lose(g, q);
+    faces.iter().copied().min_by_key(|&q| (spared(q), g.player(q).life))
+}
+
 /// p loses n life (or is dealt n damage) from src. Python's `lose_life`.
 pub fn lose_life(g: &mut Game, p: PlayerId, n: i32, src: Option<PlayerId>, kind: Sym, damage: Option<bool>) -> Res {
     lose_life_dealt(g, p, n, src, kind, damage).map(|_| ())

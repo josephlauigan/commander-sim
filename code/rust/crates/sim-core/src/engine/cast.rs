@@ -782,7 +782,7 @@ pub fn bolt_something(g: &mut Game, p: PlayerId, dmg: i32) -> Res {
     let opps = crate::engine::choice::target_opps(g, p);
     if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
         apply_removal(g, Some(p), b, &format!("dmg{dmg}"), None)
-    } else if let Some(q) = min_by(&opps, |o| g.player(o).life as f64) {
+    } else if let Some(q) = crate::engine::life::lowest_face(g, &opps) {
         lose_life(g, q, dmg, Some(p), "burn", None)
     } else {
         Ok(())
@@ -1500,7 +1500,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     }
     if t.has(Tag::Burn) {
         let opps = crate::engine::choice::target_opps(g, p);
-        if let Some(q) = min_by(&opps, |o| g.player(o).life as f64) {
+        if let Some(q) = crate::engine::life::lowest_face(g, &opps) {
             let n = 5 + total_mana(g, p, false) as i32;
             lose_life(g, q, n, Some(p), "burn", None)?;
         }
@@ -1703,7 +1703,7 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
         {
             ctx.target = Some(b);
         } else if t.has(Tag::Face) && !opps.is_empty() {
-            ctx.face = min_by(&opps, |o| g.player(o).life as f64);
+            ctx.face = crate::engine::life::lowest_face(g, &opps);
         }
     }
     ctx

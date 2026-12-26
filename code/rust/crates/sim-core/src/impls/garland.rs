@@ -103,7 +103,7 @@ pub fn attack_targets(g: &Game, p: PlayerId, opps: Vec<PlayerId>) -> Vec<PlayerI
         })
         .map(|&m| epow(g, m))
         .sum();
-    if power >= g.player(mon).life {
+    if crate::engine::life::would_die(g, mon, power) {
         return opps;
     }
     opps.into_iter().filter(|&q| q != mon).collect()

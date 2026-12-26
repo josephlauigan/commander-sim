@@ -1146,3 +1146,21 @@ fn creatures_blighted_to_death_die_together() {
     // the Artist sees its own death and the other opponent's creature's
     assert_eq!(g.player(Q).life - life, 2, "{:?}", g.log);
 }
+
+// ------------------------------------------------------------------ a life total that can't change
+
+/// a burn that kills nobody, and one chosen to kill, aim past the player whose life total can't change
+#[test]
+fn burn_skips_a_life_total_that_cannot_change() {
+    let mut g = seats(&[KR, KRENKO, KR]);
+    let other = PlayerId(2);
+    g.player_mut(Q).life = 1;
+    g.player_mut(Q).life_locked = true;
+    g.player_mut(other).life = 10;
+    cast::bolt_something(&mut g, P, 3).unwrap();
+    assert_eq!((g.player(Q).life, g.player(other).life), (1, 7), "{:?}", g.log);
+    let (t, kills) = sim_core::impls::yshtola::inheritance_target(&g, P);
+    assert!(t == other || !kills, "the locked player can't be the kill: {t:?} {kills}");
+    assert_eq!(life::lowest_face(&g, &[Q, other]), Some(other));
+    assert_eq!(life::lowest_face(&g, &[Q]), Some(Q), "a spell still has to aim somewhere");
+}

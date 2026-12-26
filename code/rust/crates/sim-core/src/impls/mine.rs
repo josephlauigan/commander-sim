@@ -1524,7 +1524,7 @@ fn citadel_options(g: &mut Game, p: PlayerId) -> Vec<Opt> {
     if !g.perm(cit).tapped && fodder >= 10 {
         let name = g.perm(cit).name;
         if !blocked(g, p, name) {
-            let kills = g.opps(p).filter(|&q| g.player(q).life <= 10).count();
+            let kills = g.opps(p).filter(|&q| crate::engine::life::would_die(g, q, 10)).count();
             out.push(Opt {
                 utility: 6.0 * kills as f64 + if kills > 0 { 1.0 } else { -2.0 },
                 label: "Citadel: sacrifice ten".into(),
@@ -1864,7 +1864,7 @@ fn trisk_ping(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Ve
         return Ok(vec![]);
     }
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let lethal = crate::engine::choice::target_opps(g, p).into_iter().find(|&q| g.player(q).life <= plus);
+    let lethal = crate::engine::choice::target_opps(g, p).into_iter().find(|&q| crate::engine::life::would_die(g, q, plus));
     let tg = opps
         .iter()
         .flat_map(|&q| g.player(q).perms.iter().copied())
@@ -2065,7 +2065,7 @@ pub fn mega_flare(g: &Game, p: PlayerId, src: PermId) -> i32 {
 /// mine.flare_strong: Mega Flare would kill an opponent, or deal 10 or more to each
 pub fn flare_strong(g: &Game, p: PlayerId, m: PermId) -> bool {
     let x = mega_flare(g, p, m);
-    x >= 10 || g.opps(p).any(|q| g.player(q).life <= x)
+    x >= 10 || g.opps(p).any(|q| crate::engine::life::would_die(g, q, x))
 }
 
 fn lore(g: &Game, m: PermId) -> Option<i64> {
@@ -2545,7 +2545,7 @@ fn prepared_value(g: &Game, p: PlayerId, i: usize) -> f64 {
         2 => base + 3.0,
         _ => {
             let opps: Vec<PlayerId> = g.opps(p).collect();
-            if opps.iter().any(|&q| g.player(q).life <= 3) {
+            if opps.iter().any(|&q| crate::engine::life::would_die(g, q, 3)) {
                 return 10.0;
             }
             let best = opps
@@ -2803,7 +2803,7 @@ fn charm(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     x1.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
     let x1: Vec<PermId> = x1.into_iter().take(2).map(|x| x.1).collect();
     let mut faces = crate::engine::choice::target_opps(g, p);
-    faces.retain(|&q| g.player(q).life <= 1);
+    faces.retain(|&q| crate::engine::life::would_die(g, q, 1));
     let ping_v = x1.iter().map(|&m| pval(g, m)).psum() + 10.0 * faces.len() as f64;
     let bn: Vec<PermId> = opps
         .iter()

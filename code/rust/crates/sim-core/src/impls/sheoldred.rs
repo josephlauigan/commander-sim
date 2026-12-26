@@ -2061,7 +2061,7 @@ fn foe_toll(g: &Game, p: PlayerId) -> i32 {
 /// one more draw would kill an opponent
 fn draw_kills(g: &Game, p: PlayerId) -> bool {
     let toll = draw_toll(g, p);
-    toll > 0 && g.opps(p).any(|q| g.player(q).life <= toll && !g.player(q).library.is_empty())
+    toll > 0 && g.opps(p).any(|q| crate::engine::life::would_die(g, q, toll) && !g.player(q).library.is_empty())
 }
 
 /// Howling Mine: at the beginning of each player's draw step, if it is untapped, that player draws an additional card.
