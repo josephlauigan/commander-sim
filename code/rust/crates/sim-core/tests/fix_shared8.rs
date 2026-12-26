@@ -1066,3 +1066,22 @@ fn a_search_for_a_card_must_find_one() {
     println!("{names:?}\nnever asked: {silent:?}");
     assert!(wrong.is_empty(), "offered \"find nothing\": {wrong:?}");
 }
+
+/// Veyran and Harmonic Prodigy each add one more trigger, so two of them add two
+#[test]
+fn two_trigger_doublers_each_add_one() {
+    for (doubler, copies) in [("Veyran, Voice of Duality", 2), ("Harmonic Prodigy", 2), ("Veyran, Voice of Duality", 1)]
+    {
+        let mut g = seats(&[KR, KRENKO]);
+        perm(&mut g, P, "Young Pyromancer");
+        for tag in ["Copy A", "Copy B"].into_iter().take(copies) {
+            let m = perm(&mut g, P, doubler);
+            g.perm_mut(m).name = tag;
+        }
+        settle(&mut g);
+        let tokens = |g: &Game| g.player(P).perms.iter().filter(|&&m| g.perm(m).token).count();
+        let before = tokens(&g);
+        resolve(&mut g, P, "Lightning Bolt", Ctx { face: Some(Q), ..Ctx::default() });
+        assert_eq!(tokens(&g) - before, 1 + copies, "{copies} {doubler}: {:?}", g.log);
+    }
+}
