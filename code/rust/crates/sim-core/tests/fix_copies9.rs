@@ -899,3 +899,31 @@ fn a_power_bound_is_asked_of_creatures_only() {
         assert!(!ai && !person, "{name} at a 1/1: AI {ai} person {person}");
     }
 }
+
+/// a spell on the stack is a target too: with none, a person can't cast what has to aim at one (CR 601.2c)
+#[test]
+fn a_spell_that_targets_a_spell_waits_for_one() {
+    for name in ["Twincast", "Commandeer", "Imp's Mischief", "Misdirection", "Bolt Bend", "Drown in the Loch"] {
+        for spell in [false, true] {
+            let mut g = game();
+            for l in ["Island", "Swamp", "Mountain"] {
+                lands(&mut g, P0, l, 3, false);
+            }
+            let c = hand(&mut g, P0, &[name])[0];
+            if spell {
+                march_on_the_stack(&mut g, 0);
+            }
+            pool(&mut g, P0, &[('U', 9), ('B', 9), ('R', 9)]);
+            let why = sim_core::human::legal::check_cast(&mut g, P0, c, "hand");
+            let refused = why.as_deref().is_some_and(|w| w.contains("no legal target"));
+            assert_eq!(refused, !spell, "{name}, a spell on the stack: {spell}: {why:?}");
+        }
+    }
+    // a split card casts the half that needs no spell
+    let mut g = game();
+    lands(&mut g, P0, "Island", 6, false);
+    lands(&mut g, P0, "Mountain", 3, false);
+    let c = hand(&mut g, P0, &["Expansion // Explosion"])[0];
+    pool(&mut g, P0, &[('U', 9), ('R', 9)]);
+    assert_eq!(sim_core::human::legal::check_cast(&mut g, P0, c, "hand"), None);
+}

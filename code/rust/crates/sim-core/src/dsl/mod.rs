@@ -24,7 +24,7 @@ use crate::hooks::{TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
-use crate::state::{Ctx, Game};
+use crate::state::{Ctx, Game, StackItem, StackKind};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 use model::{Ability, Effect, Filter, Num, Sel, To};
@@ -742,6 +742,17 @@ fn has_targets(g: &Game, p: PlayerId, c: CardId, r: &crate::export::TargetReq) -
         _ => true,
     };
     let held = |v: i32| r.min.is_none_or(|n| v >= n) && r.max.is_none_or(|n| v <= n);
+    if r.stack {
+        // (the spell being cast is not on the stack yet)
+        let takes = |it: &&StackItem| match it.kind {
+            StackKind::Spell => it.card.is_some_and(|x| {
+                let d = g.db.get(x);
+                named(d.types, d.perm || d.land, &|s| d.has_subtype(s), true)
+            }),
+            _ => r.abilities,
+        };
+        return g.stack.iter().filter(takes).count() >= r.n as usize;
+    }
     let mut found = 0;
     for q in g.players.iter().filter(|q| q.alive && whose(q.id)) {
         if r.graveyard {

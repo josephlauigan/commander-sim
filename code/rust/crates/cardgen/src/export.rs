@@ -234,7 +234,8 @@ pub fn card_record(cd: &Cd, cache: &Cache, hooks: Option<&Hooks>) -> J {
     {
         let front = r.get("card_faces").and_then(J::as_arr).and_then(|f| f.first());
         let text = r.s("oracle_text").or_else(|| front.and_then(|f| f.s("oracle_text"))).unwrap_or("");
-        if let Some(t) = crate::targets::required(text) {
+        let split = r.s("layout") == Some("split");
+        if let Some(t) = crate::targets::required(text, split) {
             out.set("targets", t);
         }
     }

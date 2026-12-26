@@ -432,7 +432,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Abstergo Entertainment",
@@ -3259,7 +3271,29 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ],
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "creature"
+        ]
+       ]
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Ambition's Cost",
@@ -3465,7 +3499,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Ancestral Anger",
@@ -5657,7 +5703,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Arcane Omens",
@@ -12486,7 +12544,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Binding the Old Gods",
@@ -15870,7 +15940,20 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true,
+       "abilities": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Bomber Corps",
@@ -18667,7 +18750,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Brushland",
@@ -20741,7 +20836,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Candelabra of Tawnos",
@@ -26977,7 +27084,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Commander's Insignia",
@@ -29080,7 +29199,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Courser of Kruphix",
@@ -33470,7 +33601,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Dazzling Angel",
@@ -34894,7 +35037,20 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true,
+       "abilities": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Defy Death",
@@ -35720,7 +35876,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Derevi, Empyrial Tactician",
@@ -35943,7 +36111,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Desolate Lighthouse",
@@ -37248,7 +37428,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Disembowel",
@@ -37565,7 +37757,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Dispatch",
@@ -37670,7 +37874,23 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "instant"
+        ]
+       ],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Displacer Kitten",
@@ -37794,7 +38014,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Disruptor Flute",
@@ -37939,7 +38171,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Dive Down",
@@ -39148,7 +39392,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Dovin, Hand of Control",
@@ -41093,7 +41349,29 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ],
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "creature"
+        ]
+       ]
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Drowned Catacomb",
@@ -47493,7 +47771,23 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "creature"
+        ]
+       ],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Essenceknit Scholar",
@@ -52089,7 +52383,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Fiery Confluence",
@@ -53140,7 +53446,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Flare of Duplication",
@@ -53176,7 +53494,26 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "instant"
+        ],
+        [
+         "sorcery"
+        ]
+       ],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Flare of Fortitude",
@@ -54173,7 +54510,26 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "instant"
+        ],
+        [
+         "sorcery"
+        ]
+       ],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Flux Channeler",
@@ -54678,7 +55034,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Force of Will",
@@ -54717,7 +55085,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Forced Adaptation",
@@ -70688,7 +71068,33 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "creature"
+        ]
+       ],
+       "stack": true
+      }
+     ],
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "creature"
+        ]
+       ]
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Idol of Oblivion",
@@ -71260,7 +71666,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Impact Tremors",
@@ -88326,7 +88744,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Mana Echoes",
@@ -88468,7 +88898,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Mana Vault",
@@ -90840,7 +91282,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Memory Trap",
@@ -90935,7 +91389,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Mentor of the Meek",
@@ -93149,7 +93615,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Misery Charm",
@@ -95871,7 +96349,26 @@
    "python_hooks": [
     "hand_options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "instant"
+        ],
+        [
+         "sorcery"
+        ]
+       ],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Mulch",
@@ -98195,7 +98692,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Nekrataal",
@@ -100000,7 +100509,20 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true,
+       "abilities": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Notion Thief",
@@ -103529,7 +104051,19 @@
    "basic": false,
    "python_hooks": [],
    "spell_prio": false,
-   "indicator": "U"
+   "indicator": "U",
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Pact of the Serpent",
@@ -105309,7 +105843,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Persist",
@@ -108960,7 +109506,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Predictive Preparations",
@@ -111536,7 +112094,29 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ],
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "permanent"
+        ]
+       ]
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Pyrokinesis",
@@ -114875,7 +115455,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Reckless Fireweaver",
@@ -115486,7 +116078,29 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ],
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "permanent"
+        ]
+       ]
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Redirect Lightning",
@@ -115531,7 +116145,20 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true,
+       "abilities": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Redoubled Stormsinger",
@@ -116553,7 +117180,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Reprobation",
@@ -118017,7 +118656,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Rift Bolt",
@@ -134588,7 +135239,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Spellgorger Weird",
@@ -137241,7 +137904,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Steadfast Guard",
@@ -137634,7 +138309,23 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "creature"
+        ]
+       ],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Sticky Fingers",
@@ -139110,6 +139801,11 @@
     "choose": 1,
     "modes": [
      [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      },
       {
        "n": 1,
        "of": [
@@ -140876,7 +141572,29 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "enchantment"
+        ],
+        [
+         "instant"
+        ],
+        [
+         "sorcery"
+        ]
+       ],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Swiftfoot Boots",
@@ -150489,7 +151207,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Tidespout Tyrant",
@@ -154124,7 +154854,26 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "instant"
+        ],
+        [
+         "sorcery"
+        ]
+       ],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Twinflame",
@@ -156141,7 +156890,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Underworld Breach",
@@ -157111,7 +157872,40 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "artifact"
+        ]
+       ]
+      }
+     ],
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true,
+       "abilities": true
+      }
+     ],
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "creature"
+        ]
+       ]
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Unwinding Clock",
@@ -166724,7 +167518,19 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Woe Strider",

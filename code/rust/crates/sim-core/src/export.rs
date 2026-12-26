@@ -98,6 +98,11 @@ pub struct TargetReq {
     pub combat: bool,
     #[serde(default)]
     pub tapped: bool,
+    /// a spell on the stack, and with `abilities` an ability on it too
+    #[serde(default)]
+    pub stack: bool,
+    #[serde(default)]
+    pub abilities: bool,
     /// "mv", "pow" or "tgh", held to `min` or `max`
     #[serde(default)]
     pub bound: Option<String>,

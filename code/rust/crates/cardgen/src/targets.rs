@@ -2,8 +2,8 @@
 //! can't be cast without a legal one). Exported as the card's `targets` field; the engine asks it before the AI or a
 //! person casts the spell, whatever the card's compiled text, tags or own code say about it.
 //!
-//! Only what can be read for certain is asked: an optional target ("up to one"), a player, a spell, an unknown noun or
-//! a conditional sentence asks for nothing, so a legal cast is never refused.
+//! Only what can be read for certain is asked: an optional target ("up to one"), a player, an unknown noun or a
+//! conditional sentence asks for nothing, so a legal cast is never refused.
 
 use crate::json::J;
 use crate::obj;
@@ -20,6 +20,9 @@ struct Req {
     of: Vec<Vec<String>>,
     combat: bool,
     tapped: bool,
+    /// a spell on the stack, and with `abilities` an ability on it too
+    stack: bool,
+    abilities: bool,
     /// ("mv" | "pow" | "tgh", bound, at least it)
     bound: Option<(&'static str, u32, bool)>,
 }
@@ -39,6 +42,12 @@ impl Req {
         }
         if self.tapped {
             out.set("tapped", true);
+        }
+        if self.stack {
+            out.set("stack", true);
+        }
+        if self.abilities {
+            out.set("abilities", true);
         }
         if let Some((what, n, least)) = self.bound {
             out.set("bound", what);
@@ -110,8 +119,25 @@ fn noun(after: &str, n: u32) -> Option<Req> {
         let low = w.to_lowercase();
         let low = low.strip_suffix("'s").unwrap_or(&low).to_string();
         let single = low.strip_suffix('s').filter(|s| TYPES.contains(s)).unwrap_or(&low).to_string();
-        if matches!(low.as_str(), "player" | "opponent" | "players" | "opponents" | "spell" | "ability" | "spells") {
-            return None; // a player or a spell is another part of the engine's business
+        if matches!(low.as_str(), "player" | "opponent" | "players" | "opponents") {
+            return None; // a player is another part of the engine's business
+        } else if matches!(low.as_str(), "spell" | "spells" | "ability") {
+            // "spell or ability" takes either; "spell or nonland permanent" is more than this can say
+            let next = |k: usize| words.get(i + k).map(|w| w.trim_end_matches(['.', ';']).to_lowercase());
+            let or = next(1).as_deref() == Some("or") && low != "ability";
+            // "instant spell, sorcery spell, activated ability": a list this cannot say either
+            let listed = next(1).as_deref() == Some(",")
+                && next(2)
+                    .is_some_and(|w| TYPES.contains(&w.as_str()) || matches!(w.as_str(), "activated" | "triggered"));
+            if listed || or && next(2).as_deref() != Some("ability") {
+                return None;
+            }
+            if !group.is_empty() {
+                req.of.push(group);
+            }
+            req.stack = true;
+            req.abilities = or || low == "ability";
+            return Some(req);
         } else if single == "card" {
             card = true;
         } else if TYPES.contains(&single.as_str()) {
@@ -223,7 +249,7 @@ fn line_reqs(line: &str) -> Vec<Req> {
 }
 
 /// the card's `targets` field: None when the spell can always be cast
-pub fn required(oracle: &str) -> Option<J> {
+pub fn required(oracle: &str, split: bool) -> Option<J> {
     let text = bare(oracle);
     let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
     if lines.iter().any(|l| l.starts_with("Overload")) {
@@ -266,6 +292,10 @@ pub fn required(oracle: &str) -> Option<J> {
     };
     let choose: u32 = choose.unwrap_or(1);
     if all.iter().filter(|m| m.is_empty()).count() >= choose as usize {
+        return None;
+    }
+    // a split card's other half casts with its own targets, which the front face does not say
+    if split && all.iter().flatten().any(|r| r.stack) {
         return None;
     }
     let modes: Vec<J> = all.iter().map(|m| J::Arr(m.iter().map(Req::json).collect())).collect();

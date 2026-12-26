@@ -839,7 +839,6 @@ const PERMS_WALKS: &[(&str, &str, &str)] = &[
     ("sim-core/src/engine/mana.rs", "units", "mana of nonland permanents: the lands have a loop of their own"),
     ("sim-core/src/engine/removal.rs", "targets_of", "chains the creature lands and those an Aura reaches"),
     ("sim-core/src/engine/turn.rs", "step_start", "the untap step of nonlands: the lands are done just above"),
-    ("sim-core/src/engine/turn.rs", "untapped_by_rule", "planeswalkers"),
     ("sim-core/src/engine/turn.rs", "upkeep", "upkeep abilities by card; no creature land has one"),
     ("sim-core/src/human/gaps_c.rs", "mirage_mirror", "chains the lands"),
     ("sim-core/src/human/legal.rs", "spell_targets", "chains the creature lands and those an Aura reaches"),
