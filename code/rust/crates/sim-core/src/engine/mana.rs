@@ -499,7 +499,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             u.push(Unit::free(Source::SacLand(l), Colors::from_letters("B"), 1));
         }
     }
-    let held = g.held.as_deref().filter(|h| h.0 == p).map(|h| &h.1);
+    let held = crate::engine::reserve::held_by(g, p);
     let tre = if no_art_mana { 0 } else { pl.live_treasures().saturating_sub(held.map_or(0, |h| h.treasures)) };
     let bonus = if hooked { hooks::total_count(g, Event::TreasureBonus, p) } else { 0 };
     // one unit per Treasure, at most 1000: a doubling loop (Miirym t5: Thrakkus copies doubling the power of Old

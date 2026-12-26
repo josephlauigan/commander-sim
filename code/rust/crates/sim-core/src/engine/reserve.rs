@@ -102,6 +102,9 @@ fn floats(u: &mut Vec<Unit>, ident: Colors, key: Key, n: u32) {
     u.extend((0..n.min(1000)).map(|_| Unit::free(Source::Pool(key), key.kind.cols(ident), 1)));
 }
 
+/// what a candidate payment leaves: the game it was made in (`Search::reread`) and the sources of each later cost
+type Left = (Option<Box<Game>>, Vec<Vec<Unit>>);
+
 struct Search {
     p: PlayerId,
     budget: u32,
@@ -140,7 +143,7 @@ fn dependent(g: &Game, p: PlayerId) -> bool {
 fn trial(g: &Game, p: PlayerId) -> Game {
     let mut t = g.clone();
     t.log = None;
-    t.later = None;
+    t.later.clear();
     t.humans = crate::control::Humans::none();
     t.plan_for = Some(p);
     t
@@ -172,7 +175,7 @@ impl Search {
         ch: &Choice,
         parts: &[Later],
         lists: &[Vec<Unit>],
-    ) -> Option<(Option<Box<Game>>, Vec<Vec<Unit>>)> {
+    ) -> Option<Left> {
         if self.reread {
             let mut t = trial(g, self.p);
             t.pay_for = first;
@@ -503,7 +506,7 @@ fn appears_later(g: &Game, p: PlayerId) -> u32 {
         return 0;
     }
     let dorks = perms.iter().filter(|&&m| card(m).is_some_and(|d| d.tags.has(Tag::Dork)));
-    untappers * dorks.map(|&m| cardcode::dyn_mana_perm(g, p, m).unwrap_or(1)).max().unwrap_or(0).max(0) as u32
+    untappers * dorks.map(|&m| cardcode::dyn_mana_perm(g, p, m).unwrap_or(1)).max().unwrap_or(0)
 }
 
 /// Is there mana enough for `parts` at all, whatever is tapped for what: each source counted once, less what a payment
@@ -596,15 +599,32 @@ pub fn holding<R>(g: &mut Game, p: PlayerId, mut held: Held, f: impl FnOnce(&mut
     if held == Held::default() {
         return f(g);
     }
-    if let Some(h) = g.held.as_deref().filter(|h| h.0 == p) {
-        held.cards.extend_from_slice(&h.1.cards);
-        held.perms.extend_from_slice(&h.1.perms);
-        held.treasures += h.1.treasures;
+    if let Some(h) = held_by(g, p) {
+        held.cards.extend_from_slice(&h.cards);
+        held.perms.extend_from_slice(&h.perms);
+        held.treasures += h.treasures;
     }
-    let prev = g.held.replace(Box::new((p, held)));
+    let prev = set_held(g, p, Some(held));
     let r = f(g);
-    g.held = prev;
+    set_held(g, p, prev);
     r
+}
+
+/// what is kept out of p's mana now
+pub(crate) fn held_by(g: &Game, p: PlayerId) -> Option<&Held> {
+    g.held.iter().find(|x| x.0 == p).map(|x| &x.1)
+}
+
+/// keeps `held` out of p's mana from now on (`None`: nothing); returns what was kept out of it
+pub(crate) fn set_held(g: &mut Game, p: PlayerId, held: Option<Held>) -> Option<Held> {
+    let prev = g.held.iter().position(|x| x.0 == p).map(|i| g.held.swap_remove(i).1);
+    g.held.extend(held.map(|h| (p, h)));
+    prev
+}
+
+/// the costs p's plan still has to pay
+fn still_to_pay(g: &Game, p: PlayerId) -> Option<&[Later]> {
+    g.later.iter().find(|x| x.0 == p && !x.1.is_empty()).map(|x| x.1.as_slice())
 }
 
 /// What p's mana must leave alone so that, once `cost` for `c` is paid, what `left` asks still holds (the cast's other
@@ -933,7 +953,7 @@ fn deeper(
 /// before p pays {generic} + `pips` with more of a plan to come: the sources that have to be tapped ahead of the
 /// others are (`ahead`)
 pub(crate) fn float_first(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> Res {
-    let Some((_, rest)) = g.later.as_deref().filter(|x| x.0 == p && !x.1.is_empty()) else { return Ok(()) };
+    let Some(rest) = still_to_pay(g, p) else { return Ok(()) };
     if !dependent(g, p) {
         return Ok(());
     }
@@ -970,7 +990,7 @@ pub fn payable(g: &Game, p: PlayerId, parts: &[Later]) -> bool {
 /// whether p can pay an optional {generic} (a tax an opponent's permanent asks for) and still pay what is held for later
 /// (`keeping`). True when nothing is held, or what is held can't be paid anyway
 pub fn spares(g: &Game, p: PlayerId, generic: u32) -> bool {
-    let Some((_, rest)) = g.later.as_deref().filter(|x| x.0 == p && !x.1.is_empty()) else { return true };
+    let Some(rest) = still_to_pay(g, p) else { return true };
     if !payable(g, p, rest) {
         return true;
     }
@@ -981,7 +1001,7 @@ pub fn spares(g: &Game, p: PlayerId, generic: u32) -> bool {
 /// which sources of `u` pay {generic} + `pips` now so that what `Game::later` holds for p can still be paid. None: no
 /// such payment (or nothing is held): the planner's own pick is made
 pub(crate) fn choose(g: &Game, p: PlayerId, u: &[Unit], generic: u32, pips: &str, convoke: bool) -> Option<Choice> {
-    let rest = &g.later.as_ref().filter(|x| x.0 == p && !x.1.is_empty())?.1;
+    let rest = still_to_pay(g, p)?;
     let now = Later::Cost { card: mana::paying(g), generic, pips: pips.to_string(), convoke };
     let parts: Vec<Later> = std::iter::once(now).chain(rest.iter().cloned()).collect();
     let mut search = Search::new(g, p, &parts);
@@ -1013,16 +1033,13 @@ pub(crate) fn choose(g: &Game, p: PlayerId, u: &[Unit], generic: u32, pips: &str
 /// run `f` with `rest` held for p: every payment p makes in it keeps `rest` payable where it can. What was held before
 /// is still to be paid after `rest`
 pub fn keeping<T>(g: &mut Game, p: PlayerId, rest: Vec<Later>, f: impl FnOnce(&mut Game) -> T) -> T {
-    let prev = g.later.take();
+    let prev = g.later.iter().position(|x| x.0 == p).map(|i| g.later.swap_remove(i).1);
     let mut held = rest;
-    if let Some(prev) = &prev
-        && prev.0 == p
-    {
-        held.extend(prev.1.iter().cloned());
-    }
-    g.later = Some(Box::new((p, held)));
+    held.extend(prev.iter().flatten().cloned());
+    g.later.push((p, held));
     let out = f(g);
-    g.later = prev;
+    g.later.retain(|x| x.0 != p);
+    g.later.extend(prev.map(|x| (p, x)));
     out
 }
 

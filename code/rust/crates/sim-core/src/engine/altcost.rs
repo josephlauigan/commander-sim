@@ -101,7 +101,7 @@ pub fn available(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> boo
             return alt_payable(g, p, c);
         }
         let mut probe = g.clone();
-        probe.held = Some(Box::new((p, held)));
+        crate::engine::reserve::set_held(&mut probe, p, Some(held));
         alt_payable(&probe, p, c)
     };
     (a.ok)(g, p, c, spell) && (!g.cast_checks() || castable(g, p, c, zone)) && payable() && !wasted()

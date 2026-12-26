@@ -715,7 +715,6 @@ fn a_miracle_is_not_cast_past_teferi() {
 
 // ------------------------------------------------------------------ 2. whose plan is held
 #[test]
-#[ignore = "advc8: an opponent's own held plan hides the first one, open"]
 fn a_plan_is_kept_while_an_opponent_holds_one_too() {
     let mut bad = vec![];
     for (first, later) in [("Island", "Swamp"), ("Swamp", "Island")] {

@@ -591,16 +591,16 @@ pub fn do_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>) -> Res<b
 /// do_cast with the spell's choices made as it is cast (a bite names its creature and target here)
 pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: Ctx) -> Res<bool> {
     // what the spell's other cost takes is not what pays its mana (`reserve::hold_for`); the payment below ends it
-    let prev = g.held.take();
+    let prev = crate::engine::reserve::set_held(g, p, None);
     let r = match cast_held_back(g, p, c, zone) {
         Ok(Some(held)) => {
-            g.held = (held != Held::default()).then(|| Box::new((p, held)));
+            crate::engine::reserve::set_held(g, p, (held != Held::default()).then_some(held));
             do_cast_held(g, p, c, zone, ctx0)
         }
         Ok(None) => Ok(false),
         Err(e) => Err(e),
     };
-    g.held = prev;
+    crate::engine::reserve::set_held(g, p, prev);
     r
 }
 
@@ -683,7 +683,9 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
     };
     if !discards.is_empty() {
         // the cards to be discarded are not what pays the mana (a Simian Spirit Guide)
-        g.held.get_or_insert_with(|| Box::new((p, Held::default()))).1.cards.extend(discards.iter().copied());
+        let mut held = crate::engine::reserve::set_held(g, p, None).unwrap_or_default();
+        held.cards.extend(discards.iter().copied());
+        crate::engine::reserve::set_held(g, p, Some(held));
     }
     let pl = g.player(p);
     let in_hand = pl.hand.contains(&c);
@@ -844,7 +846,7 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
             }
         }
     }
-    g.held = None; // the mana is paid: the rest of the cost takes what was held back
+    crate::engine::reserve::set_held(g, p, None); // the mana is paid: the rest of the cost takes what was held back
     let spent = crate::engine::cast::take_mana_record(g, p);
     if d.has_dsl() {
         additional_cost(g, p, c, false)?;

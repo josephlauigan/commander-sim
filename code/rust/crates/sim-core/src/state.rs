@@ -1366,12 +1366,12 @@ pub struct Game {
     /// permanents the AI keeps out of its mana payment for now (a combo piece that must stay untapped: Ioreth in
     /// the Sisay DDR line); set around a step and restored after it
     pub keep_untapped: Vec<PermId>,
-    /// what the AI's mana leaves alone while it pays for a cast whose other cost takes it, and whose it is
-    /// (`engine::cast::holding`)
-    pub held: Option<Box<(PlayerId, crate::engine::reserve::Held)>>,
-    /// the costs of a plan still to be paid, and whose they are (`engine::reserve`): every payment that player makes
-    /// keeps them payable where it can
-    pub later: Option<Box<(PlayerId, Vec<crate::engine::reserve::Later>)>>,
+    /// what the AI's mana leaves alone while it pays for a cast whose other cost takes it, one entry per player
+    /// (`engine::reserve::holding`)
+    pub held: Vec<(PlayerId, crate::engine::reserve::Held)>,
+    /// the costs of a plan still to be paid, one entry per player with a plan (`engine::reserve`): every payment that
+    /// player makes keeps them payable where it can
+    pub later: Vec<(PlayerId, Vec<crate::engine::reserve::Later>)>,
     /// the coloured pips the source being tapped paid for (read by on-tap card code): Python's `TAP_COLS`
     pub tap_cols: Colors,
     /// triggered abilities of a permanent that entered as it was cast see it was cast (Python's `last_cast_etb`)
@@ -1764,8 +1764,8 @@ impl Game {
             pay_for: None,
             gy_now: None,
             keep_untapped: vec![],
-            held: None,
-            later: None,
+            held: vec![],
+            later: vec![],
             tap_cols: Colors::NONE,
             last_cast_etb: false,
             skip_etb: false,

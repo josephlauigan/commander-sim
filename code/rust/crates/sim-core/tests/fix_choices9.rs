@@ -407,3 +407,20 @@ fn a_payable_plan_with_sources_that_feed_each_other_is_paid_to_its_end() {
         bad.iter().take(12).cloned().collect::<Vec<_>>().join("\n")
     );
 }
+
+// ------------------------------------------------------------------ 2. one entry per player
+
+/// What P holds back stays held while another player holds something of their own inside it
+#[test]
+fn what_a_player_holds_back_is_kept_while_an_opponent_holds_something() {
+    let mut g = game_of(&["kraum-tymna-blue-breach-midrange", "sisay-legends-toolbox"], 1);
+    lands(&mut g, P, "Island", 1, false);
+    g.player_mut(P).treasures = 1;
+    let held = |treasures| reserve::Held { treasures, ..Default::default() };
+    assert!(mana::can_pay(&g, P, 2, "", false));
+    reserve::holding(&mut g, P, held(1), |g| {
+        reserve::holding(g, PlayerId(1), held(1), |g| assert!(!mana::can_pay(g, P, 2, "", false)));
+        assert!(!mana::can_pay(g, P, 2, "", false));
+    });
+    assert!(mana::can_pay(&g, P, 2, "", false));
+}
