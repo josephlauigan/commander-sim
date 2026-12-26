@@ -598,8 +598,9 @@ pub fn keyword_attack(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) ->
         }
         let leader = g.player(d).life >= top;
         let Some(c) = g.perm(m).ability_cd() else {
-            if grant && leader {
-                repl::put_plus(g, m, 1); // a token attacking the life leader (the Army)
+            // a token attacking the life leader (the Army); one that lost its abilities has a newer Marchesa's only
+            if grant && leader && crate::engine::remade::still_given(g, p, m, crate::tag::Tag::Marchesa) {
+                repl::put_plus(g, m, 1);
             }
             continue;
         };

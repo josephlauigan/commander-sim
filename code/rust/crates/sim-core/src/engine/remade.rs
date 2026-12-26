@@ -7,9 +7,10 @@
 //! a face-down permanent keeps its own too (`galadriel::turn_face_up`).
 
 use crate::cards::Types;
-use crate::ids::PermId;
+use crate::ids::{PermId, PlayerId};
 use crate::state::{DataKey, Game, Perm, TurnStamp, Val};
 use crate::sym::Sym;
+use crate::tag::Tag;
 
 /// what one effect says
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -278,4 +279,10 @@ fn work_out(g: &mut Game, m: PermId) {
 pub fn shadowed(g: &Game, m: PermId, source: PermId) -> bool {
     let Some(at) = now(g.perm(m)).and_then(|n| n.lost_at) else { return false };
     g.perm(source).born < at && !crate::impls::cloud::is_equipment(g, source)
+}
+
+/// is what p's permanents with tag t grant the others still given to m? One of them is newer than m's loss of
+/// abilities, or m has lost none
+pub fn still_given(g: &Game, p: PlayerId, m: PermId, t: Tag) -> bool {
+    crate::engine::values::find(g, p, t).iter().any(|&s| !shadowed(g, m, s))
 }

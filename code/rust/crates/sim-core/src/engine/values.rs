@@ -134,7 +134,8 @@ pub fn card_tag(g: &Game, m: PermId, t: Tag) -> bool {
     let cd = match t {
         Tag::Leg => x.cd,
         Tag::Human | Tag::Warrior | Tag::Shaman | Tag::Wizard if x.neutered => {
-            x.copy_cd().filter(|_| crate::engine::remade::now(x).is_none())
+            // (Kasmina's Transmutation and Tishana's Tidebinder take abilities and leave the creature types)
+            x.copy_cd().filter(|_| !crate::engine::remade::now(x).is_some_and(|n| n.subtype.is_some()))
         }
         _ => x.ability_cd(),
     };
@@ -305,6 +306,7 @@ pub fn untargetable(g: &Game, m: PermId) -> bool {
     g.player(x.owner).perms.iter().any(|&e| {
         let y = g.perm(e);
         y.attached == Some(m)
+            && !crate::engine::remade::shadowed(g, m, e)
             && y.ability_cd().is_some_and(|c| {
                 let t = &g.db.get(c).tags;
                 t.str(Tag::Prot) == Some("boots") || t.has(Tag::Spider)

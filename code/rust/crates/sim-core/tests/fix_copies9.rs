@@ -781,3 +781,79 @@ fn the_ai_casts_no_march_into_the_chalice_its_x_would_meet() {
         assert_eq!(cast_it, cast, "Chalice on {charge}");
     }
 }
+
+#[test]
+fn a_loss_that_keeps_the_creature_types_keeps_them_for_every_reader() {
+    for kind in [Kind::Kasmina, Kind::Bound] {
+        let mut g = game();
+        let recruiter = perm(&mut g, P0, "Recruiter of the Guard");
+        let tide = perm(&mut g, P1, "Tishana's Tidebinder");
+        remade::apply(&mut g, recruiter, kind, Some(tide));
+        assert!(g.perm(recruiter).neutered);
+        assert!(values::card_tag(&g, recruiter, sim_core::tag::Tag::Human), "{kind:?}: still a Human");
+        perm(&mut g, P0, "Mikaeus, the Unhallowed"); // nothing for a Human
+        assert!(!comes_back(&mut g, recruiter), "{kind:?}");
+    }
+}
+
+/// what an older static ability grants goes with the abilities (CR 613.7); what arrives later is given to the Elk too
+#[test]
+fn an_elk_has_the_granted_mana_of_a_newer_cryptolith_rite_only() {
+    for rite_first in [true, false] {
+        let mut g = game();
+        for p in &mut g.players {
+            p.lands.clear();
+        }
+        if rite_first {
+            perm(&mut g, P0, "Cryptolith Rite");
+        }
+        let angel = perm(&mut g, P0, "Serra Angel");
+        oko(&mut g, angel);
+        if !rite_first {
+            perm(&mut g, P0, "Cryptolith Rite");
+        }
+        assert_eq!(mana::can_pay(&g, P0, 1, "", false), !rite_first, "rite first: {rite_first}");
+    }
+}
+
+#[test]
+fn an_elk_dethrones_by_a_newer_marchesa_only() {
+    for marchesa_first in [true, false] {
+        let mut g = game();
+        if marchesa_first {
+            perm(&mut g, P0, "Marchesa, the Black Rose");
+        }
+        let angel = perm(&mut g, P0, "Serra Angel");
+        oko(&mut g, angel);
+        if !marchesa_first {
+            perm(&mut g, P0, "Marchesa, the Black Rose");
+        }
+        sim_core::engine::combat::attack_triggers(&mut g, P0, &[angel], P1).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        assert_eq!(g.perm(angel).plus, i32::from(!marchesa_first), "marchesa first: {marchesa_first}");
+    }
+}
+
+#[test]
+fn an_older_auras_protection_goes_with_the_abilities() {
+    for ward_first in [true, false] {
+        let mut g = game();
+        let angel = perm(&mut g, P0, "Serra Angel");
+        let ward = |g: &mut Game| {
+            let a = perm(g, P0, "Spectra Ward");
+            g.perm_mut(a).attached = Some(angel);
+            if !g.auras.contains(&a) {
+                g.auras.push(a);
+            }
+        };
+        if ward_first {
+            ward(&mut g);
+        }
+        oko(&mut g, angel);
+        if !ward_first {
+            ward(&mut g);
+        }
+        let red = Colors::from_letters("R");
+        assert_eq!(values::protected_from(&g, angel, red), !ward_first, "ward first: {ward_first}");
+    }
+}
