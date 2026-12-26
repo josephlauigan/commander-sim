@@ -1096,7 +1096,7 @@ fn miracle_window_inner(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     }
     if let Some(a) = miracle_ai_pick(g, p, c)? {
         crate::glog!(g, "  {} casts {name} for its miracle cost {{0}} (Molecule Man)", pname(g, p));
-        crate::ai::act::perform(g, p, &a)?;
+        crate::ai::brain::take_offered(g, p, &a)?;
     }
     Ok(())
 }

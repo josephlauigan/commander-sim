@@ -1849,8 +1849,9 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
     }
     // no play takes p's last life (what it takes is read from the play itself, tried on a copy)
     opts.retain(|o| o.act.as_ref().is_none_or(|a| !super::guards::kills_player(g, p, a)));
-    // no play draws p out of their library (mandatory triggers and loops counted)
-    if super::guards::draw_risk(g, p) {
+    // no play draws p out of their library (mandatory triggers and loops counted). On a crowded board only the play that
+    // is taken is tried (`take_offered`)
+    if super::guards::draw_risk(g, p) && !super::guards::crowded(g) {
         let mut kept = vec![];
         for o in opts {
             if o.act.as_ref().is_none_or(|a| !super::guards::draws_out(g, p, a)) {
@@ -1970,6 +1971,15 @@ fn stop_diag(g: &mut Game, p: PlayerId, opts: &[Opt], post: bool) {
     );
 }
 
+/// make a play `main_options` offered (`act::perform`): on a crowded board it has not been tried yet, and one that would
+/// draw p out is not made
+pub(crate) fn take_offered(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
+    if super::guards::draws_out_as_taken(g, p, a) {
+        return Ok(false);
+    }
+    act::perform(g, p, a)
+}
+
 /// brain.main: p's main phase. The look-ahead picks when it's on; otherwise (or if its pick can't be made) the
 /// heuristic samples an order and makes the first play that works.
 pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
@@ -2024,7 +2034,7 @@ pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
         {
             // Tier 6: the plan's must-do play comes before the look-ahead
             let lbl = format!("{} [must]", opts[i].label);
-            if act::perform(g, p, a)? {
+            if take_offered(g, p, a)? {
                 explain(g, p, &labels(&opts), &lbl, "decides");
                 crate::gf_audit::acted(g, p, &lbl); // --- ai-audit
                 continue;
@@ -2046,7 +2056,7 @@ pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
                 stop_diag(g, p, &opts, post);
                 return Ok(());
             };
-            if act::perform(g, p, a)? {
+            if take_offered(g, p, a)? {
                 crate::gf_audit::acted(g, p, &lbl); // --- ai-audit
                 continue;
             }
@@ -2063,7 +2073,7 @@ pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
                 stop_diag(g, p, &opts, post);
                 return Ok(());
             };
-            if act::perform(g, p, a)? {
+            if take_offered(g, p, a)? {
                 explain(g, p, &labels(&opts), &o.label, "decides");
                 crate::gf_audit::acted(g, p, &o.label); // --- ai-audit
                 acted = true;

@@ -884,6 +884,18 @@ pub fn draws_out(g: &mut Game, p: PlayerId, a: &Action) -> bool {
     lost || (mandatory_loop(&after, p) && !mandatory_loop(g, p) && !loop_wins(&after, p))
 }
 
+/// does the board hold more permanents than a look-ahead searches (`board_limit`)? A trial of one play then runs every
+/// trigger on all of them, and a trial of every play at every decision costs the game many times over
+pub fn crowded(g: &Game) -> bool {
+    g.players.iter().map(|q| q.perms.len()).sum::<usize>() > g.settings.search.board_limit
+}
+
+/// on a crowded board `main_options` offers every play untried, and the one being taken is tried here (`draws_out`)
+pub fn draws_out_as_taken(g: &mut Game, p: PlayerId, a: &Action) -> bool {
+    // (a copy under a board limit cannot run the trial)
+    !g.tolling && g.board_cap.is_none() && crowded(g) && draw_risk(g, p) && draws_out(g, p, a)
+}
+
 /// the last cards a damage-and-draw loop leaves in the library
 const LOOP_RESERVE: usize = 4;
 

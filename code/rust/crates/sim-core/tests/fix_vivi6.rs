@@ -658,3 +658,26 @@ fn the_chosen_modes_resolve_in_printed_order() {
     let (discard, sacrifice) = (at("discard"), at("sacrifice"));
     assert!(discard.is_some() && sacrifice.is_some() && discard < sacrifice, "{asked:#?}");
 }
+
+// ------------------------------------------------------------------ drawing out on a crowded board
+/// past the look-ahead's board limit the offered plays are not all tried, but the one taken still is: the AI does not
+/// cast what would draw it out (Elemental Bond draws for a creature of power 3 with no choice), and does cast it with a
+/// card left to draw
+#[test]
+fn a_crowded_board_does_not_let_a_play_draw_the_ai_out() {
+    for (tokens, cards) in [(10, 0), (160, 0), (160, 5)] {
+        let mut g = seat("cloud");
+        for _ in 0..tokens {
+            token(&mut g, Q, 1);
+        }
+        perm(&mut g, P, "Elemental Bond");
+        lands(&mut g, P, "Swamp", 6, false);
+        fill(&mut g, P, cards);
+        let c = hand(&mut g, P, &["Grave Titan"])[0];
+        assert_eq!(guards::crowded(&g), tokens > 150);
+        brain::main(&mut g, P, false).unwrap();
+        life::check_state(&mut g).unwrap();
+        assert!(g.player(P).alive, "{tokens} tokens, {cards} cards: {:?}", g.log);
+        assert_eq!(g.player(P).hand.contains(&c), cards == 0, "{tokens} tokens, {cards} cards");
+    }
+}
