@@ -222,6 +222,8 @@ struct Search {
 struct Reader<'a> {
     index: &'a Index,
     subtypes: BTreeSet<String>,
+    /// the subtypes a changeling has
+    creature_types: BTreeSet<String>,
     colours: HashMap<String, BTreeSet<char>>,
 }
 
@@ -384,6 +386,12 @@ fn wanted<'a>(text: &'a str, own_value: f32, reader: &Reader) -> Option<(Search,
     Some((search, rest, desc.split_whitespace().any(|w| w == "number")))
 }
 
+/// whether the words say that cards go into the graveyard and name no other place
+fn only_to_graveyard(text: &str) -> bool {
+    (text.contains("into your graveyard") || text.contains("into their graveyard"))
+        && !["hand", "battlefield", "top of"].iter().any(|w| text.contains(w))
+}
+
 /// every card one search asks for, added to `out` (`None` at the first part that cannot be read); returns the text
 /// left, which may hold another search
 fn search_of<'a>(after_for: &'a str, own_value: f32, reader: &Reader, out: &mut Vec<Option<Search>>) -> &'a str {
@@ -423,8 +431,7 @@ fn search_of<'a>(after_for: &'a str, own_value: f32, reader: &Reader, out: &mut 
             None => break rest,
         }
     };
-    let graveyard = (left.contains("into your graveyard") || left.contains("into their graveyard"))
-        && !["hand", "battlefield", "top of"].iter().any(|w| left.contains(w));
+    let graveyard = only_to_graveyard(left);
     for s in out[from..].iter_mut().flatten() {
         s.to_graveyard = graveyard;
     }
@@ -435,9 +442,24 @@ fn search_of<'a>(after_for: &'a str, own_value: f32, reader: &Reader, out: &mut 
 /// `None` for a part that cannot be read
 fn searches(c: &Card, reader: &Reader) -> Vec<Option<Search>> {
     let text = c.text.to_lowercase();
-    let mut out = vec![];
+    let mut out: Vec<Option<Search>> = vec![];
+    // where the searches of the sentence before start in `out`
+    let mut before = 0;
     for sentence in text.split(['.', '\n']) {
         let mut left = sentence;
+        if out.len() > before {
+            // `Then repeat this process for instant cards with mana values 2 and 1`
+            if left.contains("repeat this process for ") {
+                out.push(None);
+            }
+            // `Put those cards into your graveyard, then shuffle`
+            if left.trim_start().starts_with("put ") && only_to_graveyard(left) {
+                for s in out[before..].iter_mut().flatten() {
+                    s.to_graveyard = true;
+                }
+            }
+        }
+        before = out.len();
         while let Some(start) = left.find("search") {
             let Some((zone, after)) = left[start..].split_once(" for ") else { break };
             left = if ["your library", "their library", "and library", "and/or library"]
@@ -479,7 +501,9 @@ impl Reader<'_> {
             Term::Colour(col) => colours.is_some_and(|x| x.contains(col)),
             Term::Colourless => count == 0,
             Term::Multicoloured => count > 1,
-            Term::Subtype(w) => subs.iter().any(|x| x == w),
+            Term::Subtype(w) => {
+                subs.iter().any(|x| x == w) || (is_every_creature_type(c) && self.creature_types.contains(w))
+            }
         }
     }
 
@@ -519,6 +543,25 @@ impl Search {
 
 fn subtype_words(index: &Index) -> BTreeSet<String> {
     index.subtype_vocab().into_iter().map(|(w, _)| w.to_lowercase()).collect()
+}
+
+/// the subtypes that are creature types: those on more creature (or kindred) cards than others, because a few creatures
+/// are also an Equipment, a Saga or a Forest and a few creature types are also on a noncreature card
+fn creature_types(index: &Index) -> BTreeSet<String> {
+    let mut balance: BTreeMap<String, i32> = BTreeMap::new();
+    for line in index.cards.iter().flat_map(|c| c.raw.type_line.split(" // ")) {
+        let (head, subs) = type_words(line);
+        let creature = head.iter().any(|w| matches!(w.as_str(), "creature" | "kindred" | "tribal"));
+        for w in subs {
+            *balance.entry(w).or_default() += if creature { 1 } else { -1 };
+        }
+    }
+    balance.into_iter().filter(|(_, n)| *n > 0).map(|(w, _)| w).collect()
+}
+
+/// changeling, or the same in words (Mistform Ultimus): every creature type, in a library too (rule 702.73a)
+fn is_every_creature_type(c: &Card) -> bool {
+    c.raw.keywords.iter().any(|k| k == "Changeling") || c.text.contains("is every creature type (even if this card")
 }
 
 /// the colours a fetchland of this library gives: those of the lands it can find
@@ -1232,7 +1275,12 @@ fn build(project: &Project, o: &Options) -> Result<Report, String> {
         guide,
     };
     let catalog = knowledge::knowledge_dir(project, o.data_dir.as_deref())?.join("oracle.json");
-    let reader = Reader { index: &index, subtypes: subtype_words(&index), colours: catalog_colours(&catalog)? };
+    let reader = Reader {
+        index: &index,
+        subtypes: subtype_words(&index),
+        creature_types: creature_types(&index),
+        colours: catalog_colours(&catalog)?,
+    };
     let ctx = Deck { index: &index, table: &table, reader, commanders, ident, seen: o.seen, waived };
     let mut before = ctx.side(&library);
     let (after, verdicts, ownership, engine) = if swaps.is_empty() {
