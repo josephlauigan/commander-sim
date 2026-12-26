@@ -28,6 +28,7 @@ const PLAYS: &[(&str, &str)] = &[
     ("Birgi, God of Storytelling (hand)", "cast"),
     ("Birgi, God of Storytelling // Harnfel, Horn of Bounty (hand)", "cast"),
     ("Bite Down (hand)", "cast"),
+    ("Burrog Barrage (hand)", "cast"),
     ("Blasphemous Edict (hand)", "cast"),
     ("Bloodsoaked Insight // Sanguine Morass (hand)", "cast"),
     ("Boros Charm (hand)", "cast"),

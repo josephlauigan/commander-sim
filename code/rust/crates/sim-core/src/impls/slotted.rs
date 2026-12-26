@@ -209,6 +209,7 @@ static CARDS: &[Card] = &[
         &[("", &[up_to(Want::CreatureOrWalker, 2)])],
         crate::impls::t6_lands::smash_picks,
     ),
+    plain("Shatterskull Smashing", &[("", &[up_to(Want::CreatureOrWalker, 2)])], crate::impls::t6_lands::smash_picks),
     modal("Golgari Charm", GOLGARI, (1, 1), crate::impls::partials::golgari_picks),
     modal("Prismari Charm", PRISMARI, (1, 1), crate::impls::mine::prismari_picks),
     aimed(modal("Silverquill Charm", SILVERQUILL, (1, 1), crate::impls::tymna_cards::silverquill_picks)),
