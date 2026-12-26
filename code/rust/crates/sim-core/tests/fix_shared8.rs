@@ -1021,3 +1021,48 @@ fn a_disintegrate_that_does_not_kill_still_counts() {
     settle(&mut g);
     assert!(g.player(Q).exile.iter().any(|&c| &*g.db.get(c).name == "Blood Artist"), "{:?}", g.log);
 }
+
+/// CR 701.23d: a search for "a card" (or "two cards") names no quality, so it can't fail to find: a person is never
+/// offered "find nothing" by one
+#[test]
+fn a_search_for_a_card_must_find_one() {
+    let names = cards_saying(&[
+        "search your library for a card,",
+        "search your library for a card.",
+        "search your library for a card and",
+        "search your library for two cards",
+        "search your library for three cards",
+    ]);
+    assert!(names.len() >= 15, "{names:?}");
+    let (mut wrong, mut silent) = (vec![], vec![]);
+    for name in &names {
+        let asked = Arc::new(std::sync::Mutex::new((0, false)));
+        for from_hand in [false, true] {
+            let seen = asked.clone();
+            drive_with(name, "Sol Ring", true, TOP, from_hand, &mut |g| {
+                let seen = seen.clone();
+                let h = ScriptHuman::from_fn(move |r| match r.kind {
+                    "priority" => Answer::Action(serde_json::json!({"do":"pass"})),
+                    "search" => {
+                        let mut s = seen.lock().unwrap();
+                        s.0 += 1;
+                        s.1 |= r.choices.last().is_some_and(|c| c == "find nothing");
+                        Answer::Pick(0)
+                    }
+                    _ if r.choices.is_empty() => Answer::Cancel,
+                    _ => Answer::Pick(0),
+                });
+                g.humans.add(P, Arc::new(h));
+            });
+        }
+        let (n, declined) = *asked.lock().unwrap();
+        if declined {
+            wrong.push(name.clone());
+        }
+        if n == 0 {
+            silent.push(name.clone());
+        }
+    }
+    println!("{names:?}\nnever asked: {silent:?}");
+    assert!(wrong.is_empty(), "offered \"find nothing\": {wrong:?}");
+}
