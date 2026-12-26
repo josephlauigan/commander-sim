@@ -414,7 +414,6 @@ fn a_payable_plan_is_paid_to_its_end() {
 
 /// Rugged Prairie (Zirda), Fetid Heath: what they make is read from the other untapped lands, which the payment taps
 #[test]
-#[ignore = "advc8: a filter land is counted on after the land that feeds it was tapped, open"]
 fn a_plan_with_a_filter_land_is_paid_to_its_end() {
     let bad: Vec<String> = ["Rugged Prairie", "Mystic Gate"].iter().flat_map(|x| faults(4000, &[x], true)).collect();
     let bad: Vec<String> = bad.into_iter().filter(|x| x.contains("starved")).collect();
@@ -422,14 +421,12 @@ fn a_plan_with_a_filter_land_is_paid_to_its_end() {
 }
 
 #[test]
-#[ignore = "advc8: Gaea's Cradle is counted on after the creatures it counts were sacrificed for mana, open"]
 fn a_plan_with_a_cradle_and_scions_is_paid_to_its_end() {
     let bad = faults(4000, &["Gaea's Cradle", "Scion", "Scion"], false);
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
 #[test]
-#[ignore = "advc8: a source is not split between a cost before and a cost after mana arrives, open"]
 fn a_plan_is_not_refused_when_a_source_is_split_around_a_ritual() {
     let bad: Vec<String> = faults(12_000, &[], false).into_iter().filter(|x| x.contains("missed")).collect();
     assert!(bad.is_empty(), "{}", bad.join("\n"));
@@ -437,7 +434,7 @@ fn a_plan_is_not_refused_when_a_source_is_split_around_a_ritual() {
 
 /// Kinnan's second mana from a Talisman is blue or black; what is left over floats as mana of any colour
 #[test]
-#[ignore = "advc8: the leftover of a source of two colours floats as any colour, open"]
+#[ignore = "advc8: after the mana branch"]
 fn leftover_mana_keeps_the_colours_of_its_source() {
     let mut g = game_of(&[KRAUM, SISAY], 1);
     ready_perm(&mut g, P, "Kinnan, Bonder Prodigy");

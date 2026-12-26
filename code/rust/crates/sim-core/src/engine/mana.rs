@@ -1061,6 +1061,7 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
     if !g.spent_keep {
         crate::engine::cast::clear_mana_record(g);
     }
+    crate::engine::reserve::float_first(g, p, generic, pips, convoke)?;
     let u = mana_units(g, p, convoke);
     // while more of a plan is still to be paid, the sources are picked so that it can be (`engine::reserve`)
     let held = crate::engine::reserve::choose(g, p, &u, generic, pips, convoke);

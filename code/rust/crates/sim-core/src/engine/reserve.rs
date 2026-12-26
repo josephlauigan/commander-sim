@@ -9,15 +9,21 @@
 //!
 //! The search uses the engine's own payment planner (`mana::plan_pay`): first its own pick, then the part of the plan
 //! for all the costs together that belongs to this one, then its pick with one or two sources held back. Each candidate
-//! is kept only when the rest can be paid from what it leaves, the unused mana of a source floating (CR 500.4).
+//! is kept only when the rest can be paid from what it leaves, the unused mana of a source floating (CR 500.4). When
+//! none of those picks does, every way of paying the cost is tried. Where one source's output is read from the others
+//! (`dependent`), what a candidate leaves is made in a copy of the game and the sources are read again from it. When
+//! even that finds no way, a source that reads the board (or one that changes what such a source makes) is tapped ahead
+//! of the others, its mana left in the pool (`ahead`, done by `float_first` before the payment).
 
+use crate::cardcode;
 use crate::cards::Colors;
 use crate::engine::cost::{Cost, Paid};
-use crate::engine::mana::{self, Source, Unit};
-use crate::engine::pool::{Keep, Key, Kind};
+use crate::engine::mana::{self, Shape, Source, Unit};
+use crate::engine::pool::{Keep, Key, Kind, Restr};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Game;
+use crate::tag::Tag;
 
 /// one cost of a plan still to be paid, in the order it will be paid
 #[derive(Clone, Debug, PartialEq)]
@@ -65,6 +71,9 @@ impl Choice {
 /// the most runs of the payment planner one search makes (a plan that can't be paid is given up after this many)
 const BUDGET: u32 = 4000;
 
+/// the most ways of giving the mana of one cost to the sources that one search looks at (`Search::every`)
+const WAYS: u32 = 20_000;
+
 /// what a source is used up by: a permanent or card is used once; Treasures and floating mana are counted
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Ident {
@@ -93,25 +102,94 @@ fn floats(u: &mut Vec<Unit>, ident: Colors, key: Key, n: u32) {
     u.extend((0..n.min(1000)).map(|_| Unit::free(Source::Pool(key), key.kind.cols(ident), 1)));
 }
 
-struct Search<'a> {
-    g: &'a Game,
+struct Search {
     p: PlayerId,
     budget: u32,
+    ways: u32,
+    /// the cards the plan casts
+    cards: Vec<CardId>,
+    /// some source of p's is read from the others (`dependent`): every position is read again, not edited
+    reread: bool,
+    /// mana that may appear once a source is spent (`appears_later`), beyond what the lists show
+    appears: u32,
 }
 
-impl Search<'_> {
-    fn plan(&mut self, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
+/// Does what one of p's sources makes hang on the others: a filter land on the untapped land that feeds it, Gaea's
+/// Cradle on the creatures (some of which are sacrificed for mana), Mox Opal on the artifacts, an untapper on what it
+/// untaps? Then the later costs of a plan are read from the position a payment leaves, not from the sources as they
+/// were
+fn dependent(g: &Game, p: PlayerId) -> bool {
+    use crate::impls::{mikaeus_cards::PRIEST, newcards_b::MARVIN};
+    let pl = g.player(p);
+    pl.lands.iter().chain(&pl.perms).any(|&m| {
+        g.perm(m).cd.is_some_and(|c| {
+            let name = &*g.db.get(c).name;
+            name == PRIEST
+                || name == MARVIN
+                || g.registry.get(c).is_some_and(|i| {
+                    i.dyn_mana_land.is_some()
+                        || i.dyn_mana_perm.is_some()
+                        || i.land_cols.is_some()
+                        || i.extra_mana.is_some()
+                })
+        })
+    }) || crate::impls::t6_blue::rain_of_filth_active(g, p)
+}
+
+/// a copy of the game in which a payment is tried: nobody is asked anything and nobody answers
+fn trial(g: &Game, p: PlayerId) -> Game {
+    let mut t = g.clone();
+    t.log = None;
+    t.later = None;
+    t.humans = crate::control::Humans::none();
+    t.plan_for = Some(p);
+    t
+}
+
+impl Search {
+    fn new(g: &Game, p: PlayerId, parts: &[Later]) -> Search {
+        let cards = parts.iter().filter_map(Later::card).collect();
+        let appears = appears_later(g, p);
+        Search { p, budget: BUDGET, ways: WAYS, cards, reread: dependent(g, p), appears }
+    }
+
+    fn plan(&mut self, g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
         if self.budget == 0 {
             return None;
         }
         self.budget -= 1;
-        mana::plan_pay(self.g, u, generic, pips)
+        mana::plan_pay(g, u, generic, pips)
     }
 
-    /// what the sources of the later costs are once `ch` has been paid from `u`: the used ones are gone, and what a
-    /// source made beyond the payment floats for the costs that mana may pay for
-    fn after(&self, u: &[Unit], ch: &Choice, parts: &[Later], lists: &[Vec<Unit>]) -> Vec<Vec<Unit>> {
-        let colors = self.g.player(self.p).ident;
+    /// the position and the sources of the later costs once `ch` has been paid for `first` from `u`. Plain sources: the
+    /// used ones are gone, and what a source made beyond the payment floats for the costs that mana may pay for.
+    /// Sources that hang on each other: the payment is made in a copy of the game and the sources are read from it
+    fn after(
+        &self,
+        g: &Game,
+        first: Option<CardId>,
+        u: &[Unit],
+        ch: &Choice,
+        parts: &[Later],
+        lists: &[Vec<Unit>],
+    ) -> Option<(Option<Box<Game>>, Vec<Vec<Unit>>)> {
+        if self.reread {
+            let mut t = trial(g, self.p);
+            t.pay_for = first;
+            for (i, w) in u.iter().enumerate() {
+                if ch.used[i] == 0 {
+                    continue;
+                }
+                mana::spend_unit(&mut t, self.p, *w, ch.used[i], &ch.col[i]).ok()?;
+                for (key, n) in mana::leftover_floats(&t, self.p, u, &ch.used, i, &ch.col[i], ch.keep[i]) {
+                    t.player_mut(self.p).mana.add_key(key, n);
+                }
+            }
+            t.pay_for = None;
+            let lists = sources(&t, self.p, parts, &self.cards, None);
+            return Some((Some(Box::new(t)), lists));
+        }
+        let colors = g.player(self.p).ident;
         let mut out = lists.to_vec();
         for (part, list) in parts.iter().zip(out.iter_mut()) {
             for (i, w) in u.iter().enumerate() {
@@ -128,34 +206,47 @@ impl Search<'_> {
                 }
             }
             for i in 0..u.len() {
-                for (key, n) in mana::leftover_floats(self.g, self.p, u, &ch.used, i, &ch.col[i], ch.keep[i]) {
-                    if mana::restr_ok_for(self.g, self.p, part.card(), key.restr) {
+                for (key, n) in mana::leftover_floats(g, self.p, u, &ch.used, i, &ch.col[i], ch.keep[i]) {
+                    if mana::restr_ok_for(g, self.p, part.card(), key.restr) {
                         floats(list, colors, key, n);
                     }
                 }
             }
         }
-        out
+        Some((None, out))
     }
 
-    /// can `parts` be paid one after another from `lists` (the sources of each)? The payment of the first
-    fn solve(&mut self, parts: &[Later], lists: &[Vec<Unit>]) -> Option<Choice> {
+    /// can `parts` be paid one after another from `lists` (the sources of each, in the position `g`)? The payment of
+    /// the first
+    fn solve(&mut self, g: &Game, parts: &[Later], lists: &[Vec<Unit>]) -> Option<Choice> {
         let Some(first) = parts.first() else { return Some(Choice::plain(vec![], vec![], Colors::NONE)) };
         let (generic, pips) = match first {
             Later::Gain(made) => {
-                let colors = self.g.player(self.p).ident;
+                let keys = made.iter().map(|&(kind, n)| (Key { restr: Default::default(), kind, keep: Keep::Step }, n));
+                if self.reread {
+                    let mut t = trial(g, self.p);
+                    for (key, n) in keys {
+                        t.player_mut(self.p).mana.add_key(key, n);
+                    }
+                    let rest = sources(&t, self.p, &parts[1..], &self.cards, None);
+                    return self.solve(&t, &parts[1..], &rest);
+                }
+                let colors = g.player(self.p).ident;
                 let mut rest = lists[1..].to_vec();
                 for list in &mut rest {
-                    for &(kind, n) in made {
-                        floats(list, colors, Key { restr: Default::default(), kind, keep: Keep::Step }, n);
+                    for (key, n) in keys.clone() {
+                        floats(list, colors, key, n);
                     }
                 }
-                return self.solve(&parts[1..], &rest);
+                return self.solve(g, &parts[1..], &rest);
             }
             Later::Cost { generic, pips, .. } => (*generic, pips.as_str()),
         };
         let u = &lists[0];
-        let default = self.plan(u, generic, pips);
+        if parts.len() > 1 && !enough(parts, lists, (&[], &[]), self.appears) {
+            return None;
+        }
+        let default = self.plan(g, u, generic, pips);
         if parts.len() == 1 {
             return default.map(|(used, col)| Choice::plain(used, col, Colors::NONE));
         }
@@ -170,13 +261,13 @@ impl Search<'_> {
         let mut used_somewhere = vec![false; u.len()];
         if let Some((used, col)) = default {
             used.iter().enumerate().for_each(|(i, &n)| used_somewhere[i] |= n > 0);
-            if let Some(ch) = self.check(u, Choice::plain(used, col, later), parts, lists) {
+            if let Some(ch) = self.check(g, u, Choice::plain(used, col, later), parts, lists) {
                 return Some(ch);
             }
         }
-        if let Some(split) = self.split(parts, u) {
+        if let Some(split) = self.split(g, parts, u) {
             split.used.iter().enumerate().for_each(|(i, &n)| used_somewhere[i] |= n > 0);
-            if let Some(ch) = self.check(u, split, parts, lists) {
+            if let Some(ch) = self.check(g, u, split, parts, lists) {
                 return Some(ch);
             }
         }
@@ -193,26 +284,138 @@ impl Search<'_> {
                     let mut kept = u.clone();
                     kept[i].amt = 0;
                     kept[j].amt = 0;
-                    if let Some((used, col)) = self.plan(&kept, generic, pips) {
+                    if let Some((used, col)) = self.plan(g, &kept, generic, pips) {
                         used.iter().enumerate().for_each(|(i, &n)| used_somewhere[i] |= n > 0);
-                        if let Some(ch) = self.check(u, Choice::plain(used, col, later), parts, lists) {
+                        if let Some(ch) = self.check(g, u, Choice::plain(used, col, later), parts, lists) {
                             return Some(ch);
                         }
                     }
                 }
             }
         }
-        None
+        // none of the picks: every way of paying this cost, a source used in part among them (the rest of it floats for
+        // a later cost)
+        let mut order: Vec<char> = pips.chars().collect();
+        order.sort_unstable();
+        let mut ch = Choice::plain(vec![0; u.len()], vec![String::new(); u.len()], later);
+        self.every(g, parts, lists, &order, generic, &mut ch).then_some(ch)
     }
 
-    fn check(&mut self, u: &[Unit], ch: Choice, parts: &[Later], lists: &[Vec<Unit>]) -> Option<Choice> {
-        let rest = self.after(u, &ch, &parts[1..], &lists[1..]);
-        self.solve(&parts[1..], &rest).map(|_| ch)
+    /// Gives `pips`, then `generic` mana, to the sources in every way there is, and keeps the first after which the rest
+    /// can be paid (left in `ch`)
+    fn every(
+        &mut self,
+        g: &Game,
+        parts: &[Later],
+        lists: &[Vec<Unit>],
+        pips: &[char],
+        generic: u32,
+        ch: &mut Choice,
+    ) -> bool {
+        let u = &lists[0];
+        let Some((&c, more)) = pips.split_first() else {
+            // generic mana: the sources that can pay the fewest of the later symbols give it first
+            let mut classes = alike(u, ch);
+            let later: String = parts[1..]
+                .iter()
+                .filter_map(|x| match x {
+                    Later::Cost { pips, .. } => Some(pips.as_str()),
+                    Later::Gain(_) => None,
+                })
+                .collect();
+            let (cols, c) = (Colors::from_letters(&later), later.contains('C'));
+            classes.sort_by_key(|x| {
+                let w = &u[x[0]];
+                (c && may_be_c(w), "WUBRG".chars().filter(|&l| w.cols.has(l) && cols.has(l)).count(), w.cols.count())
+            });
+            return self.every_generic(g, parts, lists, &classes, generic, ch);
+        };
+        for class in alike(u, ch) {
+            let Some(&i) = class.iter().find(|&&i| left(&u[i], ch, i) > 0) else { continue };
+            if self.budget == 0 || self.ways == 0 {
+                return false;
+            }
+            let mut col = ch.col[i].clone();
+            col.push(c);
+            if mana::plan_pay(g, std::slice::from_ref(&u[i]), 0, &col).is_none() {
+                continue;
+            }
+            self.ways -= 1;
+            let prev = std::mem::replace(&mut ch.col[i], col);
+            ch.used[i] += 1;
+            // (what the later costs are left with may already be too little)
+            if enough(&parts[1..], &lists[1..], (u, &ch.used), self.appears)
+                && self.every(g, parts, lists, more, generic, ch)
+            {
+                return true;
+            }
+            ch.used[i] -= 1;
+            ch.col[i] = prev;
+        }
+        false
+    }
+
+    /// `every`, for the generic mana: how much each class of like sources gives, the most first
+    fn every_generic(
+        &mut self,
+        g: &Game,
+        parts: &[Later],
+        lists: &[Vec<Unit>],
+        classes: &[Vec<usize>],
+        generic: u32,
+        ch: &mut Choice,
+    ) -> bool {
+        let u = &lists[0];
+        if generic == 0 {
+            if self.budget == 0 {
+                return false;
+            }
+            self.budget -= 1;
+            let way = Choice { used: ch.used.clone(), col: ch.col.clone(), keep: ch.keep.clone() };
+            return self.check(g, u, way, parts, lists).is_some();
+        }
+        let room = |ch: &Choice, class: &[usize]| class.iter().map(|&i| left(&u[i], ch, i)).sum::<u32>();
+        let Some((class, more)) = classes.split_first() else { return false };
+        if classes.iter().map(|x| room(ch, x)).sum::<u32>() < generic {
+            return false;
+        }
+        for n in (0..=room(ch, class).min(generic)).rev() {
+            if self.budget == 0 || self.ways == 0 {
+                return false;
+            }
+            self.ways -= 1;
+            // (which of like sources give it makes no difference: the first ones)
+            let before: Vec<u32> = class.iter().map(|&i| ch.used[i]).collect();
+            let mut rest = n;
+            for &i in class {
+                let take = left(&u[i], ch, i).min(rest);
+                ch.used[i] += take;
+                rest -= take;
+            }
+            if enough(&parts[1..], &lists[1..], (u, &ch.used), self.appears)
+                && self.every_generic(g, parts, lists, more, generic - n, ch)
+            {
+                return true;
+            }
+            for (&i, &was) in class.iter().zip(&before) {
+                ch.used[i] = was;
+            }
+        }
+        false
+    }
+
+    fn check(&mut self, g: &Game, u: &[Unit], ch: Choice, parts: &[Later], lists: &[Vec<Unit>]) -> Option<Choice> {
+        // (what this leaves can't be enough for the rest: no need to make the position)
+        if !enough(&parts[1..], &lists[1..], (u, &ch.used), self.appears) {
+            return None;
+        }
+        let (t, rest) = self.after(g, parts[0].card(), u, &ch, &parts[1..], &lists[1..])?;
+        self.solve(t.as_deref().unwrap_or(g), &parts[1..], &rest).map(|_| ch)
     }
 
     /// this cost's share of one plan for all the costs together
-    fn split(&mut self, parts: &[Later], u: &[Unit]) -> Option<Choice> {
-        let colors = self.g.player(self.p).ident;
+    fn split(&mut self, g: &Game, parts: &[Later], u: &[Unit]) -> Option<Choice> {
+        let colors = g.player(self.p).ident;
         let (mut sum, mut all) = (0, String::new());
         let mut whole = u.to_vec();
         for part in parts {
@@ -229,7 +432,7 @@ impl Search<'_> {
             }
         }
         let Some(Later::Cost { generic, pips, .. }) = parts.first() else { return None };
-        let (used, mut col) = self.plan(&whole, sum, &all)?;
+        let (used, mut col) = self.plan(g, &whole, sum, &all)?;
         let mut free: Vec<u32> = used.iter().zip(&col).map(|(&n, c)| n - c.chars().count() as u32).collect();
         let mut take = vec![0; u.len()];
         let mut mine = vec![String::new(); u.len()];
@@ -261,6 +464,122 @@ impl Search<'_> {
         }
         let keep = (0..u.len()).map(|i| Colors::from_letters(&col[i].replace('C', ""))).collect();
         Some(Choice { used: take, col: mine, keep })
+    }
+}
+
+/// the mana source `i`, unit `w`, can still give: a land's one mana of any colour (`Shape::Alt`) leaves nothing of its
+/// own
+fn left(w: &Unit, ch: &Choice, i: usize) -> u32 {
+    match w.shape {
+        Shape::Alt(a) if ch.col[i].chars().any(|c| c != 'C' && !a.has(c)) => 0,
+        _ => w.amt.saturating_sub(ch.used[i]),
+    }
+}
+
+/// the sources in classes that are alike in every way so far (Treasures, floating mana): which of a class is used makes
+/// no difference
+fn alike(u: &[Unit], ch: &Choice) -> Vec<Vec<usize>> {
+    let mut classes: Vec<Vec<usize>> = vec![];
+    for i in 0..u.len() {
+        let same = |c: &&mut Vec<usize>| u[c[0]] == u[i] && ch.used[c[0]] == ch.used[i] && ch.col[c[0]] == ch.col[i];
+        match classes.iter_mut().find(same) {
+            Some(c) => c.push(i),
+            None => classes.push(vec![i]),
+        }
+    }
+    classes
+}
+
+/// Quirion Ranger and Wirewood Symbiote make a source ({G}) of a mana creature that has been tapped: the most they can
+/// add, the biggest mana creature's mana for each of them
+fn appears_later(g: &Game, p: PlayerId) -> u32 {
+    let perms = &g.player(p).perms;
+    let card = |m: PermId| g.perm(m).cd.map(|c| g.db.get(c));
+    let untappers = perms
+        .iter()
+        .filter(|&&m| card(m).is_some_and(|d| ["Quirion Ranger", "Wirewood Symbiote"].contains(&&*d.name)))
+        .count() as u32;
+    if untappers == 0 {
+        return 0;
+    }
+    let dorks = perms.iter().filter(|&&m| card(m).is_some_and(|d| d.tags.has(Tag::Dork)));
+    untappers * dorks.map(|&m| cardcode::dyn_mana_perm(g, p, m).unwrap_or(1)).max().unwrap_or(0).max(0) as u32
+}
+
+/// Is there mana enough for `parts` at all, whatever is tapped for what: each source counted once, less what a payment
+/// has `taken` (units and how much of each), and for every set of the colours the plan asks for, enough mana that can be one
+/// of them? Sources only lose what they make as others are used (a fed filter land that could make {C} is left to
+/// `ahead`), so a plan this refuses is not paid by any way of spending them
+fn enough(parts: &[Later], lists: &[Vec<Unit>], paid: (&[Unit], &[u32]), appears: u32) -> bool {
+    // per source, the most any one list shows: (source, mana, its colours, may it be {C})
+    type Sum = Vec<(Ident, u32, Colors, bool)>;
+    fn add(sum: &mut Sum, id: Ident, n: u32, cols: Colors, c: bool) {
+        // (units of one source follow each other: Treasures, floating mana)
+        match sum.iter_mut().rev().find(|x| x.0 == id) {
+            Some(x) => *x = (id, x.1.saturating_add(n), x.2.union(cols), x.3 || c),
+            None => sum.push((id, n, cols, c)),
+        }
+    }
+    let (mut have, mut here, mut floated): (Sum, Sum, Sum) = (vec![], vec![], vec![]);
+    let mut need = 0u32;
+    let mut pips: Vec<char> = vec![];
+    for (part, list) in parts.iter().zip(lists) {
+        match part {
+            Later::Cost { generic, pips: x, .. } => {
+                need = need.saturating_add(generic + x.chars().count() as u32);
+                pips.extend(x.chars());
+            }
+            Later::Gain(made) => floated.extend(
+                made.iter().map(|&(k, n)| (Ident::Treasure, n, k.cols(Colors::from_letters("WUBRG")), k == Kind::C)),
+            ),
+        }
+        here.clear();
+        for w in list {
+            add(&mut here, ident(w.src), w.amt, w.cols, may_be_c(w));
+        }
+        for &(id, n, cols, c) in &here {
+            match have.iter_mut().find(|x| x.0 == id) {
+                Some(x) => *x = (id, x.1.max(n), x.2.union(cols), x.3 || c),
+                None => have.push((id, n, cols, c)),
+            }
+        }
+    }
+    if appears > 0 {
+        floated.push((Ident::Treasure, appears, Colors::from_letters("G"), false));
+    }
+    for (w, &n) in paid.0.iter().zip(paid.1) {
+        if n > 0
+            && let Some(x) = have.iter_mut().find(|x| x.0 == ident(w.src))
+        {
+            x.1 = x.1.saturating_sub(n);
+        }
+    }
+    let mana = |of: Option<(Colors, bool)>| -> u32 {
+        have.iter()
+            .chain(&floated)
+            .filter(|x| of.is_none_or(|(s, c)| x.2.intersects(s) || c && x.3))
+            .fold(0, |a, x| a.saturating_add(x.1))
+    };
+    if mana(None) < need {
+        return false;
+    }
+    let mut asked = pips.clone();
+    asked.sort_unstable();
+    asked.dedup();
+    (1..1u32 << asked.len().min(6)).all(|set| {
+        let of: String = asked.iter().enumerate().filter(|x| set >> x.0 & 1 == 1).map(|x| *x.1).collect();
+        let (cols, c) = (Colors::from_letters(&of), of.contains('C'));
+        mana(Some((cols, c))) as usize >= pips.iter().filter(|&&x| cols.has(x) || c && x == 'C').count()
+    })
+}
+
+/// may this unit's mana pay a {C} (`mana::plan_pay`; a unit with no colours that stands for any colour may not, which
+/// this leaves in: it is an upper bound)
+fn may_be_c(w: &Unit) -> bool {
+    match w.shape {
+        Shape::Alt(a) => a.is_empty(),
+        Shape::OrC { .. } => true,
+        _ => w.cols.is_empty(),
     }
 }
 
@@ -419,8 +738,7 @@ pub fn pay_leaving_a_card(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -
 
 /// the sources of each cost of a plan: what may pay for it, without the cards the plan casts (a Spirit Guide that is
 /// cast later is not exiled for mana now). `first` is the sources of the first, already read
-fn sources(g: &Game, p: PlayerId, parts: &[Later], first: Option<Vec<Unit>>) -> Vec<Vec<Unit>> {
-    let cards: Vec<CardId> = parts.iter().filter_map(Later::card).collect();
+fn sources(g: &Game, p: PlayerId, parts: &[Later], cards: &[CardId], first: Option<Vec<Unit>>) -> Vec<Vec<Unit>> {
     let mut first = first;
     parts
         .iter()
@@ -431,6 +749,205 @@ fn sources(g: &Game, p: PlayerId, parts: &[Later], first: Option<Vec<Unit>>) -> 
             u
         })
         .collect()
+}
+
+/// a source tapped ahead of the others, and the colour its mana floats as (`None`: {C}, or one of each of its colours)
+type Tap = (Unit, Option<char>);
+
+/// the most taps ahead one search looks at, and the most of them in a row
+const AHEAD_TRIES: u32 = 200;
+const AHEAD_DEPTH: usize = 3;
+
+/// a source whose output is read from the board (Gaea's Cradle, Priest of Titania, Mox Opal, a filter land): it may
+/// have to be tapped before the others, its mana left in the pool (CR 601.2g: a mana ability may be activated while a
+/// cost is paid, whatever it makes beyond it)
+fn reads_board(g: &Game, m: PermId) -> bool {
+    g.perm(m).cd.is_some_and(|c| {
+        g.registry
+            .get(c)
+            .is_some_and(|i| i.dyn_mana_land.is_some() || i.dyn_mana_perm.is_some() || i.land_cols.is_some())
+    })
+}
+
+/// a source that can be tapped ahead: a permanent of p's whose mana has no restriction and needs no choice between
+/// abilities
+fn can_float(g: &Game, p: PlayerId, w: &Unit) -> Option<PermId> {
+    let m = match w.src {
+        Source::Land(l) if !mana::moon_land(g, l) => l,
+        Source::Perm(m) => m,
+        _ => return None,
+    };
+    let pl = g.player(p);
+    let fits = w.amt > 0
+        && matches!(w.shape, Shape::Free | Shape::One | Shape::Each)
+        && (pl.lands.contains(&m) || pl.perms.contains(&m))
+        && g.perm(m).cd.is_some_and(|c| g.db.get(c).mana_restr == Restr::None);
+    fits.then_some(m)
+}
+
+/// the colours such a source's mana may be floated as (one choice per colour: the pool holds no "black or green")
+fn tints(w: &Unit) -> Vec<Option<char>> {
+    if w.shape == Shape::Each || w.cols.is_empty() {
+        return vec![None];
+    }
+    "WUBRG".chars().filter(|&c| w.cols.has(c)).map(Some).collect()
+}
+
+/// taps such a source now: all it makes floats, and nothing is recorded as spent
+fn tap_ahead(g: &mut Game, p: PlayerId, (w, tint): Tap) -> Res {
+    let record = (g.mana_spent, g.mana_colored);
+    mana::spend_unit(g, p, w, 0, &tint.map(String::from).unwrap_or_default())?;
+    (g.mana_spent, g.mana_colored) = record;
+    let mut float = |kind: Kind, n: u32| {
+        g.player_mut(p).mana.add_key(Key { restr: Restr::None, kind, keep: Keep::Step }, n);
+    };
+    let kind = |c: char| Kind::of_leftover(Colors::from_letters(&c.to_string()));
+    match tint {
+        Some(c) => float(kind(c), w.amt),
+        None if w.cols.is_empty() => float(Kind::C, w.amt),
+        None => {
+            let each = w.amt / w.cols.count().max(1);
+            "WUBRG".chars().filter(|&c| w.cols.has(c)).for_each(|c| float(kind(c), each));
+        }
+    }
+    Ok(())
+}
+
+/// the taps ahead worth trying on this board: the sources that read it, then those whose tapping changes what another
+/// makes (a filter land's or Spire of Industry's colours, a mana creature for Quirion Ranger). Under Rain of Filth a land is
+/// worth tapping before it is sacrificed: all of them that make one colour, at once
+fn moves(g: &Game, p: PlayerId) -> Vec<Vec<Tap>> {
+    let units = mana::units_for(g, p, None, false);
+    let pl = g.player(p);
+    let rain = crate::impls::t6_blue::rain_of_filth_active(g, p);
+    let feeds = rain
+        || pl.lands.iter().any(|&m| {
+            !g.perm(m).tapped && g.perm(m).cd.and_then(|c| g.registry.get(c)).is_some_and(|i| i.land_cols.is_some())
+        });
+    let untaps = appears_later(g, p) > 0;
+    let (mut first, mut rest, mut lands): (Vec<Vec<Tap>>, Vec<Vec<Tap>>, Vec<Tap>) = (vec![], vec![], vec![]);
+    let mut seen: Vec<(Option<CardId>, Unit)> = vec![];
+    for &w in &units {
+        let Some(m) = can_float(g, p, &w) else { continue };
+        if matches!(w.src, Source::Land(_)) && tints(&w).len() == 1 {
+            lands.push((w, tints(&w)[0]));
+        }
+        // (of two like permanents, one is tried)
+        let like = (g.perm(m).cd, Unit { src: Source::Treasure, ..w });
+        if seen.contains(&like) {
+            continue;
+        }
+        seen.push(like);
+        let reads = reads_board(g, m);
+        if !(reads || untaps || feeds) {
+            continue;
+        }
+        let list = if reads { &mut first } else { &mut rest };
+        list.extend(tints(&w).into_iter().map(|c| vec![(w, c)]));
+    }
+    if lands.len() > 1 && rain {
+        first.push(lands);
+    }
+    first.append(&mut rest);
+    first
+}
+
+/// the sources to tap ahead so that `parts`, which can't be paid as things stand, can: as few in a row as will do
+fn ahead(g: &Game, p: PlayerId, parts: &[Later], cards: &[CardId]) -> Option<Vec<Tap>> {
+    // (nothing to try when the board has not the mana for it at all: {C} is left out, a filter land makes it only once
+    // the land that feeds it is tapped)
+    let loose: Vec<Later> = parts
+        .iter()
+        .map(|x| match x {
+            Later::Cost { card, generic, pips, convoke } => {
+                let c = pips.matches('C').count() as u32;
+                Later::Cost { card: *card, generic: generic + c, pips: pips.replace('C', ""), convoke: *convoke }
+            }
+            gain => gain.clone(),
+        })
+        .collect();
+    if !enough(&loose, &sources(g, p, parts, cards, None), (&[], &[]), appears_later(g, p)) {
+        return None;
+    }
+    // (tapping ahead matters only to a source that reads the board, to one that appears once another is tapped, and to
+    // lands that can be sacrificed)
+    let pl = g.player(p);
+    let matters = appears_later(g, p) > 0
+        || crate::impls::t6_blue::rain_of_filth_active(g, p)
+        || pl.lands.iter().chain(&pl.perms).any(|&m| !g.perm(m).tapped && reads_board(g, m));
+    if !matters {
+        return None;
+    }
+    let mut tries = AHEAD_TRIES;
+    let mut path = vec![];
+    deeper(&trial(g, p), p, parts, cards, &mut path, &mut vec![], &mut tries).then_some(path)
+}
+
+/// `ahead` from the board `at`, reached by the taps in `path`: every one more tap first, then each of them further
+fn deeper(
+    at: &Game,
+    p: PlayerId,
+    parts: &[Later],
+    cards: &[CardId],
+    path: &mut Vec<Tap>,
+    seen: &mut Vec<Vec<String>>,
+    tries: &mut u32,
+) -> bool {
+    let mut next = vec![];
+    for step in moves(at, p) {
+        let mut key: Vec<String> = path.iter().chain(&step).map(|x| format!("{:?}{:?}", x.0.src, x.1)).collect();
+        key.sort_unstable();
+        if seen.contains(&key) {
+            continue;
+        }
+        seen.push(key);
+        if *tries == 0 {
+            return false;
+        }
+        *tries -= 1;
+        let mut t = at.clone();
+        if step.iter().any(|&x| tap_ahead(&mut t, p, x).is_err()) {
+            continue;
+        }
+        let lists = sources(&t, p, parts, cards, None);
+        if Search::new(&t, p, parts).solve(&t, parts, &lists).is_some() {
+            path.extend(step);
+            return true;
+        }
+        next.push((t, step));
+    }
+    if path.len() + 1 >= AHEAD_DEPTH {
+        return false;
+    }
+    for (t, step) in next {
+        let len = path.len();
+        path.extend(step);
+        if deeper(&t, p, parts, cards, path, seen, tries) {
+            return true;
+        }
+        path.truncate(len);
+    }
+    false
+}
+
+/// before p pays {generic} + `pips` with more of a plan to come: the sources that have to be tapped ahead of the
+/// others are (`ahead`)
+pub(crate) fn float_first(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> Res {
+    let Some((_, rest)) = g.later.as_deref().filter(|x| x.0 == p && !x.1.is_empty()) else { return Ok(()) };
+    if !dependent(g, p) {
+        return Ok(());
+    }
+    let now = Later::Cost { card: mana::paying(g), generic, pips: pips.to_string(), convoke };
+    let parts: Vec<Later> = std::iter::once(now).chain(rest.iter().cloned()).collect();
+    let mut search = Search::new(g, p, &parts);
+    let lists = sources(g, p, &parts, &search.cards, None);
+    if search.solve(g, &parts, &lists).is_some() {
+        return Ok(());
+    }
+    for tap in ahead(g, p, &parts, &search.cards).unwrap_or_default() {
+        tap_ahead(g, p, tap)?;
+    }
+    Ok(())
 }
 
 /// can `parts` be paid, one after another, from what p has now?
@@ -445,8 +962,9 @@ pub fn payable(g: &Game, p: PlayerId, parts: &[Later]) -> bool {
         }
         return mana::can_pay(g, p, gn, &pips, false);
     }
-    let lists = sources(g, p, parts, None);
-    Search { g, p, budget: BUDGET }.solve(parts, &lists).is_some()
+    let mut search = Search::new(g, p, parts);
+    let lists = sources(g, p, parts, &search.cards, None);
+    search.solve(g, parts, &lists).is_some() || search.reread && ahead(g, p, parts, &search.cards).is_some()
 }
 
 /// whether p can pay an optional {generic} (a tax an opponent's permanent asks for) and still pay what is held for later
@@ -466,15 +984,17 @@ pub(crate) fn choose(g: &Game, p: PlayerId, u: &[Unit], generic: u32, pips: &str
     let rest = &g.later.as_ref().filter(|x| x.0 == p && !x.1.is_empty())?.1;
     let now = Later::Cost { card: mana::paying(g), generic, pips: pips.to_string(), convoke };
     let parts: Vec<Later> = std::iter::once(now).chain(rest.iter().cloned()).collect();
-    let lists = sources(g, p, &parts, Some(u.to_vec()));
+    let mut search = Search::new(g, p, &parts);
+    let lists = sources(g, p, &parts, &search.cards, Some(u.to_vec()));
     // (the first list was read without the later cards' Spirit Guides: its indices are those of `u`)
-    let mut found = Search { g, p, budget: BUDGET }.solve(&parts, &lists);
+    let mut found = search.solve(g, &parts, &lists);
     // the whole plan is not payable (a later cost counts on mana not made yet): as much of its start as is
     for n in (2..parts.len()).rev() {
         if found.is_some() {
             break;
         }
-        found = Search { g, p, budget: BUDGET }.solve(&parts[..n], &lists[..n]);
+        (search.budget, search.ways) = (BUDGET, WAYS);
+        found = search.solve(g, &parts[..n], &lists[..n]);
     }
     let mut ch = found?;
     let mut it = 0;
