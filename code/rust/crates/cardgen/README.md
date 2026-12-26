@@ -514,9 +514,9 @@ The report, in order:
    asks for several). Colours are the catalog's `colors`, so a colour indicator counts, and a search sees both halves
    of a split card (their types and colours, and the combined mana value). A changeling is every creature type. A
    variable mana value limit ("X or less", "equal to ...", "less than ...") is taken as one that can be met: the card
-   could find it, not that it will. A tutor whose search puts the card into the graveyard (Entomb) is counted and marked. A search the reader is not sure of is
-   listed apart as not read, never counted: a wrong count is worse than an unread one. Land searches without the
-   `tutor` role are not tutors here.
+   could find it, not that it will. A tutor whose search puts the card into the graveyard (Entomb) is counted and
+   marked. A search the reader is not sure of is listed apart as not read, never counted: a wrong count is worse than an
+   unread one. Land searches without the `tutor` role are not tutors here.
 3. **Curve and types** of the library. A card with two types counts in both.
 4. **Mana**: lands, basics, nonland ramp, sources of each colour (lands, nonlands, and lands on another face, apart) and
    the coloured and {C} pips of the nonland cards. A source is what the catalog's `produced_mana` says (every colour for "any
