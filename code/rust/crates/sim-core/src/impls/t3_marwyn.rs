@@ -298,6 +298,11 @@ fn top_ok(g: &Game, src: PermId, c: CardId) -> bool {
     true
 }
 
+/// the top card of p's library, if a permanent of p's lets p cast it
+pub(crate) fn castable_top(g: &Game, p: PlayerId) -> Option<CardId> {
+    top_source(g, p).and_then(|_| g.player(p).library.last().copied())
+}
+
 /// the first of p's permanents that lets it cast the top card (one option set per player)
 fn top_source(g: &Game, p: PlayerId) -> Option<PermId> {
     let &top = g.player(p).library.last()?;

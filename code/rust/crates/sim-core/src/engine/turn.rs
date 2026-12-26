@@ -253,8 +253,8 @@ pub fn pays_for_land(g: &Game, p: PlayerId, cd: CardId, n: i32) -> bool {
 }
 
 /// Is there a spell, or two, that p can cast this turn with land card cd untapped on its battlefield and cannot
-/// without it, colours included? From the hand, the command zone and the graveyard; only instant speed when p can
-/// cast no sorcery any more this turn
+/// without it, colours included? From the hand, the command zone, the graveyard, the top of the library and exile;
+/// only instant speed when p can cast no sorcery any more this turn
 fn untapped_land_casts(g: &Game, p: PlayerId, cd: CardId) -> bool {
     use crate::engine::mana::{can_pay_spell, cost_of, cost_of_x, mana_units, plan_pay};
     let pl = g.player(p);
@@ -262,7 +262,10 @@ fn untapped_land_casts(g: &Game, p: PlayerId, cd: CardId) -> bool {
     let in_time = |c: CardId| sorcery_later || crate::human::legal::instant_speed(g, p, c);
     // (card, generic, pips)
     let mut spells: Vec<(CardId, u32, String)> = vec![];
-    let own = pl.hand.iter().map(|&c| (c, "hand")).chain(pl.cmds_in_zone().map(|c| (c, "cmd")));
+    // (the top card under Mystic Forge or Realmwalker and their kind; a card p may cast from exile, warped or held)
+    let top = crate::impls::karn_engines::forge_top_card(g, p).or_else(|| crate::impls::t3_marwyn::castable_top(g, p));
+    let elsewhere = top.into_iter().chain(crate::impls::generic_paths::warped_in_exile(g, p)).map(|c| (c, "lib"));
+    let own = pl.hand.iter().map(|&c| (c, "hand")).chain(pl.cmds_in_zone().map(|c| (c, "cmd"))).chain(elsewhere);
     for (c, zone) in own {
         let d = g.db.get(c);
         if d.land || c == cd || !in_time(c) || !crate::engine::cast::castable(g, p, c, zone) {

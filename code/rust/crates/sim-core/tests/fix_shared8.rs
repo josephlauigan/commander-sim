@@ -1085,3 +1085,23 @@ fn two_trigger_doublers_each_add_one() {
         assert_eq!(tokens(&g) - before, 1 + copies, "{copies} {doubler}: {:?}", g.log);
     }
 }
+
+/// the spell may wait in exile or on top of the library: the shock land is paid for then too
+#[test]
+fn a_shock_land_is_paid_for_a_spell_cast_from_elsewhere() {
+    let table = || {
+        let mut g = seats(&[KR, KRENKO]);
+        lands(&mut g, P, "Island", 1, false);
+        g
+    };
+    // a creature on top of the library under Elven Chorus
+    let mut g = table();
+    lands(&mut g, P, "Island", 1, false);
+    let elf = take(&mut g, P, "Llanowar Elves");
+    g.player_mut(P).library.push(elf);
+    let c = card(&g, "Stomping Ground");
+    assert!(!turn::pays_for_land(&g, P, c, 2), "no permission: {:?}", g.log);
+    perm(&mut g, P, "Elven Chorus");
+    settle(&mut g);
+    assert!(turn::pays_for_land(&g, P, c, 2), "the Elves on top");
+}
