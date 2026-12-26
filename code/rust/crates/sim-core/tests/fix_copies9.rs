@@ -886,3 +886,16 @@ fn an_artifact_token_is_an_artifact_to_what_counts_artifacts() {
     assert_eq!(chars::power(&g, angel), before + 1, "All That Glitters");
     assert!(mana::can_pay(&g, P0, 0, "B", false), "Spire of Industry");
 }
+
+/// "artifact, enchantment, or creature with power 4 or greater": the power is asked of a creature only
+#[test]
+fn a_power_bound_is_asked_of_creatures_only() {
+    for name in ["Exorcise", "Make Your Move"] {
+        for target in ["Sol Ring", "Rhystic Study"] {
+            let (ai, person) = ai_casts(name, &[], &[target], &[]);
+            assert!(person, "{name} at {target} (AI {ai})");
+        }
+        let (ai, person) = ai_casts(name, &[], &["Llanowar Elves"], &[]);
+        assert!(!ai && !person, "{name} at a 1/1: AI {ai} person {person}");
+    }
+}

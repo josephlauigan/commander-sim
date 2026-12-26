@@ -715,7 +715,9 @@ pub fn lacks_targets(g: &Game, p: PlayerId, c: CardId) -> bool {
 fn has_targets(g: &Game, p: PlayerId, c: CardId, r: &crate::export::TargetReq) -> bool {
     use crate::engine::values::{mana_value, ptypes, untargetable_by_its_controller};
     let spell = g.db.get(c).colors;
-    let named = |types: Types, permanent: bool, sub: &dyn Fn(&str) -> bool| {
+    // "artifact, enchantment, or creature with power 4 or greater" (Exorcise): the power is the creature's alone
+    let of_creatures = matches!(r.bound.as_deref(), Some("pow" | "tgh"));
+    let named = |types: Types, permanent: bool, sub: &dyn Fn(&str) -> bool, bound: bool| {
         let word = |w: &str| match w {
             "creature" => types.has(Types::CREATURE),
             "artifact" => types.has(Types::ARTIFACT),
@@ -728,7 +730,11 @@ fn has_targets(g: &Game, p: PlayerId, c: CardId, r: &crate::export::TargetReq) -
             "nonland" => permanent && !types.has(Types::LAND),
             w => w.strip_prefix("sub:").is_none_or(sub),
         };
-        r.of.is_empty() || r.of.iter().any(|all| all.iter().all(|w| word(w)))
+        if r.of.is_empty() {
+            return bound;
+        }
+        r.of.iter()
+            .any(|all| all.iter().all(|w| word(w)) && (bound || of_creatures && all.iter().all(|w| w != "creature")))
     };
     let whose = |q: PlayerId| match r.who.as_str() {
         "you" => q == p,
@@ -752,7 +758,7 @@ fn has_targets(g: &Game, p: PlayerId, c: CardId, r: &crate::export::TargetReq) -
                     "pow" => held(d.pow),
                     _ => held(d.tgh),
                 });
-                if bound && named(d.types, d.perm || d.land, &|s| d.has_subtype(s)) {
+                if named(d.types, d.perm || d.land, &|s| d.has_subtype(s), bound) {
                     found += 1;
                     if found >= r.n {
                         return true;
@@ -772,7 +778,7 @@ fn has_targets(g: &Game, p: PlayerId, c: CardId, r: &crate::export::TargetReq) -
                 _ => held(etgh(g, m)),
             });
             let sub = |s: &str| crate::engine::chars::subtypes(g, m).iter().any(|x| x.eq_ignore_ascii_case(s));
-            if !(bound && named(ptypes(g, m), true, &sub)) {
+            if !named(ptypes(g, m), true, &sub, bound) {
                 continue;
             }
             // (asked last: it reads every static on the battlefield)

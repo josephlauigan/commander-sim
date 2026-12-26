@@ -824,6 +824,7 @@ fn twinflame_copies_dryad_arbor() {
 
 /// creature lands are listed with the lands). Allowed: walks that are about something else
 const PERMS_WALKS: &[(&str, &str, &str)] = &[
+    ("sim-core/src/dsl/mod.rs", "has_targets", "601.2c: any permanent may be the target; power is the requirement's"),
     (
         "sim-core/src/ai/decks.rs",
         "gy_worth",

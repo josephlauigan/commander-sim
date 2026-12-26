@@ -237,6 +237,11 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.has_dsl() && !cast::additional_cost(g, p, c, true).unwrap_or(false) {
         return Some(format!("You can't pay {name}'s additional cost."));
     }
+    if let Some(kind) = d.tags.str(Tag::Rean)
+        && super::choices::rean_candidates(g, p, kind).is_empty()
+    {
+        return Some(format!("{name} has no creature card to return."));
+    }
     if crate::dsl::lacks_targets(g, p, c) {
         return Some(format!("{name} has no legal target right now."));
     }
@@ -248,16 +253,11 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     {
         return Some(format!("{name} has no legal target right now."));
     }
-    if let Some(kind) = d.tags.str(Tag::Rean)
-        && super::choices::rean_candidates(g, p, kind).is_empty()
-    {
-        return Some(format!("{name} has no creature card to return."));
-    }
     if name == "Deadly Dispute"
         && g.player(p).tokens_there().treasures == 0
         && !g.creature_field(p).any(|&m| {
             let x = g.perm(m);
-            (g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))) && !x.phased
+            (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)) && !x.phased
         })
     {
         return Some("Deadly Dispute needs an artifact or creature to sacrifice as you cast it.".into());
