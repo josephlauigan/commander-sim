@@ -43,7 +43,7 @@ pub fn sac_fodder(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) ->
                 && !x.is_cmd
                 && !no_sac(g, m)
                 && ((cre && g.is_creature(m))
-                    || (art && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                    || (art && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
                     || what == "permanent")
         })
         .collect();
@@ -105,7 +105,7 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                     !x.phased
                         && !no_sac(g, m)
                         && ((cre && g.is_creature(m))
-                            || (art && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                            || (art && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
                             || what == "permanent")
                 })
                 .collect();

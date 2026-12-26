@@ -435,8 +435,7 @@ pub fn artifact_count(g: &Game, p: PlayerId) -> i32 {
         .iter()
         .filter(|&&m| {
             let x = g.perm(m);
-            !x.phased
-                && (x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || x.ttypes.contains(&"artifact"))
+            !x.phased && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
         })
         .count();
     (perms as u32
@@ -448,8 +447,7 @@ pub fn artifact_count(g: &Game, p: PlayerId) -> i32 {
 
 /// a creature or artifact (a permanent that has just left the battlefield keeps its card)
 fn creature_or_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || x.ttypes.contains(&"artifact")
+    g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 // ------------------------------------------------------------------ Al Bhed Salvagers
@@ -795,8 +793,7 @@ fn hunt_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
             .creature_field(q)
             .copied()
             .filter(|&m| {
-                on_bf(g, m)
-                    && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
+                on_bf(g, m) && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER))
             })
             .collect();
         let mv = |m: PermId| crate::engine::values::mana_value(g, m);
@@ -823,8 +820,7 @@ fn hunt_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::Ctx)
                 .copied()
                 .filter(|&x| {
                     on_bf(g, x)
-                        && (g.is_creature(x)
-                            || g.perm(x).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
+                        && (g.is_creature(x) || crate::engine::values::ptypes(g, x).has(Types::PLANESWALKER))
                         && mv(g, x) == top
                 })
                 .collect();

@@ -372,7 +372,7 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
             if !x.on_bf || x.phased || untargetable(g, m) || repl::no_damage(g, m) || indestructible(g, m) {
                 continue;
             }
-            let walker = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+            let walker = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
             let cost = if g.is_creature(m) {
                 etgh(g, m).max(1)
             } else if walker {
@@ -480,7 +480,7 @@ fn ral_run(g: &mut Game, p: PlayerId, n: i64) -> Res {
                     if !g.perm(m).on_bf || g.perm(m).phased {
                         continue;
                     }
-                    let walker = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+                    let walker = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
                     // a creature is hit when 2 damage kills it (other damage is not tracked); a planeswalker
                     // loses 2 loyalty
                     if g.is_creature(m) {

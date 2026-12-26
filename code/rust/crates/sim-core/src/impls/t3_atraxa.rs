@@ -112,7 +112,7 @@ fn brokers_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
         if g.is_creature(m) {
             repl::put_plus(g, m, 1);
         }
-        if g.db.get(g.perm(m).cd.unwrap_or(CardId(0))).types.has(Types::PLANESWALKER)
+        if crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
             && let Some(l) = g.perm(m).loyalty
         {
             g.perm_mut(m).loyalty = Some(l + 1);

@@ -270,7 +270,7 @@ pub fn damage_by(g: &mut Game, p: PlayerId, x: Target, n: i32, source: &str, kin
         dealt = life::creature_damage(g, p, src, m, n);
     }
     let x = g.perm(m);
-    let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER));
+    let pw = crate::engine::values::ptypes(g, m).has(crate::cards::Types::PLANESWALKER);
     if x.on_bf && pw && x.loyalty.is_some() {
         let l = x.loyalty.unwrap() - n;
         g.perm_mut(m).loyalty = Some(l);
@@ -1995,7 +1995,7 @@ fn wanderer_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
         .flat_map(|q| g.creature_field(q.id).copied())
         .filter(|&x| {
             !g.perm(x).phased
-                && (g.is_creature(x) || g.perm(x).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                && (g.is_creature(x) || crate::engine::values::ptypes(g, x).has(Types::ARTIFACT))
                 && !(g.perm(x).owner != p && crate::engine::values::untargetable(g, x))
         })
         .collect();

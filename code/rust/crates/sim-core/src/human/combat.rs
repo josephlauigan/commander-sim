@@ -51,7 +51,7 @@ pub fn attackable_walkers(g: &Game, p: PlayerId) -> Vec<(PermId, PlayerId)> {
             let x = g.perm(m);
             if x.on_bf
                 && !x.phased
-                && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))
+                && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
                 && x.loyalty.is_some()
             {
                 out.push((m, q));

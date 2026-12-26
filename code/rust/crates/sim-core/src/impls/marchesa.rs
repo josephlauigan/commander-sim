@@ -250,7 +250,7 @@ fn tyrant(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let pl = g.player(p);
-    let arts = pl.perms.iter().filter(|&&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)));
+    let arts = pl.perms.iter().filter(|&&m| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT));
     let n = arts.count() as u32 + pl.tokens_there().total();
     if n >= 20 && trigger_window(g, p, Some(src), "win the game", Some(10.0))? {
         crate::glog!(g, "  {} controls {n} artifacts: Hellkite Tyrant wins the game", g.player(p).name);

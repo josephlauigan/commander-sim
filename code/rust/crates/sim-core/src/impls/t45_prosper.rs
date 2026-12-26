@@ -42,7 +42,7 @@
 //!   before the Sorcerer arrived still counts as the first.
 //! - Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir: the combo (`COMBOS`).
 
-use crate::cards::{CardDb, Colors, Types};
+use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, land_colors_now, pay, pay_spell};
@@ -84,8 +84,7 @@ fn opps(g: &Game, p: PlayerId) -> Vec<PlayerId> {
 
 /// a permanent that is an artifact (its card's type, or an artifact token: Servo, Thopter)
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
+    crate::engine::values::is_artifact_perm(g, m)
 }
 
 fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {

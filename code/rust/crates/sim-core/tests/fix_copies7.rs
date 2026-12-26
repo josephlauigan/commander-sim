@@ -963,7 +963,6 @@ const CARD_READS: &[(&str, &str, &str)] = &[
     ("sim-core/src/impls/t0_zurgo.rs", "goaded_by", "which Aura goads"),
     ("sim-core/src/impls/t12_brago_meren.rs", "flicker_picks", "what is worth blinking: it comes back with its mana"),
     ("sim-core/src/impls/t2.rs", "brago", "what is worth blinking: it comes back with its abilities"),
-    ("sim-core/src/impls/t2.rs", "constellation", "the card type"),
     ("sim-core/src/impls/t5.rs", "felidar", "which creature to leave out of a blink: it comes back with its abilities"),
     ("sim-core/src/impls/t6_green2.rs", "woodland_can_copy", "the same legendary name (the legend rule)"),
     ("sim-core/src/impls/t6_scion.rs", "copy_clash", "the same legendary name (the legend rule)"),

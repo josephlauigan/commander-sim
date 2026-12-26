@@ -106,7 +106,7 @@ fn anyone(g: &Game, name: &str) -> Option<(PlayerId, PermId)> {
 }
 
 fn is_ench(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ENCHANTMENT))
+    crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT)
 }
 
 /// the card a dying permanent puts in the graveyard (a clone's own card), with its owner; None for a token

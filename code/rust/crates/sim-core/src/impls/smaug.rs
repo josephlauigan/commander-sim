@@ -30,7 +30,7 @@ pub fn smaug_target(g: &Game, p: PlayerId, x: i32, ok: &dyn Fn(PermId) -> bool) 
             if !pm.on_bf || pm.phased || untargetable(g, m) || !ok(m) || repl::no_damage(g, m) || indestructible(g, m) {
                 continue;
             }
-            let walker = pm.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+            let walker = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
             let (cost, mut val) = if g.is_creature(m) {
                 (etgh(g, m).max(1), pval(g, m))
             } else if walker {

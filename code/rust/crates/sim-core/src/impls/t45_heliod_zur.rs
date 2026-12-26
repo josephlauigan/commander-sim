@@ -93,7 +93,7 @@ fn named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
 }
 
 fn card_has(g: &Game, m: PermId, t: Types) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(t))
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 /// a permanent that is an artifact (a card's type, or an artifact token)

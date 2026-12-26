@@ -414,8 +414,7 @@ pub fn braids_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
         .map(|q| {
             g.creature_field(q)
                 .filter(|&&m| {
-                    !g.perm(m).phased
-                        && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                    !g.perm(m).phased && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
                 })
                 .count() as i32
         })

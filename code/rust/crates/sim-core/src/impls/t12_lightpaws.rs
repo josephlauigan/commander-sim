@@ -443,14 +443,13 @@ pub fn protect(
     {
         crate::impls::partials::eot_kw(g, m, "hexproof");
         crate::impls::partials::eot_kw(g, m, "indestructible");
-        if creature && g.perm(m).cd.is_some_and(|d| g.db.get(d).types.has(Types::ARTIFACT)) {
+        if creature && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT) {
             eot_pump(g, m, 2, 2);
         }
         crate::glog!(g, "    Blacksmith's Skill: {} gains hexproof and indestructible", g.perm(m).name);
         return Ok(true);
     }
-    let enchanted =
-        !auras_on(g, m).is_empty() || g.perm(m).cd.is_some_and(|d| g.db.get(d).types.has(Types::ENCHANTMENT));
+    let enchanted = !auras_on(g, m).is_empty() || crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT);
     if creature
         && enchanted
         && let Some(c) = in_hand(g, p, KARAMETRA)
@@ -615,9 +614,7 @@ fn retether_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn fighters(g: &Game, q: PlayerId) -> Vec<PermId> {
     g.creature_field(q)
         .copied()
-        .filter(|&m| {
-            live(g, m) && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
-        })
+        .filter(|&m| live(g, m) && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)))
         .collect()
 }
 

@@ -98,7 +98,7 @@ pub fn n_ench(g: &Game, p: PlayerId) -> i32 {
     g.player(p)
         .perms
         .iter()
-        .filter(|&&m| !g.perm(m).phased && def(g, m).is_some_and(|d| d.types.has(Types::ENCHANTMENT)))
+        .filter(|&&m| !g.perm(m).phased && crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT))
         .count() as i32
 }
 
@@ -886,7 +886,10 @@ fn glitters(g: &Game, p: PlayerId, _a: PermId, _m: PermId) -> (i32, i32) {
         .player(p)
         .perms
         .iter()
-        .filter(|&&x| def(g, x).is_some_and(|d| d.types.has(Types::ARTIFACT) || d.types.has(Types::ENCHANTMENT)))
+        .filter(|&&x| {
+            let t = crate::engine::values::ptypes(g, x);
+            t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
+        })
         .count() as i32;
     (k, k)
 }
@@ -2654,9 +2657,9 @@ pub fn eot(g: &mut Game, m: PermId, dp: i32, dt: i32) {
     *x = (x.0.saturating_add(dp), x.1.saturating_add(dt));
 }
 
-/// m is a card with type t (`m.cd is not None and t in m.cd.types`)
+/// m is of type t now (`values::ptypes`: tokens and marked artifacts too)
 fn card_is(g: &Game, m: PermId, t: Types) -> bool {
-    def(g, m).is_some_and(|d| d.types.has(t))
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 /// `(c.bomb or c.pow)`

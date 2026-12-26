@@ -378,7 +378,7 @@ fn ertai_countered(g: &Game, src: PermId) -> Option<PlayerId> {
 /// the creature or planeswalker the destroy mode picks: the opponents' best, when it is worth a card to them
 fn ertai_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let t = best_opp_nonland(g, p, |g, m| {
-        g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))
+        g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
     })?;
     (pval(g, t) >= 3.0).then_some(t)
 }

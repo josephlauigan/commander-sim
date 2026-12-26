@@ -1261,7 +1261,7 @@ fn pay_one_for_two(g: &Game, p: PlayerId, l: PermId) -> u32 {
 /// **Spire of Industry**: {T}: Add {C}. {T}, Pay 1 life: any colour, only if you control an artifact (the life is the
 /// `pain` tag's). Without an artifact it makes colourless only
 fn spire_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    let art = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)));
+    let art = g.player(p).perms.iter().any(|&m| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT));
     if art { g.player(p).ident } else { Colors::NONE }
 }
 

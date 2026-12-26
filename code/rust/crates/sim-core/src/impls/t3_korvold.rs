@@ -83,8 +83,7 @@ fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 /// a permanent that is an artifact (a card's type, or an artifact token: Servo, Thopter)
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
+    crate::engine::values::is_artifact_perm(g, m)
 }
 
 /// the living players in turn order from p (APNAP for p's spell)
@@ -737,7 +736,7 @@ fn flare_cands(g: &Game, q: PlayerId) -> Vec<PermId> {
         .filter(|&m| {
             live(g, m)
                 && !no_sac(g, m)
-                && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
+                && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER))
         })
         .collect();
     let mv = |m: PermId| crate::engine::values::mana_value(g, m);

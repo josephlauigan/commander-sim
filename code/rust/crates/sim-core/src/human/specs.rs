@@ -136,7 +136,7 @@ fn perm_cands(g: &Game, p: PlayerId, c: CardId, kind: Tk) -> Vec<PermId> {
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in g.creature_field(q.id) {
             let x = g.perm(m);
-            let pw = x.cd.is_some_and(|cd| g.db.get(cd).types.has(Types::PLANESWALKER));
+            let pw = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
             let cr = g.is_creature(m);
             let ok = match kind {
                 Tk::Creature => cr,

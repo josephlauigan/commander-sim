@@ -1090,9 +1090,7 @@ fn malcator_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let mut n = g
         .entered
         .iter()
-        .filter(|&&(t, m)| {
-            t == st && g.perm(m).owner == p && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
-        })
+        .filter(|&&(t, m)| t == st && g.perm(m).owner == p && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
         .count() as i32;
     if let Some((s, k)) = g.player(p).art_tok
         && s == st
@@ -1111,7 +1109,7 @@ pub fn emry_cost(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let arts = pl
         .perms
         .iter()
-        .filter(|&&m| !g.perm(m).phased && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+        .filter(|&&m| !g.perm(m).phased && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
         .count() as i32;
     -(arts + pl.tokens_there().treasures as i32)
 }

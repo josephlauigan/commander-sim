@@ -413,7 +413,7 @@ fn decay_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         live(g, m)
             && g.perm(m).owner != p
             && !crate::engine::values::untargetable(g, m)
-            && g.perm(m).cd.is_some_and(|d| g.db.get(d).types.has(crate::cards::Types::ARTIFACT))
+            && crate::engine::values::ptypes(g, m).has(crate::cards::Types::ARTIFACT)
     };
     let mut cands: Vec<PermId> = vec![];
     if let Some(t) = ctx.target {

@@ -85,7 +85,7 @@ pub fn plus_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<Tgt> {
 
 /// is m an opposing planeswalker
 fn is_walker(g: &Game, m: PermId) -> bool {
-    g.perm(m).loyalty.is_some() && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))
+    g.perm(m).loyalty.is_some() && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
 }
 
 /// The AI's +2 target and its utility (None: nothing to aim at). Lethal on an opponent first; else the best permanent

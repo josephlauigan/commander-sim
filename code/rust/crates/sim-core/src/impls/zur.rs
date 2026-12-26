@@ -8,7 +8,7 @@
 //! - Other cards that need code: Bastion Protector (its anthem is compiled), The Eternal Wanderer, Prayer of Binding,
 //!   Rootborn Defenses, Disenchant (tags only), and Azorius Guildmage (no list runs it; the stack tests use it).
 
-use crate::cards::{CardDb, Colors, Types};
+use crate::cards::{CardDb, Colors};
 use crate::dsl::model::Ability;
 use crate::engine::combat::can_block;
 use crate::engine::life::gain;
@@ -47,7 +47,7 @@ fn pname(g: &Game, p: PlayerId) -> &'static str {
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::is_artifact_perm(g, m)
 }
 
 /// `g.eot_kw.setdefault(id(m), set()).add(kw)`: a keyword until end of turn

@@ -19,7 +19,7 @@
 //! Creatures that return a creature (Matterbending Mage, Rescue, Fear of Isolation) pick the best
 //! enter-the-battlefield creature (`best_own_etb`) unless an opponent's creature is the better target.
 
-use crate::cards::{CardDb, Types};
+use crate::cards::CardDb;
 use crate::engine::cast::cast_card;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
@@ -88,7 +88,7 @@ fn mana_spent(g: &Game, p: PlayerId, c: CardId) -> u32 {
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::is_artifact_perm(g, m)
 }
 
 // ================================================================== the Ring

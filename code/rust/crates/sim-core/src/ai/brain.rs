@@ -876,11 +876,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
             continue;
         }
         if t.has(Tag::Needart3)
-            && g.player(p)
-                .perms
-                .iter()
-                .filter(|&&m| g.perm(m).cd.is_some_and(|x| g.db.get(x).types.has(Types::ARTIFACT)))
-                .count()
+            && g.player(p).perms.iter().filter(|&&m| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)).count()
                 < 3
         {
             continue;
@@ -2048,7 +2044,7 @@ pub fn choose_defender(g: &mut Game, p: PlayerId) -> PlayerId {
             .iter()
             .filter_map(|&m| {
                 let x = g.perm(m);
-                let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+                let pw = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
                 if !pw || x.loyalty.unwrap_or(0) == 0 {
                     return None;
                 }

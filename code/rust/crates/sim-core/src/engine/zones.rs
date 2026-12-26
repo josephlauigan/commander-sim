@@ -573,11 +573,7 @@ pub fn shards_trigger(g: &mut Game, p: PlayerId, k: i32, entering: Option<PermId
                 .flat_map(|q| q.perms.iter().copied())
                 .filter(|&m| {
                     let x = g.perm(m);
-                    x.cd.is_some_and(|c| {
-                        let d = g.db.get(c);
-                        d.types.has(crate::cards::Types::ARTIFACT) || d.types.has(crate::cards::Types::ENCHANTMENT)
-                    }) && !x.phased
-                        && !(x.owner != p && untargetable(g, m))
+                    art_or_ench(g, m) && !x.phased && !(x.owner != p && untargetable(g, m))
                 })
                 .collect();
             if tg.is_empty() {
@@ -603,12 +599,7 @@ pub fn shards_trigger(g: &mut Game, p: PlayerId, k: i32, entering: Option<PermId
             .flat_map(|q| g.player(q).perms.iter().copied())
             .filter(|&m| {
                 let x = g.perm(m);
-                x.cd.is_some_and(|c| {
-                    let d = g.db.get(c);
-                    d.types.has(crate::cards::Types::ARTIFACT) || d.types.has(crate::cards::Types::ENCHANTMENT)
-                }) && !x.phased
-                    && !untargetable(g, m)
-                    && !indestructible(g, m)
+                art_or_ench(g, m) && !x.phased && !untargetable(g, m) && !indestructible(g, m)
             })
             .collect();
         let Some(best) = max_by(&tg, |m| pval(g, m)) else { return Ok(()) };
@@ -1182,6 +1173,12 @@ fn grace_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
 }
 
 // ------------------------------------------------------------------ dying
+/// is m an artifact or an enchantment now
+fn art_or_ench(g: &Game, m: PermId) -> bool {
+    let t = crate::engine::values::ptypes(g, m);
+    t.has(crate::cards::Types::ARTIFACT) || t.has(crate::cards::Types::ENCHANTMENT)
+}
+
 /// m dies (cause: 'destroy', 'sac', 'sba', 'combat' ...). Python's `die`.
 pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     let p = g.perm(m).owner;
@@ -2634,7 +2631,7 @@ pub fn opposing_perm_pick(
         .opps(p)
         .flat_map(|q| g.creature_field(q).copied())
         .filter(|&m| {
-            let walker = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER));
+            let walker = crate::engine::values::ptypes(g, m).has(crate::cards::Types::PLANESWALKER);
             (g.is_creature(m) || walker) && legal.contains(&Tgt::Perm(m))
         })
         .collect();

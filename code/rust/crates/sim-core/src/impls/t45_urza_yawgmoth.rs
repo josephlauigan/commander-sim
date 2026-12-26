@@ -301,7 +301,7 @@ fn unwinding_clock(g: &mut Game, p: PlayerId) {
             }
         }
         for l in g.player(q).lands.clone() {
-            if g.perm(l).tapped && g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT) {
+            if g.perm(l).tapped && crate::engine::values::ptypes(g, l).has(Types::ARTIFACT) {
                 g.perm_mut(l).tapped = false;
             }
         }
@@ -496,7 +496,11 @@ fn charge(g: &Game, l: PermId) -> i64 {
 fn artifacts_of(g: &Game, p: PlayerId) -> u32 {
     let pl = g.player(p);
     let perms = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() as u32;
-    let lands = pl.lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT)).count() as u32;
+    let lands = pl
+        .lands
+        .iter()
+        .filter(|&&l| !pl.perms.contains(&l) && crate::engine::values::ptypes(g, l).has(Types::ARTIFACT))
+        .count() as u32;
     perms + lands + pl.tokens_there().treasures
 }
 

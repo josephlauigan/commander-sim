@@ -559,9 +559,7 @@ fn baral_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
         .into_iter()
         .filter(|&m| {
             let x = g.perm(m);
-            x.owner != p
-                && !x.token
-                && (g.is_creature(m) || x.cd.is_some_and(|cd| g.db.get(cd).types.has(Types::ARTIFACT)))
+            x.owner != p && !x.token && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
         })
         .collect();
     tg.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));

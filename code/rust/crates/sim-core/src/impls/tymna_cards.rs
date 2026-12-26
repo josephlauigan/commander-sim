@@ -1654,7 +1654,7 @@ fn blessing_protect(
     {
         return Ok(false);
     }
-    let art = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::ARTIFACT));
+    let art = crate::engine::values::ptypes(g, m).has(crate::cards::Types::ARTIFACT);
     if !g.is_creature(m) && !art {
         return Ok(false);
     }
@@ -1711,7 +1711,7 @@ fn blessing_protect(
 /// `other` (called from `rules2::prot_vs`)
 pub fn pro_artifacts_vs(g: &Game, m: PermId, other: PermId) -> bool {
     g.perm(m).eot_kw.contains(&"pro_artifacts")
-        && g.perm(other).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::ARTIFACT))
+        && crate::engine::values::ptypes(g, other).has(crate::cards::Types::ARTIFACT)
 }
 
 pub fn register_phyrexian(r: &mut Registry, db: &CardDb) -> Result<(), String> {

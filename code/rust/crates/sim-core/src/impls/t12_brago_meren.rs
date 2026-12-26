@@ -520,7 +520,7 @@ fn flicker_picks(g: &Game, p: PlayerId) -> Vec<(f64, PermId)> {
             live(g, m)
                 && !x.token
                 && x.orig == p
-                && (g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
         })
         .map(|m| {
             let x = g.perm(m);

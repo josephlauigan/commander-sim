@@ -1432,7 +1432,7 @@ fn resolve_damage(
                             .filter(|&x| {
                                 !g.is_creature(x)
                                     && !g.perm(x).phased
-                                    && g.perm(x).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+                                    && crate::engine::values::ptypes(g, x).has(Types::ARTIFACT)
                             })
                             .collect();
                         for x in arts {
@@ -1584,7 +1584,7 @@ pub fn walker_attacks(
         .filter(|&m| {
             !g.perm(m).phased
                 && g.perm(m).loyalty.is_some_and(|l| l != 0)
-                && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))
+                && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
         })
         .collect();
     let battles = crate::impls::card_models3::battles_for(g, p, d); // --- card-models-3: the Sieges d protects

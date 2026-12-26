@@ -1003,9 +1003,7 @@ fn blood_person(g: &mut Game, p: PlayerId, ctx: &Ctx) -> Res<Sym> {
             .iter()
             .filter(|q| q.alive)
             .flat_map(|q| q.perms.clone())
-            .filter(|&m| {
-                live(g, m) && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER))
-            })
+            .filter(|&m| live(g, m) && crate::engine::values::ptypes(g, m).has(crate::cards::Types::PLANESWALKER))
             .collect();
         kill_all(g, ms, "destroy")?;
     } else {

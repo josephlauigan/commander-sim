@@ -17,7 +17,7 @@
 //! look-ahead bonuses) was deleted on 2026-11-01: it plays the generic policy and `data/plans/cloud.toml`
 //! (`documents/audit/phase4/hand-off-design.md`, "Deleted, part 2").
 
-use crate::cards::{CardDb, Types};
+use crate::cards::CardDb;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, may_window, may_window_card, trigger_window};
@@ -75,7 +75,7 @@ fn is_equipment_card(g: &Game, c: CardId) -> bool {
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::is_artifact_perm(g, m)
 }
 
 /// the Equipment attached to m (all of its controller's)
@@ -882,7 +882,7 @@ fn snuffler_sacrifice(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> 
         return Ok(());
     }
     let artifact = match what {
-        Sacrificed::Perm(m) => g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)),
+        Sacrificed::Perm(m) => is_artifact(g, m),
         Sacrificed::Token(k) => matches!(&*k, "Treasure" | "Food" | "Clue"),
         Sacrificed::Card(_) => false,
     };

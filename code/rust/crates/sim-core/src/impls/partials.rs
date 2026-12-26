@@ -92,7 +92,7 @@ pub(crate) fn name_of(g: &Game, m: PermId) -> &str {
 
 /// m is a card of type t (Python's `m.cd is not None and t in m.cd.types`)
 pub(crate) fn of_type(g: &Game, m: PermId, t: Types) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(t))
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 /// m is on p's battlefield (Python's `m in p.perms`)

@@ -473,9 +473,12 @@ fn mirage_mirror(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             if x.data.truthy(DataKey::MirageMirror) || d.has_subtype("aura") {
                 continue;
             }
-            if d.land {
-                // any land (its abilities work as the copy; see the doc above)
-            } else if !(g.is_creature(t) || d.types.has(Types::ARTIFACT) || d.types.has(Types::ENCHANTMENT)) {
+            let now = values::ptypes(g, t);
+            if !(now.has(Types::LAND)
+                || now.has(Types::CREATURE)
+                || now.has(Types::ARTIFACT)
+                || now.has(Types::ENCHANTMENT))
+            {
                 continue;
             }
             tg.push(t);

@@ -118,7 +118,7 @@ fn stalker_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 
 // ================================================================== Touch the Spirit Realm
 fn is_art_or_creature(g: &Game, m: PermId) -> bool {
-    g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 /// Full (both halves): the enchantment's ETB exiles up to one target artifact or creature until it leaves (the AI

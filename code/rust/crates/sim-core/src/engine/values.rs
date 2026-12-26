@@ -274,10 +274,8 @@ pub fn ward_legends(g: &Game, p: PlayerId) -> Vec<PermId> {
         .filter(|&m| {
             let x = g.perm(m);
             !x.phased
-                && x.cd.is_some_and(|c| {
-                    let d = g.db.get(c);
-                    d.tag(Tag::Leg) && (g.is_creature(m) || d.types.has(crate::cards::Types::ARTIFACT))
-                })
+                && cardcode::is_legendary(g, m)
+                && (g.is_creature(m) || ptypes(g, m).has(crate::cards::Types::ARTIFACT))
         })
         .collect()
 }

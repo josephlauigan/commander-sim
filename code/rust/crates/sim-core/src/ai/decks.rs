@@ -586,8 +586,6 @@ impl WipeRule {
 
     /// does it hit permanent m, controlled by q?
     pub fn hits(&self, g: &Game, m: PermId, q: PlayerId) -> bool {
-        let x = g.perm(m);
-        let cd = x.cd.map(|c| g.db.get(c));
         if let Some(s) = &self.ext {
             return s.hits(g, m);
         }
@@ -596,7 +594,7 @@ impl WipeRule {
                 mode_hit(g, &self.modes, m)
                     && !(self.kind == "austere2" && crate::impls::marchesa::monument_shields(g, m))
             }
-            "vandal" => q != self.caster && cd.is_some_and(|d| d.types.has(Types::ARTIFACT)),
+            "vandal" => q != self.caster && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT),
             "rift" => q != self.caster,
             "rebuke" => Some(q) == self.victim,
             k => {
@@ -627,8 +625,8 @@ fn taken(g: &Game, caster: PlayerId, only: Option<&crate::dsl::model::Filter>, k
 
 /// Farewell's and Austere Command's modes: does the wipe hit m?
 fn mode_hit(g: &Game, modes: &[Sym], m: PermId) -> bool {
-    let cd = g.perm(m).cd.map(|c| g.db.get(c));
-    let ty = |t: Types| cd.map_or(t == Types::CREATURE, |d| d.types.has(t));
+    let types = crate::engine::values::ptypes(g, m);
+    let ty = |t: Types| types.has(t);
     let cre = g.is_creature(m);
     (modes.contains(&"art") && ty(Types::ARTIFACT))
         || (modes.contains(&"ench") && ty(Types::ENCHANTMENT))
@@ -704,7 +702,7 @@ pub fn wipe_eval_of(g: &Game, p: PlayerId, kind: &str, card: Option<CardId>) -> 
         let ol = g
             .opps(p)
             .flat_map(|q| g.player(q).perms.iter().copied())
-            .filter(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+            .filter(|&m| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
             .map(|m| pval(g, m))
             .sum::<f64>()
             + g.opps(p).map(|q| counter_token_value(g, q)).sum::<f64>();

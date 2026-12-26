@@ -1012,27 +1012,7 @@ pub(crate) fn stuff_list(g: &Game, v: &[Stuff]) -> String {
 fn stuff_is(g: &Game, s: Stuff, t: Types) -> bool {
     match s {
         Stuff::Token(_) => t == Types::ARTIFACT,
-        Stuff::Perm(m) => {
-            let x = g.perm(m);
-            (t == Types::CREATURE && g.is_creature(m))
-                || match x.cd {
-                    Some(c) => g.db.get(c).types.has(t),
-                    None => {
-                        let word = if t == Types::ARTIFACT {
-                            "artifact"
-                        } else if t == Types::ENCHANTMENT {
-                            "enchantment"
-                        } else if t == Types::PLANESWALKER {
-                            "planeswalker"
-                        } else if t == Types::LAND {
-                            "land"
-                        } else {
-                            "creature"
-                        };
-                        x.ttypes.contains(&word)
-                    }
-                }
-        }
+        Stuff::Perm(m) => crate::engine::values::ptypes(g, m).has(t),
     }
 }
 

@@ -35,7 +35,7 @@
 //! Combos: Krenko + an untapper that pays with colourless (Umbral Mantle, Staff of Domination) + Ashnod's Altar or
 //! Mana Echoes (unbounded Goblins and mana; it wins through a payoff or hasty Goblins before combat).
 
-use crate::cards::{CardDb, Colors, Types};
+use crate::cards::{CardDb, Colors};
 use crate::engine::combat::has_haste;
 use crate::engine::control::{Duration, gain_control};
 use crate::engine::life::lose_life;
@@ -450,7 +450,7 @@ pub fn sting_first_strike(g: &Game, m: PermId, other: PermId) -> bool {
 
 // ------------------------------------------------------------------ Treasure Nabber
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::is_artifact_perm(g, m)
 }
 
 /// an opponent tapped an artifact for mana: take it until the end of your next turn (it stays tapped)

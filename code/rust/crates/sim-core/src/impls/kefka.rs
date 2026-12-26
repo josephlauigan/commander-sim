@@ -776,7 +776,7 @@ fn splatter(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             if etgh(g, m) <= 4 {
                 apply_removal_each(g, Some(p), m, "dmg4", Some(c))?;
             }
-        } else if g.perm(m).cd.is_some_and(|cd| g.db.get(cd).types.has(Types::PLANESWALKER)) {
+        } else if crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER) {
             let l = g.perm(m).loyalty.unwrap_or(0) - 4;
             g.perm_mut(m).loyalty = Some(l.max(0));
             if l <= 0 {
@@ -1195,7 +1195,7 @@ fn voidborn_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     let o = g.perm(src).owner;
     let x = g.perm(m);
     let mine = x.owner == o;
-    let is_art = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT));
+    let is_art = crate::engine::values::ptypes(g, m).has(Types::ARTIFACT);
     if mine && (g.is_creature(m) || is_art) {
         voidborn_drain(g, src)?;
     }

@@ -814,9 +814,8 @@ fn palisade(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 
 // ------------------------------------------------------------------ Dismantling Wave: cycling
 fn art_or_ench(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    crate::impls::t5::is_artifact(g, m)
-        || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT) || g.db.get(c).types.has(Types::ENCHANTMENT))
+    let t = crate::engine::values::ptypes(g, m);
+    t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
 }
 
 /// cycling {6}{W}{W}: when you cycle it, destroy all artifacts and enchantments. The AI cycles it when that takes more

@@ -79,8 +79,7 @@ fn creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || x.ttypes.contains(&"artifact")
+    crate::engine::values::is_artifact_perm(g, m)
 }
 
 fn is_equipment(g: &Game, m: PermId) -> bool {

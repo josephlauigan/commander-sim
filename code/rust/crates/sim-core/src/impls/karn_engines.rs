@@ -739,7 +739,11 @@ fn map_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 // ================================================================== Inventors' Fair
 pub(crate) fn artifact_total(g: &Game, p: PlayerId) -> i32 {
     artifacts(g, p)
-        + g.player(p).lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT)).count() as i32
+        + g.player(p)
+            .lands
+            .iter()
+            .filter(|&&l| !g.player(p).perms.contains(&l) && crate::engine::values::ptypes(g, l).has(Types::ARTIFACT))
+            .count() as i32
 }
 
 /// At the beginning of your upkeep, if you control three or more artifacts, you gain 1 life.

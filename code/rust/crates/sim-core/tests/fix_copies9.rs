@@ -857,3 +857,32 @@ fn an_older_auras_protection_goes_with_the_abilities() {
         assert_eq!(values::protected_from(&g, angel, red), !ward_first, "ward first: {ward_first}");
     }
 }
+
+// ---- N3: the cards that count or pick a type read the one reader
+
+/// P0's artifact token (a Thopter: no card, its maker's words say artifact)
+fn thopter(g: &mut Game) -> PermId {
+    let mut spec = zones::Tokens::new(1, 1);
+    spec.types = vec![intern("artifact")];
+    zones::make_tokens(g, P0, spec).unwrap()[0]
+}
+
+#[test]
+fn an_artifact_token_is_an_artifact_to_what_counts_artifacts() {
+    let mut g = game();
+    for p in &mut g.players {
+        p.lands.clear();
+    }
+    let angel = perm(&mut g, P0, "Serra Angel");
+    let a = perm(&mut g, P0, "All That Glitters");
+    g.perm_mut(a).attached = Some(angel);
+    if !g.auras.contains(&a) {
+        g.auras.push(a);
+    }
+    let before = chars::power(&g, angel);
+    lands(&mut g, P0, "Spire of Industry", 1, false);
+    assert!(!mana::can_pay(&g, P0, 0, "B", false));
+    thopter(&mut g);
+    assert_eq!(chars::power(&g, angel), before + 1, "All That Glitters");
+    assert!(mana::can_pay(&g, P0, 0, "B", false), "Spire of Industry");
+}

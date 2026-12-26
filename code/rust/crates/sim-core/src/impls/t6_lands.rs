@@ -496,7 +496,7 @@ fn artifacts(g: &Game, p: PlayerId) -> u32 {
         .iter()
         .filter(|&&m| {
             let x = g.perm(m);
-            let card_art = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT));
+            let card_art = crate::engine::values::ptypes(g, m).has(Types::ARTIFACT);
             let token_art =
                 x.token && x.ttypes.iter().any(|t| ["treasure", "clue", "food", "blood", "artifact"].contains(&&**t));
             x.on_bf && (card_art || token_art)
@@ -574,7 +574,7 @@ fn mount_artifact(g: &Game, p: PlayerId) -> Option<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT) && g.db.get(c).tag(Tag::Leg))
+            x.on_bf && crate::cardcode::is_legendary(g, m) && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
         })
         .collect();
     min_by(&cs, |m| pval(g, m))

@@ -265,9 +265,8 @@ fn canopy_ok(g: &Game, m: PermId, artifacts: bool) -> bool {
         return false;
     }
     let flier = g.is_creature(m) && (x.fly || crate::dsl::has_kw(g, m, "flying"));
-    let Some(c) = x.cd else { return flier };
-    let d = g.db.get(c);
-    flier || d.types.has(crate::cards::Types::ENCHANTMENT) || (artifacts && d.types.has(crate::cards::Types::ARTIFACT))
+    let t = crate::engine::values::ptypes(g, m);
+    flier || t.has(crate::cards::Types::ENCHANTMENT) || (artifacts && t.has(crate::cards::Types::ARTIFACT))
 }
 
 /// the permanent a Canopy destroys: the chosen target if it is still legal, else the best of theirs
