@@ -839,12 +839,60 @@ pub fn bolt_something(g: &mut Game, p: PlayerId, dmg: i32) -> Res {
     }
 }
 
+/// the AI's targets as it casts Crackle with Power (`impls::slotted`): up to X of the opponents (a lethal one first)
+/// and of their creatures worth killing with 5X
+pub(crate) fn crackle_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let x = ctx.x.max(0);
+    let dmg = 5 * x;
+    let mut cands: Vec<(f64, crate::impls::slotted::Pick)> = vec![];
+    for q in g.opps(p).collect::<Vec<_>>() {
+        let life = g.player(q).life;
+        let v = if life <= dmg { 100.0 + (60 - life) as f64 } else { 0.4 * dmg as f64 };
+        cands.push((v, (None, Some(q))));
+    }
+    for q in g.opps(p).collect::<Vec<_>>() {
+        for &m in &g.player(q).perms {
+            if g.is_creature(m) && !g.perm(m).phased && etgh(g, m) <= dmg && pval(g, m) >= 3.0 && !untargetable(g, m) {
+                cands.push((1.5 * pval(g, m), (Some(m), None)));
+            }
+        }
+    }
+    cands.sort_by(|a, b| b.0.total_cmp(&a.0)); // stable, highest first
+    (vec![], cands.into_iter().take(x as usize).map(|x| x.1).collect())
+}
+
+/// Crackle with Power as it resolves: 5X damage to each of its targets
+fn crackle_damage(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res {
+    let dmg = 5 * ctx.x.max(0);
+    for &(m, q) in &ctx.slots {
+        let q = q.filter(|&q| g.player(q).alive);
+        let m = m.filter(|&m| g.perm(m).on_bf);
+        if crate::human::is_human(g, p) {
+            let t = m.map(crate::human::Target::Perm).or(q.map(crate::human::Target::Player));
+            if let Some(t) = t {
+                crate::human::choices::apply_damage(g, p, t, dmg, "Crackle with Power", "burn")?;
+            }
+        } else if let Some(q) = q {
+            lose_life(g, q, dmg, Some(p), "burn", None)?;
+        } else if let Some(m) = m {
+            apply_removal(g, Some(p), m, &format!("dmg{dmg}"), Some(c))?;
+        }
+    }
+    check_state(g)
+}
+
 /// how much a spell matters: (to everyone, to particular players). Python's `spell_imp`.
 pub fn spell_imp(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<(PlayerId, f64)>) {
     let d = g.db.get(c);
     let t = &d.tags;
     if let Some(tg) = ctx.target
         && crate::impls::common::cast_target_spec(g, c).is_none()
+        && (!crate::impls::slotted::has(g, c) || crate::impls::slotted::aimed_at(g, p, c, ctx))
     {
         // every permanent it is aimed at, each once, summed by its controller
         let mut aff = vec![(g.perm(tg).owner, pval(g, tg))];
@@ -1292,6 +1340,18 @@ fn announce(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
         crate::impls::t3_aurelia::WEAR_TEAR => crate::impls::t3_aurelia::fuse_second(g, p, c, ctx)?,
         _ => {}
     }
+    // card code's spells with several targets or modes (`impls::slotted`)
+    if ctx.counter.is_none() && crate::impls::slotted::announce(g, p, c, ctx)? {
+        return Ok(());
+    }
+    // a spell that returns a card from its caster's graveyard: that card is its target
+    if !ctx.announced
+        && ctx.cards.is_empty()
+        && let Some(cs) = crate::dsl::regrow_cands(g, p, c)
+        && !cs.is_empty()
+    {
+        ctx.cards = vec![crate::dsl::regrow_choice(g, p, c, &cs)?];
+    }
     // the two commands card code carries out: the AI's modes and targets (a person's are chosen in `human::modes`)
     if ctx.modes.is_none() && ctx.counter.is_none() && !crate::human::is_human(g, p) {
         crate::impls::t6_redirects::ai_command(g, p, c, ctx);
@@ -1415,6 +1475,15 @@ fn fizzles(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx, typed: bool) -> bool {
 
 /// a spell with several targets all of which are illegal by now does nothing (CR 608.2b)
 fn all_lost(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
+    if crate::impls::slotted::has(g, c) {
+        return crate::impls::slotted::all_lost(g, p, c, ctx);
+    }
+    // its target was a card in its caster's graveyard, gone by now
+    if let Some(&t) = ctx.cards.first()
+        && let Some(cs) = crate::dsl::regrow_cands(g, p, c)
+    {
+        return !cs.contains(&t);
+    }
     if ctx.slots.is_empty() || ctx.counter.is_some() {
         return false;
     }
@@ -1573,6 +1642,9 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     } else {
         ctx
     };
+    // card code's spells with several targets or modes: the illegal targets are left out (CR 608.2b)
+    let slotted_ctx = crate::impls::slotted::resolving(g, p, c, ctx)?;
+    let ctx = slotted_ctx.as_ref().unwrap_or(ctx);
     // a person's Teferi's Protection (practice mode): the engine's effect (the AI casts it through its own code);
     // "Exile Teferi's Protection"
     // (one taken from its caster, "copy", protects whoever took it and moves no card: its caster's code exiled it)
@@ -1589,8 +1661,9 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     // a person's Mystic Confluence cast with no counter mode (practice mode): the modes they chose
     if &*g.db.get(c).name == crate::human::confluence::NAME
         && crate::human::is_human(g, p)
-        && let Some((_, bounce, draws)) = g.confluence.take()
+        && let Some((_, _, draws)) = g.confluence.take()
     {
+        let bounce: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
         crate::human::confluence::resolve_rest(g, p, &bounce, draws)?;
         to_gy_or_exile(g, p, c, ctx, zone, false);
         return Ok(());
@@ -1866,41 +1939,8 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     if t.has(Tag::Lh) && !t.has(Tag::Lr) {
         land_to_hand(g, p)?;
     }
-    if t.has(Tag::Crackle) && !(crate::human::is_human(g, p) && crate::human::cards::crackle(g, p, c, &ctx)?) {
-        // X = (mana spent - 2)/3; 5X to each of up to X targets
-        let x = ctx.x.max(1);
-        let dmg = 5 * x;
-        let eff = dmg;
-        enum Tgt {
-            Face(PlayerId),
-            Perm(PermId),
-        }
-        let mut cands: Vec<(f64, Tgt)> = vec![];
-        for q in g.opps(p).collect::<Vec<_>>() {
-            let life = g.player(q).life;
-            let v = if life <= eff { 100.0 + (60 - life) as f64 } else { 0.4 * dmg as f64 };
-            cands.push((v, Tgt::Face(q)));
-        }
-        for q in g.opps(p).collect::<Vec<_>>() {
-            for &m in &g.player(q).perms {
-                if g.is_creature(m)
-                    && !g.perm(m).phased
-                    && etgh(g, m) <= eff
-                    && pval(g, m) >= 3.0
-                    && !untargetable(g, m)
-                {
-                    cands.push((1.5 * pval(g, m), Tgt::Perm(m)));
-                }
-            }
-        }
-        cands.sort_by(|a, b| b.0.total_cmp(&a.0)); // stable, highest first
-        for (_, tgt) in cands.into_iter().take(x as usize) {
-            match tgt {
-                Tgt::Face(q) => lose_life(g, q, dmg, Some(p), "burn", None)?,
-                Tgt::Perm(m) if g.perm(m).on_bf => apply_removal(g, Some(p), m, &format!("dmg{dmg}"), Some(c))?,
-                _ => {}
-            }
-        }
+    if t.has(Tag::Crackle) {
+        crackle_damage(g, p, c, ctx)?;
     }
     if t.has(Tag::Drawcre) {
         // Shamanic Revelation
@@ -2004,6 +2044,10 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
     // the two commands' copy keeps the modes and targets it was made with (new targets are optional, CR 707.10c)
     use crate::impls::t6_redirects::{CONFLUENCE, KOZILEK};
     if ctx.modes.is_some() && matches!(&*g.db.get(c).name, KOZILEK | CONFLUENCE) {
+        return ctx;
+    }
+    // card code's spells with several targets or modes: the same modes, new targets where it has them (CR 707.10c)
+    if crate::impls::slotted::copy_ai(g, p, c, &mut ctx) {
         return ctx;
     }
     let (old, old_face) = (ctx.target, ctx.face);

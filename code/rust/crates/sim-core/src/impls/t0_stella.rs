@@ -626,11 +626,22 @@ fn baral_pick(g: &Game, p: PlayerId, except: CardId) -> Option<CardId> {
         })
 }
 
+/// the AI's targets as it casts Baral's Expertise: the best opposing artifacts and creatures worth returning
+pub(crate) fn baral_picks(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let tg = baral_targets(g, p, c).into_iter().filter(|&m| pval(g, m) >= 2.0);
+    (vec![], tg.map(|m| (Some(m), None)).collect())
+}
+
 /// Return up to three target artifacts and/or creatures to their owners' hands. You may cast a spell with mana value
 /// 4 or less from your hand without paying its mana cost.
-fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    for m in baral_targets(g, p, c) {
-        if g.perm(m).on_bf && pval(g, m) >= 2.0 {
+fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    for m in ctx.slots.iter().filter_map(|x| x.0).collect::<Vec<_>>() {
+        if g.perm(m).on_bf {
             bounce(g, m)?;
         }
     }
@@ -692,10 +703,23 @@ fn swine_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
+/// the AI's targets as it casts Curse of the Swine: the best X opposing creatures
+pub(crate) fn swine_picks(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let tg = swine_targets(g, p, c).into_iter().take(ctx.x.max(0) as usize);
+    (vec![], tg.map(|m| (Some(m), None)).collect())
+}
+
 /// Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar.
 fn swine_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let tg = swine_targets(g, p, c);
-    for m in tg.into_iter().take(ctx.x.max(0) as usize) {
+    for m in ctx.slots.iter().filter_map(|x| x.0).collect::<Vec<_>>() {
+        if !g.perm(m).on_bf {
+            continue;
+        }
         let q = g.perm(m).owner;
         apply_removal(g, Some(p), m, "exile", Some(c))?;
         if !g.perm(m).on_bf {

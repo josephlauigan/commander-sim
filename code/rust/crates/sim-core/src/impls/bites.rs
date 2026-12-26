@@ -125,6 +125,8 @@ fn bandit_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 }
 
 // ------------------------------------------------------------------ bite and fight
+type Pick2 = crate::impls::slotted::Pick;
+
 #[derive(Clone, Copy)]
 struct Pick {
     src: PermId,
@@ -220,31 +222,38 @@ fn deal(
     Ok(())
 }
 
-/// Bite Down, Hard-Hitting Question, Compel Brutality, Diplomatic Relations, Burrog Barrage, Knockout Maneuver and
-/// Chelonian Tackle as they resolve: the spell's own effect on the biter, then the damage
-fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let name = name_of(g, c).to_string();
-    let walker_src = ctx.mode == Some("walker");
-    let (bonus, fight, walkers) = match name.as_str() {
-        "Diplomatic Relations" => (1, false, false),
-        "Burrog Barrage" => (i32::from(is_casts(g, p) >= 2), false, false),
-        "Knockout Maneuver" => (1, false, false),
-        "Chelonian Tackle" => (0, true, false),
-        "Compel Brutality" => (0, false, true),
-        _ => (0, false, true), // Bite Down, Hard-Hitting Question
-    };
-    // a person chooses both targets; the AI (or a spell cast without them) picks now
-    let (mut src, mut tgt) = (ctx.host, ctx.target);
-    if src.is_none_or(|s| !live(g, s) || owner(g, s) != p) || (tgt.is_none() && name != "Burrog Barrage" && !fight) {
-        if let Some(b) = pick(g, p, c, bonus, fight, walkers, walker_src) {
-            (src, tgt) = (Some(b.src), Some(b.tgt));
-        } else if src.is_none() {
-            src =
-                max_by(&g.player(p).perms.iter().copied().filter(|&m| live_creature(g, m)).collect::<Vec<_>>(), |m| {
-                    epow(g, m) as f64
-                });
+/// The AI's targets as it casts a bite or a fight: the biter and the victim (`impls::slotted`). A caller that aimed
+/// it (`bite_plan`) named both; else the best pair, and the most powerful biter with no victim worth it
+pub(crate) fn picks(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (Vec<usize>, Vec<Pick2>) {
+    let (mut src, mut tgt, mut walker_src) = (ctx.host, ctx.target, ctx.mode == Some("walker"));
+    if src.is_none() {
+        let (bonus, fight, walkers) = bite_kind(g, p, c).unwrap_or((0, false, false));
+        let mut found = pick(g, p, c, bonus, fight, walkers, false);
+        if found.is_none() && name_of(g, c) == "Compel Brutality" {
+            found = pick(g, p, c, 0, false, true, true);
+            walker_src = found.is_some();
+        }
+        match found {
+            Some(b) => (src, tgt) = (Some(b.src), Some(b.tgt)),
+            None => {
+                let mine = g.player(p).perms.iter().copied().filter(|&m| live_creature(g, m)).collect::<Vec<_>>();
+                src = max_by(&mine, |m| epow(g, m) as f64);
+            }
         }
     }
+    let modes = if name_of(g, c) == "Compel Brutality" { vec![usize::from(walker_src)] } else { vec![] };
+    (modes, vec![(src, None), (tgt, None)])
+}
+
+/// Bite Down, Hard-Hitting Question, Compel Brutality, Diplomatic Relations, Burrog Barrage, Knockout Maneuver and
+/// Chelonian Tackle as they resolve: the spell's own effect on the biter, then the damage. The two targets are those of
+/// the cast (`impls::slotted`): with no legal biter nothing happens, with no legal victim only the biter's part
+fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let name = name_of(g, c).to_string();
+    let walker_src = ctx.modes.as_deref() == Some(&[1]);
+    let fight = name == "Chelonian Tackle";
+    let slot = |i: usize| ctx.slots.get(i).and_then(|x| x.0);
+    let (src, tgt) = (slot(0), slot(1));
     let Some(s) = src.filter(|&s| live(g, s) && owner(g, s) == p) else { return Ok("gy") };
     // the spell's effect on the creature
     match name.as_str() {
@@ -407,6 +416,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         "Diplomatic Relations",
         "Knockout Maneuver",
         "Chelonian Tackle",
+        "Burrog Barrage",
     ] {
         let c = r.card(db, name)?;
         c.resolve = Some(bite_resolve);

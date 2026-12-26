@@ -2323,12 +2323,11 @@ fn cratermaker_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
 /// Full: modes: -1/-1 to all creatures (against tokens), destroy an enchantment, or regenerate your creatures in
 /// response to a destroy wipe
 fn golgari_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    match ctx.mode {
-        Some("regen") => {
+    match ctx.modes.as_deref() {
+        Some(&[2]) => {
             g.player_mut(p).regen_turn = Some(g.turn_stamp());
-            return Ok("gy");
         }
-        Some("shrink") => {
+        Some(&[0]) => {
             for q in 0..g.players.len() {
                 for m in g.players[q].perms.clone() {
                     if g.is_creature(m) {
@@ -2339,14 +2338,31 @@ fn golgari_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
                     }
                 }
             }
-            return Ok("gy");
         }
-        _ => {}
-    }
-    if let Some(t) = best_opp_nonland(g, p, |g, m| of_type(g, m, Types::ENCHANTMENT)) {
-        apply_removal(g, Some(p), t, "destroy", Some(c))?;
+        _ => {
+            if let Some(t) = ctx.slots.iter().find_map(|x| x.0).filter(|&t| g.perm(t).on_bf) {
+                apply_removal(g, Some(p), t, "destroy", Some(c))?;
+            }
+        }
     }
     Ok("gy")
+}
+
+/// the AI's mode as it casts Golgari Charm (`cast_mode` names it: `Ctx::mode`), and the enchantment it destroys
+pub(crate) fn golgari_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    match ctx.mode {
+        Some("shrink") => (vec![0], vec![]),
+        Some("regen") => (vec![2], vec![]),
+        _ => {
+            let t = best_opp_nonland(g, p, |g, m| of_type(g, m, Types::ENCHANTMENT));
+            (vec![1], vec![(t, None)])
+        }
+    }
 }
 
 fn golgari_opts(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {

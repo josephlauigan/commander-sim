@@ -132,6 +132,8 @@ fn new_grave_targets(g: &Game, q: PlayerId, it: &StackItem, card: CardId) -> Vec
     let cands = if it.ctx.rean_target.is_some() {
         let kind = g.db.get(card).tags.str(Tag::Rean).unwrap_or("animate");
         choices::rean_candidates(g, caster, kind)
+    } else if let Some(cs) = crate::dsl::regrow_cands(g, caster, card) {
+        cs.into_iter().map(|x| (x, caster)).collect()
     } else if let Some((_, max_cmc, pw)) = super::specs::gy_spec(&cname(g, card)) {
         super::specs::gy_cands(g, caster, max_cmc, pw).into_iter().map(|x| (x, caster)).collect()
     } else {
@@ -144,6 +146,12 @@ fn new_grave_targets(g: &Game, q: PlayerId, it: &StackItem, card: CardId) -> Vec
         .filter(|x| !now.contains(&Old::Grave(x.0)))
         .map(|(x, p)| (format!("{} in {} graveyard", cname(g, x), whose(p)), New::Grave(x, p)))
         .collect()
+}
+
+/// has the spell `id` several targets (any of which may be changed alone), and can one of them be changed at all
+pub(super) fn many_targets(g: &Game, q: PlayerId, id: u32) -> Option<bool> {
+    let olds = item(g, id).map_or_else(Vec::new, |it| targets_of(g, it));
+    (olds.len() > 1).then(|| olds.iter().any(|&o| !new_targets_for(g, q, id, None, o).is_empty()))
 }
 
 /// the other targets the spell's controller could have given it, described for q. `misdirection`: the Misdirection being
@@ -186,6 +194,16 @@ fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>,
         Old::Player(p) => Target::Player(p),
         _ => return new_grave_targets(g, q, it, card),
     };
+    // card code's spells with several targets or modes: what the slot that holds `old` says, as at announcement
+    if crate::impls::slotted::has(g, card) {
+        let held = |&(m, p): &(Option<PermId>, Option<PlayerId>)| match old {
+            Target::Perm(x) => m == Some(x),
+            Target::Player(x) => p == Some(x),
+        };
+        let Some(i) = it.ctx.slots.iter().position(held) else { return vec![] };
+        let tg = crate::impls::slotted::may_take(g, caster, card, &it.ctx, i).into_iter();
+        return tg.filter(|&t| t != old).map(|t| (legal::describe_target(g, q, t), New::Target(t))).collect();
+    }
     let mut all = legal::spell_targets(g, caster, card).unwrap_or_default();
     if let Some(spec) = crate::impls::common::cast_target_spec(g, card) {
         all = g
@@ -381,6 +399,7 @@ pub(super) fn choose_new_targets(g: &mut Game, q: PlayerId, id: u32, what: &str,
         let k = choices::choose_one(g, q, "target", &prompt, &labels)?;
         if k > 0 {
             retarget_from(g, id, old, news[k - 1].1);
+            crate::glog!(g, "    {spell} now targets {}", news[k - 1].0);
         }
     }
     if let Some((holder, c, mut ctx)) = card.filter(|_| own_gy) {

@@ -888,18 +888,69 @@ fn smash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+/// the AI's targets as it casts Shatterskull Smashing: the best one or two its damage kills (`impls::slotted`)
+pub(crate) fn smash_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let tg = smash_targets(g, p, smash_damage(ctx.x.max(0)));
+    (vec![], tg.into_iter().map(|t| (Some(t.0), None)).collect())
+}
+
+/// "X damage divided as you choose among up to two targets", chosen as it is cast (CR 601.2d): each gets at least 1.
+/// The AI gives the second what kills it and the first the rest
+pub(crate) fn divide(g: &Game, ctx: &mut Ctx) {
     let dmg = smash_damage(ctx.x.max(0));
-    let tg = smash_targets(g, p, dmg);
-    crate::glog!(g, "    Shatterskull Smashing (X = {}, {dmg} damage)", ctx.x);
-    for (m, need, _) in tg {
-        if !g.perm(m).on_bf {
+    let targets: Vec<usize> = (0..ctx.slots.len()).filter(|&i| ctx.slots[i].0.is_some()).collect();
+    ctx.division = vec![0; ctx.slots.len()];
+    match targets[..] {
+        [a, b] if dmg >= 2 => {
+            let need = ctx.slots[b].0.and_then(|m| smash_need(g, m)).unwrap_or(dmg / 2).clamp(1, dmg - 1);
+            (ctx.division[a], ctx.division[b]) = (dmg - need, need);
+        }
+        [a, ..] => ctx.division[a] = dmg,
+        [] => {}
+    }
+}
+
+/// ... a person's division
+pub(crate) fn ask_division(g: &Game, p: PlayerId, ctx: &mut Ctx) -> Res {
+    divide(g, ctx);
+    let dmg = smash_damage(ctx.x.max(0));
+    let targets: Vec<usize> = (0..ctx.slots.len()).filter(|&i| ctx.division[i] > 0).collect();
+    if let [a, b] = targets[..] {
+        let m = ctx.slots[a].0.unwrap();
+        let labels: Vec<String> = (1..dmg).map(|n| format!("{n} (the other takes {})", dmg - n)).collect();
+        let what = crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m));
+        let prompt = format!("Shatterskull Smashing: how much of {dmg} damage to {what}?");
+        let n = 1 + crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)? as i32;
+        (ctx.division[a], ctx.division[b]) = (n, dmg - n);
+    }
+    Ok(())
+}
+
+fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    crate::glog!(g, "    Shatterskull Smashing (X = {}, {} damage)", ctx.x, smash_damage(ctx.x.max(0)));
+    for (pick, n) in ctx.slots.clone().into_iter().zip(ctx.division.clone()) {
+        let Some(m) = pick.0.filter(|&m| g.perm(m).on_bf) else { continue };
+        if n <= 0 {
             continue;
         }
-        if g.is_creature(m) {
-            apply_removal(g, Some(p), m, &format!("dmg{need}"), None)?;
+        if crate::human::is_human(g, p) {
+            crate::human::choices::apply_damage(
+                g,
+                p,
+                crate::human::Target::Perm(m),
+                n,
+                "Shatterskull Smashing",
+                "burn",
+            )?;
+        } else if g.is_creature(m) {
+            apply_removal(g, Some(p), m, &format!("dmg{n}"), None)?;
         } else {
-            let l = g.perm(m).loyalty.unwrap_or(0) - need;
+            let l = g.perm(m).loyalty.unwrap_or(0) - n;
             g.perm_mut(m).loyalty = Some(l.max(0));
             if l <= 0 {
                 die(g, m, "sba")?;

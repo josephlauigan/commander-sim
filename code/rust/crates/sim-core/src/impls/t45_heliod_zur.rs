@@ -255,15 +255,30 @@ fn intervention_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-fn intervention_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+/// the AI's mode and targets as it casts Heliod's Intervention (`intervention_go` names the mode: `Ctx::rem_kind`)
+pub(crate) fn intervention_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
     if ctx.rem_kind == Some("destroy") {
-        for m in intervention_targets(g, p).into_iter().take(ctx.x.max(0) as usize) {
+        let ts = intervention_targets(g, p).into_iter().take(ctx.x.max(0) as usize);
+        (vec![0], ts.map(|m| (Some(m), None)).collect())
+    } else {
+        (vec![1], vec![(None, Some(p))])
+    }
+}
+
+fn intervention_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if ctx.modes.as_deref() == Some(&[0]) {
+        for m in ctx.slots.iter().filter_map(|x| x.0).collect::<Vec<_>>() {
             if live(g, m) {
                 apply_removal(g, Some(p), m, "destroy", Some(c))?;
             }
         }
-    } else {
-        gain(g, p, 2 * ctx.x.max(0))?;
+    } else if let Some(q) = ctx.slots.iter().find_map(|x| x.1) {
+        gain(g, q, 2 * ctx.x.max(0))?;
     }
     Ok(intern("gy"))
 }

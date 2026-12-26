@@ -928,6 +928,10 @@ pub fn alania(g: &Game, p: PlayerId, c: CardId, opps: &[PlayerId]) -> Res<Option
 /// new targets for it. Returns the copy's ctx.
 pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
     let mut ctx = ctx.clone();
+    // card code's spells with several targets or modes
+    if crate::impls::slotted::copy_person(g, p, c, &mut ctx)? {
+        return Ok(ctx);
+    }
     // several targets: each may be changed on its own, to what its own words allow (CR 707.10c)
     if ctx.slots.len() > 1 {
         let slots = crate::dsl::spell_slots(g, c, ctx.modes.as_deref());

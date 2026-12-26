@@ -87,6 +87,7 @@ pub mod self_mill; // --- marchesa (2026-12-02): Liliana the Repentant, Unmarked
 pub mod sephfs;
 pub mod sephfs_cards;
 pub mod sheoldred;
+pub mod slotted;
 pub mod smaug;
 pub mod snapcaster; // --- Snapcaster Mage: flashback until end of turn (Arzakon deck)
 pub mod sorin; // --- Sorin, Vengeful Bloodlord: lifelink on your turn, +2 and -X (Yoshimaru/Tymna deck)
@@ -209,6 +210,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     blue_cards::register(&mut r, db)?;
     cloud::register(&mut r, db)?;
     sweepers::register(&mut r, db)?;
+    slotted::register(&mut r, db)?;
     bulk_blue::register(&mut r, db)?;
     bulk_white::register(&mut r, db)?;
     t0_zurgo::register(&mut r, db)?;

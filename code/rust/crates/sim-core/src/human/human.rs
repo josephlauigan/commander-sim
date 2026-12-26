@@ -1848,6 +1848,25 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         ctx.target = Some(pick!(choices::aura_cast_target(g, p, c, spec, true)?));
     }
+    // card code's spells with several targets or modes: chosen before anything is paid (those whose number depends on
+    // X or the kicks: after it, `cast::announce`)
+    let slotted = crate::impls::slotted::has(g, c) && cname != super::confluence::NAME;
+    if slotted {
+        if let Some(why) = crate::impls::slotted::cant_cast(g, p, c) {
+            return Ok(Some(why));
+        }
+        if !crate::impls::slotted::ask_modes(g, p, c, &mut ctx, true)? {
+            return Ok(None);
+        }
+        // (the others are asked by `specs` below, or with X)
+        let asked = specs::spec(&d.name).is_some() || d.tags.str(Tag::Wipe) == Some("rebuke");
+        if !asked
+            && !crate::impls::slotted::needs_x(g, c)
+            && !crate::impls::slotted::ask_targets(g, p, c, &mut ctx, true)?
+        {
+            return Ok(None);
+        }
+    }
     // a modal spell of the ability language: its modes, then their targets, are asked as it is cast (`cast::announce`)
     let modes = crate::dsl::open_modes(g, p, c);
     let slot = crate::dsl::spell_slot(g, c, None).filter(|_| !d.tags.has(Tag::Rem));
@@ -1865,7 +1884,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             (ctx.target, ctx.face) = t;
             ctx.announced = true;
         }
-    } else if let Some(tgts) = legal::spell_targets(g, p, c) {
+    } else if let Some(tgts) = legal::spell_targets(g, p, c).filter(|_| !slotted) {
         // targets are chosen before the spell is paid for
         if tgts.is_empty() {
             return Ok(Some(format!("{cname} has no legal target right now.")));
@@ -2109,12 +2128,16 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let miracle0 = crate::impls::partials::miracle_free(g, p, c);
     // (107.3b: cast without paying the mana cost, for Citadel's life or with no price that X changes, X = 0)
     let no_x = miracle0 || free || cit || (gy_x.is_none() && d.xcount > 0 && engine::mana::x_free(g, p, c));
-    if !no_x && (tagged_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x)) {
+    // Shatterskull Smashing is {X}{R}{R}: the card data has no {X} for it
+    let smash_x = d.name.starts_with("Shatterskull Smashing");
+    if !no_x && (tagged_x || smash_x || (d.xcount > 0 && !d.tags.has(Tag::Crackle) && !spec_x)) {
         // X: up to what's left in the pool. Every {X} in the cost costs X ({X}{X}: 2X each). Before 2026-11-07 only
         // the three tags asked, so Torment of Hailfire, Hangarback Walker and Mockingbird were cast with X = 0 in
         // practice mode. (A spell cast without paying its mana cost has X = 0, rule 107.3b: `free` is not asked.)
         let per = d.xcount.max(1);
         let top = g.player(p).pool.total() / per;
+        // where X is the number of targets, no more than there are (CR 601.2c)
+        let top = crate::impls::slotted::x_cap(g, p, c, &ctx).map_or(top, |n| top.min(n));
         let x = if let Some(x) = gy_x {
             x // (a graveyard permission's X was chosen and paid with the rest of the price, above)
         } else if top > 0 {

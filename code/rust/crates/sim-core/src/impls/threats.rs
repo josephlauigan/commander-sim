@@ -395,63 +395,54 @@ fn comet_targets(g: &Game, p: PlayerId, x: i32, n: usize) -> Vec<(Tgt, f64, bool
     all
 }
 
+/// the AI's targets as it casts Comet Storm: the best it has for each; with none worth hitting an opponent still takes it
+pub(crate) fn comet_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let mut tg = comet_targets(g, p, ctx.x.max(0), 1 + ctx.kicks as usize);
+    if tg.is_empty()
+        && let Some(q) = g.opps(p).find(|&q| g.player(q).alive)
+    {
+        tg.push((Tgt::Face(q), 0.0, false));
+    }
+    let picks = tg.into_iter().map(|t| match t.0 {
+        Tgt::Face(q) => (None, Some(q)),
+        Tgt::Perm(m) => (Some(m), None),
+    });
+    (vec![], picks.collect())
+}
+
 /// Multikicker {1}: choose any target, then another for each kick; X damage to each of them
 fn comet_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x.max(0);
-    let n = 1 + ctx.kicks as usize;
     crate::glog!(g, "    Comet Storm (X = {x}, {} kick(s))", ctx.kicks);
-    if crate::human::is_human(g, p) {
-        // the targets the person chose as they cast it
-        let ts: Vec<crate::human::Target> = ctx
-            .perms
-            .iter()
-            .map(|&m| crate::human::Target::Perm(m))
-            .chain(ctx.faces.iter().map(|&q| crate::human::Target::Player(q)))
-            .collect();
-        for t in ts {
-            if g.over {
-                break;
-            }
-            let alive = match t {
-                crate::human::Target::Perm(m) => g.perm(m).on_bf,
-                crate::human::Target::Player(q) => g.player(q).alive,
-            };
-            if alive && x > 0 {
-                crate::human::choices::apply_damage(g, p, t, x, "Comet Storm", "burn")?;
-            }
-        }
-        crate::engine::life::check_state(g)?;
-        return Ok("gy");
-    }
-    // the AI picks its targets; with none worth hitting the first opponent still takes it
-    let mut tg = comet_targets(g, p, x, n);
-    if tg.is_empty() {
-        if let Some(q) = g.opps(p).find(|&q| g.player(q).alive) {
-            tg.push((Tgt::Face(q), 0.0, false));
-        }
-    }
-    for (t, _, _) in tg {
-        if g.over {
+    for &(m, q) in &ctx.slots.clone() {
+        if g.over || x == 0 {
             break;
         }
-        match t {
-            Tgt::Face(q) => {
-                if g.player(q).alive && x > 0 {
-                    crate::glog!(g, "      {} takes {x}", g.player(q).name);
-                    lose_life(g, q, x, Some(p), "burn", None)?;
-                }
+        let m = m.filter(|&m| g.perm(m).on_bf);
+        let q = q.filter(|&q| g.player(q).alive);
+        if crate::human::is_human(g, p) {
+            let t = m.map(crate::human::Target::Perm).or(q.map(crate::human::Target::Player));
+            if let Some(t) = t {
+                crate::human::choices::apply_damage(g, p, t, x, "Comet Storm", "burn")?;
             }
-            Tgt::Perm(m) if g.perm(m).on_bf && g.is_creature(m) => {
+        } else if let Some(q) = q {
+            crate::glog!(g, "      {} takes {x}", g.player(q).name);
+            lose_life(g, q, x, Some(p), "burn", None)?;
+        } else if let Some(m) = m {
+            if g.is_creature(m) {
                 apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
-            }
-            Tgt::Perm(m) if g.perm(m).on_bf => {
+            } else {
                 let l = g.perm(m).loyalty.unwrap_or(0) - x;
                 g.perm_mut(m).loyalty = Some(l.max(0));
                 if l <= 0 {
                     die(g, m, "sba")?;
                 }
             }
-            Tgt::Perm(_) => {}
         }
     }
     crate::engine::life::check_state(g)?;

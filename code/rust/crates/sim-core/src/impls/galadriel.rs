@@ -1418,28 +1418,21 @@ fn interlude_exile(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res<Vec<CardId>>
     Ok(back)
 }
 
-/// Eerie Interlude: exiles any of your creatures; they return at the beginning of the next end step (the AI saves its
-/// board from a wipe or a creature from removal). A person picks any of theirs (Python reads
-/// `ctx['targets']` first, which nothing sets).
-fn eerie(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let mine: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
-    let ms: Vec<PermId> = if human_of(g, p).is_some() {
-        let mut ms: Vec<PermId> = vec![];
-        loop {
-            let left: Vec<PermId> = mine.iter().copied().filter(|m| !ms.contains(m)).collect();
-            if left.is_empty() {
-                break;
-            }
-            let prompt = format!("Eerie Interlude: exile which of your creatures? ({} so far)", ms.len());
-            let Some(t) = cards::pick_perm(g, p, "target", &prompt, &left, Some("done"))? else { break };
-            ms.push(t);
-        }
-        ms
-    } else {
-        mine.into_iter().filter(|&m| !g.perm(m).token && etb_worth(g, p, m) > 0.0).collect()
-    };
-    let ms: Vec<PermId> = ms.into_iter().filter(|&m| controls(g, p, m)).collect();
+/// the AI's targets as it casts Eerie Interlude: its creatures with something to do again (`impls::slotted`)
+pub(crate) fn eerie_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let mine = g.player(p).perms.iter().copied();
+    let mine = mine.filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).token && etb_worth(g, p, m) > 0.0);
+    (vec![], mine.map(|m| (Some(m), None)).collect())
+}
+
+/// Eerie Interlude: exile any number of target creatures you control; they return at the beginning of the next end step
+fn eerie(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let ms: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).filter(|&m| controls(g, p, m)).collect();
     interlude(g, p, &ms)?;
     Ok("gy")
 }

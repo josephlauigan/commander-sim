@@ -1147,19 +1147,20 @@ fn repel_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
     cands
 }
 
+/// the AI's targets as it casts Repel the Darkness: the two biggest untapped opposing creatures
+pub(crate) fn repel_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    (vec![], repel_targets(g, p).into_iter().map(|m| (Some(m), None)).collect())
+}
+
 /// Tap up to two target creatures. Draw a card.
 fn repel_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let tg: Vec<PermId> = match ctx.target {
-        Some(t) if live(g, t) => {
-            let mut v = vec![t];
-            v.extend(repel_targets(g, p).into_iter().filter(|&m| m != t).take(1));
-            v
-        }
-        Some(_) => vec![],
-        None => repel_targets(g, p),
-    };
-    for m in tg {
-        if live(g, m) && !untargetable(g, m) && crate::engine::ward::pay_ward(g, p, m)? {
+    for m in ctx.slots.iter().filter_map(|x| x.0).collect::<Vec<_>>() {
+        if live(g, m) && crate::engine::ward::pay_ward(g, p, m)? {
             g.perm_mut(m).tapped = true;
             crate::glog!(g, "    {} is tapped", g.perm(m).name);
         }

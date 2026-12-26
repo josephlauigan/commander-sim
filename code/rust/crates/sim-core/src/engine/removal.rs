@@ -579,7 +579,7 @@ fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, 
     }
     let mut victims: Vec<PlayerId> = match kind {
         "rift" | "vandal" => g.opps(p).collect(),
-        "rebuke" => ctx.victim.filter(|&v| g.player(v).alive).into_iter().collect(),
+        "rebuke" | "settle" => ctx.victim.filter(|&v| g.player(v).alive).into_iter().collect(),
         _ => g.players.iter().filter(|q| q.alive).map(|q| q.id).collect(),
     };
     let deluge_x = ctx.deluge_x;
@@ -612,8 +612,8 @@ fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, 
     if kind == "vandal" {
         victims = g.opps(p).collect();
     }
-    // practice mode: Nibelheim Aflame's creature is the one the person chose as they cast it
-    NIB_SRC.with(|c| c.set(if kind == "nib" && crate::human::is_human(g, p) { ctx.host } else { None }));
+    // Nibelheim Aflame's creature is the target chosen as it was cast
+    NIB_SRC.with(|c| c.set(if kind == "nib" { ctx.host } else { None }));
     for (i, &q) in victims.iter().enumerate() {
         if g.over {
             NIB_SRC.with(|c| c.set(None));
@@ -760,7 +760,7 @@ pub fn wipe_victim(
             }
             "destroy" => die(g, m, "destroy")?,
             "minus" => die(g, m, if mon_q { "sba" } else { "destroy" })?,
-            "exile" => exile_perm(g, m)?,
+            "exile" | "settle" => exile_perm(g, m)?,
             "dmg13" => {
                 if etgh(g, m) <= 13 && !repl::no_damage(g, m) {
                     die(g, m, "destroy")?;

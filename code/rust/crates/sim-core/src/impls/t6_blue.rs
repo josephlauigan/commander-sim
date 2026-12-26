@@ -566,44 +566,63 @@ fn strings_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if tapped_mana_sources(g, p).len() >= 3 { 40 } else { 0 }
 }
 
-/// Hidden Strings: you may tap or untap target permanent, then you may tap or untap another target permanent. The
-/// AI untaps two of its own tapped mana sources; with none tapped it taps down the two best untapped creatures
-/// opponents control. Cipher: then it is encoded on the creature likeliest to connect (`card_models3::cipher_encode`).
+/// the AI's targets as it casts Hidden Strings: two of its own tapped mana sources to untap, else the two best
+/// untapped creatures opponents control to tap (`impls::slotted`)
+pub(crate) fn strings_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let mine = tapped_mana_sources(g, p).into_iter().filter_map(|(m, l)| m.or(l));
+    let mut picks: Vec<PermId> = mine.take(2).collect();
+    if picks.is_empty() {
+        let theirs = g.opps(p).flat_map(|q| g.player(q).perms.clone());
+        let mut theirs: Vec<PermId> = theirs
+            .filter(|&m| g.perm(m).on_bf && !g.perm(m).tapped && g.is_creature(m) && !untargetable(g, m))
+            .collect();
+        theirs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+        picks.extend(theirs.into_iter().take(2));
+    }
+    (vec![], picks.into_iter().map(|m| (Some(m), None)).collect())
+}
+
+/// Hidden Strings: you may tap or untap target permanent, then you may tap or untap another target permanent.
+/// Cipher: then it is encoded on the creature likeliest to connect (`card_models3::cipher_encode`).
 fn strings_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    strings_effect(g, p)?;
+    for m in ctx.slots.iter().filter_map(|x| x.0).collect::<Vec<_>>() {
+        strings_one(g, p, m)?;
+    }
     Ok(crate::impls::card_models3::cipher_encode(g, p, c, ctx))
 }
 
-/// the tap / untap half of Hidden Strings
-fn strings_effect(g: &mut Game, p: PlayerId) -> Res {
-    let mine = tapped_mana_sources(g, p);
-    if !mine.is_empty() {
-        for (m, l) in mine.into_iter().take(2) {
-            if let Some(m) = m {
-                g.perm_mut(m).tapped = false;
-                crate::glog!(g, "    Hidden Strings untaps {}", g.perm(m).name);
-            }
-            if let Some(l) = l {
-                g.perm_mut(l).tapped = false;
-                crate::glog!(g, "    Hidden Strings untaps {}", g.db.get(g.perm(l).card()).name);
-            }
-        }
-        g.bf_ver += 1;
+/// tap or untap one target, or neither: a person's choice; the AI untaps its own and taps another's creature
+fn strings_one(g: &mut Game, p: PlayerId, m: PermId) -> Res {
+    if !g.perm(m).on_bf {
         return Ok(());
     }
-    let mut theirs: Vec<PermId> = g
-        .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| g.perm(m).on_bf && !g.perm(m).tapped && g.is_creature(m) && !untargetable(g, m))
-        .collect();
-    theirs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    for m in theirs.into_iter().take(2) {
-        if !crate::engine::ward::pay_ward(g, p, m)? {
-            continue;
+    let tapped = g.perm(m).tapped;
+    let tap = if crate::human::is_human(g, p) {
+        let what = crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m));
+        let labels = vec!["tap it".to_string(), "untap it".to_string(), "leave it".to_string()];
+        match crate::human::choices::choose_one(g, p, "choose", &format!("Hidden Strings: {what}"), &labels)? {
+            0 => true,
+            1 => false,
+            _ => return Ok(()),
         }
-        g.perm_mut(m).tapped = true;
-        crate::glog!(g, "    Hidden Strings taps {}", g.perm(m).name);
+    } else if g.perm(m).owner == p {
+        false
+    } else if g.is_creature(m) {
+        true
+    } else {
+        return Ok(());
+    };
+    if tap == tapped || (tap && !crate::engine::ward::pay_ward(g, p, m)?) {
+        return Ok(());
     }
+    g.perm_mut(m).tapped = tap;
+    g.bf_ver += 1;
+    crate::glog!(g, "    Hidden Strings {} {}", if tap { "taps" } else { "untaps" }, g.perm(m).name);
     Ok(())
 }
 

@@ -1317,6 +1317,8 @@ pub struct Ctx {
     pub announced: bool,
     /// a spell with several targets: the one taken for each (`dsl::spell_slots`' order); empty otherwise
     pub slots: Vec<(Option<PermId>, Option<PlayerId>)>,
+    /// damage divided among its targets as it was cast (CR 601.2d), one amount for each slot
+    pub division: Vec<i32>,
     /// the adventure half of the card is being cast
     pub adventure: bool,
 }

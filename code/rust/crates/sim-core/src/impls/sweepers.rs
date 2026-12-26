@@ -186,8 +186,15 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
         amass(g, p, 2)?; // "Amass Zombies 2": a Zombie Army, here the Orc Army; then the Army deals damage
     }
     let mut rule = Sweep::new(g, p, kind, true);
+    // Chandra's Ignition: the creature targeted as it was cast
+    if kind == "ignite"
+        && let Some(t) = ctx.host.filter(|&t| g.perm(t).on_bf && !g.perm(t).phased && g.is_creature(t))
+    {
+        rule.src = Some(t);
+        rule.power = epow(g, t).max(0);
+    }
     if crate::human::is_human(g, p) {
-        person_choices(g, p, kind, &mut rule, ctx)?;
+        person_choices(g, p, kind, &mut rule)?;
     }
     if kind == "fear" || kind == "dominance" {
         crate::glog!(
@@ -236,7 +243,7 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
 
 /// practice mode: what the person chooses for Kindred Dominance (the creature type, as it resolves) and Chandra's
 /// Ignition (the creature that deals the damage, chosen as it was cast)
-fn person_choices(g: &Game, p: PlayerId, kind: Sym, rule: &mut Sweep, ctx: &crate::state::Ctx) -> Res {
+fn person_choices(g: &Game, p: PlayerId, kind: Sym, rule: &mut Sweep) -> Res {
     if kind == "dominance" {
         let mut types: Vec<Sym> = vec![];
         for (_, m) in live_creatures(g) {
@@ -270,12 +277,6 @@ fn person_choices(g: &Game, p: PlayerId, kind: Sym, rule: &mut Sweep, ctx: &crat
             &labels,
         )?;
         rule.ty = types[k];
-    }
-    if kind == "ignite"
-        && let Some(t) = ctx.host.filter(|&t| g.perm(t).on_bf && !g.perm(t).phased && g.is_creature(t))
-    {
-        rule.src = Some(t);
-        rule.power = epow(g, t).max(0);
     }
     Ok(())
 }

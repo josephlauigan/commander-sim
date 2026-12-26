@@ -349,15 +349,24 @@ fn slaver_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 // ================================================================== Rabid Attack
 /// **Rabid Attack**: until end of turn, your creatures (the AI targets all of them) get +1/+0 and "when this creature
 /// dies, draw a card". The draw is run from engine/zones.rs `die_triggers` (the `Rabid` mark).
-fn rabid_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+fn rabid_resolve(g: &mut Game, _p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let st = g.turn_stamp();
-    for (q, m) in all_creatures(g) {
-        if q == p {
-            g.perm_mut(m).eot_pt.0 += 1;
-            g.perm_mut(m).data.set(DataKey::Rabid, Val::Stamp(st));
-        }
+    for m in ctx.slots.iter().filter_map(|x| x.0).collect::<Vec<_>>() {
+        g.perm_mut(m).eot_pt.0 += 1;
+        g.perm_mut(m).data.set(DataKey::Rabid, Val::Stamp(st));
     }
     Ok("gy")
+}
+
+/// the AI's targets as it casts Rabid Attack: all its creatures (`impls::slotted`)
+pub(crate) fn rabid_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let mine = all_creatures(g).into_iter().filter(|x| x.0 == p);
+    (vec![], mine.map(|x| (Some(x.1), None)).collect())
 }
 
 /// a creature marked by Rabid Attack died: its controller draws a card

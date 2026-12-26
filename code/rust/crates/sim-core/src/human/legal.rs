@@ -273,6 +273,9 @@ pub(super) fn cast_blocked(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> 
     if d.has_dsl() && !cast::additional_cost(g, p, c, true).unwrap_or(false) {
         return Some(format!("You can't pay {name}'s additional cost."));
     }
+    if let Some(why) = crate::impls::slotted::lacks_target(g, p, c) {
+        return Some(why);
+    }
     // (a modal spell needs one mode it can be cast in)
     let modes = crate::dsl::open_modes(g, p, c);
     if modes.as_ref().is_some_and(|m| m.is_empty()) {

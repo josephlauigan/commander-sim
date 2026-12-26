@@ -1336,6 +1336,14 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             let free = (free_cmd && commander_out(g, p)) || notw;
             let (cg, cp) = cost.unwrap();
             // --- Tiers 4/5 (winota): Flare of Fortitude's alternative cost, a nontoken white creature
+            // Ghostly Flicker exiles two: the creature saved and something else (with nothing else it can't be cast)
+            let slotted = crate::impls::slotted::has(g, c);
+            let mut both = vec![];
+            if name == "Ghostly Flicker" {
+                let second = m.and_then(|m| crate::impls::t12_brago_meren::flicker_second(g, p, m));
+                let (Some(m), Some(second)) = (m, second) else { return Ok(false) };
+                both = vec![m, second];
+            }
             let fodder = if !free && !can_pay_spell(g, p, c, cg, cp, false) {
                 match crate::impls::t45_winota::flare_fodder(g, p, name, None) {
                     Some(f) => Some(f),
@@ -1357,7 +1365,23 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             // a spell that targets the creature it saves says so (a response may change it)
             const AT_THE_SPELL: [&str; 3] = ["Deflecting Swat", "Siren Stormtamer", "Not of This World"];
             let one = PROTECTORS[i].4 == Scope::One && name != "Restoration Angel" && !AT_THE_SPELL.contains(&name);
-            let aimed = Ctx { target: m.filter(|_| one), ..Ctx::default() };
+            let mut aimed = Ctx { target: m.filter(|_| one), ..Ctx::default() };
+            if name == "Eerie Interlude" {
+                // the creature saved; against a wipe, every one that comes back
+                both = match m {
+                    Some(m) => vec![m],
+                    None => g
+                        .player(p)
+                        .perms
+                        .iter()
+                        .copied()
+                        .filter(|&x| g.is_creature(x) && !g.perm(x).token && !g.perm(x).phased)
+                        .collect(),
+                };
+            }
+            if slotted {
+                crate::impls::slotted::set(g, p, &mut aimed, both.into_iter().map(|x| (Some(x), None)).collect());
+            }
             let sent = aimed.target;
             let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 4.0, vec![])? else {
                 return Ok(false); // countered: nothing is saved
@@ -1381,7 +1405,13 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                 }
                 return Ok(false); // taken: it saves nothing of p's
             }
-            if now.target != sent {
+            if slotted {
+                // its card code carries it out, on the targets it has now (a redirected one included)
+                crate::engine::cast::resolve(g, p, c, &now, crate::sym::intern("copy"))?;
+                if m.is_some_and(|m| !now.slots.iter().any(|x| x.0 == Some(m))) {
+                    return Ok(false); // aimed elsewhere
+                }
+            } else if now.target != sent {
                 protector_effect(g, p, name, now.target)?;
                 return Ok(false); // aimed elsewhere
             }
@@ -1527,6 +1557,8 @@ fn protect_with(g: &mut Game, owner: PlayerId, m: PermId, i: usize, src: Option<
         if !g.control_links.is_empty() {
             crate::engine::control::end_links(g);
         }
+    } else if name == "Ghostly Flicker" {
+        // (carried out as it resolved, both targets: `use_protector`)
     } else if how == How::Blink && g.perm(m).on_bf && g.perm(m).owner == owner {
         let (cd, orig, is_cmd) = (g.perm(m).cd, g.perm(m).orig, g.perm(m).is_cmd);
         leave(g, m)?;
@@ -1584,13 +1616,6 @@ fn protector_effect(g: &mut Game, p: PlayerId, name: &str, m: Option<PermId>) ->
             if let Some(m) = m.filter(|&m| live(g, m)) {
                 crate::engine::zones::bounce(g, m)?;
             }
-        }
-        "Eerie Interlude" => {
-            let ms: Vec<PermId> = match m {
-                Some(m) => vec![m],
-                None => mine.into_iter().filter(|&x| !g.perm(x).token).collect(),
-            };
-            crate::impls::galadriel::interlude(g, p, &ms)?;
         }
         _ => {}
     }

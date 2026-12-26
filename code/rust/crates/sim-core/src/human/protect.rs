@@ -109,8 +109,10 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     let (id, spell) = items[k];
     // the new target: one the spell could have targeted (as its caster cast it, a mode of a modal card included), other
     // than those it has
+    // (a spell with several targets: each is kept or changed once Swat resolves, none has to be)
+    let many = super::redirect::many_targets(g, q, id);
     let news = super::redirect::new_targets(g, q, id, None);
-    if news.is_empty() {
+    if !many.unwrap_or(!news.is_empty()) {
         return Ok(Some(format!("{} has no other legal target.", cname(g, spell))));
     }
     let free = engine::values::commander_out(g, q);
@@ -118,12 +120,15 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     if let Some(why) = mana::card_cost_problem(g, q, c, gn, pips) {
         return Ok(Some(format!("Can't cast {SWAT}. {why}")));
     }
-    let labels: Vec<String> = news.iter().map(|n| n.0.clone()).collect();
-    let prompt = format!("{SWAT}: choose a new target for {}", cname(g, spell));
-    let Some(j) = choices::choose(g, q, "target", &prompt, &labels, Some("cancel"), None)? else {
-        return Ok(Some("Cancelled.".into()));
-    };
-    let new = news[j].1;
+    let mut new = None;
+    if many.is_none() {
+        let labels: Vec<String> = news.iter().map(|n| n.0.clone()).collect();
+        let prompt = format!("{SWAT}: choose a new target for {}", cname(g, spell));
+        let Some(j) = choices::choose(g, q, "target", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(Some("Cancelled.".into()));
+        };
+        new = Some(news[j].clone());
+    }
     mana::pay_card_from_pool(g, q, c, gn, pips);
     let pl = g.player_mut(q);
     let i = pl.hand.iter().position(|&x| x == c).unwrap();
@@ -139,11 +144,14 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     if g.stack.iter().any(|x| x.id == id && !x.countered) {
         if who == q {
             // (the old target wherever the spell records it)
-            super::redirect::retarget(g, id, new);
-            crate::glog!(g, "    {} now targets {}", cname(g, spell), labels[j]);
-            // "new targets": its others may be changed too
-            let chosen =
-                g.stack.iter().find(|x| x.id == id).and_then(|x| super::redirect::old_targets(&x.ctx).first().copied());
+            let mut chosen = None;
+            if let Some((label, new)) = new {
+                super::redirect::retarget(g, id, new);
+                crate::glog!(g, "    {} now targets {label}", cname(g, spell));
+                // "new targets": its others may be changed too
+                let item = g.stack.iter().find(|x| x.id == id);
+                chosen = item.and_then(|x| super::redirect::old_targets(&x.ctx).first().copied());
+            }
             super::redirect::choose_new_targets(g, q, id, SWAT, chosen)?;
         } else {
             super::redirect::retarget_by(g, who, id)?; // (taken: the new target is its new controller's choice)

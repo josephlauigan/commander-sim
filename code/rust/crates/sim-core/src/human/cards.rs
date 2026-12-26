@@ -299,70 +299,6 @@ pub fn damage_by(g: &mut Game, p: PlayerId, x: Target, n: i32, source: &str, kin
     Ok(dealt)
 }
 
-/// cards.prismari_charm: choose one: surveil 2, then draw a card; 1 damage to each of one or two targets; return
-/// target nonland permanent to its owner's hand
-pub fn prismari_charm(g: &mut Game, p: PlayerId, c: CardId) -> Res {
-    let modes: Vec<String> = [
-        "surveil 2, then draw a card",
-        "1 damage to each of one or two targets",
-        "return target nonland permanent to its owner's hand",
-    ]
-    .iter()
-    .map(|s| s.to_string())
-    .collect();
-    let k = choices::choose_one(g, p, "choose", "Prismari Charm: choose one", &modes)?;
-    if k == 0 {
-        choices::scry(g, p, 2, true)?;
-        crate::engine::zones::draw(g, p, 1, false)?;
-        return Ok(());
-    }
-    if k == 1 {
-        let mut tg = choices::damage_targets(g, p, crate::cards::Colors::from_letters("UR"));
-        if tg.is_empty() {
-            return Ok(());
-        }
-        let labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
-        let a = choices::choose_one(g, p, "target", "Prismari Charm: 1 damage to which target?", &labels)?;
-        let first = tg.remove(a);
-        let b = if tg.is_empty() {
-            None
-        } else {
-            let labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
-            choices::choose(
-                g,
-                p,
-                "target",
-                "Prismari Charm: a second target?",
-                &labels,
-                Some("no second target"),
-                None,
-            )?
-        };
-        let mut hit = vec![first];
-        if let Some(b) = b {
-            hit.push(tg[b]);
-        }
-        for x in hit {
-            damage(g, p, x, 1, "Prismari Charm", "burn")?;
-        }
-        return Ok(());
-    }
-    let tg: Vec<PermId> = g
-        .players
-        .iter()
-        .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
-        .filter(|&m| !g.perm(m).phased && !(g.perm(m).owner != p && crate::engine::values::untargetable(g, m)))
-        .collect();
-    if tg.is_empty() {
-        return Ok(());
-    }
-    let Some(t) = pick_perm(g, p, "target", "Prismari Charm: return which permanent?", &tg, None)? else {
-        return Ok(());
-    };
-    crate::engine::removal::apply_removal(g, Some(p), t, "bounce", Some(c))
-}
-
 // ================================================================== abilities by the rules (cards.py ABILITIES, LANDS)
 /// a choice with the page's default 'cancel' (Python's `human.choose` default): the index, None if cancelled
 pub(super) fn pick(g: &Game, p: PlayerId, kind: &str, prompt: &str, labels: &[String]) -> Res<Option<usize>> {
@@ -2897,28 +2833,6 @@ pub fn jeskas_will(g: &mut Game, p: PlayerId) -> Res<bool> {
         g.player_mut(p).impulse.extend(top.iter().copied());
         let names: Vec<String> = top.iter().map(|&x| cname(g, x)).collect();
         crate::glog!(g, "    Jeska's Will exiles {} (playable this turn)", names.join(", "));
-    }
-    Ok(true)
-}
-
-/// cards.crackle: 5X damage to each of up to X targets. True: handled
-pub fn crackle(g: &mut Game, p: PlayerId, _c: CardId, ctx: &crate::state::Ctx) -> Res<bool> {
-    let x = ctx.x;
-    if x <= 0 {
-        return Ok(true);
-    }
-    let mut tg = choices::damage_targets(g, p, crate::cards::Colors::from_letters("R"));
-    let mut picked: Vec<Target> = vec![];
-    while (picked.len() as i32) < x && !tg.is_empty() {
-        let labels = target_labels(g, p, &tg);
-        let prompt =
-            format!("Crackle with Power: {} damage to which target? ({} of up to {})", 5 * x, picked.len() + 1, x);
-        let cancel = if picked.is_empty() { None } else { Some("no more targets") };
-        let Some(k) = choices::choose(g, p, "target", &prompt, &labels, cancel, None)? else { break };
-        picked.push(tg.remove(k));
-    }
-    for t in picked {
-        damage(g, p, t, 5 * x, "Crackle with Power", "burn")?;
     }
     Ok(true)
 }

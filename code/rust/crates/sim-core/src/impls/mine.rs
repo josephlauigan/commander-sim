@@ -2788,13 +2788,14 @@ fn betrayal(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
-/// the best of its three modes: ping one or two X/1s (or a player at 1), bounce an opposing commander or token, or
-/// surveil 2 and draw (a person picks).
-fn charm(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if human_of(g, p).is_some() {
-        cards::prismari_charm(g, p, c)?;
-        return Ok("gy");
-    }
+/// the AI's mode and targets as it casts Prismari Charm, the best of the three: ping one or two X/1s (or a player at
+/// 1), bounce an opposing commander or token, or surveil 2 and draw
+pub(crate) fn prismari_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let mut x1: Vec<(f64, PermId)> = opps
         .iter()
@@ -2815,19 +2816,47 @@ fn charm(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let b = first_max(&bn, bv);
     let bounce_v = b.map_or(0.0, bv);
     if ping_v >= 4.0f64.max(bounce_v) {
-        for &q in faces.iter().take(2) {
-            lose_life(g, q, 1, Some(p), "burn", None)?;
-        }
-        for &m in x1.iter().take(2 - faces.len().min(2)) {
-            if g.perm(m).on_bf {
-                apply_removal(g, Some(p), m, "dmg1", Some(c))?;
+        let faces = faces.into_iter().take(2).map(|q| (None, Some(q)));
+        (vec![1], faces.chain(x1.into_iter().map(|m| (Some(m), None))).take(2).collect())
+    } else if bounce_v >= 6.0 {
+        (vec![2], vec![(b, None)])
+    } else {
+        (vec![0], vec![])
+    }
+}
+
+/// Prismari Charm as it resolves, the mode and targets of the cast
+fn charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let person = human_of(g, p).is_some();
+    let picks = ctx.slots.clone();
+    match ctx.modes.as_deref() {
+        Some(&[1]) => {
+            for (m, q) in picks {
+                if person {
+                    let t = m.map(crate::human::Target::Perm).or(q.map(crate::human::Target::Player));
+                    if let Some(t) = t {
+                        cards::damage(g, p, t, 1, "Prismari Charm", "burn")?;
+                    }
+                } else if let Some(q) = q {
+                    lose_life(g, q, 1, Some(p), "burn", None)?;
+                } else if let Some(m) = m.filter(|&m| g.perm(m).on_bf) {
+                    apply_removal(g, Some(p), m, "dmg1", Some(c))?;
+                }
             }
         }
-    } else if bounce_v >= 6.0 {
-        apply_removal(g, Some(p), b.unwrap(), "bounce", Some(c))?;
-    } else {
-        crate::cardcode::scry(g, p, 2, true)?;
-        draw(g, p, 1, false)?;
+        Some(&[2]) => {
+            if let Some(m) = picks.iter().find_map(|x| x.0).filter(|&m| g.perm(m).on_bf) {
+                apply_removal(g, Some(p), m, "bounce", Some(c))?;
+            }
+        }
+        _ => {
+            if person {
+                crate::human::choices::scry(g, p, 2, true)?;
+            } else {
+                crate::cardcode::scry(g, p, 2, true)?;
+            }
+            draw(g, p, 1, false)?;
+        }
     }
     Ok("gy")
 }

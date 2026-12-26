@@ -453,12 +453,12 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
                 Ok(())
             })
         }
-        Way::Draw => spell(g, p, c, cost, Ctx::default(), |g, p, _| {
+        Way::Draw => spell(g, p, c, cost, no_target(0), |g, p, _| {
             zones::draw(g, p, 1, false)?;
             crate::impls::alela::empower(g, p, 2);
             Ok(())
         }),
-        Way::Buff => spell(g, p, c, cost, Ctx::default(), |g, p, _| {
+        Way::Buff => spell(g, p, c, cost, no_target(2), |g, p, _| {
             for m in g.player(p).perms.clone() {
                 if g.is_creature(m) && !g.perm(m).phased {
                     crate::impls::common::eot(g, m, 1, 2);
@@ -480,6 +480,11 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
             Ok(())
         }),
     }
+}
+
+/// a mode that targets nothing, as the cast records it
+fn no_target(mode: usize) -> Ctx {
+    Ctx { modes: Some(vec![mode]), announced: true, ..Ctx::default() }
 }
 
 /// tap those of the targets still there

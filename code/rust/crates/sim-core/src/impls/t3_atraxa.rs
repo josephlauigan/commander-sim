@@ -274,12 +274,29 @@ fn bite_pair(g: &Game, p: PlayerId) -> Option<(PermId, PermId)> {
     Some((mine, t))
 }
 
-/// **Infectious Bite**: your creature deals damage equal to its power to an opposing creature (the best one it
-/// kills), then each opponent gets a poison counter. Left out: damage to a creature it doesn't kill.
-fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some((mine, t)) = bite_pair(g, p) {
+/// the AI's targets as it casts Infectious Bite: the pair it kills with (`impls::slotted`)
+pub(crate) fn infectious_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let pair = bite_pair(g, p);
+    (vec![], vec![(pair.map(|x| x.0), None), (pair.map(|x| x.1), None)])
+}
+
+/// **Infectious Bite**: your creature deals damage equal to its power to a creature you don't control, then each
+/// opponent gets a poison counter. Both are targets of the cast. Left out: damage to a creature it doesn't kill.
+fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let slot = |i: usize| ctx.slots.get(i).and_then(|x| x.0).filter(|&m| live(g, m));
+    if let (Some(mine), Some(t)) = (slot(0), slot(1)) {
+        let power = crate::engine::values::epow(g, mine);
+        let lethal = power > 0 && (power >= etgh(g, t) || crate::engine::combat::kw(g, mine, "deathtouch"));
         crate::glog!(g, "    {} bites {} (Infectious Bite)", name(g, mine), name(g, t));
-        crate::engine::removal::apply_removal(g, Some(p), t, "destroy", Some(c))?;
+        g.mark_damaged(t);
+        if lethal {
+            crate::engine::removal::apply_removal(g, Some(p), t, "destroy", Some(c))?;
+        }
     }
     for q in g.opps(p).collect::<Vec<_>>() {
         repl::give_poison(g, p, q, 1, repl::Path::POISON); // Melira, Vorinclex
@@ -288,7 +305,11 @@ fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     Ok(intern("gy"))
 }
 
-fn bite_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
+fn bite_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
+    // two targets, a creature of yours and one you don't control: without both it can't be cast (CR 601.2c)
+    if crate::impls::slotted::cant_cast(g, p, c).is_some() {
+        return 0;
+    }
     match bite_pair(g, p) {
         Some((_, t)) if pval(g, t) >= 3.0 => 60,
         Some(_) => 35,

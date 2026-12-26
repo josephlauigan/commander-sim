@@ -3447,6 +3447,34 @@ fn choose_spread(
 }
 
 /// the AI's card for "return a card from your graveyard to your hand"
+/// the cards p's instant or sorcery `c` may return from their graveyard, when that is what it targets ("return target
+/// card from your graveyard to your hand"). None: not such a spell
+pub fn regrow_cands(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<CardId>> {
+    let d = g.db.get(c);
+    if d.perm || !d.has_dsl() || g.registry.get(c).is_some_and(|i| i.resolve.is_some()) {
+        return None;
+    }
+    let abilities = abilities(g, c);
+    let effects = abilities.iter().filter_map(|a| match a {
+        Ability::Spell { effects } => Some(effects),
+        _ => None,
+    });
+    let mut found = effects.flatten().filter(|e| e.kind == "regrow");
+    let (e, None) = (found.next()?, found.next()) else { return None };
+    let gy = g.player(p).gy.iter().copied();
+    Some(gy.filter(|&x| card_matches_except(g, x, e.filter.as_ref(), Some(c))).collect())
+}
+
+/// which of them p returns, chosen as the spell is cast (CR 601.2c): a person's pick, else the best card
+pub(crate) fn regrow_choice(g: &Game, p: PlayerId, c: CardId, cs: &[CardId]) -> Res<CardId> {
+    if crate::human::is_human(g, p) {
+        let labels: Vec<String> = cs.iter().map(|&x| crate::human::choices::card_label(g, x)).collect();
+        let pr = format!("{}: return which card from your graveyard to your hand?", g.db.get(c).name);
+        return Ok(cs[crate::human::choices::choose_one(g, p, "target", &pr, &labels)?]);
+    }
+    Ok(regrow_pick(g, cs).unwrap_or(cs[0]))
+}
+
 fn regrow_pick(g: &Game, cs: &[CardId]) -> Option<CardId> {
     cs.iter().max_by_key(|&&c| (g.db.get(c).bomb, g.db.get(c).cmc)).copied()
 }

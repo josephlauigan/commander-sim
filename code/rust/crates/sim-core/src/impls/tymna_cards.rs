@@ -839,19 +839,30 @@ fn charm_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::ai::brain::do_cast_with(g, p, c, None, ctx)
 }
 
-fn charm_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Res<Sym> {
+/// the AI's mode and target as it casts Silverquill Charm: those `charm_go` names, else the best now
+pub(crate) fn silverquill_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &crate::state::Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
     let (mode, target) = if (1..=3).contains(&ctx.x) {
         (ctx.x as i64, ctx.target)
     } else {
         let best = charm_modes(g, p).into_iter().max_by(|a, b| a.0.total_cmp(&b.0));
         best.map_or((3, None), |(_, m, t)| (m, t))
     };
-    match (mode, target) {
-        (1, Some(t)) if g.perm(t).on_bf => repl::put_plus(g, t, 2),
-        (2, Some(t)) if g.perm(t).on_bf && g.is_creature(t) && epow(g, t) <= 2 => {
+    (vec![mode as usize - 1], vec![(target, None)])
+}
+
+fn charm_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Res<Sym> {
+    let target = ctx.slots.iter().find_map(|x| x.0).filter(|&t| g.perm(t).on_bf);
+    match (ctx.modes.as_deref(), target) {
+        (Some(&[0]), Some(t)) => repl::put_plus(g, t, 2),
+        (Some(&[1]), Some(t)) => {
             apply_removal(g, Some(p), t, "exile", Some(c))?;
         }
-        (3, _) => {
+        (Some(&[2]), _) => {
             for q in g.opps(p).collect::<Vec<_>>() {
                 if g.player(q).alive {
                     crate::engine::life::lose_life(g, q, 3, Some(p), "drain", None)?;
@@ -946,27 +957,53 @@ fn witherbloom_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>)
         .collect())
 }
 
-/// **Witherbloom Charm**: all three modes. Mode 1 sacrifices the cheapest worthless token (the AI never sacrifices a
-/// real permanent for it); the mode is chosen as the spell is cast (`Ctx::x`), as for Silverquill Charm.
-fn witherbloom_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Res<Sym> {
+/// the AI's mode and target as it casts Witherbloom Charm: those `charm_go` names, else the best now
+pub(crate) fn witherbloom_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &crate::state::Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
     let (mode, target) = if (1..=3).contains(&ctx.x) {
         (ctx.x as i64, ctx.target)
     } else {
         let best = witherbloom_modes(g, p).into_iter().max_by(|a, b| a.0.total_cmp(&b.0));
         best.map_or((2, None), |(_, m, t)| (m, t))
     };
-    match (mode, target) {
-        (1, _) => {
-            if let Some(f) = witherbloom_fodder(g, p) {
+    (vec![mode as usize - 1], vec![(target, None)])
+}
+
+/// **Witherbloom Charm**: all three modes. "You may sacrifice a permanent" is chosen as it resolves: a person picks
+/// one or none; the AI gives up its cheapest worthless token and never a real permanent.
+fn witherbloom_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Res<Sym> {
+    match ctx.modes.as_deref() {
+        Some(&[0]) => {
+            let fodder = if crate::human::is_human(g, p) {
+                let mine = g.player(p).perms.iter().chain(&g.player(p).lands).copied();
+                let mut mine: Vec<PermId> = mine.filter(|&m| g.perm(m).on_bf && !g.perm(m).phased).collect();
+                mine.dedup();
+                crate::human::cards::pick_perm(
+                    g,
+                    p,
+                    "choose",
+                    "Witherbloom Charm: sacrifice which permanent?",
+                    &mine,
+                    Some("none"),
+                )?
+            } else {
+                witherbloom_fodder(g, p)
+            };
+            if let Some(f) = fodder {
                 die(g, f, "sac")?;
                 draw(g, p, 2, false)?;
             }
         }
-        (2, _) => crate::engine::life::gain(g, p, 5)?,
-        (3, Some(t)) if g.perm(t).on_bf && crate::engine::values::mv_of(g, t) <= 2 => {
-            apply_removal(g, Some(p), t, "destroy", Some(c))?;
+        Some(&[1]) => crate::engine::life::gain(g, p, 5)?,
+        _ => {
+            if let Some(t) = ctx.slots.iter().find_map(|x| x.0).filter(|&t| g.perm(t).on_bf) {
+                apply_removal(g, Some(p), t, "destroy", Some(c))?;
+            }
         }
-        _ => {}
     }
     Ok(intern("gy"))
 }

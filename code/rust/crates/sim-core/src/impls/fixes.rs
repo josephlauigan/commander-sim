@@ -110,23 +110,42 @@ fn casualties_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if n >= 2 { 58 } else { 0 }
 }
 
-/// destroys the best opposing artifact, creature, enchantment, planeswalker and nonbasic land (each mode that has a
-/// target)
-fn casualties(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    for kind in [Types::ARTIFACT, Types::CREATURE, Types::ENCHANTMENT, Types::PLANESWALKER] {
-        let t = if kind == Types::CREATURE {
-            best_opp_nonland(g, p, |g, m| g.is_creature(m))
-        } else {
-            best_opp_nonland(g, p, |g, m| of_type(g, m, kind))
-        };
-        if let Some(t) = t.filter(|&t| g.perm(t).on_bf) {
-            apply_removal(g, Some(p), t, "destroy", None)?;
-        }
-    }
-    if let Some((q, l)) = best_opp_land(g, p) {
-        destroy_land(g, q, l)?;
+/// the AI's modes and targets as it casts Casualties of War: the best opposing artifact, creature, enchantment,
+/// nonbasic land and planeswalker (each mode that has one)
+pub(crate) fn casualties_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let of = |kind: Types| best_opp_nonland(g, p, |g, m| of_type(g, m, kind));
+    let found = [
+        of(Types::ARTIFACT),
+        best_opp_nonland(g, p, |g, m| g.is_creature(m)),
+        of(Types::ENCHANTMENT),
+        best_opp_land(g, p).map(|x| x.1),
+        of(Types::PLANESWALKER),
+    ];
+    let modes = (0..found.len()).filter(|&i| found[i].is_some()).collect();
+    (modes, found.into_iter().flatten().map(|m| (Some(m), None)).collect())
+}
+
+/// destroys the target of each of its modes (`impls::slotted`)
+fn casualties(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let modes = ctx.modes.clone().unwrap_or_default();
+    for (mode, pick) in modes.into_iter().zip(ctx.slots.clone()) {
+        let Some(t) = pick.0.filter(|&t| g.perm(t).on_bf) else { continue };
+        destroy_target(g, p, t, mode == 3)?;
     }
     Ok("gy")
+}
+
+/// destroy the target chosen as `land` or as a permanent of another type
+fn destroy_target(g: &mut Game, p: PlayerId, t: PermId, land: bool) -> Res {
+    match g.players.iter().find(|q| q.lands.contains(&t)).map(|q| q.id) {
+        Some(q) if land => destroy_land(g, q, t),
+        _ => apply_removal(g, Some(p), t, "destroy", None),
+    }
 }
 
 // ------------------------------------------------------------------ Crackling Doom: the greatest power
@@ -378,33 +397,23 @@ fn decimate_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if pval(g, a) + pval(g, cr) + pval(g, e) >= 9.0 { 60 } else { 0 }
 }
 
-/// Full: needs an artifact, a creature, an enchantment and a land to target; destroys the best of each
-fn decimate(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    if crate::human::is_human(g, p) && ctx.perms.len() == 4 {
-        // the person chose an artifact, a creature, an enchantment and a land as they cast it
-        for &t in &ctx.perms[..3] {
-            if crate::engine::cast::still_targetable(g, p, _c, t) {
-                apply_removal(g, Some(p), t, "destroy", None)?;
-            }
-        }
-        let l = ctx.perms[3];
-        if crate::engine::cast::still_targetable(g, p, _c, l)
-            && let Some(q) = g.players.iter().find(|q| q.lands.contains(&l)).map(|q| q.id)
-        {
-            destroy_land(g, q, l)?;
-        }
-        return Ok("gy");
-    }
+/// the AI's four targets as it casts Decimate: the best opposing artifact, creature, enchantment and nonbasic land
+pub(crate) fn decimate_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
     let (a, cr, e, lands) = decimate_targets(g, p);
-    for t in [a, cr, e].into_iter().flatten() {
-        if g.perm(t).on_bf {
-            apply_removal(g, Some(p), t, "destroy", None)?;
-        }
-    }
-    if let Some((q, l)) = best_opp_land(g, p) {
-        destroy_land(g, q, l)?;
-    } else if let Some(&(q, l)) = first_min(&lands, |(q, _)| (q != p, 0)).as_ref() {
-        destroy_land(g, q, l)?;
+    let land = best_opp_land(g, p).or_else(|| first_min(&lands, |(q, _)| (q != p, 0))).map(|x| x.1);
+    (vec![], [a, cr, e, land].into_iter().map(|m| (m, None)).collect())
+}
+
+/// Full: a target artifact, creature, enchantment and land (`impls::slotted`; the same permanent may be two of them)
+fn decimate(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    for (i, pick) in ctx.slots.clone().into_iter().enumerate() {
+        let Some(t) = pick.0.filter(|&t| g.perm(t).on_bf) else { continue };
+        destroy_target(g, p, t, i == 3)?;
     }
     Ok("gy")
 }

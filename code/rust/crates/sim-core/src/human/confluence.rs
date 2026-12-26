@@ -55,6 +55,13 @@ pub fn modes(g: &Game, p: PlayerId, counter: bool) -> Res<Option<(u32, Vec<PermI
     Ok(Some((n, bounce, draws)))
 }
 
+/// the creatures it returns are its targets (`impls::slotted`, whose mode 1 returns one)
+pub(crate) fn targets_on(g: &Game, p: PlayerId, m: &(u32, Vec<PermId>, u32)) -> Ctx {
+    let mut ctx = Ctx { modes: Some(vec![1; m.1.len()]), ..Ctx::default() };
+    crate::impls::slotted::set(g, p, &mut ctx, m.1.iter().map(|&x| (Some(x), None)).collect());
+    ctx
+}
+
 /// the modes other than the counter, as it resolves: return the creatures still there, then draw
 pub fn resolve_rest(g: &mut Game, p: PlayerId, bounce: &[PermId], draws: u32) -> Res {
     for &m in bounce {
@@ -89,8 +96,9 @@ pub fn cast_with(g: &mut Game, p: PlayerId, c: CardId, m: (u32, Vec<PermId>, u32
     if let Some(why) = mana::pay_card_from_pool(g, p, c, gn, &pips) {
         return Ok(Some(format!("Can't cast {NAME}. {why}")));
     }
+    let ctx = targets_on(g, p, &m);
     g.confluence = Some(m);
-    let r = engine::cast::cast_card(g, p, c, "hand", Ctx::default());
+    let r = engine::cast::cast_card(g, p, c, "hand", ctx);
     g.confluence = None; // (resolved, or countered)
     r?;
     engine::life::check_state(g)?;

@@ -541,10 +541,41 @@ fn flicker_picks(g: &Game, p: PlayerId) -> Vec<(f64, PermId)> {
     v
 }
 
+/// the AI's targets as it casts Ghostly Flicker: the two worth the most to exile and return (`impls::slotted`)
+pub(crate) fn flicker_spell_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let named = ctx.target.into_iter();
+    let picks = named.chain(flicker_picks(g, p).into_iter().map(|x| x.1));
+    (vec![], picks.map(|m| (Some(m), None)).collect())
+}
+
+/// the second permanent a Ghostly Flicker that saves `m` exiles: the best other one worth it, else the least valuable
+/// (a land first: it comes back untapped)
+pub(crate) fn flicker_second(g: &Game, p: PlayerId, m: PermId) -> Option<PermId> {
+    if let Some(x) = flicker_picks(g, p).into_iter().map(|x| x.1).find(|&x| x != m) {
+        return Some(x);
+    }
+    let lands = g.player(p).lands.iter().copied().filter(|&x| x != m && live(g, x));
+    let mut lands: Vec<PermId> = lands.collect();
+    lands.sort_by_key(|&x| !g.perm(x).tapped);
+    let others = g.player(p).perms.iter().copied().filter(|&x| {
+        x != m && live(g, x) && !g.perm(x).token && (g.is_creature(x) || ptypes_has(g, x, Types::ARTIFACT))
+    });
+    lands.first().copied().or_else(|| min_by(&others.collect::<Vec<_>>(), |x| pval(g, x)))
+}
+
+fn ptypes_has(g: &Game, m: PermId, t: Types) -> bool {
+    crate::engine::values::ptypes(g, m).has(t)
+}
+
 /// Exile two target artifacts, creatures, and/or lands you control, then return those cards to the battlefield under
 /// your control.
-fn flicker_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let ms: Vec<PermId> = flicker_picks(g, p).into_iter().map(|x| x.1).collect();
+fn flicker_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let ms: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
     together(g, |g| {
         for m in ms {
             if live(g, m) {

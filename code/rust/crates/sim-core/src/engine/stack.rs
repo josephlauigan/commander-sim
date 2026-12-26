@@ -3691,6 +3691,13 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
     if let Some(m) = g.person_modes.take() {
         (ctx.mode, ctx.perms, ctx.kicks, ctx.victim) = (m.mode, m.perms, m.kicks, m.victim);
     }
+    // a person's Mystic Confluence: the creatures it returns are targets too
+    if let Some(m) = &modes
+        && !m.1.is_empty()
+    {
+        let on = crate::human::confluence::targets_on(g, q, m);
+        (ctx.target, ctx.perms, ctx.modes, ctx.slots, ctx.announced) = (on.target, on.perms, on.modes, on.slots, true);
+    }
     let zone = match &gp {
         None => "hand",
         Some(gp) => {
@@ -3768,7 +3775,15 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
             crate::impls::bulk_blue::spirit_token(g, out.controller)?;
         }
         if !on_enter && !on_cast_trigger {
-            g.confluence = modes;
+            // (returned: those of its targets still legal, changed ones included)
+            g.confluence = match modes {
+                Some(mut m) => {
+                    let now = crate::impls::slotted::resolving(g, out.controller, ctr, &out.ctx)?;
+                    m.1 = now.iter().flat_map(|x| x.slots.iter().filter_map(|y| y.0)).collect();
+                    Some(m)
+                }
+                None => None,
+            };
             let resolved = resolve_counter_x(g, out.controller, ctr, target, chosen, own_x);
             g.confluence = None;
             resolved?;
