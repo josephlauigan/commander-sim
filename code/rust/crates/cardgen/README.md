@@ -510,11 +510,16 @@ The report, in order:
    the odds of seeing at least one among `--seen` cards (default 12, about turn 5) and the names. A card counts once per
    family. `ramp`, `fixing` and the mana family are counted apart for lands and nonlands. `?` marks unreviewed role
    tags. **Tutors** that could find one of the cards are a separate number, never added in: the search is read from the
-   tutor's Oracle text (card type, subtype, supertype, colour, mana value, name), and a limit that cannot be read is
-   listed apart. Land searches without the `tutor` role are not tutors here.
+   tutor's Oracle text (card type, subtype, supertype, colour, mana value, mana cost, name; every card of a search that
+   asks for several). Colours are the catalog's `colors`, so a colour indicator counts, and a search sees both halves
+   of a split card (their types and colours, and the combined mana value). A variable mana value limit ("X or less",
+   "equal to ...", "less than ...") is taken as one that can be met: the card could find it, not that it will. A tutor
+   whose search puts the card into the graveyard (Entomb) is counted and marked. A search the reader is not sure of is
+   listed apart as not read, never counted: a wrong count is worse than an unread one. Land searches without the
+   `tutor` role are not tutors here.
 3. **Curve and types** of the library. A card with two types counts in both.
 4. **Mana**: lands, basics, nonland ramp, sources of each colour (lands, nonlands, and lands on another face, apart) and
-   the coloured pips of the nonland cards. A source is what the catalog's `produced_mana` says (every colour for "any
+   the coloured and {C} pips of the nonland cards. A source is what the catalog's `produced_mana` says (every colour for "any
    color" cards, and also Treasure makers, filters and restricted mana); a fetchland gives the colours of the lands of
    the library it can find. Effects that change other lands and nonland land searches are not counted.
 5. **Limits**: deck size, cards not Commander-legal (noting those `data/my_decks.toml` allows), cards outside the
@@ -525,7 +530,8 @@ The report, in order:
 8. **Engine status** (with `--swap`) of the incoming cards, last: not a reason for or against a card.
 
 Commanders are not in the library: they are named apart and are in no odds, curve, type, mana or pip count (the limits
-do read them). Cards are read by their front face; a split card counts the mana value of its first half.
+do read them). Cards are read by their front face; in the curve a split card counts the mana value of its first half
+(a tutor's search sees both halves, above).
 
 It does not judge a card, recommend a swap, check deck invariants (they are not recorded yet), set a mana floor, or run
 a sim.
@@ -549,6 +555,7 @@ src/bulk.rs        bulk-sync (Scryfall Oracle Cards -> data/knowledge/oracle.jso
 src/weekly.rs      weekly-report (the weekly job's report from oracle.prev.json, oracle.json, decks, the cache)
 src/knowledge.rs   the in-memory card index and `find` (queries oracle.json)
 src/ownership.rs   ownership --check (data/ownership.toml against decks.json and the catalog)
+src/census.rs      census (what a deck is made of, and what a package of swaps changes)
 src/json.rs, re.rs, py.rs   JSON, regex and string behaviour (ordered objects, byte-exact output)
 ```
 

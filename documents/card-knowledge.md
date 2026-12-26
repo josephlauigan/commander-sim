@@ -675,7 +675,9 @@ package before and after: roles and role families with the odds of seeing one, t
 types, lands, colour sources and pips, Commander legality, identity and Game Changers, the slot rule per pair, ownership
 and the engine status of the incoming cards. It gives counts and flags, never a verdict or a recommendation. It does not
 check deck invariants (not recorded yet: read them from the deck's guide), set a mana floor, see effects that change
-other lands, or run a sim; its role counts are only as good as the role tags.
+other lands, or run a sim; its role counts are only as good as the role tags. A tutor is counted when its search, read
+from Oracle text, can find one of the cards: a variable mana value limit is taken as one that can be met, a tutor that
+fills the graveyard is marked, and a search the reader is not sure of is listed as not read instead of counted.
 
 ### Planned tools
 

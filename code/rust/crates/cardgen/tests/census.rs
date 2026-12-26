@@ -636,6 +636,137 @@ fn the_binary_exits_non_zero_without_a_partial_report() {
     assert!(String::from_utf8_lossy(&bad.stderr).contains("unknown card"));
 }
 
+// ------------------------------------------------------------------------------------------------ how a search is read
+
+/// An env whose deck `alpha` is commanded by `boss`; its library is one tutor per text (`Tutor 0`, `Tutor 1`, ...) and
+/// the targets, each a removal card. `spare` cards are only in the catalog.
+fn searching(boss: Value, texts: &[&str], targets: &[Value], spare: &[Value]) -> Env {
+    let env = Env::new();
+    let tutors: Vec<Value> = texts
+        .iter()
+        .enumerate()
+        .map(|(i, text)| rec(&format!("Tutor {i}"), "Sorcery", "{1}{U}", 2.0, "U", text))
+        .collect();
+    let cards: Vec<Value> = [boss.clone()].iter().chain(&tutors).chain(targets).chain(spare).cloned().collect();
+    env.write_catalog(&cards);
+    let roles = |c: &Value, roles: &str| format!("[[card]]\nname = {}\nroles = {roles}\nnote = \"test\"\n", c["name"]);
+    let overrides: String = std::iter::once(roles(&boss, "[\"tutor\"]"))
+        .chain(tutors.iter().map(|c| roles(c, "[\"tutor\"]")))
+        .chain(targets.iter().map(|c| roles(c, "[\"removal\"]")))
+        .chain(spare.iter().map(|c| roles(c, "[]")))
+        .collect();
+    std::fs::write(env.knowledge().join("roles_overrides.toml"), overrides).unwrap();
+    env.build_roles();
+    let names: Vec<&Value> = std::iter::once(&boss).chain(&tutors).chain(targets).map(|c| &c["name"]).collect();
+    let deck = json!({"key": "alpha", "commander": boss["name"], "ident": "WUBRG", "tiers": ["t3"], "cards": names});
+    std::fs::write(env.root.join("data/decks.json"), json!({"mine": [deck], "pool": []}).to_string()).unwrap();
+    env
+}
+
+fn boss(text: &str) -> Value {
+    rec("Boss", "Legendary Creature — Human", "{W}{U}{B}{R}{G}", 5.0, "WUBRG", text)
+}
+
+fn removal_row(env: &Env) -> Value {
+    row(&env.json(&["--deck", "alpha", "--seen", "1"])["census"], "roles", "removal").clone()
+}
+
+fn find(what: &str) -> String {
+    format!("Search your library for {what}, reveal it, put it into your hand, then shuffle.")
+}
+
+/// (search, the target's type line, mana value, whether it is found, whether it is listed as not read)
+#[test]
+fn a_search_is_read_whole_or_listed_apart() {
+    let cases: [(&str, &str, f64, bool, bool); 17] = [
+        ("a creature card named Halvar, God of Battle", "Creature — God", 4.0, true, false),
+        ("a card named Halvar, God of Battle or an Equipment card", "Creature — God", 4.0, true, false),
+        ("a card named Grizzly or Halvar, God of Battle", "Creature — God", 4.0, true, false),
+        ("a card named Nobody at All", "Creature — God", 4.0, false, true),
+        ("a basic land card and a creature card", "Creature — God", 4.0, true, false),
+        ("a creature card and a card with flash", "Artifact", 4.0, false, true),
+        ("a card with mana value less than the Boss's power", "Creature — God", 4.0, true, false),
+        ("a creature card with mana value X or less", "Creature — God", 9.0, true, false),
+        ("a creature card with mana value 3 and a different name", "Creature — God", 3.0, false, true),
+        (
+            "an Aura card with mana value less than or equal to that Aura and with a different name",
+            "Artifact",
+            1.0,
+            false,
+            true,
+        ),
+        ("a creature card not named Tiamat", "Creature — God", 4.0, false, true),
+        ("a creature card you own", "Creature — God", 4.0, false, true),
+        ("a basic, Sphere, or Locus land card", "Land — Sphere", 0.0, true, false),
+        ("a basic, Sphere, or Locus land card", "Basic Land — Island", 0.0, true, false),
+        ("a basic, Sphere, or Locus land card", "Land — Gate", 0.0, false, false),
+        ("a white or blue legendary creature card", "Creature — God", 4.0, false, true),
+        ("a number of basic land cards equal to the difference", "Basic Land — Island", 0.0, true, false),
+    ];
+    let spare = [
+        rec("Halvar, God of Battle", "Legendary Creature — God", "", 4.0, "", ""),
+        rec("Grizzly", "Creature — Bear", "", 2.0, "", ""),
+        // the subtypes of the catalog are the words a search can name
+        rec("Words", "Land — Sphere Locus Gate Island", "", 0.0, "", ""),
+        rec("Blade", "Artifact — Equipment", "", 1.0, "", ""),
+    ];
+    for (what, type_line, value, found, unread) in cases {
+        let target = rec("Target", type_line, "", value, "", "");
+        // a named card is one card: the target takes the name of the spare it replaces
+        let (target, spare) = match (what.contains("named Halvar") || what.contains("or Halvar"), type_line) {
+            (true, _) => (with(target, "name", json!("Halvar, God of Battle")), spare[1..].to_vec()),
+            _ => (target, spare.to_vec()),
+        };
+        let r = removal_row(&searching(boss(""), &[&find(what)], &[target], &spare));
+        let has = |k: &str| strings(&r[k]).contains(&"Tutor 0");
+        assert_eq!((has("tutor_cards"), has("tutor_cards_not_read")), (found, unread), "{what}: {r}");
+    }
+}
+
+#[test]
+fn a_tutor_that_fills_the_graveyard_is_marked_and_still_counted() {
+    let texts = [
+        "Search your library for a card, put that card into your graveyard, then shuffle.",
+        "Search your library for up to three creature cards, put them into your graveyard, then shuffle.",
+        "Search your library for two cards. Put one into your hand and the other into your graveyard. Then shuffle.",
+        "Search your library for a creature card, put it onto the battlefield, then shuffle.",
+    ];
+    let target = rec("Bear", "Creature — Bear", "{1}{U}", 2.0, "U", "");
+    let env = searching(boss(&texts[0]), &texts, &[target], &[rec("Path", "Instant", "{W}", 1.0, "W", "")]);
+    let r = removal_row(&env);
+    assert_eq!(r["tutors"], 4, "{r}");
+    assert_eq!(strings(&r["tutor_cards_to_graveyard"]), ["Tutor 0", "Tutor 1", "Boss"]);
+    let text = env.text(&["--deck", "alpha", "--seen", "1"]);
+    assert!(text.contains("tutors that put it into the graveyard: Tutor 0; Tutor 1; Boss"), "{text}");
+}
+
+#[test]
+fn a_commander_whose_search_is_not_read_is_listed() {
+    let target = rec("Bear", "Creature — Bear", "{1}{U}", 2.0, "U", "");
+    let env = searching(boss(&find("a card that shares a color with this creature")), &[], &[target], &[]);
+    let r = removal_row(&env);
+    assert_eq!(strings(&r["commander_tutors_not_read"]), ["Boss"], "{r}");
+    assert_eq!(r["commander_tutors"], json!([]));
+    let text = env.text(&["--deck", "alpha", "--seen", "1"]);
+    assert!(text.contains("commander whose limit was not read: Boss"), "{text}");
+}
+
+#[test]
+fn colourless_symbols_are_counted_with_the_pips() {
+    let thought = rec("Thought", "Instant", "{2}{C}{C}", 4.0, "", "");
+    let env = searching(boss(""), &[], &[thought], &[rec("Path", "Instant", "{W}", 1.0, "W", "")]);
+    let j = env.json(&["--deck", "alpha", "--seen", "1"]);
+    assert_eq!(j["census"]["pips"]["C"], 2);
+    let swap = ["--deck", "alpha", "--seen", "1", "--swap", "Thought=>Path"];
+    let j = env.json(&swap);
+    assert_eq!(
+        (&j["before"]["pips"]["C"], &j["after"]["pips"]["C"], &j["change"]["pips"]["C"]),
+        (&json!(2), &json!(0), &json!(-2))
+    );
+    let text = env.text(&swap);
+    assert!(text.contains("{C} 2 -> 0 (-2)"), "{text}");
+}
+
 // ------------------------------------------------------------------------------------------------ the real decks
 
 /// Every deck of `mine` with the real catalog. The role table is built in a scratch directory, so the test does not

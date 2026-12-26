@@ -2,7 +2,8 @@
 //! Read-only. It counts and flags; it gives no verdict on a card. See README.md ("Census").
 //!
 //! The deck is `data/decks.json`, the cards are the catalog (`oracle.json`) with its role table (`roles.json`), the
-//! ownership is `data/ownership.toml`. Cards are read by their front face. Commanders are not in the library: they are
+//! ownership is `data/ownership.toml`. Cards are read by their front face (a tutor's search sees both halves of a split
+//! card). Commanders are not in the library: they are
 //! named apart and are in no count of odds, curve, types, mana or pips (the Limits section does read them).
 
 use crate::data::{self, Project, front_face};
@@ -12,11 +13,11 @@ use crate::facts;
 use crate::knowledge::{self, Card, Index, Legal, fold};
 use crate::ownership::{self, DeckRecord};
 use crate::{map, roles};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub const USAGE: &str =
     "usage: cardgen census --deck KEY [--swap \"Out=>In\" ...] [--seen N] [--json] [--data-dir DIR]";
@@ -44,15 +45,17 @@ const CARD_TYPES: [&str; 8] =
 const ODDS_RULE: &str = "odds = the chance of at least one of the cards among the cards seen from the library \
      (hypergeometric); commanders are not in the library";
 const TUTOR_RULE: &str = "tutors = cards of the library with the tutor role that are not already counted and whose \
-     search (read from Oracle text: card type, subtype, supertype, colour, mana value, name) can find one of the cards; \
-     a search limit that cannot be read is listed apart, not counted";
+     search (read from Oracle text: card type, subtype, supertype, colour, mana value, mana cost, name) can find one of \
+     the cards; a variable mana value limit (X or less, equal to ..., less than ...) is taken as one that can be met; \
+     a tutor whose search puts the card into the graveyard is counted and marked; a search limit that cannot be read is \
+     listed apart, not counted";
 const SOURCE_RULE: &str = "a card is a source of a colour when the catalog's produced_mana has it (so an 'any color' \
      card is a source of every colour, and so are Treasure makers, filters, restricted mana and a card that gives the \
      mana to an opponent); a land with no produced_mana that searches for a land (a fetchland) is a source of the \
      colours of the lands of this library it can find; a nonland whose only land is another face is listed apart; \
      effects that change other lands (Urborg, Chromatic Lantern) and nonland land searches are not counted";
-const PIP_RULE: &str = "coloured symbols in the front-face mana costs of the nonland cards; a hybrid symbol counts for \
-     each of its colours, a {2/W} for W and a Phyrexian symbol for its colour (both for a hybrid Phyrexian one)";
+const PIP_RULE: &str = "coloured and {C} symbols in the front-face mana costs of the nonland cards; a hybrid symbol \
+     counts for each of its colours, a {2/W} for W and a Phyrexian symbol for its colour (both for a hybrid Phyrexian one)";
 const INVARIANTS_NOTE: &str = "invariants are not recorded yet, so no swap is checked against them: read the counts \
      the plan relies on from the deck guide";
 const SLOT_RULE: &str = "Slot rule v2, a heuristic over role tags: land for land; nonlands share a role family; mana \
@@ -119,12 +122,35 @@ fn mana_value(c: &Card) -> f32 {
         .sum()
 }
 
-/// the colours of the front face's cost (empty: colourless)
-fn colours(c: &Card) -> BTreeSet<char> {
-    if c.raw.keywords.iter().any(|k| k == "Devoid") {
-        return BTreeSet::new();
+/// the colours of every card as the catalog gives them, by oracle id: the card's own (both halves of a split card),
+/// else its front face's. `knowledge::Raw` does not keep them.
+fn catalog_colours(path: &Path) -> Result<HashMap<String, BTreeSet<char>>, String> {
+    #[derive(Deserialize)]
+    struct Oracle {
+        cards: Vec<Record>,
     }
-    symbols(front_cost(c)).flat_map(|s| s.chars()).filter(|ch| "WUBRG".contains(*ch)).collect()
+    #[derive(Deserialize)]
+    struct Record {
+        #[serde(default)]
+        oracle_id: String,
+        colors: Option<Vec<String>>,
+        card_faces: Option<Vec<Front>>,
+    }
+    #[derive(Deserialize)]
+    struct Front {
+        colors: Option<Vec<String>>,
+    }
+    let oracle: Oracle =
+        serde_json::from_str(&data::read(path)?).map_err(|e| format!("{}: cannot read it ({e})", path.display()))?;
+    Ok(oracle
+        .cards
+        .into_iter()
+        .map(|c| {
+            let front = || c.card_faces.and_then(|f| f.into_iter().next()).and_then(|f| f.colors);
+            let colours = c.colors.or_else(front).unwrap_or_default();
+            (c.oracle_id, colours.iter().filter_map(|s| s.chars().next()).collect())
+        })
+        .collect())
 }
 
 fn produced(c: &Card) -> BTreeSet<char> {
@@ -176,15 +202,27 @@ enum Value0 {
     AtMost(f32),
     AtLeast(f32),
     Exactly(f32),
+    Either(f32, f32),
+    /// `mana cost {0} or {1}`: the printed cost, not the mana value
+    ZeroOrOneCost,
 }
 
-/// one `search your library for ... card` of a card
+/// one card a `search your library for ...` of a card asks for (`a blue card, a red card` asks for two)
 #[derive(Debug, Clone)]
 struct Search {
     /// any one of these (each a conjunction; an empty one is "a card")
     any_of: Vec<Vec<Term>>,
     value: Value0,
     named: Option<String>,
+    /// what is found goes into the graveyard
+    to_graveyard: bool,
+}
+
+/// what a search reads a card with
+struct Reader<'a> {
+    index: &'a Index,
+    subtypes: BTreeSet<String>,
+    colours: HashMap<String, BTreeSet<char>>,
 }
 
 const COLOUR_WORDS: [(&str, char); 5] = [("white", 'W'), ("blue", 'U'), ("black", 'B'), ("red", 'R'), ("green", 'G')];
@@ -211,45 +249,72 @@ fn term(word: &str, subtypes: &BTreeSet<String>) -> Option<Term> {
     })
 }
 
-/// the mana value limit and the name after the word `card` of a search; `None`: a limit that cannot be read
-fn limits(rest: &str, own_value: f32) -> Option<(Value0, Option<String>)> {
-    let rest = rest.trim();
-    if let Some(n) = rest.strip_prefix("named ") {
-        let n = n.split(',').next().unwrap_or("").split(" and ").next().unwrap_or("");
-        return Some((Value0::Any, Some(fold(n))));
-    }
-    if rest.starts_with("that ") {
-        return None;
-    }
-    let Some(with) = rest.strip_prefix("with ") else { return Some((Value0::Any, None)) };
-    if with.starts_with("different names") {
-        return Some((Value0::Any, None));
-    }
-    if with.starts_with("the same mana value as this card") {
-        return Some((Value0::Exactly(own_value), None));
-    }
-    if with.starts_with("mana cost {0} or {1}") {
-        return Some((Value0::AtMost(1.0), None));
-    }
-    let v = with.strip_prefix("mana value ")?;
-    if v.starts_with("x ") || v.starts_with("equal to ") || v.starts_with("less than or equal to ") {
-        return Some((Value0::Any, None));
-    }
-    let (number, after) = v.split_once(' ').unwrap_or((v, ""));
-    let n: f32 = number.trim_end_matches([',', '.']).parse().ok()?;
-    Some(match after {
-        a if a.starts_with("or less") => (Value0::AtMost(n), None),
-        a if a.starts_with("or greater") => (Value0::AtLeast(n), None),
-        _ => (Value0::Exactly(n), None),
-    })
+/// words that can join two things a search asks for, or a search to what is done with the cards
+const JOINERS: [&str; 8] = [", and/or ", ", and ", ", or ", ", ", " and/or ", " and ", " or ", " "];
+/// the first words of what is done with the cards: nothing from here on limits the search
+const ACTIONS: [&str; 13] = [
+    "put", "puts", "reveal", "reveals", "[reveal", "exile", "exiles", "then", "shuffle", "shuffles", "cast", "where",
+    "instead",
+];
+
+/// the joiner a text starts with, and the text after it
+fn joined(text: &str) -> Option<(&str, &str)> {
+    JOINERS.iter().find_map(|j| text.strip_prefix(j).map(|rest| (*j, rest)))
 }
 
-/// the search that starts with `for` in one sentence
-fn search_of(after_for: &str, own_value: f32, subtypes: &BTreeSet<String>) -> Option<Search> {
-    let words: Vec<&str> = after_for.split_whitespace().collect();
-    let at = words.iter().position(|w| matches!(w.trim_end_matches([',', ':']), "card" | "cards"))?;
-    let desc = words[..at].join(" ").replace(" and/or ", ",").replace(" or ", ",");
-    let rest = words[at + 1..].join(" ");
+/// the longest card name of the catalog that a text starts with, and the text after it
+fn card_name<'a>(text: &'a str, index: &Index) -> Option<(String, &'a str)> {
+    let ends =
+        std::iter::once(text.len()).chain(text.char_indices().rev().filter(|x| " ,)".contains(x.1)).map(|x| x.0));
+    ends.map(|end| text.split_at(end)).find(|(n, _)| !index.lookup(n).is_empty()).map(|(n, rest)| (fold(n), rest))
+}
+
+/// the limit after `with`, and the text after it; `None`: a limit that cannot be read
+fn limit(with: &str, own_value: f32) -> Option<(Value0, &str)> {
+    if let Some(rest) = with.strip_prefix("different names") {
+        // `... that each have mana value X or less`
+        return match rest.strip_prefix(" that each have ") {
+            Some(more) => limit(more, own_value),
+            None => Some((Value0::Any, rest)),
+        };
+    }
+    if let Some(rest) = with.strip_prefix("the same mana value as this card") {
+        return Some((Value0::Exactly(own_value), rest));
+    }
+    if let Some(rest) = with.strip_prefix("mana cost {0} or {1}") {
+        return Some((Value0::ZeroOrOneCost, rest));
+    }
+    let v = with.strip_prefix("mana value ")?;
+    if let Some(rest) = v.strip_prefix("x or less").or_else(|| v.strip_prefix('x')) {
+        return Some((Value0::Any, rest));
+    }
+    if v.starts_with("equal to ") || v.starts_with("less than ") {
+        let end = [",", " and put", " and reveal", " and exile"].iter().filter_map(|p| v.find(p)).min();
+        let (variable, rest) = v.split_at(end.unwrap_or(v.len()));
+        // `... that Aura and with a different name`: a second limit, or a second card
+        let more = [" and ", " with ", " or a ", " or an "].iter().any(|p| variable.contains(p));
+        return (!more).then_some((Value0::Any, rest));
+    }
+    let digits = |s: &str| s.len() - s.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+    let (number, rest) = v.split_at(digits(v));
+    let n: f32 = number.parse().ok()?;
+    if let Some(rest) = rest.strip_prefix(" or less") {
+        return Some((Value0::AtMost(n), rest));
+    }
+    if let Some(rest) = rest.strip_prefix(" or greater") {
+        return Some((Value0::AtLeast(n), rest));
+    }
+    if let Some((second, more)) = rest.strip_prefix(" or ").map(|m| m.split_at(digits(m)))
+        && let Ok(second) = second.parse()
+    {
+        return Some((Value0::Either(n, second), more));
+    }
+    Some((Value0::Exactly(n), rest))
+}
+
+/// the alternatives named by the words before `card`; `None`: a word that cannot be read
+fn alternatives(desc: &str, subtypes: &BTreeSet<String>) -> Option<Vec<Vec<Term>>> {
+    let desc = desc.replace(" and/or ", ",").replace(" or ", ",");
     let mut any_of = vec![];
     for alt in desc.split(',') {
         let mut terms = vec![];
@@ -258,68 +323,188 @@ fn search_of(after_for: &str, own_value: f32, subtypes: &BTreeSet<String>) -> Op
         }
         any_of.push(terms);
     }
-    // `a basic Forest or Island card`: basic covers every land type listed
-    let basic = Term::Super("basic".into());
-    if any_of.first().is_some_and(|a| a.contains(&basic)) {
-        for alt in any_of.iter_mut().skip(1) {
-            if matches!(alt.as_slice(), [Term::Subtype(_)]) {
-                alt.push(basic.clone());
-            }
-        }
-    }
     // `three cards`, `a card`: the empty conjunction matches every card
     if any_of.len() > 1 {
         any_of.retain(|a| !a.is_empty());
     }
-    let (value, named) = limits(&rest, own_value)?;
-    Some(Search { any_of, value, named })
+    let noun = |t: &Term| matches!(t, Term::Type(_) | Term::Permanent | Term::Subtype(_));
+    let colour = |t: &Term| matches!(t, Term::Colour(_) | Term::Colourless | Term::Multicoloured);
+    // taken before the sharing below: `basic` alone (`a basic, sphere, or locus land card`) covers its own noun only
+    let first = any_of.first().filter(|a| a.iter().any(noun)).cloned().unwrap_or_default();
+    // `a red or white instant card`, `a basic, sphere, or locus land card`: adjectives alone share the last noun
+    let last = any_of.last().cloned().unwrap_or_default();
+    if let Some(head) = last.iter().rfind(|t| noun(t)) {
+        for alt in any_of.iter_mut().filter(|a| !a.is_empty() && !a.iter().any(noun)) {
+            // `white or blue legendary creature` could mean two things
+            if last.iter().any(|t| !noun(t) && !(colour(t) && alt.iter().any(colour))) {
+                return None;
+            }
+            alt.push(head.clone());
+        }
+    }
+    // `a basic Forest or Island card`, `red instant and/or sorcery cards`: the first adjectives cover the nouns after
+    let adjectives: Vec<Term> = first.into_iter().filter(|t| !noun(t)).collect();
+    for alt in any_of.iter_mut().skip(1) {
+        if alt.iter().all(noun) {
+            alt.extend(adjectives.iter().cloned());
+        }
+    }
+    Some(any_of)
 }
 
-/// every library search of a card's text (reminder text included, so transmute is read); `None` for one whose limit
-/// cannot be read
-fn searches(c: &Card, subtypes: &BTreeSet<String>) -> Vec<Option<Search>> {
+/// the words before the first `card` of a text, what they ask for and the text after that word; `None`: there is no
+/// `card`, or a word before it cannot be read
+fn described<'a>(text: &'a str, subtypes: &BTreeSet<String>) -> Option<(&'a str, Vec<Vec<Term>>, &'a str)> {
+    let mut at = 0;
+    loop {
+        let word = text[at..].split(' ').next().unwrap_or("");
+        let bare = word.trim_end_matches([',', ':', ')']);
+        if bare == "card" || bare == "cards" {
+            let desc = &text[..at];
+            return Some((desc, alternatives(desc, subtypes)?, &text[at + bare.len()..]));
+        }
+        at += word.len() + 1;
+        if at >= text.len() {
+            return None;
+        }
+    }
+}
+
+/// the first `... card` of a text with its limit, the text after them, and whether the words count the cards (`a number
+/// of`); `None`: a part of it cannot be read
+fn wanted<'a>(text: &'a str, own_value: f32, reader: &Reader) -> Option<(Search, &'a str, bool)> {
+    let (desc, any_of, mut rest) = described(text, &reader.subtypes)?;
+    let mut search = Search { any_of, value: Value0::Any, named: None, to_graveyard: false };
+    if let Some(named) = rest.strip_prefix(" named ") {
+        let (name, after) = card_name(named, reader.index)?;
+        (search.named, rest) = (Some(name), after);
+    } else if let Some(with) = rest.strip_prefix(" with ") {
+        (search.value, rest) = limit(with, own_value)?;
+    }
+    Some((search, rest, desc.split_whitespace().any(|w| w == "number")))
+}
+
+/// every card one search asks for, added to `out` (`None` at the first part that cannot be read); returns the text
+/// left, which may hold another search
+fn search_of<'a>(after_for: &'a str, own_value: f32, reader: &Reader, out: &mut Vec<Option<Search>>) -> &'a str {
+    let from = out.len();
+    let mut text = after_for;
+    let left = loop {
+        let Some((search, mut rest, number)) = wanted(text, own_value, reader) else {
+            out.push(None);
+            return after_for;
+        };
+        // `named Heart-Piercer Bow or Vial of Dragonfire`
+        let mut names = vec![];
+        while search.named.is_some() {
+            let more = joined(rest).filter(|(j, _)| j.ends_with("or "));
+            let Some((name, after)) = more.and_then(|(_, t)| card_name(t, reader.index)) else { break };
+            names.push(name);
+            rest = after;
+        }
+        let next = match joined(rest) {
+            _ if rest.is_empty() || rest == ")" => None,
+            Some((_, t)) if ACTIONS.contains(&t.split([' ', ',']).next().unwrap_or("")) => None,
+            // `a number of basic land cards equal to ...` counts the cards
+            Some((_, t)) if number && (t.starts_with("equal to ") || t.starts_with("less than or equal to ")) => None,
+            // another card; anything else (`and a different name`) limits this one
+            Some((j, t)) if j != " " && described(t, &reader.subtypes).is_some() => Some(t),
+            _ => {
+                out.push(None);
+                return after_for;
+            }
+        };
+        for name in names {
+            out.push(Some(Search { named: Some(name), ..search.clone() }));
+        }
+        out.push(Some(search));
+        match next {
+            Some(t) => text = t,
+            None => break rest,
+        }
+    };
+    let graveyard = (left.contains("into your graveyard") || left.contains("into their graveyard"))
+        && !["hand", "battlefield", "top of"].iter().any(|w| left.contains(w));
+    for s in out[from..].iter_mut().flatten() {
+        s.to_graveyard = graveyard;
+    }
+    left
+}
+
+/// every library search of a card's text (reminder text included, so transmute is read), one entry per card asked for;
+/// `None` for a part that cannot be read
+fn searches(c: &Card, reader: &Reader) -> Vec<Option<Search>> {
     let text = c.text.to_lowercase();
     let mut out = vec![];
     for sentence in text.split(['.', '\n']) {
-        let Some(start) = sentence.find("search") else { continue };
-        let Some((zone, after)) = sentence[start..].split_once(" for ") else { continue };
-        if !["your library", "their library", "and library", "and/or library"].iter().any(|z| zone.contains(z)) {
-            continue;
+        let mut left = sentence;
+        while let Some(start) = left.find("search") {
+            let Some((zone, after)) = left[start..].split_once(" for ") else { break };
+            left = if ["your library", "their library", "and library", "and/or library"]
+                .iter()
+                .any(|z| zone.contains(z))
+            {
+                search_of(after, c.cmc, reader, &mut out)
+            } else {
+                after
+            };
         }
-        out.push(search_of(after, mana_value(c), subtypes));
     }
     out
 }
 
-fn term_matches(t: &Term, c: &Card) -> bool {
-    let (head, subs) = type_words(front_type(c));
-    let has = |w: &str| head.iter().any(|x| x == w);
-    match t {
-        Term::Type(w) | Term::Super(w) => has(w),
-        Term::Permanent => !has("instant") && !has("sorcery"),
-        Term::Not(w) => !has(w),
-        Term::Colour(col) => colours(c).contains(col),
-        Term::Colourless => colours(c).is_empty(),
-        Term::Multicoloured => colours(c).len() > 1,
-        Term::Subtype(w) => subs.iter().any(|x| x == w),
+/// the type words a search sees: both halves of a split card (rule 709.4), else the front face
+fn search_types(c: &Card) -> (Vec<String>, Vec<String>) {
+    let (mut head, mut subs) = type_words(front_type(c));
+    if c.raw.layout == "split" {
+        for half in c.raw.type_line.split(" // ").skip(1) {
+            let (h, s) = type_words(half);
+            head.extend(h);
+            subs.extend(s);
+        }
     }
+    (head, subs)
 }
 
-impl Search {
-    fn finds(&self, c: &Card) -> bool {
-        let v = mana_value(c);
-        let value = match self.value {
+impl Reader<'_> {
+    fn term_matches(&self, t: &Term, c: &Card) -> bool {
+        let (head, subs) = search_types(c);
+        let has = |w: &str| head.iter().any(|x| x == w);
+        let colours = self.colours.get(&c.raw.oracle_id);
+        let count = colours.map_or(0, BTreeSet::len);
+        match t {
+            Term::Type(w) | Term::Super(w) => has(w),
+            Term::Permanent => !has("instant") && !has("sorcery"),
+            Term::Not(w) => !has(w),
+            Term::Colour(col) => colours.is_some_and(|x| x.contains(col)),
+            Term::Colourless => count == 0,
+            Term::Multicoloured => count > 1,
+            Term::Subtype(w) => subs.iter().any(|x| x == w),
+        }
+    }
+
+    /// whether the search can find the card in a library (a split card there has its combined mana value)
+    fn finds(&self, s: &Search, c: &Card) -> bool {
+        let v = c.cmc;
+        let split = c.raw.layout == "split";
+        let value = match s.value {
             Value0::Any => true,
             Value0::AtMost(n) => v <= n,
             Value0::AtLeast(n) => v >= n,
             Value0::Exactly(n) => v == n,
+            Value0::Either(a, b) => v == a || v == b,
+            Value0::ZeroOrOneCost => !split && matches!(front_cost(c), "{0}" | "{1}"),
         };
-        let front = fold(c.raw.name.split(" // ").next().unwrap_or(""));
+        // a split card in a library has both its names
+        let halves = if split { usize::MAX } else { 1 };
+        let named = |n: &String| c.key == *n || c.raw.name.split(" // ").take(halves).any(|f| fold(f) == *n);
         value
-            && self.named.as_ref().is_none_or(|n| *n == front)
-            && self.any_of.iter().any(|alt| alt.iter().all(|t| term_matches(t, c)))
+            && s.named.as_ref().is_none_or(named)
+            && s.any_of.iter().any(|alt| alt.iter().all(|t| self.term_matches(t, c)))
     }
+}
 
+impl Search {
     /// every alternative asks for a land or a basic land type
     fn for_lands_only(&self) -> bool {
         self.any_of.iter().all(|alt| {
@@ -337,15 +522,15 @@ fn subtype_words(index: &Index) -> BTreeSet<String> {
 }
 
 /// the colours a fetchland of this library gives: those of the lands it can find
-fn fetched(index: &Index, library: &[u32], c: &Card, subtypes: &BTreeSet<String>) -> BTreeSet<char> {
+fn fetched(reader: &Reader, library: &[u32], c: &Card) -> BTreeSet<char> {
     let mut out = BTreeSet::new();
     if !is_land(c) || c.raw.produced_mana.as_ref().is_some_and(|m| !m.is_empty()) {
         return out;
     }
-    for s in searches(c, subtypes).into_iter().flatten().filter(Search::for_lands_only) {
+    for s in searches(c, reader).into_iter().flatten().filter(Search::for_lands_only) {
         for &i in library {
-            let land = &index.cards[i as usize];
-            if is_land(land) && s.finds(land) {
+            let land = &reader.index.cards[i as usize];
+            if is_land(land) && reader.finds(&s, land) {
                 out.extend(produced(land));
             }
         }
@@ -365,12 +550,16 @@ struct Row {
     /// `None` for the rows that are the tutors themselves
     tutors: Option<usize>,
     tutor_cards: Vec<String>,
+    /// the tutors (commanders included) whose searches put what they find into the graveyard
+    tutor_cards_to_graveyard: Vec<String>,
     tutors_not_read: Option<usize>,
     tutor_cards_not_read: Vec<String>,
     /// commanders with the role (never in the count or the odds)
     commanders: Vec<String>,
     /// commanders that can search for one of the cards
     commander_tutors: Vec<String>,
+    /// commanders whose search limit cannot be read
+    commander_tutors_not_read: Vec<String>,
 }
 
 #[derive(Serialize, Default)]
@@ -428,11 +617,18 @@ pub fn odds(library: usize, copies: usize, seen: usize) -> u32 {
     ((1.0 - none) * 100.0).round() as u32
 }
 
+/// what a tutor's searches can do for a list of cards
+enum Reach {
+    Finds { graveyard_only: bool },
+    NotRead,
+    CannotFind,
+}
+
 /// what every list of a run is counted against
 struct Deck<'a> {
     index: &'a Index,
     table: &'a Table,
-    subtypes: BTreeSet<String>,
+    reader: Reader<'a>,
     commanders: Vec<u32>,
     ident: u8,
     seen: usize,
@@ -450,32 +646,42 @@ impl Deck<'_> {
             .filter(|&i| has(i) && land.is_none_or(|l| is_land(&index.cards[i as usize]) == l))
             .collect();
         let finding = !roles.contains(&"tutor");
-        let (mut found, mut not_read, mut commander_tutors) = (vec![], vec![], vec![]);
-        // Some(true): finds a member; Some(false): has a limit that cannot be read; None: cannot find one
-        let can_find = |t: u32| -> Option<bool> {
-            let s = searches(&index.cards[t as usize], &self.subtypes);
-            let finds =
-                s.iter().flatten().any(|s| members.iter().any(|&m| m != t && s.finds(&index.cards[m as usize])));
+        let (mut found, mut not_read, mut graveyard) = (vec![], vec![], vec![]);
+        let (mut commander_tutors, mut commanders_not_read) = (vec![], vec![]);
+        let can_find = |t: u32| -> Reach {
+            let s = searches(&index.cards[t as usize], &self.reader);
+            let finding: Vec<&Search> = s
+                .iter()
+                .flatten()
+                .filter(|s| members.iter().any(|&m| m != t && self.reader.finds(s, &index.cards[m as usize])))
+                .collect();
             match () {
-                _ if finds => Some(true),
-                _ if s.is_empty() || s.iter().any(Option::is_none) => Some(false),
-                _ => None,
+                _ if !finding.is_empty() => Reach::Finds { graveyard_only: finding.iter().all(|s| s.to_graveyard) },
+                _ if s.is_empty() || s.iter().any(Option::is_none) => Reach::NotRead,
+                _ => Reach::CannotFind,
             }
         };
         if finding && !members.is_empty() {
             for &t in library.iter().filter(|&&t| has_role(index, t, "tutor") && !members.contains(&t)) {
                 match can_find(t) {
-                    Some(true) => found.push(t),
-                    Some(false) => not_read.push(t),
-                    None => {}
+                    Reach::Finds { graveyard_only } => {
+                        found.push(t);
+                        graveyard.extend(graveyard_only.then_some(t));
+                    }
+                    Reach::NotRead => not_read.push(t),
+                    Reach::CannotFind => {}
                 }
             }
-            commander_tutors = self
-                .commanders
-                .iter()
-                .copied()
-                .filter(|&t| has_role(index, t, "tutor") && can_find(t) == Some(true))
-                .collect();
+            for &t in self.commanders.iter().filter(|&&t| has_role(index, t, "tutor")) {
+                match can_find(t) {
+                    Reach::Finds { graveyard_only } => {
+                        commander_tutors.push(t);
+                        graveyard.extend(graveyard_only.then_some(t));
+                    }
+                    Reach::NotRead => commanders_not_read.push(t),
+                    Reach::CannotFind => {}
+                }
+            }
         }
         Row {
             role: label,
@@ -484,10 +690,12 @@ impl Deck<'_> {
             cards: names(index, &members),
             tutors: finding.then_some(found.len()),
             tutor_cards: names(index, &found),
+            tutor_cards_to_graveyard: names(index, &graveyard),
             tutors_not_read: finding.then_some(not_read.len()),
             tutor_cards_not_read: names(index, &not_read),
             commanders: names(index, &self.commanders.iter().copied().filter(|&i| has(i)).collect::<Vec<_>>()),
             commander_tutors: names(index, &commander_tutors),
+            commander_tutors_not_read: names(index, &commanders_not_read),
         }
     }
 
@@ -535,7 +743,7 @@ impl Deck<'_> {
         for &i in library {
             let c = card(i);
             let mut gives = produced(c);
-            gives.extend(fetched(index, library, c, &self.subtypes));
+            gives.extend(fetched(&self.reader, library, c));
             for col in gives {
                 let s = sources.get_mut(&col.to_string()).expect("every colour has an entry");
                 let (n, list) = if is_land(c) {
@@ -554,7 +762,10 @@ impl Deck<'_> {
         for &i in &nonland {
             for s in symbols(front_cost(card(i))) {
                 for part in s.split('/') {
-                    if let Some(n) = pips.get_mut(part) {
+                    // {C} has an entry only when a card needs it
+                    if part == "C" {
+                        *pips.entry("C".into()).or_default() += 1;
+                    } else if let Some(n) = pips.get_mut(part) {
                         *n += 1;
                     }
                 }
@@ -1020,14 +1231,21 @@ fn build(project: &Project, o: &Options) -> Result<Report, String> {
         game_changer_rule: gc_rule,
         guide,
     };
-    let ctx =
-        Deck { index: &index, table: &table, subtypes: subtype_words(&index), commanders, ident, seen: o.seen, waived };
-    let before = ctx.side(&library);
+    let catalog = knowledge::knowledge_dir(project, o.data_dir.as_deref())?.join("oracle.json");
+    let reader = Reader { index: &index, subtypes: subtype_words(&index), colours: catalog_colours(&catalog)? };
+    let ctx = Deck { index: &index, table: &table, reader, commanders, ident, seen: o.seen, waived };
+    let mut before = ctx.side(&library);
     let (after, verdicts, ownership, engine) = if swaps.is_empty() {
         (None, vec![], None, vec![])
     } else {
+        let mut after = ctx.side(&after);
+        // both sides have the {C} entry when one of them does, so it has a change
+        if before.pips.contains_key("C") || after.pips.contains_key("C") {
+            before.pips.entry("C".into()).or_default();
+            after.pips.entry("C".into()).or_default();
+        }
         (
-            Some(ctx.side(&after)),
+            Some(after),
             swaps.iter().map(|&(out, inc)| judge(&index, &table, out, inc)).collect(),
             Some(ownership_of(project, &index, &key, &mine, &swaps)?),
             engine_of(project, &index, &swaps)?,
@@ -1179,6 +1397,11 @@ impl Text<'_> {
             self.names("cards", &b.cards, a.map(|a| a.cards.as_slice()));
             self.names("tutors", &b.tutor_cards, a.map(|a| a.tutor_cards.as_slice()));
             self.names(
+                "tutors that put it into the graveyard",
+                &b.tutor_cards_to_graveyard,
+                a.map(|a| a.tutor_cards_to_graveyard.as_slice()),
+            );
+            self.names(
                 "tutors whose limit was not read (not counted)",
                 &b.tutor_cards_not_read,
                 a.map(|a| a.tutor_cards_not_read.as_slice()),
@@ -1188,6 +1411,11 @@ impl Text<'_> {
                 "commander that can search for one",
                 &b.commander_tutors,
                 a.map(|a| a.commander_tutors.as_slice()),
+            );
+            self.names(
+                "commander whose limit was not read",
+                &b.commander_tutors_not_read,
+                a.map(|a| a.commander_tutors_not_read.as_slice()),
             );
         }
         if !none.is_empty() {
