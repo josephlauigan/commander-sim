@@ -81,6 +81,7 @@
 1 The Eldest Reborn (dom) 90
 1 The Queen of Dale (hob) 217
 1 The Restoration of Eiganjo // Architect of Restoration (neo) 34
+1 The Wind Crystal (fin) 330
 1 Three Blind Mice (woe) 35
 1 Tymaret Calls the Dead (pthb) 118p
 1 Tymna the Weaver (fca) 18

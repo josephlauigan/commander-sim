@@ -21,7 +21,7 @@ those of the cEDH list in `FINDINGS-old-list.md`.
 - **Counts:** artifacts 6 => 7, sorceries 7 => 6; enchantments 28, lands 28, Game Changers 12 unchanged; white pips 48 => 49, {W}{W} cards 15 => 16.
 - **Checks:** The Wind Crystal is Commander-legal, identity W, not a Game Changer; Idyllic Tutor was in the `tymna_esior` list on origin/main (59c188f9f). Commander Spellbook refetched 2026-12-24: the same 2 included combinations, 46 near-misses (47 before). The Wind Crystal is in one (Appa, Steadfast Guardian with Restoration Angel and Pearl Medallion: infinite creature tokens).
 - **Plan file:** Idyllic Tutor leaves the `tutors` row of `code/data/plans/tymna_esior.toml`.
-- **Ownership:** The Wind Crystal `have` (no printing line yet); Idyllic Tutor was `proxy`. Proxies 21 => 20.
+- **Ownership:** The Wind Crystal `have` (printing fin 330); Idyllic Tutor was `proxy`. Proxies 21 => 20.
 - **Engine facts (after the verdict):** The Wind Crystal is Full-auto (compiled, not hand-verified). No engine sim has run on this change.
 - **KB:** `cardgen find --name NAME --full` for The Wind Crystal, Idyllic Tutor, Court of Cunning and Leyline of Hope (data 2026-12-23, roles rules-only).
 
