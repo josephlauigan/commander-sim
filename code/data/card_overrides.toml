@@ -8145,8 +8145,10 @@ status = "Full"
 note = "Hero spells cost {1} less; whenever you attack, a Hero card from the top four to hand, the rest to the bottom in a random order (card code in impls/t0_captain.rs)"
 
 ["Dismantling Wave"]
+tags = "rem=destroy tgt=nl"
+dsl = []
 status = "Full"
-note = "destroy up to one target artifact or enchantment (compiled); cycling {6}{W}{W} (the AI when it takes more from opponents than from itself, or with spare mana at the end of turn): draw, and destroy all artifacts and enchantments (card code in impls/t0_captain.rs)"
+note = "for each opponent, destroy up to one target artifact or enchantment that player controls (card code in impls/slotted.rs); cycling {6}{W}{W} (the AI when it takes more from opponents than from itself, or with spare mana at the end of turn): draw, and destroy all artifacts and enchantments (card code in impls/t0_captain.rs)"
 
 ["Hawkeye, Avenging Archer"]
 dsl = []
@@ -11132,3 +11134,10 @@ tags = "leg pow=4 thor"
 
 ["Kitsa, Otterball Elite"]
 paths_ok = "compiled: {T}, draw a card then discard a card; card code: the {2}, {T} copy of your instant or sorcery (t0_stella.rs for the AI, human/abilities.rs for a person)"
+
+["Settle the Wreckage"]
+types = "I"
+tags = "wipe=exile"
+dsl = []
+status = "Partial"
+note = "exiles all the creatures of its target player (card code in impls/slotted.rs): attacking or not, and that player searches for no basic lands"
