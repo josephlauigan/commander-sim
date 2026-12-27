@@ -1004,20 +1004,24 @@ pub fn attempt(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
     // table answers with everything it has
     if protects {
         let cmb = all()[i as usize];
-        let (ok, _, casts) = (cmb.ready)(g, p);
+        let (ok, keys, casts) = (cmb.ready)(g, p);
         let turns = g.player(p).turns;
         if ok && playable(g, p, cmb, &casts) && g.player(p).combo_turn != Some((turns, cmb.name)) {
             let need = mana_need(g, p, cmb, &casts);
             // what the protection has to leave: the line's costs, and what a Sisay line's plan still fetches and casts
             let mut parts = line_parts(g, p, cmb, &casts);
             parts.extend(crate::impls::t6_combos_t6::plan_bill(g, p, cmb.name));
+            // the line's pieces: one that makes mana (a Bloom Tender that must still be able to tap) is left
+            // untapped by the protection where that can be done
+            let mut pieces = keys;
+            pieces.extend(cmb.steps.iter().flat_map(|s| (s.keys)(g, p)));
             if t6 {
-                crate::ai::t6_table::protect_line(g, p, need, parts)?;
+                crate::ai::t6_table::protect_line(g, p, need, parts, pieces)?;
             } else {
                 // --- stage4: the opt-in deck's step: Silence also against a single answer when it holds no Orim's Chant,
                 // and only if the line is still playable and priced right with the protection spell counted as cast
                 let reprice = |g: &Game, c: CardId| line_after_cast(g, p, cmb, c);
-                crate::ai::t6_table::protect_line_opt_in(g, p, need, parts, &reprice)?;
+                crate::ai::t6_table::protect_line_opt_in(g, p, need, parts, pieces, &reprice)?;
             }
         }
     }

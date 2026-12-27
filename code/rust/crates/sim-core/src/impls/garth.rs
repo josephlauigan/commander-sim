@@ -253,6 +253,14 @@ fn options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
             _ => {}
         }
     }
+    // (as `garth_go` asks: the copy is paid for, taxes included)
+    out.retain(|o| match o.act {
+        Some(Action::Ability { arg, .. }) => {
+            let (i, extra) = unpack(arg);
+            plan_for(g, p, i, extra).is_some()
+        }
+        _ => true,
+    });
     Ok(out)
 }
 

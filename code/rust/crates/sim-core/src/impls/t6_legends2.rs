@@ -552,7 +552,8 @@ fn turtle_regrow_pick(g: &Game, p: PlayerId, turtle: CardId) -> Option<CardId> {
 /// creature when it is worth 5+). Both in a main phase.
 fn turtle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let mut o = vec![];
-    if post.is_none() {
+    // (as `turtle_channel` asks: a card really in hand, not an exiled one held there)
+    if post.is_none() || !crate::engine::values::hand_proper(g, p).contains(&c) {
         return Ok(o);
     }
     if can_pay(g, p, 2, "G", false)

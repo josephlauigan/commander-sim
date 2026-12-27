@@ -276,7 +276,7 @@ fn endurance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// Evoke: exile a green card from hand (instant speed, with flash). The AI does it when the full cost isn't payable
 /// and the enters effect is wanted; a person whenever they hold another green card.
 fn endurance_evoke(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if !g.player(p).hand.contains(&c) || evoke_pitch(g, p, c).is_none() {
+    if !g.player(p).hand.contains(&c) || evoke_pitch(g, p, c).is_none() || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     if !crate::human::is_human(g, p) {

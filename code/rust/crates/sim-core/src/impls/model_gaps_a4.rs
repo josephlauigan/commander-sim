@@ -195,7 +195,8 @@ fn siege_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
             }
         }
     }
-    best
+    // (as `siege_go` asks: only a finisher is worth any Goblin)
+    best.filter(|&(t, _)| siege_fodder(g, p, src, matches!(t, Tgt::Player(_))).is_some())
 }
 
 fn siege_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {

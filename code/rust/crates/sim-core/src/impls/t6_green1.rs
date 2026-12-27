@@ -499,7 +499,9 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
 fn vibrance_evoke(g: &mut Game, p: PlayerId, mode: i64) -> Res<bool> {
     let Some(c) = g.db.id("Vibrance") else { return Ok(false) };
     let pips = if mode == 2 { "GG" } else { "RR" };
-    let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(false) };
+    if !g.player(p).hand.contains(&c) {
+        return Ok(false);
+    }
     let n_cost = crate::engine::mana::cost_of_mode(g, p, c, 0, pips);
     if !can_pay_spell(g, p, c, &n_cost, false) {
         return Ok(false);
@@ -507,7 +509,8 @@ fn vibrance_evoke(g: &mut Game, p: PlayerId, mode: i64) -> Res<bool> {
     if !pay_spell(g, p, c, &n_cost, false)?.checked() {
         return Ok(false);
     }
-    g.player_mut(p).hand.remove(i);
+    // (the payment may have exiled another card of the hand, a Spirit Guide: found again)
+    crate::impls::partials::remove_card(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} evokes Vibrance ({})", g.player(p).name, pips);
     let through = crate::engine::cast::cast_unstacked(g, p, c)?;

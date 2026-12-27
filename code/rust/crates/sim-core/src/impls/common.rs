@@ -2397,6 +2397,10 @@ fn sign_in_blood(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 // ---- Otawara, Soaring City: channel {3}{U} (less per legendary creature), discard: bounce
 /// Full: land; channelled from hand to bounce a real threat
 fn otawara(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
+    // (as `otawara_go` asks: a card really in hand, not an exiled one held there)
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(vec![]);
+    }
     let legends =
         g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && def(g, m).is_some_and(|d| d.tag(Tag::Leg))).count()
             as i64;
@@ -2836,7 +2840,13 @@ fn dauthi_play(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
     if post.is_none() || g.perm(src).tapped || g.perm(src).sick {
         return Ok(vec![]);
     }
-    let void = dauthi_void(g, src);
+    // (as `dauthi_go` asks: a card that may be cast from there now, its cost increases payable)
+    let mut void = dauthi_void(g, src);
+    void.retain(|&(c, _)| {
+        !crate::engine::cast::ai_wastes_free_cast(g, p, c)
+            && crate::engine::cast::castable(g, p, c, "exile")
+            && crate::engine::altcost::tax_payable(g, p, c)
+    });
     let Some((c, q)) =
         super::partials::first_max(&void, |(c, _)| card_worth(g, p, c, false) + g.db.get(c).cmc as f64 * 5.0)
     else {

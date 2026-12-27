@@ -805,7 +805,13 @@ fn flare_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }
     let v = flare_value(g, p);
     let cost = crate::engine::mana::cost_of(g, p, c);
-    if v < 4.0 || !(can_pay_spell(g, p, c, &cost, false) || flare_fodder(g, p, v - 1.5).is_some()) {
+    // (the sacrifice replaces the mana cost only: `flare_go` still pays the increases)
+    let free = || {
+        flare_fodder(g, p, v - 1.5).is_some()
+            && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
+            && crate::engine::altcost::tax_payable(g, p, c)
+    };
+    if v < 4.0 || !(can_pay_spell(g, p, c, &cost, false) || free()) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {

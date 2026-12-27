@@ -17,7 +17,7 @@ use crate::engine::reserve::{self, Later};
 use crate::engine::stack::{self, free_counter};
 use crate::engine::values::commander_out;
 use crate::flow::Res;
-use crate::ids::{CardId, PlayerId};
+use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::{combos, t6_plans};
 use crate::state::{Ctx, Game, StackItem, StackKind};
 use crate::tag::Tag;
@@ -305,13 +305,20 @@ pub fn go_ok(g: &Game, p: PlayerId, combo: &str) -> bool {
 /// Cast Silence (two or more opponents could answer) or Orim's Chant (one) before the line starts, when the mana for
 /// both is there. Returns true if a protection spell was cast.
 pub fn protect_before_go(g: &mut Game, p: PlayerId, need: (u32, String)) -> Res<bool> {
-    protect_step(g, p, need, vec![], None)
+    protect_step(g, p, need, vec![], vec![], None)
 }
 
 /// `protect_before_go` for a line whose costs are known one by one (`parts`): the protection leaves them payable. A
-/// line with steps pays more than its `need`
-pub(crate) fn protect_line(g: &mut Game, p: PlayerId, need: (u32, String), parts: Vec<Later>) -> Res<bool> {
-    protect_step(g, p, need, parts, None)
+/// line with steps pays more than its `need`. `pieces`: the line's permanents, left untapped where the protection can
+/// be paid without them
+pub(crate) fn protect_line(
+    g: &mut Game,
+    p: PlayerId,
+    need: (u32, String),
+    parts: Vec<Later>,
+    pieces: Vec<PermId>,
+) -> Res<bool> {
+    protect_step(g, p, need, parts, pieces, None)
 }
 
 /// --- stage4: the protection step of a plan deck that opted in (`knobs.protect_before_go`), which is not a Tier 6 deck.
@@ -326,7 +333,7 @@ pub fn protect_before_go_opt_in(
     need: (u32, String),
     reprice: &dyn Fn(&Game, CardId) -> Option<(u32, String)>,
 ) -> Res<bool> {
-    protect_step(g, p, need, vec![], Some(reprice))
+    protect_step(g, p, need, vec![], vec![], Some(reprice))
 }
 
 /// `protect_before_go_opt_in` with the line's costs one by one
@@ -335,9 +342,10 @@ pub(crate) fn protect_line_opt_in(
     p: PlayerId,
     need: (u32, String),
     parts: Vec<Later>,
+    pieces: Vec<PermId>,
     reprice: &dyn Fn(&Game, CardId) -> Option<(u32, String)>,
 ) -> Res<bool> {
-    protect_step(g, p, need, parts, Some(reprice))
+    protect_step(g, p, need, parts, pieces, Some(reprice))
 }
 
 /// `opt_in`: None for a Tier 6 player (the rules above, unchanged); Some(reprice) for a plan deck that opted in
@@ -346,6 +354,7 @@ fn protect_step(
     p: PlayerId,
     need: (u32, String),
     parts: Vec<Later>,
+    pieces: Vec<PermId>,
     opt_in: Option<&dyn Fn(&Game, CardId) -> Option<(u32, String)>>,
 ) -> Res<bool> {
     let stops: Vec<(PlayerId, f64)> = g.opps(p).map(|q| (q, stop_chance(g, q))).filter(|x| x.1 >= 0.15).collect();
@@ -389,7 +398,21 @@ fn protect_step(
         }
         let ctx = if silence { Ctx::default() } else { Ctx { face: Some(stops[0].0), ..Ctx::default() } };
         crate::glog!(g, "  {} protects the win with {}", g.player(p).name, d.name);
-        if reserve::keeping(g, p, line, |g| crate::ai::brain::do_cast_with(g, p, c, None, ctx))? {
+        // the line's pieces are held out of the payment where the spell is paid without them and the line's mana
+        // is still there after it
+        let mut held = reserve::Held { perms: pieces.clone(), ..Default::default() };
+        if held != reserve::Held::default() {
+            let mut after = g.clone();
+            after.log = None;
+            let paid = reserve::holding(&mut after, p, held.clone(), |g| {
+                crate::engine::mana::pay_spell(g, p, c, &cost, false)
+            })?;
+            if !paid.ok() || (listed && !reserve::payable(&after, p, &line)) {
+                held = reserve::Held::default();
+            }
+        }
+        let cast = reserve::keeping(g, p, line, |g| crate::ai::brain::do_cast_beside(g, p, c, None, ctx, held.perms));
+        if cast? {
             g.player_mut(p).stat("t6_protect", 1);
             return Ok(true);
         }

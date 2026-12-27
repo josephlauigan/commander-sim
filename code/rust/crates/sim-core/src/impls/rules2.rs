@@ -2053,6 +2053,9 @@ fn scourge_fire(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let n = total_mana(g, p, false) as i32 - 2;
+    if !can_pay(g, p, (n - 1).max(0) as u32, "R", false) {
+        return Ok(vec![]);
+    }
     Ok(vec![ability(0.4 * n as f64, "Scourge of Valkas firebreathing".into(), src, scourge_go, n as i64)])
 }
 
@@ -2213,7 +2216,7 @@ fn spinner(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
         return Ok(vec![]);
     }
     let x = spinner_x(g, p);
-    if x < 4 || g.player(p).lands.is_empty() {
+    if x < 4 || g.player(p).lands.len() < 2 {
         return Ok(vec![]);
     }
     if !super::lands::open_attack(g, p, x, false) {

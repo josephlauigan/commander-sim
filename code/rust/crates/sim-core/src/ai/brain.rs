@@ -590,10 +590,23 @@ pub fn do_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>) -> Res<b
 
 /// do_cast with the spell's choices made as it is cast (a bite names its creature and target here)
 pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: Ctx) -> Res<bool> {
+    do_cast_beside(g, p, c, zone, ctx0, vec![])
+}
+
+/// do_cast_with, the mana being paid without the permanents `beside` (a line's pieces that it has still to use)
+pub(crate) fn do_cast_beside(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    zone: Option<Sym>,
+    ctx0: Ctx,
+    beside: Vec<PermId>,
+) -> Res<bool> {
     // what the spell's other cost takes is not what pays its mana (`reserve::hold_for`); the payment below ends it
     let prev = crate::engine::reserve::set_held(g, p, None);
     let r = match cast_held_back(g, p, c, zone) {
-        Ok(Some(held)) => {
+        Ok(Some(mut held)) => {
+            held.perms.extend(beside);
             crate::engine::reserve::set_held(g, p, (held != Held::default()).then_some(held));
             do_cast_held(g, p, c, zone, ctx0)
         }
@@ -632,6 +645,42 @@ fn cast_held_back(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>) -> Re
 }
 
 /// the largest X (of `per` mana each) with which `cost` can still be paid for c; 0 when even that cannot
+/// What `do_cast` refuses before it pays anything, asked of an offer to cast c: an additional cost that can't be
+/// paid, an Aura with no host of the AI's own, nothing to sacrifice, a spell whose own code would choose X = 0.
+fn play_refuses(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>) -> Res<bool> {
+    let db = g.db.clone();
+    let d = db.get(c);
+    let cast_zone = match zone {
+        Some("yawg") => Some("gy"),
+        Some("gyp") => None, // (its permission is read with the way it is cast under)
+        Some(z) => Some(z),
+        None if g.player(p).is_commander(c) && !g.player(p).hand.contains(&c) => Some("cmd"),
+        None => Some("hand"),
+    };
+    if g.cast_checks() && cast_zone.is_some_and(|z| !castable(g, p, c, z)) {
+        return Ok(true);
+    }
+    // (with the mana and the cost's fodder both found: a Treasure that pays is not there to be sacrificed)
+    if d.has_dsl() && !additional_cost(g, p, c, true)? || cast_held_back(g, p, c, zone)?.is_none() {
+        return Ok(true);
+    }
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
+        && crate::impls::common::ai_cast_host(g, p, c, spec).is_none()
+    {
+        return Ok(true);
+    }
+    if d.tag(Tag::Needsac) && spare_creature(g, p).or_else(|| planned_fodder(g, p)).is_none() {
+        return Ok(true);
+    }
+    let hook = g.registry.get(c).and_then(|i| i.cast_x);
+    let Some(f) = hook.filter(|_| d.xcount > 0 && !d.perm && zone != Some("gy")) else { return Ok(false) };
+    if d.tag(Tag::Tokx) || d.tag(Tag::Xtutor) {
+        return Ok(false);
+    }
+    let spare = max_x(g, p, c, d.xcount, d.tag(Tag::Convoke));
+    Ok(f(g, p, c, spare as u32).min(spare as u32) == 0)
+}
+
 fn most_x(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, per: u32, convoke: bool) -> u32 {
     let per = per.max(1);
     let (mut low, mut high) = (0, total_mana_spell(g, p, c, convoke).saturating_add(cost.total()) / per);
@@ -653,11 +702,14 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
     // Seph FS has no reanimation plan of its own: it casts a hand-tagged reanimation spell (Dread Return) like any
     // other by its priority, and the spell resolves through seph_rean_resolve (the best creature card)
     let sephfs_rean = g.player(p).key == "sephfs" && d.tag(Tag::Rean);
+    // (a reanimation spell with its own effect, Defy Death, needs nothing chosen for it)
+    let own_effect = d.tag(Tag::Rean) && g.registry.get(c).is_some_and(|i| i.resolve.is_some());
     if special(g, c)
         && !d.has_dsl()
         && !(d.creature && !main)
         && !d.tags.str(Tag::Fill).is_some_and(|f| CAST_FILL.contains(&f))
         && !sephfs_rean
+        && !own_effect
     {
         return Ok(false);
     }
@@ -1901,6 +1953,7 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
     }
     opts.extend(hook_options(g, p, &s, Some(post))?);
     super::rules::filter_options(g, p, &mut opts)?; // --- phase4-rules
+    drop_refused_casts(g, p, &mut opts)?;
     gandalf_hold(g, p, &s, &mut opts);
     let mut stop_u = if hold_card.is_some() { hold_v } else { -3.0 };
     if let Some(u) = crate::impls::t6_plans::hold_up(g, p) {
@@ -2040,6 +2093,64 @@ fn stop_diag(g: &mut Game, p: PlayerId, opts: &[Opt], post: bool) {
     );
 }
 
+thread_local! {
+    /// the offer check, on when `Some`: every play offered at a main phase or an end of turn is tried on a copy of the
+    /// game in which no opponent holds an answer, and one that is not carried out is noted here, by its name
+    pub static REFUSED: std::cell::RefCell<Option<std::collections::BTreeMap<String, String>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// an offer asks what its play asks: a cast that would be refused as it is made is not offered
+fn drop_refused_casts(g: &mut Game, p: PlayerId, opts: &mut Vec<Opt>) -> Res {
+    if !crate::human::is_human(g, p) {
+        for i in (0..opts.len()).rev() {
+            if let Some(Action::Cast { card, zone }) = opts[i].act
+                && play_refuses(g, p, card, zone)?
+            {
+                opts.remove(i);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// `REFUSED`'s check of the offers `opts`: what an offer asks has to be what its play asks
+pub fn check_offers(g: &Game, p: PlayerId, opts: &[Opt]) -> Res {
+    if REFUSED.with(|r| r.borrow().is_none()) {
+        return Ok(());
+    }
+    for o in opts {
+        let Some(a) = &o.act else { continue };
+        // refused both as the game stands and with the opponents holding Islands only (so: not by an answer of theirs)
+        let tried = |answers: bool| -> Res<bool> {
+            let mut t = g.clone();
+            t.log = None;
+            t.audit = None;
+            if let Some(island) = t.db.id("Island").filter(|_| !answers) {
+                for q in t.opps(p).collect::<Vec<_>>() {
+                    let pl = t.player_mut(q);
+                    pl.hand.fill(island);
+                    pl.library.fill(island);
+                }
+            }
+            // (a player its own cost killed played it)
+            Ok(act::perform(&mut t, p, a)? || !t.player(p).alive)
+        };
+        if !tried(true)? && !tried(false)? {
+            let board: Vec<&str> = g.player(p).perms.iter().map(|&m| &*g.perm(m).name).collect();
+            let lands: Vec<&str> = g.player(p).lands.iter().map(|&m| &*g.perm(m).name).collect();
+            let hand: Vec<&str> = g.player(p).hand.iter().map(|&c| &*g.db.get(c).name).collect();
+            let at = format!("{}; lands {lands:?}; perms {board:?}; hand {hand:?}", g.player(p).key);
+            REFUSED.with(|r| {
+                if let Some(seen) = r.borrow_mut().as_mut() {
+                    seen.entry(o.label.clone()).or_insert(at);
+                }
+            });
+        }
+    }
+    Ok(())
+}
+
 /// brain.main: p's main phase. The look-ahead picks when it's on; otherwise (or if its pick can't be made) the
 /// heuristic samples an order and makes the first play that works.
 pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
@@ -2049,6 +2160,7 @@ pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
         }
         g.tick()?;
         let mut opts = main_options(g, p, post)?;
+        check_offers(g, p, &opts)?;
         crate::gf_audit::decision(g, p, &opts); // --- ai-audit
         // --- ai-planner: the line planner comes first for a Tier 6 deck: the first play of a plan that wins this turn,
         // else of one that leaves a line ready next turn, is made now, and the plan is made again at the next decision.
@@ -2411,10 +2523,12 @@ pub fn end_of_turn_window(g: &mut Game, p: PlayerId) -> Res {
         }
         let mut opts = overload_rift(g, p, opts);
         super::rules::filter_options(g, p, &mut opts)?; // --- phase4-rules
+        drop_refused_casts(g, p, &mut opts)?;
         if opts.is_empty() {
             return Ok(());
         }
         opts.push(Opt { utility: -1.5, label: "pass".into(), act: None });
+        check_offers(g, p, &opts)?;
         let us: Vec<f64> = opts.iter().map(|o| o.utility).collect();
         let t = temp(g, p);
         let order = gumbel_order(&mut g.rng, &us, t);

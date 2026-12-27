@@ -727,7 +727,7 @@ fn seeker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
         && !g.player(p).hand.is_empty()
         && !g.player(p).library.is_empty()
     {
-        let hand = g.player(p).hand.clone();
+        let hand = crate::engine::values::hand_proper(g, p); // (an exiled card held there can't be discarded)
         let worst = min_by(&hand, |c| card_worth(g, p, c, false));
         if worst.is_some_and(|c| card_worth(g, p, c, false) < 15.0) {
             out.push(Opt {

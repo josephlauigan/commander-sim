@@ -1579,7 +1579,7 @@ fn typhoon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
         return Ok(vec![]);
     }
     let x = total_mana(g, p, false) as i32 - 2;
-    if x < 3 {
+    if x < 3 || !can_pay(g, p, 1 + x as u32, "U", false) {
         return Ok(vec![]);
     }
     Ok(vec![plan(0.8 + 0.5 * x.min(8) as f64, format!("cycle Shark Typhoon (X = {x})"), typhoon_cycle, c.0 as i64)])

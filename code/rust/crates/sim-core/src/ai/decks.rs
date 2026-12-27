@@ -120,6 +120,10 @@ pub fn breach_candidates(g: &Game, p: PlayerId, need_mana: bool) -> Vec<(f64, Ca
         if d.sorcery && g.active != Some(p) {
             continue;
         }
+        // (as `breach_escape` asks: Drannith Magistrate, Rule of Law, a Lavinia that would counter it)
+        if need_mana && g.cast_checks() && !crate::engine::cast::castable(g, p, c, "gy") {
+            continue;
+        }
         if need_mana {
             let cost = cost_of(g, p, c);
             if !can_pay_spell(g, p, c, &cost, false) {

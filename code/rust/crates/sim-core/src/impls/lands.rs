@@ -386,8 +386,9 @@ fn boseiju_pred(g: &Game, m: PermId) -> bool {
 
 /// channel {1}{G}: destroy an opponent's artifact, enchantment or nonbasic land (they may search for a basic); used
 /// on a valuable artifact or enchantment
-fn boseiju(g: &mut Game, _c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if !can_pay(g, p, 1, "G", false) {
+fn boseiju(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
+    // (as `boseiju_go` asks: a card really in hand, not an exiled one held there)
+    if !hand_proper(g, p).contains(&c) || !can_pay(g, p, 1, "G", false) {
         return Ok(vec![]);
     }
     let Some(t) = best_opp_nonland(g, p, |m| boseiju_pred(g, m)) else { return Ok(vec![]) };

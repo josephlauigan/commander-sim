@@ -923,3 +923,145 @@ fn teferi_stops_every_cast_that_is_not_at_sorcery_timing() {
         assert_eq!(sim_core::impls::garth::cast_copy(&mut g, P, lotus, None, 0).unwrap(), !teferi);
     }
 }
+
+/// Every play the AI offers is carried out unless an opponent answers (`brain::REFUSED`, the offer check): random
+/// boards of every deck, with and without permanents that tax or lock casts, and whole games
+mod offers {
+    use sim_core::ai::brain::{self, REFUSED};
+    use sim_core::ids::PlayerId;
+    use sim_core::state::Step;
+    use sim_core::testkit::*;
+    use std::collections::BTreeMap;
+
+    const LOCKS: [&str; 14] = [
+        "Thalia, Guardian of Thraben",
+        "Sphere of Resistance",
+        "Trinisphere",
+        "Rule of Law",
+        "Teferi, Time Raveler",
+        "Drannith Magistrate",
+        "Lavinia, Azorius Renegade",
+        "Vexing Bauble",
+        "Collector Ouphe",
+        "Void Mirror",
+        "Damping Sphere",
+        "Archon of Emeria",
+        "Grand Arbiter Augustin IV",
+        "Grand Abolisher",
+    ];
+
+    /// a random board for `key`'s deck: its own lands, permanents, hand and graveyard
+    fn board(key: &str, i: u64, locked: bool) {
+        let p = PlayerId(0);
+        let q = PlayerId(1);
+        let mut g = table_with(&[key, "krenko-mono-red-goblins"], i, 40);
+        for pl in &mut g.players {
+            pl.hand.clear();
+        }
+        g.active = Some(p);
+        let mut r = (i + key.len() as u64 * 977).wrapping_mul(0x9E3779B97F4A7C15) | 1;
+        let mut rnd = move |n: usize| {
+            r ^= r << 13;
+            r ^= r >> 7;
+            r ^= r << 17;
+            (r % n.max(1) as u64) as usize
+        };
+        let lib = g.player(p).library.clone();
+        let lands: Vec<_> = lib.iter().copied().filter(|&c| g.db.get(c).land).collect();
+        let perms: Vec<_> = lib.iter().copied().filter(|&c| g.db.get(c).perm && !g.db.get(c).land).collect();
+        for _ in 0..1 + rnd(8) {
+            if !lands.is_empty() {
+                let l = g.add_land(p, lands[rnd(lands.len())], false);
+                g.perm_mut(l).tapped = rnd(5) == 0;
+            }
+        }
+        for _ in 0..rnd(7) {
+            if perms.is_empty() {
+                break;
+            }
+            let c = perms[rnd(perms.len())];
+            if let Some(k) = g.player(p).library.iter().position(|&x| x == c) {
+                g.player_mut(p).library.remove(k);
+                let name = g.db.get(c).name.clone();
+                let m = perm(&mut g, p, &name);
+                g.perm_mut(m).sick = false;
+            }
+        }
+        for hand in [true, false] {
+            for _ in 0..if hand { 1 + rnd(7) } else { rnd(6) } {
+                if g.player(p).library.is_empty() {
+                    break;
+                }
+                let k = rnd(g.player(p).library.len());
+                let c = g.player_mut(p).library.remove(k);
+                if hand {
+                    g.player_mut(p).hand.push(c);
+                } else {
+                    g.player_mut(p).gy.push(c);
+                }
+            }
+        }
+        for name in ["Memnite", "Sol Ring", "Krenko, Mob Boss"] {
+            if rnd(2) == 0 {
+                perm(&mut g, q, name);
+            }
+        }
+        g.player_mut(p).treasures = [0, 0, 1, 3][rnd(4)];
+        g.player_mut(p).turns = 1 + rnd(8) as u32;
+        if locked {
+            for _ in 0..1 + rnd(2) {
+                perm(&mut g, q, LOCKS[rnd(LOCKS.len())]);
+            }
+        }
+        if i % 3 == 2 {
+            g.active = Some(q);
+            g.step = Step::End;
+            brain::end_of_turn_window(&mut g, p).unwrap();
+        } else {
+            let post = rnd(2) == 0;
+            g.step = if post { Step::Main2 } else { Step::Main1 };
+            let o = brain::main_options(&mut g, p, post).unwrap();
+            brain::check_offers(&g, p, &o).unwrap();
+        }
+    }
+
+    fn refused(f: impl FnOnce()) -> BTreeMap<String, String> {
+        REFUSED.with(|r| *r.borrow_mut() = Some(BTreeMap::new()));
+        f();
+        REFUSED.with(|r| r.borrow_mut().take()).unwrap()
+    }
+
+    #[test]
+    fn every_offer_on_a_random_board_is_carried_out() {
+        let bad = refused(|| {
+            for d in decks() {
+                for i in 0..60 {
+                    board(&d.key, i, false);
+                    board(&d.key, i, true);
+                }
+            }
+        });
+        assert!(bad.is_empty(), "{bad:#?}");
+    }
+
+    #[test]
+    fn every_offer_of_a_game_is_carried_out() {
+        const PODS: [[&str; 4]; 2] = [
+            [
+                "kraum-tymna-blue-breach-midrange",
+                "sisay-legends-toolbox",
+                "kinnan-bonder-mana-combo",
+                "rograkh-thrasios-creature-combo",
+            ],
+            ["korvold-jund-sacrifice", "marwyn-mono-green-elves", "krenko-mono-red-goblins", "yuriko-dimir-ninjas"],
+        ];
+        let bad = refused(|| {
+            for seed in 0..10 {
+                for pod in PODS {
+                    play(&pod, seed, false);
+                }
+            }
+        });
+        assert!(bad.is_empty(), "{bad:#?}");
+    }
+}

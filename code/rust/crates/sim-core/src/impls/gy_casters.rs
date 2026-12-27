@@ -320,7 +320,10 @@ fn rona_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     let Some(w) = gycast::ways(g, p, c).into_iter().find(|w| w.way == Way::Rona) else { return Ok(vec![]) };
     let Some(x) = gycast::ai_x(g, p, c, &w) else { return Ok(vec![]) };
     let cost = gycast::price(g, p, c, x);
-    if !crate::engine::cast::castable(g, p, c, "mgy") || !gycast::affordable(g, p, c, &cost) {
+    if !crate::engine::cast::castable(g, p, c, "mgy")
+        || !gycast::affordable(g, p, c, &cost)
+        || gycast::extra_ok(g, p, &w).is_none()
+    {
         return Ok(vec![]);
     }
     let s = Situation::new(g, p);
