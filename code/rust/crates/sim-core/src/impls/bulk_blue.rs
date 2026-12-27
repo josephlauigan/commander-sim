@@ -591,12 +591,16 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
     }
     let mut bs = blockers;
     bs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    for &m in bs.iter().take(2) {
-        if g.perm(m).on_bf && crate::engine::ward::pay_ward(g, p, m)? {
-            g.perm_mut(m).tapped = true;
-            crate::glog!(g, "    {} is tapped", g.perm(m).name);
+    bs.truncate(2);
+    crate::engine::damage::with_targets(g, p, &bs, |g| {
+        for &m in &bs {
+            if g.perm(m).on_bf && crate::engine::ward::pay_ward(g, p, m)? {
+                g.perm_mut(m).tapped = true;
+                crate::glog!(g, "    {} is tapped", g.perm(m).name);
+            }
         }
-    }
+        Ok(())
+    })?;
     g.player_mut(p).gy.push(c);
     Ok(())
 }

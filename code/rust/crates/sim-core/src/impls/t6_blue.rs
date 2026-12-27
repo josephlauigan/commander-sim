@@ -556,41 +556,42 @@ fn strings_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// AI untaps two of its own tapped mana sources; with none tapped it taps down the two best untapped creatures
 /// opponents control. Cipher: then it is encoded on the creature likeliest to connect (`card_models3::cipher_encode`).
 fn strings_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    strings_effect(g, p)?;
-    Ok(crate::impls::card_models3::cipher_encode(g, p, c, ctx))
-}
-
-/// the tap / untap half of Hidden Strings
-fn strings_effect(g: &mut Game, p: PlayerId) -> Res {
     let mine = tapped_mana_sources(g, p);
-    if !mine.is_empty() {
-        for (m, l) in mine.into_iter().take(2) {
-            if let Some(m) = m {
-                g.perm_mut(m).tapped = false;
-                crate::glog!(g, "    Hidden Strings untaps {}", g.perm(m).name);
-            }
-            if let Some(l) = l {
-                g.perm_mut(l).tapped = false;
-                crate::glog!(g, "    Hidden Strings untaps {}", g.db.get(g.perm(l).card()).name);
+    let untap = !mine.is_empty();
+    let mut targets: Vec<PermId> = if untap {
+        mine.into_iter().take(2).flat_map(|(m, l)| m.into_iter().chain(l)).collect()
+    } else {
+        g.opps(p)
+            .flat_map(|q| g.player(q).perms.iter().copied())
+            .filter(|&m| {
+                g.perm(m).on_bf && !g.perm(m).phased && !g.perm(m).tapped && g.is_creature(m) && !untargetable(g, m)
+            })
+            .collect()
+    };
+    if !untap {
+        targets.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+        targets.truncate(2);
+    }
+    let mut dest = "gy";
+    crate::engine::damage::with_targets(g, p, &targets, |g| {
+        for &m in &targets {
+            if g.perm(m).on_bf && !g.perm(m).phased {
+                g.perm_mut(m).tapped = !untap;
+                crate::glog!(
+                    g,
+                    "    Hidden Strings {} {}",
+                    if untap { "untaps" } else { "taps" },
+                    g.perm(m).cd.map_or(g.perm(m).name, |c| &*g.db.get(c).name)
+                );
             }
         }
-        g.bf_ver += 1;
-        return Ok(());
-    }
-    let mut theirs: Vec<PermId> = g
-        .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| g.perm(m).on_bf && !g.perm(m).tapped && g.is_creature(m) && !untargetable(g, m))
-        .collect();
-    theirs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    for m in theirs.into_iter().take(2) {
-        if !crate::engine::ward::pay_ward(g, p, m)? {
-            continue;
+        if untap {
+            g.bf_ver += 1;
         }
-        g.perm_mut(m).tapped = true;
-        crate::glog!(g, "    Hidden Strings taps {}", g.perm(m).name);
-    }
-    Ok(())
+        dest = crate::impls::card_models3::cipher_encode(g, p, c, ctx);
+        Ok(())
+    })?;
+    Ok(dest)
 }
 
 // ================================================================== Valley Floodcaller

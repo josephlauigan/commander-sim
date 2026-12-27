@@ -1003,9 +1003,13 @@ fn will_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
 fn eliminate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let mut tg = legal_targets(g, p, "destroy", "c", false, Some(c));
     tg.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    for t in tg.into_iter().take(ctx.x.max(0) as usize) {
-        apply_removal(g, Some(p), t, "destroy", Some(c))?;
-    }
+    tg.truncate(ctx.x.max(0) as usize);
+    crate::engine::damage::with_targets(g, p, &tg, |g| {
+        for &t in &tg {
+            apply_removal(g, Some(p), t, "destroy", Some(c))?;
+        }
+        Ok(())
+    })?;
     Ok("gy")
 }
 

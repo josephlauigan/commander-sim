@@ -266,6 +266,18 @@ pub fn ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     Ok(paid)
 }
 
+/// Complete a resolver's target list before any effect, reusing payments made by the enclosing spell scope.
+pub fn with_targets(g: &mut Game, actor: PlayerId, targets: &[PermId], effect: impl FnOnce(&mut Game) -> Res) -> Res {
+    crate::engine::removal::at_once(g, |g| {
+        for &m in targets {
+            if g.perm(m).on_bf && !g.perm(m).phased && !ward(g, actor, m)? {
+                return Ok(());
+            }
+        }
+        effect(g)
+    })
+}
+
 /// Settle every ward before the first effect. A spell, ability or copy has its own payment scope even inside another
 /// resolving event. Damage helpers within it reuse these results instead of charging again.
 pub fn targeted(g: &mut Game, actor: PlayerId, targets: &[PermId], effect: impl FnOnce(&mut Game) -> Res) -> Res {

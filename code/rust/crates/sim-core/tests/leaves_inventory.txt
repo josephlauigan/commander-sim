@@ -155,3 +155,5 @@ Trail of Crumbs | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not
 Triplicate Titan | SelfDies | T
 Vindictive Vampire | Dies | T
 Voice of Resurgence | SelfDies | T
+
+Academy Rector | SelfDies | T | fix_shared10_g::rector_searches_only_after_dying_and_exiling_itself

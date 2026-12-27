@@ -660,20 +660,23 @@ fn swine_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar.
 fn swine_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let tg = swine_targets(g, p, c);
-    for m in tg.into_iter().take(ctx.x.max(0) as usize) {
-        let q = g.perm(m).owner;
-        apply_removal(g, Some(p), m, "exile", Some(c))?;
-        if !g.perm(m).on_bf {
-            let spec = Tokens {
-                color: Some(Colors::from_letters("G")),
-                types: vec!["boar"],
-                tgh: Some(2),
-                ..Tokens::new(1, 2)
-            };
-            make_tokens(g, q, spec)?;
+    let tg: Vec<_> = swine_targets(g, p, c).into_iter().take(ctx.x.max(0) as usize).collect();
+    crate::engine::damage::with_targets(g, p, &tg, |g| {
+        for &m in &tg {
+            let q = g.perm(m).owner;
+            apply_removal(g, Some(p), m, "exile", Some(c))?;
+            if !g.perm(m).on_bf {
+                let spec = Tokens {
+                    color: Some(Colors::from_letters("G")),
+                    types: vec!["boar"],
+                    tgh: Some(2),
+                    ..Tokens::new(1, 2)
+                };
+                make_tokens(g, q, spec)?;
+            }
         }
-    }
+        Ok(())
+    })?;
     Ok(intern("gy"))
 }
 

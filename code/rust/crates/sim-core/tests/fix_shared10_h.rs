@@ -105,3 +105,45 @@ fn defilers_annihilator_reads_current_counters_and_sacrifices_as_one_batch() {
     stack::settle_stack(&mut g).unwrap();
     assert_eq!(g.player(Q).lands.len(), n - 2);
 }
+#[test]
+fn intervention_settles_all_target_wards_before_destroying_anything() {
+    let mut g = game();
+    let a = perm(&mut g, Q, "Thran Dynamo");
+    let b = perm(&mut g, Q, "Kappa Cannoneer");
+    let c = card(&g, "Heliod's Intervention");
+    let f = g.registry.get(c).unwrap().resolve.unwrap();
+    f(&mut g, P, c, &Ctx { x: 2, rem_kind: Some("destroy"), ..Default::default() }).unwrap();
+    assert!(g.perm(a).on_bf && g.perm(b).on_bf);
+}
+#[test]
+fn repel_unpaid_ward_prevents_both_taps_and_the_draw() {
+    let mut g = game();
+    let a = token(&mut g, Q, 10);
+    let b = perm(&mut g, Q, "Kappa Cannoneer");
+    let c = card(&g, "Repel the Darkness");
+    let f = g.registry.get(c).unwrap().resolve.unwrap();
+    let n = g.player(P).hand.len();
+    f(&mut g, P, c, &Ctx::default()).unwrap();
+    assert!(!g.perm(a).tapped && !g.perm(b).tapped);
+    assert_eq!(g.player(P).hand.len(), n);
+}
+#[test]
+fn strings_unpaid_ward_prevents_both_taps() {
+    let mut g = game();
+    let a = token(&mut g, Q, 10);
+    let b = perm(&mut g, Q, "Kappa Cannoneer");
+    let c = card(&g, "Hidden Strings");
+    let f = g.registry.get(c).unwrap().resolve.unwrap();
+    f(&mut g, P, c, &Ctx::default()).unwrap();
+    assert!(!g.perm(a).tapped && !g.perm(b).tapped);
+}
+#[test]
+fn casualties_unpaid_ward_counters_every_selected_mode() {
+    let mut g = game();
+    let a = perm(&mut g, Q, "Sol Ring");
+    let b = perm(&mut g, Q, "Sauron, the Dark Lord");
+    let c = card(&g, "Casualties of War");
+    let f = g.registry.get(c).unwrap().resolve.unwrap();
+    f(&mut g, P, c, &Ctx::default()).unwrap();
+    assert!(g.perm(a).on_bf && g.perm(b).on_bf);
+}

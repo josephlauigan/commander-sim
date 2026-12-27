@@ -115,6 +115,7 @@ fn casualties_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// destroys the best opposing artifact, creature, enchantment, planeswalker and nonbasic land (each mode that has a
 /// target)
 fn casualties(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    let mut targets = vec![];
     for kind in [Types::ARTIFACT, Types::CREATURE, Types::ENCHANTMENT, Types::PLANESWALKER] {
         let t = if kind == Types::CREATURE {
             best_opp_nonland(g, p, |g, m| g.is_creature(m))
@@ -122,12 +123,23 @@ fn casualties(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
             best_opp_nonland(g, p, |g, m| of_type(g, m, kind))
         };
         if let Some(t) = t.filter(|&t| g.perm(t).on_bf) {
-            apply_removal(g, Some(p), t, "destroy", None)?;
+            targets.push(t);
         }
     }
-    if let Some((q, l)) = best_opp_land(g, p) {
-        destroy_land(g, q, l)?;
-    }
+    let land = best_opp_land(g, p);
+    let mut all = targets.clone();
+    all.extend(land.map(|(_, l)| l));
+    crate::engine::damage::with_targets(g, p, &all, |g| {
+        for t in targets {
+            if g.perm(t).on_bf {
+                apply_removal(g, Some(p), t, "destroy", None)?;
+            }
+        }
+        if let Some((q, l)) = land {
+            destroy_land(g, q, l)?;
+        }
+        Ok(())
+    })?;
     Ok("gy")
 }
 

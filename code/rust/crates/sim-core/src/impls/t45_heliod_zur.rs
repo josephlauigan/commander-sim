@@ -260,11 +260,15 @@ fn intervention_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 fn intervention_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if ctx.rem_kind == Some("destroy") {
-        for m in intervention_targets(g, p).into_iter().take(ctx.x.max(0) as usize) {
-            if live(g, m) {
-                apply_removal(g, Some(p), m, "destroy", Some(c))?;
+        let targets: Vec<_> = intervention_targets(g, p).into_iter().take(ctx.x.max(0) as usize).collect();
+        crate::engine::damage::with_targets(g, p, &targets, |g| {
+            for &m in &targets {
+                if live(g, m) {
+                    apply_removal(g, Some(p), m, "destroy", Some(c))?;
+                }
             }
-        }
+            Ok(())
+        })?;
     } else {
         gain(g, p, 2 * ctx.x.max(0))?;
     }
