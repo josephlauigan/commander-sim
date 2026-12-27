@@ -1158,7 +1158,7 @@ fn run(
                 for i in 0..g.players.len() {
                     for m in g.players[i].perms.clone() {
                         if g.is_creature(m) && etgh(g, m) <= 0 {
-                            zones::die(g, m, "destroy")?;
+                            zones::die(g, m, "sba")?;
                         }
                     }
                 }

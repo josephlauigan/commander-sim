@@ -757,13 +757,13 @@ pub fn wipe_victim(
             }
             "minus" if deluge_x.is_some() => {
                 if etgh(g, m) <= deluge_x.unwrap() {
-                    // -X/-X: only toughness X or less. Under its controller's Eldrazi Monument it dies to toughness,
-                    // not to destroy (indestructible does not stop it)
-                    die(g, m, if mon_q { "sba" } else { "destroy" })?;
+                    // -X/-X: only toughness X or less. That is no destruction (CR 704.5f): neither indestructible nor
+                    // regeneration stops it
+                    die(g, m, "sba")?;
                 }
             }
             "destroy" => die(g, m, "destroy")?,
-            "minus" => die(g, m, if mon_q { "sba" } else { "destroy" })?,
+            "minus" => die(g, m, "sba")?,
             "exile" => exile_perm(g, m)?,
             "settle" if g.in_combat.contains(&m) => exile_perm(g, m)?, // the attacking creatures only
             "dmg13" => {
