@@ -193,6 +193,19 @@ pub(crate) fn loop_tax(g: &Game, p: PlayerId, c: CardId, free: bool) -> Option<u
     })
 }
 
+/// e: `loop_tax` for a loop behind p's Hullbreaker Horror: the trigger of its first cast returns a Damping Sphere (any
+/// nonland permanent), and no later cast pays it
+pub(crate) fn loop_tax_beside_horror(g: &Game, p: PlayerId, c: CardId) -> Option<u32> {
+    let mut spheres = g.players.iter().filter_map(|q| bf(g, q.id, "Damping Sphere"));
+    let Some(m) = spheres.next() else { return loop_tax(g, p, c, false) };
+    let any = |_: &Game, _: PermId| true;
+    if spheres.next().is_some() || !crate::engine::choice::perm_legal(g, p, bf(g, p, "Hullbreaker Horror"), m, &any) {
+        return None;
+    }
+    let printed = g.db.get(c).cmc + crate::engine::cast::casts_this_turn(g, p).max(0) as u32;
+    Some(crate::engine::mana::cost_of(g, p, c).total().saturating_sub(printed))
+}
+
 /// e: p can cast c from `zone` for no mana: any cost increase can be paid, and it is not countered for what is spent on
 /// it (Boromir, Void Mirror, Lavinia, a Vexing Bauble; the Chalice by its mana value)
 pub(crate) fn free_cast_ok(g: &Game, p: PlayerId, c: CardId, zone: &'static str) -> bool {

@@ -926,6 +926,15 @@ pub struct Player {
 }
 
 impl Player {
+    /// p's scry kept these cards on top: each is noted once
+    pub fn saw(&mut self, cards: impl IntoIterator<Item = CardId>) {
+        for c in cards {
+            if !self.scried.contains(&c) {
+                self.scried.push(c);
+            }
+        }
+    }
+
     /// the permission to cast a card taken from another player ends (it was cast, or went back): "mana of any type"
     /// goes with it, unless an exiled card of the same name still says so (`impulse_long`)
     pub fn end_taken(&mut self, c: CardId) {

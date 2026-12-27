@@ -537,12 +537,11 @@ const UNPAYABLE: &[(&str, &[&str], &str)] = &[
         &["Sphere of Resistance", "Trinisphere", "Grand Arbiter Augustin IV", "Damping Sphere"],
         "the Altar makes one mana a round",
     ),
-    ("Hullbreaker Horror + Kinnan", &["Damping Sphere"], "the price rises with each cast"),
     ("Bolas's Citadel", &["Trinisphere", "Damping Sphere"], "eleven casts at {3} want 33 open mana"),
     ("Intruder Alarm", &["Damping Sphere"], "the price rises with each cast"),
     (
         "Hullbreaker Horror + Urza",
-        &["Sphere of Resistance", "Trinisphere", "Grand Arbiter Augustin IV", "Damping Sphere"],
+        &["Sphere of Resistance", "Trinisphere", "Grand Arbiter Augustin IV"],
         "a free artifact makes one mana and would cost one or more",
     ),
     ("Peregrine Drake + Archaeomancer", &["Damping Sphere"], "the price rises with each cast"),
@@ -895,7 +894,6 @@ fn a_person_pays_eliminate_and_deprive() {
 #[ignore = "after the Vivi branch: March is offered only where f7a4caf21 did until its X is modelled"]
 fn a_person_pays_march() {
     use sim_core::control::{Answer, Request};
-    use sim_core::engine::cast;
     use sim_core::human::script::ScriptHuman;
     use std::sync::Arc;
     let person = |pick: &'static [&'static str]| {

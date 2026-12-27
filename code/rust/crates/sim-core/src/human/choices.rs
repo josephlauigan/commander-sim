@@ -369,7 +369,7 @@ pub fn scry(g: &mut Game, p: PlayerId, n: usize, to_gy: bool) -> Res {
     for &c in order.iter().rev() {
         pl.library.push(c); // the first pick ends on top
     }
-    pl.scried.extend(order.iter().copied());
+    pl.saw(order.iter().copied());
     let name = pl.name;
     crate::glog!(g, "  {} {} {}: {} on top", name, if to_gy { "surveils" } else { "scries" }, n, order.len());
     crate::engine::zones::heard_in_gy(g, p, binned)?;

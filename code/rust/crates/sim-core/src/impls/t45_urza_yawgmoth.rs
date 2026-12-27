@@ -955,7 +955,7 @@ fn horror_plan(g: &Game, p: PlayerId) -> Plan {
     // (Urza taps the artifact for {U} before it is bounced: a tax is paid from that, and one mana has to be gained)
     let urza = on_bf(g, p, URZA).filter(|&m| check::mana_works(g, p, m));
     let spare = if urza.is_some() { check::doubled(g, p) - 1 } else { 0 };
-    let untaxed = |c: CardId| check::loop_tax(g, p, c, false).is_some_and(|t| t <= spare);
+    let untaxed = |c: CardId| check::loop_tax_beside_horror(g, p, c).is_some_and(|t| t <= spare);
     let again = |c: CardId| check::recasts(g, p, c, "hand") && check::free_cast_ok(g, p, c, "hand") && untaxed(c);
     let free_hand: Vec<CardId> = pl.hand.iter().copied().filter(|&c| free(g, c) && again(c)).collect();
     let free_bf = pl.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| free(g, c) && again(c)));
@@ -964,7 +964,7 @@ fn horror_plan(g: &Game, p: PlayerId) -> Plan {
     // (Sol Ring costs {1} and makes two, doubled: what is over pays a tax on it and leaves one)
     let ring = |c: CardId| {
         check::recasts(g, p, c, "hand")
-            && check::loop_tax(g, p, c, false).is_some_and(|t| t + 2 <= 2 * check::doubled(g, p))
+            && check::loop_tax_beside_horror(g, p, c).is_some_and(|t| t + 2 <= 2 * check::doubled(g, p))
     };
     let by_sol = sol.is_some_and(|m| g.perm(m).cd.is_some_and(ring));
     if free_hand.is_empty() || !(by_urza || by_sol) {

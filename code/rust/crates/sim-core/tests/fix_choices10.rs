@@ -114,9 +114,9 @@ fn every_cast_path_pays_the_additional_cost() {
         let took = match what {
             "Vampire Nighthawk" => has(&g).4 < before.4,
             "Mountain card" => !p.hand.iter().any(|&c| &*g.db.get(c).name == "Mountain"),
-            "Island" => !p.lands.iter().any(|&l| &*g.perm(l).name == "Island"),
-            "Forest" => !p.lands.iter().any(|&l| g.perm(l).tapped && &*g.perm(l).name == "Forest"),
-            _ => !p.perms.iter().any(|&m| &*g.perm(m).name == what),
+            "Island" => !p.lands.iter().any(|&l| g.perm(l).name == "Island"),
+            "Forest" => !p.lands.iter().any(|&l| g.perm(l).tapped && g.perm(l).name == "Forest"),
+            _ => !p.perms.iter().any(|&m| g.perm(m).name == what),
         };
         if !out.was_cast() || !took {
             bad.push(format!("{name}: {out:?}, {what} taken: {took}"));
@@ -209,7 +209,7 @@ fn a_person_chooses_what_louisoixs_sacrifice_takes() {
         spell_item(&mut g, Q, "Sol Ring");
         assert_eq!(human::cast_counterspell(&mut g, P, s).unwrap(), None, "sacrifice {sacrifice}");
         assert!(asked.asked().iter().any(|r| r.prompt.contains("or pay {2}")));
-        let legend = g.player(P).perms.iter().any(|&m| &*g.perm(m).name == "Thrasios, Triton Hero");
+        let legend = g.player(P).perms.iter().any(|&m| g.perm(m).name == "Thrasios, Triton Hero");
         assert_eq!((legend, g.player(P).pool.total()), (!sacrifice, 0), "sacrifice {sacrifice}");
     }
 }
@@ -437,7 +437,7 @@ fn the_ioreth_marvin_line_is_started_only_when_it_can_finish() {
                         }
                         g.active = Some(P);
                         g.step = Step::Main1;
-                        let mut put = |g: &mut Game, name: &str, at: &str| match at {
+                        let put = |g: &mut Game, name: &str, at: &str| match at {
                             "battlefield" => {
                                 if name == "Mount Doom" {
                                     lands(g, P, name, 1, false);
@@ -788,5 +788,25 @@ fn the_ai_sacrifices_its_commander_to_louisoixs_sacrifice_when_nothing_else_pays
         let answered = sim_core::impls::t6_counters::louisoix_answer(&mut g, P, 7).unwrap();
         assert_eq!(answered, commander);
         assert_eq!(m.is_some_and(|m| !g.perm(m).on_bf), commander);
+    }
+}
+
+/// the first rock's trigger returns the Damping Sphere (any nonland permanent), so the loop behind Hullbreaker Horror
+/// runs untaxed: f7a4caf21 went for it, and won
+#[test]
+fn hullbreaker_returns_the_damping_sphere_and_loops() {
+    const LINE: &str = "Hullbreaker Horror + Kinnan + two rocks cast between each other";
+    for sphere in [false, true] {
+        let mut g = board("kinnan-simic-mana-combo");
+        lands(&mut g, P, "Island", 3, false);
+        lands(&mut g, P, "Forest", 2, false);
+        ready_perm(&mut g, P, "Kinnan, Bonder Prodigy");
+        ready_perm(&mut g, P, "Hullbreaker Horror");
+        ready_perm(&mut g, P, "Sol Ring");
+        hand(&mut g, P, &["Talisman of Curiosity"]);
+        if sphere {
+            ready_perm(&mut g, Q, "Damping Sphere");
+        }
+        assert!(is_ready(&g, LINE), "sphere {sphere}");
     }
 }

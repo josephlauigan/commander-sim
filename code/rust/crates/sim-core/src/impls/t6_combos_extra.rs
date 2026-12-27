@@ -814,8 +814,8 @@ fn rocks_pay(g: &Game, p: PlayerId, a: CardId, b: CardId) -> bool {
     let bonus = crate::engine::hooks::total_count(g, crate::hooks::Event::NonlandManaBonus, p).max(1) as u32;
     let pair = (made(a) + made(b)) * check::doubled(g, p) + 2 * bonus;
     let spare = pair.saturating_sub(printed(a) + printed(b) + 1);
-    check::loop_tax(g, p, a, false)
-        .zip(check::loop_tax(g, p, b, false))
+    check::loop_tax_beside_horror(g, p, a)
+        .zip(check::loop_tax_beside_horror(g, p, b))
         .is_some_and(|(x, y)| x + y == 0 || x + y <= spare)
 }
 
