@@ -528,17 +528,22 @@ fn vraska_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     else {
         return Ok(Ready::Cancel);
     };
-    go_at(vec![Target::Perm(t)], false, |g, n| g.is_creature(n), move |g, ts| {
-        let Some(&t) = perms_of(ts).first() else { return Ok(()) };
-        if g.player(g.perm(t).owner).perms.contains(&t) {
-            let q = g.perm(t).owner;
-            let name = g.perm(t).name;
-            crate::engine::zones::leave(g, t)?;
-            g.player_mut(q).treasures += 1;
-            crate::glog!(g, "    {} becomes a Treasure", name);
-        }
-        Ok(())
-    })
+    go_at(
+        vec![Target::Perm(t)],
+        false,
+        |g, n| g.is_creature(n),
+        move |g, ts| {
+            let Some(&t) = perms_of(ts).first() else { return Ok(()) };
+            if g.player(g.perm(t).owner).perms.contains(&t) {
+                let q = g.perm(t).owner;
+                let name = g.perm(t).name;
+                crate::engine::zones::leave(g, t)?;
+                g.player_mut(q).treasures += 1;
+                crate::glog!(g, "    {} becomes a Treasure", name);
+            }
+            Ok(())
+        },
+    )
 }
 
 fn vraska_minus9(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {

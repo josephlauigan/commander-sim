@@ -15,12 +15,12 @@
 //!   proliferate twice is compiled).
 //! - **Cankerbloom**: {1}, sacrifice: proliferate when that adds poison or counters, else destroy the best opposing
 //!   artifact or enchantment.
-//! - **Phyresis Outbreak**: each opponent gets a poison counter, then their creatures get -X/-X (X = their
-//!   controller's poison). Left out: the shrink on creatures that survive it (it ends with the turn).
+//! - **Phyresis Outbreak**: each opponent gets a poison counter, then their creatures get -X/-X until end of turn (X =
+//!   their controller's poison).
 //! - **Infectious Bite**: your biggest creature kills the best opposing creature its power can, then a poison counter
 //!   for each opponent.
-//! - **Drown in Ichor**: -4/-4 on the best opposing creature it kills, then proliferate. Left out: the shrink on a
-//!   creature it doesn't kill.
+//! - **Drown in Ichor**: -4/-4 until end of turn on target creature (the AI: the best opposing one it kills), then
+//!   proliferate.
 
 use crate::cards::{CardDb, Types};
 use crate::engine::mana::{can_pay, pay};
@@ -208,8 +208,8 @@ fn outbreak_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sy
         repl::give_poison(g, p, q, 1, repl::Path::POISON); // Melira, Vorinclex
         let x = g.player(q).poison as i32;
         for m in g.player(q).perms.clone() {
-            if live(g, m) && g.is_creature(m) && etgh(g, m) <= x {
-                die(g, m, intern("sba"))?;
+            if live(g, m) && g.is_creature(m) {
+                super::common::eot(g, m, -x, -x); // one at 0 toughness dies with the state checks below
             }
         }
     }

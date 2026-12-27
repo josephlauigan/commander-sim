@@ -1055,11 +1055,7 @@ pub fn cast_held(
     ctx: Ctx,
     take: impl Fn(&mut Game) -> Res<bool>,
 ) -> Res<CastOutcome> {
-    if !cast_allowed(g, p, c, from)
-        || hostless_aura(g, p, c, zone, &ctx)
-        || lacks_targets(g, p, c, &ctx)
-        || !take(g)?
-    {
+    if !cast_allowed(g, p, c, from) || hostless_aura(g, p, c, zone, &ctx) || lacks_targets(g, p, c, &ctx) || !take(g)? {
         return Ok(CastOutcome::NotCast);
     }
     cast_outcome(g, p, c, zone, ctx)

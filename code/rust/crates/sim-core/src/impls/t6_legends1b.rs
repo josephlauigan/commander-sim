@@ -175,7 +175,8 @@ fn untap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         for &t in ts {
             let Target::Perm(m) = t else { continue };
             g.perm_mut(m).tapped = false;
-            let name = if Some(m) == land { g.db.get(g.perm(m).card()).name.to_string() } else { g.perm(m).name.to_string() };
+            let name =
+                if Some(m) == land { g.db.get(g.perm(m).card()).name.to_string() } else { g.perm(m).name.to_string() };
             crate::glog!(g, "    {} untaps {}", g.perm(src).name, name);
         }
         Ok(())

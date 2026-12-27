@@ -331,7 +331,9 @@ pub(crate) fn aimed_at(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
 pub(crate) fn takes_artifacts(g: &Game, c: CardId) -> bool {
     find(g, c).is_some_and(|card| {
         let parts = card.modes.iter().flat_map(|m| m.1.iter());
-        parts.into_iter().any(|x| matches!(x.want, Want::Artifact | Want::ArtifactOrCreature | Want::ArtifactOrEnchantment))
+        parts
+            .into_iter()
+            .any(|x| matches!(x.want, Want::Artifact | Want::ArtifactOrCreature | Want::ArtifactOrEnchantment))
     })
 }
 
@@ -348,11 +350,12 @@ pub(crate) fn may_cast_none(g: &Game, c: CardId) -> bool {
 }
 
 /// may be cast and yet not worth it: c does nothing but to its targets, and there is none (Baral's Expertise also casts
-/// a spell)
+/// a spell, Repel the Darkness draws a card)
 pub(crate) fn nothing_to_aim(g: &Game, p: PlayerId, c: CardId) -> bool {
     let Some(card) = find(g, c) else { return false };
     let mut parts = card.modes.iter().flat_map(|m| m.1.iter());
-    may_cast_none(g, c) && card.name != "Baral's Expertise" && parts.all(|x| cands(g, p, c, x.want).is_empty())
+    let does_more = matches!(card.name, "Baral's Expertise" | "Repel the Darkness");
+    may_cast_none(g, c) && !does_more && parts.all(|x| cands(g, p, c, x.want).is_empty())
 }
 
 // ------------------------------------------------------------------ what may be targeted

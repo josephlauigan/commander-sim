@@ -20,8 +20,6 @@ use crate::engine::repl::{self, Ctr, On, Path};
 use crate::engine::stack::cast_window;
 use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
-use crate::human::Target;
-use crate::state::AimRule;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{
     colors_of, epow, etgh, has_type, once_per_turn, protected_from, pval, stopped, untargetable,
@@ -32,10 +30,12 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Sacrificed, Src};
+use crate::human::Target;
 use crate::human::{cards, choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
+use crate::state::AimRule;
 use crate::state::{Ctx, DataKey, Game, TurnStamp, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;

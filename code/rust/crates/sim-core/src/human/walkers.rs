@@ -213,30 +213,36 @@ fn karn_lib_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     };
     let q = ps[k];
     let target = vec![Target::Player(q)];
-    go_at(target, true, |_, _| false, move |g, _| {
-        let hand = g.player(q).hand.clone();
-        if hand.is_empty() {
-            crate::glog!(g, "    {} has no card in hand to exile", pname(g, q));
-            return Ok(());
-        }
-        // the target player chooses: a person picks, an AI seat gives up the card it wants least
-        let c = if super::is_human(g, q) {
-            choices::pick_cards(g, q, &hand, 1, "Karn Liberated: exile which card from your hand?", "choose")?[0]
-        } else {
-            crate::engine::zones::min_by(&hand, |c| crate::engine::tutors::card_worth(g, q, c, false))
-                .unwrap_or(hand[0])
-        };
-        let pl = g.player_mut(q);
-        let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(()) };
-        pl.hand.remove(i);
-        if pl.is_commander(c) {
-            pl.set_cmd_zone(c, true); // a commander may go to the command zone instead
-        } else {
-            pl.exile.push(c);
-        }
-        crate::glog!(g, "    Karn Liberated: {} exiles {} from their hand", pname(g, q), g.db.get(c).name);
-        Ok(())
-    })
+    go_at(
+        target,
+        true,
+        |_, _| false,
+        move |g, ts| {
+            let Some(&q) = players_of(ts).first() else { return Ok(()) };
+            let hand = g.player(q).hand.clone();
+            if hand.is_empty() {
+                crate::glog!(g, "    {} has no card in hand to exile", pname(g, q));
+                return Ok(());
+            }
+            // the target player chooses: a person picks, an AI seat gives up the card it wants least
+            let c = if super::is_human(g, q) {
+                choices::pick_cards(g, q, &hand, 1, "Karn Liberated: exile which card from your hand?", "choose")?[0]
+            } else {
+                crate::engine::zones::min_by(&hand, |c| crate::engine::tutors::card_worth(g, q, c, false))
+                    .unwrap_or(hand[0])
+            };
+            let pl = g.player_mut(q);
+            let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(()) };
+            pl.hand.remove(i);
+            if pl.is_commander(c) {
+                pl.set_cmd_zone(c, true); // a commander may go to the command zone instead
+            } else {
+                pl.exile.push(c);
+            }
+            crate::glog!(g, "    Karn Liberated: {} exiles {} from their hand", pname(g, q), g.db.get(c).name);
+            Ok(())
+        },
+    )
 }
 
 fn karn_lib_minus3(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
@@ -244,12 +250,17 @@ fn karn_lib_minus3(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     let Some(t) = pick_one(g, p, "Karn Liberated -3: exile which permanent?", &cands, false)? else {
         return Ok(Ready::Cancel);
     };
-    go_at(vec![Target::Perm(t)], false, |_, _| true, move |g, ts| {
-        for t in perms_of(ts) {
-            crate::engine::removal::apply_removal(g, Some(p), t, "exile", None)?;
-        }
-        Ok(())
-    })
+    go_at(
+        vec![Target::Perm(t)],
+        false,
+        |_, _| true,
+        move |g, ts| {
+            for t in perms_of(ts) {
+                crate::engine::removal::apply_removal(g, Some(p), t, "exile", None)?;
+            }
+            Ok(())
+        },
+    )
 }
 
 fn karn_lib_ult(_g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
@@ -549,20 +560,25 @@ fn venser_plus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     let Some(t) = pick_one(g, p, "Venser, the Sojourner +2: exile which permanent you own?", &cands, false)? else {
         return Ok(Ready::Cancel);
     };
-    go_at(vec![Target::Perm(t)], false, move |g, n| g.perm(n).owner == p, move |g, ts| {
-        let Some(&t) = perms_of(ts).first() else { return Ok(()) };
-        let (cd, token, name) = (g.perm(t).cd, g.perm(t).token, g.perm(t).name);
-        crate::engine::zones::exile_perm(g, t)?;
-        match cd {
-            Some(cd) if !token => {
-                // back under its owner's control at the beginning of the next end step
-                g.eot_returns.push((p, cd));
-                crate::glog!(g, "    Venser exiles {name} until the beginning of the next end step");
+    go_at(
+        vec![Target::Perm(t)],
+        false,
+        move |g, n| g.perm(n).owner == p,
+        move |g, ts| {
+            let Some(&t) = perms_of(ts).first() else { return Ok(()) };
+            let (cd, token, name) = (g.perm(t).cd, g.perm(t).token, g.perm(t).name);
+            crate::engine::zones::exile_perm(g, t)?;
+            match cd {
+                Some(cd) if !token => {
+                    // back under its owner's control at the beginning of the next end step
+                    g.eot_returns.push((p, cd));
+                    crate::glog!(g, "    Venser exiles {name} until the beginning of the next end step");
+                }
+                _ => crate::glog!(g, "    Venser exiles {name} (a token: it is gone for good)"),
             }
-            _ => crate::glog!(g, "    Venser exiles {name} (a token: it is gone for good)"),
-        }
-        Ok(())
-    })
+            Ok(())
+        },
+    )
 }
 
 fn venser_minus1(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
@@ -586,15 +602,20 @@ fn emperor_plus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
     }
     let prompt = "The Wandering Emperor +1: put a +1/+1 counter on up to one target creature (it gains first strike)";
     let Some(t) = pick_one(g, p, prompt, &cands, true)? else { return go(|_| Ok(())) };
-    go_at(vec![Target::Perm(t)], false, move |g, n| emp::emp_legal(g, p, m, n), move |g, ts| {
-        // a ward on it is paid or the ability is countered
-        for t in perms_of(ts) {
-            if crate::engine::ward::pay_ward(g, p, t)? {
-                emp::emp_plus(g, p, t)?;
+    go_at(
+        vec![Target::Perm(t)],
+        false,
+        move |g, n| emp::emp_legal(g, p, m, n),
+        move |g, ts| {
+            // a ward on it is paid or the ability is countered
+            for t in perms_of(ts) {
+                if crate::engine::ward::pay_ward(g, p, t)? {
+                    emp::emp_plus(g, p, t)?;
+                }
             }
-        }
-        Ok(())
-    })
+            Ok(())
+        },
+    )
 }
 
 fn emperor_samurai(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
@@ -645,12 +666,17 @@ fn lotv_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     let Some(q) = lotv_target(g, p, "Liliana of the Veil -2: which player sacrifices a creature?")? else {
         return Ok(Ready::Cancel);
     };
-    go_at(vec![Target::Player(q)], true, |_, _| false, move |g, ts| {
-        for q in players_of(ts) {
-            crate::engine::zones::edict(g, q, false)?;
-        }
-        Ok(())
-    })
+    go_at(
+        vec![Target::Player(q)],
+        true,
+        |_, _| false,
+        move |g, ts| {
+            for q in players_of(ts) {
+                crate::engine::zones::edict(g, q, false)?;
+            }
+            Ok(())
+        },
+    )
 }
 
 /// -6: the person picks the target player (any, you included) before the loyalty is paid. As it resolves they may
@@ -661,23 +687,29 @@ fn lotv_minus6(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     else {
         return Ok(Ready::Cancel);
     };
-    go_at(vec![Target::Player(q)], true, |_, _| false, move |g, ts| {
-        let Some(&q) = players_of(ts).first() else { return Ok(()) };
-        let stuff = rules::stuff_of(g, q);
-        let own = stuff.len() >= 2 && choices::yes_no(g, p, "Separate the piles yourself? (no: balanced by value)")?;
-        let piles = if own {
-            let (mut a, mut b) = (vec![], vec![]);
-            for s in stuff {
-                let labels = vec!["Pile 1".to_string(), "Pile 2".to_string()];
-                let prompt = format!("Liliana of the Veil -6: {} goes in which pile?", rules::stuff_list(g, &[s]));
-                if choices::choose_one(g, p, "choose", &prompt, &labels)? == 0 { a.push(s) } else { b.push(s) }
-            }
-            (a, b)
-        } else {
-            rules::lotv_piles(g, q)
-        };
-        rules::lotv_ult_at(g, p, q, piles)
-    })
+    go_at(
+        vec![Target::Player(q)],
+        true,
+        |_, _| false,
+        move |g, ts| {
+            let Some(&q) = players_of(ts).first() else { return Ok(()) };
+            let stuff = rules::stuff_of(g, q);
+            let own =
+                stuff.len() >= 2 && choices::yes_no(g, p, "Separate the piles yourself? (no: balanced by value)")?;
+            let piles = if own {
+                let (mut a, mut b) = (vec![], vec![]);
+                for s in stuff {
+                    let labels = vec!["Pile 1".to_string(), "Pile 2".to_string()];
+                    let prompt = format!("Liliana of the Veil -6: {} goes in which pile?", rules::stuff_list(g, &[s]));
+                    if choices::choose_one(g, p, "choose", &prompt, &labels)? == 0 { a.push(s) } else { b.push(s) }
+                }
+                (a, b)
+            } else {
+                rules::lotv_piles(g, q)
+            };
+            rules::lotv_ult_at(g, p, q, piles)
+        },
+    )
 }
 
 // ------------------------------------------------------------------ Sorin, Vengeful Bloodlord
@@ -782,15 +814,20 @@ fn elspeth_pump(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
     else {
         return Ok(Ready::Cancel);
     };
-    go_at(vec![Target::Perm(t)], false, move |g, n| elspeth::pump_legal(g, p, m, n), move |g, ts| {
-        // a ward on it is paid or the ability is countered
-        for t in perms_of(ts) {
-            if crate::engine::ward::pay_ward(g, p, t)? {
-                elspeth::pump(g, t);
+    go_at(
+        vec![Target::Perm(t)],
+        false,
+        move |g, n| elspeth::pump_legal(g, p, m, n),
+        move |g, ts| {
+            // a ward on it is paid or the ability is countered
+            for t in perms_of(ts) {
+                if crate::engine::ward::pay_ward(g, p, t)? {
+                    elspeth::pump(g, t);
+                }
             }
-        }
-        Ok(())
-    })
+            Ok(())
+        },
+    )
 }
 
 // ------------------------------------------------------------------ Liliana, the Last Hope
