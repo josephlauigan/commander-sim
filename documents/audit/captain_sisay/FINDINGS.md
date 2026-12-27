@@ -15,6 +15,18 @@ Not measured for the current list (no sim has run on it; see Tested). Nothing he
 
 ## Tested
 
+### Ojer Taq, Deepest Foundation => Meltstrider Eulogist (2026-12-26): NOT simulated
+- **Why:** JD's choice, to fit Meltstrider Eulogist beside All-Fates Stalker. The coordinator advised keeping Ojer Taq: a doubler is part of the win, and Eulogist needs a counter source first. Ojer Taq is the dearest doubler (mana value 6) and a proxy.
+- **Job lost:** a doubler (three times as many creature tokens) that Sisay finds, and a 6/6 body that returns as a land.
+- **Job gained:** a card whenever a creature of ours with a +1/+1 counter dies: sweeper insurance with Cathars' Crusade, and a card for each counter-bearing token sacrificed in the loop.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** doublers 6 => 5 (55% => 48%; confirmed min 4), draw 6 => 7 (55% => 61%, an overstatement: it draws only with counters).
+- **Counts:** mana value 6 => 3; legendary doublers 4 => 3 (min 2), legendary cards 14 => 13 (min 11); creatures 35, lands 34, Game Changers (3) unchanged.
+- **Checks:** Meltstrider Eulogist is Commander-legal, identity G, not a Game Changer; Ojer Taq was in the `captain_sisay` list on origin/main (3e5e880a5). Commander Spellbook refetched 2026-12-26: 8 included combinations (10 before; the two with Ojer Taq left).
+- **Plan file:** Ojer Taq leaves the engines, the doubler rows and the loop line.
+- **Ownership:** Eulogist `proxy`, PROVISIONAL (JD has not said whether they own it); Ojer Taq was `proxy`. Proxies 18.
+- **Engine facts (after the verdict):** Meltstrider Eulogist is Partial (a body: its draw is not modelled); Ojer Taq was Partial. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Meltstrider Eulogist, Ojer Taq and Eldritch Evolution; `cardgen census --swap` (data 2026-12-23, roles rules-only).
+
 ### Inspiring Leader => All-Fates Stalker (2026-12-26): NOT simulated
 - **Why:** JD asked whether All-Fates Stalker has a spot. The list had no creature that removes a creature when it enters, so no creature tutor found removal for one. Mirri was the first cut proposed; JD owns her now, so the cut is a proxy.
 - **Job lost:** +2/+2 on creature tokens, only while Sisay is on the battlefield; one of 14 legendary targets in the 99.

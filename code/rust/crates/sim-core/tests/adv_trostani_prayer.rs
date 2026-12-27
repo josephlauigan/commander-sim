@@ -457,7 +457,7 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         "Three Tree City",
         "Elspeth, Storm Slayer",
         "Mondrak, Glory Dominus",
-        "Ojer Taq, Deepest Foundation // Temple of Civilization",
+        "Meltstrider Eulogist",
         "Selvala, Heart of the Wilds",
         "All-Fates Stalker",
     ] {
@@ -465,8 +465,8 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     }
     assert!(ownership["deck"]["captain_sisay"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some("Emiel the Blessed")));
     // 2026-12-24 (JD): Master Chef (a proxy) left for Conjurer's Closet (JD's copy)
-    // 2026-12-26 (JD): Inspiring Leader (a proxy) left for All-Fates Stalker (a provisional proxy)
-    for cut in ["Grand Abolisher", "Clever Concealment", "Master Chef", "Inspiring Leader"] {
+    // 2026-12-26 (JD): Inspiring Leader (a proxy) left for All-Fates Stalker (a provisional proxy), and Ojer Taq for Meltstrider Eulogist
+    for cut in ["Grand Abolisher", "Clever Concealment", "Master Chef", "Inspiring Leader", "Ojer Taq, Deepest Foundation // Temple of Civilization"] {
         assert!(!proxy.iter().any(|v| v.as_str() == Some(cut)), "{cut} left the deck");
     }
     for owned in ["Worldly Tutor", "Natural Order", "Reclamation Sage", "Wood Elves", "Conjurer's Closet"] {

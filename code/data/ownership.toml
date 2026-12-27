@@ -808,6 +808,7 @@ confirmed = "2026-12-19"
 # 2026-12-14 (JD, later): Trostani, Selesnya's Voice (`have`, JD's copy, printing sld 2429; no deck now, no spare record) out for Mirri, Weatherlight Duelist (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does; no printing line).
 # 2026-12-26 (JD; list change only, not simulated): Inspiring Leader (`proxy`) out for All-Fates Stalker (recorded `proxy`, PROVISIONAL: JD has not said whether they own it; move it to `have` if so; no printing line).
 # 2026-12-26 (JD: "I own mirri now"): Mirri, Weatherlight Duelist `proxy` => `have` (the printing line sld 26 is kept, not confirmed by JD). Proxies 19 => 18.
+# 2026-12-26 (JD; list change only, not simulated): Ojer Taq, Deepest Foundation (`proxy`) out for Meltstrider Eulogist (recorded `proxy`, PROVISIONAL: JD has not said whether they own it; move it to `have` if so; no printing line). Proxies unchanged (18).
 have = [
   "Akroma's Will",
   "Awakening Zone",
@@ -882,8 +883,8 @@ proxy = [
   "Eternal Witness",
   "Finale of Devastation",
   "Fyndhorn Elves",
+  "Meltstrider Eulogist",
   "Mondrak, Glory Dominus",
-  "Ojer Taq, Deepest Foundation // Temple of Civilization",
   "Parallel Lives",
   "Privileged Position",
   "Selvala, Heart of the Wilds",

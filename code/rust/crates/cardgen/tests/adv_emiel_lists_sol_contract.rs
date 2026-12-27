@@ -96,7 +96,10 @@ const MANA_PAIRS: &[(&str, &str)] = &[("Temple Garden", "Canopy Vista"), ("Gavon
 const CLOSET_PAIRS: &[(&str, &str)] = &[("Master Chef", "Conjurer's Closet")];
 
 // 2026-12-26 (JD): cards for two proxies
-const DECEMBER_26_PAIRS: &[(&str, &str)] = &[("Inspiring Leader", "All-Fates Stalker")];
+const DECEMBER_26_PAIRS: &[(&str, &str)] = &[
+    ("Inspiring Leader", "All-Fates Stalker"),
+    ("Ojer Taq, Deepest Foundation // Temple of Civilization", "Meltstrider Eulogist"),
+];
 
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
@@ -406,7 +409,6 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         "Captain Sisay",
         "Mondrak, Glory Dominus",
         "Elspeth, Storm Slayer",
-        "Ojer Taq, Deepest Foundation // Temple of Civilization",
         "Selvala, Heart of the Wilds",
         "Three Tree City",
     ] {
@@ -526,7 +528,7 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let removal = bullet("- **Removal (6):**");
     assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima") && removal.contains("Path to Exile"));
-    let value = bullet("- **Value and bodies (10):**");
+    let value = bullet("- **Value and bodies (11):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
         guide.contains("**Creatures (35).**")

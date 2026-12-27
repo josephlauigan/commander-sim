@@ -6,7 +6,7 @@
   "commanders": [
     "Captain Sisay"
   ],
-  "request_sha256": "b311aea38936e26e50c2dac4fdc80ae236d59c5578a18dbd7e648758d3e43985",
+  "request_sha256": "7bbaa9f055006968bf7891faa310f7e3295d120dc0f080f9108cb44c82c24c15",
   "identity": "GW",
   "included": [
     {
@@ -206,72 +206,6 @@
       "bracket": "S",
       "legal": true,
       "popularity": 76
-    },
-    {
-      "id": "108-1270-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 60
-    },
-    {
-      "id": "1270-2038-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 48
     },
     {
       "id": "108-4499-6441",
@@ -1735,35 +1669,6 @@
       ]
     },
     {
-      "id": "1270-2143",
-      "cards": [
-        {
-          "name": "Spawnsire of Ulamog",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 553,
-      "missing": [
-        "Spawnsire of Ulamog"
-      ]
-    },
-    {
       "id": "527-2024",
       "cards": [
         {
@@ -1910,42 +1815,6 @@
       ]
     },
     {
-      "id": "108-1270-4013",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 400,
-      "missing": [
-        "Eldrazi Displacer"
-      ]
-    },
-    {
       "id": "4249-4499-7008",
       "cards": [
         {
@@ -1979,42 +1848,6 @@
       "popularity": 377,
       "missing": [
         "Nykthos, Shrine to Nyx"
-      ]
-    },
-    {
-      "id": "1270-2038-4013",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 356,
-      "missing": [
-        "Eldrazi Displacer"
       ]
     },
     {
@@ -2225,76 +2058,6 @@
       ]
     },
     {
-      "id": "1270-4772-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 227,
-      "missing": [
-        "Hollowhenge Overlord"
-      ]
-    },
-    {
-      "id": "1270-2557-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 226,
-      "missing": [
-        "Hollowhenge Overlord"
-      ]
-    },
-    {
       "id": "527-1995",
       "cards": [
         {
@@ -2357,41 +2120,6 @@
       "popularity": 216,
       "missing": [
         "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "1270-4365-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 172,
-      "missing": [
-        "Hollowhenge Overlord"
       ]
     },
     {
@@ -2600,41 +2328,6 @@
       ]
     },
     {
-      "id": "1270-6441-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 89,
-      "missing": [
-        "Hollowhenge Overlord"
-      ]
-    },
-    {
       "id": "1308-2038-4499",
       "cards": [
         {
@@ -2705,6 +2398,78 @@
       "popularity": 78,
       "missing": [
         "Serra's Sanctum"
+      ]
+    },
+    {
+      "id": "108-1270-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eyeless Watcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 60,
+      "missing": [
+        "Ojer Taq, Deepest Foundation // Temple of Civilization"
+      ]
+    },
+    {
+      "id": "1270-2038-4499",
+      "cards": [
+        {
+          "name": "Emiel the Blessed",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kozilek's Predator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 48,
+      "missing": [
+        "Ojer Taq, Deepest Foundation // Temple of Civilization"
       ]
     },
     {
