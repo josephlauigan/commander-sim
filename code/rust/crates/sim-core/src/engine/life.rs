@@ -271,6 +271,15 @@ pub fn gain(g: &mut Game, p: PlayerId, n: i32) -> Res {
     Ok(())
 }
 
+/// does a living player meet a way to lose the game? Cheap: asked after every action of the AI's, so that such a
+/// player has lost before anything more is done (the rest of `check_state` runs as things resolve)
+pub(crate) fn someone_is_losing(g: &Game) -> bool {
+    g.players.iter().any(|p| {
+        p.alive
+            && (p.life <= 0 || p.decked || p.poison >= 10 || p.cmd_dmg.iter().chain(p.cmd2_dmg.iter()).any(|&d| d >= 21))
+    })
+}
+
 /// State-based checks: lands that entered without their enter effects, then each player at 0 life, decked, with 21
 /// commander damage from one commander or 10 poison is out; the last player standing wins. Python's `check_state`.
 pub fn check_state(g: &mut Game) -> Res {

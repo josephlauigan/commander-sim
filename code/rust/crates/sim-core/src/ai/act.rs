@@ -16,7 +16,7 @@ use crate::tag::Tag;
 pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
     let done = perform_one(g, p, a)?;
     // state-based actions before anything more is done (CR 704.3): a player with no life or ten poison has lost
-    if done {
+    if done && crate::engine::life::someone_is_losing(g) {
         crate::engine::life::check_state(g)?;
     }
     Ok(done)
