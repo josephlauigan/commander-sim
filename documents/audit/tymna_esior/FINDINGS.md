@@ -22,7 +22,7 @@ those of the cEDH list in `FINDINGS-old-list.md`.
 - **Checks:** Hullbreaker Horror is Commander-legal, identity U, not a Game Changer; Solitude was in the `tymna_esior` list on origin/main (bb770d86a). `cardgen validate` passes; `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 3 included combinations (2 before); the new one is Hullbreaker Horror with Sol Ring and a permanent castable for {C}.
 - **Ownership:** Hullbreaker Horror `have` (no printing line yet); Solitude was `proxy`. Proxies 16 => 15.
 - **Plan file:** Solitude leaves `pieces` and the midrange `prio` row; Hullbreaker Horror is in no set.
-- **Engine facts (after the verdict):** Hullbreaker Horror is Full; Donate is Unmodeled and Illusions of Grandeur Partial, so a sim would not show that line. No engine sim has run on this change.
+- **Engine facts (after the verdict):** Hullbreaker Horror is Full; Donate is Unmodeled and Illusions of Grandeur Partial, so a sim would not show that line. In practice mode Hullbreaker Horror's cast trigger resolves without asking the person (a known gap in `practice_trigger_probe.rs`, open for JD, not accepted). No engine sim has run on this change.
 - **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --swap` (data 2026-12-27, roles rules-only).
 
 ## 2026-12-27: the Jin-Gitaxias deck is broken up; four swaps (JD's choice; list change only, not simulated)
