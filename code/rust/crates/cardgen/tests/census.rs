@@ -463,7 +463,7 @@ fn the_slot_rule_names_what_fails() {
     let text = env.text(&["--deck", "alpha", "--swap", "Strange Rune=>Path"]);
     assert!(text.contains("Strange Rune? => Path: package by the heuristic"), "{text}");
     assert!(text.contains("role-family overlap (out: no role; in: answer)"), "{text}");
-    assert!(text.contains("invariants are not recorded yet"), "{text}");
+    assert!(text.contains("invariants are not recorded for this deck"), "{text}");
 }
 
 #[test]

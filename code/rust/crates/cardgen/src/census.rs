@@ -2,14 +2,16 @@
 //! Read-only. It counts and flags; it gives no verdict on a card. See README.md ("Census").
 //!
 //! The deck is `data/decks.json`, the cards are the catalog (`oracle.json`) with its role table (`roles.json`), the
-//! ownership is `data/ownership.toml`. Cards are read by their front face (a tutor's search sees both halves of a split
-//! card). Commanders are not in the library: they are
-//! named apart and are in no count of odds, curve, types, mana or pips (the Limits section does read them).
+//! ownership is `data/ownership.toml` and the deck's invariants are `data/knowledge/deck_invariants.toml` (see
+//! `invariants.rs`). Cards are read by their front face (a tutor's search sees both halves of a split card).
+//! Commanders are not in the library: they are named apart and are in no count of odds, curve, types, mana or pips
+//! (the Limits and Invariants sections do read them).
 
 use crate::data::{self, Project, front_face};
 use crate::decks::gc_rules;
 use crate::digest::{self, Review, Table};
 use crate::facts;
+use crate::invariants;
 use crate::knowledge::{self, Card, Index, Legal, fold};
 use crate::ownership::{self, DeckRecord};
 use crate::{map, roles};
@@ -56,16 +58,15 @@ const SOURCE_RULE: &str = "a card is a source of a colour when the catalog's pro
      effects that change other lands (Urborg, Chromatic Lantern) and nonland land searches are not counted";
 const PIP_RULE: &str = "coloured and {C} symbols in the front-face mana costs of the nonland cards; a hybrid symbol \
      counts for each of its colours, a {2/W} for W and a Phyrexian symbol for its colour (both for a hybrid Phyrexian one)";
-const INVARIANTS_NOTE: &str = "invariants are not recorded yet, so no swap is checked against them: read the counts \
-     the plan relies on from the deck guide";
+/// completed by what this deck's invariants allow it to say (`invariants::slot_clause`)
 const SLOT_RULE: &str = "Slot rule v2, a heuristic over role tags: land for land; nonlands share a role family; mana \
-     value in at most mana value out plus one; type is shown, not gating; no invariant moves (not checked)";
+     value in at most mana value out plus one; type is shown, not gating";
 const ENGINE_NOTE: &str = "Engine status is not a reason for or against a card.";
 
 // ------------------------------------------------------------------------------------------------ one card
 
 /// the type line of the front face
-fn front_type(c: &Card) -> &str {
+pub(crate) fn front_type(c: &Card) -> &str {
     c.raw.type_line.split(" // ").next().unwrap_or("")
 }
 
@@ -76,15 +77,15 @@ fn type_words(line: &str) -> (Vec<String>, Vec<String>) {
     (words(head), words(subs))
 }
 
-fn has_type(c: &Card, word: &str) -> bool {
+pub(crate) fn has_type(c: &Card, word: &str) -> bool {
     type_words(front_type(c)).0.iter().any(|w| w == word)
 }
 
-fn is_land(c: &Card) -> bool {
+pub(crate) fn is_land(c: &Card) -> bool {
     has_type(c, "land")
 }
 
-fn is_basic_land(c: &Card) -> bool {
+pub(crate) fn is_basic_land(c: &Card) -> bool {
     is_land(c) && has_type(c, "basic")
 }
 
@@ -165,7 +166,7 @@ fn has_role(index: &Index, i: u32, role: &str) -> bool {
     card_roles(index, i).iter().any(|r| r == role)
 }
 
-fn family(role: &str) -> &str {
+pub(crate) fn family(role: &str) -> &str {
     FAMILIES.iter().find(|(_, roles)| roles.contains(&role)).map_or(role, |(name, _)| name)
 }
 
@@ -545,6 +546,11 @@ fn subtype_words(index: &Index) -> BTreeSet<String> {
     index.subtype_vocab().into_iter().map(|(w, _)| w.to_lowercase()).collect()
 }
 
+/// the words before the dash of every type line of the catalog: card types and supertypes
+fn head_words(index: &Index) -> BTreeSet<String> {
+    index.cards.iter().flat_map(|c| c.raw.type_line.split(" // ")).flat_map(|line| type_words(line).0).collect()
+}
+
 /// the subtypes that are creature types: those on more creature (or kindred) cards than others, because a few creatures
 /// are also an Equipment, a Saga or a Forest and a few creature types are also on a noncreature card
 fn creature_types(index: &Index) -> BTreeSet<String> {
@@ -560,7 +566,7 @@ fn creature_types(index: &Index) -> BTreeSet<String> {
 }
 
 /// changeling, or the same in words (Mistform Ultimus): every creature type, in a library too (rule 702.73a)
-fn is_every_creature_type(c: &Card) -> bool {
+pub(crate) fn is_every_creature_type(c: &Card) -> bool {
     c.raw.keywords.iter().any(|k| k == "Changeling") || c.text.contains("is every creature type (even if this card")
 }
 
@@ -883,6 +889,9 @@ struct Swap {
     in_families: Vec<String>,
     /// the cards of the pair whose role tags are not reviewed
     unreviewed: Vec<String>,
+    /// the deck's invariants whose count this pair changes on its own
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    invariants: Vec<invariants::Moved>,
 }
 
 fn families_of(index: &Index, i: u32) -> Vec<String> {
@@ -896,7 +905,8 @@ fn families_of(index: &Index, i: u32) -> Vec<String> {
     out
 }
 
-fn judge(index: &Index, table: &Table, out: u32, inc: u32) -> Swap {
+fn judge(table: &Table, list: Option<&invariants::List>, cards: &invariants::Cards, out: u32, inc: u32) -> Swap {
+    let index = cards.index;
     let (o, n) = (&index.cards[out as usize], &index.cards[inc as usize]);
     let (of, nf) = (families_of(index, out), families_of(index, inc));
     let (ov, nv) = (mana_value(o), mana_value(n));
@@ -920,6 +930,10 @@ fn judge(index: &Index, table: &Table, out: u32, inc: u32) -> Swap {
             }
         }
     }
+    let invariants = invariants::moved(list, cards, out, inc);
+    for m in invariants.iter().filter(|m| !m.draft) {
+        failed.push(format!("invariant moves: {} ({:+})", m.name, m.change));
+    }
     Swap {
         out: o.raw.name.clone(),
         r#in: n.raw.name.clone(),
@@ -933,11 +947,12 @@ fn judge(index: &Index, table: &Table, out: u32, inc: u32) -> Swap {
         out_families: of,
         in_families: nf,
         unreviewed: [out, inc].iter().filter(|&&i| unreviewed(index, table, i)).map(|&i| name(index, i)).collect(),
+        invariants,
     }
 }
 
 /// the one card a name stands for
-fn resolve_one(index: &Index, given: &str) -> Result<u32, String> {
+pub(crate) fn resolve_one(index: &Index, given: &str) -> Result<u32, String> {
     let found = digest::resolve(index, given);
     let i = match found.as_slice() {
         [] => return Err(format!("unknown card '{given}' (try `cardgen find --name-contains`)")),
@@ -1131,6 +1146,8 @@ struct Report {
     before: Side,
     after: Option<Side>,
     swaps: Vec<Swap>,
+    slot_rule: String,
+    invariants: invariants::Section,
     ownership: Option<Ownership>,
     engine: Vec<EngineCard>,
 }
@@ -1281,10 +1298,32 @@ fn build(project: &Project, o: &Options) -> Result<Report, String> {
         creature_types: creature_types(&index),
         colours: catalog_colours(&catalog)?,
     };
+    let head_words = head_words(&index);
+    let cards = invariants::Cards {
+        index: &index,
+        subtypes: &reader.subtypes,
+        creature_types: &reader.creature_types,
+        type_words: &head_words,
+    };
+    let list = invariants::load(project, &cards, &key)?;
+    let whole = |library: &[u32]| {
+        let mut all: Vec<u32> = commanders.iter().chain(library).copied().collect();
+        by_name(&mut all);
+        all
+    };
+    let section = invariants::section_of(
+        list.as_ref(),
+        &cards,
+        &whole(&library),
+        (!swaps.is_empty()).then(|| whole(&after)).as_deref(),
+        header.guide.as_deref(),
+    );
+    let verdicts: Vec<Swap> = swaps.iter().map(|&(out, inc)| judge(&table, list.as_ref(), &cards, out, inc)).collect();
+    let slot_rule = format!("{SLOT_RULE}; {}", invariants::slot_clause(list.as_ref()));
     let ctx = Deck { index: &index, table: &table, reader, commanders, ident, seen: o.seen, waived };
     let mut before = ctx.side(&library);
-    let (after, verdicts, ownership, engine) = if swaps.is_empty() {
-        (None, vec![], None, vec![])
+    let (after, ownership, engine) = if swaps.is_empty() {
+        (None, None, vec![])
     } else {
         let mut after = ctx.side(&after);
         // both sides have the {C} entry when one of them does, so it has a change
@@ -1292,14 +1331,9 @@ fn build(project: &Project, o: &Options) -> Result<Report, String> {
             before.pips.entry("C".into()).or_default();
             after.pips.entry("C".into()).or_default();
         }
-        (
-            Some(after),
-            swaps.iter().map(|&(out, inc)| judge(&index, &table, out, inc)).collect(),
-            Some(ownership_of(project, &index, &key, &mine, &swaps)?),
-            engine_of(project, &index, &swaps)?,
-        )
+        (Some(after), Some(ownership_of(project, &index, &key, &mine, &swaps)?), engine_of(project, &index, &swaps)?)
     };
-    Ok(Report { header, before, after, swaps: verdicts, ownership, engine })
+    Ok(Report { header, before, after, swaps: verdicts, slot_rule, invariants: section, ownership, engine })
 }
 
 // ------------------------------------------------------------------------------------------------ JSON
@@ -1355,13 +1389,13 @@ fn to_json(r: &Report) -> Result<String, String> {
             out["change"] = change(&b, &a);
             out["before"] = b;
             out["after"] = a;
-            out["slot_rule"] = json!(SLOT_RULE);
+            out["slot_rule"] = json!(r.slot_rule);
             out["swaps"] = value(&r.swaps)?;
-            out["invariants"] = json!(INVARIANTS_NOTE);
             out["ownership"] = value(&r.ownership)?;
             out["engine_status"] = json!({"note": ENGINE_NOTE, "incoming": value(&r.engine)?});
         }
     }
+    out["invariants"] = r.invariants.json()?;
     serde_json::to_string_pretty(&out).map(|s| s + "\n").map_err(|e| e.to_string())
 }
 
@@ -1468,6 +1502,49 @@ impl Text<'_> {
         }
         if !none.is_empty() {
             self.line(format!("  none: {}", none.join(", ")));
+        }
+    }
+
+    fn invariants(&mut self, section: &invariants::Section) {
+        let (confirmed, rows) = match section {
+            invariants::Section::NotRecorded(note) => {
+                self.line("INVARIANTS");
+                self.line(format!("  {note}"));
+                return;
+            }
+            invariants::Section::Listed { confirmed, rows } => (confirmed, rows),
+        };
+        self.line(format!("INVARIANTS ({}; commanders included, every copy counted)", invariants::FILE));
+        self.line(format!("  {}", invariants::Section::status(confirmed)));
+        for r in rows {
+            let (b, a) = (&r.before, r.after.as_ref());
+            let now = a.unwrap_or(b);
+            let flag = if now.outside.is_some() { "!!" } else { "  " };
+            let moves = if r.change().is_some_and(|c| c != 0) { ", moves" } else { "" };
+            let outside = now.outside.map(|o| format!("; {}", o.to_uppercase())).unwrap_or_default();
+            let count = num(b.count, a.map(|a| a.count), "");
+            self.line(format!("{flag}{}: {count}{moves}; {}{outside}", r.name, r.limits()));
+            if let (Some(crossed), Some(a)) = (r.crossed, a) {
+                let limit = if crossed.ends_with("min") { r.min } else { r.max };
+                self.line(format!(
+                    "!!!! LIMIT CROSSED: {} is {crossed} {} ({} -> {})",
+                    r.name,
+                    limit.unwrap_or_default(),
+                    b.count,
+                    a.count
+                ));
+            }
+            self.line(format!("      counted: {}", r.counted));
+            self.line(format!("      why: {}", r.why));
+            self.line(format!("      source: {}", r.source));
+            self.names("cards", &b.cards, a.map(|a| a.cards.as_slice()));
+            if !b.not_in_deck.is_empty() {
+                self.line(format!("      not in the deck: {}", list(&b.not_in_deck, &self.open)));
+            }
+            if let Some(a) = a.filter(|a| a.not_in_deck != b.not_in_deck) {
+                let gone = if a.not_in_deck.is_empty() { "-".into() } else { list(&a.not_in_deck, &self.open) };
+                self.line(format!("      not in the deck after the package: {gone}"));
+            }
         }
     }
 }
@@ -1595,9 +1672,12 @@ fn to_text(r: &Report) -> String {
     ));
     t.names("cards", &b.game_changers.cards, a.map(|a| a.game_changers.cards.as_slice()));
 
+    t.line("");
+    t.invariants(&r.invariants);
+
     if !r.swaps.is_empty() {
         t.line("");
-        t.line(format!("SWAPS ({SLOT_RULE})"));
+        t.line(format!("SWAPS ({})", r.slot_rule));
         for s in &r.swaps {
             let mark = |n: &String| if s.unreviewed.contains(n) { format!("{n}?") } else { n.clone() };
             t.line(format!("  {} => {}: {} by the heuristic", mark(&s.out), mark(&s.r#in), s.result));
@@ -1611,9 +1691,19 @@ fn to_text(r: &Report) -> String {
             t.line(format!("      type: {} => {}", s.out_type, s.in_type));
             t.line(format!("      mana value: {} => {}", s.out_mana_value, s.in_mana_value));
             t.line(format!("      role families: {} => {}", fam(&s.out_families), fam(&s.in_families)));
+            for m in &s.invariants {
+                if m.draft {
+                    t.line(format!("      draft invariant, does not decide: {} ({:+})", m.name, m.change));
+                }
+                if m.names_may_need_update {
+                    t.line(format!(
+                        "      the list of names of {} may need an update: {} is not among them and may do the same \
+                         job (not judged)",
+                        m.name, s.r#in
+                    ));
+                }
+            }
         }
-        let guide = h.guide.as_ref().map(|g| format!(" ({g})")).unwrap_or_default();
-        t.line(format!("  {INVARIANTS_NOTE}{guide}."));
     }
 
     if let Some(o) = &r.ownership {

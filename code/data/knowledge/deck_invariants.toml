@@ -1,0 +1,760 @@
+# Deck invariants: counts a deck's plan relies on. `cardgen census` reports them and what a package of swaps does to
+# them (code/rust/crates/cardgen/README.md, "Census").
+#
+# JD confirms each deck's list; until then it is a draft, which is shown and does not decide a swap. A swap PR that
+# changes a count updates this file in the same PR.
+#
+#   [deck.zirda]
+#   confirmed = "2026-12-27"          # JD's date; the line is absent while the list is a draft
+#
+#   [[deck.zirda.invariant]]
+#   name = "Dragons"                  # short, unique within the deck
+#   count = "subtype:Dragon"          # what is counted, see below
+#   min = 12                          # at least one of min and max; whole numbers
+#   why = "Belbe's Portal names Dragon; Scourge of Valkas and Lathliss need them"
+#   source = "guide: The packages"    # where the plan says so
+#
+# `count` is one of:
+# - `cards`: with `cards = ["Name", ...]`, how many of these named cards the deck has (a combo whose every piece is
+#   needed: min = the number of names; pieces that replace each other: one invariant per interchangeable group)
+# - `subtype:X`, `type:X` (any word before the dash of the front face's type line: artifact, creature, ..., and the
+#   supertypes: legendary, basic, snow), `role:ID`, `family:ID` (families of the slot rule), `lands`, `basics`,
+#   `nonbasic-lands`, `game-changers`
+#
+# Counting: the 100-card deck, commanders included, every copy counted. Types are read from the front face, as in the
+# census. Role and family counts depend on tags the weekly refresh can change, so named cards, types or subtypes are
+# preferred. `min` is a floor and `max` a cap. Any change of a count is reported as "moves"; crossing min or max is
+# reported apart, louder.
+
+[deck.arzakon]
+
+[[deck.arzakon.invariant]]
+name = "Doomsday line pieces"
+count = "cards"
+cards = ["Doomsday", "Near-Death Experience", "Teferi's Protection", "Dark Ritual", "Flare of Fortitude"]
+min = 5
+why = "The win is these cards: Doomsday and four of its pile, none with a named substitute."
+source = "guide: The combo turn (the pile); JD answer 25"
+
+[[deck.arzakon.invariant]]
+name = "Life-for-cards engines"
+count = "cards"
+cards = ["Necropotence", "Yawgmoth's Bargain"]
+min = 2
+why = "Both turn life into cards; Bargain is the only other engine if Necropotence is removed."
+source = "guide: At a glance (The engine; Weak to), What to tutor for"
+
+[[deck.arzakon.invariant]]
+name = "Tutors that find Doomsday"
+count = "cards"
+cards = ["Demonic Tutor", "Grim Tutor", "Diabolic Intent", "Diabolic Tutor", "Tainted Pact", "Beseech the Mirror", "Intuition", "Vampiric Tutor", "Imperial Seal", "Mystical Tutor", "Lim-Dûl's Vault"]
+min = 9
+why = "The combo needs Doomsday, so the deck keeps tutoring until it has it."
+source = "guide: The packages (Tutors), Game plan; FINDINGS 2026-12-14 (very high tutor density)"
+
+[[deck.arzakon.invariant]]
+name = "Locks on opponents' responses"
+count = "cards"
+cards = ["Silence", "Grand Abolisher", "Voice of Victory", "Conqueror's Flail", "Teferi, Time Raveler"]
+min = 4
+why = "Life is paid down only behind Silence or a static lock."
+source = "guide: The combo turn (setup), Life rules"
+
+[[deck.arzakon.invariant]]
+name = "Flash sources"
+count = "cards"
+cards = ["Emergence Zone", "Vedalken Orrery", "Borne Upon a Wind"]
+min = 2
+why = "Near-Death Experience is cast in the end step, which needs flash unless Bargain is used."
+source = "guide: The combo turn (setup; Without a flash source)"
+
+[[deck.arzakon.invariant]]
+name = "Cover against a counterspell"
+count = "cards"
+cards = ["Force of Will", "Mana Drain", "Pact of Negation", "Force of Negation", "Swan Song", "Flusterstorm", "Dovin's Veto", "Hexing Squelcher"]
+min = 6
+why = "A counterspell on Doomsday or Teferi's Protection is a named weakness."
+source = "guide: At a glance (Weak to), Protecting the combo; JD answer 25"
+
+[[deck.arzakon.invariant]]
+name = "White creatures for Flare"
+count = "cards"
+cards = ["Garth One-Eye", "Academy Rector", "Kyodai, Soul of Kamigawa"]
+min = 2
+why = "They pay for Flare of Fortitude without breaking a lock."
+source = "guide: The packages (Flare of Fortitude)"
+
+[[deck.arzakon.invariant]]
+name = "Tinker into Blightsteel"
+count = "cards"
+cards = ["Tinker", "Blightsteel Colossus"]
+min = 2
+why = "The second win route needs both cards."
+source = "guide: The packages (Second win route); JD answer 27"
+
+[[deck.arzakon.invariant]]
+name = "Artifact mana for Tinker"
+count = "cards"
+cards = ["Sol Ring", "Mana Crypt", "Chrome Mox", "Mox Diamond", "Lotus Petal", "Grim Monolith", "Arcane Signet", "Fellwar Stone", "Chromatic Lantern", "Relic of Sauron"]
+min = 8
+why = "Tinker sacrifices an artifact, and these also pay for the early turns."
+source = "guide: Mulligans, Second win route"
+
+[deck.mikaeus]
+
+[[deck.mikaeus.invariant]]
+name = "Repeatable free outlets"
+count = "cards"
+cards = ["Viscera Seer", "Carrion Feeder", "Ashnod's Altar", "Phyrexian Altar", "Yawgmoth, Thran Physician"]
+min = 4
+why = "Every Mikaeus loop needs an outlet that can be used again and again."
+source = "guide: How the deck wins (The Mikaeus loops), The packages (Sacrifice outlets)"
+
+[[deck.mikaeus.invariant]]
+name = "Death drains"
+count = "cards"
+cards = ["Blood Artist", "Zulaport Cutthroat", "Falkenrath Noble", "Bastion of Remembrance"]
+min = 3
+why = "A sacrifice loop wins only when a death drains the table."
+source = "guide: Rule 0 (Loops 3 and 6); JD answer 15"
+
+[[deck.mikaeus.invariant]]
+name = "Mikaeus loop cards"
+count = "cards"
+cards = ["Putrid Goblin", "Plague Belcher", "Yawgmoth, Thran Physician"]
+min = 2
+why = "With Mikaeus out, one of these starts an infinite loop."
+source = "guide: At a glance (Mikaeus's job), Rule 0 (Loops 1, 7, 8)"
+
+[[deck.mikaeus.invariant]]
+name = "Life loop: gain side"
+count = "cards"
+cards = ["Exquisite Blood", "Bloodthirsty Conqueror"]
+min = 2
+why = "Only these two can be the gain half of the life-gain loop."
+source = "guide: Rule 0 (Loop 4)"
+
+[[deck.mikaeus.invariant]]
+name = "Life loop: drain side"
+count = "cards"
+cards = ["Sanguine Bond", "Vito, Thorn of the Dusk Rose", "Enduring Tenacity", "Marauding Blight-Priest"]
+min = 3
+why = "The other half of the life-gain loop."
+source = "guide: Rule 0 (Loop 4)"
+
+[[deck.mikaeus.invariant]]
+name = "Returning fodder"
+count = "cards"
+cards = ["Bitterblossom", "Bitterbloom Bearer", "Jadar, Ghoulcaller of Nephalia", "Gravecrawler", "Reassembling Skeleton"]
+min = 4
+why = "Bodies that keep coming back feed the outlets."
+source = "guide: At a glance (The engine), Game plan"
+
+[[deck.mikaeus.invariant]]
+name = "Zombies"
+count = "subtype:Zombie"
+min = 5
+why = "Gravecrawler returns only with a Zombie, and Plague Belcher drains on Zombie deaths."
+source = "guide: The packages (Bodies and tokens; Death payoffs)"
+
+[[deck.mikaeus.invariant]]
+name = "Finishers without a loop"
+count = "cards"
+cards = ["Gray Merchant of Asphodel", "Bolas's Citadel"]
+min = 2
+why = "The two single cards that win without an infinite loop; the flying Vampire army is the other way."
+source = "guide: At a glance (Wins), How the deck wins"
+
+[[deck.mikaeus.invariant]]
+name = "Tutors"
+count = "cards"
+cards = ["Demonic Tutor", "Diabolic Intent", "Vampiric Tutor", "Imperial Seal", "Grim Tutor", "Profane Tutor", "Grim Servant"]
+min = 5
+why = "They find the missing piece of a loop."
+source = "guide: What to tutor for; JD answer 14"
+
+[[deck.mikaeus.invariant]]
+name = "Swamps"
+count = "subtype:Swamp"
+min = 20
+why = "Lake of the Dead, Cabal Coffers and Crypt Ghast depend on Swamps."
+source = "guide: Mana; FINDINGS 2026-12-19 (Lake of the Dead)"
+
+[deck.tymna_esior]
+
+[[deck.tymna_esior.invariant]]
+name = "Test of Endurance finish"
+count = "cards"
+cards = ["Test of Endurance", "Illusions of Grandeur", "Teferi's Protection"]
+min = 3
+why = "The win card, its life boost and the card that holds the life total."
+source = "guide: The Test of Endurance finish; plan file line 1; JD answer 30"
+
+[[deck.tymna_esior.invariant]]
+name = "Ways to give Illusions away"
+count = "cards"
+cards = ["Donate", "Stiltzkin, Moogle Merchant"]
+min = 1
+why = "Illusions of Grandeur should end up with an opponent."
+source = "guide: The Test of Endurance finish, The packages (Stiltzkin)"
+
+[[deck.tymna_esior.invariant]]
+name = "Enchantment return"
+count = "cards"
+cards = ["Replenish", "Resurgent Belief", "Starfield of Nyx"]
+min = 3
+why = "The plan is these three cards: two return every enchantment at once, Starfield of Nyx one each upkeep."
+source = "guide: At a glance (The plan), When you are stopped; FINDINGS 2026-12-14"
+
+[[deck.tymna_esior.invariant]]
+name = "Enchantment cards"
+count = "type:enchantment"
+min = 24
+why = "Replenish, Starfield of Nyx and the constellation payoffs need enchantment density."
+source = "guide: The packages; FINDINGS 2026-12-14"
+
+[[deck.tymna_esior.invariant]]
+name = "Graveyard fuel"
+count = "cards"
+cards = ["The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix", "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Cemetery Tampering", "Court of Cunning", "Entomb", "Attunement", "Frantic Search", "Gifts Ungiven"]
+min = 10
+why = "Replenish does nothing until enchantments are in the graveyard."
+source = "guide: The packages (Graveyard fuel); FINDINGS 2026-12-12"
+
+[[deck.tymna_esior.invariant]]
+name = "Protection for the go turn"
+count = "cards"
+cards = ["Counterspell", "Force of Will", "Fierce Guardianship", "Dovin's Veto", "Silence", "Abeyance", "Grand Abolisher", "Samut, Tyrant of Naktamun"]
+min = 8
+why = "A counterspell on the Replenish turn is a named weakness."
+source = "guide: At a glance (Weak to), Protect the spell; FINDINGS 2026-12-21 (Abeyance)"
+
+[[deck.tymna_esior.invariant]]
+name = "Tutors"
+count = "cards"
+cards = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Grim Tutor", "Imperial Seal", "Gifts Ungiven"]
+min = 6
+why = "They find Replenish and the finish pieces."
+source = "guide: What to tutor for; plan file [sets] tutors; FINDINGS 2026-12-24"
+
+[[deck.tymna_esior.invariant]]
+name = "Answers to a graveyard stopper"
+count = "cards"
+cards = ["Return to Dust", "Skyclave Apparition", "Cyclonic Rift"]
+min = 2
+why = "Graveyard hate is a named weakness and these remove the permanent."
+source = "guide: At a glance (Weak to), When you are stopped"
+
+[[deck.tymna_esior.invariant]]
+name = "Life gain toward 50"
+count = "cards"
+cards = ["Leyline of Hope", "Archangel of Thune", "Underworld Coinsmith", "Archon of Sun's Grace", "The Wind Crystal"]
+min = 3
+why = "Illusions alone reaches 50 only from 30 life; these close the gap."
+source = "guide: The finish (The packages), The Test of Endurance finish"
+
+[deck.noctis]
+
+[[deck.noctis.invariant]]
+name = "Recast-drain pieces"
+count = "cards"
+cards = ["Pactdoll Terror", "Marauding Blight-Priest"]
+min = 2
+why = "Pactdoll Terror drains for each recast artifact, Marauding Blight-Priest adds to each life gain, and Noctis waits for a drain piece."
+source = "guide: How the deck wins (line 1), What to tutor for; JD answer 38"
+
+[[deck.noctis.invariant]]
+name = "Drain engine"
+count = "cards"
+cards = ["Pactdoll Terror", "Imotekh the Stormlord", "Marauding Blight-Priest", "Sheoldred, the Apocalypse", "Exsanguinate"]
+min = 4
+why = "The drain payoffs and the finisher the plan closes with."
+source = "guide: The packages (Drain engine)"
+
+[[deck.noctis.invariant]]
+name = "Artifacts"
+count = "type:artifact"
+min = 19
+why = "Noctis, Emry, Sai, Mycosynth Golem, Alpharael and Pactdoll Terror all work from the artifact count."
+source = "guide: The packages; drafter's reading (the floor)"
+
+[[deck.noctis.invariant]]
+name = "Two-cast artifacts"
+count = "cards"
+cards = ["Chromatic Star", "Ichor Wellspring", "Cryogen Relic", "Baleful Strix", "Noxious Gearhulk", "Phyrexian Metamorph", "Solemn Simulacrum", "Mycosynth Golem", "The Mightstone and Weakstone"]
+min = 8
+why = "Artifacts that pay off on both the hand cast and the graveyard cast."
+source = "guide: At a glance, The packages (Two-cast artifacts)"
+
+[[deck.noctis.invariant]]
+name = "Graveyard fill"
+count = "cards"
+cards = ["Entomb", "Unmarked Grave", "Forbidden Alchemy", "Fact or Fiction", "Alpharael, Dreaming Acolyte", "Kitsa, Otterball Elite", "Emry, Lurker of the Loch"]
+min = 5
+why = "Noctis needs artifacts in the graveyard."
+source = "guide: At a glance (The engine), The packages (Graveyard fill)"
+
+[[deck.noctis.invariant]]
+name = "Mana artifacts"
+count = "cards"
+cards = ["Sol Ring", "Arcane Signet", "Dimir Signet", "Talisman of Dominance", "Talisman of Progress", "Coalition Relic"]
+min = 5
+why = "The guide names mana as a bottleneck, since Noctis is cast from the command zone."
+source = "guide: At a glance (The engine), The packages (Mana artifacts)"
+
+[[deck.noctis.invariant]]
+name = "Artifact outlets"
+count = "cards"
+cards = ["Thopter Foundry", "Sai, Master Thopterist", "Deadly Dispute", "Barrin, Master Wizard"]
+min = 3
+why = "The two-cast and spent artifacts need an outlet to leave the battlefield."
+source = "guide: The packages (Two-cast artifacts)"
+
+[[deck.noctis.invariant]]
+name = "Engine protection"
+count = "cards"
+cards = ["Counterspell", "Arcane Denial", "An Offer You Can't Refuse", "Mindbreak Trap", "Kitesail Freebooter", "Barrin, Master Wizard"]
+min = 5
+why = "The guide names counterspells on Noctis and a dead Noctis as weaknesses."
+source = "guide: At a glance (Weak to), Protecting the engine"
+
+[[deck.noctis.invariant]]
+name = "Enchantment-hate answer"
+count = "cards"
+cards = ["Feed the Swarm"]
+min = 1
+why = "The only card listed for Rest in Peace, Stony Silence or Sulfuric Vortex once they are in play."
+source = "guide: Protecting the engine, What to tutor for"
+
+[[deck.noctis.invariant]]
+name = "Game Changers"
+count = "game-changers"
+max = 3
+why = "Bracket 3 allows at most three."
+source = "guide: Bracket and Rule 0"
+
+[deck.lurrus]
+
+[[deck.lurrus.invariant]]
+name = "Death-trigger lock"
+count = "cards"
+cards = ["Grave Pact", "Dictate of Erebos", "Butcher of Malakir"]
+min = 3
+why = "With an outlet, these turn each sacrifice into an edict for every opponent."
+source = "guide: The packages (The lock), How the deck wins; lurrus.toml lines 18-20"
+
+[[deck.lurrus.invariant]]
+name = "Sacrifice outlets"
+count = "cards"
+cards = ["Warren Soultrader", "Ashnod's Altar", "Priest of Forgotten Gods", "Woe Strider", "Cartel Aristocrat"]
+min = 4
+why = "The lock needs an outlet to sacrifice on demand."
+source = "guide: The packages (Outlets); lurrus.toml line 20"
+
+[[deck.lurrus.invariant]]
+name = "Edicts"
+count = "cards"
+cards = ["Chainer's Edict", "Diabolic Edict", "Sheoldred's Edict", "Liliana's Triumph", "Innocent Blood", "Fleshbag Marauder", "Plaguecrafter", "Accursed Marauder", "Liliana of the Veil", "Liliana, Dreadhorde General"]
+min = 8
+why = "The deck's main removal and one half of the plan's name."
+source = "guide: The packages (Edicts)"
+
+[[deck.lurrus.invariant]]
+name = "Lurrus targets"
+count = "cards"
+cards = ["Accursed Marauder", "Stitcher's Supplier", "Dark Matter Manipulator", "Priest of Forgotten Gods", "Marionette Apprentice", "Elas il-Kor, Sadistic Pilgrim", "Lotho, Corrupt Shirriff", "Orcish Bowmasters", "Cartel Aristocrat", "Mother of Runes", "Cathar Commando", "Chrome Companion", "Cruel Celebrant", "Animate Dead", "Liliana the Repentant", "Skullclamp", "Sol Ring", "Arcane Signet", "Orzhov Signet", "Talisman of Hierarchy", "Mind Stone"]
+min = 18
+why = "Lurrus needs a permanent of mana value 2 or less in the graveyard each turn."
+source = "guide: The commander (Targets); FINDINGS 2026-12-24"
+
+[[deck.lurrus.invariant]]
+name = "Reanimation targets"
+count = "cards"
+cards = ["Archon of Cruelty", "Grave Titan", "Massacre Wurm", "Butcher of Malakir", "Volrath the Fallen"]
+min = 4
+why = "Finishers worth returning with a reanimation card."
+source = "guide: The packages (Reanimation targets); FINDINGS 2026-12-24; JD answer 21"
+
+[[deck.lurrus.invariant]]
+name = "Reanimation cards"
+count = "cards"
+cards = ["Animate Dead", "Reanimate", "Victimize", "Phyrexian Delver", "Liliana the Repentant"]
+min = 4
+why = "The cards that put a finisher onto the battlefield early or again."
+source = "guide: At a glance (Reanimation)"
+
+[[deck.lurrus.invariant]]
+name = "Death drains"
+count = "cards"
+cards = ["Cruel Celebrant", "Susurian Voidborn", "Syr Konrad, the Grim", "Elas il-Kor, Sadistic Pilgrim", "Marionette Apprentice"]
+min = 4
+why = "Drain creatures that close the game past blockers when the lock alone kills nothing."
+source = "guide: The packages (Drains, Bodies and tokens); FINDINGS 2026-12-21"
+
+[[deck.lurrus.invariant]]
+name = "Sweepers"
+count = "cards"
+cards = ["Toxic Deluge", "Massacre Wurm", "Martyr's Cry"]
+min = 3
+why = "The guide names go-wide token boards as a weakness, which an edict barely dents."
+source = "guide: At a glance (Weak to), Answers"
+
+[[deck.lurrus.invariant]]
+name = "Enchantment answers"
+count = "cards"
+cards = ["Anguished Unmaking", "Vindicate", "Feed the Swarm", "Cathar Commando"]
+min = 3
+why = "Answers to a graveyard-hate enchantment such as Rest in Peace; the deck has no counterspell."
+source = "guide: The packages (Answers), At a glance (Weak to)"
+
+[[deck.lurrus.invariant]]
+name = "Game Changers"
+count = "game-changers"
+max = 3
+why = "Bracket 3 allows at most three."
+source = "guide: At a glance (Bracket 3); the count is the catalog's flag"
+
+[deck.zirda]
+
+[[deck.zirda.invariant]]
+name = "Dragons"
+count = "subtype:Dragon"
+min = 12
+why = "Belbe's Portal names Dragon, and Scourge of Valkas, Dragon Tempest and the Dragon discounts need them."
+source = "guide: The packages (Dragon Foundry); drafter's reading (the floor)"
+
+[[deck.zirda.invariant]]
+name = "Cheat pieces"
+count = "cards"
+cards = ["Sneak Attack", "Quicksilver Amulet", "Belbe's Portal", "Purphoros, Bronze-Blooded", "Triple Triad"]
+min = 4
+why = "The ways to get a Dragon out without paying its cost."
+source = "guide: The packages (Cheat)"
+
+[[deck.zirda.invariant]]
+name = "Copy pieces"
+count = "cards"
+cards = ["The Fire Crystal", "Helm of the Host", "Kiki-Jiki, Mirror Breaker", "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki"]
+min = 3
+why = "The copy half of the Dragon Foundry."
+source = "guide: The plan, The packages (Copy with haste)"
+
+[[deck.zirda.invariant]]
+name = "Kiki-Conscripts combo"
+count = "cards"
+cards = ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"]
+min = 2
+why = "The deck's unlimited combo; Fable's Reflection costs mana each copy, so it does not replace Kiki-Jiki."
+source = "guide: Combo finish; Oracle text (drafter's reading)"
+
+[[deck.zirda.invariant]]
+name = "Aggravated Assault"
+count = "cards"
+cards = ["Aggravated Assault"]
+min = 1
+why = "With enough Treasure each combat it makes repeated combats, a line JD plays when most pieces are drawn."
+source = "JD answer 3; guide: How the deck wins"
+
+[[deck.zirda.invariant]]
+name = "Lattice-Tyrant line"
+count = "cards"
+cards = ["Mycosynth Lattice", "Hellkite Tyrant"]
+min = 2
+why = "A two-card win line; neither piece has a substitute."
+source = "guide: Mycosynth Lattice (Hellkite Tyrant line), Bracket and Rule 0"
+
+[[deck.zirda.invariant]]
+name = "Enter-damage sources"
+count = "cards"
+cards = ["Scourge of Valkas", "Terror of the Peaks", "Dragon Tempest"]
+min = 2
+why = "Damage as Dragons or copies enter, without needing to attack."
+source = "guide: How the deck wins (Enters damage); Oracle text for Dragon Tempest"
+
+[[deck.zirda.invariant]]
+name = "Treasure makers"
+count = "cards"
+cards = ["Smaug the Magnificent", "Goldspan Dragon", "Big Score", "Unexpected Windfall", "Atsushi, the Blazing Sky", "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", "Captain Lannery Storm", "Professional Face-Breaker", "Ragavan, Nimble Pilferer"]
+min = 7
+why = "Fuel for Aggravated Assault and for Hellkite Tyrant and Draconic Visitor."
+source = "guide: The packages (Pirate's Hoard); FINDINGS 2026-12-20; JD answer 3"
+
+[[deck.zirda.invariant]]
+name = "Rocks and discounts"
+count = "cards"
+cards = ["Sol Ring", "Arcane Signet", "Mind Stone", "Fellwar Stone", "Talisman of Conviction", "Thran Dynamo", "Mox Amber", "Dragon's Hoard", "Urza's Incubator", "Dragonspeaker Shaman", "Dragonlord's Servant", "The Fire Crystal"]
+min = 11
+why = "The guide names a slow start as a weakness."
+source = "guide: At a glance (Weak to), Mana, The packages (Cost reducers)"
+
+[[deck.zirda.invariant]]
+name = "Protection"
+count = "cards"
+cards = ["Teferi's Protection", "Lightning Greaves", "Deflecting Swat"]
+min = 3
+why = "The guide names wipes as a weakness and protection as thin."
+source = "guide: At a glance (Weak to), Interaction and protection"
+
+[deck.jin_gitaxias]
+
+[[deck.jin_gitaxias.invariant]]
+name = "Monolith lines"
+count = "cards"
+cards = ["Basalt Monolith", "Rings of Brighthearth", "Power Artifact"]
+min = 3
+why = "Basalt Monolith with Rings of Brighthearth or Power Artifact makes two of the three named two-card infinite lines."
+source = "guide: At a glance; How the deck wins"
+
+[[deck.jin_gitaxias.invariant]]
+name = "Scepter line"
+count = "cards"
+cards = ["Isochron Scepter", "Dramatic Reversal"]
+min = 2
+why = "Both halves of the third two-card infinite line."
+source = "guide: How the deck wins"
+
+[[deck.jin_gitaxias.invariant]]
+name = "Finishers"
+count = "cards"
+cards = ["Walking Ballista", "Rocket Launcher", "Stroke of Genius"]
+min = 2
+why = "Infinite mana wins only through a sink, and one copy of a sink can be answered."
+source = "guide: The packages (finishers); JD answer 17; floor of 2 is drafter's reading"
+
+[[deck.jin_gitaxias.invariant]]
+name = "Walking Ballista"
+count = "cards"
+cards = ["Walking Ballista"]
+min = 1
+why = "The finisher JD looks for when infinite mana is ready."
+source = "JD answer 17"
+
+[[deck.jin_gitaxias.invariant]]
+name = "Tutors"
+count = "cards"
+cards = ["Fabricate", "Whir of Invention", "Reshape", "Tezzeret the Seeker", "Tezzeret, Cruel Captain", "Mystical Tutor", "Trinket Mage", "Tribute Mage", "Urza's Saga", "Tolaria West", "Muddle the Mixture"]
+min = 9
+why = "The plan finds the combo pieces with tutors."
+source = "guide: The plan, The packages (tutors); floor is drafter's reading"
+
+[[deck.jin_gitaxias.invariant]]
+name = "Protection counters"
+count = "cards"
+cards = ["Force of Will", "Pact of Negation", "Mana Drain", "Muddle the Mixture"]
+min = 3
+why = "JD holds the combo for a counterspell, and a counter on a piece is the first named weakness."
+source = "JD answer 20; guide: Weak to, Protecting the turn; floor is drafter's reading"
+
+[[deck.jin_gitaxias.invariant]]
+name = "Rocks and mana creatures"
+count = "cards"
+cards = ["Sol Ring", "Mana Vault", "Grim Monolith", "Basalt Monolith", "Thran Dynamo", "Mox Diamond", "Mox Opal", "Fellwar Stone", "Mind Stone", "Thought Vessel", "Arcane Signet", "Everflowing Chalice", "Metalworker", "Urza, Lord High Artificer"]
+min = 12
+why = "They bring Jin out early and the Scepter line needs three mana from nonland sources."
+source = "guide: Ramp hard, How the deck wins; FINDINGS 2026-12-20"
+
+[[deck.jin_gitaxias.invariant]]
+name = "Cost reducers"
+count = "cards"
+cards = ["Sapphire Medallion", "Etherium Sculptor", "Foundry Inspector"]
+min = 2
+why = "Cast early, the Medallion discounts the blue spells, tutors included, and the other two the artifact spells."
+source = "guide: Game plan; floor is drafter's reading"
+
+[[deck.jin_gitaxias.invariant]]
+name = "Artifacts"
+count = "type:artifact"
+min = 35
+why = "Metalworker, Mox Opal, Urza, Reshape and the artifact tutors all need artifacts."
+source = "drafter's reading"
+
+[[deck.jin_gitaxias.invariant]]
+name = "Basic lands"
+count = "basics"
+min = 17
+why = "Endless Atlas needs three lands of one name and Mystic Sanctuary needs three other Islands."
+source = "guide: Mana; FINDINGS 2026-12-20 (17 to 20 Islands); floor is drafter's reading"
+
+[[deck.jin_gitaxias.invariant]]
+name = "Beatdown threats"
+count = "cards"
+cards = ["Wurmcoil Engine", "Myr Battlesphere", "Blightsteel Colossus", "Steel Hellkite", "Batterskull", "Umezawa's Jitte", "Sword of Feast and Famine", "Karn Liberated"]
+min = 5
+why = "The board is the fall-back when the combo stalls."
+source = "guide: The plan, The packages (midrange threats); floor is drafter's reading"
+
+[deck.molecule_man]
+
+[[deck.molecule_man.invariant]]
+name = "Big Eldrazi"
+count = "cards"
+cards = ["Ulamog, the Infinite Gyre", "Ulamog, the Defiler", "Ulamog, the Ceaseless Hunger", "Ulamog's Crusher", "Ulamog's Dreadsire", "Kozilek, Butcher of Truth", "Kozilek, the Great Distortion", "Emrakul, the Exigent Doom", "Artisan of Kozilek", "Desolation Twin", "Spawnsire of Ulamog", "Void Winnower"]
+min = 10
+why = "The deck wins by casting these, most often free off the top."
+source = "guide: How the deck wins; floor is drafter's reading"
+
+[[deck.molecule_man.invariant]]
+name = "Eldrazi"
+count = "subtype:Eldrazi"
+min = 17
+why = "Eye of Ugin, Urza's Incubator, Eldrazi Temple and Spawnbed Protector name Eldrazi."
+source = "guide: The packages; floor is drafter's reading"
+
+[[deck.molecule_man.invariant]]
+name = "Cost reducers"
+count = "cards"
+cards = ["Eye of Ugin", "Urza's Incubator", "Ugin, the Ineffable", "Conduit of Ruin", "It That Heralds the End"]
+min = 4
+why = "They make the big spells castable by turn 5 or 6."
+source = "guide: At a glance (reducers); floor is drafter's reading"
+
+[[deck.molecule_man.invariant]]
+name = "Mana artifacts"
+count = "cards"
+cards = ["Sol Ring", "Mana Vault", "Grim Monolith", "Basalt Monolith", "Mox Diamond", "Mox Opal", "Fellwar Stone", "Mind Stone", "Thought Vessel", "Worn Powerstone", "Thran Dynamo", "Ur-Golem's Eye", "Hedron Archive", "Everflowing Chalice"]
+min = 12
+why = "The early turns ramp on rocks into Molecule Man and the titans."
+source = "guide: The packages (mana artifacts), Mulligans; floor is drafter's reading"
+
+[[deck.molecule_man.invariant]]
+name = "Titan on top"
+count = "cards"
+cards = ["Sensei's Divining Top", "Scroll Rack", "Planetarium of Wan Shi Tong", "Conduit of Ruin", "Library of Leng"]
+min = 4
+why = "A free titan needs one on top of the library; the Planetarium scries and casts the top card itself."
+source = "guide: Free casts, Free titans; floor is drafter's reading"
+
+[[deck.molecule_man.invariant]]
+name = "Creature tutors"
+count = "cards"
+cards = ["Eye of Ugin", "Conduit of Ruin", "Sanctum of Ugin", "Planar Portal", "Phyrexian Portal"]
+min = 4
+why = "They find and refind the titans."
+source = "guide: Recast engine, What to tutor for; floor is drafter's reading"
+
+[[deck.molecule_man.invariant]]
+name = "Commander protection"
+count = "cards"
+cards = ["Mithril Coat", "Swiftfoot Boots", "Whispersilk Cloak", "Lavaspur Boots", "Command Beacon"]
+min = 4
+why = "Losing Molecule Man stops the free casts."
+source = "guide: Weak to, Protecting the engine; floor is drafter's reading"
+
+[[deck.molecule_man.invariant]]
+name = "Sacrifice outlets"
+count = "cards"
+cards = ["Altar of Dementia", "Blasting Station", "Helm of Possession", "Ashnod's Altar"]
+min = 3
+why = "They turn Scions and Spawn into mana, damage, mill or a stolen creature."
+source = "guide: The packages (sacrifice outlets); floor is drafter's reading"
+
+[[deck.molecule_man.invariant]]
+name = "Marit Lage"
+count = "cards"
+cards = ["Dark Depths", "Thespian's Stage"]
+min = 2
+why = "A two-card combo that JD makes as soon as possible."
+source = "guide: Bracket and Rule 0; JD answer 10"
+
+[[deck.molecule_man.invariant]]
+name = "Infinite mana"
+count = "cards"
+cards = ["Basalt Monolith", "Forsaken Monument"]
+min = 2
+why = "The two make infinite mana for the big spells and outlets, and JD always takes a ready combo."
+source = "guide: Bracket and Rule 0; JD answer 7"
+
+[[deck.molecule_man.invariant]]
+name = "Creature-enters damage"
+count = "cards"
+cards = ["Glaring Fleshraker"]
+min = 1
+why = "The one card that damages each opponent for every colourless creature entering."
+source = "guide: At a glance, Damage from colourless creatures"
+
+[deck.captain_sisay]
+
+[[deck.captain_sisay.invariant]]
+name = "Game Changers"
+count = "game-changers"
+max = 3
+why = "Bracket 3 allows three."
+source = "guide: Bracket and Rule 0"
+
+[[deck.captain_sisay.invariant]]
+name = "Emiel"
+count = "cards"
+cards = ["Emiel the Blessed"]
+min = 1
+why = "Every loop needs Emiel."
+source = "guide: The commander, How the deck wins"
+
+[[deck.captain_sisay.invariant]]
+name = "Loop token makers"
+count = "cards"
+cards = ["Eyeless Watcher", "Kozilek's Predator"]
+min = 2
+why = "The third loop piece, which Captain Sisay cannot search for."
+source = "guide: The packages (loop pieces); floor of 2 is drafter's reading"
+
+[[deck.captain_sisay.invariant]]
+name = "Doublers"
+count = "cards"
+cards = ["Doubling Season", "Parallel Lives", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Ojer Taq, Deepest Foundation // Temple of Civilization", "Elesh Norn, Mother of Machines"]
+min = 4
+why = "Without a doubler the loop loses mana and ends."
+source = "guide: How the deck wins; floor is drafter's reading"
+
+[[deck.captain_sisay.invariant]]
+name = "Legendary doublers"
+count = "cards"
+cards = ["Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Ojer Taq, Deepest Foundation // Temple of Civilization", "Elesh Norn, Mother of Machines"]
+min = 2
+why = "These are the doublers Captain Sisay can find."
+source = "guide: What Captain Sisay finds; floor is drafter's reading"
+
+[[deck.captain_sisay.invariant]]
+name = "Legendary cards"
+count = "type:legendary"
+min = 11
+why = "Captain Sisay only finds legendary cards; the count includes her, whom she cannot find."
+source = "guide: What Captain Sisay finds; floor is drafter's reading"
+
+[[deck.captain_sisay.invariant]]
+name = "Creature tutors"
+count = "cards"
+cards = ["Worldly Tutor", "Natural Order", "Eladamri's Call", "Chord of Calling", "Finale of Devastation", "Eldritch Evolution", "Birthing Pod"]
+min = 5
+why = "They find the token maker that Captain Sisay cannot."
+source = "guide: What to tutor for; floor is drafter's reading"
+
+[[deck.captain_sisay.invariant]]
+name = "Finishers"
+count = "cards"
+cards = ["Craterhoof Behemoth", "Finale of Devastation", "Overwhelming Stampede"]
+min = 2
+why = "A loop or a wide board still needs one of these to kill."
+source = "guide: How the deck wins; floor is drafter's reading"
+
+[[deck.captain_sisay.invariant]]
+name = "Protection"
+count = "cards"
+cards = ["Heroic Intervention", "Akroma's Will", "Restoration Angel", "Sunpearl Kirin", "Privileged Position"]
+min = 4
+why = "Sisay and Emiel have no protection of their own and every line needs them."
+source = "guide: Weak to, Protecting the engine; JD answer 35; floor is drafter's reading"
+
+[[deck.captain_sisay.invariant]]
+name = "Mana creatures"
+count = "cards"
+cards = ["Llanowar Elves", "Elvish Mystic", "Fyndhorn Elves", "Delighted Halfling", "Paradise Druid", "Birds of Paradise", "Selvala, Heart of the Wilds", "Bloom Tender", "Faeburrow Elder", "Priest of Titania", "Elvish Archdruid"]
+min = 9
+why = "They land Captain Sisay early and pay for the blinks."
+source = "guide: Game plan, Mulligans; floor is drafter's reading"
+
+[[deck.captain_sisay.invariant]]
+name = "Elves"
+count = "subtype:Elf"
+min = 8
+why = "Priest of Titania, Elvish Archdruid and Three Tree City count Elves."
+source = "guide: The packages (ramp), Mana; floor is drafter's reading"
