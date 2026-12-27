@@ -448,10 +448,9 @@ pub fn jitte_combat(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, assi
     }
     let blocked: Vec<PermId> = assign.iter().map(|x| x.0).collect();
     let free: Vec<PermId> = atk.iter().copied().filter(|&a| live(g, a) && !blocked.contains(&a)).collect();
-    let dmg = |g: &Game, a: PermId| epow(g, a).max(0) * if double_strike(g, a) { 2 } else { 1 };
-    let total: i32 = free.iter().map(|&a| dmg(g, a)).sum();
+    let total = crate::engine::combat::dealt_by(g, &free, d);
     let life = g.player(d).life;
-    if total >= life && !g.player(d).life_locked {
+    if crate::engine::life::amount_kills(g, Some(p), d, total) {
         return Ok(());
     }
     for &a in &free {

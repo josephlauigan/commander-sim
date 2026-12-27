@@ -1419,10 +1419,7 @@ fn judgment_defend(
     }
     let hits: Vec<PermId> =
         atk.iter().copied().filter(|&a| live(g, a) && owner(g, a) == p && !assign.iter().any(|x| x.0 == a)).collect();
-    let dmg: i32 = hits
-        .iter()
-        .map(|&a| epow(g, a).saturating_mul(if crate::engine::combat::double_strike(g, a) { 2 } else { 1 }))
-        .ssum();
+    let dmg = crate::engine::combat::dealt_by(g, &hits, d);
     if dmg <= 0 {
         return Ok(());
     }
@@ -1432,7 +1429,7 @@ fn judgment_defend(
         hits.iter().any(|&a| g.perm(a).is_cmd && crate::engine::values::cmd_dmg_by(g, d, p, a) + epow(g, a) >= 21);
     let killed: f64 =
         if cmd_pow > 0 { hits.iter().filter(|&&a| etgh(g, a) <= cmd_pow).map(|&a| pval(g, a)).sum() } else { 0.0 };
-    let lethal = dmg >= life || cmd_dmg_lethal;
+    let lethal = crate::engine::life::amount_kills(g, Some(p), d, dmg) || cmd_dmg_lethal;
     let heavy = dmg as f64 >= (6.0f64).max(life as f64 * 0.4);
     if lethal || heavy || (killed >= 5.0 && dmg >= 3) {
         cast_judgment(g, d, c)?;
@@ -1450,7 +1447,8 @@ pub fn judgment_respond(g: &mut Game, q: PlayerId, top: &crate::state::StackItem
     let rem = top.ctx.rem_kind.or_else(|| g.db.get(spell).tags.str(crate::tag::Tag::Rem).map(intern));
     let n: i32 = rem.and_then(|k| k.strip_prefix("dmg")).and_then(|x| x.parse().ok()).unwrap_or(0);
     let life = g.player(q).life;
-    if n >= life || n >= 6 || (n >= 4 && n * 2 >= life) {
+    let kills = crate::engine::life::damage_kills(g, Some(top.controller), None, q, n);
+    if kills || n >= 6 || (n >= 4 && n * 2 >= life) {
         return cast_judgment(g, q, c);
     }
     Ok(false)

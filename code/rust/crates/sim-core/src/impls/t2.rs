@@ -116,7 +116,7 @@ fn best_target_any_dealt(g: &mut Game, p: PlayerId, n: i32, src: Option<PermId>)
         return Ok(0);
     }
     let legal = choice::any_target(g, p, src);
-    match any_target_pick_in(g, p, n, false, &|t| legal.contains(&t)) {
+    match any_target_pick_in(g, p, n, src, false, &|t| legal.contains(&t)) {
         Some(ch) => any_target_apply_ai(g, p, &ch, n, src),
         None => Ok(0),
     }
@@ -130,7 +130,7 @@ pub fn any_target_pick(g: &Game, p: PlayerId, n: i32, by: Option<PermId>) -> Opt
     // that the pick is a legal target of `by`'s damage (a player Leyline of Sanctity covers, a creature with protection
     // from the source's colour, are not named)
     let legal = choice::any_target(g, p, by);
-    any_target_pick_in(g, p, n, g.ttgt_full || g.trig_choosing, &|t| legal.contains(&t))
+    any_target_pick_in(g, p, n, by, g.ttgt_full || g.trig_choosing, &|t| legal.contains(&t))
 }
 
 /// `any_target_pick` with `strict` off: a seat already at 0 life or less is still named (the old rule: a source that deals
@@ -139,7 +139,14 @@ pub fn any_target_pick(g: &Game, p: PlayerId, n: i32, by: Option<PermId>) -> Opt
 ///
 /// `ok` says which targets may be named: the opponents and creatures it rejects are skipped, so a pick is never an illegal
 /// one while a legal one exists (it changes no pick that was legal).
-fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool, ok: &dyn Fn(Tgt) -> bool) -> Option<TrigChoice> {
+fn any_target_pick_in(
+    g: &Game,
+    p: PlayerId,
+    n: i32,
+    by: Option<PermId>,
+    strict: bool,
+    ok: &dyn Fn(Tgt) -> bool,
+) -> Option<TrigChoice> {
     let all: Vec<PlayerId> = g.opps(p).collect();
     if all.is_empty() {
         return None;
@@ -149,9 +156,11 @@ fn any_target_pick_in(g: &Game, p: PlayerId, n: i32, strict: bool, ok: &dyn Fn(T
     // aim at some targets: count their damage as n each, so the batch does not pile onto one that is already dead
     let pending = if strict { choice::pending_choices(g) } else { vec![] };
     let aimed = |t: Tgt| pending.iter().filter(|c| c.slot(0).any(|x| x == t)).count() as i32 * n;
+    // (what is really dealt: multipliers, prevention and what keeps a player in count)
+    let kills = |q: PlayerId, total: i32| crate::engine::life::damage_kills(g, Some(p), by, q, total);
     if let Some(&q) = opps.iter().find(|&&q| {
-        let left = g.player(q).life - aimed(Tgt::Player(q));
-        left <= n && (!strict || left > 0)
+        let before = aimed(Tgt::Player(q));
+        kills(q, before.saturating_add(n)) && (!strict || (g.player(q).life > 0 && !kills(q, before)))
     }) {
         return Some(TrigChoice::of_player(q));
     }

@@ -575,7 +575,9 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
         .copied()
         .filter(|&m| g.is_creature(m) && on_bf(g, m) && !g.perm(m).tapped && !untargetable(g, m))
         .collect();
-    let lethal = crate::engine::life::would_die(g, d, power);
+    let dealt = |a: PermId| crate::engine::damage::amount(g, Some(p), Some(a), d, epow(g, a));
+    let dealt: i32 = atk.iter().filter(|&&a| on_bf(g, a)).map(|&a| dealt(a)).ssum();
+    let lethal = crate::engine::life::amount_kills(g, Some(p), d, dealt);
     if blockers.is_empty() || (!lethal && (power < 8 || blockers.len() < 2)) {
         return Ok(());
     }
@@ -620,11 +622,14 @@ fn icy_defend(
         .copied()
         .filter(|&a| on_bf(g, a) && g.perm(a).owner == p && !assign.iter().any(|x| x.0 == a))
         .collect();
-    let dmg: i32 = open.iter().map(|&a| epow(g, a)).ssum();
+    let dmg = crate::engine::combat::dealt_by(g, &open, d);
     let Some(big) = max_by(&open, |a| epow(g, a) as f64) else { return Ok(()) };
     let saved = epow(g, big).min(5);
     let life = g.player(d).life;
-    let worth = (dmg >= life && dmg - saved < life) || (saved >= 5 && dmg * 3 >= life);
+    let by = g.perm(big).owner;
+    let kills = |n: i32| crate::engine::life::amount_kills(g, Some(by), d, n);
+    let stopped = crate::engine::damage::amount(g, Some(by), Some(big), d, saved);
+    let worth = (kills(dmg) && !kills(dmg.saturating_sub(stopped))) || (saved >= 5 && dmg.saturating_mul(3) >= life);
     if !worth {
         return Ok(());
     }

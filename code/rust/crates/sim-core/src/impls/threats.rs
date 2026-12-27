@@ -308,7 +308,7 @@ fn torment_option(g: &Game, c: CardId, p: PlayerId, go: crate::hooks::PlanFn) ->
             continue;
         }
         let (l, w) = torment_sim(g, q, x);
-        if g.player(q).life - l <= 0 {
+        if crate::engine::life::would_die(g, q, l) {
             kills += 1;
         }
         loss += l;
@@ -355,7 +355,7 @@ fn comet_score(g: &Game, p: PlayerId, t: Tgt, x: i32) -> (f64, bool) {
             let pl = g.player(q);
             if !pl.alive || pl.life_locked || crate::engine::life::prevents_damage(g, q, Some(p)) {
                 (0.0, false)
-            } else if pl.life <= x {
+            } else if crate::engine::life::damage_kills(g, Some(p), None, q, x) {
                 (100.0, true)
             } else {
                 (0.25 * x as f64 * (25.0 / pl.life.max(1) as f64).min(2.0), false)

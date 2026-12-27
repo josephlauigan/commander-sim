@@ -426,6 +426,34 @@ fn a_lethal_burn_counts_a_halving() {
     }
 }
 
+// kill checks left on the life total alone: the multiplied damage is what kills
+#[test]
+fn dread_presence_shoots_an_opponent_the_multiplied_damage_kills() {
+    let mut g = game();
+    perm(&mut g, P, "Dread Presence");
+    perm(&mut g, P, "Fiery Emancipation");
+    g.player_mut(Q).life = 5;
+    let swamp = card(&g, "Swamp");
+    turn::land_put_in(&mut g, P, swamp, Default::default()).unwrap();
+    settle(&mut g);
+    assert!(!g.player(Q).alive, "6 damage: it does not draw instead");
+}
+
+#[test]
+fn sorin_aims_at_an_opponent_the_multiplied_damage_kills() {
+    let mut g = game();
+    perm(&mut g, P, "Sorin, Imperious Bloodlord");
+    perm(&mut g, P, "Vampire of the Dire Moon");
+    perm(&mut g, P, "Fiery Emancipation");
+    g.player_mut(Q).life = 8;
+    // (both +1 abilities carry one label: take the one the AI rates highest)
+    let opts = brain::main_options(&mut g, P, false).unwrap();
+    let sorin = opts.into_iter().filter(|o| o.label.contains("Sorin")).max_by(|a, b| a.utility.total_cmp(&b.utility));
+    assert!(sim_core::ai::act::perform(&mut g, P, &sorin.expect("a Sorin ability").act.unwrap()).unwrap());
+    settle(&mut g);
+    assert!(!g.player(Q).alive, "9 damage");
+}
+
 // ------------------------------------------------------------------ defects 10-12, 15
 #[test]
 fn a_check_land_does_not_see_the_island_entering_with_it() {

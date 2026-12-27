@@ -143,7 +143,7 @@ pub fn cmd_recast_penalty(g: &Game, p: PlayerId, c: CardId, danger: f64, other_p
         return 0.0;
     }
     let d = g.db.get(c);
-    if d.tag(Tag::Haste) && g.opps(p).any(|q| crate::engine::life::would_die(g, q, d.pow)) {
+    if d.tag(Tag::Haste) && g.opps(p).any(|q| crate::engine::life::damage_kills(g, Some(p), None, q, d.pow)) {
         return 0.0; // it wins now
     }
     (RECAST_STEP * casts as f64 * cmd_removal_risk(g, p)).min(RECAST_CAP)

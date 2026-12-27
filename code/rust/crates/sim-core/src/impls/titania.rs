@@ -734,7 +734,9 @@ fn lowest_life(g: &Game, p: PlayerId) -> i32 {
 /// opponent through the blockers
 fn finisher_prio(g: &Game, p: PlayerId, name: &str, base: i32) -> i32 {
     let lethal = |each: i32, extra: i32, extra_pow: i32| {
-        g.opps(p).any(|q| crate::engine::life::would_die(g, q, trample_through(g, p, q, each, extra, extra_pow)))
+        g.opps(p).any(|q| {
+            crate::engine::life::damage_kills(g, Some(p), None, q, trample_through(g, p, q, each, extra, extra_pow))
+        })
     };
     match name {
         "Overwhelming Stampede" => {

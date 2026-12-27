@@ -178,7 +178,7 @@ fn drain_target(g: &Game, p: PlayerId, spell: Option<CardId>, cards: usize) -> O
                 && crate::engine::choice::player_legal(g, p, q, &|_, _| true)
         })
         .collect();
-    min_by(&opps, |q| g.player(q).life as f64)
+    crate::engine::life::lowest_face(g, &opps)
 }
 
 fn cost_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -1911,7 +1911,7 @@ fn pact_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
                     && per_of(g, q) >= 1
             })
             .collect();
-        if let Some(q) = min_by(&opps, |q| g.player(q).life as f64) {
+        if let Some(q) = crate::engine::life::lowest_face(g, &opps) {
             let per = per_of(g, q);
             let life = g.player(q).life;
             let kills = crate::engine::life::would_die(g, q, xmax * per); // not through Platinum Angel or a locked total

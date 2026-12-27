@@ -23,7 +23,6 @@ use crate::engine::zones::{Tokens, die, draw, make_tokens, max_by, min_by, sac_w
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::satsum::SatSum;
 use crate::state::{Ctx, Game, StackKind};
 use crate::sym::Sym;
 
@@ -405,11 +404,14 @@ fn dizzy_defend(
         .copied()
         .filter(|&a| g.perm(a).on_bf && g.perm(a).owner != d && !assign.iter().any(|x| x.0 == a))
         .collect();
-    let dmg: i32 = open.iter().map(|&a| epow(g, a).max(0)).ssum();
+    let dmg = crate::engine::combat::dealt_by(g, &open, d);
     let Some(big) = max_by(&open, |a| epow(g, a) as f64) else { return Ok(()) };
     let saved = epow(g, big).clamp(0, 3);
     let life = g.player(d).life;
-    let worth = (dmg >= life && dmg - saved < life) || (saved >= 3 && dmg * 3 >= life);
+    let by = g.perm(big).owner;
+    let kills = |n: i32| crate::engine::life::amount_kills(g, Some(by), d, n);
+    let stopped = crate::engine::damage::amount(g, Some(by), Some(big), d, saved);
+    let worth = (kills(dmg) && !kills(dmg.saturating_sub(stopped))) || (saved >= 3 && dmg.saturating_mul(3) >= life);
     if !worth {
         return Ok(());
     }

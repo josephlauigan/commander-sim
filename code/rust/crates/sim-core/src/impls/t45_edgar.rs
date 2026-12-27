@@ -712,7 +712,7 @@ enum Hit {
 fn sorin_hit(g: &Game, p: PlayerId) -> Option<(Hit, f64)> {
     if let Some(q) = crate::engine::choice::target_opps(g, p)
         .into_iter()
-        .find(|&q| g.player(q).life <= 3 && !g.player(q).life_locked)
+        .find(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, 3))
     {
         return Some((Hit::Face(q), 9.0));
     }

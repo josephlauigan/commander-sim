@@ -2291,10 +2291,19 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
                         let f = per_player_n(e).unwrap();
                         let k = |q: PlayerId| (f(g, q) * e.mult.unwrap_or(1)) as f64;
                         for q in g.opps(p) {
-                            v +=
-                                0.6 * k(q) + if crate::engine::life::would_die(g, q, k(q) as i32) { 20.0 } else { 0.0 };
+                            v += 0.6 * k(q)
+                                + if crate::engine::life::damage_kills(g, Some(p), None, q, k(q) as i32) {
+                                    20.0
+                                } else {
+                                    0.0
+                                };
                         }
-                        v -= 0.9 * k(p) + if crate::engine::life::would_die(g, p, k(p) as i32) { 100.0 } else { 0.0 };
+                        v -= 0.9 * k(p)
+                            + if crate::engine::life::damage_kills(g, Some(p), None, p, k(p) as i32) {
+                                100.0
+                            } else {
+                                0.0
+                            };
                     }
                     Some("player") | Some("any_target") if d == "damage" => {
                         v += 0.6
@@ -2332,7 +2341,8 @@ pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>
                 // --- Tiers 4/5 (prosper): a point of life per creature, an opponent out worth a lot
                 let n = |q: PlayerId| g.player(q).perms.iter().filter(|&&m| g.is_creature(m)).count() as i32;
                 for q in g.opps(p) {
-                    v += 0.15 * n(q) as f64 + if crate::engine::life::would_die(g, q, n(q)) { 20.0 } else { 0.0 };
+                    v += 0.15 * n(q) as f64
+                        + if crate::engine::life::damage_kills(g, Some(q), None, q, n(q)) { 20.0 } else { 0.0 };
                 }
                 v -= 0.2 * n(p) as f64;
             }

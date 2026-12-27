@@ -950,8 +950,8 @@ pub fn hellkite_pump_lethal(
     }) else {
         return Ok(());
     };
-    let dmg: i32 = atk.iter().filter(|&&m| unblocked(g, m)).map(|&m| epow(g, m).max(0)).sum();
-    let need = g.player(d).life - dmg;
+    let hits: Vec<PermId> = atk.iter().copied().filter(|&m| unblocked(g, m)).collect();
+    let need = g.player(d).life - crate::engine::combat::dealt_by(g, &hits, d);
     let pump_cost = |g: &Game| crate::impls::t45_urza_yawgmoth::act_cost(g, p, h, 2, 0); // {2}, less with a Power Artifact on it
     if need <= 0 || g.player(d).life_locked || need as u32 > crate::engine::mana::total_mana(g, p, false) / pump_cost(g)
     {

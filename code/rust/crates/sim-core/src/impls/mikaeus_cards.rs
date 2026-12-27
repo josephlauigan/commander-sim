@@ -131,7 +131,7 @@ fn dread_pick(g: &Game, o: PlayerId, src: PermId) -> Option<TrigChoice> {
     let damage = match hit {
         Some(Tgt::Perm(_)) => true,
         Some(Tgt::Player(q)) => {
-            crate::engine::life::would_die(g, q, 2)
+            crate::engine::life::damage_kills(g, Some(o), Some(src), q, 2)
                 || g.player(o).life < DREAD_MIN_LIFE
                 || g.player(o).library.is_empty()
         }

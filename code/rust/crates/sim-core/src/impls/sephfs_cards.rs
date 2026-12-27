@@ -436,7 +436,7 @@ pub fn pest_value(g: &Game, p: PlayerId, n: i32) -> (f64, bool) {
         }
     }
     v -= 0.5 * n as f64; // our own life
-    if g.player(p).life <= n {
+    if crate::engine::life::damage_kills(g, Some(p), None, p, n) {
         v -= 100.0;
     }
     if lethal {

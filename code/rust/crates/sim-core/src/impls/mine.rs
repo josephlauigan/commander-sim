@@ -3303,7 +3303,7 @@ fn palantir_target(g: &Game, o: PlayerId) -> Res<Option<PlayerId>> {
     if human_of(g, o).is_some() && opps.len() > 1 {
         return Ok(Some(cards::pick_player(g, o, "target", "Palantír of Orthanc: target which opponent?", &opps)?));
     }
-    Ok(min_by(&opps, |q| g.player(q).life as f64))
+    Ok(crate::engine::life::lowest_face(g, &opps))
 }
 
 /// mine._palantir_lets_draw: the targeted opponent's choice: true = you draw a card, false = you mill x and they lose

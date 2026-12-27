@@ -997,6 +997,16 @@ fn damage_lands(g: &Game, src: PermId, to: PermId) -> bool {
 }
 
 /// `n` damage from `src`, a source of `from`'s, to a permanent or player of `to`'s, after the effects that change it
+/// the combat damage these attackers would really deal to d, double strikers twice: for "would this attack kill"
+pub(crate) fn dealt_by(g: &Game, atk: &[PermId], d: PlayerId) -> i32 {
+    atk.iter()
+        .map(|&a| {
+            let n = epow(g, a).max(0).saturating_mul(if double_strike(g, a) { 2 } else { 1 });
+            crate::engine::damage::amount(g, Some(g.perm(a).owner), Some(a), d, n)
+        })
+        .ssum()
+}
+
 fn scaled(g: &Game, n: i32, src: PermId, from: PlayerId, to: PlayerId) -> i32 {
     crate::engine::damage::amount(g, Some(from), Some(src), to, n)
 }
