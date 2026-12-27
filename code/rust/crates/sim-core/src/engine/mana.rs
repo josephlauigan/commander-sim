@@ -2698,6 +2698,8 @@ const LEAVE_PLANS: u32 = 32;
 const LEAVE_SEARCHED: usize = 8;
 /// the search nodes `Leave::exchange` may visit (about 2 µs each on the boards that need the most)
 const EXCHANGE_NODES: u64 = 2000;
+/// what a set tried counts for in that, beside the nodes its search visits (a quick plan visits none)
+const SET_NODES: u64 = 40;
 
 /// the search of `leaving_more`: which sources to tap, sources alike counted as one
 struct Leave<'a> {
@@ -2876,30 +2878,42 @@ impl Leave<'_> {
         }
     }
 
-    /// a source of several mana it left, in place of one tap of the best payment (the plan then has no use for the other
-    /// tap that mana stands for): what a search cut short may have missed on a large board, a bounce land in place of two
-    /// taps. For as long as that leaves more, and no longer than `EXCHANGE_NODES` of search (a board of creatures that
-    /// make any colour plans slowly)
+    /// each tap of the best payment is given up (where it makes more than is asked), or exchanged for one source it left
+    /// (one of each group), for as long as that leaves more: what a search cut short may have missed on a large board (a
+    /// bounce land in place of two taps). No longer than `EXCHANGE_NODES` of search, a set tried counting as `SET_NODES`:
+    /// a board of creatures that make any colour plans slowly
     fn exchange(&mut self) {
         let nodes = || crate::engine::mana_search::NODES.with(std::cell::Cell::get);
-        let start = nodes();
+        let (start, mut sets) = (nodes(), 0);
+        let many: Vec<bool> = self.u.iter().map(|w| w.amt.max(w.lent_n) > 1).collect();
         loop {
             let was = self.best.0;
             let tapped = self.tapped(&self.best.1);
-            let left: Vec<usize> = self.groups.iter().filter_map(|k| k.iter().copied().find(|&j| !tapped[j])).collect();
-            let many: Vec<usize> = left.into_iter().filter(|&j| self.u[j].amt.max(self.u[j].lent_n) > 1).collect();
-            if many.is_empty() {
-                return;
-            }
+            let mut left: Vec<usize> =
+                self.groups.iter().filter_map(|k| k.iter().copied().find(|&j| !tapped[j])).collect();
+            // (the sources of several mana first: what one tap of them replaces is more than any other)
+            left.sort_by_key(|&j| !many[j]);
             let given: Vec<usize> = (0..self.u.len()).filter(|&i| tapped[i] && self.movable(i)).collect();
-            for i in given {
-                for &j in &many {
-                    if nodes() - start >= EXCHANGE_NODES {
+            let made: u32 = given.iter().map(|&i| self.u[i].amt.max(self.u[i].lent_n)).sum();
+            let spare = made > self.total();
+            for j in left.iter().copied().map(Some).chain([None]) {
+                for &i in &given {
+                    if nodes() - start + sets * SET_NODES >= EXCHANGE_NODES {
                         return;
+                    }
+                    if j.is_none() && !spare {
+                        continue;
                     }
                     self.set.clone_from(&tapped);
                     self.set[i] = false;
-                    self.set[j] = true;
+                    if let Some(j) = j {
+                        self.set[j] = true;
+                        // (one mana for one: what the new set keeps tells, with no plan, that it cannot be better)
+                        if !many[i] && !many[j] && self.cannot_beat() {
+                            continue;
+                        }
+                    }
+                    sets += 1;
                     self.try_set();
                 }
             }
@@ -2908,6 +2922,20 @@ impl Leave<'_> {
             let but_others = |(cost, h): (CostKey, LeftHead)| (cost, h.0, h.1, h.2, h.3, h.5);
             if but_others(self.best.0) == but_others(was) {
                 break;
+            }
+        }
+    }
+
+    /// does a payment that taps all of the set give up or keep less than the best does?
+    fn cannot_beat(&mut self) -> bool {
+        let b = self.best.0.1;
+        match self.given_up(|j| self.set[j]).cmp(&(b.1, b.2)) {
+            std::cmp::Ordering::Less => false,
+            std::cmp::Ordering::Greater => true,
+            std::cmp::Ordering::Equal => {
+                let kept = std::cmp::Reverse(self.kept_out());
+                let others = (0..self.u.len()).filter(|&j| self.set[j] && not_a_land_tap(self.u[j].src)).count();
+                (kept, others) > (b.3, b.4)
             }
         }
     }
@@ -2944,9 +2972,7 @@ impl Leave<'_> {
                 std::cmp::Ordering::Equal => {
                     let kept = *held.get_or_insert_with(|| self.kept_out());
                     let others = (0..self.u.len()).filter(|&j| self.set[j] && not_a_land_tap(self.u[j].src)).count();
-                    // (nor is a set of more taps looked at only because fewer of them are of no land)
-                    let kept = std::cmp::Reverse(kept);
-                    if (kept, others) > (b.3, b.4) || kept == b.3 && taps + c > b.5 {
+                    if (std::cmp::Reverse(kept), others, taps + c) > (b.3, b.4, b.5) {
                         break;
                     }
                 }
