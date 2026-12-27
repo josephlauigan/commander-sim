@@ -69,7 +69,7 @@ fn server_in(cali_fixture: bool) -> Option<Server> {
     let port = addr.rsplit(':').next().unwrap_or("0").to_string();
     let remote_addr = match std::env::var("PRACTICE_URL_HOST2") {
         Ok(u) if !u.trim().is_empty() => Some(host_port(&u)),
-        _ => lan_ip().map(|ip| format!("{ip}:{port}")),
+        _ => lan_ip().map(|ip| format!("127.0.0.1:{port}@{ip}")),
     };
     let saves = rust_dirs.as_ref().map(|d| d.0.clone()).unwrap_or_else(|| {
         std::env::var("PRACTICE_SAVES")
@@ -114,8 +114,7 @@ fn start_rust(cali_fixture: bool) -> Option<(String, PathBuf, PathBuf)> {
                 // Replace the symlink with a test-owned copy; never mutate repository data.
                 let path = data.join("decks.json");
                 let mut doc: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
-                let deck =
-                    doc["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "tymna_esior").unwrap();
+                let deck = doc["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "tymna_esior").unwrap();
                 deck["format"] = "cali".into();
                 std::fs::remove_file(&path).unwrap();
                 std::fs::write(&path, serde_json::to_vec(&doc).unwrap()).unwrap();
@@ -254,7 +253,41 @@ impl<R: BufRead> Read for Body<R> {
 }
 
 fn open(addr: &str, timeout: Duration) -> TcpStream {
-    let s = TcpStream::connect(addr).unwrap_or_else(|e| panic!("cannot connect to {addr}: {e}"));
+    let s = if let Some((dest, source)) = addr.split_once('@') {
+        use std::os::fd::FromRawFd;
+        let dest: std::net::SocketAddrV4 = dest.parse().unwrap();
+        let source: std::net::Ipv4Addr = source.parse().unwrap();
+        // Bind the guest to this machine's LAN source address but send all traffic to loopback.
+        unsafe {
+            let fd = libc::socket(libc::AF_INET, libc::SOCK_STREAM, 0);
+            assert!(fd >= 0);
+            let stream = TcpStream::from_raw_fd(fd);
+            let sock = |ip: std::net::Ipv4Addr, port: u16| {
+                let mut addr: libc::sockaddr_in = std::mem::zeroed();
+                addr.sin_family = libc::AF_INET as _;
+                addr.sin_port = port.to_be();
+                addr.sin_addr.s_addr = u32::from_ne_bytes(ip.octets());
+                #[cfg(any(target_os = "macos", target_os = "ios"))]
+                {
+                    addr.sin_len = std::mem::size_of_val(&addr) as _;
+                }
+                addr
+            };
+            let bind = sock(source, 0);
+            assert_eq!(
+                libc::bind(fd, &bind as *const _ as *const libc::sockaddr, std::mem::size_of_val(&bind) as _),
+                0
+            );
+            let dest = sock(*dest.ip(), dest.port());
+            assert_eq!(
+                libc::connect(fd, &dest as *const _ as *const libc::sockaddr, std::mem::size_of_val(&dest) as _),
+                0
+            );
+            stream
+        }
+    } else {
+        TcpStream::connect(addr).unwrap_or_else(|e| panic!("cannot connect to {addr}: {e}"))
+    };
     s.set_read_timeout(Some(timeout)).unwrap();
     s.set_write_timeout(Some(Duration::from_secs(30))).unwrap();
     s
@@ -310,7 +343,11 @@ impl Client {
     pub fn get(&mut self, path: &str) -> Resp {
         self.call("GET", path, None)
     }
-    pub fn post(&mut self, path: &str, body: Value) -> Resp {
+    pub fn post(&mut self, path: &str, mut body: Value) -> Resp {
+        // Match the page's numbered commands; explicit numbers are kept for stale-request tests.
+        if matches!(path, "/api/undo" | "/api/tryit" | "/api/autopass") && body.get("game_no").is_none() {
+            body["game_no"] = self.state()["game_no"].clone();
+        }
         self.call("POST", path, Some(body))
     }
     pub fn quit(&mut self) -> Resp {

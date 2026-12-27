@@ -77,7 +77,10 @@ struct Fake {
     close: Gate,
     undo: Gate,
     answer: Gate,
+    busy_read: Gate,
+    busy_flag: AtomicBool,
     panic_undo: AtomicBool,
+    undo_error: AtomicBool,
     panic_answer: AtomicBool,
     started: AtomicBool,
     calls: AtomicUsize,
@@ -124,6 +127,9 @@ impl SessionApi for Fake {
         self.undo.pass();
         assert!(!self.panic_undo.swap(false, SeqCst), "injected undo panic");
         self.calls.fetch_add(1, SeqCst);
+        if self.undo_error.swap(false, SeqCst) {
+            return Some("There is no game running.".into());
+        }
         None
     }
     fn try_it(&self, _: &Value, _: &str) -> Option<String> {
@@ -142,6 +148,11 @@ impl SessionApi for Fake {
     fn set_autopass(&self, _: &str, _: &Value) -> Option<String> {
         self.calls.fetch_add(1, SeqCst);
         None
+    }
+    fn busy(&self) -> bool {
+        let busy = self.busy_flag.load(SeqCst);
+        self.busy_read.pass();
+        busy
     }
     fn hint(&self, _: &str) -> Result<Value, String> {
         Ok(json!({"text":"fixture"}))
@@ -244,7 +255,6 @@ fn answer_next(s: &Arc<Session>, cursor: &mut u64, ev: Value) -> Value {
 }
 
 #[test]
-#[ignore = "open: Quit deletes a newer game's autosave after closing the old session"]
 fn quit_keeps_the_autosave_of_a_game_started_while_close_waited() {
     let r = Rig::new();
     let old = Arc::new(Fake::default());
@@ -273,23 +283,19 @@ fn stale_command(path: &str, body: Value) {
     assert_eq!((code, newer.calls.load(SeqCst)), (409, 0), "an old page changed the replacement game");
 }
 #[test]
-#[ignore = "open: Undo has no game number"]
 fn old_page_cannot_undo_a_new_game() {
     stale_command("/api/undo", json!({"n":1}));
 }
 #[test]
-#[ignore = "open: Try it has no game number"]
 fn old_page_cannot_try_it_in_a_new_game() {
     stale_command("/api/tryit", json!({"n":0}));
 }
 #[test]
-#[ignore = "open: auto-pass has no game number"]
 fn old_page_cannot_change_auto_pass_in_a_new_game() {
     stale_command("/api/autopass", json!({"mode":"all"}));
 }
 
 #[test]
-#[ignore = "open: an Undo proposal resolves last n at approval, after more answers"]
 fn approved_undo_goes_to_the_decision_the_proposal_described() {
     let (s, mut cursor, first) = started(true);
     let asker = first["seat"].as_str().unwrap().to_string();
@@ -500,7 +506,6 @@ impl SessionFactory for ImageFactory {
 }
 
 #[test]
-#[ignore = "open: the image loader starts more downloads after Quit"]
 fn quit_cancels_the_remaining_game_image_downloads() {
     let dir = Temp::new();
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -597,7 +602,6 @@ fn a_replay_thread_panic_releases_busy() {
 }
 
 #[test]
-#[ignore = "open: a second close cannot see the thread held by the first close"]
 fn two_closes_both_wait_for_the_same_game_thread() {
     let (s, _, ev) = started(true);
     let tape = s.0.tape.lock().unwrap();
@@ -605,7 +609,8 @@ fn two_closes_both_wait_for_the_same_game_thread() {
     until("first answer on record", || s.0.answers_len() == 1);
     let first = s.0.clone();
     let closing = std::thread::spawn(move || first.close(WAIT));
-    until("first close owns the thread", || SessionHandle(s.0.clone()).generation() > 0 && !s.0.threads_running());
+    until("first close owns the thread", || SessionHandle(s.0.clone()).generation() > 0);
+    assert!(s.0.threads_running(), "joining a live thread must still count it");
     let (done, rx) = channel();
     let second = s.0.clone();
     let closing_again = std::thread::spawn(move || {
@@ -633,7 +638,6 @@ fn comparison_gate(
 }
 
 #[test]
-#[ignore = "open: a comparison from before Undo overwrites the new running entry with the same number"]
 fn an_old_comparison_cannot_complete_the_replacement_entry() {
     use sim_core::control::{Answer, Request as Choice};
     use sim_core::hooks::Registry;
@@ -712,7 +716,6 @@ fn ask_numbers_are_not_reused_by_a_rewind() {
 }
 
 #[test]
-#[ignore = "open: a poisoned search tape poisons session state, and even close panics"]
 fn a_poisoned_tape_does_not_disable_session_cleanup() {
     use sim_core::ai::tape::{TapeEntry, Taped, taped};
     let s = Session::new(options(true)).unwrap();
@@ -733,7 +736,7 @@ fn a_poisoned_tape_does_not_disable_session_cleanup() {
 }
 
 #[test]
-fn a_slow_answer_releases_the_hub_lock_when_it_returns() {
+fn a_slow_answer_does_not_hold_the_hub_lock() {
     let r = Rig::new();
     let s = Arc::new(Fake::default());
     r.install(s.clone());
@@ -747,13 +750,14 @@ fn a_slow_answer_releases_the_hub_lock_when_it_returns() {
     let reading = std::thread::spawn(move || {
         done.send(h.state(Some("a"), false)).unwrap();
     });
-    // This documents the current lock order: a slow session answer also stalls unrelated hub reads.
-    let blocked = rx.recv_timeout(Duration::from_millis(100)).is_err();
+    // A session can be slow without blocking unrelated hub reads.
+    let state = rx.recv_timeout(Duration::from_secs(1));
+    let blocked = state.is_err();
     go.send(()).unwrap();
     assert_eq!(answering.join().unwrap(), None);
-    assert!(rx.recv_timeout(WAIT).unwrap()["game"].is_object());
+    assert!(state.or_else(|_| rx.recv_timeout(WAIT)).unwrap()["game"].is_object());
     reading.join().unwrap();
-    assert!(blocked);
+    assert!(!blocked);
 }
 
 #[test]
@@ -771,4 +775,214 @@ fn a_rewind_join_timeout_keeps_the_thread_and_allows_a_retry() {
     let mut cursor = s.0.events_after(0, Duration::from_millis(1)).0;
     assert_eq!(s.0.undo(1, ev["seat"].as_str().unwrap()), None);
     assert_eq!(next(&s.0, &mut cursor)["kind"], "request");
+}
+
+#[test]
+fn an_approved_proposal_is_not_resurrected_by_a_late_reset() {
+    let r = Rig::new();
+    let s = Arc::new(Fake { two: true, ..Default::default() });
+    r.install(s.clone());
+    assert_eq!(r.h.request_rewind("a", "undo", &json!(1)).0, None);
+    let id = r.h.state(Some("b"), false)["proposal"]["id"].clone();
+    assert_eq!(r.h.approve(Some("b"), &id, true), None);
+    s.push(json!({"kind":"reset"}));
+    until("late reset", || r.h.events_after(0, Duration::from_millis(5)).iter().any(|e| e["kind"] == "reset"));
+    assert!(r.h.state(Some("b"), false)["proposal"].is_null());
+    assert!(!r.h.events_after(0, Duration::from_millis(1)).iter().any(|e| e["kind"] == "proposal"));
+}
+
+#[test]
+fn old_page_number_is_checked_with_the_seat_for_every_game_command() {
+    let r = Rig::new();
+    r.install(Arc::new(Fake::default()));
+    let old = r.h.state(Some("a"), true)["game_no"].clone();
+    let newer = Arc::new(Fake::default());
+    r.install(newer.clone());
+    for (path, extra) in [
+        ("/api/undo", json!({"n":1})),
+        ("/api/tryit", json!({"n":0})),
+        ("/api/autopass", json!({"mode":"all"})),
+        ("/api/quit", json!({})),
+        ("/api/answer", json!({"id":r.h.pending_of("a").unwrap()["id"],"answer":0})),
+        ("/api/approve", json!({"id":1,"yes":true})),
+        ("/api/hint", json!({})),
+        ("/api/save", json!({})),
+        ("/api/load", json!({"name":"absent"})),
+        ("/api/new", json!({"deck":"noctis","tier":"t1","images":false})),
+        ("/api/join", json!({"code":"123456","deck":"noctis"})),
+    ] {
+        let mut body = extra;
+        body["game_no"] = old.clone();
+        assert_eq!(status(&r.site(), &request(path, body)), 409, "{path}");
+        assert!(r.h.state(Some("a"), true)["game"].is_object(), "{path} ended the replacement");
+    }
+    assert_eq!(newer.calls.load(SeqCst), 0);
+}
+
+#[test]
+fn undo_quit_and_new_game_leave_only_the_new_game() {
+    let r = Rig::new();
+    let old = Arc::new(Fake { two: true, ..Default::default() });
+    r.install(old.clone());
+    assert_eq!(r.h.request_rewind("a", "undo", &json!(1)).0, None);
+    let id = r.h.state(Some("b"), false)["proposal"]["id"].clone();
+    old.undo_error.store(true, SeqCst);
+    let (at_undo, undo_go) = old.undo.arm();
+    let h = r.h.clone();
+    let undoing = std::thread::spawn(move || h.approve(Some("b"), &id, true));
+    at_undo.recv_timeout(WAIT).unwrap();
+    let (at_close, close_go) = old.close.arm();
+    let h = r.h.clone();
+    let quitting = std::thread::spawn(move || h.quit());
+    at_close.recv_timeout(WAIT).unwrap();
+    let new = Arc::new(Fake { marker: 3, ..Default::default() });
+    r.install(new.clone());
+    undo_go.send(()).unwrap();
+    close_go.send(()).unwrap();
+    undoing.join().unwrap();
+    quitting.join().unwrap();
+    assert_eq!(r.h.state(Some("a"), true)["game"]["seed"], 3);
+    assert!(!r.h.events_after(0, Duration::from_millis(1)).iter().any(|e| e["kind"] == "declined"));
+    assert_eq!(new.calls.load(SeqCst), 0);
+}
+
+#[test]
+fn invalid_tape_is_reported_saved_and_refused_on_load_without_poisoning_hub() {
+    let r = Rig::new();
+    let (s, _, _) = started(true);
+    r.install(Arc::new(SessionHandle(s.0.clone())));
+    let tape = s.0.tape.clone();
+    assert!(
+        std::thread::spawn(move || {
+            let _held = tape.lock().unwrap();
+            panic!("invalid tape");
+        })
+        .join()
+        .is_err()
+    );
+    let saved = s.0.saved();
+    assert_eq!(saved["invalid_tape"], true);
+    assert!(Session::load(sess::cali_engine(), &saved, true, false).is_err());
+    assert!(r.h.state(Some(&s.0.deck), true)["game"].is_object());
+    assert_eq!(s.0.undo(1, &s.0.deck).as_deref(), Some("The search tape failed; start a new game."));
+    assert!(s.0.events_after(0, Duration::ZERO).1.iter().any(|e| e["kind"] == "error"));
+    r.h.quit();
+    until("game exits after tape error", || !s.0.threads_running());
+    assert!(r.h.state(Some(&s.0.deck), true)["game"].is_null());
+}
+
+#[test]
+fn served_page_numbers_all_post_requests() {
+    let r = Rig::new();
+    let site = Site::new(r.h.clone(), r.dir.0.clone(), PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("static"));
+    let mut req = request("/static/app.js", json!({}));
+    req.method = "GET".into();
+    let Reply::Respond(response) = dispatch(&site, &req) else { panic!("script response") };
+    assert_eq!(response.status, 200);
+    let script = String::from_utf8(response.body).unwrap();
+    assert!(script.contains("if (body !== undefined) body = { ...body, game_no: gameNo };"));
+    assert!(script.contains("gameNo = data.game_no"));
+    // Every API request uses the common function; no direct POST can bypass numbering.
+    assert_eq!(script.matches("method: 'POST'").count(), 1);
+    for route in ["undo", "tryit", "autopass", "quit", "new", "join", "save", "load", "hint", "approve", "answer"] {
+        assert!(script.contains(&format!("api('/api/{route}'")), "missing {route}");
+    }
+}
+
+#[test]
+fn hint_started_during_rewind_cannot_escape_when_rewind_finishes() {
+    let r = Rig::new();
+    let s = Arc::new(Fake::default());
+    r.install(s.clone());
+    s.busy_flag.store(true, SeqCst);
+    let (at, go) = s.busy_read.arm();
+    let h = r.h.clone();
+    let hinting = std::thread::spawn(move || h.hint(Some("a")));
+    at.recv_timeout(WAIT).unwrap();
+    // A rewind increments generation at its start, not at completion: finishing cannot validate a hint begun in it.
+    s.busy_flag.store(false, SeqCst);
+    go.send(()).unwrap();
+    assert_eq!(hinting.join().unwrap().unwrap_err(), BUSY);
+}
+
+#[test]
+fn waiting_proposal_updates_the_scope_of_later_answers() {
+    let (s, mut cursor, first) = started(true);
+    let asker = first["seat"].as_str().unwrap().to_string();
+    let other = s.0.humans.iter().find(|k| **k != asker).unwrap().clone();
+    let mut ev = answer_next(&s.0, &mut cursor, first);
+    let r = Rig::new();
+    r.install(Arc::new(SessionHandle(s.0.clone())));
+    let target = s.0.undo_point(1, &asker).unwrap();
+    assert_eq!(r.h.request_rewind(&asker, "undo", &json!(1)).0, None);
+    let before = r.h.state(Some(&other), false)["proposal"].clone();
+    for _ in 0..3 {
+        ev = answer_next(&s.0, &mut cursor, ev);
+    }
+    let seats = SessionHandle(s.0.clone()).answer_seats();
+    let theirs = seats[target..].iter().filter(|k| **k == other).count();
+    // The pump must update the stream, without relying on a state GET to refresh it.
+    until("proposal scope event", || {
+        r.h.events_after(0, Duration::from_millis(5)).iter().any(|e| {
+            e["kind"] == "proposal"
+                && e["proposal"]["text"].as_str().is_some_and(|t| t.contains(&format!("{theirs} of yours")))
+        })
+    });
+    let after = r.h.state(Some(&other), false)["proposal"].clone();
+    assert_eq!(before["id"], after["id"]);
+    assert_ne!(before["text"], after["text"]);
+    assert!(after["text"].as_str().unwrap().contains("including all answers given since the request"));
+}
+
+struct RefusingJoinFactory {
+    joining: Gate,
+    replacing: Gate,
+}
+impl SessionFactory for RefusingJoinFactory {
+    fn new_session(&self, opts: &Value) -> Result<Arc<dyn SessionApi>, String> {
+        if opts["seed"] == 1 {
+            self.joining.pass();
+            Err("fixture refusal".into())
+        } else {
+            self.replacing.pass();
+            Ok(Arc::new(Fake { marker: 2, ..Default::default() }))
+        }
+    }
+    fn check_two(&self, _: &Value, _: &str) -> Result<(), String> {
+        Ok(())
+    }
+    fn load_session(&self, _: &Value, _: bool) -> Result<Arc<dyn SessionApi>, String> {
+        Err("fixture".into())
+    }
+    fn card_names(&self, _: &Info) -> Vec<String> {
+        vec![]
+    }
+}
+
+#[test]
+fn refused_old_join_cannot_restore_its_lobby_over_a_replacement_being_made() {
+    let dir = Temp::new();
+    let f = Arc::new(RefusingJoinFactory { joining: Gate::default(), replacing: Gate::default() });
+    let h = Hub::new(true, false, dir.0.join("saves"), Images::new(dir.0.join("images")), f.clone());
+    let code = h.open_lobby(&json!({"deck":"noctis","tier":"t1","seed":1,"images":false}), "host", None).unwrap();
+    let (joined_at, join_go) = f.joining.arm();
+    let joining = {
+        let h = h.clone();
+        std::thread::spawn(move || h.join("guest", &json!(code), &json!("zirda")))
+    };
+    joined_at.recv_timeout(WAIT).unwrap();
+    let (new_at, new_go) = f.replacing.arm();
+    let replacing = {
+        let h = h.clone();
+        std::thread::spawn(move || h.new_game(&json!({"seed":2,"images":false}), None, HashMap::new()))
+    };
+    new_at.recv_timeout(WAIT).unwrap();
+    join_go.send(()).unwrap();
+    assert_eq!(joining.join().unwrap().as_deref(), Some("fixture refusal"));
+    let restored = !h.state(None, true)["lobby"].is_null();
+    new_go.send(()).unwrap();
+    assert!(replacing.join().unwrap().is_ok());
+    assert!(!restored, "a refused old join restored its lobby while a replacement was being made");
+    assert!(h.state(Some("a"), true)["lobby"].is_null());
+    h.shutdown();
 }

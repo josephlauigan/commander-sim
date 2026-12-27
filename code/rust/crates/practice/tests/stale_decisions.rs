@@ -588,7 +588,8 @@ fn a_close_during_an_undo_waits_for_the_old_game_thread() {
     until("the answer is on record", || s.answers_len() == 1);
     let u = s.clone();
     let undoing = std::thread::spawn(move || u.undo(1, "jin_gitaxias"));
-    until("the undo has the old thread", || !s.threads_running());
+    until("the undo has the old thread", || SessionHandle(s.clone()).generation() > 0);
+    assert!(s.threads_running(), "a thread held by Undo is still running");
     let (tx, closed) = channel();
     let c = s.clone();
     let closing = std::thread::spawn(move || {
