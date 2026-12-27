@@ -399,3 +399,13 @@ fn a_redirected_karn_takes_a_card_from_the_new_player() {
     use_ability(&mut g, P1, karn, "exiles a card", &["Tymna"]);
     assert_eq!((g.player(P0).hand.len(), g.player(P2).hand.len()), (1, 0), "{}", log(&g));
 }
+
+/// a mode with no target, a player for a target, or "up to": the spell may be cast with no permanent to aim at
+#[test]
+fn a_spell_with_another_way_is_cast_on_an_empty_board() {
+    for name in ["Eldrazi Confluence", "Kozilek's Command", "Mardu Charm", "Warping Wail", "Fatehold Charm"] {
+        let mut g = game();
+        let c = hand(&mut g, P1, &[name])[0];
+        assert!(cast::will_cast(&mut g, P1, c, "hand", "hand", &mut Ctx::default()).unwrap(), "{name}");
+    }
+}

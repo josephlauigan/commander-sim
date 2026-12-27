@@ -2344,6 +2344,20 @@ fn ai_copy_choices(g: &mut Game, p: PlayerId, c: CardId, hint: Option<&Ctx>) -> 
     Ok(Some(ctx))
 }
 
+/// removal whose tags speak of one mode or of "up to": a mode with no target or a player for one, or no target needed
+const CASTABLE_ON_AN_EMPTY_BOARD: [&str; 10] = [
+    "Eldrazi Confluence",
+    "Fatehold Charm",
+    "Flame of Anor",
+    "Impractical Joke",
+    "Kozilek's Command",
+    "Mardu Charm",
+    "Pyrokinesis",
+    "Warping Wail",
+    "Windgrace's Judgment",
+    "You Find Some Prisoners",
+];
+
 /// CR 601.2c: does spell c lack a target it must have, so that it can't be cast? Asked at every way of casting before
 /// anything is moved or paid. `ctx`: the choices already made (an overloaded cast targets nothing)
 pub(crate) fn lacks_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
@@ -2366,6 +2380,7 @@ pub(crate) fn lacks_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool
     }
     d.tags.has(Tag::Rem)
         && !d.tags.has(Tag::Wipe)
+        && !CASTABLE_ON_AN_EMPTY_BOARD.contains(&&*d.name)
         && ctx.modes.is_none()
         && ctx.mode.is_none()
         && ctx.target.is_none()
