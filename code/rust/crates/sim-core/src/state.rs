@@ -803,6 +803,9 @@ pub struct Player {
     /// --- ai-fix: B: the cards p put on top of its library itself (Vampiric Tutor, Imperial Seal, Mystical Tutor,
     /// Enlightened Tutor), top last: p knows them until the library is shuffled or they are drawn (`tutors::known_top`)
     pub known_top: Vec<CardId>,
+    /// the cards p's last scries kept on top, which p knows until the library is shuffled (a line's trial leaves them in
+    /// place; the AI's choices read `known_top` alone)
+    pub scried: Vec<CardId>,
     /// --- phase4-rules: the cards a tutor of this player's found, with the turn number (`ai::rules::mark_tutored`;
     /// empty while `AI_RULES` has the tutored guard off; it is on by default)
     pub tutored: Vec<(CardId, u32)>,
@@ -1070,9 +1073,10 @@ impl Player {
             delayed_draws: 0,
             to_top: false,
             known_top: vec![], // --- ai-fix: B
-            tutored: vec![],   // --- phase4-rules
-            plan_tutor: None,  // --- ai-planner
-            plan_x: None,      // --- t6-xtutor
+            scried: vec![],
+            tutored: vec![],  // --- phase4-rules
+            plan_tutor: None, // --- ai-planner
+            plan_x: None,     // --- t6-xtutor
             last_turn_end: 0,
             gy_start: vec![],
             chasm_age: 0,

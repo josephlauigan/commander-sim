@@ -810,7 +810,10 @@ fn rocks_pay(g: &Game, p: PlayerId, a: CardId, b: CardId) -> bool {
         g.db.get(c).tags.str(Tag::Rock).and_then(|r| r.split(':').next()).and_then(|n| n.parse().ok()).unwrap_or(0)
     };
     let printed = |c: CardId| g.db.get(c).cmc;
-    let spare = (made(a) + made(b) + 2u32).saturating_sub(printed(a) + printed(b) + 1);
+    // (Kinnan's one more for each rock, under a mana doubler three times what the rock prints)
+    let bonus = crate::engine::hooks::total_count(g, crate::hooks::Event::NonlandManaBonus, p).max(1) as u32;
+    let pair = (made(a) + made(b)) * check::doubled(g, p) + 2 * bonus;
+    let spare = pair.saturating_sub(printed(a) + printed(b) + 1);
     check::loop_tax(g, p, a, false)
         .zip(check::loop_tax(g, p, b, false))
         .is_some_and(|(x, y)| x + y == 0 || x + y <= spare)

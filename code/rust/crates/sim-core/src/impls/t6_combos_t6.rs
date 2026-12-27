@@ -651,6 +651,20 @@ pub fn line_needs_cast(g: &Game, p: PlayerId, combo: &str) -> Option<bool> {
 /// `in_line`: a step of the line already running: the mana was checked when it began (each fetch or cast pays for itself and
 /// fails if it can't), and a piece fetched on the way (a haste legend) changes what the plan would need now
 fn ddr_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
+    // Selvala, fetched, or another legend with what makes it tap for mana: the first way that can be paid. A line
+    // running keeps a way it can pay (Sisay grows with each legend, and Selvala comes within her reach mid-line)
+    let ways = [true, false].map(|fetch| ddr_plan_with(g, p, fetch));
+    let paid = ways.iter().position(|x| x.as_ref().is_some_and(|x| x.affordable(g, p, 0)));
+    let [first, second] = ways;
+    match paid {
+        Some(0) => first,
+        Some(_) => second,
+        None if in_line => first.or(second),
+        None => None,
+    }
+}
+
+fn ddr_plan_with(g: &Game, p: PlayerId, fetch_source: bool) -> Option<Plan> {
     let mut plan = Plan::default();
     let (ioreth, marvin) = (bf(g, p, IORETH), bf(g, p, MARVIN));
     if ioreth.is_none() {
@@ -683,7 +697,9 @@ fn ddr_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
     if source.is_none() {
         if let Some(c) = legends_hand.iter().copied().find(|&c| natural_source(g, c)) {
             plan.casts.push(c);
-        } else if let Some(Src::Fetch(c)) = get_piece(g, p, &[SELVALA]) {
+        } else if let Some(Src::Fetch(c)) = get_piece(g, p, &[SELVALA])
+            && fetch_source
+        {
             plan.fetches.push(c); // Sisay fetches the mana legend
         } else {
             // any other legend, with a Vitality / Cryptolith Rite / Relic of Legends to make it tap for mana
@@ -721,7 +737,7 @@ fn ddr_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
     {
         return None;
     }
-    (doom_piece(g, p, &mut plan) && casts_go(g, p, &plan) && (in_line || plan.affordable(g, p, 0))).then_some(plan)
+    (doom_piece(g, p, &mut plan) && casts_go(g, p, &plan)).then_some(plan)
 }
 
 /// Mount Doom's ping can be activated (a Pithing Needle naming it stops a Doom out or still to come)

@@ -827,19 +827,44 @@ const DIGS: [(&str, &[&[&str]]); 1] = [(
     ],
 )];
 
+/// the lines whose steps hang on cards p cannot know (a mill, a flip): one shuffle is no answer to them. Their known
+/// costs are priced, and the chance is left to the line's own odds
+const CHANCE: [&str; 2] = ["Brain Freeze", "Dack Fayden"];
+
+/// how many cards on top of p's library p knows: put there, kept by a scry, or seen (Bolas's Citadel and the like show
+/// the top card, Sensei's Divining Top the top three)
+fn known_run(g: &Game, p: PlayerId) -> usize {
+    let pl = g.player(p);
+    let top_three = pl.perms.iter().any(|&m| {
+        let x = g.perm(m);
+        !x.phased && x.cd.is_some_and(|c| &*g.db.get(c).name == "Sensei's Divining Top")
+    });
+    let seen = if top_three { 3 } else { usize::from(crate::human::legal::top_visible(g, p)) };
+    let put = crate::engine::tutors::known_top(g, p);
+    let known = |(i, c): &(usize, &CardId)| *i < seen || put.contains(c) || pl.scried.contains(c);
+    pl.library.iter().rev().enumerate().take_while(known).count()
+}
+
 /// Line `cmb` run from here on a copy of the game in which nobody else acts: is every cost of it paid and every cast of
 /// it allowed (taxes, Damping Sphere's count of the casts before, one spell a turn)? Nothing hidden is read: the
-/// opponents' hands and libraries are Islands in the copy, p's library is shuffled, and a dig finds what it looks for
+/// opponents' hands and libraries are Islands in the copy, p's library is shuffled but for the cards p knows, and a dig
+/// finds what it looks for. A person's trial pays as the person does, from the pool
 fn runs_through(g: &Game, p: PlayerId, cmb: &Combo) -> bool {
     let Some(i) = all().iter().position(|c| c.name == cmb.name) else { return true };
+    if CHANCE.iter().any(|x| cmb.name.contains(x)) {
+        return reserve::payable(g, p, &line_parts(g, p, cmb, &[]));
+    }
     let tops = DIGS.iter().find(|x| x.0 == cmb.name).map_or(&[&[] as &[&str]][..], |x| x.1);
     let seed = (u64::from(g.player(p).turns) << 32) | g.player(p).library.len() as u64;
     tops.iter().any(|top| {
         let mut t = unopposed(g, p);
         t.line_trial = Some(cmb.name);
         t.rng = Rng::from_u64(seed);
+        let kept = known_run(g, p);
         let mut library = std::mem::take(&mut t.player_mut(p).library);
+        let known = library.split_off(library.len() - kept);
         t.rng.shuffle(&mut library);
+        library.extend(known);
         for name in top.iter().rev() {
             if let Some(at) = library.iter().position(|&c| name_of(&t, c) == *name) {
                 let c = library.remove(at);
@@ -855,6 +880,14 @@ fn runs_through(g: &Game, p: PlayerId, cmb: &Combo) -> bool {
     })
 }
 
+fn first_choice(r: &crate::control::Request) -> crate::control::Answer {
+    use crate::control::Answer;
+    if r.kind == "priority" {
+        return Answer::Action(serde_json::json!({"do": "pass"}));
+    }
+    if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
+}
+
 /// a copy of the game played for p alone: nobody else takes priority, and the opponents' hands and libraries are
 /// Islands (their sizes kept)
 fn unopposed(g: &Game, p: PlayerId) -> Game {
@@ -862,6 +895,10 @@ fn unopposed(g: &Game, p: PlayerId) -> Game {
     t.log = None;
     t.audit = None;
     t.humans = crate::control::Humans::none();
+    if crate::human::is_human(g, p) {
+        // the person plays it out as a person (their pool pays), taking the first choice of each question
+        t.humans.add(p, std::sync::Arc::new(crate::human::script::ScriptHuman::from_fn(first_choice)));
+    }
     t.in_search = true;
     t.plan_for = Some(p);
     t.board_cap = None;
@@ -2494,8 +2531,13 @@ fn scepter_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Take
     }
     // (a tax on the free copy comes out of what the sources make each time round: the activation takes {2} of it, and
     // one at least has to be left over)
-    let made = nonland_mana(g, p, false);
-    if check::loop_tax(g, p, reversal, true).is_none_or(|t| t as i32 > made - 3) {
+    let tax = check::loop_tax(g, p, reversal, true);
+    let perms = &g.player(p).perms;
+    let made = match tax {
+        Some(t) if t > 0 => nonland_mana(g, p, false).max(check::untap_yield(g, p, perms, perms.len()) as i32),
+        _ => nonland_mana(g, p, false),
+    };
+    if tax.is_none_or(|t| t as i32 > made - 3) {
         return None;
     }
     let mut line: Vec<(CardId, &'static str)> = casts.iter().map(|&c| (c, "hand")).collect();
@@ -3077,7 +3119,8 @@ fn gravecrawler(g: &Game, p: PlayerId) -> Ready {
     let crawler = on_bf(g, p, "Gravecrawler")
         .and_then(|m| g.perm(m).cd)
         .or_else(|| g.player(p).gy.iter().copied().find(|&c| name_of(g, c) == "Gravecrawler"));
-    let spare = u32::from(on_bf(g, p, "Pitiless Plunderer").is_some());
+    // (the Altar's one mana for the Zombie is the {B}; what else its death leaves pays a tax)
+    let spare = check::death_yield(g, p, 1);
     let goes = |c| check::recasts(g, p, c, "gy") && check::loop_tax(g, p, c, false).is_some_and(|t| t <= spare);
     if !zombies || !crawler.is_some_and(goes) {
         return NOT_READY();

@@ -60,10 +60,6 @@ fn castable_held(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
     held(g, p, name).filter(|&c| castable(g, p, c, "hand"))
 }
 
-fn lands(g: &Game, p: PlayerId) -> u32 {
-    g.player(p).lands.len() as u32
-}
-
 /// how p gets Agent of Treachery: the permanent, the card in hand, or the library (dug for with a drawer)
 enum Finish {
     Board(PermId),
@@ -155,11 +151,12 @@ pub fn flicker_ready(g: &Game, p: PlayerId) -> Ready {
     let Some(f) = castable_held(g, p, FLICKER) else { return (false, vec![], vec![]) };
     // Archaeomancer's trigger returns the Flicker, cast again and again
     // (each round untaps five lands at most and Flicker takes three: what is over pays a tax on it)
-    let spare = lands(g, p).min(5).saturating_sub(4);
+    let made = check::land_yield(g, p, 5);
+    let spare = made.saturating_sub(4);
     let again = check::graveyard_works(g, p)
         && check::recasts(g, p, f, "hand")
         && check::loop_tax(g, p, f, false).is_some_and(|t| t <= spare);
-    if lands(g, p) < 4 || !again || !check::enters_work(g, p, true) {
+    if made < 4 || !again || !check::enters_work(g, p, true) {
         return (false, vec![], vec![]);
     }
     let Some(fin) = finish(g, p) else { return (false, vec![], vec![]) };
@@ -205,10 +202,10 @@ pub const FLICKER_STEPS: &[Step] = &[
 /// resolves first and blinks the mana creature, so a Ghostly Flicker aimed at it too finds a new object: it untaps once
 /// per loop like the others (Cloud of Faeries with Flicker loses one)
 fn kitten_pick(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
-    let n = lands(g, p).min(5);
     let mut best: Option<(i32, PermId, CardId)> = None;
-    for (mana_name, untap) in [(DRAKE, n), (FAERIES, n.min(2))] {
+    for (mana_name, lands) in [(DRAKE, 5), (FAERIES, 2)] {
         let Some(m) = mine(g, p, mana_name) else { continue };
+        let untap = check::land_yield(g, p, lands);
         for spell in [CLOUDSHIFT, BLINK, FLICKER] {
             let Some(c) = castable_held(g, p, spell) else { continue };
             let cost = cost_of(g, p, c);

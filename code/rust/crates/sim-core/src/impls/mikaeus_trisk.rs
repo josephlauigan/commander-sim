@@ -103,7 +103,8 @@ const LOOP_RECASTS_PER_PAIR: u32 = 2;
 fn loop_pays_for_itself(g: &Game, p: PlayerId, nm: PermId) -> bool {
     let cost = cost_of(g, p, g.perm(nm).card());
     let cost = (cost.total()) * LOOP_RECASTS_PER_PAIR;
-    LOOP_PRIEST_MANA + LOOP_ALTAR_MANA * LOOP_SACRIFICES_PER_PAIR >= cost
+    let each = crate::impls::line_check::death_yield(g, p, LOOP_ALTAR_MANA);
+    LOOP_PRIEST_MANA + each * LOOP_SACRIFICES_PER_PAIR >= cost
 }
 
 /// which half of the loop starts it

@@ -95,6 +95,81 @@ fn mana_locked(g: &Game, p: PlayerId, name: &str, artifact: bool, creature: bool
         })
 }
 
+// ------------------------------------------------------------------ f (what one pass of a loop leaves)
+/// the mana of p's untapped sources read now (every unit's amount: doublers, Kinnan, Auras on lands counted)
+fn open_mana(g: &Game, p: PlayerId) -> u32 {
+    crate::engine::mana::units_for(g, p, None, false).iter().filter(|w| !w.convoke).map(|w| w.amt).sum()
+}
+
+/// the mana a loop gets back by untapping the `k` of `perms` that make the most (bounce lands, mana doublers and Auras
+/// among them)
+pub(crate) fn untap_yield(g: &Game, p: PlayerId, perms: &[PermId], k: usize) -> u32 {
+    let mut t = g.clone();
+    for &m in perms {
+        t.perm_mut(m).tapped = true;
+    }
+    let none = open_mana(&t, p);
+    let mut each: Vec<(u32, PermId)> = perms
+        .iter()
+        .map(|&m| {
+            t.perm_mut(m).tapped = false;
+            let n = open_mana(&t, p).saturating_sub(none);
+            t.perm_mut(m).tapped = true;
+            (n, m)
+        })
+        .collect();
+    each.sort_by_key(|&(n, m)| (std::cmp::Reverse(n), m.0));
+    for &(_, m) in each.iter().take(k) {
+        t.perm_mut(m).tapped = false;
+    }
+    open_mana(&t, p).saturating_sub(none)
+}
+
+/// Peregrine Drake's kind of untap: the mana of p's `k` best lands, and of the Auras on them (Wild Growth and Utopia
+/// Sprawl are modelled as sources of their own: they give their mana again as their lands untap, one Aura a land)
+pub(crate) fn land_yield(g: &Game, p: PlayerId, k: usize) -> u32 {
+    let auras: Vec<PermId> = g
+        .player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| {
+            g.perm(m).cd.is_some_and(|c| {
+                let d = g.db.get(c);
+                d.has_subtype("aura") && d.tags.has(Tag::Rock)
+            })
+        })
+        .take(k)
+        .collect();
+    untap_yield(g, p, &g.player(p).lands, k) + untap_yield(g, p, &auras, auras.len())
+}
+
+/// what a tapped permanent's one mana is under p's mana doublers
+pub(crate) fn doubled(g: &Game, p: PlayerId) -> u32 {
+    crate::impls::t45_chulane_kinnan::nyxbloom_factor(g, p)
+}
+
+/// the mana a nontoken creature of p's leaves by dying, beyond what an altar gives for the creature itself (`altar`
+/// mana): Pitiless Plunderer's Treasure, Pawn of Ulamog's Spawn and Sifter of Skulls' Scion (each token goes to the
+/// altar too, and its death is one more of Plunderer's), with token and mana doublers
+pub(crate) fn death_yield(g: &Game, p: PlayerId, altar: u32) -> u32 {
+    let live = |name: &str| {
+        let on = |&&m: &&PermId| {
+            let x = g.perm(m);
+            !x.phased && !x.neutered && x.cd.is_some_and(|c| &*g.db.get(c).name == name)
+        };
+        g.player(p).perms.iter().filter(on).count() as u32
+    };
+    let plunderers = live("Pitiless Plunderer");
+    let makers = live("Pawn of Ulamog") + live("Sifter of Skulls");
+    let tokens = makers * repl::creature_tokens(g, p, 1);
+    let bonus = |e| crate::engine::hooks::total_count(g, e, p).max(0) as u32;
+    let treasure = repl::token_mult(g, p)
+        * ((1 + bonus(crate::hooks::Event::TreasureBonus)) * doubled(g, p)
+            + bonus(crate::hooks::Event::NonlandManaBonus));
+    plunderers * treasure + tokens * (altar.max(1) + plunderers * treasure)
+}
+
 // ------------------------------------------------------------------ e
 /// e: c can be cast twice over from `zone` (a loop that recasts it: a one-spell-a-turn lock stops it)
 pub(crate) fn recasts(g: &Game, p: PlayerId, c: CardId, zone: &'static str) -> bool {

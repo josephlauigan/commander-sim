@@ -159,6 +159,7 @@ pub fn shuffle_only(g: &mut Game, p: PlayerId) {
     g.rng.shuffle(&mut lib);
     g.player_mut(p).library = lib;
     g.player_mut(p).known_top.clear(); // --- ai-fix: B: a shuffle ends what p knew of its top cards
+    g.player_mut(p).scried.clear();
 }
 
 /// p shuffles their library after a search

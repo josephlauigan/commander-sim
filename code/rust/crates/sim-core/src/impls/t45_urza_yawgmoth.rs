@@ -952,14 +952,21 @@ fn horror_plan(g: &Game, p: PlayerId) -> Plan {
     }
     let pl = g.player(p);
     // the free artifacts are cast again and again, each for no mana
-    let untaxed = |c: CardId| check::loop_tax(g, p, c, false) == Some(0);
+    // (Urza taps the artifact for {U} before it is bounced: a tax is paid from that, and one mana has to be gained)
+    let urza = on_bf(g, p, URZA).filter(|&m| check::mana_works(g, p, m));
+    let spare = if urza.is_some() { check::doubled(g, p) - 1 } else { 0 };
+    let untaxed = |c: CardId| check::loop_tax(g, p, c, false).is_some_and(|t| t <= spare);
     let again = |c: CardId| check::recasts(g, p, c, "hand") && check::free_cast_ok(g, p, c, "hand") && untaxed(c);
     let free_hand: Vec<CardId> = pl.hand.iter().copied().filter(|&c| free(g, c) && again(c)).collect();
     let free_bf = pl.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| free(g, c) && again(c)));
-    let urza = on_bf(g, p, URZA).filter(|&m| check::mana_works(g, p, m));
     let sol = on_bf(g, p, "Sol Ring").filter(|&m| check::mana_works(g, p, m));
     let by_urza = urza.is_some() && (free_bf || free_hand.len() >= 2);
-    let by_sol = sol.is_some_and(|m| g.perm(m).cd.is_some_and(|c| check::recasts(g, p, c, "hand") && untaxed(c)));
+    // (Sol Ring costs {1} and makes two, doubled: what is over pays a tax on it and leaves one)
+    let ring = |c: CardId| {
+        check::recasts(g, p, c, "hand")
+            && check::loop_tax(g, p, c, false).is_some_and(|t| t + 2 <= 2 * check::doubled(g, p))
+    };
+    let by_sol = sol.is_some_and(|m| g.perm(m).cd.is_some_and(ring));
     if free_hand.is_empty() || !(by_urza || by_sol) {
         return None;
     }
@@ -1015,9 +1022,10 @@ fn plunderer_plan(g: &Game, p: PlayerId) -> Plan {
     let crawler = on_bf(g, p, GRAVECRAWLER)
         .and_then(|m| g.perm(m).cd)
         .or_else(|| in_gy(GRAVECRAWLER).filter(|_| can_pay(g, p, 0, "B", false)))
-        // (a pass makes the altar's mana and Plunderer's one; the Zombie itself costs {B})
+        // (a pass makes the altar's mana and what the death leaves; the Zombie itself costs {B})
         .is_some_and(|c| {
-            let spare = u32::from(named(g, altar, "Ashnod's Altar")) + 1;
+            let each = if named(g, altar, "Ashnod's Altar") { 2 } else { 1 };
+            let spare = (each + check::death_yield(g, p, each)).saturating_sub(1);
             zombie && check::recasts(g, p, c, "gy") && check::loop_tax(g, p, c, false).is_some_and(|t| t <= spare)
         });
     if !(skel || crawler) {

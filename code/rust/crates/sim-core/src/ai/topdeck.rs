@@ -96,6 +96,7 @@ pub fn scry(g: &mut Game, p: PlayerId, n: i32, surveil: bool) -> Res {
         let pl = g.player_mut(p);
         pl.library.splice(0..0, bottom);
         pl.library.extend(keep.iter().rev().copied());
+        pl.scried.extend(keep);
         return Ok(());
     }
     let top = look(g, p, n as usize);
@@ -109,6 +110,7 @@ pub fn scry(g: &mut Game, p: PlayerId, n: i32, surveil: bool) -> Res {
         vec![]
     };
     arrange(g, p, &keep);
+    g.player_mut(p).scried.extend(keep);
     crate::engine::zones::heard_in_gy(g, p, binned)?;
     Ok(())
 }
