@@ -750,7 +750,7 @@ impl Hub {
             }
             for ev in evs {
                 self.refresh_proposal(&sess);
-                if !self.process_event(&sess, no, ev.clone()) {
+                if !self.process_event(no, ev.clone()) {
                     return;
                 }
                 if ev["kind"] == "request" && sess.info().partner.is_none() {
@@ -764,7 +764,7 @@ impl Hub {
         }
     }
 
-    fn process_event(&self, sess: &Arc<dyn SessionApi>, no: u64, ev: Value) -> bool {
+    fn process_event(&self, no: u64, ev: Value) -> bool {
         let mut st = self.lock();
         while st.game_no == no && st.session.is_some() && st.answering.is_some() {
             st = self.cond.wait(st).unwrap_or_else(|e| e.into_inner());

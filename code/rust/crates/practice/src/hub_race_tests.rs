@@ -50,7 +50,7 @@ fn over_removes_autosave_before_unlocking_its_game_check() {
             std::fs::write(h.saves.join(AUTOSAVE), "new").unwrap();
         }
     });
-    h.process_event(&s, 1, json!({"kind":"over","how":"normal"}));
+    h.process_event(1, json!({"kind":"over","how":"normal"}));
     assert_eq!(h.lock().game_no, 1, "the game changed between checking over and removing its autosave");
     assert!(!h.saves.join(AUTOSAVE).exists());
     h.quit();
