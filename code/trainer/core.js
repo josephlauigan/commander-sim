@@ -90,10 +90,35 @@
     });
   }
 
+  // The rocks this hand can cast from its own lands, cheapest first. A coloured cost needs a
+  // main-colour land, or a rock that is already working and makes that colour. A "not_for_one"
+  // rock never pays for the next one.
+  function workingRocks(rocks, map, lands, colourLand, isBlue, shaky) {
+    let mana = lands;
+    let coloured = colourLand;
+    const working = [];
+    const waiting = rocks.slice().sort((a, b) => map.get(a).mv - map.get(b).mv);
+    for (let i = 0; i < waiting.length; i++) {
+      const card = map.get(waiting[i]);
+      if (card.mv > mana || (/[WUBRG]/.test(card.cost) && !coloured)) continue;
+      const adds = (card.text.match(/Add ((?:\{[WUBRGC]\})+)/g) || [])
+        .map((s) => (s.match(/\{/g) || []).length);
+      if (!shaky(waiting[i])) mana += Math.max(1, ...adds);
+      coloured = coloured || isBlue(waiting[i]);
+      working.push(waiting[i]);
+      waiting.splice(i, 1);
+      i = -1;
+    }
+    return working;
+  }
+
   // The rule of thumb for a random seven. SHIP is tested first, and the first entry of
   // shipReasons, keepReasons or openReasons is what decided it. Optional in the checklist:
   // "lands", "no_blue_ok" (groups that excuse having no blue), "weak_blue" (never a keep if
-  // these are the only blue) and "not_for_one" (rocks that do not make up for a missing land).
+  // these are the only blue), "not_for_one" (rocks that do not make up for a missing land),
+  // "dead_lands" (lands that make no mana by themselves: not counted), "also_lands" (spells with
+  // a land on the back: counted), "check_mana" (a rock counts only if this hand can cast it),
+  // "second" (another source a keep needs) and "starts" (fast starts that lift a ship).
   function judgeHand(deck, names) {
     const map = cardMap(deck);
     const list = deck.checklist || {};
@@ -110,15 +135,20 @@
         ? names.filter((n) => n === p.piece).length > 1
         : names.includes(p.piece) && names.includes(p.tutor)),
     };
-    const lands = cards.filter(isLand).length;
+    const landish = (c) => isLand(c) || among('also_lands', c.name);
+    const lands = cards.filter((c) => landish(c) && !among('dead_lands', c.name)).length;
     const nonland = cards.filter((c) => !isLand(c));
+    const working = list.check_mana
+      ? workingRocks(checks.rock, map, lands,
+        cards.some((c) => landish(c) && among('blue', c.name)), (n) => among('blue', n), (n) => among('not_for_one', n))
+      : checks.rock;
     const blueExcused = (list.no_blue_ok || []).some(
       (group) => group.length > 0 && group.every((n) => names.includes(n)));
 
     const shipReasons = [];
     const limits = list.lands;
     if (limits) {
-      const spare = checks.rock.filter((n) => !among('not_for_one', n)).length;
+      const spare = working.filter((n) => !among('not_for_one', n)).length;
       if (lands === 0) shipReasons.push('no-lands');
       else if (lands > limits.max) shipReasons.push('many-lands');
       else if (lands < limits.min && spare < limits.rocks_for_one) shipReasons.push('few-lands');
@@ -132,7 +162,7 @@
     // and the rock, or the blue source and the tutor.
     const at = (fits) => names.map((n, i) => (fits(n) ? i : -1)).filter((i) => i >= 0);
     const blue = at((n) => among('blue', n));
-    const rock = at((n) => among('rock', n));
+    const rock = at((n) => working.includes(n));
     const third = at((n) => among('tutor', n) || among('engine', n));
     const three = blue.some((b) => rock.some((r) => r !== b && third.some((t) => t !== b && t !== r)));
 
@@ -144,6 +174,22 @@
     if (keepReasons.length && checks.blue.every((n) => among('weak_blue', n))) {
       keepReasons = [];
       openReasons.unshift('weak-blue');
+    }
+    // A coloured source that is only a rock the hand cannot cast is no source yet.
+    if (keepReasons.length && checks.blue.every((n) => checks.rock.includes(n) && !working.includes(n))) {
+      keepReasons = [];
+      openReasons.unshift('uncast-source');
+    }
+    if (keepReasons.length && list.second && !names.some((n) => list.second.names.includes(n))) {
+      keepReasons = [];
+      openReasons.unshift('no-second');
+    }
+    const start = (list.starts || []).some((s) => s.all.every((n) => names.includes(n))
+      && (!s.any || s.any.some((n) => names.includes(n))));
+    if (start && shipReasons.length) {
+      shipReasons.length = 0;
+      keepReasons = [];
+      openReasons.unshift('start');
     }
 
     const verdict = shipReasons.length ? 'ship' : keepReasons.length ? 'keep' : 'open';

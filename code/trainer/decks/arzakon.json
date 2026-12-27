@@ -2,7 +2,7 @@
   "key": "arzakon",
   "name": "Arzakon",
   "commander": "Arzakon",
-  "summary": "Draft: not fully reviewed yet. Find Necropotence and Doomsday, stop the table from responding, and be at exactly 1 life with Near-Death Experience at your next upkeep. The other routes are Tinker into Blightsteel Colossus, and Basalt Monolith with Rings of Brighthearth into Walking Ballista.",
+  "summary": "Find Necropotence and Doomsday, stop the table from responding, and be at exactly 1 life with Near-Death Experience at your next upkeep. The other routes are Tinker into Blightsteel Colossus, and Basalt Monolith with Rings of Brighthearth into Walking Ballista.",
   "jobs": [
     {
       "id": "land",
@@ -243,7 +243,7 @@
         "Tinker",
         "Mana Crypt"
       ],
-      "bad": "It is dead in hand, and it needs three hits for three opponents.",
+      "bad": "It is mostly stuck in hand: Tinker finds it only in the library. It needs three hits for three opponents.",
       "without": "Only the Near-Death Experience route is left."
     },
     {
@@ -282,7 +282,7 @@
         "Mystical Tutor",
         "Doomsday"
       ],
-      "bad": "Its draw loses you the game if your library is empty.",
+      "bad": "Its draw loses you the game if your library is empty, unless Platinum Angel is in play.",
       "without": "Only Emergence Zone and Orrery give flash."
     },
     {
@@ -397,7 +397,7 @@
         "Enlightened Tutor"
       ],
       "bad": "It does nothing without a creature, and equip is sorcery speed.",
-      "without": "You lose the lock that survives its carrier dying."
+      "without": "You lose a lock you can move to another creature when its carrier dies."
     },
     {
       "name": "Dark Ritual",
@@ -511,7 +511,7 @@
         "Tinker",
         "Beseech the Mirror"
       ],
-      "bad": "Early, or against few artifacts, it makes little. It is red, so not Flare fodder.",
+      "bad": "Early, or against few artifacts, it makes little. It is red, so not Flare fodder without Leyline of the Guildpact.",
       "without": "You lose a big burst of any colour."
     },
     {
@@ -549,7 +549,7 @@
         "Doomsday"
       ],
       "bad": "It needs white and blue held open.",
-      "without": "You lose the counter that wins any counter fight."
+      "without": "You lose a counter that nobody can counter back."
     },
     {
       "name": "Duress",
@@ -720,7 +720,7 @@
         "Mana Drain",
         "Doomsday"
       ],
-      "bad": "It costs 1 life and a blue card, so never at 1 life.",
+      "bad": "The free way costs 1 life and a blue card, so never at 1 life.",
       "without": "Fewer free counters."
     },
     {
@@ -732,7 +732,9 @@
       "text": "{T}: Choose a card name that hasn't been chosen from among Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, and Black Lotus. Create a copy of the card with the chosen name. You may cast the copy. (You still pay its costs.)",
       "job": "backup",
       "also": [
-        "mana"
+        "mana",
+        "answer",
+        "draw"
       ],
       "quiz": true,
       "role": "A slow second copy of Black Lotus, Regrowth and Disenchant. Also Flare fodder.",
@@ -791,13 +793,13 @@
       "job": "lock",
       "also": [],
       "quiz": true,
-      "role": "Your best lock: on your turn opponents cast nothing and use no artifact, creature or enchantment abilities.",
+      "role": "Your best lock: on your turn opponents cannot cast spells or activate abilities of artifacts, creatures or enchantments.",
       "partners": [
         "Doomsday",
         "Near-Death Experience",
         "Flare of Fortitude"
       ],
-      "bad": "It covers only your turn and dies to removal before then.",
+      "bad": "It covers only your turn, triggered abilities still work, and it dies to removal before then.",
       "without": "Abilities such as pingers are no longer shut off."
     },
     {
@@ -853,7 +855,7 @@
         "Conqueror's Flail"
       ],
       "bad": "It does not stop removal or abilities that counter triggers.",
-      "without": "No permanent answer to counterspells."
+      "without": "Your spells can be countered again, unless a lock stops opponents casting on your turn."
     },
     {
       "name": "Idyllic Tutor",
@@ -1143,7 +1145,7 @@
         "Necropotence",
         "Academy Rector"
       ],
-      "bad": "Without Teferi's Protection you sit at 1 life for a full round.",
+      "bad": "You must be at exactly 1 as your upkeep begins and when it resolves. Wait for Teferi's Protection before you pay down.",
       "without": "The main route to a win is gone."
     },
     {
@@ -1163,7 +1165,7 @@
         "Near-Death Experience"
       ],
       "bad": "You skip your draw, discards are exiled, and cards arrive only at your end step.",
-      "without": "No instant way to reach 1 life or to take the pile."
+      "without": "Only Yawgmoth's Bargain can take the pile and lower your life at instant speed, and it needs a library card for each life."
     },
     {
       "name": "Night's Whisper",
@@ -1620,7 +1622,7 @@
         "Necropotence"
       ],
       "bad": "Once it has resolved you cannot pay any more life, and it exiles itself.",
-      "without": "You must survive a whole round at 1 life with no cover."
+      "without": "Nothing covers you at 1 life while you wait for your upkeep."
     },
     {
       "name": "Teferi, Time Raveler",
@@ -1631,7 +1633,8 @@
       "text": "Each opponent can cast spells only any time they could cast a sorcery.\n+1: Until your next turn, you may cast sorcery spells as though they had flash.\n−3: Return up to one target artifact, creature, or enchantment to its owner's hand. Draw a card.",
       "job": "lock",
       "also": [
-        "answer"
+        "answer",
+        "draw"
       ],
       "quiz": true,
       "role": "Opponents cast only as sorceries, so they cannot respond to you with spells.",
@@ -1679,7 +1682,7 @@
         "Vedalken Orrery"
       ],
       "bad": "It needs an artifact to sacrifice, and it shuffles away a Doomsday pile.",
-      "without": "The second win route is gone."
+      "without": "You lose the cheap way to Blightsteel Colossus, which costs twelve to cast."
     },
     {
       "name": "Urborg, Tomb of Yawgmoth",
@@ -1804,7 +1807,9 @@
       "type": "Enchantment",
       "text": "Skip your draw step.\nPay 1 life: Draw a card.",
       "job": "engine",
-      "also": [],
+      "also": [
+        "draw"
+      ],
       "quiz": true,
       "role": "The second engine: each life draws a card at once, so no flash is needed.",
       "partners": [
@@ -1871,7 +1876,7 @@
         "Misty Rainforest",
         "Regrowth"
       ],
-      "bad": "It does nothing for Doomsday or Near-Death Experience.",
+      "bad": "It makes no black for Doomsday and no white for Near-Death Experience.",
       "without": "One fewer basic."
     },
     {
@@ -1984,7 +1989,6 @@
       "Demonic Tutor",
       "Grim Tutor",
       "Diabolic Tutor",
-      "Diabolic Intent",
       "Beseech the Mirror",
       "Tainted Pact",
       "Intuition",
@@ -2083,9 +2087,100 @@
       "rocks_for_one": 2,
       "max": 5
     },
-    "note": "Black is the colour to check. Keep two to five lands. Keep one land only with two fast rocks.",
+    "note": "Black is the colour to check. Keep two to five lands, or one land with two rocks you can cast. A black land with Necropotence and Dark Ritual or Vampiric Tutor is a keep. So is an early Tinker, even with no black. Mox Diamond needs a spare land, and Diabolic Intent needs a creature.",
     "not_for_one": [
-      "Basalt Monolith"
+      "Basalt Monolith",
+      "Mox Diamond"
+    ],
+    "check_mana": true,
+    "weak_blue": [
+      "Mox Diamond"
+    ],
+    "starts": [
+      {
+        "all": [
+          "Dark Ritual",
+          "Necropotence"
+        ],
+        "any": [
+          "Swamp",
+          "Urborg, Tomb of Yawgmoth",
+          "Command Tower",
+          "Blood Crypt",
+          "Godless Shrine",
+          "Overgrown Tomb",
+          "Watery Grave",
+          "Indatha Triome",
+          "Raffine's Tower",
+          "Savai Triome",
+          "Zagoth Triome",
+          "Marsh Flats",
+          "Flooded Strand",
+          "Misty Rainforest",
+          "Scalding Tarn"
+        ]
+      },
+      {
+        "all": [
+          "Vampiric Tutor",
+          "Necropotence"
+        ],
+        "any": [
+          "Swamp",
+          "Urborg, Tomb of Yawgmoth",
+          "Command Tower",
+          "Blood Crypt",
+          "Godless Shrine",
+          "Overgrown Tomb",
+          "Watery Grave",
+          "Indatha Triome",
+          "Raffine's Tower",
+          "Savai Triome",
+          "Zagoth Triome",
+          "Marsh Flats",
+          "Flooded Strand",
+          "Misty Rainforest",
+          "Scalding Tarn"
+        ]
+      },
+      {
+        "all": [
+          "Tinker",
+          "Mana Crypt"
+        ],
+        "any": [
+          "Breeding Pool",
+          "Command Tower",
+          "Flooded Strand",
+          "Hallowed Fountain",
+          "Misty Rainforest",
+          "Raffine's Tower",
+          "Raugrin Triome",
+          "Scalding Tarn",
+          "Watery Grave",
+          "Zagoth Triome",
+          "Island"
+        ]
+      },
+      {
+        "all": [
+          "Tinker",
+          "Sol Ring"
+        ],
+        "any": [
+          "Breeding Pool",
+          "Command Tower",
+          "Flooded Strand",
+          "Hallowed Fountain",
+          "Misty Rainforest",
+          "Raffine's Tower",
+          "Raugrin Triome",
+          "Scalding Tarn",
+          "Watery Grave",
+          "Zagoth Triome",
+          "Island"
+        ]
+      }
     ]
   },
   "hands": [
@@ -2117,9 +2212,9 @@
         "Mystical Tutor"
       ],
       "call": "ship",
-      "plan": "Turn 1: a land and Sol Ring. Turn 2: Grand Abolisher needs a second white you do not have. The black cards wait.",
-      "why": "It looks strong, but there is no black source. Sol Ring cannot pay {B}, so Demonic Tutor and Doomsday are stuck.",
-      "open": false
+      "plan": "Turn 1: Island and Sol Ring. Turn 2: Plains, and Mystical Tutor for Tinker. Turn 3: Tinker, sacrificing the tapped Sol Ring for Blightsteel Colossus.",
+      "why": "There is no black source, so Demonic Tutor and Doomsday are stuck. But the hand does have a turn 3 Tinker with no more lands. Both calls are fair.",
+      "open": true
     },
     {
       "id": "h03",
@@ -2165,7 +2260,7 @@
         "Ponder"
       ],
       "call": "keep",
-      "plan": "Turn 1: Watery Grave, Mana Crypt, then tap the Crypt and sacrifice it to Tinker for Blightsteel Colossus. Turn 2: attack and kill one opponent.",
+      "plan": "Turn 1: Watery Grave, Mana Crypt, then tap the Crypt and sacrifice it to Tinker for Blightsteel Colossus. Turn 2: attack. One unblocked hit kills a player.",
       "why": "A turn 1 Tinker. It has blue and an artifact to sacrifice, and the deck always casts Tinker when it can.",
       "open": false
     },
@@ -2244,9 +2339,9 @@
         "Teferi's Protection",
         "Vampiric Tutor"
       ],
-      "call": "ship",
-      "plan": "Turn 1: Swamp. Necropotence needs two more black mana that you have to draw.",
-      "why": "Great spells, but one land, no rock and no ritual. With Dark Ritual in place of one tutor this would be a clear keep.",
+      "call": "keep",
+      "plan": "Turn 1: Swamp, Vampiric Tutor for Dark Ritual. Turn 2: draw the Ritual, cast it off the Swamp, then Necropotence.",
+      "why": "Vampiric Tutor supplies the ritual, so one Swamp gives a turn 2 Necropotence. The hand already holds Doomsday, Silence and Teferi's Protection.",
       "open": false
     },
     {
@@ -2355,7 +2450,7 @@
         ],
         "best": "Silence, Doomsday, pay Necropotence 4 times. End step: Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection, then pay to 1.",
         "ok": [],
-        "why": "Silence goes first, so Doomsday cannot be countered. From 40, Doomsday leaves 20 and four cards leave 16. With Teferi's Protection on the stack you pay 15 more and reach 1.",
+        "why": "Silence goes first, so nobody can cast a counterspell at Doomsday. From 40, Doomsday leaves 20 and four cards leave 16. With Teferi's Protection on the stack you pay 15 more and reach 1.",
         "wrong": {
           "Doomsday, Silence, pay Necropotence 4 times. End step: Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection, pay to 1.": "Doomsday is open to a counterspell, because Silence has not resolved yet.",
           "Silence, Doomsday, pay Necropotence 4 times. End step: Dark Ritual, Emergence Zone, Teferi's Protection, let it resolve, then Near-Death Experience.": "Once Teferi's Protection resolves your life cannot change, so you are stuck at 16.",
@@ -2528,7 +2623,7 @@
         "hand": [
           "Doomsday"
         ],
-        "mana": "Nine untapped lands besides Emergence Zone. Only three make white, and at least four make black.",
+        "mana": "Nine untapped lands besides Emergence Zone. After {B}{B}{B} for Doomsday you can still make {B}{W}{W}{W} and two more.",
         "tutor": "",
         "question": "There is no Black Lotus token and you are short of white. What goes in the fifth slot?",
         "options": [
@@ -2631,7 +2726,7 @@
         "ok": [
           "Silence"
         ],
-        "why": "Cast it before Doomsday. It stops their spells and their artifact, creature and enchantment abilities, and it phases back in before your upkeep.",
+        "why": "Cast it before Doomsday. It stops their spells and their activated artifact, creature and enchantment abilities, and it phases back in before your upkeep.",
         "wrong": {
           "Orim's Chant": "It stops only one of your three opponents from casting.",
           "Hexing Squelcher": "Your spells cannot be countered, but they can still respond with damage or removal.",
@@ -2799,7 +2894,7 @@
         ],
         "mana": "Eight untapped mana from lands, besides Emergence Zone and the Petal.",
         "tutor": "",
-        "question": "You bargain Beseech the Mirror to cast Doomsday free. What do you sacrifice?",
+        "question": "Your pile is the standard four, and you will pay Necropotence only four times. You bargain Beseech the Mirror to cast Doomsday free. What do you sacrifice?",
         "options": [
           "Nothing: put Doomsday into your hand and cast it",
           "The Black Lotus token",
@@ -2810,8 +2905,8 @@
         "ok": [],
         "why": "The Petal is the cheapest thing to give up. Doomsday is cast free, and the token stays for Near-Death Experience.",
         "wrong": {
-          "The Black Lotus token": "Then nothing pays Near-Death Experience's {W}{W}{W}.",
-          "Nothing: put Doomsday into your hand and cast it": "That costs three more mana, and the Petal only gives one.",
+          "The Black Lotus token": "Then the end step needs seven mana, and four lands plus the Petal give only five.",
+          "Nothing: put Doomsday into your hand and cast it": "That costs three more mana, so one land and the Petal are left for an end step that needs four.",
           "Necropotence, because Doomsday is what matters": "Necropotence is how you take the pile and pay down to 1."
         },
         "open": false,
@@ -2872,7 +2967,7 @@
           "29": "You would be at 1 with no protection, and the next hit kills you."
         },
         "open": false,
-        "situation": "Your turn. You are at 30. Opposing creatures can hit you for 8 before your next turn."
+        "situation": "Your turn. You are at 30. Opposing creatures can hit you for 8 before your next turn, and you plan for a lost coin flip. You still need the standard four-card pile."
       },
       {
         "id": "b19",
@@ -2899,7 +2994,7 @@
           "12": "You would be at 1, and the ping kills you."
         },
         "open": false,
-        "situation": "Your turn. You want to go next turn. You are at 13. One opposing creature can ping you for 1 before then."
+        "situation": "Your turn. You want to go next turn with the standard four-card pile. You are at 13. One opposing creature can ping you for 1 before then."
       },
       {
         "id": "b20",
@@ -2973,7 +3068,7 @@
         ],
         "mana": "Plenty of mana in every colour.",
         "tutor": "Tinker",
-        "question": "You are ready but have no flash source. You cast Tinker before Doomsday. What do you get?",
+        "question": "You are ready but have no flash source. Which Tinker target itself lets you cast Near-Death Experience in the end step?",
         "options": [
           "Blightsteel Colossus",
           "Vedalken Orrery",
@@ -2984,7 +3079,7 @@
         "ok": [],
         "why": "Orrery lets you cast Near-Death Experience in your end step. Get it before Doomsday, because Tinker shuffles.",
         "wrong": {
-          "Blightsteel Colossus": "A good second route, but the win in front of you would still have no flash.",
+          "Blightsteel Colossus": "A good second route, but it gives no flash. You would need Borne Upon a Wind in the pile.",
           "Conqueror's Flail": "You already have a lock in Grand Abolisher.",
           "Platinum Angel": "It stops you losing but gives no flash."
         },
@@ -3037,11 +3132,11 @@
           "Silence, pay Bargain down to 1, then Doomsday.",
           "Silence, Doomsday, pay 5 to draw the whole pile and cast it.",
           "Silence, Doomsday, then pay Bargain all the way down to 1.",
-          "Silence, pay Bargain down to 12, Doomsday, pay 3 to draw and cast the key cards, then pay 2 more."
+          "Silence, pay Bargain down to 12, Doomsday, pay 3 and cast the key cards. With Teferi's Protection on the stack, pay 2 more."
         ],
-        "best": "Silence, pay Bargain down to 12, Doomsday, pay 3 to draw and cast the key cards, then pay 2 more.",
+        "best": "Silence, pay Bargain down to 12, Doomsday, pay 3 and cast the key cards. With Teferi's Protection on the stack, pay 2 more.",
         "ok": [],
-        "why": "Draw from the full library first. At 12, Doomsday leaves 6. Three draws give the key cards, and two more payments draw the rest of the pile. You end at 1 without drawing from an empty library.",
+        "why": "Draw from the full library first. At 12, Doomsday leaves 6, and three draws give the key cards. Pay the last two before Teferi's Protection resolves, because then your life cannot change. You end at 1.",
         "wrong": {
           "Silence, Doomsday, then pay Bargain all the way down to 1.": "You are at 18 with five cards. The sixth draw is from an empty library and you lose.",
           "Silence, pay Bargain down to 1, then Doomsday.": "Doomsday takes half rounded up. Half of 1 rounded up is 1, so you die.",

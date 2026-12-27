@@ -2,7 +2,7 @@
   "key": "zirda",
   "name": "Zirda",
   "commander": "Zirda, the Dawnwaker",
-  "summary": "Draft: not fully reviewed yet. Cheat Dragons in, copy them with haste, and let Zirda clear a blocker. Kiki-Jiki with Zealous Conscripts ends the game at once.",
+  "summary": "Cheat Dragons in, copy them with haste, and let Zirda clear a blocker. Kiki-Jiki with Zealous Conscripts ends the game at once.",
   "jobs": [
     {
       "id": "land",
@@ -124,7 +124,7 @@
         "Aggravated Assault"
       ],
       "bad": "The discount cannot go below one mana, so it does nothing for Sneak Attack or the Reflection.",
-      "without": "Copies, equips and extra combats all cost much more."
+      "without": "Amulet, Portal, the Crystal, Helm and Aggravated Assault all cost much more to use."
     },
     {
       "name": "Sword of Feast and Famine",
@@ -251,7 +251,8 @@
       "text": "Flying, trample\nWhen Atsushi dies, choose one —\n• Exile the top two cards of your library. Until the end of your next turn, you may play those cards.\n• Create three Treasure tokens.",
       "job": "dragon",
       "also": [
-        "treasure"
+        "treasure",
+        "mana"
       ],
       "quiz": true,
       "role": "Dies into three Treasures or two cards, even when Sneak Attack sacrifices it.",
@@ -328,7 +329,9 @@
       "type": "Instant",
       "text": "As an additional cost to cast this spell, discard a card.\nDraw two cards and create two Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
       "job": "treasure",
-      "also": [],
+      "also": [
+        "mana"
+      ],
       "quiz": true,
       "role": "At instant speed: discard a card, draw two, make two Treasures.",
       "partners": [
@@ -384,7 +387,9 @@
       "type": "Legendary Creature — Human Pirate",
       "text": "Haste\nWhenever Captain Lannery Storm attacks, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")\nWhenever you sacrifice a Treasure, Captain Lannery Storm gets +1/+0 until end of turn.",
       "job": "treasure",
-      "also": [],
+      "also": [
+        "mana"
+      ],
       "quiz": true,
       "role": "A hasty attacker that makes a Treasure each time it attacks.",
       "partners": [
@@ -500,7 +505,9 @@
       "type": "Enchantment",
       "text": "Whenever a creature you control with flying enters, it gains haste until end of turn.\nWhenever a Dragon you control enters, it deals X damage to any target, where X is the number of Dragons you control.",
       "job": "burn",
-      "also": [],
+      "also": [
+        "answer"
+      ],
       "quiz": true,
       "role": "Your flyers gain haste, and each entering Dragon burns.",
       "partners": [
@@ -508,8 +515,8 @@
         "Draconic Visitor",
         "Lathliss, Dragon Queen"
       ],
-      "bad": "With no Dragons to follow it does nothing.",
-      "without": "Portal and Amulet Dragons have to wait a turn."
+      "bad": "It needs more flyers or Dragons to follow it.",
+      "without": "You lose the entry damage, and Portal and Amulet Dragons need another haste source."
     },
     {
       "name": "Dragon's Rage Channeler",
@@ -625,7 +632,7 @@
         "Summon: Bahamut",
         "Terror of the Peaks"
       ],
-      "bad": "The Reflection costs {1} each time, so it never loops for free, and it cannot tap the turn it appears.",
+      "bad": "The Reflection needs {1} each time, and without haste it cannot tap the turn it appears.",
       "without": "You lose a cheap card that does three jobs."
     },
     {
@@ -716,7 +723,8 @@
       "job": "dragon",
       "also": [
         "treasure",
-        "combo"
+        "combo",
+        "mana"
       ],
       "quiz": true,
       "role": "A hasty flyer whose Treasures are worth two mana each.",
@@ -758,7 +766,8 @@
       "text": "Flying, trample\nWhenever this creature deals combat damage to a player, gain control of all artifacts that player controls.\nAt the beginning of your upkeep, if you control twenty or more artifacts, you win the game.",
       "job": "combo",
       "also": [
-        "dragon"
+        "dragon",
+        "answer"
       ],
       "quiz": true,
       "role": "Takes all of a player's artifacts on a hit, and wins at twenty.",
@@ -849,8 +858,8 @@
         "Terror of the Peaks",
         "Helm of the Host"
       ],
-      "bad": "It cannot copy Smaug, Atsushi or Lathliss.",
-      "without": "The deck loses its one combo that needs no mana to repeat."
+      "bad": "It cannot copy the legendary Smaug, Atsushi or Lathliss, only a nonlegendary copy that Helm made.",
+      "without": "The Conscripts loop and the Helm line with Kiki-Jiki are both gone."
     },
     {
       "name": "Lathliss, Dragon Queen",
@@ -911,7 +920,7 @@
         "Helm of the Host"
       ],
       "bad": "Shroud stops your own copy abilities and equips from targeting that creature.",
-      "without": "Your key creature has no cover and waits to use its tap ability."
+      "without": "You lose reusable shroud and a free haste source."
     },
     {
       "name": "Manaform Hellkite",
@@ -925,7 +934,7 @@
         "treasure"
       ],
       "quiz": true,
-      "role": "Your noncreature spells also make a hasty Dragon that size.",
+      "role": "Your noncreature spells also make a hasty Dragon as big as the mana you spent.",
       "partners": [
         "Big Score",
         "Unexpected Windfall",
@@ -1064,7 +1073,8 @@
       "text": "{8}, {T}: Search your library for a permanent card, put it onto the battlefield, then shuffle.",
       "job": "tutor",
       "also": [
-        "mana"
+        "mana",
+        "cheat"
       ],
       "quiz": true,
       "role": "For {6} with Zirda, puts any permanent from your library onto the battlefield.",
@@ -1124,7 +1134,9 @@
       "type": "Legendary Creature — Monkey Pirate",
       "text": "Whenever Ragavan deals combat damage to a player, create a Treasure token and exile the top card of that player's library. Until end of turn, you may cast that card.\nDash {1}{R} (You may cast this spell for its dash cost. If you do, it gains haste, and it's returned from the battlefield to its owner's hand at the beginning of the next end step.)",
       "job": "treasure",
-      "also": [],
+      "also": [
+        "mana"
+      ],
       "quiz": true,
       "role": "A turn-one threat that makes Treasures and borrows cards.",
       "partners": [
@@ -1182,7 +1194,8 @@
       "text": "+2: Sarkhan deals 1 damage to each opponent and each creature your opponents control.\n−3: Sarkhan deals 4 damage to target player or planeswalker.\n−9: Search your library for any number of Dragon creature cards, put them onto the battlefield, then shuffle.",
       "job": "burn",
       "also": [
-        "answer"
+        "answer",
+        "tutor"
       ],
       "quiz": true,
       "role": "Pings every opponent and their creatures, and can search out all your Dragons.",
@@ -1222,7 +1235,8 @@
       "text": "Flying\nWhenever this creature or another Dragon you control enters, it deals X damage to any target, where X is the number of Dragons you control.\n{R}: This creature gets +1/+0 until end of turn.",
       "job": "burn",
       "also": [
-        "dragon"
+        "dragon",
+        "answer"
       ],
       "quiz": true,
       "role": "Every Dragon that enters deals damage equal to your Dragon count.",
@@ -1231,7 +1245,7 @@
         "The Fire Crystal",
         "Sneak Attack"
       ],
-      "bad": "With no other Dragons coming it is one point of damage.",
+      "bad": "If it is your only Dragon, it is one point of damage.",
       "without": "You lose a big damage source that needs no attack."
     },
     {
@@ -1263,7 +1277,9 @@
       "job": "dragon",
       "also": [
         "treasure",
-        "burn"
+        "burn",
+        "answer",
+        "mana"
       ],
       "quiz": true,
       "role": "A hasty flyer that makes Treasures, and burns for how many you have.",
@@ -1323,7 +1339,8 @@
       "job": "dragon",
       "also": [
         "answer",
-        "burn"
+        "burn",
+        "treasure"
       ],
       "quiz": true,
       "role": "Destroys a nonland permanent on entry, and again on each copy.",
@@ -1431,7 +1448,7 @@
         "The Fire Crystal"
       ],
       "bad": "It does nothing for creatures already out.",
-      "without": "Copies stop doing damage as they arrive."
+      "without": "Copies stop dealing damage by power. Dragons can still set off Scourge or Tempest."
     },
     {
       "name": "The Fire Crystal",
@@ -1506,7 +1523,7 @@
         "treasure"
       ],
       "quiz": true,
-      "role": "At each of your upkeeps, free cards off the top of every library.",
+      "role": "At your upkeep, play the top card of your library free, and any opponent's top card that costs less than yours.",
       "partners": [
         "Summon: Bahamut",
         "Thran Dynamo",
@@ -1523,7 +1540,9 @@
       "type": "Instant",
       "text": "As an additional cost to cast this spell, discard a card.\nDraw two cards and create two Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
       "job": "treasure",
-      "also": [],
+      "also": [
+        "mana"
+      ],
       "quiz": true,
       "role": "At instant speed: discard a card, draw two, make two Treasures.",
       "partners": [
@@ -1612,7 +1631,7 @@
         "Lathliss, Dragon Queen"
       ],
       "bad": "Late in the game a small dog does little.",
-      "without": "Mox Amber waits for Zirda."
+      "without": "One fewer early legend to turn on Mox Amber."
     },
     {
       "name": "Young Pyromancer",
@@ -1689,7 +1708,7 @@
         "Teferi's Protection",
         "Rugged Prairie"
       ],
-      "bad": "A hand of only Plains cannot cast your Dragons.",
+      "bad": "It makes no red, and most of your Dragons need red.",
       "without": "White answers are harder to hold up."
     }
   ],
@@ -1757,9 +1776,19 @@
       "Fellwar Stone",
       "Exotic Orchard"
     ],
-    "note": "Keep two to five lands, or one land with two cheap rocks. Red is the colour you need most. Play Zirda as soon as you can.",
+    "note": "Keep two to five lands, or one land with two rocks you can cast, which means Sol Ring and another. Red is the colour you need most. Mox Amber makes red once Zirda is out. Play Zirda as soon as you can.",
     "not_for_one": [
       "Coalition Relic"
+    ],
+    "check_mana": true,
+    "starts": [
+      {
+        "all": [
+          "Mox Amber",
+          "Plains",
+          "Sol Ring"
+        ]
+      }
     ]
   },
   "hands": [
@@ -2121,7 +2150,7 @@
         "ok": [
           "Goldspan Dragon"
         ],
-        "why": "The first Terror of the Peaks deals 5 damage as the copy enters, and the hasty copy can attack for 5 more. Goldspan is weaker: 4 damage and a Treasure.",
+        "why": "The first Terror of the Peaks deals 5 damage as the copy enters, and the hasty copy can attack for 5 more. Goldspan gives 4 and 4, plus a Treasure, so it is close.",
         "wrong": {
           "Smaug the Magnificent": "Smaug is legendary. Kiki-Jiki cannot target it.",
           "Atsushi, the Blazing Sky": "Atsushi is legendary. Kiki-Jiki cannot target it."
@@ -2208,9 +2237,9 @@
         "ok": [],
         "why": "Every Terror already out sees each new copy: 5 damage, then 10, then 15. Helm copies are not sacrificed.",
         "wrong": {
-          "Goldspan Dragon": "Terror deals 4 damage to each new Goldspan copy, and that number never grows.",
-          "Glorybringer": "Terror deals 4 damage to each new Glorybringer copy, and that number never grows.",
-          "Zirda, the Dawnwaker": "Terror deals 3 damage to each new Zirda copy, and that number never grows."
+          "Goldspan Dragon": "Each new Goldspan copy lets Terror deal 4 damage to a target you choose, and that number never grows.",
+          "Glorybringer": "Each new Glorybringer copy lets Terror deal 4 damage to a target you choose, and that number never grows.",
+          "Zirda, the Dawnwaker": "Each new Zirda copy lets Terror deal 3 damage to a target you choose, and that number never grows."
         },
         "open": false,
         "situation": "It is your main phase."
@@ -2324,15 +2353,17 @@
           "Lathliss, Dragon Queen",
           "Atsushi, the Blazing Sky"
         ],
-        "best": "Atsushi, the Blazing Sky",
-        "ok": [],
-        "why": "Atsushi attacks, is sacrificed at the end step, and dies. Take the three Treasures.",
+        "best": "Goldspan Dragon",
+        "ok": [
+          "Atsushi, the Blazing Sky"
+        ],
+        "why": "Goldspan attacks and makes a Treasure worth {R}{R}. Use it after combat to sneak in Lathliss, then Atsushi. Atsushi dies into three Treasures and Lathliss leaves a 5/5 Dragon. Atsushi alone also leaves three Treasures.",
         "wrong": {
-          "Goldspan Dragon": "You get one Treasure, and it makes only one mana once Goldspan is gone.",
           "Thundermaw Hellkite": "It hits hard but leaves you no mana.",
           "Lathliss, Dragon Queen": "Lathliss alone makes no mana."
         },
-        "open": false
+        "open": false,
+        "situation": "It is before combat on your turn, and Goldspan could attack safely."
       },
       {
         "id": "d12",

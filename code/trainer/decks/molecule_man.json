@@ -2,7 +2,7 @@
   "key": "molecule_man",
   "name": "Molecule Man",
   "commander": "Molecule Man",
-  "summary": "Draft: not fully reviewed yet. Ramp with colourless mana, put a titan on top of your library, and let Molecule Man cast it for {0} with its cast trigger.",
+  "summary": "Ramp with colourless mana, put a titan on top of your library, and let Molecule Man cast it for {0} with its cast trigger.",
   "jobs": [
     {
       "id": "land",
@@ -118,7 +118,7 @@
         "Endbringer"
       ],
       "bad": "A land drawn first gets nothing, and a card already in your hand never gets it.",
-      "without": "Your titans cost full price again."
+      "without": "You lose the free first draw each turn. Your ramp and the other free-cast cards still work."
     },
     {
       "name": "Metalworker",
@@ -384,8 +384,8 @@
         "Mithril Coat",
         "Swiftfoot Boots"
       ],
-      "bad": "Until Molecule Man has been removed, it is only a colourless land.",
-      "without": "Each removal makes Molecule Man cost {2} more."
+      "bad": "Until you have cast Molecule Man from the command zone, it is only a colourless land.",
+      "without": "Each cast from the command zone makes the next one cost {2} more."
     },
     {
       "name": "Conduit Pylons",
@@ -428,7 +428,7 @@
         "Ulamog, the Infinite Gyre",
         "Molecule Man"
       ],
-      "bad": "It finds only creatures of mana value 7 or more, and you still have to draw the card.",
+      "bad": "It finds only creatures of mana value 7 or more, and the card goes on top, not in hand.",
       "without": "You lose the tutor that stacks your next free cast."
     },
     {
@@ -443,7 +443,7 @@
         "titan"
       ],
       "quiz": true,
-      "role": "Each time you attack, casts a spell from your top six free.",
+      "role": "Each time you attack, casts a spell from your top six free, up to your biggest attacker's power in mana value.",
       "partners": [
         "Kozilek, Butcher of Truth",
         "Ulamog's Dreadsire",
@@ -571,7 +571,7 @@
         "Glaring Fleshraker",
         "Kozilek, Butcher of Truth"
       ],
-      "bad": "It needs {C}{C}{C} and does nothing until your next spell.",
+      "bad": "It needs {C}{C}{C}, and does nothing without another colourless spell or trigger.",
       "without": "Your titans give half as much."
     },
     {
@@ -634,7 +634,7 @@
         "Endbringer",
         "Kozilek's Command"
       ],
-      "bad": "The untap is wasted if your lands are already untapped.",
+      "bad": "Tap your lands for mana before its untap trigger resolves, or the untap is wasted.",
       "without": "You lose the titan that lets you keep acting."
     },
     {
@@ -650,13 +650,13 @@
         "answer"
       ],
       "quiz": true,
-      "role": "Untaps on each opponent's turn, so it can draw there, ping or tap down a creature.",
+      "role": "Untaps on each opponent's turn, so it can draw there, ping, or stop a creature attacking or blocking.",
       "partners": [
         "Molecule Man",
         "Scroll Rack",
         "Sensei's Divining Top"
       ],
-      "bad": "Its abilities that tap need it to have been out since your last turn began.",
+      "bad": "Without haste it must wait a turn before it can use its abilities.",
       "without": "You lose your best repeatable draw on opponents' turns."
     },
     {
@@ -770,7 +770,9 @@
       "type": "Creature — Eldrazi Drone",
       "text": "Whenever you cast a colorless spell, create a 0/1 colorless Eldrazi Spawn creature token with \"Sacrifice this token: Add {C}.\"\nWhenever another colorless creature you control enters, this creature deals 1 damage to each opponent.",
       "job": "fodder",
-      "also": [],
+      "also": [
+        "mana"
+      ],
       "quiz": true,
       "role": "Colourless spells make Spawn, and each other colourless creature entering deals 1 damage to each opponent.",
       "partners": [
@@ -956,7 +958,8 @@
       "job": "answer",
       "also": [
         "fodder",
-        "draw"
+        "draw",
+        "mana"
       ],
       "quiz": true,
       "role": "An instant with a choice of Spawn, card draw, creature exile or graveyard exile.",
@@ -1085,7 +1088,7 @@
         "Echoes of Eternity"
       ],
       "bad": "It only destroys, so indestructible permanents survive.",
-      "without": "You lose your cheapest creature that removes a permanent."
+      "without": "You lose the creature you can tutor for to destroy any nonland permanent."
     },
     {
       "name": "Mind Stone",
@@ -1187,7 +1190,7 @@
         "Glaring Fleshraker"
       ],
       "bad": "You pay the normal cost, and it cannot play lands.",
-      "without": "You lose the Top loops and a way to remove a bad top card."
+      "without": "The Top loops then need Echoes of Eternity, and you lose a way to remove a bad top card."
     },
     {
       "name": "Oblivion Sower",
@@ -1308,7 +1311,7 @@
         "Kozilek, the Great Distortion"
       ],
       "bad": "With a small hand it is only a colourless land.",
-      "without": "You discard after big draws."
+      "without": "One fewer way to keep a big hand past your end step."
     },
     {
       "name": "Sanctum of Ugin",
@@ -1350,7 +1353,7 @@
         "Endbringer"
       ],
       "bad": "It does nothing with no card worth moving and no card worth digging for.",
-      "without": "A tutored titan stays stuck at full price."
+      "without": "Only a loot with Library of Leng can put a stuck titan back on top."
     },
     {
       "name": "Sensei's Divining Top",
@@ -1423,7 +1426,8 @@
       "job": "tutor",
       "also": [
         "fodder",
-        "titan"
+        "titan",
+        "mana"
       ],
       "quiz": true,
       "role": "Each of your end steps, returns an Eldrazi creature card and makes two Scions.",
@@ -1476,7 +1480,7 @@
         "Meteor Golem"
       ],
       "bad": "Early on it sets your own land count back too.",
-      "without": "No answer to a problem basic land."
+      "without": "Only the Ulamog cast triggers can still answer a basic land."
     },
     {
       "name": "Surveillance Room",
@@ -1598,7 +1602,7 @@
         "Kozilek, Butcher of Truth",
         "Molecule Man"
       ],
-      "bad": "It is plain ramp late in the game.",
+      "bad": "It makes only one mana, and the hand size matters only after a big draw.",
       "without": "One fewer cheap rock."
     },
     {
@@ -1712,7 +1716,9 @@
       "type": "Creature — Eldrazi",
       "text": "Vigilance\nWard—Sacrifice a permanent with mana value 1 or greater.\n{T}: Create a 10/10 colorless Eldrazi creature token.",
       "job": "titan",
-      "also": [],
+      "also": [
+        "fodder"
+      ],
       "quiz": true,
       "role": "Makes a new 10/10 every turn.",
       "partners": [
@@ -2087,7 +2093,9 @@
       "Ur-Golem's Eye",
       "Hedron Archive",
       "Ancient Tomb",
-      "Wayfarer's Bauble"
+      "Wayfarer's Bauble",
+      "Ugin's Labyrinth",
+      "Eldrazi Temple"
     ],
     "blue_label": "Ramp card",
     "rock": [
@@ -2184,13 +2192,29 @@
       "Mox Opal",
       "Everflowing Chalice",
       "Wayfarer's Bauble",
-      "Metalworker"
+      "Metalworker",
+      "Ugin's Labyrinth",
+      "Eldrazi Temple"
     ],
     "not_for_one": [
       "Mox Opal",
       "Everflowing Chalice"
     ],
-    "note": "Keep two to five lands with early mana, or all three Urza lands. Keep one land only with two cheap rocks that work on their own. Dark Depths and Eye of Ugin make no mana."
+    "note": "Keep two to five lands with early mana, or all three Urza lands, even when every spell is expensive. Keep one land only with two rocks you can cast from it. Dark Depths and Eye of Ugin make no mana and are not counted. Ugin's Labyrinth needs a big colourless card to hide.",
+    "check_mana": true,
+    "dead_lands": [
+      "Dark Depths",
+      "Eye of Ugin"
+    ],
+    "starts": [
+      {
+        "all": [
+          "Urza's Mine",
+          "Urza's Power Plant",
+          "Urza's Tower"
+        ]
+      }
+    ]
   },
   "hands": [
     {

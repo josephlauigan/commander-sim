@@ -515,6 +515,44 @@ test('the retired Jin deck: the hopeless hands from review are no longer keeps',
   for (const hand of hands) assert.notEqual(Core.judgeHand(d, hand).verdict, 'keep', hand.join(', '));
 });
 
+// Hands from the deck reviews that the rule of thumb used to get wrong.
+// [deck, verdict it must give, or "!verdict" it must not give, the seven cards]
+const REVIEWED = [
+  ['mikaeus', '!keep', 'Jet Medallion', 'Plague Belcher', 'Sanguine Bond', 'Diabolic Tutor', 'The Soul Stone', 'Blood Artist', 'Swamp'],
+  ['mikaeus', '!keep', 'Ancient Tomb', 'Phyrexian Tower', 'Chrome Mox', 'Sol Ring', 'Skullclamp', 'Nim Deathmantle', "Ashnod's Altar"],
+  ['mikaeus', '!ship', 'Sheoldred, the Apocalypse', 'Dark Ritual', 'Hypnotic Specter', 'Swamp', 'Mana Vault', 'Necropotence', 'Enduring Tenacity'],
+  ['arzakon', '!keep', 'Plains', 'Mox Diamond', 'Arcane Signet', 'Tinker', 'Doomsday', 'Near-Death Experience', 'Pact of Negation'],
+  ['arzakon', '!ship', 'Island', 'Plains', 'Hallowed Fountain', 'Mana Crypt', 'Tinker', 'Pact of Negation', 'Force of Will'],
+  ['arzakon', '!keep', 'Swamp', 'Plains', 'Sol Ring', 'Diabolic Intent', 'Silence', 'Pact of Negation', 'Near-Death Experience'],
+  ['tymna_esior', '!keep', 'Talisman of Hierarchy', 'City of Shadows', 'Replenish', 'The Queen of Dale', 'Gifts Ungiven', 'The Eldest Reborn', "Hall of Heliod's Generosity"],
+  ['tymna_esior', 'ship', 'City of Shadows', 'Sol Ring', 'Arcane Signet', 'Talisman of Hierarchy', 'Entomb', 'Replenish', 'Test of Endurance'],
+  ['tymna_esior', '!ship', 'Chrome Mox', 'Island', 'Swamp', 'Rhystic Study', "Hall of Heliod's Generosity", 'Cyclonic Rift', 'Elspeth Conquers Death'],
+  ['noctis', 'ship', 'Solemn Simulacrum', 'Imotekh the Stormlord', 'Arcane Denial', 'Deadly Dispute', 'Swamp', 'Dimir Signet', 'Talisman of Progress'],
+  ['noctis', '!ship', 'Exosuit Savior', 'Plains', 'Spire of Industry', 'Sol Ring', 'Island', 'Pactdoll Terror', 'Emet-Selch of the Third Seat'],
+  ['lurrus', '!keep', 'Liliana the Repentant', 'Lotho, Corrupt Shirriff', 'Swamp', "Chainer's Edict", 'Animate Dead', 'Arcane Signet', 'Cabal Coffers'],
+  ['lurrus', '!keep', 'Massacre Wurm', 'Final Parting', 'The Masamune', 'Plaguecrafter', 'Sol Ring', 'Ash Barrens', 'Feed the Swarm'],
+  ['lurrus', '!ship', 'Reanimate', 'Entomb', 'Toxic Deluge', 'Sign in Blood', 'Swamp', 'Diabolic Intent', 'Priest of Forgotten Gods'],
+  ['captain_sisay', 'ship', 'Elven Chorus', 'Heroic Intervention', 'Llanowar Elves', 'Delighted Halfling', 'Eldritch Evolution', 'Plains', 'Talisman of Unity'],
+  ['captain_sisay', '!ship', 'Emiel the Blessed', "Akroma's Will", 'Awakening Zone', 'Forest', 'Witch Enchanter // Witch-Blessed Meadow', 'Sol Ring', 'Eyeless Watcher'],
+  ['captain_sisay', '!keep', 'Llanowar Elves', 'Path to Exile', 'Heroic Intervention', 'Darksteel Mutation', "Conjurer's Closet", 'Forest', "Karn's Bastion"],
+  ['molecule_man', 'ship', 'Ugin, the Spirit Dragon', 'Endbringer', "Ulamog's Crusher", 'It That Heralds the End', 'Thought Vessel', 'Dark Depths', 'Grim Monolith'],
+  ['molecule_man', 'ship', 'Wastes', 'Mind Stone', 'Thought Vessel', 'Scroll Rack', 'Ulamog, the Infinite Gyre', 'Kozilek, Butcher of Truth', 'Desolation Twin'],
+  ['molecule_man', 'ship', 'Wastes', 'Everflowing Chalice', 'Mind Stone', 'Thought Vessel', 'Scroll Rack', 'Conduit of Ruin', 'Desolation Twin'],
+  ['molecule_man', '!ship', "Ugin's Labyrinth", 'Wastes', 'Eldrazi Temple', 'It That Heralds the End', "Urza's Incubator", 'Desolation Twin', "Ulamog's Crusher"],
+  ['molecule_man', '!ship', "Urza's Mine", "Urza's Power Plant", "Urza's Tower", 'Ulamog, the Infinite Gyre', 'Kozilek, Butcher of Truth', 'Desolation Twin', 'All Is Dust'],
+  ['zirda', 'ship', 'Mountain', 'Arcane Signet', 'Mind Stone', 'Sneak Attack', "Teeka's Dragon", 'Terror of the Peaks', 'Helm of the Host'],
+  ['zirda', '!ship', 'Plains', 'Plains', 'Sol Ring', 'Mox Amber', 'Quicksilver Amulet', 'Goldspan Dragon', 'Terror of the Peaks'],
+];
+for (const [key, want, ...hand] of REVIEWED) {
+  test(key + ': reviewed hand, ' + want + ': ' + hand.join(', '), () => {
+    const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'decks', key + '.json'), 'utf8'));
+    for (const name of hand) assert.ok(d.cards.some((c) => c.name === name), name + ' is not in the deck');
+    const { verdict } = Core.judgeHand(d, hand);
+    if (want[0] === '!') assert.notEqual(verdict, want.slice(1));
+    else assert.equal(verdict, want);
+  });
+}
+
 // The shipped decks: every item can be asked and answered, and no rule of thumb
 // contradicts a written hand.
 const shipped = path.join(__dirname, '..', 'decks');

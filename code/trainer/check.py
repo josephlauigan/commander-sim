@@ -33,7 +33,10 @@ CARD = {"name": STR, "qty": NUM, "cost": STR, "mv": NUM, "type": STR, "text": ST
         "also": NAMES, "quiz": BOOL, "role": STR, "partners": NAMES, "bad": STR, "without": STR}
 CHECKLIST = {"blue": NAMES, "blue_label": STR, "rock": NAMES, "tutor": NAMES, "engine": NAMES,
              "combo": NAMES, "pairs": LIST, "note": STR}
-CHECKLIST_OPTIONAL = {"lands": DICT, "no_blue_ok": LIST, "weak_blue": NAMES, "not_for_one": NAMES}
+CHECKLIST_OPTIONAL = {"lands": DICT, "no_blue_ok": LIST, "weak_blue": NAMES, "not_for_one": NAMES,
+                      "dead_lands": NAMES, "also_lands": NAMES, "check_mana": BOOL, "second": DICT, "starts": LIST}
+SECOND = {"label": STR, "names": NAMES}
+START = {"all": NAMES}
 LANDS = {"min": NUM, "rocks_for_one": NUM, "max": NUM}
 PAIR = {"piece": STR, "tutor": STR}
 HAND = {"id": STR, "cards": NAMES, "call": STR, "plan": STR, "why": STR, "open": BOOL}
@@ -117,6 +120,10 @@ def structure(deck, problems):
         usable += [shape(p, PAIR, f"checklist.pairs[{i}]", problems) for i, p in enumerate(checklist["pairs"])]
         if "lands" in checklist:
             usable.append(shape(checklist["lands"], LANDS, "checklist.lands", problems))
+        if "second" in checklist:
+            usable.append(shape(checklist["second"], SECOND, "checklist.second", problems))
+        for i, start in enumerate(checklist.get("starts", [])):
+            usable.append(shape(start, START, f"checklist.starts[{i}]", problems, {"any": NAMES}))
         for i, group in enumerate(checklist.get("no_blue_ok", [])):
             if not is_kind(group, NAMES) or not group:
                 problems.append(f"checklist.no_blue_ok[{i}]: must be a list of card names, not empty")
@@ -193,7 +200,8 @@ def contents(deck, problems):
         problems.append(f"commander \"{deck['commander']}\" is not in cards")
 
     checklist = deck["checklist"]
-    for key in ("blue", "rock", "tutor", "engine", "combo", "weak_blue", "not_for_one"):
+    for key in ("blue", "rock", "tutor", "engine", "combo", "weak_blue", "not_for_one", "dead_lands",
+                "also_lands"):
         for name in checklist.get(key, []):
             known(name, f"checklist.{key}")
     for pair in checklist["pairs"]:
@@ -202,6 +210,13 @@ def contents(deck, problems):
     for group in checklist.get("no_blue_ok", []):
         for name in group:
             known(name, "checklist.no_blue_ok")
+    for name in checklist.get("second", {}).get("names", []):
+        known(name, "checklist.second")
+    for start in checklist.get("starts", []):
+        if not start["all"]:
+            problems.append("checklist.starts: \"all\" must not be empty")
+        for name in start["all"] + start.get("any", []):
+            known(name, "checklist.starts")
     limits = checklist.get("lands")
     if limits and not 0 <= limits["min"] <= limits["max"] <= HAND_SIZE:
         problems.append(f"checklist.lands: needs 0 <= min <= max <= {HAND_SIZE}")
