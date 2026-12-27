@@ -97,7 +97,6 @@ fn damage_paths_apply_opposing_multipliers_once() {
 }
 
 #[test]
-#[ignore = "advs8: removal damage to an own creature is not multiplied, open"]
 fn self_damage_uses_the_same_fiery_multiplier_in_every_path() {
     let mut got = vec![];
     for path in ["aimed", "removal", "direct", "batch", "strike"] {
@@ -126,7 +125,6 @@ fn self_damage_uses_the_same_fiery_multiplier_in_every_path() {
 }
 
 #[test]
-#[ignore = "advs8: Trance Kuja's doubling is missing from the damage helpers, open"]
 fn source_damage_helpers_apply_trance_kuja_to_a_wizard() {
     let mut g = game();
     let k = perm(&mut g, P, "Kuja, Genome Sorcerer // Trance Kuja, Fate Defied");
@@ -149,7 +147,6 @@ fn surviving_wither_with_doubling_season_rechecks_zero_toughness() {
 }
 
 #[test]
-#[ignore = "advs8: wither counters are put by the creature's controller, not the source's, open"]
 fn wither_replacement_reads_the_damage_sources_controller() {
     let mut g = game();
     perm(&mut g, P, "Vorinclex, Monstrous Raider");
@@ -161,7 +158,6 @@ fn wither_replacement_reads_the_damage_sources_controller() {
 }
 
 #[test]
-#[ignore = "advs8: lethal wither damage destroys though no counter is put, open"]
 fn wither_does_not_destroy_a_creature_when_melira_stops_its_counters() {
     let mut g = game();
     perm(&mut g, Q, "Melira, Sylvok Outcast");
@@ -199,7 +195,6 @@ fn shrink_repeats_state_actions_after_an_anthem_dies() {
 }
 
 #[test]
-#[ignore = "advs8: a phased-out creature with no toughness dies, open"]
 fn a_phased_creature_is_not_killed_by_the_zero_toughness_batch() {
     let mut g = game();
     let m = body(&mut g, Q, 0);
@@ -241,7 +236,6 @@ fn dragonfire_on_indestructible_exiles_only_when_it_later_dies() {
 }
 
 #[test]
-#[ignore = "advs8: a person's damage to a planeswalker is not multiplied, open"]
 fn human_planeswalker_damage_uses_multipliers_and_lifelink() {
     let mut g = game();
     let s = body(&mut g, P, 2);
@@ -282,7 +276,6 @@ fn shock_keeps_an_instant_up_on_either_players_turn() {
 }
 
 #[test]
-#[ignore = "advs8: a shock land is paid for a second spell a one-spell lock forbids, open"]
 fn shock_does_not_buy_two_spells_under_rule_of_law() {
     let mut g = game();
     g.player_mut(P).turns = 6;
@@ -295,7 +288,6 @@ fn shock_does_not_buy_two_spells_under_rule_of_law() {
 }
 
 #[test]
-#[ignore = "advs8: Chrome Mox imprints the card the shock land is paid for, open"]
 fn shock_does_not_count_a_card_needed_to_imprint_chrome_mox() {
     let mut g = game();
     g.player_mut(P).turns = 6;
@@ -314,7 +306,6 @@ fn shock_counts_a_usable_spirit_guide() {
 }
 
 #[test]
-#[ignore = "advs8: a shock land is not paid for a spell that a Mox Amber or Mox Opal in hand helps cast, open"]
 fn shock_counts_usable_mox_amber_and_mox_opal_in_hand() {
     let mut wrong = vec![];
     for name in ["Mox Amber", "Mox Opal"] {
@@ -344,7 +335,6 @@ fn shock_counts_usable_mox_amber_and_mox_opal_in_hand() {
 }
 
 #[test]
-#[ignore = "advs8: a shock land is paid for mana from a Lotus Petal that is shut off, open"]
 fn shock_does_not_count_a_disabled_lotus_petal() {
     let mut g = game();
     g.player_mut(P).turns = 6;
@@ -356,7 +346,6 @@ fn shock_does_not_count_a_disabled_lotus_petal() {
 }
 
 #[test]
-#[ignore = "advs8: a shock land is not paid for a convoke spell, open"]
 fn shock_counts_the_creatures_that_can_convoke_a_spell() {
     let mut g = game();
     g.player_mut(P).ident = sim_core::cards::Colors::from_letters("WUBRG");
@@ -391,7 +380,6 @@ fn once_for_follows_the_object_across_control_and_turns() {
 }
 
 #[test]
-#[ignore = "advs8: would_die ignores Phyrexian Unlife, open"]
 fn unlife_is_not_a_life_total_kill() {
     let mut g = game();
     perm(&mut g, Q, "Phyrexian Unlife");
@@ -400,7 +388,6 @@ fn unlife_is_not_a_life_total_kill() {
 }
 
 #[test]
-#[ignore = "advs8: once each turn is not renewed in a consecutive extra turn, open"]
 fn once_for_refreshes_on_a_consecutive_extra_turn() {
     let mut g = game();
     yes(&mut g, P);
@@ -417,7 +404,6 @@ fn once_for_refreshes_on_a_consecutive_extra_turn() {
 }
 
 #[test]
-#[ignore = "advs8: lands put in at once count each other as they enter, open"]
 fn land_replacements_see_the_battlefield_before_simultaneous_entries() {
     let mut g = game();
     lands(&mut g, P, "Island", 2, false);
@@ -428,7 +414,6 @@ fn land_replacements_see_the_battlefield_before_simultaneous_entries() {
 }
 
 #[test]
-#[ignore = "advs8: the AI pays 2 life for a shock land that Spelunking untaps, open"]
 fn spelunking_does_not_charge_for_an_already_untapped_shock() {
     let mut g = game();
     perm(&mut g, P, "Spelunking");
@@ -452,7 +437,6 @@ fn an_effect_that_puts_two_lands_in_has_two_landfalls_and_plays_none() {
 
 /// CR 400.3: a land put in from an opponent's cards goes to its owner's zone when it leaves
 #[test]
-#[ignore = "advs8: a land from an opponent's cards goes to its controller's zone, open"]
 fn a_land_put_in_from_an_opponents_cards_goes_back_to_them() {
     let mut g = game();
     let c = card(&g, "Forest");
@@ -478,7 +462,6 @@ fn priest_keeps_out_each_creature_land_without_eating_the_next_landfall() {
 }
 
 #[test]
-#[ignore = "advs8: a targeted hit that is prevented pays no ward, open"]
 fn a_prevented_damage_spell_still_triggers_ward() {
     let mut g = game();
     lands(&mut g, P, "Island", 2, false);
@@ -502,7 +485,6 @@ fn one_targeted_hit_pays_ward_once_on_both_damage_paths() {
 
 /// CR 701.34a: any permanent with a counter, a land with a +1/+1 counter included
 #[test]
-#[ignore = "advs8: proliferate passes over lands, open"]
 fn a_land_with_a_counter_is_proliferated() {
     let mut g = game();
     let l = lands(&mut g, P, "Forest", 1, false)[0];
@@ -556,7 +538,6 @@ fn a_multi_card_mindcensor_search_never_reaches_a_fifth_card() {
 }
 
 #[test]
-#[ignore = "advs8: at_once deals its damage one hit after another, open"]
 fn divided_damage_uses_gisela_until_all_damage_has_been_dealt() {
     let mut g = game();
     let angel = perm(&mut g, Q, "Gisela, Blade of Goldnight");
@@ -595,7 +576,6 @@ fn a_single_damage_batch_keeps_gisela_for_every_hit() {
 }
 
 #[test]
-#[ignore = "advs8: the two halves of a fight are dealt one after another, open"]
 fn a_fight_deals_both_halves_before_gisela_dies() {
     let mut g = game();
     let angel = perm(&mut g, P, "Gisela, Blade of Goldnight");
@@ -607,7 +587,6 @@ fn a_fight_deals_both_halves_before_gisela_dies() {
 }
 
 #[test]
-#[ignore = "advs8: a shock land is paid for a graveyard spell that may not be cast, open"]
 fn shock_does_not_count_a_graveyard_spell_forbidden_by_drannith() {
     let mut g = game();
     g.player_mut(P).turns = 6;
@@ -621,7 +600,6 @@ fn shock_does_not_count_a_graveyard_spell_forbidden_by_drannith() {
 }
 
 #[test]
-#[ignore = "advs8: a locked life total stops the poison of Phyrexian Unlife, open"]
 fn life_lock_does_not_prevent_unlifes_poison_damage() {
     let mut g = game();
     perm(&mut g, Q, "Phyrexian Unlife");
@@ -634,7 +612,6 @@ fn life_lock_does_not_prevent_unlifes_poison_damage() {
 }
 
 #[test]
-#[ignore = "advs8: Boseiju gives no land search, open"]
 fn boseiju_channel_gives_the_controller_its_land_search() {
     let mut g = game();
     lands(&mut g, P, "Forest", 3, false);
@@ -867,7 +844,6 @@ fn bribery_is_not_a_search_of_ones_own_library() {
 
 /// Gisela prevents half of 1 damage, rounded up: all of it. No damage is dealt, so deathtouch destroys nothing (CR 120.8)
 #[test]
-#[ignore = "advs8: 0 damage from a deathtouch source destroys in removal_damage, open"]
 fn giselas_prevented_point_from_a_deathtouch_source_kills_nothing() {
     let mut dead = vec![];
     for path in ["aimed", "removal", "batch", "strike"] {
@@ -891,7 +867,6 @@ fn giselas_prevented_point_from_a_deathtouch_source_kills_nothing() {
 
 /// Feed the Swarm needs an opponent's creature or enchantment
 #[test]
-#[ignore = "advs8: a shock land is paid for a sorcery with no legal target, open"]
 fn shock_does_not_pay_for_a_sorcery_without_a_legal_target() {
     let mut g = game();
     g.player_mut(P).turns = 6;
@@ -904,7 +879,6 @@ fn shock_does_not_pay_for_a_sorcery_without_a_legal_target() {
 
 /// three Islands and the Breeding Pool are Thrasios's {4}
 #[test]
-#[ignore = "advs8: a shock land is not paid for an activated ability, open"]
 fn shock_counts_an_activated_ability() {
     let mut g = game();
     perm(&mut g, P, "Thrasios, Triton Hero");
@@ -919,7 +893,6 @@ fn shock_counts_an_activated_ability() {
 
 /// Boros Charm's 4 damage is 2 to a player with Gisela
 #[test]
-#[ignore = "advs8: would_die reads the damage before Gisela changes it, open"]
 fn a_lethal_burn_counts_giselas_halving() {
     let offered = |gisela: bool| {
         let mut g = game();
@@ -937,7 +910,6 @@ fn a_lethal_burn_counts_giselas_halving() {
 
 /// "Search target opponent's library for a card and exile it face down"
 #[test]
-#[ignore = "advs8: Praetor's Grasp draws a card and searches nothing, open"]
 fn praetors_grasp_searches_the_opponents_library() {
     let mut g = game();
     let c = card(&g, "Sol Ring");
@@ -949,12 +921,12 @@ fn praetors_grasp_searches_the_opponents_library() {
 
 /// "Its controller may search their library for a basic land card, put it onto the battlefield"
 #[test]
-#[ignore = "advs8: Assassin's Trophy gives no land search, open"]
 fn assassins_trophy_gives_the_controller_its_land_search() {
     let mut g = game();
     let study = perm(&mut g, Q, "Rhystic Study");
+    // two: the Study's own trigger draws one as the Trophy is cast, before the Trophy resolves
     let forest = card(&g, "Forest");
-    g.player_mut(Q).library = vec![forest];
+    g.player_mut(Q).library = vec![forest, forest];
     resolve(&mut g, P, "Assassin's Trophy", Ctx { target: Some(study), ..Default::default() });
     assert!(!g.perm(study).on_bf, "control: the Study is destroyed");
     assert_eq!(g.player(Q).lands.len(), 1, "{:?}", g.log);
@@ -962,7 +934,6 @@ fn assassins_trophy_gives_the_controller_its_land_search() {
 
 /// basic landcycling {1}, for a hand without a coloured land
 #[test]
-#[ignore = "advs8: Ash Barrens has no basic landcycling, open"]
 fn ash_barrens_can_be_landcycled() {
     let mut g = game();
     lands(&mut g, P, "Wastes", 1, false);
@@ -975,7 +946,6 @@ fn ash_barrens_can_be_landcycled() {
 
 /// "Whenever you cast a colorless spell with mana value 7 or greater, you may sacrifice this land. If you do, search"
 #[test]
-#[ignore = "advs8: Sanctum of Ugin has no search, open"]
 fn sanctum_of_ugin_searches_when_a_big_colourless_spell_is_cast() {
     let mut g = game();
     let l = lands(&mut g, P, "Sanctum of Ugin", 1, false)[0];
@@ -991,7 +961,6 @@ fn sanctum_of_ugin_searches_when_a_big_colourless_spell_is_cast() {
 
 /// "When this land enters, sacrifice it. When you do, search your library for a basic ..., then shuffle and you gain 1 life"
 #[test]
-#[ignore = "advs8: Brokers Hideout and Riveteers Overlook stay in play, open"]
 fn the_hideout_lands_are_sacrificed_for_a_basic() {
     let mut stayed = vec![];
     for name in ["Brokers Hideout", "Riveteers Overlook"] {
@@ -1009,7 +978,6 @@ fn the_hideout_lands_are_sacrificed_for_a_basic() {
 
 /// The Restoration of Eiganjo, chapter I: a search for a basic Plains, which Opposition Agent takes
 #[test]
-#[ignore = "advs8: chapter I of The Restoration of Eiganjo does nothing, open"]
 fn restoration_of_eiganjo_searches_for_a_plains() {
     for agent in [false, true] {
         let mut g = game();
@@ -1086,7 +1054,6 @@ fn unswept_target_cards_skip_protected_players() {
 
 /// turn two, an Island out: the Island casts the rock, the rock and the shock land's blue cast the three-drop
 #[test]
-#[ignore = "advs8: a shock land is not paid for a spell that needs the mana of a rock cast first, open"]
 fn shock_counts_the_mana_of_a_rock_cast_first() {
     let mut lost = vec![];
     for rock in ["Sol Ring", "Mana Vault"] {
