@@ -963,3 +963,44 @@ fn a_persons_pool_leaves_the_restricted_mana_the_plan_meant_to_leave() {
     let pool = &g.player(P).pool;
     assert_eq!((pool.m, pool.held.iter().map(|h| h.1).sum::<u32>()), ([0; 7], 1), "{:?}", pool.held);
 }
+
+/// Twilight Mire's {B}{B} under Nyxbloom Ancient is six {B}: one of them activates the Azorius Signet, and the Forest's
+/// {G} that would have is left for the {1} (payments as good but for which source paid which activation)
+#[test]
+fn an_activation_is_paid_by_the_source_that_leaves_the_most() {
+    says("Azorius Signet", "{1}, {T}: Add {W}{U}");
+    says("Twilight Mire", "{B/G}, {T}");
+    let board = |g: &mut Game| {
+        perm(g, P, "Nyxbloom Ancient");
+        lands(g, P, "Forest", 1, false);
+        lands(g, P, "Ancient Tomb", 1, false);
+        perm(g, P, "Azorius Signet");
+        lands(g, P, "Twilight Mire", 1, false);
+    };
+    for by_hand in [false, true] {
+        let mut left = floats_after(&board, by_hand, 1, "UUBB");
+        left.sort_unstable();
+        assert_eq!(left, [0, 0, 1, 2, 2, 3], "by hand {by_hand}");
+    }
+}
+
+/// {2}{R} off Sol Ring and a Mountain with Wild Growth leaves the Ring's {C}, not the Growth's {G}: the Mana Cylix turns
+/// either into any colour, and only the {C} can stay {C}
+#[test]
+fn an_auras_mana_pays_the_generic_where_that_leaves_more() {
+    says("Wild Growth", "adds an additional {G}");
+    says("Mana Cylix", "{1}, {T}: Add one mana of any color");
+    let board = |g: &mut Game| {
+        perm(g, P, "Mana Cylix");
+        let land = lands(g, P, "Mountain", 1, false)[0];
+        let growth = perm(g, P, "Wild Growth");
+        g.perm_mut(growth).attached = Some(land);
+        if !g.auras.contains(&growth) {
+            g.auras.push(growth);
+        }
+        perm(g, P, "Sol Ring");
+    };
+    for by_hand in [false, true] {
+        assert_eq!(floats_after(&board, by_hand, 2, "R"), [0, 0, 0, 0, 0, 1], "by hand {by_hand}");
+    }
+}

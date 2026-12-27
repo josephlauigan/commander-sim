@@ -2924,8 +2924,13 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
     }
 }
 
+/// the most payments as good as the best, their activations paid otherwise, that `float_best` moves on from
+const FLOAT_ASIDE: usize = 12;
+
 /// The same taps paying the same cost, the mana shared out among them so that what floats is worth the most
-/// (`left_after`): a generic mana or a pip moves from one tapped source to another, at no more price
+/// (`left_after`): a generic mana or a pip moves from one tapped source to another, at no more price. An activation's
+/// cost may also move where that gains nothing by itself (a Signet paid by a filter land's {B} instead of the Forest's
+/// {G} leaves the Forest a generic mana to take)
 fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> (Plan, u64) {
     let letters = |col: &str| col.chars().filter(|&c| c != OWN_FILTER).count() as u32;
     let tapped = |plan: &Plan, i: usize| plan.used[i] > 0 || plan.col[i].contains(OWN_FILTER);
@@ -2952,32 +2957,49 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
         Some(one(i)? + one(j)?)
     };
     let movable = |i: usize| !matches!(u[i].src, Source::Pool(_)) && u[i].shape != Shape::Convoke;
+    // the plan to move from, the best or one as good with its activations paid otherwise: those still to be tried, and
+    // all seen
+    let mut from = plan.clone();
+    let (mut aside, mut seen): (Vec<Plan>, Vec<(Vec<u32>, Vec<String>)>) = (vec![], vec![]);
     'better: loop {
-        for i in (0..u.len()).filter(|&i| tapped(&plan, i) && movable(i)) {
-            for j in (0..u.len()).filter(|&j| j != i && (tapped(&plan, j) || one_tap(i, j)) && movable(j)) {
-                let was = price(&plan.used, &plan.col, i, j);
+        for i in (0..u.len()).filter(|&i| tapped(&from, i) && movable(i)) {
+            // (j: a source that pays already, or one tapped as it is with nothing to pay: a Wild Growth's mana)
+            let in_tap = |j: usize| tapped(&from, j) || (0..u.len()).any(|k| tapped(&from, k) && one_tap(k, j));
+            for j in (0..u.len()).filter(|&j| j != i && in_tap(j) && movable(j)) {
+                let was = price(&from.used, &from.col, i, j);
                 let Some(was) = was else { continue };
-                let spare_j = plan.used[j] > letters(&plan.col[j]);
-                let pips = plan.col[i].chars().enumerate().filter(|x| x.1 != OWN_FILTER);
+                let spare_j = from.used[j] > letters(&from.col[j]);
+                let pips = from.col[i].chars().enumerate().filter(|x| x.1 != OWN_FILTER);
                 // (a generic mana over to j; a pip over to j with its mana; a pip for one of j's generic; and every pip
                 // of i over at once, with as many of its mana as may be: where one alone leaves i tapped for the same
                 // colour. An activation's cost stays)
                 let owed = |c: char| c != OWN_FILTER && !activation_pip(c);
-                let n_owed = plan.col[i].chars().filter(|&c| owed(c)).count() as u32;
+                let n_owed = from.col[i].chars().filter(|&c| owed(c)).count() as u32;
                 let all = (0..=n_owed).map(|m| (None, m, true)).filter(|_| n_owed > 1);
-                let generic = plan.used[i].saturating_sub(letters(&plan.col[i]));
+                let generic = from.used[i].saturating_sub(letters(&from.col[i]));
                 let moves = (1..=generic)
                     .map(|m| (None, m, false))
                     .chain(pips.flat_map(|(at, _)| [(Some(at), 1, false), (Some(at), 0, false)]))
-                    .chain(all);
-                for (pip, mana, every) in moves {
-                    if mana == 0 && !every && !spare_j {
+                    .chain(all)
+                    .map(|(pip, mana, every)| (pip, mana, every, None));
+                // (and two sources exchange what they pay, one of the two an activation's cost: two Signets that each
+                // pay the other's, where neither cost can move alone)
+                let exchanged = |a: char, b: char| a != b && (activation_pip(a) || activation_pip(b));
+                let mine = from.col[i].chars().enumerate().filter(|x| i < j && x.1 != OWN_FILTER);
+                let swaps = mine.flat_map(|(at, a)| {
+                    let theirs = from.col[j].chars().enumerate().filter(move |x| x.1 != OWN_FILTER);
+                    let theirs = theirs.filter(move |x| exchanged(a, x.1));
+                    theirs.map(move |(back, _)| (Some(at), 0, false, Some(back)))
+                });
+                for (pip, mana, every, back) in moves.chain(swaps) {
+                    if mana == 0 && !every && !spare_j && back.is_none() {
                         continue;
                     }
-                    let (mut used, mut col) = (plan.used.clone(), plan.col.clone());
+                    let (mut used, mut col) = (from.used.clone(), from.col.clone());
+                    let mut of_an_activation = false;
                     if mana > 0 {
                         // (a source left with nothing to pay would be untapped: that is another choice of taps)
-                        let held = || (0..u.len()).any(|k| k != i && plan.used[k] > 0 && one_tap(i, k));
+                        let held = || (0..u.len()).any(|k| k != i && from.used[k] > 0 && one_tap(i, k));
                         if used[i] < mana || used[i] == mana && !one_tap(i, j) && !held() {
                             continue;
                         }
@@ -2985,6 +3007,12 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
                     }
                     if let Some(at) = pip {
                         let c = col[i].remove(at);
+                        of_an_activation = activation_pip(c);
+                        if let Some(back) = back {
+                            let d = col[j].remove(back);
+                            of_an_activation |= activation_pip(d);
+                            col[i].insert(0, d);
+                        }
                         col[j].insert(0, c);
                     }
                     if every {
@@ -3000,16 +3028,33 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
                     if (now.fatal, now.loss, now.paid) > (was.fatal, was.loss, was.paid) {
                         continue;
                     }
-                    let next = Plan { used, col, price: plan.price + now - was, lr: plan.lr };
+                    let next = Plan { used, col, price: from.price + now - was, lr: from.lr };
                     let left = left_after(g, u, sets, &next);
+                    if left < after || left == after && !of_an_activation {
+                        continue;
+                    }
+                    // (no source pays what activates itself, or two each other with nothing to start them)
+                    if of_an_activation && activation_order(g, u, &next.used, &next.col).is_none() {
+                        continue;
+                    }
                     if left > after {
                         (plan, after) = (next, left);
+                        from = plan.clone();
+                        aside.clear();
                         continue 'better;
+                    }
+                    let id = (next.used.clone(), next.col.clone());
+                    if seen.len() < FLOAT_ASIDE && !seen.contains(&id) {
+                        seen.push(id);
+                        aside.push(next);
                     }
                 }
             }
         }
-        return (plan, after);
+        match aside.pop() {
+            Some(next) => from = next,
+            None => return (plan, after),
+        }
     }
 }
 
@@ -4531,6 +4576,9 @@ fn float_ways(
         && !crate::impls::colourless::makes_colourless(g, w);
     // a pain source that paid no coloured pip was tapped for {C}: a colour would have cost life
     let colourless = colourless_tap(g, w, lent, pips);
+    // (a land tapped for its Aura's mana alone may as well be tapped for a colour lent to it: Cabal Stronghold's {C}
+    // or Urborg's {B}. Its own first, so that it stands among equals; the lent mana has none of its restrictions)
+    let lent_too = used[i] == 0 && n == 0 && !lent && !w.lent.is_empty() && w.lent_n > 0;
     let mut out: Vec<Floats> = vec![];
     for groups in leftover_groups(w, lent, n, pips, elsewhere, colourless) {
         let mut ways: Vec<Floats> = vec![vec![]];
@@ -4553,6 +4601,10 @@ fn float_ways(
                 out.push(way);
             }
         }
+    }
+    if lent_too {
+        let ways = float_ways(g, p, u, used, col, i, true, n, pips, held);
+        out.extend(ways.into_iter().map(|way| way.into_iter().map(|x| (x.0, x.1, true)).collect::<Floats>()));
     }
     out
 }
