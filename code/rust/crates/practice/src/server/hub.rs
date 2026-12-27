@@ -21,7 +21,7 @@ const PROPOSAL_WAIT: Duration = Duration::from_secs(60);
 /// a game (or a waiting game) that was still being made when Quit came
 const ENDED: &str = "The game was ended before it started.";
 
-const OLD_GAME: &str = "This page belongs to another game. Reload the page.";
+pub(crate) const OLD_GAME: &str = "This page belongs to another game. Reload the page.";
 
 /// Resolve the browser's seat and its game in one hub critical section. Direct Rust callers already name a seat.
 #[derive(Clone, Copy)]
@@ -849,12 +849,12 @@ impl Hub {
     pub fn answer_from(&self, actor: Actor<'_>, rid: &Value, value: Value) -> Option<String> {
         const ANSWERED: &str = "That decision has already been answered.";
         let mut st = self.lock();
-        let Some(s) = st.session.clone() else { return Some("There is no game running.".into()) };
         let seat = match actor.seat(&st) {
             Ok(s) => s,
             Err(e) => return Some(e),
         };
         let seat = seat.as_deref();
+        let Some(s) = st.session.clone() else { return Some("There is no game running.".into()) };
         let p = seat.and_then(|k| st.pending.get(k));
         let Some(&(_, ask)) = p.filter(|(p, _)| p["id"] == *rid && !rid.is_null()) else {
             return Some(ANSWERED.into());

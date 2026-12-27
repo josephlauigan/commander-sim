@@ -71,7 +71,7 @@ async function answer(value, where) {
   const r = await api('/api/answer', { id, answer: value });
   if (!r.ok) {
     logLine(r.data.error, 'invalid');
-    if (r.status !== 409) {
+    if (!r.data.old_game) {           // refused, and the decision is still waiting; an old page takes nothing on
       const st = (await api('/api/state')).data;
       // A newer stream event may have replaced this decision while the refused answer was on its way.
       if (!pending && st.game_no === gameNo && st.last_event >= lastId && st.pending) {

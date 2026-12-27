@@ -17,7 +17,7 @@ function page(fetch) {
   `, context);
   return (code) => vm.runInContext(code, context);
 }
-const response = (ok, data, status = ok ? 200 : 400) => ({ ok, status, json: async () => data });
+const response = (ok, data, status = ok ? 200 : 409) => ({ ok, status, json: async () => data });
 
 test('every page mutation carries the displayed game number', async () => {
   const calls = [];
@@ -65,7 +65,7 @@ test('a late refusal never overwrites a newer prompt or a later reset', async ()
 
 test('an old-page refusal never adopts the replacement game', async () => {
   let calls = 0;
-  const run = page(async () => { calls++; return response(false, { error: 'another game' }, 409); });
+  const run = page(async () => { calls++; return response(false, { error: 'another game', old_game: true }); });
   await run('answer(0)');
   assert.equal(calls, 1);
   assert.equal(run('gameNo'), 0);

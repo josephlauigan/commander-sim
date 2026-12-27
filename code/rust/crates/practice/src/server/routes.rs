@@ -3,7 +3,7 @@
 
 use super::api::AUTOPASS;
 use super::http::{Request, Response, set_cookie, static_file};
-use super::hub::{Actor, Hub, new_token, truthy};
+use super::hub::{Actor, Hub, OLD_GAME, new_token, truthy};
 use super::lan::lan_addresses;
 use crate::catalog::{self, MY_DECKS, TIERS};
 use crate::images::Images;
@@ -138,8 +138,14 @@ fn kv(pairs: &[(&str, Value)]) -> Map<String, Value> {
     pairs.iter().map(|(k, v)| (k.to_string(), v.clone())).collect()
 }
 
+/// the refusal as a page reads it; `old_game` marks a command from another game, after which the page keeps what it has
 fn err(code: u16, msg: impl Into<String>) -> Response {
-    Response::json(code, &json!({"error": msg.into()}))
+    let msg = msg.into();
+    let mut body = json!({"error": msg});
+    if msg == OLD_GAME {
+        body["old_game"] = json!(true);
+    }
+    Response::json(code, &body)
 }
 
 /// 409 with why, or 200 with ok
