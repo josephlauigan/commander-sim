@@ -2822,14 +2822,16 @@ fn theorist_minus2(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
         }
     }
     go(move |g| {
-        let cols = crate::engine::values::colors_of(g, m);
-        for &t in &targets {
-            // only a target that is still legal as the ability resolves (CR 608.2b)
-            if crate::impls::common::theorist_legal(g, p, cols, t) {
-                crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None)?;
+        crate::engine::damage::targeted(g, p, &targets, |g| {
+            let cols = crate::engine::values::colors_of(g, m);
+            for &t in &targets {
+                // only a target that is still legal as the ability resolves (CR 608.2b)
+                if crate::impls::common::theorist_legal(g, p, cols, t) {
+                    crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None)?;
+                }
             }
-        }
-        Ok(())
+            Ok(())
+        })
     })
 }
 

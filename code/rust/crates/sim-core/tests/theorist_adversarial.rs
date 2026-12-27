@@ -262,7 +262,6 @@ fn minus_two_skips_hexproof_shroud_and_phased_targets() {
 }
 
 #[test]
-#[ignore = "ENGINE LIMIT: ward is paid per target inside engine/removal.rs apply_removal (an unpaid ward skips only that target and returns success), and the AI picks the warded permanent although 'up to one' would let it skip it; shared removal/ward code, not the Theorist"]
 fn unpaid_ward_counters_entire_multi_target_ability_ai() {
     let mut g = position(3);
     let w = perm(&mut g, P0, THEORIST);
@@ -276,7 +275,6 @@ fn unpaid_ward_counters_entire_multi_target_ability_ai() {
 }
 
 #[test]
-#[ignore = "ENGINE LIMIT: ward is paid inside engine/removal.rs apply_removal per target, which returns success after an unpaid ward, so the practice -2 (human/cards.rs, a per-target loop) cannot counter the whole ability; shared removal/ward code, not the Theorist"]
 fn unpaid_ward_counters_entire_multi_target_ability_human() {
     let mut g = position(3);
     let w = perm(&mut g, P0, THEORIST);
@@ -289,7 +287,6 @@ fn unpaid_ward_counters_entire_multi_target_ability_human() {
 }
 
 #[test]
-#[ignore = "ENGINE LIMIT: ward is paid per target inside engine/removal.rs apply_removal (an unpaid ward skips only that target and returns success), and the AI picks the warded permanent although 'up to one' would let it skip it; shared removal/ward code, not the Theorist"]
 fn unpaid_ward_on_later_target_prevents_earlier_bounce() {
     let mut g = position(3);
     let w = perm(&mut g, P0, THEORIST);

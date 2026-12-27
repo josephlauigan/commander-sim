@@ -654,7 +654,7 @@ fn emperor_flash(
         return Ok(());
     }
     let m = enter(g, d, c, Enter { was_cast: true, ..Enter::default() })?;
-    let st = g.stamp_of(d);
+    let st = g.turn_stamp();
     let x = g.perm_mut(m);
     x.loyalty = Some(x.loyalty.unwrap_or(3) - 2);
     x.loyalty_used = Some(st);

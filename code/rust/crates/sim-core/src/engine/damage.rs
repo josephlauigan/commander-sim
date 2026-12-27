@@ -31,7 +31,10 @@ pub fn plus(g: &Game, by: PlayerId, from: Option<PermId>, to: PlayerId) -> i32 {
     }
     let thor = |&m: &PermId| {
         let x = g.perm(m);
-        Some(m) != from && !x.phased && x.cd.is_some_and(|c| g.db.get(c).tags.has(Tag::Thor))
+        Some(m) != from
+            && !x.phased
+            && crate::engine::chars::abilities_on(g, m)
+            && x.cd.is_some_and(|c| g.db.get(c).tags.has(Tag::Thor))
     };
     g.player(by).perms.iter().filter(|&m| thor(m)).count() as i32
 }
@@ -79,7 +82,7 @@ fn changes(g: &Game, by: Option<PlayerId>, from: Option<PermId>, to: PlayerId) -
     if let Some(by) = by {
         for &m in &g.player(by).perms {
             let x = g.perm(m);
-            if x.phased {
+            if x.phased || !crate::engine::chars::abilities_on(g, m) {
                 continue;
             }
             let k = match crate::engine::values::card_name(g, m) {
@@ -250,7 +253,7 @@ pub(crate) fn look_later(g: &mut Game, ms: &[PermId]) -> bool {
 
 /// `ward::pay_ward`, once for each spell or ability: the same event asks the same target once
 pub fn ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
-    if actor == g.perm(m).owner {
+    if actor == g.perm(m).owner || !g.perm(m).on_bf || g.perm(m).phased {
         return Ok(true);
     }
     if let Some(&(_, paid)) = g.dmg_event.as_ref().and_then(|e| e.warded.iter().find(|x| x.0 == m)) {

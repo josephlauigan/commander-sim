@@ -1491,8 +1491,8 @@ fn hour_rev(g: &mut Game, _p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// `loyalty_used = (round, key)`, which the walker framework's own (round, key, n) never equals: a walker that already
 /// used its ability can still proliferate, and a proliferate counts as one use. Here the framework's use is the round
 /// stamp with its count (LoyaltyN); Ichormoon's is the stamp without one.
-fn ichor_used(g: &Game, p: PlayerId, w: PermId) -> bool {
-    let st = g.stamp_of(p);
+fn ichor_used(g: &Game, _p: PlayerId, w: PermId) -> bool {
+    let st = g.turn_stamp();
     g.perm(w).loyalty_used == Some(st) && g.perm(w).data.get(DataKey::LoyaltyN).is_none()
 }
 
@@ -1515,7 +1515,7 @@ fn ichormoon_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if ichor_used(g, p, w) {
         return Ok(false);
     }
-    let st = g.stamp_of(p);
+    let st = g.turn_stamp();
     let x = g.perm_mut(w);
     x.loyalty_used = Some(st);
     x.data.remove(DataKey::LoyaltyN);

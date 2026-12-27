@@ -277,12 +277,27 @@ fn sac_phrase(t: &str) -> Option<String> {
 fn lock_in_force(g: &Game, l: &CastLock) -> bool {
     match l.end {
         LockEnd::Turn(st) => st == g.turn_stamp(),
-        LockEnd::TurnOf(q, t) => g.player(q).alive && g.player(q).turns == t,
+        LockEnd::TurnOf(q, t) => {
+            if g.player(q).alive {
+                g.player(q).turns == t
+            } else {
+                before_departed_turn(g, q)
+            }
+        }
         // --- Tiers 1/2 (lightpaws): Single Combat
         LockEnd::ThroughNextTurn(q, t) => {
-            g.player(q).alive && (g.player(q).turns == t || (g.player(q).turns == t + 1 && g.active == Some(q)))
+            if g.player(q).alive {
+                g.player(q).turns == t || (g.player(q).turns == t + 1 && g.active == Some(q))
+            } else {
+                before_departed_turn(g, q)
+            }
         }
     }
+}
+
+fn before_departed_turn(g: &Game, q: PlayerId) -> bool {
+    let next = g.player(q).begun_round.unwrap_or(0).saturating_add(1);
+    g.turn_round < next || (g.turn_round == next && g.active.is_none_or(|a| a.0 < q.0))
 }
 
 /// Put a cast lock on player p (Silence: every opponent, `AllSpells` until the end of the turn ...). Expired locks of

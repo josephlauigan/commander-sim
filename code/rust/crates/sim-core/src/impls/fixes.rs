@@ -388,30 +388,31 @@ fn decimate_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 /// Full: needs an artifact, a creature, an enchantment and a land to target; destroys the best of each
 fn decimate(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    if crate::human::is_human(g, p) && ctx.perms.len() == 4 {
-        // the person chose an artifact, a creature, an enchantment and a land as they cast it
-        for &t in &ctx.perms[..3] {
-            if g.perm(t).on_bf && !g.perm(t).phased {
-                apply_removal(g, Some(p), t, "destroy", None)?;
+    let (targets, land) = if crate::human::is_human(g, p) && ctx.perms.len() == 4 {
+        (ctx.perms[..3].to_vec(), Some(ctx.perms[3]))
+    } else {
+        let (a, cr, e, lands) = decimate_targets(g, p);
+        let land = best_opp_land(g, p).or_else(|| first_min(&lands, |(q, _)| (q != p, 0))).map(|(_, l)| l);
+        ([a, cr, e].into_iter().flatten().collect(), land)
+    };
+    crate::engine::removal::at_once(g, |g| {
+        for &m in targets.iter().chain(land.iter()) {
+            if g.perm(m).on_bf && !g.perm(m).phased && !crate::engine::damage::ward(g, p, m)? {
+                return Ok(());
             }
         }
-        let l = ctx.perms[3];
-        if let Some(q) = g.players.iter().find(|q| q.lands.contains(&l)).map(|q| q.id) {
-            destroy_land(g, q, l)?;
+        for m in targets {
+            if g.perm(m).on_bf && !g.perm(m).phased {
+                apply_removal(g, Some(p), m, "destroy", None)?;
+            }
         }
-        return Ok("gy");
-    }
-    let (a, cr, e, lands) = decimate_targets(g, p);
-    for t in [a, cr, e].into_iter().flatten() {
-        if g.perm(t).on_bf {
-            apply_removal(g, Some(p), t, "destroy", None)?;
+        if let Some(l) = land {
+            if let Some(q) = g.players.iter().find(|q| q.lands.contains(&l)).map(|q| q.id) {
+                destroy_land(g, q, l)?;
+            }
         }
-    }
-    if let Some((q, l)) = best_opp_land(g, p) {
-        destroy_land(g, q, l)?;
-    } else if let Some(&(q, l)) = first_min(&lands, |(q, _)| (q != p, 0)).as_ref() {
-        destroy_land(g, q, l)?;
-    }
+        Ok(())
+    })?;
     Ok("gy")
 }
 

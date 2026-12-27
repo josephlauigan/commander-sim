@@ -409,6 +409,11 @@ fn comet_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             .chain(ctx.faces.iter().map(|&q| crate::human::Target::Player(q)))
             .collect();
         crate::engine::removal::at_once(g, |g| {
+            for &m in &ctx.perms {
+                if g.perm(m).on_bf && !crate::engine::damage::ward(g, p, m)? {
+                    return Ok(());
+                }
+            }
             for t in ts {
                 if g.over {
                     break;
@@ -435,6 +440,13 @@ fn comet_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     }
     // one damage event: the deaths are simultaneous
     crate::engine::removal::at_once(g, |g| {
+        for &(t, _, _) in &tg {
+            if let Tgt::Perm(m) = t {
+                if g.perm(m).on_bf && !crate::engine::damage::ward(g, p, m)? {
+                    return Ok(());
+                }
+            }
+        }
         for (t, _, _) in tg {
             if g.over {
                 break;

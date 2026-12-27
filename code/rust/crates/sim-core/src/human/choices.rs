@@ -479,7 +479,7 @@ pub fn damage_targets(g: &Game, p: PlayerId, colours: crate::cards::Colors) -> V
         for &m in &q.perms {
             let x = g.perm(m);
             let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
-            if x.phased || !(g.is_creature(m) || pw) {
+            if x.phased || !(g.is_creature(m) || pw || crate::impls::model_gaps_a4::is_battle(g, m)) {
                 continue;
             }
             // shroud (the keyword, Lightning Greaves, Whispersilk Cloak) stops its controller too; hexproof does not

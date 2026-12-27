@@ -33,7 +33,7 @@ pub(crate) fn pay_ward_once(g: &mut Game, actor: PlayerId, m: PermId) -> Res<boo
 
 fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     let owner = g.perm(m).owner;
-    if actor == owner || !g.perm(m).on_bf {
+    if actor == owner || !g.perm(m).on_bf || g.perm(m).phased || !crate::engine::chars::abilities_on(g, m) {
         return Ok(true);
     }
     let name = g.perm(m).name;
@@ -112,6 +112,9 @@ fn shown(g: &Game, m: PermId) -> String {
 /// "sacrifice a legendary artifact or creature", Hexing Squelcher's "pay 2 life", Prismari's "pay 5 life" and Valgavoth's
 /// "sacrifice three nonland permanents": the wards `pay_ward` pays
 pub fn has_ward(g: &Game, m: PermId) -> bool {
+    if !g.perm(m).on_bf || g.perm(m).phased || !crate::engine::chars::abilities_on(g, m) {
+        return false;
+    }
     g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + cardcode::aura_ward(g, m) > 0
         || card_tag(g, m, Tag::Sauron)
         || crate::impls::t45_krenko::has_life_ward(g, m)

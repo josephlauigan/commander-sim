@@ -510,9 +510,12 @@ fn fighter_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Player
 /// does `victim` control a Gisela that halves damage to them and theirs?
 pub fn has_gisela(g: &Game, victim: PlayerId) -> bool {
     !g.hooks.is_empty()
-        && g.db
-            .id(GISELA)
-            .is_some_and(|gc| g.player(victim).perms.iter().any(|&m| live(g, m) && g.perm(m).cd == Some(gc)))
+        && g.db.id(GISELA).is_some_and(|gc| {
+            g.player(victim)
+                .perms
+                .iter()
+                .any(|&m| live(g, m) && crate::engine::chars::abilities_on(g, m) && g.perm(m).cd == Some(gc))
+        })
 }
 
 /// damage n about to be dealt to player `victim` or a permanent they control, after every Gisela: doubled once per
@@ -537,7 +540,11 @@ pub(crate) fn gisela_effects(g: &Game, victim: PlayerId) -> (u32, u32) {
     let Some(gc) = g.db.id(GISELA) else { return (0, 0) };
     let (mut halve, mut double) = (0u32, 0u32);
     for q in g.players.iter().filter(|q| q.alive) {
-        let k = q.perms.iter().filter(|&&m| live(g, m) && g.perm(m).cd == Some(gc)).count() as u32;
+        let k = q
+            .perms
+            .iter()
+            .filter(|&&m| live(g, m) && crate::engine::chars::abilities_on(g, m) && g.perm(m).cd == Some(gc))
+            .count() as u32;
         if q.id == victim {
             halve += k;
         } else {

@@ -2676,8 +2676,8 @@ fn x_paid(mut e: Effect, x: i32) -> Effect {
 }
 
 /// (this turn, player): activated abilities count per turn per player, loyalty once a turn
-fn round_stamp(g: &Game, p: PlayerId) -> crate::state::TurnStamp {
-    g.stamp_of(p)
+fn round_stamp(g: &Game, _p: PlayerId) -> crate::state::TurnStamp {
+    g.turn_stamp()
 }
 
 /// The AI's value of activating a compiled activated ability now, or None when it never would (a land's channel, a

@@ -2381,7 +2381,10 @@ fn stiltzkin_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.perm_mut(src).tapped = true;
     crate::impls::t0_captain::became_tapped(g, src);
     ability_run(g, p, Some(src), None, "give a permanent away, draw a card", Some(2.0), Some(m), |g| {
-        if g.perm(m).on_bf && crate::engine::control::gain_control(g, q, m, crate::engine::control::Duration::Permanent)
+        if g.player(q).alive
+            && crate::engine::values::target_opponents(g, p, colors_of(g, src)).contains(&q)
+            && stiltzkin_gifts(g, p, src).contains(&m)
+            && crate::engine::control::gain_control(g, q, m, crate::engine::control::Duration::Permanent)
         {
             crate::glog!(g, "    {} gains control of {} (Stiltzkin)", g.player(q).name, g.perm(m).name);
             draw(g, p, 1, false)?;

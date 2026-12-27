@@ -73,7 +73,11 @@ pub fn fiery_any(g: &Game, pl: PlayerId) -> i32 {
 }
 
 fn in_play(g: &Game, pl: PlayerId, name: &str) -> u32 {
-    g.player(pl).perms.iter().filter(|&&m| !g.perm(m).phased && card_name(g, m) == Some(name)).count() as u32
+    g.player(pl)
+        .perms
+        .iter()
+        .filter(|&&m| !g.perm(m).phased && crate::engine::chars::abilities_on(g, m) && card_name(g, m) == Some(name))
+        .count() as u32
 }
 
 fn untapped_creatures(g: &Game, q: PlayerId) -> impl Iterator<Item = PermId> + '_ {

@@ -1979,8 +1979,8 @@ pub fn walker(r: &mut Registry, db: &CardDb, name: &str, abilities: &'static [Wa
     Ok(())
 }
 
-pub(crate) fn round_stamp(g: &Game, p: PlayerId) -> TurnStamp {
-    g.stamp_of(p)
+pub(crate) fn round_stamp(g: &Game, _p: PlayerId) -> TurnStamp {
+    g.turn_stamp()
 }
 
 /// common._uses: loyalty abilities src used this round
@@ -3221,12 +3221,15 @@ fn theorist_bounce_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 /// kept as the table's `eff`; the AI never reaches it (`theorist_options` swaps in `theorist_go`, which commits the
 /// targets on activation)
 fn theorist_bounce(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    for t in theorist_targets(g, p, src) {
-        if g.perm(t).on_bf {
-            apply_removal(g, Some(p), t, "bounce", None)?;
+    let ts = theorist_targets(g, p, src);
+    crate::engine::damage::targeted(g, p, &ts, |g| {
+        for &t in &ts {
+            if g.perm(t).on_bf {
+                apply_removal(g, Some(p), t, "bounce", None)?;
+            }
         }
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
 /// the AI's -2, index 1 of `THEORIST_AB`: the targets are chosen now, on activation (CR 602.2b), before the loyalty is
@@ -3235,13 +3238,15 @@ fn theorist_bounce(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 fn theorist_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
     let ts = theorist_targets(g, p, src);
     walker_pay_run(g, src, p, i as usize, ts.first().copied(), &mut |g| {
-        let cols = crate::engine::values::colors_of(g, src);
-        for &t in &ts {
-            if theorist_legal(g, p, cols, t) {
-                apply_removal(g, Some(p), t, "bounce", None)?;
+        crate::engine::damage::targeted(g, p, &ts, |g| {
+            let cols = crate::engine::values::colors_of(g, src);
+            for &t in &ts {
+                if theorist_legal(g, p, cols, t) {
+                    apply_removal(g, Some(p), t, "bounce", None)?;
+                }
             }
-        }
-        Ok(())
+            Ok(())
+        })
     })
 }
 
