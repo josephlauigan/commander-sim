@@ -2058,7 +2058,9 @@ pub fn delve_count(g: &Game, p: PlayerId, c: CardId) -> i32 {
     DELVING.with(|s| s.borrow_mut().push((p, c)));
     let _done = Done; // pops on return and on a caught panic
     let fodder = g.player(p).gy.iter().filter(|&&x| card_worth(g, p, x, true) < 20.0 && x != c).count();
-    (g.db.get(c).generic as usize).min(fodder) as i32
+    // it pays the generic part of the total cost, a tax or a minimum included (CR 702.66a): read with no delve
+    let total = crate::engine::mana::cost_of(g, p, c).generic();
+    (total as usize).min(fodder) as i32
 }
 
 /// the cards whose `self_cost` is delve: a way of paying the total cost that comes after the Trinisphere minimum, not a cost

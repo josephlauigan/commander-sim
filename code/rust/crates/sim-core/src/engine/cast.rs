@@ -1464,7 +1464,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     if (g.player(p).agent_ids.contains(&c) || g.player(p).stolen.contains_key(&c)) && !g.player(p).hand.contains(&c) {
         // (`stolen` alone: Ragavan's card, cast with ordinary mana)
         // the card taken from an opponent is cast: other copies cost as usual
-        g.player_mut(p).agent_ids.retain(|&x| x != c);
+        g.player_mut(p).end_taken(c);
         if let Some(owner) = g.player_mut(p).stolen.swap_remove(&c)
             && owner != p
         {

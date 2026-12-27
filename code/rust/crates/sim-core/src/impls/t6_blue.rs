@@ -96,7 +96,7 @@ pub(crate) fn twister_all(g: &mut Game, p: PlayerId) -> Res {
         let gy = std::mem::take(&mut g.player_mut(q).gy);
         for c in hand.into_iter().chain(gy) {
             let owner = g.player_mut(q).stolen.swap_remove(&c).unwrap_or(q);
-            g.player_mut(q).agent_ids.retain(|&x| x != c);
+            g.player_mut(q).end_taken(c);
             g.player_mut(q).impulse.retain(|&x| x != c);
             if g.player(owner).is_commander(c) {
                 g.player_mut(owner).set_cmd_zone(c, true); // 903.9b
@@ -698,7 +698,7 @@ pub fn betrayal_return(g: &mut Game) {
             let Some(k) = pl.hand.iter().position(|&x| x == c) else { continue }; // cast (or gone) already
             pl.hand.remove(k);
             pl.impulse.retain(|&x| x != c);
-            pl.agent_ids.retain(|&x| x != c);
+            pl.end_taken(c);
             let owner = pl.stolen.swap_remove(&c).unwrap_or(p);
             g.player_mut(owner).gy.push(c);
             back += 1;

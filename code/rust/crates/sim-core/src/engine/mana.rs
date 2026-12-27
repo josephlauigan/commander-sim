@@ -555,6 +555,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 !h.perms.contains(&m) && !matches!(a, crate::impls::mikaeus_cards::Sac::Perm(x) if h.perms.contains(&x))
             }
             Source::SacLand(l) => !h.perms.contains(&l),
+            Source::Land(l) | Source::RestrLand(l) => !h.tapped.contains(&l),
             _ => true,
         });
     }
@@ -918,6 +919,7 @@ pub fn can_pay_tapping(g: &Game, p: PlayerId, perms: &[PermId], generic: u32, pi
     }
     let mut u = mana_units(g, p, false);
     u.retain(|w| match w.src {
+        Source::Land(m) | Source::RestrLand(m) => !perms.contains(&m),
         Source::Perm(m) | Source::Scion(m) | Source::SacLand(m) => !perms.contains(&m),
         Source::Priest(m, a) => {
             !perms.contains(&m) && !matches!(a, crate::impls::mikaeus_cards::Sac::Perm(x) if perms.contains(&x))
@@ -941,6 +943,7 @@ pub(crate) fn can_pay_leaving(
     match fodder {
         Fodder::Perm(x) => u.retain(|w| match w.src {
             Source::Scion(m) | Source::SacLand(m) => m != x,
+            Source::Perm(m) if matches!(&*g.perm(m).name, "Lotus Petal" | "Black Lotus") => m != x,
             Source::Priest(_, a) => !matches!(a, crate::impls::mikaeus_cards::Sac::Perm(m) if m == x),
             _ => true,
         }),

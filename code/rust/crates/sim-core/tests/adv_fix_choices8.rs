@@ -737,7 +737,6 @@ fn a_plan_is_kept_while_an_opponent_holds_one_too() {
 // ------------------------------------------------------------------ 4. what is held back
 /// Atzal, Cave of Eternity ({3}{B}{G}, {T}) among lands that make no {G}: only its own mana would, so it is not offered
 #[test]
-#[ignore = "advc8: a land's own mana is counted for its ability that taps it, open"]
 fn atzal_is_offered_only_when_the_other_lands_pay() {
     for (forest, want) in [(false, false), (true, true)] {
         let mut g = game_of(&["meren-golgari-recursion", SISAY], 1);
@@ -1162,7 +1161,6 @@ fn a_persons_x_takes_the_pool_and_no_more() {
 
 // ------------------------------------------------------------------ 8. mana of any type
 #[test]
-#[ignore = "advc8: mana of any type outlives the permission it came with, open"]
 fn mana_of_any_type_ends_with_the_permission_it_came_with() {
     let mut g = game_of(&[KRAUM, SISAY], 1);
     let c = card(&g, "Thought-Knot Seer");
@@ -1184,7 +1182,6 @@ fn mana_of_any_type_ends_with_the_permission_it_came_with() {
 
 // ------------------------------------------------------------------ 4. a card that is also a source
 #[test]
-#[ignore = "advc8: Deadly Dispute is offered on the Lotus Petal it would sacrifice, open"]
 fn deadly_dispute_leaves_what_it_sacrifices() {
     // (what is out, can it be cast): a source that sacrifices itself for the mana is not there to be sacrificed
     let mut bad = vec![];
@@ -1357,7 +1354,6 @@ fn life_and_convoke_pay_after_the_total_is_fixed() {
 }
 
 #[test]
-#[ignore = "advc8: delve pays only the printed generic mana and not a tax, open"]
 fn delve_pays_a_tax_too() {
     let bad = least_mana_is_wrong(&["Dig Through Time"]);
     assert!(bad.is_empty(), "{}", bad.join("\n"));

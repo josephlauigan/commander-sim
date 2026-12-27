@@ -932,7 +932,7 @@ fn atzal_options(g: &mut Game, l: PermId, p: PlayerId, _post: Option<bool>) -> R
     if g.perm(l).tapped || g.perm(l).owner != p || crate::human::is_human(g, p) {
         return Ok(vec![]);
     }
-    if !crate::engine::mana::can_pay_tapping(g, p, &[l], 4, "BG") {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[l], 3, "BG") {
         return Ok(vec![]); // Atzal taps for the ability, so the cost comes from the other sources
     }
     let Some(c) = atzal_pick(g, p) else { return Ok(vec![]) };

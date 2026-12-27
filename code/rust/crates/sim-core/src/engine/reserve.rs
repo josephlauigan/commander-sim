@@ -592,6 +592,9 @@ pub struct Held {
     pub cards: Vec<CardId>,
     pub perms: Vec<PermId>,
     pub treasures: u32,
+    /// permanents the cost taps: not even a land among them makes mana (one the cost sacrifices or returns may be
+    /// tapped for mana first, so it is in `perms` only)
+    pub tapped: Vec<PermId>,
 }
 
 /// runs `f` with `held` kept out of p's mana, besides what is held already
@@ -602,6 +605,7 @@ pub fn holding<R>(g: &mut Game, p: PlayerId, mut held: Held, f: impl FnOnce(&mut
     if let Some(h) = held_by(g, p) {
         held.cards.extend_from_slice(&h.cards);
         held.perms.extend_from_slice(&h.perms);
+        held.tapped.extend_from_slice(&h.tapped);
         held.treasures += h.treasures;
     }
     let prev = set_held(g, p, Some(held));
@@ -722,7 +726,7 @@ pub fn can_pay_sparing(g: &mut Game, p: PlayerId, generic: u32, pips: &str, perm
 /// pays the mana of an ability that taps `perms` as part of its cost ({T}): none of them pays it (CR 602.2b, 601.2g-h).
 /// False, nothing paid, when the rest can't
 pub fn pay_tapping(g: &mut Game, p: PlayerId, perms: &[PermId], generic: u32, pips: &str) -> Res<bool> {
-    let held = Held { perms: perms.to_vec(), ..Held::default() };
+    let held = Held { perms: perms.to_vec(), tapped: perms.to_vec(), ..Held::default() };
     Ok(holding(g, p, held, |g| mana::pay(g, p, generic, pips, false))?.ok())
 }
 

@@ -1029,7 +1029,7 @@ fn end_turn_plays(g: &mut Game) {
                 pl.hand.remove(i);
                 // a card taken from another player's library (Ragavan, Grenzo) goes back to its owner's exile
                 let owner = pl.stolen.swap_remove(&c).unwrap_or(q);
-                pl.agent_ids.retain(|&x| x != c);
+                pl.end_taken(c);
                 g.player_mut(owner).exile.push(c);
             }
         }

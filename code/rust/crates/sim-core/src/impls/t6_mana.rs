@@ -534,7 +534,7 @@ fn apple_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             let pl = g.player_mut(p);
             remove_first(&mut pl.hand, c);
             pl.stolen.shift_remove(&c);
-            pl.agent_ids.retain(|&x| x != c);
+            pl.end_taken(c);
             g.player_mut(q).hand.push(c);
         } else {
             played += 1;

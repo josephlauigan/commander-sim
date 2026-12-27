@@ -923,6 +923,15 @@ pub struct Player {
 }
 
 impl Player {
+    /// the permission to cast a card taken from another player ends (it was cast, or went back): "mana of any type"
+    /// goes with it, unless an exiled card of the same name still says so (`impulse_long`)
+    pub fn end_taken(&mut self, c: CardId) {
+        self.agent_ids.retain(|&x| x != c);
+        if !self.impulse_long.iter().any(|x| x.0 == c) {
+            self.any_type_ids.retain(|&x| x != c);
+        }
+    }
+
     /// Treasures that can make mana now
     pub fn live_treasures(&self) -> u32 {
         self.treasures.saturating_sub(self.tapped_treasures)

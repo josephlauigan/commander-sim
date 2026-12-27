@@ -1390,7 +1390,7 @@ fn devourer_leaves(g: &mut Game, _src: Src, m: PermId) -> Res {
                 let pl = g.player_mut(o);
                 remove_card(&mut pl.hand, *c);
                 pl.stolen.shift_remove(c);
-                pl.agent_ids.retain(|x| x != c);
+                pl.end_taken(*c);
                 crate::glog!(g, "    {} returns to {}'s hand (Intellect Devourer left)", cname(g, *c), pname(g, *q));
                 g.player_mut(*q).hand.push(*c);
             }

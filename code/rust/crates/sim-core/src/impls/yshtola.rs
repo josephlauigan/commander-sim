@@ -800,7 +800,7 @@ fn taker_leaves(g: &mut Game, _src: Src, m: PermId) -> Res {
         let pl = g.player_mut(o);
         remove_card(&mut pl.hand, cd);
         pl.stolen.shift_remove(&cd);
-        pl.agent_ids.retain(|&x| x != cd);
+        pl.end_taken(cd);
         crate::glog!(
             g,
             "    {} returns to the battlefield under {}'s control (Hostage Taker left)",
