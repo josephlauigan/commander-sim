@@ -2323,7 +2323,8 @@ fn ai_copy_choices(g: &mut Game, p: PlayerId, c: CardId, hint: Option<&Ctx>) -> 
     if g.db.get(c).perm {
         return Ok(Some(ctx));
     }
-    if lacks_targets(g, p, c, &ctx) {
+    // (a copy costs nothing: it can't be overloaded instead, CR 118.9a)
+    if lacks_targets(g, p, c, &ctx) || crate::engine::required::overload_target_missing(g, p, c) {
         return Ok(None);
     }
     // removal aims as the AI's copies always have (the best thing its controller may take)
@@ -2346,21 +2347,16 @@ fn ai_copy_choices(g: &mut Game, p: PlayerId, c: CardId, hint: Option<&Ctx>) -> 
 
 /// removal whose tags do not cover everything it can be cast at: another mode, another kind of object after an "or",
 /// or no target needed. Card code or the board's other objects decide; the check here would refuse a legal cast
-const CASTABLE_ON_AN_EMPTY_BOARD: [&str; 14] = [
-    "Awaken the Inferno",
+const CASTABLE_ON_AN_EMPTY_BOARD: [&str; 9] = [
     "Eldrazi Confluence",
-    "Emerald Charm",
     "Fatehold Charm",
     "Flame of Anor",
-    "Glorious Decay",
     "Impractical Joke",
     "Kozilek's Command",
     "Mardu Charm",
     "Pyrokinesis",
-    "Untimely Malfunction",
     "Warping Wail",
     "Windgrace's Judgment",
-    "You Find Some Prisoners",
 ];
 
 /// CR 601.2c: does spell c lack a target it must have, so that it can't be cast? Asked at every way of casting before
@@ -2374,6 +2370,9 @@ pub(crate) fn lacks_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool
     }
     if crate::impls::slotted::has(g, c) {
         return crate::impls::slotted::lacks_target(g, p, c).is_some();
+    }
+    if let Some(found) = crate::engine::required::has_targets(g, p, c) {
+        return !found;
     }
     if crate::dsl::regrow_cands(g, p, c).is_some_and(|cs| cs.is_empty()) && &*d.name != "Pull from the Grave" {
         return true;
@@ -2420,10 +2419,10 @@ fn resolve_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, typed: bool) ->
 /// cast a copy of instant/sorcery card c (Panoptic Mirror): a real cast that can be countered; no card moves
 pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res<bool> {
     let mut ctx = ctx.cloned().unwrap_or_default();
+    if lacks_targets(g, p, c, &ctx) {
+        return Ok(false); // (CR 601.2c: it is not cast)
+    }
     if !ctx.announced && (crate::impls::slotted::has(g, c) || crate::dsl::regrow_cands(g, p, c).is_some()) {
-        if lacks_targets(g, p, c, &ctx) {
-            return Ok(false); // (CR 601.2c: it is not cast)
-        }
         announce(g, p, c, &mut ctx, false)?;
     }
     let pl = g.player_mut(p);

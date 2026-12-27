@@ -407,3 +407,76 @@ fn venser_takes_a_land_for_the_ai_and_a_person() {
         assert!(tg.contains(&m), "{who}: {tg:?}");
     }
 }
+
+fn gy(g: &mut Game, p: PlayerId, name: &str) {
+    let c = g.db.id(name).unwrap();
+    g.player_mut(p).gy.push(c);
+}
+
+#[test]
+fn a_spell_with_a_mandatory_target_is_not_cast_with_none() {
+    // (CR 601.2c) an empty board, empty graveyards and an empty stack, from every entrance that asks
+    let mut cast_anyway = vec![];
+    for name in [
+        "Act of Treason",
+        "Skulduggery",
+        "Dread Return",
+        "Reanimate",
+        "Victimize",
+        "Flicker",
+        "Commandeer",
+        "Twincast",
+        "Deflecting Swat",
+        "Counterspell",
+        "Pyroblast",
+        "Untimely Malfunction",
+        "Emerald Charm",
+        "Awaken the Inferno",
+        "Gideon's Reproach",
+        "Flashback",
+        "Noxious Revival",
+        "Glorious Decay",
+    ] {
+        for person_at_p1 in [false, true] {
+            let mut g = game();
+            if person_at_p1 {
+                person(&mut g, P1, &[]);
+            }
+            let c = g.db.id(name).unwrap();
+            if cast::will_cast(&mut g, P1, c, "lib", "lib", &mut Ctx::default()).unwrap() {
+                cast_anyway.push(name);
+            }
+            cast::cast_spell_copy(&mut g, P1, c, None).unwrap().then(|| cast_anyway.push(name));
+        }
+    }
+    assert!(cast_anyway.is_empty(), "no target exists: {cast_anyway:?}");
+}
+
+#[test]
+fn a_spell_whose_target_exists_is_still_cast() {
+    let ask = |g: &mut Game, name: &str| {
+        let c = g.db.id(name).unwrap();
+        cast::will_cast(g, P1, c, "lib", "lib", &mut Ctx::default()).unwrap()
+    };
+    // a creature of its caster's own
+    let mut g = game();
+    perm(&mut g, P1, "Serra Angel");
+    for name in ["Act of Treason", "Ephemerate", "Flicker", "Emerald Charm", "Untimely Malfunction"] {
+        assert!(ask(&mut g, name), "{name}");
+    }
+    assert!(!ask(&mut g, "Skulduggery") && !ask(&mut g, "Ray of Command"), "no opposing creature");
+    perm(&mut g, P0, "Serra Angel");
+    assert!(ask(&mut g, "Skulduggery") && ask(&mut g, "Ray of Command"));
+    // a land is a permanent
+    let mut g = game();
+    land(&mut g, P0, "Command Tower");
+    assert!(ask(&mut g, "Emerald Charm") && ask(&mut g, "Flicker"));
+    // graveyards
+    let mut g = game();
+    gy(&mut g, P0, "Serra Angel");
+    assert!(ask(&mut g, "Reanimate") && !ask(&mut g, "Zombify"), "another's graveyard");
+    gy(&mut g, P1, "Serra Angel");
+    assert!(ask(&mut g, "Zombify") && !ask(&mut g, "Victimize"), "two cards");
+    gy(&mut g, P1, "Serra Angel");
+    assert!(ask(&mut g, "Victimize"));
+}

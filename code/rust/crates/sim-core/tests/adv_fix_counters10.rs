@@ -248,7 +248,6 @@ fn phyresis_outbreak_kills_an_army_and_a_big_creature() {
 
 // ------------------------------------------------------------------ casts with no legal target
 #[test]
-#[ignore = "advc10: mandatory targets checked for removal only, open"]
 fn a_spell_with_a_mandatory_target_is_not_cast_with_none() {
     let mut cast_anyway = vec![];
     for name in [

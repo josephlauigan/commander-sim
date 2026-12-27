@@ -30,6 +30,7 @@ pub mod mana;
 pub mod pool;
 pub mod removal;
 pub mod repl;
+mod required;
 pub mod stack;
 pub mod turn;
 pub mod tutors;

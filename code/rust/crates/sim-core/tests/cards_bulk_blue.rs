@@ -185,10 +185,11 @@ fn echocasting_symposium_copies_then_exiles_and_recasts_each_turn() {
 }
 
 #[test]
-fn echocasting_symposium_without_a_creature_still_exiles() {
+fn echocasting_symposium_without_a_creature_is_not_cast() {
+    // "target creature you control": with none it cannot be cast (CR 601.2c)
     let mut g = game();
     let c = cast_spell(&mut g, P0, "Echocasting Symposium", Ctx::default());
-    assert!(g.player(P0).exile.contains(&c));
+    assert!(g.player(P0).hand.contains(&c));
 }
 
 // ======================================================== spree, kicker, modes
