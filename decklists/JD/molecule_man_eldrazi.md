@@ -7,9 +7,9 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 ## At a glance
 
 > - **Commander:** Molecule Man ({6}, 5/5): nonland cards in our hand have miracle {0}, so the first card we draw each turn is cast for {0}, cast triggers included. Ulamog, the Infinite Gyre is in the 99.
-> - **Bracket:** 4. Seven Game Changers (Ancient Tomb, Field of the Dead, Grim Monolith, Mana Vault, Mox Diamond, Mox Opal, The One Ring); several infinite or near-infinite lines (see
+> - **Bracket:** 4. Six Game Changers (Ancient Tomb, Field of the Dead, Grim Monolith, Mana Vault, Mox Opal, The One Ring); several infinite or near-infinite lines (see
 >   "Bracket and Rule 0"); targeted land destruction only.
-> - **The engine:** 41 noncreature artifacts (14 of them mana, and Ashnod's Altar) and 27 nonbasic lands plus 5 Wastes make {C} (Dark Depths and Eye of Ugin make none); five cost reducers make the
+> - **The engine:** 39 noncreature artifacts (13 of them mana, and Ashnod's Altar), Metalworker and 27 nonbasic lands plus 5 Wastes make {C} (Dark Depths and Eye of Ugin make none); five cost reducers make the
 >   {10}-{13} Eldrazi castable by turn 5-6 (an estimate, not simulated).
 > - **Reducers:** Eye of Ugin (Eldrazi spells), Urza's Incubator (Eldrazi creature spells) and Ugin, the Ineffable (any colourless spell) take {2} each,
 >   Conduit of Ruin takes {2} off the first creature spell each turn, It That Heralds the End {1} off colourless spells with mana value 7 or more.
@@ -47,9 +47,12 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 
 ### The packages
 
-- **Mana artifacts (14):** Sol Ring, Mana Vault, Grim Monolith, Basalt Monolith, Mox Diamond, Mox Opal (needs three artifacts), Fellwar Stone, Mind Stone, Thought Vessel, Worn Powerstone, Thran Dynamo, Ur-Golem's Eye, Hedron Archive, Everflowing Chalice.
-  - Mox Diamond, Mox Opal and Fellwar Stone make coloured mana: it pays generic costs but never a {C} symbol (see "Mana").
-  - Mana Vault, Grim Monolith and Basalt Monolith do not untap by themselves: {4} (Vault, at upkeep), {4} (Grim Monolith) and {3} (Basalt Monolith) untap them.
+- **Mana artifacts (14):** Sol Ring, Mana Vault, Grim Monolith, Basalt Monolith, Mox Opal (needs three artifacts), Fellwar Stone, Mind Stone, Thought Vessel, Worn Powerstone, Thran Dynamo, Ur-Golem's Eye, Hedron Archive, Everflowing Chalice, Metalworker.
+  - **Metalworker** ({3}, 1/2 artifact creature): {T}: reveal any number of artifact cards in hand, {C}{C} for each. It is best with a full hand, needs a turn without summoning sickness (the Boots give haste) and dies to creature removal.
+  - Mox Opal and Fellwar Stone make coloured mana: it pays generic costs but never a {C} symbol (see "Mana").
+  - Mana Vault, Grim Monolith and Basalt Monolith do not untap by themselves: {4} (Vault, at upkeep), {4} (Grim Monolith) and {3} (Basalt Monolith) untap them. Tezzeret, Cruel Captain untaps one for free each turn.
+- **Untap engine (1):** Tezzeret, Cruel Captain.
+  - **Tezzeret, Cruel Captain** ({3} planeswalker, colourless): one loyalty for each artifact entering under our control. 0: untap target artifact or creature (a Monolith, Mana Vault, Thran Dynamo, Metalworker or a loot). -3: find an artifact card with mana value 1 or less (Sol Ring, Mana Vault, Mox Opal, Sensei's Divining Top, Library of Leng, Bag of Holding, Currency Converter, Lavaspur Boots, Wayfarer's Bauble, Everflowing Chalice). -7: an emblem that puts three +1/+1 counters on an artifact each combat.
 - **Land fetch (1):** Wayfarer's Bauble (a basic land, a Wastes, onto the battlefield).
 - **Cost reducers (5) and a doubler (1):** Eye of Ugin, Urza's Incubator, Ugin, the Ineffable, Conduit of Ruin, It That Heralds the End, Forsaken Monument.
   - **Eye of Ugin:** colourless Eldrazi spells cost {2} less; {7}, {T}: search for a colourless creature.
@@ -68,13 +71,13 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 - **Haste and extra bodies (2):** Helm of the Host ({4}, Equip {5}: at the beginning of combat a hasty token copy of the equipped creature, not legendary) and Lavaspur Boots ({1}, Equip {1}: +1/+0, haste, ward {1}). Swiftfoot Boots (under "Protection") also gives haste.
 - **Doubling (1):** Echoes of Eternity ({3}{C}{C}{C}): a triggered ability of a colourless spell or another colourless permanent we control triggers an additional time (the enters, cast and attack triggers of Eldrazi, Meteor Golem, Glaring Fleshraker and Cosmic Cube), and whenever we cast a colourless spell, we copy it (a permanent spell's copy becomes a token).
 - **Interaction (6):** All Is Dust, Kozilek's Command, Meteor Golem, Ugin, the Spirit Dragon, Strip Mine, Wasteland; details under "Interaction".
-- **Card flow and tutors (9):** Skullclamp, Sensei's Divining Top, Scroll Rack ({2}; {1}, {T}: exile any number of cards from hand face down, put that many cards from the top into hand, then put the exiled cards on top in any order: the bridge from a tutored, returned or stuck titan to the next free draw), Mystic Forge (cast artifacts and colourless spells from the top of the library), Phyrexian Portal, Eye of Ugin's {7} tutor for a colourless creature, Conduit of Ruin, Bonders' Enclave (draws while a creature with power 4 or more is out) and Cosmic Cube ({5}, ward {2}: whenever we attack, look at the top six cards and cast one with mana value up to the greatest power among our attackers free; the rest go to the bottom in a random order).
+- **Card flow and tutors (8):** Sensei's Divining Top, Scroll Rack ({2}; {1}, {T}: exile any number of cards from hand face down, put that many cards from the top into hand, then put the exiled cards on top in any order: the bridge from a tutored, returned or stuck titan to the next free draw), Mystic Forge (cast artifacts and colourless spells from the top of the library), Phyrexian Portal, Eye of Ugin's {7} tutor for a colourless creature, Conduit of Ruin, Bonders' Enclave (draws while a creature with power 4 or more is out) and Cosmic Cube ({5}, ward {2}: whenever we attack, look at the top six cards and cast one with mana value up to the greatest power among our attackers free; the rest go to the bottom in a random order).
 - **Library of Leng package (4):** Library of Leng ({1}: no maximum hand size; if an effect makes us discard a card, we may put it on top of the library instead), Collector's Vault ({2}; {2}, {T}: draw a card, then discard a card, and create a Treasure), Bag of Holding ({1}; {2}, {T}: draw, then discard; it exiles cards we discard from the graveyard, and {4}, {T}, sacrifice it: return them to hand) and Currency Converter ({1}; {2}, {T}: draw, then discard; it may exile a discarded card from the graveyard, and {T}: put that card into the graveyard for a Treasure (a land) or a 2/2 Rogue (a nonland card)).
   - **The loop:** loot at instant speed on an opponent's turn. Its draw is that turn's first draw, so Molecule Man casts the card for {0}; its discard is a titan stuck in hand, and Library of Leng puts it on top, so our draw step casts it for {0} too. Two free casts per turn cycle from one activation.
-  - **Rules to remember:** Leng works only when an effect discards (the loots are effects); a cost does not count (Kozilek, the Great Distortion's discard, Mox Diamond). A card Leng puts on top never reaches the graveyard, so Bag of Holding and Currency Converter exile nothing then; without Leng out, their exile keeps a discarded titan for later (Bag's sacrifice returns it to hand). Looting on our own turn after the draw step gives no free cast (the draw is not the first). A shuffle (Phyrexian Portal, Eye of Ugin, Sanctum of Ugin, a titan going to the graveyard) undoes the card Leng put on top.
+  - **Rules to remember:** Leng works only when an effect discards (the loots are effects); a cost does not count (Kozilek, the Great Distortion's discard). A card Leng puts on top never reaches the graveyard, so Bag of Holding and Currency Converter exile nothing then; without Leng out, their exile keeps a discarded titan for later (Bag's sacrifice returns it to hand). Looting on our own turn after the draw step gives no free cast (the draw is not the first). A shuffle (Phyrexian Portal, Eye of Ugin, Sanctum of Ugin, a titan going to the graveyard) undoes the card Leng put on top.
 - **Protection (4):** Mithril Coat ({3}, flash, indestructible: it enters attached to our legendary creature; equip {3}), Swiftfoot Boots (hexproof and haste), Whispersilk Cloak (shroud, unblockable) and The One Ring (protection from everything for us, the player, until our next turn when we cast it; it draws more each turn and costs life).
 - **Late engines (2):** Eldrazi Monument (+1/+1, flying and indestructible, but at the beginning of our upkeep we sacrifice a creature, or the Monument itself if we cannot), Spawnsire of Ulamog ({4}: two Spawn; {20}: cast any number of Eldrazi from outside the game).
-- **Tutors (6):** Eye of Ugin ({7}, {T}: a colourless creature to hand), Conduit of Ruin (cast: a colourless creature with mana value 7 or more on top of the library), Sanctum of Ugin (when we cast a colourless spell with mana value 7 or more, we may sacrifice the land: a colourless creature to hand), Planar Portal ({6}, {T}: any card to hand), Phyrexian Portal ({3}, no tap, so as often as the mana allows and at instant speed: with ten or more cards in the library an opponent splits the top ten into two face-down piles, we exile one and take any card from the other, then shuffle the rest of that pile back), plus Inventors' Fair ({4}, {T}, sacrifice it with three or more artifacts out: any artifact card to hand). Command Beacon puts the commander into hand.
+- **Tutors (7):** Eye of Ugin ({7}, {T}: a colourless creature to hand), Conduit of Ruin (cast: a colourless creature with mana value 7 or more on top of the library), Sanctum of Ugin (when we cast a colourless spell with mana value 7 or more, we may sacrifice the land: a colourless creature to hand), Planar Portal ({6}, {T}: any card to hand), Phyrexian Portal ({3}, no tap, so as often as the mana allows and at instant speed: with ten or more cards in the library an opponent splits the top ten into two face-down piles, we exile one and take any card from the other, then shuffle the rest of that pile back), plus Inventors' Fair ({4}, {T}, sacrifice it with three or more artifacts out: any artifact card to hand) and Tezzeret, Cruel Captain's -3 (an artifact card with mana value 1 or less to hand). Command Beacon puts the commander into hand.
 - **Sacrifice outlets (4):** Altar of Dementia ({2}: sacrifice a creature, target player mills cards equal to its power), Blasting Station ({3}: {T} and sacrifice a creature, 1 damage to any target; we may untap it whenever a creature enters), Helm of Possession ({4}: {2}, {T}, sacrifice a creature, gain control of target creature for as long as we control the Helm and it remains tapped; we may choose not to untap it), Ashnod's Altar ({3}: sacrifice a creature, add {C}{C}: mana, not damage); Eldrazi Monument also sacrifices a creature each upkeep. The fodder is Scions and Spawn (Spawnbed Protector, Spawnsire of Ulamog, Glaring Fleshraker, Kozilek's Command); a titan is sacrificed only to be recast.
 - **Recursion (3):** Spawnbed Protector, Portal to Phyrexia ({9}: each opponent sacrifices three creatures of their choice when it enters; at our upkeep, put a creature card from any graveyard onto the battlefield under our control) and Artisan of Kozilek (cast: return a creature card from our graveyard to the battlefield). Ulamog, the Infinite Gyre and Kozilek, Butcher of Truth shuffle the whole graveyard into the library when they are put into a graveyard, which removes the targets in our graveyard for Spawnbed Protector and Artisan of Kozilek (Portal to Phyrexia can still take a creature from an opponent's graveyard): a shuffled titan is found again with a library tutor, or on top with Sensei's Divining Top, Planetarium of Wan Shi Tong, Scroll Rack or a loot with Library of Leng and cast free, and Command Beacon puts only Molecule Man into hand, and only from the command zone.
 - **Scry and surveil (6):** Planetarium of Wan Shi Tong ({6}; {1}, {T}: scry 2; whenever we scry or surveil, look at the top card; we may cast it without paying its mana cost, once each turn), Zhalfirin Void and Crystal Grotto (scry 1 on entering), Hidden Grotto, Surveillance Room and Conduit Pylons (surveil 1 on entering); each land enters untapped and taps for {C}. Sensei's Divining Top, Scroll Rack and Mystic Forge also set up the top of the library.
@@ -92,8 +95,8 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 
 ### Game plan
 
-- **Turns 1-2:** a mana artifact (Sol Ring, Mox Diamond, a Mind Stone or Thought Vessel) and a land; Urza's Mine, Tower and Power Plant together make seven mana ({C}{C}{C}{C}{C}{C}{C}).
-- **Turns 3-4:** the reducers (Eye of Ugin, Urza's Incubator naming Eldrazi, It That Heralds the End) and a fetch (Wayfarer's Bauble for a Wastes); cheap Eldrazi (Glaring Fleshraker first, so every colourless spell after it leaves a Spawn) and Molecule Man ({6}: Sol Ring, Mana Vault, Grim Monolith, Ancient Tomb or the Urza lands get there, and Ugin, the Ineffable and Conduit of Ruin take {2} off).
+- **Turns 1-2:** a mana artifact (Sol Ring, Mana Vault, a Mind Stone or Thought Vessel) and a land; Urza's Mine, Tower and Power Plant together make seven mana ({C}{C}{C}{C}{C}{C}{C}).
+- **Turns 3-4:** the reducers (Eye of Ugin, Urza's Incubator naming Eldrazi, It That Heralds the End), Metalworker or Tezzeret, Cruel Captain for more mana, and a fetch (Wayfarer's Bauble for a Wastes); cheap Eldrazi (Glaring Fleshraker first, so every colourless spell after it leaves a Spawn) and Molecule Man ({6}: Sol Ring, Mana Vault, Grim Monolith, Ancient Tomb or the Urza lands get there, and Ugin, the Ineffable and Conduit of Ruin take {2} off).
 - **Turn 5+:** a big Eldrazi, free off the top once Molecule Man is out: stack the top (Sensei's Divining Top, Scroll Rack, or a loot on the last opponent's turn with Library of Leng) before the draw step. Keep a haste source ready (Swiftfoot Boots, Lavaspur Boots, Helm of the Host). Hard-cast a titan only when no free one is on top, and cast Molecule Man with Cavern of Souls (naming Human) when a counterspell is likely.
 - **Cast the cheapest game-winning trigger first** against open blue mana: Conduit of Ruin (tutor), Artisan of Kozilek, Desolation Twin. The trigger works even if the spell is countered.
 - **Hold All Is Dust or Ugin, the Spirit Dragon's -X** for a coloured board; they spare our colourless permanents.
@@ -105,7 +108,6 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 
 - ✅ **Keep:** two or three lands (or one land and a fast mana) with a rock, and a reducer or an Eldrazi to cast by turn 5, or Molecule Man with a way to reach {6} by turn 4.
 - ❌ **Ship:** only Eldrazi of mana value 8 or more with no mana; seven lands; a hand with no way to reach {5}.
-- ⚠️ **Mox Diamond discards a land**: play it only with a spare land in hand.
 - ⚠️ **Mana Vault, Grim Monolith and Basalt Monolith do not untap by themselves:** the first tap is the fast one; pay to untap them only when the extra mana is needed.
 
 ### What to tutor for
@@ -122,7 +124,7 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 ### Protecting the engine
 
 - **Artifact removal** (Vandalblast, Bane of Progress, Collector Ouphe, Null Rod) is the real risk: keep Swiftfoot Boots or Whispersilk Cloak on a creature and hold back one mana rock.
-- **Molecule Man:** Mithril Coat (flash) answers destroy effects and wipes; the Boots and Cloak stop targeted removal (equip Mithril Coat or Lavaspur Boots before Whispersilk Cloak: shroud blocks our own equip); exile and bounce still get him, and Command Beacon returns him with no tax. A shuffle (Phyrexian Portal, a land tutor, Sanctum of Ugin, Eye of Ugin, Ulamog or Kozilek going to the graveyard) undoes the stacked top: stack it again with Sensei's Divining Top or Scroll Rack.
+- **Molecule Man:** Mithril Coat (flash) answers destroy effects and wipes; the Boots and Cloak stop targeted removal (equip Mithril Coat or Lavaspur Boots before Whispersilk Cloak: shroud blocks our own equip); exile and bounce still get him, and Command Beacon returns him with no tax. A shuffle (Phyrexian Portal, a land tutor, Sanctum of Ugin, Eye of Ugin, Tezzeret, Cruel Captain's -3, Ulamog or Kozilek going to the graveyard) undoes the stacked top: stack it again with Sensei's Divining Top or Scroll Rack.
 - **Counterspells:** Cavern of Souls (naming Human) makes Molecule Man uncounterable when its mana pays for it; a free {0} cast cannot use Cavern, and a miracle-cast titan can be countered, but its cast triggers still resolve.
 - **Sweepers on us:** All Is Dust is one-sided; the Eldrazi come back through Artisan of Kozilek, Spawnbed Protector or Portal to Phyrexia, and Scions and Spawn rebuild the fodder.
 - **Land destruction:** Wasteland and Strip Mine answer a nonbasic utility land or a Urza land; the 5 Wastes are basic and safe.
@@ -139,10 +141,10 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 1. Paying {C} costs with coloured sources: Kozilek's Command, Echoes of Eternity ({C}{C}{C}), Glaring Fleshraker, It That Heralds the End, Endbringer and Zhulodok need real colourless mana.
 2. Tapping Mana Vault or Grim Monolith early and leaving them tapped when the big turn comes.
 3. Casting the big spell into open blue mana without Cavern of Souls or a trigger-first plan.
-4. Playing Mox Diamond with no land to discard (it goes to the graveyard).
+4. Counting on Metalworker the turn it is cast: without haste it is summoning sick.
 5. Sacrificing Ulamog, the Infinite Gyre or Kozilek, Butcher of Truth while the graveyard holds a creature we still mean to bring back: either one shuffles the whole graveyard into the library.
-6. Expecting a second free cast from the same turn's draws: only the first card drawn each turn is free (Kozilek's other three cards, Skullclamp's second card and The One Ring's later draws are cast normally), and a land drawn first wastes the window.
-7. Casting into a shuffle: a tutor, Phyrexian Portal or a graveyard shuffle undoes the stacked top; stack it again before the draw.
+6. Expecting a second free cast from the same turn's draws: only the first card drawn each turn is free (Kozilek's other three cards and The One Ring's later draws are cast normally), and a land drawn first wastes the window.
+7. Casting into a shuffle: a tutor (Tezzeret, Cruel Captain's -3 included), Phyrexian Portal or a graveyard shuffle undoes the stacked top; stack it again before the draw.
 8. Untapping Helm of Possession: the stolen creature goes back; keep the Helm tapped (losing the Helm ends the control too).
 
 ---
@@ -152,7 +154,7 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 32 land slots: Ancient Tomb, Bonders' Enclave, Cavern of Souls, Command Beacon, Conduit Pylons, Crystal Grotto, Dark Depths, Eldrazi Temple, Eye of Ugin, Field of the Dead, Hall of Echoes, Hidden Grotto, Inventors' Fair, Mutavault, Reliquary Tower, Sanctum of Ugin, Shrine of the Forsaken Gods, Strip Mine, Surveillance Room, Thespian's Stage, Ugin's Labyrinth, Urza's Factory, Urza's Mine, Urza's Power Plant, Urza's Tower, Wasteland, Zhalfirin Void and 5 Wastes.
 
 - **All lands make {C}** except Eye of Ugin and Dark Depths (no mana); Cavern of Souls makes {C} for anything, and one mana of any colour only for a creature spell of its type. The 5 Wastes are basic: Wayfarer's Bauble fetches one.
-- **Colourless-only costs ({C} symbols)** need real {C}: Wastes, the rocks that make {C} and the colourless lands. Mox Diamond, Mox Opal and Fellwar Stone cannot pay a {C} symbol.
+- **Colourless-only costs ({C} symbols)** need real {C}: Wastes, the rocks that make {C} and the colourless lands. Mox Opal and Fellwar Stone cannot pay a {C} symbol.
 - **Urza lands:** Mine, Tower and Power Plant together make seven mana ({C}{C} from Mine, {C}{C}{C} from Tower, {C}{C} from Power Plant); each alone makes {C}.
 - **Eldrazi Temple and Shrine of the Forsaken Gods** make {C}{C} (Temple for Eldrazi spells and abilities, Shrine for colourless spells with seven or more lands). Ancient Tomb makes {C}{C} for 2 damage.
 - **Utility:** Eye of Ugin (tutor, cost reduction), Sanctum of Ugin (tutor), the five scry and surveil lands, Command Beacon (commander to hand), Bonders' Enclave and Mutavault (manlands), Reliquary Tower (no maximum hand size), Inventors' Fair (upkeep: gain 1 life with three or more artifacts; {4}, {T}, sacrifice: tutor an artifact), Strip Mine and Wasteland (land destruction).
@@ -178,7 +180,7 @@ Bracket 4. Tell the table before the game:
 - **Free titans:** Molecule Man casts the first card we draw each turn for {0}: from about turn 5 a titan with its cast trigger each turn, and a second on an opponent's turn with an instant-speed draw. Say so before the game.
 - **How it wins:** annihilator and big Eldrazi first; the infinite mana is a bonus that casts the hand, and the lines above are a second way to win, so say so before the game.
 - **Land destruction:** Strip Mine and Wasteland only, one land each; no mass land destruction.
-- **Seven Game Changers** (Ancient Tomb, Field of the Dead, Grim Monolith, Mana Vault, Mox Diamond, Mox Opal, The One Ring), tutors: Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal (repeatable) and Inventors' Fair (artifacts only).
+- **Six Game Changers** (Ancient Tomb, Field of the Dead, Grim Monolith, Mana Vault, Mox Opal, The One Ring), tutors: Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal (repeatable), Inventors' Fair (artifacts only) and Tezzeret, Cruel Captain (artifacts with mana value 1 or less).
 - **Marit Lage line:** Dark Depths with Thespian's Stage is a two-card combo (Stage copies Dark Depths for {2}, {T}: Marit Lage, a 20/20 flying indestructible token). It needs no other card; the Spellbook list above does not name it. Say so before the game.
 
 ---
@@ -189,9 +191,9 @@ Bracket 4. Tell the table before the game:
 
 **Lands (32).** Ancient Tomb, Bonders' Enclave, Cavern of Souls, Command Beacon, Conduit Pylons, Crystal Grotto, Dark Depths, Eldrazi Temple, Eye of Ugin, Field of the Dead, Hall of Echoes, Hidden Grotto, Inventors' Fair, Mutavault, Reliquary Tower, Sanctum of Ugin, Shrine of the Forsaken Gods, Strip Mine, Surveillance Room, Thespian's Stage, Ugin's Labyrinth, Urza's Factory, Urza's Mine, Urza's Power Plant, Urza's Tower, Wasteland, Zhalfirin Void, 5 Wastes
 
-**Creatures (21).** Artisan of Kozilek, Conduit of Ruin, Darksteel Colossus, Desolation Twin, Emrakul the Exigent Doom, Endbringer, Glaring Fleshraker, It That Heralds the End, Kozilek Butcher of Truth, Kozilek the Great Distortion, Meteor Golem, Oblivion Sower, Spawnbed Protector, Spawnsire of Ulamog, Ulamog's Crusher, Ulamog's Dreadsire, Ulamog the Ceaseless Hunger, Ulamog the Defiler, Ulamog the Infinite Gyre, Void Winnower, Zhulodok Void Gorger
+**Creatures (22).** Artisan of Kozilek, Conduit of Ruin, Darksteel Colossus, Desolation Twin, Emrakul the Exigent Doom, Endbringer, Glaring Fleshraker, It That Heralds the End, Kozilek Butcher of Truth, Kozilek the Great Distortion, Metalworker, Meteor Golem, Oblivion Sower, Spawnbed Protector, Spawnsire of Ulamog, Ulamog's Crusher, Ulamog's Dreadsire, Ulamog the Ceaseless Hunger, Ulamog the Defiler, Ulamog the Infinite Gyre, Void Winnower, Zhulodok Void Gorger
 
-**Planeswalkers (2).** Ugin the Ineffable, Ugin the Spirit Dragon
+**Planeswalkers (3).** Tezzeret Cruel Captain, Ugin the Ineffable, Ugin the Spirit Dragon
 
 **Enchantments (1).** Echoes of Eternity
 
@@ -199,7 +201,7 @@ Bracket 4. Tell the table before the game:
 
 **Instants (1).** Kozilek's Command
 
-**Artifacts (41).** Altar of Dementia, Ashnod's Altar, Bag of Holding, Basalt Monolith, Blasting Station, Collector's Vault, Cosmic Cube, Currency Converter, Eldrazi Monument, Everflowing Chalice, Fellwar Stone, Forsaken Monument, Grim Monolith, Hedron Archive, Helm of Possession, Helm of the Host, Lavaspur Boots, Library of Leng, Mana Vault, Mind Stone, Mithril Coat, Mox Diamond, Mox Opal, Mystic Forge, Phyrexian Portal, Planar Portal, Planetarium of Wan Shi Tong, Portal to Phyrexia, Scroll Rack, Sensei's Divining Top, Skullclamp, Sol Ring, Swiftfoot Boots, The One Ring, Thought Vessel, Thran Dynamo, Ur-Golem's Eye, Urza's Incubator, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
+**Artifacts (39).** Altar of Dementia, Ashnod's Altar, Bag of Holding, Basalt Monolith, Blasting Station, Collector's Vault, Cosmic Cube, Currency Converter, Eldrazi Monument, Everflowing Chalice, Fellwar Stone, Forsaken Monument, Grim Monolith, Hedron Archive, Helm of Possession, Helm of the Host, Lavaspur Boots, Library of Leng, Mana Vault, Mind Stone, Mithril Coat, Mox Opal, Mystic Forge, Phyrexian Portal, Planar Portal, Planetarium of Wan Shi Tong, Portal to Phyrexia, Scroll Rack, Sensei's Divining Top, Sol Ring, Swiftfoot Boots, The One Ring, Thought Vessel, Thran Dynamo, Ur-Golem's Eye, Urza's Incubator, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
 
 ## Import list (100)
 
@@ -249,11 +251,11 @@ Bracket 4. Tell the table before the game:
 1 Lavaspur Boots
 1 Library of Leng
 1 Mana Vault
+1 Metalworker
 1 Meteor Golem
 1 Mind Stone
 1 Mithril Coat
 1 Molecule Man
-1 Mox Diamond
 1 Mox Opal
 1 Mutavault
 1 Mystic Forge
@@ -267,13 +269,13 @@ Bracket 4. Tell the table before the game:
 1 Scroll Rack
 1 Sensei's Divining Top
 1 Shrine of the Forsaken Gods
-1 Skullclamp
 1 Sol Ring
 1 Spawnbed Protector
 1 Spawnsire of Ulamog
 1 Strip Mine
 1 Surveillance Room
 1 Swiftfoot Boots
+1 Tezzeret, Cruel Captain
 1 The One Ring
 1 Thespian's Stage
 1 Thought Vessel

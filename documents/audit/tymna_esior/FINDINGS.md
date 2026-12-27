@@ -11,6 +11,17 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-27: the Jin-Gitaxias deck is broken up; four swaps (JD's choice; list change only, not simulated)
+- **Why:** JD broke up the Jin deck so its real cards replace proxies in the other decks. JD chose the swaps; cuts were proxies first.
+- **Out => In:** Archangel of Thune => Jin-Gitaxias, Progress Tyrant; Imperial Seal => Muddle the Mixture; Darkslick Shores => Talon Gates of Madara; Three Blind Mice => Shark Typhoon.
+- **Job lost:** a lifelink body and counters for every life gain; a one-mana any-card tutor; an untapped blue-black land; a Saga for the graveyard (JD's own card).
+- **Job gained:** the best reanimation target in the deck (Entomb, then Dance of the Dead), which counters one opposing spell a turn; a counterspell that is also a tutor for mana value 2; a land that phases a creature out; an enchantment that cycles into the graveyard at instant speed.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** tutors 7 => 6 (61% => 55%), 7 with the transmute; protection 9 => 10 (71% => 75%); life gain 5 => 4 (49% => 41%); graveyard fuel 11 => 11 with Shark Typhoon (the recorded count, which does not name it, is 10, its floor).
+- **Counts:** enchantment cards 28 (28); instants 17 => 18; sorceries 6 => 5; blue pips 23 => 28, white 51 => 48, black 14 => 13; land sources {U} 15 => 14, {B} 13 => 12; Game Changers 13 => 12. Total mana value 203 => 209. The land model in the guide was not re-run.
+- **Checks:** every card in is Commander-legal and inside the colour identity (`cardgen validate`); every card out was in this deck's list on origin/main (db3071839); `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 2 included combinations as before.
+- **Engine facts (after the verdict):** all four are Full. The plan file drops the three cards that left; Jin-Gitaxias and Muddle the Mixture have no row. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen validate`; `cardgen ownership --check`.
+
 ## 2026-12-26: Court of Cunning => Karmic Justice (JD's choice; list change only, not simulated)
 - **Why:** JD asked which deck fits Karmic Justice best. This one: 28 enchantments, enchantment removal on Test of Endurance as a named weakness, Enlightened Tutor to find it and three cards that return it. The cut is a proxy at the same mana value and type.
 - **Job lost:** the monarch, and a self-mill of two (ten as the monarch) each upkeep.

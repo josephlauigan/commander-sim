@@ -135,7 +135,7 @@
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Captain Sisay, Gavony Township (`proxy`; no deck now, no spare record; printing moc 406 removed) out for Karn's Bastion (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Noctis, JD's physical deck keeps Watery Grave and Morphic Pool: Choked Estuary and Fetid Pools (`proxy`, PROVISIONAL; no deck now) out, Watery Grave (trk 306) and Morphic Pool (trc 540) back as `proxy` (JD's tagged list). Arcane Sanctum `proxy` PROVISIONAL => `have` (JD's tagged list, brc 173). No `copies` changes.
 version = 1
-updated = "2026-12-26"
+updated = "2026-12-27"
 
 [deck.molecule_man]
 # 2026-12-21 (JD, the Library of Leng package, four for four; list change only, not simulated): Crystal Ball, Solemn Simulacrum, Lightning Greaves and Expedition Map (all `proxy`) leave with no spare record (their printing lines go too); Library of Leng, Collector's Vault, Bag of Holding and Currency Converter are `have` (JD: he owns all four; no printing lines yet). Proxy 45 => 41, have 50 => 54.
@@ -152,11 +152,14 @@ confirmed = "2026-12-26"
 # 2026-12-11 (JD, later): Ghost Quarter (`proxy`; it stays in the Karn Reforged deck) out for War Room (`proxy`, PROVISIONAL: JD has not said whether he has a second copy besides the Karn Reforged one).
 # 2026-12-11 (JD): the sheoldred box becomes the ulamog deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Scroll Rack. Proxies 40.
+# 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): JD's real copies from the Jin deck replace the proxies (`proxy` => `have`): Ancient Tomb; Basalt Monolith; Grim Monolith; Mana Vault; Mox Opal; Sensei's Divining Top; Sol Ring; The One Ring; Thran Dynamo; Ugin, the Ineffable; Urza's Mine; Urza's Power Plant; Urza's Tower. Out => in: Mox Diamond (`proxy`) => Metalworker (`have`, from the jin_gitaxias deck); Skullclamp (`proxy`) => Tezzeret, Cruel Captain (`have`, from the jin_gitaxias deck). Proxies 40 => 25.
 have = [
   "All Is Dust",
   "Altar of Dementia",
+  "Ancient Tomb",
   "Artisan of Kozilek",
   "Bag of Holding",
+  "Basalt Monolith",
   "Bonders' Enclave",
   "Collector's Vault",
   "Cosmic Cube",
@@ -170,8 +173,9 @@ have = [
   "Endbringer",
   "Everflowing Chalice",
   "Eye of Ugin",
-  { card = "Fellwar Stone", copies = 4 },
+  { card = "Fellwar Stone", copies = 3 },
   "Field of the Dead",
+  "Grim Monolith",
   "Hall of Echoes",
   "Hedron Archive",
   "Helm of Possession",
@@ -180,9 +184,12 @@ have = [
   "Kozilek, Butcher of Truth",
   "Lavaspur Boots",
   "Library of Leng",
+  "Mana Vault",
+  "Metalworker",
   "Meteor Golem",
   { card = "Mind Stone", copies = 3 },
   "Mithril Coat",
+  "Mox Opal",
   "Mutavault",
   "Oblivion Sower",
   "Phyrexian Portal",
@@ -190,12 +197,18 @@ have = [
   "Reliquary Tower",
   "Sanctum of Ugin",
   "Scroll Rack",
+  "Sensei's Divining Top",
+  { card = "Sol Ring", copies = 5 },
   "Spawnbed Protector",
   "Spawnsire of Ulamog",
   "Swiftfoot Boots",
+  "Tezzeret, Cruel Captain",
+  "The One Ring",
   "Thespian's Stage",
   "Thought Vessel",
+  "Thran Dynamo",
   "Ugin's Labyrinth",
+  "Ugin, the Ineffable",
   "Ugin, the Spirit Dragon",
   "Ulamog's Crusher",
   "Ulamog, the Defiler",
@@ -203,51 +216,39 @@ have = [
   "Ur-Golem's Eye",
   "Urza's Factory",
   { card = "Urza's Incubator", copies = 2 },
+  "Urza's Mine",
+  "Urza's Power Plant",
+  "Urza's Tower",
   "Void Winnower",
   "Wayfarer's Bauble",
-  { card = "Whispersilk Cloak", copies = 2 },
+  "Whispersilk Cloak",
   "Worn Powerstone",
   "Zhulodok, Void Gorger",
 ]
 proxy = [
-  "Ancient Tomb",
   "Ashnod's Altar",
-  "Basalt Monolith",
   "Blasting Station",
   "Cavern of Souls",
   "Command Beacon",
-  "Conduit Pylons",
   "Conduit of Ruin",
+  "Conduit Pylons",
   "Echoes of Eternity",
   "Eldrazi Temple",
   "Forsaken Monument",
   "Glaring Fleshraker",
-  "Grim Monolith",
   "Helm of the Host",
   "Inventors' Fair",
   "It That Heralds the End",
   "Kozilek, the Great Distortion",
-  "Mana Vault",
   "Molecule Man",
-  "Mox Diamond",
-  "Mox Opal",
   "Mystic Forge",
   "Planetarium of Wan Shi Tong",
   "Portal to Phyrexia",
-  "Sensei's Divining Top",
   "Shrine of the Forsaken Gods",
-  "Skullclamp",
-  "Sol Ring",
   "Strip Mine",
   "Surveillance Room",
-  "The One Ring",
-  "Thran Dynamo",
-  "Ugin, the Ineffable",
   "Ulamog's Dreadsire",
   "Ulamog, the Ceaseless Hunger",
-  "Urza's Mine",
-  "Urza's Power Plant",
-  "Urza's Tower",
   "Wasteland",
   "Zhalfirin Void",
 ]
@@ -273,6 +274,7 @@ missing = []
 confirmed = "2026-12-26"
 # 2026-12-26 (JD; list change only, not simulated): Brainstorm (`proxy`; it stays `proxy` in `[deck.arzakon]`) out for Exosuit Savior (`have`: JD's copy, JD's tagged list of 2026-12-26).
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Exosuit Savior; Imotekh the Stormlord. Proxies 13.
+# 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): Out => in: Bolas's Citadel (`proxy`) => Karn, Legacy Reforged (`have`, from the jin_gitaxias deck); Drowned Catacomb (`proxy`) => Urza's Saga (`have`, from the jin_gitaxias deck); Morphic Pool (`proxy`) => Seat of the Synod (`have`, from the jin_gitaxias deck); Diabolic Tutor (`have`) => Tezzeret the Seeker (`have`, from the jin_gitaxias deck); Coalition Relic (`have`) => Urza, Lord High Artificer (`have`, from the jin_gitaxias deck); Geist of Saint Thalia (`have`) => Foundry Inspector (`have`, from the jin_gitaxias deck); Clone (`have`) => Sculpting Steel (`have`, from the jin_gitaxias deck); Impulse (`have`) => Trinket Mage (`have`, from the jin_gitaxias deck); Lunar Insight (`have`) => Karn, Scion of Urza (`have`, from the jin_gitaxias deck); Swords to Plowshares (`proxy`) => Unwinding Clock (`have`, from the jin_gitaxias deck). Proxies 13 => 9.
 have = [
   "Alpharael, Dreaming Acolyte",
   "An Offer You Can't Refuse",
@@ -285,15 +287,12 @@ have = [
   { card = "Bitter Triumph", copies = 3 },
   "Bösium Strip",
   "Chromatic Star",
-  "Clone",
-  "Coalition Relic",
   { card = "Command Tower", copies = 6 },
   { card = "Counterspell", copies = 2 },
   "Cryogen Relic",
   "Cut Down",
   "Damnation",
   "Deadly Dispute",
-  { card = "Diabolic Tutor", copies = 2 },
   "Dimir Signet",
   "Dismember",
   "Emet-Selch of the Third Seat",
@@ -305,17 +304,17 @@ have = [
   "Fatal Push",
   { card = "Feed the Swarm", copies = 3 },
   "Forbidden Alchemy",
+  "Foundry Inspector",
   "Gandalf the White",
-  "Geist of Saint Thalia",
   { card = "Glacial Fortress", copies = 2 },
   "Ichor Wellspring",
   "Imotekh the Stormlord",
-  "Impulse",
   "Jidoor, Aristocratic Capital // Overture",
+  "Karn, Legacy Reforged",
+  "Karn, Scion of Urza",
   "Karn, the Great Creator",
   "Kitesail Freebooter",
   "Kitsa, Otterball Elite",
-  "Lunar Insight",
   { card = "Marauding Blight-Priest", copies = 2 },
   "Mindbreak Trap",
   "Mycosynth Golem",
@@ -328,33 +327,36 @@ have = [
   "Port Town",
   "Prairie Stream",
   "Rewrite Regrets",
-  { card = "Sai, Master Thopterist", copies = 2 },
+  "Sai, Master Thopterist",
+  "Sculpting Steel",
+  "Seat of the Synod",
   { card = "Skullclamp", copies = 2 },
   "Smothering Tithe",
   "Snapcaster Mage",
-  { card = "Solemn Simulacrum", copies = 2 },
+  "Solemn Simulacrum",
   "Spire of Industry",
   "Talisman of Dominance",
   "Talisman of Progress",
+  "Tezzeret the Seeker",
   "The Mightstone and Weakstone",
   "The Theorist, Jace Beleren",
   "Thopter Foundry",
   "Treno, Dark City",
+  "Trinket Mage",
   { card = "Underground River", copies = 2 },
   "Unearth",
   "Unmarked Grave",
+  "Urza's Saga",
+  "Unwinding Clock",
+  "Urza, Lord High Artificer",
 ]
 proxy = [
-  "Bolas's Citadel",
-  "Drowned Catacomb",
   "Entomb",
   "Mana Confluence",
-  "Morphic Pool",
   "Pactdoll Terror",
   "Sheoldred, the Apocalypse",
   "Sol Ring",
   "Sunken Hollow",
-  "Swords to Plowshares",
   "Toxic Deluge",
   "Watery Grave",
   "Yawgmoth's Will",
@@ -381,6 +383,7 @@ confirmed = "2026-12-26"
 # 2026-12-14 (JD, later): Perplex (`proxy`) out for The Queen of Dale (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does; no printing line).
 # 2026-12-26 (JD; list change only, not simulated): Court of Cunning (`proxy`) out for Karmic Justice (`have`: JD's copy, JD's tagged list of 2026-12-26).
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Karmic Justice. Proxies 19.
+# 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): Out => in: Archangel of Thune (`proxy`) => Jin-Gitaxias, Progress Tyrant (`have`, from the jin_gitaxias deck); Imperial Seal (`proxy`) => Muddle the Mixture (`have`, from the jin_gitaxias deck); Darkslick Shores (`proxy`) => Talon Gates of Madara (`have`, from the jin_gitaxias deck); Three Blind Mice (`have`) => Shark Typhoon (`have`, from the jin_gitaxias deck). Proxies 19 => 16.
 have = [
   "Abeyance",
   { card = "Arcane Signet", copies = 4 },
@@ -419,9 +422,11 @@ have = [
   "Grand Abolisher",
   "Grim Tutor",
   "Illusions of Grandeur",
+  "Jin-Gitaxias, Progress Tyrant",
   "Karmic Justice",
   "Leyline of Hope",
   "Mana Confluence",
+  "Muddle the Mixture",
   "Mystic Remora",
   "Mystical Tutor",
   "Opalescence",
@@ -435,6 +440,7 @@ have = [
   "Rhystic Study",
   "Sakashima the Impostor",
   "Samut, Tyrant of Naktamun",
+  "Shark Typhoon",
   "Silence",
   "Skyclave Apparition",
   { card = "Sol Ring", copies = 5 },
@@ -442,6 +448,7 @@ have = [
   "Stiltzkin, Moogle Merchant",
   { card = "Swords to Plowshares", copies = 2 },
   { card = "Talisman of Hierarchy", copies = 2 },
+  "Talon Gates of Madara",
   "Telepathy",
   "Test of Endurance",
   "The Cruelty of Gix",
@@ -449,7 +456,6 @@ have = [
   "The Queen of Dale",
   "The Restoration of Eiganjo // Architect of Restoration",
   "The Wind Crystal",
-  "Three Blind Mice",
   "Treachery",
   "Trouble in Pairs",
   "Tymaret Calls the Dead",
@@ -459,13 +465,10 @@ have = [
   "Vampiric Tutor",
 ]
 proxy = [
-  "Archangel of Thune",
   "Concealed Courtyard",
-  "Darkslick Shores",
   "Enlightened Tutor",
   "Flooded Strand",
   "Hall of Heliod's Generosity",
-  "Imperial Seal",
   "Ishgard, the Holy See // Faith & Grief",
   "Marsh Flats",
   "Morphic Pool",
@@ -492,6 +495,7 @@ missing = []
 # 2026-12-19 (JD): the Scion deck is retired (its list is the test seat `scion_dragons_retired`) and the Zirda, the Dawnwaker deck takes its slot: JD's list marks 37 cards `have` (Zirda, the Dawnwaker is recorded here like any card) and 41 `proxy`; basic lands are never listed. Seven `have` cards are new records (Zirda, the Dawnwaker; Breeches, Brazen Plunderer; Beast of Burden; Young Pyromancer; Triple Triad; Lightning Bolt; Clifftop Retreat: owned, in no deck's records before, and in no spare list to leave); the other 30 keep their Scion records. Dragon's Rage Channeler and Furycalm Snarl are `proxy` until JD says he owns them. The 34 owned cards the Zirda list does not play as `have` leave no record here (no spares file, JD 2026-12-03; Swords to Plowshares, Path to Exile and Command Tower are in the Zirda list as `proxy` because JD's copies go to the Arzakon deck; Llanowar Elves, Swords to Plowshares, Path to Exile and Command Tower lose one `copies` in the decks that still have them); the Scion proxies not in the Zirda list just leave. The Step 3 list PR records the 14 cards that move to other decks as `have` there.
 confirmed = "2026-12-26"
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). No status change. Proxies 22.
+# 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): JD's real copies from the Jin deck replace the proxies (`proxy` => `have`): Lightning Greaves; War Room. Out => in: Professional Face-Breaker (`proxy`) => Sword of Feast and Famine (`have`, from the jin_gitaxias deck); Dragon's Hoard (`proxy`) => Coalition Relic (`have`, from the noctis deck). Proxies 22 => 18.
 have = [
   "Abrade",
   { card = "Arcane Signet", copies = 4 },
@@ -505,13 +509,14 @@ have = [
   "Captain Lannery Storm",
   "Chaos Warp",
   "Clifftop Retreat",
+  "Coalition Relic",
   { card = "Command Tower", copies = 6 },
   "Draconic Visitor",
   "Dragon Tempest",
   "Dragon's Rage Channeler",
   "Dragonspeaker Shaman",
   { card = "Exotic Orchard", copies = 3 },
-  { card = "Fellwar Stone", copies = 4 },
+  { card = "Fellwar Stone", copies = 3 },
   "Furycalm Snarl",
   "Gamble",
   "Glorybringer",
@@ -520,6 +525,7 @@ have = [
   "Kiki-Jiki, Mirror Breaker",
   "Lathliss, Dragon Queen",
   "Lightning Bolt",
+  "Lightning Greaves",
   "Manaform Hellkite",
   "Minas Tirith",
   { card = "Mind Stone", copies = 3 },
@@ -537,6 +543,7 @@ have = [
   "Sneak Attack",
   { card = "Sol Ring", copies = 5 },
   "Summon: Bahamut",
+  "Sword of Feast and Famine",
   "Talisman of Conviction",
   "Teeka's Dragon",
   "The Fire Crystal",
@@ -545,6 +552,7 @@ have = [
   "Unexpected Windfall",
   { card = "Urza's Incubator", copies = 2 },
   "Vandalblast",
+  "War Room",
   "Yoshimaru, Ever Faithful",
   "Young Pyromancer",
   "Zealous Conscripts",
@@ -554,7 +562,6 @@ proxy = [
   "Aggravated Assault",
   "Arid Mesa",
   "Deflecting Swat",
-  "Dragon's Hoard",
   "Dragonlord's Servant",
   "Enlightened Tutor",
   "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
@@ -562,17 +569,14 @@ proxy = [
   "Helm of the Host",
   "Inspiring Vantage",
   "Jeska's Will",
-  "Lightning Greaves",
   "Mox Amber",
   "Path to Exile",
-  "Professional Face-Breaker",
   "Purphoros, Bronze-Blooded",
   "Sacred Foundry",
   "Swords to Plowshares",
   "Teferi's Protection",
   "Terror of the Peaks",
   "Thran Dynamo",
-  "War Room",
 ]
 missing = []
 
@@ -615,6 +619,7 @@ confirmed = "2026-12-26"
 have = [
   "Accursed Marauder",
   "Anguished Unmaking",
+  "Animate Dead",
   "Ash Barrens",
   "Barad-dûr",
   { card = "Bitter Triumph", copies = 3 },
@@ -660,6 +665,7 @@ have = [
   "Plaguecrafter",
   "Priest of Forgotten Gods",
   "Read the Bones",
+  "Reanimate",
   "Ritual of the Machine",
   "Rogue's Passage",
   "Sheoldred's Edict",
@@ -679,8 +685,6 @@ have = [
   "Volrath the Fallen",
   "Warren Soultrader",
   "Woe Strider",
-  "Animate Dead",
-  "Reanimate",
 ]
 proxy = [
   "Arcane Signet",
@@ -700,106 +704,6 @@ proxy = [
 ]
 missing = []
 
-[deck.jin_gitaxias]
-# 2026-12-21 (JD, Kuldotha Forgemaster => Snap in the Jin deck; list change only, not simulated): Kuldotha Forgemaster (`proxy`) leaves with no spare record (its printing line goes too); Snap is `have` (JD, 2026-12-21: he owns it; no printing line yet). Proxy 39 => 38, have 41 => 42.
-# 2026-12-21 (JD, Coalition Relic => Urza, Lord High Artificer in the Jin deck; list change only, not simulated): Coalition Relic (`proxy`) leaves with no spare record; Urza, Lord High Artificer is `have`: JD's own copy, a spare with no deck since it left the Tymna/Thrasios list on 2026-12-05 (printing `(fca) 5`, from that note). Proxy 40 => 39, have 40 => 41.
-# 2026-12-21 (JD): the deck key `karn_reforged` is now `jin_gitaxias` (a rename: the table `[deck.karn_reforged]` is `[deck.jin_gitaxias]`; no card or status changes).
-# 2026-12-20 (JD, Transmute Artifact => Muddle the Mixture in the Jin deck, after a goldfish; list change only, not simulated by the engine; evidence in the guide and FINDINGS): Transmute Artifact (`proxy`) leaves with no spare record; Muddle the Mixture is `proxy`, PROVISIONAL (JD does not have it yet; move it to `have` when he does; no printing line for a new card). Proxy 40 => 40, have 40.
-# 2026-12-20 (JD, land swaps after the Jin rebuild; list change only, not simulated by the engine; goldfish evidence in the guide and FINDINGS): Command Beacon => Tolaria West, Cavern of Souls => Seat of the Synod, Buried Ruin, Mishra's Workshop and Inventors' Fair => Island (three Islands, basics, never recorded). The five cards out are `proxy` and leave with no spare record; Tolaria West and Seat of the Synod are `proxy`, PROVISIONAL (JD does not have them yet; move one to `have` when he does; no printing lines for new cards). Proxy 43 => 40, have 40.
-# 2026-12-20 (JD, Jin-Gitaxias rebuild; list change only, not simulated by the engine): Jin-Gitaxias, Progress Tyrant replaces Karn, Legacy Reforged as commander (Karn moves into the 99, still `have`); the list is JD's approved final Jin list, 43 cards out (and the five Wastes) and 31 in (and 17 Islands), 52 stay. Out: 27 `have` cards (no spare record; three of them, Mycosynth Golem, Mycosynth Lattice and Planar Bridge, are recorded in the Noctis and Zirda decks by the next change) and 16 `proxy` cards. In: Sapphire Medallion and Ugin's Binding (`have`, JD's new copies); 29 cards `proxy`, PROVISIONAL (Jin, Isochron Scepter, Dramatic Reversal, Power Artifact, Stroke of Genius, Rocket Launcher, Fabricate, Transmute Artifact, Whir of Invention, Reshape, Tezzeret the Seeker, Mystical Tutor, Trinket Mage, Tribute Mage, Etherium Sculptor, Arcane Signet, Coalition Relic, Mind Stone, Thought Vessel, Sai, Master Thopterist, Endless Atlas, Retrofitter Foundry, Shark Typhoon, Force of Will, Pact of Negation, Mana Drain, Cyclonic Rift, Academy Ruins and Mystic Sanctuary: JD has not said he owns any of them; some are `have` in his other decks, and moving a copy is his call). 17 Islands (basics, never recorded) replace the Wastes and the Snow-Covered Wastes. The `confirmed` date below is for the old list.
-# 2026-12-19 (JD, from his tagged Archidekt list of the Karn Reforged deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: War Room.
-# 2026-12-18 (JD, from his physical Karn Reforged list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. No list change. Status changes: `proxy` => `have`: Temple of the False God, Wayfarer's Bauble.
-# 2026-12-14 (JD): Molecule Man (`have`) out for Duplicant (list change only, not simulated). Molecule Man becomes the Ulamog deck's commander and is recorded `have` there in the same PR, so `cardgen ownership --check` shows it in two decks until the PR merges. Duplicant is recorded `proxy`, PROVISIONAL: JD owns a Duplicant (the 2026-12-09 note) that is in no deck's `have` list now; move it to `have` if he puts it here. A second 2026-12-14 change in the same PR: Mithril Coat (`have`) out for Darksteel Plate (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does; no printing line). The Coat is recorded `have` in the Ulamog deck in the same PR, so `cardgen ownership --check` shows it in two decks until the PR merges.
-confirmed = "2026-12-26"
-# 2026-12-13 (JD): three Wastes (basics, never recorded) out for Field of the Dead, Snow-Covered Wastes and Temple of the False God; the point is the land names, because Field of the Dead needs seven lands with different names and a second Wastes does not count. Field of the Dead is `have`: his own copy (printing spg 28), which leaves the Scion deck in the Scion PR, so `cardgen ownership --check` warns about two decks until that merges. Temple of the False God is `proxy`, PROVISIONAL: JD will confirm ownership later (move it to `have` if he owns it; no printing line yet). Snow-Covered Wastes is a basic land (basics, snow basics included, are never listed): no record, and JD will provide ownership and its printing later. List change only, not simulated.
-# 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Jin-Gitaxias, Progress Tyrant; Muddle the Mixture; Rocket Launcher; Sai, Master Thopterist; Seat of the Synod; Shark Typhoon; Solemn Simulacrum; Stroke of Genius; Tezzeret the Seeker; Tolaria West; Trinket Mage. Proxies 27.
-have = [
-  "Ancient Tomb",
-  "Basalt Monolith",
-  "Batterskull",
-  "Blightsteel Colossus",
-  { card = "Fellwar Stone", copies = 4 },
-  "Foundry Inspector",
-  "Galvanic Key",
-  "Grim Monolith",
-  "Jin-Gitaxias, Progress Tyrant",
-  "Karn Liberated",
-  "Karn, Legacy Reforged",
-  "Karn, Scion of Urza",
-  "Lightning Greaves",
-  "Lotus Petal",
-  "Mana Vault",
-  "Metalworker",
-  "Mox Opal",
-  "Muddle the Mixture",
-  "Rings of Brighthearth",
-  "Rocket Launcher",
-  { card = "Sai, Master Thopterist", copies = 2 },
-  "Sapphire Medallion",
-  "Sculpting Steel",
-  "Seat of the Synod",
-  "Sensei's Divining Top",
-  "Shark Typhoon",
-  "Snap",
-  { card = "Sol Ring", copies = 5 },
-  { card = "Solemn Simulacrum", copies = 2 },
-  "Steel Hellkite",
-  "Stroke of Genius",
-  "Sword of Feast and Famine",
-  "Talon Gates of Madara",
-  "Temple of the False God",
-  "Tezzeret the Seeker",
-  "Tezzeret, Cruel Captain",
-  "The One Ring",
-  "Thran Dynamo",
-  "Tolaria West",
-  "Trinket Mage",
-  "Ugin's Binding",
-  "Ugin, the Ineffable",
-  "Umezawa's Jitte",
-  "Unwinding Clock",
-  "Urza's Mine",
-  "Urza's Power Plant",
-  "Urza's Saga",
-  "Urza's Tower",
-  "Urza, Lord High Artificer",
-  "Voltaic Key",
-  "Walking Ballista",
-  "War Room",
-  { card = "Whispersilk Cloak", copies = 2 },
-]
-proxy = [
-  "Academy Ruins",
-  "Arcane Signet",
-  "Cyclonic Rift",
-  "Dramatic Reversal",
-  "Endless Atlas",
-  "Etherium Sculptor",
-  "Everflowing Chalice",
-  "Fabricate",
-  "Force of Will",
-  "Isochron Scepter",
-  "Mana Drain",
-  "Mind Stone",
-  "Mox Diamond",
-  "Myr Battlesphere",
-  "Mystic Forge",
-  "Mystic Sanctuary",
-  "Mystical Tutor",
-  "Pact of Negation",
-  "Power Artifact",
-  "Reshape",
-  "Retrofitter Foundry",
-  "Skullclamp",
-  "Staff of Domination",
-  "Thought Vessel",
-  "Tribute Mage",
-  "Whir of Invention",
-  "Wurmcoil Engine",
-]
-missing = []
-
-
 [deck.captain_sisay]
 # 2026-12-24 (JD, list change only, not simulated): Master Chef (`proxy`) out for Conjurer's Closet (`have`: JD's copy, moved from the Lurrus deck with its printing inr 321). Proxy 20 => 19.
 # 2026-12-21 (JD): Gavony Township (`proxy`) out for Karn's Bastion (`have`: JD's copy, no printing line yet).
@@ -818,6 +722,7 @@ confirmed = "2026-12-26"
 # 2026-12-26 (JD; list change only, not simulated): Ojer Taq, Deepest Foundation (`proxy`) out for Meltstrider Eulogist (`have`: JD's copy, JD's tagged list of 2026-12-26).
 # 2026-12-26 (JD's list): Canopy Vista (`proxy`) out for Temple Garden (`proxy`, printing trk 301).
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: All-Fates Stalker; Boseiju, Who Endures; Captain Sisay; Cathars' Crusade; Meltstrider Eulogist. Proxies 13.
+# 2026-12-27 (JD; list change only, not simulated): Fyndhorn Elves (`proxy`) out for Umezawa's Jitte (`have`: JD's copy, from the jin_gitaxias deck). Proxies 13 => 12.
 have = [
   "Akroma's Will",
   "All-Fates Stalker",
@@ -880,6 +785,7 @@ have = [
   "The Mind Stone",
   "Tireless Tracker",
   "Ultima",
+  "Umezawa's Jitte",
   "Witch Enchanter // Witch-Blessed Meadow",
   "Wood Elves",
   "Worldly Tutor",
@@ -891,7 +797,6 @@ proxy = [
   "Elspeth, Storm Slayer",
   "Eternal Witness",
   "Finale of Devastation",
-  "Fyndhorn Elves",
   "Mondrak, Glory Dominus",
   "Parallel Lives",
   "Privileged Position",
@@ -925,6 +830,7 @@ confirmed = "2026-12-26"
 # 2026-12-14 (JD): The Black Gate (`have`, JD's copy, printing hoc 47; no deck now, no spare record) out for a 23rd Swamp (basic, not recorded).
 # 2026-12-17 (JD, yes): Dark Ritual `proxy` => `have` (`copies = 2` with the Arzakon box): the copy freed from the Emet-Selch box (now the Noctis box) moves here.
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Bloodletter of Aclazotz. Proxies 17.
+# 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): Out => in: Grim Tutor (`proxy`) => Diabolic Tutor (`have`, from the noctis deck). Proxies 17 => 16.
 have = [
   "Ashnod's Altar",
   "Barren Moor",
@@ -942,6 +848,7 @@ have = [
   "Corpse Dance",
   "Dark Confidant",
   "Diabolic Intent",
+  { card = "Diabolic Tutor", copies = 2 },
   "Falkenrath Noble",
   { card = "Feed the Swarm", copies = 3 },
   "Geier Reach Sanitarium",
@@ -1000,7 +907,6 @@ proxy = [
   "Enduring Tenacity",
   "Exquisite Blood",
   "Gravecrawler",
-  "Grim Tutor",
   "Mana Vault",
   "Necropotence",
   "Nim Deathmantle",
@@ -1021,12 +927,15 @@ confirmed = "2026-12-26"
 # 2026-12-14 (JD, later): Arzakon becomes the commander (JD's own copy, `have`, moved here from the Scion deck, printing mbc 33); Garth One-Eye moves into the 99. Out: Drannith Magistrate, Aven Mindcensor, Opposition Agent, Toxic Deluge, Merchant Scroll, Sign in Blood. In: Conqueror's Flail, Flusterstorm, Dovin's Veto, Regrowth, Disenchant, all recorded `proxy` (PROVISIONAL, as the rest of this deck).
 # 2026-12-17 (JD, yes): Snuff Out `proxy` => `have`: the copy freed from the Lurrus box (old Noctis box) moves here.
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Lim-Dûl's Vault; Orim's Chant; Snuff Out. Proxies 53.
+# 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): JD's real copies from the Jin deck replace the proxies (`proxy` => `have`): Blightsteel Colossus; Lotus Petal. Out => in: Worldly Tutor (`proxy`) => Rings of Brighthearth (`have`, from the jin_gitaxias deck); Vindicate (`proxy`) => Walking Ballista (`have`, from the jin_gitaxias deck); Cabal Ritual (`proxy`) => Geist of Saint Thalia (`have`, from the noctis deck); Grim Monolith (`proxy`) => Basalt Monolith (`proxy`, from the molecule_man deck). Proxies 53 => 48.
 have = [
   "Ad Nauseam",
   { card = "Arcane Signet", copies = 4 },
   "Arzakon",
+  "Blightsteel Colossus",
   "Brainstorm",
   { card = "Chromatic Lantern", copies = 2 },
+  { card = "Command Tower", copies = 6 },
   "Conqueror's Flail",
   "Dark Ritual",
   { card = "Diabolic Tutor", copies = 2 },
@@ -1034,41 +943,43 @@ have = [
   "Dockside Extortionist",
   "Doomsday",
   "Duress",
-  { card = "Fellwar Stone", copies = 4 },
+  { card = "Fellwar Stone", copies = 3 },
   "Flare of Fortitude",
   "Garth One-Eye",
+  "Geist of Saint Thalia",
   "Hexing Squelcher",
   "Kyodai, Soul of Kamigawa",
   "Leyline of the Guildpact",
   "Lim-Dûl's Vault",
+  "Lotus Petal",
   "Mana Crypt",
   "Near-Death Experience",
   "Necropotence",
   { card = "Night's Whisper", copies = 3 },
   "Orim's Chant",
+  { card = "Path to Exile", copies = 2 },
   "Planar Collapse",
   "Platinum Angel",
   "Ponder",
   "Preordain",
   "Relic of Sauron",
+  "Rings of Brighthearth",
   "Snuff Out",
+  { card = "Swords to Plowshares", copies = 2 },
   "Tainted Pact",
   "Teferi's Protection",
   "Tinker",
+  "Walking Ballista",
   "Yawgmoth's Bargain",
   "Yawgmoth's Will",
-  { card = "Swords to Plowshares", copies = 2 },
-  { card = "Path to Exile", copies = 2 },
-  { card = "Command Tower", copies = 6 },
 ]
 proxy = [
   "Academy Rector",
+  "Basalt Monolith",
   "Beseech the Mirror",
-  "Blightsteel Colossus",
   "Blood Crypt",
   "Borne Upon a Wind",
   "Breeding Pool",
-  "Cabal Ritual",
   "Chrome Mox",
   "Demonic Tutor",
   "Diabolic Intent",
@@ -1081,14 +992,12 @@ proxy = [
   "Force of Will",
   "Godless Shrine",
   "Grand Abolisher",
-  "Grim Monolith",
   "Grim Tutor",
   "Hallowed Fountain",
   "Idyllic Tutor",
   "Imperial Seal",
   "Indatha Triome",
   "Intuition",
-  "Lotus Petal",
   "Mana Drain",
   "Marsh Flats",
   "Misty Rainforest",
@@ -1110,10 +1019,8 @@ proxy = [
   "Urborg, Tomb of Yawgmoth",
   "Vampiric Tutor",
   "Vedalken Orrery",
-  "Vindicate",
   "Voice of Victory",
   "Watery Grave",
-  "Worldly Tutor",
   "Zagoth Triome",
 ]
 missing = []

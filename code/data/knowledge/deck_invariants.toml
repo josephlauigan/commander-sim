@@ -96,7 +96,7 @@ source = "guide: The packages (Second win route); JD answer 27"
 [[deck.arzakon.invariant]]
 name = "Artifact mana for Tinker"
 count = "cards"
-cards = ["Sol Ring", "Mana Crypt", "Chrome Mox", "Mox Diamond", "Lotus Petal", "Grim Monolith", "Arcane Signet", "Fellwar Stone", "Chromatic Lantern", "Relic of Sauron"]
+cards = ["Sol Ring", "Mana Crypt", "Chrome Mox", "Mox Diamond", "Lotus Petal", "Arcane Signet", "Fellwar Stone", "Chromatic Lantern", "Relic of Sauron", "Basalt Monolith"]
 min = 8
 why = "Tinker sacrifices an artifact, and these also pay for the early turns."
 source = "guide: Mulligans, Second win route"
@@ -170,7 +170,7 @@ source = "guide: At a glance (Wins), How the deck wins"
 [[deck.mikaeus.invariant]]
 name = "Tutors"
 count = "cards"
-cards = ["Demonic Tutor", "Diabolic Intent", "Vampiric Tutor", "Imperial Seal", "Grim Tutor", "Profane Tutor", "Grim Servant"]
+cards = ["Demonic Tutor", "Diabolic Intent", "Vampiric Tutor", "Imperial Seal", "Profane Tutor", "Grim Servant", "Diabolic Tutor"]
 min = 5
 why = "They find the missing piece of a loop."
 source = "guide: What to tutor for; JD answer 14"
@@ -219,7 +219,7 @@ source = "guide: The packages; FINDINGS 2026-12-14"
 [[deck.tymna_esior.invariant]]
 name = "Graveyard fuel"
 count = "cards"
-cards = ["The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix", "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Cemetery Tampering", "Entomb", "Attunement", "Frantic Search", "Gifts Ungiven"]
+cards = ["The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix", "Tymaret Calls the Dead", "The Restoration of Eiganjo // Architect of Restoration", "Cemetery Tampering", "Entomb", "Attunement", "Frantic Search", "Gifts Ungiven"]
 min = 10
 why = "Replenish does nothing until enchantments are in the graveyard."
 source = "guide: The packages (Graveyard fuel); FINDINGS 2026-12-12"
@@ -235,7 +235,7 @@ source = "guide: At a glance (Weak to), Protect the spell; FINDINGS 2026-12-21 (
 [[deck.tymna_esior.invariant]]
 name = "Tutors"
 count = "cards"
-cards = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Grim Tutor", "Imperial Seal", "Gifts Ungiven"]
+cards = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Grim Tutor", "Gifts Ungiven"]
 min = 6
 why = "They find Replenish and the finish pieces."
 source = "guide: What to tutor for; plan file [sets] tutors; FINDINGS 2026-12-24"
@@ -251,7 +251,7 @@ source = "guide: At a glance (Weak to), When you are stopped"
 [[deck.tymna_esior.invariant]]
 name = "Life gain toward 50"
 count = "cards"
-cards = ["Leyline of Hope", "Archangel of Thune", "Underworld Coinsmith", "Archon of Sun's Grace", "The Wind Crystal"]
+cards = ["Leyline of Hope", "Underworld Coinsmith", "Archon of Sun's Grace", "The Wind Crystal"]
 min = 3
 why = "Illusions alone reaches 50 only from 30 life; these close the gap."
 source = "guide: The finish (The packages), The Test of Endurance finish"
@@ -301,7 +301,7 @@ source = "guide: At a glance (The engine), The packages (Graveyard fill)"
 [[deck.noctis.invariant]]
 name = "Mana artifacts"
 count = "cards"
-cards = ["Sol Ring", "Arcane Signet", "Dimir Signet", "Talisman of Dominance", "Talisman of Progress", "Coalition Relic"]
+cards = ["Sol Ring", "Arcane Signet", "Dimir Signet", "Talisman of Dominance", "Talisman of Progress"]
 min = 5
 why = "The guide names mana as a bottleneck, since Noctis is cast from the command zone."
 source = "guide: At a glance (The engine), The packages (Mana artifacts)"
@@ -472,7 +472,7 @@ source = "guide: How the deck wins (Enters damage); Oracle text for Dragon Tempe
 [[deck.zirda.invariant]]
 name = "Treasure makers"
 count = "cards"
-cards = ["Smaug the Magnificent", "Goldspan Dragon", "Big Score", "Unexpected Windfall", "Atsushi, the Blazing Sky", "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", "Captain Lannery Storm", "Professional Face-Breaker", "Ragavan, Nimble Pilferer"]
+cards = ["Smaug the Magnificent", "Goldspan Dragon", "Big Score", "Unexpected Windfall", "Atsushi, the Blazing Sky", "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", "Captain Lannery Storm", "Ragavan, Nimble Pilferer"]
 min = 7
 why = "Fuel for Aggravated Assault and for Hellkite Tyrant and Draconic Visitor."
 source = "guide: The packages (Pirate's Hoard); FINDINGS 2026-12-20; JD answer 3"
@@ -480,7 +480,7 @@ source = "guide: The packages (Pirate's Hoard); FINDINGS 2026-12-20; JD answer 3
 [[deck.zirda.invariant]]
 name = "Rocks and discounts"
 count = "cards"
-cards = ["Sol Ring", "Arcane Signet", "Mind Stone", "Fellwar Stone", "Talisman of Conviction", "Thran Dynamo", "Mox Amber", "Dragon's Hoard", "Urza's Incubator", "Dragonspeaker Shaman", "Dragonlord's Servant", "The Fire Crystal"]
+cards = ["Sol Ring", "Arcane Signet", "Mind Stone", "Fellwar Stone", "Talisman of Conviction", "Thran Dynamo", "Mox Amber", "Urza's Incubator", "Dragonspeaker Shaman", "Dragonlord's Servant", "The Fire Crystal", "Coalition Relic"]
 min = 11
 why = "The guide names a slow start as a weakness."
 source = "guide: At a glance (Weak to), Mana, The packages (Cost reducers)"
@@ -492,87 +492,6 @@ cards = ["Teferi's Protection", "Lightning Greaves", "Deflecting Swat"]
 min = 3
 why = "The guide names wipes as a weakness and protection as thin."
 source = "guide: At a glance (Weak to), Interaction and protection"
-
-[deck.jin_gitaxias]
-confirmed = "2026-12-26"
-
-[[deck.jin_gitaxias.invariant]]
-name = "Monolith lines"
-count = "cards"
-cards = ["Basalt Monolith", "Rings of Brighthearth", "Power Artifact"]
-min = 3
-why = "Basalt Monolith with Rings of Brighthearth or Power Artifact makes two of the three named two-card infinite lines."
-source = "guide: At a glance; How the deck wins"
-
-[[deck.jin_gitaxias.invariant]]
-name = "Finishers"
-count = "cards"
-cards = ["Walking Ballista", "Rocket Launcher", "Stroke of Genius"]
-min = 2
-why = "Infinite mana wins only through a sink, and one copy of a sink can be answered."
-source = "guide: The packages (finishers); JD answer 17; floor of 2 confirmed by JD 2026-12-26"
-
-[[deck.jin_gitaxias.invariant]]
-name = "Walking Ballista"
-count = "cards"
-cards = ["Walking Ballista"]
-min = 1
-why = "The finisher JD looks for when infinite mana is ready."
-source = "JD answer 17"
-
-[[deck.jin_gitaxias.invariant]]
-name = "Tutors"
-count = "cards"
-cards = ["Fabricate", "Whir of Invention", "Reshape", "Tezzeret the Seeker", "Tezzeret, Cruel Captain", "Mystical Tutor", "Trinket Mage", "Tribute Mage", "Urza's Saga", "Tolaria West", "Muddle the Mixture"]
-min = 9
-why = "The plan finds the combo pieces with tutors."
-source = "guide: The plan, The packages (tutors); floor confirmed by JD 2026-12-26"
-
-[[deck.jin_gitaxias.invariant]]
-name = "Protection counters"
-count = "cards"
-cards = ["Force of Will", "Pact of Negation", "Mana Drain", "Muddle the Mixture"]
-min = 3
-why = "JD holds the combo for a counterspell, and a counter on a piece is the first named weakness."
-source = "JD answer 20; guide: Weak to, Protecting the turn; floor confirmed by JD 2026-12-26"
-
-[[deck.jin_gitaxias.invariant]]
-name = "Rocks and mana creatures"
-count = "cards"
-cards = ["Sol Ring", "Mana Vault", "Grim Monolith", "Basalt Monolith", "Thran Dynamo", "Mox Diamond", "Mox Opal", "Fellwar Stone", "Mind Stone", "Thought Vessel", "Arcane Signet", "Everflowing Chalice", "Metalworker", "Urza, Lord High Artificer"]
-min = 12
-why = "They bring Jin out early and the Scepter line needs three mana from nonland sources."
-source = "guide: Ramp hard, How the deck wins; FINDINGS 2026-12-20"
-
-[[deck.jin_gitaxias.invariant]]
-name = "Cost reducers"
-count = "cards"
-cards = ["Sapphire Medallion", "Etherium Sculptor", "Foundry Inspector"]
-min = 2
-why = "Cast early, the Medallion discounts the blue spells, tutors included, and the other two the artifact spells."
-source = "guide: Game plan; floor confirmed by JD 2026-12-26"
-
-[[deck.jin_gitaxias.invariant]]
-name = "Artifacts"
-count = "type:artifact"
-min = 35
-why = "Metalworker, Mox Opal, Urza, Reshape and the artifact tutors all need artifacts."
-source = "drafter's reading, confirmed by JD 2026-12-26"
-
-[[deck.jin_gitaxias.invariant]]
-name = "Basic lands"
-count = "basics"
-min = 17
-why = "Endless Atlas needs three lands of one name and Mystic Sanctuary needs three other Islands."
-source = "guide: Mana; FINDINGS 2026-12-20 (17 to 20 Islands); floor confirmed by JD 2026-12-26"
-
-[[deck.jin_gitaxias.invariant]]
-name = "Beatdown threats"
-count = "cards"
-cards = ["Wurmcoil Engine", "Myr Battlesphere", "Blightsteel Colossus", "Steel Hellkite", "Batterskull", "Umezawa's Jitte", "Sword of Feast and Famine", "Karn Liberated"]
-min = 5
-why = "The board is the fall-back when the combo stalls."
-source = "guide: The plan, The packages (midrange threats); floor confirmed by JD 2026-12-26"
 
 [deck.molecule_man]
 confirmed = "2026-12-26"
@@ -603,10 +522,10 @@ source = "guide: At a glance (reducers); JD 2026-12-26 (keep today's number)"
 [[deck.molecule_man.invariant]]
 name = "Mana artifacts"
 count = "cards"
-cards = ["Sol Ring", "Mana Vault", "Grim Monolith", "Basalt Monolith", "Mox Diamond", "Mox Opal", "Fellwar Stone", "Mind Stone", "Thought Vessel", "Worn Powerstone", "Thran Dynamo", "Ur-Golem's Eye", "Hedron Archive", "Everflowing Chalice"]
+cards = ["Sol Ring", "Mana Vault", "Grim Monolith", "Basalt Monolith", "Mox Opal", "Fellwar Stone", "Mind Stone", "Thought Vessel", "Worn Powerstone", "Thran Dynamo", "Ur-Golem's Eye", "Hedron Archive", "Everflowing Chalice", "Metalworker"]
 min = 14
 why = "The early turns ramp on rocks into Molecule Man and the titans."
-source = "guide: The packages (mana artifacts), Mulligans; JD 2026-12-26 (keep today's number)"
+source = "guide: The packages (mana artifacts), Mulligans; JD 2026-12-26 (keep today's number); JD 2026-12-27 (Metalworker counts)"
 
 [[deck.molecule_man.invariant]]
 name = "Titan on top"
@@ -732,7 +651,7 @@ source = "guide: Weak to, Protecting the engine; JD answer 35; floor confirmed b
 [[deck.captain_sisay.invariant]]
 name = "Mana creatures"
 count = "cards"
-cards = ["Llanowar Elves", "Elvish Mystic", "Fyndhorn Elves", "Delighted Halfling", "Paradise Druid", "Birds of Paradise", "Selvala, Heart of the Wilds", "Bloom Tender", "Faeburrow Elder", "Priest of Titania", "Elvish Archdruid"]
+cards = ["Llanowar Elves", "Elvish Mystic", "Delighted Halfling", "Paradise Druid", "Birds of Paradise", "Selvala, Heart of the Wilds", "Bloom Tender", "Faeburrow Elder", "Priest of Titania", "Elvish Archdruid"]
 min = 9
 why = "They land Captain Sisay early and pay for the blinks."
 source = "guide: Game plan, Mulligans; floor confirmed by JD 2026-12-26"

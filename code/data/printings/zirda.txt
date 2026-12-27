@@ -12,11 +12,11 @@
 1 Captain Lannery Storm (fca) 38
 1 Chaos Warp (pw24) 7
 1 Clifftop Retreat (fic) 381
+1 Coalition Relic (dmc) 180
 1 Command Tower (drc) 59
 1 Deflecting Swat (cmm) 214
 1 Draconic Visitor (fra) 368
 1 Dragon Tempest (scd) 133
-1 Dragon's Hoard (pw25) 18
 1 Dragon's Rage Channeler (mb2) 56
 1 Dragonlord's Servant (tdc) 210
 1 Dragonspeaker Shaman (pw25) 3
@@ -36,7 +36,7 @@
 1 Kiki-Jiki, Mirror Breaker (sld) 1659
 1 Lathliss, Dragon Queen (fdn) 627
 1 Lightning Bolt (3ed) 162
-1 Lightning Greaves (sld) 2465
+1 Lightning Greaves (sld) 1662
 1 Manaform Hellkite (vow) 380
 1 Minas Tirith (hoc) 49
 1 Mind Stone (onc) 137
@@ -47,7 +47,6 @@
 1 Path to Exile (tsr) 299
 4 Plains (mdd) 292
 1 Planar Bridge (2x2) 313
-1 Professional Face-Breaker (trc) 291
 1 Purphoros, Bronze-Blooded (thb) 150
 1 Quicksilver Amulet (ulg) 130
 1 Ragavan, Nimble Pilferer (mh2) 315
@@ -61,6 +60,7 @@
 1 Sneak Attack (sld) 2178
 1 Sol Ring (fdc) 286
 1 Summon: Bahamut (fin) 356
+1 Sword of Feast and Famine (plst) 2XM-296
 1 Swords to Plowshares (fdc) 53
 1 Talisman of Conviction (pip) 243
 1 Teeka's Dragon (mir) 320

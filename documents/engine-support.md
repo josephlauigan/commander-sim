@@ -120,15 +120,15 @@ These are the current packages; simulations have not evaluated this final list.
 
 ## Karn, Legacy Reforged
 
-Deck document: `decklists/JD/jin_gitaxias_artifacts.md`.
+Deck document: `decklists/pool/retired/jin_gitaxias_retired.md`.
 
 ### Header row
 
-- Deck key `jin_gitaxias`, tiers t4-t5; findings in `documents/audit/jin_gitaxias/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `code/data/plans/jin_gitaxias.toml`. Darksteel Forge, Molecule Man and the current artifact package are Full; the limits are under Limits
+- Retired 2026-12-27 (JD broke the deck up; the list is the test seat `jin_gitaxias_retired`). Deck key was `jin_gitaxias`, tiers t4-t5; findings in `documents/audit/retired/jin_gitaxias/FINDINGS.md`, history in `decklists/CHANGELOG.md`; plan file `code/data/plans/jin_gitaxias_retired.toml`. Darksteel Forge, Molecule Man and the current artifact package are Full; the limits are under Limits
 
 ### Clause removed from the strategy intro
 
-**Every number below is a count from the list or a labelled estimate; sim results are in `documents/audit/jin_gitaxias/FINDINGS.md`.**
+**Every number below is a count from the list or a labelled estimate; sim results are in `documents/audit/retired/jin_gitaxias/FINDINGS.md`.**
 
 ### Sentence about the AI in the Thran Weaponry package
 
@@ -136,7 +136,7 @@ The AI loops only when it kills the last opponent, or with Clock out, or with on
 
 ### Section "Limits (what the simulator and the engine do not do)", as it stood
 
-- Sim results are in `documents/audit/jin_gitaxias/FINDINGS.md`; nothing here is a measured number.
+- Sim results are in `documents/audit/retired/jin_gitaxias/FINDINGS.md`; nothing here is a measured number.
 - Karn's mana is modelled to cast only artifact spells and to pay ability costs.
 - The list has no infinite line that ends the game. The Sensei's Divining Top + Mystic Forge draw loop (with Foundry Inspector or Ugin, the Ineffable) has no payoff card, and the simulator plays no loop.
 - Nevinyrral's Disk is a liability without Darksteel Forge: the AI activates it when the opponents lose clearly more than we do (indestructible is counted); whether it casts or holds the Disk before the Forge is out was not checked.

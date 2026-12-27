@@ -31,7 +31,7 @@ pub fn cali_engine() -> Arc<Engine> {
 }
 
 pub fn opts(ai: &str) -> Options {
-    let mut o = Options::new(engine(), "jin_gitaxias", "t1");
+    let mut o = Options::new(engine(), "molecule_man", "t1");
     o.seed = Some(4242);
     o.ai = ai.into();
     o.views = true;

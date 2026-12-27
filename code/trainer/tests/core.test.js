@@ -502,8 +502,8 @@ test('an answered question whose options were reworded is not asked or counted a
   assert.equal(ended.log.length, 2);
 });
 
-test('the shipped Jin deck: the hopeless hands from review are no longer keeps', () => {
-  const file = path.join(__dirname, '..', 'decks', 'jin_gitaxias.json');
+test('the retired Jin deck: the hopeless hands from review are no longer keeps', () => {
+  const file = path.join(__dirname, 'retired_jin_gitaxias.json');
   const d = JSON.parse(fs.readFileSync(file, 'utf8'));
   const hands = [
     ['Temple of the False God', 'Mox Diamond', 'Lotus Petal', 'Fabricate', 'Steel Hellkite', 'Karn Liberated',

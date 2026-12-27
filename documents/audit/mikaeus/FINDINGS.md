@@ -4,6 +4,14 @@ The deck's living list of strengths and weaknesses and what was tested.
 
 **List:** `decklists/JD/mikaeus_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Mikaeus, the Unhallowed since 2026-12-19; Bontu the Glorified from 2026-12-11 later to 2026-12-19, now in the 99; Mikaeus before that) plus 99: 33 lands (22 Swamp and Lake of the Dead), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]`, confirmed 2026-12-11; 23 cards are proxies (Feign Death's status is provisional).
 
+## 2026-12-27: the Jin-Gitaxias deck is broken up; Grim Tutor => Diabolic Tutor (JD's choice; list change only, not simulated)
+- **Why:** JD broke up the Jin deck so its real cards replace proxies in the other decks. JD chose the swaps; cuts were proxies first.
+- **Job lost:** one mana (3 => 4). **Job gained:** the same any-card tutor to hand without the 3 life; the card is JD's own copy (from Noctis).
+- **Counts:** tutors 7 (7), sorceries 8 (8), Game Changers 8 (8), total mana value 187 => 188; slot for slot (same job, one mana more).
+- **Checks:** every card in is Commander-legal and inside the colour identity (`cardgen validate`); every card out was in this deck's list on origin/main (db3071839); `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 30 included combinations as before.
+- **Engine facts (after the verdict):** Diabolic Tutor is Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen validate`; `cardgen ownership --check`.
+
 ## 2026-12-19 (latest): Swamp => Lake of the Dead (JD's choice; list change only, NOT simulated)
 
 - **Why:** JD asked which deck should take his Lake of the Dead; Opus's paper read (KB: `find --in-deck KEY --type Swamp` and `--type Land` for every deck with B in its identity): this deck, with 23 basic Swamps, Urborg, Cabal Coffers and Crypt Ghast and a mono-black curve, against Lurrus (11 Swamps, Bracket 3) and Noctis (7) next. JD: "yes, I own it. lets do that swap".

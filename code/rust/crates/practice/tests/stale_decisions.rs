@@ -163,7 +163,7 @@ fn options(two: bool, compare: bool) -> Options {
         o.partner = Some(guest);
         o
     } else {
-        Options::new(sess::engine(), "jin_gitaxias", "t1")
+        Options::new(sess::engine(), "molecule_man", "t1")
     };
     o.seed = Some(4242);
     o.ai = "adaptive".into();
@@ -246,7 +246,7 @@ fn table(two: bool, compare: bool) -> Table {
         let (a, b) = pair();
         (vec![a.clone(), b.clone()], HashMap::from([("a".to_string(), a), ("b".to_string(), b)]))
     } else {
-        (vec!["jin_gitaxias".to_string()], HashMap::from([("a".to_string(), "jin_gitaxias".to_string())]))
+        (vec!["molecule_man".to_string()], HashMap::from([("a".to_string(), "molecule_man".to_string())]))
     };
     t.seats = seats;
     t.h.new_game(&opts, None, tokens).unwrap();
@@ -399,9 +399,9 @@ fn a_session_answers_only_the_decision_that_is_waiting() {
         }
     };
     next();
-    s.answer("jin_gitaxias", &json!(0));
-    s.answer("jin_gitaxias", &json!(0));
-    s.answer("jin_gitaxias", &json!(0));
+    s.answer("molecule_man", &json!(0));
+    s.answer("molecule_man", &json!(0));
+    s.answer("molecule_man", &json!(0));
     next();
     s.close(WAIT);
     assert_eq!(s.answers_len(), 1);
@@ -536,10 +536,10 @@ fn a_save_made_while_answers_replay_keeps_them_all() {
 fn auto_pass_changed_while_answers_replay_applies_after_them() {
     let v = a_save(3);
     let s = loaded(&v);
-    assert_eq!(s.set_autopass("jin_gitaxias", "all"), None);
+    assert_eq!(s.set_autopass("molecule_man", "all"), None);
     run(&s);
-    assert_eq!(s.autopass_at("jin_gitaxias", Some(3)), "respond", "the replayed decisions had the old setting");
-    assert_eq!(s.autopass_at("jin_gitaxias", Some(4)), "all");
+    assert_eq!(s.autopass_at("molecule_man", Some(3)), "respond", "the replayed decisions had the old setting");
+    assert_eq!(s.autopass_at("molecule_man", Some(4)), "all");
     s.close(WAIT);
 }
 
@@ -567,10 +567,10 @@ fn auto_pass_changed_before_a_replay_that_goes_another_way_applies_where_it_did(
 fn no_undo_while_answers_replay() {
     let v = a_save(3);
     let s = loaded(&v);
-    assert_eq!(s.undo(1, "jin_gitaxias").as_deref(), Some(BUSY));
+    assert_eq!(s.undo(1, "molecule_man").as_deref(), Some(BUSY));
     run(&s);
     assert_eq!(s.answers_len(), 3, "the replay was left whole");
-    assert_eq!(s.undo(1, "jin_gitaxias"), None);
+    assert_eq!(s.undo(1, "molecule_man"), None);
     s.close(WAIT);
 }
 
@@ -581,7 +581,7 @@ fn no_undo_while_answers_replay() {
 fn a_close_during_an_undo_waits_for_the_old_game_thread() {
     let (s, release) = sess::blocked_thread(options(false, false));
     let u = s.clone();
-    let undoing = std::thread::spawn(move || u.undo(1, "jin_gitaxias"));
+    let undoing = std::thread::spawn(move || u.undo(1, "molecule_man"));
     until("the undo has the old thread", || SessionHandle(s.clone()).generation() > 0);
     assert!(s.threads_running(), "a thread held by Undo is still running");
     let (tx, closed) = channel();
@@ -604,7 +604,7 @@ fn no_try_it_before_the_game_has_started() {
     let mut v = a_save(0);
     v["shadow"] = json!([{"n": 0, "kind": "mulligan", "ai": "keep", "scored": true}]);
     let s = loaded(&v);
-    assert_eq!(s.try_it(&json!(0), "jin_gitaxias").as_deref(), Some(BUSY));
+    assert_eq!(s.try_it(&json!(0), "molecule_man").as_deref(), Some(BUSY));
     let evs = run(&s);
     assert_eq!(evs.iter().filter(|e| e["kind"] == "request").count(), 1, "one game");
     s.close(WAIT);
@@ -617,7 +617,7 @@ fn a_second_start_starts_nothing() {
     s.start();
     until("a decision", || s.events_after(0, Duration::from_millis(100)).1.iter().any(|e| e["kind"] == "request"));
     s.start();
-    s.answer("jin_gitaxias", &json!(0));
+    s.answer("molecule_man", &json!(0));
     until("the answer is taken", || s.answers_len() == 1);
     let evs = s.events_after(0, Duration::from_millis(1)).1;
     let asked = evs.iter().filter(|e| e["request"]["kind"] == "mulligan").count();

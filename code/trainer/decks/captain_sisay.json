@@ -870,25 +870,6 @@
       "without": "You lose the cleanest same-turn kill from the loop."
     },
     {
-      "name": "Fyndhorn Elves",
-      "qty": 1,
-      "cost": "{G}",
-      "mv": 1,
-      "type": "Creature — Elf Druid",
-      "text": "{T}: Add {G}.",
-      "job": "mana",
-      "also": [],
-      "quiz": true,
-      "role": "A turn-one mana creature toward Sisay.",
-      "partners": [
-        "Priest of Titania",
-        "Elvish Archdruid",
-        "Natural Order"
-      ],
-      "bad": "Weak late, and it makes only green.",
-      "without": "Fewer early Sisays."
-    },
-    {
       "name": "Generous Gift",
       "qty": 1,
       "cost": "{2}{W}",
@@ -1579,6 +1560,25 @@
       "without": "You have no reset when a creature table runs away."
     },
     {
+      "name": "Umezawa's Jitte",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Legendary Artifact — Equipment",
+      "text": "Whenever equipped creature deals combat damage, put two charge counters on Umezawa's Jitte.\nRemove a charge counter from Umezawa's Jitte: Choose one —\n• Equipped creature gets +2/+2 until end of turn.\n• Target creature gets -1/-1 until end of turn.\n• You gain 2 life.\nEquip {2}",
+      "job": "remove",
+      "also": [],
+      "quiz": true,
+      "role": "Charge counters shrink small creatures, pump the carrier or gain you life.",
+      "partners": [
+        "Captain Sisay",
+        "Llanowar Elves",
+        "Mirri, Weatherlight Duelist"
+      ],
+      "bad": "It does nothing until the creature carrying it deals combat damage.",
+      "without": "Small creatures and life races are harder to beat."
+    },
+    {
       "name": "Witch Enchanter // Witch-Blessed Meadow",
       "qty": 1,
       "cost": "{3}{W}",
@@ -1697,7 +1697,6 @@
       "Sol Ring",
       "Llanowar Elves",
       "Elvish Mystic",
-      "Fyndhorn Elves",
       "Delighted Halfling",
       "Birds of Paradise"
     ],
@@ -2058,7 +2057,7 @@
           "Plains",
           "Llanowar Elves",
           "Elvish Mystic",
-          "Fyndhorn Elves"
+          "Priest of Titania"
         ],
         "hand": [
           "Emiel the Blessed"
@@ -2199,7 +2198,7 @@
           "Emiel the Blessed",
           "Elvish Archdruid",
           "Elvish Mystic",
-          "Fyndhorn Elves",
+          "Wood Elves",
           "Priest of Titania",
           "Paradise Druid",
           "Reclamation Sage",
@@ -2333,7 +2332,7 @@
           "Emiel the Blessed",
           "Llanowar Elves",
           "Elvish Mystic",
-          "Fyndhorn Elves",
+          "Delighted Halfling",
           "Forest",
           "Forest",
           "Plains",
@@ -2368,7 +2367,7 @@
           "Mondrak, Glory Dominus",
           "Llanowar Elves",
           "Elvish Mystic",
-          "Fyndhorn Elves",
+          "Wood Elves",
           "Forest",
           "Forest",
           "Plains"

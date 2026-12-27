@@ -121,6 +121,25 @@
       "without": "Your titans cost full price again."
     },
     {
+      "name": "Metalworker",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact Creature — Construct",
+      "text": "{T}: Reveal any number of artifact cards in your hand. Add {C}{C} for each card revealed this way.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Reveals the artifacts in your hand for {C}{C} each.",
+      "partners": [
+        "Swiftfoot Boots",
+        "Lavaspur Boots",
+        "Tezzeret, Cruel Captain"
+      ],
+      "bad": "It waits a turn without haste, and with no artifact in hand it makes nothing.",
+      "without": "Fewer very big mana turns."
+    },
+    {
       "name": "All Is Dust",
       "qty": 1,
       "cost": "{7}",
@@ -654,7 +673,7 @@
       "partners": [
         "Mox Opal",
         "Inventors' Fair",
-        "Skullclamp"
+        "Tezzeret, Cruel Captain"
       ],
       "bad": "Put or cast with no kicks, it makes no mana.",
       "without": "One fewer flexible rock."
@@ -1109,25 +1128,6 @@
       "without": "Destroy effects and wipes take Molecule Man more easily."
     },
     {
-      "name": "Mox Diamond",
-      "qty": 1,
-      "cost": "{0}",
-      "mv": 0,
-      "type": "Artifact",
-      "text": "If this artifact would enter, you may discard a land card instead. If you do, put this artifact onto the battlefield. If you don't, put it into its owner's graveyard.\n{T}: Add one mana of any color.",
-      "job": "mana",
-      "also": [],
-      "quiz": true,
-      "role": "A free rock on turn one, for a land card from your hand.",
-      "partners": [
-        "Sol Ring",
-        "Thran Dynamo",
-        "Mox Opal"
-      ],
-      "bad": "It goes to the graveyard with no land to discard, and its colour cannot pay {C}.",
-      "without": "Fewer fast starts."
-    },
-    {
       "name": "Mox Opal",
       "qty": 1,
       "cost": "{0}",
@@ -1141,7 +1141,7 @@
       "partners": [
         "Sol Ring",
         "Everflowing Chalice",
-        "Mox Diamond"
+        "Mind Stone"
       ],
       "bad": "It makes nothing until you have three artifacts.",
       "without": "One fewer free mana source."
@@ -1395,27 +1395,6 @@
       "without": "A little less mana late in the game."
     },
     {
-      "name": "Skullclamp",
-      "qty": 1,
-      "cost": "{1}",
-      "mv": 1,
-      "type": "Artifact — Equipment",
-      "text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
-      "job": "draw",
-      "also": [
-        "fodder"
-      ],
-      "quiz": true,
-      "role": "Turns each Spawn or Scion it equips into two cards.",
-      "partners": [
-        "Glaring Fleshraker",
-        "Spawnbed Protector",
-        "Spawnsire of Ulamog"
-      ],
-      "bad": "Big creatures survive it, so it needs small ones.",
-      "without": "Your tokens stop turning into cards."
-    },
-    {
       "name": "Sol Ring",
       "qty": 1,
       "cost": "{1}",
@@ -1538,6 +1517,28 @@
       ],
       "bad": "Equipping is sorcery speed only.",
       "without": "Fewer immediate attacks."
+    },
+    {
+      "name": "Tezzeret, Cruel Captain",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Legendary Planeswalker — Tezzeret",
+      "text": "Whenever an artifact you control enters, put a loyalty counter on Tezzeret.\n0: Untap target artifact or creature. If it's an artifact creature, put a +1/+1 counter on it.\n−3: Search your library for an artifact card with mana value 1 or less, reveal it, put it into your hand, then shuffle.\n−7: You get an emblem with \"At the beginning of combat on your turn, put three +1/+1 counters on target artifact you control. If it's not a creature, it becomes a 0/0 Robot artifact creature.\"",
+      "job": "cheaper",
+      "also": [
+        "tutor",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Untaps a Monolith, a rock or Metalworker, and finds a cheap artifact.",
+      "partners": [
+        "Basalt Monolith",
+        "Mana Vault",
+        "Metalworker"
+      ],
+      "bad": "With nothing big to untap and nothing to find, it does little.",
+      "without": "Your big rocks and Metalworker tap only once."
     },
     {
       "name": "The One Ring",
@@ -2074,7 +2075,7 @@
       "Sol Ring",
       "Mana Vault",
       "Grim Monolith",
-      "Mox Diamond",
+      "Metalworker",
       "Mox Opal",
       "Fellwar Stone",
       "Mind Stone",
@@ -2093,7 +2094,6 @@
       "Sol Ring",
       "Mana Vault",
       "Grim Monolith",
-      "Mox Diamond",
       "Mox Opal",
       "Fellwar Stone",
       "Mind Stone",
@@ -2106,7 +2106,8 @@
       "Sanctum of Ugin",
       "Planar Portal",
       "Phyrexian Portal",
-      "Inventors' Fair"
+      "Inventors' Fair",
+      "Tezzeret, Cruel Captain"
     ],
     "engine": [
       "Sensei's Divining Top",
@@ -2182,10 +2183,10 @@
     "weak_blue": [
       "Mox Opal",
       "Everflowing Chalice",
-      "Wayfarer's Bauble"
+      "Wayfarer's Bauble",
+      "Metalworker"
     ],
     "not_for_one": [
-      "Mox Diamond",
       "Mox Opal",
       "Everflowing Chalice"
     ],
@@ -2372,7 +2373,7 @@
       "id": "h12",
       "cards": [
         "Wastes",
-        "Mox Diamond",
+        "Metalworker",
         "Mox Opal",
         "Thran Dynamo",
         "Meteor Golem",
@@ -2380,7 +2381,7 @@
         "Kozilek, Butcher of Truth"
       ],
       "call": "ship",
-      "plan": "Mox Diamond would cost you your only land, and Mox Opal has no third artifact.",
+      "plan": "With one land you cannot cast Metalworker or Thran Dynamo, and Mox Opal has no third artifact.",
       "why": "It looks like three mana sources. It is really one land and nothing that helps it.",
       "open": false
     },

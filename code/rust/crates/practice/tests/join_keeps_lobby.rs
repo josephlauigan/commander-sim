@@ -134,9 +134,9 @@ fn hub_checking(refuse: &'static str, check_refuses: &'static str) -> (Arc<Hub>,
     (Hub::new(true, false, dir.clone(), Images::new(dir.clone()), f.clone()), f, Scratch(dir))
 }
 
-/// the host (browser token "host", jin_gitaxias) opens a lobby; returns its code
+/// the host (browser token "host", molecule_man) opens a lobby; returns its code
 fn open(h: &Hub) -> String {
-    h.open_lobby(&json!({"deck": "jin_gitaxias", "tier": "t2", "images": false}), "host", None).unwrap()
+    h.open_lobby(&json!({"deck": "molecule_man", "tier": "t2", "images": false}), "host", None).unwrap()
 }
 
 fn lobby_code(h: &Hub) -> Option<String> {
@@ -165,7 +165,7 @@ fn a_refused_join_keeps_the_lobby_and_the_code() {
     assert!(game_running(&h));
     assert_eq!(f.made.load(Ordering::SeqCst), 1);
     assert_eq!(h.seat_of("guest2", false).as_deref(), Some("zirda"));
-    assert_eq!(h.seat_of("host", true).as_deref(), Some("jin_gitaxias"));
+    assert_eq!(h.seat_of("host", true).as_deref(), Some("molecule_man"));
     h.shutdown();
 }
 
@@ -186,7 +186,7 @@ fn a_refused_join_can_be_retried_by_the_same_guest() {
 fn a_mirror_is_refused_and_keeps_the_lobby() {
     let (h, _, _dir) = hub("nobody");
     let code = open(&h);
-    assert_eq!(join(&h, "guest1", &code, "jin_gitaxias").as_deref(), Some("The host plays that deck: pick another."));
+    assert_eq!(join(&h, "guest1", &code, "molecule_man").as_deref(), Some("The host plays that deck: pick another."));
     assert_eq!(lobby_code(&h).as_deref(), Some(code.as_str()));
     assert_eq!(join(&h, "guest2", &code, "noctis"), None);
     assert!(game_running(&h));
@@ -293,7 +293,7 @@ fn the_pre_check_comes_after_the_other_join_checks() {
     let wrong = if code != "000000" { "000000" } else { "111111" };
     assert_eq!(join(&h, "g", wrong, "noctis").as_deref(), Some("That code is not right: the host's screen shows it."));
     assert!(join(&h, "g", &code, "nonsense").unwrap().starts_with("deck: one of "));
-    assert_eq!(join(&h, "g", &code, "jin_gitaxias").as_deref(), Some("The host plays that deck: pick another."));
+    assert_eq!(join(&h, "g", &code, "molecule_man").as_deref(), Some("The host plays that deck: pick another."));
     assert_eq!(
         join(&h, "host", &code, "noctis").as_deref(),
         Some("This browser is the host's: join from the other computer.")

@@ -2,7 +2,7 @@
   "key": "arzakon",
   "name": "Arzakon",
   "commander": "Arzakon",
-  "summary": "Draft: not fully reviewed yet. Find Necropotence and Doomsday, stop the table from responding, and be at exactly 1 life with Near-Death Experience at your next upkeep. The second route is Tinker into Blightsteel Colossus.",
+  "summary": "Draft: not fully reviewed yet. Find Necropotence and Doomsday, stop the table from responding, and be at exactly 1 life with Near-Death Experience at your next upkeep. The other routes are Tinker into Blightsteel Colossus, and Basalt Monolith with Rings of Brighthearth into Walking Ballista.",
   "jobs": [
     {
       "id": "land",
@@ -187,6 +187,27 @@
       "without": "Fewer coloured rocks."
     },
     {
+      "name": "Basalt Monolith",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "This artifact doesn't untap during your untap step.\n{T}: Add {C}{C}{C}.\n{3}: Untap this artifact.",
+      "job": "mana",
+      "also": [
+        "backup"
+      ],
+      "quiz": true,
+      "role": "Three colourless mana for a big turn, and half of the infinite mana win.",
+      "partners": [
+        "Rings of Brighthearth",
+        "Walking Ballista",
+        "Tinker"
+      ],
+      "bad": "It does not untap by itself, and its mana is colourless.",
+      "without": "The third win route is gone."
+    },
+    {
       "name": "Beseech the Mirror",
       "qty": 1,
       "cost": "{1}{B}{B}{B}",
@@ -302,25 +323,6 @@
       ],
       "bad": "Entering untapped costs 2 life, which counts on the combo turn.",
       "without": "One fewer fetchable source of green and blue."
-    },
-    {
-      "name": "Cabal Ritual",
-      "qty": 1,
-      "cost": "{1}{B}",
-      "mv": 2,
-      "type": "Instant",
-      "text": "Add {B}{B}{B}.\nThreshold — Add {B}{B}{B}{B}{B} instead if there are seven or more cards in your graveyard.",
-      "job": "mana",
-      "also": [],
-      "quiz": true,
-      "role": "A second ritual for a fast Necropotence or Doomsday.",
-      "partners": [
-        "Necropotence",
-        "Doomsday",
-        "Dark Ritual"
-      ],
-      "bad": "Without seven cards in your graveyard it gains only one mana.",
-      "without": "Fewer fast starts."
     },
     {
       "name": "Chromatic Lantern",
@@ -743,6 +745,25 @@
       "without": "Less slow-game value and one fewer white creature."
     },
     {
+      "name": "Geist of Saint Thalia",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Legendary Creature — Spirit Cleric",
+      "text": "Flying\nNoncreature spells you cast cost {1} less to cast.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Near-Death Experience and Teferi's Protection cost {1} less, and so do other noncreature spells.",
+      "partners": [
+        "Near-Death Experience",
+        "Teferi's Protection",
+        "Tinker"
+      ],
+      "bad": "It saves nothing on Doomsday, Necropotence or Silence.",
+      "without": "The combo turn needs two more lands' worth of mana."
+    },
+    {
       "name": "Godless Shrine",
       "qty": 1,
       "cost": "",
@@ -778,24 +799,6 @@
       ],
       "bad": "It covers only your turn and dies to removal before then.",
       "without": "Abilities such as pingers are no longer shut off."
-    },
-    {
-      "name": "Grim Monolith",
-      "qty": 1,
-      "cost": "{2}",
-      "mv": 2,
-      "type": "Artifact",
-      "text": "This artifact doesn't untap during your untap step.\n{T}: Add {C}{C}{C}.\n{4}: Untap this artifact.",
-      "job": "mana",
-      "also": [],
-      "quiz": true,
-      "role": "Three colourless mana from a two-mana rock.",
-      "partners": [
-        "Yawgmoth's Bargain",
-        "Tinker"
-      ],
-      "bad": "It does not untap by itself. Untapping costs {4}.",
-      "without": "One fewer big jump in mana."
     },
     {
       "name": "Grim Tutor",
@@ -1410,6 +1413,27 @@
       "without": "One fewer big rock and late card filter."
     },
     {
+      "name": "Rings of Brighthearth",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "Whenever you activate an ability, if it isn't a mana ability, you may pay {2}. If you do, copy that ability. You may choose new targets for the copy.",
+      "job": "backup",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Copies Basalt Monolith's untap for endless colourless mana.",
+      "partners": [
+        "Basalt Monolith",
+        "Walking Ballista",
+        "Arzakon"
+      ],
+      "bad": "With no ability worth copying it does nothing.",
+      "without": "The third win route is gone."
+    },
+    {
       "name": "Sacred Foundry",
       "qty": 1,
       "cost": "",
@@ -1631,7 +1655,7 @@
       "role": "A green and white land that fetches can find. It can enter untapped.",
       "partners": [
         "Marsh Flats",
-        "Worldly Tutor"
+        "Flooded Strand"
       ],
       "bad": "Entering untapped costs 2 life, which counts on the combo turn.",
       "without": "One fewer fetchable source of green and white."
@@ -1716,24 +1740,6 @@
       "without": "You lean on Emergence Zone and Borne Upon a Wind."
     },
     {
-      "name": "Vindicate",
-      "qty": 1,
-      "cost": "{1}{W}{B}",
-      "mv": 3,
-      "type": "Sorcery",
-      "text": "Destroy target permanent.",
-      "job": "answer",
-      "also": [],
-      "quiz": true,
-      "role": "Destroys any permanent, lands included.",
-      "partners": [
-        "Demonic Tutor",
-        "Necropotence"
-      ],
-      "bad": "It is a three-mana sorcery.",
-      "without": "Planeswalkers and lands that stop you are harder to remove."
-    },
-    {
       "name": "Voice of Victory",
       "qty": 1,
       "cost": "{1}{W}",
@@ -1752,6 +1758,27 @@
       "without": "One fewer lock that comes back for your upkeep."
     },
     {
+      "name": "Walking Ballista",
+      "qty": 1,
+      "cost": "{X}{X}",
+      "mv": 0,
+      "type": "Artifact Creature — Construct",
+      "text": "This creature enters with X +1/+1 counters on it.\n{4}: Put a +1/+1 counter on this creature.\nRemove a +1/+1 counter from this creature: It deals 1 damage to any target.",
+      "job": "backup",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Turns endless mana into any amount of damage. Early, it kills small hate creatures.",
+      "partners": [
+        "Basalt Monolith",
+        "Rings of Brighthearth",
+        "Enlightened Tutor"
+      ],
+      "bad": "Tinker puts it in with no counters, so it dies at once: cast it.",
+      "without": "The endless mana has nothing to win with."
+    },
+    {
       "name": "Watery Grave",
       "qty": 1,
       "cost": "",
@@ -1768,27 +1795,6 @@
       ],
       "bad": "Entering untapped costs 2 life, which counts on the combo turn.",
       "without": "One fewer fetchable source of blue and black."
-    },
-    {
-      "name": "Worldly Tutor",
-      "qty": 1,
-      "cost": "{G}",
-      "mv": 1,
-      "type": "Instant",
-      "text": "Search your library for a creature card, reveal it, then shuffle and put the card on top.",
-      "job": "tutor",
-      "also": [
-        "lock"
-      ],
-      "quiz": true,
-      "role": "Finds a creature: Grand Abolisher, Voice of Victory or Academy Rector.",
-      "partners": [
-        "Grand Abolisher",
-        "Academy Rector",
-        "Platinum Angel"
-      ],
-      "bad": "It finds neither engine nor Doomsday.",
-      "without": "The creature locks are harder to find."
     },
     {
       "name": "Yawgmoth's Bargain",
@@ -1970,7 +1976,7 @@
       "Mox Diamond",
       "Chrome Mox",
       "Lotus Petal",
-      "Grim Monolith",
+      "Basalt Monolith",
       "Arcane Signet",
       "Fellwar Stone"
     ],
@@ -2001,7 +2007,10 @@
     "combo": [
       "Doomsday",
       "Near-Death Experience",
-      "Necropotence"
+      "Necropotence",
+      "Basalt Monolith",
+      "Rings of Brighthearth",
+      "Walking Ballista"
     ],
     "pairs": [
       {
@@ -2074,7 +2083,10 @@
       "rocks_for_one": 2,
       "max": 5
     },
-    "note": "Black is the colour to check. Keep two to five lands. Keep one land only with two fast rocks."
+    "note": "Black is the colour to check. Keep two to five lands. Keep one land only with two fast rocks.",
+    "not_for_one": [
+      "Basalt Monolith"
+    ]
   },
   "hands": [
     {
@@ -2179,14 +2191,14 @@
         "Swamp",
         "Urborg, Tomb of Yawgmoth",
         "Command Tower",
-        "Grim Monolith",
+        "Basalt Monolith",
         "Yawgmoth's Bargain",
         "Demonic Tutor",
         "Swan Song"
       ],
       "call": "keep",
-      "plan": "Turn 1: Swamp. Turn 2: Urborg and Grim Monolith. Turn 3: Command Tower and Yawgmoth's Bargain.",
-      "why": "Yawgmoth's Bargain on turn 3, with a tutor for Doomsday. One expensive card is fine when you can cast it this fast.",
+      "plan": "Turn 1: Swamp. Turn 2: Urborg and Demonic Tutor for Necropotence. Turn 3: Command Tower and Necropotence.",
+      "why": "Three lands with Urborg make all the black, and Demonic Tutor puts Necropotence out on turn 3. Basalt Monolith helps with the rest later.",
       "open": false
     },
     {
@@ -2262,7 +2274,7 @@
         "Mana Drain",
         "Pact of Negation",
         "Swords to Plowshares",
-        "Vindicate"
+        "Disenchant"
       ],
       "call": "ship",
       "plan": "Counter and remove things. You have no way to move toward a win.",
@@ -2398,7 +2410,7 @@
         "tutor": "",
         "question": "Which pile do you build, top to bottom?",
         "options": [
-          "Near-Death Experience, Teferi's Protection, Cabal Ritual, Flare of Fortitude, any fifth card",
+          "Near-Death Experience, Teferi's Protection, Lotus Petal, Flare of Fortitude, any fifth card",
           "Near-Death Experience, Teferi's Protection, Dark Ritual, Silence, any fifth card",
           "Near-Death Experience, Teferi's Protection, Dark Ritual, Flare of Fortitude, any fifth card",
           "Teferi's Protection, Dark Ritual, Flare of Fortitude, any card, Near-Death Experience"
@@ -2407,7 +2419,7 @@
         "ok": [],
         "why": "Four payments take the win, the protection, the mana and the upkeep cover. The fifth card is not needed.",
         "wrong": {
-          "Near-Death Experience, Teferi's Protection, Cabal Ritual, Flare of Fortitude, any fifth card": "With few cards in your graveyard Cabal Ritual gains only one mana, so you are one short.",
+          "Near-Death Experience, Teferi's Protection, Lotus Petal, Flare of Fortitude, any fifth card": "Lotus Petal adds only one mana, so you are one short.",
           "Teferi's Protection, Dark Ritual, Flare of Fortitude, any card, Near-Death Experience": "Four payments leave Near-Death Experience in the library.",
           "Near-Death Experience, Teferi's Protection, Dark Ritual, Silence, any fifth card": "You give up Flare of Fortitude, so a life change at your upkeep has no answer."
         },
@@ -2523,14 +2535,14 @@
           "Mana Crypt, and pay for 5 cards",
           "Plains, and pay for 5 cards",
           "Lotus Petal, and pay for 5 cards",
-          "Cabal Ritual, and pay for 5 cards"
+          "Basalt Monolith, and pay for 5 cards"
         ],
         "best": "Lotus Petal, and pay for 5 cards",
         "ok": [],
         "why": "You need four white in your end step: three for Near-Death Experience and one for Teferi's Protection. Emergence Zone gives flash, so the free Petal can be cast then and makes the fourth.",
         "wrong": {
           "Mana Crypt, and pay for 5 cards": "Mana Crypt makes colourless mana only.",
-          "Cabal Ritual, and pay for 5 cards": "You are short of white, and it makes black.",
+          "Basalt Monolith, and pay for 5 cards": "It costs three mana and makes colourless, so it adds no white.",
           "Plains, and pay for 5 cards": "It arrives in your end step, when you cannot play a land."
         },
         "open": false,
@@ -2819,7 +2831,7 @@
           "Mystical Tutor",
           "Demonic Tutor",
           "Grim Tutor",
-          "Worldly Tutor",
+          "Enlightened Tutor",
           "Tainted Pact"
         ],
         "best": "Demonic Tutor",
@@ -2830,7 +2842,7 @@
         "wrong": {
           "Tainted Pact": "It exiles what it passes, which can be a pile card. A second basic of one name ends it with nothing.",
           "Mystical Tutor": "It puts Doomsday on top. Necropotence skips your draw, and paying life gets it only at your end step.",
-          "Worldly Tutor": "It finds only creatures."
+          "Enlightened Tutor": "It finds only artifacts and enchantments."
         },
         "open": false,
         "situation": "You have the Black Lotus token. You are at 36."

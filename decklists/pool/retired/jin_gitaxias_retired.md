@@ -1,3 +1,5 @@
+> **Retired 2026-12-27:** the deck is broken up; its real cards went to the Noctis, Molecule Man, Arzakon, Zirda and Tymna/Esior decks (`decklists/CHANGELOG.md`). This list is kept as the test seat `jin_gitaxias_retired`; it is not simulated.
+
 # Jin-Gitaxias, Progress Tyrant — Artifact Ramp and Infinite Mana (Bracket 4)
 
 A blue artifact deck built on Jin-Gitaxias, Progress Tyrant: eight tutors, fast mana and cost reducers assemble an infinite colourless-mana line (Rings of Brighthearth, Power Artifact or Isochron Scepter) and a mana sink ends the game the same turn; a midrange artifact board and a spare-mana draw engine keep the deck busy when the combo stalls.

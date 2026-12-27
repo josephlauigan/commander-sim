@@ -1,17 +1,18 @@
 # Arzakon — Doomsday into Near-Death Experience (five colours, Bracket 4)
 
-A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a five-card pile, and wins at its own upkeep with Near-Death Experience while Teferi's Protection holds its life total at exactly 1. A second route is Tinker into Blightsteel Colossus (infect). Arzakon is the commander: his −3 makes a Black Lotus token the turn he lands, which pays for the white. Garth One-Eye is a slow backup in the 99 (a full turn before his first tap).
+A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a five-card pile, and wins at its own upkeep with Near-Death Experience while Teferi's Protection holds its life total at exactly 1. A second route is Tinker into Blightsteel Colossus (infect), and a third is infinite colourless mana from Basalt Monolith and Rings of Brighthearth into Walking Ballista. Arzakon is the commander: his −3 makes a Black Lotus token the turn he lands, which pays for the white. Garth One-Eye is a slow backup in the 99 (a full turn before his first tap).
 
 ---
 
 ## At a glance
 
 > - **Commander:** Arzakon ({W}{U}{B}{R}{G}, planeswalker, loyalty 4). *+2: Arzakon deals 3 damage to any other target. −3: Create a Black Lotus token. −7: Each player shuffles their hand and graveyard into their library, then draws seven.* Arzakon can be your commander.
-> - **Bracket:** 4, with four Commander-banned cards allowed by JD's house rule (Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain). Sixteen Game Changers, many tutors, no extra turns, no mass land destruction.
+> - **Bracket:** 4, with four Commander-banned cards allowed by JD's house rule (Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain). Fourteen Game Changers, many tutors, no extra turns, no mass land destruction.
 > - **The engine:** Necropotence (pays life for cards and sets life to exactly 1 at instant speed) plus Doomsday (five chosen cards on top of the library, half your life lost). Yawgmoth's Bargain is a second life-for-cards engine.
 > - **The win:** Near-Death Experience. *At the beginning of your upkeep, if you have exactly 1 life, you win the game.* It is checked when your upkeep begins and again when the trigger resolves.
 > - **The lock:** Teferi's Protection holds your life total until your next turn. Silence, Grand Abolisher, Voice of Victory and Teferi, Time Raveler stop opponents' responses. **Conqueror's Flail** on a creature is a fourth lock piece that is not a creature itself.
 > - **The second route:** Tinker (sacrifice an artifact, put any artifact onto the battlefield) for Blightsteel Colossus: infect, so each unblocked combat hit kills one opponent; three such hits for three opponents, and the list has no haste source.
+> - **The third route:** Basalt Monolith with Rings of Brighthearth makes infinite colourless mana, and Walking Ballista turns it into any amount of damage. It needs no life total, no pile and no upkeep.
 > - ⚠️ **Weak to:**
 >   - life gain, damage or a second effect in your upkeep while Teferi's Protection has ended (answer: Flare of Fortitude, and a creature lock that phases back in: Grand Abolisher, Voice of Victory or Conqueror's Flail on a creature);
 >   - removal on Necropotence before Doomsday resolves (no card delivers the pile);
@@ -52,26 +53,29 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
   - Both are cast only from spare mana: the planned combo-turn mana below does not include them.
   - Force of Will's alternative cost is 1 life: never at 1 life, and impossible while Teferi's Protection locks your life.
   - Pact of Negation only on the combo turn: its upkeep trigger resolves under Near-Death Experience's.
-- **Tutors (15):**
+- **Tutors (14):**
   - **Any card to hand:** Demonic Tutor, Grim Tutor, Diabolic Intent, Diabolic Tutor, Tainted Pact, Beseech the Mirror, Intuition. Tainted Pact is the unreliable one: it stops at the second copy of a basic land, so with 3 Plains, 2 Swamp and 2 Island still in the library it reaches one named card only about 39% of the time (a paper count), and everything it passes is exiled, where Doomsday cannot find it. Use it when several cards would do.
-  - **To the top of the library:** Vampiric Tutor, Imperial Seal, Mystical Tutor (instants and sorceries), Worldly Tutor (creatures), Enlightened Tutor (artifact or enchantment), Lim-Dûl's Vault (resets the top five).
+  - **To the top of the library:** Vampiric Tutor, Imperial Seal, Mystical Tutor (instants and sorceries), Enlightened Tutor (artifact or enchantment), Lim-Dûl's Vault (resets the top five).
   - **Enchantments:** Idyllic Tutor (an enchantment: Necropotence, Yawgmoth's Bargain, or Planar Collapse against a creature table).
   - **Artifact onto the battlefield:** Tinker (see "Second win route").
   - **Targets, in order:** Necropotence, Doomsday, then a static lock (Grand Abolisher, Voice of Victory, Teferi, Time Raveler); Yawgmoth's Bargain when Necropotence is gone or to skip the flash source. Near-Death Experience and Teferi's Protection come from the pile. Planar Collapse (Enlightened Tutor, Idyllic Tutor or Academy Rector's death trigger) only when a creature table shows up.
 - **Draw (4):** Brainstorm, Ponder, Preordain, Night's Whisper. Brainstorm is a second pile-drawer on an instant-speed turn.
-- **Mana (12):** Sol Ring, Mana Crypt, Grim Monolith, Chrome Mox, Mox Diamond, Lotus Petal, Dark Ritual, Cabal Ritual, Arcane Signet, Fellwar Stone, Chromatic Lantern, Relic of Sauron.
+- **Mana (11):** Sol Ring, Mana Crypt, Basalt Monolith, Chrome Mox, Mox Diamond, Lotus Petal, Dark Ritual, Arcane Signet, Fellwar Stone, Chromatic Lantern, Relic of Sauron.
   - **Mana Crypt** ({T}: add {C}{C}; at your upkeep flip a coin, and on a lost flip it deals 3 damage to you) is a turn-1 burst. Its flips average 1.5 life per upkeep, so count a lost flip against the life floor of the combo turn (see "The combo turn").
+  - **Basalt Monolith** ({3} artifact): {T}: add {C}{C}{C}; it does not untap in the untap step, and {3} untaps it. It is a one-shot {C}{C}{C} for a big turn, Tinker fodder after it is tapped, and half of the infinite mana (see "Third win route").
   - **Relic of Sauron** ({4} artifact): {T}: add two mana in any combination of {U}, {B} and {R}, so it pays for Doomsday's {B}{B}{B} and the blue spells, not for {W} or {G}. {3}, {T}: draw two cards, then discard a card. That is a draw spell: never activate it once Doomsday has been cast and the library holds five cards or fewer.
   - **Dockside Extortionist** ({1}{R} creature) makes one Treasure for each artifact and enchantment opponents control, which can be none. The Treasures pay for Tinker or Beseech the Mirror's bargain. It is red, so it is not Flare of Fortitude fodder.
 - **Flash source (1):** Vedalken Orrery (makes no mana).
 - **Fixing (1):** Leyline of the Guildpact ({G/W}{G/U}{B/G}{R/G}, an enchantment). If it is in your opening hand you may begin the game with it on the battlefield. Lands you control are every basic land type, so each taps for any colour: the {W}{W}{W} of Near-Death Experience, the {B}{B}{B} of Doomsday and Kyodai's {W}{U}{B}{R}{G} pump come from any lands. Each nonland permanent you control is all colours: Blightsteel Colossus is no longer colourless, and every nontoken creature (Dockside Extortionist included) counts as white for Flare of Fortitude. The hybrid cost is payable with any mix of the four colours.
-- **Creatures (6):** Hexing Squelcher, Grand Abolisher, Voice of Victory, Academy Rector, Platinum Angel, Kyodai, Soul of Kamigawa.
+- **Creatures (8):** Hexing Squelcher, Grand Abolisher, Voice of Victory, Academy Rector, Platinum Angel, Kyodai, Soul of Kamigawa, Geist of Saint Thalia, Walking Ballista.
+  - **Geist of Saint Thalia** ({1}{U}, 1/2 flier, legendary): noncreature spells we cast cost {1} less. On the combo turn it takes {1} off Near-Death Experience and {1} off Teferi's Protection, so the end step needs two lands fewer; it also cheapens Tinker, Yawgmoth's Bargain, Vedalken Orrery and the tutors with generic mana. Doomsday, Necropotence, Dark Ritual and Silence have no generic mana to save. It is blue, so it is not Flare of Fortitude fodder.
+  - **Walking Ballista** ({X}{X}, an artifact creature): enters with X +1/+1 counters; {4}: another counter; remove a counter: 1 damage to any target. In a normal game it kills small hate creatures; with infinite colourless mana it kills the table. Tinker puts it in with X of 0, so it dies at once: cast it.
   - **Kyodai, Soul of Kamigawa** ({3}{W}, 3/3 flash, flying): when it enters, another target permanent gains indestructible for as long as you control Kyodai: Necropotence or Yawgmoth's Bargain against a destroy effect, or a lock creature (Grand Abolisher, Voice of Victory) against a sweeper or Planar Collapse. Flash lets it come in at an opponent's end step or in response to removal. It is a white creature, so it is Flare of Fortitude fodder, and {W}{U}{B}{R}{G} gives it +5/+5 until end of turn. Indestructible does not stop exile, bounce or sacrifice.
   - **Grand Abolisher** is the best lock: no spells and no artifact, creature or enchantment abilities from opponents during your turn.
   - **Hexing Squelcher** makes your spells uncounterable. It is the fourth or fifth protection piece, never a pile card.
   - **Academy Rector:** when it dies, exile it and put an enchantment (Necropotence, Yawgmoth's Bargain or Near-Death Experience) onto the battlefield.
   - **Platinum Angel** ({7}, 4/4 flying artifact creature): *You can't lose the game and your opponents can't win the game.* It is a can't-lose piece for the turns it is on the battlefield: life loss to 0 or less, an empty library and poison do not end the game for us (the opponents cannot win either).
-    - **Limits:** Teferi's Protection phases all our permanents out, the Angel included, so on opponents' turns after the pay-down it protects nothing (the empty-library wheel in "Opponents' turns" still kills us); it phases back in at our untap, before the upkeep. It does not keep life at exactly 1, so Near-Death Experience needs the same exact count (Mana Crypt's lost flip still breaks it). It costs {7} in a deck whose combo turn is planned on about 8 mana, so it comes from Tinker ({2}{U}, sacrificing an artifact) or from the hand in a slow game. Worldly Tutor finds it, with Grand Abolisher and Voice of Victory. It is colourless: Flare of Fortitude fodder only while Leyline of the Guildpact is out, and not a piece to sacrifice. Planar Collapse destroys it.
+    - **Limits:** Teferi's Protection phases all our permanents out, the Angel included, so on opponents' turns after the pay-down it protects nothing (the empty-library wheel in "Opponents' turns" still kills us); it phases back in at our untap, before the upkeep. It does not keep life at exactly 1, so Near-Death Experience needs the same exact count (Mana Crypt's lost flip still breaks it). It costs {7} in a deck whose combo turn is planned on about 8 mana, so it comes from Tinker ({2}{U}, sacrificing an artifact) or from the hand in a slow game. The any-card tutors and Enlightened Tutor find it. It is colourless: Flare of Fortitude fodder only while Leyline of the Guildpact is out, and not a piece to sacrifice. Planar Collapse destroys it.
     - **With Ad Nauseam:** Platinum Angel completes a Commander Spellbook combo, Ad Nauseam with Platinum Angel (335-4591): infinite card draw, because the life Ad Nauseam costs cannot lose us the game (see "Bracket and Rule 0").
 - **Static lock (1):** Conqueror's Flail ({2} Equipment, equip {2}). While it is attached to a creature, your opponents can't cast spells during your turn.
   - **Why it is here:** a lock piece that is not a creature. If its carrier dies you re-equip it ({2}) on your next main phase; it turns any creature (Hexing Squelcher, Garth, Dockside Extortionist) into a Voice of Victory; and Enlightened Tutor and Tinker can find it. Like Grand Abolisher and Voice of Victory it phases out with Teferi's Protection and phases back in still attached (rules 702.26g and 702.26h, and a Gatherer ruling on Teferi's Protection), so it also stops spells in your upkeep.
@@ -82,7 +86,13 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
   - **It is exposed until it attacks:** indestructible, but exile, bounce, a tapper and enough blockers (trample must still push ten through) stop or delay it. Teferi's Protection at the end of the Tinker turn phases it out and it phases back in at your untap (rules memory, unchecked: that a creature phased in at untap can attack at once).
   - **Other Tinker targets:** Vedalken Orrery (a flash source, so the end-step line needs no Emergence Zone), Conqueror's Flail (a static lock; on an indestructible carrier a destroy effect cannot break the lock, exile and bounce still can), Platinum Angel (the can't-lose piece, at {2}{U} instead of {7}).
   - Blightsteel Colossus is dead in hand without Tinker, and Intuition cannot put it into the graveyard (it shuffles back).
-- **Interaction (4):** Swords to Plowshares, Path to Exile, Vindicate, Disenchant.
+- **Third win route (3):** Basalt Monolith, Rings of Brighthearth, Walking Ballista.
+  - **Rings of Brighthearth** ({3} artifact): whenever we activate an ability that isn't a mana ability, we may pay {2} to copy it.
+  - **The loop:** tap Basalt Monolith for {C}{C}{C}, activate its {3} untap and pay {2} for the copy. The copy untaps the Monolith, tap it again for {C}{C}{C} with the original still on the stack, and the original untaps it once more: each round costs {5} and makes six, so it nets {C}. Start it with {C}{C} beyond the Monolith's own mana. The mana is colourless: it casts Walking Ballista for any X, or pays {4} for each counter if the Ballista is already out, and each counter is 1 damage.
+  - **Finding it:** Enlightened Tutor finds any of the three, Tinker puts Basalt Monolith or Rings of Brighthearth onto the battlefield, and the any-card tutors find the last piece. Two pieces in the opening hands make this the plan; otherwise Doomsday is.
+  - **Rings alone:** it copies loyalty abilities, so Arzakon's −3 with {2} makes two Black Lotus tokens, and it copies a fetchland's search.
+  - **What stops it:** Null Rod effects (the Monolith's untap and the Ballista's counters are activated abilities, and so is the Monolith's mana), and artifact removal on the Monolith in response to its untap. A static lock or Silence covers spells.
+- **Interaction (3):** Swords to Plowshares, Path to Exile, Disenchant.
   - **Disenchant** ({1}{W}, instant): destroys a hate artifact or enchantment (Rule of Law, Torpor Orb, Null Rod and the like) at instant speed.
 - **Board insurance (1):** Planar Collapse.
   - **Planar Collapse** ({1}{W} enchantment): at the beginning of your upkeep, if there are four or more creatures on the battlefield, sacrifice it and destroy all creatures (they cannot be regenerated). It answers a go-wide creature table that attacks you before the combo turn, costs no life, and Blightsteel Colossus (indestructible) survives it. Kyodai's enters trigger can give a lock creature indestructible so it survives too.
@@ -103,14 +113,14 @@ The whole deck is one idea: **be at exactly 1 life when your next upkeep starts,
 - **Teferi's Protection** freezes your life total, so once you are at 1 nobody can change it, and it phases your permanents out so removal cannot touch them.
 - **Silence, Grand Abolisher, Voice of Victory and Teferi, Time Raveler** stop opponents from responding while you do all of this.
 - **Life arithmetic:** Doomsday leaves you on half your life. Taking four cards with Necropotence costs 4 more, so you need at least 10 life when you cast Doomsday, and 12 to stay above 1 until Teferi's Protection is on the stack (from 10 or 11 the four main-phase payments already leave you at exactly 1). From 40: Doomsday leaves 20, four Necropotence cards leave 16, then you pay 15 more to reach 1. With Mana Crypt out, the flip at the start of the combo turn can take 3 first, so count the 12 after that flip (15 before it if you want to be sure).
-- **If the combo is not ready,** the clock is Tinker into Blightsteel Colossus (three unblocked hits, one per opponent). Hexing Squelcher, Grand Abolisher and Voice of Victory are bodies, not a plan.
+- **If the combo is not ready,** the clock is Tinker into Blightsteel Colossus (three unblocked hits, one per opponent). The other clock is infinite mana into Walking Ballista ("Third win route"). Hexing Squelcher, Grand Abolisher and Voice of Victory are bodies, not a plan.
 
 ### Game plan
 
 - **Turns 1-2:** a rock or ritual and a cantrip or tutor. Mana Crypt, Sol Ring or a Mox opens the most; Mana Crypt tapped and then sacrificed to Tinker for Blightsteel Colossus is a turn-1 or turn-2 route to the second win line.
 - **Turns 3-4:** Necropotence, or tutor for it. Cast a static lock (Grand Abolisher) a turn early.
 - **Turns 4-5:** Arzakon, and −3 for the Black Lotus (at once, or hold it for the combo turn); keep a counterspell up. Garth, if drawn, is a slow backup that needs a full turn untapped before his first tap.
-- **Then:** wait for the combo turn below, or attack with Blightsteel Colossus if it is out. Doomsday is the usual way to assemble the pieces, but it is not required: Near-Death Experience and Teferi's Protection with Necropotence out win without it. Tutor for whichever pieces are missing.
+- **Then:** wait for the combo turn below, attack with Blightsteel Colossus if it is out, or win on the spot with Basalt Monolith, Rings of Brighthearth and Walking Ballista. Doomsday is the usual way to assemble the pieces, but it is not required: Near-Death Experience and Teferi's Protection with Necropotence out win without it. Tutor for whichever pieces are missing.
 
 ### The combo turn
 
@@ -146,7 +156,7 @@ The whole deck is one idea: **be at exactly 1 life when your next upkeep starts,
   - Dark Ritual costs {B} and adds {B}{B}{B}. Pay the {B} from a land; one of the three Ritual mana pays Emergence Zone's {1}, and the other two pay the {2} of Near-Death Experience.
   - Near-Death Experience {2}{W}{W}{W}: the Black Lotus token pays {W}{W}{W}.
   - Teferi's Protection {2}{W}: 3 more mana from lands, one of them white.
-- **Total:** 8 mana from lands and rocks with Silence (7 with a static lock), plus Emergence Zone as its own untapped land (it cannot also tap for mana, because its ability needs {T}). Sol Ring counts as 2. With Vedalken Orrery out there is no Emergence Zone to pay for, so it is 7 with Silence (6 with a static lock).
+- **Total:** 8 mana from lands and rocks with Silence (7 with a static lock), plus Emergence Zone as its own untapped land (it cannot also tap for mana, because its ability needs {T}). Sol Ring counts as 2. With Vedalken Orrery out there is no Emergence Zone to pay for, so it is 7 with Silence (6 with a static lock). With Geist of Saint Thalia out, Near-Death Experience and Teferi's Protection cost {1} less each, so take 2 off any of these totals.
 - **Colours:** 4 black (Doomsday and the Ritual), 2 white (Silence and Teferi's Protection) and 2 of any colour.
 - **Without the Black Lotus token:** {W}{W}{W} comes from lands too, so 11 mana (10 with a static lock).
 - **Upkeep:** Flare of Fortitude costs no mana when you sacrifice a nontoken white creature for it.
@@ -204,8 +214,9 @@ The stack resolves last in, first out (rule 405.5). Costs, including life, are p
 ### What to tutor for
 
 - **Necropotence first**, then **Doomsday**, then a **static lock**; a **flash source** (Enlightened Tutor finds Vedalken Orrery, Mystical Tutor finds Borne Upon a Wind or Tinker, and Tinker puts Vedalken Orrery onto the battlefield) or Yawgmoth's Bargain, which needs none.
+- **Two of Basalt Monolith, Rings of Brighthearth and Walking Ballista already in hand or out:** the third, with Enlightened Tutor or any any-card tutor (Tinker for the Monolith or the Rings).
 - **Beseech the Mirror** bargained with the Black Lotus token, Lotus Petal or a Dockside Extortionist Treasure casts Doomsday or Necropotence for free.
-- After Doomsday the library holds five cards or fewer. Never cast a top-of-library tutor then (Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor) or Tinker: each shuffles the library, which scrambles the pile, and the pay-down can then exile Near-Death Experience or Teferi's Protection. Intuition puts pile cards in the graveyard. Lim-Dûl's Vault is safe: with five cards or fewer it sees the whole library and puts it back in any order.
+- After Doomsday the library holds five cards or fewer. Never cast a top-of-library tutor then (Vampiric Tutor, Imperial Seal, Mystical Tutor, Enlightened Tutor) or Tinker: each shuffles the library, which scrambles the pile, and the pay-down can then exile Near-Death Experience or Teferi's Protection. Intuition puts pile cards in the graveyard. Lim-Dûl's Vault is safe: with five cards or fewer it sees the whole library and puts it back in any order.
 
 ### Life rules
 
@@ -237,7 +248,7 @@ The stack resolves last in, first out (rule 405.5). Costs, including life, are p
 
 ## Mana
 
-29 land slots: Emergence Zone, Command Tower, Urborg, Tomb of Yawgmoth, four fetchlands, eight shocklands, five tri-lands and nine basics (3 Plains, 2 Swamp, 2 Island, 1 Mountain, 1 Forest). Twelve mana rocks, Moxen and rituals, Dockside Extortionist's Treasures and Arzakon's Black Lotus token back them. Vedalken Orrery makes no mana; it is a flash source.
+29 land slots: Emergence Zone, Command Tower, Urborg, Tomb of Yawgmoth, four fetchlands, eight shocklands, five tri-lands and nine basics (3 Plains, 2 Swamp, 2 Island, 1 Mountain, 1 Forest). Eleven mana rocks, Moxen and rituals, Dockside Extortionist's Treasures and Arzakon's Black Lotus token back them. Vedalken Orrery makes no mana; it is a flash source.
 
 - **Colours:** five. White is the hardest: Near-Death Experience needs {W}{W}{W}, so the Black Lotus token and the white-producing lands matter. Black needs {B}{B}{B} for Doomsday.
 - **Fixing:** Command Tower for any colour, and Leyline of the Guildpact once it is out (see "The packages"); the fetchlands (Marsh Flats, Flooded Strand, Misty Rainforest, Scalding Tarn) and the eight shocklands (Godless Shrine, Watery Grave, Hallowed Fountain, Sacred Foundry, Blood Crypt, Breeding Pool, Overgrown Tomb, Temple Garden) find two colours each; the five tri-lands (Savai, Indatha, Raugrin and Zagoth Triomes, Raffine's Tower) enter tapped.
@@ -253,13 +264,14 @@ The stack resolves last in, first out (rule 405.5). Costs, including life, are p
 Bracket 4. Tell the table before the game:
 
 - **Four Commander-banned cards, allowed by JD's house rule:** Dockside Extortionist, Mana Crypt, Tinker and Yawgmoth's Bargain. Banned cards sit outside the bracket system, so ask whether the table accepts them.
-- **Sixteen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Intuition, Tainted Pact, Mana Drain, Grim Monolith, Chrome Mox, Mox Diamond.
-- **Fifteen tutors** (Tinker counted; see "The packages"), a combo that wins on your own upkeep, and cheap counterspells and protection to carry it.
-- **Commander Spellbook lists four included combos for this deck** (none of the four uses Tinker, Blightsteel Colossus, Yawgmoth's Bargain, Mana Crypt or Dockside Extortionist):
+- **Fourteen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Enlightened Tutor, Intuition, Tainted Pact, Mana Drain, Chrome Mox, Mox Diamond.
+- **Fourteen tutors** (Tinker counted; see "The packages"), a combo that wins on your own upkeep, and cheap counterspells and protection to carry it.
+- **Commander Spellbook lists five included combos for this deck** (none of the five uses Tinker, Blightsteel Colossus, Yawgmoth's Bargain, Mana Crypt or Dockside Extortionist):
   - Near-Death Experience with Necropotence: win the game at the beginning of your next upkeep (the plan).
   - Ad Nauseam with Teferi's Protection, and Ad Nauseam with Flare of Fortitude: infinite card draw. They are not a win by themselves: they draw your whole library. Do not cast Ad Nauseam while your life is locked unless you mean to do that. Yawgmoth's Bargain does not do this: its life payment is a cost, which a locked life total cannot pay.
   - Ad Nauseam with Platinum Angel (335-4591): infinite card draw, again not a win by itself; with the Angel out the life Ad Nauseam costs and the empty library cannot lose the game, so only cast Ad Nauseam that way on purpose.
-- **No extra turns, no mass land destruction.** Two win routes. The main one is Doomsday, Necropotence (or Yawgmoth's Bargain), Teferi's Protection and Near-Death Experience: say it is a combo deck and that Near-Death Experience wins at your upkeep when you are at exactly 1 life. The second is Tinker into Blightsteel Colossus: infect, ten poison loses, so three hits for three opponents, and the list has no haste source.
+  - Basalt Monolith with Rings of Brighthearth (4131-4235): infinite colourless mana. With Walking Ballista it kills the table.
+- **No extra turns, no mass land destruction.** Three win routes. The main one is Doomsday, Necropotence (or Yawgmoth's Bargain), Teferi's Protection and Near-Death Experience: say it is a combo deck and that Near-Death Experience wins at your upkeep when you are at exactly 1 life. The second is Tinker into Blightsteel Colossus: infect, ten poison loses, so three hits for three opponents, and the list has no haste source. The third is infinite colourless mana from Basalt Monolith and Rings of Brighthearth into Walking Ballista.
 
 ---
 
@@ -313,17 +325,17 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 
 **Lands (29).** Blood Crypt, Breeding Pool, Command Tower, Emergence Zone, Flooded Strand, Godless Shrine, Hallowed Fountain, Indatha Triome, Marsh Flats, Misty Rainforest, Overgrown Tomb, Raffine's Tower, Raugrin Triome, Sacred Foundry, Savai Triome, Scalding Tarn, Temple Garden, Urborg Tomb of Yawgmoth, Watery Grave, Zagoth Triome, 3 Plains, 2 Swamp, 2 Island, 1 Mountain, 1 Forest
 
-**Creatures (9).** Academy Rector, Blightsteel Colossus, Dockside Extortionist, Garth One-Eye, Grand Abolisher, Hexing Squelcher, Kyodai Soul of Kamigawa, Platinum Angel, Voice of Victory
+**Creatures (11).** Academy Rector, Blightsteel Colossus, Dockside Extortionist, Garth One-Eye, Geist of Saint Thalia, Grand Abolisher, Hexing Squelcher, Kyodai Soul of Kamigawa, Platinum Angel, Voice of Victory, Walking Ballista
 
 **Planeswalkers (1).** Teferi Time Raveler
 
-**Artifacts (12).** Arcane Signet, Chromatic Lantern, Chrome Mox, Conqueror's Flail, Fellwar Stone, Grim Monolith, Lotus Petal, Mana Crypt, Mox Diamond, Relic of Sauron, Sol Ring, Vedalken Orrery
+**Artifacts (13).** Arcane Signet, Basalt Monolith, Chromatic Lantern, Chrome Mox, Conqueror's Flail, Fellwar Stone, Lotus Petal, Mana Crypt, Mox Diamond, Relic of Sauron, Rings of Brighthearth, Sol Ring, Vedalken Orrery
 
 **Enchantments (5).** Leyline of the Guildpact, Near-Death Experience, Necropotence, Planar Collapse, Yawgmoth's Bargain
 
-**Instants (27).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Cabal Ritual, Dark Ritual, Disenchant, Dovin's Veto, Enlightened Tutor, Flare of Fortitude, Flusterstorm, Force of Negation, Force of Will, Intuition, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor, Worldly Tutor
+**Instants (25).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Dark Ritual, Disenchant, Dovin's Veto, Enlightened Tutor, Flare of Fortitude, Flusterstorm, Force of Negation, Force of Will, Intuition, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor
 
-**Sorceries (16).** Beseech the Mirror, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Doomsday, Duress, Grim Tutor, Idyllic Tutor, Imperial Seal, Night's Whisper, Ponder, Preordain, Regrowth, Tinker, Vindicate, Yawgmoth's Will
+**Sorceries (15).** Beseech the Mirror, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Doomsday, Duress, Grim Tutor, Idyllic Tutor, Imperial Seal, Night's Whisper, Ponder, Preordain, Regrowth, Tinker, Yawgmoth's Will
 
 ---
 
@@ -334,13 +346,13 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 1 Ad Nauseam
 1 Arcane Signet
 1 Arzakon
+1 Basalt Monolith
 1 Beseech the Mirror
 1 Blightsteel Colossus
 1 Blood Crypt
 1 Borne Upon a Wind
 1 Brainstorm
 1 Breeding Pool
-1 Cabal Ritual
 1 Chromatic Lantern
 1 Chrome Mox
 1 Command Tower
@@ -363,9 +375,9 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 1 Force of Negation
 1 Force of Will
 1 Garth One-Eye
+1 Geist of Saint Thalia
 1 Godless Shrine
 1 Grand Abolisher
-1 Grim Monolith
 1 Grim Tutor
 1 Hallowed Fountain
 1 Hexing Squelcher
@@ -398,6 +410,7 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 1 Raugrin Triome
 1 Regrowth
 1 Relic of Sauron
+1 Rings of Brighthearth
 1 Sacred Foundry
 1 Savai Triome
 1 Scalding Tarn
@@ -414,10 +427,9 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 1 Urborg, Tomb of Yawgmoth
 1 Vampiric Tutor
 1 Vedalken Orrery
-1 Vindicate
 1 Voice of Victory
+1 Walking Ballista
 1 Watery Grave
-1 Worldly Tutor
 1 Yawgmoth's Bargain
 1 Yawgmoth's Will
 1 Zagoth Triome

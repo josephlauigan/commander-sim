@@ -127,6 +127,46 @@
       "without": "Copies, equips and extra combats all cost much more."
     },
     {
+      "name": "Sword of Feast and Famine",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature gets +2/+2 and has protection from black and from green.\nWhenever equipped creature deals combat damage to a player, that player discards a card and you untap all lands you control.\nEquip {2}",
+      "job": "combo",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "With Aggravated Assault, gives combat after combat. Alone, a hit untaps your lands.",
+      "partners": [
+        "Aggravated Assault",
+        "Enlightened Tutor",
+        "Zirda, the Dawnwaker"
+      ],
+      "bad": "It needs a creature that connects.",
+      "without": "The two-card extra combat line is gone."
+    },
+    {
+      "name": "Coalition Relic",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color.\n{T}: Put a charge counter on this artifact.\nAt the beginning of your first main phase, remove all charge counters from this artifact. Add one mana of any color for each charge counter removed this way.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A rock for any colour that can save up mana for a bigger turn.",
+      "partners": [
+        "Zirda, the Dawnwaker",
+        "Sneak Attack",
+        "Planar Bridge"
+      ],
+      "bad": "At three mana it is slower than most of your rocks.",
+      "without": "One fewer rock that fixes colours."
+    },
+    {
       "name": "Abrade",
       "qty": 1,
       "cost": "{1}{R}",
@@ -155,14 +195,14 @@
       "job": "combo",
       "also": [],
       "quiz": true,
-      "role": "Extra combats for {1}{R}{R} with Zirda, endless with enough Treasures.",
+      "role": "Extra combats for {1}{R}{R} with Zirda, endless with the Sword or enough Treasures.",
       "partners": [
         "Goldspan Dragon",
-        "Professional Face-Breaker",
+        "Sword of Feast and Famine",
         "Helm of the Host"
       ],
-      "bad": "With no attackers or Treasures it is one expensive extra swing.",
-      "without": "The Treasure combat loop is gone."
+      "bad": "With no attackers, Sword or Treasures it is one expensive extra swing.",
+      "without": "The extra combat loops are gone."
     },
     {
       "name": "Arcane Signet",
@@ -350,7 +390,7 @@
       "partners": [
         "Goldspan Dragon",
         "Aggravated Assault",
-        "Professional Face-Breaker"
+        "Draconic Visitor"
       ],
       "bad": "A small body does not attack well into big blockers.",
       "without": "One fewer Treasure source for extra combats."
@@ -470,27 +510,6 @@
       ],
       "bad": "With no Dragons to follow it does nothing.",
       "without": "Portal and Amulet Dragons have to wait a turn."
-    },
-    {
-      "name": "Dragon's Hoard",
-      "qty": 1,
-      "cost": "{3}",
-      "mv": 3,
-      "type": "Artifact",
-      "text": "Whenever a Dragon you control enters, put a gold counter on this artifact.\n{T}, Remove a gold counter from this artifact: Draw a card.\n{T}: Add one mana of any color.",
-      "job": "mana",
-      "also": [
-        "treasure"
-      ],
-      "quiz": true,
-      "role": "A rock that draws cards as your Dragons enter.",
-      "partners": [
-        "Sneak Attack",
-        "Kiki-Jiki, Mirror Breaker",
-        "Draconic Visitor"
-      ],
-      "bad": "With no Dragons coming it is an expensive rock.",
-      "without": "You lose a card engine that runs on your own plan."
     },
     {
       "name": "Dragon's Rage Channeler",
@@ -703,7 +722,7 @@
       "role": "A hasty flyer whose Treasures are worth two mana each.",
       "partners": [
         "Aggravated Assault",
-        "Professional Face-Breaker",
+        "Ragavan, Nimble Pilferer",
         "Helm of the Host"
       ],
       "bad": "Its Treasures go back to one mana each once it leaves.",
@@ -931,7 +950,7 @@
       "partners": [
         "Zirda, the Dawnwaker",
         "Kiki-Jiki, Mirror Breaker",
-        "Professional Face-Breaker"
+        "Captain Lannery Storm"
       ],
       "bad": "With no legendary creature it enters tapped, and it makes no red.",
       "without": "One fewer way to use spare mana late."
@@ -1058,25 +1077,6 @@
       "without": "You lose your only repeatable search."
     },
     {
-      "name": "Professional Face-Breaker",
-      "qty": 1,
-      "cost": "{2}{R}",
-      "mv": 3,
-      "type": "Creature — Human Warrior",
-      "text": "Menace\nWhenever one or more creatures you control deal combat damage to a player, create a Treasure token.\nSacrifice a Treasure: Exile the top card of your library. You may play that card this turn.",
-      "job": "treasure",
-      "also": [],
-      "quiz": true,
-      "role": "Combat damage to a player makes a Treasure, and Treasures become cards.",
-      "partners": [
-        "Aggravated Assault",
-        "Goldspan Dragon",
-        "Captain Lannery Storm"
-      ],
-      "bad": "It does nothing when you cannot connect.",
-      "without": "The Treasure combats lose a key second source."
-    },
-    {
       "name": "Purphoros, Bronze-Blooded",
       "qty": 1,
       "cost": "{4}{R}",
@@ -1128,7 +1128,7 @@
       "quiz": true,
       "role": "A turn-one threat that makes Treasures and borrows cards.",
       "partners": [
-        "Professional Face-Breaker",
+        "Goldspan Dragon",
         "Aggravated Assault",
         "Grenzo, Havoc Raiser"
       ],
@@ -1707,7 +1707,8 @@
       "Exotic Orchard",
       "Arcane Signet",
       "Talisman of Conviction",
-      "Fellwar Stone"
+      "Fellwar Stone",
+      "Coalition Relic"
     ],
     "blue_label": "Red source",
     "rock": [
@@ -1715,7 +1716,8 @@
       "Arcane Signet",
       "Mind Stone",
       "Fellwar Stone",
-      "Talisman of Conviction"
+      "Talisman of Conviction",
+      "Coalition Relic"
     ],
     "tutor": [
       "Gamble",
@@ -1736,7 +1738,8 @@
       "Zealous Conscripts",
       "Aggravated Assault",
       "Mycosynth Lattice",
-      "Hellkite Tyrant"
+      "Hellkite Tyrant",
+      "Sword of Feast and Famine"
     ],
     "pairs": [],
     "lands": {
@@ -1754,7 +1757,10 @@
       "Fellwar Stone",
       "Exotic Orchard"
     ],
-    "note": "Keep two to five lands, or one land with two cheap rocks. Red is the colour you need most. Play Zirda as soon as you can."
+    "note": "Keep two to five lands, or one land with two cheap rocks. Red is the colour you need most. Play Zirda as soon as you can.",
+    "not_for_one": [
+      "Coalition Relic"
+    ]
   },
   "hands": [
     {
@@ -2246,7 +2252,7 @@
           "Zirda, the Dawnwaker",
           "Aggravated Assault",
           "Goldspan Dragon",
-          "Professional Face-Breaker"
+          "Ragavan, Nimble Pilferer"
         ],
         "hand": [],
         "mana": "{1}{R}{R} untapped.",
@@ -2260,7 +2266,7 @@
         ],
         "best": "Yes, each combat makes four mana and the next costs three",
         "ok": [],
-        "why": "Goldspan makes each Treasure worth two mana. It makes one by attacking, and Face-Breaker makes one when you connect.",
+        "why": "Goldspan makes each Treasure worth two mana. It makes one by attacking, and Ragavan makes one when it connects.",
         "wrong": {
           "No, the Assault costs five and two Treasures make four": "Zirda takes {2} off, so it costs {1}{R}{R}.",
           "No, the Assault cannot be used after combat": "It works in your second main phase, and each use gives you another one.",
@@ -2513,7 +2519,7 @@
         "board": [
           "Zirda, the Dawnwaker",
           "Goldspan Dragon",
-          "Professional Face-Breaker"
+          "Ragavan, Nimble Pilferer"
         ],
         "hand": [
           "Enlightened Tutor"

@@ -7,6 +7,17 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-27: the Jin-Gitaxias deck is broken up; ten swaps (JD's choice; list change only, not simulated)
+- **Why:** JD broke up the Jin deck so its real cards replace proxies in the other decks. JD chose the swaps; cuts were proxies first.
+- **Out => In:** Bolas's Citadel => Karn, Legacy Reforged; Drowned Catacomb => Urza's Saga; Morphic Pool => Seat of the Synod; Diabolic Tutor => Tezzeret the Seeker; Coalition Relic => Urza, Lord High Artificer; Geist of Saint Thalia => Foundry Inspector; Clone => Sculpting Steel; Impulse => Trinket Mage; Lunar Insight => Karn, Scion of Urza; Swords to Plowshares => Unwinding Clock. Karn, the Great Creator stays (JD).
+- **Job lost:** the Citadel's ten-permanent finish; an any-card tutor (nothing in the list now searches for Emet-Selch, Exsanguinate or Yawgmoth's Will by name, Entomb aside); two untapped dual lands; a fixing rock; the one-mana exile removal, the only one of the nine removal cards that exiles.
+- **Job gained:** mana from the artifact count (Urza, Karn, Legacy Reforged), a discount on every artifact cast (Foundry Inspector), three artifact tutors, Constructs as threats, Tezzeret's -5 as a finisher, and Unwinding Clock's untap on every opponent's turn (counterspell mana from the rocks, {U} from every artifact with Urza, graveyard casts at instant speed with Gandalf the White).
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 99-card library):** tutors to hand or battlefield 1 => 3 (12% => 32%), for artifacts only; graveyard fill 7 => 7; draw and dig 13 => 11 (83% => 78%: Impulse and Lunar Insight out; Karn, Scion of Urza not counted). Mana artifacts 6 => 5 (55% => 49%), against four new mana engines. Removal and sweepers 9 => 8 (70% => 66%).
+- **Counts:** artifacts 21 => 24; creatures 22 => 24; planeswalkers 2 => 4; instants 15 => 13; sorceries 11 => 9 (Archmage of Runes and Emet-Selch see fewer spells); land sources {U} 18 => 17, {B} 18 => 16, {W} 14; Game Changers 3 => 2. Total mana value 196 => 202. Recorded minimums all hold (Mana artifacts at its floor of 5).
+- **Checks:** every card in is Commander-legal and inside the colour identity (`cardgen validate`); every card out was in this deck's list on origin/main (db3071839); `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 0 included combinations, 41 near-misses; the new cards are in six of them (Urza three, Tezzeret two, Sculpting Steel one), none reachable with this list.
+- **Engine facts (after the verdict):** Trinket Mage is Full-auto, the other nine are Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen validate`; `cardgen ownership --check`.
+
 ## 2026-12-26: Brainstorm => Exosuit Savior (JD's choice; list change only, not simulated)
 - **Why:** JD's choice, to fit Exosuit Savior. The coordinator advised keeping Brainstorm (cheap and useful at any point). Brainstorm is a proxy and the list has no fetchland to shuffle away the two cards it puts back.
 - **Job lost:** a one-mana instant that digs three cards deep.

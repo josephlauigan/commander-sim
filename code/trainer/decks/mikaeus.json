@@ -119,6 +119,25 @@
       "without": "Most loops are gone, and the deck must win the slower ways."
     },
     {
+      "name": "Diabolic Tutor",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card into your hand, with no life paid.",
+      "partners": [
+        "Lake of the Dead",
+        "Phyrexian Altar",
+        "Necropotence"
+      ],
+      "bad": "At four mana it is slow.",
+      "without": "One fewer tutor straight to hand."
+    },
+    {
       "name": "Ancient Tomb",
       "qty": 1,
       "cost": "",
@@ -783,25 +802,6 @@
       ],
       "bad": "With few black symbols out it finds only cheap cards. It costs 3 life.",
       "without": "One fewer tutor that also leaves a body."
-    },
-    {
-      "name": "Grim Tutor",
-      "qty": 1,
-      "cost": "{1}{B}{B}",
-      "mv": 3,
-      "type": "Sorcery",
-      "text": "Search your library for a card, put that card into your hand, then shuffle. You lose 3 life.",
-      "job": "tutor",
-      "also": [],
-      "quiz": true,
-      "role": "Any card into your hand.",
-      "partners": [
-        "Lake of the Dead",
-        "Phyrexian Altar",
-        "Necropotence"
-      ],
-      "bad": "Three mana and 3 life.",
-      "without": "One fewer tutor straight to hand."
     },
     {
       "name": "Hypnotic Specter",
@@ -1719,7 +1719,7 @@
       "Diabolic Intent",
       "Vampiric Tutor",
       "Imperial Seal",
-      "Grim Tutor",
+      "Diabolic Tutor",
       "Profane Tutor",
       "Grim Servant"
     ],
@@ -1760,7 +1760,7 @@
       },
       {
         "piece": "Putrid Goblin",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Putrid Goblin",
@@ -1780,7 +1780,7 @@
       },
       {
         "piece": "Plague Belcher",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Plague Belcher",
@@ -1800,7 +1800,7 @@
       },
       {
         "piece": "Nim Deathmantle",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Nim Deathmantle",
@@ -1820,7 +1820,7 @@
       },
       {
         "piece": "Priest of Gix",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Priest of Gix",
@@ -1840,7 +1840,7 @@
       },
       {
         "piece": "Corpse Dance",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Corpse Dance",
@@ -1860,7 +1860,7 @@
       },
       {
         "piece": "Phyrexian Altar",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Phyrexian Altar",
@@ -1880,7 +1880,7 @@
       },
       {
         "piece": "Ashnod's Altar",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Ashnod's Altar",
@@ -1900,7 +1900,7 @@
       },
       {
         "piece": "Yawgmoth, Thran Physician",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Yawgmoth, Thran Physician",
@@ -1920,7 +1920,7 @@
       },
       {
         "piece": "Exquisite Blood",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Exquisite Blood",
@@ -1940,7 +1940,7 @@
       },
       {
         "piece": "Bloodthirsty Conqueror",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Bloodthirsty Conqueror",
@@ -1960,7 +1960,7 @@
       },
       {
         "piece": "Vito, Thorn of the Dusk Rose",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Vito, Thorn of the Dusk Rose",
@@ -1980,7 +1980,7 @@
       },
       {
         "piece": "Sanguine Bond",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Sanguine Bond",
@@ -2000,7 +2000,7 @@
       },
       {
         "piece": "Enduring Tenacity",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Enduring Tenacity",
@@ -2020,7 +2020,7 @@
       },
       {
         "piece": "Marauding Blight-Priest",
-        "tutor": "Grim Tutor"
+        "tutor": "Diabolic Tutor"
       },
       {
         "piece": "Marauding Blight-Priest",
@@ -2177,7 +2177,7 @@
         "Swamp",
         "Demonic Tutor",
         "Vampiric Tutor",
-        "Grim Tutor",
+        "Diabolic Tutor",
         "Necropotence",
         "Yawgmoth, Thran Physician",
         "Bone Shards"

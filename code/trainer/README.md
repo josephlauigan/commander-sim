@@ -10,7 +10,7 @@ libraries.
 
 then open <http://localhost:8000>. Opening `index.html` as a file does not work, because the page fetches its deck.
 Progress is kept in the browser (`localStorage`, one key per deck). The start page lets you switch decks when the
-index lists more than one, and remembers the last one. `#jin-gitaxias` (the key, with `-` for `_`) opens a deck.
+index lists more than one, and remembers the last one. `#molecule-man` (the key, with `-` for `_`) opens a deck.
 
 ## Files
 

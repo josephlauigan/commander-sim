@@ -271,6 +271,16 @@ fn retired_decks() -> Vec<RawDeck> {
             "WUBRG",
             include_str!("../../../../../decklists/pool/retired/scion_dragons_retired.md"),
         ),
+        // JD's Jin-Gitaxias, Progress Tyrant deck (key `jin_gitaxias` until then), broken up 2026-12-27 with no replacement:
+        // the tests of its card code still seat it with its real list, and its plan file
+        // data/plans/jin_gitaxias_retired.toml stays with `retired = true`
+        listed(
+            "jin_gitaxias_retired",
+            "Jin-Gitaxias",
+            "Jin-Gitaxias, Progress Tyrant",
+            "U",
+            include_str!("../../../../../decklists/pool/retired/jin_gitaxias_retired.md"),
+        ),
         // --- ghave: JD's Seph/Atraxa deck, retired 2026-10-30 (Ghave took its seat): the tests of its card code
         // (the loops in impls::mine, the reanimation spells, Sephiroth's cards) still seat it with its real list
         listed(

@@ -29,7 +29,7 @@ struct Fake(Arc<Counts>);
 
 impl SessionApi for Fake {
     fn info(&self) -> Info {
-        Info { deck: "jin_gitaxias".into(), format: "commander".into(), waiting: true, ..Info::default() }
+        Info { deck: "molecule_man".into(), format: "commander".into(), waiting: true, ..Info::default() }
     }
     fn autopass_of(&self, _: &str) -> String {
         "respond".into()
@@ -149,7 +149,7 @@ fn until(what: &str, cond: impl Fn() -> bool) {
 }
 
 fn opts() -> Value {
-    json!({"deck": "jin_gitaxias", "tier": "t2"})
+    json!({"deck": "molecule_man", "tier": "t2"})
 }
 
 /// the threads that hold the hub are gone when its only owners are the test's: the loading thread has returned
@@ -176,7 +176,7 @@ fn a_game_replaced_on_the_loading_screen_does_not_start() {
     let (at, go) = gate(&f.loading);
     h.new_game(&opts(), None, Default::default()).unwrap();
     at.recv_timeout(WAIT).unwrap();
-    h.new_game(&json!({"deck": "jin_gitaxias", "tier": "t2", "images": false}), None, Default::default()).unwrap();
+    h.new_game(&json!({"deck": "molecule_man", "tier": "t2", "images": false}), None, Default::default()).unwrap();
     go.send(()).unwrap();
     let c = &f.counts;
     until("the second game starts", || c.started.load(Ordering::SeqCst) == 1);
@@ -199,7 +199,7 @@ fn a_quit_while_the_game_is_being_made_ends_it() {
     loading_done(&h);
     let c = &f.counts;
     assert_eq!((c.started.load(Ordering::SeqCst), c.closed.load(Ordering::SeqCst)), (0, 1));
-    assert!(h.state(Some("jin_gitaxias"), true)["game"].is_null());
+    assert!(h.state(Some("molecule_man"), true)["game"].is_null());
 }
 
 #[test]
@@ -207,7 +207,7 @@ fn a_game_made_while_another_request_made_one_ends_the_other() {
     let (h, f, _dir) = hub();
     let (at, go) = gate(&f.making);
     let h2 = h.clone();
-    let o = json!({"deck": "jin_gitaxias", "tier": "t2", "images": false});
+    let o = json!({"deck": "molecule_man", "tier": "t2", "images": false});
     let (first, second) = (o.clone(), o);
     let t = std::thread::spawn(move || h2.new_game(&first, None, Default::default()).map(|_| ()));
     at.recv_timeout(WAIT).unwrap();

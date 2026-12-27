@@ -6,7 +6,7 @@
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "290184e772594a08849efd10991a8bd172407100f487665b54eb56267a383b11",
+  "request_sha256": "6b5c3e058b43d615378a5f79066a96dc94848cec0560300b97c3533649b89765",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,7 +37,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 387643,
+      "popularity": 387982,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -68,7 +68,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 64567,
+      "popularity": 64598,
       "missing": [
         "Exquisite Blood"
       ]
@@ -99,7 +99,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 56508,
+      "popularity": 56602,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -130,7 +130,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 52744,
+      "popularity": 52767,
       "missing": [
         "Bloodthirsty Conqueror"
       ]
@@ -159,46 +159,9 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39373,
+      "popularity": 39391,
       "missing": [
         "Tidespout Tyrant"
-      ]
-    },
-    {
-      "id": "2173-2498-5078",
-      "cards": [
-        {
-          "name": "Sensei's Divining Top",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bolas's Citadel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 28489,
-      "missing": [
-        "Sensei's Divining Top"
       ]
     },
     {
@@ -225,7 +188,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 25638,
+      "popularity": 25681,
       "missing": [
         "Bruvac the Grandiloquent"
       ]
@@ -252,7 +215,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 23627,
+      "popularity": 23623,
       "missing": [
         "Mycosynth Lattice"
       ]
@@ -281,7 +244,7 @@
       "mana": "{6}{U}{U}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 20524,
+      "popularity": 20555,
       "missing": [
         "Riverchurn Monument"
       ]
@@ -310,7 +273,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 14189,
+      "popularity": 14215,
       "missing": [
         "Fraying Sanity"
       ]
@@ -367,36 +330,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10366,
+      "popularity": 10370,
       "missing": [
         "Aetherflux Reservoir"
-      ]
-    },
-    {
-      "id": "1025-4682",
-      "cards": [
-        {
-          "name": "Stasis",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Smothering Tithe",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 8813,
-      "missing": [
-        "Stasis"
       ]
     },
     {
@@ -425,9 +361,36 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8791,
+      "popularity": 8859,
       "missing": [
         "Niv-Mizzet, Ghost Counsel"
+      ]
+    },
+    {
+      "id": "1025-4682",
+      "cards": [
+        {
+          "name": "Stasis",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Smothering Tithe",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 8811,
+      "missing": [
+        "Stasis"
       ]
     },
     {
@@ -454,7 +417,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 8483,
+      "popularity": 8479,
       "missing": [
         "Dramatic Reversal"
       ]
@@ -512,9 +475,48 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7250,
+      "popularity": 7480,
       "missing": [
         "Griselbrand"
+      ]
+    },
+    {
+      "id": "457-2558-4139",
+      "cards": [
+        {
+          "name": "Urza, Lord High Artificer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thopter Foundry",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of the Meek",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Cast all spells in your library",
+        "Infinite blue mana",
+        "Infinite creature tokens",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 7320,
+      "missing": [
+        "Sword of the Meek"
       ]
     },
     {
@@ -541,7 +543,7 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 7155,
+      "popularity": 7159,
       "missing": [
         "Mindslaver"
       ]
@@ -572,7 +574,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6323,
+      "popularity": 6321,
       "missing": [
         "Drogskol Reaver"
       ]
@@ -603,65 +605,73 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5949,
+      "popularity": 5948,
       "missing": [
         "Lich's Mastery"
       ]
     },
     {
-      "id": "553-5273",
+      "id": "661-4112",
       "cards": [
         {
-          "name": "Approach of the Second Sun",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Diabolic Tutor",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{14}{W}{W}{B}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 4279,
-      "missing": [
-        "Approach of the Second Sun"
-      ]
-    },
-    {
-      "id": "2781-4284",
-      "cards": [
-        {
-          "name": "Clone",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Felidar Guardian",
+          "name": "Sharuum the Hegemon",
           "zones": [
             "B"
+          ]
+        },
+        {
+          "name": "Sculpting Steel",
+          "zones": [
+            "H"
           ]
         }
       ],
       "results": [],
       "requires": [],
-      "prerequisites": "You have enough mana to cast Clone.",
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5494,
+      "missing": [
+        "Sharuum the Hegemon"
+      ]
+    },
+    {
+      "id": "457-4331-4947--44",
+      "cards": [
+        {
+          "name": "Drafna, Founder of Lat-Nam",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Urza, Lord High Artificer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sai, Master Thopterist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [
+        "Artifact Castable for {0} that survives"
+      ],
+      "prerequisites": "",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2443,
+      "popularity": 5228,
       "missing": [
-        "Felidar Guardian"
+        "Drafna, Founder of Lat-Nam"
       ]
     },
     {
@@ -690,9 +700,45 @@
       "mana": "{5}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 1947,
+      "popularity": 1943,
       "missing": [
         "Marina Vendrell's Grimoire"
+      ]
+    },
+    {
+      "id": "2341-2495-5034",
+      "cards": [
+        {
+          "name": "Tezzeret the Seeker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Peregrine Dynamo",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 945,
+      "missing": [
+        "The Peregrine Dynamo"
       ]
     },
     {
@@ -717,7 +763,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 748,
+      "popularity": 751,
       "missing": [
         "Ancestral Statue"
       ]
@@ -746,7 +792,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 461,
+      "popularity": 459,
       "missing": [
         "Lich"
       ]
@@ -779,7 +825,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 455,
+      "popularity": 453,
       "missing": [
         "Mirror-Mad Phantasm"
       ]
@@ -808,7 +854,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 381,
+      "popularity": 382,
       "missing": [
         "Nefarious Lich"
       ]
@@ -841,33 +887,6 @@
       ]
     },
     {
-      "id": "4112-4284",
-      "cards": [
-        {
-          "name": "Sharuum the Hegemon",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Clone",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{U}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 193,
-      "missing": [
-        "Sharuum the Hegemon"
-      ]
-    },
-    {
       "id": "1621-3734",
       "cards": [
         {
@@ -889,7 +908,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 189,
+      "popularity": 190,
       "missing": [
         "Wispweaver Angel"
       ]
@@ -926,63 +945,38 @@
       ]
     },
     {
-      "id": "1621-4284",
+      "id": "457-1409-1822",
       "cards": [
         {
-          "name": "Clone",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Wispweaver Angel",
+          "name": "Urza, Lord High Artificer",
           "zones": [
             "B"
           ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You have enough mana to cast Clone.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 121,
-      "missing": [
-        "Wispweaver Angel"
-      ]
-    },
-    {
-      "id": "2084-4284",
-      "cards": [
+        },
         {
-          "name": "Mirror-Mad Phantasm",
+          "name": "Deadeye Navigator",
           "zones": [
-            "H",
-            "B",
-            "C",
-            "E",
-            "G"
+            "B"
           ]
         },
         {
-          "name": "Clone",
+          "name": "Gandalf the White",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite self-mill"
+        "Infinite tapped creature tokens"
       ],
       "requires": [],
-      "prerequisites": "Clone is a copy of Mirror-Mad Phantasm.",
+      "prerequisites": "Deadeye Navigator paired with Urza.",
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 110,
+      "popularity": 151,
       "missing": [
-        "Mirror-Mad Phantasm"
+        "Deadeye Navigator"
       ]
     },
     {
@@ -1038,7 +1032,7 @@
       "mana": "{W}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 58,
+      "popularity": 57,
       "missing": [
         "Energy Arc"
       ]
@@ -1217,6 +1211,35 @@
       "popularity": 0,
       "missing": [
         "Yawgmoth's Bargain"
+      ]
+    },
+    {
+      "id": "1261-2495",
+      "cards": [
+        {
+          "name": "Time Vault",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tezzeret the Seeker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Time Vault"
       ]
     }
   ]

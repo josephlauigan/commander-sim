@@ -1,6 +1,6 @@
 1 All Is Dust (mm2) 1
 1 Altar of Dementia (brr) 3
-1 Ancient Tomb (tmp) 315
+1 Ancient Tomb (plst) TMP-315
 1 Artisan of Kozilek (arc) 123
 1 Ashnod's Altar (cmm) 368
 1 Bag of Holding (m20) 222
@@ -43,12 +43,12 @@
 1 Lavaspur Boots (otj) 243
 1 Library of Leng (3ed) 261
 1 Mana Vault (4ed) 334
+1 Metalworker (wc00) jf135
 1 Meteor Golem (sld) 285
 1 Mind Stone (dmr) 385
 1 Mithril Coat (hoc) 43
 1 Molecule Man (msc) 9
-1 Mox Diamond (sth) 138
-1 Mox Opal (2xm) 362
+1 Mox Opal (2xm) 275
 1 Mutavault (pgpx) 2018
 1 Mystic Forge (brr) 99
 1 Oblivion Sower (ddp) 41
@@ -59,15 +59,15 @@
 1 Reliquary Tower (sld) 7104
 1 Sanctum of Ugin (bfz) 242
 1 Scroll Rack (tmp) 308
-1 Sensei's Divining Top (2x2) 398
+1 Sensei's Divining Top (mb2) 231
 1 Shrine of the Forsaken Gods (m3c) 376
-1 Skullclamp (sld) 1663
-1 Sol Ring (sld) 2467
+1 Sol Ring (sld) 1696
 1 Spawnbed Protector (m3c) 36
 1 Spawnsire of Ulamog (roe) 11
 1 Strip Mine (4ed) 363
 1 Surveillance Room (msh) 274
 1 Swiftfoot Boots (brr) 58
+1 Tezzeret, Cruel Captain (eoe) 287
 1 The One Ring (ltr) 451
 1 Thespian's Stage (who) 531
 1 Thought Vessel (sld) 2561

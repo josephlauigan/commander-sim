@@ -102,6 +102,8 @@ const DECEMBER_26_PAIRS: &[(&str, &str)] = &[
 ];
 // 2026-12-26 (JD's tagged list): the shockland is back
 const GARDEN_PAIRS: &[(&str, &str)] = &[("Canopy Vista", "Temple Garden")];
+// 2026-12-27 (JD): Fyndhorn Elves (a proxy) out for Umezawa's Jitte (JD's copy, from the broken-up Jin-Gitaxias deck)
+const JITTE_PAIRS: &[(&str, &str)] = &[("Fyndhorn Elves", "Umezawa's Jitte")];
 
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
@@ -277,6 +279,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_com
         assert_eq!(expected.remove(out), Some(1), "December 26 cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "December 26 card {incoming}");
     }
+    for &(out, incoming) in JITTE_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Jitte cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Jitte card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     // Captain Sisay is the commander; Emiel the Blessed is one of the 99
@@ -297,6 +303,7 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
         .chain(NORN_PAIRS)
         .chain(SISAY_PAIRS)
         .chain(DECEMBER_26_PAIRS)
+        .chain(JITTE_PAIRS)
     {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
@@ -426,6 +433,11 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
     assert_eq!(recorded.get("Emiel the Blessed"), Some(&"have"));
+    // 2026-12-27: the Jitte is JD's copy; Fyndhorn Elves (a proxy) has no row now
+    for &(out, incoming) in JITTE_PAIRS {
+        assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
+        assert_eq!(recorded.get(out), None, "{out} left the list");
+    }
     for &(out, _) in SISAY_PAIRS {
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
@@ -495,7 +507,7 @@ fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
 }
 
 #[test]
-fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_ten() {
+fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_nine() {
     let c = cache();
     let d = deck("captain_sisay");
     assert!(d.cards.iter().any(|n| n == "Badgermole Cub") && !d.cards.iter().any(|n| n == "Quirion Ranger"));
@@ -507,11 +519,11 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_ten(
             t.split(" // ").next().unwrap().contains("Creature") && t.contains("Elf")
         })
         .collect();
-    assert_eq!(elves.len(), 10, "{elves:?}");
+    assert_eq!(elves.len(), 9, "{elves:?}");
     let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
-    let ramp = bullet("- **Ramp (15):**");
-    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has ten Elves"));
+    let ramp = bullet("- **Ramp (14):**");
+    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has nine Elves"));
     let loops = bullet("- **Loop pieces (2):**");
     assert!(!loops.contains("Badgermole Cub"));
     assert!(!guide.contains("Quirion Ranger"));
@@ -533,7 +545,7 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     let value = bullet("- **Value and bodies (11):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (35).**")
+        guide.contains("**Creatures (34).**")
             && guide.contains("**Sorceries (5).**")
             && guide.contains("**Instants (7).**")
     );

@@ -1,5 +1,7 @@
 # Jin-Gitaxias, Progress Tyrant (key `jin_gitaxias`; Karn, Legacy Reforged, key `karn_reforged`, until 2026-12-20): findings
 
+**Retired 2026-12-27 (JD):** the deck is broken up; its real cards replaced proxies in Noctis, Molecule Man, Arzakon, Zirda, Tymna/Esior and Captain Sisay (`decklists/CHANGELOG.md`). No deck replaces it. The list is `decklists/pool/retired/jin_gitaxias_retired.md`, the test seat `jin_gitaxias_retired`; paths below are as they were.
+
 **2026-12-21 key rename.** The deck key `karn_reforged` became `jin_gitaxias` and the guide `karn_reforged_ramp.md` became `jin_gitaxias_artifacts.md` (a rename only: no list change); this folder was `documents/audit/karn_reforged/`. Entries below dated before 2026-12-21 keep their wording: `karn_reforged` in them is this deck under its old key, and `--deck karn_reforged` is now refused.
 
 The deck's living list of strengths and weaknesses and what was tested.

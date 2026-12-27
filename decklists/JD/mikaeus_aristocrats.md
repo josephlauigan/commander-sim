@@ -60,7 +60,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 - **Life-gain drains (8):** Vito, Thorn of the Dusk Rose; Marauding Blight-Priest; Sanguine Bond; Exquisite Blood; Bloodthirsty Conqueror (flying, deathtouch); Bloodletter of Aclazotz (flying, doubles life loss on our turn); Enduring Tenacity ({2}{B}{B} 4/3 enchantment creature: whenever we gain life, target opponent loses that much; when it dies as a creature it returns once as an enchantment); Sheoldred, the Apocalypse (2 life per draw of ours, 2 loss per draw of theirs).
   - Sanguine Bond, Vito or Enduring Tenacity with Exquisite Blood or Bloodthirsty Conqueror is an infinite loop on its own (see Rule 0).
 - **Engines and value (7):** Necropotence, Phyrexian Arena (at your upkeep draw a card and lose 1 life: a card every turn that costs no more mana after it is cast, and with Sheoldred each draw gains 2 life; with Necropotence it is your one draw a turn), Infernal Tribute ({2}, sacrifice a nontoken permanent: draw a card), Dark Confidant, Skullclamp, Bolas's Citadel (cast from the top of the library for life), Gix, Yawgmoth Praetor (pay 1 life to draw when a creature deals combat damage to an opponent).
-- **Tutors (7):** Demonic Tutor, Diabolic Intent ({1}{B} sorcery: sacrifice a creature, any card to hand), Vampiric Tutor, Imperial Seal, Grim Tutor, Profane Tutor (suspend {1}{B}), Grim Servant.
+- **Tutors (7):** Demonic Tutor, Diabolic Intent ({1}{B} sorcery: sacrifice a creature, any card to hand), Vampiric Tutor, Imperial Seal, Diabolic Tutor ({2}{B}{B}, any card to hand, no life), Profane Tutor (suspend {1}{B}), Grim Servant.
 - **Removal (6):** Bitter Triumph, Lash of the Balrog, Feed the Swarm, Overkill, Ravenous Chupacabra, Bone Shards; Liliana, the Last Hope kills an X/1. None exiles: Overkill handles an indestructible creature, and nothing handles one that keeps returning from the graveyard.
 - **Mana (9 and lands):** Sol Ring, Chrome Mox (imprint a black card), Mana Vault, The Soul Stone (indestructible, taps for {B}; once a creature is worth returning, {6}{B} and an exiled creature make it return one every upkeep), Jet Medallion (black spells cost {1} less), Dark Ritual, Priest of Gix, Priest of Yawgmoth ({B} equal to a sacrificed artifact's mana value), Crypt Ghast (each Swamp taps for an extra {B}; extort on each spell).
 - **Loop and finishers (6):** Putrid Goblin and Plague Belcher (Mikaeus loops), K'rrik (pay 2 life for each {B} of a cost; grows with black spells), Tombstone Stairwell, Sorin, Imperious Bloodlord (Vampire sacrifice: 3 damage), Bloodline Keeper.
@@ -85,7 +85,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 - **Turns 5-6 at the latest:** Mikaeus; with Yawgmoth, Putrid Goblin or Plague Belcher and a free outlet out he starts a loop the same turn. Cast the engine pieces before him when the table holds a sweeper.
 - **Order the triggers.** With Necropotence out, put its trigger on the stack first so it resolves last.
 - **Keep life above the table's reach.**
-  - **Costs life:** Necropotence, Yawgmoth, Bolas's Citadel, Grim Tutor and Grim Servant (3 each), Vampiric Tutor and Imperial Seal (2 each), Dark Confidant (the card's mana value), Bitterblossom and Bitterbloom Bearer (1 per upkeep), Bitter Triumph (3, or discard a card).
+  - **Costs life:** Necropotence, Yawgmoth, Bolas's Citadel, Grim Servant (3), Vampiric Tutor and Imperial Seal (2 each), Dark Confidant (the card's mana value), Bitterblossom and Bitterbloom Bearer (1 per upkeep), Bitter Triumph (3, or discard a card).
   - **Gains life:** the death payoffs, Sorin, Sheoldred, Vito, Exquisite Blood, Crypt Ghast's extort.
   - Count next turn's payments before you spend the life.
 
@@ -113,7 +113,7 @@ Most likely to resolve first. A free outlet here is Viscera Seer, Carrion Feeder
 - **Gray Merchant** when devotion is high, Skullclamp or Pawn of Ulamog when the board is empty, **Bolas's Citadel** with the life to spend.
 - **Nim Deathmantle** when Priest of Gix and Ashnod's Altar are out or in hand (Loop 3), or to keep Yawgmoth and Gray Merchant coming back.
 - **Vampiric Tutor and Imperial Seal** put the card on top: take it next turn with Dark Confidant, or play it from the top with Bolas's Citadel.
-- **Demonic Tutor, Diabolic Intent and Grim Tutor** for the missing piece of a loop (the outlet, the payoff or Pawn of Ulamog); Diabolic Intent needs a creature to sacrifice (a Skeleton, Spawn or token), so it is a turn-2 play only with a body out.
+- **Demonic Tutor, Diabolic Intent and Diabolic Tutor** for the missing piece of a loop (the outlet, the payoff or Pawn of Ulamog); Diabolic Intent needs a creature to sacrifice (a Skeleton, Spawn or token), so it is a turn-2 play only with a body out.
 
 ### Protecting the engine
 
@@ -158,7 +158,7 @@ Most likely to resolve first. A free outlet here is Viscera Seer, Carrion Feeder
 
 Bracket 4. Tell the table before the game:
 
-- **Eight Game Changers** and six tutor spells (Demonic Tutor, Diabolic Intent, Vampiric Tutor, Imperial Seal, Grim Tutor, Profane Tutor).
+- **Eight Game Changers** and six tutor spells (Demonic Tutor, Diabolic Intent, Vampiric Tutor, Imperial Seal, Diabolic Tutor, Profane Tutor).
 - **Several infinite lines:**
   - **Loop 1: Yawgmoth, Mikaeus (the commander) and two non-Human bodies.** Sacrifice the body with no +1/+1 counter and aim Yawgmoth's -1/-1 counter at the other body: the sacrificed body returns by undying with a counter, and the counter cancels the other body's counter, so the next activation swaps the roles. Each pass costs 1 life, draws a card and is a death for every payoff; Blood Artist, Falkenrath Noble or Zulaport Cutthroat gains the life back (Mirkwood Bats, Pitiless Plunderer and Pawn of Ulamog do not, so with only those the loop spends life and draws toward an empty library). The draw is not optional, so the library limits the passes: with only Blood Artist or only Falkenrath Noble, which drain one player each time, it runs out before three players at 40 life are dead. Zulaport Cutthroat drains every opponent, so it does not have that problem. Gray Merchant of Asphodel as one of the two bodies returns by undying with each swap, draining and gaining its devotion each time; other bodies only trigger the death payoffs. Commander Spellbook lists Mikaeus, Yawgmoth and Gray Merchant of Asphodel (variant 328-628-4279: infinite card draw and near-infinite drain and life gain; it needs life of at least 2 and one more nontoken non-Human with toughness 2 or more).
   - **Loop 2: Reassembling Skeleton with an Altar.** Skeleton, Phyrexian Altar, Pawn of Ulamog and a payoff: sacrifice the Skeleton to the Altar, the Spawn for {C}, and pay {1}{B} to return the Skeleton. With Ashnod's Altar taking the Skeleton and Phyrexian Altar the Spawn each pass nets {C}. Pitiless Plunderer, Ashnod's Altar and the Skeleton make infinite colourless mana (variant 1580-2034-4871).
@@ -190,7 +190,7 @@ Bracket 4. Tell the table before the game:
 
 **Artifacts (10).** Ashnod's Altar, Bolas's Citadel, Chrome Mox, Jet Medallion, Mana Vault, Nim Deathmantle, Phyrexian Altar, Skullclamp, Sol Ring, The Soul Stone
 
-**Sorceries (8).** Bone Shards, Demonic Tutor, Diabolic Intent, Feed the Swarm, Grim Tutor, Imperial Seal, Lash of the Balrog, Profane Tutor
+**Sorceries (8).** Bone Shards, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Feed the Swarm, Imperial Seal, Lash of the Balrog, Profane Tutor
 
 **Instants (5).** Bitter Triumph, Corpse Dance, Dark Ritual, Overkill, Vampiric Tutor
 
@@ -225,6 +225,7 @@ Bracket 4. Tell the table before the game:
 1 Dark Ritual
 1 Demonic Tutor
 1 Diabolic Intent
+1 Diabolic Tutor
 1 Enduring Tenacity
 1 Exquisite Blood
 1 Falkenrath Noble
@@ -234,7 +235,6 @@ Bracket 4. Tell the table before the game:
 1 Gravecrawler
 1 Gray Merchant of Asphodel
 1 Grim Servant
-1 Grim Tutor
 1 Hypnotic Specter
 1 Imperial Seal
 1 Infernal Tribute

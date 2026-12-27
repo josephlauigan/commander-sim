@@ -223,10 +223,10 @@ fn status(site: &Site, req: &Request) -> u16 {
 fn options(two: bool) -> Options {
     let mut o = if two {
         let mut o = Options::new(sess::cali_engine(), "tymna_esior", "");
-        o.partner = Some("jin_gitaxias".into());
+        o.partner = Some("molecule_man".into());
         o
     } else {
-        Options::new(sess::engine(), "jin_gitaxias", "t1")
+        Options::new(sess::engine(), "molecule_man", "t1")
     };
     o.ai = "adaptive".into();
     o.seed = Some(4242);
@@ -654,7 +654,7 @@ fn an_old_comparison_cannot_complete_the_replacement_entry() {
     use sim_core::sym::intern;
     let gates = COMPARISON_GATES.get_or_init(|| (0..8).map(|_| Gate::default()).collect());
     let e = sess::engine();
-    let seats = ["jin_gitaxias", "noctis", "zirda", "tymna_esior"].map(String::from);
+    let seats = ["molecule_man", "noctis", "zirda", "tymna_esior"].map(String::from);
     let (mut g, _) = practice::session::setup::build_game(
         &e,
         sim_core::run::settings("loose", "adaptive", 1.0).unwrap(),
