@@ -390,3 +390,20 @@ fn toxic_deluge_kills_past_welding_jar_and_indestructible() {
     assert!(!g.perm(god).on_bf, "indestructible does not stop toughness 0: {}", log(&g));
     assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).name == "Welding Jar"), "and the Jar is not spent");
 }
+
+#[test]
+fn venser_takes_a_land_for_the_ai_and_a_person() {
+    // "return target spell or permanent": a land is one, also while there is a nonland target
+    for who in ["ai", "person"] {
+        let mut g = game();
+        let m = land(&mut g, P0, "Command Tower");
+        perm(&mut g, P2, "Welding Jar");
+        let venser = perm(&mut g, P1, "Venser, Shaper Savant");
+        let cd = g.db.id("Venser, Shaper Savant").unwrap();
+        if who == "person" {
+            person(&mut g, P1, &[]);
+        }
+        let tg = sim_core::engine::removal::etb_removal_cands(&g, P1, venser, cd);
+        assert!(tg.contains(&m), "{who}: {tg:?}");
+    }
+}

@@ -5614,7 +5614,7 @@ status = "Full"
 note = "whenever you cast a legendary spell, draw a card (once each turn); {7}, {T}, as a sorcery: exile the best opposing nonland permanent (worth 3 or more; Jodah is cast first when it can be), then it transforms into Hydaelyn: a 4/4 indestructible that at the beginning of your combat puts a +1/+1 counter on another creature of yours (Jodah first, else the most valuable, legends preferred), which is indestructible until your next turn and draws a card if legendary"
 
 ["Venser, Shaper Savant"]
-tags = "leg pow=2 rem=bounce tgt=nl etb flash"
+tags = "leg pow=2 rem=bounce tgt=p etb flash"
 status = "Full"
 note = "flash; when it enters, return target spell or permanent to its owner's hand: a trigger of its own, for the AI and a person, that can be countered and that Hushbringer stops"
 

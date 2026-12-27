@@ -155863,7 +155863,7 @@
     "leg": true,
     "pow": "2",
     "rem": "bounce",
-    "tgt": "nl",
+    "tgt": "p",
     "etb": true,
     "flash": true
    },

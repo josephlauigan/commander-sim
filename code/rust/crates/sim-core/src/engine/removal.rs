@@ -517,22 +517,14 @@ pub fn etb_removal_cands(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Vec<Pe
 
 /// the permanents the card's words allow, whoever controls them
 fn printed_targets(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Vec<PermId> {
-    let mut ms: Vec<PermId> = crate::human::legal::spell_targets(g, p, cd)
+    crate::human::legal::spell_targets(g, p, cd)
         .unwrap_or_default()
         .into_iter()
         .filter_map(|x| match x {
             crate::human::Target::Perm(x) if x != m || MAY_TARGET_ITSELF.contains(&&*g.db.get(cd).name) => Some(x),
             _ => None,
         })
-        .collect();
-    // "return target spell or permanent": a land too
-    if &*g.db.get(cd).name == crate::engine::stack::RETURNS_ON_ENTER {
-        let lands = g.players.iter().flat_map(|q| q.lands.iter().copied());
-        let fits = |x: &PermId| g.perm(*x).on_bf && !g.perm(*x).phased && !untargetable(g, *x) && !ms.contains(x);
-        let more: Vec<PermId> = lands.filter(fits).collect();
-        ms.extend(more);
-    }
-    ms
+        .collect()
 }
 
 /// the target a mandatory enters removal is left with when nothing is worth taking: the best of an opponent's, else
