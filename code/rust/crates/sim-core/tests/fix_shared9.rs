@@ -318,6 +318,26 @@ fn each_shield_and_fog_covers_what_its_text_says() {
     assert!(!life::damage_is_prevented(&g, None, b), "not an opponent's");
 }
 
+#[test]
+fn a_damage_wipe_still_logs_what_it_removes() {
+    let mut g = game();
+    body(&mut g, Q, 2);
+    resolve(&mut g, P, "Blasphemous Act", Ctx::default());
+    let log = g.log.clone().unwrap_or_default();
+    assert!(log.iter().any(|l| l.contains("is removed by the wipe (dmg13)")), "{log:?}");
+}
+
+#[test]
+fn a_look_ahead_copy_taken_inside_a_damage_event_sees_its_deaths() {
+    let mut g = game();
+    let m = body(&mut g, Q, 2);
+    g.dmg_event = Some(Default::default());
+    life::damage_creatures(&mut g, P, None, &[(m, 5)]).unwrap();
+    let copy = sim_core::ai::search::clone(&mut g);
+    assert!(g.perm(m).on_bf, "the event is still under way here");
+    assert!(!copy.perm(m).on_bf && copy.dmg_event.is_none());
+}
+
 // ------------------------------------------------------------------ defect 6: kill picks
 #[test]
 fn walking_ballista_pings_past_a_player_whose_damage_is_prevented() {

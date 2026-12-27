@@ -727,7 +727,8 @@ pub fn wipe_victim(
             }
             _ => {}
         }
-        if !g.perm(m).on_bf && !g.perm(m).phased {
+        // (a death by damage waits for the end of the event)
+        if (!g.perm(m).on_bf && !g.perm(m).phased) || crate::engine::damage::dying(g, m) {
             crate::glog!(g, "      {} ({}) is removed by the wipe ({})", wiped, g.player(q).name, kind);
         }
     }

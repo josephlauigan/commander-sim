@@ -103,6 +103,14 @@ fn perform(g: &mut Game, d: &Death) -> Res {
     r
 }
 
+/// A copy of a game taken inside a damage event plays on without the call that was dealing it: what has been dealt
+/// takes effect at once (a copy with the event left open would never see those deaths, or look at any state again).
+pub(crate) fn settle(g: &mut Game) -> Res {
+    let Some(e) = g.dmg_event.take() else { return Ok(()) };
+    e.finish(g)?;
+    crate::engine::life::check_state(g)
+}
+
 /// is m already to die when the event under way ends?
 pub(crate) fn dying(g: &Game, m: PermId) -> bool {
     g.dmg_event.as_ref().is_some_and(|e| e.deaths.iter().any(|d| d.m == m))
