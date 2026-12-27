@@ -877,7 +877,7 @@ fn paying_vampire(g: &Game) -> bool {
 
 /// {C}, or (paying 1 life) any colour, spent only on a Vampire spell
 fn estate_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    let paying = restr_ok(g, p, Restr::Subtype("vampire")) && !crate::impls::lands::last_life(g, p, 1);
+    let paying = restr_ok(g, p, Restr::Subtype("vampire")) && crate::impls::lands::may_pay(g, p, 1);
     if paying { g.player(p).ident } else { Colors::NONE }
 }
 

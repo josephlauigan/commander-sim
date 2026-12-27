@@ -2117,7 +2117,7 @@ fn forest_ramp(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let tapped = match crate::engine::turn::shock_cost(g, p, x) {
         Some(n) => {
             let pay = if human {
-                g.player(p).life >= n
+                crate::engine::mana::can_pay_life(g, p, n)
                     && crate::human::choices::yes_no(
                         g,
                         p,

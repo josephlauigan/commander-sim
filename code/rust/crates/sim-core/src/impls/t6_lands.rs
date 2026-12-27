@@ -37,8 +37,9 @@ fn brass_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
 // ================================================================== Mana Confluence
 /// **Mana Confluence**: {T}, Pay 1 life: Add one mana of any colour (tag c=A). The life is a cost of the mana ability,
 /// paid each time the land taps for its own ability (colourless use included): life loss, not damage, so no damage
-/// prevention applies. A cost can't be paid when the life can't change (Teferi's Protection, Flare of Fortitude) or is
-/// 1 (the AI never taps it then, as with Mount Doom); `confluence_mana` makes the land make no mana in those cases.
+/// prevention applies. A cost can't be paid when the life can't change (Teferi's Protection, Flare of Fortitude), and
+/// the AI does not pay its last life where that loses (as with Mount Doom); `confluence_mana` makes the land make no
+/// mana in those cases.
 /// Not charged when another free ability of the land makes the mana (`confluence_free_now`). Not modelled: the combined
 /// cost of several life-cost lands in one payment (two of them at 2 life), a named limit.
 fn confluence_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
@@ -49,7 +50,7 @@ fn confluence_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
 }
 
 fn confluence_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    (confluence_always_free(g, p) || (pays_one_life(g, p) && !g.player(p).life_locked)) as u32
+    (confluence_always_free(g, p) || pays_one_life(g, p)) as u32
 }
 
 /// p has a free "{T}: add one mana of any colour" on its lands whatever is being paid, so a tap of Mana Confluence
@@ -563,11 +564,9 @@ fn mount_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
     u32::from(pays_one_life(g, p))
 }
 
-/// may p pay 1 life for a land's mana: with more than 1 left, or (an AI seat, `lands::last_life`) with the last one where
-/// that cannot lose it the game
+/// may p pay 1 life for a land's mana (`lands::may_pay`: the total can pay it, and an AI seat doesn't lose by it)
 fn pays_one_life(g: &Game, p: PlayerId) -> bool {
-    let life = g.player(p).life;
-    life > 1 || life == 1 && !crate::human::is_human(g, p) && !crate::impls::lands::last_life(g, p, 1)
+    crate::impls::lands::may_pay(g, p, 1)
 }
 
 fn mount_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {

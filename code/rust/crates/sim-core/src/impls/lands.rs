@@ -1220,7 +1220,7 @@ fn pay_one_for_two(g: &Game, p: PlayerId, l: PermId) -> u32 {
 /// `pain` tag's). Without an artifact it makes colourless only
 fn spire_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
     let art = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)));
-    if art && !last_life(g, p, 1) { g.player(p).ident } else { Colors::NONE }
+    if art && may_pay(g, p, 1) { g.player(p).ident } else { Colors::NONE }
 }
 
 /// **Exotic Orchard**: {T}: one mana of any colour that a land an opponent controls could produce. Opponents'
@@ -1246,36 +1246,79 @@ fn orchard_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
     Colors::from_letters(&keep)
 }
 
-/// **Hall of the Bandit Lord**: {T}, Pay 3 life: Add {C}. Not taken when the life would kill you
+/// **Hall of the Bandit Lord**: {T}, Pay 3 life: Add {C}. The AI does not pay it when the life would kill it
 fn hall_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    (g.player(p).life > 3) as u32
+    u32::from(may_pay(g, p, 3))
 }
 
 fn hall_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
     lose_life(g, p, 3, Some(p), "other", None)
 }
 
-/// would `n` more life, paid or dealt, be all AI seat p has left, with nothing that keeps it in the game? A land is not
-/// tapped for mana or cracked for that. A person decides for themselves; on the turn p tries to win the payment may be
-/// the win
-pub(crate) fn last_life(g: &Game, p: PlayerId, n: i32) -> bool {
-    let pl = g.player(p);
+// Three questions about a land that takes life, asked apart. May the life be paid at all (`can_pay_life`: CR 119.4,
+// and a total that can't change pays nothing)? Is it a cost or damage (damage can be prevented, and is dealt whatever
+// the total may do)? Would it lose p the game (`can't lose`, Phyrexian Unlife, Angel's Grace, Serra's emblem)?
+
+/// does AI seat p weigh the loss at all? A person decides for themselves, on the turn p tries to win the life may be the
+/// win, and a player who can't lose loses nothing by it
+fn guards_life(g: &Game, p: PlayerId) -> bool {
     !crate::human::is_human(g, p)
-        && !pl.life_locked
-        && pl.life <= n
         && g.t6_going != Some(p)
         && !crate::impls::t0_giada::cant_lose(g, p)
+        && !crate::impls::t6_stax::grace_active(g, p)
 }
 
-/// a pain land (tag `pain`: {C}, or a colour and 1 damage): colourless alone at the last life
+/// more life than `n` damage or payment can cost through four doublers: nothing about the board is asked above it, since
+/// these are asked every time a land's mana is counted
+fn out_of_reach(g: &Game, p: PlayerId, n: i32) -> bool {
+    g.player(p).life > n.saturating_mul(16)
+}
+
+/// would paying `n` life lose AI seat p the game? A payment is not damage: nothing prevents it
+fn payment_loses(g: &Game, p: PlayerId, n: i32) -> bool {
+    !out_of_reach(g, p, n)
+        && guards_life(g, p)
+        && !crate::impls::tymna_cards::unlife(g, p)
+        && g.player(p).life <= crate::impls::t45_edgar::bloodletter(g, p, n)
+}
+
+/// would `n` damage from p's own source lose AI seat p the game?
+pub(crate) fn damage_loses(g: &Game, p: PlayerId, n: i32) -> bool {
+    let pl = g.player(p);
+    if out_of_reach(g, p, n) || !guards_life(g, p) || crate::engine::life::prevents_damage(g, p, Some(p)) {
+        return false;
+    }
+    let dealt = n.saturating_mul(crate::engine::life::stagger_mult(g, p));
+    let dealt = crate::impls::t3_aurelia::gisela_scale(g, p, dealt);
+    if crate::impls::tymna_cards::unlife(g, p) {
+        // at 0 or less it is poison counters, and ten of those still lose
+        return pl.life <= 0 && crate::engine::repl::poison_ok(g, p) && pl.poison as i32 + dealt >= 10;
+    }
+    if pl.life_locked {
+        return false; // dealt, and nothing is lost
+    }
+    let mut lost = crate::impls::t45_edgar::bloodletter(g, p, dealt);
+    !crate::impls::alela::serra_floor(g, p, &mut lost) && lost >= pl.life
+}
+
+/// may p pay `n` life as the cost of a land (its mana, a fetch, entering untapped)? A person may pay their last
+pub(crate) fn may_pay(g: &Game, p: PlayerId, n: i32) -> bool {
+    crate::engine::mana::can_pay_life(g, p, n) && !payment_loses(g, p, n)
+}
+
+/// a pain land (tag `pain`: {C}, or a colour and 1 damage): colourless alone where the damage would lose
 fn pain_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
-    if last_life(g, p, 1) { Colors::NONE } else { crate::engine::turn::tag_cols(g, p, g.perm(l).card()) }
+    if damage_loses(g, p, 1) { Colors::NONE } else { crate::engine::turn::tag_cols(g, p, g.perm(l).card()) }
 }
 
-/// a land that is tapped for 1 life or 1 damage whatever it makes (City of Brass, the horizon lands): no mana at the
-/// last life
-fn last_life_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    u32::from(!last_life(g, p, 1))
+/// City of Brass is tapped for 1 damage whatever it makes: no mana where that damage would lose
+fn brass_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
+    u32::from(!damage_loses(g, p, 1))
+}
+
+/// a horizon land is tapped for 1 life paid whatever it makes: no mana where it can't or must not be paid
+fn horizon_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
+    u32::from(may_pay(g, p, 1))
 }
 
 pub fn register_audit2(r: &mut Registry, db: &CardDb) -> Result<(), String> {
@@ -1283,10 +1326,9 @@ pub fn register_audit2(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     for name in pain {
         r.card(db, &name)?.land_cols = Some(pain_cols);
     }
-    for name in
-        ["City of Brass", "Horizon Canopy", "Silent Clearing", "Sunbaked Canyon", "Waterlogged Grove", "Fiery Islet"]
-    {
-        r.card(db, name)?.dyn_mana_land = Some(last_life_mana);
+    r.card(db, "City of Brass")?.dyn_mana_land = Some(brass_mana);
+    for name in ["Horizon Canopy", "Silent Clearing", "Sunbaked Canyon", "Waterlogged Grove", "Fiery Islet"] {
+        r.card(db, name)?.dyn_mana_land = Some(horizon_mana);
     }
     for name in ["Sungrass Prairie", "Ferrous Lake"] {
         r.card(db, name)?.dyn_mana_land = Some(pay_one_for_two);

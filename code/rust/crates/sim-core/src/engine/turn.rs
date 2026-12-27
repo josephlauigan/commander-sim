@@ -143,7 +143,7 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
 /// early turn) and life is comfortable
 pub fn pays_for_land(g: &Game, p: PlayerId, cd: CardId, n: i32) -> bool {
     let pl = g.player(p);
-    if pl.life <= n + 10 {
+    if pl.life <= n + 10 || !crate::engine::mana::can_pay_life(g, p, n) {
         return false;
     }
     let mana_after = total_mana(g, p, false) + 1;
@@ -237,9 +237,9 @@ fn land_candidates(g: &Game, p: PlayerId) -> Vec<CardId> {
     {
         lands.retain(|&c| !chasm_card(c)); // hold Glacial Chasm until it's needed
     }
-    // at the last life a fetch land is not cracked: another land goes first
+    // a fetch land whose life can't or must not be paid is not cracked: another land goes first
     let fetch = |c: CardId| true_fetch(&g.db.get(c).name).is_some();
-    if crate::impls::lands::last_life(g, p, 1) && lands.iter().any(|&c| !fetch(c)) {
+    if !crate::impls::lands::may_pay(g, p, 1) && lands.iter().any(|&c| !fetch(c)) {
         lands.retain(|&c| !fetch(c));
     }
     lands
@@ -611,8 +611,8 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     // the other fetch-style lands (Blighted Woodland, Krosan Verge ...) are still cracked at once, by the AI's pick
     crate::human::auto_note(g, p, &format!("{name} is cracked at once and the land it finds is picked for you"));
     let kinds = true_fetch(&name);
-    if kinds.is_some() && crate::impls::lands::last_life(g, p, 1) {
-        return Ok(()); // cracking it would cost the last life: it stays on the battlefield
+    if kinds.is_some() && !crate::impls::lands::may_pay(g, p, 1) {
+        return Ok(()); // its 1 life can't be paid, or is the last: it stays on the battlefield
     }
     let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| fetch_legal(g, c, kinds)).collect();
     if cands.is_empty() {
