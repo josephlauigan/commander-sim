@@ -734,6 +734,9 @@ function poll(fn, ms) {
   }, ms);
 }
 
+/** the screen is left: a request still on its way must not poll again when it fails */
+function stopPoll() { clearTimeout(pollTimer); pollTimer = null; }
+
 async function showLobby() {
   const st = (await api('/api/state')).data;
   if (st.game) { await enterGame(); return; }
@@ -751,7 +754,7 @@ async function showLobby() {
     el('div', { class: 'code' }, lb.code),
     el('p', { class: 'help' }, "Both computers need to be on the same network. If their page doesn't load, this computer's firewall may be blocking the port."),
     el('div', { class: 'row' }, el('button', { type: 'button', onclick: async () => {
-      clearTimeout(pollTimer);
+      stopPoll();
       const r = await api('/api/quit', {}).catch(() => ({ ok: false }));
       if (r.ok) screen('setup');
       else await showLobby().catch(() => poll(showLobby, 1000));   // refused: the friend has joined, so this shows the game
@@ -793,12 +796,12 @@ async function showJoin(st) {
       el('button', { type: 'button', class: 'primary big', onclick: async () => {
         const r = await api('/api/join', { code: box.querySelector('input[name=code]').value, deck: joinDeck });
         if (!r.ok) { err.textContent = r.data.error; return; }
-        clearTimeout(pollTimer);
+        stopPoll();
         $('#log').replaceChildren(); logQueue = []; pending = null; inbox = []; skipping = false; renderTable(null); renderPrompt(null); loading(0, 0);
-        await enterGame();
+        await enterGame().catch(() => poll(route, 1000));
       } }, 'Join'), err));
   screen('join');
-  const check = async () => { const s2 = (await api('/api/state')).data; if (s2.game || !s2.lobby) route(s2); else poll(check, 2000); };
+  const check = async () => { const s2 = (await api('/api/state')).data; if (s2.game || !s2.lobby) return route(s2); poll(check, 2000); };
   poll(check, 2000);
 }
 
@@ -869,7 +872,7 @@ function screen(name) {
   $('#review').hidden = name !== 'review';
   $('#lobby').hidden = name !== 'lobby';
   $('#join').hidden = name !== 'join';
-  if (name !== 'lobby' && name !== 'join') clearTimeout(pollTimer);
+  if (name !== 'lobby' && name !== 'join') stopPoll();
   if (name !== 'game') $('#playback').hidden = true;
   $('#to-setup').hidden = name !== 'game' || !me.host;
   $('#undo').hidden = name !== 'game' || !tools.undo;

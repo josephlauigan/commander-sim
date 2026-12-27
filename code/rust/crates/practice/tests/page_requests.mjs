@@ -89,7 +89,7 @@ test('a poll that fails is tried again, and stops when another screen has taken 
   vm.runInContext(`${script.slice(script.indexOf('let pollTimer ='), script.indexOf('async function showLobby'))}
     let tries = 0, down = true;
     async function lobby() { tries++; if (down) throw new TypeError('network'); }
-    async function moved() { pollTimer = 99; throw new TypeError('network'); }
+    async function moved() { stopPoll(); throw new TypeError('network'); }
     poll(lobby, 1000);`, context);
   await timers[0]();
   assert.equal(timers.length, 2, 'the failed poll was not tried again');

@@ -328,8 +328,33 @@ fn a_refresh_from_before_an_undo_never_reaches_the_next_request() {
     assert_eq!(h.request_rewind("a", "undo", &json!(1)).0, None);
     go.send(()).unwrap();
     early.join().unwrap();
+    let events = h.events_after(0, Duration::ZERO);
+    let shown = events.iter().rfind(|e| e["kind"] == "proposal").unwrap()["proposal"]["text"].as_str().unwrap();
+    assert!(shown.contains("take back 1 of their answers"), "{shown}");
     let text = h.state(Some("b"), false)["proposal"]["text"].as_str().unwrap().to_string();
     assert!(text.contains("take back 1 of their answers"), "{text}");
+    h.shutdown();
+}
+
+/// An answer recorded, and refreshed, between a request's read of the history and its appearance is in its text.
+#[test]
+fn a_request_counts_an_answer_recorded_while_it_was_made() {
+    let dir = Temp::new();
+    let h = dir.hub();
+    let s = Arc::new(Refusing { two: true, answers: Mutex::new(vec!["a".into()]), ..Default::default() });
+    h.new_game(&json!({"images":false}), Some(s.clone()), HashMap::new()).unwrap();
+    until("a request", || h.pending_of("a").is_some());
+    let (reached, go) = s.at_answers.arm();
+    let hub = h.clone();
+    let asking = std::thread::spawn(move || hub.request_rewind("a", "undo", &json!(1)).0);
+    reached.recv_timeout(WAIT).unwrap();
+    s.answers.lock().unwrap().push("a".into());
+    h.state(Some("b"), false); // the answer's own refresh: no request to correct yet
+    go.send(()).unwrap();
+    assert_eq!(asking.join().unwrap(), None);
+    let events = h.events_after(0, Duration::ZERO);
+    let shown = events.iter().rfind(|e| e["kind"] == "proposal").unwrap()["proposal"]["text"].as_str().unwrap();
+    assert!(shown.contains("take back 2 of their answers"), "{shown}");
     h.shutdown();
 }
 

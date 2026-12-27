@@ -150,7 +150,8 @@ pub struct Hub {
     pub factory: Arc<dyn SessionFactory>,
     /// this run of the server: game numbers start from 0 again in the next one
     pub run: String,
-    /// numbers the reads of a game's history, each taken before the read begins: a later number saw at least as much
+    /// numbers the reads of a game's history, each taken before the read begins: a read begun after a change has a later
+    /// number than any begun before it
     history_reads: AtomicU64,
     st: Mutex<State>,
     cond: Condvar,
@@ -689,6 +690,8 @@ impl Hub {
                 p.text = p.description(&name, &seats, generation);
                 self.push(&mut st, p.event());
                 st.proposal = Some(p);
+                drop(st);
+                self.refresh_proposal(&sess); // an answer recorded since the history was read found no request to refresh
                 return (None, Some(info.name_of(&other)));
             }
         }
