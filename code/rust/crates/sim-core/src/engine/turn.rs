@@ -602,6 +602,17 @@ pub fn play_land_card_tapped(g: &mut Game, p: PlayerId, c: CardId, how: &str, ta
 pub(crate) fn land_arrives(g: &mut Game, p: PlayerId, l: PermId, c: CardId) -> Res {
     // Blood Moon: a plain Mountain has no enters abilities (Glacial Chasm, bouncelands, fetch lands ...)
     let t = if crate::engine::mana::moon_land(g, l) { Default::default() } else { g.db.get(c).tags.clone() };
+    landfall(g, p)?;
+    if t.has(Tag::F) && g.player(p).lands.last() == Some(&l) && !crate::impls::titania::hold_fetch(g, p) {
+        crack_fetch(g, p, l)?;
+    }
+    Ok(())
+}
+
+/// The land's own enters triggers, shared by plays, effect entries, fetches and copies through `cardcode::land_etb`.
+pub(crate) fn land_entry_triggers(g: &mut Game, p: PlayerId, l: PermId) -> Res {
+    let c = g.perm(l).card();
+    let t = g.db.get(c).tags.clone();
     // Glacial Chasm's and a bounceland's "When this land enters": triggered abilities (an opponent's Elesh Norn stops them)
     let times = crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l));
     if t.has(Tag::Chasm) {
@@ -609,9 +620,12 @@ pub(crate) fn land_arrives(g: &mut Game, p: PlayerId, l: PermId, c: CardId) -> R
         for _ in 0..times {
             // Glacial Chasm: when it enters, sacrifice a land
             let others: Vec<PermId> = g.player(p).lands.iter().copied().filter(|&x| g.perm(x).card() != c).collect();
-            let x =
+            let x = if crate::human::is_human(g, p) {
+                choose_entry_land(g, p, "Glacial Chasm: sacrifice a land", true)?
+            } else {
                 min_by(&others, |x| (!g.perm(x).tapped) as i32 as f64 * 10.0 + land_colors_now(g, p, x).count() as f64)
-                    .or_else(|| g.player(p).lands.contains(&l).then_some(l));
+                    .or_else(|| g.player(p).lands.contains(&l).then_some(l))
+            };
             let Some(x) = x else { break };
             let cd = g.perm(x).card();
             remove_land(g, p, x, Some(Zone::Gy));
@@ -629,17 +643,31 @@ pub(crate) fn land_arrives(g: &mut Game, p: PlayerId, l: PermId, c: CardId) -> R
                 .filter(|&x| g.perm(x).card() != c && !g.db.get(g.perm(x).card()).tag(Tag::Bounceland))
                 .collect();
             // with no other land to return it returns itself (a first-turn bounceland is a wasted land drop)
-            let x = min_by(&others, |x| land_colors_now(g, p, x).count() as f64)
-                .or_else(|| g.player(p).lands.contains(&l).then_some(l));
+            let x = if crate::human::is_human(g, p) {
+                choose_entry_land(g, p, "Bounce land: return a land you control to its owner's hand", false)?
+            } else {
+                min_by(&others, |x| land_colors_now(g, p, x).count() as f64)
+                    .or_else(|| g.player(p).lands.contains(&l).then_some(l))
+            };
             let Some(x) = x else { break };
             remove_land(g, p, x, Some(Zone::Hand));
         }
     }
-    landfall(g, p)?;
-    if t.has(Tag::F) && g.player(p).lands.last() == Some(&l) && !crate::impls::titania::hold_fetch(g, p) {
-        crack_fetch(g, p, l)?;
-    }
     Ok(())
+}
+fn choose_entry_land(g: &Game, p: PlayerId, prompt: &str, sacrifice: bool) -> Res<Option<PermId>> {
+    let lands: Vec<_> = g
+        .player(p)
+        .lands
+        .iter()
+        .copied()
+        .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && (!sacrifice || !no_sac(g, m)))
+        .collect();
+    if lands.is_empty() {
+        return Ok(None);
+    }
+    let labels: Vec<_> = lands.iter().map(|&m| g.db.get(g.perm(m).card()).name.to_string()).collect();
+    Ok(Some(lands[crate::human::choices::choose_one(g, p, "choose", prompt, &labels)?]))
 }
 
 /// A token that is a copy of land card cd with the exceptions `exc` (Astral Dragon: a 3/3 flying Dragon creature in addition).

@@ -253,7 +253,6 @@ fn boseijus_unpaid_ward_counters_the_search_too() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn a_bounce_land_put_in_by_an_effect_returns_a_land_once() {
     let mut g = game();
     let old = lands(&mut g, P, "Forest", 1, false)[0];

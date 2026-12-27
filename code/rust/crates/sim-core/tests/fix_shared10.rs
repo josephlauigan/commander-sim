@@ -64,3 +64,17 @@ fn mystic_confluence_unpaid_ward_stops_its_draw_mode() {
     assert!(g.perm(target).on_bf);
     assert_eq!(g.player(P).hand, before);
 }
+#[test]
+fn a_person_can_return_the_entering_bounce_land_itself() {
+    let mut g = game();
+    lands(&mut g, P, "Forest", 1, false);
+    let h = Arc::new(ScriptHuman::from_fn(|r| {
+        Answer::Pick(r.choices.iter().position(|s| s.contains("Simic Growth Chamber")).unwrap_or(0))
+    }));
+    g.humans.add(P, h.clone());
+    let c = card(&g, "Simic Growth Chamber");
+    sim_core::engine::turn::land_put_in(&mut g, P, c, Default::default()).unwrap();
+    assert!(g.player(P).hand.contains(&c));
+    assert_eq!(g.player(P).lands.len(), 1);
+    assert_eq!(h.asked_kind("choose").len(), 1);
+}

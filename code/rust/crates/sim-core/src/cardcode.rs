@@ -824,6 +824,10 @@ pub fn land_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     if crate::engine::mana::moon_land(g, l) {
         return Ok(()); // Blood Moon: a plain Mountain has no enters ability
     }
+    crate::engine::turn::land_entry_triggers(g, p, l)?;
+    if !g.perm(l).on_bf {
+        return Ok(());
+    }
     let Some(i) = imp_of(g, g.perm(l).card()) else { return Ok(()) };
     // (City of Traitors' "when you play another land" is the land play's: `turn::play_land_card_tapped`)
     if crate::impls::t6_lands::is_default_land_etb(&i) {
