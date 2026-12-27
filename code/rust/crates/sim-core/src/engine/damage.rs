@@ -61,6 +61,8 @@ struct Death {
     by: Option<PlayerId>,
     noregen: bool,
     exile: bool,
+    /// logged if it does leave the battlefield
+    note: Option<String>,
 }
 
 /// the damage event under way (`Game::dmg_event`)
@@ -92,15 +94,27 @@ impl Event {
 }
 
 fn perform(g: &mut Game, d: &Death) -> Res {
-    if d.exile {
-        return crate::engine::zones::exile_perm(g, d.m);
+    let r = if d.exile {
+        crate::engine::zones::exile_perm(g, d.m)
+    } else {
+        g.noregen = d.noregen;
+        let prev = std::mem::replace(&mut g.destroyer, d.by); // Karmic Justice: who destroyed it
+        let r = crate::engine::zones::die(g, d.m, d.cause);
+        g.noregen = false;
+        g.destroyer = prev;
+        r
+    };
+    if let Some(line) = d.note.as_ref().filter(|_| !g.perm(d.m).on_bf) {
+        crate::glog!(g, "{line}");
     }
-    g.noregen = d.noregen;
-    let prev = std::mem::replace(&mut g.destroyer, d.by); // Karmic Justice: who destroyed it
-    let r = crate::engine::zones::die(g, d.m, d.cause);
-    g.noregen = false;
-    g.destroyer = prev;
     r
+}
+
+/// log `line` when m, which is to die as the event under way ends, has left the battlefield
+pub(crate) fn note_death(g: &mut Game, m: PermId, line: impl FnOnce() -> String) {
+    if let Some(d) = g.dmg_event.as_mut().and_then(|e| e.deaths.iter_mut().find(|d| d.m == m)) {
+        d.note = Some(line());
+    }
 }
 
 /// A copy of a game taken inside a damage event plays on without the call that was dealing it: what has been dealt
@@ -118,7 +132,7 @@ pub(crate) fn dying(g: &Game, m: PermId) -> bool {
 
 /// m dies (or is exiled instead) of damage: at once, or with the rest of the event's deaths
 pub(crate) fn kill(g: &mut Game, m: PermId, cause: Sym, by: Option<PlayerId>, noregen: bool, exile: bool) -> Res {
-    let d = Death { m, cause, by, noregen, exile };
+    let d = Death { m, cause, by, noregen, exile, note: None };
     match g.dmg_event.as_mut() {
         Some(e) => {
             if !e.deaths.iter().any(|x| x.m == m) {
@@ -223,7 +237,14 @@ pub(crate) fn lose_loyalty(g: &mut Game, w: PermId, d: i32) {
 fn walker_dies(g: &mut Game, w: PermId, exile: bool) -> Res {
     if let Some(e) = g.dmg_event.as_mut() {
         if !e.deaths.iter().any(|x| x.m == w) {
-            e.deaths.push(Death { m: w, cause: crate::sym::intern("sba"), by: None, noregen: false, exile });
+            e.deaths.push(Death {
+                m: w,
+                cause: crate::sym::intern("sba"),
+                by: None,
+                noregen: false,
+                exile,
+                note: None,
+            });
         }
         return Ok(());
     }

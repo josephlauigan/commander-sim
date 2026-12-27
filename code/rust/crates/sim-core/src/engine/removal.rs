@@ -727,9 +727,12 @@ pub fn wipe_victim(
             }
             _ => {}
         }
-        // (a death by damage waits for the end of the event)
-        if (!g.perm(m).on_bf && !g.perm(m).phased) || crate::engine::damage::dying(g, m) {
-            crate::glog!(g, "      {} ({}) is removed by the wipe ({})", wiped, g.player(q).name, kind);
+        let line = |g: &Game| format!("      {} ({}) is removed by the wipe ({})", wiped, g.player(q).name, kind);
+        if !g.perm(m).on_bf && !g.perm(m).phased {
+            crate::glog!(g, "{}", line(g));
+        } else if crate::engine::damage::dying(g, m) && g.log.is_some() {
+            let text = line(g); // (a death by damage waits for the end of the event)
+            crate::engine::damage::note_death(g, m, || text);
         }
     }
     Ok(())

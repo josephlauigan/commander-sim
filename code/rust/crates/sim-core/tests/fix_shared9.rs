@@ -322,9 +322,11 @@ fn each_shield_and_fog_covers_what_its_text_says() {
 fn a_damage_wipe_still_logs_what_it_removes() {
     let mut g = game();
     body(&mut g, Q, 2);
+    perm(&mut g, R, "Avacyn, Angel of Hope"); // indestructible: not removed, so not logged as removed
     resolve(&mut g, P, "Blasphemous Act", Ctx::default());
     let log = g.log.clone().unwrap_or_default();
-    assert!(log.iter().any(|l| l.contains("is removed by the wipe (dmg13)")), "{log:?}");
+    let removed: Vec<_> = log.iter().filter(|l| l.contains("is removed by the wipe (dmg13)")).collect();
+    assert_eq!(removed.len(), 1, "{log:?}");
 }
 
 #[test]
