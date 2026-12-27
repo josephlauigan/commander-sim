@@ -7,7 +7,7 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
 ## At a glance
 
 > - **Commander:** Arzakon ({W}{U}{B}{R}{G}, planeswalker, loyalty 4). *+2: Arzakon deals 3 damage to any other target. −3: Create a Black Lotus token. −7: Each player shuffles their hand and graveyard into their library, then draws seven.* Arzakon can be your commander.
-> - **Bracket:** 4, with four Commander-banned cards allowed by JD's house rule (Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain). Fourteen Game Changers, many tutors, no extra turns, no mass land destruction.
+> - **Bracket:** 4, with four Commander-banned cards allowed by JD's house rule (Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain). Sixteen Game Changers, many tutors, no extra turns, no mass land destruction.
 > - **The engine:** Necropotence (pays life for cards and sets life to exactly 1 at instant speed) plus Doomsday (five chosen cards on top of the library, half your life lost). Yawgmoth's Bargain is a second life-for-cards engine.
 > - **The win:** Near-Death Experience. *At the beginning of your upkeep, if you have exactly 1 life, you win the game.* It is checked when your upkeep begins and again when the trigger resolves.
 > - **The lock:** Teferi's Protection holds your life total until your next turn. Silence, Grand Abolisher, Voice of Victory and Teferi, Time Raveler stop opponents' responses. **Conqueror's Flail** on a creature is a fourth lock piece that is not a creature itself.
@@ -251,7 +251,7 @@ The stack resolves last in, first out (rule 405.5). Costs, including life, are p
 Bracket 4. Tell the table before the game:
 
 - **Four Commander-banned cards, allowed by JD's house rule:** Dockside Extortionist, Mana Crypt, Tinker and Yawgmoth's Bargain. Banned cards sit outside the bracket system, so ask whether the table accepts them.
-- **Fourteen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Intuition, Grim Monolith, Chrome Mox, Mox Diamond.
+- **Sixteen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Intuition, Tainted Pact, Mana Drain, Grim Monolith, Chrome Mox, Mox Diamond.
 - **Fifteen tutors** (Tinker counted; see "The packages"), a combo that wins on your own upkeep, and cheap counterspells and protection to carry it.
 - **Commander Spellbook lists four included combos for this deck** (none of the four uses Tinker, Blightsteel Colossus, Yawgmoth's Bargain, Mana Crypt or Dockside Extortionist):
   - Near-Death Experience with Necropotence: win the game at the beginning of your next upkeep (the plan).

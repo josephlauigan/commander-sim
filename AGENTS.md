@@ -225,7 +225,8 @@ deck's commander changes, the same PR renames the deck everywhere; keeping the o
   `code/rust/crates/sim-cli/src/decks.rs` refuses the old key with "use --deck NEW", and a `rename_NEW.rs` test checks it.
 - **Files named after the key,** moved with `git mv`: the guide `decklists/JD/<key>_<theme>.md` (and `file =`, `name =` and
   `commander =` in `code/data/my_decks.toml`), `code/data/plans/<key>.toml` (and its `deck =`), `code/data/printings/<key>.txt`,
-  `code/data/spellbook/<key>.json`, `documents/audit/<key>/FINDINGS.md`, and the `[deck.<key>]` table in `code/data/ownership.toml`.
+  `code/data/spellbook/<key>.json`, `documents/audit/<key>/FINDINGS.md`, and the `[deck.<key>]` tables in `code/data/ownership.toml` and
+  `code/data/knowledge/deck_invariants.toml` (a key left behind there stops `cardgen census` for every deck).
 - **No live use of the old key is left:** `git grep -n -w OLD` shows only dated history, card names, modules or tests named after a
   card, and the refusal.
 - The cardgen test `deck_names_follow_the_commander` fails when a key or its files do not match the deck's commander.
