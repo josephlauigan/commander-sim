@@ -53,7 +53,7 @@ A five-colour Bracket 4 deck that tutors for Doomsday and Necropotence, builds a
   - Force of Will's alternative cost is 1 life: never at 1 life, and impossible while Teferi's Protection locks your life.
   - Pact of Negation only on the combo turn: its upkeep trigger resolves under Near-Death Experience's.
 - **Tutors (15):**
-  - **Any card to hand:** Demonic Tutor, Grim Tutor, Diabolic Intent, Diabolic Tutor, Tainted Pact, Beseech the Mirror, Intuition.
+  - **Any card to hand:** Demonic Tutor, Grim Tutor, Diabolic Intent, Diabolic Tutor, Tainted Pact, Beseech the Mirror, Intuition. Tainted Pact is the unreliable one: it stops at the second copy of a basic land, so with 3 Plains, 2 Swamp and 2 Island still in the library it reaches one named card only about 39% of the time (a paper count), and everything it passes is exiled, where Doomsday cannot find it. Use it when several cards would do.
   - **To the top of the library:** Vampiric Tutor, Imperial Seal, Mystical Tutor (instants and sorceries), Worldly Tutor (creatures), Enlightened Tutor (artifact or enchantment), Lim-Dûl's Vault (resets the top five).
   - **Enchantments:** Idyllic Tutor (an enchantment: Necropotence, Yawgmoth's Bargain, or Planar Collapse against a creature table).
   - **Artifact onto the battlefield:** Tinker (see "Second win route").
@@ -110,14 +110,14 @@ The whole deck is one idea: **be at exactly 1 life when your next upkeep starts,
 - **Turns 1-2:** a rock or ritual and a cantrip or tutor. Mana Crypt, Sol Ring or a Mox opens the most; Mana Crypt tapped and then sacrificed to Tinker for Blightsteel Colossus is a turn-1 or turn-2 route to the second win line.
 - **Turns 3-4:** Necropotence, or tutor for it. Cast a static lock (Grand Abolisher) a turn early.
 - **Turns 4-5:** Arzakon, and −3 for the Black Lotus (at once, or hold it for the combo turn); keep a counterspell up. Garth, if drawn, is a slow backup that needs a full turn untapped before his first tap.
-- **Then:** wait for the combo turn below, or attack with Blightsteel Colossus if it is out. The combo needs Doomsday, so keep tutoring until you have it and the setup is in place.
+- **Then:** wait for the combo turn below, or attack with Blightsteel Colossus if it is out. Doomsday is the usual way to assemble the pieces, but it is not required: Near-Death Experience and Teferi's Protection with Necropotence out win without it. Tutor for whichever pieces are missing.
 
 ### The combo turn
 
 **What must already be true (the setup):**
 - Necropotence is on the battlefield.
 - Arzakon has made the Black Lotus token (or you have another {W}{W}{W}).
-- You have at least 12 life. Doomsday leaves you on half and the four main-phase Necropotence payments cost 4 more, so from 12 you reach 2 and pay the last point under Teferi's Protection. From 10 or 11 you would sit at exactly 1 before Teferi's Protection is on the stack.
+- You have at least 12 life. Doomsday leaves you on half and the four main-phase Necropotence payments cost 4 more, so from 12 you reach 2 and pay the last point under Teferi's Protection. From 10 or 11 you would sit at exactly 1 before Teferi's Protection is on the stack. With Teferi's Protection already in hand you need only three payments, so 10 is enough.
 - You can stop opponents from responding: Grand Abolisher or Voice of Victory on the battlefield, or Silence in hand.
 - You have a way to cast an enchantment at instant speed in your end step: Emergence Zone, Vedalken Orrery on the battlefield, or Borne Upon a Wind cast earlier in the turn. Necropotence's cards only reach your hand at the end step, and Near-Death Experience is an enchantment, so without flash it cannot be cast in time.
 - The Black Lotus token is made and left on the battlefield before the end step; it later pays {W}{W}{W} for Near-Death Experience. Arzakon's −3 is sorcery speed, so make it on your own turn: the turn he lands, or in your main phase on the combo turn after Silence and before Doomsday.
@@ -127,7 +127,7 @@ The whole deck is one idea: **be at exactly 1 life when your next upkeep starts,
 - Teferi's Protection
 - Dark Ritual
 - Flare of Fortitude
-- a fifth card of your choice (Doomsday must pick five). It is not needed for the win: your first payment in step 4 exiles it.
+- a fifth card of your choice (Doomsday must pick five). It is usually not needed for the win: your first payment in step 4 exiles it. If you are one white mana short, make it Lotus Petal and pay for all five cards in step 2 (from 14 life or more).
 
 **Steps, in order:**
 1. **Main phase:** if you have no static lock, cast Silence. Then cast Doomsday ({B}{B}{B}) and name the five-card pile above.
@@ -146,12 +146,14 @@ The whole deck is one idea: **be at exactly 1 life when your next upkeep starts,
   - Dark Ritual costs {B} and adds {B}{B}{B}. Pay the {B} from a land; one of the three Ritual mana pays Emergence Zone's {1}, and the other two pay the {2} of Near-Death Experience.
   - Near-Death Experience {2}{W}{W}{W}: the Black Lotus token pays {W}{W}{W}.
   - Teferi's Protection {2}{W}: 3 more mana from lands, one of them white.
-- **Total:** 8 mana from lands and rocks with Silence (7 with a static lock), plus Emergence Zone as its own untapped land (it cannot also tap for mana, because its ability needs {T}). Sol Ring counts as 2.
+- **Total:** 8 mana from lands and rocks with Silence (7 with a static lock), plus Emergence Zone as its own untapped land (it cannot also tap for mana, because its ability needs {T}). Sol Ring counts as 2. With Vedalken Orrery out there is no Emergence Zone to pay for, so it is 7 with Silence (6 with a static lock).
 - **Colours:** 4 black (Doomsday and the Ritual), 2 white (Silence and Teferi's Protection) and 2 of any colour.
 - **Without the Black Lotus token:** {W}{W}{W} comes from lands too, so 11 mana (10 with a static lock).
 - **Upkeep:** Flare of Fortitude costs no mana when you sacrifice a nontoken white creature for it.
 
-**Without a flash source:** Near-Death Experience cannot be cast in the end step, because Necropotence's cards only reach your hand then. The workable line is Brainstorm after Doomsday: it draws the top three (Near-Death Experience, Teferi's Protection, Dark Ritual) and you put two other cards from your hand back. That needs two spare cards in hand, and uses about 8 mana from lands and rocks with Silence (Silence 1, Doomsday 3, Brainstorm 1, Near-Death Experience 5, Teferi's Protection 3, less the Black Lotus token's 3 and Dark Ritual's net 2). Cast Near-Death Experience, then Teferi's Protection, in your main phase and pay down as in step 4. Hold the combo until a flash source is out when you can.
+**Without a flash source:** Near-Death Experience cannot be cast in the end step, because Necropotence's cards only reach your hand then. The workable line is Brainstorm after Doomsday: it draws the top three (Near-Death Experience, Teferi's Protection, Dark Ritual) and you put two other cards from your hand back. That needs two spare cards in hand, and uses about 8 mana from lands and rocks with Silence (Silence 1, Doomsday 3, Brainstorm 1, Near-Death Experience 5, Teferi's Protection 3, less the Black Lotus token's 3 and Dark Ritual's net 2). Cast Near-Death Experience, then Teferi's Protection, in your main phase and pay down as in step 4. Hold the combo until a flash source is out when you can. Two more lines need none on the battlefield:
+- **Borne Upon a Wind in the pile:** name Near-Death Experience, Teferi's Protection, Dark Ritual, Borne Upon a Wind and Flare of Fortitude, in that order, and pay for the top four. In your end step cast Dark Ritual, then Borne Upon a Wind: it gives flash and draws the Flare. This takes 9 mana with Silence (8 with a static lock), with the Black Lotus token.
+- **Academy Rector sacrificed to Diabolic Intent** puts Near-Death Experience onto the battlefield, and the Intent finds Teferi's Protection or another missing piece. Do this before Doomsday, because both searches shuffle.
 
 **Yawgmoth's Bargain** ({4}{B}{B}, "Skip your draw step. Pay 1 life: Draw a card.") puts the pile into your hand in the main phase, so Near-Death Experience and Teferi's Protection are cast at sorcery speed and no flash source is needed. Have it on the battlefield before the combo turn (Idyllic Tutor finds it into your hand and Enlightened Tutor puts it on top of your library; Academy Rector's death trigger puts it onto the battlefield).
 - **With Necropotence also out:** after Doomsday, activate Bargain to draw Near-Death Experience, Teferi's Protection and Dark Ritual (and the fourth card if you want it), cast them in your main phase, and hold Teferi's Protection on the stack. Then pay the rest with Necropotence: it takes any amount, because an activation with no library card left exiles nothing and just costs 1 life.
@@ -197,18 +199,18 @@ The stack resolves last in, first out (rule 405.5). Costs, including life, are p
 ### Mulligans
 
 - ✅ **Keep:** a tutor or two and a land base with {B}, a rock or ritual, and no more than one expensive spell. A Tinker hand needs a blue source and an artifact to sacrifice (a Mox, Lotus Petal, Sol Ring or Mana Crypt).
-- ❌ **Ship:** no black source; a hand of Near-Death Experience and Teferi's Protection with no Doomsday or tutor; four or more cards that need {W}{W}{W}; Tinker with no artifact to sacrifice, or Blightsteel Colossus with no Tinker.
+- ❌ **Ship:** no black source; a hand of Near-Death Experience and Teferi's Protection with no Doomsday or tutor; Tinker with no artifact to sacrifice, or Blightsteel Colossus with no Tinker.
 
 ### What to tutor for
 
 - **Necropotence first**, then **Doomsday**, then a **static lock**; a **flash source** (Enlightened Tutor finds Vedalken Orrery, Mystical Tutor finds Borne Upon a Wind or Tinker, and Tinker puts Vedalken Orrery onto the battlefield) or Yawgmoth's Bargain, which needs none.
 - **Beseech the Mirror** bargained with the Black Lotus token, Lotus Petal or a Dockside Extortionist Treasure casts Doomsday or Necropotence for free.
-- After Doomsday the library holds five cards or fewer. Never cast a top-of-library tutor then (Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor, Lim-Dûl's Vault) and Tinker: each shuffles the library, which scrambles the pile, and the pay-down can then exile Near-Death Experience or Teferi's Protection. Intuition puts pile cards in the graveyard.
+- After Doomsday the library holds five cards or fewer. Never cast a top-of-library tutor then (Vampiric Tutor, Imperial Seal, Mystical Tutor, Worldly Tutor, Enlightened Tutor) or Tinker: each shuffles the library, which scrambles the pile, and the pay-down can then exile Near-Death Experience or Teferi's Protection. Intuition puts pile cards in the graveyard. Lim-Dûl's Vault is safe: with five cards or fewer it sees the whole library and puts it back in any order.
 
 ### Life rules
 
 - **At exactly 1 life, never cast:** Ad Nauseam, Night's Whisper, Vampiric Tutor, Imperial Seal, Grim Tutor, Snuff Out for 4 life. Never crack a fetch, pay for a shock, or pay Force of Will's life.
-- **Cards that kill you from an empty library:** the cantrips and every draw spell, Yawgmoth's Bargain's draw, Borne Upon a Wind and Teferi's -3. Cast Borne Upon a Wind before Doomsday.
+- **Cards that kill you from an empty library:** the cantrips and every draw spell, Yawgmoth's Bargain's draw, Borne Upon a Wind and Teferi's -3. Cast Borne Upon a Wind before Doomsday, unless it is in the pile with a card left under it to draw.
 - **Never activate Yawgmoth's Bargain at 1 life**, or while Teferi's Protection or Flare of Fortitude holds your life.
 - **Pay down only with Teferi's Protection on the stack** and only behind Silence or a static lock.
 - **Cast Near-Death Experience before Teferi's Protection resolves.** Teferi's Protection then phases it out with your other permanents, so removal can't touch it.
