@@ -1744,6 +1744,15 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     let problem = match alt_paid {
         true => mana::pay_card_extra(g, p, c, tgt_extra.0 + more, &format!("{}{more_pips}", tgt_extra.1)),
+        // convoke: the person picks the creatures, and the pool pays the rest
+        false if d.tags.has(Tag::Convoke) => {
+            g.mana_spent = 0;
+            g.mana_colored = false;
+            if let Some(why) = cards::convoke_pay(g, p, c, &cost.plus(more, &more_pips))? {
+                return Ok(Some(why));
+            }
+            None
+        }
         false => mana::pay_card_from_pool(g, p, c, &cost.plus(more, &more_pips)),
     };
     if let Some(why) = problem {

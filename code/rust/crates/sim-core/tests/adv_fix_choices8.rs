@@ -1138,6 +1138,9 @@ fn a_persons_x_takes_the_pool_and_no_more() {
             if !on.is_empty() {
                 perm(&mut g, P, on);
             }
+            // (a convoke spell's creatures pay their share: a person picks them)
+            let tapped = |g: &Game| g.player(P).perms.iter().filter(|&&m| g.perm(m).tapped).count() as u32;
+            let before = tapped(&g);
             let said = sim_core::human::human::cast(&mut g, P, c, "hand").unwrap();
             let asked = h.asked();
             let x: Option<u32> =
@@ -1152,7 +1155,8 @@ fn a_persons_x_takes_the_pool_and_no_more() {
             let per = d.xcount.max(1) as u32;
             let want = by_hand(&g, c, (x.unwrap_or(0) * per, ""), &[on], 0);
             // offered up to what the pool pays: what is left is less than one more X
-            if said.is_some() || x.is_none() || 60 - left != want || left >= per {
+            let convoked = if g.db.get(c).tag(sim_core::tag::Tag::Convoke) { tapped(&g) - before } else { 0 };
+            if said.is_some() || x.is_none() || 60 - left + convoked != want || left >= per {
                 bad.push(format!("{name}, {on}: X {x:?}, paid {}, by hand {want}, left {left}, {said:?}", 60 - left));
             }
         }

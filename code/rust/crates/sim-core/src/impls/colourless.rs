@@ -98,6 +98,10 @@ fn mana_card_of(g: &Game, m: PermId) -> Option<CardId> {
     crate::engine::mana::mana_card(g, m)
 }
 
+fn is_filter(g: &Game, l: PermId) -> bool {
+    crate::impls::t0_zurgo::FILTER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name)
+}
+
 /// Is the mana of unit `w` really {C}, when tapped or sacrificed? A unit whose colour set is empty is colourless mana
 /// except where the engine used the player's colour identity for "any colour" (empty in a colourless-identity deck):
 /// - a permanent of a player with a coloured identity: an empty colour set is {C} (as before E3a), whatever its card;
@@ -119,6 +123,7 @@ pub fn makes_colourless(g: &Game, w: &Unit) -> bool {
     // against opponents that share none of its colours, Fellwar Stone, Lotus Field under Damping Sphere)
     let coloured_owner = |x: PermId| !g.player(g.perm(x).owner).ident.is_empty();
     match w.src {
+        Source::Land(l) | Source::RestrLand(l) if is_filter(g, l) => coloured_owner(l),
         Source::Land(l) | Source::RestrLand(l) => {
             w.cols.is_empty() && (coloured_owner(l) || exigent_grant(g, l) || land_has_c_ability(g, g.perm(l).card()))
         }

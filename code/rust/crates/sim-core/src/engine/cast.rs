@@ -1629,6 +1629,9 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         g.locks_used = true; // from now on `castable` looks at the stack for it
     }
     let mut ctx = ctx;
+    if zone != "copy" && crate::impls::partials::is_delve_card(&g.db.get(c).name) {
+        ctx.delved = Some(crate::impls::partials::delve_count(g, p, c) as u32);
+    }
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
         && zone != "copy"
         && ctx.target.is_none()

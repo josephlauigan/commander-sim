@@ -575,14 +575,15 @@ pub fn restr_ok(g: &Game, p: PlayerId, r: Restr) -> bool {
 }
 
 thread_local! {
-    /// the spell a read-only affordability check (`can_pay_spell`, `total_mana_spell`) asks about: the colour hooks of
+    /// what a read-only affordability check asks about: a spell (`can_pay_spell`, `total_mana_spell`, `units_for`), or
+    /// Some(None), a cost that is no spell. The colour hooks of
     /// lands and creatures (Plaza of Heroes, Cavern of Souls, Haven of the Spirit Dragon ...) read it through
     /// `paying`, so the check sees the same colours `pay_spell` will (which sets `Game::pay_for` itself)
-    static PAY_PEEK: std::cell::Cell<Option<CardId>> = const { std::cell::Cell::new(None) };
+    static PAY_PEEK: std::cell::Cell<Option<Option<CardId>>> = const { std::cell::Cell::new(None) };
 }
 
 /// puts the peeked spell back when the check ends, even by a panic
-struct PeekGuard(Option<CardId>);
+struct PeekGuard(Option<Option<CardId>>);
 
 impl Drop for PeekGuard {
     fn drop(&mut self) {
@@ -591,6 +592,11 @@ impl Drop for PeekGuard {
 }
 
 fn peek(c: CardId) -> PeekGuard {
+    peek_for(Some(c))
+}
+
+/// a check that asks about spell `c`, or (None) about a cost that is no spell, whatever is being paid for now
+fn peek_for(c: Option<CardId>) -> PeekGuard {
     PeekGuard(PAY_PEEK.with(|x| x.replace(Some(c))))
 }
 
@@ -598,7 +604,7 @@ fn peek(c: CardId) -> PeekGuard {
 /// `Game::pay_for`.
 #[inline]
 pub fn paying(g: &Game) -> Option<CardId> {
-    PAY_PEEK.with(|c| c.get()).or(g.pay_for)
+    PAY_PEEK.with(|c| c.get()).unwrap_or(g.pay_for)
 }
 
 pub(crate) fn restr_ok_for(g: &Game, p: PlayerId, pay_for: Option<CardId>, r: Restr) -> bool {
@@ -815,6 +821,17 @@ fn fits_shape(w: &Unit, col: &str, c: char) -> bool {
     }
 }
 
+/// unit `i` of `u` is a creature already used the other way: a Scion is tapped for convoke as the cost is paid, after
+/// every mana ability, or it was sacrificed for its mana (CR 601.2g-h, 702.51a), not both for one cost
+pub(crate) fn taken(u: &[Unit], used: &[u32], i: usize) -> bool {
+    let other = match u[i].src {
+        Source::Scion(m) => u.iter().position(|w| w.convoke && w.src == Source::Perm(m)),
+        Source::Perm(m) if u[i].convoke => u.iter().position(|w| w.src == Source::Scion(m)),
+        _ => None,
+    };
+    other.is_some_and(|j| used[j] > 0)
+}
+
 pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
     let mut rem: Vec<u32> = u.iter().map(|w| w.amt).collect();
     let mut used = vec![0u32; u.len()];
@@ -829,7 +846,8 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
             (c != 'C' && (w.cols.has(c) || w.cols.count() == 5)) || (c == 'C' && a.is_empty() && w.amt >= 2)
         }
         Shape::OrC { .. } => c == 'C' || w.cols.has(c), // the granted {C}{C}, or its own coloured mana
-        _ if c == 'C' => w.cols.is_empty() && crate::impls::colourless::makes_colourless(g, w),
+        // (a filter land taps for {C} by itself, whatever colours its filter ability is read to make)
+        _ if c == 'C' => crate::impls::colourless::makes_colourless(g, w),
         _ => w.cols.has(c),
     };
     order.sort_by_key(|&c| (0..u.len()).filter(|&i| fits(&u[i], c)).map(|i| rem[i]).sum::<u32>()); // stable
@@ -838,7 +856,8 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
         for (i, w) in u.iter().enumerate() {
             // a unit of several mana pays only the colours it can make together (`Shape`): one colour for a Lotus, one
             // of each for a Karoo; the plain case (the common one) is just `fits`
-            if rem[i] > 0 && fits(w, c) && (w.shape == Shape::Free || fits_shape(w, &col[i], c)) {
+            if rem[i] > 0 && !taken(u, &used, i) && fits(w, c) && (w.shape == Shape::Free || fits_shape(w, &col[i], c))
+            {
                 // a Lotus already paying a colour is that colour only
                 let colours = if w.shape == Shape::One && !col[i].is_empty() { 1 } else { w.cols.count() };
                 // on a tie, a land's Leyline ability (one mana, the land's own is lost) goes after a plain source
@@ -871,7 +890,7 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
         type Key = (bool, bool, bool, bool, u32, u32, i64); // Karn's mana first, Treasure last, pain late, rocks after lands (Emrakul), waste, colours, scarcity
         let mut best: Option<(usize, Key)> = None;
         for (i, w) in u.iter().enumerate() {
-            if rem[i] == 0 {
+            if rem[i] == 0 || taken(u, &used, i) {
                 continue;
             }
             // an untouched Alt land with a colourless own ability pays one generic mana with Leyline's ability: no waste, no damage
@@ -1074,7 +1093,7 @@ pub fn total_mana_spell(g: &Game, p: PlayerId, c: CardId, convoke: bool) -> u32 
 
 /// the sources that may pay for spell `c` (None: an ability or another cost), as `pay_spell` would read them
 pub(crate) fn units_for(g: &Game, p: PlayerId, c: Option<CardId>, convoke: bool) -> Vec<Unit> {
-    let _peek = c.map(peek);
+    let _peek = peek_for(c);
     units(g, p, convoke, false, c)
 }
 
@@ -1139,7 +1158,10 @@ pub(crate) fn leftover_floats(
     let on_demand = matches!(w.src, Source::Perm(m) if crate::impls::t6_mana::mana_on_demand(g, m));
     if used[i] == 0
         || used[i] >= w.amt
-        || !matches!(w.src, Source::Land(_) | Source::RestrLand(_) | Source::Perm(_) | Source::Priest(..))
+        || !matches!(
+            w.src,
+            Source::Land(_) | Source::RestrLand(_) | Source::Perm(_) | Source::Priest(..) | Source::Treasure
+        )
         || on_demand
     {
         return vec![];
@@ -1322,7 +1344,8 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
     // Emrakul's granted {C}{C} is colourless mana even from a land whose own ability makes coloured mana (Void Mirror)
     let grant_paid = matches!(w.src, Source::Land(l) if granted_use(g, l, w, n, col));
     // (a unit with no colours that stands for "any colour" in a colourless-identity deck is coloured mana: E3a)
-    g.mana_colored |= (!w.cols.is_empty() || !crate::impls::colourless::makes_colourless(g, &w)) && !grant_paid;
+    g.mana_colored |=
+        (!w.cols.is_empty() && col != "C" || !crate::impls::colourless::makes_colourless(g, &w)) && !grant_paid;
     crate::t6stats::flow_spent(g, p, n); // --- ai-flow
     crate::holdstats::spent(g, p, n);
     if w.src == Source::Treasure {

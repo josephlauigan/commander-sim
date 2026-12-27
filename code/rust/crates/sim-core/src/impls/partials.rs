@@ -2071,13 +2071,18 @@ pub(crate) fn is_delve_card(name: &str) -> bool {
     matches!(name, "Treasure Cruise" | "Dig Through Time" | "Temporal Trespass")
 }
 
+/// what delve exiles as `c` resolves: what was counted when it was cast
+pub(crate) fn delved(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> usize {
+    ctx.delved.unwrap_or_else(|| delve_count(g, p, c) as u32) as usize
+}
+
 pub(crate) fn delve_cost(g: &Game, p: PlayerId, c: CardId) -> i32 {
     -delve_count(g, p, c)
 }
 
 /// Full: delve (exiles the least useful graveyard cards); draw three
-fn cruise(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let n = delve_count(g, p, c) as usize;
+fn cruise(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let n = delved(g, p, c, ctx);
     exile_fodder(g, p, c, n);
     draw(g, p, 3, false)?;
     Ok("gy")
@@ -2088,8 +2093,8 @@ fn prio_48(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 }
 
 /// Full: delve; look at the top seven, keep the best two, the rest on the bottom
-fn dig(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let n = delve_count(g, p, c) as usize;
+fn dig(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let n = delved(g, p, c, ctx);
     exile_fodder(g, p, c, n);
     let top = crate::ai::topdeck::look(g, p, 7);
     let w: Vec<f64> = top.iter().map(|&x| -crate::ai::topdeck::desire(g, p, x)).collect();

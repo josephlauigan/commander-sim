@@ -246,7 +246,7 @@ impl Search {
             Later::Cost { generic, pips, .. } => (*generic, pips.as_str()),
         };
         let u = &lists[0];
-        if parts.len() > 1 && !enough(parts, lists, (&[], &[]), self.appears) {
+        if parts.len() > 1 && !enough(g, parts, lists, (&[], &[]), self.appears) {
             return None;
         }
         let default = self.plan(g, u, generic, pips);
@@ -329,12 +329,12 @@ impl Search {
             let (cols, c) = (Colors::from_letters(&later), later.contains('C'));
             classes.sort_by_key(|x| {
                 let w = &u[x[0]];
-                (c && may_be_c(w), "WUBRG".chars().filter(|&l| w.cols.has(l) && cols.has(l)).count(), w.cols.count())
+                (c && may_be_c(g, w), "WUBRG".chars().filter(|&l| w.cols.has(l) && cols.has(l)).count(), w.cols.count())
             });
             return self.every_generic(g, parts, lists, &classes, generic, ch);
         };
         for class in alike(u, ch) {
-            let Some(&i) = class.iter().find(|&&i| left(&u[i], ch, i) > 0) else { continue };
+            let Some(&i) = class.iter().find(|&&i| left(u, ch, i) > 0) else { continue };
             if self.budget == 0 || self.ways == 0 {
                 return false;
             }
@@ -347,7 +347,7 @@ impl Search {
             let prev = std::mem::replace(&mut ch.col[i], col);
             ch.used[i] += 1;
             // (what the later costs are left with may already be too little)
-            if enough(&parts[1..], &lists[1..], (u, &ch.used), self.appears)
+            if enough(g, &parts[1..], &lists[1..], (u, &ch.used), self.appears)
                 && self.every(g, parts, lists, more, generic, ch)
             {
                 return true;
@@ -377,7 +377,7 @@ impl Search {
             let way = Choice { used: ch.used.clone(), col: ch.col.clone(), keep: ch.keep.clone() };
             return self.check(g, u, way, parts, lists).is_some();
         }
-        let room = |ch: &Choice, class: &[usize]| class.iter().map(|&i| left(&u[i], ch, i)).sum::<u32>();
+        let room = |ch: &Choice, class: &[usize]| class.iter().map(|&i| left(u, ch, i)).sum::<u32>();
         let Some((class, more)) = classes.split_first() else { return false };
         if classes.iter().map(|x| room(ch, x)).sum::<u32>() < generic {
             return false;
@@ -391,11 +391,11 @@ impl Search {
             let before: Vec<u32> = class.iter().map(|&i| ch.used[i]).collect();
             let mut rest = n;
             for &i in class {
-                let take = left(&u[i], ch, i).min(rest);
+                let take = left(u, ch, i).min(rest);
                 ch.used[i] += take;
                 rest -= take;
             }
-            if enough(&parts[1..], &lists[1..], (u, &ch.used), self.appears)
+            if enough(g, &parts[1..], &lists[1..], (u, &ch.used), self.appears)
                 && self.every_generic(g, parts, lists, more, generic - n, ch)
             {
                 return true;
@@ -409,7 +409,7 @@ impl Search {
 
     fn check(&mut self, g: &Game, u: &[Unit], ch: Choice, parts: &[Later], lists: &[Vec<Unit>]) -> Option<Choice> {
         // (what this leaves can't be enough for the rest: no need to make the position)
-        if !enough(&parts[1..], &lists[1..], (u, &ch.used), self.appears) {
+        if !enough(g, &parts[1..], &lists[1..], (u, &ch.used), self.appears) {
             return None;
         }
         let (t, rest) = self.after(g, parts[0].card(), u, &ch, &parts[1..], &lists[1..])?;
@@ -470,9 +470,13 @@ impl Search {
     }
 }
 
-/// the mana source `i`, unit `w`, can still give: a land's one mana of any colour (`Shape::Alt`) leaves nothing of its
-/// own
-fn left(w: &Unit, ch: &Choice, i: usize) -> u32 {
+/// the mana source `i` can still give: a land's one mana of any colour (`Shape::Alt`) leaves nothing of its own, and a
+/// creature used the other way (`mana::taken`) gives nothing
+fn left(u: &[Unit], ch: &Choice, i: usize) -> u32 {
+    let w = &u[i];
+    if mana::taken(u, &ch.used, i) {
+        return 0;
+    }
     match w.shape {
         Shape::Alt(a) if ch.col[i].chars().any(|c| c != 'C' && !a.has(c)) => 0,
         _ => w.amt.saturating_sub(ch.used[i]),
@@ -513,7 +517,7 @@ fn appears_later(g: &Game, p: PlayerId) -> u32 {
 /// has `taken` (units and how much of each), and for every set of the colours the plan asks for, enough mana that can be one
 /// of them? Sources only lose what they make as others are used (a fed filter land that could make {C} is left to
 /// `ahead`), so a plan this refuses is not paid by any way of spending them
-fn enough(parts: &[Later], lists: &[Vec<Unit>], paid: (&[Unit], &[u32]), appears: u32) -> bool {
+fn enough(g: &Game, parts: &[Later], lists: &[Vec<Unit>], paid: (&[Unit], &[u32]), appears: u32) -> bool {
     // per source, the most any one list shows: (source, mana, its colours, may it be {C})
     type Sum = Vec<(Ident, u32, Colors, bool)>;
     fn add(sum: &mut Sum, id: Ident, n: u32, cols: Colors, c: bool) {
@@ -538,7 +542,7 @@ fn enough(parts: &[Later], lists: &[Vec<Unit>], paid: (&[Unit], &[u32]), appears
         }
         here.clear();
         for w in list {
-            add(&mut here, ident(w.src), w.amt, w.cols, may_be_c(w));
+            add(&mut here, ident(w.src), w.amt, w.cols, may_be_c(g, w));
         }
         for &(id, n, cols, c) in &here {
             match have.iter_mut().find(|x| x.0 == id) {
@@ -578,11 +582,12 @@ fn enough(parts: &[Later], lists: &[Vec<Unit>], paid: (&[Unit], &[u32]), appears
 
 /// may this unit's mana pay a {C} (`mana::plan_pay`; a unit with no colours that stands for any colour may not, which
 /// this leaves in: it is an upper bound)
-fn may_be_c(w: &Unit) -> bool {
+fn may_be_c(g: &Game, w: &Unit) -> bool {
     match w.shape {
         Shape::Alt(a) => a.is_empty(),
         Shape::OrC { .. } => true,
-        _ => w.cols.is_empty(),
+        // (a filter land fed by another land still has its own {T}: Add {C})
+        _ => w.cols.is_empty() || crate::impls::colourless::makes_colourless(g, w),
     }
 }
 
@@ -890,7 +895,7 @@ fn ahead(g: &Game, p: PlayerId, parts: &[Later], cards: &[CardId]) -> Option<Vec
             gain => gain.clone(),
         })
         .collect();
-    if !enough(&loose, &sources(g, p, parts, cards, None), (&[], &[]), appears_later(g, p)) {
+    if !enough(g, &loose, &sources(g, p, parts, cards, None), (&[], &[]), appears_later(g, p)) {
         return None;
     }
     // (tapping ahead matters only to a source that reads the board, to one that appears once another is tapped, and to

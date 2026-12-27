@@ -1,9 +1,10 @@
-//! The huplan_plain(self.m, generic, pips).map(|m| Left { m, k: None, art })an seat's mana pool: tap sources yourself, pay costs from the pool, and the pool empties between steps
+//! The human seat's mana pool: tap sources yourself, pay costs from the pool, and the pool empties between steps
 //! (Python's `play/mana.py`).
 //!
 //! The AI seats keep the engine's automatic payment (`engine::mana::pay`). A tapped source goes through
 //! `engine::mana::spend_unit`, so pain lands, Treasures and on-tap triggers behave exactly as they do for the AI.
 
+use crate::cards::Colors;
 use crate::engine::cost::{Cost, Paid};
 use crate::engine::mana::{Shape, Source, Unit, human_sources, spend_unit};
 use crate::engine::pool::Kind;
@@ -436,7 +437,35 @@ fn problem(g: &Game, pool: &ManaPool, generic: u32, pips: &str) -> String {
 
 /// None if p's pool can pay this now, else the reason (nothing is spent).
 pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> Option<String> {
+    if g.db.get(c).tag(crate::tag::Tag::Convoke) {
+        let (generic, pips) = convoke_left(g, p, cost);
+        return card_extra_problem(g, p, c, generic, &pips);
+    }
     card_extra_problem(g, p, c, cost.generic(), cost.pips())
+}
+
+/// what is left of `cost` for the pool once p's untapped creatures have convoked it (CR 702.51a: {1} or one pip of the
+/// creature's colour each): the pips the pool has least of first, each with the creature of fewest colours that can
+fn convoke_left(g: &Game, p: PlayerId, cost: &Cost) -> (u32, String) {
+    let mut free: Vec<Colors> = g
+        .player(p)
+        .perms
+        .iter()
+        .filter(|&&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased)
+        .map(|&m| crate::engine::values::colors_of(g, m))
+        .collect();
+    free.sort_by_key(|c| c.count());
+    let pool = gathered(g, p);
+    let mut pips: Vec<char> = cost.pips().chars().collect();
+    pips.sort_by_key(|&x| (0..=20).take_while(|&n| pool.can_pay(g, p, 0, &x.to_string().repeat(n + 1))).count());
+    pips.retain(|&x| match free.iter().position(|c| c.has(x)) {
+        Some(i) => {
+            free.remove(i);
+            false
+        }
+        None => true,
+    });
+    (cost.generic().saturating_sub(free.len() as u32), pips.into_iter().collect())
 }
 
 /// `card_cost_problem` for a further payment for a spell whose cost is paid (a kicker: `pay_card_extra`)

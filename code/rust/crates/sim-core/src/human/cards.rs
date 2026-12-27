@@ -1874,6 +1874,8 @@ pub fn convoke_pay(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost) -> Res<Why
             .iter()
             .copied()
             .filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased && !tapped_ms.contains(&m))
+            // (only one that can pay something of what is left: a colourless creature pays no pip)
+            .filter(|&m| gn > 0 || pips.chars().any(|x| crate::engine::values::colors_of(g, m).has(x)))
             .collect();
         if left.is_empty() {
             break;
@@ -1888,10 +1890,8 @@ pub fn convoke_pay(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost) -> Res<Why
         if let Some(col) = pips.chars().find(|&x| cols.has(x)) {
             let i = pips.find(col).unwrap();
             pips.remove(i);
-        } else if gn > 0 {
-            gn -= 1;
         } else {
-            continue;
+            gn -= 1;
         }
         tapped_ms.push(m);
     }

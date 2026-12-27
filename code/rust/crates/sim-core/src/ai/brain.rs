@@ -644,7 +644,6 @@ fn cast_held_back(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>) -> Re
     })
 }
 
-/// the largest X (of `per` mana each) with which `cost` can still be paid for c; 0 when even that cannot
 /// What `do_cast` refuses before it pays anything, asked of an offer to cast c: an additional cost that can't be
 /// paid, an Aura with no host of the AI's own, nothing to sacrifice, a spell whose own code would choose X = 0.
 fn play_refuses(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>) -> Res<bool> {
@@ -681,6 +680,7 @@ fn play_refuses(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>) -> Res<
     Ok(f(g, p, c, spare as u32).min(spare as u32) == 0)
 }
 
+/// the largest X (of `per` mana each) with which `cost` can still be paid for c; 0 when even that cannot
 fn most_x(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, per: u32, convoke: bool) -> u32 {
     let per = per.max(1);
     let (mut low, mut high) = (0, total_mana_spell(g, p, c, convoke).saturating_add(cost.total()) / per);
