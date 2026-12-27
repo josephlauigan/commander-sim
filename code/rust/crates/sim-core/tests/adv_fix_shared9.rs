@@ -412,6 +412,11 @@ fn a_person_can_decline_an_optional_land_search_without_searching() {
     // This is the shared path used for Boseiju and Erode's "may search" rider.
     sim_core::engine::zones::search_land(&mut g, Q, &|g, c| g.db.get(c).basic, false).unwrap();
     settle(&mut g);
+    assert!(
+        h.asked().iter().any(|r| r.choices == ["yes", "no"] || r.choices.iter().any(|x| x.contains("don't search"))),
+        "offer declining the search separately from searching and finding nothing: {:?}",
+        h.asked()
+    );
     assert_eq!(g.player(R).hand.len(), before, "declining a search does not trigger Archivist: {:?}", h.asked());
 }
 
