@@ -113,7 +113,7 @@ value = 74
 
 # The independent midrange package: cast on curve, the plan needs no graveyard for it.
 [[prio]]
-cards = ["Restoration Angel", "Skyclave Apparition", "Solitude"]
+cards = ["Restoration Angel", "Skyclave Apparition"]
 value = 72
 
 [[hold]]
@@ -142,7 +142,8 @@ enchantments = ["Attunement", "Cemetery Tampering", "Court of Grace", "Dance of 
     "Spirited Companion", "Starfield of Nyx", "Test of Endurance",
     "The Cruelty of Gix", "The Eldest Reborn", "The Restoration of Eiganjo // Architect of Restoration", "Shark Typhoon",
     "Telepathy", "Trouble in Pairs", "Tymaret Calls the Dead", "Underworld Coinsmith"]
-pieces = ["Restoration Angel", "Skyclave Apparition", "Solitude",
+# 2026-12-27 (list change, not simulated): Solitude left the list, `pieces` and the midrange prio row; Hullbreaker Horror is in no set.
+pieces = ["Restoration Angel", "Skyclave Apparition",
     "The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix",
     "Tymaret Calls the Dead", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",
     "Enduring Innocence", "Spirited Companion"]

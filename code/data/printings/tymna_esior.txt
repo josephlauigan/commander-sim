@@ -70,7 +70,6 @@
 1 Silence (sld) 7003
 1 Skyclave Apparition (soc) 173
 1 Sol Ring (sld) 2093
-1 Solitude (h2r) 3
 1 Spire of Industry (drc) 172
 1 Spirited Companion (neo) 38
 1 Starfield of Nyx (ori) 33

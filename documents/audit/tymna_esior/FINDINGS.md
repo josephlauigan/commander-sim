@@ -11,6 +11,20 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-27 (later): Solitude => Hullbreaker Horror (JD's choice; list change only, not simulated)
+- **Why:** JD got a Hullbreaker Horror and asked which deck fits it; this one, with the cut from the proxies. The other nonland proxies (Enlightened Tutor, Starfield of Nyx, Teferi's Protection) are in confirmed counts at their floor.
+- **Job lost:** a flash creature that exiles a creature, free by evoke, and a lifelink body.
+- **Job gained:** a second big creature to reanimate; a donated Illusions of Grandeur returns to our hand and its holder loses 20; each spell we cast can return an opposing spell (a counterspell included) or a nonland permanent.
+- **Loops (card text):** Sol Ring and Chrome Mox return each other for a net {C} each time; Sol Ring with Arcane Signet or Talisman of Hierarchy breaks even; Shark Typhoon turns either into any number of Sharks.
+- **Risks:** seven mana, and one free answer fewer at t5-t6.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** creature answers 7 => 6 (61% => 55%); big reanimation targets 1 => 2 (12% => 23%). No confirmed count moves.
+- **Counts:** creatures 15, enchantment cards 28, lands 28, Game Changers 12 unchanged; white pips 48 => 46, blue 28 => 30, {W}{W} cards 15 => 14, {U}{U} cards 7 => 8; average mana value 2.91 => 2.94.
+- **Checks:** Hullbreaker Horror is Commander-legal, identity U, not a Game Changer; Solitude was in the `tymna_esior` list on origin/main (bb770d86a). `cardgen validate` passes; `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 3 included combinations (2 before); the new one is Hullbreaker Horror with Sol Ring and a permanent castable for {C}.
+- **Ownership:** Hullbreaker Horror `have` (no printing line yet); Solitude was `proxy`. Proxies 16 => 15.
+- **Plan file:** Solitude leaves `pieces` and the midrange `prio` row; Hullbreaker Horror is in no set.
+- **Engine facts (after the verdict):** Hullbreaker Horror is Full; Donate is Unmodeled and Illusions of Grandeur Partial, so a sim would not show that line. In practice mode Hullbreaker Horror's cast trigger resolves without asking the person (a known gap in `practice_trigger_probe.rs`, open for JD, not accepted). No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --swap` (data 2026-12-27, roles rules-only).
+
 ## 2026-12-27: the Jin-Gitaxias deck is broken up; four swaps (JD's choice; list change only, not simulated)
 - **Why:** JD broke up the Jin deck so its real cards replace proxies in the other decks. JD chose the swaps; cuts were proxies first.
 - **Out => In:** Archangel of Thune => Jin-Gitaxias, Progress Tyrant; Imperial Seal => Muddle the Mixture; Darkslick Shores => Talon Gates of Madara; Three Blind Mice => Shark Typhoon.
