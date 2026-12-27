@@ -845,7 +845,13 @@ fn citadel_ready(g: &Game, p: PlayerId) -> Ready {
     }
     // the Top is cast off the library again and again, for life and so for no mana
     let top = g.db.id(TOP);
-    if !top.is_some_and(|t| check::recasts(g, p, t, "lib") && check::free_cast_ok(g, p, t, "lib")) {
+    // (a tax is paid with open mana each time: eleven casts bring the Reservoir past 50 from any life)
+    let goes = |t| {
+        check::recasts(g, p, t, "lib")
+            && check::free_cast_ok(g, p, t, "lib")
+            && check::loop_tax(g, p, t, true).is_some_and(|x| x == 0 || can_pay(g, p, 11 * x, "", false))
+    };
+    if !top.is_some_and(goes) {
         return no();
     }
     let top_up = on_bf(g, p, TOP).filter(|&t| !g.perm(t).tapped && check::works(g, p, t));

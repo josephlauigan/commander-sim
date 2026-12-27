@@ -613,6 +613,7 @@ fn alarm_ready(g: &Game, p: PlayerId) -> Ready {
     // the bounce and the untap are enters triggers, and each round casts the bouncer again
     if !creatures_pay(g, p, cost.generic(), cost.pips())
         || !check::recasts(g, p, b, "hand")
+        || check::loop_tax(g, p, b, false).is_none()
         || !check::enters_work(g, p, true)
         || alarm_takes(g, p).is_empty()
     {
@@ -656,11 +657,13 @@ fn curio_ready(g: &Game, p: PlayerId) -> Ready {
         !x.token && !x.is_cmd && x.cd.is_some_and(|c| cheap_creature(g, p, c))
     });
     // each round casts both creatures again, free, and Curio's return is a trigger of a creature entering
-    let Some(c) =
-        g.player(p).hand.iter().copied().find(|&c| {
-            cheap_creature(g, p, c) && check::recasts(g, p, c, "hand") && check::free_cast_ok(g, p, c, "hand")
-        })
-    else {
+    let goes = |c: CardId| {
+        cheap_creature(g, p, c)
+            && check::recasts(g, p, c, "hand")
+            && check::free_cast_ok(g, p, c, "hand")
+            && check::loop_tax(g, p, c, true) == Some(0)
+    };
+    let Some(c) = g.player(p).hand.iter().copied().find(|&c| goes(c)) else {
         return (false, vec![], vec![]);
     };
     if !on || !check::enters_work(g, p, true) || curio_takes(g, p).is_empty() {

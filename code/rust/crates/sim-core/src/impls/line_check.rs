@@ -101,6 +101,23 @@ pub(crate) fn recasts(g: &Game, p: PlayerId, c: CardId, zone: &'static str) -> b
     casts_in_a_row(g, p, &[(c, zone); 2])
 }
 
+/// e: 1 under Damping Sphere (each later spell of a line costs that much more than the one before), else 0
+pub(crate) fn damping(g: &Game) -> u32 {
+    u32::from(g.players.iter().any(|q| bf(g, q.id, "Damping Sphere").is_some()))
+}
+
+/// e: what a tax adds to each cast of `c` in a loop that casts it again and again (`free`: cast for no mana, so only
+/// the tax is paid), or None under Damping Sphere, where it grows with every cast and no such loop can be paid
+pub(crate) fn loop_tax(g: &Game, p: PlayerId, c: CardId, free: bool) -> Option<u32> {
+    if damping(g) > 0 {
+        return None;
+    }
+    Some(match free {
+        true => crate::engine::mana::cost_of_free(g, p, c).total(),
+        false => crate::engine::mana::cost_of(g, p, c).total().saturating_sub(g.db.get(c).cmc),
+    })
+}
+
 /// e: p can cast c from `zone` for no mana: any cost increase can be paid, and it is not countered for what is spent on
 /// it (Boromir, Void Mirror, Lavinia, a Vexing Bauble; the Chalice by its mana value)
 pub(crate) fn free_cast_ok(g: &Game, p: PlayerId, c: CardId, zone: &'static str) -> bool {

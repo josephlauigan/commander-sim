@@ -539,7 +539,6 @@ fn a_line_is_paid_to_its_end_untaxed() {
 }
 
 #[test]
-#[ignore = "advc8: the readiness of Breach, Ad Nauseam and Doomsday lines leaves out the taxes on their later casts, open"]
 fn a_line_is_paid_to_its_end_under_a_tax() {
     let cards = ["Thorn of Amethyst", "Sphere of Resistance", "Trinisphere", "Grand Arbiter Augustin IV"];
     let bad = lines_under(&cards, R, 20);
@@ -547,14 +546,12 @@ fn a_line_is_paid_to_its_end_under_a_tax() {
 }
 
 #[test]
-#[ignore = "advc8: a line is offered on mana that Damping Sphere taxes away as it is cast, open"]
 fn a_line_is_paid_to_its_end_under_damping_sphere() {
     let bad = lines_under(&["Damping Sphere"], R, 20);
     assert!(bad.is_empty(), "{bad}");
 }
 
 #[test]
-#[ignore = "advc8: a line of two spells is offered under one spell a turn, open"]
 fn a_line_of_two_spells_is_not_offered_under_archon_of_emeria() {
     let bad = lines_under(&["Archon of Emeria"], R, 10);
     assert!(bad.is_empty(), "{bad}");

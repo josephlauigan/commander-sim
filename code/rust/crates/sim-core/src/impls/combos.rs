@@ -29,6 +29,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::line_check::{self as check, Takes, TakesFn};
+use crate::rng::Rng;
 use crate::state::{Ctx, DataKey, Game, Step as TurnStep, Val};
 use crate::tag::Tag;
 use std::cell::RefCell;
@@ -762,7 +763,7 @@ pub(crate) fn line_parts(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -
     let (gn, pips) = cmb.mana;
     let own = (gn > 0 || !pips.is_empty()).then(|| Later::ability(gn, pips));
     if !cmb.steps.is_empty() {
-        return own.into_iter().chain(bill_from(g, p, cmb, 0)).collect();
+        return own.into_iter().chain(in_place(g, bill_from(g, p, cmb, 0))).collect();
     }
     cast_costs(g, p, cmb, casts).iter().map(|(c, cost)| Later::spell(*c, cost)).chain(own).collect()
 }
@@ -795,7 +796,100 @@ fn affordable(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> bool {
 /// again and again (traced: Kraum/Tymna's Thassa's Oracle under Void Winnower, Rograkh/Silas's Tainted Pact under
 /// Rule of Law).
 fn playable(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> bool {
-    affordable(g, p, cmb, casts) && (!crate::ai::t6_stops::on() || casts_castable(g, p, casts))
+    affordable(g, p, cmb, casts)
+        && (!crate::ai::t6_stops::on() || casts_castable(g, p, casts))
+        && (g.line_trial == Some(cmb.name) || !casts_restricted(g) || runs_through(g, p, cmb))
+}
+
+/// something on the battlefield changes what a spell costs or whether it may be cast: what the line's later casts meet
+/// is not what its first one does
+fn casts_restricted(g: &Game) -> bool {
+    g.hooks.iter().any(|&m| {
+        let x = g.perm(m);
+        x.on_bf
+            && !x.phased
+            && !x.neutered
+            && x.cd.and_then(|c| g.registry.get(c)).is_some_and(|i| {
+                [Event::Cost, Event::MinCost, Event::CanCast, Event::CastCounter].into_iter().any(|e| i.handles(e))
+            })
+    })
+}
+
+/// the most engine steps a line's trial may take
+const TRIAL_WORK: u64 = 20_000;
+
+/// the digs and what each may be looking for: the trial puts them on top, one list at a time
+const DIGS: [(&str, &[&[&str]]); 1] = [(
+    "Ad Nauseam into a win",
+    &[
+        &["Thassa's Oracle", "Demonic Consultation", "Tainted Pact"],
+        &["Thassa's Oracle", "Underworld Breach", "Lion's Eye Diamond", "Brain Freeze"],
+    ],
+)];
+
+/// Line `cmb` run from here on a copy of the game in which nobody else acts: is every cost of it paid and every cast of
+/// it allowed (taxes, Damping Sphere's count of the casts before, one spell a turn)? Nothing hidden is read: the
+/// opponents' hands and libraries are Islands in the copy, p's library is shuffled, and a dig finds what it looks for
+fn runs_through(g: &Game, p: PlayerId, cmb: &Combo) -> bool {
+    let Some(i) = all().iter().position(|c| c.name == cmb.name) else { return true };
+    let tops = DIGS.iter().find(|x| x.0 == cmb.name).map_or(&[&[] as &[&str]][..], |x| x.1);
+    let seed = (u64::from(g.player(p).turns) << 32) | g.player(p).library.len() as u64;
+    tops.iter().any(|top| {
+        let mut t = unopposed(g, p);
+        t.line_trial = Some(cmb.name);
+        t.rng = Rng::from_u64(seed);
+        let mut library = std::mem::take(&mut t.player_mut(p).library);
+        t.rng.shuffle(&mut library);
+        for name in top.iter().rev() {
+            if let Some(at) = library.iter().position(|&c| name_of(&t, c) == *name) {
+                let c = library.remove(at);
+                library.push(c);
+            }
+        }
+        t.player_mut(p).library = library;
+        let count = |t: &Game, stat| t.player(p).stats.get(stat).copied().unwrap_or(0);
+        let (went, stops) = (count(&t, "combo_attempt"), count(&t, "combo_stopped"));
+        matches!(attempt(&mut t, p, i as i64), Ok(true))
+            && count(&t, "combo_attempt") > went
+            && count(&t, "combo_stopped") == stops
+    })
+}
+
+/// a copy of the game played for p alone: nobody else takes priority, and the opponents' hands and libraries are
+/// Islands (their sizes kept)
+fn unopposed(g: &Game, p: PlayerId) -> Game {
+    let mut t = g.clone();
+    t.log = None;
+    t.audit = None;
+    t.humans = crate::control::Humans::none();
+    t.in_search = true;
+    t.plan_for = Some(p);
+    t.board_cap = None;
+    t.work_cap = t.work + TRIAL_WORK;
+    if let Some(island) = t.db.id("Island") {
+        for q in t.opps(p).collect::<Vec<_>>() {
+            let pl = t.player_mut(q);
+            pl.hand.fill(island);
+            pl.library.fill(island);
+        }
+    }
+    t
+}
+
+/// the costs `parts`, read from the position as it is, each at its price in its place: under Damping Sphere a spell
+/// costs {1} more for every spell of the plan cast before it
+fn in_place(g: &Game, mut parts: Vec<Later>) -> Vec<Later> {
+    if check::damping(g) == 0 {
+        return parts;
+    }
+    let mut before = 0;
+    for part in &mut parts {
+        if let Later::Cost { card: Some(_), generic, .. } = part {
+            *generic += before;
+            before += 1;
+        }
+    }
+    parts
 }
 
 fn casts_castable(g: &Game, p: PlayerId, casts: &[CardId]) -> bool {
@@ -899,7 +993,8 @@ pub fn attempt(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
     // the protection step is Tier 6's, or a plan deck's opt-in (`knobs.protect_before_go`): `go_rules = all` does not
     // widen it (Q-J3)
     // --- stage4: a plan deck may opt in to the protection step alone (`knobs.protect_before_go`)
-    let protects = t6 || crate::ai::plan_data::protect_before_go(g, p);
+    // (a trial run of the line has nobody to protect it from: a protection spell cast in it would change its prices)
+    let protects = g.line_trial.is_none() && (t6 || crate::ai::plan_data::protect_before_go(g, p));
     // --- cali-c4: the win-attempt flag (`t6_going`) follows the table's go rules: Tier 6, or every seat in Cali
     let go = crate::impls::t6_plans::go_rules(g, p);
     if !protects && !go {
@@ -1100,7 +1195,7 @@ fn out_of_mana(g: &mut Game, p: PlayerId, cmb: &Combo) -> bool {
 
 fn run_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res<bool> {
     let (gn, pips) = cmb.mana;
-    let later = bill_from(g, p, cmb, 0);
+    let later = in_place(g, bill_from(g, p, cmb, 0));
     if (gn > 0 || !pips.is_empty()) && !reserve::keeping(g, p, later, |g| pay(g, p, gn, pips, false))?.ok() {
         return Ok(out_of_mana(g, p, cmb)); // none of its steps happens
     }
@@ -1109,13 +1204,16 @@ fn run_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res
         earlier = g.last_counter.or(earlier);
         g.last_counter = None;
         // held while the step runs: what it pays after its first cost, and what the steps after it pay
-        let (own, after) = ((st.bill)(g, p), bill_from(g, p, cmb, n + 1));
-        let rest: Vec<Later> = own.iter().skip(1).chain(&after).cloned().collect();
+        let own = (st.bill)(g, p);
+        let n_own = own.len();
+        let priced = in_place(g, own.into_iter().chain(bill_from(g, p, cmb, n + 1)).collect());
+        let (own, after) = priced.split_at(n_own);
+        let rest: Vec<Later> = own.iter().skip(1).chain(after).cloned().collect();
         let ok = match st.kind {
             StepKind::Spell | StepKind::Engine => reserve::keeping(g, p, rest, |g| (st.run)(g, p))?,
             StepKind::Trigger | StepKind::Ability | StepKind::Equip => {
                 let (cg, cp) = st.pay;
-                let all: Vec<Later> = own.iter().chain(&after).cloned().collect();
+                let all: Vec<Later> = priced.clone();
                 if !can_pay(g, p, cg, cp, false)
                     || ((cg > 0 || !cp.is_empty())
                         && !reserve::keeping(g, p, all, |g| pay(g, p, cg, cp, false))?.checked())
@@ -2390,6 +2488,12 @@ fn scepter_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Take
     if !check::instant_speed_ok(g, p) || !check::free_cast_ok(g, p, reversal, "exile") {
         return None;
     }
+    // (a tax on the free copy comes out of what the sources make each time round: the activation takes {2} of it, and
+    // one at least has to be left over)
+    let made = nonland_mana(g, p, false);
+    if check::loop_tax(g, p, reversal, true).is_none_or(|t| t as i32 > made - 3) {
+        return None;
+    }
     let mut line: Vec<(CardId, &'static str)> = casts.iter().map(|&c| (c, "hand")).collect();
     line.extend([(reversal, "exile"); 2]);
     // the untapped nonland sources are untapped again each turn: what the first activation takes from them is not spent
@@ -2682,7 +2786,12 @@ fn aluren_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Takes
     let a = on_bf(g, p, "Aluren")?;
     let ch = on_bf(g, p, "Chulane, Teller of Tales")?;
     // the bounce is an enters trigger, and each round casts the bouncer again, free
-    let goes = |c: CardId| check::recasts(g, p, c, "hand") && check::free_cast_ok(g, p, c, "hand");
+    // (no mana is made in a round: a tax of any size ends it)
+    let goes = |c: CardId| {
+        check::recasts(g, p, c, "hand")
+            && check::free_cast_ok(g, p, c, "hand")
+            && check::loop_tax(g, p, c, true) == Some(0)
+    };
     let casts = match any_bf(g, p, BOUNCERS) {
         Some(b) => g.perm(b).cd.is_some_and(goes).then(Vec::new)?,
         None => vec![any_hand(g, p, BOUNCERS).filter(|&c| goes(c))?],
@@ -2964,7 +3073,9 @@ fn gravecrawler(g: &Game, p: PlayerId) -> Ready {
     let crawler = on_bf(g, p, "Gravecrawler")
         .and_then(|m| g.perm(m).cd)
         .or_else(|| g.player(p).gy.iter().copied().find(|&c| name_of(g, c) == "Gravecrawler"));
-    if !zombies || !crawler.is_some_and(|c| check::recasts(g, p, c, "gy")) {
+    let spare = u32::from(on_bf(g, p, "Pitiless Plunderer").is_some());
+    let goes = |c| check::recasts(g, p, c, "gy") && check::loop_tax(g, p, c, false).is_some_and(|t| t <= spare);
+    if !zombies || !crawler.is_some_and(goes) {
         return NOT_READY();
     }
     (true, vec![altar, payoff], vec![])

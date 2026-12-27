@@ -1670,6 +1670,8 @@ pub struct Game {
     /// --- ai-planner: a line planner's copy of the game, played for this player: nobody else takes priority (the
     /// planner reads the table through `go_ok`, as the real game does, and never through the opponents' hidden hands)
     pub plan_for: Option<PlayerId>,
+    /// the line being tried on this copy of the game, to see that it can be paid for to its end (`combos::playable`)
+    pub line_trial: Option<&'static str>,
     /// Karn, the Great Creator + Mycosynth Lattice: the player whose lock is on
     pub lattice_lock: Option<PlayerId>,
     /// Coat of Arms has entered (partials.coat_bonus applies)
@@ -1900,6 +1902,7 @@ impl Game {
             damage_batch: None,
             t6_going: None,
             plan_for: None, // --- ai-planner
+            line_trial: None,
             lattice_lock: None,
             coat: false,
             lineage: false,

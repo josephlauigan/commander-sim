@@ -804,6 +804,18 @@ fn loop_cast(g: &Game, p: PlayerId, c: CardId, other: CardId) -> bool {
     !crate::engine::cast::would_be_countered(g, p, c, &spell)
 }
 
+/// under a tax: do the two rocks make (with Kinnan's one more each) more than their two casts cost?
+fn rocks_pay(g: &Game, p: PlayerId, a: CardId, b: CardId) -> bool {
+    let made = |c: CardId| {
+        g.db.get(c).tags.str(Tag::Rock).and_then(|r| r.split(':').next()).and_then(|n| n.parse().ok()).unwrap_or(0)
+    };
+    let printed = |c: CardId| g.db.get(c).cmc;
+    let spare = (made(a) + made(b) + 2u32).saturating_sub(printed(a) + printed(b) + 1);
+    check::loop_tax(g, p, a, false)
+        .zip(check::loop_tax(g, p, b, false))
+        .is_some_and(|(x, y)| x + y == 0 || x + y <= spare)
+}
+
 /// (the rock on the battlefield, the rock in hand that is cast and bounces it)
 fn rock_pair(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
     for &m in &g.player(p).perms {
@@ -814,6 +826,7 @@ fn rock_pair(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
                 && check::mana_works_once_out(g, p, c)
                 && loop_cast(g, p, c, out)
                 && loop_cast(g, p, out, c)
+                && rocks_pay(g, p, c, out)
             {
                 return Some((m, c));
             }

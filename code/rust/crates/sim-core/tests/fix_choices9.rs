@@ -6,10 +6,15 @@ use sim_core::engine::pool::Kind;
 use sim_core::engine::reserve::{self, Later};
 use sim_core::engine::zones;
 use sim_core::ids::{PermId, PlayerId};
+use sim_core::impls::combos;
 use sim_core::state::{Game, Step};
 use sim_core::testkit::*;
 use std::collections::HashSet;
 use std::time::Instant;
+
+#[path = "fix_shared5_table.rs"]
+#[allow(dead_code)]
+mod table;
 
 const P: PlayerId = PlayerId(0);
 
@@ -423,4 +428,351 @@ fn what_a_player_holds_back_is_kept_while_an_opponent_holds_something() {
         assert!(!mana::can_pay(g, P, 2, "", false));
     });
     assert!(mana::can_pay(&g, P, 2, "", false));
+}
+
+// ------------------------------------------------------------------ 3. lines under a tax or a lock
+
+const LINE_LANDS: [&str; 18] = [
+    "Island",
+    "Swamp",
+    "Plains",
+    "Mountain",
+    "Forest",
+    "Command Tower",
+    "Underground Sea",
+    "Tundra",
+    "Ancient Tomb",
+    "Golgari Rot Farm",
+    "Azorius Chancery",
+    "Rakdos Carnarium",
+    "Lotus Field",
+    "Mishra's Workshop",
+    "Underground River",
+    "Mystic Gate",
+    "City of Brass",
+    "Eldrazi Temple",
+];
+const LINE_ROCKS: [&str; 14] = [
+    "Dimir Signet",
+    "Azorius Signet",
+    "Rakdos Signet",
+    "Gilded Lotus",
+    "Sol Ring",
+    "Mana Vault",
+    "Arcane Signet",
+    "Talisman of Dominance",
+    "Fellwar Stone",
+    "Lotus Petal",
+    "Birds of Paradise",
+    "Llanowar Elves",
+    "Thran Dynamo",
+    "Coalition Relic",
+];
+
+fn exact_board(r: &table::Row, seed: u64, change: &dyn Fn(&mut Game)) -> Option<(Game, Vec<&'static str>)> {
+    let i = combos::combo_index(r.line).unwrap();
+    let cmb = combos::all()[i];
+    let mut g = table::build(r);
+    for q in 1..4 {
+        g.player_mut(PlayerId(q)).hand.clear();
+    }
+    for m in g.player(P).lands.to_vec() {
+        if !cmb.groups.iter().any(|x| x.contains(&g.perm(m).name)) {
+            g.perm_mut(m).tapped = true;
+        }
+    }
+    change(&mut g);
+    let mut dice = Dice(seed * 7919 + 13);
+    let mut added = vec![];
+    for _ in 0..40 {
+        if combos::ready_to_go(&mut g, P, i) {
+            return Some((g, added));
+        }
+        let all: Vec<&'static str> = LINE_LANDS.iter().chain(&LINE_ROCKS).copied().collect();
+        let n = all[dice.below(all.len())];
+        if added.contains(&n) || n == "Lotus Field" || n == "Mystic Gate" {
+            continue;
+        }
+        added.push(n);
+        let c = card(&g, n);
+        if g.db.get(c).land {
+            g.add_land(P, c, false);
+        } else {
+            ready_perm(&mut g, P, n);
+        }
+    }
+    None
+}
+
+/// per line, the boards (of `seeds`, built as the review built them) it is offered on, and those where it stopped
+fn line_counts(cards: &[&str], seeds: u64) -> Vec<(String, usize, usize)> {
+    let rows: Vec<_> = table::rows().into_iter().filter(|r| r.deck != "scion_retired").collect();
+    rows.iter()
+        .map(|r| {
+            let i = combos::combo_index(r.line).unwrap();
+            let (mut n, mut off) = (0, 0);
+            for seed in 0..seeds {
+                let change = |g: &mut Game| {
+                    for name in cards {
+                        perm(g, PlayerId(1), name);
+                    }
+                };
+                let Some((mut g, _)) = exact_board(r, seed, &change) else { continue };
+                n += 1;
+                combos::attempt(&mut g, P, i as i64).unwrap();
+                off += usize::from(g.player(P).stats.get("combo_stopped").is_some_and(|&x| x > 0));
+            }
+            (format!("{} ({})", r.line, r.deck), n, off)
+        })
+        .collect()
+}
+
+/// the loops that cast a card again and again, and the taxes under which a round makes less than its casts cost
+const UNPAYABLE: &[(&str, &[&str], &str)] = &[
+    ("Isochron Scepter", &["Damping Sphere"], "each free copy costs more than the last"),
+    ("Aluren + Chulane", &["Trinisphere", "Damping Sphere"], "no mana is made in a round"),
+    ("Aluren + Cloudstone", &["Trinisphere", "Damping Sphere"], "no mana is made in a round"),
+    (
+        "Gravecrawler + Phyrexian Altar",
+        &["Sphere of Resistance", "Trinisphere", "Grand Arbiter Augustin IV", "Damping Sphere"],
+        "the Altar makes one mana a round",
+    ),
+    ("Hullbreaker Horror + Kinnan", &["Damping Sphere"], "the price rises with each cast"),
+    ("Bolas's Citadel", &["Trinisphere", "Damping Sphere"], "eleven casts at {3} want 33 open mana"),
+    ("Intruder Alarm", &["Damping Sphere"], "the price rises with each cast"),
+    (
+        "Hullbreaker Horror + Urza",
+        &["Sphere of Resistance", "Trinisphere", "Grand Arbiter Augustin IV", "Damping Sphere"],
+        "a free artifact makes one mana and would cost one or more",
+    ),
+    ("Peregrine Drake + Archaeomancer", &["Damping Sphere"], "the price rises with each cast"),
+    ("Displacer Kitten", &["Damping Sphere"], "the price rises with each cast"),
+    (
+        "Recurring Nightmare",
+        &["Thorn of Amethyst", "Sphere of Resistance", "Grand Arbiter Augustin IV", "Damping Sphere"],
+        "two casts at {4} a round, seven mana made",
+    ),
+];
+
+/// A line that can be paid for under the tax is still offered (the board builder adds mana until it is), and no line
+/// offered stops half way
+#[test]
+fn every_line_is_still_offered_under_each_tax_and_none_stops() {
+    let taxes =
+        ["Thorn of Amethyst", "Sphere of Resistance", "Trinisphere", "Grand Arbiter Augustin IV", "Damping Sphere"];
+    let untaxed = line_counts(&[], 20);
+    let mut bad = vec![];
+    println!("{:<90} untaxed{}", "line", taxes.map(|t| format!(" | {}", &t[..6])).concat());
+    let under: Vec<_> = taxes.iter().map(|t| line_counts(&[t], 20)).collect();
+    for (k, (line, n, _)) in untaxed.iter().enumerate() {
+        let cells: String = under.iter().map(|u| format!(" | {:>2}/{}", u[k].1, u[k].2)).collect();
+        println!("{line:<90} {n:>7}{cells}");
+        for (t, u) in taxes.iter().zip(&under) {
+            if u[k].2 > 0 {
+                bad.push(format!("{line} under {t}: {} of {} stopped", u[k].2, u[k].1));
+            }
+            let out = UNPAYABLE.iter().any(|(l, under, _)| line.starts_with(l) && under.contains(t));
+            if *n > 0 && (u[k].1 == 0) != out {
+                bad.push(format!("{line} under {t}: offered on {} boards", u[k].1));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// every line of the nine decks as the engine lists them, on a board with every mana source above: the pieces in hand,
+/// on the battlefield, or all out but one, under each tax and lock
+#[test]
+fn the_lines_of_the_nine_decks_are_paid_to_their_end_or_not_started() {
+    let decks = [
+        "molecule_man",
+        "noctis",
+        "tymna_esior",
+        "zirda",
+        "lurrus",
+        "jin_gitaxias",
+        "captain_sisay",
+        "arzakon",
+        "mikaeus",
+    ];
+    let taxes = [
+        "",
+        "Thorn of Amethyst",
+        "Sphere of Resistance",
+        "Trinisphere",
+        "Grand Arbiter Augustin IV",
+        "Damping Sphere",
+        "Archon of Emeria",
+        "Rule of Law",
+        "Thalia, Guardian of Thraben",
+        "Defense Grid",
+    ];
+    let mut bad = vec![];
+    for deck in decks {
+        let start = game_of(&[deck, "krenko-mono-red-goblins"], 1);
+        for i in combos::deck_combos(&start, P) {
+            let cmb = combos::all()[i];
+            let held: Vec<&str> = cmb
+                .groups
+                .iter()
+                .filter_map(|grp| {
+                    grp.iter().copied().find(|n| start.db.id(n).is_some_and(|c| in_deck(deck, &start, c)))
+                })
+                .collect();
+            // bit k of `out`: piece k starts on the battlefield
+            let mut outs = vec![0u32, (1 << held.len()) - 1];
+            outs.extend((0..held.len()).map(|k| ((1u32 << held.len()) - 1) ^ (1 << k)));
+            outs.extend((0..held.len()).map(|k| 1u32 << k));
+            outs.sort_unstable();
+            outs.dedup();
+            let mut offered = vec![0; taxes.len()];
+            for &out in &outs {
+                for (t, tax) in taxes.iter().enumerate() {
+                    let mut g = start.clone();
+                    for n in LINE_LANDS.iter().chain(&LINE_ROCKS) {
+                        if !["Lotus Field", "Mystic Gate"].contains(n) && !held.contains(n) {
+                            put(&mut g, n);
+                        }
+                    }
+                    for (k, n) in held.iter().enumerate() {
+                        if out >> k & 1 == 1 {
+                            put(&mut g, n);
+                        } else {
+                            hand(&mut g, P, &[n]);
+                        }
+                    }
+                    set_up(&mut g, cmb.name);
+                    if !tax.is_empty() {
+                        perm(&mut g, PlayerId(1), tax);
+                    }
+                    if !combos::ready_to_go(&g, P, i) {
+                        continue;
+                    }
+                    offered[t] += 1;
+                    g.log = Some(vec![]);
+                    combos::attempt(&mut g, P, i as i64).unwrap();
+                    if g.player(P).stats.get("combo_stopped").is_some_and(|&x| x > 0) {
+                        let log = g.log.as_ref().unwrap();
+                        bad.push(format!(
+                            "{deck}: {} (out {out:b}) under {tax}: {}",
+                            cmb.name,
+                            log[log.len().saturating_sub(4)..].join(" / ")
+                        ));
+                    }
+                }
+            }
+            println!("{deck}: {} {held:?}: boards offered, by tax {offered:?} of {}", cmb.name, outs.len());
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// what a line needs besides its named pieces: the Aura on its host, a Zombie for Gravecrawler, a spell that starts a
+/// drain loop
+fn set_up(g: &mut Game, line: &str) {
+    let named = |g: &Game, n: &str| {
+        g.player(P).perms.iter().copied().find(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).name == n.into()))
+    };
+    if let (Some(a), Some(host)) = (named(g, "Power Artifact"), named(g, "Basalt Monolith")) {
+        g.perm_mut(a).attached = Some(host);
+        if !g.auras.contains(&a) {
+            g.auras.push(a);
+        }
+    }
+    if line.starts_with("Gravecrawler") {
+        put(g, "Gray Merchant of Asphodel");
+    }
+    if line.starts_with("Vito") {
+        // (Bond with Blood is the other line's pair)
+        put(g, "Vito, Thorn of the Dusk Rose");
+    }
+    if line.starts_with("Sanguine Bond") || line.starts_with("Vito") {
+        hand(g, P, &["Gray Merchant of Asphodel"]);
+    }
+}
+
+fn in_deck(key: &str, g: &Game, c: sim_core::ids::CardId) -> bool {
+    deck(key).cards.iter().any(|n| g.db.id(n) == Some(c))
+}
+
+/// Arzakon's two lines (Doomsday into Teferi's Protection at the end step, and the Protection alone from the hand, both
+/// with Near-Death Experience and Necropotence out) on boards of 3-5 Swamps and 2-7 Plains, under each tax and lock: a
+/// line that starts wins at the next upkeep, and the board with mana to spare starts it under every tax
+#[test]
+fn arzakons_lines_are_paid_to_their_end_or_not_started() {
+    const UNDER: [&str; 8] = [
+        "",
+        "Thorn of Amethyst",
+        "Sphere of Resistance",
+        "Trinisphere",
+        "Grand Arbiter Augustin IV",
+        "Damping Sphere",
+        "Rule of Law",
+        "Eidolon of Rhetoric",
+    ];
+    let (mut bad, mut seen) = (vec![], vec![]);
+    for doomsday in [true, false] {
+        for under in UNDER {
+            let mut started = vec![];
+            for (swamps, plains) in (3..=5).flat_map(|s| (2..=7).map(move |w| (s, w))) {
+                let mut g = sim_core::testkit::table(&["arzakon", "krenko-mono-red-goblins"]);
+                g.active = Some(P);
+                g.step = Step::Main1;
+                for q in [P, PlayerId(1)] {
+                    g.player_mut(q).hand.clear();
+                }
+                g.player_mut(P).life = 40;
+                for n in ["Near-Death Experience", "Necropotence"] {
+                    ready_perm(&mut g, P, n);
+                }
+                lands(&mut g, P, "Swamp", swamps, false);
+                lands(&mut g, P, "Plains", plains, false);
+                if !under.is_empty() {
+                    ready_perm(&mut g, PlayerId(1), under);
+                }
+                let tp = card(&g, "Teferi's Protection");
+                if doomsday {
+                    if !g.player(P).library.contains(&tp) {
+                        g.player_mut(P).library.insert(0, tp);
+                    }
+                    hand(&mut g, P, &["Doomsday"]);
+                    let o = sim_core::ai::brain::main_options(&mut g, P, false)
+                        .unwrap()
+                        .into_iter()
+                        .find(|o| o.label.starts_with("Doomsday ("));
+                    let Some(o) = o else {
+                        continue;
+                    };
+                    sim_core::ai::act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap();
+                } else {
+                    g.player_mut(P).library.retain(|&c| c != tp);
+                    hand(&mut g, P, &["Teferi's Protection"]);
+                }
+                sim_core::engine::turn::end_step(&mut g, P).unwrap();
+                let paid = g.player(P).life == 1;
+                if paid {
+                    sim_core::engine::turn::step_start(&mut g, P).unwrap();
+                }
+                let line = if doomsday { "Doomsday" } else { "Near-Death" };
+                if doomsday && !(paid && g.winner == Some(P)) {
+                    bad.push(format!("{line} under {under:?} on {swamps}+{plains}: cast and not finished"));
+                }
+                if paid {
+                    started.push((swamps, plains));
+                }
+            }
+            let line = if doomsday { "Doomsday" } else { "Near-Death" };
+            let locked = doomsday && matches!(under, "Rule of Law" | "Eidolon of Rhetoric");
+            if started.contains(&(5, 7)) == locked {
+                bad.push(format!("{line} under {under:?}: started on the large board: {}", !locked));
+            }
+            seen.push(format!(
+                "{line} under {under:?}: {} of 18 boards, smallest {:?}",
+                started.len(),
+                started.first()
+            ));
+        }
+    }
+    println!("{}", seen.join("\n"));
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }

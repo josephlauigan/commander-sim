@@ -154,7 +154,11 @@ pub fn flicker_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(d), Some(a)) = (mine(g, p, DRAKE), mine(g, p, ARCH)) else { return (false, vec![], vec![]) };
     let Some(f) = castable_held(g, p, FLICKER) else { return (false, vec![], vec![]) };
     // Archaeomancer's trigger returns the Flicker, cast again and again
-    let again = check::graveyard_works(g, p) && check::recasts(g, p, f, "hand");
+    // (each round untaps five lands at most and Flicker takes three: what is over pays a tax on it)
+    let spare = lands(g, p).min(5).saturating_sub(4);
+    let again = check::graveyard_works(g, p)
+        && check::recasts(g, p, f, "hand")
+        && check::loop_tax(g, p, f, false).is_some_and(|t| t <= spare);
     if lands(g, p) < 4 || !again || !check::enters_work(g, p, true) {
         return (false, vec![], vec![]);
     }
@@ -222,7 +226,11 @@ fn kitten_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(k), Some(a)) = (mine(g, p, KITTEN), mine(g, p, ARCH)) else { return (false, vec![], vec![]) };
     let Some((m, c)) = kitten_pick(g, p) else { return (false, vec![], vec![]) };
     // (Archaeomancer takes the flicker spell back from the graveyard)
-    if !check::graveyard_works(g, p) || !check::recasts(g, p, c, "hand") || !check::enters_work(g, p, true) {
+    if !check::graveyard_works(g, p)
+        || !check::recasts(g, p, c, "hand")
+        || check::loop_tax(g, p, c, false).is_none() // (`kitten_pick` priced it)
+        || !check::enters_work(g, p, true)
+    {
         return (false, vec![], vec![]);
     }
     let Some(fin) = finish(g, p) else { return (false, vec![], vec![]) };

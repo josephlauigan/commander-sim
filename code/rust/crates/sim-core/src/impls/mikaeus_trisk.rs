@@ -198,6 +198,7 @@ fn nightmare_loop_ready(g: &Game, p: PlayerId) -> Ready {
         || !loop_pays_for_itself(g, p, nm)
         // (the Nightmare is cast again and again: Rule of Law allows one, Lavinia none above the land count)
         || !check::recasts(g, p, g.perm(nm).card(), "hand")
+        || check::loop_tax(g, p, g.perm(nm).card(), false).is_none()
     {
         return NOT_READY();
     }

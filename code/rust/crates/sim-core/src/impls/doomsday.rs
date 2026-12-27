@@ -1539,6 +1539,7 @@ fn base_checks(g: &Game, p: PlayerId, c: CardId, scn: Scn) -> Result<Option<Card
                     matches!(
                         &*g.db.get(x).name,
                         "Opposition Agent"
+                            | "Eidolon of Rhetoric"
                             | "Archon of Emeria"
                             | "Deafening Silence"
                             | "Rule of Law"
@@ -2003,9 +2004,9 @@ fn cheaper_line(g: &Game, p: PlayerId) -> Option<&'static str> {
 }
 
 /// the protection step and the mana: with an opponent who could stop a spell and no lock in force, Silence is cast first
-/// when it is held and payable together with the whole line; else the line goes only into a risk the table's threshold
-/// covers
-fn protected_enough(g: &Game, p: PlayerId, total: &(u32, String)) -> bool {
+/// when it is held and payable together with the whole line (`spells` of them: under Damping Sphere each costs one more
+/// once Silence is cast); else the line goes only into a risk the table's threshold covers
+fn protected_enough(g: &Game, p: PlayerId, total: &(u32, String), spells: u32) -> bool {
     if stoppers(g, p) == 0 || silence_up(g, p) {
         return true;
     }
@@ -2013,7 +2014,8 @@ fn protected_enough(g: &Game, p: PlayerId, total: &(u32, String)) -> bool {
         && castable(g, p, s, "hand")
     {
         let sg_cost = cost_of(g, p, s);
-        if can_pay(g, p, total.0 + sg_cost.generic(), &format!("{}{}", total.1, sg_cost.pips()), false) {
+        let generic = total.0 + sg_cost.generic() + spells * super::line_check::damping(g);
+        if can_pay(g, p, generic, &format!("{}{}", total.1, sg_cost.pips()), false) {
             return true;
         }
     }
@@ -2028,7 +2030,7 @@ fn own_spell_limit(g: &Game, p: PlayerId, second_creature: bool) -> bool {
     g.player(p).perms.iter().any(|&m| {
         !g.perm(m).phased
             && g.perm(m).cd.is_some_and(|x| match &*g.db.get(x).name {
-                "Rule of Law" | "Archon of Emeria" | "Ethersworn Canonist" => true,
+                "Rule of Law" | "Eidolon of Rhetoric" | "Archon of Emeria" | "Ethersworn Canonist" => true,
                 "Deafening Silence" => !second_creature,
                 _ => false,
             })
@@ -2040,6 +2042,8 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
     let life = life_after(g, p);
     let k = pile_size(g, p) as i32;
     let dg_cost = cost_of(g, p, c);
+    // the line's second spell, after Doomsday: one more under Damping Sphere
+    let step = super::line_check::damping(g);
     let total = |extra: (u32, String)| (dg_cost.generic() + extra.0, format!("{}{}", dg_cost.pips(), extra.1));
     let necro = super::near_death::necro_usable(g, p).is_some();
     let doom = super::library_out::doom_ready(g, p).is_some() || super::library_out::doom_greavable(g, p).is_some();
@@ -2049,12 +2053,12 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
                 && doom
                 && k > 0
                 && life - k >= 1
-                && protected_enough(g, p, &(dg_cost.generic(), dg_cost.pips().to_string()))
+                && protected_enough(g, p, &(dg_cost.generic(), dg_cost.pips().to_string()), 1)
         }
         NovelKind::Gifts => {
             let Some(gf) = named_in_hand(g, p, GIFTS) else { return false };
             let gg_cost = cost_of(g, p, gf);
-            let t = total((gg_cost.generic(), gg_cost.pips().to_string()));
+            let t = total((gg_cost.generic() + step, gg_cost.pips().to_string()));
             plain_cost
                 && doom
                 && life >= 1
@@ -2065,7 +2069,7 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
                 && !own_spell_limit(g, p, false)
                 && castable(g, p, gf, "hand")
                 && can_pay(g, p, t.0, &t.1, false)
-                && protected_enough(g, p, &t)
+                && protected_enough(g, p, &t, 2)
         }
         NovelKind::VaultFblthp => {
             // Fblthp in the hand (cast with the rest of the line) or already on the battlefield
@@ -2075,14 +2079,14 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
                 return false;
             }
             let f = in_hand.map(|f| cost_of(g, p, f));
-            let t = total(f.map_or((0, String::new()), |c| (c.generic(), c.pips().to_string())));
+            let t = total(f.map_or((0, String::new()), |c| (c.generic() + step, c.pips().to_string())));
             plain_cost
                 && (in_hand.is_none() || !own_spell_limit(g, p, true)) // Fblthp is a second spell
                 && necro
                 && k > 0
                 && life - k >= 1
                 && can_pay(g, p, t.0, &t.1, false)
-                && protected_enough(g, p, &t)
+                && protected_enough(g, p, &t, if in_hand.is_some() { 2 } else { 1 })
                 && after_doomsday(g, p, c).is_some_and(|after| super::library_out::fblthp_armable(&after, p, false))
         }
         NovelKind::LastBreath => {
@@ -2096,13 +2100,14 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
                 return false;
             }
             // Doomsday's {B}{B}{B} and Teferi's Protection's {2}{W} of the end step are both for this turn's lands
-            let t = total((2, "W".to_string()));
+            let tp_cost = cost_of(g, p, tp);
+            let t = total((tp_cost.generic() + step, tp_cost.pips().to_string()));
             plain_cost
                 && !own_spell_limit(g, p, false) // Teferi's Protection is a second spell of the turn
                 && k > 0
                 && life - k >= 2
                 && can_pay(g, p, t.0, &t.1, false)
-                && protected_enough(g, p, &t)
+                && protected_enough(g, p, &t, 2)
         }
         NovelKind::Thirteen => {
             let h = crate::engine::values::hand_proper(g, p).len().saturating_sub(1) as i32;
@@ -2113,7 +2118,7 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
                 && (8..=12).contains(&h)
                 && k >= n
                 && life - n >= crate::ai::necro_floor(g, p)
-                && protected_enough(g, p, &(dg_cost.generic(), dg_cost.pips().to_string()))
+                && protected_enough(g, p, &(dg_cost.generic(), dg_cost.pips().to_string()), 1)
         }
     }
 }
@@ -2229,21 +2234,16 @@ fn novel_pile(g: &Game, p: PlayerId) -> Vec<CardId> {
 fn novel_need(g: &Game, p: PlayerId, c: CardId, kind: NovelKind) -> (u32, String) {
     let cost = cost_of(g, p, c);
     let (mut gn, mut pips) = (cost.generic(), cost.pips().to_string());
-    let mut add = |name: &str| {
-        if let Some(x) = named_in_hand(g, p, name) {
-            let a_cost = cost_of(g, p, x);
-            gn += a_cost.generic();
-            pips.push_str(a_cost.pips());
-        }
+    let second = match kind {
+        NovelKind::Gifts => named_in_hand(g, p, GIFTS),
+        NovelKind::VaultFblthp => named_in_hand(g, p, FBLTHP),
+        NovelKind::LastBreath => g.db.id(TP),
+        NovelKind::VaultDoom | NovelKind::Thirteen => None,
     };
-    match kind {
-        NovelKind::Gifts => add(GIFTS),
-        NovelKind::VaultFblthp => add(FBLTHP),
-        NovelKind::LastBreath => {
-            gn += 2;
-            pips.push('W');
-        }
-        NovelKind::VaultDoom | NovelKind::Thirteen => {}
+    if let Some(x) = second {
+        let a_cost = cost_of(g, p, x);
+        gn += a_cost.generic() + super::line_check::damping(g);
+        pips.push_str(a_cost.pips());
     }
     (gn, pips)
 }
@@ -2263,7 +2263,13 @@ fn novel_go(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     let Ok(mut kind) = novel_plan(g, p, c) else { return Ok(false) };
     if stoppers(g, p) > 0 && !silence_up(g, p) {
         let need = novel_need(g, p, c, kind);
-        let reprice = |_: &Game, _: CardId| Some(need.clone());
+        // (after the protection spell each of the line's spells costs one more under Damping Sphere; and no protection
+        // spell that a one-spell limit would leave no Doomsday after)
+        let spells = if matches!(kind, NovelKind::VaultDoom | NovelKind::Thirteen) { 1 } else { 2 };
+        let reprice = |g: &Game, s: CardId| {
+            super::combos::casts_in_a_row(g, p, &[(s, "hand"), (c, "hand")])
+                .then(|| (need.0 + spells * super::line_check::damping(g), need.1.clone()))
+        };
         crate::ai::t6_table::protect_before_go_opt_in(g, p, need.clone(), &reprice)?;
         if g.over || !g.player(p).alive {
             return Ok(true);
