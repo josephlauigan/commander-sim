@@ -379,3 +379,14 @@ fn test_one_player_undo_is_at_once() {
     host.stop.store(true, Ordering::Relaxed);
     host.post("/api/quit", json!({}));
 }
+
+#[test]
+fn guest_connects_to_the_servers_lan_address() {
+    let s = lan!();
+    let address = s.remote_addr.as_ref().unwrap();
+    let destination: std::net::SocketAddr = address.parse().expect("guest must connect directly to the LAN listener");
+    assert!(!destination.ip().is_loopback(), "guest connection targets loopback");
+    let mut guest = s.remote_client().unwrap();
+    assert_eq!(guest.get("/api/state").status, 200);
+    assert_eq!(guest.post("/api/quit", json!({})).status, 403);
+}
