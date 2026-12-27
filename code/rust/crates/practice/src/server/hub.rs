@@ -69,6 +69,19 @@ struct Proposal {
 }
 
 impl Proposal {
+    fn description(&self, name: &str, seats: &[String], generation: u64) -> String {
+        if self.generation != generation || self.target >= seats.len() {
+            return "That decision no longer exists; decline this request and ask again.".into();
+        }
+        let mine = seats[self.target..].iter().filter(|s| **s == self.by).count();
+        let theirs = seats[self.target..].iter().filter(|s| **s == self.to).count();
+        format!(
+            "{name} asks to take back {mine} of their answers and {theirs} of yours, including all answers given since the request. Return to answer {}.{}",
+            self.target + 1,
+            if self.what == "tryit" { " Then try the AI's choice." } else { "" }
+        )
+    }
+
     /// the event that asks the other person
     fn event(&self) -> Value {
         json!({"kind": "proposal", "seat": self.to, "proposal": {"id": self.id, "text": self.text}})
@@ -83,6 +96,17 @@ impl Drop for Rewinding<'_> {
         let mut st = self.0.lock();
         if st.rewinding == Some(self.1) {
             st.rewinding = None;
+        }
+    }
+}
+
+struct Answering<'a>(&'a Hub, u64);
+impl Drop for Answering<'_> {
+    fn drop(&mut self) {
+        let mut st = self.0.lock();
+        if st.answering == Some(self.1) {
+            st.answering = None;
+            self.0.cond.notify_all();
         }
     }
 }
@@ -107,6 +131,8 @@ pub struct State {
     proposal: Option<Proposal>,
     /// the game whose approved Undo or Try it is being done
     rewinding: Option<u64>,
+    /// request being delivered outside the hub lock; the pump waits for its result
+    answering: Option<u64>,
     next_proposal: u64,
     next_id: u64,
     game_no: u64,
@@ -372,6 +398,7 @@ impl Hub {
             self.forget_autosave();
         }
         st.pending.clear();
+        st.answering = None;
         st.lobby = None;
         st.proposal = None;
         self.cond.notify_all();
@@ -388,7 +415,6 @@ impl Hub {
                 return Err(ENDED.into());
             }
             let sess = self.detach(&mut st, false);
-            st.game_no += 1;
             (sess, st.game_no)
         };
         if let Some(s) = sess {
@@ -443,6 +469,7 @@ impl Hub {
         if st.quits != since || st.game_no != epoch {
             return Err(ENDED.into());
         }
+        st.game_no += 1;
         st.lobby = Some(Lobby {
             opts: opts.clone(),
             code: code.clone(),
@@ -614,35 +641,17 @@ impl Hub {
                 if st.rewinding == Some(st.game_no) || busy {
                     return (Some(BUSY.into()), None);
                 }
-                let (what_text, also, target);
-                if what == "undo" {
-                    let nn = n.as_i64().unwrap_or(1);
+                let target = if what == "undo" {
                     let Some(to) = undo_target else {
                         return (Some("Nothing to undo yet.".into()), None);
                     };
-                    target = to;
-                    let theirs = seats.iter().skip(to).filter(|k| **k == other).count();
-                    what_text = if nn == 1 {
-                        "to take back their last action".to_string()
-                    } else {
-                        format!("to take back their last {nn} actions")
-                    };
-                    also = if theirs > 0 {
-                        format!(
-                            " That also takes back your last {theirs} answer{}.",
-                            if theirs != 1 { "s" } else { "" }
-                        )
-                    } else {
-                        String::new()
-                    };
+                    to
                 } else {
                     if !has_try {
                         return (Some("That decision has no AI choice to try.".into()), None);
                     }
-                    target = n.as_u64().unwrap_or(usize::MAX as u64) as usize;
-                    what_text = "to try the AI's choice at one of their decisions".to_string();
-                    also = " The game goes back to that decision for both of you.".to_string();
-                }
+                    n.as_u64().unwrap_or(usize::MAX as u64) as usize
+                };
                 if let Some(p) = &st.proposal {
                     if p.at.elapsed() < PROPOSAL_WAIT {
                         return (
@@ -656,18 +665,18 @@ impl Hub {
                 let name = info.name_of(seat);
                 let id = st.next_proposal;
                 st.next_proposal += 1;
-                let text = format!("{name} asks {what_text}.{also} Any answers given after this request also go back.");
-                let p = Proposal {
+                let mut p = Proposal {
                     id,
                     by: seat.into(),
                     to: other.clone(),
                     what,
                     n: n.clone(),
                     at: Instant::now(),
-                    text,
+                    text: String::new(),
                     target,
                     generation,
                 };
+                p.text = p.description(&name, &seats, generation);
                 self.push(&mut st, p.event());
                 st.proposal = Some(p);
                 return (None, Some(info.name_of(&other)));
@@ -751,6 +760,9 @@ impl Hub {
 
     fn process_event(&self, sess: &Arc<dyn SessionApi>, no: u64, ev: Value) -> bool {
         let mut st = self.lock();
+        while st.game_no == no && st.session.is_some() && st.answering.is_some() {
+            st = self.cond.wait(st).unwrap_or_else(|e| e.into_inner());
+        }
         if st.game_no != no || st.session.is_none() {
             return false;
         }
@@ -847,16 +859,28 @@ impl Hub {
         let Some(&(_, ask)) = p.filter(|(p, _)| p["id"] == *rid && !rid.is_null()) else {
             return Some(ANSWERED.into());
         };
+        if st.answering.is_some() {
+            return Some(ANSWERED.into());
+        }
         let seat_s = seat?.to_string();
-        st.pending.remove(&seat_s);
-        let who = st.info.as_ref().map_or_else(|| seat_s.clone(), |i| i.name_of(&seat_s));
-        self.push(&mut st, json!({"kind": "decided", "by": seat_s, "who": who}));
+        let request_id = rid.as_u64()?;
+        st.answering = Some(request_id);
+        let answering = Answering(self, request_id);
         drop(st);
         if !s.answer_ask(&seat_s, ask, value) {
             return Some(ANSWERED.into());
         }
+        let mut st = self.lock();
+        if st.session.as_ref().is_some_and(|current| Arc::ptr_eq(current, &s))
+            && st.pending.get(&seat_s).is_some_and(|(p, _)| p["id"] == *rid)
+        {
+            st.pending.remove(&seat_s);
+            let who = st.info.as_ref().map_or_else(|| seat_s.clone(), |i| i.name_of(&seat_s));
+            self.push(&mut st, json!({"kind": "decided", "by": seat_s, "who": who}));
+        }
+        drop(st);
+        drop(answering);
         self.refresh_proposal(&s);
-
         None
     }
 
@@ -867,20 +891,11 @@ impl Hub {
         if st.session.as_ref().is_none_or(|s| !Arc::ptr_eq(s, sess)) {
             return;
         }
+        let name = st.proposal.as_ref().map(|p| st.info.as_ref().map_or_else(|| p.by.clone(), |i| i.name_of(&p.by)));
         let Some(p) = st.proposal.as_mut() else {
             return;
         };
-        let text = if p.generation != generation || p.target >= seats.len() {
-            "That decision no longer exists; decline this request and ask again.".to_string()
-        } else {
-            let mine = seats[p.target..].iter().filter(|s| **s == p.by).count();
-            let theirs = seats[p.target..].iter().filter(|s| **s == p.to).count();
-            format!(
-                "Return to the requested decision (answer {}). This will take back {mine} of their answers and {theirs} of yours, including all answers given since the request.{}",
-                p.target + 1,
-                if p.what == "tryit" { " Then try the AI's choice." } else { "" }
-            )
-        };
+        let text = p.description(name.as_deref().unwrap_or(""), &seats, generation);
         if text != p.text {
             p.text = text;
             let ev = p.event();

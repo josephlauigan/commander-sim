@@ -82,6 +82,8 @@ struct Fake {
     panic_undo: AtomicBool,
     undo_error: AtomicBool,
     panic_answer: AtomicBool,
+    refuse_answer: AtomicBool,
+    next_on_answer: AtomicBool,
     started: AtomicBool,
     calls: AtomicUsize,
     marker: u64,
@@ -120,8 +122,16 @@ impl SessionApi for Fake {
             "request":{"kind":"mulligan","data":{},"choices":["Keep"]}}));
     }
     fn answer(&self, _: &str, _: Value) {
+        if self.next_on_answer.swap(false, SeqCst) {
+            self.push(json!({"kind":"request", "seat":"a", "ask":2,
+                "request":{"kind":"mulligan","data":{},"choices":["Keep"]}}));
+        }
         self.answer.pass();
         assert!(!self.panic_answer.swap(false, SeqCst), "injected answer panic");
+    }
+    fn answer_ask(&self, seat: &str, _: u64, value: Value) -> bool {
+        self.answer(seat, value);
+        !self.refuse_answer.swap(false, SeqCst)
     }
     fn undo(&self, _: i64, _: &str) -> Option<String> {
         self.undo.pass();
@@ -981,4 +991,179 @@ fn refused_old_join_cannot_restore_its_lobby_over_a_replacement_being_made() {
     assert!(!restored, "a refused old join restored its lobby while a replacement was being made");
     assert!(h.state(Some("a"), true)["lobby"].is_null());
     h.shutdown();
+}
+
+#[derive(Default)]
+struct RetryFactory {
+    allow: AtomicBool,
+}
+impl SessionFactory for RetryFactory {
+    fn new_session(&self, opts: &Value) -> Result<Arc<dyn SessionApi>, String> {
+        if opts["refuse"] == true && !self.allow.load(SeqCst) {
+            return Err("fixture refusal".into());
+        }
+        Ok(Arc::new(Fake::default()))
+    }
+    fn check_two(&self, opts: &Value, _: &str) -> Result<(), String> {
+        if opts["bad_lobby"] == true { Err("fixture lobby refusal".into()) } else { Ok(()) }
+    }
+    fn load_session(&self, data: &Value, _: bool) -> Result<Arc<dyn SessionApi>, String> {
+        self.new_session(data)
+    }
+    fn card_names(&self, _: &Info) -> Vec<String> {
+        vec![]
+    }
+}
+
+#[test]
+fn refused_new_game_can_be_corrected_with_the_same_page_number() {
+    let dir = Temp::new();
+    let h = Hub::new(
+        true,
+        false,
+        dir.0.join("saves"),
+        Images::new(dir.0.join("images")),
+        Arc::new(RetryFactory::default()),
+    );
+    let no = h.state(None, false)["game_no"].clone();
+    assert!(h.new_game(&json!({"game_no":no,"refuse":true,"images":false}), None, HashMap::new()).is_err());
+    let retry = h.new_game(&json!({"game_no":no,"images":false}), None, HashMap::new());
+    h.shutdown();
+    assert!(retry.is_ok(), "a refused new game locked out its page: {:?}", retry.err());
+}
+
+#[test]
+fn refused_lobby_join_and_load_keep_their_page_number() {
+    let dir = Temp::new();
+    let factory = Arc::new(RetryFactory::default());
+    let h = Hub::new(true, false, dir.0.join("saves"), Images::new(dir.0.join("images")), factory.clone());
+    let no = h.state(None, false)["game_no"].clone();
+    assert!(h.open_lobby(&json!({"game_no":no,"deck":"noctis","bad_lobby":true}), "host", None).is_err());
+    assert_eq!(h.state(None, false)["game_no"], no);
+    let code = h.open_lobby(&json!({"game_no":no,"deck":"noctis","refuse":true,"images":false}), "host", None).unwrap();
+    let no = h.state(None, false)["game_no"].as_u64().unwrap();
+    assert_eq!(h.join_from(Some(no), "guest", &json!(code), &json!("zirda")).as_deref(), Some("fixture refusal"));
+    assert_eq!(h.state(None, false)["game_no"], no);
+    factory.allow.store(true, SeqCst);
+    assert_eq!(h.join_from(Some(no), "guest", &json!(code), &json!("zirda")), None);
+    let no = h.state(None, false)["game_no"].as_u64().unwrap();
+    factory.allow.store(false, SeqCst);
+    std::fs::create_dir_all(&h.saves).unwrap();
+    std::fs::write(h.saves.join("retry.json"), r#"{"refuse":true}"#).unwrap();
+    assert!(h.load_from(Some(no), &json!("retry.json"), false, "host").is_err());
+    assert_eq!(h.state(None, false)["game_no"], no);
+    std::fs::write(h.saves.join("retry.json"), "{}").unwrap();
+    assert_eq!(h.load_from(Some(no), &json!("retry.json"), false, "host"), Ok(None));
+    assert!(h.open_lobby(&json!({"game_no":no,"deck":"noctis"}), "host", None).unwrap_err().contains("another game"));
+    assert!(h.join_from(Some(no), "guest", &json!(code), &json!("zirda")).unwrap().contains("another game"));
+    assert!(h.load_from(Some(no), &json!("retry.json"), false, "host").unwrap_err().contains("another game"));
+    h.shutdown();
+}
+
+#[test]
+fn unchanged_proposal_is_sent_once_with_the_askers_name() {
+    for what in ["undo", "tryit"] {
+        let r = Rig::new();
+        r.install(Arc::new(Fake { two: true, ..Default::default() }));
+        assert_eq!(r.h.request_rewind("a", what, &json!(if what == "undo" { 1 } else { 0 })).0, None);
+        let initial = r.h.events_after(0, Duration::ZERO).into_iter().find(|e| e["kind"] == "proposal").unwrap();
+        for _ in 0..3 {
+            assert_eq!(r.h.state(Some("b"), false)["proposal"], initial["proposal"]);
+        }
+        let proposals: Vec<_> =
+            r.h.events_after(0, Duration::ZERO).into_iter().filter(|e| e["kind"] == "proposal").collect();
+        assert_eq!(proposals.len(), 1, "unchanged proposal was sent again");
+        assert!(initial["proposal"]["text"].as_str().unwrap().starts_with("a asks"));
+    }
+}
+
+#[test]
+fn refused_answer_keeps_both_pages_waiting_and_can_be_retried() {
+    let r = Rig::new();
+    let s = Arc::new(Fake { two: true, ..Default::default() });
+    r.install(s.clone());
+    let pending = r.h.pending_of("a").unwrap();
+    let cursor = r.h.state(Some("a"), false)["last_event"].as_u64().unwrap();
+    s.refuse_answer.store(true, SeqCst);
+    assert_eq!(
+        r.h.answer(Some("a"), &pending["id"], json!(0)).as_deref(),
+        Some("That decision has already been answered.")
+    );
+    assert_eq!(r.h.state(Some("a"), false)["pending"], pending, "asker's prompt vanished");
+    for seat in ["a", "b"] {
+        let evs: Vec<_> =
+            r.h.events_after(cursor, Duration::ZERO).iter().filter_map(|e| sse::for_seat(e, seat)).collect();
+        assert!(!evs.iter().any(|e| e["kind"] == "decided"), "{seat} was told a refused answer was accepted");
+    }
+    assert_eq!(r.h.answer(Some("a"), &pending["id"], json!(0)), None);
+    assert!(r.h.pending_of("a").is_none());
+    assert_eq!(r.h.events_after(cursor, Duration::ZERO).iter().filter(|e| e["kind"] == "decided").count(), 1);
+}
+
+#[test]
+fn a_late_new_game_cannot_replace_the_game_that_won_the_race() {
+    let dir = Temp::new();
+    let f = Arc::new(RefusingJoinFactory { joining: Gate::default(), replacing: Gate::default() });
+    let h = Hub::new(true, false, dir.0.join("saves"), Images::new(dir.0.join("images")), f.clone());
+    let no = h.state(None, false)["game_no"].clone();
+    let (at, go) = f.replacing.arm();
+    let making = {
+        let h = h.clone();
+        let no = no.clone();
+        std::thread::spawn(move || h.new_game(&json!({"game_no":no,"seed":2,"images":false}), None, HashMap::new()))
+    };
+    at.recv_timeout(WAIT).unwrap();
+    let winning = h.new_game(
+        &json!({"game_no":no,"images":false}),
+        Some(Arc::new(Fake { marker: 3, ..Default::default() })),
+        HashMap::new(),
+    );
+    go.send(()).unwrap();
+    let late = making.join().unwrap();
+    assert!(winning.is_ok(), "a construction attempt invalidated the page before installing a game");
+    assert!(late.is_err());
+    assert_eq!(h.state(Some("a"), true)["game"]["seed"], 3);
+    assert!(h.new_game(&json!({"game_no":no,"images":false}), None, HashMap::new()).is_err());
+    h.shutdown();
+}
+
+#[test]
+fn accepted_answer_precedes_next_request_even_when_delivery_is_slow() {
+    let r = Rig::new();
+    let s = Arc::new(Fake { two: true, ..Default::default() });
+    r.install(s.clone());
+    let pending = r.h.pending_of("a").unwrap();
+    s.next_on_answer.store(true, SeqCst);
+    let (at, go) = s.answer.arm();
+    let h = r.h.clone();
+    let id = pending["id"].clone();
+    let answering = std::thread::spawn(move || h.answer(Some("a"), &id, json!(0)));
+    at.recv_timeout(WAIT).unwrap();
+    let before = r.h.state(Some("a"), false);
+    go.send(()).unwrap();
+    assert_eq!(answering.join().unwrap(), None);
+    assert_eq!(before["pending"], pending, "delivery was treated as accepted before it returned");
+    until("next request", || r.h.pending_of("a").is_some_and(|p| p["id"] != pending["id"]));
+    let events = r.h.events_after(pending["id"].as_u64().unwrap(), Duration::ZERO);
+    let decided = events.iter().position(|e| e["kind"] == "decided").unwrap();
+    let request = events.iter().position(|e| e["kind"] == "request").unwrap();
+    assert!(decided < request, "next prompt overtook accepted answer: {events:?}");
+}
+
+#[test]
+fn answer_result_for_replaced_game_does_not_clear_the_new_prompt() {
+    let r = Rig::new();
+    let old = Arc::new(Fake::default());
+    r.install(old.clone());
+    let id = r.h.pending_of("a").unwrap()["id"].clone();
+    let (at, go) = old.answer.arm();
+    let h = r.h.clone();
+    let answering = std::thread::spawn(move || h.answer(Some("a"), &id, json!(0)));
+    at.recv_timeout(WAIT).unwrap();
+    r.install(Arc::new(Fake { marker: 2, ..Default::default() }));
+    let pending = r.h.pending_of("a").unwrap();
+    go.send(()).unwrap();
+    answering.join().unwrap();
+    assert_eq!(r.h.pending_of("a"), Some(pending));
+    assert!(!r.h.events_after(0, Duration::ZERO).iter().any(|e| e["kind"] == "decided"));
 }

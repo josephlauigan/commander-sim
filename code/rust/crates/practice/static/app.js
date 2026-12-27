@@ -30,13 +30,16 @@ function loading(done, total) {
   box.querySelector('.bar').setAttribute('aria-valuenow', pct);
 }
 
-let gameNo = 0;
+let gameNo = 0, latestState = null;
 async function api(path, body) {
   if (body !== undefined) body = { ...body, game_no: gameNo };
   const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const data = await r.json();
-  if (path === '/api/state' && r.ok) gameNo = data.game_no;
-  return { ok: r.ok, data };
+  let data = await r.json();
+  if (path === '/api/state' && r.ok) {
+    if (latestState && data.game_no < gameNo) data = latestState;
+    gameNo = data.game_no; latestState = data;
+  }
+  return { ok: r.ok, status: r.status, data };
 }
 
 // ------------------------------------------------------------------ the table
@@ -66,7 +69,16 @@ async function answer(value, where) {
   const id = pending.id;
   pending = null; renderPrompt(null); markChoices(null);
   const r = await api('/api/answer', { id, answer: value });
-  if (!r.ok) logLine(r.data.error, 'invalid');
+  if (!r.ok) {
+    logLine(r.data.error, 'invalid');
+    if (r.status !== 409) {
+      const st = (await api('/api/state')).data;
+      // A newer stream event may have replaced this decision while the refused answer was on its way.
+      if (!pending && st.game_no === gameNo && st.last_event >= lastId && st.pending) {
+        onEvent({ ...st.pending, view: st.view });
+      }
+    }
+  }
 }
 
 const btn = (label, value, cls = '') => el('button', { class: cls, onclick: () => answer(value) }, label);
