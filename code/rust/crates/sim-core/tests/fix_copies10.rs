@@ -1068,3 +1068,26 @@ fn a_stolen_elk_under_song_of_the_dryads_is_an_elk_again_for_its_new_controller(
     assert!(g.is_creature(angel) && g.perm(angel).neutered && g.perm(angel).owner == P0);
     assert_eq!(pt(&g, angel), (3, 3));
 }
+
+#[test]
+fn a_loss_after_kyodais_grant_takes_indestructible_while_it_lasts() {
+    let mut g = game();
+    let angel = perm(&mut g, P0, "Serra Angel");
+    perm(&mut g, P0, "Kyodai, Soul of Kamigawa");
+    stack::settle_stack(&mut g).unwrap();
+    assert!(values::indestructible(&g, angel));
+    let kenrith = aura(&mut g, angel, "Kenrith's Transformation", "elk");
+    assert!(!values::indestructible(&g, angel));
+    destroy(&mut g, kenrith);
+    assert!(values::indestructible(&g, angel));
+}
+
+#[test]
+fn kyodais_grant_after_a_loss_stands() {
+    let mut g = game();
+    let angel = perm(&mut g, P0, "Serra Angel");
+    remade::apply(&mut g, angel, Kind::Oko, None);
+    perm(&mut g, P0, "Kyodai, Soul of Kamigawa");
+    stack::settle_stack(&mut g).unwrap();
+    assert!(values::indestructible(&g, angel));
+}
