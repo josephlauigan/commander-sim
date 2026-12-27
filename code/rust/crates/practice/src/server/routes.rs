@@ -201,7 +201,7 @@ fn get(site: &Site, req: &Request, tok: &Token) -> Result<Reply, Response> {
         return Err(err(403, "Only the host computer can do that."));
     }
     Err(match path {
-        "/api/state" => Response::json(200, &hub.state(seat(tok).as_deref(), req.local())),
+        "/api/state" => Response::json(200, &hub.state_for(tok.get(), req.local())),
         "/api/options" => match site.options() {
             Ok(Value::Object(mut o)) => {
                 o.insert("lan".into(), json!(hub.lan));

@@ -1131,13 +1131,23 @@ impl Hub {
     }
 
     pub fn state(&self, seat: Option<&str>, local: bool) -> Value {
+        self.state_of(Actor::Seat(seat), local)
+    }
+
+    /// `state` for a browser: its seat is that of the game rendered, though a new one may come in meanwhile
+    pub fn state_for(&self, token: &str, local: bool) -> Value {
+        self.state_of(Actor::Browser { game: None, token, local }, local)
+    }
+
+    fn state_of(&self, actor: Actor<'_>, local: bool) -> Value {
         let addresses = if local && self.lan { lan_addresses() } else { vec![] };
-        let (st, autopass) = loop {
-            let (sess, no) = {
+        let (st, seat, autopass) = loop {
+            let (sess, no, seat) = {
                 let st = self.lock();
-                (st.session.clone(), st.game_no)
+                // no game number to refuse, so this can't fail
+                (st.session.clone(), st.game_no, actor.seat(&st).unwrap_or_default())
             };
-            let autopass = match (&sess, seat) {
+            let autopass = match (&sess, &seat) {
                 (Some(s), Some(seat)) => s.autopass_of(seat),
                 _ => "respond".into(),
             };
@@ -1146,10 +1156,10 @@ impl Hub {
             }
             let st = self.lock();
             if st.game_no == no && st.session.is_some() == sess.is_some() {
-                break (st, autopass);
+                break (st, seat, autopass);
             }
         };
-        let sess = st.session.as_ref();
+        let (sess, seat) = (st.session.as_ref(), seat.as_deref());
         let game = match (sess, seat) {
             (Some(_), Some(seat)) => {
                 let i = st.info.as_ref().expect("installed session metadata");
