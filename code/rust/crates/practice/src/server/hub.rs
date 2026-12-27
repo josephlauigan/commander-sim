@@ -66,6 +66,8 @@ struct Proposal {
     text: String,
     target: usize,
     generation: u64,
+    /// what the text was last made from: the history's generation and how many answers it had
+    read: (u64, usize),
 }
 
 impl Proposal {
@@ -678,6 +680,7 @@ impl Hub {
                     text: String::new(),
                     target,
                     generation,
+                    read: (generation, seats.len()),
                 };
                 p.text = p.description(&name, &seats, generation);
                 self.push(&mut st, p.event());
@@ -898,6 +901,11 @@ impl Hub {
         let Some(p) = st.proposal.as_mut() else {
             return;
         };
+        // the session was read before the hub was locked: a refresher that read later may have been here first
+        if (generation, seats.len()) < p.read {
+            return;
+        }
+        p.read = (generation, seats.len());
         let text = p.description(name.as_deref().unwrap_or(""), &seats, generation);
         if text != p.text {
             p.text = text;
