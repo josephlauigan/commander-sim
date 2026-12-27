@@ -7,11 +7,11 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
 ## At a glance
 
 > - **Commander:** Zirda, the Dawnwaker ({1}{R/W}{R/W}, 3/3). Abilities you activate that aren't mana abilities cost {2} less (never below one mana); {1}, {T}: target creature can't block this turn.
-> - **Bracket:** 4, against Tiers 4 and 5. Four Game Changers: Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection.
+> - **Bracket:** 4, against Tiers 4 and 5. Five Game Changers: Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection, Mox Amber.
 > - **The plan:** Dragon Foundry. Cheat Dragons in (Sneak Attack, Quicksilver Amulet, Belbe's Portal, Purphoros, Triple Triad) and copy them with haste (The Fire Crystal, Helm of the Host, Kiki-Jiki, Fable's Reflection); Zirda's can't-block ability lets them connect.
 > - **Backup:** Pirate's Hoard (Ragavan, Breeches, Captain Lannery Storm, Professional Face-Breaker, Grenzo and the Treasure makers, paid off by Hellkite Tyrant and Draconic Visitor).
 > - **Tutor and Tyrant line:** Planar Bridge ({8}, {6} with Zirda: any permanent card onto the battlefield, every turn it untaps) and Mycosynth Lattice (every permanent is an artifact, so Hellkite Tyrant's hit takes all of a player's permanents and its 20-artifact win counts lands too).
-> - **Wins:** hasty Dragons in combat; Kiki-Jiki (or Fable's Reflection) with Zealous Conscripts; extra combats (Aggravated Assault, Seize the Day); Dragon burn (Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan).
+> - **Wins:** hasty Dragons in combat; Kiki-Jiki with Zealous Conscripts; extra combats (Aggravated Assault, Seize the Day); Dragon burn (Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan).
 > - ⚠️ **Weak to:**
 >   - wipes (Teferi's Protection and Lightning Greaves are the only protection);
 >   - artifact hate on the cheat pieces (Quicksilver Amulet, Belbe's Portal, Helm of the Host, The Fire Crystal);
@@ -42,7 +42,7 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
   - **With Hellkite Tyrant:** every permanent is an artifact, lands included, so the Tyrant's combat damage takes all of that player's permanents (not only their artifacts), and its upkeep win counts all of our permanents: twenty permanents, lands included, win the game.
   - **Mana:** any colour pays any cost, so the 18 Mountain and 4 Plains fix each other for Zirda, Enlightened Tutor and the white spells.
   - **What it turns off (Oracle text, not simulated):** our permanents are colourless, so Mox Amber (it adds a colour among our legendary creatures and planeswalkers) adds nothing and Purphoros can put in only an artifact creature card (Beast of Burden, Bygone Colossus, Scion of Draco): cards outside the battlefield are colourless, so no card in hand is a red creature card. Abrade and Vandalblast can target any permanent, since every permanent is an artifact; **never overload Vandalblast while Lattice is out** (it would destroy every permanent an opponent controls, lands included: mass land denial, which Bracket 4 does not allow).
-- **Combo finish.** Kiki-Jiki (or Fable's Reflection) with Zealous Conscripts; extra combats with Aggravated Assault and Seize the Day.
+- **Combo finish.** Kiki-Jiki with Zealous Conscripts (Fable's Reflection pays at least one mana for each copy, so it does not loop for free); extra combats with Aggravated Assault and Seize the Day.
 - **Dragon burn.** Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan, Dragonsoul.
 - **Mana and tutors.** Sol Ring, Arcane Signet, Mind Stone, Fellwar Stone, Talisman of Conviction, Thran Dynamo, Mox Amber; Gamble and Enlightened Tutor.
 - **Interaction and protection.** Swords to Plowshares, Path to Exile, Abrade, Chaos Warp, Lightning Bolt, Vandalblast, Deflecting Swat, Teferi's Protection, Lightning Greaves.
@@ -70,8 +70,8 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
 
 Bracket 4. Tell the table before the game:
 
-- **Four Game Changers** (Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection) and two tutors (Gamble, Enlightened Tutor).
-- **Kiki-Jiki (or Fable's Reflection) with Zealous Conscripts** is an infinite line: the copy of Conscripts takes control of Kiki-Jiki and untaps it, and Kiki-Jiki copies Conscripts again.
+- **Five Game Changers** (Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection, Mox Amber) and two tutors (Gamble, Enlightened Tutor).
+- **Kiki-Jiki with Zealous Conscripts** is an infinite line: the copy of Conscripts takes control of Kiki-Jiki and untaps it, and Kiki-Jiki copies Conscripts again.
 - **Planar Bridge** is a third tutor (permanent cards only, onto the battlefield, {6} with Zirda each turn it untaps); it is not a Game Changer.
 - **Mycosynth Lattice with Hellkite Tyrant** is a two-card win line (twenty permanents, lands included, at our upkeep, or the Tyrant's hit taking a player's whole board): say so at the table. Commander Spellbook lists two included combos with the Lattice: Lattice with Hellkite Tyrant (523-3263: gain control of all permanents an opponent controls on each of your turns; win at the next upkeep) and Lattice with Vandalblast (2552-3263). Never overload Vandalblast while Lattice is out.
 - **No extra turns, no mass land destruction.**

@@ -7,7 +7,7 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 ## At a glance
 
 > - **Commander:** Molecule Man ({6}, 5/5): nonland cards in our hand have miracle {0}, so the first card we draw each turn is cast for {0}, cast triggers included. Ulamog, the Infinite Gyre is in the 99.
-> - **Bracket:** 4. Five Game Changers (Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond, The One Ring); several infinite or near-infinite lines (see
+> - **Bracket:** 4. Seven Game Changers (Ancient Tomb, Field of the Dead, Grim Monolith, Mana Vault, Mox Diamond, Mox Opal, The One Ring); several infinite or near-infinite lines (see
 >   "Bracket and Rule 0"); targeted land destruction only.
 > - **The engine:** 41 noncreature artifacts (14 of them mana, and Ashnod's Altar) and 27 nonbasic lands plus 5 Wastes make {C} (Dark Depths makes none); five cost reducers make the
 >   {10}-{13} Eldrazi castable by turn 5-6 (an estimate, not simulated).
@@ -161,7 +161,7 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
   - **Hall of Echoes** ({5}: until end of turn it becomes a copy of a creature we control, and the legend rule does not apply to our permanents) is a utility land: it enters untapped and costs no life. Copying a titan or Molecule Man's board makes a land that can attack (rules memory, unchecked: a land we have controlled since the turn began has no summoning sickness).
   - **Urza's Factory** ({7}, {T}: a 2/2 colourless Assembly-Worker artifact creature token) is a mana sink: each token is a colourless creature entering (a Glaring Fleshraker ping) and sacrifice fodder for Ashnod's Altar and the other outlets.
   - **Ugin's Labyrinth** (imprint: when it enters, exile a colourless card with mana value 7 or more from our hand; it taps for {C}{C} while a card is exiled; {T}: return the exiled card to hand) holds one colourless card of mana value 7 or more (a titan, Darksteel Colossus) out of the hand until we want it back.
-  - **Field of the Dead** (enters tapped; whenever a land enters while we control seven or more lands with different names, a 2/2 black Zombie) is live in this deck: 27 nonbasic lands with different names plus the Wastes make 28 names. A black Zombie is a coloured permanent, so our own All Is Dust and Ugin, the Spirit Dragon's -X take them too. **Field of the Dead is a Game Changer under Wizards' 2026-12-14 Brackets update; the bracket and Game Changer line below is left as written for JD's bracket review.**
+  - **Field of the Dead** (enters tapped; whenever a land enters while we control seven or more lands with different names, a 2/2 black Zombie) is live in this deck: 27 nonbasic lands with different names plus the Wastes make 28 names. A black Zombie is a coloured permanent, so our own All Is Dust and Ugin, the Spirit Dragon's -X take them too. **Field of the Dead is a Game Changer under Wizards' 2026-12-14 Brackets update.**
   - **Dark Depths and Thespian's Stage** are a two-card combo: {2}, {T}: Stage becomes a copy of Dark Depths (no ice counters), so it is sacrificed for Marit Lage, a legendary 20/20 black flying indestructible Avatar token; the legend rule puts the real Dark Depths into the graveyard. Dark Depths alone needs {3} thirty times, and makes no mana. Marit Lage is coloured, so All Is Dust takes it too.
 
 ---
@@ -178,7 +178,7 @@ Bracket 4. Tell the table before the game:
 - **Free titans:** Molecule Man casts the first card we draw each turn for {0}: from about turn 5 a titan with its cast trigger each turn, and a second on an opponent's turn with an instant-speed draw. Say so before the game.
 - **How it wins:** annihilator and big Eldrazi first; the infinite mana is a bonus that casts the hand, and the lines above are a second way to win, so say so before the game.
 - **Land destruction:** Strip Mine and Wasteland only, one land each; no mass land destruction.
-- **Five Game Changers** (Ancient Tomb, Grim Monolith, Mana Vault, Mox Diamond, The One Ring), tutors: Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal (repeatable) and Inventors' Fair (artifacts only).
+- **Seven Game Changers** (Ancient Tomb, Field of the Dead, Grim Monolith, Mana Vault, Mox Diamond, Mox Opal, The One Ring), tutors: Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal (repeatable) and Inventors' Fair (artifacts only).
 - **Marit Lage line:** Dark Depths with Thespian's Stage is a two-card combo (Stage copies Dark Depths for {2}, {T}: Marit Lage, a 20/20 flying indestructible token). It needs no other card; the Spellbook list above does not name it. Say so before the game.
 
 ---

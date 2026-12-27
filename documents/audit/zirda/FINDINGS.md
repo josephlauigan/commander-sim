@@ -9,7 +9,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 ## Plan (what the deck is meant to do)
 - **Engine:** Zirda makes non-mana activated abilities cost {2} less (never below one mana), so the cheat and copy pieces are cheap: Sneak Attack, Quicksilver Amulet, Belbe's Portal and Purphoros put Dragons into play (Triple Triad too); The Fire Crystal, Helm of the Host, Kiki-Jiki and Fable's Reflection copy them with haste. Zirda's {1}, {T} stops a blocker.
 - **Backup:** Pirate's Hoard (Ragavan, Breeches, Captain Lannery Storm, Professional Face-Breaker, Grenzo and the Treasure makers), paid off by Hellkite Tyrant and Draconic Visitor.
-- **Wins:** hasty Dragons in combat; Kiki-Jiki (or Fable's Reflection) with Zealous Conscripts; extra combats (Aggravated Assault, Seize the Day); Dragon burn (Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan).
+- **Wins:** hasty Dragons in combat; Kiki-Jiki with Zealous Conscripts; extra combats (Aggravated Assault, Seize the Day); Dragon burn (Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan).
 - **Rule 0:** the guide's "Bracket and Rule 0" names the combo and the four Game Changers (Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection).
 
 ## Strengths and weaknesses
