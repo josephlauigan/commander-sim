@@ -168,8 +168,12 @@ pub fn revert_animated(g: &mut Game) -> Res {
     }
     for (p, m, l) in g.animated.clone() {
         if g.perm(m).on_bf {
-            // Druid Class's level 3 made it a creature for good: it stays (the entry is how it goes back to its land)
-            if !g.perm(m).data.truthy(DataKey::DruidClass) {
+            // Druid Class's level 3 made it a creature for good: it stays (the entry is how it goes back to its land).
+            // So does one an effect made a creature of a type (Oko's Elk, a Mutation's Insect) while that effect lasts:
+            // going back to its land would give it its abilities back
+            if !g.perm(m).data.truthy(DataKey::DruidClass)
+                && crate::engine::remade::now(g.perm(m)).is_none_or(|n| n.subtype.is_none())
+            {
                 super::land_auras::end_animation(g, m);
             }
         } else {

@@ -1002,3 +1002,16 @@ fn a_cast_trigger_resolves_though_its_source_lost_its_abilities() {
         }
     }
 }
+
+/// Oko's Elk made of an animated land is still an Elk creature without abilities once the animation is over
+#[test]
+fn an_animated_land_made_an_elk_stays_one_as_the_animation_ends() {
+    let mut g = game();
+    let l = lands(&mut g, P0, "Mutavault", 1, false)[0];
+    let m = sim_core::impls::lands::animate(&mut g, P0, l, 2, 2, &[], false);
+    oko(&mut g, m);
+    sim_core::impls::lands::revert_animated(&mut g).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(m).on_bf && g.perm(m).neutered && g.is_creature(m));
+    assert_eq!((values::epow(&g, m), values::etgh(&g, m)), (3, 3));
+}
