@@ -538,3 +538,209 @@ fn a_person_convokes_chord_of_calling() {
     assert!(g.player(P).gy.contains(&c), "{asked:?}");
     assert!(creatures.iter().all(|&m| g.perm(m).tapped), "{asked:?}");
 }
+
+/// a line that hangs on chance is priced, not tried: each of its spells at its place. Under Damping Sphere the Diamond,
+/// cast after Breach, costs {1}
+#[test]
+fn a_priced_line_pays_each_spell_at_its_place() {
+    const BREACH: &str = "Underworld Breach + Lion's Eye Diamond + Brain Freeze (at the table)";
+    for (sphere, islands, ready) in [(false, 1, true), (true, 1, false), (true, 2, true)] {
+        let mut g = board(KRAUM);
+        lands(&mut g, P, "Volcanic Island", 1, false);
+        lands(&mut g, P, "Island", islands, false);
+        hand(&mut g, P, &["Underworld Breach", "Lion's Eye Diamond", "Brain Freeze"]);
+        for _ in 0..6 {
+            let c = card(&g, "Island");
+            g.player_mut(P).gy.push(c);
+        }
+        if sphere {
+            ready_perm(&mut g, Q, "Damping Sphere");
+        }
+        assert_eq!(is_ready(&g, BREACH), ready, "sphere {sphere}, {islands} Islands");
+    }
+}
+
+/// Atzal, Cave of Eternity: {3}{B}{G}, {T}, from the other sources
+#[test]
+fn atzal_is_offered_at_its_printed_price() {
+    for (swamps, offered) in [(4, false), (5, true)] {
+        let mut g = board("captain_sisay");
+        let c = card(&g, "Journey to Eternity // Atzal, Cave of Eternity");
+        let l = g.add_land(P, c, false);
+        g.perm_mut(l).data.set(sim_core::state::DataKey::LandFace, sim_core::state::Val::Bool(true));
+        lands(&mut g, P, "Bayou", swamps, false);
+        let t = card(&g, "Sun Titan");
+        g.player_mut(P).gy.push(t);
+        let o = sim_core::ai::brain::main_options(&mut g, P, false).unwrap();
+        let o = o.into_iter().find(|o| o.label.starts_with("Atzal"));
+        assert_eq!(o.is_some(), offered, "{swamps} Bayous");
+        if let Some(o) = o {
+            assert!(sim_core::ai::act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap());
+            assert!(!g.player(P).gy.contains(&t));
+        }
+    }
+}
+
+/// Deadly Dispute cannot be paid for by what it sacrifices: a Treasure spent for its mana is no longer there
+#[test]
+fn deadly_dispute_is_not_paid_for_with_what_it_sacrifices() {
+    for (swamps, treasures, casts) in [(1, 1, false), (2, 1, true), (1, 2, true), (2, 0, false)] {
+        let mut g = board("teysa-orzhov-aristocrats");
+        lands(&mut g, P, "Swamp", swamps, false);
+        g.player_mut(P).treasures = treasures;
+        let c = hand(&mut g, P, &["Deadly Dispute"])[0];
+        let o = sim_core::ai::brain::main_options(&mut g, P, false).unwrap();
+        let o = o.into_iter().find(|o| o.label.contains("Deadly Dispute"));
+        assert_eq!(o.is_some(), casts, "{swamps}+{treasures}");
+        if let Some(o) = o {
+            assert!(sim_core::ai::act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap(), "{swamps}+{treasures}");
+            assert!(!g.player(P).hand.contains(&c));
+            // one Treasure from the Dispute; of those held, one is sacrificed and the mana the Swamps lack is spent
+            assert_eq!(g.player(P).treasures, treasures + swamps as u32 - 2, "{swamps}+{treasures}");
+        }
+    }
+}
+
+/// the permission for a taken card ends when it goes back, unless an exiled card of its name still says "mana of any
+/// type"
+#[test]
+fn a_taken_cards_permission_ends() {
+    for long in [false, true] {
+        let mut g = board(KRAUM);
+        let c = card(&g, "Lightning Bolt");
+        let pl = g.player_mut(P);
+        pl.agent_ids.push(c);
+        pl.any_type_ids.push(c);
+        pl.impulse.push(c);
+        pl.hand.push(c);
+        pl.stolen.insert(c, Q);
+        if long {
+            pl.impulse_long.push((c, 1000));
+        }
+        sim_core::engine::turn::end_step(&mut g, P).unwrap();
+        let pl = g.player(P);
+        assert!(!pl.agent_ids.contains(&c) && !pl.hand.contains(&c), "long {long}");
+        assert_eq!(pl.any_type_ids.contains(&c), long, "long {long}");
+        assert!(g.player(Q).exile.contains(&c), "long {long}");
+    }
+}
+
+/// Lash of the Balrog: a creature or {4}, by the AI and by a person
+#[test]
+fn lash_of_the_balrog_takes_a_creature_or_four_mana() {
+    for human in [false, true] {
+        for (swamps, creature, casts) in [(4, false, false), (5, false, true), (1, true, true)] {
+            let at = format!("human {human}, {swamps} Swamps, creature {creature}");
+            let mut g = board("mikaeus");
+            lands(&mut g, P, "Swamp", swamps, false);
+            let fodder = creature.then(|| ready_perm(&mut g, P, "Memnite"));
+            let t = ready_perm(&mut g, Q, "Grave Titan");
+            let c = hand(&mut g, P, &["Lash of the Balrog"])[0];
+            let done = if human {
+                // (aimed at the Titan, not at the person's own creature)
+                person(&mut g, |r| r.choices.iter().position(|x| x.starts_with("Grave Titan")).map(Answer::Pick));
+                g.player_mut(P).pool.add('B', swamps as u32);
+                human::cast(&mut g, P, c, "hand").unwrap().is_none()
+            } else {
+                sim_core::ai::brain::cast_removal(&mut g, P, c, &[t], 0, None).unwrap()
+            };
+            let spent = g.player(P).hand.iter().all(|&x| x != c);
+            assert_eq!(done && spent, casts, "{at}");
+            assert_eq!(g.perm(t).on_bf, !casts, "{at}");
+            assert_eq!(fodder.is_some_and(|m| !g.perm(m).on_bf), casts && creature, "{at}");
+        }
+    }
+}
+
+/// a face-down creature is colourless: it convokes for {1} only (CR 708.2a)
+#[test]
+fn a_face_down_creature_convokes_as_colourless() {
+    let mut g = board("captain_sisay");
+    let c = card(&g, "Greenbelt Radical");
+    let m = sim_core::impls::galadriel::enter_face_down(&mut g, P, c).unwrap();
+    g.perm_mut(m).sick = false;
+    assert!(sim_core::engine::values::colors_of(&g, m).is_empty());
+    assert!(mana::can_pay(&g, P, 1, "", true));
+    assert!(!mana::can_pay(&g, P, 0, "G", true));
+    sim_core::impls::galadriel::turn_face_up(&mut g, P, m);
+    assert!(mana::can_pay(&g, P, 0, "G", true));
+}
+
+/// Corpse Dance cast with flashback and its buyback paid is exiled, not returned: flashback says where it goes (CR
+/// 702.34a)
+#[test]
+fn a_flashback_with_buyback_is_exiled() {
+    for flashback in [true, false] {
+        let mut g = board("arzakon");
+        lands(&mut g, P, "Swamp", 5, false);
+        let t = card(&g, "Grave Titan");
+        g.player_mut(P).gy.push(t);
+        let c = card(&g, "Corpse Dance");
+        if flashback {
+            g.player_mut(P).gy.push(c);
+            g.player_mut(P).fb_grant = Some((g.turn_stamp(), vec![c]));
+        } else {
+            g.player_mut(P).hand.push(c);
+        }
+        let h = person(&mut g, |r| r.prompt.contains("buyback").then_some(Answer::Pick(1)));
+        g.player_mut(P).pool.add('B', 5);
+        let said = human::cast(&mut g, P, c, if flashback { "gy" } else { "hand" }).unwrap();
+        assert_eq!(said, None, "{:?}", h.asked());
+        assert_eq!(g.player(P).pool.total(), 0, "{flashback}: {:?}", h.asked());
+        let pl = g.player(P);
+        let at = (pl.exile.contains(&c), pl.hand.contains(&c), pl.gy.contains(&c));
+        assert_eq!(at, (flashback, !flashback, false), "flashback {flashback}");
+    }
+}
+
+/// Arzakon's two lines beside p's own cost reducers, on boards of 3-5 Swamps and 2-7 Plains: a line that starts wins at
+/// the next upkeep
+#[test]
+fn arzakons_lines_beside_own_reducers_are_paid_to_their_end() {
+    const BESIDE: [&[&str]; 3] = [&["Jet Medallion"], &["Pearl Medallion"], &["Jet Medallion", "Pearl Medallion"]];
+    let mut bad = vec![];
+    for doomsday in [true, false] {
+        for beside in BESIDE {
+            let mut started = 0;
+            for (swamps, plains) in (3..=5).flat_map(|s| (2..=7).map(move |w| (s, w))) {
+                let mut g = table(&["arzakon", "krenko-mono-red-goblins"]);
+                g.active = Some(P);
+                g.step = Step::Main1;
+                for q in [P, Q] {
+                    g.player_mut(q).hand.clear();
+                }
+                for n in ["Near-Death Experience", "Necropotence"].iter().chain(beside) {
+                    ready_perm(&mut g, P, n);
+                }
+                lands(&mut g, P, "Swamp", swamps, false);
+                lands(&mut g, P, "Plains", plains, false);
+                let tp = card(&g, "Teferi's Protection");
+                if doomsday {
+                    if !g.player(P).library.contains(&tp) {
+                        g.player_mut(P).library.insert(0, tp);
+                    }
+                    hand(&mut g, P, &["Doomsday"]);
+                    let o = sim_core::ai::brain::main_options(&mut g, P, false).unwrap();
+                    let Some(o) = o.into_iter().find(|o| o.label.starts_with("Doomsday (")) else { continue };
+                    sim_core::ai::act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap();
+                } else {
+                    g.player_mut(P).library.retain(|&c| c != tp);
+                    hand(&mut g, P, &["Teferi's Protection"]);
+                }
+                sim_core::engine::turn::end_step(&mut g, P).unwrap();
+                let paid = g.player(P).life == 1;
+                if paid {
+                    sim_core::engine::turn::step_start(&mut g, P).unwrap();
+                    started += 1;
+                }
+                if doomsday && !(paid && g.winner == Some(P)) {
+                    bad.push(format!("Doomsday beside {beside:?} on {swamps}+{plains}: cast and not finished"));
+                }
+            }
+            if started == 0 {
+                bad.push(format!("{doomsday} beside {beside:?}: never started"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}

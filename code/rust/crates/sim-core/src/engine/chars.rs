@@ -224,6 +224,9 @@ pub fn colors(g: &Game, m: PermId) -> Colors {
     if !g.hooks.is_empty() && !is_land_perm(g, m) && leyline(g, x.owner) {
         return Colors::from_letters("WUBRG");
     }
+    if x.data.truthy(DataKey::Facedown) {
+        return Colors::NONE; // face down it is a colourless creature, whatever the card (CR 708.2a)
+    }
     if let Some(c) = x.exc.colors {
         return c;
     }
