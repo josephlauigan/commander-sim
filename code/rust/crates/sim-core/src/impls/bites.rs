@@ -22,7 +22,7 @@ use crate::engine::removal::legal_targets;
 use crate::engine::repl;
 use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::values::{epow, etgh, once_per_turn, pval};
-use crate::engine::zones::{Zone, draw, leave, max_by, to_zone_card};
+use crate::engine::zones::{draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -192,17 +192,13 @@ fn deal(g: &mut Game, p: PlayerId, src: PermId, t: PermId, amount: i32, spell: O
         return Ok(());
     }
     if is_walker(g, t) {
-        let l = g.perm(t).loyalty.unwrap_or(0) - amount;
-        g.perm_mut(t).loyalty = Some(l);
-        crate::glog!(g, "    {} deals {} to {} (loyalty {})", g.perm(src).name, amount, g.perm(t).name, l);
-        if l <= 0 {
-            let o = owner(g, t);
-            leave(g, t)?;
-            to_zone_card(g, t, Zone::Gy);
-            let nm = g.perm(t).name;
-            *g.player_mut(o).lost_names.entry(nm).or_insert(0) += 1;
+        let ll = crate::engine::life::has_lifelink(g, src);
+        let dealt = crate::engine::damage::planeswalker(g, p, Some(src), t, amount, spell)?;
+        if dealt > 0 {
+            let l = g.perm(t).loyalty.unwrap_or(0);
+            crate::glog!(g, "    {} deals {} to {} (loyalty {})", g.perm(src).name, dealt, g.perm(t).name, l);
         }
-        return Ok(());
+        return crate::engine::life::lifelink(g, src, ll, dealt);
     }
     g.mark_damaged(t);
     let ll = crate::engine::life::has_lifelink(g, src);
@@ -236,32 +232,38 @@ fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         }
     }
     let Some(s) = src.filter(|&s| live(g, s) && owner(g, s) == p) else { return Ok("gy") };
-    // the spell's effect on the creature
-    match name.as_str() {
-        "Diplomatic Relations" => {
-            pump(g, s, 1, 0);
-            eot_kw(g, s, "vigilance");
+    // one damage event, the spell's: ward is settled once, before anything happens (a countered spell pumps nothing
+    // and neither creature deals damage)
+    crate::engine::removal::at_once(g, |g| {
+        if let Some(t) = tgt.filter(|&t| live(g, t) && owner(g, t) != p)
+            && !crate::engine::damage::ward(g, p, t)?
+        {
+            return Ok(());
         }
-        "Burrog Barrage" if is_casts(g, p) >= 2 => pump(g, s, 1, 0),
-        "Knockout Maneuver" => plus_counter(g, s, 1),
-        "Chelonian Tackle" => pump(g, s, 0, 10),
-        _ => {}
-    }
-    let Some(t) = tgt.filter(|&t| live(g, t)) else { return Ok("gy") };
-    let amount = bite_power(g, s, 0, walker_src);
-    if fight {
-        // both deal their damage at once (CR 701.14): the two die together
+        // the spell's effect on the creature
+        match name.as_str() {
+            "Diplomatic Relations" => {
+                pump(g, s, 1, 0);
+                eot_kw(g, s, "vigilance");
+            }
+            "Burrog Barrage" if is_casts(g, p) >= 2 => pump(g, s, 1, 0),
+            "Knockout Maneuver" => plus_counter(g, s, 1),
+            "Chelonian Tackle" => pump(g, s, 0, 10),
+            _ => {}
+        }
+        let Some(t) = tgt.filter(|&t| live(g, t)) else { return Ok(()) };
+        let amount = bite_power(g, s, 0, walker_src);
+        if !fight {
+            return deal(g, p, s, t, amount, Some(c));
+        }
+        // both deal their damage at once (CR 701.14): their power and keywords are read before either has died
         let back = epow(g, t).max(0);
         let q = owner(g, t);
-        crate::engine::removal::at_once(g, |g| {
-            let ll = crate::engine::life::has_lifelink(g, t);
-            let dealt = crate::engine::life::damage_creatures(g, q, Some(t), &[(s, back)])?;
-            deal(g, p, s, t, amount, Some(c))?;
-            crate::engine::life::lifelink(g, t, ll, dealt)
-        })?;
-    } else {
+        let ll = crate::engine::life::has_lifelink(g, t);
+        let dealt = crate::engine::life::damage_creatures(g, q, Some(t), &[(s, back)])?;
         deal(g, p, s, t, amount, Some(c))?;
-    }
+        crate::engine::life::lifelink(g, t, ll, dealt)
+    })?;
     Ok("gy")
 }
 

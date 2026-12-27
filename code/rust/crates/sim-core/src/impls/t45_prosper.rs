@@ -92,7 +92,10 @@ use super::line_check::bf as on_bf;
 /// the opponent a "target opponent" damage or life loss of n goes to: one it puts out, else the most threatening
 fn pick_opp(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
     let qs = crate::engine::choice::target_opps(g, p);
-    if let Some(&q) = qs.iter().filter(|&&q| crate::engine::life::would_die(g, q, n)).min_by_key(|&&q| g.player(q).life)
+    if let Some(&q) = qs
+        .iter()
+        .filter(|&&q| crate::engine::life::damage_kills(g, Some(p), None, q, n))
+        .min_by_key(|&&q| g.player(q).life)
     {
         return Some(q);
     }
@@ -179,7 +182,7 @@ fn fireball_value(g: &Game, p: PlayerId, n: i32) -> f64 {
     let mut v = 0.0;
     for q in opps(g, p) {
         v += 0.25 * n.min(g.player(q).life) as f64;
-        if crate::engine::life::would_die(g, q, n) {
+        if crate::engine::life::damage_kills(g, Some(p), None, q, n) {
             v += 20.0;
         }
         for &m in &g.player(q).perms {
@@ -224,10 +227,13 @@ fn fireball_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sy
         .filter(|&m| live(g, m) && g.is_creature(m) && !crate::engine::values::protected_from(g, m, cols))
         .map(|m| (m, n))
         .collect();
-    crate::engine::life::damage_creatures(g, p, None, &hits)?;
-    for q in opps(g, p) {
-        lose_life(g, q, n, Some(p), "burn", None)?;
-    }
+    crate::engine::removal::at_once(g, |g| {
+        crate::engine::life::damage_creatures(g, p, None, &hits)?;
+        for q in opps(g, p) {
+            lose_life(g, q, n, Some(p), "burn", None)?;
+        }
+        Ok(())
+    })?;
     Ok("gy")
 }
 

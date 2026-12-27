@@ -1765,8 +1765,9 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
     if atk.is_empty() {
         return atk;
     }
-    let total: i32 = atk.iter().map(|&m| epow(g, m)).ssum();
-    if crate::engine::life::would_die(g, d, total) {
+    let total: i32 =
+        atk.iter().map(|&m| crate::engine::damage::amount(g, Some(p), Some(m), d, epow(g, m).max(0))).ssum();
+    if crate::engine::life::amount_kills(g, Some(p), d, total) {
         return atk; // lethal-ish: everyone goes
     }
     if combat_reserve(g, p).is_some() {

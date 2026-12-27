@@ -1,7 +1,7 @@
 //! Python's `cards/impl/t1.py`: the Tier 1 pool decks (Isshin, Lathril, Light-Paws, Tatyova, Teysa).
 
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{bolt_something, cast_card, on_cast};
+use crate::engine::cast::{bolt_something_from, cast_card, on_cast};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
@@ -458,7 +458,7 @@ fn merriment(g: &mut Game, src: Src, p: PlayerId) -> Res {
         make_tokens(g, p, Tokens { tgh: Some(1), sick: false, lifelink: true, color: rw, ..Tokens::new(1, 2) })?;
     } else {
         make_tokens(g, p, Tokens { tgh: Some(2), sick: false, color: rw, ..Tokens::new(1, 1) })?;
-        bolt_something(g, p, 1)?;
+        bolt_something_from(g, p, 1, Some(src))?;
     }
     Ok(())
 }

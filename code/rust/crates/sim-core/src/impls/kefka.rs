@@ -27,7 +27,7 @@ use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{etgh, protected_from, pval, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, bounce, die, discard_cards, draw, enter, exile_perm, make_tokens, max_by, min_by,
+    Enter, Tokens, bounce, discard_cards, draw, enter, exile_perm, make_tokens, max_by, min_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Sacrificed, Src};
@@ -325,7 +325,7 @@ fn decorum(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 fn decorum_target(g: &Game, p: PlayerId) -> PlayerId {
     if flipped(g, p) {
         let opps = crate::engine::choice::target_opps(g, p);
-        if let Some(q) = min_by(&opps, |q| g.player(q).life as f64) {
+        if let Some(q) = crate::engine::life::lowest_face(g, &opps) {
             return q;
         }
     }
@@ -718,7 +718,7 @@ fn disintegrate_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
     let mut out = vec![];
     for q in crate::engine::values::target_opponents(g, p, g.db.get(c).colors) {
         let life = g.player(q).life;
-        if life as u32 <= maxx && crate::engine::life::would_die(g, q, life) {
+        if life as u32 <= maxx && crate::engine::life::damage_kills(g, Some(p), None, q, life) {
             out.push(Opt {
                 utility: 9.0,
                 label: format!("Disintegrate the face of {}", g.player(q).name),
@@ -796,11 +796,7 @@ fn splatter(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             if g.is_creature(m) {
                 hits.push((m, 4));
             } else if g.perm(m).cd.is_some_and(|cd| g.db.get(cd).types.has(Types::PLANESWALKER)) {
-                let l = g.perm(m).loyalty.unwrap_or(0) - 4;
-                g.perm_mut(m).loyalty = Some(l.max(0));
-                if l <= 0 {
-                    die(g, m, "sba")?;
-                }
+                crate::engine::damage::planeswalker(g, p, None, m, 4, None)?;
             }
         }
         crate::engine::life::damage_creatures(g, p, None, &hits)?;

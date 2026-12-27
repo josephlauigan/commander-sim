@@ -430,7 +430,7 @@ pub fn pest_value(g: &Game, p: PlayerId, n: i32) -> (f64, bool) {
     for q in g.opps(p) {
         if g.player(q).alive {
             v += 0.5 * n as f64;
-            if crate::engine::life::would_die(g, q, n) {
+            if crate::engine::life::damage_kills(g, Some(p), None, q, n) {
                 lethal = true;
             }
         }
@@ -482,16 +482,19 @@ fn pest_go(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res<bool> {
         }
         done += 1;
         crate::glog!(g, "  {} activates Pestilence ({} damage so far)", g.player(p).name, i);
-        for q in g.players.iter().filter(|q| q.alive).map(|q| q.id).collect::<Vec<_>>() {
-            lose_life(g, q, 1, Some(p), "burn", None)?;
-        }
         let black = crate::cards::Colors::from_letters("B");
         let hits: Vec<(PermId, i32)> = all_creatures(g)
             .into_iter()
             .filter(|x| !crate::engine::values::protected_from(g, x.1, black))
             .map(|x| (x.1, 1))
             .collect();
-        crate::engine::life::damage_creatures(g, p, live(g, src).then_some(src), &hits)?;
+        let from = live(g, src).then_some(src);
+        crate::engine::removal::at_once(g, |g| {
+            for q in g.players.iter().filter(|q| q.alive).map(|q| q.id).collect::<Vec<_>>() {
+                lose_life(g, q, 1, Some(p), "burn", None)?;
+            }
+            crate::engine::life::damage_creatures(g, p, from, &hits).map(|_| ())
+        })?;
         if g.over {
             break;
         }

@@ -570,7 +570,7 @@ fn boros_charm(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res
     }
     let lethal = crate::engine::choice::target_opps(g, p)
         .into_iter()
-        .find(|&q| crate::engine::life::would_die(g, q, 4) && !shielded(g, q));
+        .find(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, 4) && !shielded(g, q));
     let Some(q) = lethal else { return Ok(vec![]) };
     Ok(vec![Opt {
         utility: 9.0,
@@ -678,16 +678,19 @@ pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
 /// rules.emblem_cast: Chandra's emblem (5 damage per spell), Venser's (exile a permanent per spell)
 pub fn emblem_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if g.player(p).emblems.contains(&"chandra") {
-        let t = best_opp_creature(g, p, |g, m| etgh(g, m) <= 5);
-        let lethal =
-            crate::engine::choice::target_opps(g, p).into_iter().find(|&q| crate::engine::life::would_die(g, q, 5));
+        let t = best_opp_creature(g, p, |g, m| {
+            etgh(g, m) <= crate::engine::damage::amount(g, Some(p), None, g.perm(m).owner, 5)
+        });
+        let lethal = crate::engine::choice::target_opps(g, p)
+            .into_iter()
+            .find(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, 5));
         if let Some(q) = lethal {
             lose_life(g, q, 5, Some(p), "burn", Some(true))?;
         } else if let Some(t) = t.filter(|&t| pval(g, t) >= 4.0) {
             apply_removal(g, Some(p), t, "dmg5", None)?;
         } else {
             let opps = crate::engine::choice::target_opps(g, p);
-            if let Some(q) = first_min(&opps, |q| g.player(q).life) {
+            if let Some(q) = crate::engine::life::lowest_face(g, &opps) {
                 lose_life(g, q, 5, Some(p), "burn", Some(true))?;
             }
         }
@@ -1767,7 +1770,7 @@ fn quandary(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
         {
             return crate::human::choices::discard(g, caster, 1, "Painful Quandary: discard a card");
         }
-        return lose_life(g, caster, 5, Some(o), "triggers", None);
+        return lose_life(g, caster, 5, Some(o), "triggers", Some(false));
     }
     let junk: Vec<CardId> =
         g.player(caster).hand.iter().copied().filter(|&x| card_worth(g, caster, x, false) < 30.0).collect();
@@ -1778,7 +1781,7 @@ fn quandary(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
     } else if !g.player(caster).hand.is_empty() && life <= 10 {
         discard_worst(g, caster, 1)
     } else {
-        lose_life(g, caster, 5, Some(o), "triggers", None)
+        lose_life(g, caster, 5, Some(o), "triggers", Some(false)) // life loss
     }
 }
 

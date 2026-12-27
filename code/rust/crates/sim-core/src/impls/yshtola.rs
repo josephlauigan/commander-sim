@@ -280,11 +280,11 @@ fn x_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 pub fn drain_kills(g: &Game, p: PlayerId, per_opp: i32, gained: i32) -> usize {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let mut dead: Vec<PlayerId> =
-        opps.iter().copied().filter(|&q| g.player(q).life <= per_opp && !g.player(q).life_locked).collect();
+        opps.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, per_opp)).collect();
     if bond_on(g, p) {
         let left: Vec<PlayerId> =
             opps.iter().copied().filter(|q| !dead.contains(q) && !g.player(*q).life_locked).collect();
-        if left.iter().any(|&q| g.player(q).life <= per_opp + gained) {
+        if left.iter().any(|&q| crate::engine::life::would_die(g, q, per_opp + gained)) {
             dead.push(min_by(&left, |q| g.player(q).life as f64).unwrap());
         }
     }
@@ -555,6 +555,59 @@ pub fn syphon(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         check_state(g)
     })
     .map(|_| ())
+}
+
+// ======================================================== Praetor's Grasp
+/// "Search target opponent's library for a card and exile it face down. Then that player shuffles. You may play that
+/// card for as long as it remains exiled." The card waits in the hand (`stolen`, an `impulse_long` mark that never
+/// runs out): it is cast or played with ordinary mana, and stays its owner's
+fn praetors_grasp(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let colors = g.db.get(c).colors;
+    let opps = crate::engine::values::target_opponents(g, p, colors);
+    if opps.is_empty() {
+        return Ok("gy");
+    }
+    let person = human_of(g, p).is_some();
+    let q = match ctx.face.filter(|q| opps.contains(q)) {
+        Some(q) => q,
+        None if person => cards::pick_player(g, p, "target", "Praetor's Grasp: search whose library?", &opps)?,
+        None => max_by(&opps, |q| threat(g, p, q)).unwrap_or(opps[0]),
+    };
+    let mut cs = crate::engine::zones::searchable_in(g, p, q);
+    let pick = if cs.is_empty() {
+        None
+    } else if person {
+        cs.sort_by(|&a, &b| g.db.get(a).name.cmp(&g.db.get(b).name));
+        let labels: Vec<String> = cs.iter().map(|&x| g.db.get(x).name.to_string()).collect();
+        let prompt = format!("Praetor's Grasp: exile which card from {}'s library?", g.player(q).name);
+        choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?.map(|j| cs[j])
+    } else {
+        // the card worth most that p's colours can cast, a spell before a land
+        let ident = g.player(p).ident;
+        let can = |g: &Game, x: CardId| "WUBRG".chars().all(|ch| !g.db.get(x).colors.has(ch) || ident.has(ch));
+        max_by(&cs, |x| {
+            let d = g.db.get(x);
+            card_worth(g, p, x, false) + if can(g, x) { 100.0 } else { 0.0 } - if d.land { 100.0 } else { 0.0 }
+        })
+    };
+    if let Some(x) = pick
+        && let Some(i) = g.player(q).library.iter().rposition(|&y| y == x)
+    {
+        g.player_mut(q).library.remove(i);
+        let pl = g.player_mut(p);
+        pl.hand.push(x);
+        pl.seen.insert(x);
+        pl.stolen.insert(x, q);
+        pl.impulse_long.push((x, u32::MAX));
+        pl.stat("cards_stolen", 1);
+        let (public, line) = (
+            format!("    {} exiles a card face down (Praetor's Grasp)", g.player(p).name),
+            format!("    {} exiles {} with Praetor's Grasp", g.player(p).name, g.db.get(x).name),
+        );
+        g.log_secret(p, &public, &line);
+    }
+    crate::engine::tutors::shuffle_only(g, q); // p searched q's library, q did not
+    Ok("gy")
 }
 
 // ======================================================== cards taken from opponents
@@ -997,6 +1050,7 @@ fn helm(_g: &mut Game, _src: Src, _p: PlayerId, _post: Option<bool>) -> Res<Vec<
 
 // ======================================================== registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    r.card(db, "Praetor's Grasp")?.resolve = Some(praetors_grasp);
     let y = r.card(db, YSH)?;
     y.cast = Some(ysh_cast);
     y.end_step = Some(ysh_end);

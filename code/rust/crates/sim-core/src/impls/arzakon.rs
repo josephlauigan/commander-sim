@@ -96,8 +96,10 @@ fn plus_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
     let opp_players: Vec<PlayerId> =
         legal.iter().filter_map(|&t| if let Tgt::Player(q) = t { Some(q) } else { None }).filter(|&q| q != p).collect();
     // an opponent the 3 damage kills
-    if let Some(&q) =
-        opp_players.iter().filter(|&&q| crate::engine::life::would_die(g, q, DAMAGE)).min_by_key(|&&q| g.player(q).life)
+    if let Some(&q) = opp_players
+        .iter()
+        .filter(|&&q| crate::engine::life::damage_kills(g, Some(p), None, q, DAMAGE))
+        .min_by_key(|&&q| g.player(q).life)
     {
         return Some((Tgt::Player(q), 20.0 - 0.5));
     }

@@ -756,8 +756,12 @@ fn run(
             }
         }
         "damage" => {
-            let dmg = (n(g, ctx) + has(g, p, Tag::Thor) as i32) * crate::impls::kuja::flare_star(g, src); // Trance Kuja: a Wizard's damage is doubled
-            let eff = dmg;
+            let dmg = n(g, ctx);
+            // the permanent dealing it (not a spell): `damage::amount` reads it, for the players too
+            let from = src.filter(|_| spell.is_none());
+            let outer = std::mem::replace(&mut g.damage_src, from);
+            // what it comes to against a player of q's, or their permanent: the AI's kill checks
+            let eff = |g: &Game, q: PlayerId| crate::engine::damage::amount(g, Some(p), from, q, dmg);
             let to = match &e.to {
                 Some(To::Sel(s)) => (**s).clone(),
                 _ => Sel::default(),
@@ -788,7 +792,7 @@ fn run(
                         .filter(|&m| {
                             g.is_creature(m)
                                 && !untargetable(g, m)
-                                && etgh(g, m) <= eff
+                                && etgh(g, m) <= eff(g, g.perm(m).owner)
                                 && !protected_from(g, m, cols)
                                 && !crate::impls::tymna_cards::hexproof_from(g, m, cols)
                         })
@@ -796,8 +800,11 @@ fn run(
                     let best = max_by(&tg, |m| pval(g, m));
                     let mut faces = crate::engine::choice::target_opps(g, p);
                     faces.retain(|&q| !crate::engine::values::player_hexproof_from(g, q, cols));
-                    let lethal: Vec<PlayerId> =
-                        faces.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, eff)).collect();
+                    let lethal: Vec<PlayerId> = faces
+                        .iter()
+                        .copied()
+                        .filter(|&q| crate::engine::life::damage_kills(g, Some(p), from, q, dmg))
+                        .collect();
                     if let Some(&q) = lethal.first() {
                         dealt = crate::engine::life::lose_life_dealt(g, q, dmg, Some(p), kind, None)?;
                     } else if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
@@ -843,9 +850,9 @@ fn run(
                     crate::engine::removal::at_once(g, |g| {
                         for m in targets {
                             snapshot(g, m, ctx);
-                            let d = if g.is_creature(m) {
+                            let d = if g.is_creature(m) || crate::engine::damage::is_walker(g, m) {
                                 crate::engine::life::aimed_damage(g, p, by.map(|x| x.0), m, dmg, spell)?
-                            } else if crate::engine::life::toughness_left(g, m) <= eff {
+                            } else if crate::engine::life::toughness_left(g, m) <= eff(g, g.perm(m).owner) {
                                 crate::engine::life::removal_damage(g, p, by.map(|x| x.0), m, dmg, spell)?
                             } else {
                                 0
@@ -869,15 +876,23 @@ fn run(
                             others.push(m);
                         }
                     }
-                    for m in others {
-                        if etgh(g, m) <= eff {
-                            zones::die(g, m, "destroy")?;
+                    // (the creatures and planeswalkers of one event)
+                    crate::engine::removal::at_once(g, |g| {
+                        for m in others {
+                            if crate::engine::damage::is_walker(g, m) {
+                                let d = crate::engine::damage::planeswalker(g, p, from, m, dmg, spell)?;
+                                dealt = dealt.saturating_add(d);
+                            } else if etgh(g, m) <= eff(g, g.perm(m).owner) {
+                                zones::die(g, m, "destroy")?;
+                            }
                         }
-                    }
-                    let d = crate::engine::life::damage_creatures(g, p, src.filter(|_| spell.is_none()), &hits)?;
-                    dealt = dealt.saturating_add(d);
+                        let d = crate::engine::life::damage_creatures(g, p, from, &hits)?;
+                        dealt = dealt.saturating_add(d);
+                        Ok(())
+                    })?;
                 }
             }
+            g.damage_src = outer;
             if let Some((s, ll)) = by {
                 crate::engine::life::lifelink(g, s, ll, dealt)?;
             }
@@ -2624,9 +2639,9 @@ fn x_paid(mut e: Effect, x: i32) -> Effect {
     e
 }
 
-/// (round, player): activated abilities count per round per player, loyalty once per round (Python's (g.round, p.key))
+/// (this turn, player): activated abilities count per turn per player, loyalty once a turn
 fn round_stamp(g: &Game, p: PlayerId) -> crate::state::TurnStamp {
-    crate::state::TurnStamp { round: g.round, active: Some(p) }
+    g.stamp_of(p)
 }
 
 /// The AI's value of activating a compiled activated ability now, or None when it never would (a land's channel, a

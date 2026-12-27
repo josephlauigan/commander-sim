@@ -1509,7 +1509,7 @@ fn genesis(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         // not the land drop: onto the battlefield tapped
         crate::glog!(g, "    Planar Genesis: {} puts {} onto the battlefield tapped", pname(g, p), g.db.get(l).name);
         // (its "When this land enters" trigger runs too)
-        let how = crate::engine::turn::PutIn { tapped: true, own_etb: true, ..Default::default() };
+        let how = crate::engine::turn::PutIn::TAPPED;
         crate::engine::turn::land_put_in(g, p, l, how)?;
     }
     if let Some(t) = take {

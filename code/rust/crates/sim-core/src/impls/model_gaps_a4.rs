@@ -165,9 +165,10 @@ fn siege_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
     }
     // a player the pings finish: the one with the least life
     let mut best: Option<(Tgt, f64)> = None;
-    let mut lethal = g
-        .opps(p)
-        .filter(|&q| ping_legal(g, p, src, Tgt::Player(q)) && crate::engine::life::would_die(g, q, 2 * k as i32));
+    let mut lethal = g.opps(p).filter(|&q| {
+        ping_legal(g, p, src, Tgt::Player(q))
+            && crate::engine::life::damage_kills(g, Some(p), Some(src), q, 2 * k as i32)
+    });
     if let Some(q) =
         lethal.next().map(|first| lethal.fold(first, |a, b| if g.player(b).life < g.player(a).life { b } else { a }))
     {

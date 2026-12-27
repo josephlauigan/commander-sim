@@ -58,14 +58,22 @@ pub fn first_strike(g: &Game, m: PermId) -> bool {
 /// Fiery Emancipation: damage from pl's sources is tripled (once per copy); --- Tiers 4/5 (winota): Angrath's
 /// Marauders doubles it (once per copy)
 pub fn fiery(g: &Game, pl: PlayerId) -> i32 {
-    let count = |name: &str| {
-        g.player(pl).perms.iter().filter(|&&m| !g.perm(m).phased && card_name(g, m) == Some(name)).count() as u32
-    };
-    // --- Tiers 4/5 (urdragon): Twinflame Tyrant doubles it too (once per copy)
+    // --- Tiers 4/5 (urdragon): Twinflame Tyrant doubles damage to opponents and their permanents (once per copy)
+    fiery_any(g, pl).saturating_mul(2i32.saturating_pow(in_play(g, pl, crate::impls::t45_urdragon::TYRANT)))
+}
+
+/// the part of `fiery` that also applies to damage to pl and pl's own permanents
+pub fn fiery_any(g: &Game, pl: PlayerId) -> i32 {
     // saturating: a runaway count of copies must not wrap (the callers multiply it saturating too)
-    3i32.saturating_pow(count("Fiery Emancipation"))
-        .saturating_mul(2i32.saturating_pow(count("Angrath's Marauders")))
-        .saturating_mul(2i32.saturating_pow(count(crate::impls::t45_urdragon::TYRANT)))
+    3i32.saturating_pow(in_play(g, pl, "Fiery Emancipation")).saturating_mul(2i32.saturating_pow(in_play(
+        g,
+        pl,
+        "Angrath's Marauders",
+    )))
+}
+
+fn in_play(g: &Game, pl: PlayerId, name: &str) -> u32 {
+    g.player(pl).perms.iter().filter(|&&m| !g.perm(m).phased && card_name(g, m) == Some(name)).count() as u32
 }
 
 fn untapped_creatures(g: &Game, q: PlayerId) -> impl Iterator<Item = PermId> + '_ {
@@ -385,8 +393,10 @@ pub fn split_attack(
     }
     let hooked = !g.hooks.is_empty();
     let tax = |q: PlayerId| if hooked { attack_restrictions(g, p, q).0 } else { 0 };
-    let hit =
-        |a: PermId| epow(g, a).saturating_mul(if double_strike(g, a) { 2 } else { 1 }).saturating_mul(fiery(g, p));
+    let hit = |a: PermId| {
+        let n = crate::engine::damage::amount(g, Some(p), Some(a), d, epow(g, a).max(0));
+        n.saturating_mul(if double_strike(g, a) { 2 } else { 1 })
+    };
     // `to`: where each attacker goes, in the order Python's dict keeps (attackers first, then held ones as moved)
     let mut to: Vec<(PermId, PlayerId)> = atk.iter().map(|&a| (a, d)).collect();
     let dest = |to: &[(PermId, PlayerId)], a: PermId| to.iter().find(|x| x.0 == a).map(|x| x.1);
@@ -396,7 +406,7 @@ pub fn split_attack(
     let mut have = 0;
     let enough = d_kill.iter().position(|&a| {
         have += hit(a);
-        crate::engine::life::would_die(g, d, have)
+        crate::engine::life::amount_kills(g, Some(p), d, have)
     });
     d_kill.truncate(enough.map_or(0, |i| i + 1));
     let mut by_life = others.clone();
@@ -413,12 +423,12 @@ pub fn split_attack(
             .filter(|&a| dest(&to, a).unwrap_or(d) == d && !blockable(g, q, a) && !d_kill.contains(&a) && hit(a) > 0)
             .collect();
         free.sort_by_key(|&a| std::cmp::Reverse(hit(a)));
-        if !crate::engine::life::would_die(g, q, free.iter().map(|&a| hit(a)).ssum()) {
+        if !crate::engine::life::amount_kills(g, Some(p), q, free.iter().map(|&a| hit(a)).ssum()) {
             continue;
         }
         let mut need = 0;
         for a in free {
-            if crate::engine::life::would_die(g, q, need) {
+            if crate::engine::life::amount_kills(g, Some(p), q, need) {
                 break;
             }
             match to.iter_mut().find(|x| x.0 == a) {
@@ -986,13 +996,9 @@ fn damage_lands(g: &Game, src: PermId, to: PermId) -> bool {
         && !cardcode::prot_vs(g, to, src)
 }
 
-/// `n` damage from a source of `from`'s to a permanent or player of `to`'s, after the effects that multiply it
-fn scaled(g: &Game, n: i32, from: PlayerId, to: PlayerId) -> i32 {
-    crate::impls::t3_aurelia::gisela_scale(
-        g,
-        to,
-        n.saturating_mul(fiery(g, from)).saturating_mul(crate::engine::life::stagger_mult(g, to)),
-    )
+/// `n` damage from `src`, a source of `from`'s, to a permanent or player of `to`'s, after the effects that change it
+fn scaled(g: &Game, n: i32, src: PermId, from: PlayerId, to: PlayerId) -> i32 {
+    crate::engine::damage::amount(g, Some(from), Some(src), to, n)
 }
 
 /// the creature that takes the damage meant for `m`: `m`, or the one Heroic Sacrifice sends it to
@@ -1015,7 +1021,7 @@ fn hurt_creature(g: &mut Game, step: &mut DamageStep, dealt: &mut Dealt, src: Pe
         return Ok(());
     }
     if kw(g, src, "wither") || kw(g, src, "infect") {
-        repl::put_plus(g, to, -amount);
+        repl::put_counters(g, g.perm(src).owner, to, -amount);
     } else {
         mark(g, to, amount);
     }
@@ -1057,7 +1063,6 @@ fn decide_strike(
     if repl::source_prevented(g, a) || repl::dovin(g, a) {
         ap = 0; // Old Fat Spider's chapter II, Dovin's lock
     }
-    let fs = crate::impls::kuja::flare_star(g, Some(a)); // Trance Kuja: a Wizard's damage is doubled
     let tr = g.player(p).trample || has(g, p, Tag::Uprising) || card_tag(g, a, Tag::Trample) || kw(g, a, "trample");
     let (mut assign_b, past) = match (blocker, b) {
         (None, _) => (0, ap),
@@ -1081,7 +1086,7 @@ fn decide_strike(
     let mut past = past;
     if let Some(b) = b {
         // --- card-models-3: Zilortha, Apex of Ikoria: a non-Human may assign its damage as though unblocked
-        let whole = scaled(g, ap.saturating_mul(fs), p, d);
+        let whole = scaled(g, ap, a, p, d);
         let dies = whole > 0
             && (whole >= etgh(g, b).saturating_sub(marked(g, b)) || crate::engine::life::has_deathtouch(g, a))
             && damage_lands(g, a, b);
@@ -1090,20 +1095,16 @@ fn decide_strike(
         }
         planned.push((b, assign_b));
     }
-    let (assign_b, past) = (assign_b.saturating_mul(fs), past.saturating_mul(fs));
     let strike_on = |src: PermId, to: PermId, n: i32| {
         if n <= 0 {
             return None;
         }
         let to = taker(g, to); // Heroic Sacrifice
-        let n = if damage_lands(g, src, to) { scaled(g, n, g.perm(src).owner, g.perm(to).owner) } else { 0 };
+        let n = if damage_lands(g, src, to) { scaled(g, n, src, g.perm(src).owner, g.perm(to).owner) } else { 0 };
         (n > 0).then_some((to, n))
     };
     let to_b = b.and_then(|b| strike_on(a, b, assign_b));
-    let to_a = b.filter(|_| b_hits).and_then(|b| {
-        let n = epow(g, b).max(0).saturating_mul(crate::impls::kuja::flare_star(g, Some(b)));
-        strike_on(b, a, n)
-    });
+    let to_a = b.filter(|_| b_hits).and_then(|b| strike_on(b, a, epow(g, b).max(0)));
     let aim = match c.to_walker.iter().find(|x| x.0 == a) {
         None => Aim::Player,
         Some(&(_, w)) => {
@@ -1231,23 +1232,24 @@ fn deal_strike(
     }
     if dmg > 0 {
         match s.aim {
-            Aim::Walker(w) => {
-                let dmg = scaled(g, dmg, p, d);
-                let l = g.perm(w).loyalty.unwrap_or(0).saturating_sub(dmg);
-                g.perm_mut(w).loyalty = Some(l);
+            Aim::Walker(w) if damage_lands(g, a, w) => {
+                let dmg = scaled(g, dmg, a, p, d);
+                crate::engine::damage::lose_loyalty(g, w, dmg);
                 dealt.objects.push((w, s.combat));
                 *tot = tot.saturating_add(dmg);
                 total = total.saturating_add(dmg);
+                let l = g.perm(w).loyalty.unwrap_or(0);
                 crate::glog!(g, "    {} deals {} to {} (loyalty {})", g.perm(a).name, dmg, g.perm(w).name, l);
                 jitte_once(g, dealt, a)?;
             }
-            Aim::Battle(w) => {
-                let dmg = scaled(g, dmg, p, d);
+            Aim::Battle(w) if damage_lands(g, a, w) => {
+                let dmg = scaled(g, dmg, a, p, d);
                 crate::impls::card_models3::battle_mark(g, a, w, dmg); // --- card-models-3: a battle
                 dealt.objects.push((w, s.combat));
                 total = total.saturating_add(dmg);
                 jitte_once(g, dealt, a)?;
             }
+            Aim::Walker(_) | Aim::Battle(_) => {} // the damage is prevented
             Aim::Nothing => {}
             Aim::Player => {
                 let before = conn.len();
@@ -1291,7 +1293,7 @@ fn hit_player(
     let sac = crate::impls::t0_captain::sac_active(g, d);
     let host = if sac.is_some() { sac } else { crate::impls::t12_lightpaws::pariah_of(g, d).map(|x| x.1) };
     if let Some(h) = host {
-        let n = if damage_lands(g, a, h) { scaled(g, dmg, p, g.perm(h).owner) } else { 0 };
+        let n = if damage_lands(g, a, h) { scaled(g, dmg, a, p, g.perm(h).owner) } else { 0 };
         if sac.is_some() {
             hurt_creature(g, step, dealt, a, h, n)?;
         } else if crate::impls::t12_lightpaws::pariah_take(g, d, n) {
@@ -1328,10 +1330,14 @@ fn hit_player(
     // damage follow below (they were skipped for infect). No creature -1/-1 counters here: blocked damage is
     // plain damage.
     let amount = if kw(g, a, "infect") {
-        crate::impls::karn_cards::infect_hit(g, a, d, base)?;
-        base // poison counters instead of life loss: the damage is still dealt
+        let dealt = crate::engine::life::combat_amount(g, Some(p), Some(a), d, base);
+        crate::impls::karn_cards::infect_hit(g, a, d, dealt)?;
+        dealt // poison counters instead of life loss: the damage is still dealt
     } else {
-        crate::engine::life::lose_life_dealt(g, d, base, Some(p), "combat", None)?
+        let prev = std::mem::replace(&mut g.damage_src, Some(a)); // who deals it
+        let r = crate::engine::life::lose_life_dealt(g, d, base, Some(p), "combat", None);
+        g.damage_src = prev;
+        r?
     };
     if amount <= 0 {
         return Ok(0);
@@ -1630,9 +1636,12 @@ fn resolve_blocks_inner(
                     && blocker_of(&assign, a).is_none_or(|b| !g.perm(b).on_bf || g.perm(b).owner != d)
                     && !to_walker.iter().any(|x| x.0 == a)
             })
-            .map(|a| (a, epow(g, a).saturating_mul(if double_strike(g, a) { 2 } else { 1 })))
+            .map(|a| {
+                let n = crate::engine::damage::amount(g, Some(p), Some(a), d, epow(g, a).max(0));
+                (a, n.saturating_mul(if double_strike(g, a) { 2 } else { 1 }))
+            })
             .collect();
-        let lethal = crate::engine::life::would_die(g, d, unbl_dmg.iter().map(|x| x.1).ssum())
+        let lethal = crate::engine::life::amount_kills(g, Some(p), d, unbl_dmg.iter().map(|x| x.1).ssum())
             || unbl_dmg
                 .iter()
                 .any(|&(a, x)| g.perm(a).is_cmd && crate::engine::values::cmd_dmg_by(g, d, p, a) + x >= 21);

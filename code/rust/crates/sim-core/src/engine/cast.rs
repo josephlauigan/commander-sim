@@ -507,6 +507,7 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::Cast, Call::Cast { caster: p, c })?;
     }
+    crate::impls::lands::sanctum_cast(g, p, c)?;
     crate::impls::t45_urza_yawgmoth::spell_crime(g, p, c)?; // --- Tiers 4/5 (urza-yawgmoth): Forsaken Miner
     crate::impls::t45_edgar::eminence(g, p, c)?; // --- Tiers 4/5 (edgar): Edgar Markov, from the command zone too
     if has(g, p, Tag::Jin) && (artifact || instant_or_sorcery) {
@@ -604,7 +605,6 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
     let vey = sources(g, p, Tag::Veyran).len() as u32;
     let prod = sources(g, p, Tag::Prodigy).len() as u32;
     let base_mult = 1 + vey;
-    let thor = has(g, p, Tag::Thor) as i32;
     let opps: Vec<PlayerId> = g.opps(p).collect();
     if opps.is_empty() {
         return Ok(());
@@ -629,21 +629,27 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
             if t.has(Tag::Opus3) && c.is_some_and(|c| g.db.get(c).cmc >= 5) {
                 base = 3; // Thunderdrum Soloist, 5+ mana spell
             }
-            let dmg = (base + thor) * mult as i32;
-            if t.has(Tag::Ral) {
-                if crate::human::is_human(g, p) {
-                    let mname = g.perm(m).name.to_string();
-                    let by = crate::human::choices::by(g, Some(m));
-                    crate::human::choices::deal_damage_by(g, p, dmg, &mname, "burn", by)?;
-                } else {
-                    let legal = crate::engine::choice::target_opps(g, p);
-                    if let Some(tgt) = max_by(&legal, |o| threat(g, p, o)) {
-                        lose_life(g, tgt, dmg, Some(p), "burn", None)?;
+            // one trigger, one damage event
+            for _ in 0..mult {
+                if t.has(Tag::Ral) {
+                    if crate::human::is_human(g, p) {
+                        let mname = g.perm(m).name.to_string();
+                        let by = crate::human::choices::by(g, Some(m));
+                        crate::human::choices::deal_damage_by(g, p, base, &mname, "burn", by)?;
+                    } else {
+                        let legal = crate::engine::choice::target_opps(g, p);
+                        if let Some(tgt) = max_by(&legal, |o| threat(g, p, o)) {
+                            let prev = std::mem::replace(&mut g.damage_src, Some(m));
+                            lose_life(g, tgt, base, Some(p), "burn", None)?;
+                            g.damage_src = prev;
+                        }
                     }
-                }
-            } else {
-                for &q in &opps {
-                    lose_life(g, q, dmg, Some(p), "burn", None)?;
+                } else {
+                    let prev = std::mem::replace(&mut g.damage_src, Some(m));
+                    for &q in &opps {
+                        lose_life(g, q, base, Some(p), "burn", None)?;
+                    }
+                    g.damage_src = prev;
                 }
             }
         }
@@ -772,18 +778,26 @@ fn worst_discard(g: &Game, p: PlayerId, hand: &[CardId], keep: &[CardId]) -> Car
 
 /// burn: kill a worthwhile creature if possible, otherwise go face on the weakest opponent
 pub fn bolt_something(g: &mut Game, p: PlayerId, dmg: i32) -> Res {
-    let eff = dmg;
+    bolt_something_from(g, p, dmg, None)
+}
+
+/// `bolt_something` for damage a permanent deals
+pub fn bolt_something_from(g: &mut Game, p: PlayerId, dmg: i32, from: Option<PermId>) -> Res {
+    let eff = |g: &Game, q: PlayerId| crate::engine::damage::amount(g, Some(p), from, q, dmg);
     let tg: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= eff)
+        .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= eff(g, g.perm(m).owner))
         .collect();
     let best = max_by(&tg, |m| pval(g, m));
     let opps = crate::engine::choice::target_opps(g, p);
     if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
-        apply_removal(g, Some(p), b, &format!("dmg{dmg}"), None)
+        crate::engine::life::removal_damage(g, p, from, b, dmg, None).map(|_| ())
     } else if let Some(q) = crate::engine::life::lowest_face(g, &opps) {
-        lose_life(g, q, dmg, Some(p), "burn", None)
+        let prev = std::mem::replace(&mut g.damage_src, from);
+        let r = lose_life(g, q, dmg, Some(p), "burn", None);
+        g.damage_src = prev;
+        r
     } else {
         Ok(())
     }
@@ -1298,7 +1312,14 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     if !perm && let Some(f) = g.registry.get(c).and_then(|i| i.resolve) {
         // hand-written spell (returns where it goes)
         let dest = f(g, p, c, ctx)?;
-        if dest != "handled" && zone != "copy" {
+        // "shuffle it into its owner's library" (Green Sun's Zenith), unless it was to be exiled instead (cast from a
+        // graveyard)
+        let shuffles = dest == "shuffle" && zone != "gy" && !ctx.exile_after && !ctx.gy_exile;
+        if shuffles && zone != "copy" && !crate::impls::t0_stella::foundry_exiles(g, p, c) {
+            let o = gy_of(ctx, p);
+            g.player_mut(o).library.push(c);
+            crate::engine::tutors::shuffle_only(g, o);
+        } else if dest != "handled" && zone != "copy" {
             to_gy_or_exile(g, p, c, ctx, zone, dest == "exile");
         }
         return Ok(());
@@ -1481,7 +1502,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         if crate::engine::values::may_target_player(g, p, face, g.db.get(c).colors) {
             // Shalai: the burn has no legal target
             let n: i32 = rem.and_then(|k| k.strip_prefix("dmg")).and_then(|x| x.parse().ok()).unwrap_or(0);
-            lose_life(g, face, n + has(g, p, Tag::Thor) as i32, Some(p), "burn", None)?;
+            lose_life(g, face, n, Some(p), "burn", None)?;
         }
     } else if let (Some(kind), Some(tg)) = (rem, ctx.target) {
         apply_removal(g, Some(p), tg, kind, Some(c))?;
@@ -1554,8 +1575,11 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         let mut cands: Vec<(f64, Tgt)> = vec![];
         for q in crate::engine::choice::target_opps(g, p) {
             let life = g.player(q).life;
-            let v =
-                if crate::engine::life::would_die(g, q, eff) { 100.0 + (60 - life) as f64 } else { 0.4 * dmg as f64 };
+            let v = if crate::engine::life::damage_kills(g, Some(p), None, q, eff) {
+                100.0 + (60 - life) as f64
+            } else {
+                0.4 * dmg as f64
+            };
             cands.push((v, Tgt::Face(q)));
         }
         for q in g.opps(p).collect::<Vec<_>>() {

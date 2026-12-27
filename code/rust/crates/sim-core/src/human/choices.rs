@@ -671,16 +671,20 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
     let x = g.perm(m);
     let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
     if x.on_bf && pw && x.loyalty.is_some() {
-        let l = x.loyalty.unwrap() - n;
-        g.perm_mut(m).loyalty = Some(l);
-        crate::glog!(g, "    {} deals {} damage to {} (loyalty {})", source, n, name, l.max(0));
-        if l <= 0 {
-            zones::leave(g, m)?;
-            zones::to_zone_card(g, m, Zone::Gy);
+        // a planeswalker that is a creature too loses that much loyalty as well
+        let d = if creature { dealt } else { crate::engine::damage::planeswalker(g, p, src, m, n, None)? };
+        if creature && d > 0 {
+            crate::engine::damage::lose_loyalty(g, m, d);
+            if g.perm(m).loyalty.is_some_and(|l| l <= 0) && g.perm(m).on_bf {
+                zones::leave(g, m)?;
+                zones::to_zone_card(g, m, Zone::Gy);
+            }
         }
-        if !creature {
-            dealt = n; // a planeswalker that is not a creature: the damage is the loyalty it lost
+        if d > 0 {
+            let l = g.perm(m).loyalty.unwrap_or(0).max(0);
+            crate::glog!(g, "    {} deals {} damage to {} (loyalty {})", source, d, name, l);
         }
+        dealt = d;
     }
     if let Some((s, ll)) = by {
         engine::life::lifelink(g, s, ll, dealt)?;

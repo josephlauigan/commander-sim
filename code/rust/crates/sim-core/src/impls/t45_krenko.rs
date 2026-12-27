@@ -84,7 +84,7 @@ use super::line_check::bf as mine;
 /// n damage to an opponent of p: one it kills first, else the biggest threat ("target player")
 fn ping_player(g: &mut Game, p: PlayerId, n: i32) -> Res {
     let os = crate::engine::choice::target_opps(g, p);
-    let q = match os.iter().copied().find(|&q| crate::engine::life::would_die(g, q, n)) {
+    let q = match os.iter().copied().find(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, n)) {
         Some(q) => Some(q),
         None => max_by(&os, |q| threat(g, p, q)),
     };

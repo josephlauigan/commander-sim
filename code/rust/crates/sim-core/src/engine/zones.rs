@@ -2835,6 +2835,50 @@ pub fn land_ramp(g: &mut Game, p: PlayerId, n: u32, tapped: bool) -> Res {
     })
 }
 
+/// the land card p's search finds among `cands`: a person picks by name, or finds nothing; the AI takes the one that
+/// adds most colours p's lands lack (ties at random)
+pub fn pick_land(g: &mut Game, p: PlayerId, cands: Vec<CardId>, prompt: &str) -> Res<Option<CardId>> {
+    if cands.is_empty() {
+        return Ok(None);
+    }
+    if crate::human::is_human(g, p) {
+        let mut names: Vec<String> = cands.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+        names.sort();
+        names.dedup();
+        let choice = crate::human::choices::choose(g, p, "search", prompt, &names, Some("find nothing"), None)?;
+        return Ok(choice.and_then(|j| cands.iter().copied().find(|&c| *g.db.get(c).name == *names[j])));
+    }
+    let have = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(crate::engine::chars::land_types(g, l)));
+    let mut best: Option<(CardId, f64)> = None;
+    for &c in &cands {
+        let t = g.db.get(c).land_types;
+        let new = "WUBRG".chars().filter(|&ch| t.has(ch) && !have.has(ch)).count() as f64;
+        let v = new * 10.0 + g.rng.random();
+        if best.is_none_or(|b| v > b.1) {
+            best = Some((c, v));
+        }
+    }
+    Ok(best.map(|b| b.0))
+}
+
+/// p searches its library for a land card `ok` accepts, puts it onto the battlefield (`tapped` or as the land's own
+/// rules say), then shuffles. Every "that player / its controller may search" of a land comes here
+pub fn search_land(g: &mut Game, p: PlayerId, ok: &dyn Fn(&Game, CardId) -> bool, tapped: bool) -> Res {
+    crate::engine::repl::resolving_with(g, |g| {
+        let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land && ok(g, c)).collect();
+        let prompt = format!("Search for a land to put onto the battlefield{}", if tapped { " tapped" } else { "" });
+        if let Some(c) = pick_land(g, p, cands, &prompt)?
+            && take_found(g, p, c)
+        {
+            crate::glog!(g, "    {} searches for {}", g.player(p).name, g.db.get(c).name);
+            let how = crate::engine::turn::PutIn { tapped, ..Default::default() };
+            crate::engine::turn::land_put_in(g, p, c, how)?;
+        }
+        crate::engine::tutors::shuffle_library(g, p);
+        Ok(())
+    })
+}
+
 /// the basic lands of one search put onto the battlefield, from `basics` (what the search saw as it began)
 fn ramp_lands(g: &mut Game, p: PlayerId, n: u32, tapped: bool, basics: &mut Vec<CardId>) -> Res {
     let human = crate::human::is_human(g, p);

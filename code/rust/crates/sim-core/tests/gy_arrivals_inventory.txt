@@ -44,6 +44,7 @@ impls/common.rs | fof | 1 | ticket |
 impls/fixes.rs | aetherize | 2 | ticket | 
 impls/green_cards.rs | radical_down | 1 | ticket | 
 impls/kefka.rs | stargaze | 2 | ticket | 
+impls/lands.rs | overture_go | 1 | resolved-spell | Overture (the adventure), countered
 impls/lands.rs | tolaria_go | 1 | ticket | 
 impls/legends.rs | jar_go | 1 | ticket | 
 impls/legends.rs | purge_go | 1 | ticket | 

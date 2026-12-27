@@ -128,7 +128,7 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         // (the Passage is gone: three others, and the new one)
         let forced = kinds.is_none() && !(name == "Fabled Passage" && g.player(p).lands.len() >= 3);
         crate::glog!(g, "    cracks {} for {}", name, g.db.get(c).name);
-        let how = turn::PutIn { tapped: forced, own_etb: true, ..Default::default() }; // Bojuka Bog ...
+        let how = turn::PutIn { tapped: forced, ..Default::default() }; // Bojuka Bog ...
         turn::land_put_in(g, p, c, how).map(|_| ())
     })?;
     Ok(None)

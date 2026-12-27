@@ -390,7 +390,7 @@ fn plunderer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         q // Sheoldred is out: an opponent draws and loses 3 in all
     } else if g.player(p).life > 3 && g.player(p).library.len() > 2 && may_target_player(g, p, p, Colors::NONE) {
         p
-    } else if let Some(q) = min_by(&crate::engine::choice::target_opps(g, p), |q| g.player(q).life as f64) {
+    } else if let Some(q) = crate::engine::life::lowest_face(g, &crate::engine::choice::target_opps(g, p)) {
         q
     } else {
         return Ok(());
@@ -455,7 +455,7 @@ fn creature_or_artifact(g: &Game, m: PermId) -> bool {
 // ------------------------------------------------------------------ Al Bhed Salvagers
 /// the weakest opponent (lowest life, the first of equals)
 fn weakest_opp(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    crate::engine::choice::target_opps(g, p).into_iter().min_by_key(|&q| g.player(q).life)
+    crate::engine::life::lowest_face(g, &crate::engine::choice::target_opps(g, p))
 }
 
 fn salvagers_drain(g: &mut Game, src: Src) -> Res {

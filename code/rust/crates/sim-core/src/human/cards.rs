@@ -267,15 +267,20 @@ pub fn damage_by(g: &mut Game, p: PlayerId, x: Target, n: i32, source: &str, kin
     let x = g.perm(m);
     let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER));
     if x.on_bf && pw && x.loyalty.is_some() {
-        let l = x.loyalty.unwrap() - n;
-        g.perm_mut(m).loyalty = Some(l);
-        if l <= 0 {
-            zones::leave(g, m)?;
-            zones::to_zone_card(g, m, zones::Zone::Gy);
+        // a planeswalker that is a creature too loses that much loyalty as well
+        let d = if creature { dealt } else { crate::engine::damage::planeswalker(g, p, src, m, n, None)? };
+        if creature && d > 0 {
+            crate::engine::damage::lose_loyalty(g, m, d);
+            if g.perm(m).loyalty.is_some_and(|l| l <= 0) && g.perm(m).on_bf {
+                zones::leave(g, m)?;
+                zones::to_zone_card(g, m, zones::Zone::Gy);
+            }
         }
-        if !creature {
-            dealt = n;
+        if d > 0 {
+            let l = g.perm(m).loyalty.unwrap_or(0).max(0);
+            crate::glog!(g, "    {} deals {} damage to {} (loyalty {})", source, d, name, l);
         }
+        dealt = d;
     }
     if let Some((s, ll)) = by {
         life::lifelink(g, s, ll, dealt)?;
@@ -1641,6 +1646,10 @@ fn hand_ways(name: &str) -> Option<Vec<(&'static str, HandFn)>> {
             vec![("strive: token copies of creatures you control ({1}{R}, plus {2}{R} per extra target)", twinflame)]
         }
         "Ephemerate" => vec![("exile a creature you control, then return it (rebound)", ephemerate)],
+        "Boseiju, Who Endures" => vec![(
+            "channel ({1}{G}, {1} less with a legendary creature), discard it: destroy target artifact, enchantment or nonbasic land an opponent controls",
+            crate::impls::lands::boseiju_person,
+        )],
         "Sokenzan, Crucible of Defiance" => {
             vec![("channel ({3}{R}, {1} less per legendary creature): two 1/1 Spirits with haste", sokenzan)]
         }
@@ -1665,6 +1674,9 @@ fn hand_ways(name: &str) -> Option<Vec<(&'static str, HandFn)>> {
             ("cast it ({W}{W})", cast_normally),
             ("cast it face down as a 2/2 creature for {3} (morph)", morph_cast),
         ],
+        "Ash Barrens" => {
+            vec![("basic landcycling {1}: discard it and search for a basic land", crate::impls::lands::barrens_person)]
+        }
         "Talon Gates of Madara" => {
             vec![("put it onto the battlefield ({4}, at instant speed)", crate::impls::t6_lands::gates_person)]
         }

@@ -468,7 +468,7 @@ fn maw_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         let owner = g.perm(t).owner;
         let others: Vec<PlayerId> = g.opps(p).filter(|&o| o != owner).collect();
         let pool = if others.is_empty() { vec![owner] } else { others };
-        if let Some(o) = min_by(&pool, |o| g.player(o).life as f64) {
+        if let Some(o) = crate::engine::life::lowest_face(g, &pool) {
             let spec = Tokens { color: Some(Colors::from_letters("U")), types: vec!["fish"], ..Tokens::new(1, 1) };
             for f in make_tokens(g, o, spec)? {
                 g.perm_mut(f).tapped = true;

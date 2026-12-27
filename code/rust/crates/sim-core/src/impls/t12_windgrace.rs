@@ -163,7 +163,7 @@ fn worst_land(g: &Game, p: PlayerId, except: Option<PermId>) -> Option<PermId> {
 /// fetch land cracked at once
 pub(crate) fn land_onto_bf(g: &mut Game, p: PlayerId, c: CardId, tapped: bool) -> Res {
     crate::glog!(g, "    {} puts {} onto the battlefield", pname(g, p), cname(g, c));
-    let how = crate::engine::turn::PutIn { tapped, own_etb: true, ..Default::default() };
+    let how = crate::engine::turn::PutIn { tapped, ..Default::default() };
     let l = crate::engine::turn::land_put_in(g, p, c, how)?;
     if g.db.get(c).tag(Tag::F) && g.player(p).lands.contains(&l) {
         crate::engine::turn::crack_fetch(g, p, l)?;
@@ -934,7 +934,7 @@ fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 fn rage_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let x = total_mana_spell(g, p, _c, false) as i32 - 2;
     let lands = (hand_lands(g, p).len() + gy_lands(g, p).len()) as i32;
-    let lethal = g.opps(p).any(|q| crate::engine::life::would_die(g, q, x));
+    let lethal = g.opps(p).any(|q| crate::engine::life::damage_kills(g, Some(p), None, q, x));
     if x >= 1 && (lethal || (x >= 3 && lands >= 2) || x >= 6) { 55 } else { 0 }
 }
 

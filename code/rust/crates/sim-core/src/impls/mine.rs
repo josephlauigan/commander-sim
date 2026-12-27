@@ -370,7 +370,7 @@ pub fn kaervek(g: &mut Game, k: PlayerId, _caster: PlayerId, c: CardId, src: Per
         && pval(g, b) >= 4.0
     {
         crate::engine::life::removal_damage(g, k, Some(src), b, n, None)?;
-    } else if let Some(q) = min_by(&crate::engine::choice::target_opps(g, k), |q| (g.player(q).life - n) as f64) {
+    } else if let Some(q) = crate::engine::life::lowest_face(g, &crate::engine::choice::target_opps(g, k)) {
         lose_life(g, q, n, Some(k), "triggers", None)?;
     }
     Ok(())
@@ -614,6 +614,12 @@ pub fn proliferate_all(g: &mut Game, p: PlayerId) -> Res {
         if walker && let Some(l) = g.perm(m).loyalty {
             let k = repl::counters(g, p, repl::On::Perm(m), repl::Ctr::Loyalty, 1, repl::Path::ALL);
             g.perm_mut(m).loyalty = Some(l + k);
+        }
+    }
+    // a +1/+1 counter on a land that is no creature
+    for l in g.player(p).lands.clone() {
+        if g.perm(l).plus > 0 && !g.perm(l).phased && !g.player(p).perms.contains(&l) {
+            repl::put_plus(g, l, 1);
         }
     }
     let mut shrunk = vec![];
@@ -1864,8 +1870,9 @@ fn trisk_ping(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Ve
         return Ok(vec![]);
     }
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let lethal =
-        crate::engine::choice::target_opps(g, p).into_iter().find(|&q| crate::engine::life::would_die(g, q, plus));
+    let lethal = crate::engine::choice::target_opps(g, p)
+        .into_iter()
+        .find(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, plus));
     let tg = opps
         .iter()
         .flat_map(|&q| g.player(q).perms.iter().copied())
@@ -2066,7 +2073,7 @@ pub fn mega_flare(g: &Game, p: PlayerId, src: PermId) -> i32 {
 /// mine.flare_strong: Mega Flare would kill an opponent, or deal 10 or more to each
 pub fn flare_strong(g: &Game, p: PlayerId, m: PermId) -> bool {
     let x = mega_flare(g, p, m);
-    x >= 10 || g.opps(p).any(|q| crate::engine::life::would_die(g, q, x))
+    x >= 10 || g.opps(p).any(|q| crate::engine::life::damage_kills(g, Some(p), Some(m), q, x))
 }
 
 fn lore(g: &Game, m: PermId) -> Option<i64> {
@@ -2546,7 +2553,7 @@ fn prepared_value(g: &Game, p: PlayerId, i: usize) -> f64 {
         2 => base + 3.0,
         _ => {
             let opps: Vec<PlayerId> = g.opps(p).collect();
-            if opps.iter().any(|&q| crate::engine::life::would_die(g, q, 3)) {
+            if opps.iter().any(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, 3)) {
                 return 10.0;
             }
             let best = opps
@@ -2804,7 +2811,7 @@ fn charm(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     x1.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
     let x1: Vec<PermId> = x1.into_iter().take(2).map(|x| x.1).collect();
     let mut faces = crate::engine::choice::target_opps(g, p);
-    faces.retain(|&q| crate::engine::life::would_die(g, q, 1));
+    faces.retain(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, 1));
     let ping_v = x1.iter().map(|&m| pval(g, m)).psum() + 10.0 * faces.len() as f64;
     let bn: Vec<PermId> = opps
         .iter()
@@ -3200,10 +3207,8 @@ pub fn territory_type(g: &Game, p: PlayerId) -> Sym {
 }
 
 /// Cavern of Souls: "as this land enters, choose a creature type". The AI's Cavern uses the deck's most common type
-/// (`territory_type`, read when a creature spell is paid for); a person chooses. A land with a `land_etb` of its own
-/// loses the City of Traitors check every other land gets (t6_lands), so it is made here.
+/// (`territory_type`, read when a creature spell is paid for); a person chooses.
 fn cavern_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
-    crate::impls::t6_lands::traitors_check(g, p, l)?;
     if crate::human::is_human(g, p) {
         let t = crate::impls::galadriel::choose_type(g, p, "Cavern of Souls")?;
         g.perm_mut(l).data.set(DataKey::Ctype, Val::Str(t));
@@ -3356,7 +3361,7 @@ fn palantir(g: &mut Game, src: Src, p: PlayerId) -> Res {
         mill(g, o, x as usize)?;
         crate::glog!(g, "    Palantír: {} mills {k}; {} loses {loss}", g.player(o).name, g.player(q).name);
         if loss != 0 {
-            lose_life(g, q, loss, Some(o), "triggers", None)?;
+            lose_life(g, q, loss, Some(o), "triggers", Some(false))?; // life loss
         }
         check_state(g)?;
     }

@@ -368,6 +368,7 @@ fn mirror_land(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
     let tapped = crate::engine::turn::entering_tapped(g, o, c)?;
     let t = g.add_land(o, c, tapped);
     g.perm_mut(t).token = true;
+    crate::cardcode::land_etb(g, o, t)?; // the copy's own "enters" ability
     crate::engine::zones::landfall(g, o)
 }
 

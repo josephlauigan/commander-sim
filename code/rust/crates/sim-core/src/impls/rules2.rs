@@ -654,7 +654,7 @@ fn emperor_flash(
         return Ok(());
     }
     let m = enter(g, d, c, Enter { was_cast: true, ..Enter::default() })?;
-    let st = crate::state::TurnStamp { round: g.round, active: Some(d) };
+    let st = g.stamp_of(d);
     let x = g.perm_mut(m);
     x.loyalty = Some(x.loyalty.unwrap_or(3) - 2);
     x.loyalty_used = Some(st);
@@ -2140,7 +2140,7 @@ fn forest_ramp(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let Some(x) = found else { return Ok("gy") };
     // the land's own enters rule, as `turn::play_land_card` applies it
     crate::glog!(g, "    {} finds {}", name, g.db.get(x).name);
-    let how = crate::engine::turn::PutIn { own_etb: true, ..Default::default() };
+    let how = crate::engine::turn::PutIn::default();
     crate::engine::turn::land_put_in(g, p, x, how)?;
     Ok("gy")
 }

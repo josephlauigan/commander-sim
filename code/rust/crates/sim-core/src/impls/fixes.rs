@@ -236,7 +236,7 @@ fn drs_drain(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     for o in g.opps(p).collect::<Vec<_>>() {
-        lose_life(g, o, 2, Some(p), "triggers", None)?;
+        lose_life(g, o, 2, Some(p), "triggers", Some(false))?; // life loss, not damage
     }
     crate::glog!(g, "  {} uses Deathrite Shaman: exiles {}, each opponent loses 2", pname(g, p), g.db.get(x).name);
     Ok(true)

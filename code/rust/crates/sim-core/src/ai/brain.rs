@@ -1401,7 +1401,7 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         if x < 1 {
             continue;
         }
-        let lethal = s.opps.iter().filter(|&&q| crate::engine::life::would_die(g, q, 5 * x)).count();
+        let lethal = s.opps.iter().filter(|&&q| crate::engine::life::damage_kills(g, Some(p), None, q, 5 * x)).count();
         o.push(Opt {
             utility: 2.0 + 3.0 * lethal as f64 + x as f64,
             label: format!("Crackle with Power X={x}"),
@@ -1435,7 +1435,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         // --- aragorn: with Aragorn out a red burn spell also triggers his 3 damage (to the lowest-life opponent) and
         // Fiery Emancipation triples both; the burn is worth casting at the face then, lethal or not
         let aragorn = crate::impls::aragorn::aragorn_out(g, p);
-        let low_q = s.opps.iter().copied().filter(|&q| g.player(q).life > 0).min_by_key(|&q| g.player(q).life);
+        let live: Vec<PlayerId> = s.opps.iter().copied().filter(|&q| g.player(q).life > 0).collect();
+        let low_q = crate::engine::life::lowest_face(g, &live);
         for &q in &s.opps {
             if !crate::engine::values::may_target_player(g, p, q, d.colors) {
                 continue;
@@ -1456,13 +1457,13 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
                 continue;
             }
             let dmg = total;
-            if crate::engine::life::would_die(g, q, dmg) {
+            if crate::engine::life::damage_kills(g, Some(p), None, q, dmg) {
                 o.push(Opt {
                     utility: 9.0,
                     label: format!("{} to the face ({})", d.name, g.player(q).name),
                     act: Some(Action::Face { card: c, q, kick: 0 }),
                 });
-            } else if kick > 0 && crate::engine::life::would_die(g, q, dmg + 2) {
+            } else if kick > 0 && crate::engine::life::damage_kills(g, Some(p), None, q, dmg + 2) {
                 o.push(Opt {
                     utility: 9.0,
                     label: format!("{} kicked to the face ({})", d.name, g.player(q).name),

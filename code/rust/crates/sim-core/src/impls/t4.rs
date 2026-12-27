@@ -375,7 +375,9 @@ fn yuriko(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i3
     pl.seen.insert(c);
     let cmc = g.db.get(c).cmc as i32;
     if cmc != 0 {
-        each_opp_loses(g, p, cmc)?;
+        for q in opps(g, p) {
+            lose_life(g, q, cmc, Some(p), "triggers", Some(false))?; // life loss, not damage
+        }
     }
     crate::glog!(g, "    Yuriko reveals {}: each opponent loses {}", name(g, c), cmc);
     Ok(())
@@ -769,13 +771,29 @@ fn sharpshooter(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 fn chainwhirler(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = owner(g, src);
     if m == src && trigger_window(g, o, Some(src), "1 damage to each opponent and their creatures", Some(5.0))? {
-        let mut hits = vec![];
-        for q in opps(g, o) {
-            lose_life(g, q, 1, Some(o), "triggers", None)?;
-            hits.extend(g.player(q).perms.iter().map(|&x| (x, 1)));
-        }
         let ll = crate::engine::life::has_lifelink(g, src);
-        let dealt = crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
+        let mut dealt = 0;
+        // one event: each opponent and each creature and planeswalker they control
+        crate::engine::removal::at_once(g, |g| {
+            let (mut hits, mut walkers) = (vec![], vec![]);
+            for q in opps(g, o) {
+                let prev = std::mem::replace(&mut g.damage_src, Some(src));
+                dealt += crate::engine::life::lose_life_dealt(g, q, 1, Some(o), "triggers", None)?;
+                g.damage_src = prev;
+                for &x in &g.player(q).perms {
+                    if crate::engine::damage::is_walker(g, x) {
+                        walkers.push(x);
+                    } else {
+                        hits.push((x, 1));
+                    }
+                }
+            }
+            for w in walkers {
+                dealt += crate::engine::damage::planeswalker(g, o, Some(src), w, 1, None)?;
+            }
+            dealt += crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
+            Ok(())
+        })?;
         crate::engine::life::lifelink(g, src, ll, dealt)?;
     }
     Ok(())
@@ -1707,8 +1725,7 @@ pub fn bond_pick(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
     if loop_closed(g, p) && os.iter().any(|&q| can_die(g, q)) {
         os.retain(|&q| can_die(g, q));
     }
-    let dead: Vec<PlayerId> =
-        os.iter().copied().filter(|&q| g.player(q).life <= n && !g.player(q).life_locked).collect();
+    let dead: Vec<PlayerId> = os.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, n)).collect();
     if !dead.is_empty() {
         return max_by(&dead, |q| threat(g, p, q));
     }

@@ -133,32 +133,36 @@ pub struct PutIn {
     pub tapped: bool,
     /// the card is this player's: it goes back to their zones
     pub owner: Option<PlayerId>,
-    /// the caller's effect runs the land's own `land_etb` as it is put in
-    pub own_etb: bool,
 }
 
 impl PutIn {
-    pub const TAPPED: PutIn = PutIn { tapped: true, owner: None, own_etb: false };
+    pub const TAPPED: PutIn = PutIn { tapped: true, owner: None };
 }
 
 /// An effect puts land card `c` (already out of its zone) onto the battlefield under p's control: with the land's own
-/// enters-tapped rule, and with landfall. Every effect that puts a land in comes here, apart from one that plays it
+/// enters-tapped rule, its own enters ability and landfall. Every effect that puts a land in comes here, apart from one
+/// that plays it
 pub fn land_put_in(g: &mut Game, p: PlayerId, c: CardId, how: PutIn) -> Res<PermId> {
-    let l = arrive_put_in(g, p, c, how)?;
+    let l = put_land(g, p, c, how.tapped)?;
+    arrived(g, p, l, how)?;
     landfall(g, p)?;
     Ok(l)
 }
 
-/// `land_put_in` for lands put in at once: all are on the battlefield before the first landfall resolves, and each is
-/// a landfall of its own
+/// `land_put_in` for lands put in at once. Each is tapped or not by the board as it was before any of them (CR 614.12),
+/// all are on the battlefield before the first enters ability or landfall, and each is a landfall of its own
 pub fn lands_put_in(g: &mut Game, p: PlayerId, cs: &[CardId], how: PutIn) -> Res {
     if let [c] = cs {
         return land_put_in(g, p, *c, how).map(|_| ());
     }
     crate::engine::repl::resolving_with(g, |g| {
-        let mut put = vec![];
+        let mut tapped = vec![];
         for &c in cs {
-            put.push(arrive_put_in(g, p, c, how)?);
+            tapped.push(how.tapped || entering_tapped(g, p, c)?);
+        }
+        let put: Vec<PermId> = cs.iter().zip(tapped).map(|(&c, t)| g.add_land(p, c, t)).collect();
+        for &l in &put {
+            arrived(g, p, l, how)?;
         }
         let entered = crate::engine::zones::lands_entered(g, p)?;
         for l in put {
@@ -175,18 +179,17 @@ pub fn lands_put_in(g: &mut Game, p: PlayerId, cs: &[CardId], how: PutIn) -> Res
     })
 }
 
-/// the land on the battlefield, before its landfall
-fn arrive_put_in(g: &mut Game, p: PlayerId, c: CardId, how: PutIn) -> Res<PermId> {
-    let l = put_land(g, p, c, how.tapped)?;
+/// a land an effect put in, before its landfall: whose card it is, and its own "enters" ability (Bojuka Bog, a bounce
+/// land, Mystic Sanctuary, a Saga's first lore counter)
+fn arrived(g: &mut Game, p: PlayerId, l: PermId, how: PutIn) -> Res {
     if let Some(o) = how.owner {
         g.owners_exile(l, p, o);
+        g.perm_mut(l).orig = o;
     }
-    // The land's own "enters" ability (Bojuka Bog, a bounce land, Mystic Sanctuary) runs here only for the callers that
-    // ask: running it for every put-in land is a later item, and this is its one place
-    if how.own_etb && g.perm(l).on_bf {
+    if g.perm(l).on_bf {
         cardcode::land_etb(g, p, l)?;
     }
-    Ok(l)
+    Ok(())
 }
 
 /// a permanent that turns into a land (a transform, Song of the Dryads) has not entered: no sweep treats it as new
@@ -247,115 +250,10 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
     }
 }
 
-/// the AI: pay n life so land cd enters untapped? Yes when life is comfortable and the untapped land lets p cast
-/// something this turn (or keep an answer up) that it could not with the land tapped (`untapped_land_casts`)
+/// the AI: pay n life so land cd enters untapped? Yes when life is comfortable and the untapped land lets p cast or
+/// activate something this turn (or keep an answer up) that it could not with the land tapped (`engine::shock`)
 pub fn pays_for_land(g: &Game, p: PlayerId, cd: CardId, n: i32) -> bool {
-    g.player(p).life > n + 10 && untapped_land_casts(g, p, cd)
-}
-
-/// Is there a spell, or two, that p can cast this turn with land card cd untapped on its battlefield and cannot
-/// without it, colours included? From the hand, the command zone, the graveyard, the top of the library and exile;
-/// only instant speed when p can cast no sorcery any more this turn. A ninjutsu p can still use this turn counts as
-/// one of them (the AI holds that mana back), and the free mana cards in hand help to pay
-fn untapped_land_casts(g: &Game, p: PlayerId, cd: CardId) -> bool {
-    use crate::engine::mana::{can_pay_spell, cost_of, cost_of_x, mana_units, plan_pay};
-    let pl = g.player(p);
-    let sorcery_later = g.active == Some(p) && g.step != crate::state::Step::End;
-    let in_time = |c: CardId| sorcery_later || crate::human::legal::instant_speed(g, p, c);
-    // (card, generic, pips); no card: an activation
-    let mut spells: Vec<(Option<CardId>, u32, String)> = vec![];
-    // (the top card under Mystic Forge or Realmwalker and their kind; a card p may cast from exile, warped or held)
-    let top = crate::impls::karn_engines::forge_top_card(g, p).or_else(|| crate::impls::t3_marwyn::castable_top(g, p));
-    let elsewhere = top.into_iter().chain(crate::impls::generic_paths::warped_in_exile(g, p)).map(|c| (c, "lib"));
-    let own = pl.hand.iter().map(|&c| (c, "hand")).chain(pl.cmds_in_zone().map(|c| (c, "cmd"))).chain(elsewhere);
-    for (c, zone) in own {
-        let d = g.db.get(c);
-        if d.land || c == cd || !in_time(c) || !crate::engine::cast::castable(g, p, c, zone) {
-            continue;
-        }
-        // an {X} spell is worth casting from X = 1
-        let (gn, pips) = if d.xcount > 0 { cost_of_x(g, p, c, d.xcount as i32) } else { cost_of(g, p, c) };
-        spells.push((Some(c), gn, pips));
-    }
-    for &c in &pl.gy {
-        if g.db.get(c).land || !in_time(c) {
-            continue;
-        }
-        let price = crate::engine::gycast::flashback_price(g, p, c).or_else(|| {
-            let may = !crate::engine::gycast::ways(g, p, c).is_empty() || crate::engine::gycast::gyp(g, p, c).is_some();
-            may.then(|| crate::engine::gycast::price(g, p, c, 1))
-        });
-        if let Some((gn, pips)) = price {
-            spells.push((Some(c), gn, pips));
-        }
-    }
-    spells.extend(crate::impls::t4::ninjutsu_ahead(g, p).into_iter().map(|(gn, pips)| (None, gn, pips)));
-    if spells.is_empty() {
-        return false;
-    }
-    let rocks = free_mana_in_hand(g, p, cd);
-    let mut units = mana_units(g, p, false);
-    units.extend(rocks.iter().copied());
-    let reach = units.iter().map(|u| u.amt).sum::<u32>() + 3; // (what one land can add, doublers included)
-    spells.retain(|s| s.1 + s.2.len() as u32 <= reach);
-    let pays = |g: &Game, units: &[crate::engine::mana::Unit], i: usize| {
-        let with = || plan_pay(g, units, spells[i].1, &spells[i].2).is_some();
-        match spells[i].0 {
-            Some(c) => can_pay_spell(g, p, c, spells[i].1, &spells[i].2, false) || (!rocks.is_empty() && with()),
-            None => with(),
-        }
-    };
-    let one: Vec<usize> = (0..spells.len()).filter(|&i| !pays(g, &units, i)).collect();
-    let both = |a: usize, b: usize| (spells[a].1 + spells[b].1, format!("{}{}", spells[a].2, spells[b].2));
-    let mut two = vec![];
-    for a in 0..spells.len() {
-        for b in a + 1..spells.len() {
-            let (gn, pips) = both(a, b);
-            if gn + pips.len() as u32 <= reach && plan_pay(g, &units, gn, &pips).is_none() {
-                two.push((gn, pips));
-            }
-        }
-    }
-    if one.is_empty() && two.is_empty() {
-        return false;
-    }
-    let mut after = g.clone();
-    let l = after.add_land(p, cd, false);
-    if !g.db.get(cd).land {
-        after.perm_mut(l).data.set(DataKey::LandFace, Val::Bool(true)); // a modal card as its land face
-    }
-    after.bf_ver += 1;
-    let mut units = mana_units(&after, p, false);
-    units.extend(rocks.iter().copied());
-    if one.iter().any(|&i| pays(&after, &units, i)) {
-        return true;
-    }
-    two.iter().any(|(gn, pips)| plan_pay(&after, &units, *gn, pips).is_some())
-}
-
-/// the mana cards in p's hand that cost nothing and can be used at once (`land` is the land in question)
-fn free_mana_in_hand(g: &Game, p: PlayerId, land: CardId) -> Vec<crate::engine::mana::Unit> {
-    use crate::cards::Colors;
-    use crate::engine::mana::{Source, Unit};
-    let hand = &g.player(p).hand;
-    let any = Colors::from_letters("WUBRG");
-    hand.iter()
-        .filter_map(|&c| {
-            let (colours, amount) = match &*g.db.get(c).name {
-                "Lotus Petal" => (any, 1),
-                "Mana Crypt" => (Colors::NONE, 2),
-                "Mox Diamond" if hand.iter().any(|&x| x != land && g.db.get(x).land) => (any, 1),
-                "Chrome Mox" => {
-                    let imprint =
-                        hand.iter().map(|&x| g.db.get(x)).filter(|d| !d.land && !d.types.has(Types::ARTIFACT));
-                    let colours = imprint.fold(Colors::NONE, |a, d| a.union(d.colors));
-                    (colours, u32::from(!colours.is_empty()))
-                }
-                _ => return None,
-            };
-            (amount > 0).then(|| Unit::free(Source::HandCard(c), colours, amount))
-        })
-        .collect()
+    g.player(p).life > n + 10 && crate::engine::shock::untapped_land_casts(g, p, cd)
 }
 
 /// the colours p's lands make (for land choice: which new colours a land adds)
@@ -588,12 +486,9 @@ pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
 /// tapped.
 pub fn play_land_card_tapped(g: &mut Game, p: PlayerId, c: CardId, how: &str, tapped: Option<bool>) -> Res {
     trim_play_marks(g, p, c); // (a land taken out of the hand by card code: no stale mark left behind)
-    let rule = g.db.get(c).enters_rule;
-    let l = match (tapped, rule) {
+    let l = match (tapped, shock_cost(g, p, c)) {
         (Some(t), _) => g.add_land(p, c, t),
-        (None, Some(EnterRule::Pay(n)))
-            if !crate::engine::mana::moon_card(g, c) && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
-        {
+        (None, Some(n)) => {
             let paid = if crate::human::is_human(g, p) {
                 let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
                 crate::human::choices::yes_no(g, p, &prompt)?
@@ -611,6 +506,15 @@ pub fn play_land_card_tapped(g: &mut Game, p: PlayerId, c: CardId, how: &str, ta
             g.add_land(p, c, tapped)
         }
     };
+    // an opponent's land card played from exile (Praetor's Grasp) is still theirs
+    if g.player(p).stolen.contains_key(&c)
+        && !g.player(p).hand.contains(&c)
+        && let Some(o) = g.player_mut(p).stolen.swap_remove(&c)
+        && o != p
+    {
+        crate::engine::zones::played_from_hand(g, p, c);
+        g.owners_exile(l, p, o);
+    }
     let pl = g.player_mut(p);
     pl.land_turn = pl.turns as i32;
     cardcode::land_etb(g, p, l)?; // CI.LAND_ETB (Bojuka Bog ...)
@@ -779,7 +683,9 @@ pub fn true_fetch(name: &str) -> Option<&'static str> {
 pub fn shock_cost(g: &Game, p: PlayerId, c: CardId) -> Option<i32> {
     match g.db.get(c).enters_rule {
         Some(EnterRule::Pay(n))
-            if !crate::engine::mana::moon_card(g, c) && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
+            if !crate::engine::mana::moon_card(g, c)
+                && !crate::impls::t12_windgrace::lands_enter_untapped(g, p) // nothing to pay for under Spelunking
+                && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
         {
             Some(n)
         }
@@ -848,7 +754,7 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         let now: Vec<_> = scored
             .iter()
             .copied()
-            .filter(|&(x, _)| !land_enters_tapped(g, p, x) && untapped_land_casts(g, p, x))
+            .filter(|&(x, _)| !land_enters_tapped(g, p, x) && crate::engine::shock::untapped_land_casts(g, p, x))
             .collect();
         c = best(&now).map_or(c, |x| x.0);
     }
@@ -867,8 +773,11 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     if kinds.is_some() {
         lose_life(g, p, 1, Some(p), "other", None)?;
     }
-    put_land(g, p, c, tapped)?;
+    let found = put_land(g, p, c, tapped)?;
     crate::glog!(g, "    cracks {} for {}", name, g.db.get(c).name);
+    if g.perm(found).on_bf {
+        cardcode::land_etb(g, p, found)?; // the found land's own "enters" ability
+    }
     if went && !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![fetch] })?;
     }
@@ -1518,8 +1427,16 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     for q in &mut g.players {
         q.flag_turn.shift_remove("hall_no_legend");
     }
+    // a second turn of p's in one round (an extra turn: right after p's own, or after another player's): a new turn
+    // stamp, though the round and the player are the same
+    let round = g.round;
+    let follows_its_own = g.active == Some(p) && g.turn_round == round;
     g.active = Some(p);
-    g.turn_round = g.round;
+    g.turn_round = round;
+    let pl = g.player_mut(p);
+    if pl.begun_round.replace(round) == Some(round) || follows_its_own {
+        pl.extra_begun += 1;
+    }
     g.turn_enter = g.enter_no; // t0-zurgo: tokens born after this entered this turn
     g.out_of_combat.clear();
     for m in &mut g.perms {

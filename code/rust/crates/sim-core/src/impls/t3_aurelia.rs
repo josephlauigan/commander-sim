@@ -507,6 +507,14 @@ fn fighter_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Player
 }
 
 // ================================================================== Gisela, Blade of Goldnight
+/// does `victim` control a Gisela that halves damage to them and theirs?
+pub fn has_gisela(g: &Game, victim: PlayerId) -> bool {
+    !g.hooks.is_empty()
+        && g.db
+            .id(GISELA)
+            .is_some_and(|gc| g.player(victim).perms.iter().any(|&m| live(g, m) && g.perm(m).cd == Some(gc)))
+}
+
 /// damage n about to be dealt to player `victim` or a permanent they control, after every Gisela: doubled once per
 /// Gisela an opponent of theirs controls, half prevented (rounded up) once per Gisela they control. The affected
 /// player orders the replacements: halves first, then doubles.

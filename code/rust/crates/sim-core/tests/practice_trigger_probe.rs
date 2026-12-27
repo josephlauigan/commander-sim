@@ -1137,15 +1137,7 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "tymna_esior: Stiltzkin, Moogle Merchant",
-        "found 2026-12-18 (JD put it in the Tymna/Esior list): Approximate from regex tags, no card code: the {2},{T} donate-and-draw ability did not fire in the driven moments; open for JD (not accepted).",
-    ),
-    (
         "tymna_esior: The Cruelty of Gix",
-        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
-    ),
-    (
-        "tymna_esior: The Restoration of Eiganjo // Architect of Restoration",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (

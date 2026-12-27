@@ -33,7 +33,7 @@ use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
-use crate::state::{CopyExc, Ctx, DataKey, Game, PermData, TurnStamp, Val};
+use crate::state::{CopyExc, Ctx, DataKey, Game, PermData, Val};
 use crate::sym::{Sym, intern};
 
 // ------------------------------------------------------------------ helpers (shared with rules.rs and rules2.rs)
@@ -148,7 +148,7 @@ pub(crate) fn best_target_any_from(g: &mut Game, p: PlayerId, n: i32, src: Optio
             None => Ok(()),
         }
     };
-    if let Some(&q) = faces.iter().find(|&&q| crate::engine::life::would_die(g, q, n)) {
+    if let Some(&q) = faces.iter().find(|&&q| crate::engine::life::damage_kills(g, Some(p), src, q, n)) {
         return face(g, q);
     }
     let tg: Vec<PermId> = opps
@@ -787,7 +787,7 @@ fn x_tutor_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
 fn gsz(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x;
     put_creature(g, p, |g, y| g.db.get(y).cmc as i32 <= x && g.db.get(y).colors.has('G'), true)?;
-    Ok("gy")
+    Ok("shuffle") // "Shuffle Green Sun's Zenith into its owner's library."
 }
 
 /// Chord of Calling ({X}{G}{G}{G}, convoke: t3._x_tutor): X = spare mana and creatures; a creature with mana value X
@@ -1492,7 +1492,7 @@ fn hour_rev(g: &mut Game, _p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// used its ability can still proliferate, and a proliferate counts as one use. Here the framework's use is the round
 /// stamp with its count (LoyaltyN); Ichormoon's is the stamp without one.
 fn ichor_used(g: &Game, p: PlayerId, w: PermId) -> bool {
-    let st = TurnStamp { round: g.round, active: Some(p) };
+    let st = g.stamp_of(p);
     g.perm(w).loyalty_used == Some(st) && g.perm(w).data.get(DataKey::LoyaltyN).is_none()
 }
 
@@ -1515,7 +1515,7 @@ fn ichormoon_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if ichor_used(g, p, w) {
         return Ok(false);
     }
-    let st = TurnStamp { round: g.round, active: Some(p) };
+    let st = g.stamp_of(p);
     let x = g.perm_mut(w);
     x.loyalty_used = Some(st);
     x.data.remove(DataKey::LoyaltyN);

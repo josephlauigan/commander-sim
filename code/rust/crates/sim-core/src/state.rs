@@ -435,11 +435,14 @@ pub struct CastLock {
     pub end: LockEnd,
 }
 
-/// Python's `turn_stamp(g)`: (round, the active player). Used for "this turn" flags.
+/// Python's `turn_stamp(g)`: (round, the active player), with that player's count of extra turns. Used for "this turn"
+/// flags; with another player's id in `active` (`Game::stamp_of`), for "once in that player's turn each round".
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TurnStamp {
     pub round: u32,
     pub active: Option<PlayerId>,
+    /// `PlayerState::extra_begun`: a turn and the extra turn that follows it have the same round and active player
+    pub extra: u32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -647,6 +650,10 @@ pub struct Player {
     /// practice mode: the mana a person has made and not spent (Python's `p.pool`; inert for AI seats)
     pub pool: crate::human::mana::ManaPool,
     pub extra_combats: u32,
+    /// turns this player has begun in a round that already had one of theirs (`TurnStamp::extra`)
+    pub extra_begun: u32,
+    /// the round of the last turn this player began (`turn::step_start`)
+    pub begun_round: Option<u32>,
     pub combat_no: u32,
     pub spells_this_turn: u32,
     pub land_played: bool,
@@ -981,6 +988,8 @@ impl Player {
             mana: Default::default(),
             pool: Default::default(),
             extra_combats: 0,
+            extra_begun: 0,
+            begun_round: None,
             combat_no: 0,
             spells_this_turn: 0,
             land_played: false,
@@ -1338,6 +1347,8 @@ pub struct Game {
     /// before the end-of-turn window ahead of seat 0, while `active` still names the last turn's player; an effect that
     /// lasts "until your next turn" for a player who has left the game reads this (Liliana, the Last Hope's +1)
     pub turn_round: u32,
+    /// the damage event under way: what it killed dies when all of it is dealt (`engine::damage`)
+    pub dmg_event: Option<Box<crate::engine::damage::Event>>,
     pub active: Option<PlayerId>,
     pub step: Step,
     pub over: bool,
@@ -1762,6 +1773,7 @@ impl Game {
             rng,
             round: 0,
             turn_round: 0,
+            dmg_event: None,
             active: None,
             step: Step::Start,
             over: false,
@@ -1992,7 +2004,16 @@ impl Game {
     }
 
     pub fn turn_stamp(&self) -> TurnStamp {
-        TurnStamp { round: self.round, active: self.active }
+        TurnStamp {
+            round: self.round,
+            active: self.active,
+            extra: self.active.map_or(0, |a| self.player(a).extra_begun),
+        }
+    }
+
+    /// the stamp of p's turn in this round: the same from any player's turn until p takes an extra one
+    pub fn stamp_of(&self, p: PlayerId) -> TurnStamp {
+        TurnStamp { round: self.round, active: Some(p), extra: self.player(p).extra_begun }
     }
 
     /// Do the cast checks (`engine::cast::castable`) have anything to look at: a hooked card, or a cast lock / split

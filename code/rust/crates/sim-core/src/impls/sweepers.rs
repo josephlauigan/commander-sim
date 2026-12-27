@@ -175,7 +175,8 @@ pub fn eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerId>) {
         if ol > 0.0 {
             ol += 0.25 * rule.power as f64 * opps.len() as f64; // the damage to each opponent, a bonus on a real sweep
         }
-        let dead: Vec<&PlayerId> = opps.iter().filter(|&&q| crate::engine::life::would_die(g, q, rule.power)).collect();
+        let dead: Vec<&PlayerId> =
+            opps.iter().filter(|&&q| crate::engine::life::damage_kills(g, Some(p), rule.src, q, rule.power)).collect();
         ol += 30.0 * dead.len() as f64;
         if !opps.is_empty() && dead.len() == opps.len() {
             ol += 100.0; // it wins the game
@@ -238,9 +239,28 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
     if kind == "brutal" || kind == "ignite" {
         let src = if kind == "ignite" { rule.src } else { army_of(g, p) };
         let hits: Vec<(PermId, i32)> = doomed.iter().map(|&m| (m, rule.power)).collect();
-        let dealt = damage_creatures(g, p, src, &hits)?;
+        let ll = src.is_some_and(|s| crate::engine::life::has_lifelink(g, s));
+        let mut dealt = 0;
+        // one event: the creatures and, for Ignite, "and each opponent"
+        crate::engine::removal::at_once(g, |g| {
+            dealt = damage_creatures(g, p, src, &hits)?;
+            if kind == "ignite" && rule.power > 0 {
+                let prev = std::mem::replace(&mut g.damage_src, src);
+                for q in g.opps(p).collect::<Vec<_>>() {
+                    dealt = dealt.saturating_add(crate::engine::life::lose_life_dealt(
+                        g,
+                        q,
+                        rule.power,
+                        Some(p),
+                        "burn",
+                        None,
+                    )?);
+                }
+                g.damage_src = prev;
+            }
+            Ok(())
+        })?;
         if let Some(s) = src {
-            let ll = crate::engine::life::has_lifelink(g, s);
             crate::engine::life::lifelink(g, s, ll, dealt)?;
         }
     } else {
@@ -248,12 +268,6 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
             if g.perm(m).on_bf {
                 die(g, m, if kind == "fear" { "sba" } else { "destroy" })?;
             }
-        }
-    }
-    if kind == "ignite" && rule.power > 0 {
-        // "and each opponent"
-        for q in g.opps(p).collect::<Vec<_>>() {
-            lose_life(g, q, rule.power, Some(p), "burn", None)?;
         }
     }
     check_state(g)
@@ -323,8 +337,11 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let mut left = 3;
     // lethal to a player: all of it at that player
     let faces = crate::engine::choice::target_opps(g, p);
-    if let Some(q) =
-        faces.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, 3)).min_by_key(|&q| g.player(q).life)
+    if let Some(q) = faces
+        .iter()
+        .copied()
+        .filter(|&q| crate::engine::life::damage_kills(g, Some(p), Some(src), q, 3))
+        .min_by_key(|&q| g.player(q).life)
     {
         crate::glog!(g, "    Inferno Titan deals 3 damage to {}", g.player(q).name);
         lose_life(g, q, 3, Some(p), "burn", None)?;
@@ -383,29 +400,28 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
             dealt += crate::engine::life::removal_damage(g, p, Some(src), m, cost, None)?;
             left -= cost;
         }
+        if left > 0 {
+            // a planeswalker it cannot kill loses the rest of the loyalty, else the opponent with the least life
+            let walker = opps
+                .iter()
+                .flat_map(|&q| g.player(q).perms.clone())
+                .filter(|&m| {
+                    let x = g.perm(m);
+                    x.on_bf && !x.phased && x.loyalty.is_some() && !untargetable(g, m)
+                })
+                .max_by_key(|&m| g.perm(m).loyalty.unwrap_or(0));
+            if let Some(w) = walker {
+                dealt += crate::engine::life::removal_damage(g, p, Some(src), w, left, None)?;
+            } else if let Some(q) = crate::engine::life::lowest_face(g, &faces) {
+                let prev = std::mem::replace(&mut g.damage_src, Some(src));
+                let r = crate::engine::life::lose_life_dealt(g, q, left, Some(p), "burn", None);
+                g.damage_src = prev;
+                dealt += r?;
+            }
+        }
         Ok(())
     })?;
     crate::engine::life::lifelink(g, src, lifelink, dealt)?;
-    if left > 0 {
-        // a planeswalker it cannot kill loses the rest of the loyalty, else the opponent with the least life
-        let walker = opps
-            .iter()
-            .flat_map(|&q| g.player(q).perms.clone())
-            .filter(|&m| {
-                let x = g.perm(m);
-                x.on_bf && !x.phased && x.loyalty.is_some() && !untargetable(g, m)
-            })
-            .max_by_key(|&m| g.perm(m).loyalty.unwrap_or(0));
-        if let Some(w) = walker {
-            let l = g.perm(w).loyalty.unwrap_or(0) - left;
-            g.perm_mut(w).loyalty = Some(l);
-            if l <= 0 {
-                apply_removal(g, Some(p), w, "dmg6", None)?;
-            }
-        } else if let Some(q) = crate::engine::life::lowest_face(g, &faces) {
-            lose_life(g, q, left, Some(p), "burn", None)?;
-        }
-    }
     check_state(g)
 }
 
@@ -463,12 +479,7 @@ fn ral_run(g: &mut Game, p: PlayerId, n: i64) -> Res {
             crate::engine::removal::at_once(g, |g| {
                 // a planeswalker loses 2 loyalty
                 for m in walkers {
-                    let l = g.perm(m).loyalty.unwrap_or(0);
-                    if l <= 2 {
-                        apply_removal(g, Some(p), m, "dmg6", None)?;
-                    } else {
-                        g.perm_mut(m).loyalty = Some(l - 2);
-                    }
+                    apply_removal(g, Some(p), m, "dmg2", None)?;
                 }
                 damage_creatures(g, p, None, &hits)?;
                 Ok(())

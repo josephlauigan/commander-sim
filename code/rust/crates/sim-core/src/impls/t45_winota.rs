@@ -50,7 +50,6 @@
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{castable, casts_this_turn, on_cast};
 use crate::engine::control::{Duration, GoadFor, gain_control, goad};
-use crate::engine::life::prevents_damage;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, trigger_window, trigger_window_card};
@@ -279,10 +278,7 @@ fn one_spell(g: &Game, _src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bo
 /// the 5 damage's worth: a player it kills (9), else the best creature it kills (its value less the enchantment's)
 fn noon_value(g: &Game, p: PlayerId) -> f64 {
     let n = 5i32.saturating_mul(crate::engine::combat::fiery(g, p));
-    let lethal = g.opps(p).any(|q| {
-        let x = g.player(q);
-        x.life <= n && !x.life_locked && !prevents_damage(g, q, Some(p))
-    });
+    let lethal = g.opps(p).any(|q| crate::engine::life::damage_kills(g, Some(p), None, q, 5));
     if lethal {
         return 9.0;
     }

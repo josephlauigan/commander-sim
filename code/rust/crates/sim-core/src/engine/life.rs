@@ -26,11 +26,44 @@ pub fn loss_event_key(g: &Game) -> (i64, i64) {
     (g.work as i64, g.stack_pushes as i64)
 }
 
-/// Would n damage to q, or losing n life, put q out of the game? The question behind every burn, drain and ping chosen
-/// to kill: a life total that can't change loses nothing, and a player who can't lose stays in.
+/// Would losing n life put q out of the game? The question behind every drain chosen to kill (for damage ask
+/// `damage_kills`): a life total that can't change loses nothing, and a player who can't lose stays in, Phyrexian
+/// Unlife's controller at 0 or less life included. Bloodletter of Aclazotz doubles the loss.
 pub fn would_die(g: &Game, q: PlayerId, n: i32) -> bool {
     let x = g.player(q);
-    !x.life_locked && x.life <= n && !crate::impls::t0_giada::cant_lose(g, q)
+    !x.life_locked
+        && x.life <= crate::impls::t45_edgar::bloodletter(g, q, n)
+        && !crate::impls::t0_giada::cant_lose(g, q)
+        && !crate::impls::tymna_cards::unlife(g, q)
+}
+
+/// Would n damage from `actor`'s permanent `from` (None: a spell or ability with no permanent) put q out of the game?
+/// The question behind every burn and ping chosen to kill: what is really dealt, and where it goes.
+pub fn damage_kills(g: &Game, actor: Option<PlayerId>, from: Option<PermId>, q: PlayerId, n: i32) -> bool {
+    amount_kills(g, actor, q, crate::engine::damage::amount(g, actor, from, q, n))
+}
+
+/// `damage_kills` for an amount the multipliers have already been applied to (attackers' damage, added up)
+pub fn amount_kills(g: &Game, actor: Option<PlayerId>, q: PlayerId, n: i32) -> bool {
+    if n <= 0 || prevents_damage(g, q, actor) || crate::impls::t12_lightpaws::pariah_of(g, q).is_some() {
+        return false;
+    }
+    let x = g.player(q);
+    if x.life <= 0 && crate::impls::tymna_cards::unlife(g, q) {
+        // Phyrexian Unlife: the damage is dealt as poison counters
+        let k = repl::counters(g, q, repl::On::Player(q), repl::Ctr::Poison, n, repl::Path::POISON);
+        return repl::poison_ok(g, q)
+            && (x.poison as i32).saturating_add(k) >= 10
+            && !crate::impls::t0_giada::cant_lose(g, q);
+    }
+    let mut left = n;
+    if x.life >= 1 && crate::impls::alela::serra_floor(g, q, &mut left) {
+        return false;
+    }
+    if crate::impls::t6_stax::grace_active(g, q) {
+        return false; // Angel's Grace: damage leaves 1 life
+    }
+    would_die(g, q, left)
 }
 
 /// The face a burn or drain takes when it kills nobody: the lowest life among those it can still take from, else the
@@ -38,6 +71,13 @@ pub fn would_die(g: &Game, q: PlayerId, n: i32) -> bool {
 pub fn lowest_face(g: &Game, faces: &[PlayerId]) -> Option<PlayerId> {
     let spared = |q: PlayerId| g.player(q).life_locked || crate::impls::t0_giada::cant_lose(g, q);
     faces.iter().copied().min_by_key(|&q| (spared(q), g.player(q).life))
+}
+
+/// what combat damage to player p comes to after everything but Gisela, which combat applies first
+pub(crate) fn combat_amount(g: &Game, by: Option<PlayerId>, from: Option<PermId>, p: PlayerId, n: i32) -> i32 {
+    let (k, add) = by
+        .map_or((1, 0), |b| (crate::engine::damage::times(g, b, from, p), crate::engine::damage::plus(g, b, from, p)));
+    n.saturating_mul(k).saturating_mul(stagger_mult(g, p)).saturating_add(add)
 }
 
 /// p loses n life (or is dealt n damage) from src. Python's `lose_life`.
@@ -66,20 +106,26 @@ pub fn lose_life_dealt(
     }
     let damage = damage.unwrap_or(DAMAGE_KINDS.contains(&kind));
     let mut n = n;
-    if damage && let Some(s) = src.filter(|&s| s != p) {
-        // Fiery Emancipation: triple damage, once per copy (--- Tiers 4/5 (winota): Angrath's Marauders: double)
-        n = n.saturating_mul(crate::engine::combat::fiery(g, s));
-    }
     if damage {
-        n = n.saturating_mul(stagger_mult(g, p)); // Lightning, Army of One
-    }
-    if damage && kind != "combat" {
-        n = crate::impls::t3_aurelia::gisela_scale(g, p, n); // Gisela, Blade of Goldnight (combat.rs scales combat damage)
+        // (the permanent dealing it, where the caller says: `Game::damage_src`)
+        n = if kind == "combat" {
+            combat_amount(g, src, g.damage_src, p, n) // (combat.rs has applied Gisela)
+        } else {
+            crate::engine::damage::amount(g, src, g.damage_src, p, n)
+        };
+        if n <= 0 {
+            return Ok(0);
+        }
     }
     let dealt_n = n; // the damage dealt: Bloodletter's doubling below is of the life lost
     if locked {
-        // the life total can't change: nothing is lost, but damage that is not prevented was dealt
-        return Ok(if damage && !prevents_damage(g, p, src) { dealt_n } else { 0 });
+        // the life total can't change: nothing is lost, but damage that is not prevented was dealt, and Phyrexian
+        // Unlife's poison counters are no change of the life total
+        if !damage || prevents_damage(g, p, src) {
+            return Ok(0);
+        }
+        crate::impls::tymna_cards::unlife_infect(g, p, dealt_n);
+        return Ok(dealt_n);
     }
     n = crate::impls::t45_edgar::bloodletter(g, p, n); // --- Tiers 4/5 (edgar): Bloodletter of Aclazotz
     if damage && prevents_damage(g, p, src) {
@@ -98,7 +144,8 @@ pub fn lose_life_dealt(
     if damage && kind != "combat" {
         g.player_mut(p).nc_dmg_this = true;
     }
-    if damage && crate::impls::tymna_cards::unlife_infect(g, p, n) {
+    // (as many counters as the damage dealt: Bloodletter doubles a life loss, and there is none)
+    if damage && crate::impls::tymna_cards::unlife_infect(g, p, dealt_n) {
         return Ok(dealt); // Phyrexian Unlife at 0 or less life: the damage is dealt as poison counters
     }
     // --- card-models-3: Angel's Grace: damage that would reduce p's life total to less than 1 reduces it to 1
@@ -140,19 +187,15 @@ pub fn lose_life_dealt(
     Ok(dealt)
 }
 
-/// the damage `n` from p's permanent `src` (if any) to the creature `m` as it is dealt: Fiery Emancipation, Stagger and
-/// Gisela change the amount, and damage that is prevented (a prevention effect on `m`, protection, a source whose damage
+/// the damage `n` from p's permanent `src` (if any) to the creature `m` as it is dealt: `damage::amount` changes the
+/// amount, and damage that is prevented (a prevention effect on `m`, protection, a source whose damage
 /// is prevented) is 0. Lifelink gains this, however much toughness `m` has. Only Old Fat Spider's prevention of all of a
 /// creature's damage applies (not the combat-only fogs: this is not combat damage).
 pub fn creature_damage(g: &Game, actor: PlayerId, src: Option<PermId>, m: PermId, n: i32) -> i32 {
     if n <= 0 {
         return 0;
     }
-    let owner = g.perm(m).owner;
-    let mut n = n;
-    n = n.saturating_mul(crate::engine::combat::fiery(g, actor)); // (its own creatures too)
-    n = n.saturating_mul(stagger_mult(g, owner));
-    n = crate::impls::t3_aurelia::gisela_scale(g, owner, n);
+    let n = crate::engine::damage::amount(g, Some(actor), src, g.perm(m).owner, n);
     if damage_is_prevented(g, src, m) {
         return 0;
     }
@@ -193,15 +236,21 @@ pub fn aimed_damage(
     n: i32,
     spell: Option<CardId>,
 ) -> Res<i32> {
+    if crate::engine::damage::is_walker(g, m) {
+        return removal_damage(g, actor, src, m, n, spell); // loyalty, not toughness
+    }
     let d = creature_damage(g, actor, src, m, n);
     if d <= 0 {
-        crate::glog!(g, "    the damage to {} is prevented", g.perm(m).name);
+        // (ward triggers on being targeted, whatever becomes of the damage)
+        if crate::engine::damage::ward(g, actor, m)? {
+            crate::glog!(g, "    the damage to {} is prevented", g.perm(m).name);
+        }
         return Ok(0);
     }
     if d >= toughness_left(g, m) || src.is_some_and(|s| has_deathtouch(g, s)) {
         return removal_damage(g, actor, src, m, n, spell);
     }
-    if actor != g.perm(m).owner && !crate::engine::ward::pay_ward(g, actor, m)? {
+    if !crate::engine::damage::ward(g, actor, m)? {
         return Ok(0);
     }
     damage_creatures(g, actor, src, &[(m, n)])
@@ -210,10 +259,12 @@ pub fn aimed_damage(
 /// `n` damage from `src` (what is dealt, after prevention and doubling) lands on creature m (CR 120.3): -1/-1 counters
 /// from a source with wither or infect, marked damage otherwise. The caller then calls `damaged_creature`
 pub fn put_damage(g: &mut Game, src: Option<PermId>, m: PermId, n: i32) {
-    if src.is_some_and(|s| crate::engine::combat::kw(g, s, "wither") || crate::engine::combat::kw(g, s, "infect")) {
-        repl::put_plus(g, m, -n);
-    } else {
-        mark(g, m, n);
+    match src.filter(|&s| crate::engine::combat::kw(g, s, "wither") || crate::engine::combat::kw(g, s, "infect")) {
+        // (the source's controller puts them: their Vorinclex and the like change the number, not the creature's)
+        Some(s) => {
+            repl::put_counters(g, g.perm(s).owner, m, -n);
+        }
+        None => mark(g, m, n),
     }
 }
 
@@ -326,11 +377,12 @@ pub fn damage_by_sources(g: &mut Game, actor: PlayerId, hits: &[(Option<PermId>,
             }
             // (-1/-1 counters may have left it no toughness: not a destruction, CR 704.5f)
             let cause = if crate::engine::values::etgh(g, m) <= 0 { "sba" } else { "destroy" };
-            if cause == "sba" || !crate::engine::values::indestructible(g, m) {
+            if (cause == "sba" || !crate::engine::values::indestructible(g, m)) && !crate::engine::damage::dying(g, m) {
                 let (name, owner) = (g.perm(m).name, g.perm(m).owner);
                 crate::glog!(g, "    {name} ({}) is dealt {d} damage and dies", g.player(owner).name);
             }
-            crate::engine::zones::die(g, m, cause)?;
+            let by = g.destroyer;
+            crate::engine::damage::kill(g, m, crate::sym::intern(cause), by, false, false)?;
         }
         Ok(())
     })();
@@ -364,12 +416,15 @@ pub fn shrink_creatures(g: &mut Game, hits: &[(PermId, i32)], counters: bool) ->
 
 /// those of `ms` with toughness 0 or less die, all at once (CR 704.3, 704.5f: indestructible does not save them)
 pub fn die_without_toughness(g: &mut Game, ms: &[PermId]) -> Res {
+    if crate::engine::damage::look_later(g, ms) {
+        return Ok(()); // the damage event under way looks once all of it is dealt
+    }
     // (a check inside combat damage or a wipe belongs to that event)
     let opened = g.cur_batch.is_none().then(|| crate::engine::removal::batch_begin(g));
     g.resolving += 1; // nothing their deaths trigger resolves before all of them have died
     let r = (|| -> Res {
         for &m in ms {
-            if g.perm(m).on_bf && g.is_creature(m) && crate::engine::values::etgh(g, m) <= 0 {
+            if g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m) && crate::engine::values::etgh(g, m) <= 0 {
                 crate::glog!(g, "    {} has toughness 0 or less and dies", g.perm(m).name);
                 crate::engine::zones::die(g, m, "sba")?;
             }
@@ -432,8 +487,8 @@ pub fn prevents_damage(g: &Game, p: PlayerId, src: Option<PlayerId>) -> bool {
     if crate::impls::cloud::judgment_shield(g, p, src) {
         return true; // Judgment of Alexander: from sources an opponent controls
     }
-    if !g.hooks.is_empty() && src != Some(p) && hooks::any_prevent_damage(g, p) {
-        return true; // Solitary Confinement
+    if !g.hooks.is_empty() && hooks::any_prevent_damage(g, p) {
+        return true; // Solitary Confinement: all damage to its controller, their own sources' too
     }
     // protection from everything stops damage from every source, our own included (Pestilence, Ancient Tomb)
     g.player(p).ring_prot
@@ -475,6 +530,10 @@ pub fn check_state(g: &mut Game) -> Res {
         return Ok(());
     }
     g.tick()?;
+    if let Some(e) = g.dmg_event.as_mut() {
+        e.skipped = true; // nothing is looked at until all of the event's damage is dealt (`removal::at_once`)
+        return Ok(());
+    }
     if !g.hooks.is_empty() {
         hooks::fire_sba(g)?;
     }

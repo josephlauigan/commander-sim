@@ -193,7 +193,9 @@ fn thrasios_can_be_activated_again_and_again() {
     let u = use_perm(&g, th);
     // the scry each time: leave it on top (pick the first choice)
     let mut answers = vec![u, by_text("activate it N times"), by_text("5 times")];
-    answers.extend((0..5).map(|_| pick(0))); // the scry each time: leave it on top
+    // the scry each time: leave it on top; and one more for the Cavern of Souls a reveal puts in ("as it enters,
+    // choose a creature type")
+    answers.extend((0..6).map(|_| pick(0)));
     run(&mut g, P0, answers);
     let gained = (g.player(P0).hand.len() - hand0) + (g.player(P0).lands.len() - bf0);
     assert_eq!(gained, 5, "five reveals: each a land onto the battlefield or a card in hand");

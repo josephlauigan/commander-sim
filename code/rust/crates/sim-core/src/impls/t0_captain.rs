@@ -532,8 +532,8 @@ fn hawkeye_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if let Some(t) = target {
         hawk_mark(g, t);
         crate::engine::life::removal_damage(g, p, Some(src), t, 1, None)?;
-    } else if let Some(q) = crate::engine::choice::target_opps(g, p).into_iter().min_by_key(|&q| g.player(q).life) {
-        lose_life(g, q, 1, Some(p), "ping", None)?;
+    } else if let Some(q) = crate::engine::life::lowest_face(g, &crate::engine::choice::target_opps(g, p)) {
+        lose_life(g, q, 1, Some(p), "ping", Some(true))?;
     }
     Ok(true)
 }

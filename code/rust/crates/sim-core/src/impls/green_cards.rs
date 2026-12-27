@@ -173,8 +173,8 @@ fn damage_through(g: &Game, p: PlayerId, q: PlayerId, doubled: bool) -> i32 {
 fn lethal_victim(g: &Game, p: PlayerId) -> Option<PlayerId> {
     g.opps(p)
         .filter(|&q| {
-            let life = g.player(q).life;
-            !g.player(q).life_locked && damage_through(g, p, q, false) < life && damage_through(g, p, q, true) >= life
+            let kills = |x| crate::engine::life::amount_kills(g, Some(p), q, x);
+            !kills(damage_through(g, p, q, false)) && kills(damage_through(g, p, q, true))
         })
         .min_by_key(|&q| g.player(q).life)
 }

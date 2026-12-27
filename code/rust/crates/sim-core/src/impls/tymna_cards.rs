@@ -18,7 +18,7 @@ use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::{ability_run, ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{colors_of, epow, etgh, once_per_turn, pval, silenced, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, draw, enter, make_tokens, max_by};
@@ -2296,6 +2296,10 @@ fn lightning_leaves(g: &mut Game, src: Src, m: PermId) -> Res {
 }
 
 pub fn register_audit_ysh(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    r.card(db, STILTZKIN)?.options = Some(stiltzkin_options);
+    let c = r.card(db, VARRAGOTH)?;
+    c.attack = Some(varragoth_attack);
+    c.options = Some(varragoth_options);
     if let Some(c) = card_if(r, db, "Firebird, Blazing Ranger")? {
         c.attack = Some(firebird_attack);
     }
@@ -2305,4 +2309,141 @@ pub fn register_audit_ysh(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         *c = c.enter_setup(crate::hooks::Event::Leaves); // "for as long as you control Lightning": a duration
     }
     Ok(())
+}
+
+// ================================================================== Stiltzkin, Moogle Merchant
+const STILTZKIN: &str = "Stiltzkin, Moogle Merchant";
+
+/// what Stiltzkin may give away: "another target permanent you control"
+fn stiltzkin_gifts(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
+    let pl = g.player(p);
+    pl.perms
+        .iter()
+        .chain(pl.lands.iter().filter(|l| !pl.perms.contains(l)))
+        .copied()
+        .filter(|&m| m != src && crate::engine::choice::perm_legal(g, p, Some(src), m, &|_, _| true))
+        .collect()
+}
+
+/// {2}, {T}: target opponent gains control of another target permanent you control. If they do, you draw a card.
+/// The AI gives away only a token creature of power 1 or less (PROVISIONAL), after combat or at an instant window
+fn stiltzkin_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    let x = g.perm(src);
+    if x.owner != p || !x.on_bf || x.phased || x.tapped || x.sick || !can_pay(g, p, 2, "", false) {
+        return Ok(vec![]);
+    }
+    let gifts = stiltzkin_gifts(g, p, src);
+    let person = crate::human::is_human(g, p);
+    let cheap = |m: PermId| g.perm(m).token && !g.perm(m).is_cmd && g.is_creature(m) && epow(g, m) <= 1;
+    let gift = gifts.iter().copied().find(|&m| cheap(m));
+    if g.opps(p).next().is_none() || gifts.is_empty() || !person && (gift.is_none() || post == Some(false)) {
+        return Ok(vec![]);
+    }
+    let arg = gift.map_or(-1, |m| m.0 as i64);
+    Ok(vec![Opt {
+        utility: 1.2,
+        label: "{2}, {T}: an opponent gains control of another permanent you control; you draw a card".into(),
+        act: Some(Action::Ability { src, f: stiltzkin_go, arg }),
+    }])
+}
+
+fn stiltzkin_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
+    let x = g.perm(src);
+    if !x.on_bf || x.tapped || x.sick || !can_pay(g, p, 2, "", false) {
+        return Ok(false);
+    }
+    let gifts = stiltzkin_gifts(g, p, src);
+    let opps = crate::engine::values::target_opponents(g, p, colors_of(g, src));
+    if gifts.is_empty() || opps.is_empty() {
+        return Ok(false);
+    }
+    let (m, q) = if crate::human::is_human(g, p) {
+        let labels: Vec<String> = gifts.iter().map(|&m| g.perm(m).name.to_string()).collect();
+        let prompt = "Stiltzkin: which permanent does an opponent gain control of?";
+        let Some(k) = crate::human::choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else {
+            return Ok(false);
+        };
+        (gifts[k], crate::human::cards::pick_player(g, p, "target", "Stiltzkin: which opponent gains it?", &opps)?)
+    } else {
+        let Some(m) = gifts.iter().copied().find(|&m| m.0 as i64 == arg) else { return Ok(false) };
+        // the opponent it helps least: the one with the fewest permanents
+        let q = opps
+            .iter()
+            .copied()
+            .fold(opps[0], |a, b| if g.player(b).perms.len() < g.player(a).perms.len() { b } else { a });
+        (m, q)
+    };
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
+    g.perm_mut(src).tapped = true;
+    crate::impls::t0_captain::became_tapped(g, src);
+    ability_run(g, p, Some(src), None, "give a permanent away, draw a card", Some(2.0), Some(m), |g| {
+        if g.perm(m).on_bf && crate::engine::control::gain_control(g, q, m, crate::engine::control::Duration::Permanent)
+        {
+            crate::glog!(g, "    {} gains control of {} (Stiltzkin)", g.player(q).name, g.perm(m).name);
+            draw(g, p, 1, false)?;
+        }
+        Ok(())
+    })?;
+    Ok(true)
+}
+
+// ================================================================== Varragoth, Bloodsky Sire
+const VARRAGOTH: &str = "Varragoth, Bloodsky Sire";
+
+/// boast may be activated only if this creature attacked this turn (the mark in `Once2`)
+fn varragoth_attack(g: &mut Game, src: Src, _p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
+    if atk.contains(&src) {
+        let st = g.turn_stamp();
+        g.perm_mut(src).data.set(DataKey::Once2, Val::Stamp(st));
+    }
+    Ok(vec![])
+}
+
+/// Boast, {1}{B}: target player searches their library for a card, then shuffles and puts that card on top; only if
+/// Varragoth attacked this turn, and only once each turn. The AI aims it at itself, after combat
+fn varragoth_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    let x = g.perm(src);
+    let boastable = x.owner == p
+        && x.on_bf
+        && !x.phased
+        && crate::engine::values::used_for(g, src, DataKey::Once2)
+        && !crate::engine::values::used_for(g, src, DataKey::Once);
+    if !boastable || !can_pay(g, p, 1, "B", false) {
+        return Ok(vec![]);
+    }
+    if !crate::human::is_human(g, p) && (post == Some(false) || g.player(p).library.is_empty()) {
+        return Ok(vec![]);
+    }
+    Ok(vec![Opt {
+        utility: 4.0,
+        label: "boast {1}{B}: target player searches their library for a card and puts it on top".into(),
+        act: Some(Action::Ability { src, f: varragoth_go, arg: 0 }),
+    }])
+}
+
+fn varragoth_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
+    if !g.perm(src).on_bf
+        || !crate::engine::values::used_for(g, src, DataKey::Once2)
+        || crate::engine::values::used_for(g, src, DataKey::Once)
+        || !can_pay(g, p, 1, "B", false)
+    {
+        return Ok(false);
+    }
+    let q = if crate::human::is_human(g, p) {
+        let mut all = vec![p];
+        all.extend(crate::engine::values::target_opponents(g, p, colors_of(g, src)));
+        crate::human::cards::pick_player(g, p, "target", "Varragoth: which player searches their library?", &all)?
+    } else {
+        p
+    };
+    if !pay(g, p, 1, "B", false)? {
+        return Ok(false);
+    }
+    crate::engine::values::once_for(g, src, DataKey::Once);
+    ability_run(g, p, Some(src), None, "boast: a card to the top of a library", Some(4.0), None, |g| {
+        crate::engine::tutors::tutor_to_top(g, q, "any", 0, VARRAGOTH)
+    })?;
+    Ok(true)
 }

@@ -453,7 +453,7 @@ fn sisay_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             // a legendary land (Mount Doom, Gaea's Cradle) enters as a land, not as a permanent: the lines look for it
             // among the lands (a fetched Mount Doom was not found, and the DDR and Flash Unicorn lines stopped). It
             // is not the land drop
-            let how = crate::engine::turn::PutIn { own_etb: true, ..Default::default() };
+            let how = crate::engine::turn::PutIn::default();
             crate::engine::turn::land_put_in(g, p, t, how)?;
         } else {
             enter(g, p, t, Enter::default())?;
@@ -1115,7 +1115,7 @@ fn w6_ping(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         crate::engine::life::removal_damage(g, p, Some(src), t, 1, None)?;
     } else {
         let opps = crate::engine::choice::target_opps(g, p);
-        if let Some(q) = first_min(&opps, |q| g.player(q).life) {
+        if let Some(q) = crate::engine::life::lowest_face(g, &opps) {
             lose_life(g, q, 1, Some(p), "burn", Some(true))?;
         }
     }

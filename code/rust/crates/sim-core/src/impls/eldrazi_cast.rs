@@ -45,6 +45,7 @@ pub const SOWER: &str = "Oblivion Sower";
 pub const TWIN: &str = "Desolation Twin";
 pub const RESHAPER: &str = "Matter Reshaper";
 pub const HUNGER: &str = "Ulamog, the Ceaseless Hunger";
+pub const DEFILER: &str = "Ulamog, the Defiler";
 
 // ------------------------------------------------------------------ PROVISIONAL AI constants
 /// the enters trigger's item importance (what an opponent's ability answer weighs it at)
@@ -552,6 +553,36 @@ fn hunger_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerI
     Ok(vec![])
 }
 
+// ------------------------------------------------------------------ Ulamog, the Defiler
+/// "When you cast this spell, target opponent exiles the top half of their library, rounded up." The AI aims at the
+/// opponent with the most cards left, ties to the more threatening board
+fn defiler_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    let cands = |g: &Game| choice::players_where(g, p, &|_, q| q != p);
+    let legal = |g: &Game, t: Tgt| is_opp_target(g, p, t);
+    let slot = Slot::one("Ulamog, the Defiler: which opponent exiles the top half of their library?", &cands, &legal);
+    let ai = |g: &Game| {
+        best_player(&opp_players(g, p), |q| (g.player(q).library.len() as f64, threat(g, p, q)))
+            .map(TrigChoice::of_player)
+    };
+    let name = "target opponent exiles the top half of their library";
+    let Some(ch) = target_window_card(g, p, c, name, Some(HUNGER_IMP), &Spec::single(&slot), &ai, false)? else {
+        return Ok(());
+    };
+    let Some(q) = ch.player(0) else { return Ok(()) };
+    if g.over || !g.player(q).alive {
+        return Ok(());
+    }
+    let n = g.player(q).library.len().div_ceil(2);
+    let batch = exile_top(g, q, n)?;
+    crate::glog!(
+        g,
+        "    {} exiles the top {} cards of their library (Ulamog, the Defiler)",
+        g.player(q).name,
+        batch.len()
+    );
+    Ok(())
+}
+
 // ------------------------------------------------------------------ registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     {
@@ -560,6 +591,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         c.leaves = Some(tks_leaves);
     }
     r.card(db, SOWER)?.self_cast = Some(sower_cast);
+    r.card(db, DEFILER)?.self_cast = Some(defiler_cast);
     r.card(db, TWIN)?.self_cast = Some(twin_cast);
     r.card(db, RESHAPER)?.self_dies = Some(reshaper_dies);
     let c = r.card(db, HUNGER)?;

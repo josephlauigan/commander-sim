@@ -727,7 +727,6 @@ fn pathway_face(g: &Game, p: PlayerId, l: PermId) -> &'static str {
 }
 
 fn pathway_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
-    crate::impls::t6_lands::traitors_check(g, p, l)?;
     let face = pathway_face(g, p, l);
     g.perm_mut(l).data.set(DataKey::ChosenColor, Val::Str(face));
     crate::glog!(

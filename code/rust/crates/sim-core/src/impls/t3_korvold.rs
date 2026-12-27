@@ -329,8 +329,13 @@ fn juri_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         return crate::human::choices::apply_damage_by(g, o, t, n, "Damage", "triggers", None).map(|_| ());
     }
     match ch.slot(0).next() {
-        Some(Tgt::Perm(x)) => crate::engine::removal::apply_removal(g, Some(o), x, &format!("dmg{n}"), None),
-        Some(Tgt::Player(q)) => lose_life(g, q, n, Some(o), "triggers", None),
+        Some(Tgt::Perm(x)) => crate::engine::life::removal_damage(g, o, Some(src), x, n, None).map(|_| ()),
+        Some(Tgt::Player(q)) => {
+            let prev = std::mem::replace(&mut g.damage_src, Some(src));
+            let r = lose_life(g, q, n, Some(o), "triggers", None);
+            g.damage_src = prev;
+            r
+        }
         _ => Ok(()),
     }
 }
@@ -353,7 +358,7 @@ fn apprentice_drain(g: &mut Game, src: Src) -> Res {
     let o = owner(g, src);
     if trigger_window(g, o, Some(src), "each opponent loses 1 life", None)? {
         for q in g.opps(o).collect::<Vec<_>>() {
-            lose_life(g, q, 1, Some(o), "triggers", None)?;
+            lose_life(g, q, 1, Some(o), "triggers", Some(false))?; // life loss
         }
     }
     Ok(())

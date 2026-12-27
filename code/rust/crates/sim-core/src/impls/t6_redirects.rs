@@ -562,10 +562,7 @@ fn erode_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
     let owner = g.perm(t).owner;
     apply_removal(g, Some(p), t, "destroy", Some(c))?;
-    crate::engine::zones::land_ramp(g, owner, 1, true)?;
-    let mut lib = std::mem::take(&mut g.player_mut(owner).library);
-    g.rng.shuffle(&mut lib);
-    g.player_mut(owner).library = lib;
+    crate::engine::zones::land_ramp(g, owner, 1, true)?; // one search, one shuffle
     Ok("gy")
 }
 

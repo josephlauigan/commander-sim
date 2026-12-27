@@ -247,7 +247,7 @@ fn reclaim_return(g: &mut Game, p: PlayerId) -> Res<bool> {
     let i = gy.iter().position(|&c| c == x).unwrap();
     gy.remove(i);
     if g.db.get(x).land {
-        let how = crate::engine::turn::PutIn { own_etb: true, ..Default::default() };
+        let how = crate::engine::turn::PutIn::default();
         crate::engine::turn::land_put_in(g, p, x, how)?;
     } else {
         enter(g, p, x, Enter::default())?;

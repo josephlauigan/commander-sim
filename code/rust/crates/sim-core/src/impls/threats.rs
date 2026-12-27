@@ -450,11 +450,7 @@ fn comet_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
                     apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
                 }
                 Tgt::Perm(m) if g.perm(m).on_bf => {
-                    let l = g.perm(m).loyalty.unwrap_or(0) - x;
-                    g.perm_mut(m).loyalty = Some(l.max(0));
-                    if l <= 0 {
-                        die(g, m, "sba")?;
-                    }
+                    crate::engine::damage::planeswalker(g, p, None, m, x, None)?;
                 }
                 Tgt::Perm(_) => {}
             }

@@ -932,7 +932,8 @@ fn bombard(g: &mut Game, p: PlayerId, _src: PermId, _m: PermId) -> Res {
     if os.is_empty() {
         return Ok(());
     }
-    let lethal: Vec<PlayerId> = os.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, 1)).collect();
+    let lethal: Vec<PlayerId> =
+        os.iter().copied().filter(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, 1)).collect();
     let q = match lethal.first() {
         Some(&q) => q,
         None => crate::engine::life::lowest_face(g, &os).unwrap(),
@@ -1979,7 +1980,7 @@ pub fn walker(r: &mut Registry, db: &CardDb, name: &str, abilities: &'static [Wa
 }
 
 pub(crate) fn round_stamp(g: &Game, p: PlayerId) -> TurnStamp {
-    TurnStamp { round: g.round, active: Some(p) }
+    g.stamp_of(p)
 }
 
 /// common._uses: loyalty abilities src used this round
@@ -3490,6 +3491,10 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
         }
         // the fix: the other counters the engine keeps for permanents (lands, the Incubator, The Ozolith)
         for l in g.player(p).lands.clone() {
+            // a +1/+1 counter on a land (a creature land is in `perms` too and has had its own above)
+            if g.perm(l).plus > 0 && !g.perm(l).phased && !g.player(p).perms.contains(&l) {
+                repl::put_counters(g, p, l, 1);
+            }
             let d = &g.perm(l).data;
             let charge = d.get(DataKey::Charge).map(Val::int);
             let kept = d.int(DataKey::Counters);
@@ -3743,7 +3748,7 @@ fn ballista_ping(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     let os = opps(g, p);
-    let lethal = os.iter().copied().find(|&q| crate::engine::life::would_die(g, q, plus));
+    let lethal = os.iter().copied().find(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, plus));
     let tg = os.iter().flat_map(|&q| g.player(q).perms.iter().copied()).find(|&m| {
         let v = pval(g, m);
         g.is_creature(m) && etgh(g, m) <= 1 && !untargetable(g, m) && v >= 2.5
@@ -3905,6 +3910,18 @@ fn saga_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     Ok(())
 }
 
+/// Urza's Saga III: "an artifact card with mana cost {0} or {1}". The cost itself, not the mana value: {W} is not {1}
+fn saga_finds(g: &Game, c: CardId) -> bool {
+    let d = g.db.get(c);
+    d.types.has(Types::ARTIFACT)
+        && !d.land
+        && d.cmc <= 1
+        && d.pips.is_empty()
+        && d.phyrexian.is_empty()
+        && d.hybrid.is_empty()
+        && !d.tag(Tag::X)
+}
+
 /// common._saga_construct: {2}, {T}: a 0/0 Construct that gets +1/+1 for each artifact you control. The {2} comes
 /// from other sources (the Saga taps as part of the cost). Made when it would be at least a 3/3, or when the mana
 /// would go unused anyway (nothing castable in hand needs it)
@@ -4004,10 +4021,7 @@ pub fn saga_lore_one(g: &mut Game, p: PlayerId, l: PermId) -> Res {
                 crate::human::choices::search(
                     g,
                     p,
-                    &|g: &Game, c: CardId| {
-                        let d = g.db.get(c);
-                        d.types.has(Types::ARTIFACT) && d.cmc <= 1 && !d.land && !d.tag(Tag::X)
-                    },
+                    &|g: &Game, c: CardId| saga_finds(g, c),
                     1,
                     "Urza's Saga: search for an artifact card with mana cost {0} or {1}",
                     true,
@@ -4031,13 +4045,7 @@ pub fn saga_lore_one(g: &mut Game, p: PlayerId, l: PermId) -> Res {
             }
         } else if lore >= 3 {
             saga_construct(g, p, l)?; // in response to chapter III
-            let cs: Vec<CardId> = searchable(g, p)
-                .into_iter()
-                .filter(|&c| {
-                    let d = g.db.get(c);
-                    d.types.has(Types::ARTIFACT) && d.cmc <= 1 && !d.land && !d.tag(Tag::X)
-                })
-                .collect();
+            let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| saga_finds(g, c)).collect();
             if cs.is_empty() {
                 shuffle_library(g, p);
             } else {

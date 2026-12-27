@@ -188,7 +188,7 @@ pub fn goad_attackers(g: &mut Game, p: PlayerId, groups: &mut Vec<(PlayerId, Vec
     for (m, goader) in cands {
         let others: Vec<PlayerId> =
             g.opps(p).filter(|&q| q != goader && !crate::engine::values::shielded(g, q)).collect();
-        let target = others.iter().copied().min_by_key(|&q| g.player(q).life);
+        let target = crate::engine::life::lowest_face(g, &others);
         let cur = groups.iter().position(|(_, xs)| xs.contains(&m));
         let dest = match (cur, target) {
             (Some(i), Some(t)) if groups[i].0 == goader => {

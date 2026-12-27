@@ -366,7 +366,10 @@ fn prevented_damage_gains_nothing() {
     g.perm_mut(b).lifelink = true;
     g.player_mut(P1).life = 2;
     lands(&mut g, P1, "Glacial Chasm", 1, false);
-    ai_uses(&mut g, b, "ping");
+    // the AI is offered no ping: it kills nobody. A person may ping into the prevention all the same
+    assert!(options(&mut g, b, P0).iter().all(|o| !o.label.contains("ping")), "a ping that kills nobody");
+    person(&mut g, None);
+    assert_eq!(use_ability(&mut g, b, "remove a +1/+1 counter"), None);
     assert_eq!(g.player(P1).life, 2, "Glacial Chasm prevents all damage to its controller");
     assert_eq!(g.player(P0).life, 40, "nothing was dealt: nothing gained");
 }

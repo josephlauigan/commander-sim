@@ -319,7 +319,8 @@ fn preston_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     }
     // stopgap: an infinite loop (Preston + an uncast Felidar Guardian) would overflow the stack; cap the copies per turn
     let (cap_round, cap_n) = (intern("preston_cap_round"), intern("preston_cap_n"));
-    let stamp = (g.round as f64) * 8.0 + g.active.map_or(0.0, |a| a.0 as f64);
+    let st = g.turn_stamp();
+    let stamp = f64::from(st.extra) * 65536.0 + f64::from(st.round) * 8.0 + st.active.map_or(0.0, |a| f64::from(a.0));
     if g.player(p).grudge.get(&cap_round).copied() != Some(stamp) {
         g.player_mut(p).grudge.insert(cap_round, stamp);
         g.player_mut(p).grudge.insert(cap_n, 0.0);
@@ -516,7 +517,8 @@ fn seven_index(g: &Game, c: CardId) -> Option<usize> {
 /// next flip would leave in the library (the top three creature cards of the shuffled library are the next flip; the
 /// fourth is left). Only when the library holds the other four, the case the traces cover. `t6_combos_t6` decides from it.
 fn record_first_flip(g: &mut Game, p: PlayerId, found: &[CardId]) {
-    let stamp = (g.round as f64) * 8.0 + g.active.map_or(0.0, |a| a.0 as f64);
+    let st = g.turn_stamp();
+    let stamp = f64::from(st.extra) * 65536.0 + f64::from(st.round) * 8.0 + st.active.map_or(0.0, |a| f64::from(a.0));
     let (kf, ks) = (intern(FLIP_KEY), intern(FLIP_STAMP_KEY));
     if g.player(p).grudge.get(&ks).copied() == Some(stamp) || found.len() != 3 {
         return;

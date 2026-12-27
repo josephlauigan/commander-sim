@@ -905,7 +905,7 @@ fn journey_dies(g: &mut Game, p: PlayerId, a: PermId, host: PermId) -> Res {
     let Some(i) = g.player(o).gy.iter().position(|&x| x == jc) else { return Ok(()) };
     g.player_mut(o).gy.remove(i);
     crate::glog!(g, "    Journey to Eternity returns transformed: Atzal, Cave of Eternity");
-    let how = crate::engine::turn::PutIn { own_etb: true, ..Default::default() }; // the land face: Atzal is a land
+    let how = crate::engine::turn::PutIn::default(); // the land face: Atzal is a land
     crate::engine::turn::land_put_in(g, p, jc, how).map(|_| ())
 }
 

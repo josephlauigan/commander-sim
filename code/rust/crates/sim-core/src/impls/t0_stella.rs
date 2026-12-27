@@ -492,11 +492,8 @@ fn torrent_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym>
                 }
                 if g.is_creature(m) {
                     hits.push((m, x));
-                } else if let Some(l) = g.perm(m).loyalty {
-                    g.perm_mut(m).loyalty = Some(l - x);
-                    if l - x <= 0 {
-                        crate::engine::zones::die(g, m, "sba")?;
-                    }
+                } else {
+                    crate::engine::damage::planeswalker(g, p, None, m, x, None)?;
                 }
             }
             crate::engine::life::damage_creatures(g, p, None, &hits)?;

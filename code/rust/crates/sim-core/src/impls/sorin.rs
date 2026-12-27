@@ -39,7 +39,7 @@ fn grant(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 fn plus_target(g: &Game, p: PlayerId, src: PermId) -> Option<Target> {
     let cols = colors_of(g, src);
     let players = crate::engine::values::target_opponents(g, p, cols);
-    if let Some(&q) = players.iter().find(|&&q| crate::engine::life::would_die(g, q, 1)) {
+    if let Some(&q) = players.iter().find(|&&q| crate::engine::life::damage_kills(g, Some(p), Some(src), q, 1)) {
         return Some(Target::Player(q));
     }
     for q in g.opps(p) {
@@ -61,7 +61,7 @@ fn plus_target(g: &Game, p: PlayerId, src: PermId) -> Option<Target> {
 
 fn plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     match plus_target(g, p, src)? {
-        Target::Player(q) if crate::engine::life::would_die(g, q, 1) => Some(8.0),
+        Target::Player(q) if crate::engine::life::damage_kills(g, Some(p), Some(src), q, 1) => Some(8.0),
         _ => Some(2.0),
     }
 }

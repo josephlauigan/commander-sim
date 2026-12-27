@@ -445,7 +445,6 @@ fn orchard_tap(g: &mut Game, p: PlayerId, l: PermId, _n: u32) -> Res {
 /// utility land), most copies first. The chosen card is kept on the Hamlet (`DataKey::Imprint`, a `Val::Card`).
 /// Nothing yet stops the named lands' abilities, or gives them {T}: Add {C}: engine-needs-lands.md
 fn hamlet_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
-    traitors_check(g, p, l)?; // caused by a land being played, not by this one entering
     // "When this land enters, choose a land card name": a triggered ability
     if crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) == 0 {
         return Ok(());
@@ -894,11 +893,7 @@ fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             if g.is_creature(m) {
                 apply_removal(g, Some(p), m, &format!("dmg{need}"), None)?;
             } else {
-                let l = g.perm(m).loyalty.unwrap_or(0) - need;
-                g.perm_mut(m).loyalty = Some(l.max(0));
-                if l <= 0 {
-                    die(g, m, "sba")?;
-                }
+                crate::engine::damage::planeswalker(g, p, None, m, need, None)?;
             }
         }
         Ok(())
@@ -943,7 +938,6 @@ fn gates_phase(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
 
 /// played from hand (the land drop): the City of Traitors check and the enter trigger
 fn gates_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
-    traitors_check(g, p, l)?; // caused by a land being played, not by this one entering
     for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) {
         gates_phase(g, p, l)?;
     }

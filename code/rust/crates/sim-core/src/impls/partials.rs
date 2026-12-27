@@ -1559,11 +1559,17 @@ fn avacyn_flip(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let hits: Vec<(PermId, i32)> =
         g.players.iter().flat_map(|q| q.perms.iter().filter(|&&m| m != src).map(|&m| (m, 3))).collect();
     let ll = crate::engine::life::has_lifelink(g, src);
-    let dealt = crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
+    let mut dealt = 0;
+    crate::engine::removal::at_once(g, |g| {
+        dealt = crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
+        let prev = std::mem::replace(&mut g.damage_src, Some(src));
+        for q in g.opps(o).collect::<Vec<_>>() {
+            dealt = dealt.saturating_add(crate::engine::life::lose_life_dealt(g, q, 3, Some(o), "burn", Some(true))?);
+        }
+        g.damage_src = prev;
+        Ok(())
+    })?;
     crate::engine::life::lifelink(g, src, ll, dealt)?;
-    for q in g.opps(o).collect::<Vec<_>>() {
-        lose_life(g, q, 3, Some(o), "burn", Some(true))?;
-    }
     check_state(g)
 }
 
@@ -2630,8 +2636,9 @@ fn fanatic(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<
         return Ok(vec![]);
     }
     let t = best_opp_creature(g, p, |g, m| etgh(g, m) <= 1);
-    if let Some(q) =
-        crate::engine::choice::target_opps(g, p).into_iter().find(|&q| crate::engine::life::would_die(g, q, 1))
+    if let Some(q) = crate::engine::choice::target_opps(g, p)
+        .into_iter()
+        .find(|&q| crate::engine::life::damage_kills(g, Some(p), Some(src), q, 1))
     {
         return Ok(vec![opt_ability(9.0, "Mogg Fanatic (lethal)".into(), src, fanatic_kill, q.0 as i64)]);
     }

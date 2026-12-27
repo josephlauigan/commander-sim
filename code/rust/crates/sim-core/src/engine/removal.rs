@@ -159,24 +159,9 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
 pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &str, spell: Option<CardId>) -> Res {
     let owner = g.perm(m).owner;
     let mut kind: Sym = intern(kind);
-    if let (Some(n), Some(a)) = (dmg_amount(kind, "dmg"), actor)
-        && a != owner
-    {
-        // Fiery Emancipation: triple damage (--- Tiers 4/5 (winota): Angrath's Marauders: double)
-        let k = crate::engine::combat::fiery(g, a);
-        if k > 1 {
-            kind = intern(&format!("dmg{}", n.saturating_mul(k)));
-        }
-    }
-    if let Some(n) = dmg_amount(kind, "dmg")
-        && crate::engine::life::stagger_mult(g, owner) > 1
-    {
-        kind = intern(&format!("dmg{}", n.saturating_mul(2))); // Lightning, Army of One: damage to its victim's permanents is doubled
-    }
-    if let Some(n) = dmg_amount(kind, "dmg")
-        && crate::impls::t3_aurelia::gisela_scale(g, owner, n) != n
-    {
-        kind = intern(&format!("dmg{}", crate::impls::t3_aurelia::gisela_scale(g, owner, n))); // Gisela
+    let damage = dmg_amount(kind, "dmg").map(|n| crate::engine::damage::amount(g, actor, g.damage_src, owner, n));
+    if let Some(d) = damage {
+        kind = intern(&format!("dmg{d}")); // what is dealt, after everything that changes the amount
     }
     if !g.perm(m).on_bf || untargetable(g, m) {
         return Ok(());
@@ -188,17 +173,41 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
     if !matches!(&*kind, "edict" | "wipe") && crate::impls::t6_copies::image_targeted(g, m)? && !g.perm(m).on_bf {
         return Ok(()); // --- card-models-2: a Phantasmal Image that became the target is sacrificed
     }
-    if (kind == "destroy" || kind.starts_with("dmg")) && indestructible(g, m) {
+    if let Some(d) = damage
+        && (d <= 0 || crate::engine::life::damage_is_prevented(g, g.damage_src, m))
+    {
+        // nothing is dealt, so there is nothing to protect against; ward triggers on the targeting all the same
+        if actor.map_or(Ok(true), |a| crate::engine::damage::ward(g, a, m))? && d > 0 {
+            crate::glog!(g, "    the damage to {} is prevented", g.perm(m).name);
+        }
+        return Ok(());
+    }
+    if let Some(d) = damage
+        && crate::engine::damage::is_walker(g, m)
+        && d < g.perm(m).loyalty.unwrap_or(0)
+    {
+        // damage a planeswalker survives takes that much loyalty
+        if actor.map_or(Ok(true), |a| crate::engine::damage::ward(g, a, m))? {
+            g.damage_dealt = d;
+            crate::engine::damage::lose_loyalty(g, m, d);
+            crate::glog!(g, "    {} ({}) is dealt {d} damage", g.perm(m).name, g.player(owner).name);
+        }
+        return check_state(g);
+    }
+    if (kind == "destroy" || kind.starts_with("dmg")) && indestructible(g, m) && !crate::engine::damage::is_walker(g, m)
+    {
         // damage is dealt to it all the same and stays marked (CR 702.12b); an opponent's source pays ward first
         let src = g.damage_src;
-        if let Some(n) = dmg_amount(kind, "dmg")
+        if let Some(n) = damage
             && g.is_creature(m)
-            && !crate::engine::life::damage_is_prevented(g, src, m)
-            && (actor.is_none_or(|a| a == owner) || crate::engine::ward::pay_ward(g, actor.unwrap(), m)?)
+            && actor.map_or(Ok(true), |a| crate::engine::damage::ward(g, a, m))?
         {
             survive_damage(g, src, m, n, spell)?;
         }
         crate::glog!(g, "    {} ({}) is indestructible", g.perm(m).name, g.player(owner).name);
+        if spell.is_some_and(|s| &*g.db.get(s).name == "Assassin's Trophy") {
+            land_ramp(g, owner, 1, false)?; // the search does not ask whether it was destroyed
+        }
         return Ok(());
     }
     if ai::protect_response(g, owner, m, kind, actor, spell)? {
@@ -231,7 +240,7 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
     }
     // ward: any spell or ability an opponent controls that targets m (`ward::pay_ward`)
     if let Some(a) = actor.filter(|&a| a != owner)
-        && !crate::engine::ward::pay_ward(g, a, m)?
+        && !crate::engine::damage::ward(g, a, m)?
     {
         return Ok(());
     }
@@ -239,9 +248,19 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
     {
         return Ok(());
     }
-    if kind.starts_with("dmg") && crate::engine::life::damage_is_prevented(g, src, m) {
-        crate::glog!(g, "    the damage to {} is prevented", g.perm(m).name);
+    if let Some(n) = dmg_amount(kind, "dmg")
+        && (n <= 0 || crate::engine::life::damage_is_prevented(g, src, m))
+    {
+        if n > 0 {
+            crate::glog!(g, "    the damage to {} is prevented", g.perm(m).name);
+        }
         return Ok(());
+    }
+    // a creature already to die of this event's damage takes the rest and is not removed again
+    if let Some(n) = dmg_amount(kind, "dmg")
+        && crate::engine::damage::dying(g, m)
+    {
+        return survive_damage(g, src, m, n, spell);
     }
     // damage short of lethal stays marked, and only damage (a card that exiles "instead" still waits for the death)
     if let Some(n) = dmg_amount(kind, "dmg")
@@ -260,10 +279,20 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
             && src
                 .is_some_and(|s| crate::engine::combat::kw(g, s, "wither") || crate::engine::combat::kw(g, s, "infect"))
         {
-            repl::put_plus(g, m, -n);
+            let by = src.map_or(owner, |s| g.perm(s).owner); // the counters are the source's controller's to put
+            repl::put_counters(g, by, m, -n);
             if etgh(g, m) <= 0 {
                 cause = "sba";
+            } else if !src.is_some_and(|s| crate::engine::life::has_deathtouch(g, s))
+                && crate::engine::life::toughness_left(g, m) > 0
+            {
+                // no counters could be put on it (Melira): it took the damage and is not destroyed
+                return crate::engine::life::damaged_creature(g, m, n);
             }
+        }
+        if crate::engine::damage::is_walker(g, m) {
+            crate::engine::damage::lose_loyalty(g, m, n);
+            cause = "sba";
         }
     }
     crate::glog!(g, "    {} ({}) is removed: {}", g.perm(m).name, g.player(owner).name, kind);
@@ -290,7 +319,10 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
     }
     let (power, mv, tgh) = (epow(g, m), g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc), g.perm(m).tgh);
     let st = spell.map(|s| g.db.get(s).tags.clone()).unwrap_or_default();
-    if st.has(Tag::Exiledie) && (kind == "destroy" || kind.starts_with("dmg") || kind.starts_with("shrink")) {
+    if kind.starts_with("dmg") {
+        // damage: the death waits for the rest of the event's
+        crate::engine::damage::kill(g, m, intern(cause), actor, st.has(Tag::Noregen), st.has(Tag::Exiledie))?;
+    } else if st.has(Tag::Exiledie) && (kind == "destroy" || kind.starts_with("shrink")) {
         exile_perm(g, m)?; // Scorching Dragonfire: exiled instead of dying
     } else if let Some(n) = dmg_amount(kind, "shrink") {
         if etgh(g, m) <= n {
@@ -300,7 +332,7 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
         if etgh(g, m) - g.perm(m).tgh <= 0 {
             die(g, m, "sba")?; // Multiply by Zero: base 0/0 (counters still count)
         }
-    } else if kind == "destroy" || kind.starts_with("dmg") {
+    } else if kind == "destroy" {
         g.noregen = st.has(Tag::Noregen);
         let prev = std::mem::replace(&mut g.destroyer, actor); // Karmic Justice: who destroyed it
         let r = die(g, m, intern(cause));
@@ -330,7 +362,7 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
             gain(g, owner, power)?; // Swords to Plowshares
         }
         if t.has(Tag::Rland) {
-            land_ramp(g, owner, 1, true)?; // Path to Exile
+            land_ramp(g, owner, 1, sname != "Assassin's Trophy")?; // Path to Exile: tapped; the Trophy's is not
         }
         if let Some(n) = t.int(Tag::Rtok) {
             let color = if sname.contains("Reality") { "" } else { "G" };
@@ -459,10 +491,25 @@ pub(crate) fn batch_end(g: &mut Game, prev: Option<u32>) {
 pub(crate) fn at_once(g: &mut Game, f: impl FnOnce(&mut Game) -> Res) -> Res {
     let batch = batch_begin(g);
     g.resolving += 1;
-    let r = f(g);
+    // the event: nothing dies or is looked at until all of it is dealt, so every amount is worked out on the same board
+    let outer = g.dmg_event.is_none();
+    if outer {
+        g.dmg_event = Some(Box::default());
+    }
+    let mut r = f(g);
+    let mut look = false;
+    if outer && let Some(e) = g.dmg_event.take() {
+        look = e.skipped;
+        if r.is_ok() {
+            r = e.finish(g);
+        }
+    }
     g.resolving -= 1;
     batch_end(g, batch);
     r?;
+    if look {
+        check_state(g)?;
+    }
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         crate::engine::stack::flush_triggers(g)?;
     }
@@ -481,7 +528,12 @@ pub fn apply_wipe(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, ct
     // "They can't be regenerated" (Wrath of God: the card's `noregen` tag)
     let prev_noregen = g.noregen;
     g.noregen |= card.is_some_and(|c| g.db.get(c).tag(Tag::Noregen));
-    let r = apply_wipe_inner(g, p, kind, card, ctx);
+    let r = if matches!(kind, "dmg13" | "nib") {
+        // damage: all of it is worked out and dealt before anything dies of it
+        at_once(g, |g| apply_wipe_inner(g, p, kind, card, ctx))
+    } else {
+        apply_wipe_inner(g, p, kind, card, ctx)
+    };
     g.noregen = prev_noregen;
     batch_end(g, prev_batch);
     g.destroyer = prev;
@@ -662,7 +714,7 @@ pub fn wipe_victim(
             "exile" => exile_perm(g, m)?,
             "dmg13" => {
                 if crate::engine::life::strike(g, p, None, m, 13)? {
-                    die(g, m, "destroy")?;
+                    crate::engine::damage::kill(g, m, intern("destroy"), Some(p), g.noregen, false)?;
                 }
             }
             "austere" => {
@@ -671,7 +723,7 @@ pub fn wipe_victim(
                 }
             }
             "nib" if Some(m) != biggest && crate::engine::life::strike(g, p, biggest, m, x_dmg)? => {
-                die(g, m, "destroy")?;
+                crate::engine::damage::kill(g, m, intern("destroy"), Some(p), g.noregen, false)?;
             }
             _ => {}
         }

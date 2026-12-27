@@ -1,0 +1,214 @@
+//! What a damage event does, in one place.
+//!
+//! - The amount: `amount`, after every effect that multiplies or adds to it, each by its own text, then Gisela.
+//!   Prevention is asked after it (`life::damage_is_prevented`, `life::prevents_damage`). 0 damage does nothing.
+//! - One event: everything dealt at once has its amounts worked out on the board as it was before the event, is dealt,
+//!   and only then do the deaths happen (`removal::at_once`, the `Event` a damage event carries in `Game::dmg_event`).
+//! - Ward is asked once of each spell or ability that targets, whatever becomes of the damage (`ward`).
+//! - A planeswalker loses that much loyalty (`planeswalker`).
+
+use crate::engine::zones::Zone;
+use crate::flow::Res;
+use crate::ids::{CardId, PermId, PlayerId};
+use crate::state::Game;
+use crate::sym::Sym;
+use crate::tag::Tag;
+
+/// the multiplier for damage from a source of `by`'s (the permanent `from`, if it is one) to a permanent or player of
+/// `to`'s: Fiery Emancipation and Angrath's Marauders on anything, its controller's own included; Twinflame Tyrant on
+/// opponents only; Trance Kuja's Flare Star for a Wizard's damage
+pub fn times(g: &Game, by: PlayerId, from: Option<PermId>, to: PlayerId) -> i32 {
+    let k = if by == to { crate::engine::combat::fiery_any(g, by) } else { crate::engine::combat::fiery(g, by) };
+    let from = from.filter(|&m| g.perm(m).owner == by);
+    k.saturating_mul(crate::impls::kuja::flare_star(g, from))
+}
+
+/// what is added to damage from a source of `by`'s to an opponent or an opponent's permanent: Thor, Asgard's Avenger
+/// ("another source you control")
+pub fn plus(g: &Game, by: PlayerId, from: Option<PermId>, to: PlayerId) -> i32 {
+    if by == to {
+        return 0;
+    }
+    let thor = |&m: &PermId| {
+        let x = g.perm(m);
+        Some(m) != from && !x.phased && x.cd.is_some_and(|c| g.db.get(c).tags.has(Tag::Thor))
+    };
+    g.player(by).perms.iter().filter(|&m| thor(m)).count() as i32
+}
+
+/// the damage dealt when a source of `by`'s (None: no controller known) would deal `n` to a permanent or player of
+/// `to`'s, before prevention
+pub fn amount(g: &Game, by: Option<PlayerId>, from: Option<PermId>, to: PlayerId, n: i32) -> i32 {
+    if n <= 0 {
+        return 0;
+    }
+    let (k, add) = by.map_or((1, 0), |b| (times(g, b, from, to), plus(g, b, from, to)));
+    let m = n.saturating_mul(k).saturating_mul(crate::engine::life::stagger_mult(g, to));
+    // (an addition is made before a halving and after a doubling: the order its victim picks)
+    if add != 0 && !g.unpreventable() && crate::impls::t3_aurelia::has_gisela(g, to) {
+        return crate::impls::t3_aurelia::gisela_scale(g, to, m.saturating_add(add));
+    }
+    let m = crate::impls::t3_aurelia::gisela_scale(g, to, m);
+    if m > 0 { m.saturating_add(add) } else { 0 }
+}
+
+// ------------------------------------------------------------------ one event
+/// a death the event's damage brought, held until all of it has been dealt
+#[derive(Debug, Clone)]
+struct Death {
+    m: PermId,
+    cause: Sym,
+    by: Option<PlayerId>,
+    noregen: bool,
+    exile: bool,
+}
+
+/// the damage event under way (`Game::dmg_event`)
+#[derive(Debug, Clone, Default)]
+pub struct Event {
+    deaths: Vec<Death>,
+    /// creatures to look at for a toughness of 0 once all is dealt
+    shrunk: Vec<PermId>,
+    /// (target, was the ward paid): asked once for the spell or ability
+    warded: Vec<(PermId, bool)>,
+    /// a state-based check was put off
+    pub skipped: bool,
+}
+
+impl Event {
+    /// all the damage has been dealt: what it killed dies together
+    pub(crate) fn finish(&self, g: &mut Game) -> Res {
+        for d in &self.deaths {
+            if !g.perm(d.m).on_bf {
+                continue;
+            }
+            perform(g, d)?;
+        }
+        if !self.shrunk.is_empty() {
+            crate::engine::life::die_without_toughness(g, &self.shrunk)?;
+        }
+        Ok(())
+    }
+}
+
+fn perform(g: &mut Game, d: &Death) -> Res {
+    if d.exile {
+        return crate::engine::zones::exile_perm(g, d.m);
+    }
+    g.noregen = d.noregen;
+    let prev = std::mem::replace(&mut g.destroyer, d.by); // Karmic Justice: who destroyed it
+    let r = crate::engine::zones::die(g, d.m, d.cause);
+    g.noregen = false;
+    g.destroyer = prev;
+    r
+}
+
+/// is m already to die when the event under way ends?
+pub(crate) fn dying(g: &Game, m: PermId) -> bool {
+    g.dmg_event.as_ref().is_some_and(|e| e.deaths.iter().any(|d| d.m == m))
+}
+
+/// m dies (or is exiled instead) of damage: at once, or with the rest of the event's deaths
+pub(crate) fn kill(g: &mut Game, m: PermId, cause: Sym, by: Option<PlayerId>, noregen: bool, exile: bool) -> Res {
+    let d = Death { m, cause, by, noregen, exile };
+    match g.dmg_event.as_mut() {
+        Some(e) => {
+            if !e.deaths.iter().any(|x| x.m == m) {
+                e.deaths.push(d);
+            }
+            Ok(())
+        }
+        None => perform(g, &d),
+    }
+}
+
+/// within an event, the look for creatures left with no toughness waits for its end: true if it was put off
+pub(crate) fn look_later(g: &mut Game, ms: &[PermId]) -> bool {
+    let Some(e) = g.dmg_event.as_mut() else { return false };
+    for &m in ms {
+        if !e.shrunk.contains(&m) {
+            e.shrunk.push(m);
+        }
+    }
+    true
+}
+
+/// `ward::pay_ward`, once for each spell or ability: the same event asks the same target once
+pub fn ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
+    if actor == g.perm(m).owner {
+        return Ok(true);
+    }
+    if let Some(&(_, paid)) = g.dmg_event.as_ref().and_then(|e| e.warded.iter().find(|x| x.0 == m)) {
+        return Ok(paid);
+    }
+    let paid = crate::engine::ward::pay_ward(g, actor, m)?;
+    if let Some(e) = g.dmg_event.as_mut() {
+        e.warded.push((m, paid));
+    }
+    Ok(paid)
+}
+
+// ------------------------------------------------------------------ planeswalkers
+/// is w a planeswalker that is not a creature now?
+pub fn is_walker(g: &Game, w: PermId) -> bool {
+    g.perm(w).loyalty.is_some() && !g.is_creature(w)
+}
+
+/// `n` damage from a source of `by`'s (the permanent `from`, if it is one) to planeswalker w, a target of `spell` or
+/// of an ability: ward, the amount, prevention, then that much loyalty. Returns the damage dealt, what lifelink reads.
+/// At no loyalty it goes to its owner's graveyard (with the event's other deaths)
+pub fn planeswalker(
+    g: &mut Game,
+    by: PlayerId,
+    from: Option<PermId>,
+    w: PermId,
+    n: i32,
+    spell: Option<CardId>,
+) -> Res<i32> {
+    let x = g.perm(w);
+    if !x.on_bf || x.phased || x.loyalty.is_none() {
+        return Ok(0);
+    }
+    let owner = x.owner;
+    if !ward(g, by, w)? {
+        return Ok(0);
+    }
+    let d = amount(g, Some(by), from, owner, n);
+    if d <= 0 {
+        return Ok(0);
+    }
+    if crate::engine::life::damage_is_prevented(g, from, w) {
+        crate::glog!(g, "    the damage to {} is prevented", g.perm(w).name);
+        return Ok(0);
+    }
+    lose_loyalty(g, w, d);
+    if g.perm(w).loyalty.is_some_and(|l| l <= 0) {
+        let exile = spell.is_some_and(|s| g.db.get(s).tags.has(Tag::Exiledie));
+        walker_dies(g, w, exile)?;
+    }
+    Ok(d)
+}
+
+/// damage takes d loyalty from planeswalker w
+pub(crate) fn lose_loyalty(g: &mut Game, w: PermId, d: i32) {
+    let l = g.perm(w).loyalty.unwrap_or(0).saturating_sub(d);
+    g.perm_mut(w).loyalty = Some(l);
+}
+
+/// a planeswalker with no loyalty is put into its owner's graveyard
+fn walker_dies(g: &mut Game, w: PermId, exile: bool) -> Res {
+    if let Some(e) = g.dmg_event.as_mut() {
+        if !e.deaths.iter().any(|x| x.m == w) {
+            e.deaths.push(Death { m: w, cause: crate::sym::intern("sba"), by: None, noregen: false, exile });
+        }
+        return Ok(());
+    }
+    if exile {
+        return crate::engine::zones::exile_perm(g, w);
+    }
+    let (name, owner) = (g.perm(w).name, g.perm(w).owner);
+    crate::engine::zones::leave(g, w)?;
+    crate::engine::zones::to_zone_card(g, w, Zone::Gy);
+    *g.player_mut(owner).lost_names.entry(name).or_insert(0) += 1;
+    Ok(())
+}

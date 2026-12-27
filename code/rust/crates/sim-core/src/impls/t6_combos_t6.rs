@@ -195,7 +195,8 @@ fn flicker_spell(g: &Game, p: PlayerId) -> Option<CardId> {
 
 /// the engine's Preston loop cap was hit this turn: the loop is unbounded (`t6_dack::preston_etb`)
 fn preston_loop_capped(g: &Game, p: PlayerId) -> bool {
-    let stamp = (g.round as f64) * 8.0 + g.active.map_or(0.0, |a| a.0 as f64);
+    let st = g.turn_stamp();
+    let stamp = f64::from(st.extra) * 65536.0 + f64::from(st.round) * 8.0 + st.active.map_or(0.0, |a| f64::from(a.0));
     let pl = g.player(p);
     pl.grudge.get(&intern("preston_cap_round")).copied() == Some(stamp)
         && pl.grudge.get(&intern("preston_cap_n")).copied().unwrap_or(0.0) > super::t6_dack::PRESTON_CAP
@@ -342,7 +343,8 @@ pub fn dack_line(pile: u32, left: Option<usize>, spell_ok: bool) -> Option<DackL
 
 /// this turn's first flip: (pile bits, card left in the library)
 fn dack_flip(g: &Game, p: PlayerId) -> Option<(u32, Option<usize>)> {
-    let stamp = (g.round as f64) * 8.0 + g.active.map_or(0.0, |a| a.0 as f64);
+    let st = g.turn_stamp();
+    let stamp = f64::from(st.extra) * 65536.0 + f64::from(st.round) * 8.0 + st.active.map_or(0.0, |a| f64::from(a.0));
     let pl = g.player(p);
     if pl.grudge.get(&intern(super::t6_dack::FLIP_STAMP_KEY)).copied() != Some(stamp) {
         return None;
