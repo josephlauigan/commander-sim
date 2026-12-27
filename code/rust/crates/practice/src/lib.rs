@@ -132,6 +132,10 @@ pub extern "C" fn practice_set_lan(lan: bool) -> u16 {
 extern crate self as practice;
 
 #[cfg(test)]
+#[path = "../tests/session_common/mod.rs"]
+pub(crate) mod test_sessions;
+
+#[cfg(test)]
 #[derive(Default)]
 pub(crate) struct TestHook(Mutex<Option<Box<dyn FnOnce() + Send>>>);
 #[cfg(test)]

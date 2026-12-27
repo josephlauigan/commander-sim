@@ -579,13 +579,7 @@ fn no_undo_while_answers_replay() {
 /// a Quit that comes while an Undo waits for the old game thread returns only when that thread has ended
 #[test]
 fn a_close_during_an_undo_waits_for_the_old_game_thread() {
-    let s = Session::new(options(false, false)).unwrap();
-    s.start();
-    until("a decision", || s.events_after(0, Duration::from_millis(100)).1.iter().any(|e| e["kind"] == "request"));
-    // the game thread stops at the tape before its next decision, and stays there while the test holds it
-    let tape = s.tape.lock().unwrap();
-    s.answer("jin_gitaxias", &json!(0));
-    until("the answer is on record", || s.answers_len() == 1);
+    let (s, release) = sess::blocked_thread(options(false, false));
     let u = s.clone();
     let undoing = std::thread::spawn(move || u.undo(1, "jin_gitaxias"));
     until("the undo has the old thread", || SessionHandle(s.clone()).generation() > 0);
@@ -597,7 +591,7 @@ fn a_close_during_an_undo_waits_for_the_old_game_thread() {
         tx.send(()).unwrap();
     });
     let early = closed.recv_timeout(Duration::from_millis(500)).is_ok();
-    drop(tape);
+    release.send(()).unwrap();
     undoing.join().unwrap();
     closing.join().unwrap();
     assert!(!early, "close returned while the old game thread was still running");

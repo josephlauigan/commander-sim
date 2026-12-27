@@ -1,6 +1,5 @@
 use super::*;
-#[path = "../tests/session_common/mod.rs"]
-mod common;
+use crate::test_sessions as common;
 
 #[test]
 fn accepted_answer_is_recorded_before_undo_resolves_its_target() {

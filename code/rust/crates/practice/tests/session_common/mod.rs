@@ -98,3 +98,92 @@ pub fn over(evs: &[Value]) -> &Value {
 pub fn kinds(evs: &[Value]) -> Vec<String> {
     evs.iter().map(|e| e["kind"].as_str().unwrap_or("?").to_string()).collect()
 }
+
+/// Hold the real game thread in an existing card-code extension point, after its opening answers are on record.
+/// Unlike holding the tape, reaching this gate proves the engine cannot exit before the test releases it.
+pub fn blocked_thread(mut o: Options) -> (Arc<Session>, std::sync::mpsc::Sender<()>) {
+    use sim_core::hooks::Registry;
+    use std::sync::mpsc::{Receiver, Sender, channel};
+    use std::sync::{Mutex, Weak};
+    struct Gate {
+        session: Weak<Session>,
+        at: Sender<()>,
+        go: Receiver<()>,
+    }
+    static GATES: OnceLock<Mutex<std::collections::HashMap<usize, Gate>>> = OnceLock::new();
+    fn options_gate(
+        g: &mut sim_core::state::Game,
+        _: sim_core::ids::CardId,
+        _: sim_core::ids::PlayerId,
+        _: Option<bool>,
+    ) -> sim_core::flow::Res<Vec<sim_core::hooks::Opt>> {
+        let key = Arc::as_ptr(&g.registry) as usize;
+        let gate = {
+            let mut gates = GATES.get().unwrap().lock().unwrap();
+            if gates.get(&key).and_then(|gate| gate.session.upgrade()).is_some_and(|s| s.answers_len() > 0) {
+                gates.remove(&key)
+            } else {
+                None
+            }
+        };
+        if let Some(gate) = gate {
+            gate.at.send(()).unwrap();
+            gate.go.recv_timeout(Duration::from_secs(120)).unwrap();
+        }
+        Ok(vec![])
+    }
+    let base = o.engine.clone();
+    let mut registry = Registry::new(&base.db);
+    registry.token_pt = base.registry.token_pt.clone();
+    registry.creature_pt = base.registry.creature_pt.clone();
+    for card in base.db.iter() {
+        if let Some(imp) = base.registry.get(card.id) {
+            registry.on(&base.db, &card.name, *imp).unwrap();
+        }
+        registry.card(&base.db, &card.name).unwrap().hand_options = Some(options_gate);
+    }
+    let registry = Arc::new(registry);
+    let key = Arc::as_ptr(&registry) as usize;
+    o.engine =
+        Arc::new(Engine { db: base.db.clone(), registry, decks: base.decks.clone(), formats: base.formats.clone() });
+    o.compare = false;
+    let s = Session::new(o).unwrap();
+    let (at, reached) = channel();
+    let (go, release) = channel();
+    GATES
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap()
+        .insert(key, Gate { session: Arc::downgrade(&s), at, go: release });
+    s.start();
+    let mut cursor = 0;
+    let end = Instant::now() + Duration::from_secs(30);
+    loop {
+        if reached.try_recv().is_ok() {
+            break;
+        }
+        assert!(Instant::now() < end, "the game never reached its thread gate");
+        let (next, evs) = s.events_after(cursor, Duration::from_millis(5));
+        cursor = next;
+        for ev in evs {
+            assert!(!matches!(ev["kind"].as_str(), Some("over" | "error")), "{ev}");
+            if ev["kind"] == "request" {
+                let req = &ev["request"];
+                // A hand-action attempt reaches the installed callback even at a table without AI seats.
+                // The callback returns no action after release; the cancelled engine then exits normally.
+                let hand = req["data"]["view"]["players"]
+                    .as_array()
+                    .and_then(|ps| ps.iter().find(|p| p["you"] == true))
+                    .and_then(|p| p["hand_land"].as_array());
+                let land = hand.and_then(|cards| cards.iter().position(|v| v == true));
+                let answer = match (req["kind"].as_str(), land) {
+                    (Some("priority"), Some(card)) => json!({"do":"cast", "card":card}),
+                    _ => simple_answer(req),
+                };
+                s.answer(ev["seat"].as_str().unwrap(), &answer);
+            }
+        }
+    }
+    assert!(s.answers_len() > 0);
+    (s, go)
+}

@@ -1,7 +1,6 @@
 use super::*;
 use crate::session::api_impl::SessionHandle;
-#[path = "../tests/session_common/mod.rs"]
-mod common;
+use crate::test_sessions as common;
 
 fn hub() -> Arc<Hub> {
     let root = std::env::temp_dir().join(format!("hub-races-{}-{}", std::process::id(), new_token()));

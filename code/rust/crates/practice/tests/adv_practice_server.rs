@@ -603,10 +603,8 @@ fn a_replay_thread_panic_releases_busy() {
 
 #[test]
 fn two_closes_both_wait_for_the_same_game_thread() {
-    let (s, _, ev) = started(true);
-    let tape = s.0.tape.lock().unwrap();
-    s.0.answer(ev["seat"].as_str().unwrap(), &json!(0));
-    until("first answer on record", || s.0.answers_len() == 1);
+    let (session, release) = sess::blocked_thread(options(true));
+    let s = Live(session);
     let first = s.0.clone();
     let closing = std::thread::spawn(move || first.close(WAIT));
     until("first close owns the thread", || SessionHandle(s.0.clone()).generation() > 0);
@@ -618,7 +616,7 @@ fn two_closes_both_wait_for_the_same_game_thread() {
         done.send(()).unwrap();
     });
     let returned_early = rx.recv_timeout(Duration::from_millis(200)).is_ok();
-    drop(tape);
+    release.send(()).unwrap();
     closing.join().unwrap();
     closing_again.join().unwrap();
     assert!(!s.0.threads_running());
@@ -762,18 +760,16 @@ fn a_slow_answer_does_not_hold_the_hub_lock() {
 
 #[test]
 fn a_rewind_join_timeout_keeps_the_thread_and_allows_a_retry() {
-    let (s, _, ev) = started(true);
-    let tape = s.0.tape.lock().unwrap();
-    s.0.answer(ev["seat"].as_str().unwrap(), &json!(0));
-    until("first answer on record", || s.0.answers_len() == 1);
-    // The old game cannot reach its next decision while this tape is held, forcing the real 30 s timeout.
-    assert_eq!(s.0.undo(1, ev["seat"].as_str().unwrap()).as_deref(), Some(BUSY));
+    let (session, release) = sess::blocked_thread(options(true));
+    let s = Live(session);
+    // The actual game thread is in the gate, forcing the real 30 s timeout even after cancellation.
+    assert_eq!(s.0.undo(1, &s.0.deck).as_deref(), Some(BUSY));
     assert!(s.0.threads_running(), "the timed-out join handle was restored");
     assert!(!s.0.busy());
-    drop(tape);
+    release.send(()).unwrap();
     until("aborted game ends", || !s.0.threads_running());
     let mut cursor = s.0.events_after(0, Duration::from_millis(1)).0;
-    assert_eq!(s.0.undo(1, ev["seat"].as_str().unwrap()), None);
+    assert_eq!(s.0.undo(1, &s.0.deck), None);
     assert_eq!(next(&s.0, &mut cursor)["kind"], "request");
 }
 
