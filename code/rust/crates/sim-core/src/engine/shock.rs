@@ -3,9 +3,13 @@
 //!
 //! What counts is what could really be done: a spell (or two) p may legally cast now or later this turn, colours
 //! included, paid the way the cast would be paid (convoke, delve, rituals), after casting the mana rocks in hand; a
-//! ninjutsu, alone or beside a spell; and an activated ability the AI would be offered. Cost: none when nothing in any zone can be cast or activated; else up
-//! to four copies of the game (the two boards, and one per rock cast on each) and, for a player with a permanent or
-//! graveyard card that offers abilities, the AI's option list on both boards.
+//! ninjutsu, alone or beside a spell; and an activated ability the AI would be offered.
+//!
+//! Cost: none when nothing in any zone can be cast or activated. Else the board as it is and, when a play needs them,
+//! the boards with the land untapped and tapped, each a copy of the game with one more per rock cast on it (`lines`
+//! stops adding once there are more than eight, so it is linear in the hand, never exponential); every spell, and
+//! every pair of spells, is tried on each. A player with a permanent or graveyard card that offers abilities also has
+//! the AI's activations listed on two more copies.
 
 use crate::cards::Types;
 use crate::engine::cast::{additional_cost, castable};
