@@ -7,6 +7,7 @@ use super::http::safe_join;
 use super::lan::lan_addresses;
 use crate::catalog::MY_DECKS;
 use crate::images::{Images, load_printings};
+use crate::session::BUSY;
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -17,8 +18,6 @@ use std::time::{Duration, Instant};
 pub const AUTOSAVE: &str = "autosave.json";
 /// an Undo or Try it the other person hasn't answered: a new one may replace it
 const PROPOSAL_WAIT: Duration = Duration::from_secs(60);
-/// an Undo or Try it that can't be asked for yet (the session's words)
-const BUSY: &str = "The game is busy; try again in a moment.";
 /// a game (or a waiting game) that was still being made when Quit came
 const ENDED: &str = "The game was ended before it started.";
 

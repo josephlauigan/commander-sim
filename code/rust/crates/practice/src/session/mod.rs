@@ -146,6 +146,10 @@ pub(crate) struct State {
     pub replay: VecDeque<(Answer, Option<String>)>,
     pub replaying: bool,
     pub current: Option<Current>,
+    /// the decisions asked so far, in every run of the game (never reset: see `Current::ask`)
+    pub asks: u64,
+    /// how often the game has been rewound or ended
+    pub generation: u64,
     pub finished: bool,
     pub restarting: bool,
     pub round: u32,
@@ -156,10 +160,6 @@ pub(crate) struct State {
     pub thread: Option<JoinHandle<()>>,
     /// `close` has ended this game: nothing starts it again (a rewind or a start that was on its way)
     pub closed: bool,
-    /// the decisions asked so far, in every run of the game (never reset: see `Current::ask`)
-    pub asks: u64,
-    /// how often the game has been rewound or ended
-    pub generation: u64,
     pub outcome: Option<Outcome>,
 }
 
@@ -192,6 +192,8 @@ pub struct Session {
     /// deck key -> the name the table shows
     pub names: Vec<(String, String)>,
     pub(crate) st: Mutex<State>,
+    /// `start` has been called
+    started: AtomicBool,
     pub(crate) cv: Condvar,
     pub tape: Arc<Mutex<Tape>>,
     pub shadows: HashMap<String, Arc<Shadow>>,
@@ -314,6 +316,7 @@ impl Session {
             seed,
             seats,
             names,
+            started: AtomicBool::new(false),
             st: Mutex::new(State {
                 events: vec![],
                 answers: vec![],
@@ -322,6 +325,8 @@ impl Session {
                 replay: VecDeque::new(),
                 replaying: false,
                 current: None,
+                asks: 0,
+                generation: 0,
                 finished: false,
                 restarting: false,
                 round: 0,
@@ -330,8 +335,6 @@ impl Session {
                 run: Gen { abort: Arc::new(AtomicBool::new(false)), tx: HashMap::new() },
                 thread: None,
                 closed: false,
-                asks: 0,
-                generation: 0,
                 outcome: None,
             }),
             humans,
@@ -422,8 +425,15 @@ impl Session {
     }
 
     // ------------------------------------------------------------------ running
-    /// start the game on its own thread
+    /// start the game on its own thread, once: `rewind` restarts it itself, and a second game thread would leave the
+    /// first with a closed queue and no abort flag
     pub fn start(self: &Arc<Self>) {
+        if !self.started.swap(true, Ordering::SeqCst) {
+            self.launch();
+        }
+    }
+
+    fn launch(self: &Arc<Self>) {
         let abort = Arc::new(AtomicBool::new(false));
         let mut tx = HashMap::new();
         let mut rxs = vec![];
@@ -436,8 +446,7 @@ impl Session {
         // thread that still saw the closed generation of the game before the rewind would answer Cancel and end the game.
         // The lock is held until the thread is stored: a `close` comes before (and nothing starts) or after (and ends it)
         let mut st = self.st.lock().unwrap();
-        // one game thread at a time: a second would leave the first with a closed queue and no abort flag
-        if st.closed || st.thread.is_some() {
+        if st.closed {
             return;
         }
         st.run = Gen { abort: abort.clone(), tx };
@@ -639,6 +648,10 @@ impl Session {
             if st.busy() {
                 return Some(BUSY.into());
             }
+            // not started yet (a loaded game whose images still load): there is no game thread to restart
+            if st.thread.is_none() {
+                return Some(BUSY.into());
+            }
             if to(&st).is_none() {
                 return Some("No such decision.".into());
             }
@@ -698,7 +711,7 @@ impl Session {
         self.cv.notify_all();
         // `restarting` stays set until the new game thread is installed (the guard clears it on the way out), so no
         // other rewind can run in between
-        self.start();
+        self.launch();
         None
     }
 
@@ -906,8 +919,8 @@ impl Session {
         {
             let mut st = self.st.lock().unwrap();
             st.closed = true;
-            st.generation += 1;
             st.run.close();
+            st.generation += 1;
         }
         // a rewind under way holds the old game's thread: it has joined it once it is done
         let h = loop {

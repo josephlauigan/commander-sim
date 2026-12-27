@@ -604,6 +604,19 @@ fn a_close_during_an_undo_waits_for_the_old_game_thread() {
 }
 
 #[test]
+fn no_try_it_before_the_game_has_started() {
+    // a save with a comparison to try and no answers to replay, asked for while its images still load
+    let mut v = a_save(0);
+    v["shadow"] = json!([{"n": 0, "kind": "mulligan", "ai": "keep", "scored": true}]);
+    let s = loaded(&v);
+    assert_eq!(s.try_it(&json!(0), "jin_gitaxias").as_deref(), Some(BUSY));
+    let evs = run(&s);
+    assert_eq!(evs.iter().filter(|e| e["kind"] == "request").count(), 1, "one game");
+    s.close(WAIT);
+    assert!(!s.threads_running());
+}
+
+#[test]
 fn a_second_start_starts_nothing() {
     let s = Session::new(options(false, false)).unwrap();
     s.start();
