@@ -761,9 +761,10 @@ fn oppression_makes_every_caster_discard_a_card() {
     assert_eq!(g.player(P0).hand.len(), b0 - 2, "Kefka discards too");
     // an empty hand: nothing to discard, no panic
     g.player_mut(P2).hand.clear();
-    hand(&mut g, P2, &["Counterspell"]);
+    // (a spell with no target: a counterspell can't be cast with nothing on the stack, CR 601.2c)
+    hand(&mut g, P2, &["Dark Ritual"]);
     let e = g.player(P2).hand[0];
-    cast::cast_card(&mut g, P2, e, "hand", Ctx::default()).unwrap();
+    assert!(cast::cast_card(&mut g, P2, e, "hand", Ctx::default()).unwrap(), "the spell is cast");
     assert!(g.player(P2).hand.is_empty());
 }
 
