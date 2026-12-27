@@ -1,0 +1,3163 @@
+{
+  "key": "arzakon",
+  "name": "Arzakon",
+  "commander": "Arzakon",
+  "summary": "Draft: not fully reviewed yet. Find Necropotence and Doomsday, stop the table from responding, and be at exactly 1 life with Near-Death Experience at your next upkeep. The second route is Tinker into Blightsteel Colossus.",
+  "jobs": [
+    {
+      "id": "land",
+      "name": "Lands",
+      "what": "Give the right colours, above all {B}{B}{B} and {W}{W}{W}.",
+      "feeds": [
+        "mana",
+        "tutor"
+      ]
+    },
+    {
+      "id": "mana",
+      "name": "Fast mana",
+      "what": "Rocks, rituals and the commander pay for the engine and the big turn.",
+      "feeds": [
+        "tutor",
+        "engine",
+        "win"
+      ]
+    },
+    {
+      "id": "draw",
+      "name": "Cantrips and draw",
+      "what": "Dig for lands, tutors and the engine in the early turns.",
+      "feeds": [
+        "tutor",
+        "engine",
+        "mana"
+      ]
+    },
+    {
+      "id": "tutor",
+      "name": "Tutors",
+      "what": "Find Necropotence, Doomsday, a lock or a flash source.",
+      "feeds": [
+        "engine",
+        "win",
+        "lock",
+        "flash"
+      ]
+    },
+    {
+      "id": "engine",
+      "name": "Life for cards",
+      "what": "Trade life for cards, and pay your life down to exactly 1.",
+      "feeds": [
+        "win"
+      ]
+    },
+    {
+      "id": "win",
+      "name": "The win",
+      "what": "Doomsday, the pile cards and Near-Death Experience: be at 1 life at your upkeep.",
+      "feeds": []
+    },
+    {
+      "id": "flash",
+      "name": "Flash sources",
+      "what": "Let you cast Near-Death Experience in your end step.",
+      "feeds": [
+        "win"
+      ]
+    },
+    {
+      "id": "lock",
+      "name": "Locks",
+      "what": "Stop opponents from responding while you go.",
+      "feeds": [
+        "win",
+        "engine"
+      ]
+    },
+    {
+      "id": "protect",
+      "name": "Counters and shields",
+      "what": "Fight a counterspell or removal aimed at your pieces.",
+      "feeds": [
+        "win",
+        "engine",
+        "lock"
+      ]
+    },
+    {
+      "id": "answer",
+      "name": "Removal and answers",
+      "what": "Clear the hate card, the creature or the table that stops you.",
+      "feeds": [
+        "lock",
+        "engine",
+        "win"
+      ]
+    },
+    {
+      "id": "backup",
+      "name": "Second route and recovery",
+      "what": "Get a lost piece back, or win another way.",
+      "feeds": [
+        "win",
+        "tutor"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "name": "Arzakon",
+      "qty": 1,
+      "cost": "{W}{U}{B}{R}{G}",
+      "mv": 5,
+      "type": "Legendary Planeswalker — Arzakon",
+      "text": "+2: Arzakon deals 3 damage to any other target.\n−3: Create a Black Lotus token. (It's a {0} artifact with \"{T}, Sacrifice this token: Add three mana of any one color.\")\n−7: Each player shuffles their hand and graveyard into their library, then draws seven cards.\nArzakon can be your commander.",
+      "job": "mana",
+      "also": [
+        "answer"
+      ],
+      "quiz": false,
+      "role": "Makes a Black Lotus token the turn he lands, which pays Near-Death Experience's {W}{W}{W}.",
+      "partners": [
+        "Near-Death Experience",
+        "Doomsday",
+        "Beseech the Mirror"
+      ],
+      "bad": "He needs all five colours. After the Lotus he has 1 loyalty and dies to any attack.",
+      "without": "Without the token the big turn needs about three more mana."
+    },
+    {
+      "name": "Academy Rector",
+      "qty": 1,
+      "cost": "{3}{W}",
+      "mv": 4,
+      "type": "Creature — Human Cleric",
+      "text": "When this creature dies, you may exile it. If you do, search your library for an enchantment card, put that card onto the battlefield, then shuffle.",
+      "job": "win",
+      "also": [
+        "tutor"
+      ],
+      "quiz": true,
+      "role": "When it dies, an enchantment goes into play, even Near-Death Experience.",
+      "partners": [
+        "Diabolic Intent",
+        "Near-Death Experience",
+        "Necropotence"
+      ],
+      "bad": "It needs a way to die, and the enchantment must be in your library.",
+      "without": "No free way to put Near-Death Experience into play."
+    },
+    {
+      "name": "Ad Nauseam",
+      "qty": 1,
+      "cost": "{3}{B}{B}",
+      "mv": 5,
+      "type": "Instant",
+      "text": "Reveal the top card of your library and put that card into your hand. You lose life equal to its mana value. You may repeat this process any number of times.",
+      "job": "engine",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "A big instant refill for life.",
+      "partners": [
+        "Platinum Angel",
+        "Teferi's Protection"
+      ],
+      "bad": "Five mana, and it can drop you too low to go.",
+      "without": "Very little: it is the first cut for room."
+    },
+    {
+      "name": "Arcane Signet",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock for any colour.",
+      "partners": [
+        "Tinker",
+        "Beseech the Mirror"
+      ],
+      "bad": "It is plain ramp, so it is a weak late draw.",
+      "without": "Fewer coloured rocks."
+    },
+    {
+      "name": "Beseech the Mirror",
+      "qty": 1,
+      "cost": "{1}{B}{B}{B}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Bargain (You may sacrifice an artifact, enchantment, or token as you cast this spell.)\nSearch your library for a card, exile it face down, then shuffle. If this spell was bargained, you may cast the exiled card without paying its mana cost if that spell's mana value is 4 or less. Put the exiled card into your hand if it wasn't cast this way.",
+      "job": "tutor",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Finds any card. Bargained, it casts Doomsday or Necropotence free.",
+      "partners": [
+        "Lotus Petal",
+        "Doomsday",
+        "Necropotence"
+      ],
+      "bad": "It needs {B}{B}{B}, and it cannot cast Near-Death Experience free.",
+      "without": "One fewer tutor, and the free cast is gone."
+    },
+    {
+      "name": "Blightsteel Colossus",
+      "qty": 1,
+      "cost": "{12}",
+      "mv": 12,
+      "type": "Artifact Creature — Phyrexian Golem",
+      "text": "Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.",
+      "job": "backup",
+      "also": [],
+      "quiz": true,
+      "role": "The second win: one unblocked hit kills one player with poison.",
+      "partners": [
+        "Tinker",
+        "Mana Crypt"
+      ],
+      "bad": "It is dead in hand, and it needs three hits for three opponents.",
+      "without": "Only the Near-Death Experience route is left."
+    },
+    {
+      "name": "Blood Crypt",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Swamp Mountain",
+      "text": "({T}: Add {B} or {R}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A black and red land that fetches can find. It can enter untapped.",
+      "partners": [
+        "Marsh Flats",
+        "Doomsday"
+      ],
+      "bad": "Entering untapped costs 2 life, which counts on the combo turn.",
+      "without": "One fewer fetchable source of black and red."
+    },
+    {
+      "name": "Borne Upon a Wind",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "You may cast spells this turn as though they had flash.\nDraw a card.",
+      "job": "flash",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "An instant that gives your spells flash this turn and draws a card.",
+      "partners": [
+        "Near-Death Experience",
+        "Mystical Tutor",
+        "Doomsday"
+      ],
+      "bad": "Its draw loses you the game if your library is empty.",
+      "without": "Only Emergence Zone and Orrery give flash."
+    },
+    {
+      "name": "Brainstorm",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Draw three cards, then put two cards from your hand on top of your library in any order.",
+      "job": "draw",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Digs, and after Doomsday draws the top three pile cards at once.",
+      "partners": [
+        "Doomsday",
+        "Near-Death Experience",
+        "Teferi's Protection"
+      ],
+      "bad": "After Doomsday it needs two spare cards to put back.",
+      "without": "One fewer way to reach the pile this turn without flash."
+    },
+    {
+      "name": "Breeding Pool",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Forest Island",
+      "text": "({T}: Add {G} or {U}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A green and blue land that fetches can find. It can enter untapped.",
+      "partners": [
+        "Misty Rainforest",
+        "Borne Upon a Wind"
+      ],
+      "bad": "Entering untapped costs 2 life, which counts on the combo turn.",
+      "without": "One fewer fetchable source of green and blue."
+    },
+    {
+      "name": "Cabal Ritual",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Add {B}{B}{B}.\nThreshold — Add {B}{B}{B}{B}{B} instead if there are seven or more cards in your graveyard.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A second ritual for a fast Necropotence or Doomsday.",
+      "partners": [
+        "Necropotence",
+        "Doomsday",
+        "Dark Ritual"
+      ],
+      "bad": "Without seven cards in your graveyard it gains only one mana.",
+      "without": "Fewer fast starts."
+    },
+    {
+      "name": "Chromatic Lantern",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "Lands you control have \"{T}: Add one mana of any color.\"\n{T}: Add one mana of any color.",
+      "job": "mana",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "Lets every land tap for any colour.",
+      "partners": [
+        "Doomsday",
+        "Near-Death Experience"
+      ],
+      "bad": "It costs three, which is slow early.",
+      "without": "Colour problems with {B}{B}{B} and {W}{W}{W} come up more."
+    },
+    {
+      "name": "Chrome Mox",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "Imprint — When this artifact enters, you may exile a nonartifact, nonland card from your hand.\n{T}: Add one mana of any of the exiled card's colors.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A free rock that takes the colour of a card you exile.",
+      "partners": [
+        "Tinker",
+        "Demonic Tutor"
+      ],
+      "bad": "It costs a card from your hand.",
+      "without": "Fewer turn 1 starts."
+    },
+    {
+      "name": "Command Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "One land for any of your five colours.",
+      "partners": [
+        "Near-Death Experience",
+        "Doomsday"
+      ],
+      "bad": "It has no basic land type, so fetches cannot find it.",
+      "without": "One fewer land that always has the colour you miss."
+    },
+    {
+      "name": "Conqueror's Flail",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature gets +1/+1 for each color among permanents you control.\nAs long as this Equipment is attached to a creature, your opponents can't cast spells during your turn.\nEquip {2}",
+      "job": "lock",
+      "also": [],
+      "quiz": true,
+      "role": "On any creature, it stops opposing spells during your turn.",
+      "partners": [
+        "Hexing Squelcher",
+        "Tinker",
+        "Enlightened Tutor"
+      ],
+      "bad": "It does nothing without a creature, and equip is sorcery speed.",
+      "without": "You lose the lock that survives its carrier dying."
+    },
+    {
+      "name": "Dark Ritual",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Add {B}{B}{B}.",
+      "job": "mana",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Turns {B} into {B}{B}{B}: early Necropotence, or the pile card that pays the end step.",
+      "partners": [
+        "Necropotence",
+        "Doomsday",
+        "Near-Death Experience"
+      ],
+      "bad": "Its mana is black only and empties at the end of the step.",
+      "without": "The pile has no mana, and the end step needs two more lands."
+    },
+    {
+      "name": "Demonic Tutor",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card to your hand for two mana.",
+      "partners": [
+        "Necropotence",
+        "Doomsday",
+        "Grand Abolisher"
+      ],
+      "bad": "It is almost never bad. It is a sorcery, so plan the mana.",
+      "without": "Doomsday and Necropotence show up later."
+    },
+    {
+      "name": "Diabolic Intent",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "As an additional cost to cast this spell, sacrifice a creature.\nSearch your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "A two-mana tutor. Sacrificing Academy Rector also puts an enchantment into play.",
+      "partners": [
+        "Academy Rector",
+        "Near-Death Experience",
+        "Necropotence"
+      ],
+      "bad": "With no creature to sacrifice it cannot be cast.",
+      "without": "One fewer way to sacrifice Academy Rector."
+    },
+    {
+      "name": "Diabolic Tutor",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card to your hand, for four mana.",
+      "partners": [
+        "Necropotence",
+        "Doomsday"
+      ],
+      "bad": "Four mana is a lot on the turn you go.",
+      "without": "One fewer way to Doomsday."
+    },
+    {
+      "name": "Disenchant",
+      "qty": 1,
+      "cost": "{1}{W}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Destroy target artifact or enchantment.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys a hate artifact or enchantment at instant speed.",
+      "partners": [
+        "Doomsday",
+        "Necropotence"
+      ],
+      "bad": "It is dead against tables with no artifacts or enchantments to hit.",
+      "without": "Cards like Rule of Law can lock you out."
+    },
+    {
+      "name": "Dockside Extortionist",
+      "qty": 1,
+      "cost": "{1}{R}",
+      "mv": 2,
+      "type": "Creature — Goblin Pirate",
+      "text": "When this creature enters, create X Treasure tokens, where X is the number of artifacts and enchantments your opponents control. (Treasure tokens are artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Makes a Treasure for each artifact and enchantment your opponents control.",
+      "partners": [
+        "Tinker",
+        "Beseech the Mirror"
+      ],
+      "bad": "Early, or against few artifacts, it makes little. It is red, so not Flare fodder.",
+      "without": "You lose a big burst of any colour."
+    },
+    {
+      "name": "Doomsday",
+      "qty": 1,
+      "cost": "{B}{B}{B}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Search your library and graveyard for five cards and exile the rest. Put the chosen cards on top of your library in any order. You lose half your life, rounded up.",
+      "job": "win",
+      "also": [],
+      "quiz": true,
+      "role": "Puts your five chosen cards on top: the whole win in one card.",
+      "partners": [
+        "Necropotence",
+        "Near-Death Experience",
+        "Teferi's Protection"
+      ],
+      "bad": "Without an engine or a draw you only halve your life and wait.",
+      "without": "You have to draw or tutor every piece one by one."
+    },
+    {
+      "name": "Dovin's Veto",
+      "qty": 1,
+      "cost": "{W}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "This spell can't be countered.\nCounter target noncreature spell.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Counters a noncreature spell and cannot be countered.",
+      "partners": [
+        "Near-Death Experience",
+        "Doomsday"
+      ],
+      "bad": "It needs white and blue held open.",
+      "without": "You lose the counter that wins any counter fight."
+    },
+    {
+      "name": "Duress",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Target opponent reveals their hand. You choose a noncreature, nonland card from it. That player discards that card.",
+      "job": "answer",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Shows one opponent's hand and takes the card that would stop you.",
+      "partners": [
+        "Doomsday",
+        "Silence"
+      ],
+      "bad": "It sees only one of three hands.",
+      "without": "You go without knowing what is waiting."
+    },
+    {
+      "name": "Emergence Zone",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this land: You may cast spells this turn as though they had flash.",
+      "job": "flash",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "A land that gives all your spells flash for one turn.",
+      "partners": [
+        "Near-Death Experience",
+        "Dark Ritual",
+        "Demonic Tutor"
+      ],
+      "bad": "It makes only colourless mana, and using it sacrifices the land.",
+      "without": "The end step plan needs Vedalken Orrery or Borne Upon a Wind."
+    },
+    {
+      "name": "Enlightened Tutor",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for an artifact or enchantment card, reveal it, then shuffle and put that card on top.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Finds an artifact or enchantment to the top: the engine, a lock or Orrery.",
+      "partners": [
+        "Necropotence",
+        "Vedalken Orrery",
+        "Conqueror's Flail"
+      ],
+      "bad": "The card goes on top, so with Necropotence you must pay or draw for it.",
+      "without": "Fewer instant-speed routes to the engine."
+    },
+    {
+      "name": "Fellwar Stone",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock that usually makes a colour you need.",
+      "partners": [
+        "Tinker",
+        "Beseech the Mirror"
+      ],
+      "bad": "It only makes colours opposing lands could make.",
+      "without": "One fewer cheap rock."
+    },
+    {
+      "name": "Flare of Fortitude",
+      "qty": 1,
+      "cost": "{2}{W}{W}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "You may sacrifice a nontoken white creature rather than pay this spell's mana cost.\nUntil end of turn, your life total can't change, and permanents you control gain hexproof and indestructible.",
+      "job": "protect",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Freezes your life in your upkeep, often for free with a white creature.",
+      "partners": [
+        "Near-Death Experience",
+        "Garth One-Eye",
+        "Academy Rector"
+      ],
+      "bad": "With no white creature it costs {2}{W}{W}.",
+      "without": "The winning upkeep is open to damage and life gain."
+    },
+    {
+      "name": "Flooded Strand",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Plains or Island card, put it onto the battlefield, then shuffle.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Fetches any land with type Plains or Island, including shocklands and triomes.",
+      "partners": [
+        "Hallowed Fountain",
+        "Godless Shrine",
+        "Watery Grave"
+      ],
+      "bad": "It costs 1 life. Never crack it at 1 life.",
+      "without": "You find your missing colour less often."
+    },
+    {
+      "name": "Flusterstorm",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Counter target instant or sorcery spell unless its controller pays {1}.\nStorm (When you cast this spell, copy it for each spell cast before it this turn. You may choose new targets for the copies.)",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Wins a fight on the stack over instants and sorceries.",
+      "partners": [
+        "Silence",
+        "Doomsday"
+      ],
+      "bad": "It hits only instants and sorceries.",
+      "without": "Fewer one-mana answers to a counterspell."
+    },
+    {
+      "name": "Force of Negation",
+      "qty": 1,
+      "cost": "{1}{U}{U}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "If it's not your turn, you may exile a blue card from your hand rather than pay this spell's mana cost.\nCounter target noncreature spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Free counter for a noncreature spell on an opponent's turn.",
+      "partners": [
+        "Force of Will",
+        "Necropotence"
+      ],
+      "bad": "On your own turn you pay the full {1}{U}{U}.",
+      "without": "Less cover during opponents' turns."
+    },
+    {
+      "name": "Force of Will",
+      "qty": 1,
+      "cost": "{3}{U}{U}",
+      "mv": 5,
+      "type": "Instant",
+      "text": "You may pay 1 life and exile a blue card from your hand rather than pay this spell's mana cost.\nCounter target spell.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Counters any spell, even with no mana open.",
+      "partners": [
+        "Mana Drain",
+        "Doomsday"
+      ],
+      "bad": "It costs 1 life and a blue card, so never at 1 life.",
+      "without": "Fewer free counters."
+    },
+    {
+      "name": "Garth One-Eye",
+      "qty": 1,
+      "cost": "{W}{U}{B}{R}{G}",
+      "mv": 5,
+      "type": "Legendary Creature — Human Wizard",
+      "text": "{T}: Choose a card name that hasn't been chosen from among Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, and Black Lotus. Create a copy of the card with the chosen name. You may cast the copy. (You still pay its costs.)",
+      "job": "backup",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "A slow second copy of Black Lotus, Regrowth and Disenchant. Also Flare fodder.",
+      "partners": [
+        "Flare of Fortitude",
+        "Diabolic Intent",
+        "Regrowth"
+      ],
+      "bad": "He needs five colours and then a turn before he can tap.",
+      "without": "Less slow-game value and one fewer white creature."
+    },
+    {
+      "name": "Godless Shrine",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Plains Swamp",
+      "text": "({T}: Add {W} or {B}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A white and black land that fetches can find. It can enter untapped.",
+      "partners": [
+        "Marsh Flats",
+        "Near-Death Experience"
+      ],
+      "bad": "Entering untapped costs 2 life, which counts on the combo turn.",
+      "without": "One fewer fetchable source of white and black."
+    },
+    {
+      "name": "Grand Abolisher",
+      "qty": 1,
+      "cost": "{W}{W}",
+      "mv": 2,
+      "type": "Creature — Human Cleric",
+      "text": "During your turn, your opponents can't cast spells or activate abilities of artifacts, creatures, or enchantments.",
+      "job": "lock",
+      "also": [],
+      "quiz": true,
+      "role": "Your best lock: on your turn opponents cast nothing and use no artifact, creature or enchantment abilities.",
+      "partners": [
+        "Doomsday",
+        "Near-Death Experience",
+        "Flare of Fortitude"
+      ],
+      "bad": "It covers only your turn and dies to removal before then.",
+      "without": "Abilities such as pingers are no longer shut off."
+    },
+    {
+      "name": "Grim Monolith",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "This artifact doesn't untap during your untap step.\n{T}: Add {C}{C}{C}.\n{4}: Untap this artifact.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Three colourless mana from a two-mana rock.",
+      "partners": [
+        "Yawgmoth's Bargain",
+        "Tinker"
+      ],
+      "bad": "It does not untap by itself. Untapping costs {4}.",
+      "without": "One fewer big jump in mana."
+    },
+    {
+      "name": "Grim Tutor",
+      "qty": 1,
+      "cost": "{1}{B}{B}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle. You lose 3 life.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card to your hand.",
+      "partners": [
+        "Necropotence",
+        "Doomsday"
+      ],
+      "bad": "It costs 3 life, which can put you under the combo floor.",
+      "without": "One fewer clean way to Doomsday."
+    },
+    {
+      "name": "Hallowed Fountain",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Plains Island",
+      "text": "({T}: Add {W} or {U}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A white and blue land that fetches can find. It can enter untapped.",
+      "partners": [
+        "Flooded Strand",
+        "Dovin's Veto"
+      ],
+      "bad": "Entering untapped costs 2 life, which counts on the combo turn.",
+      "without": "One fewer fetchable source of white and blue."
+    },
+    {
+      "name": "Hexing Squelcher",
+      "qty": 1,
+      "cost": "{1}{R}",
+      "mv": 2,
+      "type": "Creature — Goblin Sorcerer",
+      "text": "This spell can't be countered.\nWard—Pay 2 life.\nSpells you control can't be countered.\nOther creatures you control have \"Ward—Pay 2 life.\"",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Your spells cannot be countered, and your other creatures gain ward.",
+      "partners": [
+        "Doomsday",
+        "Teferi's Protection",
+        "Conqueror's Flail"
+      ],
+      "bad": "It does not stop removal or abilities that counter triggers.",
+      "without": "No permanent answer to counterspells."
+    },
+    {
+      "name": "Idyllic Tutor",
+      "qty": 1,
+      "cost": "{2}{W}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Search your library for an enchantment card, reveal it, put it into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Puts an enchantment straight into your hand.",
+      "partners": [
+        "Necropotence",
+        "Yawgmoth's Bargain",
+        "Planar Collapse"
+      ],
+      "bad": "It cannot find Doomsday.",
+      "without": "One fewer way to the engine."
+    },
+    {
+      "name": "Imperial Seal",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Search your library for a card, then shuffle and put that card on top. You lose 2 life.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card to the top of your library for one mana.",
+      "partners": [
+        "Doomsday",
+        "Brainstorm"
+      ],
+      "bad": "It is a sorcery, and you still have to draw the card.",
+      "without": "One fewer one-mana tutor."
+    },
+    {
+      "name": "Indatha Triome",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Plains Swamp Forest",
+      "text": "({T}: Add {W}, {B}, or {G}.)\nThis land enters tapped.\nCycling {3} ({3}, Discard this card: Draw a card.)",
+      "job": "land",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Three colours (white, black and green) on one fetchable land. It can be cycled.",
+      "partners": [
+        "Marsh Flats",
+        "Near-Death Experience"
+      ],
+      "bad": "It enters tapped, which hurts on the turn you go.",
+      "without": "Five-colour mana gets harder."
+    },
+    {
+      "name": "Intuition",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Search your library for three cards and reveal them. Target opponent chooses one. Put that card into your hand and the rest into your graveyard. Then shuffle.",
+      "job": "tutor",
+      "also": [
+        "backup"
+      ],
+      "quiz": true,
+      "role": "Three cards, an opponent picks one. With Regrowth and Yawgmoth's Will you always get Doomsday.",
+      "partners": [
+        "Doomsday",
+        "Regrowth",
+        "Yawgmoth's Will"
+      ],
+      "bad": "The wrong three cards let an opponent bin the one you need.",
+      "without": "One fewer instant-speed route to Doomsday."
+    },
+    {
+      "name": "Kyodai, Soul of Kamigawa",
+      "qty": 1,
+      "cost": "{3}{W}",
+      "mv": 4,
+      "type": "Legendary Creature — Dragon Spirit",
+      "text": "Flash\nFlying\nWhen Kyodai enters, another target permanent gains indestructible for as long as you control Kyodai.\n{W}{U}{B}{R}{G}: Kyodai gets +5/+5 until end of turn.",
+      "job": "protect",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Flashes in to make one permanent indestructible. Also Flare fodder.",
+      "partners": [
+        "Necropotence",
+        "Grand Abolisher",
+        "Flare of Fortitude"
+      ],
+      "bad": "Indestructible does not stop exile, bounce or sacrifice.",
+      "without": "Destroy effects on the engine or lock are harder to beat."
+    },
+    {
+      "name": "Leyline of the Guildpact",
+      "qty": 1,
+      "cost": "{G/W}{G/U}{B/G}{R/G}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "If this card is in your opening hand, you may begin the game with it on the battlefield.\nEach nonland permanent you control is all colors.\nLands you control are every basic land type in addition to their other types.",
+      "job": "land",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Makes every land every basic type, so any land pays any colour.",
+      "partners": [
+        "Near-Death Experience",
+        "Doomsday",
+        "Flare of Fortitude"
+      ],
+      "bad": "At four mana it is slow when drawn late.",
+      "without": "Colour problems return, and only white creatures feed Flare."
+    },
+    {
+      "name": "Lim-Dûl's Vault",
+      "qty": 1,
+      "cost": "{U}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Look at the top five cards of your library. As many times as you choose, you may pay 1 life, put those cards on the bottom of your library in any order, then look at the top five cards of your library. Then shuffle and put the last cards you looked at this way on top in any order.",
+      "job": "tutor",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Looks five deep, pays 1 life for each new five, and puts the last five on top in your order.",
+      "partners": [
+        "Doomsday",
+        "Necropotence"
+      ],
+      "bad": "Each new five costs life, and the card is not in your hand yet.",
+      "without": "One fewer instant-speed dig."
+    },
+    {
+      "name": "Lotus Petal",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "{T}, Sacrifice this artifact: Add one mana of any color.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "One free mana of any colour, once.",
+      "partners": [
+        "Beseech the Mirror",
+        "Emergence Zone",
+        "Doomsday"
+      ],
+      "bad": "It is gone after one use.",
+      "without": "One fewer free source, and one fewer thing to bargain."
+    },
+    {
+      "name": "Mana Crypt",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "At the beginning of your upkeep, flip a coin. If you lose the flip, this artifact deals 3 damage to you.\n{T}: Add {C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Free, and two mana every turn. Also good food for Tinker.",
+      "partners": [
+        "Tinker",
+        "Blightsteel Colossus"
+      ],
+      "bad": "A lost flip is 3 damage at your upkeep, which counts on the combo turn.",
+      "without": "Fewer turn 1 starts and turn 1 Tinkers."
+    },
+    {
+      "name": "Mana Drain",
+      "qty": 1,
+      "cost": "{U}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Counter target spell. At the beginning of your next main phase, add an amount of {C} equal to that spell's mana value.",
+      "job": "protect",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Counters a spell and gives you its mana later.",
+      "partners": [
+        "Yawgmoth's Bargain",
+        "Doomsday"
+      ],
+      "bad": "It needs {U}{U} held up.",
+      "without": "Fewer counters in the early game."
+    },
+    {
+      "name": "Marsh Flats",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Plains or Swamp card, put it onto the battlefield, then shuffle.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Fetches any land with type Plains or Swamp, including shocklands and triomes.",
+      "partners": [
+        "Godless Shrine",
+        "Blood Crypt",
+        "Temple Garden"
+      ],
+      "bad": "It costs 1 life. Never crack it at 1 life.",
+      "without": "You find your missing colour less often."
+    },
+    {
+      "name": "Misty Rainforest",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Forest or Island card, put it onto the battlefield, then shuffle.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Fetches any land with type Forest or Island, including shocklands and triomes.",
+      "partners": [
+        "Breeding Pool",
+        "Watery Grave",
+        "Zagoth Triome"
+      ],
+      "bad": "It costs 1 life. Never crack it at 1 life.",
+      "without": "You find your missing colour less often."
+    },
+    {
+      "name": "Mox Diamond",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "If this artifact would enter, you may discard a land card instead. If you do, put this artifact onto the battlefield. If you don't, put it into its owner's graveyard.\n{T}: Add one mana of any color.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A free rock of any colour for a land card.",
+      "partners": [
+        "Necropotence",
+        "Tinker"
+      ],
+      "bad": "With no land card to discard it goes to the graveyard.",
+      "without": "Fewer turn 1 and 2 starts."
+    },
+    {
+      "name": "Mystical Tutor",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for an instant or sorcery card, reveal it, then shuffle and put that card on top.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Finds an instant or sorcery: Doomsday, Borne Upon a Wind, Silence or Tinker.",
+      "partners": [
+        "Doomsday",
+        "Borne Upon a Wind",
+        "Tinker"
+      ],
+      "bad": "It cannot find Necropotence or Near-Death Experience.",
+      "without": "Fewer ways to Silence and Doomsday at instant speed."
+    },
+    {
+      "name": "Near-Death Experience",
+      "qty": 1,
+      "cost": "{2}{W}{W}{W}",
+      "mv": 5,
+      "type": "Enchantment",
+      "text": "At the beginning of your upkeep, if you have exactly 1 life, you win the game.",
+      "job": "win",
+      "also": [],
+      "quiz": true,
+      "role": "Wins at your upkeep if you have exactly 1 life.",
+      "partners": [
+        "Teferi's Protection",
+        "Necropotence",
+        "Academy Rector"
+      ],
+      "bad": "Without Teferi's Protection you sit at 1 life for a full round.",
+      "without": "The main route to a win is gone."
+    },
+    {
+      "name": "Necropotence",
+      "qty": 1,
+      "cost": "{B}{B}{B}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "Skip your draw step.\nWhenever you discard a card, exile that card from your graveyard.\nPay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step.",
+      "job": "engine",
+      "also": [],
+      "quiz": true,
+      "role": "The main engine: cards for life at instant speed, and your way to exactly 1.",
+      "partners": [
+        "Doomsday",
+        "Teferi's Protection",
+        "Near-Death Experience"
+      ],
+      "bad": "You skip your draw, discards are exiled, and cards arrive only at your end step.",
+      "without": "No instant way to reach 1 life or to take the pile."
+    },
+    {
+      "name": "Night's Whisper",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "You draw two cards and lose 2 life.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Two cards for two mana and 2 life.",
+      "partners": [
+        "Necropotence",
+        "Doomsday"
+      ],
+      "bad": "It costs life. Never cast it at low life.",
+      "without": "Less fuel before the engine is found."
+    },
+    {
+      "name": "Orim's Chant",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Kicker {W} (You may pay an additional {W} as you cast this spell.)\nTarget player can't cast spells this turn. If this spell was kicked, creatures can't attack this turn.",
+      "job": "lock",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Stops one player from casting spells. Kicked, it also stops all attacks this turn.",
+      "partners": [
+        "Doomsday",
+        "Silence"
+      ],
+      "bad": "It locks only one opponent.",
+      "without": "One fewer way to silence the player with the answer."
+    },
+    {
+      "name": "Overgrown Tomb",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Swamp Forest",
+      "text": "({T}: Add {B} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A black and green land that fetches can find. It can enter untapped.",
+      "partners": [
+        "Misty Rainforest",
+        "Regrowth"
+      ],
+      "bad": "Entering untapped costs 2 life, which counts on the combo turn.",
+      "without": "One fewer fetchable source of black and green."
+    },
+    {
+      "name": "Pact of Negation",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Instant",
+      "text": "Counter target spell.\nAt the beginning of your next upkeep, pay {3}{U}{U}. If you don't, you lose the game.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "A free counter for the turn you go.",
+      "partners": [
+        "Near-Death Experience",
+        "Doomsday"
+      ],
+      "bad": "Off the combo turn you owe {3}{U}{U} next upkeep or lose.",
+      "without": "You lose the counter that costs no mana and no card."
+    },
+    {
+      "name": "Path to Exile",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Exile target creature. Its controller may search their library for a basic land card, put that card onto the battlefield tapped, then shuffle.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "One mana to exile a creature.",
+      "partners": [
+        "Swords to Plowshares",
+        "Doomsday"
+      ],
+      "bad": "Early, the free land helps the opponent.",
+      "without": "Hate creatures are harder to remove."
+    },
+    {
+      "name": "Planar Collapse",
+      "qty": 1,
+      "cost": "{1}{W}",
+      "mv": 2,
+      "type": "Enchantment",
+      "text": "At the beginning of your upkeep, if there are four or more creatures on the battlefield, sacrifice this enchantment and destroy all creatures. They can't be regenerated.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Wipes a wide creature table at your upkeep.",
+      "partners": [
+        "Enlightened Tutor",
+        "Academy Rector",
+        "Kyodai, Soul of Kamigawa"
+      ],
+      "bad": "It also kills your own creatures, lock creatures included.",
+      "without": "A go-wide table can attack you down before you go."
+    },
+    {
+      "name": "Platinum Angel",
+      "qty": 1,
+      "cost": "{7}",
+      "mv": 7,
+      "type": "Artifact Creature — Angel",
+      "text": "Flying\nYou can't lose the game and your opponents can't win the game.",
+      "job": "protect",
+      "also": [
+        "backup"
+      ],
+      "quiz": true,
+      "role": "While it is on the battlefield you cannot lose the game.",
+      "partners": [
+        "Tinker",
+        "Ad Nauseam",
+        "Near-Death Experience"
+      ],
+      "bad": "Seven mana to hard cast, and it phases out with Teferi's Protection.",
+      "without": "Fewer ways to survive an empty library or lethal damage."
+    },
+    {
+      "name": "Ponder",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Look at the top three cards of your library, then put them back in any order. You may shuffle.\nDraw a card.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Looks at three cards and draws one, for one mana.",
+      "partners": [
+        "Necropotence",
+        "Demonic Tutor"
+      ],
+      "bad": "After Doomsday, do not use its shuffle: it would scramble the pile.",
+      "without": "Weaker early land drops and fewer finds."
+    },
+    {
+      "name": "Preordain",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Scry 2, then draw a card. (To scry 2, look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Scry 2, then draw, for one mana.",
+      "partners": [
+        "Necropotence",
+        "Demonic Tutor"
+      ],
+      "bad": "It is weak once the engine is running.",
+      "without": "Weaker early land drops and fewer finds."
+    },
+    {
+      "name": "Raffine's Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Plains Island Swamp",
+      "text": "({T}: Add {W}, {U}, or {B}.)\nThis land enters tapped.\nCycling {3} ({3}, Discard this card: Draw a card.)",
+      "job": "land",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Three colours (white, blue and black) on one fetchable land. It can be cycled.",
+      "partners": [
+        "Flooded Strand",
+        "Doomsday"
+      ],
+      "bad": "It enters tapped, which hurts on the turn you go.",
+      "without": "Five-colour mana gets harder."
+    },
+    {
+      "name": "Raugrin Triome",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Island Mountain Plains",
+      "text": "({T}: Add {U}, {R}, or {W}.)\nThis land enters tapped.\nCycling {3} ({3}, Discard this card: Draw a card.)",
+      "job": "land",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Three colours (blue, red and white) on one fetchable land. It can be cycled.",
+      "partners": [
+        "Scalding Tarn",
+        "Hexing Squelcher"
+      ],
+      "bad": "It enters tapped, which hurts on the turn you go.",
+      "without": "Five-colour mana gets harder."
+    },
+    {
+      "name": "Regrowth",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Return target card from your graveyard to your hand.",
+      "job": "backup",
+      "also": [],
+      "quiz": true,
+      "role": "Brings back a countered Doomsday or a removed Necropotence.",
+      "partners": [
+        "Intuition",
+        "Doomsday",
+        "Necropotence"
+      ],
+      "bad": "It needs green, and it cannot reach exiled cards.",
+      "without": "A countered Doomsday often ends your plan."
+    },
+    {
+      "name": "Relic of Sauron",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact",
+      "text": "{T}: Add two mana in any combination of {U}, {B}, and/or {R}.\n{3}, {T}: Draw two cards, then discard a card.",
+      "job": "mana",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Two mana of blue, black or red, and a way to loot later.",
+      "partners": [
+        "Doomsday",
+        "Tinker"
+      ],
+      "bad": "It costs four and never makes white or green.",
+      "without": "One fewer big rock and late card filter."
+    },
+    {
+      "name": "Sacred Foundry",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Mountain Plains",
+      "text": "({T}: Add {R} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A red and white land that fetches can find. It can enter untapped.",
+      "partners": [
+        "Scalding Tarn",
+        "Hexing Squelcher"
+      ],
+      "bad": "Entering untapped costs 2 life, which counts on the combo turn.",
+      "without": "One fewer fetchable source of red and white."
+    },
+    {
+      "name": "Savai Triome",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Mountain Plains Swamp",
+      "text": "({T}: Add {R}, {W}, or {B}.)\nThis land enters tapped.\nCycling {3} ({3}, Discard this card: Draw a card.)",
+      "job": "land",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Three colours (red, white and black) on one fetchable land. It can be cycled.",
+      "partners": [
+        "Marsh Flats",
+        "Dockside Extortionist"
+      ],
+      "bad": "It enters tapped, which hurts on the turn you go.",
+      "without": "Five-colour mana gets harder."
+    },
+    {
+      "name": "Scalding Tarn",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}, Pay 1 life, Sacrifice this land: Search your library for an Island or Mountain card, put it onto the battlefield, then shuffle.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Fetches any land with type Island or Mountain, including shocklands and triomes.",
+      "partners": [
+        "Watery Grave",
+        "Sacred Foundry",
+        "Raugrin Triome"
+      ],
+      "bad": "It costs 1 life. Never crack it at 1 life.",
+      "without": "You find your missing colour less often."
+    },
+    {
+      "name": "Silence",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Your opponents can't cast spells this turn.",
+      "job": "lock",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "One mana: opponents cast no spells this turn.",
+      "partners": [
+        "Doomsday",
+        "Necropotence"
+      ],
+      "bad": "It lasts one turn and does not stop abilities.",
+      "without": "You lose your cheapest lock."
+    },
+    {
+      "name": "Snuff Out",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "If you control a Swamp, you may pay 4 life rather than pay this spell's mana cost.\nDestroy target nonblack creature. It can't be regenerated.",
+      "job": "answer",
+      "also": [
+        "engine"
+      ],
+      "quiz": true,
+      "role": "Kills a nonblack creature for 4 life with a Swamp, which also lowers your life.",
+      "partners": [
+        "Urborg, Tomb of Yawgmoth",
+        "Near-Death Experience"
+      ],
+      "bad": "It cannot hit black creatures, and 4 life can drop you too far.",
+      "without": "Fewer free answers."
+    },
+    {
+      "name": "Sol Ring",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Two extra mana every turn for one.",
+      "partners": [
+        "Demonic Tutor",
+        "Tinker"
+      ],
+      "bad": "It makes only colourless mana, so it never pays {B}{B}{B}.",
+      "without": "The engine comes down a turn later."
+    },
+    {
+      "name": "Swan Song",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Counter target enchantment, instant, or sorcery spell. Its controller creates a 2/2 blue Bird creature token with flying.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "One blue mana counters an instant, sorcery or enchantment.",
+      "partners": [
+        "Doomsday",
+        "Near-Death Experience"
+      ],
+      "bad": "It gives the opponent a 2/2 flying Bird, and misses creatures and abilities.",
+      "without": "Fewer cheap counters."
+    },
+    {
+      "name": "Swords to Plowshares",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Exile target creature. Its controller gains life equal to its power.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "One mana to exile a creature.",
+      "partners": [
+        "Path to Exile",
+        "Grand Abolisher"
+      ],
+      "bad": "The controller gains life. Never use it on your own creature while you are at 1.",
+      "without": "Hate creatures are harder to remove."
+    },
+    {
+      "name": "Tainted Pact",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Exile the top card of your library. You may put that card into your hand unless it has the same name as another card exiled this way. Repeat this process until you put a card into your hand or you exile two cards with the same name, whichever comes first.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Digs from the top at instant speed until you take a card.",
+      "partners": [
+        "Doomsday",
+        "Necropotence"
+      ],
+      "bad": "It exiles what it passes, and a second Plains, Swamp or Island ends it.",
+      "without": "One fewer instant-speed dig."
+    },
+    {
+      "name": "Teferi's Protection",
+      "qty": 1,
+      "cost": "{2}{W}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out. (While they're phased out, they're treated as though they don't exist. They phase in before you untap during your untap step.)\nExile Teferi's Protection.",
+      "job": "win",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Holds you at 1 life and phases your permanents out until your next turn.",
+      "partners": [
+        "Near-Death Experience",
+        "Necropotence"
+      ],
+      "bad": "Once it has resolved you cannot pay any more life, and it exiles itself.",
+      "without": "You must survive a whole round at 1 life with no cover."
+    },
+    {
+      "name": "Teferi, Time Raveler",
+      "qty": 1,
+      "cost": "{1}{W}{U}",
+      "mv": 3,
+      "type": "Legendary Planeswalker — Teferi",
+      "text": "Each opponent can cast spells only any time they could cast a sorcery.\n+1: Until your next turn, you may cast sorcery spells as though they had flash.\n−3: Return up to one target artifact, creature, or enchantment to its owner's hand. Draw a card.",
+      "job": "lock",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Opponents cast only as sorceries, so they cannot respond to you with spells.",
+      "partners": [
+        "Doomsday",
+        "Voice of Victory"
+      ],
+      "bad": "His +1 gives flash to sorceries only, not to Near-Death Experience.",
+      "without": "One fewer lock, and one fewer bounce answer."
+    },
+    {
+      "name": "Temple Garden",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Forest Plains",
+      "text": "({T}: Add {G} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A green and white land that fetches can find. It can enter untapped.",
+      "partners": [
+        "Marsh Flats",
+        "Worldly Tutor"
+      ],
+      "bad": "Entering untapped costs 2 life, which counts on the combo turn.",
+      "without": "One fewer fetchable source of green and white."
+    },
+    {
+      "name": "Tinker",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "As an additional cost to cast this spell, sacrifice an artifact.\nSearch your library for an artifact card, put that card onto the battlefield, then shuffle.",
+      "job": "backup",
+      "also": [
+        "tutor"
+      ],
+      "quiz": true,
+      "role": "Sacrifices an artifact to put any artifact into play: Blightsteel or Orrery.",
+      "partners": [
+        "Mana Crypt",
+        "Blightsteel Colossus",
+        "Vedalken Orrery"
+      ],
+      "bad": "It needs an artifact to sacrifice, and it shuffles away a Doomsday pile.",
+      "without": "The second win route is gone."
+    },
+    {
+      "name": "Urborg, Tomb of Yawgmoth",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "Each land is a Swamp in addition to its other land types.",
+      "job": "land",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Makes every land a Swamp, so {B}{B}{B} is easy.",
+      "partners": [
+        "Doomsday",
+        "Necropotence",
+        "Snuff Out"
+      ],
+      "bad": "It makes opposing lands Swamps too, and fixes only black.",
+      "without": "Doomsday and Necropotence are harder to cast on time."
+    },
+    {
+      "name": "Vampiric Tutor",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for a card, then shuffle and put that card on top. You lose 2 life.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card to the top of your library, at instant speed.",
+      "partners": [
+        "Necropotence",
+        "Doomsday"
+      ],
+      "bad": "With Necropotence you skip your draw. Never cast it after Doomsday.",
+      "without": "You lose the cheapest tutor at instant speed."
+    },
+    {
+      "name": "Vedalken Orrery",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact",
+      "text": "You may cast spells as though they had flash.",
+      "job": "flash",
+      "also": [],
+      "quiz": true,
+      "role": "Gives every spell flash for as long as it stays, with no mana to use it.",
+      "partners": [
+        "Near-Death Experience",
+        "Enlightened Tutor",
+        "Tinker"
+      ],
+      "bad": "Four mana, at sorcery speed, and it makes no mana.",
+      "without": "You lean on Emergence Zone and Borne Upon a Wind."
+    },
+    {
+      "name": "Vindicate",
+      "qty": 1,
+      "cost": "{1}{W}{B}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Destroy target permanent.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys any permanent, lands included.",
+      "partners": [
+        "Demonic Tutor",
+        "Necropotence"
+      ],
+      "bad": "It is a three-mana sorcery.",
+      "without": "Planeswalkers and lands that stop you are harder to remove."
+    },
+    {
+      "name": "Voice of Victory",
+      "qty": 1,
+      "cost": "{1}{W}",
+      "mv": 2,
+      "type": "Creature — Human Bard",
+      "text": "Mobilize 2 (Whenever this creature attacks, create two tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.)\nYour opponents can't cast spells during your turn.",
+      "job": "lock",
+      "also": [],
+      "quiz": true,
+      "role": "Opponents cannot cast spells during your turn.",
+      "partners": [
+        "Doomsday",
+        "Necropotence"
+      ],
+      "bad": "It does not stop abilities.",
+      "without": "One fewer lock that comes back for your upkeep."
+    },
+    {
+      "name": "Watery Grave",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Island Swamp",
+      "text": "({T}: Add {U} or {B}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A blue and black land that fetches can find. It can enter untapped.",
+      "partners": [
+        "Scalding Tarn",
+        "Doomsday"
+      ],
+      "bad": "Entering untapped costs 2 life, which counts on the combo turn.",
+      "without": "One fewer fetchable source of blue and black."
+    },
+    {
+      "name": "Worldly Tutor",
+      "qty": 1,
+      "cost": "{G}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for a creature card, reveal it, then shuffle and put the card on top.",
+      "job": "tutor",
+      "also": [
+        "lock"
+      ],
+      "quiz": true,
+      "role": "Finds a creature: Grand Abolisher, Voice of Victory or Academy Rector.",
+      "partners": [
+        "Grand Abolisher",
+        "Academy Rector",
+        "Platinum Angel"
+      ],
+      "bad": "It finds neither engine nor Doomsday.",
+      "without": "The creature locks are harder to find."
+    },
+    {
+      "name": "Yawgmoth's Bargain",
+      "qty": 1,
+      "cost": "{4}{B}{B}",
+      "mv": 6,
+      "type": "Enchantment",
+      "text": "Skip your draw step.\nPay 1 life: Draw a card.",
+      "job": "engine",
+      "also": [],
+      "quiz": true,
+      "role": "The second engine: each life draws a card at once, so no flash is needed.",
+      "partners": [
+        "Doomsday",
+        "Near-Death Experience",
+        "Necropotence"
+      ],
+      "bad": "Six mana. Alone, it can never pay more life than your library has cards.",
+      "without": "Removal on Necropotence leaves you with no engine."
+    },
+    {
+      "name": "Yawgmoth's Will",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Until end of turn, you may play lands and cast spells from your graveyard.\nIf a card would be put into your graveyard from anywhere this turn, exile that card instead.",
+      "job": "backup",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Cast and play your graveyard for one turn.",
+      "partners": [
+        "Intuition",
+        "Doomsday",
+        "Dark Ritual"
+      ],
+      "bad": "It is weak with an empty graveyard.",
+      "without": "Less recovery after a counter war."
+    },
+    {
+      "name": "Zagoth Triome",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Swamp Forest Island",
+      "text": "({T}: Add {B}, {G}, or {U}.)\nThis land enters tapped.\nCycling {3} ({3}, Discard this card: Draw a card.)",
+      "job": "land",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Three colours (black, green and blue) on one fetchable land. It can be cycled.",
+      "partners": [
+        "Misty Rainforest",
+        "Doomsday"
+      ],
+      "bad": "It enters tapped, which hurts on the turn you go.",
+      "without": "Five-colour mana gets harder."
+    },
+    {
+      "name": "Forest",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Forest",
+      "text": "({T}: Add {G}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "A basic green source.",
+      "partners": [
+        "Misty Rainforest",
+        "Regrowth"
+      ],
+      "bad": "It does nothing for Doomsday or Near-Death Experience.",
+      "without": "One fewer basic."
+    },
+    {
+      "name": "Island",
+      "qty": 2,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Island",
+      "text": "({T}: Add {U}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "A basic blue source.",
+      "partners": [
+        "Tinker",
+        "Mana Drain"
+      ],
+      "bad": "It gives no black or white.",
+      "without": "Fewer blue sources for counters and Tinker."
+    },
+    {
+      "name": "Mountain",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Mountain",
+      "text": "({T}: Add {R}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "A basic red source that Scalding Tarn can find.",
+      "partners": [
+        "Scalding Tarn",
+        "Dockside Extortionist"
+      ],
+      "bad": "Red is the colour you need least.",
+      "without": "One fewer basic."
+    },
+    {
+      "name": "Plains",
+      "qty": 3,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Plains",
+      "text": "({T}: Add {W}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "A basic white source.",
+      "partners": [
+        "Marsh Flats",
+        "Near-Death Experience"
+      ],
+      "bad": "It gives no black for Doomsday.",
+      "without": "Fewer white sources for Near-Death Experience."
+    },
+    {
+      "name": "Swamp",
+      "qty": 2,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Swamp",
+      "text": "({T}: Add {B}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "A basic black source.",
+      "partners": [
+        "Doomsday",
+        "Necropotence"
+      ],
+      "bad": "It gives no white.",
+      "without": "Fewer untapped black sources early."
+    }
+  ],
+  "checklist": {
+    "blue": [
+      "Swamp",
+      "Urborg, Tomb of Yawgmoth",
+      "Command Tower",
+      "Blood Crypt",
+      "Godless Shrine",
+      "Overgrown Tomb",
+      "Watery Grave",
+      "Indatha Triome",
+      "Raffine's Tower",
+      "Savai Triome",
+      "Zagoth Triome",
+      "Marsh Flats",
+      "Flooded Strand",
+      "Misty Rainforest",
+      "Scalding Tarn",
+      "Mox Diamond",
+      "Lotus Petal",
+      "Arcane Signet",
+      "Leyline of the Guildpact"
+    ],
+    "blue_label": "Black source",
+    "rock": [
+      "Sol Ring",
+      "Mana Crypt",
+      "Mox Diamond",
+      "Chrome Mox",
+      "Lotus Petal",
+      "Grim Monolith",
+      "Arcane Signet",
+      "Fellwar Stone"
+    ],
+    "tutor": [
+      "Demonic Tutor",
+      "Grim Tutor",
+      "Diabolic Tutor",
+      "Diabolic Intent",
+      "Beseech the Mirror",
+      "Tainted Pact",
+      "Intuition",
+      "Vampiric Tutor",
+      "Imperial Seal",
+      "Mystical Tutor",
+      "Enlightened Tutor",
+      "Idyllic Tutor",
+      "Lim-Dûl's Vault",
+      "Tinker"
+    ],
+    "engine": [
+      "Necropotence",
+      "Yawgmoth's Bargain",
+      "Brainstorm",
+      "Ponder",
+      "Preordain",
+      "Night's Whisper"
+    ],
+    "combo": [
+      "Doomsday",
+      "Near-Death Experience",
+      "Necropotence"
+    ],
+    "pairs": [
+      {
+        "piece": "Doomsday",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Doomsday",
+        "tutor": "Grim Tutor"
+      },
+      {
+        "piece": "Doomsday",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Doomsday",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Doomsday",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Doomsday",
+        "tutor": "Beseech the Mirror"
+      },
+      {
+        "piece": "Doomsday",
+        "tutor": "Enlightened Tutor"
+      },
+      {
+        "piece": "Doomsday",
+        "tutor": "Idyllic Tutor"
+      },
+      {
+        "piece": "Necropotence",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Necropotence",
+        "tutor": "Grim Tutor"
+      },
+      {
+        "piece": "Necropotence",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Necropotence",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Necropotence",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Necropotence",
+        "tutor": "Beseech the Mirror"
+      },
+      {
+        "piece": "Necropotence",
+        "tutor": "Mystical Tutor"
+      },
+      {
+        "piece": "Necropotence",
+        "tutor": "Intuition"
+      }
+    ],
+    "lands": {
+      "min": 2,
+      "rocks_for_one": 2,
+      "max": 5
+    },
+    "note": "Black is the colour to check. Keep two to five lands. Keep one land only with two fast rocks."
+  },
+  "hands": [
+    {
+      "id": "h01",
+      "cards": [
+        "Swamp",
+        "Watery Grave",
+        "Marsh Flats",
+        "Dark Ritual",
+        "Necropotence",
+        "Demonic Tutor",
+        "Brainstorm"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Swamp, Dark Ritual, Necropotence. Pay life for cards. Turn 2: Watery Grave and Demonic Tutor for Doomsday.",
+      "why": "The engine on turn 1 with a tutor for Doomsday behind it. There is no better start.",
+      "open": false
+    },
+    {
+      "id": "h02",
+      "cards": [
+        "Plains",
+        "Island",
+        "Sol Ring",
+        "Grand Abolisher",
+        "Demonic Tutor",
+        "Doomsday",
+        "Mystical Tutor"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: a land and Sol Ring. Turn 2: Grand Abolisher needs a second white you do not have. The black cards wait.",
+      "why": "It looks strong, but there is no black source. Sol Ring cannot pay {B}, so Demonic Tutor and Doomsday are stuck.",
+      "open": false
+    },
+    {
+      "id": "h03",
+      "cards": [
+        "Command Tower",
+        "Godless Shrine",
+        "Watery Grave",
+        "Sol Ring",
+        "Grand Abolisher",
+        "Vampiric Tutor",
+        "Night's Whisper"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Command Tower and Sol Ring. Turn 2: Godless Shrine and Grand Abolisher. Turn 3: Watery Grave, Vampiric Tutor for Necropotence, then Night's Whisper to draw it. Turn 4: Necropotence.",
+      "why": "Three black sources, Sol Ring, a tutor and your best lock. Necropotence lands on turn 4 with a lock already out.",
+      "open": false
+    },
+    {
+      "id": "h04",
+      "cards": [
+        "Watery Grave",
+        "Island",
+        "Island",
+        "Tinker",
+        "Blightsteel Colossus",
+        "Force of Will",
+        "Flusterstorm"
+      ],
+      "call": "ship",
+      "plan": "You can hold up Flusterstorm, but nothing builds toward a win.",
+      "why": "Both halves of the second route are stuck. Tinker has no artifact to sacrifice, and it cannot find a Colossus that is in your hand.",
+      "open": false
+    },
+    {
+      "id": "h05",
+      "cards": [
+        "Watery Grave",
+        "Island",
+        "Plains",
+        "Mana Crypt",
+        "Tinker",
+        "Silence",
+        "Ponder"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Watery Grave, Mana Crypt, then tap the Crypt and sacrifice it to Tinker for Blightsteel Colossus. Turn 2: attack and kill one opponent.",
+      "why": "A turn 1 Tinker. It has blue and an artifact to sacrifice, and the deck always casts Tinker when it can.",
+      "open": false
+    },
+    {
+      "id": "h06",
+      "cards": [
+        "Plains",
+        "Plains",
+        "Godless Shrine",
+        "Near-Death Experience",
+        "Teferi's Protection",
+        "Grand Abolisher",
+        "Swords to Plowshares"
+      ],
+      "call": "ship",
+      "plan": "Turn 2: Grand Abolisher. After that you wait to draw an engine or a tutor.",
+      "why": "Near-Death Experience and Teferi's Protection with no Doomsday, engine or tutor. You would get both from the pile anyway.",
+      "open": false
+    },
+    {
+      "id": "h07",
+      "cards": [
+        "Swamp",
+        "Urborg, Tomb of Yawgmoth",
+        "Command Tower",
+        "Grim Monolith",
+        "Yawgmoth's Bargain",
+        "Demonic Tutor",
+        "Swan Song"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Swamp. Turn 2: Urborg and Grim Monolith. Turn 3: Command Tower and Yawgmoth's Bargain.",
+      "why": "Yawgmoth's Bargain on turn 3, with a tutor for Doomsday. One expensive card is fine when you can cast it this fast.",
+      "open": false
+    },
+    {
+      "id": "h08",
+      "cards": [
+        "Swamp",
+        "Plains",
+        "Forest",
+        "Mountain",
+        "Island",
+        "Silence",
+        "Force of Negation"
+      ],
+      "call": "ship",
+      "plan": "You can make land drops and hold Silence, but you have nothing to protect.",
+      "why": "Five lands and two answers. No rock, tutor, engine or card draw.",
+      "open": false
+    },
+    {
+      "id": "h09",
+      "cards": [
+        "Command Tower",
+        "Mana Crypt",
+        "Sol Ring",
+        "Demonic Tutor",
+        "Necropotence",
+        "Night's Whisper",
+        "Grand Abolisher"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Command Tower, Mana Crypt, Sol Ring, Demonic Tutor for Dark Ritual. Turn 2: tap Command Tower for {B}, cast Dark Ritual, then Necropotence.",
+      "why": "One land is enough with Mana Crypt and Sol Ring. Demonic Tutor finds the ritual that makes {B}{B}{B}.",
+      "open": false
+    },
+    {
+      "id": "h10",
+      "cards": [
+        "Swamp",
+        "Demonic Tutor",
+        "Necropotence",
+        "Doomsday",
+        "Silence",
+        "Teferi's Protection",
+        "Vampiric Tutor"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: Swamp. Necropotence needs two more black mana that you have to draw.",
+      "why": "Great spells, but one land, no rock and no ritual. With Dark Ritual in place of one tutor this would be a clear keep.",
+      "open": false
+    },
+    {
+      "id": "h11",
+      "cards": [
+        "Marsh Flats",
+        "Raffine's Tower",
+        "Watery Grave",
+        "Arcane Signet",
+        "Intuition",
+        "Silence",
+        "Ponder"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Raffine's Tower, tapped. Turn 2: Watery Grave and Arcane Signet. Turn 3: fetch a Swamp, then Intuition for Doomsday, Regrowth and Yawgmoth's Will.",
+      "why": "Three lands, a rock, a tutor that always ends in Doomsday, and Silence for the turn you go.",
+      "open": false
+    },
+    {
+      "id": "h12",
+      "cards": [
+        "Island",
+        "Zagoth Triome",
+        "Force of Will",
+        "Mana Drain",
+        "Pact of Negation",
+        "Swords to Plowshares",
+        "Vindicate"
+      ],
+      "call": "ship",
+      "plan": "Counter and remove things. You have no way to move toward a win.",
+      "why": "Two lands and five answers. One player cannot police a four-player table with no engine.",
+      "open": false
+    },
+    {
+      "id": "h13",
+      "cards": [
+        "Swamp",
+        "Plains",
+        "Godless Shrine",
+        "Lotus Petal",
+        "Academy Rector",
+        "Diabolic Intent",
+        "Silence"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Swamp. Turn 2: Plains. Turn 3: Godless Shrine, Lotus Petal and Academy Rector. Turn 4: Diabolic Intent, sacrificing the Rector, for Necropotence and Doomsday at once.",
+      "why": "Academy Rector plus Diabolic Intent gets the engine into play and Doomsday into your hand.",
+      "open": false
+    },
+    {
+      "id": "h14",
+      "cards": [
+        "Watery Grave",
+        "Overgrown Tomb",
+        "Near-Death Experience",
+        "Diabolic Tutor",
+        "Ad Nauseam",
+        "Platinum Angel",
+        "Yawgmoth's Bargain"
+      ],
+      "call": "ship",
+      "plan": "Turns 1 and 2: lands. Nothing else happens until you draw more lands.",
+      "why": "Two lands, no rock, and every spell costs four or more. You want at most one expensive card.",
+      "open": false
+    },
+    {
+      "id": "h15",
+      "cards": [
+        "Urborg, Tomb of Yawgmoth",
+        "Scalding Tarn",
+        "Island",
+        "Mox Diamond",
+        "Enlightened Tutor",
+        "Grand Abolisher",
+        "Ponder"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Urborg, Mox Diamond (discard Island), Enlightened Tutor for Necropotence. Turn 2: draw it, use Scalding Tarn for an untapped Watery Grave, cast Necropotence.",
+      "why": "Turn 2 Necropotence: Urborg, the fetched land and Mox Diamond each make {B}. Grand Abolisher follows.",
+      "open": false
+    }
+  ],
+  "third": {
+    "title": "Run the big turn",
+    "intro": "Put the turn in order, find the missing piece and decide whether it is safe to go.",
+    "items": [
+      {
+        "id": "b01",
+        "board": [
+          "Necropotence",
+          "Emergence Zone"
+        ],
+        "hand": [
+          "Silence",
+          "Doomsday"
+        ],
+        "mana": "Eight untapped mana besides Emergence Zone: four black, two white, two of any colour.",
+        "tutor": "",
+        "question": "Which order do you play the turn in?",
+        "options": [
+          "Silence, Doomsday, pay Necropotence 4 times. End step: Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection, then pay to 1.",
+          "Silence, Doomsday, pay Necropotence all the way to 1. End step: Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection.",
+          "Doomsday, Silence, pay Necropotence 4 times. End step: Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection, pay to 1.",
+          "Silence, Doomsday, pay Necropotence 4 times. End step: Dark Ritual, Emergence Zone, Teferi's Protection, let it resolve, then Near-Death Experience."
+        ],
+        "best": "Silence, Doomsday, pay Necropotence 4 times. End step: Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection, then pay to 1.",
+        "ok": [],
+        "why": "Silence goes first, so Doomsday cannot be countered. From 40, Doomsday leaves 20 and four cards leave 16. With Teferi's Protection on the stack you pay 15 more and reach 1.",
+        "wrong": {
+          "Doomsday, Silence, pay Necropotence 4 times. End step: Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection, pay to 1.": "Doomsday is open to a counterspell, because Silence has not resolved yet.",
+          "Silence, Doomsday, pay Necropotence 4 times. End step: Dark Ritual, Emergence Zone, Teferi's Protection, let it resolve, then Near-Death Experience.": "Once Teferi's Protection resolves your life cannot change, so you are stuck at 16.",
+          "Silence, Doomsday, pay Necropotence all the way to 1. End step: Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection.": "You sit at 1 life with no Teferi's Protection. Silence does not stop an ability that pings you."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 40."
+      },
+      {
+        "id": "b02",
+        "board": [
+          "Necropotence",
+          "Emergence Zone"
+        ],
+        "hand": [
+          "Near-Death Experience",
+          "Teferi's Protection",
+          "Dark Ritual",
+          "Flare of Fortitude"
+        ],
+        "mana": "Four untapped lands besides Emergence Zone: {B}, {W} and two of any colour.",
+        "tutor": "",
+        "question": "The four cards have just arrived. What now?",
+        "options": [
+          "Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection. Let it resolve, then pay 15 life.",
+          "Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection. Hold priority and pay 15 life.",
+          "Emergence Zone and Near-Death Experience from your lands, then Teferi's Protection. Keep Dark Ritual.",
+          "Dark Ritual, Emergence Zone, Near-Death Experience. Pay 15 life, let that resolve, then cast Teferi's Protection."
+        ],
+        "best": "Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection. Hold priority and pay 15 life.",
+        "ok": [],
+        "why": "Dark Ritual pays for the Zone and the {2} of Near-Death Experience. The token pays {W}{W}{W} and three lands pay Teferi's Protection. You reach 1 while it is still on the stack.",
+        "wrong": {
+          "Emergence Zone and Near-Death Experience from your lands, then Teferi's Protection. Keep Dark Ritual.": "That takes six mana from lands and you have four.",
+          "Dark Ritual, Emergence Zone, Near-Death Experience. Pay 15 life, let that resolve, then cast Teferi's Protection.": "Opponents get priority while you are at 1 with no protection. One ping kills you.",
+          "Dark Ritual, Emergence Zone, Near-Death Experience, Teferi's Protection. Let it resolve, then pay 15 life.": "You cannot pay life while your life total cannot change."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. Silence has resolved. You are at 16."
+      },
+      {
+        "id": "b03",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher",
+          "Emergence Zone"
+        ],
+        "hand": [
+          "Doomsday"
+        ],
+        "mana": "Seven untapped mana besides Emergence Zone, in the right colours.",
+        "tutor": "",
+        "question": "Which pile do you build, top to bottom?",
+        "options": [
+          "Near-Death Experience, Teferi's Protection, Cabal Ritual, Flare of Fortitude, any fifth card",
+          "Near-Death Experience, Teferi's Protection, Dark Ritual, Silence, any fifth card",
+          "Near-Death Experience, Teferi's Protection, Dark Ritual, Flare of Fortitude, any fifth card",
+          "Teferi's Protection, Dark Ritual, Flare of Fortitude, any card, Near-Death Experience"
+        ],
+        "best": "Near-Death Experience, Teferi's Protection, Dark Ritual, Flare of Fortitude, any fifth card",
+        "ok": [],
+        "why": "Four payments take the win, the protection, the mana and the upkeep cover. The fifth card is not needed.",
+        "wrong": {
+          "Near-Death Experience, Teferi's Protection, Cabal Ritual, Flare of Fortitude, any fifth card": "With few cards in your graveyard Cabal Ritual gains only one mana, so you are one short.",
+          "Teferi's Protection, Dark Ritual, Flare of Fortitude, any card, Near-Death Experience": "Four payments leave Near-Death Experience in the library.",
+          "Near-Death Experience, Teferi's Protection, Dark Ritual, Silence, any fifth card": "You give up Flare of Fortitude, so a life change at your upkeep has no answer."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 34 and will pay Necropotence four times."
+      },
+      {
+        "id": "b04",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher",
+          "Emergence Zone"
+        ],
+        "hand": [
+          "Doomsday",
+          "Teferi's Protection"
+        ],
+        "mana": "Seven untapped mana besides Emergence Zone, in the right colours.",
+        "tutor": "",
+        "question": "You are at 11. Can you go?",
+        "options": [
+          "Yes. Use the usual pile with Teferi's Protection second.",
+          "Yes. Put those three on top, but pay for 4 cards to see one more.",
+          "No. The line always needs 12 life.",
+          "Yes. Put Near-Death Experience, Dark Ritual and Flare of Fortitude on top and pay for 3 cards."
+        ],
+        "best": "Yes. Put Near-Death Experience, Dark Ritual and Flare of Fortitude on top and pay for 3 cards.",
+        "ok": [],
+        "why": "Teferi's Protection is already in hand, so you need one card fewer. Doomsday leaves 5, three cards leave 2, and you pay the last point with Teferi's Protection on the stack.",
+        "wrong": {
+          "No. The line always needs 12 life.": "Twelve is for the usual four cards. With Teferi's Protection in hand you take three.",
+          "Yes. Use the usual pile with Teferi's Protection second.": "Doomsday searches only your library and graveyard. That card is in your hand.",
+          "Yes. Put those three on top, but pay for 4 cards to see one more.": "Five minus four is 1, so you are at 1 before Teferi's Protection is on the stack."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 11."
+      },
+      {
+        "id": "b05",
+        "board": [
+          "Necropotence"
+        ],
+        "hand": [
+          "Doomsday",
+          "Silence",
+          "Brainstorm",
+          "Swords to Plowshares",
+          "Path to Exile"
+        ],
+        "mana": "Eight untapped mana, in the right colours.",
+        "tutor": "",
+        "question": "You have no flash source. How do you go this turn?",
+        "options": [
+          "Silence, Doomsday, Brainstorm. Put two spare cards back, cast the pile in your main phase and pay to 1.",
+          "Silence, Doomsday, pay Necropotence 4 times and cast Near-Death Experience next turn.",
+          "Silence, Doomsday, pay Necropotence 4 times and cast everything in your end step.",
+          "Silence, Brainstorm, then Doomsday, then pay Necropotence 4 times."
+        ],
+        "best": "Silence, Doomsday, Brainstorm. Put two spare cards back, cast the pile in your main phase and pay to 1.",
+        "ok": [],
+        "why": "Brainstorm draws Near-Death Experience, Teferi's Protection and Dark Ritual from the top, so nothing needs flash. Paying down exiles Flare of Fortitude, and it reaches your hand at your end step.",
+        "wrong": {
+          "Silence, Doomsday, pay Necropotence 4 times and cast everything in your end step.": "Near-Death Experience is an enchantment, so you cannot cast it then without flash.",
+          "Silence, Doomsday, pay Necropotence 4 times and cast Near-Death Experience next turn.": "Silence ends this turn, and the table gets a full round while your library is almost empty.",
+          "Silence, Brainstorm, then Doomsday, then pay Necropotence 4 times.": "Brainstorm is your way into the pile. Used first, the pile cards only arrive at your end step."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 30. The top three of your pile are Near-Death Experience, Teferi's Protection and Dark Ritual."
+      },
+      {
+        "id": "b06",
+        "board": [
+          "Necropotence"
+        ],
+        "hand": [
+          "Doomsday",
+          "Silence"
+        ],
+        "mana": "Nine untapped mana, black, white and blue included.",
+        "tutor": "",
+        "question": "No flash source and no Brainstorm in hand. Which pile works?",
+        "options": [
+          "Near-Death Experience, Teferi's Protection, Dark Ritual, Flare of Fortitude, Vedalken Orrery. Pay for 5 cards.",
+          "Near-Death Experience, Teferi's Protection, Dark Ritual, Borne Upon a Wind, Flare of Fortitude. Pay for 4 cards.",
+          "Near-Death Experience, Teferi's Protection, Dark Ritual, Borne Upon a Wind, Flare of Fortitude. Pay for 5 cards.",
+          "Near-Death Experience, Teferi's Protection, Dark Ritual, Flare of Fortitude, Emergence Zone. Pay for 5 cards."
+        ],
+        "best": "Near-Death Experience, Teferi's Protection, Dark Ritual, Borne Upon a Wind, Flare of Fortitude. Pay for 4 cards.",
+        "ok": [],
+        "why": "At your end step cast Dark Ritual, then Borne Upon a Wind. Its draw takes the last card, Flare of Fortitude, and now Near-Death Experience can be cast.",
+        "wrong": {
+          "Near-Death Experience, Teferi's Protection, Dark Ritual, Flare of Fortitude, Emergence Zone. Pay for 5 cards.": "The Zone arrives in your end step, when you cannot play a land.",
+          "Near-Death Experience, Teferi's Protection, Dark Ritual, Flare of Fortitude, Vedalken Orrery. Pay for 5 cards.": "Orrery arrives in your end step, and casting it then would already need flash.",
+          "Near-Death Experience, Teferi's Protection, Dark Ritual, Borne Upon a Wind, Flare of Fortitude. Pay for 5 cards.": "Your library is then empty, so the draw from Borne Upon a Wind loses you the game."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 34."
+      },
+      {
+        "id": "b07",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher",
+          "Emergence Zone"
+        ],
+        "hand": [
+          "Doomsday"
+        ],
+        "mana": "Nine untapped lands besides Emergence Zone. Only three make white, and at least four make black.",
+        "tutor": "",
+        "question": "There is no Black Lotus token and you are short of white. What goes in the fifth slot?",
+        "options": [
+          "Mana Crypt, and pay for 5 cards",
+          "Plains, and pay for 5 cards",
+          "Lotus Petal, and pay for 5 cards",
+          "Cabal Ritual, and pay for 5 cards"
+        ],
+        "best": "Lotus Petal, and pay for 5 cards",
+        "ok": [],
+        "why": "You need four white in your end step: three for Near-Death Experience and one for Teferi's Protection. Emergence Zone gives flash, so the free Petal can be cast then and makes the fourth.",
+        "wrong": {
+          "Mana Crypt, and pay for 5 cards": "Mana Crypt makes colourless mana only.",
+          "Cabal Ritual, and pay for 5 cards": "You are short of white, and it makes black.",
+          "Plains, and pay for 5 cards": "It arrives in your end step, when you cannot play a land."
+        },
+        "open": false,
+        "situation": "No token. The pile starts with Near-Death Experience, Teferi's Protection, Dark Ritual and Flare of Fortitude. You are at 36."
+      },
+      {
+        "id": "b08",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher",
+          "Emergence Zone"
+        ],
+        "hand": [
+          "Doomsday"
+        ],
+        "mana": "",
+        "tutor": "",
+        "question": "You are at 27. How does your life total go?",
+        "options": [
+          "Doomsday leaves 13, then pay 12 more in your end step",
+          "Doomsday leaves 14, four cards leave 10, then pay 9 to reach 1",
+          "Doomsday leaves 13, four cards leave 9, then pay 9 to reach 1",
+          "Doomsday leaves 13, four cards leave 9, then pay 8 to reach 1"
+        ],
+        "best": "Doomsday leaves 13, four cards leave 9, then pay 8 to reach 1",
+        "ok": [],
+        "why": "Doomsday takes half rounded up, which is 14. That leaves 13. Four payments leave 9, and eight more leave exactly 1.",
+        "wrong": {
+          "Doomsday leaves 14, four cards leave 10, then pay 9 to reach 1": "The loss rounds up: you lose 14, not 13.",
+          "Doomsday leaves 13, four cards leave 9, then pay 9 to reach 1": "Nine payments take you to 0 and you lose.",
+          "Doomsday leaves 13, then pay 12 more in your end step": "You forgot the four payments for the cards. You only have 9 left then."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 27."
+      },
+      {
+        "id": "b09",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher"
+        ],
+        "hand": [
+          "Near-Death Experience"
+        ],
+        "mana": "Enough to cast Near-Death Experience.",
+        "tutor": "",
+        "question": "Do you start now?",
+        "options": [
+          "No. Hold it until Teferi's Protection can be part of the same turn.",
+          "Cast Near-Death Experience now and pay to 1 during your next upkeep.",
+          "Yes. Cast Near-Death Experience and pay to 1. Grand Abolisher protects you.",
+          "Cast it now and pay to 1 in your next main phase, to win the turn after."
+        ],
+        "best": "No. Hold it until Teferi's Protection can be part of the same turn.",
+        "ok": [],
+        "why": "A lock covers only your own turn. At 1 life for a whole round, any damage or life gain ends the plan.",
+        "wrong": {
+          "Yes. Cast Near-Death Experience and pay to 1. Grand Abolisher protects you.": "Grand Abolisher does nothing on opponents' turns.",
+          "Cast Near-Death Experience now and pay to 1 during your next upkeep.": "You must already be at 1 when your upkeep begins, or it does not trigger.",
+          "Cast it now and pay to 1 in your next main phase, to win the turn after.": "You still sit at 1 for a full round with no protection."
+        },
+        "open": false,
+        "situation": "You are at 30. Teferi's Protection is still in your library."
+      },
+      {
+        "id": "b10",
+        "board": [
+          "Necropotence",
+          "Emergence Zone"
+        ],
+        "hand": [
+          "Doomsday",
+          "Demonic Tutor"
+        ],
+        "mana": "Eleven untapped mana besides Emergence Zone, in all the colours you need.",
+        "tutor": "Demonic Tutor",
+        "question": "You want a lock before you go. What do you fetch?",
+        "options": [
+          "Silence",
+          "Orim's Chant",
+          "Hexing Squelcher",
+          "Force of Will",
+          "Grand Abolisher"
+        ],
+        "best": "Grand Abolisher",
+        "ok": [
+          "Silence"
+        ],
+        "why": "Cast it before Doomsday. It stops their spells and their artifact, creature and enchantment abilities, and it phases back in before your upkeep.",
+        "wrong": {
+          "Orim's Chant": "It stops only one of your three opponents from casting.",
+          "Hexing Squelcher": "Your spells cannot be countered, but they can still respond with damage or removal.",
+          "Force of Will": "It answers one spell. A lock shuts off the whole table."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 32. All three opponents hold cards and have untapped mana."
+      },
+      {
+        "id": "b11",
+        "board": [
+          "Near-Death Experience",
+          "Necropotence",
+          "Grand Abolisher",
+          "Hexing Squelcher",
+          "Garth One-Eye"
+        ],
+        "hand": [
+          "Flare of Fortitude"
+        ],
+        "mana": "Your lands can make only one white mana.",
+        "tutor": "",
+        "question": "Your upkeep. The Near-Death Experience trigger is on the stack. What do you do?",
+        "options": [
+          "Flare of Fortitude, sacrificing Hexing Squelcher",
+          "Nothing to worry about: your life is still locked",
+          "Flare of Fortitude, sacrificing Garth One-Eye",
+          "Flare of Fortitude, sacrificing Grand Abolisher"
+        ],
+        "best": "Flare of Fortitude, sacrificing Garth One-Eye",
+        "ok": [],
+        "why": "Your life cannot change this turn, and your lock stays. You may also hold Flare until someone responds and cast it on top.",
+        "wrong": {
+          "Flare of Fortitude, sacrificing Grand Abolisher": "The sacrifice is paid at once, and your lock is gone while they respond.",
+          "Flare of Fortitude, sacrificing Hexing Squelcher": "Hexing Squelcher is red, so it cannot pay for Flare.",
+          "Nothing to worry about: your life is still locked": "Teferi's Protection ended as your turn began."
+        },
+        "open": false,
+        "situation": "You are at 1. Teferi's Protection has ended."
+      },
+      {
+        "id": "b12",
+        "board": [
+          "Near-Death Experience",
+          "Necropotence",
+          "Mana Crypt"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "Two of your triggers are about to go on the stack. How do you order them?",
+        "options": [
+          "Tap Mana Crypt for mana so its trigger does nothing",
+          "Near-Death Experience's first, then Mana Crypt's on top",
+          "Any order: your life is still locked at 1",
+          "Mana Crypt's first, then Near-Death Experience's on top"
+        ],
+        "best": "Mana Crypt's first, then Near-Death Experience's on top",
+        "ok": [],
+        "why": "The top of the stack resolves first. You win before the coin flip can hurt you.",
+        "wrong": {
+          "Near-Death Experience's first, then Mana Crypt's on top": "Mana Crypt resolves first. A lost flip deals 3 damage to you at 1 life.",
+          "Tap Mana Crypt for mana so its trigger does nothing": "The trigger happens whether the Crypt is tapped or not.",
+          "Any order: your life is still locked at 1": "Teferi's Protection has ended, so damage counts again."
+        },
+        "open": false,
+        "situation": "Your upkeep. You are at 1 and you have no Flare of Fortitude."
+      },
+      {
+        "id": "b13",
+        "board": [],
+        "hand": [
+          "Flare of Fortitude"
+        ],
+        "mana": "",
+        "tutor": "",
+        "question": "What can still beat you before your next upkeep?",
+        "options": [
+          "An effect that makes each player draw cards",
+          "An effect that destroys all enchantments",
+          "Burn or drain aimed at you",
+          "A creature with infect attacking you"
+        ],
+        "best": "An effect that makes each player draw cards",
+        "ok": [],
+        "why": "Your library is empty, and drawing from it loses the game. Protection from everything does not stop that.",
+        "wrong": {
+          "Burn or drain aimed at you": "Your life total cannot change and you have protection from everything.",
+          "An effect that destroys all enchantments": "Near-Death Experience is phased out, so it is not touched.",
+          "A creature with infect attacking you": "Protection from everything prevents the damage, so you get no poison."
+        },
+        "open": false,
+        "situation": "Teferi's Protection has resolved. You are at 1, your library is empty and your permanents are phased out."
+      },
+      {
+        "id": "b14",
+        "board": [
+          "Necropotence",
+          "Emergence Zone"
+        ],
+        "hand": [
+          "Doomsday",
+          "Silence"
+        ],
+        "mana": "Seven untapped mana besides Emergence Zone, in the right colours.",
+        "tutor": "",
+        "question": "Can you go this turn?",
+        "options": [
+          "Yes, and skip Silence to save the mana.",
+          "No. You are one mana short.",
+          "Yes. Dark Ritual's mana pays for Teferi's Protection.",
+          "Yes. Emergence Zone also taps for the eighth mana."
+        ],
+        "best": "No. You are one mana short.",
+        "ok": [],
+        "why": "Silence and Doomsday take four. The end step takes four more: one for Dark Ritual and three for Teferi's Protection.",
+        "wrong": {
+          "Yes, and skip Silence to save the mana.": "With no lock, one counterspell or removal spell ends it.",
+          "Yes. Emergence Zone also taps for the eighth mana.": "Its flash ability needs it to tap, so it cannot also make mana.",
+          "Yes. Dark Ritual's mana pays for Teferi's Protection.": "All three are used: one for the Zone's {1} and two for Near-Death Experience."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 30."
+      },
+      {
+        "id": "b15",
+        "board": [
+          "Necropotence",
+          "Vedalken Orrery"
+        ],
+        "hand": [
+          "Doomsday",
+          "Silence"
+        ],
+        "mana": "Seven untapped mana: two white, four black and one of any colour.",
+        "tutor": "",
+        "question": "Is seven mana enough with this board?",
+        "options": [
+          "Yes, and save the Black Lotus token for later.",
+          "No. The line always needs eight.",
+          "Yes. Orrery needs no mana to give flash.",
+          "No. Orrery only gives flash to creatures."
+        ],
+        "best": "Yes. Orrery needs no mana to give flash.",
+        "ok": [],
+        "why": "Silence and Doomsday take four. In the end step one land casts Dark Ritual, which covers Near-Death Experience's {2} and one mana of Teferi's Protection. Two more lands finish it.",
+        "wrong": {
+          "No. The line always needs eight.": "The eighth is Emergence Zone's {1}. With Orrery there is nothing to activate.",
+          "Yes, and save the Black Lotus token for later.": "Without the token, {W}{W}{W} comes from lands and you are short.",
+          "No. Orrery only gives flash to creatures.": "Vedalken Orrery lets you cast any spell as though it had flash."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 30."
+      },
+      {
+        "id": "b16",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher",
+          "Emergence Zone",
+          "Lotus Petal"
+        ],
+        "hand": [
+          "Beseech the Mirror"
+        ],
+        "mana": "Eight untapped mana from lands, besides Emergence Zone and the Petal.",
+        "tutor": "",
+        "question": "You bargain Beseech the Mirror to cast Doomsday free. What do you sacrifice?",
+        "options": [
+          "Nothing: put Doomsday into your hand and cast it",
+          "The Black Lotus token",
+          "Necropotence, because Doomsday is what matters",
+          "The untapped Lotus Petal"
+        ],
+        "best": "The untapped Lotus Petal",
+        "ok": [],
+        "why": "The Petal is the cheapest thing to give up. Doomsday is cast free, and the token stays for Near-Death Experience.",
+        "wrong": {
+          "The Black Lotus token": "Then nothing pays Near-Death Experience's {W}{W}{W}.",
+          "Nothing: put Doomsday into your hand and cast it": "That costs three more mana, and the Petal only gives one.",
+          "Necropotence, because Doomsday is what matters": "Necropotence is how you take the pile and pay down to 1."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 34."
+      },
+      {
+        "id": "b17",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher"
+        ],
+        "hand": [],
+        "mana": "Plenty of mana in every colour.",
+        "tutor": "",
+        "question": "You want to cast Doomsday in this main phase. Which tutor do you want to be holding?",
+        "options": [
+          "Mystical Tutor",
+          "Demonic Tutor",
+          "Grim Tutor",
+          "Worldly Tutor",
+          "Tainted Pact"
+        ],
+        "best": "Demonic Tutor",
+        "ok": [
+          "Grim Tutor"
+        ],
+        "why": "For two mana it puts Doomsday in your hand, and you cast it at once.",
+        "wrong": {
+          "Tainted Pact": "It exiles what it passes, which can be a pile card. A second basic of one name ends it with nothing.",
+          "Mystical Tutor": "It puts Doomsday on top. Necropotence skips your draw, and paying life gets it only at your end step.",
+          "Worldly Tutor": "It finds only creatures."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 36."
+      },
+      {
+        "id": "b18",
+        "board": [
+          "Necropotence",
+          "Mana Crypt"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "You want to go next turn. How many cards do you take now, at most?",
+        "options": [
+          "12",
+          "7",
+          "18",
+          "29"
+        ],
+        "best": "7",
+        "ok": [],
+        "why": "You want 12 life when you cast Doomsday. 30 minus 7 cards, 8 damage and 3 for a lost coin flip is 12.",
+        "wrong": {
+          "12": "30 minus 12, 8 and 3 is 7. You can no longer take four cards.",
+          "18": "30 minus 18, 8 and 3 is 1, long before you are ready.",
+          "29": "You would be at 1 with no protection, and the next hit kills you."
+        },
+        "open": false,
+        "situation": "Your turn. You are at 30. Opposing creatures can hit you for 8 before your next turn."
+      },
+      {
+        "id": "b19",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "A creature can ping you. How many cards do you take now?",
+        "options": [
+          "12",
+          "1",
+          "None",
+          "3"
+        ],
+        "best": "None",
+        "ok": [],
+        "why": "The ping leaves you at 12, which is just enough to cast Doomsday and take four cards.",
+        "wrong": {
+          "1": "The ping then leaves you at 11, so four cards put you at 1 before Teferi's Protection.",
+          "3": "You would be at 9 after the ping, which is too low for the pile.",
+          "12": "You would be at 1, and the ping kills you."
+        },
+        "open": false,
+        "situation": "Your turn. You want to go next turn. You are at 13. One opposing creature can ping you for 1 before then."
+      },
+      {
+        "id": "b20",
+        "board": [
+          "Mana Crypt",
+          "Island"
+        ],
+        "hand": [
+          "Tinker"
+        ],
+        "mana": "Island and Mana Crypt are untapped.",
+        "tutor": "",
+        "question": "It is turn 2. What do you do with Tinker?",
+        "options": [
+          "Cast it for Sol Ring to speed up the combo",
+          "Hold it and cast it after Doomsday",
+          "Wait for a way to give the Colossus haste",
+          "Cast it now, sacrificing Mana Crypt after tapping it, and get Blightsteel Colossus"
+        ],
+        "best": "Cast it now, sacrificing Mana Crypt after tapping it, and get Blightsteel Colossus",
+        "ok": [],
+        "why": "The deck always casts Tinker when it can. The Colossus attacks next turn, and one unblocked hit kills an opponent.",
+        "wrong": {
+          "Hold it and cast it after Doomsday": "Tinker shuffles your library and ruins the pile.",
+          "Cast it for Sol Ring to speed up the combo": "A two-mana rock is a small return for a card that can put Blightsteel Colossus into play.",
+          "Wait for a way to give the Colossus haste": "The deck has no haste card, so that never comes."
+        },
+        "open": false
+      },
+      {
+        "id": "b21",
+        "board": [
+          "Sol Ring",
+          "Lotus Petal",
+          "Island"
+        ],
+        "hand": [
+          "Tinker"
+        ],
+        "mana": "Island, Sol Ring and Lotus Petal are untapped.",
+        "tutor": "",
+        "question": "Which artifact do you give to Tinker?",
+        "options": [
+          "Pay with Sol Ring and Island, and sacrifice the untapped Lotus Petal",
+          "Pay with Sol Ring and Island, and sacrifice Sol Ring",
+          "Tap the Petal for mana and then sacrifice the Petal",
+          "Sacrifice the Black Lotus token"
+        ],
+        "best": "Pay with Sol Ring and Island, and sacrifice the untapped Lotus Petal",
+        "ok": [
+          "Pay with Sol Ring and Island, and sacrifice Sol Ring"
+        ],
+        "why": "Sol Ring and Island already pay {2}{U}. You keep the rock that makes two mana every turn.",
+        "wrong": {
+          "Tap the Petal for mana and then sacrifice the Petal": "Tapping it for mana sacrifices it, so it cannot also pay this cost.",
+          "Sacrifice the Black Lotus token": "You are saving it for Near-Death Experience's {W}{W}{W}."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token."
+      },
+      {
+        "id": "b22",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher",
+          "Arcane Signet"
+        ],
+        "hand": [
+          "Tinker",
+          "Doomsday"
+        ],
+        "mana": "Plenty of mana in every colour.",
+        "tutor": "Tinker",
+        "question": "You are ready but have no flash source. You cast Tinker before Doomsday. What do you get?",
+        "options": [
+          "Blightsteel Colossus",
+          "Vedalken Orrery",
+          "Conqueror's Flail",
+          "Platinum Angel"
+        ],
+        "best": "Vedalken Orrery",
+        "ok": [],
+        "why": "Orrery lets you cast Near-Death Experience in your end step. Get it before Doomsday, because Tinker shuffles.",
+        "wrong": {
+          "Blightsteel Colossus": "A good second route, but the win in front of you would still have no flash.",
+          "Conqueror's Flail": "You already have a lock in Grand Abolisher.",
+          "Platinum Angel": "It stops you losing but gives no flash."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 38."
+      },
+      {
+        "id": "b23",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher",
+          "Academy Rector"
+        ],
+        "hand": [
+          "Diabolic Intent"
+        ],
+        "mana": "Five untapped mana, black and white included.",
+        "tutor": "",
+        "question": "No flash, no token and only five mana. How do you go?",
+        "options": [
+          "Diabolic Intent, sacrificing the Rector. Near-Death Experience from the Rector, Flare of Fortitude from Intent. Pay to 1.",
+          "Diabolic Intent, sacrificing the Rector. Yawgmoth's Bargain from the Rector, Near-Death Experience from Intent. Cast it.",
+          "Diabolic Intent, sacrificing the Rector. Near-Death Experience from the Rector, Teferi's Protection from Intent. Cast it and pay to 1.",
+          "Diabolic Intent, sacrificing the Rector. Near-Death Experience from the Rector, Doomsday from Intent. Then build a pile."
+        ],
+        "best": "Diabolic Intent, sacrificing the Rector. Near-Death Experience from the Rector, Teferi's Protection from Intent. Cast it and pay to 1.",
+        "ok": [],
+        "why": "Academy Rector puts Near-Death Experience onto the battlefield for free. Teferi's Protection is an instant, so you need neither flash nor Doomsday.",
+        "wrong": {
+          "Diabolic Intent, sacrificing the Rector. Near-Death Experience from the Rector, Doomsday from Intent. Then build a pile.": "You have three mana left, and Doomsday plus Teferi's Protection needs six.",
+          "Diabolic Intent, sacrificing the Rector. Near-Death Experience from the Rector, Flare of Fortitude from Intent. Pay to 1.": "Flare ends with this turn, so you sit at 1 through every opponent's turn.",
+          "Diabolic Intent, sacrificing the Rector. Yawgmoth's Bargain from the Rector, Near-Death Experience from Intent. Cast it.": "Near-Death Experience costs five and you have three mana left."
+        },
+        "open": false,
+        "situation": "You are at 30. No Black Lotus token. Near-Death Experience and Teferi's Protection are in your library."
+      },
+      {
+        "id": "b24",
+        "board": [
+          "Yawgmoth's Bargain"
+        ],
+        "hand": [
+          "Doomsday",
+          "Silence"
+        ],
+        "mana": "Seven untapped mana, in the right colours.",
+        "tutor": "",
+        "question": "You have Yawgmoth's Bargain and no Necropotence. How do you go from 36?",
+        "options": [
+          "Silence, pay Bargain down to 1, then Doomsday.",
+          "Silence, Doomsday, pay 5 to draw the whole pile and cast it.",
+          "Silence, Doomsday, then pay Bargain all the way down to 1.",
+          "Silence, pay Bargain down to 12, Doomsday, pay 3 to draw and cast the key cards, then pay 2 more."
+        ],
+        "best": "Silence, pay Bargain down to 12, Doomsday, pay 3 to draw and cast the key cards, then pay 2 more.",
+        "ok": [],
+        "why": "Draw from the full library first. At 12, Doomsday leaves 6. Three draws give the key cards, and two more payments draw the rest of the pile. You end at 1 without drawing from an empty library.",
+        "wrong": {
+          "Silence, Doomsday, then pay Bargain all the way down to 1.": "You are at 18 with five cards. The sixth draw is from an empty library and you lose.",
+          "Silence, pay Bargain down to 1, then Doomsday.": "Doomsday takes half rounded up. Half of 1 rounded up is 1, so you die.",
+          "Silence, Doomsday, pay 5 to draw the whole pile and cast it.": "That leaves you at 13, and you have no cards left to pay with."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 36."
+      },
+      {
+        "id": "b25",
+        "board": [
+          "Necropotence",
+          "Emergence Zone"
+        ],
+        "hand": [],
+        "mana": "Every untapped source is needed for the combo.",
+        "tutor": "",
+        "question": "A counterspell is aimed at your Silence, and you have no mana to spare. What do you want to be holding?",
+        "options": [
+          "Force of Will",
+          "Mana Drain",
+          "Dovin's Veto",
+          "Force of Negation",
+          "Pact of Negation"
+        ],
+        "best": "Pact of Negation",
+        "ok": [
+          "Force of Will"
+        ],
+        "why": "It costs nothing now. Its bill arrives at your next upkeep, where you put Near-Death Experience on top and win first.",
+        "wrong": {
+          "Force of Negation": "It is free only on an opponent's turn. Now it costs {1}{U}{U}.",
+          "Mana Drain": "It needs {U}{U}.",
+          "Dovin's Veto": "It needs {W}{U}."
+        },
+        "open": false,
+        "situation": "Your main phase. You also have another blue card in hand."
+      },
+      {
+        "id": "b26",
+        "board": [
+          "Arzakon",
+          "Necropotence",
+          "Grand Abolisher",
+          "Emergence Zone"
+        ],
+        "hand": [
+          "Doomsday"
+        ],
+        "mana": "",
+        "tutor": "",
+        "question": "When do you make and use the Black Lotus token?",
+        "options": [
+          "Use +2 now, then −3 later this turn.",
+          "Use −3 in this main phase. Keep the token and sacrifice it as you cast Near-Death Experience.",
+          "Use −3 now, sacrifice the token at once and save the mana for later.",
+          "Wait and use −3 in your end step, when you need the white."
+        ],
+        "best": "Use −3 in this main phase. Keep the token and sacrifice it as you cast Near-Death Experience.",
+        "ok": [],
+        "why": "Loyalty abilities work only at sorcery speed. The token itself can be used at any time.",
+        "wrong": {
+          "Use −3 now, sacrifice the token at once and save the mana for later.": "Unused mana empties before your end step.",
+          "Wait and use −3 in your end step, when you need the white.": "Loyalty abilities cannot be used there, even with flash from Emergence Zone.",
+          "Use +2 now, then −3 later this turn.": "A planeswalker gets one loyalty ability each turn."
+        },
+        "open": false,
+        "situation": "Your main phase. Arzakon has 4 loyalty. You are at 30."
+      },
+      {
+        "id": "b27",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher"
+        ],
+        "hand": [
+          "Doomsday",
+          "Demonic Tutor"
+        ],
+        "mana": "Exactly nine untapped mana, in the right colours.",
+        "tutor": "Demonic Tutor",
+        "question": "No flash source yet, and you have not played a land. What do you fetch?",
+        "options": [
+          "Vedalken Orrery",
+          "Borne Upon a Wind",
+          "Emergence Zone",
+          "Teferi, Time Raveler"
+        ],
+        "best": "Emergence Zone",
+        "ok": [],
+        "why": "Play it now and use it at your end step. Its {1} comes from Dark Ritual, so your nine mana is exactly enough.",
+        "wrong": {
+          "Borne Upon a Wind": "Casting it from your hand costs {1}{U} you do not have.",
+          "Vedalken Orrery": "It costs four more mana that you do not have.",
+          "Teferi, Time Raveler": "His +1 gives flash to sorceries only. Near-Death Experience is an enchantment."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You are at 34."
+      },
+      {
+        "id": "b28",
+        "board": [
+          "Necropotence",
+          "Grand Abolisher"
+        ],
+        "hand": [
+          "Intuition"
+        ],
+        "mana": "Plenty of mana, green and black included.",
+        "tutor": "Intuition",
+        "question": "Which three cards for Intuition make sure you get Doomsday?",
+        "options": [
+          "Doomsday, Demonic Tutor, Grim Tutor",
+          "Doomsday, Vampiric Tutor, Imperial Seal",
+          "Doomsday, Near-Death Experience, Teferi's Protection",
+          "Doomsday, Regrowth, Yawgmoth's Will"
+        ],
+        "best": "Doomsday, Regrowth, Yawgmoth's Will",
+        "ok": [],
+        "why": "Whatever you are given works. Cast Doomsday, or return it with Regrowth, or cast it from the graveyard with Yawgmoth's Will.",
+        "wrong": {
+          "Doomsday, Demonic Tutor, Grim Tutor": "If you get a tutor, Doomsday is in your graveyard and tutors search only the library.",
+          "Doomsday, Near-Death Experience, Teferi's Protection": "The opponent gives you another card, and Doomsday stays in the graveyard.",
+          "Doomsday, Vampiric Tutor, Imperial Seal": "Neither tutor can reach a card in your graveyard."
+        },
+        "open": false,
+        "situation": "You have the Black Lotus token. You have no recovery card in hand."
+      }
+    ]
+  }
+}

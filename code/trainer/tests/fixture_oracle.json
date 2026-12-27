@@ -1,0 +1,98 @@
+{
+ "meta": {
+  "fixture": true
+ },
+ "cards": [
+  {
+   "name": "Test Commander",
+   "mana_cost": "{5}{U}{U}",
+   "cmc": 7.0,
+   "type_line": "Legendary Creature \u2014 Fixture",
+   "oracle_text": "Whenever you test, copy that test."
+  },
+  {
+   "name": "Test Island",
+   "mana_cost": "",
+   "cmc": 0.0,
+   "type_line": "Basic Land \u2014 Island",
+   "oracle_text": "({T}: Add {U}.)"
+  },
+  {
+   "name": "Test Wastes",
+   "mana_cost": "",
+   "cmc": 0.0,
+   "type_line": "Land",
+   "oracle_text": "{T}: Add {C}."
+  },
+  {
+   "name": "Test Rock",
+   "mana_cost": "{1}",
+   "cmc": 1.0,
+   "type_line": "Artifact",
+   "oracle_text": "{T}: Add {C}{C}."
+  },
+  {
+   "name": "Test Tutor",
+   "mana_cost": "{2}{U}",
+   "cmc": 3.0,
+   "type_line": "Sorcery",
+   "oracle_text": "Search your library for a test card, put it into your hand, then shuffle."
+  },
+  {
+   "name": "Test Engine",
+   "mana_cost": "{3}",
+   "cmc": 3.0,
+   "type_line": "Artifact",
+   "oracle_text": "{2}, {T}: Draw a card.\n{T}: Add {C}."
+  },
+  {
+   "name": "Test Piece A",
+   "mana_cost": "{3}",
+   "cmc": 3.0,
+   "type_line": "Artifact",
+   "oracle_text": "{3}: Untap Test Piece A. (Only in tests.)"
+  },
+  {
+   "name": "Test Piece B",
+   "mana_cost": "{5}",
+   "cmc": 5.0,
+   "type_line": "Artifact",
+   "oracle_text": "Whenever you untap, copy it."
+  },
+  {
+   "name": "Test Finisher",
+   "mana_cost": "{X}{X}",
+   "cmc": 0.0,
+   "type_line": "Artifact Creature \u2014 Construct",
+   "oracle_text": "{4}: Put a counter on this creature.\nRemove a counter: It deals 1 damage to any target."
+  },
+  {
+   "name": "Test Counter",
+   "mana_cost": "{U}{U}",
+   "cmc": 2.0,
+   "type_line": "Instant",
+   "oracle_text": "Counter target test."
+  },
+  {
+   "name": "Test Giant",
+   "mana_cost": "{12}",
+   "cmc": 12.0,
+   "type_line": "Artifact Creature \u2014 Golem",
+   "oracle_text": "Trample, infect, indestructible"
+  },
+  {
+   "name": "Test Very Long Card Name, the Extraordinarily Verbose Fixture",
+   "mana_cost": "{4}{U}{U}",
+   "cmc": 6.0,
+   "type_line": "Legendary Artifact Creature \u2014 Phyrexian Construct Fixture",
+   "oracle_text": "Flying, vigilance, and a deliberately long line of rules text that has to wrap on a narrow phone screen."
+  },
+  {
+   "name": "Test Seven",
+   "mana_cost": "{7}",
+   "cmc": 7.0,
+   "type_line": "Planeswalker",
+   "oracle_text": "+1: Test.\n\u22123: Test again."
+  }
+ ]
+}

@@ -1,0 +1,3182 @@
+{
+  "key": "molecule_man",
+  "name": "Molecule Man",
+  "commander": "Molecule Man",
+  "summary": "Draft: not fully reviewed yet. Ramp with colourless mana, put a titan on top of your library, and let Molecule Man cast it for {0} with its cast trigger.",
+  "jobs": [
+    {
+      "id": "land",
+      "name": "Lands",
+      "what": "Make mana, almost all of it colourless, and give a few spare abilities.",
+      "feeds": [
+        "mana",
+        "free",
+        "titan"
+      ]
+    },
+    {
+      "id": "mana",
+      "name": "Rocks and land ramp",
+      "what": "Mana artifacts and the Bauble that put you turns ahead.",
+      "feeds": [
+        "free",
+        "titan",
+        "tutor",
+        "draw"
+      ]
+    },
+    {
+      "id": "cheaper",
+      "name": "Reducers and multipliers",
+      "what": "Make big spells cheaper, or make each spell, tap or body count for more.",
+      "feeds": [
+        "titan",
+        "mana",
+        "fodder"
+      ]
+    },
+    {
+      "id": "free",
+      "name": "Free casts and top setup",
+      "what": "Molecule Man and the cards that choose or cast the top of your library.",
+      "feeds": [
+        "titan",
+        "draw"
+      ]
+    },
+    {
+      "id": "draw",
+      "name": "Extra draws",
+      "what": "Draw outside your draw step, ideally on an opponent's turn for another free cast.",
+      "feeds": [
+        "free",
+        "titan"
+      ]
+    },
+    {
+      "id": "tutor",
+      "name": "Tutors and recursion",
+      "what": "Find the card you need, or bring a creature back.",
+      "feeds": [
+        "titan",
+        "free",
+        "answer"
+      ]
+    },
+    {
+      "id": "titan",
+      "name": "Titans and big threats",
+      "what": "The huge bodies and cast triggers that win the game.",
+      "feeds": [
+        "fodder",
+        "answer",
+        "draw"
+      ]
+    },
+    {
+      "id": "protect",
+      "name": "Protection and haste",
+      "what": "Keep your key creature alive and let new ones attack at once.",
+      "feeds": [
+        "free",
+        "titan"
+      ]
+    },
+    {
+      "id": "fodder",
+      "name": "Tokens, sacrifice and damage",
+      "what": "Make small bodies, then turn them into mana, damage or control.",
+      "feeds": [
+        "mana",
+        "titan"
+      ]
+    },
+    {
+      "id": "answer",
+      "name": "Answers and wipes",
+      "what": "Remove lands, permanents or whole boards that stand in the way.",
+      "feeds": [
+        "titan"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "name": "Molecule Man",
+      "qty": 1,
+      "cost": "{6}",
+      "mv": 6,
+      "type": "Legendary Creature — Human Villain",
+      "text": "Nonland cards in your hand have miracle {0}. (You may cast a card for its miracle cost when you draw it if it's the first card you drew this turn.)",
+      "job": "free",
+      "also": [],
+      "quiz": false,
+      "role": "Lets you cast the first card you draw each turn for {0}, on any player's turn.",
+      "partners": [
+        "Scroll Rack",
+        "Sensei's Divining Top",
+        "Endbringer"
+      ],
+      "bad": "A land drawn first gets nothing, and a card already in your hand never gets it.",
+      "without": "Your titans cost full price again."
+    },
+    {
+      "name": "All Is Dust",
+      "qty": 1,
+      "cost": "{7}",
+      "mv": 7,
+      "type": "Kindred Sorcery — Eldrazi",
+      "text": "Each player sacrifices all permanents they control that are one or more colors.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Removes every coloured permanent and leaves your colourless board alone.",
+      "partners": [
+        "Scroll Rack",
+        "Endbringer",
+        "It That Heralds the End"
+      ],
+      "bad": "It does nothing to colourless permanents, theirs included.",
+      "without": "You lose your one-sided wipe."
+    },
+    {
+      "name": "Altar of Dementia",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "Sacrifice a creature: Target player mills cards equal to the sacrificed creature's power.",
+      "job": "fodder",
+      "also": [],
+      "quiz": true,
+      "role": "Turns a creature into a mill equal to its power.",
+      "partners": [
+        "Ulamog, the Infinite Gyre",
+        "Ulamog's Dreadsire",
+        "Spawnbed Protector"
+      ],
+      "bad": "Spawn have 0 power, so alone they mill nothing.",
+      "without": "One fewer sacrifice outlet."
+    },
+    {
+      "name": "Ancient Tomb",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}{C}. This land deals 2 damage to you.",
+      "job": "land",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Two colourless mana from one land, from turn one.",
+      "partners": [
+        "Grim Monolith",
+        "Molecule Man",
+        "Thran Dynamo"
+      ],
+      "bad": "It deals 2 damage to you each time you tap it for mana.",
+      "without": "Fewer turns with three or more mana on turn two."
+    },
+    {
+      "name": "Artisan of Kozilek",
+      "qty": 1,
+      "cost": "{9}",
+      "mv": 9,
+      "type": "Creature — Eldrazi",
+      "text": "When you cast this spell, you may return target creature card from your graveyard to the battlefield.\nAnnihilator 2 (Whenever this creature attacks, defending player sacrifices two permanents of their choice.)",
+      "job": "titan",
+      "also": [
+        "tutor"
+      ],
+      "quiz": true,
+      "role": "Its cast trigger returns a creature from your graveyard to the battlefield.",
+      "partners": [
+        "Ulamog, the Ceaseless Hunger",
+        "Spawnsire of Ulamog",
+        "Scroll Rack"
+      ],
+      "bad": "The returned creature is not cast, so its cast trigger does not happen.",
+      "without": "One fewer way to get a titan back."
+    },
+    {
+      "name": "Ashnod's Altar",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "Sacrifice a creature: Add {C}{C}.",
+      "job": "fodder",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Turns any creature into {C}{C}, and combines with Spawnsire of Ulamog.",
+      "partners": [
+        "Spawnsire of Ulamog",
+        "Glaring Fleshraker",
+        "Spawnbed Protector"
+      ],
+      "bad": "It makes mana only, not damage.",
+      "without": "The Spawnsire loop is gone."
+    },
+    {
+      "name": "Bag of Holding",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "Whenever you discard a card, exile that card from your graveyard.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}, Sacrifice this artifact: Return all cards exiled with this artifact to their owner's hand.",
+      "job": "draw",
+      "also": [
+        "free",
+        "tutor"
+      ],
+      "quiz": true,
+      "role": "Draws then discards at instant speed, and can later return what you discarded.",
+      "partners": [
+        "Library of Leng",
+        "Molecule Man",
+        "Collector's Vault"
+      ],
+      "bad": "It returns nothing that Library of Leng put on top.",
+      "without": "One fewer draw for opponents' turns."
+    },
+    {
+      "name": "Basalt Monolith",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "This artifact doesn't untap during your untap step.\n{T}: Add {C}{C}{C}.\n{3}: Untap this artifact.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Ramp now, and endless mana with Forsaken Monument.",
+      "partners": [
+        "Forsaken Monument",
+        "Inventors' Fair",
+        "Planar Portal"
+      ],
+      "bad": "Alone it gives three mana once, and costs {3} to untap.",
+      "without": "The endless mana line is gone."
+    },
+    {
+      "name": "Blasting Station",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "{T}, Sacrifice a creature: This artifact deals 1 damage to any target.\nWhenever a creature enters, you may untap this artifact.",
+      "job": "fodder",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Turns creatures into 1 damage each, and can untap whenever a creature enters.",
+      "partners": [
+        "Glaring Fleshraker",
+        "Spawnbed Protector",
+        "Spawnsire of Ulamog"
+      ],
+      "bad": "With no new creatures entering it works once per turn cycle.",
+      "without": "One fewer sacrifice outlet that deals damage."
+    },
+    {
+      "name": "Bonders' Enclave",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{3}, {T}: Draw a card. Activate only if you control a creature with power 4 or greater.",
+      "job": "draw",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "A land that draws a card at instant speed once you have a creature with power 4 or more.",
+      "partners": [
+        "Molecule Man",
+        "Scroll Rack",
+        "Ulamog's Crusher"
+      ],
+      "bad": "It does not draw without a big creature.",
+      "without": "One fewer way to draw on an opponent's turn."
+    },
+    {
+      "name": "Cavern of Souls",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "As this land enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type, and that spell can't be countered.",
+      "job": "land",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Name Human and Molecule Man cannot be countered, or name Eldrazi for titans you hard-cast.",
+      "partners": [
+        "Molecule Man",
+        "Ulamog, the Infinite Gyre",
+        "Zhulodok, Void Gorger"
+      ],
+      "bad": "It cannot protect a miracle cast, because paying {0} spends no mana from it.",
+      "without": "Counterspells stop your key creature spells more often."
+    },
+    {
+      "name": "Collector's Vault",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{2}, {T}: Draw a card, then discard a card. Create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "draw",
+      "also": [
+        "free",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Draws then discards at instant speed, and makes a Treasure.",
+      "partners": [
+        "Library of Leng",
+        "Molecule Man",
+        "Bag of Holding"
+      ],
+      "bad": "Without Library of Leng a discarded titan goes to the graveyard.",
+      "without": "One fewer draw for opponents' turns."
+    },
+    {
+      "name": "Command Beacon",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}, Sacrifice this land: Put your commander into your hand from the command zone.",
+      "job": "protect",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "Puts Molecule Man from the command zone into your hand, so you pay no commander tax.",
+      "partners": [
+        "Molecule Man",
+        "Mithril Coat",
+        "Swiftfoot Boots"
+      ],
+      "bad": "Until Molecule Man has been removed, it is only a colourless land.",
+      "without": "Each removal makes Molecule Man cost {2} more."
+    },
+    {
+      "name": "Conduit Pylons",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Desert",
+      "text": "When this land enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\n{T}: Add {C}.\n{1}, {T}: Add one mana of any color.",
+      "job": "land",
+      "also": [
+        "free"
+      ],
+      "quiz": true,
+      "role": "Surveil 1 as it enters: bin a card you do not want to draw next.",
+      "partners": [
+        "Planetarium of Wan Shi Tong",
+        "Molecule Man",
+        "Scroll Rack"
+      ],
+      "bad": "It looks once, and can only keep the card or put it in your graveyard.",
+      "without": "One fewer look at your next draw."
+    },
+    {
+      "name": "Conduit of Ruin",
+      "qty": 1,
+      "cost": "{6}",
+      "mv": 6,
+      "type": "Creature — Eldrazi",
+      "text": "When you cast this spell, you may search your library for a colorless creature card with mana value 7 or greater, reveal it, then shuffle and put that card on top.\nThe first creature spell you cast each turn costs {2} less to cast.",
+      "job": "tutor",
+      "also": [
+        "cheaper",
+        "free",
+        "titan"
+      ],
+      "quiz": true,
+      "role": "Its cast trigger puts a big colourless creature on top, ready for a free draw.",
+      "partners": [
+        "Spawnsire of Ulamog",
+        "Ulamog, the Infinite Gyre",
+        "Molecule Man"
+      ],
+      "bad": "It finds only creatures of mana value 7 or more, and you still have to draw the card.",
+      "without": "You lose the tutor that stacks your next free cast."
+    },
+    {
+      "name": "Cosmic Cube",
+      "qty": 1,
+      "cost": "{5}",
+      "mv": 5,
+      "type": "Artifact",
+      "text": "Ward {2}\nWhenever you attack, look at the top six cards of your library. You may cast a spell from among them with mana value less than or equal to the greatest power among attacking creatures you control without paying its mana cost. Put the rest on the bottom of your library in a random order.",
+      "job": "free",
+      "also": [
+        "titan"
+      ],
+      "quiz": true,
+      "role": "Each time you attack, casts a spell from your top six free.",
+      "partners": [
+        "Kozilek, Butcher of Truth",
+        "Ulamog's Dreadsire",
+        "Scroll Rack"
+      ],
+      "bad": "It sends the rest to the bottom, which undoes a stacked top.",
+      "without": "Your attacks stop giving free spells."
+    },
+    {
+      "name": "Crystal Grotto",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "When this land enters, scry 1.\n{T}: Add {C}.\n{1}, {T}: Add one mana of any color.",
+      "job": "land",
+      "also": [
+        "free"
+      ],
+      "quiz": true,
+      "role": "Scry 1 as it enters: keep your next draw or send it to the bottom.",
+      "partners": [
+        "Planetarium of Wan Shi Tong",
+        "Molecule Man",
+        "Sensei's Divining Top"
+      ],
+      "bad": "It looks only once.",
+      "without": "One fewer look at your next draw."
+    },
+    {
+      "name": "Currency Converter",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "Whenever you discard a card, you may exile that card from your graveyard.\n{2}, {T}: Draw a card, then discard a card.\n{T}: Put a card exiled with this artifact into its owner's graveyard. If it's a land card, create a Treasure token. If it's a nonland card, create a 2/2 black Rogue creature token.",
+      "job": "draw",
+      "also": [
+        "free",
+        "fodder",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Draws then discards at instant speed, and turns discards into Treasures or Rogues.",
+      "partners": [
+        "Library of Leng",
+        "Molecule Man",
+        "Ashnod's Altar"
+      ],
+      "bad": "Its Rogues are black, so your All Is Dust takes them.",
+      "without": "One fewer draw for opponents' turns."
+    },
+    {
+      "name": "Dark Depths",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Snow Land",
+      "text": "Dark Depths enters with ten ice counters on it.\n{3}: Remove an ice counter from Dark Depths.\nWhen Dark Depths has no ice counters on it, sacrifice it. If you do, create Marit Lage, a legendary 20/20 black Avatar creature token with flying and indestructible.",
+      "job": "titan",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "Half of a two-card combo: with Thespian's Stage it makes Marit Lage, a 20/20 flying, indestructible token.",
+      "partners": [
+        "Thespian's Stage",
+        "Planar Portal",
+        "Swiftfoot Boots"
+      ],
+      "bad": "Alone it makes no mana, and removing all ten ice counters costs {30}.",
+      "without": "The Marit Lage combo is gone."
+    },
+    {
+      "name": "Darksteel Colossus",
+      "qty": 1,
+      "cost": "{11}",
+      "mv": 11,
+      "type": "Artifact Creature — Golem",
+      "text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)\nIndestructible (Damage and effects that say \"destroy\" don't destroy this creature.)\nIf Darksteel Colossus would be put into a graveyard from anywhere, reveal Darksteel Colossus and shuffle it into its owner's library instead.",
+      "job": "titan",
+      "also": [],
+      "quiz": true,
+      "role": "A trampling, indestructible body that shuffles back when it would hit a graveyard.",
+      "partners": [
+        "Conduit of Ruin",
+        "Swiftfoot Boots",
+        "Ugin, the Ineffable"
+      ],
+      "bad": "It is not an Eldrazi, so Eye of Ugin and the Incubator do not discount it.",
+      "without": "One fewer big body that is hard to kill."
+    },
+    {
+      "name": "Desolation Twin",
+      "qty": 1,
+      "cost": "{10}",
+      "mv": 10,
+      "type": "Creature — Eldrazi",
+      "text": "When you cast this spell, create a 10/10 colorless Eldrazi creature token.",
+      "job": "titan",
+      "also": [],
+      "quiz": true,
+      "role": "Two 10/10 bodies from one cast.",
+      "partners": [
+        "Swiftfoot Boots",
+        "Altar of Dementia",
+        "Ashnod's Altar"
+      ],
+      "bad": "Put onto the battlefield without a cast, you get only one body.",
+      "without": "One fewer wide threat."
+    },
+    {
+      "name": "Echoes of Eternity",
+      "qty": 1,
+      "cost": "{3}{C}{C}{C}",
+      "mv": 6,
+      "type": "Kindred Enchantment — Eldrazi",
+      "text": "If a triggered ability of a colorless spell you control or another colorless permanent you control triggers, that ability triggers an additional time.\nWhenever you cast a colorless spell, copy it. You may choose new targets for the copy. (A copy of a permanent spell becomes a token.)",
+      "job": "cheaper",
+      "also": [],
+      "quiz": true,
+      "role": "Copies your colourless spells and makes their triggers happen an extra time.",
+      "partners": [
+        "Ulamog, the Ceaseless Hunger",
+        "Glaring Fleshraker",
+        "Kozilek, Butcher of Truth"
+      ],
+      "bad": "It needs {C}{C}{C} and does nothing until your next spell.",
+      "without": "Your titans give half as much."
+    },
+    {
+      "name": "Eldrazi Monument",
+      "qty": 1,
+      "cost": "{5}",
+      "mv": 5,
+      "type": "Artifact",
+      "text": "Creatures you control get +1/+1 and have flying and indestructible.\nAt the beginning of your upkeep, sacrifice a creature. If you can't, sacrifice this artifact.",
+      "job": "protect",
+      "also": [
+        "fodder"
+      ],
+      "quiz": true,
+      "role": "Your creatures get +1/+1, flying and indestructible.",
+      "partners": [
+        "Spawnbed Protector",
+        "Glaring Fleshraker",
+        "Spawnsire of Ulamog"
+      ],
+      "bad": "You must sacrifice a creature each upkeep, or lose the Monument.",
+      "without": "You lose a way to survive wipes and attack in the air."
+    },
+    {
+      "name": "Eldrazi Temple",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {C}{C}. Spend this mana only to cast colorless Eldrazi spells or activate abilities of colorless Eldrazi.",
+      "job": "land",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Two mana for colourless Eldrazi spells and abilities.",
+      "partners": [
+        "It That Heralds the End",
+        "Ulamog's Crusher",
+        "Endbringer"
+      ],
+      "bad": "The second mana cannot pay for Molecule Man or artifacts.",
+      "without": "Your early Eldrazi come out later more often."
+    },
+    {
+      "name": "Emrakul, the Exigent Doom",
+      "qty": 1,
+      "cost": "{10}",
+      "mv": 10,
+      "type": "Legendary Creature — Eldrazi",
+      "text": "When you cast this spell, untap all lands you control.\nFlying, trample\nWard—Sacrifice three permanents.\n{3}, Exile this card from your hand: Target land gains \"{T}: Add {C}{C}\" until this card is cast from exile. You may cast this card for as long as it remains exiled.",
+      "job": "titan",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Untaps all your lands when cast, so you spend them twice.",
+      "partners": [
+        "Scroll Rack",
+        "Endbringer",
+        "Kozilek's Command"
+      ],
+      "bad": "The untap is wasted if your lands are already untapped.",
+      "without": "You lose the titan that lets you keep acting."
+    },
+    {
+      "name": "Endbringer",
+      "qty": 1,
+      "cost": "{5}{C}",
+      "mv": 6,
+      "type": "Creature — Eldrazi",
+      "text": "Untap this creature during each other player's untap step.\n{T}: This creature deals 1 damage to any target.\n{C}, {T}: Target creature can't attack or block this turn.\n{C}{C}, {T}: Draw a card.",
+      "job": "draw",
+      "also": [
+        "titan",
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Untaps on each opponent's turn, so it can draw there, ping or tap down a creature.",
+      "partners": [
+        "Molecule Man",
+        "Scroll Rack",
+        "Sensei's Divining Top"
+      ],
+      "bad": "Its abilities that tap need it to have been out since your last turn began.",
+      "without": "You lose your best repeatable draw on opponents' turns."
+    },
+    {
+      "name": "Everflowing Chalice",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "Multikicker {2} (You may pay an additional {2} any number of times as you cast this spell.)\nThis artifact enters with a charge counter on it for each time it was kicked.\n{T}: Add {C} for each charge counter on this artifact.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A rock that grows with the mana you pay, even when miracle casts it for {0}.",
+      "partners": [
+        "Mox Opal",
+        "Inventors' Fair",
+        "Skullclamp"
+      ],
+      "bad": "Put or cast with no kicks, it makes no mana.",
+      "without": "One fewer flexible rock."
+    },
+    {
+      "name": "Eye of Ugin",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "Colorless Eldrazi spells you cast cost {2} less to cast.\n{7}, {T}: Search your library for a colorless creature card, reveal it, put it into your hand, then shuffle.",
+      "job": "cheaper",
+      "also": [
+        "tutor",
+        "land"
+      ],
+      "quiz": true,
+      "role": "Takes {2} off colourless Eldrazi spells, and later finds a colourless creature.",
+      "partners": [
+        "Ulamog, the Ceaseless Hunger",
+        "Scroll Rack",
+        "Conduit of Ruin"
+      ],
+      "bad": "It makes no mana at all.",
+      "without": "You lose a reducer and a repeatable tutor at once."
+    },
+    {
+      "name": "Fellwar Stone",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock that makes a colour an opponent's lands could make.",
+      "partners": [
+        "Molecule Man",
+        "Inventors' Fair",
+        "Thran Dynamo"
+      ],
+      "bad": "Coloured mana cannot pay {C}.",
+      "without": "One fewer cheap rock."
+    },
+    {
+      "name": "Field of the Dead",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add {C}.\nWhenever this land or another land you control enters, if you control seven or more lands with different names, create a 2/2 black Zombie creature token.",
+      "job": "fodder",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "With seven different land names out, each land that enters makes a Zombie.",
+      "partners": [
+        "Ashnod's Altar",
+        "Altar of Dementia",
+        "Wayfarer's Bauble"
+      ],
+      "bad": "It enters tapped, and its black Zombies die to your own All Is Dust.",
+      "without": "Fewer free bodies late in the game."
+    },
+    {
+      "name": "Forsaken Monument",
+      "qty": 1,
+      "cost": "{5}",
+      "mv": 5,
+      "type": "Legendary Artifact",
+      "text": "Colorless creatures you control get +2/+2.\nWhenever you tap a permanent for {C}, add an additional {C}.\nWhenever you cast a colorless spell, you gain 2 life.",
+      "job": "cheaper",
+      "also": [
+        "mana",
+        "fodder"
+      ],
+      "quiz": true,
+      "role": "Every tap for {C} gives one more, and colourless creatures get +2/+2.",
+      "partners": [
+        "Basalt Monolith",
+        "Inventors' Fair",
+        "Glaring Fleshraker"
+      ],
+      "bad": "At five mana it does little with few permanents out.",
+      "without": "The endless mana line is gone."
+    },
+    {
+      "name": "Glaring Fleshraker",
+      "qty": 1,
+      "cost": "{2}{C}",
+      "mv": 3,
+      "type": "Creature — Eldrazi Drone",
+      "text": "Whenever you cast a colorless spell, create a 0/1 colorless Eldrazi Spawn creature token with \"Sacrifice this token: Add {C}.\"\nWhenever another colorless creature you control enters, this creature deals 1 damage to each opponent.",
+      "job": "fodder",
+      "also": [],
+      "quiz": true,
+      "role": "Colourless spells make Spawn, and each other colourless creature entering deals 1 damage to each opponent.",
+      "partners": [
+        "Ashnod's Altar",
+        "Spawnsire of Ulamog",
+        "Sensei's Divining Top"
+      ],
+      "bad": "It dies easily and needs {C}.",
+      "without": "You lose your main way to deal damage without attacking."
+    },
+    {
+      "name": "Grim Monolith",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "This artifact doesn't untap during your untap step.\n{T}: Add {C}{C}{C}.\n{4}: Untap this artifact.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Two mana now for three back, a turn or more ahead.",
+      "partners": [
+        "Thran Dynamo",
+        "Molecule Man",
+        "Forsaken Monument"
+      ],
+      "bad": "Untapping costs {4}, so even Forsaken Monument only breaks even with it.",
+      "without": "Fewer turn-three commanders."
+    },
+    {
+      "name": "Hall of Echoes",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{5}: This land becomes a copy of target creature you control until end of turn. The \"legend rule\" doesn't apply to permanents you control this turn.",
+      "job": "land",
+      "also": [
+        "titan"
+      ],
+      "quiz": true,
+      "role": "For {5}, this land becomes a copy of your best creature until end of turn.",
+      "partners": [
+        "Kozilek, Butcher of Truth",
+        "Ulamog, the Infinite Gyre",
+        "Endbringer"
+      ],
+      "bad": "It needs five mana and a creature worth copying.",
+      "without": "One fewer way to attack with a second titan."
+    },
+    {
+      "name": "Hedron Archive",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}.\n{2}, {T}, Sacrifice this artifact: Draw two cards.",
+      "job": "mana",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Two mana a turn, or two cards when you no longer need the mana.",
+      "partners": [
+        "Molecule Man",
+        "Thran Dynamo",
+        "Inventors' Fair"
+      ],
+      "bad": "At four mana it is slow.",
+      "without": "A little less ramp and card flow."
+    },
+    {
+      "name": "Helm of Possession",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact",
+      "text": "You may choose not to untap this artifact during your untap step.\n{2}, {T}, Sacrifice a creature: Gain control of target creature for as long as you control this artifact and this artifact remains tapped.",
+      "job": "fodder",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Trades a token for control of a creature, for as long as it stays tapped.",
+      "partners": [
+        "Spawnbed Protector",
+        "Spawnsire of Ulamog",
+        "Glaring Fleshraker"
+      ],
+      "bad": "If it untaps or leaves, the creature goes back.",
+      "without": "You lose your theft effect."
+    },
+    {
+      "name": "Helm of the Host",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Legendary Artifact — Equipment",
+      "text": "At the beginning of combat on your turn, create a token that's a copy of equipped creature, except the token isn't legendary. That token gains haste.\nEquip {5}",
+      "job": "cheaper",
+      "also": [
+        "titan",
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Makes a hasty copy of the equipped creature at each of your combats.",
+      "partners": [
+        "Meteor Golem",
+        "Kozilek, Butcher of Truth",
+        "Glaring Fleshraker"
+      ],
+      "bad": "It costs {4} to cast and {5} to equip.",
+      "without": "One fewer way to multiply a creature."
+    },
+    {
+      "name": "Hidden Grotto",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "When this land enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\n{T}: Add {C}.\n{1}, {T}: Add one mana of any color.",
+      "job": "land",
+      "also": [
+        "free"
+      ],
+      "quiz": true,
+      "role": "Surveil 1 as it enters: bin a card you do not want to draw next.",
+      "partners": [
+        "Planetarium of Wan Shi Tong",
+        "Molecule Man",
+        "Scroll Rack"
+      ],
+      "bad": "It looks once, and can only keep the card or put it in your graveyard.",
+      "without": "One fewer look at your next draw."
+    },
+    {
+      "name": "Inventors' Fair",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "At the beginning of your upkeep, if you control three or more artifacts, you gain 1 life.\n{T}: Add {C}.\n{4}, {T}, Sacrifice Inventors' Fair: Search your library for an artifact card, reveal it, put it into your hand, then shuffle. Activate only if you control three or more artifacts.",
+      "job": "tutor",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "With three artifacts out, trades itself for any artifact card.",
+      "partners": [
+        "Basalt Monolith",
+        "Forsaken Monument",
+        "Sensei's Divining Top"
+      ],
+      "bad": "With fewer than three artifacts it cannot search.",
+      "without": "One fewer way to find the missing combo piece."
+    },
+    {
+      "name": "It That Heralds the End",
+      "qty": 1,
+      "cost": "{1}{C}",
+      "mv": 2,
+      "type": "Creature — Eldrazi Drone",
+      "text": "Colorless spells you cast with mana value 7 or greater cost {1} less to cast.\nOther colorless creatures you control get +1/+1.",
+      "job": "cheaper",
+      "also": [],
+      "quiz": true,
+      "role": "Takes {1} off colourless spells of mana value 7 or more, and pumps your other colourless creatures.",
+      "partners": [
+        "Ulamog, the Infinite Gyre",
+        "All Is Dust",
+        "Eldrazi Temple"
+      ],
+      "bad": "It discounts nothing below mana value 7.",
+      "without": "One fewer cheap reducer."
+    },
+    {
+      "name": "Kozilek's Command",
+      "qty": 1,
+      "cost": "{X}{C}{C}",
+      "mv": 2,
+      "type": "Kindred Instant — Eldrazi",
+      "text": "Choose two —\n• Target player creates X 0/1 colorless Eldrazi Spawn creature tokens with \"Sacrifice this token: Add {C}.\"\n• Target player scries X, then draws a card.\n• Exile target creature with mana value X or less.\n• Exile up to X target cards from graveyards.",
+      "job": "answer",
+      "also": [
+        "fodder",
+        "draw"
+      ],
+      "quiz": true,
+      "role": "An instant with a choice of Spawn, card draw, creature exile or graveyard exile.",
+      "partners": [
+        "Glaring Fleshraker",
+        "Emrakul, the Exigent Doom",
+        "Eldrazi Temple"
+      ],
+      "bad": "Cast for miracle, X is 0, so it does very little.",
+      "without": "You lose your flexible instant."
+    },
+    {
+      "name": "Kozilek, Butcher of Truth",
+      "qty": 1,
+      "cost": "{10}",
+      "mv": 10,
+      "type": "Legendary Creature — Eldrazi",
+      "text": "When you cast this spell, draw four cards.\nAnnihilator 4 (Whenever this creature attacks, defending player sacrifices four permanents of their choice.)\nWhen Kozilek is put into a graveyard from anywhere, its owner shuffles their graveyard into their library.",
+      "job": "titan",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Draws four when cast, then attacks with annihilator 4.",
+      "partners": [
+        "Planetarium of Wan Shi Tong",
+        "Molecule Man",
+        "Reliquary Tower"
+      ],
+      "bad": "If miracle cast it, its four cards are not free. Its death shuffles your graveyard away.",
+      "without": "You lose your biggest refill."
+    },
+    {
+      "name": "Kozilek, the Great Distortion",
+      "qty": 1,
+      "cost": "{8}{C}{C}",
+      "mv": 10,
+      "type": "Legendary Creature — Eldrazi",
+      "text": "When you cast this spell, if you have fewer than seven cards in hand, draw cards equal to the difference.\nMenace\nDiscard a card with mana value X: Counter target spell with mana value X.",
+      "job": "titan",
+      "also": [
+        "draw",
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Refills your hand to seven when cast, and counters spells by discarding.",
+      "partners": [
+        "Reliquary Tower",
+        "Scroll Rack",
+        "Conduit of Ruin"
+      ],
+      "bad": "It needs real {C}{C}. Its discard is a cost, so Library of Leng cannot save the card.",
+      "without": "You lose a titan that protects the board."
+    },
+    {
+      "name": "Lavaspur Boots",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature gets +1/+0 and has haste and ward {1}. (Whenever it becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)\nEquip {1}",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "A cheap haste source that adds ward {1}.",
+      "partners": [
+        "Ulamog, the Infinite Gyre",
+        "Ulamog's Dreadsire",
+        "Glaring Fleshraker"
+      ],
+      "bad": "Ward {1} only taxes removal.",
+      "without": "Fewer immediate attacks."
+    },
+    {
+      "name": "Library of Leng",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "You have no maximum hand size.\nIf an effect causes you to discard a card, discard it, but you may put it on top of your library instead of into your graveyard.",
+      "job": "free",
+      "also": [],
+      "quiz": true,
+      "role": "Lets a discard from your loots put a titan on top instead.",
+      "partners": [
+        "Collector's Vault",
+        "Currency Converter",
+        "Bag of Holding"
+      ],
+      "bad": "Without an effect that makes you discard, it only removes your hand limit.",
+      "without": "Your loots cannot put a stuck titan back on top."
+    },
+    {
+      "name": "Mana Vault",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "This artifact doesn't untap during your untap step.\nAt the beginning of your upkeep, you may pay {4}. If you do, untap this artifact.\nAt the beginning of your draw step, if this artifact is tapped, it deals 1 damage to you.\n{T}: Add {C}{C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Three mana for one, for a single explosive turn.",
+      "partners": [
+        "Molecule Man",
+        "Scroll Rack",
+        "Thran Dynamo"
+      ],
+      "bad": "It stays tapped unless you pay {4} at upkeep, and hurts you at each draw step while tapped.",
+      "without": "You lose a one-turn jump to six mana."
+    },
+    {
+      "name": "Meteor Golem",
+      "qty": 1,
+      "cost": "{7}",
+      "mv": 7,
+      "type": "Artifact Creature — Golem",
+      "text": "When this creature enters, destroy target nonland permanent an opponent controls.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "A creature that destroys a nonland permanent when it enters, so tutors find it.",
+      "partners": [
+        "Conduit of Ruin",
+        "Helm of the Host",
+        "Echoes of Eternity"
+      ],
+      "bad": "It only destroys, so indestructible permanents survive.",
+      "without": "You lose your cheapest creature that removes a permanent."
+    },
+    {
+      "name": "Mind Stone",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+      "job": "mana",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "A two-mana rock that can be cashed in for a card later.",
+      "partners": [
+        "Molecule Man",
+        "Inventors' Fair",
+        "Endbringer"
+      ],
+      "bad": "Cracking it for a card costs you the mana source.",
+      "without": "One fewer cheap rock that stays useful late."
+    },
+    {
+      "name": "Mithril Coat",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Legendary Artifact — Equipment",
+      "text": "Flash\nIndestructible\nWhen Mithril Coat enters, attach it to target legendary creature you control.\nEquipped creature has indestructible.\nEquip {3}",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Flashes in to make Molecule Man indestructible.",
+      "partners": [
+        "Molecule Man",
+        "Command Beacon",
+        "Swiftfoot Boots"
+      ],
+      "bad": "It does not stop exile or bounce.",
+      "without": "Destroy effects and wipes take Molecule Man more easily."
+    },
+    {
+      "name": "Mox Diamond",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "If this artifact would enter, you may discard a land card instead. If you do, put this artifact onto the battlefield. If you don't, put it into its owner's graveyard.\n{T}: Add one mana of any color.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A free rock on turn one, for a land card from your hand.",
+      "partners": [
+        "Sol Ring",
+        "Thran Dynamo",
+        "Mox Opal"
+      ],
+      "bad": "It goes to the graveyard with no land to discard, and its colour cannot pay {C}.",
+      "without": "Fewer fast starts."
+    },
+    {
+      "name": "Mox Opal",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Legendary Artifact",
+      "text": "Metalcraft — {T}: Add one mana of any color. Activate only if you control three or more artifacts.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Free mana once you control three artifacts.",
+      "partners": [
+        "Sol Ring",
+        "Everflowing Chalice",
+        "Mox Diamond"
+      ],
+      "bad": "It makes nothing until you have three artifacts.",
+      "without": "One fewer free mana source."
+    },
+    {
+      "name": "Mutavault",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{1}: This land becomes a 2/2 creature with all creature types until end of turn. It's still a land.",
+      "job": "land",
+      "also": [
+        "fodder",
+        "titan"
+      ],
+      "quiz": true,
+      "role": "A land that turns into a 2/2 with every creature type for {1}.",
+      "partners": [
+        "Ashnod's Altar",
+        "Blasting Station",
+        "Swiftfoot Boots"
+      ],
+      "bad": "If it dies or is sacrificed as a creature, you lose a land.",
+      "without": "One fewer attacker that is safe at sorcery speed."
+    },
+    {
+      "name": "Mystic Forge",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact",
+      "text": "You may look at the top card of your library any time.\nYou may cast artifact spells and colorless spells from the top of your library.\n{T}, Pay 1 life: Exile the top card of your library.",
+      "job": "free",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Shows your top card and lets you cast artifacts and colourless spells from there.",
+      "partners": [
+        "Sensei's Divining Top",
+        "Ugin, the Ineffable",
+        "Glaring Fleshraker"
+      ],
+      "bad": "You pay the normal cost, and it cannot play lands.",
+      "without": "You lose the Top loops and a way to remove a bad top card."
+    },
+    {
+      "name": "Oblivion Sower",
+      "qty": 1,
+      "cost": "{6}",
+      "mv": 6,
+      "type": "Creature — Eldrazi",
+      "text": "When you cast this spell, target opponent exiles the top four cards of their library, then you may put any number of land cards that player owns from exile onto the battlefield under your control.",
+      "job": "titan",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "A cheaper titan that may take lands from an opponent's exiled cards.",
+      "partners": [
+        "Eye of Ugin",
+        "Conduit of Ruin",
+        "Field of the Dead"
+      ],
+      "bad": "It takes only lands, and sometimes there are none.",
+      "without": "One fewer mid-sized Eldrazi."
+    },
+    {
+      "name": "Phyrexian Portal",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "{3}: If your library has ten or more cards in it, target opponent looks at the top ten cards of your library and separates them into two face-down piles. Exile one of those piles. Search the other pile for a card, put it into your hand, then shuffle the rest of that pile into your library.",
+      "job": "tutor",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "A midgame outlet for spare mana: take a card from part of your top ten.",
+      "partners": [
+        "Scroll Rack",
+        "Molecule Man",
+        "Basalt Monolith"
+      ],
+      "bad": "The other pile is exiled for good, and it shuffles away a stacked top.",
+      "without": "Less to do with spare mana."
+    },
+    {
+      "name": "Planar Portal",
+      "qty": 1,
+      "cost": "{6}",
+      "mv": 6,
+      "type": "Artifact",
+      "text": "{6}, {T}: Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Finds any card, again every turn you can pay {6}.",
+      "partners": [
+        "Scroll Rack",
+        "Dark Depths",
+        "Mystic Forge"
+      ],
+      "bad": "Six to cast and six to use is slow.",
+      "without": "You lose your only tutor that can get any card you name."
+    },
+    {
+      "name": "Planetarium of Wan Shi Tong",
+      "qty": 1,
+      "cost": "{6}",
+      "mv": 6,
+      "type": "Legendary Artifact",
+      "text": "{1}, {T}: Scry 2.\nWhenever you scry or surveil, look at the top card of your library. You may cast that card without paying its mana cost. Do this only once each turn. (Look at the card after you scry or surveil.)",
+      "job": "free",
+      "also": [],
+      "quiz": true,
+      "role": "Scries, then may cast the top card free, without using a draw.",
+      "partners": [
+        "Molecule Man",
+        "Kozilek, Butcher of Truth",
+        "Conduit Pylons"
+      ],
+      "bad": "It casts only once each turn, and costs {6} first.",
+      "without": "One fewer free cast each turn."
+    },
+    {
+      "name": "Portal to Phyrexia",
+      "qty": 1,
+      "cost": "{9}",
+      "mv": 9,
+      "type": "Artifact",
+      "text": "When this artifact enters, each opponent sacrifices three creatures of their choice.\nAt the beginning of your upkeep, put target creature card from a graveyard onto the battlefield under your control. It's a Phyrexian in addition to its other types.",
+      "job": "answer",
+      "also": [
+        "tutor",
+        "titan"
+      ],
+      "quiz": true,
+      "role": "Makes each opponent sacrifice three creatures, then reanimates one creature each upkeep.",
+      "partners": [
+        "Molecule Man",
+        "Inventors' Fair",
+        "Scroll Rack"
+      ],
+      "bad": "Nine mana when not free, and opponents choose what they sacrifice.",
+      "without": "You lose a big swing against creature decks."
+    },
+    {
+      "name": "Reliquary Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "You have no maximum hand size.\n{T}: Add {C}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Lets you keep every card after Kozilek or The One Ring fills your hand.",
+      "partners": [
+        "The One Ring",
+        "Kozilek, Butcher of Truth",
+        "Kozilek, the Great Distortion"
+      ],
+      "bad": "With a small hand it is only a colourless land.",
+      "without": "You discard after big draws."
+    },
+    {
+      "name": "Sanctum of Ugin",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\nWhenever you cast a colorless spell with mana value 7 or greater, you may sacrifice this land. If you do, search your library for a colorless creature card, reveal it, put it into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "When you cast a colourless spell of mana value 7 or more, you may trade it for a colourless creature card.",
+      "partners": [
+        "Ulamog, the Infinite Gyre",
+        "Scroll Rack",
+        "Conduit of Ruin"
+      ],
+      "bad": "Its shuffle loses any card you stacked on top.",
+      "without": "One fewer way to chain titans."
+    },
+    {
+      "name": "Scroll Rack",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{1}, {T}: Exile any number of cards from your hand face down. Put that many cards from the top of your library into your hand. Then look at the exiled cards and put them on top of your library in any order.",
+      "job": "free",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Moves a stuck titan from your hand back to the top of your library.",
+      "partners": [
+        "Molecule Man",
+        "Eye of Ugin",
+        "Endbringer"
+      ],
+      "bad": "It does nothing with no card worth moving and no card worth digging for.",
+      "without": "A tutored titan stays stuck at full price."
+    },
+    {
+      "name": "Sensei's Divining Top",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{1}: Look at the top three cards of your library, then put them back in any order.\n{T}: Draw a card, then put this artifact on top of its owner's library.",
+      "job": "free",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Orders your top three cards, or draws one at instant speed for a free cast.",
+      "partners": [
+        "Molecule Man",
+        "Mystic Forge",
+        "Glaring Fleshraker"
+      ],
+      "bad": "Its draw puts Top on top, so your next draw is Top.",
+      "without": "You lose your cheapest way to set up a free titan."
+    },
+    {
+      "name": "Shrine of the Forsaken Gods",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {C}{C}. Spend this mana only to cast colorless spells. Activate only if you control seven or more lands.",
+      "job": "land",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "With seven lands it makes two mana for colourless spells, Molecule Man included.",
+      "partners": [
+        "Molecule Man",
+        "Ulamog's Crusher",
+        "All Is Dust"
+      ],
+      "bad": "The second mana needs seven lands and cannot pay for abilities.",
+      "without": "A little less mana late in the game."
+    },
+    {
+      "name": "Skullclamp",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+      "job": "draw",
+      "also": [
+        "fodder"
+      ],
+      "quiz": true,
+      "role": "Turns each Spawn or Scion it equips into two cards.",
+      "partners": [
+        "Glaring Fleshraker",
+        "Spawnbed Protector",
+        "Spawnsire of Ulamog"
+      ],
+      "bad": "Big creatures survive it, so it needs small ones.",
+      "without": "Your tokens stop turning into cards."
+    },
+    {
+      "name": "Sol Ring",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Two extra mana every turn for one.",
+      "partners": [
+        "Molecule Man",
+        "Thran Dynamo",
+        "Planetarium of Wan Shi Tong"
+      ],
+      "bad": "It is rarely bad.",
+      "without": "The fastest starts slow down."
+    },
+    {
+      "name": "Spawnbed Protector",
+      "qty": 1,
+      "cost": "{7}",
+      "mv": 7,
+      "type": "Creature — Eldrazi",
+      "text": "At the beginning of your end step, return up to one target Eldrazi creature card from your graveyard to your hand. Create two 1/1 colorless Eldrazi Scion creature tokens with \"Sacrifice this token: Add {C}.\"",
+      "job": "tutor",
+      "also": [
+        "fodder",
+        "titan"
+      ],
+      "quiz": true,
+      "role": "Each of your end steps, returns an Eldrazi creature card and makes two Scions.",
+      "partners": [
+        "Scroll Rack",
+        "Ashnod's Altar",
+        "Altar of Dementia"
+      ],
+      "bad": "With no Eldrazi in your graveyard you still get Scions, but no card.",
+      "without": "Sacrificed or killed titans are harder to get back."
+    },
+    {
+      "name": "Spawnsire of Ulamog",
+      "qty": 1,
+      "cost": "{10}",
+      "mv": 10,
+      "type": "Creature — Eldrazi",
+      "text": "Annihilator 1 (Whenever this creature attacks, defending player sacrifices a permanent of their choice.)\n{4}: Create two 0/1 colorless Eldrazi Spawn creature tokens. They have \"Sacrifice this token: Add {C}.\"\n{20}: Cast any number of Eldrazi spells from among cards you own outside the game without paying their mana costs.",
+      "job": "fodder",
+      "also": [
+        "titan",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Makes two Spawn for {4}, with no tap, as often as you can pay.",
+      "partners": [
+        "Ashnod's Altar",
+        "Glaring Fleshraker",
+        "Conduit of Ruin"
+      ],
+      "bad": "At {10} it is slow when not free.",
+      "without": "You lose an endless token source."
+    },
+    {
+      "name": "Strip Mine",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}, Sacrifice this land: Destroy target land.",
+      "job": "answer",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "Destroys one problem land of any kind.",
+      "partners": [
+        "Wasteland",
+        "Planar Portal",
+        "Meteor Golem"
+      ],
+      "bad": "Early on it sets your own land count back too.",
+      "without": "No answer to a problem basic land."
+    },
+    {
+      "name": "Surveillance Room",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "When this land enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\n{T}: Add {C}.\n{1}, {T}: Add one mana of any color.",
+      "job": "land",
+      "also": [
+        "free"
+      ],
+      "quiz": true,
+      "role": "Surveil 1 as it enters: bin a card you do not want to draw next.",
+      "partners": [
+        "Planetarium of Wan Shi Tong",
+        "Molecule Man",
+        "Scroll Rack"
+      ],
+      "bad": "It looks once, and can only keep the card or put it in your graveyard.",
+      "without": "One fewer look at your next draw."
+    },
+    {
+      "name": "Swiftfoot Boots",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature has hexproof and haste. (It can't be the target of spells or abilities your opponents control. It can attack and {T} no matter when it came under your control.)\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Hexproof and haste: protects Molecule Man, or lets a titan attack at once.",
+      "partners": [
+        "Molecule Man",
+        "Ulamog, the Infinite Gyre",
+        "Dark Depths"
+      ],
+      "bad": "Equipping is sorcery speed only.",
+      "without": "Fewer immediate attacks."
+    },
+    {
+      "name": "The One Ring",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Legendary Artifact",
+      "text": "Indestructible\nWhen The One Ring enters, if you cast it, you gain protection from everything until your next turn.\nAt the beginning of your upkeep, you lose 1 life for each burden counter on The One Ring.\n{T}: Put a burden counter on The One Ring, then draw a card for each burden counter on The One Ring.",
+      "job": "draw",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Shields you for a turn, then draws more cards each time you tap it.",
+      "partners": [
+        "Molecule Man",
+        "Sensei's Divining Top",
+        "Reliquary Tower"
+      ],
+      "bad": "You lose life each upkeep, and only the first card drawn is free.",
+      "without": "You lose your biggest card draw."
+    },
+    {
+      "name": "Thespian's Stage",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{2}, {T}: This land becomes a copy of target land, except it has this ability.",
+      "job": "titan",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "Copies Dark Depths with no ice counters, which makes Marit Lage. It can also copy your best land.",
+      "partners": [
+        "Dark Depths",
+        "Urza's Tower",
+        "Ancient Tomb"
+      ],
+      "bad": "Without Dark Depths it is a colourless land that costs {2} to change.",
+      "without": "Dark Depths can only be emptied the slow way."
+    },
+    {
+      "name": "Thought Vessel",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "You have no maximum hand size.\n{T}: Add {C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock that removes your hand-size limit.",
+      "partners": [
+        "The One Ring",
+        "Kozilek, Butcher of Truth",
+        "Molecule Man"
+      ],
+      "bad": "It is plain ramp late in the game.",
+      "without": "One fewer cheap rock."
+    },
+    {
+      "name": "Thran Dynamo",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Three mana every turn, and it untaps normally.",
+      "partners": [
+        "Molecule Man",
+        "Planar Portal",
+        "Ugin, the Ineffable"
+      ],
+      "bad": "At four mana it is slow in an opening hand with no other ramp.",
+      "without": "Fewer turns with enough mana for a tutor and its target."
+    },
+    {
+      "name": "Ugin's Labyrinth",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "Imprint — When this land enters, you may exile a colorless card with mana value 7 or greater from your hand.\n{T}: Add {C}. If a card is exiled with this land, add {C}{C} instead.\n{T}: Return the exiled card to its owner's hand.",
+      "job": "land",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Hides a big colourless card from your hand for two mana from one land. You can take it back later.",
+      "partners": [
+        "Ulamog, the Infinite Gyre",
+        "Kozilek, Butcher of Truth",
+        "Scroll Rack"
+      ],
+      "bad": "With no colourless card of mana value 7 or more to hide, it taps for one.",
+      "without": "Fewer fast starts."
+    },
+    {
+      "name": "Ugin, the Ineffable",
+      "qty": 1,
+      "cost": "{6}",
+      "mv": 6,
+      "type": "Legendary Planeswalker — Ugin",
+      "text": "Colorless spells you cast cost {2} less to cast.\n+1: Exile the top card of your library face down and look at it. Create a 2/2 colorless Spirit creature token. When that token leaves the battlefield, put the exiled card into your hand.\n−3: Destroy target permanent that's one or more colors.",
+      "job": "cheaper",
+      "also": [
+        "answer",
+        "fodder",
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Takes {2} off every colourless spell, makes Spirits and destroys coloured permanents.",
+      "partners": [
+        "Sensei's Divining Top",
+        "Mystic Forge",
+        "Planar Portal"
+      ],
+      "bad": "At six mana it is slow, and its +1 exiles the top card you may have stacked.",
+      "without": "You lose a reducer that works on artifacts too."
+    },
+    {
+      "name": "Ugin, the Spirit Dragon",
+      "qty": 1,
+      "cost": "{8}",
+      "mv": 8,
+      "type": "Legendary Planeswalker — Ugin",
+      "text": "+2: Ugin deals 3 damage to any target.\n−X: Exile each permanent with mana value X or less that's one or more colors.\n−10: You gain 7 life, draw seven cards, then put up to seven permanent cards from your hand onto the battlefield.",
+      "job": "answer",
+      "also": [
+        "titan"
+      ],
+      "quiz": true,
+      "role": "Deals 3 damage a turn, or exiles coloured permanents by mana value.",
+      "partners": [
+        "It That Heralds the End",
+        "Ugin, the Ineffable",
+        "Planar Portal"
+      ],
+      "bad": "At eight mana it is slow, and colourless permanents escape.",
+      "without": "You lose a second one-sided wipe."
+    },
+    {
+      "name": "Ulamog's Crusher",
+      "qty": 1,
+      "cost": "{8}",
+      "mv": 8,
+      "type": "Creature — Eldrazi",
+      "text": "Annihilator 2 (Whenever this creature attacks, defending player sacrifices two permanents of their choice.)\nThis creature attacks each combat if able.",
+      "job": "titan",
+      "also": [],
+      "quiz": true,
+      "role": "The cheapest annihilator body.",
+      "partners": [
+        "Eye of Ugin",
+        "It That Heralds the End",
+        "Altar of Dementia"
+      ],
+      "bad": "It must attack each combat, even into bad blocks.",
+      "without": "One fewer big threat that comes down early."
+    },
+    {
+      "name": "Ulamog's Dreadsire",
+      "qty": 1,
+      "cost": "{10}",
+      "mv": 10,
+      "type": "Creature — Eldrazi",
+      "text": "Vigilance\nWard—Sacrifice a permanent with mana value 1 or greater.\n{T}: Create a 10/10 colorless Eldrazi creature token.",
+      "job": "titan",
+      "also": [],
+      "quiz": true,
+      "role": "Makes a new 10/10 every turn.",
+      "partners": [
+        "Lavaspur Boots",
+        "Swiftfoot Boots",
+        "Ashnod's Altar"
+      ],
+      "bad": "It has no cast trigger, so a free cast gives only the body.",
+      "without": "You lose a threat that keeps growing your board."
+    },
+    {
+      "name": "Ulamog, the Ceaseless Hunger",
+      "qty": 1,
+      "cost": "{10}",
+      "mv": 10,
+      "type": "Legendary Creature — Eldrazi",
+      "text": "When you cast this spell, exile two target permanents.\nIndestructible\nWhenever Ulamog attacks, defending player exiles the top twenty cards of their library.",
+      "job": "titan",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Exiles two permanents when cast, and empties libraries by attacking.",
+      "partners": [
+        "Scroll Rack",
+        "Swiftfoot Boots",
+        "Conduit of Ruin"
+      ],
+      "bad": "Put onto the battlefield without a cast, it exiles no permanents.",
+      "without": "You lose your only exile of two permanents."
+    },
+    {
+      "name": "Ulamog, the Defiler",
+      "qty": 1,
+      "cost": "{10}",
+      "mv": 10,
+      "type": "Legendary Creature — Eldrazi",
+      "text": "When you cast this spell, target opponent exiles the top half of their library, rounded up.\nWard—Sacrifice two permanents.\nUlamog enters with a number of +1/+1 counters on it equal to the greatest mana value among cards in exile.\nUlamog has annihilator X, where X is the number of +1/+1 counters on it.",
+      "job": "titan",
+      "also": [],
+      "quiz": true,
+      "role": "Exiles half an opponent's library when cast, and grows from the biggest card in exile.",
+      "partners": [
+        "Conduit of Ruin",
+        "Swiftfoot Boots",
+        "Scroll Rack"
+      ],
+      "bad": "Put onto the battlefield without a cast, nothing new is exiled for it.",
+      "without": "One fewer game-ending threat."
+    },
+    {
+      "name": "Ulamog, the Infinite Gyre",
+      "qty": 1,
+      "cost": "{11}",
+      "mv": 11,
+      "type": "Legendary Creature — Eldrazi",
+      "text": "When you cast this spell, destroy target permanent.\nIndestructible\nAnnihilator 4 (Whenever this creature attacks, defending player sacrifices four permanents of their choice.)\nWhen Ulamog is put into a graveyard from anywhere, its owner shuffles their graveyard into their library.",
+      "job": "titan",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Destroys a permanent when cast, then attacks with annihilator 4.",
+      "partners": [
+        "Scroll Rack",
+        "Swiftfoot Boots",
+        "Molecule Man"
+      ],
+      "bad": "Stuck in hand it costs {11}.",
+      "without": "You lose your best answer that is also a threat."
+    },
+    {
+      "name": "Ur-Golem's Eye",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A four-mana rock that makes two.",
+      "partners": [
+        "Molecule Man",
+        "Thran Dynamo",
+        "Eye of Ugin"
+      ],
+      "bad": "It is a weak late draw.",
+      "without": "A little less ramp."
+    },
+    {
+      "name": "Urza's Factory",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Urza's",
+      "text": "{T}: Add {C}.\n{7}, {T}: Create a 2/2 colorless Assembly-Worker artifact creature token.",
+      "job": "fodder",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "Turns {7} into a 2/2 artifact creature, again and again.",
+      "partners": [
+        "Glaring Fleshraker",
+        "Ashnod's Altar",
+        "Blasting Station"
+      ],
+      "bad": "Seven mana for one small body is slow.",
+      "without": "One fewer use for spare mana."
+    },
+    {
+      "name": "Urza's Incubator",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "As this artifact enters, choose a creature type.\nCreature spells of the chosen type cost {2} less to cast.",
+      "job": "cheaper",
+      "also": [],
+      "quiz": true,
+      "role": "Name Eldrazi: your Eldrazi creature spells cost {2} less.",
+      "partners": [
+        "Ulamog, the Infinite Gyre",
+        "Conduit of Ruin",
+        "Zhulodok, Void Gorger"
+      ],
+      "bad": "It does not discount All Is Dust, Echoes of Eternity, artifacts or Molecule Man.",
+      "without": "Hard-cast titans get much slower."
+    },
+    {
+      "name": "Urza's Mine",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Urza's Mine",
+      "text": "{T}: Add {C}. If you control an Urza's Power-Plant and an Urza's Tower, add {C}{C} instead.",
+      "job": "land",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "One third of the Urza set, which makes seven mana from three lands.",
+      "partners": [
+        "Urza's Power Plant",
+        "Urza's Tower",
+        "Molecule Man"
+      ],
+      "bad": "Without the other two it is one colourless mana.",
+      "without": "The seven-mana Urza set is gone."
+    },
+    {
+      "name": "Urza's Power Plant",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Urza's Power-Plant",
+      "text": "{T}: Add {C}. If you control an Urza's Mine and an Urza's Tower, add {C}{C} instead.",
+      "job": "land",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "One third of the Urza set, which makes seven mana from three lands.",
+      "partners": [
+        "Urza's Mine",
+        "Urza's Tower",
+        "Molecule Man"
+      ],
+      "bad": "Without the other two it is one colourless mana.",
+      "without": "The seven-mana Urza set is gone."
+    },
+    {
+      "name": "Urza's Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Urza's Tower",
+      "text": "{T}: Add {C}. If you control an Urza's Mine and an Urza's Power-Plant, add {C}{C}{C} instead.",
+      "job": "land",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "The biggest third of the Urza set: three mana when all are out.",
+      "partners": [
+        "Urza's Mine",
+        "Urza's Power Plant",
+        "Thespian's Stage"
+      ],
+      "bad": "Without the other two it is one colourless mana.",
+      "without": "The seven-mana Urza set is gone."
+    },
+    {
+      "name": "Void Winnower",
+      "qty": 1,
+      "cost": "{9}",
+      "mv": 9,
+      "type": "Creature — Eldrazi",
+      "text": "Your opponents can't cast spells with even mana values. (Zero is even.)\nYour opponents can't block with creatures with even mana values.",
+      "job": "titan",
+      "also": [
+        "answer",
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Stops opponents from casting spells with even mana values.",
+      "partners": [
+        "Scroll Rack",
+        "Endbringer",
+        "Swiftfoot Boots"
+      ],
+      "bad": "Odd mana values still get through, and it does not stop abilities.",
+      "without": "You lose your best lock on opponents' spells."
+    },
+    {
+      "name": "Wasteland",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}, Sacrifice this land: Destroy target nonbasic land.",
+      "job": "answer",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "Destroys one problem nonbasic land.",
+      "partners": [
+        "Strip Mine",
+        "Planar Portal",
+        "Meteor Golem"
+      ],
+      "bad": "It cannot touch basic lands.",
+      "without": "One fewer answer to a dangerous land."
+    },
+    {
+      "name": "Wayfarer's Bauble",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{2}, {T}, Sacrifice this artifact: Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.",
+      "job": "mana",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "Fetches a Wastes onto the battlefield, for reliable {C} and one more land.",
+      "partners": [
+        "Wastes",
+        "Field of the Dead",
+        "Sensei's Divining Top"
+      ],
+      "bad": "It shuffles, so it destroys a stacked top.",
+      "without": "One fewer way to get real {C}."
+    },
+    {
+      "name": "Whispersilk Cloak",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature can't be blocked and has shroud. (It can't be the target of spells or abilities.)\nEquip {2}",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Shroud and unblockable for one creature.",
+      "partners": [
+        "Molecule Man",
+        "Darksteel Colossus",
+        "Ulamog's Crusher"
+      ],
+      "bad": "Shroud also stops your own later equips on that creature.",
+      "without": "One fewer shield against targeted removal."
+    },
+    {
+      "name": "Worn Powerstone",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "This artifact enters tapped.\n{T}: Add {C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A three-mana rock that makes two.",
+      "partners": [
+        "Molecule Man",
+        "Thran Dynamo",
+        "Ugin, the Ineffable"
+      ],
+      "bad": "It enters tapped.",
+      "without": "Less ramp into six."
+    },
+    {
+      "name": "Zhalfirin Void",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "When this land enters, scry 1. (Look at the top card of your library. You may put that card on the bottom.)\n{T}: Add {C}.",
+      "job": "land",
+      "also": [
+        "free"
+      ],
+      "quiz": true,
+      "role": "Scry 1 as it enters: keep your next draw or send it to the bottom.",
+      "partners": [
+        "Planetarium of Wan Shi Tong",
+        "Molecule Man",
+        "Sensei's Divining Top"
+      ],
+      "bad": "It looks only once.",
+      "without": "One fewer look at your next draw."
+    },
+    {
+      "name": "Zhulodok, Void Gorger",
+      "qty": 1,
+      "cost": "{5}{C}",
+      "mv": 6,
+      "type": "Legendary Creature — Eldrazi",
+      "text": "Colorless spells you cast from your hand with mana value 7 or greater have \"Cascade, cascade.\" (When you cast one, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order. Then do it again.)",
+      "job": "titan",
+      "also": [
+        "cheaper"
+      ],
+      "quiz": true,
+      "role": "Big colourless spells cast from your hand cascade twice.",
+      "partners": [
+        "Ulamog, the Infinite Gyre",
+        "Molecule Man",
+        "Endbringer"
+      ],
+      "bad": "Spells cast from your library get no cascade.",
+      "without": "You lose two extra free spells per titan."
+    },
+    {
+      "name": "Wastes",
+      "qty": 5,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land",
+      "text": "{T}: Add {C}.",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "A basic land for {C}. Wayfarer's Bauble fetches it and Blood Moon leaves it alone.",
+      "partners": [
+        "Wayfarer's Bauble",
+        "Endbringer",
+        "Echoes of Eternity"
+      ],
+      "bad": "It has no extra ability.",
+      "without": "Less reliable {C}, and nothing for the Bauble to find."
+    }
+  ],
+  "checklist": {
+    "blue": [
+      "Sol Ring",
+      "Mana Vault",
+      "Grim Monolith",
+      "Mox Diamond",
+      "Mox Opal",
+      "Fellwar Stone",
+      "Mind Stone",
+      "Thought Vessel",
+      "Everflowing Chalice",
+      "Basalt Monolith",
+      "Worn Powerstone",
+      "Thran Dynamo",
+      "Ur-Golem's Eye",
+      "Hedron Archive",
+      "Ancient Tomb",
+      "Wayfarer's Bauble"
+    ],
+    "blue_label": "Ramp card",
+    "rock": [
+      "Sol Ring",
+      "Mana Vault",
+      "Grim Monolith",
+      "Mox Diamond",
+      "Mox Opal",
+      "Fellwar Stone",
+      "Mind Stone",
+      "Thought Vessel",
+      "Everflowing Chalice"
+    ],
+    "tutor": [
+      "Eye of Ugin",
+      "Conduit of Ruin",
+      "Sanctum of Ugin",
+      "Planar Portal",
+      "Phyrexian Portal",
+      "Inventors' Fair"
+    ],
+    "engine": [
+      "Sensei's Divining Top",
+      "Scroll Rack",
+      "Planetarium of Wan Shi Tong",
+      "Mystic Forge",
+      "The One Ring",
+      "Glaring Fleshraker",
+      "It That Heralds the End",
+      "Urza's Incubator",
+      "Ugin, the Ineffable",
+      "Eye of Ugin",
+      "Conduit of Ruin",
+      "Cosmic Cube",
+      "Endbringer"
+    ],
+    "combo": [
+      "Basalt Monolith",
+      "Forsaken Monument",
+      "Sensei's Divining Top",
+      "Mystic Forge",
+      "Ashnod's Altar",
+      "Spawnsire of Ulamog",
+      "Dark Depths",
+      "Thespian's Stage"
+    ],
+    "pairs": [
+      {
+        "piece": "Basalt Monolith",
+        "tutor": "Inventors' Fair"
+      },
+      {
+        "piece": "Basalt Monolith",
+        "tutor": "Planar Portal"
+      },
+      {
+        "piece": "Forsaken Monument",
+        "tutor": "Inventors' Fair"
+      },
+      {
+        "piece": "Forsaken Monument",
+        "tutor": "Planar Portal"
+      },
+      {
+        "piece": "Dark Depths",
+        "tutor": "Planar Portal"
+      },
+      {
+        "piece": "Thespian's Stage",
+        "tutor": "Planar Portal"
+      },
+      {
+        "piece": "Sensei's Divining Top",
+        "tutor": "Inventors' Fair"
+      },
+      {
+        "piece": "Mystic Forge",
+        "tutor": "Inventors' Fair"
+      }
+    ],
+    "lands": {
+      "min": 2,
+      "rocks_for_one": 2,
+      "max": 5
+    },
+    "no_blue_ok": [
+      [
+        "Urza's Mine",
+        "Urza's Power Plant",
+        "Urza's Tower"
+      ]
+    ],
+    "weak_blue": [
+      "Mox Opal",
+      "Everflowing Chalice",
+      "Wayfarer's Bauble"
+    ],
+    "not_for_one": [
+      "Mox Diamond",
+      "Mox Opal",
+      "Everflowing Chalice"
+    ],
+    "note": "Keep two to five lands with early mana, or all three Urza lands. Keep one land only with two cheap rocks that work on their own. Dark Depths and Eye of Ugin make no mana."
+  },
+  "hands": [
+    {
+      "id": "h01",
+      "cards": [
+        "Wastes",
+        "Wastes",
+        "Sol Ring",
+        "Sensei's Divining Top",
+        "Glaring Fleshraker",
+        "Mind Stone",
+        "Ulamog, the Ceaseless Hunger"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Wastes, Sol Ring and Top. Turn 2: Wastes, Glaring Fleshraker, and use Top with the spare mana. Turn 3: Mind Stone, which gives you a Spawn and 1 damage to each opponent.",
+      "why": "Fast mana, real {C}, Top on turn 1 and a cheap threat. Ulamog is stuck for now: miracle cannot reach a card already in your hand.",
+      "open": false
+    },
+    {
+      "id": "h02",
+      "cards": [
+        "Ancient Tomb",
+        "Wastes",
+        "Grim Monolith",
+        "Thran Dynamo",
+        "Mind Stone",
+        "Ur-Golem's Eye",
+        "Ulamog's Dreadsire"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Ancient Tomb and Grim Monolith. Turn 2: Wastes; use both lands and the Monolith for Thran Dynamo and Mind Stone, then use those for Ur-Golem's Eye. Turn 3: nine mana, for Molecule Man, or Ulamog's Dreadsire with one more land.",
+      "why": "This is the ramp hand, and you keep it. There is no tutor and no draw, but nine mana on turn 3 makes every later draw count.",
+      "open": false
+    },
+    {
+      "id": "h03",
+      "cards": [
+        "Urza's Mine",
+        "Urza's Power Plant",
+        "Urza's Tower",
+        "Glaring Fleshraker",
+        "Planar Portal",
+        "Kozilek's Command",
+        "Ulamog's Crusher"
+      ],
+      "call": "keep",
+      "plan": "Turns 1 and 2: Urza lands. Turn 3: seven mana for Molecule Man. Turn 4: Glaring Fleshraker, and hold Kozilek's Command with the other four mana.",
+      "why": "All three Urza lands make seven mana on turn 3 with no rock at all.",
+      "open": false
+    },
+    {
+      "id": "h04",
+      "cards": [
+        "Wastes",
+        "Eldrazi Temple",
+        "Mind Stone",
+        "It That Heralds the End",
+        "Urza's Incubator",
+        "Ulamog's Crusher",
+        "Ulamog, the Infinite Gyre"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Eldrazi Temple. Turn 2: Wastes and It That Heralds the End. Turn 3: Mind Stone. Turn 4: Incubator naming Eldrazi. Turn 5: with one more land, Ulamog's Crusher for {5}.",
+      "why": "Two lands, a rock and two reducers, with a titan they make cheap. The plan needs only one more land by turn 5.",
+      "open": false
+    },
+    {
+      "id": "h05",
+      "cards": [
+        "Crystal Grotto",
+        "Wastes",
+        "Sensei's Divining Top",
+        "Thought Vessel",
+        "Glaring Fleshraker",
+        "Conduit of Ruin",
+        "Zhulodok, Void Gorger"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Crystal Grotto and Top. Turn 2: Wastes and Thought Vessel. Turn 3: Glaring Fleshraker, even with no third land. Use Top to find land drops.",
+      "why": "Two lands are enough with a rock and an early Top. Fleshraker is on time.",
+      "open": false
+    },
+    {
+      "id": "h06",
+      "cards": [
+        "Wastes",
+        "Sol Ring",
+        "Mana Vault",
+        "Mind Stone",
+        "Scroll Rack",
+        "Ulamog, the Infinite Gyre",
+        "Kozilek, Butcher of Truth"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Wastes, Sol Ring, Mana Vault, then Mind Stone and Scroll Rack. When you reach six mana, cast Molecule Man and rack a titan to the top.",
+      "why": "One land, but three rocks and the card that turns two stuck titans into free casts.",
+      "open": false
+    },
+    {
+      "id": "h07",
+      "cards": [
+        "Wastes",
+        "Thran Dynamo",
+        "Worn Powerstone",
+        "Scroll Rack",
+        "Conduit of Ruin",
+        "Ulamog, the Defiler",
+        "Kozilek, the Great Distortion"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: Wastes. Nothing else can be cast until you draw more mana.",
+      "why": "One land and no cheap rock. The two big rocks look like ramp, but you cannot cast them.",
+      "open": false
+    },
+    {
+      "id": "h08",
+      "cards": [
+        "Wastes",
+        "Wastes",
+        "Eldrazi Temple",
+        "Urza's Factory",
+        "Mutavault",
+        "Sanctum of Ugin",
+        "Sensei's Divining Top"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: land and Top. After that you only play lands.",
+      "why": "Six lands and one card to use. Top helps, but there is no ramp, payoff or tutor spell.",
+      "open": false
+    },
+    {
+      "id": "h09",
+      "cards": [
+        "Wastes",
+        "Urza's Mine",
+        "Ulamog, the Infinite Gyre",
+        "Kozilek, Butcher of Truth",
+        "Emrakul, the Exigent Doom",
+        "Artisan of Kozilek",
+        "All Is Dust"
+      ],
+      "call": "ship",
+      "plan": "Nothing to cast for many turns.",
+      "why": "Every spell costs seven or more and there is no ramp. Molecule Man cannot help cards already in your hand.",
+      "open": false
+    },
+    {
+      "id": "h10",
+      "cards": [
+        "Wastes",
+        "Crystal Grotto",
+        "Zhalfirin Void",
+        "Swiftfoot Boots",
+        "Whispersilk Cloak",
+        "Mithril Coat",
+        "Helm of the Host"
+      ],
+      "call": "ship",
+      "plan": "Play lands. The equipment has no creature to go on for many turns.",
+      "why": "Three lands, no ramp, and only support cards for creatures you do not have.",
+      "open": false
+    },
+    {
+      "id": "h11",
+      "cards": [
+        "Dark Depths",
+        "Eye of Ugin",
+        "Thran Dynamo",
+        "Worn Powerstone",
+        "Glaring Fleshraker",
+        "Kozilek, Butcher of Truth",
+        "All Is Dust"
+      ],
+      "call": "ship",
+      "plan": "Nothing can be cast: neither land makes mana.",
+      "why": "It looks like a two-land hand but has no mana. Dark Depths and Eye of Ugin never make mana.",
+      "open": false
+    },
+    {
+      "id": "h12",
+      "cards": [
+        "Wastes",
+        "Mox Diamond",
+        "Mox Opal",
+        "Thran Dynamo",
+        "Meteor Golem",
+        "Ulamog, the Defiler",
+        "Kozilek, Butcher of Truth"
+      ],
+      "call": "ship",
+      "plan": "Mox Diamond would cost you your only land, and Mox Opal has no third artifact.",
+      "why": "It looks like three mana sources. It is really one land and nothing that helps it.",
+      "open": false
+    },
+    {
+      "id": "h13",
+      "cards": [
+        "Thespian's Stage",
+        "Dark Depths",
+        "Ancient Tomb",
+        "Wastes",
+        "Mind Stone",
+        "Kozilek, Butcher of Truth",
+        "Swiftfoot Boots"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Ancient Tomb and Mind Stone. Turn 2: Thespian's Stage and Swiftfoot Boots. Turn 3: Dark Depths, copy it with the Stage using Tomb, and equip Marit Lage with the Boots. Attack with it at once.",
+      "why": "A 20/20 flying, indestructible attacker on turn 3. Make Marit Lage as soon as you can.",
+      "open": false
+    },
+    {
+      "id": "h14",
+      "cards": [
+        "Wastes",
+        "Urza's Mine",
+        "Urza's Tower",
+        "Conduit of Ruin",
+        "Ulamog, the Ceaseless Hunger",
+        "Echoes of Eternity",
+        "Portal to Phyrexia"
+      ],
+      "call": "ship",
+      "plan": "Play lands. Your first spell here costs six, and you start with one mana per land.",
+      "why": "Two thirds of the Urza set makes only one mana per land. Without the Power Plant or a rock this hand does nothing.",
+      "open": false
+    },
+    {
+      "id": "h15",
+      "cards": [
+        "Wastes",
+        "Conduit Pylons",
+        "Wayfarer's Bauble",
+        "Mystic Forge",
+        "Meteor Golem",
+        "It That Heralds the End",
+        "Desolation Twin"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Wastes and Wayfarer's Bauble. Turn 2: Conduit Pylons and It That Heralds the End. Turn 3: use the Bauble. Turn 4: with one more land, Mystic Forge.",
+      "why": "Slow but working: two lands and the Bauble carry you, and Mystic Forge then casts cards off the top of your library.",
+      "open": false
+    }
+  ],
+  "third": {
+    "title": "Set up the next draw",
+    "intro": "Molecule Man lets you cast the first card you draw each turn for {0}, unless it is a land. Choose what to put on top, what to fetch, or when to draw.",
+    "items": [
+      {
+        "id": "m01",
+        "board": [
+          "Molecule Man",
+          "Scroll Rack"
+        ],
+        "hand": [
+          "Ulamog, the Infinite Gyre",
+          "Wastes"
+        ],
+        "mana": "{1} open.",
+        "tutor": "Scroll Rack",
+        "question": "How do you get Ulamog cast for {0}?",
+        "options": [
+          "Rack both, with the Wastes above Ulamog",
+          "Rack Ulamog after your draw step",
+          "Rack Ulamog to the top now and draw it in your draw step",
+          "Rack the Wastes to the top and keep Ulamog"
+        ],
+        "best": "Rack Ulamog to the top now and draw it in your draw step",
+        "ok": [],
+        "why": "Cards moved by Scroll Rack are put into your hand, not drawn. Ulamog is then your first draw of the turn, costs {0}, and its cast trigger destroys a permanent.",
+        "wrong": {
+          "Rack the Wastes to the top and keep Ulamog": "A land is never cast, and Ulamog stays stuck at {11}.",
+          "Rack Ulamog after your draw step": "Your draw step is gone by then. Ulamog waits for a later first draw.",
+          "Rack both, with the Wastes above Ulamog": "Your draw step takes the Wastes first, so the free cast is wasted."
+        },
+        "open": false,
+        "situation": "It is the end of the last opponent's turn before yours. An opponent's commander needs to go."
+      },
+      {
+        "id": "m02",
+        "board": [
+          "Molecule Man",
+          "Sensei's Divining Top"
+        ],
+        "hand": [],
+        "mana": "None needed: drawing with Top only taps it.",
+        "tutor": "Sensei's Divining Top",
+        "question": "When do you draw Ulamog?",
+        "options": [
+          "Leave Top alone and draw Ulamog in your draw step",
+          "Tap Top now, before the turn ends",
+          "Draw Ulamog in your draw step, then tap Top for a second card"
+        ],
+        "best": "Tap Top now, before the turn ends",
+        "ok": [],
+        "why": "Miracle works on any player's turn. Cast now, Ulamog exiles two permanents and can attack on your turn. Top goes on top, so your draw step gives Top back for {0}.",
+        "wrong": {
+          "Leave Top alone and draw Ulamog in your draw step": "It arrives in your turn, so it cannot attack until your next turn.",
+          "Draw Ulamog in your draw step, then tap Top for a second card": "The second card of your turn is not free, and Ulamog still cannot attack yet."
+        },
+        "open": false,
+        "situation": "It is the end of the last opponent's turn before yours. You have not drawn this turn. Ulamog, the Ceaseless Hunger is on top of your library."
+      },
+      {
+        "id": "m03",
+        "board": [
+          "Molecule Man",
+          "Scroll Rack",
+          "Endbringer"
+        ],
+        "hand": [
+          "Kozilek, Butcher of Truth",
+          "Ulamog, the Infinite Gyre"
+        ],
+        "mana": "{1} for Scroll Rack and {C}{C} for Endbringer.",
+        "tutor": "Scroll Rack",
+        "question": "Rack both titans back. What do you do?",
+        "options": [
+          "Rack only Ulamog and draw it with Endbringer now",
+          "Rack both, and leave Endbringer untapped until your turn",
+          "Ulamog on top, draw it with Endbringer now, then Kozilek in your draw step",
+          "Kozilek on top, draw it with Endbringer now, then Ulamog in your draw step"
+        ],
+        "best": "Ulamog on top, draw it with Endbringer now, then Kozilek in your draw step",
+        "ok": [],
+        "why": "Two turns give two first draws. Ulamog is free now and can attack on your turn. Kozilek is free in your draw step and then draws you four cards.",
+        "wrong": {
+          "Kozilek on top, draw it with Endbringer now, then Ulamog in your draw step": "Kozilek draws four at once, and Ulamog is among them as a later draw this turn. It goes to your hand at full price.",
+          "Rack only Ulamog and draw it with Endbringer now": "That gets one free titan from two chances. Kozilek stays in hand at {10}.",
+          "Rack both, and leave Endbringer untapped until your turn": "You get one free cast across the two turns instead of two."
+        },
+        "open": false,
+        "situation": "It is the end of the last opponent's turn before yours. You have not drawn this turn. Endbringer has been out since before your last turn."
+      },
+      {
+        "id": "m04",
+        "board": [
+          "Molecule Man",
+          "Sensei's Divining Top",
+          "Endbringer"
+        ],
+        "hand": [],
+        "mana": "{C}{C} open and nothing more.",
+        "tutor": "Sensei's Divining Top",
+        "question": "The Wastes is in the way. What do you do?",
+        "options": [
+          "Draw with Endbringer in your main phase, after your draw step",
+          "Draw the Wastes now with Endbringer",
+          "Draw the Wastes now by tapping Top",
+          "Wait for your draw step"
+        ],
+        "best": "Draw the Wastes now with Endbringer",
+        "ok": [],
+        "why": "Spend this turn's first draw on the land. The Crusher is then your next card, and the next turn's first draw casts it for {0}.",
+        "wrong": {
+          "Wait for your draw step": "Your draw step takes the Wastes, and the free cast goes on a land.",
+          "Draw the Wastes now by tapping Top": "Top then goes on top of your library, above the Crusher. Your next draw is Top, not the Crusher.",
+          "Draw with Endbringer in your main phase, after your draw step": "Your draw step takes the Wastes, so the Crusher is your second card of the turn and not free."
+        },
+        "open": false,
+        "situation": "It is an opponent's turn and you have not drawn. From the top, your library has Wastes, then Ulamog's Crusher. Endbringer has been out since before your last turn."
+      },
+      {
+        "id": "m05",
+        "board": [
+          "Molecule Man",
+          "Endbringer"
+        ],
+        "hand": [],
+        "mana": "{C}{C} open.",
+        "tutor": "Conduit of Ruin",
+        "question": "Do you draw with Endbringer now?",
+        "options": [
+          "Yes, draw and cast Ulamog for {0}",
+          "No, wait for your next draw step",
+          "No, draw on the next opponent's turn"
+        ],
+        "best": "No, draw on the next opponent's turn",
+        "ok": [],
+        "why": "You already drew this turn, so a draw now is not free. On the next opponent's turn it is the first draw, and Ulamog costs {0}.",
+        "wrong": {
+          "Yes, draw and cast Ulamog for {0}": "Miracle works only on the first card you draw in a turn. This would be the second.",
+          "No, wait for your next draw step": "Endbringer can get it free much sooner, on an opponent's turn."
+        },
+        "open": false,
+        "situation": "It is your main phase. Your free card this turn was Conduit of Ruin, and it put Ulamog, the Infinite Gyre on top. Endbringer has been out since before your last turn."
+      },
+      {
+        "id": "m06",
+        "board": [
+          "Molecule Man",
+          "The One Ring",
+          "Sensei's Divining Top"
+        ],
+        "hand": [],
+        "mana": "{1} for Top.",
+        "tutor": "Sensei's Divining Top",
+        "question": "Order the three cards from the top, then tap the Ring.",
+        "options": [
+          "Ulamog, then Wastes, then Mind Stone",
+          "Ulamog, then Mind Stone, then Wastes",
+          "Mind Stone, then Ulamog, then Wastes",
+          "Wastes, then Mind Stone, then Ulamog"
+        ],
+        "best": "Ulamog, then Wastes, then Mind Stone",
+        "ok": [],
+        "why": "The Ring draws Ulamog first, free, and the Wastes second. Mind Stone is left on top, so your draw step casts it free too.",
+        "wrong": {
+          "Ulamog, then Mind Stone, then Wastes": "The Ring's second card takes Mind Stone at full price, and your draw step gets the Wastes.",
+          "Mind Stone, then Ulamog, then Wastes": "Only the first card is free. Ulamog comes second and costs full price.",
+          "Wastes, then Mind Stone, then Ulamog": "The free draw goes on a land."
+        },
+        "open": false,
+        "situation": "It is an opponent's turn and you have not drawn. The One Ring has one burden counter, so tapping it draws two. Top shows Mind Stone, Wastes and Ulamog, the Defiler."
+      },
+      {
+        "id": "m07",
+        "board": [
+          "Sensei's Divining Top"
+        ],
+        "hand": [
+          "Molecule Man"
+        ],
+        "mana": "{1} now, and six mana on your turn.",
+        "tutor": "Sensei's Divining Top",
+        "question": "Your draw step comes before you can cast Molecule Man. How do you order the top three?",
+        "options": [
+          "Wastes, then Ulamog, then Mind Stone",
+          "Mind Stone, then Ulamog, then Wastes",
+          "Ulamog, then Wastes, then Mind Stone",
+          "Wastes, then Mind Stone, then Ulamog"
+        ],
+        "best": "Wastes, then Ulamog, then Mind Stone",
+        "ok": [
+          "Mind Stone, then Ulamog, then Wastes"
+        ],
+        "why": "Without Molecule Man out, your draw step cannot be free, so take the land. Cast Molecule Man, then tap Top on an opponent's turn to get Ulamog for {0}.",
+        "wrong": {
+          "Ulamog, then Wastes, then Mind Stone": "Molecule Man is not on the battlefield when you draw it, so Ulamog goes to your hand at {11}.",
+          "Wastes, then Mind Stone, then Ulamog": "Your first free draw after casting Molecule Man gets only Mind Stone, unless you pay to reorder again."
+        },
+        "open": false,
+        "situation": "It is the end of an opponent's turn. Command Beacon put Molecule Man into your hand. Top shows Ulamog, the Infinite Gyre, Mind Stone and Wastes."
+      },
+      {
+        "id": "m08",
+        "board": [
+          "Molecule Man",
+          "Planetarium of Wan Shi Tong"
+        ],
+        "hand": [],
+        "mana": "{1} for the Planetarium.",
+        "tutor": "Planetarium of Wan Shi Tong",
+        "question": "How do you arrange them before the Planetarium looks at the top card?",
+        "options": [
+          "Both on the bottom",
+          "Kozilek on top, Ulamog on the bottom",
+          "Kozilek on top, Ulamog second",
+          "Ulamog on top, Kozilek second"
+        ],
+        "best": "Kozilek on top, Ulamog second",
+        "ok": [],
+        "why": "The Planetarium casts Kozilek without a draw. Kozilek draws four, and the first of them is this turn's first draw, so Ulamog is free too.",
+        "wrong": {
+          "Ulamog on top, Kozilek second": "You still get both, but Kozilek waits for your draw step, cannot attack that turn and uses up that turn's free draw.",
+          "Kozilek on top, Ulamog on the bottom": "Kozilek's first draw would be free, so keep Ulamog right under it.",
+          "Both on the bottom": "You throw away two free titans."
+        },
+        "open": false,
+        "situation": "It is an opponent's turn and you have not drawn. Your scry 2 shows Kozilek, Butcher of Truth and Ulamog, the Defiler."
+      },
+      {
+        "id": "m09",
+        "board": [
+          "Molecule Man",
+          "Zhulodok, Void Gorger",
+          "Endbringer",
+          "Planetarium of Wan Shi Tong"
+        ],
+        "hand": [],
+        "mana": "Enough for Endbringer or the Planetarium, not both.",
+        "tutor": "Conduit of Ruin",
+        "question": "How do you cast Ulamog?",
+        "options": [
+          "Draw it with Endbringer and use miracle",
+          "Scry with the Planetarium and cast it off the top",
+          "Leave it for your draw step"
+        ],
+        "best": "Draw it with Endbringer and use miracle",
+        "ok": [],
+        "why": "A miracle cast is from your hand, so Zhulodok gives Ulamog cascade twice. That means up to two more free spells, plus a destroyed permanent.",
+        "wrong": {
+          "Scry with the Planetarium and cast it off the top": "It is cast from your library, not your hand, so there is no cascade.",
+          "Leave it for your draw step": "It still cascades, but Ulamog cannot attack that turn, and opponents get time to disrupt you."
+        },
+        "open": false,
+        "situation": "It is an opponent's turn and you have not drawn. Conduit of Ruin put Ulamog, the Infinite Gyre on top. Endbringer has been out since before your last turn."
+      },
+      {
+        "id": "m10",
+        "board": [
+          "Molecule Man"
+        ],
+        "hand": [
+          "Kozilek's Command"
+        ],
+        "mana": "Later you can make {C}{C} and five more.",
+        "tutor": "",
+        "question": "The miracle trigger is resolving. Do you cast the Command for {0}?",
+        "options": [
+          "Yes, for {0}, with X as 5",
+          "Yes, for {0}, to make Spawn",
+          "Yes, for {0}, to draw a card",
+          "No, keep it and cast it later, paying for X"
+        ],
+        "best": "No, keep it and cast it later, paying for X",
+        "ok": [],
+        "why": "With miracle, X is 0. Kept, it is an instant that can exile that creature, or make Spawn when they matter.",
+        "wrong": {
+          "Yes, for {0}, with X as 5": "You cannot choose X when you pay an alternative cost such as miracle. X is 0.",
+          "Yes, for {0}, to draw a card": "It only replaces itself, and you lose your flexible instant.",
+          "Yes, for {0}, to make Spawn": "At X = 0 it makes no Spawn."
+        },
+        "open": false,
+        "situation": "Kozilek's Command is the first card you drew this turn. An opponent has one creature, with mana value 5, that you can deal with later. There are no creature tokens and nothing in graveyards that matters."
+      },
+      {
+        "id": "m11",
+        "board": [
+          "Molecule Man",
+          "Scroll Rack",
+          "Endbringer"
+        ],
+        "hand": [
+          "Emrakul, the Exigent Doom",
+          "Ulamog's Crusher",
+          "Kozilek's Command"
+        ],
+        "mana": "{1} and {C}{C} untapped. All your other lands are tapped.",
+        "tutor": "Scroll Rack",
+        "question": "Which titan goes on top, and when do you draw it?",
+        "options": [
+          "Emrakul over the Crusher, and draw with Endbringer now",
+          "Emrakul on top, and wait for your draw step",
+          "The Crusher over Emrakul, and draw with Endbringer now"
+        ],
+        "best": "Emrakul over the Crusher, and draw with Endbringer now",
+        "ok": [],
+        "why": "Emrakul's cast trigger untaps all your lands on their turn, so the Command is ready. The Crusher is then free in your draw step.",
+        "wrong": {
+          "The Crusher over Emrakul, and draw with Endbringer now": "The Crusher untaps nothing, and Emrakul then arrives just after your lands untap anyway.",
+          "Emrakul on top, and wait for your draw step": "Your lands have already untapped by then, and the Command stays uncastable this turn."
+        },
+        "open": false,
+        "situation": "It is the end of the last opponent's turn before yours. You have not drawn. You want the Command ready. Endbringer has been out since before your last turn."
+      },
+      {
+        "id": "m12",
+        "board": [
+          "Molecule Man",
+          "Scroll Rack",
+          "Endbringer"
+        ],
+        "hand": [
+          "All Is Dust"
+        ],
+        "mana": "{1} and {C}{C} open.",
+        "tutor": "Scroll Rack",
+        "question": "What can you do before damage?",
+        "options": [
+          "Nothing, because a sorcery cannot be cast on their turn",
+          "Rack All Is Dust to the top and draw it with Endbringer",
+          "Rack it now and cast it in your draw step",
+          "Draw with Endbringer first, then Rack All Is Dust to the top"
+        ],
+        "best": "Rack All Is Dust to the top and draw it with Endbringer",
+        "ok": [],
+        "why": "A miracle cast happens while its trigger resolves, so a sorcery works on their turn. Their coloured permanents are sacrificed and yours stay.",
+        "wrong": {
+          "Rack it now and cast it in your draw step": "The attack has already hit you by then.",
+          "Draw with Endbringer first, then Rack All Is Dust to the top": "The free draw goes on an unknown card and Endbringer is tapped. All Is Dust waits for a later draw.",
+          "Nothing, because a sorcery cannot be cast on their turn": "Miracle ignores sorcery timing."
+        },
+        "open": false,
+        "situation": "An opponent is attacking you with many coloured creatures. You have not drawn this turn. Endbringer has been out since before your last turn."
+      },
+      {
+        "id": "m13",
+        "board": [
+          "Molecule Man",
+          "Scroll Rack",
+          "Endbringer"
+        ],
+        "hand": [
+          "Void Winnower",
+          "Kozilek, Butcher of Truth"
+        ],
+        "mana": "{1} and {C}{C} open.",
+        "tutor": "Scroll Rack",
+        "question": "Which card do you rack to the top, and when do you draw it?",
+        "options": [
+          "Void Winnower, drawn in your draw step",
+          "Void Winnower, drawn with Endbringer now",
+          "Kozilek, drawn with Endbringer now"
+        ],
+        "best": "Void Winnower, drawn with Endbringer now",
+        "ok": [],
+        "why": "Winnower is on the battlefield before their main phase. Farewell has an even mana value, so they cannot cast it.",
+        "wrong": {
+          "Kozilek, drawn with Endbringer now": "Four cards are good, but Farewell can then exile your board.",
+          "Void Winnower, drawn in your draw step": "Farewell resolves before your draw step."
+        },
+        "open": false,
+        "situation": "An opponent searched for Farewell, mana value 6, and showed it. It is now that opponent's upkeep. You have not drawn this turn. Endbringer has been out since before your last turn."
+      },
+      {
+        "id": "m14",
+        "board": [
+          "Molecule Man"
+        ],
+        "hand": [],
+        "mana": "None needed: the search costs nothing.",
+        "tutor": "Conduit of Ruin",
+        "question": "What goes on top?",
+        "options": [
+          "Ulamog, the Infinite Gyre",
+          "Zhulodok, Void Gorger",
+          "Meteor Golem",
+          "Ulamog, the Ceaseless Hunger"
+        ],
+        "best": "Ulamog, the Ceaseless Hunger",
+        "ok": [],
+        "why": "Its cast trigger exiles two permanents, and indestructible does not stop exile. Draw it on a turn where you have not drawn yet.",
+        "wrong": {
+          "Ulamog, the Infinite Gyre": "It destroys one permanent, and destroy does not remove an indestructible one.",
+          "Meteor Golem": "It destroys one nonland permanent, so the indestructible one stays.",
+          "Zhulodok, Void Gorger": "Its mana value is 6, so Conduit cannot find it."
+        },
+        "open": false,
+        "situation": "Conduit of Ruin's search is resolving. An opponent has two permanents you must remove, and one of them is indestructible."
+      },
+      {
+        "id": "m15",
+        "board": [
+          "Molecule Man",
+          "Glaring Fleshraker",
+          "Ashnod's Altar"
+        ],
+        "hand": [],
+        "mana": "{4} to spare on the turn you draw the card.",
+        "tutor": "Conduit of Ruin",
+        "question": "What goes on top?",
+        "options": [
+          "Ulamog, the Infinite Gyre",
+          "Kozilek, Butcher of Truth",
+          "Spawnsire of Ulamog",
+          "Darksteel Colossus"
+        ],
+        "best": "Spawnsire of Ulamog",
+        "ok": [],
+        "why": "Pay {4} for two Spawn. Glaring Fleshraker deals 2 damage to each opponent, and sacrificing both to Ashnod's Altar gives {4} again. Repeat until they are dead. Take the combo when it is ready.",
+        "wrong": {
+          "Ulamog, the Infinite Gyre": "A strong trigger, but it does not win this turn.",
+          "Darksteel Colossus": "A big body, but no loop.",
+          "Kozilek, Butcher of Truth": "Four cards, but no kill."
+        },
+        "open": false,
+        "situation": "Conduit of Ruin's search is resolving."
+      },
+      {
+        "id": "m16",
+        "board": [
+          "Molecule Man",
+          "Planar Portal",
+          "Thespian's Stage"
+        ],
+        "hand": [],
+        "mana": "{8} without using the Stage: {6} for the Portal and {2} for the Stage.",
+        "tutor": "Planar Portal",
+        "question": "What do you search for?",
+        "options": [
+          "Sensei's Divining Top",
+          "Urza's Tower",
+          "Ulamog, the Infinite Gyre",
+          "Dark Depths"
+        ],
+        "best": "Dark Depths",
+        "ok": [],
+        "why": "Play Dark Depths, then make the Stage a copy of it. Keep the copy, which has no ice counters, and you get Marit Lage, a 20/20 flying token. Make it as soon as you can.",
+        "wrong": {
+          "Ulamog, the Infinite Gyre": "It goes to your hand, where it costs {11}.",
+          "Sensei's Divining Top": "Card quality can wait while a 20/20 is ready.",
+          "Urza's Tower": "It is a land that makes one mana here, and no threat."
+        },
+        "open": false,
+        "situation": "It is your main phase and you have not played a land."
+      },
+      {
+        "id": "m17",
+        "board": [
+          "Molecule Man",
+          "Basalt Monolith",
+          "Inventors' Fair",
+          "Sol Ring",
+          "Mind Stone"
+        ],
+        "hand": [],
+        "mana": "{9} without using Basalt Monolith or the Fair: {4} to search and {5} to cast what you find.",
+        "tutor": "Inventors' Fair",
+        "question": "Which artifact do you search for?",
+        "options": [
+          "Thran Dynamo",
+          "Forsaken Monument",
+          "Mystic Forge",
+          "Echoes of Eternity"
+        ],
+        "best": "Forsaken Monument",
+        "ok": [],
+        "why": "With Forsaken Monument, Basalt Monolith taps for four and untaps for three. Each pass gains one mana, so you have endless colourless mana. Take the combo when it is ready.",
+        "wrong": {
+          "Thran Dynamo": "More mana, but no loop.",
+          "Mystic Forge": "It makes no mana, so it does not start a loop here.",
+          "Echoes of Eternity": "It is an enchantment, so the Fair cannot find it."
+        },
+        "open": false,
+        "situation": "It is your main phase."
+      },
+      {
+        "id": "m18",
+        "board": [
+          "Molecule Man",
+          "Sensei's Divining Top",
+          "Glaring Fleshraker",
+          "Planar Portal"
+        ],
+        "hand": [],
+        "mana": "{11}: {6} for the Portal, {4} to cast the card and {1} to start.",
+        "tutor": "Planar Portal",
+        "question": "What do you search for?",
+        "options": [
+          "Scroll Rack",
+          "Ugin, the Ineffable",
+          "Urza's Incubator",
+          "Mystic Forge"
+        ],
+        "best": "Mystic Forge",
+        "ok": [],
+        "why": "Tap Top to draw, it goes on top, and Forge casts it again for {1}. Each cast makes a Spawn: 1 damage to each opponent, then sacrifice it for the next {1}.",
+        "wrong": {
+          "Urza's Incubator": "It makes creature spells cheaper, and Top is not a creature.",
+          "Scroll Rack": "It sets up draws, but does not let you cast Top again.",
+          "Ugin, the Ineffable": "Top becomes free, but nothing lets you cast it from your library."
+        },
+        "open": false,
+        "situation": "It is your main phase. Each opponent has 30 life or less, and about 60 cards are left in your library."
+      },
+      {
+        "id": "m19",
+        "board": [
+          "Molecule Man",
+          "Planar Portal"
+        ],
+        "hand": [
+          "Ulamog, the Infinite Gyre"
+        ],
+        "mana": "{9}: {6} for the Portal, {2} to cast what you find and {1} to use it.",
+        "tutor": "Planar Portal",
+        "question": "Ulamog is stuck in your hand. What do you search for?",
+        "options": [
+          "Scroll Rack",
+          "Sensei's Divining Top",
+          "Library of Leng",
+          "Mystic Forge"
+        ],
+        "best": "Scroll Rack",
+        "ok": [],
+        "why": "Cast the Rack now. At the end of the last opponent's turn, rack Ulamog to the top, and your draw step casts it for {0}.",
+        "wrong": {
+          "Sensei's Divining Top": "Top orders your library but cannot move a card out of your hand.",
+          "Library of Leng": "It needs an effect that makes you discard, and you have none.",
+          "Mystic Forge": "It casts from your library, and Ulamog is in your hand."
+        },
+        "open": false,
+        "situation": "It is your main phase."
+      },
+      {
+        "id": "m20",
+        "board": [
+          "Molecule Man",
+          "Phyrexian Portal",
+          "Scroll Rack"
+        ],
+        "hand": [
+          "Ulamog's Crusher"
+        ],
+        "mana": "{3} for Phyrexian Portal and {1} for Scroll Rack.",
+        "tutor": "Phyrexian Portal",
+        "question": "How do you use them?",
+        "options": [
+          "Rack the Crusher to the top, then use the Portal",
+          "Draw in your draw step, then use the Portal and Rack",
+          "Only Rack the Crusher and save the Portal",
+          "Portal first, then Rack your best titan to the top",
+          "Use the Portal and hard-cast what you find later"
+        ],
+        "best": "Portal first, then Rack your best titan to the top",
+        "ok": [
+          "Only Rack the Crusher and save the Portal"
+        ],
+        "why": "The Portal shuffles, so it goes first. Then Rack your best titan to the top, the Crusher or a better one the Portal found, for a free cast in your draw step.",
+        "wrong": {
+          "Rack the Crusher to the top, then use the Portal": "The Portal shuffles your library, and the Crusher is lost in it.",
+          "Draw in your draw step, then use the Portal and Rack": "Your free draw is gone, so the titan waits for another turn's first draw.",
+          "Use the Portal and hard-cast what you find later": "That pays full price for a card the Rack could make free."
+        },
+        "open": false,
+        "situation": "Midgame. It is the end of the last opponent's turn before yours. You have more than ten cards left in your library."
+      },
+      {
+        "id": "m21",
+        "board": [
+          "Molecule Man",
+          "Library of Leng",
+          "Collector's Vault"
+        ],
+        "hand": [
+          "Ulamog, the Ceaseless Hunger",
+          "Wastes"
+        ],
+        "mana": "{2} open.",
+        "tutor": "Collector's Vault",
+        "question": "How do you use Collector's Vault?",
+        "options": [
+          "Loot in your main phase and discard Ulamog onto your library",
+          "Loot now and discard Ulamog onto your library",
+          "Loot now and put Ulamog in your graveyard",
+          "Loot now, discard the Wastes and keep Ulamog"
+        ],
+        "best": "Loot now and discard Ulamog onto your library",
+        "ok": [],
+        "why": "The Vault draws first, so that card can be cast for {0}. Library of Leng puts Ulamog on top, and your draw step casts it for {0} too.",
+        "wrong": {
+          "Loot now, discard the Wastes and keep Ulamog": "Ulamog stays stuck in hand at {10}.",
+          "Loot in your main phase and discard Ulamog onto your library": "Your draw step has passed, so the Vault's card is not free. Ulamog waits for a later turn.",
+          "Loot now and put Ulamog in your graveyard": "Nothing here returns it. Leng lets you put it on top instead."
+        },
+        "open": false,
+        "situation": "It is the end of the last opponent's turn before yours. You have not drawn this turn."
+      },
+      {
+        "id": "m22",
+        "board": [
+          "Molecule Man",
+          "Wayfarer's Bauble"
+        ],
+        "hand": [],
+        "mana": "{2} for Wayfarer's Bauble.",
+        "tutor": "Wayfarer's Bauble",
+        "question": "When do you use the Bauble?",
+        "options": [
+          "In your upkeep, before the draw",
+          "After you draw Ulamog",
+          "Now, so the Wastes can untap with your other lands"
+        ],
+        "best": "After you draw Ulamog",
+        "ok": [],
+        "why": "Searching shuffles your library. Draw the free titan first, then fetch.",
+        "wrong": {
+          "Now, so the Wastes can untap with your other lands": "The shuffle loses Ulamog. One untapped land is not worth a free titan.",
+          "In your upkeep, before the draw": "It is still before the draw, so the shuffle still loses Ulamog."
+        },
+        "open": false,
+        "situation": "It is the end of the last opponent's turn before yours. Conduit of Ruin put Ulamog, the Defiler on top. You also want a Wastes."
+      },
+      {
+        "id": "m23",
+        "board": [
+          "Molecule Man",
+          "Sanctum of Ugin",
+          "Endbringer",
+          "Sensei's Divining Top"
+        ],
+        "hand": [],
+        "mana": "{C}{C} open.",
+        "tutor": "Sanctum of Ugin",
+        "question": "What do you do with the trigger?",
+        "options": [
+          "Sacrifice it and fetch Meteor Golem",
+          "Keep Sanctum, and draw Kozilek on the next opponent's turn",
+          "Draw Kozilek with Endbringer now, then sacrifice Sanctum",
+          "Sacrifice it and fetch Ulamog, the Infinite Gyre"
+        ],
+        "best": "Keep Sanctum, and draw Kozilek on the next opponent's turn",
+        "ok": [],
+        "why": "The sacrifice is optional. Keeping the order gets Kozilek free with Endbringer on the next opponent's turn.",
+        "wrong": {
+          "Sacrifice it and fetch Ulamog, the Infinite Gyre": "The shuffle loses Kozilek, and the card you fetch is not free.",
+          "Sacrifice it and fetch Meteor Golem": "The shuffle swaps a free Kozilek for a Golem you must pay for.",
+          "Draw Kozilek with Endbringer now, then sacrifice Sanctum": "You already drew this turn, so Kozilek goes to your hand at {10}."
+        },
+        "open": false,
+        "situation": "Your draw step: you are casting Ulamog, the Ceaseless Hunger with miracle, and Sanctum of Ugin triggers. You earlier left Kozilek, Butcher of Truth as your next card. Endbringer has been out since before your last turn."
+      },
+      {
+        "id": "m24",
+        "board": [
+          "Molecule Man",
+          "Mystic Forge"
+        ],
+        "hand": [],
+        "mana": "None needed.",
+        "tutor": "Mystic Forge",
+        "question": "What do you do before the draw step?",
+        "options": [
+          "Cast the Wastes from the top with Forge",
+          "Exile the Wastes with Forge, then draw",
+          "Draw the Wastes and play it",
+          "Draw first, then exile the next card"
+        ],
+        "best": "Exile the Wastes with Forge, then draw",
+        "ok": [],
+        "why": "Forge can exile the top card for a tap and 1 life. Your free draw then gets a new card instead of a certain miss.",
+        "wrong": {
+          "Draw the Wastes and play it": "The free cast goes on a land you did not need.",
+          "Cast the Wastes from the top with Forge": "Lands are played, not cast, and Forge gives no permission to play them.",
+          "Draw first, then exile the next card": "The free draw has already gone on the Wastes."
+        },
+        "open": false,
+        "situation": "It is your upkeep. Mystic Forge shows a Wastes on top. You have the lands you need and 30 life."
+      },
+      {
+        "id": "m25",
+        "board": [
+          "Molecule Man",
+          "Cosmic Cube",
+          "Scroll Rack",
+          "Kozilek, Butcher of Truth"
+        ],
+        "hand": [
+          "Ulamog, the Infinite Gyre"
+        ],
+        "mana": "{1} open.",
+        "tutor": "Scroll Rack",
+        "question": "What do you do with Ulamog?",
+        "options": [
+          "Rack it and do not attack",
+          "Rack it to the top, then attack with Kozilek",
+          "Attack first, then Rack it after combat",
+          "Keep it in hand and attack"
+        ],
+        "best": "Rack it to the top, then attack with Kozilek",
+        "ok": [],
+        "why": "Cosmic Cube looks at your top six when you attack. Kozilek's 12 power covers Ulamog's mana value of 11, so the Cube casts it now for free.",
+        "wrong": {
+          "Attack first, then Rack it after combat": "The Cube's look is over by then, so Ulamog waits for a later draw.",
+          "Keep it in hand and attack": "The Cube looks only at your library, and Ulamog costs {11}.",
+          "Rack it and do not attack": "You give up the free cast now and an attack with annihilator 4."
+        },
+        "open": false,
+        "situation": "Your main phase, before combat. You already drew this turn. Kozilek can attack."
+      },
+      {
+        "id": "m26",
+        "board": [
+          "Molecule Man",
+          "Scroll Rack"
+        ],
+        "hand": [
+          "Ulamog, the Infinite Gyre"
+        ],
+        "mana": "{1} open.",
+        "tutor": "Scroll Rack",
+        "question": "Which card do you want to draw in your draw step?",
+        "options": [
+          "Keep Artisan on top, to hit the Study with Artisan's own trigger",
+          "Keep Artisan on top, to bring back the Hunger and exile the Study",
+          "Rack Ulamog, the Infinite Gyre to the top"
+        ],
+        "best": "Rack Ulamog, the Infinite Gyre to the top",
+        "ok": [],
+        "why": "Casting the Gyre destroys the Study. Artisan goes to your hand for later.",
+        "wrong": {
+          "Keep Artisan on top, to bring back the Hunger and exile the Study": "Artisan puts the Hunger onto the battlefield without casting it, so nothing is exiled.",
+          "Keep Artisan on top, to hit the Study with Artisan's own trigger": "Its trigger only returns a creature card from your graveyard."
+        },
+        "open": false,
+        "situation": "It is the end of the last opponent's turn before yours. Artisan of Kozilek is on top of your library. Ulamog, the Ceaseless Hunger is in your graveyard. An opponent's Rhystic Study must go."
+      }
+    ]
+  }
+}
