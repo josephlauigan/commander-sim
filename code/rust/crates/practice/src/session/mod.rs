@@ -624,7 +624,7 @@ impl Session {
         if self.undo_point(n, seat).is_none() {
             return Some("Nothing to undo yet.".into());
         }
-        self.rewind(|st| undo_point_in(st, n, seat), None, json!({"undone": n, "by": seat}))
+        self.rewind(|st| undo_point_in(st, n, seat), None, json!({"by": seat}))
     }
 
     pub fn try_entry(&self, n: &Value, seat: &str) -> Option<Entry> {
@@ -660,7 +660,7 @@ impl Session {
         };
         let then = e.as_ref().and_then(Entry::ai_answer).map(|a| (a, seat.to_string()));
         let info = e.map_or_else(
-            || json!({"undone": n, "by": seat}),
+            || json!({"by": seat}),
             |e| json!({"tryit":{"n":target,"ai":e.ai_text(),"applied":then.is_some(),"by":seat}}),
         );
         // The rewind itself increments generation once. Validate both before cancellation and after joining.
@@ -748,6 +748,8 @@ impl Session {
             let Some(to) = to(&st).filter(|&t| t <= st.answers.len() && t <= st.answer_seats.len()) else {
                 return Some("No such decision.".into());
             };
+            // an Undo says how many of its asker's answers it takes back (more than asked for when later ones go too)
+            let undone = st.answer_seats[to..].iter().filter(|s| info["by"] == **s).count();
             // here, with the answers, so a change made while the old thread ended is kept
             self.autopass_rewind(&mut st, to);
             let keep: Vec<(Answer, Option<String>)> =
@@ -766,7 +768,7 @@ impl Session {
             st.outcome = None;
             st.current = None;
             st.replaying = false;
-            let mut ev = json!({"kind": "reset", "undone": 0});
+            let mut ev = json!({"kind": "reset", "undone": undone});
             if let Value::Object(m) = info {
                 for (k, v) in m {
                     ev[k] = v;
