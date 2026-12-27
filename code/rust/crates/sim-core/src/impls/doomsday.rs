@@ -1143,8 +1143,8 @@ fn apply(g: &mut Game, p: PlayerId, chosen: &[CardId]) -> Res {
         }
     }
     let pl = g.player_mut(p);
-    let mut all: Vec<CardId> = pl.library.drain(..).collect();
-    all.extend(pl.gy.drain(..));
+    let mut all: Vec<CardId> = std::mem::take(&mut pl.library);
+    all.append(&mut pl.gy);
     let n_exiled = all.len();
     pl.exile.extend(all);
     pl.library = keep.iter().rev().copied().collect();

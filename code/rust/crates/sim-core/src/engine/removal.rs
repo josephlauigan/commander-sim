@@ -670,10 +670,8 @@ pub fn wipe_victim(
                     die(g, m, "destroy")?;
                 }
             }
-            "nib" if Some(m) != biggest => {
-                if crate::engine::life::strike(g, p, biggest, m, x_dmg)? {
-                    die(g, m, "destroy")?;
-                }
+            "nib" if Some(m) != biggest && crate::engine::life::strike(g, p, biggest, m, x_dmg)? => {
+                die(g, m, "destroy")?;
             }
             _ => {}
         }
