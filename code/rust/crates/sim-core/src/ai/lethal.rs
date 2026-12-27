@@ -359,7 +359,8 @@ fn strikes_down(g: &Game, p: PlayerId, q: PlayerId, b: PermId, (a, total): (Perm
     let halved = crate::impls::t3_aurelia::gisela_scale;
     let back =
         epow(g, b).max(0).saturating_mul(flare(b)).saturating_mul(fiery(g, q).saturating_mul(stagger_mult(g, p)));
-    let lethal = back > 0 && (halved(g, p, back) >= etgh(g, a) || g.perm(b).dt);
+    let dealt = halved(g, p, back);
+    let lethal = dealt > 0 && (dealt >= etgh(g, a) || g.perm(b).dt);
     if !lethal {
         return false;
     }

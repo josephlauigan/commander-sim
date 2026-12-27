@@ -746,8 +746,12 @@ pub fn block_plans(
         .filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
         .collect();
     let (fd, fp) = (fiery(g, d), fiery(g, p));
-    let kills = |b: PermId, a: PermId| epow(g, b).saturating_mul(fd) >= etgh(g, a) || g.perm(b).dt;
-    let dies = |b: PermId, a: PermId| epow(g, a).saturating_mul(fp) >= etgh(g, b) || g.perm(a).dt;
+    let kills = |b: PermId, a: PermId| {
+        epow(g, b).saturating_mul(fd) >= etgh(g, a) || crate::engine::combat::deathtouch_bites(g, b)
+    };
+    let dies = |b: PermId, a: PermId| {
+        epow(g, a).saturating_mul(fp) >= etgh(g, b) || crate::engine::combat::deathtouch_bites(g, a)
+    };
     let mut order: Vec<PermId> =
         atk.iter().copied().filter(|&a| g.perm(a).on_bf && !unbl.contains(&a) && !kw(g, a, "menace")).collect();
     order.sort_by_key(|&a| -epow(g, a));

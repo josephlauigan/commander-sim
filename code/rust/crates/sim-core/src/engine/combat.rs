@@ -99,13 +99,18 @@ fn untapped_creatures(g: &Game, q: PlayerId) -> impl Iterator<Item = PermId> + '
     g.player(q).perms.iter().copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
 }
 
+/// has m deathtouch and damage to deal with it? Zero damage is no damage: it destroys nothing (CR 702.2b, 704.5h)
+pub fn deathtouch_bites(g: &Game, m: PermId) -> bool {
+    g.perm(m).dt && epow(g, m) > 0
+}
+
 /// q's untapped creatures that could block attacker a, kill it and survive
 pub fn good_blockers(g: &Game, q: PlayerId, a: PermId, p: PlayerId) -> Vec<PermId> {
     untapped_creatures(g, q)
         .filter(|&b| {
             can_block(g, b, a)
-                && (epow(g, b).saturating_mul(fiery(g, q)) >= etgh(g, a) || g.perm(b).dt)
-                && !(epow(g, a).saturating_mul(fiery(g, p)) >= etgh(g, b) || g.perm(a).dt)
+                && (epow(g, b).saturating_mul(fiery(g, q)) >= etgh(g, a) || deathtouch_bites(g, b))
+                && !(epow(g, a).saturating_mul(fiery(g, p)) >= etgh(g, b) || deathtouch_bites(g, a))
         })
         .collect()
 }
@@ -810,9 +815,9 @@ pub fn ai_blocks(
             .iter()
             .copied()
             .filter(|&b| {
-                ((epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt)
+                ((epow(g, b).saturating_mul(fd) >= at || deathtouch_bites(g, b))
                     && !(mon_p && !counters(b) && indestructible(g, a)))
-                    && !((ap.saturating_mul(fp) >= etgh(g, b) || g.perm(a).dt)
+                    && !((ap.saturating_mul(fp) >= etgh(g, b) || deathtouch_bites(g, a))
                         && !(mon_d && !counters_a && indestructible(g, b)))
             })
             .collect();
@@ -832,7 +837,9 @@ pub fn ai_blocks(
                 .iter()
                 .copied()
                 .filter(|&b| {
-                    (epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt || card_name(g, b) == Some("Defiant Vanguard"))
+                    (epow(g, b).saturating_mul(fd) >= at
+                        || deathtouch_bites(g, b)
+                        || card_name(g, b) == Some("Defiant Vanguard"))
                         && !(mon_p && !counters(b) && indestructible(g, a))
                 })
                 .collect();
@@ -1084,29 +1091,31 @@ fn resolve_damage(
                     let blocker_power = |g: &Game| if b_hits { epow(g, b) } else { 0 };
                     let t0 = crate::impls::t0_giada::combat_proof;
                     let gs = crate::impls::t3_aurelia::gisela_scale; // Gisela, Blade of Goldnight
-                    let mut a_dies = (damage_step.is_none() || blocker_power(g) > 0)
-                        && (gs(
+                    // what is dealt, after what scales and prevents it: deathtouch needs some of it
+                    let on_a = || {
+                        gs(
                             g,
                             p,
                             blocker_power(g)
                                 .saturating_mul(crate::impls::kuja::flare_star(g, Some(b)))
                                 .saturating_mul(fiery(g, d))
                                 .saturating_mul(crate::engine::life::stagger_mult(g, p)),
-                        ) >= if damage_step.is_some() { at } else { etgh(g, a) }
-                            || g.perm(b).dt)
+                        )
+                    };
+                    let mut a_dies = (damage_step.is_none() || blocker_power(g) > 0)
+                        && (on_a() >= if damage_step.is_some() { at } else { etgh(g, a) }
+                            || g.perm(b).dt && on_a() > 0)
                         && !protected_from(g, a, colors_of(g, b))
                         && !repl::no_damage(g, a)
                         && !t0(g, a);
                     if repl::source_prevented(g, b) {
                         a_dies = false;
                     }
+                    let on_b = || {
+                        gs(g, d, ap.saturating_mul(fiery(g, p)).saturating_mul(crate::engine::life::stagger_mult(g, d)))
+                    };
                     let mut b_dies = (damage_step.is_none() || ap > 0)
-                        && (gs(
-                            g,
-                            d,
-                            ap.saturating_mul(fiery(g, p)).saturating_mul(crate::engine::life::stagger_mult(g, d)),
-                        ) >= bt
-                            || g.perm(a).dt)
+                        && (on_b() >= bt || g.perm(a).dt && on_b() > 0)
                         && !protected_from(g, b, colors_of(g, a))
                         && !repl::no_damage(g, b)
                         && !t0(g, b);
@@ -1218,7 +1227,7 @@ fn resolve_damage(
                             strikes(
                                 ap.saturating_sub(excess),
                                 damage_step.is_none() && double_strike(g, a) && !tr,
-                                |x| (cnt && x >= bt) || (!ind && (x >= bt || dt)),
+                                |x| (cnt && x >= bt) || (!ind && (x >= bt || dt && x > 0)),
                                 |x| one(g, x),
                             )
                         } else {
@@ -1245,7 +1254,7 @@ fn resolve_damage(
                             strikes(
                                 pw.saturating_mul(if damage_step.is_none() && double_strike(g, b) { 2 } else { 1 }),
                                 damage_step.is_none() && double_strike(g, b),
-                                |x| (cnt && x >= at) || (!ind && (x >= at || dt)),
+                                |x| (cnt && x >= at) || (!ind && (x >= at || dt && x > 0)),
                                 |x| one(g, x),
                             )
                         } else {

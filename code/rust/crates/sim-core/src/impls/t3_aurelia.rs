@@ -484,11 +484,11 @@ fn fighter_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Player
                     && !forced.contains(&b)
                     && !untargetable(g, b)
                     && can_block(g, b, a)
-                    && (epow(g, a) >= etgh(g, b) || g.perm(a).dt)
+                    && (epow(g, a) >= etgh(g, b) || crate::engine::combat::deathtouch_bites(g, a))
                     && !indestructible(g, b)
                     && (indestructible(g, a)
                         || (first_strike(g, a) && !first_strike(g, b))
-                        || (epow(g, b) < etgh(g, a) && !g.perm(b).dt))
+                        || (epow(g, b) < etgh(g, a) && !crate::engine::combat::deathtouch_bites(g, b)))
             })
             .collect();
         let Some(b) = max_by(&cands, |b| pval(g, b)) else { continue };

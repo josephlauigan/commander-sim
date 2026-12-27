@@ -1826,7 +1826,10 @@ fn mirror_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerI
         .into_iter()
         .filter(|&t| {
             mirror_body(g, t).is_some_and(|(pow, tgh, fly)| {
-                tgh > epow(g, a) && !g.perm(a).dt && (pow >= 1 || tgh >= 5) && (fly || !g.perm(a).fly)
+                tgh > epow(g, a)
+                    && !crate::engine::combat::deathtouch_bites(g, a)
+                    && (pow >= 1 || tgh >= 5)
+                    && (fly || !g.perm(a).fly)
             })
         })
         .collect();
@@ -1864,10 +1867,12 @@ fn page_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId,
     let decisive = |mine: PermId, other: PermId| {
         let (mp, mt) = (epow(g, mine), etgh(g, mine));
         let (op, ot) = (epow(g, other), etgh(g, other));
-        let dies = (op >= mt || g.perm(other).dt) && !(first(mine) && !first(other) && mp >= ot);
-        let dies_after = (op >= mt + 1 || g.perm(other).dt) && !(first(mine) && !first(other) && mp + 1 >= ot);
-        let kills = mp >= ot || g.perm(mine).dt;
-        let kills_after = mp + 1 >= ot || g.perm(mine).dt;
+        // (deathtouch takes some damage: a powerless creature pumped to 1 power has it)
+        let (dto, dtm) = (g.perm(other).dt && op > 0, g.perm(mine).dt);
+        let dies = (op >= mt || dto) && !(first(mine) && !first(other) && mp >= ot);
+        let dies_after = (op >= mt + 1 || dto) && !(first(mine) && !first(other) && mp + 1 >= ot);
+        let kills = mp >= ot || dtm && mp > 0;
+        let kills_after = mp + 1 >= ot || dtm && mp + 1 > 0;
         (dies && !dies_after) || (!kills && kills_after && !dies_after)
     };
     let mut pick = fights.iter().copied().find(|&(mine, other)| decisive(mine, other)).map(|f| f.0);

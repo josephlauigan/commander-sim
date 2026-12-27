@@ -1780,8 +1780,8 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
             .iter()
             .filter(|&&b| {
                 can_block(g, b, a)
-                    && (epow(g, b) >= etgh(g, a) || g.perm(b).dt)
-                    && !(epow(g, a) >= etgh(g, b) || g.perm(a).dt)
+                    && (epow(g, b) >= etgh(g, a) || crate::engine::combat::deathtouch_bites(g, b))
+                    && !(epow(g, a) >= etgh(g, b) || crate::engine::combat::deathtouch_bites(g, a))
             })
             .count();
         // (wither and infect put -1/-1 counters, which kill an indestructible attacker: a blocker that can block it with
@@ -1802,7 +1802,9 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
     // --- casual speed: the good blockers only (one that kills a risky attacker and survives it), not every creature
     // that can block one: each blocks a single attacker, so the rest of the risky ones get through
     let good_vs = |b: PermId, a: PermId| {
-        can_block(g, b, a) && (epow(g, b) >= etgh(g, a) || g.perm(b).dt) && !(epow(g, a) >= etgh(g, b) || g.perm(a).dt)
+        can_block(g, b, a)
+            && (epow(g, b) >= etgh(g, a) || crate::engine::combat::deathtouch_bites(g, b))
+            && !(epow(g, a) >= etgh(g, b) || crate::engine::combat::deathtouch_bites(g, a))
     };
     let n_good_blockers = blockers.iter().filter(|&&b| risky.iter().any(|&a| good_vs(b, a))).count();
     if risky.len() > n_good_blockers + 1 {
