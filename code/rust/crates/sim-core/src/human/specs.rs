@@ -575,13 +575,16 @@ pub struct Price<'a> {
     pub x_locked: bool,
     /// the cap a graveyard permission puts on X
     pub x_cap: u32,
+    /// the life the cast's other costs take (Toxic Deluge's X, a graveyard permission's life)
+    pub life: i32,
 }
 
 impl Price<'_> {
-    /// can the pool pay the whole price with `more` and `syms` added to what has been chosen
+    /// can the whole price, with `more` and `syms` added to what has been chosen, be paid: from the pool, and with life
+    /// where a symbol takes it (`legal::payment_ways`)
     pub fn payable(&self, g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> bool {
         let (gn, pips) = (self.at)(g, self.add.0 + more, &format!("{}{syms}", self.add.1));
-        mana::card_cost_problem(g, p, c, gn, &pips).is_none()
+        !crate::human::legal::payment_ways(g, p, c, gn, &pips, self.life).is_empty()
     }
 
     /// the largest n, at most `cap`, for which `per` * n more generic mana is still payable (0 when nothing is)

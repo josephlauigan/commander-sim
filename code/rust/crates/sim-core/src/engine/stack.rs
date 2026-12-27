@@ -2295,7 +2295,7 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
         return Ok(());
     }
     let only = veiled.then_some("Mindbreak Trap");
-    let pk = pick_counter_only(g, q, c, only);
+    let pk = item(g, top_id).and_then(|it| pick_counter_at(g, q, it, only));
     if only.is_some() && pk.is_none() {
         return Ok(());
     }
@@ -2366,7 +2366,8 @@ pub fn ai_counter_threshold(g: &Game, q: PlayerId) -> f64 {
 /// graveyard into a castable card ({3} and the tap, at instant speed) is activated first, when the mana pays for both and the
 /// counterspell would then be cast
 fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>, top_id: u32) -> Res {
-    if let Some(ctr) = pick_counter_only(g, q, c, only) {
+    let pick = |g: &Game, only: Option<&str>| item(g, top_id).and_then(|it| pick_counter_at(g, q, it, only));
+    if let Some(ctr) = pick(g, only) {
         cast_counter_spell(g, q, ctr, top_id)?;
         return Ok(());
     }
@@ -2380,7 +2381,7 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
         can_pay(g, q, cg + 3, &cp, false)
             || (counter_alt_label(g, q, ctr, Some(c)).is_some() && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
     });
-    if pays && gycast::with_now(g, q, ctr, None, |g| pick_counter_only(g, q, c, Some(&name))) == Some(ctr) {
+    if pays && gycast::with_now(g, q, ctr, None, |g| pick(g, Some(&name))) == Some(ctr) {
         // the Strip's {3} must leave the sources the counterspell's own mana needs (the planner pays a generic cost from the most
         // plentiful colour, which can be the blue sources of a mixed base): they are held back while it is paid
         let held = counter_lands(g, q, ctr, c);
@@ -2399,10 +2400,7 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
                 g.perm_mut(l).tapped = false;
             }
         }
-        if activated?
-            && item(g, top_id).is_some()
-            && let Some(ctr) = pick_counter_only(g, q, c, None)
-        {
+        if activated? && let Some(ctr) = pick(g, None) {
             cast_counter_spell(g, q, ctr, top_id)?;
         }
     }
@@ -2489,10 +2487,15 @@ pub fn counter_aim_ok(g: &Game, q: PlayerId, ctr: CardId, it: &StackItem) -> boo
     }
 }
 
-/// `counter_aim_ok` for the spell with card c on the stack (the topmost); true when no such spell is there
+/// the topmost spell on the stack with card c. Two items may share a card (a copy, two players' decks): code that has
+/// chosen a spell asks about that item (`pick_counter_at`, `legal::check_counter_at`), not about its card
+pub fn topmost(g: &Game, c: CardId) -> Option<&StackItem> {
+    g.stack.iter().rev().find(|x| x.kind == StackKind::Spell && x.card == Some(c))
+}
+
+/// `counter_aim_ok` for the topmost spell with card c; true when no such spell is there
 pub fn counter_aim_card(g: &Game, q: PlayerId, ctr: CardId, c: CardId) -> bool {
-    let it = g.stack.iter().rev().find(|x| x.kind == StackKind::Spell && x.card == Some(c));
-    it.is_none_or(|it| counter_aim_ok(g, q, ctr, it))
+    topmost(g, c).is_none_or(|it| counter_aim_ok(g, q, ctr, it))
 }
 
 fn counter_tag_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
@@ -2590,6 +2593,16 @@ pub fn pick_counter(g: &Game, q: PlayerId, c: CardId) -> Option<CardId> {
 
 /// `pick_counter`, limited to the counterspell of that name (Mindbreak Trap, the one answer to a Veiled spell)
 pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -> Option<CardId> {
+    pick_for(g, q, c, topmost(g, c), only)
+}
+
+/// `pick_counter_only` for the spell that is stack item `it`
+pub fn pick_counter_at(g: &Game, q: PlayerId, it: &StackItem, only: Option<&str>) -> Option<CardId> {
+    pick_for(g, q, it.card?, Some(it), only)
+}
+
+/// the counterspell q would cast at a spell with card c; `it`: the spell on the stack it would be aimed at
+fn pick_for(g: &Game, q: PlayerId, c: CardId, it: Option<&StackItem>, only: Option<&str>) -> Option<CardId> {
     let mut best: Option<CardId> = None;
     let top = counter_on_top(g, q);
     let mut loose = false; // best is a pitch (Force of Will) or alternative-cost pick: any counter paid in mana beats it
@@ -2626,7 +2639,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
             }
             continue;
         }
-        if !t.has(Tag::Ctr) || !counter_ok(g, ctr, c) || !counter_aim_card(g, q, ctr, c) {
+        if !t.has(Tag::Ctr) || !counter_ok(g, ctr, c) || it.is_some_and(|it| !counter_aim_ok(g, q, ctr, it)) {
             continue;
         }
         if g.cast_checks() && !castable(g, q, ctr, zone) {
@@ -2888,7 +2901,7 @@ pub fn cast_counter_spell(g: &mut Game, q: PlayerId, ctr: CardId, target: u32) -
 
 /// `cast_counter_spell` with a person's further targets: the other spells they chose for Mindbreak Trap ("exile any
 /// number of target spells"), beside `target`. The AI has none: its Trap exiles every spell that is not its own.
-pub fn cast_counter_spell_with(g: &mut Game, q: PlayerId, ctr: CardId, target: u32, also: &[CardId]) -> Res<bool> {
+pub fn cast_counter_spell_with(g: &mut Game, q: PlayerId, ctr: CardId, target: u32, also: &[u32]) -> Res<bool> {
     if !g.player(q).hand.contains(&ctr) && counter_on_top(g, q) == Some(ctr) {
         // cast from the top of the library (Mystic Forge): it is a hand card while it is cast, and goes back on top if it
         // is not cast after all
@@ -2921,7 +2934,7 @@ pub fn cast_counter_spell_from_gy(
     q: PlayerId,
     ctr: CardId,
     target: u32,
-    also: &[CardId],
+    also: &[u32],
     gp: gycast::Gyp,
 ) -> Res<bool> {
     cast_counter_spell_core(g, q, ctr, target, also, Some(gp))
@@ -2937,7 +2950,7 @@ fn cast_counter_spell_core(
     q: PlayerId,
     ctr: CardId,
     target: u32,
-    also: &[CardId],
+    also: &[u32],
     gp: Option<gycast::Gyp>,
 ) -> Res<bool> {
     // (a refusal before the payment leaves no trigger waiting: `paying` may have held one for a person's payment)
@@ -2955,7 +2968,7 @@ fn cast_counter_spell_core(
         return Ok(false);
     }
     let spree = crate::impls::bulk_blue::spree_extra(g, q, ctr)?; // Phantom Interference: the Spirit mode too
-    let mut ctx = Ctx { counter: Some(target), cards: also.to_vec(), ..Ctx::default() };
+    let mut ctx = Ctx { counter: Some(target), spells: also.to_vec(), ..Ctx::default() };
     let zone = match &gp {
         None => "hand",
         Some(gp) => {
@@ -3003,7 +3016,7 @@ fn cast_counter_spell_core(
         let target = out.ctx.counter.unwrap_or(target);
         // a person's Mindbreak Trap exiles the spells they chose; the AI's exiles every other spell that is not its own
         let chosen =
-            (crate::human::is_human(g, q) && &*g.db.get(ctr).name == "Mindbreak Trap").then_some(&out.ctx.cards[..]);
+            (crate::human::is_human(g, q) && &*g.db.get(ctr).name == "Mindbreak Trap").then_some(&out.ctx.spells[..]);
         resolve_counter_x(g, q, ctr, target, chosen)?;
         if gp.is_some() {
             g.player_mut(q).exile.push(ctr); // exiled instead of the graveyard (an instant or sorcery, never a creature)
@@ -3042,7 +3055,7 @@ pub fn resolve_counter(g: &mut Game, q: PlayerId, ctr: CardId, target: u32) -> R
 }
 
 /// `resolve_counter` for a counterspell with a person's chosen further targets (Mindbreak Trap; None: the AI's rule)
-fn resolve_counter_x(g: &mut Game, q: PlayerId, ctr: CardId, target: u32, chosen: Option<&[CardId]>) -> Res {
+fn resolve_counter_x(g: &mut Game, q: PlayerId, ctr: CardId, target: u32, chosen: Option<&[u32]>) -> Res {
     if chosen.is_none() {
         return resolve_counter(g, q, ctr, target);
     }
@@ -3056,7 +3069,7 @@ fn resolve_counter_with(
     ctr: CardId,
     target: u32,
     soft_n: Option<i32>,
-    chosen: Option<&[CardId]>,
+    chosen: Option<&[u32]>,
 ) -> Res {
     let t = match item(g, target).cloned() {
         Some(t) if !t.countered => t,

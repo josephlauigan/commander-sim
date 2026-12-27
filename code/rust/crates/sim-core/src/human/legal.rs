@@ -189,6 +189,41 @@ pub fn base_cost_with(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -
     (gn, pips)
 }
 
+/// the symbols of the price `pips` of c that p may pay with 2 life each: its printed Phyrexian ones, and with K'rrik out
+/// every {B} in the price, an additional cost's too
+pub fn life_symbols(g: &Game, p: PlayerId, c: CardId, pips: &str) -> String {
+    let d = g.db.get(c);
+    let krrik = !d.land && crate::impls::krrik::out(g, p);
+    let mut left = pips.to_string();
+    let mut out = String::new();
+    for col in d.phyrexian.chars().filter(|&col| !(krrik && col == 'B')) {
+        if let Some(i) = left.find(col) {
+            left.remove(i);
+            out.push(col);
+        }
+    }
+    if krrik {
+        out.extend(left.chars().filter(|&col| col == 'B'));
+    }
+    out
+}
+
+/// every way to pay this price of c now, [(life paid for its symbols, pips left for mana)]: the mana from the pool, 2 life
+/// for each symbol that takes it (`life_symbols`), and `besides` more life for the cast's other costs (Toxic Deluge's X, a
+/// graveyard permission's life). Nothing is paid. X and kickers are offered against these, and the payment is one of them
+pub fn payment_ways(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str, besides: i32) -> Vec<(i32, String)> {
+    let phy = life_symbols(g, p, c, pips);
+    let mut ways = if !phy.is_empty() {
+        mana::phyrexian_ways_cost(g, p, gn, pips, &phy, Some(c))
+    } else if mana::card_cost_problem(g, p, c, gn, pips).is_none() {
+        vec![(0, pips.to_string())]
+    } else {
+        vec![]
+    };
+    ways.retain(|w| crate::engine::mana::can_pay_life(g, p, w.0.saturating_add(besides)));
+    ways
+}
+
 /// The ways to pay c's Phyrexian symbols you can afford now: [(life paid, pips left to pay with mana)], each symbol
 /// paid with its colour or with 2 life (and you need that much life to pay it).
 pub fn phyrexian_ways(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Vec<(i32, String)> {
@@ -576,12 +611,23 @@ pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
 
 /// can p counter `spell` (on the stack) with ctr from hand now?
 pub fn check_counter(g: &Game, p: PlayerId, ctr: CardId, spell: CardId) -> Option<String> {
-    check_counter_by(g, p, ctr, spell, false)
+    check_counter_by(g, p, ctr, (spell, engine::stack::topmost(g, spell)), false)
+}
+
+/// `check_counter` for the spell that is stack item `it`
+pub fn check_counter_at(g: &Game, p: PlayerId, ctr: CardId, it: &crate::state::StackItem) -> Option<String> {
+    check_counter_by(g, p, ctr, (it.card?, Some(it)), false)
 }
 
 /// `check_counter`; `tapping`: the mana is still to be made (Emet-Selch's trigger taps the person's sources as it resolves), so
 /// the price must be payable by tapping, not only from the pool
-fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: bool) -> Option<String> {
+fn check_counter_by(
+    g: &Game,
+    p: PlayerId,
+    ctr: CardId,
+    (spell, it): (CardId, Option<&crate::state::StackItem>),
+    tapping: bool,
+) -> Option<String> {
     let top = engine::stack::counter_on_top(g, p) == Some(ctr); // (Mystic Forge: cast from the top of the library)
     // --- gycast P2c: or from the graveyard under a permission (a mana-only mark: no alternative cost)
     let gp = if g.player(p).hand.contains(&ctr) { None } else { engine::gycast::counter_permission(g, p, ctr) };
@@ -591,7 +637,7 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     if !g.db.get(ctr).tag(Tag::Ctr) {
         return Some(format!("{} isn't a counterspell.", nm(g, ctr)));
     }
-    if !engine::stack::counter_ok(g, ctr, spell) || !engine::stack::counter_aim_card(g, p, ctr, spell) {
+    if !engine::stack::counter_ok(g, ctr, spell) || it.is_some_and(|it| !engine::stack::counter_aim_ok(g, p, ctr, it)) {
         return Some(format!("{} can't counter {}.", nm(g, ctr), nm(g, spell)));
     }
     if engine::values::silenced(g, p) {
@@ -757,13 +803,14 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
                 "{name} counters a spell: its modes are not supported from the graveyard (casting it as a counter needs the hand)."
             ));
         }
-        let cands: Vec<CardId> = super::human::counter_cands(g, p, c).iter().filter_map(|it| it.card).collect();
+        let cands = super::human::counter_cands(g, p, c);
         if cands.is_empty() {
             return Some(format!("{name} counters a spell: there is no spell on the stack it can counter."));
         }
         let mut first = None;
-        for sc in cands {
-            match check_counter_by(g, p, c, sc, tapping) {
+        for it in cands {
+            let Some(sc) = it.card else { continue };
+            match check_counter_by(g, p, c, (sc, Some(it)), tapping) {
                 None => return None,
                 Some(why) => first = first.or(Some(why)),
             }

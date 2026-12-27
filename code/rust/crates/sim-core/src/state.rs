@@ -1212,6 +1212,8 @@ pub struct Ctx {
     pub face: Option<PlayerId>,
     /// a counterspell: the stack item it counters (by `StackItem::id`)
     pub counter: Option<u32>,
+    /// a person's Mindbreak Trap: the stack items it targets besides `counter`
+    pub spells: Vec<u32>,
     /// an ability or trigger: its source
     pub source: Option<PermId>,
     /// a trigger on the stack: what it does when it resolves

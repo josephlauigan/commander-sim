@@ -318,18 +318,13 @@ pub fn mindbreak_exile(g: &mut Game, q: PlayerId) -> Res<usize> {
     Ok(ids.len())
 }
 
-/// Mindbreak Trap cast by a person: the spells they chose besides its first target (`also`: their cards), whoever
+/// Mindbreak Trap cast by a person: the spells they chose besides its first target (`also`: their stack items), whoever
 /// controls them, in the order chosen. A chosen spell that has left the stack or been countered meanwhile is skipped.
 /// Returns how many it exiled.
-pub fn mindbreak_exile_chosen(g: &mut Game, q: PlayerId, also: &[CardId]) -> Res<usize> {
+pub fn mindbreak_exile_chosen(g: &mut Game, q: PlayerId, also: &[u32]) -> Res<usize> {
     let mut n = 0;
-    for &c in also {
-        let id = g
-            .stack
-            .iter()
-            .find(|x| x.card == Some(c) && !x.countered && crate::engine::stack::trap_exilable(g, x))
-            .map(|x| x.id);
-        if let Some(id) = id {
+    for &id in also {
+        if g.stack.iter().any(|x| x.id == id && !x.countered && crate::engine::stack::trap_exilable(g, x)) {
             trap_exile_item(g, q, id);
             n += 1;
         }

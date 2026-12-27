@@ -49,7 +49,8 @@ fn peak_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 fn takes(g: &Game, p: PlayerId, it: &StackItem, m: PermId) -> bool {
     let Some(c) = it.card else { return false };
     let d = g.db.get(c);
-    let more = !(it.ctx.perms.is_empty() && it.ctx.faces.is_empty() && it.ctx.cards.is_empty());
+    let more =
+        !(it.ctx.perms.is_empty() && it.ctx.faces.is_empty() && it.ctx.cards.is_empty() && it.ctx.spells.is_empty());
     if it.kind != StackKind::Spell || it.countered || !(d.instant || d.sorcery) || more {
         return false;
     }

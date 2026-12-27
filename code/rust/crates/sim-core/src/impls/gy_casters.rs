@@ -218,7 +218,7 @@ fn emet_counter(g: &mut Game, o: PlayerId, src: PermId) -> Res<bool> {
             continue;
         }
         let name = g.db.get(c).name.to_string();
-        if gycast::with_now(g, o, c, Some(src), |g| stack::pick_counter_only(g, o, spell, Some(&name))) == Some(c) {
+        if gycast::with_now(g, o, c, Some(src), |g| stack::pick_counter_at(g, o, &top, Some(&name))) == Some(c) {
             crate::glog!(g, "    {} counters {} from the graveyard (Emet-Selch)", g.player(o).name, g.db.get(spell).name);
             return gycast::with_now(g, o, c, Some(src), |g| stack::cast_counter_spell(g, o, c, top.id));
         }
