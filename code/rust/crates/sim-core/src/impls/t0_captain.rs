@@ -1051,8 +1051,7 @@ const SPEED: &str = "Speed, Young Avenger";
 /// attacker with haste
 fn speed(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let p = g.perm(src).owner;
-    if caster != p || g.db.get(c).creature || g.perm(src).phased || g.perm(src).neutered || !can_pay(g, p, 1, "", false)
-    {
+    if caster != p || g.db.get(c).creature || g.perm(src).phased || !can_pay(g, p, 1, "", false) {
         return Ok(());
     }
     let human = crate::human::is_human(g, p);

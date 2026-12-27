@@ -145,7 +145,7 @@ fn return_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     if m == src || owner(g, m) != o || !g.is_creature(m) || g.perm(m).token {
         return Ok(());
     }
-    let to_hand = named(g, src, LIESA);
+    let to_hand = g.own_cd(src).is_some_and(|c| &*g.db.get(c).name == LIESA); // (lost since or not: CR 113.7a)
     let label =
         if to_hand { "return it to its owner's hand at the next end step" } else { "return it at the next end step" };
     if trigger_window(g, o, Some(src), label, Some(3.0))? {

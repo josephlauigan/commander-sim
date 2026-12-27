@@ -975,7 +975,7 @@ fn mana_spent(g: &Game, p: PlayerId, c: CardId) -> u32 {
 /// smaller of the two), a +1/+1 counter on it
 fn increment(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let p = g.perm(src).owner;
-    if caster != p || g.perm(src).phased || g.perm(src).neutered {
+    if caster != p || g.perm(src).phased {
         return Ok(());
     }
     let low = epow(g, src).min(etgh(g, src));

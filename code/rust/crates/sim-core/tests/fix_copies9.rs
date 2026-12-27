@@ -6,6 +6,7 @@ use sim_core::cardcode::transform_away;
 use sim_core::cards::{Colors, Types};
 use sim_core::engine::remade::{self, Kind};
 use sim_core::engine::{chars, hooks, mana, removal, stack, turn, values, zones};
+use sim_core::hooks::{Call, Event};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
 use sim_core::sym::intern;
@@ -926,4 +927,78 @@ fn a_spell_that_targets_a_spell_waits_for_one() {
     let c = hand(&mut g, P0, &["Expansion // Explosion"])[0];
     pool(&mut g, P0, &[('U', 9), ('R', 9)]);
     assert_eq!(sim_core::human::legal::check_cast(&mut g, P0, c, "hand"), None);
+}
+
+// ---- N6: a resolving ability's own code reads its card after the permanent lost its abilities (CR 113.7a)
+
+/// queue what `f` triggers, take `src`'s abilities with the trigger still waiting, then let it resolve
+fn lost_while_waiting(g: &mut Game, src: PermId, f: impl FnOnce(&mut Game)) {
+    g.resolving = 1;
+    f(g);
+    oko(g, src);
+    g.resolving = 0;
+    stack::flush_if_idle(g).unwrap();
+    stack::settle_stack(g).unwrap();
+}
+
+#[test]
+fn liesa_returns_to_hand_after_it_loses_its_abilities() {
+    let mut g = game();
+    let liesa = perm(&mut g, P0, "Liesa, Forgotten Archangel");
+    let elf = perm(&mut g, P0, "Llanowar Elves");
+    stack::settle_stack(&mut g).unwrap();
+    lost_while_waiting(&mut g, liesa, |g| zones::die(g, elf, "destroy").unwrap());
+    assert_eq!(g.t12_due.iter().map(|d| d.3).collect::<Vec<_>>(), [true]);
+}
+
+#[test]
+fn an_auras_enters_ability_attaches_it_though_it_lost_its_abilities() {
+    let mut g = game();
+    let angel = perm(&mut g, P1, "Serra Angel");
+    perm(&mut g, P0, "Llanowar Elves"); // (Enchant creature you control)
+    g.resolving = 1;
+    let aura = perm(&mut g, P0, "Chains of Custody");
+    g.perm_mut(aura).neutered = true;
+    g.resolving = 0;
+    stack::flush_if_idle(&mut g).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(angel).on_bf);
+}
+
+#[test]
+fn oppositions_upkeep_tap_resolves_though_it_lost_its_abilities() {
+    let mut g = game();
+    let opposition = perm(&mut g, P0, "Opposition");
+    for _ in 0..3 {
+        perm(&mut g, P0, "Llanowar Elves");
+    }
+    let rock = perm(&mut g, P1, "Sol Ring");
+    stack::settle_stack(&mut g).unwrap();
+    g.active = Some(P1);
+    g.resolving = 1;
+    hooks::fire_trigger(&mut g, Event::Upkeep, Call::Player { p: P1 }).unwrap();
+    g.perm_mut(opposition).neutered = true;
+    g.resolving = 0;
+    stack::flush_if_idle(&mut g).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(rock).tapped);
+}
+
+#[test]
+fn a_cast_trigger_resolves_though_its_source_lost_its_abilities() {
+    for (name, spell) in [("Topiary Lecturer", "Grave Titan"), ("Speed, Young Avenger", "Sol Ring")] {
+        let mut g = game();
+        let src = perm(&mut g, P0, name);
+        perm(&mut g, P0, "Goblin Guide");
+        let land = lands(&mut g, P0, "Mountain", 1, false)[0];
+        stack::settle_stack(&mut g).unwrap();
+        let c = card(&g, spell);
+        g.cur_cast = Some((c, Ctx::default(), "hand"));
+        lost_while_waiting(&mut g, src, |g| sim_core::engine::cast::on_cast(g, P0, c).unwrap());
+        if name == "Topiary Lecturer" {
+            assert_eq!(g.perm(src).plus, 1, "{name}");
+        } else {
+            assert!(g.perm(land).tapped, "{name}");
+        }
+    }
 }

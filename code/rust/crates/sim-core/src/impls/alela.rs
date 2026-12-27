@@ -653,7 +653,7 @@ fn opposition_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p == q
         || !g.opps(q).any(|x| x == p)
         || human_of(g, q).is_some()
-        || named_as(g, q, "Opposition").first() != Some(&src)
+        || named_as(g, q, "Opposition").first().is_some_and(|&first| first != src)
     {
         return Ok(());
     }
@@ -722,7 +722,10 @@ pub fn opposition_precombat(g: &mut Game, q: PlayerId) -> Res {
 /// Opposition, your beginning of combat: creatures that can't attack tap the opponents' fliers that could block.
 /// A person taps their own (abilities.rs).
 fn opposition_mine(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if p != g.perm(src).owner || human_of(g, p).is_some() || named_as(g, p, "Opposition").first() != Some(&src) {
+    if p != g.perm(src).owner
+        || human_of(g, p).is_some()
+        || named_as(g, p, "Opposition").first().is_some_and(|&first| first != src)
+    {
         return Ok(());
     }
     let idle: Vec<PermId> = tappers(g, p)

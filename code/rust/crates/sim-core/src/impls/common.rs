@@ -362,7 +362,8 @@ fn aura_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
-    let Some(spec) = spec_of(g, src) else { return Ok(()) };
+    // (the Aura's own enters ability: it reads its card though the Aura lost its abilities since, CR 113.7a)
+    let Some(spec) = g.own_cd(src).and_then(|c| aura_spec(g, c)) else { return Ok(()) };
     let mut host = g.attach_to;
     if spec.cast_target {
         let colors = g.perm(src).cd.map_or(Colors::NONE, |c| g.db.get(c).colors);
