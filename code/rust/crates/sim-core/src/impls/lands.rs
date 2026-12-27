@@ -22,8 +22,8 @@ use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, LandOptionsFn, Opt, Registry};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{DataKey, Game, Val};
-use crate::sym::intern;
+use crate::state::{Ctx, DataKey, Game, Val};
+use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
 pub const BASICS: [&str; 6] = ["Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes"];
@@ -1394,6 +1394,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, BOSEIJU)?.hand_options = Some(boseiju);
     r.card(db, "Ash Barrens")?.hand_options = Some(barrens);
     r.card(db, JIDOOR)?.hand_options = Some(overture_options);
+    r.card(db, "Overture")?.resolve = Some(overture_resolve);
     for name in ["Brokers Hideout", "Riveteers Overlook"] {
         let c = r.card(db, name)?;
         c.land_etb = Some(hideout);
@@ -1488,7 +1489,12 @@ fn overture_ok(g: &Game, p: PlayerId, c: CardId) -> bool {
     // (a card already on its adventure waits in exile: the mark)
     pl.hand.contains(&c)
         && !pl.impulse_long.iter().any(|x| x.0 == c)
-        && crate::engine::mana::can_pay_spell(g, p, c, 4, "UU", false)
+        && g.db.id("Overture").is_some_and(|spell| {
+            crate::engine::cast::castable(g, p, spell, "hand") && {
+                let (n, pips) = crate::engine::mana::cost_of(g, p, spell);
+                crate::engine::mana::can_pay_spell(g, p, spell, n, &pips, false)
+            }
+        })
         && g.opps(p).next().is_some()
 }
 
@@ -1528,7 +1534,9 @@ fn overture_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             },
         )
     };
-    if !crate::engine::mana::pay_spell(g, p, c, 4, "UU", false)? {
+    let spell = g.db.id("Overture").unwrap();
+    let (generic, pips) = crate::engine::mana::cost_of(g, p, spell);
+    if !crate::engine::mana::pay_spell(g, p, spell, generic, &pips, false)? {
         return Ok(false);
     }
     if let Some(i) = g.player(p).hand.iter().position(|&x| x == c) {
@@ -1538,17 +1546,38 @@ fn overture_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts Overture (the adventure of Jidoor)", g.player(p).name);
-    crate::engine::cast::on_cast(g, p, c)?;
-    if !crate::engine::stack::counter_window(g, p, c, 2.0, vec![(q, 1.5)])? {
-        g.player_mut(p).gy.push(c);
+    let ctx = Ctx { face: Some(q), ..Default::default() };
+    let prev = g.cur_cast.replace((spell, ctx.clone(), "hand"));
+    let cast = crate::engine::cast::on_cast(g, p, spell);
+    g.cur_cast = prev;
+    cast?;
+    let (ok, by) = crate::engine::stack::counter_window_by(g, p, spell, 2.0, vec![(q, 1.5)])?;
+    if !ok {
+        // Counter destinations are determined by the sorcery face, then applied to its physical card.
+        crate::engine::cast::countered_to_zone(g, p, spell, "hand", &ctx, by)?;
+        let pl = g.player_mut(p);
+        if pl.exile.take(spell) {
+            pl.exile.push(c);
+        }
+        for zone in [&mut pl.gy, &mut pl.hand, &mut pl.library] {
+            if let Some(at) = zone.iter().position(|&x| x == spell) {
+                zone[at] = c;
+            }
+        }
         return Ok(true);
     }
-    if g.player(q).alive {
-        let n = g.player(q).library.len() / 2;
-        mill(g, q, n)?;
-    }
+    overture_resolve(g, p, spell, &ctx)?;
     let pl = g.player_mut(p);
     pl.hand.push(c);
     pl.impulse_long.push((c, u32::MAX));
     Ok(true)
+}
+
+fn overture_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let q = ctx.face.or_else(|| g.opps(p).max_by_key(|&q| g.player(q).library.len()));
+    if let Some(q) = q.filter(|&q| g.player(q).alive && q != p) {
+        let n = g.player(q).library.len() / 2;
+        mill(g, q, n)?;
+    }
+    Ok("gy")
 }

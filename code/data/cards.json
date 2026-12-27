@@ -644,8 +644,7 @@
    "tags": {
     "human": true,
     "pow": "1",
-    "tgh": "2",
-    "tut": "ench"
+    "tgh": "2"
    },
    "pow": 1,
    "tgh": 2,
@@ -50927,9 +50926,7 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Search your library for two cards. Put one into your hand and the other into your graveyard. Then shuffle."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 5,
     "land": false,
@@ -151473,7 +151470,8 @@
    "tags": {
     "leg": true,
     "pow": "7",
-    "bomb": "7"
+    "bomb": "7",
+    "annihilator": "x"
    },
    "pow": 7,
    "tgh": 7,
@@ -151497,10 +151495,7 @@
    "identity": "",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [
-    "When you cast ~, target opponent exiles the top half of their library, rounded up.",
-    "~ has annihilator X, where X is the number of +1/+1 counters on it."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 10,
     "land": false,

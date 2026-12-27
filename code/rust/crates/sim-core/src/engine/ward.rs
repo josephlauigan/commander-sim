@@ -143,9 +143,9 @@ pub fn ward_affordable(g: &Game, actor: PlayerId, m: PermId, extra_generic: u32,
 
 // ================================================================== Ward—Sacrifice N permanents
 /// The cards with "Ward—Sacrifice N permanents" (any permanents, lands and Treasure, Food, Clue and Blood tokens included),
-/// by name, with N. Ulamog, the Defiler's "Ward—Sacrifice two permanents" is one more row (its code is not built yet).
+/// by name, with N. Ulamog, the Defiler's "Ward—Sacrifice two permanents" uses the same path.
 /// Valgavoth's nonland version is `t12_kaalia_sythis::sac_ward`.
-pub const SAC_WARDS: &[(&str, usize)] = &[("Emrakul, the Exigent Doom", 3)];
+pub const SAC_WARDS: &[(&str, usize)] = &[("Emrakul, the Exigent Doom", 3), ("Ulamog, the Defiler", 2)];
 
 /// PROVISIONAL: what the AI counts as lost with a token it sacrifices (a Treasure is worth the most: it is mana)
 const WARD_TOKEN_WORTH: [(&str, f64); 4] = [("Food", 0.3), ("Blood", 0.3), ("Clue", 0.6), ("Treasure", 1.0)];

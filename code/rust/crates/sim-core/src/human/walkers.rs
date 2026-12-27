@@ -481,7 +481,7 @@ fn w6_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     })
 }
 
-fn w6_minus1(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
+fn w6_minus1(g: &mut Game, p: PlayerId, src: PermId) -> Res<Ready> {
     let tg = choices::damage_targets(g, p, Default::default());
     if tg.is_empty() {
         return Ok(Ready::Why("There is no target for the damage.".into()));
@@ -497,7 +497,7 @@ fn w6_minus1(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
         {
             return Ok(()); // gone before the ability resolved
         }
-        choices::apply_damage(g, p, t, 1, "Wrenn and Six", "burn")
+        choices::apply_damage_by(g, p, t, 1, "Wrenn and Six", "burn", choices::by(g, Some(src))).map(|_| ())
     })
 }
 

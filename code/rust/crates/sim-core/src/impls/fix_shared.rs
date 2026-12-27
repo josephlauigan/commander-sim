@@ -384,7 +384,80 @@ fn reversal(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
+// ------------------------------------------------------------------ Academy Rector and Final Parting
+fn rector_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
+    if src != m || g.perm(m).neutered || g.perm(m).token {
+        return Ok(());
+    }
+    let p = crate::engine::hooks::trigger_controller(g, src);
+    if !trigger_window(g, p, Some(src), "you may exile it and search for an enchantment", Some(5.0))? {
+        return Ok(());
+    }
+    let Some(c) = g.perm(m).phys.or(g.perm(m).cd) else { return Ok(()) };
+    let o = g.perm(m).orig;
+    if !g.player(o).gy.contains(&c)
+        || (is_human(g, p) && !choices::yes_no(g, p, "Academy Rector: exile it to search for an enchantment?")?)
+    {
+        return Ok(());
+    }
+    let at = g.player(o).gy.iter().position(|&x| x == c).unwrap();
+    g.player_mut(o).gy.remove(at);
+    g.player_mut(o).exile.push(c);
+    let pred = |g: &Game, c: CardId| g.db.get(c).types.has(Types::ENCHANTMENT);
+    let picked = if is_human(g, p) {
+        choices::search(g, p, &pred, 1, "Academy Rector: search for an enchantment", true)?.first().copied()
+    } else {
+        let candidates: Vec<_> = crate::engine::zones::searchable(g, p).into_iter().filter(|&c| pred(g, c)).collect();
+        let picked = crate::engine::zones::max_by(&candidates, |c| crate::engine::tutors::card_worth(g, p, c, false));
+        let picked = picked.filter(|&c| crate::engine::zones::take_found(g, p, c));
+        crate::engine::tutors::shuffle_library(g, p);
+        picked
+    };
+    if let Some(c) = picked {
+        crate::engine::zones::enter(g, p, c, Default::default())?;
+    }
+    Ok(())
+}
+fn final_parting(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    let found = if is_human(g, p) {
+        choices::search_cards(
+            g,
+            p,
+            &|_, _| true,
+            2,
+            "Final Parting: first card to hand, second to graveyard",
+            false,
+            false,
+        )?
+    } else {
+        let mut seen = crate::engine::zones::searchable(g, p);
+        let mut found = vec![];
+        for _ in 0..2 {
+            let Some(c) = crate::engine::zones::max_by(&seen, |c| crate::engine::tutors::card_worth(g, p, c, false))
+            else {
+                break;
+            };
+            seen.remove(seen.iter().position(|&x| x == c).unwrap());
+            if crate::engine::zones::take_found(g, p, c) {
+                found.push(c);
+            }
+        }
+        crate::engine::tutors::shuffle_library(g, p);
+        found
+    };
+    if let Some(&c) = found.first() {
+        g.player_mut(p).hand.push(c);
+    }
+    if let Some(&c) = found.get(1) {
+        let arrived = crate::engine::zones::surveil_bin(g, p, &[c]);
+        crate::engine::zones::heard_in_gy(g, p, arrived)?;
+    }
+    Ok("gy")
+}
+
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    r.card(db, "Academy Rector")?.self_dies = Some(rector_dies);
+    r.card(db, "Final Parting")?.resolve = Some(final_parting);
     r.card(db, MONDRAK)?.options = Some(mondrak_options);
     let c = r.card(db, OJER_TAQ)?;
     c.self_dies = Some(ojer_dies);

@@ -1106,18 +1106,23 @@ fn w6_land(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 }
 
 fn w6_ping_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
-    let t = best_opp_creature(g, p, |m| etgh(g, m) <= 1)?;
-    (pval(g, t) >= 1.5).then(|| pval(g, t))
+    best_opp_creature(g, p, |m| etgh(g, m) <= 1)
+        .map(|m| pval(g, m))
+        .filter(|&v| v >= 1.5)
+        .or_else(|| (!crate::engine::choice::target_opps(g, p).is_empty()).then_some(1.0))
 }
-
 fn w6_ping(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    if let Some(t) = best_opp_creature(g, p, |m| etgh(g, m) <= 1) {
-        crate::engine::life::removal_damage(g, p, Some(src), t, 1, None)?;
-    } else {
-        let opps = crate::engine::choice::target_opps(g, p);
-        if let Some(q) = crate::engine::life::lowest_face(g, &opps) {
-            lose_life(g, q, 1, Some(p), "burn", Some(true))?;
-        }
+    if crate::human::is_human(g, p) {
+        let by = crate::human::choices::by(g, Some(src));
+        return crate::human::choices::deal_damage_by(g, p, 1, "Wrenn and Six", "burn", by);
+    }
+    let target =
+        best_opp_creature(g, p, |m| etgh(g, m) <= 1).map(crate::impls::model_gaps_a4::Tgt::Perm).or_else(|| {
+            crate::engine::life::lowest_face(g, &crate::engine::choice::target_opps(g, p))
+                .map(crate::impls::model_gaps_a4::Tgt::Player)
+        });
+    if let Some(t) = target {
+        crate::impls::model_gaps_a4::ping(g, p, src, t, 1)?;
     }
     Ok(())
 }

@@ -1,6 +1,5 @@
 //! Adversarial probes for Molecule Man (Opus build spec section 4): draw replacements and denials, odd copies, phasing,
-//! timing, game state, the big free casts, counts after the cast, and the human path. The extra-turn probe is the
-//! named limit L1 (an engine-wide stamp collision, its own ticket): it is ignored and states the correct behaviour.
+//! timing, game state, the big free casts, counts after the cast, and the human path. The extra-turn probe begins both turns and checks their distinct stamps.
 
 mod play_common;
 use play_common::*;
@@ -264,19 +263,22 @@ fn duplicant_is_cast_free_only_when_the_normal_ai_would_cast_it() {
     assert_eq!(on_bf(&g, P0, "Duplicant"), offered, "the free cast follows the normal cast value");
 }
 
-// ------------------------------------------------------------------ extra turns: named limit L1
+// ------------------------------------------------------------------ consecutive extra turns
 #[test]
-#[ignore = "L1: TurnStamp is the same for a turn and the extra turn after it, so the extra turn's first draw is not seen as first (engine-wide ticket)"]
 fn extra_turn_first_draw_is_a_new_first_draw() {
     let mut g = mm_table();
+    g.round = 6;
     perm(&mut g, P0, MM);
     top(&mut g, P0, "Mana Vault");
-    zones::draw(&mut g, P0, 1, true).unwrap();
+    sim_core::engine::turn::step_start(&mut g, P0).unwrap();
     assert!(on_bf(&g, P0, "Mana Vault"));
-    // the extra turn: the same round and active player, a new turn
+    let before = g.turn_stamp();
     let c = top(&mut g, P0, "Basalt Monolith");
-    zones::draw(&mut g, P0, 1, true).unwrap();
-    assert!(on_bf(&g, P0, "Basalt Monolith"), "the extra turn's draw step is a first draw (it fails today)");
+    sim_core::engine::turn::step_start(&mut g, P0).unwrap();
+    assert_ne!(before, g.turn_stamp());
+    assert_eq!(before.round, g.turn_stamp().round);
+    assert_eq!(before.active, g.turn_stamp().active);
+    assert!(on_bf(&g, P0, "Basalt Monolith"));
     assert!(!g.player(P0).hand.contains(&c));
 }
 

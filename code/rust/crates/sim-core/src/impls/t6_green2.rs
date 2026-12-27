@@ -165,6 +165,9 @@ fn mycospawn_cast(g: &mut Game, p: PlayerId, _c: CardId) -> Res {
     if !trigger_window(g, p, None, "Sowing Mycospawn: search for a land", Some(3.0))? {
         return Ok(());
     }
+    if crate::human::is_human(g, p) {
+        return crate::engine::zones::search_land_mandatory(g, p, &|_, _| true, false);
+    }
     if let Some(c) = mycospawn_pick(g, p) {
         if !take_found(g, p, c) {
             shuffle_library(g, p);
@@ -637,7 +640,9 @@ fn ikoria_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         times = crate::engine::hooks::enters_trigger_times(g, p, Some(w), Some(w));
     }
     for _ in 0..times {
-        if let Some((c, lib)) = ikoria_pick(g, p, x) {
+        let (picked, searched_library) =
+            if crate::human::is_human(g, p) { ikoria_person(g, p, x)? } else { (ikoria_pick(g, p, x), true) };
+        if let Some((c, lib)) = picked {
             if lib {
                 let found = take_found(g, p, c);
                 shuffle_library(g, p);
@@ -655,11 +660,46 @@ fn ikoria_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
                 cname(g, c)
             );
             enter(g, p, c, Enter::default())?;
-        } else if g.player(p).library.len() > 1 {
+        } else if searched_library {
             shuffle_library(g, p); // a failed search of the library still shuffles
         }
     }
     Ok(intern(if battle { "handled" } else { "gy" }))
+}
+
+/// The person chooses which hidden zone to search, then the card; a graveyard-only search never shuffles.
+fn ikoria_person(g: &mut Game, p: PlayerId, x: i32) -> Res<(Option<(CardId, bool)>, bool)> {
+    let modes = vec!["library only".to_string(), "graveyard only".to_string(), "library and graveyard".to_string()];
+    let mode = crate::human::choices::choose_one(g, p, "search", "Invasion of Ikoria: search which zones?", &modes)?;
+    let lib = mode != 1;
+    let ok = |c: &CardId| {
+        let d = g.db.get(*c);
+        d.creature && !d.has_subtype("human") && d.cmc as i32 <= x
+    };
+    let mut candidates: Vec<_> =
+        if lib { searchable(g, p).into_iter().filter(ok).map(|c| (c, true)).collect() } else { vec![] };
+    if mode != 0 {
+        candidates.extend(g.player(p).gy.iter().copied().filter(ok).map(|c| (c, false)));
+    }
+    let labels: Vec<_> = candidates
+        .iter()
+        .map(|&(c, l)| format!("{} ({})", g.db.get(c).name, if l { "library" } else { "graveyard" }))
+        .collect();
+    let k = crate::human::choices::choose(
+        g,
+        p,
+        "search",
+        "Invasion of Ikoria: put which non-Human creature onto the battlefield?",
+        &labels,
+        Some("find nothing"),
+        None,
+    )?;
+    let pick = k.map(|k| candidates[k]);
+    // If both zones were searched but the card came from the graveyard, the library was still searched.
+    if lib && pick.is_some_and(|(_, l)| !l) {
+        shuffle_library(g, p);
+    }
+    Ok((pick, lib))
 }
 
 /// cast with enough mana for a two-drop: X = spare mana

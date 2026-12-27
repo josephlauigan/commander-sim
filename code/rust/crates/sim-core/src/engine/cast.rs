@@ -1718,6 +1718,12 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
     let old = ctx.target;
     ctx.target = None;
     ctx.face = None;
+    if &*g.db.get(c).name == "Overture" {
+        ctx.face = crate::engine::values::target_opponents(g, p, g.db.get(c).colors)
+            .into_iter()
+            .max_by_key(|&q| g.player(q).library.len());
+        return ctx;
+    }
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c) {
         // an Aura whose host is a target (Power Artifact): the copy keeps its target while it is legal, else one of p's own
         ctx.target = old

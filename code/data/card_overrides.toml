@@ -9103,7 +9103,7 @@ note = "{G/P} (the engine pays 2 life when no green mana is free); puts a gravey
 ["Sowing Mycospawn"]
 pool_remove_tags = ["lr"] # the lr tag fetched a basic as the spell resolved, on top of the cast trigger's land (impls/t6_green2.rs `self_cast`): two lands (Phase 2)
 status = "Partial"
-note = "3/3 body; the cast trigger (even if the spell is countered) fetches a land onto the battlefield (Gaea's Cradle with two creatures out, else the land adding the most new colours) and shuffles; missing: kicker {1}{C} and its exile-target-land half (written as t6_green2::mycospawn_kicked, not yet called) and devoid colourlessness"
+note = "3/3 body; the cast trigger (even if the spell is countered) fetches a land onto the battlefield (Gaea's Cradle with two creatures out, else the land adding the most new colours) and shuffles; a person chooses the land or fails to find; missing: kicker {1}{C} and its exile-target-land half (written as t6_green2::mycospawn_kicked, not yet called) and devoid colourlessness"
 
 ["Endurance"]
 status = "Full"
@@ -9124,7 +9124,7 @@ note = "enters tapped unless you control a Forest, {T}: {G}; delirium {2}{G}{G} 
 ["Invasion of Ikoria // Zilortha, Apex of Ikoria"]
 tags = "xtutor reach"
 status = "Approximate"
-note = "{X}{G}{G} (X = all spare mana). A battle (card_models3, card-models-3): the Siege enters with 6 defense counters, protected by the opponent with the fewest creatures; it then puts the best non-Human creature card with mana value X or less from the library or graveyard onto the battlefield (the deck's wish list first), shuffling if it came from the library. Attackers its controller sends at its protector that go unblocked can attack it instead (combat::walker_attacks, the battle before planeswalkers); combat damage removes defense counters; at 0 it is exiled and cast transformed for free as Zilortha, Apex of Ikoria (an 8/8 reach creature; non-Humans you control assign combat damage as though unblocked, unless the blocker would die and is worth 4+). Approximations: the battle is attacked only in a combat where its protector is among the defending players; blocks are chosen before attackers move to it (as for planeswalkers); Zilortha's unblocked damage still lets Sword of Kaldra, wither and infect touch the blocker"
+note = "{X}{G}{G} (X = all spare mana). A battle (card_models3, card-models-3): the Siege enters with 6 defense counters, protected by the opponent with the fewest creatures; it then puts the best non-Human creature card with mana value X or less from the library or graveyard onto the battlefield (the deck's wish list first), shuffling if the library was searched (a person chooses library, graveyard or both, then the creature). Attackers its controller sends at its protector that go unblocked can attack it instead (combat::walker_attacks, the battle before planeswalkers); combat damage removes defense counters; at 0 it is exiled and cast transformed for free as Zilortha, Apex of Ikoria (an 8/8 reach creature; non-Humans you control assign combat damage as though unblocked, unless the blocker would die and is worth 4+). Approximations: the battle is attacked only in a combat where its protector is among the defending players; blocks are chosen before attackers move to it (as for planeswalkers); Zilortha's unblocked damage still lets Sword of Kaldra, wither and infect touch the blocker"
 
 ["Magda, Brazen Outlaw"]
 dsl = []
@@ -11113,9 +11113,20 @@ status = "Full"
 note = "2/3 deathtouch. Boast {1}{B}, after it attacked, once each turn: target player searches their library and puts a card on top (impls/tymna_cards.rs). The AI aims it at itself after combat"
 
 ["Jidoor, Aristocratic Capital // Overture"]
-status = "Approximate"
-note = "enters tapped, {T}: {U}; Overture {4}{U}{U}: an opponent mills half their library (rounded down) and the card may be played later as the land (impls/lands.rs). Missing: cast triggers do not see Overture as a sorcery spell"
+status = "Full"
+note = "enters tapped, {T}: {U}; Overture {4}{U}{U}: an opponent mills half their library (rounded down) and the card may be played later as the land (impls/lands.rs). The spell face is a sorcery for casting restrictions, mana costs, counterspells, copies and cast triggers"
 
 ["Ulamog, the Defiler"]
-status = "Partial"
-note = "7/7 body and its cast trigger (an opponent exiles the top half of their library, rounded up; impls/eldrazi_cast.rs); missing: ward (sacrifice two permanents), entering with +1/+1 counters equal to the greatest mana value in exile, and annihilator X"
+add_tags = ["annihilator=x"]
+status = "Full"
+note = "7/7 body and its cast trigger (an opponent exiles the top half of their library, rounded up; impls/eldrazi_cast.rs); ward sacrifices two permanents through the shared ward path; enters with counters equal to the greatest mana value in exile through the counter replacement path; annihilator X reads its current +1/+1 counters"
+
+# --- fix-shared-2026-12-22 round 8
+["Academy Rector"]
+pool_remove_tags = ["tut"] # dies trigger only, never a tutor on entry
+status = "Full"
+note = "When it dies, its controller may exile the card from its owner's graveyard, then search for an enchantment, put it onto the battlefield and shuffle; a person chooses whether to exile, then the enchantment or failure to find (impls/fix_shared.rs). No search if the card has left the graveyard"
+
+["Final Parting"]
+status = "Full"
+note = "Mandatory unqualified search for two cards (or as many as possible): the first goes to hand, the other to the graveyard, then one shuffle. A person chooses both, with no failure-to-find option (impls/fix_shared.rs)"

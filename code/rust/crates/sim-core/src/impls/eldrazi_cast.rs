@@ -583,6 +583,26 @@ fn defiler_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     Ok(())
 }
 
+/// Ulamog's as-enters counter replacement, before enter_counters applies counter replacements (CR 614.12).
+pub(crate) fn defiler_counters(g: &Game, c: CardId) -> i32 {
+    if &*g.db.get(c).name != DEFILER {
+        return 0;
+    }
+    g.players
+        .iter()
+        .flat_map(|p| {
+            p.exile
+                .iter()
+                .copied()
+                .chain(p.impulse.iter().copied())
+                .chain(p.impulse_long.iter().map(|x| x.0))
+                .chain(p.agent_ids.iter().copied())
+        })
+        .map(|c| g.db.get(c).cmc as i32)
+        .max()
+        .unwrap_or(0)
+}
+
 // ------------------------------------------------------------------ registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     {
