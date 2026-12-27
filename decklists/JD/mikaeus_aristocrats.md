@@ -89,6 +89,18 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
   - **Gains life:** the death payoffs, Sorin, Sheoldred, Vito, Exquisite Blood, Crypt Ghast's extort.
   - Count next turn's payments before you spend the life.
 
+### Which loop to go for
+
+Most likely to resolve first. A free outlet here is Viscera Seer, Carrion Feeder, Yawgmoth or either Altar; a payoff is a card that drains when a creature dies. The loop numbers are the ones in "Bracket and Rule 0".
+
+1. **Mikaeus, Putrid Goblin, a free outlet and a payoff** (Loop 7): cheap pieces, at instant speed.
+2. **Mikaeus, Plague Belcher, a free outlet and a payoff** (Loop 8): the same, for one mana more.
+3. **Gravecrawler, Phyrexian Altar, another Zombie and a payoff:** no Mikaeus needed, but Gravecrawler is recast at sorcery speed and graveyard hate stops it.
+4. **Exquisite Blood or Bloodthirsty Conqueror with Vito, Sanguine Bond or Enduring Tenacity** (Loop 4): graveyard hate does not stop it, but it is expensive and needs a life gain or loss to start.
+5. **Yawgmoth, Mikaeus and two non-Human bodies** (Loop 1): it costs life, and the library can run out first.
+6. **Priest of Gix and Ashnod's Altar with Nim Deathmantle or Corpse Dance, and a payoff** (Loops 3 and 6): several pieces and a lot of mana to start.
+7. **Bontu, Gravecrawler, Phyrexian Altar, Pitiless Plunderer and another Zombie** (Loop 5): the most pieces.
+
 ### Mulligans
 
 - ✅ **Keep:** two or three lands with a one- or two-drop body or outlet, or a rock and a tutor.
