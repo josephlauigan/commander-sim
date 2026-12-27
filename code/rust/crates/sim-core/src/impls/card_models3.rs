@@ -56,6 +56,10 @@ pub fn cipher_encode(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> &'stati
 /// without paying its mana cost." Called by `cardcode::combat_damage_cards` for each creature that connects. An
 /// encoded card must still be in exile (its owner's); the AI always casts the copy.
 pub fn cipher_hit(g: &mut Game, p: PlayerId, a: PermId) -> Res {
+    // the copy is cast as the trigger resolves: not past an opponent's Teferi, Time Raveler
+    if !crate::impls::line_check::instant_speed_ok(g, p) {
+        return Ok(());
+    }
     let Some(Val::List(list)) = g.perm(a).data.get(DataKey::Cipher) else { return Ok(()) };
     let cards: Vec<CardId> = list
         .iter()

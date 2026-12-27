@@ -899,3 +899,27 @@ fn a_person_pays_eliminate_march_and_deprive() {
     assert_eq!(g.player(P).lands, vec![ids[0]]);
     assert_eq!(g.player(P).hand.len(), 2);
 }
+
+/// an opponent's Teferi, Time Raveler: nothing is cast as an ability or a trigger resolves, and nothing outside its
+/// controller's own main phase
+#[test]
+fn teferi_stops_every_cast_that_is_not_at_sorcery_timing() {
+    use sim_core::engine::cast;
+    use sim_core::state::Step;
+    for teferi in [false, true] {
+        let mut g = game_of(&["arzakon", "krenko-mono-red-goblins"], 1);
+        if teferi {
+            perm(&mut g, PlayerId(1), "Teferi, Time Raveler");
+        }
+        let c = hand(&mut g, P, &["Swords to Plowshares"])[0];
+        for (step, main) in [(Step::Start, false), (Step::Main1, true), (Step::Combat, false), (Step::End, false)] {
+            g.step = step;
+            assert_eq!(cast::cast_allowed(&g, P, c, "hand"), main || !teferi, "{step:?}, Teferi {teferi}");
+        }
+        // Garth One-Eye's copy is cast as his ability resolves
+        g.step = Step::Main1;
+        lands(&mut g, P, "Forest", 3, false);
+        let lotus = card(&g, "Black Lotus");
+        assert_eq!(sim_core::impls::garth::cast_copy(&mut g, P, lotus, None, 0).unwrap(), !teferi);
+    }
+}

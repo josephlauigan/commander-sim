@@ -1241,7 +1241,9 @@ fn ttr_lock(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> boo
         Some(q) => q == caster,
         None => !g.stack.is_empty(),
     };
-    caster == g.perm(src).owner || g.active == Some(caster) && !off_timing
+    // "only any time they could cast a sorcery": their own main phase, with nothing on the stack
+    let main = matches!(g.step, crate::state::Step::Main1 | crate::state::Step::Main2);
+    caster == g.perm(src).owner || g.active == Some(caster) && main && !off_timing
 }
 
 fn garruk_untap(g: &mut Game, p: PlayerId, _src: PermId) -> Res {

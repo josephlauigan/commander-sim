@@ -1096,6 +1096,10 @@ fn miracle_window_inner(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if g.over || g.trig_probe || !g.player(p).alive || !g.player(p).hand.contains(&c) || !miracle_free(g, p, c) {
         return Ok(());
     }
+    // the trigger is resolving: no time a sorcery could be cast (an opponent's Teferi, Time Raveler)
+    if !crate::impls::line_check::instant_speed_ok(g, p) {
+        return Ok(());
+    }
     let name = g.db.get(c).name.to_string();
     if crate::human::is_human(g, p) {
         if !castable(g, p, c, "hand") {
@@ -1916,6 +1920,10 @@ fn conduit(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
     if g.perm(src).owner != p || post != Some(false) || g.perm(src).tapped || casts_this_turn(g, p) != 0 {
         return Ok(vec![]);
     }
+    // the card is cast as the ability resolves: not past an opponent's Teferi, Time Raveler
+    if !crate::impls::line_check::instant_speed_ok(g, p) {
+        return Ok(vec![]);
+    }
     // {T}: the Conduit is no mana for the card
     let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() };
     let cs: Vec<CardId> = crate::engine::reserve::holding(g, p, taps, |g| {
@@ -1934,6 +1942,9 @@ fn conduit(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
 fn conduit_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if g.perm(src).tapped || !g.player(p).gy.contains(&c) || !can_pay_cost(g, p, c) {
+        return Ok(false);
+    }
+    if !crate::impls::line_check::instant_speed_ok(g, p) {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

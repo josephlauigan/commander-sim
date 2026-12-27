@@ -866,8 +866,10 @@ fn chandra_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     g.player_mut(p).exile.push(c);
     let d = g.db.get(c);
     let (gen_, pips) = (d.generic, d.pips.to_string());
+    // (cast as the ability resolves: not past an opponent's Teferi, Time Raveler; then the damage)
     if !d.land
         && !d.tag(Tag::Ctr)
+        && crate::impls::line_check::instant_speed_ok(g, p)
         && castable(g, p, c, "exile")
         && crate::engine::mana::can_pay_cast(g, p, c, gen_, &pips)
     {

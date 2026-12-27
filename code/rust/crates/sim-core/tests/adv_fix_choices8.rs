@@ -673,7 +673,6 @@ fn madness(teferi: bool, person: bool) -> (bool, usize) {
 }
 
 #[test]
-#[ignore = "advc8: madness is cast past Teferi, Time Raveler, open"]
 fn madness_is_not_cast_past_teferi() {
     for person in [false, true] {
         assert!(madness(false, person).0, "person {person}: without Teferi");
@@ -702,7 +701,6 @@ fn miracle(teferi: bool, person: bool) -> bool {
 }
 
 #[test]
-#[ignore = "advc8: a miracle is cast past Teferi, Time Raveler, open"]
 fn a_miracle_is_not_cast_past_teferi() {
     for person in [false, true] {
         assert!(miracle(false, person), "person {person}: without Teferi");

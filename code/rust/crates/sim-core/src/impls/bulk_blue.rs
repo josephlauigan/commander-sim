@@ -434,6 +434,9 @@ fn echo_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// the paradigm: cast a copy of the exiled spell for free (it stays in exile and comes back next turn)
 fn echo_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     g.player_mut(p).rebound.push(c);
+    if !crate::impls::line_check::instant_speed_ok(g, p) {
+        return Ok(()); // the copy is cast as the trigger resolves (Teferi, Time Raveler)
+    }
     let Some((t, v)) = best_copy(g, p, true) else { return Ok(()) };
     if v < 2.0 {
         return Ok(()); // "you may": nothing worth copying

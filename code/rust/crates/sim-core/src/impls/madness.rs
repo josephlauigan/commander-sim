@@ -134,7 +134,9 @@ pub fn resolve(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if !waiting(g) {
         return Ok(());
     }
-    let Some(cost) = priced(g, p, c) else { return decline(g, p, c) };
+    // the cast is made while the trigger resolves: not past an opponent's Teferi, Time Raveler
+    let now = crate::impls::line_check::instant_speed_ok(g, p);
+    let Some(cost) = priced(g, p, c).filter(|_| now) else { return decline(g, p, c) };
     let cast = if crate::human::is_human(g, p) {
         crate::human::gix::madness_cast(g, p, c, &cost)?
     } else if let Some(target) = ai_wants(g, p, c)

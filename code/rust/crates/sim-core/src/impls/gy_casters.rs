@@ -107,6 +107,9 @@ fn emet_resolve(g: &mut Game, src: Src, o: PlayerId) -> Res {
     {
         return Ok(());
     }
+    if !crate::impls::line_check::instant_speed_ok(g, o) {
+        return Ok(()); // cast while the trigger resolves: not past an opponent's Teferi, Time Raveler
+    }
     if crate::human::is_human(g, o) {
         return emet_person(g, src, o, cands(g));
     }

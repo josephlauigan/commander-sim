@@ -1267,6 +1267,10 @@ fn mirror_imprint(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// ais.mirror_upkeep: at the beginning of your upkeep, you may copy a card exiled with Panoptic Mirror and cast the
 /// copy free
 pub fn mirror_upkeep(g: &mut Game, p: PlayerId) -> Res {
+    // the copy is cast as the trigger resolves: not past an opponent's Teferi, Time Raveler
+    if !crate::impls::line_check::instant_speed_ok(g, p) {
+        return Ok(());
+    }
     for m in find(g, p, Tag::Panoptic) {
         let cs: Vec<CardId> =
             g.imprint.iter().filter(|x| x.0 == m && g.player(p).exile.contains(&x.1)).map(|x| x.1).collect();
@@ -5059,7 +5063,7 @@ pub fn triad_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
             g.player_mut(d).exile.remove(i);
             crate::engine::turn::play_land_card(g, p, c, "plays")?; // Triple Triad: a land drop
         } else if !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-            && crate::engine::cast::pay_free(g, p, c, "exile")?.ok()
+            && crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok()
         {
             // cast from d's exile: not cast, it stays there; a spell goes back to d's graveyard
             g.last_x = 0; // X is 0

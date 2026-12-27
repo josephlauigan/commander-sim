@@ -137,7 +137,8 @@ pub fn cast_copy_at(
     face: Option<PlayerId>,
     x: u32,
 ) -> Res<bool> {
-    if g.over || !g.player(p).alive || !castable(g, p, c, "copy") {
+    // (the copy is cast as the ability resolves: not past an opponent's Teferi, Time Raveler)
+    if g.over || !g.player(p).alive || !crate::impls::line_check::instant_speed_ok(g, p) || !castable(g, p, c, "copy") {
         return Ok(false);
     }
     if target.is_some_and(|t| !g.perm(t).on_bf) {
@@ -190,7 +191,7 @@ fn lotus_enables(g: &Game, p: PlayerId) -> bool {
 /// The AI's use of Garth. `post` None is the end-of-turn window (instants only); a main phase also gets the sorcery-
 /// speed names. Only a copy that can be cast now and is worth casting is offered, so Garth is never tapped for nothing.
 fn options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if !can_tap(g, src) || crate::human::is_human(g, p) {
+    if !can_tap(g, src) || crate::human::is_human(g, p) || !crate::impls::line_check::instant_speed_ok(g, p) {
         return Ok(vec![]);
     }
     let sorcery_ok = post.is_some() && g.stack.is_empty();

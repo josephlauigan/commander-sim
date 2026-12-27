@@ -1257,7 +1257,9 @@ fn beseech(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         let Some(&x) = found.first() else { return Ok("gy") };
         g.player_mut(p).stat("tutored", 1);
         let d = g.db.get(x);
-        if bargained && d.cmc <= 4 && !d.land && castable(g, p, x, "ex") {
+        // (cast while Beseech resolves: not past an opponent's Teferi, Time Raveler)
+        let now = crate::impls::line_check::instant_speed_ok(g, p);
+        if bargained && d.cmc <= 4 && !d.land && now && castable(g, p, x, "ex") {
             let prompt = format!("Beseech the Mirror: cast {} without paying its mana cost?", d.name);
             if crate::human::choices::yes_no(g, p, &prompt)? {
                 g.player_mut(p).exile.push(x);
