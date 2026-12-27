@@ -367,6 +367,21 @@ impl ManaPool {
             }
         }
         let mut need = generic;
+        // (mana past what the automatic payment meant to leave goes before restricted mana, which may be what it meant
+        // to leave: a Signet untapped turns the Mightstone's {C} into any mana the {U} beside it would be)
+        let mut past = 0;
+        if self.keep != [0; 7] {
+            let mut m = self.m;
+            for c in rest.chars() {
+                match idx(c) {
+                    Some(i) if m[i] > 0 => m[i] -= 1,
+                    _ if c != 'C' && m[6] > 0 => m[6] -= 1,
+                    _ => {}
+                }
+            }
+            past = m.iter().zip(&self.keep).map(|(&m, &keep)| m.saturating_sub(keep)).sum::<u32>().min(need);
+            need -= past;
+        }
         if let Some(k) = k.as_mut() {
             for n in k {
                 let used = (*n).min(need);
@@ -405,7 +420,7 @@ impl ManaPool {
         art -= used_art;
         let ident = g.player(owner).ident;
         let outside = std::array::from_fn(|i| !ident.has(COLOURS[i..].chars().next().unwrap_or('C')));
-        let m = plan_plain(self.m, need - used_art, &rest, &outside, self.keep)?;
+        let m = plan_plain(self.m, past + need - used_art, &rest, &outside, self.keep)?;
         held.retain(|h| h.1 > 0);
         Some(Left { m, k, art, spell, dragon, creature, eldrazi, cless, held })
     }

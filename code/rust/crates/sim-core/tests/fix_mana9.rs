@@ -946,3 +946,20 @@ fn a_persons_payment_keeps_the_mana_the_plan_meant_to_leave() {
         }
     }
 }
+
+/// The Mightstone's second {C} is what a person's automatic payment meant to leave: the pool does not spend it first
+/// and leave the Signet's {B}, which the other Signet could make from that {C} anyway
+#[test]
+fn a_persons_pool_leaves_the_restricted_mana_the_plan_meant_to_leave() {
+    says("The Mightstone and Weakstone", "can't be spent to cast nonartifact spells");
+    let mut g = game();
+    perm(&mut g, P, "Dimir Signet");
+    perm(&mut g, P, "The Mightstone and Weakstone");
+    let second = perm(&mut g, P, "Dimir Signet");
+    person(&mut g, P, "");
+    assert!(human_mana::tap_to_pay(&mut g, P, 1, "U").unwrap());
+    assert_eq!(human_mana::pay_from_pool(&mut g, P, 1, "U"), None);
+    assert!(!tapped(&g, second));
+    let pool = &g.player(P).pool;
+    assert_eq!((pool.m, pool.held.iter().map(|h| h.1).sum::<u32>()), ([0; 7], 1), "{:?}", pool.held);
+}
