@@ -7,9 +7,37 @@
     "Tymna the Weaver",
     "Esior, Wardwing Familiar"
   ],
-  "request_sha256": "329618bdfa2b6f6f622bd56014c9818db23eec0819dc255bf3b034a5d1f975bc",
+  "request_sha256": "a0ea73b2e78e92168ad61aa2ec847912a88c602fbe967c6ce3c05d3bad405dd2",
   "identity": "WUB",
   "included": [
+    {
+      "id": "513-5034--46",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [
+        "Permanent Castable for {C}"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 387982
+    },
     {
       "id": "2517-4608",
       "cards": [
@@ -62,7 +90,7 @@
   "included_by_changing_commanders": [],
   "almost_included": [
     {
-      "id": "513-5034--46",
+      "id": "513-2364--47",
       "cards": [
         {
           "name": "Hullbreaker Horror",
@@ -71,7 +99,7 @@
           ]
         },
         {
-          "name": "Sol Ring",
+          "name": "Mana Vault",
           "zones": [
             "B"
           ]
@@ -81,15 +109,44 @@
         "Infinite colorless mana"
       ],
       "requires": [
-        "Permanent Castable for {C}"
+        "Permanent Castable for {C}{C}"
       ],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": "P",
       "legal": true,
-      "popularity": 387982,
+      "popularity": 82399,
       "missing": [
-        "Hullbreaker Horror"
+        "Mana Vault"
+      ]
+    },
+    {
+      "id": "513-3682",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mox Amber",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a legendary creature that has a color that matches the mana symbol in the other permanent's mana cost.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 71454,
+      "missing": [
+        "Mox Amber"
       ]
     },
     {
@@ -211,6 +268,36 @@
       "popularity": 18046,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
+      ]
+    },
+    {
+      "id": "513-1636",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Intruder Alarm",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce",
+        "Infinite untap of creatures"
+      ],
+      "requires": [],
+      "prerequisites": "You have a nonland creature card in hand.\nYou control another nontoken nonland reature.\nOther creatures you control can tap to produce enough mana to cast both creatures mentioned above after being tapped twice.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 13494,
+      "missing": [
+        "Intruder Alarm"
       ]
     },
     {
@@ -1063,6 +1150,39 @@
       ]
     },
     {
+      "id": "513-5034-5282",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wormfang Newt",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control a land that enters untapped and that can be tapped to produce at least {U}.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 293,
+      "missing": [
+        "Wormfang Newt"
+      ]
+    },
+    {
       "id": "1090-4875",
       "cards": [
         {
@@ -1361,6 +1481,58 @@
       "popularity": 17,
       "missing": [
         "Detention Sphere"
+      ]
+    },
+    {
+      "id": "513--62",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Permanent castable for {0} that survives"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": []
+    },
+    {
+      "id": "513-1306--47",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Crypt",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [
+        "Permanent Castable for {C}{C}"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Mana Crypt"
       ]
     }
   ]

@@ -384,6 +384,7 @@ confirmed = "2026-12-26"
 # 2026-12-26 (JD; list change only, not simulated): Court of Cunning (`proxy`) out for Karmic Justice (`have`: JD's copy, JD's tagged list of 2026-12-26).
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Karmic Justice. Proxies 19.
 # 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): Out => in: Archangel of Thune (`proxy`) => Jin-Gitaxias, Progress Tyrant (`have`, from the jin_gitaxias deck); Imperial Seal (`proxy`) => Muddle the Mixture (`have`, from the jin_gitaxias deck); Darkslick Shores (`proxy`) => Talon Gates of Madara (`have`, from the jin_gitaxias deck); Three Blind Mice (`have`) => Shark Typhoon (`have`, from the jin_gitaxias deck). Proxies 19 => 16.
+# 2026-12-27 (JD; list change only, not simulated): Solitude (`proxy`; no deck now, no spare record) out for Hullbreaker Horror (`have`: JD's copy; no printing line yet). Proxies 16 => 15.
 have = [
   "Abeyance",
   { card = "Arcane Signet", copies = 4 },
@@ -421,6 +422,7 @@ have = [
   "Gleaming Splendor",
   "Grand Abolisher",
   "Grim Tutor",
+  "Hullbreaker Horror",
   "Illusions of Grandeur",
   "Jin-Gitaxias, Progress Tyrant",
   "Karmic Justice",
@@ -476,7 +478,6 @@ proxy = [
   "Raffine's Tower",
   "Sea of Clouds",
   "Seachrome Coast",
-  "Solitude",
   "Spire of Industry",
   "Starfield of Nyx",
   "Teferi's Protection",

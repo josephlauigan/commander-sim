@@ -564,7 +564,7 @@
       "partners": [
         "Entomb",
         "Jin-Gitaxias, Progress Tyrant",
-        "Solitude"
+        "Hullbreaker Horror"
       ],
       "bad": "With no creature card in a graveyard it does nothing, and the creature does not untap unless you pay.",
       "without": "You lose your early reanimation."
@@ -765,7 +765,7 @@
       "quiz": true,
       "role": "Saves a creature from removal or repeats an enters ability, twice with rebound.",
       "partners": [
-        "Solitude",
+        "Restoration Angel",
         "Spirited Companion",
         "Skyclave Apparition"
       ],
@@ -1008,6 +1008,28 @@
       ],
       "bad": "It makes only {C}, and you still have to draw and cast the card.",
       "without": "One fewer way to get back a single key enchantment."
+    },
+    {
+      "name": "Hullbreaker Horror",
+      "qty": 1,
+      "cost": "{5}{U}{U}",
+      "mv": 7,
+      "type": "Creature — Kraken Horror",
+      "text": "Flash\nThis spell can't be countered.\nWhenever you cast a spell, choose up to one —\n• Return target spell you don't control to its owner's hand.\n• Return target nonland permanent to its owner's hand.",
+      "job": "board",
+      "also": [
+        "answer",
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Each spell you cast returns an opposing spell or a nonland permanent to hand.",
+      "partners": [
+        "Dance of the Dead",
+        "Illusions of Grandeur",
+        "Donate"
+      ],
+      "bad": "Seven mana is slow unless you reanimate it, and it does nothing until you cast a spell.",
+      "without": "You lose the way to take back a donated Illusions of Grandeur and cost its holder 20 life."
     },
     {
       "name": "Illusions of Grandeur",
@@ -1338,7 +1360,7 @@
       "role": "A flash flier that blinks your creature to save it or repeat its enters ability.",
       "partners": [
         "Skyclave Apparition",
-        "Solitude",
+        "Ephemerate",
         "Spirited Companion"
       ],
       "bad": "It cannot blink another Angel.",
@@ -1533,27 +1555,6 @@
       ],
       "bad": "It makes no colour.",
       "without": "Your fastest starts are a turn or more slower."
-    },
-    {
-      "name": "Solitude",
-      "qty": 1,
-      "cost": "{3}{W}{W}",
-      "mv": 5,
-      "type": "Creature — Elemental Incarnation",
-      "text": "Flash\nLifelink\nWhen this creature enters, exile up to one other target creature. That creature's controller gains life equal to its power.\nEvoke—Exile a white card from your hand.",
-      "job": "answer",
-      "also": [
-        "board"
-      ],
-      "quiz": true,
-      "role": "Exiles a creature at instant speed, free if you exile a white card.",
-      "partners": [
-        "Ephemerate",
-        "Dance of the Dead",
-        "Sakashima the Impostor"
-      ],
-      "bad": "Evoke costs you a card and keeps no body.",
-      "without": "You lose an answer you can use while tapped out."
     },
     {
       "name": "Spire of Industry",
@@ -2298,11 +2299,11 @@
         "Restoration Angel",
         "Archon of Sun's Grace",
         "Elspeth Tirel",
-        "Solitude",
+        "Hullbreaker Horror",
         "The Eldest Reborn"
       ],
       "call": "ship",
-      "plan": "Turn 2: Flooded Strand for an Island and Esior. The other five cards cost four or five, though Solitude can be evoked by exiling a white card.",
+      "plan": "Turn 2: Flooded Strand for an Island and Esior. The other five cards cost four or more, and you have two lands.",
       "why": "The spells are strong but stuck. With no rock and two lands you fall too far behind.",
       "open": false
     },
