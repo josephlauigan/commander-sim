@@ -219,7 +219,7 @@ source = "guide: The packages; FINDINGS 2026-12-14"
 [[deck.tymna_esior.invariant]]
 name = "Graveyard fuel"
 count = "cards"
-cards = ["The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix", "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Cemetery Tampering", "Court of Cunning", "Entomb", "Attunement", "Frantic Search", "Gifts Ungiven"]
+cards = ["The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix", "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Cemetery Tampering", "Entomb", "Attunement", "Frantic Search", "Gifts Ungiven"]
 min = 10
 why = "Replenish does nothing until enchantments are in the graveyard."
 source = "guide: The packages (Graveyard fuel); FINDINGS 2026-12-12"
@@ -685,7 +685,7 @@ source = "guide: The packages (loop pieces); JD 2026-12-26 (Eyeless Watcher may 
 [[deck.captain_sisay.invariant]]
 name = "Doublers"
 count = "cards"
-cards = ["Doubling Season", "Parallel Lives", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Ojer Taq, Deepest Foundation // Temple of Civilization", "Elesh Norn, Mother of Machines"]
+cards = ["Doubling Season", "Parallel Lives", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Elesh Norn, Mother of Machines"]
 min = 4
 why = "Without a doubler the loop loses mana and ends."
 source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
@@ -693,7 +693,7 @@ source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
 [[deck.captain_sisay.invariant]]
 name = "Legendary doublers"
 count = "cards"
-cards = ["Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Ojer Taq, Deepest Foundation // Temple of Civilization", "Elesh Norn, Mother of Machines"]
+cards = ["Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Elesh Norn, Mother of Machines"]
 min = 2
 why = "These are the doublers Captain Sisay can find."
 source = "guide: What Captain Sisay finds; floor confirmed by JD 2026-12-26"

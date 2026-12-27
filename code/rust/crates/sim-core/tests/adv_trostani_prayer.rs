@@ -398,7 +398,7 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     }
     let cache: Value =
         serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap();
-    for (heading, ty, count) in [("Enchantments", "Enchantment", 12), ("Instants", "Instant", 7)] {
+    for (heading, ty, count) in [("Enchantments", "Enchantment", 11), ("Instants", "Instant", 7)] {
         assert!(guide.contains(&format!("**{heading} ({count}).**")));
         assert_eq!(
             exported
@@ -453,22 +453,20 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
     for incoming in [
-        "Captain Sisay",
         "Three Tree City",
         "Elspeth, Storm Slayer",
         "Mondrak, Glory Dominus",
-        "Ojer Taq, Deepest Foundation // Temple of Civilization",
         "Selvala, Heart of the Wilds",
-        "Inspiring Leader",
     ] {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
     assert!(ownership["deck"]["captain_sisay"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some("Emiel the Blessed")));
     // 2026-12-24 (JD): Master Chef (a proxy) left for Conjurer's Closet (JD's copy)
-    for cut in ["Grand Abolisher", "Clever Concealment", "Master Chef"] {
+    // 2026-12-26 (JD): Inspiring Leader (a proxy) left for All-Fates Stalker and Ojer Taq for Meltstrider Eulogist (both JD's copies)
+    for cut in ["Grand Abolisher", "Clever Concealment", "Master Chef", "Inspiring Leader", "Ojer Taq, Deepest Foundation // Temple of Civilization"] {
         assert!(!proxy.iter().any(|v| v.as_str() == Some(cut)), "{cut} left the deck");
     }
-    for owned in ["Worldly Tutor", "Natural Order", "Reclamation Sage", "Wood Elves", "Conjurer's Closet"] {
+    for owned in ["Worldly Tutor", "Natural Order", "Reclamation Sage", "Wood Elves", "Conjurer's Closet", "Captain Sisay", "All-Fates Stalker", "Meltstrider Eulogist"] {
         assert!(
             ownership["deck"]["captain_sisay"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(owned)),
             "{owned} is have"

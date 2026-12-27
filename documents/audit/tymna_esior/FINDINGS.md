@@ -11,6 +11,19 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-26: Court of Cunning => Karmic Justice (JD's choice; list change only, not simulated)
+- **Why:** JD asked which deck fits Karmic Justice best. This one: 28 enchantments, enchantment removal on Test of Endurance as a named weakness, Enlightened Tutor to find it and three cards that return it. The cut is a proxy at the same mana value and type.
+- **Job lost:** the monarch, and a self-mill of two (ten as the monarch) each upkeep.
+- **Job gained:** whenever an opponent's spell or ability destroys a noncreature permanent of ours, we may destroy a permanent of theirs. A deterrent, not protection: the destroyed card is still gone.
+- **Limits:** nothing against exile, bounce or sacrifice; nothing for our non-Aura enchantments while Opalescence or Starfield of Nyx (five enchantments) makes them creatures.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** graveyard fuel 12 => 11 (81% => 78%; confirmed min 10).
+- **Counts:** enchantments 28, lands 28, Game Changers unchanged; white pips 49 => 50, blue 25 => 23, {U}{U} cards 6 => 5.
+- **Checks:** Karmic Justice is Commander-legal, identity W, not a Game Changer; Court of Cunning was in the `tymna_esior` list on origin/main (3e5e880a5).
+- **Plan file:** Karmic Justice takes Court of Cunning's place in `enchantments`.
+- **Ownership:** Karmic Justice `have` (printing wot 65); Court of Cunning was `proxy`. Proxies 20 => 19.
+- **Engine facts (after the verdict):** Karmic Justice is Full; Court of Cunning was Unmodeled. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Karmic Justice, Court of Cunning and Opalescence; `cardgen census --swap` (data 2026-12-23, roles rules-only).
+
 ## 2026-12-24: Idyllic Tutor => The Wind Crystal (JD's choice; list change only, not simulated)
 - **Why:** JD owns The Wind Crystal and wants it in this deck; the cut comes from the proxies, as JD asked. It reverses keeping all eight tutors (2026-12-21).
 - **Out => In:** a tutor for a life doubler and cost reducer, mana value 3 => 4: a package change, not slot for slot.

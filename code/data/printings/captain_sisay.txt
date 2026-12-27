@@ -1,4 +1,5 @@
 1 Akroma's Will (soa) 66
+1 All-Fates Stalker (eoe) 3
 1 Avenger of Zendikar (ecc) 98
 1 Awakening Zone (roe) 176
 1 Badgermole Cub (tla) 167
@@ -7,8 +8,9 @@
 1 Black Panther, Wakandan King (mar) 87
 1 Bloom Tender (ecl) 166
 1 Boseiju, Who Endures (neo) 412
+1 Captain Sisay (sld) 1913
 1 Castle Ardenvale (eld) 238
-1 Cathars' Crusade (inr) 17
+1 Cathars' Crusade (inr) 483
 1 Chord of Calling (rvr) 134
 1 Command Tower (tdc) 107
 1 Conclave Mentor (2x2) 195
@@ -16,17 +18,18 @@
 1 Craterhoof Behemoth (tdm) 404
 1 Darksteel Mutation (cmm) 623
 1 Delighted Halfling (hoc) 25
-1 Doubling Season (2xm) 350
+1 Doubling Season (pza) 11
 1 Dragonlord Dromoka (2x2) 376
 1 Eladamri's Call (a25) 203
 1 Eldritch Evolution (inr) 195
 1 Elesh Norn, Mother of Machines (one) 416
+1 Elspeth, Storm Slayer (slp) 55
 1 Elspeth, Sun's Champion (blc) 97
 1 Elven Chorus (hoc) 26
 1 Elvish Archdruid (m12) 172
 1 Elvish Mystic (cmm) 648
 1 Emiel the Blessed (2x2) 338
-1 Eternal Witness (m3c) 227
+1 Eternal Witness (2x2) 368
 1 Evolving Wilds (dbl) 530
 1 Exotic Orchard (frc) 70
 1 Eyeless Watcher (bfz) 166
@@ -39,22 +42,26 @@
 1 Guardian Project (rvr) 433
 1 Heroic Intervention (sld) 1750
 1 Icetill Explorer (eoe) 192
+1 Karn's Bastion (onc) 156
 1 Kozilek's Predator (roe) 193
 1 Llanowar Elves (4ed) 261
+1 Meltstrider Eulogist (eoe) 197
 1 Mirri, Weatherlight Duelist (sld) 26
+1 Mondrak, Glory Dominus (one) 23
 1 Natural Order (mb2) 210
 1 Overwhelming Stampede (m11) 189
 1 Paradise Druid (pwar) 171
-1 Parallel Lives (wot) 83
+1 Parallel Lives (isd) 199
 1 Path of Ancestry (brc) 192
 1 Path to Exile (blc) 147
 12 Plains (3ed) 293
 1 Priest of Titania (mh3) 286
 1 Privileged Position (2x2) 385
-1 Reclamation Sage (fdn) 231
+1 Reclamation Sage (khc) 72
 1 Restoration Angel (j22) 233
 1 Satyr Wayfinder (c15) 201
 1 Seedborn Muse (plst) C19-179
+1 Selvala, Heart of the Wilds (plst) M3C-246
 1 Sol Ring (fdc) 286
 1 Song of the Dryads (sld) 2027
 1 Sphere of Safety (sld) 588
@@ -62,9 +69,11 @@
 1 Sunpetal Grove (ltc) 336
 1 Sylvan Library (5ed) 329
 1 Talisman of Unity (mrd) 257
+1 Temple Garden (trk) 301
 1 The Mind Stone (msh) 21
+1 Three Tree City (blb) 340
 1 Tireless Tracker (inr) 318
 1 Ultima (fin) 328
 1 Witch Enchanter // Witch-Blessed Meadow (mh3) 239
-1 Wood Elves (hob) 142
+1 Wood Elves (exo) 130
 1 Worldly Tutor (dmr) 442

@@ -137,7 +137,8 @@ engines = ["Trouble in Pairs", "Mystic Remora"]
 # 2026-12-21 (list change, not simulated): Overlord of the Mistmoors left for Control Magic and Teferi, Time Raveler for Treachery:
 # Overlord leaves `enchantments` and `pieces`; the two Auras join `enchantments` (Replenish fuel; PROVISIONAL). Teferi was in no set.
 # 2026-12-19 (list change, not simulated): Overlord of the Floodpits left the list; Rhystic Study takes its place in `enchantments` (same count; PROVISIONAL) and Overlord leaves `pieces`.
-enchantments = ["Attunement", "Cemetery Tampering", "Court of Cunning", "Court of Grace", "Dance of the Dead", "Doomwake Giant",
+# 2026-12-26 (list change, not simulated): Court of Cunning left the list; Karmic Justice takes its place in `enchantments` (same count; PROVISIONAL).
+enchantments = ["Attunement", "Cemetery Tampering", "Court of Grace", "Dance of the Dead", "Doomwake Giant", "Karmic Justice",
     "Elspeth Conquers Death", "Enduring Innocence", "Gleaming Splendor", "Illusions of Grandeur", "Leyline of Hope", "Mystic Remora",
     "Opalescence", "Parallax Wave", "Rhystic Study", "Treachery", "Control Magic",
     "Spirited Companion", "Starfield of Nyx", "Test of Endurance",

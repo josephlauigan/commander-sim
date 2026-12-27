@@ -9,7 +9,6 @@
 1 Bitter Triumph (soa) 26
 1 Bolas's Citadel (plg21) 3
 1 Bösium Strip (wth) 147
-1 Brainstorm (5ed) 76
 1 Chromatic Star (tsp) 251
 1 Clone (slz) 15
 1 Coalition Relic (dmc) 180
@@ -26,6 +25,7 @@
 1 Emet-Selch of the Third Seat (fic) 473
 1 Emry, Lurker of the Loch (peld) 43p
 1 Entomb (dmr) 304
+1 Exosuit Savior (eoe) 16
 1 Exsanguinate (cmm) 638
 1 Extinguish the Light (j25) 438
 1 Fact or Fiction (dmr) 283
@@ -34,7 +34,7 @@
 1 Forbidden Alchemy (isd) 55
 1 Gandalf the White (ltr) 442
 1 Geist of Saint Thalia (fra) 299
-1 Glacial Fortress (m10) 226
+1 Glacial Fortress (m13) 225
 1 Ichor Wellspring (mbs) 110
 1 Imotekh the Stormlord (40k) 169
 1 Impulse (vis) 34
@@ -57,6 +57,7 @@
 1 Path of Ancestry (fic) 411
 1 Phyrexian Metamorph (2xm) 341
 7 Plains (mdd) 292
+1 Port Town (msc) 256
 1 Prairie Stream (msc) 257
 1 Rewrite Regrets (fra) 62
 1 Sai, Master Thopterist (m19) 69

@@ -67,7 +67,7 @@
 1 Teferi's Protection (sta) 74
 1 Terror of the Peaks (pspl) 1
 1 The Fire Crystal (fin) 337
-1 Thran Dynamo (msc) 290
+1 Thran Dynamo (brc) 168
 1 Thundermaw Hellkite (scd) 164
 1 Triple Triad (fin) 340
 1 Unexpected Windfall (pip) 193

@@ -1,13 +1,13 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-24",
+  "fetched": "2026-12-27",
   "deck": "tymna_esior",
   "commanders": [
     "Tymna the Weaver",
     "Esior, Wardwing Familiar"
   ],
-  "request_sha256": "93c2c9c8cc04c79e2941c486a3b5aee180e70580c03935fe144e398b17bae788",
+  "request_sha256": "fbec3071f57e8a23042d3dfd9b562f95a518c164ef564b9fda08c5125ed8d5aa",
   "identity": "WUB",
   "included": [
     {
@@ -32,7 +32,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1690
+      "popularity": 1694
     },
     {
       "id": "2517-5299",
@@ -56,7 +56,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1635
+      "popularity": 1632
     }
   ],
   "included_by_changing_commanders": [],
@@ -87,7 +87,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 386879,
+      "popularity": 387643,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -114,7 +114,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 58459,
+      "popularity": 58567,
       "missing": [
         "Felidar Guardian"
       ]
@@ -143,7 +143,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39353,
+      "popularity": 39373,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -172,7 +172,7 @@
       "mana": "{12}{W}{W}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 27096,
+      "popularity": 27139,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -208,7 +208,7 @@
       "mana": "{4}{W}{W} plus enough mana to pay for command tax, if applicable",
       "bracket": "S",
       "legal": true,
-      "popularity": 18005,
+      "popularity": 18028,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -240,7 +240,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13873,
+      "popularity": 13926,
       "missing": [
         "Walking Ballista"
       ]
@@ -270,7 +270,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 11993,
+      "popularity": 11991,
       "missing": [
         "Secret Arcade // Dusty Parlor"
       ]
@@ -297,7 +297,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10648,
+      "popularity": 10666,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -326,7 +326,7 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10459,
+      "popularity": 10483,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -355,7 +355,7 @@
       "mana": "{3}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8533,
+      "popularity": 8545,
       "missing": [
         "Ad Nauseam"
       ]
@@ -384,7 +384,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 8288,
+      "popularity": 8302,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -413,7 +413,7 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8158,
+      "popularity": 8172,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -443,7 +443,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4943,
+      "popularity": 4945,
       "missing": [
         "Enchanted Evening"
       ]
@@ -470,7 +470,7 @@
       "mana": "{1}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 4416,
+      "popularity": 4435,
       "missing": [
         "Leonin Relic-Warder"
       ]
@@ -497,7 +497,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3675,
+      "popularity": 3684,
       "missing": [
         "Felidar Guardian"
       ]
@@ -524,7 +524,7 @@
       "mana": "{2}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 3480,
+      "popularity": 3485,
       "missing": [
         "Touch the Spirit Realm"
       ]
@@ -553,7 +553,7 @@
       "mana": "{2}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 2179,
+      "popularity": 2181,
       "missing": [
         "Zethi, Arcane Blademaster"
       ]
@@ -585,7 +585,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2175,
+      "popularity": 2171,
       "missing": [
         "Triskelion"
       ]
@@ -612,7 +612,7 @@
       "mana": "{2}{W}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2060,
+      "popularity": 2063,
       "missing": [
         "Naru Meha, Master Wizard"
       ]
@@ -672,7 +672,7 @@
       "mana": "{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1726,
+      "popularity": 1727,
       "missing": [
         "Lumbering Battlement"
       ]
@@ -701,7 +701,7 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1572,
+      "popularity": 1582,
       "missing": [
         "Demonic Pact"
       ]
@@ -728,7 +728,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1558,
+      "popularity": 1559,
       "missing": [
         "Enchanted Evening"
       ]
@@ -757,7 +757,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1521,
+      "popularity": 1520,
       "missing": [
         "Spellbinder"
       ]
@@ -798,7 +798,7 @@
       "mana": "{W}{W} plus commander tax if applicable",
       "bracket": "E",
       "legal": true,
-      "popularity": 1117,
+      "popularity": 1118,
       "missing": [
         "Appa, Steadfast Guardian"
       ]
@@ -827,7 +827,7 @@
       "mana": "{2}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1059,
+      "popularity": 1062,
       "missing": [
         "Demonic Pact"
       ]
@@ -862,7 +862,7 @@
       "mana": "{4}{W}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 982,
+      "popularity": 984,
       "missing": [
         "Lethal Vapors"
       ]
@@ -918,7 +918,7 @@
       "mana": "{3}{U}{W} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 700,
+      "popularity": 701,
       "missing": [
         "Second Chance"
       ]
@@ -945,7 +945,7 @@
       "mana": "{1}{W}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 640,
+      "popularity": 643,
       "missing": [
         "Out of Time"
       ]
@@ -974,7 +974,7 @@
       "mana": "{2}",
       "bracket": "S",
       "legal": true,
-      "popularity": 618,
+      "popularity": 643,
       "missing": [
         "Kobayashi Maru Scenario"
       ]
@@ -1003,7 +1003,7 @@
       "mana": "{1}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 588,
+      "popularity": 589,
       "missing": [
         "Kederekt Leviathan"
       ]
@@ -1030,7 +1030,7 @@
       "mana": "{2}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 520,
+      "popularity": 521,
       "missing": [
         "Touch the Spirit Realm"
       ]
@@ -1059,7 +1059,7 @@
       "mana": "{2}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 451,
+      "popularity": 471,
       "missing": [
         "Kobayashi Maru Scenario"
       ]
@@ -1094,7 +1094,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 440,
+      "popularity": 439,
       "missing": [
         "Enchanted Evening"
       ]
@@ -1121,7 +1121,7 @@
       "mana": "{1}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 346,
+      "popularity": 347,
       "missing": [
         "Journey to Nowhere"
       ]
@@ -1148,7 +1148,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 143,
+      "popularity": 142,
       "missing": [
         "Conspiracy"
       ]
@@ -1181,7 +1181,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 128,
+      "popularity": 130,
       "missing": [
         "Mirror-Mad Phantasm"
       ]
@@ -1238,7 +1238,7 @@
       "mana": "{4}{U}{U}{U}{U} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 119,
+      "popularity": 120,
       "missing": [
         "Azor, the Lawbringer"
       ]
@@ -1265,7 +1265,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 112,
+      "popularity": 113,
       "missing": [
         "Wispweaver Angel"
       ]
@@ -1294,7 +1294,7 @@
       "mana": "{4}{U}{U}{U}",
       "bracket": "C",
       "legal": true,
-      "popularity": 67,
+      "popularity": 69,
       "missing": [
         "Day of the Dragons"
       ]
@@ -1323,7 +1323,7 @@
       "mana": "{4}{U}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 65,
+      "popularity": 66,
       "missing": [
         "Day of the Dragons"
       ]
@@ -1356,7 +1356,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 63,
+      "popularity": 64,
       "missing": [
         "Skybind"
       ]
