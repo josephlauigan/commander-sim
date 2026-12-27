@@ -17,6 +17,8 @@ use std::time::{Duration, Instant};
 pub const AUTOSAVE: &str = "autosave.json";
 /// an Undo or Try it the other person hasn't answered: a new one may replace it
 const PROPOSAL_WAIT: Duration = Duration::from_secs(60);
+/// an Undo or Try it that can't be asked for yet (the session's words)
+const BUSY: &str = "The game is busy; try again in a moment.";
 /// a game (or a waiting game) that was still being made when Quit came
 const ENDED: &str = "The game was ended before it started.";
 
@@ -42,13 +44,32 @@ struct Proposal {
     text: String,
 }
 
+impl Proposal {
+    /// the event that asks the other person
+    fn event(&self) -> Value {
+        json!({"kind": "proposal", "seat": self.to, "proposal": {"id": self.id, "text": self.text}})
+    }
+}
+
+/// marks an approved Undo or Try it of game `.1` as under way, until it goes out of scope (a panic included)
+struct Rewinding<'a>(&'a Hub, u64);
+
+impl Drop for Rewinding<'_> {
+    fn drop(&mut self) {
+        let mut st = self.0.lock();
+        if st.rewinding == Some(self.1) {
+            st.rewinding = None;
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct State {
     session: Option<Arc<dyn SessionApi>>,
     /// the history of the current game, each event with its routing (see `sse::for_seat`)
     events: Vec<Value>,
-    /// seat -> the request waiting for its answer: its event
-    pending: HashMap<String, Value>,
+    /// seat -> the request waiting for its answer: its event, and the session's number for the decision (`ask`)
+    pending: HashMap<String, (Value, u64)>,
     /// seat -> the latest view of the table from that seat
     views: HashMap<String, Value>,
     images: Value,
@@ -59,6 +80,8 @@ pub struct State {
     tokens: HashMap<String, String>,
     lobby: Option<Lobby>,
     proposal: Option<Proposal>,
+    /// the game whose approved Undo or Try it is being done
+    rewinding: Option<u64>,
     next_proposal: u64,
     next_id: u64,
     game_no: u64,
@@ -433,7 +456,10 @@ impl Hub {
     /// the seat a browser plays in the current game (a page on the host computer without one plays the first seat),
     /// or None. A game the host has ended keeps its seats until the next starts
     pub fn seat_of(&self, token: &str, local: bool) -> Option<String> {
-        let st = self.lock();
+        Self::seat_in(&self.lock(), token, local)
+    }
+
+    fn seat_in(st: &State, token: &str, local: bool) -> Option<String> {
         if let Some(s) = st.tokens.get(token) {
             return Some(s.clone());
         }
@@ -454,6 +480,10 @@ impl Hub {
             let info = sess.info();
             let other = info.humans.iter().find(|k| k.as_str() != seat).cloned();
             if let Some(other) = other {
+                // what is asked is read from the game: not while it is being taken back
+                if st.rewinding == Some(st.game_no) || sess.busy() {
+                    return (Some(BUSY.into()), None);
+                }
                 let (what_text, also);
                 if what == "undo" {
                     let nn = n.as_i64().unwrap_or(1);
@@ -495,16 +525,10 @@ impl Hub {
                 let id = st.next_proposal;
                 st.next_proposal += 1;
                 let text = format!("{name} asks {what_text}.{also}");
-                st.proposal = Some(Proposal {
-                    id,
-                    by: seat.into(),
-                    to: other.clone(),
-                    what,
-                    n: n.clone(),
-                    at: Instant::now(),
-                    text: text.clone(),
-                });
-                self.push(&mut st, json!({"kind": "proposal", "seat": other, "proposal": {"id": id, "text": text}}));
+                let p =
+                    Proposal { id, by: seat.into(), to: other.clone(), what, n: n.clone(), at: Instant::now(), text };
+                self.push(&mut st, p.event());
+                st.proposal = Some(p);
                 return (None, Some(info.name_of(&other)));
             }
         }
@@ -517,7 +541,7 @@ impl Hub {
 
     /// the other person's answer to an Undo or Try it; `None`, or why not
     pub fn approve(&self, seat: Option<&str>, pid: &Value, yes: bool) -> Option<String> {
-        let (sess, what, n, by);
+        let (sess, what, n, by, no);
         {
             let mut st = self.lock();
             let ok = matches!((&st.session, &st.proposal), (Some(_), Some(p)) if pid.as_u64() == Some(p.id) && Some(p.to.as_str()) == seat);
@@ -533,12 +557,18 @@ impl Hub {
                 self.push(&mut st, json!({"kind": "declined", "seat": p.by, "text": text}));
                 return None;
             }
-            (sess, what, n, by) = (s, p.what, p.n, p.by);
+            (sess, what, n, by, no) = (s, p.what, p.n, p.by, st.game_no);
+            st.rewinding = Some(no);
         }
+        let rewinding = Rewinding(self, no);
         let why = self.rewind(&sess, what, &n, &by);
+        drop(rewinding);
         if let Some(w) = &why {
             let mut st = self.lock();
-            self.push(&mut st, json!({"kind": "declined", "seat": by, "text": w}));
+            // nothing to say in a game that has taken this one's place
+            if st.game_no == no && st.session.is_some() {
+                self.push(&mut st, json!({"kind": "declined", "seat": by, "text": w}));
+            }
         }
         why
     }
@@ -560,12 +590,13 @@ impl Hub {
                         return; // a newer game replaced this one (or it was ended)
                     }
                     self.add(&mut st, ev.clone(), &sess);
+                    // under the same lock: a newer game's autosave is not the one removed
+                    if ev["kind"] == "over" && ev["how"] != "closed" {
+                        self.forget_autosave();
+                    }
                 }
-                let kind = ev["kind"].as_str().unwrap_or("");
-                if kind == "request" && sess.info().partner.is_none() {
+                if ev["kind"] == "request" && sess.info().partner.is_none() {
                     self.autosave(&sess, no);
-                } else if kind == "over" && ev["how"] != "closed" {
-                    self.forget_autosave();
                 }
             }
             let st = self.lock();
@@ -584,7 +615,6 @@ impl Hub {
             st.events.clear();
             st.pending.clear();
             st.views.clear();
-            st.proposal = None;
         }
         let mut views: Option<Map<String, Value>> = ev.get("views").and_then(|v| v.as_object().cloned());
         if views.is_none() && !ev["view"].is_null() {
@@ -622,10 +652,16 @@ impl Hub {
                 ),
             );
         }
-        let is_request = kind == "request";
         let out = self.push(st, Value::Object(out));
-        if is_request {
-            st.pending.insert(out["seat"].as_str().unwrap_or("").to_string(), out);
+        if kind == "request" {
+            let ask = ev["ask"].as_u64().unwrap_or(0);
+            st.pending.insert(out["seat"].as_str().unwrap_or("").to_string(), (out, ask));
+        } else if kind == "reset"
+            && let Some(ev) = st.proposal.as_ref().map(Proposal::event)
+        {
+            // a request standing now was made after the rewind (an approved one is taken first, and none is made while
+            // it is done): the history it was in has been cleared, so it is asked again
+            self.push(st, ev);
         }
     }
 
@@ -639,22 +675,22 @@ impl Hub {
     }
 
     pub fn answer(&self, seat: Option<&str>, rid: &Value, value: Value) -> Option<String> {
-        let sess;
-        let seat_s;
-        {
-            let mut st = self.lock();
-            let Some(s) = st.session.clone() else { return Some("There is no game running.".into()) };
-            let p = seat.and_then(|k| st.pending.get(k));
-            if p.is_none_or(|p| p["id"] != *rid || rid.is_null()) {
-                return Some("That decision has already been answered.".into());
-            }
-            seat_s = seat?.to_string();
-            st.pending.remove(&seat_s);
-            let who = s.info().name_of(&seat_s);
-            self.push(&mut st, json!({"kind": "decided", "by": seat_s, "who": who})); // answered: no longer waiting
-            sess = s;
+        const ANSWERED: &str = "That decision has already been answered.";
+        let mut st = self.lock();
+        let Some(s) = st.session.clone() else { return Some("There is no game running.".into()) };
+        let p = seat.and_then(|k| st.pending.get(k));
+        let Some(&(_, ask)) = p.filter(|(p, _)| p["id"] == *rid && !rid.is_null()) else {
+            return Some(ANSWERED.into());
+        };
+        let seat_s = seat?.to_string();
+        st.pending.remove(&seat_s);
+        // The session has the last word: it may have rewound since the request was read. Under the hub's lock, so that
+        // what it asks next is not read before "decided".
+        if !s.answer_ask(&seat_s, ask, value) {
+            return Some(ANSWERED.into());
         }
-        sess.answer(&seat_s, value);
+        let who = s.info().name_of(&seat_s);
+        self.push(&mut st, json!({"kind": "decided", "by": seat_s, "who": who})); // answered: no longer waiting
         None
     }
 
@@ -811,7 +847,13 @@ impl Hub {
             }
             sess
         };
-        sess.hint(seat.unwrap_or(""))
+        let before = sess.generation();
+        let hint = sess.hint(seat.unwrap_or(""));
+        // worked out for a game that a rewind or a Quit has since taken away
+        if sess.generation() != before {
+            return Err("There is no decision waiting for you.".into());
+        }
+        hint
     }
 
     pub fn state(&self, seat: Option<&str>, local: bool) -> Value {
@@ -828,27 +870,41 @@ impl Hub {
         };
         let p =
             st.proposal.as_ref().filter(|p| Some(p.to.as_str()) == seat).map(|p| json!({"id": p.id, "text": p.text}));
+        let pending = seat.and_then(|k| st.pending.get(k)).map(|p| p.0.clone());
         json!({"game": game, "busy": sess.is_some() && seat.is_none(), "host": local, "lan": self.lan,
             "lobby": self.lobby_info(st.lobby.as_ref(), local), "view": seat.and_then(|k| st.views.get(k)).cloned(),
-            "pending": seat.and_then(|k| st.pending.get(k)).cloned(), "images": st.images, "printed": st.printed,
+            "pending": pending, "images": st.images, "printed": st.printed,
             "last_event": st.events.last().map(|e| e["id"].clone()).unwrap_or(json!(0)),
             "proposal": p})
     }
 
     /// events with id > since (waits up to `timeout` for one); empty on timeout
     pub fn events_after(&self, since: u64, timeout: Duration) -> Vec<Value> {
+        self.events_locked(since, timeout).1
+    }
+
+    /// `events_after`, with the seat the browser has in the game those events are of (`seat_of`, read with them: a new
+    /// game may give the browser another seat, which must not see the old game as that seat)
+    pub fn events_for(&self, since: u64, timeout: Duration, token: &str, local: bool) -> (Vec<Value>, Option<String>) {
+        let (st, evs) = self.events_locked(since, timeout);
+        let seat = Self::seat_in(&st, token, local);
+        (evs, seat)
+    }
+
+    fn events_locked(&self, since: u64, timeout: Duration) -> (MutexGuard<'_, State>, Vec<Value>) {
         let mut st = self.lock();
         if !st.events.last().is_some_and(|e| e["id"].as_u64().unwrap_or(0) > since)
             && !self.stopped.load(Ordering::SeqCst)
         {
             st = self.cond.wait_timeout(st, timeout).unwrap_or_else(|e| e.into_inner()).0;
         }
-        st.events.iter().filter(|e| e["id"].as_u64().unwrap_or(0) > since).cloned().collect()
+        let evs = st.events.iter().filter(|e| e["id"].as_u64().unwrap_or(0) > since).cloned().collect();
+        (st, evs)
     }
 
     /// the seat's waiting request event, if any
     pub fn pending_of(&self, seat: &str) -> Option<Value> {
-        self.lock().pending.get(seat).cloned()
+        self.lock().pending.get(seat).map(|p| p.0.clone())
     }
 
     pub fn stopped(&self) -> bool {
