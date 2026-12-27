@@ -472,6 +472,10 @@ fn the_theorists_card_is_counted_once() {
     (g.active, g.step, g.turn_ahead) = (Some(Q), Step::Start, 3);
     let start = guards::library_reserve(&g, P);
     assert_eq!(start, 3, "Q's draw step, R's, and P's own draw");
+    // Q's draw being made: the Theorist's card of this step is still to come
+    g.turn_ahead = 1;
+    assert_eq!(guards::library_reserve(&g, P), 3, "the Theorist's card of Q's step, R's draws, P's own");
+    g.turn_ahead = 3;
     turn::draw_step(&mut g, Q).unwrap();
     assert_eq!(guards::library_reserve(&g, P), 2, "Q's draw step is over: R's and P's own");
 }
@@ -963,6 +967,20 @@ fn every_card_that_takes_from_a_library_on_a_board_is_flagged() {
 }
 
 #[test]
+fn the_ai_turns_down_a_may_mill_that_takes_the_cards_it_needs() {
+    for (cards, left) in [(3, 3), (40, 37)] {
+        let mut g = board();
+        perm(&mut g, P, "Cemetery Tampering");
+        sim_core::engine::stack::flush_triggers(&mut g).unwrap();
+        fill(&mut g, P, cards);
+        (g.active, g.step, g.turn_ahead) = (Some(P), Step::Start, 3);
+        turn::upkeep(&mut g, P).unwrap();
+        sim_core::engine::stack::flush_triggers(&mut g).unwrap();
+        assert_eq!(g.player(P).library.len(), left, "{cards} cards");
+    }
+}
+
+#[test]
 fn a_board_without_a_forced_drawer_needs_no_trial() {
     let mut g = board();
     for _ in 0..12 {
@@ -1023,4 +1041,22 @@ fn a_kill_claim_reads_the_blockers_damage_after_gisela() {
     life::check_state(&mut g).unwrap();
     assert!(!g.player(Q).alive, "the engine: the defender is at {}", g.player(Q).life);
     assert!(claimed, "the kill is there and not claimed");
+}
+
+#[test]
+fn a_kill_claim_reads_what_removes_the_blocker_after_gisela() {
+    // Gisela, Q's: the first striker's 6 is halved to 3 on the 4/4 blocker, which lives and kills it: nothing tramples over
+    let mut g = board();
+    g.step = Step::Combat;
+    let gis = perm(&mut g, Q, "Gisela, Blade of Goldnight");
+    g.perm_mut(gis).tapped = true;
+    g.player_mut(Q).life = 1;
+    let a = body(&mut g, P, 6, 4);
+    with_kws(&mut g, a, 2 | 4); // trample, first strike
+    let b = body(&mut g, Q, 4, 4);
+    let claimed = lethal::finishes_through(&g, P, Q, &[a], None);
+    combat::resolve_blocks(&mut g, P, vec![a], Q, vec![(a, b)], &mut 0).unwrap();
+    life::check_state(&mut g).unwrap();
+    assert!(!claimed || !g.player(Q).alive, "claimed, and the defender is at {}", g.player(Q).life);
+    assert!(!claimed, "a blocker that lives through the first strike is read as removed");
 }
