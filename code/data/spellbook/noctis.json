@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-24",
+  "fetched": "2026-12-27",
   "deck": "noctis",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "c5b0fa3bb6688aa4025a6e1235f36c80ae2b061ebd95c39239d22b4ef0fce518",
+  "request_sha256": "290184e772594a08849efd10991a8bd172407100f487665b54eb56267a383b11",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,7 +37,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 386289,
+      "popularity": 387643,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -68,7 +68,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 64338,
+      "popularity": 64567,
       "missing": [
         "Exquisite Blood"
       ]
@@ -99,7 +99,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 56175,
+      "popularity": 56508,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -130,7 +130,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 52562,
+      "popularity": 52744,
       "missing": [
         "Bloodthirsty Conqueror"
       ]
@@ -159,7 +159,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39323,
+      "popularity": 39373,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -196,7 +196,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 28325,
+      "popularity": 28489,
       "missing": [
         "Sensei's Divining Top"
       ]
@@ -225,7 +225,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 25517,
+      "popularity": 25638,
       "missing": [
         "Bruvac the Grandiloquent"
       ]
@@ -252,7 +252,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 23596,
+      "popularity": 23627,
       "missing": [
         "Mycosynth Lattice"
       ]
@@ -281,7 +281,7 @@
       "mana": "{6}{U}{U}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 20428,
+      "popularity": 20524,
       "missing": [
         "Riverchurn Monument"
       ]
@@ -310,7 +310,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 14130,
+      "popularity": 14189,
       "missing": [
         "Fraying Sanity"
       ]
@@ -337,7 +337,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10713,
+      "popularity": 10735,
       "missing": [
         "Felidar Guardian"
       ]
@@ -367,7 +367,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10319,
+      "popularity": 10366,
       "missing": [
         "Aetherflux Reservoir"
       ]
@@ -394,7 +394,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8792,
+      "popularity": 8813,
       "missing": [
         "Stasis"
       ]
@@ -425,7 +425,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8570,
+      "popularity": 8791,
       "missing": [
         "Niv-Mizzet, Ghost Counsel"
       ]
@@ -454,7 +454,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 8481,
+      "popularity": 8483,
       "missing": [
         "Dramatic Reversal"
       ]
@@ -481,38 +481,9 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7889,
+      "popularity": 7922,
       "missing": [
         "Sharuum the Hegemon"
-      ]
-    },
-    {
-      "id": "1167-1329",
-      "cards": [
-        {
-          "name": "Emry, Lurker of the Loch",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mindslaver",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "You control one opponent on each of their turns"
-      ],
-      "requires": [],
-      "prerequisites": "Emry does not have summoning sickness.",
-      "mana": "{10} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 7144,
-      "missing": [
-        "Mindslaver"
       ]
     },
     {
@@ -541,9 +512,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 6562,
+      "popularity": 7250,
       "missing": [
         "Griselbrand"
+      ]
+    },
+    {
+      "id": "1167-1329",
+      "cards": [
+        {
+          "name": "Emry, Lurker of the Loch",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mindslaver",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "You control one opponent on each of their turns"
+      ],
+      "requires": [],
+      "prerequisites": "Emry does not have summoning sickness.",
+      "mana": "{10} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 7155,
+      "missing": [
+        "Mindslaver"
       ]
     },
     {
@@ -572,7 +572,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6297,
+      "popularity": 6323,
       "missing": [
         "Drogskol Reaver"
       ]
@@ -603,7 +603,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5937,
+      "popularity": 5949,
       "missing": [
         "Lich's Mastery"
       ]
@@ -632,7 +632,7 @@
       "mana": "{14}{W}{W}{B}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 4270,
+      "popularity": 4279,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -659,7 +659,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2442,
+      "popularity": 2443,
       "missing": [
         "Felidar Guardian"
       ]
@@ -690,7 +690,7 @@
       "mana": "{5}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 1944,
+      "popularity": 1947,
       "missing": [
         "Marina Vendrell's Grimoire"
       ]
@@ -717,7 +717,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 743,
+      "popularity": 748,
       "missing": [
         "Ancestral Statue"
       ]
@@ -746,7 +746,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 459,
+      "popularity": 461,
       "missing": [
         "Lich"
       ]
@@ -779,7 +779,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 452,
+      "popularity": 455,
       "missing": [
         "Mirror-Mad Phantasm"
       ]
@@ -808,7 +808,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 377,
+      "popularity": 381,
       "missing": [
         "Nefarious Lich"
       ]
@@ -835,7 +835,7 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 236,
+      "popularity": 235,
       "missing": [
         "Leonin Relic-Warder"
       ]
@@ -862,7 +862,7 @@
       "mana": "{3}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 192,
+      "popularity": 193,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -920,7 +920,7 @@
       "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 179,
+      "popularity": 178,
       "missing": [
         "To Arms!"
       ]
@@ -980,7 +980,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 109,
+      "popularity": 110,
       "missing": [
         "Mirror-Mad Phantasm"
       ]
@@ -1009,7 +1009,7 @@
       "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 79,
+      "popularity": 80,
       "missing": [
         "Rustler Rampage"
       ]
@@ -1038,7 +1038,7 @@
       "mana": "{W}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 59,
+      "popularity": 58,
       "missing": [
         "Energy Arc"
       ]

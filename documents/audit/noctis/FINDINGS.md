@@ -7,6 +7,18 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-26: Brainstorm => Exosuit Savior (JD's choice; list change only, not simulated)
+- **Why:** JD's choice, to fit Exosuit Savior. The coordinator advised keeping Brainstorm (cheap and useful at any point). Brainstorm is a proxy and the list has no fetchland to shuffle away the two cards it puts back.
+- **Job lost:** a one-mana instant that digs three cards deep.
+- **Job gained:** a 2/2 flier that returns up to one other permanent we control to hand on entering: an artifact cast from the graveyard loses its finality counter and gets a fresh cast from hand. Once, at sorcery speed, and Noctis cannot recast it (not an artifact).
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** draw 14 => 13 (86% => 83%). No confirmed count moves.
+- **Counts:** mana value 1 => 3; creatures 21 => 22, instants 16 => 15; {W} cards 4 => 5; artifacts 21, sorceries 11, lands 34, Game Changers unchanged.
+- **Loop check (on paper, not simulated):** Savior cannot return itself, and a copy effect (Phyrexian Metamorph, Clone) that returns it costs {2}{W} again each time, so no free loop with Pactdoll Terror, Imotekh and Blight-Priest was found.
+- **Checks:** Exosuit Savior is Commander-legal, identity W, not a Game Changer; Brainstorm was in the `noctis` list on origin/main (3e5e880a5). Commander Spellbook refetched 2026-12-26: 0 included combinations, 41 near-misses as before, none naming Exosuit Savior.
+- **Ownership:** Exosuit Savior `proxy`, PROVISIONAL (JD has not said whether they own it); Brainstorm was `proxy` here (5ed 76) and stays `proxy` in the Arzakon deck. Proxies 15.
+- **Engine facts (after the verdict):** Exosuit Savior is Partial (a body: the return to hand is not modelled); Brainstorm was Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Exosuit Savior, Brainstorm, Barrin and Clone; `cardgen census --swap` (data 2026-12-23, roles rules-only).
+
 ## 2026-12-23: Sauron, the Necromancer => Archmage of Runes (JD's choice; list change only, not simulated by the engine)
 - **Why:** JD wants to play his Archmage of Runes; of his decks this is the closest fit (27 instants and sorceries, with graveyard recasts through Emet-Selch, Yawgmoth's Will, Snapcaster Mage and Bösium Strip).
 - **Out => In:** mana value 5 => 5, creature for creature, but a recast route for a draw engine: a package pair, not slot for slot.
