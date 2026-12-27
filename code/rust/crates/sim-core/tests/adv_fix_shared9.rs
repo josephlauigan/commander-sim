@@ -1,5 +1,5 @@
 //! Independent regressions for 288b5160a..052dabb55. Ignored tests assert the rules for open defects.
-use sim_core::ai::act;
+use sim_core::ai::{act, brain};
 use sim_core::control::Answer;
 use sim_core::engine::hooks::fire_trigger;
 use sim_core::engine::{cast, combat, damage, life, stack, turn, values};
@@ -367,4 +367,129 @@ fn damage_to_a_phased_walker_does_nothing() {
     let before = g.perm(w).loyalty;
     assert_eq!(damage::planeswalker(&mut g, P, None, w, 100, None).unwrap(), 0);
     assert_eq!(g.perm(w).loyalty, before);
+}
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn tajic_does_not_prevent_damage_to_a_planeswalker() {
+    let mut g = game();
+    perm(&mut g, Q, "Tajic, Legion's Edge");
+    let w = perm(&mut g, Q, "Teferi, Time Raveler");
+    g.perm_mut(w).loyalty = Some(8);
+    assert_eq!(damage::planeswalker(&mut g, P, None, w, 3, None).unwrap(), 3);
+    assert_eq!(g.perm(w).loyalty, Some(5));
+}
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn unpaid_ward_counters_all_of_divided_damage() {
+    let mut g = game();
+    let warded = perm(&mut g, Q, "Kappa Cannoneer");
+    let h = Arc::new(ScriptHuman::from_fn(|r| {
+        let want = if r.prompt.contains("point 1 ") { "Kappa Cannoneer" } else { "Krenko (player," };
+        let k = r.choices.iter().position(|x| x.contains(want)).unwrap_or(0);
+        Answer::Pick(k)
+    }));
+    g.humans.add(P, h);
+    let src = perm(&mut g, P, "Inferno Titan");
+    g.player_mut(Q).life = 40; // isolate this activation from the fixture's enters trigger
+    g.log.as_mut().unwrap().clear();
+    sim_core::human::choices::divide_damage(&mut g, P, 3, "Inferno Titan", "burn", Some(src)).unwrap();
+    assert_eq!(life::marked(&g, warded), 0);
+    assert_eq!(g.player(Q).life, 40, "the entire ability is countered: {:?}", g.log);
+}
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn a_person_can_decline_an_optional_land_search_without_searching() {
+    let mut g = game();
+    let h = person(&mut g, Q, &["no", "find nothing"]);
+    perm(&mut g, R, "Archivist of Oghma");
+    let before = g.player(R).hand.len();
+    let forest = card(&g, "Forest");
+    g.player_mut(Q).library = vec![forest; 8];
+    // This is the shared path used for Boseiju and Erode's "may search" rider.
+    sim_core::engine::zones::search_land(&mut g, Q, &|g, c| g.db.get(c).basic, false).unwrap();
+    settle(&mut g);
+    assert_eq!(g.player(R).hand.len(), before, "declining a search does not trigger Archivist: {:?}", h.asked());
+}
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn a_ritual_the_ai_does_not_offer_cannot_replace_a_needed_shock() {
+    let mut g = game();
+    perm(&mut g, P, "Leyline of the Guildpact");
+    lands(&mut g, P, "Indatha Triome", 1, false);
+    lands(&mut g, P, "Plains", 2, false);
+    lands(&mut g, P, "Island", 1, false);
+    lands(&mut g, P, "Swamp", 1, false);
+    hand(&mut g, P, &["Lim-Dûl's Vault", "Silence", "Mana Drain", "Cabal Ritual", "Yawgmoth's Bargain"]);
+    let opts = brain::main_options(&mut g, P, false).unwrap();
+    assert!(
+        opts.iter().all(|o| !o.label.contains("Cabal Ritual")),
+        "fixture: {:?}",
+        opts.iter().map(|o| &o.label).collect::<Vec<_>>()
+    );
+    assert!(turn::pays_for_land(&g, P, card(&g, "Godless Shrine"), 2));
+}
+
+#[test]
+fn until_your_next_turn_ends_on_the_first_consecutive_extra_turn() {
+    let mut g = game();
+    turn::step_start(&mut g, P).unwrap();
+    let m = body(&mut g, Q, 10);
+    sim_core::impls::lili_last_hope::pt_until_next_turn(&mut g, P, m, -2, -1);
+    assert_eq!(sim_core::impls::lili_last_hope::until_pt(&g, m), (-2, -1));
+    turn::step_start(&mut g, P).unwrap();
+    assert_eq!(sim_core::impls::lili_last_hope::until_pt(&g, m), (0, 0));
+    turn::step_start(&mut g, P).unwrap();
+    assert_eq!(sim_core::impls::lili_last_hope::until_pt(&g, m), (0, 0));
+}
+
+#[test]
+fn put_in_a_foreign_land_preserves_its_owner_when_bounced() {
+    let mut g = game();
+    let c = card(&g, "Forest");
+    let how = turn::PutIn { owner: Some(Q), ..Default::default() };
+    let l = turn::land_put_in(&mut g, P, c, how).unwrap();
+    assert_eq!(g.perm(l).owner, P);
+    assert_eq!(g.perm(l).orig, Q);
+    turn::remove_land(&mut g, P, l, Some(sim_core::engine::zones::Zone::Hand));
+    assert!(g.player(Q).hand.contains(&c));
+    assert!(!g.player(P).hand.contains(&c));
+}
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn shock_does_not_price_a_green_tutor_from_a_nongreen_creatures_cost() {
+    let mut g = game();
+    lands(&mut g, P, "Forest", 1, false);
+    hand(&mut g, P, &["Green Sun's Zenith"]);
+    g.player_mut(P).library = vec![card(&g, "Esper Sentinel"), card(&g, "Eternal Witness")];
+    assert!(!turn::pays_for_land(&g, P, card(&g, "Temple Garden"), 2));
+}
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn shock_does_not_buy_a_meathook_x_that_cannot_change_the_board() {
+    let mut g = game();
+    lands(&mut g, P, "Swamp", 2, false);
+    hand(&mut g, P, &["The Meathook Massacre"]);
+    body(&mut g, Q, 3);
+    assert!(!turn::pays_for_land(&g, P, card(&g, "Watery Grave"), 2));
+}
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn combat_kill_estimate_agrees_with_actual_prevention_order() {
+    let mut g = game();
+    perm(&mut g, P, "Fiery Emancipation");
+    perm(&mut g, Q, "Gisela, Blade of Goldnight");
+    g.player_mut(Q).life = 1;
+    let a = body(&mut g, P, 3);
+    let predicted = life::damage_kills(&g, Some(P), Some(a), Q, 1);
+    let mut total = 0;
+    combat::resolve_blocks(&mut g, P, vec![a], Q, vec![], &mut total).unwrap();
+    settle(&mut g);
+    assert_eq!(predicted, !g.player(Q).alive, "life={} total={total}: {:?}", g.player(Q).life, g.log);
 }
