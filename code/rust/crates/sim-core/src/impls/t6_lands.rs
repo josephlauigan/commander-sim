@@ -489,19 +489,9 @@ pub fn hamlet_names(g: &Game) -> Vec<CardId> {
 }
 
 // ================================================================== Fomori Vault
-/// the artifacts p controls (cards with the artifact type, and Treasure / Clue / Food / Blood tokens)
+/// the artifacts p controls
 fn artifacts(g: &Game, p: PlayerId) -> u32 {
-    g.player(p)
-        .perms
-        .iter()
-        .filter(|&&m| {
-            let x = g.perm(m);
-            let card_art = crate::engine::values::ptypes(g, m).has(Types::ARTIFACT);
-            let token_art =
-                x.token && x.ttypes.iter().any(|t| ["treasure", "clue", "food", "blood", "artifact"].contains(&&**t));
-            x.on_bf && (card_art || token_art)
-        })
-        .count() as u32
+    u32::try_from(crate::impls::mycosynth_golem::artifacts(g, p)).unwrap_or(0)
 }
 
 /// **Fomori Vault**: {T}: Add {C}. {3},{T}, discard a card: look at the top X cards, X the number of artifacts you

@@ -34,19 +34,14 @@ fn ability(utility: f64, label: &str, src: PermId, f: crate::hooks::AbilityFn, a
 // ================================================================== Coerced to Kill
 /// **Coerced to Kill** (Aura, {3}{U}{B}): you control enchanted creature; it has base power and toughness 1/1, has
 /// deathtouch and is an Assassin. `zur::lock_attach` calls `coerce_attach` once the Aura is on the battlefield: the
-/// creature changes sides (the same move as Garland's steal, but for good), and its old state is kept on the Aura.
-/// Leaving the battlefield (the Aura destroyed or exiled) gives the creature back to its owner as it was.
+/// creature changes sides (the same move as Garland's steal, but for good). The Aura's size and deathtouch are one of
+/// the changes on the creature (`engine::remade`), so they end with the Aura, which gives the creature back.
 pub fn coerce_attach(g: &mut Game, a: PermId, host: PermId) {
     let p = owner(g, a);
-    let x = g.perm(host);
-    let saved = vec![Val::Int(x.pow as i64), Val::Int(x.tgh as i64), Val::Bool(x.dt)];
-    g.perm_mut(a).data.set(DataKey::Held, Val::List(saved));
-    g.perm_mut(a).attached = Some(host);
+    g.attach(a, host);
     // (the Aura came in through `apply_removal`, which has paid any ward already)
     crate::engine::control::gain_control(g, p, host, crate::engine::control::Duration::Attached(a));
-    let x = g.perm_mut(host);
-    (x.pow, x.tgh, x.dt) = (1, 1, true);
-    g.bf_ver += 1;
+    crate::engine::remade::apply(g, host, crate::engine::remade::Kind::Coerced, Some(a));
 }
 
 /// the Aura left: the creature is itself again and goes back to its owner
@@ -54,13 +49,8 @@ pub fn coerce_detach(g: &mut Game, a: PermId) {
     if g.perm(a).cd.is_none_or(|c| &*g.db.get(c).name != "Coerced to Kill") {
         return;
     }
-    let Some(Val::List(v)) = g.perm(a).data.get(DataKey::Held).cloned() else { return };
-    g.perm_mut(a).data.set(DataKey::Held, Val::None);
     let Some(host) = g.perm(a).attached.filter(|&h| g.perm(h).on_bf) else { return };
-    let int = |i: usize| if let Some(Val::Int(n)) = v.get(i) { *n as i32 } else { 0 };
-    let dt = matches!(v.get(2), Some(Val::Bool(true)));
-    let x = g.printed_mut(host);
-    (x.pow, x.tgh, x.dt) = (int(0), int(1), dt);
+    crate::engine::remade::end_from(g, host, a);
     crate::engine::control::end_aura_effects(g, a); // the creature goes back
     g.bf_ver += 1;
 }
@@ -201,9 +191,7 @@ fn freighter_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     }
     g.perm_mut(src).data.set(DataKey::Charge, Val::Int(n));
     if n >= STATION && !g.perm(src).data.truthy(DataKey::Anim) {
-        let x = g.perm_mut(src);
-        x.data.set(DataKey::Anim, Val::Bool(true));
-        (x.pow, x.tgh, x.fly) = (4, 7, true);
+        crate::engine::remade::under(g, src, |b| (b.pow, b.tgh, b.fly, b.anim) = (4, 7, true, true));
         crate::glog!(g, "    Specimen Freighter is a 4/7 flying artifact creature");
     }
     g.bf_ver += 1;

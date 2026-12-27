@@ -44,7 +44,7 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::castable;
 use crate::engine::mana::{Shape, Source, Unit, cost_of, mana_units, plan_pay, ritual_net, total_mana};
 use crate::engine::pool::Kind;
-use crate::engine::values::{epow, etgh, hand_count, has, indestructible, is_artifact_perm, pval};
+use crate::engine::values::{epow, etgh, hand_count, has, indestructible, pval};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{PermId, PlayerId};
@@ -202,7 +202,7 @@ fn lotus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     match after {
         a if a >= 2 => {
             let pl = g.player(p);
-            let artifacts = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact_perm(g, m)).count();
+            let artifacts = crate::impls::mycosynth_golem::artifacts(g, p);
             let named = |n: &str| pl.perms.iter().any(|&m| live(g, m) && g.perm(m).ability_name(&g.db) == n);
             // Mox Opal's metalcraft needs three artifacts: with Opal and one other, the Lotus is the third
             let opal = named("Mox Opal") && artifacts == 2;

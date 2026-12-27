@@ -85,8 +85,8 @@ pub fn uncrew(g: &mut Game, p: PlayerId) {
     for m in g.field(p) {
         let d = &mut g.printed_mut(m).data;
         if d.truthy(DataKey::Crewed) && d.get(DataKey::Crewed) != Some(&now) {
-            d.set(DataKey::Anim, Val::Bool(false));
             d.set(DataKey::Crewed, Val::None);
+            crate::engine::remade::under(g, m, |b| b.anim = false);
         }
     }
 }
@@ -522,10 +522,8 @@ fn crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
         crate::impls::t0_captain::became_tapped(g, m); // Captain America, Living Legend
     }
     let now = turn_now(g);
-    let x = g.perm_mut(src);
-    x.data.set(DataKey::Anim, Val::Bool(true));
-    (x.pow, x.tgh) = (4, 4);
-    x.data.set(DataKey::Crewed, now);
+    g.perm_mut(src).data.set(DataKey::Crewed, now);
+    crate::engine::remade::under(g, src, |b| (b.pow, b.tgh, b.anim) = (4, 4, true));
     crate::glog!(g, "  {} crews Esika's Chariot", pname(g, p));
     Ok(())
 }
@@ -593,7 +591,7 @@ fn cleave_flash(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     }
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     if let Some(host) = max_by(atk, |a| epow(g, a) as f64) {
-        g.perm_mut(m).attached = Some(host);
+        g.attach(m, host);
     }
     Ok(())
 }
@@ -1719,14 +1717,13 @@ fn bcg_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// rules2.purph_update: Purphoros is a creature only with devotion to red 5 or more
 fn purph_update(g: &mut Game, src: PermId) {
     let on_ = devotion(g, g.perm(src).owner, 'R') >= 5;
-    g.perm_mut(src).data.set(DataKey::Anim, Val::Bool(on_));
+    crate::engine::remade::under(g, src, |b| b.anim = on_);
 }
 
 /// 2 damage to each opponent per creature entering (the devotion check is bookkeeping, before the window)
 fn purph_on(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m == src {
-        let x = g.perm_mut(src);
-        (x.pow, x.tgh) = (6, 5);
+        crate::engine::remade::under(g, src, |b| (b.pow, b.tgh) = (6, 5));
     }
     purph_update(g, src);
     let o = g.perm(src).owner;

@@ -181,11 +181,8 @@ fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     crate::engine::cast::on_cast(g, p, c)?;
     let how = crate::engine::zones::Enter { was_cast: true, ..Default::default() };
     let m = crate::engine::zones::enter(g, p, c, how)?;
-    let x = g.perm_mut(m);
-    x.data.set(DataKey::Anim, Val::Bool(true));
-    x.name = crate::sym::intern(ZILORTHA);
-    x.pow = 8;
-    x.tgh = 8;
+    g.perm_mut(m).name = crate::sym::intern(ZILORTHA);
+    crate::engine::remade::under(g, m, |b| (b.pow, b.tgh, b.anim) = (8, 8, true));
     g.bf_ver += 1;
     Ok(())
 }

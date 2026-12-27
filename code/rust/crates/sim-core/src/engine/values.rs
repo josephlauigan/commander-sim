@@ -83,8 +83,8 @@ pub fn mikaeus_gives_undying(g: &Game, p: PlayerId, m: PermId) -> bool {
     let Some(d) = x.cd.map(|c| g.db.get(c)) else { return false };
     let remade = crate::engine::remade::now(x).and_then(|n| n.subtype);
     let human = remade.map_or_else(|| d.tag(Tag::Human), |s| s == "human");
-    (d.creature || remade.is_some())
-        && g.is_creature(m)
+    // (a creature now, whatever its card says: a crewed Vehicle, an animated artifact)
+    g.is_creature(m)
         && !human
         && !d.tag(Tag::Mikaeus)
         && find(g, p, Tag::Mikaeus).iter().any(|&k| !crate::engine::remade::shadowed(g, m, k))
@@ -118,6 +118,18 @@ pub fn equipped(g: &Game, m: PermId, t: Tag) -> bool {
     g.player(owner).perms.iter().any(|&e| {
         let x = g.perm(e);
         x.attached == Some(m) && x.ability_cd().is_some_and(|c| g.db.get(c).tag(t))
+    })
+}
+
+/// `equipped`, for what the Equipment grants as an ability: one attached before m lost all abilities grants it no
+/// longer (CR 613.7). Its power and toughness bonus is not an ability and stays (`equipped`)
+pub fn equipped_grants(g: &Game, m: PermId, t: Tag) -> bool {
+    let owner = g.perm(m).owner;
+    g.player(owner).perms.iter().any(|&e| {
+        let x = g.perm(e);
+        x.attached == Some(m)
+            && x.ability_cd().is_some_and(|c| g.db.get(c).tag(t))
+            && !crate::engine::remade::shadowed(g, m, e)
     })
 }
 
@@ -257,10 +269,11 @@ pub fn indestructible(g: &Game, m: PermId) -> bool {
     if x.data.truthy(DataKey::Indestr) {
         return true;
     }
-    // (player, their turn count): until that player's next turn
+    // (player, their turn count, the grant's timestamp): until that player's next turn
     if let Some(Val::List(v)) = x.data.get(DataKey::IndestrUntil)
-        && let [Val::Player(q), Val::Int(t)] = v.as_slice()
+        && let [Val::Player(q), Val::Int(t), rest @ ..] = v.as_slice()
         && g.player(*q).turns as i64 == *t
+        && !crate::engine::remade::lost_since(g, m, rest.first().map_or(0, |v| v.int() as u32))
     {
         return true;
     }
@@ -295,10 +308,10 @@ pub fn untargetable(g: &Game, m: PermId) -> bool {
     if (dsl::has_kw(g, m, "hexproof") && !spear_on(g, m)) || dsl::has_kw(g, m, "shroud") {
         return true;
     }
-    if equipped(g, m, Tag::Helm) && cardcode::is_legendary(g, m) {
+    if equipped_grants(g, m, Tag::Helm) && cardcode::is_legendary(g, m) {
         return true; // Champion's Helm
     }
-    if equipped(g, m, Tag::Cloak) {
+    if equipped_grants(g, m, Tag::Cloak) {
         return true;
     }
     g.player(x.owner).perms.iter().any(|&e| {
@@ -315,7 +328,7 @@ pub fn untargetable(g: &Game, m: PermId) -> bool {
 /// m can't be the target of a spell or ability of its own controller that comes from a source of these colours: shroud
 /// (the keyword, Lightning Greaves, Whispersilk Cloak) and protection from one of them. Hexproof does not stop it.
 pub fn untargetable_by_its_controller(g: &Game, m: PermId, source: Colors) -> bool {
-    crate::impls::zur::untargetable_by_you(g, m) || equipped(g, m, Tag::Cloak) || protected_from(g, m, source)
+    crate::impls::zur::untargetable_by_you(g, m) || equipped_grants(g, m, Tag::Cloak) || protected_from(g, m, source)
 }
 
 /// q can't be the target of opponents' spells and abilities (Shalai, Voice of Plenty)
@@ -343,7 +356,7 @@ pub fn colors_of(g: &Game, m: PermId) -> Colors {
 /// colours m has protection from: Sword of Feast and Famine (B, G), printed protection, equipment and Auras
 pub fn prot_colors(g: &Game, m: PermId) -> Colors {
     let mut s = Colors::NONE;
-    if equipped(g, m, Tag::Sword) {
+    if equipped_grants(g, m, Tag::Sword) {
         s = s.union(Colors::from_letters("BG"));
     }
     s = s.union(dsl::protection(g, m));

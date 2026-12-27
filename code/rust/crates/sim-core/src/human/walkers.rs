@@ -39,7 +39,7 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::lili_last_hope as lh;
 use crate::impls::rules;
 use crate::impls::yoshimaru_p7 as emp;
-use crate::state::{DataKey, Game, Val};
+use crate::state::Game;
 
 /// the abilities of p's walker m named `nm` that this file provides, or None
 pub fn abilities(nm: &str) -> Option<Vec<PermAbility>> {
@@ -349,12 +349,10 @@ fn karn_gc_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
             return Ok(());
         }
         let mv = crate::engine::values::mana_value(g, t) as i32;
-        let x = g.perm_mut(t);
-        let (pw, tg) = (x.pow, x.tgh);
-        x.data.set(DataKey::Anim, Val::Bool(true));
-        x.pow = mv;
-        x.tgh = mv;
-        g.karn_anim.push((p, t, pw, tg));
+        let own = crate::engine::remade::base(g, t);
+        g.karn_anim.push((p, t, own.pow, own.tgh));
+        let body = crate::engine::remade::Gift { pt: Some((mv, mv)), anim: true, ..crate::engine::remade::Gift::NONE };
+        crate::engine::remade::give(g, t, body, false, KARN);
         g.bf_ver += 1;
         crate::glog!(
             g,
@@ -366,6 +364,9 @@ fn karn_gc_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     })
 }
 
+/// names Karn's animation among what was given to a permanent (`remade::take_back`)
+const KARN: &str = "karn";
+
 /// the start of p's turn: what p's Karn, the Great Creator animated is an ordinary artifact again
 pub fn karn_revert(g: &mut Game, p: PlayerId) {
     if g.karn_anim.is_empty() {
@@ -374,11 +375,11 @@ pub fn karn_revert(g: &mut Game, p: PlayerId) {
     let (mine, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut g.karn_anim).into_iter().partition(|e| e.0 == p);
     g.karn_anim = rest;
     for (_, m, pw, tg) in mine {
-        if g.perm(m).on_bf && g.printed(m).data.truthy(DataKey::Anim) {
-            let x = g.printed_mut(m);
-            x.data.set(DataKey::Anim, Val::Bool(false));
-            x.pow = pw;
-            x.tgh = tg;
+        if g.perm(m).on_bf {
+            crate::engine::remade::take_back(g, m, KARN);
+            if crate::engine::remade::base(g, m).anim {
+                crate::engine::remade::under(g, m, |b| (b.pow, b.tgh, b.anim) = (pw, tg, false));
+            }
         }
     }
     g.bf_ver += 1;

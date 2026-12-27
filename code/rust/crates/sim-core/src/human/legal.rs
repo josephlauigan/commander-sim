@@ -190,6 +190,18 @@ pub fn phyrexian_ways(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> 
     mana::phyrexian_ways_cost(g, p, gn, pips, &phyrexian(g, p, c), Some(c))
 }
 
+/// A card that counters a spell or does something else (another mode, a permanent): a person may cast it for the other
+/// whenever its type lets them
+pub fn has_other_modes(name: &str) -> bool {
+    matches!(name, "Fatehold Charm" | "Sudden Setback" | "Pyroblast" | "Red Elemental Blast")
+}
+
+/// a counterspell and nothing else. A permanent that counters as it enters or by an ability is cast like any other.
+pub fn counters_only(g: &Game, c: CardId) -> bool {
+    let d = g.db.get(c);
+    d.tag(Tag::Ctr) && !d.perm && !has_other_modes(&d.name)
+}
+
 /// Can p cast c from `zone` ('hand' or 'cmd') now? Checks where it is, timing, locks and the mana in the pool.
 pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<String> {
     let d = g.db.get(c).clone();
@@ -204,7 +216,7 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.land {
         return Some(format!("{name} is a land: play it as your land drop instead."));
     }
-    if d.tag(Tag::Ctr) {
+    if counters_only(g, c) {
         return Some(format!("{name} counters a spell: cast it when a spell you can counter is cast."));
     }
     if engine::values::silenced(g, p) {
@@ -250,6 +262,7 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
         && t.is_empty()
         && !d.tag(Tag::Wipe)
         && !crate::dsl::has_targetless_mode(g, c)
+        && name != "Fatehold Charm"
     {
         return Some(format!("{name} has no legal target right now."));
     }
@@ -651,23 +664,24 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         }
         return Some(format!("You can't cast {name} from your graveyard right now."));
     };
-    if g.db.get(c).tag(Tag::Ctr) {
+    if counters_only(g, c) || (g.db.get(c).tag(Tag::Ctr) && !super::human::counter_cands(g, p, c).is_empty()) {
         // --- gycast P2c: a counterspell is cast from the graveyard at a spell on the stack (`human::cast_counterspell`)
         if name == super::confluence::NAME {
             return Some(format!(
                 "{name} counters a spell: its modes are not supported from the graveyard (casting it as a counter needs the hand)."
             ));
         }
-        let cands: Vec<CardId> = super::human::counter_cands(g, p, c).iter().filter_map(|it| it.card).collect();
+        let cands: Vec<(u32, CardId)> =
+            super::human::counter_cands(g, p, c).iter().filter_map(|it| Some((it.id, it.card?))).collect();
         if cands.is_empty() {
             return Some(format!("{name} counters a spell: there is no spell on the stack it can counter."));
         }
         let mut first = None;
-        for sc in cands {
-            match check_counter_by(g, p, c, sc, tapping) {
-                None => return None,
-                Some(why) => first = first.or(Some(why)),
-            }
+        for (id, sc) in cands {
+            let prev = g.answered.replace(Some(id));
+            let why = check_counter_by(g, p, c, sc, tapping);
+            g.answered.set(prev);
+            first = first.or(Some(why?)); // one it can counter: no reason to give
         }
         return first;
     }

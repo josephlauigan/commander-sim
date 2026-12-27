@@ -131,7 +131,7 @@ pub fn makes_colourless(g: &Game, w: &Unit) -> bool {
             }
             None => matches!(g.perm(m).data.get(DataKey::Manatok), Some(Val::Str(s)) if s.contains('C')),
         },
-        Source::Scion(_) => true,
+        Source::Scion(m) => !crate::engine::remade::is_treasure(g, m),
         Source::Pool(k) => k.kind == Kind::C,
         _ => false,
     }

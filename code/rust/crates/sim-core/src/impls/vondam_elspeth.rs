@@ -33,7 +33,7 @@ use crate::engine::life::gain;
 use crate::engine::removal::{apply_removal, apply_removal_rest};
 use crate::engine::repl;
 use crate::engine::stack::{queue_triggers, trigger_window};
-use crate::engine::values::{colors_of, epow, equipped, indestructible, protected_from, pval, untargetable};
+use crate::engine::values::{colors_of, epow, indestructible, protected_from, pval, untargetable};
 use crate::engine::zones::{Tokens, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
@@ -153,10 +153,13 @@ pub fn left_with(g: &mut Game, m: PermId, dying: Option<Sym>) -> Res {
 /// shroud: the keyword, Whispersilk Cloak or Lightning Greaves. Nobody may target it, its controller included
 fn shrouded(g: &Game, t: PermId) -> bool {
     crate::dsl::has_kw(g, t, "shroud")
-        || equipped(g, t, Tag::Cloak)
+        || crate::engine::values::equipped_grants(g, t, Tag::Cloak)
         || g.player(g.perm(t).owner).perms.iter().any(|&e| {
             let y = g.perm(e);
-            y.attached == Some(t) && !y.neutered && y.ability_name(&g.db) == "Lightning Greaves"
+            y.attached == Some(t)
+                && !y.neutered
+                && y.ability_name(&g.db) == "Lightning Greaves"
+                && !crate::engine::remade::shadowed(g, t, e)
         })
 }
 

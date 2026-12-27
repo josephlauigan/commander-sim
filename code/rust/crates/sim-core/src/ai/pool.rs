@@ -762,7 +762,7 @@ fn skullclamp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay(g, p, 1, "", false)?;
-    g.perm_mut(e).attached = Some(m);
+    g.attach(e, m);
     if crate::impls::marchesa::doomed(g, m) {
         let st = g.turn_stamp();
         g.perm_mut(e).data.set(crate::state::DataKey::ClampedDoomed, crate::state::Val::Stamp(st));

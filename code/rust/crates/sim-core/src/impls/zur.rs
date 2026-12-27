@@ -60,7 +60,8 @@ fn add_kw(g: &mut Game, m: PermId, kw: Sym) {
 
 // ================================================================== Auras that lock a permanent down
 /// zur.LOCKS, by its LOCK_KINDS key: the Aura's kind
-const LOCKS: [(&str, &str); 7] = [
+const LOCKS: [(&str, &str); 8] = [
+    ("Infinite Coursework", "coursework"),
     ("Kasmina's Transmutation", "kasmina"),
     ("Coerced to Kill", "coerce"),
     ("Arrest", "arrest"),
@@ -78,6 +79,7 @@ fn lock_kinds(kind: &str) -> &'static [&'static str] {
         "pacify" => &["pacify"],
         "encrust" => &["frozen", "noact"],
         "kasmina" => &["neuter"],
+        "coursework" => &["neuter", "frozen"],
         "coerce" => &[], // (control, not a lock: Coerced to Kill is in garland_cards.rs)
         _ => &[],
     }
@@ -135,7 +137,7 @@ pub fn lock_attach(g: &mut Game, a: PermId, host: PermId) -> Res<bool> {
     if !g.perm(host).on_bf || !g.perm(a).on_bf {
         return Ok(false);
     }
-    g.perm_mut(a).attached = Some(host);
+    g.attach(a, host);
     if !g.auras.contains(&a) {
         g.auras.push(a);
     }
@@ -150,6 +152,14 @@ pub fn lock_attach(g: &mut Game, a: PermId, host: PermId) -> Res<bool> {
     }
     if card_name(g, a) == "Kasmina's Transmutation" {
         crate::impls::bulk_blue::kasmina_attach(g, a, host); // loses all abilities, base 1/1 (bulk_blue.rs)
+    }
+    if card_name(g, a) == "Infinite Coursework" {
+        // "When this Aura enters, tap enchanted creature. It becomes unprepared." It loses all abilities for as long as
+        // the Aura is on it (not untapping is the lock's `frozen`)
+        crate::engine::remade::apply(g, host, crate::engine::remade::Kind::Coursework, Some(a));
+        let x = g.perm_mut(host);
+        x.tapped = true;
+        x.data.remove(crate::state::DataKey::Prepared);
     }
     if card_name(g, a) == "Coerced to Kill" {
         crate::impls::garland_cards::coerce_attach(g, a, host); // you control it; base 1/1, deathtouch (garland_cards.rs)
@@ -187,11 +197,12 @@ pub fn activated(g: &Game, m: PermId) -> bool {
 /// zur.untargetable_by_you: shroud (Lightning Greaves) stops even your own spells and abilities
 pub fn untargetable_by_you(g: &Game, m: PermId) -> bool {
     let o = owner(g, m);
-    g.player(o)
-        .perms
-        .iter()
-        .any(|&e| g.perm(e).attached == Some(m) && card_name(g, e) == "Lightning Greaves" && controls(g, o, e))
-        || crate::dsl::has_kw(g, m, "shroud")
+    g.player(o).perms.iter().any(|&e| {
+        g.perm(e).attached == Some(m)
+            && card_name(g, e) == "Lightning Greaves"
+            && controls(g, o, e)
+            && !crate::engine::remade::shadowed(g, m, e)
+    }) || crate::dsl::has_kw(g, m, "shroud")
 }
 
 // ================================================================== Azorius Guildmage

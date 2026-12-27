@@ -123,9 +123,8 @@ const KAITO_EMBLEM: &str = "kaito_bane";
 fn kaito_update(g: &mut Game, src: PermId) {
     let x = g.perm(src);
     let on_ = x.on_bf && g.active == Some(x.owner) && x.loyalty.unwrap_or(0) > 0;
+    crate::engine::remade::under(g, src, |b| (b.pow, b.tgh, b.anim) = (3, 4, on_));
     let x = g.perm_mut(src);
-    (x.pow, x.tgh) = (3, 4);
-    x.data.set(DataKey::Anim, Val::Bool(on_));
     let has = x.ttypes.contains(&"ninja");
     if on_ && !has {
         x.ttypes.push("ninja");

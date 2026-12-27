@@ -577,9 +577,8 @@ fn duplicant_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     crate::glog!(g, "    Duplicant exiles {}", name_of(g, t));
     exile_perm(g, t)?;
     if live(g, src) && g.player(g.perm(t).orig).exile.contains(&cd) {
+        crate::engine::remade::under(g, src, |b| (b.pow, b.tgh) = (pw, th));
         let x = g.perm_mut(src);
-        x.pow = pw;
-        x.tgh = th;
         for ty in types {
             if !x.ttypes.contains(&ty) {
                 x.ttypes.push(ty);

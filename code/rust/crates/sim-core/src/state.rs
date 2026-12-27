@@ -308,6 +308,12 @@ pub enum DataKey {
     /// a permanent made indestructible by a Kyodai (a `Val::List` of `Val::Perm`: each Kyodai that granted it); read in
     /// `chars::has_keyword`, live only while that Kyodai's own `DataKey::Kyodai` list still names the permanent
     KyodaiOn,
+    /// the timestamp of the latest Kyodai grant (`Val::Int`): a later loss of all abilities takes it
+    KyodaiAt,
+    /// its card was put into a graveyard as it left (`zones::die`)
+    ReachedGy,
+    /// the timestamp an Aura or Equipment was last attached at (`Game::attach`, CR 613.7e)
+    AttachedAt,
     /// a token made by a Tombstone Stairwell: the Stairwell (`Val::Perm`). It is destroyed at the next end step and
     /// when that Stairwell leaves the battlefield (`impls/marchesa.rs`); appended last so no discriminant moves
     Tombspawn,
@@ -1623,9 +1629,9 @@ pub struct Game {
     pub entering_spent: u32,
     /// whether the entry now being made is of a spell that was cast (Mockingbird reads the mana spent only then)
     pub entry_was_cast: bool,
-    /// permanents entered, numbered in order (born)
     /// the source of the ability that is resolving or being activated (`stack::resolving`)
     pub resolving_src: Option<PermId>,
+    /// permanents entered, numbered in order (born)
     pub enter_no: u32,
     /// the permanents with a change in force or waiting (`engine::remade`)
     pub changed: Vec<PermId>,
@@ -1875,6 +1881,9 @@ pub struct Game {
     pub coat_cache: std::cell::RefCell<Option<(u64, Vec<(PermId, i32)>)>>,
     /// the colours the hybrid symbols of a card were last priced at (engine::hybrid; per game, never shared)
     pub hybrid_paid: std::cell::RefCell<std::collections::HashMap<CardId, String>>,
+    /// the stack item a counterspell is being weighed or paid against (`stack::stack_mv` reads its X: two of one card
+    /// may be on the stack)
+    pub answered: std::cell::Cell<Option<u32>>,
     /// some seat's deck holds Leyline of the Guildpact (set in `Game::new`); false: `chars::leyline` skips its scan
     pub leyline_deck: bool,
     /// some seat's deck holds Eldrazi Monument (set in `Game::new`); false: every Monument-aware AI read is skipped
@@ -2103,6 +2112,7 @@ impl Game {
             lineage: false,
             coat_cache: std::cell::RefCell::new(None),
             hybrid_paid: Default::default(),
+            answered: Default::default(),
             leyline_deck,
             monument_deck,
             in_rtf: false,
@@ -2337,6 +2347,17 @@ impl Game {
     pub fn printed(&self, m: PermId) -> &Perm {
         let x = self.perm(m);
         x.land_was.as_ref().map_or(x, |w| &w.perm)
+    }
+
+    /// the Aura or Equipment `a` becomes attached to `host`: it receives a new timestamp (CR 613.7e); attached where
+    /// it already is, nothing happens (701.3b)
+    pub fn attach(&mut self, a: PermId, host: PermId) {
+        if self.perm(a).attached != Some(host) {
+            let at = crate::engine::remade::stamp(self);
+            let x = self.perm_mut(a);
+            x.data.set(DataKey::AttachedAt, Val::Int(i64::from(at)));
+            x.attached = Some(host);
+        }
     }
 
     /// `printed`, to change it

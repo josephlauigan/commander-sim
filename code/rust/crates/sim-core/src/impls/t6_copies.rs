@@ -185,7 +185,7 @@ pub(crate) fn copy_of_perm(g: &Game, t: PermId, own: CopyExc) -> Option<CopyOf> 
         Some(&Val::Land(l)) => l,
         _ => t,
     };
-    let x = g.printed(t);
+    let x = &crate::engine::remade::unchanged(g, t); // no effect that changed it is copiable
     let facedown = x.cd.is_some() && x.data.truthy(DataKey::Facedown);
     let blank = facedown || x.cd.is_none_or(|c| is_blank(g, c));
     let mut o = if facedown { CopyExc::default() } else { x.exc };
@@ -226,17 +226,17 @@ pub(crate) fn show_back_face(g: &mut Game, p: PlayerId, m: PermId, src: &crate::
     let turns = g.player(p).turns as i64;
     let zilortha = crate::impls::card_models3::is_zilortha(src, &g.db);
     let face = g.perm(m).cd.map(|c| name_of(g, c).split(" // ").next().unwrap_or("").to_string()).unwrap_or_default();
+    let mut shown: (Option<(i32, i32)>, Option<bool>, bool) = (None, None, false); // size, lifelink, animated
     let x = g.perm_mut(m);
     if src.data.truthy(DataKey::Reflection) {
         x.data.set(DataKey::Reflection, Val::Bool(true));
         x.data.set(DataKey::Flipped, Val::Int(turns));
     } else if zilortha {
         // Invasion of Ikoria's back face: a legendary 8/8 creature under its own name
-        x.data.set(DataKey::Anim, Val::Bool(true));
+        shown = (Some((8, 8)), None, true);
         if x.exc.name.is_none() {
             x.name = src.name; // "except its name is Sakashima the Impostor" wins over the face's name
         }
-        (x.pow, x.tgh) = (8, 8);
     } else {
         x.data.set(DataKey::Flipped, Val::Bool(true));
     }
@@ -246,16 +246,25 @@ pub(crate) fn show_back_face(g: &mut Game, p: PlayerId, m: PermId, src: &crate::
     let (pt, colors) = match face.as_str() {
         "Kuja, Genome Sorcerer" => (Some((4, 6)), None),
         "Cecil, Dark Knight" => {
-            (x.dt, x.lifelink) = (false, true);
+            shown.1 = Some(true);
             (Some((4, 4)), Some(Colors::from_letters("W")))
         }
         "Archangel Avacyn" => (Some((6, 5)), Some(Colors::from_letters("R"))),
         _ => (None, None),
     };
     if let Some(pt) = pt.filter(|_| x.exc.pt.is_none()) {
-        (x.pow, x.tgh) = pt;
+        shown.0 = Some(pt);
     }
     x.exc.colors = x.exc.colors.or(colors);
+    crate::engine::remade::under(g, m, |b| {
+        if let Some(pt) = shown.0 {
+            (b.pow, b.tgh) = pt;
+        }
+        if let Some(lifelink) = shown.1 {
+            (b.dt, b.lifelink) = (false, lifelink);
+        }
+        b.anim |= shown.2;
+    });
     g.selfpt = true;
 }
 

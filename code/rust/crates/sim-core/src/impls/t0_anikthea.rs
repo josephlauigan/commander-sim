@@ -671,9 +671,10 @@ fn wake_mana(g: &Game, src: Src, p: PlayerId, _l: crate::ids::PermId) -> i32 {
 /// devotion decides whether a God is a creature (the compiled data gives it no creature type)
 fn god_update(g: &mut Game, src: PermId, col: char, pt: (i32, i32)) {
     let on_ = super::rules2::devotion(g, owner(g, src), col) >= 5;
-    let x = g.perm_mut(src);
-    (x.pow, x.tgh) = pt;
-    x.data.set(DataKey::Anim, Val::Bool(on_));
+    crate::engine::remade::under(g, src, |b| {
+        (b.pow, b.tgh) = pt;
+        b.anim = on_;
+    });
 }
 
 fn heliod_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
@@ -997,10 +998,10 @@ fn cacophony_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         && on_bf(g, src)
         && trigger_window(g, o, Some(src), "becomes a 6/6 Nightmare God", Some(3.0))?
     {
+        let body = crate::engine::remade::Gift { pt: Some((6, 6)), anim: true, ..crate::engine::remade::Gift::NONE };
+        crate::engine::remade::give(g, src, body, true, CACOPHONY_ANIM);
         let x = g.perm_mut(src);
-        x.data.set(DataKey::Anim, Val::Bool(true));
         x.data.set(DataKey::Legendary, Val::Bool(true));
-        (x.pow, x.tgh) = (6, 6);
         for k in ["menace", "deathtouch"] {
             if !x.eot_kw.contains(&k) {
                 x.eot_kw.push(k);
@@ -1010,11 +1011,12 @@ fn cacophony_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
+/// names Cacophony Unleashed's animation among what was given to it (`remade::take_back`)
+const CACOPHONY_ANIM: &str = "cacophony";
+
 /// until end of turn ends: it is only an enchantment again
 fn cacophony_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    if g.printed(src).data.truthy(DataKey::Anim) {
-        g.printed_mut(src).data.set(DataKey::Anim, Val::Bool(false));
-    }
+    crate::engine::remade::take_back(g, src, CACOPHONY_ANIM);
     // "legendary" was granted by the same until-end-of-turn effect
     g.printed_mut(src).data.set(DataKey::Legendary, Val::Bool(false));
     Ok(())

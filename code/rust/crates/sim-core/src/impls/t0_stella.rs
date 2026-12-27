@@ -1099,7 +1099,7 @@ pub fn mirror_revert(g: &mut Game) {
             x.data.remove(DataKey::Vanish);
         }
         if ended.back {
-            x.data.remove(DataKey::Anim); // (Zilortha, Invasion of Ikoria's back face)
+            crate::engine::remade::under(g, m, |b| b.anim = false); // (Zilortha, Invasion of Ikoria's back face)
         }
         crate::impls::alela::set_face(g, m, back);
         g.perm_mut(m).sick = false;
@@ -1110,6 +1110,12 @@ pub fn mirror_revert(g: &mut Game) {
             if let Some(n) = e.name {
                 g.printed_mut(m).name = crate::sym::intern(&g.db.get(n).name);
             }
+            crate::engine::remade::under(g, m, |b| {
+                if let Some(pt) = e.pt {
+                    (b.pow, b.tgh) = pt;
+                }
+                b.fly |= e.fly;
+            });
         }
     }
 }
@@ -1611,10 +1617,8 @@ fn stagecoach_crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
         crate::impls::t0_captain::became_tapped(g, m); // Captain America, Living Legend
     }
     let now = Val::Stamp(g.turn_stamp());
-    let x = g.perm_mut(src);
-    x.data.set(DataKey::Anim, Val::Bool(true));
-    (x.pow, x.tgh) = (0, 5);
-    x.data.set(DataKey::Crewed, now);
+    g.perm_mut(src).data.set(DataKey::Crewed, now);
+    crate::engine::remade::under(g, src, |b| (b.pow, b.tgh, b.anim) = (0, 5, true));
     crate::glog!(g, "  {} crews Smoldering Stagecoach", pname(g, p));
     Ok(())
 }

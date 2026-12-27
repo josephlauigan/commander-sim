@@ -5,7 +5,8 @@ use crate::hooks::{Registry, Src};
 use crate::ids::{CardId, PlayerId};
 use crate::state::Game;
 
-/// One complete counter, including marks, artifact lands and the tokens represented by counters.
+/// The artifacts p controls, the one count of them: the permanents (cards, artifact tokens, what was marked one) and
+/// artifact lands, each once, none phased out, and the Treasure, Food, Clue and Blood tokens kept as counters.
 /// Lattice's unmodelled artifact layer is deliberately not inferred here; Karn's upkeep count stays unchanged.
 pub fn artifacts(g: &Game, p: PlayerId) -> i32 {
     let pl = g.player(p);

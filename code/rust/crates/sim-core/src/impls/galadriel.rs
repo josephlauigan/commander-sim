@@ -1160,7 +1160,7 @@ fn abduction(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     };
     use crate::engine::control::{Duration, gain_control};
     if g.perm(t).owner == p {
-        g.perm_mut(src).attached = Some(t);
+        g.attach(src, t);
         gain_control(g, p, t, Duration::Attached(src)); // (it keeps the creature if an earlier effect on it ends)
         return abduction_untap(g, p, src, t);
     }
@@ -1172,7 +1172,7 @@ fn abduction(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let paid = crate::engine::ward::pay_ward(g, p, t)?;
-    g.perm_mut(src).attached = Some(t);
+    g.attach(src, t);
     if paid {
         gain_control(g, p, t, Duration::Attached(src));
     }
@@ -1702,11 +1702,8 @@ pub fn turn_face_up(g: &mut Game, p: PlayerId, m: PermId) {
         Some(Val::List(v)) if v.len() == 2 => (v[0].int() as i32, v[1].int() as i32),
         _ => (x.pow, x.tgh),
     };
-    x.pow = pw;
-    x.tgh = tg;
-    x.neutered = false;
     x.data.remove(DataKey::Facedown);
-    crate::engine::remade::rebase(g, m, pw, tg); // what else changed it still holds
+    crate::engine::remade::under(g, m, |b| (b.pow, b.tgh, b.neutered) = (pw, tg, false)); // what else changed it still holds
     crate::glog!(g, "  {} turns {} face up", pname(g, p), name_of(g, m));
 }
 

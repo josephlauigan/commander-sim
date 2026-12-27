@@ -273,7 +273,7 @@ fn coat_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         if let Some(t) = to
             && crate::engine::ward::pay_ward(g, o, t)?
         {
-            g.perm_mut(src).attached = to;
+            g.attach(src, t);
         }
     }
     Ok(())
@@ -590,10 +590,8 @@ pub(crate) fn sundering_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> 
         let cd = g.perm(src).cd;
         apply_removal(g, Some(p), t, "exile", cd)?;
         if on(g, p, src) && g.perm(src).can_transform() {
-            let x = g.perm_mut(src);
-            x.data.set(DataKey::Hydaelyn, Val::Bool(true));
-            x.pow = 4;
-            x.tgh = 4;
+            g.perm_mut(src).data.set(DataKey::Hydaelyn, Val::Bool(true));
+            crate::engine::remade::under(g, src, |b| (b.pow, b.tgh) = (4, 4));
             crate::glog!(g, "    Venat transforms into Hydaelyn, the Mothercrystal");
         }
         Ok(())
@@ -646,8 +644,10 @@ fn blessing(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let turns = g.player(p).turns as i64;
     repl::put_plus(g, t, 1); // the counters step (Stage C: was a direct write)
+    let at = i64::from(crate::engine::remade::stamp(g)); // a later loss of all abilities takes it
     let x = g.perm_mut(t);
-    x.data.set(DataKey::IndestrUntil, Val::List(vec![Val::Player(p), Val::Int(turns)])); // engine.indestructible
+    let until = vec![Val::Player(p), Val::Int(turns), Val::Int(at)];
+    x.data.set(DataKey::IndestrUntil, Val::List(until)); // engine.indestructible
     crate::glog!(
         g,
         "    Hydaelyn blesses {}: a +1/+1 counter, indestructible until {}'s next turn",
@@ -913,7 +913,7 @@ fn kaldra_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let k = make_tokens(g, p, spec)?;
     if let Some(&k) = k.first() {
         for e in pieces {
-            g.perm_mut(e).attached = Some(k);
+            g.attach(e, k);
         }
         g.perm_mut(k).data.set(DataKey::Indestr, Val::Bool(true));
         crate::glog!(g, "  {} creates Kaldra wearing Sword, Shield and Helm", pname(g, p));
@@ -1150,7 +1150,7 @@ fn spark_attach(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         max_by(&cs, |m| epow(g, m) as f64)
     });
     if let Some(t) = t {
-        g.perm_mut(src).attached = Some(t);
+        g.attach(src, t);
         repl::put_plus(g, t, 1);
     }
     Ok(())

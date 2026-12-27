@@ -143,7 +143,7 @@ pub fn attach(g: &mut Game, e: PermId, m: PermId) -> bool {
         return true;
     }
     crate::glog!(g, "    {} attaches to {}", g.perm(e).name, g.perm(m).name);
-    g.perm_mut(e).attached = Some(m);
+    g.attach(e, m);
     true
 }
 
@@ -188,12 +188,7 @@ pub fn best_holder_from(g: &Game, p: PlayerId, source: crate::cards::Colors) -> 
 }
 
 fn metalcraft(g: &Game, p: PlayerId) -> bool {
-    // three or more artifacts: the Treasure, Food, Clue and Blood tokens (counters on the player) are artifacts too
-    let pl = g.player(p);
-    let tokens =
-        (pl.tokens_there().treasures + pl.tokens_there().foods + pl.tokens_there().clues + pl.tokens_there().bloods)
-            as usize;
-    pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() + tokens >= 3
+    crate::impls::mycosynth_golem::artifacts(g, p) >= 3
 }
 
 /// the equip cost of Equipment e (printed `base`) onto creature m, with the cards that change it; {0} for the first
@@ -1144,7 +1139,7 @@ pub fn cmd_stays_in_hand(g: &Game, owner: PlayerId) -> bool {
 /// with metalcraft (counting the piece about to be cast), Ardenn on the battlefield (re-attaches every combat) and
 /// Kor Outfitter in hand (attaches on entering) make equips free.
 fn equip_engine(g: &Game, p: PlayerId) -> (bool, u32) {
-    let artifacts = g.player(p).perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count();
+    let artifacts = crate::impls::mycosynth_golem::artifacts(g, p);
     let puresteel = creature_named(g, p, "Puresteel Paladin").is_some() && artifacts + 1 >= 3;
     let ardenn = creature_named(g, p, "Ardenn, Intrepid Archaeologist").is_some();
     let outfitter = in_hand(g, p, "Kor Outfitter");

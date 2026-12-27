@@ -410,7 +410,7 @@ fn aura_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         }
         return Ok(());
     };
-    g.perm_mut(src).attached = Some(host);
+    g.attach(src, host);
     g.auras.push(src);
     g.dsl_on = true;
     crate::glog!(g, "    {} enchants {}", card_name(g, src), name_of(g, host));
@@ -501,7 +501,7 @@ fn copied_reanimator(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         if &*name == DANCE {
             g.perm_mut(t).tapped = true;
         }
-        g.perm_mut(m).attached = Some(t);
+        g.attach(m, t);
         g.auras.push(m);
         crate::glog!(g, "    {name} returns {} and enchants it", g.db.get(c).name);
     }
@@ -689,7 +689,7 @@ pub fn attach_copied_aura(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     }
     // (Song of the Dryads, Imprisoned in the Moon attach themselves to the land they made)
     if g.perm(m).on_bf && g.perm(m).attached.is_none() {
-        g.perm_mut(m).attached = Some(host);
+        g.attach(m, host);
         g.auras.push(m);
     }
     Ok(())
@@ -2047,7 +2047,7 @@ fn ophiomancer(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 /// beginning of your upkeep, return the best creature card from your graveyard to the battlefield.
 fn soul_stone_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m == src {
-        g.perm_mut(src).data.set(DataKey::Indestr, Val::Bool(true));
+        crate::engine::remade::under(g, src, |b| b.indestr = true); // its own ability: a loss takes it
     }
     Ok(())
 }

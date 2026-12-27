@@ -369,6 +369,7 @@ fn respond_loop(g: &mut Game, q: PlayerId, prompt: &str, spell: Option<CardId>, 
             // an exiled card played free this turn (Urza's {5}, Triple Triad): a counterspell goes on the stack at a spell
             let c = act.get("card").and_then(Value::as_u64).map(|i| CardId(i as u16));
             if let Some(c) = c.filter(|&c| g.db.get(c).tag(Tag::Ctr) && g.players.iter().any(|x| x.exile.contains(&c)))
+                && (legal::counters_only(g, c) || !counter_cands(g, q, c).is_empty())
             {
                 if let Some(why) = cast_counterspell_free(g, q, c)? {
                     tell_invalid(&h, q, &why);
@@ -396,11 +397,14 @@ fn respond_loop(g: &mut Game, q: PlayerId, prompt: &str, spell: Option<CardId>, 
                     return Ok(());
                 }
                 if g.db.get(c).tag(Tag::Ctr) {
-                    if let Some(why) = cast_counterspell(g, q, c)? {
-                        tell_invalid(&h, q, &why);
-                        continue;
+                    let Some(counters) = answers_a_spell(g, q, c, "hand")? else { continue };
+                    if counters {
+                        if let Some(why) = cast_counterspell(g, q, c)? {
+                            tell_invalid(&h, q, &why);
+                            continue;
+                        }
+                        return Ok(());
                     }
-                    return Ok(());
                 }
                 if cards::copy_card(g, c) {
                     // Return the Favor, Dualcaster Mage: copy the spell
@@ -428,6 +432,27 @@ fn respond_loop(g: &mut Game, q: PlayerId, prompt: &str, spell: Option<CardId>, 
         }
     }
     Ok(())
+}
+
+/// Is c, a card that counters a spell, cast at a spell on the stack? A card with another mode
+/// (`legal::has_other_modes`) is asked about when both are open; None when the person backs out
+fn answers_a_spell(g: &mut Game, q: PlayerId, c: CardId, zone: &str) -> Res<Option<bool>> {
+    if legal::counters_only(g, c) {
+        return Ok(Some(true));
+    }
+    if counter_cands(g, q, c).is_empty() {
+        return Ok(Some(false));
+    }
+    if g.db.get(c).perm {
+        return Ok(Some(true)); // cast with a spell there, it is cast to answer it
+    }
+    let other = if zone == "gy" { legal::check_cast_gy(g, q, c) } else { legal::check_cast(g, q, c, zone) };
+    if other.is_some() {
+        return Ok(Some(true));
+    }
+    let labels = ["at a spell on the stack".to_string(), "its other mode".to_string()];
+    let prompt = format!("{}: cast it how?", card_name(g, c));
+    Ok(choices::choose(g, q, "choose", &prompt, &labels, Some("cancel"), None)?.map(|k| k == 0))
 }
 
 /// q casts counterspell c at a spell on the stack (the top one, or one they pick when there are several it can
@@ -465,7 +490,7 @@ pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
             let ok = !trap || exile;
             // (a counterspell targets a spell: --- gycast P2c: not an ability or a trigger, which has a source card)
             ok && it.kind == StackKind::Spell
-                && it.card.is_some_and(|sc| stack::counter_ok(g, c, sc))
+                && stack::counter_ok_item(g, c, it)
                 && (stack::counterable(g, it) || exile)
         })
         .collect()
@@ -547,6 +572,18 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
         Ok(x) => x,
         Err(why) => return Ok(Some(why)),
     };
+    // (the costs below are read against the spell chosen, which may lie under another of the same card)
+    stack::answering(g, id, |g| cast_counterspell_at(g, q, c, id, spell, also))
+}
+
+fn cast_counterspell_at(
+    g: &mut Game,
+    q: PlayerId,
+    c: CardId,
+    id: u32,
+    spell: CardId,
+    also: Vec<CardId>,
+) -> Res<Option<String>> {
     if let Some(why) = legal::check_counter(g, q, c, spell) {
         return Ok(Some(why));
     }
@@ -694,7 +731,7 @@ pub fn apply(g: &mut Game, p: PlayerId, act: &Value) -> Res<Option<String>> {
         if let Some(why) = legal::check_cast_exile(g, p, c) {
             return Ok(Some(why));
         }
-        if g.db.get(c).tag(Tag::Ctr) {
+        if legal::counters_only(g, c) {
             // (the stack is empty here; with a spell on it the response loop casts the counterspell)
             return Ok(Some(format!("{} has nothing to counter right now.", card_name(g, c))));
         }
@@ -774,7 +811,10 @@ pub fn apply(g: &mut Game, p: PlayerId, act: &Value) -> Res<Option<String>> {
             return Ok(Some(why));
         }
         if g.db.get(c).tag(Tag::Ctr) {
-            return cast_counterspell(g, p, c); // --- gycast P2c: a counterspell cast from the graveyard at a spell
+            let Some(counters) = answers_a_spell(g, p, c, "gy")? else { return Ok(None) };
+            if counters {
+                return cast_counterspell(g, p, c); // --- gycast P2c: a counterspell cast from the graveyard at a spell
+            }
         }
         if cards::gy_override(g, c) {
             return cards::cast_from_gy(g, p, c); // graveyard casts the card code keeps for you
@@ -1167,6 +1207,45 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             ctx.mastery_pick = Some(pick);
         }
     }
+    if cname == "Fatehold Charm" {
+        // its other modes (the spell one is cast at a spell, `cast_counterspell`)
+        let mut modes = vec![
+            ("draw a card and empower Jace 2", Some("draw")),
+            ("creatures you control get +1/+2 until end of turn", Some("pump")),
+        ];
+        if legal::spell_targets(g, p, c).is_some_and(|t| !t.is_empty()) {
+            modes.push(("return target creature to its owner's hand", None));
+        }
+        let labels: Vec<String> = modes.iter().map(|m| m.0.to_string()).collect();
+        let prompt = format!("{cname}: choose a mode");
+        let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
+        ctx.mode = modes[k].1;
+    }
+    if cname == "Final Showdown" {
+        // spree: any number of modes, at least one, each with its additional cost (CR 702.172)
+        let mut chosen = String::new();
+        loop {
+            let left: Vec<_> =
+                crate::impls::bulk_white::SHOWDOWN_MODES.iter().filter(|m| !chosen.contains(m.0)).collect();
+            if left.is_empty() {
+                break;
+            }
+            let mut labels: Vec<String> = left.iter().map(|m| m.3.to_string()).collect();
+            if !chosen.is_empty() {
+                labels.push("no more modes".into());
+            }
+            let prompt = format!("{cname}: choose a mode");
+            let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
+            let Some(&&(letter, extra, more, _)) = left.get(k) else { break };
+            chosen.push(letter);
+            gn += extra;
+            pips.push_str(more);
+        }
+        if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
+            return Ok(Some(format!("Can't cast {cname}. {why}")));
+        }
+        ctx.mode = Some(intern(&chosen));
+    }
     match cards::cast_target(g, p, c)? {
         cards::CastTarget::NotNeeded => {}
         cards::CastTarget::Cancelled => return Ok(None),
@@ -1182,6 +1261,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     // (a modal spell with a mode that asks for no permanent is cast with no target when there is none)
     if let Some(tgts) = legal::spell_targets(g, p, c)
+        && !(cname == "Fatehold Charm" && ctx.mode.is_some())
         && !(tgts.is_empty() && crate::dsl::has_targetless_mode(g, c))
     {
         // targets are chosen before the spell is paid for

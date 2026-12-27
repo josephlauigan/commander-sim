@@ -208,7 +208,7 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         let was = g.perm(m).name;
         let l = land_auras::make_land(g, m, kind, aura.is_some())?;
         if let Some(a) = aura {
-            g.perm_mut(a).attached = Some(l);
+            g.attach(a, l);
             if !g.auras.contains(&a) {
                 g.auras.push(a);
             }
@@ -1335,12 +1335,13 @@ fn artifact_lands(g: &Game, p: PlayerId) -> Vec<PermId> {
 fn tezz_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     for m in g.player(p).perms.clone() {
         if crate::engine::values::is_artifact_perm(g, m) {
-            crate::engine::remade::apply(g, m, Kind::Tezzeret, None);
-            g.perm_mut(m).sick = false;
+            crate::engine::remade::apply(g, m, Kind::Tezzeret, None); // no haste: a new one is still sick
         }
     }
     for l in artifact_lands(g, p) {
+        let sick = g.perm(l).sick; // (a land played this turn is a creature that can't attack)
         let m = crate::impls::lands::animate(g, p, l, 5, 5, &[], false);
+        g.perm_mut(m).sick = sick;
         g.perm_mut(m).data.set(DataKey::Artifact, Val::Bool(true)); // (the creature record has no card to say so)
     }
     Ok(())

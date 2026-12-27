@@ -218,7 +218,9 @@ fn targets_of(
             }
             // damage is aimed where it kills: a creature's toughness, or a planeswalker's loyalty
             let walker = !is_c && ty.has(Types::PLANESWALKER);
-            if let Some(n) = dmg_amount(kind, "dmg").filter(|_| !destroy_art)
+            // (what a modal spell's other mode takes it may destroy instead: Rip Apart's artifact or enchantment)
+            let other_mode = tgt.split_once('|').is_some_and(|(_, rest)| takes(g, rest, m, ty));
+            if let Some(n) = dmg_amount(kind, "dmg").filter(|_| !destroy_art && !other_mode)
                 && (match crate::impls::t3_aurelia::gisela_scale(g, q, n) {
                     n if walker => g.perm(m).loyalty.unwrap_or(0) > n,
                     n => !is_c || etgh(g, m) > n,

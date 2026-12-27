@@ -77,6 +77,7 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
         Discard,
         Tap(PermId),
         Behold(crate::impls::t12_lathril::Behold),
+        Give(crate::engine::zones::Sacrifice),
     }
     for t in texts {
         let mut choice = None;
@@ -89,6 +90,35 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
             };
             if let Some(l) = min_by(&lands, key) {
                 choice = Some(Choice::Land(l));
+            }
+        } else if t.contains("sacrifice a nonland permanent") {
+            // Rite of Oblivion: anything that is no land, a counted token (a Treasure ...) among them
+            let cands: Vec<Sacrifice> = sacrificeable(g, p).into_iter().filter(|x| !x.is_land(g)).collect();
+            if crate::human::is_human(g, p) && !dry && !cands.is_empty() {
+                let labels: Vec<String> = cands
+                    .iter()
+                    .map(|&x| match x {
+                        Sacrifice::Perm(m) => crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m)),
+                        Sacrifice::Token(kind) => format!("a {kind} token"),
+                    })
+                    .collect();
+                let prompt = format!("{}: sacrifice which nonland permanent?", g.db.get(c).name);
+                let Some(k) = crate::human::choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?
+                else {
+                    return Ok(false);
+                };
+                choice = Some(Choice::Give(cands[k]));
+            } else {
+                // the AI gives up only what it can spare, never its commander
+                let person = crate::human::is_human(g, p);
+                let worth = |x: Sacrifice| crate::ai::values::read_as(g, p, || x.worth(g, p));
+                let spare: Vec<Sacrifice> = cands
+                    .into_iter()
+                    .filter(|&x| {
+                        person || (!matches!(x, Sacrifice::Perm(m) if g.perm(m).is_cmd) && worth(x) < NONLAND_SPARE)
+                    })
+                    .collect();
+                choice = min_by(&spare, worth).map(Choice::Give);
             }
         } else if crate::human::is_human(g, p)
             && let Some(what) = sac_phrase(&t)
@@ -196,6 +226,12 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                     )?;
                 }
             }
+            Choice::Give(x) => {
+                if let Sacrifice::Perm(m) = x {
+                    g.sac_snapshot = Some((crate::engine::values::mana_value(g, m), etgh(g, m)));
+                }
+                sacrifice_one(g, p, x)?;
+            }
             Choice::Sac(Fodder::Perm(m)) => {
                 g.sac_snapshot = Some((crate::engine::values::mana_value(g, m), etgh(g, m)));
                 die(g, m, "sac")?;
@@ -218,6 +254,9 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
     }
     Ok(true)
 }
+
+/// what the AI will give up for "sacrifice a nonland permanent": less than this in `Sacrifice::worth`
+const NONLAND_SPARE: f64 = 2.5;
 
 /// the card the AI discards as an additional cost of the spell `c` (c itself is never the card; the hand has another
 /// card): with a discard payoff out the card whose discard pays most (`discard_engine::pick_discards`), else a spare
@@ -1234,6 +1273,14 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     } else {
         ctx
     };
+    // Fatehold Charm's draw and team modes (its spell and creature modes are its `ctr` and `rem` tags)
+    if let Some(m @ ("draw" | "pump")) = ctx.mode
+        && &*g.db.get(c).name == "Fatehold Charm"
+    {
+        crate::impls::alela::fatehold_mode(g, p, m)?;
+        to_gy_or_exile(g, p, c, ctx, zone, false);
+        return Ok(());
+    }
     // a person's Teferi's Protection (practice mode): the engine's effect (the AI casts it through its own code);
     // "Exile Teferi's Protection"
     if &*g.db.get(c).name == crate::engine::zones::TEFERIS_PROTECTION && crate::human::is_human(g, p) {
@@ -1752,7 +1799,8 @@ fn copy_spell_as(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: 
         return crate::human::urdragon::twinflame_copy(g, p, c, &ctx);
     }
     let t = &g.db.get(c).tags;
-    if g.over || t.has(Tag::Ctr) || (t.has(Tag::Crackle) && ctx.x == 0) {
+    let counters = t.has(Tag::Ctr) && ctx.target.is_none() && ctx.mode.is_none(); // (a copy of its other mode resolves)
+    if g.over || counters || (t.has(Tag::Crackle) && ctx.x == 0) {
         return Ok(()); // nothing to counter; X copies as 0
     }
     resolve(g, p, c, &ctx, "copy")

@@ -986,13 +986,13 @@ fn embercleave(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if person {
         // a person chooses the creature
         if let Some(x) = crate::human::urdragon::pick_attach_target(g, o, "Embercleave", src)? {
-            g.perm_mut(src).attached = Some(x);
+            g.attach(src, x);
         }
         return Ok(());
     }
     let cr = ready(g);
     if let Some(x) = first_max(&cr, |x| (!g.perm(x).sick, epow(g, x))) {
-        g.perm_mut(src).attached = Some(x);
+        g.attach(src, x);
     }
     Ok(())
 }

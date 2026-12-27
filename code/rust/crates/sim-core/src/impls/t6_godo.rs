@@ -568,11 +568,9 @@ pub fn tez_emblem(g: &mut Game, p: PlayerId) -> Res {
             continue;
         }
         if !g.is_creature(t) {
-            let x = g.perm_mut(t);
-            x.data.set(crate::state::DataKey::Anim, crate::state::Val::Bool(true));
-            x.pow = 0;
-            x.tgh = 0;
-            x.ttypes.push("robot");
+            use crate::engine::remade::{Gift, give};
+            give(g, t, Gift { pt: Some((0, 0)), anim: true, ..Gift::NONE }, false, "");
+            g.perm_mut(t).ttypes.push("robot");
         }
         repl::put_plus(g, t, 3);
         crate::glog!(g, "    Tezzeret's emblem: three +1/+1 counters on {}", g.perm(t).name);

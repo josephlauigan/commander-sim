@@ -28,8 +28,8 @@ use crate::engine::stack::{
 };
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{
-    card_name, card_tag, chasm, commander_out, epow, equipped, etgh, find, has, has_type, indestructible,
-    player_hexproof, protected_from, pval, stopped, threat, untargetable,
+    card_name, card_tag, chasm, commander_out, epow, etgh, find, has, has_type, indestructible, player_hexproof,
+    protected_from, pval, stopped, threat, untargetable,
 };
 use crate::engine::zones::{
     Enter, TOKEN_CAP, Tokens, Zone, amass, die, discard_cards, discard_index, draw, enter, exiled_from_bf, landfall,
@@ -569,10 +569,8 @@ fn vraska_minus2(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         && crate::engine::ward::pay_ward(g, p, t)?
         && g.perm(t).on_bf
     {
-        // the card itself goes nowhere (Python: leave without to_zone_card)
-        let q = g.perm(t).owner;
-        leave(g, t)?;
-        g.player_mut(q).tokens.make("Treasure", 1, false);
+        crate::engine::remade::make_treasure(g, t);
+        crate::engine::life::check_state(g)?; // what was attached to the creature falls off
     }
     Ok(true)
 }
@@ -976,9 +974,8 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
         if kefka {
             let t = g.player(p).turns;
             g.player_mut(p).milestone.entry("kefka").or_insert(t);
-            let x = g.perm_mut(src);
-            x.data.set(DataKey::Ruin, Val::Bool(true));
-            (x.pow, x.tgh, x.fly) = (5, 7, true);
+            g.perm_mut(src).data.set(DataKey::Ruin, Val::Bool(true));
+            crate::engine::remade::under(g, src, |b| (b.pow, b.tgh, b.fly) = (5, 7, true));
         }
         crate::glog!(
             g,
@@ -1768,7 +1765,7 @@ fn nim_return(g: &mut Game, src: Src, m: PermId) -> Res {
         }
         remove_card(&mut g.player_mut(p).gy, cd);
         let n = enter(g, p, cd, Enter { orig: Some(p), ..Enter::default() })?;
-        g.perm_mut(src).attached = Some(n);
+        g.attach(src, n);
         crate::glog!(g, "    {} pays 4: Nim Deathmantle returns {}", g.player(p).name, g.perm(n).name);
         return Ok(());
     }
@@ -1789,7 +1786,7 @@ fn nim_return(g: &mut Game, src: Src, m: PermId) -> Res {
     }
     remove_card(&mut g.player_mut(p).gy, cd);
     let n = enter(g, p, cd, Enter { orig: Some(p), ..Enter::default() })?;
-    g.perm_mut(src).attached = Some(n);
+    g.attach(src, n);
     crate::glog!(g, "    {} pays 4: Nim Deathmantle returns {}", g.player(p).name, g.perm(n).name);
     Ok(())
 }
@@ -2981,7 +2978,7 @@ fn summit_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ======================================================== the rest of the Sauron section (cards in no list now)
 /// mine.helm_hexproof: Champion's Helm gives hexproof while the creature is legendary
 pub fn helm_hexproof(g: &Game, m: PermId) -> bool {
-    equipped(g, m, Tag::Helm) && is_legendary(g, m)
+    crate::engine::values::equipped_grants(g, m, Tag::Helm) && is_legendary(g, m)
 }
 
 /// names Orc: each other Orc (and every new Orc Army) enters with an additional +1/+1 counter

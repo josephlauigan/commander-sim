@@ -331,10 +331,10 @@ pub fn end_of_combat(g: &mut Game, p: PlayerId) -> Res {
 /// turn::end_step: Kaya's deathtouch ends; Neriv's cards that were put in hand for the turn go back to exile
 pub fn end_cleanup(g: &mut Game, p: PlayerId) {
     for m in g.field(p) {
+        crate::engine::remade::take_back(g, m, "kaya_dt");
         if g.printed(m).eot_kw.contains(&"kaya_dt") {
-            let x = g.printed_mut(m);
-            x.dt = false;
-            x.eot_kw.retain(|k| *k != "kaya_dt");
+            crate::engine::remade::under(g, m, |b| b.dt = false);
+            g.printed_mut(m).eot_kw.retain(|k| *k != "kaya_dt");
         }
     }
     if g.player(p).neriv.is_empty() {
@@ -770,10 +770,9 @@ fn kaya_plus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 /// +1: creatures you control gain deathtouch until end of turn; a +1/+1 counter on up to one creature token
 fn kaya_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     for m in creatures(g, p) {
-        let x = g.perm_mut(m);
-        if !x.dt {
-            x.dt = true;
-            x.eot_kw.push("kaya_dt");
+        if !g.perm(m).dt {
+            crate::engine::remade::give(g, m, crate::engine::remade::Gift::DEATHTOUCH, true, "kaya_dt");
+            g.perm_mut(m).eot_kw.push("kaya_dt");
         }
     }
     let toks = token_creatures(g, p);

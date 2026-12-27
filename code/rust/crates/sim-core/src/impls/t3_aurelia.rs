@@ -99,7 +99,7 @@ fn next_turn_damage(g: &Game, p: PlayerId) -> i32 {
 /// Fortune). Nothing about Oracle is left out.
 fn glory_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     for m in creatures(g, p) {
-        g.perm_mut(m).data.set(DataKey::Indestr, Val::Bool(true));
+        crate::engine::remade::give(g, m, crate::engine::remade::Gift::INDESTRUCTIBLE, false, "");
     }
     crate::glog!(
         g,
@@ -305,7 +305,7 @@ fn odric_combat(g: &mut Game, src: Src, _active: PlayerId) -> Res {
         for &kw in &shared {
             if kw == "deathtouch" {
                 if !g.perm(m).dt {
-                    g.perm_mut(m).dt = true;
+                    crate::engine::remade::give(g, m, crate::engine::remade::Gift::DEATHTOUCH, true, "odric_dt");
                     grant(g, m, "odric_dt");
                 }
             } else {
@@ -321,10 +321,10 @@ fn odric_combat(g: &mut Game, src: Src, _active: PlayerId) -> Res {
 fn odric_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let o = owner(g, src);
     for m in g.field(o) {
+        crate::engine::remade::take_back(g, m, "odric_dt");
         if g.printed(m).eot_kw.contains(&"odric_dt") {
-            let x = g.printed_mut(m);
-            x.dt = false;
-            x.eot_kw.retain(|k| *k != "odric_dt");
+            crate::engine::remade::under(g, m, |b| b.dt = false);
+            g.printed_mut(m).eot_kw.retain(|k| *k != "odric_dt");
         }
     }
     Ok(())
@@ -538,9 +538,7 @@ pub fn gisela_scale(g: &Game, victim: PlayerId, n: i32) -> i32 {
 fn iroas_update(g: &mut Game, src: PermId) {
     let o = owner(g, src);
     let dev = crate::impls::rules2::devotion_to(g, o, "RW"); // a {R/W} symbol counts once
-    let x = g.perm_mut(src);
-    (x.pow, x.tgh) = (7, 4);
-    x.data.set(DataKey::Anim, Val::Bool(dev >= 7));
+    crate::engine::remade::under(g, src, |b| (b.pow, b.tgh, b.anim) = (7, 4, dev >= 7));
 }
 
 fn iroas_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {

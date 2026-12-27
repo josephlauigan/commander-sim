@@ -464,7 +464,7 @@ fn chip_attach(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "reconfigure", None, None)? || !live(g, h) {
         return Ok(true);
     }
-    g.perm_mut(src).attached = Some(h);
+    g.attach(src, h);
     crate::glog!(g, "  The Reality Chip attaches to {}", g.perm(h).name);
     Ok(true)
 }
@@ -494,14 +494,7 @@ fn charge(g: &Game, l: PermId) -> i64 {
 }
 
 fn artifacts_of(g: &Game, p: PlayerId) -> u32 {
-    let pl = g.player(p);
-    let perms = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() as u32;
-    let lands = pl
-        .lands
-        .iter()
-        .filter(|&&l| !pl.perms.contains(&l) && crate::engine::values::ptypes(g, l).has(Types::ARTIFACT))
-        .count() as u32;
-    perms + lands + pl.tokens_there().treasures
+    u32::try_from(crate::impls::mycosynth_golem::artifacts(g, p)).unwrap_or(0)
 }
 
 /// 12+: {U},{T}: {U} for each artifact you control (net: one less, for the {U} it costs); else {T}: {U}

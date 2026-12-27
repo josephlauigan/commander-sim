@@ -468,7 +468,7 @@ fn drivnod_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         pl.exile.push(c);
     }
     if ability_window(g, p, Some(src), "an indestructible counter", None, None)? && live(g, src) {
-        g.perm_mut(src).data.set(DataKey::Indestr, Val::Bool(true));
+        crate::engine::remade::give(g, src, crate::engine::remade::Gift::INDESTRUCTIBLE, false, "");
         crate::glog!(g, "    {} puts an indestructible counter on Drivnod", pname(g, p));
     }
     Ok(true)
@@ -553,7 +553,7 @@ fn broodmoth_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     }
     remove_card(&mut g.player_mut(back_to).gy, cd);
     let n = enter(g, back_to, cd, Enter::default())?;
-    g.perm_mut(n).fly = true; // the flying counter
+    crate::engine::remade::give(g, n, crate::engine::remade::Gift::FLYING, false, ""); // the flying counter
     crate::glog!(g, "    {} returns with a flying counter (Luminous Broodmoth)", cname(g, cd));
     Ok(())
 }

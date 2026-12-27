@@ -169,7 +169,7 @@ fn breath_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _
     }
     let host = breath_pick(g, p, Some(a));
     if let Some(h) = host {
-        g.perm_mut(src).attached = Some(h); // attached before the creature goes (else the Aura would fall with it)
+        g.attach(src, h); // attached before the creature goes (else the Aura would fall with it)
     }
     if g.perm(a).on_bf && g.perm(a).owner == p {
         crate::glog!(g, "    {} sacrifices {} ({BREATH})", pname(g, p), g.perm(a).name);

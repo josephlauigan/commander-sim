@@ -573,11 +573,14 @@ fn gideon_plus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 /// 0: until end of turn, Gideon becomes a 4/4 Human Soldier creature with indestructible that's still a planeswalker.
 /// (The damage-prevention clause is not modeled: indestructible keeps him alive; `gideon_end` undoes it.)
 fn gideon_animate(g: &mut Game, _p: PlayerId, src: PermId) -> Res {
+    let body = crate::engine::remade::Gift {
+        pt: Some((4, 4)),
+        indestr: true,
+        anim: true,
+        ..crate::engine::remade::Gift::NONE
+    };
+    crate::engine::remade::give(g, src, body, true, ANIMATION);
     let x = g.perm_mut(src);
-    x.data.set(DataKey::Anim, Val::Bool(true));
-    x.data.set(DataKey::Indestr, Val::Bool(true));
-    x.pow = 4;
-    x.tgh = 4;
     for t in ["human", "soldier"] {
         if !x.ttypes.contains(&t) {
             x.ttypes.push(intern(t));
@@ -596,14 +599,14 @@ fn gideon_animate_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     Some(1.6)
 }
 
+/// names Gideon's animation among what was given to him (`remade::take_back`)
+const ANIMATION: &str = "gideon";
+
 /// end of turn: Gideon stops being a creature
 fn gideon_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
-    if g.printed(src).data.truthy(DataKey::Anim) {
-        let x = g.printed_mut(src);
-        x.data.remove(DataKey::Anim);
-        x.data.remove(DataKey::Indestr);
-        x.pow = 0;
-        x.tgh = 0;
+    crate::engine::remade::take_back(g, src, ANIMATION);
+    let x = g.printed_mut(src);
+    if x.ttypes.contains(&"soldier") {
         x.ttypes.retain(|t| *t != "human" && *t != "soldier");
         g.bf_ver += 1;
     }

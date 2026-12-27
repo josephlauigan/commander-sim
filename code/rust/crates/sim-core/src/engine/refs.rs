@@ -259,6 +259,7 @@ pub fn move_refs(g: &mut Game, from: PermId, to: PermId, attached: bool) {
         coat: _,
         lineage: _,
         hybrid_paid: _,
+        answered: _,
         leyline_deck: _,
         monument_deck: _,
         in_rtf: _,

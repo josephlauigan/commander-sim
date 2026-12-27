@@ -15,7 +15,7 @@ use crate::engine::removal::apply_removal_each;
 use crate::engine::repl;
 use crate::engine::stack::ability_window_card;
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, etgh, hand_proper, pval, threat, untargetable};
+use crate::engine::values::{epow, etgh, hand_proper, indestructible, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, channel_discard, draw, enter, land_ramp, make_tokens, max_by, mill, searchable,
 };
@@ -169,8 +169,8 @@ pub fn revert_animated(g: &mut Game) -> Res {
     for (p, m, l) in g.animated.clone() {
         if g.perm(m).on_bf {
             // Druid Class's level 3 made it a creature for good: it stays (the entry is how it goes back to its land).
-            // So does one an effect made a creature of a type (Oko's Elk, a Mutation's Insect) while that effect lasts:
-            // going back to its land would give it its abilities back
+            // So does one an effect gave a type of its own (Oko's Elk, a Mutation's Insect, Vraska's Treasure) while
+            // that effect lasts: it is that and not only the land it was
             if !g.perm(m).data.truthy(DataKey::DruidClass)
                 && crate::engine::remade::now(g.perm(m)).is_none_or(|n| n.subtype.is_none())
             {
@@ -207,10 +207,16 @@ pub fn animate(g: &mut Game, p: PlayerId, l: PermId, pw: i32, tg: i32, kws: &[&'
     }
     let name = intern(land_name(g, l));
     let m = stand_in(g, p, l, name, pw, tg);
+    let (dt, lifelink) = (kws.contains(&"deathtouch"), kws.contains(&"lifelink"));
+    if g.perm(m).changes.is_some() {
+        // (an animation is newer than what changed the land: its size and keywords apply over it)
+        use crate::engine::remade::{Gift, give};
+        give(g, m, Gift { pt: Some((pw, tg)), fly, dt, lifelink, ..Gift::NONE }, true, "animation");
+    } else {
+        let x = g.perm_mut(m);
+        (x.fly, x.dt, x.lifelink) = (fly, dt, lifelink);
+    }
     let x = g.perm_mut(m);
-    x.fly = fly;
-    x.dt = kws.contains(&"deathtouch");
-    x.lifelink = kws.contains(&"lifelink");
     for &k in kws {
         if !x.eot_kw.contains(&k) {
             x.eot_kw.push(k);
@@ -246,6 +252,7 @@ pub fn stand_in(g: &mut Game, p: PlayerId, l: PermId, name: &'static str, pw: i3
     x.on_bf = true;
     g.player_mut(p).perms.push(m);
     g.animated.push((p, m, l));
+    crate::engine::remade::carry(g, l, m); // and what had changed the land
     m
 }
 
@@ -418,8 +425,11 @@ fn boseiju(g: &mut Game, _c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Ve
     if crate::human::is_human(g, p) {
         return Ok(if cands.is_empty() { vec![] } else { vec![opt(0.0, "channel Boseiju".into(), boseiju_go, 0)] });
     }
-    let nonland: Vec<PermId> =
-        cands.into_iter().filter(|&m| !crate::engine::values::ptypes(g, m).has(Types::LAND)).collect();
+    // (an indestructible one stays where it is, and its controller still searches for a land)
+    let nonland: Vec<PermId> = cands
+        .into_iter()
+        .filter(|&m| !crate::engine::values::ptypes(g, m).has(Types::LAND) && !indestructible(g, m))
+        .collect();
     let Some(t) = max_by(&nonland, |m| pval(g, m)) else { return Ok(vec![]) };
     let v = pval(g, t);
     if v < 4.0 {

@@ -535,9 +535,11 @@ pub(super) fn any_player(g: &Game, p: PlayerId, prompt: &str) -> Res<Option<Play
     Ok(pick(g, p, "target", prompt, &labels)?.map(|k| ps[k]))
 }
 
-/// "target artifact or creature": anyone's, the person's own included
-fn oko_artifacts_and_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
+/// "target artifact or creature": anyone's, the person's own included, that Oko `src` may target (shroud, hexproof,
+/// protection from green or blue)
+fn oko_artifacts_and_creatures(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
     use crate::cards::Types;
+    let cols = crate::engine::values::colors_of(g, src);
     g.players
         .iter()
         .filter(|q| q.alive)
@@ -550,7 +552,8 @@ fn oko_artifacts_and_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
             let t = crate::engine::values::ptypes(g, x);
             (t.has(Types::ARTIFACT) || t.has(Types::CREATURE))
                 && !g.perm(x).phased
-                && !(g.perm(x).owner != p && crate::engine::values::untargetable(g, x))
+                && crate::impls::vondam_elspeth::may_target(g, p, x)
+                && !crate::engine::values::protected_from(g, x, cols)
         })
         .collect()
 }
@@ -559,15 +562,17 @@ fn oko_food(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     go(move |g| crate::engine::zones::make_artifact_tokens(g, p, "Food", 1))
 }
 
-fn oko_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
-    let cands = oko_artifacts_and_creatures(g, p);
+fn oko_plus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
+    let cands = oko_artifacts_and_creatures(g, p, m);
     if cands.is_empty() {
-        return go(|_| Ok(())); // (the loyalty is still gained: it may be activated with no target only if one exists)
+        return Ok(Ready::Why("There is no artifact or creature to target.".into())); // (601.2c)
     }
     let why = "Oko +1: which artifact or creature becomes a 3/3 Elk with no abilities?";
     let Some(t) = pick_perm(g, p, "target", why, &cands, Some("cancel"))? else { return Ok(Ready::Cancel) };
     go(move |g| {
-        if oko_artifacts_and_creatures(g, p).contains(&t) && crate::engine::ward::pay_ward(g, p, t)? && g.perm(t).on_bf
+        if oko_artifacts_and_creatures(g, p, m).contains(&t)
+            && crate::engine::ward::pay_ward(g, p, t)?
+            && g.perm(t).on_bf
         {
             crate::cardcode::transform_away(g, t, crate::sym::intern("elk"))?;
         }
@@ -575,12 +580,16 @@ fn oko_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     })
 }
 
-fn oko_minus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
-    let mine: Vec<PermId> = oko_artifacts_and_creatures(g, p).into_iter().filter(|&x| g.perm(x).owner == p).collect();
-    let theirs: Vec<PermId> = oko_artifacts_and_creatures(g, p)
-        .into_iter()
-        .filter(|&x| g.perm(x).owner != p && g.is_creature(x) && crate::engine::values::epow(g, x) <= 3)
-        .collect();
+/// the two sets Oko -5 targets among: an artifact or creature of p's, and an opponent's creature with power 3 or less
+fn oko_exchange_targets(g: &Game, p: PlayerId, src: PermId) -> (Vec<PermId>, Vec<PermId>) {
+    let all = oko_artifacts_and_creatures(g, p, src);
+    let mine = all.iter().copied().filter(|&x| g.perm(x).owner == p).collect();
+    let small = |&x: &PermId| g.perm(x).owner != p && g.is_creature(x) && crate::engine::values::epow(g, x) <= 3;
+    (mine, all.into_iter().filter(small).collect())
+}
+
+fn oko_minus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
+    let (mine, theirs) = oko_exchange_targets(g, p, m);
     if mine.is_empty() || theirs.is_empty() {
         return Ok(Ready::Why("It needs an artifact or creature of yours and a creature with power 3 or less.".into()));
     }
@@ -590,8 +599,10 @@ fn oko_minus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     let why = "Oko -5: which creature with power 3 or less do you take?";
     let Some(t) = pick_perm(g, p, "target", why, &theirs, Some("cancel"))? else { return Ok(Ready::Cancel) };
     go(move |g| {
-        let q = g.perm(t).owner;
-        if g.perm(x).on_bf && g.perm(t).on_bf && g.perm(x).owner == p && crate::engine::ward::pay_ward(g, p, t)? {
+        // checked again as it resolves (608.2b); an exchange with one target gone does nothing (701.12a)
+        let (mine, theirs) = oko_exchange_targets(g, p, m);
+        if mine.contains(&x) && theirs.contains(&t) && crate::engine::ward::pay_ward(g, p, t)? && g.perm(t).on_bf {
+            let q = g.perm(t).owner;
             use crate::engine::control::{Duration, gain_control};
             gain_control(g, p, t, Duration::Permanent);
             gain_control(g, q, x, Duration::Permanent);
@@ -615,11 +626,9 @@ fn vraska_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
             && crate::engine::ward::pay_ward(g, p, t)?
             && g.perm(t).on_bf
         {
-            let q = g.perm(t).owner;
-            let name = g.perm(t).name;
-            crate::engine::zones::leave(g, t)?;
-            g.player_mut(q).tokens.make("Treasure", 1, false);
-            crate::glog!(g, "    {} becomes a Treasure", name);
+            crate::glog!(g, "    {} becomes a Treasure", g.perm(t).name);
+            crate::engine::remade::make_treasure(g, t);
+            crate::engine::life::check_state(g)?;
         }
         Ok(())
     })
@@ -1097,7 +1106,7 @@ fn citadel(g: &Game, p: PlayerId) -> Vec<PermAbility> {
                         return Ok(Some(why.replace("do that", &format!("cast {nm}"))));
                     }
                 }
-                if d.tag(Tag::Ctr) {
+                if legal::counters_only(g, top) {
                     return Ok(Some(format!("{nm} counters a spell: it can only be cast in response to one.")));
                 }
                 if [Tag::X, Tag::Tokx, Tag::Xtutor, Tag::Xdrain, Tag::Crackle, Tag::Rean, Tag::Deluge]

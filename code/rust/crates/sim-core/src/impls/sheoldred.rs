@@ -427,22 +427,9 @@ fn seymour_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 // ------------------------------------------------------------------ Al Bhed Salvagers
-/// the artifacts p controls: the permanents (cards and artifact tokens) plus the Treasure, Food, Clue and Blood tokens
+/// the artifacts p controls (the one count, `mycosynth_golem::artifacts`)
 pub fn artifact_count(g: &Game, p: PlayerId) -> i32 {
-    let pl = g.player(p);
-    let perms = pl
-        .perms
-        .iter()
-        .filter(|&&m| {
-            let x = g.perm(m);
-            !x.phased && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
-        })
-        .count();
-    (perms as u32
-        + pl.tokens_there().treasures
-        + pl.tokens_there().foods
-        + pl.tokens_there().clues
-        + pl.tokens_there().bloods) as i32
+    crate::impls::mycosynth_golem::artifacts(g, p)
 }
 
 /// a creature or artifact (a permanent that has just left the battlefield keeps its card)
@@ -626,9 +613,7 @@ fn gravblade_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
 /// deathtouch is read from the permanent's flag in combat: keep it in step with the artifact count
 fn gravblade_sba(g: &mut Game, src: Src) -> Res {
     let want = artifact_count(g, owner(g, src)) > 0;
-    if g.perm(src).dt != want {
-        g.perm_mut(src).dt = want;
-    }
+    crate::engine::remade::under(g, src, |b| b.dt = want);
     Ok(())
 }
 
@@ -1215,11 +1200,8 @@ fn ribskiff_crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
         crate::impls::t0_captain::became_tapped(g, m); // Captain America, Living Legend
     }
     let st = g.turn_stamp();
-    let s = g.perm_mut(src);
-    s.data.set(DataKey::Anim, Val::Bool(true));
-    s.data.set(DataKey::Crewed, Val::Stamp(st));
-    s.pow = 4;
-    s.tgh = 4;
+    g.perm_mut(src).data.set(DataKey::Crewed, Val::Stamp(st));
+    crate::engine::remade::under(g, src, |b| (b.pow, b.tgh, b.anim) = (4, 4, true));
     g.bf_ver += 1;
     crate::glog!(g, "  {} crews Ribskiff", pname(g, p));
     Ok(())

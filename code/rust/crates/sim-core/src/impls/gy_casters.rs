@@ -83,7 +83,10 @@ fn emet_lose(g: &mut Game, src: Src, q: PlayerId, n: i32) -> Res {
     {
         return Ok(()); // another opponent losing life in the same event
     }
-    queue_triggers(g, vec![Trigger::new(o, Some(src), TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0 } })])?;
+    queue_triggers(
+        g,
+        vec![Trigger::new(o, Some(src), TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0 } })],
+    )?;
     // (the key as the queueing left it, as Ob Nixilis records it: a flush moves the counters, so the next event differs)
     let (w, s) = crate::engine::life::loss_event_key(g);
     g.perm_mut(src).data.set(DataKey::EmetBatch, Val::List(vec![Val::Int(w), Val::Int(s)]));
@@ -142,7 +145,8 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
         return Ok(());
     }
     let labels: Vec<String> = ok.iter().map(|&c| choices::card_label(g, c)).collect();
-    let prompt = "Emet-Selch of the Third Seat: cast an instant or sorcery card from your graveyard (exiled afterwards)?";
+    let prompt =
+        "Emet-Selch of the Third Seat: cast an instant or sorcery card from your graveyard (exiled afterwards)?";
     let Some(k) = choices::choose(g, o, "choose", prompt, &labels, Some("decline"), None)? else { return Ok(()) };
     let c = ok[k];
     if g.db.get(c).tag(crate::tag::Tag::Ctr) {
@@ -184,8 +188,11 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
 /// which spell, how to pay, an alternative cost when the mana is short); a refusal keeps the permission unused
 fn emet_person_counter(g: &mut Game, src: Src, o: PlayerId, c: CardId) -> Res {
     gycast::with_now(g, o, c, Some(src), |g| {
-        let spell = crate::human::human::counter_cands(g, o, c).first().and_then(|it| it.card);
+        let first = crate::human::human::counter_cands(g, o, c).first().map(|it| (it.id, it.card));
+        let (id, spell) = first.map_or((None, None), |(id, c)| (Some(id), c));
+        let prev = g.answered.replace(id);
         let (gn, pips) = crate::engine::stack::counter_cost(g, c, spell, Some(o));
+        g.answered.set(prev);
         crate::human::mana::tap_to_pay(g, o, gn, &pips)?;
         if let Some(why) = crate::human::human::cast_counterspell(g, o, c)? {
             crate::glog!(g, "    {}", why);
@@ -204,7 +211,9 @@ fn emet_counter(g: &mut Game, o: PlayerId, src: PermId) -> Res<bool> {
         .stack
         .iter()
         .rev()
-        .find(|it| it.kind == crate::state::StackKind::Spell && it.controller != o && it.card.is_some() && !it.countered)
+        .find(|it| {
+            it.kind == crate::state::StackKind::Spell && it.controller != o && it.card.is_some() && !it.countered
+        })
         .cloned()
     else {
         return Ok(false);
@@ -219,7 +228,12 @@ fn emet_counter(g: &mut Game, o: PlayerId, src: PermId) -> Res<bool> {
         }
         let name = g.db.get(c).name.to_string();
         if gycast::with_now(g, o, c, Some(src), |g| stack::pick_counter_only(g, o, spell, Some(&name))) == Some(c) {
-            crate::glog!(g, "    {} counters {} from the graveyard (Emet-Selch)", g.player(o).name, g.db.get(spell).name);
+            crate::glog!(
+                g,
+                "    {} counters {} from the graveyard (Emet-Selch)",
+                g.player(o).name,
+                g.db.get(spell).name
+            );
             return gycast::with_now(g, o, c, Some(src), |g| stack::cast_counter_spell(g, o, c, top.id));
         }
     }
@@ -287,7 +301,8 @@ fn source_go(g: &mut Game, src: crate::ids::PermId, p: PlayerId, arg: i64) -> Re
     if g.perm(src).owner != p {
         return Ok(false);
     }
-    let Some(w) = gycast::ways(g, p, c).into_iter().find(|w| matches!(w.way, Way::Lurrus(m) | Way::Noctis(m) if m == src))
+    let Some(w) =
+        gycast::ways(g, p, c).into_iter().find(|w| matches!(w.way, Way::Lurrus(m) | Way::Noctis(m) if m == src))
     else {
         return Ok(false);
     };
@@ -367,7 +382,9 @@ fn lantern_block(g: &Game, p: PlayerId, c: CardId) -> Option<&'static str> {
         return Some("no Noctis");
     }
     let (gn, pips) = lantern_price(g, p, c, l);
-    if !can_pay_life(g, p, 3) || !can_pay_spell(g, p, l, gn, &pips, false) || !crate::engine::cast::castable(g, p, l, "mgy")
+    if !can_pay_life(g, p, 3)
+        || !can_pay_spell(g, p, l, gn, &pips, false)
+        || !crate::engine::cast::castable(g, p, l, "mgy")
     {
         return Some("can't pay");
     }
@@ -460,13 +477,25 @@ fn vohar_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     let sorcery_speed = vohar_sorcery_speed(g, p);
     if g.perm(src).on_bf && sorcery_speed && can_pay(g, p, 2, "", false) && !gycast::spell_cards(g, p).is_empty() {
         if crate::human::is_human(g, p) {
-            out.push(opt(1.0, "Vohar: {2}, sacrifice: cast an instant or sorcery card from the graveyard", src, vohar_grant, -1));
+            out.push(opt(
+                1.0,
+                "Vohar: {2}, sacrifice: cast an instant or sorcery card from the graveyard",
+                src,
+                vohar_grant,
+                -1,
+            ));
         } else {
             let cs = gycast::spell_cards(g, p);
             if let Some((u, c)) = best_granted(g, p, &cs, 2)?
                 && u - gycast::VOHAR_ACT_PEN > 0.0
             {
-                out.push(opt(u - gycast::VOHAR_ACT_PEN, "Vohar: {2}, sacrifice: cast a card from the graveyard", src, vohar_grant, c.0 as i64));
+                out.push(opt(
+                    u - gycast::VOHAR_ACT_PEN,
+                    "Vohar: {2}, sacrifice: cast a card from the graveyard",
+                    src,
+                    vohar_grant,
+                    c.0 as i64,
+                ));
             }
         }
     }
@@ -485,24 +514,34 @@ fn vohar_loot(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    ability_run_w(g, p, Some(src), None, "draw, then discard (an instant or sorcery drains 1)", None, None, 0.0, |g, _| {
-        draw(g, p, 1, false)?;
-        let mut gone = g.player(p).hand.clone();
-        crate::engine::cast::discard_worst(g, p, 1)?;
-        // what left the hand, counting a card of which another copy stays (the ids of two copies of a card are the same)
-        for &c in &g.player(p).hand.clone() {
-            if let Some(i) = gone.iter().position(|&x| x == c) {
-                gone.remove(i);
+    ability_run_w(
+        g,
+        p,
+        Some(src),
+        None,
+        "draw, then discard (an instant or sorcery drains 1)",
+        None,
+        None,
+        0.0,
+        |g, _| {
+            draw(g, p, 1, false)?;
+            let mut gone = g.player(p).hand.clone();
+            crate::engine::cast::discard_worst(g, p, 1)?;
+            // what left the hand, counting a card of which another copy stays (the ids of two copies of a card are the same)
+            for &c in &g.player(p).hand.clone() {
+                if let Some(i) = gone.iter().position(|&x| x == c) {
+                    gone.remove(i);
+                }
             }
-        }
-        if gone.iter().any(|&c| g.db.get(c).instant || g.db.get(c).sorcery) {
-            for q in g.opps(p).collect::<Vec<_>>() {
-                lose_life(g, q, 1, Some(p), "drain", None)?;
+            if gone.iter().any(|&c| g.db.get(c).instant || g.db.get(c).sorcery) {
+                for q in g.opps(p).collect::<Vec<_>>() {
+                    lose_life(g, q, 1, Some(p), "drain", None)?;
+                }
+                gain(g, p, 1)?;
             }
-            gain(g, p, 1)?;
-        }
-        Ok(())
-    })?;
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 
@@ -526,27 +565,41 @@ fn vohar_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     pay(g, p, 2, "", false)?;
     die(g, src, "sac")?; // the sacrifice is a cost
     // a copy of the ability (Rings of Brighthearth) names a card of its own
-    ability_run_w(g, p, Some(src), None, "cast target instant or sorcery card from your graveyard this turn", None, None, 0.0, |g, copy| {
-        let c = if copy {
-            match person_pick(g, p, "Vohar (the copy): which instant or sorcery card may you cast from your graveyard this turn?")? {
-                Some(c) => c,
-                None => return Ok(()),
+    ability_run_w(
+        g,
+        p,
+        Some(src),
+        None,
+        "cast target instant or sorcery card from your graveyard this turn",
+        None,
+        None,
+        0.0,
+        |g, copy| {
+            let c = if copy {
+                match person_pick(
+                    g,
+                    p,
+                    "Vohar (the copy): which instant or sorcery card may you cast from your graveyard this turn?",
+                )? {
+                    Some(c) => c,
+                    None => return Ok(()),
+                }
+            } else {
+                c
+            };
+            if !gycast::spell_cards(g, p).contains(&c) {
+                return Ok(()); // it left the graveyard in response: nothing happens
             }
-        } else {
-            c
-        };
-        if !gycast::spell_cards(g, p).contains(&c) {
-            return Ok(()); // it left the graveyard in response: nothing happens
-        }
-        let st = g.turn_stamp();
-        let pl = g.player_mut(p);
-        if pl.gy_grant.as_ref().map(|x| x.0) != Some(st) {
-            pl.gy_grant = Some((st, vec![]));
-        }
-        pl.gy_grant.as_mut().unwrap().1.push(c);
-        crate::glog!(g, "    {} may be cast from the graveyard this turn (Vohar)", g.db.get(c).name);
-        Ok(())
-    })?;
+            let st = g.turn_stamp();
+            let pl = g.player_mut(p);
+            if pl.gy_grant.as_ref().map(|x| x.0) != Some(st) {
+                pl.gy_grant = Some((st, vec![]));
+            }
+            pl.gy_grant.as_mut().unwrap().1.push(c);
+            crate::glog!(g, "    {} may be cast from the graveyard this turn (Vohar)", g.db.get(c).name);
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 
@@ -566,16 +619,26 @@ fn strip_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     }
     if human {
         // instant speed: a person may activate it on any turn
-        return Ok(vec![opt(1.0, "Bösium Strip: cast instants and sorceries from the top of your graveyard", src, strip_go, 0)]);
+        return Ok(vec![opt(
+            1.0,
+            "Bösium Strip: cast instants and sorceries from the top of your graveyard",
+            src,
+            strip_go,
+            0,
+        )]);
     }
     if post.is_none() || g.active != Some(p) {
         return Ok(vec![]);
     }
     let Some(c) = c else { return Ok(vec![]) };
     match best_granted(g, p, &[c], 3)? {
-        Some((u, _)) if u - gycast::STRIP_ACT_PEN > 0.0 => {
-            Ok(vec![opt(u - gycast::STRIP_ACT_PEN, "Bösium Strip: cast the top card of the graveyard", src, strip_go, 0)])
-        }
+        Some((u, _)) if u - gycast::STRIP_ACT_PEN > 0.0 => Ok(vec![opt(
+            u - gycast::STRIP_ACT_PEN,
+            "Bösium Strip: cast the top card of the graveyard",
+            src,
+            strip_go,
+            0,
+        )]),
         _ => Ok(vec![]),
     }
 }
@@ -616,11 +679,25 @@ fn strip_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     pay(g, p, 3, "", false)?;
     g.perm_mut(src).tapped = true;
-    ability_run_w(g, p, Some(src), None, "cast instant and sorcery spells from the top of your graveyard this turn", None, None, 0.0, |g, _| {
-        g.player_mut(p).strip_turn = Some(g.turn_stamp());
-        crate::glog!(g, "    {} may cast instants and sorceries from the top of the graveyard this turn (Bösium Strip)", g.player(p).name);
-        Ok(())
-    })?;
+    ability_run_w(
+        g,
+        p,
+        Some(src),
+        None,
+        "cast instant and sorcery spells from the top of your graveyard this turn",
+        None,
+        None,
+        0.0,
+        |g, _| {
+            g.player_mut(p).strip_turn = Some(g.turn_stamp());
+            crate::glog!(
+                g,
+                "    {} may cast instants and sorceries from the top of the graveyard this turn (Bösium Strip)",
+                g.player(p).name
+            );
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 
@@ -641,9 +718,13 @@ fn dralnu_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     let marked = crate::impls::snapcaster::marked(g, p);
     let cs: Vec<CardId> = cs.into_iter().filter(|c| !marked.contains(c)).collect();
     match best_granted(g, p, &cs, 0)? {
-        Some((u, c)) if u - gycast::DRALNU_ACT_PEN > 0.0 => {
-            Ok(vec![opt(u - gycast::DRALNU_ACT_PEN, "Dralnu: an instant or sorcery card gains flashback", src, dralnu_go, c.0 as i64)])
-        }
+        Some((u, c)) if u - gycast::DRALNU_ACT_PEN > 0.0 => Ok(vec![opt(
+            u - gycast::DRALNU_ACT_PEN,
+            "Dralnu: an instant or sorcery card gains flashback",
+            src,
+            dralnu_go,
+            c.0 as i64,
+        )]),
         _ => Ok(vec![]),
     }
 }
@@ -665,30 +746,44 @@ fn dralnu_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.perm_mut(src).tapped = true;
     // a copy of the ability (Rings of Brighthearth) names a card of its own
-    ability_run_w(g, p, Some(src), None, "target instant or sorcery card gains flashback until end of turn", None, None, 0.0, |g, copy| {
-        let c = if copy {
-            match person_pick(g, p, "Dralnu (the copy): which instant or sorcery card gains flashback this turn (its mana cost)?")? {
-                Some(c) => c,
-                None => return Ok(()),
+    ability_run_w(
+        g,
+        p,
+        Some(src),
+        None,
+        "target instant or sorcery card gains flashback until end of turn",
+        None,
+        None,
+        0.0,
+        |g, copy| {
+            let c = if copy {
+                match person_pick(
+                    g,
+                    p,
+                    "Dralnu (the copy): which instant or sorcery card gains flashback this turn (its mana cost)?",
+                )? {
+                    Some(c) => c,
+                    None => return Ok(()),
+                }
+            } else {
+                c
+            };
+            if !gycast::spell_cards(g, p).contains(&c) {
+                return Ok(());
             }
-        } else {
-            c
-        };
-        if !gycast::spell_cards(g, p).contains(&c) {
-            return Ok(());
-        }
-        let st = g.turn_stamp();
-        let pl = g.player_mut(p);
-        if pl.fb_grant.as_ref().map(|x| x.0) != Some(st) {
-            pl.fb_grant = Some((st, vec![]));
-        }
-        let cs = &mut pl.fb_grant.as_mut().unwrap().1;
-        if !cs.contains(&c) {
-            cs.push(c);
-        }
-        crate::glog!(g, "    {} gains flashback this turn (Dralnu)", g.db.get(c).name);
-        Ok(())
-    })?;
+            let st = g.turn_stamp();
+            let pl = g.player_mut(p);
+            if pl.fb_grant.as_ref().map(|x| x.0) != Some(st) {
+                pl.fb_grant = Some((st, vec![]));
+            }
+            let cs = &mut pl.fb_grant.as_mut().unwrap().1;
+            if !cs.contains(&c) {
+                cs.push(c);
+            }
+            crate::glog!(g, "    {} gains flashback this turn (Dralnu)", g.db.get(c).name);
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 

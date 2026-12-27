@@ -875,10 +875,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         if !free && !alt && !can_pay_spell(g, p, c, rg + extra, &rp, t.has(Tag::Convoke)) {
             continue;
         }
-        if t.has(Tag::Needart3)
-            && g.player(p).perms.iter().filter(|&&m| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)).count()
-                < 3
-        {
+        if t.has(Tag::Needart3) && crate::impls::mycosynth_golem::artifacts(g, p) < 3 {
             continue;
         }
         let (rk, tgt, mv4) = rem_spec(g, c);
@@ -1121,6 +1118,37 @@ fn pay_for(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, cv: bool) 
     pay_spell(g, p, c, gn, pips, cv)
 }
 
+/// How far below the best value on the table a nonland permanent, and a nonbasic land, may be and still be drawn.
+const NEAR_BEST: f64 = 1.5;
+const NEAR_BEST_LAND: f64 = 0.5;
+
+/// What removal is aimed at among the legal targets `live`, each with its weight: only those near the best value on the
+/// table, so that many worthless ones do not add up to a likely one. A basic land never while a nonland permanent is
+/// legal; a nonbasic land only when it is worth about as much as the best target (Gaea's Cradle, Cabal Coffers).
+fn near_best(g: &Game, p: PlayerId, live: Vec<PermId>) -> Vec<(f64, PermId)> {
+    let land = |m: PermId| !g.is_creature(m) && crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND);
+    let basic = |m: PermId| land(m) && g.perm(m).cd.is_some_and(|c| g.db.get(c).basic);
+    let spells = live.iter().any(|&m| !land(m));
+    let worth: Vec<(f64, PermId)> = live
+        .into_iter()
+        .filter(|&m| !spells || !basic(m))
+        .map(|m| {
+            let v = super::values::pval_for(g, p, m);
+            // what a land that taps for several is worth beyond a land drop
+            // (only a card can be asked: a token has none)
+            let mana =
+                g.perm(m).cd.filter(|_| land(m)).and_then(|_| crate::cardcode::dyn_mana_land(g, g.perm(m).owner, m));
+            (mana.map_or(v, |n| v.max(f64::from(n) - 1.0)), m)
+        })
+        .collect();
+    let best = worth.iter().map(|w| w.0).fold(f64::NEG_INFINITY, f64::max);
+    worth
+        .into_iter()
+        .filter(|&(v, m)| v >= best - if spells && land(m) { NEAR_BEST_LAND } else { NEAR_BEST })
+        .map(|(v, m)| (v / 1.5, m))
+        .collect()
+}
+
 /// brain.cast_removal: p casts removal spell c at one of tg (sampled by value), kicked for `kick` more
 pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u32, kind: Option<Sym>) -> Res<bool> {
     let db = g.db.clone();
@@ -1156,12 +1184,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     if g.cast_checks() && !castable(g, p, c, cz) {
         return Ok(false);
     }
-    let live: Vec<(f64, PermId)> = tg
-        .iter()
-        .copied()
-        .filter(|&m| g.perm(m).on_bf && !untargetable(g, m))
-        .map(|m| (super::values::pval_for(g, p, m) / 1.5, m))
-        .collect();
+    let live = near_best(g, p, tg.iter().copied().filter(|&m| g.perm(m).on_bf && !untargetable(g, m)).collect());
     if live.is_empty() {
         return Ok(false);
     }

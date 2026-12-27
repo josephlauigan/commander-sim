@@ -145,6 +145,8 @@ fn kyodai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         on.push(Val::Perm(src));
     }
     g.printed_mut(t).data.set(DataKey::KyodaiOn, Val::List(on));
+    let at = crate::engine::remade::stamp(g);
+    g.printed_mut(t).data.set(DataKey::KyodaiAt, Val::Int(i64::from(at)));
     crate::glog!(
         g,
         "  Kyodai: {} gains indestructible for as long as {} controls him",
@@ -158,8 +160,13 @@ fn kyodai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// that Kyodai is on the battlefield, phased in, under the player who controlled him as the trigger resolved, and his
 /// `DataKey::Kyodai` list still names `m`. Losing his abilities does not end it (so it is read here and not through a
 /// hook); changing hands (`control::gain_control`) or phasing in again (`turn::phase_in_for`) clears the list for good.
+/// A later loss of all abilities on `m` itself takes it while that loss lasts.
 pub fn grants(g: &Game, m: PermId) -> bool {
     let Some(Val::List(on)) = g.mark(m, DataKey::KyodaiOn) else { return false };
+    let at = g.mark(m, DataKey::KyodaiAt).map_or(0, Val::int);
+    if crate::engine::remade::lost_since(g, m, u32::try_from(at).unwrap_or(0)) {
+        return false; // it lost all abilities after the grant (CR 613.7); they are back when that ends
+    }
     on.iter().any(|k| {
         let Val::Perm(s) = k else { return false };
         let x = g.perm(*s);

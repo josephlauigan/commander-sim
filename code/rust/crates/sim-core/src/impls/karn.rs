@@ -19,7 +19,7 @@
 //!   deleted on 2026-11-01 (`documents/audit/phase4/hand-off-design.md`, "Deleted"). `search_bonus` (the look-ahead bonus for
 //!   casting Karn early) went with the `karn` key on 2026-11-05.
 
-use crate::cards::{CardDb, Types};
+use crate::cards::CardDb;
 use crate::engine::choice::{self, Modes, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::total_mana;
 use crate::engine::removal::apply_removal;
@@ -28,7 +28,7 @@ use crate::engine::values::{epow, etgh, pval, untargetable};
 use crate::engine::zones::draw;
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
-use crate::ids::{CardId, PermId, PlayerId};
+use crate::ids::{PermId, PlayerId};
 use crate::satsum::SatSum;
 use crate::state::Game;
 
@@ -42,10 +42,6 @@ fn land_name(g: &Game, l: PermId) -> &str {
     &g.db.get(g.perm(l).card()).name
 }
 
-fn is_art_card(g: &Game, c: CardId) -> bool {
-    g.db.get(c).types.has(Types::ARTIFACT)
-}
-
 /// p's Karn on the battlefield, if any
 pub fn karn_of(g: &Game, p: PlayerId) -> Option<PermId> {
     g.player(p)
@@ -55,15 +51,9 @@ pub fn karn_of(g: &Game, p: PlayerId) -> Option<PermId> {
         .find(|&m| live(g, m) && g.perm(m).ability_cd().is_some_and(|c| &*g.db.get(c).name == KARN))
 }
 
-/// the artifacts p controls: artifact permanents (cards and artifact tokens), Treasure / Food / Clue / Blood tokens,
-/// artifact lands (Treasure Vault, Darksteel Citadel) that are not phased out; an animated Mishra's Factory is one of the permanents, and a
-/// land token that is also a creature (listed in `lands` and in `perms`) is counted once
+/// the artifacts p controls (the one count, `mycosynth_golem::artifacts`)
 pub fn artifacts(g: &Game, p: PlayerId) -> u32 {
-    let pl = g.player(p);
-    let lands =
-        pl.lands.iter().filter(|&&l| live(g, l) && !pl.perms.contains(&l) && is_art_card(g, g.perm(l).card())).count()
-            as u32;
-    crate::impls::sheoldred::artifact_count(g, p) as u32 + lands
+    u32::try_from(crate::impls::mycosynth_golem::artifacts(g, p)).unwrap_or(0)
 }
 
 /// the greatest mana value among the artifacts p controls

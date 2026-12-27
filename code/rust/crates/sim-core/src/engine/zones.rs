@@ -824,12 +824,16 @@ fn to_zone_card_inner(g: &mut Game, m: PermId, zone: Zone, keep_cmd: bool) {
     if zone == Zone::Exile {
         crate::impls::bulk_white::note_exile(g, m); // Ennis: cards were put into exile this turn
     }
-    let x = g.perm(m);
     // Darksteel and Blightsteel Colossus: "if it would be put into a graveyard from anywhere, reveal it and shuffle it
     // into its owner's library instead" (judged on what the object was, `cd`: a copy of one has it too, unless it has lost
     // its abilities)
     let shuffled_back = zone == Zone::Gy && colossus_replaced(g, m);
     let zone = if shuffled_back { Zone::Lib } else { zone };
+    if zone == Zone::Gy {
+        // `die` asks: the card may be gone from there again (Tergrid) by the time it looks
+        g.perm_mut(m).data.set(DataKey::ReachedGy, Val::Bool(true));
+    }
+    let x = g.perm(m);
     if zone == Zone::Gy {
         // "put into a graveyard from anywhere" is the card's own ability, in the graveyard: it is the physical card that
         // arrives (a Metamorph that copied Kozilek is a Metamorph there), a token keeps what it copied (CR 111.7). A
@@ -1186,11 +1190,10 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         return die_permanent(g, m, cause);
     }
     // a land that dies or is destroyed is also a land put into a graveyard from the battlefield
-    let (cd, orig) = (g.perm(m).real_card(), g.perm(m).orig);
-    let in_gy = |g: &Game| g.player(orig).gy.iter().filter(|&&c| c == cd).count();
-    let before = in_gy(g);
+    let cd = g.perm(m).real_card();
+    g.perm_mut(m).data.remove(DataKey::ReachedGy);
     die_permanent(g, m, cause)?;
-    if !g.perm(m).on_bf && in_gy(g) > before && !g.hooks.is_empty() {
+    if !g.perm(m).on_bf && g.perm(m).data.truthy(DataKey::ReachedGy) && !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger_for_land(g, m, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
     }
     Ok(())
@@ -1881,7 +1884,8 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         return Ok(Made::Gone(g.new_perm(p, Some(cd), "Token", 0, 0)));
     }
     // a copy of a noncreature land is a land (a copy of a land that is animated, or of an artifact land)
-    let copied = of.map(|t| g.printed(t).clone());
+    // (without what changed it: that is not copiable)
+    let copied = of.map(|t| crate::engine::remade::unchanged(g, t));
     let land_face = copied.as_ref().is_some_and(|s| s.data.truthy(DataKey::LandFace));
     let land = phys.is_some() && (land_face || (g.db.get(cd).land && !g.db.get(cd).creature));
     let m = g.new_perm(p, Some(cd), "Token", 0, 0);
@@ -2280,7 +2284,8 @@ pub fn token_copy_with(
     let top = g.resolving == 0;
     g.resolving += 1;
     let r = (|| -> Res<Vec<PermId>> {
-        let x = g.printed(src).clone(); // last known information: src may have left in response
+        // last known information (src may have left in response), without what changed it: that is not copiable
+        let x = crate::engine::remade::unchanged(g, src);
         let face_down = x.cd.is_some() && x.data.truthy(DataKey::Facedown);
         let carded = x.cd; // (a clone of a token with no card record is on a blank card: `copy_of_perm` reads it)
         let creature =
@@ -2455,7 +2460,7 @@ pub const ETB_TRIGGER_TAGS: [Tag; 19] = [
 ];
 pub const ETB_SCRYFALL_TAGS: [Tag; 4] = [Tag::Tut, Tag::Treas, Tag::Drainetb, Tag::Edictetb];
 /// removal kinds that are Auras locking the target down
-pub const LOCK_KINDS: [&str; 5] = ["arrest", "pacify", "encrust", "kasmina", "coerce"];
+pub const LOCK_KINDS: [&str; 6] = ["arrest", "pacify", "encrust", "kasmina", "coerce", "coursework"];
 /// removal kinds that are Auras changing what the enchanted permanent is (Kenrith's Transformation, Darksteel Mutation,
 /// Song of the Dryads, Imprisoned in the Moon, Reprobation): static effects of the Aura, not enters triggers
 pub const STATIC_AURA_KINDS: [&str; 5] = ["elk", "mutate", "forest", "moon", "coward"];
@@ -2566,7 +2571,7 @@ pub fn etb_static(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         let cr: Vec<PermId> =
             g.creature_field(p).copied().filter(|&x| g.is_creature(x) && g.perm(x).cd.is_some()).collect();
         if let Some(b) = max_by(&cr, |x| if card_tag(g, x, Tag::Veyran) { 10.0 } else { 0.0 } + pval(g, x)) {
-            g.perm_mut(m).attached = Some(b);
+            g.attach(m, b);
         }
     }
     Ok(())

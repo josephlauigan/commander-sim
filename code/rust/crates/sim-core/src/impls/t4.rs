@@ -843,8 +843,8 @@ fn staff(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m == src {
         let o = owner(g, src);
         let k = g.player(o).perms.iter().copied().find(|&x| card_name(g, x) == "Krenko, Mob Boss");
-        if k.is_some() {
-            g.perm_mut(src).attached = k;
+        if let Some(k) = k {
+            g.attach(src, k);
         }
     }
     Ok(())
@@ -1375,10 +1375,7 @@ fn blood(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
 /// t4.heliod_update: a creature (5/5) only while its controller's devotion to white is 5 or more
 fn heliod_update(g: &mut Game, src: PermId) {
     let anim = devotion(g, owner(g, src), 'W') >= 5;
-    let x = g.perm_mut(src);
-    x.pow = 5;
-    x.tgh = 5;
-    x.data.set(DataKey::Anim, Val::Bool(anim));
+    crate::engine::remade::under(g, src, |b| (b.pow, b.tgh, b.anim) = (5, 5, anim));
 }
 
 fn heliod_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {

@@ -352,9 +352,7 @@ fn druid_size(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let n = g.player(p).lands.len() as i32 + 1;
     for m in g.player(p).perms.clone() {
         if g.perm(m).data.truthy(DataKey::DruidClass) {
-            let x = g.perm_mut(m);
-            x.pow = n;
-            x.tgh = n;
+            crate::engine::remade::under(g, m, |b| (b.pow, b.tgh) = (n, n));
         }
     }
     Ok(())
@@ -484,6 +482,9 @@ pub fn special_unit_paid(g: &mut Game, p: PlayerId, u: Unit) -> Res {
                 let (name, col) = HAND_MANA.iter().find(|h| h.0 == &*g.db.get(c).name).map_or(("a card", "C"), |h| *h);
                 crate::glog!(g, "    {} exiles {} from hand for {{{}}}", pname(g, p), name, col);
             }
+        }
+        Source::Scion(m) if on(g, p, m) && crate::engine::remade::is_treasure(g, m) => {
+            die(g, m, "sac")?; // Vraska's Treasure: its card goes to the graveyard
         }
         Source::Scion(m) => {
             if on(g, p, m) {
@@ -1239,13 +1240,13 @@ fn aid_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if crate::human::is_human(g, o) {
         // a person chooses the creature, or none ("you may attach it")
         if let Some(x) = crate::human::urdragon::pick_attach_target(g, o, "Sigarda's Aid", m)? {
-            g.perm_mut(m).attached = Some(x);
+            g.attach(m, x);
         }
         return Ok(());
     }
     let cr = creatures(g);
     if let Some(x) = first_max(&cr, |x| (g.perm(x).is_cmd, pval(g, x))) {
-        g.perm_mut(m).attached = Some(x);
+        g.attach(m, x);
     }
     Ok(())
 }
@@ -1517,8 +1518,7 @@ fn avacyn_flip(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let x = g.perm_mut(src);
     x.data.set(DataKey::Flip, Val::Bool(false));
     x.data.set(DataKey::Flipped, Val::Bool(true));
-    x.pow = 6;
-    x.tgh = 5;
+    crate::engine::remade::under(g, src, |b| (b.pow, b.tgh) = (6, 5));
     crate::glog!(g, "    Archangel Avacyn transforms: 3 damage to each other creature and each opponent");
     for q in 0..g.players.len() {
         for m in g.creature_field(PlayerId(q as u8)).copied().collect::<Vec<_>>() {
@@ -1627,10 +1627,8 @@ fn keeper_flip(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "transform", None, None)? || !on(g, p, src) || !g.perm(src).can_transform() {
         return Ok(true); // (a copy has no other face)
     }
-    let x = g.perm_mut(src);
-    x.data.set(DataKey::Lord, Val::Bool(true));
-    x.pow = 5;
-    x.tgh = 5;
+    g.perm_mut(src).data.set(DataKey::Lord, Val::Bool(true));
+    crate::engine::remade::under(g, src, |b| (b.pow, b.tgh) = (5, 5));
     crate::glog!(g, "  {} transforms Bloodline Keeper into Lord of Lineage", pname(g, p));
     Ok(true)
 }
@@ -3085,16 +3083,10 @@ pub fn starfield_update(g: &mut Game, p: PlayerId) {
             continue;
         }
         let cmc = d.cmc as i32;
-        let was = g.perm(m).data.truthy(DataKey::Anim);
-        let x = g.perm_mut(m);
-        if on_ && !was {
-            x.data.set(DataKey::Anim, Val::Bool(true));
-            x.pow = cmc;
-            x.tgh = cmc;
-        } else if !on_ && was {
-            x.data.set(DataKey::Anim, Val::Bool(false));
-            x.pow = 0;
-            x.tgh = 0;
+        let was = crate::engine::remade::base(g, m).anim;
+        if on_ != was {
+            let size = if on_ { cmc } else { 0 };
+            crate::engine::remade::under(g, m, |b| (b.pow, b.tgh, b.anim) = (size, size, on_));
         }
     }
     g.bf_ver += 1;
@@ -3121,11 +3113,8 @@ fn starfield_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 fn starfield_gone(g: &mut Game, _src: Src, m: PermId) -> Res {
     let o = g.perm(m).owner;
     for x in g.player(o).perms.clone() {
-        if g.perm(x).data.truthy(DataKey::Anim) {
-            let y = g.perm_mut(x);
-            y.data.set(DataKey::Anim, Val::Bool(false));
-            y.pow = 0;
-            y.tgh = 0;
+        if crate::engine::remade::base(g, x).anim {
+            crate::engine::remade::under(g, x, |b| (b.pow, b.tgh, b.anim) = (0, 0, false));
         }
     }
     Ok(())
@@ -3190,7 +3179,7 @@ fn tekuthal_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
             left -= 1;
         }
     }
-    g.perm_mut(src).data.set(DataKey::Indestr, Val::Bool(true));
+    crate::engine::remade::give(g, src, crate::engine::remade::Gift::INDESTRUCTIBLE, false, "");
     crate::glog!(g, "  {} puts an indestructible counter on {}", pname(g, p), &*g.perm(src).name);
     Ok(true)
 }

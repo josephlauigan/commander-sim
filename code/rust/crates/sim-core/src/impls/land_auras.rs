@@ -41,7 +41,9 @@ pub fn make_land(g: &mut Game, m: PermId, kind: Sym, lasting: bool) -> Res<PermI
         }
         unpair(g, m); // a land is paired with nothing, and the pair does not come back (702.95)
         let was = g.perm(m).clone();
-        g.perm_mut(m).land_was = Some(Box::new(LandWas { perm: was }));
+        let x = g.perm_mut(m);
+        x.land_was = Some(Box::new(LandWas { perm: was }));
+        x.changes = None; // what had changed it says nothing of the land, and waits with what it was
     }
     let name = intern(&g.db.get(cd).name);
     let x = g.perm_mut(m);
@@ -134,7 +136,10 @@ pub fn end_animation(g: &mut Game, m: PermId) -> PermId {
     g.animated.retain(|e| e.1 != m);
     out_of_combat(g, m);
     unpair(g, m);
-    let c = g.perm(m).clone();
+    let mut c = g.perm(m).clone();
+    if c.changes.is_some() {
+        c.data = crate::engine::remade::unchanged(g, m).data; // what the changes wrote goes with them, not as data
+    }
     g.player_mut(o).perms.retain(|&y| y != m);
     g.hooks.retain(|&y| y != m);
     g.perm_mut(m).on_bf = false;
@@ -149,6 +154,7 @@ pub fn end_animation(g: &mut Game, m: PermId) -> PermId {
     x.data.set_all(data);
     relist(g, l);
     retarget(g, m, l, true);
+    crate::engine::remade::carry(g, m, l); // what had changed the creature goes on with the land, the same object
     l
 }
 
@@ -215,14 +221,20 @@ fn restore(g: &mut Game, h: PermId) -> Res {
     x.data.set_all(cur.data);
     (x.eot_pt.0, x.eot_pt.1) = (x.eot_pt.0 + cur.eot_pt.0, x.eot_pt.1 + cur.eot_pt.1);
     x.eot_kw.extend(cur.eot_kw);
+    let meanwhile = cur.changes;
     let (o, cd, neutered) = (x.owner, x.cd, x.neutered);
     *g.perm_mut(h) = x;
+    if let Some(c) = meanwhile {
+        // (changed as a land, by way of an animation)
+        crate::engine::remade::adopt(g, h, c);
+    }
     relist(g, h);
     if !neutered && cd.is_some_and(|c| g.registry.get(c).is_some_and(|i| i.live())) && !g.hooks.contains(&h) {
         g.hooks.push(h);
     }
     retype(g, o);
     crate::glog!(g, "    {} is itself again", g.perm(h).name);
+    crate::engine::remade::resume(g, h); // what had changed it: what ended meanwhile is over
     // an Aura that is an Aura again, on nothing: its owner's graveyard (704.5m)
     if g.perm(h).attached.is_none() && cd.is_some_and(|c| g.db.get(c).has_subtype("aura")) {
         leave(g, h)?;

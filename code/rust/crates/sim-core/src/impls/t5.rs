@@ -168,7 +168,7 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
 fn construct_bonus(g: &Game, m: PermId) -> (i32, i32) {
     if g.perm(m).data.truthy(DataKey::Construct) {
         let o = owner(g, m);
-        let n = g.player(o).perms.iter().filter(|&&x| is_artifact(g, x) && !g.perm(x).phased).count() as i32;
+        let n = crate::impls::mycosynth_golem::artifacts(g, o);
         return (n, n);
     }
     (0, 0)

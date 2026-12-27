@@ -173,11 +173,9 @@ fn spare_artifacts(g: &Game, q: PlayerId, keep: Option<PermId>) -> u32 {
     pl.tokens_there().treasures + pl.tokens_there().clues + pl.tokens_there().foods + perms
 }
 
-/// the artifacts q controls (Smaug's X): artifact permanents and its Treasure, Food and Clue tokens
+/// the artifacts q controls (Smaug's X)
 fn artifacts_of(g: &Game, q: PlayerId) -> i32 {
-    let pl = g.player(q);
-    let perms = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() as u32;
-    (perms + pl.tokens_there().treasures + pl.tokens_there().foods + pl.tokens_there().clues) as i32
+    crate::impls::mycosynth_golem::artifacts(g, q)
 }
 
 /// a symmetric "each player loses / discards / sacrifices" spell or trigger: what player q gives up, in cards' worth

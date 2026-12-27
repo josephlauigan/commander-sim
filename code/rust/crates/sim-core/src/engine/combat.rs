@@ -180,6 +180,7 @@ pub fn has_haste(g: &Game, m: PermId) -> bool {
     g.player(g.perm(m).owner).perms.iter().any(|&e| {
         g.perm(e).attached == Some(m)
             && g.perm(e).ability_cd().is_some_and(|c| g.db.get(c).tags.str(Tag::Prot) == Some("boots"))
+            && !crate::engine::remade::shadowed(g, m, e)
     })
 }
 
@@ -1867,7 +1868,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
         let st = g.turn_stamp();
         for &m in &atk {
             let x = g.perm(m);
-            if x.army && equipped(g, m, Tag::Cloak) {
+            if x.army && crate::engine::values::equipped_grants(g, m, Tag::Cloak) {
                 unbl.push(m);
             }
             if x.data.get(DataKey::Unbl) == Some(&Val::Stamp(st)) {

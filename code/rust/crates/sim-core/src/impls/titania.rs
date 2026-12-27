@@ -540,9 +540,7 @@ fn set_face(g: &mut Game, m: PermId) {
         return; // a copy has no nightbound face (CR 702.145b)
     }
     let (pw, th) = if night(g) { (4, 5) } else { (3, 4) };
-    let x = g.printed_mut(m);
-    x.pow = pw;
-    x.tgh = th;
+    crate::engine::remade::under(g, m, |b| (b.pow, b.tgh) = (pw, th));
 }
 
 fn experts(g: &Game) -> Vec<PermId> {

@@ -403,7 +403,9 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         }
         let Some(c) = x.ability_cd() else {
             // a token, or a permanent that lost its abilities: what is given to it remains (Cryptolith Rite)
-            if rite
+            if x.neutered && crate::engine::remade::is_treasure(g, m) {
+                u.push(Unit::free(Source::Scion(m), Colors::from_letters("WUBRG"), 1)); // {T}, sacrifice it
+            } else if rite
                 && (x.cd.is_none() || g.is_creature(m))
                 && !crate::engine::combat::tap_sick(g, m)
                 && crate::engine::remade::still_given(g, p, m, Tag::Rite)

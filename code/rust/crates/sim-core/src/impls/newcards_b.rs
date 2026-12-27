@@ -48,10 +48,7 @@ pub fn cecil_deals(g: &mut Game, m: PermId, dmg: i32) -> Res {
             return Ok(()); // a copy untaps, and has no other face
         }
         x.data.set(DataKey::Flipped, Val::Bool(true));
-        x.pow = 4;
-        x.tgh = 4;
-        x.dt = false;
-        x.lifelink = true;
+        crate::engine::remade::under(g, m, |b| (b.pow, b.tgh, b.dt, b.lifelink) = (4, 4, false, true));
         crate::glog!(g, "    Cecil transforms into Cecil, Redeemed Paladin (4/4 lifelink)");
     }
     Ok(())

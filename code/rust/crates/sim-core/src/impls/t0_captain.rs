@@ -241,11 +241,8 @@ fn quinjet_crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
         became_tapped(g, m);
     }
     let now = Val::Stamp(g.turn_stamp());
-    let x = g.perm_mut(src);
-    x.data.set(DataKey::Anim, Val::Bool(true));
-    (x.pow, x.tgh) = (4, 4);
-    x.fly = true;
-    x.data.set(DataKey::Crewed, now);
+    g.perm_mut(src).data.set(DataKey::Crewed, now);
+    crate::engine::remade::under(g, src, |b| (b.pow, b.tgh, b.fly, b.anim) = (4, 4, true, true));
     crate::glog!(g, "  {} crews Avengers Quinjet", pname(g, p));
     Ok(())
 }

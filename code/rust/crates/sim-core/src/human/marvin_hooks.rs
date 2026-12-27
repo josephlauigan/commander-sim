@@ -1950,7 +1950,7 @@ fn drivnod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     }
     plain(g, p, m, false, "an indestructible counter", move |g| {
         if live(g, m) {
-            g.perm_mut(m).data.set(DataKey::Indestr, Val::Bool(true));
+            crate::engine::remade::give(g, m, crate::engine::remade::Gift::INDESTRUCTIBLE, false, "");
             crate::glog!(g, "    {} puts an indestructible counter on {}", g.player(p).name, g.perm(m).name);
         }
         Ok(())
@@ -2104,7 +2104,7 @@ pub fn tekuthal(g: &mut Game, p: PlayerId, m: PermId, tek: PermId) -> Res<Why> {
     }
     plain(g, p, m, false, "an indestructible counter", move |g| {
         if live(g, tek) {
-            g.perm_mut(tek).data.set(DataKey::Indestr, Val::Bool(true));
+            crate::engine::remade::give(g, tek, crate::engine::remade::Gift::INDESTRUCTIBLE, false, "");
             crate::glog!(g, "  {} puts an indestructible counter on Tekuthal", g.player(p).name);
         }
         Ok(())

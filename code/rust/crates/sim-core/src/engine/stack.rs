@@ -1999,7 +1999,7 @@ pub fn equip_ability(g: &mut Game, p: PlayerId, e: PermId, m: PermId) -> Res<boo
             }
         }
         if g.perm(t).on_bf && g.perm(e).on_bf {
-            g.perm_mut(e).attached = Some(t);
+            g.attach(e, t);
         }
         Ok(())
     })
@@ -2466,13 +2466,44 @@ pub fn mv_with_x(g: &Game, c: CardId, x: i32) -> u32 {
     d.cmc + d.xcount * x.max(0) as u32
 }
 
-/// card c's mana value as it lies on the stack (its printed one when it is not there)
+/// card c's mana value as it lies on the stack (its printed one when it is not there): of the item being answered
+/// (`Game::answered`), else of the uppermost
 pub fn stack_mv(g: &Game, c: CardId) -> u32 {
-    mv_with_x(g, c, g.stack.iter().rev().find(|it| it.card == Some(c)).map_or(0, |it| it.ctx.x))
+    let of = |it: &&StackItem| it.card == Some(c);
+    let it = g.answered.get().and_then(|id| g.stack.iter().filter(of).find(|it| it.id == id));
+    mv_with_x(g, c, it.or_else(|| g.stack.iter().rev().find(of)).map_or(0, |it| it.ctx.x))
 }
 
-/// can counterspell ctr counter spell c (its `ctr` tag's restriction)
+/// `f` with the stack item `id` as the one being answered
+pub fn answering<R>(g: &mut Game, id: u32, f: impl FnOnce(&mut Game) -> R) -> R {
+    let prev = g.answered.replace(Some(id));
+    let r = f(g);
+    g.answered.set(prev);
+    r
+}
+
+/// `counter_ok` for this spell on the stack
+pub fn counter_ok_item(g: &Game, ctr: CardId, it: &StackItem) -> bool {
+    let Some(c) = it.card else { return false };
+    let prev = g.answered.replace(Some(it.id));
+    let ok = counter_ok_read(g, ctr, c);
+    g.answered.set(prev);
+    ok
+}
+
+/// can counterspell ctr counter spell c (its `ctr` tag's restriction): the one being answered, else any of that card on
+/// the stack
 pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
+    let asked = g.answered.get().is_some_and(|id| g.stack.iter().any(|it| it.id == id && it.card == Some(c)));
+    let mut items = g.stack.iter().filter(|it| it.card == Some(c)).peekable();
+    if asked || items.peek().is_none() {
+        counter_ok_read(g, ctr, c)
+    } else {
+        items.any(|it| counter_ok_item(g, ctr, it))
+    }
+}
+
+fn counter_ok_read(g: &Game, ctr: CardId, c: CardId) -> bool {
     let d = g.db.get(c);
     match g.db.get(ctr).tags.str(Tag::Ctr) {
         Some("any") => true,
@@ -2922,7 +2953,7 @@ fn cast_counter_spell_core(
         return Ok(false);
     }
     let mana_only = gp.as_ref().is_some_and(gycast::counter_mana_only);
-    if !paying(g, |g| pay_counter_mode(g, q, ctr, t.card, mana_only))? {
+    if !answering(g, target, |g| paying(g, |g| pay_counter_mode(g, q, ctr, t.card, mana_only)))? {
         flush_if_idle(g)?;
         return Ok(false);
     }
@@ -3216,8 +3247,8 @@ pub fn counter_side_effects(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId)
     if name == "Amazing Acrobatics" {
         crate::impls::bulk_blue::acrobatics_tap(g, q)?; // its other mode: tap one or two creatures
     }
-    if name == "Dismiss" {
-        draw(g, q, 1, false)?; // Dismiss: counter target spell. Draw a card.
+    if name == "Dismiss" || name == "Reprieve" {
+        draw(g, q, 1, false)?; // Dismiss, Reprieve: ... target spell. Draw a card.
     }
     if name == "Statute of Denial"
         && g.creature_field(q).any(|&m| g.is_creature(m) && !g.perm(m).phased && colors_of(g, m).has('U'))

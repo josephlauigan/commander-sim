@@ -386,6 +386,22 @@ fn fatehold_draw(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     Ok(vec![plan(1.4, "Fatehold Charm (draw, empower Jace 2)".into(), fatehold_go, c.0 as i64)])
 }
 
+/// its draw mode ("draw") or its +1/+2 mode ("pump") resolves
+pub(crate) fn fatehold_mode(g: &mut Game, p: PlayerId, mode: &str) -> Res {
+    if mode == "draw" {
+        draw(g, p, 1, false)?;
+        empower(g, p, 2);
+    } else {
+        for m in g.creature_field(p).copied().collect::<Vec<_>>() {
+            if g.is_creature(m) && !g.perm(m).phased {
+                let x = g.perm_mut(m);
+                x.eot_pt = (x.eot_pt.0 + 1, x.eot_pt.1 + 2);
+            }
+        }
+    }
+    Ok(())
+}
+
 fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "WU", false) {
@@ -398,8 +414,7 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let ok = counter_window(g, p, c, 2.0, vec![])?;
     g.player_mut(p).gy.push(c);
     if ok {
-        draw(g, p, 1, false)?;
-        empower(g, p, 2);
+        fatehold_mode(g, p, "draw")?;
     }
     crate::glog!(g, "  {} casts Fatehold Charm: draw a card, empower Jace 2", pname(g, p));
     Ok(true)
@@ -1274,11 +1289,8 @@ fn skycoach_crew(g: &mut Game, src: Src, p: PlayerId) -> Res {
         crate::impls::t0_captain::became_tapped(g, m); // Captain America, Living Legend
     }
     let st = g.turn_stamp();
-    let s = g.perm_mut(src);
-    s.data.set(DataKey::Anim, Val::Bool(true));
-    s.data.set(DataKey::Crewed, Val::Stamp(st));
-    s.pow = 3;
-    s.tgh = 2;
+    g.perm_mut(src).data.set(DataKey::Crewed, Val::Stamp(st));
+    crate::engine::remade::under(g, src, |b| (b.pow, b.tgh, b.anim) = (3, 2, true));
     g.bf_ver += 1;
     crate::glog!(g, "  {} crews Strixhaven Skycoach", pname(g, p));
     Ok(())
@@ -1411,7 +1423,7 @@ fn ajani_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         make_tokens(g, p, spec)?;
         let cs: Vec<PermId> = creatures(g, p).into_iter().filter(|&m| !g.perm(m).vig).collect();
         if let Some(t) = first_max(&cs, |m| (g.perm(m).is_cmd, epow(g, m))) {
-            g.perm_mut(t).vig = true;
+            crate::engine::remade::give(g, t, crate::engine::remade::Gift::VIGILANCE, false, "");
         }
     } else if ok && n >= 3 {
         let cs: Vec<PermId> = creatures(g, p).into_iter().filter(|&m| !g.perm(m).tapped).collect();
@@ -1647,7 +1659,10 @@ pub(crate) fn set_face(g: &mut Game, m: PermId, cd: CardId) {
     // as_enters hook does not run. An animation that already set this permanent's base P/T (`DataKey::Anim`: Tezzeret's
     // emblem's 0/0 Robot) still applies after the copy (layer 7b after layer 1), so that P/T is kept
     let (pow, tgh) = match crate::impls::yoshimaru_cards::printed_pt(g, cd) {
-        Some(_) if g.printed(m).data.truthy(DataKey::Anim) => (g.printed(m).pow, g.printed(m).tgh),
+        Some(_) if crate::engine::remade::base(g, m).anim => {
+            let own = crate::engine::remade::base(g, m);
+            (own.pow, own.tgh)
+        }
         Some(pt) => pt,
         None => (pow, tgh),
     };
@@ -1657,14 +1672,12 @@ pub(crate) fn set_face(g: &mut Game, m: PermId, cd: CardId) {
     let x = g.printed_mut(m);
     x.cd = Some(cd);
     x.name = name;
-    x.pow = pow;
-    x.tgh = tgh;
-    x.fly = fly;
-    x.dt = dt;
-    x.vig = vig;
-    x.lifelink = ll;
     x.warrior = war;
     x.noatk = noatk;
+    crate::engine::remade::under(g, m, |b| {
+        (b.pow, b.tgh) = (pow, tgh);
+        (b.fly, b.dt, b.vig, b.lifelink) = (fly, dt, vig, ll);
+    });
     if dsl {
         g.dsl_on = true;
     }
@@ -1681,8 +1694,9 @@ pub(crate) fn temp_copy(g: &mut Game, m: PermId, cd: CardId) {
     let x = g.printed(m);
     let real = x.real_card();
     if x.before_copy.is_none() {
+        let own = crate::engine::remade::base(g, m);
         let was =
-            BeforeCopy { cd: x.card(), phys: x.phys, name: x.name, exc: x.exc, under: x.under, pt: (x.pow, x.tgh) };
+            BeforeCopy { cd: x.card(), phys: x.phys, name: x.name, exc: x.exc, under: x.under, pt: (own.pow, own.tgh) };
         g.printed_mut(m).before_copy = Some(was);
     }
     let x = g.printed_mut(m);
@@ -1700,10 +1714,6 @@ pub(crate) fn temp_copy_of(g: &mut Game, m: PermId, t: PermId) -> bool {
     let (p, e) = (g.perm(m).owner, c.exc);
     let x = g.printed_mut(m);
     x.exc = e;
-    if let Some((pow, tgh)) = e.pt {
-        (x.pow, x.tgh) = (pow, tgh);
-    }
-    x.fly |= e.fly;
     for s in e.only_subtype.into_iter().chain(e.added_subtypes()) {
         if !x.ttypes.contains(&s) {
             x.ttypes.push(s);
@@ -1714,6 +1724,12 @@ pub(crate) fn temp_copy_of(g: &mut Game, m: PermId, t: PermId) -> bool {
     } else if e.nameless {
         g.printed_mut(m).name = crate::sym::intern("");
     }
+    crate::engine::remade::under(g, m, |b| {
+        if let Some(pt) = e.pt {
+            (b.pow, b.tgh) = pt;
+        }
+        b.fly |= e.fly;
+    });
     if e.back {
         crate::impls::t6_copies::show_back_face(g, p, m, &src);
     }
@@ -1732,21 +1748,25 @@ pub(crate) fn end_temp_copy(g: &mut Game, m: PermId) -> bool {
             x.ttypes.retain(|&t| t != s);
         }
     }
-    if now.back && !was.exc.back {
-        for k in [DataKey::Reflection, DataKey::Flipped, DataKey::Anim] {
+    let unflip = now.back && !was.exc.back;
+    if unflip {
+        for k in [DataKey::Reflection, DataKey::Flipped] {
             x.data.remove(k);
         }
     }
-    x.fly |= was.exc.fly;
     // a Mirror that was a copy of an Equipment or Aura is neither any more (704.5p)
     if x.attached.is_some() && !crate::impls::cloud::is_equipment(g, m) {
         g.perm_mut(m).attached = None;
     }
     let x = g.printed_mut(m);
     (x.phys, x.name, x.exc, x.under) = (was.phys, was.name, was.exc, was.under);
-    if was.exc.pt.is_some() {
-        (x.pow, x.tgh) = was.pt;
-    }
+    crate::engine::remade::under(g, m, |b| {
+        b.anim &= !unflip;
+        b.fly |= was.exc.fly;
+        if was.exc.pt.is_some() {
+            (b.pow, b.tgh) = was.pt;
+        }
+    });
     true
 }
 
@@ -2297,7 +2317,7 @@ pub(crate) fn greaves_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Re
             }
         }
         if on_bf(g, to) {
-            g.perm_mut(src).attached = Some(to);
+            g.attach(src, to);
         }
         Ok(())
     })?;

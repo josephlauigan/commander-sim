@@ -60,7 +60,7 @@ pub fn historic(g: &Game, c: CardId) -> bool {
 }
 
 fn artifacts(g: &Game, p: PlayerId) -> i32 {
-    g.player(p).perms.iter().filter(|&&x| live(g, x) && crate::impls::t5::is_artifact(g, x)).count() as i32
+    crate::impls::mycosynth_golem::artifacts(g, p)
 }
 
 /// an ability that isn't a mana ability is stopped (Pithing Needle, Collector Ouphe ...)
@@ -958,7 +958,7 @@ fn skull_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     for germ in make_tokens(g, p, spec)? {
         g.perm_mut(germ).tgh = 0;
         if live(g, src) {
-            g.perm_mut(src).attached = Some(germ);
+            g.attach(src, germ);
         } else {
             die(g, germ, "sba")?;
         }

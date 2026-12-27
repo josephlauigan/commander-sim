@@ -104,6 +104,11 @@ pub(crate) fn station_met(g: &Game, m: &crate::state::Perm) -> bool {
 /// that makes it a creature) still can.
 pub fn is_creature(g: &Game, m: PermId) -> bool {
     let m = g.perm(m);
+    let changed = remade::now(m);
+    // an effect took its other card types (Vraska's Treasure), and nothing has made it a creature since
+    if changed.is_some_and(|n| n.only.is_some_and(|t| !t.union(n.adds).has(Types::CREATURE))) {
+        return false;
+    }
     let printed = !m.data.truthy(DataKey::LandFace) // the land face replaces the printed creature type
         && !m.exc.vehicle // a Vehicle copy (Imposter Mech) is a creature only while crewed
         && ((m.token && m.cd.is_none_or(|c| g.db.get(c).creature)) // a Powerstone token is an artifact, not a creature
@@ -112,7 +117,7 @@ pub fn is_creature(g: &Game, m: PermId) -> bool {
         || m.data.truthy(DataKey::Anim)
         || station_met(g, m) // a Spacecraft with enough charge counters (The Seriema)
         || m.exc.add_types.has(Types::CREATURE) // --- urdragon: Astral Dragon's tokens are creatures as they enter
-        || remade::now(m).is_some_and(|n| n.adds.has(Types::CREATURE) || n.only.is_some_and(|t| t.has(Types::CREATURE))))
+        || changed.is_some_and(|n| n.adds.has(Types::CREATURE) || n.only.is_some_and(|t| t.has(Types::CREATURE))))
         && !m.data.truthy(DataKey::NotCreature) // --- Tiers 4/5 (chulane-kinnan): Enduring Vitality's return
 }
 

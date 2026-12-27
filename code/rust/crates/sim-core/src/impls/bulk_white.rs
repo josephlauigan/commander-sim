@@ -309,8 +309,8 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     super::galadriel::turn_face_up(g, p, m);
     if let Some(cd) = g.perm(m).cd {
         let t = g.db.get(cd).tags.clone();
-        let x = g.perm_mut(m);
-        (x.fly, x.dt, x.vig, x.lifelink) = (t.has(Tag::Fly), t.has(Tag::Dt), t.has(Tag::Vig), t.has(Tag::Lifelink));
+        let flags = (t.has(Tag::Fly), t.has(Tag::Dt), t.has(Tag::Vig), t.has(Tag::Lifelink));
+        crate::engine::remade::under(g, m, |b| (b.fly, b.dt, b.vig, b.lifelink) = flags);
     }
     match name.as_str() {
         FAMILIAR => {
@@ -622,7 +622,7 @@ fn witness_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym>
     let Some(t) = t.or_else(|| best_gy(g, p, false).map(|x| x.1)) else { return Ok(intern("gy")) };
     super::partials::remove_card(&mut g.player_mut(p).gy, t);
     let n = enter(g, p, t, Enter::default())?;
-    g.perm_mut(n).fly = true;
+    crate::engine::remade::give(g, n, crate::engine::remade::Gift::FLYING, false, ""); // the flying counter
     g.perm_mut(n).ttypes.push(intern("spirit"));
     crate::glog!(g, "    {} returns {} with a flying counter", pname(g, p), g.perm(n).name);
     Ok(intern("gy"))
@@ -1328,7 +1328,119 @@ fn map_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 // ================================================================== registry
+// ================================================================== Final Showdown
+const SHOWDOWN: &str = "Final Showdown";
+
+/// its spree modes: (letter in `ctx.mode`, the generic mana and pips the mode adds, what it says)
+pub const SHOWDOWN_MODES: [(char, u32, &str, &str); 3] = [
+    ('l', 1, "", "all creatures lose all abilities until end of turn (+{1})"),
+    ('i', 1, "", "a creature you control gains indestructible until end of turn (+{1})"),
+    ('d', 3, "WW", "destroy all creatures (+{3}{W}{W})"),
+];
+
+/// Final Showdown with the modes of `ctx.mode` resolves, in the order printed: what has lost its abilities is destroyed
+/// though it was indestructible, and the creature chosen afterwards is not
+fn showdown_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let modes = ctx.mode.unwrap_or("i"); // (cast with none named: a spree spell still does one thing)
+    if modes.contains('l') {
+        let all: Vec<PermId> = g
+            .players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| g.creature_field(q.id).copied())
+            .filter(|&m| g.is_creature(m) && !g.perm(m).phased)
+            .collect();
+        for m in all {
+            crate::engine::remade::apply(g, m, crate::engine::remade::Kind::Showdown, None);
+        }
+    }
+    if modes.contains('i') {
+        // "choose a creature you control": no target, chosen now
+        let mine: Vec<PermId> =
+            g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+        let pick = if crate::human::is_human(g, p) && mine.len() > 1 {
+            let why = "Final Showdown: which of your creatures gains indestructible?";
+            crate::human::cards::pick_perm(g, p, "choose", why, &mine, None)?
+        } else {
+            max_by(&mine, |m| pval(g, m))
+        };
+        if let Some(m) = pick {
+            use crate::engine::remade::{Gift, give};
+            give(g, m, Gift::INDESTRUCTIBLE, true, "showdown");
+        }
+    }
+    if modes.contains('d') {
+        crate::engine::removal::apply_wipe(g, p, "destroy", Some(c), ctx)?;
+    }
+    Ok("gy")
+}
+
+/// the mode sets the AI casts it with
+const SHOWDOWN_AI: [&str; 4] = ["lid", "ld", "id", "d"];
+
+/// what the AI's cast of `modes` costs
+fn showdown_cost(g: &Game, p: PlayerId, c: CardId, modes: &str) -> (u32, String) {
+    let (mut gn, mut pips) = cost_of(g, p, c);
+    for (letter, extra, more, _) in SHOWDOWN_MODES {
+        if modes.contains(letter) {
+            gn += extra;
+            pips.push_str(more);
+        }
+    }
+    (gn, pips)
+}
+
+/// the AI casts it in its main phase as a sweeper: what has abilities that would save it loses them, its own best
+/// creature stays
+fn showdown_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) {
+        return Ok(vec![]);
+    }
+    let creatures = |q: PlayerId| -> Vec<PermId> {
+        g.creature_field(q).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
+    };
+    let theirs: Vec<PermId> = g.opps(p).flat_map(creatures).collect();
+    let mine = creatures(p);
+    let indestr = |m: &PermId| crate::engine::values::indestructible(g, *m);
+    let strip = theirs.iter().any(indestr);
+    let keep = mine.iter().map(|&m| pval(g, m)).fold(0.0, f64::max);
+    let lost = mine.iter().map(|&m| pval(g, m)).sum::<f64>();
+    let mut best: Option<(f64, &'static str)> = None;
+    for modes in SHOWDOWN_AI.into_iter().filter(|m| strip || !m.contains('l')) {
+        let hit = theirs.iter().filter(|&m| modes.contains('l') || !indestr(m)).map(|&m| pval(g, m)).sum::<f64>();
+        let saved = if modes.contains('i') { keep } else { 0.0 };
+        let gain = hit - (lost - saved);
+        let (gn, pips) = showdown_cost(g, p, c, modes);
+        if can_pay_spell(g, p, c, gn, &pips, false) && gain >= 6.0 && best.is_none_or(|b| gain > b.0) {
+            best = Some((gain, modes));
+        }
+    }
+    let Some((gain, modes)) = best else { return Ok(vec![]) };
+    let arg = i64::from(c.0) * 8 + SHOWDOWN_AI.iter().position(|&x| x == modes).unwrap() as i64;
+    Ok(vec![Opt {
+        utility: gain - 4.0,
+        label: format!("Final Showdown ({modes})"),
+        act: Some(Action::Plan { f: showdown_go, arg }),
+    }])
+}
+
+fn showdown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let c = CardId((arg / 8) as u16);
+    let modes = SHOWDOWN_AI[(arg % 8) as usize];
+    let (gn, pips) = showdown_cost(g, p, c, modes);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+        return Ok(false);
+    }
+    pay_spell(g, p, c, gn, &pips, false)?;
+    cast_card(g, p, c, "hand", Ctx { mode: Some(modes), ..Ctx::default() })?;
+    Ok(true)
+}
+
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    let c = r.card(db, SHOWDOWN)?;
+    c.resolve = Some(showdown_resolve);
+    c.hand_options = Some(showdown_options);
+    c.prio = Some(|_, _, _| 0); // (cast as a sweeper by `showdown_options`, not by the value of one mode)
     // face down
     for name in [EXALTED, FAMILIAR, GATEKEEPER, EXIT] {
         r.card(db, name)?.hand_options = Some(down_options);

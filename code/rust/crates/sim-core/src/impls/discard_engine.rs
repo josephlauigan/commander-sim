@@ -397,10 +397,11 @@ pub fn crew_vehicle(g: &mut Game, src: PermId, p: PlayerId, need: i32, pt: (i32,
         crate::impls::t0_captain::became_tapped(g, m); // Captain America, Living Legend
     }
     let st = g.turn_stamp();
-    let v = g.perm_mut(src);
-    v.data.set(DataKey::Anim, Val::Bool(true));
-    v.data.set(DataKey::Crewed, Val::Stamp(st));
-    (v.pow, v.tgh) = pt;
+    g.perm_mut(src).data.set(DataKey::Crewed, Val::Stamp(st));
+    crate::engine::remade::under(g, src, |b| {
+        (b.pow, b.tgh) = pt;
+        b.anim = true;
+    });
     g.bf_ver += 1;
     crate::glog!(g, "  {} crews {name}", g.player(p).name);
     Ok(true)

@@ -1341,6 +1341,11 @@ fn skips_first_draw(g: &Game, p: PlayerId) -> bool {
 fn new_turn_marks(m: &mut Perm) {
     m.eot_pt = (0, 0);
     m.eot_kw.clear();
+    crate::engine::remade::turn_ended(m);
+    // a crewed Vehicle is one until the next turn, an extra turn of the same player too (same `turn_stamp`)
+    if matches!(m.data.get(DataKey::Crewed), Some(Val::Stamp(_))) {
+        m.data.set(DataKey::Crewed, Val::Bool(true));
+    }
     // Rivaz refreshes each turn, including consecutive extra turns with the same round/active stamp.
     if matches!(m.data.get(DataKey::T45Dragon), Some(Val::Stamp(_))) {
         m.data.remove(DataKey::T45Dragon);

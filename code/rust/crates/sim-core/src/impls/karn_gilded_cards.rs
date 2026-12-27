@@ -64,10 +64,13 @@ fn is_art(g: &Game, m: PermId) -> bool {
     ptypes(g, m).has(Types::ARTIFACT) || g.perm(m).ttypes.contains(&"artifact")
 }
 
-/// p's artifact permanents (the Treasure, Food and Clue tokens of this engine are counters on the player, never
-/// permanents, so they are never counted or sacrificed here)
+/// p's artifact permanents, artifact lands among them: what may be sacrificed (the Treasure, Food and Clue tokens of
+/// this engine are counters on the player, never permanents, so they are not offered here; a count of p's artifacts is
+/// `mycosynth_golem::artifacts`)
 fn artifacts(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| live(g, m) && is_art(g, m)).collect()
+    let pl = g.player(p);
+    let lands = pl.lands.iter().filter(|&&m| !pl.perms.contains(&m));
+    pl.perms.iter().chain(lands).copied().filter(|&m| live(g, m) && is_art(g, m)).collect()
 }
 
 /// the index the person picks among `labels`, or None if they cancel
@@ -264,7 +267,9 @@ fn breya_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 /// the two artifacts Breya's cost sacrifices: the two p values least. Artifact permanents only, never Breya herself.
 fn breya_fodder(g: &Game, p: PlayerId, src: PermId) -> Option<[PermId; 2]> {
-    let mut v: Vec<PermId> = artifacts(g, p).into_iter().filter(|&m| m != src).collect();
+    // (the AI keeps its lands)
+    let lands = &g.player(p).lands;
+    let mut v: Vec<PermId> = artifacts(g, p).into_iter().filter(|&m| m != src && !lands.contains(&m)).collect();
     if v.len() < 2 {
         return None;
     }
@@ -398,7 +403,7 @@ fn breya_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     for m in fodder {
-        die(g, m, "sac")?; // the cost: two artifacts
+        crate::engine::zones::sacrifice_one(g, p, crate::engine::zones::Sacrifice::Perm(m))?; // the cost: two artifacts
     }
     let what = match mode {
         0 => "3 damage to target player",

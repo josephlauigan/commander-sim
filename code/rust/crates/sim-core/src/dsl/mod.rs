@@ -1938,7 +1938,9 @@ fn run(
             } else {
                 let mut order: Vec<(usize, f64)> =
                     e.modes.iter().enumerate().map(|(i, ms)| (i, mode_value(g, p, ms, spell, ctx, cols))).collect();
-                order.sort_by(|a, b| b.1.total_cmp(&a.1)); // stable, best first
+                // stable, best first; a mode that takes the target named as the spell was cast goes before one that does not
+                let named = |i: usize| ctx.target.map_or(0, |t| takes_named(g, p, &e.modes[i], t, src));
+                order.sort_by(|a, b| named(b.0).cmp(&named(a.0)).then(b.1.total_cmp(&a.1)));
                 for &(i, _) in order.iter().take(k) {
                     execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
                 }
@@ -2680,12 +2682,40 @@ fn eff_value(kind: &str) -> f64 {
     }
 }
 
-/// how much these effects are worth to p now
+/// does this mode take the target `t`: 2, and it removes it; 1, its damage would not; 0, it names another kind of thing
+fn takes_named(g: &Game, p: PlayerId, ms: &[Effect], t: PermId, src: Option<PermId>) -> u8 {
+    if !g.perm(t).on_bf {
+        return 0;
+    }
+    let of = |e: &Effect| {
+        let sel = e.what.as_ref().or(match &e.to {
+            Some(To::Sel(s)) => Some(&**s),
+            _ => None,
+        })?;
+        (sel.sel.as_deref() == Some("target") && matches(g, p, t, sel.filter.as_ref(), src)).then_some(())?;
+        Some(match e.kind.as_str() {
+            "destroy" | "exile" | "bounce" | "tuck" => 2,
+            "damage" => {
+                let n = e.n.as_ref().and_then(|n| match n {
+                    Num::Int(n) => Some(*n),
+                    _ => None,
+                });
+                let left =
+                    if g.is_creature(t) { crate::engine::values::etgh(g, t) } else { g.perm(t).loyalty.unwrap_or(0) };
+                if n.is_some_and(|n| n >= left) { 2 } else { 1 }
+            }
+            _ => 0,
+        })
+    };
+    ms.iter().filter_map(of).max().unwrap_or(0)
+}
+
 /// a context for choosing a target outside a resolving effect, `destroying` it or not
 fn destroying(destroying: bool) -> DslCtx {
     DslCtx { destroying: std::cell::Cell::new(destroying), ..DslCtx::default() }
 }
 
+/// how much these effects are worth to p now
 pub fn value_of(g: &Game, p: PlayerId, effects: &[Effect], spell: Option<CardId>) -> f64 {
     let mut v = 0.0;
     for e in effects {
