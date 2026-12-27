@@ -15,6 +15,17 @@ The deck's living list of strengths and weaknesses and what was tested.
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
+## 2026-12-27: the Jin-Gitaxias deck is broken up; four swaps and two real copies (JD's choice; list change only, not simulated)
+- **Why:** JD broke up the Jin deck so its real cards replace proxies in the other decks. JD chose the swaps; cuts were proxies first.
+- **Out => In:** Worldly Tutor => Rings of Brighthearth; Vindicate => Walking Ballista; Cabal Ritual => Geist of Saint Thalia; Grim Monolith => Basalt Monolith (the proxy from Molecule Man).
+- **Job lost:** a creature tutor (Grand Abolisher, Voice of Victory, Platinum Angel); a removal spell that hits any permanent; two fast-mana cards.
+- **Job gained:** a third win route that needs no life total and no upkeep: Basalt Monolith with Rings of Brighthearth (infinite colourless mana) into Walking Ballista. Geist takes {2} off the combo turn's end step. JD wants several Doomsday piles chosen by board state; that design is a later step.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 99-card library):** tutors 15 => 14 (88% => 86%); mana 12 => 11 (81% => 78%); interaction 4 => 3 (41% => 32%).
+- **Counts:** creatures 9 => 11, artifacts 14 => 16 (creatures among them), instants 27 => 25, sorceries 16 => 15; Game Changers 16 => 14. Total mana value 179 (179). Recorded minimums all hold.
+- **Checks:** every card in is Commander-legal and inside the colour identity (`cardgen validate`); every card out was in this deck's list on origin/main (db3071839); `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 5 included combinations (4 before): 4131-4235, Basalt Monolith with Rings of Brighthearth, is new.
+- **Engine facts (after the verdict):** Geist of Saint Thalia is Full-auto, the other three are Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen validate`; `cardgen ownership --check`.
+
 ## 2026-12-20: Ranger-Captain of Eos => Platinum Angel (JD's choice, his own card from the Karn deck; list change only, not simulated by the engine)
 - **Why:** JD's own Platinum Angel left the Karn deck in the Jin rebuild (2026-12-20) and goes to this deck, in place of a proxy.
 - **Out => In:** Ranger-Captain of Eos => Platinum Angel (mana value 3 => 7): a package change, a cheap white creature for a {7} colourless artifact creature. Creatures stay nine.

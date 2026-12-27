@@ -1,14 +1,40 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-21",
+  "fetched": "2026-12-27",
   "deck": "arzakon",
   "commanders": [
     "Arzakon"
   ],
-  "request_sha256": "530c13a9eae69e814edca5a06bc50aefeff6ee047f5c299248f2a5a3e74e3280",
+  "request_sha256": "d1bb530757c26221a0f9755b71d6a75d0ff8aab6efd73bc43d66f9a7983ab180",
   "identity": "WUBRG",
   "included": [
+    {
+      "id": "4131-4235",
+      "cards": [
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 56721
+    },
     {
       "id": "335-5141",
       "cards": [
@@ -31,9 +57,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{B}{B}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 8473
+      "popularity": 8552
     },
     {
       "id": "335-4591",
@@ -57,9 +83,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{B}{B}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 2550
+      "popularity": 2620
     },
     {
       "id": "335-6793",
@@ -83,9 +109,9 @@
       "requires": [],
       "prerequisites": "You have an additional {2}{W}{W} available or control a nontoken white creature that can be sacrificed",
       "mana": "{3}{B}{B}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 1856
+      "popularity": 1874
     },
     {
       "id": "1624-3591",
@@ -111,7 +137,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1026
+      "popularity": 1025
     }
   ],
   "included_by_changing_commanders": [],
@@ -142,7 +168,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 384785,
+      "popularity": 387982,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -171,9 +197,98 @@
       "mana": "{1}{U}{U}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 136631,
+      "popularity": 137527,
       "missing": [
         "Thassa's Oracle"
+      ]
+    },
+    {
+      "id": "4131-4547",
+      "cards": [
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forsaken Monument",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 71005,
+      "missing": [
+        "Forsaken Monument"
+      ]
+    },
+    {
+      "id": "1274-3693",
+      "cards": [
+        {
+          "name": "Heliod, Sun-Crowned",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.",
+      "mana": "{1}{W}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 56168,
+      "missing": [
+        "Heliod, Sun-Crowned"
+      ]
+    },
+    {
+      "id": "129-4131",
+      "cards": [
+        {
+          "name": "Kinnan, Bonder Prodigy",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 47943,
+      "missing": [
+        "Kinnan, Bonder Prodigy"
       ]
     },
     {
@@ -207,7 +322,7 @@
       "mana": "{1}",
       "bracket": "P",
       "legal": true,
-      "popularity": 47623,
+      "popularity": 47773,
       "missing": [
         "Displacer Kitten"
       ]
@@ -236,9 +351,38 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39242,
+      "popularity": 39391,
       "missing": [
         "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "4131-5390",
+      "cards": [
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forensic Gadgeteer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 27757,
+      "missing": [
+        "Forensic Gadgeteer"
       ]
     },
     {
@@ -265,7 +409,7 @@
       "mana": "{12}{W}{W}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 27007,
+      "popularity": 27133,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -294,9 +438,38 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 19941,
+      "popularity": 20108,
       "missing": [
         "Cybermen Squadron"
+      ]
+    },
+    {
+      "id": "3430-4131",
+      "cards": [
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Nyxbloom Ancient",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 15701,
+      "missing": [
+        "Nyxbloom Ancient"
       ]
     },
     {
@@ -321,47 +494,43 @@
       "requires": [],
       "prerequisites": "Your life total is at least 2.\nYou have at least three devotion to blue.",
       "mana": "{U}{U}{B}{B}{B}",
-      "bracket": "S",
+      "bracket": "P",
       "legal": true,
-      "popularity": 15064,
+      "popularity": 15147,
       "missing": [
         "Thassa's Oracle"
       ]
     },
     {
-      "id": "1170-2585-4761",
+      "id": "2919-3693",
       "cards": [
         {
-          "name": "Teferi, Time Raveler",
+          "name": "Archangel of Thune",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Displacer Kitten",
+          "name": "Walking Ballista",
           "zones": [
             "B"
-          ]
-        },
-        {
-          "name": "Grim Monolith",
-          "zones": [
-            "H"
           ]
         }
       ],
       "results": [
-        "Infinite card draw",
-        "Near-infinite colorless mana"
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite +1/+1 counters on creatures you control"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{2}",
-      "bracket": "P",
+      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
       "legal": true,
-      "popularity": 13236,
+      "popularity": 13935,
       "missing": [
-        "Displacer Kitten"
+        "Archangel of Thune"
       ]
     },
     {
@@ -388,13 +557,40 @@
       "mana": "{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 13226,
+      "popularity": 13416,
       "missing": [
         "Jumbo Cactuar"
       ]
     },
     {
-      "id": "2585-5149",
+      "id": "628-3693",
+      "cards": [
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mikaeus, the Unhallowed",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Walking Ballista on the battlefield with a +1/+1 counter on it.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 12775,
+      "missing": [
+        "Mikaeus, the Unhallowed"
+      ]
+    },
+    {
+      "id": "4131-5149",
       "cards": [
         {
           "name": "Power Artifact",
@@ -403,7 +599,7 @@
           ]
         },
         {
-          "name": "Grim Monolith",
+          "name": "Basalt Monolith",
           "zones": [
             "B"
           ]
@@ -413,13 +609,42 @@
         "Infinite colorless mana"
       ],
       "requires": [],
-      "prerequisites": "Power Artifact attached to Grim Monolith.",
+      "prerequisites": "Power Artifact attached to Basalt Monolith.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 10500,
+      "popularity": 11664,
       "missing": [
         "Power Artifact"
+      ]
+    },
+    {
+      "id": "2713-4131",
+      "cards": [
+        {
+          "name": "Zirda, the Dawnwaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 10551,
+      "missing": [
+        "Zirda, the Dawnwaker"
       ]
     },
     {
@@ -446,9 +671,69 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 10393,
+      "popularity": 10493,
       "missing": [
         "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "4131-4684",
+      "cards": [
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mesmeric Orb",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 10474,
+      "missing": [
+        "Mesmeric Orb"
+      ]
+    },
+    {
+      "id": "104-3693",
+      "cards": [
+        {
+          "name": "Cleric Class",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Cleric Class is at least level two.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 10259,
+      "missing": [
+        "Cleric Class"
       ]
     },
     {
@@ -475,7 +760,7 @@
       "mana": "{1}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 9906,
+      "popularity": 9977,
       "missing": [
         "Laboratory Maniac"
       ]
@@ -502,69 +787,11 @@
       "requires": [],
       "prerequisites": "You control at least one land.\nYou control at least one creature.",
       "mana": "{3}{W}{U}{B}{R}{G}",
-      "bracket": "O",
+      "bracket": "E",
       "legal": true,
-      "popularity": 8934,
+      "popularity": 9035,
       "missing": [
         "Coalition Victory"
-      ]
-    },
-    {
-      "id": "542-2585",
-      "cards": [
-        {
-          "name": "Tidespout Tyrant",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grim Monolith",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control a nontoken permanent that can be cast using {C} or {0}.",
-      "mana": "{2}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 8910,
-      "missing": [
-        "Tidespout Tyrant"
-      ]
-    },
-    {
-      "id": "2585-3430",
-      "cards": [
-        {
-          "name": "Grim Monolith",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nyxbloom Ancient",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 8891,
-      "missing": [
-        "Nyxbloom Ancient"
       ]
     },
     {
@@ -591,7 +818,7 @@
       "mana": "{12}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8107,
+      "popularity": 8182,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -620,7 +847,7 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 7208,
+      "popularity": 7273,
       "missing": [
         "Jace, Wielder of Mysteries"
       ]
@@ -647,11 +874,46 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{R}{R}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 6962,
+      "popularity": 7046,
       "missing": [
         "Chandra's Ignition"
+      ]
+    },
+    {
+      "id": "1170-4131-4761",
+      "cards": [
+        {
+          "name": "Teferi, Time Raveler",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 6327,
+      "missing": [
+        "Displacer Kitten"
       ]
     },
     {
@@ -678,7 +940,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4944,
+      "popularity": 4991,
       "missing": [
         "Blade of Selves"
       ]
@@ -711,7 +973,7 @@
       "mana": "{5}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 4782,
+      "popularity": 4853,
       "missing": [
         "Repay in Kind"
       ]
@@ -738,38 +1000,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4421,
+      "popularity": 4504,
       "missing": [
         "Knowledge Pool"
-      ]
-    },
-    {
-      "id": "2585-2713",
-      "cards": [
-        {
-          "name": "Zirda, the Dawnwaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grim Monolith",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 4402,
-      "missing": [
-        "Zirda, the Dawnwaker"
       ]
     },
     {
@@ -794,11 +1027,69 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{14}{W}{W}{B}{B}",
-      "bracket": "C",
+      "bracket": "E",
       "legal": true,
-      "popularity": 4248,
+      "popularity": 4280,
       "missing": [
         "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "579-4131",
+      "cards": [
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Reflection",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 3661,
+      "missing": [
+        "Mana Reflection"
+      ]
+    },
+    {
+      "id": "74-4131",
+      "cards": [
+        {
+          "name": "The Enigma Jewel // Locus of Enlightenment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2826,
+      "missing": [
+        "The Enigma Jewel // Locus of Enlightenment"
       ]
     },
     {
@@ -825,9 +1116,40 @@
       "mana": "{6}{W} each turn",
       "bracket": "P",
       "legal": true,
-      "popularity": 2806,
+      "popularity": 2822,
       "missing": [
         "Approach of the Second Sun"
+      ]
+    },
+    {
+      "id": "338-3693",
+      "cards": [
+        {
+          "name": "Light of Promise",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Light of Promise attached to Walking Ballista.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2604,
+      "missing": [
+        "Light of Promise"
       ]
     },
     {
@@ -852,9 +1174,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{B}{B}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 2499,
+      "popularity": 2518,
       "missing": [
         "Phyrexian Unlife"
       ]
@@ -881,7 +1203,7 @@
       "mana": "{8}{R}{R}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2446,
+      "popularity": 2459,
       "missing": [
         "Obliterate"
       ]
@@ -911,7 +1233,7 @@
       "mana": "{8}{R}{R}{R}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2189,
+      "popularity": 2196,
       "missing": [
         "Worldfire"
       ]
@@ -940,7 +1262,7 @@
       "mana": "{2}{W} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 2174,
+      "popularity": 2182,
       "missing": [
         "Zethi, Arcane Blademaster"
       ]
@@ -967,7 +1289,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 2035,
+      "popularity": 2067,
       "missing": [
         "Omen Machine"
       ]
@@ -996,9 +1318,69 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1813,
+      "popularity": 1816,
       "missing": [
         "Wall of Blood"
+      ]
+    },
+    {
+      "id": "4131-4944",
+      "cards": [
+        {
+          "name": "Crackdown Construct",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinitely large creature until end of turn"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1612,
+      "missing": [
+        "Crackdown Construct"
+      ]
+    },
+    {
+      "id": "3693-6996",
+      "cards": [
+        {
+          "name": "The Destined White Mage",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1566,
+      "missing": [
+        "The Destined White Mage"
       ]
     },
     {
@@ -1025,7 +1407,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1515,
+      "popularity": 1522,
       "missing": [
         "Spellbinder"
       ]
@@ -1054,36 +1436,9 @@
       "mana": "{13}{W}{W}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 1379,
+      "popularity": 1384,
       "missing": [
         "Approach of the Second Sun"
-      ]
-    },
-    {
-      "id": "1623-2293",
-      "cards": [
-        {
-          "name": "Guile",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Flusterstorm",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You have an additional instant or sorcery card in hand.",
-      "mana": "{U} plus enough mana to cast the instant or sorcery card",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1105,
-      "missing": [
-        "Guile"
       ]
     },
     {
@@ -1110,9 +1465,67 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 1054,
+      "popularity": 1197,
       "missing": [
         "Cool but Rude"
+      ]
+    },
+    {
+      "id": "3693-4017",
+      "cards": [
+        {
+          "name": "Sunbond",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Sunbond attached to Walking Ballista.\nWalking Ballista has at least two +1/+1 counters on it.\nYou have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1180,
+      "missing": [
+        "Sunbond"
+      ]
+    },
+    {
+      "id": "1623-2293",
+      "cards": [
+        {
+          "name": "Guile",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Flusterstorm",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have an additional instant or sorcery card in hand.",
+      "mana": "{U} plus enough mana to cast the instant or sorcery card",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1127,
+      "missing": [
+        "Guile"
       ]
     },
     {
@@ -1137,40 +1550,11 @@
       "requires": [],
       "prerequisites": "Your life total is 20 or higher.",
       "mana": "{3}{W}{W}{W}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 1023,
+      "popularity": 1026,
       "missing": [
         "Transcendence"
-      ]
-    },
-    {
-      "id": "579-2585",
-      "cards": [
-        {
-          "name": "Grim Monolith",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mana Reflection",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 987,
-      "missing": [
-        "Mana Reflection"
       ]
     },
     {
@@ -1203,38 +1587,9 @@
       "mana": "{4}{W}{B}{B}",
       "bracket": "S",
       "legal": true,
-      "popularity": 977,
+      "popularity": 981,
       "missing": [
         "Lethal Vapors"
-      ]
-    },
-    {
-      "id": "74-2585",
-      "cards": [
-        {
-          "name": "The Enigma Jewel // Locus of Enlightenment",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grim Monolith",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 887,
-      "missing": [
-        "The Enigma Jewel // Locus of Enlightenment"
       ]
     },
     {
@@ -1269,38 +1624,40 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 884,
+      "popularity": 898,
       "missing": [
         "Mister Negative"
       ]
     },
     {
-      "id": "13-1624",
+      "id": "3693-6824",
       "cards": [
         {
-          "name": "Selenia, Dark Angel",
+          "name": "Spider-Man, Peter Parker",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Near-Death Experience",
+          "name": "Walking Ballista",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Win the game at the beginning of your next upkeep"
+        "Infinite damage",
+        "Infinite lifegain triggers",
+        "Infinite lifegain"
       ],
       "requires": [],
-      "prerequisites": "You have an odd life total.",
+      "prerequisites": "You have a way to give Walking Ballista lifelink.",
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 847,
+      "popularity": 876,
       "missing": [
-        "Selenia, Dark Angel"
+        "Spider-Man, Peter Parker"
       ]
     },
     {
@@ -1333,38 +1690,9 @@
       "mana": "{6}",
       "bracket": "P",
       "legal": true,
-      "popularity": 846,
+      "popularity": 861,
       "missing": [
         "Soul Conduit"
-      ]
-    },
-    {
-      "id": "1624-2358",
-      "cards": [
-        {
-          "name": "Near-Death Experience",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Celebrant",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game at the beginning of your next upkeep"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{B}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 833,
-      "missing": [
-        "Blood Celebrant"
       ]
     },
     {
@@ -1397,9 +1725,67 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 824,
+      "popularity": 843,
       "missing": [
         "Magus of the Mirror"
+      ]
+    },
+    {
+      "id": "1624-2358",
+      "cards": [
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blood Celebrant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{B}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 842,
+      "missing": [
+        "Blood Celebrant"
+      ]
+    },
+    {
+      "id": "13-1624",
+      "cards": [
+        {
+          "name": "Selenia, Dark Angel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Near-Death Experience",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You have an odd life total.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 840,
+      "missing": [
+        "Selenia, Dark Angel"
       ]
     },
     {
@@ -1424,7 +1810,7 @@
       "mana": "{4}{W}{W}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 813,
+      "popularity": 817,
       "missing": [
         "Balancing Act"
       ]
@@ -1451,7 +1837,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 731,
+      "popularity": 729,
       "missing": [
         "Ashiok, Wicked Manipulator"
       ]
@@ -1486,7 +1872,7 @@
       "mana": "",
       "bracket": "P",
       "legal": true,
-      "popularity": 720,
+      "popularity": 723,
       "missing": [
         "Axis of Mortality"
       ]
@@ -1515,9 +1901,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 697,
+      "popularity": 700,
       "missing": [
         "Doom Whisperer"
+      ]
+    },
+    {
+      "id": "678-3693",
+      "cards": [
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Enduring Renewal",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 673,
+      "missing": [
+        "Enduring Renewal"
       ]
     },
     {
@@ -1544,7 +1957,7 @@
       "mana": "{4}{R}{R}{R}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 641,
+      "popularity": 650,
       "missing": [
         "Apocalypse"
       ]
@@ -1573,9 +1986,70 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 575,
+      "popularity": 582,
       "missing": [
         "Legion Loyalty"
+      ]
+    },
+    {
+      "id": "3693-7743",
+      "cards": [
+        {
+          "name": "Heroic Feast",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Walking Ballista lifelink.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 561,
+      "missing": [
+        "Heroic Feast"
+      ]
+    },
+    {
+      "id": "3693-5017",
+      "cards": [
+        {
+          "name": "Urban Daggertooth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature",
+        "Infinite proliferate"
+      ],
+      "requires": [],
+      "prerequisites": "Urban Daggertooth has at least one +1/+1 counter.\nWalking Ballista has at least two +1/+1 counters.",
+      "mana": "",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 559,
+      "missing": [
+        "Urban Daggertooth"
       ]
     },
     {
@@ -1600,7 +2074,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 469,
+      "popularity": 479,
       "missing": [
         "Possibility Storm"
       ]
@@ -1627,9 +2101,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{B}{B}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 447,
+      "popularity": 452,
       "missing": [
         "Lich"
       ]
@@ -1656,9 +2130,9 @@
       "requires": [],
       "prerequisites": "NOTE: This combo could result in you losing the game, please exercise caution while using it.",
       "mana": "{3}{B}{B}",
-      "bracket": "S",
+      "bracket": "P",
       "legal": true,
-      "popularity": 401,
+      "popularity": 404,
       "missing": [
         "Triskaidekaphile"
       ]
@@ -1685,9 +2159,9 @@
       "requires": [],
       "prerequisites": "Cloudsteel Kirin attached to a creature you control.",
       "mana": "{3}{B}{B}",
-      "bracket": "S",
+      "bracket": "P",
       "legal": true,
-      "popularity": 382,
+      "popularity": 387,
       "missing": [
         "Cloudsteel Kirin"
       ]
@@ -1714,9 +2188,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{B}{B}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 373,
+      "popularity": 374,
       "missing": [
         "Platinum Emperion"
       ]
@@ -1748,9 +2222,9 @@
       "requires": [],
       "prerequisites": "You have Gideon of the Trials' emblem.\nYou control a Gideon planeswalker.",
       "mana": "{3}{B}{B}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 362,
+      "popularity": 366,
       "missing": [
         "Gideon of the Trials"
       ]
@@ -1779,7 +2253,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 342,
+      "popularity": 349,
       "missing": [
         "Duke Ulder Ravengard"
       ]
@@ -1808,9 +2282,38 @@
       "mana": "{1}{B}",
       "bracket": "R",
       "legal": true,
-      "popularity": 303,
+      "popularity": 308,
       "missing": [
         "Plunge into Darkness"
+      ]
+    },
+    {
+      "id": "712-4131",
+      "cards": [
+        {
+          "name": "Wake Thrasher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinitely large creature until end of turn"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 260,
+      "missing": [
+        "Wake Thrasher"
       ]
     },
     {
@@ -1835,11 +2338,40 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{B}{B}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 195,
+      "popularity": 196,
       "missing": [
         "Soul Echo"
+      ]
+    },
+    {
+      "id": "1617-3693",
+      "cards": [
+        {
+          "name": "Bellowing Aegisaur",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on most creatures you control"
+      ],
+      "requires": [],
+      "prerequisites": "Walking Ballista has at least two +1/+1 counters.\nYou have a way to give Bellowing Aegisaur indestructible.",
+      "mana": "",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 193,
+      "missing": [
+        "Bellowing Aegisaur"
       ]
     },
     {
@@ -1866,9 +2398,65 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 194,
+      "popularity": 192,
       "missing": [
         "Ethereal Champion"
+      ]
+    },
+    {
+      "id": "2190-3693",
+      "cards": [
+        {
+          "name": "Vraska, Swarm's Eminence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "Walking Ballista has at least two +1/+1 counters.\nYou have a way to give Walking Ballista deathtouch.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 115,
+      "missing": [
+        "Vraska, Swarm's Eminence"
+      ]
+    },
+    {
+      "id": "3005-3693",
+      "cards": [
+        {
+          "name": "Mephidross Vampire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Walking Ballista",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Walking Ballista has at least two +1/+1 counters on it.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 112,
+      "missing": [
+        "Mephidross Vampire"
       ]
     },
     {
@@ -1895,7 +2483,7 @@
       "mana": "{7}{W}{W}{B}{B}",
       "bracket": "P",
       "legal": true,
-      "popularity": 102,
+      "popularity": 103,
       "missing": [
         "Perch Protection"
       ]
@@ -2691,10 +3279,10 @@
       ]
     },
     {
-      "id": "914-2585-4013",
+      "id": "914-4013-4131",
       "cards": [
         {
-          "name": "Grim Monolith",
+          "name": "Basalt Monolith",
           "zones": [
             "B"
           ]
@@ -2719,7 +3307,7 @@
         "Infinite Treasure tokens"
       ],
       "requires": [],
-      "prerequisites": "Your opponents control at least five artifacts and/or enchantments.",
+      "prerequisites": "Your opponents control at least four artifacts and/or enchantments.",
       "mana": "",
       "bracket": "B",
       "legal": false,

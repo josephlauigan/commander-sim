@@ -163,7 +163,7 @@ fn urzas_saga() -> Value {
     card("Urza's Saga", "Enchantment Land — Urza's Saga", "", 0.0, "", text)
 }
 
-/// Real decks: `census --deck jin_gitaxias` lists Urza's Saga as a tutor for `answer`, `removal` and `counters`, where
+/// Real decks (2026-12-20 list of the Jin-Gitaxias deck, broken up 2026-12-27): `census` listed Urza's Saga as a tutor for `answer`, `removal` and `counters`, where
 /// Walking Ballista ({X}{X}) is the only artifact of mana value 0 or 1. The search asks for the mana cost, not the value.
 #[test]
 fn defect_a_mana_cost_search_is_not_a_mana_value_search() {

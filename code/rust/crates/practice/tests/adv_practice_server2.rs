@@ -430,7 +430,7 @@ fn answer_next(s: &Arc<Session>, cursor: &mut u64, ev: Value) -> Value {
 #[test]
 fn the_undo_message_counts_what_an_approved_undo_took_back() {
     let mut o = Options::new(sess::cali_engine(), "tymna_esior", "");
-    o.partner = Some("jin_gitaxias".into());
+    o.partner = Some("molecule_man".into());
     o.ai = "adaptive".into();
     o.seed = Some(4242);
     o.max_rounds = 2;

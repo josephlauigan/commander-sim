@@ -124,7 +124,7 @@ fn listener_and_wipe_heavy_pods() {
                 "tergrid-mono-black-disruption",
             ],
         ),
-        ("mine", vec!["jin_gitaxias", "captain_sisay", "scion_dragons_retired", "tymna_esior"]),
+        ("mine", vec!["jin_gitaxias_retired", "captain_sisay", "scion_dragons_retired", "tymna_esior"]),
         ("mine2", vec!["sheoldred_unused_placeholder", "molecule_man", "noctis", "mikaeus"]),
     ];
     let mut lines = vec![];

@@ -25,23 +25,13 @@ fn test_your_decks() {
         o["decks"].as_array().unwrap().iter().map(|x| (x["key"].as_str().unwrap(), x)).collect();
     assert_eq!(
         d.keys().copied().collect::<Vec<_>>(),
-        [
-            "arzakon",
-            "captain_sisay",
-            "jin_gitaxias",
-            "lurrus",
-            "mikaeus",
-            "molecule_man",
-            "noctis",
-            "tymna_esior",
-            "zirda"
-        ]
+        ["arzakon", "captain_sisay", "lurrus", "mikaeus", "molecule_man", "noctis", "tymna_esior", "zirda"]
     );
     assert_eq!(d["noctis"]["name"], "Noctis Prince of Lucis"); // the deck file's commander line
     assert_eq!(d["noctis"]["commander"], "Noctis, Prince of Lucis"); // the card the engine (and image) uses
     assert_eq!(d["noctis"]["bracket"], 3);
-    assert_eq!(d["jin_gitaxias"]["bracket"], 4);
-    assert!(d["jin_gitaxias"]["game_changers"].as_array().unwrap().len() > 3); // band 1 (10/18): only the Karn deck and Seph FS above 3
+    assert_eq!(d["arzakon"]["bracket"], 4);
+    assert!(d["arzakon"]["game_changers"].as_array().unwrap().len() > 3); // Bracket 4: above the three of Bracket 3
     for x in d.values() {
         for k in ["key", "commander", "name", "bracket", "game_changers", "win_rates"] {
             assert!(x.get(k).is_some(), "{} lacks {k}", x["key"]);

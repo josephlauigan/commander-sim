@@ -22,6 +22,7 @@
 1 Dark Ritual (sta) 89
 1 Demonic Tutor (cmm) 696
 1 Diabolic Intent (mp2) 22
+1 Diabolic Tutor (m14) 95
 1 Enduring Tenacity (dsk) 390
 1 Exquisite Blood (sld) 206
 1 Falkenrath Noble (isd) 100
@@ -31,7 +32,6 @@
 1 Gravecrawler (plst) DDQ-59
 1 Gray Merchant of Asphodel (slz) 43
 1 Grim Servant (mh3) 97
-1 Grim Tutor (s99) 79
 1 Hypnotic Specter (3ed) 115
 1 Imperial Seal (2x2) 354
 1 Infernal Tribute (wth) 73

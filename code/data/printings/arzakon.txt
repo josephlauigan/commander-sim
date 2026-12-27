@@ -2,13 +2,13 @@
 1 Ad Nauseam (ala) 63
 1 Arcane Signet (soc) 127
 1 Arzakon (mbc) 33
+1 Basalt Monolith (3ed) 235
 1 Beseech the Mirror (woe) 82
-1 Blightsteel Colossus (plst) 2XM-235
+1 Blightsteel Colossus (mbs) 99
 1 Blood Crypt (trk) 278
 1 Borne Upon a Wind (ltr) 44
 1 Brainstorm (5ed) 76
 1 Breeding Pool (trk) 279
-1 Cabal Ritual (tor) 51
 1 Chromatic Lantern (grn) 233
 1 Chrome Mox (2xm) 240
 1 Command Tower (cmm) 659
@@ -32,9 +32,9 @@
 1 Force of Will (dmr) 284
 1 Forest (dmr) 411
 1 Garth One-Eye (slz) 211
+1 Geist of Saint Thalia (fra) 299
 1 Godless Shrine (trk) 285
 1 Grand Abolisher (big) 2
-1 Grim Monolith (ulg) 126
 1 Grim Tutor (m21) 103
 1 Hallowed Fountain (trk) 286
 1 Hexing Squelcher (ecl) 317
@@ -46,7 +46,7 @@
 1 Kyodai, Soul of Kamigawa (neo) 407
 1 Leyline of the Guildpact (mkm) 217
 1 Lim-Dûl's Vault (all) 107
-1 Lotus Petal (plst) TMP-294
+1 Lotus Petal (p30m) 2
 1 Mana Crypt (2xm) 361
 1 Mana Drain (2x2) 57
 1 Marsh Flats (mh2) 437
@@ -70,6 +70,7 @@
 1 Raugrin Triome (iko) 251
 1 Regrowth (3ed) 214
 1 Relic of Sauron (hoc) 46
+1 Rings of Brighthearth (ltc) 352
 1 Sacred Foundry (trk) 295
 1 Savai Triome (iko) 253
 1 Scalding Tarn (mh2) 439
@@ -87,10 +88,9 @@
 1 Urborg, Tomb of Yawgmoth (tsr) 287
 1 Vampiric Tutor (dmr) 108
 1 Vedalken Orrery (2x2) 399
-1 Vindicate (trc) 482
 1 Voice of Victory (tdm) 33
+1 Walking Ballista (sld) 58
 1 Watery Grave (trk) 306
-1 Worldly Tutor (dmr) 185
 1 Yawgmoth's Bargain (uds) 75
 1 Yawgmoth's Will (usg) 171
 1 Zagoth Triome (iko) 259

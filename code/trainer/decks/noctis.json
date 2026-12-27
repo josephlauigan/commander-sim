@@ -7,7 +7,7 @@
     {
       "id": "land",
       "name": "Lands",
-      "what": "Make the three colours for Noctis. Black is needed most.",
+      "what": "Make the three colours for Noctis. Black and blue are needed most.",
       "feeds": [
         "rock",
         "recast"
@@ -116,6 +116,65 @@
       ],
       "bad": "With no drain piece out, a recast is mostly 3 life lost.",
       "without": "Most artifacts are cast only once."
+    },
+    {
+      "name": "Karn, Scion of Urza",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Legendary Planeswalker — Karn",
+      "text": "+1: Reveal the top two cards of your library. An opponent chooses one of them. Put that card into your hand and exile the other with a silver counter on it.\n−1: Put a card you own with a silver counter on it from exile into your hand.\n−2: Create a 0/0 colorless Construct artifact creature token with \"This token gets +1/+1 for each artifact you control.\"",
+      "job": "draw",
+      "also": [
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "A card every turn with no life paid, or a Construct that grows with your artifacts.",
+      "partners": [
+        "Pactdoll Terror",
+        "Urza, Lord High Artificer",
+        "Thopter Foundry"
+      ],
+      "bad": "Into a wide attacking board it dies fast.",
+      "without": "You lose a steady source of cards."
+    },
+    {
+      "name": "Karn, Legacy Reforged",
+      "qty": 1,
+      "cost": "{5}",
+      "mv": 5,
+      "type": "Legendary Artifact Creature — Golem",
+      "text": "Karn's power and toughness are each equal to the greatest mana value among artifacts you control.\nAt the beginning of your upkeep, add {C} for each artifact you control. This mana can't be spent to cast nonartifact spells. Until end of turn, you don't lose this mana as steps and phases end.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "At your upkeep, gives one mana for each artifact you control.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Urza, Lord High Artificer",
+        "Thopter Foundry"
+      ],
+      "bad": "At five mana it is slow, and its mana cannot cast nonartifact spells.",
+      "without": "You lose a big burst of mana for graveyard casts."
+    },
+    {
+      "name": "Foundry Inspector",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact Creature — Construct",
+      "text": "Artifact spells you cast cost {1} less to cast.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "Makes every artifact spell cost {1} less, graveyard casts included.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Emet-Selch of the Third Seat",
+        "Mycosynth Golem"
+      ],
+      "bad": "It does nothing for coloured costs or for spells that are not artifacts.",
+      "without": "Graveyard casts and big artifact turns cost more."
     },
     {
       "name": "Alpharael, Dreaming Acolyte",
@@ -294,28 +353,6 @@
       "without": "One fewer flexible answer."
     },
     {
-      "name": "Bolas's Citadel",
-      "qty": 1,
-      "cost": "{3}{B}{B}{B}",
-      "mv": 6,
-      "type": "Legendary Artifact",
-      "text": "You may look at the top card of your library any time.\nYou may play lands and cast spells from the top of your library. If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.\n{T}, Sacrifice ten nonland permanents: Each opponent loses 10 life.",
-      "job": "drain",
-      "also": [
-        "draw",
-        "outlet"
-      ],
-      "quiz": true,
-      "role": "Casts from the top for life, and ten permanents can drain 10.",
-      "partners": [
-        "Pactdoll Terror",
-        "Imotekh the Stormlord",
-        "Sai, Master Thopterist"
-      ],
-      "bad": "At six mana with three black it is hard to cast, and it spends life.",
-      "without": "Wide token boards lose their finisher."
-    },
-    {
       "name": "Bösium Strip",
       "qty": 1,
       "cost": "{3}",
@@ -355,46 +392,6 @@
       ],
       "bad": "A recast Star is exiled, so it draws no card.",
       "without": "The cheapest drain trigger and sacrifice fodder is gone."
-    },
-    {
-      "name": "Clone",
-      "qty": 1,
-      "cost": "{3}{U}",
-      "mv": 4,
-      "type": "Creature — Shapeshifter",
-      "text": "You may have this creature enter as a copy of any creature on the battlefield.",
-      "job": "drain",
-      "also": [
-        "removal"
-      ],
-      "quiz": true,
-      "role": "Copies your best drain creature, or the best creature on the table.",
-      "partners": [
-        "Pactdoll Terror",
-        "Marauding Blight-Priest",
-        "Noxious Gearhulk"
-      ],
-      "bad": "Noctis cannot recast it, and a copy of your own legend does not stay.",
-      "without": "One fewer second copy of a drain piece."
-    },
-    {
-      "name": "Coalition Relic",
-      "qty": 1,
-      "cost": "{3}",
-      "mv": 3,
-      "type": "Artifact",
-      "text": "{T}: Add one mana of any color.\n{T}: Put a charge counter on this artifact.\nAt the beginning of your first main phase, remove all charge counters from this artifact. Add one mana of any color for each charge counter removed this way.",
-      "job": "rock",
-      "also": [],
-      "quiz": true,
-      "role": "A rock for any colour that can save up mana for a bigger turn.",
-      "partners": [
-        "Noctis, Prince of Lucis",
-        "Pactdoll Terror",
-        "Exsanguinate"
-      ],
-      "bad": "At three mana it is the slowest rock.",
-      "without": "One fewer rock that makes white."
     },
     {
       "name": "Command Tower",
@@ -511,25 +508,6 @@
       "without": "One fewer instant outlet in response to removal."
     },
     {
-      "name": "Diabolic Tutor",
-      "qty": 1,
-      "cost": "{2}{B}{B}",
-      "mv": 4,
-      "type": "Sorcery",
-      "text": "Search your library for a card, put that card into your hand, then shuffle.",
-      "job": "fill",
-      "also": [],
-      "quiz": true,
-      "role": "Puts any card into your hand.",
-      "partners": [
-        "Pactdoll Terror",
-        "Imotekh the Stormlord",
-        "Emet-Selch of the Third Seat"
-      ],
-      "bad": "At four mana it takes most of an early turn.",
-      "without": "Missing engine pieces are harder to find."
-    },
-    {
       "name": "Dimir Signet",
       "qty": 1,
       "cost": "{2}",
@@ -565,24 +543,6 @@
       ],
       "bad": "Paying with life costs up to 4.",
       "without": "One fewer instant answer."
-    },
-    {
-      "name": "Drowned Catacomb",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you control an Island or a Swamp.\n{T}: Add {U} or {B}.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "Blue or black, untapped next to an Island or Swamp.",
-      "partners": [
-        "Swamp",
-        "Watery Grave"
-      ],
-      "bad": "Tapped if you have no Island or Swamp.",
-      "without": "One fewer blue and black source."
     },
     {
       "name": "Emet-Selch of the Third Seat",
@@ -802,25 +762,6 @@
       "without": "You lose the doubled drain."
     },
     {
-      "name": "Geist of Saint Thalia",
-      "qty": 1,
-      "cost": "{1}{U}",
-      "mv": 2,
-      "type": "Legendary Creature — Spirit Cleric",
-      "text": "Flying\nNoncreature spells you cast cost {1} less to cast.",
-      "job": "rock",
-      "also": [],
-      "quiz": true,
-      "role": "Noncreature spells cost {1} less, graveyard casts included.",
-      "partners": [
-        "Arcane Signet",
-        "Emet-Selch of the Third Seat",
-        "Noctis, Prince of Lucis"
-      ],
-      "bad": "It does nothing for creature spells, and it is easy to kill.",
-      "without": "Rocks, instants and sorceries cost more."
-    },
-    {
       "name": "Glacial Fortress",
       "qty": 1,
       "cost": "",
@@ -879,27 +820,6 @@
       ],
       "bad": "With no way to use your graveyard it makes nothing.",
       "without": "Each recast drains far less."
-    },
-    {
-      "name": "Impulse",
-      "qty": 1,
-      "cost": "{1}{U}",
-      "mv": 2,
-      "type": "Instant",
-      "text": "Look at the top four cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order.",
-      "job": "fill",
-      "also": [
-        "draw"
-      ],
-      "quiz": true,
-      "role": "Picks the best of four cards at instant speed.",
-      "partners": [
-        "Pactdoll Terror",
-        "Noctis, Prince of Lucis",
-        "Emet-Selch of the Third Seat"
-      ],
-      "bad": "It puts nothing in the graveyard except itself.",
-      "without": "Less digging for the drain piece."
     },
     {
       "name": "Jidoor, Aristocratic Capital // Overture",
@@ -981,25 +901,6 @@
       "without": "You lose a repeatable way to filter and bin."
     },
     {
-      "name": "Lunar Insight",
-      "qty": 1,
-      "cost": "{2}{U}",
-      "mv": 3,
-      "type": "Sorcery",
-      "text": "Draw a card for each different mana value among nonland permanents you control.",
-      "job": "draw",
-      "also": [],
-      "quiz": true,
-      "role": "Draws one card for each different mana value among your nonland permanents.",
-      "partners": [
-        "Sheoldred, the Apocalypse",
-        "Pactdoll Terror",
-        "Emet-Selch of the Third Seat"
-      ],
-      "bad": "On a board with only a few mana values.",
-      "without": "You lose a refill after deploying the board."
-    },
-    {
       "name": "Mana Confluence",
       "qty": 1,
       "cost": "",
@@ -1053,24 +954,6 @@
       ],
       "bad": "At four mana when nobody is chaining spells.",
       "without": "You lose a free answer to a big spell turn."
-    },
-    {
-      "name": "Morphic Pool",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {U} or {B}.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "Blue or black, untapped at a four-player table.",
-      "partners": [
-        "Emet-Selch of the Third Seat",
-        "Alpharael, Dreaming Acolyte"
-      ],
-      "bad": "It makes no white.",
-      "without": "One fewer untapped blue and black source."
     },
     {
       "name": "Mycosynth Golem",
@@ -1288,6 +1171,46 @@
       "without": "Fewer artifacts entering and fewer bodies."
     },
     {
+      "name": "Sculpting Steel",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "You may have this artifact enter as a copy of any artifact on the battlefield.",
+      "job": "drain",
+      "also": [
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Copies any artifact, such as a second Pactdoll Terror, and can be recast to copy again.",
+      "partners": [
+        "Pactdoll Terror",
+        "Noxious Gearhulk",
+        "Noctis, Prince of Lucis"
+      ],
+      "bad": "It copies only artifacts, and a copy of your own legend does not stay.",
+      "without": "One fewer second copy of a drain piece."
+    },
+    {
+      "name": "Seat of the Synod",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Artifact Land",
+      "text": "{T}: Add {U}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped blue from a land that is also an artifact.",
+      "partners": [
+        "Urza, Lord High Artificer",
+        "Trinket Mage",
+        "Mycosynth Golem"
+      ],
+      "bad": "It makes only blue, and artifact removal hits it.",
+      "without": "One fewer artifact for Urza and affinity."
+    },
+    {
       "name": "Sheoldred, the Apocalypse",
       "qty": 1,
       "cost": "{2}{B}{B}",
@@ -1346,7 +1269,7 @@
       "partners": [
         "Pactdoll Terror",
         "Sheoldred, the Apocalypse",
-        "Bolas's Citadel"
+        "Urza, Lord High Artificer"
       ],
       "bad": "Late, against opponents with spare mana to pay.",
       "without": "Fewer artifacts and less mana."
@@ -1367,7 +1290,7 @@
       "role": "Casts one instant or sorcery from your graveyard again.",
       "partners": [
         "Counterspell",
-        "Swords to Plowshares",
+        "Cut Down",
         "Toxic Deluge"
       ],
       "bad": "With no good instant or sorcery in the graveyard it is a 2/1.",
@@ -1443,29 +1366,11 @@
       "quiz": true,
       "role": "Blue or black, with both land types.",
       "partners": [
-        "Drowned Catacomb",
+        "Swamp",
         "Mystic Sanctuary"
       ],
       "bad": "Tapped unless you have two basic lands.",
       "without": "One fewer blue and black source."
-    },
-    {
-      "name": "Swords to Plowshares",
-      "qty": 1,
-      "cost": "{W}",
-      "mv": 1,
-      "type": "Instant",
-      "text": "Exile target creature. Its controller gains life equal to its power.",
-      "job": "removal",
-      "also": [],
-      "quiz": true,
-      "role": "Exiles any creature for one white mana.",
-      "partners": [
-        "Snapcaster Mage",
-        "Emet-Selch of the Third Seat"
-      ],
-      "bad": "Its controller gains life.",
-      "without": "The cheapest exile answer is gone."
     },
     {
       "name": "Talisman of Dominance",
@@ -1504,6 +1409,28 @@
       ],
       "bad": "Coloured mana costs 1 life, and it makes no black.",
       "without": "One fewer white source for Noctis."
+    },
+    {
+      "name": "Tezzeret the Seeker",
+      "qty": 1,
+      "cost": "{3}{U}{U}",
+      "mv": 5,
+      "type": "Legendary Planeswalker — Tezzeret",
+      "text": "+1: Untap up to two target artifacts.\n−X: Search your library for an artifact card with mana value X or less, put it onto the battlefield, then shuffle.\n−5: Artifacts you control become artifact creatures with base power and toughness 5/5 until end of turn.",
+      "job": "fill",
+      "also": [
+        "rock",
+        "drain"
+      ],
+      "quiz": true,
+      "role": "Puts an artifact from your library onto the battlefield, or untaps two.",
+      "partners": [
+        "Pactdoll Terror",
+        "Sol Ring",
+        "Imotekh the Stormlord"
+      ],
+      "bad": "At five mana it is slow, and a wide attacking board kills it.",
+      "without": "The missing drain piece is harder to find."
     },
     {
       "name": "The Mightstone and Weakstone",
@@ -1545,7 +1472,7 @@
       "partners": [
         "Sheoldred, the Apocalypse",
         "Skullclamp",
-        "Bolas's Citadel"
+        "Barrin, Master Wizard"
       ],
       "bad": "Into a wide attacking board it dies fast.",
       "without": "You lose a steady draw engine."
@@ -1602,11 +1529,29 @@
       "quiz": true,
       "role": "Blue or black.",
       "partners": [
-        "Morphic Pool",
         "Underground River"
       ],
       "bad": "It always enters tapped.",
       "without": "One fewer blue and black source."
+    },
+    {
+      "name": "Trinket Mage",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Creature — Human Wizard",
+      "text": "When this creature enters, you may search your library for an artifact card with mana value 1 or less, reveal that card, put it into your hand, then shuffle.",
+      "job": "fill",
+      "also": [],
+      "quiz": true,
+      "role": "Finds Sol Ring, Chromatic Star, Skullclamp or Seat of the Synod.",
+      "partners": [
+        "Sol Ring",
+        "Chromatic Star",
+        "Skullclamp"
+      ],
+      "bad": "It cannot find anything with mana value 2 or more.",
+      "without": "Sol Ring and the cheap artifacts are harder to find."
     },
     {
       "name": "Underground River",
@@ -1663,8 +1608,70 @@
         "Pactdoll Terror",
         "Noxious Gearhulk"
       ],
-      "bad": "It cannot find Imotekh, Bolas's Citadel or other legends.",
+      "bad": "It cannot find Imotekh, Karn, Legacy Reforged or other legends.",
       "without": "One fewer way to load the graveyard."
+    },
+    {
+      "name": "Unwinding Clock",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact",
+      "text": "Untap all artifacts you control during each other player's untap step.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "Untaps your artifacts on every opponent's turn, so your rocks pay for responses.",
+      "partners": [
+        "Sol Ring",
+        "Urza, Lord High Artificer",
+        "Gandalf the White"
+      ],
+      "bad": "With few artifacts that tap for anything, it does little.",
+      "without": "Your rocks pay only on your own turns."
+    },
+    {
+      "name": "Urza's Saga",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Enchantment Land — Urza's Saga",
+      "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — This Saga gains \"{T}: Add {C}.\"\nII — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"\nIII — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.",
+      "job": "land",
+      "also": [
+        "fill",
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "A land that makes Constructs, then finds Sol Ring, Chromatic Star or Skullclamp.",
+      "partners": [
+        "Sol Ring",
+        "Chromatic Star",
+        "Skullclamp"
+      ],
+      "bad": "It is sacrificed after chapter III, and its own mana is colourless.",
+      "without": "One fewer way to find Sol Ring with a land drop."
+    },
+    {
+      "name": "Urza, Lord High Artificer",
+      "qty": 1,
+      "cost": "{2}{U}{U}",
+      "mv": 4,
+      "type": "Legendary Creature — Human Artificer",
+      "text": "When Urza enters, create a 0/0 colorless Construct artifact creature token with \"This token gets +1/+1 for each artifact you control.\"\nTap an untapped artifact you control: Add {U}.\n{5}: Shuffle your library, then exile the top card. Until end of turn, you may play that card without paying its mana cost.",
+      "job": "rock",
+      "also": [
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Turns every untapped artifact into blue mana and brings a Construct.",
+      "partners": [
+        "Thopter Foundry",
+        "Unwinding Clock",
+        "Pactdoll Terror"
+      ],
+      "bad": "He is not an artifact, so Noctis cannot bring him back.",
+      "without": "Tokens and rocks make far less mana."
     },
     {
       "name": "Watery Grave",
@@ -1678,7 +1685,7 @@
       "quiz": true,
       "role": "Blue or black, untapped if you pay 2 life, with both land types.",
       "partners": [
-        "Drowned Catacomb",
+        "Glacial Fortress",
         "Mystic Sanctuary"
       ],
       "bad": "The 2 life comes out of the recast budget.",
@@ -1749,9 +1756,9 @@
       "job": "land",
       "also": [],
       "quiz": false,
-      "role": "Untapped black, the colour the deck needs most.",
+      "role": "Untapped black, a colour the deck needs a lot.",
       "partners": [
-        "Drowned Catacomb",
+        "Prairie Stream",
         "Sunken Hollow"
       ],
       "bad": "It makes no blue or white for Noctis.",
@@ -1763,16 +1770,13 @@
       "Swamp",
       "Arcane Sanctum",
       "Command Tower",
-      "Drowned Catacomb",
       "Mana Confluence",
-      "Morphic Pool",
       "Path of Ancestry",
       "Sunken Hollow",
       "Treno, Dark City",
       "Underground River",
       "Watery Grave",
       "Arcane Signet",
-      "Coalition Relic",
       "Dimir Signet",
       "Talisman of Dominance"
     ],
@@ -1782,14 +1786,14 @@
       "Arcane Signet",
       "Dimir Signet",
       "Talisman of Dominance",
-      "Talisman of Progress",
-      "Coalition Relic"
+      "Talisman of Progress"
     ],
     "tutor": [
       "Entomb",
       "Unmarked Grave",
-      "Diabolic Tutor",
-      "Impulse"
+      "Tezzeret the Seeker",
+      "Trinket Mage",
+      "Urza's Saga"
     ],
     "engine": [
       "Pactdoll Terror",
@@ -1803,7 +1807,9 @@
       "Kitsa, Otterball Elite",
       "Archmage of Runes",
       "The Theorist, Jace Beleren",
-      "Smothering Tithe"
+      "Smothering Tithe",
+      "Urza, Lord High Artificer",
+      "Karn, Scion of Urza"
     ],
     "combo": [],
     "pairs": [],
@@ -1812,9 +1818,6 @@
       "rocks_for_one": 2,
       "max": 5
     },
-    "not_for_one": [
-      "Coalition Relic"
-    ],
     "note": "Keep two to five lands with a black source. One land works only with two rocks, one of them Sol Ring. Noctis also needs white and blue."
   },
   "hands": [
@@ -1874,12 +1877,12 @@
         "Island",
         "Emry, Lurker of the Loch",
         "Cryogen Relic",
-        "Impulse",
+        "Trinket Mage",
         "Entomb"
       ],
       "call": "keep",
-      "plan": "Turn 1: Island. Turn 2: Swamp and Cryogen Relic. Turn 3: Command Tower and Emry for two mana, holding Entomb. Later, Entomb an artifact and let Emry cast it.",
-      "why": "Three colours, cheap card flow and a way to load the graveyard and use it.",
+      "plan": "Turn 1: Island. Turn 2: Swamp and Cryogen Relic. Turn 3: Command Tower and Emry for two mana, holding Entomb. Turn 4: Trinket Mage for Sol Ring. Later, Entomb an artifact and let Emry cast it.",
+      "why": "Three colours, cheap card draw, a tutor, and a way to load the graveyard and use it.",
       "open": false
     },
     {
@@ -1888,7 +1891,7 @@
         "Watery Grave",
         "Entomb",
         "Chromatic Star",
-        "Impulse",
+        "Fatal Push",
         "Baleful Strix",
         "Thopter Foundry",
         "Counterspell"
@@ -1939,17 +1942,17 @@
         "Talisman of Progress",
         "Marauding Blight-Priest",
         "Night's Whisper",
-        "Swords to Plowshares"
+        "Cut Down"
       ],
       "call": "keep",
-      "plan": "Turn 1: Plains, holding Swords. Turn 2: Swamp and Talisman of Progress. Turn 3: Island and Blight-Priest. Turn 4: Noctis.",
+      "plan": "Turn 1: Swamp, holding Cut Down. Turn 2: Plains and Talisman of Progress. Turn 3: Island and Blight-Priest. Turn 4: Noctis.",
       "why": "All three colours, a rock, removal, card draw and a drain piece, so Noctis has the drain piece it waits for.",
       "open": false
     },
     {
       "id": "h09",
       "cards": [
-        "Morphic Pool",
+        "Underground River",
         "Command Tower",
         "Swamp",
         "Dimir Signet",
@@ -1958,7 +1961,7 @@
         "Pactdoll Terror"
       ],
       "call": "keep",
-      "plan": "Turn 1: Morphic Pool. Turn 2: Swamp and Dimir Signet. Turn 3: Command Tower and Pactdoll Terror. Turn 4: Noctis. Later, Alpharael can discard Noxious Gearhulk for Noctis to cast.",
+      "plan": "Turn 1: Underground River. Turn 2: Swamp and Dimir Signet. Turn 3: Command Tower and Pactdoll Terror. Turn 4: Noctis. Later, Alpharael can discard Noxious Gearhulk for Noctis to cast.",
       "why": "Good colours, a rock, a drain piece and a way to put Gearhulk in the graveyard.",
       "open": false
     },
@@ -1984,7 +1987,7 @@
         "Arcane Sanctum",
         "Treno, Dark City",
         "Swamp",
-        "Bolas's Citadel",
+        "Karn, Legacy Reforged",
         "Mycosynth Golem",
         "Gandalf the White",
         "Extinguish the Light"
@@ -2018,7 +2021,7 @@
         "Solemn Simulacrum",
         "Fact or Fiction",
         "Barrin, Master Wizard",
-        "Clone",
+        "Sculpting Steel",
         "Emet-Selch of the Third Seat"
       ],
       "call": "ship",
@@ -2048,8 +2051,8 @@
         "Swamp",
         "Island",
         "Archmage of Runes",
-        "Diabolic Tutor",
-        "Bolas's Citadel",
+        "Tezzeret the Seeker",
+        "Karn, Legacy Reforged",
         "Damnation",
         "Exosuit Savior"
       ],
@@ -2355,36 +2358,34 @@
         "situation": "Opponents are each at 10."
       },
       {
-        "id": "s11",
+        "id": "s27",
         "board": [
           "Sheoldred, the Apocalypse",
-          "Marauding Blight-Priest",
-          "Baleful Strix"
+          "Marauding Blight-Priest"
         ],
         "hand": [
-          "Lunar Insight",
-          "Chromatic Star"
+          "Archmage of Runes",
+          "Night's Whisper"
         ],
-        "mana": "From lands: {U} and four more.",
+        "mana": "From lands: {U}{U}{B} and four more.",
         "tutor": "",
         "question": "Which order gets the most cards and drain?",
         "options": [
-          "Star, then Lunar Insight, and keep the Star",
-          "Star, sacrifice it, then Lunar Insight",
-          "Lunar Insight, then Star, then sacrifice it",
-          "Star, then Lunar Insight, then sacrifice the Star"
+          "Night's Whisper, then Archmage of Runes",
+          "Archmage of Runes, then Night's Whisper",
+          "Night's Whisper alone, holding Archmage",
+          "Archmage alone, holding Night's Whisper"
         ],
-        "best": "Star, then Lunar Insight, then sacrifice the Star",
-        "ok": [
-          "Star, then Lunar Insight, and keep the Star"
-        ],
-        "why": "The Star adds mana value 1, so Insight draws four. Then the Star's own ability draws a fifth. Each card makes Sheoldred gain you 2, and each gain is 1 drain from Blight-Priest: 5. Keeping the Star for a later draw is fine too.",
+        "best": "Archmage of Runes, then Night's Whisper",
+        "ok": [],
+        "why": "With Archmage out, Night's Whisper costs one mana less and draws a third card. Each card makes Sheoldred gain you 2, and each gain is 1 drain from Blight-Priest: 3.",
         "wrong": {
-          "Lunar Insight, then Star, then sacrifice it": "Insight resolves before the Star is in play, so it counts three mana values, not four.",
-          "Star, sacrifice it, then Lunar Insight": "The Star is gone when Insight counts, so you lose mana value 1."
+          "Night's Whisper, then Archmage of Runes": "Whisper resolves before Archmage is in play: two cards and 2 drain, at full price.",
+          "Night's Whisper alone, holding Archmage": "Two cards and 2 drain, and five mana goes unused.",
+          "Archmage alone, holding Night's Whisper": "No cards and no drain this turn, though you have the mana for the Whisper."
         },
         "open": false,
-        "situation": "Your permanents have mana values 4, 3 and 2. Noctis is in the command zone."
+        "situation": "Noctis is in the command zone. You are at 30."
       },
       {
         "id": "s12",
@@ -2608,7 +2609,7 @@
         "options": [
           "Tap Sol Ring, then Barrin sacrifices Sol Ring",
           "Tap Sol Ring, then Barrin sacrifices Pactdoll Terror",
-          "Let Swords resolve and cast Noctis from the command zone later",
+          "Let Path to Exile resolve and cast Noctis from the command zone later",
           "Tap Sol Ring, then Barrin sacrifices Chromatic Star"
         ],
         "best": "Tap Sol Ring, then Barrin sacrifices Chromatic Star",
@@ -2617,10 +2618,10 @@
         "wrong": {
           "Tap Sol Ring, then Barrin sacrifices Sol Ring": "It saves Noctis, but gives up two mana a turn and draws nothing.",
           "Tap Sol Ring, then Barrin sacrifices Pactdoll Terror": "It saves Noctis but throws away the drain piece that makes him worth saving.",
-          "Let Swords resolve and cast Noctis from the command zone later": "That costs {2} more. A spent Star is a much smaller price."
+          "Let Path to Exile resolve and cast Noctis from the command zone later": "That costs {2} more. A spent Star is a much smaller price."
         },
         "open": false,
-        "situation": "An opponent casts Swords to Plowshares on Noctis. Sol Ring and Chromatic Star were cast from your hand."
+        "situation": "An opponent casts Path to Exile on Noctis. Sol Ring and Chromatic Star were cast from your hand."
       },
       {
         "id": "s20",
@@ -2769,36 +2770,35 @@
         "situation": "Ichor Wellspring and Dimir Signet are in your graveyard. Emry is untapped and can tap. You are at 16."
       },
       {
-        "id": "s25",
+        "id": "s28",
         "board": [
-          "Bolas's Citadel",
-          "Noctis, Prince of Lucis",
+          "Urza, Lord High Artificer",
           "Pactdoll Terror",
           "Marauding Blight-Priest"
         ],
         "hand": [
           "Sol Ring",
-          "Arcane Signet"
+          "Exsanguinate"
         ],
-        "mana": "From lands: one mana.",
+        "mana": "From lands: {B}{B} and one more.",
         "tutor": "",
         "question": "What is the kill?",
         "options": [
-          "Sacrifice ten permanents to the Citadel right away",
-          "Cast Sol Ring and the Signet, then sacrifice ten",
-          "Cast both rocks and save the Citadel for later",
-          "Cast Sol Ring, then sacrifice ten"
+          "Exsanguinate with all your mana now, keeping Sol Ring",
+          "Cast Sol Ring, then tap it for Urza's blue mana",
+          "Cast Sol Ring, then tap it for {C}{C} and tap every other artifact",
+          "Cast Sol Ring, then pay for X with only Sol Ring and lands"
         ],
-        "best": "Cast Sol Ring and the Signet, then sacrifice ten",
+        "best": "Cast Sol Ring, then tap it for {C}{C} and tap every other artifact",
         "ok": [],
-        "why": "Each rock entering drains 2 (Pactdoll and Blight-Priest). Sol Ring pays for the Signet. Then tap the Citadel and sacrifice ten: 10 more. Total 14.",
+        "why": "Sol Ring entering drains 2 (Pactdoll and Blight-Priest). Lands give 3, the five other artifacts 5 through Urza and Sol Ring 2, less 1 to cast it: nine mana, so X = 7. With Blight-Priest's 1 the total is 10.",
         "wrong": {
-          "Sacrifice ten permanents to the Citadel right away": "Only 10. The two rocks in hand were 4 more drain.",
-          "Cast Sol Ring, then sacrifice ten": "12 leaves them at 2. Sol Ring can also pay for the Signet.",
-          "Cast both rocks and save the Citadel for later": "Only 4 now, and you have the kill this turn."
+          "Exsanguinate with all your mana now, keeping Sol Ring": "Eight mana is X = 6, 7 from each with Blight-Priest. They live at 3.",
+          "Cast Sol Ring, then tap it for Urza's blue mana": "That wastes one mana: X = 6 and 9 drain in all. They live at 1.",
+          "Cast Sol Ring, then pay for X with only Sol Ring and lands": "The other artifacts make {U} with Urza, even summoning sick tokens. Without them X is only 2."
         },
         "open": false,
-        "situation": "You also have six Thopter tokens. Opponents are each at 14. The Citadel is untapped."
+        "situation": "You also have Urza's Construct and three Thopter tokens, and every artifact is untapped. Opponents are each at 10."
       },
       {
         "id": "s26",

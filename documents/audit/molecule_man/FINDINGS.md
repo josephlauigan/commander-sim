@@ -17,6 +17,18 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Tested
 
+### 2026-12-27: the Jin-Gitaxias deck is broken up; two swaps and 13 real copies (JD's choice; list change only, not simulated)
+- **Why:** JD broke up the Jin deck so its real cards replace proxies in the other decks. JD chose the swaps; cuts were proxies first.
+- **Out => In:** Mox Diamond => Metalworker; Skullclamp => Tezzeret, Cruel Captain.
+- **Job lost:** a turn-1 coloured mana; a draw engine for Spawn.
+- **Job gained:** Tezzeret untaps a Monolith or finds a one-mana artifact; Metalworker makes {C}{C} for each artifact in hand.
+- **Considered and dropped:** Helm of the Host => Unwinding Clock. The Clock untaps Helm of Possession in an opponent's untap step (the Helm's choice covers only our own), so a stolen creature goes back; JD removed the swap and moved the Clock to the Noctis deck (2026-12-27). Blasting Station stays (JD, 2026-12-21).
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 99-card library):** mana artifacts 14 => 14 with Metalworker (JD counts it, 2026-12-27; it needs a turn and dies to creature removal).
+- **Counts:** noncreature artifacts 41 => 39; creatures in the 99 21 => 22; planeswalkers 2 => 3; Game Changers 7 => 6. Total mana value 319 => 324.
+- **Checks:** every card in is Commander-legal and inside the colour identity (`cardgen validate`); every card out was in this deck's list on origin/main (db3071839); `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 6 included combinations as before.
+- **Engine facts (after the verdict):** both are Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen validate`; `cardgen ownership --check`.
+
 ### The registered list (2026-12-11): NOT simulated
 **Goal:** a colourless Eldrazi ramp deck with Ulamog, the Infinite Gyre as commander.
 **What came from where (package by package):**

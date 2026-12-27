@@ -149,6 +149,91 @@
       "without": "Fierce Guardianship needs Tymna to be free, and you have one fewer cheap flier."
     },
     {
+      "name": "Talon Gates of Madara",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Gate",
+      "text": "When this land enters, up to one target creature phases out.\n{T}: Add {C}.\n{1}, {T}: Add one mana of any color.\n{4}: Put this card from your hand onto the battlefield.",
+      "job": "land",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Phases out a creature as it enters: save one of yours or remove a blocker.",
+      "partners": [
+        "Tymna the Weaver",
+        "Esior, Wardwing Familiar",
+        "Jin-Gitaxias, Progress Tyrant"
+      ],
+      "bad": "It makes {C}, and a colour only if you pay {1}, so it is not a colour source.",
+      "without": "You lose a land that can save a commander from removal."
+    },
+    {
+      "name": "Shark Typhoon",
+      "qty": 1,
+      "cost": "{5}{U}",
+      "mv": 6,
+      "type": "Enchantment",
+      "text": "Whenever you cast a noncreature spell, create an X/X blue Shark creature token with flying, where X is that spell's mana value.\nCycling {X}{1}{U} ({X}{1}{U}, Discard this card: Draw a card.)\nWhen you cycle this card, create an X/X blue Shark creature token with flying.",
+      "job": "fill",
+      "also": [
+        "board"
+      ],
+      "quiz": true,
+      "role": "Cycle it for a card and a flying Shark, then return it with Replenish.",
+      "partners": [
+        "Replenish",
+        "Starfield of Nyx",
+        "City of Shadows"
+      ],
+      "bad": "Hard cast it costs six, and makes nothing until your next noncreature spell.",
+      "without": "You lose an instant-speed flier that also stocks the graveyard."
+    },
+    {
+      "name": "Muddle the Mixture",
+      "qty": 1,
+      "cost": "{U}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Counter target instant or sorcery spell.\nTransmute {1}{U}{U} ({1}{U}{U}, Discard this card: Search your library for a card with the same mana value as this card, reveal it, put it into your hand, then shuffle. Transmute only as a sorcery.)",
+      "job": "protect",
+      "also": [
+        "tutor",
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Counters an instant or sorcery, or transmutes into a two-mana card.",
+      "partners": [
+        "Replenish",
+        "Grand Abolisher",
+        "Demonic Tutor"
+      ],
+      "bad": "It counters no other spells, and transmute is sorcery speed.",
+      "without": "One fewer counter and one fewer way to find Grand Abolisher or Samut."
+    },
+    {
+      "name": "Jin-Gitaxias, Progress Tyrant",
+      "qty": 1,
+      "cost": "{5}{U}{U}",
+      "mv": 7,
+      "type": "Legendary Creature — Phyrexian Praetor",
+      "text": "Whenever you cast an artifact, instant, or sorcery spell, copy that spell. You may choose new targets for the copy. This ability triggers only once each turn. (A copy of a permanent spell becomes a token.)\nWhenever an opponent casts an artifact, instant, or sorcery spell, counter that spell. This ability triggers only once each turn.",
+      "job": "board",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Once each turn it counters their artifact, instant or sorcery, and copies one of yours.",
+      "partners": [
+        "Entomb",
+        "Dance of the Dead",
+        "Elspeth Conquers Death"
+      ],
+      "bad": "Seven mana to hard cast, and it does not stop creatures or enchantments.",
+      "without": "You lose your best creature to reanimate."
+    },
+    {
       "name": "Abeyance",
       "qty": 1,
       "cost": "{1}{W}",
@@ -187,27 +272,6 @@
       ],
       "bad": "It is plain ramp, so it is a weak late draw.",
       "without": "Colours and early speed both get worse."
-    },
-    {
-      "name": "Archangel of Thune",
-      "qty": 1,
-      "cost": "{3}{W}{W}",
-      "mv": 5,
-      "type": "Creature — Angel",
-      "text": "Flying\nLifelink (Damage dealt by this creature also causes you to gain that much life.)\nWhenever you gain life, put a +1/+1 counter on each creature you control.",
-      "job": "board",
-      "also": [
-        "payoff"
-      ],
-      "quiz": true,
-      "role": "Every life gain puts a +1/+1 counter on each of your creatures.",
-      "partners": [
-        "Underworld Coinsmith",
-        "Leyline of Hope",
-        "Elspeth Tirel"
-      ],
-      "bad": "Five mana, and not an enchantment, so Replenish does not return it.",
-      "without": "Your life gain stops building an army."
     },
     {
       "name": "Archon of Sun's Grace",
@@ -456,7 +520,7 @@
       "quiz": true,
       "role": "You become monarch and get a flying Angel or Spirit each upkeep.",
       "partners": [
-        "Archangel of Thune",
+        "City of Shadows",
         "Replenish",
         "Starfield of Nyx"
       ],
@@ -499,29 +563,11 @@
       "role": "An Aura that reanimates a creature from any graveyard early.",
       "partners": [
         "Entomb",
-        "Archangel of Thune",
+        "Jin-Gitaxias, Progress Tyrant",
         "Solitude"
       ],
       "bad": "With no creature card in a graveyard it does nothing, and the creature does not untap unless you pay.",
       "without": "You lose your early reanimation."
-    },
-    {
-      "name": "Darkslick Shores",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {U} or {B}.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "An untapped blue or black source early.",
-      "partners": [
-        "Entomb",
-        "Tymaret Calls the Dead"
-      ],
-      "bad": "It makes no white, and enters tapped late.",
-      "without": "One fewer early blue or black source."
     },
     {
       "name": "Demonic Tutor",
@@ -618,7 +664,7 @@
       "partners": [
         "Replenish",
         "Entomb",
-        "Archangel of Thune"
+        "Jin-Gitaxias, Progress Tyrant"
       ],
       "bad": "It cannot exile anything with mana value 2 or less.",
       "without": "One fewer answer that Replenish can repeat."
@@ -638,7 +684,7 @@
       "role": "Three Soldiers, then 1 life for each creature, to climb toward 50.",
       "partners": [
         "Test of Endurance",
-        "Archangel of Thune",
+        "Opalescence",
         "Teferi's Protection"
       ],
       "bad": "A four-player table attacks her. Never use the -5: it destroys your own enchantments.",
@@ -983,25 +1029,6 @@
       "without": "You need to find the life some other way."
     },
     {
-      "name": "Imperial Seal",
-      "qty": 1,
-      "cost": "{B}",
-      "mv": 1,
-      "type": "Sorcery",
-      "text": "Search your library for a card, then shuffle and put that card on top. You lose 2 life.",
-      "job": "tutor",
-      "also": [],
-      "quiz": true,
-      "role": "Any card to the top of your library for {B}, at sorcery speed.",
-      "partners": [
-        "Replenish",
-        "Starfield of Nyx",
-        "Test of Endurance"
-      ],
-      "bad": "It costs 2 life and you draw the card next turn.",
-      "without": "One fewer cheap route to Replenish or the finish."
-    },
-    {
       "name": "Ishgard, the Holy See // Faith & Grief",
       "qty": 1,
       "cost": "",
@@ -1059,7 +1086,7 @@
       "partners": [
         "Underworld Coinsmith",
         "Illusions of Grandeur",
-        "Archangel of Thune"
+        "The Wind Crystal"
       ],
       "bad": "Drawn late it costs four for a small bonus.",
       "without": "Life gain toward 50 is slower."
@@ -1523,7 +1550,7 @@
       "partners": [
         "Ephemerate",
         "Dance of the Dead",
-        "Archangel of Thune"
+        "Sakashima the Impostor"
       ],
       "bad": "Evoke costs you a card and keeps no body.",
       "without": "You lose an answer you can use while tapped out."
@@ -1812,27 +1839,6 @@
       "without": "You need to be at 30 or more, not 10, when Illusions enters."
     },
     {
-      "name": "Three Blind Mice",
-      "qty": 1,
-      "cost": "{2}{W}",
-      "mv": 3,
-      "type": "Enchantment — Saga",
-      "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after IV.)\nI — Create a 1/1 white Mouse creature token.\nII, III — Create a token that's a copy of target token you control.\nIV — Creatures you control get +1/+1 and gain vigilance until end of turn.",
-      "job": "fill",
-      "also": [
-        "board"
-      ],
-      "quiz": true,
-      "role": "A cheap Saga that makes a few tokens, then pumps your team, then goes to the graveyard.",
-      "partners": [
-        "City of Shadows",
-        "Archangel of Thune",
-        "Replenish"
-      ],
-      "bad": "The tokens are small and need one to survive to be copied.",
-      "without": "One fewer cheap Saga to return."
-    },
-    {
       "name": "Treachery",
       "qty": 1,
       "cost": "{3}{U}{U}",
@@ -2059,7 +2065,7 @@
       "Enlightened Tutor",
       "Mystical Tutor",
       "Grim Tutor",
-      "Imperial Seal",
+      "Muddle the Mixture",
       "Gifts Ungiven",
       "Entomb"
     ],
@@ -2212,11 +2218,11 @@
         "Swamp",
         "Sol Ring",
         "Esper Sentinel",
-        "Three Blind Mice",
+        "The Restoration of Eiganjo // Architect of Restoration",
         "Cemetery Tampering"
       ],
       "call": "keep",
-      "plan": "Turn 1: Plains and Sol Ring. Turn 2: Swamp, Esper Sentinel off the Plains and Cemetery Tampering off the Swamp and Sol Ring. Turn 3: Glacial Fortress, then Three Blind Mice or Tymna.",
+      "plan": "Turn 1: Plains and Sol Ring. Turn 2: Swamp, Esper Sentinel off the Plains and Cemetery Tampering off the Swamp and Sol Ring. Turn 3: Glacial Fortress, then The Restoration of Eiganjo or Tymna.",
       "why": "Fast mana, an early draw engine and self-mill that feeds Replenish later.",
       "open": false
     },
@@ -2227,7 +2233,7 @@
         "Chromatic Lantern",
         "Demonic Tutor",
         "Replenish",
-        "Archangel of Thune",
+        "Restoration Angel",
         "Court of Grace",
         "Skyclave Apparition"
       ],
@@ -2240,7 +2246,7 @@
       "id": "h09",
       "cards": [
         "City of Brass",
-        "Darkslick Shores",
+        "Underground River",
         "Chrome Mox",
         "Grand Abolisher",
         "Gifts Ungiven",
@@ -2248,7 +2254,7 @@
         "Frantic Search"
       ],
       "call": "keep",
-      "plan": "Turn 1: City of Brass and Chrome Mox, exiling Grand Abolisher for a white mana. Turn 2: Darkslick Shores and Esior. With a third land, Gifts for only Test of Endurance and Illusions of Grandeur at the end of a turn, then Replenish on yours.",
+      "plan": "Turn 1: City of Brass and Chrome Mox, exiling Grand Abolisher for a white mana. Turn 2: Underground River and Esior. With a third land, Gifts for only Test of Endurance and Illusions of Grandeur at the end of a turn, then Replenish on yours.",
       "why": "Two lands with Chrome Mox, a white source, and Gifts with Replenish. That is the shortest route to a big return.",
       "open": false
     },
@@ -2280,8 +2286,8 @@
         "Silence"
       ],
       "call": "keep",
-      "plan": "Turn 1: Command Tower; on an opponent's turn, Entomb Archangel of Thune. Turn 2: Underground River and Dance of the Dead on the Angel. It enters tapped, so pay {1}{B} in your next upkeep to untap it.",
-      "why": "A five-mana flying lifelink Angel on turn 2, with removal and Silence behind it.",
+      "plan": "Turn 1: Command Tower; on an opponent's turn, Entomb Jin-Gitaxias. Turn 2: Underground River and Dance of the Dead on Jin-Gitaxias. It enters tapped, but its triggers work anyway.",
+      "why": "On turn 2 you have a 6/6 that counters an opponent's first artifact, instant or sorcery each turn, with removal and Silence behind it.",
       "open": false
     },
     {
@@ -2289,7 +2295,7 @@
       "cards": [
         "Flooded Strand",
         "Caves of Koilos",
-        "Archangel of Thune",
+        "Restoration Angel",
         "Archon of Sun's Grace",
         "Elspeth Tirel",
         "Solitude",
@@ -2324,7 +2330,7 @@
         "Replenish",
         "Elspeth Conquers Death",
         "Starfield of Nyx",
-        "Archangel of Thune",
+        "Restoration Angel",
         "Sakashima the Impostor"
       ],
       "call": "ship",
@@ -2391,7 +2397,7 @@
         "tutor": "Gifts Ungiven",
         "question": "What do you search for?",
         "options": [
-          "Four cards: Test of Endurance, Illusions of Grandeur, Court of Grace and Three Blind Mice",
+          "Four cards: Test of Endurance, Illusions of Grandeur, Court of Grace and The Eldest Reborn",
           "Four cards: Test of Endurance, Illusions of Grandeur, Donate and Karmic Justice",
           "Only two cards: Test of Endurance and Illusions of Grandeur",
           "Only two cards: Resurgent Belief and Starfield of Nyx"
@@ -2401,7 +2407,7 @@
         "why": "Find exactly two and both must go to your graveyard. Replenish returns both, you go to 55, Teferi's Protection holds it, and Test wins at your upkeep.",
         "wrong": {
           "Four cards: Test of Endurance, Illusions of Grandeur, Donate and Karmic Justice": "The opponent picks which two go to the graveyard. They can leave Test and Illusions in your hand and bin the others, so Replenish returns only Karmic Justice.",
-          "Four cards: Test of Endurance, Illusions of Grandeur, Court of Grace and Three Blind Mice": "With four cards the opponent can put the Court and the Mice in the graveyard and leave you to hard cast both win cards.",
+          "Four cards: Test of Endurance, Illusions of Grandeur, Court of Grace and The Eldest Reborn": "With four cards the opponent can put the Court and the Saga in the graveyard and leave you to hard cast both win cards.",
           "Only two cards: Resurgent Belief and Starfield of Nyx": "Neither win card is in the graveyard, and Replenish cannot return Resurgent Belief."
         },
         "open": false
@@ -2418,7 +2424,7 @@
         "question": "What do you search for?",
         "options": [
           "Replenish, Resurgent Belief, Test of Endurance and Illusions of Grandeur",
-          "Replenish, Resurgent Belief, Court of Grace and Three Blind Mice",
+          "Replenish, Resurgent Belief, Court of Grace and The Eldest Reborn",
           "Replenish, Test of Endurance, Donate and Teferi's Protection",
           "Only Test of Endurance and Illusions of Grandeur"
         ],
@@ -2428,7 +2434,7 @@
         "wrong": {
           "Only Test of Endurance and Illusions of Grandeur": "Both go to the graveyard with nothing to bring them back, open to graveyard hate while you look for Replenish.",
           "Replenish, Test of Endurance, Donate and Teferi's Protection": "If they bin Donate or Teferi's Protection it is gone: nothing returns an instant or sorcery.",
-          "Replenish, Resurgent Belief, Court of Grace and Three Blind Mice": "It fetches return spells with little to return, and no win card."
+          "Replenish, Resurgent Belief, Court of Grace and The Eldest Reborn": "It fetches return spells with little to return, and no win card."
         },
         "open": false
       },
@@ -2503,7 +2509,7 @@
           "Test of Endurance"
         ],
         "mana": "6 open, with two white.",
-        "situation": "Graveyard: Illusions of Grandeur, Leyline of Hope, Court of Grace, Three Blind Mice. You are at 30 with no protection spell.",
+        "situation": "Graveyard: Illusions of Grandeur, Leyline of Hope, Court of Grace, The Eldest Reborn. You are at 30 with no protection spell.",
         "tutor": "",
         "question": "Is it time for Replenish?",
         "options": [
@@ -3153,7 +3159,7 @@
         "question": "It is the end of the turn before yours. What do you Entomb?",
         "options": [
           "Control Magic",
-          "Three Blind Mice",
+          "Court of Grace",
           "Doomwake Giant",
           "Rhystic Study"
         ],
@@ -3161,7 +3167,7 @@
         "ok": [],
         "why": "Replenish returns three enchantments together, so Doomwake Giant triggers three times: -3/-3 kills the tokens. You are at 64.",
         "wrong": {
-          "Three Blind Mice": "One Mouse does not stop eight 3/3s.",
+          "Court of Grace": "Court of Grace makes its first creature at your next upkeep, after they have attacked.",
           "Rhystic Study": "Cards do not stop the attack, and you drop below 50.",
           "Control Magic": "It takes one token. The other seven still hit for 21."
         },

@@ -1,14 +1,40 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-21",
+  "fetched": "2026-12-27",
   "deck": "zirda",
   "commanders": [
     "Zirda, the Dawnwaker"
   ],
-  "request_sha256": "693342492ac8f46e9d06b111ac0c57d531fdf108158c357bfce2f37991726578",
+  "request_sha256": "be4da0b99c717784889da917d43867b7b3c75287f22926fdd6230f480d4d541a",
   "identity": "RW",
   "included": [
+    {
+      "id": "900-3750",
+      "cards": [
+        {
+          "name": "Sword of Feast and Famine",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Aggravated Assault",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases"
+      ],
+      "requires": [],
+      "prerequisites": "Sword of Feast and Famine attached to a creature that can attack this turn.\nAn opponent is unable to block and kill the creature with Sword of Feast and Famine attached.\nLands you control can tap to produce at least {3}{R}{R}.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 39691
+    },
     {
       "id": "618-1537",
       "cards": [
@@ -33,7 +59,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 28972
+      "popularity": 29157
     },
     {
       "id": "2552-3263",
@@ -57,7 +83,7 @@
       "mana": "{5}",
       "bracket": "R",
       "legal": true,
-      "popularity": 22888
+      "popularity": 22993
     },
     {
       "id": "618-1692",
@@ -83,7 +109,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 16077
+      "popularity": 16152
     },
     {
       "id": "523-3263",
@@ -110,7 +136,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 12421
+      "popularity": 12474
     }
   ],
   "included_by_changing_commanders": [],
@@ -144,7 +170,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 50704,
+      "popularity": 51042,
       "missing": [
         "The Reaver Cleaver"
       ]
@@ -174,38 +200,9 @@
       "mana": "{6}{R}{R}{R}",
       "bracket": "P",
       "legal": true,
-      "popularity": 40562,
+      "popularity": 40869,
       "missing": [
         "Reiterate"
-      ]
-    },
-    {
-      "id": "900-3750",
-      "cards": [
-        {
-          "name": "Sword of Feast and Famine",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Aggravated Assault",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite combat phases"
-      ],
-      "requires": [],
-      "prerequisites": "Sword of Feast and Famine attached to a creature that can attack this turn.\nAn opponent is unable to block and kill the creature with Sword of Feast and Famine attached.\nLands you control can tap to produce at least {3}{R}{R}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 39315,
-      "missing": [
-        "Sword of Feast and Famine"
       ]
     },
     {
@@ -234,7 +231,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 34003,
+      "popularity": 34195,
       "missing": [
         "Aurelia, the Warleader"
       ]
@@ -268,7 +265,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 33414,
+      "popularity": 33700,
       "missing": [
         "Ancient Copper Dragon"
       ]
@@ -297,7 +294,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 29568,
+      "popularity": 29720,
       "missing": [
         "Ancient Gold Dragon"
       ]
@@ -328,7 +325,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 27491,
+      "popularity": 27665,
       "missing": [
         "Combat Celebrant"
       ]
@@ -358,7 +355,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 26457,
+      "popularity": 26584,
       "missing": [
         "Godo, Bandit Warlord"
       ]
@@ -389,7 +386,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 24750,
+      "popularity": 24860,
       "missing": [
         "Neheb, the Eternal"
       ]
@@ -416,7 +413,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 23544,
+      "popularity": 23623,
       "missing": [
         "Karn, the Great Creator"
       ]
@@ -446,7 +443,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 19421,
+      "popularity": 19501,
       "missing": [
         "Combat Celebrant"
       ]
@@ -473,9 +470,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{6}{R}{R}{R}",
-      "bracket": "C",
+      "bracket": "E",
       "legal": true,
-      "popularity": 16500,
+      "popularity": 16561,
       "missing": [
         "Orthion, Hero of Lavabrink"
       ]
@@ -505,7 +502,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 13649,
+      "popularity": 13737,
       "missing": [
         "Cavern-Hoard Dragon"
       ]
@@ -535,7 +532,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12823,
+      "popularity": 12870,
       "missing": [
         "Village Bell-Ringer"
       ]
@@ -564,7 +561,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 12782,
+      "popularity": 12841,
       "missing": [
         "Felidar Guardian"
       ]
@@ -593,7 +590,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 11512,
+      "popularity": 11621,
       "missing": [
         "Magda, Brazen Outlaw"
       ]
@@ -622,7 +619,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10529,
+      "popularity": 10551,
       "missing": [
         "Basalt Monolith"
       ]
@@ -651,7 +648,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9947,
+      "popularity": 9959,
       "missing": [
         "Delina, Wild Mage"
       ]
@@ -680,7 +677,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9828,
+      "popularity": 9930,
       "missing": [
         "Monk Gyatso"
       ]
@@ -713,7 +710,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 9823,
+      "popularity": 9868,
       "missing": [
         "Port Razer"
       ]
@@ -742,7 +739,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 9075,
+      "popularity": 9156,
       "missing": [
         "Rionya, Fire Dancer"
       ]
@@ -769,41 +766,11 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{10}{R}",
-      "bracket": "C",
+      "bracket": "E",
       "legal": true,
-      "popularity": 8392,
+      "popularity": 8520,
       "missing": [
         "Devastating Onslaught"
-      ]
-    },
-    {
-      "id": "1405-1692",
-      "cards": [
-        {
-          "name": "Scourge of the Throne",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Helm of the Host",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite combat phases",
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is at most five.\nYou have the lowest life total or are tied for the lowest life total.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 7837,
-      "missing": [
-        "Scourge of the Throne"
       ]
     },
     {
@@ -831,9 +798,39 @@
       "mana": "{3}{R}{R}",
       "bracket": "P",
       "legal": true,
-      "popularity": 7762,
+      "popularity": 8107,
       "missing": [
         "Ganax, Astral Hunter"
+      ]
+    },
+    {
+      "id": "1405-1692",
+      "cards": [
+        {
+          "name": "Scourge of the Throne",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at most five.\nYou have the lowest life total or are tied for the lowest life total.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 7878,
+      "missing": [
+        "Scourge of the Throne"
       ]
     },
     {
@@ -863,7 +860,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 7099,
+      "popularity": 7171,
       "missing": [
         "Combat Celebrant"
       ]
@@ -894,7 +891,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6491,
+      "popularity": 6519,
       "missing": [
         "Akki Battle Squad"
       ]
@@ -923,9 +920,38 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 6139,
+      "popularity": 6184,
       "missing": [
         "Restoration Angel"
+      ]
+    },
+    {
+      "id": "618-2534",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Coercive Recruiter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 5954,
+      "missing": [
+        "Coercive Recruiter"
       ]
     },
     {
@@ -956,38 +982,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5934,
+      "popularity": 5936,
       "missing": [
         "Neheb, Dreadhorde Champion"
-      ]
-    },
-    {
-      "id": "618-2534",
-      "cards": [
-        {
-          "name": "Kiki-Jiki, Mirror Breaker",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Coercive Recruiter",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 5929,
-      "missing": [
-        "Coercive Recruiter"
       ]
     },
     {
@@ -1018,7 +1015,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5822,
+      "popularity": 5859,
       "missing": [
         "Port Razer"
       ]
@@ -1049,7 +1046,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5328,
+      "popularity": 5325,
       "missing": [
         "Fear of Missing Out"
       ]
@@ -1078,7 +1075,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4877,
+      "popularity": 4913,
       "missing": [
         "Splinter Twin"
       ]
@@ -1107,7 +1104,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 4402,
+      "popularity": 4425,
       "missing": [
         "Grim Monolith"
       ]
@@ -1136,9 +1133,42 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 4223,
+      "popularity": 4260,
       "missing": [
         "Crackdown Construct"
+      ]
+    },
+    {
+      "id": "900-3398",
+      "cards": [
+        {
+          "name": "Hellkite Charger",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of Feast and Famine",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite damage",
+        "Infinite mana lands you control can produce",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "Sword of Feast and Famine attached to Hellkite Charger.\nYou control lands that can produce at least {5}{R}{R}.\nOpponents cannot block Hellkite Charger.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4199,
+      "missing": [
+        "Hellkite Charger"
       ]
     },
     {
@@ -1168,7 +1198,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4115,
+      "popularity": 4164,
       "missing": [
         "Howlsquad Heavy"
       ]
@@ -1201,45 +1231,9 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 3908,
+      "popularity": 3936,
       "missing": [
         "Fear of Missing Out"
-      ]
-    },
-    {
-      "id": "2105-2815-3337",
-      "cards": [
-        {
-          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Combat Celebrant",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Professional Face-Breaker",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite combat phases",
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [],
-      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness. An opponent cannot block at least one creature you control.",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 3725,
-      "missing": [
-        "Combat Celebrant"
       ]
     },
     {
@@ -1268,7 +1262,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3328,
+      "popularity": 3334,
       "missing": [
         "Breath of Fury"
       ]
@@ -1299,7 +1293,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 3169,
+      "popularity": 3184,
       "missing": [
         "Breath of Fury"
       ]
@@ -1326,39 +1320,9 @@
       "mana": "{8}{R}{R}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2446,
+      "popularity": 2459,
       "missing": [
         "Obliterate"
-      ]
-    },
-    {
-      "id": "2059-3337",
-      "cards": [
-        {
-          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Village Bell-Ringer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens with haste",
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.\nCreatures you control can tap to produce at least {2}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 2193,
-      "missing": [
-        "Village Bell-Ringer"
       ]
     },
     {
@@ -1386,9 +1350,39 @@
       "mana": "{8}{R}{R}{R}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 2189,
+      "popularity": 2196,
       "missing": [
         "Worldfire"
+      ]
+    },
+    {
+      "id": "2059-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Village Bell-Ringer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.\nCreatures you control can tap to produce at least {2}.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 2192,
+      "missing": [
+        "Village Bell-Ringer"
       ]
     },
     {
@@ -1420,7 +1414,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 2187,
+      "popularity": 2191,
       "missing": [
         "Hoard Hauler"
       ]
@@ -1453,7 +1447,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2050,
+      "popularity": 2066,
       "missing": [
         "Monk Gyatso"
       ]
@@ -1489,7 +1483,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1924,
+      "popularity": 1951,
       "missing": [
         "Combat Celebrant"
       ]
@@ -1516,9 +1510,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{R}{R}{R}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 1895,
+      "popularity": 1912,
       "missing": [
         "Worldgorger Dragon"
       ]
@@ -1545,7 +1539,7 @@
       "mana": "{5}",
       "bracket": "R",
       "legal": true,
-      "popularity": 1816,
+      "popularity": 1825,
       "missing": [
         "Anzrag's Rampage"
       ]
@@ -1584,7 +1578,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1683,
+      "popularity": 1709,
       "missing": [
         "Combat Celebrant"
       ]
@@ -1619,7 +1613,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1632,
+      "popularity": 1636,
       "missing": [
         "Panharmonicon"
       ]
@@ -1650,7 +1644,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1614,
+      "popularity": 1618,
       "missing": [
         "Alena, Kessig Trapper"
       ]
@@ -1677,7 +1671,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{6}{R}{R}{R}",
-      "bracket": "C",
+      "bracket": "E",
       "legal": true,
       "popularity": 1606,
       "missing": [
@@ -1708,7 +1702,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1515,
+      "popularity": 1522,
       "missing": [
         "Spellbinder"
       ]
@@ -1744,7 +1738,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1505,
+      "popularity": 1518,
       "missing": [
         "Mana Echoes"
       ]
@@ -1777,7 +1771,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1401,
+      "popularity": 1411,
       "missing": [
         "J. Jonah Jameson"
       ]
@@ -1811,7 +1805,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1234,
+      "popularity": 1269,
       "missing": [
         "Thorin, Company's Leader"
       ]
@@ -1838,9 +1832,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{10}{R}",
-      "bracket": "C",
+      "bracket": "E",
       "legal": true,
-      "popularity": 1150,
+      "popularity": 1167,
       "missing": [
         "Devastating Onslaught"
       ]
@@ -1871,7 +1865,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1051,
+      "popularity": 1056,
       "missing": [
         "Akki Battle Squad"
       ]
@@ -1907,36 +1901,9 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1001,
+      "popularity": 1008,
       "missing": [
         "Combat Celebrant"
-      ]
-    },
-    {
-      "id": "70-5141",
-      "cards": [
-        {
-          "name": "Balancing Act",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Teferi's Protection",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{W}{W}{W}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 813,
-      "missing": [
-        "Balancing Act"
       ]
     },
     {
@@ -1961,9 +1928,36 @@
       "mana": "{2}{R}{R}{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 805,
+      "popularity": 819,
       "missing": [
         "Broadcast Takeover"
+      ]
+    },
+    {
+      "id": "70-5141",
+      "cards": [
+        {
+          "name": "Balancing Act",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{W}{W}{W}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 817,
+      "missing": [
+        "Balancing Act"
       ]
     },
     {
@@ -1988,7 +1982,7 @@
       "mana": "{R}",
       "bracket": "E",
       "legal": true,
-      "popularity": 792,
+      "popularity": 800,
       "missing": [
         "Crown of Flames"
       ]
@@ -2023,7 +2017,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 784,
+      "popularity": 788,
       "missing": [
         "Thornbite Staff"
       ]
@@ -2056,42 +2050,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 719,
+      "popularity": 725,
       "missing": [
         "Poetic Ingenuity"
-      ]
-    },
-    {
-      "id": "3750-6307",
-      "cards": [
-        {
-          "name": "Aggravated Assault",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Luxurious Locomotive",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens",
-        "Infinite colored mana",
-        "Infinite combat phases",
-        "Infinite mana creatures you control can produce",
-        "Infinite Treasure tokens"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least five creatures with total power 1 or greater.\nAn opponent cannot block and kill Luxurious Locomotive.\nLuxurious Locomotive does not have summoning sickness.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 678,
-      "missing": [
-        "Luxurious Locomotive"
       ]
     },
     {
@@ -2126,9 +2087,42 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 675,
+      "popularity": 680,
       "missing": [
         "Blade of Selves"
+      ]
+    },
+    {
+      "id": "3750-6307",
+      "cards": [
+        {
+          "name": "Aggravated Assault",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Luxurious Locomotive",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite combat phases",
+        "Infinite mana creatures you control can produce",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least five creatures with total power 1 or greater.\nAn opponent cannot block and kill Luxurious Locomotive.\nLuxurious Locomotive does not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 678,
+      "missing": [
+        "Luxurious Locomotive"
       ]
     },
     {
@@ -2166,7 +2160,7 @@
       "mana": "{6}",
       "bracket": "E",
       "legal": true,
-      "popularity": 664,
+      "popularity": 668,
       "missing": [
         "Ganax, Astral Hunter"
       ]
@@ -2195,7 +2189,7 @@
       "mana": "{4}{R}{R}{R}{W}",
       "bracket": "R",
       "legal": true,
-      "popularity": 641,
+      "popularity": 650,
       "missing": [
         "Apocalypse"
       ]
@@ -2224,7 +2218,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 491,
+      "popularity": 496,
       "missing": [
         "Sparring Mummy"
       ]
@@ -2233,27 +2227,25 @@
       "id": "3263-4246",
       "cards": [
         {
-          "name": "Null Rod",
+          "name": "Mycosynth Lattice",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Mycosynth Lattice",
+          "name": "Null Rod",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [
-        "Nobody can activate the abilites of any permanent on the battlefield"
-      ],
+      "results": [],
       "requires": [],
       "prerequisites": "",
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 475,
+      "popularity": 478,
       "missing": [
         "Null Rod"
       ]
@@ -2292,7 +2284,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 447,
+      "popularity": 449,
       "missing": [
         "Rionya, Fire Dancer"
       ]
@@ -2321,7 +2313,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 407,
+      "popularity": 406,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -2356,7 +2348,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 400,
+      "popularity": 398,
       "missing": [
         "Elesh Norn, Mother of Machines"
       ]
@@ -2385,7 +2377,7 @@
       "mana": "{5}",
       "bracket": "R",
       "legal": true,
-      "popularity": 362,
+      "popularity": 361,
       "missing": [
         "Consulate Crackdown"
       ]
@@ -2414,7 +2406,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 344,
+      "popularity": 343,
       "missing": [
         "Everquill Phoenix"
       ]
@@ -2441,7 +2433,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 336,
+      "popularity": 339,
       "missing": [
         "Stony Silence"
       ]
@@ -2556,9 +2548,9 @@
       "requires": [],
       "prerequisites": "Angel of Destiny does not have summoning sickness.\nOpponents are unable to block and kill Angel of Destiny.\nYour life total is at least 11 greater than your starting life total plus an additional 2 life for each opponent beyond the first.\nYou have no more than three opponents.",
       "mana": "{5}{R}{R}",
-      "bracket": "O",
+      "bracket": "E",
       "legal": true,
-      "popularity": 201,
+      "popularity": 203,
       "missing": [
         "Angel of Destiny"
       ]
@@ -2585,7 +2577,7 @@
       "mana": "{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 186,
+      "popularity": 187,
       "missing": [
         "Flickering Ward"
       ]
@@ -2612,7 +2604,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 149,
+      "popularity": 150,
       "missing": [
         "Clarion Conqueror"
       ]
@@ -2641,7 +2633,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 148,
+      "popularity": 150,
       "missing": [
         "Wispweaver Angel"
       ]
@@ -2670,7 +2662,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 131,
+      "popularity": 130,
       "missing": [
         "Cubwarden"
       ]
@@ -2699,7 +2691,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 98,
+      "popularity": 97,
       "missing": [
         "Vulpikeet"
       ]
@@ -2726,7 +2718,7 @@
       "mana": "{2}",
       "bracket": "E",
       "legal": true,
-      "popularity": 92,
+      "popularity": 90,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -2755,7 +2747,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 85,
+      "popularity": 84,
       "missing": [
         "Regal Leosaur"
       ]
@@ -2784,7 +2776,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 82,
+      "popularity": 81,
       "missing": [
         "Huntmaster Liger"
       ]
@@ -2840,7 +2832,7 @@
       "mana": "{W}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 78,
+      "popularity": 79,
       "missing": [
         "Leonin Relic-Warder"
       ]
@@ -2898,7 +2890,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 58,
+      "popularity": 57,
       "missing": [
         "Majestic Auricorn"
       ]
@@ -2931,7 +2923,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 43,
+      "popularity": 44,
       "missing": [
         "Changeling Berserker"
       ]
@@ -2968,7 +2960,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 30,
+      "popularity": 31,
       "missing": [
         "Legion Loyalty"
       ]
@@ -3006,7 +2998,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 22,
+      "popularity": 25,
       "missing": [
         "Raphael, Ninja Destroyer"
       ]

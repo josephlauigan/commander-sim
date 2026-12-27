@@ -566,7 +566,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         // the matchups name opposing finishers (Walking Ballista), so only the deck's own text is checked
         assert!(!guide.split("### Matchups").next().unwrap().contains(old));
     }
-    // the packages are bullets ("- **Ramp (15):** ...") in "### The packages"; they sum to the 64 spells besides Captain Sisay
+    // the packages are bullets ("- **Ramp (14):** ...") in "### The packages"; they sum to the 64 spells besides Captain Sisay
     let packages: Vec<(&str, usize)> = guide
         .split("### The packages")
         .nth(1)
@@ -583,7 +583,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         })
         .collect();
     for (heading, count) in [
-        ("Ramp", 15),
+        ("Ramp", 14),
         ("Loop pieces", 2),
         ("Blink engines", 2),
         ("Blink creatures", 3),
@@ -594,6 +594,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         ("Removal", 6),
         ("Protection", 6),
         ("Land engine", 1),
+        ("Equipment", 1),
     ] {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
     }
@@ -613,7 +614,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let creatures =
         exported.iter().filter(|n| cache[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Creature")).count();
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
-    assert_eq!((creatures, walkers), (36, 2), "36 creature cards (Captain Sisay and Emiel among them), Elspeth, Sun's Champion and Elspeth, Storm Slayer");
+    assert_eq!((creatures, walkers), (35, 2), "35 creature cards (Captain Sisay and Emiel among them), Elspeth, Sun's Champion and Elspeth, Storm Slayer");
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
     let mut typed = Vec::new();

@@ -61,7 +61,7 @@ fn decks_json_has_zirda_with_a_hundred_cards_and_no_scion() {
     let text = std::fs::read_to_string(root().join("data/decks.json")).unwrap();
     let doc: Value = serde_json::from_str(&text).unwrap();
     let mine = doc["mine"].as_array().unwrap();
-    assert_eq!(mine.len(), 9);
+    assert_eq!(mine.len(), 8);
     assert!(mine.iter().all(|d| d["key"] != "scion"), "the scion key is gone from `mine`");
     let z = mine.iter().find(|d| d["key"] == "zirda").expect("zirda is in `mine`");
     assert_eq!(z["commander"], "Zirda, the Dawnwaker");

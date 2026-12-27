@@ -160,7 +160,7 @@ fn urdragon_t5() {
 }
 #[test]
 fn karn_reforged_t3() {
-    play("jin_gitaxias", "t3", 1);
+    play("molecule_man", "t3", 1);
 }
 #[test]
 fn noctis_t4() {
@@ -173,9 +173,9 @@ fn thanos_t5() {
 }
 #[test]
 fn karn_reforged_t4() {
-    play("jin_gitaxias", "t4", 1);
+    play("molecule_man", "t4", 1);
 }
 #[test]
 fn karn_reforged_t6() {
-    play("jin_gitaxias", "t6", 1);
+    play("molecule_man", "t6", 1);
 }

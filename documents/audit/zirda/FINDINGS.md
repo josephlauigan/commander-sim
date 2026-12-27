@@ -15,6 +15,17 @@ The deck's living list of strengths and weaknesses and what was tested.
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet. The guide names the weaknesses as paper reads: wipes (Teferi's Protection and Lightning Greaves are the only protection), artifact hate on the cheat pieces, and a slow start (five mana by turn 4 in about 44% of no-mulligan draws, a rough paper count, not a sim result).
 
+## 2026-12-27: the Jin-Gitaxias deck is broken up; two swaps and two real copies (JD's choice; list change only, not simulated)
+- **Why:** JD broke up the Jin deck so its real cards replace proxies in the other decks. JD chose the swaps; cuts were proxies first.
+- **Out => In:** Professional Face-Breaker => Sword of Feast and Famine; Dragon's Hoard => Coalition Relic.
+- **Job lost:** a Treasure maker that also digs; a rock that draws with Dragons.
+- **Job gained:** a combat trigger that untaps every land and, with Aggravated Assault, gives unlimited combats while its carrier connects; a rock that makes any colour and can store a mana.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 99-card library):** Treasure makers 9 => 8 (70% => 66%); rocks and discounts 12 (12); two-card finishes 3 => 4.
+- **Counts:** creatures 29 => 28, artifacts 16 => 17, lands 34 (34); Game Changers 5 (5). Total mana value 245 (245). Recorded minimums all hold.
+- **Checks:** every card in is Commander-legal and inside the colour identity (`cardgen validate`); every card out was in this deck's list on origin/main (db3071839); `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 5 included combinations (4 before): 900-3750, Aggravated Assault with Sword of Feast and Famine, is new.
+- **Engine facts (after the verdict):** both are Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen validate`; `cardgen ownership --check`.
+
 ## 2026-12-20 (later): Quicksilver Amulet proxy => have (JD's own copy; ownership only, no card change)
 - **What:** JD's own Quicksilver Amulet (ulg 130) was in the Karn deck; with the Jin rebuild it goes to Zirda in place of the proxy. The list, counts and guide are unchanged; `ownership.toml` marks the card `have` (Zirda: 56 `have`, 22 `proxy`), and the printings line is now JD's copy (it was the proxy printing m12 214).
 - **KB:** `cardgen ownership --check` (0 errors).
