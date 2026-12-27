@@ -1,4 +1,4 @@
-//! Independent attacks on 8ed9f8e72..cdef10355. Open rules defects have executable ignored regressions.
+//! Independent attacks on 8ed9f8e72..cdef10355. The defects they found are repaired (`fix_vivi7.rs`): all run.
 use sim_core::ai::{brain, guards, lethal, search};
 use sim_core::control::{Answer, Human, Request};
 use sim_core::engine::pool::Kind;
@@ -69,7 +69,6 @@ fn on_stack(g: &mut Game, controller: PlayerId, name: &str, ctx: Ctx) -> CardId 
 }
 
 #[test]
-#[ignore = "advv6: X payability ignores life-paid symbols, open"]
 fn x_can_be_paid_with_life_for_the_black_symbols() {
     let mut g = board();
     perm(&mut g, P, "K'rrik, Son of Yawgmoth");
@@ -85,7 +84,6 @@ fn x_can_be_paid_with_life_for_the_black_symbols() {
 }
 
 #[test]
-#[ignore = "advv6: reserve memo ignores lore counters, open"]
 fn reserve_is_invalidated_when_a_saga_advances_in_the_same_step() {
     let mut g = board();
     let b = perm(&mut g, P, "Summon: Bahamut");
@@ -101,7 +99,6 @@ fn reserve_is_invalidated_when_a_saga_advances_in_the_same_step() {
 }
 
 #[test]
-#[ignore = "advv6: reserve memo ignores lands, open"]
 fn reserve_is_invalidated_when_gitrog_gains_a_land() {
     let mut g = board();
     perm(&mut g, P, "The Gitrog Monster");
@@ -117,7 +114,6 @@ fn reserve_is_invalidated_when_gitrog_gains_a_land() {
 }
 
 #[test]
-#[ignore = "advv6: reserve plays an extra turn from upkeep, open"]
 fn an_upkeep_reserve_stops_at_the_immediately_upcoming_main_phase() {
     let mut g = board();
     g.step = Step::Start;
@@ -136,7 +132,6 @@ fn cloned_reserve_memos_do_not_write_back_to_the_original() {
 }
 
 #[test]
-#[ignore = "advv6: constant library bound ignores repeated draw sources, open"]
 fn a_small_library_shortcut_covers_repeated_permanents() {
     let mut g = board();
     for _ in 0..21 {
@@ -236,7 +231,6 @@ fn counter_restrictions_use_the_chosen_face() {
 }
 
 #[test]
-#[ignore = "advv6: Bloodgift targets a hexproof opponent, open"]
 fn bloodgift_demon_targets_only_targetable_players() {
     let mut g = board();
     perm(&mut g, P, "Bloodgift Demon");
@@ -375,7 +369,6 @@ fn random_small_combat_claims_survive_every_engine_block() {
 }
 
 #[test]
-#[ignore = "advv6: last-life guard ignores Phyrexian Unlife, open"]
 fn painful_damage_is_safe_through_unlife_and_protection() {
     for shelter in ["Phyrexian Unlife", "Platinum Angel"] {
         for land in ["City of Brass", "Underground River"] {
@@ -394,7 +387,6 @@ fn painful_damage_is_safe_through_unlife_and_protection() {
 }
 
 #[test]
-#[ignore = "advv6: locked life total still offers horizon mana, open"]
 fn a_locked_life_total_does_not_allow_a_horizon_payment() {
     let mut g = board();
     g.player_mut(P).life_locked = true;
@@ -543,7 +535,6 @@ fn creature_and_noncreature_locks_read_the_cast_face() {
 }
 
 #[test]
-#[ignore = "advv6: counter recheck loses the target stack id, open"]
 fn a_legal_lower_spell_is_not_rejected_because_a_copy_is_on_top() {
     let mut g = board();
     let c = hand(&mut g, P, &["Sink into Stupor // Soporific Springs"])[0];
@@ -559,7 +550,6 @@ fn a_legal_lower_spell_is_not_rejected_because_a_copy_is_on_top() {
 }
 
 #[test]
-#[ignore = "advv6: zero-power deathtouch kills a trampler in engine combat, open"]
 fn zero_power_deathtouch_does_not_stop_a_trample_kill() {
     let mut g = board();
     g.step = Step::Combat;
