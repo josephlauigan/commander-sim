@@ -1,0 +1,2835 @@
+{
+  "key": "noctis",
+  "name": "Noctis",
+  "commander": "Noctis, Prince of Lucis",
+  "summary": "Draft: not fully reviewed yet. Cast artifacts from your hand, cast them again from the graveyard with Noctis, and drain the table each time one enters.",
+  "jobs": [
+    {
+      "id": "land",
+      "name": "Lands",
+      "what": "Make the three colours for Noctis. Black is needed most.",
+      "feeds": [
+        "rock",
+        "recast"
+      ]
+    },
+    {
+      "id": "rock",
+      "name": "Ramp and discounts",
+      "what": "Get Noctis and the engine out early. Mana artifacts also count for the drain.",
+      "feeds": [
+        "recast",
+        "drain"
+      ]
+    },
+    {
+      "id": "drain",
+      "name": "Drain and finishers",
+      "what": "Turn artifacts, life gain and mana into life loss for your opponents.",
+      "feeds": [
+        "recast"
+      ]
+    },
+    {
+      "id": "recast",
+      "name": "Recast engine",
+      "what": "Use a card a second time, from the graveyard or from exile.",
+      "feeds": [
+        "drain",
+        "twocast"
+      ]
+    },
+    {
+      "id": "twocast",
+      "name": "Two-cast artifacts",
+      "what": "Artifacts that do something useful each time they are cast.",
+      "feeds": [
+        "drain",
+        "outlet",
+        "draw"
+      ]
+    },
+    {
+      "id": "outlet",
+      "name": "Sacrifice and tokens",
+      "what": "Use up spent artifacts and make more bodies and artifacts.",
+      "feeds": [
+        "drain",
+        "recast",
+        "draw"
+      ]
+    },
+    {
+      "id": "fill",
+      "name": "Graveyard fill and tutors",
+      "what": "Put artifacts in the graveyard and find the missing piece.",
+      "feeds": [
+        "recast",
+        "drain"
+      ]
+    },
+    {
+      "id": "draw",
+      "name": "Card draw",
+      "what": "Keep cards coming so the engine does not run dry.",
+      "feeds": [
+        "drain",
+        "fill",
+        "protect"
+      ]
+    },
+    {
+      "id": "removal",
+      "name": "Removal and sweepers",
+      "what": "Clear creatures and hate pieces that stop the plan.",
+      "feeds": [
+        "recast",
+        "drain"
+      ]
+    },
+    {
+      "id": "protect",
+      "name": "Counters and protection",
+      "what": "Stop what would kill the engine, or bring pieces back.",
+      "feeds": [
+        "recast",
+        "drain"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "name": "Noctis, Prince of Lucis",
+      "qty": 1,
+      "cost": "{1}{W}{U}{B}",
+      "mv": 4,
+      "type": "Legendary Creature — Human Noble",
+      "text": "Lifelink\nYou may cast artifact spells from your graveyard by paying 3 life in addition to paying their other costs. If you cast a spell this way, that artifact enters with a finality counter on it.",
+      "job": "recast",
+      "also": [],
+      "quiz": false,
+      "role": "Casts artifacts from your graveyard for 3 life on top of their cost.",
+      "partners": [
+        "Pactdoll Terror",
+        "Imotekh the Stormlord",
+        "Thopter Foundry"
+      ],
+      "bad": "With no drain piece out, a recast is mostly 3 life lost.",
+      "without": "Most artifacts are cast only once."
+    },
+    {
+      "name": "Alpharael, Dreaming Acolyte",
+      "qty": 1,
+      "cost": "{1}{U}{B}",
+      "mv": 3,
+      "type": "Legendary Creature — Human Cleric",
+      "text": "When Alpharael enters, draw two cards. Then discard two cards unless you discard an artifact card.\nDuring your turn, Alpharael has deathtouch.",
+      "job": "fill",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Draws two, then discarding one artifact is enough.",
+      "partners": [
+        "Noxious Gearhulk",
+        "Pactdoll Terror",
+        "Noctis, Prince of Lucis"
+      ],
+      "bad": "With no artifact to discard you give back two cards.",
+      "without": "One fewer way to draw and load the graveyard."
+    },
+    {
+      "name": "An Offer You Can't Refuse",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Counter target noncreature spell. Its controller creates two Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "One blue mana counters a noncreature spell.",
+      "partners": [
+        "Yawgmoth's Will",
+        "Snapcaster Mage"
+      ],
+      "bad": "It gives the other player two Treasures, and misses creatures.",
+      "without": "The cheapest counter is gone."
+    },
+    {
+      "name": "Arcane Denial",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Counter target spell. Its controller may draw up to two cards at the beginning of the next turn's upkeep.\nYou draw a card at the beginning of the next turn's upkeep.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Counters any spell with one blue mana in its cost.",
+      "partners": [
+        "Snapcaster Mage",
+        "Yawgmoth's Will"
+      ],
+      "bad": "The other player draws cards.",
+      "without": "One fewer way to protect the big turn."
+    },
+    {
+      "name": "Arcane Sanctum",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add {W}, {U}, or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "One land with all three colours of Noctis.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Gandalf the White"
+      ],
+      "bad": "It always enters tapped.",
+      "without": "One fewer land that fixes all three colours."
+    },
+    {
+      "name": "Arcane Signet",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "Any of your three colours from a two-mana artifact.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Gandalf the White",
+        "Pactdoll Terror"
+      ],
+      "bad": "Late, it adds little but one artifact entering.",
+      "without": "Noctis is harder to cast on time."
+    },
+    {
+      "name": "Archmage of Runes",
+      "qty": 1,
+      "cost": "{3}{U}{U}",
+      "mv": 5,
+      "type": "Creature — Giant Wizard",
+      "text": "Instant and sorcery spells you cast cost {1} less to cast.\nWhenever you cast an instant or sorcery spell, draw a card.",
+      "job": "draw",
+      "also": [
+        "rock"
+      ],
+      "quiz": true,
+      "role": "Instants and sorceries cost {1} less and each one draws a card.",
+      "partners": [
+        "Night's Whisper",
+        "Exsanguinate",
+        "Snapcaster Mage"
+      ],
+      "bad": "With no cheap instant or sorcery to follow it.",
+      "without": "Spells stop replacing themselves."
+    },
+    {
+      "name": "Baleful Strix",
+      "qty": 1,
+      "cost": "{U}{B}",
+      "mv": 2,
+      "type": "Artifact Creature — Bird",
+      "text": "Flying, deathtouch\nWhen this creature enters, draw a card.",
+      "job": "twocast",
+      "also": [
+        "draw",
+        "protect"
+      ],
+      "quiz": true,
+      "role": "A flying deathtouch blocker that draws a card on each cast.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Pactdoll Terror",
+        "Sheoldred, the Apocalypse"
+      ],
+      "bad": "When you need to attack, not block.",
+      "without": "Fewer early blocks and cards."
+    },
+    {
+      "name": "Barrin, Master Wizard",
+      "qty": 1,
+      "cost": "{1}{U}{U}",
+      "mv": 3,
+      "type": "Legendary Creature — Human Wizard",
+      "text": "{2}, Sacrifice a permanent: Return target creature to its owner's hand.",
+      "job": "protect",
+      "also": [
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Sacrifices a permanent to return a creature to hand, saving or resetting it.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Chromatic Star",
+        "Noxious Gearhulk"
+      ],
+      "bad": "He is a 1/1 who needs {2} and a spare permanent.",
+      "without": "Noctis is much easier to remove for good."
+    },
+    {
+      "name": "Bitter Triumph",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "As an additional cost to cast this spell, discard a card or pay 3 life.\nDestroy target creature or planeswalker.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys any creature or planeswalker at instant speed.",
+      "partners": [
+        "Snapcaster Mage",
+        "Emet-Selch of the Third Seat"
+      ],
+      "bad": "It costs a discarded card or 3 life.",
+      "without": "One fewer flexible answer."
+    },
+    {
+      "name": "Bolas's Citadel",
+      "qty": 1,
+      "cost": "{3}{B}{B}{B}",
+      "mv": 6,
+      "type": "Legendary Artifact",
+      "text": "You may look at the top card of your library any time.\nYou may play lands and cast spells from the top of your library. If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.\n{T}, Sacrifice ten nonland permanents: Each opponent loses 10 life.",
+      "job": "drain",
+      "also": [
+        "draw",
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Casts from the top for life, and ten permanents can drain 10.",
+      "partners": [
+        "Pactdoll Terror",
+        "Imotekh the Stormlord",
+        "Sai, Master Thopterist"
+      ],
+      "bad": "At six mana with three black it is hard to cast, and it spends life.",
+      "without": "Wide token boards lose their finisher."
+    },
+    {
+      "name": "Bösium Strip",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "{3}, {T}: Until end of turn, you may cast instant and sorcery spells from the top of your graveyard. If a spell cast this way would be put into a graveyard, exile it instead.",
+      "job": "recast",
+      "also": [],
+      "quiz": true,
+      "role": "Casts instants and sorceries from the top of your graveyard.",
+      "partners": [
+        "Exsanguinate",
+        "Toxic Deluge",
+        "Entomb"
+      ],
+      "bad": "It costs {3} a turn and only sees the top card.",
+      "without": "You lose a backup way to reuse spells."
+    },
+    {
+      "name": "Chromatic Star",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{1}, {T}, Sacrifice this artifact: Add one mana of any color.\nWhen this artifact is put into a graveyard from the battlefield, draw a card.",
+      "job": "twocast",
+      "also": [
+        "rock",
+        "draw"
+      ],
+      "quiz": true,
+      "role": "A one-mana artifact that fixes mana and draws when it goes to the graveyard.",
+      "partners": [
+        "Thopter Foundry",
+        "Sai, Master Thopterist",
+        "Noctis, Prince of Lucis"
+      ],
+      "bad": "A recast Star is exiled, so it draws no card.",
+      "without": "The cheapest drain trigger and sacrifice fodder is gone."
+    },
+    {
+      "name": "Clone",
+      "qty": 1,
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Creature — Shapeshifter",
+      "text": "You may have this creature enter as a copy of any creature on the battlefield.",
+      "job": "drain",
+      "also": [
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Copies your best drain creature, or the best creature on the table.",
+      "partners": [
+        "Pactdoll Terror",
+        "Marauding Blight-Priest",
+        "Noxious Gearhulk"
+      ],
+      "bad": "Noctis cannot recast it, and a copy of your own legend does not stay.",
+      "without": "One fewer second copy of a drain piece."
+    },
+    {
+      "name": "Coalition Relic",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color.\n{T}: Put a charge counter on this artifact.\nAt the beginning of your first main phase, remove all charge counters from this artifact. Add one mana of any color for each charge counter removed this way.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "A rock for any colour that can save up mana for a bigger turn.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Pactdoll Terror",
+        "Exsanguinate"
+      ],
+      "bad": "At three mana it is the slowest rock.",
+      "without": "One fewer rock that makes white."
+    },
+    {
+      "name": "Command Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped, any of your three colours.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Gandalf the White"
+      ],
+      "bad": "Only when something destroys or shuts off nonbasic lands.",
+      "without": "Your best untapped fixer is gone."
+    },
+    {
+      "name": "Counterspell",
+      "qty": 1,
+      "cost": "{U}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Counter target spell.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Counters any spell.",
+      "partners": [
+        "Snapcaster Mage",
+        "Noctis, Prince of Lucis"
+      ],
+      "bad": "It needs {U}{U} held up.",
+      "without": "One fewer way to stop a sweeper."
+    },
+    {
+      "name": "Cryogen Relic",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "When this artifact enters or leaves the battlefield, draw a card.\n{1}{U}, Sacrifice this artifact: Put a stun counter on up to one target tapped creature. (If a permanent with a stun counter would become untapped, remove one from it instead.)",
+      "job": "twocast",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Draws when it enters and when it leaves, even into exile.",
+      "partners": [
+        "Thopter Foundry",
+        "Noctis, Prince of Lucis",
+        "Deadly Dispute"
+      ],
+      "bad": "It costs mana to cash in.",
+      "without": "One fewer card that draws on both casts."
+    },
+    {
+      "name": "Cut Down",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Destroy target creature with total power and toughness 5 or less.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "One black mana kills a small creature.",
+      "partners": [
+        "Snapcaster Mage",
+        "Emet-Selch of the Third Seat"
+      ],
+      "bad": "It misses creatures with total power and toughness above 5.",
+      "without": "Early threats are harder to stop."
+    },
+    {
+      "name": "Damnation",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Destroy all creatures. They can't be regenerated.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys every creature.",
+      "partners": [
+        "Emet-Selch of the Third Seat",
+        "Noctis, Prince of Lucis"
+      ],
+      "bad": "It kills Noctis and your creature engine too.",
+      "without": "You lose the sweeper for big creatures."
+    },
+    {
+      "name": "Deadly Dispute",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "outlet",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Sacrifices an artifact or creature at instant speed for two cards and a Treasure.",
+      "partners": [
+        "Chromatic Star",
+        "Ichor Wellspring",
+        "Pactdoll Terror"
+      ],
+      "bad": "With nothing worth sacrificing it cannot be cast.",
+      "without": "One fewer instant outlet in response to removal."
+    },
+    {
+      "name": "Diabolic Tutor",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "fill",
+      "also": [],
+      "quiz": true,
+      "role": "Puts any card into your hand.",
+      "partners": [
+        "Pactdoll Terror",
+        "Imotekh the Stormlord",
+        "Emet-Selch of the Third Seat"
+      ],
+      "bad": "At four mana it takes most of an early turn.",
+      "without": "Missing engine pieces are harder to find."
+    },
+    {
+      "name": "Dimir Signet",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{1}, {T}: Add {U}{B}.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "Turns one mana into blue and black.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Emet-Selch of the Third Seat",
+        "Sai, Master Thopterist"
+      ],
+      "bad": "It needs another mana source to work, and makes no white.",
+      "without": "One fewer cheap artifact and colour fixer."
+    },
+    {
+      "name": "Dismember",
+      "qty": 1,
+      "cost": "{1}{B/P}{B/P}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "({B/P} can be paid with either {B} or 2 life.)\nTarget creature gets -5/-5 until end of turn.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Gives -5/-5 with as little as one generic mana.",
+      "partners": [
+        "Snapcaster Mage",
+        "Emet-Selch of the Third Seat"
+      ],
+      "bad": "Paying with life costs up to 4.",
+      "without": "One fewer instant answer."
+    },
+    {
+      "name": "Drowned Catacomb",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control an Island or a Swamp.\n{T}: Add {U} or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or black, untapped next to an Island or Swamp.",
+      "partners": [
+        "Swamp",
+        "Watery Grave"
+      ],
+      "bad": "Tapped if you have no Island or Swamp.",
+      "without": "One fewer blue and black source."
+    },
+    {
+      "name": "Emet-Selch of the Third Seat",
+      "qty": 1,
+      "cost": "{2}{U}{B}",
+      "mv": 4,
+      "type": "Legendary Creature — Elder Wizard",
+      "text": "Spells you cast from your graveyard cost {2} less to cast.\nWhenever one or more opponents lose life, you may cast target instant or sorcery card from your graveyard. If that spell would be put into your graveyard, exile it instead. Do this only once each turn.",
+      "job": "recast",
+      "also": [
+        "drain"
+      ],
+      "quiz": true,
+      "role": "Graveyard casts cost {2} less, and life loss recasts an instant or sorcery.",
+      "partners": [
+        "Exsanguinate",
+        "Sol Ring",
+        "Toxic Deluge"
+      ],
+      "bad": "He is not an artifact, so Noctis cannot bring him back.",
+      "without": "Recasts cost more, and used spells stay used."
+    },
+    {
+      "name": "Emry, Lurker of the Loch",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Legendary Creature — Merfolk Wizard",
+      "text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\nWhen Emry enters, mill four cards.\n{T}: Choose target artifact card in your graveyard. You may cast that card this turn. (You still pay its costs. Timing rules still apply.)",
+      "job": "recast",
+      "also": [
+        "fill"
+      ],
+      "quiz": true,
+      "role": "Mills four, then casts one artifact a turn from the graveyard.",
+      "partners": [
+        "Ichor Wellspring",
+        "Cryogen Relic",
+        "Pactdoll Terror"
+      ],
+      "bad": "She has to survive a turn before she can tap.",
+      "without": "You lose the recast that costs no life."
+    },
+    {
+      "name": "Entomb",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for a card, put that card into your graveyard, then shuffle.",
+      "job": "fill",
+      "also": [],
+      "quiz": true,
+      "role": "Puts any card in your graveyard at instant speed, legends included.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Pactdoll Terror",
+        "Imotekh the Stormlord"
+      ],
+      "bad": "With no way to use the graveyard it does nothing yet.",
+      "without": "You lose the fastest way to load Noctis."
+    },
+    {
+      "name": "Exosuit Savior",
+      "qty": 1,
+      "cost": "{2}{W}",
+      "mv": 3,
+      "type": "Creature — Human Soldier",
+      "text": "Flying\nWhen this creature enters, return up to one other target permanent you control to its owner's hand.",
+      "job": "protect",
+      "also": [
+        "recast"
+      ],
+      "quiz": true,
+      "role": "Returns your permanent to hand, so a recast artifact starts fresh.",
+      "partners": [
+        "The Mightstone and Weakstone",
+        "Noxious Gearhulk",
+        "Cryogen Relic"
+      ],
+      "bad": "With nothing worth returning it is a 2/2 flier.",
+      "without": "A finality artifact is harder to reuse."
+    },
+    {
+      "name": "Exsanguinate",
+      "qty": 1,
+      "cost": "{X}{B}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Each opponent loses X life. You gain life equal to the life lost this way.",
+      "job": "drain",
+      "also": [],
+      "quiz": true,
+      "role": "Turns all your mana into damage to every opponent, and gains it back.",
+      "partners": [
+        "Emet-Selch of the Third Seat",
+        "Marauding Blight-Priest",
+        "Sol Ring"
+      ],
+      "bad": "Early, a small X wastes the card.",
+      "without": "You lose the biggest finisher from hand."
+    },
+    {
+      "name": "Extinguish the Light",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "Destroy target creature or planeswalker. If its mana value was 3 or less, you gain 3 life.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys any creature or planeswalker, and can gain 3 life.",
+      "partners": [
+        "Marauding Blight-Priest",
+        "Snapcaster Mage"
+      ],
+      "bad": "At four mana it is slow.",
+      "without": "One fewer flexible answer."
+    },
+    {
+      "name": "Fact or Fiction",
+      "qty": 1,
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard.",
+      "job": "fill",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "You take one pile, and the other goes to the graveyard for Noctis.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Emet-Selch of the Third Seat",
+        "Emry, Lurker of the Loch"
+      ],
+      "bad": "At four mana it competes with the engine pieces.",
+      "without": "Less card flow and graveyard fill at instant speed."
+    },
+    {
+      "name": "Fatal Push",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Destroy target creature if it has mana value 2 or less.\nRevolt — Destroy that creature if it has mana value 4 or less instead if a permanent left the battlefield under your control this turn.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Kills small creatures, and bigger ones after a permanent of yours leaves.",
+      "partners": [
+        "Chromatic Star",
+        "Thopter Foundry",
+        "Deadly Dispute"
+      ],
+      "bad": "It misses creatures with mana value 5 or more.",
+      "without": "One fewer one-mana answer."
+    },
+    {
+      "name": "Feed the Swarm",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Destroy target creature or enchantment an opponent controls. You lose life equal to that permanent's mana value.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "The answer to enchantments such as Rest in Peace, or a creature.",
+      "partners": [
+        "Emet-Selch of the Third Seat",
+        "Snapcaster Mage"
+      ],
+      "bad": "You lose life equal to the mana value.",
+      "without": "An enchantment that shuts the graveyard stays."
+    },
+    {
+      "name": "Forbidden Alchemy",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Look at the top four cards of your library. Put one of them into your hand and the rest into your graveyard.\nFlashback {6}{B} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+      "job": "fill",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Takes one card and puts three in the graveyard, then does it again later.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Emet-Selch of the Third Seat",
+        "Emry, Lurker of the Loch"
+      ],
+      "bad": "The flashback costs seven mana.",
+      "without": "Fewer artifacts reach the graveyard."
+    },
+    {
+      "name": "Gandalf the White",
+      "qty": 1,
+      "cost": "{3}{W}{W}",
+      "mv": 5,
+      "type": "Legendary Creature — Avatar Wizard",
+      "text": "Flash\nYou may cast legendary spells and artifact spells as though they had flash.\nIf a legendary permanent or an artifact entering or leaving the battlefield causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
+      "job": "drain",
+      "also": [],
+      "quiz": true,
+      "role": "Doubles Pactdoll and artifact triggers, and gives artifacts flash.",
+      "partners": [
+        "Pactdoll Terror",
+        "The Mightstone and Weakstone",
+        "Noxious Gearhulk"
+      ],
+      "bad": "It needs {W}{W}, and with no triggers to double it is a big body.",
+      "without": "You lose the doubled drain."
+    },
+    {
+      "name": "Geist of Saint Thalia",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Legendary Creature — Spirit Cleric",
+      "text": "Flying\nNoncreature spells you cast cost {1} less to cast.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "Noncreature spells cost {1} less, graveyard casts included.",
+      "partners": [
+        "Arcane Signet",
+        "Emet-Selch of the Third Seat",
+        "Noctis, Prince of Lucis"
+      ],
+      "bad": "It does nothing for creature spells, and it is easy to kill.",
+      "without": "Rocks, instants and sorceries cost more."
+    },
+    {
+      "name": "Glacial Fortress",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Plains or an Island.\n{T}: Add {W} or {U}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "White or blue, untapped next to a Plains or Island.",
+      "partners": [
+        "Plains",
+        "Prairie Stream"
+      ],
+      "bad": "Tapped with no Plains or Island, and it makes no black.",
+      "without": "One fewer white source."
+    },
+    {
+      "name": "Ichor Wellspring",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "When this artifact enters or is put into a graveyard from the battlefield, draw a card.",
+      "job": "twocast",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Draws on entering, and again if it goes to the graveyard.",
+      "partners": [
+        "Thopter Foundry",
+        "Deadly Dispute",
+        "Emry, Lurker of the Loch"
+      ],
+      "bad": "It needs a way to be sacrificed for the second card.",
+      "without": "One fewer artifact that replaces itself."
+    },
+    {
+      "name": "Imotekh the Stormlord",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Legendary Artifact Creature — Necron",
+      "text": "Phaeron — Whenever one or more artifact cards leave your graveyard, create two 2/2 black Necron Warrior artifact creature tokens.\nGrand Strategist — At the beginning of combat on your turn, another target artifact creature you control gets +2/+2 and gains menace until end of turn.",
+      "job": "drain",
+      "also": [
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Makes two artifact bodies when artifact cards leave your graveyard.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Pactdoll Terror",
+        "Thopter Foundry"
+      ],
+      "bad": "With no way to use your graveyard it makes nothing.",
+      "without": "Each recast drains far less."
+    },
+    {
+      "name": "Impulse",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Look at the top four cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order.",
+      "job": "fill",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Picks the best of four cards at instant speed.",
+      "partners": [
+        "Pactdoll Terror",
+        "Noctis, Prince of Lucis",
+        "Emet-Selch of the Third Seat"
+      ],
+      "bad": "It puts nothing in the graveyard except itself.",
+      "without": "Less digging for the drain piece."
+    },
+    {
+      "name": "Jidoor, Aristocratic Capital // Overture",
+      "qty": 1,
+      "cost": "{4}{U}{U}",
+      "mv": 0,
+      "type": "Land — Town // Sorcery — Adventure",
+      "text": "This land enters tapped.\n{T}: Add {U}.\n//\nTarget opponent mills half their library, rounded down. (Then exile this card. You may play the land later from exile.)",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A blue land early, and a late sorcery that mills half a library.",
+      "partners": [
+        "Archmage of Runes",
+        "Sol Ring"
+      ],
+      "bad": "It always enters tapped.",
+      "without": "You lose a land that is also a spell late."
+    },
+    {
+      "name": "Karn, the Great Creator",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Legendary Planeswalker — Karn",
+      "text": "Activated abilities of artifacts your opponents control can't be activated.\n+1: Until your next turn, up to one target noncreature artifact becomes an artifact creature with power and toughness each equal to its mana value.\n−2: You may reveal an artifact card you own from outside the game or choose a face-up artifact card you own in exile. Put that card into your hand.",
+      "job": "recast",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Returns an exiled artifact to your hand and stops enemy artifacts being activated.",
+      "partners": [
+        "Noxious Gearhulk",
+        "The Mightstone and Weakstone",
+        "Noctis, Prince of Lucis"
+      ],
+      "bad": "With nothing in exile and no enemy artifacts it does little.",
+      "without": "A recast artifact is gone for good."
+    },
+    {
+      "name": "Kitesail Freebooter",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Creature — Human Pirate",
+      "text": "Flying\nWhen this creature enters, target opponent reveals their hand. You choose a noncreature, nonland card from it. Exile that card until this creature leaves the battlefield.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Looks at a hand and takes the counter or sweeper before your big turn.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Yawgmoth's Will",
+        "Pactdoll Terror"
+      ],
+      "bad": "Its card comes back if it leaves the battlefield.",
+      "without": "You go into big turns blind."
+    },
+    {
+      "name": "Kitsa, Otterball Elite",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Legendary Creature — Otter Wizard",
+      "text": "Vigilance\nProwess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\n{T}: Draw a card, then discard a card.\n{2}, {T}: Copy target instant or sorcery spell you control. You may choose new targets for the copy. Activate only if Kitsa's power is 3 or greater.",
+      "job": "fill",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Loots every turn, putting artifacts in the graveyard.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Exsanguinate",
+        "Night's Whisper"
+      ],
+      "bad": "She needs a turn before she can tap, and copying needs 3 power.",
+      "without": "You lose a repeatable way to filter and bin."
+    },
+    {
+      "name": "Lunar Insight",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Draw a card for each different mana value among nonland permanents you control.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Draws one card for each different mana value among your nonland permanents.",
+      "partners": [
+        "Sheoldred, the Apocalypse",
+        "Pactdoll Terror",
+        "Emet-Selch of the Third Seat"
+      ],
+      "bad": "On a board with only a few mana values.",
+      "without": "You lose a refill after deploying the board."
+    },
+    {
+      "name": "Mana Confluence",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}, Pay 1 life: Add one mana of any color.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped mana of any colour.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Gandalf the White"
+      ],
+      "bad": "Each tap costs 1 life from your recast budget.",
+      "without": "One fewer untapped source of every colour."
+    },
+    {
+      "name": "Marauding Blight-Priest",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Creature — Vampire Cleric",
+      "text": "Whenever you gain life, each opponent loses 1 life.",
+      "job": "drain",
+      "also": [],
+      "quiz": true,
+      "role": "Every time you gain life, each opponent loses 1.",
+      "partners": [
+        "Pactdoll Terror",
+        "Sheoldred, the Apocalypse",
+        "Thopter Foundry"
+      ],
+      "bad": "With no source of life gain it is only a 3/2.",
+      "without": "The drain is about half as strong."
+    },
+    {
+      "name": "Mindbreak Trap",
+      "qty": 1,
+      "cost": "{2}{U}{U}",
+      "mv": 4,
+      "type": "Instant — Trap",
+      "text": "If an opponent cast three or more spells this turn, you may pay {0} rather than pay this spell's mana cost.\nExile any number of target spells.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Exiles spells, for free after an opponent casts three in a turn.",
+      "partners": [
+        "Yawgmoth's Will",
+        "Noctis, Prince of Lucis"
+      ],
+      "bad": "At four mana when nobody is chaining spells.",
+      "without": "You lose a free answer to a big spell turn."
+    },
+    {
+      "name": "Morphic Pool",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {U} or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or black, untapped at a four-player table.",
+      "partners": [
+        "Emet-Selch of the Third Seat",
+        "Alpharael, Dreaming Acolyte"
+      ],
+      "bad": "It makes no white.",
+      "without": "One fewer untapped blue and black source."
+    },
+    {
+      "name": "Mycosynth Golem",
+      "qty": 1,
+      "cost": "{11}",
+      "mv": 11,
+      "type": "Artifact Creature — Golem",
+      "text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\nArtifact creature spells you cast have affinity for artifacts. (They cost {1} less to cast for each artifact you control.)",
+      "job": "twocast",
+      "also": [],
+      "quiz": true,
+      "role": "Gets cheaper with each artifact, and makes your artifact creatures cheaper.",
+      "partners": [
+        "Sai, Master Thopterist",
+        "Imotekh the Stormlord",
+        "Solemn Simulacrum"
+      ],
+      "bad": "With few artifacts out it is stuck in hand.",
+      "without": "Big artifact turns cost more mana."
+    },
+    {
+      "name": "Mystic Sanctuary",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Island",
+      "text": "({T}: Add {U}.)\nThis land enters tapped unless you control three or more other Islands.\nWhen this land enters untapped, you may put target instant or sorcery card from your graveyard on top of your library.",
+      "job": "land",
+      "also": [
+        "recast"
+      ],
+      "quiz": true,
+      "role": "Can put a used instant or sorcery back on top of your library.",
+      "partners": [
+        "Yawgmoth's Will",
+        "Toxic Deluge"
+      ],
+      "bad": "It enters tapped and returns nothing without three other Islands.",
+      "without": "You lose a way to reuse a spell that costs no card."
+    },
+    {
+      "name": "Night's Whisper",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "You draw two cards and lose 2 life.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Two cards for two mana and 2 life.",
+      "partners": [
+        "Sheoldred, the Apocalypse",
+        "Emet-Selch of the Third Seat",
+        "Archmage of Runes"
+      ],
+      "bad": "When your life is low.",
+      "without": "Less cheap card draw."
+    },
+    {
+      "name": "Noxious Gearhulk",
+      "qty": 1,
+      "cost": "{4}{B}{B}",
+      "mv": 6,
+      "type": "Artifact Creature — Construct",
+      "text": "Menace\nWhen this creature enters, you may destroy another target creature. If a creature is destroyed this way, you gain life equal to its toughness.",
+      "job": "twocast",
+      "also": [
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Destroys a creature and gains life, once per cast.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Marauding Blight-Priest",
+        "Gandalf the White"
+      ],
+      "bad": "At six mana with no good target it is slow.",
+      "without": "You lose removal that comes back."
+    },
+    {
+      "name": "Pactdoll Terror",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Artifact Creature — Toy",
+      "text": "Whenever this creature or another artifact you control enters, each opponent loses 1 life and you gain 1 life.",
+      "job": "drain",
+      "also": [
+        "twocast"
+      ],
+      "quiz": true,
+      "role": "Every artifact entering drains each opponent 1 and gains you 1.",
+      "partners": [
+        "Marauding Blight-Priest",
+        "Imotekh the Stormlord",
+        "Thopter Foundry"
+      ],
+      "bad": "With no artifacts left to follow it, it drains once.",
+      "without": "The main drain is gone."
+    },
+    {
+      "name": "Path of Ancestry",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add one mana of any color in your commander's color identity. When that mana is spent to cast a creature spell that shares a creature type with your commander, scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Any of your three colours.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Command Tower"
+      ],
+      "bad": "It always enters tapped.",
+      "without": "One fewer land that fixes all three colours."
+    },
+    {
+      "name": "Phyrexian Metamorph",
+      "qty": 1,
+      "cost": "{3}{U/P}",
+      "mv": 4,
+      "type": "Artifact Creature — Phyrexian Shapeshifter",
+      "text": "({U/P} can be paid with either {U} or 2 life.)\nYou may have this creature enter as a copy of any artifact or creature on the battlefield, except it's an artifact in addition to its other types.",
+      "job": "twocast",
+      "also": [
+        "drain"
+      ],
+      "quiz": true,
+      "role": "An artifact copy of your best drain piece or their best threat.",
+      "partners": [
+        "Pactdoll Terror",
+        "Marauding Blight-Priest",
+        "Noxious Gearhulk"
+      ],
+      "bad": "On a weak board there is nothing worth copying.",
+      "without": "One fewer second Pactdoll Terror."
+    },
+    {
+      "name": "Port Town",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "As this land enters, you may reveal a Plains or Island card from your hand. If you don't, this land enters tapped.\n{T}: Add {W} or {U}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "White or blue, untapped if you show a Plains or Island.",
+      "partners": [
+        "Plains",
+        "Prairie Stream"
+      ],
+      "bad": "Tapped when your hand has neither, and it makes no black.",
+      "without": "One fewer white source."
+    },
+    {
+      "name": "Prairie Stream",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Plains Island",
+      "text": "({T}: Add {W} or {U}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "White or blue, and it counts as a Plains and an Island.",
+      "partners": [
+        "Port Town",
+        "Glacial Fortress"
+      ],
+      "bad": "Tapped unless you have two basic lands.",
+      "without": "One fewer white source."
+    },
+    {
+      "name": "Rewrite Regrets",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Return target creature or planeswalker card with mana value 6 or less from your graveyard to the battlefield.\nEmpower Jace 2. (Put two loyalty counters on a Jace token you control. If you don't control one, first create a blue Jace planeswalker token with \"[−1]: Surveil 1\" and \"[−3]: Draw a card.\")",
+      "job": "recast",
+      "also": [],
+      "quiz": true,
+      "role": "Returns a creature from your graveyard straight to the battlefield.",
+      "partners": [
+        "Pactdoll Terror",
+        "Emet-Selch of the Third Seat",
+        "Imotekh the Stormlord"
+      ],
+      "bad": "It cannot take a creature with mana value above 6.",
+      "without": "Emet-Selch is much harder to get back."
+    },
+    {
+      "name": "Sai, Master Thopterist",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Legendary Creature — Human Artificer",
+      "text": "Whenever you cast an artifact spell, create a 1/1 colorless Thopter artifact creature token with flying.\n{1}{U}, Sacrifice two artifacts: Draw a card.",
+      "job": "outlet",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Makes a Thopter for each artifact spell you cast.",
+      "partners": [
+        "Chromatic Star",
+        "Sol Ring",
+        "Pactdoll Terror"
+      ],
+      "bad": "Cast after your cheap artifacts, he has little left to trigger on.",
+      "without": "Fewer artifacts entering and fewer bodies."
+    },
+    {
+      "name": "Sheoldred, the Apocalypse",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Legendary Creature — Phyrexian Praetor",
+      "text": "Deathtouch\nWhenever you draw a card, you gain 2 life.\nWhenever an opponent draws a card, they lose 2 life.",
+      "job": "drain",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Your draws gain life and their draws cost them life.",
+      "partners": [
+        "Marauding Blight-Priest",
+        "Night's Whisper",
+        "The Theorist, Jace Beleren"
+      ],
+      "bad": "It draws removal, and does nothing extra with artifacts.",
+      "without": "You lose the drain that works with no artifacts."
+    },
+    {
+      "name": "Skullclamp",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+      "job": "outlet",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Turns a Thopter into two cards.",
+      "partners": [
+        "Thopter Foundry",
+        "Sai, Master Thopterist",
+        "The Theorist, Jace Beleren"
+      ],
+      "bad": "A recast creature is exiled, so it draws nothing.",
+      "without": "Your tokens stop turning into cards."
+    },
+    {
+      "name": "Smothering Tithe",
+      "qty": 1,
+      "cost": "{3}{W}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "Whenever an opponent draws a card, that player may pay {2}. If the player doesn't, you create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "rock",
+      "also": [
+        "draw",
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Makes Treasures when opponents draw, each one an artifact entering.",
+      "partners": [
+        "Pactdoll Terror",
+        "Sheoldred, the Apocalypse",
+        "Bolas's Citadel"
+      ],
+      "bad": "Late, against opponents with spare mana to pay.",
+      "without": "Fewer artifacts and less mana."
+    },
+    {
+      "name": "Snapcaster Mage",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Creature — Human Wizard",
+      "text": "Flash\nWhen this creature enters, target instant or sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost. (You may cast that card from your graveyard for its flashback cost. Then exile it.)",
+      "job": "recast",
+      "also": [
+        "protect",
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Casts one instant or sorcery from your graveyard again.",
+      "partners": [
+        "Counterspell",
+        "Swords to Plowshares",
+        "Toxic Deluge"
+      ],
+      "bad": "With no good instant or sorcery in the graveyard it is a 2/1.",
+      "without": "One fewer second use of a counter or removal spell."
+    },
+    {
+      "name": "Sol Ring",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "Two extra mana for one, and the cheapest recast worth the mana.",
+      "partners": [
+        "Thopter Foundry",
+        "Noctis, Prince of Lucis",
+        "Mycosynth Golem"
+      ],
+      "bad": "Its mana is colourless, so it cannot cast Noctis alone.",
+      "without": "The fastest starts and biggest turns slow down."
+    },
+    {
+      "name": "Solemn Simulacrum",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact Creature — Golem",
+      "text": "When this creature enters, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.\nWhen this creature dies, you may draw a card.",
+      "job": "twocast",
+      "also": [
+        "rock"
+      ],
+      "quiz": true,
+      "role": "Fetches a basic land on each cast, and draws if it dies.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Skullclamp",
+        "Mycosynth Golem"
+      ],
+      "bad": "A recast one is exiled instead of dying, so no card.",
+      "without": "Less ramp that can be used twice."
+    },
+    {
+      "name": "Spire of Industry",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}, Pay 1 life: Add one mana of any color. Activate only if you control an artifact.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Any colour once you control an artifact.",
+      "partners": [
+        "Sol Ring",
+        "Chromatic Star"
+      ],
+      "bad": "Colourless with no artifact, and coloured mana costs 1 life.",
+      "without": "One fewer flexible source."
+    },
+    {
+      "name": "Sunken Hollow",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Island Swamp",
+      "text": "({T}: Add {U} or {B}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or black, with both land types.",
+      "partners": [
+        "Drowned Catacomb",
+        "Mystic Sanctuary"
+      ],
+      "bad": "Tapped unless you have two basic lands.",
+      "without": "One fewer blue and black source."
+    },
+    {
+      "name": "Swords to Plowshares",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Exile target creature. Its controller gains life equal to its power.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Exiles any creature for one white mana.",
+      "partners": [
+        "Snapcaster Mage",
+        "Emet-Selch of the Third Seat"
+      ],
+      "bad": "Its controller gains life.",
+      "without": "The cheapest exile answer is gone."
+    },
+    {
+      "name": "Talisman of Dominance",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add {C}.\n{T}: Add {U} or {B}. This artifact deals 1 damage to you.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock for blue or black.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Pactdoll Terror",
+        "Thopter Foundry"
+      ],
+      "bad": "Coloured mana costs 1 life.",
+      "without": "One fewer cheap artifact and colour fixer."
+    },
+    {
+      "name": "Talisman of Progress",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add {C}.\n{T}: Add {W} or {U}. This artifact deals 1 damage to you.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock for white or blue.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Gandalf the White",
+        "Pactdoll Terror"
+      ],
+      "bad": "Coloured mana costs 1 life, and it makes no black.",
+      "without": "One fewer white source for Noctis."
+    },
+    {
+      "name": "The Mightstone and Weakstone",
+      "qty": 1,
+      "cost": "{5}",
+      "mv": 5,
+      "type": "Legendary Artifact — Powerstone",
+      "text": "When The Mightstone and Weakstone enters, choose one —\n• Draw two cards.\n• Target creature gets -5/-5 until end of turn.\n{T}: Add {C}{C}. This mana can't be spent to cast nonartifact spells.\n(Melds with Urza, Lord Protector.)",
+      "job": "twocast",
+      "also": [
+        "draw",
+        "removal",
+        "rock"
+      ],
+      "quiz": true,
+      "role": "Draws two or gives -5/-5 on each cast, then pays for artifacts.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Gandalf the White",
+        "Exosuit Savior"
+      ],
+      "bad": "Its mana cannot cast nonartifact spells.",
+      "without": "You lose a flexible card worth casting twice."
+    },
+    {
+      "name": "The Theorist, Jace Beleren",
+      "qty": 1,
+      "cost": "{2}{U}{U}",
+      "mv": 4,
+      "type": "Legendary Planeswalker — Jace",
+      "text": "At the beginning of each opponent's draw step, you draw a card.\n+1: Create a 1/1 blue Illusion creature token.\n−2: For each opponent, return up to one target artifact or creature that player controls to its owner's hand.\n−6: Draw three cards. Then put X +1/+1 counters on each creature you control, where X is the number of cards in your hand.",
+      "job": "draw",
+      "also": [
+        "protect",
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Draws on each opponent's turn, and can bounce one thing from each opponent.",
+      "partners": [
+        "Sheoldred, the Apocalypse",
+        "Skullclamp",
+        "Bolas's Citadel"
+      ],
+      "bad": "Into a wide attacking board it dies fast.",
+      "without": "You lose a steady draw engine."
+    },
+    {
+      "name": "Thopter Foundry",
+      "qty": 1,
+      "cost": "{W/B}{U}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{1}, Sacrifice a nontoken artifact: Create a 1/1 blue Thopter artifact creature token with flying. You gain 1 life.",
+      "job": "outlet",
+      "also": [
+        "drain"
+      ],
+      "quiz": true,
+      "role": "Turns a spent artifact into a flying Thopter and 1 life for {1}.",
+      "partners": [
+        "Pactdoll Terror",
+        "Marauding Blight-Priest",
+        "Ichor Wellspring"
+      ],
+      "bad": "It cannot sacrifice tokens.",
+      "without": "The best way to drain at instant speed is gone."
+    },
+    {
+      "name": "Toxic Deluge",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "As an additional cost to cast this spell, pay X life.\nAll creatures get -X/-X until end of turn.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "A sweeper whose size you choose, so your bigger creatures can live.",
+      "partners": [
+        "Emet-Selch of the Third Seat",
+        "Noctis, Prince of Lucis",
+        "Pactdoll Terror"
+      ],
+      "bad": "X is paid in life.",
+      "without": "You lose the sweeper that can spare Noctis."
+    },
+    {
+      "name": "Treno, Dark City",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Town",
+      "text": "This land enters tapped.\n{T}: Add {U} or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or black.",
+      "partners": [
+        "Morphic Pool",
+        "Underground River"
+      ],
+      "bad": "It always enters tapped.",
+      "without": "One fewer blue and black source."
+    },
+    {
+      "name": "Underground River",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {U} or {B}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped blue or black, or colourless with no damage.",
+      "partners": [
+        "Emet-Selch of the Third Seat",
+        "Alpharael, Dreaming Acolyte"
+      ],
+      "bad": "Coloured mana costs 1 life.",
+      "without": "One fewer untapped blue and black source."
+    },
+    {
+      "name": "Unearth",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Return target creature card with mana value 3 or less from your graveyard to the battlefield.\nCycling {2} ({2}, Discard this card: Draw a card.)",
+      "job": "recast",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "One black mana returns a small creature, or cycle it for a card.",
+      "partners": [
+        "Marauding Blight-Priest",
+        "Baleful Strix",
+        "Sai, Master Thopterist"
+      ],
+      "bad": "With no small creature in the graveyard, you can only cycle it.",
+      "without": "Dead small creatures are harder to get back."
+    },
+    {
+      "name": "Unmarked Grave",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Search your library for a nonlegendary card, put that card into your graveyard, then shuffle.",
+      "job": "fill",
+      "also": [],
+      "quiz": true,
+      "role": "Puts a nonlegendary card in your graveyard.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Pactdoll Terror",
+        "Noxious Gearhulk"
+      ],
+      "bad": "It cannot find Imotekh, Bolas's Citadel or other legends.",
+      "without": "One fewer way to load the graveyard."
+    },
+    {
+      "name": "Watery Grave",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Island Swamp",
+      "text": "({T}: Add {U} or {B}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or black, untapped if you pay 2 life, with both land types.",
+      "partners": [
+        "Drowned Catacomb",
+        "Mystic Sanctuary"
+      ],
+      "bad": "The 2 life comes out of the recast budget.",
+      "without": "One fewer blue and black source."
+    },
+    {
+      "name": "Yawgmoth's Will",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Until end of turn, you may play lands and cast spells from your graveyard.\nIf a card would be put into your graveyard from anywhere this turn, exile that card instead.",
+      "job": "recast",
+      "also": [],
+      "quiz": true,
+      "role": "For one turn, cast any card from your graveyard with no life cost.",
+      "partners": [
+        "Thopter Foundry",
+        "Pactdoll Terror",
+        "Imotekh the Stormlord"
+      ],
+      "bad": "With an empty graveyard it does nothing.",
+      "without": "You lose the big one-turn finish."
+    },
+    {
+      "name": "Island",
+      "qty": 3,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Island",
+      "text": "({T}: Add {U}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "Untapped blue, and an Island for the lands that check for one.",
+      "partners": [
+        "Mystic Sanctuary",
+        "Glacial Fortress"
+      ],
+      "bad": "It makes no black or white.",
+      "without": "Double blue for counters gets harder."
+    },
+    {
+      "name": "Plains",
+      "qty": 7,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Plains",
+      "text": "({T}: Add {W}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "The main source of white for Noctis and Gandalf.",
+      "partners": [
+        "Port Town",
+        "Glacial Fortress"
+      ],
+      "bad": "It makes no black or blue.",
+      "without": "Noctis and Gandalf are stuck more often."
+    },
+    {
+      "name": "Swamp",
+      "qty": 8,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Swamp",
+      "text": "({T}: Add {B}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "Untapped black, the colour the deck needs most.",
+      "partners": [
+        "Drowned Catacomb",
+        "Sunken Hollow"
+      ],
+      "bad": "It makes no blue or white for Noctis.",
+      "without": "Double black gets harder."
+    }
+  ],
+  "checklist": {
+    "blue": [
+      "Swamp",
+      "Arcane Sanctum",
+      "Command Tower",
+      "Drowned Catacomb",
+      "Mana Confluence",
+      "Morphic Pool",
+      "Path of Ancestry",
+      "Sunken Hollow",
+      "Treno, Dark City",
+      "Underground River",
+      "Watery Grave",
+      "Arcane Signet",
+      "Coalition Relic",
+      "Dimir Signet",
+      "Talisman of Dominance"
+    ],
+    "blue_label": "Black source",
+    "rock": [
+      "Sol Ring",
+      "Arcane Signet",
+      "Dimir Signet",
+      "Talisman of Dominance",
+      "Talisman of Progress",
+      "Coalition Relic"
+    ],
+    "tutor": [
+      "Entomb",
+      "Unmarked Grave",
+      "Diabolic Tutor",
+      "Impulse"
+    ],
+    "engine": [
+      "Pactdoll Terror",
+      "Marauding Blight-Priest",
+      "Sheoldred, the Apocalypse",
+      "Imotekh the Stormlord",
+      "Sai, Master Thopterist",
+      "Thopter Foundry",
+      "Emry, Lurker of the Loch",
+      "Alpharael, Dreaming Acolyte",
+      "Kitsa, Otterball Elite",
+      "Archmage of Runes",
+      "The Theorist, Jace Beleren",
+      "Smothering Tithe"
+    ],
+    "combo": [],
+    "pairs": [],
+    "lands": {
+      "min": 2,
+      "rocks_for_one": 2,
+      "max": 5
+    },
+    "not_for_one": [
+      "Coalition Relic"
+    ],
+    "note": "Keep two to five lands with a black source. One land works only with two rocks, one of them Sol Ring. Noctis also needs white and blue."
+  },
+  "hands": [
+    {
+      "id": "h01",
+      "cards": [
+        "Arcane Sanctum",
+        "Swamp",
+        "Island",
+        "Sol Ring",
+        "Chromatic Star",
+        "Baleful Strix",
+        "Pactdoll Terror"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Arcane Sanctum, tapped. Turn 2: Swamp, Sol Ring and Chromatic Star. Turn 3: Island and Pactdoll Terror. Turn 4: Baleful Strix, which drains 1.",
+      "why": "All three colours, Sol Ring and a drain piece on turn 3. Every later artifact drains.",
+      "open": false
+    },
+    {
+      "id": "h02",
+      "cards": [
+        "Port Town",
+        "Swamp",
+        "Plains",
+        "Dimir Signet",
+        "Sai, Master Thopterist",
+        "Thopter Foundry",
+        "Chromatic Star"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Port Town, showing Plains. Turn 2: Swamp and Dimir Signet. Turn 3: Plains, Sai, then Chromatic Star for a Thopter. Turn 4: Thopter Foundry, then sacrifice the Star for a Thopter and a card.",
+      "why": "All three colours, a ramp artifact and Sai with cheap artifacts behind. The Star stays castable from the graveyard later.",
+      "open": false
+    },
+    {
+      "id": "h03",
+      "cards": [
+        "Swamp",
+        "Island",
+        "Command Tower",
+        "Counterspell",
+        "Arcane Denial",
+        "Mindbreak Trap",
+        "Damnation"
+      ],
+      "call": "ship",
+      "plan": "You could only hold up counters and hope to draw a threat.",
+      "why": "The lands are fine, but the hand has no artifact, drain piece or card draw. The counters protect a plan you do not have.",
+      "open": false
+    },
+    {
+      "id": "h04",
+      "cards": [
+        "Command Tower",
+        "Swamp",
+        "Island",
+        "Emry, Lurker of the Loch",
+        "Cryogen Relic",
+        "Impulse",
+        "Entomb"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Island. Turn 2: Swamp and Cryogen Relic. Turn 3: Command Tower and Emry for two mana, holding Entomb. Later, Entomb an artifact and let Emry cast it.",
+      "why": "Three colours, cheap card flow and a way to load the graveyard and use it.",
+      "open": false
+    },
+    {
+      "id": "h05",
+      "cards": [
+        "Watery Grave",
+        "Entomb",
+        "Chromatic Star",
+        "Impulse",
+        "Baleful Strix",
+        "Thopter Foundry",
+        "Counterspell"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: Entomb or Chromatic Star. Nothing bigger until you draw a land.",
+      "why": "Every card is cheap and good, but one land casts only one-mana spells. Do not keep one land without fast mana.",
+      "open": false
+    },
+    {
+      "id": "h06",
+      "cards": [
+        "Plains",
+        "Plains",
+        "Glacial Fortress",
+        "Talisman of Progress",
+        "Sai, Master Thopterist",
+        "Emry, Lurker of the Loch",
+        "Thopter Foundry"
+      ],
+      "call": "ship",
+      "plan": "You could cast Sai, Emry and the Foundry, but nothing black.",
+      "why": "It looks busy, but there is no black source. Noctis and the drain pieces all need black.",
+      "open": false
+    },
+    {
+      "id": "h07",
+      "cards": [
+        "Underground River",
+        "Sol Ring",
+        "Arcane Signet",
+        "Chromatic Star",
+        "Pactdoll Terror",
+        "Imotekh the Stormlord",
+        "Noxious Gearhulk"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Underground River and Sol Ring. Turn 2: Arcane Signet and Chromatic Star. Turn 3: Pactdoll Terror. Turn 4: Imotekh. You need no second land for this.",
+      "why": "One land, but Sol Ring and Arcane Signet make it work, with two drain-engine pieces ready.",
+      "open": false
+    },
+    {
+      "id": "h08",
+      "cards": [
+        "Swamp",
+        "Plains",
+        "Island",
+        "Talisman of Progress",
+        "Marauding Blight-Priest",
+        "Night's Whisper",
+        "Swords to Plowshares"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Plains, holding Swords. Turn 2: Swamp and Talisman of Progress. Turn 3: Island and Blight-Priest. Turn 4: Noctis.",
+      "why": "All three colours, a rock, removal, card draw and a drain piece, so Noctis has the drain piece it waits for.",
+      "open": false
+    },
+    {
+      "id": "h09",
+      "cards": [
+        "Morphic Pool",
+        "Command Tower",
+        "Swamp",
+        "Dimir Signet",
+        "Alpharael, Dreaming Acolyte",
+        "Noxious Gearhulk",
+        "Pactdoll Terror"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Morphic Pool. Turn 2: Swamp and Dimir Signet. Turn 3: Command Tower and Pactdoll Terror. Turn 4: Noctis. Later, Alpharael can discard Noxious Gearhulk for Noctis to cast.",
+      "why": "Good colours, a rock, a drain piece and a way to put Gearhulk in the graveyard.",
+      "open": false
+    },
+    {
+      "id": "h10",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Plains",
+        "Island",
+        "Arcane Sanctum",
+        "Command Tower",
+        "Noxious Gearhulk"
+      ],
+      "call": "ship",
+      "plan": "You would play lands and wait until turn 6 for Noxious Gearhulk.",
+      "why": "Six lands and one spell. Noctis in the command zone does not make up for an empty hand.",
+      "open": false
+    },
+    {
+      "id": "h11",
+      "cards": [
+        "Arcane Sanctum",
+        "Treno, Dark City",
+        "Swamp",
+        "Bolas's Citadel",
+        "Mycosynth Golem",
+        "Gandalf the White",
+        "Extinguish the Light"
+      ],
+      "call": "ship",
+      "plan": "Nothing to cast before turn 4.",
+      "why": "It has lands and powerful cards, but only expensive ones, and two of the lands enter tapped.",
+      "open": false
+    },
+    {
+      "id": "h12",
+      "cards": [
+        "Command Tower",
+        "Swamp",
+        "Island",
+        "Kitesail Freebooter",
+        "Kitsa, Otterball Elite",
+        "Marauding Blight-Priest",
+        "Fatal Push"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Swamp, holding Fatal Push. Turn 2: Island and Kitsa. Turn 3: Command Tower and Blight-Priest. Turn 4: Kitesail Freebooter, or loot with Kitsa.",
+      "why": "Three colours and a play each turn, including a drain piece. No rock, but the curve is low.",
+      "open": false
+    },
+    {
+      "id": "h13",
+      "cards": [
+        "Arcane Sanctum",
+        "Swamp",
+        "Solemn Simulacrum",
+        "Fact or Fiction",
+        "Barrin, Master Wizard",
+        "Clone",
+        "Emet-Selch of the Third Seat"
+      ],
+      "call": "ship",
+      "plan": "Nothing to cast until you draw a third land.",
+      "why": "Two lands and nothing cheaper than three mana. The cards are strong, and you may cast them too late.",
+      "open": false
+    },
+    {
+      "id": "h14",
+      "cards": [
+        "Watery Grave",
+        "Swamp",
+        "Baleful Strix",
+        "Night's Whisper",
+        "Kitsa, Otterball Elite",
+        "Chromatic Star",
+        "Thopter Foundry"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Watery Grave, tapped. Turn 2: Swamp and Baleful Strix. Turn 3: Night's Whisper. Turn 4: Kitsa or the Foundry.",
+      "why": "Only two lands, but the spells cost one or two mana, and Strix and Night's Whisper draw into more.",
+      "open": false
+    },
+    {
+      "id": "h15",
+      "cards": [
+        "Swamp",
+        "Island",
+        "Archmage of Runes",
+        "Diabolic Tutor",
+        "Bolas's Citadel",
+        "Damnation",
+        "Exosuit Savior"
+      ],
+      "call": "ship",
+      "plan": "Your first play is on turn 3 at the earliest, and only if you draw a third land.",
+      "why": "Two lands and every spell costs three or more, with no rock and no cheap draw to find land.",
+      "open": false
+    }
+  ],
+  "third": {
+    "title": "Best sequence this turn",
+    "intro": "Work out what each cast, sacrifice and recast does, count the drain for each opponent, then pick the order.",
+    "items": [
+      {
+        "id": "s01",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Marauding Blight-Priest",
+          "Thopter Foundry",
+          "Sol Ring"
+        ],
+        "hand": [],
+        "mana": "No untapped lands. Sol Ring is untapped.",
+        "tutor": "",
+        "question": "Which sequence kills all three?",
+        "options": [
+          "Tap Sol Ring, Foundry the Ring, recast it and stop",
+          "Tap Sol Ring, Foundry the Ring, recast it, tap it, Foundry it again",
+          "Foundry Sol Ring untapped, then recast it from the graveyard",
+          "Tap Sol Ring, Foundry the Ring, hold the other {C}"
+        ],
+        "best": "Tap Sol Ring, Foundry the Ring, recast it, tap it, Foundry it again",
+        "ok": [],
+        "why": "Tapped mana stays after the Ring leaves. Sacrifice: 3 drain (the Thopter entering and two life gains). Recast: 2 drain, for {1} and 3 life. The new Ring is untapped: tap and sacrifice it for 3 more. Total 8, which kills all three. The finality counter exiles the Ring, which no longer matters. The spare {C} could even sacrifice the Foundry itself for 3 more.",
+        "wrong": {
+          "Tap Sol Ring, Foundry the Ring, recast it and stop": "That is 5 from each opponent, so all three live. One more sacrifice is 3 more and kills.",
+          "Tap Sol Ring, Foundry the Ring, hold the other {C}": "Only 3 drain. The spare mana empties at the end of the phase, and it could have paid for the recast.",
+          "Foundry Sol Ring untapped, then recast it from the graveyard": "Nothing else can pay the Foundry's {1}. Tap Sol Ring for mana first."
+        },
+        "open": false,
+        "situation": "Opponents are at 8, 8 and 7 life. You are at 20. It is your main phase."
+      },
+      {
+        "id": "s02",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Marauding Blight-Priest"
+        ],
+        "hand": [
+          "Imotekh the Stormlord"
+        ],
+        "mana": "From lands: {B}{B} and three more.",
+        "tutor": "",
+        "question": "What order?",
+        "options": [
+          "Cast Imotekh, then recast Chromatic Star",
+          "Recast Chromatic Star, then cast Imotekh",
+          "Cast Imotekh and keep the Star in the graveyard",
+          "Recast Chromatic Star and hold Imotekh"
+        ],
+        "best": "Cast Imotekh, then recast Chromatic Star",
+        "ok": [],
+        "why": "Imotekh entering drains 2. Then the Star leaves the graveyard: two Necron Warriors (4) and the Star itself (2). Total 8. The Star now has a finality counter, so sacrificing it later draws nothing.",
+        "wrong": {
+          "Recast Chromatic Star, then cast Imotekh": "Imotekh is not there when the Star leaves the graveyard, so you get no Necron Warriors. 4 drain, not 8.",
+          "Cast Imotekh and keep the Star in the graveyard": "Only 2 drain, and you have the mana and life for the recast now.",
+          "Recast Chromatic Star and hold Imotekh": "Only 2 drain. You can cast Imotekh this turn, and he turns this recast into 6."
+        },
+        "open": false,
+        "situation": "Chromatic Star is in your graveyard. You are at 30."
+      },
+      {
+        "id": "s03",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Marauding Blight-Priest"
+        ],
+        "hand": [],
+        "mana": "From lands: {B}{B} and four more.",
+        "tutor": "",
+        "question": "Which order for the recasts?",
+        "options": [
+          "Recast Ichor Wellspring, then Imotekh",
+          "Recast only Imotekh, counting on his own Necron Warriors",
+          "Recast only Ichor Wellspring and save 3 life",
+          "Recast Imotekh, then Ichor Wellspring"
+        ],
+        "best": "Recast Imotekh, then Ichor Wellspring",
+        "ok": [],
+        "why": "Imotekh first: his own recast drains 2. Wellspring then leaves the graveyard: two Necron Warriors (4), the Wellspring (2) and a card. Total 8. A finality Wellspring never draws a second card.",
+        "wrong": {
+          "Recast Ichor Wellspring, then Imotekh": "No Necron Warriors: Imotekh was not on the battlefield when either card left. 4 drain.",
+          "Recast only Imotekh, counting on his own Necron Warriors": "He makes none for himself. He was not on the battlefield when his card left the graveyard.",
+          "Recast only Ichor Wellspring and save 3 life": "Only 2 drain. At 30 life you can afford both recasts."
+        },
+        "open": false,
+        "situation": "Imotekh the Stormlord and Ichor Wellspring are in your graveyard. You are at 30."
+      },
+      {
+        "id": "s04",
+        "board": [
+          "Marauding Blight-Priest"
+        ],
+        "hand": [
+          "Pactdoll Terror",
+          "Arcane Signet",
+          "Chromatic Star"
+        ],
+        "mana": "From lands: {B} and five more.",
+        "tutor": "",
+        "question": "What order for the three artifacts?",
+        "options": [
+          "Arcane Signet, tap it, Pactdoll Terror, Chromatic Star",
+          "Chromatic Star, Arcane Signet, tap it, Pactdoll Terror",
+          "Pactdoll Terror, Arcane Signet, tap it, Chromatic Star",
+          "Pactdoll Terror only, saving both artifacts for later"
+        ],
+        "best": "Pactdoll Terror, Arcane Signet, tap it, Chromatic Star",
+        "ok": [],
+        "why": "Engine piece first. Pactdoll drains 2 as it enters (with Blight-Priest), the Signet 2 and the Star 2: 6 in total. The Signet is not a creature, so it can tap at once to help pay for the Star.",
+        "wrong": {
+          "Arcane Signet, tap it, Pactdoll Terror, Chromatic Star": "The Signet enters before Pactdoll, so it drains nothing. 4 instead of 6.",
+          "Chromatic Star, Arcane Signet, tap it, Pactdoll Terror": "Both cheap artifacts miss the drain. Only Pactdoll's own 2.",
+          "Pactdoll Terror only, saving both artifacts for later": "You have the mana for all three. Cast from hand now, both can still be recast later."
+        },
+        "open": false,
+        "situation": "Noctis is in the command zone."
+      },
+      {
+        "id": "s05",
+        "board": [
+          "Pactdoll Terror",
+          "Marauding Blight-Priest",
+          "Thopter Foundry",
+          "Arcane Signet",
+          "Chromatic Star"
+        ],
+        "hand": [
+          "Yawgmoth's Will"
+        ],
+        "mana": "From lands: {B} and five more. Arcane Signet is untapped.",
+        "tutor": "",
+        "question": "Which sequence kills all three?",
+        "options": [
+          "Foundry the Signet and Star and keep the Will",
+          "Foundry the Signet and Star, cast the Will, recast both",
+          "Foundry the Signet, cast the Will, recast it, Foundry it again",
+          "Cast the Will, then Foundry the Signet and Star"
+        ],
+        "best": "Foundry the Signet and Star, cast the Will, recast both",
+        "ok": [],
+        "why": "Sacrifice first so the cards are in the graveyard, then cast the Will. Two sacrifices are 6 drain and the Star draws a card. The two recasts are 2 each, with no life cost. Total 10, which kills all three.",
+        "wrong": {
+          "Cast the Will, then Foundry the Signet and Star": "Under the Will, cards that would reach your graveyard are exiled. Nothing comes back, and the Star draws nothing.",
+          "Foundry the Signet, cast the Will, recast it, Foundry it again": "Only 8 each, so all three live. The second sacrifice exiles the Signet, and the Star is never sacrificed or recast.",
+          "Foundry the Signet and Star and keep the Will": "That is 6 each and nobody dies. The Will makes both castable again right now."
+        },
+        "open": false,
+        "situation": "Opponents are at 10, 10 and 9. Your graveyard is empty."
+      },
+      {
+        "id": "s06",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Thopter Foundry"
+        ],
+        "hand": [],
+        "mana": "From lands: {U} and two more.",
+        "tutor": "",
+        "question": "What gets you the most cards now?",
+        "options": [
+          "Recast Cryogen Relic, then Foundry it",
+          "Recast Ichor Wellspring, then Foundry it",
+          "Recast Ichor Wellspring and keep it",
+          "Recast Cryogen Relic and keep it on the battlefield"
+        ],
+        "best": "Recast Cryogen Relic, then Foundry it",
+        "ok": [],
+        "why": "Cryogen Relic draws when it enters or leaves the battlefield, and exile is leaving. Recast it ({1}{U} and 3 life) and Foundry it ({1}): two cards and 2 drain.",
+        "wrong": {
+          "Recast Ichor Wellspring, then Foundry it": "The finality counter exiles it, so it never goes to the graveyard. You get only the card for entering.",
+          "Recast Cryogen Relic and keep it on the battlefield": "One card now. The second waits for the Relic to leave, and you need it this turn.",
+          "Recast Ichor Wellspring and keep it": "One card only, and a finality Wellspring has no second draw to wait for."
+        },
+        "open": false,
+        "situation": "Cryogen Relic and Ichor Wellspring are in your graveyard. You need to find an answer this turn. You are at 30."
+      },
+      {
+        "id": "s07",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Thopter Foundry",
+          "Chromatic Star"
+        ],
+        "hand": [],
+        "mana": "From lands: two mana of any colour.",
+        "tutor": "",
+        "question": "What is the best use of the two mana?",
+        "options": [
+          "Foundry the Star, recast it, Foundry it again",
+          "Foundry the Star and leave it in the graveyard",
+          "Sacrifice the Star for mana, then recast it",
+          "Foundry the Star, then recast it"
+        ],
+        "best": "Foundry the Star, then recast it",
+        "ok": [],
+        "why": "The first sacrifice sends the Star to the graveyard: a card, a Thopter and 1 drain. Recast it for {1} and 3 life for 1 more drain. It can be sacrificed again later, for no card.",
+        "wrong": {
+          "Sacrifice the Star for mana, then recast it": "It draws the same card, but you get no Thopter and only 1 drain.",
+          "Foundry the Star and leave it in the graveyard": "The second mana is wasted. At 30 life, take the drain now and get the Star back as Foundry fodder.",
+          "Foundry the Star, recast it, Foundry it again": "That needs three mana: two sacrifices and the recast. You have two."
+        },
+        "open": false,
+        "situation": "You cast Chromatic Star from your hand earlier. Your graveyard is empty. You are at 30."
+      },
+      {
+        "id": "s08",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror"
+        ],
+        "hand": [],
+        "mana": "From lands: all the mana you need.",
+        "tutor": "",
+        "question": "How far do you go with the recasts?",
+        "options": [
+          "Recast nothing and save all the life",
+          "Recast the Signet, the Talisman and the Star",
+          "Recast the Signet and Talisman, then stop",
+          "Recast only Chromatic Star and stop"
+        ],
+        "best": "Recast the Signet and Talisman, then stop",
+        "ok": [],
+        "why": "Each recast costs 3 life and Pactdoll gives 1 back. Two recasts take you from 17 to 13, a third to 11. Stay above 12.",
+        "wrong": {
+          "Recast the Signet, the Talisman and the Star": "You end at 11. Your rule is to stay above 12, and one more drain does not win.",
+          "Recast only Chromatic Star and stop": "You stop at 15 with room for one more recast, and a Star is the weakest of the three to keep.",
+          "Recast nothing and save all the life": "With Pactdoll out each recast drains, and the rocks add mana. You have life to spare above 12."
+        },
+        "open": false,
+        "situation": "You are at 17 and the table attacks. Arcane Signet, Talisman of Dominance and Chromatic Star are in your graveyard. Nothing wins this turn."
+      },
+      {
+        "id": "s09",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Emet-Selch of the Third Seat",
+          "Pactdoll Terror"
+        ],
+        "hand": [],
+        "mana": "From lands: {B}{B}{B} and four more.",
+        "tutor": "",
+        "question": "What is the kill?",
+        "options": [
+          "Recast the Star, then Emet-Selch casts Exsanguinate, X = 5",
+          "Recast the Star, then Emet-Selch casts Exsanguinate, X = 7",
+          "Cast Exsanguinate from the graveyard first, then the Star",
+          "Recast the Star, take Night's Whisper, then Exsanguinate"
+        ],
+        "best": "Recast the Star, then Emet-Selch casts Exsanguinate, X = 7",
+        "ok": [],
+        "why": "The Star costs {0} with Emet-Selch, plus 3 life, and Pactdoll drains 1. That triggers him: Exsanguinate costs {2} less, so seven mana makes X = 7. Total 8.",
+        "wrong": {
+          "Recast the Star, then Emet-Selch casts Exsanguinate, X = 5": "This forgets the discount. Seven mana pays for X = 7, and 6 drain leaves them alive.",
+          "Recast the Star, take Night's Whisper, then Exsanguinate": "Emet-Selch casts only once each turn. After Night's Whisper, Exsanguinate stays in the graveyard.",
+          "Cast Exsanguinate from the graveyard first, then the Star": "Nothing lets you cast it yet. Emet-Selch needs an opponent to lose life first."
+        },
+        "open": false,
+        "situation": "Opponents are each at 8. Chromatic Star, Night's Whisper and Exsanguinate are in your graveyard. You are at 30."
+      },
+      {
+        "id": "s10",
+        "board": [
+          "Emet-Selch of the Third Seat",
+          "Marauding Blight-Priest"
+        ],
+        "hand": [
+          "Exsanguinate"
+        ],
+        "mana": "From lands: {B}{B}{B}{B} and six more.",
+        "tutor": "",
+        "question": "How do you use Exsanguinate?",
+        "options": [
+          "Cast it with X = 4, then Emet-Selch recasts it with X = 4",
+          "Cast it with X = 4 and keep the other mana for later",
+          "Cast it once from hand with X = 8",
+          "Cast it with X = 6, then Emet-Selch recasts it with X = 4"
+        ],
+        "best": "Cast it with X = 4, then Emet-Selch recasts it with X = 4",
+        "ok": [],
+        "why": "X = 4 costs six mana and drains 4, plus 1 from Blight-Priest. Emet-Selch then casts the same card from the graveyard with {2} off, so X = 4 costs four: 5 more. Total 10.",
+        "wrong": {
+          "Cast it once from hand with X = 8": "Only one life gain for Blight-Priest: 9 each. They live at 1, and no mana is left for a recast.",
+          "Cast it with X = 6, then Emet-Selch recasts it with X = 4": "That needs twelve mana: eight for the first cast and four for the recast.",
+          "Cast it with X = 4 and keep the other mana for later": "Only 5 each. Emet-Selch offers the recast right now, and it would finish the table."
+        },
+        "open": false,
+        "situation": "Opponents are each at 10."
+      },
+      {
+        "id": "s11",
+        "board": [
+          "Sheoldred, the Apocalypse",
+          "Marauding Blight-Priest",
+          "Baleful Strix"
+        ],
+        "hand": [
+          "Lunar Insight",
+          "Chromatic Star"
+        ],
+        "mana": "From lands: {U} and four more.",
+        "tutor": "",
+        "question": "Which order gets the most cards and drain?",
+        "options": [
+          "Star, then Lunar Insight, and keep the Star",
+          "Star, sacrifice it, then Lunar Insight",
+          "Lunar Insight, then Star, then sacrifice it",
+          "Star, then Lunar Insight, then sacrifice the Star"
+        ],
+        "best": "Star, then Lunar Insight, then sacrifice the Star",
+        "ok": [
+          "Star, then Lunar Insight, and keep the Star"
+        ],
+        "why": "The Star adds mana value 1, so Insight draws four. Then the Star's own ability draws a fifth. Each card makes Sheoldred gain you 2, and each gain is 1 drain from Blight-Priest: 5. Keeping the Star for a later draw is fine too.",
+        "wrong": {
+          "Lunar Insight, then Star, then sacrifice it": "Insight resolves before the Star is in play, so it counts three mana values, not four.",
+          "Star, sacrifice it, then Lunar Insight": "The Star is gone when Insight counts, so you lose mana value 1."
+        },
+        "open": false,
+        "situation": "Your permanents have mana values 4, 3 and 2. Noctis is in the command zone."
+      },
+      {
+        "id": "s12",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror"
+        ],
+        "hand": [
+          "Marauding Blight-Priest"
+        ],
+        "mana": "From lands: {B}{B}{B} and six more.",
+        "tutor": "",
+        "question": "What order?",
+        "options": [
+          "Cast Blight-Priest and save Gearhulk for later",
+          "Recast Gearhulk, then cast Blight-Priest",
+          "Cast Blight-Priest, then recast Gearhulk",
+          "Recast Gearhulk and hold Blight-Priest"
+        ],
+        "best": "Cast Blight-Priest, then recast Gearhulk",
+        "ok": [],
+        "why": "With Blight-Priest first, Gearhulk entering gives two life gains: 1 from Pactdoll and 4 from the destroyed creature. Each gain is 1 more drain: 3 in total, and the 4/4 is gone.",
+        "wrong": {
+          "Recast Gearhulk, then cast Blight-Priest": "Both life gains happen before Blight-Priest is in play. Only Pactdoll's 1.",
+          "Recast Gearhulk and hold Blight-Priest": "You have mana for both, and Blight-Priest would add 2 drain.",
+          "Cast Blight-Priest and save Gearhulk for later": "No drain and no removal, with the mana for the recast sitting unused."
+        },
+        "open": false,
+        "situation": "Noxious Gearhulk is in your graveyard. An opponent has a 4/4 creature. You are at 30."
+      },
+      {
+        "id": "s13",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Marauding Blight-Priest"
+        ],
+        "hand": [],
+        "mana": "From lands: {U} and four more.",
+        "tutor": "",
+        "question": "What order, and what does Metamorph copy?",
+        "options": [
+          "The Star, then Metamorph as Blight-Priest",
+          "Metamorph as Pactdoll Terror, then the Star",
+          "Metamorph as Blight-Priest, then the Star",
+          "The Star, then Metamorph as Pactdoll Terror"
+        ],
+        "best": "Metamorph as Pactdoll Terror, then the Star",
+        "ok": [],
+        "why": "Copying Pactdoll, both Pactdolls see Metamorph enter: 4 drain. Then both see the Star: 4 more. Total 8. The copy has a finality counter, so if it dies it is exiled.",
+        "wrong": {
+          "The Star, then Metamorph as Pactdoll Terror": "The Star enters while only one Pactdoll watches. 6 instead of 8.",
+          "Metamorph as Blight-Priest, then the Star": "A second Blight-Priest is good, but each artifact entering then drains 3, against 4 with two Pactdolls.",
+          "The Star, then Metamorph as Blight-Priest": "The weaker copy and the wrong order: 5."
+        },
+        "open": false,
+        "situation": "Phyrexian Metamorph and Chromatic Star are in your graveyard. You are at 30."
+      },
+      {
+        "id": "s14",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Marauding Blight-Priest"
+        ],
+        "hand": [
+          "Gandalf the White"
+        ],
+        "mana": "From lands: {W}{W} and six more.",
+        "tutor": "",
+        "question": "What order?",
+        "options": [
+          "Cast Gandalf, then recast Sol Ring and Arcane Signet",
+          "Recast Sol Ring, cast Gandalf, then recast the Signet",
+          "Recast both rocks, then hold Gandalf to flash in later",
+          "Cast Gandalf and leave both rocks in the graveyard"
+        ],
+        "best": "Cast Gandalf, then recast Sol Ring and Arcane Signet",
+        "ok": [],
+        "why": "Gandalf makes Pactdoll trigger twice for each artifact entering, and Blight-Priest sees both life gains. Each rock is then 4 drain: 8 in total.",
+        "wrong": {
+          "Recast Sol Ring, cast Gandalf, then recast the Signet": "You do not need Sol Ring mana here, and its entry is not doubled. 6 instead of 8.",
+          "Recast both rocks, then hold Gandalf to flash in later": "Gandalf only doubles what enters while he is there. These two drain 4.",
+          "Cast Gandalf and leave both rocks in the graveyard": "Gandalf is not an artifact, so nothing drains yet. You can afford the doubled recasts now."
+        },
+        "open": false,
+        "situation": "Sol Ring and Arcane Signet are in your graveyard. You are at 30."
+      },
+      {
+        "id": "s15",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Skullclamp",
+          "Thopter Foundry",
+          "Arcane Signet"
+        ],
+        "hand": [],
+        "mana": "From lands: {U}{B} and one more. Arcane Signet is untapped.",
+        "tutor": "",
+        "question": "Keeping Pactdoll Terror and the Foundry, which line draws the most?",
+        "options": [
+          "Equip Skullclamp to Pactdoll Terror",
+          "Foundry the Signet, clamp the Thopter, recast the Signet",
+          "Recast Baleful Strix, then equip Skullclamp to it",
+          "Foundry the Signet, clamp the Thopter, recast Baleful Strix"
+        ],
+        "best": "Foundry the Signet, clamp the Thopter, recast Baleful Strix",
+        "ok": [],
+        "why": "The Thopter is a 1/1, so Skullclamp kills it at once: two cards. Then recast the Strix for a third card. The Signet was cast from your hand, so Noctis can still cast it later. 2 drain, from the Thopter and the Strix entering.",
+        "wrong": {
+          "Recast Baleful Strix, then equip Skullclamp to it": "The finality counter exiles the Strix instead of letting it die. Skullclamp draws nothing.",
+          "Foundry the Signet, clamp the Thopter, recast the Signet": "One card short. Recast the Strix instead, which draws when it enters, and let the Signet wait in the graveyard.",
+          "Equip Skullclamp to Pactdoll Terror": "Pactdoll becomes a 4/3 and lives. No cards."
+        },
+        "open": false,
+        "situation": "Arcane Signet was cast from your hand. Baleful Strix is in your graveyard. You want cards. You are at 30."
+      },
+      {
+        "id": "s16",
+        "board": [
+          "Pactdoll Terror",
+          "Marauding Blight-Priest"
+        ],
+        "hand": [
+          "Sai, Master Thopterist",
+          "Chromatic Star",
+          "Sol Ring"
+        ],
+        "mana": "From lands: {U} and four more.",
+        "tutor": "",
+        "question": "What order?",
+        "options": [
+          "Sol Ring, then Sai, then Chromatic Star",
+          "Sai alone, keeping both artifacts for later",
+          "Sai, then Sol Ring and Chromatic Star",
+          "Sol Ring and Chromatic Star, then Sai"
+        ],
+        "best": "Sai, then Sol Ring and Chromatic Star",
+        "ok": [],
+        "why": "With Sai out each artifact spell gives two artifacts entering: the Thopter and the card. Each entry is 2 drain with Blight-Priest, so two spells are 8.",
+        "wrong": {
+          "Sol Ring, then Sai, then Chromatic Star": "Sol Ring is cast before Sai, so it makes no Thopter. You do not need its extra mana.",
+          "Sol Ring and Chromatic Star, then Sai": "Sai triggers when you cast an artifact, and both are already cast. No Thopters.",
+          "Sai alone, keeping both artifacts for later": "You have the mana for all three now, and both artifacts can still be recast later."
+        },
+        "open": false,
+        "situation": "Noctis is in the command zone."
+      },
+      {
+        "id": "s17",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Karn, the Great Creator"
+        ],
+        "hand": [],
+        "mana": "From lands: {B}{B} and four more.",
+        "tutor": "",
+        "question": "How do you get rid of the flyer?",
+        "options": [
+          "Karn -2 for Sol Ring, then cast Sol Ring",
+          "Karn -2 for Gearhulk, then cast it from hand",
+          "Karn +1, then recast Gearhulk with Noctis",
+          "Karn -2 twice, for Gearhulk and Sol Ring"
+        ],
+        "best": "Karn -2 for Gearhulk, then cast it from hand",
+        "ok": [],
+        "why": "Karn brings the exiled Gearhulk back to your hand. Cast it from there: destroy the 5/5, gain 5, and Pactdoll drains 1. This cast adds no finality counter, so if Gearhulk dies Noctis can cast it again.",
+        "wrong": {
+          "Karn +1, then recast Gearhulk with Noctis": "Gearhulk is in exile. Noctis casts only from your graveyard.",
+          "Karn -2 for Sol Ring, then cast Sol Ring": "A good rock, but the flyer is still there, and Karn is done for the turn.",
+          "Karn -2 twice, for Gearhulk and Sol Ring": "A planeswalker uses one loyalty ability a turn."
+        },
+        "open": false,
+        "situation": "Noxious Gearhulk and Sol Ring are in exile after their graveyard casts. It is your turn, and an opponent has a 5/5 flyer. Karn has 5 loyalty."
+      },
+      {
+        "id": "s18",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "The Mightstone and Weakstone"
+        ],
+        "hand": [
+          "Exosuit Savior"
+        ],
+        "mana": "From lands: {W} and five more. The Mightstone and Weakstone is untapped.",
+        "tutor": "",
+        "question": "Which sequence works?",
+        "options": [
+          "Tap the Stones, cast Savior, return them, cast them again",
+          "Cast Savior, return the Stones, then tap them to help recast them",
+          "Pay for Savior with the Stones' mana, recast them with lands",
+          "Cast Savior as a 2/2 flyer and return nothing"
+        ],
+        "best": "Tap the Stones, cast Savior, return them, cast them again",
+        "ok": [],
+        "why": "Tap the Stones first: {C}{C} floats. Savior (three lands) returns them, and that mana plus three lands casts them from your hand. Two cards, 1 drain, and no finality counter, so they can be recast later.",
+        "wrong": {
+          "Cast Savior, return the Stones, then tap them to help recast them": "Once they are in your hand they cannot be tapped. Three lands are left, and the Stones cost five.",
+          "Pay for Savior with the Stones' mana, recast them with lands": "That mana cannot be spent on nonartifact spells, and Savior is not an artifact.",
+          "Cast Savior as a 2/2 flyer and return nothing": "No cards. Returning the Stones removes the finality counter and draws two again."
+        },
+        "open": false,
+        "situation": "The Mightstone and Weakstone was cast from your graveyard and has a finality counter. You want cards."
+      },
+      {
+        "id": "s19",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Barrin, Master Wizard",
+          "Pactdoll Terror",
+          "Sol Ring",
+          "Chromatic Star"
+        ],
+        "hand": [],
+        "mana": "No untapped lands. Sol Ring is untapped.",
+        "tutor": "",
+        "question": "What is the best response?",
+        "options": [
+          "Tap Sol Ring, then Barrin sacrifices Sol Ring",
+          "Tap Sol Ring, then Barrin sacrifices Pactdoll Terror",
+          "Let Swords resolve and cast Noctis from the command zone later",
+          "Tap Sol Ring, then Barrin sacrifices Chromatic Star"
+        ],
+        "best": "Tap Sol Ring, then Barrin sacrifices Chromatic Star",
+        "ok": [],
+        "why": "Sol Ring pays the {2}. The Star goes to the graveyard, draws a card and can be cast again with Noctis. Noctis returns to your hand, so he costs no extra tax.",
+        "wrong": {
+          "Tap Sol Ring, then Barrin sacrifices Sol Ring": "It saves Noctis, but gives up two mana a turn and draws nothing.",
+          "Tap Sol Ring, then Barrin sacrifices Pactdoll Terror": "It saves Noctis but throws away the drain piece that makes him worth saving.",
+          "Let Swords resolve and cast Noctis from the command zone later": "That costs {2} more. A spent Star is a much smaller price."
+        },
+        "open": false,
+        "situation": "An opponent casts Swords to Plowshares on Noctis. Sol Ring and Chromatic Star were cast from your hand."
+      },
+      {
+        "id": "s20",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Marauding Blight-Priest",
+          "Chromatic Star"
+        ],
+        "hand": [
+          "Deadly Dispute",
+          "Fatal Push"
+        ],
+        "mana": "From lands: {B}{B} and one more.",
+        "tutor": "",
+        "question": "What order?",
+        "options": [
+          "Dispute, sacrificing Noctis, then Fatal Push",
+          "Fatal Push first, then Dispute, sacrificing the Star",
+          "Dispute, sacrificing the Star, then Fatal Push",
+          "Dispute, sacrificing Pactdoll Terror, then Fatal Push"
+        ],
+        "best": "Dispute, sacrificing the Star, then Fatal Push",
+        "ok": [],
+        "why": "The Star leaving turns on revolt, so Push reaches mana value 4. You draw three cards, and the Treasure entering drains 2. The Star can be recast later.",
+        "wrong": {
+          "Fatal Push first, then Dispute, sacrificing the Star": "Nothing has left the battlefield when Push resolves, so it cannot kill mana value 4.",
+          "Dispute, sacrificing Pactdoll Terror, then Fatal Push": "It kills the attacker, but you lose your drain piece and the Star card.",
+          "Dispute, sacrificing Noctis, then Fatal Push": "Noctis is the engine, and the Star was cheap to give up."
+        },
+        "open": false,
+        "situation": "An opponent attacks with a creature of mana value 4. Chromatic Star was cast from your hand."
+      },
+      {
+        "id": "s21",
+        "board": [
+          "Thopter Foundry",
+          "Ichor Wellspring",
+          "Sol Ring",
+          "Arcane Signet"
+        ],
+        "hand": [],
+        "mana": "From lands: {W}{U}{B} and two more.",
+        "tutor": "",
+        "question": "What do you do with the Foundry?",
+        "options": [
+          "Cast Noctis, sacrifice the Wellspring and recast it",
+          "Sacrifice Ichor Wellspring, and keep Noctis back",
+          "Sacrifice the Wellspring and then the Signet",
+          "Sacrifice Sol Ring, and keep Noctis back"
+        ],
+        "best": "Sacrifice Ichor Wellspring, and keep Noctis back",
+        "ok": [],
+        "why": "Before a drain piece, sacrifice only what you can cast again later, and only when it gains something. The Wellspring draws a card and waits in the graveyard for a turn when its recast drains.",
+        "wrong": {
+          "Cast Noctis, sacrifice the Wellspring and recast it": "Noctis waits for a drain piece. This spends the Wellspring's only graveyard cast with nothing to drain.",
+          "Sacrifice Sol Ring, and keep Noctis back": "It gives up two mana a turn for a 1/1 and 1 life.",
+          "Sacrifice the Wellspring and then the Signet": "The second sacrifice trades a mana source for a 1/1 before any recast can pay you back."
+        },
+        "open": false,
+        "situation": "You have no drain piece. Noctis is in the command zone. Ichor Wellspring, Sol Ring and Arcane Signet were cast from your hand."
+      },
+      {
+        "id": "s22",
+        "board": [],
+        "hand": [
+          "Pactdoll Terror"
+        ],
+        "mana": "From lands: {W}{U}{B}{B} and five more.",
+        "tutor": "",
+        "question": "What order?",
+        "options": [
+          "Pactdoll Terror, then Noctis, then recast the Star",
+          "Noctis alone, holding Pactdoll Terror for later",
+          "Pactdoll Terror alone, holding Noctis for later",
+          "Noctis, recast the Star, then Pactdoll Terror"
+        ],
+        "best": "Pactdoll Terror, then Noctis, then recast the Star",
+        "ok": [],
+        "why": "Drain piece first, then Noctis, then the recast. Pactdoll drains 1 as it enters and 1 more for the Star.",
+        "wrong": {
+          "Noctis, recast the Star, then Pactdoll Terror": "The Star enters before Pactdoll, so it drains nothing and its graveyard cast is spent.",
+          "Noctis alone, holding Pactdoll Terror for later": "Noctis waits for a drain piece, and you are holding one you can cast.",
+          "Pactdoll Terror alone, holding Noctis for later": "The drain piece is out and you have the mana for Noctis and the Star now."
+        },
+        "open": false,
+        "situation": "Noctis is in the command zone and has not been cast yet. Chromatic Star is in your graveyard. You are at 30."
+      },
+      {
+        "id": "s23",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Imotekh the Stormlord"
+        ],
+        "hand": [
+          "Toxic Deluge",
+          "Marauding Blight-Priest"
+        ],
+        "mana": "From lands: {B}{B} and four more.",
+        "tutor": "",
+        "question": "What order?",
+        "options": [
+          "Toxic Deluge with X = 3, then cast Blight-Priest",
+          "Cast Blight-Priest, then Toxic Deluge with X = 1",
+          "Cast Blight-Priest, then Toxic Deluge with X = 2",
+          "Toxic Deluge with X = 2, then cast Blight-Priest"
+        ],
+        "best": "Toxic Deluge with X = 2, then cast Blight-Priest",
+        "ok": [],
+        "why": "Sweep first, then add the creature that would die to it. X = 2 costs 2 life and spares Noctis (toughness 3), Imotekh (3) and Pactdoll (4).",
+        "wrong": {
+          "Cast Blight-Priest, then Toxic Deluge with X = 2": "Your own Blight-Priest has toughness 2 and dies to the Deluge.",
+          "Toxic Deluge with X = 3, then cast Blight-Priest": "X = 3 also kills Noctis and Imotekh, and the opposing creatures needed only 2.",
+          "Cast Blight-Priest, then Toxic Deluge with X = 1": "X = 1 leaves their toughness 2 creatures alive."
+        },
+        "open": false,
+        "situation": "The opponents have wide boards of creatures with toughness 2 or less. You are at 30."
+      },
+      {
+        "id": "s24",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Emry, Lurker of the Loch",
+          "Pactdoll Terror"
+        ],
+        "hand": [],
+        "mana": "From lands: four mana of any colour.",
+        "tutor": "",
+        "question": "You want both back. Who casts which?",
+        "options": [
+          "Noctis casts both and Emry stays untapped",
+          "Emry casts both of them this turn",
+          "Emry casts Ichor Wellspring, Noctis casts the Signet",
+          "Emry casts the Signet, Noctis casts Ichor Wellspring"
+        ],
+        "best": "Emry casts Ichor Wellspring, Noctis casts the Signet",
+        "ok": [],
+        "why": "Emry's cast costs no life and adds no finality counter. Give it to the Wellspring: it draws now, draws again if it goes to the graveyard, and can be recast later. You end at 15.",
+        "wrong": {
+          "Emry casts the Signet, Noctis casts Ichor Wellspring": "The Wellspring gets the finality counter, so it can never draw its second card.",
+          "Noctis casts both and Emry stays untapped": "You end at 12. Your rule is to stay above 12, and Emry can cast one of them for no life.",
+          "Emry casts both of them this turn": "Emry has to tap, so she gives one card a turn."
+        },
+        "open": false,
+        "situation": "Ichor Wellspring and Dimir Signet are in your graveyard. Emry is untapped and can tap. You are at 16."
+      },
+      {
+        "id": "s25",
+        "board": [
+          "Bolas's Citadel",
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror",
+          "Marauding Blight-Priest"
+        ],
+        "hand": [
+          "Sol Ring",
+          "Arcane Signet"
+        ],
+        "mana": "From lands: one mana.",
+        "tutor": "",
+        "question": "What is the kill?",
+        "options": [
+          "Sacrifice ten permanents to the Citadel right away",
+          "Cast Sol Ring and the Signet, then sacrifice ten",
+          "Cast both rocks and save the Citadel for later",
+          "Cast Sol Ring, then sacrifice ten"
+        ],
+        "best": "Cast Sol Ring and the Signet, then sacrifice ten",
+        "ok": [],
+        "why": "Each rock entering drains 2 (Pactdoll and Blight-Priest). Sol Ring pays for the Signet. Then tap the Citadel and sacrifice ten: 10 more. Total 14.",
+        "wrong": {
+          "Sacrifice ten permanents to the Citadel right away": "Only 10. The two rocks in hand were 4 more drain.",
+          "Cast Sol Ring, then sacrifice ten": "12 leaves them at 2. Sol Ring can also pay for the Signet.",
+          "Cast both rocks and save the Citadel for later": "Only 4 now, and you have the kill this turn."
+        },
+        "open": false,
+        "situation": "You also have six Thopter tokens. Opponents are each at 14. The Citadel is untapped."
+      },
+      {
+        "id": "s26",
+        "board": [
+          "Noctis, Prince of Lucis",
+          "Pactdoll Terror"
+        ],
+        "hand": [
+          "Mycosynth Golem",
+          "Sol Ring"
+        ],
+        "mana": "From lands: five mana of any colour.",
+        "tutor": "",
+        "question": "How do you fit the most in?",
+        "options": [
+          "Sol Ring, then Mycosynth Golem, then recast Solemn",
+          "Mycosynth Golem first, then Sol Ring and Solemn",
+          "Sol Ring, then Golem, and leave Solemn for another turn",
+          "Recast Solemn, then Sol Ring, then Mycosynth Golem"
+        ],
+        "best": "Sol Ring, then Mycosynth Golem, then recast Solemn",
+        "ok": [],
+        "why": "Sol Ring is a fifth artifact, so the Golem costs six, paid with four lands and the Ring. The Golem gives Solemn affinity, and six artifacts make it cost nothing but the 3 life. 3 drain and a land.",
+        "wrong": {
+          "Recast Solemn, then Sol Ring, then Mycosynth Golem": "Solemn costs four without the Golem. Then the Golem is out of reach.",
+          "Mycosynth Golem first, then Sol Ring and Solemn": "With four artifacts the Golem costs seven, and you have five mana.",
+          "Sol Ring, then Golem, and leave Solemn for another turn": "With the Golem out and six artifacts, Solemn costs no mana, only 3 life: a land and 1 drain."
+        },
+        "open": false,
+        "situation": "You also have three Thopter tokens. Solemn Simulacrum is in your graveyard. You are at 30."
+      }
+    ]
+  }
+}

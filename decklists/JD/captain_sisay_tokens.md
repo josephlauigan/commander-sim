@@ -101,9 +101,13 @@ One three-card loop with Emiel, a no-loop line with the finishers, and the fair 
 1. Blink the Watcher (two 1/1 Eldrazi Scions) or the Predator (two 0/1 Eldrazi Spawn) for {3}. Doubling Season, Parallel Lives, Mondrak or Elspeth, Storm Slayer makes it four tokens, and so does Elesh Norn (the enters trigger happens twice); with two of them, eight or more.
 2. Sacrifice the tokens for {C} each (a summoning-sick token can be sacrificed). Four tokens pay for the next blink and leave {C}, so each loop nets one {C}.
 3. A loop alone is infinite counters (Cathars' Crusade) or infinite enters triggers. Add a blink creature and the extra mana pays for each replay: Reclamation Sage destroys one artifact or enchantment per blink, Eternal Witness returns one card per blink, Wood Elves fetches a Forest per blink. The win needs one more piece:
-   - Craterhoof Behemoth, cast with green from elsewhere: +X/+X to a huge board that is not summoning sick.
+   - Craterhoof Behemoth, cast with green from elsewhere: trample and +X/+X, with X counting every token. It gives no haste, so only creatures you controlled when the turn began (and Craterhoof itself) can attack: have one for each opponent.
    - Finale of Devastation for X of 10 or more: +X/+X and haste for every creature. It needs {G}{G}, which the line's colourless mana cannot pay.
-   - Cathars' Crusade with Overwhelming Stampede.
+   - Cathars' Crusade with Overwhelming Stampede, with the same limit: no haste for the new tokens.
+   - Badgermole Cub: each {3} blink earthbends a land into a creature with haste and adds a counter, so you get attacking lands as large as you like the same turn (they have no trample).
+   - Black Panther: each creature that enters puts a counter on a land, and {3} moves them to a creature, gains that much life and draws a card. Repeat to draw into a finisher.
+   - Sunpearl Kirin: each {3} blink returns a token to hand and draws a card.
+   - Guardian Project draws a card for each blink of the Watcher or the Predator (a nontoken creature). The draw is not optional, so stop before the library is empty.
 
 - ⚠️ **The mana is colourless.** It cannot pay Emiel's {G/W} or Craterhoof's {G}{G}{G}. It pays Finale of Devastation's {X}, Emiel's {3}, Karn's Bastion's {4} and Overwhelming Stampede's generic cost.
 - ⚠️ **Without a doubler the loop loses {1} each time and ends:** do not start it.
@@ -129,8 +133,11 @@ One three-card loop with Emiel, a no-loop line with the finishers, and the fair 
 
 ### Mulligans
 
-- ✅ **Keep:** two or three lands (or a land and a mana creature), a way to reach Sisay by turn 3-4 (two mana creatures and a white source), and a loop piece, a tutor or protection.
-- ❌ **Ship:** only finishers (Craterhoof Behemoth, Overwhelming Stampede), or only loop pieces with no mana.
+- ✅ **Keep:** two to four lands, a way to reach Sisay by turn 3-4 (two mana creatures and a white source), and a loop piece, a tutor or protection.
+- ✅ **One land:** keep only with two turn-one mana sources (Sol Ring or a one-mana creature) and both colours for Sisay among them.
+- ✅ **Sol Ring:** with two lands that make {G} and {W}, keep: Sisay comes down on turn 2. Sol Ring makes no colours, so with one land and no other cheap mana, ship.
+- ⚠️ **Five lands:** keep if both other cards matter and one of them can be cast by turn 3 (a mana creature, Sylvan Library, protection for Sisay). Sisay is always the turn-4 play, so the hand only has to help her.
+- ❌ **Ship:** six or seven lands, even though Sisay can be cast; only finishers (Craterhoof Behemoth, Overwhelming Stampede), or only loop pieces with no mana.
 - ⚠️ **{G}{W} for Sisay and {W}{W} for Emiel are the common problem.** The green dorks and Badgermole Cub make only {G}; Birds, Paradise Druid, Selvala, Faeburrow Elder, The Mind Stone and Talisman of Unity make {W}, and Delighted Halfling makes any colour for Sisay or Emiel (a legendary spell). Keep a white source with a green dork. Elven Chorus makes every creature tap for {W}.
 - ⚠️ **Sylvan Library costs 4 life per extra card;** the deck gains life only from Black Panther, Conclave Mentor's death trigger and Dragonlord Dromoka's lifelink.
 

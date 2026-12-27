@@ -119,7 +119,7 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
   - **Entomb** ({B} instant) and **Unmarked Grave** ({1}{B}, nonlegendary only) put an artifact in the graveyard for Noctis; Entomb alone reaches Imotekh and Bolas's Citadel.
   - **Forbidden Alchemy**: one to hand, three binned; flashback {6}{B}.
     **Fact or Fiction**: the pile you do not take is ammunition.
-  - **Alpharael** ({1}{U}{B}, 2/3): draw two, then discard two unless you discard an artifact (22 in the deck). **Kitsa, Otterball Elite** ({1}{U}, 1/3 vigilance, prowess, legendary): {T}: draw then discard, which bins an artifact for Noctis; {2}, {T}: copy target instant or sorcery spell you control, only if her power is 3 or greater (she is 1/3 and prowess adds +1/+1 for each noncreature spell cast, so two noncreature spells in a turn, artifacts included, turn it on). A copied Exsanguinate, Toxic Deluge or draw spell is the use.
+  - **Alpharael** ({1}{U}{B}, 2/3): draw two, then discard two unless you discard an artifact (21 in the deck). **Kitsa, Otterball Elite** ({1}{U}, 1/3 vigilance, prowess, legendary): {T}: draw then discard, which bins an artifact for Noctis; {2}, {T}: copy target instant or sorcery spell you control, only if her power is 3 or greater (she is 1/3 and prowess adds +1/+1 for each noncreature spell cast, so two noncreature spells in a turn, artifacts included, turn it on). A copied Exsanguinate, Toxic Deluge or draw spell is the use.
   - **Impulse**, **Night's Whisper** ({1}{B}: draw two, lose 2) and **Diabolic Tutor** ({2}{B}{B}) find the pieces.
   - **Lunar Insight** ({2}{U}, sorcery): draw a card for each different mana value among your nonland permanents; a board of tokens, Signets, Sol Ring, Strix and the engine creatures spans many values (Treasure and Thopter tokens 0, Sol Ring 1, Signet 2, Sai 3, Pactdoll 4). It is a sorcery, so Emet-Selch can recast it.
 - **Counters (4): Counterspell, Arcane Denial, An Offer You Can't Refuse, Mindbreak Trap.**
@@ -172,7 +172,7 @@ The estimate below is paper, not simulated. Noctis, Pactdoll Terror, Imotekh and
   Cast each artifact from hand when it does its job there, so it is ready for Noctis.
 - **Line 2, stacked life gain.** Stack the gains in one turn: Pactdoll triggers, Noctis lifelink, Sheoldred's draws, the Foundry, Gearhulk's toughness, Exsanguinate. Each gain is a Blight-Priest trigger (1 from each opponent); with Gandalf the White out the Pactdoll gains double.
 - **Line 3, the Yawgmoth's Will turn.** Artifacts in the graveyard, Imotekh and Emet-Selch out: every artifact cast is three entering and costs {2} less and no life. Cheap artifacts first
-  (Chromatic Star, Sol Ring), then Gearhulk or The Mightstone and Weakstone to clear the way. Hold a counter if the table has open blue mana.
+  (Chromatic Star, Sol Ring), then Gearhulk or The Mightstone and Weakstone to clear the way. Sacrifice artifacts before casting the Will, not after: once it resolves, anything that would go to the graveyard this turn is exiled. Hold a counter if the table has open blue mana.
 - **Line 4, Bolas's Citadel.** Ten nonland permanents (Necron Warriors, Thopters, Treasures, rocks), tap and sacrifice: 10 from each opponent. Pactdoll sees each token enter.
 - **Line 5, a big Exsanguinate.** Dark mana from rocks and Sol Ring; Emet-Selch recasts it for X minus 2 plus {B}{B} (the loss triggers him, and it can target itself).
 - **The board closes the game:** Noctis, Sheoldred and Gearhulk hit while the sweepers stay in hand. Combat damage is life lost, so every unblocked swing is a recast.
@@ -256,7 +256,7 @@ Sample hands:
 5. Casting Damnation, or Toxic Deluge for X of 3 or more, with Noctis out and no way back.
 6. Spending Emet-Selch's one trigger a turn on a small spell when something better is in the graveyard; a second life-loss event in the turn adds nothing.
 7. Using Bösium Strip's {3} expecting Emet-Selch to cut it (it does not), or expecting Strip to cast artifacts (it casts instants and sorceries).
-8. Letting life run down: Noctis, Mana Confluence, Spire, painlands, Talismans, Night's Whisper, Toxic Deluge's X, Dismember and each Bolas's Citadel cast all pay.
+8. Letting life run down (stay above 12): Noctis, Mana Confluence, Spire, painlands, Talismans, Night's Whisper, Toxic Deluge's X, Dismember and each Bolas's Citadel cast all pay.
 9. Binning with Unmarked Grave and expecting a legendary card (Imotekh, Citadel): Entomb.
 10. Tutoring (Entomb and Unmarked Grave included) while an opponent controls Opposition Agent.
 11. Discarding an artifact to Alpharael or Kitsa under Tergrid.
@@ -280,7 +280,7 @@ Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Spire of Industry
 - **Port Town:** enters untapped if you reveal a Plains or Island card from your hand (the 7 Plains, 3 Island, Prairie Stream or Mystic Sanctuary).
 - **Watery Grave:** an Island Swamp: pay 2 life as it enters, or it enters tapped. **Morphic Pool:** {U} or {B}; enters untapped with two or more opponents, so always in a four-player game.
 - **Mystic Sanctuary:** enters tapped unless you control three other Islands; entering untapped, it may put an instant or sorcery from the graveyard on top of the library (a spell to
-  recast or to draw). Five other cards are Islands (the 3 basics, Prairie Stream, Sunken Hollow, Watery Grave), so hold it
+  recast or to draw). Six other cards are Islands (the 3 basics, Prairie Stream, Sunken Hollow, Watery Grave), so hold it
   until three are out when the return matters.
 - **Jidoor, Aristocratic Capital // Overture:** a land that enters tapped for {U}. Late in a game, Overture ({4}{U}{U} sorcery) makes an opponent mill half their library, and the land can still be played from exile.
 - **Spire of Industry:** {C}, or any colour for 1 life with an artifact in play. Mana Confluence: any colour for 1 life.

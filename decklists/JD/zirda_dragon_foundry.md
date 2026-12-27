@@ -13,7 +13,7 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
 > - **Tutor and Tyrant line:** Planar Bridge ({8}, {6} with Zirda: any permanent card onto the battlefield, every turn it untaps) and Mycosynth Lattice (every permanent is an artifact, so Hellkite Tyrant's hit takes all of a player's permanents and its 20-artifact win counts lands too).
 > - **Wins:** hasty Dragons in combat; Kiki-Jiki with Zealous Conscripts; extra combats (Aggravated Assault, Seize the Day); Dragon burn (Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan).
 > - ⚠️ **Weak to:**
->   - wipes (Teferi's Protection and Lightning Greaves are the only protection);
+>   - wipes (Teferi's Protection is the only answer; Lightning Greaves and Deflecting Swat stop only targeted removal);
 >   - artifact hate on the cheat pieces (Quicksilver Amulet, Belbe's Portal, Helm of the Host, The Fire Crystal);
 >   - a slow start: five mana by turn 4 in about 44% of no-mulligan draws (a rough paper count, not a sim result, made with 35 lands; the list has 34 and it was not redone).
 
@@ -35,14 +35,14 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
   - **Cheat:** Sneak Attack ({R}), Quicksilver Amulet, Belbe's Portal (names Dragon), Purphoros ({2}{R}, puts in a red or artifact creature), Triple Triad (free cards from each upkeep).
   - **Copy with haste:** The Fire Crystal (also gives haste), Helm of the Host, Kiki-Jiki, Fable of the Mirror-Breaker (Reflection of Kiki-Jiki).
   - **Dragons (14):** Smaug the Magnificent, Hellkite Tyrant, Glorybringer, Thundermaw Hellkite, Atsushi, Scourge of Valkas, Lathliss, Manaform Hellkite, Draconic Visitor, Summon: Bahamut, Teeka's Dragon, Scion of Draco, Goldspan Dragon, Terror of the Peaks.
-  - **Cost reducers:** Urza's Incubator (Dragons), Dragonspeaker Shaman, The Fire Crystal (red spells).
-- **Pirate's Hoard (backup).** Ragavan, Breeches, Captain Lannery Storm, Professional Face-Breaker and Grenzo. Treasure makers: Smaug, Goldspan Dragon, Big Score, Unexpected Windfall, Jeska's Will, Atsushi, Fable. Payoffs: Hellkite Tyrant (20 artifacts wins) and Draconic Visitor (artifact tokens become 5/5 Dragons).
+  - **Cost reducers:** Urza's Incubator (Dragons), Dragonspeaker Shaman, Dragonlord's Servant, The Fire Crystal (red spells).
+- **Pirate's Hoard (backup).** Ragavan, Breeches, Captain Lannery Storm, Professional Face-Breaker and Grenzo. Treasure makers: Smaug, Goldspan Dragon, Big Score, Unexpected Windfall, Atsushi, Fable. Payoffs: Hellkite Tyrant (20 artifacts wins) and Draconic Visitor (artifact tokens become 5/5 Dragons).
 - **Planar Bridge (repeatable tutor).** Planar Bridge ({6}) is a legendary artifact: {8}, {T}: search your library for a permanent card, put it onto the battlefield, then shuffle. With Zirda out the activation costs {6} (the discount never goes below one mana). The card is put in, not cast: no counterspell and no cast trigger, but a creature comes in without haste (Sneak Attack and Purphoros give haste), and it can be a Dragon, a copy piece (The Fire Crystal, Helm of the Host, Kiki-Jiki), Sneak Attack, Mycosynth Lattice or a land.
 - **Mycosynth Lattice (Hellkite Tyrant line).** Mycosynth Lattice ({6} artifact): all permanents are artifacts in addition to their other types, all cards not on the battlefield, spells and permanents are colourless, and players may spend mana as though it were mana of any colour.
   - **With Hellkite Tyrant:** every permanent is an artifact, lands included, so the Tyrant's combat damage takes all of that player's permanents (not only their artifacts), and its upkeep win counts all of our permanents: twenty permanents, lands included, win the game.
   - **Mana:** any colour pays any cost, so the 18 Mountain and 4 Plains fix each other for Zirda, Enlightened Tutor and the white spells.
   - **What it turns off (Oracle text, not simulated):** our permanents are colourless, so Mox Amber (it adds a colour among our legendary creatures and planeswalkers) adds nothing and Purphoros can put in only an artifact creature card (Beast of Burden, Bygone Colossus, Scion of Draco): cards outside the battlefield are colourless, so no card in hand is a red creature card. Abrade and Vandalblast can target any permanent, since every permanent is an artifact; **never overload Vandalblast while Lattice is out** (it would destroy every permanent an opponent controls, lands included: mass land denial, which Bracket 4 does not allow).
-- **Combo finish.** Kiki-Jiki with Zealous Conscripts (Fable's Reflection pays at least one mana for each copy, so it does not loop for free); extra combats with Aggravated Assault and Seize the Day.
+- **Combo finish.** Kiki-Jiki with Zealous Conscripts (Fable's Reflection pays at least one mana for each copy, so it does not loop for free); Kiki-Jiki with Helm of the Host, which needs Terror of the Peaks to win; extra combats with Aggravated Assault and Seize the Day.
 - **Dragon burn.** Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan, Dragonsoul.
 - **Mana and tutors.** Sol Ring, Arcane Signet, Mind Stone, Fellwar Stone, Talisman of Conviction, Thran Dynamo, Mox Amber; Gamble and Enlightened Tutor.
 - **Interaction and protection.** Swords to Plowshares, Path to Exile, Abrade, Chaos Warp, Lightning Bolt, Vandalblast, Deflecting Swat, Teferi's Protection, Lightning Greaves.
@@ -51,9 +51,45 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
 
 - **Hasty Dragons:** Sneak Attack or Purphoros puts a Dragon in with haste for the turn; The Fire Crystal or Helm of the Host copies it; Zirda stops a blocker.
 - **Kiki-Jiki and Zealous Conscripts:** each copy of Conscripts takes control of Kiki-Jiki and untaps it, so the copies are unlimited and have haste.
+- **Kiki-Jiki with Helm of the Host:** Helm's token is a nonlegendary Kiki-Jiki with haste, so it can copy itself, and each new token does the same. Each one taps to make the next, so they do not win by attacking: with Terror of the Peaks out, each deals 2 damage as it enters.
 - **Extra combats:** Aggravated Assault ({1}{R}{R} with Zirda) untaps every creature and adds a combat; Seize the Day untaps one creature and adds a combat (flashback {2}{R}).
 - **Enters damage:** Scourge of Valkas deals X damage (X is the number of Dragons you control) when it or another Dragon enters; Terror of the Peaks deals damage equal to the power of each other creature that enters under your control.
 - **Hellkite Tyrant:** gains control of a player's artifacts on combat damage, and wins at 20 artifacts. With Mycosynth Lattice out both count every permanent, lands included.
+
+### Game plan
+
+- **Turns 1-3:** lands and rocks, and Zirda as soon as you can.
+- **Next:** one cheat piece and a Dragon through it. Sneak Attack and Purphoros give a burst with haste, and the Dragon is sacrificed at the end step; Quicksilver Amulet and Belbe's Portal give Dragons that stay.
+- **Use Sneak Attack or The Fire Crystal in the end step before your turn when you can:** the creature lasts through your whole turn, and your mana untaps.
+- **Copy Terror of the Peaks or Scourge of Valkas** for damage without attacking.
+- **Finish with what the hand gives:** Kiki-Jiki with Zealous Conscripts, hasty Dragons with Zirda stopping a blocker, extra combats paid with Treasures, or Mycosynth Lattice with Hellkite Tyrant.
+
+### Mulligans
+
+- ✅ **Keep:** two to five lands with a red source and a rock, a cheat piece or a copy piece. One land only with two cheap rocks.
+- ❌ **Ship:** no red source; two lands with no rock and nothing under five mana; big Dragons with no way to get them out.
+
+### What to tutor for
+
+- **Enlightened Tutor:** Sneak Attack when you hold Dragons and no way to put them in. Aggravated Assault only when most of the Treasure pieces are already in hand or out. Mycosynth Lattice for the Tyrant line, or for colour fixing and to make any permanent a target for artifact removal. Summon: Bahamut as removal with Quicksilver Amulet out.
+- **Gamble:** best with a big hand, and rarely while holding a combo piece, because the discard is random. Zealous Conscripts when Kiki-Jiki is already out.
+- **Planar Bridge:** Zealous Conscripts with Kiki-Jiki out; Mycosynth Lattice with Hellkite Tyrant out and twenty permanents; otherwise the piece your hand is missing.
+
+### Protecting the engine
+
+- **Teferi's Protection** is the answer to a wipe: hold {2}{W} when you are ahead.
+- **Deflecting Swat** is free with Zirda out. It answers removal that targets.
+- **Lightning Greaves** protects one key creature. Its shroud also stops your own copies, equips and Conscripts' untap, so move it before you need to target that creature.
+- **Artifact removal** hits Belbe's Portal, Quicksilver Amulet, Helm of the Host and The Fire Crystal. Sneak Attack and Purphoros are enchantments.
+
+### Common mistakes
+
+1. Expecting Zirda to discount spells: only activated abilities cost less, and never below one mana (Sneak Attack still costs {R}, Fable's Reflection {1}).
+2. Planning to copy a legendary Dragon with Kiki-Jiki or Fable's Reflection: Smaug, Atsushi and Lathliss cannot be copied that way. Helm of the Host's copies are not legendary, so it can; The Fire Crystal's are, so the legend rule makes you give one up.
+3. Naming Dragon with Belbe's Portal when the combo is the plan: it cannot put in Zealous Conscripts. Name Human for that.
+4. Counting on Zirda's tap ability the turn she arrives: without haste she is summoning sick.
+5. Casting Draconic Visitor while you need Treasures: every artifact token you would make becomes a Dragon instead.
+6. Holding Summon: Bahamut for Purphoros: it is neither red nor an artifact, so Purphoros cannot put it in.
 
 ---
 
@@ -71,7 +107,7 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
 Bracket 4. Tell the table before the game:
 
 - **Five Game Changers** (Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection, Mox Amber) and two tutors (Gamble, Enlightened Tutor).
-- **Kiki-Jiki with Zealous Conscripts** is an infinite line: the copy of Conscripts takes control of Kiki-Jiki and untaps it, and Kiki-Jiki copies Conscripts again.
+- **Kiki-Jiki with Zealous Conscripts** is an infinite line: the copy of Conscripts takes control of Kiki-Jiki and untaps it, and Kiki-Jiki copies Conscripts again. **Kiki-Jiki with Helm of the Host** makes endless Kiki-Jiki tokens, and wins with Terror of the Peaks.
 - **Planar Bridge** is a third tutor (permanent cards only, onto the battlefield, {6} with Zirda each turn it untaps); it is not a Game Changer.
 - **Mycosynth Lattice with Hellkite Tyrant** is a two-card win line (twenty permanents, lands included, at our upkeep, or the Tyrant's hit taking a player's whole board): say so at the table. Commander Spellbook lists two included combos with the Lattice: Lattice with Hellkite Tyrant (523-3263: gain control of all permanents an opponent controls on each of your turns; win at the next upkeep) and Lattice with Vandalblast (2552-3263). Never overload Vandalblast while Lattice is out.
 - **No extra turns, no mass land destruction.**
