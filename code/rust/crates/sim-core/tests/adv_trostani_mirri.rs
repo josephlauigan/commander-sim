@@ -429,7 +429,6 @@ fn actual_creature_tutors_resolve_with_heliod_and_no_plan_line() {
 }
 
 #[test]
-#[ignore = "The generic Green Sun's Zenith resolver sends the spell to the graveyard instead of shuffling it back"]
 fn creature_tutor_shuffles_itself_back_after_finding_a_creature() {
     let mut g = position();
     lands(&mut g, P0, "Forest", 4, false);

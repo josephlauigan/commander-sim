@@ -1065,7 +1065,6 @@ fn planar_collapse_wipes_at_upkeep() {
 }
 
 #[test]
-#[ignore = "engine audit: Ulamog, the Defiler cast trigger, open"]
 fn ulamog_the_defiler_exiles_half_a_library_on_cast() {
     let mut g = game();
     let n = g.player(Q).library.len();

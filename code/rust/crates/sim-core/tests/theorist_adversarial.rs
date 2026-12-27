@@ -568,13 +568,11 @@ fn check_extra_turn_loyalty(human: bool) {
 }
 
 #[test]
-#[ignore = "ENGINE LIMIT: loyalty uses are stamped by round and seat (impls/common.rs round_stamp/uses), so a consecutive extra turn of the same seat is not a new turn; shared walker code, not the Theorist"]
 fn loyalty_ability_refreshes_on_consecutive_extra_turns_ai() {
     check_extra_turn_loyalty(false);
 }
 
 #[test]
-#[ignore = "ENGINE LIMIT: loyalty uses are stamped by round and seat (impls/mine.rs pw_use stamp), so a consecutive extra turn of the same seat is not a new turn; shared walker code, not the Theorist"]
 fn loyalty_ability_refreshes_on_consecutive_extra_turns_human() {
     check_extra_turn_loyalty(true);
 }
