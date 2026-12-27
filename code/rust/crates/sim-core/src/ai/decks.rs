@@ -669,9 +669,11 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
         return (ol, 0.0, None);
     }
     if kind == "settle" {
-        // one player's attacking creatures: nothing outside combat
+        // one player's attacking creatures: nothing outside combat, and only a player p's white spell may target
+        let white = crate::cards::Colors::from_letters("W");
         let vals: Vec<(PlayerId, f64)> = g
             .opps(p)
+            .filter(|&q| crate::engine::values::may_target_player(g, p, q, white))
             .map(|q| {
                 let mine = g.player(q).perms.iter().copied().filter(|&m| g.in_combat.contains(&m) && !g.perm(m).phased);
                 (q, mine.map(|m| pval(g, m)).sum())
