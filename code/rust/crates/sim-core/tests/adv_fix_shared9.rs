@@ -159,7 +159,8 @@ fn architect_of_restoration_has_its_printed_fox_type() {
     let m = field(&g, P, "The Restoration of Eiganjo // Architect of Restoration");
     assert!(g.is_creature(m));
     assert!(combat::kw(&g, m, "vigilance"), "Architect has vigilance: {:?}", g.log);
-    assert!(values::has_type(&g, m, "fox"));
+    assert!(values::has_type(&g, m, "fox"), "back-face subtypes: {:?}", values::subtypes(&g, m));
+    assert!(!values::has_type(&g, m, "saga"));
 }
 
 #[test]
@@ -492,4 +493,91 @@ fn combat_kill_estimate_agrees_with_actual_prevention_order() {
     combat::resolve_blocks(&mut g, P, vec![a], Q, vec![], &mut total).unwrap();
     settle(&mut g);
     assert_eq!(predicted, !g.player(Q).alive, "life={} total={total}: {:?}", g.player(Q).life, g.log);
+}
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn a_persons_face_damage_keeps_the_identity_of_its_source() {
+    let mut g = game();
+    person(&mut g, P, &[]);
+    let thor = perm(&mut g, P, "Thor, Asgard's Avenger");
+    let by = sim_core::human::choices::by(&g, Some(thor));
+    sim_core::human::choices::apply_damage_by(&mut g, P, sim_core::human::Target::Player(Q), 3, "Thor", "burn", by)
+        .unwrap();
+    assert_eq!(g.player(Q).life, 37, "Thor does not add 1 to its own damage");
+}
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn inferno_titans_lethal_face_branch_still_has_lifelink() {
+    let mut g = game();
+    let titan = perm(&mut g, P, "Inferno Titan");
+    g.perm_mut(titan).lifelink = true;
+    g.player_mut(P).life = 40;
+    g.player_mut(Q).life = 3;
+    combat::attack_triggers(&mut g, P, &[titan], Q).unwrap();
+    settle(&mut g);
+    assert!(!g.player(Q).alive);
+    assert_eq!(g.player(P).life, 43);
+}
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn a_person_cannot_landcycle_ash_barrens_through_pithing_needle() {
+    let mut g = game();
+    let needle = perm(&mut g, Q, "Pithing Needle");
+    let barrens = hand(&mut g, P, &["Ash Barrens"])[0];
+    g.perm_mut(needle).data.set(DataKey::Imprint, Val::Card(barrens));
+    person(&mut g, P, &["Forest"]);
+    g.player_mut(P).pool.add('C', 1);
+    assert!(sim_core::impls::t6_stax::needle_stops(&g, "Ash Barrens"));
+    let action = serde_json::json!({"do":"cast","zone":"hand","card":0});
+    let _ = sim_core::human::human::apply(&mut g, P, &action).unwrap();
+    assert!(g.player(P).hand.contains(&barrens), "activation must be refused: {:?}", g.log);
+    assert!(!g.player(P).gy.contains(&barrens));
+}
+
+#[test]
+fn a_fight_pays_the_same_targets_ward_only_once() {
+    let mut g = game();
+    let h = person(&mut g, P, &["yes"]);
+    let mine = body(&mut g, P, 20);
+    let theirs = perm(&mut g, Q, "Kappa Cannoneer");
+    resolve(&mut g, "Chelonian Tackle", Ctx { host: Some(mine), target: Some(theirs), ..Default::default() });
+    let ward_questions: Vec<_> = h.asked().into_iter().filter(|r| r.prompt.contains("ward")).collect();
+    assert_eq!(ward_questions.len(), 1, "{:?}", ward_questions);
+}
+
+#[test]
+fn sanctum_triggers_at_exactly_seven_mana_value() {
+    let mut g = game();
+    let l = lands(&mut g, P, "Sanctum of Ugin", 1, false)[0];
+    let find = card(&g, "Blightsteel Colossus");
+    g.player_mut(P).library = vec![find];
+    resolve(&mut g, "Myr Battlesphere", Ctx::default());
+    assert!(!g.perm(l).on_bf);
+    assert!(g.player(P).hand.contains(&find));
+}
+
+#[test]
+fn searching_an_opponents_library_does_not_trigger_their_archivist() {
+    let mut g = game();
+    let ring = card(&g, "Sol Ring");
+    g.player_mut(Q).library = vec![ring];
+    let h = person(&mut g, P, &["Sol Ring"]);
+    perm(&mut g, R, "Archivist of Oghma");
+    let before = g.player(R).hand.len();
+    resolve(&mut g, "Praetor's Grasp", Ctx { face: Some(Q), ..Default::default() });
+    assert!(!h.asked_kind("search").is_empty());
+    assert_eq!(g.player(R).hand.len(), before);
+}
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn shock_pair_payment_keeps_artifact_only_mana_usable() {
+    let mut g = game();
+    lands(&mut g, P, "Mishra's Workshop", 1, false);
+    lands(&mut g, P, "Island", 1, false);
+    hand(&mut g, P, &["Skullclamp", "Sensei's Divining Top"]);
+    assert!(!turn::pays_for_land(&g, P, card(&g, "Watery Grave"), 2));
 }
