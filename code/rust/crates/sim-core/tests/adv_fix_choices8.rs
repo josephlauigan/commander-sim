@@ -1046,8 +1046,8 @@ fn person_board(name: &str, deck: &str, stop: Option<usize>, top_x: bool) -> (Ga
         if Some(k) == stop {
             return Answer::Decline;
         }
-        if top_x && r.choices.last().is_some_and(|c| c.starts_with("X = ")) {
-            return Answer::Pick(r.choices.len() - 1);
+        if let Some(at) = r.choices.iter().rposition(|c| c.starts_with("X = ")).filter(|_| top_x) {
+            return Answer::Pick(at);
         }
         if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
     }));
@@ -1140,12 +1140,13 @@ fn a_persons_x_takes_the_pool_and_no_more() {
             }
             let said = sim_core::human::human::cast(&mut g, P, c, "hand").unwrap();
             let asked = h.asked();
-            let x: Option<u32> = asked.iter().find_map(|r| {
-                r.choices
-                    .last()
-                    .and_then(|c| c.strip_prefix("X = "))
-                    .and_then(|s| s.split(' ').next().unwrap().trim_matches(|c: char| !c.is_ascii_digit()).parse().ok())
-            });
+            let x: Option<u32> =
+                asked.iter().find_map(|r| {
+                    // (the X question may be backed out of: its last X is before that choice)
+                    r.choices.iter().rev().find_map(|c| c.strip_prefix("X = ")).and_then(|s| {
+                        s.split(' ').next().unwrap().trim_matches(|c: char| !c.is_ascii_digit()).parse().ok()
+                    })
+                });
             let d = g.db.get(c);
             let left = g.player(P).pool.total();
             let per = d.xcount.max(1) as u32;

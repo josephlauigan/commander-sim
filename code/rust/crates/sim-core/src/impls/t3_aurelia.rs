@@ -704,7 +704,8 @@ fn sunforger_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
     if owner(g, src) != p || !live(g, src) || g.perm(src).attached.is_none() || post == Some(true) {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, 0, "RW", false) {
+    // (the card found is cast as the ability resolves: never past Teferi, Time Raveler)
+    if !can_pay(g, p, 0, "RW", false) || !crate::impls::line_check::instant_speed_ok(g, p) {
         return Ok(vec![]);
     }
     let Some((c, v)) = forge_pick(g, p).filter(|x| x.1 >= 4.0) else { return Ok(vec![]) };

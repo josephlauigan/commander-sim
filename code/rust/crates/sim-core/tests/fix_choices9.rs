@@ -1065,3 +1065,162 @@ mod offers {
         assert!(bad.is_empty(), "{bad:#?}");
     }
 }
+
+/// backing out of the X question undoes the cast: the card stays in hand and nothing is paid. It does not mean X = 0
+#[test]
+fn a_person_backing_out_at_x_has_not_cast() {
+    use sim_core::control::{Answer, Request};
+    use sim_core::human::script::ScriptHuman;
+    use std::sync::Arc;
+    for name in ["Finale of Devastation", "Damnable Pact", "Stargaze", "Comet Storm", "Exsanguinate"] {
+        let mut g = game_of(&["arzakon", "krenko-mono-red-goblins"], 1);
+        let c = hand(&mut g, P, &[name])[0];
+        let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+            if r.kind == "priority" {
+                return Answer::Action(serde_json::json!({"do":"pass"}));
+            }
+            if r.choices.iter().any(|x| x.starts_with("X = ")) {
+                return Answer::Pick(r.choices.len() - 1); // the way back
+            }
+            Answer::Pick(0)
+        }));
+        g.humans.add(P, h.clone());
+        for colour in ['W', 'U', 'B', 'R', 'G'] {
+            g.player_mut(P).pool.add(colour, 6);
+        }
+        assert_eq!(sim_core::human::human::cast(&mut g, P, c, "hand").unwrap(), None, "{name}");
+        assert!(g.player(P).hand.contains(&c), "{name}: {:?}", h.asked());
+        assert_eq!(g.player(P).pool.total(), 30, "{name}");
+    }
+}
+
+/// a person's overload is paid with every increase, reduction and minimum, one total (601.2f)
+#[test]
+fn a_persons_overload_is_one_total_with_the_taxes() {
+    use sim_core::control::{Answer, Request};
+    use sim_core::human::script::ScriptHuman;
+    use std::sync::Arc;
+    // (card, the overload cost's generic and coloured symbols)
+    let cards: [(&str, u32, u32); 3] = [("Cyclonic Rift", 6, 1), ("Vandalblast", 4, 1), ("Damn", 2, 2)];
+    let changes: [&[&str]; 6] = [
+        &[],
+        &["Sphere of Resistance"],
+        &["Thorn of Amethyst", "Sphere of Resistance"],
+        &["Trinisphere"],
+        &["Defense Grid"],
+        &["Sapphire Medallion", "Ruby Medallion"],
+    ];
+    for (name, generic, pips) in cards {
+        for on in changes {
+            // Defense Grid taxes a spell cast on another player's turn
+            let off_turn = on.contains(&"Defense Grid");
+            if off_turn && name != "Cyclonic Rift" {
+                continue;
+            }
+            let mut g = game_of(&["arzakon", "krenko-mono-red-goblins"], 1);
+            for n in on {
+                ready_perm(&mut g, P, n);
+            }
+            for n in ["Grave Titan", "Sol Ring"] {
+                ready_perm(&mut g, PlayerId(1), n);
+            }
+            g.active = Some(if off_turn { PlayerId(1) } else { P });
+            let c = hand(&mut g, P, &[name])[0];
+            g.humans.add(
+                P,
+                Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+                    if r.kind == "priority" {
+                        return Answer::Action(serde_json::json!({"do":"pass"}));
+                    }
+                    let at = r.choices.iter().position(|x| x.contains("overload"));
+                    Answer::Pick(at.unwrap_or(0))
+                })),
+            );
+            for colour in ['W', 'U', 'B', 'R', 'G', 'C'] {
+                g.player_mut(P).pool.add(colour, 8);
+            }
+            let said = sim_core::human::human::cast(&mut g, P, c, "hand").unwrap();
+            assert_eq!(said, None, "{name}, {on:?}");
+            let blue = name == "Cyclonic Rift";
+            let off = on
+                .iter()
+                .filter(|&&n| (n == "Sapphire Medallion" && blue) || (n == "Ruby Medallion" && !blue && name != "Damn"))
+                .count() as u32;
+            let tax = on.iter().filter(|&&n| n == "Sphere of Resistance" || n == "Thorn of Amethyst").count() as u32;
+            let grid = if off_turn { 3 } else { 0 };
+            let mut want = (generic + tax + grid).saturating_sub(off) + pips;
+            if on.contains(&"Trinisphere") {
+                want = want.max(3);
+            }
+            assert_eq!(48 - g.player(P).pool.total(), want, "{name}, {on:?}");
+        }
+    }
+}
+
+/// a land that is a creature is summoning sick as any creature: no mana until it has been there since the turn began
+#[test]
+fn a_dryad_arbor_just_played_makes_no_mana() {
+    let mut g = table_with(&["marwyn-mono-green-elves", "krenko-mono-red-goblins"], 1, 40);
+    g.active = Some(P);
+    let l = lands(&mut g, P, "Dryad Arbor", 1, false)[0];
+    g.perm_mut(l).sick = true;
+    assert!(!sim_core::engine::mana::can_pay(&g, P, 0, "G", false));
+    g.perm_mut(l).sick = false;
+    assert!(sim_core::engine::mana::can_pay(&g, P, 0, "G", false));
+}
+
+/// Isochron Scepter and Sunforger cast as their ability resolves: not offered past an opponent's Teferi, Time Raveler
+#[test]
+fn scepter_and_sunforger_are_not_offered_past_teferi() {
+    use sim_core::ai::brain;
+    use sim_core::state::{DataKey, Val};
+    for teferi in [false, true] {
+        let mut g = game_of(&["arzakon", "krenko-mono-red-goblins"], 1);
+        g.active = Some(P);
+        lands(&mut g, P, "Plateau", 4, false);
+        ready_perm(&mut g, PlayerId(1), "Grave Titan");
+        if teferi {
+            ready_perm(&mut g, PlayerId(1), "Teferi, Time Raveler");
+        }
+        let s = ready_perm(&mut g, P, "Isochron Scepter");
+        let c = card(&g, "Swords to Plowshares");
+        g.player_mut(P).exile.push(c);
+        g.perm_mut(s).data.set(DataKey::Imprint, Val::Card(c));
+        let forger = ready_perm(&mut g, P, "Sunforger");
+        let bear = ready_perm(&mut g, P, "Memnite");
+        g.perm_mut(forger).attached = Some(bear);
+        g.player_mut(P).library.push(c);
+        g.player_mut(P).hand.clear();
+        let offers: Vec<String> = brain::main_options(&mut g, P, false).unwrap().into_iter().map(|o| o.label).collect();
+        for what in ["Isochron Scepter", "Sunforger: cast"] {
+            assert_eq!(offers.iter().any(|x| x.contains(what)), !teferi, "teferi {teferi}, {what}: {offers:?}");
+        }
+    }
+}
+
+/// Lavinia, Azorius Renegade counters a spell no mana was spent on: the alternative cost is not paid into her
+#[test]
+fn an_alternative_cost_is_not_paid_into_lavinia() {
+    use sim_core::engine::altcost;
+    for lavinia in [false, true] {
+        let mut g = game_of(&["kraum-tymna-blue-breach-midrange", "krenko-mono-red-goblins"], 1);
+        if lavinia {
+            ready_perm(&mut g, PlayerId(1), "Lavinia, Azorius Renegade");
+        }
+        let c = hand(&mut g, P, &["Misdirection", "Brainstorm"])[0];
+        assert_eq!(altcost::available(&g, P, c, None), !lavinia, "lavinia {lavinia}");
+    }
+}
+
+/// a tax or a ward paid while a line is under way takes the line's mana when there is no other
+#[test]
+fn a_tax_paid_mid_line_is_not_declined() {
+    use sim_core::engine::{mana, reserve};
+    let mut g = table_with(&["arzakon", "krenko-mono-red-goblins"], 1, 40);
+    g.active = Some(P);
+    lands(&mut g, P, "Swamp", 4, false);
+    let rest = vec![reserve::Later::ability(4, "")];
+    let paid = reserve::keeping(&mut g, P, rest, |g| mana::pay(g, P, 3, "", false).unwrap());
+    assert!(paid.ok());
+    assert!(mana::can_pay(&g, P, 1, "", false) && !mana::can_pay(&g, P, 2, "", false));
+}

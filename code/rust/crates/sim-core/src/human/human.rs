@@ -1572,7 +1572,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
             let each = if per > 1 { format!(", {per} mana for each before reductions") } else { String::new() };
             let prompt = format!("{cname}: choose X (the whole price is paid from your pool{each})");
-            xs[choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0)]
+            xs[pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?)]
         } else {
             0
         };
@@ -1633,11 +1633,6 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         if let Some(why) = problem {
             return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
         }
-        let spent = cast::take_mana_record(g, p);
-        if !cast::additional_cost(g, p, c, false)? {
-            return Ok(None); // cancelled
-        }
-        cast::put_mana_record(g, spent);
     }
     // every other choice that adds to the cost is made now, and the one total is paid at once (601.2b, 601.2f-h)
     let pays = |g: &Game, generic: u32, pips: &str| {
@@ -1658,12 +1653,12 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
         let prompt = format!("{cname}: choose X (it costs {{X}}{{X}}{{X}} more; 5X damage to each of up to X targets)");
-        let k = choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0) as u32;
+        let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?) as u32;
         more = 3 * k;
         ctx.x = k as i32;
     }
-    let (sg, sp) =
-        specs::choose_mana(g, p, c, &mut ctx, no_x, &|g, a, b| pays(g, more + a, &format!("{more_pips}{b}")))?;
+    let asked = specs::choose_mana(g, p, c, &mut ctx, no_x, &|g, a, b| pays(g, more + a, &format!("{more_pips}{b}")))?;
+    let (sg, sp) = pick!(asked);
     more += sg;
     more_pips.push_str(&sp);
     let tagged_x = d.tags.has(Tag::Tokx) || d.tags.has(Tag::Xtutor) || d.tags.has(Tag::Xdrain);
@@ -1692,7 +1687,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
                 let each = if per > 1 { format!(", {per} mana for each") } else { String::new() };
                 let prompt = format!("{cname}: choose X (paid from your pool{each})");
-                xs[choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0)]
+                xs[pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?)]
             } else {
                 0
             }
@@ -1708,6 +1703,19 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             mockingbird_pick(g, p, cost.plus(more, &more_pips).total(), &mut ctx)?;
         }
     }
+    // the Citadel card is still on top: asked before anything is paid
+    if cit && g.player(p).library.last() != Some(&c) {
+        return Ok(Some("The top card of your library has changed.".into()));
+    }
+    // the additional cost (a sacrifice, a discard) is paid once every choice is made, so that backing out of one of
+    // them (X) leaves nothing paid; it is paid before the mana (601.2h: in any order)
+    if d.has_dsl() {
+        let spent = cast::take_mana_record(g, p);
+        if !cast::additional_cost(g, p, c, false)? {
+            return Ok(None); // cancelled
+        }
+        cast::put_mana_record(g, spent);
+    }
     let problem = match alt_paid {
         true => mana::pay_card_extra(g, p, c, tgt_extra.0 + more, &format!("{}{more_pips}", tgt_extra.1)),
         false => mana::pay_card_from_pool(g, p, c, &cost.plus(more, &more_pips)),
@@ -1720,10 +1728,11 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         crate::glog!(g, "  {me} pays {life} life for {cname}'s Phyrexian mana");
     }
     if cit {
-        if g.player(p).library.last() != Some(&c) {
-            return Ok(Some("The top card of your library has changed.".into()));
+        // (it is on the stack: a cost that moved the library leaves it where it was)
+        let pl = g.player_mut(p);
+        if let Some(i) = pl.library.iter().rposition(|&x| x == c) {
+            pl.library.remove(i);
         }
-        g.player_mut(p).library.pop();
         let mv = ctx.mv.unwrap_or(d.face_mv); // of the part cast (a split card's half)
         engine::life::lose_life(g, p, mv as i32, Some(p), "other", None)?;
         g.player_mut(p).stat(intern("citadel_casts"), 1);

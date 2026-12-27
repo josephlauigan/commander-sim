@@ -610,10 +610,10 @@ pub fn choose_mana(
     ctx: &mut Ctx,
     no_x: bool,
     pays: &dyn Fn(&Game, u32, &str) -> bool,
-) -> Res<(u32, String)> {
+) -> Res<Option<(u32, String)>> {
     let name = g.db.get(c).name.to_string();
     let (mut more, mut more_pips) = (0u32, String::new());
-    let Some(asks) = spec(&name) else { return Ok((more, more_pips)) };
+    let Some(asks) = spec(&name) else { return Ok(Some((more, more_pips))) };
     for a in asks {
         match *a {
             Ask::X if no_x => ctx.x = 0,
@@ -625,7 +625,11 @@ pub fn choose_mana(
                 let x = if top > 0 {
                     let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
                     let pr = format!("{name}: choose X (paid from your pool)");
-                    choices::choose(g, p, "choose", &pr, &labels, None, None)?.unwrap_or(0) as u32
+                    // (backing out here undoes the cast: it does not mean X = 0)
+                    match choices::choose(g, p, "choose", &pr, &labels, Some("cancel"), None)? {
+                        Some(x) => x as u32,
+                        None => return Ok(None),
+                    }
                 } else {
                     0
                 };
@@ -669,7 +673,10 @@ pub fn choose_mana(
                     }
                     let xl: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
                     let pr = format!("{name}: choose X (damage to each target)");
-                    choices::choose(g, p, "choose", &pr, &xl, None, None)?.unwrap_or(0) as u32
+                    match choices::choose(g, p, "choose", &pr, &xl, Some("cancel"), None)? {
+                        Some(x) => x as u32,
+                        None => return Ok(None),
+                    }
                 };
                 more += x + k as u32;
                 ctx.x = x as i32;
@@ -691,7 +698,7 @@ pub fn choose_mana(
             _ => {}
         }
     }
-    Ok((more, more_pips))
+    Ok(Some((more, more_pips)))
 }
 
 /// The person names a player (any alive, targetable one; you too).

@@ -1292,6 +1292,7 @@ fn scepter_use(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<
     // (the copy is cast without mana: a hoser counters it, a cost increase may be out of reach)
     if name(g, c) == "Dramatic Reversal"
         || !cast_allowed(g, p, c, "exile")
+        || !crate::impls::line_check::instant_speed_ok(g, p)
         || crate::engine::cast::ai_wastes_free_cast(g, p, c)
     {
         return Ok(vec![]);

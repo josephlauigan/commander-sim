@@ -173,8 +173,10 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
                 let xs = choices::amount_choices(top as u32);
                 let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
                 let prompt = format!("{}: choose X", g.db.get(c).name);
-                let x = xs[choices::choose_one(g, o, "choose", &prompt, &labels)?] as i32;
-                price = gycast::price(g, o, c, x);
+                let Some(k) = choices::choose(g, o, "choose", &prompt, &labels, Some("cancel"), None)? else {
+                    return Ok(()); // backed out: not cast (not X = 0)
+                };
+                price = gycast::price(g, o, c, xs[k] as i32);
             }
         }
         if !mana::tap_to_pay(g, o, price.generic(), price.pips())? {
