@@ -60,6 +60,10 @@ pub struct RawCard {
     /// how many {X} symbols its printed cost has (0 for none; older exports have no field)
     #[serde(default)]
     pub xcount: u32,
+    /// whose library it can take cards from with nothing to choose: "s" its controller's, "o" another player's (from its
+    /// Oracle text at export; empty for neither)
+    #[serde(default)]
+    pub takes: String,
     /// the condition a land enters untapped under ([kind, args...]), from its Oracle text
     pub enters_rule: Option<Vec<serde_json::Value>>,
     /// a land's basic land types ("island", "swamp" ...) and whether it's a basic land

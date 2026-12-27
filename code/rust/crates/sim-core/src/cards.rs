@@ -295,6 +295,10 @@ pub struct CardDef {
     pub hybrid: Box<str>,
     /// how many {X} symbols its printed cost has (practice mode asks the person for X when it is not 0)
     pub xcount: u32,
+    /// it can draw (or mill, or exile from) its controller's library with nothing to choose (`RawCard::takes`)
+    pub takes_own: bool,
+    /// ... another player's library
+    pub takes_others: bool,
     /// the condition a land enters untapped under, if its text has one
     pub enters_rule: Option<EnterRule>,
     /// a land's basic land types, as colours (Plains W ... Forest G)
@@ -413,6 +417,11 @@ impl CardDef {
             phyrexian: r.phyrexian.as_str().into(),
             hybrid: r.hybrid.concat().into(),
             xcount: r.xcount,
+            // (and the tags the upkeep takes a card for, whatever the card's text says: an engine's draw, Panoptic
+            // Mirror's copy of a draw spell)
+            takes_own: r.takes.contains('s')
+                || ["eng", "bolas", "spider", "panoptic"].iter().any(|t| r.tags.contains_key(*t)),
+            takes_others: r.takes.contains('o'),
             enters_rule: match &r.enters_rule {
                 Some(v) => Some(EnterRule::from_json(v).map_err(at)?),
                 None => None,
@@ -462,6 +471,7 @@ pub fn engine_made() -> Vec<RawCard> {
         phyrexian: String::new(),
         hybrid: vec![],
         xcount: 0,
+        takes: String::new(),
         enters_rule: None,
         land_types: vec![],
         basic: false,

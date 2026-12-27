@@ -184,12 +184,13 @@ fn identity(cd: &Cd, cache: &Cache) -> J {
 
 /// one card's record in cards.json
 pub fn card_record(cd: &Cd, cache: &Cache, hooks: Option<&Hooks>) -> J {
+    let takes = cardinfo::takes(cache, cd);
     let land = cd.land();
     let (lt, basic) = if land { cardinfo::land_types(cache, &cd.name) } else { (vec![], false) };
     let hybrid = cardinfo::hybrid(cache, cd);
     let mut events: Vec<&String> = hooks.map(|h| h.events.iter().collect()).unwrap_or_default();
     events.sort();
-    J::Obj(obj! {
+    let mut out = obj! {
         "name" => cd.name.as_str(),
         "types" => cd.types.as_str(),
         "generic" => cd.generic,
@@ -218,7 +219,11 @@ pub fn card_record(cd: &Cd, cache: &Cache, hooks: Option<&Hooks>) -> J {
         "basic" => basic,
         "python_hooks" => J::Arr(events.into_iter().map(|s| J::from(s.as_str())).collect()),
         "spell_prio" => hooks.is_some_and(|h| h.prio),
-    })
+    };
+    if !takes.is_empty() {
+        out.0.push(("takes".to_string(), J::from(takes.as_str())));
+    }
+    J::Obj(out)
 }
 
 /// the colour identity in WUBRG order
