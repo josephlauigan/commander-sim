@@ -213,6 +213,7 @@ fn generated_damage_kill_claims_match_resolution() {
 #[test]
 #[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn shock_life_payment_is_impossible_under_a_life_lock() {
+    let mut results = vec![];
     for human in [false, true] {
         let mut g = game();
         hand(&mut g, P, &["Brainstorm"]);
@@ -221,9 +222,10 @@ fn shock_life_payment_is_impossible_under_a_life_lock() {
             person(&mut g, P, &["yes"]);
         }
         let c = card(&g, "Watery Grave");
-        assert!(turn::entering_tapped(&mut g, P, c).unwrap(), "human={human}: {:?}", g.log);
-        assert_eq!(g.player(P).life, 40);
+        let tapped = turn::entering_tapped(&mut g, P, c).unwrap();
+        results.push((tapped, g.player(P).life));
     }
+    assert_eq!(results, vec![(true, 40), (true, 40)], "AI, then person");
 }
 
 #[test]
