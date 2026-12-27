@@ -1,4 +1,4 @@
-//! Independent review of the second and third repair rounds. Each ignored case is an open defect.
+//! Independent review of the second and third repair rounds, with the races their repair fixed.
 //! The page cases run the served `static/app.js` in `node` against responses taken from the real dispatcher.
 #[path = "session_common/mod.rs"]
 mod sess;
@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -46,17 +47,45 @@ impl Drop for Temp {
     }
 }
 
+/// holds the next caller that passes it until the test lets it go
+#[derive(Default)]
+struct Gate(Mutex<Option<(Sender<()>, Receiver<()>)>>);
+impl Gate {
+    fn arm(&self) -> (Receiver<()>, Sender<()>) {
+        let ((at, reached), (go, wait)) = (channel(), channel());
+        *self.0.lock().unwrap() = Some((at, wait));
+        (reached, go)
+    }
+    fn pass(&self) {
+        let armed = self.0.lock().unwrap().take();
+        if let Some((at, wait)) = armed {
+            at.send(()).unwrap();
+            wait.recv_timeout(WAIT).unwrap();
+        }
+    }
+}
+
 /// a session that asks one decision and can refuse its answer
 #[derive(Default)]
 struct Refusing {
     events: Mutex<Vec<Value>>,
     refuse: AtomicBool,
+    /// a second person, "b", plays too
+    two: bool,
+    answers: Mutex<Vec<String>>,
+    at_answers: Gate,
+    at_autopass: Gate,
 }
 impl SessionApi for Refusing {
     fn info(&self) -> Info {
-        Info { deck: "a".into(), humans: vec!["a".into()], waiting: true, ..Default::default() }
+        let mut humans = vec!["a".to_string()];
+        if self.two {
+            humans.push("b".into());
+        }
+        Info { deck: "a".into(), humans, waiting: true, ..Default::default() }
     }
     fn autopass_of(&self, _: &str) -> String {
+        self.at_autopass.pass();
         "respond".into()
     }
     fn events_after(&self, cursor: u64, _: Duration) -> (u64, Vec<Value>) {
@@ -78,11 +107,13 @@ impl SessionApi for Refusing {
     fn try_it(&self, _: &Value, _: &str) -> Option<String> {
         None
     }
-    fn undo_point(&self, _: i64, _: &str) -> Option<usize> {
-        None
+    fn undo_point(&self, _: i64, seat: &str) -> Option<usize> {
+        self.answers.lock().unwrap().iter().rposition(|s| s == seat)
     }
     fn answer_seats(&self) -> Vec<String> {
-        vec![]
+        let seats = self.answers.lock().unwrap().clone();
+        self.at_answers.pass(); // what was read is now old
+        seats
     }
     fn has_try_entry(&self, _: &Value, _: &str) -> bool {
         false
@@ -150,7 +181,6 @@ function load(fetch) {{
 /// The server answers every refused `/api/answer` with 409 and keeps the decision pending. The page restores the
 /// prompt only when the status is not 409, so it never does: the page is left with no prompt.
 #[test]
-#[ignore = "open: the page never restores the prompt after a refused answer (every refusal is a 409)"]
 fn a_refused_answer_leaves_the_page_prompt_restored() {
     let dir = Temp::new();
     let h = dir.hub();
@@ -185,7 +215,6 @@ assert.equal(run('pending?.id'), before.pending.id, 'the server still waits, but
 /// The page keeps the highest game number it has seen. A restarted server counts from 0 again, so a page waiting on
 /// the join or lobby screen then reads its own stale state for ever. Before this round the next poll recovered.
 #[test]
-#[ignore = "open: after a server restart the page ignores every state it is given"]
 fn a_waiting_page_recovers_after_the_server_restarts() {
     let dir = Temp::new();
     let state = |h: &Arc<Hub>| {
@@ -213,6 +242,117 @@ assert.equal(r.data.game_no, {no}, 'the restarted server\'s state was thrown awa
     ));
 }
 
+/// The host clicks Cancel after the friend has joined and before the lobby's next poll: the quit is refused, and the
+/// page must show the running game rather than the setup screen.
+#[test]
+fn a_cancel_that_loses_to_a_join_shows_the_running_game() {
+    let dir = Temp::new();
+    let h = dir.hub();
+    let code = h.open_lobby(&json!({"deck":"noctis","images":false}), "tok", Some(Arc::new(Refusing::default())));
+    let code = code.unwrap();
+    let site = Site::new(h.clone(), dir.0.clone(), dir.0.clone());
+    let (_, lobby) = call(&site, "GET", "/api/state", json!({}));
+    assert!(lobby["lobby"].is_object(), "{lobby}");
+    assert_eq!(h.join("guest", &json!(code), &json!("zirda")), None);
+    let (status, refusal) = call(&site, "POST", "/api/quit", json!({"game_no": lobby["game_no"]}));
+    assert_eq!(status, 409, "{refusal}");
+    let (_, running) = call(&site, "GET", "/api/state", json!({}));
+    assert!(running["game"].is_object(), "{running}");
+    h.shutdown();
+    page(&format!(
+        r#"
+const states = [{lobby}, {running}];
+const nodes = {{}}, screens = [];
+let entered = 0;
+const context = vm.createContext({{
+  fetch: async (path) => path === '/api/quit' ? response({status}, {refusal}) : response(200, states.shift()),
+  location: {{ port: '8000' }}, catalog: {{ decks: [] }}, inFormat: () => '', toast: () => {{}},
+  el: (tag, attrs = {{}}, ...kids) => ({{ tag, attrs, kids }}),
+  $: (sel) => nodes[sel] ||= {{ replaceChildren(...kids) {{ this.kids = kids; }} }},
+  screen: (name) => screens.push(name), enterGame: async () => {{ entered++; }},
+  setTimeout: () => 0, clearTimeout: () => {{}},
+}});
+vm.runInContext(cut('let gameNo =', '// ------------------------------------------------------------------ the table')
+  + cut('let pollTimer =', 'let joinDeck ='), context);
+await vm.runInContext('showLobby()', context);
+const find = (n) => Array.isArray(n) ? n.map(find).find(Boolean)
+  : n?.kids && (n.kids.includes('Cancel') ? n : find(n.kids));
+await find(nodes['#lobby'].kids).attrs.onclick();
+assert.deepEqual(screens, ['lobby'], 'the page left the lobby for the wrong screen');
+assert.equal(entered, 1, 'the running game is not shown');
+"#
+    ));
+}
+
+/// Two refreshes of the proposal's text, the one that read first applying last.
+#[test]
+fn a_late_refresh_never_puts_an_older_count_back() {
+    let dir = Temp::new();
+    let h = dir.hub();
+    let s = Arc::new(Refusing { two: true, answers: Mutex::new(vec!["a".into()]), ..Default::default() });
+    h.new_game(&json!({"images":false}), Some(s.clone()), HashMap::new()).unwrap();
+    until("a request", || h.pending_of("a").is_some());
+    assert_eq!(h.request_rewind("a", "undo", &json!(1)).0, None);
+    let (reached, go) = s.at_answers.arm();
+    let early = h.clone();
+    let early = std::thread::spawn(move || early.state(Some("b"), false));
+    reached.recv_timeout(WAIT).unwrap();
+    s.answers.lock().unwrap().push("a".into());
+    h.state(Some("b"), false);
+    go.send(()).unwrap();
+    early.join().unwrap();
+    let events = h.events_after(0, Duration::ZERO);
+    let last = events.iter().rfind(|e| e["kind"] == "proposal").unwrap();
+    let text = last["proposal"]["text"].as_str().unwrap();
+    assert!(text.contains("take back 2 of their answers"), "{text}");
+    h.shutdown();
+}
+
+/// A new game replaces the running one while a state request is being answered.
+#[test]
+fn a_state_request_spanning_a_new_game_takes_its_seat_from_that_game() {
+    let dir = Temp::new();
+    let h = dir.hub();
+    let s = Arc::new(Refusing::default());
+    h.new_game(&json!({"images":false}), Some(s.clone()), HashMap::from([("tok".into(), "a".into())])).unwrap();
+    let (reached, go) = s.at_autopass.arm();
+    let (hub, root) = (h.clone(), dir.0.clone());
+    let asking = std::thread::spawn(move || {
+        let site = Site::new(hub, root.clone(), root);
+        call(&site, "GET", "/api/state", json!({})).1
+    });
+    reached.recv_timeout(WAIT).unwrap();
+    let next = Some(Arc::new(Refusing::default()) as Arc<dyn SessionApi>);
+    h.new_game(&json!({"images":false}), next, HashMap::from([("tok".into(), "b".into())])).unwrap();
+    go.send(()).unwrap();
+    let state = asking.join().unwrap();
+    assert_eq!(state["game"]["you"], "b", "the new game was rendered for the old game's seat");
+    h.shutdown();
+}
+
+/// A restarted server counts its games from 0 again, so an old page's number can name one of its games.
+#[test]
+fn a_command_from_before_a_restart_is_refused_though_the_numbers_match() {
+    let dir = Temp::new();
+    let run = || {
+        let h = dir.hub();
+        h.new_game(&json!({"images":false}), Some(Arc::new(Refusing::default())), HashMap::new()).unwrap();
+        let site = Site::new(h.clone(), dir.0.clone(), dir.0.clone());
+        let (_, state) = call(&site, "GET", "/api/state", json!({}));
+        (h, site, state)
+    };
+    let (first, _, old) = run();
+    first.shutdown();
+    let (restarted, site, new) = run();
+    assert_eq!(old["game_no"], new["game_no"]);
+    let (status, refusal) = call(&site, "POST", "/api/quit", json!({"game_no": old["game_no"], "run": old["run"]}));
+    assert_eq!((status, &refusal["old_game"]), (409, &json!(true)), "{refusal}");
+    assert!(call(&site, "GET", "/api/state", json!({})).1["game"].is_object(), "the old page ended the new game");
+    let (status, ok) = call(&site, "POST", "/api/quit", json!({"game_no": new["game_no"], "run": new["run"]}));
+    assert_eq!(status, 200, "{ok}");
+    restarted.shutdown();
+}
+
 struct Live(Arc<Session>);
 impl Drop for Live {
     fn drop(&mut self) {
@@ -238,7 +378,6 @@ fn answer_next(s: &Arc<Session>, cursor: &mut u64, ev: Value) -> Value {
 /// Both pages log "Undo: N actions taken back" from the reset's `undone`. An approved Undo now goes back to the pinned
 /// decision, taking later answers of the asker too, but still reports the count asked for.
 #[test]
-#[ignore = "open: the reset after an approved Undo understates how many of the asker's answers were taken back"]
 fn the_undo_message_counts_what_an_approved_undo_took_back() {
     let mut o = Options::new(sess::cali_engine(), "tymna_esior", "");
     o.partner = Some("jin_gitaxias".into());
