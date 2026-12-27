@@ -64,8 +64,9 @@ pub(crate) fn targets_on(g: &Game, p: PlayerId, m: &(u32, Vec<PermId>, u32)) -> 
 
 /// the modes other than the counter, as it resolves: return the creatures still there, then draw
 pub fn resolve_rest(g: &mut Game, p: PlayerId, bounce: &[PermId], draws: u32) -> Res {
+    let cols = g.db.id(NAME).map_or_else(Default::default, |c| g.db.get(c).colors);
     for &m in bounce {
-        if g.perm(m).on_bf && !g.perm(m).phased {
+        if g.perm(m).on_bf && !g.perm(m).phased && engine::values::may_target(g, p, cols, m) {
             crate::glog!(g, "    {NAME} returns {} to its owner's hand", g.perm(m).name);
             zones::bounce(g, m)?;
         }

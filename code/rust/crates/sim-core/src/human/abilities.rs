@@ -1004,7 +1004,7 @@ fn skite_targets(g: &Game, m: PermId) -> Vec<(u32, super::redirect::Old)> {
         }
         // a spell: may this target be changed to Spellskite by the spell's own words (CR 115.7a)
         let olds = super::redirect::old_targets(&it.ctx).into_iter();
-        let olds = olds.filter(|o| matches!(o, Old::Perm(_) | Old::Player(_)));
+        let olds = olds.filter(|o| matches!(o, Old::Perm(_) | Old::Player(_) | Old::Slot(_)));
         out.extend(olds.filter(|&o| super::redirect::may_change_to(g, it.id, o, m)).map(|o| (it.id, o)));
     }
     out
@@ -1021,7 +1021,7 @@ fn spellskite(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         .iter()
         .filter_map(|&(id, old)| {
             let it = g.stack.iter().find(|x| x.id == id)?;
-            let at = match old {
+            let at = match super::redirect::held(&it.ctx, old) {
                 Old::Perm(t) => legal::describe_target(g, p, Target::Perm(t)),
                 Old::Player(q) => legal::describe_target(g, p, Target::Player(q)),
                 _ => String::new(),

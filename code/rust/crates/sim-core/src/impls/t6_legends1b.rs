@@ -5,13 +5,13 @@
 use super::common::{WalkerAb, walker};
 use crate::cards::CardDb;
 use crate::engine::hooks as eh;
-use crate::engine::stack::ability_window;
 use crate::engine::values::pval;
 use crate::engine::zones::{Enter, enter, max_by, mill};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
+use crate::human::Target;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::Game;
+use crate::state::{AimRule, Game};
 use crate::sym::intern;
 use crate::tag::Tag;
 
@@ -97,12 +97,16 @@ fn untap_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(i64, f64)> {
             best = Some((arg, w));
         }
     };
+    // (each untapped permanent is a target: not one p's own shroud or protection keeps it from)
+    let cols = crate::engine::values::colors_of(g, src);
+    let aim = |m: PermId| crate::engine::values::may_target(g, p, cols, m);
     for &l in &g.player(p).lands {
-        if g.perm(l).on_bf && g.perm(l).tapped {
+        if g.perm(l).on_bf && g.perm(l).tapped && aim(l) {
             take((1 << 60) | l.0 as i64, land_yield(g, p, l) as f64);
         }
     }
-    let others: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| m != src && g.perm(m).tapped).collect();
+    let others = g.player(p).perms.iter().copied().filter(|&m| m != src && g.perm(m).tapped && aim(m));
+    let others: Vec<PermId> = others.collect();
     for &m in &others {
         take(m.0 as i64, perm_worth(g, p, m));
     }
@@ -164,21 +168,18 @@ fn untap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     bump(g, p);
     g.perm_mut(src).tapped = true; // the cost
     super::t0_captain::became_tapped(g, src);
-    if !ability_window(g, p, Some(src), "untap", None, None)? {
-        return Ok(true);
-    }
-    for m in targets {
-        if live(g, m) {
+    let aimed: Vec<Target> = targets.iter().copied().chain(land).map(Target::Perm).collect();
+    let words = move |g: &Game, n: PermId| n != src && (kind != 2 || is_leg_creature(g, n));
+    let rule = AimRule { ok: std::sync::Arc::new(words), more: kind == 2, each: true, any: false };
+    crate::engine::stack::ability_run_at(g, p, Some(src), None, "untap", None, &aimed, rule, |g, ts, _| {
+        for &t in ts {
+            let Target::Perm(m) = t else { continue };
             g.perm_mut(m).tapped = false;
-            crate::glog!(g, "    {} untaps {}", g.perm(src).name, g.perm(m).name);
+            let name = if Some(m) == land { g.db.get(g.perm(m).card()).name.to_string() } else { g.perm(m).name.to_string() };
+            crate::glog!(g, "    {} untaps {}", g.perm(src).name, name);
         }
-    }
-    if let Some(l) = land {
-        if g.perm(l).on_bf {
-            g.perm_mut(l).tapped = false;
-            crate::glog!(g, "    {} untaps {}", g.perm(src).name, g.db.get(g.perm(l).card()).name);
-        }
-    }
+        Ok(())
+    })?;
     Ok(true)
 }
 

@@ -498,7 +498,8 @@ fn pest_go(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res<bool> {
         }
         let dead: Vec<PermId> = all_creatures(g).into_iter().map(|x| x.1).filter(|&m| pest_kills(g, m, i)).collect();
         kill_all(g, dead, "destroy")?;
-        if g.over {
+        crate::engine::life::check_state(g)?; // between two activations
+        if g.over || !g.player(p).alive {
             break;
         }
     }

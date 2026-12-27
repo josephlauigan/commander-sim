@@ -14,6 +14,15 @@ use crate::tag::Tag;
 
 /// make play `a` for p: true if it did anything
 pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
+    let done = perform_one(g, p, a)?;
+    // state-based actions before anything more is done (CR 704.3): a player with no life or ten poison has lost
+    if done {
+        crate::engine::life::check_state(g)?;
+    }
+    Ok(done)
+}
+
+fn perform_one(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
     match a {
         Action::Cast { card, zone } => brain::do_cast(g, p, *card, *zone),
         Action::Removal { card, targets, kick, kind } => brain::cast_removal(g, p, *card, targets, *kick, *kind),

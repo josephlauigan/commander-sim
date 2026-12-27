@@ -7,6 +7,7 @@ use super::{Target, choices, legal};
 use crate::engine::repl;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::state::AimRule;
 use crate::state::Ctx;
 use crate::state::Game;
 use crate::state::{StackItem, StackKind};
@@ -394,10 +395,24 @@ pub enum Ready {
     Cancel,
     /// carry this out after the loyalty is paid and the ability resolves
     Go(Box<dyn Fn(&mut Game) -> Res>),
+    /// `Go` for an ability with targets: they are announced on it as it goes on the stack (CR 602.2b), and the effect
+    /// runs with those it still has and may still target as it resolves (`stack::ability_run_at`)
+    At(Vec<Target>, AimRule, Box<dyn Fn(&mut Game, &[Target]) -> Res>),
 }
 
 pub(super) fn go(f: impl Fn(&mut Game) -> Res + 'static) -> Res<Ready> {
     Ok(Ready::Go(Box::new(f)))
+}
+
+/// `Ready::At`. `players`: they are among the things it may target; `ok`: the permanents
+pub(super) fn go_at(
+    targets: Vec<Target>,
+    players: bool,
+    ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static,
+    f: impl Fn(&mut Game, &[Target]) -> Res + 'static,
+) -> Res<Ready> {
+    let rule = AimRule { ok: std::sync::Arc::new(ok), more: targets.len() > 1, each: true, any: players };
+    Ok(Ready::At(targets, rule, Box::new(f)))
 }
 
 pub(super) type WalkEff = fn(&mut Game, PlayerId, PermId) -> Res<Ready>;
@@ -446,30 +461,54 @@ pub(super) fn walker_run(
         (false, Some(cd)) => (None, Some(cd)),
         _ => (Some(m), None),
     };
-    let go_fn = match ready {
-        Ready::Go(f) => Some(f),
-        _ => None,
+    let (targets, rule, go_fn): (Vec<Target>, Option<AimRule>, Option<AimedEff>) = match ready {
+        Ready::At(t, rule, f) => (t, Some(rule), Some(f)),
+        Ready::Go(f) => (vec![], None, Some(Box::new(move |g: &mut Game, _: &[Target]| f(g)))),
+        _ => (vec![], None, None),
     };
     // a Rings of Brighthearth / Peter Parker's Camera copy: no loyalty is paid; it chooses its targets anew
     // (the effect's own question again; cancelling it keeps the original's targets)
-    crate::engine::stack::ability_run_w(g, p, src, cd, &name, None, None, 0.0, |g, is_copy| {
-        let mut again = None;
+    let run = |g: &mut Game, ts: &[Target], is_copy: bool| -> Res {
+        let mut again: Option<AimedEff> = None;
         if is_copy {
             super::walkers::tell_info(
                 g,
                 p,
                 &format!("The copy of {} {name}: choose new targets, or cancel to keep the original's.", pm_name(g, m)),
             );
-            if let Ready::Go(f2) = eff(g, p, m)? {
-                again = Some(f2);
+            match eff(g, p, m)? {
+                Ready::Go(f2) => again = Some(Box::new(move |g: &mut Game, _: &[Target]| f2(g))),
+                Ready::At(t, _, f2) => again = Some(Box::new(move |g: &mut Game, _: &[Target]| f2(g, &t))),
+                _ => {}
             }
         }
         if let Some(f) = again.as_ref().or(go_fn.as_ref()) {
-            f(g)?;
+            f(g, ts)?;
         }
         crate::engine::life::check_state(g)
-    })?;
+    };
+    match rule {
+        Some(rule) => {
+            crate::engine::stack::ability_run_at(g, p, src, cd, &name, None, &targets, rule, run)?;
+        }
+        None => {
+            crate::engine::stack::ability_run_w(g, p, src, cd, &name, None, None, 0.0, |g, c| run(g, &[], c))?;
+        }
+    }
     Ok(None)
+}
+
+/// a loyalty ability's effect on the targets it is given
+type AimedEff = Box<dyn Fn(&mut Game, &[Target]) -> Res>;
+
+/// the permanents among some targets
+pub(super) fn perms_of(ts: &[Target]) -> Vec<PermId> {
+    ts.iter().filter_map(|&t| if let Target::Perm(m) = t { Some(m) } else { None }).collect()
+}
+
+/// the players among some targets
+pub(super) fn players_of(ts: &[Target]) -> Vec<PlayerId> {
+    ts.iter().filter_map(|&t| if let Target::Player(q) = t { Some(q) } else { None }).collect()
 }
 
 /// cards._any_player: any living player (you included), None if cancelled
@@ -489,8 +528,9 @@ fn vraska_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     else {
         return Ok(Ready::Cancel);
     };
-    go(move |g| {
-        if g.perm(t).on_bf && g.player(g.perm(t).owner).perms.contains(&t) {
+    go_at(vec![Target::Perm(t)], false, |g, n| g.is_creature(n), move |g, ts| {
+        let Some(&t) = perms_of(ts).first() else { return Ok(()) };
+        if g.player(g.perm(t).owner).perms.contains(&t) {
             let q = g.perm(t).owner;
             let name = g.perm(t).name;
             crate::engine::zones::leave(g, t)?;
@@ -1419,14 +1459,15 @@ fn adventure_or_why(g: &Game, p: PlayerId, c: CardId) -> Result<CardId, String> 
 
 /// p casts the adventure half `h` of c, paid from the pool: it goes on the stack, `eff` carries it out for the player
 /// it resolves for, and the card goes on its adventure (held with the hand, marked). Countered: where the counter sends
-/// the card.
+/// the card. `eff` false: every target was illegal, so the spell does not resolve and the card goes to the graveyard
+/// (CR 608.2b)
 fn cast_adventure(
     g: &mut Game,
     p: PlayerId,
     c: CardId,
     h: CardId,
     ctx: Ctx,
-    eff: impl FnOnce(&mut Game, PlayerId, &Ctx) -> Res,
+    eff: impl FnOnce(&mut Game, PlayerId, &Ctx) -> Res<bool>,
 ) -> Res<Why> {
     let d = g.db.get(h);
     let (name, gn, pips) = (d.name.to_string(), d.generic, d.pips.to_string());
@@ -1445,7 +1486,11 @@ fn cast_adventure(
         return Ok(None);
     };
     // (its targets as it resolves: a response may have changed them)
-    eff(g, who, &now)?;
+    if !eff(g, who, &now)? {
+        crate::glog!(g, "    {name} fizzles (its target is gone or no longer legal)");
+        g.player_mut(p).gy.push(c);
+        return Ok(None);
+    }
     let pl = g.player_mut(p);
     if who == p {
         pl.hand.push(c);
@@ -1464,7 +1509,7 @@ fn footsteps(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     cast_adventure(g, p, c, h, Ctx { adventure: true, ..Ctx::default() }, |g, who, _| {
         crate::engine::zones::land_ramp(g, who, 1, false)?;
         crate::engine::tutors::shuffle_library(g, who);
-        Ok(())
+        Ok(true)
     })
 }
 
@@ -1483,12 +1528,13 @@ fn petty_theft(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let Some(t) = pick_perm(g, p, "target", prompt, &cands, Some("cancel"))? else { return Ok(None) };
     let ctx = Ctx { target: Some(t), adventure: true, ..Ctx::default() };
     cast_adventure(g, p, c, h, ctx, |g, who, now| {
-        let Some(t) = now.target else { return Ok(()) };
+        let Some(t) = now.target else { return Ok(false) };
         // (still an opponent's permanent it may target as it resolves)
         if !g.perm(t).on_bf || g.perm(t).owner == who || !crate::engine::values::may_target(g, who, colors, t) {
-            return Ok(());
+            return Ok(false);
         }
-        crate::engine::removal::apply_removal(g, Some(who), t, "bounce", None)
+        crate::engine::removal::apply_removal(g, Some(who), t, "bounce", None)?;
+        Ok(true)
     })
 }
 
@@ -1509,11 +1555,16 @@ fn overture(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let q = cands[k];
     cast_adventure(g, p, c, h, Ctx { face: Some(q), adventure: true, ..Ctx::default() }, |g, who, now| {
         // "target opponent", of whoever controls it now
-        let Some(q) = now.face.filter(|&q| g.player(q).alive && g.opps(who).any(|o| o == q)) else { return Ok(()) };
+        let Some(q) = now.face.filter(|&q| g.player(q).alive && g.opps(who).any(|o| o == q)) else {
+            return Ok(false);
+        };
         let n = g.player(q).library.len() / 2;
-        crate::engine::zones::mill(g, q, n)
+        crate::engine::zones::mill(g, q, n)?;
+        Ok(true)
     })
 }
+
+pub(crate) const FAITH_AND_GRIEF: &str = "Ishgard, the Holy See // Faith & Grief";
 
 fn faith_and_grief(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let h = match adventure_or_why(g, p, c) {
@@ -1537,14 +1588,17 @@ fn faith_and_grief(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
             None => break,
         }
     }
-    cast_adventure(g, p, c, h, Ctx { cards: chosen, adventure: true, ..Ctx::default() }, |g, _, now| {
+    cast_adventure(g, p, c, h, Ctx { cards: chosen, adventure: true, ..Ctx::default() }, |g, who, now| {
+        // "from your graveyard": of whoever controls it as it resolves
+        let mut any = false;
         for &x in &now.cards {
-            if let Some(i) = g.player(p).gy.iter().position(|&y| y == x) {
-                g.player_mut(p).gy.remove(i);
-                g.player_mut(p).hand.push(x);
+            if let Some(i) = g.player(who).gy.iter().position(|&y| y == x) {
+                g.player_mut(who).gy.remove(i);
+                g.player_mut(who).hand.push(x);
+                any = true;
             }
         }
-        Ok(())
+        Ok(any)
     })
 }
 
@@ -2032,7 +2086,7 @@ fn hand_ways(name: &str) -> Option<Vec<(&'static str, HandFn)>> {
         "Jidoor, Aristocratic Capital // Overture" => {
             vec![("Overture, its adventure ({4}{U}{U} sorcery): an opponent mills half their library", overture)]
         }
-        "Ishgard, the Holy See // Faith & Grief" => vec![(
+        FAITH_AND_GRIEF => vec![(
             "Faith & Grief, its adventure ({3}{W}{W} sorcery): return up to two artifacts or enchantments to your hand",
             faith_and_grief,
         )],
@@ -2354,9 +2408,14 @@ fn wanderer_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
         )?
     };
     let Some(t) = t else { return go(|_| Ok(())) };
-    go(move |g| {
-        if g.perm(t).on_bf && g.player(g.perm(t).owner).perms.contains(&t) {
-            crate::impls::zur::wanderer_exile(g, p, t)?;
+    let kinds = |g: &Game, n: PermId| {
+        g.is_creature(n) || crate::engine::values::ptypes(g, n).has(crate::cards::Types::ARTIFACT)
+    };
+    go_at(vec![Target::Perm(t)], false, kinds, move |g, ts| {
+        for t in perms_of(ts) {
+            if g.player(g.perm(t).owner).perms.contains(&t) {
+                crate::impls::zur::wanderer_exile(g, p, t)?;
+            }
         }
         Ok(())
     })
@@ -2771,16 +2830,14 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         } else {
             // the spell on the stack changes (every field that records the old target), and the live context with it
             super::redirect::retarget(g, id, super::redirect::New::Target(n));
+            let now = g.stack.iter().find(|x| x.id == id).map(|x| x.ctx.clone());
             if let Some((cc, live, _)) = g.cur_cast.as_mut()
                 && *cc == card
                 && !of_ability
+                && let Some(now) = now
             {
-                live.target = None;
-                live.face = None;
-                match n {
-                    Target::Player(q) => live.face = Some(q),
-                    Target::Perm(m) => live.target = Some(m),
-                }
+                (live.target, live.face, live.perms, live.faces, live.slots, live.host, live.victim) =
+                    (now.target, now.face, now.perms, now.faces, now.slots, now.host, now.victim);
             }
             crate::glog!(g, "    {} now targets {}", cname(g, card), legal::describe_target(g, p, n));
         }
@@ -3411,13 +3468,14 @@ fn theorist_minus2(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
             targets.push(t);
         }
     }
-    go(move |g| {
-        let cols = crate::engine::values::colors_of(g, m);
-        for &t in &targets {
-            // only a target that is still legal as the ability resolves (CR 608.2b)
-            if crate::impls::common::theorist_legal(g, p, cols, t) {
-                crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None)?;
-            }
+    let legal = move |g: &Game, n: PermId| {
+        crate::impls::common::theorist_legal(g, p, crate::engine::values::colors_of(g, m), n)
+    };
+    let targets = targets.into_iter().map(Target::Perm).collect();
+    // (only the targets still legal as the ability resolves: CR 608.2b)
+    go_at(targets, false, legal, move |g, ts| {
+        for t in perms_of(ts) {
+            crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None)?;
         }
         Ok(())
     })

@@ -29,11 +29,11 @@
 //! Never reached for an AI seat: `cards::abilities` is only asked for a person's permanent.
 
 use super::abilities::PermAbility;
-use super::cards::{Ready, go, loyalty, pick, pick_perm, pname, walker, walker_run};
+use super::cards::{Ready, go, go_at, loyalty, perms_of, pick, pick_perm, players_of, pname, walker, walker_run};
 use super::{Target, choices, legal};
 use crate::cards::Types;
 use crate::engine::chars::card_types;
-use crate::engine::values::{colors_of, protected_from, untargetable};
+use crate::engine::values::{colors_of, untargetable};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::lili_last_hope as lh;
@@ -185,10 +185,6 @@ fn pick_one(g: &Game, p: PlayerId, prompt: &str, cands: &[PermId], optional: boo
     pick_perm(g, p, "target", prompt, cands, Some(if optional { "no target" } else { "cancel" }))
 }
 
-fn on_table(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && g.players.iter().any(|q| q.perms.contains(&m) || q.lands.contains(&m))
-}
-
 // ------------------------------------------------------------------ Karn Liberated
 fn karn_lib_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     let ps: Vec<PlayerId> = g.players.iter().map(|q| q.id).filter(|&q| legal::player_targetable(g, q)).collect();
@@ -216,7 +212,8 @@ fn karn_lib_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
         return Ok(Ready::Cancel);
     };
     let q = ps[k];
-    go(move |g| {
+    let target = vec![Target::Player(q)];
+    go_at(target, true, |_, _| false, move |g, _| {
         let hand = g.player(q).hand.clone();
         if hand.is_empty() {
             crate::glog!(g, "    {} has no card in hand to exile", pname(g, q));
@@ -247,8 +244,8 @@ fn karn_lib_minus3(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     let Some(t) = pick_one(g, p, "Karn Liberated -3: exile which permanent?", &cands, false)? else {
         return Ok(Ready::Cancel);
     };
-    go(move |g| {
-        if on_table(g, t) {
+    go_at(vec![Target::Perm(t)], false, |_, _| true, move |g, ts| {
+        for t in perms_of(ts) {
             crate::engine::removal::apply_removal(g, Some(p), t, "exile", None)?;
         }
         Ok(())
@@ -277,8 +274,9 @@ fn ugin_minus3(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     let Some(t) = pick_one(g, p, "Ugin, the Ineffable -3: destroy which permanent?", &cands, false)? else {
         return Ok(Ready::Cancel);
     };
-    go(move |g| {
-        if on_table(g, t) {
+    let coloured = |g: &Game, n: PermId| !colors_of(g, n).is_empty();
+    go_at(vec![Target::Perm(t)], false, coloured, move |g, ts| {
+        for t in perms_of(ts) {
             crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
         }
         Ok(())
@@ -343,8 +341,9 @@ fn karn_gc_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
             true,
         )?
     };
-    go(move |g| {
-        let Some(t) = t.filter(|&t| on_table(g, t) && !g.is_creature(t)) else { return Ok(()) };
+    let artifact = |g: &Game, n: PermId| is_artifact(g, n) && !g.is_creature(n);
+    go_at(t.map(Target::Perm).into_iter().collect(), false, artifact, move |g, ts| {
+        let Some(&t) = perms_of(ts).first() else { return Ok(()) };
         let mv = crate::engine::values::mv_of(g, t) as i32;
         let x = g.perm_mut(t);
         let (pw, tg) = (x.pow, x.tgh);
@@ -442,8 +441,12 @@ fn ttr_minus3(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
             true,
         )?
     };
-    go(move |g| {
-        if let Some(t) = t.filter(|&t| on_table(g, t)) {
+    let kinds = |g: &Game, n: PermId| {
+        let t = card_types(g, n);
+        g.is_creature(n) || t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
+    };
+    go_at(t.map(Target::Perm).into_iter().collect(), false, kinds, move |g, ts| {
+        for t in perms_of(ts) {
             crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None)?;
         }
         crate::engine::zones::draw(g, p, 1, false)
@@ -491,13 +494,11 @@ fn w6_minus1(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
         return Ok(Ready::Cancel);
     };
     let t = tg[k];
-    go(move |g| {
-        if let Target::Perm(m) = t
-            && !on_table(g, m)
-        {
-            return Ok(()); // gone before the ability resolved
+    go_at(vec![t], true, crate::engine::stack::rule::creature_or_walker, move |g, ts| {
+        for &t in ts {
+            choices::apply_damage(g, p, t, 1, "Wrenn and Six", "burn")?;
         }
-        choices::apply_damage(g, p, t, 1, "Wrenn and Six", "burn")
+        Ok(())
     })
 }
 
@@ -518,8 +519,20 @@ fn arzakon_plus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
     let Some(k) = pick(g, p, "target", "Arzakon +2: 3 damage to which other target?", &labels)? else {
         return Ok(Ready::Cancel);
     };
-    let t: Tgt = tg[k];
-    go(move |g| crate::impls::model_gaps_a4::ping(g, p, m, t, 3))
+    let other = move |g: &Game, n: PermId| {
+        let all = crate::impls::arzakon::plus_targets(g, p, m);
+        all.iter().any(|t| matches!(t, Tgt::Perm(x) if *x == n))
+    };
+    go_at(vec![tg[k].target()], true, other, move |g, ts| {
+        for &t in ts {
+            let t = match t {
+                Target::Perm(x) => Tgt::Perm(x),
+                Target::Player(q) => Tgt::Player(q),
+            };
+            crate::impls::model_gaps_a4::ping(g, p, m, t, 3)?;
+        }
+        Ok(())
+    })
 }
 
 fn arzakon_minus3(_g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
@@ -536,10 +549,8 @@ fn venser_plus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     let Some(t) = pick_one(g, p, "Venser, the Sojourner +2: exile which permanent you own?", &cands, false)? else {
         return Ok(Ready::Cancel);
     };
-    go(move |g| {
-        if !on_table(g, t) {
-            return Ok(());
-        }
+    go_at(vec![Target::Perm(t)], false, move |g, n| g.perm(n).owner == p, move |g, ts| {
+        let Some(&t) = perms_of(ts).first() else { return Ok(()) };
         let (cd, token, name) = (g.perm(t).cd, g.perm(t).token, g.perm(t).name);
         crate::engine::zones::exile_perm(g, t)?;
         match cd {
@@ -575,10 +586,12 @@ fn emperor_plus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
     }
     let prompt = "The Wandering Emperor +1: put a +1/+1 counter on up to one target creature (it gains first strike)";
     let Some(t) = pick_one(g, p, prompt, &cands, true)? else { return go(|_| Ok(())) };
-    go(move |g| {
-        // still a legal target as it resolves, and a ward on it is paid or the ability is countered
-        if emp::emp_legal(g, p, m, t) && crate::engine::ward::pay_ward(g, p, t)? {
-            emp::emp_plus(g, p, t)?;
+    go_at(vec![Target::Perm(t)], false, move |g, n| emp::emp_legal(g, p, m, n), move |g, ts| {
+        // a ward on it is paid or the ability is countered
+        for t in perms_of(ts) {
+            if crate::engine::ward::pay_ward(g, p, t)? {
+                emp::emp_plus(g, p, t)?;
+            }
         }
         Ok(())
     })
@@ -597,9 +610,10 @@ fn emperor_minus2(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
     let Some(t) = pick_one(g, p, "The Wandering Emperor -2: exile which tapped creature?", &cands, false)? else {
         return Ok(Ready::Cancel);
     };
-    go(move |g| {
+    let tapped = move |g: &Game, n: PermId| g.perm(n).tapped && emp::emp_legal(g, p, m, n);
+    go_at(vec![Target::Perm(t)], false, tapped, move |g, ts| {
         // a target that is no longer a tapped creature it may target fizzles the whole ability: no life either
-        if g.perm(t).tapped && emp::emp_legal(g, p, m, t) {
+        for t in perms_of(ts) {
             crate::engine::removal::apply_removal(g, Some(p), t, "exile", None)?;
             if !g.perm(t).on_bf {
                 crate::engine::life::gain(g, p, 2)?;
@@ -631,8 +645,8 @@ fn lotv_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     let Some(q) = lotv_target(g, p, "Liliana of the Veil -2: which player sacrifices a creature?")? else {
         return Ok(Ready::Cancel);
     };
-    go(move |g| {
-        if g.player(q).alive {
+    go_at(vec![Target::Player(q)], true, |_, _| false, move |g, ts| {
+        for q in players_of(ts) {
             crate::engine::zones::edict(g, q, false)?;
         }
         Ok(())
@@ -647,10 +661,8 @@ fn lotv_minus6(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     else {
         return Ok(Ready::Cancel);
     };
-    go(move |g| {
-        if !g.player(q).alive {
-            return Ok(());
-        }
+    go_at(vec![Target::Player(q)], true, |_, _| false, move |g, ts| {
+        let Some(&q) = players_of(ts).first() else { return Ok(()) };
         let stuff = rules::stuff_of(g, q);
         let own = stuff.len() >= 2 && choices::yes_no(g, p, "Separate the piles yourself? (no: balanced by value)")?;
         let piles = if own {
@@ -689,15 +701,13 @@ fn sorin_plus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
     else {
         return Ok(Ready::Cancel);
     };
-    let t = tg[k];
-    go(move |g| {
-        if let Target::Perm(x) = t
-            && (!on_table(g, x) || protected_from(g, x, colors_of(g, m)))
-        {
-            return Ok(()); // gone, or protected from Sorin's colours, as the ability resolves
-        }
+    let walker = |g: &Game, n: PermId| card_types(g, n).has(Types::PLANESWALKER);
+    go_at(vec![tg[k]], true, walker, move |g, ts| {
         let by = choices::by(g, Some(m));
-        choices::apply_damage_by(g, p, t, 1, SORIN, "burn", by).map(|_| ())
+        for &t in ts {
+            choices::apply_damage_by(g, p, t, 1, SORIN, "burn", by)?;
+        }
+        Ok(())
     })
 }
 
@@ -772,10 +782,12 @@ fn elspeth_pump(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
     else {
         return Ok(Ready::Cancel);
     };
-    go(move |g| {
-        // still a legal target as it resolves, and a ward on it is paid or the ability is countered
-        if elspeth::pump_legal(g, p, m, t) && crate::engine::ward::pay_ward(g, p, t)? {
-            elspeth::pump(g, t);
+    go_at(vec![Target::Perm(t)], false, move |g, n| elspeth::pump_legal(g, p, m, n), move |g, ts| {
+        // a ward on it is paid or the ability is countered
+        for t in perms_of(ts) {
+            if crate::engine::ward::pay_ward(g, p, t)? {
+                elspeth::pump(g, t);
+            }
         }
         Ok(())
     })
@@ -790,9 +802,10 @@ fn lh_plus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
     } else {
         pick_one(g, p, "Liliana, the Last Hope +1: which creature gets -2/-1 until your next turn?", &cands, true)?
     };
-    go(move |g| match t {
-        // still a legal target as it resolves, and a ward on it is paid or the ability is countered
-        Some(t) => lh::plus_resolve(g, p, m, t),
+    let legal = move |g: &Game, n: PermId| lh::plus_legal(g, p, m, n);
+    go_at(t.map(Target::Perm).into_iter().collect(), false, legal, move |g, ts| match perms_of(ts).first() {
+        // a ward on it is paid or the ability is countered
+        Some(&t) => lh::plus_resolve(g, p, m, t),
         None => Ok(()),
     })
 }

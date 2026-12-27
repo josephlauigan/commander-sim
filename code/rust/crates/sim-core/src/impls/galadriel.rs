@@ -1344,11 +1344,6 @@ fn bribery_from(g: &Game, q: PlayerId) -> Option<(CardId, f64)> {
     best
 }
 
-/// galadriel.eerie_return: the cards come back at the beginning of the next end step
-fn eerie_return(g: &mut Game, p: PlayerId, cards: &[CardId]) {
-    g.eot_returns.extend(cards.iter().map(|&c| (p, c)));
-}
-
 /// galadriel.eot_returns (CI.eot_returns): the beginning of the end step: creatures exiled by Eerie Interlude return
 /// under their owner's control
 pub fn eot_returns(g: &mut Game) -> Res {
@@ -1387,8 +1382,9 @@ pub fn interlude(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res {
     g.resolving -= 1;
     g.cur_batch = prev_batch;
     let back = back?;
-    eerie_return(g, p, &back);
-    let names: Vec<&str> = back.iter().map(|&c| &*g.db.get(c).name).collect();
+    // (each comes back under its owner's control, `eot_returns`)
+    g.eot_returns.extend(back.iter().copied());
+    let names: Vec<&str> = back.iter().map(|&(_, c)| &*g.db.get(c).name).collect();
     crate::glog!(
         g,
         "    Eerie Interlude exiles {} until the end step",
@@ -1400,18 +1396,18 @@ pub fn interlude(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res {
     Ok(())
 }
 
-/// the cards of the creatures of p's in ms that Eerie Interlude exiled (tokens are gone for good)
-fn interlude_exile(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res<Vec<CardId>> {
+/// (owner, card) of the creatures of p's in ms that Eerie Interlude exiled (tokens are gone for good)
+fn interlude_exile(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res<Vec<(PlayerId, CardId)>> {
     let mut back = vec![];
     for &m in ms {
         if !controls(g, p, m) {
             continue;
         }
-        let (cd, tok) = (g.perm(m).cd, g.perm(m).token);
+        let (cd, owner, tok) = (g.perm(m).cd, g.perm(m).orig, g.perm(m).token);
         leave(g, m)?;
         if !tok && let Some(cd) = cd {
-            g.player_mut(p).exile.push(cd);
-            back.push(cd);
+            g.player_mut(owner).exile.push(cd);
+            back.push((owner, cd));
         }
         crate::engine::zones::exiled_from_bf(g, m, None)?; // (a token is exiled too, and does not come back)
     }

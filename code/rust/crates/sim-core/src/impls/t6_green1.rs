@@ -11,13 +11,14 @@ use crate::cards::CardDb;
 use crate::engine::hooks as eh;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::trigger_window;
 use crate::engine::turn::remove_land;
 use crate::engine::zones::min_by;
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
+use crate::human::Target;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::Game;
+use crate::state::{AimRule, Game};
 use crate::tag::Tag;
 
 fn owner(g: &Game, m: PermId) -> PlayerId {
@@ -119,10 +120,8 @@ fn oboro_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let cd = g.perm(b).card();
     remove_land(g, p, b, Some(crate::engine::zones::Zone::Hand));
-    if !ability_window(g, p, Some(src), "untap target land", None, None)? {
-        return Ok(true);
-    }
-    if land_on(g, p, t) {
+    let land = |g: &Game, n| !crate::engine::stack::rule::nonland(g, n);
+    crate::engine::stack::ability_run_on(g, p, src, "untap target land", t, land, |g, t| {
         g.perm_mut(t).tapped = false;
         crate::glog!(
             g,
@@ -131,7 +130,8 @@ fn oboro_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             g.db.get(cd).name,
             g.db.get(g.perm(t).card()).name
         );
-    }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -198,13 +198,11 @@ fn earthcraft_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         return Ok(false);
     }
     g.perm_mut(c).tapped = true; // the cost
-    if !ability_window(g, p, Some(src), "untap target basic land", None, None)? {
-        return Ok(true);
-    }
-    if land_on(g, p, l) && is_basic_land(g, l) {
+    crate::engine::stack::ability_run_on(g, p, src, "untap target basic land", l, is_basic_land, |g, l| {
         g.perm_mut(l).tapped = false;
         crate::glog!(g, "    Earthcraft: {} taps to untap {}", g.perm(c).name, g.db.get(g.perm(l).card()).name);
-    }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -265,15 +263,23 @@ fn candelabra_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     };
     pay(g, p, cost, "", false)?;
     g.perm_mut(src).tapped = true; // the cost
-    if !ability_window(g, p, Some(src), "untap target lands", None, None)? {
-        return Ok(true);
-    }
-    for l in ls {
-        if land_on(g, p, l) {
-            g.perm_mut(l).tapped = false;
+    let aimed: Vec<Target> = ls.iter().copied().map(Target::Perm).collect();
+    let rule = AimRule {
+        ok: std::sync::Arc::new(|g: &Game, n| !crate::engine::stack::rule::nonland(g, n)),
+        more: ls.len() > 1,
+        each: true,
+        any: false,
+    };
+    let name = "untap target lands";
+    crate::engine::stack::ability_run_at(g, p, Some(src), None, name, None, &aimed, rule, |g, ts, _| {
+        for &t in ts {
+            if let Target::Perm(l) = t {
+                g.perm_mut(l).tapped = false;
+            }
         }
-    }
-    crate::glog!(g, "    {} untaps {} lands ({})", g.player(p).name, arg, g.perm(src).name);
+        crate::glog!(g, "    {} untaps {} lands ({})", g.player(p).name, ts.len(), g.perm(src).name);
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -381,20 +387,19 @@ fn speaker_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, cost, "", false)?;
     g.perm_mut(src).tapped = true;
-    if !ability_window(g, p, Some(src), "untap target permanent", None, None)? {
-        return Ok(true);
-    }
-    if let Some(m) = target {
-        if untap_perm(g, m) {
-            crate::glog!(g, "    Formidable Speaker untaps {}", g.perm(m).name);
+    let m = target.unwrap_or(PermId(arg.max(0) as u32));
+    let another = move |_: &Game, n| n != src;
+    crate::engine::stack::ability_run_on(g, p, src, "untap target permanent", m, another, |g, m| {
+        if target.is_some() {
+            if untap_perm(g, m) {
+                crate::glog!(g, "    Formidable Speaker untaps {}", g.perm(m).name);
+            }
+        } else if land_on(g, p, m) {
+            g.perm_mut(m).tapped = false;
+            crate::glog!(g, "    Formidable Speaker untaps {}", g.db.get(g.perm(m).card()).name);
         }
-    } else {
-        let l = PermId(arg as _);
-        if land_on(g, p, l) {
-            g.perm_mut(l).tapped = false;
-            crate::glog!(g, "    Formidable Speaker untaps {}", g.db.get(g.perm(l).card()).name);
-        }
-    }
+        Ok(())
+    })?;
     Ok(true)
 }
 

@@ -6,7 +6,7 @@
 
 use crate::cards::{CardDb, Types};
 use crate::engine::removal::apply_removal;
-use crate::engine::values::{epow, may_target, mv_of, player_hexproof_from, ptypes, pval};
+use crate::engine::values::{epow, may_target, may_target_player, mv_of, player_hexproof_from, ptypes, pval};
 use crate::engine::zones::max_by;
 use crate::flow::Res;
 use crate::hooks::Registry;
@@ -278,9 +278,18 @@ fn wave_picks(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (Vec<usize>, Vec<P
     (vec![], picks.collect())
 }
 
-/// Settle the Wreckage: the creatures of the player it targets are exiled (attacking or not: it is cast as a sweeper)
+/// Settle the Wreckage: the attacking creatures of the player it targets are exiled, and that player may search for as
+/// many basic lands, which enter tapped
 fn settle_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let Some(q) = ctx.victim.filter(|&q| g.player(q).alive) else { return Ok(intern("gy")) };
+    let attacking: Vec<PermId> =
+        g.player(q).perms.iter().copied().filter(|&m| g.is_creature(m) && g.in_combat.contains(&m)).collect();
     crate::engine::removal::apply_wipe(g, p, intern("settle"), Some(c), ctx)?;
+    let n = attacking.into_iter().filter(|&m| !g.perm(m).on_bf).count() as u32;
+    if n > 0 && !g.over && g.player(q).alive {
+        crate::engine::zones::land_ramp(g, q, n, true)?;
+        crate::human::choices::shuffle_library(g, q);
+    }
     Ok(intern("gy"))
 }
 
@@ -316,6 +325,34 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 pub(crate) fn aimed_at(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
     let aimed = find(g, c).is_some_and(|x| x.aimed);
     aimed && ctx.face.is_none() && ctx.target.is_some_and(|t| g.perm(t).owner != p)
+}
+
+/// is c one of these with a target that is an artifact, not just any permanent
+pub(crate) fn takes_artifacts(g: &Game, c: CardId) -> bool {
+    find(g, c).is_some_and(|card| {
+        let parts = card.modes.iter().flat_map(|m| m.1.iter());
+        parts.into_iter().any(|x| matches!(x.want, Want::Artifact | Want::ArtifactOrCreature | Want::ArtifactOrEnchantment))
+    })
+}
+
+/// may some target of c be permanent m (true for a card that isn't one of these, or targets no permanent)
+pub(crate) fn takes_some(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
+    let Some(card) = find(g, c) else { return true };
+    let mut parts = card.modes.iter().flat_map(|x| x.1.iter()).filter(|x| x.want != Want::Player).peekable();
+    parts.peek().is_none() || parts.any(|x| takes_perm(g, p, c, x.want, m))
+}
+
+/// may c be cast with no target at all: each of its targets is "up to" or "any number of" (CR 601.2c)
+pub(crate) fn may_cast_none(g: &Game, c: CardId) -> bool {
+    find(g, c).is_some_and(|card| card.modes.iter().flat_map(|m| m.1.iter()).all(|x| x.min == 0))
+}
+
+/// may be cast and yet not worth it: c does nothing but to its targets, and there is none (Baral's Expertise also casts
+/// a spell)
+pub(crate) fn nothing_to_aim(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let Some(card) = find(g, c) else { return false };
+    let mut parts = card.modes.iter().flat_map(|m| m.1.iter());
+    may_cast_none(g, c) && card.name != "Baral's Expertise" && parts.all(|x| cands(g, p, c, x.want).is_empty())
 }
 
 // ------------------------------------------------------------------ what may be targeted
@@ -354,9 +391,7 @@ fn takes_perm(g: &Game, p: PlayerId, c: CardId, want: Want, m: PermId) -> bool {
 }
 
 fn takes_player(g: &Game, p: PlayerId, c: CardId, want: Want, q: PlayerId) -> bool {
-    matches!(want, Want::Any | Want::Player)
-        && g.player(q).alive
-        && (q == p || (legal::player_targetable(g, q) && !player_hexproof_from(g, q, g.db.get(c).colors)))
+    matches!(want, Want::Any | Want::Player) && may_target_player(g, p, q, g.db.get(c).colors)
 }
 
 fn takes(g: &Game, p: PlayerId, c: CardId, want: Want, pick: Pick) -> bool {
@@ -399,6 +434,11 @@ fn layout(g: &Game, p: PlayerId, c: CardId, card: &Card, ctx: &Ctx) -> Vec<Slot>
             N::Kicks => 1 + ctx.kicks as usize,
             N::Opponents => taken.unwrap_or_else(|| g.opps(p).count()),
             N::AnyNumber => taken.unwrap_or_else(|| cands(g, p, c, part.want).len()),
+        };
+        // a damage divided among the targets gives each at least 1: no more targets than damage (CR 601.2d)
+        let n = match card.name.starts_with("Shatterskull") {
+            true => n.min(crate::impls::t6_lands::smash_damage(ctx.x.max(0)) as usize),
+            false => n,
         };
         out.extend((0..n).map(|i| Slot { want: part.want, required: i < part.min, group }));
     }
@@ -698,30 +738,73 @@ pub(crate) fn announce(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> R
     Ok(true)
 }
 
-/// "you may choose new targets for the copy" (CR 707.10c), the AI's: its pick now, the original's where it has none
+/// "you may choose new targets for the copy" (CR 707.10c), the AI's: each target it has may become the AI's pick for
+/// that slot; a slot the spell left empty stays empty, so a copy never has more targets than the spell. Also the new
+/// controller's choice of a spell that changes hands
 pub(crate) fn copy_ai(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> bool {
     let Some(card) = find(g, c) else { return false };
     if !ctx.announced {
         ai_announce(g, p, c, card, ctx);
         return true;
     }
-    let mut fresh = ctx.clone();
-    (fresh.target, fresh.face, fresh.host, fresh.victim) = (None, None, None, None);
-    (fresh.perms, fresh.faces, fresh.slots, fresh.announced) = (vec![], vec![], vec![], false);
+    // (the modes, X and kicks are the spell's)
+    let mut fresh = Ctx { modes: ctx.modes.clone(), x: ctx.x, kicks: ctx.kicks, ..Ctx::default() };
     ai_announce(g, p, c, card, &mut fresh);
-    // (the modes can't be changed: with others, its picks are not for these slots)
-    if fresh.modes == ctx.modes && fresh.slots.len() == ctx.slots.len() {
-        let picks: Vec<Pick> =
-            fresh.slots.iter().zip(&ctx.slots).map(|(&new, &old)| if new == NONE { old } else { new }).collect();
-        host_fields(card, ctx, &picks);
-        set(g, p, ctx, picks);
+    let slots = layout(g, p, c, card, ctx);
+    let mut picks = ctx.slots.clone();
+    picks.resize(slots.len(), NONE);
+    if fresh.modes == ctx.modes {
+        for i in 0..slots.len() {
+            let new = fresh.slots.get(i).copied().unwrap_or(NONE);
+            if picks[i] != NONE && new != NONE && open_to(g, p, c, &slots, &picks, i).iter().any(|&t| pick_of(t) == new)
+            {
+                picks[i] = new;
+            }
+        }
     }
+    // other modes than the spell's: nothing above fits it, so a target of p's own goes to an opponent's if one will do
+    if fresh.modes != ctx.modes {
+        for i in 0..slots.len() {
+            let own = match picks[i] {
+                (Some(m), _) => g.player(p).perms.contains(&m),
+                (_, q) => q == Some(p),
+            };
+            if !own {
+                continue;
+            }
+            let theirs = open_to(g, p, c, &slots, &picks, i).into_iter().filter_map(|t| match t {
+                Target::Perm(m) => (!g.player(p).perms.contains(&m)).then(|| (pick_of(t), pval(g, m))),
+                Target::Player(q) => (q != p).then(|| (pick_of(t), 0.0)),
+            });
+            if let Some((best, _)) = theirs.max_by(|a, b| a.1.total_cmp(&b.1)) {
+                picks[i] = best;
+            }
+        }
+    }
+    host_fields(card, ctx, &picks);
+    set(g, p, ctx, picks);
+    true
+}
+
+/// slot i of the cast now holds `to` (a redirect, CR 115.7): the fields card code reads follow the slots
+pub(crate) fn change_slot(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx, i: usize, to: Pick) -> bool {
+    let Some(card) = find(g, c) else { return false };
+    let mut picks = ctx.slots.clone();
+    let Some(slot) = picks.get_mut(i) else { return false };
+    *slot = to;
+    host_fields(card, ctx, &picks);
+    set(g, p, ctx, picks);
     true
 }
 
 /// ... a person's: each target kept or changed on its own
 pub(crate) fn copy_person(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<bool> {
     let Some(card) = find(g, c) else { return Ok(false) };
+    if !ctx.announced && ctx.slots.iter().all(|&x| x == NONE) {
+        // (of a spell put on the stack with nothing chosen: chosen now)
+        ask_modes(g, p, c, ctx, false)?;
+        return ask_targets_again(g, p, c, ctx).map(|()| true);
+    }
     let slots = layout(g, p, c, card, ctx);
     let mut picks = ctx.slots.clone();
     picks.resize(slots.len(), NONE);
@@ -742,6 +825,32 @@ pub(crate) fn copy_person(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Re
     Ok(true)
 }
 
+fn ask_targets_again(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+    let Some(card) = find(g, c) else { return Ok(()) };
+    let slots = layout(g, p, c, card, ctx);
+    let mut picks = vec![NONE; slots.len()];
+    let name = g.db.get(c).name.to_string();
+    for i in 0..slots.len() {
+        let tg = open_to(g, p, c, &slots, &picks, i);
+        if tg.is_empty() {
+            continue;
+        }
+        let mut labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
+        let (pr, none) = prompt(&name, ctx, i, slots.len());
+        if !slots[i].required {
+            labels.push(none.to_string());
+        }
+        if let Some(k) = choices::choose(g, p, "target", &pr, &labels, None, None)?
+            && let Some(&t) = tg.get(k)
+        {
+            picks[i] = pick_of(t);
+        }
+    }
+    host_fields(card, ctx, &picks);
+    set(g, p, ctx, picks);
+    Ok(())
+}
+
 /// a Mystic Confluence whose modes `human::confluence` did not choose: the AI's, cast as a soft counter or to draw
 fn elsewhere(card: &Card, ctx: &Ctx) -> bool {
     card.name == "Mystic Confluence" && ctx.modes.is_none()
@@ -751,7 +860,11 @@ fn elsewhere(card: &Card, ctx: &Ctx) -> bool {
 /// every target it has is illegal now: it does nothing (CR 608.2b)
 pub(crate) fn all_lost(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
     let Some(card) = find(g, c) else { return false };
-    if ctx.counter.is_some() || ctx.slots.iter().all(|&x| x == NONE) {
+    if ctx.slots.iter().all(|&x| x == NONE) {
+        return false; // (a counterspell with no permanent targets checks its spell as it resolves)
+    }
+    // with a spell among its targets, it does nothing only when that one is gone too
+    if ctx.counter.is_some_and(|t| g.stack.iter().any(|x| x.id == t && !x.countered)) {
         return false;
     }
     let slots = layout(g, p, c, card, ctx);

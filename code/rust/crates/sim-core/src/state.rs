@@ -218,6 +218,8 @@ pub enum DataKey {
     /// Elrond, Lord of Rivendell: how many times his ability has resolved, and on which turn
     Resolved,
     ResolvedAt,
+    /// a regeneration shield on this permanent, made by an ability aimed at it and not used yet (the turn stamp)
+    RegenShield,
     /// suspected (menace, can't block) until it leaves the battlefield
     Suspect,
     /// Mirage Mirror is a copy of another permanent until end of turn (its own card is in `phys`)
@@ -1212,6 +1214,8 @@ pub struct AimRule {
     /// its targets are independent ("untap the chosen ...", "return up to one per opponent"): one that becomes illegal
     /// is left out, the others are still acted on (CR 608.2b), so the effect checks each itself
     pub each: bool,
+    /// "any target" (Walking Ballista): a player too, in `Ctx::face`, and a change may go from one to the other
+    pub any: bool,
 }
 
 impl std::fmt::Debug for AimRule {

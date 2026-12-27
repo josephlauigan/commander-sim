@@ -41,6 +41,10 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
             if untargetable(g, m) {
                 continue;
             }
+            // a spell of card code takes what its own targets take (Dismantling Wave: no creature)
+            if spell.is_some_and(|s| !crate::impls::slotted::takes_some(g, p, s, m)) {
+                continue;
+            }
             let is_c = g.is_creature(m);
             let cd = g.perm(m).cd.map(|c| g.db.get(c));
             let ty = crate::engine::values::ptypes(g, m);
@@ -760,7 +764,8 @@ pub fn wipe_victim(
             }
             "destroy" => die(g, m, "destroy")?,
             "minus" => die(g, m, if mon_q { "sba" } else { "destroy" })?,
-            "exile" | "settle" => exile_perm(g, m)?,
+            "exile" => exile_perm(g, m)?,
+            "settle" if g.in_combat.contains(&m) => exile_perm(g, m)?, // the attacking creatures only
             "dmg13" => {
                 if etgh(g, m) <= 13 && !repl::no_damage(g, m) {
                     die(g, m, "destroy")?;

@@ -13,7 +13,7 @@ use crate::engine::values::{epow, etgh, has_type, untargetable};
 use crate::engine::{removal::apply_removal, stack, zones};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{DataKey, Game, Val};
+use crate::state::{AimRule, DataKey, Game, Val};
 
 // ------------------------------------------------------------------ helpers
 pub(super) fn live(g: &Game, m: PermId) -> bool {
@@ -1471,14 +1471,23 @@ fn magus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say(w);
     }
     tap(g, m);
-    plain(g, p, m, false, "untap lands", move |g| {
-        for &t in &ts {
-            if live(g, t) {
-                crate::impls::t6_green1::untap_perm(g, t);
+    let aimed: Vec<Target> = ts.iter().copied().map(Target::Perm).collect();
+    let rule = AimRule {
+        ok: std::sync::Arc::new(|g: &Game, n| !stack::rule::nonland(g, n)),
+        more: ts.len() > 1,
+        each: true,
+        any: false,
+    };
+    stack::ability_run_at(g, p, Some(m), None, "untap lands", None, &aimed, rule, |g, ts, _| {
+        for &t in ts {
+            if let Target::Perm(l) = t {
+                crate::impls::t6_green1::untap_perm(g, l);
             }
         }
         Ok(())
-    })
+    })?;
+    crate::engine::life::check_state(g)?;
+    Ok(None)
 }
 
 /// return a land you control to its owner's hand (a cost); the person picks which
@@ -1627,8 +1636,8 @@ fn priest(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("You control fewer than two other creatures to sacrifice.");
     }
     // any number of target players
-    let mut left: Vec<PlayerId> =
-        g.players.iter().filter(|q| q.alive && legal::player_targetable(g, q.id)).map(|q| q.id).collect();
+    let colors = crate::engine::values::colors_of(g, m);
+    let mut left = crate::engine::values::target_players(g, p, colors);
     let mut chosen: Vec<PlayerId> = vec![];
     while !left.is_empty() {
         let labels: Vec<String> = left.iter().map(|&q| g.player(q).name.to_string()).collect();
@@ -1654,16 +1663,21 @@ fn priest(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     for x in two {
         sacrifice(g, p, x)?;
     }
-    plain(g, p, m, false, "players lose 2 life and sacrifice a creature", move |g| {
-        for &q in &chosen {
-            if g.player(q).alive {
+    let aimed: Vec<Target> = chosen.iter().copied().map(Target::Player).collect();
+    let rule = AimRule { ok: std::sync::Arc::new(|_: &Game, _| false), more: aimed.len() > 1, each: true, any: true };
+    let what = "players lose 2 life and sacrifice a creature";
+    stack::ability_run_at(g, p, Some(m), None, what, None, &aimed, rule, |g, ts, _| {
+        for &t in ts {
+            if let Target::Player(q) = t {
                 crate::engine::life::lose_life(g, q, 2, Some(p), "drain", None)?;
                 zones::edict(g, q, false)?;
             }
         }
         g.player_mut(p).pool.add('B', 2);
         zones::draw(g, p, 1, false)
-    })
+    })?;
+    crate::engine::life::check_state(g)?;
+    Ok(None)
 }
 
 fn technomancer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {

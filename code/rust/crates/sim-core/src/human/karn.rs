@@ -758,42 +758,14 @@ fn ping_once(g: &mut Game, p: PlayerId, m: PermId, t: Target) -> Res {
     g.bf_ver += 1;
     super::combos::die_if_lethal(g, m)?; // 0/0: it dies before anyone has priority, and the ping still resolves
     crate::glog!(g, "  {} removes a counter from Walking Ballista", g.player(p).name);
-    let at = if let Target::Perm(x) = t { Some(std::cell::Cell::new(x)) } else { None };
-    let mut hit = |g: &mut Game| -> Res {
-        let t = at.as_ref().map_or(t, |c| Target::Perm(c.get())); // changed on the stack
-        let alive = match t {
-            Target::Player(q) => g.player(q).alive,
-            Target::Perm(x) => live(g, x),
-        };
-        if alive {
+    // (the ability's source is its card once the permanent is gone)
+    let (src, cd) = if live(g, m) { (Some(m), None) } else { (None, g.perm(m).cd) };
+    stack::ability_run_at(g, p, src, cd, "1 damage", None, &[t], stack::any_target(), |g, ts, _| {
+        for &t in ts {
             choices::apply_damage_by(g, p, t, 1, "Walking Ballista", "burn", by)?;
         }
         Ok(())
-    };
-    if live(g, m) {
-        stack::ability_run(
-            g,
-            p,
-            Some(m),
-            None,
-            "1 damage",
-            None,
-            at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature_or_walker)),
-            &mut hit,
-        )?;
-    } else {
-        let cd = g.perm(m).cd;
-        stack::ability_run(
-            g,
-            p,
-            None,
-            cd,
-            "1 damage",
-            None,
-            at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature_or_walker)),
-            &mut hit,
-        )?; // the ability, whose source is gone
-    }
+    })?;
     crate::engine::life::check_state(g)
 }
 
@@ -1150,6 +1122,7 @@ fn thrasios(g: &mut Game, p: PlayerId, m: PermId, times: u32) -> Res<Why> {
         stack::ability_run(g, p, Some(m), None, "scry 1, then a land or a card", None, None, |g| {
             crate::impls::tymna_cards::thrasios_resolve(g, p)
         })?;
+        crate::engine::life::check_state(g)?; // between two activations
         done += 1;
     }
     Ok(None)

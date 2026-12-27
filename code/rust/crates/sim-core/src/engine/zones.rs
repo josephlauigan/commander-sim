@@ -1011,6 +1011,16 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     if matches!(cause, "destroy" | "combat") && !g.auras.is_empty() && cardcode::umbra_save(g, m)? {
         return Ok(());
     }
+    // a shield already on it (CR 701.19): the destruction is replaced
+    if matches!(cause, "destroy" | "combat")
+        && !g.noregen
+        && g.perm(m).data.get(DataKey::RegenShield) == Some(&Val::Stamp(g.turn_stamp()))
+    {
+        g.perm_mut(m).data.remove(DataKey::RegenShield);
+        g.perm_mut(m).tapped = true;
+        crate::glog!(g, "    {} regenerates", g.perm(m).name);
+        return Ok(());
+    }
     // --- Tiers 4/5 (urza-yawgmoth): Welding Jar regenerates an artifact
     if matches!(cause, "destroy" | "combat") && !g.noregen && crate::impls::t45_urza_yawgmoth::welding_jar(g, m)? {
         return Ok(());
@@ -1894,18 +1904,23 @@ pub fn mox_discard_key(g: &Game, p: PlayerId, c: CardId) -> f64 {
 
 /// a token that's a copy of card cd (Scute Swarm, Kiki-Jiki, Helm of the Host ...)
 pub fn enter_token_copy(g: &mut Game, p: PlayerId, cd: CardId) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, None, 0)
+    enter_token_copy_inner(g, p, cd, Enter::default())
 }
 
 /// the token a copy of a permanent spell becomes: it keeps the spell's X (CR 707.10)
 pub fn enter_token_copy_x(g: &mut Game, p: PlayerId, cd: CardId, x: i32) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, None, x)
+    enter_token_copy_inner(g, p, cd, Enter { x, ..Enter::default() })
+}
+
+/// a copy of a permanent spell resolving: the token has that spell's X, and was kicked if it was (CR 707.10)
+pub fn enter_spell_copy(g: &mut Game, p: PlayerId, cd: CardId, x: i32, kicked: bool) -> Res<Option<PermId>> {
+    enter_token_copy_inner(g, p, cd, Enter { x, kicked, ..Enter::default() })
 }
 
 /// a token copy with exceptions ("except it's a 0/1 white Illusion", "it's an artifact in addition"): they apply as it
 /// enters, so its own enters triggers see them
 pub fn enter_token_copy_with(g: &mut Game, p: PlayerId, cd: CardId, exc: Option<CopyExc>) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, exc, 0)
+    enter_token_copy_inner(g, p, cd, Enter { exc, ..Enter::default() })
 }
 
 /// the exceptions of a copy of permanent `src`: `exc`, and what a face-down permanent gives a copy (nothing of its card:
@@ -2047,14 +2062,14 @@ pub fn token_copy_of(g: &mut Game, p: PlayerId, src: PermId, marks: &[(DataKey, 
     Ok(made)
 }
 
-fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, exc: Option<CopyExc>, x: i32) -> Res<Option<PermId>> {
+fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Option<PermId>> {
     let have = g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count();
     if have >= TOKEN_CAP {
         return Ok(None);
     }
     // --- Tiers 4/5 (urdragon): its enter triggers wait until it is a token ("another nontoken Dragon": Miirym)
     g.resolving += 1;
-    let r = enter(g, p, cd, Enter { exc, token: true, x, ..Enter::default() });
+    let r = enter(g, p, cd, Enter { token: true, ..how });
     if let Ok(m) = r {
         g.perm_mut(m).token = true;
     }

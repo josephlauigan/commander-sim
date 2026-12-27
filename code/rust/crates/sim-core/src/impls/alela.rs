@@ -2109,6 +2109,10 @@ fn patriarch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         )? {
             shrink(g, p, t, 2)?;
         }
+        crate::engine::life::check_state(g)?; // between two activations
+        if g.over || !g.player(p).alive {
+            break;
+        }
     }
     Ok(did)
 }

@@ -1661,6 +1661,20 @@ pub fn cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<Stri
     r
 }
 
+/// p (a person) casts a copy of card c that an effect offers (Isochron Scepter, Mizzix's Mastery: CR 707.12): a cast
+/// like any other with no mana cost, so the modes and targets are asked, the additional costs are paid and X is 0. No
+/// card moves; cancelling a choice casts nothing
+pub fn cast_copy(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    let prev = std::mem::replace(&mut g.player_mut(p).pool.spending, Some(Spending::Card(c)));
+    let r = cast_inner(g, p, c, "copy");
+    g.player_mut(p).pool.spending = prev;
+    if let Some(why) = r? {
+        super::walkers::tell_info(g, p, &why);
+        crate::glog!(g, "    the copy of {} is not cast", g.db.get(c).name);
+    }
+    Ok(())
+}
+
 macro_rules! pick {
     ($e:expr) => {
         match $e {
@@ -1685,11 +1699,16 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         pips = String::new();
     }
     // Dauthi Voidwalker's permission: cast from exile without paying its mana cost (the card leaves exile as it is cast)
-    let free = zone == "ex";
+    let exiled = zone == "ex";
+    // a copy of a card (`cast_copy`): no mana cost either, and no card to move
+    let copy = zone == "copy";
+    let free = exiled || copy;
     if free {
-        zone = "lib".into();
         gn = 0;
         pips = String::new();
+    }
+    if exiled {
+        zone = "lib".into();
     }
     // a warped card cast from your exile on a later turn: its mana cost (it leaves exile as it is cast)
     let warp = zone == "warp";
@@ -1813,19 +1832,24 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             return Ok(None);
         }
     }
-    if d.tags.has(Tag::Mastery) && !cit && !free {
+    if d.tags.has(Tag::Mastery) && !cit && !exiled {
         // Mizzix's Mastery: one target, or overloaded
         let one = format!("one target ({})", mana::cost_text(gn, &pips));
         let over = "overloaded ({5}{R}{R}{R}): every instant and sorcery card in your graveyard".to_string();
-        let k = pick!(choices::choose(
-            g,
-            p,
-            "choose",
-            &format!("{cname}: cast it how?"),
-            &[one, over],
-            Some("cancel"),
-            None
-        )?);
+        // (a copy already costs nothing: it cannot be cast for another cost, CR 118.9)
+        let k = if copy {
+            0
+        } else {
+            pick!(choices::choose(
+                g,
+                p,
+                "choose",
+                &format!("{cname}: cast it how?"),
+                &[one, over],
+                Some("cancel"),
+                None
+            )?)
+        };
         if k == 1 {
             gn = 5;
             pips = "RRR".into();
@@ -2113,14 +2137,14 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     if d.tags.has(Tag::Crackle) {
         // {X}{X}{X}{R}{R}: X from what's left in the pool
-        let top = g.player(p).pool.total() / 3;
+        let top = if free { 0 } else { g.player(p).pool.total() / 3 };
         let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
         let prompt = format!("{cname}: choose X (it costs {{X}}{{X}}{{X}} more; 5X damage to each of up to X targets)");
         let k = choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0) as u32;
         mana::pay_card_from_pool(g, p, c, 3 * k, "");
         ctx.x = k as i32;
     }
-    specs::choose_post(g, p, c, &mut ctx)?;
+    specs::choose_post(g, p, c, &mut ctx, free || cit)?;
     let tagged_x = d.tags.has(Tag::Tokx) || d.tags.has(Tag::Xtutor) || d.tags.has(Tag::Xdrain);
     // a spell whose own asks choose X (Stargaze, Comet Storm) or Crackle with Power (above) is not asked again
     let spec_x = specs::spec(&d.name).is_some_and(|a| a.iter().any(|k| matches!(k, specs::Ask::X | specs::Ask::Comet)));
@@ -2220,7 +2244,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         engine::gycast::commit(w, &mut ctx);
     }
-    if free && let Some(q) = g.players.iter().find(|q| q.exile.contains(&c)).map(|q| q.id) {
+    if exiled && let Some(q) = g.players.iter().find(|q| q.exile.contains(&c)).map(|q| q.id) {
         g.player_mut(q).exile.take(c);
         ctx.owner = Some(q); // still theirs: it goes back to their graveyard
     }
@@ -2230,7 +2254,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if ctx.rean_target.is_some() {
         return cast_rean(g, p, c, &zone, ctx, flash_sac);
     }
-    if cast::cast_outcome(g, p, c, intern(&zone), ctx)? != cast::CastOutcome::NotCast && free {
+    if cast::cast_outcome(g, p, c, intern(&zone), ctx)? != cast::CastOutcome::NotCast && exiled {
         permission_used(g, p, c); // cast in a main phase: the card exiled again needs a new one
     }
     Ok(None)
@@ -2240,9 +2264,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
 /// Animate Dead are modelled as the effect only, as the AI's are
 fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_sac: bool) -> Res<Option<String>> {
     let from_hand = zone == "hand";
+    let copy = zone == "copy"; // a copy of a card: no card leaves a zone, and none goes to one
     let pl = g.player_mut(p);
     let src_zone = if from_hand { &mut pl.hand } else { &mut pl.gy };
-    if let Some(i) = src_zone.iter().position(|&x| x == c) {
+    if !copy && let Some(i) = src_zone.iter().position(|&x| x == c) {
         src_zone.remove(i);
     }
     pl.spells_this_turn += 1;
@@ -2258,7 +2283,8 @@ fn cast_rean(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: Ctx, flash_s
     macro_rules! dest_push {
         ($c:expr) => {{
             let owner = ctx.owner.unwrap_or(p);
-            if spell_zone == "gy" || ctx.gy_exile {
+            if copy {
+            } else if spell_zone == "gy" || ctx.gy_exile {
                 g.player_mut(owner).exile.push($c)
             } else {
                 g.player_mut(owner).gy.push($c)

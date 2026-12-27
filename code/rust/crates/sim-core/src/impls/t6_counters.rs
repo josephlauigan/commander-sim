@@ -248,12 +248,7 @@ pub fn misdirect(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         let alt = other_permanent_targets(g, &it, t);
         let Some(n) = max_by(&alt, |x| pval(g, x)) else { return Ok(false) };
         crate::glog!(g, "    {} redirects {} to {}", pname(g, q), cname(g, c), g.perm(n).name);
-        g.stack[i].ctx.target = Some(n);
-        for x in &mut g.stack[i].ctx.perms {
-            if *x == t {
-                *x = n;
-            }
-        }
+        crate::human::redirect::move_single(g, id, crate::human::Target::Perm(n));
         return Ok(true);
     }
     let Some(f) = it.ctx.face else { return Ok(false) };
@@ -261,7 +256,7 @@ pub fn misdirect(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "    {} redirects {} to {}", pname(g, q), cname(g, c), pname(g, caster));
-    g.stack[i].ctx.face = Some(caster);
+    crate::human::redirect::move_single(g, id, crate::human::Target::Player(caster));
     Ok(true)
 }
 
@@ -354,17 +349,22 @@ pub fn commandeer(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     let it = &mut g.stack[i];
     it.ctx.owner.get_or_insert(old);
     it.controller = q;
-    // "you may choose new targets": the best the new controller has for it
-    let fresh = spell_targets(g, q, c, Some(&g.stack[i].ctx.clone()));
-    let it = &mut g.stack[i];
-    // (a card whose tags name no target is aimed by its own code: it keeps the old one, which is legal, CR 115.7)
-    if fresh.target.is_some() || fresh.face.is_some() {
-        it.ctx.target = fresh.target;
-        it.ctx.face = fresh.face;
-    }
-    aim_coded(g, q, i, c);
-    own_gy_targets(g, q, i, c)?;
+    retake(g, q, i, c)?;
     Ok(true)
+}
+
+/// The AI q has taken the spell at stack index i: the spell keeps its choices (modes, X, kicks, division), and "you may
+/// choose new targets" gives each of its targets the best q has for it (CR 115.7d), the old one where q has none
+fn retake(g: &mut Game, q: PlayerId, i: usize, c: CardId) -> Res {
+    let had = g.stack[i].ctx.clone();
+    let mut fresh = spell_targets(g, q, c, Some(&had));
+    // (a card whose tags name no target is aimed by its own code: it keeps the old one, which is legal)
+    if fresh.target.is_none() && fresh.face.is_none() {
+        (fresh.target, fresh.face) = (had.target, had.face);
+    }
+    g.stack[i].ctx = fresh;
+    aim_coded(g, q, i, c);
+    own_gy_targets(g, q, i, c)
 }
 
 /// the new controller q of the spell at stack index i chooses its targets in "their" graveyard
@@ -386,6 +386,10 @@ fn aim_coded(g: &mut Game, q: PlayerId, i: usize, c: CardId) {
             let ctx = &mut g.stack[i].ctx;
             (ctx.rean_target, ctx.rean_src) = (Some(x), Some(q));
         }
+        return;
+    }
+    // (its targets are recorded by clause: `spell_targets` has chosen them)
+    if !g.stack[i].ctx.slots.is_empty() {
         return;
     }
     let Some((legal, helps)) = crate::engine::stack::coded_targets(g, q, c, &g.stack[i].ctx) else { return };
@@ -518,13 +522,7 @@ pub fn substitute(g: &mut Game, id: u32, m: PermId) -> Res<bool> {
     let it = &mut g.stack[i];
     it.ctx.owner.get_or_insert(sp);
     it.controller = cp;
-    let fresh = spell_targets(g, cp, c, Some(&g.stack[i].ctx.clone()));
-    let it = &mut g.stack[i];
-    if fresh.target.is_some() || fresh.face.is_some() {
-        it.ctx.target = fresh.target;
-        it.ctx.face = fresh.face;
-    }
-    own_gy_targets(g, cp, i, c)?;
+    retake(g, cp, i, c)?;
     Ok(true)
 }
 

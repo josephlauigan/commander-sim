@@ -193,7 +193,9 @@ pub(crate) const WEAR_TEAR: &str = "Wear // Tear";
 
 /// Wear // Tear fused: the second half's target, chosen as it is cast (CR 601.2c, 702.102). Its {W} is paid as it
 /// resolves. A person says whether to fuse; the AI does when the other half has a target worth it
-pub(crate) fn fuse_second(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+/// Wear // Tear's other half, announced as the spell is cast from the hand (CR 702.102a): its {W} is paid then too, so
+/// the spell on the stack is fused whoever controls it, and so are copies of it
+pub(crate) fn fuse_second(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
     let Some(t) = ctx.target.filter(|_| ctx.perms.is_empty()) else { return Ok(()) };
     let first_art = is_art(g, t);
     let cols = g.db.get(c).colors;
@@ -217,7 +219,11 @@ pub(crate) fn fuse_second(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Re
             cands.into_iter().filter(|&m| g.perm(m).owner != p && !indestructible(g, m)).collect();
         max_by(&theirs, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
     };
-    ctx.perms.extend(second);
+    if let Some(second) = second
+        && pay_spell(g, p, c, 0, "W", false)?
+    {
+        ctx.perms.push(second);
+    }
     Ok(())
 }
 
@@ -235,9 +241,7 @@ fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
     if let Some(&b) = ctx.perms.first()
         && legal(g, b)
         && if first_art { is_ench(g, b) } else { is_art(g, b) }
-        && can_pay_spell(g, p, c, 0, "W", false)
     {
-        pay_spell(g, p, c, 0, "W", false)?;
         crate::glog!(g, "    {} fuses Wear // Tear: {} too", pname(g, p), g.perm(b).name);
         apply_removal(g, Some(p), b, "destroy", Some(c))?;
     }

@@ -190,7 +190,7 @@ fn decimate_cands(g: &Game, p: PlayerId, c: CardId) -> [Vec<PermId>; 4] {
 }
 
 /// a spell that targets cards in "your graveyard": how many, the mana value limit and whether planeswalkers count
-pub(super) fn gy_spec(name: &str) -> Option<(usize, Option<u32>, bool)> {
+pub(crate) fn gy_spec(name: &str) -> Option<(usize, Option<u32>, bool)> {
     spec(name)?.iter().find_map(|a| match *a {
         Ask::Gy { n, max_cmc, pw, .. } => Some((n, max_cmc, pw)),
         Ask::GyTarget => Some((1, None, false)),
@@ -581,13 +581,14 @@ pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
 }
 
 /// What comes out of the mana left in the pool (X, kicks) and the targets that depend on it. Pays that mana.
-pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+/// `no_x`: cast without paying the mana cost, so X is 0 (CR 107.3b)
+pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bool) -> Res {
     let name = g.db.get(c).name.to_string();
     let Some(asks) = spec(&name) else { return Ok(()) };
     for a in asks {
         match *a {
             Ask::X => {
-                let top = g.player(p).pool.total();
+                let top = if no_x { 0 } else { g.player(p).pool.total() };
                 let x = if top > 0 {
                     let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
                     let pr = format!("{name}: choose X (paid from what is left in your pool)");
@@ -621,7 +622,7 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
                     .collect();
                 let pr = format!("{name}: multikicker {{1}}: how many times?");
                 let k = choices::choose(g, p, "choose", &pr, &labels, None, None)?.unwrap_or(0);
-                let rest = pool - k as u32;
+                let rest = if no_x { 0 } else { pool - k as u32 };
                 let xl: Vec<String> = (0..=rest).map(|x| format!("X = {x}")).collect();
                 let pr = format!("{name}: choose X (damage to each target)");
                 let x = choices::choose(g, p, "choose", &pr, &xl, None, None)?.unwrap_or(0) as u32;

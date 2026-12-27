@@ -317,6 +317,24 @@ pub fn player_hexproof_from(g: &Game, q: PlayerId, source: Colors) -> bool {
     player_hexproof(g, q) || ((source.has('U') || source.has('B')) && veil_shield(g, q))
 }
 
+/// may p's spell or ability of these colours target player q (CR 702.11c, 702.16b)? Protection from everything
+/// (Teferi's Protection, The One Ring) stops q's own too; hexproof (Shalai, Leyline of Sanctity; from blue and black
+/// with Veil of Summer) stops opponents. A life total that can't change is no protection.
+pub fn may_target_player(g: &Game, p: PlayerId, q: PlayerId, source: Colors) -> bool {
+    let x = g.player(q);
+    x.alive && !x.ring_prot && (p == q || !player_hexproof_from(g, q, source))
+}
+
+/// the players p's spell or ability of these colours may target, in seat order (p among them)
+pub fn target_players(g: &Game, p: PlayerId, source: Colors) -> Vec<PlayerId> {
+    g.players.iter().map(|q| q.id).filter(|&q| may_target_player(g, p, q, source)).collect()
+}
+
+/// the opponents among them
+pub fn target_opponents(g: &Game, p: PlayerId, source: Colors) -> Vec<PlayerId> {
+    g.opps(p).filter(|&q| may_target_player(g, p, q, source)).collect()
+}
+
 /// a permanent's colours: `chars::colors`
 #[inline]
 pub fn colors_of(g: &Game, m: PermId) -> Colors {

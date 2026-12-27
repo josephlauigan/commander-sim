@@ -715,10 +715,8 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     if who != q {
         return Ok(true); // taken: its new controller's creature, and the spell's target is left alone
     }
-    if let Some(j) = g.stack.iter().position(|x| x.id == id)
-        && g.perm(m).on_bf
-    {
-        g.stack[j].ctx.target = Some(m);
+    if g.stack.iter().any(|x| x.id == id) && g.perm(m).on_bf {
+        crate::human::redirect::move_single(g, id, crate::human::Target::Perm(m));
         crate::glog!(g, "    Hydroelectric Specimen: {} now targets the Specimen", cname(g, spell));
     }
     Ok(true)

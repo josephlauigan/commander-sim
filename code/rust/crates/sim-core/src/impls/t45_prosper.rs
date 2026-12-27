@@ -729,6 +729,7 @@ fn ardent_ping(g: &mut Game, src: Src, n: i32) -> Res {
         for q in opps(g, o) {
             lose_life(g, q, 1, Some(o), "triggers", None)?;
         }
+        crate::engine::life::check_state(g)?; // between two of the triggers
     }
     Ok(())
 }

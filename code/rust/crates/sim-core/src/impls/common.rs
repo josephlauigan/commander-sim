@@ -20,6 +20,8 @@ use crate::engine::repl::{self, Ctr, On, Path};
 use crate::engine::stack::cast_window;
 use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
+use crate::human::Target;
+use crate::state::AimRule;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{
     colors_of, epow, etgh, has_type, once_per_turn, protected_from, pval, stopped, untargetable,
@@ -1626,16 +1628,23 @@ fn priest_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     for m in f2 {
         die(g, m, "sac")?;
     }
-    if !ability_window(g, p, Some(src), "each opponent loses 2 life and sacrifices a creature", Some(6.0), None)? {
-        return Ok(true);
-    }
-    for q in opps(g, p) {
-        lose_life(g, q, 2, Some(p), "drain", None)?;
-        edict(g, q, false)?;
-    }
-    g.player_mut(p).mana.add(Kind::Any, 2);
-    draw(g, p, 1, false)?;
-    check_state(g)?;
+    // "any number of target players": each opponent it may target
+    let colors = crate::engine::values::colors_of(g, src);
+    let aimed = crate::engine::values::target_opponents(g, p, colors).into_iter().map(Target::Player);
+    let aimed: Vec<Target> = aimed.collect();
+    let rule = AimRule { ok: std::sync::Arc::new(|_: &Game, _| false), more: aimed.len() > 1, each: true, any: true };
+    let what = "each opponent loses 2 life and sacrifices a creature";
+    crate::engine::stack::ability_run_at(g, p, Some(src), None, what, Some(6.0), &aimed, rule, |g, ts, _| {
+        for &t in ts {
+            if let Target::Player(q) = t {
+                lose_life(g, q, 2, Some(p), "drain", None)?;
+                edict(g, q, false)?;
+            }
+        }
+        g.player_mut(p).mana.add(Kind::Any, 2);
+        draw(g, p, 1, false)?;
+        check_state(g)
+    })?;
     Ok(true)
 }
 
@@ -2109,6 +2118,10 @@ fn walker_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
         walker_aim(g, p, src, i as usize)
     };
     let perm = aim.iter().flatten().find_map(|&t| if let Tgt::Perm(m) = t { Some(m) } else { None });
+    // (a +1 that must have a target can't be activated without one)
+    if (card_name(g, src), i) == ("Sorin, Imperious Bloodlord", 0) && perm.is_none() {
+        return Ok(false);
+    }
     g.walker_aim = aim;
     let r = walker_pay_run(g, src, p, i as usize, perm, &mut |g, now| {
         // a target changed on the stack is the one the ability acts on (CR 115.7)
@@ -2159,6 +2172,37 @@ fn person_walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Res<Option
         let k = crate::human::choices::choose_one(g, p, "target", prompt, &labels)?;
         return Ok(Some(tg.get(k).map(|&m| Tgt::Perm(m)).into_iter().collect()));
     }
+    if (card_name(g, src), i) == ("Sorin, Imperious Bloodlord", 0) {
+        let mine: Vec<PermId> =
+            g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && may_hit(g, p, src, m)).collect();
+        let picked = pick_target(g, p, "Sorin, Imperious Bloodlord +1: which creature you control?", &mine, None)?;
+        return Ok(Some(picked.into_iter().map(Tgt::Perm).collect()));
+    }
+    if (card_name(g, src), i) == ("Teferi, Who Slows the Sunset", 0) {
+        let all: Vec<PermId> = g
+            .players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().chain(q.lands.iter().filter(|l| !q.perms.contains(l))).copied())
+            .filter(|&m| may_hit(g, p, src, m))
+            .collect();
+        let mut out = vec![];
+        for (what, kind) in [("artifact", Types::ARTIFACT), ("creature", Types::CREATURE), ("land", Types::LAND)] {
+            let cands: Vec<PermId> = all
+                .iter()
+                .copied()
+                .filter(|&m| match kind {
+                    Types::CREATURE => g.is_creature(m),
+                    Types::LAND => !crate::engine::stack::rule::nonland(g, m),
+                    _ => crate::engine::stack::rule::artifact(g, m),
+                })
+                .collect();
+            let prompt = format!("Teferi, Who Slows the Sunset +1: up to one target {what} (untap yours, tap others)");
+            let picked = pick_target(g, p, &prompt, &cands, Some("no target"))?;
+            out.extend(picked.into_iter().map(Tgt::Perm));
+        }
+        return Ok(Some(out));
+    }
     if (card_name(g, src), i) != ("Ugin, the Spirit Dragon", 0) {
         return Ok(None);
     }
@@ -2172,6 +2216,22 @@ fn person_walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Res<Option
             crate::human::Target::Player(q) => Tgt::Player(q),
         }]
     }))
+}
+
+/// may p's ability of `src` target permanent m
+fn may_hit(g: &Game, p: PlayerId, src: PermId, m: PermId) -> bool {
+    crate::engine::values::may_target(g, p, colors_of(g, src), m)
+}
+
+/// the person's target among `cands` (`none`: the word for choosing none of them)
+fn pick_target(g: &Game, p: PlayerId, prompt: &str, cands: &[PermId], none: Option<&str>) -> Res<Option<PermId>> {
+    if cands.is_empty() {
+        return Ok(None);
+    }
+    let describe = |m: PermId| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m));
+    let mut labels: Vec<String> = cands.iter().map(|&m| describe(m)).collect();
+    labels.extend(none.map(str::to_string));
+    Ok(cands.get(crate::human::choices::choose_one(g, p, "target", prompt, &labels)?).copied())
 }
 
 /// the permanents a resolving loyalty ability acts on: the ones it took as it was activated that are still legal for p
@@ -3992,7 +4052,8 @@ fn ballista_ping(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     let os = opps(g, p);
-    let lethal = os.iter().copied().find(|&q| g.player(q).life <= plus);
+    let aimed = |q: PlayerId| crate::engine::values::may_target_player(g, p, q, crate::cards::Colors::NONE);
+    let lethal = os.iter().copied().find(|&q| g.player(q).life <= plus && aimed(q));
     let tg = os.iter().flat_map(|&q| g.player(q).perms.iter().copied()).find(|&m| {
         let v = pval(g, m);
         g.is_creature(m) && etgh(g, m) <= 1 && !untargetable(g, m) && v >= 2.5
@@ -4015,6 +4076,11 @@ fn ballista_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         0 => None,
         m => Some(PermId((m - 1) as u32)),
     };
+    // the ping's one target, a player or a creature, still to be targeted as it is activated
+    let colorless = crate::cards::Colors::NONE;
+    let lethal = lethal.filter(|&q| crate::engine::values::may_target_player(g, p, q, colorless));
+    let tg = tg.filter(|&m| crate::engine::values::may_target(g, p, colorless, m));
+    let Some(t) = lethal.map(Target::Player).or(tg.map(Target::Perm)) else { return Ok(false) };
     if g.perm(src).plus <= 0 {
         return Ok(false);
     }
@@ -4024,18 +4090,19 @@ fn ballista_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         die(g, src, "sba")?; // 0/0: it dies before anyone has priority; the ping still resolves
     }
     let imp = if lethal.is_some() { 8.0 } else { 3.0 };
-    if !ability_window(g, p, Some(src), "1 damage", Some(imp), None)? {
-        return Ok(true);
-    }
-    let mut dealt = 0;
-    if let Some(q) = lethal {
-        dealt = crate::engine::life::lose_life_dealt(g, q, 1, Some(p), "triggers", None)?;
-    } else if let Some(t) = tg
-        && g.perm(t).on_bf
-    {
-        dealt = crate::engine::life::removal_damage(g, p, Some(src), t, 1, None)?;
-    }
-    crate::engine::life::lifelink(g, src, ll, dealt)?;
+    let any = crate::engine::stack::any_target();
+    crate::engine::stack::ability_run_at(g, p, Some(src), None, "1 damage", Some(imp), &[t], any, |g, ts, _| {
+        for &t in ts {
+            let dealt = match t {
+                Target::Player(q) => crate::engine::life::lose_life_dealt(g, q, 1, Some(p), "triggers", None)?,
+                Target::Perm(m) => crate::engine::life::removal_damage(g, p, Some(src), m, 1, None)?,
+            };
+            crate::engine::life::lifelink(g, src, ll, dealt)?;
+        }
+        Ok(())
+    })?;
+    // state-based actions before anyone activates anything more: a player with no life or ten poison has lost
+    crate::engine::life::check_state(g)?;
     Ok(true)
 }
 
@@ -4135,10 +4202,28 @@ fn lattice_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if has(&|d| d.tags.str(Tag::Wipe) == Some("vandal")) {
         return 55;
     }
-    if has(&|d| d.tags.has(Tag::Rem) && matches!(d.tags.str(Tag::Tgt), Some("a" | "ae" | "ac"))) {
+    if pl.hand.iter().any(|&c| removes_artifacts(g, c)) {
         return 35;
     }
     0
+}
+
+/// can c's removal take an artifact and not just any permanent, so that an artificial one (Mycosynth Lattice) gains it
+/// a target: by its tags, a mode of its card code (Abrade, Casualties of War, Decimate) or a target of its compiled text
+/// (Exorcise, Make Your Move)
+fn removes_artifacts(g: &Game, c: CardId) -> bool {
+    let d = g.db.get(c);
+    let tagged = d.tags.has(Tag::Alsoart)
+        || d.tags.has(Tag::Rem) && matches!(d.tags.str(Tag::Tgt), Some("a" | "ae" | "ac" | "cap" | "fa" | "fae"));
+    let names = |f: &crate::dsl::model::Filter| f.kind.as_deref() == Some("artifact");
+    let takes = |s: &crate::dsl::Slot| {
+        let filter = s.perms.as_ref().and_then(|x| x.filter.as_ref());
+        filter.is_some_and(|f| names(f) || f.any_of.iter().flatten().any(names))
+    };
+    tagged
+        || crate::impls::slotted::takes_artifacts(g, c)
+        || crate::dsl::spell_slots(g, c, None).iter().any(takes)
+        || (0..6).any(|mode| crate::dsl::spell_slots(g, c, Some(&[mode])).iter().any(takes))
 }
 
 /// cardimpl.blood_moon: a Blood Moon effect is on (`bool(list(hooked(g, 'blood_moon')))`)

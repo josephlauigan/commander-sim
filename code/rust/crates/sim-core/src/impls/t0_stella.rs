@@ -1279,6 +1279,10 @@ fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
                 crate::glog!(g, "    Leyline Dowser puts {} into the hand", cname(g, c));
             }
         }
+        crate::engine::life::check_state(g)?; // between two activations
+        if g.over || !g.player(p).alive {
+            break;
+        }
         // untap by tapping a legendary creature that has nothing better to do
         if arg == 0 || !can_pay(g, p, 1, "", false) {
             break;

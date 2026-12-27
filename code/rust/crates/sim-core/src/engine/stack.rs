@@ -16,7 +16,7 @@ use crate::engine::gycast;
 use crate::engine::hooks::run_hook;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, pay};
-use crate::engine::values::{colors_of, commander_out, has_type, pval};
+use crate::engine::values::{colors_of, commander_out, has_type, may_target_player, pval, target_players};
 use crate::engine::zones::{Enter, Tokens, add_treasure, die, draw, enter, make_tokens};
 use crate::flow::{Probe, Res, Stop};
 use crate::hooks::{TrigAct, Trigger};
@@ -1746,14 +1746,14 @@ pub struct AimCell<'a> {
 }
 
 pub fn aim<'a>(at: &'a mut PermId, ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static) -> Option<Aim<'a>> {
-    Some(Aim { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false } })
+    Some(Aim { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false } })
 }
 
 pub fn aim_cell<'a>(
     at: &'a Cell<PermId>,
     ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static,
 ) -> Option<AimCell<'a>> {
-    Some(AimCell { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false } })
+    Some(AimCell { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false } })
 }
 
 impl AimCell<'_> {
@@ -1767,6 +1767,11 @@ impl AimCell<'_> {
         (self.ok.more, self.ok.each) = (true, true);
         self
     }
+}
+
+/// the words "any target": creatures and planeswalkers, and players
+pub fn any_target() -> AimRule {
+    AimRule { ok: std::sync::Arc::new(rule::creature_or_walker), more: false, each: false, any: true }
 }
 
 impl Aim<'_> {
@@ -1860,7 +1865,20 @@ pub fn ability_new_all(g: &Game, it: &StackItem) -> Vec<crate::human::Target> {
         let qs = qs.filter(|&q| it.ctx.face != Some(q) && crate::dsl::slot_takes_player(g, p, &s, q, src, None));
         out.extend(qs.map(Target::Player));
     }
+    if it.ctx.aim_rule.as_ref().is_some_and(|r| r.any) {
+        let qs = target_players(g, it.controller, aim_colors(g, it.ctx.source, it.card));
+        out.extend(qs.into_iter().filter(|&q| it.ctx.face != Some(q)).map(Target::Player));
+    }
     out
+}
+
+/// the colours of an ability's source (`cd`: the card, when the source is no permanent)
+fn aim_colors(g: &Game, src: Option<PermId>, cd: Option<CardId>) -> crate::cards::Colors {
+    match (src, cd) {
+        (Some(m), _) => crate::engine::values::colors_of(g, m),
+        (None, Some(c)) => g.db.get(c).colors,
+        (None, None) => crate::cards::Colors::NONE,
+    }
 }
 
 /// may the one target of the ability `it` on the stack be changed to permanent `n`? An ability of the ability language
@@ -1870,30 +1888,22 @@ pub fn ability_may_retarget(g: &Game, it: &StackItem, n: PermId) -> bool {
     if it.ctx.dsl_ab.is_some() {
         return crate::dsl::retarget_ok(g, it, n);
     }
-    let Some(old) = it.ctx.target else { return false };
     let x = g.perm(n);
-    if n == old || !x.on_bf || x.phased {
+    if Some(n) == it.ctx.target || !x.on_bf || x.phased {
         return false;
     }
-    let fits = match &it.ctx.aim_rule {
-        Some(r) => (r.ok)(g, n),
-        None => g.is_creature(n) == g.is_creature(old),
+    let fits = match (&it.ctx.aim_rule, it.ctx.target) {
+        (Some(r), old) => (old.is_some() || r.any && it.ctx.face.is_some()) && (r.ok)(g, n),
+        (None, Some(old)) => g.is_creature(n) == g.is_creature(old),
+        (None, None) => false,
     };
-    let colors = it.ctx.source.map_or_else(
-        || it.card.map_or(crate::cards::Colors::NONE, |c| g.db.get(c).colors),
-        |m| crate::engine::values::colors_of(g, m),
-    );
-    fits && crate::engine::values::may_target(g, it.controller, colors, n)
+    fits && crate::engine::values::may_target(g, it.controller, aim_colors(g, it.ctx.source, it.card), n)
 }
 
 /// CR 608.2b: the one target of an ability of `src` (or card `cd`) can no longer be targeted as it resolves (hexproof,
 /// shroud, protection, phased out), so it does nothing. (A source that names itself does not target.)
 fn target_lost(g: &Game, p: PlayerId, src: Option<PermId>, cd: Option<CardId>, target: Option<PermId>) -> bool {
-    let colors = match (src, cd) {
-        (Some(m), _) => crate::engine::values::colors_of(g, m),
-        (None, Some(c)) => g.db.get(c).colors,
-        (None, None) => crate::cards::Colors::NONE,
-    };
+    let colors = aim_colors(g, src, cd);
     target.is_some_and(|t| Some(t) != src && g.perm(t).on_bf && !crate::engine::values::may_target(g, p, colors, t))
 }
 
@@ -2141,6 +2151,112 @@ pub fn ability_run_w(
         crate::impls::kr_weaponry::boundary(g)?;
     }
     Ok(r.resolves)
+}
+
+/// An activated ability of card code (cost paid) that announces its targets (CR 602.2b), permanents and players, on
+/// its stack item, where they can be changed (CR 115.7). `rule.ok`: the permanents its words take; `rule.any`: players
+/// too. `eff` runs with the targets as they are then, once for each copy that resolved (`true`: the copy may choose
+/// anew) and then for the ability, with those still legal; with none of them left it does nothing (CR 608.2b). `src`
+/// None: the source is gone, `cd` its card.
+#[allow(clippy::too_many_arguments)]
+pub fn ability_run_at(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    cd: Option<CardId>,
+    name: &str,
+    imp: Option<f64>,
+    targets: &[Target],
+    rule: AimRule,
+    mut eff: impl FnMut(&mut Game, &[Target], bool) -> Res,
+) -> Res<bool> {
+    let perms = targets.iter().filter_map(|&t| if let Target::Perm(m) = t { Some(m) } else { None });
+    let players = targets.iter().filter_map(|&t| if let Target::Player(q) = t { Some(q) } else { None });
+    let (mut perms, mut players): (Vec<PermId>, Vec<PlayerId>) = (perms.collect(), players.collect());
+    let target = (!perms.is_empty()).then(|| perms.remove(0));
+    let face = (!players.is_empty()).then(|| players.remove(0));
+    let ctx = Ctx {
+        source: src,
+        target,
+        face,
+        perms,
+        faces: players,
+        aim_rule: Some(rule.clone()),
+        copy_worth: Some(0.0),
+        ..Ctx::default()
+    };
+    crate::t6stats::flow_source(g, p, src.and_then(|m| g.perm(m).cd).or(cd));
+    if let Some(m) = src
+        && crate::impls::combos::normal_play_window(g, p, m)?
+    {
+        return Ok(false);
+    }
+    let out = if g.over || !abilities_answered(g, Some(p)) {
+        None
+    } else {
+        let imp = imp.unwrap_or_else(|| 3.0 + src.filter(|&m| g.perm(m).on_bf).map_or(0.0, |m| 0.5 * pval(g, m)));
+        let card = src.and_then(|m| g.perm(m).cd).or(cd);
+        let full = match src {
+            Some(_) => format!("{}: {name}", src_name(g, src)),
+            None => format!("{}: {name}", card.map_or("", |c| &*g.db.get(c).name)),
+        };
+        let it = new_item(g, p, card, ctx, "ability", imp, StackKind::Ability, full);
+        Some(window_item(g, p, it, crate::human::is_human(g, p))?)
+    };
+    let (copies, countered) = out.as_ref().map_or((0, false), |o| (ability_copies(g, o), o.countered));
+    for _ in 0..copies {
+        eff(g, targets, true)?;
+        crate::impls::kr_weaponry::boundary(g)?;
+    }
+    if copies > 0 && !countered {
+        crate::human::human::copies_priority(g, p, name)?;
+    }
+    if countered {
+        return Ok(false);
+    }
+    let now: Vec<Target> = match &out {
+        Some(o) => (o.ctx.target.iter().chain(&o.ctx.perms).map(|&m| Target::Perm(m)))
+            .chain(o.ctx.face.iter().chain(&o.ctx.faces).map(|&q| Target::Player(q)))
+            .collect(),
+        None => targets.to_vec(),
+    };
+    let colors = aim_colors(g, src, cd);
+    let legal: Vec<Target> = now
+        .into_iter()
+        .filter(|&t| match t {
+            Target::Perm(m) => (rule.ok)(g, m) && crate::engine::values::may_target(g, p, colors, m),
+            Target::Player(q) => rule.any && may_target_player(g, p, q, colors),
+        })
+        .collect();
+    if legal.is_empty() && !targets.is_empty() {
+        crate::glog!(g, "    {name}: no target can be targeted any more: it does nothing");
+    } else {
+        eff(g, &legal, false)?;
+    }
+    crate::impls::kr_weaponry::boundary(g)?;
+    Ok(true)
+}
+
+/// `ability_run_at` for card code's ability with the one target permanent `m` (the AI's, chosen as its cost is paid);
+/// `words`: the permanents it may target
+pub fn ability_run_on(
+    g: &mut Game,
+    p: PlayerId,
+    src: PermId,
+    name: &str,
+    m: PermId,
+    words: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static,
+    mut eff: impl FnMut(&mut Game, PermId) -> Res,
+) -> Res<bool> {
+    let rule = AimRule { ok: std::sync::Arc::new(words), more: false, each: false, any: false };
+    ability_run_at(g, p, Some(src), None, name, None, &[Target::Perm(m)], rule, |g, ts, _| {
+        for &t in ts {
+            if let Target::Perm(m) = t {
+                eff(g, m)?;
+            }
+        }
+        Ok(())
+    })
 }
 
 /// pay equip {n} for equipment e onto m; it attaches if the ability resolves and both are still there
@@ -3977,6 +4093,14 @@ pub fn resolve_counter(g: &mut Game, q: PlayerId, ctr: CardId, target: u32) -> R
         && let Some((n, bounce, draws)) = g.confluence.take()
     {
         if n > 0 {
+            // CR 608.2b: with the spell it was aimed at and every creature gone or illegal, the whole spell does
+            // nothing, the draws too
+            let spell = item(g, target).is_some_and(|t| !t.countered && target_still_legal(g, q, ctr, None, t));
+            let cols = g.db.get(ctr).colors;
+            if !spell && !bounce.iter().any(|&m| g.perm(m).on_bf && crate::engine::values::may_target(g, q, cols, m)) {
+                crate::glog!(g, "    {} fizzles (every target is gone or illegal)", g.db.get(ctr).name);
+                return Ok(());
+            }
             resolve_counter_with(g, q, ctr, target, Some(3 * n as i32), None, None)?;
         }
         return crate::human::confluence::resolve_rest(g, q, &bounce, draws);

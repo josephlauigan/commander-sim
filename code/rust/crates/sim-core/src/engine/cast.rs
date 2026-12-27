@@ -565,13 +565,7 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         let src = find(g, p, Tag::Jin)[0];
         let name = format!("copy {}", g.db.get(c).name);
         if trigger_window(g, p, Some(src), &name, Some(5.0))? {
-            // a person's copy starts from the original's targets (and X), so "keep the same target" is offered; the AI's
-            // copy picks its own (it was never given the original's ctx)
-            let orig = match &g.cur_cast {
-                Some((cc, cx, _)) if *cc == c && crate::human::is_human(g, p) => Some(cx.clone()),
-                _ => None,
-            };
-            copy_spell(g, p, c, orig.as_ref(), false)?; // Jin-Gitaxias copies your first artifact/instant/sorcery each turn
+            copy_spell(g, p, c, None, false)?; // Jin-Gitaxias copies your first artifact/instant/sorcery each turn
         }
     }
     if instant_or_sorcery && &*g.db.get(c).name != "Galvanic Iteration" && g.player(p).galvanic == Some(st) {
@@ -1032,7 +1026,8 @@ impl CastOutcome {
 /// does something else with a card that is not cast, and a caller that pays first, ask this before they move or pay
 /// anything (`zone` and `ctx`: what `cast_card` will be given)
 pub fn will_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, from: &str, ctx: &mut Ctx) -> Res<bool> {
-    Ok(cast_allowed(g, p, c, from) && !hostless_aura(g, p, c, zone, ctx))
+    let idle = !crate::human::is_human(g, p) && crate::impls::slotted::nothing_to_aim(g, p, c);
+    Ok(!idle && cast_allowed(g, p, c, from) && !hostless_aura(g, p, c, zone, ctx) && !lacks_targets(g, p, c, ctx))
 }
 
 /// an Aura spell that targets its host, with none chosen and none to choose: it cannot be cast (CR 601.2c)
@@ -1060,7 +1055,11 @@ pub fn cast_held(
     ctx: Ctx,
     take: impl Fn(&mut Game) -> Res<bool>,
 ) -> Res<CastOutcome> {
-    if !cast_allowed(g, p, c, from) || hostless_aura(g, p, c, zone, &ctx) || !take(g)? {
+    if !cast_allowed(g, p, c, from)
+        || hostless_aura(g, p, c, zone, &ctx)
+        || lacks_targets(g, p, c, &ctx)
+        || !take(g)?
+    {
         return Ok(CastOutcome::NotCast);
     }
     cast_outcome(g, p, c, zone, ctx)
@@ -1124,8 +1123,12 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             return Ok(CastOutcome::NotCast);
         }
     }
-    if zone != "copy" {
-        announce(g, p, c, &mut ctx)?;
+    if zone != "copy" || !ctx.announced {
+        if lacks_targets(g, p, c, &ctx) {
+            not_cast(g, p, c, zone, &ctx); // CR 601.2c, whatever permits the cast
+            return Ok(CastOutcome::NotCast);
+        }
+        announce(g, p, c, &mut ctx, zone == "hand")?;
     }
     let typed = right_kind(g, p, c, &ctx); // asked again as it resolves
     if zone != "gy" && zone != "copy" {
@@ -1323,7 +1326,8 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
 
 /// CR 601.2c: a spell of the ability language with one target takes it as it is cast, however it is cast. One whose
 /// caster named it (or card code aimed) keeps that.
-fn announce(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+/// `from_hand`: a card cast from the hand, which alone may be fused
+fn announce(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, from_hand: bool) -> Res {
     // the AI kicks when the kicked trigger has something worth taking (a person is asked: `human::specs`)
     if let Some(pips) = crate::engine::zones::kicked_only(g, c)
         && ctx.kicks == 0
@@ -1337,7 +1341,7 @@ fn announce(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
     // card code's second targets ("up to one other", fuse)
     match &*g.db.get(c).name.clone() {
         crate::impls::galadriel::RETURN_TO_DUST => crate::impls::galadriel::dust_second(g, p, c, ctx)?,
-        crate::impls::t3_aurelia::WEAR_TEAR => crate::impls::t3_aurelia::fuse_second(g, p, c, ctx)?,
+        crate::impls::t3_aurelia::WEAR_TEAR if from_hand => crate::impls::t3_aurelia::fuse_second(g, p, c, ctx)?,
         _ => {}
     }
     // card code's spells with several targets or modes (`impls::slotted`)
@@ -2050,15 +2054,30 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
     if crate::impls::slotted::copy_ai(g, p, c, &mut ctx) {
         return ctx;
     }
+    // a spell that took none ("up to") has none to change
+    if ctx.announced
+        && ctx.target.is_none()
+        && ctx.face.is_none()
+        && ctx.perms.is_empty()
+        && ctx.faces.is_empty()
+        && ctx.slots.iter().all(|x| x.0.is_none() && x.1.is_none())
+    {
+        return ctx;
+    }
     let (old, old_face) = (ctx.target, ctx.face);
     ctx.target = None;
     ctx.face = None;
     let slots = crate::dsl::spell_slots(g, c, ctx.modes.as_deref());
-    if slots.len() > 1 && !t.has(Tag::Rem) {
+    if slots.len() > 1 && (!t.has(Tag::Rem) || !ctx.slots.is_empty()) {
         let was = std::mem::take(&mut ctx.slots);
+        let taken = ctx.announced;
         let picks = slots.iter().enumerate().map(|(i, s)| {
+            let had = was.get(i).copied().unwrap_or_default();
+            if taken && had == (None, None) {
+                return had; // (left empty: it stays empty)
+            }
             let (m, q) = crate::dsl::ai_slot_pick(g, p, s, ctx.x, None, Some(c));
-            if m.is_some() || q.is_some() { (m, q) } else { was.get(i).copied().unwrap_or_default() }
+            if m.is_some() || q.is_some() { (m, q) } else { had }
         });
         let picks = picks.collect();
         set_targets(&mut ctx, picks);
@@ -2092,7 +2111,7 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
         let kind = ctx.rem_kind.unwrap_or(r);
         let tg: Vec<PermId> = legal_targets(g, p, kind, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(c))
             .into_iter()
-            .filter(|&m| g.perm(m).owner != p)
+            .filter(|&m| g.perm(m).owner != p && !ctx.perms.contains(&m))
             .filter(|&m| old.is_none_or(|o| crate::engine::removal::keeps_mode(g, c, o, m)))
             .collect();
         let best = max_by(&tg, |m| pval(g, m));
@@ -2147,7 +2166,7 @@ pub fn enter_permanent_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> 
     // (put onto the battlefield attached to the target: nothing is targeted twice)
     g.attach_to = spec.and(ctx.target);
     let aimed = std::mem::replace(&mut g.cast_target, ctx.target); // a removal Aura takes the spell's target
-    let r = crate::engine::zones::enter_token_copy_x(g, p, c, ctx.x);
+    let r = crate::engine::zones::enter_spell_copy(g, p, c, ctx.x, ctx.kicks > 0);
     g.cast_target = aimed;
     g.attach_to = None;
     g.aim_intent = prev;
@@ -2184,19 +2203,62 @@ fn copy_window_on_stack(
     Ok(Some((done.controller, done.ctx)))
 }
 
-/// A copy of spell c with new targets. cast=false: a copy put on the stack (Thousand-Year Storm, Jin-Gitaxias, Ral):
-/// only "cast or copy" triggers see it. cast=true: "you may cast the copy" (Mizzix's Mastery): a real cast. No card
-/// moves either way.
+/// The spell `c` as a copier finds it (CR 707.10: the copy has every choice made for it): as it is on the stack, where a
+/// redirect changes it, else as it was cast. (A spell cast by its own card code keeps its choices in `cur_cast` only.)
+pub(crate) fn copy_source(g: &Game, c: CardId) -> Option<Ctx> {
+    let bare = |x: &Ctx| {
+        !x.announced
+            && x.target.is_none()
+            && x.face.is_none()
+            && x.counter.is_none()
+            && x.perms.is_empty()
+            && x.cards.is_empty()
+            && x.x == 0
+            && x.modes.is_none()
+    };
+    let spells = || g.stack.iter().rev().filter(|x| x.kind == StackKind::Spell && x.card == Some(c) && !x.countered);
+    // (the spell itself before the copies of it already made)
+    let item = spells().find(|x| x.zone != "copy").or_else(|| spells().next());
+    let cast = g.cur_cast.as_ref().filter(|x| x.0 == c).map(|x| &x.1);
+    match (item, cast) {
+        (Some(it), Some(cast)) if bare(&it.ctx) => Some(cast.clone()),
+        (Some(it), _) => Some(it.ctx.clone()),
+        (None, cast) => cast.cloned(),
+    }
+}
+
+/// what a copy takes from the spell: its choices, not what became of that one object (whose card goes where, what was
+/// spent on it)
+fn copied_ctx(x: &Ctx) -> Ctx {
+    Ctx {
+        owner: None,
+        exile_after: false,
+        from_gy: false,
+        gy_exile: false,
+        finality: false,
+        gy_once: None,
+        muld_type: None,
+        desert_to: None,
+        rivaz_permission: None,
+        rivaz_exile: 0,
+        mana_spent: 0,
+        mana_colored: false,
+        ..x.clone()
+    }
+}
+
+/// A copy of spell c. cast=false: a copy put on the stack (Thousand-Year Storm, Jin-Gitaxias, Ral), of the spell on the
+/// stack: it has that spell's modes, targets, X, kicks and division (CR 707.10), and its controller may change the
+/// targets it has (707.10c); only "cast or copy" triggers see it. cast=true: "you may cast the copy" of a card (Isochron
+/// Scepter, Mizzix's Mastery): a real cast, its choices made anew (707.12), X = 0 (107.3b). No card moves either way.
+/// `ctx`: the choices a copier already holds; None: the spell's own
 pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: bool) -> Res {
-    // a copy has the X, kickers and mode chosen for the spell (CR 707.10), whoever picks its targets
-    let chosen = g.cur_cast.as_ref().filter(|x| x.0 == c && ctx.is_none()).map(|(_, x, _)| Ctx {
-        x: x.x,
-        kicks: x.kicks,
-        mode: x.mode,
-        ..Ctx::default()
-    });
-    let ctx = ctx.or(chosen.as_ref());
-    if g.db.get(c).perm && !cast {
+    if cast {
+        return cast_card_copy(g, p, c, ctx);
+    }
+    let ctx = ctx.cloned().or_else(|| copy_source(g, c)).map(|x| copied_ctx(&x));
+    let ctx = ctx.as_ref();
+    if g.db.get(c).perm {
         return copy_permanent_spell(g, p, c, ctx);
     }
     let mut ctx = if crate::human::is_human(g, p) {
@@ -2205,16 +2267,13 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
         spell_targets(g, p, c, ctx)
     };
     // cards in "your graveyard" are its own controller's
-    if crate::human::is_human(g, p) || !ctx.cards.is_empty() {
+    if !ctx.cards.is_empty() {
         crate::human::redirect::own_gy_targets(g, p, p, c, &mut ctx)?;
     }
     // a counterspell's copy is aimed at what the spell was, or at a new target its controller chooses (CR 707.10c)
     let counter = ctx.counter.is_some() && g.db.get(c).tags.has(Tag::Ctr);
     if counter {
         ctx.counter = crate::engine::stack::copy_counter_target(g, p, c, ctx.counter)?;
-    }
-    if cast {
-        return cast_spell_copy(g, p, c, Some(&ctx)).map(|_| ());
     }
     magecraft(g, p, Some(c), true)?;
     // a copy is a spell too: what it targets "becomes the target of a spell" (Goldspan Dragon)
@@ -2235,6 +2294,87 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
     let typed = right_kind(g, p, c, &ctx);
     let Some((who, ctx)) = copy_window_on_stack(g, p, c, ctx, imp, aff)? else { return Ok(()) };
     resolve_copy(g, who, c, &ctx, typed)
+}
+
+/// "you may cast the copy" of card c (CR 707.12): a cast like any other without the mana cost, so its modes and targets
+/// are chosen now (601.2b-c) and X is 0. `hint`: what the card that makes the copy aimed it at. With no target it must
+/// have, it is not cast
+fn cast_card_copy(g: &mut Game, p: PlayerId, c: CardId, hint: Option<&Ctx>) -> Res {
+    if !cast_allowed(g, p, c, "copy") {
+        return Ok(());
+    }
+    if crate::human::is_human(g, p) {
+        return crate::human::human::cast_copy(g, p, c);
+    }
+    let Some(ctx) = ai_copy_choices(g, p, c, hint)? else {
+        crate::glog!(g, "    the copy of {} has no legal target: it is not cast", g.db.get(c).name);
+        return Ok(());
+    };
+    cast_spell_copy(g, p, c, Some(&ctx)).map(|_| ())
+}
+
+/// the AI's choices for a copy of card c it is about to cast. None: a target it must have doesn't exist
+fn ai_copy_choices(g: &mut Game, p: PlayerId, c: CardId, hint: Option<&Ctx>) -> Res<Option<Ctx>> {
+    let mut ctx = hint.map_or_else(Ctx::default, |h| Ctx {
+        target: h.target,
+        face: h.face,
+        victim: h.victim,
+        host: h.host,
+        mode: h.mode,
+        rem_kind: h.rem_kind,
+        ..Ctx::default()
+    });
+    if g.db.get(c).perm {
+        return Ok(Some(ctx));
+    }
+    if lacks_targets(g, p, c, &ctx) {
+        return Ok(None);
+    }
+    // removal aims as the AI's copies always have (the best thing its controller may take)
+    if g.db.get(c).tags.has(Tag::Rem) && !crate::impls::slotted::has(g, c) {
+        ctx = spell_targets(g, p, c, Some(&ctx));
+    }
+    announce(g, p, c, &mut ctx, false)?;
+    if !ctx.announced && ctx.target.is_none() && ctx.face.is_none() && ctx.cards.is_empty() {
+        ctx = spell_targets(g, p, c, Some(&ctx));
+    }
+    if ctx.cards.is_empty() {
+        ctx.announced = false; // (its graveyard targets are chosen here)
+    }
+    crate::human::redirect::own_gy_targets(g, p, p, c, &mut ctx)?;
+    if g.db.get(c).tags.has(Tag::Ctr) {
+        ctx.counter = crate::engine::stack::copy_counter_target(g, p, c, ctx.counter)?;
+    }
+    Ok(Some(ctx))
+}
+
+/// CR 601.2c: does spell c lack a target it must have, so that it can't be cast? Asked at every way of casting before
+/// anything is moved or paid. `ctx`: the choices already made (an overloaded cast targets nothing)
+pub(crate) fn lacks_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
+    let d = g.db.get(c);
+    if d.perm || d.land || ctx.overload || ctx.announced || ctx.counter.is_some() {
+        return false;
+    }
+    if crate::impls::slotted::has(g, c) {
+        return crate::impls::slotted::lacks_target(g, p, c).is_some();
+    }
+    if crate::dsl::regrow_cands(g, p, c).is_some_and(|cs| cs.is_empty()) && &*d.name != "Pull from the Grave" {
+        return true;
+    }
+    if let Some(open) = crate::dsl::open_modes(g, p, c) {
+        return open.is_empty();
+    }
+    let slots = crate::dsl::spell_slots(g, c, None);
+    if !slots.is_empty() {
+        return slots.iter().any(|s| !s.upto && crate::dsl::slot_targets(g, p, s, None, Some(c)).is_empty());
+    }
+    d.tags.has(Tag::Rem)
+        && !d.tags.has(Tag::Wipe)
+        && ctx.modes.is_none()
+        && ctx.mode.is_none()
+        && ctx.target.is_none()
+        && ctx.face.is_none()
+        && crate::human::legal::spell_targets(g, p, c).is_some_and(|t| t.is_empty())
 }
 
 /// a copy of spell c that would do nothing: an X spell (X copies as 0), or a counterspell with no spell to aim at and
@@ -2263,7 +2403,13 @@ fn resolve_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, typed: bool) ->
 
 /// cast a copy of instant/sorcery card c (Panoptic Mirror): a real cast that can be countered; no card moves
 pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res<bool> {
-    let ctx = ctx.cloned().unwrap_or_default();
+    let mut ctx = ctx.cloned().unwrap_or_default();
+    if !ctx.announced && (crate::impls::slotted::has(g, c) || crate::dsl::regrow_cands(g, p, c).is_some()) {
+        if lacks_targets(g, p, c, &ctx) {
+            return Ok(false); // (CR 601.2c: it is not cast)
+        }
+        announce(g, p, c, &mut ctx, false)?;
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);

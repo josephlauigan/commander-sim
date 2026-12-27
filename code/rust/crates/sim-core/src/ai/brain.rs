@@ -955,6 +955,9 @@ pub fn attack_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     if crate::impls::t3_marwyn::ambush_response(g, d, p, atk)? {
         return Ok(true); // --- Tier 3 (marwyn): Galadhrim Ambush
     }
+    if settle_response(g, d, p, atk)? {
+        return Ok(true);
+    }
     let gand = has(g, d, Tag::Gandalf); // Gandalf: sorceries at instant speed
     if gand && gandalf_wipe_response(g, d, p, atk)? {
         return Ok(true);
@@ -1657,8 +1660,11 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         if d.tag(Tag::Needsac) && spare_creature(g, p).is_none() {
             continue; // Diabolic Intent with nothing to sacrifice: do_cast would refuse it
         }
-        if crate::impls::slotted::lacks_target(g, p, c).is_some() {
+        if crate::engine::cast::lacks_targets(g, p, c, &crate::state::Ctx::default()) {
             continue; // no target it must have (CR 601.2c)
+        }
+        if crate::impls::slotted::nothing_to_aim(g, p, c) {
+            continue; // legal with no target ("up to", "any number of"), but it would do nothing
         }
         if crate::impls::grim_servant::kills_its_caster(g, p, c) {
             continue; // Grim Servant at 3 life or less: its own "you lose 3 life" would end the game for its caster
@@ -2302,6 +2308,34 @@ fn confluence_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     };
     g.player_mut(p).gy.push(c);
     draw(g, who, n as u32, false)?;
+    Ok(true)
+}
+
+/// Settle the Wreckage held by the attacked d: cast on the attacking player p when the attackers are worth it or the
+/// attack would be lethal. True if it was cast.
+fn settle_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -> Res<bool> {
+    let held = g.player(d).hand.iter().copied().find(|&c| g.db.get(c).tags.str(Tag::Wipe) == Some("settle"));
+    let Some(c) = held else { return Ok(false) };
+    let (ol, _, victim) = decks::wipe_eval(g, d, "settle");
+    if victim != Some(p) {
+        return Ok(false);
+    }
+    // the attack it stops is worth something too
+    let incoming: i32 = atk
+        .iter()
+        .filter(|&&m| g.perm(m).on_bf && g.perm(m).owner == p)
+        .map(|&m| epow(g, m) * if double_strike(g, m) { 2 } else { 1 })
+        .sum();
+    let danger = Situation::new(g, d).danger;
+    let lethal = incoming >= g.player(d).life;
+    if !lethal && (ol + 0.5 * incoming as f64) / 2.2 - 2.5 + 2.0 * danger.min(1.5) <= 0.0 {
+        return Ok(false);
+    }
+    crate::glog!(g, "  {} answers the attack: {}", g.player(d).name, g.db.get(c).name);
+    if !cast_wipe(g, d, c, victim)? {
+        return Ok(false);
+    }
+    g.player_mut(d).stat("attack_removal", 1);
     Ok(true)
 }
 

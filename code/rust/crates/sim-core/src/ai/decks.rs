@@ -591,6 +591,8 @@ impl WipeRule {
                     return false;
                 }
                 match k {
+                    // Settle the Wreckage: the attacking creatures
+                    "settle" => q != self.caster && g.in_combat.contains(&m),
                     "dmg13" => etgh(g, m) <= 13,
                     "austere" => cd.is_some() && crate::engine::values::mv_of(g, m) >= 4,
                     "nib" => self.biggest.is_some() && etgh(g, m) <= self.x,
@@ -665,6 +667,20 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
             .map(|m| pval(g, m))
             .sum();
         return (ol, 0.0, None);
+    }
+    if kind == "settle" {
+        // one player's attacking creatures: nothing outside combat
+        let vals: Vec<(PlayerId, f64)> = g
+            .opps(p)
+            .map(|q| {
+                let mine = g.player(q).perms.iter().copied().filter(|&m| g.in_combat.contains(&m) && !g.perm(m).phased);
+                (q, mine.map(|m| pval(g, m)).sum())
+            })
+            .collect();
+        return match max_by(&vals, |x| x.1) {
+            Some(v) if v.1 > 0.0 => (v.1, 0.0, Some(v.0)),
+            _ => (0.0, 0.0, None),
+        };
     }
     if matches!(kind, "rift" | "rebuke") {
         let bounced = |m: PermId| pval(g, m) * if g.perm(m).token || kind != "rift" { 1.0 } else { 0.5 };

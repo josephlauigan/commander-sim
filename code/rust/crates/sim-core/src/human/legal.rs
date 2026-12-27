@@ -288,6 +288,7 @@ pub(super) fn cast_blocked(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> 
         && !commands.contains(&name.as_str())
         && t.is_empty()
         && !d.tag(Tag::Wipe)
+        && !crate::impls::slotted::may_cast_none(g, c)
     {
         return Some(format!("{name} has no legal target right now."));
     }
@@ -409,10 +410,7 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
         out.extend(
             g.players
                 .iter()
-                .filter(|q| {
-                    player_targetable(g, q.id)
-                        && (q.id == p || !crate::engine::values::player_hexproof_from(g, q.id, pips))
-                })
+                .filter(|q| crate::engine::values::may_target_player(g, p, q.id, pips))
                 .map(|q| Target::Player(q.id)),
         );
     }

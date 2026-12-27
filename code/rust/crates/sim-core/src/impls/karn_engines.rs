@@ -1102,6 +1102,7 @@ pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
     while g.player(p).library.len() > SAFE_LIBRARY && !have_ballista(g) && !g.over && n < cap {
         let before = g.player(p).library.len();
         draw(g, p, 1, false)?;
+        crate::engine::life::check_state(g)?; // between two activations (a draw's trigger may end it)
         n += 1;
         if g.player(p).library.len() >= before {
             break; // the draw took no card (the look-ahead's copies can't see the library): it looped forever

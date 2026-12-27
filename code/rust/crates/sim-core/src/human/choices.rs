@@ -957,7 +957,32 @@ pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
         return Ok(ctx);
     }
     let old = ctx.target.map(Target::Perm).or(ctx.face.map(Target::Player));
+    // a spell that took no target ("up to") has none to change: a copy never gets more (CR 707.10c)
+    if old.is_none() && ctx.announced {
+        return Ok(ctx);
+    }
+    // its second targets (Return to Dust, fused Wear // Tear), each kept or changed on its own
+    for i in 0..ctx.perms.len() {
+        let o = ctx.perms[i];
+        let mut tg = legal::spell_targets(g, p, c).unwrap_or_default();
+        tg.retain(|t| match *t {
+            Target::Perm(n) => {
+                Some(n) != ctx.target && !ctx.perms.contains(&n) && crate::engine::removal::keeps_mode(g, c, o, n)
+            }
+            Target::Player(_) => false,
+        });
+        if tg.is_empty() {
+            continue;
+        }
+        let labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
+        let keep = format!("keep the same target ({})", legal::describe_target(g, p, Target::Perm(o)));
+        let pr = format!("The copy of {}: choose target {}", g.db.get(c).name, i + 2);
+        if let Some(Target::Perm(n)) = choose(g, p, "target", &pr, &labels, Some(&keep), None)?.map(|k| tg[k]) {
+            ctx.perms[i] = n;
+        }
+    }
     let Some(mut tg) = legal::spell_targets(g, p, c) else { return Ok(ctx) };
+    tg.retain(|t| !matches!(*t, Target::Perm(n) if ctx.perms.contains(&n)));
     if let Some(Target::Perm(o)) = old {
         tg.retain(|t| !matches!(*t, Target::Perm(n) if !crate::engine::removal::keeps_mode(g, c, o, n)));
     }

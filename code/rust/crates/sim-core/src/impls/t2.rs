@@ -260,7 +260,12 @@ pub const RETURNS_YOURS: [&str; 5] =
 /// `blink` by a card of p's: back under p's control when it says "under your control" (`yours`), else its owner's
 pub fn blink_to(g: &mut Game, p: PlayerId, m: PermId, yours: bool) -> Res<Option<PermId>> {
     let x = g.perm(m);
-    if x.token || x.cd.is_none() || !x.on_bf {
+    if x.token && x.on_bf {
+        crate::glog!(g, "    {} (a token) is exiled for good", x.name);
+        crate::engine::zones::exile_perm(g, m)?;
+        return Ok(None);
+    }
+    if x.cd.is_none() || !x.on_bf {
         return Ok(None);
     }
     let cap = if crate::human::is_human(g, p) { PERSON_BLINK_DEPTH } else { 3 };
