@@ -1,5 +1,5 @@
-//! Adversarial review of round a7 of the Vivi set (`d4f45f154..8726213bd`). An `#[ignore]`d test is an open defect and
-//! fails with `--ignored`; the rest are attacks that held.
+//! Adversarial review of round a7 of the Vivi set (`d4f45f154..8726213bd`). The tests of its findings (a7-1 to a7-7,
+//! closed since: `fix_vivi8.rs`) and the attacks that held.
 
 use sim_core::ai::{guards, lethal, search};
 use sim_core::control::{Answer, Human, Request};
@@ -150,20 +150,17 @@ fn a_cast_from_hand_pays_every_symbol_with_mana_or_life() {
 }
 
 #[test]
-#[ignore = "a7-1: from the graveyard the symbols the pool can't pay are neither asked about nor charged"]
 fn a_cast_with_yawgmoths_will_pays_every_symbol_with_mana_or_life() {
     symbols_paid(From::YawgmothsWill);
 }
 
 #[test]
-#[ignore = "a7-1: the same with an escape (Underworld Breach)"]
 fn an_escape_pays_every_symbol_with_mana_or_life() {
     symbols_paid(From::Breach);
 }
 
 // ------------------------------------------------------------------ Angel's Grace and a paid life
 #[test]
-#[ignore = "a7-2: Angel's Grace counts as a shelter for a payment; it floors damage only, and it ends with the turn"]
 fn the_ai_does_not_pay_its_last_life_under_angels_grace() {
     let mut g = board();
     (g.active, g.step) = (Some(P), Step::Main1);
@@ -203,7 +200,6 @@ fn damage_under_angels_grace_still_leaves_one_life() {
 
 // ------------------------------------------------------------------ Bitter Triumph's 3 life
 #[test]
-#[ignore = "a7-5 (older): the 3 life is offered at any life total when no Phyrexian life is paid, and to a locked one"]
 fn bitter_triumphs_three_life_needs_three_life_that_can_be_paid() {
     for (life, locked) in [(2, false), (40, true)] {
         let mut g = board();
@@ -271,7 +267,6 @@ fn the_reserve_is_what_is_drawn_with_skips_extra_sources_and_a_player_gone() {
 }
 
 #[test]
-#[ignore = "a7-3: during an opponent's draw (`turn_ahead` 1) the Theorist's draw still to come this step is not counted"]
 fn an_opponents_draw_still_owes_the_theorists_draw() {
     // `draw_step` sets `turn_ahead` to 1, makes the draw, then runs `theorist_draws`: a question asked by the draw's
     // own triggers comes before the Theorist's card of this step
@@ -284,7 +279,6 @@ fn an_opponents_draw_still_owes_the_theorists_draw() {
 }
 
 #[test]
-#[ignore = "a7-4 (known open, worse than stated): Tombstone Stairwell makes the opponents' end steps draw many cards"]
 fn the_reserve_covers_what_dies_in_the_opponents_end_steps() {
     // Mikaeus (owned) has the Stairwell, Yawgmoth (t5) has Liliana, Dreadhorde General: a matched pair
     let mut g = board();
@@ -529,7 +523,6 @@ fn kill_claims_hold_with_wither_infect_and_two_doublers() {
 }
 
 #[test]
-#[ignore = "a7-6 (older): the life a lifelink blocker gains is counted without its controller's damage multiplier"]
 fn a_kill_claim_counts_a_tripled_lifelink_gain() {
     let mut g = board();
     g.step = Step::Combat;
@@ -546,7 +539,6 @@ fn a_kill_claim_counts_a_tripled_lifelink_gain() {
 }
 
 #[test]
-#[ignore = "a7-7 (older): an infect creature killed by first strike still gives its -1/-1 counters"]
 fn an_infect_blocker_killed_by_first_strike_deals_no_damage() {
     let mut g = board();
     g.step = Step::Combat;

@@ -462,8 +462,10 @@ fn a_claimed_kill_is_a_kill_however_the_blocks_fall() {
 }
 
 // ------------------------------------------------------------------ D3, D4, D9: what the reserve counts
-/// the whole-board bound behind `may_draw`'s shortcut: with every nonland permanent of a deck on the battlefield at once
-/// (far more than a game holds), the forced draws up to p's next main phase stay under `SMALL_LIBRARY`
+/// the bound behind `may_draw`'s shortcut: with every nonland permanent of a deck on the battlefield at once (far more
+/// than a game holds), a library that holds just the forced draws up to p's next main phase is not taken to be safe for
+/// one card more (the opponents' end steps return what was exiled until then, so a whole deck's board draws more than
+/// `SMALL_LIBRARY`: such a board is sized by its permanents)
 #[test]
 fn a_whole_decks_permanents_force_fewer_draws_than_the_size_limit() {
     let mut worst = (0, "");
@@ -481,7 +483,9 @@ fn a_whole_decks_permanents_force_fewer_draws_than_the_size_limit() {
         if kept >= worst.0 {
             worst = (kept, &d.key);
         }
-        if kept >= guards::SMALL_LIBRARY {
+        let c = card(&g, "Wastes");
+        g.player_mut(P).library = vec![c; kept];
+        if guards::may_draw(&g, P, 1) {
             over.push(format!("{}: {kept}", d.key));
         }
     }

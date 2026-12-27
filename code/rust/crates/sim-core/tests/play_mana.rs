@@ -168,7 +168,8 @@ fn pay_with_mana() {
 
 #[test]
 fn only_life_works() {
-    let (g, _h) = cast_vraska(vec![], &[('B', 1), ('C', 4)]); // one {B}: the Phyrexian symbol must be life
+    // one {B}: the Phyrexian symbol must be life, and the person is asked before it is paid
+    let (g, _h) = cast_vraska(vec![by_text("2 life")], &[('B', 1), ('C', 4)]);
     assert!(has_perm(&g, P0, VRASKA));
     assert_eq!(g.player(P0).life, 38);
 }

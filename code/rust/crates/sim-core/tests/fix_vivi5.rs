@@ -1039,7 +1039,14 @@ fn check(
         Cond::Drannith if cast.iter().any(|x| !held.contains(x) && !h.player(P).drawn_cards.contains(x)) => found.push(
             format!("DRANNITH {what} {:?}", cast.iter().map(|&c| h.db.get(c).name.to_string()).collect::<Vec<_>>()),
         ),
-        Cond::Fatal if plays && !h.player(P).alive && h.winner != Some(P) && h.player(P).life <= 0 => {
+        // (Demonic Embrace's own 3 life is the person's choice: the last life may be paid, CR 119.4)
+        Cond::Fatal
+            if plays
+                && !what.contains("[embrace_person]")
+                && !h.player(P).alive
+                && h.winner != Some(P)
+                && h.player(P).life <= 0 =>
+        {
             found.push(format!("DIED {what}"))
         }
         Cond::Counter(k) => found.extend(counter_places(h, k, what, from_gy)),
