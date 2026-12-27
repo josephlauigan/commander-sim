@@ -147,3 +147,13 @@ fn casualties_unpaid_ward_counters_every_selected_mode() {
     f(&mut g, P, c, &Ctx::default()).unwrap();
     assert!(g.perm(a).on_bf && g.perm(b).on_bf);
 }
+#[test]
+fn casualties_selects_distinct_removals_when_one_permanent_has_two_types() {
+    let mut g = game();
+    let a = perm(&mut g, Q, "Platinum Angel");
+    let b = perm(&mut g, Q, "Meren of Clan Nel Toth");
+    let c = card(&g, "Casualties of War");
+    let f = g.registry.get(c).unwrap().resolve.unwrap();
+    f(&mut g, P, c, &Ctx::default()).unwrap();
+    assert!(!g.perm(a).on_bf && !g.perm(b).on_bf);
+}

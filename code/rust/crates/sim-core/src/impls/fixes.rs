@@ -118,9 +118,9 @@ fn casualties(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let mut targets = vec![];
     for kind in [Types::ARTIFACT, Types::CREATURE, Types::ENCHANTMENT, Types::PLANESWALKER] {
         let t = if kind == Types::CREATURE {
-            best_opp_nonland(g, p, |g, m| g.is_creature(m))
+            best_opp_nonland(g, p, |g, m| !targets.contains(&m) && g.is_creature(m))
         } else {
-            best_opp_nonland(g, p, |g, m| of_type(g, m, kind))
+            best_opp_nonland(g, p, |g, m| !targets.contains(&m) && of_type(g, m, kind))
         };
         if let Some(t) = t.filter(|&t| g.perm(t).on_bf) {
             targets.push(t);

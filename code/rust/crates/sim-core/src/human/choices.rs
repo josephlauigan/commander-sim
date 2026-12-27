@@ -684,7 +684,7 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
     let mut dealt = 0;
     if creature {
         dealt = engine::life::aimed_damage(g, p, src, m, n, None)?;
-        if dealt > 0 && g.perm(m).on_bf {
+        if dealt > 0 && g.perm(m).on_bf && !crate::engine::damage::dying(g, m) && engine::values::etgh(g, m) > 0 {
             crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, dealt, name);
         }
     }
