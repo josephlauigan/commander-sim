@@ -133,8 +133,11 @@ One three-card loop with Emiel, a no-loop line with the finishers, and the fair 
 
 ### Mulligans
 
-- ✅ **Keep:** two or three lands (or a land and a mana creature), a way to reach Sisay by turn 3-4 (two mana creatures and a white source), and a loop piece, a tutor or protection.
-- ❌ **Ship:** only finishers (Craterhoof Behemoth, Overwhelming Stampede), or only loop pieces with no mana.
+- ✅ **Keep:** two to four lands, a way to reach Sisay by turn 3-4 (two mana creatures and a white source), and a loop piece, a tutor or protection.
+- ✅ **One land:** keep only with two turn-one mana sources (Sol Ring or a one-mana creature) and both colours for Sisay among them.
+- ✅ **Sol Ring:** with two lands that make {G} and {W}, keep: Sisay comes down on turn 2. Sol Ring makes no colours, so with one land and no other cheap mana, ship.
+- ⚠️ **Five lands:** keep if both other cards matter and one of them can be cast by turn 3 (a mana creature, Sylvan Library, protection for Sisay). Sisay is always the turn-4 play, so the hand only has to help her.
+- ❌ **Ship:** six or seven lands, even though Sisay can be cast; only finishers (Craterhoof Behemoth, Overwhelming Stampede), or only loop pieces with no mana.
 - ⚠️ **{G}{W} for Sisay and {W}{W} for Emiel are the common problem.** The green dorks and Badgermole Cub make only {G}; Birds, Paradise Druid, Selvala, Faeburrow Elder, The Mind Stone and Talisman of Unity make {W}, and Delighted Halfling makes any colour for Sisay or Emiel (a legendary spell). Keep a white source with a green dork. Elven Chorus makes every creature tap for {W}.
 - ⚠️ **Sylvan Library costs 4 life per extra card;** the deck gains life only from Black Panther, Conclave Mentor's death trigger and Dragonlord Dromoka's lifelink.
 
