@@ -32,8 +32,8 @@ fn vraska_minus_two_on_your_pick() {
     let small = perm(&mut g, P1, "Guttersnipe");
     perm(&mut g, P1, "Archmage Emeritus");
     use_perm(&mut g, P0, vr, vec![by_text("-2"), by_text("Guttersnipe")]);
-    assert!(!g.player(P1).perms.contains(&small));
-    assert_eq!((g.perm(vr).loyalty, g.player(P1).tokens_there().treasures), (Some(4), 1));
+    assert!(sim_core::engine::remade::is_treasure(&g, small) && !g.is_creature(small));
+    assert_eq!((g.perm(vr).loyalty, g.player(P1).tokens_there().treasures), (Some(4), 0));
 }
 
 #[test]

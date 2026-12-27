@@ -822,7 +822,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     ("Silent-Blade Oni", "P1 looks at the person's hand and casts a spell of P1's choice from it"),
     ("Static Prison", "P1's target (exile until it leaves)"),
     ("Teferi, Time Raveler", "-3: P1 targets the person's enchantment"),
-    ("Vraska, Betrayal's Sting", "-2: P1 targets the person's creature"),
 ];
 
 fn check(found: &[String]) {

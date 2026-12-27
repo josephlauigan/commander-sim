@@ -360,10 +360,12 @@ fn vraska_turns_a_creature_into_a_treasure() {
     let mut g = table(&["sauron", "cloud"]);
     let v = perm(&mut g, P0, "Vraska, Betrayal's Sting");
     assert_eq!(g.perm(v).loyalty, Some(6));
-    perm(&mut g, P1, "Guttersnipe");
+    let snipe = perm(&mut g, P1, "Guttersnipe");
     assert!(take_option(&mut g, P0, "Vraska -2 -> Guttersnipe"));
-    assert!(g.player(P1).perms.is_empty());
-    assert_eq!(g.player(P1).tokens_there().treasures, 1);
+    // it becomes a Treasure artifact: the same object, no creature any more, and no Treasure token
+    assert_eq!(g.player(P1).perms, vec![snipe]);
+    assert!(sim_core::engine::remade::is_treasure(&g, snipe) && !g.is_creature(snipe));
+    assert_eq!(g.player(P1).tokens_there().treasures, 0);
     assert_eq!(g.perm(v).loyalty, Some(4));
     assert!(!options(&mut g, P0).iter().any(|o| o.label.starts_with("Vraska"))); // once per turn
 }

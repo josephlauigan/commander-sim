@@ -1,5 +1,5 @@
 //! Adversarial review of the eighth copy-effect repair round (`98d84fcb2..a2219a46e`). Tests that pass hold what the
-//! round got right; an ignored one is an open defect and fails with `--ignored`. "New": it passes on `b1ca41441`.
+//! round got right. The rest were its open defects (run with `--ignored` then), fixed in the ninth repair round.
 mod play_common;
 
 use play_common::{by_text, pool, seat};
@@ -94,7 +94,6 @@ const MAKES_A_CREATURE: [(&str, &str); 3] =
     [("Kenrith's Transformation", "elk"), ("Darksteel Mutation", "mutate"), ("Reprobation", "coward")];
 
 #[test]
-#[ignore = "adv9: Song of the Dryads on a creature another Aura remade leaves a creature, open (new)"]
 fn a_remade_creature_under_song_of_the_dryads_is_only_a_forest() {
     let mut bad = vec![];
     for (name, kind) in MAKES_A_CREATURE {
@@ -114,7 +113,6 @@ fn a_remade_creature_under_song_of_the_dryads_is_only_a_forest() {
 }
 
 #[test]
-#[ignore = "adv9: the Forest made of an Oko's Elk is an Elk creature, open (new)"]
 fn an_oko_elk_under_song_of_the_dryads_is_only_a_forest() {
     let mut g = game();
     let m = perm(&mut g, P1, "Serra Angel");
@@ -125,7 +123,6 @@ fn an_oko_elk_under_song_of_the_dryads_is_only_a_forest() {
 }
 
 #[test]
-#[ignore = "adv9: a creature stays remade when the first Aura fell off under Song of the Dryads, open (older)"]
 fn an_aura_that_fell_off_under_song_of_the_dryads_has_ended_when_the_song_leaves() {
     let mut g = game();
     let m = perm(&mut g, P1, "Serra Angel");
@@ -139,7 +136,6 @@ fn an_aura_that_fell_off_under_song_of_the_dryads_has_ended_when_the_song_leaves
 }
 
 #[test]
-#[ignore = "adv9: indestructible granted after the loss is wiped as the Aura leaves, open (new)"]
 fn chance_for_glory_outlasts_an_older_aura() {
     let mut g = game();
     let m = perm(&mut g, P0, "Llanowar Elves");
@@ -151,7 +147,6 @@ fn chance_for_glory_outlasts_an_older_aura() {
 }
 
 #[test]
-#[ignore = "adv9: indestructible granted after the loss is wiped as a second change comes, open (new)"]
 fn what_was_granted_after_a_loss_outlasts_an_effect_that_takes_no_ability() {
     let mut g = game();
     let m = perm(&mut g, P0, "Sol Ring");
@@ -163,7 +158,6 @@ fn what_was_granted_after_a_loss_outlasts_an_effect_that_takes_no_ability() {
 }
 
 #[test]
-#[ignore = "adv9: a Vehicle bound while crewed is a creature for good once the Tidebinder leaves, open (new)"]
 fn a_vehicle_that_lost_its_abilities_while_crewed_is_no_creature_later() {
     let mut g = game();
     let v = perm(&mut g, P0, "Esika's Chariot");
@@ -178,7 +172,6 @@ fn a_vehicle_that_lost_its_abilities_while_crewed_is_no_creature_later() {
 }
 
 #[test]
-#[ignore = "adv9: an artifact Karn animated and an Aura made an Elk dies at Karn's next turn, open (older, worse now)"]
 fn an_elk_karn_had_animated_stays_a_3_3() {
     let mut g = game();
     let karn = perm(&mut g, P0, "Karn, the Great Creator");
@@ -193,7 +186,6 @@ fn an_elk_karn_had_animated_stays_a_3_3() {
 }
 
 #[test]
-#[ignore = "adv9: Tezzeret's 5/5 artifacts last through an extra turn, open (older: they lasted for good)"]
 fn tezzerets_artifacts_are_no_creatures_in_the_extra_turn() {
     let mut g = game();
     let ring = perm(&mut g, P0, "Sol Ring");
@@ -315,7 +307,6 @@ fn every_static_grant_is_lost_with_an_older_source_and_given_by_a_newer_one() {
 }
 
 #[test]
-#[ignore = "adv9: an Equipment attached before the loss still gives its keywords, open (older)"]
 fn boots_worn_before_oko_give_nothing_to_the_elk() {
     let mut g = game();
     let m = perm(&mut g, P1, "Serra Angel");
@@ -378,7 +369,6 @@ fn every_exile_until_it_leaves_returns_though_the_abilities_went_before_it_resol
 // ---- 5. the targets a spell has to have
 
 #[test]
-#[ignore = "adv9: Wear // Tear is refused with only an enchantment to destroy, open (new)"]
 fn wear_tear_is_cast_at_an_enchantment_alone() {
     let mut g = game();
     perm(&mut g, P1, "Rhystic Study");
@@ -391,7 +381,6 @@ fn wear_tear_is_cast_at_an_enchantment_alone() {
 // ---- 6. what the AI aims at
 
 #[test]
-#[ignore = "adv9: the AI fires removal of any permanent at a basic land, open (new)"]
 fn the_ai_spends_no_removal_on_a_basic_land_with_a_bomb_on_the_table() {
     let mut at_lands = 0;
     for seed in 0..300 {
@@ -435,7 +424,6 @@ fn a_sacrificed_land_is_seen_once_by_everyone() {
 }
 
 #[test]
-#[ignore = "adv9: a land creature Tergrid takes is no land put into a graveyard, open (older)"]
 fn a_land_creature_tergrid_takes_was_still_put_into_the_graveyard() {
     let mut g = game();
     perm(&mut g, P0, "Titania, Protector of Argoth");
@@ -449,7 +437,6 @@ fn a_land_creature_tergrid_takes_was_still_put_into_the_graveyard() {
 // ---- 8, 9. Boseiju and Oko
 
 #[test]
-#[ignore = "adv9: the AI channels Boseiju at an indestructible permanent, open (older; now it also gives a land)"]
 fn the_ai_keeps_boseiju_when_all_it_could_hit_is_indestructible() {
     let mut g = game();
     perm(&mut g, P1, "The One Ring");
@@ -461,7 +448,6 @@ fn the_ai_keeps_boseiju_when_all_it_could_hit_is_indestructible() {
 }
 
 #[test]
-#[ignore = "adv9: a person's Oko +1 may target what has protection from his colours, open (new)"]
 fn a_persons_oko_is_offered_nothing_with_protection_from_green() {
     let mut g = game();
     let o = perm(&mut g, P0, "Oko, Thief of Crowns");
@@ -475,7 +461,6 @@ fn a_persons_oko_is_offered_nothing_with_protection_from_green() {
 }
 
 #[test]
-#[ignore = "adv9: a person's Oko gains loyalty from +1 with nothing to target, open (new)"]
 fn a_persons_oko_cannot_use_his_plus_one_without_a_target() {
     let mut g = game();
     let o = perm(&mut g, P0, "Oko, Thief of Crowns");
@@ -499,7 +484,6 @@ fn a_persons_oko_exchanges_an_artifact_land_for_a_creature() {
 }
 
 #[test]
-#[ignore = "adv9: Mikaeus gives a crewed Vehicle no undying, open (older)"]
 fn a_crewed_vehicle_that_dies_beside_mikaeus_comes_back() {
     let mut g = game();
     perm(&mut g, P0, "Mikaeus, the Unhallowed");
@@ -513,7 +497,6 @@ fn a_crewed_vehicle_that_dies_beside_mikaeus_comes_back() {
 // ---- 4, 10. counts, and X in mana value
 
 #[test]
-#[ignore = "adv9: sheoldred::artifact_count leaves out artifact lands, open (older)"]
 fn an_artifact_land_is_an_artifact_you_control() {
     let mut g = game();
     lands(&mut g, P0, "Darksteel Citadel", 1, false);
@@ -544,7 +527,6 @@ fn march(g: &mut Game, x: i32) -> u32 {
 
 /// two of one card on the stack: `counter_ok` is asked by card, and reads the X of the upper one for both
 #[test]
-#[ignore = "adv9: of two copies of a card on the stack the lower one is read with the upper one's X, open (new)"]
 fn mental_misstep_may_take_the_lower_of_two_marches() {
     let mut g = game();
     march(&mut g, 0);

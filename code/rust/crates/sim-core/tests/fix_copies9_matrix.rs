@@ -94,6 +94,7 @@ const CARDS: &[(&str, &str, &str)] = &[
     ("Ichor Slick", "creature", "creature"),
     ("Impractical Joke", "creature|pw", "creature|pw"),
     ("Imprisoned in the Moon", "creature|land|pw", "creature|land|pw"),
+    ("Infinite Coursework", "creature", "creature"),
     ("Infernal Grasp", "creature", "creature"),
     ("Into the Flood Maw", "creature", "creature|!land"),
     ("Into the Roil", "!land", "!land"),
@@ -315,6 +316,14 @@ fn every_removal_card_takes_what_its_type_words_say() {
             if needed && !takes {
                 bad.push(format!("{name}: a person may not aim at {}", t.0));
             }
+        }
+    }
+    // "nonbasic land" alone, without the compiled card's own filter behind it
+    for (&(name, words, ..), &m) in TARGETS.iter().zip(&ms) {
+        let has = |w: &str| words.split(' ').any(|x| x == w);
+        let takes = removal::takes(&g, "nbl", m, sim_core::engine::values::ptypes(&g, m));
+        if takes != (has("land") && !has("basic")) {
+            bad.push(format!("nonbasic land: {name} is read wrong"));
         }
     }
     for (name, ..) in CARDS {
