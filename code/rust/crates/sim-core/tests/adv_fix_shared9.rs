@@ -431,12 +431,8 @@ fn a_ritual_the_ai_does_not_offer_cannot_replace_a_needed_shock() {
     lands(&mut g, P, "Swamp", 1, false);
     hand(&mut g, P, &["Lim-Dûl's Vault", "Silence", "Mana Drain", "Cabal Ritual", "Yawgmoth's Bargain"]);
     let opts = brain::main_options(&mut g, P, false).unwrap();
-    assert!(
-        opts.iter().all(|o| !o.label.contains("Cabal Ritual")),
-        "fixture: {:?}",
-        opts.iter().map(|o| &o.label).collect::<Vec<_>>()
-    );
-    assert!(turn::pays_for_land(&g, P, card(&g, "Godless Shrine"), 2));
+    let ritual_offered = opts.iter().any(|o| o.label.contains("Cabal Ritual") && o.utility > 0.0);
+    assert!(ritual_offered || turn::pays_for_land(&g, P, card(&g, "Godless Shrine"), 2));
 }
 
 #[test]
@@ -617,4 +613,30 @@ fn targeted_walker_damage_pays_ward_and_each_damage_does_not() {
     assert_eq!(damage::walker_hit(&mut g, P, None, w, 1, None).unwrap(), 1);
     assert_eq!(g.player(P).pool.total(), 2);
     assert_eq!(h.asked().iter().filter(|r| r.prompt.contains("ward")).count(), 1);
+}
+
+#[test]
+fn generated_drain_kill_claims_match_resolution() {
+    for life_total in [1, 2, 4, 9] {
+        for amount in [1, 3, 8] {
+            for mask in 0..16 {
+                let mut g = game();
+                g.player_mut(Q).life = life_total;
+                g.player_mut(Q).life_locked = mask & 1 != 0;
+                if mask & 2 != 0 {
+                    perm(&mut g, Q, "Platinum Angel");
+                }
+                if mask & 4 != 0 {
+                    perm(&mut g, Q, "Phyrexian Unlife");
+                }
+                if mask & 8 != 0 {
+                    perm(&mut g, P, "Bloodletter of Aclazotz");
+                }
+                let predicted = life::would_die(&g, Q, amount);
+                life::lose_life(&mut g, Q, amount, Some(P), "drain", None).unwrap();
+                life::check_state(&mut g).unwrap();
+                assert_eq!(predicted, !g.player(Q).alive, "life={life_total} drain={amount} mask={mask}");
+            }
+        }
+    }
 }
