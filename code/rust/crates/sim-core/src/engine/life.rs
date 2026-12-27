@@ -150,9 +150,7 @@ pub fn creature_damage(g: &Game, actor: PlayerId, src: Option<PermId>, m: PermId
     }
     let owner = g.perm(m).owner;
     let mut n = n;
-    if actor != owner {
-        n = n.saturating_mul(crate::engine::combat::fiery(g, actor));
-    }
+    n = n.saturating_mul(crate::engine::combat::fiery(g, actor)); // (its own creatures too)
     n = n.saturating_mul(stagger_mult(g, owner));
     n = crate::impls::t3_aurelia::gisela_scale(g, owner, n);
     if damage_is_prevented(g, src, m) {
@@ -165,8 +163,10 @@ pub fn creature_damage(g: &Game, actor: PlayerId, src: Option<PermId>, m: PermId
 pub fn damage_is_prevented(g: &Game, src: Option<PermId>, m: PermId) -> bool {
     repl::no_damage(g, m)
         || repl::tajic_prevents(g, m)
+        || repl::dovin(g, m)
         || src.is_some_and(|s| {
             (!g.unpreventable() && crate::impls::mine::damage_prevented(g, s))
+                || repl::dovin(g, s)
                 || crate::engine::values::protected_from(g, m, crate::engine::values::colors_of(g, s))
                 || crate::cardcode::prot_vs(g, m, s)
         })

@@ -9,7 +9,7 @@ use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::combos;
 use sim_core::settings::Profile;
-use sim_core::state::{Ctx, Game, Step};
+use sim_core::state::{Ctx, DataKey, Game, Step, Val};
 use sim_core::testkit::*;
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -1163,4 +1163,22 @@ fn burn_skips_a_life_total_that_cannot_change() {
     assert!(t == other || !kills, "the locked player can't be the kill: {t:?} {kills}");
     assert_eq!(life::lowest_face(&g, &[Q, other]), Some(other));
     assert_eq!(life::lowest_face(&g, &[Q]), Some(Q), "a spell still has to aim somewhere");
+}
+
+/// Fiery Emancipation triples what its controller's sources deal to anything, their own creatures too; a creature
+/// Dovin's -1 chose takes and deals no damage, combat or not
+#[test]
+fn doubling_and_prevention_cover_noncombat_damage_to_any_creature() {
+    let mut g = seats(&[KR, KRENKO]);
+    perm(&mut g, P, "Fiery Emancipation");
+    let own = perm(&mut g, P, "Serra Angel");
+    let src = token(&mut g, P, 1);
+    settle(&mut g);
+    assert_eq!(life::creature_damage(&g, P, Some(src), own, 2), 6);
+
+    let locked = perm(&mut g, Q, "Serra Angel");
+    let turns = g.player(P).turns as i64;
+    g.perm_mut(locked).data.set(DataKey::Dovin, Val::List(vec![Val::Player(P), Val::Int(turns)]));
+    assert_eq!(life::creature_damage(&g, P, Some(src), locked, 2), 0, "dealt to it");
+    assert_eq!(life::creature_damage(&g, Q, Some(locked), own, 2), 0, "dealt by it");
 }
