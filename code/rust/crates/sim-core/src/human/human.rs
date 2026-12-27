@@ -1446,15 +1446,13 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     let mut life = 0;
     // (the symbols of the price as it now stands: none after Snuff Out's 4 life, and only an additional cost's on a free
-    // cast)
-    let phy = legal::life_symbols(g, p, c, &pips);
+    // cast, so none for a symbol the pips never held, Gitaxian Probe's)
+    let unwritten = d.phyrexian.chars().any(|x| !d.pips.contains(x));
+    let phy = if unwritten && (free || cit) { String::new() } else { legal::life_symbols(g, p, c, &pips) };
     if !phy.is_empty() {
         // {B/P}: its colour, or 2 life (your choice)
-        let mut ways = legal::payment_ways(g, p, c, gn, &pips, besides);
-        if ways.is_empty() {
-            // (the other costs' life may be what leaves none: said below, with what it comes to)
-            ways = legal::phyrexian_ways(g, p, c, gn, &pips);
-        }
+        // (a way the other costs' life leaves short is still offered, and refused below with what it all comes to)
+        let ways = legal::payment_ways(g, p, c, gn, &pips, 0);
         if ways.is_empty() {
             let why = mana::card_cost_problem(g, p, c, gn, &pips).unwrap_or_default();
             return Ok(Some(format!(

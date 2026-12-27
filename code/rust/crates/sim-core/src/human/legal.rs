@@ -200,6 +200,8 @@ pub fn life_symbols(g: &Game, p: PlayerId, c: CardId, pips: &str) -> String {
         if let Some(i) = left.find(col) {
             left.remove(i);
             out.push(col);
+        } else if !d.pips.contains(col) {
+            out.push(col); // Gitaxian Probe: its data has the {U/P} here alone, not among the pips
         }
     }
     if krrik {
