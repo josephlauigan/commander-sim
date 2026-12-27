@@ -44,7 +44,7 @@
 1 Intuition (tmp) 70
 2 Island (dmr) 404
 1 Kyodai, Soul of Kamigawa (neo) 407
-1 Leyline of the Guildpact (mkm) 418
+1 Leyline of the Guildpact (mkm) 217
 1 Lim-Dûl's Vault (all) 107
 1 Lotus Petal (plst) TMP-294
 1 Mana Crypt (2xm) 361
@@ -57,7 +57,7 @@
 1 Near-Death Experience (roe) 38
 1 Necropotence (5ed) 182
 1 Night's Whisper (slz) 169
-1 Orim's Chant (mh3) 265
+1 Orim's Chant (mh3) 323
 1 Overgrown Tomb (trk) 289
 1 Pact of Negation (tsr) 77
 1 Path to Exile (blc) 147
@@ -74,7 +74,7 @@
 1 Savai Triome (iko) 253
 1 Scalding Tarn (mh2) 439
 1 Silence (m14) 35
-1 Snuff Out (fic) 285
+1 Snuff Out (mb2) 187
 1 Sol Ring (trc) 499
 2 Swamp (mdd) 296
 1 Swan Song (eoc) 46

@@ -6,7 +6,7 @@
 1 Bitterbloom Bearer (ecl) 88
 1 Bitterblossom (wot) 72
 1 Blood Artist (2x2) 352
-1 Bloodletter of Aclazotz (sld) 2502
+1 Bloodletter of Aclazotz (lci) 336
 1 Bloodline Keeper // Lord of Lineage (inr) 461
 1 Bloodthirsty Conqueror (fdn) 318
 1 Bolas's Citadel (plg21) 3

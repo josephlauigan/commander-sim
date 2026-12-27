@@ -1126,10 +1126,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "its cast trigger is self_cast, not a queued hook the probe drives, and its attack trigger asks nothing; tests/cards_eldrazi_cast.rs and practice_eldrazi_cast.rs cover it; a probe artefact, not a limit.",
     ),
     (
-        "tymna_esior: Court of Cunning",
-        "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
-    ),
-    (
         "tymna_esior: Elspeth Conquers Death",
         "found 2026-12-09 (JD put it in the Tymna/Esior list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),

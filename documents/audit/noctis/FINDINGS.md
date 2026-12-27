@@ -15,7 +15,7 @@ plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 - **Counts:** mana value 1 => 3; creatures 21 => 22, instants 16 => 15; {W} cards 4 => 5; artifacts 21, sorceries 11, lands 34, Game Changers unchanged.
 - **Loop check (on paper, not simulated):** Savior cannot return itself, and a copy effect (Phyrexian Metamorph, Clone) that returns it costs {2}{W} again each time, so no free loop with Pactdoll Terror, Imotekh and Blight-Priest was found.
 - **Checks:** Exosuit Savior is Commander-legal, identity W, not a Game Changer; Brainstorm was in the `noctis` list on origin/main (3e5e880a5). Commander Spellbook refetched 2026-12-26: 0 included combinations, 41 near-misses as before, none naming Exosuit Savior.
-- **Ownership:** Exosuit Savior `proxy`, PROVISIONAL (JD has not said whether they own it); Brainstorm was `proxy` here (5ed 76) and stays `proxy` in the Arzakon deck. Proxies 15.
+- **Ownership:** Exosuit Savior `have` (printing eoe 16); Brainstorm was `proxy` here (5ed 76) and JD's own copy stays in the Arzakon deck. Proxies 15 => 14.
 - **Engine facts (after the verdict):** Exosuit Savior is Partial (a body: the return to hand is not modelled); Brainstorm was Full. No engine sim has run on this change.
 - **KB:** `cardgen find --name NAME --full` for Exosuit Savior, Brainstorm, Barrin and Clone; `cardgen census --swap` (data 2026-12-23, roles rules-only).
 

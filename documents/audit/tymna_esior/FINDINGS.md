@@ -20,7 +20,7 @@ those of the cEDH list in `FINDINGS-old-list.md`.
 - **Counts:** enchantments 28, lands 28, Game Changers unchanged; white pips 49 => 50, blue 25 => 23, {U}{U} cards 6 => 5.
 - **Checks:** Karmic Justice is Commander-legal, identity W, not a Game Changer; Court of Cunning was in the `tymna_esior` list on origin/main (3e5e880a5).
 - **Plan file:** Karmic Justice takes Court of Cunning's place in `enchantments`.
-- **Ownership:** Karmic Justice `proxy`, PROVISIONAL (JD has not said whether they own it); Court of Cunning was `proxy`. Proxies 20.
+- **Ownership:** Karmic Justice `have` (printing wot 65); Court of Cunning was `proxy`. Proxies 20 => 19.
 - **Engine facts (after the verdict):** Karmic Justice is Full; Court of Cunning was Unmodeled. No engine sim has run on this change.
 - **KB:** `cardgen find --name NAME --full` for Karmic Justice, Court of Cunning and Opalescence; `cardgen census --swap` (data 2026-12-23, roles rules-only).
 

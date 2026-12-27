@@ -95,11 +95,13 @@ const MANA_PAIRS: &[(&str, &str)] = &[("Temple Garden", "Canopy Vista"), ("Gavon
 // 2026-12-24 (JD): Master Chef (a proxy) out for Conjurer's Closet (JD's copy, from the Lurrus deck)
 const CLOSET_PAIRS: &[(&str, &str)] = &[("Master Chef", "Conjurer's Closet")];
 
-// 2026-12-26 (JD): cards for two proxies
+// 2026-12-26 (JD): two of JD's cards for two proxies
 const DECEMBER_26_PAIRS: &[(&str, &str)] = &[
     ("Inspiring Leader", "All-Fates Stalker"),
     ("Ojer Taq, Deepest Foundation // Temple of Civilization", "Meltstrider Eulogist"),
 ];
+// 2026-12-26 (JD's tagged list): the shockland is back
+const GARDEN_PAIRS: &[(&str, &str)] = &[("Canopy Vista", "Temple Garden")];
 
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
@@ -271,7 +273,7 @@ fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_com
         assert_eq!(expected.remove(out), Some(1), "Closet cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Closet card {incoming}");
     }
-    for &(out, incoming) in DECEMBER_26_PAIRS {
+    for &(out, incoming) in DECEMBER_26_PAIRS.iter().chain(GARDEN_PAIRS) {
         assert_eq!(expected.remove(out), Some(1), "December 26 cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "December 26 card {incoming}");
     }
@@ -405,8 +407,8 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     assert_eq!(recorded.get("Final Showdown"), None);
     // 2026-12-20 (Captain Sisay): JD said every incoming card is a proxy (not provisional); Emiel the Blessed stays his copy;
     // the eight cut cards have no row now (five were his copies, no spares file)
+    assert_eq!(recorded.get("Captain Sisay"), Some(&"have"));
     for n in [
-        "Captain Sisay",
         "Mondrak, Glory Dominus",
         "Elspeth, Storm Slayer",
         "Selvala, Heart of the Wilds",
@@ -417,10 +419,10 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     // 2026-12-24: Conjurer's Closet is JD's copy, moved from Lurrus; Master Chef (a proxy) has no row now
     assert_eq!(recorded.get("Conjurer's Closet"), Some(&"have"));
     assert_eq!(recorded.get("Master Chef"), None);
-    // 2026-12-26: JD owns Mirri now; the incoming cards are provisional proxies and the cuts have no row
+    // 2026-12-26: JD owns Mirri and the two incoming cards now, and the cuts have no row; Captain Sisay is JD's copy
     assert_eq!(recorded.get("Mirri, Weatherlight Duelist"), Some(&"have"));
     for &(out, incoming) in DECEMBER_26_PAIRS {
-        assert_eq!(recorded.get(incoming), Some(&"proxy"), "{incoming}");
+        assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
     assert_eq!(recorded.get("Emiel the Blessed"), Some(&"have"));

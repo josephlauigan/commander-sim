@@ -15,6 +15,15 @@ Not measured for the current list (no sim has run on it; see Tested). Nothing he
 
 ## Tested
 
+### Canopy Vista => Temple Garden (2026-12-26): NOT simulated
+- **Why:** JD's tagged list of 2026-12-26 has Temple Garden where the repo had Canopy Vista; the records follow JD's list. It reverses the Temple Garden => Canopy Vista land swap of the Bracket 3 mana base.
+- **Out => In (land for land, slot for slot):** both are Forest Plains. Temple Garden enters untapped for 2 life; Canopy Vista enters untapped only with two basics out.
+- **Counts:** {G} 19 and {W} 21 sources, lands 34, basics 23 unchanged; Wood Elves still finds 12 Forest cards.
+- **Checks:** Temple Garden is Commander-legal, identity G/W, not a Game Changer.
+- **Ownership:** Temple Garden `proxy` (printing trk 301); Canopy Vista was `proxy`. The same list makes Boseiju, Captain Sisay and Cathars' Crusade `have`: proxies 16 => 13.
+- **Engine facts:** Temple Garden is Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name "Temple Garden" --full` (data 2026-12-23, roles rules-only).
+
 ### Ojer Taq, Deepest Foundation => Meltstrider Eulogist (2026-12-26): NOT simulated
 - **Why:** JD's choice, to fit Meltstrider Eulogist beside All-Fates Stalker. The coordinator advised keeping Ojer Taq: a doubler is part of the win, and Eulogist needs a counter source first. Ojer Taq is the dearest doubler (mana value 6) and a proxy.
 - **Job lost:** a doubler (three times as many creature tokens) that Sisay finds, and a 6/6 body that returns as a land.
@@ -23,7 +32,7 @@ Not measured for the current list (no sim has run on it; see Tested). Nothing he
 - **Counts:** mana value 6 => 3; legendary doublers 4 => 3 (min 2), legendary cards 14 => 13 (min 11); creatures 35, lands 34, Game Changers (3) unchanged.
 - **Checks:** Meltstrider Eulogist is Commander-legal, identity G, not a Game Changer; Ojer Taq was in the `captain_sisay` list on origin/main (3e5e880a5). Commander Spellbook refetched 2026-12-26: 8 included combinations (10 before; the two with Ojer Taq left).
 - **Plan file:** Ojer Taq leaves the engines, the doubler rows and the loop line.
-- **Ownership:** Eulogist `proxy`, PROVISIONAL (JD has not said whether they own it); Ojer Taq was `proxy`. Proxies 18.
+- **Ownership:** Eulogist `have` (printing eoe 197); Ojer Taq was `proxy`. Proxies 17 => 16.
 - **Engine facts (after the verdict):** Meltstrider Eulogist is Partial (a body: its draw is not modelled); Ojer Taq was Partial. No engine sim has run on this change.
 - **KB:** `cardgen find --name NAME --full` for Meltstrider Eulogist, Ojer Taq and Eldritch Evolution; `cardgen census --swap` (data 2026-12-23, roles rules-only).
 
@@ -34,7 +43,7 @@ Not measured for the current list (no sim has run on it; see Tested). Nothing he
 - **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** removal 7 => 8 (61% => 66%); team pumps 8 => 7 (66% => 61%).
 - **Counts:** mana value 3 => 4; creatures 34 => 35, enchantments 12 => 11; legendary cards 15 => 14 (confirmed min 11); lands 34, Game Changers (3) unchanged.
 - **Checks:** All-Fates Stalker is Commander-legal, identity W, not a Game Changer; Inspiring Leader was in the `captain_sisay` list on origin/main (3e5e880a5).
-- **Ownership:** Stalker `proxy`, PROVISIONAL (JD has not said whether they own it); Inspiring Leader was `proxy`; Mirri `proxy` => `have` (JD, 2026-12-26). Proxies 19 => 18.
+- **Ownership:** Stalker `have` (printing eoe 3); Inspiring Leader was `proxy`; Mirri `proxy` => `have` (JD, 2026-12-26). Proxies 19 => 17.
 - **Engine facts (after the verdict):** All-Fates Stalker is Partial (warp is not offered); Inspiring Leader was Unmodeled. No engine sim has run on this change.
 - **KB:** `cardgen find --name NAME --full` for All-Fates Stalker, Inspiring Leader, Mirri and Emiel; `cardgen census --swap` (data 2026-12-23, roles rules-only).
 

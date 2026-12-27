@@ -3,6 +3,7 @@
 1 Animate Dead (ema) 78
 1 Arcane Signet (slz) 215
 1 Archon of Cruelty (frc) 47
+1 Ash Barrens (tmc) 60
 1 Ashnod's Altar (cmm) 368
 1 Barad-dûr (ltr) 425
 1 Bitter Triumph (sch) 42
@@ -12,11 +13,11 @@
 1 Cabal Coffers (mh2) 325
 1 Cartel Aristocrat (gtc) 150
 1 Cathar Commando (fdn) 139
-1 Caves of Koilos (dmu) 378
+1 Caves of Koilos (m15) 241
 1 Chainer's Edict (wc02) cr57
 1 Chrome Companion (eoe) 236
 1 Command Tower (sld) 1697
-1 Concealed Courtyard (sld) 1372
+1 Concealed Courtyard (otj) 268
 1 Cruel Celebrant (lcc) 267
 1 Dark Matter Manipulator (fra) 340
 1 Diabolic Edict (tmp) 128
@@ -27,15 +28,16 @@
 1 Feed the Swarm (soa) 29
 1 Final Parting (cmm) 160
 1 Fleshbag Marauder (cmr) 648
+1 Foot Headquarters (tmt) 185
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
 1 Infernal Grasp (mar) 18
 1 Innocent Blood (ody) 145
 1 Isolated Chapel (soc) 382
 1 Liliana of the Veil (pdmu) 97p
-1 Liliana's Triumph (war) 98
 1 Liliana the Repentant (fra) 305
 1 Liliana, Dreadhorde General (fdn) 176
+1 Liliana's Triumph (war) 98
 1 Lotho, Corrupt Shirriff (hoc) 34
 1 Lurrus of the Dream-Den (mul) 51
 1 Marionette Apprentice (mh3) 410
@@ -56,16 +58,19 @@
 1 Read the Bones (dmc) 117
 1 Reanimate (plst) TMP-151
 1 Ritual of the Machine (all) 59
+1 Rogue's Passage (plst) MIC-179
 1 Sheoldred's Edict (one) 108
 1 Sign in Blood (m13) 110
 1 Skullclamp (sld) 1663
 1 Sol Ring (fic) 357
 1 Stitcher's Supplier (fic) 287
+1 Susurian Voidborn (eoe) 118
 11 Swamp (mdd) 296
 1 Swords to Plowshares (ice) 54
 1 Syr Konrad, the Grim (fca) 10
 1 Takenuma, Abandoned Mire (neo) 416
 1 Talisman of Hierarchy (mh1) 233
+1 Temple of Silence (soc) 415
 1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
 1 The Masamune (fin) 353
 1 Toxic Deluge (mh3) 412
@@ -73,6 +78,7 @@
 1 Varragoth, Bloodsky Sire (fca) 37
 1 Victimize (mh3) 413
 1 Vindicate (brc) 131
+1 Vivid Meadow (ncc) 446
 1 Volrath the Fallen (nem) 75
 1 Warren Soultrader (mh3) 332
 1 Woe Strider (clb) 774

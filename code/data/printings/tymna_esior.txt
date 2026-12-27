@@ -1,5 +1,6 @@
+1 Abeyance (wth) 1
 1 Arcane Signet (cmr) 297
-1 Archangel of Thune (sld) 2430
+1 Archangel of Thune (mar) 41
 1 Archon of Sun's Grace (pthb) 3p
 1 Attunement (usg) 61
 1 Caves of Koilos (dmu) 378
@@ -7,8 +8,10 @@
 1 Chromatic Lantern (sld) 202
 1 Chrome Mox (2xm) 240
 1 City of Brass (2x2) 403
+1 City of Shadows (drk) 116
 1 Command Tower (sld) 7030
 1 Concealed Courtyard (sld) 1372
+1 Control Magic (3ed) 52
 1 Counterspell (pf26) 5
 1 Court of Grace (cmr) 16
 1 Cyclonic Rift (2xm) 339
@@ -41,6 +44,7 @@
 1 Imperial Seal (2x2) 354
 1 Ishgard, the Holy See // Faith & Grief (fin) 310
 2 Island (mdd) 294
+1 Karmic Justice (wot) 65
 1 Leyline of Hope (dsk) 369
 1 Mana Confluence (sld) 1012a
 1 Marsh Flats (spg) 110
@@ -59,6 +63,7 @@
 1 Resurgent Belief (mh2) 443
 1 Return to Dust (slz) 8
 1 Rhystic Study (sld) 478
+1 Sakashima the Impostor (sld) 1232
 1 Samut, Tyrant of Naktamun (fra) 220
 1 Sea of Clouds (trc) 399
 1 Seachrome Coast (one) 374
@@ -82,6 +87,8 @@
 1 The Restoration of Eiganjo // Architect of Restoration (neo) 34
 1 The Wind Crystal (fin) 330
 1 Three Blind Mice (woe) 35
+1 Treachery (uds) 50
+1 Trouble in Pairs (pza) 3
 1 Tymaret Calls the Dead (pthb) 118p
 1 Tymna the Weaver (fca) 18
 1 Underground River (wc98) bs362
