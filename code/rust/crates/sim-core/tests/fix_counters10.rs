@@ -4,6 +4,7 @@ mod play_common;
 
 use play_common::*;
 use sim_core::engine::{cast, stack};
+use sim_core::ids::PermId;
 use sim_core::state::{Ctx, StackItem, Step};
 use sim_core::tag::Tag;
 use std::sync::{Arc, Mutex};
@@ -423,4 +424,72 @@ fn a_spell_with_another_way_is_cast_on_an_empty_board() {
         let c = hand(&mut g, P1, &[name])[0];
         assert!(cast::will_cast(&mut g, P1, c, "hand", "hand", &mut Ctx::default()).unwrap(), "{name}");
     }
+}
+
+/// Faith & Grief taken with Commandeer: "your graveyard" is its new controller's as it resolves
+#[test]
+fn a_commandeered_faith_and_grief_returns_the_new_controllers_cards() {
+    let mut g = game();
+    g.active = Some(P0);
+    let mine_ = take(&mut g, P0, "Sol Ring");
+    let theirs = take(&mut g, P1, "Arcane Signet");
+    g.player_mut(P0).gy.push(mine_);
+    g.player_mut(P1).gy.push(theirs);
+    let c = hand(&mut g, P0, &["Ishgard, the Holy See // Faith & Grief"])[0];
+    mana(&mut g, P0);
+    hand(&mut g, P1, &["Commandeer"]);
+    pool(&mut g, P1, &[('U', 7)]);
+    let mut done = false;
+    watch(&mut g, P1, move |g, r| {
+        if priority(r) {
+            let go = !done && !g.stack.is_empty();
+            done |= go;
+            return Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) });
+        }
+        choice(r, "Arcane Signet").unwrap_or(Answer::Pick(0))
+    });
+    person(&mut g, P0, &["Faith & Grief", "Sol Ring"]);
+    let why = sim_core::human::cards::cast_from_hand(&mut g, P0, c).unwrap();
+    assert!(why.is_none(), "{why:?}\n{}", log(&g));
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.player(P1).hand.contains(&theirs), "{}", log(&g));
+    assert!(g.player(P0).gy.contains(&mine_), "{}", log(&g));
+}
+
+/// P1's regeneration ability is moved by P0's Spellskite onto the Spellskite, which then has the shield
+fn shield_moved_to_the_spellskite(was: &'static str, dying: &'static str, extra: &[&str]) -> (Game, PermId) {
+    let mut g = game();
+    let m = perm(&mut g, P1, dying);
+    for &n in extra {
+        perm(&mut g, P1, n);
+    }
+    let skite = perm(&mut g, P0, "Spellskite");
+    pool(&mut g, P0, &[('U', 1)]);
+    let i = g.player(P0).perms.iter().position(|&x| x == skite).unwrap();
+    let mut done = false;
+    watch(&mut g, P0, move |g, r| {
+        if priority(r) {
+            let go = !done && !g.stack.is_empty();
+            done |= go;
+            return Answer::Action(if go { json!({"do":"use","perm":i}) } else { json!({"do":"pass"}) });
+        }
+        choice(r, was).unwrap_or(Answer::Pick(0))
+    });
+    sim_core::engine::zones::die(&mut g, m, "destroy").unwrap();
+    (g, skite)
+}
+
+#[test]
+fn a_redirected_welding_jar_shields_the_new_artifact() {
+    let (mut g, skite) = shield_moved_to_the_spellskite("Wurmcoil Engine", "Wurmcoil Engine", &["Welding Jar"]);
+    sim_core::engine::zones::die(&mut g, skite, "destroy").unwrap();
+    assert!(g.perm(skite).on_bf, "{}", log(&g));
+}
+
+#[test]
+fn a_redirected_goblin_chirurgeon_shields_the_new_creature() {
+    let extra = ["Goblin Chirurgeon", "Mogg Fanatic"];
+    let (mut g, skite) = shield_moved_to_the_spellskite("Grave Titan", "Grave Titan", &extra);
+    sim_core::engine::zones::die(&mut g, skite, "destroy").unwrap();
+    assert!(g.perm(skite).on_bf, "{}", log(&g));
 }
