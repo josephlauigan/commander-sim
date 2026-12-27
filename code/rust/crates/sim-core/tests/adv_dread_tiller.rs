@@ -566,7 +566,7 @@ fn landfall_with_our_elesh_norn_is_doubled_like_a_played_land() {
 fn a_fetchland_from_the_hand_cracks_at_once() {
     let mut g = tbl();
     perm(&mut g, P1, ELVES);
-    hand(&mut g, P0, &["Wooded Foothills"]);
+    hand(&mut g, P0, &["Wooded Foothills", "Llanowar Elves"]); // something the untapped land lets P0 cast
     let life = g.player(P0).life;
     perm(&mut g, P0, TILLER);
     let names = land_names(&g, P0);

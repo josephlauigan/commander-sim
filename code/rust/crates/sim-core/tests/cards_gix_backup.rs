@@ -539,6 +539,7 @@ fn fell_mire_land_pays_three_or_tapped_ai_and_person() {
     let mut g = gix_table();
     let c = fell_hand(&mut g);
     let o = hand_options(&mut g, c, P0, Some(false));
+    hand(&mut g, P0, &["Dark Ritual"]); // something the untapped land lets P0 cast
     assert!(perform(&mut g, P0, &o[0]));
     let l = land_of(&g, P0, c);
     assert!(!g.perm(l).tapped, "{:?}", g.log);

@@ -109,8 +109,8 @@ fn hydaelyn_blesses_a_legend_at_combat_and_draws() {
     assert_eq!(g.perm(gonti).plus, 1);
     assert!(values::indestructible(&g, gonti));
     assert_eq!(g.player(P0).hand.len(), n + 1);
-    fire(&mut g, Event::Crew, P0); // once each turn
-    assert_eq!(g.perm(gonti).plus, 1);
+    fire(&mut g, Event::Crew, P0); // a second combat: Blessing of Light has no once-each-turn limit
+    assert_eq!(g.perm(gonti).plus, 2);
 }
 
 // ======================================================== Kefka: Price of Progress

@@ -76,6 +76,7 @@ fn a_fetch_land_cracks_once_and_its_compiled_fetch_is_not_offered() {
     let mut g = game();
     let delta = card(&g, "Polluted Delta");
     take(&mut g, P0, "Polluted Delta");
+    hand(&mut g, P0, &["Brainstorm"]); // something the untapped land lets P0 cast
     let (life, lib) = (g.player(P0).life, g.player(P0).library.len());
     turn::play_land_card(&mut g, P0, delta, "plays").unwrap();
     let pl = g.player(P0);

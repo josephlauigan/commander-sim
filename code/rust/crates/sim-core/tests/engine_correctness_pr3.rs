@@ -576,6 +576,7 @@ fn haven_of_the_harvest_under_spelunking_enters_untapped() {
 fn razorgrass_played(setup: impl Fn(&mut Game)) -> (i32, bool) {
     let mut g = land_table_at(40);
     setup(&mut g);
+    hand(&mut g, P0, &["Mother of Runes"]); // something the untapped land lets P0 cast
     let c = ai_plays_as_land(&mut g, RAZORGRASS);
     let l = *g.player(P0).lands.iter().find(|&&l| g.perm(l).card() == c).unwrap();
     (g.player(P0).life, g.perm(l).tapped)
