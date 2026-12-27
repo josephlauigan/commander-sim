@@ -586,3 +586,35 @@ fn shock_pair_payment_keeps_artifact_only_mana_usable() {
     hand(&mut g, P, &["Skullclamp", "Sensei's Divining Top"]);
     assert!(!turn::pays_for_land(&g, P, card(&g, "Watery Grave"), 2));
 }
+
+#[test]
+fn boseijus_legendary_discount_really_allows_channel_for_one_green() {
+    let mut g = game();
+    person(&mut g, P, &["Sol Ring", "channel"]);
+    perm(&mut g, P, "Captain Sisay");
+    let target = perm(&mut g, Q, "Sol Ring");
+    g.player_mut(Q).library.clear();
+    let c = hand(&mut g, P, &["Boseiju, Who Endures"])[0];
+    g.player_mut(P).pool.add('G', 1);
+    let options = g.registry.get(c).unwrap().hand_options.unwrap()(&mut g, c, P, Some(false)).unwrap();
+    let a = options.into_iter().find(|o| o.label.contains("channel")).unwrap().act.unwrap();
+    assert!(act::perform(&mut g, P, &a).unwrap());
+    settle(&mut g);
+    assert!(!g.perm(target).on_bf);
+    assert!(g.player(P).gy.contains(&c));
+}
+
+#[test]
+fn targeted_walker_damage_pays_ward_and_each_damage_does_not() {
+    let mut g = game();
+    let h = person(&mut g, P, &["yes"]);
+    let w = perm(&mut g, Q, "Teferi, Time Raveler");
+    perm(&mut g, Q, "Gold-Forged Thopteryx");
+    g.perm_mut(w).loyalty = Some(10);
+    g.player_mut(P).pool.add('C', 4);
+    assert_eq!(damage::planeswalker(&mut g, P, None, w, 1, None).unwrap(), 1);
+    assert_eq!(g.player(P).pool.total(), 2);
+    assert_eq!(damage::walker_hit(&mut g, P, None, w, 1, None).unwrap(), 1);
+    assert_eq!(g.player(P).pool.total(), 2);
+    assert_eq!(h.asked().iter().filter(|r| r.prompt.contains("ward")).count(), 1);
+}
