@@ -741,6 +741,11 @@ pub(crate) fn announce(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> R
     Ok(true)
 }
 
+/// does the mode `modes` of the modal spell `name` do its target good? (all the other targeted modes harm theirs)
+fn helps(name: &str, modes: Option<&[usize]>) -> bool {
+    matches!((name, modes), ("Silverquill Charm", Some([0])) | ("Heliod's Intervention", Some([1])))
+}
+
 /// "you may choose new targets for the copy" (CR 707.10c), the AI's: each target it has may become the AI's pick for
 /// that slot; a slot the spell left empty stays empty, so a copy never has more targets than the spell. Also the new
 /// controller's choice of a spell that changes hands
@@ -765,8 +770,9 @@ pub(crate) fn copy_ai(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> bool {
             }
         }
     }
-    // other modes than the spell's: nothing above fits it, so a target of p's own goes to an opponent's if one will do
-    if fresh.modes != ctx.modes {
+    // other modes than the spell's: nothing above fits it, so under a mode that harms its target, one of p's own goes to
+    // an opponent's if one will do
+    if fresh.modes != ctx.modes && !helps(card.name, ctx.modes.as_deref()) {
         for i in 0..slots.len() {
             let own = match picks[i] {
                 (Some(m), _) => g.player(p).perms.contains(&m),
