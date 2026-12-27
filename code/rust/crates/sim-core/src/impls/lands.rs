@@ -554,7 +554,12 @@ pub(crate) fn barrens_person(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option
 
 fn barrens_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !hand_proper(g, p).contains(&c) || !can_pay(g, p, 1, "", false) || !pay(g, p, 1, "", false)? {
+    if crate::engine::cast::abilities_locked(g, p)
+        || crate::impls::t6_stax::needle_stops(g, "Ash Barrens")
+        || !hand_proper(g, p).contains(&c)
+        || !can_pay(g, p, 1, "", false)
+        || !pay(g, p, 1, "", false)?
+    {
         return Ok(false);
     }
     crate::glog!(g, "  {} basic landcycles Ash Barrens", g.player(p).name);
@@ -570,7 +575,9 @@ fn barrens_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// (engine/cast.rs `on_cast`)
 pub fn sanctum_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let d = g.db.get(c);
-    if d.land || !d.colors.is_empty() || d.cmc < 7 {
+    let x = g.cur_cast.as_ref().filter(|(cast, _, _)| *cast == c).map_or(0, |(_, ctx, _)| ctx.x.max(0) as u32);
+    let mv = d.cmc.saturating_add(x.saturating_mul(d.xcount));
+    if d.land || !d.colors.is_empty() || mv < 7 {
         return Ok(());
     }
     let sanctums: Vec<PermId> = g

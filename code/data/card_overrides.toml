@@ -11080,7 +11080,7 @@ note = "{2}: 1 damage to any target, only if controlled since the beginning of y
 
 ["Ash Barrens"]
 status = "Full"
-note = "{T}: {C}. Basic landcycling {1}: discarded, a basic land card to hand, reveal, shuffle (impls/lands.rs `barrens`). The AI cycles it for a missing colour with another land in hand, or at the end of a turn"
+note = "{T}: {C}. Basic landcycling {1}: discarded, a basic land card to hand, reveal, shuffle (impls/lands.rs `barrens`); the common hand-activation path and action enforce activation locks, including Pithing Needle. The AI cycles it for a missing colour with another land in hand, or at the end of a turn"
 
 ["Riveteers Overlook"]
 status = "Full"
@@ -11088,7 +11088,7 @@ note = "when it enters it is sacrificed for a basic Swamp, Mountain or Forest, p
 
 ["Sanctum of Ugin"]
 status = "Full"
-note = "{T}: {C}. Whenever you cast a colorless spell with mana value 7 or greater you may sacrifice it for a colorless creature card to hand (impls/lands.rs `sanctum_cast`). The AI does whenever the library has one"
+note = "{T}: {C}. Whenever you cast a colorless spell with mana value 7 or greater (including the chosen X) you may sacrifice it for a colorless creature card to hand (impls/lands.rs `sanctum_cast`). The AI does whenever the library has one"
 
 ["Assassin's Trophy"]
 status = "Full"
@@ -11097,7 +11097,7 @@ note = "destroys an opponent's permanent; its controller may search for a basic 
 ["The Restoration of Eiganjo // Architect of Restoration"]
 tags = "vig" # the regex tag lh=1 searched a second time as it entered
 status = "Full"
-note = "Saga (impls/t0_anikthea.rs): I a basic Plains card to hand; II you may discard a card, and when you do return a permanent card with mana value 2 or less from your graveyard tapped; III it is exiled and returns as Architect of Restoration (3/4 vigilant Monk; creates a 1/1 Spirit when it attacks or blocks). A token copy does not return"
+note = "Saga (impls/t0_anikthea.rs): I a basic Plains card to hand; II you may discard a card, and when you do return a permanent card with mana value 2 or less from your graveyard tapped; III it is exiled and returns as Architect of Restoration (3/4 vigilant Fox Monk enchantment creature, named Architect of Restoration, with no Saga subtype; creates a 1/1 Spirit when it attacks or blocks). A token copy does not return"
 
 ["Praetor's Grasp"]
 status = "Full"

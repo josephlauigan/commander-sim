@@ -162,6 +162,13 @@ pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
         all.extend(x.ttypes.iter().copied().filter(|t| *t != s));
         return all;
     }
+    // The transformed Saga retains its physical card id for its hooks and zone changes; its copiable back face
+    // has Fox and Monk, and no Saga subtype. `as_enters` sets these for copies too.
+    if x.exc.pt == Some((3, 4))
+        && x.cd.is_some_and(|c| &*g.db.get(c).name == "The Restoration of Eiganjo // Architect of Restoration")
+    {
+        return x.ttypes.clone();
+    }
     if let Some(s) = x.exc.only_subtype {
         return vec![s]; // a copy that has only this creature type (Preston's Illusions)
     }

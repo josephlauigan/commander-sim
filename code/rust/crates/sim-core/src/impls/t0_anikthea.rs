@@ -1049,6 +1049,16 @@ fn restoration_transform(g: &mut Game, src: PermId) -> Res {
     Ok(())
 }
 
+fn restoration_as_enters(g: &mut Game, _p: PlayerId, m: PermId) -> Res {
+    if is_architect(g, m) {
+        let x = g.perm_mut(m);
+        x.name = intern("Architect of Restoration");
+        x.ttypes = vec![intern("fox"), intern("monk")];
+        x.vig = true;
+    }
+    Ok(())
+}
+
 fn is_architect(g: &Game, m: PermId) -> bool {
     g.perm(m).exc.pt == Some((3, 4)) && cname(g, m) == RESTORATION
 }
@@ -1177,6 +1187,7 @@ fn cacophony_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, RESTORATION)?;
+    c.as_enters = Some(restoration_as_enters);
     c.attack = Some(architect_attack);
     c.blocks = Some(architect_blocks);
     for name in [HELVAULT, TITANS, ELDEST, MENDING, BRETAGARD, OLD_GODS, LOVE_SONG, RESTORATION] {

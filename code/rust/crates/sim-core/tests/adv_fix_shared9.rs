@@ -140,7 +140,6 @@ fn grasp_cannot_fail_to_find_a_card_in_a_nonempty_library() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn architect_of_restoration_has_its_printed_fox_type() {
     let mut g = game();
     person(&mut g, P, &["don't discard"]);
@@ -223,7 +222,6 @@ fn shock_life_payment_is_impossible_under_a_life_lock() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn sanctum_counts_x_in_the_colorless_spells_mana_value() {
     let mut g = game();
     let l = lands(&mut g, P, "Sanctum of Ugin", 1, false)[0];
@@ -512,7 +510,6 @@ fn inferno_titans_lethal_face_branch_still_has_lifelink() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn a_person_cannot_landcycle_ash_barrens_through_pithing_needle() {
     let mut g = game();
     let needle = perm(&mut g, Q, "Pithing Needle");

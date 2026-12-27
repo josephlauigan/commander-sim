@@ -1278,7 +1278,8 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
 /// form of Cyclonic Rift and Vandalblast ({6}{U}, {4}{R}: `decks::wipe_cost`) is not open to it. A way that pays the mana cost
 /// (Emet-Selch, Vohar, Bösium Strip) and Yawgmoth's Will may overload
 fn overload_barred(g: &Game, p: PlayerId, c: CardId, kind: &str) -> bool {
-    matches!(kind, "rift" | "vandal") && matches!(crate::engine::gycast::gyp(g, p, c), Some(crate::engine::gycast::Gyp::Mark))
+    matches!(kind, "rift" | "vandal")
+        && matches!(crate::engine::gycast::gyp(g, p, c), Some(crate::engine::gycast::Gyp::Mark))
 }
 
 /// the executor of a wipe option
@@ -1505,7 +1506,11 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     o.extend(crate::impls::generic_paths::exile_options(g, p, post)?); // --- generic-paths: a warped Voidborn
     for c in g.player(p).hand.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) {
-            o.extend(f(g, c, p, post)?);
+            o.extend(
+                f(g, c, p, post)?
+                    .into_iter()
+                    .filter(|o| crate::human::alt::hand_activation_problem(g, p, c, &o.label).is_none()),
+            );
         }
     }
     // Omnath also uses the outside decks' generic plays (equip, Dispute, reanimation)

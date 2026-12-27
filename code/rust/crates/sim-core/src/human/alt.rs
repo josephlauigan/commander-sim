@@ -45,12 +45,14 @@ fn activated_label(label: &str) -> bool {
         "embalm",
         "encore",
         "scavenge",
-        "cycling",
+        "cycl",
         "channel",
         "transmute",
         "ninjutsu",
         "bloodrush",
-        "exile this card", // Emrakul, the Exigent Doom's {3}, exile this card from your hand
+        "put talon gates",
+        "put it onto the battlefield", // Talon Gates
+        "exile this card",             // Emrakul, the Exigent Doom's {3}, exile this card from your hand
     ]
     .iter()
     .any(|k| l.contains(k))
@@ -63,10 +65,20 @@ fn own_cast_only(g: &Game, c: CardId) -> bool {
     super::specs::spec(name).is_some() && !matches!(&**name, "Dizzy Spell" | "Razorgrass Ambush // Razorgrass Field")
 }
 
+/// All hand-activation entry points check the same restrictions before spending costs.
+pub(crate) fn hand_activation_problem(g: &Game, p: PlayerId, c: CardId, label: &str) -> Option<String> {
+    if activated_label(label)
+        && (needled(g, c) || crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g))
+    {
+        Some(format!("{}'s activated abilities can't be activated.", g.db.get(c).name))
+    } else {
+        None
+    }
+}
+
 /// The hook options for a card in p's hand, as (label, option).
 pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) else { return Ok(vec![]) };
-    let needled = needled(g, c);
     if own_cast_only(g, c) {
         return Ok(vec![]); // its own cast asks the person (specs.rs); the hook is only the AI's plan for that cast
     }
@@ -77,7 +89,7 @@ pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>
     let on_time = timing_ok(g, p, c);
     let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
         .into_iter()
-        .filter(|o| o.act.is_some() && !plain_cast(o, c) && !(needled && activated_label(&o.label)))
+        .filter(|o| o.act.is_some() && !plain_cast(o, c) && hand_activation_problem(g, p, c, &o.label).is_none())
         .filter(|o| (on_time && !silenced) || instant_ability(&o.label))
         .map(|o| (named(g, c, &o.label), o))
         .collect();
@@ -103,7 +115,7 @@ pub fn gy_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> 
     }
     let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
         .into_iter()
-        .filter(|o| o.act.is_some() && !plain_cast(o, c) && !(needled && activated_label(&o.label)))
+        .filter(|o| o.act.is_some() && !plain_cast(o, c) && hand_activation_problem(g, p, c, &o.label).is_none())
         .map(|o| (named(g, c, &o.label), o))
         .collect();
     if out.is_empty() && !needled {
@@ -142,6 +154,9 @@ pub fn land_hook(g: &Game, l: PermId) -> bool {
 
 /// Run one hook option for the person. Ok(None) when it was done (or the person backed out); else why not.
 pub fn run(g: &mut Game, p: PlayerId, c: CardId, o: &Opt) -> Res<Why> {
+    if let Some(why) = hand_activation_problem(g, p, c, &o.label) {
+        return Ok(Some(why));
+    }
     let Some(a) = &o.act else { return Ok(None) };
     let did = crate::ai::act::perform(g, p, a)?;
     crate::engine::life::check_state(g)?;

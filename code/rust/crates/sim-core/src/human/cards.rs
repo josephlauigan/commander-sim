@@ -1709,6 +1709,9 @@ pub fn cast_from_hand(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         let Some(i) = pick(g, p, "choose", &format!("{}: which?", cname(g, c)), &labels)? else { return Ok(None) };
         k = i;
     }
+    if let Some(why) = super::alt::hand_activation_problem(g, p, c, ways[k].0) {
+        return Ok(Some(why));
+    }
     (ways[k].1)(g, p, c)
 }
 

@@ -78,3 +78,29 @@ fn a_person_can_return_the_entering_bounce_land_itself() {
     assert_eq!(g.player(P).lands.len(), 1);
     assert_eq!(h.asked_kind("choose").len(), 1);
 }
+#[test]
+fn hand_activation_locks_cover_cycling_and_channel_before_costs() {
+    use sim_core::state::{DataKey, Val};
+    for name in [
+        "Ash Barrens",
+        "Boseiju, Who Endures",
+        "Sokenzan, Crucible of Defiance",
+        "Takenuma, Abandoned Mire",
+        "Eiganjo, Seat of the Empire",
+        "Talon Gates of Madara",
+    ] {
+        let mut g = game();
+        let c = hand(&mut g, P, &[name])[0];
+        let n = perm(&mut g, Q, "Pithing Needle");
+        g.perm_mut(n).data.set(DataKey::Imprint, Val::Card(c));
+        let h = Arc::new(ScriptHuman::from_fn(|_| Answer::Pick(0)));
+        g.humans.add(P, h);
+        for col in "CWUBRG".chars() {
+            g.player_mut(P).pool.add(col, 20);
+        }
+        let before = g.player(P).pool.clone();
+        assert!(sim_core::human::cards::cast_from_hand(&mut g, P, c).unwrap().is_some(), "{name}");
+        assert!(g.player(P).hand.contains(&c), "{name}");
+        assert_eq!(g.player(P).pool, before, "{name}");
+    }
+}
