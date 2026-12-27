@@ -459,13 +459,14 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         "Mondrak, Glory Dominus",
         "Ojer Taq, Deepest Foundation // Temple of Civilization",
         "Selvala, Heart of the Wilds",
-        "Inspiring Leader",
+        "All-Fates Stalker",
     ] {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
     assert!(ownership["deck"]["captain_sisay"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some("Emiel the Blessed")));
     // 2026-12-24 (JD): Master Chef (a proxy) left for Conjurer's Closet (JD's copy)
-    for cut in ["Grand Abolisher", "Clever Concealment", "Master Chef"] {
+    // 2026-12-26 (JD): Inspiring Leader (a proxy) left for All-Fates Stalker (a provisional proxy)
+    for cut in ["Grand Abolisher", "Clever Concealment", "Master Chef", "Inspiring Leader"] {
         assert!(!proxy.iter().any(|v| v.as_str() == Some(cut)), "{cut} left the deck");
     }
     for owned in ["Worldly Tutor", "Natural Order", "Reclamation Sage", "Wood Elves", "Conjurer's Closet"] {

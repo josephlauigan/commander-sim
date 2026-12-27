@@ -95,6 +95,9 @@ const MANA_PAIRS: &[(&str, &str)] = &[("Temple Garden", "Canopy Vista"), ("Gavon
 // 2026-12-24 (JD): Master Chef (a proxy) out for Conjurer's Closet (JD's copy, from the Lurrus deck)
 const CLOSET_PAIRS: &[(&str, &str)] = &[("Master Chef", "Conjurer's Closet")];
 
+// 2026-12-26 (JD): cards for two proxies
+const DECEMBER_26_PAIRS: &[(&str, &str)] = &[("Inspiring Leader", "All-Fates Stalker")];
+
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
 Akroma's Will
@@ -265,6 +268,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_com
         assert_eq!(expected.remove(out), Some(1), "Closet cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Closet card {incoming}");
     }
+    for &(out, incoming) in DECEMBER_26_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "December 26 cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "December 26 card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     // Captain Sisay is the commander; Emiel the Blessed is one of the 99
@@ -284,6 +291,7 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
         .chain(BRACKET3_PAIRS)
         .chain(NORN_PAIRS)
         .chain(SISAY_PAIRS)
+        .chain(DECEMBER_26_PAIRS)
     {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
@@ -399,7 +407,6 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         "Mondrak, Glory Dominus",
         "Elspeth, Storm Slayer",
         "Ojer Taq, Deepest Foundation // Temple of Civilization",
-        "Inspiring Leader",
         "Selvala, Heart of the Wilds",
         "Three Tree City",
     ] {
@@ -408,6 +415,12 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     // 2026-12-24: Conjurer's Closet is JD's copy, moved from Lurrus; Master Chef (a proxy) has no row now
     assert_eq!(recorded.get("Conjurer's Closet"), Some(&"have"));
     assert_eq!(recorded.get("Master Chef"), None);
+    // 2026-12-26: JD owns Mirri now; the incoming cards are provisional proxies and the cuts have no row
+    assert_eq!(recorded.get("Mirri, Weatherlight Duelist"), Some(&"have"));
+    for &(out, incoming) in DECEMBER_26_PAIRS {
+        assert_eq!(recorded.get(incoming), Some(&"proxy"), "{incoming}");
+        assert_eq!(recorded.get(out), None, "{out} left the list");
+    }
     assert_eq!(recorded.get("Emiel the Blessed"), Some(&"have"));
     for &(out, _) in SISAY_PAIRS {
         assert_eq!(recorded.get(out), None, "{out} left the list");
@@ -511,16 +524,16 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     assert_eq!(d.cards.iter().filter(|x| x.as_str() == "Path to Exile").count(), 1);
     let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
-    let removal = bullet("- **Removal (5):**");
+    let removal = bullet("- **Removal (6):**");
     assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima") && removal.contains("Path to Exile"));
     let value = bullet("- **Value and bodies (10):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (34).**")
+        guide.contains("**Creatures (35).**")
             && guide.contains("**Sorceries (5).**")
             && guide.contains("**Instants (7).**")
     );
-    assert!(guide.contains("**Enchantments (12).**") && guide.contains("**Planeswalkers (2).**"));
+    assert!(guide.contains("**Enchantments (11).**") && guide.contains("**Planeswalkers (2).**"));
     assert!(guide.contains("**Commander (1).** Captain Sisay"));
     assert!(!guide.contains("Elder Gargaroth"));
     // Ultima: a sorcery with no engine effect (below Full: the engine cannot end the turn), so the AI never casts it.
