@@ -2944,9 +2944,17 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
     }
     // (a land and the Aura on it are one tap: either may be left with nothing while the other pays)
     let one_tap = |i: usize, j: usize| tapped_by(g, &u[i]).is_some_and(|x| tapped_by(g, &u[j]) == Some(x));
+    // the units as this plan taps them: one whose activation it did not choose has only what needs none (a filter land
+    // tapped for Urborg's {B}; the moves here choose no activation)
+    let chosen: Vec<Unit> = (0..u.len())
+        .map(|i| match u[i].act {
+            Some(_) if !plan.col[i].contains(OWN_FILTER) => not_activated(&u[i]),
+            _ => u[i],
+        })
+        .collect();
     // the life the taps of sources i and j take, where each can pay what is asked of it
     let price = |used: &[u32], col: &[String], i: usize, j: usize| -> Option<Price> {
-        let now = as_planned(u, col);
+        let now = as_planned(&chosen, col);
         let held = |k: usize| (0..u.len()).any(|m| m != k && used[m] > 0 && one_tap(k, m));
         let one = |k: usize| match used[k] {
             // (a land tapped for its Aura's mana alone costs what its tap does)
@@ -2981,18 +2989,21 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
                     .map(|m| (None, m, false))
                     .chain(pips.flat_map(|(at, _)| [(Some(at), 1, false), (Some(at), 0, false)]))
                     .chain(all)
-                    .map(|(pip, mana, every)| (pip, mana, every, None));
-                // (and two sources exchange what they pay, one of the two an activation's cost: two Signets that each
-                // pay the other's, where neither cost can move alone)
-                let exchanged = |a: char, b: char| a != b && (activation_pip(a) || activation_pip(b));
+                    .map(|(pip, mana, every)| (pip, mana, every, None, false));
+                // (and two sources exchange what they pay: a pip for a pip, or all their pips where each makes one
+                // colour. Two Signets that each pay the other's cost: neither cost can move alone)
+                let exchanged = |a: char, b: char| a != b;
                 let mine = from.col[i].chars().enumerate().filter(|x| i < j && x.1 != OWN_FILTER);
                 let swaps = mine.flat_map(|(at, a)| {
                     let theirs = from.col[j].chars().enumerate().filter(move |x| x.1 != OWN_FILTER);
                     let theirs = theirs.filter(move |x| exchanged(a, x.1));
-                    theirs.map(move |(back, _)| (Some(at), 0, false, Some(back)))
+                    theirs.map(move |(back, _)| (Some(at), 0, false, Some(back), false))
                 });
-                for (pip, mana, every, back) in moves.chain(swaps) {
-                    if mana == 0 && !every && !spare_j && back.is_none() {
+                let n_theirs = from.col[j].chars().filter(|&c| owed(c)).count() as u32;
+                let trade = (i < j && n_owed > 0 && n_theirs > 0 && n_owed.max(n_theirs) > 1)
+                    .then_some((None, 0, false, None, true));
+                for (pip, mana, every, back, trade) in moves.chain(swaps).chain(trade) {
+                    if mana == 0 && !every && !spare_j && back.is_none() && !trade {
                         continue;
                     }
                     let (mut used, mut col) = (from.used.clone(), from.col.clone());
@@ -3024,6 +3035,23 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
                             continue;
                         }
                     }
+                    if trade {
+                        let take = |s: &mut String| {
+                            let taken: String = s.chars().filter(|&c| owed(c)).collect();
+                            s.retain(|c| !owed(c));
+                            taken
+                        };
+                        let (mine, theirs) = (take(&mut col[i]), take(&mut col[j]));
+                        col[i].insert_str(0, &theirs);
+                        col[j].insert_str(0, &mine);
+                        if used[i] + n_theirs < n_owed || used[j] + n_owed < n_theirs {
+                            continue;
+                        }
+                        (used[i], used[j]) = (used[i] + n_theirs - n_owed, used[j] + n_owed - n_theirs);
+                        if used[i] == 0 || used[j] == 0 || letters(&col[i]) > used[i] || letters(&col[j]) > used[j] {
+                            continue;
+                        }
+                    }
                     let Some(now) = price(&used, &col, i, j) else { continue };
                     if (now.fatal, now.loss, now.paid) > (was.fatal, was.loss, was.paid) {
                         continue;
@@ -3034,7 +3062,7 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
                         continue;
                     }
                     // (no source pays what activates itself, or two each other with nothing to start them)
-                    if of_an_activation && activation_order(g, u, &next.used, &next.col).is_none() {
+                    if of_an_activation && activation_order(g, &chosen, &next.used, &next.col).is_none() {
                         continue;
                     }
                     if left > after {

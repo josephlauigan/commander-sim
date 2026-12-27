@@ -1004,3 +1004,71 @@ fn an_auras_mana_pays_the_generic_where_that_leaves_more() {
         assert_eq!(floats_after(&board, by_hand, 2, "R"), [0, 0, 0, 0, 0, 1], "by hand {by_hand}");
     }
 }
+
+/// a Wild Growth on the land `land`
+fn growth_on(g: &mut Game, land: PermId) {
+    let growth = perm(g, P, "Wild Growth");
+    g.perm_mut(growth).attached = Some(land);
+    if !g.auras.contains(&growth) {
+        g.auras.push(growth);
+    }
+}
+
+/// Cabal Stronghold tapped for its Wild Growth's {G} alone floats the {B} Urborg lends it, not its own {C}
+#[test]
+fn a_land_tapped_for_its_auras_mana_floats_the_colour_lent_to_it() {
+    says("Urborg, Tomb of Yawgmoth", "Each land is a Swamp");
+    let board = |g: &mut Game| {
+        lands(g, sim_core::ids::PlayerId(1), "Urborg, Tomb of Yawgmoth", 1, true);
+        perm(g, P, "Sol Ring");
+        let land = lands(g, P, "Cabal Stronghold", 1, false)[0];
+        growth_on(g, land);
+    };
+    for by_hand in [false, true] {
+        assert_eq!(floats_after(&board, by_hand, 0, "G"), [0, 0, 1, 0, 0, 0], "by hand {by_hand}");
+    }
+}
+
+/// Two Signets and a Sungrass Prairie under Urborg pay {R}{R}: the Prairie's {B} activates the Boros Signet, whose {W}
+/// activates the Izzet Signet, and the {U} floats (neither activation can move alone)
+#[test]
+fn two_signets_exchange_who_activates_whom() {
+    says("Izzet Signet", "{1}, {T}: Add {U}{R}");
+    let board = |g: &mut Game| {
+        lands(g, sim_core::ids::PlayerId(1), "Urborg, Tomb of Yawgmoth", 1, true);
+        lands(g, P, "City of Brass", 1, false);
+        perm(g, P, "Izzet Signet");
+        perm(g, P, "Boros Signet");
+        lands(g, P, "Sungrass Prairie", 2, false);
+        g.player_mut(P).life = 7;
+    };
+    for by_hand in [false, true] {
+        assert_eq!(floats_after(&board, by_hand, 0, "RR"), [0, 1, 0, 0, 0, 0], "by hand {by_hand}");
+    }
+}
+
+/// Two sources that each make one colour trade their pips where the other leftover is worth more: under Nyxbloom the
+/// Treasure pays the {U} for {B}{B}{B} of Mana Cylix floating, and the {U}{U} for a Chromatic Star's {W}{W}{W}
+#[test]
+fn two_sources_of_one_colour_each_trade_their_pips() {
+    let grove = |g: &mut Game| {
+        perm(g, P, "Nyxbloom Ancient");
+        g.player_mut(P).treasures += 1;
+        lands(g, P, "Flooded Grove", 1, false);
+        perm(g, P, "Mana Cylix");
+        lands(g, P, "Rugged Prairie", 1, false);
+    };
+    let prairie = |g: &mut Game| {
+        perm(g, P, "Nyxbloom Ancient");
+        lands(g, P, "Forest", 1, false);
+        let land = lands(g, P, "Rugged Prairie", 1, false)[0];
+        growth_on(g, land);
+        perm(g, P, "Chromatic Star");
+        g.player_mut(P).treasures += 1;
+        g.player_mut(P).life = 2;
+    };
+    for by_hand in [false, true] {
+        assert_eq!(floats_after(&grove, by_hand, 0, "UB"), [0, 1, 2, 0, 0, 0], "by hand {by_hand}");
+        assert_eq!(floats_after(&prairie, by_hand, 0, "WWUU"), [1, 0, 0, 0, 0, 0], "by hand {by_hand}");
+    }
+}
