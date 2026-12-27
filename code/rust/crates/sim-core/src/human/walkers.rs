@@ -177,7 +177,7 @@ fn permanents(g: &Game, p: PlayerId, keep: impl Fn(&Game, PermId) -> bool) -> Ve
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    card_types(g, m).has(Types::ARTIFACT)
+    crate::engine::values::is_artifact_perm(g, m)
 }
 
 /// the permanent the person picks from `cands`; None: they cancelled (`optional`: "no target" is an answer too)

@@ -1015,3 +1015,15 @@ fn an_animated_land_made_an_elk_stays_one_as_the_animation_ends() {
     assert!(g.perm(m).on_bf && g.perm(m).neutered && g.is_creature(m));
     assert_eq!((values::epow(&g, m), values::etgh(&g, m)), (3, 3));
 }
+
+/// a token its maker only named an artifact (a Thopter, a Servo, a Myr) is one to every artifact count
+#[test]
+fn a_token_named_an_artifact_counts_for_a_construct() {
+    let mut g = game();
+    let spec = zones::Tokens { types: vec!["thopter", "artifact"], ..zones::Tokens::new(1, 1) };
+    let thopter = zones::make_tokens(&mut g, P0, spec).unwrap()[0];
+    let arts = sim_core::impls::common::construct_arts(&g, P0);
+    sim_core::impls::common::make_construct(&mut g, P0, arts).unwrap();
+    let construct = *g.player(P0).perms.iter().find(|&&m| m != thopter).unwrap();
+    assert_eq!((arts, values::epow(&g, construct)), (1, 2));
+}

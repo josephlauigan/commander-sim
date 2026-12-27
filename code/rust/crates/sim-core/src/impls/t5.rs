@@ -54,7 +54,8 @@ pub fn is_artifact(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
     // (an Aura that made it a creature and nothing else took the type; Liquimetal's later mark still gives it back)
     let typeless = crate::engine::remade::now(x).is_some_and(|n| n.only == Some(Types::CREATURE));
-    (!typeless && x.cd.is_some_and(|c| is_art_card(g, c)))
+    // (a token with no card is one when its maker named it so: Thopters, Servos, Myr)
+    (!typeless && x.cd.map_or_else(|| x.ttypes.contains(&"artifact"), |c| is_art_card(g, c)))
         || match x.data.get(DataKey::Artifact) {
             // Liquimetal Torque: an artifact until the end of the turn it was marked on
             Some(Val::Stamp(st)) => *st == g.turn_stamp(),
