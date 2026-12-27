@@ -640,3 +640,18 @@ fn generated_drain_kill_claims_match_resolution() {
         }
     }
 }
+
+#[test]
+#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
+fn a_battles_controller_determines_damage_multipliers_not_its_protector() {
+    let mut g = game();
+    perm(&mut g, P, "Twinflame Tyrant");
+    g.player_mut(P).library.clear();
+    let c = card(&g, "Invasion of Ikoria // Zilortha, Apex of Ikoria");
+    let battle = sim_core::impls::card_models3::battle_enter(&mut g, P, c, 10).unwrap();
+    g.perm_mut(battle).data.set(DataKey::Protector, Val::Player(Q));
+    let a = body(&mut g, P, 3);
+    g.perm_mut(a).pow = 2;
+    combat::resolve_combat(&mut g, P, &[a], Q, &[a]).unwrap();
+    assert_eq!(sim_core::impls::card_models3::defense(&g, battle), 8, "our own battle: {:?}", g.log);
+}
