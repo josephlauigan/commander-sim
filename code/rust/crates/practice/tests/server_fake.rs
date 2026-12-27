@@ -43,6 +43,7 @@ impl SessionApi for Fake {
             partner: self.partner.clone(),
             waiting: true,
             finished: false,
+            failed: false,
         }
     }
     fn autopass_of(&self, _: &str) -> String {
@@ -158,6 +159,11 @@ impl Drop for Rig {
 /// one request on a fresh connection: (status, headers, body)
 fn call(port: u16, method: &str, path: &str, cookie: Option<&str>, body: Option<&Value>) -> (u16, String, Value) {
     let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    let mut body = body.cloned();
+    if method == "POST" && matches!(path, "/api/undo" | "/api/tryit" | "/api/autopass") {
+        let game = call(port, "GET", "/api/state", cookie, None).2["game_no"].clone();
+        body.get_or_insert_with(|| json!({}))["game_no"] = game;
+    }
     let b = body.map(|b| b.to_string()).unwrap_or_default();
     let ck = cookie.map(|c| format!("Cookie: practice_seat={c}\r\n")).unwrap_or_default();
     write!(s, "{method} {path} HTTP/1.1\r\nHost: x\r\n{ck}Content-Length: {}\r\nConnection: close\r\n\r\n{b}", b.len())

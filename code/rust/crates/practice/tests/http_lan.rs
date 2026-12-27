@@ -292,7 +292,12 @@ fn test_undo_needs_the_other_persons_ok() {
     // asking again is allowed once it was answered
     let r = friend.post("/api/undo", json!({"n": 1}));
     assert_eq!(r.status, 200, "{}", String::from_utf8_lossy(&r.body));
-    assert!(wait_until(30, || host.count("proposal") >= 2));
+    assert!(wait_until(30, || host
+        .events
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|e| e["kind"] == "proposal" && e["proposal"]["id"] != prop["id"])));
     let prop =
         host.events.lock().unwrap().iter().filter(|e| e["kind"] == "proposal").last().unwrap()["proposal"].clone();
     assert_eq!(host.post("/api/approve", json!({"id": prop["id"], "yes": true})).status, 200);
@@ -373,4 +378,15 @@ fn test_one_player_undo_is_at_once() {
     assert!(r.json().get("asked").is_none());
     host.stop.store(true, Ordering::Relaxed);
     host.post("/api/quit", json!({}));
+}
+
+#[test]
+fn guest_connects_to_the_servers_lan_address() {
+    let s = lan!();
+    let address = s.remote_addr.as_ref().unwrap();
+    let destination: std::net::SocketAddr = address.parse().expect("guest must connect directly to the LAN listener");
+    assert!(!destination.ip().is_loopback(), "guest connection targets loopback");
+    let mut guest = s.remote_client().unwrap();
+    assert_eq!(guest.get("/api/state").status, 200);
+    assert_eq!(guest.post("/api/quit", json!({})).status, 403);
 }
