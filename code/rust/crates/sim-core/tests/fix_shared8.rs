@@ -1242,3 +1242,36 @@ fn tormods_crypt_and_rousing_refrain_skip_a_protected_player() {
     assert!(red(false).contains("adds 5"), "control: {}", red(false));
     assert!(red(true).contains("adds 2"), "the other hand is counted: {}", red(true));
 }
+
+/// Scheming Symmetry "choose two target players": a protected opponent is not the other one. Pact of the Serpent's
+/// AI names an opponent only when the life loss can kill them
+#[test]
+fn scheming_symmetry_and_pact_of_the_serpent_read_protection_and_a_locked_total() {
+    let other = PlayerId(2);
+    let mut g = seats(&[KR, KRENKO, KR]);
+    for q in [P, Q, other] {
+        g.player_mut(q).library = vec![card(&g, "Island"); 6];
+    }
+    g.player_mut(Q).ring_prot = true;
+    g.player_mut(other).ring_prot = false;
+    let c = hand(&mut g, P, &["Scheming Symmetry"])[0];
+    g.player_mut(P).pool.add('B', 1);
+    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    settle(&mut g);
+    let searched: Vec<&String> = g.log.iter().flatten().filter(|l| l.contains("also searches")).collect();
+    assert_eq!(searched.len(), 1, "{:?}", g.log);
+    assert!(!searched[0].contains("Krenko"), "Krenko is protected: {searched:?}");
+
+    let pact_prio = |locked: bool| {
+        let mut g = seats(&[KR, KRENKO]);
+        for _ in 0..3 {
+            perm(&mut g, Q, "Serra Angel");
+        }
+        g.player_mut(Q).life = 2;
+        g.player_mut(Q).life_locked = locked;
+        let c = hand(&mut g, P, &["Pact of the Serpent"])[0];
+        g.registry.get(c).and_then(|i| i.prio).map(|f| f(&g, P, c))
+    };
+    assert_eq!(pact_prio(false), Some(80), "control: it kills");
+    assert_eq!(pact_prio(true), Some(0), "a total that can't change is no kill");
+}

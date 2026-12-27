@@ -396,7 +396,7 @@ pub fn split_attack(
     let mut have = 0;
     let enough = d_kill.iter().position(|&a| {
         have += hit(a);
-        have >= g.player(d).life
+        crate::engine::life::would_die(g, d, have)
     });
     d_kill.truncate(enough.map_or(0, |i| i + 1));
     let mut by_life = others.clone();
@@ -413,12 +413,12 @@ pub fn split_attack(
             .filter(|&a| dest(&to, a).unwrap_or(d) == d && !blockable(g, q, a) && !d_kill.contains(&a) && hit(a) > 0)
             .collect();
         free.sort_by_key(|&a| std::cmp::Reverse(hit(a)));
-        if free.iter().map(|&a| hit(a)).ssum() < g.player(q).life {
+        if !crate::engine::life::would_die(g, q, free.iter().map(|&a| hit(a)).ssum()) {
             continue;
         }
         let mut need = 0;
         for a in free {
-            if need >= g.player(q).life {
+            if crate::engine::life::would_die(g, q, need) {
                 break;
             }
             match to.iter_mut().find(|x| x.0 == a) {
@@ -1632,7 +1632,7 @@ fn resolve_blocks_inner(
             })
             .map(|a| (a, epow(g, a).saturating_mul(if double_strike(g, a) { 2 } else { 1 })))
             .collect();
-        let lethal = unbl_dmg.iter().map(|x| x.1).ssum() >= g.player(d).life
+        let lethal = crate::engine::life::would_die(g, d, unbl_dmg.iter().map(|x| x.1).ssum())
             || unbl_dmg
                 .iter()
                 .any(|&(a, x)| g.perm(a).is_cmd && crate::engine::values::cmd_dmg_by(g, d, p, a) + x >= 21);

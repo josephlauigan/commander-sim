@@ -316,7 +316,7 @@ fn pact_plan(g: &Game, p: PlayerId) -> Option<(PlayerId, Sym, i32)> {
             continue;
         }
         if let Some((t, n)) = main_type(g, q)
-            && n >= g.player(q).life
+            && crate::engine::life::would_die(g, q, n)
         {
             return Some((q, t, n));
         }

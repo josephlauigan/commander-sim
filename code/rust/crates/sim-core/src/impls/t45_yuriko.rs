@@ -542,13 +542,17 @@ fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 // ======================================================== Scheming Symmetry
 /// you and the opponent who threatens least each put a card from the library on top
-fn symmetry(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+fn symmetry(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    // "choose two target players"
+    let colours = g.db.get(c).colors;
+    let opps = crate::engine::values::target_opponents(g, p, colours);
     let other = opps
         .iter()
         .copied()
         .min_by(|&a, &b| threat(g, p, a).partial_cmp(&threat(g, p, b)).unwrap_or(std::cmp::Ordering::Equal));
-    tutor_to_top(g, p, "any", 0, "Scheming Symmetry")?;
+    if crate::engine::values::may_target_player(g, p, p, colours) {
+        tutor_to_top(g, p, "any", 0, "Scheming Symmetry")?;
+    }
     if let Some(q) = other {
         crate::glog!(g, "    {} also searches (Scheming Symmetry)", pname(g, q));
         tutor_to_top(g, q, "any", 0, "Scheming Symmetry")?;

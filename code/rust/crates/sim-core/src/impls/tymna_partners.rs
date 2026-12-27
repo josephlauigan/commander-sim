@@ -220,7 +220,7 @@ pub fn spread(
     // lethal groups: the damage that can't be blocked reaches the life total
     let lethal = |gr: &[(PlayerId, Vec<PermId>)], i: usize| {
         let (q, xs) = &gr[i];
-        xs.iter().filter(|&&a| connects(g, *q, a)).map(|&a| hit(a)).ssum() >= g.player(*q).life
+        crate::engine::life::would_die(g, *q, xs.iter().filter(|&&a| connects(g, *q, a)).map(|&a| hit(a)).ssum())
     };
     let covered = |gr: &[(PlayerId, Vec<PermId>)], q: PlayerId| {
         gr.iter().any(|x| x.0 == q && x.1.iter().any(|&a| epow(g, a) > 0 && connects(g, q, a)))
