@@ -184,7 +184,7 @@ fn rank(g: &Game, w: &Unit, pool_first: bool) -> Vec<i64> {
     // what a tap for one mana of each pip costs, and for all its mana as generic
     let cost = |n: u32, col: &str| cheapest(g, w, n, col).map_or(-1, |x| i64::from(x.0.loss));
     k.push(cost(most_of(w), ""));
-    k.push(i64::from(attack_weight(g, w.src)));
+    k.push(i64::from(unit_attack(g, w)));
     k.push(i64::from(bits(w.colours()).count_ones()));
     k.extend(["W", "U", "B", "R", "G", "C"].iter().map(|c| cost(1, c)));
     k.extend([bits(w.cols), bits(w.lent), i64::from(w.amt), i64::from(w.lent_n), shape, kind, i64::from(granted)]);

@@ -2089,7 +2089,7 @@ fn is_combo(label: &str) -> bool {
 /// mana an attack tax needs, are used up). A combo, the casts of a ready line and their protection are never marked
 /// down, and no source is ever hidden from a payment or a win check.
 fn hold_back_attackers(g: &mut Game, p: PlayerId, opts: &mut [Opt]) -> Res<()> {
-    use crate::engine::mana::{Unit, attack_weight, attack_weight_of, mana_units, plan_pay};
+    use crate::engine::mana::{Unit, attack_weight_of, mana_units, plan_pay, unit_attack};
     if g.active != Some(p) {
         return Ok(());
     }
@@ -2111,7 +2111,7 @@ fn hold_back_attackers(g: &mut Game, p: PlayerId, opts: &mut [Opt]) -> Res<()> {
             .iter()
             .zip(&used)
             .filter(|x| *x.1 > 0)
-            .filter_map(|(w, _)| mana_creature(g, w).map(|m| (m, attack_weight(g, w.src))))
+            .filter_map(|(w, _)| mana_creature(g, w).map(|m| (m, unit_attack(g, w))))
             .collect();
         // (a payment matters if it takes a creature, or mana an attack tax may need)
         let matters = !tapped.is_empty() || taxed && used.iter().any(|&n| n > 0);

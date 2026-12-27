@@ -918,3 +918,31 @@ fn one_source_of_two_mana_is_weighed_against_two_of_one() {
     assert!(mana::pay(&mut g, P, 2, "", false).unwrap());
     assert!(tapped(&g, tender) && !tapped(&g, harbor) && !tapped(&g, mystic));
 }
+
+/// Selvala makes any combination of colours, Sol Ring {C}{C}: a person's automatic payment of {2}{U}{B} leaves the {C}
+/// floating (with the Chromatic Star it is any colour, or {C}), as the AI's does, and not one mana of any colour
+#[test]
+fn a_persons_payment_keeps_the_mana_the_plan_meant_to_leave() {
+    says("Selvala, Heart of the Wilds", "in any combination of colors");
+    let board = |g: &mut Game| {
+        perm(g, P, "Sol Ring");
+        perm(g, P, "Chromatic Star");
+        perm(g, P, "Selvala, Heart of the Wilds");
+        lands(g, P, "Swamp", 1, false);
+        lands(g, P, "Twilight Mire", 1, false);
+        g.player_mut(P).life = 7;
+    };
+    for by_hand in [false, true] {
+        let mut g = game();
+        board(&mut g);
+        if by_hand {
+            person(&mut g, P, "");
+            assert!(human_mana::tap_to_pay(&mut g, P, 2, "UB").unwrap());
+            assert_eq!(human_mana::pay_from_pool(&mut g, P, 2, "UB"), None);
+            assert_eq!((g.player(P).pool.m[5], g.player(P).pool.m[6]), (1, 0), "{}", g.player(P).pool.m.len());
+        } else {
+            assert!(mana::pay(&mut g, P, 2, "UB", false).unwrap());
+            assert_eq!(left_floating(&g, false), [0, 0, 0, 0, 0, 1]);
+        }
+    }
+}

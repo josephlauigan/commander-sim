@@ -1562,6 +1562,13 @@ pub fn attack_weight(g: &Game, src: Source) -> u32 {
     if lent_attacker(g, m) { 1 + crate::engine::values::epow(g, m).max(0) as u32 } else { 0 }
 }
 
+/// `attack_weight` of unit w's tap: none where its mana comes from an ability with no {T} (Foraging Wickermaw), which
+/// leaves the creature to attack
+pub(crate) fn unit_attack(g: &Game, w: &Unit) -> u32 {
+    let free = |a: &Act| !a.spec.tap && matches!(a.spec.plain, crate::engine::activation::Plain::None);
+    if w.lent.is_empty() && w.act.is_some_and(free) { 0 } else { attack_weight(g, w.src) }
+}
+
 /// is creature m one that attacks, with no mana ability of its own to be kept for?
 fn lent_attacker(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
@@ -2618,7 +2625,7 @@ fn plan_any(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) ->
 /// and keeping a never leaves less
 fn covers(g: &Game, a: &Unit, b: &Unit) -> bool {
     let within = |x: Colors, y: Colors| x.union(y) == y;
-    attack_weight(g, a.src) >= attack_weight(g, b.src)
+    unit_attack(g, a) >= unit_attack(g, b)
         && within(b.cols, a.cols)
         && within(b.lent, a.lent)
         && a.amt >= b.amt
@@ -2896,7 +2903,7 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
         let pain =
             |w: &Unit| if can_hurt(g, w.src) { Some((cheapest(g, w, 1, "").map(|x| x.0.loss), w.cols)) } else { None };
         let key = |w: &Unit| {
-            let attack = (attack_weight(g, w.src), taps_a_second(g, w));
+            let attack = (unit_attack(g, w), taps_a_second(g, w));
             (w.cols, w.amt, w.lent, w.lent_n, w.extra, w.shape, w.last, w.act, pain(w), seeds(g, w), attack)
         };
         let hosted = s.auras.clone();
@@ -3046,7 +3053,7 @@ fn no_more_than_needed(g: &Game, u: &[Unit], mut plan: Plan, generic: u32, pips:
         };
         let mut order: Vec<usize> = (0..u.len()).filter(drops).collect();
         // (the attackers first: each left out is back for the attack)
-        order.sort_by_key(|&i| std::cmp::Reverse((attack_weight(g, u[i].src), u[i].colours().count(), u[i].amt))); // stable
+        order.sort_by_key(|&i| std::cmp::Reverse((unit_attack(g, &u[i]), u[i].colours().count(), u[i].amt))); // stable
         let key = cost_key(g, who, plan.lr, plan.price);
         let hosted = if u.iter().any(|w| matches!(w.src, Source::LandAura(_))) { hosts(g, u) } else { vec![] };
         let better = order.into_iter().find_map(|out| {
@@ -3655,7 +3662,7 @@ fn held_tapped(g: &Game, u: &[Unit], used: &[u32]) -> usize {
 
 /// how much attack the taps of a payment that used `used` take
 fn attacking(g: &Game, u: &[Unit], used: &[u32]) -> u32 {
-    (0..u.len()).filter(|&i| used[i] > 0).map(|i| attack_weight(g, u[i].src)).sum()
+    (0..u.len()).filter(|&i| used[i] > 0).map(|i| unit_attack(g, &u[i])).sum()
 }
 
 /// does unit w's tap take a second permanent (Springleaf Drum's creature)?
@@ -4032,7 +4039,7 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
     };
     let mut order: Vec<char> = pips.chars().collect();
     // a creature only lent its mana is tapped after the other sources, the smallest attacker first
-    let attack: Vec<u32> = u.iter().map(|w| attack_weight(g, w.src)).collect();
+    let attack: Vec<u32> = u.iter().map(|w| unit_attack(g, w)).collect();
     let tapped = |i: usize| !pool_first || !matches!(u[i].src, Source::Pool(_));
     order.sort_by_key(|&c| {
         (0..u.len())
