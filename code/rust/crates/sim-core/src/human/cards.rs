@@ -468,6 +468,8 @@ pub(super) fn walker_run(
     };
     // a Rings of Brighthearth / Peter Parker's Camera copy: no loyalty is paid; it chooses its targets anew
     // (the effect's own question again; cancelling it keeps the original's targets)
+    let aimed = !targets.is_empty();
+    let colors = crate::engine::stack::aim_colors(g, src, cd);
     let run = |g: &mut Game, ts: &[Target], is_copy: bool| -> Res {
         let mut again: Option<AimedEff> = None;
         if is_copy {
@@ -478,9 +480,20 @@ pub(super) fn walker_run(
             );
             match eff(g, p, m)? {
                 Ready::Go(f2) => again = Some(Box::new(move |g: &mut Game, _: &[Target]| f2(g))),
-                Ready::At(t, _, f2) => again = Some(Box::new(move |g: &mut Game, _: &[Target]| f2(g, &t))),
+                // (a copy has as many targets as the original: choosing none keeps them)
+                Ready::At(t, rule, f2) if !(t.is_empty() && aimed) => {
+                    let legal = crate::engine::stack::still_aimable(g, p, colors, &rule, &t);
+                    if legal.is_empty() && !t.is_empty() {
+                        return Ok(());
+                    }
+                    again = Some(Box::new(move |g: &mut Game, _: &[Target]| f2(g, &legal)));
+                }
                 _ => {}
             }
+        }
+        // the original's targets, and none of them left: the copy does nothing (CR 608.2b)
+        if again.is_none() && aimed && ts.is_empty() {
+            return Ok(());
         }
         if let Some(f) = again.as_ref().or(go_fn.as_ref()) {
             f(g, ts)?;
@@ -489,7 +502,7 @@ pub(super) fn walker_run(
     };
     match rule {
         Some(rule) => {
-            crate::engine::stack::ability_run_at(g, p, src, cd, &name, None, &targets, rule, run)?;
+            crate::engine::stack::ability_run_aimed(g, p, src, cd, &name, None, &targets, rule, true, run)?;
         }
         None => {
             crate::engine::stack::ability_run_w(g, p, src, cd, &name, None, None, 0.0, |g, c| run(g, &[], c))?;

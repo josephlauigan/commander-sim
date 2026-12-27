@@ -1873,7 +1873,7 @@ pub fn ability_new_all(g: &Game, it: &StackItem) -> Vec<crate::human::Target> {
 }
 
 /// the colours of an ability's source (`cd`: the card, when the source is no permanent)
-fn aim_colors(g: &Game, src: Option<PermId>, cd: Option<CardId>) -> crate::cards::Colors {
+pub(crate) fn aim_colors(g: &Game, src: Option<PermId>, cd: Option<CardId>) -> crate::cards::Colors {
     match (src, cd) {
         (Some(m), _) => crate::engine::values::colors_of(g, m),
         (None, Some(c)) => g.db.get(c).colors,
@@ -2153,11 +2153,27 @@ pub fn ability_run_w(
     Ok(r.resolves)
 }
 
+/// those of `targets` that an ability of p's, from a source of these colours, may still target: still there, and taken
+/// by its words
+pub(crate) fn still_aimable(
+    g: &Game,
+    p: PlayerId,
+    colors: crate::cards::Colors,
+    rule: &AimRule,
+    targets: &[Target],
+) -> Vec<Target> {
+    let ok = |t: &Target| match *t {
+        Target::Perm(m) => (rule.ok)(g, m) && crate::engine::values::may_target(g, p, colors, m),
+        Target::Player(q) => rule.any && may_target_player(g, p, q, colors),
+    };
+    targets.iter().copied().filter(ok).collect()
+}
+
 /// An activated ability of card code (cost paid) that announces its targets (CR 602.2b), permanents and players, on
 /// its stack item, where they can be changed (CR 115.7). `rule.ok`: the permanents its words take; `rule.any`: players
 /// too. `eff` runs with the targets as they are then, once for each copy that resolved (`true`: the copy may choose
-/// anew) and then for the ability, with those still legal; with none of them left it does nothing (CR 608.2b). `src`
-/// None: the source is gone, `cd` its card.
+/// anew) and then for the ability, each time with those still legal then; with none of them left it does nothing
+/// (CR 608.2b). `src` None: the source is gone, `cd` its card.
 #[allow(clippy::too_many_arguments)]
 pub fn ability_run_at(
     g: &mut Game,
@@ -2168,6 +2184,23 @@ pub fn ability_run_at(
     imp: Option<f64>,
     targets: &[Target],
     rule: AimRule,
+    eff: impl FnMut(&mut Game, &[Target], bool) -> Res,
+) -> Res<bool> {
+    ability_run_aimed(g, p, src, cd, name, imp, targets, rule, false, eff)
+}
+
+/// `ability_run_at`; `reaims`: a copy chooses its targets anew inside `eff`, so it runs with none of the old ones left
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn ability_run_aimed(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    cd: Option<CardId>,
+    name: &str,
+    imp: Option<f64>,
+    targets: &[Target],
+    rule: AimRule,
+    reaims: bool,
     mut eff: impl FnMut(&mut Game, &[Target], bool) -> Res,
 ) -> Res<bool> {
     let perms = targets.iter().filter_map(|&t| if let Target::Perm(m) = t { Some(m) } else { None });
@@ -2204,8 +2237,16 @@ pub fn ability_run_at(
         Some(window_item(g, p, it, crate::human::is_human(g, p))?)
     };
     let (copies, countered) = out.as_ref().map_or((0, false), |o| (ability_copies(g, o), o.countered));
+    // (a copy resolves first: its targets are checked as it does, one copy at a time)
+    let colors = aim_colors(g, src, cd);
+    let gone = |g: &mut Game| crate::glog!(g, "    {name}: no target can be targeted any more: it does nothing");
     for _ in 0..copies {
-        eff(g, targets, true)?;
+        let legal = still_aimable(g, p, colors, &rule, targets);
+        if legal.is_empty() && !targets.is_empty() && !reaims {
+            gone(g);
+            continue;
+        }
+        eff(g, &legal, true)?;
         crate::impls::kr_weaponry::boundary(g)?;
     }
     if copies > 0 && !countered {
@@ -2220,16 +2261,9 @@ pub fn ability_run_at(
             .collect(),
         None => targets.to_vec(),
     };
-    let colors = aim_colors(g, src, cd);
-    let legal: Vec<Target> = now
-        .into_iter()
-        .filter(|&t| match t {
-            Target::Perm(m) => (rule.ok)(g, m) && crate::engine::values::may_target(g, p, colors, m),
-            Target::Player(q) => rule.any && may_target_player(g, p, q, colors),
-        })
-        .collect();
+    let legal = still_aimable(g, p, colors, &rule, &now);
     if legal.is_empty() && !targets.is_empty() {
-        crate::glog!(g, "    {name}: no target can be targeted any more: it does nothing");
+        gone(g);
     } else {
         eff(g, &legal, false)?;
     }
