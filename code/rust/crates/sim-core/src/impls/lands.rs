@@ -509,7 +509,7 @@ fn hideout(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         _ => Colors::from_letters("BRG"),                 // Swamp, Mountain, Forest
     };
     sac_land(g, p, l)?;
-    crate::engine::zones::search_land(
+    crate::engine::zones::search_land_mandatory(
         g,
         p,
         &|g, c| g.db.get(c).basic && g.db.get(c).land_types.intersects(types),

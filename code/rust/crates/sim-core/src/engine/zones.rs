@@ -2864,6 +2864,13 @@ pub fn pick_land(g: &mut Game, p: PlayerId, cands: Vec<CardId>, prompt: &str) ->
 /// p searches its library for a land card `ok` accepts, puts it onto the battlefield (`tapped` or as the land's own
 /// rules say), then shuffles. Every "that player / its controller may search" of a land comes here
 pub fn search_land(g: &mut Game, p: PlayerId, ok: &dyn Fn(&Game, CardId) -> bool, tapped: bool) -> Res {
+    if crate::human::is_human(g, p) && !crate::human::choices::yes_no(g, p, "Search your library for a land?")? {
+        return Ok(());
+    }
+    search_land_mandatory(g, p, ok, tapped)
+}
+/// A required land search; finding nothing is legal because the search names a quality.
+pub fn search_land_mandatory(g: &mut Game, p: PlayerId, ok: &dyn Fn(&Game, CardId) -> bool, tapped: bool) -> Res {
     crate::engine::repl::resolving_with(g, |g| {
         let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land && ok(g, c)).collect();
         let prompt = format!("Search for a land to put onto the battlefield{}", if tapped { " tapped" } else { "" });
@@ -2877,6 +2884,14 @@ pub fn search_land(g: &mut Game, p: PlayerId, ok: &dyn Fn(&Game, CardId) -> bool
         crate::engine::tutors::shuffle_library(g, p);
         Ok(())
     })
+}
+
+/// A removal rider says its controller may search, separately from failure to find during a search.
+pub fn optional_land_ramp(g: &mut Game, p: PlayerId, n: u32, tapped: bool) -> Res {
+    if crate::human::is_human(g, p) && !crate::human::choices::yes_no(g, p, "Search your library for a basic land?")? {
+        return Ok(());
+    }
+    land_ramp(g, p, n, tapped)
 }
 
 /// the basic lands of one search put onto the battlefield, from `basics` (what the search saw as it began)

@@ -129,7 +129,6 @@ fn a_creatures_noncombat_infect_damage_to_a_player_is_poison() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn grasp_cannot_fail_to_find_a_card_in_a_nonempty_library() {
     let mut g = game();
     let h = person(&mut g, P, &["find nothing"]);
@@ -393,7 +392,6 @@ fn unpaid_ward_counters_all_of_divided_damage() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn a_person_can_decline_an_optional_land_search_without_searching() {
     let mut g = game();
     let h = person(&mut g, Q, &["no", "find nothing"]);

@@ -208,7 +208,7 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
         }
         crate::glog!(g, "    {} ({}) is indestructible", g.perm(m).name, g.player(owner).name);
         if spell.is_some_and(|s| &*g.db.get(s).name == "Assassin's Trophy") {
-            land_ramp(g, owner, 1, false)?; // the search does not ask whether it was destroyed
+            optional_land_ramp(g, owner, 1, false)?; // the search does not ask whether it was destroyed
         }
         return Ok(());
     }
@@ -364,7 +364,7 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
             gain(g, owner, power)?; // Swords to Plowshares
         }
         if t.has(Tag::Rland) {
-            land_ramp(g, owner, 1, sname != "Assassin's Trophy")?; // Path to Exile: tapped; the Trophy's is not
+            optional_land_ramp(g, owner, 1, sname != "Assassin's Trophy")?; // Path to Exile: tapped; the Trophy's is not
         }
         if let Some(n) = t.int(Tag::Rtok) {
             let color = if sname.contains("Reality") { "" } else { "G" };

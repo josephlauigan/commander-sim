@@ -580,7 +580,7 @@ fn praetors_grasp(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         cs.sort_by(|&a, &b| g.db.get(a).name.cmp(&g.db.get(b).name));
         let labels: Vec<String> = cs.iter().map(|&x| g.db.get(x).name.to_string()).collect();
         let prompt = format!("Praetor's Grasp: exile which card from {}'s library?", g.player(q).name);
-        choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?.map(|j| cs[j])
+        Some(cs[choices::choose_one(g, p, "search", &prompt, &labels)?])
     } else {
         // the card worth most that p's colours can cast, a spell before a land
         let ident = g.player(p).ident;
