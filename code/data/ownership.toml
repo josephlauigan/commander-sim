@@ -376,6 +376,7 @@ confirmed = "2026-12-19"
 # 2026-12-15 (JD): his tagged list of the Tymna/Esior deck. Out: Clutch of the Undercity. In: Planar Collapse (`have`). Flips from his tags, `proxy` to `have`: Attunement, Cyclonic Rift, Elspeth Tirel, Frantic Search, Opalescence, Parallax Wave, Pearl Medallion, The Queen of Dale. List change only, not simulated.
 # 2026-12-14 (JD, later): Dimir House Guard (`proxy`) out for Elspeth Tirel (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does).
 # 2026-12-14 (JD, later): Perplex (`proxy`) out for The Queen of Dale (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does; no printing line).
+# 2026-12-26 (JD; list change only, not simulated): Court of Cunning (`proxy`) out for Karmic Justice (recorded `proxy`, PROVISIONAL: JD has not said whether they own it; move it to `have` if so; no printing line). Proxies unchanged (20).
 have = [
   "Abeyance",
   { card = "Arcane Signet", copies = 4 },
@@ -455,13 +456,13 @@ have = [
 proxy = [
   "Archangel of Thune",
   "Concealed Courtyard",
-  "Court of Cunning",
   "Darkslick Shores",
   "Enlightened Tutor",
   "Flooded Strand",
   "Hall of Heliod's Generosity",
   "Imperial Seal",
   "Ishgard, the Holy See // Faith & Grief",
+  "Karmic Justice",
   "Marsh Flats",
   "Morphic Pool",
   "Polluted Delta",

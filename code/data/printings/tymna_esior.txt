@@ -10,7 +10,6 @@
 1 Command Tower (sld) 7030
 1 Concealed Courtyard (sld) 1372
 1 Counterspell (pf26) 5
-1 Court of Cunning (cmr) 633
 1 Court of Grace (cmr) 16
 1 Cyclonic Rift (2xm) 339
 1 Dance of the Dead (ice) 118

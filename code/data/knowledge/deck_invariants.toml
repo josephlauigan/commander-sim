@@ -219,7 +219,7 @@ source = "guide: The packages; FINDINGS 2026-12-14"
 [[deck.tymna_esior.invariant]]
 name = "Graveyard fuel"
 count = "cards"
-cards = ["The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix", "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Cemetery Tampering", "Court of Cunning", "Entomb", "Attunement", "Frantic Search", "Gifts Ungiven"]
+cards = ["The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix", "Tymaret Calls the Dead", "Three Blind Mice", "The Restoration of Eiganjo // Architect of Restoration", "Cemetery Tampering", "Entomb", "Attunement", "Frantic Search", "Gifts Ungiven"]
 min = 10
 why = "Replenish does nothing until enchantments are in the graveyard."
 source = "guide: The packages (Graveyard fuel); FINDINGS 2026-12-12"
