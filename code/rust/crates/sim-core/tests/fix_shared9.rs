@@ -125,6 +125,29 @@ fn a_shock_land_buys_no_second_spell_under_eidolon_of_rhetoric() {
     assert!(!turn::pays_for_land(&g, P, c, 2), "each needs only what is already there, and only one may be cast");
 }
 
+/// two lands put in at once: (is the shock land tapped, life paid)
+fn put_in_pair(spell: &str) -> (bool, i32) {
+    let mut g = game();
+    g.player_mut(P).turns = 6;
+    g.round = 6;
+    hand(&mut g, P, &[spell]);
+    let cs = [card(&g, "Watery Grave"), card(&g, "Island")];
+    let life = g.player(P).life;
+    turn::lands_put_in(&mut g, P, &cs, Default::default()).unwrap();
+    let grave = on_field(&g, P, "Watery Grave").unwrap();
+    (g.perm(grave).tapped, life - g.player(P).life)
+}
+
+#[test]
+fn a_shock_lands_payment_counts_the_land_put_in_with_it() {
+    assert_eq!(put_in_pair("Arcane Signet"), (false, 2), "the Signet needs both lands");
+}
+
+#[test]
+fn a_shock_land_is_not_paid_for_what_the_land_put_in_with_it_casts() {
+    assert_eq!(put_in_pair("Sol Ring"), (true, 0), "the Island casts Sol Ring alone");
+}
+
 // ------------------------------------------------------------------ defect 4: a turn counter
 #[test]
 fn a_players_once_each_turn_flag_is_new_in_an_extra_turn() {

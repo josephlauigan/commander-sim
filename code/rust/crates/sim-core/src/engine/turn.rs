@@ -100,14 +100,28 @@ fn printed_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
 /// shock land's controller chooses now whether to pay, and pays here. (For a fetch land the AI's "counts as tapped" is
 /// for choosing a land drop only: what is printed decides, as for Myriad Landscape.)
 pub fn entering_tapped(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    entering_tapped_beside(g, p, c, &[])
+}
+
+/// `entering_tapped` for a land put in at once with others, `beside` being those already settled (card, tapped). What
+/// the land's own rule asks about is the board as it was (CR 614.12); the AI's choice to pay also counts what comes
+/// with it, which will be there when the mana is spent
+fn entering_tapped_beside(g: &mut Game, p: PlayerId, c: CardId, beside: &[(CardId, bool)]) -> Res<bool> {
     if let Some(n) = shock_cost(g, p, c) {
         let pay = if crate::human::is_human(g, p) {
             g.player(p).life >= n && {
                 let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
                 crate::human::choices::yes_no(g, p, &prompt)?
             }
-        } else {
+        } else if beside.is_empty() {
             pays_for_land(g, p, c, n)
+        } else {
+            let mut view = crate::ai::search::clone(g);
+            for &(other, tapped) in beside {
+                view.add_land(p, other, tapped);
+            }
+            view.bf_ver += 1;
+            pays_for_land(&view, p, c, n)
         };
         if pay {
             lose_life(g, p, n, Some(p), "other", None)?;
@@ -156,9 +170,16 @@ pub fn lands_put_in(g: &mut Game, p: PlayerId, cs: &[CardId], how: PutIn) -> Res
         return land_put_in(g, p, *c, how).map(|_| ());
     }
     crate::engine::repl::resolving_with(g, |g| {
-        let mut tapped = vec![];
-        for &c in cs {
-            tapped.push(how.tapped || entering_tapped(g, p, c)?);
+        let mut tapped = vec![how.tapped; cs.len()];
+        if !how.tapped {
+            // (the lands with nothing to pay first, so a shock land's choice knows what comes with it)
+            let mut order: Vec<usize> = (0..cs.len()).collect();
+            order.sort_by_key(|&i| shock_cost(g, p, cs[i]).is_some());
+            let mut beside = vec![];
+            for i in order {
+                tapped[i] = entering_tapped_beside(g, p, cs[i], &beside)?;
+                beside.push((cs[i], tapped[i]));
+            }
         }
         let put: Vec<PermId> = cs.iter().zip(tapped).map(|(&c, t)| g.add_land(p, c, t)).collect();
         for &l in &put {
