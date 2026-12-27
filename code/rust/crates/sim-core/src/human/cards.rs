@@ -1586,10 +1586,15 @@ fn faith_and_grief(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         if cands.is_empty() {
             break;
         }
-        let labels: Vec<String> = cands.iter().map(|&x| cname(g, x)).collect();
+        let mut labels: Vec<String> = cands.iter().map(|&x| cname(g, x)).collect();
+        // "up to two": none may be chosen, and declining the first question still cancels the cast
+        if i == 0 {
+            labels.push("no card".into());
+        }
         let decline = if i == 0 { "cancel" } else { "no second card" };
         match choices::choose(g, p, "target", prompt, &labels, Some(decline), None)? {
-            Some(k) => chosen.push(cands.remove(k)),
+            Some(k) if k < cands.len() => chosen.push(cands.remove(k)),
+            Some(_) => break,
             None if i == 0 => return Ok(None),
             None => break,
         }
@@ -1604,7 +1609,8 @@ fn faith_and_grief(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
                 any = true;
             }
         }
-        Ok(any)
+        // with no target chosen it resolves (and goes on its adventure); with all its targets gone it does not
+        Ok(any || now.cards.is_empty())
     })
 }
 
