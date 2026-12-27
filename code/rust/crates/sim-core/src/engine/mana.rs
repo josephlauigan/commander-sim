@@ -2686,6 +2686,7 @@ fn covers(g: &Game, a: &Unit, b: &Unit, (wa, wb): (u32, u32)) -> bool {
         && !can_hurt(g, a.src)
         && a.last <= b.last
         && seeds(g, a) >= seeds(g, b)
+        && (!taps_a_second(g, b) || taps_a_second(g, a))
 }
 
 /// the most sets of tapped sources weighed, and planned, for one payment: past it the best found stands (a choice
@@ -2711,7 +2712,8 @@ struct Leave<'a> {
     pools: Option<Pools>,
     groups: Vec<Vec<usize>>,
     set: Vec<bool>,
-    /// by unit: `unit_attack`, and does its permanent stay tapped (`holds_tapped`)
+    /// by unit: `unit_attack`, and does its permanent stay tapped (`holds_tapped`) with more mana than is asked (tapped,
+    /// it wastes some)
     attack: Vec<u32>,
     stays: Vec<bool>,
     /// `kept` of the sets already asked for, by the bits of the units free
@@ -2721,6 +2723,8 @@ struct Leave<'a> {
     after: Option<u64>,
     looks: u32,
     plans: u32,
+    /// the search stopped at its bounds: sets were left that it had not weighed
+    cut: bool,
 }
 
 impl Leave<'_> {
@@ -2766,7 +2770,7 @@ impl Leave<'_> {
         kept
     }
 
-    /// the attack the taps of `tapped` take, and how many of them stay tapped
+    /// the attack the taps of `tapped` take, and how many of them are sure to stay tapped with mana unused
     fn given_up(&self, tapped: impl Fn(usize) -> bool) -> (u32, usize) {
         let taken = (0..self.u.len()).filter(|&i| tapped(i));
         taken.fold((0, 0), |(attack, stuck), i| (attack + self.attack[i], stuck + usize::from(self.stays[i])))
@@ -2797,7 +2801,7 @@ impl Leave<'_> {
         let cost = cost_key(self.g, self.who, p.lr, p.price);
         let tapped = self.tapped(&p);
         let b = self.best.0.1;
-        let (attack, held) = self.given_up(|j| p.used[j] > 0);
+        let (attack, held) = (self.given_up(|j| p.used[j] > 0).0, held_tapped(self.g, self.u, &p.used));
         if (cost, convoked(self.u, &p), attack, held) > (self.best.0.0, b.0, b.1, b.2) {
             return false;
         }
@@ -2870,6 +2874,30 @@ impl Leave<'_> {
         }
     }
 
+    /// each tap of the best payment is given up, or exchanged for one source it left (one of each group), for as long as
+    /// that leaves more: what a search cut short may have missed on a large board (a bounce land in place of two taps)
+    fn exchange(&mut self) {
+        loop {
+            let was = self.best.0;
+            let tapped = self.tapped(&self.best.1);
+            let left: Vec<usize> = self.groups.iter().filter_map(|k| k.iter().copied().find(|&j| !tapped[j])).collect();
+            let given: Vec<usize> = (0..self.u.len()).filter(|&i| tapped[i] && self.movable(i)).collect();
+            for i in given {
+                for j in std::iter::once(None).chain(left.iter().copied().map(Some)) {
+                    self.set.clone_from(&tapped);
+                    self.set[i] = false;
+                    if let Some(j) = j {
+                        self.set[j] = true;
+                    }
+                    self.try_set();
+                }
+            }
+            if self.best.0 == was {
+                break;
+            }
+        }
+    }
+
     /// what the sources out of the set keep (`worth`)
     fn kept_out(&mut self) -> u64 {
         self.kept(|s, j| !s.set[j] && s.host(j).is_none_or(|h| !s.set[h]))
@@ -2887,6 +2915,7 @@ impl Leave<'_> {
             }
             let many = if self.u.len() > 2 * LEAVE_SEARCHED { 4 } else { 1 };
             if self.looks >= LEAVE_LOOKS / many || self.plans >= LEAVE_PLANS {
+                self.cut = true;
                 break;
             }
             // (a set that keeps less than the best keeps less still with more tapped)
@@ -2939,6 +2968,7 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
         after: None,
         looks: 0,
         plans: 0,
+        cut: false,
     };
     let tapped = s.tapped(&s.best.1);
     // (no source left untapped is unlike one tapped: there is nothing to choose. The common case)
@@ -2968,7 +2998,7 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
     s.sets = Sets::of(g, who);
     s.reach = reaches(g, u, &s.sets, |_| true, life);
     s.pools = Pools::of(g, u, life);
-    s.stays = u.iter().map(|w| holds_tapped(g, w)).collect();
+    s.stays = u.iter().map(|w| w.amt > s.total() && holds_tapped(g, w)).collect();
     let used = s.best.1.used.clone();
     let free = untouched(g, u, &used);
     let kept = s.kept(|_, j| free(j));
@@ -3001,6 +3031,9 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
             }
         }
         s.go(0, 0, None);
+        if s.cut {
+            s.exchange();
+        }
     }
     let total = s.total();
     match s.after {
@@ -3828,15 +3861,15 @@ type LeftKey = (usize, u32, usize, std::cmp::Reverse<u64>, usize, std::cmp::Reve
 /// `LeftKey` without its last part, the costly one (`left_after`)
 type LeftHead = (usize, u32, usize, std::cmp::Reverse<u64>, usize);
 
-/// does unit w's permanent stay tapped once it is tapped (Mana Vault, Grim Monolith)? Then it is not spent where a
-/// source that untaps will do
+/// does unit w's permanent stay tapped once it is tapped (Mana Vault, Grim Monolith)? Then it is not tapped to use only
+/// part of its mana where a source that untaps will do (all of it used, it is weighed as any other source)
 fn holds_tapped(g: &Game, w: &Unit) -> bool {
     matches!(w.src, Source::Perm(m) if crate::engine::values::card_tag(g, m, Tag::Nountap))
 }
 
-/// how many such sources a payment that used `used` taps
+/// how many such sources a payment that used `used` taps and leaves some mana of
 fn held_tapped(g: &Game, u: &[Unit], used: &[u32]) -> usize {
-    (0..u.len()).filter(|&i| used[i] > 0 && holds_tapped(g, &u[i])).count()
+    (0..u.len()).filter(|&i| used[i] > 0 && used[i] < u[i].amt && holds_tapped(g, &u[i])).count()
 }
 
 /// how much attack the taps of a payment that used `used` take

@@ -1072,3 +1072,68 @@ fn two_sources_of_one_colour_each_trade_their_pips() {
         assert_eq!(floats_after(&prairie, by_hand, 0, "WWUU"), [1, 0, 0, 0, 0, 0], "by hand {by_hand}");
     }
 }
+
+/// Gene Pollinator's tap takes another permanent with it, so a source that taps alone and keeps as much colour is not
+/// "as good to tap" as it: the second tap decides
+#[test]
+fn a_second_tap_is_not_overlooked_among_sources_of_the_same_colours() {
+    says("Gene Pollinator", "Tap an untapped permanent you control");
+    says("Birds of Paradise", "Add one mana of any color");
+    let mut g = game();
+    lands(&mut g, P, "Tropical Island", 1, false);
+    let pollinator = perm(&mut g, P, "Gene Pollinator");
+    let birds = perm(&mut g, P, "Birds of Paradise");
+    assert!(mana::pay(&mut g, P, 1, "G", false).unwrap());
+    assert!(!tapped(&g, pollinator) && tapped(&g, birds));
+}
+
+/// Mana Vault stays tapped, so it is not tapped to use part of its mana. With all three used it is weighed as any other
+/// source: the lands left then pay two colours (Taiga or Boseiju for {G}, Relic of Legends for another)
+#[test]
+fn a_mana_vault_used_in_full_is_weighed_by_what_is_left() {
+    says("Mana Vault", "doesn't untap during your untap step");
+    let mut g = game();
+    let taiga = lands(&mut g, P, "Taiga", 1, false)[0];
+    let boseiju = lands(&mut g, P, "Boseiju, Who Endures", 1, false)[0];
+    let badlands = lands(&mut g, P, "Badlands", 1, false)[0];
+    let vault = perm(&mut g, P, "Mana Vault");
+    assert!(mana::pay(&mut g, P, 3, "", false).unwrap());
+    assert!(tapped(&g, vault) && !tapped(&g, taiga) && !tapped(&g, boseiju) && !tapped(&g, badlands));
+    for cost in [1, 2] {
+        let mut g = game();
+        lands(&mut g, P, "Taiga", 2, false);
+        let vault = perm(&mut g, P, "Mana Vault");
+        assert!(mana::pay(&mut g, P, cost, "", false).unwrap());
+        assert!(!tapped(&g, vault), "{{{cost}}}: part of the Vault's mana would be left over");
+    }
+}
+
+/// On a board too large for every set of sources to be weighed, the taps of the best found are still exchanged one by
+/// one: Azorius Chancery's two mana stand for two lands
+#[test]
+fn a_large_board_takes_two_taps_of_a_bounce_land_in_one() {
+    says("Azorius Chancery", "Add {W}{U}");
+    let mut g = game();
+    let mut all = vec![];
+    for name in [
+        "Command Tower",
+        "Yavimaya Coast",
+        "Island",
+        "Island",
+        "Sunpetal Grove",
+        "Rejuvenating Springs",
+        "Reliquary Tower",
+        "Plains",
+        "Azorius Chancery",
+        "Spara's Headquarters",
+    ] {
+        all.push(lands(&mut g, P, name, 1, false)[0]);
+    }
+    // (their Cradle makes every land a Forest too)
+    lands(&mut g, Q, "Yavimaya, Cradle of Growth", 1, false);
+    all.push(perm(&mut g, P, "Arbor Elf"));
+    all.push(perm(&mut g, P, "Arcane Signet"));
+    assert!(mana::pay(&mut g, P, 5, "GGG", false).unwrap());
+    assert!(tapped(&g, all[8]), "Azorius Chancery");
+    assert_eq!(all.iter().filter(|&&m| tapped(&g, m)).count(), 7, "eight mana from seven taps");
+}
