@@ -2607,20 +2607,32 @@ fn bauble(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
         return Ok(vec![]);
     }
     let name = name_of(g, src).to_string();
+    if bauble_target(g, p, &name).is_none() {
+        return Ok(vec![]); // nobody may be targeted: it can't be activated
+    }
     Ok(vec![opt_ability(0.8, name, src, bauble_go, 0)])
+}
+
+/// "target player's library / hand": the AI looks at its own top card (Mishra's) or at the fullest hand of an opponent
+/// (Urza's), else at whatever it may target
+fn bauble_target(g: &Game, p: PlayerId, name: &str) -> Option<PlayerId> {
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::NONE);
+    let me = crate::engine::values::may_target_player(g, p, p, crate::cards::Colors::NONE).then_some(p);
+    if name == "Urza's Bauble" {
+        max_by(&opps, |q| g.player(q).hand.len() as f64).or(me)
+    } else {
+        me.or(opps.first().copied())
+    }
 }
 
 fn bauble_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on(g, p, src) {
         return Ok(false);
     }
-    die(g, src, "sac")?;
     let cd = g.perm(src).cd.unwrap();
-    // "target player's library / hand": the AI looks at its own top card, or at an opponent's hand it may target
+    let Some(q) = bauble_target(g, p, &g.db.get(cd).name) else { return Ok(false) };
+    die(g, src, "sac")?;
     let urza = &*g.db.get(cd).name == "Urza's Bauble";
-    let open = |q: &PlayerId| !crate::engine::values::player_hexproof(g, *q) && !g.player(*q).ring_prot;
-    let held = |q: PlayerId| g.player(q).hand.len() as f64;
-    let q = if urza { max_by(&g.opps(p).filter(open).collect::<Vec<_>>(), held).unwrap_or(p) } else { p };
     let zone = if urza { "a random card in the hand" } else { "the top card of the library" };
     crate::glog!(g, "  {} sacrifices {} (draws at the next upkeep)", pname(g, p), g.db.get(cd).name);
     crate::glog!(g, "    {} looks at {zone} of {}", pname(g, p), pname(g, q));

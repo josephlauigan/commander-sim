@@ -245,9 +245,9 @@ pub fn untargetable_by_its_controller(g: &Game, m: PermId, source: Colors) -> bo
     crate::impls::zur::untargetable_by_you(g, m) || equipped(g, m, Tag::Cloak) || protected_from(g, m, source)
 }
 
-/// q can't be the target of opponents' spells and abilities (Shalai, Voice of Plenty)
+/// q can't be the target of opponents' spells and abilities (Shalai, Voice of Plenty; shroud stops them too)
 pub fn player_hexproof(g: &Game, q: PlayerId) -> bool {
-    crate::engine::hooks::any_player_hexproof(g, q)
+    crate::engine::hooks::any_player_hexproof(g, q) || crate::engine::hooks::any_player_shroud(g, q)
 }
 
 /// Veil of Summer has resolved for p this turn: p's spells can't be countered, and p has hexproof from blue and black
@@ -259,6 +259,28 @@ pub fn veil_shield(g: &Game, p: PlayerId) -> bool {
 /// hexproof from blue and from black this turn
 pub fn player_hexproof_from(g: &Game, q: PlayerId, source: Colors) -> bool {
     player_hexproof(g, q) || ((source.has('U') || source.has('B')) && veil_shield(g, q))
+}
+
+/// may p's spell or ability of these colours target player q (CR 702.11c, 702.16b, 702.18a)? Shroud (Solitary
+/// Confinement) and protection from everything (Teferi's Protection, The One Ring) stop q's own too; hexproof (Shalai,
+/// Leyline of Sanctity; from blue and black with Veil of Summer) stops opponents. A life total that can't change is no
+/// protection. Every "target player" and "target opponent" asks this, a person's and the AI's.
+pub fn may_target_player(g: &Game, p: PlayerId, q: PlayerId, source: Colors) -> bool {
+    let x = g.player(q);
+    x.alive
+        && !x.ring_prot
+        && !crate::engine::hooks::any_player_shroud(g, q)
+        && (p == q || !player_hexproof_from(g, q, source))
+}
+
+/// the players p's spell or ability of these colours may target, in seat order (p among them)
+pub fn target_players(g: &Game, p: PlayerId, source: Colors) -> Vec<PlayerId> {
+    g.players.iter().map(|q| q.id).filter(|&q| may_target_player(g, p, q, source)).collect()
+}
+
+/// the opponents among them
+pub fn target_opponents(g: &Game, p: PlayerId, source: Colors) -> Vec<PlayerId> {
+    g.opps(p).filter(|&q| may_target_player(g, p, q, source)).collect()
 }
 
 /// a permanent's colours: `chars::colors`

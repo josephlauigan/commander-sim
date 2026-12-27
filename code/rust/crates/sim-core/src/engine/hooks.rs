@@ -34,6 +34,11 @@ pub fn any_player_hexproof(g: &Game, q: PlayerId) -> bool {
     hooked(g, Event::PlayerHexproof).iter().any(|(src, imp)| (imp.player_hexproof.unwrap())(g, *src, q))
 }
 
+/// Solitary Confinement and kin: nobody, q included, can target q
+pub fn any_player_shroud(g: &Game, q: PlayerId) -> bool {
+    hooked(g, Event::PlayerShroud).iter().any(|(src, imp)| (imp.player_shroud.unwrap())(g, *src, q))
+}
+
 /// Solitary Confinement and kin: damage to p is prevented
 pub fn any_prevent_damage(g: &Game, p: PlayerId) -> bool {
     hooked(g, Event::PreventDamage).iter().any(|(src, imp)| (imp.prevent_damage.unwrap())(g, *src, p))

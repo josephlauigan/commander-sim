@@ -580,8 +580,7 @@ pub fn mode_kill(g: &Game, p: PlayerId, c: CardId, mode: &[Effect]) -> Option<Pl
     let (damage, loss) = (total("damage"), total("lose_life"));
     g.opps(p).find(|&q| {
         let gain = lethal::cast_gain(g, q, p, c);
-        !g.player(q).ring_prot
-            && !crate::engine::values::player_hexproof_from(g, q, cols)
+        crate::engine::values::may_target_player(g, p, q, cols)
             && (damage > 0 && lethal::finishes(g, q, &[Blow::spell(p, damage - gain)])
                 || loss > 0 && !can_pay_away(g, q, loss.saturating_add(gain)))
     })

@@ -367,10 +367,12 @@ fn bauble(g: &mut Game, p: PlayerId, m: PermId, hand: bool) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false) {
         return Ok(Some(why));
     }
-    let who: Vec<PlayerId> =
-        g.players.iter().filter(|q| q.alive && (!hand || !q.hand.is_empty())).map(|q| q.id).collect();
+    let who: Vec<PlayerId> = crate::engine::values::target_players(g, p, crate::cards::Colors::NONE)
+        .into_iter()
+        .filter(|&q| !hand || !g.player(q).hand.is_empty())
+        .collect();
     if who.is_empty() {
-        return Ok(Some("No player has a card in hand to look at.".into()));
+        return Ok(Some("No player you can target has a card to look at.".into()));
     }
     let labels: Vec<String> = who.iter().map(|&q| legal::describe_target(g, p, Target::Player(q))).collect();
     let nm = g.perm(m).name.to_string();

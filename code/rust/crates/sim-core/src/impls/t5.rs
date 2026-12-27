@@ -809,6 +809,11 @@ fn conf_dmg(g: &Game, src: Src, p: PlayerId) -> bool {
     p == owner(g, src)
 }
 
+/// you have shroud
+fn conf_shroud(g: &Game, src: Src, p: PlayerId) -> bool {
+    p == owner(g, src)
+}
+
 /// skip your draw step
 fn conf_draw(g: &Game, src: Src, p: PlayerId) -> i32 {
     (p == owner(g, src)) as i32
@@ -1109,6 +1114,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Zur the Enchanter")?.attack = Some(zur);
     let c = r.card(db, "Solitary Confinement")?;
     c.prevent_damage = Some(conf_dmg);
+    c.player_shroud = Some(conf_shroud);
     c.skip_draw = Some(conf_draw);
     c.upkeep = Some(conf_up);
     r.card(db, "Notion Thief")?.steal_draw = Some(thief);

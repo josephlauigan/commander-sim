@@ -461,7 +461,7 @@ fn aimed_players(
     let one = matches!(who, "target_player" | "target_opponent");
     if one && spell.is_some() && ctx.face.is_none() && !crate::human::is_human(g, p) {
         let ok: Vec<PlayerId> =
-            g.opps(p).filter(|&q| has(g, q) && !crate::engine::values::player_hexproof_from(g, q, cols)).collect();
+            crate::engine::values::target_opponents(g, p, cols).into_iter().filter(|&q| has(g, q)).collect();
         if let Some(q) = max_by(&ok, |q| threat(g, p, q)) {
             return vec![q];
         }

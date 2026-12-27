@@ -91,6 +91,7 @@ pub enum Event {
     NonlandManaBonus,
     Options,
     PlayerHexproof,
+    PlayerShroud,
     PreventDamage,
     ProliferateExtra,
     Proliferated,
@@ -112,7 +113,7 @@ pub enum Event {
     Upkeep,
 }
 
-pub const EVENTS: [(Event, &str); 87] = [
+pub const EVENTS: [(Event, &str); 88] = [
     (Event::Attack, "attack"),
     (Event::AttackCap, "attack_cap"),
     (Event::AttackTax, "attack_tax"),
@@ -181,6 +182,7 @@ pub const EVENTS: [(Event, &str); 87] = [
     (Event::NonlandManaBonus, "nonland_mana_bonus"),
     (Event::Options, "options"),
     (Event::PlayerHexproof, "player_hexproof"),
+    (Event::PlayerShroud, "player_shroud"),
     (Event::PreventDamage, "prevent_damage"),
     (Event::ProliferateExtra, "proliferate_extra"),
     (Event::Proliferated, "proliferated"),
@@ -305,7 +307,7 @@ pub type CastCounterFn = fn(&Game, Src, PlayerId, CardId, &Ctx) -> bool;
 pub type AttackLimitFn = fn(&Game, Src, PlayerId, PlayerId) -> Option<i32>;
 /// grant_kw(g, src, m, kw): a static keyword grant
 pub type GrantKwFn = fn(&Game, Src, PermId, Sym) -> bool;
-/// prevent_damage, no_lifegain, player_hexproof (g, src, p): a static that applies to player p
+/// prevent_damage, no_lifegain, player_hexproof, player_shroud (g, src, p): a static that applies to player p
 pub type PlayerStaticFn = fn(&Game, Src, PlayerId) -> bool;
 /// enters_tapped(g, src, p, m): does a permanent entering under p's control enter tapped (a replacement effect: Blind Obedience,
 /// Thalia, Heretic Cathar). m is the permanent (already created, not yet entered); None is an artifact token that is a
@@ -450,7 +452,7 @@ pub enum SlotClass {
 /// Every `CardImpl` slot's class, in field order: the one place a slot is classed. `at_once` is not a slot (it marks
 /// how other slots run). `options` / `gy_options` / `hand_options` / `land_options` build the plays the AI may pick;
 /// `prio`, `spell_imp` and `pval` are numbers it ranks by.
-pub const SLOT_CLASS: [(&str, SlotClass); 108] = [
+pub const SLOT_CLASS: [(&str, SlotClass); 109] = [
     ("etb", SlotClass::Rule),
     ("enter_copy", SlotClass::Rule),
     ("leaves", SlotClass::Rule),
@@ -480,6 +482,7 @@ pub const SLOT_CLASS: [(&str, SlotClass); 108] = [
     ("no_lifegain", SlotClass::Rule),
     ("enters_tapped", SlotClass::Rule),
     ("player_hexproof", SlotClass::Rule),
+    ("player_shroud", SlotClass::Rule),
     ("lose_life", SlotClass::Rule),
     ("gain_life", SlotClass::Rule),
     ("sba", SlotClass::Rule),
@@ -607,6 +610,7 @@ pub struct CardImpl {
     pub no_lifegain: Option<PlayerStaticFn>,
     pub enters_tapped: Option<EntersTappedFn>,
     pub player_hexproof: Option<PlayerStaticFn>,
+    pub player_shroud: Option<PlayerStaticFn>,
     pub lose_life: Option<LifeFn>,
     pub gain_life: Option<LifeFn>,
     pub sba: Option<SbaFn>,
@@ -769,7 +773,7 @@ pub struct CardImpl {
 impl CardImpl {
     /// Every slot by name, and whether it is filled. Destructuring the struct makes a new field a compile error here
     /// until it is listed, and the test `every_slot_has_a_class` then needs its class in `SLOT_CLASS`.
-    pub fn slot_fill(&self) -> [(&'static str, bool); 108] {
+    pub fn slot_fill(&self) -> [(&'static str, bool); 109] {
         let CardImpl {
             etb,
             enter_copy,
@@ -800,6 +804,7 @@ impl CardImpl {
             no_lifegain,
             enters_tapped,
             player_hexproof,
+            player_shroud,
             lose_life,
             gain_life,
             sba,
@@ -918,6 +923,7 @@ impl CardImpl {
             ("no_lifegain", no_lifegain.is_some()),
             ("enters_tapped", enters_tapped.is_some()),
             ("player_hexproof", player_hexproof.is_some()),
+            ("player_shroud", player_shroud.is_some()),
             ("lose_life", lose_life.is_some()),
             ("gain_life", gain_life.is_some()),
             ("sba", sba.is_some()),
@@ -1125,6 +1131,7 @@ impl CardImpl {
             Event::NoLifegain => self.no_lifegain.is_some(),
             Event::EntersTapped => self.enters_tapped.is_some(),
             Event::PlayerHexproof => self.player_hexproof.is_some(),
+            Event::PlayerShroud => self.player_shroud.is_some(),
             Event::LoseLife => self.lose_life.is_some(),
             Event::GainLife => self.gain_life.is_some(),
             Event::Sba => self.sba.is_some(),

@@ -1020,13 +1020,15 @@ fn aurelia_ex(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// upkeep: target player draws a card and loses 1 life. The AI picks itself (above 10 life); a person picks the player
 fn bloodgift(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if p == owner(g, src) && crate::human::is_human(g, p) {
-        let who: Vec<PlayerId> = g
-            .players
-            .iter()
-            .map(|x| x.id)
-            .filter(|&q| q == p || crate::human::legal::player_targetable(g, q))
-            .collect();
+    if p != owner(g, src) {
+        return Ok(());
+    }
+    // no "may": some player draws and loses 1 life. With no player it may target the ability is removed (CR 603.3d)
+    let who = if crate::human::is_human(g, p) {
+        let who = crate::engine::values::target_players(g, p, crate::cards::Colors::from_letters("B"));
+        if who.is_empty() {
+            return Ok(());
+        }
         let labels: Vec<String> =
             who.iter().map(|&q| crate::human::legal::describe_target(g, p, crate::human::Target::Player(q))).collect();
         let k = choices::choose_one(
@@ -1036,39 +1038,36 @@ fn bloodgift(g: &mut Game, src: Src, p: PlayerId) -> Res {
             "Bloodgift Demon: target player draws a card and loses 1 life?",
             &labels,
         )?;
-        if trigger_window(g, p, Some(src), "target player draws a card and loses 1 life", None)? {
-            draw(g, who[k], 1, false)?;
-            lose_life(g, who[k], 1, Some(p), "other", None)?;
-        }
-        return Ok(());
-    }
-    if p == owner(g, src) {
-        // no "may": some player draws and loses 1 life
-        let who = bloodgift_target(g, p);
-        if trigger_window(g, p, Some(src), "target player draws a card and loses 1 life", None)? {
-            draw(g, who, 1, false)?;
-            lose_life(g, who, 1, Some(p), "other", None)?;
-        }
+        who[k]
+    } else {
+        let Some(q) = bloodgift_target(g, p) else { return Ok(()) };
+        q
+    };
+    if trigger_window(g, p, Some(src), "target player draws a card and loses 1 life", None)? {
+        draw(g, who, 1, false)?;
+        lose_life(g, who, 1, Some(p), "other", None)?;
     }
     Ok(())
 }
 
 /// whom the AI's Bloodgift Demon targets: an opponent it kills (1 life left, or no card to draw), else itself while it
-/// has the card and the life to spare, else the opponent with the least life (itself when none can be targeted)
-fn bloodgift_target(g: &Game, p: PlayerId) -> PlayerId {
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| crate::human::legal::player_targetable(g, q)).collect();
+/// has the card and the life to spare, else the opponent with the least life, else itself (None: nobody can be targeted)
+fn bloodgift_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
+    let black = crate::cards::Colors::from_letters("B");
+    let opps = crate::engine::values::target_opponents(g, p, black);
+    let me = crate::engine::values::may_target_player(g, p, p, black).then_some(p);
     let dies = |q: PlayerId| {
         let x = g.player(q);
         !crate::impls::t0_giada::cant_lose(g, q)
             && (x.life <= 1 && !x.life_locked || x.library.is_empty() && crate::ai::guards::empty_is_loss(g, q))
     };
     if let Some(&q) = opps.iter().find(|&&q| dies(q)) {
-        return q;
+        return Some(q);
     }
-    if g.player(p).life > 10 && crate::ai::guards::may_draw(g, p, 1) {
-        return p;
+    if me.is_some() && g.player(p).life > 10 && crate::ai::guards::may_draw(g, p, 1) {
+        return me;
     }
-    opps.into_iter().min_by_key(|&q| g.player(q).life).unwrap_or(p)
+    opps.into_iter().min_by_key(|&q| g.player(q).life).or(me)
 }
 
 /// nonland cards to hand until one with MV < 4 (the exiled lands are skipped)
