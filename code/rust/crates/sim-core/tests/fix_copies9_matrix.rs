@@ -220,6 +220,19 @@ const TARGETS: &[(&str, &str, i32, i32, i32)] = &[
     ("Seat of the Synod", "artifact land", 0, 0, 0),
     ("Dryad Arbor", "land creature", 1, 1, 0),
     ("Mutavault", "land creature", 2, 2, 0),
+    ("Island", "land basic", 0, 0, 0),
+    ("Urza's Saga", "enchantment land", 0, 0, 0),
+    ("Darksteel Citadel", "artifact land", 0, 0, 0),
+    ("Darksteel Colossus", "artifact creature", 11, 11, 11),
+    ("Phyrexian Obliterator", "creature black", 5, 5, 4),
+    ("Teysa Karlov", "creature black", 2, 4, 4),
+    ("Sun Titan", "creature", 6, 6, 6),
+    ("Thrasios, Triton Hero", "creature blue", 1, 3, 2),
+    ("Kraum, Ludevic's Opus", "creature blue flying", 4, 4, 5),
+    ("Skullclamp", "artifact", 0, 0, 1),
+    ("Light of Promise", "enchantment", 0, 0, 3),
+    ("Bitterblossom", "enchantment black", 0, 0, 2),
+    ("Teferi, Time Raveler", "pw blue", 0, 0, 3),
 ];
 
 fn board() -> (Game, Vec<PermId>) {
