@@ -2137,8 +2137,8 @@ pub fn check_offers(g: &Game, p: PlayerId, opts: &[Opt]) -> Res {
             Ok(act::perform(&mut t, p, a)? || !t.player(p).alive)
         };
         if !tried(true)? && !tried(false)? {
-            let board: Vec<&str> = g.player(p).perms.iter().map(|&m| &*g.perm(m).name).collect();
-            let lands: Vec<&str> = g.player(p).lands.iter().map(|&m| &*g.perm(m).name).collect();
+            let board: Vec<&str> = g.player(p).perms.iter().map(|&m| g.perm(m).name).collect();
+            let lands: Vec<&str> = g.player(p).lands.iter().map(|&m| g.perm(m).name).collect();
             let hand: Vec<&str> = g.player(p).hand.iter().map(|&c| &*g.db.get(c).name).collect();
             let at = format!("{}; lands {lands:?}; perms {board:?}; hand {hand:?}", g.player(p).key);
             REFUSED.with(|r| {

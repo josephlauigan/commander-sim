@@ -476,7 +476,7 @@ fn exact_board(r: &table::Row, seed: u64, change: &dyn Fn(&mut Game)) -> Option<
     for q in 1..4 {
         g.player_mut(PlayerId(q)).hand.clear();
     }
-    for m in g.player(P).lands.to_vec() {
+    for m in g.player(P).lands.clone() {
         if !cmb.groups.iter().any(|x| x.contains(&g.perm(m).name)) {
             g.perm_mut(m).tapped = true;
         }
@@ -485,7 +485,7 @@ fn exact_board(r: &table::Row, seed: u64, change: &dyn Fn(&mut Game)) -> Option<
     let mut dice = Dice(seed * 7919 + 13);
     let mut added = vec![];
     for _ in 0..40 {
-        if combos::ready_to_go(&mut g, P, i) {
+        if combos::ready_to_go(&g, P, i) {
             return Some((g, added));
         }
         let all: Vec<&'static str> = LINE_LANDS.iter().chain(&LINE_ROCKS).copied().collect();

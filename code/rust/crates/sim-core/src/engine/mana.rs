@@ -943,7 +943,7 @@ pub(crate) fn can_pay_leaving(
     match fodder {
         Fodder::Perm(x) => u.retain(|w| match w.src {
             Source::Scion(m) | Source::SacLand(m) => m != x,
-            Source::Perm(m) if matches!(&*g.perm(m).name, "Lotus Petal" | "Black Lotus") => m != x,
+            Source::Perm(m) if matches!(g.perm(m).name, "Lotus Petal" | "Black Lotus") => m != x,
             Source::Priest(_, a) => !matches!(a, crate::impls::mikaeus_cards::Sac::Perm(m) if m == x),
             _ => true,
         }),
