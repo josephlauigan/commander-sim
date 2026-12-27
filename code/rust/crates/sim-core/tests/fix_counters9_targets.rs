@@ -184,20 +184,24 @@ fn cases() -> Vec<Case> {
             card: "Comet Storm",
             ai: || Ctx { x: 6, kicks: 1, ..Ctx::default() },
             theirs: &["Baneslayer Angel", "Grave Titan"],
+            others: &["Serra Angel"],
             wants: &["kick once", "X = 6", "Grave Titan", "Baneslayer Angel"],
             targets: &["Grave Titan", "Baneslayer Angel"],
             hits: &["Grave Titan", "Baneslayer Angel"],
             without: Some(("Grave Titan", &["Baneslayer Angel"])),
+            swat: Some(("Grave Titan", "Serra Angel", &["Serra Angel", "Baneslayer Angel"])),
             ..BASE
         },
         Case {
             card: "Crackle with Power",
             ai: || Ctx { x: 2, ..Ctx::default() },
             theirs: &["Baneslayer Angel", "Grave Titan"],
+            others: &["Serra Angel"],
             wants: &["X = 2", "Grave Titan", "Baneslayer Angel"],
             targets: &["Grave Titan", "Baneslayer Angel"],
             hits: &["Grave Titan", "Baneslayer Angel"],
             without: Some(("Grave Titan", &["Baneslayer Angel"])),
+            swat: Some(("Grave Titan", "Serra Angel", &["Serra Angel", "Baneslayer Angel"])),
             ..BASE
         },
         Case {
@@ -214,12 +218,13 @@ fn cases() -> Vec<Case> {
         },
         Case {
             card: "Dismantling Wave",
-            theirs: &["Sol Ring"],
+            theirs: &["Sol Ring", "Arcane Signet"],
             others: &["Rhystic Study"],
             wants: &["Sol Ring", "Rhystic Study"],
             targets: &["Sol Ring", "Rhystic Study"],
             hits: &["Sol Ring", "Rhystic Study"],
             without: Some(("Sol Ring", &["Rhystic Study"])),
+            swat: Some(("Sol Ring", "Arcane Signet", &["Arcane Signet", "Rhystic Study"])),
             ..BASE
         },
         Case {
@@ -234,11 +239,12 @@ fn cases() -> Vec<Case> {
         },
         Case {
             card: "Eerie Interlude",
-            mine: &["Kitchen Finks", "Eternal Witness"],
+            mine: &["Kitchen Finks", "Eternal Witness", "Llanowar Elves"],
             wants: &["Kitchen Finks", "Eternal Witness"],
             targets: &["Kitchen Finks", "Eternal Witness"],
             hits: &["Kitchen Finks", "Eternal Witness"],
             without: Some(("Kitchen Finks", &["Eternal Witness"])),
+            swat: Some(("Kitchen Finks", "Llanowar Elves", &["Llanowar Elves", "Eternal Witness"])),
             ..BASE
         },
         Case {
@@ -267,11 +273,12 @@ fn cases() -> Vec<Case> {
         },
         Case {
             card: "Ghostly Flicker",
-            mine: &["Serra Angel", "Baneslayer Angel"],
-            wants: &["Serra Angel", "Baneslayer Angel"],
-            targets: &["Serra Angel", "Baneslayer Angel"],
-            hits: &["Serra Angel", "Baneslayer Angel"],
-            without: Some(("Serra Angel", &["Baneslayer Angel"])),
+            mine: &["Kitchen Finks", "Eternal Witness", "Llanowar Elves"],
+            wants: &["Kitchen Finks", "Eternal Witness"],
+            targets: &["Kitchen Finks", "Eternal Witness"],
+            hits: &["Kitchen Finks", "Eternal Witness"],
+            without: Some(("Kitchen Finks", &["Eternal Witness"])),
+            swat: Some(("Kitchen Finks", "Llanowar Elves", &["Llanowar Elves", "Eternal Witness"])),
             ..BASE
         },
         Case {
@@ -604,6 +611,18 @@ fn a_spell_with_no_legal_target_left_does_nothing() {
 /// Deflecting Swat changes one target, and that one is what the spell acts on
 #[test]
 fn a_target_can_be_redirected() {
+    // (the AI's Rabid Attack targets every creature it has, so only a person leaves one to move a target to)
+    let rabid = Case {
+        card: "Rabid Attack",
+        mine: &["Serra Angel", "Baneslayer Angel", "Grave Titan"],
+        wants: &["Serra Angel", "Baneslayer Angel"],
+        targets: &["Serra Angel", "Baneslayer Angel"],
+        fx: Fx::Pumped,
+        ..BASE
+    };
+    let ran = run(&rabid, Who::Person, Answering { swat: Some(("Serra Angel", "Grave Titan")), ..Default::default() });
+    let pumped = ["Serra Angel", "Baneslayer Angel", "Grave Titan"].map(|n| ran.shows(n, Fx::Pumped));
+    assert_eq!(pumped, [false, true, true], "Rabid Attack\n{}", ran.log());
     each(|c, who| {
         let (from, to, hit) = c.swat?;
         let ran = run(c, who, Answering { swat: Some((from, to)), ..Default::default() });
@@ -613,6 +632,33 @@ fn a_target_can_be_redirected() {
         }
         ran.shows(from, c.fx).then(|| format!("{from} still affected\n{}", ran.log()))
     });
+}
+
+/// Chandra's Ignition and Nibelheim Aflame target the creature that does the damage: the Grave Titan would kill the
+/// Shivan Dragon; with the target moved to the Dragon, it deals the damage and survives
+#[test]
+fn the_creature_that_deals_the_damage_can_be_changed() {
+    let mut bad = vec![];
+    for card in ["Chandra's Ignition", "Nibelheim Aflame"] {
+        for who in [Who::Ai, Who::Person] {
+            for moved in [false, true] {
+                let c = Case {
+                    card,
+                    mine: &["Grave Titan", "Shivan Dragon"],
+                    theirs: &["Baneslayer Angel"],
+                    wants: &["Grave Titan"],
+                    ..BASE
+                };
+                let swat = moved.then_some(("Grave Titan", "Shivan Dragon"));
+                let ran = run(&c, who, Answering { swat, ..Default::default() });
+                let gone = ["Grave Titan", "Shivan Dragon", "Baneslayer Angel"].map(|n| ran.shows(n, Fx::Gone));
+                if gone != [false, !moved, true] {
+                    bad.push(format!("{card} [{who:?}, moved {moved}]: gone {gone:?}\n{}", ran.log()));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
 /// River's Rebuke and Settle the Wreckage target a player: what that player has goes, and a changed target's instead
