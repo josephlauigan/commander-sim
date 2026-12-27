@@ -744,3 +744,49 @@ fn arzakons_lines_beside_own_reducers_are_paid_to_their_end() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// an animated land has no colour: as a creature it convokes for {1} only (every animation the engine models is
+/// colourless)
+#[test]
+fn an_animated_land_convokes_as_colourless() {
+    let mut g = board("captain_sisay");
+    let l = lands(&mut g, P, "Forest", 1, false)[0];
+    let m = sim_core::impls::lands::animate(&mut g, P, l, 3, 3, &[], false);
+    g.perm_mut(m).sick = false;
+    assert!(sim_core::engine::values::colors_of(&g, m).is_empty());
+    assert!(mana::can_pay(&g, P, 1, "", true));
+    assert!(!mana::can_pay(&g, P, 0, "G", true));
+}
+
+/// the AI with no {2} to spare gives Louisoix's Sacrifice its commander, the only legendary creature it has
+#[test]
+fn the_ai_sacrifices_its_commander_to_louisoixs_sacrifice_when_nothing_else_pays() {
+    for commander in [true, false] {
+        let mut g = board("rograkh-thrasios-creature-combo");
+        lands(&mut g, P, "Island", 1, false);
+        let m = commander.then(|| {
+            let m = ready_perm(&mut g, P, "Rograkh, Son of Rohgahh");
+            g.perm_mut(m).is_cmd = true;
+            m
+        });
+        hand(&mut g, P, &["Louisoix's Sacrifice"]);
+        g.stack.push(StackItem {
+            id: 7,
+            controller: Q,
+            card: None,
+            ctx: Ctx::default(),
+            zone: "hand",
+            imp: 9.0,
+            aff: vec![],
+            generic: false,
+            kind: StackKind::Ability,
+            name: "an ability".into(),
+            passed: vec![],
+            countered: false,
+            countered_by: None,
+        });
+        let answered = sim_core::impls::t6_counters::louisoix_answer(&mut g, P, 7).unwrap();
+        assert_eq!(answered, commander);
+        assert_eq!(m.is_some_and(|m| !g.perm(m).on_bf), commander);
+    }
+}

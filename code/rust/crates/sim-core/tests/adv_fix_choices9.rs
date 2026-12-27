@@ -190,7 +190,6 @@ fn is_ready(g: &Game, line: &str) -> bool {
 /// Gravecrawler {B} and a tax of {1}: Phyrexian Altar makes the {B}; the creature that died leaves a Scion (Pawn of
 /// Ulamog, Sifter of Skulls), and the Scion is the {1}
 #[test]
-#[ignore = "open: `loop_tax`'s spare counts Pitiless Plunderer's Treasure and not Pawn of Ulamog's or Sifter's Scion"]
 fn gravecrawler_pays_a_tax_with_the_scion_it_leaves() {
     let mut bad = vec![];
     for (extra, tax) in
@@ -215,7 +214,6 @@ fn gravecrawler_pays_a_tax_with_the_scion_it_leaves() {
 /// Ghostly Flicker {2}{U} and a tax of {1}: Peregrine Drake untaps three Islands and an Azorius Chancery, five mana, one
 /// more than the round costs
 #[test]
-#[ignore = "open: the flicker loop's spare counts lands, not their mana"]
 fn a_flicker_loop_with_a_bounce_land_pays_a_tax() {
     let board_of = |lands_: &[&str], tax: bool| {
         let mut g = board("brago-azorius-blink-control");
@@ -238,7 +236,6 @@ fn a_flicker_loop_with_a_bounce_land_pays_a_tax() {
 
 /// a person with the mana of the loop in the pool may start it beside any tax or lock that leaves it payable
 #[test]
-#[ignore = "open: `runs_through` plays the trial without the person, so the mana in the person's pool is not seen"]
 fn a_person_may_start_a_loop_beside_a_tax() {
     let mut bad = vec![];
     for (line, pieces) in [
@@ -279,7 +276,6 @@ fn a_person_may_start_a_loop_beside_a_tax() {
 /// Bolas's Citadel shows its controller the top card at any time: Sensei's Divining Top there is no hidden card. A lock
 /// that stops nobody on this turn (Grand Abolisher on an opponent's side) takes nothing from the line
 #[test]
-#[ignore = "open: `runs_through` shuffles the known top card away, so the line is refused beside any cost or cast hook"]
 fn a_line_with_a_known_top_card_is_offered_beside_a_lock() {
     let mut bad = vec![];
     for deck in ["prosper-rakdos-exile-treasure", "mikaeus"] {
@@ -305,7 +301,6 @@ fn a_line_with_a_known_top_card_is_offered_beside_a_lock() {
 /// Adeline, Resplendent Cathar makes "1/1 white Human creature tokens": two of them and a Plains pay the {W}{W}{W} of
 /// Hour of Reckoning (convoke, CR 702.51a), four Swamps the rest
 #[test]
-#[ignore = "open: convoke reads a token's colour now and Adeline's tokens (Tag::Tokatk, Tokx, Mktok) have none recorded"]
 fn white_tokens_convoke_white_mana() {
     let mut g = board("zurgo-mardu-surge");
     let a = ready_perm(&mut g, P, "Adeline, Resplendent Cathar");
@@ -376,7 +371,6 @@ fn not_paid(cases: &[Plan]) -> Vec<String> {
 /// Goldspan Dragon: a Treasure makes two mana of one colour. {B}{B}, then {W} for a convoke spell, then {1}: one Treasure for
 /// {B}{B}, one for {W}{W}. Each was paid on f7a4caf21
 #[test]
-#[ignore = "open: a plan with a convoke spell and a source of two or three of one colour is refused"]
 fn a_doubled_treasure_pays_a_plan_with_a_convoke_spell() {
     let bad = not_paid(&[
         (&["Goldspan Dragon", "Treasure", "Treasure"], &[("", 0, "BB"), ("Chord of Calling", 0, "W"), ("", 1, "")]),
@@ -391,7 +385,6 @@ fn a_doubled_treasure_pays_a_plan_with_a_convoke_spell() {
 
 /// {C} and {R}, then {R} and {B}: Fetid Heath taps for {C} by itself, the Cities make the {R}s and the Swamp the {B}
 #[test]
-#[ignore = "open, older than this round: a filter land's own {C} is not seen while a land can feed it"]
 fn a_filter_land_pays_a_colourless_symbol() {
     let bad = not_paid(&[
         (
@@ -406,7 +399,6 @@ fn a_filter_land_pays_a_colourless_symbol() {
 /// Cavern of Souls, Delighted Halfling and Plaza of Heroes make coloured mana for some spells only: a plan taken up is
 /// paid to its end, or refused before its first payment
 #[test]
-#[ignore = "open: a plan is found payable, its first part is paid, and the next one is not"]
 fn a_plan_with_mana_for_legends_is_paid_to_its_end() {
     let bad: Vec<String> = not_paid(&[
         (&["Cavern of Souls", "Llanowar Elves", "Island", "Mountain"], &[("Captain Sisay", 1, "G"), ("", 0, "UC")]),
@@ -425,7 +417,6 @@ fn a_plan_with_mana_for_legends_is_paid_to_its_end() {
 /// a creature tapped for convoke is tapped as the cost is paid, after every mana ability (CR 601.2g-h, 702.51a): the Scion
 /// that was sacrificed for {C} is not there to convoke the same spell
 #[test]
-#[ignore = "open, older than this round: a Scion both convokes a spell and is sacrificed for its mana"]
 fn a_scion_does_not_convoke_and_make_mana_for_one_spell() {
     let mut g = board(SISAY);
     scion(&mut g);

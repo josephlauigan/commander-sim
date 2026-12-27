@@ -160,7 +160,7 @@ pub fn extra_payable(g: &Game, p: PlayerId, c: CardId) -> bool {
         return g.player(p).life >= 3 || other();
     }
     if let Some((what, n)) = sac_or_pay(g, c) {
-        return !sac_candidates(g, p, &what, None).is_empty() || can_pay(g, p, n, "", false);
+        return can_pay(g, p, n, "", false) || !sac_or_pay_candidates(g, p, &what).is_empty();
     }
     cost_texts(g, c).filter(|t| takes(t)).all(|t| text_payable(g, p, c, t))
 }
@@ -168,6 +168,19 @@ pub fn extra_payable(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// the creatures a "sacrifice a creature" tag (Diabolic Intent) may take: any p controls
 fn needsac_candidates(g: &Game, p: PlayerId) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).army).collect()
+}
+
+/// what "sacrifice a `what` or pay" may take: for a person any such permanent; for the AI never its commander, but to
+/// "a legendary creature" (Louisoix's Sacrifice) when it has no other
+fn sac_or_pay_candidates(g: &Game, p: PlayerId, what: &str) -> Vec<PermId> {
+    if crate::human::is_human(g, p) {
+        return person_sacrifices(g, p, what).0;
+    }
+    let spared = sac_candidates(g, p, what, None);
+    match spared.is_empty() && what == "legendary creature" {
+        true => person_sacrifices(g, p, what).0,
+        false => spared,
+    }
 }
 
 /// the permanents a person may give to "sacrifice a `what`", and whether a Treasure would do
@@ -506,9 +519,9 @@ pub(crate) fn pay_extra_cost(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx
 /// gives the cheapest; a person chooses
 fn pay_sac_or_mana(g: &mut Game, p: PlayerId, c: CardId, what: &str, n: u32) -> Res<bool> {
     let person = crate::human::is_human(g, p);
-    let cands = if person { person_sacrifices(g, p, what).0 } else { sac_candidates(g, p, what, None) };
-    let cheap = cands.iter().copied().filter(|&m| g.perm(m).token || pval(g, m) < 1.5).collect::<Vec<_>>();
     let can = can_pay(g, p, n, "", false);
+    let cands = if person || !can { sac_or_pay_candidates(g, p, what) } else { sac_candidates(g, p, what, None) };
+    let cheap = cands.iter().copied().filter(|&m| g.perm(m).token || pval(g, m) < 1.5).collect::<Vec<_>>();
     let give = if person {
         let mut labels: Vec<String> =
             cands.iter().map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m))).collect();
