@@ -34,6 +34,8 @@ pub struct Info {
     /// the game waits on a decision now (a one-player game can be saved)
     pub waiting: bool,
     pub finished: bool,
+    /// the game thread stopped with an error; diagnostic saves remain available
+    pub failed: bool,
 }
 
 impl Info {

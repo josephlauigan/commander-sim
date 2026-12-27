@@ -151,6 +151,7 @@ pub(crate) struct State {
     /// how often the game has been rewound or ended
     pub generation: u64,
     pub finished: bool,
+    pub failed: bool,
     pub restarting: bool,
     pub round: u32,
     pub autopass_start: Vec<(String, String)>,
@@ -167,7 +168,8 @@ impl State {
     /// a rewind is under way, or the game thread still has answers to replay: what is on record is not the whole game.
     /// (A thread that ended with some left, by a panic, replays no more: what it has can be rewound.)
     fn busy(&self) -> bool {
-        self.restarting || (!self.replay.is_empty() && self.thread.as_ref().is_none_or(|h| !h.is_finished()))
+        self.restarting
+            || (!self.failed && !self.replay.is_empty() && self.thread.as_ref().is_none_or(|h| !h.is_finished()))
     }
 }
 
@@ -199,6 +201,8 @@ pub struct Session {
     pub shadows: HashMap<String, Arc<Shadow>>,
     #[cfg(test)]
     before_record: crate::TestHook,
+    #[cfg(test)]
+    saved_tape: crate::TestHook,
 }
 
 struct Sink(Arc<Session>);
@@ -328,6 +332,7 @@ impl Session {
                 asks: 0,
                 generation: 0,
                 finished: false,
+                failed: false,
                 restarting: false,
                 round: 0,
                 autopass_start: humans.iter().map(|k| (k.clone(), o.autopass.clone())).collect(),
@@ -343,6 +348,8 @@ impl Session {
             shadows,
             #[cfg(test)]
             before_record: Default::default(),
+            #[cfg(test)]
+            saved_tape: Default::default(),
         }))
     }
 
@@ -467,8 +474,9 @@ impl Session {
                         let mut st = me.st.lock().unwrap_or_else(|e| e.into_inner());
                         st.run.close();
                         st.current = None;
-                        st.finished = true;
-                        st.replay.clear();
+                        st.failed = true;
+                        st.finished = false;
+                        st.outcome = None;
                         st.replaying = false;
                     }
                     me.emit(json!({"kind": "error", "text": panic_text(&*p)}));
@@ -754,6 +762,7 @@ impl Session {
             st.answer_seats.clear();
             st.replay = keep.into_iter().chain(then.map(|(a, seat)| (a, Some(seat)))).collect();
             st.finished = false;
+            st.failed = false;
             st.outcome = None;
             st.current = None;
             st.replaying = false;
@@ -838,16 +847,18 @@ impl Session {
     /// the game as a file: the seed and table, your answers, the AI's look-ahead decisions and the comparison.
     /// Loading it replays the same game (on the same code: a change to card rules or the AI can change a game).
     pub fn saved(&self) -> Value {
+        let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
         let (tape, invalid_tape) = {
             let locked = self.tape.lock();
             let invalid = locked.is_err();
             let tape: Vec<Value> = locked.unwrap_or_else(|e| e.into_inner()).entries.iter().map(tape_json).collect();
             (tape, invalid)
         };
+        #[cfg(test)]
+        self.saved_tape.run();
         if invalid_tape {
-            self.tape_error();
+            self.fail_tape(&mut st);
         }
-        let st = self.st.lock().unwrap_or_else(|e| e.into_inner());
         // what is still to be replayed is part of the game too: a save made meanwhile keeps it
         let answers = st.answers.iter().chain(st.replay.iter().map(|(a, _)| a));
         let mut d = json!({
@@ -1026,17 +1037,22 @@ impl Session {
             return false;
         }
         let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
+        self.fail_tape(&mut st);
+        true
+    }
+
+    fn fail_tape(&self, st: &mut State) {
         st.run.close();
         st.current = None;
-        st.finished = true;
-        st.replay.clear();
+        st.failed = true;
+        st.finished = false;
+        st.outcome = None;
         st.replaying = false;
         let text = "The search tape failed; this game cannot be resumed. Start a new game.";
         if !st.events.iter().any(|e| e["text"] == text) {
             st.events.push(json!({"kind":"error", "text":text}));
             self.cv.notify_all();
         }
-        true
     }
 
     /// is the game thread (or a comparison worker) still alive?

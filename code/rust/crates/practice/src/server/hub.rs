@@ -908,7 +908,7 @@ impl Hub {
         };
         let Some(sess) = sess else { return Err("There is no game to save.".into()) };
         let info = sess.info();
-        if !info.waiting && !info.finished {
+        if !info.waiting && !info.finished && !info.failed {
             return Err("Save when the game is waiting on a decision (not while the AI players play).".into());
         }
         let mut data = sess.saved(None)?;

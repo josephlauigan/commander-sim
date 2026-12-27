@@ -43,6 +43,7 @@ impl SessionApi for Fake {
             partner: self.partner.clone(),
             waiting: true,
             finished: false,
+            failed: false,
         }
     }
     fn autopass_of(&self, _: &str) -> String {

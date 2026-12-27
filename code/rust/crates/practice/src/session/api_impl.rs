@@ -26,6 +26,7 @@ impl SessionApi for SessionHandle {
             partner: s.partner.clone(),
             waiting: st.current.is_some(),
             finished: st.finished,
+            failed: st.failed,
         }
     }
     fn autopass_of(&self, seat: &str) -> String {
