@@ -68,6 +68,21 @@ pub trait SessionApi: Send + Sync {
     }
     /// `None`, or why not
     fn undo(&self, n: i64, seat: &str) -> Option<String>;
+    /// A proposal pins the answer index and the history generation, never a relative Undo count.
+    fn rewind_to(&self, target: usize, generation: u64, what: &str, n: &Value, seat: &str) -> Option<String> {
+        if self.generation() != generation {
+            return Some("That decision no longer exists.".into());
+        }
+        if what == "undo" {
+            let seats = self.answer_seats();
+            if seats.get(target).is_none_or(|s| s != seat) {
+                return Some("That decision no longer exists.".into());
+            }
+            self.undo(seats[target..].iter().filter(|s| s.as_str() == seat).count() as i64, seat)
+        } else {
+            self.try_it(n, seat)
+        }
+    }
     fn try_it(&self, n: &Value, seat: &str) -> Option<String>;
     /// where Undo of seat's last n answers rewinds to, or None
     fn undo_point(&self, n: i64, seat: &str) -> Option<usize>;

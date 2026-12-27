@@ -108,6 +108,8 @@ impl Human for SessionHuman {
         }
         s.cv.notify_all();
         let ans = self.rx.lock().unwrap().recv().unwrap_or(Answer::Cancel);
+        #[cfg(test)]
+        s.before_record.run();
         let mut st = s.st.lock().unwrap();
         st.current = None;
         if ans == Answer::Cancel {

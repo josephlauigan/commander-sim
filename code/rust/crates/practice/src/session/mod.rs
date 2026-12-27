@@ -197,6 +197,8 @@ pub struct Session {
     pub(crate) cv: Condvar,
     pub tape: Arc<Mutex<Tape>>,
     pub shadows: HashMap<String, Arc<Shadow>>,
+    #[cfg(test)]
+    before_record: crate::TestHook,
 }
 
 struct Sink(Arc<Session>);
@@ -229,9 +231,7 @@ struct Restarting<'a>(&'a Session);
 
 impl Drop for Restarting<'_> {
     fn drop(&mut self) {
-        if let Ok(mut st) = self.0.st.lock() {
-            st.restarting = false;
-        }
+        self.0.st.lock().unwrap_or_else(|e| e.into_inner()).restarting = false;
     }
 }
 
@@ -341,11 +341,13 @@ impl Session {
             cv: Condvar::new(),
             tape: Arc::new(Mutex::new(Tape::default())),
             shadows,
+            #[cfg(test)]
+            before_record: Default::default(),
         }))
     }
 
     pub fn answers_len(&self) -> usize {
-        self.st.lock().unwrap().answers.len()
+        self.st.lock().unwrap_or_else(|e| e.into_inner()).answers.len()
     }
 
     pub fn name_of(&self, key: &str) -> String {
@@ -355,7 +357,7 @@ impl Session {
     // ------------------------------------------------------------------ events
     /// one event for whoever reads the stream (shown at once, not played back, while the session replays)
     pub fn emit(&self, mut ev: Value) {
-        let mut st = self.st.lock().unwrap();
+        let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
         if st.replaying {
             ev["replay"] = true.into();
         }
@@ -367,7 +369,7 @@ impl Session {
     /// raw events after `cursor`, waiting up to `timeout` for one; returns the new cursor and the events
     pub fn events_after(&self, cursor: u64, timeout: Duration) -> (u64, Vec<Value>) {
         let end = Instant::now() + timeout;
-        let mut st = self.st.lock().unwrap();
+        let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
         loop {
             let c = cursor as usize;
             if st.events.len() > c {
@@ -377,7 +379,7 @@ impl Session {
             if now >= end {
                 return (cursor, vec![]);
             }
-            st = self.cv.wait_timeout(st, end - now).unwrap().0;
+            st = self.cv.wait_timeout(st, end - now).unwrap_or_else(|e| e.into_inner()).0;
         }
     }
 
@@ -398,7 +400,7 @@ impl Session {
         if let Some(h) = hide {
             ev["hide"] = h.into();
         }
-        if is_action(line) && self.views && !self.st.lock().unwrap().replaying {
+        if is_action(line) && self.views && !self.st.lock().unwrap_or_else(|e| e.into_inner()).replaying {
             self.with_views(&mut ev, g); // the table after each action, for the browser's playback
         }
         self.emit(ev);
@@ -428,6 +430,9 @@ impl Session {
     /// start the game on its own thread, once: `rewind` restarts it itself, and a second game thread would leave the
     /// first with a closed queue and no abort flag
     pub fn start(self: &Arc<Self>) {
+        if self.tape_error() {
+            return;
+        }
         if !self.started.swap(true, Ordering::SeqCst) {
             self.launch();
         }
@@ -445,7 +450,7 @@ impl Session {
         // install this generation before the thread can run: the replay reaches its first live decision fast, and a
         // thread that still saw the closed generation of the game before the rewind would answer Cancel and end the game.
         // The lock is held until the thread is stored: a `close` comes before (and nothing starts) or after (and ends it)
-        let mut st = self.st.lock().unwrap();
+        let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
         if st.closed {
             return;
         }
@@ -458,6 +463,14 @@ impl Session {
             .spawn(move || {
                 let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| me.clone().play(flag, rxs)));
                 if let Err(p) = r {
+                    {
+                        let mut st = me.st.lock().unwrap_or_else(|e| e.into_inner());
+                        st.run.close();
+                        st.current = None;
+                        st.finished = true;
+                        st.replay.clear();
+                        st.replaying = false;
+                    }
                     me.emit(json!({"kind": "error", "text": panic_text(&*p)}));
                 }
             })
@@ -466,7 +479,7 @@ impl Session {
     }
 
     fn closed(&self) {
-        if !self.st.lock().unwrap().restarting {
+        if !self.st.lock().unwrap_or_else(|e| e.into_inner()).restarting {
             self.emit(json!({"kind": "over", "view": null, "winner": null, "how": "closed"}));
         }
     }
@@ -511,7 +524,7 @@ impl Session {
         }
         {
             // answers still left: the game ended before the replay did
-            let mut s = self.st.lock().unwrap();
+            let mut s = self.st.lock().unwrap_or_else(|e| e.into_inner());
             if !s.replay.is_empty() {
                 let left = s.replay.len();
                 s.replay.clear();
@@ -542,7 +555,7 @@ impl Session {
         }
         let winner = g.winner.map(|w| g.player(w));
         {
-            let mut s = self.st.lock().unwrap();
+            let mut s = self.st.lock().unwrap_or_else(|e| e.into_inner());
             s.finished = true;
             s.round = g.round;
             s.outcome = Some(Outcome {
@@ -562,7 +575,7 @@ impl Session {
     /// seat's auto-pass setting once `at` answers have been given (now, by default). A change made while the game
     /// waits on decision n applies from answer n + 1, so a replay (Undo, a saved game) stops where it did
     pub fn autopass_at(&self, seat: &str, at: Option<usize>) -> String {
-        let st = self.st.lock().unwrap();
+        let st = self.st.lock().unwrap_or_else(|e| e.into_inner());
         autopass_of(&st, seat, at)
     }
 
@@ -573,7 +586,7 @@ impl Session {
         if !self.humans.iter().any(|h| h == seat) {
             return Some("You have no seat in this game.".into());
         }
-        let mut st = self.st.lock().unwrap();
+        let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
         // the answers still to be replayed are given already: the change comes after them too
         let n = st.answers.len() + st.replay.len() + 1;
         st.autopass_log.push((n, seat.into(), mode.into()));
@@ -583,17 +596,20 @@ impl Session {
     // ------------------------------------------------------------------ Undo, Try it
     /// where Undo of seat's last n answers rewinds to (an index into answers), or None
     pub fn undo_point(&self, n: i64, seat: &str) -> Option<usize> {
-        undo_point_in(&self.st.lock().unwrap(), n, seat)
+        undo_point_in(&self.st.lock().unwrap_or_else(|e| e.into_inner()), n, seat)
     }
 
     /// no Undo or Try it can be taken now (see `State::busy`)
     pub fn busy(&self) -> bool {
-        self.st.lock().unwrap().busy()
+        self.st.lock().unwrap_or_else(|e| e.into_inner()).busy()
     }
 
     /// take back your last n answers (with two players, any of the other person's made since go too): the game
     /// restarts from its seed and replays the rest, then asks the decision before them again. None, or why not
     pub fn undo(self: &Arc<Self>, n: i64, seat: &str) -> Option<String> {
+        if self.tape_error() {
+            return Some("The search tape failed; start a new game.".into());
+        }
         if self.busy() {
             return Some(BUSY.into());
         }
@@ -618,6 +634,39 @@ impl Session {
         self.rewind(|st| (e.n <= st.answers.len()).then_some(e.n), then.map(|a| (a, seat.to_string())), info)
     }
 
+    pub fn rewind_to(
+        self: &Arc<Self>,
+        target: usize,
+        generation: u64,
+        what: &str,
+        n: &Value,
+        seat: &str,
+    ) -> Option<String> {
+        let e = if what == "tryit" {
+            let Some(e) = self.try_entry(n, seat).filter(|e| e.n == target) else {
+                return Some("That decision no longer exists.".into());
+            };
+            Some(e)
+        } else {
+            None
+        };
+        let then = e.as_ref().and_then(Entry::ai_answer).map(|a| (a, seat.to_string()));
+        let info = e.map_or_else(
+            || json!({"undone": n, "by": seat}),
+            |e| json!({"tryit":{"n":target,"ai":e.ai_text(),"applied":then.is_some(),"by":seat}}),
+        );
+        // The rewind itself increments generation once. Validate both before cancellation and after joining.
+        self.rewind(
+            |st| {
+                ((st.generation == generation || (st.restarting && st.generation == generation + 1))
+                    && st.answer_seats.get(target).is_some_and(|s| s == seat))
+                .then_some(target)
+            },
+            then,
+            info,
+        )
+    }
+
     /// a rewind to answer `to`: the replay keeps the settings it had; the setting now applies from there on
     fn autopass_rewind(&self, st: &mut State, to: usize) {
         let latest: Vec<(String, String)> =
@@ -638,8 +687,11 @@ impl Session {
         then: Option<(Answer, String)>,
         info: Value,
     ) -> Option<String> {
+        if self.tape_error() {
+            return Some("The search tape failed; start a new game.".into());
+        }
         let handle = {
-            let mut st = self.st.lock().unwrap();
+            let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
             if st.closed {
                 return Some("There is no game running.".into());
             }
@@ -669,14 +721,20 @@ impl Session {
                 std::thread::sleep(Duration::from_millis(5));
             }
             if !h.is_finished() {
-                let mut st = self.st.lock().unwrap();
+                let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
                 st.thread = Some(h);
                 return Some(BUSY.into());
             }
             let _ = h.join();
         }
         {
-            let mut st = self.st.lock().unwrap();
+            let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
+            if st.closed {
+                return Some("There is no game running.".into());
+            }
+            if self.tape.is_poisoned() {
+                return Some("The search tape failed; start a new game.".into());
+            }
             // read again: an answer taken a moment before the rewind is on record now, and is the last one given
             // (the guard above keeps this in range; if it ever fails, refuse rather than slice out of range)
             let Some(to) = to(&st).filter(|&t| t <= st.answers.len() && t <= st.answer_seats.len()) else {
@@ -723,7 +781,7 @@ impl Session {
     /// give the decision waiting for `seat` its answer (with `ask`: only if it is that decision). False when it is not
     /// waiting: answered, rewound or ended. Nothing is then held back for a later decision.
     pub fn answer_ask(&self, seat: &str, ask: Option<u64>, value: &Value) -> bool {
-        let mut st = self.st.lock().unwrap();
+        let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
         if st.run.aborted() {
             return false;
         }
@@ -735,10 +793,13 @@ impl Session {
     }
 
     pub fn hint(&self, seat: &str) -> Result<Value, String> {
-        let (req, snap) = {
-            let st = self.st.lock().unwrap();
+        let (req, snap, generation) = {
+            let st = self.st.lock().unwrap_or_else(|e| e.into_inner());
+            if st.closed || st.busy() {
+                return Err("There is no decision waiting for you.".into());
+            }
             match &st.current {
-                Some(c) if c.seat == seat => (c.req.clone(), c.snap.clone()),
+                Some(c) if c.seat == seat => (c.req.clone(), c.snap.clone(), st.generation),
                 _ => return Err("There is no decision waiting for you.".into()),
             }
         };
@@ -746,12 +807,16 @@ impl Session {
         let Some(p) = g.players.iter().find(|q| q.key == seat).map(|q| q.id) else {
             return Err("There is no decision waiting for you.".into());
         };
-        Ok(advisor::hint(&mut g, p, &req))
+        let hint = advisor::hint(&mut g, p, &req);
+        if self.st.lock().unwrap_or_else(|e| e.into_inner()).generation != generation {
+            return Err("There is no decision waiting for you.".into());
+        }
+        Ok(hint)
     }
 
     /// the AI comparison for a seat (yours), once the game is over (it stays hidden while you play)
     pub fn review(&self, seat: &str) -> Result<Value, String> {
-        let st = self.st.lock().unwrap();
+        let st = self.st.lock().unwrap_or_else(|e| e.into_inner());
         let (Some(o), true) = (&st.outcome, st.finished) else {
             return Err("The review opens when the game ends.".into());
         };
@@ -773,12 +838,20 @@ impl Session {
     /// the game as a file: the seed and table, your answers, the AI's look-ahead decisions and the comparison.
     /// Loading it replays the same game (on the same code: a change to card rules or the AI can change a game).
     pub fn saved(&self) -> Value {
-        let st = self.st.lock().unwrap();
-        let tape: Vec<Value> = self.tape.lock().unwrap().entries.iter().map(tape_json).collect();
+        let (tape, invalid_tape) = {
+            let locked = self.tape.lock();
+            let invalid = locked.is_err();
+            let tape: Vec<Value> = locked.unwrap_or_else(|e| e.into_inner()).entries.iter().map(tape_json).collect();
+            (tape, invalid)
+        };
+        if invalid_tape {
+            self.tape_error();
+        }
+        let st = self.st.lock().unwrap_or_else(|e| e.into_inner());
         // what is still to be replayed is part of the game too: a save made meanwhile keeps it
         let answers = st.answers.iter().chain(st.replay.iter().map(|(a, _)| a));
         let mut d = json!({
-            "version": SAVE_VERSION, "deck": self.deck, "tier": self.tier, "seed": self.seed, "seats": self.seats,
+            "invalid_tape": invalid_tape, "version": SAVE_VERSION, "deck": self.deck, "tier": self.tier, "seed": self.seed, "seats": self.seats,
             "profile": self.profile, "ai": self.ai, "max_rounds": self.max_rounds,
             "answers": answers.map(answer_to_json).collect::<Vec<_>>(), "tape": tape,
             "shadow": self.shadows[&self.deck].saved(), "finished": st.finished, "round": st.round,
@@ -805,6 +878,9 @@ impl Session {
 
     /// a session that replays a saved game to where it was saved (a finished game to its end)
     pub fn load(engine: Arc<Engine>, data: &Value, views: bool, compare: bool) -> Result<Arc<Session>, String> {
+        if data["invalid_tape"] == true {
+            return Err("The search tape failed; this saved game cannot be resumed.".into());
+        }
         if data.get("version").and_then(Value::as_u64) != Some(SAVE_VERSION) {
             return Err("a saved game from a different version".into());
         }
@@ -865,7 +941,7 @@ impl Session {
         if let Some(p) = &sess.partner {
             sess.shadows[p].load(entries("partner_shadow")?);
         }
-        let mut st = sess.st.lock().unwrap();
+        let mut st = sess.st.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(m) = data.get("autopass").and_then(Value::as_object) {
             for (k, v) in m {
                 if let (Some(v), Some(e)) = (v.as_str(), st.autopass_start.iter_mut().find(|e| &e.0 == k)) {
@@ -917,39 +993,58 @@ impl Session {
     pub fn close(&self, join: Duration) {
         let end = Instant::now() + join;
         {
-            let mut st = self.st.lock().unwrap();
+            let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
             st.closed = true;
             st.run.close();
             st.generation += 1;
         }
-        // a rewind under way holds the old game's thread: it has joined it once it is done
-        let h = loop {
-            let mut st = self.st.lock().unwrap();
-            if !st.restarting || Instant::now() >= end {
-                break st.thread.take();
+        // Keep a live handle visible to every closer and to threads_running. Only the finished handle is taken.
+        loop {
+            let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
+            if !st.restarting && st.thread.as_ref().is_none_or(|h| h.is_finished()) {
+                let h = st.thread.take();
+                drop(st);
+                if let Some(h) = h {
+                    let _ = h.join();
+                }
+                break;
+            }
+            if Instant::now() >= end {
+                break;
             }
             drop(st);
             std::thread::sleep(Duration::from_millis(5));
-        };
+        }
         for sh in self.shadows.values() {
-            sh.shutdown();
+            sh.shutdown_until(end);
         }
-        if let Some(h) = h {
-            while !h.is_finished() && Instant::now() < end {
-                std::thread::sleep(Duration::from_millis(5));
-            }
-            if h.is_finished() {
-                let _ = h.join();
-            } else {
-                self.st.lock().unwrap().thread = Some(h);
-            }
+    }
+
+    /// A poisoned tape is invalid, even if its entries can still be inspected for a diagnostic save.
+    fn tape_error(&self) -> bool {
+        if !self.tape.is_poisoned() {
+            return false;
         }
+        let mut st = self.st.lock().unwrap_or_else(|e| e.into_inner());
+        st.run.close();
+        st.current = None;
+        st.finished = true;
+        st.replay.clear();
+        st.replaying = false;
+        let text = "The search tape failed; this game cannot be resumed. Start a new game.";
+        if !st.events.iter().any(|e| e["text"] == text) {
+            st.events.push(json!({"kind":"error", "text":text}));
+            self.cv.notify_all();
+        }
+        true
     }
 
     /// is the game thread (or a comparison worker) still alive?
     pub fn threads_running(&self) -> bool {
-        let st = self.st.lock().unwrap();
-        st.thread.as_ref().is_some_and(|h| !h.is_finished()) || self.shadows.values().any(|s| s.workers_running() > 0)
+        let st = self.st.lock().unwrap_or_else(|e| e.into_inner());
+        st.restarting
+            || st.thread.as_ref().is_some_and(|h| !h.is_finished())
+            || self.shadows.values().any(|s| s.workers_running() > 0)
     }
 }
 
@@ -1019,3 +1114,7 @@ fn tape_from_json(v: &Value) -> Option<TapeEntry> {
     };
     Some(TapeEntry { result, work })
 }
+
+#[cfg(test)]
+#[path = "../session_race_tests.rs"]
+mod race_tests;
