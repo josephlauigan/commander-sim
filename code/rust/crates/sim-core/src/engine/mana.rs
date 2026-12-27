@@ -5060,20 +5060,32 @@ fn leftover_groups(
             }
             let mut colours: Vec<char> = WUBRG.iter().copied().filter(|&c| cols.has(c)).collect();
             colours.sort_by_key(|&c| (made != Some(c), elsewhere(c)));
-            // one mana made, unspent: it and the added mana are of one colour
-            let lone = base == 1 && made.is_none() && out.len() == 1 && out[0].1 == 1 && !out[0].2;
+            // a colour the tap itself made: one it paid; any of its colours where a mana it paid is still of no settled
+            // colour; else that of a mana it leaves, which settles it
+            let open = base == 0
+                || match shape {
+                    Shape::Each | Shape::OrC { each: true } => true,
+                    Shape::One | Shape::Lent => mine.is_empty() && out.iter().all(|x| x.2),
+                    _ => from_base > shift,
+                };
             if colours.is_empty() {
                 out.push((Colors::NONE, same_left, true));
                 ways.push(out);
                 continue;
             }
             for c in colours {
-                if lone && !out[0].0.has(c) {
-                    continue;
-                }
                 let mut with = out.clone();
-                if lone {
-                    with[0].0 = one(c);
+                if !open && !mine.contains(c) {
+                    let Some(at) = with.iter().position(|x| !x.2 && x.0.has(c)) else { continue };
+                    if with[at].0 != one(c) {
+                        match with[at].1 {
+                            1 => with[at].0 = one(c),
+                            _ => {
+                                with[at].1 -= 1;
+                                with.insert(at, (one(c), 1, false));
+                            }
+                        }
+                    }
                 }
                 with.push((one(c), same_left, true));
                 ways.push(with);

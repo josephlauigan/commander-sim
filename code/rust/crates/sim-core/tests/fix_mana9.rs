@@ -1151,3 +1151,29 @@ fn a_colourless_land_is_kept_where_a_card_in_hand_asks_for_c() {
     assert!(mana::pay(&mut g, P, 1, "", false).unwrap());
     assert!(!tapped(&g, tower));
 }
+
+/// "add one mana of any type that land produced" (Mirari's Wake) and "that permanent produced" (Kinnan): the added mana
+/// is of a colour the tap made, never another one the source could have made (which would leave two colours floating)
+#[test]
+fn added_mana_is_of_a_type_the_tap_produced() {
+    for (bonus, source, clause) in [
+        ("Mirari's Wake", "Lotus Field", "any type that land produced"),
+        ("Kinnan, Bonder Prodigy", "Gilded Lotus", "any type that permanent produced"),
+    ] {
+        says(bonus, clause);
+        says(source, "three mana of any one color");
+        for (pip, k) in [("U", 1), ("B", 2)] {
+            let mut g = game();
+            perm(&mut g, P, bonus);
+            if g.db.get(card(&g, source)).land {
+                lands(&mut g, P, source, 1, false);
+            } else {
+                perm(&mut g, P, source);
+            }
+            assert!(human_mana::tap_to_pay(&mut g, P, 0, pip).unwrap(), "{source} under {bonus} pays {pip}");
+            let mut floating = [0; 7];
+            floating[k] = 4;
+            assert_eq!(g.player(P).pool.m, floating, "{source} under {bonus} made only {pip}");
+        }
+    }
+}
