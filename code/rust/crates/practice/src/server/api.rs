@@ -52,6 +52,20 @@ pub trait SessionApi: Send + Sync {
     fn start(&self);
     /// give the waiting decision of `seat` its answer
     fn answer(&self, seat: &str, value: Value);
+    /// `answer`, only if the decision waiting is still the one whose request event carried `ask`: false, and nothing
+    /// answered, when it is not (a rewind or a Quit has taken it back)
+    fn answer_ask(&self, seat: &str, _ask: u64, value: Value) -> bool {
+        self.answer(seat, value);
+        true
+    }
+    /// how often the game has been rewound or ended: what was worked out before a change is of a game that is gone
+    fn generation(&self) -> u64 {
+        0
+    }
+    /// a rewind is under way or its answers are still being replayed: no other can be asked for yet
+    fn busy(&self) -> bool {
+        false
+    }
     /// `None`, or why not
     fn undo(&self, n: i64, seat: &str) -> Option<String>;
     fn try_it(&self, n: &Value, seat: &str) -> Option<String>;

@@ -40,6 +40,15 @@ impl SessionApi for SessionHandle {
     fn answer(&self, seat: &str, value: Value) {
         self.0.answer(seat, &value);
     }
+    fn answer_ask(&self, seat: &str, ask: u64, value: Value) -> bool {
+        self.0.answer_ask(seat, Some(ask), &value)
+    }
+    fn generation(&self) -> u64 {
+        self.0.st.lock().unwrap().generation
+    }
+    fn busy(&self) -> bool {
+        self.0.busy()
+    }
     fn undo(&self, n: i64, seat: &str) -> Option<String> {
         self.0.undo(n, seat)
     }
