@@ -173,8 +173,10 @@ fn siege_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
     {
         best = Some((Tgt::Player(q), 8.5));
     }
-    // a planeswalker 2 damage finishes, a creature it kills that is worth a Goblin
-    for q in g.opps(p) {
+    // a planeswalker 2 damage finishes, a creature it kills that is worth a Goblin. `siege_go` spends any Goblin only
+    // on a player, so with no cheap one a permanent is no target (and must not hide a finisher)
+    let cheap = siege_fodder(g, p, src, false).is_some();
+    for q in g.opps(p).filter(|_| cheap) {
         for &m in &g.player(q).perms {
             if !ping_legal(g, p, src, Tgt::Perm(m)) {
                 continue;
@@ -195,8 +197,7 @@ fn siege_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
             }
         }
     }
-    // (as `siege_go` asks: only a finisher is worth any Goblin)
-    best.filter(|&(t, _)| siege_fodder(g, p, src, matches!(t, Tgt::Player(_))).is_some())
+    best
 }
 
 fn siege_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {

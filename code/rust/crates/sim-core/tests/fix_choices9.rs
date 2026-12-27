@@ -1224,3 +1224,44 @@ fn a_tax_paid_mid_line_is_not_declined() {
     assert!(paid.ok());
     assert!(mana::can_pay(&g, P, 1, "", false) && !mana::can_pay(&g, P, 2, "", false));
 }
+
+/// (item 8) a permanent worth more than a finisher is no target when only a finisher may spend the Goblin, and it
+/// does not hide the finisher either
+#[test]
+fn siege_gang_still_finishes_a_player_beside_a_target_it_may_not_pay_for() {
+    let mut g = game_of(&["korvold-jund-sacrifice", "kinnan-bonder-mana-combo"], 1);
+    let q = PlayerId(1);
+    let src = ready_perm(&mut g, P, "Siege-Gang Commander");
+    g.perm_mut(src).is_cmd = true;
+    // (the Goblins it made are gone: no cheap one is left)
+    let tokens: Vec<PermId> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+    for m in tokens {
+        g.perm_mut(m).on_bf = false;
+        g.player_mut(P).perms.retain(|&x| x != m);
+    }
+    let kr = ready_perm(&mut g, P, "Krenko, Mob Boss");
+    assert!(sim_core::engine::values::pval(&g, kr) >= 3.0, "not a Goblin to spend on a creature");
+    lands(&mut g, P, "Mountain", 2, false);
+    // Kinnan as a commander with three Auras that raise no toughness: worth more removed than a finisher scores
+    let k = ready_perm(&mut g, q, "Kinnan, Bonder Prodigy");
+    g.perm_mut(k).is_cmd = true;
+    for _ in 0..3 {
+        let cd = card(&g, "Rancor");
+        let aura = g.new_perm(q, Some(cd), "", 0, 0);
+        g.perm_mut(aura).on_bf = true;
+        g.player_mut(q).perms.push(aura);
+        g.auras.push(aura);
+        g.perm_mut(aura).attached = Some(k);
+    }
+    assert!(sim_core::engine::values::etgh(&g, k) <= 2, "two damage would kill it");
+    assert!(
+        sim_core::engine::values::pval(&g, k) > 10.5,
+        "it outscores a finisher: {}",
+        sim_core::engine::values::pval(&g, k)
+    );
+    g.player_mut(q).life = 2;
+    let want = format!("Siege-Gang Commander -> {}", g.player(q).name);
+    let offers: Vec<String> =
+        sim_core::ai::brain::main_options(&mut g, P, false).unwrap().into_iter().map(|o| o.label).collect();
+    assert!(offers.contains(&want), "the finisher is offered: {offers:?}");
+}
