@@ -900,6 +900,7 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
     }
     crate::engine::reserve::set_held(g, p, None); // the mana is paid: the rest of the cost takes what was held back
     let spent = crate::engine::cast::take_mana_record(g, p);
+    // (a card with no compiled cost pays those its tags name below, or at `cast_card`)
     if d.has_dsl() {
         additional_cost(g, p, c, false)?;
     }
@@ -930,6 +931,10 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
         crate::engine::gycast::commit(w, &mut ctx);
     }
     crate::engine::cast::put_mana_record(g, spent);
+    // paid above: the compiled costs, Diabolic Intent's creature, Bitter Triumph's discard or life
+    ctx.extra_paid = crate::engine::cast::has_compiled_cost(g, c)
+        || fodder.is_some()
+        || &*d.name == crate::impls::gix_outlets::BITTER_TRIUMPH;
     cast_card(g, p, c, cast_zone, ctx)?.checked(); // from the graveyard: exiled after
     Ok(true)
 }
@@ -1023,6 +1028,9 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         let t = &d.tags;
         if !t.has(Tag::Rem) || d.creature {
             continue;
+        }
+        if !crate::engine::cast::extra_payable(g, p, c) {
+            continue; // Rite of Oblivion with nothing to sacrifice, Bone Shards with nothing the AI gives
         }
         if g.cast_checks() && !castable(g, p, c, cast_zone_of(g, p, c, zone)) {
             continue; // a lock, or Vexing Bauble / Chalice of the Void: cast_removal would refuse it
@@ -1147,6 +1155,7 @@ pub fn attack_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
             (x.instant || (gand && x.sorcery))
                 && x.tag(Tag::Rem)
                 && !x.creature
+                && crate::engine::cast::extra_payable(g, d, c)
                 && !(g.cast_checks() && !castable(g, d, c, "hand"))
         })
         .collect();
@@ -1300,6 +1309,9 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     let mut extra = if d.tag(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
     let free = zone != "gyp" && free_removal(g, p, c);
+    if !crate::engine::cast::extra_payable(g, p, c) {
+        return Ok(false);
+    }
     extra += kick;
     let (mut cost, rlife) = rem_cost(g, p, c);
     // --- gycast: from the graveyard under a permission: the way's extra cost is planned now and paid after the mana
@@ -1406,6 +1418,8 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         true => Ctx { rem_kind: kind, ..halves },
         false => Ctx { target: Some(target), rem_kind: kind, ..Ctx::default() },
     };
+    // Lash of the Balrog's creature or {4} is paid here; any other additional cost at `cast_card`
+    ctx.extra_paid = d.tag(Tag::Sacor4) || fod.is_some();
     if let Some(w) = &gy_way {
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);

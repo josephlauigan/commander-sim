@@ -1345,10 +1345,12 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
     crate::impls::t0_captain::bottom_random(g, o, rest);
     let Some((c, ctx, costs)) = chosen else { return Ok(vec![]) };
     let spent = crate::engine::cast::take_mana_record(g, o);
+    let mut ctx = ctx;
     match costs {
         Some(costs) => crate::human::specs::pay_costs(g, o, c, &costs)?,
-        None if g.db.get(c).has_dsl() => {
+        None if crate::engine::cast::has_compiled_cost(g, c) => {
             additional_cost(g, o, c, false)?;
+            ctx.extra_paid = true;
         }
         None => {}
     }

@@ -523,6 +523,15 @@ pub fn check_counter(g: &Game, p: PlayerId, ctr: CardId, spell: CardId) -> Optio
     check_counter_by(g, p, ctr, spell, false)
 }
 
+/// the price of a counterspell whose "or pay {n}" the person replaces by a sacrifice (Louisoix's Sacrifice), when they
+/// control something to give
+pub(crate) fn sacrificed_instead(g: &Game, p: PlayerId, ctr: CardId) -> Option<engine::cost::Cost> {
+    let (what, _) = cast::sac_or_pay(g, ctr)?;
+    let d = g.db.get(ctr);
+    let has = !cast::person_sacrifices(g, p, &what).0.is_empty();
+    has.then(|| engine::mana::named_cost(g, p, ctr, d.generic, &d.pips))
+}
+
 /// `check_counter`; `tapping`: the mana is still to be made (Emet-Selch's trigger taps the person's sources as it resolves), so
 /// the price must be payable by tapping, not only from the pool
 fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: bool) -> Option<String> {
@@ -549,7 +558,14 @@ fn check_counter_by(g: &Game, p: PlayerId, ctr: CardId, spell: CardId, tapping: 
     if g.cast_checks() && !cast::castable(g, p, ctr, zone) {
         return Some(format!("Something on the battlefield stops you casting {} right now.", nm(g, ctr)));
     }
-    let cost = engine::stack::counter_cost(g, ctr, Some(spell), p);
+    if !cast::extra_payable(g, p, ctr) {
+        return Some(format!("You can't pay {}'s additional cost.", nm(g, ctr)));
+    }
+    // "sacrifice (a legend) or pay {2}": with one to sacrifice the {2} is not asked for
+    let cost = match sacrificed_instead(g, p, ctr) {
+        Some(c) if !tapping => c,
+        _ => engine::stack::counter_cost(g, ctr, Some(spell), p),
+    };
     let problem = if tapping {
         (!mana::can_tap_to_pay(g, p, cost.generic(), cost.pips()))
             .then(|| format!("You can't pay {} by tapping your sources.", mana::cost_text(cost.generic(), cost.pips())))

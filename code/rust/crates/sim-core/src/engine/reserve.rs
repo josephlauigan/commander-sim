@@ -655,12 +655,12 @@ pub fn hold_for(
     }
     for held in ways {
         let ok = holding(g, p, held.clone(), |g| -> Res<bool> {
-            if !mana::can_pay_spell(g, p, c, cost, convoke) {
+            if !mana::can_pay_spell_bare(g, p, c, cost, convoke) {
                 return Ok(false);
             }
             let mut after = g.clone();
             after.log = None;
-            Ok(mana::pay_spell(&mut after, p, c, cost, convoke)?.ok() && left(&mut after)?)
+            Ok(mana::pay_spell_bare(&mut after, p, c, cost, convoke)?.ok() && left(&mut after)?)
         })?;
         if ok {
             return Ok(Some(held));
@@ -1032,6 +1032,11 @@ pub(crate) fn choose(g: &Game, p: PlayerId, u: &[Unit], generic: u32, pips: &str
         }
     }
     Some(Choice { used, col, keep })
+}
+
+/// `hold_for` for the spell's own additional cost: what the payment of its mana leaves alone so that it can be paid
+pub(crate) fn leaving_extra(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> Res<Option<Held>> {
+    hold_for(g, p, c, cost, convoke, |g| Ok(crate::engine::cast::extra_payable(g, p, c)))
 }
 
 /// run `f` with `rest` held for p: every payment p makes in it keeps `rest` payable where it can. What was held before

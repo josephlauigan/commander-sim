@@ -971,8 +971,23 @@ pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, cost: &Cost, convoke: boo
     if forbidden_where_held(g, p, c) {
         return false; // as `pay_spell`, so that a check and its payment agree
     }
+    if crate::engine::cast::extra_held_from_mana(g, c) {
+        return crate::engine::reserve::leaving_extra(&mut g.clone(), p, c, cost, convoke).unwrap_or(None).is_some();
+    }
     let _peek = peek(c);
     plan_pay(g, &units(g, p, convoke, false, Some(c)), generic, pips).is_some()
+}
+
+/// `can_pay_spell` of the mana alone, whatever else the cost takes (`reserve::hold_for` asks that itself)
+pub(crate) fn can_pay_spell_bare(g: &Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> bool {
+    if crate::human::is_human(g, p) {
+        return crate::human::mana::card_cost_problem(g, p, c, cost).is_none();
+    }
+    if forbidden_where_held(g, p, c) {
+        return false;
+    }
+    let _peek = peek(c);
+    plan_pay(g, &units(g, p, convoke, false, Some(c)), cost.generic(), cost.pips()).is_some()
 }
 
 /// a spell p may not cast from the zone it sits in now is not paid for (a card in no such zone, as one cast from the
@@ -995,6 +1010,21 @@ fn forbidden_where_held(g: &Game, p: PlayerId, c: CardId) -> bool {
 
 /// Pay a spell's cost, restoring both payment contexts even if payment is interrupted.
 pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> Res<Paid> {
+    if forbidden_where_held(g, p, c) {
+        return Ok(Paid(false));
+    }
+    // the mana leaves what the spell's additional cost takes (the only creature is not the Scion spent for mana)
+    if crate::engine::cast::extra_held_from_mana(g, c) && !crate::human::is_human(g, p) {
+        let Some(held) = crate::engine::reserve::leaving_extra(g, p, c, cost, convoke)? else {
+            return Ok(Paid(false));
+        };
+        return crate::engine::reserve::holding(g, p, held, |g| pay_spell_bare(g, p, c, cost, convoke));
+    }
+    pay_spell_bare(g, p, c, cost, convoke)
+}
+
+/// `pay_spell` without the hold for the spell's additional cost
+pub(crate) fn pay_spell_bare(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> Res<Paid> {
     if forbidden_where_held(g, p, c) {
         return Ok(Paid(false));
     }

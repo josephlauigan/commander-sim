@@ -81,7 +81,6 @@ fn full_pool(g: &mut Game) {
 // ------------------------------------------------------------------ March of Otherworldly Light
 /// "Exile target artifact, creature, or enchantment with mana value X or less": {W} alone (X = 0) exiles no Grave Titan
 #[test]
-#[ignore = "open: the AI's March exiles a creature of any mana value for {W} (its X is never chosen or paid)"]
 fn march_exiles_only_what_its_x_covers() {
     let mut bad = vec![];
     for (plains, foe, may) in [(1, "Grave Titan", false), (3, "Grave Titan", false), (7, "Grave Titan", true)] {
@@ -101,7 +100,6 @@ fn march_exiles_only_what_its_x_covers() {
 
 /// the same for a person: X = 0 is a legal choice only with a target of mana value 0
 #[test]
-#[ignore = "open: a person aims March at a Grave Titan, chooses X = 0 and exiles it for {W}"]
 fn a_persons_march_exiles_only_what_its_x_covers() {
     let mut g = board(DACK);
     ready_perm(&mut g, Q, "Grave Titan");
@@ -114,7 +112,6 @@ fn a_persons_march_exiles_only_what_its_x_covers() {
 
 /// a spell that needs a target is not cast without one (CR 601.2c)
 #[test]
-#[ignore = "open: with no creature in play the AI casts March into nothing"]
 fn march_is_not_cast_without_a_target() {
     let mut g = board(DACK);
     lands(&mut g, P, "Plains", 1, false);
@@ -136,7 +133,6 @@ fn unpaid(g: &mut Game, name: &str) -> Vec<String> {
 
 /// "As an additional cost to cast this spell, sacrifice a nonland permanent."
 #[test]
-#[ignore = "open: `brain::cast_removal` never pays an additional cost: the aimed Rite of Oblivion sacrifices nothing"]
 fn an_aimed_rite_of_oblivion_sacrifices() {
     let mut g = board(TEYSA);
     lands(&mut g, P, "Scrubland", 2, false);
@@ -149,7 +145,6 @@ fn an_aimed_rite_of_oblivion_sacrifices() {
 
 /// "sacrifice a creature or discard a card"
 #[test]
-#[ignore = "open, older than this round: the aimed Bone Shards pays no additional cost"]
 fn an_aimed_bone_shards_pays_its_additional_cost() {
     let mut g = board("mikaeus");
     lands(&mut g, P, "Swamp", 1, false);
@@ -162,7 +157,6 @@ fn an_aimed_bone_shards_pays_its_additional_cost() {
 
 /// "As an additional cost to cast this spell, return a land you control to its owner's hand."
 #[test]
-#[ignore = "open, older than this round: the AI's counterspells never pay an additional cost, so Deprive returns no land"]
 fn the_ais_deprive_returns_a_land() {
     for seed in 0..12 {
         let mut g = board("tatyova-simic-landfall");

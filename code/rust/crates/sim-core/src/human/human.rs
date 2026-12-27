@@ -575,6 +575,25 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
     // the graveyard (Louisoix's Sacrifice) can't take it away
     let gp = if g.player(q).hand.contains(&c) { None } else { engine::gycast::counter_permission(g, q, c) };
     let mut cost = stack::counter_cost(g, c, Some(spell), q);
+    // "sacrifice a legendary creature or pay {2}" (Louisoix's Sacrifice): the person's choice, before anything is paid
+    let mut given = None;
+    if let Some(less) = legal::sacrificed_instead(g, q, c)
+        && let Some((what, n)) = cast::sac_or_pay(g, c)
+    {
+        let cands = cast::person_sacrifices(g, q, &what).0;
+        let mut labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, q, Target::Perm(m))).collect();
+        if mana::card_cost_problem(g, q, c, &cost).is_none() {
+            labels.push(format!("pay {{{n}}} more"));
+        }
+        let prompt = format!("{}: sacrifice which {what}, or pay {{{n}}}?", card_name(g, c));
+        let Some(k) = choices::choose(g, q, "choose", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(Some("Cancelled.".into()));
+        };
+        if let Some(&m) = cands.get(k) {
+            given = Some(m);
+            cost = less;
+        }
+    }
     let can_mana = mana::card_cost_problem(g, q, c, &cost).is_none();
     // --- gycast P2c: under a flashback mark only the mana cost
     let mana_only = !g.player(q).hand.contains(&c)
@@ -637,6 +656,13 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
     if let Some(why) = paid {
         engine::stack::flush_if_idle(g)?;
         return Ok(Some(why));
+    }
+    if let Some(m) = given {
+        // after the mana (601.2g, h): the legend may have made it
+        crate::glog!(g, "    {} sacrifices {} to {}", name_of(g, q), perm_name(g, m), card_name(g, c));
+        let spent = cast::take_mana_record(g, q);
+        zones::die(g, m, "sac")?;
+        cast::put_mana_record(g, spent);
     }
     g.free_counter = true; // already paid
     g.spree_paid = spree;
@@ -1402,7 +1428,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     // "... sacrifice a (creature) or pay {n}" (Lash of the Balrog, Louisoix's Sacrifice): which
     let mut or_pay = 0;
     if let Some((what, n)) = cast::sac_or_pay(g, c) {
-        let cands = cast::sac_candidates(g, p, &what, None);
+        let cands = cast::person_sacrifices(g, p, &what).0; // the commander too
         let mut labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
         labels.push(format!("pay {{{n}}} more"));
         let prompt = format!("{cname}: sacrifice which {what}, or pay {{{n}}}?");
@@ -1424,7 +1450,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let mut also_sac: Vec<PermId> = vec![];
     if cname == "Eliminate the Competition" {
         let mut targets = crate::engine::removal::legal_targets(g, p, "destroy", "c", false, Some(c));
-        let mut mine: Vec<PermId> = cast::sac_candidates(g, p, "creature", None);
+        let mut mine: Vec<PermId> = cast::person_sacrifices(g, p, "creature").0;
         let top = mine.len().min(targets.len());
         let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
         let prompt = format!("{cname}: choose X (sacrifice X creatures to destroy X creatures)");
@@ -1830,6 +1856,8 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         crate::impls::generic_paths::warp_leaves_exile(g, p, c);
     }
     cast::put_mana_record(g, spent);
+    // every cost beside the mana is paid above; Big Score's discard alone is left to `cast_card`
+    ctx.extra_paid = !d.tags.has(Tag::Discard1);
     if ctx.rean_target.is_some() {
         return cast_rean(g, p, c, &zone, ctx, flash_sac);
     }

@@ -2898,6 +2898,13 @@ fn cast_counter_spell_core(
         return Ok(false);
     }
     let mana_only = gp.as_ref().is_some_and(gycast::counter_mana_only);
+    // Deprive's land and the like; "sacrifice or pay" (Louisoix's Sacrifice) is paid in `counter_cost`, or by a person
+    // who chose the sacrifice (`human::cast_counterspell`)
+    let extra = crate::engine::cast::sac_or_pay(g, ctr).is_none() && crate::engine::cast::has_extra_cost(g, ctr);
+    if extra && !crate::engine::cast::extra_payable(g, q, ctr) {
+        flush_if_idle(g)?;
+        return Ok(false);
+    }
     start_record(g);
     if !paying(g, |g| pay_counter_mode(g, q, ctr, t.card, mana_only))? {
         g.spree_paid = false;
@@ -2909,8 +2916,11 @@ fn cast_counter_spell_core(
         crate::glog!(g, "    {} also chooses the Spirit mode", g.player(q).name);
     }
     let spent = crate::engine::cast::take_mana_record(g, q);
-    let mut ctx = Ctx { counter: Some(target), cards: also.to_vec(), ..Ctx::default() };
+    let mut ctx = Ctx { counter: Some(target), cards: also.to_vec(), extra_paid: true, ..Ctx::default() };
     (ctx.mana_spent, ctx.mana_colored) = spent;
+    if extra {
+        crate::engine::cast::pay_extra_cost(g, q, ctr, &mut ctx)?;
+    }
     let zone = match &gp {
         None => "hand",
         Some(gp) => {

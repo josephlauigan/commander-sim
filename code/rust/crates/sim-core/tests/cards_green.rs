@@ -566,14 +566,14 @@ fn harrow_is_two_landfall_triggers_and_a_land_sacrificed() {
 
 fn cast_harrow(g: &mut Game) {
     let c = card(g, "Harrow");
-    // the additional cost (sacrifice a land) is paid in `additional_cost` before the spell resolves
+    // the additional cost (sacrifice a land) is paid here, so `cast_card` is told it is
     g.player_mut(P0).hand.retain(|&x| x != c);
     let l = g.player(P0).lands[0];
     let _ = sim_core::engine::turn::remove_land(g, P0, l, None);
     let cd = g.perm(l).card();
     g.player_mut(P0).gy.push(cd);
     g.player_mut(P0).hand.push(c);
-    let _ = cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", Ctx { extra_paid: true, ..Ctx::default() }).unwrap();
 }
 
 #[test]

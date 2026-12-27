@@ -225,8 +225,9 @@ fn every_card_enters_as_its_oracle_text_says_under_an_opponents_elesh() {
             }
             g.last_x = 2;
             let target = template.player(P1).perms[1];
-            let ctx =
-                Ctx { x: 2, target: Some(if d.has_subtype("aura") { PermId(0) } else { target }), ..Ctx::default() };
+            // the costs of casting are not this census's subject: paid, as far as `cast_card` is concerned
+            let target = Some(if d.has_subtype("aura") { PermId(0) } else { target });
+            let ctx = Ctx { x: 2, target, extra_paid: true, ..Ctx::default() };
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 if name == "Wan Shi Tong, Librarian" {
                     g.player_mut(P0).hand.push(cd);
@@ -461,6 +462,7 @@ fn double_modes(
                     let ctx = Ctx {
                         x: 2,
                         target: Some(if d.has_subtype("aura") { PermId(0) } else { template.player(P1).perms[1] }),
+                        extra_paid: true,
                         ..Ctx::default()
                     };
                     if name == "Wan Shi Tong, Librarian" {

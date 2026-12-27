@@ -1108,25 +1108,20 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     // the sacrificed Treasure can't also pay for the spell (Python pays first and can sacrifice a Treasure it spent,
-    // leaving -1 Treasures; a u32 here would wrap to four billion)
+    // leaving -1 Treasures; a u32 here would wrap to four billion), and the permanent sacrificed is not used up by
+    // paying (`reserve::hold_for`)
     let tre = fod == Some(Fodder::Treasure);
-    let saved = g.player(p).tapped_treasures;
+    let keep = reserve::Held { treasures: tre as u32, ..Default::default() };
+    let paid = reserve::holding(g, p, keep, |g| -> Res<bool> {
+        let left = |g: &mut Game| Ok(!matches!(fod, Some(Fodder::Perm(m)) if !g.perm(m).on_bf));
+        let Some(h) = reserve::hold_for(g, p, c, &cost, false, left)? else { return Ok(false) };
+        Ok(reserve::holding(g, p, h, |g| pay_spell(g, p, c, &cost, false))?.ok())
+    })?;
+    if !paid {
+        return Ok(false);
+    }
     if tre {
         g.player_mut(p).sac_treasure();
-    }
-    // the permanent sacrificed is not used up by paying (`reserve::hold_for`)
-    let held =
-        reserve::hold_for(g, p, c, &cost, false, |g| Ok(!matches!(fod, Some(Fodder::Perm(m)) if !g.perm(m).on_bf)))?;
-    let paid = match held {
-        Some(h) => reserve::holding(g, p, h, |g| pay_spell(g, p, c, &cost, false))?.ok(),
-        None => false,
-    };
-    if !paid {
-        if tre {
-            g.player_mut(p).treasures += 1;
-            g.player_mut(p).tapped_treasures = saved;
-        }
-        return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
     match fod.unwrap() {
@@ -1142,7 +1137,7 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         Fodder::Perm(m) => die(g, m, "sac")?,
     }
     crate::engine::cast::put_mana_record(g, spent);
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?.checked();
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { extra_paid: true, ..Ctx::default() })?.checked();
     Ok(true)
 }
 

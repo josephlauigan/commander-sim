@@ -1212,6 +1212,11 @@ pub enum StackKind {
 /// A spell's targets and choices (Python's `ctx` dict). Fields are added as the code that sets them is ported.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Ctx {
+    /// the costs beside the mana (a sacrifice, a discard) are paid: `cast_card` pays those of a cast that did not
+    pub extra_paid: bool,
+    /// the graveyard cards delve exiles for this cast, counted as its cost was paid (a tax that counts this spell, Damping
+    /// Sphere's, is one higher by the time it resolves)
+    pub delved: Option<u32>,
     /// the permanent it targets
     pub target: Option<PermId>,
     /// the player it targets (burn to the face)
