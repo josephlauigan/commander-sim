@@ -3193,7 +3193,11 @@ pub fn counter_side_effects(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId)
         lose_life(g, p, 3, Some(q), "triggers", Some(false))?; // life loss, not damage
     }
     if t.has(Tag::Swan) {
-        make_tokens(g, p, Tokens { fly: true, ..Tokens::new(1, 2) })?; // Swan Song gives the caster a Bird
+        make_tokens(
+            g,
+            p,
+            Tokens { fly: true, color: Some(crate::cards::Colors::from_letters("U")), ..Tokens::new(1, 2) },
+        )?; // Swan Song gives the caster a Bird
     }
     if name == "Absorb" {
         gain(g, q, 3)?;

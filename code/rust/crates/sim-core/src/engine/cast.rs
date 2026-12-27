@@ -946,7 +946,11 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         let src = find(g, p, Tag::Eris)[0];
         if trigger_window(g, p, Some(src), "a 4/4 Dragon", None)? {
             let n = if has(g, p, Tag::Veyran) && instant_or_sorcery { 2 } else { 1 };
-            for x in make_tokens(g, p, Tokens { fly: true, ..Tokens::new(n, 4) })? {
+            for x in make_tokens(
+                g,
+                p,
+                Tokens { fly: true, color: Some(crate::cards::Colors::from_letters("R")), ..Tokens::new(n, 4) },
+            )? {
                 g.perm_mut(x).data.set(DataKey::Prowess, Val::Bool(true)); // Eris: a 4/4 flying Dragon with prowess
             }
         }
@@ -1972,6 +1976,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
                 warrior: t.has(Tag::Warrior),
                 sick: false,
                 lifelink: t.has(Tag::Toklife),
+                color: maker_colors(&t),
                 ..Tokens::new(ctx.x.max(0) as u32, 1)
             },
         )?;
@@ -1983,7 +1988,9 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         // auto-tagged token spells  n:power:flying
         let mut parts: Vec<i32> = spec.split(':').map(|x| x.parse().unwrap_or(1)).collect();
         parts.resize(3, 0);
-        make_tokens(g, p, Tokens { fly: parts[2] == 1, sick: false, ..Tokens::new(parts[0].max(0) as u32, parts[1]) })?;
+        let color = maker_colors(&t);
+        let spec = Tokens::new(parts[0].max(0) as u32, parts[1]);
+        make_tokens(g, p, Tokens { fly: parts[2] == 1, sick: false, color, ..spec })?;
     }
     if let Some(n) = t.int(Tag::Drainetb) {
         for q in g.opps(p).collect::<Vec<_>>() {

@@ -896,7 +896,8 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         if let Some(n) = t.int(Tag::Tokup)
             && trigger_window(g, p, Some(m), "tokens", None)?
         {
-            make_tokens(g, p, Tokens { warrior: t.has(Tag::Warrior), ..Tokens::new(n.max(0) as u32, 1) })?;
+            let color = crate::engine::zones::maker_colors(&t);
+            make_tokens(g, p, Tokens { warrior: t.has(Tag::Warrior), color, ..Tokens::new(n.max(0) as u32, 1) })?;
         }
         if t.has(Tag::SheoW) && trigger_window(g, p, Some(m), "return a creature; each opponent sacrifices", Some(6.0))?
         {

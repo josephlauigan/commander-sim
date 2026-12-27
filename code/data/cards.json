@@ -12,7 +12,8 @@
     "warrior": true,
     "pow": "4",
     "tok": "1",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "W"
    },
    "pow": 4,
    "tgh": 4,
@@ -1135,7 +1136,8 @@
     "vig": true,
     "tokatk": "3",
     "leg": true,
-    "adeline": true
+    "adeline": true,
+    "tokc": "W"
    },
    "pow": 1,
    "tgh": 4,
@@ -10854,7 +10856,8 @@
        "types": [
         "human",
         "soldier"
-       ]
+       ],
+       "color": "W"
       }
      ],
      "event": "etb",
@@ -11568,7 +11571,11 @@
       },
       {
        "do": "opp_token",
-       "pow": 3
+       "pow": 3,
+       "color": "G",
+       "types": [
+        "beast"
+       ]
       }
      ]
     }
@@ -13833,7 +13840,9 @@
    "types": "E",
    "generic": 2,
    "pips": "B",
-   "tags": {},
+   "tags": {
+    "tokc": "BG"
+   },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
@@ -15680,7 +15689,8 @@
    "pips": "B",
    "tags": {
     "wizard": true,
-    "pow": "4"
+    "pow": "4",
+    "tokc": "B"
    },
    "pow": 4,
    "tgh": 4,
@@ -22210,7 +22220,11 @@
       },
       {
        "do": "opp_token",
-       "pow": 3
+       "pow": 3,
+       "color": "",
+       "types": [
+        "golem"
+       ]
       }
      ],
      "event": "etb",
@@ -23370,7 +23384,8 @@
     "pow": "2",
     "vig": true,
     "tok": "1",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "W"
    },
    "pow": 2,
    "tgh": 2,
@@ -34509,6 +34524,7 @@
    "tags": {
     "tok": "1",
     "tokp": "1",
+    "tokc": "R",
     "c": "R",
     "t": true
    },
@@ -34957,7 +34973,8 @@
    "pips": "",
    "tags": {
     "pow": "10",
-    "bomb": "9"
+    "bomb": "9",
+    "tokc": "C"
    },
    "pow": 10,
    "tgh": 10,
@@ -42759,7 +42776,8 @@
    "generic": 3,
    "pips": "G",
    "tags": {
-    "mktok": "1:1:0"
+    "mktok": "1:1:0",
+    "tokc": "G"
    },
    "pow": 0,
    "tgh": 0,
@@ -43202,7 +43220,8 @@
        "types": [
         "elf",
         "warrior"
-       ]
+       ],
+       "color": "G"
       }
      ]
     }
@@ -44306,7 +44325,8 @@
    "tags": {
     "pow": "2",
     "tokatk": "1",
-    "leg": true
+    "leg": true,
+    "tokc": "W"
    },
    "pow": 2,
    "tgh": 2,
@@ -51173,7 +51193,8 @@
    "pips": "R",
    "tags": {
     "tok": "1",
-    "tokp": "2"
+    "tokp": "2",
+    "tokc": "R"
    },
    "pow": 0,
    "tgh": 0,
@@ -57660,7 +57681,8 @@
    "generic": 2,
    "pips": "C",
    "tags": {
-    "pow": "2"
+    "pow": "2",
+    "tokc": "C"
    },
    "pow": 2,
    "tgh": 2,
@@ -61089,7 +61111,8 @@
     "bomb": "7",
     "pow": "6",
     "dt": true,
-    "titan": true
+    "titan": true,
+    "tokc": "B"
    },
    "pow": 6,
    "tgh": 6,
@@ -64344,7 +64367,8 @@
     "pow": "2",
     "tgh": "4",
     "tok": "3",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "WRG"
    },
    "pow": 2,
    "tgh": 4,
@@ -67332,7 +67356,8 @@
     "dt": true,
     "tok": "4",
     "tokfly": true,
-    "tokdt": true
+    "tokdt": true,
+    "tokc": "G"
    },
    "pow": 2,
    "tgh": 2,
@@ -69156,7 +69181,8 @@
    "pips": "BB",
    "tags": {
     "leg": true,
-    "pow": "3"
+    "pow": "3",
+    "tokc": "B"
    },
    "pow": 3,
    "tgh": 3,
@@ -73119,7 +73145,8 @@
     "wizard": true,
     "pow": "1",
     "tok": "1",
-    "tokp": "2"
+    "tokp": "2",
+    "tokc": "B"
    },
    "pow": 1,
    "tgh": 1,
@@ -75981,7 +76008,8 @@
     "tgh": "4",
     "bomb": "5",
     "tok": "1",
-    "tokp": "3"
+    "tokp": "3",
+    "tokc": "R"
    },
    "pow": 5,
    "tgh": 4,
@@ -76317,7 +76345,8 @@
     "leg": true,
     "pow": "2",
     "tgh": "4",
-    "tokup": "1"
+    "tokup": "1",
+    "tokc": "W"
    },
    "pow": 2,
    "tgh": 4,
@@ -78490,7 +78519,8 @@
     "tokx": true,
     "rem": "exile",
     "tgt": "c",
-    "draw": "1"
+    "draw": "1",
+    "tokc": "C"
    },
    "pow": 0,
    "tgh": 0,
@@ -80785,7 +80815,8 @@
    "generic": 0,
    "pips": "W",
    "tags": {
-    "tok": "1"
+    "tok": "1",
+    "tokc": "W"
    },
    "pow": 0,
    "tgh": 0,
@@ -86551,7 +86582,8 @@
    "tags": {
     "tokx": true,
     "convoke": true,
-    "toklife": true
+    "toklife": true,
+    "tokc": "W"
    },
    "pow": 0,
    "tgh": 0,
@@ -87857,7 +87889,8 @@
     "leg": true,
     "pow": "2",
     "tok": "1",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "W"
    },
    "pow": 2,
    "tgh": 2,
@@ -92686,7 +92719,8 @@
     "tgh": "1",
     "fly": true,
     "tok": "1",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "BG"
    },
    "pow": 2,
    "tgh": 1,
@@ -95782,7 +95816,8 @@
    "pips": "B",
    "tags": {
     "tok": "2",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "B"
    },
    "pow": 0,
    "tgh": 0,
@@ -102087,7 +102122,8 @@
    "pips": "BB",
    "tags": {
     "shaman": true,
-    "pow": "2"
+    "pow": "2",
+    "tokc": "C"
    },
    "pow": 2,
    "tgh": 2,
@@ -109039,7 +109075,8 @@
    "generic": 4,
    "pips": "W",
    "tags": {
-    "rabble": true
+    "rabble": true,
+    "tokc": "GW"
    },
    "pow": 0,
    "tgh": 0,
@@ -114752,7 +114789,8 @@
     "tokup": "1",
     "warrior": true,
     "leg": true,
-    "rhys": true
+    "rhys": true,
+    "tokc": "GW"
    },
    "pow": 1,
    "tgh": 1,
@@ -117398,7 +117436,8 @@
     "fly": true,
     "tok": "1",
     "tokp": "1",
-    "tokfly": true
+    "tokfly": true,
+    "tokc": "C"
    },
    "pow": 4,
    "tgh": 4,
@@ -121503,7 +121542,8 @@
    "pips": "W",
    "tags": {
     "tokx": true,
-    "warrior": true
+    "warrior": true,
+    "tokc": "W"
    },
    "pow": 0,
    "tgh": 0,
@@ -125263,7 +125303,8 @@
    "pips": "B",
    "tags": {
     "pow": "4",
-    "tgh": "3"
+    "tgh": "3",
+    "tokc": "C"
    },
    "pow": 4,
    "tgh": 3,
@@ -132430,7 +132471,8 @@
    "generic": 1,
    "pips": "G",
    "tags": {
-    "pow": "1"
+    "pow": "1",
+    "tokc": "G"
    },
    "pow": 1,
    "tgh": 1,
@@ -137419,7 +137461,8 @@
        "warrior": false,
        "types": [
         "wolf"
-       ]
+       ],
+       "color": "G"
       },
       {
        "do": "mill",
@@ -141679,7 +141722,8 @@
    "generic": 0,
    "pips": "R",
    "tags": {
-    "tokx": true
+    "tokx": true,
+    "tokc": "R"
    },
    "pow": 0,
    "tgh": 0,
@@ -146286,6 +146330,7 @@
    "tags": {
     "tok": "1",
     "tokp": "1",
+    "tokc": "W",
     "pumpall": "1"
    },
    "pow": 0,
@@ -150788,7 +150833,8 @@
    "pips": "B",
    "tags": {
     "tok": "1",
-    "tokp": "2"
+    "tokp": "2",
+    "tokc": "B"
    },
    "pow": 0,
    "tgh": 0,
@@ -152770,7 +152816,8 @@
    "pips": "U",
    "tags": {
     "draw": "3",
-    "mktok": "1:0:0"
+    "mktok": "1:0:0",
+    "tokc": "C"
    },
    "pow": 0,
    "tgh": 0,
@@ -153878,7 +153925,8 @@
        "types": [
         "artifact",
         "assembly-worker"
-       ]
+       ],
+       "color": ""
       }
      ],
      "sorcery": false,
@@ -154047,6 +154095,7 @@
    "tags": {
     "tok": "1",
     "tokp": "0",
+    "tokc": "C",
     "tut": "art",
     "c": "C"
    },
@@ -162743,7 +162792,8 @@
        "keywords": [],
        "types": [
         "goat"
-       ]
+       ],
+       "color": "W"
       }
      ]
     }

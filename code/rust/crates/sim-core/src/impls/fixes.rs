@@ -634,6 +634,7 @@ fn foundry_make(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         1 => Tokens { fly: true, types: vec!["thopter", "artifact"], ..Tokens::new(1, 1) },
         _ => Tokens { types: vec!["servo", "artifact"], ..Tokens::new(1, 1) },
     };
+    let spec = Tokens { color: Some(Colors::NONE), ..spec };
     make_tokens(g, p, spec)?;
     Ok(true)
 }

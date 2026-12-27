@@ -434,7 +434,8 @@ pub fn perm(g: &mut Game, p: PlayerId, name: &str) -> crate::ids::PermId {
 
 /// a vanilla creature token, not summoning sick: Python's `token`
 pub fn token(g: &mut Game, p: PlayerId, power: i32) -> crate::ids::PermId {
-    let spec = crate::engine::zones::Tokens { sick: false, ..crate::engine::zones::Tokens::new(1, power) };
+    let color = Some(crate::cards::Colors::NONE);
+    let spec = crate::engine::zones::Tokens { sick: false, color, ..crate::engine::zones::Tokens::new(1, power) };
     crate::engine::zones::make_tokens(g, p, spec).unwrap()[0]
 }
 

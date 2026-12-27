@@ -839,7 +839,8 @@ fn mardu_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 fn pia_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
     if m == src && trigger_window(g, o, Some(src), "create a 1/1 Thopter", None)? {
-        let spec = Tokens { fly: true, types: vec!["thopter", "artifact"], ..Tokens::new(1, 1) };
+        let color = Some(Colors::NONE);
+        let spec = Tokens { fly: true, color, types: vec!["thopter", "artifact"], ..Tokens::new(1, 1) };
         make_tokens(g, o, spec)?;
     }
     Ok(())
@@ -1356,7 +1357,8 @@ fn incubate_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).incubator = 0;
-    make_tokens(g, p, Tokens { types: vec!["phyrexian", "artifact"], ..Tokens::new(1, n) })?;
+    let color = Some(Colors::NONE);
+    make_tokens(g, p, Tokens { color, types: vec!["phyrexian", "artifact"], ..Tokens::new(1, n) })?;
     crate::glog!(g, "  {} transforms the Incubator ({}/{})", pname(g, p), n, n);
     Ok(true)
 }
@@ -3570,7 +3572,8 @@ fn whirler(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId) -> 
 fn whirler_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
     if m == src && trigger_window(g, o, Some(src), "create two 1/1 Thopters", None)? {
-        let spec = Tokens { fly: true, types: vec!["thopter", "artifact"], ..Tokens::new(2, 1) };
+        let color = Some(Colors::NONE);
+        let spec = Tokens { fly: true, color, types: vec!["thopter", "artifact"], ..Tokens::new(2, 1) };
         make_tokens(g, o, spec)?;
     }
     Ok(())

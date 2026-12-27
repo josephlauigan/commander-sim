@@ -401,7 +401,7 @@ note = "commander creatures you control get +2/+2 and have indestructible"
 types = "E"
 tags = ""
 dsl = [
-  { type = "triggered", effects = [{ do = "token", n = 1, pow = 1, tgh = 1, keywords = [], attacking = false, warrior = false, types = ["human", "soldier"] }], event = "etb", source = "self" },
+  { type = "triggered", effects = [{ do = "token", n = 1, pow = 1, tgh = 1, keywords = [], attacking = false, warrior = false, types = ["human", "soldier"], color = "W" }], event = "etb", source = "self" },
   { type = "triggered", effects = [{ do = "lose_life", n = 1, who = "each_opponent" }, { do = "gain_life", n = 1, who = "you", per_opponent = false }], event = "dies", source = "you_creature", other = false },
 ]
 status = "Full"
@@ -1534,7 +1534,7 @@ note = "mana creature"
 types = "S"
 tags = "mktok=1:1:0"
 dsl = [
-  { type = "spell", effects = [{ do = "token", n = "type_you:elf", pow = 1, tgh = 1, keywords = [], types = ["elf", "warrior"] }] },
+  { type = "spell", effects = [{ do = "token", n = "type_you:elf", pow = 1, tgh = 1, keywords = [], types = ["elf", "warrior"], color = "G" }] },
 ]
 status = "Full"
 note = "an Elf Warrior token for each Elf you control"
@@ -4942,7 +4942,7 @@ note = "equip {1}: hexproof and haste: attacks and {T} abilities (on the command
 dsl = [
   { type = "static", static = "equip_bonus", pow = 2, tgh = 2 },
   { type = "static", static = "equip_protection", colors = "UG" },
-  { type = "triggered", event = "combat_damage", source = "equipped", effects = [{ do = "token", n = 1, pow = 2, tgh = 2, keywords = [], attacking = false, warrior = false, types = ["wolf"] }, { do = "mill", n = 10, who = "event_player" }] },
+  { type = "triggered", event = "combat_damage", source = "equipped", effects = [{ do = "token", n = 1, pow = 2, tgh = 2, keywords = [], attacking = false, warrior = false, types = ["wolf"], color = "G" }, { do = "mill", n = 10, who = "event_player" }] },
   { type = "static", static = "equip_cost", mana = 2 },
 ]
 status = "Full"
@@ -5862,7 +5862,7 @@ note = "sacrifice spare creatures for Food when the death is worth it"
 ["Woe Strider"]
 tags = "pow=3 tgh=2"
 dsl = [
-  { type = "triggered", event = "etb", source = "self", effects = [{ do = "token", n = 1, pow = 0, tgh = 1, keywords = [], types = ["goat"] }] },
+  { type = "triggered", event = "etb", source = "self", effects = [{ do = "token", n = 1, pow = 0, tgh = 1, keywords = [], types = ["goat"], color = "W" }] },
 ]
 status = "Full"
 note = "Goat on entry; free sacrifice outlet with scry 1; escape {3}{B}{B}, exile four other cards from your graveyard (the AI's graveyard option, impls/rules2.rs): the escape cost is the base of the cost pipeline (cost_of_alt), so Thalia-style taxes and Emet-Selch's {2} apply (601.2f); a countered escaped Woe Strider goes where the counter sends it (the graveyard for an ordinary counter, the library for Memory Lapse; it went to exile before; escape exiles nothing afterwards)"
@@ -8909,7 +8909,7 @@ note = "draws a card and lets the next creature card this turn be cast as though
 
 ["Kozilek's Command"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, two of draw / exile a creature (no Spawn, scry, X limit or graveyard exile), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
-tags = "tokx rem=exile tgt=c draw=1"
+tags = "tokx rem=exile tgt=c draw=1 tokc=C"
 status = "Full"
 note = "X = all spare mana; takes the best two of four modes: exile the best opposing creature with mana value X or less, scry X then draw, X 0/1 Eldrazi Spawn, exile up to X creature cards from opposing graveyards (its {X}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
@@ -9532,7 +9532,7 @@ note = "artifact land ({T}: {C}) that counts for Karn's artifacts; indestructibl
 ["Urza's Factory"]
 paths_ok = "compiled: the activated ability, offered by dsl::ability_options (Phase 3: a land is a permanent in the one arena); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 dsl = [
-  { type = "activated", cost = { mana = "7", tap = true }, effects = [{ do = "token", n = 1, pow = 2, tgh = 2, keywords = [], attacking = false, warrior = false, types = ["artifact", "assembly-worker"] }], sorcery = false, once = false },
+  { type = "activated", cost = { mana = "7", tap = true }, effects = [{ do = "token", n = 1, pow = 2, tgh = 2, keywords = [], attacking = false, warrior = false, types = ["artifact", "assembly-worker"], color = "" }], sorcery = false, once = false },
 ]
 status = "Full"
 note = "{T}: {C}; {7},{T}: a 2/2 Assembly-Worker artifact creature token (it counts for Karn's artifacts)"

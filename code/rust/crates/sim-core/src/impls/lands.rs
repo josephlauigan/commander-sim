@@ -446,7 +446,8 @@ fn sokenzan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Sokenzan", g.player(p).name);
     crate::engine::stack::ability_run_w(g, p, None, Some(c), "two 1/1 Spirits", None, None, 0.0, |g, _| {
-        make_tokens(g, p, Tokens { sick: false, types: vec!["spirit"], ..Tokens::new(2, 1) }).map(|_| ())
+        let color = Some(Colors::NONE);
+        make_tokens(g, p, Tokens { sick: false, color, types: vec!["spirit"], ..Tokens::new(2, 1) }).map(|_| ())
     })?;
     Ok(true)
 }

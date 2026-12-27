@@ -45,7 +45,7 @@ Fabled Passage|L|-|c=A f
 Farewell|S|4WW|wipe=farewell
 Glacial Fortress|L|-|c=WU ck
 Godless Shrine|L|-|c=WB
-Grave Titan|C|4BB|bomb=7 pow=6 dt titan
+Grave Titan|C|4BB|bomb=7 pow=6 dt titan tokc=B
 Gray Merchant of Asphodel|C|3BB|bomb=4 pow=2 gray
 Grisly Salvage|I|BG|fill=grisly
 Hallowed Fountain|L|-|c=WU
@@ -252,7 +252,7 @@ Vraska, Betrayal's Sting|P|4BB|vraska
 War Machine, Avenging Arsenal|AC|4R|warmachine pow=3 tgh=5 fly leg
 Whispersilk Cloak|A|3|cloak
 Witch-king, Bringer of Ruin|C|4BB|witchking pow=5 tgh=3 fly leg
-Adeline, Resplendent Cathar|C|1WW|pow=1 tgh=4 vig tokatk=3 leg adeline
+Adeline, Resplendent Cathar|C|1WW|pow=1 tgh=4 vig tokatk=3 leg adeline tokc=W
 Aether Hub|L|-|c=A
 Arcane Sanctum|L|-|c=WUB t
 Atraxa, Praetors' Voice|C|GWUB|bomb=5 pow=4 fly vig dt lifelink leg pvprolif
@@ -264,18 +264,18 @@ Coalition Relic|A|3|rock=1:A
 Dispatch|I|W|rem=exile tgt=c needart3
 Duty Beyond Death|I|1W|prot=indes
 Elrond, Lord of Rivendell|C|2U|pow=3 tgh=2 leg
-Emmara, Soul of the Accord|C|GW|pow=2 tokatk=1 leg
+Emmara, Soul of the Accord|C|GW|pow=2 tokatk=1 leg tokc=W
 End-Raze Forerunners|C|5GGG|pow=7 haste vig trample endraze
 Ephemerate|I|W|prot=blink
 Felidar Retreat|E|3W|landfall2
 Garruk's Uprising|E|2G|uprising
 Generous Gift|I|2W|rem=destroy tgt=p rtok=3
 Harmonize|S|2GG|draw=3
-Hornet Queen|C|4GGG|pow=2 fly dt tok=4 tokfly tokdt
+Hornet Queen|C|4GGG|pow=2 fly dt tok=4 tokfly tokdt tokc=G
 Jinnie Fay, Jetmir's Second|C|RGW|pow=3 leg jinnie
 Jungle Shrine|L|-|c=RGW t
-Legion's Landing // Adanto, the First Fort|E|W|tok=1
-March of the Multitudes|I|GWW|tokx convoke toklife
+Legion's Landing // Adanto, the First Fort|E|W|tok=1 tokc=W
+March of the Multitudes|I|GWW|tokx convoke toklife tokc=W
 Mirror Entity|C|2W|mirror pow=1
 Mycoloth|C|3GG|pow=4 mycoloth
 Mystic Remora|E|U|eng=1 remora
@@ -285,13 +285,13 @@ Nicol Bolas, Dragon-God|P|UBBBR|bolas leg
 Overwhelming Stampede|S|3GG|stampede
 Prairie Stream|L|-|c=WU t
 Professional Face-Breaker|C|2R|pow=2 tgh=3 warrior facebreaker
-Rabble Rousing|E|4W|rabble
+Rabble Rousing|E|4W|rabble tokc=GW
 Restoration Angel|C|3W|pow=3 fly flash prot=blink
-Rhys the Redeemed|C|G|pow=1 tokup=1 warrior leg rhys
+Rhys the Redeemed|C|G|pow=1 tokup=1 warrior leg rhys tokc=GW
 Sauron, the Lidless Eye|C|3BR|pow=4 leg lidless
 Savage Lands|L|-|c=BRG t
 Seaside Citadel|L|-|c=GWU t
-Secure the Wastes|I|W|tokx warrior
+Secure the Wastes|I|W|tokx warrior tokc=W
 Shamanic Revelation|S|3GG|drawcre
 Skyclave Apparition|C|1WW|pow=2 rem=exile tgt=nl etb mv4
 Skyshroud Claim|S|3G|lr=2

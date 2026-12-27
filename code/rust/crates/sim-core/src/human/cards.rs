@@ -1636,6 +1636,7 @@ fn sokenzan(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     crate::engine::stack::ability_run_w(g, p, None, Some(c), "two 1/1 Spirits", None, None, 0.0, |g, _| {
         let mut spec = crate::engine::zones::Tokens::new(2, 1);
         spec.sick = false;
+        spec.color = Some(crate::cards::Colors::NONE);
         spec.types = vec!["spirit"];
         crate::engine::zones::make_tokens(g, p, spec).map(|_| ())
     })?;

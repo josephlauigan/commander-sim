@@ -663,6 +663,7 @@ pub fn autotag(rec: &J) -> AutoTags {
                     add!("tokdt");
                 }
             }
+            add!("tokc", token_colors(m.gs(4), l));
             hit = true;
         }
         if let Some(m) = search(r"create (a|two|three|x) treasure tokens?", l) {
@@ -804,4 +805,17 @@ pub fn autotag(rec: &J) -> AutoTags {
         notes,
         game_changer: rec.get("game_changer").map(|v| v.truthy()).unwrap_or(false),
     }
+}
+
+/// a token's printed colours (tag `tokc`, "C": colourless): the colour words before "creature token", or after "that
+/// are" (Hazezon Tamar's Sand Warriors)
+fn token_colors(before: &str, line: &str) -> String {
+    let after = line.split_once("creature tokens that are ").map_or("", |x| x.1.split(" at ").next().unwrap_or(""));
+    let words: Vec<&str> = before.split_whitespace().chain(after.split([' ', ','])).collect();
+    let letters: String = [("white", 'W'), ("blue", 'U'), ("black", 'B'), ("red", 'R'), ("green", 'G')]
+        .iter()
+        .filter(|(w, _)| words.contains(w))
+        .map(|(_, c)| *c)
+        .collect();
+    if letters.is_empty() { "C".into() } else { letters }
 }

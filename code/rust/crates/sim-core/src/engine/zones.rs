@@ -434,6 +434,12 @@ impl Tokens {
     }
 }
 
+/// the printed colours of the tokens a card's tag maker creates (Tag::Tokc: "WG"; "C": colourless). A card with none
+/// recorded makes colourless ones
+pub fn maker_colors(tags: &crate::cards::Tags) -> Option<Colors> {
+    Some(Colors::from_letters(tags.str(Tag::Tokc).unwrap_or("")))
+}
+
 /// p creates tokens; returns the ones that stayed on the battlefield. Python's `make_tokens`.
 pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermId>> {
     if (spec.data.truthy(DataKey::Artifact) || spec.types.contains(&"artifact"))
@@ -2678,7 +2684,7 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
                 fly: t.has(Tag::Tokfly),
                 lifelink: !dt && !t.has(Tag::Tokp),
                 dt,
-                color: if dt { Some(Colors::from_letters("G")) } else { None },
+                color: maker_colors(&t),
                 ..Tokens::new(n.max(0) as u32, t.int(Tag::Tokp).unwrap_or(1))
             },
         )?;
@@ -2705,8 +2711,9 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         }
     }
     if t.has(Tag::Tokbig) {
-        for sz in [2, 3, 4] {
-            make_tokens(g, p, Tokens::new(1, sz))?; // Trostani's Summoner: 2/2, 3/3, 4/4
+        // Trostani's Summoner: a 2/2 white Knight, a 3/3 green Centaur, a 4/4 green Rhino
+        for (sz, col) in [(2, "W"), (3, "G"), (4, "G")] {
+            make_tokens(g, p, Tokens { color: Some(Colors::from_letters(col)), ..Tokens::new(1, sz) })?;
         }
     }
     match t.str(Tag::Fill) {

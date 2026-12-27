@@ -301,7 +301,8 @@ fn ajani_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
             enter_token_copy(g, p, c)?;
         }
         None => {
-            make_tokens(g, p, Tokens { types: vec!["cat", "soldier"], ..Tokens::new(1, 2) })?;
+            let color = Some(crate::cards::Colors::from_letters("W"));
+            make_tokens(g, p, Tokens { color, types: vec!["cat", "soldier"], ..Tokens::new(1, 2) })?;
         }
     }
     Ok(())

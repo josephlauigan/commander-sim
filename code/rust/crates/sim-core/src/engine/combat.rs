@@ -604,13 +604,14 @@ fn attack_triggers_once(
                 archon_attack(g, p, d)?;
             }
             if t.has(Tag::Titan) {
-                make_tokens(g, p, Tokens::new(2, 2))?;
+                make_tokens(g, p, Tokens { color: crate::engine::zones::maker_colors(&t), ..Tokens::new(2, 2) })?;
             }
             if let Some(n) = t.int(Tag::Tokatk) {
                 let att = name.starts_with("Adeline");
                 let n = if att { g.opps(p).count() as u32 } else { n.max(0) as u32 };
-                let made =
-                    make_tokens(g, p, Tokens { attacking: att, sick: !att, lifelink: !att, ..Tokens::new(n, 1) })?;
+                let color = crate::engine::zones::maker_colors(&t);
+                let spec = Tokens { attacking: att, sick: !att, lifelink: !att, color, ..Tokens::new(n, 1) };
+                let made = make_tokens(g, p, spec)?;
                 if att && crate::human::is_human(g, p) {
                     crate::human::gaps_t2::route_adeline(g, p, &made)?; // practice mode: one token per opponent, player or walker
                 } else if att {
@@ -690,7 +691,9 @@ fn attack_triggers_once(
     }
     let rab = find(g, p, Tag::Rabble);
     if own_pass && !rab.is_empty() && trigger_window(g, p, Some(rab[0]), "a Citizen per attacker", None)? {
-        make_tokens(g, p, Tokens::new((rab.len() * atk.len()) as u32, 1))?; // Rabble Rousing: one Citizen per attacker
+        let color = crate::engine::zones::maker_colors(&g.db.get(g.perm(rab[0]).card()).tags);
+        // Rabble Rousing: one Citizen per attacker
+        make_tokens(g, p, Tokens { color, ..Tokens::new((rab.len() * atk.len()) as u32, 1) })?;
     }
     if g.dsl_on {
         g.new_attackers.clear();

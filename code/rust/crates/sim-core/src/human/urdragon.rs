@@ -556,6 +556,8 @@ fn twinflame_tokens_in(g: &mut Game, p: PlayerId, targets: &[PermId], spell: Opt
                 let mut spec = zones::Tokens::new(1, x.pow);
                 spec.tgh = Some(x.tgh);
                 spec.fly = x.fly;
+                spec.color = Some(x.colors);
+                spec.types = x.ttypes.clone();
                 spec.sick = false;
                 zones::make_tokens(g, p, spec)?.first().copied()
             }
