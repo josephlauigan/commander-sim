@@ -1026,8 +1026,12 @@ fn mana_granted(g: &Game, m: PermId, rite: bool) -> bool {
 /// land's unit.
 fn granted_mana(g: &Game, p: PlayerId, rite: bool, manual: bool, u: &mut Vec<Unit>) {
     let pl = g.player(p);
-    if !rite && !g.players.iter().flat_map(|q| &q.perms).any(|&e| g.perm(e).cd.is_some_and(|c| equip_mana(g.db.get(c))))
-    {
+    // (only an attached Equipment grants anything, and that is told before its text is read)
+    let worn = |&e: &PermId| {
+        let x = g.perm(e);
+        x.attached.is_some() && x.cd.is_some_and(|c| equip_mana(g.db.get(c)))
+    };
+    if !rite && !g.players.iter().flat_map(|q| &q.perms).any(worn) {
         return;
     }
     let any = Colors::from_letters("WUBRG"); // "any color", whatever the commander's identity (as Enduring Vitality)
@@ -2558,8 +2562,54 @@ pub(crate) fn plan_with(
     plan_priced(g, u, generic, pips, pool_first).map(|p| (p.used, p.col))
 }
 
+/// `payable` of units each of whose mana is chosen on its own, with nothing lent to them, activated or asking life (most
+/// boards of basic lands, duals and rocks); None for any other. Exact: the pips of every set of kinds must be covered by
+/// the mana of the units that make one of them (Hall's condition), and the rest by any mana
+fn payable_plain(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<bool> {
+    let mut asked = [0u32; 6];
+    for c in pips.chars() {
+        asked[PIPS.iter().position(|&x| x == c).filter(|&k| k < 6)?] += 1;
+    }
+    let wanted = (0..6).filter(|&k| asked[k] > 0).fold(0usize, |set, k| set | 1 << k);
+    // the mana of the units that make exactly each set of the kinds asked
+    let mut makes = [0u64; 64];
+    let mut all = 0u64;
+    for w in u {
+        let simple = w.shape == Shape::Free && w.lent.is_empty() && w.act.is_none() && w.extra == Extra::NONE;
+        if !simple || matches!(w.src, Source::LandAura(_)) || times_over(w).is_some() || can_hurt(g, w.src) {
+            return None;
+        }
+        let mut kinds = (0..5).filter(|&k| w.cols.has(PIPS[k])).fold(0usize, |set, k| set | 1 << k);
+        if wanted & 1 << 5 != 0 && makes_c(g, w) {
+            // (several mana of one tap are {C} or colours, not both)
+            if w.amt > 1 && !w.cols.is_empty() {
+                return None;
+            }
+            kinds |= 1 << 5;
+        }
+        makes[kinds & wanted] += u64::from(w.amt);
+        all += u64::from(w.amt);
+    }
+    if all < u64::from(generic) + pips.chars().count() as u64 {
+        return Some(false);
+    }
+    let mut set = wanted;
+    while set > 0 {
+        let need: u32 = (0..6).filter(|&k| set & 1 << k != 0).map(|k| asked[k]).sum();
+        let have: u64 = (0..64).filter(|&m| m & set != 0).map(|m| makes[m]).sum();
+        if have < u64::from(need) {
+            return Some(false);
+        }
+        set = (set - 1) & wanted;
+    }
+    Some(true)
+}
+
 /// Can `u` pay `generic` + `pips` at all? (`plan_pay` without the search for the best way)
 fn payable(g: &Game, u: &[Unit], generic: u32, pips: &str) -> bool {
+    if let Some(can) = payable_plain(g, u, generic, pips) {
+        return can;
+    }
     if u.iter().any(|w| w.act.is_some()) {
         return enough(u, generic, pips) && plan_filtered(g, u, generic, pips, false, true).is_some();
     }
