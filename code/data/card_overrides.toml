@@ -11137,7 +11137,7 @@ paths_ok = "compiled: {T}, draw a card then discard a card; card code: the {2}, 
 
 ["Settle the Wreckage"]
 types = "I"
-tags = "wipe=exile"
+tags = "wipe=settle"
 dsl = []
-status = "Partial"
-note = "exiles all the creatures of its target player (card code in impls/slotted.rs): attacking or not, and that player searches for no basic lands"
+status = "Full"
+note = "card code in impls/slotted.rs: exiles the attacking creatures of its target player, who may search for as many basic lands, tapped, then shuffles; the AI casts it as it is attacked"
