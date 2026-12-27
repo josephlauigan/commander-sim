@@ -21,6 +21,29 @@ const PROPOSAL_WAIT: Duration = Duration::from_secs(60);
 /// a game (or a waiting game) that was still being made when Quit came
 const ENDED: &str = "The game was ended before it started.";
 
+const OLD_GAME: &str = "This page belongs to another game. Reload the page.";
+
+/// Resolve the browser's seat and its game in one hub critical section. Direct Rust callers already name a seat.
+#[derive(Clone, Copy)]
+pub enum Actor<'a> {
+    Seat(Option<&'a str>),
+    Browser { game: Option<u64>, token: &'a str, local: bool },
+}
+impl Actor<'_> {
+    fn seat(self, st: &State) -> Result<Option<String>, String> {
+        match self {
+            Self::Seat(s) => Ok(s.map(String::from)),
+            Self::Browser { game, token, local } => {
+                if game.is_some_and(|g| g != st.game_no) {
+                    return Err(OLD_GAME.into());
+                }
+                Ok(Hub::seat_in(st, token, local))
+            }
+        }
+    }
+}
+
+#[derive(Clone)]
 pub struct Lobby {
     pub opts: Value,
     pub code: String,
@@ -41,6 +64,8 @@ struct Proposal {
     n: Value,
     at: Instant,
     text: String,
+    target: usize,
+    generation: u64,
 }
 
 impl Proposal {
@@ -65,6 +90,7 @@ impl Drop for Rewinding<'_> {
 #[derive(Default)]
 pub struct State {
     session: Option<Arc<dyn SessionApi>>,
+    info: Option<Info>,
     /// the history of the current game, each event with its routing (see `sse::for_seat`)
     events: Vec<Value>,
     /// seat -> the request waiting for its answer: its event, and the session's number for the decision (`ask`)
@@ -97,6 +123,11 @@ pub struct Hub {
     st: Mutex<State>,
     cond: Condvar,
     stopped: AtomicBool,
+    #[cfg(test)]
+    events_snapshot: crate::TestHook,
+    #[cfg(test)]
+    over_added: crate::TestHook,
+    image_cancel: Mutex<Option<Arc<crate::images::Cancellation>>>,
 }
 
 /// `str(x)` as Python prints a JSON value
@@ -163,6 +194,11 @@ impl Hub {
             st: Mutex::new(st),
             cond: Condvar::new(),
             stopped: AtomicBool::new(false),
+            image_cancel: Mutex::new(None),
+            #[cfg(test)]
+            events_snapshot: Default::default(),
+            #[cfg(test)]
+            over_added: Default::default(),
         })
     }
 
@@ -173,7 +209,7 @@ impl Hub {
     /// stop the background threads (the server is shutting down)
     pub fn shutdown(&self) {
         self.stopped.store(true, Ordering::SeqCst);
-        self.quit();
+        let _ = self.end_game(Actor::Seat(None), false);
     }
 
     // ------------------------------------------------------------------ games
@@ -200,22 +236,31 @@ impl Hub {
         tokens: HashMap<String, String>,
         since: u64,
     ) -> Result<Arc<dyn SessionApi>, String> {
-        self.end();
+        let epoch = self.end_checked(opts.get("game_no").and_then(Value::as_u64), since)?;
         let sess = match sess {
             Some(s) => s,
             None => self.factory.new_session(opts)?,
         };
+        let info = sess.info();
+        let cancel = Arc::new(crate::images::Cancellation::default());
         let (no, replaced);
         {
             let mut st = self.lock();
-            if st.quits != since || self.stopped.load(Ordering::SeqCst) {
+            if st.quits != since
+                || (opts.get("game_no").is_some() && st.game_no != epoch)
+                || self.stopped.load(Ordering::SeqCst)
+            {
                 drop(st);
                 sess.close(Duration::from_secs(30));
                 return Err(ENDED.into());
             }
             st.game_no += 1;
+            if let Some(old) = self.image_cancel.lock().unwrap_or_else(|e| e.into_inner()).replace(cancel.clone()) {
+                old.cancel();
+            }
             // another request's game may have come in while this one was being made: it is ended below
             replaced = st.session.replace(sess.clone()).filter(|old| !Arc::ptr_eq(old, &sess));
+            st.info = Some(info);
             st.events.clear();
             st.pending.clear();
             st.views.clear();
@@ -241,13 +286,19 @@ impl Hub {
         let (h, s, want) = (self.clone(), sess.clone(), opts.get("images").map(truthy).unwrap_or(true));
         std::thread::Builder::new()
             .name("practice-images".into())
-            .spawn(move || h.load_images(s, no, want))
+            .spawn(move || h.load_images(s, no, want, cancel))
             .map_err(|e| e.to_string())?;
         Ok(sess)
     }
 
     /// the loading screen: card images for this game's decks, then the game starts
-    fn load_images(self: &Arc<Self>, sess: Arc<dyn SessionApi>, no: u64, want_images: bool) {
+    fn load_images(
+        self: &Arc<Self>,
+        sess: Arc<dyn SessionApi>,
+        no: u64,
+        want_images: bool,
+        cancel: Arc<crate::images::Cancellation>,
+    ) {
         let (mut found, mut printed) = Default::default();
         if want_images {
             let info = sess.info();
@@ -258,7 +309,7 @@ impl Hub {
             }
             let mut progress =
                 |d: usize, t: usize| self.feed(no, &sess, json!({"kind": "loading", "done": d, "total": t}));
-            match self.images.prepare_online(&names, &prints, &mut progress) {
+            match self.images.prepare_online_cancellable(&names, &prints, &mut progress, &cancel) {
                 Ok(f) => (found, printed) = f,
                 Err(e) => {
                     // images are a nicety: the game starts without them, with the ones already on disk
@@ -270,44 +321,80 @@ impl Hub {
         }
         // `printed`: each deck's own printings (deck key -> card name -> files of each copy); `images` by name
         self.feed(no, &sess, json!({"kind": "images", "images": found, "printed": printed}));
-        // the start is made under the lock: a Quit or a newer game comes before this check, and the game does not
-        // start, or after the start, and closes it
+        // Snapshot permission under the hub lock; Session::start checks its own closed state if Quit follows.
         let st = self.lock();
         if st.game_no != no || st.session.is_none() || self.stopped.load(Ordering::SeqCst) {
             return; // replaced or quit while loading
         }
-        sess.start();
         drop(st);
+        sess.start();
     }
 
     /// an event of the hub's own into the history of game `no`
     fn feed(&self, no: u64, sess: &Arc<dyn SessionApi>, ev: Value) {
         let mut st = self.lock();
-        if st.game_no == no {
+        if st.game_no == no && st.session.as_ref().is_some_and(|s| Arc::ptr_eq(s, sess)) {
             self.add(&mut st, ev, sess);
         }
     }
 
     /// Quit: the running game and the waiting one end, and so does one still being made
     pub fn quit(&self) {
-        self.lock().quits += 1;
-        self.end();
+        let _ = self.quit_from(Actor::Seat(None));
     }
 
-    /// end the running game and the waiting one, for what takes their place
-    fn end(&self) {
+    pub fn quit_from(&self, actor: Actor<'_>) -> Option<String> {
+        self.end_game(actor, true)
+    }
+
+    fn end_game(&self, actor: Actor<'_>, forget: bool) -> Option<String> {
         let sess = {
             let mut st = self.lock();
-            let s = st.session.take();
-            st.pending.clear();
-            st.lobby = None;
-            st.proposal = None;
-            self.cond.notify_all();
-            s
+            if let Err(e) = actor.seat(&st) {
+                return Some(e);
+            }
+            st.quits += 1;
+            self.detach(&mut st, forget)
         };
         if let Some(s) = sess {
-            s.close(Duration::from_secs(30)); // its engine thread may be mid-playout
+            s.close(Duration::from_secs(30));
         }
+        None
+    }
+
+    /// Detach and remove only this game's autosave under the same lock as installation and autosave writes.
+    fn detach(&self, st: &mut State, forget: bool) -> Option<Arc<dyn SessionApi>> {
+        let s = st.session.take();
+        if let Some(c) = self.image_cancel.lock().unwrap_or_else(|e| e.into_inner()).take() {
+            c.cancel();
+        }
+        if forget {
+            self.forget_autosave();
+        }
+        st.pending.clear();
+        st.lobby = None;
+        st.proposal = None;
+        self.cond.notify_all();
+        s
+    }
+
+    fn end_checked(&self, expected: Option<u64>, since: u64) -> Result<u64, String> {
+        let (sess, no) = {
+            let mut st = self.lock();
+            if expected.is_some_and(|n| n != st.game_no) {
+                return Err(OLD_GAME.into());
+            }
+            if st.quits != since {
+                return Err(ENDED.into());
+            }
+            let sess = self.detach(&mut st, false);
+            st.game_no += 1;
+            (sess, st.game_no)
+        };
+        if let Some(s) = sess {
+            s.close(Duration::from_secs(30));
+        }
+        Ok(no)
     }
 
     // ------------------------------------------------------------------ two players
@@ -349,11 +436,11 @@ impl Hub {
                 return Err(first_err.unwrap_or_default());
             }
         }
-        self.end();
+        let epoch = self.end_checked(opts.get("game_no").and_then(Value::as_u64), since)?;
         let code = format!("{:06}", u32::from_le_bytes(random_bytes(4).try_into().unwrap_or([0; 4])) % 1_000_000);
         let info = sess.as_ref().map(|s| s.info());
         let mut st = self.lock();
-        if st.quits != since {
+        if st.quits != since || st.game_no != epoch {
             return Err(ENDED.into());
         }
         st.lobby = Some(Lobby {
@@ -375,10 +462,24 @@ impl Hub {
 
     /// the second person joins the waiting game with its code; `None`, or why not
     pub fn join(self: &Arc<Self>, token: &str, code: &Value, deck: &Value) -> Option<String> {
+        self.join_from(None, token, code, deck)
+    }
+    pub fn join_from(
+        self: &Arc<Self>,
+        expected: Option<u64>,
+        token: &str,
+        code: &Value,
+        deck: &Value,
+    ) -> Option<String> {
         let since;
+        let epoch;
         let lb = {
-            let mut st = self.lock();
+            let st = self.lock();
+            if expected.is_some_and(|n| n != st.game_no) {
+                return Some(OLD_GAME.into());
+            }
             since = st.quits;
+            epoch = st.game_no;
             let Some(lb) = st.lobby.as_ref() else {
                 return Some("There is no game waiting for a second player.".into());
             };
@@ -404,50 +505,49 @@ impl Hub {
             if token == lb.host {
                 return Some("This browser is the host's: join from the other computer.".into());
             }
-            // a fresh lobby checks this deck against the table's settings now, so a deck the format refuses is refused
-            // before the lobby is taken (a loaded one is pinned to its partner above). The factory never takes this lock.
-            if lb.session.is_none() {
-                if let Err(why) = self.factory.check_two(&lb.opts, deck_s) {
-                    return Some(why);
-                }
-            }
-            st.lobby.take()?
+            lb.clone()
         };
         let deck = deck.as_str().unwrap_or("").to_string();
-        let tokens: HashMap<String, String> =
-            [(lb.host.clone(), lb.deck.clone()), (token.to_string(), deck.clone())].into();
-        let r = match &lb.session {
-            None => {
-                let mut o = obj(&lb.opts);
-                o.insert("partner".into(), json!(deck));
-                self.new_game_since(&Value::Object(o), None, tokens, since)
+        if lb.session.is_none() {
+            if let Err(why) = self.factory.check_two(&lb.opts, &deck) {
+                return Some(why);
             }
-            Some(s) => {
-                let o =
-                    json!({"tools": lb.opts["tools"], "images": lb.opts.get("images").cloned().unwrap_or(json!(true))});
-                self.new_game_since(&o, Some(s.clone()), tokens, since)
-            }
-        };
-        let why = r.err()?;
-        // refused after the lobby was taken (`new_game` can still refuse): put it back, so the host keeps the
-        // waiting game and its code. Not over a lobby or game that replaced it meanwhile, and not a lobby that held
-        // a session (`new_game` may have closed it before refusing), and not after a Quit
-        let mut st = self.lock();
-        if st.lobby.is_none() && st.session.is_none() && st.quits == since && lb.session.is_none() {
-            st.lobby = Some(lb);
-            self.cond.notify_all();
         }
-        Some(why)
+        let mut opts = obj(&lb.opts);
+        opts.insert("game_no".into(), json!(epoch));
+        opts.insert("partner".into(), json!(deck));
+        let opts = Value::Object(opts);
+        // A refusal leaves the lobby in place. Build before claiming it, then recheck its identity atomically.
+        let sess = match &lb.session {
+            Some(s) => s.clone(),
+            None => match self.factory.new_session(&opts) {
+                Ok(s) => s,
+                Err(why) => return Some(why),
+            },
+        };
+        {
+            let mut st = self.lock();
+            if st.quits != since || st.game_no != epoch || st.lobby.as_ref().is_none_or(|l| l.code != lb.code) {
+                drop(st);
+                if lb.session.is_none() {
+                    sess.close(Duration::from_secs(30));
+                }
+                return Some("There is no game waiting for a second player.".into());
+            }
+            st.lobby = None;
+        }
+        let tokens: HashMap<String, String> = [(lb.host, lb.deck), (token.to_string(), deck)].into();
+        self.new_game_since(&opts, Some(sess), tokens, since).err()
     }
 
     /// the waiting game as a page sees it: the host also gets the code and the address to give
-    fn lobby_info(&self, lb: Option<&Lobby>, local: bool) -> Value {
+    fn lobby_info(&self, lb: Option<&Lobby>, local: bool, addresses: &[String]) -> Value {
         let Some(lb) = lb else { return Value::Null };
         let mut d = json!({"deck": lb.deck, "partner": lb.partner, "tier": lb.tier, "loaded": lb.session.is_some(),
             "format": lb.format.as_deref().unwrap_or("commander")});
         if local {
             d["code"] = json!(lb.code);
-            d["addresses"] = json!(if self.lan { lan_addresses() } else { vec![] });
+            d["addresses"] = json!(addresses);
         }
         d
     }
@@ -462,34 +562,66 @@ impl Hub {
         if let Some(s) = st.tokens.get(token) {
             return Some(s.clone());
         }
-        if local { st.session.as_ref().map(|s| s.info().deck) } else { None }
+        if local { st.session.as_ref().and(st.info.as_ref()).map(|i| i.deck.clone()) } else { None }
     }
 
     /// Undo (`what` "undo": seat's last n answers) or Try it ("tryit": seat's decision n). One person: done now.
     /// Two: the other person is asked first. Returns (why not, the name asked)
     pub fn request_rewind(&self, seat: &str, what: &'static str, n: &Value) -> (Option<String>, Option<String>) {
-        let sess;
+        self.request_rewind_from(Actor::Seat(Some(seat)), what, n)
+    }
+
+    pub fn request_rewind_from(
+        &self,
+        actor: Actor<'_>,
+        what: &'static str,
+        n: &Value,
+    ) -> (Option<String>, Option<String>) {
+        let (sess, seat, no) = {
+            let st = self.lock();
+            let seat = match actor.seat(&st) {
+                Ok(Some(s)) => s,
+                Ok(None) => return (Some("You have no seat in this game.".into()), None),
+                Err(e) => return (Some(e), None),
+            };
+            let Some(sess) = st.session.clone() else { return (Some("There is no game running.".into()), None) };
+            if st.rewinding == Some(st.game_no) {
+                return (Some(BUSY.into()), None);
+            }
+            (sess, seat, st.game_no)
+        };
+        let info = sess.info();
+        let generation = sess.generation();
+        let busy = sess.busy();
+        let undo_target = sess.undo_point(n.as_i64().unwrap_or(1), &seat);
+        let seats = sess.answer_seats();
+        let has_try = what != "tryit" || sess.has_try_entry(n, &seat);
+        if sess.generation() != generation {
+            return (Some(BUSY.into()), None);
+        }
         {
             let mut st = self.lock();
-            let Some(s) = st.session.clone() else { return (Some("There is no game running.".into()), None) };
-            sess = s;
+            if st.game_no != no || st.session.as_ref().is_none_or(|s| !Arc::ptr_eq(s, &sess)) {
+                return (Some("There is no game running.".into()), None);
+            }
+            let seat = seat.as_str();
             if what == "undo" && !st.tools.get("undo").map(truthy).unwrap_or(true) {
                 return (Some("Undo is switched off for this game.".into()), None);
             }
-            let info = sess.info();
             let other = info.humans.iter().find(|k| k.as_str() != seat).cloned();
             if let Some(other) = other {
                 // what is asked is read from the game: not while it is being taken back
-                if st.rewinding == Some(st.game_no) || sess.busy() {
+                if st.rewinding == Some(st.game_no) || busy {
                     return (Some(BUSY.into()), None);
                 }
-                let (what_text, also);
+                let (what_text, also, target);
                 if what == "undo" {
                     let nn = n.as_i64().unwrap_or(1);
-                    let Some(to) = sess.undo_point(nn, seat) else {
+                    let Some(to) = undo_target else {
                         return (Some("Nothing to undo yet.".into()), None);
                     };
-                    let theirs = sess.answer_seats().iter().skip(to).filter(|k| **k == other).count();
+                    target = to;
+                    let theirs = seats.iter().skip(to).filter(|k| **k == other).count();
                     what_text = if nn == 1 {
                         "to take back their last action".to_string()
                     } else {
@@ -504,9 +636,10 @@ impl Hub {
                         String::new()
                     };
                 } else {
-                    if !sess.has_try_entry(n, seat) {
+                    if !has_try {
                         return (Some("That decision has no AI choice to try.".into()), None);
                     }
+                    target = n.as_u64().unwrap_or(usize::MAX as u64) as usize;
                     what_text = "to try the AI's choice at one of their decisions".to_string();
                     also = " The game goes back to that decision for both of you.".to_string();
                 }
@@ -523,15 +656,24 @@ impl Hub {
                 let name = info.name_of(seat);
                 let id = st.next_proposal;
                 st.next_proposal += 1;
-                let text = format!("{name} asks {what_text}.{also}");
-                let p =
-                    Proposal { id, by: seat.into(), to: other.clone(), what, n: n.clone(), at: Instant::now(), text };
+                let text = format!("{name} asks {what_text}.{also} Any answers given after this request also go back.");
+                let p = Proposal {
+                    id,
+                    by: seat.into(),
+                    to: other.clone(),
+                    what,
+                    n: n.clone(),
+                    at: Instant::now(),
+                    text,
+                    target,
+                    generation,
+                };
                 self.push(&mut st, p.event());
                 st.proposal = Some(p);
                 return (None, Some(info.name_of(&other)));
             }
         }
-        (self.rewind(&sess, what, n, seat), None)
+        (self.rewind(&sess, what, n, &seat), None)
     }
 
     fn rewind(&self, sess: &Arc<dyn SessionApi>, what: &str, n: &Value, seat: &str) -> Option<String> {
@@ -540,9 +682,17 @@ impl Hub {
 
     /// the other person's answer to an Undo or Try it; `None`, or why not
     pub fn approve(&self, seat: Option<&str>, pid: &Value, yes: bool) -> Option<String> {
-        let (sess, what, n, by, no);
+        self.approve_from(Actor::Seat(seat), pid, yes)
+    }
+    pub fn approve_from(&self, actor: Actor<'_>, pid: &Value, yes: bool) -> Option<String> {
+        let (sess, what, n, by, no, target, generation);
         {
             let mut st = self.lock();
+            let seat = match actor.seat(&st) {
+                Ok(s) => s,
+                Err(e) => return Some(e),
+            };
+            let seat = seat.as_deref();
             let ok = matches!((&st.session, &st.proposal), (Some(_), Some(p)) if pid.as_u64() == Some(p.id) && Some(p.to.as_str()) == seat);
             if !ok {
                 return Some("That request is no longer open.".into());
@@ -551,16 +701,17 @@ impl Hub {
             let s = st.session.clone()?;
             self.push(&mut st, json!({"kind": "proposal_done", "id": p.id}));
             if !yes {
-                let who = s.info().name_of(seat.unwrap_or(""));
+                let who =
+                    st.info.as_ref().map_or_else(|| seat.unwrap_or("").to_string(), |i| i.name_of(seat.unwrap_or("")));
                 let text = format!("{who} said no to the {}.", if p.what == "undo" { "Undo" } else { "Try it" });
                 self.push(&mut st, json!({"kind": "declined", "seat": p.by, "text": text}));
                 return None;
             }
-            (sess, what, n, by, no) = (s, p.what, p.n, p.by, st.game_no);
+            (sess, what, n, by, no, target, generation) = (s, p.what, p.n, p.by, st.game_no, p.target, p.generation);
             st.rewinding = Some(no);
         }
         let rewinding = Rewinding(self, no);
-        let why = self.rewind(&sess, what, &n, &by);
+        let why = sess.rewind_to(target, generation, what, &n, &by);
         drop(rewinding);
         if let Some(w) = &why {
             let mut st = self.lock();
@@ -583,16 +734,9 @@ impl Hub {
                 return;
             }
             for ev in evs {
-                {
-                    let mut st = self.lock();
-                    if st.game_no != no || st.session.is_none() {
-                        return; // a newer game replaced this one (or it was ended)
-                    }
-                    self.add(&mut st, ev.clone(), &sess);
-                    // under the same lock: a newer game's autosave is not the one removed
-                    if ev["kind"] == "over" && ev["how"] != "closed" {
-                        self.forget_autosave();
-                    }
+                self.refresh_proposal(&sess);
+                if !self.process_event(&sess, no, ev.clone()) {
+                    return;
                 }
                 if ev["kind"] == "request" && sess.info().partner.is_none() {
                     self.autosave(&sess, no);
@@ -605,9 +749,23 @@ impl Hub {
         }
     }
 
+    fn process_event(&self, sess: &Arc<dyn SessionApi>, no: u64, ev: Value) -> bool {
+        let mut st = self.lock();
+        if st.game_no != no || st.session.is_none() {
+            return false;
+        }
+        self.add(&mut st, ev.clone(), sess);
+        if ev["kind"] == "over" && ev["how"] != "closed" {
+            #[cfg(test)]
+            self.over_added.run();
+            self.forget_autosave();
+        }
+        true
+    }
+
     /// (holding the lock) record one session event
-    fn add(&self, st: &mut State, ev: Value, sess: &Arc<dyn SessionApi>) {
-        let info = sess.info();
+    fn add(&self, st: &mut State, ev: Value, _sess: &Arc<dyn SessionApi>) {
+        let Some(info) = st.info.clone() else { return };
         let kind = ev["kind"].as_str().unwrap_or("").to_string();
         if kind == "reset" {
             // Undo: the game restarts; what came before is replayed
@@ -674,23 +832,60 @@ impl Hub {
     }
 
     pub fn answer(&self, seat: Option<&str>, rid: &Value, value: Value) -> Option<String> {
+        self.answer_from(Actor::Seat(seat), rid, value)
+    }
+    pub fn answer_from(&self, actor: Actor<'_>, rid: &Value, value: Value) -> Option<String> {
         const ANSWERED: &str = "That decision has already been answered.";
         let mut st = self.lock();
         let Some(s) = st.session.clone() else { return Some("There is no game running.".into()) };
+        let seat = match actor.seat(&st) {
+            Ok(s) => s,
+            Err(e) => return Some(e),
+        };
+        let seat = seat.as_deref();
         let p = seat.and_then(|k| st.pending.get(k));
         let Some(&(_, ask)) = p.filter(|(p, _)| p["id"] == *rid && !rid.is_null()) else {
             return Some(ANSWERED.into());
         };
         let seat_s = seat?.to_string();
         st.pending.remove(&seat_s);
-        // The session has the last word: it may have rewound since the request was read. Under the hub's lock, so that
-        // what it asks next is not read before "decided".
+        let who = st.info.as_ref().map_or_else(|| seat_s.clone(), |i| i.name_of(&seat_s));
+        self.push(&mut st, json!({"kind": "decided", "by": seat_s, "who": who}));
+        drop(st);
         if !s.answer_ask(&seat_s, ask, value) {
             return Some(ANSWERED.into());
         }
-        let who = s.info().name_of(&seat_s);
-        self.push(&mut st, json!({"kind": "decided", "by": seat_s, "who": who})); // answered: no longer waiting
+        self.refresh_proposal(&s);
+
         None
+    }
+
+    fn refresh_proposal(&self, sess: &Arc<dyn SessionApi>) {
+        let seats = sess.answer_seats();
+        let generation = sess.generation();
+        let mut st = self.lock();
+        if st.session.as_ref().is_none_or(|s| !Arc::ptr_eq(s, sess)) {
+            return;
+        }
+        let Some(p) = st.proposal.as_mut() else {
+            return;
+        };
+        let text = if p.generation != generation || p.target >= seats.len() {
+            "That decision no longer exists; decline this request and ask again.".to_string()
+        } else {
+            let mine = seats[p.target..].iter().filter(|s| **s == p.by).count();
+            let theirs = seats[p.target..].iter().filter(|s| **s == p.to).count();
+            format!(
+                "Return to the requested decision (answer {}). This will take back {mine} of their answers and {theirs} of yours, including all answers given since the request.{}",
+                p.target + 1,
+                if p.what == "tryit" { " Then try the AI's choice." } else { "" }
+            )
+        };
+        if text != p.text {
+            p.text = text;
+            let ev = p.event();
+            self.push(&mut st, ev);
+        }
     }
 
     pub fn undo(&self, n: i64, seat: Option<&str>) -> Option<String> {
@@ -703,8 +898,12 @@ impl Hub {
     // ------------------------------------------------------------------ saved games
     /// the file's name, or why not
     pub fn save(&self) -> Result<String, String> {
+        self.save_from(Actor::Seat(None))
+    }
+    pub fn save_from(&self, actor: Actor<'_>) -> Result<String, String> {
         let (sess, tools) = {
             let st = self.lock();
+            actor.seat(&st)?;
             (st.session.clone(), st.tools.clone())
         };
         let Some(sess) = sess else { return Err("There is no game to save.".into()) };
@@ -734,21 +933,25 @@ impl Hub {
     fn autosave(&self, sess: &Arc<dyn SessionApi>, no: u64) {
         let Ok(mut data) = sess.saved(Some(Duration::from_millis(500))) else { return };
         data["saved_at"] = json!(now("%Y-%m-%d %H:%M"));
-        // The state lock is held through the write: a quit, a new game or a load (which take it to end this game)
-        // either come before the check, so nothing is written, or after the rename, so their cleanup removes it.
-        // (Writing after the check, unlocked, could put a finished game's file back after Quit removed it.)
-        let st = self.lock();
-        if st.game_no != no || st.session.is_none() {
-            return;
-        }
-        data["tools"] = Value::Object(st.tools.clone());
+        // Serialize and write without the hub lock. Only publication is coupled to this game's identity.
+        data["tools"] = {
+            let st = self.lock();
+            if st.game_no != no || st.session.is_none() {
+                return;
+            }
+            Value::Object(st.tools.clone())
+        };
         if std::fs::create_dir_all(&self.saves).is_err() {
             return;
         }
-        let tmp = self.saves.join(format!("{AUTOSAVE}.tmp"));
+        let tmp = self.saves.join(format!("{AUTOSAVE}.{no}.tmp"));
         if std::fs::write(&tmp, data.to_string()).is_ok() {
-            let _ = std::fs::rename(tmp, self.saves.join(AUTOSAVE));
+            let st = self.lock();
+            if st.game_no == no && st.session.is_some() {
+                let _ = std::fs::rename(&tmp, self.saves.join(AUTOSAVE));
+            }
         }
+        let _ = std::fs::remove_file(tmp);
     }
 
     pub fn forget_autosave(&self) {
@@ -787,6 +990,22 @@ impl Hub {
 
     /// `Ok(None)`, `Ok(Some(code))` for a two-player game (it waits for the second person), or the reason it can't
     pub fn load(self: &Arc<Self>, name: &Value, images: bool, host: &str) -> Result<Option<String>, String> {
+        self.load_from(None, name, images, host)
+    }
+    pub fn load_from(
+        self: &Arc<Self>,
+        expected: Option<u64>,
+        name: &Value,
+        images: bool,
+        host: &str,
+    ) -> Result<Option<String>, String> {
+        let (epoch, since) = {
+            let st = self.lock();
+            if expected.is_some_and(|n| n != st.game_no) {
+                return Err(OLD_GAME.into());
+            }
+            (st.game_no, st.quits)
+        };
         let no_save = || "No such saved game.".to_string();
         let path = safe_join(&self.saves, &pystr(name)).filter(|p| p.is_file()).ok_or_else(no_save)?;
         let load = || -> Result<(Value, Arc<dyn SessionApi>), String> {
@@ -800,7 +1019,6 @@ impl Hub {
             let compare = tools.get("compare").map(truthy).unwrap_or(true);
             Ok((tools, self.factory.load_session(&data, compare)?))
         };
-        let since = self.quits();
         let (tools, sess) = load().map_err(|e| format!("That saved game can't be loaded: {e}"))?;
         let info = sess.info();
         if info.partner.is_some() {
@@ -809,14 +1027,19 @@ impl Hub {
             }
             return self
                 .open_lobby_since(
-                    &json!({"tools": tools, "images": images, "tier": info.tier}),
+                    &json!({"tools": tools, "images": images, "tier": info.tier, "game_no": epoch}),
                     host,
                     Some(sess),
                     since,
                 )
                 .map(Some);
         }
-        self.new_game_since(&json!({"tools": tools, "images": images}), Some(sess), HashMap::new(), since)?;
+        self.new_game_since(
+            &json!({"tools": tools, "images": images, "game_no": epoch}),
+            Some(sess),
+            HashMap::new(),
+            since,
+        )?;
         Ok(None)
     }
 
@@ -828,16 +1051,39 @@ impl Hub {
     }
 
     pub fn set_autopass(&self, seat: Option<&str>, mode: &Value) -> Option<String> {
+        self.set_autopass_from(Actor::Seat(seat), mode)
+    }
+    pub fn set_autopass_from(&self, actor: Actor<'_>, mode: &Value) -> Option<String> {
+        let (sess, seat, no) = {
+            let st = self.lock();
+            let seat = match actor.seat(&st) {
+                Ok(Some(s)) => s,
+                Ok(None) => return Some("You have no seat in this game.".into()),
+                Err(e) => return Some(e),
+            };
+            let Some(sess) = st.session.clone() else { return Some("There is no game running.".into()) };
+            (sess, seat, st.game_no)
+        };
+        let why = sess.set_autopass(&seat, mode);
         let st = self.lock();
-        let Some(sess) = &st.session else { return Some("There is no game running.".into()) };
-        let Some(seat) = seat else { return Some("You have no seat in this game.".into()) };
-        sess.set_autopass(seat, mode)
+        if st.game_no != no || st.session.is_none() {
+            return Some("There is no game running.".into());
+        }
+        why
     }
 
     pub fn hint(&self, seat: Option<&str>) -> Result<Value, String> {
+        self.hint_from(Actor::Seat(seat))
+    }
+    pub fn hint_from(&self, actor: Actor<'_>) -> Result<Value, String> {
+        let seat;
         let sess = {
             let st = self.lock();
             let Some(sess) = st.session.clone() else { return Err("There is no game running.".into()) };
+            seat = actor.seat(&st)?;
+            if st.rewinding == Some(st.game_no) {
+                return Err(BUSY.into());
+            }
             if seat.is_none() {
                 return Err("You have no seat in this game.".into());
             }
@@ -846,8 +1092,11 @@ impl Hub {
             }
             sess
         };
+        if sess.busy() {
+            return Err(BUSY.into());
+        }
         let before = sess.generation();
-        let hint = sess.hint(seat.unwrap_or(""));
+        let hint = sess.hint(seat.as_deref().unwrap_or(""));
         // worked out for a game that a rewind or a Quit has since taken away
         if sess.generation() != before {
             return Err("There is no decision waiting for you.".into());
@@ -856,22 +1105,39 @@ impl Hub {
     }
 
     pub fn state(&self, seat: Option<&str>, local: bool) -> Value {
-        let st = self.lock();
+        let addresses = if local && self.lan { lan_addresses() } else { vec![] };
+        let (st, autopass) = loop {
+            let (sess, no) = {
+                let st = self.lock();
+                (st.session.clone(), st.game_no)
+            };
+            let autopass = match (&sess, seat) {
+                (Some(s), Some(seat)) => s.autopass_of(seat),
+                _ => "respond".into(),
+            };
+            if let Some(s) = &sess {
+                self.refresh_proposal(s);
+            }
+            let st = self.lock();
+            if st.game_no == no && st.session.is_some() == sess.is_some() {
+                break (st, autopass);
+            }
+        };
         let sess = st.session.as_ref();
         let game = match (sess, seat) {
-            (Some(s), Some(seat)) => {
-                let i: Info = s.info();
+            (Some(_), Some(seat)) => {
+                let i = st.info.as_ref().expect("installed session metadata");
                 json!({"deck": i.deck, "tier": i.tier, "format": i.format, "seed": i.seed, "seats": i.seats, "profile": i.profile, "ai": i.ai,
                     "tools": st.tools, "you": seat, "humans": i.humans,
-                    "names": i.names.iter().cloned().collect::<HashMap<_, _>>(), "autopass": s.autopass_of(seat)})
+                    "names": i.names.iter().cloned().collect::<HashMap<_, _>>(), "autopass": autopass})
             }
             _ => Value::Null,
         };
         let p =
             st.proposal.as_ref().filter(|p| Some(p.to.as_str()) == seat).map(|p| json!({"id": p.id, "text": p.text}));
         let pending = seat.and_then(|k| st.pending.get(k)).map(|p| p.0.clone());
-        json!({"game": game, "busy": sess.is_some() && seat.is_none(), "host": local, "lan": self.lan,
-            "lobby": self.lobby_info(st.lobby.as_ref(), local), "view": seat.and_then(|k| st.views.get(k)).cloned(),
+        json!({"game_no": st.game_no, "game": game, "busy": sess.is_some() && seat.is_none(), "host": local, "lan": self.lan,
+            "lobby": self.lobby_info(st.lobby.as_ref(), local, &addresses), "view": seat.and_then(|k| st.views.get(k)).cloned(),
             "pending": pending, "images": st.images, "printed": st.printed,
             "last_event": st.events.last().map(|e| e["id"].clone()).unwrap_or(json!(0)),
             "proposal": p})
@@ -886,6 +1152,8 @@ impl Hub {
     /// game may give the browser another seat, which must not see the old game as that seat)
     pub fn events_for(&self, since: u64, timeout: Duration, token: &str, local: bool) -> (Vec<Value>, Option<String>) {
         let (st, evs) = self.events_locked(since, timeout);
+        #[cfg(test)]
+        self.events_snapshot.run();
         let seat = Self::seat_in(&st, token, local);
         (evs, seat)
     }
@@ -927,3 +1195,7 @@ pub fn truthy(v: &Value) -> bool {
         Value::Object(o) => !o.is_empty(),
     }
 }
+
+#[cfg(test)]
+#[path = "../hub_race_tests.rs"]
+mod race_tests;

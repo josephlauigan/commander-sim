@@ -30,9 +30,13 @@ function loading(done, total) {
   box.querySelector('.bar').setAttribute('aria-valuenow', pct);
 }
 
+let gameNo = 0;
 async function api(path, body) {
+  if (body !== undefined) body = { ...body, game_no: gameNo };
   const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  return { ok: r.ok, data: await r.json() };
+  const data = await r.json();
+  if (path === '/api/state' && r.ok) gameNo = data.game_no;
+  return { ok: r.ok, data };
 }
 
 // ------------------------------------------------------------------ the table
