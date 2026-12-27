@@ -1153,11 +1153,30 @@ pub fn can_pay_x(g: &Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
 /// K'rrik pips cost (2 each, as `do_cast_with` does). False, nothing paid, if the mana can't (or X is too large to price)
 pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -> Res<bool> {
     let Some(xt) = x_total(x, per) else { return Ok(false) };
-    let (gn, pips) = cost_of_x(g, p, c, xt);
-    if !can_pay_spell(g, p, c, gn, &pips, cv) || !pay_spell(g, p, c, gn, &pips, cv)? {
-        return Ok(false);
-    }
-    let life = phyrexian_life(g, p, c, &pips);
+    let (gn, mut pips) = cost_of_x(g, p, c, xt);
+    let life = if crate::human::is_human(g, p) {
+        // a person's price keeps every symbol, and they choose the life (Garth One-Eye's Terror under K'rrik)
+        use crate::human::{legal, mana};
+        (_, pips) = legal::quoted(g, p, c, |g| cost_of_x(g, p, c, xt));
+        legal::unwritten_symbols(g, p, c, &mut pips);
+        let ways = legal::payment_ways(g, p, c, gn, &pips, 0);
+        if ways.is_empty() {
+            return Ok(false);
+        }
+        let phy = legal::life_symbols(g, p, c, &pips);
+        let name = g.db.get(c).name.to_string();
+        let Some(k) = mana::ask_way(g, p, &name, &phy, &ways)? else { return Ok(false) };
+        pips = ways[k].1.clone();
+        if !pay_spell(g, p, c, gn, &pips, cv)? {
+            return Ok(false);
+        }
+        ways[k].0
+    } else {
+        if !can_pay_spell(g, p, c, gn, &pips, cv) || !pay_spell(g, p, c, gn, &pips, cv)? {
+            return Ok(false);
+        }
+        phyrexian_life(g, p, c, &pips)
+    };
     if life > 0 {
         lose_life(g, p, life, Some(p), "life", None)?;
     }

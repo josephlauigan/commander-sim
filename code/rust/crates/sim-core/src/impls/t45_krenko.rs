@@ -267,7 +267,7 @@ pub fn life_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
         return Ok(true);
     }
     let human = crate::human::is_human(g, actor);
-    if g.player(actor).life < 2 || (!human && g.player(actor).life <= 4) {
+    if !crate::engine::mana::can_pay_life(g, actor, 2) || (!human && g.player(actor).life <= 4) {
         return Ok(false); // (the AI keeps its life above 2 after the payment)
     }
     if human {

@@ -52,7 +52,7 @@ fn live_creature(g: &Game, m: PermId) -> bool {
 }
 
 fn deathtouch(g: &Game, m: PermId) -> bool {
-    g.perm(m).dt || crate::engine::combat::kw(g, m, "deathtouch")
+    crate::engine::combat::deathtouch(g, m)
 }
 
 fn is_walker(g: &Game, m: PermId) -> bool {

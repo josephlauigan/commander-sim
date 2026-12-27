@@ -456,11 +456,16 @@ pub fn flashback_price_with(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &
     let d = g.db.get(c);
     let printed = d.tags.str(Tag::Fb).filter(|s| !s.is_empty()).map(|s| {
         let (gn, pips) = parse_cost(s);
-        cost_of_alt(g, p, c, gn + more, &format!("{pips}{syms}"))
+        crate::human::legal::quoted(g, p, c, |g| cost_of_alt(g, p, c, gn + more, &format!("{pips}{syms}")))
     });
     // (the mark is `Player::fb_grant`, read for a person and for the AI alike)
-    let granted = ((d.instant || d.sorcery) && crate::human::cards::granted_flashback(g, p, c))
-        .then(|| crate::engine::cast::price_with(g, p, c, more, syms));
+    let granted = ((d.instant || d.sorcery) && crate::human::cards::granted_flashback(g, p, c)).then(|| {
+        if crate::human::is_human(g, p) {
+            crate::human::legal::base_cost_with(g, p, c, more, syms)
+        } else {
+            crate::engine::cast::price_with(g, p, c, more, syms)
+        }
+    });
     let total = |x: &(u32, String)| x.0 + x.1.chars().count() as u32;
     match (printed, granted) {
         (Some(a), Some(b)) => Some(if total(&b) < total(&a) { b } else { a }),

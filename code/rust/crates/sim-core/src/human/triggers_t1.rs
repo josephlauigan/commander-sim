@@ -376,7 +376,7 @@ pub fn sylvan_library(g: &mut Game, p: PlayerId) -> Res {
     )?;
     for c in picked {
         let name = choices::card_label(g, c);
-        let can_pay = g.player(p).life >= 4;
+        let can_pay = crate::engine::mana::can_pay_life(g, p, 4);
         let mut labels = vec!["put it on top of your library".to_string()];
         if can_pay {
             labels.push("pay 4 life and keep it".to_string());

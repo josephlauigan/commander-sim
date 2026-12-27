@@ -451,7 +451,14 @@ fn forge_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 pub(crate) fn forge_exile(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || g.perm(src).tapped || g.player(p).library.is_empty() || g.player(p).life <= 1 {
+    // (the AI keeps its last life; a person may pay it)
+    let spare = crate::human::is_human(g, p) || g.player(p).life > 1;
+    if !live(g, src)
+        || g.perm(src).tapped
+        || g.player(p).library.is_empty()
+        || !spare
+        || !crate::engine::mana::can_pay_life(g, p, 1)
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

@@ -150,7 +150,9 @@ pub fn ring_tempt(g: &mut Game, p: PlayerId) -> Res {
         for _ in find(g, p, Tag::Callring) {
             // Call of the Ring: you may pay 2 life to draw a card (not from an empty library)
             if hum {
-                if choices::yes_no(g, p, "Call of the Ring: pay 2 life to draw a card?")? {
+                if crate::engine::mana::can_pay_life(g, p, 2)
+                    && choices::yes_no(g, p, "Call of the Ring: pay 2 life to draw a card?")?
+                {
                     lose_life(g, p, 2, Some(p), "other", None)?;
                     draw(g, p, 1, false)?;
                 }
@@ -1240,7 +1242,7 @@ pub fn mirror_upkeep(g: &mut Game, p: PlayerId) -> Res {
     for m in find(g, p, Tag::Panoptic) {
         let cs: Vec<CardId> =
             g.imprint.iter().filter(|x| x.0 == m && g.player(p).exile.contains(&x.1)).map(|x| x.1).collect();
-        if cs.is_empty() || g.perm(m).phased {
+        if cs.is_empty() || g.perm(m).phased || g.perm(m).neutered {
             continue;
         }
         let (mut best, mut bv, mut bctx) = (None, 0.0, Ctx::default());

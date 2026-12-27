@@ -854,7 +854,7 @@ fn bombardment(_g: &Game) -> Vec<PermAbility> {
 
 fn aetherflux(_g: &Game) -> Vec<PermAbility> {
     vec![ability("pay 50 life: 50 damage to any target", |g: &mut Game, p: PlayerId, m: PermId| {
-        if g.player(p).life < 50 {
+        if !crate::engine::mana::can_pay_life(g, p, 50) {
             return Ok(Some(format!("You need 50 life to pay (you have {}).", g.player(p).life)));
         }
         let tg = choices::damage_targets(g, p, Default::default());
@@ -1040,7 +1040,7 @@ fn citadel(g: &Game, p: PlayerId) -> Vec<PermAbility> {
                         "{nm} has a choice of X or a graveyard target the Citadel path doesn't support; draw it instead."
                     )));
                 }
-                if g.player(p).life <= d.cmc as i32 {
+                if !crate::engine::mana::can_pay_life(g, p, d.cmc as i32) {
                     return Ok(Some(format!("Casting {nm} costs {} life; you have {}.", d.cmc, g.player(p).life)));
                 }
                 if !crate::engine::cast::castable(g, p, top, "lib") {
@@ -3173,7 +3173,7 @@ pub fn embrace_person(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false); // asked before the mana or the life
     }
     let c = CardId(arg as u16);
-    if !g.player(p).gy.contains(&c) || g.player(p).life <= 3 || g.player(p).hand.is_empty() {
+    if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_life(g, p, 3) || g.player(p).hand.is_empty() {
         return Ok(false);
     }
     if !crate::engine::mana::can_pay_spell(g, p, c, 1, "BB", false) {

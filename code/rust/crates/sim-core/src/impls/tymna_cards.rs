@@ -1891,26 +1891,39 @@ fn skrelv_ready(g: &Game, s: PermId, p: PlayerId) -> bool {
     x.on_bf && x.owner == p && !x.tapped && !x.sick && !x.phased && !x.neutered && !silenced(g, p)
 }
 
-/// can p pay {W/P} for Skrelv: {W}, or 2 life above `floor`
+/// can p pay {W/P} for Skrelv: {W}, or 2 life above `floor` (the AI's margin)
 fn skrelv_can_pay(g: &Game, p: PlayerId, floor: i32) -> bool {
-    can_pay(g, p, 0, "W", false) || g.player(p).life > floor
+    can_pay(g, p, 0, "W", false) || g.player(p).life > floor && crate::engine::mana::can_pay_life(g, p, 2)
 }
 
 /// the ability: pay {W/P} and tap Skrelv; `target` (another creature of p's) gets toxic 1 and hexproof from colour
-/// `ch` until end of turn, and can't be blocked by creatures of that colour. Returns false when it isn't legal.
-pub(crate) fn skrelv_activate(g: &mut Game, s: PermId, p: PlayerId, target: PermId, ch: char, floor: i32) -> Res<bool> {
+/// `ch` until end of turn, and can't be blocked by creatures of that colour. `by_mana`: the person's choice of {W} or
+/// life; None: the AI's ({W} if it can). Returns false when it isn't legal.
+pub(crate) fn skrelv_activate(
+    g: &mut Game,
+    s: PermId,
+    p: PlayerId,
+    target: PermId,
+    ch: char,
+    by_mana: Option<bool>,
+) -> Res<bool> {
     let Some((hx, nb)) = skrelv_kws(ch) else { return Ok(false) };
     if !skrelv_ready(g, s, p)
         || target == s
         || !g.perm(target).on_bf
         || g.perm(target).owner != p
         || !g.is_creature(target)
-        || !skrelv_can_pay(g, p, floor)
     {
         return Ok(false);
     }
-    if can_pay(g, p, 0, "W", false) {
-        pay(g, p, 0, "W", false)?;
+    let by_mana = by_mana.unwrap_or_else(|| can_pay(g, p, 0, "W", false));
+    if !by_mana && !crate::engine::mana::can_pay_life(g, p, 2) {
+        return Ok(false);
+    }
+    if by_mana {
+        if !pay(g, p, 0, "W", false)? {
+            return Ok(false);
+        }
     } else {
         crate::engine::life::lose_life(g, p, 2, Some(p), "life", None)?;
     }
@@ -1955,7 +1968,7 @@ fn skrelv_protect(
     let Some(sk) = on_bf_named(g, owner_p, SKRELV).into_iter().find(|&k| k != m && skrelv_ready(g, k, owner_p)) else {
         return Ok(false);
     };
-    if !skrelv_activate(g, sk, owner_p, m, ch, 6)? {
+    if !skrelv_can_pay(g, owner_p, 6) || !skrelv_activate(g, sk, owner_p, m, ch, None)? {
         return Ok(false);
     }
     g.player_mut(owner_p).stat("skrelv_protected", 1);
@@ -2017,7 +2030,7 @@ fn skrelv_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 
 fn skrelv_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (a, ch) = (PermId((arg >> 8) as u32), (arg & 0xff) as u8 as char);
-    skrelv_activate(g, src, p, a, ch, 20)
+    Ok(skrelv_can_pay(g, p, 20) && skrelv_activate(g, src, p, a, ch, None)?)
 }
 
 // ------------------------------------------------------------------ Gut Shot

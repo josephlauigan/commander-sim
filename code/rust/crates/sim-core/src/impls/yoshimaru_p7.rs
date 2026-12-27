@@ -136,7 +136,7 @@ pub fn land_enters(g: &mut Game, p: PlayerId, cd: CardId) -> Res<PermId> {
     let tapped = match crate::engine::turn::shock_cost(g, p, cd) {
         Some(n) => {
             let pay = if crate::human::is_human(g, p) {
-                g.player(p).life >= n
+                crate::engine::mana::can_pay_life(g, p, n)
                     && crate::human::choices::yes_no(
                         g,
                         p,

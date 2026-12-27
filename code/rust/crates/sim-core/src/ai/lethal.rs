@@ -91,6 +91,14 @@ fn named<'a, T: Copy + 'a>(
     })
 }
 
+/// the life q really gains from one gain of n (Rhox Faithmender's double, Angel of Vitality's one more; 0 when q can't)
+fn gained(g: &Game, q: PlayerId, n: i32) -> i32 {
+    if n <= 0 {
+        return 0;
+    }
+    crate::engine::repl::life_gain(g, q, n).unwrap_or(0).max(0)
+}
+
 /// the life q gains as caster casts spell c, before it resolves (Kambal's 2 as a burn spell is cast)
 pub fn cast_gain(g: &Game, q: PlayerId, caster: PlayerId, c: CardId) -> i32 {
     if g.player(q).life_locked {
@@ -104,8 +112,8 @@ pub fn cast_gain(g: &Game, q: PlayerId, caster: PlayerId, c: CardId) -> i32 {
             Casts::OppNoncreature => caster != q && !d.creature,
             Casts::Colour(x) => d.colors.has(x),
         })
-        .map(|(_, (_, k))| k)
-        .sum()
+        .map(|(_, (_, k))| gained(g, q, k))
+        .fold(0, i32::saturating_add)
 }
 
 /// the most life q could gain from the creatures that die in a combat in which `attackers` attack q and `blockers` can
@@ -116,15 +124,15 @@ fn death_gain(g: &Game, q: PlayerId, attackers: &[PermId], blockers: &[PermId]) 
     }
     let theirs = attackers.len().min(blockers.len()) as i32;
     let own = blockers.len() as i32;
-    let toughness: i32 = blockers.iter().map(|&b| etgh(g, b).max(0)).sum();
     named(g, q, DEATH_GAINS)
+        // (each death is a gain of its own, and what scales a gain scales each)
         .map(|(m, d)| match d {
-            Dies::Own(k) => k * own,
-            Dies::Theirs(k) => k * theirs,
-            Dies::Any(k) => k * (own + theirs),
-            Dies::Itself(k) => k * i32::from(blockers.contains(&m)),
-            Dies::ItsPower => epow(g, m).max(0) * i32::from(blockers.contains(&m)),
-            Dies::OwnTough => toughness,
+            Dies::Own(k) => gained(g, q, k).saturating_mul(own),
+            Dies::Theirs(k) => gained(g, q, k).saturating_mul(theirs),
+            Dies::Any(k) => gained(g, q, k).saturating_mul(own + theirs),
+            Dies::Itself(k) => gained(g, q, k) * i32::from(blockers.contains(&m)),
+            Dies::ItsPower => gained(g, q, epow(g, m)) * i32::from(blockers.contains(&m)),
+            Dies::OwnTough => blockers.iter().map(|&b| gained(g, q, etgh(g, b))).fold(0, i32::saturating_add),
         })
         .fold(0, i32::saturating_add)
 }
@@ -284,7 +292,12 @@ pub fn finishes_through_after(
     let blockers: Vec<PermId> = g.player(q).perms.iter().copied().filter(ready).collect();
     let linked =
         |&&b: &&PermId| (g.perm(b).lifelink || kw(g, b, "lifelink")) && attackers.iter().any(|&a| can_block(g, b, a));
-    let back: i32 = blockers.iter().filter(linked).map(|&b| 2 * epow(g, b).max(0)).sum();
+    // (two damage steps at most, a gain in each, of the damage as the combat scales it)
+    let back: i32 = blockers
+        .iter()
+        .filter(linked)
+        .map(|&b| gained(g, q, dealt_back(g, p, q, b)).saturating_mul(2))
+        .fold(0, i32::saturating_add);
     let can: Vec<Vec<usize>> =
         attackers.iter().map(|&a| (0..blockers.len()).filter(|&k| can_block(g, blockers[k], a)).collect()).collect();
     let mut start = Toll::new(g, q);
@@ -350,6 +363,16 @@ pub fn finishes_through_after(
     })
 }
 
+/// the damage one strike of q's blocker b deals to an attacker of p's, as the combat scales it
+fn dealt_back(g: &Game, p: PlayerId, q: PlayerId, b: PermId) -> i32 {
+    use crate::engine::{combat::fiery, life::stagger_mult};
+    let back = epow(g, b)
+        .max(0)
+        .saturating_mul(crate::impls::kuja::flare_star(g, Some(b)))
+        .saturating_mul(fiery(g, q).saturating_mul(stagger_mult(g, p)));
+    crate::impls::t3_aurelia::gisela_scale(g, p, back)
+}
+
 /// does q's blocker b kill p's trampler a, so that nothing of it gets through? The engine's combat deals a dead
 /// attacker's excess nowhere. Not when a strikes first, b does not, and what a deals (`total`) removes b
 fn strikes_down(g: &Game, p: PlayerId, q: PlayerId, b: PermId, (a, total): (PermId, i32)) -> bool {
@@ -357,10 +380,8 @@ fn strikes_down(g: &Game, p: PlayerId, q: PlayerId, b: PermId, (a, total): (Perm
     let sting = crate::impls::t45_krenko::sting_first_strike;
     let flare = |m: PermId| crate::impls::kuja::flare_star(g, Some(m));
     let halved = crate::impls::t3_aurelia::gisela_scale;
-    let back =
-        epow(g, b).max(0).saturating_mul(flare(b)).saturating_mul(fiery(g, q).saturating_mul(stagger_mult(g, p)));
-    let dealt = halved(g, p, back);
-    let lethal = dealt > 0 && (dealt >= etgh(g, a) || g.perm(b).dt);
+    let dealt = dealt_back(g, p, q, b);
+    let lethal = dealt > 0 && (dealt >= etgh(g, a) || crate::engine::combat::deathtouch(g, b));
     if !lethal {
         return false;
     }

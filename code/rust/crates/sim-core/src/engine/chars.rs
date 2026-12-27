@@ -262,6 +262,15 @@ pub fn abilities_on(g: &Game, m: PermId) -> bool {
 
 /// Does m have keyword kw (lower case)? Python's `dsl.has_kw`.
 pub fn has_keyword(g: &Game, m: PermId, kw: &str) -> bool {
+    keyword_from(g, m, kw, true)
+}
+
+/// does something give m the keyword `kw` (a card's own printed text aside)?
+pub fn granted_keyword(g: &Game, m: PermId, kw: &str) -> bool {
+    keyword_from(g, m, kw, false)
+}
+
+fn keyword_from(g: &Game, m: PermId, kw: &str, printed: bool) -> bool {
     let x = g.perm(m);
     if loses_keyword(g, m, kw) {
         return false; // Colossus Hammer
@@ -297,7 +306,7 @@ pub fn has_keyword(g: &Game, m: PermId, kw: &str) -> bool {
             }
         }
         Some(c) => {
-            if !x.neutered && g.db.get(c).has_kw(kw) {
+            if printed && !x.neutered && g.db.get(c).has_kw(kw) {
                 return true;
             }
         }

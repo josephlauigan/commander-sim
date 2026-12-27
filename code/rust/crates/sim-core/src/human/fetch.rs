@@ -90,7 +90,7 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if g.perm(l).tapped {
         return Ok(Some(format!("{name} is tapped.")));
     }
-    if life > 0 && g.player(p).life < life {
+    if !engine::mana::can_pay_life(g, p, life) {
         return Ok(Some(format!("{name}: you can't pay {life} life.")));
     }
     if gn > 0 {
@@ -135,7 +135,7 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
             true
         } else if let Some(n) = turn::shock_cost(g, p, c) {
             // a shock land: the person chooses whether to pay for it to enter untapped
-            let pay = g.player(p).life >= n
+            let pay = engine::mana::can_pay_life(g, p, n)
                 && choices::yes_no(g, p, &format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name))?;
             if pay {
                 engine::life::lose_life(g, p, n, Some(p), "other", None)?;

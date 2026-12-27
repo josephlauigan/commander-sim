@@ -566,7 +566,7 @@ pub fn vanishing_upkeep(g: &mut Game, p: PlayerId) -> Res {
         .perms
         .iter()
         .copied()
-        .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && g.perm(m).exc.vanishing > 0)
+        .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && !g.perm(m).neutered && g.perm(m).exc.vanishing > 0)
         .collect();
     for m in ms {
         if g.over || !g.perm(m).on_bf || g.perm(m).owner != p || g.perm(m).data.int(DataKey::Vanish) <= 0 {

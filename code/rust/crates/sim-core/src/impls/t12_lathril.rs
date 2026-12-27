@@ -496,10 +496,17 @@ fn morcant_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 
 // ================================================================== Miara, Thorn of the Glade
 fn miara_draw(g: &mut Game, src: Src, me: PlayerId) -> Res {
-    if g.player(me).life <= 6 || !can_pay(g, me, 1, "", false) || g.player(me).library.is_empty() {
+    let human = crate::human::is_human(g, me); // a person decides for themselves, and is asked
+    if !can_pay(g, me, 1, "", false)
+        || !crate::engine::mana::can_pay_life(g, me, 1)
+        || !human && (g.player(me).life <= 6 || g.player(me).library.is_empty())
+    {
         return Ok(());
     }
-    if trigger_window(g, me, Some(src), "pay {1} and 1 life: draw a card", None)? && can_pay(g, me, 1, "", false) {
+    if trigger_window(g, me, Some(src), "pay {1} and 1 life: draw a card", None)?
+        && can_pay(g, me, 1, "", false)
+        && (!human || crate::human::choices::yes_no(g, me, "Miara: pay {1} and 1 life to draw a card?")?)
+    {
         pay(g, me, 1, "", false)?;
         lose_life(g, me, 1, Some(me), "other", None)?;
         draw(g, me, 1, false)?;

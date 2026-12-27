@@ -1272,8 +1272,12 @@ fn run(
                 players_from(g, p, Some(e.who.as_deref().unwrap_or("you")), ctx, cols)
             };
             for q in qs {
-                let k = n(g, ctx);
-                zones::mill(g, q, k.max(0) as usize)?;
+                let k = n(g, ctx).max(0) as usize;
+                // (the AI turns down a "you may mill" that would take the cards its next draws need)
+                if e.optional == Some(true) && !crate::ai::guards::may_draw(g, q, k) {
+                    continue;
+                }
+                zones::mill(g, q, k)?;
             }
         }
         "exile_library" => {
@@ -2570,7 +2574,9 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
     if cost.tap == Some(true) && (x.tapped || crate::engine::combat::tap_sick(g, src)) {
         return Ok(false);
     }
-    if cost.life.is_some_and(|l| g.player(p).life <= l + 5) {
+    // (the AI keeps more than 5 life after it; a person may pay all they have)
+    let ai = !crate::human::is_human(g, p);
+    if cost.life.is_some_and(|l| !crate::engine::mana::can_pay_life(g, p, l) || ai && g.player(p).life <= l + 5) {
         return Ok(false);
     }
     if cost.discard.is_some_and(|k| (crate::engine::values::hand_count(g, p) as u32) < k) {

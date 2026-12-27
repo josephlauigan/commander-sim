@@ -1846,7 +1846,9 @@ fn gix(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) 
         return Ok(());
     }
     let human = crate::human::is_human(g, who);
-    if !human && !(g.player(who).life > 10 && crate::ai::guards::may_draw_keeping(g, who, 1, 11)) {
+    if !crate::engine::mana::can_pay_life(g, who, 1)
+        || !human && !(g.player(who).life > 10 && crate::ai::guards::may_draw_keeping(g, who, 1, 11))
+    {
         return Ok(());
     }
     if !crate::engine::stack::trigger_window(g, o, Some(src), "its controller may pay 1 life: draw a card", None)? {

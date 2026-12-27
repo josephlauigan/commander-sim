@@ -805,7 +805,14 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         // Glacial Chasm: cumulative upkeep, pay 2 life per age counter
         g.player_mut(p).chasm_age += 1;
         let cost = 2 * g.player(p).chasm_age;
-        if g.player(p).life - cost >= 10 && chasm_threatened(g, p) {
+        let pay = if crate::human::is_human(g, p) {
+            // (a person decides: life is never paid unasked)
+            crate::engine::mana::can_pay_life(g, p, cost)
+                && crate::human::choices::yes_no(g, p, &format!("Glacial Chasm: pay {cost} life to keep it?"))?
+        } else {
+            g.player(p).life - cost >= 10 && chasm_threatened(g, p)
+        };
+        if pay {
             lose_life(g, p, cost, Some(p), "other", None)?;
             crate::glog!(g, "  {} pays {} life for Glacial Chasm", g.player(p).name, cost);
         } else {
@@ -838,6 +845,9 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         let Some(c) = x.cd else { continue };
         if x.phased || !x.on_bf || x.owner != p {
             continue;
+        }
+        if x.neutered {
+            continue; // it lost its abilities: nothing at its controller's upkeep
         }
         let d = g.db.get(c);
         let t = d.tags.clone();
@@ -957,11 +967,15 @@ pub fn erebos_draw(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(false);
     }
     let st = g.turn_stamp();
-    if g.player(p).life < 16
+    let human = crate::human::is_human(g, p);
+    if !crate::engine::mana::can_pay_life(g, p, 2)
         || g.player(p).erebos_t == Some(st)
         || !can_pay(g, p, 1, "B", false)
-        || !crate::ai::guards::may_draw(g, p, 1)
+        || !human && (g.player(p).life < 16 || !crate::ai::guards::may_draw(g, p, 1))
     {
+        return Ok(false);
+    }
+    if human && !crate::human::choices::yes_no(g, p, "Erebos: pay {1}{B} and 2 life to draw a card?")? {
         return Ok(false);
     }
     pay(g, p, 1, "B", false)?;
@@ -1332,6 +1346,7 @@ fn skips_first_draw(g: &Game, p: PlayerId) -> bool {
 
 /// p's draw step: its turn-based draw and what goes with it, then priority
 pub fn draw_step(g: &mut Game, p: PlayerId) -> Res {
+    g.theorist_drawn.clear();
     if skips_first_draw(g, p) {
         // CR 103.8a: the player who goes first skips the draw step of their first turn (Mana Vault, Howling Mine, the
         // Theorist and the draw-step priority go with it); a Commander game never gets here
@@ -1339,7 +1354,7 @@ pub fn draw_step(g: &mut Game, p: PlayerId) -> Res {
     } else {
         for m in find(g, p, Tag::Vaultping) {
             // Mana Vault: at the beginning of your draw step, 1 damage if tapped
-            if g.perm(m).tapped {
+            if g.perm(m).tapped && !g.perm(m).neutered {
                 lose_life(g, p, 1, Some(p), "other", Some(true))?;
             }
         }
@@ -1385,6 +1400,15 @@ pub fn draw_step(g: &mut Game, p: PlayerId) -> Res {
     }
     g.turn_ahead = 1;
     Ok(())
+}
+
+/// what of p's draw step is still to come once the turn's draw is being made (the trial of the turns ahead plays it:
+/// `ai::guards`): the Theorists that have not drawn yet
+pub(crate) fn rest_of_draw_step(g: &mut Game, p: PlayerId) -> Res {
+    if skips_first_draw(g, p) || has(g, p, Tag::Necro) || cardcode::skip_draw(g, p) {
+        return Ok(());
+    }
+    crate::impls::common::theorist_draws(g, p)
 }
 
 /// the beginning of p's first main phase: the draw step ends, then its triggers (Sagas, paradigm)

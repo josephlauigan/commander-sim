@@ -292,8 +292,8 @@ pub fn jitte_pair(g: &mut Game, a: PermId, b: PermId) -> Res<[bool; 2]> {
         && !t0(g, a)
         && !protected_from(g, a, colors_of(g, b))
         && !crate::cardcode::prot_vs(g, a, b);
-    let a_kills = a_hits && (pa >= etgh(g, b) || g.perm(a).dt) && !indestructible(g, b);
-    let b_kills = b_hits && (pb >= etgh(g, a) || g.perm(b).dt) && !indestructible(g, a);
+    let a_kills = a_hits && (pa >= etgh(g, b) || crate::engine::combat::deathtouch(g, a)) && !indestructible(g, b);
+    let b_kills = b_hits && (pb >= etgh(g, a) || crate::engine::combat::deathtouch(g, b)) && !indestructible(g, a);
     let (fa, fb) = pair_step_flags(
         (a_hits, a_kills, first_strike(g, a), double_strike(g, a)),
         (b_hits, b_kills, first_strike(g, b), double_strike(g, b)),
@@ -478,8 +478,9 @@ fn fight_value(g: &Game, mine: PermId, theirs: PermId, x: i32, y: i32) -> f64 {
         return pval(g, theirs); // it dies to the -1/-1s before damage
     }
     let (mfs, tfs) = (first_strike(g, mine), first_strike(g, theirs));
-    let mut i_kill = (mp >= tt || (g.perm(mine).dt && mp > 0)) && !indestructible(g, theirs);
-    let mut they_kill = (tp >= mt || (g.perm(theirs).dt && tp > 0)) && !indestructible(g, mine);
+    let mut i_kill = (mp >= tt || (crate::engine::combat::deathtouch(g, mine) && mp > 0)) && !indestructible(g, theirs);
+    let mut they_kill =
+        (tp >= mt || (crate::engine::combat::deathtouch(g, theirs) && tp > 0)) && !indestructible(g, mine);
     if mfs && !tfs && i_kill {
         they_kill = false;
     } else if tfs && !mfs && they_kill {

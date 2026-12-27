@@ -760,7 +760,12 @@ fn staff_target(g: &Game, p: PlayerId) -> Option<PermId> {
 
 fn staff_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let s = g.perm(src);
-    if post.is_none() || s.tapped || s.owner != p || g.player(p).life <= 5 {
+    if post.is_none()
+        || s.tapped
+        || s.owner != p
+        || g.player(p).life <= 5
+        || !crate::engine::mana::can_pay_life(g, p, 1)
+    {
         return Ok(vec![]);
     }
     let Some(t) = staff_target(g, p) else { return Ok(vec![]) };
@@ -777,6 +782,9 @@ fn staff_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 
 fn staff_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some(t) = staff_target(g, p) else { return Ok(false) };
+    if !crate::engine::mana::can_pay_life(g, p, 1) {
+        return Ok(false); // a total that can't change pays nothing (CR 119.8)
+    }
     g.perm_mut(src).tapped = true;
     crate::engine::life::lose_life(g, p, 1, Some(p), intern("pay"), None)?;
     if !ability_window(g, p, Some(src), "Staff of Compleation: destroy", None, Some(t))? {

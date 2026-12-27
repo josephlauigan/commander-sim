@@ -406,7 +406,7 @@ fn seymour_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let human = crate::human::is_human(g, p); // a person decides for themselves whether it is worth the life
     if p != owner(g, src)
         || (!human && (g.player(p).life <= 8 || !crate::ai::guards::may_draw_keeping(g, p, 1, 3)))
-        || g.player(p).life < 1
+        || !crate::engine::mana::can_pay_life(g, p, 1)
     {
         return Ok(());
     }
@@ -2057,7 +2057,7 @@ pub fn howling_mines(g: &mut Game, p: PlayerId) -> Res {
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.tapped && !x.phased && &*x.name == MINE
+            x.on_bf && !x.tapped && !x.phased && !x.neutered && &*x.name == MINE
         })
         .collect();
     for m in mines {

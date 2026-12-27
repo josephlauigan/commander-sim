@@ -559,7 +559,7 @@ fn forge(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false) {
         return Ok(Some(why));
     }
-    if g.player(p).life <= 1 {
+    if !crate::engine::mana::can_pay_life(g, p, 1) {
         return Ok(Some("You can't pay 1 life.".into()));
     }
     via_ability(g, p, m, crate::impls::karn_engines::forge_exile, 0, "Mystic Forge")
@@ -988,7 +988,7 @@ fn war_room(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         return Ok(Some(why));
     }
     let n = g.player(p).ident.count() as i32;
-    if g.player(p).life < n {
+    if !crate::engine::mana::can_pay_life(g, p, n) {
         return Ok(Some(format!("War Room: you can't pay {n} life.")));
     }
     if let Some(why) = need(g, p, 3, "", "War Room") {

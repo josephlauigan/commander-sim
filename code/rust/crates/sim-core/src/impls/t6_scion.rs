@@ -434,7 +434,15 @@ pub fn prismari_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     if !g.perm(m).cd.is_some_and(|c| cname(g, c) == PRISMARI) {
         return Ok(true);
     }
-    if g.player(actor).life <= 5 {
+    if crate::human::is_human(g, actor) {
+        if !crate::engine::mana::can_pay_life(g, actor, 5) {
+            return Ok(false);
+        }
+        let prompt = format!("Ward (pay 5 life) on {}: pay 5 life, or the spell is countered?", g.perm(m).name);
+        if !crate::human::choices::yes_no(g, actor, &prompt)? {
+            return Ok(false);
+        }
+    } else if !crate::engine::mana::can_pay_life(g, actor, 5) || g.player(actor).life <= 5 {
         return Ok(false);
     }
     crate::glog!(g, "    {} pays 5 life for ward (Prismari)", g.player(actor).name);

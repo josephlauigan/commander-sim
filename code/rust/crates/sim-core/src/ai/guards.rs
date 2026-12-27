@@ -741,26 +741,42 @@ pub fn empty_is_loss(g: &Game, p: PlayerId) -> bool {
 /// (`tests/fix_vivi6.rs` puts each out)
 pub const SMALL_LIBRARY: usize = 20;
 
-/// permanents whose forced draws have no bound a count of the board gives: as many cards as the life lost or gained,
-/// the damage dealt, a creature's counters or power
-const UNBOUNDED_DRAWERS: [&str; 4] =
-    ["Vilis, Broker of Blood", "Lich's Mastery", "Bone Devourer", "Jenova, Ancient Calamity"];
+/// permanents under which forced draws have no bound a count of the board gives: as many cards as the life lost or
+/// gained, the damage dealt, a creature's counters or power; and Tombstone Stairwell, whose end steps kill as many
+/// creatures as the graveyards hold creature cards
+const UNBOUNDED_DRAWERS: [&str; 5] =
+    ["Vilis, Broker of Blood", "Lich's Mastery", "Bone Devourer", "Jenova, Ancient Calamity", "Tombstone Stairwell"];
 
 /// more cards than the draws p cannot turn down take up to p's next main phase on this board (None: no such number is
-/// known, ask the reserve). Counted, per permanent that isn't a land, tokens and
-/// copies each: 4 of its controller's cards (a draw at each player's end step or upkeep), 2 of another's (Howling Mine,
-/// Seizan); 8 for the draw step and a dredge in its place; never less than `SMALL_LIBRARY`. Linear in the board
+/// known, ask the reserve). On a board where nothing takes a card by force (`CardDef::takes_own` on p's side,
+/// `takes_others` on another's, from the cards' Oracle texts) that is `SMALL_LIBRARY`: only draw steps take cards.
+/// With such a card, an emblem or the monarch, counted per permanent that isn't a land, tokens and copies each: 4 of its
+/// controller's cards (a draw at each player's end step or upkeep), 2 of another's (Howling Mine, Seizan), and 8 for the
+/// draw step and a dredge in its place, never less than `SMALL_LIBRARY`. Linear in the board
 fn safe_size(g: &Game, p: PlayerId) -> Option<usize> {
     let mut size = 8;
+    // (a suspended spell is cast in an upkeep: it may draw or search)
+    let mut taker = g.monarch == Some(p) || g.players.iter().any(|q| !q.emblems.is_empty() || !q.suspended.is_empty());
     for q in &g.players {
+        let own = q.id == p;
         for &m in &q.perms {
-            if UNBOUNDED_DRAWERS.contains(&g.perm(m).name) {
+            let perm = g.perm(m);
+            if UNBOUNDED_DRAWERS.contains(&perm.name) {
                 return None;
             }
-            size += if q.id == p { 4 } else { 2 };
+            size += if own { 4 } else { 2 };
+            taker |= perm.cd.is_some_and(|c| takes(g, c, own));
         }
+        taker |= q.lands.iter().any(|&l| g.perm(l).cd.is_some_and(|c| takes(g, c, own)));
     }
-    Some(size.max(SMALL_LIBRARY) + g.player(p).delayed_draws as usize)
+    let size = if taker { size.max(SMALL_LIBRARY) } else { SMALL_LIBRARY };
+    Some(size + g.player(p).delayed_draws as usize)
+}
+
+/// can card c take a card from p's library by force, controlled by p (`own`) or by another player?
+fn takes(g: &Game, c: CardId, own: bool) -> bool {
+    let d = g.db.get(c);
+    if own { d.takes_own } else { d.takes_others }
 }
 
 /// is p's library too large for any draw it cannot turn down to run it out before p's next main phase?
@@ -853,12 +869,13 @@ fn tried_draws(g: &Game, p: PlayerId) -> usize {
 }
 
 /// what lies between now and the beginning of p's next main phase. Asked in p's own upkeep or draw step, that is this
-/// turn's. Later it is next turn's: the rest of the current turn (p's end step too, if the turn is p's), the start of
-/// each opponent's turn that comes before p's, then p's own turn start through the beginning of its first main phase.
-/// A step that is under way (`Game::turn_ahead`) is played over whole: what it has drawn already is counted again, never
-/// too little. Extra turns are not foreseen
+/// turn's. Later it is next turn's: the rest of the current turn and its end step, then each opponent's turn that comes
+/// before p's (its start through the beginning of its first main phase, and its end step), then p's own turn start
+/// through the beginning of its first main phase. A step that is under way (`Game::turn_ahead`) is played over whole:
+/// what it has drawn already is counted again, never too little. Extra turns are not foreseen
 fn play_ahead(h: &mut Game, p: PlayerId) -> crate::flow::Res {
     use crate::engine::turn;
+    let on = |h: &Game, q: PlayerId| !h.over && h.player(q).alive;
     if let Some(a) = h.active {
         let ahead = h.turn_ahead;
         if ahead >= 3 {
@@ -867,26 +884,32 @@ fn play_ahead(h: &mut Game, p: PlayerId) -> crate::flow::Res {
         if ahead >= 2 && !h.over {
             turn::draw_step(h, a)?;
         }
-        if a == p {
-            if ahead >= 1 {
-                return if h.over || !h.player(p).alive { Ok(()) } else { turn::main1_begins(h, p) };
-            }
-            // (asked as the main phase begins, a Saga's chapter drawing: what is left of that beginning)
-            if h.step == Step::Start && !h.over {
-                turn::main1_begins(h, p)?;
-            }
-            if h.step != Step::End && !h.over {
-                h.step = Step::End;
-                turn::end_step(h, p)?;
-            }
+        // (the Theorists' draws come after the turn's: asked between the two, they are still to come)
+        if ahead == 1 && !h.over {
+            turn::rest_of_draw_step(h, a)?;
+        }
+        if a == p && ahead >= 1 {
+            return if on(h, p) { turn::main1_begins(h, p) } else { Ok(()) };
+        }
+        // the rest of this turn (asked as the main phase begins, a Saga's chapter drawing: what is left of that beginning)
+        if (ahead >= 1 || h.step == Step::Start) && on(h, a) {
+            turn::main1_begins(h, a)?;
+        }
+        if h.step != Step::End && on(h, a) {
+            h.step = Step::End;
+            turn::end_step(h, a)?;
         }
         for q in h.after(a).take_while(|&q| q != p).collect::<Vec<_>>() {
-            if h.player(q).alive && !h.over {
+            if on(h, q) {
                 turn::step_start(h, q)?;
+            }
+            if on(h, q) {
+                h.step = Step::End;
+                turn::end_step(h, q)?;
             }
         }
     }
-    if h.over || !h.player(p).alive {
+    if !on(h, p) {
         return Ok(());
     }
     turn::step_start(h, p)

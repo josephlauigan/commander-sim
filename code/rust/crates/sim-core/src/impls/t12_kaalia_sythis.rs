@@ -498,7 +498,11 @@ fn valg_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     let life = g.player(p).life;
     let cs: Vec<(CardId, PlayerId)> = valg_cards(g)
         .into_iter()
-        .filter(|&(c, _)| (g.db.get(c).cmc as i32) + 10 <= life && crate::engine::cast::castable(g, p, c, "lib"))
+        .filter(|&(c, _)| {
+            (g.db.get(c).cmc as i32) + 10 <= life
+                && crate::engine::mana::can_pay_life(g, p, g.db.get(c).cmc as i32)
+                && crate::engine::cast::castable(g, p, c, "lib")
+        })
         .collect();
     let Some((c, q)) = max_by(&cs, |(c, _)| card_worth(g, p, c, false) + g.db.get(c).cmc as f64 * 5.0) else {
         return Ok(vec![]);
@@ -514,6 +518,9 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let mv = g.db.get(c).cmc as i32;
+    if !crate::engine::mana::can_pay_life(g, p, mv) {
+        return Ok(false);
+    }
     let mut ctx = Ctx { owner: Some(q), ..Ctx::default() };
     if !crate::impls::vivi_cards::free_choices(g, p, c, "lib", &mut ctx)?
         || crate::ai::guards::kills_caster(g, p, c, |h| {
@@ -573,7 +580,11 @@ fn vilis_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Re
 
 fn vilis_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let t = PermId(arg as u32);
-    if !live(g, src) || !can_pay(g, p, 0, "B", false) || g.player(p).life <= 2 {
+    if !live(g, src)
+        || !can_pay(g, p, 0, "B", false)
+        || g.player(p).life <= 2
+        || !crate::engine::mana::can_pay_life(g, p, 2)
+    {
         return Ok(false);
     }
     pay(g, p, 0, "B", false)?;

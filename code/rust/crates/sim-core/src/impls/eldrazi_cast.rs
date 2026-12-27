@@ -137,7 +137,7 @@ fn land_enters_owned(g: &mut Game, p: PlayerId, owner: PlayerId, cd: CardId) -> 
     let tapped = match turn::shock_cost(g, p, cd) {
         Some(n) => {
             let pay = if crate::human::is_human(g, p) {
-                g.player(p).life >= n
+                crate::engine::mana::can_pay_life(g, p, n)
                     && crate::human::choices::yes_no(
                         g,
                         p,

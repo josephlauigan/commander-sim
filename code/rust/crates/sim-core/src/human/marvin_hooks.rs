@@ -839,7 +839,7 @@ fn vilis(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(w) = cost(g, p, 0, "B", W) {
         return say(w);
     }
-    if g.player(p).life <= 2 {
+    if !crate::engine::mana::can_pay_life(g, p, 2) {
         return say("You don't have the life to pay.");
     }
     let cands = creatures(g, p, false);
@@ -1734,7 +1734,26 @@ fn skrelv(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(None);
     };
     let ch = ['W', 'U', 'B', 'R', 'G'][k];
-    if !crate::impls::tymna_cards::skrelv_activate(g, m, p, t, ch, 2)? {
+    // {W/P}: the person's choice; life is never paid unasked
+    let mut ls = vec![];
+    if mana::cost_problem(g, p, 0, "W").is_none() {
+        ls.push("pay {W}".to_string());
+    }
+    if crate::engine::mana::can_pay_life(g, p, 2) {
+        ls.push("pay 2 life".to_string());
+    }
+    if ls.is_empty() {
+        return say("Can't activate Skrelv: pay {W} or 2 life.");
+    }
+    // (mana alone is no question)
+    let by_mana = if ls == ["pay {W}"] {
+        true
+    } else {
+        let prompt = "Skrelv: pay {W/P} with mana or life?";
+        let Some(k) = choices::choose(g, p, "choose", prompt, &ls, Some("cancel"), None)? else { return Ok(None) };
+        ls[k] == "pay {W}"
+    };
+    if !crate::impls::tymna_cards::skrelv_activate(g, m, p, t, ch, Some(by_mana))? {
         return say("Can't activate Skrelv: pay {W} or 2 life.");
     }
     crate::engine::life::check_state(g)?;
@@ -1885,26 +1904,10 @@ fn drivnod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("Your graveyard holds fewer than three creature cards.");
     }
     // {B/P}{B/P}: each pip is {B} or 2 life
-    let mut pips = String::new();
-    let mut life = 0;
-    for i in 0..2 {
-        let b = mana::cost_problem(g, p, 0, &format!("{pips}B")).is_none();
-        if b && g.player(p).life > life + 2 {
-            let ls = ["pay {B}".to_string(), "pay 2 life".to_string()];
-            let k = choices::choose_one(g, p, "choose", &format!("Drivnod: pay {{B/P}} ({} of 2)", i + 1), &ls)?;
-            if k == 0 {
-                pips.push('B');
-            } else {
-                life += 2;
-            }
-        } else if b {
-            pips.push('B');
-        } else if g.player(p).life > life + 2 {
-            life += 2;
-        } else {
-            return say("Can't activate Drivnod. You can't pay {B/P}{B/P}.");
-        }
-    }
+    let (pips, life) = match phyrexian(g, p, 0, 2, 'B', "Drivnod")? {
+        Ok(x) => x,
+        Err(why) => return say(&why),
+    };
     let Some(three) = ({
         let mut left = cards.clone();
         let mut got = vec![];
@@ -2025,11 +2028,12 @@ fn phyrexian(g: &Game, p: PlayerId, gn: u32, n: usize, c: char, what: &str) -> R
     let mut life = 0;
     for i in 0..n {
         let have = mana::cost_problem(g, p, gn, &format!("{pips}{c}")).is_none();
-        let can_life = g.player(p).life > life + 2;
+        let can_life = crate::engine::mana::can_pay_life(g, p, life + 2);
+        let prompt = format!("{what}: pay {{{c}/P}} ({} of {n})", i + 1);
         match (have, can_life) {
             (true, true) => {
                 let ls = [format!("pay {{{c}}}"), "pay 2 life".to_string()];
-                let k = choices::choose_one(g, p, "choose", &format!("{what}: pay {{{c}/P}} ({} of {n})", i + 1), &ls)?;
+                let k = choices::choose_one(g, p, "choose", &prompt, &ls)?;
                 if k == 0 {
                     pips.push(c);
                 } else {
@@ -2037,7 +2041,16 @@ fn phyrexian(g: &Game, p: PlayerId, gn: u32, n: usize, c: char, what: &str) -> R
                 }
             }
             (true, false) => pips.push(c),
-            (false, true) => life += 2,
+            (false, true) => {
+                // (life is never paid unasked)
+                let prompt =
+                    format!("{prompt}: your floating mana can't pay it. Pay 2 life, or cancel to make more first?");
+                let ls = ["pay 2 life".to_string()];
+                if choices::choose(g, p, "choose", &prompt, &ls, Some("cancel"), None)?.is_none() {
+                    return Ok(Err("Cancelled.".into()));
+                }
+                life += 2;
+            }
             _ => return Ok(Err(format!("Can't activate {what}. You can't pay the {{{c}/P}} symbols."))),
         }
     }

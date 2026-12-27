@@ -93,7 +93,7 @@ pub fn yawgmoth() -> Vec<PermAbility> {
 }
 
 fn yawg_sacrifice(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if g.player(p).life < 1 {
+    if !crate::engine::mana::can_pay_life(g, p, 1) {
         return Ok(Some("You can't pay 1 life.".into()));
     }
     let fodder: Vec<PermId> =
@@ -262,6 +262,10 @@ fn yawg_loop(g: &mut Game, p: PlayerId) -> Res<Why> {
         };
         if g.perm(x).plus > 0 {
             why = "both creatures have a +1/+1 counter".into();
+            break;
+        }
+        if !crate::engine::mana::can_pay_life(g, p, 1) {
+            why = "you can't pay 1 life".into();
             break;
         }
         if g.player(p).life <= 1 {

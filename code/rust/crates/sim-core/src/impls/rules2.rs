@@ -146,7 +146,7 @@ pub fn annex_life(g: &mut Game, p: PlayerId, d: PlayerId, xs: Vec<PermId>) -> Re
             if can_pay(g, p, 0, "W", false) {
                 labels.push("pay {W}".to_string());
             }
-            if g.player(p).life > 2 {
+            if crate::engine::mana::can_pay_life(g, p, 2) {
                 labels.push("pay 2 life".to_string());
             }
             let prompt = format!("Norn's Annex: attacking with {} costs {{W/P}}", g.perm(m).name);

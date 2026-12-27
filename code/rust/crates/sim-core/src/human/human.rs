@@ -556,12 +556,15 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
     // --- gycast P2c: the permission the card is cast under is fixed before the costs are paid (CR 601.2a): a cost that changes
     // the graveyard (Louisoix's Sacrifice) can't take it away
     let gp = if g.player(q).hand.contains(&c) { None } else { engine::gycast::counter_permission(g, q, c) };
-    let (gn, pips) = stack::counter_cost(g, c, Some(spell), Some(q));
-    let can_mana = mana::card_cost_problem(g, q, c, gn, &pips).is_none();
+    let (gn, mut pips) = stack::counter_cost(g, c, Some(spell), Some(q));
     // --- gycast P2c: under a flashback mark only the mana cost
     let mana_only = !g.player(q).hand.contains(&c)
         && engine::gycast::counter_permission(g, q, c).as_ref().is_some_and(engine::gycast::counter_mana_only);
     let alt = if mana_only { None } else { stack::counter_alt_label(g, q, c, Some(spell)) };
+    // Mental Misstep's alternative is itself the 2 life for its symbol; on any other price a symbol may take life
+    let misstep = alt.is_some() && g.db.get(c).tag(Tag::Misstep);
+    let ways = if misstep { vec![] } else { legal::payment_ways(g, q, c, gn, &pips, 0) };
+    let can_mana = if misstep { mana::card_cost_problem(g, q, c, gn, &pips).is_none() } else { !ways.is_empty() };
     // with both open, the person chooses (Force of Will: pay {3}{U}{U} or pitch a blue card). Pact of Negation's {0} is
     // its mana cost and the upkeep payment part of its effect: no choice
     let pact = g.db.get(c).tag(Tag::Pact);
@@ -575,6 +578,17 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
             };
             k == 1
         }
+        // (life is never paid unasked)
+        (Some(a), false) if a.contains("life") => {
+            let prompt = format!(
+                "{}: your floating mana can't pay its mana cost. Pay life instead, or cancel to make more mana first?",
+                card_name(g, c)
+            );
+            if choices::choose(g, q, "choose", &prompt, std::slice::from_ref(a), Some("cancel"), None)?.is_none() {
+                return Ok(Some("Cancelled.".into()));
+            }
+            true
+        }
         (Some(_), false) => true,
         (None, true) => false,
         (None, false) => {
@@ -582,6 +596,15 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
             return Ok(Some(format!("Can't cast {}. {why}", card_name(g, c))));
         }
     };
+    // the price's symbols: each with its mana or 2 life, as the person chooses
+    let mut life = 0;
+    if !use_alt && !ways.is_empty() {
+        let phy = legal::life_symbols(g, q, c, &pips);
+        let Some(k) = mana::ask_way(g, q, &card_name(g, c), &phy, &ways)? else {
+            return Ok(Some("Cancelled.".into()));
+        };
+        (life, pips) = ways[k].clone();
+    }
     // --- gycast P2c: a trigger the payment causes (a pitch's life) waits for the spell to be on the stack (`stack::paying`)
     let paid = stack::paying(g, |g| {
         if use_alt {
@@ -595,9 +618,6 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
             if let Some(why) = why {
                 return Ok(Some(why));
             }
-            // a Phyrexian symbol the price left out for want of mana is paid with 2 life (Mental Misstep from the graveyard,
-            // under any permission; a hand counterspell is priced raw, so it owes nothing here)
-            let life = engine::mana::phyrexian_life(g, q, c, &pips);
             if life > 0 {
                 engine::life::lose_life(g, q, life, Some(q), "other", None)?;
             }
@@ -1333,13 +1353,19 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if cname == "Bitter Triumph" {
         // additional cost: discard a card, or pay 3 life
         let others = engine::values::hand_proper(g, p).iter().any(|&x| x != c);
-        let mut labels = vec!["pay 3 life".to_string()];
+        let mut labels = vec![];
+        if engine::mana::can_pay_life(g, p, 3) {
+            labels.push("pay 3 life".to_string());
+        }
         if others {
             labels.push("discard a card".into());
         }
+        if labels.is_empty() {
+            return Ok(Some(format!("Can't cast {cname}: you can't pay 3 life and have no card to discard.")));
+        }
         let prompt = format!("{cname}: pay its extra cost how?");
         let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
-        discard_cost = k == 1;
+        discard_cost = labels[k] == "discard a card";
     }
     let mut fodder = None;
     if d.tags.has(Tag::Needsac) {
@@ -1369,6 +1395,13 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             let labels = vec![format!("pay {}", mana::cost_text(gn, &pips)), label];
             pick!(choices::choose(g, p, "choose", &format!("{cname}: how do you pay?"), &labels, Some("cancel"), None)?)
                 == 1
+        } else if legal::alt_takes_life(g, p, c) {
+            // (life is never paid unasked)
+            let prompt = format!(
+                "{cname}: your floating mana can't pay its mana cost. Pay life instead, or cancel to make more mana first?"
+            );
+            pick!(choices::choose(g, p, "choose", &prompt, &[label], Some("cancel"), None)?);
+            true
         } else {
             true
         };
@@ -1446,9 +1479,8 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     let mut life = 0;
     // (the symbols of the price as it now stands: none after Snuff Out's 4 life, and only an additional cost's on a free
-    // cast, so none for a symbol the pips never held, Gitaxian Probe's)
-    let unwritten = d.phyrexian.chars().any(|x| !d.pips.contains(x));
-    let phy = if unwritten && (free || cit) { String::new() } else { legal::life_symbols(g, p, c, &pips) };
+    // cast)
+    let phy = legal::life_symbols(g, p, c, &pips);
     if !phy.is_empty() {
         // {B/P}: its colour, or 2 life (your choice)
         // (a way the other costs' life leaves short is still offered, and refused below with what it all comes to)
@@ -1459,21 +1491,12 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 "Can't cast {cname}. {why} Its Phyrexian mana can be paid with 2 life each instead."
             )));
         }
-        let mut k = 0;
-        if ways.len() > 1 {
-            let sym: String = phy.chars().map(|x| format!("{{{x}/P}}")).collect();
-            let labels: Vec<String> = ways
-                .iter()
-                .map(|(paid, _)| {
-                    let mana_part: String =
-                        phy.chars().skip((*paid / 2) as usize).map(|y| format!("{{{y}}}")).collect();
-                    let life_part = if *paid != 0 { format!("{paid} life") } else { String::new() };
-                    [mana_part, life_part].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" and ")
-                })
-                .collect();
-            let prompt = format!("{cname}: pay {sym} with mana or life?");
-            k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
-        }
+        // (what the other costs' life already rules out is not asked: it is refused below)
+        let k = if engine::mana::can_pay_life(g, p, ways[0].0 + besides) {
+            pick!(mana::ask_way(g, p, &cname, &phy, &ways)?)
+        } else {
+            0
+        };
         life = ways[k].0;
         pips = ways[k].1.clone();
     }

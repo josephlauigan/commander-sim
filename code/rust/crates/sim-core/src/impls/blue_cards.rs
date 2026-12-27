@@ -183,17 +183,22 @@ fn cloudfin_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res 
 }
 
 // ================================================================== Defiler of Dreams
-/// c is a blue permanent spell p casts for {U} less by paying 2 life (Defiler of Dreams): the AI pays the life only
-/// with life to spare, and only for a spell with a blue mana symbol in its cost
+/// c is a blue permanent spell the AI casts for {U} less by paying 2 life (Defiler of Dreams): only with life to spare,
+/// and only for a spell with a blue mana symbol in its cost. A person chooses as they pay (`defilers`)
 pub fn defiler_discount(g: &Game, p: PlayerId, c: CardId) -> bool {
+    !crate::human::is_human(g, p) && g.player(p).life >= 15 && defilers(g, p, c) > 0
+}
+
+/// how many Defilers of Dreams let p pay 2 life instead of a {U} of c
+pub fn defilers(g: &Game, p: PlayerId, c: CardId) -> usize {
     let d = g.db.get(c);
     if !d.perm || d.land || !d.colors.has('U') || !d.pips.contains('U') || d.kws.iter().any(|k| &**k == "devoid") {
-        return false;
+        return 0;
     }
-    if g.player(p).life < 15 || g.player(p).flag_turn.get(&intern("elrond_warp_cast")) == Some(&g.turn_stamp()) {
-        return false;
+    if g.player(p).flag_turn.get(&intern("elrond_warp_cast")) == Some(&g.turn_stamp()) {
+        return 0;
     }
-    g.player(p).perms.iter().any(|&m| live(g, m) && card_name(g, m) == Some(DEFILER))
+    g.player(p).perms.iter().filter(|&&m| live(g, m) && card_name(g, m) == Some(DEFILER)).count()
 }
 
 /// Whenever you cast a blue permanent spell, draw a card; when it was cast for {U} less, the 2 life is paid with it

@@ -324,7 +324,7 @@ fn is_worker(g: &Game, w: PermId) -> bool {
 /// worked through.
 fn pump_gain(g: &Game, w: PermId, o: PermId, by: i32) -> f64 {
     let (pw, tw, po, to) = (epow(g, w), etgh(g, w), epow(g, o), etgh(g, o));
-    let (dtw, dto) = (g.perm(w).dt, g.perm(o).dt);
+    let (dtw, dto) = (crate::engine::combat::deathtouch(g, w), crate::engine::combat::deathtouch(g, o));
     let dies = |t: i32| po >= t || dto && po > 0;
     let kills = |p: i32| p >= to || dtw && p > 0;
     let mut v = 0.0;

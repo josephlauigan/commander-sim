@@ -2527,7 +2527,9 @@ pub fn counter_cost(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<Play
     // cost pipeline with the cost above as its base: Emet-Selch's {2}, every other reduction, every tax (Defense Grid, Thalia),
     // the Trinisphere minimum (CR 601.2f). A hand counterspell keeps its raw cost, as before
     match q {
-        Some(q) if g.player(q).gy.contains(&ctr) => crate::engine::mana::cost_of_alt(g, q, ctr, gn, &pips),
+        Some(q) if g.player(q).gy.contains(&ctr) => {
+            crate::human::legal::quoted(g, q, ctr, |g| crate::engine::mana::cost_of_alt(g, q, ctr, gn, &pips))
+        }
         _ => (gn, pips),
     }
 }
@@ -2723,13 +2725,15 @@ pub fn counter_alt_label(g: &Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     if t.has(Tag::Pact) {
         return Some("free now; pay {3}{U}{U} at your next upkeep or lose the game".into());
     }
-    if t.has(Tag::Misstep) && g.player(q).life >= 2 {
+    // (a person pays life only from a total that has it and can change: CR 119.4, 119.8)
+    let life = |n: i32| !crate::human::is_human(g, q) || crate::engine::mana::can_pay_life(g, q, n);
+    if t.has(Tag::Misstep) && g.player(q).life >= 2 && life(2) {
         return Some("pay 2 life instead of {U}".into());
     }
     if t.has(Tag::Fon) && g.active != Some(q) && blues {
         return Some("exile a blue card from your hand instead (not your turn)".into());
     }
-    if t.has(Tag::Free) && blues {
+    if t.has(Tag::Free) && blues && life(1) {
         return Some("exile a blue card from your hand and pay 1 life instead".into());
     }
     if altcost::slot(g, ctr).is_some() && altcost::available(g, q, ctr, spell) {
@@ -2765,7 +2769,7 @@ pub fn pay_counter_alt(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<Car
         g.player_mut(q).pacts += 1;
         return Ok(true);
     }
-    if t.has(Tag::Misstep) && g.player(q).life >= 2 {
+    if t.has(Tag::Misstep) && crate::engine::mana::can_pay_life(g, q, 2) {
         if !altcost::pay_tax(g, q, ctr)? {
             return Ok(false);
         }
@@ -2776,7 +2780,7 @@ pub fn pay_counter_alt(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<Car
         return Ok(altcost::pay_tax(g, q, ctr)? && pitch(g)?);
     }
     if t.has(Tag::Free) {
-        if !(altcost::pay_tax(g, q, ctr)? && pitch(g)?) {
+        if !(crate::engine::mana::can_pay_life(g, q, 1) && altcost::pay_tax(g, q, ctr)? && pitch(g)?) {
             return Ok(false);
         }
         lose_life(g, q, 1, Some(q), "other", None)?;
@@ -2876,7 +2880,10 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
 
 /// may q pay `n` life for a cost? A person may pay any life they have (CR 119.4); the AI never its last
 fn may_pay_life(g: &Game, q: PlayerId, n: i32) -> bool {
-    crate::human::is_human(g, q) && g.player(q).life >= n || crate::ai::guards::can_pay_away(g, q, n)
+    if crate::human::is_human(g, q) {
+        return crate::engine::mana::can_pay_life(g, q, n);
+    }
+    crate::ai::guards::can_pay_away(g, q, n)
 }
 
 /// --- gycast P2c: run a counterspell's payment (a Force of Will's life, a Phyrexian symbol's life) so that a trigger it causes

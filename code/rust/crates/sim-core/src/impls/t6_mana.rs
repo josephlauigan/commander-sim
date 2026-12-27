@@ -508,6 +508,7 @@ fn apple_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         || g.active != Some(p)
         || g.perm(src).tapped
         || g.player(p).life < 16
+        || !crate::engine::mana::can_pay_life(g, p, 4)
     {
         return Ok(vec![]);
     }
@@ -521,7 +522,12 @@ fn apple_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 }
 
 fn apple_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || owner(g, src) != p || g.perm(src).tapped || g.player(p).life < 5 {
+    if !live(g, src)
+        || owner(g, src) != p
+        || g.perm(src).tapped
+        || g.player(p).life < 5
+        || !crate::engine::mana::can_pay_life(g, p, 4)
+    {
         return Ok(false);
     }
     let Some(q) = apple_target(g, p) else { return Ok(false) };

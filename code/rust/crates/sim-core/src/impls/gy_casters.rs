@@ -151,11 +151,18 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
     gycast::with_now(g, o, c, Some(src), |g| {
         // X: the most the sources can pay for, asked before the mana is tapped (the cast then asks again of what is in the pool)
         let per = g.db.get(c).xcount as i32;
-        let mut price = gycast::price(g, o, c, 0);
+        // the person's price, every printed symbol in it, and what of it their sources are tapped for (the rest is life)
+        let quote = |g: &Game, x: i32| {
+            let (gn, mut pips) = crate::human::legal::quoted(g, o, c, |g| gycast::price(g, o, c, x));
+            crate::human::legal::unwritten_symbols(g, o, c, &mut pips);
+            let way = crate::human::legal::tap_way(g, o, c, gn, &pips, 0);
+            (gn, way.unwrap_or(pips))
+        };
+        let mut price = quote(g, 0);
         if per > 0 {
             let mut top = 0;
             while top < 30 {
-                let (gn, pips) = gycast::price(g, o, c, top + 1);
+                let (gn, pips) = quote(g, top + 1);
                 if !mana::can_tap_to_pay(g, o, gn, &pips) {
                     break;
                 }
@@ -166,7 +173,7 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
                 let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
                 let prompt = format!("{}: choose X", g.db.get(c).name);
                 let x = xs[choices::choose_one(g, o, "choose", &prompt, &labels)?] as i32;
-                price = gycast::price(g, o, c, x);
+                price = quote(g, x);
             }
         }
         if !mana::tap_to_pay(g, o, price.0, &price.1)? {
@@ -186,6 +193,7 @@ fn emet_person_counter(g: &mut Game, src: Src, o: PlayerId, c: CardId) -> Res {
     gycast::with_now(g, o, c, Some(src), |g| {
         let spell = crate::human::human::counter_cands(g, o, c).first().and_then(|it| it.card);
         let (gn, pips) = crate::engine::stack::counter_cost(g, c, spell, Some(o));
+        let pips = crate::human::legal::tap_way(g, o, c, gn, &pips, 0).unwrap_or(pips);
         crate::human::mana::tap_to_pay(g, o, gn, &pips)?;
         if let Some(why) = crate::human::human::cast_counterspell(g, o, c)? {
             crate::glog!(g, "    {}", why);

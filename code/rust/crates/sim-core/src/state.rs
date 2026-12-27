@@ -1368,7 +1368,7 @@ pub(crate) fn same_for_trial(a: &Game, b: &Game) -> bool {
         garland, control_links, garland_list, marchesa_due, extra_turns, doomed_turn, jar_due, t45_due, beheld,
         t12_due, t12_batch, t12_valg, t12_void, t12_kept, t12_pass, t12_emissary, t12_gy, batch_dead_listeners,
         batch_entered, hooks, stack_pushes, force_stack_path, ttgt_full, discard_events, trig_copies, last_counter,
-        bounced_spell, unc_cast, free_counter, confluence, chump_policy, trial_of_play, turn_ahead, cast_watch,
+        bounced_spell, unc_cast, free_counter, confluence, chump_policy, trial_of_play, turn_ahead, theorist_drawn, cast_watch,
         jeska_mana, line_no_setup, breach_dry, search_from, last_x, dmg_marks, trig_orders, forced_attack,
         release_attack, animated, karn_anim, combo_spell, exile_intent, gifts_intent, plan_for, lattice_lock, coat,
         lineage, hybrid_paid, leyline_deck, monument_deck, deaths_turn, zur_due, resto_target, eot_returns, jailed,
@@ -1376,7 +1376,7 @@ pub(crate) fn same_for_trial(a: &Game, b: &Game) -> bool {
         not:
         db, settings, registry, log, audit, probe_audit, humans, link, search_tape, reserve_memo, coat_cache, work,
         work_cap, trials, search_n, search_work,
-            // the call stack's (`ai::search::copy_of`)
+            // the call stack's (`ai::search::copy_of`; `dmg` is put to rest by its own `Clone`)
         resolving, dsl_depth, chatter_depth, blink_depth, sphinx_depth, bond_depth, cur_cast, cast_target, attach_to,
         pay_for, sac_reserved, cleared, cast_depth, skip_etb, last_cast_etb, aura_put, no_fang, spent_keep, in_rtf,
         entering_spent, tap_cols, keep_untapped, thief_chain, cur_batch, dying, exiling, leaving, rem_src, destroyer,
@@ -1675,6 +1675,9 @@ pub struct Game {
     /// over and the draw step ahead, 1 its draw being made or made and the first main phase ahead, 0 the main phase begun
     /// (`engine::turn::step_start`)
     pub turn_ahead: u8,
+    /// the Theorists whose draw of this draw step has been made (`impls::common::theorist_draws`): the trial counts the
+    /// others' as still to come, and not theirs again
+    pub theorist_drawn: Vec<PermId>,
     /// on a copy made to ask what a play casts (`ai::guards::locked_as_made`): whose casts are watched, and the first one
     /// made or refused, as (the card, the spell: a split card's half)
     pub cast_watch: Option<(PlayerId, Option<(CardId, CardId)>)>,
@@ -1947,6 +1950,7 @@ impl Game {
             trial_of_play: false,
             sizing: false,
             turn_ahead: 0,
+            theorist_drawn: Vec::new(),
             cast_watch: None,
             cleared: None,
             cast_depth: 0,

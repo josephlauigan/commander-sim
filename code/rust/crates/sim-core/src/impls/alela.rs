@@ -1412,7 +1412,9 @@ fn ajani_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         }
     } else if ok && n >= 3 {
         let cs: Vec<PermId> = creatures(g, p).into_iter().filter(|&m| !g.perm(m).tapped).collect();
-        if let Some(t) = first_max(&cs, |m| (flier(g, m), epow(g, m) + if g.perm(m).dt { 3 } else { 0 })) {
+        if let Some(t) =
+            first_max(&cs, |m| (flier(g, m), epow(g, m) + if crate::engine::combat::deathtouch(g, m) { 3 } else { 0 }))
+        {
             add_kw(g, t, "double strike");
             g.dsl_on = true;
         }
@@ -1868,7 +1870,8 @@ fn page_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId,
         let (mp, mt) = (epow(g, mine), etgh(g, mine));
         let (op, ot) = (epow(g, other), etgh(g, other));
         // (deathtouch takes some damage: a powerless creature pumped to 1 power has it)
-        let (dto, dtm) = (g.perm(other).dt && op > 0, g.perm(mine).dt);
+        let (dto, dtm) =
+            (crate::engine::combat::deathtouch(g, other) && op > 0, crate::engine::combat::deathtouch(g, mine));
         let dies = (op >= mt || dto) && !(first(mine) && !first(other) && mp >= ot);
         let dies_after = (op >= mt + 1 || dto) && !(first(mine) && !first(other) && mp + 1 >= ot);
         let kills = mp >= ot || dtm && mp > 0;
@@ -1912,7 +1915,7 @@ fn wall_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId,
                     && !assign.iter().any(|y| y.0 == a)
                     && epow(g, a) >= 1
                     && epow(g, a) < etgh(g, src)
-                    && !g.perm(a).dt
+                    && !crate::engine::combat::deathtouch(g, a)
                     && !kw(g, a, "menace")
                     && can_block(g, src, a)
             })

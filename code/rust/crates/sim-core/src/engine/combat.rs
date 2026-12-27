@@ -101,7 +101,13 @@ fn untapped_creatures(g: &Game, q: PlayerId) -> impl Iterator<Item = PermId> + '
 
 /// has m deathtouch and damage to deal with it? Zero damage is no damage: it destroys nothing (CR 702.2b, 704.5h)
 pub fn deathtouch_bites(g: &Game, m: PermId) -> bool {
-    g.perm(m).dt && epow(g, m) > 0
+    deathtouch(g, m) && epow(g, m) > 0
+}
+
+/// does m have deathtouch now: its own (`Perm::dt`, which a transform or an effect may take away), or a granted
+/// "deathtouch" keyword
+pub fn deathtouch(g: &Game, m: PermId) -> bool {
+    g.perm(m).dt || crate::engine::chars::granted_keyword(g, m, "deathtouch")
 }
 
 /// q's untapped creatures that could block attacker a, kill it and survive
@@ -1104,7 +1110,7 @@ fn resolve_damage(
                     };
                     let mut a_dies = (damage_step.is_none() || blocker_power(g) > 0)
                         && (on_a() >= if damage_step.is_some() { at } else { etgh(g, a) }
-                            || g.perm(b).dt && on_a() > 0)
+                            || deathtouch(g, b) && on_a() > 0)
                         && !protected_from(g, a, colors_of(g, b))
                         && !repl::no_damage(g, a)
                         && !t0(g, a);
@@ -1115,7 +1121,7 @@ fn resolve_damage(
                         gs(g, d, ap.saturating_mul(fiery(g, p)).saturating_mul(crate::engine::life::stagger_mult(g, d)))
                     };
                     let mut b_dies = (damage_step.is_none() || ap > 0)
-                        && (on_b() >= bt || g.perm(a).dt && on_b() > 0)
+                        && (on_b() >= bt || deathtouch(g, a) && on_b() > 0)
                         && !protected_from(g, b, colors_of(g, a))
                         && !repl::no_damage(g, b)
                         && !t0(g, b);
@@ -1125,6 +1131,7 @@ fn resolve_damage(
                     if cardcode::prot_vs(g, b, a) {
                         b_dies = false;
                     }
+                    let (dealt_a, dealt_b) = (on_a(), on_b()); // what each deals the other, as scaled
                     if b_dies && crate::impls::t0_captain::sac_creature(g, d, b, ap) {
                         b_dies = false; // Heroic Sacrifice: the damage goes to the chosen creature
                     }
@@ -1154,26 +1161,55 @@ fn resolve_damage(
                     // --- Tiers 4/5 (krenko): Sting, the Glinting Dagger (blocking or blocked by a Goblin or Orc)
                     let sting = crate::impls::t45_krenko::sting_first_strike;
                     let (fa, fb) = (fa || sting(g, a, b), fb || sting(g, b, a));
-                    if damage_step.is_none() && fa && !fb && b_dies {
-                        a_dies = false; // first strike kills the blocker first
-                    } else if damage_step.is_none() && fb && !fa && a_dies {
-                        b_dies = false;
-                    }
-                    let excess = if tr { (ap_raw.saturating_sub(bt)).max(0).saturating_mul(fs) } else { 0 };
+                    let (only_a, only_b) = (damage_step.is_none() && fa && !fb, damage_step.is_none() && fb && !fa);
+                    // a creature first strike destroys deals nothing in the second step, whatever its damage is (CR 510.4,
+                    // 704.5g); one that outlives being destroyed (indestructible, umbra armor) does, unless wither or
+                    // infect counters take its toughness away
+                    let outlives = |g: &Game, x: PermId, src: PermId, dealt: i32| {
+                        !((kw(g, src, "wither") || kw(g, src, "infect")) && dealt >= etgh(g, x))
+                            && (crate::engine::values::indestructible(g, x)
+                                || crate::impls::common::umbra_armored(g, x))
+                    };
+                    let mut a_struck = only_b && a_dies && !outlives(g, a, b, dealt_a);
+                    let mut b_struck = only_a && b_dies && !outlives(g, b, a, dealt_b);
                     // --- card-models-3: Zilortha, Apex of Ikoria: a non-Human may assign its damage as though unblocked
                     let zil = crate::impls::card_models3::zilortha_unblocked(g, p, a, b, b_dies);
-                    let dmg = if zil {
+                    // Sword of Kaldra exiles what it damages: a first striker's exile lands before the other side deals
+                    let mut sides = [(a, b), (b, a)];
+                    if only_b {
+                        sides.swap(0, 1);
+                    }
+                    for (src, to) in sides {
+                        let power = match src == a {
+                            true if a_struck => 0,
+                            true => ap,
+                            false if b_struck => 0,
+                            false => blocker_power(g),
+                        };
+                        if power > 0 && g.perm(to).on_bf && cardcode::kaldra_exile(g, src, to)? {
+                            if to == b {
+                                (b_dies, b_struck) = (false, b_struck || only_a);
+                            } else {
+                                (a_dies, a_struck) = (false, a_struck || only_b);
+                            }
+                        }
+                    }
+                    if a_struck {
+                        b_dies = false;
+                    }
+                    if b_struck {
+                        a_dies = false;
+                    }
+                    let blocker_power = |g: &Game| if b_struck { 0 } else { blocker_power(g) };
+                    let ap = if a_struck { 0 } else { ap };
+                    let excess =
+                        if tr && !a_struck { (ap_raw.saturating_sub(bt)).max(0).saturating_mul(fs) } else { 0 };
+                    let dmg = if zil && !a_struck {
                         b_dies = false;
                         ap
                     } else {
                         excess
                     };
-                    if ap > 0 && cardcode::kaldra_exile(g, a, b)? {
-                        b_dies = false; // Sword of Kaldra: exiles what it damages
-                    }
-                    if blocker_power(g) > 0 && g.perm(a).on_bf && cardcode::kaldra_exile(g, b, a)? {
-                        a_dies = false;
-                    }
                     if ap > 0 && !repl::no_damage(g, b) {
                         crate::impls::newcards_b::cecil_deals(g, a, ap)?; // Cecil, Dark Knight: Darkness
                     }
@@ -1189,11 +1225,8 @@ fn resolve_damage(
                     // --- Tiers 4/5 (urza-yawgmoth): wither: the damage is -1/-1 counters, on a creature it kills too
                     // (Necroskitter sees them); a first striker that kills its foe takes none
                     let bp = blocker_power(g);
-                    for (src, to, k, hits) in [
-                        (a, b, ap, !(damage_step.is_none() && fb && !fa && a_dies)),
-                        (b, a, bp, !(damage_step.is_none() && fa && !fb && b_dies)),
-                    ] {
-                        if hits && k > 0 && kw(g, src, "wither") && !kw(g, src, "infect") && !repl::no_damage(g, to) {
+                    for (src, to, k) in [(a, b, ap), (b, a, bp)] {
+                        if k > 0 && kw(g, src, "wither") && !kw(g, src, "infect") && !repl::no_damage(g, to) {
                             repl::put_plus(g, to, -k);
                         }
                     }
@@ -1204,8 +1237,8 @@ fn resolve_damage(
                     let (la, lb) = (crate::engine::life::has_lifelink(g, a), crate::engine::life::has_lifelink(g, b));
                     if la || lb {
                         let fogged = g.fog == Some(g.turn_stamp()) && !g.unpreventable();
-                        let hits_a = !(damage_step.is_none() && fb && !fa && a_dies) && !zil && !fogged;
-                        let hits_b = !(damage_step.is_none() && fa && !fb && b_dies) && !fogged;
+                        let hits_a = !a_struck && !zil && !fogged;
+                        let hits_b = !b_struck && !fogged;
                         let counters = |g: &Game, src: PermId| kw(g, src, "wither") || kw(g, src, "infect");
                         let to_b = if hits_a
                             && !repl::no_damage(g, b)
@@ -1222,7 +1255,7 @@ fn resolve_damage(
                                 )
                             };
                             let (cnt, dt, ind) =
-                                (counters(g, a), g.perm(a).dt, crate::engine::values::indestructible(g, b));
+                                (counters(g, a), deathtouch(g, a), crate::engine::values::indestructible(g, b));
                             // trample: the blocker takes what the player does not
                             strikes(
                                 ap.saturating_sub(excess),
@@ -1250,7 +1283,7 @@ fn resolve_damage(
                                 )
                             };
                             let (cnt, dt, ind) =
-                                (counters(g, b), g.perm(b).dt, crate::engine::values::indestructible(g, a));
+                                (counters(g, b), deathtouch(g, b), crate::engine::values::indestructible(g, a));
                             strikes(
                                 pw.saturating_mul(if damage_step.is_none() && double_strike(g, b) { 2 } else { 1 }),
                                 damage_step.is_none() && double_strike(g, b),

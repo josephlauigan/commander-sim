@@ -367,6 +367,10 @@ pub fn cast_allowed(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
     (!forbidden(g, p, c, c, zone)
         || crate::impls::faces::halves(g, c).is_some_and(|h| h.iter().any(|&s| !forbidden(g, p, c, s, zone))))
         && !crate::impls::common::lavinia_free_off(g, p, c)
+        // Liesa's commander tax is paid with life, which must be there to pay (CR 119.4, 119.8)
+        && !(zone == "cmd"
+            && &*g.db.get(c).name == "Liesa, Shroud of Dusk"
+            && !crate::engine::mana::can_pay_life(g, p, g.player(p).tax_of(c) as i32))
         // an Aura whose host is a target (Power Artifact) with no legal artifact to enchant
         && (!g.db.get(c).perm || crate::impls::common::cast_host_available(g, p, c))
 }

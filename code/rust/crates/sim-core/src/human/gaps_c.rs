@@ -356,7 +356,7 @@ fn emry(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let labels: Vec<String> = arts
         .iter()
         .map(|&c| {
-            let (gn, pips) = engine::mana::cost_of(g, p, c);
+            let (gn, pips) = legal::base_cost(g, p, c);
             format!("{} (costs {})", choices::card_label(g, c), mana::cost_text(gn, &pips))
         })
         .collect();

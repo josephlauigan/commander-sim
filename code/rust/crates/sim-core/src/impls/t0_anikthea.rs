@@ -721,13 +721,21 @@ fn god_indestructible(_g: &Game, src: Src, m: PermId, kw: crate::sym::Sym) -> bo
 /// does while it stays above 10 life)
 fn erebos_dies(g: &mut Game, src: Src, m: PermId, _cause: crate::sym::Sym) -> Res {
     let o = owner(g, src);
-    if m == src || owner(g, m) != o || !on_bf(g, src) || g.player(o).life <= 10 || g.player(o).library.is_empty() {
+    let human = crate::human::is_human(g, o); // a person decides for themselves, and is asked
+    if m == src
+        || owner(g, m) != o
+        || !on_bf(g, src)
+        || !crate::engine::mana::can_pay_life(g, o, 2)
+        || !human && (g.player(o).life <= 10 || g.player(o).library.is_empty())
+    {
         return Ok(());
     }
     if g.perm(m).on_bf || !(g.perm(m).token || g.perm(m).cd.is_some_and(|c| g.db.get(c).creature)) {
         return Ok(());
     }
-    if trigger_window(g, o, Some(src), "pay 2 life, draw a card", Some(2.0))? {
+    if trigger_window(g, o, Some(src), "pay 2 life, draw a card", Some(2.0))?
+        && (!human || crate::human::choices::yes_no(g, o, "Erebos, Bleak-Hearted: pay 2 life to draw a card?")?)
+    {
         lose_life(g, o, 2, Some(o), "other", None)?;
         draw(g, o, 1, false)?;
     }
@@ -1160,7 +1168,13 @@ fn demon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     let mut out = vec![];
     for &c in g.player(p).hand.iter() {
         let d = g.db.get(c);
-        if !is_ench(g, c) || d.land || d.cmc == 0 || life - (d.cmc as i32) < 12 || d.tag(crate::tag::Tag::Needsac) {
+        if !is_ench(g, c)
+            || d.land
+            || d.cmc == 0
+            || life - (d.cmc as i32) < 12
+            || !crate::engine::mana::can_pay_life(g, p, d.cmc as i32)
+            || d.tag(crate::tag::Tag::Needsac)
+        {
             continue;
         }
         if !crate::engine::cast::castable(g, p, c, "hand") {
@@ -1185,7 +1199,7 @@ fn demon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let cmc = g.db.get(c).cmc as i32;
-    if g.player(p).life - cmc < 12 {
+    if g.player(p).life - cmc < 12 || !crate::engine::mana::can_pay_life(g, p, cmc) {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Act, Val::Stamp(st));

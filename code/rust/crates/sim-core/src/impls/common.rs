@@ -516,6 +516,13 @@ pub fn attached_prot(g: &Game, m: PermId) -> Colors {
 }
 
 /// common.umbra_save: umbra armor: m would be destroyed: an umbra on it is destroyed instead
+/// does m have umbra armor (it survives being destroyed once)?
+pub fn umbra_armored(g: &Game, m: PermId) -> bool {
+    auras_on(g, m)
+        .into_iter()
+        .any(|a| spec_of(g, a).is_some_and(|s| s.umbra) || crate::impls::t12_lightpaws::mystic_umbra(g, m))
+}
+
 pub fn umbra_save(g: &mut Game, m: PermId) -> Res<bool> {
     for a in auras_on(g, m) {
         // --- Tiers 1/2 (lightpaws): Umbra Mystic gives every Aura on its controller's permanents umbra armor
@@ -3123,7 +3130,7 @@ pub fn theorist_draws(g: &mut Game, p: PlayerId) -> Res {
         .iter()
         .filter(|q| q.alive && q.id != p)
         .flat_map(|q| q.perms.iter().map(move |&m| (q.id, m)))
-        .filter(|&(_, m)| theorist_active(g, m))
+        .filter(|&(_, m)| theorist_active(g, m) && !g.theorist_drawn.contains(&m))
         .collect();
     let mut drew = false;
     for (q, m) in ts {
@@ -3132,10 +3139,12 @@ pub fn theorist_draws(g: &mut Game, p: PlayerId) -> Res {
         }
         if g.player(q).alive && g.player(q).perms.contains(&m) && theorist_active(g, m) {
             if !trigger_window(g, q, Some(m), "draw a card", Some(2.0))? {
+                g.theorist_drawn.push(m);
                 continue; // the trigger was countered
             }
             crate::glog!(g, "    {}: {} draws a card", THEORIST, player_name(g, q));
             draw(g, q, 1, false)?;
+            g.theorist_drawn.push(m); // (after the draw: a question asked while it is made counts it)
             drew = true;
         }
     }

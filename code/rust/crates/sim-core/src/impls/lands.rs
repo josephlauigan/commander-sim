@@ -1260,12 +1260,10 @@ fn hall_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
 // the total may do)? Would it lose p the game (`can't lose`, Phyrexian Unlife, Angel's Grace, Serra's emblem)?
 
 /// does AI seat p weigh the loss at all? A person decides for themselves, on the turn p tries to win the life may be the
-/// win, and a player who can't lose loses nothing by it
+/// win, and a player who can't lose loses nothing by it (a permanent that says so: Platinum Angel; a shelter that ends
+/// with the turn leaves the loss to the next state-based check after it, so it does not count for a payment)
 fn guards_life(g: &Game, p: PlayerId) -> bool {
-    !crate::human::is_human(g, p)
-        && g.t6_going != Some(p)
-        && !crate::impls::t0_giada::cant_lose(g, p)
-        && !crate::impls::t6_stax::grace_active(g, p)
+    !crate::human::is_human(g, p) && g.t6_going != Some(p) && !crate::impls::t0_giada::cant_lose(g, p)
 }
 
 /// more life than `n` damage or payment can cost through four doublers: nothing about the board is asked above it, since
@@ -1285,7 +1283,12 @@ fn payment_loses(g: &Game, p: PlayerId, n: i32) -> bool {
 /// would `n` damage from p's own source lose AI seat p the game?
 pub(crate) fn damage_loses(g: &Game, p: PlayerId, n: i32) -> bool {
     let pl = g.player(p);
-    if out_of_reach(g, p, n) || !guards_life(g, p) || crate::engine::life::prevents_damage(g, p, Some(p)) {
+    // (Angel's Grace floors damage at 1 life: damage does not lose the game under it)
+    if out_of_reach(g, p, n)
+        || !guards_life(g, p)
+        || crate::impls::t6_stax::grace_active(g, p)
+        || crate::engine::life::prevents_damage(g, p, Some(p))
+    {
         return false;
     }
     let dealt = n.saturating_mul(crate::engine::life::stagger_mult(g, p));
