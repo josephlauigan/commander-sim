@@ -1498,7 +1498,8 @@ mod walk {
     }
 
     /// activations the walk finds with no target on their item: (card, who and which use, why). The first part targets
-    /// nothing in that use; the second is known open (no card of an owned or cEDH deck). A fixed one leaves this list
+    /// nothing in that use; the second is known open, on the coordinator's list (Heliod, Sun-Crowned is in the pool's t5
+    /// Zur deck). A fixed one leaves this list
     const UNANNOUNCED: &[(&str, &str, &str)] = &[
         ("Blightspeaker", "ai use 1", "the Rebel search"),
         ("Cankerbloom", "person use 0", "proliferate"),

@@ -191,10 +191,9 @@ fn is_ench(g: &Game, m: PermId) -> bool {
 
 pub(crate) const WEAR_TEAR: &str = "Wear // Tear";
 
-/// Wear // Tear fused: the second half's target, chosen as it is cast (CR 601.2c, 702.102). Its {W} is paid as it
-/// resolves. A person says whether to fuse; the AI does when the other half has a target worth it
-/// Wear // Tear's other half, announced as the spell is cast from the hand (CR 702.102a): its {W} is paid then too, so
-/// the spell on the stack is fused whoever controls it, and so are copies of it
+/// Wear // Tear's other half, announced as the spell is cast from the hand (CR 601.2c, 702.102a): its {W} is paid then
+/// too, so the spell on the stack is fused whoever controls it, and so are copies of it. A person says whether to fuse;
+/// the AI does when the other half has a target worth it
 pub(crate) fn fuse_second(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
     let Some(t) = ctx.target.filter(|_| ctx.perms.is_empty()) else { return Ok(()) };
     let first_art = is_art(g, t);
