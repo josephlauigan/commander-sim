@@ -42,7 +42,7 @@ pub struct DslCtx {
     /// practice mode: the target a person picked for an earlier effect of this ability, with its selection. A later
     /// effect with the same selection ("Target creature you control gets +2/+2 and gains hexproof", which compiles to
     /// two effects) reuses it instead of asking again; the AI already picks the same creature both times
-    pub picked: std::cell::RefCell<Option<(Sel, PermId)>>,
+    pub picked: std::cell::RefCell<Vec<(Sel, PermId)>>,
     /// a player target a person chose as the spell was cast (practice mode: Glimpse the Unthinkable)
     pub face: Option<PlayerId>,
     /// a card target chosen as the spell was cast (practice mode: Raise Dead), from `Ctx::cards`
@@ -510,17 +510,13 @@ pub fn choose_target(
                         || crate::impls::tymna_cards::hexproof_from(g, m, cols)))
         })
         .collect();
+    if let Some((_, m)) = ctx.picked.borrow().iter().find(|(s, _)| s == sel) {
+        return Some(*m);
+    }
     if crate::human::is_human(g, p) && !cands.is_empty() {
-        // the same selection as an earlier effect of this ability: the same target, not a second question
-        if let Some((s, m)) = ctx.picked.borrow().clone()
-            && s == *sel
-            && cands.contains(&m)
-        {
-            return Some(m);
-        }
         let t = ask_target(g, p, &cands, sel, src, spell); // practice mode: the person picks
         if let Some(m) = t {
-            *ctx.picked.borrow_mut() = Some((sel.clone(), m));
+            ctx.picked.borrow_mut().push((sel.clone(), m));
         }
         return t;
     }
@@ -582,6 +578,36 @@ fn snapshot(g: &Game, m: PermId, ctx: &mut DslCtx) {
 
 // ------------------------------------------------------------------ effects
 pub fn execute(
+    g: &mut Game,
+    p: PlayerId,
+    effects: &[Effect],
+    src: Option<PermId>,
+    ctx: &mut DslCtx,
+    spell: Option<CardId>,
+    depth: u32,
+) -> Res {
+    let mut targets = vec![];
+    for e in effects {
+        if let Some(sel) = effect_target(e).filter(|s| s.sel.as_deref() != Some("player")) {
+            let harmful = matches!(e.kind.as_str(), "damage" | "destroy" | "exile" | "bounce" | "tuck" | "tap");
+            if let Some(m) = choose_target(g, p, sel, harmful, ctx, src, spell) {
+                if !ctx.picked.borrow().iter().any(|(s, _)| s == sel) {
+                    ctx.picked.borrow_mut().push((sel.clone(), m));
+                }
+                targets.push(m);
+            }
+        }
+    }
+    crate::engine::removal::at_once(g, |g| {
+        for &m in &targets {
+            if !crate::engine::damage::ward(g, p, m)? {
+                return Ok(());
+            }
+        }
+        execute_inner(g, p, effects, src, ctx, spell, depth)
+    })
+}
+fn execute_inner(
     g: &mut Game,
     p: PlayerId,
     effects: &[Effect],

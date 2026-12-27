@@ -256,11 +256,29 @@ pub fn ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     if let Some(&(_, paid)) = g.dmg_event.as_ref().and_then(|e| e.warded.iter().find(|x| x.0 == m)) {
         return Ok(paid);
     }
-    let paid = crate::engine::ward::pay_ward(g, actor, m)?;
+    let paid = crate::engine::ward::pay_ward_once(g, actor, m)?;
     if let Some(e) = g.dmg_event.as_mut() {
         e.warded.push((m, paid));
     }
     Ok(paid)
+}
+
+/// Settle every ward before the first effect. A spell, ability or copy has its own payment scope even inside another
+/// resolving event. Damage helpers within it reuse these results instead of charging again.
+pub fn targeted(g: &mut Game, actor: PlayerId, targets: &[PermId], effect: impl FnOnce(&mut Game) -> Res) -> Res {
+    crate::engine::removal::at_once(g, |g| {
+        let outer = std::mem::take(&mut g.dmg_event.as_mut().unwrap().warded);
+        let result = (|| {
+            for &m in targets {
+                if g.perm(m).on_bf && !ward(g, actor, m)? {
+                    return Ok(());
+                }
+            }
+            effect(g)
+        })();
+        g.dmg_event.as_mut().unwrap().warded = outer;
+        result
+    })
 }
 
 // ------------------------------------------------------------------ planeswalkers

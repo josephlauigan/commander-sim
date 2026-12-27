@@ -1227,7 +1227,17 @@ pub fn resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> Re
     g.resolving += 1;
     let flow_prev = g.player(p).flow_src; // --- ai-flow: the spell's draws are its own
     crate::t6stats::flow_source(g, p, Some(c));
-    let r = resolve_inner(g, p, c, ctx, zone);
+    let mut targets = ctx.perms.clone();
+    targets.extend(ctx.target);
+    targets.extend(ctx.host);
+    let mut countered = true;
+    let r = crate::engine::damage::targeted(g, p, &targets, |g| {
+        countered = false;
+        resolve_inner(g, p, c, ctx, zone)
+    });
+    if countered && r.is_ok() {
+        to_gy_or_exile(g, p, c, ctx, zone, false);
+    }
     crate::t6stats::flow_source(g, p, flow_prev);
     g.resolving -= 1;
     r?;

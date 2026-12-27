@@ -239,7 +239,6 @@ fn sanctum_counts_x_in_the_colorless_spells_mana_value() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn boseijus_unpaid_ward_counters_the_search_too() {
     let mut g = game();
     person(&mut g, P, &["Kappa Cannoneer", "channel"]);
@@ -380,7 +379,6 @@ fn tajic_does_not_prevent_damage_to_a_planeswalker() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn unpaid_ward_counters_all_of_divided_damage() {
     let mut g = game();
     let warded = perm(&mut g, Q, "Kappa Cannoneer");

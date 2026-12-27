@@ -713,7 +713,14 @@ pub fn divide_damage(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str
             None => shares.push((tg[k], 1)),
         }
     }
-    crate::engine::removal::at_once(g, |g| {
+    let targets: Vec<_> = shares
+        .iter()
+        .filter_map(|s| match s.0 {
+            Target::Perm(m) => Some(m),
+            _ => None,
+        })
+        .collect();
+    crate::engine::damage::targeted(g, p, &targets, |g| {
         for (t, d) in shares {
             if g.over {
                 break;

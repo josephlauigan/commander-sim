@@ -478,17 +478,22 @@ fn boseiju_channel(g: &mut Game, p: PlayerId, c: CardId, t: PermId) -> Res {
     let worth = pval(g, t);
     let what = format!("destroy {}", g.db.get(g.perm(t).card()).name);
     ability_run_w(g, p, None, Some(c), &what, Some(worth), Some(t), 0.0, move |g, _| {
-        if !boseiju_targets(g, p).contains(&t) {
-            return Ok(()); // no longer a legal target: nothing happens, the search included
-        }
-        let q = g.perm(t).owner;
-        if g.player(q).lands.contains(&t) {
-            crate::impls::fixes::destroy_land(g, q, t)?;
-        } else {
-            apply_removal(g, Some(p), t, "destroy", None)?;
-        }
-        // "That player may search their library for a land card with a basic land type"
-        crate::engine::zones::search_land(g, q, &|g, c| !g.db.get(c).land_types.is_empty(), false)
+        crate::engine::damage::targeted(g, p, &[t], |g| {
+            if !boseiju_targets(g, p).contains(&t) {
+                return Ok(()); // no longer a legal target: nothing happens, the search included
+            }
+            if !crate::engine::damage::ward(g, p, t)? {
+                return Ok(());
+            }
+            let q = g.perm(t).owner;
+            if g.player(q).lands.contains(&t) {
+                crate::impls::fixes::destroy_land(g, q, t)?;
+            } else {
+                apply_removal(g, Some(p), t, "destroy", None)?;
+            }
+            // "That player may search their library for a land card with a basic land type"
+            crate::engine::zones::search_land(g, q, &|g, c| !g.db.get(c).land_types.is_empty(), false)
+        })
     })?;
     Ok(())
 }

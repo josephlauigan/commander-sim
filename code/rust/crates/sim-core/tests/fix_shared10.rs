@@ -55,3 +55,12 @@ fn razia_redirect_does_not_apply_its_controllers_multiplier_again() {
     assert!(g.perm(hit).on_bf);
     assert_eq!(life::marked(&g, hit), 3);
 }
+#[test]
+fn mystic_confluence_unpaid_ward_stops_its_draw_mode() {
+    let mut g = game();
+    let target = perm(&mut g, Q, "Kappa Cannoneer");
+    let before = g.player(P).hand.clone();
+    sim_core::human::confluence::resolve_rest(&mut g, P, &[target], 1).unwrap();
+    assert!(g.perm(target).on_bf);
+    assert_eq!(g.player(P).hand, before);
+}

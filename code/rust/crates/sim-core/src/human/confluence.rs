@@ -57,16 +57,18 @@ pub fn modes(g: &Game, p: PlayerId, counter: bool) -> Res<Option<(u32, Vec<PermI
 
 /// the modes other than the counter, as it resolves: return the creatures still there, then draw
 pub fn resolve_rest(g: &mut Game, p: PlayerId, bounce: &[PermId], draws: u32) -> Res {
-    for &m in bounce {
-        if g.perm(m).on_bf && !g.perm(m).phased {
-            crate::glog!(g, "    {NAME} returns {} to its owner's hand", g.perm(m).name);
-            zones::bounce(g, m)?;
+    crate::engine::damage::targeted(g, p, bounce, |g| {
+        for &m in bounce {
+            if g.perm(m).on_bf && !g.perm(m).phased {
+                crate::glog!(g, "    {NAME} returns {} to its owner's hand", g.perm(m).name);
+                zones::bounce(g, m)?;
+            }
         }
-    }
-    if draws > 0 {
-        zones::draw(g, p, draws, false)?;
-    }
-    Ok(())
+        if draws > 0 {
+            zones::draw(g, p, draws, false)?;
+        }
+        Ok(())
+    })
 }
 
 /// a person casts Mystic Confluence with no counter mode (nothing to counter, or they chose not to): the modes, its
