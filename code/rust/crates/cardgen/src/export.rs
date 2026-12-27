@@ -228,14 +228,20 @@ pub fn card_record(cd: &Cd, cache: &Cache, hooks: Option<&Hooks>) -> J {
             out.set("indicator", unshown.as_str());
         }
     }
-    // the targets an instant or sorcery has to have (the front face's: that is what the engine casts)
+    // the targets an instant or sorcery has to have: the front face's, and of a split card either half's
     if (cd.instant() || cd.sorcery())
         && let Some(r) = scryfall_of(cd, cache)
     {
-        let front = r.get("card_faces").and_then(J::as_arr).and_then(|f| f.first());
-        let text = r.s("oracle_text").or_else(|| front.and_then(|f| f.s("oracle_text"))).unwrap_or("");
-        let split = r.s("layout") == Some("split");
-        if let Some(t) = crate::targets::required(text, split) {
+        let faces = r.get("card_faces").and_then(J::as_arr);
+        let needs = match faces.filter(|_| r.s("layout") == Some("split")) {
+            Some(f) => crate::targets::either_half(&f.iter().filter_map(|f| f.s("oracle_text")).collect::<Vec<_>>()),
+            None => {
+                let front = faces.and_then(|f| f.first());
+                let text = r.s("oracle_text").or_else(|| front.and_then(|f| f.s("oracle_text"))).unwrap_or("");
+                crate::targets::required(text, false)
+            }
+        };
+        if let Some(t) = needs {
             out.set("targets", t);
         }
     }

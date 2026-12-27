@@ -114,6 +114,8 @@ fn noun(after: &str, n: u32) -> Option<Req> {
     let mut group: Vec<String> = vec![];
     let mut nonland = false;
     let mut card = false;
+    // "creature or legendary spell": an alternative that names no type of its own, which this cannot say
+    let mut bare_alternative = false;
     while i < words.len() {
         let w = words[i].trim_end_matches(['.', ';']);
         let low = w.to_lowercase();
@@ -132,6 +134,10 @@ fn noun(after: &str, n: u32) -> Option<Req> {
             if listed || or && next(2).as_deref() != Some("ability") {
                 return None;
             }
+            if bare_alternative {
+                req.of.clear(); // any spell is asked for, so a legal cast is never refused
+                group.clear();
+            }
             if !group.is_empty() {
                 req.of.push(group);
             }
@@ -141,6 +147,7 @@ fn noun(after: &str, n: u32) -> Option<Req> {
         } else if single == "card" {
             card = true;
         } else if TYPES.contains(&single.as_str()) {
+            bare_alternative = false;
             group.push(single);
         } else if matches!(low.as_str(), "or" | "and/or" | ",") {
             if !group.is_empty() {
@@ -153,6 +160,7 @@ fn noun(after: &str, n: u32) -> Option<Req> {
         } else if low == "nonland" {
             nonland = true;
         } else if IGNORED.contains(&low.as_str()) || low.starts_with("non-") {
+            bare_alternative |= group.is_empty() && !req.of.is_empty();
         } else if w.chars().next().is_some_and(char::is_uppercase) && i < 2 {
             group.push(format!("sub:{}", low.trim_end_matches('s'))); // "target Cleric"
         } else {
@@ -162,6 +170,9 @@ fn noun(after: &str, n: u32) -> Option<Req> {
         if words[i - 1].ends_with(['.', ';']) {
             break;
         }
+    }
+    if bare_alternative {
+        return None;
     }
     if !group.is_empty() {
         req.of.push(group);
@@ -248,8 +259,27 @@ fn line_reqs(line: &str) -> Vec<Req> {
     out
 }
 
-/// the card's `targets` field: None when the spell can always be cast
+/// a split card casts either half, each with its own targets (709.3): the card needs what one of its halves needs, so
+/// it is asked only when every half needs something
+pub fn either_half(halves: &[&str]) -> Option<J> {
+    let mut modes = vec![];
+    for half in halves {
+        let J::Obj(of_half) = required(half, false)? else { return None };
+        if of_half.get("choose").and_then(J::as_i64) != Some(1) {
+            return None; // a half that itself takes several modes is more than one `choose` can say
+        }
+        let Some(J::Arr(of_modes)) = of_half.get("modes") else { return None };
+        modes.extend(of_modes.iter().cloned());
+    }
+    (!modes.is_empty()).then(|| J::Obj(obj! {"choose" => 1_i64, "modes" => J::Arr(modes)}))
+}
+
+/// the card's `targets` field: None when the spell can always be cast. `split`: `oracle` is one half of a split card,
+/// which says nothing of the other (`either_half`)
 pub fn required(oracle: &str, split: bool) -> Option<J> {
+    if split {
+        return None;
+    }
     let text = bare(oracle);
     let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
     if lines.iter().any(|l| l.starts_with("Overload")) {
@@ -292,10 +322,6 @@ pub fn required(oracle: &str, split: bool) -> Option<J> {
     };
     let choose: u32 = choose.unwrap_or(1);
     if all.iter().filter(|m| m.is_empty()).count() >= choose as usize {
-        return None;
-    }
-    // a split card's other half casts with its own targets, which the front face does not say
-    if split && all.iter().flatten().any(|r| r.stack) {
         return None;
     }
     let modes: Vec<J> = all.iter().map(|m| J::Arr(m.iter().map(Req::json).collect())).collect();

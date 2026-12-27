@@ -1798,7 +1798,7 @@ types = "I"
 tags = "ctr=any remand rem=bounce tgt=c"
 dsl = []
 status = "Approximate"
-note = "draw a card and empower Jace 2 at the end of the turn before yours, or held to return a spell (to its owner's hand) or an attacking creature; the +1/+2 team mode is not used"
+note = "the AI draws a card and empowers Jace 2 at the end of the turn before its own, or holds it to return a spell (to its owner's hand) or an attacking creature; it does not use the +1/+2 team mode; a person may cast any of the three modes whenever an instant may be cast"
 
 ["Feather of Flight"]
 types = "E"
@@ -11099,3 +11099,18 @@ dsl = []
 paths_ok = "card code resolves it (t6_redirects march_resolve); the rem and tgt tags are what the AI and a person aim with"
 status = "Partial"
 note = "exiles an artifact, creature or enchantment with mana value X or less (the AI casts it with X = its target's mana value). Not modelled: exiling white cards from hand to make it cheaper. Proposed, not accepted."
+
+["Infinite Coursework"]
+paths_ok = "rem tag (coursework): attaches the lock as it enters (removal::etb_removal, zur::apply_lock and lock_attach); card code: the aura slot is the lock Aura's spec (no bonus, no enter hook of its own; zur.rs LOCK_AURA)"
+types = "E"
+tags = "rem=coursework tgt=c etb"
+dsl = []
+status = "Full"
+note = "Aura on the best opposing creature (a zur.rs lock): it is tapped and unprepared as the Aura enters, loses all abilities and doesn't untap during its controller's untap step; it is itself again when the Aura leaves"
+
+["Final Showdown"]
+types = "I"
+dsl = []
+paths_ok = "card code (bulk_white.rs): resolve carries out the spree modes of ctx.mode, hand_options is the AI's cast; a person's modes and extra mana are asked as it is cast (human::human)"
+status = "Approximate"
+note = "spree: all creatures lose all abilities until end of turn (+{1}), a creature you control gains indestructible (+{1}), destroy all creatures (+{3}{W}{W}); a person picks any set of the three; the AI casts it only as a sweeper in its main phase, never for the indestructible alone as an instant"

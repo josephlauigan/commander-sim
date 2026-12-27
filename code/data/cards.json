@@ -52771,24 +52771,7 @@
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "grant",
-       "keyword": "indestructible",
-       "what": {
-        "sel": "all",
-        "filter": {
-         "type": "creature",
-         "controller": "you"
-        }
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [
     "spree"
@@ -52798,13 +52781,8 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "Spree",
-    "+ {1} — All creatures lose all abilities until end of turn.",
-    "+ {1} — Choose a creature you control. It gains indestructible until end of turn.   [partly: + {1} — choose a creature you control]",
-    "+ {3}{W}{W} — Destroy all creatures."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 1,
     "land": false,
@@ -71075,11 +71053,7 @@
      [
       {
        "n": 1,
-       "of": [
-        [
-         "creature"
-        ]
-       ],
+       "of": [],
        "stack": true
       }
      ],
@@ -73257,7 +73231,11 @@
    "types": "E",
    "generic": 2,
    "pips": "U",
-   "tags": {},
+   "tags": {
+    "rem": "coursework",
+    "tgt": "c",
+    "etb": true
+   },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
@@ -73274,12 +73252,8 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "Enchant creature",
-    "When this Aura enters, tap enchanted creature. It becomes unprepared.",
-    "Enchanted creature loses all abilities and doesn't untap during its controller's untap step."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -136264,7 +136238,29 @@
    "python_hooks": [
     "hand_options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "targets": {
+    "choose": 1,
+    "modes": [
+     [
+      {
+       "n": 1,
+       "of": [],
+       "stack": true
+      }
+     ],
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "creature"
+        ]
+       ]
+      }
+     ]
+    ]
+   }
   },
   {
    "name": "Splatter Technique",
@@ -164631,6 +164627,16 @@
        "of": [
         [
          "artifact"
+        ]
+       ]
+      }
+     ],
+     [
+      {
+       "n": 1,
+       "of": [
+        [
+         "enchantment"
         ]
        ]
       }
