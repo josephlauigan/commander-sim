@@ -2623,9 +2623,9 @@ fn plan_any(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) ->
 
 /// does unit a do all that unit b does, at no more cost, and is it as much worth keeping for the attack? Then tapping b
 /// and keeping a never leaves less
-fn covers(g: &Game, a: &Unit, b: &Unit) -> bool {
+fn covers(g: &Game, a: &Unit, b: &Unit, (wa, wb): (u32, u32)) -> bool {
     let within = |x: Colors, y: Colors| x.union(y) == y;
-    unit_attack(g, a) >= unit_attack(g, b)
+    wa >= wb
         && within(b.cols, a.cols)
         && within(b.lent, a.lent)
         && a.amt >= b.amt
@@ -2661,6 +2661,11 @@ struct Leave<'a> {
     pools: Option<Pools>,
     groups: Vec<Vec<usize>>,
     set: Vec<bool>,
+    /// by unit: `unit_attack`, and does its permanent stay tapped (`holds_tapped`)
+    attack: Vec<u32>,
+    stays: Vec<bool>,
+    /// `kept` of the sets already asked for, by the bits of the units free
+    valued: Vec<(u128, u64)>,
     best: ((CostKey, LeftHead), Plan),
     /// the best's `left_after`, worked out only when another ties it in all before
     after: Option<u64>,
@@ -2695,11 +2700,26 @@ impl Leave<'_> {
     }
 
     /// what the sources `free` picks keep (`worth`)
-    fn kept(&self, free: impl Fn(usize) -> bool) -> u64 {
-        match &self.pools {
-            Some(p) => p.count(&self.sets, free),
-            None => worth_of(&self.sets, &self.reach, free),
+    fn kept(&mut self, free: impl Fn(&Self, usize) -> bool) -> u64 {
+        let n = self.u.len();
+        let bits = (0..n.min(128)).filter(|&j| free(self, j)).fold(0u128, |bits, j| bits | 1 << j);
+        if n <= 128
+            && let Some(x) = self.valued.iter().find(|x| x.0 == bits)
+        {
+            return x.1;
         }
+        let kept = match &self.pools {
+            Some(p) => p.count(&self.sets, |j| free(self, j)),
+            None => worth_of(&self.sets, &self.reach, |j| free(self, j)),
+        };
+        self.valued.push((bits, kept));
+        kept
+    }
+
+    /// the attack the taps of `tapped` take, and how many of them stay tapped
+    fn given_up(&self, tapped: impl Fn(usize) -> bool) -> (u32, usize) {
+        let taken = (0..self.u.len()).filter(|&i| tapped(i));
+        taken.fold((0, 0), |(attack, stuck), i| (attack + self.attack[i], stuck + usize::from(self.stays[i])))
     }
 
     /// the mana the payment takes
@@ -2726,21 +2746,25 @@ impl Leave<'_> {
         // (told without the full key: it taps more attack or keeps less than the best does)
         let cost = cost_key(self.g, self.who, p.lr, p.price);
         let tapped = self.tapped(&p);
-        let free = |j: usize| p.used[j] == 0 && !tapped[j] && self.host(j).is_none_or(|h| !tapped[h]);
-        let kept = self.kept(free);
-        let (b, attack, held) =
-            (self.best.0.1, attacking(self.g, self.u, &p.used), held_tapped(self.g, self.u, &p.used));
+        let b = self.best.0.1;
+        let (attack, held) = self.given_up(|j| p.used[j] > 0);
+        if (cost, convoked(self.u, &p), attack, held) > (self.best.0.0, b.0, b.1, b.2) {
+            return false;
+        }
+        let kept = self.kept(|s, j| p.used[j] == 0 && !tapped[j] && s.host(j).is_none_or(|h| !tapped[h]));
         if (cost, convoked(self.u, &p), attack, held, std::cmp::Reverse(kept)) > (self.best.0.0, b.0, b.1, b.2, b.3) {
             return false;
         }
         let head = (cost, left_head(self.g, self.u, &p, kept));
         match head.cmp(&self.best.0) {
             std::cmp::Ordering::Less => (self.best, self.after) = ((head, p), None),
+            // (the same payment again: nothing to choose between)
+            std::cmp::Ordering::Equal if p.used == self.best.1.used && p.col == self.best.1.col => {}
             std::cmp::Ordering::Equal => {
-                let (p, after) = float_best(self.g, self.u, &self.sets, p, self.total());
+                let (p, after) = float_best(self.g, self.u, &self.sets, p, self.total(), true);
                 let total = self.total();
                 let best = *self.after.get_or_insert_with(|| {
-                    let (plan, after) = float_best(self.g, self.u, &self.sets, self.best.1.clone(), total);
+                    let (plan, after) = float_best(self.g, self.u, &self.sets, self.best.1.clone(), total, true);
                     self.best.1 = plan;
                     after
                 });
@@ -2797,12 +2821,12 @@ impl Leave<'_> {
     }
 
     /// what the sources out of the set keep (`worth`)
-    fn kept_out(&self) -> u64 {
-        self.kept(|j| !self.set[j] && self.host(j).is_none_or(|h| !self.set[h]))
+    fn kept_out(&mut self) -> u64 {
+        self.kept(|s, j| !s.set[j] && s.host(j).is_none_or(|h| !s.set[h]))
     }
 
     /// depth first over how many of each group are tapped, fewest first; `taps` are in the set, which keeps `held`
-    fn go(&mut self, k: usize, taps: usize, mut held: u64) {
+    fn go(&mut self, k: usize, taps: usize, mut held: Option<u64>) {
         if k == self.groups.len() {
             return self.try_set();
         }
@@ -2818,13 +2842,19 @@ impl Leave<'_> {
             // (a set that keeps less than the best keeps less still with more tapped)
             self.looks += 1;
             if c > 0 {
-                held = self.kept_out();
+                held = None;
             }
-            let in_set: Vec<u32> = self.set.iter().map(|&x| u32::from(x)).collect();
-            let (attack, stuck) = (attacking(self.g, self.u, &in_set), held_tapped(self.g, self.u, &in_set));
             let b = self.best.0.1;
-            if (attack, stuck, std::cmp::Reverse(held), taps + c) > (b.1, b.2, b.3, b.4) {
-                break;
+            match self.given_up(|j| self.set[j]).cmp(&(b.1, b.2)) {
+                std::cmp::Ordering::Greater => break,
+                // (what the set keeps is counted only where it decides)
+                std::cmp::Ordering::Equal => {
+                    let kept = *held.get_or_insert_with(|| self.kept_out());
+                    if (std::cmp::Reverse(kept), taps + c) > (b.3, b.4) {
+                        break;
+                    }
+                }
+                std::cmp::Ordering::Less => {}
             }
             self.go(k + 1, taps + c, held);
         }
@@ -2852,6 +2882,9 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
         pools: None,
         groups: vec![],
         set: vec![false; n],
+        attack: u.iter().map(|w| unit_attack(g, w)).collect(),
+        stays: vec![],
+        valued: vec![],
         best: ((cost_key(g, who, plan.lr, plan.price), (0, 0, 0, std::cmp::Reverse(0), 0)), plan),
         after: None,
         looks: 0,
@@ -2859,8 +2892,8 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
     };
     let tapped = s.tapped(&s.best.1);
     // (no source left untapped is unlike one tapped: there is nothing to choose. The common case)
-    let differs =
-        (0..n).filter(|&j| !tapped[j] && s.movable(j)).any(|j| (0..n).any(|i| tapped[i] && !covers(g, &u[j], &u[i])));
+    let better = |j: usize, i: usize| covers(g, &u[j], &u[i], (s.attack[j], s.attack[i]));
+    let differs = (0..n).filter(|&j| !tapped[j] && s.movable(j)).any(|j| (0..n).any(|i| tapped[i] && !better(j, i)));
     let two = |i: usize| tapped[i] && u[i].shape != Shape::Lent && u[i].lent_n > 0;
     // (mana left floating: a tap may be one the others can do without)
     let planned = as_planned(u, &s.best.1.col);
@@ -2885,7 +2918,10 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
     s.sets = Sets::of(g, who);
     s.reach = reaches(g, u, &s.sets, |_| true, life);
     s.pools = Pools::of(g, u, life);
-    let kept = s.kept(untouched(g, u, &s.best.1.used));
+    s.stays = u.iter().map(|w| holds_tapped(g, w)).collect();
+    let used = s.best.1.used.clone();
+    let free = untouched(g, u, &used);
+    let kept = s.kept(|_, j| free(j));
     s.best.0.1 = left_head(g, u, &s.best.1, kept);
     // the plan's own sources first, each in its other ways
     s.set = tapped.clone();
@@ -2914,13 +2950,12 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
                 None => s.groups.push(vec![i]),
             }
         }
-        let held = s.kept_out();
-        s.go(0, 0, held);
+        s.go(0, 0, None);
     }
     let total = s.total();
     match s.after {
         Some(_) => s.best.1,
-        None => float_best(g, u, &s.sets, s.best.1, total).0,
+        None => float_best(g, u, &s.sets, s.best.1, total, false).0,
     }
 }
 
@@ -2931,17 +2966,34 @@ const FLOAT_ASIDE: usize = 12;
 /// (`left_after`): a generic mana or a pip moves from one tapped source to another, at no more price. An activation's
 /// cost may also move where that gains nothing by itself (a Signet paid by a filter land's {B} instead of the Forest's
 /// {G} leaves the Forest a generic mana to take)
-fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> (Plan, u64) {
+fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32, want: bool) -> (Plan, u64) {
     let letters = |col: &str| col.chars().filter(|&c| c != OWN_FILTER).count() as u32;
     let tapped = |plan: &Plan, i: usize| plan.used[i] > 0 || plan.col[i].contains(OWN_FILTER);
-    let mut after = left_after(g, u, sets, &plan);
     let made: u32 = {
         let now = as_planned(u, &plan.col);
         left_untapped(g, u, &plan.used, &plan.col).1.into_iter().map(|i| now[i].amt.max(now[i].lent_n)).sum()
     };
+    // (one value for each life paid and set of floats: the moves here tap no other source, so it decides alone)
+    let mut valued: Vec<(i32, Vec<Floats>, u64)> = vec![];
+    let mut value = |plan: &Plan| {
+        let planned = as_planned(u, &plan.col);
+        let p = u.iter().find_map(|w| payer(g, w.src));
+        let mut floats = float_plan(g, p, &planned, &plan.used, &plan.col);
+        floats.retain(|f| !f.is_empty());
+        floats.sort_unstable();
+        if let Some(x) = valued.iter().find(|x| x.0 == plan.price.loss && x.1 == floats) {
+            return x.2;
+        }
+        let after = left_with(g, u, sets, plan, &planned, &floats);
+        valued.push((plan.price.loss, floats, after));
+        after
+    };
     if made <= total {
+        let after = if want { value(&plan) } else { 0 };
         return (plan, after);
     }
+    // (counted once there is a move to weigh it against)
+    let mut after: Option<u64> = None;
     // (a land and the Aura on it are one tap: either may be left with nothing while the other pays)
     let one_tap = |i: usize, j: usize| tapped_by(g, &u[i]).is_some_and(|x| tapped_by(g, &u[j]) == Some(x));
     // the units as this plan taps them: one whose activation it did not choose has only what needs none (a filter land
@@ -3057,16 +3109,17 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
                         continue;
                     }
                     let next = Plan { used, col, price: from.price + now - was, lr: from.lr };
-                    let left = left_after(g, u, sets, &next);
-                    if left < after || left == after && !of_an_activation {
+                    let now_after = *after.get_or_insert_with(|| value(&plan));
+                    let left = value(&next);
+                    if left < now_after || left == now_after && !of_an_activation {
                         continue;
                     }
                     // (no source pays what activates itself, or two each other with nothing to start them)
                     if of_an_activation && activation_order(g, &chosen, &next.used, &next.col).is_none() {
                         continue;
                     }
-                    if left > after {
-                        (plan, after) = (next, left);
+                    if left > now_after {
+                        (plan, after) = (next, Some(left));
                         from = plan.clone();
                         aside.clear();
                         continue 'better;
@@ -3081,7 +3134,10 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32) -> 
         }
         match aside.pop() {
             Some(next) => from = next,
-            None => return (plan, after),
+            None => {
+                let after = after.unwrap_or_else(|| if want { value(&plan) } else { 0 });
+                return (plan, after);
+            }
         }
     }
 }
@@ -3779,9 +3835,17 @@ fn left_head(g: &Game, u: &[Unit], plan: &Plan, untapped: u64) -> LeftHead {
 
 /// what stays untapped or floats once `plan` is paid (`worth`)
 fn left_after(g: &Game, u: &[Unit], sets: &Sets, plan: &Plan) -> u64 {
-    let (used, col) = (&plan.used, &plan.col);
+    let planned = as_planned(u, &plan.col);
+    let p = u.iter().find_map(|w| payer(g, w.src));
+    let floats = float_plan(g, p, &planned, &plan.used, &plan.col);
+    left_with(g, u, sets, plan, &planned, &floats)
+}
+
+/// `left_after` with what the payment floats already worked out; `planned`: the units as the plan taps them
+fn left_with(g: &Game, u: &[Unit], sets: &Sets, plan: &Plan, planned: &[Unit], floats: &[Floats]) -> u64 {
     let life = life_after(g, u, plan);
-    let now = units_left(g, &as_planned(u, col), used, col);
+    let (mut now, _) = left_untapped(g, planned, &plan.used, &plan.col);
+    now.extend(floats.iter().flatten().map(|&(kind, n, _)| float_unit(kind, n)));
     // (of a board counted exactly, what is left is counted so too, with or without an activation in it: the two counts
     // are not comparable)
     match Pools::of(g, u, life).and_then(|_| Pools::any(g, &now, life)) {

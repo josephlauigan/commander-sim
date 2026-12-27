@@ -317,10 +317,6 @@ fn maximal(all: impl IntoIterator<Item = V>) -> Vec<V> {
     }
     out
 }
-/// everything the pools of `x` pay, those of `y` pay
-fn within(x: &[V], y: &[V]) -> bool {
-    x.iter().all(|m| y.iter().any(|n| covers(n, m)))
-}
 /// what a payment leaves: what the untapped cards can still make, and the same with the floating mana
 #[derive(Debug)]
 struct Left {
