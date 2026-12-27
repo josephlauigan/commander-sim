@@ -281,6 +281,9 @@ pub fn with_targets(g: &mut Game, actor: PlayerId, targets: &[PermId], effect: i
 /// Settle every ward before the first effect. A spell, ability or copy has its own payment scope even inside another
 /// resolving event. Damage helpers within it reuse these results instead of charging again.
 pub fn targeted(g: &mut Game, actor: PlayerId, targets: &[PermId], effect: impl FnOnce(&mut Game) -> Res) -> Res {
+    if targets.is_empty() {
+        return effect(g);
+    }
     crate::engine::removal::at_once(g, |g| {
         let outer = std::mem::take(&mut g.dmg_event.as_mut().unwrap().warded);
         let result = (|| {

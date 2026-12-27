@@ -42,7 +42,7 @@ pub struct DslCtx {
     /// practice mode: the target a person picked for an earlier effect of this ability, with its selection. A later
     /// effect with the same selection ("Target creature you control gets +2/+2 and gains hexproof", which compiles to
     /// two effects) reuses it instead of asking again; the AI already picks the same creature both times
-    pub picked: std::cell::RefCell<Vec<(Sel, PermId)>>,
+    pub picked: std::cell::RefCell<Vec<(Sel, Option<crate::human::Target>)>>,
     /// a player target a person chose as the spell was cast (practice mode: Glimpse the Unthinkable)
     pub face: Option<PlayerId>,
     /// a card target chosen as the spell was cast (practice mode: Raise Dead), from `Ctx::cards`
@@ -510,13 +510,16 @@ pub fn choose_target(
                         || crate::impls::tymna_cards::hexproof_from(g, m, cols)))
         })
         .collect();
-    if let Some((_, m)) = ctx.picked.borrow().iter().find(|(s, _)| s == sel) {
-        return Some(*m);
+    if let Some((_, t)) = ctx.picked.borrow().iter().find(|(s, _)| s == sel) {
+        return match t {
+            Some(crate::human::Target::Perm(m)) => Some(*m),
+            _ => None,
+        };
     }
     if crate::human::is_human(g, p) && !cands.is_empty() {
         let t = ask_target(g, p, &cands, sel, src, spell); // practice mode: the person picks
         if let Some(m) = t {
-            ctx.picked.borrow_mut().push((sel.clone(), m));
+            ctx.picked.borrow_mut().push((sel.clone(), Some(crate::human::Target::Perm(m))));
         }
         return t;
     }
@@ -589,14 +592,27 @@ pub fn execute(
     let mut targets = vec![];
     for e in effects {
         if let Some(sel) = effect_target(e).filter(|s| s.sel.as_deref() != Some("player")) {
+            if e.kind == "blink" {
+                targets.extend(blink_targets(g, p, sel, src, ctx, spell));
+                continue;
+            }
+            if e.kind == "damage" && sel.sel.as_deref() == Some("any_target") {
+                if let Some(crate::human::Target::Perm(m)) = any_damage_target(g, p, e, src, ctx, spell, sel)? {
+                    targets.push(m);
+                }
+                continue;
+            }
             let harmful = matches!(e.kind.as_str(), "damage" | "destroy" | "exile" | "bounce" | "tuck" | "tap");
             if let Some(m) = choose_target(g, p, sel, harmful, ctx, src, spell) {
                 if !ctx.picked.borrow().iter().any(|(s, _)| s == sel) {
-                    ctx.picked.borrow_mut().push((sel.clone(), m));
+                    ctx.picked.borrow_mut().push((sel.clone(), Some(crate::human::Target::Perm(m))));
                 }
                 targets.push(m);
             }
         }
+    }
+    if targets.is_empty() {
+        return execute_inner(g, p, effects, src, ctx, spell, depth);
     }
     crate::engine::removal::at_once(g, |g| {
         for &m in &targets {
@@ -607,6 +623,136 @@ pub fn execute(
         execute_inner(g, p, effects, src, ctx, spell, depth)
     })
 }
+/// One actual "any target" choice, shared by preflight and resolution (a face is not a permanent with ward).
+fn any_damage_target(
+    g: &mut Game,
+    p: PlayerId,
+    e: &Effect,
+    src: Option<PermId>,
+    ctx: &DslCtx,
+    spell: Option<CardId>,
+    sel: &Sel,
+) -> Res<Option<crate::human::Target>> {
+    use crate::human::Target;
+    if let Some((_, t)) = ctx.picked.borrow().iter().find(|(s, _)| s == sel) {
+        return Ok(*t);
+    }
+    let dmg = num(g, p, e.n.as_ref(), ctx, src);
+    let from = src.filter(|_| spell.is_none());
+    let cols = src_colors(g, src, spell);
+    let picked = if let Some(q) = ctx.face {
+        Some(Target::Player(q))
+    } else if let Some(m) = ctx.target {
+        Some(Target::Perm(m))
+    } else if crate::human::is_human(g, p) {
+        let name = spell.or(src.and_then(|m| g.perm(m).cd)).map_or("Damage", |c| &*g.db.get(c).name).to_string();
+        if spell.is_none() {
+            crate::human::choices::pick_damage_from(g, p, dmg, &name, src)?
+        } else {
+            let targets = crate::human::choices::damage_targets(g, p, cols);
+            if targets.is_empty() {
+                None
+            } else {
+                let labels: Vec<_> = targets.iter().map(|&t| crate::human::legal::describe_target(g, p, t)).collect();
+                let k = crate::human::choices::choose_one(
+                    g,
+                    p,
+                    "target",
+                    &format!("{name}: deal {dmg} damage to which target?"),
+                    &labels,
+                )?;
+                Some(targets[k])
+            }
+        }
+    } else {
+        let mut faces = crate::engine::choice::target_opps(g, p);
+        faces.retain(|&q| !crate::engine::values::player_hexproof_from(g, q, cols));
+        let lethal = faces.iter().copied().find(|&q| crate::engine::life::damage_kills(g, Some(p), from, q, dmg));
+        let creatures: Vec<_> = g
+            .opps(p)
+            .flat_map(|q| g.player(q).perms.iter().copied())
+            .filter(|&m| {
+                g.is_creature(m)
+                    && !untargetable(g, m)
+                    && !protected_from(g, m, cols)
+                    && !crate::impls::tymna_cards::hexproof_from(g, m, cols)
+                    && etgh(g, m) <= crate::engine::damage::amount(g, Some(p), from, g.perm(m).owner, dmg)
+            })
+            .collect();
+        lethal
+            .map(Target::Player)
+            .or_else(|| max_by(&creatures, |m| pval(g, m)).filter(|&m| pval(g, m) >= 3.0).map(Target::Perm))
+            .or_else(|| crate::engine::life::lowest_face(g, &faces).map(Target::Player))
+    };
+    ctx.picked.borrow_mut().push((sel.clone(), picked));
+    Ok(picked)
+}
+
+fn blink_targets(
+    g: &mut Game,
+    p: PlayerId,
+    sel: &Sel,
+    src: Option<PermId>,
+    ctx: &DslCtx,
+    spell: Option<CardId>,
+) -> Vec<PermId> {
+    if let Some((_, t)) = ctx.picked.borrow().iter().find(|(s, _)| s == sel) {
+        return match t {
+            Some(crate::human::Target::Perm(m)) => vec![*m],
+            _ => vec![],
+        };
+    }
+    let ms: Vec<PermId> = if sel.upto == Some(true) || sel.sel.as_deref() == Some("target") {
+        // only blink a nontoken creature that gets something from entering again
+        let pl_c = g.player(p);
+        let (cmd, cmd2) = (pl_c.cmd, pl_c.cmd2);
+        let cands: Vec<PermId> = g
+            .player(p)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&m| {
+                let x = g.perm(m);
+                g.is_creature(m)
+                    && x.cd.is_some_and(|c| {
+                        // Karn, Gilded Guardian (his own draw, with the guards): his own value; his dsl is empty
+                        match crate::impls::karn_gilded::reenter_now(g, p, m) {
+                            Some(v) => v > 0.0,
+                            None => c != cmd && Some(c) != cmd2 && etb_value(g, c) > 0,
+                        }
+                    })
+                    && !x.phased
+                    && matches(g, p, m, sel.filter.as_ref(), src)
+            })
+            .collect();
+        let mut ms: Vec<PermId> = max_by(&cands, |m| {
+            crate::impls::karn_gilded::reenter_now(g, p, m)
+                .unwrap_or_else(|| etb_value(g, g.perm(m).cd.unwrap()) as f64)
+        })
+        .into_iter()
+        .collect();
+        if crate::human::is_human(g, p) {
+            // practice mode: any of yours, or none
+            let mine: Vec<PermId> = g
+                .player(p)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&m| g.is_creature(m) && !g.perm(m).phased && matches(g, p, m, sel.filter.as_ref(), src))
+                .collect();
+            let up = Sel { upto: Some(true), ..sel.clone() };
+            let t = if mine.is_empty() { None } else { ask_target(g, p, &mine, &up, src, spell) };
+            ms = t.into_iter().collect();
+        }
+        ms
+    } else {
+        select(g, p, &sel, false, ctx, src, spell)
+    };
+
+    ctx.picked.borrow_mut().push((sel.clone(), ms.first().copied().map(crate::human::Target::Perm)));
+    ms
+}
+
 fn execute_inner(
     g: &mut Game,
     p: PlayerId,
@@ -796,48 +942,26 @@ fn run(
             let by = crate::human::choices::by(g, src.filter(|_| spell.is_none()));
             let mut dealt = 0; // what the effect dealt, to gain when the source has lifelink
             match to.sel.as_deref() {
-                Some("any_target") if crate::human::is_human(g, p) => {
-                    let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
-                        Some(c) => g.db.get(c).name.to_string(),
-                        None => "Damage".to_string(),
-                    };
-                    crate::human::choices::deal_damage_from(
-                        g,
-                        p,
-                        dmg,
-                        &what,
-                        "triggers",
-                        src.filter(|_| spell.is_none()),
-                    )?;
-                }
                 Some("any_target") => {
-                    let cols = src_colors(g, src, spell);
-                    let tg: Vec<PermId> = opps
-                        .iter()
-                        .flat_map(|&q| g.player(q).perms.iter().copied())
-                        .filter(|&m| {
-                            g.is_creature(m)
-                                && !untargetable(g, m)
-                                && etgh(g, m) <= eff(g, g.perm(m).owner)
-                                && !protected_from(g, m, cols)
-                                && !crate::impls::tymna_cards::hexproof_from(g, m, cols)
-                        })
-                        .collect();
-                    let best = max_by(&tg, |m| pval(g, m));
-                    let mut faces = crate::engine::choice::target_opps(g, p);
-                    faces.retain(|&q| !crate::engine::values::player_hexproof_from(g, q, cols));
-                    let lethal: Vec<PlayerId> = faces
-                        .iter()
-                        .copied()
-                        .filter(|&q| crate::engine::life::damage_kills(g, Some(p), from, q, dmg))
-                        .collect();
-                    if let Some(&q) = lethal.first() {
-                        dealt = crate::engine::life::lose_life_dealt(g, q, dmg, Some(p), kind, None)?;
-                    } else if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
-                        snapshot(g, b, ctx);
-                        dealt = crate::engine::life::removal_damage(g, p, by.map(|x| x.0), b, dmg, spell)?;
-                    } else if let Some(q) = crate::engine::life::lowest_face(g, &faces) {
-                        dealt = crate::engine::life::lose_life_dealt(g, q, dmg, Some(p), kind, None)?;
+                    if let Some(t) = any_damage_target(g, p, e, src, ctx, spell, &to)? {
+                        match t {
+                            crate::human::Target::Player(q) => {
+                                dealt = crate::engine::life::lose_life_dealt(g, q, dmg, Some(p), kind, None)?
+                            }
+                            crate::human::Target::Perm(m) => {
+                                snapshot(g, m, ctx);
+                                // This common target path also handles walkers and battles, and accounts for lifelink.
+                                crate::human::choices::apply_damage_by(
+                                    g,
+                                    p,
+                                    crate::human::Target::Perm(m),
+                                    dmg,
+                                    "Damage",
+                                    kind,
+                                    by,
+                                )?;
+                            }
+                        }
                     }
                 }
                 Some("player") if per_player_n(e).is_some() => {
@@ -1425,54 +1549,7 @@ fn run(
         }
         "blink" => {
             let sel = sel_or_empty(&e.what);
-            let ms: Vec<PermId> = if sel.upto == Some(true) || sel.sel.as_deref() == Some("target") {
-                // only blink a nontoken creature that gets something from entering again
-                let pl_c = g.player(p);
-                let (cmd, cmd2) = (pl_c.cmd, pl_c.cmd2);
-                let cands: Vec<PermId> = g
-                    .player(p)
-                    .perms
-                    .iter()
-                    .copied()
-                    .filter(|&m| {
-                        let x = g.perm(m);
-                        g.is_creature(m)
-                            && x.cd.is_some_and(|c| {
-                                // Karn, Gilded Guardian (his own draw, with the guards): his own value; his dsl is empty
-                                match crate::impls::karn_gilded::reenter_now(g, p, m) {
-                                    Some(v) => v > 0.0,
-                                    None => c != cmd && Some(c) != cmd2 && etb_value(g, c) > 0,
-                                }
-                            })
-                            && !x.phased
-                            && matches(g, p, m, sel.filter.as_ref(), src)
-                    })
-                    .collect();
-                let mut ms: Vec<PermId> = max_by(&cands, |m| {
-                    crate::impls::karn_gilded::reenter_now(g, p, m)
-                        .unwrap_or_else(|| etb_value(g, g.perm(m).cd.unwrap()) as f64)
-                })
-                .into_iter()
-                .collect();
-                if crate::human::is_human(g, p) {
-                    // practice mode: any of yours, or none
-                    let mine: Vec<PermId> = g
-                        .player(p)
-                        .perms
-                        .iter()
-                        .copied()
-                        .filter(|&m| {
-                            g.is_creature(m) && !g.perm(m).phased && matches(g, p, m, sel.filter.as_ref(), src)
-                        })
-                        .collect();
-                    let up = Sel { upto: Some(true), ..sel.clone() };
-                    let t = if mine.is_empty() { None } else { ask_target(g, p, &mine, &up, src, spell) };
-                    ms = t.into_iter().collect();
-                }
-                ms
-            } else {
-                select(g, p, &sel, false, ctx, src, spell)
-            };
+            let ms = blink_targets(g, p, &sel, src, ctx, spell);
             for m in ms {
                 let x = g.perm(m);
                 if let Some(cd) = x.cd
@@ -2703,6 +2780,8 @@ fn activated_utility(
     if effects.iter().all(|e| e.kind == "add_mana") && cost.sac.is_some() {
         return Ok(None); // sacrificing for mana nobody is waiting to spend: never proactive
     }
+    // The AI's work cap spans opponents' turns; a printed once-per-turn restriction uses the actual turn.
+    let stamp = if once == Some(true) { stamp } else { g.stamp_of(p) };
     let uses = g.player(p).act_uses.get(&(src, key)).copied();
     let tap_only = cost.mana.is_none() && cost.sac.is_none() && cost.life.is_none() && cost.discard.is_none();
     let cap = if tap_only { 8 } else { 3 }; // tap-only abilities (untap engines) can recur
@@ -2917,7 +2996,7 @@ pub fn activate(g: &mut Game, p: PlayerId, src: PermId, idx: u16) -> Res<bool> {
 /// the activation itself: ability `idx` of card `cd` (src's own, or one Marvin borrows), counted in `act_uses` under `key`
 fn activate_ability(g: &mut Game, p: PlayerId, src: PermId, cd: CardId, idx: u16, key: u16) -> Res<bool> {
     let ab = abilities(g, cd);
-    let Ability::Activated { cost, effects, .. } = &ab[idx as usize] else { return Ok(false) };
+    let Ability::Activated { cost, effects, once, .. } = &ab[idx as usize] else { return Ok(false) };
     if g.locks_used
         && !effects.iter().all(|e| e.kind == "add_mana")
         && (crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g))
@@ -2929,7 +3008,7 @@ fn activate_ability(g: &mut Game, p: PlayerId, src: PermId, cd: CardId, idx: u16
     }
     let sacrificed_mv = LAST_SAC_MV.with(|c| c.take()); // before the stack window runs other costs
     let paid_x = if cost.x.is_some() { LAST_X.with(|c| c.take()) } else { 0 };
-    let stamp = round_stamp(g, p);
+    let stamp = if *once == Some(true) { round_stamp(g, p) } else { g.stamp_of(p) };
     let e = g.player_mut(p).act_uses.entry((src, key)).or_insert((stamp, 0));
     *e = if e.0 == stamp { (stamp, e.1 + 1) } else { (stamp, 1) };
     crate::glog!(g, "  {} activates {}", g.player(p).name, g.perm(src).name);

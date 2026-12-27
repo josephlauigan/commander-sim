@@ -607,34 +607,44 @@ pub fn deal_damage_by(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &st
 /// prompt itself, or from its ability), until the turn ends; the prompt offers each opponent as "all of its pings".
 /// `src` is the source of the damage: if it has lifelink, its controller gains what it dealt.
 pub fn deal_damage_from(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str, src: Option<PermId>) -> Res {
-    let by = by(g, src);
-    let Some(s) = src.filter(|&s| g.perm(s).cd.is_some_and(|c| g.db.get(c).name.starts_with("Niv-Mizzet"))) else {
-        return deal_damage_by(g, p, n, source, kind, by);
-    };
+    if let Some(t) = pick_damage_from(g, p, n, source, src)? {
+        apply_damage_by(g, p, t, n, source, kind, by(g, src))?;
+    }
+    Ok(())
+}
+
+/// Choose the recipient without applying damage; multi-effect abilities settle all of their wards first.
+pub fn pick_damage_from(g: &mut Game, p: PlayerId, n: i32, source: &str, src: Option<PermId>) -> Res<Option<Target>> {
     if n <= 0 {
-        return Ok(());
+        return Ok(None);
     }
-    if let Some(q) = super::combos::standing_ping(g, s) {
-        crate::glog!(g, "  {source}: {n} damage to {} (your standing choice)", g.player(q).name);
-        return apply_damage_by(g, p, Target::Player(q), n, source, kind, by).map(|_| ());
+    let niv = src.filter(|&s| g.perm(s).cd.is_some_and(|c| g.db.get(c).name.starts_with("Niv-Mizzet")));
+    if let Some(s) = niv {
+        if let Some(q) = super::combos::standing_ping(g, s) {
+            crate::glog!(g, "  {source}: {n} damage to {} (your standing choice)", g.player(q).name);
+            return Ok(Some(Target::Player(q)));
+        }
     }
-    let tg = targets_by(g, p, by);
+    let tg = targets_by(g, p, by(g, src));
     if tg.is_empty() {
-        return Ok(());
+        return Ok(None);
     }
     let mut labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
-    let opps: Vec<PlayerId> =
-        tg.iter().filter_map(|x| if let Target::Player(q) = x { Some(*q).filter(|&q| q != p) } else { None }).collect();
-    for &q in &opps {
-        labels.push(format!("every {source} ping this turn: {} ({} life)", g.player(q).name, g.player(q).life));
+    let opps: Vec<_> =
+        tg.iter().filter_map(|x| if let Target::Player(q) = x { (*q != p).then_some(*q) } else { None }).collect();
+    if niv.is_some() {
+        for &q in &opps {
+            labels.push(format!("every {source} ping this turn: {} ({} life)", g.player(q).name, g.player(q).life));
+        }
     }
     let k = choose_one(g, p, "target", &format!("{source}: deal {n} damage to which target?"), &labels)?;
     if k >= tg.len() {
         let q = opps[k - tg.len()];
-        super::combos::set_standing_ping(g, s, Some(q));
-        return apply_damage_by(g, p, Target::Player(q), n, source, kind, by).map(|_| ());
+        super::combos::set_standing_ping(g, niv.unwrap(), Some(q));
+        Ok(Some(Target::Player(q)))
+    } else {
+        Ok(Some(tg[k]))
     }
-    apply_damage_by(g, p, tg[k], n, source, kind, by).map(|_| ())
 }
 
 /// `n` damage from p's `source` to one target (a creature dies if n reaches its toughness, a planeswalker loses that

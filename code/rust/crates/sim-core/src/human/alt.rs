@@ -67,6 +67,12 @@ fn own_cast_only(g: &Game, c: CardId) -> bool {
 
 /// All hand-activation entry points check the same restrictions before spending costs.
 pub(crate) fn hand_activation_problem(g: &Game, p: PlayerId, c: CardId, label: &str) -> Option<String> {
+    if activated_label(label) && needled(g, c) {
+        return Some(format!(
+            "Pithing Needle or Phyrexian Revoker names {}: its activated abilities can't be activated.",
+            g.db.get(c).name
+        ));
+    }
     if activated_label(label)
         && (needled(g, c) || crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g))
     {

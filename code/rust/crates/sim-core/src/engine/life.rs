@@ -134,10 +134,22 @@ pub fn lose_life_dealt(
     }
     let dealt_n = n; // the damage dealt: Bloodletter's doubling below is of the life lost
     if damage && prevents_damage(g, p, src) {
+        g.player_mut(p).stat("dmg_prevented", n as i64);
+        crate::glog!(g, "    {} damage to {} is prevented", n, g.player(p).name);
         return Ok(0);
     }
     if damage && g.damage_src.is_some_and(|s| crate::engine::combat::kw(g, s, "infect")) {
         repl::give_poison(g, src.unwrap_or(p), p, dealt_n, repl::Path::POISON);
+        if let Some(s) = g.damage_src {
+            crate::glog!(
+                g,
+                "    {} deals {} to {}: {} poison counters (infect)",
+                g.perm(s).name,
+                dealt_n,
+                g.player(p).name,
+                g.player(p).poison
+            );
+        }
         return Ok(dealt_n);
     }
     if locked {
