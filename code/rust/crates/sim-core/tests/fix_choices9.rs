@@ -776,3 +776,33 @@ fn arzakons_lines_are_paid_to_their_end_or_not_started() {
     println!("{}", seen.join("\n"));
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// CR 702.51a: a creature tapped for convoke pays {1} or one mana of its own colour, and a colourless one {1} only. The
+/// tokens Captain Sisay's cards make have the colours their texts give them
+#[test]
+fn a_creature_convokes_for_its_colours_and_sisays_tokens_have_theirs() {
+    use sim_core::engine::values::colors_of;
+    let mut g = game_of(&["captain_sisay", "krenko-mono-red-goblins"], 1);
+    for _ in 0..3 {
+        let m = ready_perm(&mut g, P, "Memnite");
+        g.perm_mut(m).sick = true;
+    }
+    assert_eq!(mana::total_mana(&g, P, true), 3);
+    assert!(mana::can_pay(&g, P, 3, "", true));
+    for pip in ["G", "W", "C"] {
+        assert!(!mana::can_pay(&g, P, 0, pip, true), "a colourless creature pays {pip}");
+    }
+    let tokens = |g: &mut Game, f: &dyn Fn(&mut Game)| -> Vec<Colors> {
+        let had = g.player(P).perms.len();
+        f(g);
+        g.player(P).perms[had..].iter().filter(|&&m| g.perm(m).token).map(|&m| colors_of(g, m)).collect()
+    };
+    // Avenger of Zendikar: green Plants
+    let mut g = game_of(&["captain_sisay", "krenko-mono-red-goblins"], 1);
+    lands(&mut g, P, "Forest", 3, false);
+    let plants = tokens(&mut g, &|g| {
+        ready_perm(g, P, "Avenger of Zendikar");
+        sim_core::engine::stack::flush_triggers(g).unwrap();
+    });
+    assert_eq!(plants, vec![Colors::from_letters("G"); 3]);
+}

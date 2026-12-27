@@ -1370,7 +1370,6 @@ fn delve_pays_a_tax_too() {
 
 /// CR 702.51a: a creature tapped for convoke pays {1} or one mana of its own colour: white creatures pay no {G}
 #[test]
-#[ignore = "advc8: a creature convokes for any colour of the deck's identity, open"]
 fn a_creature_convokes_only_for_its_own_colours() {
     for (name, want) in [("Llanowar Elves", true), ("Glory Seeker", false)] {
         let mut g = game_of(&["captain_sisay", KRAUM], 1);

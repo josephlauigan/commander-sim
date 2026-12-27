@@ -524,7 +524,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         }
     }
     if convoke {
-        // each untapped creature pays for {1} or one coloured pip
+        // each untapped creature pays for {1} or one pip of its own colours (CR 702.51a)
         for &m in &pl.perms {
             let x = g.perm(m);
             if g.is_creature(m)
@@ -536,7 +536,8 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                         || matches!(w.src, Source::Priest(pm, s) if pm == m || s == crate::impls::mikaeus_cards::Sac::Perm(m))
                 })
             {
-                u.push(Unit { convoke: true, ..Unit::free(Source::Perm(m), ident, 1) });
+                let cols = crate::engine::values::colors_of(g, m);
+                u.push(Unit { convoke: true, ..Unit::free(Source::Perm(m), cols, 1) });
             }
         }
     }
