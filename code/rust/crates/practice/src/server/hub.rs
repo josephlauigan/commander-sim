@@ -146,6 +146,8 @@ pub struct Hub {
     pub saves: PathBuf,
     pub images: Images,
     pub factory: Arc<dyn SessionFactory>,
+    /// this run of the server: game numbers start from 0 again in the next one
+    pub run: String,
     st: Mutex<State>,
     cond: Condvar,
     stopped: AtomicBool,
@@ -217,6 +219,7 @@ impl Hub {
             saves,
             images,
             factory,
+            run: new_token(),
             st: Mutex::new(st),
             cond: Condvar::new(),
             stopped: AtomicBool::new(false),
@@ -1151,7 +1154,7 @@ impl Hub {
         let p =
             st.proposal.as_ref().filter(|p| Some(p.to.as_str()) == seat).map(|p| json!({"id": p.id, "text": p.text}));
         let pending = seat.and_then(|k| st.pending.get(k)).map(|p| p.0.clone());
-        json!({"game_no": st.game_no, "game": game, "busy": sess.is_some() && seat.is_none(), "host": local, "lan": self.lan,
+        json!({"run": self.run, "game_no": st.game_no, "game": game, "busy": sess.is_some() && seat.is_none(), "host": local, "lan": self.lan,
             "lobby": self.lobby_info(st.lobby.as_ref(), local, &addresses), "view": seat.and_then(|k| st.views.get(k)).cloned(),
             "pending": pending, "images": st.images, "printed": st.printed,
             "last_event": st.events.last().map(|e| e["id"].clone()).unwrap_or(json!(0)),

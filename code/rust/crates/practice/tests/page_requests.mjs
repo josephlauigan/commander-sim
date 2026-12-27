@@ -15,7 +15,7 @@ function page(fetch) {
     ${script.slice(script.indexOf('let gameNo ='), script.indexOf('// ------------------------------------------------------------------ the table'))}
     ${script.slice(script.indexOf('async function answer('), script.indexOf('const btn ='))}
   `, context);
-  return (code) => vm.runInContext(code, context);
+  return Object.assign((code) => vm.runInContext(code, context), { context });
 }
 const response = (ok, data, status = ok ? 200 : 409) => ({ ok, status, json: async () => data });
 
@@ -69,4 +69,40 @@ test('an old-page refusal never adopts the replacement game', async () => {
   await run('answer(0)');
   assert.equal(calls, 1);
   assert.equal(run('gameNo'), 0);
+});
+
+test('a reconnected event stream starts the page over only after a server restart', async () => {
+  let reloads = 0, run_ = 'a';
+  const context = vm.createContext({
+    fetch: async () => response(true, { run: run_, game_no: 0 }),
+    location: { reload: () => { reloads++; } },
+    EventSource: class { close() {} },
+  });
+  vm.runInContext(`let lastId = 0, source = null;
+    ${script.slice(script.indexOf('let gameNo ='), script.indexOf('// ------------------------------------------------------------------ the table'))}
+    ${script.slice(script.indexOf('function connect()'), script.indexOf('// ------------------------------------------------------------------ the review'))}
+  `, context);
+  await vm.runInContext(`api('/api/state')`, context);
+  vm.runInContext('connect()', context);
+  await vm.runInContext('source.onopen()', context);
+  assert.equal(reloads, 0);
+  run_ = 'b';
+  await vm.runInContext('source.onopen()', context);
+  assert.equal(reloads, 1);
+});
+
+test('a state poll that finds a restarted server takes it and drops the old run\'s late reply', async () => {
+  const replies = [];
+  let reloads = 0;
+  const run = page(() => new Promise((resolve) => replies.push(resolve)));
+  run('var location = {}');
+  run.context.location.reload = () => { reloads++; };
+  const first = run("api('/api/state')");
+  replies[0](response(true, { run: 'a', game_no: 4 })); await first;
+  const late = run("api('/api/state')"), fresh = run("api('/api/state')");
+  replies[2](response(true, { run: 'b', game_no: 0 })); await fresh;
+  replies[1](response(true, { run: 'a', game_no: 4 })); await late;
+  assert.equal(run('gameNo'), 0);
+  assert.equal(run('latestState.run'), 'b');
+  assert.equal(reloads, 1);
 });

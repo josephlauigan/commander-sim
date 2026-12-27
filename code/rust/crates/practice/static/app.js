@@ -30,14 +30,19 @@ function loading(done, total) {
   box.querySelector('.bar').setAttribute('aria-valuenow', pct);
 }
 
-let gameNo = 0, latestState = null;
+let gameNo = 0, latestState = null, asked = 0, latestAsked = 0;
 async function api(path, body) {
   if (body !== undefined) body = { ...body, game_no: gameNo };
+  if (body !== undefined && latestState) body.run = latestState.run;
+  const ask = ++asked;
   const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   let data = await r.json();
   if (path === '/api/state' && r.ok) {
-    if (latestState && data.game_no < gameNo) data = latestState;
-    gameNo = data.game_no; latestState = data;
+    // late replies are dropped: an older game of this server run, or a run a later request has found gone
+    const restarted = !!latestState && data.run !== latestState.run;
+    if (latestState && (restarted ? ask < latestAsked : data.game_no < gameNo)) data = latestState;
+    else if (restarted) globalThis.location?.reload();     // nothing this page holds is of the new run: start over
+    gameNo = data.game_no; latestState = data; latestAsked = Math.max(latestAsked, ask);
   }
   return { ok: r.ok, status: r.status, data };
 }
@@ -604,6 +609,12 @@ function setupVoice() {
 function connect() {
   if (source) source.close();
   source = new EventSource(`/api/events?since=${lastId}`);
+  // The stream reconnects after a server restart, on screens that don't poll the state too. Read apart from `api`,
+  // which would take on the game number of a game this page isn't showing.
+  source.onopen = async () => {
+    const st = await (await fetch('/api/state')).json();
+    if (latestState && st.run !== latestState.run) location.reload();
+  };
   source.onmessage = (m) => { const ev = JSON.parse(m.data); lastId = Math.max(lastId, ev.id); receive(ev); };
 }
 

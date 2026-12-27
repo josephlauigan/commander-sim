@@ -1217,6 +1217,7 @@ fn the_commander_pair_json_has_the_keys_it_always_had_plus_the_lobby_format() {
             "pending",
             "printed",
             "proposal",
+            "run",
             "view"
         ],
         "/api/state"

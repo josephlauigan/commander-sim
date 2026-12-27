@@ -265,6 +265,10 @@ fn post(site: &Site, req: &Request, tok: &Token) -> Response {
     if HOST_ONLY.contains(&path) && !req.local() {
         return err(403, "Only the host computer can do that.");
     }
+    // a page left over from before a restart: its game number may name one of this run's games
+    if body.get("run").is_some_and(|v| v.as_str() != Some(hub.run.as_str())) {
+        return err(409, OLD_GAME);
+    }
     let game = match body.get("game_no") {
         Some(v) => match v.as_u64() {
             Some(n) => Some(n),
