@@ -86,6 +86,10 @@ fn unknown_field(table: &toml::Table, known: &[&str]) -> Result<(), String> {
 
 fn text(table: &toml::Table, field: &str) -> Result<String, String> {
     match table.get(field) {
+        // the report prints it on one line
+        Some(toml::Value::String(s)) if s.trim().contains(char::is_control) => {
+            Err(format!("{field} must be one line, with no tab or other control character"))
+        }
         Some(toml::Value::String(s)) if !s.trim().is_empty() => Ok(s.trim().to_string()),
         Some(_) => Err(format!("{field} must be a text that is not empty")),
         None => Err(format!("{field} is missing")),

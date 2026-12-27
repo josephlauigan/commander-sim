@@ -561,8 +561,8 @@ named as the failing condition. A **draft** invariant is shown for the pair and 
 named card goes out and the card in is not among the names, the report says that the list of names may need an update:
 it does not judge whether the new card does the same job.
 
-The whole file is checked on every run. Malformed TOML, an unknown field or `count` form (or a subtype no card has), a
-missing field, no `min` and no `max`, `min` above `max`, a duplicate name, an unknown or ambiguous card name, an unknown
+The whole file is checked on every run; it is always the project's own, also with `--data-dir`. Malformed TOML, an
+unknown field or `count` form (or a subtype no card has), a missing field, a text of more than one line, no `min` and no `max`, `min` above `max`, a duplicate name, an unknown or ambiguous card name, an unknown
 deck key or a bad `confirmed` date stops the command with the deck and invariant named, and no report. A named card
 that is simply not in the deck is not an error.
 

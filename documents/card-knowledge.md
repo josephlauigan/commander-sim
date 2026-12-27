@@ -636,7 +636,8 @@ A single swap is allowed on its own only when both cards sit in the same slot. S
 - **Mana value in is at most mana value out plus one** (cheaper is always fine).
 - **Type is shown, not gating.**
 - **No deck invariant may move.** Invariants are counts the plan relies on (trigger spells, Zur targets, a Game Changer
-  cap). They are recorded per deck in `code/data/knowledge/deck_invariants.toml`, each with a floor, a cap or both, and
+  cap). They are recorded per deck in `code/data/knowledge/deck_invariants.toml` (not in `code/data/plans`: the sim's plan
+  loader rejects unknown keys, and some decks have no plan file), each with a floor, a cap or both, and
   `cardgen census` checks them: a pair that on its own changes a confirmed count is a package. A list is a draft until
   JD confirms it, and a draft is shown but does not decide. For a deck with no list, take the counts from the deck's
   guide and plan file. A list is changed with JD's confirmation, and a swap PR that changes a count updates the file in
@@ -691,9 +692,6 @@ mana-value ceiling, inside the identity, legal, not in the deck, by EDHREC rank)
 for combo packages; exact-type tags (equipment, aura, saga, vehicle, treasure, food, clue, blood). Mechanic "matters"
 and "needs" tags and an automatic package proposer are built only if JD asks after using these. Until then the agent
 works with `census`, `find --role`, `--text`, `--status`, the digest sections and the records above.
-The census and `cardgen ownership --check` exist. The deck invariants are in
-`code/data/knowledge/deck_invariants.toml`, not in `code/data/plans` (the sim's plan loader rejects unknown keys, and
-some decks have no plan file).
 
 ### Limits of the package rule
 

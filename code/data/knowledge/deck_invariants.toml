@@ -162,7 +162,7 @@ name = "Finishers without a loop"
 count = "cards"
 cards = ["Gray Merchant of Asphodel", "Bolas's Citadel"]
 min = 2
-why = "The two named wins that need no infinite loop."
+why = "The two single cards that win without an infinite loop; the flying Vampire army is the other way."
 source = "guide: At a glance (Wins), How the deck wins"
 
 [[deck.mikaeus.invariant]]
@@ -199,11 +199,11 @@ why = "Illusions of Grandeur should end up with an opponent."
 source = "guide: The Test of Endurance finish, The packages (Stiltzkin)"
 
 [[deck.tymna_esior.invariant]]
-name = "Mass enchantment return"
+name = "Enchantment return"
 count = "cards"
 cards = ["Replenish", "Resurgent Belief", "Starfield of Nyx"]
 min = 3
-why = "The plan is these three cards, and assembling them was measured as the weak step."
+why = "The plan is these three cards: two return every enchantment at once, Starfield of Nyx one each upkeep."
 source = "guide: At a glance (The plan), When you are stopped; FINDINGS 2026-12-14"
 
 [[deck.tymna_esior.invariant]]
@@ -260,7 +260,7 @@ name = "Recast-drain pieces"
 count = "cards"
 cards = ["Pactdoll Terror", "Marauding Blight-Priest"]
 min = 2
-why = "Both drain pieces make each recast artifact hit every opponent, and Noctis waits for a drain piece."
+why = "Pactdoll Terror drains for each recast artifact, Marauding Blight-Priest adds to each life gain, and Noctis waits for a drain piece."
 source = "guide: How the deck wins (line 1), What to tutor for; JD answer 38"
 
 [[deck.noctis.invariant]]
@@ -412,7 +412,7 @@ name = "Game Changers"
 count = "game-changers"
 max = 3
 why = "Bracket 3 allows at most three."
-source = "guide: At a glance (Bracket 3); FINDINGS 2026-12-18"
+source = "guide: At a glance (Bracket 3); the count is the catalog's flag"
 
 [deck.zirda]
 
@@ -469,7 +469,7 @@ count = "cards"
 cards = ["Scourge of Valkas", "Terror of the Peaks", "Dragon Tempest"]
 min = 2
 why = "Damage as Dragons or copies enter, without needing to attack."
-source = "guide: How the deck wins (Enters damage)"
+source = "guide: How the deck wins (Enters damage); Oracle text for Dragon Tempest"
 
 [[deck.zirda.invariant]]
 name = "Treasure makers"
@@ -480,12 +480,12 @@ why = "Fuel for Aggravated Assault and for Hellkite Tyrant and Draconic Visitor.
 source = "guide: The packages (Pirate's Hoard); FINDINGS 2026-12-20; JD answer 3"
 
 [[deck.zirda.invariant]]
-name = "Rocks and Dragon discounts"
+name = "Rocks and discounts"
 count = "cards"
-cards = ["Sol Ring", "Arcane Signet", "Mind Stone", "Fellwar Stone", "Talisman of Conviction", "Thran Dynamo", "Mox Amber", "Urza's Incubator", "Dragonspeaker Shaman", "Dragonlord's Servant"]
-min = 9
+cards = ["Sol Ring", "Arcane Signet", "Mind Stone", "Fellwar Stone", "Talisman of Conviction", "Thran Dynamo", "Mox Amber", "Dragon's Hoard", "Urza's Incubator", "Dragonspeaker Shaman", "Dragonlord's Servant", "The Fire Crystal"]
+min = 11
 why = "The guide names a slow start as a weakness."
-source = "guide: At a glance (Weak to), Mana"
+source = "guide: At a glance (Weak to), Mana, The packages (Cost reducers)"
 
 [[deck.zirda.invariant]]
 name = "Protection"
@@ -558,7 +558,7 @@ name = "Cost reducers"
 count = "cards"
 cards = ["Sapphire Medallion", "Etherium Sculptor", "Foundry Inspector"]
 min = 2
-why = "They are cast before the tutors they discount."
+why = "Cast early, the Medallion discounts the blue spells, tutors included, and the other two the artifact spells."
 source = "guide: Game plan; floor is drafter's reading"
 
 [[deck.jin_gitaxias.invariant]]
@@ -619,9 +619,9 @@ source = "guide: The packages (mana artifacts), Mulligans; floor is drafter's re
 [[deck.molecule_man.invariant]]
 name = "Titan on top"
 count = "cards"
-cards = ["Sensei's Divining Top", "Scroll Rack", "Conduit of Ruin", "Library of Leng"]
-min = 3
-why = "A free titan needs one on top of the library at the draw."
+cards = ["Sensei's Divining Top", "Scroll Rack", "Planetarium of Wan Shi Tong", "Conduit of Ruin", "Library of Leng"]
+min = 4
+why = "A free titan needs one on top of the library; the Planetarium scries and casts the top card itself."
 source = "guide: Free casts, Free titans; floor is drafter's reading"
 
 [[deck.molecule_man.invariant]]
@@ -661,7 +661,7 @@ name = "Infinite mana"
 count = "cards"
 cards = ["Basalt Monolith", "Forsaken Monument"]
 min = 2
-why = "JD always takes the combo kill when it is ready."
+why = "The two make infinite mana for the big spells and outlets, and JD always takes a ready combo."
 source = "guide: Bracket and Rule 0; JD answer 7"
 
 [[deck.molecule_man.invariant]]
@@ -717,7 +717,7 @@ source = "guide: What Captain Sisay finds; floor is drafter's reading"
 name = "Legendary cards"
 count = "type:legendary"
 min = 11
-why = "Captain Sisay only finds legendary cards."
+why = "Captain Sisay only finds legendary cards; the count includes her, whom she cannot find."
 source = "guide: What Captain Sisay finds; floor is drafter's reading"
 
 [[deck.captain_sisay.invariant]]
