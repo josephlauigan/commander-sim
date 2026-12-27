@@ -1,0 +1,444 @@
+{
+ "key": "fixture",
+ "name": "Test fixture deck",
+ "commander": "Test Commander",
+ "summary": "A made-up deck for tests. Test Rock makes mana and Test Tutor finds things.",
+ "jobs": [
+  {
+   "id": "mana",
+   "name": "Test mana",
+   "what": "Fixture job: makes mana. Test Rock is one.",
+   "feeds": [
+    "find",
+    "beat"
+   ]
+  },
+  {
+   "id": "find",
+   "name": "Test finding",
+   "what": "Fixture job: finds pieces.",
+   "feeds": [
+    "combo"
+   ]
+  },
+  {
+   "id": "combo",
+   "name": "Test combo",
+   "what": "Fixture job: the two test pieces.",
+   "feeds": [
+    "finish"
+   ]
+  },
+  {
+   "id": "finish",
+   "name": "Test finishers",
+   "what": "Fixture job: spends {X} mana.",
+   "feeds": []
+  },
+  {
+   "id": "protect",
+   "name": "Test protection",
+   "what": "Fixture job: protects the turn.",
+   "feeds": [
+    "combo",
+    "finish"
+   ]
+  },
+  {
+   "id": "cards",
+   "name": "Test cards and sinks",
+   "what": "Fixture job: uses spare mana.",
+   "feeds": [
+    "find"
+   ]
+  },
+  {
+   "id": "beat",
+   "name": "Test beatdown",
+   "what": "Fixture job: attacks.",
+   "feeds": []
+  }
+ ],
+ "cards": [
+  {
+   "name": "Test Commander",
+   "qty": 1,
+   "cost": "{5}{U}{U}",
+   "mv": 7,
+   "type": "Legendary Creature \u2014 Fixture",
+   "text": "Whenever you test, copy that test.",
+   "job": "cards",
+   "also": [],
+   "quiz": true,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Island",
+   "qty": 69,
+   "cost": "",
+   "mv": 0,
+   "type": "Basic Land \u2014 Island",
+   "text": "({T}: Add {U}.)",
+   "job": "mana",
+   "also": [],
+   "quiz": false,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Wastes",
+   "qty": 20,
+   "cost": "",
+   "mv": 0,
+   "type": "Land",
+   "text": "{T}: Add {C}.",
+   "job": "mana",
+   "also": [],
+   "quiz": false,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Rock",
+   "qty": 1,
+   "cost": "{1}",
+   "mv": 1,
+   "type": "Artifact",
+   "text": "{T}: Add {C}{C}.",
+   "job": "mana",
+   "also": [],
+   "quiz": true,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Tutor"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Tutor",
+   "qty": 1,
+   "cost": "{2}{U}",
+   "mv": 3,
+   "type": "Sorcery",
+   "text": "Search your library for a test card, put it into your hand, then shuffle.",
+   "job": "find",
+   "also": [],
+   "quiz": true,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Engine",
+   "qty": 1,
+   "cost": "{3}",
+   "mv": 3,
+   "type": "Artifact",
+   "text": "{2}, {T}: Draw a card.\n{T}: Add {C}.",
+   "job": "cards",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Piece A",
+   "qty": 1,
+   "cost": "{3}",
+   "mv": 3,
+   "type": "Artifact",
+   "text": "{3}: Untap Test Piece A. (Only in tests.)",
+   "job": "combo",
+   "also": [],
+   "quiz": true,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Piece B",
+   "qty": 1,
+   "cost": "{5}",
+   "mv": 5,
+   "type": "Artifact",
+   "text": "Whenever you untap, copy it.",
+   "job": "combo",
+   "also": [
+    "cards"
+   ],
+   "quiz": true,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Finisher",
+   "qty": 1,
+   "cost": "{X}{X}",
+   "mv": 0,
+   "type": "Artifact Creature \u2014 Construct",
+   "text": "{4}: Put a counter on this creature.\nRemove a counter: It deals 1 damage to any target.",
+   "job": "finish",
+   "also": [
+    "combo",
+    "beat"
+   ],
+   "quiz": true,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Counter",
+   "qty": 1,
+   "cost": "{U}{U}",
+   "mv": 2,
+   "type": "Instant",
+   "text": "Counter target test.",
+   "job": "protect",
+   "also": [],
+   "quiz": true,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Giant",
+   "qty": 1,
+   "cost": "{12}",
+   "mv": 12,
+   "type": "Artifact Creature \u2014 Golem",
+   "text": "Trample, infect, indestructible",
+   "job": "beat",
+   "also": [],
+   "quiz": true,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Very Long Card Name, the Extraordinarily Verbose Fixture",
+   "qty": 1,
+   "cost": "{4}{U}{U}",
+   "mv": 6,
+   "type": "Legendary Artifact Creature \u2014 Phyrexian Construct Fixture",
+   "text": "Flying, vigilance, and a deliberately long line of rules text that has to wrap on a narrow phone screen.",
+   "job": "beat",
+   "also": [
+    "cards"
+   ],
+   "quiz": true,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  },
+  {
+   "name": "Test Seven",
+   "qty": 1,
+   "cost": "{7}",
+   "mv": 7,
+   "type": "Planeswalker",
+   "text": "+1: Test.\n\u22123: Test again.",
+   "job": "beat",
+   "also": [],
+   "quiz": true,
+   "role": "Fixture role of this test card.",
+   "partners": [
+    "Test Rock"
+   ],
+   "bad": "Fixture: when it is bad.",
+   "without": "Fixture: what is lost."
+  }
+ ],
+ "checklist": {
+  "blue": [
+   "Test Island"
+  ],
+  "blue_label": "Blue source",
+  "rock": [
+   "Test Rock"
+  ],
+  "tutor": [
+   "Test Tutor"
+  ],
+  "engine": [
+   "Test Engine"
+  ],
+  "combo": [
+   "Test Piece A",
+   "Test Piece B",
+   "Test Finisher"
+  ],
+  "pairs": [
+   {
+    "piece": "Test Piece A",
+    "tutor": "Test Tutor"
+   }
+  ],
+  "lands": {
+   "min": 2,
+   "rocks_for_one": 2,
+   "max": 5
+  },
+  "no_blue_ok": [
+   [
+    "Test Wastes",
+    "Test Seven"
+   ]
+  ],
+  "note": "Fixture note under the checklist."
+ },
+ "hands": [
+  {
+   "id": "h1",
+   "cards": [
+    "Test Island",
+    "Test Island",
+    "Test Wastes",
+    "Test Rock",
+    "Test Tutor",
+    "Test Giant",
+    "Test Counter"
+   ],
+   "call": "keep",
+   "plan": "Fixture plan: Test Rock then Test Tutor.",
+   "why": "Fixture reason.",
+   "open": false
+  },
+  {
+   "id": "h2",
+   "cards": [
+    "Test Wastes",
+    "Test Wastes",
+    "Test Wastes",
+    "Test Wastes",
+    "Test Wastes",
+    "Test Wastes",
+    "Test Seven"
+   ],
+   "call": "ship",
+   "plan": "Fixture plan.",
+   "why": "Fixture reason: no {U}.",
+   "open": false
+  },
+  {
+   "id": "h3",
+   "cards": [
+    "Test Island",
+    "Test Island",
+    "Test Island",
+    "Test Island",
+    "Test Piece B",
+    "Test Giant",
+    "Test Engine"
+   ],
+   "call": "keep",
+   "plan": "Fixture plan.",
+   "why": "Fixture reason.",
+   "open": true
+  }
+ ],
+ "third": {
+  "title": "Find the test line",
+  "intro": "Fixture intro: pick what to fetch.",
+  "items": [
+   {
+    "id": "t1",
+    "board": [
+     "Test Commander",
+     "Test Island",
+     "Test Island",
+     "Test Piece A"
+    ],
+    "hand": [
+     "Test Tutor"
+    ],
+    "mana": "{U} and {3} open",
+    "tutor": "Test Tutor",
+    "question": "What do you fetch with Test Tutor?",
+    "situation": "Fixture situation: it is your turn and Test Counter is in the graveyard.",
+    "options": [
+     "Test Piece B",
+     "Test Rock",
+     "Test Giant",
+     "Test Finisher"
+    ],
+    "best": "Test Piece B",
+    "ok": [
+     "Test Finisher"
+    ],
+    "why": "Fixture: it completes the line.",
+    "wrong": {
+     "Test Rock": "Fixture: mana is not the problem.",
+     "Test Giant": "Fixture: too slow."
+    },
+    "open": false
+   },
+   {
+    "id": "t2",
+    "board": [],
+    "hand": [
+     "Test Counter",
+     "Test Engine"
+    ],
+    "mana": "{C}{C}",
+    "tutor": "",
+    "question": "What is the play?",
+    "options": [
+     "Cast the engine",
+     "Hold up {U}{U}",
+     "Pass the turn"
+    ],
+    "best": "Cast the engine",
+    "ok": [],
+    "why": "Fixture: use the mana.",
+    "wrong": {
+     "Hold up {U}{U}": "Fixture: only colorless mana.",
+     "Pass the turn": "Fixture: wasteful."
+    },
+    "open": true
+   }
+  ]
+ }
+}

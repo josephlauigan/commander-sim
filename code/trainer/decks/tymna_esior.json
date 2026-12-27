@@ -1,0 +1,3172 @@
+{
+  "key": "tymna_esior",
+  "name": "Tymna and Esior",
+  "commander": "Tymna the Weaver and Esior, Wardwing Familiar",
+  "summary": "Draft: not fully reviewed yet. Put enchantments in the graveyard, return them all with Replenish, and win at your upkeep with Test of Endurance at 50 life. Fliers and answers keep you going on the way.",
+  "jobs": [
+    {
+      "id": "land",
+      "name": "Lands",
+      "what": "Make the colours, white first. A few also do a second thing.",
+      "feeds": [
+        "tutor",
+        "ret",
+        "protect"
+      ]
+    },
+    {
+      "id": "mana",
+      "name": "Fast mana and cheaper spells",
+      "what": "Rocks and a discount that get you to Replenish and the finish sooner.",
+      "feeds": [
+        "ret",
+        "finish",
+        "board"
+      ]
+    },
+    {
+      "id": "tutor",
+      "name": "Tutors",
+      "what": "Find Replenish, the finish pieces or protection.",
+      "feeds": [
+        "fill",
+        "ret",
+        "finish",
+        "protect"
+      ]
+    },
+    {
+      "id": "fill",
+      "name": "Fill and use the graveyard",
+      "what": "Discard, mill and Sagas stock the graveyard for Replenish. Sagas and Dance also get creatures back.",
+      "feeds": [
+        "ret"
+      ]
+    },
+    {
+      "id": "ret",
+      "name": "Enchantment return",
+      "what": "Brings enchantments back from the graveyard, all at once or one at a time.",
+      "feeds": [
+        "payoff",
+        "finish",
+        "answer"
+      ]
+    },
+    {
+      "id": "payoff",
+      "name": "Enchantment payoffs",
+      "what": "Turn every enchantment into life, creatures or a weaker enemy board.",
+      "feeds": [
+        "finish",
+        "board"
+      ]
+    },
+    {
+      "id": "finish",
+      "name": "The Test of Endurance finish",
+      "what": "Reach 50 life and still have it at your upkeep.",
+      "feeds": []
+    },
+    {
+      "id": "protect",
+      "name": "Protect the big turn",
+      "what": "Stop counters and removal while you return the graveyard or set up the win.",
+      "feeds": [
+        "ret",
+        "finish"
+      ]
+    },
+    {
+      "id": "answer",
+      "name": "Answers",
+      "what": "Exile, bounce or take what stops you or attacks you.",
+      "feeds": [
+        "board",
+        "finish"
+      ]
+    },
+    {
+      "id": "draw",
+      "name": "Card draw",
+      "what": "Keeps cards coming while the graveyard fills.",
+      "feeds": [
+        "fill",
+        "protect",
+        "tutor"
+      ]
+    },
+    {
+      "id": "board",
+      "name": "Creatures and tokens",
+      "what": "Block, attack and climb toward 50 without needing the graveyard.",
+      "feeds": [
+        "draw",
+        "finish"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "name": "Tymna the Weaver",
+      "qty": 1,
+      "cost": "{1}{W}{B}",
+      "mv": 3,
+      "type": "Legendary Creature — Human Cleric",
+      "text": "Lifelink\nAt the beginning of each of your postcombat main phases, you may pay X life, where X is the number of opponents that were dealt combat damage this turn. If you do, draw X cards.\nPartner (You can have two commanders if both have partner.)",
+      "job": "draw",
+      "also": [
+        "board"
+      ],
+      "quiz": false,
+      "role": "A lifelink body in the command zone that turns combat hits into cards, at 1 life each.",
+      "partners": [
+        "Esior, Wardwing Familiar",
+        "Archon of Sun's Grace",
+        "Court of Grace"
+      ],
+      "bad": "Near 50 life the draw works against you: skip it.",
+      "without": "You lose a card engine that is always available."
+    },
+    {
+      "name": "Esior, Wardwing Familiar",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Legendary Creature — Bird",
+      "text": "Flying\nSpells your opponents cast that target one or more commanders you control cost {3} more to cast.\nPartner (You can have two commanders if both have partner.)",
+      "job": "protect",
+      "also": [
+        "board"
+      ],
+      "quiz": false,
+      "role": "A two-mana flier that switches on free Fierce Guardianship and taxes removal aimed at your commanders.",
+      "partners": [
+        "Fierce Guardianship",
+        "Tymna the Weaver"
+      ],
+      "bad": "The tax covers spells only, not abilities, and it protects only your commanders.",
+      "without": "Fierce Guardianship needs Tymna to be free, and you have one fewer cheap flier."
+    },
+    {
+      "name": "Abeyance",
+      "qty": 1,
+      "cost": "{1}{W}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Until end of turn, target player can't cast instant or sorcery spells, and that player can't activate abilities that aren't mana abilities.\nDraw a card.",
+      "job": "protect",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Stops one player's instants, sorceries and abilities for the turn, and draws a card.",
+      "partners": [
+        "Telepathy",
+        "Replenish",
+        "Silence"
+      ],
+      "bad": "It stops one player only, and not creature, artifact or enchantment spells.",
+      "without": "One fewer protection card for the big turn."
+    },
+    {
+      "name": "Arcane Signet",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock that makes any of your three colours.",
+      "partners": [
+        "Replenish",
+        "Grim Tutor",
+        "Dovin's Veto"
+      ],
+      "bad": "It is plain ramp, so it is a weak late draw.",
+      "without": "Colours and early speed both get worse."
+    },
+    {
+      "name": "Archangel of Thune",
+      "qty": 1,
+      "cost": "{3}{W}{W}",
+      "mv": 5,
+      "type": "Creature — Angel",
+      "text": "Flying\nLifelink (Damage dealt by this creature also causes you to gain that much life.)\nWhenever you gain life, put a +1/+1 counter on each creature you control.",
+      "job": "board",
+      "also": [
+        "payoff"
+      ],
+      "quiz": true,
+      "role": "Every life gain puts a +1/+1 counter on each of your creatures.",
+      "partners": [
+        "Underworld Coinsmith",
+        "Leyline of Hope",
+        "Elspeth Tirel"
+      ],
+      "bad": "Five mana, and not an enchantment, so Replenish does not return it.",
+      "without": "Your life gain stops building an army."
+    },
+    {
+      "name": "Archon of Sun's Grace",
+      "qty": 1,
+      "cost": "{2}{W}{W}",
+      "mv": 4,
+      "type": "Creature — Archon",
+      "text": "Flying\nLifelink (Damage dealt by this creature also causes you to gain that much life.)\nPegasus creatures you control have lifelink.\nConstellation — Whenever an enchantment you control enters, create a 2/2 white Pegasus creature token with flying.",
+      "job": "payoff",
+      "also": [
+        "board"
+      ],
+      "quiz": true,
+      "role": "Every enchantment entering makes a flying Pegasus with lifelink.",
+      "partners": [
+        "Replenish",
+        "Spirited Companion",
+        "Starfield of Nyx"
+      ],
+      "bad": "It is not an enchantment: cast it before the enchantments, or it counts nothing.",
+      "without": "You lose your main way to turn Replenish into an army."
+    },
+    {
+      "name": "Attunement",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "Return this enchantment to its owner's hand: Draw three cards, then discard four cards.",
+      "job": "fill",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Return it to your hand at any time: draw three, discard four.",
+      "partners": [
+        "Replenish",
+        "Test of Endurance",
+        "Starfield of Nyx"
+      ],
+      "bad": "You end a card down, and with no return spell the discards are just lost.",
+      "without": "You lose your biggest dump from hand to graveyard."
+    },
+    {
+      "name": "Caves of Koilos",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {W} or {B}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "White or black from one land, for 1 damage on a coloured tap.",
+      "partners": [
+        "Underworld Coinsmith",
+        "The Cruelty of Gix"
+      ],
+      "bad": "The 1 damage matters when you sit near 50.",
+      "without": "One fewer untapped white source."
+    },
+    {
+      "name": "Cemetery Tampering",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "Hideaway 5 (When this enchantment enters, look at the top five cards of your library, exile one face down, then put the rest on the bottom in a random order.)\nAt the beginning of your upkeep, you may mill three cards. Then if there are twenty or more cards in your graveyard, you may play the exiled card without paying its mana cost.",
+      "job": "fill",
+      "also": [],
+      "quiz": true,
+      "role": "Mills three each upkeep if you want, and plays a hidden card free at twenty cards in the graveyard.",
+      "partners": [
+        "Replenish",
+        "Resurgent Belief",
+        "Starfield of Nyx"
+      ],
+      "bad": "It can mill Donate, Teferi's Protection or Replenish, which nothing returns.",
+      "without": "The graveyard fills much more slowly."
+    },
+    {
+      "name": "Chromatic Lantern",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "Lands you control have \"{T}: Add one mana of any color.\"\n{T}: Add one mana of any color.",
+      "job": "mana",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "A rock that also lets every land tap for any colour.",
+      "partners": [
+        "Hall of Heliod's Generosity",
+        "City of Shadows",
+        "Return to Dust"
+      ],
+      "bad": "At three mana it only adds one.",
+      "without": "You lose your best colour fixer."
+    },
+    {
+      "name": "Chrome Mox",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "Imprint — When this artifact enters, you may exile a nonartifact, nonland card from your hand.\n{T}: Add one mana of any of the exiled card's colors.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A free coloured mana, paid for with a spare card in hand.",
+      "partners": [
+        "Esior, Wardwing Familiar",
+        "Mystic Remora",
+        "Grand Abolisher"
+      ],
+      "bad": "It costs a card, and with no spare nonartifact, nonland card it makes nothing.",
+      "without": "You lose your only free mana."
+    },
+    {
+      "name": "City of Brass",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "Whenever this land becomes tapped, it deals 1 damage to you.\n{T}: Add one mana of any color.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Any colour, for 1 damage each time it becomes tapped.",
+      "partners": [
+        "Dovin's Veto",
+        "Underworld Coinsmith"
+      ],
+      "bad": "It costs life every time, so tap it last on a Test of Endurance turn.",
+      "without": "One fewer source of every colour."
+    },
+    {
+      "name": "City of Shadows",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}, Exile a creature you control: Put a storage counter on this land.\n{T}: Add {C} for each storage counter on this land.",
+      "job": "land",
+      "also": [
+        "payoff"
+      ],
+      "quiz": true,
+      "role": "Turns spare tokens or a stolen creature into stored colourless mana.",
+      "partners": [
+        "Control Magic",
+        "Treachery",
+        "Court of Grace"
+      ],
+      "bad": "It makes only {C}, needs a creature to exile, and makes no mana the turn it charges.",
+      "without": "You lose a way to recycle a steal Aura and to use spare tokens."
+    },
+    {
+      "name": "Command Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped white, blue or black with no life cost.",
+      "partners": [
+        "Dovin's Veto",
+        "Underworld Coinsmith"
+      ],
+      "bad": "It is never bad.",
+      "without": "Your best three-colour land is gone."
+    },
+    {
+      "name": "Concealed Courtyard",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {W} or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "An untapped white or black source early.",
+      "partners": [
+        "Underworld Coinsmith",
+        "Enduring Innocence"
+      ],
+      "bad": "With three or more other lands it enters tapped.",
+      "without": "One fewer early white source."
+    },
+    {
+      "name": "Control Magic",
+      "qty": 1,
+      "cost": "{2}{U}{U}",
+      "mv": 4,
+      "type": "Enchantment — Aura",
+      "text": "Enchant creature\nYou control enchanted creature.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Takes a creature, and can come back to take a new one.",
+      "partners": [
+        "Replenish",
+        "Starfield of Nyx",
+        "City of Shadows"
+      ],
+      "bad": "Enchantment removal gives the creature back.",
+      "without": "One fewer returnable theft effect."
+    },
+    {
+      "name": "Counterspell",
+      "qty": 1,
+      "cost": "{U}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Counter target spell.",
+      "job": "protect",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Counters any spell.",
+      "partners": [
+        "Replenish",
+        "Test of Endurance"
+      ],
+      "bad": "{U}{U} is hard to hold while you are building.",
+      "without": "One fewer counter for the big turn."
+    },
+    {
+      "name": "Court of Grace",
+      "qty": 1,
+      "cost": "{2}{W}{W}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "When this enchantment enters, you become the monarch.\nAt the beginning of your upkeep, create a 1/1 white Spirit creature token with flying. If you're the monarch, create a 4/4 white Angel creature token with flying instead.",
+      "job": "board",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "You become monarch and get a flying Angel or Spirit each upkeep.",
+      "partners": [
+        "Archangel of Thune",
+        "Replenish",
+        "Starfield of Nyx"
+      ],
+      "bad": "Lose the monarch and you get only Spirits.",
+      "without": "You lose a returnable enchantment that wins fights by itself."
+    },
+    {
+      "name": "Cyclonic Rift",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Return target nonland permanent you don't control to its owner's hand.\nOverload {6}{U} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+      "job": "answer",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Bounces one problem for two mana, or every opposing nonland permanent for seven.",
+      "partners": [
+        "Illusions of Grandeur",
+        "Donate",
+        "Replenish"
+      ],
+      "bad": "It only delays: they can cast it again.",
+      "without": "You lose the one-sided reset."
+    },
+    {
+      "name": "Dance of the Dead",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Enchantment — Aura",
+      "text": "Enchant creature card in a graveyard\nWhen this Aura enters, if it's on the battlefield, it loses \"enchant creature card in a graveyard\" and gains \"enchant creature put onto the battlefield with this Aura.\" Put enchanted creature card onto the battlefield tapped under your control and attach this Aura to it. When this Aura leaves the battlefield, that creature's controller sacrifices it.\nEnchanted creature gets +1/+1 and doesn't untap during its controller's untap step.\nAt the beginning of the upkeep of enchanted creature's controller, that player may pay {1}{B}. If the player does, untap that creature.",
+      "job": "fill",
+      "also": [
+        "ret"
+      ],
+      "quiz": true,
+      "role": "An Aura that reanimates a creature from any graveyard early.",
+      "partners": [
+        "Entomb",
+        "Archangel of Thune",
+        "Solitude"
+      ],
+      "bad": "With no creature card in a graveyard it does nothing, and the creature does not untap unless you pay.",
+      "without": "You lose your early reanimation."
+    },
+    {
+      "name": "Darkslick Shores",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {U} or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "An untapped blue or black source early.",
+      "partners": [
+        "Entomb",
+        "Tymaret Calls the Dead"
+      ],
+      "bad": "It makes no white, and enters tapped late.",
+      "without": "One fewer early blue or black source."
+    },
+    {
+      "name": "Demonic Tutor",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card, straight to hand, with no life cost.",
+      "partners": [
+        "Replenish",
+        "Test of Endurance",
+        "Teferi's Protection"
+      ],
+      "bad": "Never, though it is slow if you cannot cast the card the same turn.",
+      "without": "You lose your cleanest way to the missing piece."
+    },
+    {
+      "name": "Donate",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Target player gains control of target permanent you control.",
+      "job": "finish",
+      "also": [],
+      "quiz": true,
+      "role": "Gives Illusions of Grandeur away, so its 20 life loss is an opponent's.",
+      "partners": [
+        "Illusions of Grandeur",
+        "Teferi's Protection",
+        "Cyclonic Rift"
+      ],
+      "bad": "It is a sorcery, so it cannot answer removal, and it does little without a permanent that hurts to own.",
+      "without": "Only Stiltzkin can give Illusions away."
+    },
+    {
+      "name": "Doomwake Giant",
+      "qty": 1,
+      "cost": "{4}{B}",
+      "mv": 5,
+      "type": "Enchantment Creature — Giant",
+      "text": "Constellation — Whenever this creature or another enchantment you control enters, creatures your opponents control get -1/-1 until end of turn.",
+      "job": "payoff",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Each enchantment entering gives opposing creatures -1/-1 for the turn.",
+      "partners": [
+        "Replenish",
+        "Entomb",
+        "Starfield of Nyx"
+      ],
+      "bad": "One trigger alone kills only X/1s.",
+      "without": "Replenish no longer clears the attackers."
+    },
+    {
+      "name": "Dovin's Veto",
+      "qty": 1,
+      "cost": "{W}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "This spell can't be countered.\nCounter target noncreature spell.",
+      "job": "protect",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Counters a noncreature spell and cannot be countered.",
+      "partners": [
+        "Replenish",
+        "Test of Endurance"
+      ],
+      "bad": "It does nothing against creatures or abilities.",
+      "without": "You lose the counter that wins counter fights."
+    },
+    {
+      "name": "Elspeth Conquers Death",
+      "qty": 1,
+      "cost": "{3}{W}{W}",
+      "mv": 5,
+      "type": "Enchantment — Saga",
+      "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Exile target permanent an opponent controls with mana value 3 or greater.\nII — Noncreature spells your opponents cast cost {2} more to cast until your next turn.\nIII — Return target creature or planeswalker card from your graveyard to the battlefield. Put a +1/+1 counter or a loyalty counter on it.",
+      "job": "fill",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "A Saga: exile a permanent with mana value 3 or more, tax their spells, then reanimate.",
+      "partners": [
+        "Replenish",
+        "Entomb",
+        "Archangel of Thune"
+      ],
+      "bad": "It cannot exile anything with mana value 2 or less.",
+      "without": "One fewer answer that Replenish can repeat."
+    },
+    {
+      "name": "Elspeth Tirel",
+      "qty": 1,
+      "cost": "{3}{W}{W}",
+      "mv": 5,
+      "type": "Legendary Planeswalker — Elspeth",
+      "text": "+2: You gain 1 life for each creature you control.\n−2: Create three 1/1 white Soldier creature tokens.\n−5: Destroy all other permanents except for lands and tokens.",
+      "job": "board",
+      "also": [
+        "finish"
+      ],
+      "quiz": true,
+      "role": "Three Soldiers, then 1 life for each creature, to climb toward 50.",
+      "partners": [
+        "Test of Endurance",
+        "Archangel of Thune",
+        "Teferi's Protection"
+      ],
+      "bad": "A four-player table attacks her. Never use the -5: it destroys your own enchantments.",
+      "without": "One fewer way to gain a lot of life late."
+    },
+    {
+      "name": "Enduring Innocence",
+      "qty": 1,
+      "cost": "{1}{W}{W}",
+      "mv": 3,
+      "type": "Enchantment Creature — Sheep Glimmer",
+      "text": "Lifelink\nWhenever one or more other creatures you control with power 2 or less enter, draw a card. This ability triggers only once each turn.\nWhen Enduring Innocence dies, if it was a creature, return it to the battlefield under its owner's control. It's an enchantment. (It's not a creature.)",
+      "job": "draw",
+      "also": [
+        "board"
+      ],
+      "quiz": true,
+      "role": "Draws when your small creatures enter, and returns as an enchantment when it dies.",
+      "partners": [
+        "The Queen of Dale",
+        "Court of Grace",
+        "Archon of Sun's Grace"
+      ],
+      "bad": "It draws only once each turn.",
+      "without": "Your tokens stop drawing cards."
+    },
+    {
+      "name": "Enlightened Tutor",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for an artifact or enchantment card, reveal it, then shuffle and put that card on top.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "An artifact or enchantment to the top of your library for {W}: Test, Illusions, Starfield or a rock.",
+      "partners": [
+        "Test of Endurance",
+        "Illusions of Grandeur",
+        "Starfield of Nyx"
+      ],
+      "bad": "It cannot find Replenish, Donate or Teferi's Protection.",
+      "without": "The finish enchantments get much harder to find."
+    },
+    {
+      "name": "Entomb",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for a card, put that card into your graveyard, then shuffle.",
+      "job": "fill",
+      "also": [
+        "tutor"
+      ],
+      "quiz": true,
+      "role": "One instant black mana puts any card from your library in your graveyard.",
+      "partners": [
+        "Replenish",
+        "Dance of the Dead",
+        "Doomwake Giant"
+      ],
+      "bad": "Without a way to get the card back it does nothing.",
+      "without": "You lose the cheapest way to add the last piece before Replenish."
+    },
+    {
+      "name": "Ephemerate",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Exile target creature you control, then return it to the battlefield under its owner's control.\nRebound (If you cast this spell from your hand, exile it as it resolves. At the beginning of your next upkeep, you may cast this card from exile without paying its mana cost.)",
+      "job": "protect",
+      "also": [
+        "board"
+      ],
+      "quiz": true,
+      "role": "Saves a creature from removal or repeats an enters ability, twice with rebound.",
+      "partners": [
+        "Solitude",
+        "Spirited Companion",
+        "Skyclave Apparition"
+      ],
+      "bad": "It does nothing without your own creature, and cannot target an enchantment that is not a creature.",
+      "without": "Your creatures are easier to remove."
+    },
+    {
+      "name": "Esper Sentinel",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Artifact Creature — Human Soldier",
+      "text": "Whenever an opponent casts their first noncreature spell each turn, draw a card unless that player pays {X}, where X is this creature's power.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "A one-drop that taxes or draws on each opponent's first noncreature spell each turn.",
+      "partners": [
+        "Mystic Remora",
+        "Rhystic Study"
+      ],
+      "bad": "They can pay {1}, and it dies to anything.",
+      "without": "Fewer early cards."
+    },
+    {
+      "name": "Exotic Orchard",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Usually any of your colours, painlessly.",
+      "partners": [
+        "Replenish",
+        "Demonic Tutor"
+      ],
+      "bad": "It only makes colours the opponents' lands could make.",
+      "without": "One fewer painless coloured source."
+    },
+    {
+      "name": "Fierce Guardianship",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "If you control a commander, you may cast this spell without paying its mana cost.\nCounter target noncreature spell.",
+      "job": "protect",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "A free counter for a noncreature spell while you control a commander.",
+      "partners": [
+        "Esior, Wardwing Familiar",
+        "Tymna the Weaver",
+        "Replenish"
+      ],
+      "bad": "With no commander out it costs three mana, and it cannot counter creature spells.",
+      "without": "You lose your cheapest protection on the Replenish turn."
+    },
+    {
+      "name": "Flooded Strand",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Plains or Island card, put it onto the battlefield, then shuffle.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Fetches Plains, Island or Raffine's Tower, so it reaches all three colours.",
+      "partners": [
+        "Raffine's Tower",
+        "Plains",
+        "Island"
+      ],
+      "bad": "It costs 1 life, and the Tower enters tapped.",
+      "without": "White and blue get less reliable."
+    },
+    {
+      "name": "Force of Will",
+      "qty": 1,
+      "cost": "{3}{U}{U}",
+      "mv": 5,
+      "type": "Instant",
+      "text": "You may pay 1 life and exile a blue card from your hand rather than pay this spell's mana cost.\nCounter target spell.",
+      "job": "protect",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Counters any spell with no mana, for 1 life and a blue card.",
+      "partners": [
+        "Test of Endurance",
+        "Illusions of Grandeur",
+        "Telepathy"
+      ],
+      "bad": "At exactly 50 the 1 life breaks the win condition.",
+      "without": "You lose a counter that works while tapped out."
+    },
+    {
+      "name": "Frantic Search",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Draw two cards, then discard two cards. Untap up to three lands.",
+      "job": "fill",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Discard two at instant speed and untap three lands, so it is nearly free.",
+      "partners": [
+        "Replenish",
+        "Test of Endurance",
+        "Illusions of Grandeur"
+      ],
+      "bad": "With nothing worth discarding it is only a filter. Painlands tapped again cost life again.",
+      "without": "You lose a cheap way to fill and cast Replenish in one turn."
+    },
+    {
+      "name": "Gifts Ungiven",
+      "qty": 1,
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "Search your library for up to four cards with different names and reveal them. Target opponent chooses two of those cards. Put the chosen cards into your graveyard and the rest into your hand. Then shuffle.",
+      "job": "tutor",
+      "also": [
+        "fill"
+      ],
+      "quiz": true,
+      "role": "At instant speed: search for exactly two enchantments and both go to your graveyard.",
+      "partners": [
+        "Replenish",
+        "Test of Endurance",
+        "Illusions of Grandeur"
+      ],
+      "bad": "With four cards the opponent picks which two go to the graveyard.",
+      "without": "You lose the one card that puts two chosen pieces in the graveyard."
+    },
+    {
+      "name": "Glacial Fortress",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Plains or an Island.\n{T}: Add {W} or {U}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped white or blue once you have a Plains or Island.",
+      "partners": [
+        "Plains",
+        "Island",
+        "Raffine's Tower"
+      ],
+      "bad": "As your first land it enters tapped.",
+      "without": "One fewer white and blue source."
+    },
+    {
+      "name": "Gleaming Splendor",
+      "qty": 1,
+      "cost": "{1}{W}",
+      "mv": 2,
+      "type": "Enchantment",
+      "text": "Whenever an opponent draws their second card each turn, you create a Treasure token.\n{2}{W}: Two target players each draw a card.",
+      "job": "draw",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Makes Treasures from opponents' extra draws, and can draw cards for {2}{W}.",
+      "partners": [
+        "Replenish",
+        "Starfield of Nyx"
+      ],
+      "bad": "If nobody draws a second card it is only a mana sink.",
+      "without": "One fewer cheap enchantment that gives mana and cards."
+    },
+    {
+      "name": "Grand Abolisher",
+      "qty": 1,
+      "cost": "{W}{W}",
+      "mv": 2,
+      "type": "Creature — Human Cleric",
+      "text": "During your turn, your opponents can't cast spells or activate abilities of artifacts, creatures, or enchantments.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "On your turn opponents cannot cast spells or use artifact, creature or enchantment abilities.",
+      "partners": [
+        "Replenish",
+        "Donate",
+        "Teferi's Protection"
+      ],
+      "bad": "It does nothing on their turns and dies to any removal.",
+      "without": "You lose the protection that stays on the table."
+    },
+    {
+      "name": "Grim Tutor",
+      "qty": 1,
+      "cost": "{1}{B}{B}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle. You lose 3 life.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card to hand, for three mana and 3 life.",
+      "partners": [
+        "Replenish",
+        "Test of Endurance",
+        "Donate"
+      ],
+      "bad": "{B}{B} and 3 life: it can drop you under the life you need.",
+      "without": "One fewer way to put a plan piece straight into hand."
+    },
+    {
+      "name": "Hall of Heliod's Generosity",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "{T}: Add {C}.\n{1}{W}, {T}: Put target enchantment card from your graveyard on top of your library.",
+      "job": "ret",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "Puts an enchantment card from your graveyard on top of your library, again and again.",
+      "partners": [
+        "Illusions of Grandeur",
+        "Test of Endurance",
+        "Starfield of Nyx"
+      ],
+      "bad": "It makes only {C}, and you still have to draw and cast the card.",
+      "without": "One fewer way to get back a single key enchantment."
+    },
+    {
+      "name": "Illusions of Grandeur",
+      "qty": 1,
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "Cumulative upkeep {2} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\nWhen this enchantment enters, you gain 20 life.\nWhen this enchantment leaves the battlefield, you lose 20 life.",
+      "job": "finish",
+      "also": [],
+      "quiz": true,
+      "role": "Gain 20 when it enters. Whoever controls it when it leaves loses 20.",
+      "partners": [
+        "Test of Endurance",
+        "Donate",
+        "Stiltzkin, Moogle Merchant"
+      ],
+      "bad": "Kept too long it costs more each upkeep, and you lose 20 if it leaves.",
+      "without": "You need to find the life some other way."
+    },
+    {
+      "name": "Imperial Seal",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Search your library for a card, then shuffle and put that card on top. You lose 2 life.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card to the top of your library for {B}, at sorcery speed.",
+      "partners": [
+        "Replenish",
+        "Starfield of Nyx",
+        "Test of Endurance"
+      ],
+      "bad": "It costs 2 life and you draw the card next turn.",
+      "without": "One fewer cheap route to Replenish or the finish."
+    },
+    {
+      "name": "Ishgard, the Holy See // Faith & Grief",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Town // Sorcery — Adventure",
+      "text": "This land enters tapped.\n{T}: Add {W}.\n//\nReturn up to two target artifact and/or enchantment cards from your graveyard to your hand. (Then exile this card. You may play the land later from exile.)",
+      "job": "land",
+      "also": [
+        "ret"
+      ],
+      "quiz": true,
+      "role": "A white land, or a late spell that returns two artifacts or enchantments to your hand.",
+      "partners": [
+        "Test of Endurance",
+        "Illusions of Grandeur",
+        "The Wind Crystal"
+      ],
+      "bad": "The land enters tapped. The spell costs five mana and you must recast what it returns.",
+      "without": "You lose a land that doubles as late recovery."
+    },
+    {
+      "name": "Karmic Justice",
+      "qty": 1,
+      "cost": "{2}{W}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "Whenever a spell or ability an opponent controls destroys a noncreature permanent you control, you may destroy target permanent that opponent controls.",
+      "job": "protect",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Makes opponents pay a permanent for each noncreature permanent of yours they destroy.",
+      "partners": [
+        "Test of Endurance",
+        "Starfield of Nyx",
+        "Enlightened Tutor"
+      ],
+      "bad": "It does nothing against exile, bounce or sacrifice, and it does not save what was destroyed.",
+      "without": "Removing your enchantments costs opponents nothing."
+    },
+    {
+      "name": "Leyline of Hope",
+      "qty": 1,
+      "cost": "{2}{W}{W}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "If this card is in your opening hand, you may begin the game with it on the battlefield.\nIf you would gain life, you gain that much life plus 1 instead.\nAs long as you have at least 7 life more than your starting life total, creatures you control get +2/+2.",
+      "job": "payoff",
+      "also": [
+        "finish"
+      ],
+      "quiz": true,
+      "role": "Adds 1 to every life gain and can start on the battlefield for free.",
+      "partners": [
+        "Underworld Coinsmith",
+        "Illusions of Grandeur",
+        "Archangel of Thune"
+      ],
+      "bad": "Drawn late it costs four for a small bonus.",
+      "without": "Life gain toward 50 is slower."
+    },
+    {
+      "name": "Mana Confluence",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}, Pay 1 life: Add one mana of any color.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Any colour, for 1 life.",
+      "partners": [
+        "Dovin's Veto",
+        "Underworld Coinsmith"
+      ],
+      "bad": "It costs life every time it is tapped for mana.",
+      "without": "One fewer source of every colour."
+    },
+    {
+      "name": "Marsh Flats",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Plains or Swamp card, put it onto the battlefield, then shuffle.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Fetches Plains, Swamp or Raffine's Tower.",
+      "partners": [
+        "Raffine's Tower",
+        "Plains",
+        "Swamp"
+      ],
+      "bad": "It costs 1 life.",
+      "without": "White and black get less reliable."
+    },
+    {
+      "name": "Morphic Pool",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {U} or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped blue or black while two or more opponents remain.",
+      "partners": [
+        "Entomb",
+        "Frantic Search"
+      ],
+      "bad": "It makes no white, and enters tapped against a single opponent.",
+      "without": "One fewer blue and black source."
+    },
+    {
+      "name": "Mystic Remora",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Enchantment",
+      "text": "Cumulative upkeep {1} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\nWhenever an opponent casts a noncreature spell, you may draw a card unless that player pays {4}.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "One mana for many early cards from noncreature spells.",
+      "partners": [
+        "Esper Sentinel",
+        "Starfield of Nyx",
+        "Replenish"
+      ],
+      "bad": "The upkeep grows each turn: stop paying when it gets expensive.",
+      "without": "You lose your cheapest card engine."
+    },
+    {
+      "name": "Mystical Tutor",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for an instant or sorcery card, reveal it, then shuffle and put that card on top.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "An instant or sorcery to the top of your library for {U}: Replenish, Donate or Teferi's Protection.",
+      "partners": [
+        "Replenish",
+        "Teferi's Protection",
+        "Donate"
+      ],
+      "bad": "It cannot find Test of Endurance or Illusions of Grandeur.",
+      "without": "Replenish gets harder to find."
+    },
+    {
+      "name": "Opalescence",
+      "qty": 1,
+      "cost": "{2}{W}{W}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "Each other non-Aura enchantment is a creature in addition to its other types and has base power and base toughness each equal to its mana value.",
+      "job": "payoff",
+      "also": [
+        "board"
+      ],
+      "quiz": true,
+      "role": "Makes every other non-Aura enchantment a creature, and lets Parallax Wave loop.",
+      "partners": [
+        "Parallax Wave",
+        "Underworld Coinsmith",
+        "Replenish"
+      ],
+      "bad": "It animates the table's enchantments too, and yours then die to sweepers and creature removal.",
+      "without": "The Wave loop needs Starfield of Nyx and five enchantments."
+    },
+    {
+      "name": "Otawara, Soaring City",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "{T}: Add {U}.\nChannel — {3}{U}, Discard this card: Return target artifact, creature, enchantment, or planeswalker to its owner's hand. This ability costs {1} less to activate for each legendary creature you control.",
+      "job": "land",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "A blue land that can be discarded to bounce a problem permanent.",
+      "partners": [
+        "Esior, Wardwing Familiar",
+        "Tymna the Weaver",
+        "Illusions of Grandeur"
+      ],
+      "bad": "The bounce costs {3}{U}, less {1} for each legendary creature you control.",
+      "without": "You lose an answer that sits in a land slot."
+    },
+    {
+      "name": "Parallax Wave",
+      "qty": 1,
+      "cost": "{2}{W}{W}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "Fading 5 (This enchantment enters with five fade counters on it. At the beginning of your upkeep, remove a fade counter from it. If you can't, sacrifice it.)\nRemove a fade counter from this enchantment: Exile target creature.\nWhen this enchantment leaves the battlefield, each player returns to the battlefield all cards they own exiled with it.",
+      "job": "answer",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Exiles a creature at instant speed for each fade counter, and loops under Opalescence.",
+      "partners": [
+        "Opalescence",
+        "Starfield of Nyx",
+        "Underworld Coinsmith"
+      ],
+      "bad": "The creatures return when it leaves, outside the loop.",
+      "without": "You lose instant answers to attackers and the loop."
+    },
+    {
+      "name": "Pearl Medallion",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "White spells you cast cost {1} less to cast.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "White spells cost {1} less: Replenish, Test of Endurance and Teferi's Protection among them.",
+      "partners": [
+        "Replenish",
+        "Test of Endurance",
+        "Teferi's Protection"
+      ],
+      "bad": "It makes no mana and does nothing for blue spells such as Illusions of Grandeur and Donate.",
+      "without": "The finish turn costs one more for each white spell in it."
+    },
+    {
+      "name": "Polluted Delta",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}, Pay 1 life, Sacrifice this land: Search your library for an Island or Swamp card, put it onto the battlefield, then shuffle.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Fetches Island, Swamp or Raffine's Tower, so it still reaches white.",
+      "partners": [
+        "Raffine's Tower",
+        "Island",
+        "Swamp"
+      ],
+      "bad": "It costs 1 life, and finding white means a tapped Tower.",
+      "without": "Blue and black get less reliable."
+    },
+    {
+      "name": "Raffine's Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Plains Island Swamp",
+      "text": "({T}: Add {W}, {U}, or {B}.)\nThis land enters tapped.\nCycling {3} ({3}, Discard this card: Draw a card.)",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "All three colours in one land that every fetchland can find. It also cycles.",
+      "partners": [
+        "Flooded Strand",
+        "Marsh Flats",
+        "Polluted Delta"
+      ],
+      "bad": "It always enters tapped.",
+      "without": "Your fetchlands lose their three-colour target."
+    },
+    {
+      "name": "Replenish",
+      "qty": 1,
+      "cost": "{3}{W}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Return all enchantment cards from your graveyard to the battlefield. (Auras with nothing to enchant remain in your graveyard.)",
+      "job": "ret",
+      "also": [],
+      "quiz": true,
+      "role": "Returns every enchantment card from your graveyard at once.",
+      "partners": [
+        "Test of Endurance",
+        "Illusions of Grandeur",
+        "Underworld Coinsmith"
+      ],
+      "bad": "With one or two small enchantments it is a waste of your best card.",
+      "without": "The main plan is gone: only Resurgent Belief returns everything."
+    },
+    {
+      "name": "Restoration Angel",
+      "qty": 1,
+      "cost": "{3}{W}",
+      "mv": 4,
+      "type": "Creature — Angel",
+      "text": "Flash\nFlying\nWhen this creature enters, you may exile target non-Angel creature you control, then return that card to the battlefield under your control.",
+      "job": "board",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "A flash flier that blinks your creature to save it or repeat its enters ability.",
+      "partners": [
+        "Skyclave Apparition",
+        "Solitude",
+        "Spirited Companion"
+      ],
+      "bad": "It cannot blink another Angel.",
+      "without": "You lose an instant-speed save and flyer."
+    },
+    {
+      "name": "Resurgent Belief",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Sorcery",
+      "text": "Suspend 2—{1}{W} (Rather than cast this card from your hand, pay {1}{W} and exile it with two time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost.)\nReturn all enchantment cards from your graveyard to the battlefield. (Auras with nothing to enchant remain in your graveyard.)",
+      "job": "ret",
+      "also": [],
+      "quiz": true,
+      "role": "Suspend it early: two upkeeps later it returns every enchantment card.",
+      "partners": [
+        "Attunement",
+        "Test of Endurance",
+        "Silence"
+      ],
+      "bad": "It is slow, and everyone can see it coming.",
+      "without": "You lose the second mass return."
+    },
+    {
+      "name": "Return to Dust",
+      "qty": 1,
+      "cost": "{2}{W}{W}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "Exile target artifact or enchantment. If you cast this spell during your main phase, you may exile up to one other target artifact or enchantment.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Exiles an artifact or enchantment, two if cast in your main phase.",
+      "partners": [
+        "Replenish",
+        "Illusions of Grandeur",
+        "Donate"
+      ],
+      "bad": "It does nothing against creatures.",
+      "without": "Graveyard hate gets much harder to remove."
+    },
+    {
+      "name": "Rhystic Study",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Draws when an opponent casts a spell and does not pay {1}.",
+      "partners": [
+        "Replenish",
+        "Starfield of Nyx",
+        "Opalescence"
+      ],
+      "bad": "Late, the table has spare mana to pay.",
+      "without": "You lose a steady draw engine."
+    },
+    {
+      "name": "Sakashima the Impostor",
+      "qty": 1,
+      "cost": "{2}{U}{U}",
+      "mv": 4,
+      "type": "Legendary Creature — Human Rogue",
+      "text": "You may have Sakashima the Impostor enter as a copy of any creature on the battlefield, except its name is Sakashima the Impostor, it's legendary in addition to its other types, and it has \"{2}{U}{U}: Return Sakashima the Impostor to its owner's hand at the beginning of the next end step.\"",
+      "job": "board",
+      "also": [],
+      "quiz": true,
+      "role": "A copy of the best creature on any side, without the legend rule getting in the way.",
+      "partners": [
+        "Archon of Sun's Grace",
+        "Skyclave Apparition",
+        "Restoration Angel"
+      ],
+      "bad": "With nothing worth copying, hold it.",
+      "without": "One fewer flexible threat."
+    },
+    {
+      "name": "Samut, Tyrant of Naktamun",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Legendary Creature — Human Wizard",
+      "text": "Instant and sorcery spells you control have split second. (As long as a spell with split second is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Your instants and sorceries have split second, so nobody can respond to them.",
+      "partners": [
+        "Replenish",
+        "Silence",
+        "Teferi's Protection"
+      ],
+      "bad": "It does not cover Test of Endurance or Illusions, and it must survive.",
+      "without": "Replenish can be countered again unless you hold other protection."
+    },
+    {
+      "name": "Sea of Clouds",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {W} or {U}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped white or blue while two or more opponents remain.",
+      "partners": [
+        "Replenish",
+        "Counterspell"
+      ],
+      "bad": "Against one opponent it enters tapped.",
+      "without": "One fewer white and blue source."
+    },
+    {
+      "name": "Seachrome Coast",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {W} or {U}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "An untapped white or blue source early.",
+      "partners": [
+        "Replenish",
+        "Esior, Wardwing Familiar"
+      ],
+      "bad": "With three or more other lands it enters tapped.",
+      "without": "One fewer early white source."
+    },
+    {
+      "name": "Silence",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Your opponents can't cast spells this turn.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Opponents cannot cast spells for the rest of the turn.",
+      "partners": [
+        "Replenish",
+        "Donate",
+        "Samut, Tyrant of Naktamun"
+      ],
+      "bad": "It does not stop abilities or what was already cast.",
+      "without": "One fewer cheap way to force Replenish through."
+    },
+    {
+      "name": "Skyclave Apparition",
+      "qty": 1,
+      "cost": "{1}{W}{W}",
+      "mv": 3,
+      "type": "Creature — Kor Spirit",
+      "text": "When this creature enters, exile up to one target nonland, nontoken permanent you don't control with mana value 4 or less.\nWhen this creature leaves the battlefield, the exiled card's owner creates an X/X blue Illusion creature token, where X is the mana value of the exiled card.",
+      "job": "answer",
+      "also": [
+        "board"
+      ],
+      "quiz": true,
+      "role": "A body that exiles a nonland, nontoken permanent with mana value 4 or less.",
+      "partners": [
+        "Ephemerate",
+        "Restoration Angel",
+        "Sakashima the Impostor"
+      ],
+      "bad": "It misses tokens and expensive permanents.",
+      "without": "One fewer answer to graveyard hate."
+    },
+    {
+      "name": "Sol Ring",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Two extra colourless mana every turn, for one.",
+      "partners": [
+        "Replenish",
+        "Starfield of Nyx",
+        "Tymna the Weaver"
+      ],
+      "bad": "It makes no colour.",
+      "without": "Your fastest starts are a turn or more slower."
+    },
+    {
+      "name": "Solitude",
+      "qty": 1,
+      "cost": "{3}{W}{W}",
+      "mv": 5,
+      "type": "Creature — Elemental Incarnation",
+      "text": "Flash\nLifelink\nWhen this creature enters, exile up to one other target creature. That creature's controller gains life equal to its power.\nEvoke—Exile a white card from your hand.",
+      "job": "answer",
+      "also": [
+        "board"
+      ],
+      "quiz": true,
+      "role": "Exiles a creature at instant speed, free if you exile a white card.",
+      "partners": [
+        "Ephemerate",
+        "Dance of the Dead",
+        "Archangel of Thune"
+      ],
+      "bad": "Evoke costs you a card and keeps no body.",
+      "without": "You lose an answer you can use while tapped out."
+    },
+    {
+      "name": "Spire of Industry",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}, Pay 1 life: Add one mana of any color. Activate only if you control an artifact.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Any colour for 1 life once you control an artifact.",
+      "partners": [
+        "Sol Ring",
+        "Arcane Signet"
+      ],
+      "bad": "With no artifact it makes only {C}.",
+      "without": "One fewer source of every colour."
+    },
+    {
+      "name": "Spirited Companion",
+      "qty": 1,
+      "cost": "{1}{W}",
+      "mv": 2,
+      "type": "Enchantment Creature — Dog",
+      "text": "When this creature enters, draw a card.",
+      "job": "draw",
+      "also": [
+        "payoff"
+      ],
+      "quiz": true,
+      "role": "A two-drop that draws a card and is an enchantment Replenish can return.",
+      "partners": [
+        "Replenish",
+        "Ephemerate",
+        "Archon of Sun's Grace"
+      ],
+      "bad": "A 1/1 body does little in combat.",
+      "without": "One fewer cheap early play that feeds Replenish."
+    },
+    {
+      "name": "Starfield of Nyx",
+      "qty": 1,
+      "cost": "{4}{W}",
+      "mv": 5,
+      "type": "Enchantment",
+      "text": "At the beginning of your upkeep, you may return target enchantment card from your graveyard to the battlefield.\nAs long as you control five or more enchantments, each other non-Aura enchantment you control is a creature in addition to its other types and has base power and base toughness each equal to its mana value.",
+      "job": "ret",
+      "also": [
+        "payoff"
+      ],
+      "quiz": true,
+      "role": "Returns one enchantment each upkeep, and makes your enchantments creatures at five or more.",
+      "partners": [
+        "Parallax Wave",
+        "Test of Endurance",
+        "Illusions of Grandeur"
+      ],
+      "bad": "With five enchantments a sweeper kills your engines.",
+      "without": "You lose the repeatable return."
+    },
+    {
+      "name": "Stiltzkin, Moogle Merchant",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Legendary Creature — Moogle",
+      "text": "Lifelink\n{2}, {T}: Target opponent gains control of another target permanent you control. If they do, you draw a card.",
+      "job": "finish",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "A repeatable give-away at instant speed: an opponent gets your permanent and you draw.",
+      "partners": [
+        "Illusions of Grandeur",
+        "Donate",
+        "Test of Endurance"
+      ],
+      "bad": "Its ability needs a turn on the battlefield first.",
+      "without": "You lose the give-away that works in response to removal."
+    },
+    {
+      "name": "Swords to Plowshares",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Exile target creature. Its controller gains life equal to its power.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Exiles any creature for {W}.",
+      "partners": [
+        "Test of Endurance",
+        "Tymna the Weaver"
+      ],
+      "bad": "The creature's controller gains life.",
+      "without": "You lose your cheapest answer."
+    },
+    {
+      "name": "Talisman of Hierarchy",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add {C}.\n{T}: Add {W} or {B}. This artifact deals 1 damage to you.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock for white or black, or painless colourless.",
+      "partners": [
+        "Replenish",
+        "Underworld Coinsmith"
+      ],
+      "bad": "A coloured tap costs 1 damage, and it makes no blue.",
+      "without": "One fewer cheap rock."
+    },
+    {
+      "name": "Teferi's Protection",
+      "qty": 1,
+      "cost": "{2}{W}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out. (While they're phased out, they're treated as though they don't exist. They phase in before you untap during your untap step.)\nExile Teferi's Protection.",
+      "job": "finish",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Until your next turn your life cannot change and your permanents are phased out.",
+      "partners": [
+        "Test of Endurance",
+        "Illusions of Grandeur",
+        "Grand Abolisher"
+      ],
+      "bad": "Cast before a life gain resolves, it stops the gain.",
+      "without": "The finish has no cover for the round before your upkeep."
+    },
+    {
+      "name": "Telepathy",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Enchantment",
+      "text": "Your opponents play with their hands revealed.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Opponents play with hands revealed, so you know when it is safe to go.",
+      "partners": [
+        "Replenish",
+        "Abeyance",
+        "Test of Endurance"
+      ],
+      "bad": "It shows hands only, and stops nothing by itself.",
+      "without": "You have to guess about counters and sweepers."
+    },
+    {
+      "name": "Test of Endurance",
+      "qty": 1,
+      "cost": "{2}{W}{W}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "At the beginning of your upkeep, if you have 50 or more life, you win the game.",
+      "job": "finish",
+      "also": [],
+      "quiz": true,
+      "role": "Wins at your upkeep if you have 50 or more life.",
+      "partners": [
+        "Illusions of Grandeur",
+        "Teferi's Protection",
+        "Replenish"
+      ],
+      "bad": "Cast early it is a target for a whole round.",
+      "without": "The main win is gone."
+    },
+    {
+      "name": "The Cruelty of Gix",
+      "qty": 1,
+      "cost": "{3}{B}{B}",
+      "mv": 5,
+      "type": "Enchantment — Saga",
+      "text": "Read ahead (Choose a chapter and start with that many lore counters. Add one after your draw step. Skipped chapters don't trigger. Sacrifice after III.)\nI — Target opponent reveals their hand. You choose a creature or planeswalker card from it. That player discards that card.\nII — Search your library for a card, put that card into your hand, then shuffle. You lose 3 life.\nIII — Put target creature card from a graveyard onto the battlefield under your control.",
+      "job": "fill",
+      "also": [
+        "tutor"
+      ],
+      "quiz": true,
+      "role": "A Saga you can start at any chapter: hand attack, a tutor for any card, or a reanimation.",
+      "partners": [
+        "Replenish",
+        "Test of Endurance",
+        "Teferi's Protection"
+      ],
+      "bad": "Chapter II costs 3 life.",
+      "without": "You lose a returnable tutor."
+    },
+    {
+      "name": "The Eldest Reborn",
+      "qty": 1,
+      "cost": "{4}{B}",
+      "mv": 5,
+      "type": "Enchantment — Saga",
+      "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Each opponent sacrifices a creature or planeswalker of their choice.\nII — Each opponent discards a card.\nIII — Put target creature or planeswalker card from a graveyard onto the battlefield under your control.",
+      "job": "fill",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "A Saga: each opponent sacrifices, then discards, then you reanimate.",
+      "partners": [
+        "Replenish",
+        "Starfield of Nyx",
+        "Entomb"
+      ],
+      "bad": "Five mana, and each opponent chooses what to sacrifice.",
+      "without": "You lose a returnable effect that hits all three opponents."
+    },
+    {
+      "name": "The Queen of Dale",
+      "qty": 1,
+      "cost": "{1}{W}",
+      "mv": 2,
+      "type": "Legendary Creature — Human Noble",
+      "text": "Whenever an opponent casts their first noncreature spell each turn, you recruit. (Draw a card, then discard a card. If you discarded a nonland card, create a 1/1 white Human Soldier creature token.)",
+      "job": "draw",
+      "also": [
+        "board",
+        "fill"
+      ],
+      "quiz": true,
+      "role": "Loots on opponents' noncreature spells and makes a Soldier when you discard a nonland.",
+      "partners": [
+        "Replenish",
+        "Enduring Innocence",
+        "Elspeth Tirel"
+      ],
+      "bad": "The loot is mandatory: never discard Replenish, Donate or Teferi's Protection to it.",
+      "without": "One fewer source of cards, discards and blockers."
+    },
+    {
+      "name": "The Restoration of Eiganjo // Architect of Restoration",
+      "qty": 1,
+      "cost": "{2}{W}",
+      "mv": 3,
+      "type": "Enchantment — Saga // Enchantment Creature — Fox Monk",
+      "text": "(As this Saga enters and after your draw step, add a lore counter.)\nI — Search your library for a basic Plains card, reveal it, put it into your hand, then shuffle.\nII — You may discard a card. When you do, return target permanent card with mana value 2 or less from your graveyard to the battlefield tapped.\nIII — Exile this Saga, then return it to the battlefield transformed under your control.\n//\nVigilance\nWhenever this creature attacks or blocks, create a 1/1 colorless Spirit creature token.",
+      "job": "fill",
+      "also": [
+        "board",
+        "land"
+      ],
+      "quiz": true,
+      "role": "Fetches a Plains, trades a discard for a cheap permanent card, then becomes a 3/4 creature.",
+      "partners": [
+        "Plains",
+        "Replenish",
+        "Mystic Remora"
+      ],
+      "bad": "The Saga stays on the battlefield as a creature, so it is not fuel until it dies.",
+      "without": "You lose a cheap card that fixes white and discards."
+    },
+    {
+      "name": "The Wind Crystal",
+      "qty": 1,
+      "cost": "{2}{W}{W}",
+      "mv": 4,
+      "type": "Legendary Artifact",
+      "text": "White spells you cast cost {1} less to cast.\nIf you would gain life, you gain twice that much life instead.\n{4}{W}{W}, {T}: Creatures you control gain flying and lifelink until end of turn.",
+      "job": "finish",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Doubles your life gain, so Illusions of Grandeur gives 40, and makes white spells cheaper.",
+      "partners": [
+        "Illusions of Grandeur",
+        "Leyline of Hope",
+        "Test of Endurance"
+      ],
+      "bad": "Four mana for an artifact that Replenish cannot return.",
+      "without": "You need to be at 30 or more, not 10, when Illusions enters."
+    },
+    {
+      "name": "Three Blind Mice",
+      "qty": 1,
+      "cost": "{2}{W}",
+      "mv": 3,
+      "type": "Enchantment — Saga",
+      "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after IV.)\nI — Create a 1/1 white Mouse creature token.\nII, III — Create a token that's a copy of target token you control.\nIV — Creatures you control get +1/+1 and gain vigilance until end of turn.",
+      "job": "fill",
+      "also": [
+        "board"
+      ],
+      "quiz": true,
+      "role": "A cheap Saga that makes a few tokens, then pumps your team, then goes to the graveyard.",
+      "partners": [
+        "City of Shadows",
+        "Archangel of Thune",
+        "Replenish"
+      ],
+      "bad": "The tokens are small and need one to survive to be copied.",
+      "without": "One fewer cheap Saga to return."
+    },
+    {
+      "name": "Treachery",
+      "qty": 1,
+      "cost": "{3}{U}{U}",
+      "mv": 5,
+      "type": "Enchantment — Aura",
+      "text": "Enchant creature\nWhen this Aura enters, untap up to five lands.\nYou control enchanted creature.",
+      "job": "answer",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Takes a creature and untaps five lands as it enters, even from Replenish.",
+      "partners": [
+        "Replenish",
+        "Donate",
+        "Teferi's Protection"
+      ],
+      "bad": "Enchantment removal gives the creature back.",
+      "without": "You lose the mana burst on the Replenish turn."
+    },
+    {
+      "name": "Trouble in Pairs",
+      "qty": 1,
+      "cost": "{2}{W}{W}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "If an opponent would begin an extra turn, that player skips that turn instead.\nWhenever an opponent attacks you with two or more creatures, draws their second card each turn, or casts their second spell each turn, you draw a card.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Draws on big attacks, second draws and second spells, with no life cost.",
+      "partners": [
+        "Replenish",
+        "Test of Endurance"
+      ],
+      "bad": "Four mana for a quiet table.",
+      "without": "One fewer draw engine that keeps your life total."
+    },
+    {
+      "name": "Tymaret Calls the Dead",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Enchantment — Saga",
+      "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Mill three cards. Then you may exile a creature or enchantment card from your graveyard. If you do, create a 2/2 black Zombie creature token.\nIII — You gain X life and scry X, where X is the number of Zombies you control.",
+      "job": "fill",
+      "also": [
+        "board"
+      ],
+      "quiz": true,
+      "role": "Mills three twice, with optional Zombies, so it feeds Replenish while blocking.",
+      "partners": [
+        "Replenish",
+        "Starfield of Nyx",
+        "Dance of the Dead"
+      ],
+      "bad": "Its exile is optional. Exiling an enchantment to get a Zombie throws away Replenish value.",
+      "without": "One fewer cheap self-mill enchantment."
+    },
+    {
+      "name": "Underground River",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {U} or {B}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or black, or painless colourless.",
+      "partners": [
+        "Entomb",
+        "The Cruelty of Gix"
+      ],
+      "bad": "It makes no white, and a coloured tap costs 1 life.",
+      "without": "One fewer blue and black source."
+    },
+    {
+      "name": "Underworld Coinsmith",
+      "qty": 1,
+      "cost": "{W}{B}",
+      "mv": 2,
+      "type": "Enchantment Creature — Human Cleric",
+      "text": "Constellation — Whenever this creature or another enchantment you control enters, you gain 1 life.\n{W}{B}, Pay 1 life: Each opponent loses 1 life.",
+      "job": "payoff",
+      "also": [
+        "finish"
+      ],
+      "quiz": true,
+      "role": "Each enchantment entering gains 1 life, and spare mana drains the table.",
+      "partners": [
+        "Replenish",
+        "Leyline of Hope",
+        "Parallax Wave"
+      ],
+      "bad": "The drain costs you 1 life, so hold it near 50.",
+      "without": "Replenish gains no life by itself."
+    },
+    {
+      "name": "Urborg, Tomb of Yawgmoth",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "Each land is a Swamp in addition to its other land types.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Makes every land a Swamp, so all your lands tap for black.",
+      "partners": [
+        "Hall of Heliod's Generosity",
+        "City of Shadows",
+        "Grim Tutor"
+      ],
+      "bad": "It adds no white, and it turns opposing lands into Swamps too.",
+      "without": "Black gets much harder, especially {B}{B}."
+    },
+    {
+      "name": "Vampiric Tutor",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for a card, then shuffle and put that card on top. You lose 2 life.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card to the top of your library at instant speed, for 2 life.",
+      "partners": [
+        "Replenish",
+        "Test of Endurance",
+        "Grand Abolisher"
+      ],
+      "bad": "You draw the card later, and 2 life matters near 50.",
+      "without": "One fewer cheap route to Replenish or the finish."
+    },
+    {
+      "name": "Island",
+      "qty": 2,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Island",
+      "text": "({T}: Add {U}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "A basic blue source that enters untapped.",
+      "partners": [
+        "Glacial Fortress",
+        "Flooded Strand"
+      ],
+      "bad": "It makes no white, and white is what this deck needs most.",
+      "without": "Blue gets harder for Counterspell, Treachery and Control Magic."
+    },
+    {
+      "name": "Plains",
+      "qty": 3,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Plains",
+      "text": "({T}: Add {W}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "A basic white source that The Restoration of Eiganjo can fetch.",
+      "partners": [
+        "The Restoration of Eiganjo // Architect of Restoration",
+        "Marsh Flats"
+      ],
+      "bad": "It makes only white.",
+      "without": "Fewer painless white sources near 50 life."
+    },
+    {
+      "name": "Swamp",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Swamp",
+      "text": "({T}: Add {B}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "A basic black source that the fetches can find.",
+      "partners": [
+        "Polluted Delta",
+        "Marsh Flats"
+      ],
+      "bad": "It makes only black.",
+      "without": "One fewer painless black source."
+    }
+  ],
+  "checklist": {
+    "blue": [
+      "Plains",
+      "Caves of Koilos",
+      "City of Brass",
+      "Command Tower",
+      "Concealed Courtyard",
+      "Exotic Orchard",
+      "Glacial Fortress",
+      "Ishgard, the Holy See // Faith & Grief",
+      "Mana Confluence",
+      "Raffine's Tower",
+      "Sea of Clouds",
+      "Seachrome Coast",
+      "Spire of Industry",
+      "Flooded Strand",
+      "Marsh Flats",
+      "Polluted Delta",
+      "Arcane Signet",
+      "Chromatic Lantern",
+      "Talisman of Hierarchy"
+    ],
+    "blue_label": "White source",
+    "rock": [
+      "Sol Ring",
+      "Chrome Mox",
+      "Arcane Signet",
+      "Talisman of Hierarchy"
+    ],
+    "tutor": [
+      "Demonic Tutor",
+      "Vampiric Tutor",
+      "Enlightened Tutor",
+      "Mystical Tutor",
+      "Grim Tutor",
+      "Imperial Seal",
+      "Gifts Ungiven",
+      "Entomb"
+    ],
+    "engine": [
+      "Esper Sentinel",
+      "Mystic Remora",
+      "Rhystic Study",
+      "Gleaming Splendor",
+      "Cemetery Tampering",
+      "Trouble in Pairs",
+      "Underworld Coinsmith",
+      "Archon of Sun's Grace",
+      "Tymaret Calls the Dead",
+      "Court of Grace",
+      "Attunement",
+      "The Queen of Dale",
+      "Enduring Innocence"
+    ],
+    "combo": [
+      "Test of Endurance",
+      "Illusions of Grandeur",
+      "Replenish",
+      "Resurgent Belief",
+      "Starfield of Nyx",
+      "Dance of the Dead"
+    ],
+    "pairs": [
+      {
+        "piece": "Dance of the Dead",
+        "tutor": "Entomb"
+      },
+      {
+        "piece": "Replenish",
+        "tutor": "Attunement"
+      },
+      {
+        "piece": "Replenish",
+        "tutor": "Gifts Ungiven"
+      }
+    ],
+    "lands": {
+      "min": 2,
+      "rocks_for_one": 3,
+      "max": 5
+    },
+    "note": "Keep three or four lands, or two with fast mana, with a white source and a tutor, engine or plan piece. Replenish, Test of Endurance or Illusions alone is not a plan."
+  },
+  "hands": [
+    {
+      "id": "h01",
+      "cards": [
+        "Command Tower",
+        "Flooded Strand",
+        "Swamp",
+        "Sol Ring",
+        "Entomb",
+        "Replenish",
+        "The Eldest Reborn"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Command Tower and Sol Ring. Turn 2: Swamp and Esior. Turn 3: Flooded Strand for a Plains, then The Eldest Reborn with five mana. Later Entomb a Saga or Court and Replenish.",
+      "why": "Sol Ring puts a five-mana Saga on turn 3. Replenish can bring it back after it is sacrificed.",
+      "open": false
+    },
+    {
+      "id": "h02",
+      "cards": [
+        "Underground River",
+        "Plains",
+        "Marsh Flats",
+        "Arcane Signet",
+        "Rhystic Study",
+        "Replenish",
+        "Teferi's Protection"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Underground River. Turn 2: Plains and Arcane Signet. Turn 3: Marsh Flats and Rhystic Study, with one mana spare.",
+      "why": "Three lands, all colours, a rock and a draw engine. Hold Replenish and Teferi's Protection until the graveyard is stocked.",
+      "open": false
+    },
+    {
+      "id": "h03",
+      "cards": [
+        "Command Tower",
+        "Plains",
+        "Island",
+        "Replenish",
+        "Test of Endurance",
+        "Illusions of Grandeur",
+        "Teferi's Protection"
+      ],
+      "call": "ship",
+      "plan": "Esior on turn 2 and Tymna on turn 3 from the command zone, then you wait to draw something that helps.",
+      "why": "Every spell here is a finish piece. They need a graveyard or a developed board, and this hand builds neither.",
+      "open": false
+    },
+    {
+      "id": "h04",
+      "cards": [
+        "Island",
+        "Swamp",
+        "Underground River",
+        "Sol Ring",
+        "Entomb",
+        "Frantic Search",
+        "Attunement"
+      ],
+      "call": "ship",
+      "plan": "Sol Ring and discard spells come out quickly, but no white spell can be cast.",
+      "why": "No white source. Replenish, Test of Endurance and Teferi's Protection are all white, so fast filling leads nowhere yet.",
+      "open": false
+    },
+    {
+      "id": "h05",
+      "cards": [
+        "Leyline of Hope",
+        "Command Tower",
+        "Plains",
+        "Caves of Koilos",
+        "Underworld Coinsmith",
+        "Court of Grace",
+        "Enlightened Tutor"
+      ],
+      "call": "keep",
+      "plan": "Start with Leyline of Hope on the battlefield. Turn 1: Plains. Turn 2: Command Tower and Underworld Coinsmith, gaining 2 life. Turn 3: Caves of Koilos, and Enlightened Tutor for Sol Ring. Turn 4: Sol Ring off Command Tower, then Court of Grace with Plains, Caves and Sol Ring.",
+      "why": "A free Leyline, an early payoff and a tutor. No fast mana yet, but the hand does something every turn.",
+      "open": false
+    },
+    {
+      "id": "h06",
+      "cards": [
+        "Island",
+        "Island",
+        "Morphic Pool",
+        "Counterspell",
+        "Force of Will",
+        "Control Magic",
+        "Treachery"
+      ],
+      "call": "ship",
+      "plan": "Esior on turn 2, then hold counters and wait for a white source.",
+      "why": "No white source and no plan piece. Counters with nothing to protect do not win a four-player game.",
+      "open": false
+    },
+    {
+      "id": "h07",
+      "cards": [
+        "Plains",
+        "Glacial Fortress",
+        "Swamp",
+        "Sol Ring",
+        "Esper Sentinel",
+        "Three Blind Mice",
+        "Cemetery Tampering"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Plains and Sol Ring. Turn 2: Swamp, Esper Sentinel off the Plains and Cemetery Tampering off the Swamp and Sol Ring. Turn 3: Glacial Fortress, then Three Blind Mice or Tymna.",
+      "why": "Fast mana, an early draw engine and self-mill that feeds Replenish later.",
+      "open": false
+    },
+    {
+      "id": "h08",
+      "cards": [
+        "Swamp",
+        "Chromatic Lantern",
+        "Demonic Tutor",
+        "Replenish",
+        "Archangel of Thune",
+        "Court of Grace",
+        "Skyclave Apparition"
+      ],
+      "call": "ship",
+      "plan": "You can do nothing until you draw a second and third land.",
+      "why": "One land and no cheap rock. Chromatic Lantern costs three, so it does not help.",
+      "open": false
+    },
+    {
+      "id": "h09",
+      "cards": [
+        "City of Brass",
+        "Darkslick Shores",
+        "Chrome Mox",
+        "Grand Abolisher",
+        "Gifts Ungiven",
+        "Replenish",
+        "Frantic Search"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: City of Brass and Chrome Mox, exiling Grand Abolisher for a white mana. Turn 2: Darkslick Shores and Esior. With a third land, Gifts for only Test of Endurance and Illusions of Grandeur at the end of a turn, then Replenish on yours.",
+      "why": "Two lands with Chrome Mox, a white source, and Gifts with Replenish. That is the shortest route to a big return.",
+      "open": false
+    },
+    {
+      "id": "h10",
+      "cards": [
+        "Plains",
+        "Plains",
+        "Island",
+        "Command Tower",
+        "Polluted Delta",
+        "Replenish",
+        "Illusions of Grandeur"
+      ],
+      "call": "ship",
+      "plan": "Esior and Tymna from the command zone, then Illusions of Grandeur on turn 4 with nothing to follow it.",
+      "why": "No tutor, no engine, no graveyard filler. Illusions alone gains 20 and later costs 20.",
+      "open": false
+    },
+    {
+      "id": "h11",
+      "cards": [
+        "Command Tower",
+        "Plains",
+        "Underground River",
+        "Dance of the Dead",
+        "Entomb",
+        "Swords to Plowshares",
+        "Silence"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Command Tower; on an opponent's turn, Entomb Archangel of Thune. Turn 2: Underground River and Dance of the Dead on the Angel. It enters tapped, so pay {1}{B} in your next upkeep to untap it.",
+      "why": "A five-mana flying lifelink Angel on turn 2, with removal and Silence behind it.",
+      "open": false
+    },
+    {
+      "id": "h12",
+      "cards": [
+        "Flooded Strand",
+        "Caves of Koilos",
+        "Archangel of Thune",
+        "Archon of Sun's Grace",
+        "Elspeth Tirel",
+        "Solitude",
+        "The Eldest Reborn"
+      ],
+      "call": "ship",
+      "plan": "Turn 2: Flooded Strand for an Island and Esior. The other five cards cost four or five, though Solitude can be evoked by exiling a white card.",
+      "why": "The spells are strong but stuck. With no rock and two lands you fall too far behind.",
+      "open": false
+    },
+    {
+      "id": "h13",
+      "cards": [
+        "Concealed Courtyard",
+        "Island",
+        "Seachrome Coast",
+        "Spirited Companion",
+        "Enduring Innocence",
+        "Counterspell",
+        "Court of Grace"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Concealed Courtyard. Turn 2: Island and Spirited Companion, drawing a card. Turn 3: Seachrome Coast and Enduring Innocence, or hold Counterspell. Court of Grace comes with a fourth land.",
+      "why": "Three lands with every colour, two card drawers, a counter and a Court. The midrange plan works while the graveyard fills.",
+      "open": false
+    },
+    {
+      "id": "h14",
+      "cards": [
+        "Plains",
+        "Sol Ring",
+        "Replenish",
+        "Elspeth Conquers Death",
+        "Starfield of Nyx",
+        "Archangel of Thune",
+        "Sakashima the Impostor"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: Plains and Sol Ring. Then nothing: every other spell costs four or five.",
+      "why": "One land. Sol Ring alone does not cast a four-drop, and it makes no colour.",
+      "open": false
+    },
+    {
+      "id": "h15",
+      "cards": [
+        "Marsh Flats",
+        "Command Tower",
+        "Trouble in Pairs",
+        "The Queen of Dale",
+        "Return to Dust",
+        "Replenish",
+        "Grand Abolisher"
+      ],
+      "call": "ship",
+      "plan": "Turn 2: The Queen of Dale or Grand Abolisher. Trouble in Pairs, Return to Dust and Replenish wait for lands that may not come.",
+      "why": "The two-drops are tempting, but the guide keeps two lands only with Sol Ring or Chrome Mox. Everything else costs four.",
+      "open": false
+    }
+  ],
+  "third": {
+    "title": "Set up the big turn",
+    "intro": "Decide whether it is time, what still has to reach the graveyard, the order, and how you live until your upkeep.",
+    "items": [
+      {
+        "id": "t01",
+        "board": [],
+        "hand": [
+          "Replenish",
+          "Tymaret Calls the Dead"
+        ],
+        "mana": "4 open, with white and black.",
+        "situation": "Your graveyard holds one enchantment card, Spirited Companion. You are at 38.",
+        "tutor": "",
+        "question": "What do you do this turn?",
+        "options": [
+          "Hold both and pass",
+          "Cast Replenish now",
+          "Cast Tymaret Calls the Dead and keep Replenish"
+        ],
+        "best": "Cast Tymaret Calls the Dead and keep Replenish",
+        "ok": [],
+        "why": "One small card is not worth Replenish. Tymaret mills three now and three more after your next draw.",
+        "wrong": {
+          "Cast Replenish now": "It returns one two-drop and spends your best card. Wait for three or four enchantments, or a return that nearly wins.",
+          "Hold both and pass": "You waste a turn of filling the graveyard."
+        },
+        "open": false
+      },
+      {
+        "id": "t02",
+        "board": [],
+        "hand": [
+          "Gifts Ungiven",
+          "Replenish",
+          "Teferi's Protection"
+        ],
+        "mana": "4 open now, with blue. On your turn: 7, with two white.",
+        "situation": "It is the end of the turn before yours. You are at 35 and your graveyard is empty.",
+        "tutor": "Gifts Ungiven",
+        "question": "What do you search for?",
+        "options": [
+          "Four cards: Test of Endurance, Illusions of Grandeur, Court of Grace and Three Blind Mice",
+          "Four cards: Test of Endurance, Illusions of Grandeur, Donate and Karmic Justice",
+          "Only two cards: Test of Endurance and Illusions of Grandeur",
+          "Only two cards: Resurgent Belief and Starfield of Nyx"
+        ],
+        "best": "Only two cards: Test of Endurance and Illusions of Grandeur",
+        "ok": [],
+        "why": "Find exactly two and both must go to your graveyard. Replenish returns both, you go to 55, Teferi's Protection holds it, and Test wins at your upkeep.",
+        "wrong": {
+          "Four cards: Test of Endurance, Illusions of Grandeur, Donate and Karmic Justice": "The opponent picks which two go to the graveyard. They can leave Test and Illusions in your hand and bin the others, so Replenish returns only Karmic Justice.",
+          "Four cards: Test of Endurance, Illusions of Grandeur, Court of Grace and Three Blind Mice": "With four cards the opponent can put the Court and the Mice in the graveyard and leave you to hard cast both win cards.",
+          "Only two cards: Resurgent Belief and Starfield of Nyx": "Neither win card is in the graveyard, and Replenish cannot return Resurgent Belief."
+        },
+        "open": false
+      },
+      {
+        "id": "t03",
+        "board": [],
+        "hand": [
+          "Gifts Ungiven"
+        ],
+        "mana": "4 open, with blue.",
+        "situation": "You hold no return spell and your graveyard is empty. You are at 40.",
+        "tutor": "Gifts Ungiven",
+        "question": "What do you search for?",
+        "options": [
+          "Replenish, Resurgent Belief, Test of Endurance and Illusions of Grandeur",
+          "Replenish, Resurgent Belief, Court of Grace and Three Blind Mice",
+          "Replenish, Test of Endurance, Donate and Teferi's Protection",
+          "Only Test of Endurance and Illusions of Grandeur"
+        ],
+        "best": "Replenish, Resurgent Belief, Test of Endurance and Illusions of Grandeur",
+        "ok": [],
+        "why": "Any two they put in the graveyard still leave a route: a return spell for a binned win card, or both win cards in your hand.",
+        "wrong": {
+          "Only Test of Endurance and Illusions of Grandeur": "Both go to the graveyard with nothing to bring them back, open to graveyard hate while you look for Replenish.",
+          "Replenish, Test of Endurance, Donate and Teferi's Protection": "If they bin Donate or Teferi's Protection it is gone: nothing returns an instant or sorcery.",
+          "Replenish, Resurgent Belief, Court of Grace and Three Blind Mice": "It fetches return spells with little to return, and no win card."
+        },
+        "open": false
+      },
+      {
+        "id": "t04",
+        "board": [],
+        "hand": [
+          "Frantic Search",
+          "Test of Endurance",
+          "Illusions of Grandeur",
+          "Replenish"
+        ],
+        "mana": "Four untapped lands: two white, one blue, one black.",
+        "situation": "You are at 46 and your graveyard is empty.",
+        "tutor": "",
+        "question": "What is the play?",
+        "options": [
+          "Frantic Search, discard Test of Endurance and Illusions of Grandeur, then Replenish",
+          "Replenish first, then Frantic Search",
+          "Cast Illusions of Grandeur now, Test of Endurance next turn",
+          "Cast Test of Endurance now, Illusions of Grandeur next turn"
+        ],
+        "best": "Frantic Search, discard Test of Endurance and Illusions of Grandeur, then Replenish",
+        "ok": [],
+        "why": "Frantic Search untaps three lands, so both spells fit in four lands. Both win cards return together and you are at 66.",
+        "wrong": {
+          "Cast Illusions of Grandeur now, Test of Endurance next turn": "It takes a turn longer, and then Test still sits for a round.",
+          "Cast Test of Endurance now, Illusions of Grandeur next turn": "Test sits alone at 46 for a whole round and does nothing yet.",
+          "Replenish first, then Frantic Search": "The graveyard is empty when Replenish resolves, so it returns nothing."
+        },
+        "open": false
+      },
+      {
+        "id": "t05",
+        "board": [
+          "Attunement"
+        ],
+        "hand": [
+          "Replenish",
+          "Teferi's Protection",
+          "Test of Endurance",
+          "Illusions of Grandeur",
+          "Court of Grace"
+        ],
+        "mana": "7 open, with two white.",
+        "situation": "You are at 34 with an empty graveyard. You return Attunement and draw three lands.",
+        "tutor": "",
+        "question": "Which four do you discard?",
+        "options": [
+          "Attunement and the three lands",
+          "Replenish, Test of Endurance, Illusions of Grandeur and Court of Grace",
+          "Teferi's Protection, Test of Endurance, Illusions of Grandeur and Attunement",
+          "Test of Endurance, Illusions of Grandeur, Court of Grace and Attunement"
+        ],
+        "best": "Test of Endurance, Illusions of Grandeur, Court of Grace and Attunement",
+        "ok": [],
+        "why": "All four enchantments go at once and Replenish returns them, Attunement included. Then Teferi's Protection in your end step holds you at 54.",
+        "wrong": {
+          "Attunement and the three lands": "Only one enchantment reaches the graveyard, so Replenish returns almost nothing.",
+          "Replenish, Test of Endurance, Illusions of Grandeur and Court of Grace": "Replenish is a sorcery. Nothing returns it from the graveyard.",
+          "Teferi's Protection, Test of Endurance, Illusions of Grandeur and Attunement": "Teferi's Protection is not an enchantment, so it is lost and the finish has no cover."
+        },
+        "open": false
+      },
+      {
+        "id": "t06",
+        "board": [
+          "Underworld Coinsmith"
+        ],
+        "hand": [
+          "Replenish",
+          "Test of Endurance"
+        ],
+        "mana": "6 open, with two white.",
+        "situation": "Graveyard: Illusions of Grandeur, Leyline of Hope, Court of Grace, Three Blind Mice. You are at 30 with no protection spell.",
+        "tutor": "",
+        "question": "Is it time for Replenish?",
+        "options": [
+          "No, cast Test of Endurance first and keep Replenish",
+          "No, wait for a counterspell or Silence",
+          "Yes, cast Replenish now",
+          "No, wait for more enchantments in the graveyard"
+        ],
+        "best": "Yes, cast Replenish now",
+        "ok": [],
+        "why": "Illusions gains 21 with Leyline, and Coinsmith gains 2 for each of the four cards: 59. Next turn pay {2} for Illusions, cast Test, and win the upkeep after. Your rule: go when the return puts you close.",
+        "wrong": {
+          "No, wait for a counterspell or Silence": "Protection is good when you have it. This return nearly wins, so waiting only gives the table time.",
+          "No, cast Test of Endurance first and keep Replenish": "You have too little mana for both, and Test at 30 does nothing but draw removal.",
+          "No, wait for more enchantments in the graveyard": "These four already take you past 50."
+        },
+        "open": false
+      },
+      {
+        "id": "t07",
+        "board": [
+          "Telepathy"
+        ],
+        "hand": [
+          "Replenish",
+          "Abeyance",
+          "Silence"
+        ],
+        "mana": "6 open, with three white.",
+        "situation": "Your graveyard has four enchantments, Illusions of Grandeur among them. Telepathy shows only one answer at the table: a counterspell in one opponent's hand.",
+        "tutor": "",
+        "question": "What is the best line?",
+        "options": [
+          "Abeyance on a different opponent, then Replenish",
+          "Silence, then Replenish",
+          "Abeyance on that opponent, then Replenish",
+          "Cast Replenish with neither"
+        ],
+        "best": "Abeyance on that opponent, then Replenish",
+        "ok": [
+          "Silence, then Replenish"
+        ],
+        "why": "Abeyance stops that opponent's instants and draws you a card. If they counter Abeyance instead, Replenish is safe. Silence stays for later.",
+        "wrong": {
+          "Cast Replenish with neither": "You know about the counterspell and have two ways to get past it.",
+          "Abeyance on a different opponent, then Replenish": "Abeyance stops only the opponent you name, so the counterspell still works."
+        },
+        "open": false
+      },
+      {
+        "id": "t08",
+        "board": [
+          "Samut, Tyrant of Naktamun"
+        ],
+        "hand": [
+          "Replenish",
+          "Silence"
+        ],
+        "mana": "5 open, with two white.",
+        "situation": "Your graveyard has six enchantments, Illusions of Grandeur and Leyline of Hope among them. Two blue opponents have untapped mana.",
+        "tutor": "",
+        "question": "What is the best line?",
+        "options": [
+          "Wait until both blue opponents are tapped out",
+          "Cast Silence now and Replenish next turn",
+          "Just cast Replenish and keep Silence",
+          "Silence first, then Replenish"
+        ],
+        "best": "Just cast Replenish and keep Silence",
+        "ok": [
+          "Silence first, then Replenish"
+        ],
+        "why": "Samut gives Replenish split second: no one can cast a spell or use a non-mana ability in response. Silence is worth more later, at your upkeep.",
+        "wrong": {
+          "Wait until both blue opponents are tapped out": "Split second already stops their counterspells.",
+          "Cast Silence now and Replenish next turn": "Silence lasts only this turn, so it does nothing for Replenish later."
+        },
+        "open": false
+      },
+      {
+        "id": "t09",
+        "board": [],
+        "hand": [
+          "Replenish",
+          "Grand Abolisher"
+        ],
+        "mana": "6 open, with three white.",
+        "situation": "An opponent has an artifact that can exile your graveyard by activating it at any time. Your graveyard holds five enchantments.",
+        "tutor": "",
+        "question": "How do you get them back?",
+        "options": [
+          "Hold both until the artifact is gone",
+          "Cast Grand Abolisher now and Replenish next turn",
+          "Grand Abolisher, then Replenish",
+          "Cast Replenish right away"
+        ],
+        "best": "Grand Abolisher, then Replenish",
+        "ok": [],
+        "why": "On your turn Abolisher stops opponents using artifact abilities. If they use it in answer to Abolisher itself, you still hold Replenish.",
+        "wrong": {
+          "Cast Replenish right away": "They activate the artifact in response, and Replenish returns nothing.",
+          "Cast Grand Abolisher now and Replenish next turn": "Abolisher only works on your turn. They can empty the graveyard on any turn in between.",
+          "Hold both until the artifact is gone": "It gives them all the time they want, and you already have the answer in hand."
+        },
+        "open": false
+      },
+      {
+        "id": "t10",
+        "board": [],
+        "hand": [
+          "Replenish",
+          "Donate",
+          "Teferi's Protection"
+        ],
+        "mana": "Six untapped lands and no rocks: at least two white and one blue.",
+        "situation": "Graveyard: Test of Endurance, Illusions of Grandeur, Treachery. An opponent has a creature, and you are at 31.",
+        "tutor": "",
+        "question": "How much of the finish fits this turn?",
+        "options": [
+          "Replenish, Donate, then Teferi's Protection in your end step",
+          "Wait until you have ten mana",
+          "Replenish now, Donate and Teferi's Protection next turn",
+          "Replenish, then only Teferi's Protection",
+          "Replenish, then only Donate"
+        ],
+        "best": "Replenish, Donate, then Teferi's Protection in your end step",
+        "ok": [
+          "Replenish, then only Teferi's Protection"
+        ],
+        "why": "Treachery comes back, takes the creature and untaps the four lands you used. That leaves six untapped: three for Donate, three for Teferi's Protection.",
+        "wrong": {
+          "Replenish, then only Donate": "Test sits for a whole round at 51, and a single hit or removal spell ruins it.",
+          "Replenish now, Donate and Teferi's Protection next turn": "Nothing covers the round in between, and you have the mana now.",
+          "Wait until you have ten mana": "Treachery already pays the difference."
+        },
+        "open": false
+      },
+      {
+        "id": "t11",
+        "board": [
+          "Grand Abolisher"
+        ],
+        "hand": [
+          "Replenish",
+          "Donate",
+          "Teferi's Protection"
+        ],
+        "mana": "10 open, with two white and one blue.",
+        "situation": "Graveyard: Test of Endurance and Illusions of Grandeur. You are at 35.",
+        "tutor": "",
+        "question": "In what order?",
+        "options": [
+          "Donate, then Replenish, then Teferi's Protection",
+          "Teferi's Protection, then Replenish, then Donate",
+          "Replenish, Donate, then Teferi's Protection in your end step",
+          "Replenish, Teferi's Protection at once, then Donate"
+        ],
+        "best": "Replenish, Donate, then Teferi's Protection in your end step",
+        "ok": [],
+        "why": "Let the 20 life arrive, give Illusions away, and protect last. Abolisher keeps opponents from casting spells all turn.",
+        "wrong": {
+          "Donate, then Replenish, then Teferi's Protection": "Illusions is still in the graveyard when Donate resolves, so there is nothing to give.",
+          "Teferi's Protection, then Replenish, then Donate": "Your life cannot change after Teferi's Protection, so the 20 life never arrives.",
+          "Replenish, Teferi's Protection at once, then Donate": "Illusions phases out before Donate can give it away."
+        },
+        "open": false
+      },
+      {
+        "id": "t12",
+        "board": [],
+        "hand": [
+          "Replenish",
+          "Donate",
+          "Teferi's Protection"
+        ],
+        "mana": "7 open, with two white and one blue.",
+        "situation": "Graveyard: Test of Endurance and Illusions of Grandeur. You are at 33.",
+        "tutor": "",
+        "question": "You cannot afford everything. What do you do?",
+        "options": [
+          "Replenish, then Donate, with no Protection",
+          "Replenish, then Teferi's Protection in your end step",
+          "Hold everything until you have ten mana",
+          "Replenish, Donate and Teferi's Protection"
+        ],
+        "best": "Replenish, then Teferi's Protection in your end step",
+        "ok": [],
+        "why": "Keeping Illusions is fine here. It phases out with the rest, and at your upkeep you put Test of Endurance on top so it wins before the upkeep cost matters.",
+        "wrong": {
+          "Replenish, then Donate, with no Protection": "Test sits open through three turns at 53.",
+          "Hold everything until you have ten mana": "It gives the table more turns and leaves the graveyard open to hate.",
+          "Replenish, Donate and Teferi's Protection": "All three cost ten mana. You have seven."
+        },
+        "open": false
+      },
+      {
+        "id": "t13",
+        "board": [
+          "Test of Endurance",
+          "Illusions of Grandeur"
+        ],
+        "hand": [],
+        "mana": "2 open.",
+        "situation": "Your upkeep, after Teferi's Protection, at 53. Test of Endurance and Illusions' cumulative upkeep both trigger.",
+        "tutor": "",
+        "question": "How do you stack the two triggers?",
+        "options": [
+          "Cumulative upkeep on top, and pay {2}",
+          "Test of Endurance on top, so it resolves first",
+          "Cumulative upkeep on top, and sacrifice Illusions"
+        ],
+        "best": "Test of Endurance on top, so it resolves first",
+        "ok": [
+          "Cumulative upkeep on top, and pay {2}"
+        ],
+        "why": "Test resolves and you win before Illusions asks for anything.",
+        "wrong": {
+          "Cumulative upkeep on top, and sacrifice Illusions": "You lose 20 and drop to 33 before Test checks your life again."
+        },
+        "open": false
+      },
+      {
+        "id": "t14",
+        "board": [
+          "Test of Endurance",
+          "Illusions of Grandeur",
+          "Stiltzkin, Moogle Merchant"
+        ],
+        "hand": [],
+        "mana": "2 open.",
+        "situation": "An opponent casts a spell on their turn to destroy your Illusions of Grandeur. You are at 52, and Stiltzkin was already out on your last turn.",
+        "tutor": "",
+        "question": "What do you do?",
+        "options": [
+          "Wait and use Stiltzkin on your next turn",
+          "Let Illusions of Grandeur be destroyed",
+          "Activate Stiltzkin and give that opponent Test of Endurance",
+          "Activate Stiltzkin and give Illusions of Grandeur to that opponent"
+        ],
+        "best": "Activate Stiltzkin and give Illusions of Grandeur to that opponent",
+        "ok": [],
+        "why": "Stiltzkin works at instant speed. Illusions is destroyed under their control, so they lose the 20, you stay at 52 and you draw a card.",
+        "wrong": {
+          "Let Illusions of Grandeur be destroyed": "You lose 20 and drop to 32, far below 50.",
+          "Activate Stiltzkin and give that opponent Test of Endurance": "You hand away your win, and Illusions is still destroyed on your side.",
+          "Wait and use Stiltzkin on your next turn": "The spell resolves now. Illusions is gone by then."
+        },
+        "open": false
+      },
+      {
+        "id": "t15",
+        "board": [
+          "Illusions of Grandeur"
+        ],
+        "hand": [
+          "Donate"
+        ],
+        "mana": "3 open, with blue.",
+        "situation": "Opponent A is at 6 and about to be attacked. Opponent B is at 38 and in no danger.",
+        "tutor": "",
+        "question": "Who gets Illusions of Grandeur?",
+        "options": [
+          "Opponent A",
+          "Opponent B",
+          "Keep it and pay the upkeep"
+        ],
+        "best": "Opponent B",
+        "ok": [],
+        "why": "If the player holding it leaves the game, the give-away ends and Illusions returns to you, upkeep cost and all. Give it to someone who is staying.",
+        "wrong": {
+          "Opponent A": "When A leaves the game, Illusions comes back to you, and its 20 life loss is yours again.",
+          "Keep it and pay the upkeep": "The cost grows by {2} each turn, and you lose 20 when it leaves."
+        },
+        "open": false
+      },
+      {
+        "id": "t16",
+        "board": [
+          "Test of Endurance"
+        ],
+        "hand": [
+          "Cyclonic Rift"
+        ],
+        "mana": "6 open, with two blue.",
+        "situation": "Your main phase, at 32. An opponent still holds the Illusions of Grandeur you donated earlier.",
+        "tutor": "",
+        "question": "How do you get to 50?",
+        "options": [
+          "Keep Rift and wait for them to sacrifice Illusions",
+          "Use Cyclonic Rift on your Illusions and cast it again",
+          "Rift their most dangerous permanent instead",
+          "Overload Cyclonic Rift to clear every opposing board"
+        ],
+        "best": "Use Cyclonic Rift on your Illusions and cast it again",
+        "ok": [],
+        "why": "Illusions returns to your hand because you own it, the opponent loses 20 as it leaves, and recasting it takes you to 52.",
+        "wrong": {
+          "Overload Cyclonic Rift to clear every opposing board": "Overload costs seven. You have six, and the recast needs four more.",
+          "Keep Rift and wait for them to sacrifice Illusions": "You gain nothing until they stop paying, and then it is only in your graveyard.",
+          "Rift their most dangerous permanent instead": "You stay at 32, so Test of Endurance does not trigger."
+        },
+        "open": false
+      },
+      {
+        "id": "t17",
+        "board": [],
+        "hand": [
+          "Resurgent Belief"
+        ],
+        "mana": "2 open, with white.",
+        "situation": "Test of Endurance and Illusions of Grandeur are in your graveyard, and you are at 40. You suspend Resurgent Belief on your turn 6.",
+        "tutor": "",
+        "question": "At which upkeep can Test of Endurance first win?",
+        "options": [
+          "Right away on turn 6",
+          "Your turn 7 upkeep",
+          "Your turn 8 upkeep",
+          "Your turn 9 upkeep"
+        ],
+        "best": "Your turn 9 upkeep",
+        "ok": [],
+        "why": "Turn 7 removes one counter. Turn 8 removes the last and you cast it in that upkeep, too late for Test to trigger. Turn 9 wins.",
+        "wrong": {
+          "Your turn 8 upkeep": "Test arrives during that upkeep, after upkeep abilities have already triggered.",
+          "Your turn 7 upkeep": "Belief still has a time counter.",
+          "Right away on turn 6": "Suspending casts nothing yet, and Test only wins at an upkeep."
+        },
+        "open": false
+      },
+      {
+        "id": "t18",
+        "board": [
+          "Test of Endurance",
+          "Starfield of Nyx",
+          "Underworld Coinsmith"
+        ],
+        "hand": [],
+        "mana": "None needed.",
+        "situation": "Your upkeep is beginning. You are at 49, and there is an enchantment card in your graveyard.",
+        "tutor": "",
+        "question": "Can Starfield of Nyx get you the win this upkeep?",
+        "options": [
+          "Yes, return the card first and Coinsmith takes you to 50",
+          "Yes, Test of Endurance only checks your life when it resolves",
+          "No, you needed 50 as the upkeep began"
+        ],
+        "best": "No, you needed 50 as the upkeep began",
+        "ok": [],
+        "why": "Test of Endurance only triggers if you have 50 then. Still return the card: Coinsmith takes you to 50 for next turn.",
+        "wrong": {
+          "Yes, return the card first and Coinsmith takes you to 50": "Test has already missed its chance to trigger this upkeep.",
+          "Yes, Test of Endurance only checks your life when it resolves": "It checks twice: as the upkeep begins and again as it resolves."
+        },
+        "open": false
+      },
+      {
+        "id": "t19",
+        "board": [
+          "Parallax Wave",
+          "Opalescence",
+          "Underworld Coinsmith",
+          "Test of Endurance"
+        ],
+        "hand": [],
+        "mana": "None needed.",
+        "situation": "The turn before yours is ending, and you are at 22.",
+        "tutor": "",
+        "question": "What do you do now?",
+        "options": [
+          "Have Parallax Wave exile itself, over and over, until you are far above 50",
+          "Spend every fade counter exiling their creatures",
+          "Wait for your upkeep and loop then",
+          "Drain the table with Underworld Coinsmith instead"
+        ],
+        "best": "Have Parallax Wave exile itself, over and over, until you are far above 50",
+        "ok": [],
+        "why": "Opalescence makes Wave a creature. It exiles itself, returns with five counters, and Coinsmith gains 1 each time. To remove their creatures for good, activate on them first and on Wave last, before any of it resolves.",
+        "wrong": {
+          "Spend every fade counter exiling their creatures": "It uses up the counters and gains no life.",
+          "Wait for your upkeep and loop then": "Test only triggers if you already have 50 as the upkeep begins.",
+          "Drain the table with Underworld Coinsmith instead": "The drain costs you life and mana, and cannot finish three healthy opponents here."
+        },
+        "open": false
+      },
+      {
+        "id": "t20",
+        "board": [
+          "Parallax Wave",
+          "Underworld Coinsmith"
+        ],
+        "hand": [
+          "Enlightened Tutor"
+        ],
+        "mana": "1 white open.",
+        "situation": "You are at 64. Opalescence, Starfield of Nyx and Test of Endurance are all in your library.",
+        "tutor": "Enlightened Tutor",
+        "question": "What do you fetch?",
+        "options": [
+          "Test of Endurance",
+          "Opalescence",
+          "Karmic Justice",
+          "Starfield of Nyx"
+        ],
+        "best": "Test of Endurance",
+        "ok": [],
+        "why": "At 64, Test of Endurance alone wins. Your rule for the Wave loop is to use it when it is already there, not to search for it.",
+        "wrong": {
+          "Opalescence": "It completes a loop you do not need. You still have no way to win with the life.",
+          "Starfield of Nyx": "Wave only animates with five enchantments, and you still need the win card.",
+          "Karmic Justice": "It deters removal but wins nothing."
+        },
+        "open": false
+      },
+      {
+        "id": "t21",
+        "board": [],
+        "hand": [
+          "Test of Endurance",
+          "Illusions of Grandeur"
+        ],
+        "mana": "8 open, with two white and one blue.",
+        "situation": "You are at 34 with no Teferi's Protection or counter. Opponents have creatures and open mana.",
+        "tutor": "",
+        "question": "What do you cast?",
+        "options": [
+          "Cast Test of Endurance now and Illusions of Grandeur later",
+          "Cast Illusions of Grandeur now and Test of Endurance later",
+          "Cast both now",
+          "Nothing yet: hold both until you have protection"
+        ],
+        "best": "Nothing yet: hold both until you have protection",
+        "ok": [],
+        "why": "You would reach only 54, and a round of attacks or one removal spell undoes it. Your rule: wait unless the life buffer is big.",
+        "wrong": {
+          "Cast both now": "Only 4 life to spare, and removing Illusions drops you to 34.",
+          "Cast Test of Endurance now and Illusions of Grandeur later": "Test sits on the table below 50 and draws removal.",
+          "Cast Illusions of Grandeur now and Test of Endurance later": "You show the plan early, and the upkeep cost starts growing."
+        },
+        "open": false
+      },
+      {
+        "id": "t22",
+        "board": [],
+        "hand": [
+          "Test of Endurance"
+        ],
+        "mana": "4 open, with two white.",
+        "situation": "You are at 72 with no protection spell. Nobody has shown enchantment removal.",
+        "tutor": "",
+        "question": "What do you do with Test of Endurance?",
+        "options": [
+          "Cast Test of Endurance now",
+          "Hold it until you have Teferi's Protection",
+          "Hold it until you draw Illusions of Grandeur"
+        ],
+        "best": "Cast Test of Endurance now",
+        "ok": [],
+        "why": "With 22 life to spare, attacks are unlikely to stop you. Your rule: with a big buffer, go.",
+        "wrong": {
+          "Hold it until you have Teferi's Protection": "The buffer already does most of that work, and waiting gives the table time.",
+          "Hold it until you draw Illusions of Grandeur": "You are far past 50 without it."
+        },
+        "open": false
+      },
+      {
+        "id": "t23",
+        "board": [
+          "Test of Endurance"
+        ],
+        "hand": [
+          "Demonic Tutor",
+          "Grim Tutor"
+        ],
+        "mana": "7 open, with two black and one blue.",
+        "situation": "You are at 32 and your graveyard is empty.",
+        "tutor": "",
+        "question": "Which line wins at your next upkeep?",
+        "options": [
+          "Demonic Tutor for Teferi's Protection",
+          "Grim Tutor for Illusions of Grandeur and cast it",
+          "Demonic Tutor for Illusions of Grandeur and cast it",
+          "Grim Tutor for Replenish"
+        ],
+        "best": "Demonic Tutor for Illusions of Grandeur and cast it",
+        "ok": [],
+        "why": "Illusions takes you to 52. Demonic Tutor costs no life.",
+        "wrong": {
+          "Grim Tutor for Illusions of Grandeur and cast it": "Grim Tutor costs 3 life first, so you end at 49.",
+          "Demonic Tutor for Teferi's Protection": "Protecting 32 life does not win.",
+          "Grim Tutor for Replenish": "Replenish has nothing to return, and you pay 3 life."
+        },
+        "open": false
+      },
+      {
+        "id": "t24",
+        "board": [
+          "Test of Endurance",
+          "Esior, Wardwing Familiar"
+        ],
+        "hand": [
+          "Force of Will",
+          "Fierce Guardianship",
+          "Counterspell"
+        ],
+        "mana": "Two blue open.",
+        "situation": "An opponent's turn. You are at exactly 50, and they cast an instant that destroys Test of Endurance.",
+        "tutor": "",
+        "question": "How do you stop it?",
+        "options": [
+          "Cast Counterspell with your two blue",
+          "Fierce Guardianship for free",
+          "Let it resolve and get Test back later",
+          "Force of Will, paying 1 life and exiling a blue card"
+        ],
+        "best": "Fierce Guardianship for free",
+        "ok": [
+          "Cast Counterspell with your two blue"
+        ],
+        "why": "You control a commander, so it costs no mana and no life, and you keep the blue mana.",
+        "wrong": {
+          "Force of Will, paying 1 life and exiling a blue card": "The 1 life puts you at 49, and Test will not trigger.",
+          "Let it resolve and get Test back later": "You have free and cheap answers now, and no way in hand to return it."
+        },
+        "open": false
+      },
+      {
+        "id": "t25",
+        "board": [
+          "Test of Endurance",
+          "Parallax Wave"
+        ],
+        "hand": [],
+        "mana": "None needed.",
+        "situation": "An opponent attacks you with one 6/6. You are at 53 and have no blockers.",
+        "tutor": "",
+        "question": "What do you do?",
+        "options": [
+          "Take the hit",
+          "Exile the attacker with Parallax Wave",
+          "Take the damage, then exile the attacker",
+          "Exile a creature that is not attacking"
+        ],
+        "best": "Exile the attacker with Parallax Wave",
+        "ok": [],
+        "why": "Wave works at instant speed with no mana. Taking the hit would put you at 47.",
+        "wrong": {
+          "Take the hit": "You drop to 47, below what Test of Endurance needs.",
+          "Exile a creature that is not attacking": "The 6/6 still connects.",
+          "Take the damage, then exile the attacker": "The life is already gone."
+        },
+        "open": false
+      },
+      {
+        "id": "t26",
+        "board": [
+          "Test of Endurance",
+          "Grand Abolisher"
+        ],
+        "hand": [
+          "Teferi's Protection"
+        ],
+        "mana": "3 open, with white.",
+        "situation": "Your turn, at 54, with Test of Endurance out. Each opponent gets a turn before your upkeep.",
+        "tutor": "",
+        "question": "When do you cast Teferi's Protection?",
+        "options": [
+          "Hold it until an opponent acts",
+          "Cast it now, in your main phase",
+          "Cast it at your next upkeep",
+          "Cast it in your end step this turn"
+        ],
+        "best": "Cast it in your end step this turn",
+        "ok": [
+          "Cast it now, in your main phase"
+        ],
+        "why": "Grand Abolisher stops them countering it on your turn, and casting it last lets you use your board first.",
+        "wrong": {
+          "Hold it until an opponent acts": "On their turns Abolisher no longer stops them, so it can be countered, and some answers allow no response.",
+          "Cast it at your next upkeep": "The round it was meant to cover is already over."
+        },
+        "open": false
+      },
+      {
+        "id": "t27",
+        "board": [
+          "Test of Endurance",
+          "Elspeth Tirel"
+        ],
+        "hand": [
+          "Teferi's Protection"
+        ],
+        "mana": "3 open, with white.",
+        "situation": "Your main phase, at 44. You control six creature tokens, and Elspeth Tirel has 4 loyalty and is unused this turn.",
+        "tutor": "",
+        "question": "How do you finish?",
+        "options": [
+          "Elspeth -2 and build up blockers",
+          "Elspeth +2, and keep Teferi's Protection for later",
+          "Elspeth +2, then Teferi's Protection in your end step",
+          "Elspeth -2 for Soldiers, then Teferi's Protection"
+        ],
+        "best": "Elspeth +2, then Teferi's Protection in your end step",
+        "ok": [],
+        "why": "Six creatures gain you 6, exactly 50, and Teferi's Protection locks that total until your turn.",
+        "wrong": {
+          "Elspeth -2 for Soldiers, then Teferi's Protection": "You stay at 44, so Test of Endurance does not trigger.",
+          "Elspeth +2, and keep Teferi's Protection for later": "At exactly 50, any damage or life loss you cannot answer ends the plan.",
+          "Elspeth -2 and build up blockers": "Blockers keep you alive but do not get you to 50 now."
+        },
+        "open": false
+      },
+      {
+        "id": "t28",
+        "board": [
+          "Test of Endurance",
+          "Tymna the Weaver"
+        ],
+        "hand": [],
+        "mana": "None needed.",
+        "situation": "Your second main phase, at 51. Your attackers dealt combat damage to all three opponents.",
+        "tutor": "",
+        "question": "What do you do with Tymna's draw?",
+        "options": [
+          "Pay 3 life and draw three",
+          "Pay 1 life and draw one",
+          "Pay nothing"
+        ],
+        "best": "Pay nothing",
+        "ok": [],
+        "why": "Test of Endurance wins at your upkeep if you keep 50. No cards are worth that.",
+        "wrong": {
+          "Pay 3 life and draw three": "You drop to 48 and Test does not trigger.",
+          "Pay 1 life and draw one": "The payment is fixed at the number of opponents hit, so there is no 1-life version."
+        },
+        "open": false
+      },
+      {
+        "id": "t29",
+        "board": [],
+        "hand": [
+          "Entomb",
+          "Replenish"
+        ],
+        "mana": "5 open: black now for Entomb, then white for Replenish.",
+        "situation": "Graveyard: Test of Endurance and Illusions of Grandeur. You are at 44, and an opponent has eight 3/3 tokens ready to attack.",
+        "tutor": "Entomb",
+        "question": "It is the end of the turn before yours. What do you Entomb?",
+        "options": [
+          "Control Magic",
+          "Three Blind Mice",
+          "Doomwake Giant",
+          "Rhystic Study"
+        ],
+        "best": "Doomwake Giant",
+        "ok": [],
+        "why": "Replenish returns three enchantments together, so Doomwake Giant triggers three times: -3/-3 kills the tokens. You are at 64.",
+        "wrong": {
+          "Three Blind Mice": "One Mouse does not stop eight 3/3s.",
+          "Rhystic Study": "Cards do not stop the attack, and you drop below 50.",
+          "Control Magic": "It takes one token. The other seven still hit for 21."
+        },
+        "open": false
+      }
+    ]
+  }
+}
