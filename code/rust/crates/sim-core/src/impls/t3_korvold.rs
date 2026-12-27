@@ -331,7 +331,7 @@ fn juri_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     match ch.slot(0).next() {
         Some(Tgt::Perm(x)) => crate::engine::life::removal_damage(g, o, Some(src), x, n, None).map(|_| ()),
         Some(Tgt::Player(q)) => {
-            let prev = std::mem::replace(&mut g.damage_src, Some(src));
+            let prev = g.damage_src.replace(src);
             let r = lose_life(g, q, n, Some(o), "triggers", None);
             g.damage_src = prev;
             r

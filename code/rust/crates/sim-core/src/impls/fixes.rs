@@ -518,9 +518,24 @@ fn reshape_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn reshape(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let arts: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| of_type(g, m, Types::ARTIFACT) && !g.perm(m).phased).collect();
-    let Some(sac) = min_by(&arts, |m| pval(g, m)) else { return Ok("gy") };
+    let person = crate::human::is_human(g, p);
+    let sac = if person {
+        crate::human::cards::pick_perm(g, p, "pick", "Reshape: sacrifice an artifact", &arts, None)?
+    } else {
+        min_by(&arts, |m| pval(g, m))
+    };
+    let Some(sac) = sac else { return Ok("gy") };
     die(g, sac, "sac")?;
     let x = ctx.x;
+    if person {
+        let pred = move |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x;
+        let prompt = format!("Reshape: search your library for an artifact card with mana value {x} or less");
+        for y in crate::human::choices::search(g, p, &pred, 1, &prompt, true)? {
+            g.player_mut(p).stat("tutored", 1);
+            enter(g, p, y, Enter::default())?;
+        }
+        return Ok("gy");
+    }
     let cs: Vec<CardId> = searchable(g, p)
         .into_iter()
         .filter(|&y| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x)
@@ -718,21 +733,36 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         keys.push(k);
     }
     let i = first_min(&(0..lands.len()).collect::<Vec<_>>(), |i| keys[i]).unwrap();
-    let sac = lands[i];
-    let (target, _) = crop_target(g, p);
+    let person = crate::human::is_human(g, p);
+    let sac = if person {
+        let picked = crate::human::cards::pick_perm(g, p, "pick", "Crop Rotation: sacrifice a land", &lands, None)?;
+        picked.unwrap_or(lands[i])
+    } else {
+        lands[i]
+    };
+    let (mut target, _) = crop_target(g, p);
     let cd = g.perm(sac).real_card();
     let went = crate::engine::turn::remove_land(g, p, sac, Some(crate::engine::zones::Zone::Gy));
     if went && !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger_for_land(g, sac, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
     }
-    let Some(target) = target.filter(|t| g.player(p).library.contains(t)) else {
-        shuffle_library(g, p);
+    if person {
+        let pred = |g: &Game, c: CardId| g.db.get(c).land;
+        let prompt = "Crop Rotation: search your library for a land card";
+        target = crate::human::choices::search(g, p, &pred, 1, prompt, true)?.first().copied();
+    }
+    let Some(target) = target.filter(|t| person || g.player(p).library.contains(t)) else {
+        if !person {
+            shuffle_library(g, p);
+        }
         return Ok("gy");
     };
-    let found = take_found(g, p, target);
-    shuffle_library(g, p);
-    if !found {
-        return Ok("gy");
+    if !person {
+        let found = take_found(g, p, target);
+        shuffle_library(g, p);
+        if !found {
+            return Ok("gy");
+        }
     }
     g.player_mut(p).stat("tutored", 1);
     crate::glog!(
@@ -743,7 +773,7 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         g.db.get(target).name
     );
     crate::engine::turn::land_put_in(g, p, target, Default::default())?;
-    if g.db.get(target).tag(Tag::F) {
+    if !person && g.db.get(target).tag(Tag::F) {
         let l = *g.player(p).lands.last().unwrap(); // `p.lands[-1]`, after the landfall triggers
         crate::engine::turn::crack_fetch(g, p, l)?;
     }

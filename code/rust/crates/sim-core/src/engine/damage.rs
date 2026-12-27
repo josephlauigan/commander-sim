@@ -169,10 +169,26 @@ pub fn planeswalker(
     if !x.on_bf || x.phased || x.loyalty.is_none() {
         return Ok(0);
     }
-    let owner = x.owner;
     if !ward(g, by, w)? {
         return Ok(0);
     }
+    walker_hit(g, by, from, w, n, spell)
+}
+
+/// `planeswalker` for damage that targets nothing (an "each" effect): no ward
+pub fn walker_hit(
+    g: &mut Game,
+    by: PlayerId,
+    from: Option<PermId>,
+    w: PermId,
+    n: i32,
+    spell: Option<CardId>,
+) -> Res<i32> {
+    let x = g.perm(w);
+    if !x.on_bf || x.phased || x.loyalty.is_none() {
+        return Ok(0);
+    }
+    let owner = x.owner;
     let d = amount(g, Some(by), from, owner, n);
     if d <= 0 {
         return Ok(0);

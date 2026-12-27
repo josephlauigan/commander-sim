@@ -493,7 +493,7 @@ fn torrent_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym>
                 if g.is_creature(m) {
                     hits.push((m, x));
                 } else {
-                    crate::engine::damage::planeswalker(g, p, None, m, x, None)?;
+                    crate::engine::damage::walker_hit(g, p, None, m, x, None)?;
                 }
             }
             crate::engine::life::damage_creatures(g, p, None, &hits)?;

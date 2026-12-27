@@ -10,7 +10,6 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::life::{check_state, damage_creatures, lose_life, marked};
-use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::values::{
@@ -413,7 +412,7 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
             if let Some(w) = walker {
                 dealt += crate::engine::life::removal_damage(g, p, Some(src), w, left, None)?;
             } else if let Some(q) = crate::engine::life::lowest_face(g, &faces) {
-                let prev = std::mem::replace(&mut g.damage_src, Some(src));
+                let prev = g.damage_src.replace(src);
                 let r = crate::engine::life::lose_life_dealt(g, q, left, Some(p), "burn", None);
                 g.damage_src = prev;
                 dealt += r?;
@@ -459,7 +458,7 @@ fn playable_until_next_turn(g: &mut Game, p: PlayerId, c: CardId) {
 
 /// I 2 damage to each creature and planeswalker your opponents control, II you may discard a card: if you do, exile
 /// the top two (playable until the end of your next turn), III a Spellgorger Weird
-fn ral_run(g: &mut Game, p: PlayerId, n: i64) -> Res {
+fn ral_run(g: &mut Game, saga: PermId, p: PlayerId, n: i64) -> Res {
     match n {
         1 => {
             let red = Colors::from_letters("R");
@@ -479,9 +478,9 @@ fn ral_run(g: &mut Game, p: PlayerId, n: i64) -> Res {
             crate::engine::removal::at_once(g, |g| {
                 // a planeswalker loses 2 loyalty
                 for m in walkers {
-                    apply_removal(g, Some(p), m, "dmg2", None)?;
+                    crate::engine::damage::walker_hit(g, p, Some(saga), m, 2, None)?;
                 }
-                damage_creatures(g, p, None, &hits)?;
+                damage_creatures(g, p, Some(saga), &hits)?;
                 Ok(())
             })?;
         }
@@ -529,7 +528,7 @@ const RAL_TEXT: [&str; 3] =
 fn ral_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
     let name = format!("chapter {}: {}", ROMAN[n as usize], RAL_TEXT[n as usize - 1]);
     if trigger_window(g, p, Some(src), &name, None)? && g.perm(src).on_bf {
-        ral_run(g, p, n)?;
+        ral_run(g, src, p, n)?;
     }
     if n >= 3 && g.perm(src).on_bf {
         die(g, src, "sac")?; // the final chapter is gone: sacrifice the Saga

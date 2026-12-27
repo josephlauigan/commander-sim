@@ -639,13 +639,13 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
                     } else {
                         let legal = crate::engine::choice::target_opps(g, p);
                         if let Some(tgt) = max_by(&legal, |o| threat(g, p, o)) {
-                            let prev = std::mem::replace(&mut g.damage_src, Some(m));
+                            let prev = g.damage_src.replace(m);
                             lose_life(g, tgt, base, Some(p), "burn", None)?;
                             g.damage_src = prev;
                         }
                     }
                 } else {
-                    let prev = std::mem::replace(&mut g.damage_src, Some(m));
+                    let prev = g.damage_src.replace(m);
                     for &q in &opps {
                         lose_life(g, q, base, Some(p), "burn", None)?;
                     }

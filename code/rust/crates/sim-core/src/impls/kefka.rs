@@ -796,7 +796,7 @@ fn splatter(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             if g.is_creature(m) {
                 hits.push((m, 4));
             } else if g.perm(m).cd.is_some_and(|cd| g.db.get(cd).types.has(Types::PLANESWALKER)) {
-                crate::engine::damage::planeswalker(g, p, None, m, 4, None)?;
+                crate::engine::damage::walker_hit(g, p, None, m, 4, None)?;
             }
         }
         crate::engine::life::damage_creatures(g, p, None, &hits)?;

@@ -94,7 +94,7 @@ pub fn wizard_pings(g: &mut Game, p: PlayerId) -> Res {
         if !live(g, m) {
             continue;
         }
-        let prev = std::mem::replace(&mut g.damage_src, Some(m)); // (Flare Star: a Wizard's damage is doubled)
+        let prev = g.damage_src.replace(m); // (Flare Star: a Wizard's damage is doubled)
         for q in g.opps(p).collect::<Vec<_>>() {
             lose_life(g, q, 1, Some(p), "burn", None)?;
         }

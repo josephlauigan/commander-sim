@@ -777,7 +777,7 @@ fn chainwhirler(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         crate::engine::removal::at_once(g, |g| {
             let (mut hits, mut walkers) = (vec![], vec![]);
             for q in opps(g, o) {
-                let prev = std::mem::replace(&mut g.damage_src, Some(src));
+                let prev = g.damage_src.replace(src);
                 dealt += crate::engine::life::lose_life_dealt(g, q, 1, Some(o), "triggers", None)?;
                 g.damage_src = prev;
                 for &x in &g.player(q).perms {
@@ -789,7 +789,7 @@ fn chainwhirler(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
                 }
             }
             for w in walkers {
-                dealt += crate::engine::damage::planeswalker(g, o, Some(src), w, 1, None)?;
+                dealt += crate::engine::damage::walker_hit(g, o, Some(src), w, 1, None)?;
             }
             dealt += crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
             Ok(())

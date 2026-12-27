@@ -1152,6 +1152,14 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         g.perm_mut(m).tapped = true;
     }
     x += arts.len() as i32;
+    if crate::human::is_human(g, p) {
+        let pred = move |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x;
+        let prompt = format!("Whir of Invention: search your library for an artifact card with mana value {x} or less");
+        for y in crate::human::choices::search(g, p, &pred, 1, &prompt, true)? {
+            enter(g, p, y, Enter::default())?;
+        }
+        return Ok("gy");
+    }
     let cs: Vec<CardId> = searchable(g, p)
         .into_iter()
         .filter(|&y| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x)
@@ -1194,9 +1202,37 @@ pub fn transmute_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
 }
 
 fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let Some(s) = transmute_fodder(g, p) else { return Ok("gy") };
+    let person = crate::human::is_human(g, p);
+    let s = if person {
+        let arts: Vec<PermId> = g
+            .player(p)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&m| card_is(g, m, Types::ARTIFACT) && !g.perm(m).phased)
+            .collect();
+        crate::human::cards::pick_perm(g, p, "pick", "Transmute Artifact: sacrifice an artifact", &arts, None)?
+    } else {
+        transmute_fodder(g, p)
+    };
+    let Some(s) = s else { return Ok("gy") };
     let mv = g.db.get(g.perm(s).cd.unwrap()).cmc;
     die(g, s, "sac")?;
+    if person {
+        let pred = |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT);
+        let prompt = "Transmute Artifact: search your library for an artifact card";
+        let Some(&found) = crate::human::choices::search(g, p, &pred, 1, prompt, true)?.first() else {
+            return Ok("gy");
+        };
+        let diff = g.db.get(found).cmc.saturating_sub(mv);
+        let ask = format!("Transmute Artifact: pay {{{diff}}} to put {} onto the battlefield?", g.db.get(found).name);
+        if diff == 0 || crate::human::mana::pay_tax_ask(g, p, diff, "Transmute Artifact", Some(ask))? {
+            enter(g, p, found, Enter::default())?;
+        } else {
+            crate::engine::zones::put_in_gy(g, p, found);
+        }
+        return Ok("gy");
+    }
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&y| g.db.get(y).types.has(Types::ARTIFACT)).collect();
     if cs.is_empty() {
         shuffle_library(g, p);
@@ -2098,9 +2134,22 @@ fn finale(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x;
     let gy: Vec<CardId> =
         g.player(p).gy.iter().copied().filter(|&y| g.db.get(y).creature && g.db.get(y).cmc as i32 <= x).collect();
-    let got = super::t3::put_creature(g, p, |g, y| g.db.get(y).cmc as i32 <= x, true)?;
+    // "your library and/or graveyard": a person says which
+    let person = crate::human::is_human(g, p);
+    let mut from_gy = None;
+    if person && !gy.is_empty() {
+        let labels: Vec<String> = gy.iter().map(|&y| format!("{} (graveyard)", g.db.get(y).name)).collect();
+        let prompt = "Finale of Devastation: put a creature card from your graveyard onto the battlefield?";
+        let other = Some("search your library instead");
+        from_gy = crate::human::choices::choose(g, p, "pick", prompt, &labels, other, None)?.map(|j| gy[j]);
+    }
+    let got = match from_gy {
+        Some(_) => None,
+        None => super::t3::put_creature(g, p, |g, y| g.db.get(y).cmc as i32 <= x, true)?,
+    };
+    let fallback = || if person { None } else { first_max(&gy, |y| (card_worth(g, p, y, false), g.db.get(y).cmc)) };
     if got.is_none()
-        && let Some(y) = first_max(&gy, |y| (card_worth(g, p, y, false), g.db.get(y).cmc))
+        && let Some(y) = from_gy.or_else(fallback)
     {
         remove_card(&mut g.player_mut(p).gy, y);
         enter(g, p, y, Enter::default())?;

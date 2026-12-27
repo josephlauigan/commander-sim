@@ -447,6 +447,10 @@ fn transmute(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
         return Ok(vec![]);
     }
+    if crate::human::is_human(g, p) {
+        // the card is theirs to choose as the search resolves
+        return Ok(vec![plan(1.0, "transmute Muddle the Mixture".into(), transmute_go, pack(c.0 as u32, c.0 as u32))]);
+    }
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&x| g.db.get(x).cmc == 2).collect();
     let Some(best) = max_by(&cs, |x| card_worth(g, p, x, false)) else { return Ok(vec![]) };
     let gain = card_worth(g, p, best, false) - card_worth(g, p, c, false);
@@ -460,40 +464,33 @@ fn transmute(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
 fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, best) = unpack(arg);
     let (c, best) = (CardId(c as u16), CardId(best as u16));
-    if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) || !g.player(p).library.contains(&best) {
+    let person = crate::human::is_human(g, p);
+    let listed = person || g.player(p).library.contains(&best);
+    if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) || !listed {
         return Ok(false);
     }
     pay(g, p, 1, "UU", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).gy.push(c);
-    ability_run_w(g, p, None, Some(c), "transmute", None, None, 0.0, |g, is_copy| {
-        let mut best = best;
-        let mut taken = false; // a person's copy has searched: its card is already out of the library
-        if is_copy && crate::human::is_human(g, p) {
-            // a copy (a person's Rings of Brighthearth / Peter Parker's Camera) searches for a card of its own
+    ability_run_w(g, p, None, Some(c), "transmute", None, None, 0.0, |g, _| {
+        if crate::human::is_human(g, p) {
+            // a person (and each copy, Rings of Brighthearth) searches as it resolves
             let mv = g.db.get(c).cmc;
-            let prompt = format!("The copy of transmute: search your library for a card with mana value {mv}");
-            let found =
-                crate::human::choices::search(g, p, &move |g: &Game, x| g.db.get(x).cmc == mv, 1, &prompt, true)?;
-            match found.first() {
-                Some(&x) => (best, taken) = (x, true),
-                None => return Ok(()),
-            }
+            let pred = move |g: &Game, x: CardId| g.db.get(x).cmc == mv;
+            return crate::impls::t1::tutor_named(g, p, &pred, 1, "hand", "Muddle the Mixture").map(|_| ());
         }
-        if !taken {
-            // the card is chosen as the search resolves: under Aven Mindcensor one of the top four with that mana value
-            let seen = crate::engine::zones::searchable(g, p);
-            if !seen.contains(&best) {
-                let mv = g.db.get(c).cmc;
-                let cs: Vec<CardId> =
-                    seen.into_iter().filter(|&x| !g.db.get(x).land && g.db.get(x).cmc == mv).collect();
-                best = crate::engine::zones::max_by(&cs, |x| card_worth(g, p, x, false)).unwrap_or(best);
-            }
-            let found = crate::engine::zones::take_found(g, p, best);
-            shuffle_library(g, p);
-            if !found {
-                return Ok(());
-            }
+        // the card is chosen as the search resolves: under Aven Mindcensor one of the top four with that mana value
+        let mut best = best;
+        let seen = crate::engine::zones::searchable(g, p);
+        if !seen.contains(&best) {
+            let mv = g.db.get(c).cmc;
+            let cs: Vec<CardId> = seen.into_iter().filter(|&x| !g.db.get(x).land && g.db.get(x).cmc == mv).collect();
+            best = crate::engine::zones::max_by(&cs, |x| card_worth(g, p, x, false)).unwrap_or(best);
+        }
+        let found = crate::engine::zones::take_found(g, p, best);
+        shuffle_library(g, p);
+        if !found {
+            return Ok(());
         }
         g.player_mut(p).hand.push(best);
         crate::glog!(g, "  {} transmutes Muddle the Mixture for {}", pname(g, p), g.db.get(best).name);

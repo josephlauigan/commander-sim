@@ -137,7 +137,7 @@ fn x_price(g: &Game, p: PlayerId, s: &Spell) -> Option<(u32, String)> {
     if d.xcount == 0 || s.zone == "gy" {
         return Some((s.generic, s.pips.clone()));
     }
-    let per = d.xcount as u32;
+    let per = d.xcount;
     let convoke = d.tag(Tag::Convoke);
     if let Some(f) = g.registry.get(s.card).and_then(|i| i.cast_x)
         && !d.tag(Tag::Tokx)

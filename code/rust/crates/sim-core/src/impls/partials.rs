@@ -1562,7 +1562,7 @@ fn avacyn_flip(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let mut dealt = 0;
     crate::engine::removal::at_once(g, |g| {
         dealt = crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
-        let prev = std::mem::replace(&mut g.damage_src, Some(src));
+        let prev = g.damage_src.replace(src);
         for q in g.opps(o).collect::<Vec<_>>() {
             dealt = dealt.saturating_add(crate::engine::life::lose_life_dealt(g, q, 3, Some(o), "burn", Some(true))?);
         }

@@ -1286,6 +1286,9 @@ fn tolaria(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
     if post != Some(false) || !can_pay(g, p, 1, "UU", false) {
         return Ok(vec![]);
     }
+    if crate::human::is_human(g, p) {
+        return Ok(vec![opt(1.0, "transmute Tolaria West".into(), tolaria_go, 0)]);
+    }
     let wish = crate::ai::plans::wish_list(g, p);
     let zero: Vec<CardId> = searchable(g, p).into_iter().filter(|&x| g.db.get(x).cmc == 0).collect();
     if zero.is_empty() {
@@ -1306,12 +1309,19 @@ fn tolaria(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
 fn tolaria_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let t = CardId(arg as u16);
     let Some(c) = g.db.id("Tolaria West") else { return Ok(false) };
-    if !g.player(p).hand.contains(&c) || !g.player(p).library.contains(&t) || !can_pay(g, p, 1, "UU", false) {
+    let person = crate::human::is_human(g, p);
+    let listed = person || g.player(p).library.contains(&t);
+    if !g.player(p).hand.contains(&c) || !listed || !can_pay(g, p, 1, "UU", false) {
         return Ok(false);
     }
     remove_first(&mut g.player_mut(p).hand, c);
     pay(g, p, 1, "UU", false)?;
     g.player_mut(p).gy.push(c);
+    if person {
+        crate::glog!(g, "  {} transmutes Tolaria West", g.player(p).name);
+        crate::impls::t1::tutor_named(g, p, &|g, x| g.db.get(x).cmc == 0, 1, "hand", "Tolaria West")?;
+        return Ok(true);
+    }
     let found = crate::engine::zones::take_found(g, p, t);
     shuffle_library(g, p);
     if !found {

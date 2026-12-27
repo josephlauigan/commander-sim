@@ -375,6 +375,10 @@ fn drift_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     let mv = g.db.get(c).cmc;
+    if crate::human::is_human(g, p) {
+        let act = Some(Action::Plan { f: drift_transmute, arg: c.0 as i64 });
+        return Ok(vec![Opt { utility: 1.0, label: "transmute Drift of Phantasms".into(), act }]);
+    }
     let Some(t) = transmute_pick(g, p, mv) else { return Ok(vec![]) };
     let v = card_worth(g, p, t, false) / 10.0 + 0.2;
     if v < 0.6 {
@@ -396,6 +400,11 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} transmutes Drift of Phantasms", g.player(p).name);
     discard_cards(g, p, &[c])?;
     let mv = g.db.get(c).cmc;
+    if crate::human::is_human(g, p) {
+        let pred = move |g: &Game, x: CardId| g.db.get(x).cmc == mv;
+        crate::impls::t1::tutor_named(g, p, &pred, 1, "hand", "Drift of Phantasms")?;
+        return Ok(true);
+    }
     if let Some(t) = transmute_pick(g, p, mv) {
         if crate::engine::zones::take_found(g, p, t) {
             let pl = g.player_mut(p);

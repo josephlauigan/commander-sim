@@ -1334,7 +1334,7 @@ fn hit_player(
         crate::impls::karn_cards::infect_hit(g, a, d, dealt)?;
         dealt // poison counters instead of life loss: the damage is still dealt
     } else {
-        let prev = std::mem::replace(&mut g.damage_src, Some(a)); // who deals it
+        let prev = g.damage_src.replace(a); // who deals it
         let r = crate::engine::life::lose_life_dealt(g, d, base, Some(p), "combat", None);
         g.damage_src = prev;
         r?
