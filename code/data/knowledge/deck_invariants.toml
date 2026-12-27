@@ -27,6 +27,7 @@
 # reported apart, louder.
 
 [deck.arzakon]
+confirmed = "2026-12-26"
 
 [[deck.arzakon.invariant]]
 name = "Doomsday line pieces"
@@ -101,6 +102,7 @@ why = "Tinker sacrifices an artifact, and these also pay for the early turns."
 source = "guide: Mulligans, Second win route"
 
 [deck.mikaeus]
+confirmed = "2026-12-26"
 
 [[deck.mikaeus.invariant]]
 name = "Repeatable free outlets"
@@ -181,6 +183,7 @@ why = "Lake of the Dead, Cabal Coffers and Crypt Ghast depend on Swamps."
 source = "guide: Mana; FINDINGS 2026-12-19 (Lake of the Dead)"
 
 [deck.tymna_esior]
+confirmed = "2026-12-26"
 
 [[deck.tymna_esior.invariant]]
 name = "Test of Endurance finish"
@@ -194,9 +197,9 @@ source = "guide: The Test of Endurance finish; plan file line 1; JD answer 30"
 name = "Ways to give Illusions away"
 count = "cards"
 cards = ["Donate", "Stiltzkin, Moogle Merchant"]
-min = 1
-why = "Illusions of Grandeur should end up with an opponent."
-source = "guide: The Test of Endurance finish, The packages (Stiltzkin)"
+min = 2
+why = "Giving Illusions of Grandeur away is part of the finish, and JD keeps both cards that do it."
+source = "guide: The Test of Endurance finish, The packages (Stiltzkin); JD 2026-12-26 (keep both)"
 
 [[deck.tymna_esior.invariant]]
 name = "Enchantment return"
@@ -254,14 +257,15 @@ why = "Illusions alone reaches 50 only from 30 life; these close the gap."
 source = "guide: The finish (The packages), The Test of Endurance finish"
 
 [deck.noctis]
+confirmed = "2026-12-26"
 
 [[deck.noctis.invariant]]
-name = "Recast-drain pieces"
+name = "Drain pieces Noctis waits for"
 count = "cards"
-cards = ["Pactdoll Terror", "Marauding Blight-Priest"]
-min = 2
-why = "Pactdoll Terror drains for each recast artifact, Marauding Blight-Priest adds to each life gain, and Noctis waits for a drain piece."
-source = "guide: How the deck wins (line 1), What to tutor for; JD answer 38"
+cards = ["Pactdoll Terror", "Marauding Blight-Priest", "Sheoldred, the Apocalypse"]
+min = 3
+why = "Noctis waits for a drain piece before it is cast, and JD counts these three."
+source = "JD answer 38; JD 2026-12-26 (which cards count)"
 
 [[deck.noctis.invariant]]
 name = "Drain engine"
@@ -276,7 +280,7 @@ name = "Artifacts"
 count = "type:artifact"
 min = 19
 why = "Noctis, Emry, Sai, Mycosynth Golem, Alpharael and Pactdoll Terror all work from the artifact count."
-source = "guide: The packages; drafter's reading (the floor)"
+source = "guide: The packages; floor confirmed by JD 2026-12-26"
 
 [[deck.noctis.invariant]]
 name = "Two-cast artifacts"
@@ -334,6 +338,7 @@ why = "Bracket 3 allows at most three."
 source = "guide: Bracket and Rule 0"
 
 [deck.lurrus]
+confirmed = "2026-12-26"
 
 [[deck.lurrus.invariant]]
 name = "Death-trigger lock"
@@ -415,13 +420,14 @@ why = "Bracket 3 allows at most three."
 source = "guide: At a glance (Bracket 3); the count is the catalog's flag"
 
 [deck.zirda]
+confirmed = "2026-12-26"
 
 [[deck.zirda.invariant]]
 name = "Dragons"
 count = "subtype:Dragon"
 min = 12
 why = "Belbe's Portal names Dragon, and Scourge of Valkas, Dragon Tempest and the Dragon discounts need them."
-source = "guide: The packages (Dragon Foundry); drafter's reading (the floor)"
+source = "guide: The packages (Dragon Foundry); floor confirmed by JD 2026-12-26"
 
 [[deck.zirda.invariant]]
 name = "Cheat pieces"
@@ -446,14 +452,6 @@ cards = ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"]
 min = 2
 why = "The deck's unlimited combo; Fable's Reflection costs mana each copy, so it does not replace Kiki-Jiki."
 source = "guide: Combo finish; Oracle text (drafter's reading)"
-
-[[deck.zirda.invariant]]
-name = "Aggravated Assault"
-count = "cards"
-cards = ["Aggravated Assault"]
-min = 1
-why = "With enough Treasure each combat it makes repeated combats, a line JD plays when most pieces are drawn."
-source = "JD answer 3; guide: How the deck wins"
 
 [[deck.zirda.invariant]]
 name = "Lattice-Tyrant line"
@@ -496,6 +494,7 @@ why = "The guide names wipes as a weakness and protection as thin."
 source = "guide: At a glance (Weak to), Interaction and protection"
 
 [deck.jin_gitaxias]
+confirmed = "2026-12-26"
 
 [[deck.jin_gitaxias.invariant]]
 name = "Monolith lines"
@@ -506,20 +505,12 @@ why = "Basalt Monolith with Rings of Brighthearth or Power Artifact makes two of
 source = "guide: At a glance; How the deck wins"
 
 [[deck.jin_gitaxias.invariant]]
-name = "Scepter line"
-count = "cards"
-cards = ["Isochron Scepter", "Dramatic Reversal"]
-min = 2
-why = "Both halves of the third two-card infinite line."
-source = "guide: How the deck wins"
-
-[[deck.jin_gitaxias.invariant]]
 name = "Finishers"
 count = "cards"
 cards = ["Walking Ballista", "Rocket Launcher", "Stroke of Genius"]
 min = 2
 why = "Infinite mana wins only through a sink, and one copy of a sink can be answered."
-source = "guide: The packages (finishers); JD answer 17; floor of 2 is drafter's reading"
+source = "guide: The packages (finishers); JD answer 17; floor of 2 confirmed by JD 2026-12-26"
 
 [[deck.jin_gitaxias.invariant]]
 name = "Walking Ballista"
@@ -535,7 +526,7 @@ count = "cards"
 cards = ["Fabricate", "Whir of Invention", "Reshape", "Tezzeret the Seeker", "Tezzeret, Cruel Captain", "Mystical Tutor", "Trinket Mage", "Tribute Mage", "Urza's Saga", "Tolaria West", "Muddle the Mixture"]
 min = 9
 why = "The plan finds the combo pieces with tutors."
-source = "guide: The plan, The packages (tutors); floor is drafter's reading"
+source = "guide: The plan, The packages (tutors); floor confirmed by JD 2026-12-26"
 
 [[deck.jin_gitaxias.invariant]]
 name = "Protection counters"
@@ -543,7 +534,7 @@ count = "cards"
 cards = ["Force of Will", "Pact of Negation", "Mana Drain", "Muddle the Mixture"]
 min = 3
 why = "JD holds the combo for a counterspell, and a counter on a piece is the first named weakness."
-source = "JD answer 20; guide: Weak to, Protecting the turn; floor is drafter's reading"
+source = "JD answer 20; guide: Weak to, Protecting the turn; floor confirmed by JD 2026-12-26"
 
 [[deck.jin_gitaxias.invariant]]
 name = "Rocks and mana creatures"
@@ -559,21 +550,21 @@ count = "cards"
 cards = ["Sapphire Medallion", "Etherium Sculptor", "Foundry Inspector"]
 min = 2
 why = "Cast early, the Medallion discounts the blue spells, tutors included, and the other two the artifact spells."
-source = "guide: Game plan; floor is drafter's reading"
+source = "guide: Game plan; floor confirmed by JD 2026-12-26"
 
 [[deck.jin_gitaxias.invariant]]
 name = "Artifacts"
 count = "type:artifact"
 min = 35
 why = "Metalworker, Mox Opal, Urza, Reshape and the artifact tutors all need artifacts."
-source = "drafter's reading"
+source = "drafter's reading, confirmed by JD 2026-12-26"
 
 [[deck.jin_gitaxias.invariant]]
 name = "Basic lands"
 count = "basics"
 min = 17
 why = "Endless Atlas needs three lands of one name and Mystic Sanctuary needs three other Islands."
-source = "guide: Mana; FINDINGS 2026-12-20 (17 to 20 Islands); floor is drafter's reading"
+source = "guide: Mana; FINDINGS 2026-12-20 (17 to 20 Islands); floor confirmed by JD 2026-12-26"
 
 [[deck.jin_gitaxias.invariant]]
 name = "Beatdown threats"
@@ -581,9 +572,10 @@ count = "cards"
 cards = ["Wurmcoil Engine", "Myr Battlesphere", "Blightsteel Colossus", "Steel Hellkite", "Batterskull", "Umezawa's Jitte", "Sword of Feast and Famine", "Karn Liberated"]
 min = 5
 why = "The board is the fall-back when the combo stalls."
-source = "guide: The plan, The packages (midrange threats); floor is drafter's reading"
+source = "guide: The plan, The packages (midrange threats); floor confirmed by JD 2026-12-26"
 
 [deck.molecule_man]
+confirmed = "2026-12-26"
 
 [[deck.molecule_man.invariant]]
 name = "Big Eldrazi"
@@ -591,46 +583,46 @@ count = "cards"
 cards = ["Ulamog, the Infinite Gyre", "Ulamog, the Defiler", "Ulamog, the Ceaseless Hunger", "Ulamog's Crusher", "Ulamog's Dreadsire", "Kozilek, Butcher of Truth", "Kozilek, the Great Distortion", "Emrakul, the Exigent Doom", "Artisan of Kozilek", "Desolation Twin", "Spawnsire of Ulamog", "Void Winnower"]
 min = 10
 why = "The deck wins by casting these, most often free off the top."
-source = "guide: How the deck wins; floor is drafter's reading"
+source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
 
 [[deck.molecule_man.invariant]]
 name = "Eldrazi"
 count = "subtype:Eldrazi"
 min = 17
 why = "Eye of Ugin, Urza's Incubator, Eldrazi Temple and Spawnbed Protector name Eldrazi."
-source = "guide: The packages; floor is drafter's reading"
+source = "guide: The packages; floor confirmed by JD 2026-12-26"
 
 [[deck.molecule_man.invariant]]
 name = "Cost reducers"
 count = "cards"
 cards = ["Eye of Ugin", "Urza's Incubator", "Ugin, the Ineffable", "Conduit of Ruin", "It That Heralds the End"]
-min = 4
+min = 5
 why = "They make the big spells castable by turn 5 or 6."
-source = "guide: At a glance (reducers); floor is drafter's reading"
+source = "guide: At a glance (reducers); JD 2026-12-26 (keep today's number)"
 
 [[deck.molecule_man.invariant]]
 name = "Mana artifacts"
 count = "cards"
 cards = ["Sol Ring", "Mana Vault", "Grim Monolith", "Basalt Monolith", "Mox Diamond", "Mox Opal", "Fellwar Stone", "Mind Stone", "Thought Vessel", "Worn Powerstone", "Thran Dynamo", "Ur-Golem's Eye", "Hedron Archive", "Everflowing Chalice"]
-min = 12
+min = 14
 why = "The early turns ramp on rocks into Molecule Man and the titans."
-source = "guide: The packages (mana artifacts), Mulligans; floor is drafter's reading"
+source = "guide: The packages (mana artifacts), Mulligans; JD 2026-12-26 (keep today's number)"
 
 [[deck.molecule_man.invariant]]
 name = "Titan on top"
 count = "cards"
 cards = ["Sensei's Divining Top", "Scroll Rack", "Planetarium of Wan Shi Tong", "Conduit of Ruin", "Library of Leng"]
-min = 4
+min = 5
 why = "A free titan needs one on top of the library; the Planetarium scries and casts the top card itself."
-source = "guide: Free casts, Free titans; floor is drafter's reading"
+source = "guide: Free casts, Free titans; JD 2026-12-26 (keep today's number)"
 
 [[deck.molecule_man.invariant]]
 name = "Creature tutors"
 count = "cards"
 cards = ["Eye of Ugin", "Conduit of Ruin", "Sanctum of Ugin", "Planar Portal", "Phyrexian Portal"]
-min = 4
+min = 5
 why = "They find and refind the titans."
-source = "guide: Recast engine, What to tutor for; floor is drafter's reading"
+source = "guide: Recast engine, What to tutor for; JD 2026-12-26 (keep today's number)"
 
 [[deck.molecule_man.invariant]]
 name = "Commander protection"
@@ -638,7 +630,7 @@ count = "cards"
 cards = ["Mithril Coat", "Swiftfoot Boots", "Whispersilk Cloak", "Lavaspur Boots", "Command Beacon"]
 min = 4
 why = "Losing Molecule Man stops the free casts."
-source = "guide: Weak to, Protecting the engine; floor is drafter's reading"
+source = "guide: Weak to, Protecting the engine; floor confirmed by JD 2026-12-26"
 
 [[deck.molecule_man.invariant]]
 name = "Sacrifice outlets"
@@ -646,7 +638,7 @@ count = "cards"
 cards = ["Altar of Dementia", "Blasting Station", "Helm of Possession", "Ashnod's Altar"]
 min = 3
 why = "They turn Scions and Spawn into mana, damage, mill or a stolen creature."
-source = "guide: The packages (sacrifice outlets); floor is drafter's reading"
+source = "guide: The packages (sacrifice outlets); floor confirmed by JD 2026-12-26"
 
 [[deck.molecule_man.invariant]]
 name = "Marit Lage"
@@ -657,14 +649,6 @@ why = "A two-card combo that JD makes as soon as possible."
 source = "guide: Bracket and Rule 0; JD answer 10"
 
 [[deck.molecule_man.invariant]]
-name = "Infinite mana"
-count = "cards"
-cards = ["Basalt Monolith", "Forsaken Monument"]
-min = 2
-why = "The two make infinite mana for the big spells and outlets, and JD always takes a ready combo."
-source = "guide: Bracket and Rule 0; JD answer 7"
-
-[[deck.molecule_man.invariant]]
 name = "Creature-enters damage"
 count = "cards"
 cards = ["Glaring Fleshraker"]
@@ -673,6 +657,7 @@ why = "The one card that damages each opponent for every colourless creature ent
 source = "guide: At a glance, Damage from colourless creatures"
 
 [deck.captain_sisay]
+confirmed = "2026-12-26"
 
 [[deck.captain_sisay.invariant]]
 name = "Game Changers"
@@ -690,12 +675,12 @@ why = "Every loop needs Emiel."
 source = "guide: The commander, How the deck wins"
 
 [[deck.captain_sisay.invariant]]
-name = "Loop token makers"
+name = "Kozilek's Predator"
 count = "cards"
-cards = ["Eyeless Watcher", "Kozilek's Predator"]
-min = 2
-why = "The third loop piece, which Captain Sisay cannot search for."
-source = "guide: The packages (loop pieces); floor of 2 is drafter's reading"
+cards = ["Kozilek's Predator"]
+min = 1
+why = "The token maker JD keeps for the loop, which Captain Sisay cannot search for."
+source = "guide: The packages (loop pieces); JD 2026-12-26 (Eyeless Watcher may go)"
 
 [[deck.captain_sisay.invariant]]
 name = "Doublers"
@@ -703,7 +688,7 @@ count = "cards"
 cards = ["Doubling Season", "Parallel Lives", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Ojer Taq, Deepest Foundation // Temple of Civilization", "Elesh Norn, Mother of Machines"]
 min = 4
 why = "Without a doubler the loop loses mana and ends."
-source = "guide: How the deck wins; floor is drafter's reading"
+source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
 
 [[deck.captain_sisay.invariant]]
 name = "Legendary doublers"
@@ -711,14 +696,14 @@ count = "cards"
 cards = ["Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Ojer Taq, Deepest Foundation // Temple of Civilization", "Elesh Norn, Mother of Machines"]
 min = 2
 why = "These are the doublers Captain Sisay can find."
-source = "guide: What Captain Sisay finds; floor is drafter's reading"
+source = "guide: What Captain Sisay finds; floor confirmed by JD 2026-12-26"
 
 [[deck.captain_sisay.invariant]]
 name = "Legendary cards"
 count = "type:legendary"
 min = 11
 why = "Captain Sisay only finds legendary cards; the count includes her, whom she cannot find."
-source = "guide: What Captain Sisay finds; floor is drafter's reading"
+source = "guide: What Captain Sisay finds; floor confirmed by JD 2026-12-26"
 
 [[deck.captain_sisay.invariant]]
 name = "Creature tutors"
@@ -726,7 +711,7 @@ count = "cards"
 cards = ["Worldly Tutor", "Natural Order", "Eladamri's Call", "Chord of Calling", "Finale of Devastation", "Eldritch Evolution", "Birthing Pod"]
 min = 5
 why = "They find the token maker that Captain Sisay cannot."
-source = "guide: What to tutor for; floor is drafter's reading"
+source = "guide: What to tutor for; floor confirmed by JD 2026-12-26"
 
 [[deck.captain_sisay.invariant]]
 name = "Finishers"
@@ -734,7 +719,7 @@ count = "cards"
 cards = ["Craterhoof Behemoth", "Finale of Devastation", "Overwhelming Stampede"]
 min = 2
 why = "A loop or a wide board still needs one of these to kill."
-source = "guide: How the deck wins; floor is drafter's reading"
+source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
 
 [[deck.captain_sisay.invariant]]
 name = "Protection"
@@ -742,7 +727,7 @@ count = "cards"
 cards = ["Heroic Intervention", "Akroma's Will", "Restoration Angel", "Sunpearl Kirin", "Privileged Position"]
 min = 4
 why = "Sisay and Emiel have no protection of their own and every line needs them."
-source = "guide: Weak to, Protecting the engine; JD answer 35; floor is drafter's reading"
+source = "guide: Weak to, Protecting the engine; JD answer 35; floor confirmed by JD 2026-12-26"
 
 [[deck.captain_sisay.invariant]]
 name = "Mana creatures"
@@ -750,11 +735,11 @@ count = "cards"
 cards = ["Llanowar Elves", "Elvish Mystic", "Fyndhorn Elves", "Delighted Halfling", "Paradise Druid", "Birds of Paradise", "Selvala, Heart of the Wilds", "Bloom Tender", "Faeburrow Elder", "Priest of Titania", "Elvish Archdruid"]
 min = 9
 why = "They land Captain Sisay early and pay for the blinks."
-source = "guide: Game plan, Mulligans; floor is drafter's reading"
+source = "guide: Game plan, Mulligans; floor confirmed by JD 2026-12-26"
 
 [[deck.captain_sisay.invariant]]
 name = "Elves"
 count = "subtype:Elf"
 min = 8
 why = "Priest of Titania, Elvish Archdruid and Three Tree City count Elves."
-source = "guide: The packages (ramp), Mana; floor is drafter's reading"
+source = "guide: The packages (ramp), Mana; floor confirmed by JD 2026-12-26"
