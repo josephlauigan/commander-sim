@@ -7548,7 +7548,8 @@
    "pips": "BG",
    "tags": {
     "rem": "destroy",
-    "tgt": "p"
+    "tgt": "p",
+    "rland": true
    },
    "pow": 0,
    "tgh": 0,
@@ -134294,11 +134295,12 @@
    "tags": {
     "leg": true,
     "pow": "1",
+    "tgh": "2",
     "lifelink": true,
     "eng": "1"
    },
    "pow": 1,
-   "tgh": 1,
+   "tgh": 2,
    "bomb": 0,
    "dsl": null,
    "start_loyalty": null,
@@ -134312,7 +134314,7 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 1,
@@ -144309,8 +144311,7 @@
    "generic": 2,
    "pips": "W",
    "tags": {
-    "vig": true,
-    "lh": "1"
+    "vig": true
    },
    "pow": 0,
    "tgh": 0,
@@ -144328,12 +144329,8 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "II — You may discard a card. When you do, return target permanent card with mana value 2 or less from your graveyard to the battlefield tapped.",
-    "III — Exile this Saga, then return it to the battlefield transformed under your control.",
-    "[back face] Vigilance / Whenever this creature attacks or blocks, create a 1/1 colorless Spirit creature token."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -155398,9 +155395,7 @@
    "identity": "B",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Boast — {1}{B}: Target player searches their library for a card, then shuffles and puts that card on top."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,

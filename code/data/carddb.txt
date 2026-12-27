@@ -108,7 +108,7 @@ Dread Return|S|2BB|rean=dread
 Counterspell|I|UU|ctr=any
 Mnemonic Wall|C|4U|wall pow=0 tgh=4 noatk
 Rune-Scarred Demon|C|5BB|bomb=6 pow=6 fly rsd
-Assassin's Trophy|I|BG|rem=destroy tgt=p
+Assassin's Trophy|I|BG|rem=destroy tgt=p rland
 Tishana's Tidebinder|C|2U|tide pow=3 flash
 Abrade|I|1R|rem=dmg3 tgt=c alsoart
 Aetherflux Reservoir|A|4|aether

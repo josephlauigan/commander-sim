@@ -612,7 +612,7 @@ note = "{1},{T}: two mana of its colours (net one coloured mana)"
 ["Boseiju, Who Endures"]
 paths_ok = "compiled: the channel ability, never offered from the battlefield (dsl::ability_options skips a land's ability with a discard cost and no {T}); card code: hand_options channels it from the hand; the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 status = "Full"
-note = "channel {1}{G} from hand: destroys a valuable artifact or enchantment"
+note = "{T}: {G}. Channel {1}{G} ({1} less with a legendary creature), discard it: destroys an opponent's artifact, enchantment or nonbasic land, and that player may search for a land card with a basic land type, put it onto the battlefield and shuffle (impls/lands.rs `boseiju`, `boseiju_person`). The AI takes a nonland permanent worth 4 or more, else a key utility land"
 
 ["Bound in Silence"]
 paths_ok = "rem tag (pacify): attaches the lock as it enters (removal::etb_removal, zur::apply_lock); card code: the aura slot is the lock Aura's spec (no bonus, no enter hook of its own; zur.rs LOCK_AURA)"
@@ -666,7 +666,8 @@ status = "Full"
 note = "vigilance; a 1/1 Cat attacking with it, and one blocking with it"
 
 ["Brokers Hideout"]
-note = "mana tags only. Left out: the enters sacrifice and basic-land search"
+status = "Full"
+note = "when it enters it is sacrificed for a basic Forest, Plains or Island, put onto the battlefield tapped, and you gain 1 life (impls/lands.rs `hideout`)"
 
 ["Brush Off"]
 status = "Full"
@@ -1844,7 +1845,7 @@ types = "E"
 tags = ""
 dsl = []
 status = "Full"
-note = "damage your sources deal to opponents and their permanents is tripled (pings, burn, combat)"
+note = "damage your sources deal to any permanent or player, your own included, is tripled (pings, burn, combat; engine/damage.rs)"
 
 ["Finale of Devastation"]
 types = "S"
@@ -6337,8 +6338,8 @@ note = "{T}, sacrifice: add {C}{C} (the unspent half floats); a creature spell p
 types = "C"
 tags = "leg pow=2 tgh=4"
 dsl = []
-status = "Full"
-note = "engine replacement effect (life::torbran_plus): +2 on every damage the player's sources deal to an opponent or an opponent's creature (spells, abilities, combat, tokens); the deck is mono-red, so every source is red; not damage to you or your permanents"
+status = "Partial"
+note = "2/4 body only: the +2 on damage from red sources to opponents and their permanents is not modelled"
 
 ["Impractical Joke"]
 types = "S"
@@ -11076,3 +11077,45 @@ paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fi
 dsl = [] # the compiled activation dropped the delayed destroy and the "since your most recent turn began" clause
 status = "Full"
 note = "{2}: 1 damage to any target, only if controlled since the beginning of your most recent turn; destroyed at the next end step (impls/fix_shared.rs). A person picks the target; the AI uses it to kill a player with the mana to do it, or a valuable X/1 creature. A way to win with infinite mana"
+
+["Ash Barrens"]
+status = "Full"
+note = "{T}: {C}. Basic landcycling {1}: discarded, a basic land card to hand, reveal, shuffle (impls/lands.rs `barrens`). The AI cycles it for a missing colour with another land in hand, or at the end of a turn"
+
+["Riveteers Overlook"]
+status = "Full"
+note = "when it enters it is sacrificed for a basic Swamp, Mountain or Forest, put onto the battlefield tapped, and you gain 1 life (impls/lands.rs `hideout`)"
+
+["Sanctum of Ugin"]
+status = "Full"
+note = "{T}: {C}. Whenever you cast a colorless spell with mana value 7 or greater you may sacrifice it for a colorless creature card to hand (impls/lands.rs `sanctum_cast`). The AI does whenever the library has one"
+
+["Assassin's Trophy"]
+status = "Full"
+note = "destroys an opponent's permanent; its controller may search for a basic land card, put it onto the battlefield and shuffle (engine/removal.rs, tag rland)"
+
+["The Restoration of Eiganjo // Architect of Restoration"]
+tags = "vig" # the regex tag lh=1 searched a second time as it entered
+status = "Full"
+note = "Saga (impls/t0_anikthea.rs): I a basic Plains card to hand; II you may discard a card, and when you do return a permanent card with mana value 2 or less from your graveyard tapped; III it is exiled and returns as Architect of Restoration (3/4 vigilant Monk; creates a 1/1 Spirit when it attacks or blocks). A token copy does not return"
+
+["Praetor's Grasp"]
+status = "Full"
+note = "searches an opponent's library for any card; it may be played for as long as it stays exiled, with ordinary mana (impls/yshtola.rs). The exiled card waits in the hand, marked, as other play-from-exile cards do"
+
+["Stiltzkin, Moogle Merchant"]
+tags = "leg pow=1 tgh=2 lifelink eng=1"
+status = "Full"
+note = "1/2 lifelink. {2}, {T}: an opponent gains control of another permanent you control and you draw a card (impls/tymna_cards.rs). A person picks both; the AI gives away only a token creature of power 1 or less (PROVISIONAL)"
+
+["Varragoth, Bloodsky Sire"]
+status = "Full"
+note = "2/3 deathtouch. Boast {1}{B}, after it attacked, once each turn: target player searches their library and puts a card on top (impls/tymna_cards.rs). The AI aims it at itself after combat"
+
+["Jidoor, Aristocratic Capital // Overture"]
+status = "Approximate"
+note = "enters tapped, {T}: {U}; Overture {4}{U}{U}: an opponent mills half their library (rounded down) and the card may be played later as the land (impls/lands.rs). Missing: cast triggers do not see Overture as a sorcery spell"
+
+["Ulamog, the Defiler"]
+status = "Partial"
+note = "7/7 body and its cast trigger (an opponent exiles the top half of their library, rounded up; impls/eldrazi_cast.rs); missing: ward (sacrifice two permanents), entering with +1/+1 counters equal to the greatest mana value in exile, and annihilator X"
