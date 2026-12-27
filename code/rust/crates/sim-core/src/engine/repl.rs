@@ -765,7 +765,7 @@ pub fn source_prevented(g: &Game, m: PermId) -> bool {
 /// Tajic prevents noncombat damage to its controller's other creatures
 pub fn tajic(g: &Game, m: PermId) -> bool {
     let o = g.perm(m).owner;
-    g.player(o).perms.iter().any(|&x| x != m && is(g, x, ReplFx::Tajic) && src_on(g, x))
+    g.is_creature(m) && g.player(o).perms.iter().any(|&x| x != m && is(g, x, ReplFx::Tajic) && src_on(g, x))
 }
 
 /// Tajic's prevention, unless damage can't be prevented (Impractical Joke): noncombat damage to m

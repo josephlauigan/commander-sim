@@ -40,7 +40,14 @@ pub fn would_die(g: &Game, q: PlayerId, n: i32) -> bool {
 /// Would n damage from `actor`'s permanent `from` (None: a spell or ability with no permanent) put q out of the game?
 /// The question behind every burn and ping chosen to kill: what is really dealt, and where it goes.
 pub fn damage_kills(g: &Game, actor: Option<PlayerId>, from: Option<PermId>, q: PlayerId, n: i32) -> bool {
-    amount_kills(g, actor, q, crate::engine::damage::amount(g, actor, from, q, n))
+    if crate::engine::damage::source_prevented(g, from, false) {
+        return false;
+    }
+    let n = crate::engine::damage::amount(g, actor, from, q, n);
+    if from.is_some_and(|s| crate::engine::combat::kw(g, s, "infect")) {
+        return poison_kills(g, actor.unwrap_or(q), q, n);
+    }
+    amount_kills(g, actor, q, n)
 }
 
 /// `damage_kills` for an amount the multipliers have already been applied to (attackers' damage, added up)
@@ -73,11 +80,19 @@ pub fn lowest_face(g: &Game, faces: &[PlayerId]) -> Option<PlayerId> {
     faces.iter().copied().min_by_key(|&q| (spared(q), g.player(q).life))
 }
 
-/// what combat damage to player p comes to after everything but Gisela, which combat applies first
-pub(crate) fn combat_amount(g: &Game, by: Option<PlayerId>, from: Option<PermId>, p: PlayerId, n: i32) -> i32 {
-    let (k, add) = by
-        .map_or((1, 0), |b| (crate::engine::damage::times(g, b, from, p), crate::engine::damage::plus(g, b, from, p)));
-    n.saturating_mul(k).saturating_mul(stagger_mult(g, p)).saturating_add(add)
+fn poison_kills(g: &Game, by: PlayerId, q: PlayerId, n: i32) -> bool {
+    n > 0
+        && !prevents_damage(g, q, Some(by))
+        && repl::poison_ok(g, q)
+        && (g.player(q).poison as i32).saturating_add(repl::counters(
+            g,
+            by,
+            repl::On::Player(q),
+            repl::Ctr::Poison,
+            n,
+            repl::Path::POISON,
+        )) >= 10
+        && !crate::impls::t0_giada::cant_lose(g, q)
 }
 
 /// p loses n life (or is dealt n damage) from src. Python's `lose_life`.
@@ -108,20 +123,24 @@ pub fn lose_life_dealt(
     let mut n = n;
     if damage {
         // (the permanent dealing it, where the caller says: `Game::damage_src`)
-        n = if kind == "combat" {
-            combat_amount(g, src, g.damage_src, p, n) // (combat.rs has applied Gisela)
-        } else {
-            crate::engine::damage::amount(g, src, g.damage_src, p, n)
-        };
+        if crate::engine::damage::source_prevented(g, g.damage_src, kind == "combat") {
+            return Ok(0);
+        }
+        n = crate::engine::damage::chosen_amount(g, src, g.damage_src, p, n)?;
         if n <= 0 {
             return Ok(0);
         }
     }
     let dealt_n = n; // the damage dealt: Bloodletter's doubling below is of the life lost
+    if damage && prevents_damage(g, p, src) {
+        return Ok(0);
+    }
+    if damage && g.damage_src.is_some_and(|s| crate::engine::combat::kw(g, s, "infect")) {
+        repl::give_poison(g, src.unwrap_or(p), p, dealt_n, repl::Path::POISON);
+        return Ok(dealt_n);
+    }
     if locked {
-        // the life total can't change: nothing is lost, but damage that is not prevented was dealt, and Phyrexian
-        // Unlife's poison counters are no change of the life total
-        if !damage || prevents_damage(g, p, src) {
+        if !damage {
             return Ok(0);
         }
         crate::impls::tymna_cards::unlife_infect(g, p, dealt_n);
@@ -202,6 +221,13 @@ pub fn creature_damage(g: &Game, actor: PlayerId, src: Option<PermId>, m: PermId
     n
 }
 
+fn chosen_creature_damage(g: &Game, actor: PlayerId, src: Option<PermId>, m: PermId, n: i32) -> Res<i32> {
+    if damage_is_prevented(g, src, m) {
+        return Ok(0);
+    }
+    crate::engine::damage::chosen_amount(g, Some(actor), src, g.perm(m).owner, n)
+}
+
 /// is all damage from `src` to creature m prevented: by what protects m, what silences the source, or protection?
 pub fn damage_is_prevented(g: &Game, src: Option<PermId>, m: PermId) -> bool {
     repl::no_damage(g, m)
@@ -271,7 +297,7 @@ pub fn put_damage(g: &mut Game, src: Option<PermId>, m: PermId, n: i32) {
 /// `n` damage from `src` to creature m, one part of an event whose deaths the caller brings about (a sweeper): has
 /// it done m in?
 pub fn strike(g: &mut Game, actor: PlayerId, src: Option<PermId>, m: PermId, n: i32) -> Res<bool> {
-    let d = creature_damage(g, actor, src, m, n);
+    let d = chosen_creature_damage(g, actor, src, m, n)?;
     if d <= 0 {
         return Ok(false);
     }
@@ -354,7 +380,7 @@ pub fn damage_by_sources(g: &mut Game, actor: PlayerId, hits: &[(Option<PermId>,
             continue;
         }
         let deathtouch = src.is_some_and(|s| has_deathtouch(g, s));
-        let d = creature_damage(g, actor, src, m, n);
+        let d = chosen_creature_damage(g, actor, src, m, n)?;
         if d > 0 {
             put_damage(g, src, m, d);
             each[i] = d;

@@ -111,7 +111,6 @@ fn shock_estimate_does_not_spend_mana_from_a_diamond_entering_tapped() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn victim_can_prevent_one_damage_before_emancipation_triples_it() {
     let mut g = game();
     perm(&mut g, P, "Fiery Emancipation");
@@ -123,7 +122,6 @@ fn victim_can_prevent_one_damage_before_emancipation_triples_it() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn a_creatures_noncombat_infect_damage_to_a_player_is_poison() {
     let mut g = game();
     let src = perm(&mut g, P, "Blightsteel Colossus");
@@ -286,7 +284,6 @@ fn hideout_and_its_basic_each_trigger_landfall() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn source_prevention_also_stops_noncombat_damage_to_a_player() {
     let mut g = game();
     let src = body(&mut g, P, 4);
@@ -373,7 +370,6 @@ fn damage_to_a_phased_walker_does_nothing() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn tajic_does_not_prevent_damage_to_a_planeswalker() {
     let mut g = game();
     perm(&mut g, Q, "Tajic, Legion's Edge");
@@ -489,7 +485,6 @@ fn shock_does_not_buy_a_meathook_x_that_cannot_change_the_board() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn combat_kill_estimate_agrees_with_actual_prevention_order() {
     let mut g = game();
     perm(&mut g, P, "Fiery Emancipation");
@@ -504,7 +499,6 @@ fn combat_kill_estimate_agrees_with_actual_prevention_order() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn a_persons_face_damage_keeps_the_identity_of_its_source() {
     let mut g = game();
     person(&mut g, P, &[]);
@@ -516,7 +510,6 @@ fn a_persons_face_damage_keeps_the_identity_of_its_source() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn inferno_titans_lethal_face_branch_still_has_lifelink() {
     let mut g = game();
     let titan = perm(&mut g, P, "Inferno Titan");
@@ -649,7 +642,6 @@ fn generated_drain_kill_claims_match_resolution() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn a_battles_controller_determines_damage_multipliers_not_its_protector() {
     let mut g = game();
     perm(&mut g, P, "Twinflame Tyrant");

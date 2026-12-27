@@ -159,7 +159,9 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
 pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &str, spell: Option<CardId>) -> Res {
     let owner = g.perm(m).owner;
     let mut kind: Sym = intern(kind);
-    let damage = dmg_amount(kind, "dmg").map(|n| crate::engine::damage::amount(g, actor, g.damage_src, owner, n));
+    let damage = dmg_amount(kind, "dmg")
+        .map(|n| crate::engine::damage::chosen_amount(g, actor, g.damage_src, owner, n))
+        .transpose()?;
     if let Some(d) = damage {
         kind = intern(&format!("dmg{d}")); // what is dealt, after everything that changes the amount
     }

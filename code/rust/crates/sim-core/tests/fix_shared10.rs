@@ -1,0 +1,57 @@
+//! Follow-up regressions for the shared engine repair.
+use sim_core::control::Answer;
+use sim_core::engine::life;
+use sim_core::human::script::ScriptHuman;
+use sim_core::ids::PlayerId;
+use sim_core::state::{Game, Step};
+use sim_core::testkit::*;
+use std::sync::Arc;
+const P: PlayerId = PlayerId(0);
+const Q: PlayerId = PlayerId(1);
+fn game() -> Game {
+    let mut g = table(&["arzakon", "krenko-mono-red-goblins", "captain_sisay"]);
+    g.round = 6;
+    g.active = Some(P);
+    g.step = Step::Main1;
+    for p in [P, Q, PlayerId(2)] {
+        g.player_mut(p).hand.clear();
+    }
+    g
+}
+#[test]
+fn a_person_orders_damage_replacements_for_their_creature() {
+    let mut g = game();
+    perm(&mut g, P, "Fiery Emancipation");
+    perm(&mut g, Q, "Gisela, Blade of Goldnight");
+    let m = token(&mut g, Q, 1);
+    g.perm_mut(m).tgh = 20;
+    let h = Arc::new(ScriptHuman::from_fn(|r| {
+        Answer::Pick(r.choices.iter().position(|s| s.contains("multiply")).unwrap_or(0))
+    }));
+    g.humans.add(Q, h.clone());
+    assert_eq!(life::damage_creatures(&mut g, P, None, &[(m, 3)]).unwrap(), 4);
+    assert!(!h.asked_kind("replacement").is_empty());
+}
+#[test]
+fn noncombat_infect_uses_the_sources_poison_replacements() {
+    let mut g = game();
+    let src = perm(&mut g, P, "Blightsteel Colossus");
+    perm(&mut g, P, "Vorinclex, Monstrous Raider");
+    g.damage_src = Some(src);
+    g.player_mut(Q).life_locked = true;
+    assert_eq!(life::lose_life_dealt(&mut g, Q, 3, Some(P), "burn", None).unwrap(), 3);
+    assert_eq!((g.player(Q).life, g.player(Q).poison), (40, 6));
+}
+#[test]
+fn razia_redirect_does_not_apply_its_controllers_multiplier_again() {
+    let mut g = game();
+    perm(&mut g, P, "Razia, Boros Archangel");
+    perm(&mut g, P, "Fiery Emancipation");
+    let saved = token(&mut g, P, 2);
+    let hit = token(&mut g, Q, 5);
+    let bolt = card(&g, "Lightning Bolt");
+    sim_core::engine::removal::apply_removal(&mut g, Some(Q), saved, "dmg3", Some(bolt)).unwrap();
+    assert!(g.perm(saved).on_bf);
+    assert!(g.perm(hit).on_bf);
+    assert_eq!(life::marked(&g, hit), 3);
+}

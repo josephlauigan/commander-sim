@@ -1054,11 +1054,11 @@ fn decide_strike(
     a: PermId,
     step: &DamageStep,
     planned: &mut Vec<(PermId, i32)>,
-) -> Option<Strike> {
+) -> Res<Option<Strike>> {
     let d = c.d;
     let x = g.perm(a);
     if !x.on_bf || x.phased || x.owner != p || g.out_of_combat.contains(&a) {
-        return None; // removed from combat
+        return Ok(None); // removed from combat
     }
     let blocker = c.assign.iter().find(|x| x.0 == a).map(|x| x.1);
     // a blocker that left, phased out or changed controller deals and takes nothing; its attacker stays blocked
@@ -1067,7 +1067,7 @@ fn decide_strike(
     let a_hits = step.hits(g, a);
     let b_hits = b.is_some_and(|b| step.hits(g, b));
     if !a_hits && !b_hits {
-        return None;
+        return Ok(None);
     }
     let mut ap = if a_hits { epow(g, a).max(0) } else { 0 };
     if repl::source_prevented(g, a) || repl::dovin(g, a) {
@@ -1105,16 +1105,20 @@ fn decide_strike(
         }
         planned.push((b, assign_b));
     }
-    let strike_on = |src: PermId, to: PermId, n: i32| {
+    let strike_on = |src: PermId, to: PermId, n: i32| -> Res<Option<(PermId, i32)>> {
         if n <= 0 {
-            return None;
+            return Ok(None);
         }
         let to = taker(g, to); // Heroic Sacrifice
-        let n = if damage_lands(g, src, to) { scaled(g, n, src, g.perm(src).owner, g.perm(to).owner) } else { 0 };
-        (n > 0).then_some((to, n))
+        let n = if damage_lands(g, src, to) {
+            crate::engine::damage::chosen_amount(g, Some(g.perm(src).owner), Some(src), g.perm(to).owner, n)?
+        } else {
+            0
+        };
+        Ok((n > 0).then_some((to, n)))
     };
-    let to_b = b.and_then(|b| strike_on(a, b, assign_b));
-    let to_a = b.filter(|_| b_hits).and_then(|b| strike_on(b, a, epow(g, b).max(0)));
+    let to_b = b.map(|b| strike_on(a, b, assign_b)).transpose()?.flatten();
+    let to_a = b.filter(|_| b_hits).map(|b| strike_on(b, a, epow(g, b).max(0))).transpose()?.flatten();
     let aim = match c.to_walker.iter().find(|x| x.0 == a) {
         None => Aim::Player,
         Some(&(_, w)) => {
@@ -1132,7 +1136,7 @@ fn decide_strike(
     };
     let lifelink =
         (crate::engine::life::has_lifelink(g, a), b.is_some_and(|b| crate::engine::life::has_lifelink(g, b)));
-    Some(Strike { combat, a, b, to_b, to_a, past, aim, lifelink })
+    Ok(Some(Strike { combat, a, b, to_b, to_a, past, aim, lifelink }))
 }
 
 /// one combat damage step for every defender: all damage is decided, then all of it is dealt (CR 510.2), then the
@@ -1149,7 +1153,11 @@ fn resolve_damage(
     let mut planned = vec![];
     let mut strikes = vec![];
     for (i, c) in combats.iter().enumerate().filter(|x| live[x.0]) {
-        strikes.extend(c.atk.iter().filter_map(|&a| decide_strike(g, p, i, c, a, step, &mut planned)));
+        for &a in &c.atk {
+            if let Some(s) = decide_strike(g, p, i, c, a, step, &mut planned)? {
+                strikes.push(s);
+            }
+        }
     }
     let mut conn: Vec<Vec<PermId>> = vec![vec![]; combats.len()];
     let mut judged: Vec<Vec<PermId>> = vec![vec![]; combats.len()]; // --- cloud-gaps: Judgment of Alexander
@@ -1243,7 +1251,7 @@ fn deal_strike(
     if dmg > 0 {
         match s.aim {
             Aim::Walker(w) if damage_lands(g, a, w) => {
-                let dmg = scaled(g, dmg, a, p, d);
+                let dmg = crate::engine::damage::chosen_amount(g, Some(p), Some(a), g.perm(w).owner, dmg)?;
                 crate::engine::damage::lose_loyalty(g, w, dmg);
                 dealt.objects.push((w, s.combat));
                 *tot = tot.saturating_add(dmg);
@@ -1253,7 +1261,7 @@ fn deal_strike(
                 jitte_once(g, dealt, a)?;
             }
             Aim::Battle(w) if damage_lands(g, a, w) => {
-                let dmg = scaled(g, dmg, a, p, d);
+                let dmg = crate::engine::damage::chosen_amount(g, Some(p), Some(a), g.perm(w).owner, dmg)?;
                 crate::impls::card_models3::battle_mark(g, a, w, dmg); // --- card-models-3: a battle
                 dealt.objects.push((w, s.combat));
                 total = total.saturating_add(dmg);
@@ -1295,7 +1303,7 @@ fn hit_player(
     judged: &mut Vec<PermId>,
 ) -> Res<i32> {
     let a = s.a;
-    let base = crate::impls::t3_aurelia::gisela_scale(g, d, dmg); // (lose_life applies Fiery Emancipation and Stagger)
+    let base = dmg;
     if base <= 0 || !g.player(d).alive {
         return Ok(0);
     }
@@ -1339,16 +1347,10 @@ fn hit_player(
     // damage dealt to the player: the "deals combat damage to a player" triggers, lifelink and commander
     // damage follow below (they were skipped for infect). No creature -1/-1 counters here: blocked damage is
     // plain damage.
-    let amount = if kw(g, a, "infect") {
-        let dealt = crate::engine::life::combat_amount(g, Some(p), Some(a), d, base);
-        crate::impls::karn_cards::infect_hit(g, a, d, dealt)?;
-        dealt // poison counters instead of life loss: the damage is still dealt
-    } else {
-        let prev = g.damage_src.replace(a); // who deals it
-        let r = crate::engine::life::lose_life_dealt(g, d, base, Some(p), "combat", None);
-        g.damage_src = prev;
-        r?
-    };
+    let prev = g.damage_src.replace(a);
+    let r = crate::engine::life::lose_life_dealt(g, d, base, Some(p), "combat", None);
+    g.damage_src = prev;
+    let amount = r?;
     if amount <= 0 {
         return Ok(0);
     }

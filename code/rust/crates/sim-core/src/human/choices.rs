@@ -651,7 +651,10 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
     let src = by.map(|b| b.0);
     let m = match t {
         Target::Player(q) => {
-            let dealt = engine::life::lose_life_dealt(g, q, n, Some(p), intern(kind), None)?;
+            let prev = std::mem::replace(&mut g.damage_src, src);
+            let r = engine::life::lose_life_dealt(g, q, n, Some(p), intern(kind), None);
+            g.damage_src = prev;
+            let dealt = r?;
             if let Some((s, ll)) = by {
                 engine::life::lifelink(g, s, ll, dealt)?;
             }

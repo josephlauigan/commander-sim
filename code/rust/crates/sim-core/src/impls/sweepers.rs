@@ -9,7 +9,7 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
-use crate::engine::life::{check_state, damage_creatures, lose_life, marked};
+use crate::engine::life::{check_state, damage_creatures, marked};
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::values::{
@@ -343,7 +343,15 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         .min_by_key(|&q| g.player(q).life)
     {
         crate::glog!(g, "    Inferno Titan deals 3 damage to {}", g.player(q).name);
-        lose_life(g, q, 3, Some(p), "burn", None)?;
+        crate::human::choices::apply_damage_by(
+            g,
+            p,
+            crate::human::Target::Player(q),
+            3,
+            "Inferno Titan",
+            "burn",
+            crate::human::choices::by(g, Some(src)),
+        )?;
         return check_state(g);
     }
     // (cost to kill, value) per target

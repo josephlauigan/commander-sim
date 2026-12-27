@@ -530,7 +530,9 @@ fn razia_redirect(g: &mut Game, owner_p: PlayerId, m: PermId, kind: Sym) -> Res<
     };
     g.perm_mut(r).tapped = true;
     crate::glog!(g, "    Razia redirects {n} damage from {} to {}", g.perm(m).name, g.perm(v).name);
-    apply_removal(g, Some(owner_p), v, &format!("dmg{n}"), None)?;
+    // `kind` already carries the modified amount. Redirection keeps the original source and never reapplies it.
+    let by = g.damage_src.map(|s| g.perm(s).owner);
+    crate::engine::removal::apply_removal_rest(g, by, v, intern(&format!("dmg{n}")), None)?;
     Ok(true)
 }
 

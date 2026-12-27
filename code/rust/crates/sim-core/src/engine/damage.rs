@@ -36,20 +36,113 @@ pub fn plus(g: &Game, by: PlayerId, from: Option<PermId>, to: PlayerId) -> i32 {
     g.player(by).perms.iter().filter(|&m| thor(m)).count() as i32
 }
 
-/// the damage dealt when a source of `by`'s (None: no controller known) would deal `n` to a permanent or player of
-/// `to`'s, before prevention
+/// A replacement/prevention step. Keep each effect separate so its affected player may order it (CR 616.1).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Change {
+    Half,
+    Multiply(i32),
+    Add,
+}
+impl Change {
+    fn apply(self, n: i32) -> i32 {
+        if n <= 0 {
+            return 0;
+        } // CR 120.8: no damage event remains
+        match self {
+            Self::Half => n / 2,
+            Self::Multiply(k) => n.saturating_mul(k),
+            Self::Add => n.saturating_add(1),
+        }
+    }
+    fn rank(self) -> u8 {
+        match self {
+            Self::Half => 0,
+            Self::Multiply(_) => 1,
+            Self::Add => 2,
+        }
+    }
+    fn label(self) -> String {
+        match self {
+            Self::Half => "prevent half, rounded up (Gisela)".into(),
+            Self::Multiply(k) => format!("multiply damage by {k}"),
+            Self::Add => "add 1 damage (Thor)".into(),
+        }
+    }
+}
+fn changes(g: &Game, by: Option<PlayerId>, from: Option<PermId>, to: PlayerId) -> Vec<Change> {
+    let mut out = vec![];
+    let (half, double) = crate::impls::t3_aurelia::gisela_effects(g, to);
+    if !g.unpreventable() {
+        out.extend((0..half).map(|_| Change::Half));
+    }
+    out.extend((0..double).map(|_| Change::Multiply(2)));
+    if let Some(by) = by {
+        for &m in &g.player(by).perms {
+            let x = g.perm(m);
+            if x.phased {
+                continue;
+            }
+            let k = match crate::engine::values::card_name(g, m) {
+                Some("Fiery Emancipation") => 3,
+                Some("Angrath's Marauders") => 2,
+                Some("Twinflame Tyrant") if by != to => 2,
+                _ => 1,
+            };
+            if k != 1 {
+                out.push(Change::Multiply(k));
+            }
+        }
+        let k = crate::impls::kuja::flare_star(g, from.filter(|&m| g.perm(m).owner == by));
+        if k != 1 {
+            out.push(Change::Multiply(k));
+        }
+        out.extend((0..plus(g, by, from, to)).map(|_| Change::Add));
+    }
+    let k = crate::engine::life::stagger_mult(g, to);
+    if k != 1 {
+        out.push(Change::Multiply(k));
+    }
+    out.sort_by_key(|c| c.rank());
+    out
+}
+fn ordered(n: i32, cs: &[Change]) -> i32 {
+    cs.iter().fold(n.max(0), |n, c| c.apply(n))
+}
+/// The damage after replacements, in the order minimizing damage for the affected player. Estimates use this same
+/// calculation; actual events use `chosen_amount` so a person can choose another legal order.
 pub fn amount(g: &Game, by: Option<PlayerId>, from: Option<PermId>, to: PlayerId, n: i32) -> i32 {
-    if n <= 0 {
-        return 0;
+    ordered(n, &changes(g, by, from, to))
+}
+pub fn chosen_amount(g: &Game, by: Option<PlayerId>, from: Option<PermId>, to: PlayerId, n: i32) -> Res<i32> {
+    let mut cs = changes(g, by, from, to);
+    let mut n = n.max(0);
+    while !cs.is_empty() && n > 0 {
+        let mut high = cs.clone();
+        high.sort_by_key(|c| match c {
+            Change::Add => 0,
+            Change::Multiply(_) => 1,
+            Change::Half => 2,
+        });
+        if !crate::human::is_human(g, to) || ordered(n, &cs) == ordered(n, &high) {
+            return Ok(ordered(n, &cs));
+        }
+        let labels = cs.iter().map(|c| c.label()).collect::<Vec<_>>();
+        let i = crate::human::choices::choose_one(g, to, "replacement", "Damage: apply which effect next?", &labels)?;
+        n = cs.remove(i).apply(n);
     }
-    let (k, add) = by.map_or((1, 0), |b| (times(g, b, from, to), plus(g, b, from, to)));
-    let m = n.saturating_mul(k).saturating_mul(crate::engine::life::stagger_mult(g, to));
-    // (an addition is made before a halving and after a doubling: the order its victim picks)
-    if add != 0 && !g.unpreventable() && crate::impls::t3_aurelia::has_gisela(g, to) {
-        return crate::impls::t3_aurelia::gisela_scale(g, to, m.saturating_add(add));
-    }
-    let m = crate::impls::t3_aurelia::gisela_scale(g, to, m);
-    if m > 0 { m.saturating_add(add) } else { 0 }
+    Ok(n)
+}
+
+/// Source prevention common to player and permanent damage; combat-only fogs never stop noncombat damage.
+pub fn source_prevented(g: &Game, from: Option<PermId>, combat: bool) -> bool {
+    from.is_some_and(|m| {
+        if combat {
+            crate::engine::repl::source_prevented(g, m) || crate::engine::repl::dovin(g, m)
+        } else {
+            !g.unpreventable()
+                && (crate::impls::mine::damage_prevented(g, m) || crate::impls::rules::dovin_blocked(g, m))
+        }
+    })
 }
 
 // ------------------------------------------------------------------ one event
@@ -211,7 +304,7 @@ pub fn walker_hit(
         return Ok(0);
     }
     let owner = x.owner;
-    let d = amount(g, Some(by), from, owner, n);
+    let d = chosen_amount(g, Some(by), from, owner, n)?;
     if d <= 0 {
         return Ok(0);
     }

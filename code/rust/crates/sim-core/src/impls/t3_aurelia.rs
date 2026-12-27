@@ -519,10 +519,22 @@ pub fn has_gisela(g: &Game, victim: PlayerId) -> bool {
 /// Gisela an opponent of theirs controls, half prevented (rounded up) once per Gisela they control. The affected
 /// player orders the replacements: halves first, then doubles.
 pub fn gisela_scale(g: &Game, victim: PlayerId, n: i32) -> i32 {
-    if n <= 0 || g.hooks.is_empty() {
-        return n;
+    let (halve, double) = gisela_effects(g, victim);
+    let mut n = n;
+    if !g.unpreventable() {
+        for _ in 0..halve {
+            n /= 2;
+        }
     }
-    let Some(gc) = g.db.id(GISELA) else { return n };
+    n.saturating_mul(1 << double.min(20))
+}
+
+/// Each independently applicable Gisela effect (CR 616.1).
+pub(crate) fn gisela_effects(g: &Game, victim: PlayerId) -> (u32, u32) {
+    if g.hooks.is_empty() {
+        return (0, 0);
+    }
+    let Some(gc) = g.db.id(GISELA) else { return (0, 0) };
     let (mut halve, mut double) = (0u32, 0u32);
     for q in g.players.iter().filter(|q| q.alive) {
         let k = q.perms.iter().filter(|&&m| live(g, m) && g.perm(m).cd == Some(gc)).count() as u32;
@@ -532,13 +544,7 @@ pub fn gisela_scale(g: &Game, victim: PlayerId, n: i32) -> i32 {
             double += k;
         }
     }
-    let mut n = n;
-    if !g.unpreventable() {
-        for _ in 0..halve {
-            n /= 2;
-        }
-    }
-    n.saturating_mul(1 << double.min(20))
+    (halve, double)
 }
 
 // ================================================================== Iroas, God of Victory
