@@ -95,7 +95,6 @@ fn copied_ability(g: &mut Game, m: PermId, word: &'static str, target: &'static 
 }
 
 #[test]
-#[ignore = "advc10: copies of an ability skip the legality check, open"]
 fn a_copied_venser_ability_does_not_exile_a_card_twice() {
     let mut g = game();
     let venser = perm(&mut g, P1, "Venser, the Sojourner");
@@ -108,7 +107,6 @@ fn a_copied_venser_ability_does_not_exile_a_card_twice() {
 
 // ------------------------------------------------------------------ adventures
 #[test]
-#[ignore = "advc10: an adventure with no target fizzles, open"]
 fn faith_and_grief_with_no_target_resolves_and_goes_on_its_adventure() {
     let mut g = game();
     let c = hand(&mut g, P1, &["Ishgard, the Holy See // Faith & Grief"])[0];
@@ -157,7 +155,6 @@ fn overture_checks_that_its_player_may_still_be_targeted() {
 
 // ------------------------------------------------------------------ Settle the Wreckage
 #[test]
-#[ignore = "advc10: Settle aimed at a player who cannot be targeted, open"]
 fn an_ai_does_not_waste_settle_on_a_hexproof_attacker() {
     let mut g = game();
     let attackers: Vec<_> = (0..3).map(|_| perm(&mut g, P0, "Baneslayer Angel")).collect();
@@ -197,7 +194,6 @@ fn shielded(g: &mut Game, p: PlayerId, name: &str) -> PermId {
 }
 
 #[test]
-#[ignore = "advc10: a regeneration shield stops -X/-X, open"]
 fn a_shield_does_not_save_from_toughness_zero() {
     let mut g = game();
     let m = shielded(&mut g, P0, "Serra Angel");
@@ -238,7 +234,6 @@ fn a_shield_is_used_once_and_does_not_stop_a_sacrifice_or_no_regeneration() {
 
 // ------------------------------------------------------------------ Phyresis Outbreak
 #[test]
-#[ignore = "advc10: an Army survives Phyresis Outbreak, open"]
 fn phyresis_outbreak_kills_an_army_and_a_big_creature() {
     let mut g = game();
     zones::amass(&mut g, P0, 1).unwrap();
@@ -290,7 +285,6 @@ fn a_spell_with_a_mandatory_target_is_not_cast_with_none() {
 }
 
 #[test]
-#[ignore = "advc10: target permanent refuses a land, open"]
 fn target_permanent_takes_a_land() {
     let mut refused = vec![];
     for name in ["Beast Within", "Vindicate", "Generous Gift", "Chaos Warp", "Assassin's Trophy"] {
@@ -333,7 +327,6 @@ fn a_copied_karn_ability_does_not_exile_a_card_twice() {
 }
 
 #[test]
-#[ignore = "advc10: an AI copy hands a helpful mode to an opponent, open"]
 fn an_ai_copy_of_a_helpful_mode_stays_helpful() {
     let mut g = game();
     let mine = perm(&mut g, P1, "Serra Angel");
