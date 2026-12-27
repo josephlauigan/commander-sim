@@ -498,7 +498,7 @@ fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 /// what casting c with k extra payments of {1}{G} costs p: the extra payments are an additional cost added before every
 /// increase and reduction, so the engine prices them with the printed cost (CR 601.2f: a discount the spell's own cost had no
 /// generic mana to take goes to the kicker: Emerald Medallion on Joraga Warcaller; a tax is added to the same total)
-fn kicked_cost(g: &Game, p: PlayerId, c: CardId, k: u32) -> Cost {
+pub(crate) fn kicked_cost(g: &Game, p: PlayerId, c: CardId, k: u32) -> Cost {
     let pips = format!("{}{}", g.db.get(c).pips, "G".repeat(k as usize));
     cost_of_with(g, p, c, k as i32, &pips)
 }
@@ -551,8 +551,19 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !cast_card(g, p, c, "hand", Ctx { kicks: k, ..Ctx::default() })?.resolved() {
         return Ok(true);
     }
+    after_kicks(g, p, c, k, &before)?;
+    Ok(true)
+}
+
+/// Galadhrim Brigade's squad and Joraga Warcaller's multikicker, both {1}{G}
+pub(crate) fn has_squad_or_multikicker(name: &str) -> bool {
+    name == BRIGADE || name == JORAGA
+}
+
+/// what paying them `k` times does once the creature cast has entered (`before`: p's permanents as it was cast)
+pub(crate) fn after_kicks(g: &mut Game, p: PlayerId, c: CardId, k: u32, before: &[PermId]) -> Res {
     let Some(m) = g.player(p).perms.iter().copied().find(|&m| !before.contains(&m) && g.perm(m).cd == Some(c)) else {
-        return Ok(true);
+        return Ok(());
     };
     if named(g, m, JORAGA) {
         // enters with a +1/+1 counter for each time it was kicked
@@ -565,7 +576,7 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
         crate::glog!(g, "    {} makes {k} token copies (squad)", g.db.get(c).name);
     }
-    Ok(true)
+    Ok(())
 }
 
 // ================================================================== lands: Three Tree City, Wirewood Lodge, Yavimaya

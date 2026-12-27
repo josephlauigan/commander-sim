@@ -33,8 +33,9 @@ pub enum Fodder {
 
 /// p's permanents that fit "sacrifice a `what`", in play order
 pub(crate) fn sac_candidates(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) -> Vec<PermId> {
-    let art = what.contains("artifact") || what == "permanent";
-    let cre = what.contains("creature") || what == "permanent";
+    let any = what == "permanent" || what == "nonland permanent";
+    let art = what.contains("artifact") || any;
+    let cre = what.contains("creature") || any;
     let mut cands: Vec<PermId> = g
         .player(p)
         .perms
@@ -48,17 +49,36 @@ pub(crate) fn sac_candidates(g: &Game, p: PlayerId, what: &str, exclude: Option<
                 && !no_sac(g, m)
                 && ((cre && g.is_creature(m))
                     || (art && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
-                    || what == "permanent")
+                    || any)
         })
         .collect();
     if what.contains("green") {
         cands.retain(|&m| colors_of(g, m).has('G'));
     }
+    if what == "legendary creature" {
+        cands.retain(|&m| crate::impls::mine::is_legendary(g, m));
+    }
+    if what == "nonland permanent" {
+        cands.retain(|&m| !g.perm(m).cd.is_some_and(|c| g.db.get(c).land));
+    }
     cands
 }
 
+/// "As an additional cost, sacrifice a (what) or pay {n}" (Lash of the Balrog, Louisoix's Sacrifice): what and n
+pub(crate) fn sac_or_pay(g: &Game, c: CardId) -> Option<(String, u32)> {
+    let d = g.db.get(c);
+    if d.tag(Tag::Sacor4) {
+        return Some(("creature".to_string(), 4));
+    }
+    d.abilities.iter().find_map(|a| {
+        let crate::dsl::model::Ability::AdditionalCost { text } = a else { return None };
+        let n = text.split_once("or pay {")?.1.split_once('}')?.0.parse().ok()?;
+        Some((sac_phrase(text)?, n))
+    })
+}
+
 pub fn sac_fodder(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) -> Option<Fodder> {
-    let art = what.contains("artifact") || what == "permanent";
+    let art = what.contains("artifact") || what == "permanent" || what == "nonland permanent";
     let cands = sac_candidates(g, p, what, exclude);
     // --- phase4-values: by the sacrificing player's reading
     let best = crate::ai::values::read_as(g, p, || min_by(&cands, |m| sac_worth(g, m)));
@@ -83,14 +103,41 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
             .collect();
     enum Choice {
         Land(crate::ids::PermId),
+        Bounce(PermId),
         Sac(Fodder),
         Discard,
         Tap(PermId),
         Behold(crate::impls::t12_lathril::Behold),
     }
     for t in texts {
+        // "you may exile any number of white cards" (March): none is a number too, so it can always be paid; a
+        // person says how many as they cast it. "... or pay {n}": a person chooses that too (`human::cast_inner`)
+        if t.contains("you may exile any number of") || (crate::human::is_human(g, p) && t.contains("or pay {")) {
+            continue;
+        }
         let mut choice = None;
-        if t.contains("sacrifice a land") {
+        if t.contains("return a land you control to its owner's hand") {
+            let lands = g.player(p).lands.clone();
+            // a tapped one first (its mana is had), a basic first
+            let key = |l: PermId| {
+                let basic = BASIC_LANDS.contains(&&*g.db.get(g.perm(l).card()).name);
+                (!g.perm(l).tapped as i32 as f64) * 2.0 + (!basic as i32 as f64)
+            };
+            if crate::human::is_human(g, p) && !dry {
+                let labels: Vec<String> = lands
+                    .iter()
+                    .map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m)))
+                    .collect();
+                let prompt = format!("{}: return which land to your hand?", g.db.get(c).name);
+                let Some(k) = crate::human::choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?
+                else {
+                    return Ok(false);
+                };
+                choice = Some(Choice::Bounce(lands[k]));
+            } else {
+                choice = min_by(&lands, key).map(Choice::Bounce);
+            }
+        } else if t.contains("sacrifice a land") {
             let lands = g.player(p).lands.clone();
             // a tapped basic first
             let key = |l: crate::ids::PermId| {
@@ -105,8 +152,9 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
         {
             // practice mode: the person chooses what to sacrifice (Natural Order's green creature ...), any permanent
             // of the kind but one that can't be sacrificed; a Treasure counts for an artifact cost
-            let art = what.contains("artifact") || what == "permanent";
-            let cre = what.contains("creature") || what == "permanent";
+            let any = what == "permanent" || what == "nonland permanent";
+            let art = what.contains("artifact") || any;
+            let cre = what.contains("creature") || any;
             let mut cands: Vec<PermId> = g
                 .player(p)
                 .perms
@@ -118,11 +166,17 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
                         && !no_sac(g, m)
                         && ((cre && g.is_creature(m))
                             || (art && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
-                            || what == "permanent")
+                            || any)
                 })
                 .collect();
             if what.contains("green") {
                 cands.retain(|&m| colors_of(g, m).has('G'));
+            }
+            if what == "legendary creature" {
+                cands.retain(|&m| crate::impls::mine::is_legendary(g, m));
+            }
+            if what == "nonland permanent" {
+                cands.retain(|&m| !g.perm(m).cd.is_some_and(|c| g.db.get(c).land));
             }
             let treasure = art && g.player(p).treasures > 0;
             // "sacrifice a creature or discard a card" (Bone Shards): discarding is the other way to pay
@@ -197,6 +251,9 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
             continue;
         }
         match choice {
+            Choice::Bounce(l) => {
+                crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Hand));
+            }
             Choice::Land(l) => {
                 let cd = g.perm(l).card();
                 crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
@@ -272,7 +329,9 @@ fn sac_phrase(t: &str) -> Option<String> {
         "creature or artifact",
         "creature",
         "artifact",
+        "nonland permanent",
         "permanent",
+        "legendary creature",
     ] {
         if rest.starts_with(kind) {
             return Some(kind.to_string());
@@ -1642,6 +1701,8 @@ fn to_gy_or_exile(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym, ex
     let o = gy_of(ctx, p);
     if zone == "gy" || ctx.exile_after || ctx.gy_exile || exile {
         g.player_mut(o).exile.push(c);
+    } else if ctx.mode == Some(intern("buyback")) {
+        g.player_mut(o).hand.push(c); // CR 702.27a: the buyback was paid
     } else {
         g.player_mut(o).gy.push(c);
     }

@@ -1290,8 +1290,15 @@ fn mulch_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 }
 
 /// kicked when {2} more is available
-fn grow(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let n = if can_pay(g, p, 2, "", false) && pay(g, p, 2, "", false)?.checked() { 2 } else { 1 };
+fn grow(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    // (a person pays the kicker as they cast it, `human::specs`; the AI as it resolves)
+    let n = if crate::human::is_human(g, p) {
+        1 + ctx.kicks.min(1)
+    } else if can_pay(g, p, 2, "", false) && pay(g, p, 2, "", false)?.checked() {
+        2
+    } else {
+        1
+    };
     land_ramp(g, p, n, false)?;
     Ok("gy")
 }

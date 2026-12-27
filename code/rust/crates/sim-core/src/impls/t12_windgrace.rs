@@ -981,10 +981,19 @@ fn rage_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
+/// Constant Mists cast from the menu (a person's, or a free cast): no combat damage this turn. (The AI casts it in the
+/// declare-blockers window, `mists_defend`.)
+fn mists_resolve(g: &mut Game, _p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    g.fog = Some(g.turn_stamp());
+    crate::glog!(g, "    Constant Mists prevents all combat damage this turn");
+    Ok("gy")
+}
+
 // ================================================================== registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Constant Mists")?;
     c.hand_defend = Some(mists_defend);
+    c.resolve = Some(mists_resolve);
     c.prio = Some(|_, _, _| 0); // a response only (`mists_defend`)
     walker(r, db, "Nissa of Shadowed Boughs", &NISSA)?;
     let c = r.card(db, "Nissa of Shadowed Boughs")?;

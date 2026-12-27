@@ -806,3 +806,96 @@ fn a_creature_convokes_for_its_colours_and_sisays_tokens_have_theirs() {
     });
     assert_eq!(plants, vec![Colors::from_letters("G"); 3]);
 }
+
+/// a person's buyback, overload, multikicker and additional costs do what they are paid for
+#[test]
+fn a_persons_extra_costs_do_what_they_pay_for() {
+    use sim_core::control::{Answer, Request};
+    use sim_core::human::script::ScriptHuman;
+    use std::sync::Arc;
+    let cast = |name: &str, deck: &str, pick: &'static [&'static str], board: &[&str]| {
+        let mut g = game_of(&[deck, "krenko-mono-red-goblins"], 1);
+        lands(&mut g, P, "Forest", 3, false);
+        for n in board {
+            ready_perm(&mut g, PlayerId(1), n);
+        }
+        let c = hand(&mut g, P, &[name])[0];
+        g.humans.add(
+            P,
+            Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+                if r.kind == "priority" {
+                    return Answer::Action(serde_json::json!({"do":"pass"}));
+                }
+                let at = pick.iter().find_map(|w| r.choices.iter().position(|x| x.contains(w)));
+                Answer::Pick(at.unwrap_or(0))
+            })),
+        );
+        for colour in ['W', 'U', 'B', 'G'] {
+            g.player_mut(P).pool.add(colour, 6);
+        }
+        assert_eq!(sim_core::human::human::cast(&mut g, P, c, "hand").unwrap(), None, "{name}");
+        (g, c)
+    };
+    let named = |g: &Game, p: usize, n: &str| g.players[p].perms.iter().filter(|&&m| g.perm(m).name == n).count();
+    let (g, c) = cast("Constant Mists", "lord-windgrace-jund-lands", &["buyback: sacrifice"], &[]);
+    assert!(g.player(P).hand.contains(&c) && g.player(P).lands.len() == 2);
+    assert_eq!(g.fog, Some(g.turn_stamp()));
+    let (g, _) = cast("Damn", "isshin-mardu-attack-triggers", &["overloaded"], &["Grave Titan", "Memnite"]);
+    assert_eq!((named(&g, 1, "Grave Titan"), named(&g, 1, "Memnite")), (0, 0));
+    let (g, _) = cast("Joraga Warcaller", "marwyn-mono-green-elves", &["3 times"], &[]);
+    let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).name == "Joraga Warcaller").unwrap();
+    assert_eq!(sim_core::engine::values::epow(&g, m), 1 + 3);
+    let (g, _) = cast("Galadhrim Brigade", "marwyn-mono-green-elves", &["2 times"], &[]);
+    assert_eq!(named(&g, 0, "Galadhrim Brigade"), 3);
+    let (g, _) = cast("Grow from the Ashes", "lord-windgrace-jund-lands", &["kick it"], &[]);
+    assert_eq!(g.player(P).lands.len(), 5);
+    let (g, _) = cast("Grow from the Ashes", "lord-windgrace-jund-lands", &["no kicker"], &[]);
+    assert_eq!(g.player(P).lands.len(), 4);
+    let (g, _) = cast("Eliminate the Competition", "marwyn-mono-green-elves", &["X = 0"], &["Grave Titan"]);
+    assert_eq!(named(&g, 1, "Grave Titan"), 1);
+}
+
+/// a person's "sacrifice X creatures" (Eliminate the Competition), "exile white cards" (March of Otherworldly Light) and
+/// "return a land" (Deprive): each asked, and paid
+#[test]
+fn a_person_pays_eliminate_march_and_deprive() {
+    use sim_core::control::{Answer, Request};
+    use sim_core::engine::cast;
+    use sim_core::human::script::ScriptHuman;
+    use std::sync::Arc;
+    let person = |pick: &'static [&'static str]| {
+        Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+            if r.kind == "priority" {
+                return Answer::Action(serde_json::json!({"do":"pass"}));
+            }
+            let at = pick.iter().find_map(|w| r.choices.iter().position(|x| x.contains(w)));
+            Answer::Pick(at.unwrap_or(0))
+        }))
+    };
+    let mut g = game_of(&["marwyn-mono-green-elves", "krenko-mono-red-goblins"], 1);
+    ready_perm(&mut g, P, "Llanowar Elves");
+    ready_perm(&mut g, PlayerId(1), "Grave Titan");
+    let c = hand(&mut g, P, &["Eliminate the Competition"])[0];
+    g.humans.add(P, person(&["X = 1", "Grave Titan", "Llanowar"]));
+    g.player_mut(P).pool.add('B', 6);
+    assert_eq!(sim_core::human::human::cast(&mut g, P, c, "hand").unwrap(), None);
+    assert!(g.player(PlayerId(1)).perms.iter().all(|&m| g.perm(m).name != "Grave Titan"));
+    assert!(g.player(P).perms.iter().all(|&m| g.perm(m).name != "Llanowar Elves"));
+    // March with X = 3 for one {W} and two white cards: {X} is 3, {2} less for each card exiled
+    let mut g = game_of(&["dack-fayden-white-stax", "krenko-mono-red-goblins"], 1);
+    ready_perm(&mut g, PlayerId(1), "Krenko, Mob Boss");
+    let c = hand(&mut g, P, &["March of Otherworldly Light", "Swords to Plowshares", "Path to Exile"])[0];
+    g.humans.add(P, person(&["exile 2", "X = 4", "Krenko"]));
+    g.player_mut(P).pool.add('W', 1);
+    assert_eq!(sim_core::human::human::cast(&mut g, P, c, "hand").unwrap(), None);
+    assert_eq!(g.player(P).pool.total(), 0);
+    assert_eq!(g.player(P).hand.len(), 0, "both white cards were exiled");
+    // Deprive's cost, for the AI: a tapped land goes back to the hand
+    let mut g = game_of(&["jin_gitaxias", "krenko-mono-red-goblins"], 1);
+    let ids = lands(&mut g, P, "Island", 2, false);
+    g.perm_mut(ids[1]).tapped = true;
+    let c = hand(&mut g, P, &["Deprive"])[0];
+    assert!(cast::additional_cost(&mut g, P, c, false).unwrap());
+    assert_eq!(g.player(P).lands, vec![ids[0]]);
+    assert_eq!(g.player(P).hand.len(), 2);
+}

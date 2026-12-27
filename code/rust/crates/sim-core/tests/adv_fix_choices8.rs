@@ -1256,7 +1256,6 @@ fn a_spell_with_an_additional_cost_is_cast() {
 /// (Deprive and Louisoix's Sacrifice are counterspells: `main_options` never holds them, so only the cost and the
 /// person's cast count for them)
 #[test]
-#[ignore = "advc8: four additional costs of the pool decks have no branch and can never be paid, open"]
 fn every_additional_cost_of_the_decks_can_be_paid() {
     let bad = refused_additional(|n| NO_BRANCH.contains(&n));
     let bad: Vec<_> = bad.into_iter().filter(|x| x.contains("full board")).collect();
@@ -1265,7 +1264,6 @@ fn every_additional_cost_of_the_decks_can_be_paid() {
 
 /// a person's Lash of the Balrog at an opponent's creature: {B} and a creature, or {4} more
 #[test]
-#[ignore = "advc8: a person casts Lash of the Balrog without its additional cost, open"]
 fn a_person_pays_the_additional_cost_of_lash_of_the_balrog() {
     let (mut g, c) = full_board("Lash of the Balrog", "mikaeus");
     g.humans.add(
@@ -1288,7 +1286,6 @@ fn a_person_pays_the_additional_cost_of_lash_of_the_balrog() {
 
 /// a kicker, buyback, squad, multikicker or overload a person is not asked about
 #[test]
-#[ignore = "advc8: a person is not offered these kickers, buybacks and overloads, open"]
 fn a_person_is_offered_every_kicker() {
     let mut bad = vec![];
     for (name, deck, own) in KICKERS {

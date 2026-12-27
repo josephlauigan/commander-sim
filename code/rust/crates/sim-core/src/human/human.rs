@@ -1234,9 +1234,11 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         gymode = Some(kind);
     }
-    if d.tags.str(Tag::Wipe).is_some() && d.tags.has(Tag::Rem) && !cit && !free {
-        // overload (Cyclonic Rift, Vandalblast)
-        let whole = crate::ai::decks::wipe_cost(g, p, c);
+    let damn = cname == "Damn";
+    if (d.tags.str(Tag::Wipe).is_some() && d.tags.has(Tag::Rem) || damn) && !cit && !free {
+        // overload (Cyclonic Rift, Vandalblast, Damn)
+        let whole =
+            if damn { engine::mana::named_cost(g, p, c, 2, "WW") } else { crate::ai::decks::wipe_cost(g, p, c) };
         let text = mana::cost_text(whole.generic(), whole.pips());
         let over = format!("overloaded ({text}): every one you don't control");
         let k = if legal::spell_targets(g, p, c).is_some_and(|t| !t.is_empty()) {
@@ -1261,7 +1263,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
                 return Ok(Some(format!("Can't overload {cname}. {why}")));
             }
             crate::glog!(g, "  {me} casts {cname} overloaded");
-            engine::cast::cast_card(g, p, c, intern(&zone), Ctx::default())?.checked();
+            engine::cast::cast_card(g, p, c, intern(&zone), Ctx { overload: damn, ..Ctx::default() })?.checked();
             return Ok(None);
         }
     }
@@ -1397,6 +1399,111 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         discard_cost = k == 1;
     }
     let mut fodder = None;
+    // "... sacrifice a (creature) or pay {n}" (Lash of the Balrog, Louisoix's Sacrifice): which
+    let mut or_pay = 0;
+    if let Some((what, n)) = cast::sac_or_pay(g, c) {
+        let cands = cast::sac_candidates(g, p, &what, None);
+        let mut labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+        labels.push(format!("pay {{{n}}} more"));
+        let prompt = format!("{cname}: sacrifice which {what}, or pay {{{n}}}?");
+        let k = match cands.len() {
+            0 => 0,
+            _ => pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?),
+        };
+        match cands.get(k) {
+            Some(&m) => fodder = Some(m),
+            None => or_pay = n,
+        }
+        if or_pay > 0
+            && let Some(why) = mana::card_cost_problem(g, p, c, &cost.plus(or_pay, ""))
+        {
+            return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
+        }
+    }
+    // "sacrifice X creatures: destroy X target creatures" (Eliminate the Competition): X, the targets, the creatures
+    let mut also_sac: Vec<PermId> = vec![];
+    if cname == "Eliminate the Competition" {
+        let mut targets = crate::engine::removal::legal_targets(g, p, "destroy", "c", false, Some(c));
+        let mut mine: Vec<PermId> = cast::sac_candidates(g, p, "creature", None);
+        let top = mine.len().min(targets.len());
+        let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
+        let prompt = format!("{cname}: choose X (sacrifice X creatures to destroy X creatures)");
+        let x = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
+        for i in 0..x {
+            let l: Vec<String> = targets.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+            let prompt = format!("{cname}: target creature {} of {x}", i + 1);
+            let k = pick!(choices::choose(g, p, "target", &prompt, &l, Some("cancel"), None)?);
+            ctx.perms.push(targets.remove(k));
+        }
+        for i in 0..x {
+            let l: Vec<String> = mine.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+            let prompt = format!("{cname}: sacrifice which creature ({} of {x})?", i + 1);
+            let k = pick!(choices::choose(g, p, "choose", &prompt, &l, Some("cancel"), None)?);
+            also_sac.push(mine.remove(k));
+        }
+        ctx.x = x as i32;
+    }
+    // "you may exile any number of white cards from your hand: {2} less for each" (March of Otherworldly Light)
+    let mut whites: Vec<CardId> = vec![];
+    let may_exile = d.abilities.iter().any(|a| {
+        matches!(a, crate::dsl::model::Ability::AdditionalCost { text } if text.contains("exile any number of white cards"))
+    });
+    if may_exile {
+        let held: Vec<CardId> =
+            engine::values::hand_proper(g, p).into_iter().filter(|&y| y != c && g.db.get(y).colors.has('W')).collect();
+        if !held.is_empty() {
+            let labels: Vec<String> = (0..=held.len()).map(|k| format!("exile {k}")).collect();
+            let prompt = format!("{cname}: exile how many white cards from your hand ({{2}} less for each)?");
+            let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
+            let prompt = format!("{cname}: exile a white card from your hand");
+            whites = choices::pick_cards(g, p, &held, k, &prompt, "choose")?;
+            cost = cost.reduced(2 * k as u32, 0);
+        }
+    }
+    // Constant Mists' buyback: sacrifice a land
+    let mut sac_land = None;
+    if cname == "Constant Mists" && !g.player(p).lands.is_empty() {
+        let lands = g.player(p).lands.clone();
+        let mut labels = vec!["no buyback".to_string()];
+        labels.extend(
+            lands.iter().map(|&m| format!("buyback: sacrifice {}", legal::describe_target(g, p, Target::Perm(m)))),
+        );
+        let prompt = format!("{cname}: pay the buyback?");
+        let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
+        if k > 0 {
+            sac_land = Some(lands[k - 1]);
+            ctx.mode = Some(intern("buyback"));
+        }
+    }
+    // Corpse Dance's buyback {2}
+    if cname == "Corpse Dance" && mana::card_cost_problem(g, p, c, &cost.plus(2, "")).is_none() {
+        let labels = vec!["no buyback".to_string(), "buyback {2}: it goes back to your hand".to_string()];
+        let prompt = format!("{cname}: pay the buyback?");
+        if pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?) == 1 {
+            cost = cost.plus(2, "");
+            ctx.mode = Some(intern("buyback"));
+        }
+    }
+    // squad {1}{G} (Galadhrim Brigade) and multikicker {1}{G} (Joraga Warcaller): how many times
+    if crate::impls::t3_marwyn::has_squad_or_multikicker(&cname) {
+        let at = |g: &Game, cost: &Cost, k: u32| match free || cit {
+            true => cost.plus(k, &"G".repeat(k as usize)),
+            false => crate::impls::t3_marwyn::kicked_cost(g, p, c, k),
+        };
+        let mut top = 0;
+        while top < 20 && mana::card_cost_problem(g, p, c, &at(g, &cost, top + 1)).is_none() {
+            top += 1;
+        }
+        if top > 0 {
+            let labels: Vec<String> = (0..=top).map(|k| format!("{k} times")).collect();
+            let prompt = format!("{cname}: pay {{1}}{{G}} how many times?");
+            let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?) as u32;
+            if k > 0 {
+                cost = at(g, &cost, k);
+                ctx.kicks = k;
+            }
+        }
+    }
     if d.tags.has(Tag::Needsac) {
         // Diabolic Intent: sacrifice a creature as you cast it
         let cre: Vec<PermId> =
@@ -1542,7 +1649,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     };
     // cast without paying its mana cost (or for Citadel's life): X is 0 (107.3b)
     let no_x = free || cit;
-    let (mut more, mut more_pips) = (0u32, String::new());
+    let (mut more, mut more_pips) = (or_pay, String::new());
     if d.tags.has(Tag::Crackle) && !no_x {
         // {X}{X}{X}{R}{R}: X from what's in the pool
         let mut top = 0;
@@ -1625,6 +1732,20 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     // every mana payment is made: a cost paid from here on (a discard that casts a madness card) leaves the record alone
     let spent = cast::take_mana_record(g, p);
     specs::pay_costs(g, p, c, &spec_costs)?;
+    for x in whites {
+        let pl = g.player_mut(p);
+        if let Some(i) = pl.hand.iter().position(|&y| y == x) {
+            pl.hand.remove(i);
+            pl.exile.push(x);
+        }
+    }
+    if let Some(l) = sac_land {
+        crate::impls::lands::sac_land(g, p, l)?;
+    }
+    for f in also_sac {
+        crate::glog!(g, "  {me} sacrifices {} for {cname}", perm_name(g, f));
+        zones::die(g, f, "sac")?;
+    }
     if let Some(f) = fodder {
         crate::glog!(g, "  {me} sacrifices {} for {cname}", perm_name(g, f));
         zones::die(g, f, "sac")?;
@@ -1703,8 +1824,14 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if ctx.rean_target.is_some() {
         return cast_rean(g, p, c, &zone, ctx, flash_sac);
     }
-    if !cast::cast_card(g, p, c, intern(&zone), ctx)?.checked() {
+    let (kicks, before) = (ctx.kicks, g.player(p).perms.clone());
+    let out = cast::cast_card(g, p, c, intern(&zone), ctx)?;
+    let resolved = out.resolved();
+    if !out.checked() {
         return Ok(Some(format!("Can't cast {cname} now.")));
+    }
+    if resolved && kicks > 0 && crate::impls::t3_marwyn::has_squad_or_multikicker(&cname) {
+        crate::impls::t3_marwyn::after_kicks(g, p, c, kicks, &before)?;
     }
     Ok(None)
 }

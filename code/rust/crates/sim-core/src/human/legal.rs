@@ -282,11 +282,21 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
         return Some(why);
     }
     let cost = base_cost(g, p, c);
+    if let Some((what, n)) = cast::sac_or_pay(g, c)
+        && cast::sac_candidates(g, p, &what, None).is_empty()
+        && let Some(why) = mana::card_cost_problem(g, p, c, &cost.plus(n, ""))
+    {
+        return Some(format!("Can't cast {name} with no {what} to sacrifice. {why}"));
+    }
     let phy = phyrexian(g, p, c);
     if !phy.is_empty() && !phyrexian_ways(g, p, c, cost.generic(), cost.pips()).is_empty() {
         return None; // mana, life, or a mix
     }
     if let Some(why) = mana::card_cost_problem(g, p, c, &cost) {
+        let overload = || crate::engine::mana::named_cost(g, p, c, 2, "WW");
+        if name == "Damn" && zone == "hand" && mana::card_cost_problem(g, p, c, &overload()).is_none() {
+            return None; // its overload, which needs no {B}
+        }
         if zone == "hand" && spell_alt_label(g, p, c).is_some() {
             return None; // its alternative cost (asked as it is cast)
         }

@@ -109,6 +109,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Orim's Chant" => &[Ask::Target(Tk::Player), Ask::Kick(0, "W")],
         "Sowing Mycospawn" => &[Ask::Kick(1, "C")],
         "Crop Rotation" => &[Ask::SacLand],
+        "Grow from the Ashes" => &[Ask::Kick(2, "")],
         "Dizzy Spell" => &[Ask::Target(Tk::Creature)],
         "Brain Freeze" | "Grapeshot" => &[Ask::Storm],
         "Glimpse the Unthinkable" | "Hymn to Tourach" => &[Ask::Target(Tk::Player)],
