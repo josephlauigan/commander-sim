@@ -13,7 +13,7 @@
 
 use crate::cards::Types;
 use crate::engine::cast::{additional_cost, castable};
-use crate::engine::mana::{self, can_pay_spell, cost_of, cost_of_x, mana_units, plan_pay, total_mana_spell};
+use crate::engine::mana::{self, can_pay_spell, cost_of, cost_of_x, mana_units, plan_pay};
 use crate::hooks::{Action, Event};
 use crate::human::Target;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -72,6 +72,7 @@ fn with_land(g: &Game, p: PlayerId, cd: CardId, tapped: bool) -> Game {
     }
     s.bf_ver += 1;
     s.log = None;
+    s.humans = Default::default();
     s
 }
 
@@ -148,15 +149,20 @@ fn x_price(g: &Game, p: PlayerId, s: &Spell) -> Option<(u32, String)> {
         && !d.tag(Tag::Tokx)
         && !d.tag(Tag::Xtutor)
     {
-        let spare = total_mana_spell(g, p, s.card, convoke) / per;
-        return (f(g, p, s.card, spare).min(spare) > 0).then(|| cost_of_x(g, p, s.card, per as i32));
+        let spare = crate::ai::brain::max_x(g, p, s.card, per, convoke).max(0) as u32;
+        let x = f(g, p, s.card, spare).min(spare);
+        return (x > 0).then(|| cost_of_x(g, p, s.card, (x * per) as i32));
     }
     if let Some(chosen) = crate::cardcode::auto_x(g, p, s.card) {
-        return (chosen.unwrap_or(0) > 0).then(|| (s.generic, s.pips.clone()));
+        return chosen.filter(|&x| x > 0).map(|x| cost_of_x(g, p, s.card, x * per as i32));
     }
     let x = if d.tag(Tag::Xtutor) && !d.perm {
-        let creatures = g.player(p).library.iter().map(|&c| g.db.get(c)).filter(|d| d.creature);
-        creatures.map(|d| d.cmc as i32).filter(|&v| v > 0).min()?
+        let eligible = crate::ai::planner::xtutor_filter(g, s.card)?;
+        crate::engine::zones::searchable(g, p)
+            .into_iter()
+            .filter(|&c| eligible(c))
+            .map(|c| g.db.get(c).cmc as i32)
+            .min()?
     } else {
         1
     };
@@ -242,7 +248,9 @@ fn casts_counted(g: &Game) -> bool {
 }
 
 fn rituals_pay(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
-    if mana::rituals_in_hand(g, p, &[c]).is_empty() {
+    let rituals = mana::rituals_in_hand(g, p, &[c]);
+    let situation = crate::ai::brain::Situation::new(g, p);
+    if rituals.is_empty() || rituals.iter().any(|&r| crate::ai::brain::card_utility(g, p, &situation, r).is_none()) {
         return false;
     }
     let u = mana_units(g, p, g.db.get(c).tag(Tag::Convoke));
@@ -263,9 +271,14 @@ fn pays_two(g: &Game, p: PlayerId, lines: &[Line], a: &Spell, b: &Spell) -> bool
                 return false;
             }
         }
-        pays_cost(g, p, std::slice::from_ref(l), &(x.0 + y.0, format!("{}{}", x.1, y.1)))
-            || (s.db.get(a.card).tag(Tag::Convoke) || s.db.get(b.card).tag(Tag::Convoke))
-                && plan_pay(s, &mana_units(s, p, true), x.0 + y.0, &format!("{}{}", x.1, y.1)).is_some()
+        let sequence = |a: &Spell, b: &Spell, x: &(u32, String), y: &(u32, String)| {
+            let mut view = s.clone();
+            view.log = None;
+            view.humans = Default::default();
+            mana::pay_spell(&mut view, p, a.card, x.0, &x.1, s.db.get(a.card).tag(Tag::Convoke)).unwrap_or(false)
+                && mana::can_pay_spell(&view, p, b.card, y.0, &y.1, s.db.get(b.card).tag(Tag::Convoke))
+        };
+        sequence(a, b, &x, &y) || sequence(b, a, &y, &x)
     })
 }
 
@@ -323,6 +336,7 @@ fn lines(g: &Game, start: Option<Game>, p: PlayerId, cd: CardId) -> Vec<Line> {
                 let l = &out[i];
                 let mut s = board(g, l).clone();
                 s.log = None;
+                s.humans = Default::default();
                 if !mana::pay_spell(&mut s, p, c, generic, &pips, false).unwrap_or(false) {
                     continue;
                 }
@@ -389,6 +403,8 @@ fn put_rock(g: &mut Game, p: PlayerId, c: CardId, colours: crate::cards::Colors)
     }
     g.player_mut(p).perms.push(m);
     g.bf_ver += 1;
+    let tapped = crate::engine::repl::enters_tapped(g, p, Some(m));
+    g.perm_mut(m).tapped = tapped;
     m
 }
 

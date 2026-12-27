@@ -854,7 +854,9 @@ pub fn trigger_copies(g: &Game, p: PlayerId, kind: Sym, x: Option<PermId>) -> i3
 /// "enters tapped" replacements: does a permanent entering under p's control enter tapped (m None: a Treasure,
 /// Food or Clue)?
 pub fn enters_tapped(g: &Game, p: PlayerId, m: Option<PermId>) -> bool {
-    crate::dsl::opp_enters_tapped(g, p, m) // --- Tiers 4/5 (heliod-zur): Authority of the Consuls (compiled)
+    m.and_then(|m| g.perm(m).cd).is_some_and(|c| matches!(&*g.db.get(c).name,
+        "Charcoal Diamond" | "Fire Diamond" | "Coldsteel Heart" | "Worn Powerstone" | "Moss Diamond" | "Star Compass"))
+        || crate::dsl::opp_enters_tapped(g, p, m) // --- Tiers 4/5 (heliod-zur): Authority of the Consuls (compiled)
         || (!g.hooks.is_empty()
             && hooks::hooked(g, Event::EntersTapped)
                 .iter()

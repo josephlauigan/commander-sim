@@ -108,6 +108,9 @@ pub fn entering_tapped(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
 /// with it, which will be there when the mana is spent
 fn entering_tapped_beside(g: &mut Game, p: PlayerId, c: CardId, beside: &[(CardId, bool)]) -> Res<bool> {
     if let Some(n) = shock_cost(g, p, c) {
+        if g.player(p).life_locked {
+            return Ok(true);
+        }
         let pay = if crate::human::is_human(g, p) {
             g.player(p).life >= n && {
                 let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
@@ -172,13 +175,55 @@ pub fn lands_put_in(g: &mut Game, p: PlayerId, cs: &[CardId], how: PutIn) -> Res
     crate::engine::repl::resolving_with(g, |g| {
         let mut tapped = vec![how.tapped; cs.len()];
         if !how.tapped {
-            // (the lands with nothing to pay first, so a shock land's choice knows what comes with it)
-            let mut order: Vec<usize> = (0..cs.len()).collect();
-            order.sort_by_key(|&i| shock_cost(g, p, cs[i]).is_some());
-            let mut beside = vec![];
-            for i in order {
-                tapped[i] = entering_tapped_beside(g, p, cs[i], &beside)?;
-                beside.push((cs[i], tapped[i]));
+            if crate::human::is_human(g, p) {
+                for (i, &c) in cs.iter().enumerate() {
+                    tapped[i] = entering_tapped(g, p, c)?;
+                }
+            } else {
+                // Start with all affordable companions, then remove redundant payments. This is bounded by the
+                // number of entrants; no subset search. Printed entry conditions always read the original board.
+                let costs: Vec<_> = cs.iter().map(|&c| shock_cost(g, p, c)).collect();
+                let mut budget = (g.player(p).life - 11).max(0);
+                for (i, &c) in cs.iter().enumerate() {
+                    tapped[i] = if let Some(n) = costs[i] {
+                        let pay = !g.player(p).life_locked && budget >= n;
+                        if pay {
+                            budget -= n;
+                        }
+                        !pay
+                    } else {
+                        entering_tapped(g, p, c)?
+                    };
+                }
+                for i in 0..cs.len() {
+                    if let Some(n) = costs[i].filter(|_| !tapped[i]) {
+                        let mut view = g.clone();
+                        view.log = None;
+                        view.humans = Default::default();
+                        for j in 0..cs.len() {
+                            if i != j {
+                                view.add_land(p, cs[j], tapped[j]);
+                                if !tapped[j] {
+                                    view.player_mut(p).life -= costs[j].unwrap_or(0);
+                                }
+                            }
+                        }
+                        view.bf_ver += 1;
+                        tapped[i] = !pays_for_land(&view, p, cs[i], n);
+                    }
+                }
+                for (i, cost) in costs.iter().enumerate() {
+                    if let Some(n) = cost.filter(|_| !tapped[i]) {
+                        lose_life(g, p, n, Some(p), "other", None)?;
+                        crate::glog!(
+                            g,
+                            "  {} pays {} life for an untapped {}",
+                            g.player(p).name,
+                            n,
+                            g.db.get(cs[i]).name
+                        );
+                    }
+                }
             }
         }
         let put: Vec<PermId> = cs.iter().zip(tapped).map(|(&c, t)| g.add_land(p, c, t)).collect();
@@ -274,7 +319,7 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
 /// the AI: pay n life so land cd enters untapped? Yes when life is comfortable and the untapped land lets p cast or
 /// activate something this turn (or keep an answer up) that it could not with the land tapped (`engine::shock`)
 pub fn pays_for_land(g: &Game, p: PlayerId, cd: CardId, n: i32) -> bool {
-    g.player(p).life > n + 10 && crate::engine::shock::untapped_land_casts(g, p, cd)
+    !g.player(p).life_locked && g.player(p).life > n + 10 && crate::engine::shock::untapped_land_casts(g, p, cd)
 }
 
 /// the colours p's lands make (for land choice: which new colours a land adds)

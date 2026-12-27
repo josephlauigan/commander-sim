@@ -91,7 +91,6 @@ fn ability(g: &mut Game, m: PermId) {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn two_arriving_shocks_can_together_cast_a_two_mana_spell() {
     let mut g = game();
     hand(&mut g, P, &["Arcane Signet"]);
@@ -102,7 +101,6 @@ fn two_arriving_shocks_can_together_cast_a_two_mana_spell() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn shock_estimate_does_not_spend_mana_from_a_diamond_entering_tapped() {
     let mut g = game();
     lands(&mut g, P, "Island", 2, false);
@@ -209,7 +207,6 @@ fn generated_damage_kill_claims_match_resolution() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn shock_life_payment_is_impossible_under_a_life_lock() {
     let mut results = vec![];
     for human in [false, true] {
@@ -422,7 +419,6 @@ fn a_person_can_decline_an_optional_land_search_without_searching() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn a_ritual_the_ai_does_not_offer_cannot_replace_a_needed_shock() {
     let mut g = game();
     perm(&mut g, P, "Leyline of the Guildpact");
@@ -463,7 +459,6 @@ fn put_in_a_foreign_land_preserves_its_owner_when_bounced() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn shock_does_not_price_a_green_tutor_from_a_nongreen_creatures_cost() {
     let mut g = game();
     lands(&mut g, P, "Forest", 1, false);
@@ -473,7 +468,6 @@ fn shock_does_not_price_a_green_tutor_from_a_nongreen_creatures_cost() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn shock_does_not_buy_a_meathook_x_that_cannot_change_the_board() {
     let mut g = game();
     lands(&mut g, P, "Swamp", 2, false);
@@ -572,7 +566,6 @@ fn searching_an_opponents_library_does_not_trigger_their_archivist() {
 }
 
 #[test]
-#[ignore = "shared9 review: open defect; see /tmp/handoff/fix-shared9-adv.md"]
 fn shock_pair_payment_keeps_artifact_only_mana_usable() {
     let mut g = game();
     lands(&mut g, P, "Mishra's Workshop", 1, false);
