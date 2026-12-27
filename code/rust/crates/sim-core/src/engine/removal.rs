@@ -96,6 +96,12 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
     targets_of(g, p, kind, tgt, mv4, spell, false, false)
 }
 
+/// `legal_targets` for a spell that is past paying (a copy, or one whose targets are changed): its X is what it is,
+/// not what p could pay
+pub fn targets_past_cost(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, spell: CardId) -> Vec<PermId> {
+    targets_of(g, p, kind, tgt, mv4, Some(spell), true, false)
+}
+
 /// is `legal_targets` not empty? (it stops at the first: asked of every removal card in a hand, each time it could be
 /// cast)
 pub fn has_legal_target(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, spell: Option<CardId>) -> bool {
@@ -158,6 +164,7 @@ fn targets_of(
                     continue; // mana value at most the Plains you control
                 }
                 if &*s.name == crate::impls::t6_redirects::MARCH
+                    && !paid
                     && crate::engine::values::mana_value(g, m) as i32 > crate::ai::brain::max_x(g, p, spell, 1, false)
                 {
                     continue; // X is its mana value: more than can be paid

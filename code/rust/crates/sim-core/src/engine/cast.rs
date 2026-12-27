@@ -1718,10 +1718,16 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
     }
     if let Some(r) = t.str(Tag::Rem) {
         let kind = ctx.rem_kind.unwrap_or(r);
-        let tg: Vec<PermId> = legal_targets(g, p, kind, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(c))
-            .into_iter()
-            .filter(|&m| g.perm(m).owner != p)
-            .collect();
+        let (tgt, mv4) = (t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4));
+        // March of Otherworldly Light: "mana value X or less", and X is the one it has (CR 707.10), paid for or not
+        let tg = if &*g.db.get(c).name == crate::impls::t6_redirects::MARCH {
+            let mut tg = crate::engine::removal::targets_past_cost(g, p, kind, tgt, mv4, c);
+            tg.retain(|&m| crate::engine::values::mana_value(g, m) as i32 <= ctx.x);
+            tg
+        } else {
+            legal_targets(g, p, kind, tgt, mv4, Some(c))
+        };
+        let tg: Vec<PermId> = tg.into_iter().filter(|&m| g.perm(m).owner != p).collect();
         let best = max_by(&tg, |m| pval(g, m));
         let opps: Vec<PlayerId> = g.opps(p).filter(|&q| !player_hexproof_from(g, q, g.db.get(c).colors)).collect();
         if let Some(b) = best

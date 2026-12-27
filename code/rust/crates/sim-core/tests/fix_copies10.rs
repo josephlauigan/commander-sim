@@ -1091,3 +1091,55 @@ fn kyodais_grant_after_a_loss_stands() {
     stack::settle_stack(&mut g).unwrap();
     assert!(values::indestructible(&g, angel));
 }
+
+/// P1, a person with Final Showdown: in answer to what is on the stack, all creatures lose all abilities
+fn strips_in_response(g: &mut Game) {
+    hand(g, P1, &["Final Showdown"]);
+    pool(g, P1, &[('W', 1), ('C', 1)]);
+    seat(g, P1, vec![cast_first(), by_text("lose all abilities"), by_text("no more modes"), pass(), pass()]);
+}
+
+#[test]
+fn a_compiled_ability_resolves_though_its_source_lost_its_abilities_in_response() {
+    let mut g = game();
+    let bontu = perm(&mut g, P0, "Bontu the Glorified");
+    perm(&mut g, P0, "Birds of Paradise");
+    lands(&mut g, P0, "Swamp", 2, false);
+    strips_in_response(&mut g);
+    let life = g.player(P1).life;
+    assert!(sim_core::dsl::activate(&mut g, P0, bontu, 0).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(bontu).neutered, "stripped while the ability waited");
+    assert_eq!(g.player(P1).life, life - 1);
+}
+
+#[test]
+fn a_loyalty_ability_resolves_though_its_source_lost_its_abilities_in_response() {
+    let mut g = game();
+    let elspeth = perm(&mut g, P0, "Elspeth Tirel");
+    g.perm_mut(elspeth).loyalty = Some(4);
+    let body = Gift { pt: Some((4, 4)), anim: true, ..Gift::NONE };
+    remade::give(&mut g, elspeth, body, true, "animation");
+    perm(&mut g, P0, "Birds of Paradise");
+    strips_in_response(&mut g);
+    let life = g.player(P0).life;
+    assert!(sim_core::dsl::use_loyalty(&mut g, P0, elspeth, 0).unwrap());
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(elspeth).neutered, "stripped while the ability waited");
+    assert_eq!(g.player(P0).life, life + 2, "one for each creature, Elspeth one of them");
+    assert_eq!(g.perm(elspeth).loyalty, Some(6));
+}
+
+// ---- C. a copy of an X spell has the original's X (CR 707.10)
+
+#[test]
+fn a_copy_of_march_keeps_the_originals_x() {
+    for x in [1, 2] {
+        let mut g = game();
+        let ring = perm(&mut g, P1, "Talisman of Progress");
+        let march = card(&g, "March of Otherworldly Light");
+        cast::copy_spell(&mut g, P0, march, Some(&Ctx { x, ..Ctx::default() }), false).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        assert_eq!(g.perm(ring).on_bf, x < 2, "X = {x}");
+    }
+}
