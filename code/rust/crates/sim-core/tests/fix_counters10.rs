@@ -408,4 +408,19 @@ fn a_spell_with_another_way_is_cast_on_an_empty_board() {
         let c = hand(&mut g, P1, &[name])[0];
         assert!(cast::will_cast(&mut g, P1, c, "hand", "hand", &mut Ctx::default()).unwrap(), "{name}");
     }
+    // the other half of its "or", or another mode, has something to aim at
+    for name in ["Awaken the Inferno", "Emerald Charm", "Glorious Decay", "Untimely Malfunction"] {
+        let mut g = game();
+        match name {
+            "Awaken the Inferno" => drop(perm(&mut g, P0, "Jace, the Mind Sculptor")),
+            "Emerald Charm" => drop(lands(&mut g, P0, "Forest", 1, true)),
+            "Glorious Decay" => {
+                let x = take(&mut g, P0, "Sol Ring");
+                g.player_mut(P0).gy.push(x);
+            }
+            _ => drop(token(&mut g, P0, 1)),
+        }
+        let c = hand(&mut g, P1, &[name])[0];
+        assert!(cast::will_cast(&mut g, P1, c, "hand", "hand", &mut Ctx::default()).unwrap(), "{name}");
+    }
 }

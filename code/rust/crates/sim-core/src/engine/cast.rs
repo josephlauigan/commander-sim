@@ -2344,25 +2344,32 @@ fn ai_copy_choices(g: &mut Game, p: PlayerId, c: CardId, hint: Option<&Ctx>) -> 
     Ok(Some(ctx))
 }
 
-/// removal whose tags speak of one mode or of "up to": a mode with no target or a player for one, or no target needed
-const CASTABLE_ON_AN_EMPTY_BOARD: [&str; 10] = [
+/// removal whose tags do not cover everything it can be cast at: another mode, another kind of object after an "or",
+/// or no target needed. Card code or the board's other objects decide; the check here would refuse a legal cast
+const CASTABLE_ON_AN_EMPTY_BOARD: [&str; 14] = [
+    "Awaken the Inferno",
     "Eldrazi Confluence",
+    "Emerald Charm",
     "Fatehold Charm",
     "Flame of Anor",
+    "Glorious Decay",
     "Impractical Joke",
     "Kozilek's Command",
     "Mardu Charm",
     "Pyrokinesis",
+    "Untimely Malfunction",
     "Warping Wail",
     "Windgrace's Judgment",
     "You Find Some Prisoners",
 ];
 
 /// CR 601.2c: does spell c lack a target it must have, so that it can't be cast? Asked at every way of casting before
-/// anything is moved or paid. `ctx`: the choices already made (an overloaded cast targets nothing)
+/// anything is moved or paid. `ctx`: the choices already made (an overloaded cast targets nothing; a caller that has
+/// chosen its target has had one to choose, and one gone illegal since fizzles as the spell resolves)
 pub(crate) fn lacks_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool {
     let d = g.db.get(c);
-    if d.perm || d.land || ctx.overload || ctx.announced || ctx.counter.is_some() {
+    let chosen = ctx.announced || ctx.counter.is_some() || ctx.target.is_some() || ctx.face.is_some();
+    if d.perm || d.land || ctx.overload || chosen {
         return false;
     }
     if crate::impls::slotted::has(g, c) {
@@ -2383,8 +2390,6 @@ pub(crate) fn lacks_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> bool
         && !CASTABLE_ON_AN_EMPTY_BOARD.contains(&&*d.name)
         && ctx.modes.is_none()
         && ctx.mode.is_none()
-        && ctx.target.is_none()
-        && ctx.face.is_none()
         && crate::human::legal::spell_targets(g, p, c).is_some_and(|t| t.is_empty())
 }
 

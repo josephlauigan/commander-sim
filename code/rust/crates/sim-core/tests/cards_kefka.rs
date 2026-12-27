@@ -741,6 +741,7 @@ fn the_discard_choice_keeps_a_held_crawler() {
 fn oppression_makes_every_caster_discard_a_card() {
     let mut g = table(&["kefka", "seph", "cloud"]);
     perm(&mut g, P0, "Oppression");
+    token(&mut g, P0, 1); // a creature for Swords to Plowshares (without one it can't be cast, CR 601.2c)
     // an opponent casts a spell with two cards left in hand: one is discarded
     hand(&mut g, P1, &["Swords to Plowshares", "Forest", "Island"]);
     let c = g.player(P1).hand[0];

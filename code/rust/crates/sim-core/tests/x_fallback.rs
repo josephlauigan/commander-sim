@@ -81,6 +81,8 @@ fn deadly_embrace_draws_for_each_creature_that_died_this_turn() {
     cast_spell(&mut g, P0, "Deadly Embrace");
     assert_eq!(g.player(P0).hand.len(), n + 2, "an earlier death counts too");
     let mut g = table(&["kefka", "seph"]);
+    let safe = token(&mut g, P1, 1); // a target (CR 601.2c) that is not destroyed
+    g.perm_mut(safe).eot_kw.push("indestructible");
     let n = g.player(P0).hand.len();
     cast_spell(&mut g, P0, "Deadly Embrace");
     assert_eq!(g.player(P0).hand.len(), n, "no creature died: draws nothing");
