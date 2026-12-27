@@ -411,9 +411,14 @@ fn a_person_can_decline_an_optional_land_search_without_searching() {
     let before = g.player(R).hand.len();
     let forest = card(&g, "Forest");
     g.player_mut(Q).library = vec![forest; 8];
-    // This is the shared path used for Boseiju and Erode's "may search" rider.
-    sim_core::engine::zones::search_land(&mut g, Q, &|g, c| g.db.get(c).basic, false).unwrap();
+    let target = perm(&mut g, Q, "Sol Ring");
+    person(&mut g, P, &["Sol Ring", "channel"]);
+    hand(&mut g, P, &["Boseiju, Who Endures"]);
+    g.player_mut(P).pool.add('G', 2);
+    let action = serde_json::json!({"do":"cast","zone":"hand","card":0});
+    assert_eq!(sim_core::human::human::apply(&mut g, P, &action).unwrap(), None);
     settle(&mut g);
+    assert!(!g.perm(target).on_bf);
     assert!(
         h.asked().iter().any(|r| r.choices == ["yes", "no"] || r.choices.iter().any(|x| x.contains("don't search"))),
         "offer declining the search separately from searching and finding nothing: {:?}",
