@@ -2972,7 +2972,14 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
     };
     let tapped = s.tapped(&s.best.1);
     // (no source left untapped is unlike one tapped: there is nothing to choose. The common case)
-    let better = |j: usize, i: usize| covers(g, &u[j], &u[i], (s.attack[j], s.attack[i]));
+    // (where {C} counts as one more colour, a source of no {C} does not cover one that makes it)
+    let asks_c = std::cell::OnceCell::new();
+    let c_lost = |j: usize, i: usize| {
+        makes_c(g, &u[i])
+            && !makes_c(g, &u[j])
+            && *asks_c.get_or_init(|| who.is_some_and(|p| Sets::asked_by(g, p) & (1 << 5) != 0))
+    };
+    let better = |j: usize, i: usize| covers(g, &u[j], &u[i], (s.attack[j], s.attack[i])) && !c_lost(j, i);
     let differs = (0..n).filter(|&j| !tapped[j] && s.movable(j)).any(|j| (0..n).any(|i| tapped[i] && !better(j, i)));
     let two = |i: usize| tapped[i] && u[i].shape != Shape::Lent && u[i].lent_n > 0;
     // (mana left floating: a tap may be one the others can do without)

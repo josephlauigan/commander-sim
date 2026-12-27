@@ -1137,3 +1137,17 @@ fn a_large_board_takes_two_taps_of_a_bounce_land_in_one() {
     assert!(tapped(&g, all[8]), "Azorius Chancery");
     assert_eq!(all.iter().filter(|&&m| tapped(&g, m)).count(), 7, "eight mana from seven taps");
 }
+
+/// A card in hand with a {C} pip makes {C} one more colour: a land that makes it is not "covered" by a coloured one, and
+/// of two Forests and Reliquary Tower one Forest pays {1}
+#[test]
+fn a_colourless_land_is_kept_where_a_card_in_hand_asks_for_c() {
+    says("Reliquary Tower", "{T}: Add {C}");
+    let mut g = game();
+    let c = card(&g, "Thought-Knot Seer");
+    g.player_mut(P).hand.push(c);
+    lands(&mut g, P, "Forest", 2, false);
+    let tower = lands(&mut g, P, "Reliquary Tower", 1, false)[0];
+    assert!(mana::pay(&mut g, P, 1, "", false).unwrap());
+    assert!(!tapped(&g, tower));
+}
