@@ -37,3 +37,50 @@ fn ai_face_damage_does_not_pay_an_untargeted_creatures_ward() {
 fn human_face_damage_does_not_pay_an_untargeted_creatures_ward() {
     check(true);
 }
+
+#[test]
+fn modal_removal_honors_the_target_chosen_as_cast() {
+    for human in [false, true] {
+        let mut g = table(&["arzakon", "krenko-mono-red-goblins"]);
+        if human {
+            g.humans.add(
+                P,
+                Arc::new(ScriptHuman::from_fn(|r| {
+                    assert_eq!(r.choices.len(), 1, "the target already fixes the mode");
+                    Answer::Pick(0)
+                })),
+            );
+        }
+        let t = token(&mut g, Q, 4);
+        let e = perm(&mut g, Q, "Yawgmoth's Bargain");
+        let c = card(&g, "Destroy Evil");
+        sim_core::engine::cast::resolve(
+            &mut g,
+            P,
+            c,
+            &sim_core::state::Ctx { target: Some(t), ..Default::default() },
+            "hand",
+        )
+        .unwrap();
+        assert!(!g.perm(t).on_bf, "the creature mode was chosen with this target");
+        assert!(g.perm(e).on_bf, "the spell cannot switch modes to an unchosen target");
+    }
+}
+#[test]
+fn every_chosen_modes_ward_is_settled_before_any_mode_resolves() {
+    for human in [false, true] {
+        let mut g = table(&["arzakon", "krenko-mono-red-goblins"]);
+        g.player_mut(P).hand.clear();
+        perm(&mut g, Q, "Kappa Cannoneer");
+        if human {
+            g.humans.add(P, Arc::new(ScriptHuman::from_fn(|_| Answer::Pick(0))));
+        }
+        let e = serde_json::from_value(serde_json::json!({"do":"modal","choose":2,"modes":[
+            [{"do":"draw","n":1}],
+            [{"do":"tap","what":{"sel":"target","filter":{"type":"creature","controller":"opp"}}}]
+        ]}))
+        .unwrap();
+        dsl::execute(&mut g, P, &[e], None, &mut Default::default(), None, 0).unwrap();
+        assert!(g.player(P).hand.is_empty(), "an unpaid ward counters the draw mode too (human={human})");
+    }
+}

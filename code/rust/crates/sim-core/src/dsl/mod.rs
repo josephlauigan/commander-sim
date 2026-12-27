@@ -589,6 +589,17 @@ pub fn execute(
     spell: Option<CardId>,
     depth: u32,
 ) -> Res {
+    if g.over || !g.player(p).alive {
+        return Ok(());
+    }
+    // Modes are chosen before targets and before any effect: a later mode's ward can counter every mode.
+    let expanded;
+    let effects = if effects.iter().any(|e| e.kind == "modal") {
+        expanded = expand_modes(g, p, effects, src, ctx, spell)?;
+        expanded.as_slice()
+    } else {
+        effects
+    };
     let mut targets = vec![];
     for e in effects {
         if let Some(sel) = effect_target(e).filter(|s| s.sel.as_deref() != Some("player")) {
@@ -623,6 +634,53 @@ pub fn execute(
         execute_inner(g, p, effects, src, ctx, spell, depth)
     })
 }
+/// Flatten selected modes into one resolution, retaining the mode implied by a target chosen as cast.
+fn expand_modes(
+    g: &mut Game,
+    p: PlayerId,
+    effects: &[Effect],
+    src: Option<PermId>,
+    ctx: &DslCtx,
+    spell: Option<CardId>,
+) -> Res<Vec<Effect>> {
+    let mut out = vec![];
+    for e in effects {
+        if e.kind != "modal" {
+            out.push(e.clone());
+            continue;
+        }
+        let k = (e.choose.unwrap_or(1) as usize).min(e.modes.len());
+        let matches_target = |ms: &[Effect]| {
+            ctx.target.is_some_and(|m| {
+                g.perm(m).on_bf && ms.iter().filter_map(effect_target).any(|s| matches(g, p, m, s.filter.as_ref(), src))
+            })
+        };
+        let fixed_mode = k == 1 && e.modes.iter().any(|ms| matches_target(ms));
+        let eligible: Vec<_> = (0..e.modes.len()).filter(|&i| !fixed_mode || matches_target(&e.modes[i])).collect();
+        let mut picked: Vec<usize> = if crate::human::is_human(g, p) {
+            let what = spell.or(src.and_then(|m| g.perm(m).cd)).map_or("Choose", |c| &*g.db.get(c).name).to_string();
+            let modes: Vec<_> = eligible.iter().map(|&i| e.modes[i].clone()).collect();
+            crate::human::choices::pick_modes(g, p, &modes, k, &what)?.into_iter().map(|i| eligible[i]).collect()
+        } else {
+            let cols = src_colors(g, src, spell);
+            let mut order: Vec<_> = e
+                .modes
+                .iter()
+                .enumerate()
+                .filter(|(_, ms)| !fixed_mode || matches_target(ms))
+                .map(|(i, ms)| (i, mode_value(g, p, ms, spell, ctx, cols)))
+                .collect();
+            order.sort_by(|a, b| b.1.total_cmp(&a.1));
+            order.into_iter().take(k).map(|(i, _)| i).collect()
+        };
+        picked.sort_unstable(); // CR 608.2c: chosen modes resolve in their printed order.
+        for i in picked {
+            out.extend(expand_modes(g, p, &e.modes[i], src, ctx, spell)?);
+        }
+    }
+    Ok(out)
+}
+
 /// One actual "any target" choice, shared by preflight and resolution (a face is not a permanent with ward).
 fn any_damage_target(
     g: &mut Game,
@@ -746,7 +804,7 @@ fn blink_targets(
         }
         ms
     } else {
-        select(g, p, &sel, false, ctx, src, spell)
+        select(g, p, sel, false, ctx, src, spell)
     };
 
     ctx.picked.borrow_mut().push((sel.clone(), ms.first().copied().map(crate::human::Target::Perm)));
@@ -884,7 +942,7 @@ fn run(
     src: Option<PermId>,
     ctx: &mut DslCtx,
     spell: Option<CardId>,
-    depth: u32,
+    _depth: u32,
 ) -> Res {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let kind: Sym = if spell.is_some() { "burn" } else { "triggers" };
@@ -1603,26 +1661,6 @@ fn run(
             }
             for &q in &qs {
                 zones::draw(g, q, k as u32, false)?;
-            }
-        }
-        "modal" => {
-            let k = (e.choose.unwrap_or(1) as usize).min(e.modes.len());
-            if crate::human::is_human(g, p) {
-                let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
-                    Some(c) => g.db.get(c).name.to_string(),
-                    None => "Choose".to_string(),
-                };
-                let picked = crate::human::choices::pick_modes(g, p, &e.modes, k, &what)?;
-                for i in picked {
-                    execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
-                }
-            } else {
-                let mut order: Vec<(usize, f64)> =
-                    e.modes.iter().enumerate().map(|(i, ms)| (i, mode_value(g, p, ms, spell, ctx, cols))).collect();
-                order.sort_by(|a, b| b.1.total_cmp(&a.1)); // stable, best first
-                for &(i, _) in order.iter().take(k) {
-                    execute(g, p, &e.modes[i], src, ctx, spell, depth + 1)?;
-                }
             }
         }
         "blight" => {
