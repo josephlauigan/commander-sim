@@ -1493,7 +1493,8 @@ fn cast_adventure(
     // (its targets as it resolves: a response may have changed them)
     if !eff(g, who, &now)? {
         crate::glog!(g, "    {name} fizzles (its target is gone or no longer legal)");
-        g.player_mut(p).gy.push(c);
+        crate::engine::zones::put_in_gy(g, p, c);
+        crate::engine::stack::flush_gy_shuffles(g)?;
         return Ok(None);
     }
     let pl = g.player_mut(p);

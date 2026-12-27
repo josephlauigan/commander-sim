@@ -238,7 +238,7 @@ pub fn chirurgeon_regen(g: &mut Game, m: PermId) -> Res<bool> {
         // (moved on the stack: the shield is the new target's, and what was being destroyed is destroyed)
         let turn = Val::Stamp(g.turn_stamp());
         g.perm_mut(m).data.set(DataKey::RegenShield, turn);
-        crate::glog!(g, "    {} gets a regeneration shield (Goblin Chirurgeon)", g.perm(m).name);
+        crate::glog!(g, "    {} regenerates the next time it would be destroyed (Goblin Chirurgeon)", g.perm(m).name);
         return Ok(false);
     }
     g.perm_mut(m).tapped = true;

@@ -276,7 +276,10 @@ pub fn gain(g: &mut Game, p: PlayerId, n: i32) -> Res {
 pub(crate) fn someone_is_losing(g: &Game) -> bool {
     g.players.iter().any(|p| {
         p.alive
-            && (p.life <= 0 || p.decked || p.poison >= 10 || p.cmd_dmg.iter().chain(p.cmd2_dmg.iter()).any(|&d| d >= 21))
+            && (p.life <= 0
+                || p.decked
+                || p.poison >= 10
+                || p.cmd_dmg.iter().chain(p.cmd2_dmg.iter()).any(|&d| d >= 21))
     })
 }
 
