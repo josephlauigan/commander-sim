@@ -15,6 +15,7 @@ use crate::human::Target;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
 use crate::tag::Tag;
+use std::cell::LazyCell;
 
 /// one spell that might be cast: the card, the zone it would be cast from and its price
 struct Spell {
@@ -160,42 +161,39 @@ fn x_price(g: &Game, p: PlayerId, s: &Spell) -> Option<(u32, String)> {
 
 // ------------------------------------------------------------------ casting more
 fn casts_more(g: &Game, p: PlayerId, cd: CardId, spells: &[Spell], ninjas: &[(u32, String)]) -> bool {
+    let now = lines(g, None, p, cd);
+    // the boards with the land there, untapped and tapped (it may count for something tapped: a Swamp for Cabal
+    // Coffers), each built when a play first needs it
+    let untapped = LazyCell::new(|| lines(g, Some(with_land(g, p, cd, false)), p, cd));
+    let tapped = LazyCell::new(|| lines(g, Some(with_land(g, p, cd, true)), p, cd));
+    // one spell or one ninjutsu first: most answers are one of these, and the pairs cost the most
+    if spells.iter().any(|s| !pays_one(g, p, &now, s) && pays_one(g, p, &untapped, s) && !pays_one(g, p, &tapped, s)) {
+        return true;
+    }
+    if ninjas.iter().any(|n| !pays_cost(g, p, &now, n) && pays_cost(g, p, &untapped, n) && !pays_cost(g, p, &tapped, n))
+    {
+        return true;
+    }
+    // a spell and a ninjutsu in the same turn
+    if spells.iter().any(|s| {
+        ninjas.iter().any(|n| {
+            !pays_beside(g, p, &now, s, n) && pays_beside(g, p, &untapped, s, n) && !pays_beside(g, p, &tapped, s, n)
+        })
+    }) {
+        return true;
+    }
     // two spells only where the second may still be cast after the first (Rule of Law and its kind)
     let pair_legal =
         |a: &Spell, b: &Spell| crate::impls::combos::casts_in_a_row(g, p, &[(a.card, a.zone), (b.card, b.zone)]);
-    let pairs: Vec<(usize, usize)> = (0..spells.len())
-        .flat_map(|a| (a + 1..spells.len()).map(move |b| (a, b)))
-        .filter(|&(a, b)| pair_legal(&spells[a], &spells[b]))
-        .collect();
-    let now = lines(g, None, p, cd);
-    let single: Vec<usize> = (0..spells.len()).filter(|&i| !pays_one(g, p, &now, &spells[i])).collect();
-    let two: Vec<(usize, usize)> =
-        pairs.iter().copied().filter(|&(a, b)| !pays_two(g, p, &now, &spells[a], &spells[b])).collect();
-    let ninja: Vec<&(u32, String)> = ninjas.iter().filter(|n| !pays_cost(g, p, &now, n)).collect();
-    // a spell and a ninjutsu in the same turn
-    let beside: Vec<(usize, &(u32, String))> = (0..spells.len())
-        .flat_map(|i| ninjas.iter().map(move |n| (i, n)))
-        .filter(|&(i, n)| !pays_beside(g, p, &now, &spells[i], n))
-        .collect();
-    if single.is_empty() && two.is_empty() && ninja.is_empty() && beside.is_empty() {
-        return false;
-    }
-    let untapped = lines(g, Some(with_land(g, p, cd, false)), p, cd);
-    let single: Vec<usize> = single.into_iter().filter(|&i| pays_one(g, p, &untapped, &spells[i])).collect();
-    let two: Vec<(usize, usize)> =
-        two.into_iter().filter(|&(a, b)| pays_two(g, p, &untapped, &spells[a], &spells[b])).collect();
-    let ninja: Vec<&(u32, String)> = ninja.into_iter().filter(|n| pays_cost(g, p, &untapped, n)).collect();
-    let beside: Vec<(usize, &(u32, String))> =
-        beside.into_iter().filter(|&(i, n)| pays_beside(g, p, &untapped, &spells[i], n)).collect();
-    if single.is_empty() && two.is_empty() && ninja.is_empty() && beside.is_empty() {
-        return false;
-    }
-    // the same plays with the land there but tapped (it may count for something: a Swamp for Cabal Coffers)
-    let tapped = lines(g, Some(with_land(g, p, cd, true)), p, cd);
-    single.iter().any(|&i| !pays_one(g, p, &tapped, &spells[i]))
-        || two.iter().any(|&(a, b)| !pays_two(g, p, &tapped, &spells[a], &spells[b]))
-        || ninja.iter().any(|n| !pays_cost(g, p, &tapped, n))
-        || beside.iter().any(|&(i, n)| !pays_beside(g, p, &tapped, &spells[i], n))
+    (0..spells.len()).any(|a| {
+        (a + 1..spells.len()).any(|b| {
+            let (a, b) = (&spells[a], &spells[b]);
+            pair_legal(a, b)
+                && !pays_two(g, p, &now, a, b)
+                && pays_two(g, p, &untapped, a, b)
+                && !pays_two(g, p, &tapped, a, b)
+        })
+    })
 }
 
 fn pays_beside(g: &Game, p: PlayerId, lines: &[Line], s: &Spell, ninja: &(u32, String)) -> bool {
@@ -402,16 +400,7 @@ fn has_abilities(g: &Game, p: PlayerId) -> bool {
 /// the abilities the AI is offered on a board, by label (casts are judged by `casts_more`)
 fn abilities(g: &mut Game, p: PlayerId, sorcery_later: bool) -> Vec<String> {
     READING.set(true);
-    let opts = if sorcery_later {
-        crate::ai::brain::main_options(g, p, true)
-    } else {
-        let s = crate::ai::brain::Situation::new(g, p);
-        let dsl = if g.dsl_on { crate::dsl::ability_options(g, p, false) } else { Ok(vec![]) };
-        dsl.and_then(|mut o| {
-            o.extend(crate::ai::brain::hook_options(g, p, &s, None)?);
-            Ok(o)
-        })
-    };
+    let opts = crate::ai::brain::activation_options(g, p, sorcery_later);
     READING.set(false);
     let opts = opts.unwrap_or_default();
     opts.into_iter()

@@ -1620,6 +1620,26 @@ pub fn gy_value(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<f64>> {
 }
 
 /// brain.main_options: every legal main-phase play for p right now; the last is "stop" (act None)
+/// What a main phase of p's offers besides the casts of its cards (`main_options` without pricing and rating each
+/// card, which is most of its cost): the activations `engine::shock` reads. Without `sorcery_later`, only what may be
+/// used at instant speed
+pub(crate) fn activation_options(g: &mut Game, p: PlayerId, sorcery_later: bool) -> Res<Vec<Opt>> {
+    let s = Situation::new(g, p);
+    let mut opts = vec![];
+    if sorcery_later {
+        opts.extend(special_options(g, p, &s, true)?);
+        opts.extend(extra_options(g, p, &s, true, true));
+    }
+    if g.dsl_on {
+        opts.extend(crate::dsl::ability_options(g, p, sorcery_later)?);
+    }
+    opts.extend(hook_options(g, p, &s, sorcery_later.then_some(true))?);
+    if sorcery_later {
+        super::rules::filter_options(g, p, &mut opts)?;
+    }
+    Ok(opts)
+}
+
 pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
     let s = Situation::new(g, p);
     let (hold_card, hold_v) = hold_value(g, p, &s);

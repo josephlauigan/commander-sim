@@ -775,7 +775,11 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         let now: Vec<_> = scored
             .iter()
             .copied()
-            .filter(|&(x, _)| !land_enters_tapped(g, p, x) && crate::engine::shock::untapped_land_casts(g, p, x))
+            .filter(|&(x, _)| {
+                // (a shock land that comes in untapped has just been asked the same question)
+                !land_enters_tapped(g, p, x)
+                    && (shock_cost(g, p, x).is_some() || crate::engine::shock::untapped_land_casts(g, p, x))
+            })
             .collect();
         c = best(&now).map_or(c, |x| x.0);
     }
