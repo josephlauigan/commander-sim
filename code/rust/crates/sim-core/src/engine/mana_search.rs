@@ -21,6 +21,10 @@ pub const NODE_LIMIT: u32 = 200_000;
 /// searches made, and searches cut off at `NODE_LIMIT` (for tests and reports; no game reads them)
 pub static SEARCHES: AtomicU64 = AtomicU64::new(0);
 pub static LIMIT_HITS: AtomicU64 = AtomicU64::new(0);
+thread_local! {
+    /// search nodes visited on this thread, ever: a caller that plans again and again bounds its work by it
+    pub(crate) static NODES: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
 
 /// the most mana a tap of unit w can make, by either ability
 fn most_of(w: &Unit) -> u32 {
@@ -280,6 +284,7 @@ impl<'a> Search<'a> {
             return;
         }
         self.nodes += 1;
+        NODES.with(|n| n.set(n.get() + 1));
         if j == self.pips.len() {
             self.finish();
             return;

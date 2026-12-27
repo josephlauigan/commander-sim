@@ -2696,6 +2696,8 @@ const LEAVE_LOOKS: u32 = 200;
 const LEAVE_PLANS: u32 = 32;
 /// the most sources a set may tap for the full search of its payments (a larger one gets the quick plan only)
 const LEAVE_SEARCHED: usize = 8;
+/// the search nodes `Leave::exchange` may visit (about 2 µs each on the boards that need the most)
+const EXCHANGE_NODES: u64 = 2000;
 
 /// the search of `leaving_more`: which sources to tap, sources alike counted as one
 struct Leave<'a> {
@@ -2874,25 +2876,37 @@ impl Leave<'_> {
         }
     }
 
-    /// each tap of the best payment is given up, or exchanged for one source it left (one of each group), for as long as
-    /// that leaves more: what a search cut short may have missed on a large board (a bounce land in place of two taps)
+    /// a source of several mana it left, in place of one tap of the best payment (the plan then has no use for the other
+    /// tap that mana stands for): what a search cut short may have missed on a large board, a bounce land in place of two
+    /// taps. For as long as that leaves more, and no longer than `EXCHANGE_NODES` of search (a board of creatures that
+    /// make any colour plans slowly)
     fn exchange(&mut self) {
+        let nodes = || crate::engine::mana_search::NODES.with(std::cell::Cell::get);
+        let start = nodes();
         loop {
             let was = self.best.0;
             let tapped = self.tapped(&self.best.1);
             let left: Vec<usize> = self.groups.iter().filter_map(|k| k.iter().copied().find(|&j| !tapped[j])).collect();
+            let many: Vec<usize> = left.into_iter().filter(|&j| self.u[j].amt.max(self.u[j].lent_n) > 1).collect();
+            if many.is_empty() {
+                return;
+            }
             let given: Vec<usize> = (0..self.u.len()).filter(|&i| tapped[i] && self.movable(i)).collect();
             for i in given {
-                for j in std::iter::once(None).chain(left.iter().copied().map(Some)) {
+                for &j in &many {
+                    if nodes() - start >= EXCHANGE_NODES {
+                        return;
+                    }
                     self.set.clone_from(&tapped);
                     self.set[i] = false;
-                    if let Some(j) = j {
-                        self.set[j] = true;
-                    }
+                    self.set[j] = true;
                     self.try_set();
                 }
             }
-            if self.best.0 == was {
+            // (fewer taps of no land alone starts no other round: a round costs a plan a swap, and on a board of
+            // creatures there would be one for each)
+            let but_others = |(cost, h): (CostKey, LeftHead)| (cost, h.0, h.1, h.2, h.3, h.5);
+            if but_others(self.best.0) == but_others(was) {
                 break;
             }
         }
@@ -2929,7 +2943,10 @@ impl Leave<'_> {
                 // (what the set keeps is counted only where it decides)
                 std::cmp::Ordering::Equal => {
                     let kept = *held.get_or_insert_with(|| self.kept_out());
-                    if (std::cmp::Reverse(kept), taps + c) > (b.3, b.4) {
+                    let others = (0..self.u.len()).filter(|&j| self.set[j] && not_a_land_tap(self.u[j].src)).count();
+                    // (nor is a set of more taps looked at only because fewer of them are of no land)
+                    let kept = std::cmp::Reverse(kept);
+                    if (kept, others) > (b.3, b.4) || kept == b.3 && taps + c > b.5 {
                         break;
                     }
                 }
@@ -2964,7 +2981,7 @@ fn leaving_more(g: &Game, u: &[Unit], plan: Plan, generic: u32, pips: &str, pool
         attack: u.iter().map(|w| unit_attack(g, w)).collect(),
         stays: vec![],
         valued: vec![],
-        best: ((cost_key(g, who, plan.lr, plan.price), (0, 0, 0, std::cmp::Reverse(0), 0)), plan),
+        best: ((cost_key(g, who, plan.lr, plan.price), (0, 0, 0, std::cmp::Reverse(0), 0, 0)), plan),
         after: None,
         looks: 0,
         plans: 0,
@@ -3863,10 +3880,16 @@ fn tapped_by(g: &Game, w: &Unit) -> Option<PermId> {
 
 /// how good what a payment leaves is, the smallest first: as few creatures convoked, as little attack tapped
 /// (`attack_weight`: a creature only lent its mana pays after the other sources), as few sources that stay tapped, then
-/// what stays untapped, then as few taps as may be, then what stays untapped or floats
-type LeftKey = (usize, u32, usize, std::cmp::Reverse<u64>, usize, std::cmp::Reverse<u64>);
+/// what stays untapped, then as few taps of what is no land as may be (where both leave the same, lands pay first), then
+/// as few taps, then what stays untapped or floats
+type LeftKey = (usize, u32, usize, std::cmp::Reverse<u64>, usize, usize, std::cmp::Reverse<u64>);
 /// `LeftKey` without its last part, the costly one (`left_after`)
-type LeftHead = (usize, u32, usize, std::cmp::Reverse<u64>, usize);
+type LeftHead = (usize, u32, usize, std::cmp::Reverse<u64>, usize, usize);
+
+/// does a tap of `src` take something other than a land (a rock, a creature, a Treasure, a sacrificed land)?
+fn not_a_land_tap(src: Source) -> bool {
+    !matches!(src, Source::Land(_) | Source::RestrLand(_) | Source::LandAura(_) | Source::Pool(_))
+}
 
 /// does unit w's permanent stay tapped once it is tapped (Mana Vault, Grim Monolith)? Then it is not tapped to use only
 /// part of its mana where a source that untaps will do (all of it used, it is weighed as any other source)
@@ -3896,8 +3919,8 @@ fn convoked(u: &[Unit], plan: &Plan) -> usize {
 fn left_key(g: &Game, u: &[Unit], sets: &Sets, plan: &Plan) -> LeftKey {
     let life = life_after(g, u, plan);
     let untapped = worth(g, u, sets, untouched(g, u, &plan.used), life);
-    let (convoked, attack, held, untapped, taps) = left_head(g, u, plan, untapped);
-    (convoked, attack, held, untapped, taps, std::cmp::Reverse(left_after(g, u, sets, plan)))
+    let (convoked, attack, held, untapped, others, taps) = left_head(g, u, plan, untapped);
+    (convoked, attack, held, untapped, others, taps, std::cmp::Reverse(left_after(g, u, sets, plan)))
 }
 
 /// the payer's life once `plan` is paid
@@ -3919,8 +3942,16 @@ fn left_head(g: &Game, u: &[Unit], plan: &Plan, untapped: u64) -> LeftHead {
     let mut taps: Vec<PermId> = (0..u.len()).filter(|&i| used[i] > 0).filter_map(|i| tapped_by(g, &u[i])).collect();
     taps.sort_unstable();
     taps.dedup();
-    let taps = taps.len() + second + (0..u.len()).filter(|&i| used[i] > 0 && tapped_by(g, &u[i]).is_none()).count();
-    (convoked(u, plan), attacking(g, u, used), held_tapped(g, u, used), std::cmp::Reverse(untapped), taps)
+    let loose = (0..u.len()).filter(|&i| used[i] > 0 && tapped_by(g, &u[i]).is_none());
+    let taps = taps.len() + second + loose.count();
+    let mut others: Vec<(Option<PermId>, usize)> = (0..u.len())
+        .filter(|&i| used[i] > 0 && not_a_land_tap(u[i].src))
+        .map(|i| tapped_by(g, &u[i]).map_or((None, i), |x| (Some(x), 0)))
+        .collect();
+    others.sort_unstable();
+    others.dedup();
+    let others = others.len() + second;
+    (convoked(u, plan), attacking(g, u, used), held_tapped(g, u, used), std::cmp::Reverse(untapped), others, taps)
 }
 
 /// what stays untapped or floats once `plan` is paid (`worth`)
@@ -4079,7 +4110,7 @@ fn plan_filtered(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: boo
         }
         let cost = cost_key(g, who, plan.lr, plan.price);
         if first_only {
-            best = Some(((cost, (0, 0, 0, std::cmp::Reverse(0), 0, std::cmp::Reverse(0))), plan));
+            best = Some(((cost, (0, 0, 0, std::cmp::Reverse(0), 0, 0, std::cmp::Reverse(0))), plan));
             return true;
         }
         if best.as_ref().is_none_or(|b| cost <= b.0.0) {
