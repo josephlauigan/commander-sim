@@ -60,6 +60,7 @@ back to the main checkout's). Generated data is gitignored except what cannot be
 | `sync.lock` | no | Which bulk file `oracle.json` was built from: `bulk_updated_at`, `count` and `fnv1a64` (FNV-1a-64 of the `cards` array text). A cross-check: the bulk `updated_at` is also in `oracle.json`'s meta, and a missing lock is rebuilt from the file |
 | `roles.toml` | yes | Role taxonomy: the shared rules block, cross-role conventions, and per role an id, a one-line definition, role-specific clauses and a guard regex (the prompt text is built from all but the guard), `keep_rule` |
 | `roles_overrides.toml` | yes | Hand role sets, highest precedence |
+| `deck_invariants.toml` | yes | The counts each deck's plan relies on, read by `cardgen census` ([Slot rule](#slot-rule)) |
 | `roles_gold.toml` | yes | About 150 hand-labelled cards, the precision standard |
 | `llm_roles.jsonl` | yes | Local-LLM classification cache: the only non-reproducible input |
 | `llm_roles.pending.jsonl` | no | Rows from the scheduled job not yet reviewed; `roles --merge` ignores them unless given `--pending` |
@@ -635,8 +636,11 @@ A single swap is allowed on its own only when both cards sit in the same slot. S
 - **Mana value in is at most mana value out plus one** (cheaper is always fine).
 - **Type is shown, not gating.**
 - **No deck invariant may move.** Invariants are counts the plan relies on (trigger spells, Zur targets, a Game Changer
-  cap). Until the planned `[invariants]` table exists ([Planned tools](#planned-tools)), take them from the deck's
-  guide and plan file.
+  cap). They are recorded per deck in `code/data/knowledge/deck_invariants.toml`, each with a floor, a cap or both, and
+  `cardgen census` checks them: a pair that on its own changes a confirmed count is a package. A list is a draft until
+  JD confirms it, and a draft is shown but does not decide. For a deck with no list, take the counts from the deck's
+  guide and plan file. A list is changed with JD's confirmation, and a swap PR that changes a count updates the file in
+  the same PR.
 
 Scored by a one-off script on the 14 pairs the records call same-slot or a true upgrade (labels not yet confirmed by
 JD), v1 (same primary role, same type, mana value within one)
@@ -672,22 +676,24 @@ The file is JD's record. Anything seeded from past records is not true until JD 
 
 `cardgen census --deck KEY [--swap "A=>B" ...]` (`code/rust/crates/cardgen/README.md`, "Census") counts a deck, and a
 package before and after: roles and role families with the odds of seeing one, the tutors that could find one, curve and
-types, lands, colour sources and pips, Commander legality, identity and Game Changers, the slot rule per pair, ownership
-and the engine status of the incoming cards. It gives counts and flags, never a verdict or a recommendation. It does not
-check deck invariants (not recorded yet: read them from the deck's guide), set a mana floor, see effects that change
-other lands, or run a sim; its role counts are only as good as the role tags. A tutor is counted when its search, read
-from Oracle text, can find one of the cards: a variable mana value limit is taken as one that can be met, a tutor that
-fills the graveyard is marked, and a search the reader is not sure of is listed as not read instead of counted.
+types, lands, colour sources and pips, Commander legality, identity and Game Changers, the deck's recorded invariants,
+the slot rule per pair, ownership and the engine status of the incoming cards. It gives counts and flags, never a
+verdict or a recommendation. It does not set a mana floor, see effects that change other lands, or run a sim; a deck
+with no invariant list is not checked for invariants (read them from the deck's guide), and its role counts are only as
+good as the role tags. A tutor is counted when its search, read from Oracle text, can find one of the cards: a variable
+mana value limit is taken as one that can be met, a tutor that fills the graveyard is marked, and a search the reader is
+not sure of is listed as not read instead of counted.
 
 ### Planned tools
 
-Each built on its own branch and reviewed: an `[invariants]` table per deck in
-`code/data/knowledge/deck_invariants.toml` for the census to read (not in `code/data/plans`: the sim's plan loader
-rejects unknown keys, and some decks have no plan file); `find --like CARD [--deck KEY]` (same role family,
+Each built on its own branch and reviewed: `find --like CARD [--deck KEY]` (same role family,
 mana-value ceiling, inside the identity, legal, not in the deck, by EDHREC rank); a Commander Spellbook near-miss view
 for combo packages; exact-type tags (equipment, aura, saga, vehicle, treasure, food, clue, blood). Mechanic "matters"
 and "needs" tags and an automatic package proposer are built only if JD asks after using these. Until then the agent
 works with `census`, `find --role`, `--text`, `--status`, the digest sections and the records above.
+The census and `cardgen ownership --check` exist. The deck invariants are in
+`code/data/knowledge/deck_invariants.toml`, not in `code/data/plans` (the sim's plan loader rejects unknown keys, and
+some decks have no plan file).
 
 ### Limits of the package rule
 

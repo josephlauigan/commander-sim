@@ -524,17 +524,47 @@ The report, in order:
    the library it can find. Effects that change other lands and nonland land searches are not counted.
 5. **Limits**: deck size, cards not Commander-legal (noting those `data/my_decks.toml` allows), cards outside the
    identity, Game Changers. No Game Changer rule is recorded for your own decks; a pool deck shows its tier's.
-6. **Swaps** (with `--swap`): one line per pair, `slot swap` or `package` by Slot rule v2 with the failing condition.
+6. **Invariants**: the counts the deck's plan relies on, from `data/knowledge/deck_invariants.toml` (below). A deck
+   with no list (or no file) says so and points to the deck guide.
+7. **Swaps** (with `--swap`): one line per pair, `slot swap` or `package` by Slot rule v2 with the failing condition.
    A heuristic over role tags.
-7. **Ownership** (with `--swap`): the status of each card out, and which of your other decks hold each card in.
-8. **Engine status** (with `--swap`) of the incoming cards, last: not a reason for or against a card.
+8. **Ownership** (with `--swap`): the status of each card out, and which of your other decks hold each card in.
+9. **Engine status** (with `--swap`) of the incoming cards, last: not a reason for or against a card.
 
 Commanders are not in the library: they are named apart and are in no odds, curve, type, mana or pip count (the limits
 do read them). Cards are read by their front face; in the curve a split card counts the mana value of its first half
 (a tutor's search sees both halves, above).
 
-It does not judge a card, recommend a swap, check deck invariants (they are not recorded yet), set a mana floor, or run
-a sim.
+It does not judge a card, recommend a swap, set a mana floor, or run a sim.
+
+### Deck invariants (`data/knowledge/deck_invariants.toml`)
+
+An invariant is a count a deck's plan relies on, with a floor (`min`), a cap (`max`) or both. Each is a
+`[[deck.KEY.invariant]]` table with `name`, `count`, `min` and/or `max`, `why` and `source`; `count` is `cards` (with
+`cards = ["Name", ...]`), `subtype:X`, `type:X`, `role:ID`, `family:ID`, `lands`, `basics`, `nonbasic-lands` or
+`game-changers`. `type:X` matches any word before the dash of the front face's type line, so supertypes count too
+(`type:legendary`, `type:snow`); a word no card of the catalog has there is an unknown `count` form. The file's header
+explains the format with an example. The count is over the whole deck: commanders included, every copy, front faces (a
+changeling has every creature type). Role and family counts depend on tags the weekly refresh can change, so named
+cards, types and subtypes are preferred.
+
+**How a list is changed.** A deck's list is a draft until JD confirms it, and then carries `confirmed = "<date>"`. A swap
+PR that changes a count updates the file in the same PR.
+
+The report gives each count with its limits, `why`, `source` and the cards counted (and, for `cards`, the named cards
+not in the deck). A count outside its limits is marked `!!`. With `--swap` it gives before, after and change, says
+`moves` when the count changes and, louder, `LIMIT CROSSED` when the package takes the count over `min` or `max`, in
+either direction.
+
+In the slot rule, a pair that on its own changes a **confirmed** invariant's count is a `package`, with the invariant
+named as the failing condition. A **draft** invariant is shown for the pair and does not decide. For `cards`, when a
+named card goes out and the card in is not among the names, the report says that the list of names may need an update:
+it does not judge whether the new card does the same job.
+
+The whole file is checked on every run. Malformed TOML, an unknown field or `count` form (or a subtype no card has), a
+missing field, no `min` and no `max`, `min` above `max`, a duplicate name, an unknown or ambiguous card name, an unknown
+deck key or a bad `confirmed` date stops the command with the deck and invariant named, and no report. A named card
+that is simply not in the deck is not an error.
 
 ## Equivalence
 
@@ -556,6 +586,7 @@ src/weekly.rs      weekly-report (the weekly job's report from oracle.prev.json,
 src/knowledge.rs   the in-memory card index and `find` (queries oracle.json)
 src/ownership.rs   ownership --check (data/ownership.toml against decks.json and the catalog)
 src/census.rs      census (what a deck is made of, and what a package of swaps changes)
+src/invariants.rs  the deck invariants census reports (data/knowledge/deck_invariants.toml)
 src/json.rs, re.rs, py.rs   JSON, regex and string behaviour (ordered objects, byte-exact output)
 ```
 

@@ -1,0 +1,27 @@
+# Deck invariants: counts a deck's plan relies on. `cardgen census` reports them and what a package of swaps does to
+# them (code/rust/crates/cardgen/README.md, "Census"). No deck is listed yet.
+#
+# JD confirms each deck's list; until then it is a draft, which is shown and does not decide a swap. A swap PR that
+# changes a count updates this file in the same PR.
+#
+#   [deck.zirda]
+#   confirmed = "2026-12-27"          # JD's date; the line is absent while the list is a draft
+#
+#   [[deck.zirda.invariant]]
+#   name = "Dragons"                  # short, unique within the deck
+#   count = "subtype:Dragon"          # what is counted, see below
+#   min = 12                          # at least one of min and max; whole numbers
+#   why = "Belbe's Portal names Dragon; Scourge of Valkas and Lathliss need them"
+#   source = "guide: The packages"    # where the plan says so
+#
+# `count` is one of:
+# - `cards`: with `cards = ["Name", ...]`, how many of these named cards the deck has (a combo whose every piece is
+#   needed: min = the number of names; pieces that replace each other: one invariant per interchangeable group)
+# - `subtype:X`, `type:X` (any word before the dash of the front face's type line: artifact, creature, ..., and the
+#   supertypes: legendary, basic, snow), `role:ID`, `family:ID` (families of the slot rule), `lands`, `basics`,
+#   `nonbasic-lands`, `game-changers`
+#
+# Counting: the 100-card deck, commanders included, every copy counted. Types are read from the front face, as in the
+# census. Role and family counts depend on tags the weekly refresh can change, so named cards, types or subtypes are
+# preferred. `min` is a floor and `max` a cap. Any change of a count is reported as "moves"; crossing min or max is
+# reported apart, louder.
