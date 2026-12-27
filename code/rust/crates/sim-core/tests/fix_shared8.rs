@@ -1179,6 +1179,32 @@ fn doubling_and_prevention_cover_noncombat_damage_to_any_creature() {
     let locked = perm(&mut g, Q, "Serra Angel");
     let turns = g.player(P).turns as i64;
     g.perm_mut(locked).data.set(DataKey::Dovin, Val::List(vec![Val::Player(P), Val::Int(turns)]));
+    assert_eq!(life::creature_damage(&g, P, None, locked, 2), 0, "a spell's damage to it");
     assert_eq!(life::creature_damage(&g, P, Some(src), locked, 2), 0, "dealt to it");
     assert_eq!(life::creature_damage(&g, Q, Some(locked), own, 2), 0, "dealt by it");
+}
+
+/// combat already kept this rule (`prot_vs`): a blocker Dovin's -1 chose takes nothing and deals nothing
+#[test]
+fn a_blocker_dovin_locked_takes_and_deals_no_combat_damage() {
+    // (the attacker still there, the toughness the blocker has left)
+    let fought = |locked: bool| {
+        let mut g = seats(&[KR, KRENKO]);
+        let a = token(&mut g, P, 2);
+        let b = perm(&mut g, Q, "Serra Angel");
+        settle(&mut g);
+        if locked {
+            let turns = g.player(P).turns as i64;
+            g.perm_mut(b).data.set(DataKey::Dovin, Val::List(vec![Val::Player(P), Val::Int(turns)]));
+        }
+        g.perm_mut(a).sick = false;
+        g.step = Step::Combat;
+        g.in_combat = vec![a];
+        g.atk_targets = vec![(a, Q)];
+        combat::resolve_blocks(&mut g, P, vec![a], Q, vec![(a, b)], &mut 0).unwrap();
+        life::check_state(&mut g).unwrap();
+        (g.perm(a).on_bf, life::toughness_left(&g, b))
+    };
+    assert_eq!(fought(false), (false, 2), "control");
+    assert_eq!(fought(true), (true, 4), "nothing is dealt by it or to it");
 }

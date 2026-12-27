@@ -73,7 +73,8 @@ fn a_creature_survives_damage_below_its_toughness() {
     let l = label_of(&g, P0, Target::Perm(big));
     seat(&mut g, P0, vec![pick_label(l)]);
     let c = card(&g, "Counterspell");
-    mine::kaervek(&mut g, P0, P1, c).unwrap(); // mana value 2 against a 6/6
+    let kaervek = perm(&mut g, P0, "Kaervek the Merciless"); // the source of the damage
+    mine::kaervek(&mut g, P0, P1, c, kaervek).unwrap(); // mana value 2 against a 6/6
     assert!(g.player(P1).perms.contains(&big));
 }
 
@@ -84,7 +85,8 @@ fn kaervek_kills_what_it_reaches() {
     let l = label_of(&g, P0, Target::Perm(gs));
     seat(&mut g, P0, vec![pick_label(l)]);
     let c = card(&g, "Counterspell");
-    mine::kaervek(&mut g, P0, P1, c).unwrap();
+    let kaervek = perm(&mut g, P0, "Kaervek the Merciless"); // the source of the damage
+    mine::kaervek(&mut g, P0, P1, c, kaervek).unwrap();
     assert!(!g.player(P1).perms.contains(&gs));
 }
 
