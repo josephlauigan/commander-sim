@@ -72,7 +72,6 @@ fn perform(g: &mut Game, p: PlayerId, a: &Action) {
 
 /// Two occurrences of "target" may name the same object; Swat changes each occurrence independently (115.7d).
 #[test]
-#[ignore = "advc9: redirect conflates distinct target clauses, open"]
 fn swat_may_change_only_the_artifact_clause_of_decimate() {
     let mut g = game();
     let original = perm(&mut g, P0, "Solemn Simulacrum");
@@ -104,7 +103,6 @@ fn swat_may_change_only_the_artifact_clause_of_decimate() {
 
 /// The AI's Commandeer effect must carry its newly selected slots as well as the legacy target fields.
 #[test]
-#[ignore = "advc9: Commandeer leaves stale slots, open"]
 fn ai_commandeer_retargets_all_of_a_bite() {
     let mut g = game();
     let a = perm(&mut g, P1, "Serra Angel");
@@ -123,7 +121,6 @@ fn ai_commandeer_retargets_all_of_a_bite() {
 
 /// Division requires at least one damage per target (601.2d), even though the text says "up to two".
 #[test]
-#[ignore = "advc9: zero damage allocated to a target, open"]
 fn shatterskull_x_one_cannot_announce_two_targets() {
     let mut g = game();
     perm(&mut g, P0, "Serra Angel");
@@ -145,7 +142,6 @@ fn shatterskull_x_one_cannot_announce_two_targets() {
 }
 
 #[test]
-#[ignore = "advc9: Interlude forgets ownership, open"]
 fn eerie_interlude_returns_a_stolen_creature_to_its_owner() {
     let mut g = game();
     let m = perm(&mut g, P0, "Serra Angel");
@@ -159,7 +155,6 @@ fn eerie_interlude_returns_a_stolen_creature_to_its_owner() {
 
 /// A free-cast permission does not waive mandatory targets (601.2c).
 #[test]
-#[ignore = "advc9: free cast accepts missing mandatory target, open"]
 fn a_free_ghostly_flicker_needs_two_legal_targets() {
     let mut g = game();
     perm(&mut g, P1, "Serra Angel");
@@ -172,22 +167,22 @@ fn a_free_ghostly_flicker_needs_two_legal_targets() {
 }
 
 #[test]
-#[ignore = "advc9: Settle valued as a table wipe, open"]
 fn settle_is_offered_despite_the_ais_own_larger_board() {
     let mut g = game();
     for _ in 0..6 {
         perm(&mut g, P1, "Grave Titan");
     }
-    for _ in 0..3 {
-        perm(&mut g, P0, "Baneslayer Angel");
-    }
+    let attackers: Vec<_> = (0..3).map(|_| perm(&mut g, P0, "Baneslayer Angel")).collect();
     lands(&mut g, P1, "Plains", 5, false);
     let c = hand(&mut g, P1, &["Settle the Wreckage"])[0];
-    let opts = sim_core::ai::brain::main_options(&mut g, P1, false).unwrap();
-    assert!(
-        opts.iter().any(|o| matches!(o.act, Some(Action::Wipe { card, .. } | Action::Cast { card, .. }) if card == c)),
-        "Settle costs no own creatures; options: {opts:?}"
-    );
+    g.active = Some(P0);
+    g.step = Step::Combat;
+    g.in_combat = attackers.clone();
+    sim_core::ai::brain::attack_response(&mut g, P1, P0, &attackers).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.player(P1).hand.contains(&c), "Settle costs no own creatures: {}", log(&g));
+    assert!(attackers.iter().all(|&m| !g.perm(m).on_bf), "the attackers are exiled: {}", log(&g));
+    assert_eq!(perms_named(&g, P1, "Grave Titan").len(), 6, "{}", log(&g));
 }
 
 #[test]
@@ -219,7 +214,6 @@ fn zero_x_swine_is_castable_without_creatures() {
 }
 
 #[test]
-#[ignore = "advc9: legal optional zero target cast blocked, open"]
 fn no_target_wave_is_legal() {
     let mut g = game();
     let c = hand(&mut g, P1, &["Dismantling Wave"])[0];
@@ -240,7 +234,6 @@ fn ghostly_flicker_keeps_a_stolen_creature_and_returns_a_land() {
 }
 
 #[test]
-#[ignore = "advc9: Flicker leaves targeted token in play, open"]
 fn ghostly_flicker_exiles_a_targeted_token_permanently() {
     let mut g = game();
     let a = perm(&mut g, P1, "Serra Angel");
@@ -252,7 +245,6 @@ fn ghostly_flicker_exiles_a_targeted_token_permanently() {
 
 /// A copy inherits modes; Galvanic Iteration does not allow choosing a different one (707.10).
 #[test]
-#[ignore = "advc9: copy drops chosen modes, open"]
 fn galvanic_copy_of_a_persons_charm_keeps_its_mode() {
     let mut g = game();
     let angel = perm(&mut g, P0, "Serra Angel");
@@ -263,7 +255,6 @@ fn galvanic_copy_of_a_persons_charm_keeps_its_mode() {
 
 /// The number of targets is copied too: "up to" is not a new choice on a copy (707.10).
 #[test]
-#[ignore = "advc9: copy adds omitted targets, open"]
 fn ai_spell_copy_cannot_add_targets_to_a_zero_target_spell() {
     let mut g = game();
     let a = perm(&mut g, P0, "Serra Angel");
@@ -288,7 +279,6 @@ fn ai_spell_copy_cannot_add_targets_to_a_zero_target_spell() {
 }
 
 #[test]
-#[ignore = "advc9: copy cannot replace graveyard target, open"]
 fn a_copied_regrowth_can_choose_its_new_controllers_graveyard() {
     let mut failures = Vec::new();
     for human in [false, true] {
@@ -385,7 +375,6 @@ fn an_unaffected_ai_does_not_counter_a_bite_at_another_player() {
 }
 
 #[test]
-#[ignore = "advc9: Wave offered without useful legal targets, open"]
 fn wave_ai_does_not_spend_a_card_on_only_a_creature() {
     let mut g = game();
     let a = perm(&mut g, P0, "Consecrated Sphinx");
@@ -445,7 +434,6 @@ fn ai_flicker_protection_returns_its_second_target_and_uses_one_card() {
 }
 
 #[test]
-#[ignore = "advc9: casting a card copy skips targets, open"]
 fn mastery_casts_a_targeted_copy_for_a_person() {
     let mut g = game();
     perm(&mut g, P1, "Grave Titan");
@@ -458,7 +446,6 @@ fn mastery_casts_a_targeted_copy_for_a_person() {
 }
 
 #[test]
-#[ignore = "advc9: permanent copy drops kicker, open"]
 fn a_copy_of_kicked_sanctifiers_has_its_kicked_enters_trigger() {
     let mut g = game();
     lands(&mut g, P1, "Plains", 6, false);
@@ -475,7 +462,6 @@ fn a_copy_of_kicked_sanctifiers_has_its_kicked_enters_trigger() {
 
 /// Protection from everything forbids one's own targeting too (702.16b); hexproof is the opponent-only rule.
 #[test]
-#[ignore = "advc9: self bypasses protection, open"]
 fn a_player_with_ring_protection_is_not_their_own_heliod_target() {
     let mut g = game();
     g.player_mut(P1).ring_prot = true;
@@ -497,7 +483,7 @@ fn a_player_with_ring_protection_is_not_their_own_heliod_target() {
 }
 
 #[test]
-#[ignore = "advc9: bite drops nonlethal damage, open"]
+#[ignore = "advc9: with the shared-deck branch's damage functions"]
 fn an_ai_bite_marks_nonlethal_damage() {
     let mut g = game();
     let mine = perm(&mut g, P1, "Serra Angel");
@@ -650,7 +636,6 @@ fn ten_single_target_spells_use_their_real_cast_paths() {
 }
 
 #[test]
-#[ignore = "advc9: Lattice misses modal artifact removal, open"]
 fn lattice_is_valued_with_abrades_artifact_mode() {
     let mut g = game();
     lands(&mut g, P1, "Mountain", 8, false);
@@ -664,7 +649,6 @@ fn lattice_is_valued_with_abrades_artifact_mode() {
 
 /// Every actual target is illegal: the draw part of Confluence must not resolve (608.2b).
 #[test]
-#[ignore = "advc9: counter target loss misses fizzle gate, open"]
 fn mystic_confluence_does_not_draw_if_its_only_spell_target_is_gone() {
     let mut g = game();
     person(&mut g, P1, &[]);
@@ -700,7 +684,6 @@ fn a_countered_flicker_protector_does_not_save_or_duplicate_the_spell() {
 }
 
 #[test]
-#[ignore = "advc9: Scepter copy skips targets, open"]
 fn a_persons_scepter_casts_bite_down_with_chosen_targets() {
     let mut g = game();
     let c = g.db.id("Bite Down").unwrap();
@@ -721,7 +704,6 @@ fn a_persons_scepter_casts_bite_down_with_chosen_targets() {
 }
 
 #[test]
-#[ignore = "advc9: Ballista skips state based player loss, open"]
 fn ballista_stops_pinging_an_unlife_player_when_they_have_ten_poison() {
     let mut g = game();
     let c = g.db.id("Walking Ballista").unwrap();
@@ -746,7 +728,6 @@ fn ballista_stops_pinging_an_unlife_player_when_they_have_ten_poison() {
 }
 
 #[test]
-#[ignore = "advc9: Ballista has no announced target, open"]
 fn an_ai_ballista_ping_announces_its_player_target() {
     let mut g = game();
     let c = g.db.id("Walking Ballista").unwrap();

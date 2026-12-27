@@ -426,6 +426,10 @@ fn run(c: &Case, who: Who, answer: Answering) -> Ran {
             ids.push((name, m, power));
         }
     }
+    // (Settle the Wreckage exiles attacking creatures only: the others' creatures are attacking)
+    if c.card == "Settle the Wreckage" {
+        g.in_combat = ids.iter().map(|x| x.1).filter(|&m| g.is_creature(m) && g.perm(m).owner != P1).collect();
+    }
     // (a person's Beast Within is offered no land: Strip Mine takes one)
     let land_of = |n: &str| g.db.id(n).is_some_and(|k| g.db.get(k).land);
     let strip = answer.kill.iter().any(|n| land_of(n)).then(|| {

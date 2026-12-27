@@ -1524,8 +1524,8 @@ mod walk {
                 if !d.land && !spell && line.contains("cast ") && matches!(kind, "OTHERS" | "UNANNOUNCED") {
                     continue;
                 }
-                // an ability that names no target at all has nothing to move
-                if kind == "UNANNOUNCED" && !(spell && line.contains("cast ") && targets(name)) {
+                // a card that never says "target" has nothing to move (an ability or a spell: both are listed)
+                if kind == "UNANNOUNCED" && !targets(name) {
                     continue;
                 }
                 if !EXCEPT.iter().any(|e| e.0 == kind && e.1 == name) {
