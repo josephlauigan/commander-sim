@@ -24,6 +24,7 @@ use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Game;
 use crate::tag::Tag;
+use std::cell::Cell;
 
 /// one cost of a plan still to be paid, in the order it will be paid
 #[derive(Clone, Debug, PartialEq)]
@@ -74,6 +75,44 @@ const BUDGET: u32 = 4000;
 /// the most ways of giving the mana of one cost to the sources that one search looks at (`Search::every`)
 const WAYS: u32 = 20_000;
 
+/// the most steps of work one question to the solver takes: a payment planned or a way looked at is one, a copy of the
+/// game made to read a position is `COPY_STEPS`. Counted, never timed, so that a game is reproducible. At the limit the
+/// answer is the planner's own: its picks and one or two sources held back, the sources edited and not read again
+const STEPS: u32 = 10_000;
+
+/// the most steps all the questions of one line's trial take together (`counted`)
+const TRIAL_STEPS: u32 = 40_000;
+
+const COPY_STEPS: u32 = 25;
+
+thread_local! {
+    /// what is left of the step limit of the line's trial under way, if one is (`counted`)
+    static TRIAL: Cell<Option<u32>> = const { Cell::new(None) };
+}
+
+/// run a line's trial under one step limit for all it asks the solver
+pub(crate) fn counted<T>(f: impl FnOnce() -> T) -> T {
+    let before = TRIAL.get();
+    TRIAL.set(Some(before.unwrap_or(TRIAL_STEPS)));
+    let out = f();
+    TRIAL.set(before);
+    out
+}
+
+/// one question about the plan `parts`, under the step limit: asked of the whole search, and, when that stops at its
+/// limit with nothing found, of the planner's own picks alone
+fn limited<T>(g: &Game, p: PlayerId, parts: &[Later], f: impl Fn(&mut Search) -> Option<T>) -> Option<T> {
+    let mut search = Search::new(g, p, parts);
+    let given = TRIAL.get().map_or(STEPS, |left| left.min(STEPS));
+    search.steps = given;
+    let found = f(&mut search);
+    TRIAL.set(TRIAL.get().map(|left| left.saturating_sub(given - search.steps)));
+    if found.is_some() || search.steps > 0 {
+        return found;
+    }
+    f(&mut Search { steps: u32::MAX, full: false, reread: false, ..Search::new(g, p, parts) })
+}
+
 /// what a source is used up by: a permanent or card is used once; Treasures and floating mana are counted
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Ident {
@@ -115,6 +154,10 @@ struct Search {
     reread: bool,
     /// mana that may appear once a source is spent (`appears_later`), beyond what the lists show
     appears: u32,
+    /// the work left (`STEPS`)
+    steps: u32,
+    /// looks at every way of paying a cost (`every`), not only the planner's picks
+    full: bool,
 }
 
 /// Does what one of p's sources makes hang on the others: a filter land on the untapped land that feeds it, Gaea's
@@ -153,11 +196,18 @@ impl Search {
     fn new(g: &Game, p: PlayerId, parts: &[Later]) -> Search {
         let cards = parts.iter().filter_map(Later::card).collect();
         let appears = appears_later(g, p);
-        Search { p, budget: BUDGET, ways: WAYS, cards, reread: dependent(g, p), appears }
+        Search { p, budget: BUDGET, ways: WAYS, cards, reread: dependent(g, p), appears, steps: STEPS, full: true }
+    }
+
+    /// takes `n` steps of work; false (and none left) at the limit
+    fn step(&mut self, n: u32) -> bool {
+        let fits = self.steps >= n;
+        self.steps = self.steps.saturating_sub(if fits { n } else { self.steps });
+        fits
     }
 
     fn plan(&mut self, g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
-        if self.budget == 0 {
+        if self.budget == 0 || !self.step(1) {
             return None;
         }
         self.budget -= 1;
@@ -168,7 +218,7 @@ impl Search {
     /// used ones are gone, and what a source made beyond the payment floats for the costs that mana may pay for.
     /// Sources that hang on each other: the payment is made in a copy of the game and the sources are read from it
     fn after(
-        &self,
+        &mut self,
         g: &Game,
         first: Option<CardId>,
         u: &[Unit],
@@ -177,6 +227,9 @@ impl Search {
         lists: &[Vec<Unit>],
     ) -> Option<Left> {
         if self.reread {
+            if !self.step(COPY_STEPS) {
+                return None;
+            }
             let mut t = trial(g, self.p);
             t.pay_for = first;
             for (i, w) in u.iter().enumerate() {
@@ -227,6 +280,9 @@ impl Search {
             Later::Gain(made) => {
                 let keys = made.iter().map(|&(kind, n)| (Key { restr: Default::default(), kind, keep: Keep::Step }, n));
                 if self.reread {
+                    if !self.step(COPY_STEPS) {
+                        return None;
+                    }
                     let mut t = trial(g, self.p);
                     for (key, n) in keys {
                         t.player_mut(self.p).mana.add_key(key, n);
@@ -298,6 +354,9 @@ impl Search {
         }
         // none of the picks: every way of paying this cost, a source used in part among them (the rest of it floats for
         // a later cost)
+        if !self.full {
+            return None;
+        }
         let mut order: Vec<char> = pips.chars().collect();
         order.sort_unstable();
         let mut ch = Choice::plain(vec![0; u.len()], vec![String::new(); u.len()], later);
@@ -335,7 +394,7 @@ impl Search {
         };
         for class in alike(u, ch) {
             let Some(&i) = class.iter().find(|&&i| left(u, ch, i) > 0) else { continue };
-            if self.budget == 0 || self.ways == 0 {
+            if self.budget == 0 || self.ways == 0 || !self.step(1) {
                 return false;
             }
             let mut col = ch.col[i].clone();
@@ -383,7 +442,7 @@ impl Search {
             return false;
         }
         for n in (0..=room(ch, class).min(generic)).rev() {
-            if self.budget == 0 || self.ways == 0 {
+            if self.budget == 0 || self.ways == 0 || !self.step(1) {
                 return false;
             }
             self.ways -= 1;
@@ -882,7 +941,7 @@ fn moves(g: &Game, p: PlayerId) -> Vec<Vec<Tap>> {
 }
 
 /// the sources to tap ahead so that `parts`, which can't be paid as things stand, can: as few in a row as will do
-fn ahead(g: &Game, p: PlayerId, parts: &[Later], cards: &[CardId]) -> Option<Vec<Tap>> {
+fn ahead(g: &Game, p: PlayerId, parts: &[Later], cards: &[CardId], steps: &mut u32) -> Option<Vec<Tap>> {
     // (nothing to try when the board has not the mana for it at all: {C} is left out, a filter land makes it only once
     // the land that feeds it is tapped)
     let loose: Vec<Later> = parts
@@ -909,7 +968,7 @@ fn ahead(g: &Game, p: PlayerId, parts: &[Later], cards: &[CardId]) -> Option<Vec
     }
     let mut tries = AHEAD_TRIES;
     let mut path = vec![];
-    deeper(&trial(g, p), p, parts, cards, &mut path, &mut vec![], &mut tries).then_some(path)
+    deeper(&trial(g, p), p, parts, cards, &mut path, &mut vec![], (&mut tries, steps)).then_some(path)
 }
 
 /// `ahead` from the board `at`, reached by the taps in `path`: every one more tap first, then each of them further
@@ -920,7 +979,7 @@ fn deeper(
     cards: &[CardId],
     path: &mut Vec<Tap>,
     seen: &mut Vec<Vec<String>>,
-    tries: &mut u32,
+    (tries, steps): (&mut u32, &mut u32),
 ) -> bool {
     let mut next = vec![];
     for step in moves(at, p) {
@@ -930,16 +989,21 @@ fn deeper(
             continue;
         }
         seen.push(key);
-        if *tries == 0 {
+        if *tries == 0 || *steps < COPY_STEPS {
+            *steps = if *tries == 0 { *steps } else { 0 };
             return false;
         }
         *tries -= 1;
+        *steps -= COPY_STEPS;
         let mut t = at.clone();
         if step.iter().any(|&x| tap_ahead(&mut t, p, x).is_err()) {
             continue;
         }
         let lists = sources(&t, p, parts, cards, None);
-        if Search::new(&t, p, parts).solve(&t, parts, &lists).is_some() {
+        let mut search = Search { steps: *steps, ..Search::new(&t, p, parts) };
+        let paid = search.solve(&t, parts, &lists).is_some();
+        *steps = search.steps;
+        if paid {
             path.extend(step);
             return true;
         }
@@ -951,7 +1015,7 @@ fn deeper(
     for (t, step) in next {
         let len = path.len();
         path.extend(step);
-        if deeper(&t, p, parts, cards, path, seen, tries) {
+        if deeper(&t, p, parts, cards, path, seen, (&mut *tries, &mut *steps)) {
             return true;
         }
         path.truncate(len);
@@ -968,12 +1032,14 @@ pub(crate) fn float_first(g: &mut Game, p: PlayerId, generic: u32, pips: &str, c
     }
     let now = Later::Cost { card: mana::paying(g), generic, pips: pips.to_string(), convoke };
     let parts: Vec<Later> = std::iter::once(now).chain(rest.iter().cloned()).collect();
-    let mut search = Search::new(g, p, &parts);
-    let lists = sources(g, p, &parts, &search.cards, None);
-    if search.solve(g, &parts, &lists).is_some() {
-        return Ok(());
-    }
-    for tap in ahead(g, p, &parts, &search.cards).unwrap_or_default() {
+    let taps = limited(g, p, &parts, |search| {
+        let lists = sources(g, p, &parts, &search.cards, None);
+        if search.solve(g, &parts, &lists).is_some() {
+            return Some(vec![]);
+        }
+        search.full.then(|| ahead(g, p, &parts, &search.cards, &mut search.steps)).flatten()
+    });
+    for tap in taps.unwrap_or_default() {
         tap_ahead(g, p, tap)?;
     }
     Ok(())
@@ -991,9 +1057,13 @@ pub fn payable(g: &Game, p: PlayerId, parts: &[Later]) -> bool {
         }
         return mana::can_pay(g, p, gn, &pips, false);
     }
-    let mut search = Search::new(g, p, parts);
-    let lists = sources(g, p, parts, &search.cards, None);
-    search.solve(g, parts, &lists).is_some() || search.reread && ahead(g, p, parts, &search.cards).is_some()
+    limited(g, p, parts, |search| {
+        let lists = sources(g, p, parts, &search.cards, None);
+        let paid = search.solve(g, parts, &lists).is_some()
+            || search.reread && ahead(g, p, parts, &search.cards, &mut search.steps).is_some();
+        paid.then_some(())
+    })
+    .is_some()
 }
 
 /// whether p can pay an optional {generic} (a tax an opponent's permanent asks for) and still pay what is held for later
@@ -1013,19 +1083,20 @@ pub(crate) fn choose(g: &Game, p: PlayerId, u: &[Unit], generic: u32, pips: &str
     let rest = still_to_pay(g, p)?;
     let now = Later::Cost { card: mana::paying(g), generic, pips: pips.to_string(), convoke };
     let parts: Vec<Later> = std::iter::once(now).chain(rest.iter().cloned()).collect();
-    let mut search = Search::new(g, p, &parts);
-    let lists = sources(g, p, &parts, &search.cards, Some(u.to_vec()));
-    // (the first list was read without the later cards' Spirit Guides: its indices are those of `u`)
-    let mut found = search.solve(g, &parts, &lists);
-    // the whole plan is not payable (a later cost counts on mana not made yet): as much of its start as is
-    for n in (2..parts.len()).rev() {
-        if found.is_some() {
-            break;
+    // (the first list is read without the later cards' Spirit Guides: its indices are those of `u`)
+    let (mut ch, lists) = limited(g, p, &parts, |search| {
+        let lists = sources(g, p, &parts, &search.cards, Some(u.to_vec()));
+        let mut found = search.solve(g, &parts, &lists);
+        // the whole plan is not payable (a later cost counts on mana not made yet): as much of its start as is
+        for n in (2..parts.len()).rev() {
+            if found.is_some() {
+                break;
+            }
+            (search.budget, search.ways) = (BUDGET, WAYS);
+            found = search.solve(g, &parts[..n], &lists[..n]);
         }
-        (search.budget, search.ways) = (BUDGET, WAYS);
-        found = search.solve(g, &parts[..n], &lists[..n]);
-    }
-    let mut ch = found?;
+        found.map(|ch| (ch, lists))
+    })?;
     let mut it = 0;
     let (mut used, mut col, mut keep) = (vec![0; u.len()], vec![String::new(); u.len()], vec![Colors::NONE; u.len()]);
     for (i, w) in u.iter().enumerate() {
@@ -1089,4 +1160,22 @@ pub fn ritual_rest(g: &Game, p: PlayerId, r: CardId, more: &[CardId], rest: &[La
         head.extend(gain(more[n]));
     }
     rest.to_vec()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// at the step limit the answer is the planner's own picks, not a refusal
+    #[test]
+    fn the_step_limit_never_refuses_a_plain_plan() {
+        let mut g = crate::testkit::table_with(&["marwyn-mono-green-elves", "krenko-mono-red-goblins"], 1, 40);
+        let p = PlayerId(0);
+        crate::testkit::lands(&mut g, p, "Forest", 2, false);
+        let parts = [Later::ability(0, "G"), Later::ability(0, "G")];
+        TRIAL.set(Some(0));
+        let said = payable(&g, p, &parts);
+        TRIAL.set(None);
+        assert!(said);
+    }
 }

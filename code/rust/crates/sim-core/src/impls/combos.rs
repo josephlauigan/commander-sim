@@ -874,7 +874,7 @@ fn runs_through(g: &Game, p: PlayerId, cmb: &Combo) -> bool {
         t.player_mut(p).library = library;
         let count = |t: &Game, stat| t.player(p).stats.get(stat).copied().unwrap_or(0);
         let (went, stops) = (count(&t, "combo_attempt"), count(&t, "combo_stopped"));
-        matches!(attempt(&mut t, p, i as i64), Ok(true))
+        matches!(reserve::counted(|| attempt(&mut t, p, i as i64)), Ok(true))
             && count(&t, "combo_attempt") > went
             && count(&t, "combo_stopped") == stops
     })
