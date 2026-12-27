@@ -1001,8 +1001,11 @@ fn damage_lands(g: &Game, src: PermId, to: PermId) -> bool {
 pub(crate) fn dealt_by(g: &Game, atk: &[PermId], d: PlayerId) -> i32 {
     atk.iter()
         .map(|&a| {
-            let n = epow(g, a).max(0).saturating_mul(if double_strike(g, a) { 2 } else { 1 });
-            crate::engine::damage::amount(g, Some(g.perm(a).owner), Some(a), d, n)
+            if crate::engine::damage::source_prevented(g, Some(a), true) {
+                return 0;
+            }
+            crate::engine::damage::amount(g, Some(g.perm(a).owner), Some(a), d, epow(g, a).max(0))
+                .saturating_mul(if double_strike(g, a) { 2 } else { 1 })
         })
         .ssum()
 }
@@ -1311,7 +1314,11 @@ fn hit_player(
     let sac = crate::impls::t0_captain::sac_active(g, d);
     let host = if sac.is_some() { sac } else { crate::impls::t12_lightpaws::pariah_of(g, d).map(|x| x.1) };
     if let Some(h) = host {
-        let n = if damage_lands(g, a, h) { scaled(g, dmg, a, p, g.perm(h).owner) } else { 0 };
+        let n = if damage_lands(g, a, h) {
+            crate::engine::damage::chosen_amount(g, Some(p), Some(a), g.perm(h).owner, dmg)?
+        } else {
+            0
+        };
         if sac.is_some() {
             hurt_creature(g, step, dealt, a, h, n)?;
         } else if crate::impls::t12_lightpaws::pariah_take(g, d, n) {

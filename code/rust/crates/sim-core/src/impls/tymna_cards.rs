@@ -2102,12 +2102,12 @@ pub fn unlife(g: &Game, p: PlayerId) -> bool {
 }
 
 /// damage `n` to p while p has 0 or less life under Phyrexian Unlife: poison counters instead; true if it was taken
-pub fn unlife_infect(g: &mut Game, p: PlayerId, n: i32) -> bool {
+pub fn unlife_infect(g: &mut Game, by: PlayerId, p: PlayerId, n: i32) -> bool {
     if g.player(p).life > 0 || !unlife(g, p) {
         return false;
     }
     if repl::poison_ok(g, p) {
-        repl::give_poison(g, p, p, n, repl::Path::POISON); // Unlife's controller puts them: Vorinclex
+        repl::give_poison(g, by, p, n, repl::Path::POISON); // CR 120.3b: the damage source's controller puts them
         crate::glog!(g, "    {} gets {} poison counters (Phyrexian Unlife)", g.player(p).name, n);
     }
     true

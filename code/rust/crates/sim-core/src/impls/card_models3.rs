@@ -141,11 +141,8 @@ pub fn battles_for(g: &Game, p: PlayerId, d: PlayerId) -> Vec<PermId> {
 /// Combat damage dealt to a battle removes that many defense counters; with none left it is defeated. Called by
 /// `combat::resolve_blocks` for an attacker that `combat::walker_attacks` sent at battle w.
 pub fn battle_damage(g: &mut Game, p: PlayerId, a: PermId, w: PermId, dmg: i32) -> Res {
-    battle_mark(g, a, w, dmg);
-    if defense(g, w) <= 0 {
-        battle_defeated(g, p, w)?;
-    }
-    Ok(())
+    let d = crate::engine::damage::battle(g, p, Some(a), w, dmg)?;
+    crate::engine::life::lifelink(g, a, crate::engine::life::has_lifelink(g, a), d)
 }
 
 /// the defense counters `a`'s damage takes off battle w (combat defeats it with the step's state-based actions)

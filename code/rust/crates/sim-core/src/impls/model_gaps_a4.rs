@@ -135,11 +135,6 @@ pub fn ping(g: &mut Game, p: PlayerId, src: PermId, t: Tgt, n: i32) -> Res {
     if !ping_legal(g, p, src, t) {
         return Ok(());
     }
-    if let Tgt::Perm(m) = t
-        && is_battle(g, m)
-    {
-        return crate::impls::card_models3::battle_damage(g, p, src, m, n);
-    }
     let name = g.perm(src).name.to_string();
     let by = crate::human::choices::by(g, Some(src));
     crate::human::choices::apply_damage_by(g, p, t.target(), n, &name, "burn", by).map(|_| ())

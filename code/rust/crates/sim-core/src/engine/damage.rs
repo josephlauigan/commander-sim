@@ -1,6 +1,6 @@
 //! What a damage event does, in one place.
 //!
-//! - The amount: `amount`, after every effect that multiplies or adds to it, each by its own text, then Gisela.
+//! - The amount: `amount`, after independently ordered replacement and prevention effects (CR 616.1).
 //!   Prevention is asked after it (`life::damage_is_prevented`, `life::prevents_damage`). 0 damage does nothing.
 //! - One event: everything dealt at once has its amounts worked out on the board as it was before the event, is dealt,
 //!   and only then do the deaths happen (`removal::at_once`, the `Event` a damage event carries in `Game::dmg_event`).
@@ -367,4 +367,28 @@ fn walker_dies(g: &mut Game, w: PermId, exile: bool) -> Res {
     crate::engine::zones::to_zone_card(g, w, Zone::Gy);
     *g.player_mut(owner).lost_names.entry(name).or_insert(0) += 1;
     Ok(())
+}
+
+/// Targeted noncombat damage to a battle: the same source, ward, replacement and prevention checks as a walker.
+pub fn battle(g: &mut Game, by: PlayerId, from: Option<PermId>, w: PermId, n: i32) -> Res<i32> {
+    if !g.perm(w).on_bf || g.perm(w).phased || !ward(g, by, w)? {
+        return Ok(0);
+    }
+    if crate::engine::life::damage_is_prevented(g, from, w) {
+        return Ok(0);
+    }
+    let d = chosen_amount(g, Some(by), from, g.perm(w).owner, n)?;
+    if d > 0 {
+        let owner = g.perm(w).owner;
+        if let Some(src) = from {
+            crate::impls::card_models3::battle_mark(g, src, w, d);
+        } else {
+            let left = crate::impls::card_models3::defense(g, w).saturating_sub(d).max(0);
+            g.perm_mut(w).data.set(crate::state::DataKey::Defense, crate::state::Val::Int(left as i64));
+        }
+        if crate::impls::card_models3::defense(g, w) <= 0 {
+            crate::impls::card_models3::battle_defeated(g, owner, w)?;
+        }
+    }
+    Ok(d)
 }

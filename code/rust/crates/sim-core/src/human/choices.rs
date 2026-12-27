@@ -662,6 +662,13 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
         }
         Target::Perm(m) => m,
     };
+    if crate::impls::model_gaps_a4::is_battle(g, m) {
+        let d = engine::damage::battle(g, p, src, m, n)?;
+        if let Some((s, ll)) = by {
+            engine::life::lifelink(g, s, ll, d)?;
+        }
+        return Ok(d);
+    }
     let name = g.perm(m).name;
     let creature = g.is_creature(m);
     let mut dealt = 0;

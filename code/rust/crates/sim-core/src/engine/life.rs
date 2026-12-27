@@ -40,7 +40,8 @@ pub fn would_die(g: &Game, q: PlayerId, n: i32) -> bool {
 /// Would n damage from `actor`'s permanent `from` (None: a spell or ability with no permanent) put q out of the game?
 /// The question behind every burn and ping chosen to kill: what is really dealt, and where it goes.
 pub fn damage_kills(g: &Game, actor: Option<PlayerId>, from: Option<PermId>, q: PlayerId, n: i32) -> bool {
-    if crate::engine::damage::source_prevented(g, from, false) {
+    if crate::engine::damage::source_prevented(g, from, false) || crate::impls::t12_lightpaws::pariah_of(g, q).is_some()
+    {
         return false;
     }
     let n = crate::engine::damage::amount(g, actor, from, q, n);
@@ -58,7 +59,7 @@ pub fn amount_kills(g: &Game, actor: Option<PlayerId>, q: PlayerId, n: i32) -> b
     let x = g.player(q);
     if x.life <= 0 && crate::impls::tymna_cards::unlife(g, q) {
         // Phyrexian Unlife: the damage is dealt as poison counters
-        let k = repl::counters(g, q, repl::On::Player(q), repl::Ctr::Poison, n, repl::Path::POISON);
+        let k = repl::counters(g, actor.unwrap_or(q), repl::On::Player(q), repl::Ctr::Poison, n, repl::Path::POISON);
         return repl::poison_ok(g, q)
             && (x.poison as i32).saturating_add(k) >= 10
             && !crate::impls::t0_giada::cant_lose(g, q);
@@ -143,7 +144,7 @@ pub fn lose_life_dealt(
         if !damage {
             return Ok(0);
         }
-        crate::impls::tymna_cards::unlife_infect(g, p, dealt_n);
+        crate::impls::tymna_cards::unlife_infect(g, src.unwrap_or(p), p, dealt_n);
         return Ok(dealt_n);
     }
     n = crate::impls::t45_edgar::bloodletter(g, p, n); // --- Tiers 4/5 (edgar): Bloodletter of Aclazotz
@@ -164,7 +165,7 @@ pub fn lose_life_dealt(
         g.player_mut(p).nc_dmg_this = true;
     }
     // (as many counters as the damage dealt: Bloodletter doubles a life loss, and there is none)
-    if damage && crate::impls::tymna_cards::unlife_infect(g, p, dealt_n) {
+    if damage && crate::impls::tymna_cards::unlife_infect(g, src.unwrap_or(p), p, dealt_n) {
         return Ok(dealt); // Phyrexian Unlife at 0 or less life: the damage is dealt as poison counters
     }
     // --- card-models-3: Angel's Grace: damage that would reduce p's life total to less than 1 reduces it to 1
@@ -234,7 +235,7 @@ pub fn damage_is_prevented(g: &Game, src: Option<PermId>, m: PermId) -> bool {
         || repl::tajic_prevents(g, m)
         || repl::dovin(g, m) // (a spell's damage too; `prot_vs` below covers a permanent's)
         || src.is_some_and(|s| {
-            (!g.unpreventable() && crate::impls::mine::damage_prevented(g, s))
+            crate::engine::damage::source_prevented(g, Some(s), false)
                 || crate::engine::values::protected_from(g, m, crate::engine::values::colors_of(g, s))
                 || crate::cardcode::prot_vs(g, m, s)
         })
