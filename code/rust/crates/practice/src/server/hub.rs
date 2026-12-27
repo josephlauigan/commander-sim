@@ -365,7 +365,7 @@ impl Hub {
     fn feed(&self, no: u64, sess: &Arc<dyn SessionApi>, ev: Value) {
         let mut st = self.lock();
         if st.game_no == no && st.session.as_ref().is_some_and(|s| Arc::ptr_eq(s, sess)) {
-            self.add(&mut st, ev, sess);
+            self.add(&mut st, ev);
         }
     }
 
@@ -772,7 +772,7 @@ impl Hub {
         if st.game_no != no || st.session.is_none() {
             return false;
         }
-        self.add(&mut st, ev.clone(), sess);
+        self.add(&mut st, ev.clone());
         if ev["kind"] == "over" && ev["how"] != "closed" {
             #[cfg(test)]
             self.over_added.run();
@@ -782,7 +782,7 @@ impl Hub {
     }
 
     /// (holding the lock) record one session event
-    fn add(&self, st: &mut State, ev: Value, _sess: &Arc<dyn SessionApi>) {
+    fn add(&self, st: &mut State, ev: Value) {
         let Some(info) = st.info.clone() else { return };
         let kind = ev["kind"].as_str().unwrap_or("").to_string();
         if kind == "reset" {

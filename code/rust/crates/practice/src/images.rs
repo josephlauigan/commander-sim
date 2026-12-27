@@ -246,16 +246,7 @@ impl Images {
         Ok((out, self.cached_printed_in(&idx, printed)))
     }
 
-    /// `prepare_printed` against Scryfall (or `PRACTICE_SCRYFALL`)
-    pub fn prepare_online(
-        &self,
-        names: &[String],
-        printed: &Printings,
-        progress: &mut dyn FnMut(usize, usize),
-    ) -> Result<(BTreeMap<String, Vec<String>>, SeatImages), String> {
-        self.prepare_printed(names, printed, progress, &scryfall_lookup, &scryfall_download)
-    }
-
+    /// `prepare_printed` against Scryfall (or `PRACTICE_SCRYFALL`), given up when `cancel` says so
     pub fn prepare_online_cancellable(
         &self,
         names: &[String],
