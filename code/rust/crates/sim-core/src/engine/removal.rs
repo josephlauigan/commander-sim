@@ -21,14 +21,14 @@ fn dmg_amount(kind: &str, prefix: &str) -> Option<i32> {
 
 /// the opposing permanents p may target with removal of this kind (`tgt`: which permanent types). Python's
 /// `legal_targets`.
-/// q's lands that a removal of target kind `tgt` reaches beside q's permanents: the lands that are artifacts (an artifact
-/// land, every land under Mycosynth Lattice) for a kind that takes an artifact, and, for a "blue permanent" (Red
-/// Elemental Blast), any land: it may have been made blue
+/// q's lands that a removal of target kind `tgt` reaches beside q's permanents: any land for "target permanent", the
+/// lands that are artifacts (an artifact land, every land under Mycosynth Lattice) for a kind that takes an artifact,
+/// and, for a "blue permanent" (Red Elemental Blast), any land: it may have been made blue
 pub fn reached_lands<'a>(g: &'a Game, q: PlayerId, tgt: &'a str, alsoart: bool) -> impl Iterator<Item = PermId> + 'a {
     let pl = g.player(q);
     let art = alsoart || matches!(tgt, "a" | "ae" | "ac" | "cap" | "fa" | "fae");
     let lands = pl.lands.iter().copied().filter(|l| !pl.perms.contains(l));
-    lands.filter(move |&l| tgt == "blue" || (art && is_artifact_perm(g, l)))
+    lands.filter(move |&l| matches!(tgt, "p" | "blue") || (art && is_artifact_perm(g, l)))
 }
 
 pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, spell: Option<CardId>) -> Vec<PermId> {
@@ -176,6 +176,13 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
         && let Some(slot) = crate::dsl::spell_slot(g, c, None)
     {
         res.retain(|&m| crate::dsl::slot_takes(g, p, &slot, m, None, spell)); // the words of the card
+    }
+    if tgt == "p" {
+        // "target permanent": the lands come after every nonland permanent, so the first of equal values is no land
+        res.sort_by_key(|&m| {
+            let pl = g.player(g.perm(m).owner);
+            pl.lands.contains(&m) && !pl.perms.contains(&m)
+        });
     }
     res
 }

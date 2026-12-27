@@ -588,6 +588,10 @@ fn karmic_fire(g: &mut Game, src: PermId, m: PermId, cause: Sym) -> Res {
     let cands: Vec<PermId> =
         g.player(d).perms.iter().copied().filter(|&x| !g.perm(x).phased && !untargetable(g, x)).collect();
     if crate::human::is_human(g, o) {
+        let mut cands = cands; // "target permanent": their lands too
+        let pl = g.player(d);
+        let lands = pl.lands.iter().copied().filter(|&x| !pl.perms.contains(&x));
+        cands.extend(lands.filter(|&x| !g.perm(x).phased && !untargetable(g, x)));
         // practice mode: "you may destroy target permanent that opponent controls": the person picks it, or declines
         // (asked after the table's window: the engine probes a trigger up to its first window, and a question before
         // it would be asked twice)

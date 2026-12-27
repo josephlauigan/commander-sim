@@ -518,8 +518,13 @@ pub fn choose_target(
     {
         return Some(pre);
     }
-    let land = f.and_then(|f| f.kind.as_deref()) == Some("land");
-    let cands: Vec<PermId> = g
+    let kind = f.and_then(|f| f.kind.as_deref());
+    let land = kind == Some("land");
+    // "target permanent" takes a land: offered to a person, and to the AI for a harmful effect at an opponent's (after
+    // every nonland permanent, so the first of equal values is no land; a basic only when there is nothing else)
+    let person = crate::human::is_human(g, p);
+    let any = kind == Some("permanent") && (person || harmful);
+    let mut cands: Vec<PermId> = g
         .players
         .iter()
         .filter(|q| q.alive)
@@ -535,7 +540,22 @@ pub fn choose_target(
                         || crate::impls::tymna_cards::hexproof_from(g, m, cols)))
         })
         .collect();
-    if crate::human::is_human(g, p) && !cands.is_empty() {
+    if any {
+        let spells = cands.iter().any(|&m| g.perm(m).owner != p);
+        let basic = |m: PermId| g.perm(m).cd.is_some_and(|c| g.db.get(c).basic);
+        for q in g.players.iter().filter(|q| q.alive && (person || q.id != p)) {
+            cands.extend(q.lands.iter().copied().filter(|&m| {
+                !q.perms.contains(&m)
+                    && (person || !(spells && basic(m)))
+                    && matches(g, p, m, f, src)
+                    && !(q.id != p
+                        && (untargetable(g, m)
+                            || protected_from(g, m, cols)
+                            || crate::impls::tymna_cards::hexproof_from(g, m, cols)))
+            }));
+        }
+    }
+    if person && !cands.is_empty() {
         // the same selection as an earlier effect of this ability: the same target, not a second question
         if let Some((s, m)) = ctx.picked.borrow().clone()
             && s == *sel

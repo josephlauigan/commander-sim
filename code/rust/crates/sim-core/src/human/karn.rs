@@ -134,6 +134,16 @@ pub(crate) fn targets(g: &Game, p: PlayerId) -> Vec<PermId> {
         .collect()
 }
 
+/// `targets` and the lands: what "target permanent" takes
+fn any_permanent(g: &Game, p: PlayerId) -> Vec<PermId> {
+    let mut v = targets(g, p);
+    let lands = g.players.iter().filter(|q| q.alive).flat_map(|q| q.lands.iter().copied());
+    let lands: Vec<PermId> =
+        lands.filter(|&m| !v.contains(&m) && live(g, m) && !(g.perm(m).owner != p && untargetable(g, m))).collect();
+    v.extend(lands);
+    v
+}
+
 /// the mana in the pool (and floating), the most an X can be paid with
 fn mana_in_pool(g: &Game, p: PlayerId) -> u32 {
     g.player(p).pool.total() + g.player(p).mana.plain_but_white()
@@ -575,7 +585,7 @@ fn obelisk(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false).or_else(|| need(g, p, cost, "", "Unstable Obelisk")) {
         return Ok(Some(why));
     }
-    let tg = targets(g, p);
+    let tg = any_permanent(g, p);
     let Some(t) = cards::pick_perm(g, p, "target", "Unstable Obelisk: destroy which permanent?", &tg, Some("cancel"))?
     else {
         return Ok(None);
@@ -598,7 +608,7 @@ fn obelisk(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             let mut t = at.get();
             if is_copy {
                 // "you may choose a new target for the copy"
-                let now = targets(g, p);
+                let now = any_permanent(g, p);
                 let prompt = "The copy of Unstable Obelisk's ability: destroy which permanent?";
                 if !now.is_empty()
                     && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
