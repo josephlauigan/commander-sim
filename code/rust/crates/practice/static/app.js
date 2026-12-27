@@ -743,7 +743,11 @@ async function showLobby() {
     el('p', {}, 'and pick their deck. The page asks for this code (the link above fills it in):'),
     el('div', { class: 'code' }, lb.code),
     el('p', { class: 'help' }, "Both computers need to be on the same network. If their page doesn't load, this computer's firewall may be blocking the port."),
-    el('div', { class: 'row' }, el('button', { type: 'button', onclick: async () => { await api('/api/quit', {}); clearTimeout(pollTimer); screen('setup'); } }, 'Cancel')));
+    el('div', { class: 'row' }, el('button', { type: 'button', onclick: async () => {
+      clearTimeout(pollTimer);
+      if ((await api('/api/quit', {})).ok) screen('setup');
+      else await showLobby();           // refused: the friend has joined, so this shows the game
+    } }, 'Cancel')));
   screen('lobby');
   poll(showLobby, 1000);
 }
