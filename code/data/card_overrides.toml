@@ -10549,10 +10549,10 @@ status = "Full"
 note = "5/5 flier; {R}: +1/+0 until end of turn"
 
 ["Terror"]
-tags = "rem=destroy tgt=cna nonblack"
+tags = "rem=destroy tgt=cna nonblack noregen"
 dsl = []
 status = "Full"
-note = "destroy target nonartifact, nonblack creature (the removal tags: tgt=cna and nonblack; it can't be regenerated is not modeled)"
+note = "destroy target nonartifact, nonblack creature, which can't be regenerated (the removal tags: tgt=cna, nonblack and noregen)"
 
 # --- cloud-gaps (rust/agents/cloud-gaps.md): the Cloud deck's two audit gaps
 
