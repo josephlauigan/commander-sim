@@ -1208,3 +1208,37 @@ fn a_blocker_dovin_locked_takes_and_deals_no_combat_damage() {
     assert_eq!(fought(false), (false, 2), "control");
     assert_eq!(fought(true), (true, 4), "nothing is dealt by it or to it");
 }
+
+// ------------------------------------------------------------------ the two named cards the sweep does not reach
+
+/// Tormod's Crypt and Rousing Refrain say "target": a player with protection from everything is passed over
+#[test]
+fn tormods_crypt_and_rousing_refrain_skip_a_protected_player() {
+    let other = PlayerId(2);
+    let offered = |protected: bool| {
+        let mut g = seats(&[KR, KRENKO, KR]);
+        perm(&mut g, P, "Tormod's Crypt");
+        let wurm = card(&g, "Massacre Wurm");
+        g.player_mut(Q).gy = vec![wurm; 12];
+        g.player_mut(Q).ring_prot = protected;
+        sim_core::ai::brain::main_options(&mut g, P, false).unwrap().iter().any(|o| o.label.contains("Tormod"))
+    };
+    assert!(offered(false), "control: Q's graveyard is worth exiling");
+    assert!(!offered(true), "Q's is the only graveyard, and Q can't be targeted");
+
+    let red = |protected: bool| {
+        let mut g = seats(&[KR, KRENKO, KR]);
+        hand(&mut g, Q, &["Mountain", "Mountain", "Mountain", "Mountain", "Mountain"]);
+        hand(&mut g, other, &["Island", "Island"]);
+        g.player_mut(Q).ring_prot = protected;
+        for _ in 0..6 {
+            g.player_mut(P).pool.add('R', 1);
+        }
+        let c = hand(&mut g, P, &["Rousing Refrain"])[0];
+        cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+        settle(&mut g);
+        g.log.iter().flatten().find(|l| l.contains("Rousing Refrain adds")).cloned().unwrap_or_default()
+    };
+    assert!(red(false).contains("adds 5"), "control: {}", red(false));
+    assert!(red(true).contains("adds 2"), "the other hand is counted: {}", red(true));
+}
