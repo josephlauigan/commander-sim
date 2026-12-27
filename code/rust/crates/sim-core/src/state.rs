@@ -1320,7 +1320,7 @@ impl StackItem {
 
 // ------------------------------------------------------------------ the game
 /// A control-changing effect lasting only while its holder controls an anchor permanent.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ControlLink {
     pub stolen: PermId,
     pub anchor: PermId,
@@ -1328,14 +1328,63 @@ pub struct ControlLink {
     pub prev: PlayerId,
 }
 
-/// (what the reserve was worked out for, the reserve). A cache, no part of the game's state: it prints as nothing
-#[derive(Clone, Default)]
-pub struct ReserveMemo(pub std::cell::RefCell<Option<(u64, usize)>>);
+/// The last reserve worked out: (whose, the answer, the game it was asked in). A cache, no part of the game's state: it
+/// prints as nothing and a copy of the game starts without one
+#[derive(Default)]
+pub struct ReserveMemo(pub std::cell::RefCell<Option<(PlayerId, usize, Box<Game>)>>);
+
+impl Clone for ReserveMemo {
+    fn clone(&self) -> ReserveMemo {
+        ReserveMemo::default()
+    }
+}
 
 impl std::fmt::Debug for ReserveMemo {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("ReserveMemo")
     }
+}
+
+/// is `b` the game `a` was, to a trial of the turns ahead (`ai::guards::library_reserve`): every field of the game but
+/// those named below as none of its business. A new field must be put on one side or the other: the list is exhaustive
+pub(crate) fn same_for_trial(a: &Game, b: &Game) -> bool {
+    macro_rules! same {
+        (read: $($f:ident),*; not: $($s:ident),*) => {{
+            let Game { $($f: _,)* $($s: _,)* } = a;
+            true $(&& a.$f == b.$f)*
+        }};
+    }
+    // Not read: the card data, settings and card code (one for the whole game); traces and reports; what a copy of the
+    // game starts without (the people, a session's links and tape, this memo); a cache derived from the board; the work
+    // budget and the counts of trials and look-aheads (the trial sets and counts its own); what every copy puts back to
+    // rest, being part of the call stack that is running (`ai::search::copy_of`); what the trial overwrites.
+    same!(
+        read:
+        rng, round, turn_round, active, step, over, winner, wintype, elim, monarch, bf_ver, auras, flutes, imprint,
+        spear, gy_now, sac_snapshot, silence, locks_used, returns_turn, returns, left_copiers, died_turn, died_count,
+        treasure_paid, cast_treasure, mana_spent, mana_colored, enter_no, entered, in_combat, last_removed, batch,
+        marchesa_on, dsl_on, selfpt, pump_live, blocking, blocked, fog, end_combat, fog_spiders, ground_noblock,
+        day_night, dn_last, no_prevent, new_attackers, atk_targets, human_walker_atk, turn_enter, stopped, goldfish,
+        garland, control_links, garland_list, marchesa_due, extra_turns, doomed_turn, jar_due, t45_due, beheld,
+        t12_due, t12_batch, t12_valg, t12_void, t12_kept, t12_pass, t12_emissary, t12_gy, batch_dead_listeners,
+        batch_entered, hooks, stack_pushes, force_stack_path, ttgt_full, discard_events, trig_copies, last_counter,
+        bounced_spell, unc_cast, free_counter, confluence, chump_policy, trial_of_play, turn_ahead, cast_watch,
+        jeska_mana, line_no_setup, breach_dry, search_from, last_x, dmg_marks, trig_orders, forced_attack,
+        release_attack, animated, karn_anim, combo_spell, exile_intent, gifts_intent, plan_for, lattice_lock, coat,
+        lineage, hybrid_paid, leyline_deck, monument_deck, deaths_turn, zur_due, resto_target, eot_returns, jailed,
+        t0c, t12lp, stack, trig_queue, perms, players;
+        not:
+        db, settings, registry, log, audit, probe_audit, humans, link, search_tape, reserve_memo, coat_cache, work,
+        work_cap, trials, search_n, search_work,
+            // the call stack's (`ai::search::copy_of`)
+        resolving, dsl_depth, chatter_depth, blink_depth, sphinx_depth, bond_depth, cur_cast, cast_target, attach_to,
+        pay_for, sac_reserved, cleared, cast_depth, skip_etb, last_cast_etb, aura_put, no_fang, spent_keep, in_rtf,
+        entering_spent, tap_cols, keep_untapped, thief_chain, cur_batch, dying, exiling, leaving, rem_src, destroyer,
+        noregen, trig_probe, trig_choosing, probe_chooses, trig_current, trig_ctl, trig_choice, damage_batch,
+        t6_going, trig_abs, discard_ev, draw_ord, responding, probe_wins, trig_pending, dmg,
+            // the trial's own
+        tolling, in_search, sizing, board_cap
+    )
 }
 
 #[derive(Debug, Clone)]
@@ -1622,8 +1671,9 @@ pub struct Game {
     /// (`ai::guards::library_reserve`): each turn stops once its first main phase has begun, nobody gets priority and no
     /// optional draw is taken
     pub sizing: bool,
-    /// what of the start of the current turn is still ahead: 2 the draw step and the beginnings of the first main phase,
-    /// 1 the latter, 0 nothing (`engine::turn::step_start`)
+    /// where the start of the current turn stands: 3 in the upkeep (its draws and the draw step ahead), 2 the upkeep is
+    /// over and the draw step ahead, 1 its draw being made or made and the first main phase ahead, 0 the main phase begun
+    /// (`engine::turn::step_start`)
     pub turn_ahead: u8,
     /// on a copy made to ask what a play casts (`ai::guards::locked_as_made`): whose casts are watched, and the first one
     /// made or refused, as (the card, the spell: a split card's half)
@@ -1699,7 +1749,7 @@ pub struct Game {
     pub lineage: bool,
     /// partials.coat_bonus's cache: (bf_ver, each creature's bonus), as Python's `g.coat_cache`
     pub coat_cache: std::cell::RefCell<Option<(u64, Vec<(PermId, i32)>)>>,
-    /// `ai::guards::library_reserve`'s last answer
+    /// `ai::guards::library_reserve`'s last answer, which stands while the game does (`same_for_trial`)
     pub reserve_memo: ReserveMemo,
     /// the colours the hybrid symbols of a card were last priced at (engine::hybrid; per game, never shared)
     pub hybrid_paid: std::cell::RefCell<std::collections::HashMap<CardId, String>>,

@@ -45,7 +45,7 @@ const ANTMAN: &str = "Ant-Man, Elusive Avenger";
 const QUINJET: &str = "Avengers Quinjet";
 
 /// The deck's bookkeeping (a field of `Game`).
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct T0c {
     /// Captain America, Living Legend has entered this game (so tapping looks for it)
     pub legend: bool,

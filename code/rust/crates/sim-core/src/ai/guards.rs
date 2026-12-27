@@ -14,6 +14,7 @@ use crate::pysum::PySum;
 use crate::rng::Rng;
 use crate::state::{Game, Step};
 use crate::tag::Tag;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 // ------------------------------------------------------------------ what p cannot see
 /// A copy to try a play on: every hidden order is replaced by one that depends on the cards alone (sorted, then shuffled
@@ -736,14 +737,35 @@ pub fn empty_is_loss(g: &Game, p: PlayerId) -> bool {
     !crate::impls::t0_giada::cant_lose(g, p) && !crate::engine::repl::labman(g, p)
 }
 
-/// the size from which a library holds more than the draws up to p's next main phase can take (with `delayed_draws`): the
-/// draws p cannot turn down are a few from each permanent, and no seat's cards together reach this many
-/// (`tests/fix_vivi6.rs` puts each deck's whole board out). Below it the reserve is asked
+/// no library below this size is taken to be safe: more than any one deck's whole board is made to draw
+/// (`tests/fix_vivi6.rs` puts each out)
 pub const SMALL_LIBRARY: usize = 20;
+
+/// permanents whose forced draws have no bound a count of the board gives: as many cards as the life lost or gained,
+/// the damage dealt, a creature's counters or power
+const UNBOUNDED_DRAWERS: [&str; 4] =
+    ["Vilis, Broker of Blood", "Lich's Mastery", "Bone Devourer", "Jenova, Ancient Calamity"];
+
+/// more cards than the draws p cannot turn down take up to p's next main phase on this board (None: no such number is
+/// known, ask the reserve). Counted, per permanent that isn't a land, tokens and
+/// copies each: 4 of its controller's cards (a draw at each player's end step or upkeep), 2 of another's (Howling Mine,
+/// Seizan); 8 for the draw step and a dredge in its place; never less than `SMALL_LIBRARY`. Linear in the board
+fn safe_size(g: &Game, p: PlayerId) -> Option<usize> {
+    let mut size = 8;
+    for q in &g.players {
+        for &m in &q.perms {
+            if UNBOUNDED_DRAWERS.contains(&g.perm(m).name) {
+                return None;
+            }
+            size += if q.id == p { 4 } else { 2 };
+        }
+    }
+    Some(size.max(SMALL_LIBRARY) + g.player(p).delayed_draws as usize)
+}
 
 /// is p's library too large for any draw it cannot turn down to run it out before p's next main phase?
 fn library_safe(g: &Game, p: PlayerId) -> bool {
-    g.player(p).library.len() >= SMALL_LIBRARY + g.player(p).delayed_draws as usize
+    safe_size(g, p).is_some_and(|size| g.player(p).library.len() >= size)
 }
 
 /// the cards p's library has to keep for the draws p cannot turn down before p can act in its own next main phase,
@@ -765,7 +787,8 @@ pub fn may_draw(g: &Game, p: PlayerId, n: usize) -> bool {
     let left = g.player(p).library.len();
     !g.sizing
         && (is_human(g, p)
-            || left >= n + SMALL_LIBRARY + g.player(p).delayed_draws as usize
+            // (damage that draws can loop through any library: such a board is always asked)
+            || !draws_from_damage(g, p) && safe_size(g, p).is_some_and(|size| left >= size.saturating_add(n))
             // (a library that does not hold them needs no trial)
             || left >= n && left >= n.saturating_add(library_reserve(g, p)))
 }
@@ -781,34 +804,30 @@ pub fn may_draw_keeping(g: &Game, p: PlayerId, n: usize, keep: usize) -> bool {
     }
 }
 
-/// what the forced draws depend on: whose turn and how far it is, the permanents and what is owed. A trial is a turn
-/// cycle on a copy, and a long row of optional draws asks again after each: unchanged, the last answer stands
-fn reserve_key(g: &Game, p: PlayerId) -> u64 {
-    use std::hash::{Hash, Hasher};
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    (p.0, g.turn_stamp(), g.step as u8, g.turn_ahead, g.active.map(|a| a.0), g.monarch.map(|m| m.0)).hash(&mut h);
-    for q in &g.players {
-        (q.alive, q.treasures, q.delayed_draws).hash(&mut h);
-        for &m in &q.perms {
-            let x = g.perm(m);
-            (m.0, x.cd.map(|c| c.0), x.tapped, x.phased, x.plus).hash(&mut h);
-        }
-    }
-    h.finish()
-}
+/// set by a test: every answer taken from the memo is worked out afresh as well, a difference stops the game, and
+/// `RESERVE_RECHECKED` counts them
+pub static RECHECK_RESERVE: AtomicBool = AtomicBool::new(false);
+pub static RESERVE_RECHECKED: AtomicU64 = AtomicU64::new(0);
 
 /// the cards the turns between now and p's next main phase take from p's library, on a copy (`play_ahead`): everyone's
 /// hand is lands (nothing to answer with) and every library is lands nothing is lost to. The trial is a copy of the game
-/// and up to a turn start for each seat, so it is asked only below `SMALL_LIBRARY`
+/// and up to a turn start for each seat, and a long row of optional draws refused asks again after each: the last answer
+/// stands as long as nothing the trial reads has changed (`state::same_for_trial`)
 fn next_draws(g: &Game, p: PlayerId) -> usize {
-    let key = reserve_key(g, p);
-    if let Some((k, taken)) = *g.reserve_memo.0.borrow()
-        && k == key
+    if let Some((q, taken, was)) = &*g.reserve_memo.0.borrow()
+        && *q == p
+        && crate::state::same_for_trial(g, was)
     {
-        return taken;
+        if RECHECK_RESERVE.load(Ordering::Relaxed) {
+            RESERVE_RECHECKED.fetch_add(1, Ordering::Relaxed);
+            assert_eq!(*taken, tried_draws(g, p), "the reserve's memo is stale");
+        }
+        return *taken;
     }
     let taken = tried_draws(g, p);
-    *g.reserve_memo.0.borrow_mut() = Some((key, taken));
+    let mut was = Box::new(g.clone());
+    (was.log, was.audit, was.probe_audit) = (None, None, None);
+    *g.reserve_memo.0.borrow_mut() = Some((p, taken, was));
     taken
 }
 
@@ -818,30 +837,42 @@ fn tried_draws(g: &Game, p: PlayerId) -> usize {
     let mut h = crate::ai::search::copy_of(g);
     (h.tolling, h.in_search, h.sizing) = (true, true, true);
     h.humans = Default::default();
+    // (p's library as large as the real one, so that the answer is never cut off by the trial's)
+    let fill = FILL.max(h.player(p).library.len());
     for q in &mut h.players {
         q.hand.fill(filler);
-        q.library = vec![filler; FILL];
+        q.library = vec![filler; if q.id == p { fill } else { FILL }];
     }
     h.work_cap = h.work + h.settings.search.playout_work;
     // (no cap on the board: the turns are played however large it is)
     h.board_cap = None;
     let played = play_ahead(&mut h, p);
-    let taken = FILL.saturating_sub(h.player(p).library.len());
+    let taken = fill.saturating_sub(h.player(p).library.len());
     // (an error is a spent budget or a game that ended: the draw step's card is kept even if the trial stopped short)
     if played.is_err() { taken.max(1) } else { taken }
 }
 
-/// what lies between now and p's next chance to act in its own main phase: the rest of the current turn if it is p's
-/// (its end step too), the start of each opponent's turn that comes before p's (and the rest of the current one's draw
-/// step), then p's own turn start through the beginning of its first main phase. Extra turns are not foreseen
+/// what lies between now and the beginning of p's next main phase. Asked in p's own upkeep or draw step, that is this
+/// turn's. Later it is next turn's: the rest of the current turn (p's end step too, if the turn is p's), the start of
+/// each opponent's turn that comes before p's, then p's own turn start through the beginning of its first main phase.
+/// A step that is under way (`Game::turn_ahead`) is played over whole: what it has drawn already is counted again, never
+/// too little. Extra turns are not foreseen
 fn play_ahead(h: &mut Game, p: PlayerId) -> crate::flow::Res {
     use crate::engine::turn;
     if let Some(a) = h.active {
-        if h.turn_ahead == 2 {
+        let ahead = h.turn_ahead;
+        if ahead >= 3 {
+            turn::upkeep(h, a)?;
+        }
+        if ahead >= 2 && !h.over {
             turn::draw_step(h, a)?;
         }
         if a == p {
-            if h.turn_ahead >= 1 && !h.over {
+            if ahead >= 1 {
+                return if h.over || !h.player(p).alive { Ok(()) } else { turn::main1_begins(h, p) };
+            }
+            // (asked as the main phase begins, a Saga's chapter drawing: what is left of that beginning)
+            if h.step == Step::Start && !h.over {
                 turn::main1_begins(h, p)?;
             }
             if h.step != Step::End && !h.over {

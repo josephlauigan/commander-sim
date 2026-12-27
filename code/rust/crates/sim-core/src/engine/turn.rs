@@ -1349,6 +1349,8 @@ pub fn draw_step(g: &mut Game, p: PlayerId) -> Res {
         if !skipped {
             crate::impls::sheoldred::howling_mines(g, p)?; // Howling Mine: an additional card at the beginning of the draw step
         }
+        // the turn's draw is being made: what its triggers may draw (Sylvan Library) is over and above it
+        g.turn_ahead = 1;
         if has(g, p, Tag::Necro) {
             // Necropotence: skip your draw step
         } else if loam_dredge(g, p)? || cardcode::dakmor_dredge(g, p)? || cardcode::skip_draw(g, p) {
@@ -1362,7 +1364,6 @@ pub fn draw_step(g: &mut Game, p: PlayerId) -> Res {
                 draw(g, p, 1, true)?;
             }
         }
-        g.turn_ahead = 1;
         check_state(g)?;
         if g.over || !g.player(p).alive {
             return Ok(());
@@ -1389,16 +1390,13 @@ pub fn draw_step(g: &mut Game, p: PlayerId) -> Res {
 /// the beginning of p's first main phase: the draw step ends, then its triggers (Sagas, paradigm)
 pub fn main1_begins(g: &mut Game, p: PlayerId) -> Res {
     end_step_pools(g); // the draw step ends (rule 500.4): the upkeep's and draw step's mana is gone
+    g.turn_ahead = 0; // the main phase has begun: what is drawn from here on, its triggers' draws too, is this turn's
     let drain = std::mem::take(&mut g.player_mut(p).drain_mana);
     g.player_mut(p).mana.add(Kind::C, drain); // Mana Drain: at the beginning of your next main phase
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::Main1, Call::Player { p })?; // at the beginning of your precombat main phase (Sagas)
     }
     crate::impls::kefka::paradigm(g, p)?; // Decorum Dissertation
-    if g.over || !g.player(p).alive {
-        return Ok(());
-    }
-    g.turn_ahead = 0;
     Ok(())
 }
 
@@ -1410,7 +1408,7 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
         q.flag_turn.shift_remove("hall_no_legend");
     }
     g.active = Some(p);
-    g.turn_ahead = 2;
+    g.turn_ahead = 3;
     g.turn_round = g.round;
     g.turn_enter = g.enter_no; // t0-zurgo: tokens born after this entered this turn
     for m in &mut g.perms {
@@ -1545,6 +1543,7 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     if g.over || !g.player(p).alive {
         return Ok(());
     }
+    g.turn_ahead = 2;
     draw_step(g, p)?;
     if g.over || !g.player(p).alive {
         return Ok(());
