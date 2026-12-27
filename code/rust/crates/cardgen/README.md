@@ -562,9 +562,10 @@ named card goes out and the card in is not among the names, the report says that
 it does not judge whether the new card does the same job.
 
 The whole file is checked on every run; it is always the project's own, also with `--data-dir`. Malformed TOML, an
-unknown field or `count` form (or a subtype no card has), a missing field, a text of more than one line, no `min` and no `max`, `min` above `max`, a duplicate name, an unknown or ambiguous card name, an unknown
-deck key or a bad `confirmed` date stops the command with the deck and invariant named, and no report. A named card
-that is simply not in the deck is not an error.
+unknown field or `count` form (or a subtype no card has), a missing field, a text of more than one line, no `min` and no
+`max`, `min` above `max`, a duplicate name, an unknown or ambiguous card name, an unknown deck key or a bad `confirmed`
+date stops the command with the deck and invariant named, and no report. A named card that is simply not in the deck is
+not an error.
 
 ## Equivalence
 
