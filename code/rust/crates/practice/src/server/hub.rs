@@ -11,7 +11,7 @@ use crate::session::BUSY;
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -66,8 +66,8 @@ struct Proposal {
     text: String,
     target: usize,
     generation: u64,
-    /// what the text was last made from: the history's generation and how many answers it had
-    read: (u64, usize),
+    /// the `Hub::history_read` its text was last made from
+    read: u64,
 }
 
 impl Proposal {
@@ -150,6 +150,8 @@ pub struct Hub {
     pub factory: Arc<dyn SessionFactory>,
     /// this run of the server: game numbers start from 0 again in the next one
     pub run: String,
+    /// numbers the reads of a game's history, each taken before the read begins: a later number saw at least as much
+    history_reads: AtomicU64,
     st: Mutex<State>,
     cond: Condvar,
     stopped: AtomicBool,
@@ -222,6 +224,7 @@ impl Hub {
             images,
             factory,
             run: new_token(),
+            history_reads: AtomicU64::new(0),
             st: Mutex::new(st),
             cond: Condvar::new(),
             stopped: AtomicBool::new(false),
@@ -623,6 +626,7 @@ impl Hub {
             (sess, seat, st.game_no)
         };
         let info = sess.info();
+        let read = self.history_read();
         let generation = sess.generation();
         let busy = sess.busy();
         let undo_target = sess.undo_point(n.as_i64().unwrap_or(1), &seat);
@@ -680,7 +684,7 @@ impl Hub {
                     text: String::new(),
                     target,
                     generation,
-                    read: (generation, seats.len()),
+                    read,
                 };
                 p.text = p.description(&name, &seats, generation);
                 self.push(&mut st, p.event());
@@ -890,7 +894,12 @@ impl Hub {
         None
     }
 
+    fn history_read(&self) -> u64 {
+        self.history_reads.fetch_add(1, Ordering::SeqCst)
+    }
+
     fn refresh_proposal(&self, sess: &Arc<dyn SessionApi>) {
+        let read = self.history_read();
         let seats = sess.answer_seats();
         let generation = sess.generation();
         let mut st = self.lock();
@@ -901,11 +910,12 @@ impl Hub {
         let Some(p) = st.proposal.as_mut() else {
             return;
         };
-        // the session was read before the hub was locked: a refresher that read later may have been here first
-        if (generation, seats.len()) < p.read {
+        // The session was read before the hub was locked: a refresher that read later may have been here first. (Every
+        // change of the history is followed by a refresh, so the last one always gets through.)
+        if read < p.read {
             return;
         }
-        p.read = (generation, seats.len());
+        p.read = read;
         let text = p.description(name.as_deref().unwrap_or(""), &seats, generation);
         if text != p.text {
             p.text = text;

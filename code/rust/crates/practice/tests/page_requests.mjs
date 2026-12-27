@@ -71,6 +71,37 @@ test('an old-page refusal never adopts the replacement game', async () => {
   assert.equal(run('gameNo'), 0);
 });
 
+test('a late reply of the same game does not replace a newer state', async () => {
+  const replies = [];
+  const run = page(() => new Promise((resolve) => replies.push(resolve)));
+  const early = run("api('/api/state')"), late = run("api('/api/state')");
+  replies[1](response(true, { run: 'a', game_no: 3, last_event: 9 })); await late;
+  replies[0](response(true, { run: 'a', game_no: 3, last_event: 5 }));
+  assert.equal((await early).data.last_event, 9);
+  assert.equal(run('latestState.last_event'), 9);
+});
+
+test('a poll that fails is tried again, and stops when another screen has taken over', async () => {
+  const timers = [];
+  const context = vm.createContext({
+    console: { warn() {} }, clearTimeout: () => {}, setTimeout: (fn) => { timers.push(fn); return timers.length; },
+  });
+  vm.runInContext(`${script.slice(script.indexOf('let pollTimer ='), script.indexOf('async function showLobby'))}
+    let tries = 0, down = true;
+    async function lobby() { tries++; if (down) throw new TypeError('network'); }
+    async function moved() { pollTimer = 99; throw new TypeError('network'); }
+    poll(lobby, 1000);`, context);
+  await timers[0]();
+  assert.equal(timers.length, 2, 'the failed poll was not tried again');
+  vm.runInContext('down = false', context);
+  await timers[1]();
+  assert.equal(vm.runInContext('tries', context), 2);
+  assert.equal(timers.length, 2);
+  vm.runInContext('poll(moved, 1000)', context);
+  await timers[2]();
+  assert.equal(timers.length, 3, 'a poll of a screen that is gone came back');
+});
+
 test('a reconnected event stream starts the page over only after a server restart', async () => {
   let reloads = 0, run_ = 'a';
   const context = vm.createContext({

@@ -308,6 +308,31 @@ fn a_late_refresh_never_puts_an_older_count_back() {
     h.shutdown();
 }
 
+/// A refresh that read the history just before an Undo cut it, and applies after the next request was made: the longer
+/// history it saw is gone, and must neither be shown nor keep the right count out.
+#[test]
+fn a_refresh_from_before_an_undo_never_reaches_the_next_request() {
+    let dir = Temp::new();
+    let h = dir.hub();
+    let s = Arc::new(Refusing { two: true, answers: Mutex::new(vec!["a".into(); 4]), ..Default::default() });
+    h.new_game(&json!({"images":false}), Some(s.clone()), HashMap::new()).unwrap();
+    until("a request", || h.pending_of("a").is_some());
+    assert_eq!(h.request_rewind("a", "undo", &json!(1)).0, None);
+    let (reached, go) = s.at_answers.arm();
+    let early = h.clone();
+    let early = std::thread::spawn(move || early.state(Some("b"), false));
+    reached.recv_timeout(WAIT).unwrap();
+    let first = h.state(Some("b"), false)["proposal"]["id"].clone();
+    assert_eq!(h.approve(Some("b"), &first, false), None);
+    s.answers.lock().unwrap().truncate(2);
+    assert_eq!(h.request_rewind("a", "undo", &json!(1)).0, None);
+    go.send(()).unwrap();
+    early.join().unwrap();
+    let text = h.state(Some("b"), false)["proposal"]["text"].as_str().unwrap().to_string();
+    assert!(text.contains("take back 1 of their answers"), "{text}");
+    h.shutdown();
+}
+
 /// A new game replaces the running one while a state request is being answered.
 #[test]
 fn a_state_request_spanning_a_new_game_takes_its_seat_from_that_game() {

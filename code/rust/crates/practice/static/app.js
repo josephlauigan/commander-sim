@@ -38,9 +38,10 @@ async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   let data = await r.json();
   if (path === '/api/state' && r.ok) {
-    // late replies are dropped: an older game of this server run, or a run a later request has found gone
+    // late replies are dropped: an older game or moment of this server run, or a run a later request has found gone
     const restarted = !!latestState && data.run !== latestState.run;
-    if (latestState && (restarted ? ask < latestAsked : data.game_no < gameNo)) data = latestState;
+    if (latestState && (restarted ? ask < latestAsked : data.game_no < gameNo
+        || (data.game_no === gameNo && data.last_event < latestState.last_event))) data = latestState;
     else if (restarted) globalThis.location?.reload();     // nothing this page holds is of the new run: start over
     gameNo = data.game_no; latestState = data; latestAsked = Math.max(latestAsked, ask);
   }
@@ -725,7 +726,13 @@ function setMe(st) {
 
 // ------------------------------------------------------------------ two players: waiting for your friend, joining
 let pollTimer = null;
-function poll(fn, ms) { clearTimeout(pollTimer); pollTimer = setTimeout(fn, ms); }
+/** run `fn`, which polls again while its screen is up; a failed request (the network dropped) is tried again */
+function poll(fn, ms) {
+  clearTimeout(pollTimer);
+  const mine = pollTimer = setTimeout(async () => {
+    try { await fn(); } catch (e) { console.warn(e); if (pollTimer === mine) poll(fn, ms); }
+  }, ms);
+}
 
 async function showLobby() {
   const st = (await api('/api/state')).data;
@@ -745,8 +752,9 @@ async function showLobby() {
     el('p', { class: 'help' }, "Both computers need to be on the same network. If their page doesn't load, this computer's firewall may be blocking the port."),
     el('div', { class: 'row' }, el('button', { type: 'button', onclick: async () => {
       clearTimeout(pollTimer);
-      if ((await api('/api/quit', {})).ok) screen('setup');
-      else await showLobby();           // refused: the friend has joined, so this shows the game
+      const r = await api('/api/quit', {}).catch(() => ({ ok: false }));
+      if (r.ok) screen('setup');
+      else await showLobby().catch(() => poll(showLobby, 1000));   // refused: the friend has joined, so this shows the game
     } }, 'Cancel')));
   screen('lobby');
   poll(showLobby, 1000);
