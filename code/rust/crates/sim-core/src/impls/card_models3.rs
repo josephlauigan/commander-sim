@@ -458,7 +458,7 @@ pub fn innkeeper_ward(g: &Game, m: PermId) -> u32 {
         .perms
         .iter()
         .filter(|&&s| {
-            crate::engine::chars::grants_after_loss(g, s, m) && &*g.perm(s).name == INNKEEPER && class_level(g, s) >= 2
+            crate::engine::chars::grants_after_loss(g, s, m) && g.perm(s).name == INNKEEPER && class_level(g, s) >= 2
         })
         .count() as u32
 }
