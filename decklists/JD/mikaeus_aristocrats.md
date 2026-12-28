@@ -149,11 +149,11 @@ Most likely to resolve first. A free outlet here is Viscera Seer, Carrion Feeder
 
 ## Mana
 
-33 land slots: Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Lake of the Dead, Phyrexian Tower, Polluted Mire, Takenuma, Abandoned Mire, Urborg, Tomb of Yawgmoth, Volrath's Stronghold and 22 Swamp.
+33 land slots: Ancient Tomb, Barren Moor, Cabal Coffers, Desert of the Glorified, Geier Reach Sanitarium, Lake of the Dead, Phyrexian Tower, Polluted Mire, Takenuma, Abandoned Mire, Urborg, Tomb of Yawgmoth, Volrath's Stronghold and 22 Swamp.
 
 - **Mono-black:** every coloured source makes {B}; Urborg makes every land a Swamp, and Cabal Coffers ({2}, {T}) and Crypt Ghast scale with Swamps.
-- **Tapped lands:** Barren Moor and Polluted Mire enter tapped and cycle; Castle Locthwain enters tapped unless we control a Swamp.
-- **Utility:** Takenuma (channel: mill three, return a creature or planeswalker), Volrath's Stronghold ({1}{B}, {T}: a creature card to the top of the library), Phyrexian Tower (sacrifice for {B}{B}), Geier Reach Sanitarium (each player loots) and Castle Locthwain (draw).
+- **Tapped lands:** Barren Moor (cycling {B}), Desert of the Glorified (cycling {1}{B}) and Polluted Mire (cycling {2}) always enter tapped. Play them early, on a turn that does not need the mana; later, cycle them when the hand has enough lands.
+- **Utility:** Takenuma (channel: mill three, return a creature or planeswalker), Volrath's Stronghold ({1}{B}, {T}: a creature card to the top of the library), Phyrexian Tower (sacrifice for {B}{B}) and Geier Reach Sanitarium (each player loots).
 - **Ancient Tomb** makes {C}{C} for 2 life; colourless mana pays generic costs only.
 - **Lake of the Dead** enters only by sacrificing a Swamp (otherwise it goes to the graveyard), so play it with a Swamp out; it taps for {B}, or {T} and sacrifice a Swamp for {B}{B}{B}{B}. Tap a Swamp for {B} first and then sacrifice that same Swamp to Lake: 5 mana from 2 lands. On the turn Lake enters it is 6 from three: tap both Swamps for {B}{B}, sacrifice one as Lake enters, then sacrifice the other to Lake for {B}{B}{B}{B}. That is Mikaeus on turn 3 with nothing else, but it leaves Lake as the only land. Each use costs a land and shrinks Cabal Coffers and Crypt Ghast, so keep it for the turn that wins or recasts Mikaeus. With Urborg out Lake is itself a Swamp (Crypt Ghast adds {B} when it taps).
 
@@ -189,7 +189,7 @@ Bracket 4. Tell the table before the game:
 
 **Commander (1).** Mikaeus, the Unhallowed
 
-**Lands (33).** Ancient Tomb, Barren Moor, Cabal Coffers, Castle Locthwain, Geier Reach Sanitarium, Lake of the Dead, Phyrexian Tower, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, Volrath's Stronghold, 22 Swamp
+**Lands (33).** Ancient Tomb, Barren Moor, Cabal Coffers, Desert of the Glorified, Geier Reach Sanitarium, Lake of the Dead, Phyrexian Tower, Polluted Mire, Takenuma Abandoned Mire, Urborg Tomb of Yawgmoth, Volrath's Stronghold, 22 Swamp
 
 **Planeswalkers (2).** Liliana the Last Hope, Sorin Imperious Bloodlord
 
@@ -221,13 +221,13 @@ Bracket 4. Tell the table before the game:
 1 Bontu the Glorified
 1 Cabal Coffers
 1 Carrion Feeder
-1 Castle Locthwain
 1 Chrome Mox
 1 Corpse Dance
 1 Crypt Ghast
 1 Dark Confidant
 1 Dark Ritual
 1 Demonic Tutor
+1 Desert of the Glorified
 1 Diabolic Intent
 1 Diabolic Tutor
 1 Enduring Tenacity

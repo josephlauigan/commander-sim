@@ -13,7 +13,6 @@
 1 Bontu the Glorified (mp2) 20
 1 Cabal Coffers (mh2) 325
 1 Carrion Feeder (sld) 1114
-1 Castle Locthwain (fdc) 299
 1 Chrome Mox (2xm) 240
 1 Corpse Dance (tmp) 116
 1 Crypt Ghast (rvr) 322
