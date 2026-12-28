@@ -240,3 +240,33 @@ fn convoke_accepts_summoning_sickness_and_respects_colours() {
     assert!(mana::pay(&mut g, P, 0, "G", true).unwrap().ok());
     assert!(g.perm(m).tapped);
 }
+
+/// Nyxbloom triples the original Gravecrawler's Altar mana as well as the mana from any tokens.
+#[test]
+#[ignore = "engine audit: loop tax ignores the doubled original Altar mana"]
+fn gravecrawler_can_pay_a_tax_from_the_tripled_altar_mana() {
+    let mut g = board("teysa-orzhov-aristocrats");
+    for n in ["Gravecrawler", "Phyrexian Altar", "Butcher Ghoul", "Blood Artist", "Nyxbloom Ancient"] {
+        perm(&mut g, P, n);
+    }
+    perm(&mut g, Q, "Sphere of Resistance");
+    let i = combos::combo_index("Gravecrawler + Phyrexian Altar").unwrap();
+    assert!(combos::ready_to_go(&g, P, i), "three Altar mana pay the two-mana recast");
+}
+
+#[test]
+#[ignore = "engine audit: Scepter yield checks unmodified rock mana before counting doublers"]
+fn scepter_can_loop_from_one_tripled_sol_ring() {
+    let mut g = board("jin_gitaxias");
+    let m = perm(&mut g, P, "Isochron Scepter");
+    let c = take(&mut g, P, "Dramatic Reversal");
+    g.player_mut(P).exile.push(c);
+    g.perm_mut(m).data.set(DataKey::Imprint, Val::Card(c));
+    perm(&mut g, P, "Sol Ring");
+    perm(&mut g, P, "Nyxbloom Ancient");
+    hand(&mut g, P, &["Walking Ballista"]);
+    perm(&mut g, Q, "Sphere of Resistance");
+    lands(&mut g, P, "Island", 3, false);
+    let i = combos::combo_index("Isochron Scepter").unwrap();
+    assert!(combos::ready_to_go(&g, P, i), "six mana pay activation two plus copy tax one");
+}
