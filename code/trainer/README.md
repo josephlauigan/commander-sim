@@ -21,9 +21,20 @@ index lists more than one, and remembers the last one. `#molecule-man` (the key,
 | `decks/index.json` | the decks in picker order: `[{ "key", "name" }]` |
 | `decks/<key>.json` | everything about one deck; the page has no card knowledge of its own |
 | `check.py` | checks the deck files and the index |
+| `images.py` | fetches the card pictures into `images/` (not in git) |
 
 The page loads the index and then only the chosen deck's file. To add a deck, write `decks/<key>.json` and add its
 key and name to the index; `check.py` fails when the two do not match.
+
+## Card pictures
+
+    code/trainer/images.py                 # every deck in the index; needs Pillow and the network
+
+The page shows each deck's own printings, read from `code/data/printings/<key>.txt`; a card not listed there is found
+by name. `images/<key>.json` holds one deck's pictures (about 5 MB), by card name, front first: one file per deck,
+because the page's host allows at most 512 files. `images/cards/` keeps the pictures so that a later run fetches only
+new ones; the page does not use it. Without the folder, for a card without a picture, or when the pictures take more
+than a few seconds, the page draws cards as text.
 
 ## Deck file
 

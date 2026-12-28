@@ -6,6 +6,7 @@
   const INDEX_URL = 'decks/index.json';
   const PREFIX = 'piloting-trainer:v1:';       // + deck key
   const LAST_DECK = 'piloting-trainer:last-deck';
+  const PICTURE_WAIT_MS = 4000;                // then the deck starts without its pictures
   const TAP_GUARD_MS = 300;                    // a second tap must not answer the next question
   const rng = Math.random;
 
@@ -18,6 +19,7 @@
   let cards = null;          // name -> card
   let jobs = null;           // id -> job
   let names = [];
+  let pictures = {};         // name -> picture addresses, front first; empty when the deck has none
   let key = '';
   let state = Core.cleanState(null);
   let drawnAt = 0;           // when the current question was put on screen
@@ -125,30 +127,60 @@
 
   const cost = (value) => h('span', { class: 'cost' }, rich(value || '', true));
 
+  // A card picture. One that does not load takes itself away, and "gone" tidies up after it.
+  function picture(src, alt, gone) {
+    const img = h('img', { src, alt, width: 488, height: 680, loading: 'lazy' });
+    img.addEventListener('error', () => { img.remove(); if (gone) gone(); });
+    return img;
+  }
+
+  const picturesOf = (name) => (Object.hasOwn(pictures, name) ? pictures[name] : []);
+
   // A card as a title bar: the whole strip opens the card.
   function strip(name, extra) {
     const c = cards.get(name);
     if (!c) return h('li', {}, h('span', { class: 'strip' }, name));
-    return h('li', {},
-      h('button', {
-        type: 'button', class: 'strip' + (extra || ''), 'data-card': name,
-        onclick: (e) => openCard(name, e.currentTarget),
-      },
-      h('span', { class: 'strip-name' }, name),
-      cost(c.cost),
-      h('span', { class: 'strip-type' }, c.type)));
+    const [file] = picturesOf(name);
+    const el = h('button', {
+      type: 'button', class: 'strip' + (file ? ' has-art' : '') + (extra || ''), 'data-card': name,
+      onclick: (e) => openCard(name, e.currentTarget),
+    },
+    file ? picture(file, '', () => el.classList.remove('has-art')) : null,
+    h('span', { class: 'strip-name' }, name),
+    cost(c.cost),
+    h('span', { class: 'strip-type' }, c.type));
+    return h('li', {}, el);
   }
 
   const strips = (list, cls) => h('ul', { class: 'strips ' + (cls || '') }, list.map((n) => strip(n)));
 
+  // The card as text, or its pictures with that text folded away under them. In a question the
+  // picture is small and a tap opens the card; in the card dialog every side is shown full width.
   function cardFace(card, titleId) {
     const text = String(card.text || '').split('\n').filter(Boolean);
-    return h('article', { class: 'face' },
-      h('div', { class: 'face-title' },
-        h('h2', { id: titleId || null }, card.name),
-        cost(card.cost)),
+    const title = h('div', { class: 'face-title' },
+      h('h2', { id: titleId || null }, card.name),
+      cost(card.cost));
+    const rules = [
       h('p', { class: 'face-type' }, card.type),
-      h('div', { class: 'face-text' }, text.map((line) => h('p', {}, reminder(line)))));
+      h('div', { class: 'face-text' }, text.map((line) => h('p', {}, reminder(line)))),
+    ];
+    const files = picturesOf(card.name);
+    if (!files.length) return h('article', { class: 'face' }, title, rules);
+    const fold = h('details', { class: 'face-fold' }, h('summary', {}, 'Card text'), rules);
+    const gone = () => {
+      if (el.querySelector('img')) return;
+      el.querySelector('.face-pics').remove();
+      fold.open = true;
+    };
+    const pics = titleId
+      ? h('div', { class: 'face-pics' }, files.map((f) => picture(f, 'Picture of ' + card.name, gone)))
+      : h('button', {
+        type: 'button', class: 'face-pics', 'aria-label': 'Look closer at ' + card.name,
+        onclick: (e) => openCard(card.name, e.currentTarget),
+      }, picture(files[0], '', gone));
+    const el = h('article', { class: 'face pictured' }, title, pics, fold);
+    return el;
   }
 
   // Reminder text in parentheses is set in italics.
@@ -156,6 +188,9 @@
     return line.split(/(\([^()]*\))/).filter(Boolean).map((part) =>
       part.startsWith('(') ? h('em', {}, rich(part, true)) : h('span', {}, rich(part, true)));
   }
+
+  // An opening hand: card pictures side by side when there are any, else title bars.
+  const handCards = (list) => strips(list, list.some((n) => picturesOf(n).length) ? 'pics' : '');
 
   /* ---------- card dialog ---------- */
 
@@ -523,7 +558,7 @@
     return [
       heading('Keep or ship?', 'ask'),
       h('div', { class: 'split' },
-        h('div', {}, strips(hand.cards)),
+        h('div', {}, handCards(hand.cards)),
         h('div', {}, handButtons(), result)),
     ];
   }
@@ -676,7 +711,7 @@
       h('div', { class: 'where' }, h('p', {}, 'Random seven from the deck \u00B7 not scheduled')),
       heading('Keep or ship?', 'ask'),
       h('div', { class: 'split' },
-        h('div', {}, strips(s.hand)),
+        h('div', {}, handCards(s.hand)),
         h('div', {}, handButtons(), s.answer ? checklist(s.hand, s.answer.choice) : null)),
       s.answer ? h('div', { class: 'nextbar' },
         button('Deal another', 'btn primary big', beginRandom, { id: 'next' })) : null);
@@ -896,6 +931,14 @@
       button('Clear this deck\u2019s saved progress and reload', 'btn danger', clear, { id: 'clear' }));
   }
 
+  // The pictures are optional: without the file, or a sound one, every card is drawn as text.
+  function fetchPictures(deckKey) {
+    return fetchJson('images/' + deckKey + '.json').then((map) => {
+      const sound = (files) => Array.isArray(files) && files.every((f) => /^data:image\/webp;base64,/.test(f));
+      return Object.fromEntries(Object.entries(map || {}).filter(([, files]) => sound(files)));
+    }).catch(() => ({}));
+  }
+
   // Loads one deck file and shows it. The hash follows, so a reload stays on this deck.
   function openDeck(deckKey) {
     chosen = deckKey;
@@ -908,7 +951,11 @@
     }
     const url = 'decks/' + deckKey + '.json';
     app.replaceChildren(h('p', { class: 'muted' }, 'Loading the deck.'));
-    fetchJson(url).then((data) => {
+    pictures = {};
+    // Pictures that come late are used from the next screen on.
+    const drawn = fetchPictures(deckKey).then((found) => { if (chosen === deckKey) pictures = found; });
+    const waited = new Promise((done) => { setTimeout(done, PICTURE_WAIT_MS); });
+    Promise.all([fetchJson(url), Promise.race([drawn, waited])]).then(([data]) => {
       if (chosen !== deckKey) return;
       try {
         start(data);

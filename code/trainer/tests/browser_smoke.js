@@ -28,7 +28,10 @@ const SECOND = Object.assign({}, FIXTURE, {
 });
 const SECOND_KEY = 'piloting-trainer:v1:' + SECOND.key;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
-const served = { two: false, broken: false, requests: [] };
+const served = { two: false, broken: false, pictures: null, requests: [] };
+// Every card of the deck has a picture, and the first card two sides; "lost" ones do not load.
+const PICTURE = 'data:image/webp;base64,UklGRjAAAABXRUJQVlA4ICQAAABwAQCdASoIAAsAAUAmJYwCdAFAAAD+8U2sCStWbpyzOFefAAA=';
+const picturesFor = (src) => Object.fromEntries(DECK.cards.map((c, i) => [c.name, i ? [src] : [src, src]]));
 
 // Deck files the server makes up, so the tests do not depend on a second shipped deck.
 function virtual(url) {
@@ -46,6 +49,14 @@ function serve() {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x').pathname;
     served.requests.push(url);
+    // null: no pictures, as in a fresh checkout; "late": they never arrive
+    if (url.startsWith('/images/')) {
+      if (served.pictures === 'late') return;
+      res.writeHead(served.pictures ? 200 : 404, { 'content-type': TYPES['.json'] });
+      res.end(served.pictures ? JSON.stringify(picturesFor(
+        served.pictures === 'lost' ? 'data:image/webp;base64,AAAA' : PICTURE)) : '');
+      return;
+    }
     const made = virtual(url);
     if (made) {
       res.writeHead(200, { 'content-type': TYPES['.json'] });
@@ -513,6 +524,64 @@ async function main() {
       await js('document.documentElement.dataset.theme = ' + JSON.stringify(forced));
       assert.notEqual(await js('getComputedStyle(document.body).backgroundColor'), before, 'data-theme ' + forced);
     }
+
+    // Card pictures: in the question, the hand, the lists and the card dialog.
+    const loaded = (selector) => until('[...document.querySelectorAll(' + JSON.stringify(selector)
+      + ')].length > 0 && [...document.querySelectorAll(' + JSON.stringify(selector)
+      + ')].every((i) => i.complete && i.naturalWidth)', 'pictures in ' + selector);
+    for (const width of [360, 900]) {
+      await size(width, 800);
+      served.pictures = 'all';
+      await fresh();
+      await click('#practise-job');
+      await loaded('.face img');
+      await layout('picture question ' + width);
+      await shot('picture-job-' + width);
+      assert.equal(await js(q('.face-fold') + '.open'), false, 'the text is folded away');
+      assert.equal(await peek('button.face-pics'), false, 'a tap shows the card, not its notes');
+      await click('.face-fold summary');
+      assert.equal(await js(q('.face-fold') + '.open'), true, 'and one tap from view');
+      await click('#nav-home');
+      await click('#practise-hand');
+      await loaded('.pics .strip img');
+      assert.equal(await js('document.querySelectorAll(".pics .strip img").length'), 7);
+      await layout('picture hand ' + width);
+      await shot('picture-hand-' + width);
+      await click('.pics .strip');
+      await loaded('dialog .face img');
+      await layout('picture dialog ' + width);
+      await press('Escape', 'Escape', 27);
+      await click('#nav-home');
+      await click('#to-map');
+      await click('.node-head');
+      await layout('picture map ' + width);
+      await shot('picture-map-' + width);
+      const two = DECK.cards[0].name;
+      await js('(() => { for (const b of document.querySelectorAll(".node-head[aria-expanded=false]")) b.click(); })()');
+      await click('[data-card=' + JSON.stringify(two) + ']');
+      assert.equal(await js('document.querySelectorAll("dialog .face img").length'), 2, 'both sides in the dialog');
+      await press('Escape', 'Escape', 27);
+
+      // Pictures that do not load give way to the text.
+      served.pictures = 'lost';
+      await js('localStorage.clear()');
+      await load();
+      await click('#practise-job');
+      await until('!document.querySelector(".face img") && document.querySelector(".face-fold").open', 'the text opens');
+      assert.equal(await has('.face-pics'), false);
+      await layout('lost pictures ' + width);
+      await click('#nav-home');
+      await click('#practise-hand');
+      await until('!document.querySelector(".strip img") && !document.querySelector(".has-art")', 'plain title bars');
+      await layout('lost hand ' + width);
+    }
+    served.pictures = 'late';
+    await fresh();
+    await click('#practise-job');
+    assert.equal(await has('.face'), true, 'a deck does not wait for ever for its pictures');
+    served.pictures = null;
+    await size(360, 740);
+    await fresh();
 
     // Reset asks first, on the page.
     await load();
