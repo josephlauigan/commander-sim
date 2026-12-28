@@ -310,8 +310,11 @@ fn every_payable_independent_plan_is_paid_to_its_end() {
     let mut accepted = 0;
     for (board_id, sources) in arrangements.iter().enumerate() {
         for convoke in [false, true] {
-            for (ga, pa) in [(0, "G"), (1, "G"), (0, "GG"), (0, "C"), (0, "W"), (1, ""), (2, "")] {
-                for (gb, pb) in [(0, "G"), (1, "G"), (0, "GG"), (0, "C"), (0, "W"), (1, ""), (2, "")] {
+            for (ga, pa) in [(0, "G"), (1, "G"), (0, "GG"), (0, "C"), (0, "W"), (1, ""), (2, ""), (0, "CC"), (0, "GGG")]
+            {
+                for (gb, pb) in
+                    [(0, "G"), (1, "G"), (0, "GG"), (0, "C"), (0, "W"), (1, ""), (2, ""), (0, "CC"), (0, "GGG")]
+                {
                     let mut g = board(SISAY);
                     for n in *sources {
                         if *n == "Scion" {
@@ -355,6 +358,7 @@ fn every_payable_independent_plan_is_paid_to_its_end() {
             }
         }
     }
+    println!("Checked 1620 independent boards; {accepted} payable plans paid to completion");
     assert!(accepted > 100, "only {accepted} plans accepted");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
