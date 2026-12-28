@@ -449,3 +449,52 @@ fn ai_convoke_finds_a_complete_colour_assignment() {
     assert!(mana::can_pay(&g, P, 0, "GWW", true), "GU pays G, GW pays W, UW pays W");
     assert!(mana::pay(&mut g, P, 0, "GWW", true).unwrap().ok());
 }
+
+/// A long tail must not make the first payment forget to float Cradle's mana before sacrificing its creatures.
+#[test]
+#[ignore = "engine audit: recursive payment planning overflows the stack before the step limit"]
+fn a_long_tail_preserves_the_mana_needed_after_the_first_payment() {
+    const CHILD: &str = "ADV_CHOICES_LONG_TAIL_CHILD";
+    const TEST: &str = "a_long_tail_preserves_the_mana_needed_after_the_first_payment";
+    if std::env::var_os(CHILD).is_none() {
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", TEST, "--include-ignored", "--nocapture"])
+            .env(CHILD, "1")
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "long-tail child failed: {}\n{}",
+            out.status,
+            String::from_utf8_lossy(&out.stderr)
+        );
+        return;
+    }
+    use sim_core::engine::reserve::{self, Later};
+    let mut base = board(SISAY);
+    lands(&mut base, P, "Gaea's Cradle", 1, false);
+    let elf = perm(&mut base, P, "Elvish Mystic");
+    base.perm_mut(elf).sick = false;
+    for _ in 0..2 {
+        sim_core::engine::zones::make_tokens(
+            &mut base,
+            P,
+            sim_core::engine::zones::Tokens {
+                types: vec!["eldrazi", "scion"],
+                color: Some(Colors::NONE),
+                ..sim_core::engine::zones::Tokens::new(1, 1)
+            },
+        )
+        .unwrap();
+    }
+    for padding in [0, 8, 384, 400] {
+        eprintln!("checking padding {padding}");
+        let mut g = base.clone();
+        let mut plan = vec![Later::ability(0, "CC")];
+        plan.extend(vec![Later::ability(0, ""); padding]);
+        plan.push(Later::ability(0, "GGG"));
+        assert!(reserve::payable(&g, P, &plan), "padding {padding}: Cradle can float GGG before the Scions die");
+        assert!(reserve::pay_part(&mut g, P, &plan[0], &plan[1..]).unwrap().ok(), "padding {padding}");
+        assert!(reserve::payable(&g, P, &plan[1..]), "padding {padding}: the accepted first payment strands the tail");
+    }
+}
