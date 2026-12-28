@@ -179,7 +179,7 @@ fn a_wear_copy_does_not_invent_a_fused_tear_half() {
     let wear = card(&g, "Wear // Tear");
     let ctx = sim_core::state::Ctx { target: Some(artifact), ..Default::default() };
     sim_core::engine::cast::copy_spell(&mut g, P0, wear, Some(&ctx), false).unwrap();
-    assert!(g.perm(artifact).on_bf || g.perm(enchantment).on_bf, "a Wear-only copy destroys exactly one permanent");
+    assert_ne!(g.perm(artifact).on_bf, g.perm(enchantment).on_bf, "a Wear-only copy destroys exactly one permanent");
 }
 
 #[test]
@@ -655,6 +655,7 @@ fn vraskas_treasure_ability_rechecks_that_its_target_is_a_creature() {
     assert!(sim_core::ai::act::perform(&mut g, P0, action).unwrap());
     settle(&mut g);
     assert!(g.perm(target).land_was.is_some(), "Song resolved in response: {:?}", h.asked());
+    assert!(g.perm(target).on_bf, "an illegal creature target cannot be removed");
     assert_eq!(values::ptypes(&g, target), Types::LAND, "the now-illegal creature target must remain a land");
     let song = *g.player(P1).perms.iter().find(|&&m| g.perm(m).name == "Song of the Dryads").unwrap();
     destroy(&mut g, song);
