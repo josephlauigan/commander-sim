@@ -63,7 +63,6 @@
 1 Sol Ring (slz) 356
 1 Solemn Simulacrum (m21) 319
 1 Spire of Industry (brc) 203
-1 Starscape Cleric (blb) 116
 1 Sunken Hollow (trc) 564
 8 Swamp (3ed) 300
 1 Talisman of Dominance (mic) 164

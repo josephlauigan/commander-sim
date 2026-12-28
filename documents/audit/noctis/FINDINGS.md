@@ -7,6 +7,15 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-27 (later): Starscape Cleric => Ray of Erasure; JD's choice (list change only, not simulated)
+- **Job lost:** the second life-gain drain payoff (each gain: 1 from each opponent) on a 2/1 flier that cannot block. Battlesphere with Gandalf, Pactdoll and Blight-Priest out drains 36 from each opponent, not 54.
+- **Job gained:** Ray of Erasure ({U}, instant): target player mills a card, draw a card at the beginning of the next turn's upkeep. It answers a tutor that puts a card on top of a library, or mills one of our own cards for the graveyard casts, and replaces itself a turn later.
+- **Roles (census, 12 cards seen of 99):** drain family 6 => 5 (55% => 48%); every other family unchanged. All recorded minimums and maximums hold with no number changed ("Drain pieces Noctis waits for" 3, min 3; it never counted Cleric).
+- **Counts:** creatures 25 => 24, instants 13 => 14, instants and sorceries for Archmage of Runes 22 => 23.
+- **Ownership:** Ray of Erasure is `proxy`, PROVISIONAL (JD has not said whether they own it); proxies stay 11.
+- **Engine facts (after the verdict):** Ray of Erasure is Full-auto (compiled from Oracle text, not hand-checked). Spellbook refetched: 0 included, 43 near-misses. No sim.
+- **KB:** `cardgen find --name "Ray of Erasure" --full`; `cardgen census --deck noctis --swap "Starscape Cleric=>Ray of Erasure"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-27: life-gain drain and Myr entries; JD's choice (list change only, not simulated)
 - **Verdict and package:** Karn, the Great Creator => Starscape Cleric; Karn, Legacy Reforged => Myr Battlesphere. This is a plan change toward drain consistency and artifact entries. It gives up the opponents' artifact-activation lock, exile-to-hand loyalty ability and upkeep artifact mana. Neither cut is described as inferior: JD chose both. Cleric is another copy of the life-gain drain role; Battlesphere supplies bodies for drain, Urza and Tezzeret.
 - **Life-gain engine:** Cleric is {1}{B}, a 2/1 flying creature that cannot block. Each gain triggers it once regardless of the amount gained, alongside Marauding Blight-Priest: a Pactdoll gain or Noctis lifelink hit makes both trigger. Paying offspring {2}{B} on casting adds a 1/1 copy on entry; it is not an artifact for Noctis to recast. Dedicated life-gain drain payoffs 1 => 2: direct access in 12 of 99 cards is 12.1% => 22.9%. No library tutor puts either directly into hand or onto the battlefield; Entomb/Unmarked Grave require a separate recovery card. This is a consistency gain, not a claim of a measured upgrade.

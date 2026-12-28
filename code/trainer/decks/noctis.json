@@ -1736,23 +1736,25 @@
       "without": "Double black gets harder."
     },
     {
-      "name": "Starscape Cleric",
+      "name": "Ray of Erasure",
       "qty": 1,
-      "cost": "{1}{B}",
-      "mv": 2.0,
-      "type": "Creature — Bat Cleric",
-      "text": "Offspring {2}{B} (You may pay an additional {2}{B} as you cast this spell. If you do, when this creature enters, create a 1/1 token copy of it.)\nFlying\nThis creature can't block.\nWhenever you gain life, each opponent loses 1 life.",
-      "job": "drain",
-      "also": [],
-      "quiz": true,
-      "role": "Each life gain makes every opponent lose 1, alongside Blight-Priest; Pactdoll gains and Noctis lifelink both trigger it.",
-      "partners": [
-        "Pactdoll Terror",
-        "Marauding Blight-Priest",
-        "Noctis, Prince of Lucis"
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Target player mills a card.\nDraw a card at the beginning of the next turn's upkeep.",
+      "job": "draw",
+      "also": [
+        "fill"
       ],
-      "bad": "Cannot block. Offspring costs an additional {2}{B} when casting; Noctis cannot recast this nonartifact creature.",
-      "without": "One fewer life-gain drain payoff."
+      "quiz": true,
+      "role": "Mill one card from any player, then draw a card at the next turn's upkeep. It can mill a card an opponent has just tutored to the top.",
+      "partners": [
+        "Noctis, Prince of Lucis",
+        "Emet-Selch of the Third Seat",
+        "Archmage of Runes"
+      ],
+      "bad": "The card arrives a turn later, and milling yourself is random.",
+      "without": "One fewer cheap card that replaces itself."
     },
     {
       "name": "Myr Battlesphere",
@@ -1822,8 +1824,7 @@
       "The Theorist, Jace Beleren",
       "Smothering Tithe",
       "Urza, Lord High Artificer",
-      "Karn, Scion of Urza",
-      "Starscape Cleric"
+      "Karn, Scion of Urza"
     ],
     "combo": [],
     "pairs": [],
@@ -2558,7 +2559,6 @@
         "board": [
           "Noctis, Prince of Lucis",
           "Pactdoll Terror",
-          "Starscape Cleric",
           "Marauding Blight-Priest"
         ],
         "hand": [
@@ -2568,16 +2568,16 @@
         "tutor": "",
         "question": "How much life does each opponent lose from its entry and four Myr?",
         "options": [
-          "15",
+          "10",
           "5",
-          "10"
+          "15"
         ],
-        "best": "15",
+        "best": "10",
         "ok": [],
-        "why": "Five artifact entries each drain 1 and gain 1 from Pactdoll; each gain triggers Cleric and Blight-Priest for two more.",
+        "why": "Five artifact entries each drain 1 and gain 1 from Pactdoll; each gain triggers Blight-Priest for one more.",
         "wrong": {
-          "5": "Omits both life-gain payoffs.",
-          "10": "Counts only one of the two life-gain payoffs."
+          "5": "Omits Blight-Priest's five triggers.",
+          "15": "Blight-Priest triggers once for each gain, and there are five gains."
         },
         "open": false,
         "situation": "No Gandalf or other triggers; all three opponents are present."
