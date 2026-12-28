@@ -154,3 +154,30 @@ fn reattaching_existing_equipment_refreshes_its_grant_timestamp() {
     sim_core::impls::cloud::attach(&mut g, suit, m);
     assert!(sim_core::engine::ward::has_ward(&g, m));
 }
+
+#[test]
+fn nested_empty_target_scope_does_not_inherit_outer_ward_payment() {
+    for spell in [false, true] {
+        let mut g = game();
+        let m = perm(&mut g, Q, "Kappa Cannoneer");
+        let h = Arc::new(ScriptHuman::from_fn(|r| {
+            Answer::Pick(r.choices.iter().position(|s| s.contains("yes") || s.contains("Kappa Cannoneer")).unwrap_or(0))
+        }));
+        g.humans.add(P, h.clone());
+        g.player_mut(P).pool.add('C', 8);
+        let bolt = card(&g, "Repel the Darkness");
+        damage::targeted(&mut g, P, &[m], |g| {
+            if spell {
+                sim_core::engine::cast::resolve(g, P, bolt, &Default::default(), "copy")
+            } else {
+                damage::targeted(g, P, &[], |g| {
+                    assert!(damage::ward(g, P, m)?);
+                    Ok(())
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(h.asked().iter().filter(|r| r.prompt.contains("ward")).count(), 2, "spell={spell}");
+        assert_eq!(g.player(P).pool.total(), 0);
+    }
+}

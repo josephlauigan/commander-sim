@@ -376,7 +376,14 @@ pub fn with_targets(g: &mut Game, actor: PlayerId, targets: &[PermId], effect: i
 /// resolving event. Damage helpers within it reuse these results instead of charging again.
 pub fn targeted(g: &mut Game, actor: PlayerId, targets: &[PermId], effect: impl FnOnce(&mut Game) -> Res) -> Res {
     if targets.is_empty() {
-        return effect(g);
+        // No damage batch is needed, but a nested resolver still owns its ward payments even when it
+        // selects targets during resolution. Preserve the enclosing event's deaths and timing.
+        let outer = g.dmg_event.as_mut().map(|e| std::mem::take(&mut e.warded));
+        let result = effect(g);
+        if let Some(outer) = outer {
+            g.dmg_event.as_mut().unwrap().warded = outer;
+        }
+        return result;
     }
     crate::engine::removal::at_once(g, |g| {
         let outer = std::mem::take(&mut g.dmg_event.as_mut().unwrap().warded);
