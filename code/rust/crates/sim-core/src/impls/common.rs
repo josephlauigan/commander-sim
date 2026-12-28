@@ -771,26 +771,28 @@ pub fn oring_exile_min(
             targets.push(best);
         }
     }
-    let mut exiled = vec![];
-    for m in targets {
-        let o = owner(g, m);
-        apply_removal(g, Some(p), m, "exile", src_cd)?;
-        let x = g.perm(m);
-        if !on(g, m, o) && !x.token {
-            let cd = x.phys.or(x.cd).unwrap();
-            let orig = x.orig;
-            if !g.player(o).is_commander(cd) && g.player(orig).exile.contains(&cd) {
-                exiled.push(link_exiled(g, orig, cd, src));
+    crate::engine::damage::targeted(g, p, &targets, |g| {
+        let mut exiled = vec![];
+        for &m in &targets {
+            let o = owner(g, m);
+            apply_removal(g, Some(p), m, "exile", src_cd)?;
+            let x = g.perm(m);
+            if !on(g, m, o) && !x.token {
+                let cd = x.phys.or(x.cd).unwrap();
+                let orig = x.orig;
+                if !g.player(o).is_commander(cd) && g.player(orig).exile.contains(&cd) {
+                    exiled.push(link_exiled(g, orig, cd, src));
+                }
             }
         }
-    }
-    let mut all = match g.perm(src).data.get(DataKey::Oring) {
-        Some(Val::List(v)) => v.clone(),
-        _ => vec![],
-    };
-    all.extend(exiled);
-    g.perm_mut(src).data.set(DataKey::Oring, Val::List(all));
-    Ok(())
+        let mut all = match g.perm(src).data.get(DataKey::Oring) {
+            Some(Val::List(v)) => v.clone(),
+            _ => vec![],
+        };
+        all.extend(exiled);
+        g.perm_mut(src).data.set(DataKey::Oring, Val::List(all));
+        Ok(())
+    })
 }
 
 /// src has just exiled the card `cd` owned by q (rule 400.7: the newest object of `cd` in q's exile is the one): the

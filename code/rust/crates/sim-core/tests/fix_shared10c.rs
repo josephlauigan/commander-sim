@@ -271,3 +271,35 @@ fn a_blocker_killed_by_infect_still_dies_and_triggers_its_draw() {
     assert!(g.player(Q).gy.contains(&c));
     assert_eq!(g.player(Q).hand.len(), n + 1);
 }
+
+#[test]
+fn unpaid_ward_on_one_enter_trigger_target_counters_all_its_exiles() {
+    for human in [false, true] {
+        let mut g = game();
+        let a = perm(&mut g, Q, "Kappa Cannoneer");
+        let b = token(&mut g, PlayerId(2), 5);
+        if human {
+            g.humans.add(
+                P,
+                Arc::new(ScriptHuman::from_fn(|r| {
+                    if r.kind == "priority" {
+                        return Answer::Action(serde_json::json!({"do":"pass"}));
+                    }
+                    Answer::Pick(0)
+                })),
+            );
+        }
+        let c = card(&g, "Grasp of Fate");
+        sim_core::engine::cast::resolve(
+            &mut g,
+            P,
+            c,
+            &sim_core::state::Ctx { target: Some(a), ..Default::default() },
+            "hand",
+        )
+        .unwrap();
+        assert!(g.perm(a).on_bf);
+        assert!(g.perm(b).on_bf, "the whole enter trigger was countered, human={human}");
+        assert!(g.player(P).perms.iter().any(|&x| g.perm(x).cd == Some(c)));
+    }
+}
