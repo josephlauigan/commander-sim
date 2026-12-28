@@ -2,7 +2,7 @@
   "key": "captain_sisay",
   "name": "Captain Sisay",
   "commander": "Captain Sisay",
-  "summary": "Draft: not fully reviewed yet. Ramp with mana creatures, let Sisay find the legends, and win with an Emiel loop or a huge swing.",
+  "summary": "Ramp with mana creatures, let Sisay find the legends, and win with an Emiel loop or a huge swing.",
   "jobs": [
     {
       "id": "land",
@@ -150,14 +150,14 @@
         "blink"
       ],
       "quiz": true,
-      "role": "A creature that exiles a creature, so your creature tutors can find removal.",
+      "role": "A creature that exiles a non-Assassin creature, so your creature tutors can find removal.",
       "partners": [
         "Emiel the Blessed",
         "Eladamri's Call",
         "Elesh Norn, Mother of Machines"
       ],
       "bad": "If it leaves the battlefield, the exiled creature comes back.",
-      "without": "Your creature tutors can no longer find a creature answer."
+      "without": "Your creature tutors can find only artifact and enchantment removal."
     },
     {
       "name": "Avenger of Zendikar",
@@ -168,7 +168,8 @@
       "text": "When this creature enters, create a 0/1 green Plant creature token for each land you control.\nLandfall — Whenever a land you control enters, you may put a +1/+1 counter on each Plant creature you control.",
       "job": "finish",
       "also": [
-        "flow"
+        "flow",
+        "blink"
       ],
       "quiz": true,
       "role": "A Plant for each land, growing with every land after.",
@@ -193,7 +194,7 @@
         "flow"
       ],
       "quiz": true,
-      "role": "A free Eldrazi Spawn each upkeep, for mana or sacrifice fodder.",
+      "role": "A free Eldrazi Spawn at each of your upkeeps, for mana or sacrifice fodder.",
       "partners": [
         "Eldritch Evolution",
         "Birthing Pod",
@@ -212,7 +213,8 @@
       "job": "mana",
       "also": [
         "finish",
-        "loop"
+        "loop",
+        "blink"
       ],
       "quiz": true,
       "role": "Extra {G} from mana creatures. Blinked in a loop, it builds huge hasty lands.",
@@ -221,7 +223,7 @@
         "Paradise Druid",
         "Faeburrow Elder"
       ],
-      "bad": "It does little before you have mana creatures.",
+      "bad": "A land tapped to cast it stays tapped, and the extra mana is only green.",
       "without": "You lose a same-turn outlet for the loop."
     },
     {
@@ -273,7 +275,8 @@
       "text": "First strike\nSurvey the Realm — Whenever Black Panther or another creature you control enters, put a +1/+1 counter on target land you control.\nMine Vibranium — {3}: Move all +1/+1 counters from target land you control onto target creature. If one or more +1/+1 counters are moved this way, you gain that much life and draw a card.",
       "job": "flow",
       "also": [
-        "finish"
+        "finish",
+        "blink"
       ],
       "quiz": true,
       "role": "Banks counters on a land, then moves them for life and a card.",
@@ -415,7 +418,7 @@
         "flow"
       ],
       "quiz": true,
-      "role": "Each placement of +1/+1 counters gets one extra counter.",
+      "role": "Each time +1/+1 counters go on a creature of yours, it gets one extra.",
       "partners": [
         "Cathars' Crusade",
         "Elspeth, Storm Slayer",
@@ -442,7 +445,7 @@
         "Reclamation Sage",
         "Avenger of Zendikar"
       ],
-      "bad": "Five mana, and useless without an enters creature.",
+      "bad": "Five mana, and little value without an enters creature.",
       "without": "Less value in games where Emiel dies."
     },
     {
@@ -453,7 +456,9 @@
       "type": "Creature — Beast",
       "text": "Haste\nWhen this creature enters, creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.",
       "job": "finish",
-      "also": [],
+      "also": [
+        "blink"
+      ],
       "quiz": true,
       "role": "One cast makes a wide board huge with trample.",
       "partners": [
@@ -461,7 +466,7 @@
         "Finale of Devastation",
         "Elvish Archdruid"
       ],
-      "bad": "On a small board it is an eight-mana 5/5. New tokens still cannot attack.",
+      "bad": "On a small board it is eight mana for little. It gives haste to nothing else, so new tokens cannot attack.",
       "without": "You lose the main way to end a game without the loop."
     },
     {
@@ -474,7 +479,7 @@
       "job": "remove",
       "also": [],
       "quiz": true,
-      "role": "Turns a creature into a harmless 0/1 with no abilities.",
+      "role": "Turns a creature into an indestructible 0/1 with no other abilities.",
       "partners": [
         "Captain Sisay",
         "Privileged Position"
@@ -638,7 +643,8 @@
       "text": "+1: Create three 1/1 white Soldier creature tokens.\n−3: Destroy all creatures with power 4 or greater.\n−7: You get an emblem with \"Creatures you control get +2/+2 and have flying.\"",
       "job": "finish",
       "also": [
-        "flow"
+        "flow",
+        "remove"
       ],
       "quiz": true,
       "role": "Three Soldiers a turn, a sweeper for big creatures or a team emblem.",
@@ -752,7 +758,7 @@
         "Chord of Calling"
       ],
       "bad": "With an empty graveyard it is a 2/1.",
-      "without": "A countered or destroyed key card stays gone."
+      "without": "A countered or destroyed noncreature card stays gone. Finale can still get creatures back."
     },
     {
       "name": "Evolving Wilds",
@@ -799,7 +805,10 @@
       "type": "Creature — Eldrazi Drone",
       "text": "Devoid (This card has no color.)\nWhen this creature enters, create two 1/1 colorless Eldrazi Scion creature tokens. They have \"Sacrifice this token: Add {C}.\"",
       "job": "loop",
-      "also": [],
+      "also": [
+        "mana",
+        "blink"
+      ],
       "quiz": true,
       "role": "Makes two Scions on entering, so doubled blinks pay for themselves.",
       "partners": [
@@ -808,7 +817,7 @@
         "Finale of Devastation"
       ],
       "bad": "Without a doubler the loop loses one mana each time.",
-      "without": "You have only the Predator as the token maker."
+      "without": "The Predator is then the loop's only creature that makes two tokens."
     },
     {
       "name": "Fabled Passage",
@@ -839,7 +848,7 @@
       "job": "mana",
       "also": [],
       "quiz": true,
-      "role": "Makes green and white by itself, and keeps blocking thanks to vigilance.",
+      "role": "Makes green and white by itself, and vigilance lets it attack without tapping.",
       "partners": [
         "Captain Sisay",
         "Bloom Tender",
@@ -922,7 +931,7 @@
         "Emiel the Blessed",
         "Ultima"
       ],
-      "bad": "It does nothing against exile, bounce or shrinking.",
+      "bad": "It does not stop sweepers that exile, bounce or shrink, or effects that make you sacrifice.",
       "without": "One removal spell can stop the whole combo turn."
     },
     {
@@ -1005,7 +1014,7 @@
         "Chord of Calling",
         "Elvish Archdruid"
       ],
-      "bad": "Weak late, and it dies to any sweeper.",
+      "bad": "Weak late, and it dies to most sweepers.",
       "without": "Fewer early Sisays."
     },
     {
@@ -1057,7 +1066,8 @@
       "text": "If one or more tokens would be created under your control, twice that many of those tokens are created instead.\n{1}{W/P}{W/P}, Sacrifice two other artifacts and/or creatures: Put an indestructible counter on Mondrak. ({W/P} can be paid with either {W} or 2 life.)",
       "job": "double",
       "also": [
-        "loop"
+        "loop",
+        "protect"
       ],
       "quiz": true,
       "role": "The cheapest doubler Sisay can find.",
@@ -1087,7 +1097,7 @@
         "Craterhoof Behemoth",
         "Seedborn Muse"
       ],
-      "bad": "It needs a green creature to sacrifice, and it cannot get white or colourless ones.",
+      "bad": "It needs a green creature to sacrifice and finds only green creatures. Green-white ones count.",
       "without": "No more free Craterhoof or Predator from the library."
     },
     {
@@ -1242,7 +1252,7 @@
         "Conjurer's Closet"
       ],
       "bad": "With nothing to destroy it is a 2/1 Elf.",
-      "without": "The loop can no longer strip the table of hate cards."
+      "without": "You lose the cheaper repeatable answer. Witch Enchanter can still do it."
     },
     {
       "name": "Restoration Angel",
@@ -1262,7 +1272,7 @@
         "Reclamation Sage",
         "Eternal Witness"
       ],
-      "bad": "It cannot blink Angels, and against a sweeper it saves nothing.",
+      "bad": "It cannot blink Angels, and against most sweepers it saves nothing.",
       "without": "One fewer instant answer to removal on Emiel."
     },
     {
@@ -1273,7 +1283,9 @@
       "type": "Creature — Satyr",
       "text": "When this creature enters, reveal the top four cards of your library. You may put a land card from among them into your hand. Put the rest into your graveyard.",
       "job": "flow",
-      "also": [],
+      "also": [
+        "blink"
+      ],
       "quiz": true,
       "role": "A cheap body that finds a land.",
       "partners": [
@@ -1396,7 +1408,7 @@
         "flow"
       ],
       "quiz": true,
-      "role": "Returns your threatened permanent to hand, or draws by returning tokens.",
+      "role": "Returns your threatened nonland permanent to hand, or draws by returning tokens.",
       "partners": [
         "Emiel the Blessed",
         "Doubling Season",
@@ -1557,7 +1569,7 @@
         "The Mind Stone"
       ],
       "bad": "It kills your own mana creatures, Sisay and Emiel unless you protect them.",
-      "without": "You have no reset when a creature table runs away."
+      "without": "Only Elspeth can sweep a creature table, and only the big creatures."
     },
     {
       "name": "Umezawa's Jitte",
@@ -1597,7 +1609,7 @@
         "Eladamri's Call",
         "Cathars' Crusade"
       ],
-      "bad": "Played as a land it is gone as an answer.",
+      "bad": "Played as a land, it normally stays a land.",
       "without": "One fewer flexible land and answer."
     },
     {
@@ -1737,7 +1749,34 @@
       "rocks_for_one": 2,
       "max": 5
     },
-    "note": "Keep two to five lands. Keep one land only with two turn-one mana sources (listed here as mana rocks: Sol Ring or a one-mana creature). Check for white too, because Sisay needs it."
+    "note": "Keep two to five lands. Keep one land only with two turn-one mana sources it can cast (listed here as mana rocks: Sol Ring or a one-mana creature). Sisay needs white as well as green. Witch-Blessed Meadow counts as a land.",
+    "check_mana": true,
+    "weak_blue": [
+      "Talisman of Unity"
+    ],
+    "also_lands": [
+      "Witch Enchanter // Witch-Blessed Meadow"
+    ],
+    "second": {
+      "label": "White source",
+      "names": [
+        "Plains",
+        "Temple Garden",
+        "Command Tower",
+        "Path of Ancestry",
+        "Exotic Orchard",
+        "Sunpetal Grove",
+        "Fabled Passage",
+        "Evolving Wilds",
+        "Castle Ardenvale",
+        "Talisman of Unity",
+        "Birds of Paradise",
+        "Delighted Halfling",
+        "Faeburrow Elder",
+        "Bloom Tender",
+        "Witch Enchanter // Witch-Blessed Meadow"
+      ]
+    }
   },
   "hands": [
     {
@@ -2636,7 +2675,7 @@
         "ok": [
           "Elspeth, Storm Slayer"
         ],
-        "why": "Mondrak doubles every token: six Soldiers a turn and two Spawn each upkeep.",
+        "why": "Mondrak doubles every token: six Soldiers each time you use Elspeth's +1, and two Spawn at each of your upkeeps.",
         "wrong": {
           "Elesh Norn, Mother of Machines": "She only repeats triggers caused by permanents entering. Loyalty abilities and upkeep triggers are not those.",
           "Black Panther, Wakandan King": "He hands out counters, not tokens.",
@@ -2696,7 +2735,7 @@
         ],
         "mana": "Eight mana, including Delighted Halfling.",
         "tutor": "Captain Sisay",
-        "question": "You plan to assemble the loop next turn. What do you fetch and cast now?",
+        "question": "You want protection for a combo turn soon. What do you fetch and cast now?",
         "options": [
           "Mirri, Weatherlight Duelist",
           "Mondrak, Glory Dominus",
@@ -2705,7 +2744,7 @@
         ],
         "best": "Dragonlord Dromoka",
         "ok": [],
-        "why": "She cannot be countered. From then on the opponents cannot cast spells on your turn, though they can still use abilities.",
+        "why": "She cannot be countered. While she stays out, opponents cannot cast spells on your turn, though they can still use abilities. She uses six of your eight mana, so the loop comes a turn or two later.",
         "wrong": {
           "Mondrak, Glory Dominus": "You already hold a doubler, and their removal and counters stay live on your turn.",
           "Mirri, Weatherlight Duelist": "She helps attacks, not spells.",
@@ -2767,7 +2806,7 @@
         ],
         "best": "Badgermole Cub",
         "ok": [],
-        "why": "Next turn cast the Predator and the Cub for six. Blinking the Cub makes hasty lands with huge counters. Emiel can blink a tapped one to untap it.",
+        "why": "Next turn cast the Predator and the Cub for six. Each blink of the Cub makes a hasty land or grows it. A land Emiel blinks comes back untapped but loses its counters, so grow it again.",
         "wrong": {
           "Craterhoof Behemoth": "After the Predator you have two green left, and Craterhoof needs three. Loop mana is colourless.",
           "Elvish Archdruid": "More mana gives no way to win.",
@@ -2973,7 +3012,7 @@
           "Dragonlord Dromoka": "She costs six, you have five, and a 7/7 would still kill her as a blocker."
         },
         "open": false,
-        "situation": "An opponent's 7/7 flying commander will kill you with two more hits. It is their end step."
+        "situation": "An opponent's 7/7 flying commander will kill you with two more hits. It is not an Assassin and can be targeted. It is their end step."
       },
       {
         "id": "m30",
@@ -3001,7 +3040,7 @@
         "why": "Sisay now searches on every turn of the table, and your mana untaps to hold Heroic Intervention.",
         "wrong": {
           "Craterhoof Behemoth": "Your board is tiny, so it kills nobody.",
-          "Kozilek's Predator": "With no Emiel or doubler it is only a body.",
+          "Kozilek's Predator": "It makes two Spawn, but with no Emiel or doubler it starts no loop.",
           "Dragonlord Dromoka": "A strong body, but it does not find your missing pieces."
         },
         "open": false,

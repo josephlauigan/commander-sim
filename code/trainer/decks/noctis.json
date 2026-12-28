@@ -2,7 +2,7 @@
   "key": "noctis",
   "name": "Noctis",
   "commander": "Noctis, Prince of Lucis",
-  "summary": "Draft: not fully reviewed yet. Cast artifacts from your hand, cast them again from the graveyard with Noctis, and drain the table each time one enters.",
+  "summary": "Cast artifacts from your hand, cast them again from the graveyard with Noctis, and drain the table each time one enters.",
   "jobs": [
     {
       "id": "land",
@@ -322,7 +322,9 @@
       "text": "{2}, Sacrifice a permanent: Return target creature to its owner's hand.",
       "job": "protect",
       "also": [
-        "outlet"
+        "outlet",
+        "removal",
+        "recast"
       ],
       "quiz": true,
       "role": "Sacrifices a permanent to return a creature to hand, saving or resetting it.",
@@ -390,7 +392,7 @@
         "Sai, Master Thopterist",
         "Noctis, Prince of Lucis"
       ],
-      "bad": "A recast Star is exiled, so it draws no card.",
+      "bad": "A Star that Noctis recasts is exiled when it leaves, so it draws no card.",
       "without": "The cheapest drain trigger and sacrifice fodder is gone."
     },
     {
@@ -504,7 +506,7 @@
         "Ichor Wellspring",
         "Pactdoll Terror"
       ],
-      "bad": "With nothing worth sacrificing it cannot be cast.",
+      "bad": "It needs an artifact or creature to sacrifice, and giving up an engine piece hurts.",
       "without": "One fewer instant outlet in response to removal."
     },
     {
@@ -553,7 +555,8 @@
       "text": "Spells you cast from your graveyard cost {2} less to cast.\nWhenever one or more opponents lose life, you may cast target instant or sorcery card from your graveyard. If that spell would be put into your graveyard, exile it instead. Do this only once each turn.",
       "job": "recast",
       "also": [
-        "drain"
+        "drain",
+        "rock"
       ],
       "quiz": true,
       "role": "Graveyard casts cost {2} less, and life loss recasts an instant or sorcery.",
@@ -636,7 +639,7 @@
       "job": "drain",
       "also": [],
       "quiz": true,
-      "role": "Turns all your mana into damage to every opponent, and gains it back.",
+      "role": "Turns all your mana into life loss for every opponent, and you gain the total.",
       "partners": [
         "Emet-Selch of the Third Seat",
         "Marauding Blight-Priest",
@@ -750,15 +753,17 @@
       "type": "Legendary Creature — Avatar Wizard",
       "text": "Flash\nYou may cast legendary spells and artifact spells as though they had flash.\nIf a legendary permanent or an artifact entering or leaving the battlefield causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
       "job": "drain",
-      "also": [],
+      "also": [
+        "draw"
+      ],
       "quiz": true,
-      "role": "Doubles Pactdoll and artifact triggers, and gives artifacts flash.",
+      "role": "Doubles triggers from artifacts and legends entering or leaving, and lets you cast both with flash.",
       "partners": [
         "Pactdoll Terror",
         "The Mightstone and Weakstone",
         "Noxious Gearhulk"
       ],
-      "bad": "It needs {W}{W}, and with no triggers to double it is a big body.",
+      "bad": "It needs {W}{W}. With no triggers to double, only the flash and the body are left.",
       "without": "You lose the doubled drain."
     },
     {
@@ -963,7 +968,9 @@
       "type": "Artifact Creature — Golem",
       "text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\nArtifact creature spells you cast have affinity for artifacts. (They cost {1} less to cast for each artifact you control.)",
       "job": "twocast",
-      "also": [],
+      "also": [
+        "rock"
+      ],
       "quiz": true,
       "role": "Gets cheaper with each artifact, and makes your artifact creatures cheaper.",
       "partners": [
@@ -1084,7 +1091,7 @@
       "also": [
         "drain"
       ],
-      "quiz": true,
+      "quiz": false,
       "role": "An artifact copy of your best drain piece or their best threat.",
       "partners": [
         "Pactdoll Terror",
@@ -1138,15 +1145,17 @@
       "type": "Sorcery",
       "text": "Return target creature or planeswalker card with mana value 6 or less from your graveyard to the battlefield.\nEmpower Jace 2. (Put two loyalty counters on a Jace token you control. If you don't control one, first create a blue Jace planeswalker token with \"[−1]: Surveil 1\" and \"[−3]: Draw a card.\")",
       "job": "recast",
-      "also": [],
+      "also": [
+        "outlet"
+      ],
       "quiz": true,
-      "role": "Returns a creature from your graveyard straight to the battlefield.",
+      "role": "Returns a creature or planeswalker to the battlefield, and adds loyalty to a Jace token.",
       "partners": [
         "Pactdoll Terror",
         "Emet-Selch of the Third Seat",
         "Imotekh the Stormlord"
       ],
-      "bad": "It cannot take a creature with mana value above 6.",
+      "bad": "It cannot take a card with mana value above 6.",
       "without": "Emet-Selch is much harder to get back."
     },
     {
@@ -1181,14 +1190,14 @@
       "also": [
         "removal"
       ],
-      "quiz": true,
+      "quiz": false,
       "role": "Copies any artifact, such as a second Pactdoll Terror, and can be recast to copy again.",
       "partners": [
         "Pactdoll Terror",
         "Noxious Gearhulk",
         "Noctis, Prince of Lucis"
       ],
-      "bad": "It copies only artifacts, and a copy of your own legend does not stay.",
+      "bad": "It copies only artifacts. If it copies your own legend, you keep only one of the two.",
       "without": "One fewer second copy of a drain piece."
     },
     {
@@ -1228,7 +1237,7 @@
         "Night's Whisper",
         "The Theorist, Jace Beleren"
       ],
-      "bad": "It draws removal, and does nothing extra with artifacts.",
+      "bad": "It draws removal, and artifacts entering do nothing for it unless they draw cards.",
       "without": "You lose the drain that works with no artifacts."
     },
     {
@@ -1249,7 +1258,7 @@
         "Sai, Master Thopterist",
         "The Theorist, Jace Beleren"
       ],
-      "bad": "A recast creature is exiled, so it draws nothing.",
+      "bad": "A creature that Noctis recasts is exiled instead of dying, so it draws nothing.",
       "without": "Your tokens stop turning into cards."
     },
     {
@@ -1324,7 +1333,8 @@
       "text": "When this creature enters, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.\nWhen this creature dies, you may draw a card.",
       "job": "twocast",
       "also": [
-        "rock"
+        "rock",
+        "draw"
       ],
       "quiz": true,
       "role": "Fetches a basic land on each cast, and draws if it dies.",
@@ -1333,7 +1343,7 @@
         "Skullclamp",
         "Mycosynth Golem"
       ],
-      "bad": "A recast one is exiled instead of dying, so no card.",
+      "bad": "One that Noctis recasts is exiled instead of dying, so no card.",
       "without": "Less ramp that can be used twice."
     },
     {
@@ -1465,7 +1475,8 @@
       "job": "draw",
       "also": [
         "protect",
-        "removal"
+        "removal",
+        "outlet"
       ],
       "quiz": true,
       "role": "Draws on each opponent's turn, and can bounce one thing from each opponent.",
@@ -1701,7 +1712,7 @@
       "job": "recast",
       "also": [],
       "quiz": true,
-      "role": "For one turn, cast any card from your graveyard with no life cost.",
+      "role": "For one turn, play lands and cast spells from your graveyard without paying the 3 life for Noctis.",
       "partners": [
         "Thopter Foundry",
         "Pactdoll Terror",
@@ -1778,7 +1789,8 @@
       "Watery Grave",
       "Arcane Signet",
       "Dimir Signet",
-      "Talisman of Dominance"
+      "Talisman of Dominance",
+      "Spire of Industry"
     ],
     "blue_label": "Black source",
     "rock": [
@@ -1818,7 +1830,11 @@
       "rocks_for_one": 2,
       "max": 5
     },
-    "note": "Keep two to five lands with a black source. One land works only with two rocks, one of them Sol Ring. Noctis also needs white and blue."
+    "note": "Keep two to five lands with a black source. One land works only with Sol Ring and a second rock. Spire of Industry makes colours only once you control an artifact. Noctis also needs white and blue.",
+    "weak_blue": [
+      "Spire of Industry"
+    ],
+    "check_mana": true
   },
   "hands": [
     {
@@ -1866,7 +1882,7 @@
       ],
       "call": "ship",
       "plan": "You could only hold up counters and hope to draw a threat.",
-      "why": "The lands are fine, but the hand has no artifact, drain piece or card draw. The counters protect a plan you do not have.",
+      "why": "The lands are fine, but the hand has no artifact or drain piece. Arcane Denial draws a card later, but the counters protect a plan you do not have.",
       "open": false
     },
     {
@@ -2064,7 +2080,7 @@
   ],
   "third": {
     "title": "Best sequence this turn",
-    "intro": "Work out what each cast, sacrifice and recast does, count the drain for each opponent, then pick the order.",
+    "intro": "Work out what each cast, sacrifice and recast does, count the drain for each opponent, then pick the order. Unless an option says otherwise, each step resolves before the next one starts.",
     "items": [
       {
         "id": "s01",
@@ -2203,13 +2219,13 @@
           "Foundry the Signet and Star and keep the Will",
           "Foundry the Signet and Star, cast the Will, recast both",
           "Foundry the Signet, cast the Will, recast it, Foundry it again",
-          "Cast the Will, then Foundry the Signet and Star"
+          "Let the Will resolve, then Foundry the Signet and Star"
         ],
         "best": "Foundry the Signet and Star, cast the Will, recast both",
         "ok": [],
         "why": "Sacrifice first so the cards are in the graveyard, then cast the Will. Two sacrifices are 6 drain and the Star draws a card. The two recasts are 2 each, with no life cost. Total 10, which kills all three.",
         "wrong": {
-          "Cast the Will, then Foundry the Signet and Star": "Under the Will, cards that would reach your graveyard are exiled. Nothing comes back, and the Star draws nothing.",
+          "Let the Will resolve, then Foundry the Signet and Star": "Under the Will, cards that would reach your graveyard are exiled. Nothing comes back, and the Star draws nothing.",
           "Foundry the Signet, cast the Will, recast it, Foundry it again": "Only 8 each, so all three live. The second sacrifice exiles the Signet, and the Star is never sacrificed or recast.",
           "Foundry the Signet and Star and keep the Will": "That is 6 each and nobody dies. The Will makes both castable again right now."
         },
@@ -2255,7 +2271,7 @@
         "hand": [],
         "mana": "From lands: two mana of any colour.",
         "tutor": "",
-        "question": "What is the best use of the two mana?",
+        "question": "Which line drains the most this turn with the two mana?",
         "options": [
           "Foundry the Star, recast it, Foundry it again",
           "Foundry the Star and leave it in the graveyard",
@@ -2267,7 +2283,7 @@
         "why": "The first sacrifice sends the Star to the graveyard: a card, a Thopter and 1 drain. Recast it for {1} and 3 life for 1 more drain. It can be sacrificed again later, for no card.",
         "wrong": {
           "Sacrifice the Star for mana, then recast it": "It draws the same card, but you get no Thopter and only 1 drain.",
-          "Foundry the Star and leave it in the graveyard": "The second mana is wasted. At 30 life, take the drain now and get the Star back as Foundry fodder.",
+          "Foundry the Star and leave it in the graveyard": "That is fair if you want to save the 3 life, but it drains only 1 this turn. The recast makes it 2.",
           "Foundry the Star, recast it, Foundry it again": "That needs three mana: two sacrifices and the recast. You have two."
         },
         "open": false,
@@ -2291,14 +2307,14 @@
         ],
         "best": "Recast the Signet and Talisman, then stop",
         "ok": [],
-        "why": "Each recast costs 3 life and Pactdoll gives 1 back. Two recasts take you from 17 to 13, a third to 11. Stay above 12.",
+        "why": "Each recast costs 3 life and Pactdoll gives 1 back. Two recasts take you from 18 to 14, and you never go below 13. A third pays down to 11. Stay above 12.",
         "wrong": {
-          "Recast the Signet, the Talisman and the Star": "You end at 11. Your rule is to stay above 12, and one more drain does not win.",
-          "Recast only Chromatic Star and stop": "You stop at 15 with room for one more recast, and a Star is the weakest of the three to keep.",
+          "Recast the Signet, the Talisman and the Star": "You pay down to 11 and end at 12. Your rule is to stay above 12, and one more drain does not win.",
+          "Recast only Chromatic Star and stop": "You stop at 16 with room for one more recast, and a Star is the weakest of the three to keep.",
           "Recast nothing and save all the life": "With Pactdoll out each recast drains, and the rocks add mana. You have life to spare above 12."
         },
         "open": false,
-        "situation": "You are at 17 and the table attacks. Arcane Signet, Talisman of Dominance and Chromatic Star are in your graveyard. Nothing wins this turn."
+        "situation": "You are at 18 and the table attacks. Arcane Signet, Talisman of Dominance and Chromatic Star are in your graveyard. Nothing wins this turn."
       },
       {
         "id": "s09",
@@ -2459,7 +2475,7 @@
         "question": "What order?",
         "options": [
           "Cast Gandalf, then recast Sol Ring and Arcane Signet",
-          "Recast Sol Ring, cast Gandalf, then recast the Signet",
+          "Let the recast Sol Ring resolve, cast Gandalf, then recast the Signet",
           "Recast both rocks, then hold Gandalf to flash in later",
           "Cast Gandalf and leave both rocks in the graveyard"
         ],
@@ -2467,7 +2483,7 @@
         "ok": [],
         "why": "Gandalf makes Pactdoll trigger twice for each artifact entering, and Blight-Priest sees both life gains. Each rock is then 4 drain: 8 in total.",
         "wrong": {
-          "Recast Sol Ring, cast Gandalf, then recast the Signet": "You do not need Sol Ring mana here, and its entry is not doubled. 6 instead of 8.",
+          "Let the recast Sol Ring resolve, cast Gandalf, then recast the Signet": "You do not need Sol Ring mana here, and its entry is not doubled. 6 instead of 8.",
           "Recast both rocks, then hold Gandalf to flash in later": "Gandalf only doubles what enters while he is there. These two drain 4.",
           "Cast Gandalf and leave both rocks in the graveyard": "Gandalf is not an artifact, so nothing drains yet. You can afford the doubled recasts now."
         },
@@ -2640,7 +2656,7 @@
         "question": "What order?",
         "options": [
           "Dispute, sacrificing Noctis, then Fatal Push",
-          "Fatal Push first, then Dispute, sacrificing the Star",
+          "Let Fatal Push resolve first, then Dispute, sacrificing the Star",
           "Dispute, sacrificing the Star, then Fatal Push",
           "Dispute, sacrificing Pactdoll Terror, then Fatal Push"
         ],
@@ -2648,7 +2664,7 @@
         "ok": [],
         "why": "The Star leaving turns on revolt, so Push reaches mana value 4. You draw three cards, and the Treasure entering drains 2. The Star can be recast later.",
         "wrong": {
-          "Fatal Push first, then Dispute, sacrificing the Star": "Nothing has left the battlefield when Push resolves, so it cannot kill mana value 4.",
+          "Let Fatal Push resolve first, then Dispute, sacrificing the Star": "Nothing has left the battlefield when Push resolves, so it cannot kill mana value 4.",
           "Dispute, sacrificing Pactdoll Terror, then Fatal Push": "It kills the attacker, but you lose your drain piece and the Star card.",
           "Dispute, sacrificing Noctis, then Fatal Push": "Noctis is the engine, and the Star was cheap to give up."
         },

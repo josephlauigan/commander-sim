@@ -600,11 +600,11 @@
   function shipReason(code, j, blue) {
     const limits = deck.checklist.lands;
     const count = j.lands + (j.lands === 1 ? ' land' : ' lands');
-    if (code === 'no-lands') return 'There are no lands.';
+    if (code === 'no-lands') return 'There is no land that makes mana by itself.';
     if (code === 'many-lands') return 'It has ' + count + '. The most to keep is ' + limits.max + '.';
     if (code === 'few-lands') {
       const skipped = j.checks.rock.filter((n) => (deck.checklist.not_for_one || []).includes(n));
-      return 'It has ' + count + ' and fewer than ' + limits.rocks_for_one + ' mana rocks that make up for it. '
+      return 'It has ' + count + ' and fewer than ' + limits.rocks_for_one + ' mana rocks it can cast to make up for it. '
         + 'Keeping under ' + limits.min + ' lands needs them.'
         + (skipped.length ? ' ' + skipped.join(' and ') + ' does not count here.' : '');
     }
@@ -618,6 +618,16 @@
     if (code === 'weak-blue') {
       return 'The only ' + blue + ' is ' + Array.from(new Set(j.checks.blue)).join(' and ')
         + ', which cannot be relied on. Your call is not marked.';
+    }
+    if (code === 'uncast-source') {
+      return 'The only ' + blue + ' is a rock this hand cannot cast yet. Your call is not marked.';
+    }
+    if (code === 'no-second') {
+      return 'It has no ' + deck.checklist.second.label.toLowerCase() + ', which this deck also needs. Your call is not marked.';
+    }
+    if (code === 'start') {
+      return 'It looks like a ship, but it holds a fast start. Work out the first two turns before you decide. '
+        + 'Your call is not marked.';
     }
     if (code === 'shared-card') {
       return 'One card is filling two of the boxes, and a keep needs three different cards. Your call is not marked.';
@@ -646,6 +656,7 @@
       h('ul', { class: 'checks' },
         h('li', { class: 'fact' }, h('span', { class: 'check-label' }, 'Lands: '), String(j.lands)),
         checkRow(blue, unique(j.checks.blue)),
+        list.second ? checkRow(list.second.label, unique(hand.filter((n) => list.second.names.includes(n)))) : null,
         checkRow('Mana rock', unique(j.checks.rock)),
         checkRow('Tutor', unique(j.checks.tutor)),
         checkRow('Engine', unique(j.checks.engine)),

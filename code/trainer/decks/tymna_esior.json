@@ -2,7 +2,7 @@
   "key": "tymna_esior",
   "name": "Tymna and Esior",
   "commander": "Tymna the Weaver and Esior, Wardwing Familiar",
-  "summary": "Draft: not fully reviewed yet. Put enchantments in the graveyard, return them all with Replenish, and win at your upkeep with Test of Endurance at 50 life. Fliers and answers keep you going on the way.",
+  "summary": "Put enchantments in the graveyard, return them all with Replenish, and win at your upkeep with Test of Endurance at 50 life. Fliers and answers keep you going on the way.",
   "jobs": [
     {
       "id": "land",
@@ -245,7 +245,7 @@
         "draw"
       ],
       "quiz": true,
-      "role": "Stops one player's instants, sorceries and abilities for the turn, and draws a card.",
+      "role": "For the turn, one player cannot cast instants or sorceries or activate abilities, except for mana. Draw a card.",
       "partners": [
         "Telepathy",
         "Replenish",
@@ -312,7 +312,7 @@
         "Test of Endurance",
         "Starfield of Nyx"
       ],
-      "bad": "You end a card down, and with no return spell the discards are just lost.",
+      "bad": "You end a card down, so discard cards you can return or do not need.",
       "without": "You lose your biggest dump from hand to graveyard."
     },
     {
@@ -343,7 +343,7 @@
       "job": "fill",
       "also": [],
       "quiz": true,
-      "role": "Mills three each upkeep if you want, and plays a hidden card free at twenty cards in the graveyard.",
+      "role": "Mills three at each of your upkeeps if you want, and plays a hidden card free at twenty cards in the graveyard.",
       "partners": [
         "Replenish",
         "Resurgent Belief",
@@ -428,7 +428,7 @@
         "Treachery",
         "Court of Grace"
       ],
-      "bad": "It makes only {C}, needs a creature to exile, and makes no mana the turn it charges.",
+      "bad": "It makes only {C} and needs a creature to exile. Charging taps it, so it makes no mana until it untaps.",
       "without": "You lose a way to recycle a steal Aura and to use spare tokens."
     },
     {
@@ -518,7 +518,7 @@
         "draw"
       ],
       "quiz": true,
-      "role": "You become monarch and get a flying Angel or Spirit each upkeep.",
+      "role": "You become monarch and get a flying Angel or Spirit at each of your upkeeps.",
       "partners": [
         "City of Shadows",
         "Replenish",
@@ -545,7 +545,7 @@
         "Donate",
         "Replenish"
       ],
-      "bad": "It only delays: they can cast it again.",
+      "bad": "It mostly delays: they can cast cards again. Tokens are gone for good.",
       "without": "You lose the one-sided reset."
     },
     {
@@ -660,7 +660,7 @@
         "answer"
       ],
       "quiz": true,
-      "role": "A Saga: exile a permanent with mana value 3 or more, tax their spells, then reanimate.",
+      "role": "A Saga: exile an opponent's permanent with mana value 3 or more, tax their noncreature spells, then reanimate.",
       "partners": [
         "Replenish",
         "Entomb",
@@ -687,7 +687,7 @@
         "Opalescence",
         "Teferi's Protection"
       ],
-      "bad": "A four-player table attacks her. Never use the -5: it destroys your own enchantments.",
+      "bad": "A four-player table attacks her. Her -5 destroys your own enchantments, so use it only as a last resort.",
       "without": "One fewer way to gain a lot of life late."
     },
     {
@@ -748,7 +748,7 @@
         "Dance of the Dead",
         "Doomwake Giant"
       ],
-      "bad": "Without a way to get the card back it does nothing.",
+      "bad": "Without a way to use the card in the graveyard you have spent a card for nothing yet.",
       "without": "You lose the cheapest way to add the last piece before Replenish."
     },
     {
@@ -787,7 +787,7 @@
         "Mystic Remora",
         "Rhystic Study"
       ],
-      "bad": "They can pay {1}, and it dies to anything.",
+      "bad": "They can pay mana equal to its power, usually {1}, and it dies to anything.",
       "without": "Fewer early cards."
     },
     {
@@ -878,10 +878,11 @@
       "text": "Draw two cards, then discard two cards. Untap up to three lands.",
       "job": "fill",
       "also": [
-        "mana"
+        "mana",
+        "draw"
       ],
       "quiz": true,
-      "role": "Discard two at instant speed and untap three lands, so it is nearly free.",
+      "role": "Draw two, discard two and untap three lands at instant speed, so it is nearly free.",
       "partners": [
         "Replenish",
         "Test of Endurance",
@@ -960,13 +961,13 @@
       "job": "protect",
       "also": [],
       "quiz": true,
-      "role": "On your turn opponents cannot cast spells or use artifact, creature or enchantment abilities.",
+      "role": "On your turn opponents cannot cast spells or activate abilities of artifacts, creatures or enchantments.",
       "partners": [
         "Replenish",
         "Donate",
         "Teferi's Protection"
       ],
-      "bad": "It does nothing on their turns and dies to any removal.",
+      "bad": "It does nothing on their turns, triggered abilities still work, and it dies to any removal.",
       "without": "You lose the protection that stays on the table."
     },
     {
@@ -1101,10 +1102,11 @@
       "text": "If this card is in your opening hand, you may begin the game with it on the battlefield.\nIf you would gain life, you gain that much life plus 1 instead.\nAs long as you have at least 7 life more than your starting life total, creatures you control get +2/+2.",
       "job": "payoff",
       "also": [
-        "finish"
+        "finish",
+        "board"
       ],
       "quiz": true,
-      "role": "Adds 1 to every life gain and can start on the battlefield for free.",
+      "role": "Adds 1 to every life gain and can start on the battlefield for free. At 47 life your creatures get +2/+2.",
       "partners": [
         "Underworld Coinsmith",
         "Illusions of Grandeur",
@@ -1401,7 +1403,7 @@
         "Illusions of Grandeur",
         "Donate"
       ],
-      "bad": "It does nothing against creatures.",
+      "bad": "It hits a creature only if that creature is also an artifact or enchantment.",
       "without": "Graveyard hate gets much harder to remove."
     },
     {
@@ -1452,7 +1454,7 @@
       "job": "protect",
       "also": [],
       "quiz": true,
-      "role": "Your instants and sorceries have split second, so nobody can respond to them.",
+      "role": "While your instant or sorcery is on the stack, opponents cannot cast spells or activate abilities, except for mana.",
       "partners": [
         "Replenish",
         "Silence",
@@ -1604,10 +1606,11 @@
       "text": "At the beginning of your upkeep, you may return target enchantment card from your graveyard to the battlefield.\nAs long as you control five or more enchantments, each other non-Aura enchantment you control is a creature in addition to its other types and has base power and base toughness each equal to its mana value.",
       "job": "ret",
       "also": [
-        "payoff"
+        "payoff",
+        "board"
       ],
       "quiz": true,
-      "role": "Returns one enchantment each upkeep, and makes your enchantments creatures at five or more.",
+      "role": "Returns one enchantment at each of your upkeeps. With five out, your other non-Aura enchantments become creatures.",
       "partners": [
         "Parallax Wave",
         "Test of Endurance",
@@ -1787,13 +1790,13 @@
         "fill"
       ],
       "quiz": true,
-      "role": "Loots on opponents' noncreature spells and makes a Soldier when you discard a nonland.",
+      "role": "Draw then discard on each opponent's first noncreature spell each turn. Discarding a nonland makes a Soldier.",
       "partners": [
         "Replenish",
         "Enduring Innocence",
         "Elspeth Tirel"
       ],
-      "bad": "The loot is mandatory: never discard Replenish, Donate or Teferi's Protection to it.",
+      "bad": "You cannot skip the discard. Keep a spare card in hand so you never have to discard Replenish or Teferi's Protection.",
       "without": "One fewer source of cards, discards and blockers."
     },
     {
@@ -1806,7 +1809,8 @@
       "job": "fill",
       "also": [
         "board",
-        "land"
+        "land",
+        "ret"
       ],
       "quiz": true,
       "role": "Fetches a Plains, trades a discard for a cheap permanent card, then becomes a 3/4 creature.",
@@ -1827,7 +1831,8 @@
       "text": "White spells you cast cost {1} less to cast.\nIf you would gain life, you gain twice that much life instead.\n{4}{W}{W}, {T}: Creatures you control gain flying and lifelink until end of turn.",
       "job": "finish",
       "also": [
-        "mana"
+        "mana",
+        "board"
       ],
       "quiz": true,
       "role": "Doubles your life gain, so Illusions of Grandeur gives 40, and makes white spells cheaper.",
@@ -1837,7 +1842,7 @@
         "Test of Endurance"
       ],
       "bad": "Four mana for an artifact that Replenish cannot return.",
-      "without": "You need to be at 30 or more, not 10, when Illusions enters."
+      "without": "Illusions of Grandeur alone then needs you at 30 to reach 50, not 10."
     },
     {
       "name": "Treachery",
@@ -1868,9 +1873,11 @@
       "type": "Enchantment",
       "text": "If an opponent would begin an extra turn, that player skips that turn instead.\nWhenever an opponent attacks you with two or more creatures, draws their second card each turn, or casts their second spell each turn, you draw a card.",
       "job": "draw",
-      "also": [],
+      "also": [
+        "protect"
+      ],
       "quiz": true,
-      "role": "Draws on big attacks, second draws and second spells, with no life cost.",
+      "role": "Draws on big attacks, second draws and second spells, and stops opponents taking extra turns.",
       "partners": [
         "Replenish",
         "Test of Endurance"
@@ -1936,7 +1943,7 @@
         "Parallax Wave"
       ],
       "bad": "The drain costs you 1 life, so hold it near 50.",
-      "without": "Replenish gains no life by itself."
+      "without": "Replenish loses the 1 life for each enchantment. Illusions of Grandeur still gives its 20."
     },
     {
       "name": "Urborg, Tomb of Yawgmoth",
@@ -2022,7 +2029,7 @@
       "job": "land",
       "also": [],
       "quiz": false,
-      "role": "A basic black source that the fetches can find.",
+      "role": "A basic black source that Marsh Flats and Polluted Delta can find.",
       "partners": [
         "Polluted Delta",
         "Marsh Flats"
@@ -2051,7 +2058,8 @@
       "Polluted Delta",
       "Arcane Signet",
       "Chromatic Lantern",
-      "Talisman of Hierarchy"
+      "Talisman of Hierarchy",
+      "Chrome Mox"
     ],
     "blue_label": "White source",
     "rock": [
@@ -2112,7 +2120,15 @@
       "rocks_for_one": 3,
       "max": 5
     },
-    "note": "Keep three or four lands, or two with fast mana, with a white source and a tutor, engine or plan piece. Replenish, Test of Endurance or Illusions alone is not a plan."
+    "note": "Keep three or four lands, or two with fast mana you can cast, with a white source and a tutor, engine or plan piece. Replenish, Test of Endurance or Illusions alone is not a plan. City of Shadows makes nothing early, Spire of Industry needs an artifact, and Chrome Mox is white only if you exile a white card.",
+    "weak_blue": [
+      "Spire of Industry",
+      "Chrome Mox"
+    ],
+    "dead_lands": [
+      "City of Shadows"
+    ],
+    "check_mana": true
   },
   "hands": [
     {
@@ -2160,7 +2176,7 @@
       ],
       "call": "ship",
       "plan": "Esior on turn 2 and Tymna on turn 3 from the command zone, then you wait to draw something that helps.",
-      "why": "Every spell here is a finish piece. They need a graveyard or a developed board, and this hand builds neither.",
+      "why": "The commanders give you a small board, but all four spells are finish pieces. There is no ramp, tutor or way to fill the graveyard.",
       "open": false
     },
     {
@@ -2239,8 +2255,8 @@
         "Skyclave Apparition"
       ],
       "call": "ship",
-      "plan": "You can do nothing until you draw a second and third land.",
-      "why": "One land and no cheap rock. Chromatic Lantern costs three, so it does not help.",
+      "plan": "You wait for a second land. Then Demonic Tutor can find a third, and Chromatic Lantern comes down.",
+      "why": "One land and no cheap rock. Spending a tutor on a land is a poor start.",
       "open": false
     },
     {
@@ -2663,7 +2679,7 @@
         "tutor": "",
         "question": "In what order?",
         "options": [
-          "Donate, then Replenish, then Teferi's Protection",
+          "Donate Illusions of Grandeur first, then Replenish, then Teferi's Protection",
           "Teferi's Protection, then Replenish, then Donate",
           "Replenish, Donate, then Teferi's Protection in your end step",
           "Replenish, Teferi's Protection at once, then Donate"
@@ -2672,7 +2688,7 @@
         "ok": [],
         "why": "Let the 20 life arrive, give Illusions away, and protect last. Abolisher keeps opponents from casting spells all turn.",
         "wrong": {
-          "Donate, then Replenish, then Teferi's Protection": "Illusions is still in the graveyard when Donate resolves, so there is nothing to give.",
+          "Donate Illusions of Grandeur first, then Replenish, then Teferi's Protection": "Illusions is still in your graveyard, so Donate cannot target it.",
           "Teferi's Protection, then Replenish, then Donate": "Your life cannot change after Teferi's Protection, so the 20 life never arrives.",
           "Replenish, Teferi's Protection at once, then Donate": "Illusions phases out before Donate can give it away."
         },
@@ -2714,7 +2730,7 @@
         ],
         "hand": [],
         "mana": "2 open.",
-        "situation": "Your upkeep, after Teferi's Protection, at 53. Test of Endurance and Illusions' cumulative upkeep both trigger.",
+        "situation": "Your upkeep, after Teferi's Protection, at 53. Test of Endurance and Illusions' cumulative upkeep both trigger. Illusions has no age counters yet.",
         "tutor": "",
         "question": "How do you stack the two triggers?",
         "options": [
@@ -2741,7 +2757,7 @@
         ],
         "hand": [],
         "mana": "2 open.",
-        "situation": "An opponent casts a spell on their turn to destroy your Illusions of Grandeur. You are at 52, and Stiltzkin was already out on your last turn.",
+        "situation": "An opponent casts a spell on their turn: \"Destroy target enchantment\", aimed at your Illusions of Grandeur. You are at 52. Stiltzkin is untapped and was already out on your last turn.",
         "tutor": "",
         "question": "What do you do?",
         "options": [
@@ -2769,7 +2785,7 @@
           "Donate"
         ],
         "mana": "3 open, with blue.",
-        "situation": "Opponent A is at 6 and about to be attacked. Opponent B is at 38 and in no danger.",
+        "situation": "It is your main phase. Opponent A is at 6 and will probably die to the next player's attack. Opponent B is at 38 and in no danger.",
         "tutor": "",
         "question": "Who gets Illusions of Grandeur?",
         "options": [
@@ -2876,7 +2892,7 @@
         ],
         "hand": [],
         "mana": "None needed.",
-        "situation": "The turn before yours is ending, and you are at 22.",
+        "situation": "The turn before yours is ending, and you are at 22. Parallax Wave has five fade counters.",
         "tutor": "",
         "question": "What do you do now?",
         "options": [
@@ -3044,7 +3060,7 @@
         ],
         "hand": [],
         "mana": "None needed.",
-        "situation": "An opponent attacks you with one 6/6. You are at 53 and have no blockers.",
+        "situation": "An opponent attacks you with one 6/6. You are at 53 and have no blockers. Parallax Wave has two fade counters.",
         "tutor": "",
         "question": "What do you do?",
         "options": [
@@ -3170,7 +3186,7 @@
         "wrong": {
           "Court of Grace": "Court of Grace makes its first creature at your next upkeep, after they have attacked.",
           "Rhystic Study": "Cards do not stop the attack, and you drop below 50.",
-          "Control Magic": "It takes one token. The other seven still hit for 21."
+          "Control Magic": "You take one token and block another. The other six still hit for 18, and 64 drops to 46."
         },
         "open": false
       }

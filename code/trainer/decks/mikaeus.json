@@ -2,7 +2,7 @@
   "key": "mikaeus",
   "name": "Mikaeus",
   "commander": "Mikaeus, the Unhallowed",
-  "summary": "Draft: not fully reviewed yet. Cheap bodies, free sacrifice outlets and drains. With Mikaeus out, a few cards make an endless loop that kills the table.",
+  "summary": "Cheap bodies, free sacrifice outlets and drains. With Mikaeus out, a few cards make an endless loop that kills the table.",
   "jobs": [
     {
       "id": "land",
@@ -60,7 +60,7 @@
     {
       "id": "lifeloop",
       "name": "Life loop halves",
-      "what": "One gain half and one drain half win by themselves.",
+      "what": "One gain half and one drain half feed each other once a life gain or an opponent's life loss starts them.",
       "feeds": []
     },
     {
@@ -115,8 +115,8 @@
         "Plague Belcher",
         "Yawgmoth, Thran Physician"
       ],
-      "bad": "He costs six, nothing here protects him, and each recast costs {2} more.",
-      "without": "Most loops are gone, and the deck must win the slower ways."
+      "bad": "He costs six, and {2} more for each recast from the command zone. Nim Deathmantle can return him for {4} if you leave him in the graveyard.",
+      "without": "You lose the undying loops. The life loop pairs and several Gravecrawler, Skeleton and Deathmantle loops still work."
     },
     {
       "name": "Diabolic Tutor",
@@ -247,7 +247,7 @@
       "job": "fodder",
       "also": [],
       "quiz": true,
-      "role": "A flash creature that makes a flying token each upkeep.",
+      "role": "A flash creature that makes a flying token at each of your upkeeps.",
       "partners": [
         "Mirkwood Bats",
         "Blood Artist",
@@ -266,13 +266,13 @@
       "job": "fodder",
       "also": [],
       "quiz": true,
-      "role": "A new flying token every upkeep.",
+      "role": "A new flying token at each of your upkeeps.",
       "partners": [
         "Viscera Seer",
         "Mirkwood Bats",
         "Zulaport Cutthroat"
       ],
-      "bad": "It costs 1 life a turn, and you cannot turn it off.",
+      "bad": "It costs 1 life a turn while it is out. Only a card like Infernal Tribute can get rid of it for you.",
       "without": "Outlets run out of bodies sooner."
     },
     {
@@ -366,10 +366,11 @@
       "text": "You may look at the top card of your library any time.\nYou may play lands and cast spells from the top of your library. If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.\n{T}, Sacrifice ten nonland permanents: Each opponent loses 10 life.",
       "job": "finish",
       "also": [
-        "draw"
+        "draw",
+        "outlet"
       ],
       "quiz": true,
-      "role": "Casts from the top for life, and sacrifices ten permanents to drain 10.",
+      "role": "Cast from the top by paying life, or sacrifice ten nonland permanents to make each opponent lose 10 life.",
       "partners": [
         "Necropotence",
         "Imperial Seal",
@@ -521,7 +522,7 @@
         "Ashnod's Altar",
         "Gray Merchant of Asphodel"
       ],
-      "bad": "It takes only the top creature card, and that creature is exiled at the end step.",
+      "bad": "It takes only the top creature card. Sacrifice that creature before the end step, or it is exiled.",
       "without": "One fewer loop without Mikaeus."
     },
     {
@@ -555,7 +556,7 @@
       "job": "draw",
       "also": [],
       "quiz": true,
-      "role": "A cheap extra card each upkeep.",
+      "role": "A cheap extra card at each of your upkeeps, for life equal to its mana value.",
       "partners": [
         "Vampiric Tutor",
         "Imperial Seal",
@@ -730,13 +731,13 @@
       "job": "draw",
       "also": [],
       "quiz": true,
-      "role": "Your attacks can draw cards for 1 life each.",
+      "role": "Your creatures that connect draw cards for 1 life each. For seven mana, discarded cards become free spells from an opponent.",
       "partners": [
         "Bitterblossom",
         "Hypnotic Specter",
         "Bitterbloom Bearer"
       ],
-      "bad": "Without creatures that connect it is a plain 3/3.",
+      "bad": "Without creatures that connect you need seven mana. Opponents who hit each other can draw from it too.",
       "without": "Fewer cards from your small flyers."
     },
     {
@@ -757,7 +758,7 @@
         "Carrion Feeder",
         "Phyrexian Altar"
       ],
-      "bad": "Without another Zombie it stays in the graveyard. It cannot block.",
+      "bad": "Without another Zombie you cannot cast it from your graveyard. It cannot block.",
       "without": "One fewer endless body."
     },
     {
@@ -873,7 +874,7 @@
       "job": "fodder",
       "also": [],
       "quiz": true,
-      "role": "Makes a Zombie at your end step, again and again.",
+      "role": "Makes a decayed Zombie at your end step if you control none, so sacrifice or attack with the old one.",
       "partners": [
         "Gravecrawler",
         "Plague Belcher",
@@ -973,7 +974,8 @@
       "text": "+1: Up to one target creature gets -2/-1 until your next turn.\n−2: Mill two cards, then you may return a creature card from your graveyard to your hand.\n−7: You get an emblem with \"At the beginning of your end step, create X 2/2 black Zombie creature tokens, where X is two plus the number of Zombies you control.\"",
       "job": "answer",
       "also": [
-        "tutor"
+        "tutor",
+        "fodder"
       ],
       "quiz": true,
       "role": "Shrinks small creatures and gets your dead ones back.",
@@ -1117,7 +1119,7 @@
         "loop"
       ],
       "quiz": true,
-      "role": "Each nontoken death leaves a Spawn: one more body and one more mana.",
+      "role": "When a nontoken creature of yours dies, you may make a Spawn: one more body and one more mana.",
       "partners": [
         "Reassembling Skeleton",
         "Phyrexian Altar",
@@ -1158,13 +1160,13 @@
       "job": "draw",
       "also": [],
       "quiz": true,
-      "role": "An extra card each upkeep for 1 life.",
+      "role": "An extra card at each of your upkeeps for 1 life.",
       "partners": [
         "Sheoldred, the Apocalypse",
         "Crypt Ghast",
         "Bolas's Citadel"
       ],
-      "bad": "With Necropotence out it is your only draw, one card at a time.",
+      "bad": "It is slow, one card a turn. It still works with Necropotence, which skips only your draw step.",
       "without": "Fewer steady cards."
     },
     {
@@ -1268,7 +1270,7 @@
         "Corpse Dance"
       ],
       "bad": "Alone it is a small one-time burst of mana. It is a Human.",
-      "without": "The loops that work without Mikaeus mostly disappear."
+      "without": "You lose its Deathmantle and Corpse Dance loops. The other backup loops still work."
     },
     {
       "name": "Priest of Yawgmoth",
@@ -1572,7 +1574,7 @@
         "Bolas's Citadel",
         "Dark Confidant"
       ],
-      "bad": "You still have to draw it, it costs 2 life, and Necropotence skips your draw.",
+      "bad": "It costs 2 life, and the card is on top, not in hand. Necropotence skips the draw that would get it.",
       "without": "You lose a one-mana instant tutor."
     },
     {
@@ -1654,7 +1656,7 @@
         "Blood Artist",
         "Zulaport Cutthroat"
       ],
-      "bad": "He is a Human, so he does not come back, and each use costs 1 life.",
+      "bad": "He is a Human, so Mikaeus does not give him undying. Each sacrifice costs 1 life.",
       "without": "You lose a loop and your best draw outlet."
     },
     {
@@ -1667,7 +1669,7 @@
       "job": "drain",
       "also": [],
       "quiz": true,
-      "role": "Cheap payoff that drains every opponent on each death.",
+      "role": "Cheap payoff: each creature of yours that dies drains every opponent for 1.",
       "partners": [
         "Reassembling Skeleton",
         "Gravecrawler",
@@ -2040,7 +2042,42 @@
       "rocks_for_one": 2,
       "max": 5
     },
-    "note": "Ship over five lands, or under two without two rocks. The guide also keeps two or three lands with a cheap body or outlet, and ships four or more cards that need {B}{B}{B}."
+    "note": "Ship over five lands, or under two without two rocks you can cast. A black source with Dark Ritual and Necropotence is a keep, and so is an untapped black land with Vampiric Tutor and Necropotence. Chrome Mox is black only if you can exile a black card. The guide also keeps two or three lands with a cheap body or outlet, and ships four or more cards that need {B}{B}{B}.",
+    "check_mana": true,
+    "weak_blue": [
+      "Chrome Mox"
+    ],
+    "starts": [
+      {
+        "all": [
+          "Dark Ritual",
+          "Necropotence"
+        ],
+        "any": [
+          "Swamp",
+          "Urborg, Tomb of Yawgmoth",
+          "Barren Moor",
+          "Castle Locthwain",
+          "Polluted Mire",
+          "Takenuma, Abandoned Mire",
+          "Chrome Mox"
+        ]
+      },
+      {
+        "all": [
+          "Vampiric Tutor",
+          "Necropotence"
+        ],
+        "any": [
+          "Swamp",
+          "Urborg, Tomb of Yawgmoth",
+          "Barren Moor",
+          "Castle Locthwain",
+          "Polluted Mire",
+          "Takenuma, Abandoned Mire"
+        ]
+      }
+    ]
   },
   "hands": [
     {
@@ -2182,9 +2219,9 @@
         "Yawgmoth, Thran Physician",
         "Bone Shards"
       ],
-      "call": "ship",
-      "plan": "You would need to draw two or three Swamps.",
-      "why": "The cards are very strong, but one land and no rock cannot cast Necropotence or Yawgmoth. Tutors do not fix missing mana.",
+      "call": "keep",
+      "plan": "Turn 1: Swamp, Vampiric Tutor for Dark Ritual. Turn 2: draw the Ritual, cast it off the Swamp, then Necropotence. Pay 5 to 10 life for cards at your end step.",
+      "why": "Vampiric Tutor finds the missing mana. This hand casts Necropotence on turn 2 without drawing another land.",
       "open": false
     },
     {
@@ -2247,7 +2284,7 @@
         "Overkill"
       ],
       "call": "keep",
-      "plan": "Turn 1: Carrion Feeder. Turn 2: Gravecrawler. Turn 3: with any third land, Bontu or Pawn of Ulamog.",
+      "plan": "Turn 1: Carrion Feeder. Turn 2: Gravecrawler. Turn 3: Bontu or Pawn of Ulamog if the third land makes mana that turn. A cycling land enters tapped, and Coffers adds nothing yet.",
       "why": "Two lands, a one-mana outlet and a body that comes back. A third land makes this strong.",
       "open": false
     },
@@ -2604,7 +2641,7 @@
         "wrong": {
           "Wait for {2} more to pay the first return": "Priest's own mana covers it: three {B} and two {C} make five.",
           "Wait a turn so you can equip Priest": "No equip is needed. Deathmantle returns it when it dies.",
-          "Never: Priest is a Human and cannot come back": "Deathmantle returns any nontoken creature. Only undying skips Humans."
+          "Never: Priest is a Human and cannot come back": "Deathmantle returns any nontoken creature. It is Mikaeus's gift of undying that skips Humans."
         },
         "open": false
       },
@@ -2737,7 +2774,7 @@
           "Ashnod's Altar"
         ],
         "hand": [],
-        "mana": "{1}{B} for the tutor. The loop makes endless {C}.",
+        "mana": "{1}{B} for Demonic Tutor, plus one extra {B}. The loop makes unlimited {C}.",
         "tutor": "Demonic Tutor",
         "question": "This loop makes mana but drains no one. What do you fetch?",
         "options": [
@@ -2754,7 +2791,7 @@
           "Blood Artist",
           "Mirkwood Bats"
         ],
-        "why": "Zulaport drains every opponent on each death. Make your {C}, keep one Treasure for the {B}, and cast it.",
+        "why": "Zulaport drains every opponent each time one of your creatures dies. Pay its {B} with the extra mana and the rest with loop {C}. Every Treasure the loop makes is needed to return Skeleton.",
         "wrong": {
           "Gray Merchant of Asphodel": "It drains once, when it enters.",
           "Exquisite Blood": "A gain half with nothing that makes opponents lose life.",
@@ -2851,7 +2888,7 @@
           "Bloodthirsty Conqueror": "It is a second gain half, and its mana value is 5."
         },
         "open": false,
-        "situation": "A Faerie Rogue token from an earlier turn can attack."
+        "situation": "A Faerie Rogue token from an earlier turn can attack, and at least one opponent cannot block it."
       },
       {
         "id": "m20",

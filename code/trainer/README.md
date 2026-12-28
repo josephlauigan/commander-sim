@@ -35,7 +35,11 @@ key and name to the index; `check.py` fails when the two do not match.
                      "pairs": [{ "piece", "tutor" }], "note",
                      "lands": { "min", "rocks_for_one", "max" },     optional
                      "no_blue_ok": [[names]],                        optional
-                     "weak_blue": [names], "not_for_one": [names] }, optional
+                     "weak_blue": [names], "not_for_one": [names],   optional
+                     "dead_lands": [names], "also_lands": [names],   optional
+                     "check_mana": true,                             optional
+                     "second": { "label", "names" },                 optional
+                     "starts": [{ "all": [names], "any": [names] }] }, optional
       "hands": [{ "id", "cards": [7 names], "call": "keep"|"ship", "plan", "why", "open" }],
       "third": { "title", "intro", "items": [{ "id", "board", "hand", "mana", "tutor", "question",
                  "options", "best", "ok", "why", "wrong": { option: reason }, "open",
@@ -70,6 +74,10 @@ commander (or `--guide PATH`). `--oracle` also compares cost, mana value, type a
   Keep: a blue source, a rock, and a tutor or engine, on three different cards; or a blue source with a combo piece
   and its tutor. Never keep when every blue source in hand is `weak_blue`. Anything else is not settled and is not
   marked. Without `lands`, only an all-land hand ships on land count.
+  `dead_lands` make no mana by themselves and are not counted; `also_lands` are spells with a land on the back and
+  are. With `check_mana` a rock counts only when the hand can cast it from its own lands. A keep with no `second`
+  source in hand, or whose only main source is a rock it cannot cast, is not settled. A hand holding every card of a
+  `starts` entry (and one of its `any`) is never a ship: it is not settled.
 
 ## Tests
 

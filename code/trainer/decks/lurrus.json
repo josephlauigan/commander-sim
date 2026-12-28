@@ -2,7 +2,7 @@
   "key": "lurrus",
   "name": "Lurrus",
   "commander": "Lurrus of the Dream-Den",
-  "summary": "Draft: not fully reviewed yet. Make the table sacrifice its creatures. Lurrus recasts a cheap body every turn, the lock turns each death into an edict, and drains or big reanimated creatures end the game.",
+  "summary": "Make the table sacrifice its creatures. Lurrus recasts a cheap body every turn, the lock turns each death into an edict, and drains or big reanimated creatures end the game.",
   "jobs": [
     {
       "id": "land",
@@ -26,7 +26,7 @@
     {
       "id": "body",
       "name": "Lurrus and cheap bodies",
-      "what": "Small creatures that Lurrus casts again from the graveyard, one a turn. They are the fuel.",
+      "what": "Lurrus, cheap creatures it casts again, and creatures that bring bodies to sacrifice. Lurrus reaches only mana value 2 or less.",
       "feeds": [
         "outlet",
         "cards",
@@ -114,14 +114,14 @@
         "cards"
       ],
       "quiz": false,
-      "role": "Casts one permanent of mana value 2 or less from your graveyard on each of your turns, so there is always fuel.",
+      "role": "Once each turn you may cast a permanent card with mana value 2 or less from your graveyard.",
       "partners": [
         "Accursed Marauder",
         "Grave Pact",
         "Animate Dead"
       ],
       "bad": "With graveyard hate out, or with an empty graveyard, this is only a 3/2 lifelink body.",
-      "without": "The deck loses its repeat engine. Every body, edict body and rock works once."
+      "without": "The steady recasting is gone. Other reanimation still works, but costs a card each time."
     },
     {
       "name": "Accursed Marauder",
@@ -179,7 +179,7 @@
         "Woe Strider"
       ],
       "bad": "Useless with no good creature card, and enchantment removal kills both halves.",
-      "without": "The repeating reanimation is gone."
+      "without": "You lose the cheap reanimation that Lurrus can repeat."
     },
     {
       "name": "Arcane Signet",
@@ -207,9 +207,12 @@
       "type": "Creature — Archon",
       "text": "Flying\nWhenever this creature enters or attacks, target opponent sacrifices a creature or planeswalker of their choice, discards a card, and loses 3 life. You draw a card and gain 3 life.",
       "job": "finisher",
-      "also": [],
+      "also": [
+        "edict",
+        "cards"
+      ],
       "quiz": true,
-      "role": "Takes a creature, a card and 3 life from an opponent on entering and on each attack.",
+      "role": "On entering and on each attack, an opponent loses a creature or planeswalker, a card and 3 life. You draw and gain 3.",
       "partners": [
         "Entomb",
         "Animate Dead",
@@ -289,7 +292,9 @@
       "type": "Instant",
       "text": "As an additional cost to cast this spell, discard a card or pay 3 life.\nDestroy target creature or planeswalker.",
       "job": "answer",
-      "also": [],
+      "also": [
+        "reanim"
+      ],
       "quiz": true,
       "role": "Instant removal for a creature or planeswalker that can discard a finisher.",
       "partners": [
@@ -317,7 +322,7 @@
         "Swamp",
         "Chrome Companion"
       ],
-      "bad": "It enters tapped, and it should never be aimed at your own graveyard.",
+      "bad": "It enters tapped. Aim it at an opponent, unless emptying your own graveyard wins with Syr Konrad.",
       "without": "Less answer to graveyard decks."
     },
     {
@@ -396,7 +401,8 @@
       "text": "Sacrifice another creature: This creature gains protection from the color of your choice until end of turn.",
       "job": "outlet",
       "also": [
-        "body"
+        "body",
+        "answer"
       ],
       "quiz": true,
       "role": "A two-mana free outlet that Lurrus can cast again.",
@@ -426,7 +432,7 @@
         "Grave Pact",
         "Skullclamp"
       ],
-      "bad": "Against Rest in Peace or other exile effects it works only once.",
+      "bad": "With Rest in Peace out it is exiled when you sacrifice it, so it works only once.",
       "without": "The repeating artifact answer is gone."
     },
     {
@@ -852,7 +858,8 @@
       "text": "+1: Each player discards a card.\n−2: Target player sacrifices a creature.\n−6: Separate all permanents target player controls into two piles. That player sacrifices all permanents in the pile of their choice.",
       "job": "edict",
       "also": [
-        "cards"
+        "cards",
+        "reanim"
       ],
       "quiz": true,
       "role": "Repeating edicts on one player, or discards that feed Tergrid.",
@@ -884,7 +891,7 @@
         "Animate Dead"
       ],
       "bad": "The milling is not optional, so watch your library.",
-      "without": "Less graveyard fill and no way to bring back a planeswalker."
+      "without": "Less graveyard fill, and only Takenuma can recover a planeswalker."
     },
     {
       "name": "Liliana's Triumph",
@@ -960,13 +967,13 @@
         "body"
       ],
       "quiz": true,
-      "role": "Drains 1 for each other creature or artifact of yours that hits the graveyard, Treasures too.",
+      "role": "Brings a Servo or a counter, and drains 1 for each other creature or artifact of yours that hits the graveyard, Treasures too.",
       "partners": [
         "Warren Soultrader",
         "Ashnod's Altar",
         "Lurrus of the Dream-Den"
       ],
-      "bad": "It does nothing without things dying.",
+      "bad": "Cards that are exiled drain nothing.",
       "without": "The Treasure drain finish is gone."
     },
     {
@@ -1105,7 +1112,7 @@
         "Grave Pact",
         "Skullclamp"
       ],
-      "bad": "Without a way to sacrifice it you keep one Snake and it makes no more.",
+      "bad": "It makes no new Snake while you still have one, so you need a way to lose it: an outlet, a block or Skullclamp.",
       "without": "You lose the body that can feed the lock on every turn of the table."
     },
     {
@@ -1216,7 +1223,8 @@
       "also": [
         "edict",
         "cards",
-        "mana"
+        "mana",
+        "body"
       ],
       "quiz": true,
       "role": "Two creatures become an edict, 2 life loss, {B}{B} and a card, plus two lock triggers.",
@@ -1453,7 +1461,9 @@
       "type": "Legendary Creature — Human Knight",
       "text": "Whenever another creature dies, or a creature card is put into a graveyard from anywhere other than the battlefield, or a creature card leaves your graveyard, Syr Konrad deals 1 damage to each opponent.\n{1}{B}: Each player mills a card. (They each put the top card of their library into their graveyard.)",
       "job": "drain",
-      "also": [],
+      "also": [
+        "reanim"
+      ],
       "quiz": true,
       "role": "Damages each opponent as creatures die, get milled or leave your graveyard.",
       "partners": [
@@ -1473,7 +1483,8 @@
       "text": "{T}: Add {B}.\nChannel — {3}{B}, Discard this card: Mill three cards, then return a creature or planeswalker card from your graveyard to your hand. This ability costs {1} less to activate for each legendary creature you control.",
       "job": "land",
       "also": [
-        "cards"
+        "cards",
+        "reanim"
       ],
       "quiz": true,
       "role": "A land that can later get a creature or planeswalker back and fill the graveyard.",
@@ -1534,7 +1545,7 @@
         "drain"
       ],
       "quiz": true,
-      "role": "Takes what opponents sacrifice or discard. As the Lantern it drains a player who has nothing to give up.",
+      "role": "Takes nontoken permanents opponents sacrifice and permanent cards they discard. The Lantern drains a player who has nothing to give up.",
       "partners": [
         "Accursed Marauder",
         "Fleshbag Marauder",
@@ -1563,7 +1574,7 @@
         "Syr Konrad, the Grim"
       ],
       "bad": "It does nothing for Grave Pact or Dictate, which are not creatures.",
-      "without": "The death payoffs hit half as hard."
+      "without": "You lose the extra triggers from one creature's death abilities."
     },
     {
       "name": "Toxic Deluge",
@@ -1688,7 +1699,9 @@
       "type": "Legendary Creature — Phyrexian Shapeshifter",
       "text": "{1}{B}, Discard a creature card: Volrath gets +X/+X until end of turn, where X is the discarded card's mana value.",
       "job": "finisher",
-      "also": [],
+      "also": [
+        "reanim"
+      ],
       "quiz": true,
       "role": "Discards a finisher from hand into the graveyard while growing.",
       "partners": [
@@ -1711,7 +1724,7 @@
         "mana"
       ],
       "quiz": true,
-      "role": "An outlet with no mana cost that turns each creature into a Treasure for 1 life.",
+      "role": "An outlet with no mana cost that turns another creature into a Treasure for 1 life.",
       "partners": [
         "Grave Pact",
         "Marionette Apprentice",
@@ -1861,7 +1874,8 @@
       "Arcane Signet",
       "Talisman of Hierarchy",
       "Orzhov Signet",
-      "Vivid Meadow"
+      "Vivid Meadow",
+      "Ash Barrens"
     ],
     "not_for_one": [
       "Arcane Signet",
@@ -1869,7 +1883,34 @@
       "Orzhov Signet",
       "Mind Stone"
     ],
-    "note": "Keep two to five lands with a black source. Keep one land only with Sol Ring. \"Engine\" here means a cheap body, edict, removal or draw spell."
+    "note": "Keep two to five lands with a black source. Keep one land only with Sol Ring, or with Entomb and Reanimate off a black land. Cabal Coffers makes nothing early, and Ash Barrens finds black only if another land pays for it. \"Engine\" here means a cheap body, edict, removal or draw spell.",
+    "dead_lands": [
+      "Cabal Coffers"
+    ],
+    "check_mana": true,
+    "starts": [
+      {
+        "all": [
+          "Entomb",
+          "Reanimate"
+        ],
+        "any": [
+          "Swamp",
+          "Urborg, Tomb of Yawgmoth",
+          "Caves of Koilos",
+          "Command Tower",
+          "Temple of Silence",
+          "Concealed Courtyard",
+          "Isolated Chapel",
+          "Path of Ancestry",
+          "Foot Headquarters",
+          "Barad-dûr",
+          "Bojuka Bog",
+          "Takenuma, Abandoned Mire",
+          "Vivid Meadow"
+        ]
+      }
+    ]
   },
   "hands": [
     {
@@ -1980,7 +2021,7 @@
         "Massacre Wurm"
       ],
       "call": "keep",
-      "plan": "Turn 2: Accursed Marauder, sacrificing itself if it is your only nontoken creature. Turn 3: Lurrus. Then cast the Marauder again each turn, and Grave Pact with your next land.",
+      "plan": "Turn 2: Accursed Marauder, sacrificing itself if it is your only nontoken creature. Turn 3: Lurrus. Turn 4, with a fourth land: Grave Pact. After that, cast the Marauder again each turn.",
       "why": "Three lands that all make black, an edict body, an outlet and the lock. You have no rock or draw, but every turn has something strong to do.",
       "open": false
     },
@@ -2093,7 +2134,7 @@
       ],
       "call": "ship",
       "plan": "The only early play is Lurrus, and only if you draw a third land.",
-      "why": "Two lands and only five-drops and up. The cards are powerful and much too slow.",
+      "why": "Two lands, no ramp and nothing cheap. Most spells cost five or more, and even the Lantern costs four.",
       "open": false
     },
     {
@@ -2393,13 +2434,13 @@
         ],
         "best": "Sacrifice Voidborn to Woe Strider before the end step",
         "ok": [],
-        "why": "Exile is not death. Sacrificed first, it dies: every opponent sacrifices a creature and one opponent loses 1. You give up casting it again later, but a creature from each opponent is worth more than that.",
+        "why": "Exile is not death. Sacrificed first, it dies: every opponent sacrifices a creature and one opponent loses 1. You give up casting it again later, so it depends on what they would lose.",
         "wrong": {
           "Let the end step exile it, for the Grave Pact trigger": "Exile is not death. Nothing triggers.",
           "Let it be exiled, then cast it with Lurrus later": "Lurrus casts from the graveyard, not from exile, and Voidborn has mana value 3.",
-          "Let it be exiled and cast it again on a later turn": "You get the body back, but each opponent keeps a creature they would lose now."
+          "Let it be exiled and cast it again on a later turn": "This is fair too: you keep the body for later, but each opponent keeps a creature now."
         },
-        "open": false
+        "open": true
       },
       {
         "id": "m11",
@@ -2598,7 +2639,7 @@
         "ok": [],
         "why": "They have nothing to sacrifice or discard, so they lose 3 life and are out. The Lantern is not a creature, so it can tap the turn it arrives. Pick the side by the board.",
         "wrong": {
-          "Cast Tergrid, God of Fright": "No opponent has anything to sacrifice or discard for Tergrid to take.",
+          "Cast Tergrid, God of Fright": "She does not finish the player at 3 life now, and the Lantern does.",
           "Cast the Lantern and hold it untapped for later": "They may draw a card they can sacrifice or discard.",
           "Cast Tergrid and attack with it for the last 3 life": "A creature cannot attack the turn it arrives."
         },
@@ -2669,7 +2710,7 @@
         "mana": "Six mana: {B}{B}{B}{B}{B}{B}.",
         "tutor": "Diabolic Intent",
         "situation": "You have Woe Strider's Goat token, and you sacrifice it to cast Diabolic Intent. Each opponent has two or three creatures.",
-        "question": "What do you search for?",
+        "question": "Which card can you cast this turn that makes every later sacrifice an edict?",
         "options": [
           "Dictate of Erebos",
           "Toxic Deluge",
@@ -2682,7 +2723,7 @@
         "wrong": {
           "Dictate of Erebos": "It costs five and you have four left, so it cannot come down this turn.",
           "Butcher of Malakir": "Seven mana. It cannot come down this turn.",
-          "Toxic Deluge": "A sweep big enough to matter also kills your Lurrus and Woe Strider, and it works only once."
+          "Toxic Deluge": "It can clear a board, but it works only once and makes no engine."
         },
         "open": false
       },
@@ -2697,7 +2738,7 @@
         ],
         "mana": "Four mana: {B}{B}{B}{B}.",
         "tutor": "",
-        "situation": "Opponent A has one creature, a big green one. Opponent B has a big green creature and a small green mana creature. Opponent C has none.",
+        "situation": "Opponent A has one creature, a big green one. Opponent B has a big green creature and a small green mana creature. Opponent C has none. None of them is an artifact or black.",
         "question": "You sacrifice Stitcher's Supplier to cast Ritual of the Machine. What do you target?",
         "options": [
           "B's mana creature",
