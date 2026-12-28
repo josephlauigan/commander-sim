@@ -2134,8 +2134,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             + pool.creature.iter().sum::<u32>()
     };
     let after_payment = &g.player(p).pool;
-    g.mana_spent = before_payment.total().saturating_sub(after_payment.total());
-    g.mana_colored = colored(&before_payment) > colored(after_payment);
+    let spent = before_payment.total().saturating_sub(after_payment.total());
+    let colored_spent = colored(&before_payment) > colored(after_payment);
+    g.mana_spent = spent;
+    g.mana_colored = colored_spent;
     if life > 0 {
         engine::life::lose_life(g, p, life, Some(p), "other", None)?;
         crate::glog!(g, "  {me} pays {life} life for {cname}'s Phyrexian mana");
