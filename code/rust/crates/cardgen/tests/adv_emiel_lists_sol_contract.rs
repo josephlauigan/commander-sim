@@ -121,7 +121,10 @@ const LEGEND_PAIRS: &[(&str, &str)] = &[
     ("Bloom Tender", "Patriar's Seal"),
     ("Birds of Paradise", "Relic of Legends"),
 ];
-const LEGEND_OWNED: &[&str] = &["Yoshimaru, Ever Faithful", "Minas Tirith"];
+// 2026-12-27 (JD): remove the blink plan; the Sword is a proxy (JD's tagged list).
+const SWORD_PAIRS: &[(&str, &str)] = &[("Emiel the Blessed", "Sword of Forge and Frontier")];
+// Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
+const LEGEND_OWNED: &[&str] = &["Yoshimaru, Ever Faithful", "Minas Tirith", "Relic of Legends"];
 
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
@@ -309,11 +312,15 @@ fn live_list_is_exactly_the_approved_pairs_placements_faster_package_commander_c
         }
         assert_eq!(expected.insert(incoming, 1), None, "legends card {incoming}");
     }
+    for &(out, incoming) in SWORD_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Sword cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Sword card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
-    // Captain Sisay is the commander; Emiel the Blessed is one of the 99
+    // Captain Sisay is the commander; the Sword occupies the former blink-engine slot
     assert_eq!(d.commander, "Captain Sisay");
-    assert_eq!(d.cards.iter().filter(|n| n.as_str() == "Emiel the Blessed").count(), 1);
+    assert_eq!(d.cards.iter().filter(|n| n.as_str() == "Emiel the Blessed").count(), 0);
     assert_eq!(d.tiers, ["t3", "t4"]);
 }
 
@@ -331,6 +338,7 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
         .chain(DECEMBER_26_PAIRS)
         .chain(JITTE_PAIRS)
         .chain(LEGEND_PAIRS)
+        .chain(SWORD_PAIRS)
     {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
@@ -445,13 +453,13 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
-    assert_eq!(recorded.get("Emiel the Blessed"), Some(&"have"));
+    assert_eq!(recorded.get("Emiel the Blessed"), None);
     // 2026-12-27: the Jitte is JD's copy; Fyndhorn Elves (a proxy) has no row now
     for &(out, incoming) in JITTE_PAIRS {
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
-    // 2026-12-27: the legends toolbox. The cuts have no row; two incoming cards are JD's copies, ten are proxies
+    // 2026-12-27: the legends toolbox. The cuts have no row; three incoming cards are JD's copies, nine are proxies
     for &(out, incoming) in LEGEND_PAIRS {
         let want = if LEGEND_OWNED.contains(&incoming) { "have" } else { "proxy" };
         assert_eq!(recorded.get(incoming), Some(&want), "{incoming}");
@@ -459,6 +467,8 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
             assert_eq!(recorded.get(out), None, "{out} left the list");
         }
     }
+    assert_eq!(recorded.get("Emiel the Blessed"), None);
+    assert_eq!(recorded.get("Sword of Forge and Frontier"), Some(&"proxy"));
     for &(out, _) in SISAY_PAIRS {
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
@@ -545,7 +555,7 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_seve
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let ramp = bullet("- **Ramp (13):**");
     assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has seven Elves"));
-    let loops = bullet("- **Legendary threats (5):**");
+    let loops = bullet("- **Legendary threats (4):**");
     assert!(!loops.contains("Badgermole Cub"));
     assert!(!guide.contains("Quirion Ranger"));
 }
@@ -563,10 +573,10 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let removal = bullet("- **Removal (7):**");
     assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima") && removal.contains("Path to Exile"));
-    let value = bullet("- **Cards and value (9):**");
+    let value = bullet("- **Cards and value (10):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (33).**")
+        guide.contains("**Creatures (32).**")
             && guide.contains("**Sorceries (5).**")
             && guide.contains("**Instants (7).**")
     );

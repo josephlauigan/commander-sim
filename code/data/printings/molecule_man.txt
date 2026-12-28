@@ -1,6 +1,6 @@
 1 All Is Dust (mm2) 1
 1 Altar of Dementia (brr) 3
-1 Ancient Tomb (plst) TMP-315
+1 Ancient Tomb (tmp) 315
 1 Artisan of Kozilek (arc) 123
 1 Ashnod's Altar (cmm) 368
 1 Bag of Holding (m20) 222
@@ -20,7 +20,7 @@
 1 Desolation Twin (bfz) 6
 1 Echoes of Eternity (mh3) 4
 1 Eldrazi Monument (m3c) 290
-1 Eldrazi Temple (m3c) 339
+1 Eldrazi Temple (eos) 14
 1 Emrakul, the Exigent Doom (fra) 1
 1 Endbringer (ogw) 3
 1 Everflowing Chalice (ddf) 60
@@ -33,13 +33,13 @@
 1 Hall of Echoes (fra) 379
 1 Hedron Archive (cmm) 952
 1 Helm of Possession (tmp) 291
-1 Helm of the Host (msc) 200
+1 Helm of the Host (brr) 19
 1 Hidden Grotto (blb) 254
 1 Inventors' Fair (sld) 1735
 1 It That Heralds the End (mh3) 385
 1 Kozilek, Butcher of Truth (roe) 6
-1 Kozilek, the Great Distortion (cmm) 2
 1 Kozilek's Command (mh3) 11
+1 Kozilek, the Great Distortion (sld) 493
 1 Lavaspur Boots (otj) 243
 1 Library of Leng (3ed) 261
 1 Mana Vault (4ed) 334
@@ -57,6 +57,7 @@
 1 Planetarium of Wan Shi Tong (tla) 259
 1 Portal to Phyrexia (bro) 240
 1 Reliquary Tower (sld) 7104
+1 Rocket Launcher (3ed) 272
 1 Sanctum of Ugin (bfz) 242
 1 Scroll Rack (tmp) 308
 1 Sensei's Divining Top (mb2) 231
@@ -65,32 +66,31 @@
 1 Spawnbed Protector (m3c) 36
 1 Spawnsire of Ulamog (roe) 11
 1 Strip Mine (4ed) 363
-1 Surveillance Room (msh) 274
 1 Swiftfoot Boots (brr) 58
+1 Temple of the False God (scg) 143
 1 Tezzeret, Cruel Captain (eoe) 287
 1 The One Ring (ltr) 451
 1 Thespian's Stage (who) 531
 1 Thought Vessel (sld) 2561
 1 Thran Dynamo (cmm) 658
+1 Ugin's Labyrinth (pmh3) 233p
 1 Ugin, the Ineffable (sld) 1243
 1 Ugin, the Spirit Dragon (m21) 1
-1 Ugin's Labyrinth (pmh3) 233p
+1 Ulamog's Crusher (m3c) 161
+1 Ulamog's Dreadsire (m3c) 38
 1 Ulamog, the Ceaseless Hunger (cmm) 5
 1 Ulamog, the Defiler (mh3) 476
 1 Ulamog, the Infinite Gyre (2x2) 577
-1 Ulamog's Crusher (m3c) 161
-1 Ulamog's Dreadsire (m3c) 38
 1 Ur-Golem's Eye (dst) 155
 1 Urza's Factory (tsp) 280
 1 Urza's Incubator (uds) 142
 1 Urza's Mine (2xm) 370
 1 Urza's Power Plant (2xm) 371
 1 Urza's Tower (2xm) 372
-1 Void Winnower (sld) 2122
+1 War Room (soc) 422
 1 Wasteland (ema) 248
 5 Wastes (eoc) 191
 1 Wayfarer's Bauble (sld) 7113
 1 Whispersilk Cloak (dst) 160
 1 Worn Powerstone (lcc) 120
-1 Zhalfirin Void (afc) 273
 1 Zhulodok, Void Gorger (cmm) 779

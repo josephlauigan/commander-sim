@@ -1,9 +1,9 @@
 1 Academy Rector (uds) 1
 1 Ad Nauseam (ala) 63
-1 Aggravated Assault (ons) 185
+1 Aggravated Assault (sld) 1983
 1 Arcane Signet (soc) 127
 1 Arzakon (mbc) 33
-1 Basalt Monolith (3ed) 235
+1 Basalt Monolith (ltc) 274
 1 Beseech the Mirror (woe) 82
 1 Blightsteel Colossus (mbs) 99
 1 Blood Crypt (trk) 278
@@ -72,6 +72,7 @@
 1 Savai Triome (iko) 253
 1 Scalding Tarn (mh2) 439
 1 Silence (m14) 35
+1 Snap (ulg) 43
 1 Sneak Attack (sld) 2178
 1 Snuff Out (mb2) 187
 1 Sol Ring (trc) 499
@@ -86,7 +87,6 @@
 1 Tinker (plst) ULG-45
 1 Urborg, Tomb of Yawgmoth (tsr) 287
 1 Vampiric Tutor (dmr) 108
-1 Voice of Victory (tdm) 33
 1 Walking Ballista (sld) 58
 1 Watery Grave (trk) 306
 1 Yawgmoth's Bargain (uds) 75

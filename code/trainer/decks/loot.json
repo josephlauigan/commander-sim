@@ -213,11 +213,11 @@
       "quiz": true,
       "role": "When it dies, choose three Treasures or exile two cards to play until the end of your next turn.",
       "partners": [
-        "Purphoros, Bronze-Blooded",
+        "Doubling Season",
         "Draconic Visitor",
-        "Miirym, Sentinel Wyrm"
+        "Helm of the Host"
       ],
-      "bad": "Exile does not trigger it. Reflection cannot copy the original legendary Atsushi, although a nonlegendary Miirym or Helm copy is legal.",
+      "bad": "Exile does not trigger it. Reflection cannot copy the original legendary Atsushi, although a nonlegendary Helm copy is legal.",
       "without": "One fewer Dragon that leaves mana or cards when it dies."
     },
     {
@@ -232,11 +232,11 @@
       "quiz": true,
       "role": "An artifact creature that grows with every creature on the battlefield.",
       "partners": [
-        "Purphoros, Bronze-Blooded",
+        "Quicksilver Amulet",
         "Young Pyromancer"
       ],
       "bad": "It has no flying, and it is small on an empty board.",
-      "without": "One fewer target for Purphoros under Mycosynth Lattice."
+      "without": "One fewer colourless body that grows with the number of creatures."
     },
     {
       "name": "Belbe's Portal",
@@ -308,7 +308,6 @@
       "quiz": true,
       "role": "A 9/9 you can warp for {3}, or put in as an artifact creature.",
       "partners": [
-        "Purphoros, Bronze-Blooded",
         "Quicksilver Amulet",
         "Conjurer's Closet"
       ],
@@ -530,7 +529,7 @@
         "Summon: Bahamut",
         "Terror of the Peaks"
       ],
-      "bad": "Reflection needs haste to tap immediately after transforming. It cannot copy the original Loot or legendary Dragons, but nonlegendary Helm or Miirym copies are legal.",
+      "bad": "Reflection needs haste to tap immediately after transforming. It cannot copy the original Loot or legendary Dragons, but nonlegendary Helm copies are legal.",
       "without": "One fewer card combining Treasure, filtering and temporary copies."
     },
     {
@@ -671,31 +670,31 @@
       "partners": [
         "Loot, the Pathfinder",
         "Terror of the Peaks",
-        "Miirym, Sentinel Wyrm"
+        "Kura, the Boundless Sky"
       ],
       "bad": "You need the creature equipped before the combat begins, and five mana for equip.",
-      "without": "One fewer lasting copy engine; Miirym still copies real Dragon entries."
+      "without": "One fewer lasting copy engine; Fable's Reflection and The Fire Crystal make only copies that leave."
     },
     {
-      "name": "Jeska's Will",
+      "name": "Kura, the Boundless Sky",
       "qty": 1,
-      "cost": "{2}{R}",
-      "mv": 3,
-      "type": "Sorcery",
-      "text": "Choose one. If you control a commander as you cast this spell, you may choose both instead.\n• Add {R} for each card in target opponent's hand.\n• Exile the top three cards of your library. You may play them this turn.",
-      "job": "treasure",
+      "cost": "{3}{G}{G}",
+      "mv": 5,
+      "type": "Legendary Creature — Dragon Spirit",
+      "text": "Flying, deathtouch\nWhen Kura dies, choose one —\n• Search your library for up to three land cards, reveal them, put them into your hand, then shuffle.\n• Create an X/X green Spirit creature token, where X is the number of lands you control.",
+      "job": "dragon",
       "also": [
-        "mana"
+        "treasure"
       ],
       "quiz": true,
-      "role": "With Loot out, choose both a burst of red mana and three exiled cards to play this turn.",
+      "role": "A 4/4 flying, deathtouch Dragon. When it dies, put up to three land cards in your hand or make an X/X green Spirit, where X is your number of lands.",
       "partners": [
-        "Loot, the Pathfinder",
-        "Triple Triad",
-        "The Fire Crystal"
+        "Lathliss, Dragon Queen",
+        "Helm of the Host",
+        "Haven of the Spirit Dragon"
       ],
-      "bad": "Without your commander you get only one of the two.",
-      "without": "You lose your biggest one-turn burst."
+      "bad": "It is green-green to cast, and only a death triggers the choice: a blink does not.",
+      "without": "One fewer Dragon, and one fewer body that leaves lands or a Spirit behind when it dies."
     },
     {
       "name": "Lathliss, Dragon Queen",
@@ -713,7 +712,7 @@
       "partners": [
         "Belbe's Portal",
         "Scourge of Valkas",
-        "Miirym, Sentinel Wyrm"
+        "Kura, the Boundless Sky"
       ],
       "bad": "Token entries do not trigger it; a blinked real Dragon does. It also pumps your Dragons for {1}{R}.",
       "without": "You lose lasting bodies from short-lived Dragons."
@@ -801,23 +800,22 @@
       "without": "One fewer way to reach four mana early."
     },
     {
-      "name": "Mox Amber",
+      "name": "Talisman of Creativity",
       "qty": 1,
-      "cost": "{0}",
-      "mv": 0,
-      "type": "Legendary Artifact",
-      "text": "{T}: Add one mana of any color among legendary creatures and planeswalkers you control.",
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add {C}.\n{T}: Add {U} or {R}. This artifact deals 1 damage to you.",
       "job": "mana",
       "also": [],
       "quiz": true,
-      "role": "With Loot out, tap for green, blue or red. Ragavan can enable red earlier.",
+      "role": "A two-mana rock: {C}, or blue or red for 1 damage to you.",
       "partners": [
         "Loot, the Pathfinder",
-        "Ragavan, Nimble Pilferer",
-        "Mycosynth Lattice"
+        "Sol Ring"
       ],
-      "bad": "It needs a coloured legendary creature or planeswalker; under Lattice they are colourless and it makes nothing.",
-      "without": "One fewer free mana source once a suitable legend is out."
+      "bad": "Its coloured mana costs life, and it cannot make green.",
+      "without": "One fewer early rock that can make blue or red."
     },
     {
       "name": "Mycosynth Lattice",
@@ -838,7 +836,7 @@
         "Abrade",
         "Planar Bridge"
       ],
-      "bad": "Turns off Mox Amber, Bloom Tender and Scion's colour grants. Never overload Vandalblast with it out: that destroys opposing lands too.",
+      "bad": "Turns off Bloom Tender and Scion's colour grants. Never overload Vandalblast with it out: that destroys opposing lands too.",
       "without": "Tyrant needs twenty ordinary artifacts or Treasures instead of twenty permanents."
     },
     {
@@ -882,23 +880,23 @@
       "without": "You lose the repeatable permanent tutor."
     },
     {
-      "name": "Purphoros, Bronze-Blooded",
+      "name": "Rhythm of the Wild",
       "qty": 1,
-      "cost": "{4}{R}",
-      "mv": 5,
-      "type": "Legendary Enchantment Creature — God",
-      "text": "Indestructible\nAs long as your devotion to red is less than five, Purphoros isn't a creature.\nOther creatures you control have haste.\n{2}{R}: You may put a red creature card or an artifact creature card from your hand onto the battlefield. Sacrifice it at the beginning of the next end step.",
-      "job": "cheat",
+      "cost": "{1}{R}{G}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "Creature spells you control can't be countered.\nNontoken creatures you control have riot. (They enter with your choice of a +1/+1 counter or haste.)",
+      "job": "protect",
       "also": [],
-      "quiz": true,
-      "role": "Other creatures have haste; {2}{R} puts a red or artifact creature card from hand onto the battlefield until the next end step.",
+      "quiz": false,
+      "role": "Your creature spells can't be countered, and your nontoken creatures enter with your choice of haste or a +1/+1 counter.",
       "partners": [
-        "Teeka's Dragon",
-        "Goldspan Dragon",
-        "Conjurer's Closet"
+        "Quicksilver Amulet",
+        "Loot, the Pathfinder",
+        "Doubling Season"
       ],
-      "bad": "It cannot put in green Old Gnawbone or colourless nonartifact Bahamut. Under Lattice only artifact creature cards qualify.",
-      "without": "One fewer cheat piece and universal haste source."
+      "bad": "Tokens get no riot, and noncreature spells can still be countered.",
+      "without": "Creature spells can be countered, and a creature put in by Amulet or Portal gets no haste from riot."
     },
     {
       "name": "Quicksilver Amulet",
@@ -933,7 +931,7 @@
       "quiz": true,
       "role": "A turn-one threat that makes Treasures and borrows cards.",
       "partners": [
-        "Mox Amber",
+        "Rhythm of the Wild",
         "Goldspan Dragon",
         "Grenzo, Havoc Raiser"
       ],
@@ -979,7 +977,7 @@
       "partners": [
         "Ketria Triome",
         "Loot, the Pathfinder",
-        "Purphoros, Bronze-Blooded"
+        "Deadeye Navigator"
       ],
       "bad": "Count basic land types, not colours or lands; Lattice makes creatures colourless, turning off its colour-based grants.",
       "without": "One fewer Dragon and a source of hexproof, first strike and trample."
@@ -1044,7 +1042,7 @@
       "quiz": true,
       "role": "A hasty flyer; your upkeep makes a Treasure, and attacking deals your Treasure count to any target.",
       "partners": [
-        "Mox Amber",
+        "Hellkite Tyrant",
         "Goldspan Dragon",
         "Captain Lannery Storm"
       ],
@@ -1090,7 +1088,7 @@
         "Deadeye Navigator",
         "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki"
       ],
-      "bad": "Purphoros cannot put in this colourless nonartifact. Without a reset it is sacrificed after chapter IV resolves; a blink does not shelter it from a later wipe.",
+      "bad": "Without a reset it is sacrificed after chapter IV resolves; a blink does not shelter it from a later wipe.",
       "without": "You lose a Dragon with repeated nonland removal, cards and a finisher."
     },
     {
@@ -1103,14 +1101,14 @@
       "job": "dragon",
       "also": [],
       "quiz": true,
-      "role": "A 5/5 flying trampler that Purphoros can put in as an artifact.",
+      "role": "A 5/5 flying, trampling artifact Dragon.",
       "partners": [
-        "Purphoros, Bronze-Blooded",
+        "Belbe's Portal",
         "Quicksilver Amulet",
         "Mycosynth Lattice"
       ],
       "bad": "At nine mana you will almost never cast it.",
-      "without": "One fewer Dragon that works with Purphoros under Mycosynth Lattice."
+      "without": "One fewer Dragon that is also an artifact card."
     },
     {
       "name": "Terror of the Peaks",
@@ -1321,7 +1319,7 @@
       "role": "One green buys a flyer that taps for any colour.",
       "partners": [
         "Loot, the Pathfinder",
-        "Purphoros, Bronze-Blooded",
+        "Omnath, Locus of Mana",
         "The Fire Crystal"
       ],
       "bad": "It needs green to cast and must wait to tap unless it has haste.",
@@ -1455,11 +1453,13 @@
     {
       "name": "Doubling Season",
       "job": "copy",
-      "also": [],
+      "also": [
+        "combo"
+      ],
       "quiz": true,
       "role": "Double tokens and counters placed by effects; Sarkhan, Dragonsoul enters with ten loyalty and can use his −9 at once.",
       "partners": [
-        "Miirym, Sentinel Wyrm",
+        "Rhythm of the Wild",
         "Sarkhan, Dragonsoul",
         "Draconic Visitor"
       ],
@@ -1497,7 +1497,7 @@
       "quiz": true,
       "role": "Tap for colourless, or any colour only for a Dragon creature spell. Pay {2}, tap and sacrifice to return a Dragon creature from your graveyard to hand.",
       "partners": [
-        "Miirym, Sentinel Wyrm",
+        "Kura, the Boundless Sky",
         "Old Gnawbone",
         "Summon: Bahamut"
       ],
@@ -1586,25 +1586,22 @@
       "text": "({T}: Add {G}, {U}, or {R}.)\nThis land enters tapped.\nCycling {3} ({3}, Discard this card: Draw a card.)"
     },
     {
-      "name": "Miirym, Sentinel Wyrm",
-      "job": "copy",
-      "also": [
-        "dragon"
-      ],
-      "quiz": true,
-      "role": "Another nontoken Dragon entering makes a token copy that is not legendary. Blink a real Dragon to repeat this.",
+      "name": "Omnath, Locus of Mana",
+      "job": "mana",
+      "also": [],
+      "quiz": false,
+      "role": "Keeps your unspent green mana as steps and phases end and gets +1/+1 for each. It makes no mana itself.",
       "partners": [
-        "Lathliss, Dragon Queen",
-        "Doubling Season",
-        "Conjurer's Closet"
+        "Loot, the Pathfinder",
+        "Birds of Paradise"
       ],
-      "bad": "It does not copy itself or token Dragons. Miirym grants no haste; a copied haste ability or another source can still give it.",
-      "without": "One fewer lasting copy engine for Dragon entries.",
+      "bad": "It keeps green mana only: blue and red still empty, and it adds no mana to the Deadeye loop.",
+      "without": "Green mana from Loot or a land empties as each step and phase ends.",
       "qty": 1,
-      "cost": "{3}{G}{U}{R}",
-      "mv": 6,
-      "type": "Legendary Creature — Dragon Spirit",
-      "text": "Flying, ward {2}\nWhenever another nontoken Dragon you control enters, create a token that's a copy of it, except the token isn't legendary."
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Legendary Creature — Elemental",
+      "text": "You don't lose unspent green mana as steps and phases end.\nOmnath gets +1/+1 for each unspent green mana you have."
     },
     {
       "name": "Old Gnawbone",
@@ -1675,7 +1672,7 @@
       "quiz": true,
       "role": "Dragon spells cost {1} less. When a Dragon enters, Sarkhan may copy it until end of turn, keeping his own name and legendary status.",
       "partners": [
-        "Miirym, Sentinel Wyrm",
+        "Kura, the Boundless Sky",
         "Goldspan Dragon",
         "Scourge of Valkas"
       ],
@@ -1707,23 +1704,23 @@
       "text": "{T}: Add {C}.\n{T}: Add {U} or {R}. This land deals 1 damage to you."
     },
     {
-      "name": "Spire Garden",
+      "name": "Game Trail",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Red or green, untapped with two or more opponents.",
+      "role": "A red or green land; untapped if you reveal a Mountain or Forest card from your hand.",
       "partners": [
-        "Loot, the Pathfinder",
-        "Birds of Paradise",
-        "Goldspan Dragon"
+        "Mountain",
+        "Forest",
+        "Stomping Ground"
       ],
-      "bad": "Can enter tapped late in a game after players are eliminated.",
+      "bad": "With no Mountain or Forest card to reveal it enters tapped.",
       "without": "One fewer red-green land.",
       "qty": 1,
       "cost": "",
       "mv": 0,
       "type": "Land",
-      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {R} or {G}."
+      "text": "As this land enters, you may reveal a Mountain or Forest card from your hand. If you don't, this land enters tapped.\n{T}: Add {R} or {G}."
     },
     {
       "name": "Steam Vents",
@@ -1804,23 +1801,23 @@
       "text": "Indestructible\nAs long as your devotion to blue is less than five, Thassa isn't a creature.\nAt the beginning of your end step, exile up to one other target creature you control, then return that card to the battlefield under your control.\n{3}{U}: Tap another target creature."
     },
     {
-      "name": "Training Center",
+      "name": "Scorched Geyser",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Blue or red, untapped with two or more opponents.",
+      "role": "A blue or red Island Mountain; untapped if you already control two or more basic lands.",
       "partners": [
-        "Loot, the Pathfinder",
-        "Displacer Kitten",
-        "Scourge of Valkas"
+        "Sulfur Falls",
+        "Hinterland Harbor",
+        "Rootbound Crag"
       ],
-      "bad": "Can enter tapped late in a game after players are eliminated.",
-      "without": "One fewer blue-red land.",
+      "bad": "It enters tapped early, when you control fewer than two basic lands.",
+      "without": "One fewer typed blue-red land.",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {U} or {R}."
+      "type": "Land — Island Mountain",
+      "text": "({T}: Add {U} or {R}.)\nThis land enters tapped unless you control two or more basic lands."
     },
     {
       "name": "Wood Elves",
@@ -1873,8 +1870,8 @@
       "Cinder Glade",
       "Rootbound Crag",
       "Sulfur Falls",
-      "Spire Garden",
-      "Training Center",
+      "Game Trail",
+      "Scorched Geyser",
       "Karplusan Forest",
       "Shivan Reef",
       "Arcane Signet",
@@ -1882,7 +1879,7 @@
       "Coalition Relic",
       "Birds of Paradise",
       "Bloom Tender",
-      "Mox Amber"
+      "Talisman of Creativity"
     ],
     "blue_label": "Red source",
     "rock": [
@@ -1891,7 +1888,8 @@
       "Mind Stone",
       "Fellwar Stone",
       "Coalition Relic",
-      "Thran Dynamo"
+      "Thran Dynamo",
+      "Talisman of Creativity"
     ],
     "tutor": [
       "Gamble"
@@ -1899,7 +1897,6 @@
     "engine": [
       "Quicksilver Amulet",
       "Belbe's Portal",
-      "Purphoros, Bronze-Blooded",
       "The Fire Crystal",
       "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
       "Urza's Incubator",
@@ -1928,8 +1925,7 @@
       "Fellwar Stone",
       "Exotic Orchard",
       "Birds of Paradise",
-      "Bloom Tender",
-      "Mox Amber"
+      "Bloom Tender"
     ],
     "not_for_one": [
       "Coalition Relic",
@@ -1953,8 +1949,8 @@
         "Hinterland Harbor",
         "Sulfur Falls",
         "Rejuvenating Springs",
-        "Spire Garden",
-        "Training Center",
+        "Game Trail",
+        "Scorched Geyser",
         "Karplusan Forest",
         "Shivan Reef",
         "Yavimaya Coast",
@@ -1962,20 +1958,11 @@
         "Fellwar Stone",
         "Coalition Relic",
         "Birds of Paradise",
-        "Bloom Tender"
+        "Bloom Tender",
+        "Talisman of Creativity"
       ]
     },
-    "note": "Keep two to five lands with red and green or blue, plus useful early mana or an engine. One land requires a verified sequence such as untapped Mountain, Sol Ring and Arcane Signet; two uncastable two-mana rocks are not enough. This screen only checks one secondary source, not all three colours: verify green, blue and red for Loot yourself. Conditional Mox and mana-creature starts stay open when red access is uncertain; each needs its enabling card and casting sequence.",
-    "starts": [
-      {
-        "all": [
-          "Forest",
-          "Birds of Paradise",
-          "Ragavan, Nimble Pilferer",
-          "Mox Amber"
-        ]
-      }
-    ]
+    "note": "Keep two to five lands with red and green or blue, plus useful early mana or an engine. One land requires a verified sequence such as untapped Mountain, Sol Ring and Arcane Signet; two uncastable two-mana rocks are not enough. This screen only checks one secondary source, not all three colours: verify green, blue and red for Loot yourself. Conditional mana-creature starts stay open when red access is uncertain; each needs its enabling card and casting sequence."
   },
   "hands": [
     {
@@ -2097,7 +2084,7 @@
         "Mountain",
         "Forest",
         "Island",
-        "Spire Garden",
+        "Game Trail",
         "Lightning Bolt",
         "Abrade"
       ],
@@ -2129,12 +2116,12 @@
         "Breeding Pool",
         "Mountain",
         "Wood Elves",
-        "Miirym, Sentinel Wyrm",
+        "Lathliss, Dragon Queen",
         "Scourge of Valkas",
         "Gamble"
       ],
       "call": "keep",
-      "plan": "T1 Triome. T2 Breeding Pool can enter tapped. T3 Mountain and Wood Elves fetch Stomping Ground; pay 2 life if it must be untapped. Work toward Miirym before adding more Dragons.",
+      "plan": "T1 Triome. T2 Breeding Pool can enter tapped. T3 Mountain and Wood Elves fetch Stomping Ground; pay 2 life if it must be untapped. Work toward Lathliss, then add more Dragons.",
       "why": "Land ramp fixes the colours and the Dragons form a coherent entry package; it is slower than a Sol Ring start.",
       "open": false
     },
@@ -2168,22 +2155,6 @@
       "call": "ship",
       "plan": "The Mountain cannot cast either two-mana rock.",
       "why": "Two uncastable rocks do not rescue a one-land hand.",
-      "open": false
-    },
-    {
-      "id": "h13",
-      "cards": [
-        "Forest",
-        "Forest",
-        "Sol Ring",
-        "Mox Amber",
-        "Birds of Paradise",
-        "Ragavan, Nimble Pilferer",
-        "Quicksilver Amulet"
-      ],
-      "call": "keep",
-      "plan": "T1 Forest, Birds. T2 Forest: cast Ring from one Forest, Ragavan using Birds for red, then Amber. The second Forest, Ring and Amber can cast Amulet.",
-      "why": "A verified conditional Mox route: Ragavan supplies red for Amber. The generic checklist leaves this conditional start open.",
       "open": false
     },
     {
@@ -2441,34 +2412,32 @@
         "id": "d09",
         "board": [
           "Loot, the Pathfinder",
-          "Purphoros, Bronze-Blooded",
           "Conjurer's Closet",
-          "Atsushi, the Blazing Sky"
+          "Bygone Colossus"
         ],
         "hand": [],
         "mana": "",
         "tutor": "",
-        "question": "How do you keep the real Atsushi past this end step?",
+        "question": "How do you keep the warped Bygone Colossus past this end step?",
         "options": [
-          "Resolve the sacrifice before blinking",
+          "Resolve warp's exile before blinking",
           "Blink a token copy instead",
-          "Stack the sacrifice first, then Closet's blink"
+          "Stack warp's exile first, then Closet's blink"
         ],
-        "best": "Stack the sacrifice first, then Closet's blink",
+        "best": "Stack warp's exile first, then Closet's blink",
         "ok": [],
-        "why": "Closet resolves first. Atsushi returns as a new object that the delayed sacrifice cannot find.",
+        "why": "Closet resolves first. Colossus returns as a new object that warp's delayed exile cannot find.",
         "wrong": {
-          "Resolve the sacrifice before blinking": "Atsushi is already gone when Closet tries to blink its target.",
+          "Resolve warp's exile before blinking": "Colossus is already exiled when Closet tries to blink its target.",
           "Blink a token copy instead": "A token does not return from exile."
         },
         "open": false,
-        "situation": "Purphoros put the real Atsushi in this turn. Your end step begins; both triggers are yours and nobody interferes."
+        "situation": "You cast Bygone Colossus for its warp cost this turn. Your end step begins; both triggers are yours and nobody interferes."
       },
       {
         "id": "d10",
         "board": [
           "Loot, the Pathfinder",
-          "Miirym, Sentinel Wyrm",
           "Lathliss, Dragon Queen",
           "Doubling Season"
         ],
@@ -2477,18 +2446,18 @@
         ],
         "mana": "{3}{R}{R}",
         "tutor": "",
-        "question": "How many additional Dragons do Miirym and Lathliss create when Goldspan enters?",
+        "question": "How many 5/5 Dragons does Lathliss create when Goldspan enters?",
         "options": [
-          "Two tokens",
+          "One token",
           "An endless chain",
-          "Four tokens"
+          "Two tokens"
         ],
-        "best": "Four tokens",
+        "best": "Two tokens",
         "ok": [],
-        "why": "Miirym makes two Goldspan copies; Lathliss makes two 5/5s. Token Dragons trigger neither engine again.",
+        "why": "Lathliss makes one 5/5 and Season doubles it. Token Dragons do not trigger Lathliss again.",
         "wrong": {
-          "Two tokens": "Season doubles both token events.",
-          "An endless chain": "Both engines require another nontoken Dragon."
+          "One token": "Season doubles the token.",
+          "An endless chain": "Lathliss requires another nontoken Dragon."
         },
         "open": false,
         "situation": ""
@@ -2801,31 +2770,26 @@
         "id": "d22",
         "board": [
           "Loot, the Pathfinder",
-          "Purphoros, Bronze-Blooded",
-          "Mycosynth Lattice"
+          "Quicksilver Amulet",
+          "Rhythm of the Wild"
         ],
         "hand": [
-          "Goldspan Dragon",
-          "Terror of the Peaks",
-          "Teeka's Dragon",
-          "Summon: Bahamut"
+          "Old Gnawbone"
         ],
-        "mana": "{2}{R} worth of mana",
+        "mana": "{4}",
         "tutor": "",
-        "question": "Which card can Purphoros put in under Lattice?",
+        "question": "You put in Old Gnawbone with Quicksilver Amulet. Can it attack this turn?",
         "options": [
-          "Goldspan Dragon",
-          "Terror of the Peaks",
-          "Summon: Bahamut",
-          "Teeka's Dragon"
+          "No: riot works only on creatures you cast",
+          "No: Amulet cannot give haste",
+          "Yes: choose haste for riot"
         ],
-        "best": "Teeka's Dragon",
+        "best": "Yes: choose haste for riot",
         "ok": [],
-        "why": "Cards in hand are colourless, so only artifact creature cards qualify. Teeka's Dragon is one; Bahamut is not.",
+        "why": "Riot is how a nontoken creature enters, however it gets there, so choose haste in your main phase before combat.",
         "wrong": {
-          "Goldspan Dragon": "It is colourless in hand and not an artifact card.",
-          "Terror of the Peaks": "It is colourless in hand and not an artifact card.",
-          "Summon: Bahamut": "It is an enchantment creature, not an artifact card."
+          "No: riot works only on creatures you cast": "Riot applies to every nontoken creature you control as it enters.",
+          "No: Amulet cannot give haste": "The haste comes from Rhythm of the Wild, not from the Amulet."
         },
         "open": false,
         "situation": ""
@@ -2947,7 +2911,6 @@
           "Loot, the Pathfinder",
           "Scion of Draco",
           "Bloom Tender",
-          "Mox Amber",
           "Mycosynth Lattice"
         ],
         "hand": [],
@@ -2955,16 +2918,16 @@
         "tutor": "",
         "question": "What mana and protection do these cards provide under Lattice?",
         "options": [
-          "Loot's colour identity still gives Amber three colours",
+          "Loot's colour identity still gives Tender three colours",
           "Tender sees coloured land production",
           "Scion still gives Loot hexproof",
-          "Amber and Tender make no mana; Scion grants no colour-based abilities"
+          "Tender makes no mana; Scion grants no colour-based abilities"
         ],
-        "best": "Amber and Tender make no mana; Scion grants no colour-based abilities",
+        "best": "Tender makes no mana; Scion grants no colour-based abilities",
         "ok": [],
         "why": "Lattice makes permanents colourless; no colours remain for those abilities to inspect. Other working sources can still pay coloured costs through Lattice.",
         "wrong": {
-          "Loot's colour identity still gives Amber three colours": "Amber checks a permanent's colour, not commander identity.",
+          "Loot's colour identity still gives Tender three colours": "Tender checks your permanents' colours, not commander identity.",
           "Tender sees coloured land production": "Producing coloured mana does not make a land coloured.",
           "Scion still gives Loot hexproof": "Loot is colourless under Lattice."
         },

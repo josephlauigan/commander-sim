@@ -296,6 +296,10 @@ const TO_FIX: &[&str] = &[
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
+        "loot: Game Trail",
+        "2026-12-27: the probe hand holds no Mountain or Forest card, so there is nothing to reveal and nothing to ask (with a Forest in hand the probe passes; engine/turn.rs EnterRule::Reveal asks the person)",
+    ),
+    (
         "molecule_man: Eye of Ugin",
         "the search is an activated ability, not an enter effect, and the card is not modelled yet (the Karn engine work adds the tutor and its person path)",
     ),

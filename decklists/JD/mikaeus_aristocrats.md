@@ -16,9 +16,9 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 > - **Payoffs:** Blood Artist, Zulaport Cutthroat, Falkenrath Noble, Bastion of Remembrance, Mirkwood Bats, Plague Belcher (Zombie deaths), Gray Merchant of Asphodel.
 >   Life-gain drains: Vito, Marauding Blight-Priest, Sanguine Bond, Exquisite Blood, Bloodthirsty Conqueror, Bloodletter of Aclazotz, Enduring Tenacity.
 > - **Wins:** an infinite drain loop (see "Bracket and Rule 0"), Gray Merchant for devotion, Bolas's Citadel sacrificing ten nonland
->   permanents, or a flying Vampire army.
+>   permanents, or combat with the fliers and Sauron's Wraith copies.
 > - ⚠️ **Weak to:**
->   - graveyard exile (Rest in Peace, Bojuka Bog, Dauthi Voidwalker): Gravecrawler, the Skeleton, Corpse Dance and Takenuma need the graveyard (Nim Deathmantle returns a creature the moment it dies and does not need the graveyard to be safe, only {4} open and no exile in response to its trigger);
+>   - graveyard exile (Rest in Peace, Bojuka Bog, Dauthi Voidwalker): Gravecrawler, the Skeleton, Sauron's attack trigger, Corpse Dance and Takenuma need the graveyard (Nim Deathmantle returns a creature the moment it dies and does not need the graveyard to be safe, only {4} open and no exile in response to its trigger);
 >   - a sweeper before the engine is set (Bastion of Remembrance and the Altars keep something behind);
 >   - life-loss pressure while the deck pays life (Necropotence, Phyrexian Arena, Bolas's Citadel, the tutors, Dark Confidant);
 >   - repeated removal on Mikaeus: he costs six and {2} more each recast, and nothing in the list protects him;
@@ -33,7 +33,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 **Mikaeus, the Unhallowed** ({3}{B}{B}{B}, 5/5, legendary Zombie Cleric). *Intimidate. Whenever a Human deals damage to you, destroy it. Other non-Human creatures you control get +1/+1 and have undying.*
 
 - **Undying returns a dead creature once** with a +1/+1 counter; a creature that already has a +1/+1 counter does not return. Tokens are gone when they die, so loop bodies are nontoken non-Humans.
-- **Loop bodies:** Gix, Reassembling Skeleton, Gravecrawler, Putrid Goblin, Plague Belcher, Carrion Feeder, Viscera Seer, Pawn of Ulamog, Blood Artist, Falkenrath Noble, Sheoldred, Bloodline Keeper, the Vampires, Gray Merchant, Bontu and the other non-Humans.
+- **Loop bodies:** Gix, Reassembling Skeleton, Gravecrawler, Putrid Goblin, Plague Belcher, Carrion Feeder, Viscera Seer, Pawn of Ulamog, Blood Artist, Falkenrath Noble, Sheoldred, Sauron, the Vampires, Gray Merchant, Bontu and the other non-Humans.
 - **Something has to remove the +1/+1 counter** for a body to return again: Yawgmoth's -1/-1 counter (Loop 1), Putrid Goblin's persist counter (Loop 7) or Plague Belcher's own enters trigger (Loop 8).
 - **Humans do not get undying:** Yawgmoth, Priest of Gix, Priest of Yawgmoth, Zulaport Cutthroat, Jadar, Dark Confidant, Pitiless Plunderer and Bastion of Remembrance's Human Soldier token stay dead. Mikaeus's second ability destroys a Human that damages us.
 - **He is a Zombie:** Gravecrawler can always be cast from the graveyard while he is out, and his death drains through Plague Belcher like any other Zombie's.
@@ -46,7 +46,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 
 ### The packages
 
-- **Bodies and tokens (14):** Bitterblossom, Bitterbloom Bearer, Jadar, Gravecrawler, Reassembling Skeleton, Putrid Goblin ({1}{B} 2/2 Zombie, persist), Plague Belcher ({2}{B} 5/4 menace Zombie; on entering it puts two -1/-1 counters on a creature of ours), Pawn of Ulamog (Spawn on a nontoken creature's death), Priest of Gix ({B}{B}{B} on entering), Bloodline Keeper (a 2/2 flying Vampire per tap), Grim Servant, Mirkwood Bats, Dark Confidant, Hypnotic Specter (a 2/2 flier; each opponent it damages discards a card at random).
+- **Bodies and tokens (13):** Bitterblossom, Bitterbloom Bearer, Jadar, Gravecrawler, Reassembling Skeleton, Putrid Goblin ({1}{B} 2/2 Zombie, persist), Plague Belcher ({2}{B} 5/4 menace Zombie; on entering it puts two -1/-1 counters on a creature of ours), Pawn of Ulamog (Spawn on a nontoken creature's death), Priest of Gix ({B}{B}{B} on entering), Grim Servant, Mirkwood Bats, Dark Confidant, Hypnotic Specter (a 2/2 flier; each opponent it damages discards a card at random).
   - **Bitterblossom** and **Bitterbloom Bearer** make a 1/1 flier each upkeep for 1 life; with Mirkwood Bats each token drains.
   - **Gravecrawler** and **Reassembling Skeleton** come back from the graveyard (Gravecrawler needs another Zombie; the Skeleton costs {1}{B}). Skullclamp (+1/-1) kills a toughness-1 body on equip and draws two, but only while its toughness before the Clamp is 1: with Mikaeus out (+1/+1) or a +1/+1 counter on it, the Skeleton or Gravecrawler survives the equip and needs an outlet.
   - **Jadar** makes a 2/2 decayed Zombie at our end step when we have none.
@@ -63,7 +63,12 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 - **Tutors (7):** Demonic Tutor, Diabolic Intent ({1}{B} sorcery: sacrifice a creature, any card to hand), Vampiric Tutor, Imperial Seal, Diabolic Tutor ({2}{B}{B}, any card to hand, no life), Profane Tutor (suspend {1}{B}), Grim Servant.
 - **Removal (6):** Bitter Triumph, Lash of the Balrog, Feed the Swarm, Overkill, Ravenous Chupacabra, Bone Shards; Liliana, the Last Hope kills an X/1. None exiles: Overkill handles an indestructible creature, and nothing handles one that keeps returning from the graveyard.
 - **Mana (9 and lands):** Sol Ring, Chrome Mox (imprint a black card), Mana Vault, The Soul Stone (indestructible, taps for {B}; once a creature is worth returning, {6}{B} and an exiled creature make it return one every upkeep), Jet Medallion (black spells cost {1} less), Dark Ritual, Priest of Gix, Priest of Yawgmoth ({B} equal to a sacrificed artifact's mana value), Crypt Ghast (each Swamp taps for an extra {B}; extort on each spell).
-- **Loop and finishers (6):** Putrid Goblin and Plague Belcher (Mikaeus loops), K'rrik (pay 2 life for each {B} of a cost; grows with black spells), Tombstone Stairwell, Sorin, Imperious Bloodlord (Vampire sacrifice: 3 damage), Bloodline Keeper.
+- **Loop and finishers (5):** Putrid Goblin and Plague Belcher (Mikaeus loops), K'rrik (pay 2 life for each {B} of a cost; grows with black spells), Tombstone Stairwell, Sorin, Imperious Bloodlord (Vampire sacrifice: 3 damage; our Vampires are Viscera Seer, Pawn of Ulamog, Blood Artist, Falkenrath Noble, Marauding Blight-Priest, Vito, Bloodthirsty Conqueror and Bloodletter of Aclazotz).
+- **Attack recursion (1):** Sauron, the Necromancer ({3}{B}{B} 4/4 menace legendary Avatar Horror; whenever he attacks, exile a creature card from our graveyard and make a tapped and attacking copy of it that is a 3/3 black Wraith with menace; exile the token at the next end step unless Sauron is our Ring-bearer).
+  - **The token is always exiled at the end step:** no card here makes the Ring tempt us. Sacrifice it first: it is a death for the payoffs.
+  - **The copy keeps the card's abilities**, so its enters abilities work: Gray Merchant drains, Priest of Gix adds {B}{B}{B}, Ravenous Chupacabra destroys a creature.
+  - **The card stays exiled:** choose one we will not need back from the graveyard (not a loop piece).
+  - **With Mikaeus out** Sauron is a 5/5 with undying (he is not a Human) and the Wraith token is a 4/4; a dead token does not return.
 - **Instant recursion (1):** Corpse Dance ({2}{B}, buyback {2}): the top creature card of the graveyard returns with haste and is exiled at the next end step unless it dies first; with buyback it returns to hand. Gray Merchant, Ravenous Chupacabra, Grim Servant and Priest of Gix are the best targets; sacrifice the creature before the end step.
 - **Repeatable recursion (1):** Nim Deathmantle ({2} Equipment; whenever a nontoken creature of yours dies, pay {4} to return it and attach Deathmantle; Equip {4}). It covers Yawgmoth, Priest of Gix and the other Humans that Mikaeus's undying never returns, works at instant speed, and is the third piece of Loop 3.
 - **Protection (none as a card):** Nim Deathmantle ({4}) returns a Human engine piece at instant speed and Mikaeus's undying covers the non-Humans; nothing protects a Human when {4} is not open, and nothing protects Mikaeus.
@@ -75,7 +80,7 @@ A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of d
 - **Gray Merchant of Asphodel.** Devotion to black is high: Necropotence ({B}{B}{B}), Bloodletter ({1}{B}{B}{B}) and the black pips of the board drain for 6 to 10 on entering (Infernal Tribute adds three pips), and Nim Deathmantle or Corpse Dance replays it.
 - **Life-gain loops.** Vito, Sanguine Bond or Enduring Tenacity with Exquisite Blood or Bloodthirsty Conqueror needs no sacrifice: gain 1, lose 1 for every opponent, repeat. Marauding Blight-Priest and Bloodthirsty Conqueror also convert each life change into loss.
 - **The Citadel finish.** Bolas's Citadel with ten nonland permanents (bodies, tokens, Altars) drains each opponent for 10.
-- **The fall-back is fair:** Bloodthirsty Conqueror and Bloodletter of Aclazotz in the air, Sheoldred's 2 per draw, and Falkenrath Noble.
+- **The fall-back is fair:** Bloodthirsty Conqueror and Bloodletter of Aclazotz in the air, Sheoldred's 2 per draw, Falkenrath Noble, and Sauron's attacks.
 
 ### Game plan
 
@@ -194,7 +199,7 @@ Bracket 4. Tell the table before the game:
 
 **Instants (5).** Bitter Triumph, Corpse Dance, Dark Ritual, Overkill, Vampiric Tutor
 
-**Creatures (33).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodline Keeper // Lord of Lineage, Bloodthirsty Conqueror, Bontu the Glorified, Carrion Feeder, Crypt Ghast, Dark Confidant, Enduring Tenacity, Falkenrath Noble, Gix Yawgmoth Praetor, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Mirkwood Bats, Pawn of Ulamog, Pitiless Plunderer, Plague Belcher, Priest of Gix, Priest of Yawgmoth, Putrid Goblin, Ravenous Chupacabra, Reassembling Skeleton, Sheoldred the Apocalypse, Viscera Seer, Vito Thorn of the Dusk Rose, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Creatures (33).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodthirsty Conqueror, Bontu the Glorified, Carrion Feeder, Crypt Ghast, Dark Confidant, Enduring Tenacity, Falkenrath Noble, Gix Yawgmoth Praetor, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Mirkwood Bats, Pawn of Ulamog, Pitiless Plunderer, Plague Belcher, Priest of Gix, Priest of Yawgmoth, Putrid Goblin, Ravenous Chupacabra, Reassembling Skeleton, Sauron the Necromancer, Sheoldred the Apocalypse, Viscera Seer, Vito Thorn of the Dusk Rose, Yawgmoth Thran Physician, Zulaport Cutthroat
 
 **Enchantments (8).** Bastion of Remembrance, Bitterblossom, Exquisite Blood, Infernal Tribute, Necropotence, Phyrexian Arena, Sanguine Bond, Tombstone Stairwell
 
@@ -210,7 +215,6 @@ Bracket 4. Tell the table before the game:
 1 Bitterblossom
 1 Blood Artist
 1 Bloodletter of Aclazotz
-1 Bloodline Keeper // Lord of Lineage
 1 Bloodthirsty Conqueror
 1 Bolas's Citadel
 1 Bone Shards
@@ -265,6 +269,7 @@ Bracket 4. Tell the table before the game:
 1 Ravenous Chupacabra
 1 Reassembling Skeleton
 1 Sanguine Bond
+1 Sauron, the Necromancer
 1 Sheoldred, the Apocalypse
 1 Skullclamp
 1 Sol Ring

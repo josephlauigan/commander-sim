@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-27",
+  "fetched": "2026-12-28",
   "deck": "noctis",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "6b5c3e058b43d615378a5f79066a96dc94848cec0560300b97c3533649b89765",
+  "request_sha256": "d668ec7f4360b9a25ea2856d945dbc4cf9ce82f7415665e5011d865487c51c1c",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -165,6 +165,37 @@
       ]
     },
     {
+      "id": "3966-5867",
+      "cards": [
+        {
+          "name": "Exquisite Blood",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Starscape Cleric",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 29809,
+      "missing": [
+        "Exquisite Blood"
+      ]
+    },
+    {
       "id": "95-6590",
       "cards": [
         {
@@ -194,30 +225,34 @@
       ]
     },
     {
-      "id": "3263-5089",
+      "id": "5867-6191",
       "cards": [
         {
-          "name": "Karn, the Great Creator",
+          "name": "Bloodthirsty Conqueror",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Mycosynth Lattice",
+          "name": "Starscape Cleric",
           "zones": [
             "B"
           ]
         }
       ],
-      "results": [],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
       "requires": [],
-      "prerequisites": "",
+      "prerequisites": "You have a way to gain life.",
       "mana": "",
-      "bracket": "R",
+      "bracket": "S",
       "legal": true,
-      "popularity": 23623,
+      "popularity": 24669,
       "missing": [
-        "Mycosynth Lattice"
+        "Bloodthirsty Conqueror"
       ]
     },
     {
@@ -303,36 +338,6 @@
       "popularity": 10735,
       "missing": [
         "Felidar Guardian"
-      ]
-    },
-    {
-      "id": "4740-5089",
-      "cards": [
-        {
-          "name": "Karn, the Great Creator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Aetherflux Reservoir",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to give Aetherflux Reservoir lifelink.\nYour life total is at least 51.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 10370,
-      "missing": [
-        "Aetherflux Reservoir"
       ]
     },
     {
@@ -611,6 +616,41 @@
       ]
     },
     {
+      "id": "1329-1558-4840",
+      "cards": [
+        {
+          "name": "Time Sieve",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Myr Battlesphere",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Emry, Lurker of the Loch",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "Emry does not have summoning sickness.",
+      "mana": "{7} each turn",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 5555,
+      "missing": [
+        "Time Sieve"
+      ]
+    },
+    {
       "id": "661-4112",
       "cards": [
         {
@@ -703,6 +743,44 @@
       "popularity": 1943,
       "missing": [
         "Marina Vendrell's Grimoire"
+      ]
+    },
+    {
+      "id": "457-1409-4840",
+      "cards": [
+        {
+          "name": "Urza, Lord High Artificer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Myr Battlesphere",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Cast all spells in your library",
+        "Infinite blue mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 973,
+      "missing": [
+        "Deadeye Navigator"
       ]
     },
     {
@@ -1240,6 +1318,90 @@
       "popularity": 0,
       "missing": [
         "Time Vault"
+      ]
+    },
+    {
+      "id": "1822-2034-3089-4840",
+      "cards": [
+        {
+          "name": "Barrin, Master Wizard",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Myr Battlesphere",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gandalf the White",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{7}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Ashnod's Altar"
+      ]
+    },
+    {
+      "id": "1822-3089-4659-4840",
+      "cards": [
+        {
+          "name": "Barrin, Master Wizard",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Myr Battlesphere",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Krark-Clan Ironworks",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gandalf the White",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{7}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Krark-Clan Ironworks"
       ]
     }
   ]

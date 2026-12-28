@@ -7,51 +7,74 @@
 1 Birds of Paradise (dmr) 439
 1 Bloom Tender (ecl) 166
 1 Breeches, Brazen Plunderer (spg) 6
+1 Breeding Pool (trk) 279
 1 Bygone Colossus (eoe) 235
 1 Captain Lannery Storm (fca) 38
 1 Chaos Warp (pw24) 7
-1 Coalition Relic (dmc) 180
+1 Cinder Glade (fic) 380
+1 Coalition Relic (m3c) 286
 1 Command Tower (drc) 59
 1 Conjurer's Closet (inr) 321
+1 Deadeye Navigator (inr) 492
 1 Deflecting Swat (cmm) 214
+1 Displacer Kitten (mb2) 27
 1 Doubling Season (pza) 11
 1 Draconic Visitor (fra) 368
-1 Dragon Tempest (scd) 133
 1 Dragon's Rage Channeler (mb2) 56
+1 Dragon Tempest (scd) 133
 1 Dragonlord's Servant (tdc) 210
 1 Dragonspeaker Shaman (pw25) 3
 1 Exotic Orchard (brc) 185
 1 Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (neo) 141
 1 Fellwar Stone (frc) 57
+6 Forest (mdd) 301
 1 Gamble (dmr) 433
+1 Game Trail (fic) 398
 1 Glorybringer (tdc) 215
 1 Goldspan Dragon (sld) 1780
 1 Grenzo, Havoc Raiser (m3c) 213
+1 Haven of the Spirit Dragon (tdc) 370
 1 Hellkite Tyrant (fic) 295
 1 Helm of the Host (msc) 200
-1 Jeska's Will (sld) 1744
+1 Hinterland Harbor (soc) 381
+3 Island (mdd) 294
+1 Karplusan Forest (eoc) 164
+1 Ketria Triome (plst) IKO-250
+1 Kura, the Boundless Sky (neo) 200
 1 Lathliss, Dragon Queen (fdn) 627
 1 Lightning Bolt (3ed) 162
 1 Lightning Greaves (sld) 1662
+1 Loot, the Pathfinder (dft) 404
 1 Manaform Hellkite (vow) 380
 1 Mind Stone (onc) 137
-18 Mountain (mdd) 298
-1 Mox Amber (brr) 98
+7 Mountain (mdd) 298
 1 Mycosynth Lattice (p23) 3
+1 Old Gnawbone (afr) 296
+1 Omnath, Locus of Mana (cmm) 310
 1 Path of Ancestry (cmm) 661
 1 Planar Bridge (2x2) 313
-1 Purphoros, Bronze-Blooded (thb) 150
 1 Quicksilver Amulet (ulg) 130
 1 Ragavan, Nimble Pilferer (mh2) 315
+1 Rejuvenating Springs (msc) 260
+1 Rhythm of the Wild (pza) 12
+1 Rootbound Crag (fic) 416
 1 Sarkhan, Dragonsoul (sld) 1245
+1 Sarkhan, Soul Aflame (tdc) 301
 1 Scion of Draco (mh2) 323
+1 Scorched Geyser (msc) 264
 1 Scourge of Valkas (scd) 157
 1 Seize the Day (mar) 73
+1 Shivan Reef (m15) 246
 1 Smaug the Magnificent (hob) 229
 1 Sol Ring (fdc) 286
+1 Steam Vents (trk) 298
+1 Stomping Ground (trk) 299
+1 Sulfur Falls (isd) 248
 1 Summon: Bahamut (fin) 356
+1 Talisman of Creativity (msc) 218
 1 Teeka's Dragon (mir) 320
 1 Terror of the Peaks (pspl) 1
+1 Thassa, Deep-Dwelling (sld) 1279
 1 The Fire Crystal (fin) 337
 1 Thran Dynamo (brc) 168
 1 Thundermaw Hellkite (scd) 164
@@ -60,4 +83,5 @@
 1 Urza's Incubator (dmr) 453
 1 Vandalblast (fic) 298
 1 Wood Elves (exo) 130
+1 Yavimaya Coast (soc) 425
 1 Young Pyromancer (2x2) 364

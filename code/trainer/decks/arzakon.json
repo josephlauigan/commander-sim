@@ -1637,7 +1637,7 @@
       "role": "Opponents cast only as sorceries, so they cannot respond to you with spells.",
       "partners": [
         "Doomsday",
-        "Voice of Victory"
+        "Grand Abolisher"
       ],
       "bad": "His +1 gives flash to sorceries only, not to Near-Death Experience.",
       "without": "One fewer lock, and one fewer bounce answer."
@@ -1721,22 +1721,22 @@
       "without": "You lose the cheapest tutor at instant speed."
     },
     {
-      "name": "Voice of Victory",
+      "name": "Snap",
       "qty": 1,
-      "cost": "{1}{W}",
+      "cost": "{1}{U}",
       "mv": 2,
-      "type": "Creature — Human Bard",
-      "text": "Mobilize 2 (Whenever this creature attacks, create two tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.)\nYour opponents can't cast spells during your turn.",
-      "job": "lock",
+      "type": "Instant",
+      "text": "Return target creature to its owner's hand. Untap up to two lands.",
+      "job": "answer",
       "also": [],
       "quiz": true,
-      "role": "Opponents cannot cast spells during your turn.",
+      "role": "Return a creature to its owner's hand and untap up to two lands, so two lands spent on it can be used again.",
       "partners": [
-        "Doomsday",
-        "Necropotence"
+        "Swords to Plowshares",
+        "Path to Exile"
       ],
-      "bad": "It does not stop abilities.",
-      "without": "One fewer lock that comes back for your upkeep."
+      "bad": "It removes a creature only until it is cast again, and it is not a lock.",
+      "without": "One fewer cheap way to move a hate creature or a blocker."
     },
     {
       "name": "Walking Ballista",

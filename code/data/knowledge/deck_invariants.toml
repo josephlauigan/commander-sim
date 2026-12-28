@@ -56,7 +56,7 @@ source = "guide: The packages (Tutors), Game plan; FINDINGS 2026-12-14 (very hig
 [[deck.arzakon.invariant]]
 name = "Locks on opponents' responses"
 count = "cards"
-cards = ["Silence", "Grand Abolisher", "Voice of Victory", "Conqueror's Flail", "Teferi, Time Raveler"]
+cards = ["Silence", "Grand Abolisher", "Conqueror's Flail", "Teferi, Time Raveler"]
 min = 4
 why = "Life is paid down only behind Silence or a static lock."
 source = "guide: The combo turn (setup), Life rules"
@@ -188,7 +188,7 @@ name = "Finishers without a loop"
 count = "cards"
 cards = ["Gray Merchant of Asphodel", "Bolas's Citadel"]
 min = 2
-why = "The two single cards that win without an infinite loop; the flying Vampire army is the other way."
+why = "The two single cards that win without an infinite loop."
 source = "guide: At a glance (Wins), How the deck wins"
 
 [[deck.mikaeus.invariant]]
@@ -450,13 +450,13 @@ source = "guide: At a glance (Bracket 3); the count is the catalog's flag"
 name = "Dragons"
 count = "subtype:Dragon"
 min = 12
-why = "Belbe's Portal names Dragon, and Miirym, Scourge of Valkas, Dragon Tempest and the Dragon discounts need them."
+why = "Belbe's Portal names Dragon, and Scourge of Valkas, Dragon Tempest and the Dragon discounts need them."
 source = "guide: The packages (Dragons)"
 
 [[deck.loot.invariant]]
 name = "Cheat pieces"
 count = "cards"
-cards = ["Quicksilver Amulet", "Belbe's Portal", "Purphoros, Bronze-Blooded", "Triple Triad"]
+cards = ["Quicksilver Amulet", "Belbe's Portal", "Triple Triad"]
 min = 3
 why = "The ways to get a Dragon out without paying its cost."
 source = "guide: The packages (Cheat)"
@@ -472,7 +472,7 @@ source = "guide: The packages (Blink); Oracle text (drafter's reading)"
 [[deck.loot.invariant]]
 name = "Copy pieces"
 count = "cards"
-cards = ["Miirym, Sentinel Wyrm", "The Fire Crystal", "Helm of the Host", "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki"]
+cards = ["The Fire Crystal", "Helm of the Host", "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki"]
 min = 3
 why = "They double Dragons; Helm of the Host also makes a fresh Loot each combat."
 source = "guide: The packages (Copy)"
@@ -504,7 +504,7 @@ source = "guide: The packages (Treasure)"
 [[deck.loot.invariant]]
 name = "Rocks, mana creatures and discounts"
 count = "cards"
-cards = ["Sol Ring", "Arcane Signet", "Mind Stone", "Fellwar Stone", "Thran Dynamo", "Mox Amber", "Coalition Relic", "Birds of Paradise", "Bloom Tender", "Wood Elves", "Urza's Incubator", "Dragonspeaker Shaman", "Dragonlord's Servant", "The Fire Crystal", "Sarkhan, Soul Aflame"]
+cards = ["Sol Ring", "Arcane Signet", "Mind Stone", "Fellwar Stone", "Thran Dynamo", "Talisman of Creativity", "Coalition Relic", "Birds of Paradise", "Bloom Tender", "Wood Elves", "Urza's Incubator", "Dragonspeaker Shaman", "Dragonlord's Servant", "The Fire Crystal", "Sarkhan, Soul Aflame"]
 min = 13
 why = "The curve is high, so the deck needs early mana."
 source = "guide: At a glance (Weak to), Mana"
@@ -515,7 +515,7 @@ confirmed = "2026-12-26"
 [[deck.molecule_man.invariant]]
 name = "Big Eldrazi"
 count = "cards"
-cards = ["Ulamog, the Infinite Gyre", "Ulamog, the Defiler", "Ulamog, the Ceaseless Hunger", "Ulamog's Crusher", "Ulamog's Dreadsire", "Kozilek, Butcher of Truth", "Kozilek, the Great Distortion", "Emrakul, the Exigent Doom", "Artisan of Kozilek", "Desolation Twin", "Spawnsire of Ulamog", "Void Winnower"]
+cards = ["Ulamog, the Infinite Gyre", "Ulamog, the Defiler", "Ulamog, the Ceaseless Hunger", "Ulamog's Crusher", "Ulamog's Dreadsire", "Kozilek, Butcher of Truth", "Kozilek, the Great Distortion", "Emrakul, the Exigent Doom", "Artisan of Kozilek", "Desolation Twin", "Spawnsire of Ulamog"]
 min = 10
 why = "The deck wins by casting these, most often free off the top."
 source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
@@ -602,14 +602,6 @@ why = "Bracket 3 allows three."
 source = "guide: Bracket and Rule 0"
 
 [[deck.captain_sisay.invariant]]
-name = "Emiel"
-count = "cards"
-cards = ["Emiel the Blessed"]
-min = 1
-why = "Emiel is a piece of the deck's one infinite line (with Thousand-Year Elixir and Selvala)."
-source = "guide: How the deck wins; Commander Spellbook"
-
-[[deck.captain_sisay.invariant]]
 name = "Doublers"
 count = "cards"
 cards = ["Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Elesh Norn, Mother of Machines"]
@@ -645,7 +637,7 @@ name = "Finishers"
 count = "cards"
 cards = ["Craterhoof Behemoth", "Finale of Devastation", "Overwhelming Stampede"]
 min = 2
-why = "A loop or a wide board still needs one of these to kill."
+why = "A wide board still needs one of these to finish the game."
 source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
 
 [[deck.captain_sisay.invariant]]
@@ -653,7 +645,7 @@ name = "Protection"
 count = "cards"
 cards = ["Heroic Intervention", "Akroma's Will", "Restoration Angel", "Sunpearl Kirin", "Privileged Position"]
 min = 4
-why = "Sisay and Emiel have no protection of their own and every line needs them."
+why = "Sisay has no protection of her own and the toolbox needs her searches."
 source = "guide: Weak to, Protecting the engine; JD answer 35; floor confirmed by JD 2026-12-26"
 
 [[deck.captain_sisay.invariant]]

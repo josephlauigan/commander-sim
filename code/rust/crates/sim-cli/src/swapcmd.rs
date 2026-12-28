@@ -373,10 +373,10 @@ mod tests {
         let var = check(&s, "loot", k, "Maelstrom Wanderer", &swaps).unwrap();
         let j = base.iter().position(|c| c == out).unwrap();
         assert_eq!((var[ci].as_str(), var[j].as_str()), ("Maelstrom Wanderer", k));
-        // Miirym is a card of the 99, so a plain swap of it is legal next to the commander change
-        let swaps = pairs(&[("Miirym, Sentinel Wyrm", "Swiftfoot Boots")]);
+        // Lathliss is a card of the 99, so a plain swap of it is legal next to the commander change
+        let swaps = pairs(&[("Lathliss, Dragon Queen", "Swiftfoot Boots")]);
         let var = check(&s, "loot", k, "Maelstrom Wanderer", &swaps).unwrap();
-        let j = base.iter().position(|c| c == "Miirym, Sentinel Wyrm").unwrap();
+        let j = base.iter().position(|c| c == "Lathliss, Dragon Queen").unwrap();
         assert_eq!((var[ci].as_str(), var[j].as_str()), ("Maelstrom Wanderer", "Swiftfoot Boots"));
         // the old commander comes back as a card of the 99 in the same run: Wanderer commands, Loot takes the
         // slot of a card of the list

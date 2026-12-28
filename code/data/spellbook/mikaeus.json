@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-27",
+  "fetched": "2026-12-28",
   "deck": "mikaeus",
   "commanders": [
     "Mikaeus, the Unhallowed"
   ],
-  "request_sha256": "516c8c181bc901990dc50cc527f1de4bf303637444e290ff3a93043fc20e83b9",
+  "request_sha256": "5af4067e23c2206372735036e918cc42ba0552b60fe12adf92a7ce7f89f77edd",
   "identity": "B",
   "included": [
     {
@@ -12026,41 +12026,6 @@
       ]
     },
     {
-      "id": "2034-2178-2380",
-      "cards": [
-        {
-          "name": "Thornbite Staff",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodline Keeper // Lord of Lineage",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "Bloodline Keeper // Lord of Lineage doesn't have summoning sickness.\nThornbite Staff is attached to Bloodline Keeper // Lord of Lineage.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 41,
-      "missing": [
-        "Thornbite Staff"
-      ]
-    },
-    {
       "id": "2034-2577-5115",
       "cards": [
         {
@@ -12124,74 +12089,6 @@
       "popularity": 38,
       "missing": [
         "Magus of the Bridge"
-      ]
-    },
-    {
-      "id": "2178-2292-2380",
-      "cards": [
-        {
-          "name": "Thornbite Staff",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodline Keeper // Lord of Lineage",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Bloodline Keeper // Lord of Lineage doesn't have summoning sickness.\nThornbite Staff is attached to Bloodline Keeper // Lord of Lineage.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 37,
-      "missing": [
-        "Thornbite Staff"
-      ]
-    },
-    {
-      "id": "2178-2380-4050",
-      "cards": [
-        {
-          "name": "Thornbite Staff",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodline Keeper // Lord of Lineage",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "Bloodline Keeper // Lord of Lineage doesn't have summoning sickness.\nThornbite Staff is attached to Bloodline Keeper // Lord of Lineage.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 36,
-      "missing": [
-        "Thornbite Staff"
       ]
     },
     {
@@ -13199,41 +13096,6 @@
       "popularity": 13,
       "missing": [
         "Signpost Scarecrow"
-      ]
-    },
-    {
-      "id": "2178-2380-2438",
-      "cards": [
-        {
-          "name": "Thornbite Staff",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodline Keeper // Lord of Lineage",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "Bloodline Keeper // Lord of Lineage doesn't have summoning sickness.\nThornbite Staff is attached to Bloodline Keeper // Lord of Lineage.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 12,
-      "missing": [
-        "Thornbite Staff"
       ]
     },
     {

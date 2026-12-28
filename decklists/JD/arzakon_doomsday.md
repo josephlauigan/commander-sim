@@ -10,7 +10,7 @@ A five-colour Bracket 4 deck that tutors for Doomsday and builds the five-card p
 > - **Bracket:** 4, with four Commander-banned cards allowed by JD's house rule (Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain). Fourteen Game Changers, many tutors, no extra turns, no mass land destruction.
 > - **The engine:** Doomsday (five chosen cards become the library, half your life lost), plus Necropotence (pays life for cards and sets life to exactly 1 at instant speed) or Brainstorm to draw them. Yawgmoth's Bargain is a second life-for-cards engine.
 > - **Four piles:** (1) Near-Death Experience: *At the beginning of your upkeep, if you have exactly 1 life, you win the game.* (2) Zirda, Basalt Monolith, Walking Ballista. (3) Sneak Attack, Kiki-Jiki, Zealous Conscripts. (4) Aggravated Assault and Sword of Feast and Famine. See "Which pile when".
-> - **The lock:** Silence, Grand Abolisher, Voice of Victory and Teferi, Time Raveler stop opponents' responses; **Conqueror's Flail** on a creature is a lock piece that is not a creature. Teferi's Protection holds your life total for pile 1.
+> - **The lock:** Silence, Grand Abolisher and Teferi, Time Raveler stop opponents' responses; **Conqueror's Flail** on a creature is a lock piece that is not a creature. Teferi's Protection holds your life total for pile 1.
 > - **Without Doomsday:** the piles' pieces can simply be tutored. Tinker or Sneak Attack puts Blightsteel Colossus into play; Rings of Brighthearth or Zirda makes Basalt Monolith infinite.
 > - ⚠️ **Weak to:**
 >   - removal on Necropotence: pile 1 then needs Yawgmoth's Bargain or a draw spell (piles 2 to 4 never needed it);
@@ -45,7 +45,7 @@ A five-colour Bracket 4 deck that tutors for Doomsday and builds the five-card p
 - **Other pile pieces (8):** Zirda, Walking Ballista, Rings of Brighthearth, Sneak Attack, Kiki-Jiki, Zealous Conscripts, Aggravated Assault, Sword of Feast and Famine, with Basalt Monolith from the mana package.
   - **Zirda, the Dawnwaker** ({1}{R/W}{R/W}): your non-mana activated abilities cost {2} less, to a minimum of one mana. Besides the Monolith, this makes the Flail's and the Sword's equip {1}, Aggravated Assault {1}{R}{R}, Walking Ballista's counter {2} and Relic of Sauron's draw {1}. Zirda is white, so fodder for Flare of Fortitude when it is not needed.
 - **Protection spells (4):** Silence, Orim's Chant, Flare of Fortitude, Borne Upon a Wind, beside Teferi's Protection above.
-  - **Flare of Fortitude** ({2}{W}{W}, or sacrifice a nontoken white creature): your life total can't change this turn. Never sacrifice Grand Abolisher, Voice of Victory or the Flail carrier, whose lock is what keeps opponents from responding.
+  - **Flare of Fortitude** ({2}{W}{W}, or sacrifice a nontoken white creature): your life total can't change this turn. Never sacrifice Grand Abolisher or the Flail carrier, whose lock is what keeps opponents from responding.
 - **Counterspells (5):** Force of Will, Mana Drain, Pact of Negation, Force of Negation, Swan Song.
   - Cast them from spare mana: no pile's mana count includes one. Force of Will's alternative cost needs 1 life and a blue card, so it cannot be used at 1 life or under a life lock (the {3}{U}{U} cost still can). Pact of Negation only on the combo turn.
 - **Tutors (12):**
@@ -60,7 +60,7 @@ A five-colour Bracket 4 deck that tutors for Doomsday and builds the five-card p
   - **Dockside Extortionist** ({1}{R}) makes a Treasure per opposing artifact and enchantment. Without Leyline of the Guildpact it is red and cannot pay Flare's white-creature cost; with Leyline it can.
 - **Flash sources (2):** Emergence Zone, Borne Upon a Wind. Teferi, Time Raveler's +1 gives flash to sorceries only: Doomsday, not Near-Death Experience.
 - **Fixing (1):** **Leyline of the Guildpact** ({G/W}{G/U}{B/G}{R/G}; free from the opening hand). Lands you control are every basic land type, so each taps for any colour, and each nonland permanent you control is all colours (Blightsteel Colossus is no longer colourless). Pay each hybrid symbol separately: green or white, green or blue, black or green, red or green. Four green pays it; not every mix of four colours does.
-- **Creatures that are not pile pieces (7):** Hexing Squelcher, Grand Abolisher, Voice of Victory, Academy Rector, Platinum Angel, Kyodai, Geist of Saint Thalia.
+- **Creatures that are not pile pieces (6):** Hexing Squelcher, Grand Abolisher, Academy Rector, Platinum Angel, Kyodai, Geist of Saint Thalia.
   - **Grand Abolisher** is the best lock: on your turn, opponents can't cast spells or activate abilities of artifacts, creatures or enchantments. Triggered and land abilities still work.
   - **Hexing Squelcher** makes your spells uncounterable. It is never a pile card.
   - **Academy Rector:** when it dies, exile it and put an enchantment onto the battlefield (Near-Death Experience, Necropotence, Bargain, Sneak Attack, Aggravated Assault).
@@ -69,7 +69,8 @@ A five-colour Bracket 4 deck that tutors for Doomsday and builds the five-card p
   - **Geist of Saint Thalia** ({1}{U}): your noncreature spells cost {1} less (Near-Death Experience, Teferi's Protection, the Monolith, Sneak Attack, the Sword, Assault).
 - **Locks outside the creatures (2):** **Teferi, Time Raveler** (opponents cast only as sorceries) and **Conqueror's Flail** ({2} Equipment, equip {2}): while it is attached to a creature, opponents can't cast spells during your turn. It phases out with Teferi's Protection and phases back in still attached (rules 702.26g and 702.26h). If the carrier leaves, re-equip.
 - **Tinker (2):** Tinker, Blightsteel Colossus. **Tinker** ({2}{U}, sacrifice an artifact: put an artifact from your library onto the battlefield, then shuffle) for the Colossus ({12}, 11/11 trample, infect, indestructible): ten poison loses, so one hit that gets ten damage through kills an opponent; three hits for three opponents. It is exposed until it attacks. Tinker searches only the library, so a drawn Colossus is stuck unless Brainstorm puts it back, Sneak Attack drops it for {R}, or you pay {12}. Other targets: Basalt Monolith, Rings, the Sword, the Flail, Platinum Angel. Never Walking Ballista (X is 0, so it dies).
-- **Interaction (3):** Swords to Plowshares, Path to Exile, Disenchant (Rule of Law, Torpor Orb, Null Rod and the like, at instant speed).
+- **Interaction (4):** Swords to Plowshares, Path to Exile, Disenchant (Rule of Law, Torpor Orb, Null Rod and the like, at instant speed), Snap.
+  - **Snap** ({1}{U}, instant): return a creature to its owner's hand and untap up to two lands, so two lands spent on it can be used again. It removes a hate creature or a blocker for a turn; it is not a lock.
 - **Board insurance (1):** **Planar Collapse** ({1}{W}): at the beginning of each of your upkeeps, if there are four or more creatures on the battlefield, sacrifice it and destroy all creatures. It takes your creatures too (Zirda, Kiki-Jiki, the locks and the Flail carrier included; Blightsteel survives), so tutor for it only against a creature table and deploy your own creatures after it has fired.
 - **Disruption (1):** Duress. Look before you go.
 - **Recovery (1):** Yawgmoth's Will.
@@ -108,7 +109,7 @@ This is pile 1, **Near-Death Experience**: be at exactly 1 life when your next u
 - Necropotence on the battlefield.
 - The Black Lotus token, or another {W}{W}{W}.
 - At least 12 life: Doomsday halves it, four Necropotence payments cost 4 more, and you must still be above 1 until Teferi's Protection is on the stack. With Teferi's Protection already in hand, 10 is enough (three payments). Count the 12 after Mana Crypt's flip.
-- A lock: Grand Abolisher, Voice of Victory or the Flail, or Silence in hand.
+- A lock: Grand Abolisher or the Flail, or Silence in hand.
 - A flash source in your end step: Emergence Zone, or Borne Upon a Wind (cast any time this turn). Necropotence's cards arrive only then, and Near-Death Experience is an enchantment.
 
 **Pile, top to bottom:** Near-Death Experience, Teferi's Protection, Dark Ritual, Flare of Fortitude, a fifth card. The fifth is not needed; if you are one white short, make it Lotus Petal and pay for all five (from 14 life or more).
@@ -212,7 +213,7 @@ Basalt Monolith with **Zirda** (above) or with **Rings of Brighthearth** ({3}; w
 
 ### Protecting the combo
 
-- **Best cover:** Grand Abolisher a turn early (it also stops opponents' activated abilities of artifacts, creatures and enchantments), Silence in hand, and for pile 1 Flare for the upkeep and the Flail on a creature that is not the Flare fodder. Silence, Voice of Victory and the Flail stop spells only.
+- **Best cover:** Grand Abolisher a turn early (it also stops opponents' activated abilities of artifacts, creatures and enchantments), Silence in hand, and for pile 1 Flare for the upkeep and the Flail on a creature that is not the Flare fodder. Silence and the Flail stop spells only.
 - **A counterspell:** Hexing Squelcher makes your spells uncounterable; otherwise Force of Will, Force of Negation, Pact of Negation, Swan Song or Mana Drain. Six pieces in all, about a 55% chance of holding one after 12 cards.
 - **Spells a counter can hit:** pile 1: Silence, Doomsday, Dark Ritual, Near-Death Experience, Teferi's Protection. Pile 2: Doomsday, Brainstorm, the Monolith, Zirda, the Ballista. Pile 3 with Sneak Attack out: only Doomsday and Brainstorm.
 
@@ -288,9 +289,9 @@ Rule numbers are from the Magic Comprehensive Rules; card text is from the card 
 
 **Commander (1).** Arzakon
 
-**Lands (29).** Blood Crypt, Breeding Pool, Command Tower, Emergence Zone, Flooded Strand, Godless Shrine, Hallowed Fountain, Indatha Triome, Marsh Flats, Misty Rainforest, Overgrown Tomb, Raffine's Tower, Raugrin Triome, Sacred Foundry, Savai Triome, Scalding Tarn, Temple Garden, Urborg, Tomb of Yawgmoth, Watery Grave, Zagoth Triome, Mountain, Forest, 2 Island, 3 Plains, 2 Swamp
+**Lands (29).** Blood Crypt, Breeding Pool, Command Tower, Emergence Zone, Flooded Strand, Godless Shrine, Hallowed Fountain, Indatha Triome, Marsh Flats, Misty Rainforest, Overgrown Tomb, Raffine's Tower, Raugrin Triome, Sacred Foundry, Savai Triome, Scalding Tarn, Temple Garden, Urborg, Tomb of Yawgmoth, Watery Grave, Zagoth Triome, 2 Island, 3 Plains, 2 Swamp, 1 Forest, 1 Mountain
 
-**Creatures (14).** Academy Rector, Blightsteel Colossus, Dockside Extortionist, Garth One-Eye, Geist of Saint Thalia, Grand Abolisher, Hexing Squelcher, Kiki-Jiki, Mirror Breaker, Kyodai, Soul of Kamigawa, Platinum Angel, Voice of Victory, Walking Ballista, Zealous Conscripts, Zirda, the Dawnwaker
+**Creatures (13).** Academy Rector, Blightsteel Colossus, Dockside Extortionist, Garth One-Eye, Geist of Saint Thalia, Grand Abolisher, Hexing Squelcher, Kiki-Jiki, Mirror Breaker, Kyodai, Soul of Kamigawa, Platinum Angel, Walking Ballista, Zealous Conscripts, Zirda, the Dawnwaker
 
 **Planeswalkers (1).** Teferi, Time Raveler
 
@@ -298,7 +299,7 @@ Rule numbers are from the Magic Comprehensive Rules; card text is from the card 
 
 **Enchantments (7).** Aggravated Assault, Leyline of the Guildpact, Near-Death Experience, Necropotence, Planar Collapse, Sneak Attack, Yawgmoth's Bargain
 
-**Instants (23).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Dark Ritual, Disenchant, Enlightened Tutor, Flare of Fortitude, Force of Negation, Force of Will, Intuition, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor
+**Instants (24).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Dark Ritual, Disenchant, Enlightened Tutor, Flare of Fortitude, Force of Negation, Force of Will, Intuition, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snap, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor
 
 **Sorceries (12).** Beseech the Mirror, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Doomsday, Duress, Imperial Seal, Night's Whisper, Ponder, Preordain, Tinker, Yawgmoth's Will
 
@@ -377,6 +378,7 @@ Rule numbers are from the Magic Comprehensive Rules; card text is from the card 
 1 Savai Triome
 1 Scalding Tarn
 1 Silence
+1 Snap
 1 Sneak Attack
 1 Snuff Out
 1 Sol Ring
@@ -390,7 +392,6 @@ Rule numbers are from the Magic Comprehensive Rules; card text is from the card 
 1 Tinker
 1 Urborg, Tomb of Yawgmoth
 1 Vampiric Tutor
-1 Voice of Victory
 1 Walking Ballista
 1 Watery Grave
 1 Yawgmoth's Bargain

@@ -6,42 +6,9 @@
   "commanders": [
     "Captain Sisay"
   ],
-  "request_sha256": "c9cb2724b8e752d1483c767ef1a1fa39a0ce8f883484a5bbeed9bb50c3e54262",
+  "request_sha256": "952ef295c376395c6d960278b8af8a6b8f45c3bd1899a291ced99be6924c8369",
   "identity": "GW",
-  "included": [
-    {
-      "id": "527-4499-5295",
-      "cards": [
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thousand-Year Elixir",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{G}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 743
-    }
-  ],
+  "included": [],
   "included_by_changing_commanders": [],
   "almost_included": [
     {
@@ -351,42 +318,6 @@
       ]
     },
     {
-      "id": "2404-4499-7008",
-      "cards": [
-        {
-          "name": "Badgermole Cub",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gaea's Cradle",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite green mana",
-        "Infinite mana lands you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least one additional creature.",
-      "mana": "{1}{G}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 11112,
-      "missing": [
-        "Gaea's Cradle"
-      ]
-    },
-    {
       "id": "1090-4200",
       "cards": [
         {
@@ -596,35 +527,6 @@
       ]
     },
     {
-      "id": "2059-4499",
-      "cards": [
-        {
-          "name": "Village Bell-Ringer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Creatures you control can tap to produce at least {4}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 5317,
-      "missing": [
-        "Village Bell-Ringer"
-      ]
-    },
-    {
       "id": "5702-6441--143",
       "cards": [
         {
@@ -790,41 +692,6 @@
       ]
     },
     {
-      "id": "570-876-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Faeburrow Elder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Lightning Greaves",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana of colors among permanents you control"
-      ],
-      "requires": [],
-      "prerequisites": "There are at least four colors among permanents you control.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2489,
-      "missing": [
-        "Lightning Greaves"
-      ]
-    },
-    {
       "id": "215-527-5295",
       "cards": [
         {
@@ -895,36 +762,6 @@
       ]
     },
     {
-      "id": "372-4499",
-      "cards": [
-        {
-          "name": "Abdel Adrian, Gorion's Ward",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens",
-        "Infinite mana nonland permanents you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Abdel Adrian has exiled nonland permanent card(s) you own that can produce at least {4} on the turn they enter.",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1993,
-      "missing": [
-        "Abdel Adrian, Gorion's Ward"
-      ]
-    },
-    {
       "id": "3755-5295-7686",
       "cards": [
         {
@@ -961,33 +798,6 @@
       ]
     },
     {
-      "id": "1996-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Brood Monitor",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 888,
-      "missing": [
-        "Brood Monitor"
-      ]
-    },
-    {
       "id": "2143-4365",
       "cards": [
         {
@@ -1015,7 +825,7 @@
       ]
     },
     {
-      "id": "527-1322-4499",
+      "id": "527-4499-5295",
       "cards": [
         {
           "name": "Selvala, Heart of the Wilds",
@@ -1024,7 +834,7 @@
           ]
         },
         {
-          "name": "Concordant Crossroads",
+          "name": "Thousand-Year Elixir",
           "zones": [
             "B"
           ]
@@ -1044,9 +854,9 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 690,
+      "popularity": 743,
       "missing": [
-        "Concordant Crossroads"
+        "Emiel the Blessed"
       ]
     },
     {
@@ -1138,64 +948,6 @@
       ]
     },
     {
-      "id": "4499-6111",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dionus, Elvish Archdruid",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana Elves you control can produce",
-        "Infinite untap of Elves you control",
-        "Infinite +1/+1 counters on certain creatures"
-      ],
-      "requires": [],
-      "prerequisites": "Elves you control can tap to produce at least {3}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 446,
-      "missing": [
-        "Dionus, Elvish Archdruid"
-      ]
-    },
-    {
-      "id": "4499-5296",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Workhorse",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Workhorse has at least 4 counters.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 437,
-      "missing": [
-        "Workhorse"
-      ]
-    },
-    {
       "id": "570-1995",
       "cards": [
         {
@@ -1223,77 +975,6 @@
       "popularity": 420,
       "missing": [
         "Gauntlets of Light"
-      ]
-    },
-    {
-      "id": "4249-4499-7008",
-      "cards": [
-        {
-          "name": "Badgermole Cub",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nykthos, Shrine to Nyx",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite green mana",
-        "Infinite mana lands you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Your devotion to any color is at least 7.",
-      "mana": "{3}{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 379,
-      "missing": [
-        "Nykthos, Shrine to Nyx"
-      ]
-    },
-    {
-      "id": "527-3499-4499",
-      "cards": [
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Akroma's Memorial",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{G}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 253,
-      "missing": [
-        "Akroma's Memorial"
       ]
     },
     {
@@ -1425,150 +1106,6 @@
       ]
     },
     {
-      "id": "3291-4499-5295",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Karametra's Acolyte",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thousand-Year Elixir",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite green mana"
-      ],
-      "requires": [],
-      "prerequisites": "Your devotion to green is at least four.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 97,
-      "missing": [
-        "Karametra's Acolyte"
-      ]
-    },
-    {
-      "id": "108-4365-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 89,
-      "missing": [
-        "Eyeless Watcher"
-      ]
-    },
-    {
-      "id": "145-4499-7008",
-      "cards": [
-        {
-          "name": "Badgermole Cub",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Serra's Sanctum",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite green mana",
-        "Infinite mana lands you control can produce",
-        "Infinite white mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least five enchantments.",
-      "mana": "{1}{G}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 81,
-      "missing": [
-        "Serra's Sanctum"
-      ]
-    },
-    {
-      "id": "2038-4365-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 76,
-      "missing": [
-        "Kozilek's Predator"
-      ]
-    },
-    {
       "id": "527-4790-5295",
       "cards": [
         {
@@ -1602,78 +1139,6 @@
       "popularity": 41,
       "missing": [
         "Dino DNA"
-      ]
-    },
-    {
-      "id": "108-4499-6441",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 33,
-      "missing": [
-        "Eyeless Watcher"
-      ]
-    },
-    {
-      "id": "2038-4499-6441",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 29,
-      "missing": [
-        "Kozilek's Predator"
       ]
     },
     {

@@ -6,7 +6,7 @@
   "commanders": [
     "Arzakon"
   ],
-  "request_sha256": "db0f9bc93221306d62814ac1b4bd1d77fa403ed1b5126cbe3fb031e6c35b427f",
+  "request_sha256": "8cd73cc8d7d41dc59bb2539f94c42818e135970c5669eef9283743e70df16e35",
   "identity": "WUBRG",
   "included": [
     {
@@ -466,6 +466,36 @@
       "popularity": 39391,
       "missing": [
         "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "147-802",
+      "cards": [
+        {
+          "name": "Snap",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Dualcaster Mage",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "There is a creature on the battlefield. You control two lands that collectively tap for enough to cast Dualcaster Mage.",
+      "mana": "{2}{U}{R}{R}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 37658,
+      "missing": [
+        "Dualcaster Mage"
       ]
     },
     {
@@ -1648,6 +1678,36 @@
       ]
     },
     {
+      "id": "141-802",
+      "cards": [
+        {
+          "name": "Snap",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Naru Meha, Master Wizard",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "There is a creature on the battlefield. You control two lands that collectively tap for enough to cast Naru Meha.",
+      "mana": "{3}{U}{U}{U}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 5193,
+      "missing": [
+        "Naru Meha, Master Wizard"
+      ]
+    },
+    {
       "id": "81-3750",
       "cards": [
         {
@@ -1979,6 +2039,36 @@
       "popularity": 4164,
       "missing": [
         "Howlsquad Heavy"
+      ]
+    },
+    {
+      "id": "802-4217",
+      "cards": [
+        {
+          "name": "Snap",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Lutri, the Spellchaser",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "There is a creature on the battlefield. You control two lands that collectively tap for enough to cast Lutri.",
+      "mana": "{2}{U}{U/R}{U/R}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 3802,
+      "missing": [
+        "Lutri, the Spellchaser"
       ]
     },
     {
