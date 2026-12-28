@@ -2122,6 +2122,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if let Some(why) = mana::pay_card_from_pool(g, p, c, gn, &pips) {
         return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
     }
+    // Pool payments do not keep the engine's cast-payment record. Announcing further choices (fuse) and cast
+    // triggers need the amount actually paid, including when that amount is zero.
+    g.mana_spent = gn + pips.chars().count() as u32;
+    g.mana_colored = pips.chars().any(|c| c != 'C');
     if life > 0 {
         engine::life::lose_life(g, p, life, Some(p), "other", None)?;
         crate::glog!(g, "  {me} pays {life} life for {cname}'s Phyrexian mana");

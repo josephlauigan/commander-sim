@@ -129,7 +129,6 @@ fn faith_and_grief_with_no_target_resolves_and_goes_on_its_adventure() {
 }
 
 #[test]
-#[ignore = "advc10: Overture's target is not rechecked for hexproof, open"]
 fn overture_checks_that_its_player_may_still_be_targeted() {
     let mut g = game();
     let c = hand(&mut g, P1, &["Jidoor, Aristocratic Capital // Overture"])[0];
@@ -170,7 +169,6 @@ fn an_ai_does_not_waste_settle_on_a_hexproof_attacker() {
 }
 
 #[test]
-#[ignore = "advc10: Settle's land search is no search, open"]
 fn settles_land_search_is_seen_as_a_search() {
     let mut g = game();
     g.active = Some(P0);
@@ -203,7 +201,6 @@ fn a_shield_does_not_save_from_toughness_zero() {
 }
 
 #[test]
-#[ignore = "advc10: a regenerated creature stays in combat, open"]
 fn a_regenerated_attacker_is_removed_from_combat() {
     let mut g = game();
     g.active = Some(P0);
@@ -299,7 +296,6 @@ fn target_permanent_takes_a_land() {
 
 // ------------------------------------------------------------------ cast copies
 #[test]
-#[ignore = "advc10: a free fused cast pays {W}, open"]
 fn a_free_fused_wear_tear_costs_nothing() {
     let mut g = game();
     perm(&mut g, P0, "Sol Ring");
@@ -346,7 +342,6 @@ fn an_ai_copy_of_a_helpful_mode_stays_helpful() {
 }
 
 #[test]
-#[ignore = "advc10: an AI copy of removal loses its only target, open"]
 fn an_ai_copy_of_removal_keeps_its_only_target() {
     let mut g = game();
     let m = perm(&mut g, P0, "Serra Angel");

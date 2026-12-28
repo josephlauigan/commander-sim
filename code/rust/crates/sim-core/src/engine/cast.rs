@@ -2085,7 +2085,7 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
     {
         // "you may choose new targets for the copy": the AI's pick, the original's when it has none
         let (m, q) = crate::dsl::ai_slot_pick(g, p, &slot, ctx.x, None, Some(c));
-        (ctx.target, ctx.face) = if m.is_some() || q.is_some() { (m, q) } else { (old, None) };
+        (ctx.target, ctx.face) = if m.is_some() || q.is_some() { (m, q) } else { (old, old_face) };
         ctx.announced = true;
     }
     // a spell card code aims as it is cast (`impls::aimed`): the AI's pick for the copy, the original's when it has none
@@ -2118,8 +2118,8 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
             ctx.target = Some(b);
         } else if t.has(Tag::Face) && !opps.is_empty() {
             ctx.face = min_by(&opps, |o| g.player(o).life as f64);
-        } else if t.has(Tag::Alsoart) {
-            ctx.target = old; // unchanged: the mode goes with the target
+        } else {
+            (ctx.target, ctx.face) = (old, old_face); // choosing new targets is optional (CR 707.10c)
         }
     }
     ctx

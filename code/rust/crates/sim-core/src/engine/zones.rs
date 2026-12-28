@@ -991,6 +991,14 @@ fn grace_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
 }
 
 // ------------------------------------------------------------------ dying
+/// CR 701.19a: replacing destruction regenerates the permanent, including removing it from combat and all damage.
+fn regenerated(g: &mut Game, m: PermId) {
+    g.perm_mut(m).tapped = true;
+    g.perm_mut(m).data.remove(DataKey::Marked);
+    g.in_combat.retain(|&x| x != m);
+    g.blocking.retain(|&x| x != m);
+}
+
 /// m dies (cause: 'destroy', 'sac', 'sba', 'combat' ...). Python's `die`.
 pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     let p = g.perm(m).owner;
@@ -1015,12 +1023,13 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         && g.perm(m).data.get(DataKey::RegenShield) == Some(&Val::Stamp(g.turn_stamp()))
     {
         g.perm_mut(m).data.remove(DataKey::RegenShield);
-        g.perm_mut(m).tapped = true;
         crate::glog!(g, "    {} regenerates", g.perm(m).name);
+        regenerated(g, m);
         return Ok(());
     }
     // --- Tiers 4/5 (urza-yawgmoth): Welding Jar regenerates an artifact
     if matches!(cause, "destroy" | "combat") && !g.noregen && crate::impls::t45_urza_yawgmoth::welding_jar(g, m)? {
+        regenerated(g, m);
         return Ok(());
     }
     let creature = g.is_creature(m);
@@ -1031,14 +1040,17 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         && !g.noregen
         && (cardcode::try_regenerate(g, m)? || cardcode::ezuri_regen(g, m)?)
     {
+        regenerated(g, m);
         return Ok(());
     }
     if matches!(cause, "destroy" | "combat") && !g.noregen && cardcode::self_regen(g, m)? {
+        regenerated(g, m);
         return Ok(());
     }
-    if cause == "destroy" && creature && g.player(p).regen_turn == Some(g.turn_stamp()) && !g.noregen {
-        g.perm_mut(m).tapped = true;
+    if matches!(cause, "destroy" | "combat") && creature && g.player(p).regen_turn == Some(g.turn_stamp()) && !g.noregen
+    {
         crate::glog!(g, "    {} regenerates", g.perm(m).name);
+        regenerated(g, m);
         return Ok(());
     }
     // Darksteel and Blightsteel Colossus (CR 614): "if it would be put into a graveyard from anywhere, reveal it and shuffle it

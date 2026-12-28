@@ -206,8 +206,9 @@ pub(crate) fn fuse_second(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -
         .filter(|&m| live(g, m) && m != t && crate::engine::values::may_target(g, p, cols, m))
         .filter(|&m| if first_art { is_ench(g, m) } else { is_art(g, m) })
         .collect();
-    // (the spell's own cost is paid by now)
-    if cands.is_empty() || !can_pay_spell(g, p, c, 0, "W", false) {
+    // A fused spell cast without paying its mana cost waives both halves (CR 702.102d).
+    let free = g.mana_spent == 0 || crate::engine::mana::x_free(g, p, c);
+    if cands.is_empty() || (!free && !can_pay_spell(g, p, c, 0, "W", false)) {
         return Ok(());
     }
     let second = if crate::human::is_human(g, p) {
@@ -219,7 +220,7 @@ pub(crate) fn fuse_second(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -
         max_by(&theirs, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
     };
     if let Some(second) = second
-        && pay_spell(g, p, c, 0, "W", false)?
+        && (free || pay_spell(g, p, c, 0, "W", false)?)
     {
         ctx.perms.push(second);
     }

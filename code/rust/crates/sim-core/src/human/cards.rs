@@ -1574,7 +1574,10 @@ fn overture(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let q = cands[k];
     cast_adventure(g, p, c, h, Ctx { face: Some(q), adventure: true, ..Ctx::default() }, |g, who, now| {
         // "target opponent", of whoever controls it now
-        let Some(q) = now.face.filter(|&q| g.player(q).alive && g.opps(who).any(|o| o == q)) else {
+        let Some(q) = now
+            .face
+            .filter(|&q| g.opps(who).any(|o| o == q) && crate::engine::values::may_target_player(g, who, q, colors))
+        else {
             return Ok(false);
         };
         let n = g.player(q).library.len() / 2;

@@ -288,7 +288,7 @@ fn settle_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let n = attacking.into_iter().filter(|&m| !g.perm(m).on_bf).count() as u32;
     if n > 0 && !g.over && g.player(q).alive {
         crate::engine::zones::land_ramp(g, q, n, true)?;
-        crate::human::choices::shuffle_library(g, q);
+        crate::engine::tutors::shuffle_library(g, q);
     }
     Ok(intern("gy"))
 }
