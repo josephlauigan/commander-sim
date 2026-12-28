@@ -278,3 +278,359 @@ fn defiler_pay_life_options_use_the_same_floor_as_trinisphere() {
         "two mana cannot pay Trinisphere even with Defiler"
     );
 }
+
+fn floating(g: &Game) -> u32 {
+    g.player(P).mana.total() + g.player(P).pool.total()
+}
+#[test]
+fn payments_from_every_zone_charge_the_actual_pool_once() {
+    use sim_core::state::{DataKey, Val};
+    // The increase and reduction cancel before the entire price, including optional symbols, is paid.
+    for way in ["hand", "impulse", "will", "emry", "escape", "muldrotha", "retrace", "lurrus", "noctis", "flashback"] {
+        for life_answer in [false, true] {
+            for cancel in [false, true] {
+                let mut g = board();
+                let artifact = matches!(way, "emry" | "muldrotha" | "lurrus" | "noctis");
+                let name = if artifact { "Vault Skirge" } else { "Dismember" };
+                let c = card(&g, name);
+                let w = card(&g, "Wastes");
+                let zone = if matches!(way, "hand" | "impulse") { "hand" } else { "gy" };
+                if zone == "hand" {
+                    g.player_mut(P).hand.push(c);
+                } else {
+                    zones::put_in_gy(&mut g, P, c);
+                }
+                match way {
+                    "impulse" => g.player_mut(P).impulse.push(c),
+                    "will" => {
+                        g.player_mut(P).yawg = true;
+                        g.player_mut(P).yawg_gy.push(c);
+                    }
+                    "emry" => {
+                        let m = perm(&mut g, P, "Emry, Lurker of the Loch");
+                        let st = g.turn_stamp();
+                        g.perm_mut(m).data.set(DataKey::Emry, Val::List(vec![Val::Stamp(st), Val::Card(c)]));
+                    }
+                    "escape" => {
+                        perm(&mut g, P, "Underworld Breach");
+                        g.player_mut(P).gy.extend([w; 3]);
+                    }
+                    "muldrotha" => {
+                        perm(&mut g, P, "Muldrotha, the Gravetide");
+                    }
+                    "retrace" => {
+                        g.player_mut(P).emblems.push(sim_core::impls::t12_windgrace::WRENN_EMBLEM);
+                        g.player_mut(P).hand.push(w);
+                    }
+                    "lurrus" => {
+                        perm(&mut g, P, "Lurrus of the Dream-Den");
+                    }
+                    "noctis" => {
+                        perm(&mut g, P, "Noctis, Prince of Lucis");
+                    }
+                    "flashback" => {
+                        g.player_mut(P).fb_grant = Some((g.turn_stamp(), vec![c]));
+                    }
+                    _ => {}
+                }
+                perm(&mut g, Q, "Sphere of Resistance");
+                perm(&mut g, P, "Jet Medallion");
+                body(&mut g, Q, 8, 8);
+                let symbols = if artifact { 1 } else { 2 };
+                g.player_mut(P).mana.add(Kind::C, 2);
+                g.player_mut(P).mana.add(Kind::B, symbols);
+                let word = if cancel {
+                    "cancel"
+                } else if life_answer && artifact {
+                    "2 life"
+                } else if life_answer {
+                    "4 life"
+                } else {
+                    "{B}"
+                };
+                // A zone/type question is separate from the one payment question.
+                let h = person(&mut g, vec![word]);
+                let before = g.clone();
+                let why = human::cast(&mut g, P, c, zone).unwrap();
+                let seen = h.seen.lock().unwrap();
+                assert!(why.is_none(), "{way} {life_answer} {cancel}: {why:?} {seen:?}");
+                if cancel {
+                    assert_eq!(g.players, before.players, "{way} {seen:?}");
+                    assert_eq!(g.perms, before.perms, "{way} {seen:?}");
+                    assert_eq!(g.log, before.log);
+                    assert_eq!(g.rng, before.rng);
+                } else {
+                    let extra = if way == "noctis" { 3 } else { 0 };
+                    let phy = if life_answer { 2 * symbols as i32 } else { 0 };
+                    assert_eq!(g.player(P).life, 40 - extra - phy, "{way} {seen:?}");
+                    let spent = 1 + if life_answer { 0 } else { symbols };
+                    assert_eq!(floating(&g), 2 + symbols - spent, "{way} {seen:?}");
+                    let prompts =
+                        seen.iter().filter(|(p, _)| p.contains("mana or life") || p.contains("without life")).count();
+                    assert_eq!(prompts, 1, "{way} {seen:?}");
+                }
+            }
+        }
+    }
+}
+#[test]
+fn commander_tax_and_krrik_life_are_paid_from_one_quote() {
+    for life_answer in [false, true] {
+        let mut g = board();
+        perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+        let c = g.player(P).cmd;
+        g.player_mut(P).tax = 6;
+        g.player_mut(P).cmd_in_zone = true;
+        person(&mut g, vec![if life_answer { "6 life" } else { "{B}{B}{B}" }]);
+        let (gn, ps) = legal::base_cost(&g, P, c);
+        assert_eq!((gn, ps), (9, "BBB".into()));
+        g.player_mut(P).mana.add(Kind::C, 10);
+        g.player_mut(P).mana.add(Kind::B, 3);
+        assert!(human::cast(&mut g, P, c, "cmd").unwrap().is_none());
+        assert_eq!(g.player(P).life, if life_answer { 34 } else { 40 });
+        assert_eq!(floating(&g), if life_answer { 4 } else { 1 });
+    }
+}
+#[test]
+fn generated_kill_claims_match_real_combat_with_prevention_and_first_strike() {
+    use sim_core::ai::lethal;
+    let mut errors = vec![];
+    let mut claims = 0;
+    for i in 0u32..4096 {
+        let mut g = board();
+        g.log = None;
+        g.step = Step::Combat;
+        g.player_mut(Q).life = 1 + (i % 9) as i32;
+        let a = body(&mut g, P, 1 + ((i / 7) % 12) as i32, 1 + ((i / 13) % 8) as i32);
+        let b = body(&mut g, Q, ((i / 3) % 7) as i32, 1 + ((i / 17) % 7) as i32);
+        g.perm_mut(a).eot_kw.push("trample");
+        for (m, n) in [(a, i), (b, i / 8)] {
+            for (bit, k) in [
+                (1, "first strike"),
+                (2, "double strike"),
+                (4, "deathtouch"),
+                (8, "lifelink"),
+                (16, "indestructible"),
+                (32, "infect"),
+                (64, "wither"),
+            ] {
+                if n & bit != 0 {
+                    g.perm_mut(m).eot_kw.push(k);
+                }
+            }
+        }
+        if i % 19 == 0 {
+            let m = perm(&mut g, Q, "Gisela, Blade of Goldnight");
+            g.perm_mut(m).tapped = true;
+        }
+        if i % 23 == 0 {
+            let m = perm(&mut g, Q, "Rhox Faithmender");
+            g.perm_mut(m).tapped = true;
+        }
+        let claim = lethal::finishes_through(&g, P, Q, &[a], None);
+        claims += usize::from(claim);
+        if claim {
+            combat::resolve_blocks(&mut g, P, vec![a], Q, vec![(a, b)], &mut 0).unwrap();
+            life::check_state(&mut g).unwrap();
+            if g.player(Q).alive && errors.len() < 20 {
+                errors.push(format!("case {i}: life {} poison {}", g.player(Q).life, g.player(Q).poison));
+            }
+        }
+    }
+    assert!(claims > 100, "too few claims: {claims}");
+    assert!(errors.is_empty(), "false kill claims: {errors:?}");
+}
+#[test]
+fn draw_reserve_handles_skips_elimination_and_empty_library_wins() {
+    for skipped in [false, true] {
+        for gone in [false, true] {
+            let mut g = board();
+            perm(&mut g, P, "The Theorist, Jace Beleren");
+            perm(&mut g, P, "Phyrexian Arena");
+            if skipped {
+                perm(&mut g, Q, "Necropotence");
+            }
+            if gone {
+                life::eliminate(&mut g, R);
+            }
+            let reserve = guards::library_reserve(&g, P);
+            let mut h = search::copy_of(&g);
+            h.step = Step::End;
+            turn::end_step(&mut h, P).unwrap();
+            for q in [Q, R, P] {
+                if !h.player(q).alive {
+                    continue;
+                }
+                turn::step_start(&mut h, q).unwrap();
+                if q != P {
+                    h.step = Step::End;
+                    turn::end_step(&mut h, q).unwrap();
+                }
+            }
+            assert_eq!(reserve, 100 - h.player(P).library.len(), "skipped={skipped}, gone={gone}");
+        }
+    }
+    for winner in ["Laboratory Maniac", "Jace, Wielder of Mysteries"] {
+        let mut g = board();
+        perm(&mut g, P, winner);
+        g.player_mut(P).library.clear();
+        assert!(!guards::empty_is_loss(&g, P));
+        assert_eq!(guards::library_reserve(&g, P), 0);
+        turn::draw_step(&mut g, P).unwrap();
+        assert_eq!(g.winner, Some(P));
+    }
+}
+
+#[test]
+#[ignore = "a8 adversarial: lethal estimate ignores an active fog"]
+fn a_kill_claim_accounts_for_an_existing_fog() {
+    let mut g = board();
+    g.step = Step::Combat;
+    g.player_mut(Q).life = 3;
+    let a = body(&mut g, P, 8, 8);
+    g.perm_mut(a).eot_kw.push("trample");
+    let b = body(&mut g, Q, 1, 1);
+    g.fog = Some(g.turn_stamp());
+    let claim = sim_core::ai::lethal::finishes_through(&g, P, Q, &[a], None);
+    combat::resolve_blocks(&mut g, P, vec![a], Q, vec![(a, b)], &mut 0).unwrap();
+    life::check_state(&mut g).unwrap();
+    assert!(!claim || !g.player(Q).alive, "claim={claim}, actual life={}", g.player(Q).life);
+}
+#[test]
+fn regeneration_between_double_strike_steps_removes_the_blocker_from_combat() {
+    let mut g = board();
+    g.step = Step::Combat;
+    let a = body(&mut g, P, 6, 6);
+    g.perm_mut(a).eot_kw.extend(["double strike", "trample"]);
+    let b = perm(&mut g, Q, "Skithiryx, the Blight Dragon");
+    g.player_mut(Q).mana.add(Kind::B, 2);
+    combat::resolve_blocks(&mut g, P, vec![a], Q, vec![(a, b)], &mut 0).unwrap();
+    life::check_state(&mut g).unwrap();
+    assert!(g.perm(b).on_bf, "Skithiryx regenerates in the first damage step");
+    assert!(g.perm(a).on_bf);
+    assert_eq!(g.player(Q).life, 32, "2 trample first, 6 after regeneration removed the blocker");
+    assert_eq!(g.perm(a).plus, 0, "the regenerated blocker deals no infect damage");
+}
+
+#[test]
+#[ignore = "a8 adversarial: AI Krrik spell discount ignores locked life"]
+fn krrik_cannot_pay_a_spells_black_symbol_with_locked_life() {
+    let mut g = board();
+    perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+    let c = card(&g, "Demonic Tutor");
+    g.player_mut(P).hand.push(c);
+    g.player_mut(P).life_locked = true;
+    g.player_mut(P).mana.add(Kind::C, 1);
+    assert!(
+        !sim_core::ai::brain::pay_x(&mut g, P, c, 0, 1, false).unwrap(),
+        "a locked total cannot pay the black symbol"
+    );
+    assert_eq!(g.player(P).mana.total(), 1, "failed payment consumes nothing");
+}
+
+#[test]
+fn defilers_life_discount_is_a_choice_for_the_person() {
+    for (copies, life_paid, blue_spent) in [(1, 0, 2), (1, 2, 1), (2, 4, 0)] {
+        let mut g = board();
+        // The second Defiler is a token copy; Defiler is not legendary.
+        for _ in 0..copies {
+            perm(&mut g, P, "Defiler of Dreams");
+        }
+        let c = card(&g, "Thassa's Oracle");
+        g.player_mut(P).hand.push(c);
+        g.player_mut(P).mana.add(Kind::U, 3);
+        person(
+            &mut g,
+            vec![match life_paid {
+                0 => "{U}{U}",
+                2 => "2 life",
+                _ => "4 life",
+            }],
+        );
+        assert!(human::cast(&mut g, P, c, "hand").unwrap().is_none());
+        assert_eq!(g.player(P).life, 40 - life_paid);
+        assert_eq!(floating(&g), 3 - blue_spent);
+    }
+}
+
+#[test]
+fn life_payment_legality_is_independent_of_survival_shelters() {
+    for shelter in ["", "Platinum Angel", "Phyrexian Unlife"] {
+        for grace in [false, true] {
+            for locked in [false, true] {
+                for life_total in [-1, 0, 1, 2, 3, 4, 40] {
+                    let mut g = board();
+                    if !shelter.is_empty() {
+                        perm(&mut g, P, shelter);
+                    }
+                    if grace {
+                        let c = card(&g, "Angel's Grace");
+                        g.registry.get(c).unwrap().resolve.unwrap()(&mut g, P, c, &sim_core::state::Ctx::default())
+                            .unwrap();
+                    }
+                    g.player_mut(P).life = life_total;
+                    g.player_mut(P).life_locked = locked;
+                    for cost in [0, 1, 2, 4] {
+                        assert_eq!(
+                            sim_core::engine::mana::can_pay_life(&g, P, cost),
+                            cost == 0 || !locked && life_total >= cost,
+                            "{shelter}, grace={grace}, locked={locked}, life={life_total}, cost={cost}"
+                        );
+                    }
+                    person(&mut g, vec![]);
+                    g.player_mut(P).mana.add(Kind::C, 1);
+                    let c = card(&g, "Dismember");
+                    let ways = legal::payment_ways(&g, P, c, 1, "BB", 0);
+                    assert_eq!(!ways.is_empty(), !locked && life_total >= 4);
+                    let ways = legal::payment_ways(&g, P, c, 1, "BB", 3);
+                    assert_eq!(!ways.is_empty(), !locked && life_total >= 7, "two costs in one payment");
+                }
+            }
+        }
+    }
+}
+#[test]
+#[ignore = "a8 adversarial: Queen of Dale recruit reminder loses its forced-draw flag"]
+fn all_oracle_forced_draw_clauses_have_a_conservative_flag() {
+    // Include reminder text and keyword descriptions, in addition to the author's trigger-only scan.
+    let cache: serde_json::Value = serde_json::from_str(include_str!("../../../../data/scryfall_cache.json")).unwrap();
+    let g = board();
+    let mut misses = vec![];
+    let mut checked = 0;
+    for d in g.db.iter().filter(|d| d.perm || d.land) {
+        let key = d.name.to_lowercase();
+        let Some(r) = cache.get(&key) else {
+            continue;
+        };
+        let mut texts = vec![r["oracle_text"].as_str().unwrap_or("")];
+        for f in r["card_faces"].as_array().into_iter().flatten() {
+            texts.push(f["oracle_text"].as_str().unwrap_or(""));
+        }
+        for text in texts {
+            for line in text.lines() {
+                let l = line.to_lowercase();
+                // Activated choices and explicit optional draws are not a forced draw.
+                if l.starts_with("dredge ")
+                    || l.starts_with("if you would draw ")
+                    || l.contains(':')
+                    || l.contains("may draw")
+                    || l.contains("can't draw")
+                    || l.contains("cannot draw")
+                {
+                    continue;
+                }
+                let forced = ["draw a card", "draw two cards", "draw three cards", "draws a card", "draws two cards"]
+                    .iter()
+                    .any(|x| l.contains(x));
+                if forced {
+                    checked += 1;
+                    if !d.takes_own && !d.takes_others {
+                        misses.push(format!("{}: {line}", d.name));
+                    }
+                }
+            }
+        }
+    }
+    assert!(checked > 50, "{checked}");
+    assert!(misses.is_empty(), "{misses:#?}");
+}
