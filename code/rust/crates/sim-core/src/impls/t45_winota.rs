@@ -49,6 +49,7 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{castable, casts_this_turn};
+use crate::engine::choice::Tgt;
 use crate::engine::control::{Duration, GoadFor, gain_control, goad};
 use crate::engine::life::prevents_damage;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
@@ -335,14 +336,60 @@ fn noon_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res
 
 /// {4}{R}, Sacrifice this enchantment: It deals 5 damage to any target.
 fn noon_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || !pay(g, p, 4, "R", false)? {
+    if !live(g, src) || !can_pay(g, p, 4, "R", false) {
         return Ok(false);
     }
+    let target = if crate::human::is_human(g, p) {
+        let cs = crate::human::choices::damage_targets(g, p, crate::engine::values::colors_of(g, src));
+        let labels = cs.iter().map(|&t| crate::human::legal::describe_target(g, p, t)).collect::<Vec<_>>();
+        let Some(k) = crate::human::choices::choose(
+            g,
+            p,
+            "target",
+            "High Noon: 5 damage to which target?",
+            &labels,
+            Some("cancel"),
+            None,
+        )?
+        else {
+            return Ok(false);
+        };
+        cs.get(k).copied().map(Tgt::from)
+    } else {
+        crate::impls::t3::best_any_pick(g, p, 5)
+    };
+    let Some(t) = target else { return Ok(false) };
+    let target = match t {
+        Tgt::Perm(m) => crate::human::Target::Perm(m),
+        Tgt::Player(q) => crate::human::Target::Player(q),
+        _ => unreachable!(),
+    };
+    pay(g, p, 4, "R", false)?;
+    let cd = g.perm(src).card();
     crate::glog!(g, "  {} sacrifices {NOON}: 5 damage", pname(g, p));
     die(g, src, "sac")?;
-    if ability_window(g, p, None, "5 damage to any target", None, None)? {
-        crate::impls::t3::best_target_any(g, p, 5)?;
-    }
+    let rule = crate::state::AimRule {
+        ok: std::sync::Arc::new(crate::engine::stack::rule::creature_or_walker),
+        more: false,
+        each: false,
+        any: true,
+    };
+    crate::engine::stack::ability_run_at(
+        g,
+        p,
+        None,
+        Some(cd),
+        "5 damage to any target",
+        None,
+        &[target],
+        rule,
+        |g, ts, _| {
+            for &t in ts {
+                crate::impls::t3::hit_any(g, p, Tgt::from(t), 5)?;
+            }
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 

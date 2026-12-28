@@ -359,6 +359,12 @@ fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
 fn call(g: &mut Game, t: &Trigger) -> Res {
     let prev = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
     let r = match &t.act {
+        TrigAct::Grist { p, src } => {
+            let prev = std::mem::replace(&mut g.trig_choice, t.choice.clone());
+            let r = crate::impls::t3::grist_reflexive(g, *p, *src);
+            g.trig_choice = prev;
+            r
+        }
         TrigAct::RivazExile { m } => crate::impls::t45_urdragon::rivaz_exile(g, *m),
         TrigAct::WarpExile { caster, m } => crate::impls::generic_paths::warp_exile(g, *caster, *m),
         TrigAct::Hook { event, call } => {
@@ -435,6 +441,9 @@ fn choose_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
 /// Is this trigger a hook marked `CardImpl::push_choice` for its event (it chooses targets or modes as it goes on the
 /// stack)?
 fn chooses_on_push(g: &Game, t: &Trigger) -> bool {
+    if matches!(t.act, TrigAct::Grist { .. }) {
+        return true;
+    }
     let (TrigAct::Hook { event, .. }, Some(src)) = (&t.act, t.src) else { return false };
     g.perm(src).cd.and_then(|c| g.registry.get(c)).is_some_and(|imp| imp.chooses_on_push(*event))
 }
@@ -527,6 +536,7 @@ const GAME_READ_STAT_PREFIXES: [&str; 2] = ["ty_tn_", "thanos|powerup"];
 fn act_kind(t: &Trigger) -> String {
     match &t.act {
         TrigAct::Hook { event, .. } => format!("{event:?}"),
+        TrigAct::Grist { .. } => "Grist".into(),
         TrigAct::RivazExile { .. } => "RivazExile".into(),
         TrigAct::WarpExile { .. } => "WarpExile".into(),
         TrigAct::EtbOnce { .. } => "EtbOnce".into(),

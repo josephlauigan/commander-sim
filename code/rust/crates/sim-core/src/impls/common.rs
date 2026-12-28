@@ -2099,7 +2099,15 @@ pub fn walker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
         if g.perm(src).loyalty.unwrap() + delta < 0 {
             continue;
         }
-        let Some(u) = (ab.val)(g, p, src) else { continue };
+        let u = match (ab.val)(g, p, src) {
+            Some(u) => u,
+            None if crate::human::is_human(g, p)
+                && (walker_targets(&name, i).is_some() || (name.as_str(), i) == ("Grist, the Hunger Tide", 1)) =>
+            {
+                0.0
+            }
+            None => continue,
+        };
         out.push(Opt {
             utility: u + 0.15 * delta as f64,
             label: format!("{name} {delta:+}"),
@@ -2112,11 +2120,20 @@ pub fn walker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
 fn walker_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
     let ab = walker_abilities(g, src)[i as usize];
     // (a person's walkers ask their targets in `human::walkers`; the AI's picks are never theirs)
-    let aim = if crate::human::is_human(g, p) {
+    let mut aim = if crate::human::is_human(g, p) {
         person_walker_aim(g, p, src, i as usize)?
     } else {
         walker_aim(g, p, src, i as usize)
     };
+    if walker_targets(card_name(g, src), i as usize).is_some() {
+        if let Some(ts) = aim.as_mut() {
+            ts.retain(|t| match *t {
+                Tgt::Perm(m) => walker_target(g, card_name(g, src), i as usize, p, m) && may_hit(g, p, src, m),
+                Tgt::Player(q) => crate::engine::values::may_target_player(g, p, q, colors_of(g, src)),
+                _ => false,
+            });
+        }
+    }
     let perm = aim.iter().flatten().find_map(|&t| if let Tgt::Perm(m) = t { Some(m) } else { None });
     // (a +1 that must have a target can't be activated without one)
     if (card_name(g, src), i) == ("Sorin, Imperious Bloodlord", 0) && perm.is_none() {
@@ -2147,6 +2164,8 @@ fn walker_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
 fn walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Option<Vec<Tgt>> {
     let one = |m: Option<PermId>| m.into_iter().map(Tgt::Perm).collect();
     Some(match (card_name(g, src), i) {
+        ("The Wandering Emperor", 0) => one(super::t3::emperor_plus_target(g, p, src)),
+        ("Wrenn and Six", 1) => super::legends::w6_pick(g, p).into_iter().collect(),
         ("Dakkon, Shadow Slayer", 1) | ("Jace, the Mind Sculptor", 2) | ("Oko, Thief of Crowns", 1) => {
             one(best_opp_creature(g, p, |_| true))
         }
@@ -2191,7 +2210,10 @@ fn walker_targets(name: &str, i: usize) -> Option<(usize, bool)> {
         | ("Oko, Thief of Crowns", 1)
         | ("Teferi, Hero of Dominaria", 1)
         | ("Vraska, Golgari Queen", 1) => (1, false),
-        ("Kaya, Geist Hunter", 0) | ("The Aetherspark", 0) | ("Tyvar Kell", 0) => (1, true),
+        ("Kaya, Geist Hunter", 0) | ("The Aetherspark", 0) | ("Tyvar Kell", 0) | ("The Wandering Emperor", 0) => {
+            (1, true)
+        }
+        ("Wrenn and Six", 1) => (1, false),
         ("Garruk Wildspeaker", 0) => (2, false),
         ("Tamiyo, Field Researcher", 1) => (2, true),
         _ => return None,
@@ -2202,6 +2224,12 @@ fn walker_targets(name: &str, i: usize) -> Option<(usize, bool)> {
 /// effect, or targets nothing
 fn person_walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Res<Option<Vec<Tgt>>> {
     let name = card_name(g, src);
+    if (name, i) == ("Wrenn and Six", 1) {
+        let tg = crate::human::choices::damage_targets(g, p, colors_of(g, src));
+        let labels = tg.iter().map(|&t| crate::human::legal::describe_target(g, p, t)).collect::<Vec<_>>();
+        let k = crate::human::choices::choose_one(g, p, "target", "Wrenn and Six: 1 damage to which target?", &labels)?;
+        return Ok(Some(tg.get(k).copied().map(Tgt::from).into_iter().collect()));
+    }
     if let Some((count, optional)) = walker_targets(name, i) {
         let mut cands: Vec<PermId> = g
             .players
@@ -2319,6 +2347,8 @@ fn walker_target(g: &Game, name: &str, i: usize, p: PlayerId, n: PermId) -> bool
     use crate::engine::stack::rule;
     let colored = || crate::engine::values::colors_of(g, n) != crate::cards::Colors::NONE;
     match (name, i) {
+        ("The Wandering Emperor", 0) => g.is_creature(n),
+        ("Wrenn and Six", 1) => rule::creature_or_walker(g, n),
         ("Dakkon, Shadow Slayer", 1) | ("Jace, the Mind Sculptor", 2) | ("Kaito, Bane of Nightmares", 2) => {
             g.is_creature(n)
         }
@@ -2406,7 +2436,7 @@ pub(crate) fn walker_pay_run(
             ok: std::sync::Arc::new(move |g, m| walker_target(g, &name, i, p, m)),
             more: targets.len() > 1,
             each: true,
-            any: targets.iter().any(|t| matches!(t, Tgt::Player(_))),
+            any: card_name(g, src) == "Wrenn and Six" || targets.iter().any(|t| matches!(t, Tgt::Player(_))),
         };
         crate::engine::stack::ability_run_at(
             g,

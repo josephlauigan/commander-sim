@@ -521,12 +521,82 @@ fn grist_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
     (pval(g, t) >= 4.0 && fod).then(|| pval(g, t) - 2.0)
 }
 
-/// sacrifice a spare creature: destroy their best creature
-fn grist_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let fod: Vec<PermId> = creatures(g, p).into_iter().filter(|&m| spare(g, m, 2.0)).collect();
-    let t = best_opp_creature(g, p, |_| true);
-    if let (Some(f), Some(t)) = (min_by(&fod, |m| pval(g, m)), t) {
+/// -2 has no target; sacrificing a creature creates a separate reflexive trigger (CR 603.12).
+fn grist_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let person = crate::human::is_human(g, p);
+    let fod: Vec<_> = creatures(g, p).into_iter().filter(|&m| person || spare(g, m, 2.0)).collect();
+    let f = if person {
+        let labels = fod
+            .iter()
+            .map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m)))
+            .collect::<Vec<_>>();
+        crate::human::choices::choose(
+            g,
+            p,
+            "choose",
+            "Grist: sacrifice a creature?",
+            &labels,
+            Some("don't sacrifice"),
+            None,
+        )?
+        .map(|k| fod[k])
+    } else {
+        min_by(&fod, |m| pval(g, m))
+    };
+    let Some(f) = f else { return Ok(()) };
+    g.resolving += 1;
+    let r = (|| {
         die(g, f, "sac")?;
+        crate::engine::stack::queue_triggers(
+            g,
+            vec![crate::hooks::Trigger::new(p, Some(src), crate::hooks::TrigAct::Grist { p, src })],
+        )
+    })();
+    g.resolving -= 1;
+    r?;
+    if g.resolving == 0 {
+        crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn grist_reflexive(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
+    let cands = |g: &Game| {
+        g.players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().copied())
+            .filter(|&m| {
+                crate::engine::stack::rule::creature_or_walker(g, m)
+                    && crate::engine::values::may_target(g, p, crate::engine::values::colors_of(g, src), m)
+            })
+            .map(Tgt::Perm)
+            .collect::<Vec<_>>()
+    };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Grist: destroy which creature or planeswalker?", &cands, &legal);
+    let ai = |g: &Game| {
+        let ts = cands(g)
+            .into_iter()
+            .filter_map(|t| match t {
+                Tgt::Perm(m) if g.perm(m).owner != p => Some(m),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        max_by(&ts, |m| pval(g, m)).map(TrigChoice::of_perm)
+    };
+    if let Some(t) = crate::engine::stack::target_window(
+        g,
+        p,
+        Some(src),
+        "destroy target creature or planeswalker",
+        None,
+        &Spec::single(&slot),
+        &ai,
+    )?
+    .and_then(|c| c.perm(0))
+    {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(())
@@ -1412,13 +1482,17 @@ fn emperor_exile(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 
 /// +1: the AI's own best creature (one that can attack first) gets the counter and first strike; with none, nothing
 /// (the ability still adds loyalty). The effect is shared with a person's (`yoshimaru_p7::emp_plus`).
-fn emperor_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+pub(crate) fn emperor_plus_target(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
     let cands: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| super::yoshimaru_p7::emp_legal(g, p, src, m)).collect();
-    let Some(t) = crate::engine::zones::max_by(&cands, |m| pval(g, m) + if g.perm(m).sick { 0.0 } else { 1.0 }) else {
-        return Ok(());
-    };
-    super::yoshimaru_p7::emp_plus(g, p, t)
+    max_by(&cands, |m| pval(g, m) + if g.perm(m).sick { 0.0 } else { 1.0 })
+}
+
+fn emperor_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    for t in super::common::aimed_perms(g, p, |g| emperor_plus_target(g, p, src).into_iter().collect()) {
+        super::yoshimaru_p7::emp_plus(g, p, t)?;
+    }
+    Ok(())
 }
 
 /// used at sorcery speed (its flash is rules2's hand_defend); the -1 Samurai and the +1 are shared with a person's

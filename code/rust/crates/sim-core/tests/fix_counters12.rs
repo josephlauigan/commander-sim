@@ -243,3 +243,140 @@ announced_walker!(teferi_announces, "Teferi, Hero of Dominaria", 1, 1);
 announced_walker!(aetherspark_announces, "The Aetherspark", 0, 1);
 announced_walker!(tyvar_kell_announces, "Tyvar Kell", 0, 1);
 announced_walker!(vraska_announces, "Vraska, Golgari Queen", 1, 1);
+
+announced_walker!(emperor_announces, "The Wandering Emperor", 0, 1);
+announced_walker!(wrenn_announces, "Wrenn and Six", 1, 1);
+
+#[test]
+fn heliod_and_high_noon_announce_their_targets() {
+    for name in ["Heliod, Sun-Crowned", "High Noon"] {
+        for human in [false, true] {
+            let mut g = game();
+            let m = perm(&mut g, P1, name);
+            let c = g.perm(m).card();
+            let t = perm(&mut g, P1, "Grave Titan");
+            g.perm_mut(t).sick = false;
+            g.player_mut(P0).life = 4;
+            lands(&mut g, P1, "Plains", 3, false);
+            lands(&mut g, P1, "Mountain", 6, false);
+            if human {
+                person(&mut g, P1, &[]);
+                mana(&mut g, P1);
+            }
+            let seen = Arc::new(Mutex::new(false));
+            let eye = seen.clone();
+            watch(&mut g, P2, move |g, r| {
+                if priority(r) {
+                    if let Some(it) = g.stack.iter().find(|it| it.card == Some(c)) {
+                        *eye.lock().unwrap() |= it.ctx.target.is_some() || it.ctx.face.is_some();
+                    }
+                    Answer::Action(json!({"do":"pass"}))
+                } else {
+                    Answer::Pick(0)
+                }
+            });
+            if name == "Heliod, Sun-Crowned" && human {
+                let ab = sim_core::human::cards::abilities(&g, P1, m).unwrap().remove(0);
+                (ab.act)(&mut g, P1, m).unwrap();
+            } else {
+                let opts = g.registry.get(c).unwrap().options.unwrap()(&mut g, m, P1, Some(false)).unwrap();
+                let Action::Ability { src, f, arg } = opts
+                    .first()
+                    .and_then(|o| o.act.clone())
+                    .unwrap_or_else(|| panic!("{name}, human={human}: no ability"))
+                else {
+                    unreachable!()
+                };
+                assert!(f(&mut g, src, P1, arg).unwrap());
+            }
+            assert!(*seen.lock().unwrap(), "{name}, human={human}: target on stack: {}", log(&g));
+        }
+    }
+}
+
+announced_walker!(grist_announces_its_reflexive_trigger, "Grist, the Hunger Tide", 1, 1);
+
+#[test]
+fn redirecting_a_multi_target_ability_does_not_duplicate_a_target() {
+    let mut g = game();
+    let src = perm(&mut g, P1, "Garruk Wildspeaker");
+    lands(&mut g, P1, "Command Tower", 1, true);
+    lands(&mut g, P1, "Ancient Tomb", 1, true);
+    lands(&mut g, P1, "Forest", 1, true);
+    let ls = g.player(P1).lands.clone();
+    let rule = sim_core::state::AimRule {
+        ok: Arc::new(|g, m| !stack::rule::nonland(g, m)),
+        more: true,
+        each: true,
+        any: false,
+    };
+    let ctx =
+        Ctx { source: Some(src), target: Some(ls[0]), perms: vec![ls[1]], aim_rule: Some(rule), ..Ctx::default() };
+    let card = g.db.id("Garruk Wildspeaker").unwrap();
+    let mut it = stack::spell_item(&mut g, P1, card, ctx, 5.0);
+    it.kind = sim_core::state::StackKind::Ability;
+    it.zone = "ability";
+    let id = stack::push_item(&mut g, it);
+    hand(&mut g, P0, &["Deflecting Swat"]);
+    pool(&mut g, P0, &[('R', 3)]);
+    let seen = Arc::new(Mutex::new(0));
+    let eye = seen.clone();
+    let mut done = false;
+    watch(&mut g, P0, move |g, r| {
+        if priority(r) {
+            let go = !done && !g.stack.is_empty();
+            done |= go;
+            return Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) });
+        }
+        if r.prompt.contains("new target") {
+            *eye.lock().unwrap() += 1;
+            assert!(
+                r.choices.iter().skip(1).all(|s| !s.contains("Command Tower") && !s.contains("Ancient Tomb")),
+                "already targeted lands cannot be chosen again: {r:?}"
+            );
+        }
+        Answer::Pick(0)
+    });
+    stack::window_pushed(&mut g, P1, id, false).unwrap();
+    assert_eq!(*seen.lock().unwrap(), 2);
+}
+#[test]
+fn grist_may_decline_the_sacrifice() {
+    let mut g = game();
+    let grist = perm(&mut g, P1, "Grist, the Hunger Tide");
+    g.perm_mut(grist).loyalty = Some(5);
+    let mine = perm(&mut g, P1, "Llanowar Elves");
+    let theirs = perm(&mut g, P0, "Grave Titan");
+    watch(&mut g, P1, |_, r| {
+        if priority(r) {
+            Answer::Action(json!({"do":"pass"}))
+        } else if r.prompt.contains("sacrifice a creature?") {
+            Answer::Decline
+        } else {
+            Answer::Pick(0)
+        }
+    });
+    let opts = sim_core::impls::common::walker_options(&mut g, grist, P1, Some(false)).unwrap();
+    let act = opts.into_iter().filter_map(|o| o.act).find(|a| matches!(a, Action::Ability { arg: 1, .. })).unwrap();
+    let Action::Ability { src, f, arg } = act else { unreachable!() };
+    assert!(f(&mut g, src, P1, arg).unwrap());
+    assert!(g.perm(mine).on_bf && g.perm(theirs).on_bf);
+    assert_eq!(g.perm(grist).loyalty, Some(3));
+}
+
+#[test]
+fn a_persons_loyalty_targets_are_not_limited_to_the_ais_value_threshold() {
+    let mut g = game();
+    let m = perm(&mut g, P1, "Freyalise, Llanowar's Fury");
+    let t = perm(&mut g, P1, "Sol Ring");
+    person(&mut g, P1, &["Sol Ring"]);
+    let opts = sim_core::impls::common::walker_options(&mut g, m, P1, Some(false)).unwrap();
+    let act = opts
+        .into_iter()
+        .filter_map(|o| o.act)
+        .find(|a| matches!(a, Action::Ability { arg: 1, .. }))
+        .expect("a person can destroy their own low-value artifact");
+    let Action::Ability { src, f, arg } = act else { unreachable!() };
+    assert!(f(&mut g, src, P1, arg).unwrap());
+    assert!(!g.perm(t).on_bf);
+}

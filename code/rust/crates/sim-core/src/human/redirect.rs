@@ -213,7 +213,17 @@ fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>,
     let old = held(&it.ctx, old);
     if it.kind == crate::state::StackKind::Ability {
         // an ability: the permanents its own restriction allows (the card's spell targeting is not the ability's)
-        let tg = stack::ability_new_all(g, it).into_iter();
+        let mut slot = it.clone();
+        match old {
+            Old::Perm(m) => (slot.ctx.target, slot.ctx.face) = (Some(m), None),
+            Old::Player(p) => (slot.ctx.target, slot.ctx.face) = (None, Some(p)),
+            _ => return vec![],
+        }
+        let taken = by_object(&it.ctx);
+        let tg = stack::ability_new_all(g, &slot).into_iter().filter(|t| match *t {
+            Target::Perm(m) => !taken.contains(&Old::Perm(m)),
+            Target::Player(p) => !taken.contains(&Old::Player(p)),
+        });
         return tg.map(|t| (legal::describe_target(g, q, t), New::Target(t))).collect();
     }
     let (caster, Some(card)) = (it.controller, it.card) else { return vec![] };

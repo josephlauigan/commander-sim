@@ -1591,10 +1591,21 @@ fn heliod_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay(g, p, 1, "W", false)?;
-    if ability_window(g, p, Some(src), "lifelink", None, None)? && heliod_grant_legal(g, p, src, t) {
-        crate::impls::partials::eot_kw(g, t, intern("lifelink"));
-        crate::glog!(g, "    {} gains lifelink until end of turn (Heliod)", g.perm(t).name);
-    }
+    crate::engine::stack::ability_run_on(
+        g,
+        p,
+        src,
+        "lifelink",
+        t,
+        move |g, m| g.is_creature(m) && m != src,
+        |g, t| {
+            if heliod_grant_legal(g, p, src, t) {
+                crate::impls::partials::eot_kw(g, t, intern("lifelink"));
+                crate::glog!(g, "    {} gains lifelink until end of turn (Heliod)", g.perm(t).name);
+            }
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 

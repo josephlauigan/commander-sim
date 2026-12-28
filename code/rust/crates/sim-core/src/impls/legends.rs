@@ -1123,14 +1123,18 @@ fn w6_ping_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
     (pval(g, t) >= 1.5).then(|| pval(g, t))
 }
 
-fn w6_ping(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_creature(g, p, |m| etgh(g, m) <= 1) {
-        apply_removal(g, Some(p), t, "dmg1", None)?;
-    } else {
+pub(crate) fn w6_pick(g: &Game, p: PlayerId) -> Option<crate::engine::choice::Tgt> {
+    use crate::engine::choice::Tgt;
+    best_opp_creature(g, p, |m| etgh(g, m) <= 1).map(Tgt::Perm).or_else(|| {
         let opps: Vec<PlayerId> = g.opps(p).collect();
-        if let Some(q) = first_min(&opps, |q| g.player(q).life) {
-            lose_life(g, q, 1, Some(p), "burn", Some(true))?;
-        }
+        first_min(&opps, |q| g.player(q).life).map(Tgt::Player)
+    })
+}
+
+fn w6_ping(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    let ts = g.walker_aim.take().unwrap_or_else(|| w6_pick(g, p).into_iter().collect());
+    for t in ts {
+        super::t3::hit_any(g, p, t, 1)?;
     }
     Ok(())
 }

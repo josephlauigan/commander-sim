@@ -1536,18 +1536,13 @@ mod walk {
         ("Vraska, Betrayal's Sting", "person use 0", "proliferate"),
         ("Vraska, Golgari Queen", "ai use 0", "sacrifice and draw"),
         ("Vraska, Golgari Queen", "person use 0", "sacrifice and draw"),
+        ("Grist, the Hunger Tide", "ai use 1", "the loyalty ability targets nothing; its separate reflexive trigger is tested in fix_counters12"),
+        ("Grist, the Hunger Tide", "person use 1", "the loyalty ability targets nothing; its separate reflexive trigger is tested in fix_counters12"),
         // known open
         ("Ajani, Sleeper Agent", "ai use 1", "open: the target is not on the item"),
         ("Ajani, Sleeper Agent", "person use 1", "open: the target is not on the item"),
         ("Calix, Destiny's Hand", "ai use 1", "open: the target is not on the item"),
         ("Calix, Destiny's Hand", "person use 1", "open: the target is not on the item"),
-        ("Grist, the Hunger Tide", "ai use 1", "open: the reflexive trigger is no item of its own"),
-        ("Grist, the Hunger Tide", "person use 1", "open: the reflexive trigger is no item of its own"),
-        ("Heliod, Sun-Crowned", "ai use 0", "open: the target is not on the item"),
-        ("High Noon", "ai use 0", "open: the target is not on the item"),
-        ("High Noon", "person use 0", "open: the target is not on the item"),
-        ("The Wandering Emperor", "ai use 0", "open: the target is not on the item"),
-        ("Wrenn and Six", "ai use 1", "open: the target is not on the item"),
     ];
 
     #[test]

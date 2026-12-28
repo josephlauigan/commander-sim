@@ -1356,6 +1356,8 @@ impl Trigger {
 /// What a trigger does when it resolves.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TrigAct {
+    /// Grist's reflexive "when you do" after its -2 sacrifices a creature (CR 603.12).
+    Grist { p: PlayerId, src: PermId },
     /// A dies-exile ability granted to a spell by Rivaz.
     RivazExile { m: PermId },
     /// a warped permanent's delayed exile (`generic_paths::warp_exile`), put on the stack with the other
