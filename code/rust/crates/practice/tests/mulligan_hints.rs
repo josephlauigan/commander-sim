@@ -17,11 +17,11 @@ use sim_core::state::Game;
 /// is the retired test seat (`testkit::retired_decks`, its real list), built the way the engine tests build theirs
 fn game_with(deck: &str, hand: &[&str]) -> (Game, PlayerId) {
     let e = engine();
-    let others = ["noctis", "zirda", "tymna_esior", "molecule_man"];
+    let others = ["noctis", "loot", "tymna_esior", "molecule_man"];
     let mut seats: Vec<String> = vec![deck.to_string()];
     seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
     let mut g = if ["sheoldred", "gix", "karn_gilded", "scion_dragons_retired"].contains(&deck) {
-        sim_core::testkit::table(&[deck, "cloud", "zirda", "tymna_esior"])
+        sim_core::testkit::table(&[deck, "cloud", "loot", "tymna_esior"])
     } else {
         practice::session::setup::build_game(&e, settings("loose", "adaptive", 1.0).unwrap(), 77, &seats, &[])
             .unwrap()
@@ -236,7 +236,7 @@ fn tymna_one_lander_with_too_little_fast_mana_goes_back() {
 /// Cloud's retired test seat (`testkit::retired_decks`: its real list and its retired plan file): the practice setup no
 /// longer offers the deck, so the seat is built the way the engine tests build theirs
 fn cloud_game_with(hand: &[&str]) -> (Game, PlayerId) {
-    let mut g = sim_core::testkit::table(&["cloud", "sheoldred", "zirda", "tymna_esior"]);
+    let mut g = sim_core::testkit::table(&["cloud", "sheoldred", "loot", "tymna_esior"]);
     let p = PlayerId(0);
     for n in hand {
         let i = g
@@ -336,9 +336,8 @@ fn karn_gilded_and_sheoldred_have_no_table_and_say_so() {
 #[test]
 fn the_verdict_is_keeps_hand_over_many_hands() {
     let e = engine();
-    for deck in ["tymna_esior", "molecule_man", "captain_sisay", "noctis", "zirda", "kraum-tymna-blue-breach-midrange"]
-    {
-        let others = ["noctis", "zirda", "tymna_esior", "molecule_man"];
+    for deck in ["tymna_esior", "molecule_man", "captain_sisay", "noctis", "loot", "kraum-tymna-blue-breach-midrange"] {
+        let others = ["noctis", "loot", "tymna_esior", "molecule_man"];
         let mut seats: Vec<String> = vec![deck.to_string()];
         seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
         for seed in 0..12u64 {

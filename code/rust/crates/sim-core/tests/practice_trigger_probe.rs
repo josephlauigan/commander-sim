@@ -1002,12 +1002,10 @@ const TO_FIX: &[&str] = &[
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
     "tymna_esior: Hullbreaker Horror (Main1)", // found 2026-12-27 (JD put it in the Tymna/Esior list): the cast trigger ("choose up to one": return a spell or a nonland permanent) resolves without asking the person; cause not investigated, open for JD (not accepted).
     "noctis: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 in the Jin-Gitaxias list, in the Noctis list since 2026-12-27: the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
-    "captain_sisay: Avenger of Zendikar (Main1, SelfEnter)", // found 2026-12-13 (JD put it in the Emiel list): the landfall "you may put a +1/+1 counter on each Plant creature you control" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
-    "captain_sisay: Awakening Zone (Start)", // found 2026-12-08 (JD put it in the Emiel list): the upkeep "you may create a Spawn" is chosen for the person, who is not asked; cause not investigated, open for JD (not accepted).
     "mikaeus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
-    "zirda: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (Start)", // found 2026-12-19 (JD put it in the Zirda list): the driven chapter ("you may discard up to two cards, then draw that many") resolves without asking; cause not investigated, open for JD (not accepted).
-    "zirda: Goldspan Dragon (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the attack/target Treasure trigger resolves without asking the person; cause not investigated, open for JD (not accepted).
-    "zirda: Grenzo, Havoc Raiser (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the combat-damage "choose one" resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "loot: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (Start)", // found 2026-12-19 (JD put it in the Zirda list): the driven chapter ("you may discard up to two cards, then draw that many") resolves without asking; cause not investigated, open for JD (not accepted).
+    "loot: Goldspan Dragon (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the attack/target Treasure trigger resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "loot: Grenzo, Havoc Raiser (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the combat-damage "choose one" resolves without asking the person; cause not investigated, open for JD (not accepted).
     "molecule_man: Bag of Holding (Activate(1))", // found 2026-12-21 (JD put it in the Molecule Man list, the Library of Leng package): the {2}, {T} loot (draw, then discard) resolves without asking the person; Bag of Holding is Partial (its discard-exile trigger is not modelled); cause not investigated, open for JD (not accepted).
 ];
 
@@ -1174,26 +1172,46 @@ const UNPROBED: &[(&str, &str)] = &[
         "molecule_man: Ulamog, the Infinite Gyre",
         "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
-    ("zirda: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
+    ("loot: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
-        "zirda: Belbe's Portal",
+        "loot: Belbe's Portal",
         "found 2026-12-19 (JD put it in the Zirda list): Unmodeled; no choice fired in the driven moments; open for JD (not accepted).",
     ),
     (
-        "zirda: Captain Lannery Storm",
+        "loot: Captain Lannery Storm",
         "found 2026-12-19 (JD put it in the Zirda list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "zirda: Purphoros, Bronze-Blooded",
+        "loot: Purphoros, Bronze-Blooded",
         "found 2026-12-19 (JD put it in the Zirda list): Partial; no choice fired in the driven moments; open for JD (not accepted).",
-    ),
-    (
-        "zirda: Zirda, the Dawnwaker",
-        "found 2026-12-19 (JD put it in the Zirda list): Partial, body only; no choice fired in the driven moments; open for JD (not accepted).",
     ),
     (
         "captain_sisay: The Mind Stone",
         "its end-step ability exists only once the stone is harnessed ({5}{W}): the driven moments never harness it, so the trigger does not fire",
+    ),
+    (
+        "arzakon: Zirda, the Dawnwaker",
+        "found 2026-12-27 (JD put it in the Arzakon list): Partial, body only; no choice fired in the driven moments; open for JD (not accepted).",
+    ),
+    (
+        "captain_sisay: Heroes' Podium",
+        "found 2026-12-27 (JD put it in the Captain Sisay list): Unmodeled; no choice fired in the driven moments; open for JD (not accepted).",
+    ),
+    (
+        "captain_sisay: Patriar's Seal",
+        "found 2026-12-27 (JD put it in the Captain Sisay list): the untap is the AI's hand-written path; no choice fired in the driven moments; open for JD (not accepted).",
+    ),
+    (
+        "captain_sisay: Thousand-Year Elixir",
+        "found 2026-12-27 (JD put it in the Captain Sisay list): the untap is the AI's hand-written path; no choice fired in the driven moments; open for JD (not accepted).",
+    ),
+    (
+        "loot: Haven of the Spirit Dragon",
+        "found 2026-12-27 (JD put it in the Loot list): the return from the graveyard is the AI's hand-written path; no choice fired in the driven moments; open for JD (not accepted).",
+    ),
+    (
+        "loot: Sarkhan, Soul Aflame",
+        "found 2026-12-27 (JD put it in the Loot list): the may-become-a-copy trigger is unparsed; no choice fired in the driven moments; open for JD (not accepted).",
     ),
 ];
 

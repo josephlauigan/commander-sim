@@ -345,7 +345,7 @@ fn heroic_intervention_saves_prayer_but_flawless_maneuver_does_not() {
 
 #[test]
 fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
-    let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/captain_sisay_legends.md");
     let d = deck("captain_sisay");
     let block = guide.split("## Import list").nth(1).unwrap().split("```").nth(1).unwrap();
     let mut imported = Vec::new();
@@ -398,7 +398,7 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     }
     let cache: Value =
         serde_json::from_str(&std::fs::read_to_string(data_dir().join("scryfall_cache.json")).unwrap()).unwrap();
-    for (heading, ty, count) in [("Enchantments", "Enchantment", 11), ("Instants", "Instant", 7)] {
+    for (heading, ty, count) in [("Enchantments", "Enchantment", 9), ("Instants", "Instant", 7)] {
         assert!(guide.contains(&format!("**{heading} ({count}).**")));
         assert_eq!(
             exported
@@ -418,19 +418,24 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     for line in section.lines().filter(|l| l.starts_with("**")) {
         let (heading, names) = line.split_once(".** ").unwrap();
         let declared: usize = heading.split('(').nth(1).unwrap().trim_end_matches(')').parse().unwrap();
-        let entries: Vec<_> =
-            if heading.starts_with("**Commander") { vec![names] } else { names.split(", ").collect() };
+        // Full card names can contain the same comma used between entries (Boseiju, Who Endures).
+        let mut rest = names;
         let mut count = 0;
-        for name in entries {
-            let (n, name) = if let Some((n, rest)) = name.split_once(' ')
-                && let Ok(n) = n.parse::<usize>()
-            {
-                (n, rest)
-            } else {
-                (1, name)
-            };
+        while !rest.is_empty() {
+            let (n, text) = rest
+                .split_once(' ')
+                .and_then(|(n, text)| n.parse::<usize>().ok().map(|n| (n, text)))
+                .unwrap_or((1, rest));
+            let name = exported
+                .iter()
+                .filter(|name| {
+                    text.strip_prefix(name.as_str()).is_some_and(|tail| tail.is_empty() || tail.starts_with(", "))
+                })
+                .max_by_key(|name| name.len())
+                .unwrap_or_else(|| panic!("unknown type-list entry: {text}"));
             typed.extend(std::iter::repeat_n(normalize(name), n));
             count += n;
+            rest = text.strip_prefix(name.as_str()).unwrap().trim_start_matches(", ");
         }
         assert_eq!(count, declared, "{heading}");
     }
@@ -442,7 +447,10 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     // it is no longer in the captain_sisay ownership rows (stale ownership rows are rejected by the cardgen list contract)
     for flag in ["have", "proxy", "missing"] {
         let rows = ownership["deck"]["captain_sisay"][flag].as_array().unwrap();
-        assert!(!rows.iter().any(|v| v.as_str() == Some(PRAYER) || v.get("card").and_then(|c| c.as_str()) == Some(PRAYER)), "{flag}");
+        assert!(
+            !rows.iter().any(|v| v.as_str() == Some(PRAYER) || v.get("card").and_then(|c| c.as_str()) == Some(PRAYER)),
+            "{flag}"
+        );
     }
     // JD's marks of 2026-12-09 (PR #479) and 2026-12-19: Privileged Position and Eternal Witness are proxies; Grand Abolisher
     // and Clever Concealment left the list on 2026-12-20 (the Captain Sisay pairs) and left its ownership rows with it, and the
@@ -452,26 +460,53 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     for incoming in ["Privileged Position", "Eternal Witness"] {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
-    for incoming in [
-        "Three Tree City",
-        "Elspeth, Storm Slayer",
-        "Mondrak, Glory Dominus",
-        "Selvala, Heart of the Wilds",
-    ] {
+    for incoming in
+        ["Three Tree City", "Elspeth, Storm Slayer", "Mondrak, Glory Dominus", "Selvala, Heart of the Wilds"]
+    {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
-    assert!(ownership["deck"]["captain_sisay"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some("Emiel the Blessed")));
+    assert!(
+        ownership["deck"]["captain_sisay"]["have"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v.as_str() == Some("Emiel the Blessed"))
+    );
     // 2026-12-24 (JD): Master Chef (a proxy) left for Conjurer's Closet (JD's copy)
     // 2026-12-26 (JD): Inspiring Leader (a proxy) left for All-Fates Stalker and Ojer Taq for Meltstrider Eulogist (both JD's copies)
-    for cut in ["Grand Abolisher", "Clever Concealment", "Master Chef", "Inspiring Leader", "Ojer Taq, Deepest Foundation // Temple of Civilization"] {
+    for cut in [
+        "Grand Abolisher",
+        "Clever Concealment",
+        "Master Chef",
+        "Inspiring Leader",
+        "Ojer Taq, Deepest Foundation // Temple of Civilization",
+    ] {
         assert!(!proxy.iter().any(|v| v.as_str() == Some(cut)), "{cut} left the deck");
     }
-    for owned in ["Worldly Tutor", "Natural Order", "Reclamation Sage", "Wood Elves", "Conjurer's Closet", "Captain Sisay", "All-Fates Stalker", "Meltstrider Eulogist"] {
+    for owned in [
+        "Worldly Tutor",
+        "Natural Order",
+        "Reclamation Sage",
+        "Captain Sisay",
+        "All-Fates Stalker",
+        "Meltstrider Eulogist",
+        "Yoshimaru, Ever Faithful",
+        "Minas Tirith",
+    ] {
         assert!(
             ownership["deck"]["captain_sisay"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(owned)),
             "{owned} is have"
         );
         assert!(!proxy.iter().any(|v| v.as_str() == Some(owned)), "{owned} is not a proxy");
+    }
+    // 2026-12-27: the legends package leaves no ownership rows for either cut.
+    for cut in ["Wood Elves", "Conjurer's Closet"] {
+        for flag in ["have", "proxy", "missing"] {
+            assert!(
+                !ownership["deck"]["captain_sisay"][flag].as_array().unwrap().iter().any(|v| v.as_str() == Some(cut)),
+                "{cut} left {flag}"
+            );
+        }
     }
     // JD owns Badgermole Cub (2026-12-08): `have`, not a proxy
     assert!(

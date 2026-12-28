@@ -105,6 +105,24 @@ const GARDEN_PAIRS: &[(&str, &str)] = &[("Canopy Vista", "Temple Garden")];
 // 2026-12-27 (JD): Fyndhorn Elves (a proxy) out for Umezawa's Jitte (JD's copy, from the broken-up Jin-Gitaxias deck)
 const JITTE_PAIRS: &[(&str, &str)] = &[("Fyndhorn Elves", "Umezawa's Jitte")];
 
+// 2026-12-27 (JD): the legends toolbox, twelve pairs, applied last, after the Jitte pair. One Plains becomes Minas Tirith;
+// Yoshimaru and Minas Tirith are JD's copies, the other ten incoming cards are proxies (provisional)
+const LEGEND_PAIRS: &[(&str, &str)] = &[
+    ("Avenger of Zendikar", "Yoshimaru, Ever Faithful"),
+    ("Plains", "Minas Tirith"),
+    ("Parallel Lives", "Thousand-Year Elixir"),
+    ("Eldritch Evolution", "Reki, the History of Kamigawa"),
+    ("Eyeless Watcher", "Loran of the Third Path"),
+    ("Kozilek's Predator", "Flowering of the White Tree"),
+    ("Awakening Zone", "Shalai, Voice of Plenty"),
+    ("Doubling Season", "Heroes' Podium"),
+    ("Conjurer's Closet", "Thalia, Heretic Cathar"),
+    ("Wood Elves", "Urza's Ruinous Blast"),
+    ("Bloom Tender", "Patriar's Seal"),
+    ("Birds of Paradise", "Relic of Legends"),
+];
+const LEGEND_OWNED: &[&str] = &["Yoshimaru, Ever Faithful", "Minas Tirith"];
+
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
 Akroma's Will
@@ -228,7 +246,7 @@ fn retired_seat_preserves_the_original_commander_and_card_multiset() {
 }
 
 #[test]
-fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_commander_change() {
+fn live_list_is_exactly_the_approved_pairs_placements_faster_package_commander_change_and_legends() {
     let d = deck("captain_sisay");
     let mut expected = counts(BASELINE.lines());
     for &(out, incoming) in PAIRS {
@@ -283,6 +301,14 @@ fn live_list_is_exactly_the_approved_pairs_placements_and_faster_package_and_com
         assert_eq!(expected.remove(out), Some(1), "Jitte cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Jitte card {incoming}");
     }
+    for &(out, incoming) in LEGEND_PAIRS {
+        if out == "Plains" {
+            *expected.get_mut(out).unwrap() -= 1;
+        } else {
+            assert_eq!(expected.remove(out), Some(1), "legends cut {out}");
+        }
+        assert_eq!(expected.insert(incoming, 1), None, "legends card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     // Captain Sisay is the commander; Emiel the Blessed is one of the 99
@@ -304,6 +330,7 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
         .chain(SISAY_PAIRS)
         .chain(DECEMBER_26_PAIRS)
         .chain(JITTE_PAIRS)
+        .chain(LEGEND_PAIRS)
     {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
@@ -386,17 +413,11 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     // (five of the eight, Aura Shards, Enlightened Tutor, Teferi's Protection, Village Bell-Ringer and Dionus, left on 2026-12-19:
     // they have no ownership row now and are skipped here)
     for &(_, n) in PAIRS {
-        if BRACKET3_PAIRS.iter().chain(SISAY_PAIRS).any(|&(out, _)| out == n) {
+        if BRACKET3_PAIRS.iter().chain(SISAY_PAIRS).chain(LEGEND_PAIRS).any(|&(out, _)| out == n) {
             assert_eq!(recorded.get(n), None, "{n} left the list");
             continue;
         }
-        // JD's tagged list of 2026-12-19 (later): Bloom Tender is his copy now
-        let want = if matches!(n, "Parallel Lives" | "Grand Abolisher") {
-            "proxy"
-        } else {
-            "have"
-        };
-        assert_eq!(recorded.get(n), Some(&want), "{n}");
+        assert_eq!(recorded.get(n), Some(&"have"), "{n}");
     }
     // the Bracket 3 move (2026-12-19): two incoming cards are his copies (from the retired Scion), five are proxies
     for n in ["Delighted Halfling", "Dragonlord Dromoka"] {
@@ -406,25 +427,17 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     for n in ["Privileged Position", "Eternal Witness"] {
         assert_eq!(recorded.get(n), Some(&"proxy"), "{n}");
     }
-    for n in ["Reclamation Sage", "Wood Elves"] {
-        assert_eq!(recorded.get(n), Some(&"have"), "{n}");
-    }
+    assert_eq!(recorded.get("Reclamation Sage"), Some(&"have"));
     // 2026-12-20: Elesh Norn is JD's copy, moved from Tymna/Esior; Final Showdown (a proxy) has no row now
     assert_eq!(recorded.get("Elesh Norn, Mother of Machines"), Some(&"have"));
     assert_eq!(recorded.get("Final Showdown"), None);
     // 2026-12-20 (Captain Sisay): JD said every incoming card is a proxy (not provisional); Emiel the Blessed stays his copy;
     // the eight cut cards have no row now (five were his copies, no spares file)
     assert_eq!(recorded.get("Captain Sisay"), Some(&"have"));
-    for n in [
-        "Mondrak, Glory Dominus",
-        "Elspeth, Storm Slayer",
-        "Selvala, Heart of the Wilds",
-        "Three Tree City",
-    ] {
+    for n in ["Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Selvala, Heart of the Wilds", "Three Tree City"] {
         assert_eq!(recorded.get(n), Some(&"proxy"), "{n}");
     }
-    // 2026-12-24: Conjurer's Closet is JD's copy, moved from Lurrus; Master Chef (a proxy) has no row now
-    assert_eq!(recorded.get("Conjurer's Closet"), Some(&"have"));
+    // 2026-12-24: Master Chef (a proxy) has no row now
     assert_eq!(recorded.get("Master Chef"), None);
     // 2026-12-26: JD owns Mirri and the two incoming cards now, and the cuts have no row; Captain Sisay is JD's copy
     assert_eq!(recorded.get("Mirri, Weatherlight Duelist"), Some(&"have"));
@@ -437,6 +450,14 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     for &(out, incoming) in JITTE_PAIRS {
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
+    }
+    // 2026-12-27: the legends toolbox. The cuts have no row; two incoming cards are JD's copies, ten are proxies
+    for &(out, incoming) in LEGEND_PAIRS {
+        let want = if LEGEND_OWNED.contains(&incoming) { "have" } else { "proxy" };
+        assert_eq!(recorded.get(incoming), Some(&want), "{incoming}");
+        if out != "Plains" {
+            assert_eq!(recorded.get(out), None, "{out} left the list");
+        }
     }
     for &(out, _) in SISAY_PAIRS {
         assert_eq!(recorded.get(out), None, "{out} left the list");
@@ -460,7 +481,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
 
 #[test]
 fn guide_package_member_totals_match_the_declared_counts() {
-    let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/captain_sisay_legends.md");
     let section = guide.split("### The packages").nth(1).unwrap().split("### How the deck wins").next().unwrap();
     let mut total = 0;
     for line in section.lines().filter(|l| l.starts_with("- **")) {
@@ -488,9 +509,9 @@ fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
     let mana_names = [
         "Elvish Mystic",
         "Llanowar Elves",
-        "Birds of Paradise",
+        "Delighted Halfling",
         "Selvala, Heart of the Wilds",
-        "Bloom Tender",
+        "Paradise Druid",
         "Faeburrow Elder",
         "Priest of Titania",
         "Elvish Archdruid",
@@ -507,7 +528,7 @@ fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
 }
 
 #[test]
-fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_nine() {
+fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_seven() {
     let c = cache();
     let d = deck("captain_sisay");
     assert!(d.cards.iter().any(|n| n == "Badgermole Cub") && !d.cards.iter().any(|n| n == "Quirion Ranger"));
@@ -519,12 +540,12 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_nine
             t.split(" // ").next().unwrap().contains("Creature") && t.contains("Elf")
         })
         .collect();
-    assert_eq!(elves.len(), 9, "{elves:?}");
-    let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
+    assert_eq!(elves.len(), 7, "{elves:?}");
+    let guide = include_str!("../../../../../decklists/JD/captain_sisay_legends.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
-    let ramp = bullet("- **Ramp (14):**");
-    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has nine Elves"));
-    let loops = bullet("- **Loop pieces (2):**");
+    let ramp = bullet("- **Ramp (13):**");
+    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has seven Elves"));
+    let loops = bullet("- **Legendary threats (5):**");
     assert!(!loops.contains("Badgermole Cub"));
     assert!(!guide.contains("Quirion Ranger"));
 }
@@ -538,18 +559,18 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     // Path to Exile came back on 2026-12-11 (for Swords to Plowshares): it is in the list and the guide again
     assert!(!d.cards.iter().any(|x| x == "Elder Gargaroth"), "Elder Gargaroth left the list");
     assert_eq!(d.cards.iter().filter(|x| x.as_str() == "Path to Exile").count(), 1);
-    let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/captain_sisay_legends.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
-    let removal = bullet("- **Removal (6):**");
+    let removal = bullet("- **Removal (7):**");
     assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima") && removal.contains("Path to Exile"));
-    let value = bullet("- **Value and bodies (11):**");
+    let value = bullet("- **Cards and value (9):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (34).**")
+        guide.contains("**Creatures (33).**")
             && guide.contains("**Sorceries (5).**")
             && guide.contains("**Instants (7).**")
     );
-    assert!(guide.contains("**Enchantments (11).**") && guide.contains("**Planeswalkers (2).**"));
+    assert!(guide.contains("**Enchantments (9).**") && guide.contains("**Planeswalkers (2).**"));
     assert!(guide.contains("**Commander (1).** Captain Sisay"));
     assert!(!guide.contains("Elder Gargaroth"));
     // Ultima: a sorcery with no engine effect (below Full: the engine cannot end the turn), so the AI never casts it.
@@ -579,7 +600,7 @@ fn guide_does_not_treat_eldrazi_token_mana_as_sweeper_proof() {
     cast::resolve(&mut g, p1, deluge, &Ctx { x: 1, ..Ctx::default() }, "hand").unwrap();
     flush_triggers(&mut g).unwrap();
     assert_eq!(g.player(p0).perms.iter().filter(|&&m| g.perm(m).token).count(), 0);
-    let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/captain_sisay_legends.md");
     assert!(
         !guide.contains("Cultivate and the Eldrazi tokens are the part of the mana a sweeper does not take"),
         "guide line 92 promises token mana survives exile/-X/-X/bounce sweepers; Toxic Deluge X=1 removes both Scions"

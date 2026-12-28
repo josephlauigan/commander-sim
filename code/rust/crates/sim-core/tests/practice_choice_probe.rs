@@ -287,9 +287,9 @@ const TO_FIX: &[&str] = &[
     "tymna_esior: Talon Gates of Madara", // the card came from the Jin-Gitaxias list (2026-12-27); gates_phase picks the AI's best opposing creature without asking the person; open for JD (not accepted). The {4} hand ability has a second gap, recorded under FALSE_ALARMS in practice_ability_probe.rs: a person is offered it only under the AI's conditions.
     "tymna_esior: Abeyance", // found 2026-12-21 (JD put it in the Tymna/Esior list): the target player resolves without asking the person (the engine picks the opponent with the most cards in hand); cause not investigated, open for JD (not accepted).
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
-    "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the creature type to choose as it enters is not offered to a person; open for JD (not accepted).
-    "zirda: Seize the Day", // found 2026-12-15 (JD put it in the Scion list, now in the Zirda list): the creature to untap resolves without asking the person; cause not investigated, open for JD (not accepted).
-    "zirda: Zealous Conscripts", // found 2026-12-19 (JD put it in the Zirda list): the target of its enters trigger (gain control of target permanent until end of turn) resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "arzakon: Zealous Conscripts", // found 2026-12-27 (JD put it in the Arzakon list): the target of its enters trigger (gain control of target permanent until end of turn) resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "loot: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the creature type to choose as it enters is not offered to a person; open for JD (not accepted).
+    "loot: Seize the Day", // found 2026-12-15 (JD put it in the Scion list, now in the Zirda list): the creature to untap resolves without asking the person; cause not investigated, open for JD (not accepted).
     "mikaeus: Plague Belcher", // found 2026-12-19 (JD put it in the Mikaeus list): Partial: its enters trigger (two -1/-1 counters on target creature you control) is not modelled, so no target is asked of the person; open for JD (not accepted).
 ];
 

@@ -36597,8 +36597,8 @@
    "generic": 3,
    "pips": "U",
    "tags": {
+    "vkitten": true,
     "pow": "2",
-    "tgh": "2",
     "noatk": true
    },
    "pow": 2,
@@ -36615,7 +36615,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "pool",
+   "source": "manual",
    "unparsed": [],
    "derived": {
     "cmc": 4,
@@ -52659,6 +52659,59 @@
    "spell_prio": false
   },
   {
+   "name": "Flowering of the White Tree",
+   "types": "E",
+   "generic": 0,
+   "pips": "WW",
+   "tags": {
+    "leg": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "anthem",
+     "filter": {
+      "type": "creature",
+      "controller": "you",
+      "other": false,
+      "subtype": "nonlegendary"
+     },
+     "pow": 1,
+     "tgh": 1
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 1,
+   "identity": "W",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "Legendary creatures you control get +2/+1 and have ward {1}."
+   ],
+   "derived": {
+    "cmc": 2,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Flusterstorm",
    "types": "I",
    "generic": 0,
@@ -66045,6 +66098,47 @@
    "unparsed": [],
    "derived": {
     "cmc": 2,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Heroes' Podium",
+   "types": "A",
+   "generic": 5,
+   "pips": "",
+   "tags": {
+    "leg": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Each legendary creature you control gets +1/+1 for each other legendary creature you control.",
+    "{X}, {T}: Look at the top X cards of your library. You may reveal a legendary creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order."
+   ],
+   "derived": {
+    "cmc": 5,
     "land": false,
     "creature": false,
     "instant": false,
@@ -83428,6 +83522,93 @@
    ],
    "derived": {
     "cmc": 3,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Loot, the Pathfinder",
+   "types": "C",
+   "generic": 2,
+   "pips": "GUR",
+   "tags": {
+    "leg": true,
+    "pow": "2",
+    "tgh": "4",
+    "vig": true,
+    "haste": true,
+    "dork": "C",
+    "noatk": true
+   },
+   "pow": 2,
+   "tgh": 4,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "activated",
+     "cost": {
+      "mana": "U",
+      "tap": true
+     },
+     "effects": [
+      {
+       "do": "draw",
+       "n": 3,
+       "who": "you"
+      }
+     ],
+     "sorcery": false,
+     "once": false
+    },
+    {
+     "type": "activated",
+     "cost": {
+      "mana": "R",
+      "tap": true
+     },
+     "effects": [
+      {
+       "do": "damage",
+       "n": 3,
+       "to": {
+        "sel": "any_target"
+       }
+      }
+     ],
+     "sorcery": false,
+     "once": false
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "double strike",
+    "exhaust",
+    "haste",
+    "vigilance"
+   ],
+   "subtypes": [
+    "beast",
+    "noble"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "GRU",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 5,
     "land": false,
     "creature": true,
     "instant": false,
@@ -113143,6 +113324,66 @@
     "opponents",
     2
    ],
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Reki, the History of Kamigawa",
+   "types": "C",
+   "generic": 2,
+   "pips": "G",
+   "tags": {
+    "leg": true,
+    "human": true,
+    "shaman": true,
+    "pow": "1",
+    "tgh": "2"
+   },
+   "pow": 1,
+   "tgh": 2,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "draw",
+       "n": 1,
+       "who": "you"
+      }
+     ],
+     "event": "cast",
+     "who": "you",
+     "spell": "legendary",
+     "nth": null
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "human",
+    "shaman"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "G",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
    "land_types": [],
    "basic": false,
    "python_hooks": [],
@@ -143229,6 +143470,75 @@
    "spell_prio": true
   },
   {
+   "name": "Thassa, Deep-Dwelling",
+   "types": "CE",
+   "generic": 3,
+   "pips": "U",
+   "tags": {
+    "leg": true,
+    "pow": "6",
+    "tgh": "5",
+    "bomb": "6"
+   },
+   "pow": 6,
+   "tgh": 5,
+   "bomb": 6,
+   "dsl": [
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "exile",
+       "what": {
+        "sel": "target",
+        "filter": {
+         "type": "creature",
+         "controller": "you",
+         "other": true
+        },
+        "upto": true
+       }
+      }
+     ],
+     "event": "end_step",
+     "who": "you"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "indestructible"
+   ],
+   "subtypes": [
+    "god"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "As long as your devotion to blue is less than five, ~ isn't a creature.",
+    "At the beginning of your end step, exile up to one other target creature you control, then return that card to the battlefield under your control.   [partly: return that card to the battlefield under your control]",
+    "{3}{U}: Tap another target creature."
+   ],
+   "derived": {
+    "cmc": 4,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "The Aetherspark",
    "types": "AP",
    "generic": 4,
@@ -154227,6 +154537,61 @@
     "creature": false,
     "instant": false,
     "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Urza's Ruinous Blast",
+   "types": "S",
+   "generic": 4,
+   "pips": "W",
+   "tags": {
+    "leg": true,
+    "wipe": "exile"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "exile",
+       "what": {
+        "sel": "all",
+        "filter": {
+         "type": "nonland",
+         "nonlegendary": true
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "W",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": true,
     "perm": false
    },
    "phyrexian": "",

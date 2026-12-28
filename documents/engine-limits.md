@@ -1,6 +1,6 @@
 # Engine limits ledger
 
-One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion (zirda since 2026-12-19), molecule_man,
+One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion (zirda from 2026-12-19, loot since 2026-12-27), molecule_man,
 captain_sisay (emiel until 2026-12-20), tymna_esior, lurrus, jin_gitaxias, bontu, noctis), or is listed in the last section because it reaches
 none of them. Built from origin/main at 05dc666f on 2026-12-06, the probe lists and ignored tests in
 `code/rust/crates/sim-core/tests`, each deck's `documents/audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
@@ -8,7 +8,7 @@ named below. This file is the place to add or change a line the day a limit is a
 
 **2026-12-27 Jin-Gitaxias retirement.** The key `jin_gitaxias` left `my_decks.toml` (the list is the test seat `jin_gitaxias_retired`; its FINDINGS are in `documents/audit/retired/jin_gitaxias/`) and no deck took its slot. In the entries below `jin_gitaxias` still names the retired list. Its cards that moved to live decks bring their entries with them: the list of who took what is in `decklists/CHANGELOG.md`, 2026-12-27. The entries have not been re-keyed one by one.
 
-**2026-12-20 key rename.** The key `emiel` became `captain_sisay` (Captain Sisay is the commander, Emiel the Blessed is in the 99); the deck's findings are under `documents/audit/captain_sisay/` and its guide is `decklists/JD/captain_sisay_tokens.md`. In the entries below a deck written "Emiel" or `emiel` names this deck.
+**2026-12-20 key rename.** The key `emiel` became `captain_sisay` (Captain Sisay is the commander, Emiel the Blessed is in the 99); the deck's findings are under `documents/audit/captain_sisay/` and its guide is `decklists/JD/captain_sisay_legends.md`. In the entries below a deck written "Emiel" or `emiel` names this deck.
 
 **2026-12-21 key rename.** The key `karn_reforged` became `jin_gitaxias` (the commander is Jin-Gitaxias, Progress Tyrant since 2026-12-20; no card changes); the deck's findings are under `documents/audit/jin_gitaxias/` and its guide is `decklists/JD/jin_gitaxias_artifacts.md`. In the entries below a deck written `jin_gitaxias` was `karn_reforged` when the entry was written, and `--deck karn_reforged` is now refused.
 
@@ -18,7 +18,7 @@ named below. This file is the place to add or change a line the day a limit is a
 
 Reach rule (used for every "Decks:" entry): a limit reaches a deck if the card or rule is in that deck's own list, or in a pool deck
 (`code/data/decks.json` `pool`) that the deck plays against at one of its own tiers (`code/data/my_decks.toml`; noctis and
-lurrus t3-t4, captain_sisay t3-t4 (key `emiel`; t4-t5 until 2026-12-19), jin_gitaxias, molecule_man and mikaeus t4-t5, tymna_esior t5-t6, scion t5 (zirda t4-t5 since 2026-12-19)). A pool deck's card reaches by the
+lurrus t3-t4, captain_sisay t3-t4 (key `emiel`; t4-t5 until 2026-12-19), jin_gitaxias, molecule_man and mikaeus t4-t5, tymna_esior t5-t6, scion t5 (zirda t4-t5 from 2026-12-19, loot since 2026-12-27)). A pool deck's card reaches by the
 second route is written "as an opponent at tN". A limit is in the last section only if neither route reaches any of the eight.
 The 2026-12-06 audit of the entries that moved decks recorded the moved decks and, where it checked, the opponent routes; an "as an opponent" note on such an entry is not a complete list of the decks that route reaches.
 

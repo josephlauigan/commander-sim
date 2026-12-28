@@ -199,7 +199,7 @@ The list below is the cards and plans against each commander; it is not a simula
 
 ## Captain Sisay (Emiel the Blessed until 2026-12-20)
 
-Deck document: `decklists/JD/captain_sisay_tokens.md`.
+Deck document: `decklists/JD/captain_sisay_legends.md`.
 
 ### Header row
 
@@ -259,7 +259,7 @@ Engine limits (for JD): no end-step Vault under Teferi, Time Raveler's +1 (an AI
 
 ## Ur-Dragon
 
-Deck document: `decklists/pool/retired/scion_dragons_retired.md` (retired 2026-12-19; the Zirda deck, `decklists/JD/zirda_dragon_foundry.md`, took the `scion` slot and has its own FINDINGS in `documents/audit/zirda/FINDINGS.md`).
+Deck document: `decklists/pool/retired/scion_dragons_retired.md` (retired 2026-12-19; the Zirda deck, now the Loot deck (`decklists/JD/loot_dragon_hoard.md`), took the `scion` slot and has its own FINDINGS in `documents/audit/loot/FINDINGS.md`).
 
 ### Header row
 

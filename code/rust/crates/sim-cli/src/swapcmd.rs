@@ -337,56 +337,56 @@ mod tests {
         assert!(e.contains("two commanders") && e.contains("Esior, Wardwing Familiar"), "{e}");
     }
 
-    /// A current single-commander deck (Zirda, R/W); partner replacement is checked separately.
+    /// A current single-commander deck (Loot, R/G/U); partner replacement is checked separately.
     #[test]
     fn check_refuses_a_wrong_old_commander_and_an_unknown_or_illegal_new_one() {
         let s = sim();
-        let k = "Zirda, the Dawnwaker";
-        let e = check(&s, "zirda", "Sheoldred, the Apocalypse", "Aurelia, the Warleader", &[]).unwrap_err();
-        assert!(e.contains(k) && e.contains("is not zirda's commander"), "{e}");
-        let e = check(&s, "zirda", k, "No Such Card", &[]).unwrap_err();
+        let k = "Loot, the Pathfinder";
+        let e = check(&s, "loot", "Sheoldred, the Apocalypse", "Maelstrom Wanderer", &[]).unwrap_err();
+        assert!(e.contains(k) && e.contains("is not loot's commander"), "{e}");
+        let e = check(&s, "loot", k, "No Such Card", &[]).unwrap_err();
         assert!(e.contains("not in the engine's card data"), "{e}");
         // not a legendary creature
-        let e = check(&s, "zirda", k, "Swiftfoot Boots", &[]).unwrap_err();
+        let e = check(&s, "loot", k, "Swiftfoot Boots", &[]).unwrap_err();
         assert!(e.contains("is not a legendary creature"), "{e}");
         // Atraxa is WUBG: the red cards of the list are outside her identity
-        let e = check(&s, "zirda", k, "Atraxa, Praetors' Voice", &[]).unwrap_err();
+        let e = check(&s, "loot", k, "Atraxa, Praetors' Voice", &[]).unwrap_err();
         assert!(e.contains("outside colour identity"), "{e}");
         // a commander already in the 99
-        let card = s.mine["zirda"].iter().find(|c| *c != k && c.as_str() != "Sol Ring").unwrap().clone();
-        let e = check(&s, "zirda", k, &card, &[]).unwrap_err();
+        let card = s.mine["loot"].iter().find(|c| *c != k && c.as_str() != "Sol Ring").unwrap().clone();
+        let e = check(&s, "loot", k, &card, &[]).unwrap_err();
         assert!(e.contains("already in the 99") || e.contains("not legal"), "{e}");
     }
 
     #[test]
     fn check_accepts_a_legal_commander_and_combines_with_swaps() {
         let s = sim();
-        let k = "Zirda, the Dawnwaker";
-        let base = &s.mine["zirda"];
-        let var = check(&s, "zirda", k, "Aurelia, the Warleader", &[]).unwrap();
+        let k = "Loot, the Pathfinder";
+        let base = &s.mine["loot"];
+        let var = check(&s, "loot", k, "Maelstrom Wanderer", &[]).unwrap();
         let ci = base.iter().position(|c| c == k).unwrap();
-        assert_eq!(var[ci], "Aurelia, the Warleader");
+        assert_eq!(var[ci], "Maelstrom Wanderer");
         assert!(base.iter().zip(&var).enumerate().all(|(i, (b, v))| i == ci || b == v));
         // a swap whose card in is the old commander, applied to the 99 of the variant
         let out = base.iter().find(|c| c.as_str() != k && !s.engine.db.get(s.engine.db.id(c).unwrap()).land).unwrap();
         let swaps = pairs(&[(out, k)]);
-        let var = check(&s, "zirda", k, "Aurelia, the Warleader", &swaps).unwrap();
+        let var = check(&s, "loot", k, "Maelstrom Wanderer", &swaps).unwrap();
         let j = base.iter().position(|c| c == out).unwrap();
-        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Aurelia, the Warleader", k));
-        // Kiki-Jiki is a card of the 99, so a plain swap of it is legal next to the commander change
-        let swaps = pairs(&[("Kiki-Jiki, Mirror Breaker", "Swiftfoot Boots")]);
-        let var = check(&s, "zirda", k, "Aurelia, the Warleader", &swaps).unwrap();
-        let j = base.iter().position(|c| c == "Kiki-Jiki, Mirror Breaker").unwrap();
-        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Aurelia, the Warleader", "Swiftfoot Boots"));
-        // the old commander comes back as a card of the 99 in the same run: Aurelia commands, Zirda takes the
+        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Maelstrom Wanderer", k));
+        // Miirym is a card of the 99, so a plain swap of it is legal next to the commander change
+        let swaps = pairs(&[("Miirym, Sentinel Wyrm", "Swiftfoot Boots")]);
+        let var = check(&s, "loot", k, "Maelstrom Wanderer", &swaps).unwrap();
+        let j = base.iter().position(|c| c == "Miirym, Sentinel Wyrm").unwrap();
+        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Maelstrom Wanderer", "Swiftfoot Boots"));
+        // the old commander comes back as a card of the 99 in the same run: Wanderer commands, Loot takes the
         // slot of a card of the list
         let golem = "Mind Stone";
-        assert!(base.iter().any(|c| c == golem) && !base.iter().any(|c| c == "Aurelia, the Warleader"));
-        let var = check(&s, "zirda", k, "Aurelia, the Warleader", &pairs(&[(golem, k)])).unwrap();
+        assert!(base.iter().any(|c| c == golem) && !base.iter().any(|c| c == "Maelstrom Wanderer"));
+        let var = check(&s, "loot", k, "Maelstrom Wanderer", &pairs(&[(golem, k)])).unwrap();
         let j = base.iter().position(|c| c == golem).unwrap();
-        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Aurelia, the Warleader", k));
+        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Maelstrom Wanderer", k));
         // a swap that brings the new commander into the 99 too is the singleton clash: refused
-        let err = check(&s, "zirda", k, "Aurelia, the Warleader", &pairs(&[(golem, "Aurelia, the Warleader")])).unwrap_err();
+        let err = check(&s, "loot", k, "Maelstrom Wanderer", &pairs(&[(golem, "Maelstrom Wanderer")])).unwrap_err();
         assert!(err.contains("already in the 99"), "{err}");
     }
 
@@ -395,12 +395,12 @@ mod tests {
     #[test]
     fn the_variant_seat_has_the_same_library_as_the_base_seat() {
         let s = sim();
-        let k = "Zirda, the Dawnwaker";
-        let base = s.seat("zirda", &s.mine["zirda"]).unwrap();
-        let var_list = check(&s, "zirda", k, "Aurelia, the Warleader", &[]).unwrap();
-        let var = s.seat_with_commander("zirda", &var_list, Some("Aurelia, the Warleader")).unwrap();
+        let k = "Loot, the Pathfinder";
+        let base = s.seat("loot", &s.mine["loot"]).unwrap();
+        let var_list = check(&s, "loot", k, "Maelstrom Wanderer", &[]).unwrap();
+        let var = s.seat_with_commander("loot", &var_list, Some("Maelstrom Wanderer")).unwrap();
         assert_eq!(base.commander, s.engine.db.id(k).unwrap());
-        assert_eq!(var.commander, s.engine.db.id("Aurelia, the Warleader").unwrap());
+        assert_eq!(var.commander, s.engine.db.id("Maelstrom Wanderer").unwrap());
         let library = |seat: &sim_core::engine::turn::Seat| {
             let mut lib: Vec<_> = seat.cards.to_vec();
             let i = lib.iter().position(|&c| c == seat.commander).unwrap();
@@ -410,17 +410,17 @@ mod tests {
         assert_eq!(library(&base), library(&var));
         assert_eq!(library(&base).len(), 99);
         // with a swap in the 99 the libraries differ at that one position only
-        let out = s.mine["zirda"].iter().find(|c| c.as_str() != k && s.engine.db.id(c).is_some()).unwrap().clone();
-        let var_list = check(&s, "zirda", k, "Aurelia, the Warleader", &pairs(&[(&out, "Swiftfoot Boots")])).unwrap();
-        let var = s.seat_with_commander("zirda", &var_list, Some("Aurelia, the Warleader")).unwrap();
+        let out = s.mine["loot"].iter().find(|c| c.as_str() != k && s.engine.db.id(c).is_some()).unwrap().clone();
+        let var_list = check(&s, "loot", k, "Maelstrom Wanderer", &pairs(&[(&out, "Swiftfoot Boots")])).unwrap();
+        let var = s.seat_with_commander("loot", &var_list, Some("Maelstrom Wanderer")).unwrap();
         let diff = library(&base).iter().zip(library(&var)).filter(|(a, b)| *a != b).count();
         assert_eq!(diff, 1);
-        // the old commander back as a card of the 99 in the same run (Zirda takes the slot of Mind Stone): one position
+        // the old commander back as a card of the 99 in the same run (Loot takes the slot of Mind Stone): one position
         // differs, the length is 99
         let golem = "Mind Stone";
-        let var_list = check(&s, "zirda", k, "Aurelia, the Warleader", &pairs(&[(golem, k)])).unwrap();
-        let var = s.seat_with_commander("zirda", &var_list, Some("Aurelia, the Warleader")).unwrap();
-        assert_eq!(var.commander, s.engine.db.id("Aurelia, the Warleader").unwrap());
+        let var_list = check(&s, "loot", k, "Maelstrom Wanderer", &pairs(&[(golem, k)])).unwrap();
+        let var = s.seat_with_commander("loot", &var_list, Some("Maelstrom Wanderer")).unwrap();
+        assert_eq!(var.commander, s.engine.db.id("Maelstrom Wanderer").unwrap());
         assert_eq!(library(&var).len(), 99);
         let diff = library(&base).iter().zip(library(&var)).filter(|(a, b)| *a != b).count();
         assert_eq!(diff, 1);

@@ -15,13 +15,13 @@ use sim_core::state::{Game, Step};
 /// seat 0 is `deck` at its main phase on round 3, with these lands on the battlefield and exactly this hand
 fn game_with(deck: &str, lands: &[&str], hand: &[&str]) -> (Game, PlayerId) {
     let e = engine();
-    let others = ["noctis", "zirda", "tymna_esior", "molecule_man"];
+    let others = ["noctis", "loot", "tymna_esior", "molecule_man"];
     let mut seats: Vec<String> = vec![deck.to_string()];
     seats.extend(others.iter().filter(|k| **k != deck).take(3).map(|s| s.to_string()));
     // the Scion Dragons list (retired 2026-12-19) is not offered by the practice setup any more: its seat is the retired
     // test seat (`testkit::retired_decks`, its real list), built the way the engine tests build theirs
     let mut g = if deck == "scion_dragons_retired" {
-        sim_core::testkit::table(&[deck, "cloud", "zirda", "tymna_esior"])
+        sim_core::testkit::table(&[deck, "cloud", "loot", "tymna_esior"])
     } else {
         practice::session::setup::build_game(&e, settings("loose", "adaptive", 1.0).unwrap(), 77, &seats, &[])
             .unwrap()
