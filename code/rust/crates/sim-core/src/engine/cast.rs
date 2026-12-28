@@ -1242,9 +1242,15 @@ pub fn resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> Re
     g.resolving += 1;
     let flow_prev = g.player(p).flow_src; // --- ai-flow: the spell's draws are its own
     crate::t6stats::flow_source(g, p, Some(c));
-    let mut targets = ctx.perms.clone();
-    targets.extend(ctx.target);
-    targets.extend(ctx.host);
+    // A permanent's enter trigger targets independently of the spell that made it. Only an Aura
+    // (including a bestow host) targets as a permanent spell; its unpaid ward counters that spell.
+    let d = g.db.get(c);
+    let mut targets = vec![];
+    if !d.perm || d.has_subtype("aura") || ctx.host.is_some() {
+        targets.extend(ctx.perms.iter().copied());
+        targets.extend(ctx.target);
+        targets.extend(ctx.host);
+    }
     let mut countered = true;
     let r = crate::engine::damage::targeted(g, p, &targets, |g| {
         countered = false;

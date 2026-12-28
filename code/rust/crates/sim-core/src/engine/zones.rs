@@ -483,6 +483,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
             x.tapped = true;
         }
         g.player_mut(p).perms.push(m);
+        g.bf_ver += 1; // token types are now on the battlefield: invalidate Coat of Arms before any P/T read
         if repl::enters_tapped(g, p, Some(m)) {
             g.perm_mut(m).tapped = true; // before the tokens' enter triggers
         }

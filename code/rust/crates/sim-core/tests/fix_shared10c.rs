@@ -201,3 +201,73 @@ fn a_missing_target_cannot_become_available_after_an_earlier_effect() {
         assert!(h.asked_kind("target").is_empty());
     }
 }
+
+#[test]
+fn unpaid_enter_trigger_ward_does_not_counter_the_permanent_spell() {
+    for human in [false, true] {
+        let mut g = game();
+        let m = perm(&mut g, Q, "Kappa Cannoneer");
+        if human {
+            g.humans.add(
+                P,
+                Arc::new(ScriptHuman::from_fn(|r| {
+                    if r.kind == "priority" {
+                        return Answer::Action(serde_json::json!({"do":"pass"}));
+                    }
+                    Answer::Pick(0)
+                })),
+            );
+        }
+        let c = card(&g, "Cast Out");
+        sim_core::engine::cast::resolve(
+            &mut g,
+            P,
+            c,
+            &sim_core::state::Ctx { target: Some(m), ..Default::default() },
+            "hand",
+        )
+        .unwrap();
+        assert!(g.perm(m).on_bf);
+        assert!(g.player(P).perms.iter().any(|&x| g.perm(x).cd == Some(c)), "human={human}");
+    }
+}
+#[test]
+fn disguise_ward_survives_face_down_characteristics_but_not_later_ability_removal() {
+    let mut g = game();
+    let c = card(&g, "Forum Familiar");
+    let m = sim_core::impls::galadriel::enter_face_down(&mut g, Q, c).unwrap();
+    assert_eq!(sim_core::cardcode::aura_ward(&g, m), 2);
+    mutate(&mut g, m);
+    assert_eq!(sim_core::cardcode::aura_ward(&g, m), 0);
+}
+#[test]
+fn coat_of_arms_counts_new_tokens_even_if_its_cache_was_already_read() {
+    let mut g = game();
+    perm(&mut g, P, "Coat of Arms");
+    let goblin = perm(&mut g, P, "Goblin Warchief");
+    assert_eq!(sim_core::impls::partials::coat_bonus(&g, goblin), 0);
+    let made = sim_core::engine::zones::make_tokens(
+        &mut g,
+        P,
+        sim_core::engine::zones::Tokens { types: vec!["goblin"], ..sim_core::engine::zones::Tokens::new(2, 1) },
+    )
+    .unwrap();
+    assert_eq!(sim_core::impls::partials::coat_bonus(&g, goblin), 2);
+    for m in made {
+        assert_eq!(sim_core::impls::partials::coat_bonus(&g, m), 2);
+    }
+}
+
+#[test]
+fn a_blocker_killed_by_infect_still_dies_and_triggers_its_draw() {
+    let mut g = game();
+    let src = perm(&mut g, P, "Blightsteel Colossus");
+    let blocker = perm(&mut g, Q, "Solemn Simulacrum");
+    let c = card(&g, "Solemn Simulacrum");
+    let n = g.player(Q).hand.len();
+    sim_core::engine::combat::resolve_blocks(&mut g, P, vec![src], Q, vec![(src, blocker)], &mut 0).unwrap();
+    sim_core::engine::stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(blocker).on_bf);
+    assert!(g.player(Q).gy.contains(&c));
+    assert_eq!(g.player(Q).hand.len(), n + 1);
+}
