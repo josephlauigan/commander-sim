@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/mikaeus_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Mikaeus, the Unhallowed since 2026-12-19; Bontu the Glorified from 2026-12-11 later to 2026-12-19, now in the 99; Mikaeus before that) plus 99: 33 lands (22 Swamp and Lake of the Dead), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]`, confirmed 2026-12-27 (JD's own tagged list); 63 `have`, 15 `proxy`, no missing cards (basics excluded), one provisional (Desert of the Glorified, 2026-12-28).
+**List:** `decklists/JD/mikaeus_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Mikaeus, the Unhallowed since 2026-12-19; Bontu the Glorified from 2026-12-11 later to 2026-12-19, now in the 99; Mikaeus before that) plus 99: 33 lands (22 Swamp and Lake of the Dead), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]`, confirmed 2026-12-27 (JD's own tagged list); 64 `have`, 14 `proxy`, no missing cards (basics excluded), none provisional.
 
 ## 2026-12-28: Castle Locthwain => Desert of the Glorified (JD's choice; list change only, not simulated)
 - **Why:** JD asked whether Desert could replace one of the deck's proxies. Castle Locthwain (`proxy`) is the only land-for-land match; Ancient Tomb is fast mana and stays. It is a small downgrade, not an upgrade.
@@ -10,7 +10,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Job gained:** cycling {1}{B}: a land that becomes a card when the hand has enough lands, with no life cost. It always enters tapped.
 - **Roles (census, 12 cards seen of 99):** `draw` 9 => 8 (70% => 66%); every other role unchanged. All recorded minimums hold with no number changed. The census does not count cycling as draw.
 - **Counts:** lands 33 (33), Swamps 22 (22), lands that make {B} unchanged; lands that always enter tapped 2 => 3 (with Barren Moor and Polluted Mire); Game Changers 8 (8).
-- **Ownership:** Desert of the Glorified is `proxy`, PROVISIONAL (JD has not said whether they own it; no printings line yet); proxies stay 15.
+- **Ownership:** Desert of the Glorified is `have` (JD, 2026-12-28: "I own it"; no printings line yet); proxies 15 => 14.
 - **Spellbook:** refetched 2026-12-28; the same 30 included combos, near-misses 360 => 360.
 - **Engine facts (after the verdict):** Desert of the Glorified is Full. No sim.
 - **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck mikaeus --swap "Castle Locthwain=>Desert of the Glorified"` (data 2026-12-27, roles rules-only, `?` role tags unreviewed).
