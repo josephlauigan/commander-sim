@@ -231,7 +231,7 @@ fn infinite_courseworks_enter_trigger_can_be_answered() {
 fn removal_preserves_the_only_answer_to_a_lethal_commander_over_coffers() {
     let mut g = game();
     g.player_mut(P0).life = 1;
-    let lethal = perm(&mut g, P1, "Serra Angel");
+    let lethal = perm(&mut g, P1, "Atraxa, Praetors' Voice");
     g.perm_mut(lethal).is_cmd = true;
     g.perm_mut(lethal).sick = false;
     lands(&mut g, P1, "Swamp", 25, false);
@@ -284,4 +284,195 @@ fn a_nonland_creature_picker_includes_dryad_arbor() {
     assert!(g.is_creature(land));
     let got = sim_core::impls::common::best_opp_nonland(&g, P0, |m| g.is_creature(m));
     assert_eq!(got, Some(land), "creature and artifact callers must scan legal lands too");
+}
+
+#[test]
+fn a_copy_does_not_inherit_a_broodmoth_flying_counter() {
+    let mut g = game();
+    perm(&mut g, P0, "Luminous Broodmoth");
+    let elf = perm(&mut g, P0, "Llanowar Elves");
+    destroy(&mut g, elf);
+    let back =
+        *g.player(P0).perms.iter().find(|&&m| g.perm(m).name == "Llanowar Elves").expect("Broodmoth returned it");
+    assert!(g.perm(back).fly);
+    let copied = zones::token_copy_of(&mut g, P0, back, &[]).unwrap()[0];
+    assert!(!g.perm(copied).fly, "CR 707.2: a flying counter is not a copiable value");
+}
+
+#[test]
+fn final_showdown_resolves_every_nonempty_mode_set_in_printed_order() {
+    for modes in ["l", "i", "d", "li", "ld", "id", "lid"] {
+        let mut g = game();
+        let mine = perm(&mut g, P0, "Serra Angel");
+        let theirs = perm(&mut g, P1, "Serra Angel");
+        remade::give(&mut g, theirs, Gift::INDESTRUCTIBLE, false, "");
+        let c = card(&g, "Final Showdown");
+        sim_core::engine::cast::resolve(
+            &mut g,
+            P0,
+            c,
+            &sim_core::state::Ctx { mode: Some(modes), ..Default::default() },
+            "copy",
+        )
+        .unwrap();
+        assert_eq!(g.perm(mine).on_bf, !modes.contains('d') || modes.contains('i'), "{modes}: own creature");
+        assert_eq!(g.perm(theirs).on_bf, !modes.contains('d') || !modes.contains('l'), "{modes}: their creature");
+        if g.perm(mine).on_bf {
+            assert_eq!(g.perm(mine).fly, !modes.contains('l'), "{modes}: ability loss");
+        }
+    }
+}
+
+#[test]
+fn fateholds_draw_mode_empowers_an_existing_jace() {
+    let mut g = game();
+    sim_core::impls::alela::empower(&mut g, P0, 2);
+    let jace = sim_core::impls::alela::jace_token(&g, P0).unwrap();
+    let before = g.player(P0).hand.len();
+    let c = card(&g, "Fatehold Charm");
+    sim_core::engine::cast::resolve(
+        &mut g,
+        P0,
+        c,
+        &sim_core::state::Ctx { mode: Some("draw"), ..Default::default() },
+        "copy",
+    )
+    .unwrap();
+    assert_eq!(g.player(P0).hand.len(), before + 1);
+    assert_eq!(g.perm(jace).loyalty, Some(4));
+}
+
+#[test]
+#[ignore = "adv10: a modal DSL spell copy chooses its mode again"]
+fn a_copied_rip_apart_keeps_its_mode_without_asking_again() {
+    let mut g = game();
+    let t = perm(&mut g, P1, "Birds of Paradise");
+    let c = card(&g, "Rip Apart");
+    let h = std::sync::Arc::new(sim_core::human::script::ScriptHuman::from_fn(|r| {
+        if r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
+    }));
+    g.humans.add(P0, h.clone());
+    let ctx = sim_core::state::Ctx { target: Some(t), mode: Some("damage"), ..Default::default() };
+    sim_core::engine::cast::copy_spell(&mut g, P0, c, Some(&ctx), false).unwrap();
+    assert!(
+        !h.asked().iter().any(|r| r.prompt.contains("choose a mode")),
+        "a copy keeps the original mode: {:?}",
+        h.asked()
+    );
+}
+
+#[test]
+fn icy_receptions_spell_mode_accepts_legendary_spells_but_not_an_ordinary_sorcery() {
+    for (name, wanted) in [("Sol Ring", false), ("Serra Angel", true), ("Jace, the Mind Sculptor", true)] {
+        let mut g = game();
+        let c = card(&g, name);
+        g.stack.push(sim_core::state::StackItem {
+            id: 1,
+            controller: P1,
+            card: Some(c),
+            ctx: Default::default(),
+            zone: "hand",
+            imp: 6.0,
+            aff: vec![],
+            generic: true,
+            kind: sim_core::state::StackKind::Spell,
+            name: name.into(),
+            passed: vec![],
+            countered: false,
+            countered_by: None,
+        });
+        let icy = card(&g, "Icy Reception");
+        assert_eq!(!sim_core::human::human::counter_cands(&g, P0, icy).is_empty(), wanted, "{name}");
+        assert_eq!(stack::counter_ok(&g, icy, c), wanted, "{name}: AI filter");
+    }
+}
+
+#[test]
+fn rite_of_oblivion_flashback_pays_its_sacrifice_and_exiles_the_spell() {
+    let mut g = game();
+    let target = perm(&mut g, P1, "Serra Angel");
+    let fodder = perm(&mut g, P0, "Sol Ring");
+    let c = card(&g, "Rite of Oblivion");
+    g.player_mut(P0).gy.push(c);
+    pool(&mut g, P0, &[('W', 1), ('B', 1), ('C', 2)]);
+    seat(&mut g, P0, vec![by_text("Serra Angel"), by_text("Sol Ring")]);
+    let why = sim_core::human::human::apply(&mut g, P0, &json!({"do": "cast", "zone": "gy", "card": 0})).unwrap();
+    assert!(why.is_none(), "{why:?}");
+    settle(&mut g);
+    assert!(!g.perm(target).on_bf && !g.perm(fodder).on_bf);
+    assert!(g.player(P0).exile.contains(&c), "flashback exiles Rite");
+    assert!(g.player(P0).gy.contains(&card(&g, "Sol Ring")));
+}
+
+#[test]
+#[ignore = "adv10: Coerced to Kill never adds the Assassin type"]
+fn coerced_to_kill_adds_assassin_without_erasing_angel() {
+    let mut g = game();
+    let m = perm(&mut g, P1, "Serra Angel");
+    let c = card(&g, "Coerced to Kill");
+    sim_core::engine::cast::resolve(
+        &mut g,
+        P0,
+        c,
+        &sim_core::state::Ctx { target: Some(m), ..Default::default() },
+        "hand",
+    )
+    .unwrap();
+    settle(&mut g);
+    let types = chars::subtypes(&g, m);
+    assert!(types.contains(&"angel") && types.contains(&"assassin"), "the Aura adds Assassin: {types:?}");
+}
+
+#[test]
+fn a_tidebinders_duration_ends_for_good_when_only_its_source_phases_out() {
+    let mut g = game();
+    let m = perm(&mut g, P1, "Serra Angel");
+    let source = perm(&mut g, P0, "Tishana's Tidebinder");
+    remade::apply(&mut g, m, Kind::Bound, Some(source));
+    assert!(!g.perm(m).fly);
+    zones::phase_out(&mut g, &[source]);
+    settle(&mut g);
+    assert!(g.perm(m).fly, "CR 702.26e: 'for as long as' ends when the source phases out");
+    turn::phase_in_for(&mut g, P0);
+    settle(&mut g);
+    assert!(g.perm(m).fly, "phasing back in does not restart the ended duration");
+}
+
+#[test]
+fn vraska_paid_with_life_enters_with_four_loyalty() {
+    let mut g = game();
+    hand(&mut g, P0, &["Vraska, Betrayal's Sting"]);
+    pool(&mut g, P0, &[('B', 1), ('C', 4)]);
+    seat(&mut g, P0, vec![]);
+    let why = sim_core::human::human::apply(&mut g, P0, &json!({"do": "cast", "card": 0})).unwrap();
+    assert!(why.is_none(), "{why:?}");
+    settle(&mut g);
+    assert_eq!(g.player(P0).life, 38, "the Phyrexian symbol was paid with life");
+    let v =
+        *g.player(P0).perms.iter().find(|&&m| g.perm(m).name == "Vraska, Betrayal's Sting").expect("Vraska entered");
+    assert_eq!(g.perm(v).loyalty, Some(4), "compleated: two fewer starting loyalty counters");
+}
+
+#[test]
+fn a_valuable_nonbasic_land_remains_an_available_removal_target() {
+    let mut g = game();
+    lands(&mut g, P1, "Swamp", 8, false);
+    let coffers = lands(&mut g, P1, "Cabal Coffers", 1, false)[0];
+    let elf = perm(&mut g, P1, "Llanowar Elves");
+    lands(&mut g, P0, "Mountain", 3, false);
+    let c = hand(&mut g, P0, &["Chaos Warp"])[0];
+    assert!(sim_core::ai::brain::cast_removal(&mut g, P0, c, &[elf, coffers], 0, None).unwrap());
+    settle(&mut g);
+    assert!(!g.perm(coffers).on_bf, "a valuable nonbasic must remain eligible beside a low-value nonland");
+}
+
+#[test]
+fn removal_has_a_target_when_only_a_basic_land_is_legal() {
+    let mut g = game();
+    let l = lands(&mut g, P1, "Swamp", 1, false)[0];
+    lands(&mut g, P0, "Mountain", 3, false);
+    let c = hand(&mut g, P0, &["Chaos Warp"])[0];
+    assert!(sim_core::ai::brain::cast_removal(&mut g, P0, c, &[l], 0, None).unwrap());
+    settle(&mut g);
+    assert!(!g.perm(l).on_bf);
 }
