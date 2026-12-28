@@ -6,7 +6,7 @@
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "d668ec7f4360b9a25ea2856d945dbc4cf9ce82f7415665e5011d865487c51c1c",
+  "request_sha256": "cb591682bea7bd4e0e3e947c39bba5006fc680c294bad5b75adefd99c0ab048c",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -165,37 +165,6 @@
       ]
     },
     {
-      "id": "3966-5867",
-      "cards": [
-        {
-          "name": "Exquisite Blood",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Starscape Cleric",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 29809,
-      "missing": [
-        "Exquisite Blood"
-      ]
-    },
-    {
       "id": "95-6590",
       "cards": [
         {
@@ -222,37 +191,6 @@
       "popularity": 25681,
       "missing": [
         "Bruvac the Grandiloquent"
-      ]
-    },
-    {
-      "id": "5867-6191",
-      "cards": [
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Starscape Cleric",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 24669,
-      "missing": [
-        "Bloodthirsty Conqueror"
       ]
     },
     {
