@@ -316,25 +316,23 @@
       "without": "Your drains on your own turn hit half as hard."
     },
     {
-      "name": "Bloodline Keeper // Lord of Lineage",
+      "name": "Sauron, the Necromancer",
       "qty": 1,
-      "cost": "{2}{B}{B}",
-      "mv": 4,
-      "type": "Creature — Vampire // Creature — Vampire",
-      "text": "Flying\n{T}: Create a 2/2 black Vampire creature token with flying.\n{B}: Transform this creature. Activate only if you control five or more Vampires.\n//\nFlying\nOther Vampire creatures you control get +2/+2.\n{T}: Create a 2/2 black Vampire creature token with flying.",
+      "cost": "{3}{B}{B}",
+      "mv": 5,
+      "type": "Legendary Creature — Avatar Horror",
+      "text": "Menace\nWhenever Sauron attacks, exile target creature card from your graveyard. Create a tapped and attacking token that's a copy of that card, except it's a 3/3 black Wraith with menace. At the beginning of the next end step, exile that token unless Sauron is your Ring-bearer.",
       "job": "finish",
-      "also": [
-        "fodder"
-      ],
+      "also": [],
       "quiz": true,
-      "role": "Makes a flying Vampire every turn, then grows them all.",
+      "role": "Each attack turns a creature card from your graveyard into an attacking 3/3 Wraith copy, with its enter abilities.",
       "partners": [
+        "Gray Merchant of Asphodel",
         "Viscera Seer",
-        "Sorin, Imperious Bloodlord",
-        "Blood Artist"
+        "Priest of Gix"
       ],
-      "bad": "It is slow and needs five Vampires to transform.",
-      "without": "One fewer way to win by attacking."
+      "bad": "It needs a creature card in your graveyard, and the copied card stays exiled.",
+      "without": "One fewer attacker that reuses your dead creatures."
     },
     {
       "name": "Bloodthirsty Conqueror",
@@ -1468,7 +1466,7 @@
       "role": "Sacrifice a Vampire for 3 damage, or drop one for free.",
       "partners": [
         "Bloodthirsty Conqueror",
-        "Bloodline Keeper // Lord of Lineage",
+        "Viscera Seer",
         "Blood Artist"
       ],
       "bad": "With no Vampires most of the card is blank.",
@@ -2184,7 +2182,7 @@
         "Sheoldred, the Apocalypse",
         "Gray Merchant of Asphodel",
         "Bolas's Citadel",
-        "Bloodline Keeper // Lord of Lineage",
+        "Sauron, the Necromancer",
         "K'rrik, Son of Yawgmoth"
       ],
       "call": "ship",

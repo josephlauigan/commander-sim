@@ -7,7 +7,6 @@
 1 Bitterblossom (wot) 72
 1 Blood Artist (2x2) 352
 1 Bloodletter of Aclazotz (lci) 336
-1 Bloodline Keeper // Lord of Lineage (inr) 461
 1 Bloodthirsty Conqueror (fdn) 318
 1 Bolas's Citadel (plg21) 3
 1 Bone Shards (mh2) 395
@@ -62,6 +61,7 @@
 1 Ravenous Chupacabra (rix) 82
 1 Reassembling Skeleton (m19) 116
 1 Sanguine Bond (tsr) 330
+1 Sauron, the Necromancer (ltr) 310
 1 Sheoldred, the Apocalypse (dmu) 436
 1 Skullclamp (fic) 355
 1 Sol Ring (fdc) 286

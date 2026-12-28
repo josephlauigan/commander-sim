@@ -2,7 +2,17 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/mikaeus_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Mikaeus, the Unhallowed since 2026-12-19; Bontu the Glorified from 2026-12-11 later to 2026-12-19, now in the 99; Mikaeus before that) plus 99: 33 lands (22 Swamp and Lake of the Dead), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]`, confirmed 2026-12-11; 23 cards are proxies (Feign Death's status is provisional).
+**List:** `decklists/JD/mikaeus_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Mikaeus, the Unhallowed since 2026-12-19; Bontu the Glorified from 2026-12-11 later to 2026-12-19, now in the 99; Mikaeus before that) plus 99: 33 lands (22 Swamp and Lake of the Dead), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]`, confirmed 2026-12-27 (JD's own tagged list); 63 `have`, 15 `proxy`, no missing cards (basics excluded), none provisional.
+
+## 2026-12-27 (later): Bloodline Keeper => Sauron, the Necromancer (JD's own tagged list; list change only, not simulated)
+- **Job lost:** a repeatable maker of 2/2 flying Vampires (also fodder for Sorin) and, transformed, +2/+2 for the other Vampires; one of the Vampires and one mana less (4 => 5).
+- **Job gained:** Sauron ({3}{B}{B} 4/4 menace legendary Avatar Horror): each attack exiles a creature card from our graveyard and makes a tapped, attacking 3/3 Wraith copy with its abilities, exiled at the next end step (no card here makes the Ring tempt us). Enter abilities of the copy work; the card stays exiled. He is not a Human, so Mikaeus gives him +1/+1 and undying, and the Wraith token is a 4/4.
+- **Roles:** census `copy` 0 => 1, `anthem` (in the library) 1 => 0. All recorded minimums hold with no number changed; "Finishers without a loop" is exactly at its minimum of 2.
+- **Counts:** creatures 33 (33); four-drops 13 => 12, five-drops 4 => 5; total mana value 188 => 189; Game Changers 8 (8). Vampires left: Viscera Seer, Pawn of Ulamog, Blood Artist, Falkenrath Noble, Marauding Blight-Priest, Vito, Bloodthirsty Conqueror, Bloodletter of Aclazotz.
+- **Ownership:** JD's tags: Sauron is `have`; Bloodline Keeper (`proxy`) leaves. Proxies 16 => 15.
+- **Spellbook:** refetched; the same 30 included combos.
+- **Engine facts (after the verdict):** Sauron is Full. `audit --mine`: mikaeus 79 unique cards, 7 not Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for Sauron, Bloodline Keeper, Mikaeus and Sorin; `cardgen census --deck mikaeus` and the reversed pair; `cardgen audit --mine` (data 2026-12-27, roles rules-only, `?` role tags unreviewed).
 
 ## 2026-12-27: the Jin-Gitaxias deck is broken up; Grim Tutor => Diabolic Tutor (JD's choice; list change only, not simulated)
 - **Why:** JD broke up the Jin deck so its real cards replace proxies in the other decks. JD chose the swaps; cuts were proxies first.

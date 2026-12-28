@@ -370,7 +370,6 @@ fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
         .chain(loaded.lines.iter().flat_map(|(gs, _)| gs.iter().flatten().map(String::as_str)))
         .collect();
     for want in [
-        "Sting, the Glinting Dagger",
         "Yoshimaru, Ever Faithful",
         "Reki, the History of Kamigawa",
         "Elesh Norn, Mother of Machines",
@@ -456,9 +455,9 @@ fn emiel_loop_pieces_have_no_combo_lines_yet() {
 }
 
 #[test]
-fn live_sting_selvala_elixir_support_has_no_catalogue_combo() {
+fn live_sword_selvala_elixir_support_has_no_catalogue_combo() {
     let mut g = live_position();
-    for name in ["Sting, the Glinting Dagger", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
+    for name in ["Sword of Forge and Frontier", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
         assert!(deck("captain_sisay").cards.iter().any(|n| n == name));
         perm(&mut g, P0, name);
     }
@@ -597,7 +596,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         })
         .collect();
     for (heading, count) in [
-        ("Extra searches", 4),
+        ("Extra searches", 3),
         ("Legend payoffs", 4),
         ("Ramp", 13),
         ("Legendary answers", 5),
@@ -607,13 +606,13 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         ("Tutors", 6),
         ("Removal", 7),
         ("Protection", 6),
-        ("Cards and value", 9),
+        ("Cards and value", 10),
     ] {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
     }
     assert_eq!(packages.iter().map(|p| p.1).sum::<usize>(), 64);
-    // The current search and mana support is in the 99 and the guide says Bracket 3.
-    for piece in ["Sting, the Glinting Dagger", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
+    // The incoming Sword and the mana support are in the 99 and the guide says Bracket 3.
+    for piece in ["Sword of Forge and Frontier", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
         assert!(exported.iter().any(|n| n == piece), "{piece} is in the deck");
     }
     assert!(guide.contains("Bracket 3"));

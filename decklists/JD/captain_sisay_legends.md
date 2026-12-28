@@ -6,11 +6,11 @@ A Selesnya (green-white) Bracket 3 deck built around one ability: Captain Sisay'
 
 ## At a glance
 
-> - **Commander:** Captain Sisay ({2}{G}{W}, 2/2 Human Soldier): {T}: search your library for a legendary card, put it into your hand. She finds 22 cards in the 99: creatures, planeswalkers, artifacts, an enchantment, a sorcery and three lands.
+> - **Commander:** Captain Sisay ({2}{G}{W}, 2/2 Human Soldier): {T}: search your library for a legendary card, put it into your hand. She finds 21 cards in the 99: creatures, planeswalkers, artifacts, an enchantment, a sorcery and three lands.
 > - **Bracket:** 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to three Game Changers, none from Permanent
 >   Fast Mana, no two-card combos). Three Game Changers (Natural Order, Seedborn Muse, Worldly Tutor), five tutors and Birthing Pod
 >   besides Sisay, no two-card combo, no extra turns, no mass land destruction.
-> - **More searches:** Thousand-Year Elixir (she searches the turn she lands, and {1} untaps her for another), Patriar's Seal ({1}: another untap), Seedborn Muse (she and both artifacts untap in every other player's untap step), and Sting, the Glinting Dagger (haste and an untap at each combat).
+> - **More searches:** Thousand-Year Elixir (she searches the turn she lands, and {1} untaps her for another), Patriar's Seal ({1}: another untap) and Seedborn Muse (she and both artifacts untap in every other player's untap step).
 > - **Getting paid:** Yoshimaru, Ever Faithful grows with every legendary permanent, Reki, the History of Kamigawa draws a card for every legendary spell, Flowering of the White Tree and Heroes' Podium pump the legends.
 > - **The toolbox:** Loran, Shalai, Thalia, Boseiju, Urza's Ruinous Blast, Dragonlord Dromoka, Umezawa's Jitte, Mirri and both Elspeths (see "What to fetch when").
 > - **Wins:** a grown Yoshimaru, Akroma's Will, Craterhoof Behemoth or Overwhelming Stampede.
@@ -28,7 +28,7 @@ A Selesnya (green-white) Bracket 3 deck built around one ability: Captain Sisay'
 
 **Captain Sisay** ({2}{G}{W}, 2/2, Human Soldier). *{T}: Search your library for a legendary card, reveal that card, put it into your hand, then shuffle.*
 
-- **She cannot tap the turn she lands** unless Thousand-Year Elixir is out or Sting is equipped. Without either, her first search is on your next turn: cast her as early as the mana allows.
+- **She cannot tap the turn she lands** unless Thousand-Year Elixir is out. Without it, her first search is on your next turn: cast her as early as the mana allows.
 - **The search works at instant speed.** She searches once each time she untaps, so when nothing is urgent, wait for the end step of the player before you. You see a whole turn cycle first, and she stays open as a Boseiju answer. Search on your own turn when you want to cast or play the card that turn.
 - **Removal does not take back a search.** If someone targets her and she can tap, activate her in response: the ability resolves even after she leaves.
 - **Delighted Halfling makes her uncounterable.** Halfling's coloured mana can be spent only on a legendary spell and that spell can't be countered, so it covers Sisay and every legendary spell she finds. Her search is an ability, so a spell counterspell does not stop it.
@@ -43,7 +43,6 @@ A Selesnya (green-white) Bracket 3 deck built around one ability: Captain Sisay'
 | **Patriar's Seal** ({3}) | {1}, {T}: untap a legendary creature of yours: another search. It does not help on the turn she lands. Otherwise it taps for one mana of any colour. |
 | **Seedborn Muse** ({3}{G}{G}) | Your permanents untap in each other player's untap step: a search on every turn of the table once Sisay can use {T}. Muse does not bypass summoning sickness. |
 | Elixir, Seal and Muse | Three searches on each turn of the table, at {1} for each extra one. The Seal cannot also make mana while tapped for its untap ability. |
-| **Sting, the Glinting Dagger** ({2}, equip {2}) | Sisay can fetch it. +1/+1 and haste; untap at the beginning of EACH combat, opponents' included. Alone, up to five searches per four-player turn cycle: before our combat, after that untap, and once on each opponent's turn. It gives no protection. |
 
 - Elixir permits activated abilities, not attacks by new creatures. The untaps are instant-speed abilities: tap Sisay, untap her, tap her again whenever you have priority.
 - The harnessed Mind Stone can blink her at your end step; with the Elixir out, that is one more search before your next turn.
@@ -77,13 +76,12 @@ A Selesnya (green-white) Bracket 3 deck built around one ability: Captain Sisay'
 | Counterspells or instant tricks before your big turn | Dragonlord Dromoka ({4}{G}{W}, 5/7 flying lifelink) | Cannot be countered; opponents cannot cast spells on your turn. |
 | An alpha strike that chump blockers would stop | Mirri, Weatherlight Duelist ({1}{G}{W}) | Each opponent blocks with at most one creature. Cast her a turn ahead. |
 | Tokens or enters triggers to double | Mondrak, Elspeth, Storm Slayer or Elesh Norn | See "The packages". |
-| More searches this turn cycle | Sting, the Glinting Dagger | Fetch, cast and equip it; search before combat and again after its untap. It gives no protection. |
 
 ### The packages
 
 The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot are the rest (see "Mana").
 
-- **Extra searches (4):** Thousand-Year Elixir, Patriar's Seal, Seedborn Muse, Sting, the Glinting Dagger. See "More than one search a turn". Muse also untaps your mana, so Heroic Intervention and Restoration Angel are open on every turn.
+- **Extra searches (3):** Thousand-Year Elixir, Patriar's Seal, Seedborn Muse. See "More than one search a turn". Muse also untaps your mana, so Heroic Intervention and Restoration Angel are open on every turn.
 - **Legend payoffs (4):** Yoshimaru, Ever Faithful, Reki, the History of Kamigawa, Flowering of the White Tree, Heroes' Podium. All four are legendary, so Sisay finds them, and each one grows Yoshimaru.
 - **Ramp (13):** Sol Ring, The Mind Stone, Talisman of Unity, Relic of Legends, Llanowar Elves, Elvish Mystic, Delighted Halfling, Paradise Druid, Selvala, Heart of the Wilds, Faeburrow Elder, Priest of Titania, Elvish Archdruid, Badgermole Cub. Eight are mana creatures, and the deck has seven Elves (Llanowar Elves, Elvish Mystic, Paradise Druid, Selvala, Priest of Titania, Elvish Archdruid and Reclamation Sage; the last does not tap for mana).
   - Priest of Titania taps for {G} for each Elf on the battlefield, Elvish Archdruid for each Elf you control (and gives your other Elves +1/+1).
@@ -105,7 +103,8 @@ The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot 
 - **Tutors (6):** Worldly Tutor, Natural Order, Eladamri's Call, Finale of Devastation, Chord of Calling, Birthing Pod. They find creatures (see "What to tutor for"); Sisay is the seventh.
 - **Removal (7):** Path to Exile, Generous Gift, Song of the Dryads, Darksteel Mutation, Ultima, All-Fates Stalker, Reclamation Sage. See "Removal".
 - **Protection (6):** Heroic Intervention, Akroma's Will, Restoration Angel, Sunpearl Kirin, Privileged Position, Sphere of Safety. See "Protection".
-- **Cards and value (9):** Sylvan Library, Guardian Project, Tireless Tracker, Satyr Wayfinder, Icetill Explorer, Eternal Witness, Meltstrider Eulogist, Conclave Mentor, Elven Chorus.
+- **Cards and value (10):** Sword of Forge and Frontier, Sylvan Library, Guardian Project, Tireless Tracker, Satyr Wayfinder, Icetill Explorer, Eternal Witness, Meltstrider Eulogist, Conclave Mentor, Elven Chorus.
+  - **Sword of Forge and Frontier** ({3}, equip {2}): +2/+2 and protection from red and from green. When the equipped creature deals combat damage to a player, exile the top two cards of your library; you may play them this turn, and you may play an additional land. It is not legendary, so Sisay cannot fetch it.
   - Meltstrider Eulogist draws a card whenever a creature of yours with a +1/+1 counter dies.
   - Elven Chorus gives every creature "{T}: Add one mana of any color" and lets you cast creature spells from the top of your library.
   - Guardian Project draws when a nontoken creature enters with no matching name among your other creatures or creature cards in your graveyard; the draw is not optional.
@@ -161,6 +160,7 @@ Sisay finds legendary cards of any type. The other six tutors find creatures, an
 - **Targeted removal on Sisay or a payoff:** Privileged Position or Shalai already out, Heroic Intervention, Restoration Angel, Sunpearl Kirin.
 - **Destroy or damage sweeper:** Heroic Intervention or Akroma's Will (both modes while Sisay is out).
 - ⚠️ **Exile, -X/-X or bounce sweeper** (Toxic Deluge, Farewell, an overloaded Cyclonic Rift): Heroic Intervention does not stop it, and Sunpearl Kirin can save one other nonland permanent to hand. Hold legends back against a table that plays one; Sisay keeps them coming.
+- **The Sword:** its carrier has protection from red and from green, so opposing red and green spells and abilities cannot target it, and red and green creatures cannot block it. Equip only at sorcery speed.
 - **Enchantments and artifacts:** Heroic Intervention protects them from destroy effects and targeting; Privileged Position gives your other permanents hexproof; Akroma's Will covers creatures only.
 
 ### Interaction on opponents' turns
@@ -182,10 +182,10 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 
 **Sweepers**
 
-- **Urza's Ruinous Blast** ({4}{W}, legendary sorcery): exiles every nonland permanent that is not legendary. Sisay, your legends, both Elspeths, Jitte, Sting, the Mind Stone, Flowering, Heroes' Podium and lands stay.
+- **Urza's Ruinous Blast** ({4}{W}, legendary sorcery): exiles every nonland permanent that is not legendary. Sisay, your legends, both Elspeths, Jitte, the Mind Stone, Flowering, Heroes' Podium and lands stay.
   - ⚠️ You can cast it only while you control a legendary creature or planeswalker.
-  - ⚠️ It exiles your nonlegendary mana creatures, Sol Ring, Talisman of Unity, Relic of Legends, the Elixir, the Seal, Birthing Pod, your nonlegendary enchantments, tokens and your Auras on opposing commanders, which frees them. Opposing legendary commanders and other legends survive it. Heroic Intervention does not stop this non-targeting exile.
-- **Ultima** ({3}{W}{W}, sorcery): destroys all artifacts and creatures, then ends the turn. Sisay, your mana creatures, rocks and the Elixir die; the Mind Stone is indestructible; planeswalkers, enchantments and ordinary lands stay. Earthbent creature lands also die; ending the turn exiles their pending return triggers. Attack first and cast it in main phase 2. With Heroic Intervention in response (7 mana in all), everything of yours survives.
+  - ⚠️ It exiles your nonlegendary mana creatures, Sol Ring, Talisman of Unity, Relic of Legends, the Elixir, the Seal, the Sword, Birthing Pod, your nonlegendary enchantments, tokens and your Auras on opposing commanders, which frees them. Opposing legendary commanders and other legends survive it. Heroic Intervention does not stop this non-targeting exile.
+- **Ultima** ({3}{W}{W}, sorcery): destroys all artifacts and creatures, then ends the turn. Sisay, your mana creatures, rocks, the Elixir and the Sword die; the Mind Stone is indestructible; planeswalkers, enchantments and ordinary lands stay. Earthbent creature lands also die; ending the turn exiles their pending return triggers. Attack first and cast it in main phase 2. With Heroic Intervention in response (7 mana in all), everything of yours survives.
 
 **Protection**
 
@@ -207,6 +207,7 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 7. Playing Boseiju as a land when an artifact, enchantment or nonbasic land at the table will need it.
 8. Searching with Sisay while an opponent has Opposition Agent or Aven Mindcensor, when you could remove it first.
 9. Using a new creature's {T} ability without the Elixir or haste. Relic of Legends' tap cost and Chord of Calling's convoke do not use that creature's {T} ability.
+10. Equipping the Sword on a creature you then want to target with a green spell or ability: protection from green stops yours too, so Black Panther's {3} cannot move counters onto it.
 
 ---
 
@@ -249,7 +250,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 
 **Enchantments (9).** Cathars' Crusade, Darksteel Mutation, Elven Chorus, Flowering of the White Tree, Guardian Project, Privileged Position, Song of the Dryads, Sphere of Safety, Sylvan Library
 
-**Artifacts (10).** Birthing Pod, Heroes' Podium, Patriar's Seal, Relic of Legends, Sol Ring, Sting, the Glinting Dagger, Talisman of Unity, The Mind Stone, Thousand-Year Elixir, Umezawa's Jitte
+**Artifacts (10).** Birthing Pod, Heroes' Podium, Patriar's Seal, Relic of Legends, Sol Ring, Sword of Forge and Frontier, Talisman of Unity, The Mind Stone, Thousand-Year Elixir, Umezawa's Jitte
 
 **Sorceries (5).** Finale of Devastation, Natural Order, Overwhelming Stampede, Ultima, Urza's Ruinous Blast
 
@@ -319,9 +320,9 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Sol Ring
 1 Song of the Dryads
 1 Sphere of Safety
-1 Sting, the Glinting Dagger
 1 Sunpearl Kirin
 1 Sunpetal Grove
+1 Sword of Forge and Frontier
 1 Sylvan Library
 1 Talisman of Unity
 1 Temple Garden

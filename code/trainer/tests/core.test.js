@@ -533,7 +533,7 @@ const REVIEWED = [
   ['lurrus', '!keep', 'Massacre Wurm', 'Final Parting', 'The Masamune', 'Plaguecrafter', 'Sol Ring', 'Ash Barrens', 'Feed the Swarm'],
   ['lurrus', '!ship', 'Reanimate', 'Entomb', 'Toxic Deluge', 'Sign in Blood', 'Swamp', 'Diabolic Intent', 'Priest of Forgotten Gods'],
   ['captain_sisay', 'ship', 'Elven Chorus', 'Heroic Intervention', 'Llanowar Elves', 'Delighted Halfling', 'Reki, the History of Kamigawa', 'Plains', 'Talisman of Unity'],
-  ['captain_sisay', '!ship', 'Sting, the Glinting Dagger', "Akroma's Will", "Patriar's Seal", 'Forest', 'Witch Enchanter // Witch-Blessed Meadow', 'Sol Ring', 'Thousand-Year Elixir'],
+  ['captain_sisay', '!ship', 'Restoration Angel', "Akroma's Will", "Patriar's Seal", 'Forest', 'Witch Enchanter // Witch-Blessed Meadow', 'Sol Ring', 'Thousand-Year Elixir'],
   ['captain_sisay', '!keep', 'Llanowar Elves', 'Path to Exile', 'Heroic Intervention', 'Darksteel Mutation', 'Thousand-Year Elixir', 'Forest', "Karn's Bastion"],
   ['molecule_man', 'ship', 'Ugin, the Spirit Dragon', 'Endbringer', "Ulamog's Crusher", 'It That Heralds the End', 'Thought Vessel', 'Dark Depths', 'Grim Monolith'],
   ['molecule_man', 'ship', 'Wastes', 'Mind Stone', 'Thought Vessel', 'Scroll Rack', 'Ulamog, the Infinite Gyre', 'Kozilek, Butcher of Truth', 'Desolation Twin'],
@@ -541,7 +541,6 @@ const REVIEWED = [
   ['molecule_man', '!ship', "Ugin's Labyrinth", 'Wastes', 'Eldrazi Temple', 'It That Heralds the End', "Urza's Incubator", 'Desolation Twin', "Ulamog's Crusher"],
   ['molecule_man', '!ship', "Urza's Mine", "Urza's Power Plant", "Urza's Tower", 'Ulamog, the Infinite Gyre', 'Kozilek, Butcher of Truth', 'Desolation Twin', 'All Is Dust'],
   ['loot', 'ship', 'Mountain', 'Arcane Signet', 'Mind Stone', 'Quicksilver Amulet', "Teeka's Dragon", 'Terror of the Peaks', 'Helm of the Host'],
-  ['loot', '!ship', 'Forest', 'Forest', 'Sol Ring', 'Mox Amber', 'Birds of Paradise', 'Ragavan, Nimble Pilferer', 'Quicksilver Amulet'],
 ];
 for (const [key, want, ...hand] of REVIEWED) {
   test(key + ': reviewed hand, ' + want + ': ' + hand.join(', '), () => {

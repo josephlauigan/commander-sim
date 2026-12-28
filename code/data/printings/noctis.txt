@@ -41,6 +41,7 @@
 1 Marauding Blight-Priest (znr) 112
 1 Mindbreak Trap (mar) 11
 1 Mycosynth Golem (slz) 350
+1 Myr Battlesphere (tdc) 322
 1 Mystic Sanctuary (eld) 247
 1 Night's Whisper (ema) 100
 1 Noctis, Prince of Lucis (fin) 401
@@ -60,8 +61,9 @@
 1 Smothering Tithe (p22) 5
 1 Snapcaster Mage (inr) 478
 1 Sol Ring (slz) 356
-1 Solemn Simulacrum (brc) 161
+1 Solemn Simulacrum (m21) 319
 1 Spire of Industry (brc) 203
+1 Starscape Cleric (blb) 116
 1 Sunken Hollow (trc) 564
 8 Swamp (3ed) 300
 1 Talisman of Dominance (mic) 164
@@ -77,7 +79,7 @@
 1 Unearth (ulg) 72
 1 Unmarked Grave (mh2) 106
 1 Unwinding Clock (brr) 61
-1 Urza's Saga (mh2) 259
 1 Urza, Lord High Artificer (cmm) 502
+1 Urza's Saga (mh2) 259
 1 Watery Grave (trk) 306
 1 Yawgmoth's Will (usg) 171

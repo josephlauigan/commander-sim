@@ -10,11 +10,21 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Engine:** tutors (12 since 2026-12-27, Tinker counted) find Doomsday or the pieces; Doomsday builds the five-card pile that suits the board; Necropotence, Brainstorm or the draw step draws it. Yawgmoth's Bargain is a second life-for-cards engine (it draws at once, so no flash source, but it cannot pay more life than the library has cards).
 - **Piles:** Near-Death Experience; Zirda with Basalt Monolith and Walking Ballista; Sneak Attack with Kiki-Jiki and Zealous Conscripts; Aggravated Assault with Sword of Feast and Famine (the weakest).
 - **Without Doomsday:** Tinker or Sneak Attack into Blightsteel Colossus (infect: ten poison loses, so one hit per opponent; Sneak Attack gives it haste but it is shuffled back at the end step); Basalt Monolith with Zirda or Rings of Brighthearth into Walking Ballista.
-- **Win:** Near-Death Experience at the next upkeep, with Teferi's Protection holding the life total at 1 and Silence or a static lock (Grand Abolisher, Voice of Victory, Teferi, Time Raveler) stopping responses; Flare of Fortitude covers the upkeep. Arzakon's Black Lotus token (−3, the turn he lands) pays the {W}{W}{W}.
+- **Win:** Near-Death Experience at the next upkeep, with Teferi's Protection holding the life total at 1 and Silence or a static lock (Grand Abolisher, Conqueror's Flail, Teferi, Time Raveler) stopping responses; Flare of Fortitude covers the upkeep. Arzakon's Black Lotus token (−3, the turn he lands) pays the {W}{W}{W}.
 - **Rule 0:** the guide's "Bracket and Rule 0" lists the eight included Spellbook combos, tells the table it is a combo deck, and names the four Commander-banned cards allowed by JD's house rule (`allow_banned` in `code/data/my_decks.toml`: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain).
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
+
+## 2026-12-27 (later again): Voice of Victory => Snap (JD's own tagged list; list change only, not simulated)
+- **Job lost:** a lock on opponents' spells on our turn, on a white creature (also Flare of Fortitude fodder).
+- **Job gained:** Snap ({1}{U}, instant): a creature back to its owner's hand and up to two lands untapped, so it is nearly free. Removal for tempo, not a lock; a blue card for Force of Will and Force of Negation.
+- **Roles (at least one in 12 cards, hypergeometric, 99-card library):** named locks 5 => 4 (48% => 41%), now exactly at the minimum of 4; creature removal and answers gain one card. No Doomsday pile used Voice.
+- **Counts:** creatures 14 => 13, instants 23 => 24; lands 29 (29); total mana value 187 (187); blue cards in the library 17 => 18.
+- **Ownership:** JD's tags: Snap is `have`; Voice of Victory (`proxy`) leaves. Proxies 43 => 42.
+- **Spellbook:** refetched; the same eight included combos.
+- **Engine facts (after the verdict):** Snap is Full. `audit --mine`: arzakon 96 unique cards, 7 not Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for Snap, Voice of Victory and the lock, counter and Flare cards; `cardgen census --deck arzakon`; `cardgen audit --mine` (data 2026-12-27, roles rules-only).
 
 ## 2026-12-27 (later): several Doomsday piles (JD's choice; list change only, not simulated)
 - **Why:** JD: "I want to have arzakon to have multiple doomsday piles to choose from so that we can choose based on board state / opponent strategies." The deck had one pile (Near-Death Experience), which needs Necropotence, a flash source and life to pay.

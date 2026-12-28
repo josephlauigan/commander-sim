@@ -1483,25 +1483,25 @@
       "without": "Only the Ulamog cast triggers can still answer a basic land."
     },
     {
-      "name": "Surveillance Room",
+      "name": "War Room",
       "qty": 1,
       "cost": "",
       "mv": 0,
       "type": "Land",
-      "text": "When this land enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\n{T}: Add {C}.\n{1}, {T}: Add one mana of any color.",
+      "text": "{T}: Add {C}.\n{3}, {T}, Pay life equal to the number of colors in your commanders' color identity: Draw a card.",
       "job": "land",
       "also": [
-        "free"
+        "draw"
       ],
       "quiz": true,
-      "role": "Surveil 1 as it enters: bin a card you do not want to draw next.",
+      "role": "Pay {3} and tap to draw at instant speed; with a colourless commander it costs no life. On an opponent's turn Molecule Man casts that card for {0}.",
       "partners": [
-        "Planetarium of Wan Shi Tong",
         "Molecule Man",
+        "Sensei's Divining Top",
         "Scroll Rack"
       ],
-      "bad": "It looks once, and can only keep the card or put it in your graveyard.",
-      "without": "One fewer look at your next draw."
+      "bad": "The draw costs {3} and the land taps for it.",
+      "without": "One fewer way to draw on an opponent's turn."
     },
     {
       "name": "Swiftfoot Boots",

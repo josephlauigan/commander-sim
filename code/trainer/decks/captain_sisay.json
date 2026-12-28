@@ -2,7 +2,7 @@
   "key": "captain_sisay",
   "name": "Captain Sisay",
   "commander": "Captain Sisay",
-  "summary": "Develop mana, use Sisay repeatedly, grow and draw from legends, then finish with a large attack. Sting gives haste and an untap at each combat.",
+  "summary": "Develop mana, use Sisay repeatedly, grow and draw from legends, then finish with a large attack.",
   "jobs": [
     {
       "id": "land",
@@ -37,7 +37,7 @@
     {
       "id": "untap",
       "name": "Extra searches",
-      "what": "Sting, Elixir, Seal and Muse let Sisay search repeatedly.",
+      "what": "Elixir, Seal and Muse let Sisay search repeatedly.",
       "feeds": [
         "tutor",
         "mana"
@@ -1650,25 +1650,24 @@
       "without": "White costs like {W}{W} get much harder."
     },
     {
-      "name": "Sting, the Glinting Dagger",
+      "name": "Sword of Forge and Frontier",
       "qty": 1,
-      "cost": "{2}",
-      "mv": 2.0,
-      "type": "Legendary Artifact — Equipment",
-      "text": "Equipped creature gets +1/+1 and has haste.\nAt the beginning of each combat, untap equipped creature.\nEquipped creature has first strike as long as it's blocking or blocked by a Goblin or Orc.\nEquip {2}",
-      "job": "untap",
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature gets +2/+2 and has protection from red and from green.\nWhenever equipped creature deals combat damage to a player, exile the top two cards of your library. You may play those cards this turn. You may play an additional land this turn.\nEquip {2}",
+      "job": "flow",
       "also": [
-        "tutor",
-        "mana"
+        "protect"
       ],
       "quiz": true,
-      "role": "Searchable haste and +1/+1; untaps the equipped creature at the beginning of each combat. Up to five Sisay searches per four-player turn cycle by itself.",
+      "role": "+2/+2 and protection from red and from green. Combat damage to a player exiles your top two cards to play this turn and gives an extra land play.",
       "partners": [
-        "Captain Sisay",
+        "Yoshimaru, Ever Faithful",
         "Selvala, Heart of the Wilds"
       ],
-      "bad": "Costs {2} to cast and {2} to equip; gives no protection.",
-      "without": "One fewer source of immediate searches and repeated untaps."
+      "bad": "It is not legendary, so Sisay cannot fetch it, and protection from green stops your own green targeting of its carrier.",
+      "without": "One fewer way to turn an attack into cards and an extra land."
     }
   ],
   "checklist": {
@@ -1710,8 +1709,7 @@
       "Reki, the History of Kamigawa",
       "Yoshimaru, Ever Faithful",
       "Thousand-Year Elixir",
-      "Heroes' Podium",
-      "Sting, the Glinting Dagger"
+      "Heroes' Podium"
     ],
     "combo": [],
     "pairs": [],
@@ -2126,25 +2124,25 @@
           "Plains"
         ],
         "hand": [],
-        "mana": "{2} now, then {2} from other untapped sources.",
-        "tutor": "Captain Sisay",
-        "question": "Which searchable legend gives Sisay haste and repeated combat untaps?",
+        "mana": "",
+        "tutor": "",
+        "question": "Which of these can Captain Sisay not fetch?",
         "options": [
-          "Sting, the Glinting Dagger",
-          "Mondrak, Glory Dominus",
-          "Thalia, Heretic Cathar",
-          "Mirri, Weatherlight Duelist"
+          "Sword of Forge and Frontier",
+          "Umezawa's Jitte",
+          "Heroes' Podium",
+          "Flowering of the White Tree"
         ],
-        "best": "Sting, the Glinting Dagger",
+        "best": "Sword of Forge and Frontier",
         "ok": [],
-        "why": "Search for Sting, cast it for {2}, then equip for {2}. It grants haste and untaps Sisay at each combat.",
+        "why": "Sisay finds only legendary cards, and the Sword is not legendary.",
         "wrong": {
-          "Mondrak, Glory Dominus": "Doubles tokens, not searches.",
-          "Thalia, Heretic Cathar": "Slows opponents, not an untapper.",
-          "Mirri, Weatherlight Duelist": "Controls combat, not an untapper."
+          "Umezawa's Jitte": "It is a legendary artifact.",
+          "Heroes' Podium": "It is a legendary artifact.",
+          "Flowering of the White Tree": "It is a legendary enchantment."
         },
         "open": false,
-        "situation": "Sisay is ready to search; before combat."
+        "situation": ""
       },
       {
         "id": "m06",
@@ -2712,79 +2710,79 @@
       {
         "id": "m23",
         "board": [
-          "Captain Sisay",
-          "Sting, the Glinting Dagger"
+          "Conclave Mentor",
+          "Sword of Forge and Frontier"
         ],
         "hand": [],
-        "mana": "No extra untap effects.",
+        "mana": "",
         "tutor": "",
-        "question": "How many searches can Sting alone permit in a four-player turn cycle?",
+        "question": "The creature carrying the Sword deals combat damage to a player. What do you get?",
         "options": [
-          "Five",
-          "Four",
-          "Unlimited"
+          "Two exiled cards to play this turn and an extra land play",
+          "Two cards to your hand for good",
+          "An extra combat and an untapped carrier"
         ],
-        "best": "Five",
+        "best": "Two exiled cards to play this turn and an extra land play",
         "ok": [],
-        "why": "Search before our combat and after its untap, then once on each opponent's turn at their combat.",
+        "why": "The top two cards are exiled and may be played this turn only, and you may play one additional land.",
         "wrong": {
-          "Four": "Our own turn can supply two searches.",
-          "Unlimited": "Each combat supplies one untap, not an unlimited loop."
+          "Two cards to your hand for good": "The cards are exiled and may be played only this turn.",
+          "An extra combat and an untapped carrier": "The Sword gives neither."
         },
         "open": false,
-        "situation": "Sting is equipped before our combat; Sisay is untapped. Each player takes one turn and one combat."
+        "situation": "The Sword was equipped before this attack."
       },
       {
         "id": "m24",
         "board": [
           "Captain Sisay",
-          "Sting, the Glinting Dagger"
+          "Sword of Forge and Frontier"
         ],
-        "hand": [
-          "Heroic Intervention"
-        ],
-        "mana": "{1}{G} open.",
+        "hand": [],
+        "mana": "",
         "tutor": "",
-        "question": "Does Sting protect Sisay from targeted removal?",
+        "question": "Which of these can the Sword on Sisay stop?",
         "options": [
-          "No; hold protection",
-          "Yes; haste stops removal",
-          "Yes; untapping counters the removal"
+          "A red spell that targets her",
+          "A black spell that targets her",
+          "A white spell that exiles her",
+          "A colourless sweeper that targets nothing"
         ],
-        "best": "No; hold protection",
+        "best": "A red spell that targets her",
         "ok": [],
-        "why": "Sting gives haste, +1/+1 and combat untaps, not protection. Intervention can protect the board from targeted destruction.",
+        "why": "Protection from red and from green stops red and green sources. It does nothing against other colours.",
         "wrong": {
-          "Yes; haste stops removal": "Haste changes when a creature can act.",
-          "Yes; untapping counters the removal": "Untapping does not counter a spell."
+          "A black spell that targets her": "The Sword gives no protection from black.",
+          "A white spell that exiles her": "The Sword gives no protection from white.",
+          "A colourless sweeper that targets nothing": "Protection from a colour does not stop a colourless sweeper."
         },
         "open": false,
-        "situation": "Sting is equipped; an opponent holds targeted destruction."
+        "situation": "The Sword is already equipped."
       },
       {
         "id": "m25",
         "board": [
-          "Captain Sisay",
-          "Sting, the Glinting Dagger"
+          "Black Panther, Wakandan King",
+          "Sword of Forge and Frontier",
+          "Llanowar Elves",
+          "Forest"
         ],
         "hand": [],
-        "mana": "No extra mana needed.",
+        "mana": "{3} open.",
         "tutor": "",
-        "question": "When should you use an untapped Sisay before your combat?",
+        "question": "Black Panther wears the Sword. Where can his {3} ability move the counters on your Forest?",
         "options": [
-          "Search before combat, then again after Sting untaps her",
-          "Wait until after combat for only one search",
-          "Attack and search while she is tapped"
+          "Llanowar Elves",
+          "Black Panther, Wakandan King"
         ],
-        "best": "Search before combat, then again after Sting untaps her",
+        "best": "Llanowar Elves",
         "ok": [],
-        "why": "Use the existing tap before the combat trigger gives another. Attacking normally taps her again.",
+        "why": "Protection from green stops your own green ability from targeting the Sword's carrier.",
         "wrong": {
-          "Wait until after combat for only one search": "Wastes the pre-combat opportunity.",
-          "Attack and search while she is tapped": "The search requires tapping an untapped Sisay."
+          "Black Panther, Wakandan King": "He has protection from green, so his own ability cannot target him."
         },
         "open": false,
-        "situation": "Main phase before combat; no urgent opposing threat."
+        "situation": "Your Forest holds +1/+1 counters."
       },
       {
         "id": "m26",

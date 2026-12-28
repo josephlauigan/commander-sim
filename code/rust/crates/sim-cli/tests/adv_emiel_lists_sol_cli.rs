@@ -16,7 +16,7 @@ fn captain_sisay_cards_mode_accepts_the_new_key_and_prints_the_new_list() {
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(out.status.success(), "{stdout}\n{stderr}");
     for name in
-        ["Sting, the Glinting Dagger", "Mirri, Weatherlight Duelist", "Eternal Witness", "Yoshimaru, Ever Faithful"]
+        ["Sword of Forge and Frontier", "Mirri, Weatherlight Duelist", "Eternal Witness", "Yoshimaru, Ever Faithful"]
     {
         assert!(stdout.contains(name), "missing {name}: {stdout}");
     }

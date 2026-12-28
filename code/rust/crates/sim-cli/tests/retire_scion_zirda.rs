@@ -51,7 +51,7 @@ fn loot_lists_its_cards_without_playing() {
     assert!(out.starts_with("loot: 87 unique cards"), "{out}");
     assert!(out.contains("Loot, the Pathfinder"), "{out}");
     assert!(out.contains("Forest") && out.contains("Island") && out.contains("Mountain"), "{out}");
-    assert!(out.contains("Game Changers per Scryfall (2): Gamble, Jeska's Will"), "{out}");
+    assert!(out.contains("Game Changers per Scryfall (1): Gamble"), "{out}");
 }
 
 #[test]

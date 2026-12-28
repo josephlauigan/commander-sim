@@ -242,7 +242,6 @@ const TO_FIX: &[&str] = &[
     "loot: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
     "loot: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the {3}, {T} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "loot: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", // found 2026-12-19 (JD put it in the Zirda list): the Reflection's {1}, {T} copy ability is not offered to a person in the driven state (no nonlegendary copy target); cause not investigated, open for JD (not accepted).
-    "loot: Purphoros, Bronze-Blooded", // found 2026-12-19 (JD put it in the Zirda list): Partial: the {2}{R} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "arzakon: Zirda, the Dawnwaker", // found 2026-12-27 (JD put it in the Arzakon list): Partial, body only: the {1}, {T} can't-block ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "captain_sisay: Heroes' Podium", // found 2026-12-27 (JD put it in the Captain Sisay list): Unmodeled: the {X}, {T} look-at-the-top ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "captain_sisay: Patriar's Seal", // found 2026-12-27 (JD put it in the Captain Sisay list): the {1}, {T} untap is the AI's hand-written path (impls/t45_krenko.rs), so a person is offered nothing to activate; open for JD (not accepted).

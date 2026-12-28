@@ -1182,10 +1182,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-19 (JD put it in the Zirda list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "loot: Purphoros, Bronze-Blooded",
-        "found 2026-12-19 (JD put it in the Zirda list): Partial; no choice fired in the driven moments; open for JD (not accepted).",
-    ),
-    (
         "captain_sisay: The Mind Stone",
         "its end-step ability exists only once the stone is harnessed ({5}{W}): the driven moments never harness it, so the trigger does not fire",
     ),

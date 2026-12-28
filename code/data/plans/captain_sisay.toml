@@ -2,7 +2,7 @@
 # policy (ai/plans.rs `config`). JD's Captain Sisay deck (key `captain_sisay`, tiers t3-t4, Bracket 3:
 # decklists/JD/captain_sisay_legends.md, Selesnya legends toolbox).
 # The plan: mana creatures first, then Captain Sisay ({T}: search for a legendary card: she cannot tap the turn she lands
-# without Thousand-Year Elixir or equipped Sting; Seedborn Muse untaps her on each opponent's turn), the legend payoffs (Yoshimaru, Reki),
+# without Thousand-Year Elixir; Seedborn Muse untaps her on each opponent's turn), the legend payoffs (Yoshimaru, Reki),
 # the doublers and whatever legend the table calls for, with Craterhoof Behemoth or Overwhelming Stampede for a wide board.
 # No included Commander Spellbook combination remains; combat is the finish.
 # Urza's Ruinous Blast, Loran, Shalai, Thalia and the other answers have no row.
@@ -11,7 +11,7 @@
 deck = "captain_sisay"
 default = "plan"
 # card engines the tutors want once no line wants a card: the untappers, the doublers and the legend payoffs (PROVISIONAL)
-engines = ["Seedborn Muse", "Thousand-Year Elixir", "Patriar's Seal", "Sting, the Glinting Dagger", "Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Elesh Norn, Mother of Machines", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Cathars' Crusade"]
+engines = ["Seedborn Muse", "Thousand-Year Elixir", "Patriar's Seal", "Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Elesh Norn, Mother of Machines", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Cathars' Crusade"]
 
 [commander]
 prio = 90
@@ -36,11 +36,7 @@ pieces = [["Overwhelming Stampede"]]
 when = ["creatures>=5"]
 
 # What the tutors fetch (Captain Sisay's {T} finds a legendary card; the creature tutors find creatures). PROVISIONAL.
-# The payoffs, untaps, doublers and combat finisher.
-[[wish]]
-cards = ["Sting, the Glinting Dagger"]
-score = 92
-
+# The payoffs, doublers and combat finisher.
 [[wish]]
 cards = ["Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa"]
 score = 90
