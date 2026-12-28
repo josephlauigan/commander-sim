@@ -136,6 +136,7 @@ pub fn lock_attach(g: &mut Game, a: PermId, host: PermId) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(a).attached = Some(host);
+    crate::engine::chars::ability_timestamp(g, a);
     if !g.auras.contains(&a) {
         g.auras.push(a);
     }

@@ -548,12 +548,21 @@ pub fn wipe_response(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> 
 // ================================================================== static abilities read by the engine
 /// cardcode::aura_ward: ward {2} from Chains of Custody and Thran Power Suit
 pub fn ward(g: &Game, m: PermId) -> u32 {
-    let chains = if g.auras.is_empty() { 0 } else { auras_on(g, m).iter().filter(|&&a| name_is(g, a, CHAINS)).count() };
+    let chains = if g.auras.is_empty() {
+        0
+    } else {
+        auras_on(g, m)
+            .iter()
+            .filter(|&&a| name_is(g, a, CHAINS) && crate::engine::chars::grants_after_loss(g, a, m))
+            .count()
+    };
     let suits = g
         .player(owner(g, m))
         .perms
         .iter()
-        .filter(|&&e| live(g, e) && g.perm(e).attached == Some(m) && name_is(g, e, SUIT))
+        .filter(|&&e| {
+            crate::engine::chars::grants_after_loss(g, e, m) && g.perm(e).attached == Some(m) && name_is(g, e, SUIT)
+        })
         .count();
     2 * (chains + suits) as u32
 }

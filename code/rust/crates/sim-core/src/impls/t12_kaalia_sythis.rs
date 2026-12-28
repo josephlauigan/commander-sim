@@ -384,13 +384,13 @@ pub fn evasion_blocked(g: &Game, b: PermId, a: PermId) -> bool {
 // ================================================================== Valgavoth, Terror Eater
 /// is m Valgavoth, Terror Eater ("Ward—Sacrifice three nonland permanents"): a pure check
 pub fn has_sac_ward(g: &Game, m: PermId) -> bool {
-    named(g, m, VALGAVOTH)
+    named(g, m, VALGAVOTH) && crate::engine::chars::abilities_on(g, m)
 }
 
 /// engine/removal.rs `legal_targets`: p can't pay Valgavoth's ward (fewer than three nonland permanents), so it
 /// doesn't aim removal at it
 pub fn ward_blocks(g: &Game, p: PlayerId, m: PermId) -> bool {
-    named(g, m, VALGAVOTH) && ward_fodder(g, p, m).len() < 3
+    has_sac_ward(g, m) && ward_fodder(g, p, m).len() < 3
 }
 
 /// actor's three least valuable nonland permanents (fewer if it has fewer)
@@ -410,7 +410,7 @@ fn ward_fodder(g: &Game, actor: PlayerId, m: PermId) -> Vec<PermId> {
 /// engine/removal.rs `apply_removal`: Ward—Sacrifice three nonland permanents. False: actor doesn't pay (or can't), and
 /// its spell is countered.
 pub fn sac_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
-    if !named(g, m, VALGAVOTH) || actor == owner(g, m) {
+    if !has_sac_ward(g, m) || actor == owner(g, m) {
         return Ok(true);
     }
     let fod = ward_fodder(g, actor, m);

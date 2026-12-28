@@ -33,7 +33,7 @@ pub(crate) fn pay_ward_once(g: &mut Game, actor: PlayerId, m: PermId) -> Res<boo
 
 fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     let owner = g.perm(m).owner;
-    if actor == owner || !g.perm(m).on_bf || g.perm(m).phased || !crate::engine::chars::abilities_on(g, m) {
+    if actor == owner || !g.perm(m).on_bf || g.perm(m).phased {
         return Ok(true);
     }
     let name = g.perm(m).name;
@@ -42,7 +42,7 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
         Ok(false)
     };
     // ward {N}
-    let ward = g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + cardcode::aura_ward(g, m);
+    let ward = printed_ward(g, m) + cardcode::aura_ward(g, m);
     if ward > 0 {
         if crate::human::is_human(g, actor) {
             let prompt = format!("{}: ward {{{ward}}}: pay it or the spell or ability is countered?", shown(g, m));
@@ -56,7 +56,7 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
             pay(g, actor, ward, "", false)?;
         }
     }
-    if card_tag(g, m, Tag::Sauron) {
+    if crate::engine::chars::abilities_on(g, m) && card_tag(g, m, Tag::Sauron) {
         // Sauron's ward: sacrifice a legendary artifact or creature
         let legs = ward_legends(g, actor);
         if crate::human::is_human(g, actor) && !legs.is_empty() {
@@ -103,6 +103,10 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     Ok(true)
 }
 
+fn printed_ward(g: &Game, m: PermId) -> u32 {
+    if crate::engine::chars::abilities_on(g, m) { g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) } else { 0 }
+}
+
 /// the name of what m shows (a land permanent has no name of its own)
 fn shown(g: &Game, m: PermId) -> String {
     g.perm(m).cd.map_or_else(|| g.perm(m).name.to_string(), |c| g.db.get(c).name.to_string())
@@ -112,11 +116,11 @@ fn shown(g: &Game, m: PermId) -> String {
 /// "sacrifice a legendary artifact or creature", Hexing Squelcher's "pay 2 life", Prismari's "pay 5 life" and Valgavoth's
 /// "sacrifice three nonland permanents": the wards `pay_ward` pays
 pub fn has_ward(g: &Game, m: PermId) -> bool {
-    if !g.perm(m).on_bf || g.perm(m).phased || !crate::engine::chars::abilities_on(g, m) {
+    if !g.perm(m).on_bf || g.perm(m).phased {
         return false;
     }
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + cardcode::aura_ward(g, m) > 0
-        || card_tag(g, m, Tag::Sauron)
+    printed_ward(g, m) + cardcode::aura_ward(g, m) > 0
+        || (crate::engine::chars::abilities_on(g, m) && card_tag(g, m, Tag::Sauron))
         || crate::impls::t45_krenko::has_life_ward(g, m)
         || crate::impls::t6_scion::has_life_ward(g, m)
         || crate::impls::t12_kaalia_sythis::has_sac_ward(g, m)
@@ -132,11 +136,11 @@ pub fn ward_affordable(g: &Game, actor: PlayerId, m: PermId, extra_generic: u32,
     if g.perm(m).owner == actor {
         return true;
     }
-    let ward = g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + cardcode::aura_ward(g, m);
+    let ward = printed_ward(g, m) + cardcode::aura_ward(g, m);
     if ward > 0 && !can_pay(g, actor, extra_generic + ward, pips, false) {
         return false;
     }
-    if card_tag(g, m, Tag::Sauron) && ward_legends(g, actor).is_empty() {
+    if crate::engine::chars::abilities_on(g, m) && card_tag(g, m, Tag::Sauron) && ward_legends(g, actor).is_empty() {
         return false;
     }
     !crate::impls::t12_kaalia_sythis::ward_blocks(g, actor, m)
@@ -159,6 +163,9 @@ pub const WARD_KEEP_LANDS: usize = 4;
 
 /// N, if m has a sacrifice-N-permanents ward
 pub fn sac_ward_n(g: &Game, m: PermId) -> Option<usize> {
+    if !crate::engine::chars::abilities_on(g, m) {
+        return None;
+    }
     let name = &*g.perm(m).name;
     SAC_WARDS.iter().find(|w| w.0 == name).map(|w| w.1)
 }

@@ -144,6 +144,7 @@ pub fn attach(g: &mut Game, e: PermId, m: PermId) -> bool {
     }
     crate::glog!(g, "    {} attaches to {}", g.perm(e).name, g.perm(m).name);
     g.perm_mut(e).attached = Some(m);
+    crate::engine::chars::ability_timestamp(g, e);
     true
 }
 

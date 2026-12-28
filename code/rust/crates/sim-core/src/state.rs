@@ -31,6 +31,10 @@ pub const MAX_SEATS: usize = 4;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DataKey {
     Abducted,
+    /// Layer-6 source/attachment and ability-removal timestamps (battlefield generation).
+    AbilityTime,
+    AbilityLossTime,
+    RoleTime,
     /// "this ability triggers only once each turn", used by this permanent this turn (a `Val::Stamp`); `Once2` for a
     /// second such ability of the same card
     Once,
@@ -2095,6 +2099,8 @@ impl Game {
             m.warrior = t.has(Tag::Warrior);
             m.noatk = t.has(Tag::Noatk);
         }
+        self.bf_ver += 1;
+        m.data.set(DataKey::AbilityTime, Val::Int(self.bf_ver as i64));
         self.perms.push(m);
         if let Some(b) = self.cur_batch {
             self.batch_entered.push((b, id)); // created inside a wipe: see `batch_entered`

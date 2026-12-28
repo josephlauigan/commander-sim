@@ -392,6 +392,7 @@ fn aura_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     };
     g.perm_mut(src).attached = Some(host);
+    crate::engine::chars::ability_timestamp(g, src);
     g.auras.push(src);
     g.dsl_on = true;
     crate::glog!(g, "    {} enchants {}", card_name(g, src), name_of(g, host));

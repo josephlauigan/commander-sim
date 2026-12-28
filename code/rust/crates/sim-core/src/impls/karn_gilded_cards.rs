@@ -459,7 +459,8 @@ pub fn thopteryx_ward(g: &Game, m: PermId) -> u32 {
         .perms
         .iter()
         .filter(|&&t| {
-            live(g, t) && !g.perm(t).neutered && g.perm(t).cd.is_some_and(|c| &*g.db.get(c).name == THOPTERYX)
+            crate::engine::chars::grants_after_loss(g, t, m)
+                && g.perm(t).cd.is_some_and(|c| &*g.db.get(c).name == THOPTERYX)
         })
         .count() as u32;
     2 * n

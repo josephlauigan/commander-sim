@@ -219,8 +219,8 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
     // the Aura that does it, when one does: it keeps what it takes away (`transform_detach` gives it back)
     let aura = g.rem_src.filter(|&a| g.perm(a).on_bf && is_type_aura(g, a, kind));
     let before = transform_state(g, m);
+    crate::engine::chars::remove_abilities(g, m);
     let x = g.perm_mut(m);
-    x.neutered = true;
     // its creature types go (types added from here on are kept on top of the new one); card types stay listed
     x.ttypes.retain(|t| matches!(*t, "artifact" | "enchantment" | "land"));
     if kind == "elk" {
@@ -291,6 +291,7 @@ struct TransformState {
     new_type: Val,
     plus: i32,
     ttypes: Vec<Sym>,
+    loss_time: Val,
 }
 
 fn transform_state(g: &Game, m: PermId) -> TransformState {
@@ -310,6 +311,7 @@ fn transform_state(g: &Game, m: PermId) -> TransformState {
         new_type: x.data.get(DataKey::NewType).cloned().unwrap_or(Val::None),
         plus: x.plus,
         ttypes: x.ttypes.clone(),
+        loss_time: x.data.get(DataKey::AbilityLossTime).cloned().unwrap_or(Val::None),
     }
 }
 
@@ -318,6 +320,7 @@ impl TransformState {
         let mut v = vec![Val::Int(self.pow as i64), Val::Int(self.tgh as i64), Val::Int(self.plus as i64)];
         v.extend(self.flags.iter().map(|&b| Val::Bool(b)));
         v.push(self.new_type.clone());
+        v.push(self.loss_time.clone());
         v.extend(self.ttypes.iter().map(|&t| Val::Str(t)));
         Val::List(v)
     }
@@ -357,7 +360,8 @@ pub fn transform_detach(g: &mut Game, a: PermId) {
             x.data.remove(DataKey::NewType);
         }
     }
-    for t in v.iter().skip(11) {
+    x.data.set(DataKey::AbilityLossTime, v.get(11).cloned().unwrap_or(Val::None));
+    for t in v.iter().skip(12) {
         if let Val::Str(t) = t
             && !x.ttypes.contains(t)
         {

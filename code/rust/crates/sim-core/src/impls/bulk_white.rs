@@ -154,7 +154,7 @@ pub(crate) fn is_face_down(g: &Game, m: PermId) -> bool {
 pub fn extra_ward(g: &Game, m: PermId) -> u32 {
     let x = g.perm(m);
     let mut w = 0;
-    if x.data.truthy(DataKey::Facedown) && x.cd.is_some_and(|c| g.db.get(c).has_kw("disguise")) {
+    if !x.neutered && x.data.truthy(DataKey::Facedown) && x.cd.is_some_and(|c| g.db.get(c).has_kw("disguise")) {
         w += 2;
     }
     if x.cd.is_some() || x.token {
@@ -162,7 +162,9 @@ pub fn extra_ward(g: &Game, m: PermId) -> u32 {
             .player(x.owner)
             .perms
             .iter()
-            .filter(|&&e| e != m && live(g, e) && !g.perm(e).neutered && card_name(g, e) == Some(GUARDIAN))
+            .filter(|&&e| {
+                e != m && crate::engine::chars::grants_after_loss(g, e, m) && card_name(g, e) == Some(GUARDIAN)
+            })
             .count() as u32;
         if others > 0 && is_artifact(g, m) {
             w += 2 * others;

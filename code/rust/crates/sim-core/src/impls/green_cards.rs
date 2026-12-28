@@ -353,7 +353,13 @@ pub fn enters_with(g: &Game, p: PlayerId, cd: CardId, was_cast: bool) -> i32 {
 // ================================================================== Royal Treatment
 /// the Royal Role on m (`DataKey::Role` holding "royal"; a Monster Role is `Bool(true)`): ward {1}
 fn role_ward(g: &Game, m: PermId) -> u32 {
-    if g.perm(m).data.get(DataKey::Role) == Some(&Val::Str(intern("royal"))) { 1 } else { 0 }
+    if g.perm(m).data.get(DataKey::Role) == Some(&Val::Str(intern("royal")))
+        && (!g.perm(m).neutered || g.perm(m).data.int(DataKey::RoleTime) > g.perm(m).data.int(DataKey::AbilityLossTime))
+    {
+        1
+    } else {
+        0
+    }
 }
 
 /// Royal Treatment ({G}, instant): the creature gains hexproof until end of turn and gets a Royal Role (+1/+1 and
@@ -361,6 +367,9 @@ fn role_ward(g: &Game, m: PermId) -> u32 {
 /// saving (`protect`), and otherwise to protect a creature in response to nothing it can see: never.
 pub fn royal_apply(g: &mut Game, m: PermId) {
     super::partials::eot_kw(g, m, "hexproof");
+    g.bf_ver += 1;
+    let at = g.bf_ver as i64;
+    g.perm_mut(m).data.set(DataKey::RoleTime, Val::Int(at));
     g.perm_mut(m).data.set(DataKey::Role, Val::Str(intern("royal")));
 }
 

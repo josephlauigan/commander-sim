@@ -432,6 +432,9 @@ fn innkeeper_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res
     crate::engine::mana::pay(g, p, generic, "G", false)?;
     if crate::engine::stack::ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && live(g, src) {
         g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
+        if level == 2 {
+            crate::engine::chars::ability_timestamp(g, src);
+        }
         crate::glog!(g, "  {} levels {INNKEEPER} to {level}", g.player(p).name);
     }
     Ok(true)
@@ -451,7 +454,13 @@ pub fn innkeeper_ward(g: &Game, m: PermId) -> u32 {
     if g.hooks.is_empty() || !has_counters(g, m) {
         return 0;
     }
-    innkeepers(g, o).filter(|&l| l >= 2).count() as u32
+    g.player(o)
+        .perms
+        .iter()
+        .filter(|&&s| {
+            crate::engine::chars::grants_after_loss(g, s, m) && &*g.perm(s).name == INNKEEPER && class_level(g, s) >= 2
+        })
+        .count() as u32
 }
 
 /// Level 3: "If you would put one or more counters on a permanent or player, put twice that many of each of those

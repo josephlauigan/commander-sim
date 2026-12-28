@@ -249,33 +249,38 @@ pub fn mountainwalk(g: &Game, b: PermId, a: PermId) -> bool {
 // ------------------------------------------------------------------ Hexing Squelcher
 /// does m carry Hexing Squelcher's "Ward—Pay 2 life" (a creature of a controller who has a Squelcher): a pure check
 pub fn has_life_ward(g: &Game, m: PermId) -> bool {
-    g.is_creature(m) && mine(g, owner(g, m), SQUELCHER).is_some()
+    life_ward_count(g, m) > 0
+}
+fn life_ward_count(g: &Game, m: PermId) -> usize {
+    if !g.is_creature(m) {
+        return 0;
+    }
+    g.player(owner(g, m))
+        .perms
+        .iter()
+        .filter(|&&s| named(g, s, SQUELCHER) && crate::engine::chars::grants_after_loss(g, s, m))
+        .count()
 }
 
 /// "Ward—Pay 2 life" on m (Hexing Squelcher, or another creature of its controller's): actor pays 2 life, or the
 /// spell is countered (false) when the AI is at 4 life or less (a person is asked, and can pay at any life total of 2
 /// or more)
 pub fn life_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
-    if !g.is_creature(m) {
-        return Ok(true);
-    }
-    let o = owner(g, m);
-    if mine(g, o, SQUELCHER).is_none() {
-        return Ok(true);
-    }
-    let human = crate::human::is_human(g, actor);
-    if g.player(actor).life < 2 || (!human && g.player(actor).life <= 4) {
-        return Ok(false); // (the AI keeps its life above 2 after the payment)
-    }
-    if human {
-        // practice mode: the person decides whether the spell is worth 2 life (any life total of 2 or more can pay)
-        let prompt = format!("Ward (pay 2 life) on {}: pay 2 life, or the spell is countered?", g.perm(m).name);
-        if !crate::human::choices::yes_no(g, actor, &prompt)? {
-            return Ok(false);
+    for _ in 0..life_ward_count(g, m) {
+        let human = crate::human::is_human(g, actor);
+        if g.player(actor).life < 2 || (!human && g.player(actor).life <= 4) {
+            return Ok(false); // (the AI keeps its life above 2 after the payment)
         }
+        if human {
+            // practice mode: the person decides whether the spell is worth 2 life (any life total of 2 or more can pay)
+            let prompt = format!("Ward (pay 2 life) on {}: pay 2 life, or the spell is countered?", g.perm(m).name);
+            if !crate::human::choices::yes_no(g, actor, &prompt)? {
+                return Ok(false);
+            }
+        }
+        crate::glog!(g, "    {} pays 2 life for ward ({})", g.player(actor).name, g.perm(m).name);
+        lose_life(g, actor, 2, Some(actor), "life", Some(false))?;
     }
-    crate::glog!(g, "    {} pays 2 life for ward ({})", g.player(actor).name, g.perm(m).name);
-    lose_life(g, actor, 2, Some(actor), "life", Some(false))?;
     Ok(true)
 }
 

@@ -1402,7 +1402,7 @@ pub fn tidebinder_response(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
         }
         let tb = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
         g.perm_mut(tb).data.set(DataKey::Bound, Val::Perm(m));
-        g.perm_mut(m).neutered = true;
+        crate::engine::chars::remove_abilities(g, m);
         g.last_counter = Some(c); // the combo report names the card that stopped a line
         crate::t6stats::counter_hit(g, q, c, p);
         return Ok(true);
@@ -1469,7 +1469,7 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
             })
         {
             g.perm_mut(tb).data.set(DataKey::Bound, Val::Perm(src));
-            g.perm_mut(src).neutered = true;
+            crate::engine::chars::remove_abilities(g, src);
         }
     }
     Ok(())
@@ -3414,7 +3414,7 @@ fn tide_etb_you(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         && g.perm(s).on_bf
     {
         g.perm_mut(src).data.set(DataKey::Bound, Val::Perm(s));
-        g.perm_mut(s).neutered = true;
+        crate::engine::chars::remove_abilities(g, s);
     }
     crate::glog!(g, "    Tishana's Tidebinder counters {}", name);
     Ok(())

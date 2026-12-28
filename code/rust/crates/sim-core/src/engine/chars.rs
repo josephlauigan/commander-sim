@@ -268,6 +268,31 @@ pub fn abilities_on(g: &Game, m: PermId) -> bool {
     !g.perm(m).neutered
 }
 
+/// Refresh the timestamp of a static ability source when it enters or becomes attached (CR 613.7).
+/// The existing monotone battlefield generation also invalidates characteristic caches.
+pub fn ability_timestamp(g: &mut Game, m: PermId) {
+    g.bf_ver += 1;
+    let at = g.bf_ver as i64;
+    g.perm_mut(m).data.set(DataKey::AbilityTime, Val::Int(at));
+}
+
+/// Record when a resolving effect removed the permanent's abilities.
+pub fn remove_abilities(g: &mut Game, m: PermId) {
+    g.bf_ver += 1;
+    let at = g.bf_ver as i64;
+    g.perm_mut(m).neutered = true;
+    g.perm_mut(m).data.set(DataKey::AbilityLossTime, Val::Int(at));
+}
+
+/// Does this source grant an ability after the recipient's last ability-removing effect in layer 6?
+pub fn grants_after_loss(g: &Game, src: PermId, m: PermId) -> bool {
+    let x = g.perm(src);
+    x.on_bf
+        && !x.phased
+        && !x.neutered
+        && (!g.perm(m).neutered || x.data.int(DataKey::AbilityTime) > g.perm(m).data.int(DataKey::AbilityLossTime))
+}
+
 /// Does m have keyword kw (lower case)? Python's `dsl.has_kw`.
 pub fn has_keyword(g: &Game, m: PermId, kw: &str) -> bool {
     let x = g.perm(m);

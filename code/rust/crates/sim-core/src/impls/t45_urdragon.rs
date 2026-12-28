@@ -856,7 +856,10 @@ pub fn rith_ward(g: &Game, m: PermId) -> u32 {
     if !g.is_creature(m) || !has_type(g, m, "dragon") {
         return 0;
     }
-    2 * named(g, g.perm(m).owner, RITH).into_iter().filter(|&r| r != m).count() as u32
+    2 * named(g, g.perm(m).owner, RITH)
+        .into_iter()
+        .filter(|&r| r != m && crate::engine::chars::grants_after_loss(g, r, m))
+        .count() as u32
 }
 
 /// your end step, if an opponent's creature died this turn (the engine's stand-in for "was dealt excess damage"):

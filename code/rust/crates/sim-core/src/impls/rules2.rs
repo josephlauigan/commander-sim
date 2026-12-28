@@ -180,7 +180,10 @@ pub fn aura_ward(g: &Game, m: PermId) -> u32 {
     if g.auras.is_empty() {
         return 0;
     }
-    2 * auras_on(g, m).iter().filter(|&&a| name_of(g, a) == "Sheltered by Ghosts").count() as u32
+    2 * auras_on(g, m)
+        .iter()
+        .filter(|&&a| name_of(g, a) == "Sheltered by Ghosts" && crate::engine::chars::grants_after_loss(g, a, m))
+        .count() as u32
 }
 
 // ================================================================== Glimpse of Nature, Chatterfang

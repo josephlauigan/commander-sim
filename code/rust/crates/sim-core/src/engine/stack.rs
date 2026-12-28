@@ -2009,6 +2009,7 @@ pub fn equip_ability(g: &mut Game, p: PlayerId, e: PermId, m: PermId) -> Res<boo
         }
         if g.perm(t).on_bf && g.perm(e).on_bf {
             g.perm_mut(e).attached = Some(t);
+            crate::engine::chars::ability_timestamp(g, e);
         }
         Ok(())
     })
