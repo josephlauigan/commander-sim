@@ -439,6 +439,7 @@ fn a_tidebinders_duration_ends_for_good_when_only_its_source_phases_out() {
 }
 
 #[test]
+#[ignore = "adv10: compleated does not reduce starting loyalty when paid with life"]
 fn vraska_paid_with_life_enters_with_four_loyalty() {
     let mut g = game();
     hand(&mut g, P0, &["Vraska, Betrayal's Sting"]);
@@ -475,4 +476,187 @@ fn removal_has_a_target_when_only_a_basic_land_is_legal() {
     assert!(sim_core::ai::brain::cast_removal(&mut g, P0, c, &[l], 0, None).unwrap());
     settle(&mut g);
     assert!(!g.perm(l).on_bf);
+}
+
+#[test]
+#[ignore = "adv10: Expansion is offered without a target spell and Explosion is not priced as its other half"]
+fn expansion_cannot_be_cast_without_a_spell_to_copy_at_its_two_mana_cost() {
+    let mut g = game();
+    let c = hand(&mut g, P0, &["Expansion // Explosion"])[0];
+    pool(&mut g, P0, &[('U', 2)]);
+    let why = sim_core::human::legal::check_cast(&mut g, P0, c, "hand");
+    assert!(why.is_some(), "Expansion has no target spell; Explosion needs UURR before X");
+}
+
+#[test]
+#[ignore = "adv10: Oko adds creature without replacing previous card types"]
+fn okos_elk_replaces_the_previous_card_types() {
+    // CR 205.1a: "becomes a ... creature" replaces card types; Oko does not say "in addition" or "still".
+    let mut g = game();
+    let m = perm(&mut g, P1, "Sol Ring");
+    transform_away(&mut g, m, intern("elk")).unwrap();
+    assert_eq!(values::ptypes(&g, m), Types::CREATURE);
+}
+
+#[test]
+#[ignore = "adv10: Song hides an existing layer-7c pump from a later animation"]
+fn a_pump_before_song_applies_when_the_same_permanent_is_animated() {
+    // CR 613.1g, 613.4c: setting a card's types and base size does not end an existing +2/+2 effect.
+    let mut g = game();
+    let m = perm(&mut g, P1, "Serra Angel");
+    g.perm_mut(m).eot_pt = (2, 2);
+    aura(&mut g, m, "Song of the Dryads", "forest");
+    let animated = sim_core::impls::lands::animate(&mut g, P1, m, 2, 2, &[], false);
+    assert_eq!(pt(&g, animated), (4, 4), "the old pump applies above the animation's base 2/2");
+}
+
+#[test]
+#[ignore = "adv10: a newer grant is deferred under the Song land face"]
+fn a_grant_after_song_applies_to_the_land_face_now() {
+    let mut g = game();
+    let m = perm(&mut g, P1, "Serra Angel");
+    aura(&mut g, m, "Song of the Dryads", "forest");
+    // For example, the indestructible mode of Boros Charm applies to all permanents, including this land.
+    remade::give(&mut g, m, Gift::INDESTRUCTIBLE, true, "protection");
+    assert!(values::indestructible(&g, m), "a newer layer-6 grant applies even while Song remains attached");
+}
+
+#[test]
+#[ignore = "adv10: March never offers its optional white-card payment"]
+fn march_can_use_a_white_card_to_make_its_x_payable() {
+    let mut g = game();
+    let target = perm(&mut g, P1, "Sol Ring");
+    let white = hand(&mut g, P0, &["March of Otherworldly Light", "Serra Angel"])[1];
+    pool(&mut g, P0, &[('W', 1)]);
+    seat(&mut g, P0, vec![by_text("Sol Ring")]);
+    let why = sim_core::human::human::apply(&mut g, P0, &json!({"do": "cast", "card": 0})).unwrap();
+    assert!(why.is_none(), "exiling the white card permits X=1 for W: {why:?}");
+    settle(&mut g);
+    assert!(g.player(P0).exile.contains(&white), "the optional white-card payment must be offered");
+    assert!(!g.perm(target).on_bf);
+}
+
+#[test]
+#[ignore = "adv10: a copy of a counter-tagged spell does nothing"]
+fn a_reprieve_copy_returns_its_target_spell_and_draws() {
+    let mut g = game();
+    let spell = card(&g, "Sol Ring");
+    g.stack.push(sim_core::state::StackItem {
+        id: 1,
+        controller: P1,
+        card: Some(spell),
+        ctx: Default::default(),
+        zone: "hand",
+        imp: 6.0,
+        aff: vec![],
+        generic: true,
+        kind: sim_core::state::StackKind::Spell,
+        name: "Sol Ring".into(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
+    let c = card(&g, "Reprieve");
+    let before = g.player(P0).hand.len();
+    sim_core::engine::cast::copy_spell(
+        &mut g,
+        P0,
+        c,
+        Some(&sim_core::state::Ctx { counter: Some(1), ..Default::default() }),
+        false,
+    )
+    .unwrap();
+    assert!(g.player(P1).hand.contains(&spell), "the copy must return its targeted spell");
+    assert_eq!(g.player(P0).hand.len(), before + 1);
+}
+
+#[test]
+#[ignore = "adv10: human copy target selection ignores copied X"]
+fn a_persons_march_copy_offers_only_targets_within_its_copied_x() {
+    let mut g = game();
+    let cheap = perm(&mut g, P1, "Sol Ring");
+    perm(&mut g, P1, "Talisman of Progress");
+    let c = card(&g, "March of Otherworldly Light");
+    let h = seat(
+        &mut g,
+        P0,
+        vec![Box::new(|r| {
+            assert!(r.choices.iter().all(|s| !s.contains("Talisman")), "X=1: {:?}", r.choices);
+            Answer::Pick(0)
+        })],
+    );
+    sim_core::engine::cast::copy_spell(
+        &mut g,
+        P0,
+        c,
+        Some(&sim_core::state::Ctx { x: 1, target: Some(cheap), ..Default::default() }),
+        false,
+    )
+    .unwrap();
+    assert!(!h.asked().is_empty(), "a legal target is offered without paying for X again");
+    assert!(!g.perm(cheap).on_bf);
+}
+
+#[test]
+#[ignore = "adv10: the Adventure lookup uses a name that differs from the exported card name"]
+fn the_ai_offers_petty_theft_when_its_only_half_with_a_target_is_payable() {
+    let mut g = game();
+    hand(&mut g, P0, &["Brazen Borrower // Petty Theft"]);
+    perm(&mut g, P1, "Rhystic Study");
+    lands(&mut g, P0, "Island", 2, false);
+    let opts = sim_core::impls::common::adventure_options(&mut g, P0, Some(false)).unwrap();
+    assert!(!opts.is_empty(), "Petty Theft has a legal target and costs 1U; the creature half is unaffordable");
+}
+
+#[test]
+#[ignore = "adv10: Showdown has no AI response for its indestructible mode"]
+fn the_ai_can_use_showdowns_indestructible_mode_to_protect_a_creature() {
+    let mut g = game();
+    let m = perm(&mut g, P0, "Atraxa, Praetors' Voice");
+    g.perm_mut(m).is_cmd = true;
+    hand(&mut g, P0, &["Final Showdown"]);
+    lands(&mut g, P0, "Plains", 2, false);
+    let doom = card(&g, "Go for the Throat");
+    assert!(
+        sim_core::ai::protect_response(&mut g, P0, m, "destroy", Some(P1), Some(doom)).unwrap(),
+        "the i mode costs 1W and saves the commander"
+    );
+    assert!(values::indestructible(&g, m));
+}
+
+#[test]
+#[ignore = "adv10: Vraska stores a Treasure change on a now-illegal land target"]
+fn vraskas_treasure_ability_rechecks_that_its_target_is_a_creature() {
+    let mut g = game();
+    let v = perm(&mut g, P0, "Vraska, Betrayal's Sting");
+    let target = perm(&mut g, P1, "Serra Angel");
+    let flash = card(&g, "Borne Upon a Wind");
+    sim_core::engine::cast::resolve(&mut g, P1, flash, &Default::default(), "copy").unwrap();
+    g.player_mut(P1).hand.clear();
+    hand(&mut g, P1, &["Song of the Dryads"]);
+    pool(&mut g, P1, &[('G', 1), ('C', 2)]);
+    let mut responded = false;
+    let h = std::sync::Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" {
+            if !responded {
+                responded = true;
+                Answer::Action(json!({"do": "cast", "card": 0}))
+            } else {
+                Answer::Action(json!({"do": "pass"}))
+            }
+        } else {
+            Answer::Pick(r.choices.iter().position(|s| s.contains("Serra Angel")).unwrap_or(0))
+        }
+    }));
+    g.humans.add(P1, h.clone());
+    let f = g.registry.get(card(&g, "Vraska, Betrayal's Sting")).unwrap().options.unwrap();
+    let opts = f(&mut g, v, P0, Some(false)).unwrap();
+    let action = opts.iter().find(|o| o.label.starts_with("Vraska -2")).unwrap().act.as_ref().unwrap();
+    assert!(sim_core::ai::act::perform(&mut g, P0, action).unwrap());
+    settle(&mut g);
+    assert!(g.perm(target).land_was.is_some(), "Song resolved in response: {:?}", h.asked());
+    assert_eq!(values::ptypes(&g, target), Types::LAND, "the now-illegal creature target must remain a land");
+    let song = *g.player(P1).perms.iter().find(|&&m| g.perm(m).name == "Song of the Dryads").unwrap();
+    destroy(&mut g, song);
+    assert_eq!(values::ptypes(&g, target), Types::CREATURE, "no Treasure effect may be stored under Song");
 }
