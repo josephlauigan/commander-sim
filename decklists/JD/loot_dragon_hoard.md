@@ -1,21 +1,21 @@
-# Zirda, the Dawnwaker — Dragon Foundry (Bracket 4)
+# Loot, the Pathfinder — Dragon Hoard (Bracket 4)
 
-A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities cost {2} less, so the cheat and copy pieces (Sneak Attack, Quicksilver Amulet, Belbe's Portal, Purphoros, The Fire Crystal, Helm of the Host, Kiki-Jiki) put 14 Dragons in play with haste and copy them. Zirda's {1}, {T} makes a blocker unable to block.
+A Temur (URG) Bracket 4 deck of Dragons, Treasure and blink. Loot's three exhaust abilities can each be used once per object, so every blink or copy of Loot makes them usable again. The deck has 16 Dragons, cheat pieces and discounts to get them out, and damage that happens as they enter.
 
 ---
 
 ## At a glance
 
-> - **Commander:** Zirda, the Dawnwaker ({1}{R/W}{R/W}, 3/3). Abilities you activate that aren't mana abilities cost {2} less (never below one mana); {1}, {T}: target creature can't block this turn.
-> - **Bracket:** 4, against Tiers 4 and 5. Five Game Changers: Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection, Mox Amber.
-> - **The plan:** Dragon Foundry. Cheat Dragons in (Sneak Attack, Quicksilver Amulet, Belbe's Portal, Purphoros, Triple Triad) and copy them with haste (The Fire Crystal, Helm of the Host, Kiki-Jiki, Fable's Reflection); Zirda's can't-block ability lets them connect.
-> - **Backup:** Pirate's Hoard (Ragavan, Breeches, Captain Lannery Storm, Grenzo and the Treasure makers, paid off by Hellkite Tyrant and Draconic Visitor).
-> - **Tutor and Tyrant line:** Planar Bridge ({8}, {6} with Zirda: any permanent card onto the battlefield, every turn it untaps) and Mycosynth Lattice (every permanent is an artifact, so Hellkite Tyrant's hit takes all of a player's permanents and its 20-artifact win counts lands too).
-> - **Wins:** hasty Dragons in combat; Kiki-Jiki with Zealous Conscripts; extra combats (Aggravated Assault, without limit when Sword of Feast and Famine connects; Seize the Day); Dragon burn (Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan).
+> - **Commander:** Loot, the Pathfinder ({2}{G}{U}{R}, 2/4, double strike, vigilance, haste). Exhaust: {G}, {T}: add three mana of any one colour. {U}, {T}: draw three cards. {R}, {T}: Loot deals 3 damage to any target.
+> - **Bracket:** 4, against Tiers 4 and 5. Four Game Changers: Displacer Kitten, Gamble, Jeska's Will, Mox Amber.
+> - **The plan:** ramp, get Dragons out (cast at a discount, or through Quicksilver Amulet, Belbe's Portal, Purphoros or Triple Triad), double them (Miirym, Doubling Season), and blink Loot and the Dragons (Conjurer's Closet, Thassa, Displacer Kitten, Deadeye Navigator).
+> - **Treasure:** Smaug, Goldspan Dragon, Old Gnawbone, Big Score, Unexpected Windfall, Atsushi, Fable, Captain Lannery Storm and Ragavan.
+> - **Wins:** Dragon combat; damage as Dragons enter (Scourge of Valkas, Dragon Tempest, Terror of the Peaks); Doubling Season with Sarkhan, Dragonsoul; Mycosynth Lattice with Hellkite Tyrant; Hellkite Tyrant at 20 artifacts; Loot, Deadeye Navigator and Terror of the Peaks.
 > - ⚠️ **Weak to:**
->   - wipes (Teferi's Protection is the only answer; Lightning Greaves and Deflecting Swat stop only targeted removal);
->   - artifact hate on the cheat pieces (Quicksilver Amulet, Belbe's Portal, Helm of the Host, The Fire Crystal);
->   - a slow start: five mana by turn 4 in about 44% of no-mulligan draws (a rough paper count, not a sim result, made with 35 lands; the list has 34 and it was not redone).
+>   - board wipes (no general protection for the whole board);
+>   - artifact hate on the cheat, copy and blink artifacts;
+>   - a high curve: library nonlands average 3.98 mana value, and 24 cost five or more;
+>   - colours: most pips are red, but Loot needs green, blue and red.
 
 ---
 
@@ -23,84 +23,133 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
 
 ### The commander
 
-**Zirda, the Dawnwaker** ({1}{R/W}{R/W}, 3/3, legendary Elemental Fox). *Companion — Each permanent card in your starting deck has an activated ability. Abilities you activate that aren't mana abilities cost {2} less to activate. This effect can't reduce the mana in that cost to less than one mana. {1}, {T}: Target creature can't block this turn.*
+**Loot, the Pathfinder** ({2}{G}{U}{R}, 2/4, legendary Beast Noble). *Double strike, vigilance, haste. Exhaust — {G}, {T}: Add three mana of any one color. Exhaust — {U}, {T}: Draw three cards. Exhaust — {R}, {T}: Loot deals 3 damage to any target. (Activate each exhaust ability only once.)*
 
-- **The discount is the engine:** The Fire Crystal's copy costs {2}{R}{R} instead of {4}{R}{R}, Helm of the Host equips for {3} instead of {5}, Aggravated Assault's extra combat costs {1}{R}{R} instead of {3}{R}{R}, and Quicksilver Amulet and Belbe's Portal each cost two less to use (never below one mana).
-- **The can't-block ability** clears the way for a hasty Dragon or copy to connect.
-- **Zirda is a legendary red-white creature**, so Mox Amber taps for red or white while it is out.
+- **One tap each:** all three abilities need {T}, so one Loot uses one of them each time it is untapped, and each of them only once. Vigilance lets Loot attack and still tap afterwards.
+- **A new object starts over:** a blinked Loot, a Loot cast again from the command zone, and a token copy of Loot have all three abilities unused. Loot's haste lets the new one tap at once.
+- **Which to use:** draw three when your hand is thin; 3 damage for a blocker, a small threat or the last points; three mana to cast something big. Casting Loot for five uses no exhaust ability by itself: keep another coloured mana available to pay for one.
+- **Mox Amber** taps for green, blue or red while Loot is out.
 
 ### The packages
 
-- **Dragon Foundry (main).**
-  - **Cheat:** Sneak Attack ({R}), Quicksilver Amulet, Belbe's Portal (names Dragon), Purphoros ({2}{R}, puts in a red or artifact creature), Triple Triad (free cards from each upkeep).
-  - **Copy with haste:** The Fire Crystal (also gives haste), Helm of the Host, Kiki-Jiki, Fable of the Mirror-Breaker (Reflection of Kiki-Jiki).
-  - **Dragons (14):** Smaug the Magnificent, Hellkite Tyrant, Glorybringer, Thundermaw Hellkite, Atsushi, Scourge of Valkas, Lathliss, Manaform Hellkite, Draconic Visitor, Summon: Bahamut, Teeka's Dragon, Scion of Draco, Goldspan Dragon, Terror of the Peaks.
-  - **Cost reducers:** Urza's Incubator (Dragons), Dragonspeaker Shaman, Dragonlord's Servant, The Fire Crystal (red spells).
-- **Pirate's Hoard (backup).** Ragavan, Breeches, Captain Lannery Storm and Grenzo. Treasure makers: Smaug, Goldspan Dragon, Big Score, Unexpected Windfall, Atsushi, Fable. Payoffs: Hellkite Tyrant (20 artifacts wins) and Draconic Visitor (artifact tokens become 5/5 Dragons).
-- **Planar Bridge (repeatable tutor).** Planar Bridge ({6}) is a legendary artifact: {8}, {T}: search your library for a permanent card, put it onto the battlefield, then shuffle. With Zirda out the activation costs {6} (the discount never goes below one mana). The card is put in, not cast: no counterspell and no cast trigger, but a creature comes in without haste (Sneak Attack and Purphoros give haste), and it can be a Dragon, a copy piece (The Fire Crystal, Helm of the Host, Kiki-Jiki), Sneak Attack, Mycosynth Lattice or a land.
-- **Mycosynth Lattice (Hellkite Tyrant line).** Mycosynth Lattice ({6} artifact): all permanents are artifacts in addition to their other types, all cards not on the battlefield, spells and permanents are colourless, and players may spend mana as though it were mana of any colour.
-  - **With Hellkite Tyrant:** every permanent is an artifact, lands included, so the Tyrant's combat damage takes all of that player's permanents (not only their artifacts), and its upkeep win counts all of our permanents: twenty permanents, lands included, win the game.
-  - **Mana:** any colour pays any cost, so the 18 Mountain and 4 Plains fix each other for Zirda, Enlightened Tutor and the white spells.
-  - **What it turns off (Oracle text, not simulated):** every permanent is colourless, so Sword of Feast and Famine's protection from black and from green stops no permanent; Mox Amber (it adds a colour among our legendary creatures and planeswalkers) adds nothing and Purphoros can put in only an artifact creature card (Beast of Burden, Bygone Colossus, Scion of Draco): cards outside the battlefield are colourless, so no card in hand is a red creature card. Abrade and Vandalblast can target any permanent, since every permanent is an artifact; **never overload Vandalblast while Lattice is out** (it would destroy every permanent an opponent controls, lands included: mass land denial, which Bracket 4 does not allow).
-- **Combo finish.** Kiki-Jiki with Zealous Conscripts (Fable's Reflection pays at least one mana for each copy, so it does not loop for free); Kiki-Jiki with Helm of the Host, which needs Terror of the Peaks to win; extra combats with Aggravated Assault and Seize the Day; Aggravated Assault with Sword of Feast and Famine.
-- **Sword of Feast and Famine** ({3} Equipment, equip {2}, {1} with Zirda): +2/+2 and protection from black and from green; when the creature deals combat damage to a player, that player discards a card and we untap all our lands. The untapped lands pay for a cheat or copy piece in the second main phase, or for Aggravated Assault again. It is an artifact, so Mycosynth Lattice, artifact hate and Hellkite Tyrant's count all see it.
-- **Dragon burn.** Scourge of Valkas, Terror of the Peaks, Glorybringer, Lathliss, Sarkhan, Dragonsoul.
-- **Mana and tutors.** Sol Ring, Arcane Signet, Mind Stone, Fellwar Stone, Talisman of Conviction, Coalition Relic, Thran Dynamo, Mox Amber; Gamble and Enlightened Tutor.
-- **Interaction and protection.** Swords to Plowshares, Path to Exile, Abrade, Chaos Warp, Lightning Bolt, Vandalblast, Deflecting Swat, Teferi's Protection, Lightning Greaves.
+- **Dragons (16):** Smaug the Magnificent, Hellkite Tyrant, Glorybringer, Thundermaw Hellkite, Atsushi, Scourge of Valkas, Lathliss, Manaform Hellkite, Draconic Visitor, Summon: Bahamut, Teeka's Dragon, Scion of Draco, Goldspan Dragon, Terror of the Peaks, Miirym, Old Gnawbone. Five are legendary: Smaug, Atsushi, Lathliss, Miirym and Old Gnawbone.
+- **Discounts:** Urza's Incubator (Dragon creature spells, {2}), Dragonspeaker Shaman ({2}), Dragonlord's Servant and Sarkhan, Soul Aflame ({1}), The Fire Crystal (red spells, {1}). Sarkhan can also become a copy of a Dragon that enters, until end of turn.
+- **Cheat:** Quicksilver Amulet ({4}, {T}: a creature card from your hand), Belbe's Portal ({3}, {T}: a creature card of the chosen type; name Dragon), Purphoros ({2}{R}: a red or artifact creature card, sacrificed at the next end step), Triple Triad (at your upkeep, your exiled top card and opposing exiled cards of strictly lower mana value; normal timing and land limits apply).
+- **Blink:** Conjurer's Closet and Thassa (your end step, one creature; Thassa cannot blink itself), Deadeye Navigator ({1}{U} each time, at instant speed), Displacer Kitten (each noncreature spell, one nonland permanent).
+- **Copy and double:** Miirym (a copy of each other nontoken Dragon that enters, not legendary), Doubling Season (twice the tokens and counters), Helm of the Host (equip {5}; a lasting hasty token at each of your combats, not legendary; copying Loot gives fresh exhaust abilities), The Fire Crystal ({4}{R}{R}, {T}: a token copy until the end step; your creatures have haste), Fable of the Mirror-Breaker (Reflection of Kiki-Jiki copies another nonlegendary creature).
+- **Treasure:** Smaug (each upkeep), Goldspan Dragon (attacks or is targeted by a spell; your Treasures make two mana), Old Gnawbone (combat damage), Big Score and Unexpected Windfall (two each), Atsushi (three when it dies), Fable's Goblin, Captain Lannery Storm and Ragavan (attacking or connecting). Hellkite Tyrant counts them.
+- **Planar Bridge (repeatable tutor).** {8}, {T}: search your library for a permanent card and put it onto the battlefield. It works at instant speed. The card is put in, not cast.
+- **Mana and tutors.** Sol Ring, Arcane Signet, Mind Stone, Fellwar Stone, Coalition Relic, Thran Dynamo, Mox Amber, Birds of Paradise, Bloom Tender, Wood Elves; Gamble.
+- **Interaction and protection.** Abrade, Chaos Warp, Lightning Bolt, Vandalblast, Deflecting Swat, Lightning Greaves; Grenzo, Breeches, Young Pyromancer and Dragon's Rage Channeler are the small creatures of the early board.
+
+### What to blink
+
+| Blink | What you get | With |
+| --- | --- | --- |
+| Loot | All three exhaust abilities unused, on an untapped Loot | any blink piece |
+| Summon: Bahamut | Chapter I again: destroy up to one target nonland permanent | any blink piece |
+| Thundermaw Hellkite | 1 damage to each opposing flyer, and they are tapped | any blink piece |
+| Scourge of Valkas | Damage equal to your number of Dragons | any blink piece |
+| A Dragon, with Dragon Tempest out | Damage equal to your number of Dragons | any blink piece |
+| A nontoken Dragon other than the Miirym or Lathliss watching it | A token copy from Miirym, a 5/5 Dragon from Lathliss | any blink piece |
+| A creature other than Terror of the Peaks, with it out | Damage equal to that creature's power | any blink piece |
+| Wood Elves | Another Forest card onto the battlefield | any blink piece |
+| Reflection of Kiki-Jiki | It returns as Fable: a new Goblin token, then a rummage after your next draw (with Doubling Season, two lore counters trigger I and II immediately) | any blink piece |
+| A creature put in by Purphoros, a warped Bygone Colossus, a dashed Ragavan | It stays: the new object is not sacrificed, exiled or returned | any blink piece |
+| Sarkhan, Dragonsoul | Loyalty 5 again (10 with Doubling Season); another activation in your main phase with an empty stack | Displacer Kitten |
+| Quicksilver Amulet, Belbe's Portal, Planar Bridge, a rock | It is untapped again | Displacer Kitten |
+
+- **Never blink a token** (Helm, Crystal, Reflection, Miirym and Lathliss tokens, Visitor's Dragons): it does not come back.
+- **Order your end step:** when Conjurer's Closet or Thassa blinks a creature that is due to be sacrificed or exiled that end step, put the blink on the stack last, so it resolves first.
+- **Deadeye's pairing breaks** when the creature leaves; soulbond triggers as it returns and pairs them again. An instant-speed blink can save the creature from targeted removal; opponents can respond while soulbond is on the stack.
+- **Lightning Greaves** gives shroud, so Conjurer's Closet, Thassa and Displacer Kitten cannot target the equipped creature. Deadeye's ability does not target.
+
+### Loot and Deadeye Navigator
+
+Deadeye paired with Loot gives Loot "{1}{U}: Exile this creature, then return it to the battlefield under your control."
+
+1. Start with untapped Loot paired with Deadeye, its mana exhaust unused, and {G}{U} floating.
+2. Pay {G} and tap Loot for {G}{G}{G}; the pool is {G}{G}{G}{U}.
+3. Spend {G}{U} on {1}{U} to blink Loot, leaving {G}{G}.
+4. Let soulbond pair them again. The new Loot is untapped, hasty and has all three abilities unused. Pay {G} for {U}{U}{U}, then {U}{U} to blink; {G}{U} remains, restoring the starting pool. Re-pair after this return too. Starting with {G}{G} also works: begin with the blue-producing pass.
+
+- **What is infinite:** the number of times Loot leaves and returns. Each pass costs three mana and gives three back, so it makes **no extra mana**; alternate the two passes above and stay in one step, so the mana does not empty.
+- **No cards or damage from the loop alone:** that pass's Loot has used its tap on mana. A separate draw activation and reset cost {U} plus {1}{U}; damage and reset cost {R} plus {1}{U}. Those spend extra mana rather than sustaining this loop.
+- **With Terror of the Peaks:** every return of Loot deals 2 damage (Loot's power) to any target, with no extra mana. Repeat until every opponent is dead. It works at instant speed.
+- **Without Terror:** use Scourge or another creature from the table above with the same Deadeye, one {1}{U} at a time, out of your own mana.
+
+### Draconic Visitor and Treasure
+
+Visitor turns every artifact token you would create into a 5/5 red Dragon with flying, so **you stop getting Treasures**.
+
+- **Better:** Big Score and Unexpected Windfall make two Dragons, Atsushi's death makes three, Old Gnawbone's hit makes one per point of damage, and Smaug's upkeep makes one. Each entry sets off Scourge, Dragon Tempest and Terror. The tokens are not nontoken Dragons, so Miirym and Lathliss ignore them.
+- **Worse:** the converted tokens make no Treasure mana; Smaug's attack counts only the Treasures you already have. The new Dragons do not add artifacts for Hellkite Tyrant unless Mycosynth Lattice is out.
+- **No endless loop:** no card in this list makes an artifact token when a creature or Dragon enters, so Visitor cannot start one.
+- **Under Mycosynth Lattice** ordinary nonartifact creature tokens are not artifacts until they reach the battlefield, so Visitor does not replace them. Naturally artifact tokens, including copies of artifact creatures, are still replaced with Dragons.
 
 ### How the deck wins
 
-- **Hasty Dragons:** Sneak Attack or Purphoros puts a Dragon in with haste for the turn; The Fire Crystal or Helm of the Host copies it; Zirda stops a blocker.
-- **Kiki-Jiki and Zealous Conscripts:** each copy of Conscripts takes control of Kiki-Jiki and untaps it, so the copies are unlimited and have haste.
-- **Kiki-Jiki with Helm of the Host:** Helm's token is a nonlegendary Kiki-Jiki with haste, so it can copy itself, and each new token does the same. Each one taps to make the next, so they do not win by attacking: with Terror of the Peaks out, each deals 2 damage as it enters.
-- **Extra combats:** Aggravated Assault ({1}{R}{R} with Zirda) untaps every creature and adds a combat; Seize the Day untaps one creature and adds a combat (flashback {2}{R}).
-- **Aggravated Assault with Sword of Feast and Famine:** each time the equipped creature deals combat damage to a player, all our lands untap and pay for the next activation ({1}{R}{R} with Zirda out, so three lands with two red sources; {3}{R}{R} without). Every activation untaps the attackers, so the combats go on for as long as the Sword's carrier connects: Zirda's can't-block ability helps on the first one, and protection from black and green stops those blockers.
-- **Enters damage:** Scourge of Valkas deals X damage (X is the number of Dragons you control) when it or another Dragon enters; Terror of the Peaks deals damage equal to the power of each other creature that enters under your control.
-- **Hellkite Tyrant:** gains control of a player's artifacts on combat damage, and wins at 20 artifacts. With Mycosynth Lattice out both count every permanent, lands included.
+- **Dragon combat:** haste comes from Dragon Tempest, Purphoros, The Fire Crystal, Lightning Greaves, or the Dragon itself (Smaug, Goldspan, Glorybringer, Thundermaw). Seize the Day adds a combat, with another available through flashback; each cast untaps only one creature.
+- **Enter damage:** Scourge of Valkas and Dragon Tempest each deal damage equal to your number of Dragons as a Dragon enters; Terror of the Peaks deals the power of each other creature that enters. Miirym and Lathliss each add bodies when another nontoken Dragon enters.
+- **Doubling Season with Sarkhan, Dragonsoul:** he enters with 10 loyalty instead of 5, so his −9 works at once: put every Dragon card in your library onto the battlefield. They enter together, so Scourge, Terror, Miirym and Lathliss among them see each other. Without Season, −9 needs two +2 activations first.
+- **Mycosynth Lattice with Hellkite Tyrant:** every permanent is an artifact, lands included. The Tyrant's combat damage takes all of that player's permanents, and with twenty permanents you win at your upkeep.
+- **Hellkite Tyrant alone:** twenty artifacts, mostly Treasures, wins at your upkeep.
+- **Loot, Deadeye Navigator and Terror of the Peaks:** see above.
 
 ### Game plan
 
-- **Turns 1-3:** lands and rocks, and Zirda as soon as you can.
-- **Next:** one cheat piece and a Dragon through it. Sneak Attack and Purphoros give a burst with haste, and the Dragon is sacrificed at the end step; Quicksilver Amulet and Belbe's Portal give Dragons that stay.
-- **Use Sneak Attack or The Fire Crystal in the end step before your turn when you can:** the creature lasts through your whole turn, and your mana untaps.
-- **Copy Terror of the Peaks or Scourge of Valkas** for damage without attacking.
-- **Finish with what the hand gives:** Kiki-Jiki with Zealous Conscripts, hasty Dragons with Zirda stopping a blocker, extra combats paid with Treasures, or Mycosynth Lattice with Hellkite Tyrant.
+- **Turns 1-3:** lands, then a mana creature, rock or discount.
+- **Turns 4-5:** Loot with a spare coloured mana to use one exhaust immediately, or a cheat piece.
+- **Next:** Dragons, with a haste source or an enter trigger first, so that they do something the turn they arrive.
+- **Once a blink piece is out:** blink whatever the table above makes strongest; with nothing better, Loot.
+- **Close with what you have:** combat, enter damage, or one of the lines above.
 
 ### Mulligans
 
-- ✅ **Keep:** two to five lands with a red source and a rock, a cheat piece or a copy piece. One land only with two cheap rocks.
-- ❌ **Ship:** no red source; two lands with no rock and nothing under five mana; big Dragons with no way to get them out.
+- ✅ **Keep:** two to five lands with a red source and a green or blue source, plus early mana, a discount or a cheat piece. One land needs a verified casting sequence, such as an untapped Mountain, Sol Ring and Arcane Signet. Two two-mana rocks alone do not qualify. Check all colours before calling it a keep.
+- ❌ **Ship:** no red source; two lands with no mana piece and nothing cheap; big Dragons with no way to get them out.
 
 ### What to tutor for
 
-- **Enlightened Tutor:** Sneak Attack when you hold Dragons and no way to put them in. Aggravated Assault when Sword of Feast and Famine or most of the Treasure pieces are already in hand or out, and the Sword when Aggravated Assault is out. Mycosynth Lattice for the Tyrant line, or for colour fixing and to make any permanent a target for artifact removal. Summon: Bahamut as removal with Quicksilver Amulet out.
-- **Gamble:** best with a big hand, and rarely while holding a combo piece, because the discard is random. Zealous Conscripts when Kiki-Jiki is already out.
-- **Planar Bridge:** Zealous Conscripts with Kiki-Jiki out; Mycosynth Lattice with Hellkite Tyrant out and twenty permanents; otherwise the piece your hand is missing.
+- **Gamble** (to hand, then a random discard): best with a big hand. Get the missing half of a line: Deadeye with Terror, Season with Sarkhan, Lattice with the Tyrant, or a discount or cheat piece early.
+- **Planar Bridge** (onto the battlefield): Deadeye or Terror when you have the other one and Loot; Mycosynth Lattice with Hellkite Tyrant out; Sarkhan, Dragonsoul with Doubling Season out; otherwise the piece your board is missing.
 
 ### Protecting the engine
 
-- **Teferi's Protection** is the answer to a wipe: hold {2}{W} when you are ahead.
-- **Deflecting Swat** is free with Zirda out. It answers removal that targets.
-- **Lightning Greaves** protects one key creature. Its shroud also stops your own copies, equips and Conscripts' untap, so move it before you need to target that creature.
-- **Artifact removal** hits Belbe's Portal, Quicksilver Amulet, Helm of the Host, Sword of Feast and Famine and The Fire Crystal. Sneak Attack and Purphoros are enchantments.
+- **Deflecting Swat** is free while you control Loot. It answers removal that targets.
+- **Lightning Greaves** gives shroud and haste. Move it before you want to target that creature yourself.
+- **Scion of Draco** gives your blue creatures hexproof (Loot, Miirym, Deadeye, Thassa, Kitten).
+- **An instant-speed blink** from Deadeye or a Kitten trigger can make targeted removal lose its target. The creature returns immediately, so this does not shelter it through a board wipe.
+- **After a wipe,** recasting Loot gives unused abilities, but costs five mana plus commander tax and another coloured mana to activate an exhaust ability. Haven of the Spirit Dragon can return a Dragon to hand.
 
 ### Common mistakes
 
-1. Expecting Zirda to discount spells: only activated abilities cost less, and never below one mana (Sneak Attack still costs {R}, Fable's Reflection {1}).
-2. Planning to copy a legendary Dragon with Kiki-Jiki or Fable's Reflection: Smaug, Atsushi and Lathliss cannot be copied that way. Helm of the Host's copies are not legendary, so it can; The Fire Crystal's are, so the legend rule makes you give one up.
-3. Naming Dragon with Belbe's Portal when the combo is the plan: it cannot put in Zealous Conscripts. Name Human for that.
-4. Counting on Zirda's tap ability the turn she arrives: without haste she is summoning sick.
-5. Casting Draconic Visitor while you need Treasures: every artifact token you would make becomes a Dragon instead.
-6. Holding Summon: Bahamut for Purphoros: it is neither red nor an artifact, so Purphoros cannot put it in.
+1. Planning two exhaust abilities from one untapped Loot: each costs {T}. Untap or blink in between.
+2. Blinking or losing track of a token: a blinked token is gone.
+3. Casting Draconic Visitor while you need Treasure mana.
+4. Aiming Reflection of Kiki-Jiki at Loot or a legendary Dragon: it copies only nonlegendary creatures. Nonlegendary copies made by Helm or Miirym are legal Reflection targets even if their original cards are legendary. The Fire Crystal preserves legendary, so copying an original legend makes you keep only one.
+5. Asking Purphoros for Old Gnawbone (green) or Summon: Bahamut (colourless): it takes only red or artifact creature cards.
+6. Relying on Mox Amber or Bloom Tender under Mycosynth Lattice: your permanents are colourless, so both add nothing, Scion of Draco gives no abilities, and Purphoros can put in only artifact creature cards.
+7. Overloading Vandalblast with Mycosynth Lattice out: it would destroy every permanent your opponents control. Never do it.
 
 ---
 
 ## Mana
 
-34 land slots: Path of Ancestry, Exotic Orchard, Minas Tirith, Clifftop Retreat, Command Tower, Sacred Foundry, Rugged Prairie, Battlefield Forge, Inspiring Vantage, Arid Mesa, Furycalm Snarl, War Room, 18 Mountain and 4 Plains.
+34 lands: Command Tower, Exotic Orchard, Path of Ancestry, Haven of the Spirit Dragon, Ketria Triome, Breeding Pool, Stomping Ground, Steam Vents, Cinder Glade, Rootbound Crag, Hinterland Harbor, Sulfur Falls, Rejuvenating Springs, Spire Garden, Training Center, Karplusan Forest, Shivan Reef, Yavimaya Coast, 7 Mountain, 6 Forest and 3 Island.
 
-- **Red is the main colour:** 18 Mountain and 4 Plains are 22 of the 34 slots. Zirda's cost is hybrid (either colour pays it); white is for Enlightened Tutor, Swords to Plowshares, Path to Exile, Teferi's Protection and Yoshimaru.
-- **Rocks (8):** Sol Ring, Arcane Signet, Mind Stone, Fellwar Stone, Talisman of Conviction, Coalition Relic, Thran Dynamo, Mox Amber. Coalition Relic ({3}) makes one mana of any colour, or takes a charge counter that becomes one more mana at the next first main phase.
+| Colour | Lands (of 34) | Other cards that can make it | Pips in nonland costs |
+| --- | --- | --- | --- |
+| Red | 21 | 11 | 56 |
+| Green | 20 | 10 | 7 |
+| Blue | 16 | 10 | 6 |
+
+- These are raw census sources, including conditional cards and Haven's Dragon-only colours; pips exclude Loot. Without Haven, land sources usable for Loot are red 20, green 19 and blue 15, with Exotic Orchard still conditional. Nonland counts include Treasure makers; early green and blue come mostly from lands.
+- **Red pips dominate,** but Loot needs one each of green, blue and red. Keep lands that cover all three.
+- **Curve:** the average mana value of the nonland cards is about 4 (3.98).
+- **Acceleration:** 15 rocks, mana creatures and discounts; the count includes four- and five-mana pieces, so they are not all early plays.
+- **Wood Elves** can fetch Forest, Stomping Ground, Breeding Pool, Ketria Triome or Cinder Glade. The land is not forced to enter tapped by Wood Elves; its own entry conditions still apply.
+- **Haven of the Spirit Dragon** makes colours only for Dragon creature spells; its {C} can pay Loot's generic cost, but it cannot supply Loot's {G}{U}{R} or exhaust costs.
 
 ---
 
@@ -108,11 +157,11 @@ A red-white Bracket 4 deck built on Zirda, the Dawnwaker: activated abilities co
 
 Bracket 4. Tell the table before the game:
 
-- **Five Game Changers** (Gamble, Jeska's Will, Enlightened Tutor, Teferi's Protection, Mox Amber) and two tutors (Gamble, Enlightened Tutor).
-- **Kiki-Jiki with Zealous Conscripts** is an infinite line: the copy of Conscripts takes control of Kiki-Jiki and untaps it, and Kiki-Jiki copies Conscripts again. **Kiki-Jiki with Helm of the Host** makes endless Kiki-Jiki tokens, and wins with Terror of the Peaks.
-- **Aggravated Assault with Sword of Feast and Famine** (Commander Spellbook 900-3750) is a two-card line: infinite combat phases while the Sword's carrier keeps dealing combat damage to a player.
-- **Planar Bridge** is a third tutor (permanent cards only, onto the battlefield, {6} with Zirda each turn it untaps); it is not a Game Changer.
-- **Mycosynth Lattice with Hellkite Tyrant** is a two-card win line (twenty permanents, lands included, at our upkeep, or the Tyrant's hit taking a player's whole board): say so at the table. Commander Spellbook lists two included combos with the Lattice: Lattice with Hellkite Tyrant (523-3263: gain control of all permanents an opponent controls on each of your turns; win at the next upkeep) and Lattice with Vandalblast (2552-3263). Never overload Vandalblast while Lattice is out.
+- **Four Game Changers** (Displacer Kitten, Gamble, Jeska's Will, Mox Amber) and two tutors (Gamble, Planar Bridge).
+- **Loot with Deadeye Navigator** (Commander Spellbook 1409-6253) is an endless blink loop; with Terror of the Peaks it kills the table.
+- **Mycosynth Lattice with Hellkite Tyrant** (523-3263) takes all permanents of each player the Tyrant hits and wins at your next upkeep.
+- **Mycosynth Lattice with Vandalblast** (2552-3263) is in the list: never overload Vandalblast while Lattice is out.
+- **Doubling Season with Sarkhan, Dragonsoul** puts every Dragon from the library onto the battlefield.
 - **No extra turns, no mass land destruction.**
 
 ---

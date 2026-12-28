@@ -2,7 +2,7 @@
   "key": "captain_sisay",
   "name": "Captain Sisay",
   "commander": "Captain Sisay",
-  "summary": "Ramp with mana creatures, let Sisay find the legends, and win with an Emiel loop or a huge swing.",
+  "summary": "Develop mana, use Sisay repeatedly, grow and draw from legends, then finish with a large attack. The Selvala blink line is a bonus when Elixir is drawn.",
   "jobs": [
     {
       "id": "land",
@@ -15,7 +15,7 @@
     {
       "id": "mana",
       "name": "Mana creatures and rocks",
-      "what": "Land Sisay early, fix {W}{W} and pay for blinks.",
+      "what": "Land Sisay early and pay for the legends she finds, untaps and blinks.",
       "feeds": [
         "tutor",
         "loop",
@@ -25,7 +25,7 @@
     {
       "id": "tutor",
       "name": "Tutors",
-      "what": "Find the missing loop piece, the outlet or the finisher.",
+      "what": "Find a legend for this board, a nonlegendary creature engine or a combat finisher.",
       "feeds": [
         "loop",
         "double",
@@ -37,7 +37,7 @@
     {
       "id": "loop",
       "name": "Loop pieces",
-      "what": "Emiel and a two-token creature. With a doubler they make endless mana.",
+      "what": "Selvala, Thousand-Year Elixir and Emiel repeat mana taps and blinks; persistent power above four makes mana.",
       "feeds": [
         "finish",
         "blink",
@@ -47,16 +47,17 @@
     {
       "id": "double",
       "name": "Token doublers",
-      "what": "Turn the losing blink loop into an endless one.",
+      "what": "Multiply Soldiers, Humans, Clues or enters triggers for value and combat.",
       "feeds": [
-        "loop",
-        "finish"
+        "finish",
+        "blink",
+        "flow"
       ]
     },
     {
       "id": "blink",
       "name": "Enters creatures and blinkers",
-      "what": "Replay enters effects: remove, take back a card, fetch a land.",
+      "what": "Replay enters effects, protect a creature or reset Sisay with Elixir out.",
       "feeds": [
         "remove",
         "flow",
@@ -90,7 +91,7 @@
     {
       "id": "flow",
       "name": "Cards and value",
-      "what": "Draw, dig and add bodies or searches over a long game.",
+      "what": "Draw from legends, grow Yoshimaru and use untappers for more searches.",
       "feeds": [
         "tutor",
         "loop"
@@ -110,12 +111,12 @@
       "quiz": false,
       "role": "Taps to put any legendary card into your hand, turn after turn.",
       "partners": [
-        "Emiel the Blessed",
-        "Mondrak, Glory Dominus",
-        "Delighted Halfling"
+        "Thousand-Year Elixir",
+        "Patriar's Seal",
+        "Reki, the History of Kamigawa"
       ],
-      "bad": "She cannot tap the turn she arrives, and she is a 2/2 that dies easily.",
-      "without": "You lose the repeatable search that finds Emiel and a legendary doubler."
+      "bad": "She needs a turn before tapping unless Elixir is out, and she is an exposed 2/2.",
+      "without": "You lose repeatable access to the legends toolbox."
     },
     {
       "name": "Akroma's Will",
@@ -157,51 +158,7 @@
         "Elesh Norn, Mother of Machines"
       ],
       "bad": "If it leaves the battlefield, the exiled creature comes back.",
-      "without": "Your creature tutors can find only artifact and enchantment removal."
-    },
-    {
-      "name": "Avenger of Zendikar",
-      "qty": 1,
-      "cost": "{5}{G}{G}",
-      "mv": 7,
-      "type": "Creature — Elemental",
-      "text": "When this creature enters, create a 0/1 green Plant creature token for each land you control.\nLandfall — Whenever a land you control enters, you may put a +1/+1 counter on each Plant creature you control.",
-      "job": "finish",
-      "also": [
-        "flow",
-        "blink"
-      ],
-      "quiz": true,
-      "role": "A Plant for each land, growing with every land after.",
-      "partners": [
-        "Emiel the Blessed",
-        "Parallel Lives",
-        "Wood Elves"
-      ],
-      "bad": "Seven mana, and the Plants cannot attack the turn they arrive.",
-      "without": "Fewer ways to go wide from one card."
-    },
-    {
-      "name": "Awakening Zone",
-      "qty": 1,
-      "cost": "{2}{G}",
-      "mv": 3,
-      "type": "Enchantment",
-      "text": "At the beginning of your upkeep, you may create a 0/1 colorless Eldrazi Spawn creature token. It has \"Sacrifice this token: Add {C}.\"",
-      "job": "mana",
-      "also": [
-        "double",
-        "flow"
-      ],
-      "quiz": true,
-      "role": "A free Eldrazi Spawn at each of your upkeeps, for mana or sacrifice fodder.",
-      "partners": [
-        "Eldritch Evolution",
-        "Birthing Pod",
-        "Parallel Lives"
-      ],
-      "bad": "It is slow when you need to act this turn.",
-      "without": "Fewer spare bodies for Evolution, Pod and blocking."
+      "without": "You lose creature-tutorable exile for non-Assassins; Loran, Sage and Witch still answer artifact or enchantment creatures."
     },
     {
       "name": "Badgermole Cub",
@@ -224,26 +181,7 @@
         "Faeburrow Elder"
       ],
       "bad": "A land tapped to cast it stays tapped, and the extra mana is only green.",
-      "without": "You lose a same-turn outlet for the loop."
-    },
-    {
-      "name": "Birds of Paradise",
-      "qty": 1,
-      "cost": "{G}",
-      "mv": 1,
-      "type": "Creature — Bird",
-      "text": "Flying\n{T}: Add one mana of any color.",
-      "job": "mana",
-      "also": [],
-      "quiz": true,
-      "role": "A turn-one creature that makes either colour.",
-      "partners": [
-        "Captain Sisay",
-        "Emiel the Blessed",
-        "Chord of Calling"
-      ],
-      "bad": "It is weak in a fight and weak late.",
-      "without": "You lose your best one-drop for white."
+      "without": "Less mana from creatures and earthbent lands, and no repeatable earthbend payoff for excess blink mana."
     },
     {
       "name": "Birthing Pod",
@@ -261,7 +199,7 @@
       "partners": [
         "Priest of Titania",
         "Elvish Archdruid",
-        "Wood Elves"
+        "Loran of the Third Path"
       ],
       "bad": "It works only at sorcery speed, and the steps are fixed.",
       "without": "You lose a tutor that stays on the battlefield."
@@ -282,30 +220,10 @@
       "role": "Banks counters on a land, then moves them for life and a card.",
       "partners": [
         "Captain Sisay",
-        "Emiel the Blessed",
-        "Kozilek's Predator"
+        "Emiel the Blessed"
       ],
       "bad": "With few creatures entering, the counters build slowly.",
       "without": "You lose a loop outlet that Sisay can find."
-    },
-    {
-      "name": "Bloom Tender",
-      "qty": 1,
-      "cost": "{1}{G}",
-      "mv": 2,
-      "type": "Creature — Elf Druid",
-      "text": "Vivid — {T}: For each color among permanents you control, add one mana of that color.",
-      "job": "mana",
-      "also": [],
-      "quiz": true,
-      "role": "Makes one mana for each colour among your permanents.",
-      "partners": [
-        "Captain Sisay",
-        "Faeburrow Elder",
-        "Badgermole Cub"
-      ],
-      "bad": "Before a white permanent is out, it makes only green.",
-      "without": "Less mana the turn after Sisay lands."
     },
     {
       "name": "Boseiju, Who Endures",
@@ -319,7 +237,7 @@
         "remove"
       ],
       "quiz": true,
-      "role": "A green land that can instead destroy an artifact, enchantment or nonbasic land.",
+      "role": "A green land, or channel from hand to destroy an opposing artifact, enchantment or nonbasic land.",
       "partners": [
         "Captain Sisay",
         "Emiel the Blessed",
@@ -362,11 +280,11 @@
       "role": "Every creature entering grows your whole team.",
       "partners": [
         "Overwhelming Stampede",
-        "Kozilek's Predator",
+        "Yoshimaru, Ever Faithful",
         "Elesh Norn, Mother of Machines"
       ],
       "bad": "With few creatures entering it does very little.",
-      "without": "The loop loses one of its kills."
+      "without": "You lose team growth from each creature entering."
     },
     {
       "name": "Chord of Calling",
@@ -381,7 +299,6 @@
       "role": "A creature onto the battlefield at instant speed, paid partly by tapping creatures.",
       "partners": [
         "Eternal Witness",
-        "Kozilek's Predator",
         "Llanowar Elves"
       ],
       "bad": "It needs {G}{G}{G} and is costly on an empty board.",
@@ -418,7 +335,7 @@
         "flow"
       ],
       "quiz": true,
-      "role": "Each time +1/+1 counters go on a creature of yours, it gets one extra.",
+      "role": "Each placement of +1/+1 counters on a creature of yours gets one extra. Noncreature lands get no bonus.",
       "partners": [
         "Cathars' Crusade",
         "Elspeth, Storm Slayer",
@@ -426,27 +343,6 @@
       ],
       "bad": "Without counter sources it is a 2/2 for two.",
       "without": "Counter-based swings are a bit smaller."
-    },
-    {
-      "name": "Conjurer's Closet",
-      "qty": 1,
-      "cost": "{5}",
-      "mv": 5,
-      "type": "Artifact",
-      "text": "At the beginning of your end step, you may exile target creature you control, then return that card to the battlefield under your control.",
-      "job": "blink",
-      "also": [
-        "flow"
-      ],
-      "quiz": true,
-      "role": "A free blink of one creature at each of your end steps.",
-      "partners": [
-        "Eternal Witness",
-        "Reclamation Sage",
-        "Avenger of Zendikar"
-      ],
-      "bad": "Five mana, and little value without an enters creature.",
-      "without": "Less value in games where Emiel dies."
     },
     {
       "name": "Craterhoof Behemoth",
@@ -466,7 +362,7 @@
         "Finale of Devastation",
         "Elvish Archdruid"
       ],
-      "bad": "On a small board it is eight mana for little. It gives haste to nothing else, so new tokens cannot attack.",
+      "bad": "Eight mana is poor value alone: its own trigger makes it a 6/6 with haste and trample for the turn, but gives no haste to others.",
       "without": "You lose the main way to end a game without the loop."
     },
     {
@@ -479,7 +375,7 @@
       "job": "remove",
       "also": [],
       "quiz": true,
-      "role": "Turns a creature into an indestructible 0/1 with no other abilities.",
+      "role": "Sets base stats to 0/1, grants indestructible and removes other abilities and types. Counters and other effects can still make it larger.",
       "partners": [
         "Captain Sisay",
         "Privileged Position"
@@ -507,27 +403,6 @@
       ],
       "bad": "Its coloured mana cannot cast nonlegendary spells.",
       "without": "Blue players can counter Sisay, Emiel and the legendary doublers more easily."
-    },
-    {
-      "name": "Doubling Season",
-      "qty": 1,
-      "cost": "{4}{G}",
-      "mv": 5,
-      "type": "Enchantment",
-      "text": "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.\nIf an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead.",
-      "job": "double",
-      "also": [
-        "loop"
-      ],
-      "quiz": true,
-      "role": "Doubles your tokens and your counters.",
-      "partners": [
-        "Kozilek's Predator",
-        "Elspeth, Sun's Champion",
-        "Elspeth, Storm Slayer"
-      ],
-      "bad": "It is five mana, Sisay cannot find it, and a counterspell can stop it.",
-      "without": "One fewer doubler, and planeswalkers no longer arrive with double loyalty."
     },
     {
       "name": "Dragonlord Dromoka",
@@ -563,30 +438,10 @@
       "role": "Any creature to your hand at instant speed.",
       "partners": [
         "Emiel the Blessed",
-        "Kozilek's Predator",
         "Reclamation Sage"
       ],
       "bad": "You still have to cast what you find.",
       "without": "One fewer flexible search for Emiel or an answer."
-    },
-    {
-      "name": "Eldritch Evolution",
-      "qty": 1,
-      "cost": "{1}{G}{G}",
-      "mv": 3,
-      "type": "Sorcery",
-      "text": "As an additional cost to cast this spell, sacrifice a creature.\nSearch your library for a creature card with mana value X or less, where X is 2 plus the sacrificed creature's mana value. Put that card onto the battlefield, then shuffle. Exile Eldritch Evolution.",
-      "job": "tutor",
-      "also": [],
-      "quiz": true,
-      "role": "Turns a small creature or token into one costing up to two more.",
-      "partners": [
-        "Priest of Titania",
-        "Kozilek's Predator",
-        "Badgermole Cub"
-      ],
-      "bad": "It needs a creature to spare, and it exiles itself.",
-      "without": "One fewer way from a mana creature to a loop piece."
     },
     {
       "name": "Elesh Norn, Mother of Machines",
@@ -597,19 +452,19 @@
       "text": "Vigilance\nIf a permanent entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.\nPermanents entering don't cause abilities of permanents your opponents control to trigger.",
       "job": "double",
       "also": [
-        "loop",
         "protect",
-        "blink"
+        "blink",
+        "flow"
       ],
       "quiz": true,
       "role": "Your enters triggers happen twice, and permanents entering trigger nothing for opponents.",
       "partners": [
-        "Kozilek's Predator",
-        "Cathars' Crusade",
-        "Craterhoof Behemoth"
+        "Yoshimaru, Ever Faithful",
+        "Loran of the Third Path",
+        "Cathars' Crusade"
       ],
       "bad": "She does not double tokens from loyalty abilities or upkeep triggers.",
-      "without": "You lose the doubler most creature tutors can find."
+      "without": "You lose repeated enters triggers and the shield against opposing enters triggers."
     },
     {
       "name": "Elspeth, Storm Slayer",
@@ -620,12 +475,11 @@
       "text": "If one or more tokens would be created under your control, twice that many of those tokens are created instead.\n+1: Create a 1/1 white Soldier creature token.\n0: Put a +1/+1 counter on each creature you control. Those creatures gain flying until your next turn.\n−3: Destroy target creature an opponent controls with mana value 3 or greater.",
       "job": "double",
       "also": [
-        "loop",
         "remove",
         "finish"
       ],
       "quiz": true,
-      "role": "Doubles tokens, makes Soldiers, grows your team and destroys big creatures.",
+      "role": "Doubles tokens, makes Soldiers, grows the team and destroys opposing creatures with mana value 3 or greater.",
       "partners": [
         "Captain Sisay",
         "Cathars' Crusade",
@@ -649,9 +503,9 @@
       "quiz": true,
       "role": "Three Soldiers a turn, a sweeper for big creatures or a team emblem.",
       "partners": [
-        "Doubling Season",
-        "Parallel Lives",
-        "Mondrak, Glory Dominus"
+        "Mondrak, Glory Dominus",
+        "Elspeth, Storm Slayer",
+        "Yoshimaru, Ever Faithful"
       ],
       "bad": "Six mana, and her -3 also kills your own large creatures.",
       "without": "You lose a card that fills the board by itself."
@@ -727,17 +581,18 @@
       "job": "loop",
       "also": [
         "blink",
-        "mana"
+        "mana",
+        "protect"
       ],
       "quiz": true,
-      "role": "Blinks a creature for {3}. Every loop needs him.",
+      "role": "Blinks another creature for {3}, replaying enters triggers and resetting Sisay or Selvala with Elixir.",
       "partners": [
-        "Kozilek's Predator",
-        "Mondrak, Glory Dominus",
-        "Reclamation Sage"
+        "Selvala, Heart of the Wilds",
+        "Thousand-Year Elixir",
+        "Loran of the Third Path"
       ],
       "bad": "Without spare mana he is a 4/4. He cannot blink himself.",
-      "without": "No loop is possible at all."
+      "without": "You lose repeatable instant-speed blinks and the blink/mana line."
     },
     {
       "name": "Eternal Witness",
@@ -758,7 +613,7 @@
         "Chord of Calling"
       ],
       "bad": "With an empty graveyard it is a 2/1.",
-      "without": "A countered or destroyed noncreature card stays gone. Finale can still get creatures back."
+      "without": "You lose flexible return-to-hand for any card type. Finale can still recover creatures from the graveyard."
     },
     {
       "name": "Evolving Wilds",
@@ -773,8 +628,7 @@
       "role": "Fetches the basic you need, and gives two land entries.",
       "partners": [
         "Icetill Explorer",
-        "Tireless Tracker",
-        "Avenger of Zendikar"
+        "Tireless Tracker"
       ],
       "bad": "The fetched land is always tapped.",
       "without": "Less fixing, and one fewer double landfall."
@@ -798,28 +652,6 @@
       "without": "Slightly less colour fixing."
     },
     {
-      "name": "Eyeless Watcher",
-      "qty": 1,
-      "cost": "{3}{G}",
-      "mv": 4,
-      "type": "Creature — Eldrazi Drone",
-      "text": "Devoid (This card has no color.)\nWhen this creature enters, create two 1/1 colorless Eldrazi Scion creature tokens. They have \"Sacrifice this token: Add {C}.\"",
-      "job": "loop",
-      "also": [
-        "mana",
-        "blink"
-      ],
-      "quiz": true,
-      "role": "Makes two Scions on entering, so doubled blinks pay for themselves.",
-      "partners": [
-        "Emiel the Blessed",
-        "Parallel Lives",
-        "Finale of Devastation"
-      ],
-      "bad": "Without a doubler the loop loses one mana each time.",
-      "without": "The Predator is then the loop's only creature that makes two tokens."
-    },
-    {
       "name": "Fabled Passage",
       "qty": 1,
       "cost": "",
@@ -832,8 +664,7 @@
       "role": "Fetches the basic you need, untapped late.",
       "partners": [
         "Icetill Explorer",
-        "Tireless Tracker",
-        "Avenger of Zendikar"
+        "Tireless Tracker"
       ],
       "bad": "Early on the fetched land is tapped.",
       "without": "Less fixing, and one fewer double landfall."
@@ -848,10 +679,9 @@
       "job": "mana",
       "also": [],
       "quiz": true,
-      "role": "Makes green and white by itself, and vigilance lets it attack without tapping.",
+      "role": "Makes green and white by itself. Vigilance allows attacking without tapping, but making mana taps it and prevents blocking until it untaps.",
       "partners": [
         "Captain Sisay",
-        "Bloom Tender",
         "Emiel the Blessed"
       ],
       "bad": "It costs three, and needs both colours.",
@@ -872,11 +702,32 @@
       "role": "Gets a creature from library or graveyard. At X 10 or more, the whole board gets big and hasty.",
       "partners": [
         "Emiel the Blessed",
-        "Craterhoof Behemoth",
-        "Kozilek's Predator"
+        "Selvala, Heart of the Wilds",
+        "Craterhoof Behemoth"
       ],
       "bad": "Without big mana it is only a tutor.",
       "without": "You lose the cleanest same-turn kill from the loop."
+    },
+    {
+      "name": "Flowering of the White Tree",
+      "qty": 1,
+      "cost": "{W}{W}",
+      "mv": 2.0,
+      "type": "Legendary Enchantment",
+      "text": "Legendary creatures you control get +2/+1 and have ward {1}.\nNonlegendary creatures you control get +1/+1.",
+      "job": "finish",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Your legendary creatures get +2/+1 and ward {1}; your nonlegendary creatures get +1/+1.",
+      "partners": [
+        "Captain Sisay",
+        "Yoshimaru, Ever Faithful",
+        "Emiel the Blessed"
+      ],
+      "bad": "Ward is a tax, not hexproof, and the enchantment does not protect itself.",
+      "without": "You lose a cheap searchable team pump and ward for the legends."
     },
     {
       "name": "Generous Gift",
@@ -906,14 +757,35 @@
       "job": "flow",
       "also": [],
       "quiz": true,
-      "role": "Draws a card when a nontoken creature with a new name arrives.",
+      "role": "Draws when a nontoken creature enters with no matching name among your other creatures or creature cards in your graveyard.",
       "partners": [
         "Emiel the Blessed",
         "Eternal Witness",
-        "Wood Elves"
+        "Loran of the Third Path"
       ],
       "bad": "Tokens draw nothing, and in a loop it can draw out your library.",
       "without": "Less card flow from your creatures."
+    },
+    {
+      "name": "Heroes' Podium",
+      "qty": 1,
+      "cost": "{5}",
+      "mv": 5.0,
+      "type": "Legendary Artifact",
+      "text": "Each legendary creature you control gets +1/+1 for each other legendary creature you control.\n{X}, {T}: Look at the top X cards of your library. You may reveal a legendary creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+      "job": "finish",
+      "also": [
+        "flow"
+      ],
+      "quiz": true,
+      "role": "Each legendary creature grows for each other legend creature; {X}, {T} can find one among the top X cards.",
+      "partners": [
+        "Captain Sisay",
+        "Yoshimaru, Ever Faithful",
+        "Selvala, Heart of the Wilds"
+      ],
+      "bad": "Five mana, and looking at the top X can miss.",
+      "without": "One fewer scalable legend anthem and a source of legendary creatures."
     },
     {
       "name": "Heroic Intervention",
@@ -931,7 +803,7 @@
         "Emiel the Blessed",
         "Ultima"
       ],
-      "bad": "It does not stop sweepers that exile, bounce or shrink, or effects that make you sacrifice.",
+      "bad": "Non-targeting exile, bounce, toughness reduction and sacrifice get through. Hexproof stops opposing targeted versions; indestructible stops destruction and lethal damage.",
       "without": "One removal spell can stop the whole combo turn."
     },
     {
@@ -950,7 +822,7 @@
       "partners": [
         "Evolving Wilds",
         "Fabled Passage",
-        "Avenger of Zendikar"
+        "Tireless Tracker"
       ],
       "bad": "Its mill can bin a loop piece or finisher.",
       "without": "Slower mana growth and fewer landfalls."
@@ -978,27 +850,6 @@
       "without": "Fewer uses for spare or loop mana."
     },
     {
-      "name": "Kozilek's Predator",
-      "qty": 1,
-      "cost": "{3}{G}",
-      "mv": 4,
-      "type": "Creature — Eldrazi Drone",
-      "text": "When this creature enters, create two 0/1 colorless Eldrazi Spawn creature tokens. They have \"Sacrifice this token: Add {C}.\"",
-      "job": "loop",
-      "also": [
-        "mana"
-      ],
-      "quiz": true,
-      "role": "Makes two Spawn on entering, so doubled blinks pay for themselves.",
-      "partners": [
-        "Emiel the Blessed",
-        "Doubling Season",
-        "Natural Order"
-      ],
-      "bad": "Without a doubler the loop loses one mana each time. The Spawn have 0 power.",
-      "without": "You lose the token maker that Natural Order can find."
-    },
-    {
       "name": "Llanowar Elves",
       "qty": 1,
       "cost": "{G}",
@@ -1018,6 +869,28 @@
       "without": "Fewer early Sisays."
     },
     {
+      "name": "Loran of the Third Path",
+      "qty": 1,
+      "cost": "{2}{W}",
+      "mv": 3.0,
+      "type": "Legendary Creature — Human Artificer",
+      "text": "Vigilance\nWhen Loran enters, destroy up to one target artifact or enchantment.\n{T}: You and target opponent each draw a card.",
+      "job": "remove",
+      "also": [
+        "blink",
+        "flow"
+      ],
+      "quiz": true,
+      "role": "Destroys up to one artifact or enchantment on entering; tapping her draws for you and one opponent.",
+      "partners": [
+        "Captain Sisay",
+        "Emiel the Blessed",
+        "Elesh Norn, Mother of Machines"
+      ],
+      "bad": "The draw helps an opponent too, and she cannot normally tap the turn she enters.",
+      "without": "Sisay loses a cheap creature answer for artifacts and enchantments; Sage and Witch remain."
+    },
+    {
       "name": "Meltstrider Eulogist",
       "qty": 1,
       "cost": "{2}{G}",
@@ -1035,6 +908,27 @@
       ],
       "bad": "Without counters it is only a 3/3.",
       "without": "A sweeper leaves you with fewer cards."
+    },
+    {
+      "name": "Minas Tirith",
+      "qty": 1,
+      "cost": "",
+      "mv": 0.0,
+      "type": "Legendary Land",
+      "text": "Minas Tirith enters tapped unless you control a legendary creature.\n{T}: Add {W}.\n{1}{W}, {T}: Draw a card. Activate only if you attacked with two or more creatures this turn.",
+      "job": "land",
+      "also": [
+        "flow"
+      ],
+      "quiz": true,
+      "role": "A searchable white land that draws after you attack with at least two creatures.",
+      "partners": [
+        "Captain Sisay",
+        "Yoshimaru, Ever Faithful",
+        "Mirri, Weatherlight Duelist"
+      ],
+      "bad": "Enters tapped without a legendary creature; drawing costs {1}{W} and a tap.",
+      "without": "One fewer legendary land and a late draw engine."
     },
     {
       "name": "Mirri, Weatherlight Duelist",
@@ -1066,18 +960,17 @@
       "text": "If one or more tokens would be created under your control, twice that many of those tokens are created instead.\n{1}{W/P}{W/P}, Sacrifice two other artifacts and/or creatures: Put an indestructible counter on Mondrak. ({W/P} can be paid with either {W} or 2 life.)",
       "job": "double",
       "also": [
-        "loop",
         "protect"
       ],
       "quiz": true,
-      "role": "The cheapest doubler Sisay can find.",
+      "role": "Doubles tokens and can sacrifice two other artifacts or creatures for an indestructible counter.",
       "partners": [
         "Captain Sisay",
-        "Emiel the Blessed",
-        "Kozilek's Predator"
+        "Elspeth, Sun's Champion",
+        "Tireless Tracker"
       ],
       "bad": "Without tokens it is a 4/4 for four.",
-      "without": "Your searched-up loop gets a turn slower."
+      "without": "One fewer searchable token doubler; the mana line does not need token doubling."
     },
     {
       "name": "Natural Order",
@@ -1093,12 +986,12 @@
       "quiz": true,
       "role": "Trades a green creature for any green creature on the battlefield.",
       "partners": [
-        "Kozilek's Predator",
         "Craterhoof Behemoth",
-        "Seedborn Muse"
+        "Seedborn Muse",
+        "Reki, the History of Kamigawa"
       ],
-      "bad": "It needs a green creature to sacrifice and finds only green creatures. Green-white ones count.",
-      "without": "No more free Craterhoof or Predator from the library."
+      "bad": "Needs a green creature to sacrifice and finds only green creatures. Green-white Dromoka qualifies; white Shalai does not.",
+      "without": "You lose the green creature tutor that puts Craterhoof or Muse straight onto the battlefield."
     },
     {
       "name": "Overwhelming Stampede",
@@ -1112,9 +1005,9 @@
       "quiz": true,
       "role": "Every creature grows by the power of your biggest, and gains trample.",
       "partners": [
-        "Cathars' Crusade",
+        "Yoshimaru, Ever Faithful",
         "Dragonlord Dromoka",
-        "Avenger of Zendikar"
+        "Cathars' Crusade"
       ],
       "bad": "With no creatures or only small ones it does little.",
       "without": "A wide board has one fewer way to kill."
@@ -1136,27 +1029,6 @@
       ],
       "bad": "Once it taps, the hexproof is gone.",
       "without": "One fewer creature that makes white."
-    },
-    {
-      "name": "Parallel Lives",
-      "qty": 1,
-      "cost": "{3}{G}",
-      "mv": 4,
-      "type": "Enchantment",
-      "text": "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.",
-      "job": "double",
-      "also": [
-        "loop"
-      ],
-      "quiz": true,
-      "role": "Doubles your tokens: the plain enchantment doubler.",
-      "partners": [
-        "Kozilek's Predator",
-        "Eyeless Watcher",
-        "Elspeth, Sun's Champion"
-      ],
-      "bad": "Sisay cannot find it, and it does nothing without tokens.",
-      "without": "One fewer doubler to draw."
     },
     {
       "name": "Path of Ancestry",
@@ -1196,6 +1068,28 @@
       "without": "You lose your cheapest instant answer."
     },
     {
+      "name": "Patriar's Seal",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3.0,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color.\n{1}, {T}: Untap target legendary creature you control.",
+      "job": "mana",
+      "also": [
+        "flow",
+        "tutor"
+      ],
+      "quiz": true,
+      "role": "Makes any colour, or pays {1} and taps to untap your legendary creature.",
+      "partners": [
+        "Captain Sisay",
+        "Selvala, Heart of the Wilds",
+        "Seedborn Muse"
+      ],
+      "bad": "Untapping does not remove summoning sickness; it cannot also make mana while tapped for the untap.",
+      "without": "One fewer fixer and one fewer repeatable way to search again."
+    },
+    {
       "name": "Priest of Titania",
       "qty": 1,
       "cost": "{1}{G}",
@@ -1227,11 +1121,10 @@
       "role": "Gives your other permanents hexproof with no mana held up.",
       "partners": [
         "Captain Sisay",
-        "Emiel the Blessed",
-        "Doubling Season"
+        "Emiel the Blessed"
       ],
       "bad": "It does not stop sweepers, and it can be removed itself.",
-      "without": "You must hold mana to protect Sisay and Emiel."
+      "without": "One fewer permanent shield; Shalai still protects Sisay and other creatures, but not your artifacts or enchantments."
     },
     {
       "name": "Reclamation Sage",
@@ -1248,11 +1141,51 @@
       "role": "Destroys an artifact or enchantment each time it enters.",
       "partners": [
         "Emiel the Blessed",
-        "Eladamri's Call",
-        "Conjurer's Closet"
+        "Loran of the Third Path",
+        "Worldly Tutor"
       ],
       "bad": "With nothing to destroy it is a 2/1 Elf.",
-      "without": "You lose the cheaper repeatable answer. Witch Enchanter can still do it."
+      "without": "You lose the green Elf answer. Loran and Witch can still clear artifacts and enchantments through blinks."
+    },
+    {
+      "name": "Reki, the History of Kamigawa",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3.0,
+      "type": "Legendary Creature — Human Shaman",
+      "text": "Whenever you cast a legendary spell, draw a card.",
+      "job": "flow",
+      "also": [],
+      "quiz": true,
+      "role": "Draws whenever you cast a legendary spell, including Sisay and Urza's Ruinous Blast.",
+      "partners": [
+        "Captain Sisay",
+        "Yoshimaru, Ever Faithful",
+        "Urza's Ruinous Blast"
+      ],
+      "bad": "Legendary lands and blinks are not casts; he does not draw for himself.",
+      "without": "One fewer legend payoff that keeps your hand supplied."
+    },
+    {
+      "name": "Relic of Legends",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3.0,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color.\nTap an untapped legendary creature you control: Add one mana of any color.",
+      "job": "mana",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Makes any colour itself and by tapping an untapped legendary creature, even one that just entered.",
+      "partners": [
+        "Captain Sisay",
+        "Yoshimaru, Ever Faithful",
+        "Mirri, Weatherlight Duelist"
+      ],
+      "bad": "Tapping Sisay here spends her search. Tapping a legend for Relic does not trigger Cub: it is not that creature's own tap-for-mana ability.",
+      "without": "You lose fixing that uses new legends and a way to tap Mirri for defence."
     },
     {
       "name": "Restoration Angel",
@@ -1272,7 +1205,7 @@
         "Reclamation Sage",
         "Eternal Witness"
       ],
-      "bad": "It cannot blink Angels, and against most sweepers it saves nothing.",
+      "bad": "Cannot blink Angels, including Shalai. It cannot save a creature from an unconditional sweeper, though resetting counters can beat a power threshold.",
       "without": "One fewer instant answer to removal on Emiel."
     },
     {
@@ -1316,7 +1249,7 @@
         "Natural Order"
       ],
       "bad": "With nothing worth tapping it is a 2/4 for five.",
-      "without": "Sisay searches only once a turn cycle."
+      "without": "You lose untaps on opposing turns; Elixir and Seal can still add searches in a turn cycle."
     },
     {
       "name": "Selvala, Heart of the Wilds",
@@ -1327,17 +1260,39 @@
       "text": "Whenever another creature enters, its controller may draw a card if its power is greater than each other creature's power.\n{G}, {T}: Add X mana in any combination of colors, where X is the greatest power among creatures you control.",
       "job": "mana",
       "also": [
-        "flow"
+        "flow",
+        "loop"
       ],
       "quiz": true,
       "role": "Turns your biggest creature into that much mana, in any colours.",
       "partners": [
         "Emiel the Blessed",
-        "Dragonlord Dromoka",
-        "Craterhoof Behemoth"
+        "Thousand-Year Elixir",
+        "Heroes' Podium"
       ],
       "bad": "With only small creatures it gains little, and opponents can draw from it too.",
       "without": "Less coloured mana late, and one fewer legend for Sisay to find."
+    },
+    {
+      "name": "Shalai, Voice of Plenty",
+      "qty": 1,
+      "cost": "{3}{W}",
+      "mv": 4.0,
+      "type": "Legendary Creature — Angel",
+      "text": "Flying\nYou, planeswalkers you control, and other creatures you control have hexproof.\n{4}{G}{G}: Put a +1/+1 counter on each creature you control.",
+      "job": "protect",
+      "also": [
+        "finish"
+      ],
+      "quiz": true,
+      "role": "Hexproof for you, your planeswalkers and your other creatures; {4}{G}{G} grows the team.",
+      "partners": [
+        "Captain Sisay",
+        "Privileged Position",
+        "Yoshimaru, Ever Faithful"
+      ],
+      "bad": "She has no hexproof herself and no flash. Her casting colour is white despite her green-white identity.",
+      "without": "You lose a searchable shield for Sisay and a repeatable counter outlet."
     },
     {
       "name": "Sol Ring",
@@ -1352,8 +1307,8 @@
       "role": "Two extra mana from the first turns.",
       "partners": [
         "Captain Sisay",
-        "Finale of Devastation",
-        "Conjurer's Closet"
+        "Thousand-Year Elixir",
+        "Finale of Devastation"
       ],
       "bad": "It cannot pay for {G} or {W}.",
       "without": "Fewer turn-two Sisays."
@@ -1388,9 +1343,9 @@
       "quiz": true,
       "role": "Makes attacking you expensive as your enchantments add up.",
       "partners": [
-        "Doubling Season",
-        "Parallel Lives",
-        "Privileged Position"
+        "Flowering of the White Tree",
+        "Privileged Position",
+        "Guardian Project"
       ],
       "bad": "With one or two enchantments it barely slows anyone.",
       "without": "Creature decks can race you more easily."
@@ -1408,14 +1363,14 @@
         "flow"
       ],
       "quiz": true,
-      "role": "Returns your threatened nonland permanent to hand, or draws by returning tokens.",
+      "role": "Returns another target nonland permanent of yours to hand, or draws by returning a nonland token.",
       "partners": [
         "Emiel the Blessed",
-        "Doubling Season",
-        "Kozilek's Predator"
+        "Tireless Tracker",
+        "Flowering of the White Tree"
       ],
       "bad": "What it saves must be cast again.",
-      "without": "You lose a save for Doubling Season and a loop outlet."
+      "without": "One fewer flash save for a creature or noncreature permanent, and one fewer way to turn tokens into cards."
     },
     {
       "name": "Sunpetal Grove",
@@ -1482,14 +1437,32 @@
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Both colours, and a Forest card that Wood Elves can fetch.",
+      "role": "A Forest Plains that makes either colour; untapped entry costs 2 life.",
       "partners": [
-        "Wood Elves",
         "Castle Ardenvale",
         "Sunpetal Grove"
       ],
       "bad": "Entering untapped costs 2 life.",
-      "without": "Wood Elves can no longer fetch a white source."
+      "without": "One fewer green-white land."
+    },
+    {
+      "name": "Thalia, Heretic Cathar",
+      "qty": 1,
+      "cost": "{2}{W}",
+      "mv": 3.0,
+      "type": "Legendary Creature — Human Soldier",
+      "text": "First strike\nCreatures and nonbasic lands your opponents control enter tapped.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Opposing creatures and nonbasic lands enter tapped, slowing attackers, blockers and mana.",
+      "partners": [
+        "Captain Sisay",
+        "Mirri, Weatherlight Duelist",
+        "Yoshimaru, Ever Faithful"
+      ],
+      "bad": "No effect on permanents already out, and basic lands still enter normally.",
+      "without": "One fewer searchable way to slow opposing development and hasty attackers."
     },
     {
       "name": "The Mind Stone",
@@ -1513,6 +1486,29 @@
       "without": "You lose the ramp that survives Ultima and a legendary white source for Sisay to find."
     },
     {
+      "name": "Thousand-Year Elixir",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3.0,
+      "type": "Artifact",
+      "text": "You may activate abilities of creatures you control as though those creatures had haste.\n{1}, {T}: Untap target creature.",
+      "job": "flow",
+      "also": [
+        "tutor",
+        "loop",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Sisay and mana creatures can activate immediately; {1}, {T} untaps a creature for another use.",
+      "partners": [
+        "Captain Sisay",
+        "Selvala, Heart of the Wilds",
+        "Emiel the Blessed"
+      ],
+      "bad": "Does not let new creatures attack. No tutor in this list finds it.",
+      "without": "You lose immediate searches, one extra untap and the haste permission for the blink line."
+    },
+    {
       "name": "Three Tree City",
       "qty": 1,
       "cost": "",
@@ -1530,7 +1526,7 @@
         "Priest of Titania",
         "Emiel the Blessed"
       ],
-      "bad": "With fewer than three Elves it gains you nothing.",
+      "bad": "Needs {2} up front for coloured mana. With two Elves it filters rather than gains mana; naming another type can be better for the board.",
       "without": "You lose a searchable way to make {W}{W}."
     },
     {
@@ -1565,11 +1561,11 @@
       "role": "Destroys all artifacts and creatures, then ends the turn.",
       "partners": [
         "Heroic Intervention",
-        "Doubling Season",
+        "Urza's Ruinous Blast",
         "The Mind Stone"
       ],
       "bad": "It kills your own mana creatures, Sisay and Emiel unless you protect them.",
-      "without": "Only Elspeth can sweep a creature table, and only the big creatures."
+      "without": "You lose the broad artifact-and-creature reset. Ruinous Blast and Sun's Champion sweep narrower sets."
     },
     {
       "name": "Umezawa's Jitte",
@@ -1591,6 +1587,25 @@
       "without": "Small creatures and life races are harder to beat."
     },
     {
+      "name": "Urza's Ruinous Blast",
+      "qty": 1,
+      "cost": "{4}{W}",
+      "mv": 5.0,
+      "type": "Legendary Sorcery",
+      "text": "(You may cast a legendary sorcery only if you control a legendary creature or planeswalker.)\nExile all nonland permanents that aren't legendary.",
+      "job": "remove",
+      "also": [],
+      "quiz": true,
+      "role": "Exiles all nonland permanents that are not legendary, including your own.",
+      "partners": [
+        "Captain Sisay",
+        "Loran of the Third Path",
+        "Yoshimaru, Ever Faithful"
+      ],
+      "bad": "Needs a legendary creature or planeswalker to cast; exiles your Elixir, Seal, Relic and disabling Auras too.",
+      "without": "You lose the searchable exile reset; Ultima and Sun's Champion still sweep more narrowly."
+    },
+    {
       "name": "Witch Enchanter // Witch-Blessed Meadow",
       "qty": 1,
       "cost": "{3}{W}",
@@ -1609,29 +1624,8 @@
         "Eladamri's Call",
         "Cathars' Crusade"
       ],
-      "bad": "Played as a land, it normally stays a land.",
+      "bad": "Playing the land face normally gives up removal. With Cub animating Meadow, Emiel can blink it back as Witch Enchanter.",
       "without": "One fewer flexible land and answer."
-    },
-    {
-      "name": "Wood Elves",
-      "qty": 1,
-      "cost": "{2}{G}",
-      "mv": 3,
-      "type": "Creature — Elf Scout",
-      "text": "When this creature enters, search your library for a Forest card, put that card onto the battlefield, then shuffle.",
-      "job": "blink",
-      "also": [
-        "mana"
-      ],
-      "quiz": true,
-      "role": "Puts a Forest card onto the battlefield, again with each blink.",
-      "partners": [
-        "Emiel the Blessed",
-        "Temple Garden",
-        "Avenger of Zendikar"
-      ],
-      "bad": "Late in the game an extra land matters little.",
-      "without": "Less ramp that Emiel can repeat."
     },
     {
       "name": "Worldly Tutor",
@@ -1645,12 +1639,33 @@
       "quiz": true,
       "role": "One mana at instant speed puts any creature on top of your library.",
       "partners": [
-        "Kozilek's Predator",
+        "Seedborn Muse",
         "Craterhoof Behemoth",
         "Eternal Witness"
       ],
       "bad": "You still have to draw it.",
-      "without": "You lose the cheapest way to the third loop piece."
+      "without": "You lose the cheapest creature search for Muse, a payoff or a finisher."
+    },
+    {
+      "name": "Yoshimaru, Ever Faithful",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1.0,
+      "type": "Legendary Creature — Dog",
+      "text": "Whenever another legendary permanent you control enters, put a +1/+1 counter on Yoshimaru.\nPartner (You can have two commanders if both have partner.)",
+      "job": "finish",
+      "also": [
+        "flow"
+      ],
+      "quiz": true,
+      "role": "Grows whenever another legendary permanent you control enters, including a land or a blinked legend.",
+      "partners": [
+        "Captain Sisay",
+        "Flowering of the White Tree",
+        "Elesh Norn, Mother of Machines"
+      ],
+      "bad": "No evasion; a large body still needs trample, flying or fewer blockers.",
+      "without": "You lose the one-mana threat that turns repeated legends into a large attacker."
     },
     {
       "name": "Forest",
@@ -1662,18 +1677,18 @@
       "job": "land",
       "also": [],
       "quiz": false,
-      "role": "Green source, and the main thing Wood Elves fetches.",
+      "role": "A green source for mana creatures and green spells.",
       "partners": [
-        "Wood Elves",
         "Natural Order",
-        "Craterhoof Behemoth"
+        "Craterhoof Behemoth",
+        "Llanowar Elves"
       ],
       "bad": "It makes no white, so Emiel needs other sources.",
       "without": "Green costs like {G}{G}{G} get much harder."
     },
     {
       "name": "Plains",
-      "qty": 12,
+      "qty": 11,
       "cost": "",
       "mv": 0,
       "type": "Basic Land — Plains",
@@ -1709,8 +1724,7 @@
       "Sol Ring",
       "Llanowar Elves",
       "Elvish Mystic",
-      "Delighted Halfling",
-      "Birds of Paradise"
+      "Delighted Halfling"
     ],
     "tutor": [
       "Worldly Tutor",
@@ -1718,7 +1732,6 @@
       "Eladamri's Call",
       "Finale of Devastation",
       "Chord of Calling",
-      "Eldritch Evolution",
       "Birthing Pod"
     ],
     "engine": [
@@ -1729,19 +1742,16 @@
       "Elven Chorus",
       "Seedborn Muse",
       "Icetill Explorer",
-      "Awakening Zone",
-      "Conjurer's Closet",
-      "Black Panther, Wakandan King"
+      "Black Panther, Wakandan King",
+      "Reki, the History of Kamigawa",
+      "Yoshimaru, Ever Faithful",
+      "Thousand-Year Elixir",
+      "Heroes' Podium"
     ],
     "combo": [
       "Emiel the Blessed",
-      "Eyeless Watcher",
-      "Kozilek's Predator",
-      "Doubling Season",
-      "Parallel Lives",
-      "Mondrak, Glory Dominus",
-      "Elspeth, Storm Slayer",
-      "Elesh Norn, Mother of Machines"
+      "Selvala, Heart of the Wilds",
+      "Thousand-Year Elixir"
     ],
     "pairs": [],
     "lands": {
@@ -1749,7 +1759,7 @@
       "rocks_for_one": 2,
       "max": 5
     },
-    "note": "Keep two to five lands. Keep one land only with two turn-one mana sources it can cast (listed here as mana rocks: Sol Ring or a one-mana creature). Sisay needs white as well as green. Witch-Blessed Meadow counts as a land.",
+    "note": "Keep two to four lands with development and a route to {G}{W} for Sisay; five needs useful spells. One land needs two early mana sources the hand can actually cast, including colours and tapped-entry restrictions. A two-mana fixer is unavailable until cast. Count Witch-Blessed Meadow once as a white land. The automatic checklist cannot fully sequence coloured costs: check that its green and white sources are usable before accepting a keep.",
     "check_mana": true,
     "weak_blue": [
       "Talisman of Unity"
@@ -1770,11 +1780,15 @@
         "Evolving Wilds",
         "Castle Ardenvale",
         "Talisman of Unity",
-        "Birds of Paradise",
         "Delighted Halfling",
         "Faeburrow Elder",
-        "Bloom Tender",
-        "Witch Enchanter // Witch-Blessed Meadow"
+        "Witch Enchanter // Witch-Blessed Meadow",
+        "Minas Tirith",
+        "Paradise Druid",
+        "Selvala, Heart of the Wilds",
+        "The Mind Stone",
+        "Patriar's Seal",
+        "Relic of Legends"
       ]
     }
   },
@@ -1785,14 +1799,14 @@
         "Forest",
         "Plains",
         "Llanowar Elves",
-        "Bloom Tender",
-        "Emiel the Blessed",
+        "Paradise Druid",
+        "Reki, the History of Kamigawa",
         "Worldly Tutor",
         "Heroic Intervention"
       ],
       "call": "keep",
-      "plan": "Turn 1: Forest, Llanowar Elves. Turn 2: Plains, Bloom Tender. Turn 3: Captain Sisay. Turn 4: she searches for a doubler, and you can cast Emiel.",
-      "why": "Two lands, two mana creatures, Emiel, a tutor and protection. Sisay on turn 3 is exactly what the deck wants.",
+      "plan": "T1 Forest, Llanowar. T2 Plains, Paradise Druid. T3 Sisay from the two lands and both creatures. Start searching on T4.",
+      "why": "Two lands, two mana creatures, a draw payoff, a tutor and protection.",
       "open": false
     },
     {
@@ -1803,7 +1817,7 @@
         "Plains",
         "Craterhoof Behemoth",
         "Overwhelming Stampede",
-        "Avenger of Zendikar",
+        "Heroes' Podium",
         "Cathars' Crusade"
       ],
       "call": "ship",
@@ -1848,11 +1862,11 @@
       "cards": [
         "Plains",
         "Sol Ring",
-        "Conjurer's Closet",
+        "Heroes' Podium",
         "Ultima",
         "Sphere of Safety",
         "Craterhoof Behemoth",
-        "Avenger of Zendikar"
+        "Urza's Ruinous Blast"
       ],
       "call": "ship",
       "plan": "Turn 1: Plains, Sol Ring. After that you wait for lands and a green source.",
@@ -1865,14 +1879,14 @@
         "Forest",
         "Llanowar Elves",
         "Elvish Mystic",
-        "Birds of Paradise",
+        "Delighted Halfling",
         "Eternal Witness",
         "Worldly Tutor",
         "Emiel the Blessed"
       ],
       "call": "keep",
-      "plan": "Turn 1: Forest, Llanowar Elves. Turn 2: Birds of Paradise and Elvish Mystic. Turn 3: Sisay, even with no second land.",
-      "why": "One land, but three one-mana creatures, one of them making white. You need no land draw to cast Sisay on turn 3. A sweeper is the risk.",
+      "plan": "T1 Forest, Llanowar. T2 use both for Mystic and Halfling. T3 Forest, Llanowar, Mystic and Halfling make four for Sisay, with white from Halfling.",
+      "why": "One land but three castable one-drops; Halfling supplies white for legendary Sisay. Removal is the risk.",
       "open": false
     },
     {
@@ -1880,7 +1894,7 @@
       "cards": [
         "Forest",
         "Priest of Titania",
-        "Bloom Tender",
+        "Selvala, Heart of the Wilds",
         "Paradise Druid",
         "Elvish Archdruid",
         "Chord of Calling",
@@ -1903,7 +1917,7 @@
         "Heroic Intervention"
       ],
       "call": "keep",
-      "plan": "Turn 1: Forest, Elvish Mystic. Turn 2: Plains, Sylvan Library. Turn 3: Forest, Sisay. Turn 4: she searches for Emiel. Cast Mondrak once you have a second white source.",
+      "plan": "T1 Forest, Mystic. T2 Plains, Library. T3 Forest, Sisay. T4 search for Reki or the answer needed. Mondrak waits for another white source.",
       "why": "Smooth mana, card quality, a doubler and protection. Sisay finds the rest.",
       "open": false
     },
@@ -1963,11 +1977,11 @@
         "Sol Ring",
         "Eternal Witness",
         "Natural Order",
-        "Kozilek's Predator",
+        "Thousand-Year Elixir",
         "Black Panther, Wakandan King"
       ],
       "call": "keep",
-      "plan": "Turn 1: Command Tower, Sol Ring. Turn 2: Plains, Sisay. Turn 3: she searches for Emiel. Natural Order waits for a second green source.",
+      "plan": "T1 Tower, Ring. T2 Plains, Sisay. T3 search for a legend and develop Elixir; Natural Order needs another green source and a spare green creature.",
       "why": "Sol Ring puts Sisay down on turn 2. With both colours in hand, that is a very strong start.",
       "open": false
     },
@@ -1984,7 +1998,7 @@
       ],
       "call": "keep",
       "plan": "Turn 1: Forest, Llanowar Elves. Turn 2: Plains, Badgermole Cub, earthbending a land. Turn 3: Plains, then Elesh Norn or Sisay. The Cub makes extra green.",
-      "why": "No tutor card, but the mana is explosive and Sisay is always there. A five-drop on turn 3 wins games.",
+      "why": "Mana development is strong and Sisay supplies a repeatable search. A turn-three five-drop is payable; it is not a guaranteed win.",
       "open": false
     },
     {
@@ -1994,13 +2008,13 @@
         "Plains",
         "Worldly Tutor",
         "Natural Order",
-        "Eldritch Evolution",
+        "Chord of Calling",
         "Overwhelming Stampede",
         "Akroma's Will"
       ],
       "call": "ship",
-      "plan": "Cast Sisay on turn 4 only if you draw two more mana.",
-      "why": "Three tutors, but Natural Order and Eldritch Evolution need a creature to sacrifice, and there is none in hand. Two lands with no ramp is too slow.",
+      "plan": "Worldly Tutor could find ramp, but replaces a draw. Two lands alone cannot cast Sisay.",
+      "why": "Natural Order has no sacrifice, Chord has no convokers, and the combat spells have no board. For a first seven, look for development.",
       "open": false
     },
     {
@@ -2009,14 +2023,14 @@
         "Forest",
         "Plains",
         "Evolving Wilds",
-        "Birds of Paradise",
+        "Delighted Halfling",
         "Tireless Tracker",
         "Path to Exile",
         "Reclamation Sage"
       ],
       "call": "keep",
-      "plan": "Turn 1: Forest, Birds of Paradise. Turn 2: Evolving Wilds for a Plains, holding Path to Exile. Turn 3: Plains, Sisay.",
-      "why": "Three lands, a turn-one creature that makes white, card draw and two answers. Sisay comes down on turn 3 and finds your engine.",
+      "plan": "T1 Forest, Halfling. T2 Wilds for Plains tapped. T3 Plains, Sisay from four mana including Halfling. Hold Path when white mana is free.",
+      "why": "Both colours and turn-three Sisay from the seven, plus Tracker and two answers.",
       "open": false
     }
   ],
@@ -2027,66 +2041,59 @@
       {
         "id": "m01",
         "board": [
-          "Forest",
-          "Plains",
-          "Plains",
-          "Llanowar Elves"
+          "Captain Sisay",
+          "Plains"
         ],
-        "hand": [
-          "Reclamation Sage",
-          "Wood Elves"
-        ],
-        "mana": "Four mana untapped, two of it white.",
+        "hand": [],
+        "mana": "One white mana available.",
         "tutor": "Captain Sisay",
-        "question": "Sisay taps. What do you fetch?",
+        "question": "Nothing needs answering. Which payoff can you fetch and cast with this mana?",
         "options": [
-          "Black Panther, Wakandan King",
-          "Emiel the Blessed",
-          "Mondrak, Glory Dominus",
+          "Yoshimaru, Ever Faithful",
+          "Reki, the History of Kamigawa",
+          "Heroes' Podium",
           "Dragonlord Dromoka"
         ],
-        "best": "Emiel the Blessed",
+        "best": "Yoshimaru, Ever Faithful",
         "ok": [],
-        "why": "Every loop needs Emiel, and you can cast him right now. Doublers come after him.",
+        "why": "Yoshimaru costs {W} and grows from later legendary permanents entering.",
         "wrong": {
-          "Mondrak, Glory Dominus": "A doubler without Emiel does nothing for the loop. Search for it next turn.",
-          "Dragonlord Dromoka": "She costs six and you have four.",
-          "Black Panther, Wakandan King": "Black Panther pays off a loop you do not have yet."
+          "Reki, the History of Kamigawa": "Costs three.",
+          "Heroes' Podium": "Costs five.",
+          "Dragonlord Dromoka": "Costs six."
         },
         "open": false,
-        "situation": "Sisay has been out for a turn. No loop card is in your hand."
+        "situation": "Sisay can tap. Yoshimaru is still in the library."
       },
       {
         "id": "m02",
         "board": [
-          "Forest",
+          "Captain Sisay",
+          "Reki, the History of Kamigawa",
+          "Yoshimaru, Ever Faithful",
           "Plains",
-          "Plains",
-          "Llanowar Elves"
+          "Plains"
         ],
-        "hand": [
-          "Emiel the Blessed",
-          "Kozilek's Predator"
-        ],
-        "mana": "Four mana untapped, two of it white.",
+        "hand": [],
+        "mana": "{W}{W} available.",
         "tutor": "Captain Sisay",
-        "question": "Sisay taps. What do you fetch?",
+        "question": "You want a searchable pump that also protects Sisay. Which card fills that job?",
         "options": [
-          "Three Tree City",
-          "Elesh Norn, Mother of Machines",
-          "Elspeth, Storm Slayer",
-          "Mondrak, Glory Dominus"
+          "Flowering of the White Tree",
+          "Heroes' Podium",
+          "Mondrak, Glory Dominus",
+          "Thalia, Heretic Cathar"
         ],
-        "best": "Mondrak, Glory Dominus",
+        "best": "Flowering of the White Tree",
         "ok": [],
-        "why": "Emiel is already in hand, so take the doubler you can cast soonest. Mondrak costs four.",
+        "why": "Flowering costs {W}{W}, gives your legends +2/+1 and ward {1}, and casting it draws from Reki.",
         "wrong": {
-          "Elesh Norn, Mother of Machines": "She costs five, and you have four.",
-          "Elspeth, Storm Slayer": "She costs five, and you have four.",
-          "Three Tree City": "With one Elf its big ability gains you nothing, and you still need a doubler."
+          "Heroes' Podium": "Pumps legends but gives no ward and costs five.",
+          "Mondrak, Glory Dominus": "Doubles tokens but gives Sisay no protection.",
+          "Thalia, Heretic Cathar": "Slows opposing entries but gives Sisay no ward."
         },
         "open": false,
-        "situation": "Sisay has been out for a turn."
+        "situation": "Sisay can tap; Flowering is in the library."
       },
       {
         "id": "m03",
@@ -2124,230 +2131,214 @@
       {
         "id": "m04",
         "board": [
-          "Emiel the Blessed",
-          "Kozilek's Predator",
-          "Llanowar Elves",
-          "Elvish Mystic",
-          "Sol Ring",
+          "Captain Sisay",
+          "Thousand-Year Elixir",
           "Forest",
-          "Forest",
-          "Plains",
-          "Plains",
-          "Command Tower"
+          "Plains"
         ],
-        "hand": [
-          "Finale of Devastation"
-        ],
-        "mana": "Nine mana: Sol Ring and seven coloured sources.",
-        "tutor": "Captain Sisay",
-        "question": "You want to win this turn. What do you fetch?",
+        "hand": [],
+        "mana": "Two untapped lands; Sisay entered this turn.",
+        "tutor": "",
+        "question": "How many searches can Sisay make before you run out of untaps?",
         "options": [
-          "Elspeth, Sun's Champion",
-          "Elesh Norn, Mother of Machines",
-          "Mondrak, Glory Dominus",
-          "Elspeth, Storm Slayer"
+          "None",
+          "One",
+          "Two",
+          "Three"
         ],
-        "best": "Mondrak, Glory Dominus",
+        "best": "Two",
         "ok": [],
-        "why": "Mondrak costs four and the first blink three, which leaves {G}{G} for Finale. The Spawn pay for every blink after that. Finale with a huge X gives them all haste.",
+        "why": "Elixir allows the first tap immediately. Pay {1} and tap Elixir to untap Sisay for a second search.",
         "wrong": {
-          "Elesh Norn, Mother of Machines": "She works, but she costs five. After the first blink you would not have {G}{G} for Finale.",
-          "Elspeth, Storm Slayer": "She costs five. After the first blink you would not have {G}{G} for Finale.",
-          "Elspeth, Sun's Champion": "She makes Soldiers but doubles nothing, and costs six."
+          "None": "Elixir permits immediate activated abilities.",
+          "One": "The Elixir activation adds an untap.",
+          "Three": "There is only one extra untap in this state."
         },
         "open": false,
-        "situation": "Sisay has been out since last turn. Everything is untapped and the opponents are tapped out."
+        "situation": ""
       },
       {
         "id": "m05",
         "board": [
+          "Captain Sisay",
           "Emiel the Blessed",
-          "Mondrak, Glory Dominus",
-          "Kozilek's Predator",
-          "Forest",
-          "Forest",
-          "Forest",
-          "Plains",
-          "Plains",
-          "Command Tower",
-          "Llanowar Elves"
-        ],
-        "hand": [
-          "Wood Elves"
-        ],
-        "mana": "Seven untapped sources, with green and white both covered.",
-        "tutor": "Captain Sisay",
-        "question": "The loop is ready but you hold no finisher. What do you fetch?",
-        "options": [
-          "Elspeth, Sun's Champion",
-          "Dragonlord Dromoka",
           "Selvala, Heart of the Wilds",
-          "Black Panther, Wakandan King"
+          "Thousand-Year Elixir",
+          "Dragonlord Dromoka",
+          "Forest",
+          "Plains"
+        ],
+        "hand": [],
+        "mana": "The loop has already produced enough mana of every colour.",
+        "tutor": "Captain Sisay",
+        "question": "You hold no finisher. Which legend turns repeated creature entries into cards?",
+        "options": [
+          "Black Panther, Wakandan King",
+          "Mondrak, Glory Dominus",
+          "Thalia, Heretic Cathar",
+          "Mirri, Weatherlight Duelist"
         ],
         "best": "Black Panther, Wakandan King",
         "ok": [],
-        "why": "Panther turns each entering Spawn into a counter on a land, and {3} moves them for a card. Draw to Finale of Devastation and cast it this turn.",
+        "why": "Fetch and cast Panther. Blink Selvala to place land counters, then pay {3} to move counters and draw. Stop at Finale and cast it before combat.",
         "wrong": {
-          "Dragonlord Dromoka": "She protects but does not win, and six of your seven mana goes into her.",
-          "Elspeth, Sun's Champion": "Six mana, and her Soldiers cannot attack this turn. Her -3 would also kill your Emiel and Mondrak.",
-          "Selvala, Heart of the Wilds": "You already have endless colourless mana, and she cannot tap this turn."
+          "Mondrak, Glory Dominus": "Token doubling does not draw cards here.",
+          "Thalia, Heretic Cathar": "Slows the opponents but does not draw.",
+          "Mirri, Weatherlight Duelist": "Helps attacks but does not turn the entries into cards."
         },
         "open": false,
-        "situation": "Sisay has been out since last turn. The opponents are tapped out."
+        "situation": "Your main phase before combat, opponents tapped out, no draw engine already out. Finale is in the library."
       },
       {
         "id": "m06",
         "board": [
-          "Emiel the Blessed",
-          "Mondrak, Glory Dominus",
+          "Captain Sisay",
           "Llanowar Elves",
           "Forest",
           "Forest",
           "Forest",
-          "Command Tower",
           "Plains",
           "Plains"
         ],
         "hand": [
-          "Finale of Devastation"
+          "Thousand-Year Elixir"
         ],
-        "mana": "Six lands and Llanowar Elves, five of them able to make green.",
+        "mana": "Five lands available for Natural Order.",
         "tutor": "Natural Order",
-        "question": "You cast Natural Order and sacrifice Llanowar Elves. What do you fetch?",
+        "question": "You sacrifice Llanowar Elves to develop repeated searches. What do you get?",
         "options": [
-          "Kozilek's Predator",
-          "Craterhoof Behemoth",
-          "Dragonlord Dromoka",
-          "Eyeless Watcher"
+          "Seedborn Muse",
+          "Shalai, Voice of Plenty",
+          "Loran of the Third Path",
+          "Heroes' Podium"
         ],
-        "best": "Kozilek's Predator",
+        "best": "Seedborn Muse",
         "ok": [],
-        "why": "With Mondrak the Predator makes four Spawn, which pay for the blinks. You keep {G}{G} for a huge Finale and win this turn.",
+        "why": "Muse is green and untaps Sisay and your mana during each other player's untap step.",
         "wrong": {
-          "Eyeless Watcher": "Watcher is colourless, so Natural Order cannot find it.",
-          "Craterhoof Behemoth": "Only three creatures would attack or grow. That is far from 120 damage.",
-          "Dragonlord Dromoka": "She stops spells, but you still have no loop and no kill."
+          "Shalai, Voice of Plenty": "Shalai is a white card; green in her ability gives identity, not green colour.",
+          "Loran of the Third Path": "Loran is white.",
+          "Heroes' Podium": "Podium is not a creature."
         },
         "open": false,
-        "situation": "The opponents are at 40."
+        "situation": "Sisay is usable. No immediate threat needs answering."
       },
       {
         "id": "m07",
         "board": [
+          "Captain Sisay",
+          "Yoshimaru, Ever Faithful",
           "Emiel the Blessed",
-          "Elvish Archdruid",
-          "Elvish Mystic",
-          "Wood Elves",
-          "Priest of Titania",
-          "Paradise Druid",
-          "Reclamation Sage",
-          "Mirri, Weatherlight Duelist",
           "Llanowar Elves",
+          "Elvish Mystic",
+          "Priest of Titania",
+          "Reclamation Sage",
+          "Paradise Druid",
+          "Forest",
           "Forest",
           "Forest",
           "Plains",
           "Plains"
         ],
         "hand": [],
-        "mana": "Four untapped lands, two of them green.",
+        "mana": "Five lands can pay Natural Order. Other creatures remain untapped.",
         "tutor": "Natural Order",
-        "question": "You cast Natural Order and sacrifice Llanowar Elves. What do you fetch?",
+        "question": "After sacrificing Llanowar, which green creature gives immediate trample and team pump?",
         "options": [
-          "Kozilek's Predator",
-          "Dragonlord Dromoka",
           "Craterhoof Behemoth",
-          "Seedborn Muse"
+          "Dragonlord Dromoka",
+          "Seedborn Muse",
+          "Reki, the History of Kamigawa"
         ],
         "best": "Craterhoof Behemoth",
         "ok": [],
-        "why": "Nine attackers each get +9/+9 and trample. That is over 100 damage against 84 life. The kill beats a loop piece here.",
+        "why": "Craterhoof has haste itself and gives the existing team trample and +X/+X. Count blockers and damage before declaring a kill.",
         "wrong": {
-          "Kozilek's Predator": "You have no doubler, so the loop would lose mana and stop.",
-          "Seedborn Muse": "Value for later, when you can win now.",
-          "Dragonlord Dromoka": "She cannot attack this turn, and she does not pump anyone."
+          "Dragonlord Dromoka": "No team pump or haste for Dromoka.",
+          "Seedborn Muse": "Improves later turns, not the immediate attack.",
+          "Reki, the History of Kamigawa": "Draws from future legendary casts, not from this tutor."
         },
         "open": false,
-        "situation": "All your creatures were out when your turn began. The opponents are at 28, 31 and 25, each with one small creature."
+        "situation": "Before combat. All surviving creatures were controlled when this turn began."
       },
       {
         "id": "m08",
         "board": [
-          "Emiel the Blessed",
+          "Captain Sisay",
           "Llanowar Elves"
         ],
         "hand": [],
-        "mana": "Enough to cast Natural Order.",
+        "mana": "Natural Order has been paid, sacrificing Llanowar.",
         "tutor": "Natural Order",
-        "question": "Which one can Natural Order not find?",
+        "question": "Which creature is not a green card for Natural Order?",
         "options": [
           "Black Panther, Wakandan King",
-          "Eyeless Watcher",
-          "Kozilek's Predator",
-          "Dragonlord Dromoka"
+          "Shalai, Voice of Plenty",
+          "Dragonlord Dromoka",
+          "Reki, the History of Kamigawa"
         ],
-        "best": "Eyeless Watcher",
+        "best": "Shalai, Voice of Plenty",
         "ok": [],
-        "why": "Watcher has devoid, so it is colourless. Get it with Worldly Tutor, Eladamri's Call or another creature tutor.",
+        "why": "Shalai costs only white and has no green colour indicator. Her green activation makes her identity green-white, not her card colour.",
         "wrong": {
-          "Dragonlord Dromoka": "She is green and white, so she counts as a green card.",
-          "Black Panther, Wakandan King": "He is green and white, so he counts as a green card.",
-          "Kozilek's Predator": "It is green. Only the tokens it makes are colourless."
+          "Black Panther, Wakandan King": "Panther is green and white.",
+          "Dragonlord Dromoka": "Dromoka is green and white.",
+          "Reki, the History of Kamigawa": "Reki is green."
         },
-        "open": false
+        "open": false,
+        "situation": ""
       },
       {
         "id": "m09",
         "board": [
+          "Captain Sisay",
+          "Thousand-Year Elixir",
           "Emiel the Blessed",
-          "Parallel Lives",
           "Forest",
           "Forest",
           "Forest",
           "Plains",
-          "Plains",
-          "Llanowar Elves"
+          "Plains"
         ],
         "hand": [
           "Finale of Devastation"
         ],
-        "mana": "One green now. Next turn: six mana, four of it green.",
+        "mana": "One green now; six mana, including at least {G}{G}{G}, after untapping.",
         "tutor": "Worldly Tutor",
-        "question": "What do you put on top?",
+        "question": "Which creature completes the mana-tap/blink pieces?",
         "options": [
-          "Kozilek's Predator",
+          "Selvala, Heart of the Wilds",
           "Reclamation Sage",
           "Craterhoof Behemoth",
-          "Eyeless Watcher"
+          "Reki, the History of Kamigawa"
         ],
-        "best": "Kozilek's Predator",
-        "ok": [
-          "Eyeless Watcher"
-        ],
-        "why": "You draw it, cast it, and the four Spawn pay for the blinks. Finale of Devastation then wins the same turn.",
+        "best": "Selvala, Heart of the Wilds",
+        "ok": [],
+        "why": "Tutor Selvala to the top. She costs {1}{G}{G}; Elixir lets her tap immediately. Emiel supplies only four power here, so this is setup until power or a payoff increases.",
         "wrong": {
-          "Craterhoof Behemoth": "Finale is already your finisher. After the Predator you have two green left, and Craterhoof needs three.",
-          "Reclamation Sage": "It is not a token maker, and there is nothing to destroy."
+          "Reclamation Sage": "An answer, not the missing mana creature.",
+          "Craterhoof Behemoth": "Costs eight; the six stated mana cannot cast it.",
+          "Reki, the History of Kamigawa": "Draws from legendary casts but does not supply repeated mana."
         },
         "open": false,
-        "situation": "It is the end step of the player before you. Opponents have no artifacts or enchantments."
+        "situation": "End step before your turn; no relevant artifacts or enchantments need removing. No extra pump is out."
       },
       {
         "id": "m10",
         "board": [
-          "Parallel Lives",
-          "Kozilek's Predator",
-          "Forest",
+          "Thousand-Year Elixir",
+          "Selvala, Heart of the Wilds",
+          "Dragonlord Dromoka",
           "Forest",
           "Forest",
           "Forest",
           "Plains",
-          "Plains",
-          "Llanowar Elves"
+          "Plains"
         ],
         "hand": [],
-        "mana": "{G}{W} now. Seven mana next turn.",
+        "mana": "{G}{W} now, at least four mana with {W}{W} next turn.",
         "tutor": "Eladamri's Call",
-        "question": "What do you fetch?",
+        "question": "Which creature completes your blink/mana line?",
         "options": [
           "Craterhoof Behemoth",
           "Eternal Witness",
@@ -2356,14 +2347,14 @@
         ],
         "best": "Emiel the Blessed",
         "ok": [],
-        "why": "You already have the token maker and the doubler. Emiel is the only piece missing, and Sisay is too expensive now.",
+        "why": "Emiel blinks Selvala; Elixir lets her tap again. Dromoka keeps the maximum power at five, so each pass gains one mana after its four-mana cost.",
         "wrong": {
-          "Mondrak, Glory Dominus": "You have a doubler already, and nothing loops without Emiel.",
-          "Craterhoof Behemoth": "Your board is tiny and it costs eight.",
-          "Eternal Witness": "Your graveyard holds nothing you need."
+          "Craterhoof Behemoth": "A combat payoff, not the missing blinker.",
+          "Eternal Witness": "The graveyard is empty.",
+          "Mondrak, Glory Dominus": "This line needs no token doubler."
         },
         "open": false,
-        "situation": "Sisay has died twice, so recasting her costs eight. Nothing you need is in your graveyard. It is an opponent's end step."
+        "situation": "Sisay is in the command zone after two deaths. Empty graveyard; it is an opponent's end step."
       },
       {
         "id": "m11",
@@ -2402,11 +2393,12 @@
       {
         "id": "m12",
         "board": [
+          "Captain Sisay",
           "Emiel the Blessed",
-          "Mondrak, Glory Dominus",
+          "Thousand-Year Elixir",
+          "Dragonlord Dromoka",
           "Llanowar Elves",
           "Elvish Mystic",
-          "Wood Elves",
           "Forest",
           "Forest",
           "Plains"
@@ -2414,32 +2406,31 @@
         "hand": [
           "Finale of Devastation"
         ],
-        "mana": "Five untapped creatures to convoke and three untapped lands.",
+        "mana": "Five untapped creatures to convoke plus three untapped lands.",
         "tutor": "Chord of Calling",
-        "question": "You hold up Chord of Calling. What do you put onto the battlefield?",
+        "question": "Which missing creature can Chord put straight into this line?",
         "options": [
-          "Eyeless Watcher",
+          "Selvala, Heart of the Wilds",
           "Craterhoof Behemoth",
-          "Avenger of Zendikar",
-          "Kozilek's Predator"
+          "Reki, the History of Kamigawa",
+          "Loran of the Third Path"
         ],
-        "best": "Kozilek's Predator",
-        "ok": [
-          "Eyeless Watcher"
-        ],
-        "why": "X = 4 costs seven, and you can pay eight. Untap, sacrifice Spawn to blink, and finish with Finale of Devastation.",
+        "best": "Selvala, Heart of the Wilds",
+        "ok": [],
+        "why": "X = 3 costs six. Three green creatures can convoke the green pips; the remaining sources cover the generic cost. Dromoka keeps power at five for the loop.",
         "wrong": {
-          "Craterhoof Behemoth": "X would be 8, a cost of eleven. You can pay eight.",
-          "Avenger of Zendikar": "X would be 7, a cost of ten. You can pay eight."
+          "Craterhoof Behemoth": "X = 8 costs eleven, beyond these resources.",
+          "Reki, the History of Kamigawa": "A draw payoff, not the missing mana producer.",
+          "Loran of the Third Path": "An answer, not the missing mana producer."
         },
         "open": false,
-        "situation": "It is the end step of the player before you."
+        "situation": "End step before your turn. No immediate removal target; no mandatory draw engine is out."
       },
       {
         "id": "m13",
         "board": [
           "Mondrak, Glory Dominus",
-          "Kozilek's Predator",
+          "Selvala, Heart of the Wilds",
           "Llanowar Elves",
           "Elvish Mystic",
           "Forest",
@@ -2453,7 +2444,7 @@
         "question": "You cast Chord of Calling with X = 3. What do you get?",
         "options": [
           "Reclamation Sage",
-          "Wood Elves",
+          "Loran of the Third Path",
           "Eternal Witness",
           "Emiel the Blessed"
         ],
@@ -2463,7 +2454,7 @@
         "wrong": {
           "Emiel the Blessed": "He is in your graveyard. Chord searches only your library, and his mana value is above 3.",
           "Reclamation Sage": "There is nothing you need to destroy, and Emiel stays dead.",
-          "Wood Elves": "A land does not bring your engine back."
+          "Loran of the Third Path": "An answer does not return Emiel from the graveyard."
         },
         "open": false,
         "situation": "Emiel was destroyed and is in your graveyard. It is an opponent's end step."
@@ -2471,19 +2462,20 @@
       {
         "id": "m14",
         "board": [
-          "Mondrak, Glory Dominus",
-          "Kozilek's Predator",
+          "Selvala, Heart of the Wilds",
+          "Thousand-Year Elixir",
+          "Dragonlord Dromoka",
+          "Forest",
+          "Forest",
           "Forest",
           "Forest",
           "Plains",
-          "Plains",
-          "Command Tower",
-          "Llanowar Elves"
+          "Plains"
         ],
         "hand": [],
-        "mana": "Six mana, so X can be 4.",
+        "mana": "Six mana, including {G}{G}.",
         "tutor": "Finale of Devastation",
-        "question": "You cast Finale of Devastation. What do you get?",
+        "question": "Emiel is in your graveyard. What does Finale with X = 4 recover?",
         "options": [
           "Craterhoof Behemoth",
           "Emiel the Blessed",
@@ -2492,95 +2484,80 @@
         ],
         "best": "Emiel the Blessed",
         "ok": [],
-        "why": "Finale also searches your graveyard. Emiel comes straight back to the battlefield.",
+        "why": "Finale searches library and/or graveyard, so Emiel goes directly onto the battlefield.",
         "wrong": {
-          "Eternal Witness": "She only returns him to hand, and you would not have the mana left to cast him.",
-          "Craterhoof Behemoth": "Its mana value is 8, and X is 4.",
-          "Reclamation Sage": "There is nothing to destroy, and your engine stays dead."
+          "Craterhoof Behemoth": "Mana value eight exceeds X.",
+          "Reclamation Sage": "No target needs removing.",
+          "Eternal Witness": "Returns Emiel to hand, but the six mana has already been spent."
         },
         "open": false,
-        "situation": "Emiel is in your graveyard and Sisay is gone. The opponents have no artifacts or enchantments."
+        "situation": "Sisay is unavailable and there is no opposing artifact or enchantment that needs removal."
       },
       {
         "id": "m15",
         "board": [
-          "Emiel the Blessed",
-          "Parallel Lives",
-          "Priest of Titania",
-          "Llanowar Elves",
-          "Elvish Mystic",
+          "Captain Sisay",
+          "Patriar's Seal",
           "Forest",
           "Forest",
-          "Forest",
-          "Plains",
           "Plains"
         ],
-        "hand": [
-          "Finale of Devastation"
-        ],
-        "mana": "Five lands and your Elves.",
-        "tutor": "Eldritch Evolution",
-        "question": "You cast Eldritch Evolution. What do you sacrifice, and for what?",
+        "hand": [],
+        "mana": "Seal untapped, Sisay tapped, one mana available.",
+        "tutor": "",
+        "question": "How do you get another search this turn?",
         "options": [
-          "Elvish Mystic, for Eternal Witness",
-          "Priest of Titania, for Eyeless Watcher",
-          "Llanowar Elves, for Kozilek's Predator",
-          "Priest of Titania, for Kozilek's Predator",
-          "Priest of Titania, for Craterhoof Behemoth"
+          "Pay {1} and tap Seal to untap Sisay",
+          "Tap Seal for mana, then use the same Seal to untap Sisay",
+          "Blink Sisay without Elixir",
+          "Cast a legendary land"
         ],
-        "best": "Priest of Titania, for Kozilek's Predator",
-        "ok": [
-          "Priest of Titania, for Eyeless Watcher"
-        ],
-        "why": "Priest costs two, so you can find a four-drop. Parallel Lives makes four Spawn, they pay the blinks, and Finale wins.",
+        "best": "Pay {1} and tap Seal to untap Sisay",
+        "ok": [],
+        "why": "The Seal ability untaps a legendary creature. Sisay was controlled since your turn began, so she can search again.",
         "wrong": {
-          "Llanowar Elves, for Kozilek's Predator": "Llanowar costs one, so you can find only up to three.",
-          "Priest of Titania, for Craterhoof Behemoth": "Priest costs two, so you can find only up to four.",
-          "Elvish Mystic, for Eternal Witness": "Legal, but it adds no token maker."
+          "Tap Seal for mana, then use the same Seal to untap Sisay": "Both abilities require tapping the Seal.",
+          "Blink Sisay without Elixir": "A blinked Sisay is summoning sick.",
+          "Cast a legendary land": "Lands are played, not cast, and do not untap Sisay."
         },
-        "open": false
+        "open": false,
+        "situation": "Sisay was controlled since your turn began. No other untappers are available."
       },
       {
         "id": "m16",
         "board": [
-          "Emiel the Blessed",
-          "Parallel Lives",
-          "Kozilek's Predator",
-          "Sol Ring",
-          "Forest",
-          "Forest",
-          "Forest",
-          "Forest",
-          "Plains",
-          "Plains"
+          "Captain Sisay",
+          "Relic of Legends",
+          "Yoshimaru, Ever Faithful"
         ],
         "hand": [],
-        "mana": "Six untapped lands and Sol Ring.",
-        "tutor": "Eldritch Evolution",
-        "question": "You cast Eldritch Evolution and sacrifice an Eldrazi Spawn. What do you fetch?",
+        "mana": "Yoshimaru entered this turn. Relic and Sisay are untapped.",
+        "tutor": "",
+        "question": "Which play makes mana while leaving Sisay ready to search?",
         "options": [
-          "Badgermole Cub",
-          "Bloom Tender",
-          "Black Panther, Wakandan King",
-          "Eternal Witness"
+          "Use Relic to tap Yoshimaru for mana",
+          "Activate Yoshimaru's own tap ability",
+          "Tap Sisay for Relic mana",
+          "Attack with Yoshimaru"
         ],
-        "best": "Badgermole Cub",
-        "ok": [
-          "Black Panther, Wakandan King"
-        ],
-        "why": "Blink the Cub again and again. Each time it earthbends a land, so you build huge hasty lands and attack all three opponents this turn.",
+        "best": "Use Relic to tap Yoshimaru for mana",
+        "ok": [],
+        "why": "Relic's second ability taps a legend as its cost, without a tap symbol on that creature. Summoning sickness does not prevent it.",
         "wrong": {
-          "Bloom Tender": "More mana does not help. You are about to have endless mana.",
-          "Eternal Witness": "A token costs zero, so Evolution finds only up to two."
+          "Activate Yoshimaru's own tap ability": "He has no printed tap ability.",
+          "Tap Sisay for Relic mana": "Legal, but spends the tap needed for her search.",
+          "Attack with Yoshimaru": "He is summoning sick; Relic grants no haste."
         },
         "open": false,
-        "situation": "Two Eldrazi Spawn are on the battlefield. You hold no finisher. The opponents are tapped out and have no creatures."
+        "situation": ""
       },
       {
         "id": "m17",
         "board": [
           "Emiel the Blessed",
-          "Parallel Lives",
+          "Thousand-Year Elixir",
+          "Birthing Pod",
+          "Llanowar Elves",
           "Elvish Archdruid",
           "Forest",
           "Forest",
@@ -2591,45 +2568,44 @@
         "hand": [
           "Finale of Devastation"
         ],
-        "mana": "Five lands: enough for Pod and {G}{G} for Finale.",
+        "mana": "Five untapped lands; Pod is untapped.",
         "tutor": "Birthing Pod",
-        "question": "You use Birthing Pod on Elvish Archdruid. What do you find?",
+        "question": "You sacrifice Elvish Archdruid. Which creature can Pod find?",
         "options": [
-          "Eyeless Watcher",
-          "Kozilek's Predator",
+          "Shalai, Voice of Plenty",
+          "Selvala, Heart of the Wilds",
           "Seedborn Muse",
-          "Badgermole Cub"
+          "Yoshimaru, Ever Faithful"
         ],
-        "best": "Kozilek's Predator",
-        "ok": [
-          "Eyeless Watcher"
-        ],
-        "why": "Archdruid costs three, so Pod finds exactly four. The Spawn pay for the blinks and Finale finishes.",
+        "best": "Shalai, Voice of Plenty",
+        "ok": [],
+        "why": "Pod finds mana value exactly one greater: Archdruid is three, Shalai four. Shalai protects Sisay and can raise persistent power for Selvala later.",
         "wrong": {
-          "Seedborn Muse": "Its mana value is 5. Pod finds exactly 4 from a three-drop.",
-          "Badgermole Cub": "Its mana value is 2. Pod only goes up by one."
+          "Selvala, Heart of the Wilds": "Mana value three, not four.",
+          "Seedborn Muse": "Mana value five, not four.",
+          "Yoshimaru, Ever Faithful": "Mana value one, not four."
         },
-        "open": false
+        "open": false,
+        "situation": "Your main phase, stack empty. Pod is already on the battlefield."
       },
       {
         "id": "m18",
         "board": [
-          "Emiel the Blessed",
+          "Captain Sisay",
+          "Yoshimaru, Ever Faithful",
           "Cathars' Crusade",
           "Forest",
           "Forest",
           "Forest",
           "Plains",
-          "Plains",
-          "Llanowar Elves",
-          "Elvish Mystic"
+          "Plains"
         ],
         "hand": [
-          "Eyeless Watcher"
+          "Loran of the Third Path"
         ],
-        "mana": "Seven mana, two of it white.",
+        "mana": "Five mana, including white.",
         "tutor": "Captain Sisay",
-        "question": "Sisay taps. What do you fetch?",
+        "question": "An opposing enters engine is the problem. Which legend answers it passively?",
         "options": [
           "Elspeth, Storm Slayer",
           "Mondrak, Glory Dominus",
@@ -2637,22 +2613,20 @@
           "Elesh Norn, Mother of Machines"
         ],
         "best": "Elesh Norn, Mother of Machines",
-        "ok": [
-          "Mondrak, Glory Dominus"
-        ],
-        "why": "She doubles the Watcher, Crusade and Emiel triggers, so she works as your doubler. She also stops the opponent's enters triggers.",
+        "ok": [],
+        "why": "Norn stops permanents entering from triggering opposing permanents, and doubles your Loran, Yoshimaru and Crusade enters triggers.",
         "wrong": {
-          "Elspeth, Storm Slayer": "She doubles tokens, but not Crusade, and their enters triggers keep working.",
-          "Elspeth, Sun's Champion": "She makes Soldiers but doubles nothing."
+          "Elspeth, Storm Slayer": "Token doubling does not stop their enters triggers.",
+          "Mondrak, Glory Dominus": "Token doubling does not stop their enters triggers.",
+          "Elspeth, Sun's Champion": "Makes bodies but does not stop their triggers."
         },
         "open": false,
-        "situation": "Sisay has been out since last turn. One opponent's deck runs on enters triggers."
+        "situation": "Sisay can search. Their engine depends only on triggered abilities of permanents from permanents entering."
       },
       {
         "id": "m19",
         "board": [
           "Elspeth, Sun's Champion",
-          "Awakening Zone",
           "Forest",
           "Forest",
           "Plains",
@@ -2675,7 +2649,7 @@
         "ok": [
           "Elspeth, Storm Slayer"
         ],
-        "why": "Mondrak doubles every token: six Soldiers each time you use Elspeth's +1, and two Spawn at each of your upkeeps.",
+        "why": "Mondrak doubles Sun's Champion's +1 from three to six Soldiers. Storm Slayer also doubles them, but costs one more.",
         "wrong": {
           "Elesh Norn, Mother of Machines": "She only repeats triggers caused by permanents entering. Loyalty abilities and upkeep triggers are not those.",
           "Black Panther, Wakandan King": "He hands out counters, not tokens.",
@@ -2687,55 +2661,57 @@
       {
         "id": "m20",
         "board": [
+          "Captain Sisay",
           "Delighted Halfling",
           "Forest",
+          "Forest",
           "Plains",
-          "Plains",
-          "Llanowar Elves"
+          "Plains"
         ],
         "hand": [
-          "Doubling Season"
+          "Flowering of the White Tree"
         ],
-        "mana": "Five mana, including Delighted Halfling.",
-        "tutor": "Captain Sisay",
-        "question": "A blue player has mana open. What is your play?",
+        "mana": "Five mana, including an untapped Halfling.",
+        "tutor": "",
+        "question": "A player holds a spell counterspell. How do you cast Flowering through it?",
         "options": [
-          "Fetch Dragonlord Dromoka to cast now",
-          "Cast Doubling Season now",
-          "Fetch Mondrak and cast it with Halfling mana",
-          "Fetch Mondrak and pay without the Halfling"
+          "Use Halfling's coloured mana for Flowering",
+          "Use Halfling's colourless mana for Flowering",
+          "Keep Halfling untapped and spend only lands",
+          "Cast Relic of Legends with Halfling's coloured mana"
         ],
-        "best": "Fetch Mondrak and cast it with Halfling mana",
+        "best": "Use Halfling's coloured mana for Flowering",
         "ok": [],
-        "why": "Halfling mana makes a legendary spell uncounterable. Sisay's search is an ability, so a spell counterspell does not stop it.",
+        "why": "Flowering is a legendary spell. Spending Halfling's coloured mana makes that spell uncounterable.",
         "wrong": {
-          "Cast Doubling Season now": "It is not legendary, so it can be countered.",
-          "Fetch Mondrak and pay without the Halfling": "Then it can be countered, for no gain.",
-          "Fetch Dragonlord Dromoka to cast now": "She costs six and you have five."
+          "Use Halfling's colourless mana for Flowering": "Colourless cannot pay either of Flowering's white pips.",
+          "Keep Halfling untapped and spend only lands": "Flowering remains counterable.",
+          "Cast Relic of Legends with Halfling's coloured mana": "Relic is not legendary, so that mana cannot pay for it."
         },
         "open": false,
-        "situation": "Sisay has been out since last turn."
+        "situation": ""
       },
       {
         "id": "m21",
         "board": [
+          "Captain Sisay",
+          "Forest",
           "Forest",
           "Forest",
           "Plains",
           "Plains",
-          "Command Tower",
           "Llanowar Elves",
           "Elvish Mystic",
           "Delighted Halfling"
         ],
         "hand": [
           "Emiel the Blessed",
-          "Kozilek's Predator",
-          "Parallel Lives"
+          "Selvala, Heart of the Wilds",
+          "Thousand-Year Elixir"
         ],
-        "mana": "Eight mana, including Delighted Halfling.",
+        "mana": "Eight available mana, including Halfling.",
         "tutor": "Captain Sisay",
-        "question": "You want protection for a combo turn soon. What do you fetch and cast now?",
+        "question": "You want protection for a future combo turn. Which legend do you fetch and cast?",
         "options": [
           "Mirri, Weatherlight Duelist",
           "Mondrak, Glory Dominus",
@@ -2744,14 +2720,14 @@
         ],
         "best": "Dragonlord Dromoka",
         "ok": [],
-        "why": "She cannot be countered. While she stays out, opponents cannot cast spells on your turn, though they can still use abilities. She uses six of your eight mana, so the loop comes a turn or two later.",
+        "why": "Dromoka cannot be countered and stops opposing spells during your turns while she stays out. Abilities remain live. Spending six leaves only two, so this delays assembling the three cards in hand.",
         "wrong": {
-          "Mondrak, Glory Dominus": "You already hold a doubler, and their removal and counters stay live on your turn.",
-          "Mirri, Weatherlight Duelist": "She helps attacks, not spells.",
-          "Three Tree City": "More mana does not stop a counterspell."
+          "Mondrak, Glory Dominus": "Token doubling is not part of this mana line.",
+          "Mirri, Weatherlight Duelist": "Helps combat, not your spells.",
+          "Three Tree City": "Mana does not stop counterspells."
         },
         "open": false,
-        "situation": "Sisay has been out since last turn. Two blue players keep mana open."
+        "situation": "Sisay can search; two opponents keep blue mana open. Do not assume extra draws or next-turn assembly."
       },
       {
         "id": "m22",
@@ -2783,205 +2759,210 @@
       {
         "id": "m23",
         "board": [
+          "Captain Sisay",
           "Emiel the Blessed",
-          "Mondrak, Glory Dominus",
+          "Selvala, Heart of the Wilds",
+          "Thousand-Year Elixir",
+          "Yoshimaru, Ever Faithful",
           "Forest",
           "Forest",
           "Forest",
           "Plains",
-          "Plains",
-          "Llanowar Elves"
+          "Plains"
         ],
-        "hand": [
-          "Kozilek's Predator"
-        ],
-        "mana": "One green now. Next turn: six mana, four of it green.",
-        "tutor": "Worldly Tutor",
-        "question": "You will have the loop but no finisher. What do you put on top?",
+        "hand": [],
+        "mana": "{G} available to start; Emiel is initially the biggest creature at four power.",
+        "tutor": "",
+        "question": "No other pump or draw engine is out. What changes as you repeatedly blink Selvala?",
         "options": [
-          "Elvish Archdruid",
-          "Craterhoof Behemoth",
-          "Badgermole Cub",
-          "Eternal Witness"
+          "Yoshimaru grows until Selvala makes more than four",
+          "You immediately net one mana on the first pass",
+          "Reki draws for every blink",
+          "Elixir must tap for every pass"
         ],
-        "best": "Badgermole Cub",
+        "best": "Yoshimaru grows until Selvala makes more than four",
         "ok": [],
-        "why": "Next turn cast the Predator and the Cub for six. Each blink of the Cub makes a hasty land or grows it. A land Emiel blinks comes back untapped but loses its counters, so grow it again.",
+        "why": "Each return is a legendary permanent entering, so Yoshimaru gets a counter. The four-mana passes initially break even; a 5-power Yoshimaru raises Selvala's output to five.",
         "wrong": {
-          "Craterhoof Behemoth": "After the Predator you have two green left, and Craterhoof needs three. Loop mana is colourless.",
-          "Elvish Archdruid": "More mana gives no way to win.",
-          "Eternal Witness": "Your graveyard has nothing that wins."
+          "You immediately net one mana on the first pass": "Four produced pays {3} to blink and {G} for the next tap.",
+          "Reki draws for every blink": "Blinking is not casting, and Reki is not on this board.",
+          "Elixir must tap for every pass": "Its static permission suffices."
         },
         "open": false,
-        "situation": "It is the end step of the player before you. The opponents have no creatures. Nothing in your graveyard wins."
+        "situation": "All pieces are out and Selvala is untapped. Decline Emiel's optional counter payments."
       },
       {
         "id": "m24",
         "board": [
           "Emiel the Blessed",
-          "Mondrak, Glory Dominus",
+          "Selvala, Heart of the Wilds",
+          "Thousand-Year Elixir",
+          "Dragonlord Dromoka",
+          "Forest",
           "Forest",
           "Forest",
           "Plains",
-          "Plains",
-          "Command Tower",
-          "Llanowar Elves",
-          "Elvish Mystic"
+          "Plains"
         ],
-        "hand": [
-          "Kozilek's Predator"
-        ],
-        "mana": "Seven mana: enough to cast the Predator and start blinking.",
+        "hand": [],
+        "mana": "Enough mana to start the positive loop.",
         "tutor": "",
-        "question": "You hold no finisher and cannot find one this turn. What do you do?",
+        "question": "You have no finisher and no usable draw or tutor this turn. What do you do?",
         "options": [
-          "Make endless Spawn and attack next turn",
-          "Hold the Predator until the loop can win",
-          "Cast it, loop a while and pass"
+          "Reveal the loop and pass",
+          "Hold the loop until it can win",
+          "Make mana in your main phase and bank it for next turn"
         ],
-        "best": "Hold the Predator until the loop can win",
+        "best": "Hold the loop until it can win",
         "ok": [],
-        "why": "This is your rule for this deck: if the loop cannot win this turn, hold it.",
+        "why": "JD's rule is to hold the loop when it cannot win this turn; do not expose it for no finish.",
         "wrong": {
-          "Make endless Spawn and attack next turn": "Spawn have 0 power, so they do not win by attacking.",
-          "Cast it, loop a while and pass": "You show the whole loop and give the table a full turn cycle to answer it."
+          "Reveal the loop and pass": "Gives the table a full turn cycle to answer the pieces.",
+          "Make mana in your main phase and bank it for next turn": "Mana empties as steps and phases end."
         },
         "open": false,
-        "situation": "The opponents are at 40."
+        "situation": "No attack can win this turn; Sisay is unavailable. All opponents remain at 40."
       },
       {
         "id": "m25",
         "board": [
           "Emiel the Blessed",
-          "Mondrak, Glory Dominus",
-          "Kozilek's Predator",
-          "Forest",
-          "Forest",
-          "Forest",
-          "Plains",
-          "Llanowar Elves",
-          "Elvish Mystic"
-        ],
-        "hand": [
-          "Heroic Intervention",
-          "Finale of Devastation",
-          "Forest"
-        ],
-        "mana": "Six mana, five of it green.",
-        "tutor": "",
-        "question": "You already played a land this turn. Go now or wait?",
-        "options": [
-          "Wait and keep Heroic Intervention ready",
-          "Go now",
-          "Cast Finale of Devastation for X = 3 now"
-        ],
-        "best": "Wait and keep Heroic Intervention ready",
-        "ok": [],
-        "why": "If they respond to the first blink, you need seven mana: the blink, Intervention and {G}{G} for Finale. Next turn you have it. You said you would wait.",
-        "wrong": {
-          "Go now": "If they respond to the first blink with removal, casting Intervention leaves you without {G}{G} for Finale.",
-          "Cast Finale of Devastation for X = 3 now": "That spends your finisher on a small creature."
-        },
-        "open": false,
-        "situation": "The opponents have mana open."
-      },
-      {
-        "id": "m26",
-        "board": [
-          "Emiel the Blessed",
-          "Mondrak, Glory Dominus",
-          "Kozilek's Predator",
-          "Sunpearl Kirin",
+          "Selvala, Heart of the Wilds",
+          "Thousand-Year Elixir",
+          "Dragonlord Dromoka",
           "Forest",
           "Forest",
           "Plains"
         ],
-        "hand": [],
-        "mana": "Endless colourless mana from the loop.",
-        "tutor": "",
-        "question": "You need to dig for a finisher. How?",
-        "options": [
-          "Blink the Kirin and return the Predator",
-          "Blink the Kirin and return Emiel",
-          "Blink the Kirin and return a Spawn each time",
-          "Keep blinking only the Predator"
+        "hand": [
+          "Heroic Intervention",
+          "Finale of Devastation"
         ],
-        "best": "Blink the Kirin and return a Spawn each time",
+        "mana": "Only {G} is floating; all three lands are tapped. Selvala is untapped.",
+        "tutor": "",
+        "question": "An opponent can remove Selvala in response to the first blink. Go now or wait?",
+        "options": [
+          "Wait and keep Heroic Intervention ready",
+          "Go now",
+          "Spend the three lands on Finale for X = 1"
+        ],
+        "best": "Wait and keep Heroic Intervention ready",
         "ok": [],
-        "why": "The Kirin draws a card when it returns a token. Keep blinking the Predator for mana and draw until you find Finale of Devastation.",
+        "why": "Selvala makes five; the first blink costs three, leaving two. Intervention would spend those two before Selvala returns, leaving no {G} to activate her again. Wait until you can protect the attempt and keep the restart green.",
         "wrong": {
-          "Blink the Kirin and return the Predator": "No card, and your token maker leaves the battlefield.",
-          "Keep blinking only the Predator": "You get mana and Spawn but no cards.",
-          "Blink the Kirin and return Emiel": "Emiel leaves and the loop stops."
+          "Go now": "Intervention in response to removal spends the green needed to restart after Selvala returns.",
+          "Spend the three lands on Finale for X = 1": "All three lands are tapped, so that cast is unavailable."
         },
         "open": false,
-        "situation": "Many Eldrazi Spawn are out."
+        "situation": "Elixir and all lands are tapped. Opponents have mana open and can use a targeted removal ability on Selvala in response to the first blink; Dromoka does not stop abilities."
+      },
+      {
+        "id": "m26",
+        "board": [
+          "Captain Sisay",
+          "Yoshimaru, Ever Faithful",
+          "Reki, the History of Kamigawa",
+          "Loran of the Third Path",
+          "Forest",
+          "Forest",
+          "Plains"
+        ],
+        "hand": [
+          "Minas Tirith"
+        ],
+        "mana": "No mana needed for this land play.",
+        "tutor": "",
+        "question": "You play Minas Tirith. Which payoff happens?",
+        "options": [
+          "Yoshimaru gets a counter; Reki draws nothing",
+          "Both Yoshimaru and Reki trigger",
+          "Only Reki triggers",
+          "Neither triggers"
+        ],
+        "best": "Yoshimaru gets a counter; Reki draws nothing",
+        "ok": [],
+        "why": "A legendary permanent entered, but playing a land is not casting a spell.",
+        "wrong": {
+          "Both Yoshimaru and Reki trigger": "Reki needs a legendary spell cast.",
+          "Only Reki triggers": "The land entry triggers Yoshimaru, not Reki.",
+          "Neither triggers": "Yoshimaru counts legendary lands."
+        },
+        "open": false,
+        "situation": ""
       },
       {
         "id": "m27",
         "board": [
-          "Emiel the Blessed",
-          "Mondrak, Glory Dominus",
-          "Kozilek's Predator",
-          "Black Panther, Wakandan King",
-          "Llanowar Elves",
-          "Elvish Mystic",
+          "Captain Sisay",
+          "Yoshimaru, Ever Faithful",
+          "Reki, the History of Kamigawa",
+          "Thousand-Year Elixir",
+          "Patriar's Seal",
+          "Relic of Legends",
+          "Darksteel Mutation",
+          "Forest",
+          "Forest",
           "Forest",
           "Plains",
-          "Command Tower"
+          "Plains"
         ],
-        "hand": [],
-        "mana": "Endless colourless mana from the loop.",
+        "hand": [
+          "Urza's Ruinous Blast"
+        ],
+        "mana": "Five mana including white; Sisay is a legendary creature.",
         "tutor": "",
-        "question": "How do you kill all three opponents this turn?",
+        "question": "Which of your listed permanents survives your Ruinous Blast?",
         "options": [
-          "Put every counter on Emiel and attack",
-          "Grow three creatures that were out all turn and attack each opponent",
-          "Grow new Spawn and attack with them",
-          "Grow Black Panther and attack with him"
+          "Yoshimaru, Ever Faithful",
+          "Thousand-Year Elixir",
+          "Patriar's Seal",
+          "Darksteel Mutation"
         ],
-        "best": "Grow three creatures that were out all turn and attack each opponent",
+        "best": "Yoshimaru, Ever Faithful",
         "ok": [],
-        "why": "Each {3} moves one land's counters to a creature. Emiel, Mondrak and an Elf can attack, so build three huge ones.",
+        "why": "Ruinous Blast exiles nonland permanents that are not legendary. Yoshimaru, Reki, Sisay and lands survive. Elixir, Seal, Relic and Mutation are exiled.",
         "wrong": {
-          "Put every counter on Emiel and attack": "One attacker can only kill one player.",
-          "Grow new Spawn and attack with them": "They entered this turn, so they cannot attack.",
-          "Grow Black Panther and attack with him": "He entered this turn, so he cannot attack."
+          "Thousand-Year Elixir": "It is nonlegendary and not a land.",
+          "Patriar's Seal": "It is nonlegendary and not a land.",
+          "Darksteel Mutation": "Your Aura is nonlegendary; exiling it frees the enchanted legendary commander."
         },
         "open": false,
-        "situation": "Emiel, Mondrak and both Elves were out when your turn began. Black Panther was cast this turn. Your creatures are untapped. The opponents have no untapped creatures."
+        "situation": "Mutation enchants an opposing legendary commander. The shortened Yoshimaru option refers to Yoshimaru, Ever Faithful."
       },
       {
         "id": "m28",
         "board": [
+          "Captain Sisay",
           "Emiel the Blessed",
-          "Mondrak, Glory Dominus",
-          "Kozilek's Predator",
+          "Selvala, Heart of the Wilds",
+          "Thousand-Year Elixir",
+          "Dragonlord Dromoka",
           "Forest",
-          "Forest"
+          "Forest",
+          "Plains"
         ],
         "hand": [
           "Finale of Devastation"
         ],
-        "mana": "Endless colourless mana, plus {G}{G}.",
+        "mana": "The loop has produced as much coloured mana as needed.",
         "tutor": "",
-        "question": "Of your creatures, only Emiel was out when your turn began. What do you do with Finale?",
+        "question": "Before combat, how do you turn Finale into a same-turn attack?",
         "options": [
-          "Get Craterhoof Behemoth with X = 8",
+          "Get Craterhoof with X = 8",
+          "Get Craterhoof with X well above 10",
           "Get Eternal Witness with X = 3",
-          "Get Avenger of Zendikar with X = 7",
-          "Get Craterhoof Behemoth with a huge X"
+          "Wait until the second main to cast Finale"
         ],
-        "best": "Get Craterhoof Behemoth with a huge X",
+        "best": "Get Craterhoof with X well above 10",
         "ok": [],
-        "why": "At X 10 or more every creature gets haste, so the new Spawn can attack. Craterhoof adds trample.",
+        "why": "X at least ten gives your current creatures haste and +X/+X. Fetching Craterhoof adds trample. Choose X and attackers to cover blockers and each opponent's life.",
         "wrong": {
-          "Get Craterhoof Behemoth with X = 8": "No haste for the Spawn. Only Emiel and Craterhoof attack, so one opponent survives.",
-          "Get Avenger of Zendikar with X = 7": "No haste, and the Plants cannot attack this turn.",
-          "Get Eternal Witness with X = 3": "No haste and no kill."
+          "Get Craterhoof with X = 8": "The tutor works but gives no haste to other new creatures.",
+          "Get Eternal Witness with X = 3": "No team pump or haste.",
+          "Wait until the second main to cast Finale": "Normal combat is already over."
         },
         "open": false,
-        "situation": "Mondrak, the Predator and hundreds of Spawn arrived this turn. The opponents are at 40."
+        "situation": "Some creatures entered this turn; opponents are tapped out. No draw engine forces you to empty the library."
       },
       {
         "id": "m29",
@@ -3017,6 +2998,7 @@
       {
         "id": "m30",
         "board": [
+          "Captain Sisay",
           "Forest",
           "Forest",
           "Plains",
@@ -3026,25 +3008,25 @@
         "hand": [
           "Heroic Intervention"
         ],
-        "mana": "Five mana, four of it green.",
+        "mana": "Five mana, four green, before paying Natural Order.",
         "tutor": "Natural Order",
-        "question": "You cast Natural Order and sacrifice Llanowar Elves. What do you fetch?",
+        "question": "Sacrifice Llanowar to improve repeated searches. What do you fetch?",
         "options": [
-          "Kozilek's Predator",
+          "Reki, the History of Kamigawa",
           "Seedborn Muse",
           "Craterhoof Behemoth",
           "Dragonlord Dromoka"
         ],
         "best": "Seedborn Muse",
         "ok": [],
-        "why": "Sisay now searches on every turn of the table, and your mana untaps to hold Heroic Intervention.",
+        "why": "Muse untaps Sisay, your remaining Elf and lands on each other player's untap step, supporting a search and protection on each turn.",
         "wrong": {
-          "Craterhoof Behemoth": "Your board is tiny, so it kills nobody.",
-          "Kozilek's Predator": "It makes two Spawn, but with no Emiel or doubler it starts no loop.",
-          "Dragonlord Dromoka": "A strong body, but it does not find your missing pieces."
+          "Reki, the History of Kamigawa": "Useful draw on future casts, but does not untap Sisay.",
+          "Craterhoof Behemoth": "The small board does not support a finish.",
+          "Dragonlord Dromoka": "Stops spells during your turn, but does not add searches."
         },
         "open": false,
-        "situation": "Sisay has been out for a turn. You hold no loop card."
+        "situation": "Sisay has been controlled since your turn began. No urgent answer is required."
       }
     ]
   }

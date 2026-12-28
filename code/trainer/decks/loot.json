@@ -1,13 +1,13 @@
 {
-  "key": "zirda",
-  "name": "Zirda",
-  "commander": "Zirda, the Dawnwaker",
-  "summary": "Cheat Dragons in, copy them with haste, and let Zirda clear a blocker. Kiki-Jiki with Zealous Conscripts ends the game at once.",
+  "key": "loot",
+  "name": "Loot",
+  "commander": "Loot, the Pathfinder",
+  "summary": "Temur Dragons, Treasure and blink. Reset Loot's exhaust abilities, multiply Dragon entries, and finish through combat, entry damage or Hellkite Tyrant.",
   "jobs": [
     {
       "id": "land",
       "name": "Lands",
-      "what": "Make mana, mostly red. A few can also draw cards.",
+      "what": "Cover green, blue and red, then pay the high Dragon costs.",
       "feeds": [
         "mana",
         "cheat"
@@ -16,11 +16,12 @@
     {
       "id": "mana",
       "name": "Mana and discounts",
-      "what": "Get to the cheat and copy pieces early, or make Dragons cheaper to cast.",
+      "what": "Make mana or discount spells; activated abilities still cost their printed amounts.",
       "feeds": [
         "cheat",
         "copy",
-        "dragon"
+        "dragon",
+        "blink"
       ]
     },
     {
@@ -34,10 +35,21 @@
     },
     {
       "id": "copy",
-      "name": "Copy pieces",
-      "what": "Make another of your best creature.",
+      "name": "Copies and token engines",
+      "what": "Make extra bodies by copying creatures, producing creature tokens or doubling tokens. A copy of Loot has unused exhaust abilities.",
       "feeds": [
         "dragon",
+        "burn",
+        "combo"
+      ]
+    },
+    {
+      "id": "blink",
+      "name": "Blink and reset",
+      "what": "Exile and return a nontoken permanent to repeat its entry or reset Loot's exhaust abilities.",
+      "feeds": [
+        "mana",
+        "treasure",
         "burn",
         "combo"
       ]
@@ -61,7 +73,7 @@
     {
       "id": "treasure",
       "name": "Treasure, cards and early bodies",
-      "what": "Cheap pressure that makes mana, cards or blockers.",
+      "what": "Make Treasure or supply cards and filtering to keep the engine running.",
       "feeds": [
         "mana",
         "combo"
@@ -80,7 +92,8 @@
       "feeds": [
         "cheat",
         "copy",
-        "combo"
+        "combo",
+        "blink"
       ]
     },
     {
@@ -95,57 +108,40 @@
     {
       "id": "protect",
       "name": "Protection",
-      "what": "Keep your pieces through wipes and removal.",
+      "what": "Protect a creature from targeted removal; this deck has no general shelter from board wipes.",
       "feeds": [
         "cheat",
         "copy",
-        "combo"
+        "combo",
+        "blink"
       ]
     }
   ],
   "cards": [
     {
-      "name": "Zirda, the Dawnwaker",
-      "qty": 1,
-      "cost": "{1}{R/W}{R/W}",
-      "mv": 3,
-      "type": "Legendary Creature — Elemental Fox",
-      "text": "Companion — Each permanent card in your starting deck has an activated ability. (If this card is your chosen companion, you may put it into your hand from outside the game for {3} as a sorcery.)\nAbilities you activate that aren't mana abilities cost {2} less to activate. This effect can't reduce the mana in that cost to less than one mana.\n{1}, {T}: Target creature can't block this turn.",
-      "job": "mana",
+      "name": "Loot, the Pathfinder",
+      "job": "blink",
       "also": [
-        "combo",
-        "answer"
+        "mana",
+        "treasure",
+        "answer",
+        "burn",
+        "combo"
       ],
       "quiz": false,
-      "role": "Takes {2} off your activated abilities, and can stop one creature from blocking.",
+      "role": "Pay {G} and tap for three mana of one colour, {U} and tap to draw three, or {R} and tap for 3 damage. Each exhaust is once per object; blink gives a fresh hasty Loot.",
       "partners": [
-        "The Fire Crystal",
-        "Belbe's Portal",
-        "Aggravated Assault"
+        "Deadeye Navigator",
+        "Conjurer's Closet",
+        "Helm of the Host"
       ],
-      "bad": "The discount cannot go below one mana, so it does nothing for Sneak Attack or the Reflection.",
-      "without": "Amulet, Portal, the Crystal, Helm and Aggravated Assault all cost much more to use."
-    },
-    {
-      "name": "Sword of Feast and Famine",
+      "bad": "Each ability also needs a tap. Casting Loot uses five mana; save a sixth coloured mana or another working source for the first exhaust.",
+      "without": "You lose the command-zone draw and mana engine and its Deadeye loop.",
       "qty": 1,
-      "cost": "{3}",
-      "mv": 3,
-      "type": "Artifact — Equipment",
-      "text": "Equipped creature gets +2/+2 and has protection from black and from green.\nWhenever equipped creature deals combat damage to a player, that player discards a card and you untap all lands you control.\nEquip {2}",
-      "job": "combo",
-      "also": [
-        "mana"
-      ],
-      "quiz": true,
-      "role": "With Aggravated Assault, gives combat after combat. Alone, a hit untaps your lands.",
-      "partners": [
-        "Aggravated Assault",
-        "Enlightened Tutor",
-        "Zirda, the Dawnwaker"
-      ],
-      "bad": "It needs a creature that connects.",
-      "without": "The two-card extra combat line is gone."
+      "cost": "{2}{G}{U}{R}",
+      "mv": 5,
+      "type": "Legendary Creature — Beast Noble",
+      "text": "Double strike, vigilance, haste\nExhaust — {G}, {T}: Add three mana of any one color. (Activate each exhaust ability only once.)\nExhaust — {U}, {T}: Draw three cards.\nExhaust — {R}, {T}: Loot deals 3 damage to any target."
     },
     {
       "name": "Coalition Relic",
@@ -159,9 +155,9 @@
       "quiz": true,
       "role": "A rock for any colour that can save up mana for a bigger turn.",
       "partners": [
-        "Zirda, the Dawnwaker",
-        "Sneak Attack",
-        "Planar Bridge"
+        "Loot, the Pathfinder",
+        "Planar Bridge",
+        "Deadeye Navigator"
       ],
       "bad": "At three mana it is slower than most of your rocks.",
       "without": "One fewer rock that fixes colours."
@@ -186,25 +182,6 @@
       "without": "One fewer flexible answer."
     },
     {
-      "name": "Aggravated Assault",
-      "qty": 1,
-      "cost": "{2}{R}",
-      "mv": 3,
-      "type": "Enchantment",
-      "text": "{3}{R}{R}: Untap all creatures you control. After this main phase, there is an additional combat phase followed by an additional main phase. Activate only as a sorcery.",
-      "job": "combo",
-      "also": [],
-      "quiz": true,
-      "role": "Extra combats for {1}{R}{R} with Zirda, endless with the Sword or enough Treasures.",
-      "partners": [
-        "Goldspan Dragon",
-        "Sword of Feast and Famine",
-        "Helm of the Host"
-      ],
-      "bad": "With no attackers, Sword or Treasures it is one expensive extra swing.",
-      "without": "The extra combat loops are gone."
-    },
-    {
       "name": "Arcane Signet",
       "qty": 1,
       "cost": "{2}",
@@ -214,33 +191,12 @@
       "job": "mana",
       "also": [],
       "quiz": true,
-      "role": "A two-mana rock that makes red or white.",
+      "role": "A two-mana rock for green, blue or red: any colour in Loot's identity.",
       "partners": [
-        "Sol Ring",
-        "Kiki-Jiki, Mirror Breaker",
-        "Teferi's Protection"
+        "Sol Ring"
       ],
       "bad": "It is plain ramp, so it is a weak late draw.",
-      "without": "Red is harder to find early."
-    },
-    {
-      "name": "Arid Mesa",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Mountain or Plains card, put it onto the battlefield, then shuffle.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "Fetches Sacred Foundry, a Mountain or a Plains.",
-      "partners": [
-        "Sacred Foundry",
-        "Mountain",
-        "Furycalm Snarl"
-      ],
-      "bad": "It costs 1 life, and its shuffle can lose a card you put on top with Enlightened Tutor.",
-      "without": "One fewer way to fix a colour."
+      "without": "One fewer cheap fixer for all three colours."
     },
     {
       "name": "Atsushi, the Blazing Sky",
@@ -255,33 +211,14 @@
         "mana"
       ],
       "quiz": true,
-      "role": "Dies into three Treasures or two cards, even when Sneak Attack sacrifices it.",
+      "role": "When it dies, choose three Treasures or exile two cards to play until the end of your next turn.",
       "partners": [
-        "Sneak Attack",
+        "Purphoros, Bronze-Blooded",
         "Draconic Visitor",
-        "Purphoros, Bronze-Blooded"
+        "Miirym, Sentinel Wyrm"
       ],
-      "bad": "It is legendary, so Kiki-Jiki cannot copy it, and exile skips the death trigger.",
-      "without": "Your end-of-turn sacrifices give nothing back."
-    },
-    {
-      "name": "Battlefield Forge",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "{T}: Add {C}.\n{T}: Add {R} or {W}. This land deals 1 damage to you.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "Red or white for 1 damage, or colourless for free.",
-      "partners": [
-        "Kiki-Jiki, Mirror Breaker",
-        "Enlightened Tutor",
-        "Teferi's Protection"
-      ],
-      "bad": "The damage adds up over a long game.",
-      "without": "One fewer untapped two-colour land."
+      "bad": "Exile does not trigger it. Reflection cannot copy the original legendary Atsushi, although a nonlegendary Miirym or Helm copy is legal.",
+      "without": "One fewer Dragon that leaves mana or cards when it dies."
     },
     {
       "name": "Beast of Burden",
@@ -296,7 +233,6 @@
       "role": "An artifact creature that grows with every creature on the battlefield.",
       "partners": [
         "Purphoros, Bronze-Blooded",
-        "Kiki-Jiki, Mirror Breaker",
         "Young Pyromancer"
       ],
       "bad": "It has no flying, and it is small on an empty board.",
@@ -312,14 +248,14 @@
       "job": "cheat",
       "also": [],
       "quiz": true,
-      "role": "Puts a creature of the chosen type in for {1} with Zirda, and it stays.",
+      "role": "Name Dragon as it enters; {3} and tap puts a Dragon creature card from hand onto the battlefield.",
       "partners": [
-        "Lathliss, Dragon Queen",
+        "Summon: Bahamut",
         "Thundermaw Hellkite",
-        "Zealous Conscripts"
+        "Scourge of Valkas"
       ],
-      "bad": "It works for one type only: Dragon for your threats, Human for Zealous Conscripts.",
-      "without": "You lose the cheapest repeatable way to put a Dragon in."
+      "bad": "It gives no haste and cannot put in Loot, Deadeye or other non-Dragons when set to Dragon.",
+      "without": "One fewer repeatable Dragon cheat."
     },
     {
       "name": "Big Score",
@@ -372,11 +308,11 @@
       "quiz": true,
       "role": "A 9/9 you can warp for {3}, or put in as an artifact creature.",
       "partners": [
-        "Sneak Attack",
         "Purphoros, Bronze-Blooded",
-        "Quicksilver Amulet"
+        "Quicksilver Amulet",
+        "Conjurer's Closet"
       ],
-      "bad": "It is not a Dragon, so Belbe's Portal on Dragon and Scourge ignore it.",
+      "bad": "Not a Dragon: Portal set to Dragon cannot put it in and Dragon-entry engines ignore it. Blink the warped card before exile to keep it.",
       "without": "One fewer early big attacker."
     },
     {
@@ -394,11 +330,11 @@
       "role": "A hasty attacker that makes a Treasure each time it attacks.",
       "partners": [
         "Goldspan Dragon",
-        "Aggravated Assault",
+        "Old Gnawbone",
         "Draconic Visitor"
       ],
       "bad": "A small body does not attack well into big blockers.",
-      "without": "One fewer Treasure source for extra combats."
+      "without": "One fewer attack-triggered Treasure source."
     },
     {
       "name": "Chaos Warp",
@@ -414,29 +350,10 @@
       "partners": [
         "Manaform Hellkite",
         "Young Pyromancer",
-        "Zirda, the Dawnwaker"
+        "Loot, the Pathfinder"
       ],
       "bad": "If their top card is a permanent, it goes straight onto the battlefield.",
       "without": "You lose your answer to enchantments at instant speed."
-    },
-    {
-      "name": "Clifftop Retreat",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you control a Mountain or a Plains.\n{T}: Add {R} or {W}.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "Red or white, untapped if you have a Mountain or Plains.",
-      "partners": [
-        "Mountain",
-        "Plains",
-        "Sacred Foundry"
-      ],
-      "bad": "As your first land it enters tapped.",
-      "without": "One fewer two-colour land."
     },
     {
       "name": "Command Tower",
@@ -448,14 +365,14 @@
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Untapped red or white from turn one.",
+      "role": "Untapped green, blue or red from turn one.",
       "partners": [
-        "Kiki-Jiki, Mirror Breaker",
-        "Teferi's Protection",
-        "Enlightened Tutor"
+        "Loot, the Pathfinder",
+        "Gamble",
+        "Deadeye Navigator"
       ],
-      "bad": "It is not a basic land type, so it does not help Scion of Draco.",
-      "without": "One fewer land that gives either colour with no cost."
+      "bad": "It has no basic land types for domain or the check lands.",
+      "without": "One fewer unconditional land that covers all three colours."
     },
     {
       "name": "Deflecting Swat",
@@ -467,10 +384,10 @@
       "job": "protect",
       "also": [],
       "quiz": true,
-      "role": "Free with Zirda out: change the target of a spell or ability.",
+      "role": "Free while Loot is out: choose new targets for a spell or ability.",
       "partners": [
-        "Zirda, the Dawnwaker",
-        "Kiki-Jiki, Mirror Breaker",
+        "Loot, the Pathfinder",
+        "Deadeye Navigator",
         "Terror of the Peaks"
       ],
       "bad": "It does nothing against wipes that do not target.",
@@ -485,17 +402,17 @@
       "text": "Flying\nIf one or more artifact tokens would be created under your control, that many 5/5 red Dragon creature tokens with flying are created instead.",
       "job": "dragon",
       "also": [
-        "treasure"
+        "copy"
       ],
       "quiz": true,
-      "role": "Every artifact token you would make is a 5/5 flying Dragon instead.",
+      "role": "Replace each artifact token you would create with a 5/5 red flying Dragon instead; double them with Season and trigger Dragon-entry damage.",
       "partners": [
         "Big Score",
         "Atsushi, the Blazing Sky",
         "Scourge of Valkas"
       ],
-      "bad": "You stop making Treasures, so the Treasure combats lose their mana.",
-      "without": "Your Treasure cards no longer become an army."
+      "bad": "Converted Treasures make no mana and do not count as artifacts for Tyrant unless Lattice is out. No retained card creates Treasure from Dragon entry, so there is no mandatory Visitor loop.",
+      "without": "Your Treasure makers no longer become an army."
     },
     {
       "name": "Dragon Tempest",
@@ -509,14 +426,14 @@
         "answer"
       ],
       "quiz": true,
-      "role": "Your flyers gain haste, and each entering Dragon burns.",
+      "role": "An entering flyer gains haste; each entering Dragon deals damage equal to your current Dragon count to any target.",
       "partners": [
         "Summon: Bahamut",
         "Draconic Visitor",
         "Lathliss, Dragon Queen"
       ],
-      "bad": "It needs more flyers or Dragons to follow it.",
-      "without": "You lose the entry damage, and Portal and Amulet Dragons need another haste source."
+      "bad": "No further entering flyer or Dragon means no further triggers; an entering delirious Channeler can receive haste even though it is not a Dragon.",
+      "without": "You lose a haste source and Dragon-count damage. Other haste sources still work."
     },
     {
       "name": "Dragon's Rage Channeler",
@@ -532,7 +449,7 @@
       "partners": [
         "Sol Ring",
         "Big Score",
-        "Enlightened Tutor"
+        "Gamble"
       ],
       "bad": "It rarely matters as an attacker early.",
       "without": "Your draws are a little less filtered."
@@ -554,7 +471,7 @@
         "Glorybringer"
       ],
       "bad": "Drawn late it saves very little.",
-      "without": "One fewer early discount."
+      "without": "One fewer early Dragon discount."
     },
     {
       "name": "Dragonspeaker Shaman",
@@ -573,26 +490,7 @@
         "Terror of the Peaks"
       ],
       "bad": "It dies easily and does nothing for your activations.",
-      "without": "Fewer turn-four Dragons."
-    },
-    {
-      "name": "Enlightened Tutor",
-      "qty": 1,
-      "cost": "{W}",
-      "mv": 1,
-      "type": "Instant",
-      "text": "Search your library for an artifact or enchantment card, reveal it, then shuffle and put that card on top.",
-      "job": "tutor",
-      "also": [],
-      "quiz": true,
-      "role": "Puts an artifact or enchantment on top of your library.",
-      "partners": [
-        "Sneak Attack",
-        "Aggravated Assault",
-        "Summon: Bahamut"
-      ],
-      "bad": "It cannot find Kiki-Jiki, Conscripts or most Dragons.",
-      "without": "Cheat pieces are much harder to find."
+      "without": "One fewer two-mana Dragon discount."
     },
     {
       "name": "Exotic Orchard",
@@ -604,14 +502,14 @@
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Red or white when opponents' lands make those colours.",
+      "role": "Makes a colour an opponent's land could make.",
       "partners": [
         "Fellwar Stone",
         "Command Tower",
-        "Teferi's Protection"
+        "Loot, the Pathfinder"
       ],
-      "bad": "At a table with no red or white lands it can fail you.",
-      "without": "One fewer possible two-colour land."
+      "bad": "Green, blue and red access depends on the table; it is not a guaranteed Temur land.",
+      "without": "One fewer conditional fixer."
     },
     {
       "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
@@ -626,14 +524,14 @@
         "mana"
       ],
       "quiz": true,
-      "role": "A token and card filtering first, then a second copy engine.",
+      "role": "Chapter I makes a Treasure-producing Goblin, II rummages, III returns as Reflection. Reflection pays {1} and taps to copy another nonlegendary creature.",
       "partners": [
-        "Zealous Conscripts",
+        "The Fire Crystal",
         "Summon: Bahamut",
         "Terror of the Peaks"
       ],
-      "bad": "The Reflection needs {1} each time, and without haste it cannot tap the turn it appears.",
-      "without": "You lose a cheap card that does three jobs."
+      "bad": "Reflection needs haste to tap immediately after transforming. It cannot copy the original Loot or legendary Dragons, but nonlegendary Helm or Miirym copies are legal.",
+      "without": "One fewer card combining Treasure, filtering and temporary copies."
     },
     {
       "name": "Fellwar Stone",
@@ -645,33 +543,14 @@
       "job": "mana",
       "also": [],
       "quiz": true,
-      "role": "A two-mana rock that is usually red or white.",
+      "role": "A two-mana rock for colours an opponent's land could produce.",
       "partners": [
-        "Sneak Attack",
+        "Loot, the Pathfinder",
         "Quicksilver Amulet",
-        "Zirda, the Dawnwaker"
+        "Planar Bridge"
       ],
-      "bad": "It only makes colours your opponents' lands could make.",
-      "without": "One fewer cheap rock."
-    },
-    {
-      "name": "Furycalm Snarl",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "As this land enters, you may reveal a Mountain or Plains card from your hand. If you don't, this land enters tapped.\n{T}: Add {R} or {W}.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "Red or white, untapped if you show a Mountain or Plains.",
-      "partners": [
-        "Mountain",
-        "Plains",
-        "Sacred Foundry"
-      ],
-      "bad": "With no Mountain or Plains to show it enters tapped.",
-      "without": "One fewer two-colour land."
+      "bad": "Check the table; no particular Temur colour is guaranteed.",
+      "without": "One fewer cheap conditional fixer."
     },
     {
       "name": "Gamble",
@@ -683,14 +562,14 @@
       "job": "tutor",
       "also": [],
       "quiz": true,
-      "role": "Finds any card, then you discard one at random.",
+      "role": "Find any card to hand, then discard a card at random; use a large hand to reduce the chance of losing the piece.",
       "partners": [
-        "Zealous Conscripts",
-        "Aggravated Assault",
-        "Sneak Attack"
+        "Deadeye Navigator",
+        "Doubling Season",
+        "Mycosynth Lattice"
       ],
-      "bad": "With few cards in hand you may discard what you found, or a combo piece.",
-      "without": "One fewer way to any missing piece."
+      "bad": "With few cards you can discard the searched card or another combo piece. Do not treat it as a guaranteed finish.",
+      "without": "One fewer way to find any missing piece."
     },
     {
       "name": "Glorybringer",
@@ -706,9 +585,9 @@
       "quiz": true,
       "role": "A hasty flyer that can deal 4 damage to a creature as it attacks.",
       "partners": [
-        "Kiki-Jiki, Mirror Breaker",
+        "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
         "The Fire Crystal",
-        "Aggravated Assault"
+        "Seize the Day"
       ],
       "bad": "Exert keeps it tapped through your next untap, and it cannot hit Dragons.",
       "without": "Fewer ways to remove a creature by attacking."
@@ -723,18 +602,17 @@
       "job": "dragon",
       "also": [
         "treasure",
-        "combo",
         "mana"
       ],
       "quiz": true,
-      "role": "A hasty flyer whose Treasures are worth two mana each.",
+      "role": "A hasty flyer; attacks or being targeted by a spell make a Treasure. Your Treasures have an ability making two mana of one colour.",
       "partners": [
-        "Aggravated Assault",
+        "Old Gnawbone",
         "Ragavan, Nimble Pilferer",
         "Helm of the Host"
       ],
-      "bad": "Its Treasures go back to one mana each once it leaves.",
-      "without": "The extra combats lose their best mana source."
+      "bad": "Targeting it with a blink or copy ability is not a spell and makes no Treasure. With no Goldspan left, ordinary Treasures make one mana.",
+      "without": "One fewer Treasure maker and no Treasure doubling from this card."
     },
     {
       "name": "Grenzo, Havoc Raiser",
@@ -770,14 +648,14 @@
         "answer"
       ],
       "quiz": true,
-      "role": "Takes all of a player's artifacts on a hit, and wins at twenty.",
+      "role": "Combat damage to a player steals all their artifacts. At your upkeep, twenty artifacts wins; Lattice makes all permanents count.",
       "partners": [
         "Mycosynth Lattice",
-        "Sneak Attack",
+        "Old Gnawbone",
         "Planar Bridge"
       ],
-      "bad": "Without Mycosynth Lattice twenty artifacts is very hard.",
-      "without": "Both the artifact theft and the Lattice win are gone."
+      "bad": "It needs to connect for theft; its win condition needs twenty artifacts at both trigger time and resolution.",
+      "without": "You lose artifact theft and the twenty-artifact win."
     },
     {
       "name": "Helm of the Host",
@@ -787,37 +665,16 @@
       "type": "Legendary Artifact — Equipment",
       "text": "At the beginning of combat on your turn, create a token that's a copy of equipped creature, except the token isn't legendary. That token gains haste.\nEquip {5}",
       "job": "copy",
-      "also": [
-        "combo"
-      ],
-      "quiz": true,
-      "role": "Makes a lasting, hasty copy at the start of each of your combats.",
-      "partners": [
-        "Terror of the Peaks",
-        "Sneak Attack",
-        "Kiki-Jiki, Mirror Breaker"
-      ],
-      "bad": "Equip is sorcery speed, and it needs a creature already there.",
-      "without": "You lose the only copies that stay past the turn."
-    },
-    {
-      "name": "Inspiring Vantage",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {R} or {W}.",
-      "job": "land",
       "also": [],
       "quiz": true,
-      "role": "An untapped red or white land early.",
+      "role": "Equip {5} at sorcery speed. Each of your combats makes a lasting hasty copy that is not legendary, including a fresh Loot.",
       "partners": [
-        "Sneak Attack",
-        "Enlightened Tutor",
-        "Zirda, the Dawnwaker"
+        "Loot, the Pathfinder",
+        "Terror of the Peaks",
+        "Miirym, Sentinel Wyrm"
       ],
-      "bad": "After your third land it enters tapped.",
-      "without": "Early two-colour draws are a little worse."
+      "bad": "You need the creature equipped before the combat begins, and five mana for equip.",
+      "without": "One fewer lasting copy engine; Miirym still copies real Dragon entries."
     },
     {
       "name": "Jeska's Will",
@@ -831,35 +688,14 @@
         "mana"
       ],
       "quiz": true,
-      "role": "With Zirda out, both a burst of red mana and three cards to play.",
+      "role": "With Loot out, choose both a burst of red mana and three exiled cards to play this turn.",
       "partners": [
-        "Zirda, the Dawnwaker",
-        "Kiki-Jiki, Mirror Breaker",
-        "Sneak Attack"
+        "Loot, the Pathfinder",
+        "Triple Triad",
+        "The Fire Crystal"
       ],
       "bad": "Without your commander you get only one of the two.",
       "without": "You lose your biggest one-turn burst."
-    },
-    {
-      "name": "Kiki-Jiki, Mirror Breaker",
-      "qty": 1,
-      "cost": "{2}{R}{R}{R}",
-      "mv": 5,
-      "type": "Legendary Creature — Goblin Shaman",
-      "text": "Haste\n{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step.",
-      "job": "copy",
-      "also": [
-        "combo"
-      ],
-      "quiz": true,
-      "role": "Taps to copy a nonlegendary creature, and wins with Zealous Conscripts.",
-      "partners": [
-        "Zealous Conscripts",
-        "Terror of the Peaks",
-        "Helm of the Host"
-      ],
-      "bad": "It cannot copy the legendary Smaug, Atsushi or Lathliss, only a nonlegendary copy that Helm made.",
-      "without": "The Conscripts loop and the Helm line with Kiki-Jiki are both gone."
     },
     {
       "name": "Lathliss, Dragon Queen",
@@ -870,16 +706,16 @@
       "text": "Flying\nWhenever another nontoken Dragon you control enters, create a 5/5 red Dragon creature token with flying.\n{1}{R}: Dragons you control get +1/+0 until end of turn.",
       "job": "dragon",
       "also": [
-        "burn"
+        "copy"
       ],
       "quiz": true,
       "role": "Each other nontoken Dragon brings a free 5/5 Dragon.",
       "partners": [
         "Belbe's Portal",
         "Scourge of Valkas",
-        "Sneak Attack"
+        "Miirym, Sentinel Wyrm"
       ],
-      "bad": "Tokens do not trigger it, so copies give nothing.",
+      "bad": "Token entries do not trigger it; a blinked real Dragon does. It also pumps your Dragons for {1}{R}.",
       "without": "You lose lasting bodies from short-lived Dragons."
     },
     {
@@ -915,12 +751,12 @@
       "quiz": true,
       "role": "Haste and shroud, moved for free.",
       "partners": [
-        "Zirda, the Dawnwaker",
-        "Kiki-Jiki, Mirror Breaker",
+        "Loot, the Pathfinder",
+        "Deadeye Navigator",
         "Helm of the Host"
       ],
       "bad": "Shroud stops your own copy abilities and equips from targeting that creature.",
-      "without": "You lose reusable shroud and a free haste source."
+      "without": "You lose reusable shroud and a free equip haste source. Other protection and haste can still cover a creature."
     },
     {
       "name": "Manaform Hellkite",
@@ -931,38 +767,17 @@
       "text": "Flying\nWhenever you cast a noncreature spell, create an X/X red Dragon Illusion creature token with flying and haste, where X is the amount of mana spent to cast that spell. Exile that token at the beginning of the next end step.",
       "job": "dragon",
       "also": [
-        "treasure"
+        "copy"
       ],
       "quiz": true,
-      "role": "Your noncreature spells also make a hasty Dragon as big as the mana you spent.",
+      "role": "Noncreature spells make hasty X/X Dragon Illusions, where X is mana actually spent: a free Swat makes a 0/0; discounts make smaller tokens.",
       "partners": [
         "Big Score",
         "Unexpected Windfall",
         "Scourge of Valkas"
       ],
-      "bad": "Those Dragons are exiled at the next end step.",
-      "without": "One fewer way to add Dragons at instant speed."
-    },
-    {
-      "name": "Minas Tirith",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Legendary Land",
-      "text": "Minas Tirith enters tapped unless you control a legendary creature.\n{T}: Add {W}.\n{1}{W}, {T}: Draw a card. Activate only if you attacked with two or more creatures this turn.",
-      "job": "land",
-      "also": [
-        "treasure"
-      ],
-      "quiz": true,
-      "role": "A white land that draws a card for {W} with Zirda out, after you attack with two creatures.",
-      "partners": [
-        "Zirda, the Dawnwaker",
-        "Kiki-Jiki, Mirror Breaker",
-        "Captain Lannery Storm"
-      ],
-      "bad": "With no legendary creature it enters tapped, and it makes no red.",
-      "without": "One fewer way to use spare mana late."
+      "bad": "Those tokens are exiled at the next end step and do not return if blinked.",
+      "without": "One fewer way to turn noncreature spells into Dragon entries."
     },
     {
       "name": "Mind Stone",
@@ -978,11 +793,11 @@
       "quiz": true,
       "role": "A two-mana rock that can become a card later.",
       "partners": [
-        "Zirda, the Dawnwaker",
-        "Sneak Attack",
-        "Quicksilver Amulet"
+        "Loot, the Pathfinder",
+        "Quicksilver Amulet",
+        "Conjurer's Closet"
       ],
-      "bad": "It makes no red.",
+      "bad": "It makes colourless mana, not the colours needed by Loot or exhaust.",
       "without": "One fewer way to reach four mana early."
     },
     {
@@ -995,14 +810,14 @@
       "job": "mana",
       "also": [],
       "quiz": true,
-      "role": "Free red or white once Zirda is out.",
+      "role": "With Loot out, tap for green, blue or red. Ragavan can enable red earlier.",
       "partners": [
-        "Zirda, the Dawnwaker",
-        "Smaug the Magnificent",
-        "Kiki-Jiki, Mirror Breaker"
+        "Loot, the Pathfinder",
+        "Ragavan, Nimble Pilferer",
+        "Mycosynth Lattice"
       ],
-      "bad": "With no legendary creature or planeswalker it makes nothing, and it makes nothing under Mycosynth Lattice.",
-      "without": "One fewer free mana on the big turn."
+      "bad": "It needs a coloured legendary creature or planeswalker; under Lattice they are colourless and it makes nothing.",
+      "without": "One fewer free mana source once a suitable legend is out."
     },
     {
       "name": "Mycosynth Lattice",
@@ -1017,14 +832,14 @@
         "answer"
       ],
       "quiz": true,
-      "role": "Everything is an artifact: Tyrant can win, any mana works, artifact removal hits anything.",
+      "role": "All permanents become artifacts and everything becomes colourless. Tyrant can steal all a player's permanents; any mana may pay coloured costs.",
       "partners": [
         "Hellkite Tyrant",
         "Abrade",
         "Planar Bridge"
       ],
-      "bad": "It also turns off Mox Amber, and Purphoros for your red cards.",
-      "without": "Hellkite Tyrant has no quick win line."
+      "bad": "Turns off Mox Amber, Bloom Tender and Scion's colour grants. Never overload Vandalblast with it out: that destroys opposing lands too.",
+      "without": "Tyrant needs twenty ordinary artifacts or Treasures instead of twenty permanents."
     },
     {
       "name": "Path of Ancestry",
@@ -1036,33 +851,14 @@
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Either colour, for a land that enters tapped.",
+      "role": "Enters tapped and makes any of Loot's three colours. Scry when that mana casts a creature sharing a type with Loot.",
       "partners": [
-        "Zirda, the Dawnwaker",
-        "Command Tower",
-        "Enlightened Tutor"
+        "Loot, the Pathfinder",
+        "Displacer Kitten",
+        "Command Tower"
       ],
-      "bad": "It is slow on the turn you need the mana.",
-      "without": "One fewer source of both colours."
-    },
-    {
-      "name": "Path to Exile",
-      "qty": 1,
-      "cost": "{W}",
-      "mv": 1,
-      "type": "Instant",
-      "text": "Exile target creature. Its controller may search their library for a basic land card, put that card onto the battlefield tapped, then shuffle.",
-      "job": "answer",
-      "also": [],
-      "quiz": true,
-      "role": "One white mana exiles any creature.",
-      "partners": [
-        "Command Tower",
-        "Sacred Foundry",
-        "Glorybringer"
-      ],
-      "bad": "It can give an opponent a land early.",
-      "without": "Fewer cheap answers to creatures."
+      "bad": "Loot is a Beast Noble, not a Dragon. Most Dragon spells do not earn its scry.",
+      "without": "One fewer land covering green, blue and red."
     },
     {
       "name": "Planar Bridge",
@@ -1073,18 +869,17 @@
       "text": "{8}, {T}: Search your library for a permanent card, put it onto the battlefield, then shuffle.",
       "job": "tutor",
       "also": [
-        "mana",
         "cheat"
       ],
       "quiz": true,
-      "role": "For {6} with Zirda, puts any permanent from your library onto the battlefield.",
+      "role": "Pay {8} and tap: put any permanent card from your library onto the battlefield, without casting it.",
       "partners": [
-        "Zealous Conscripts",
+        "Deadeye Navigator",
         "Mycosynth Lattice",
-        "Kiki-Jiki, Mirror Breaker"
+        "Terror of the Peaks"
       ],
-      "bad": "It costs six to cast and six to use.",
-      "without": "You lose your only repeatable search."
+      "bad": "Six mana to cast and eight to use. It gives no haste and cannot find an instant or sorcery.",
+      "without": "You lose the repeatable permanent tutor."
     },
     {
       "name": "Purphoros, Bronze-Blooded",
@@ -1094,18 +889,16 @@
       "type": "Legendary Enchantment Creature — God",
       "text": "Indestructible\nAs long as your devotion to red is less than five, Purphoros isn't a creature.\nOther creatures you control have haste.\n{2}{R}: You may put a red creature card or an artifact creature card from your hand onto the battlefield. Sacrifice it at the beginning of the next end step.",
       "job": "cheat",
-      "also": [
-        "dragon"
-      ],
+      "also": [],
       "quiz": true,
-      "role": "Gives your other creatures haste, and puts red or artifact creatures in for {R} with Zirda.",
+      "role": "Other creatures have haste; {2}{R} puts a red or artifact creature card from hand onto the battlefield until the next end step.",
       "partners": [
         "Teeka's Dragon",
         "Goldspan Dragon",
-        "Kiki-Jiki, Mirror Breaker"
+        "Conjurer's Closet"
       ],
-      "bad": "It cannot put in Summon: Bahamut, and the creature is sacrificed at the next end step.",
-      "without": "You lose a cheat piece that artifact removal does not touch."
+      "bad": "It cannot put in green Old Gnawbone or colourless nonartifact Bahamut. Under Lattice only artifact creature cards qualify.",
+      "without": "One fewer cheat piece and universal haste source."
     },
     {
       "name": "Quicksilver Amulet",
@@ -1117,14 +910,14 @@
       "job": "cheat",
       "also": [],
       "quiz": true,
-      "role": "Puts any creature from hand in for {2} with Zirda, and it stays.",
+      "role": "Pay {4} and tap to put any creature card from hand onto the battlefield; it stays.",
       "partners": [
-        "Terror of the Peaks",
         "Summon: Bahamut",
-        "Zealous Conscripts"
+        "Deadeye Navigator",
+        "Terror of the Peaks"
       ],
-      "bad": "It gives no haste, and artifact removal stops it.",
-      "without": "Fewer Dragons that stay on the battlefield."
+      "bad": "It gives no haste and artifact removal stops it.",
+      "without": "One fewer permanent creature cheat."
     },
     {
       "name": "Ragavan, Nimble Pilferer",
@@ -1140,50 +933,12 @@
       "quiz": true,
       "role": "A turn-one threat that makes Treasures and borrows cards.",
       "partners": [
+        "Mox Amber",
         "Goldspan Dragon",
-        "Aggravated Assault",
         "Grenzo, Havoc Raiser"
       ],
       "bad": "Blockers make it weak later.",
       "without": "Fewer fast starts."
-    },
-    {
-      "name": "Rugged Prairie",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "{T}: Add {C}.\n{R/W}, {T}: Add {R}{R}, {R}{W}, or {W}{W}.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "Turns one red or white mana into two mana of those colours.",
-      "partners": [
-        "Mountain",
-        "Plains",
-        "Kiki-Jiki, Mirror Breaker"
-      ],
-      "bad": "Alone it makes only colourless mana.",
-      "without": "Triple-red costs are harder to pay."
-    },
-    {
-      "name": "Sacred Foundry",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land — Mountain Plains",
-      "text": "({T}: Add {R} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "A Mountain Plains that Arid Mesa can fetch.",
-      "partners": [
-        "Arid Mesa",
-        "Furycalm Snarl",
-        "Clifftop Retreat"
-      ],
-      "bad": "It costs 2 life to enter untapped.",
-      "without": "Arid Mesa can no longer fetch both colours at once."
     },
     {
       "name": "Sarkhan, Dragonsoul",
@@ -1195,17 +950,18 @@
       "job": "burn",
       "also": [
         "answer",
-        "tutor"
+        "tutor",
+        "cheat"
       ],
       "quiz": true,
-      "role": "Pings every opponent and their creatures, and can search out all your Dragons.",
+      "role": "+2 damages opponents and their creatures; −9 finds any number of Dragon creature cards and puts them onto the battlefield.",
       "partners": [
+        "Doubling Season",
         "Scourge of Valkas",
-        "Planar Bridge",
-        "Dragon Tempest"
+        "Planar Bridge"
       ],
-      "bad": "It reaches the big ability only if it survives until 9 loyalty.",
-      "without": "You lose a slow second way to win."
+      "bad": "Normally needs two +2 activations before −9. Season gives ten starting loyalty; paying +2 itself is not doubled.",
+      "without": "You lose the Season ultimate line and a repeatable damage source."
     },
     {
       "name": "Scion of Draco",
@@ -1215,16 +971,18 @@
       "type": "Artifact Creature — Dragon",
       "text": "Domain — This spell costs {2} less to cast for each basic land type among lands you control.\nFlying\nEach creature you control has vigilance if it's white, hexproof if it's blue, lifelink if it's black, first strike if it's red, and trample if it's green.",
       "job": "dragon",
-      "also": [],
-      "quiz": true,
-      "role": "A flyer that gives your red creatures first strike and your white ones vigilance.",
-      "partners": [
-        "Purphoros, Bronze-Blooded",
-        "Quicksilver Amulet",
-        "Enlightened Tutor"
+      "also": [
+        "protect"
       ],
-      "bad": "Even with both your land types it costs eight to cast.",
-      "without": "Your attackers lose first strike."
+      "quiz": true,
+      "role": "Flying; your red creatures have first strike, blue hexproof and green trample. Three basic land types reduce its own cost from twelve to six before other discounts.",
+      "partners": [
+        "Ketria Triome",
+        "Loot, the Pathfinder",
+        "Purphoros, Bronze-Blooded"
+      ],
+      "bad": "Count basic land types, not colours or lands; Lattice makes creatures colourless, turning off its colour-based grants.",
+      "without": "One fewer Dragon and a source of hexproof, first strike and trample."
     },
     {
       "name": "Scourge of Valkas",
@@ -1239,14 +997,14 @@
         "answer"
       ],
       "quiz": true,
-      "role": "Every Dragon that enters deals damage equal to your Dragon count.",
+      "role": "Whenever it or another Dragon enters, that entering Dragon deals damage equal to your current Dragon count to any target.",
       "partners": [
         "Lathliss, Dragon Queen",
         "The Fire Crystal",
-        "Sneak Attack"
+        "Conjurer's Closet"
       ],
-      "bad": "If it is your only Dragon, it is one point of damage.",
-      "without": "You lose a big damage source that needs no attack."
+      "bad": "Existing Dragons count too. If it is your only Dragon when the trigger resolves, that trigger deals one; later entries give more triggers.",
+      "without": "One fewer source of Dragon-count damage without attacking."
     },
     {
       "name": "Seize the Day",
@@ -1256,16 +1014,18 @@
       "type": "Sorcery",
       "text": "Untap target creature. After this main phase, there is an additional combat phase followed by an additional main phase.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
       "job": "combo",
-      "also": [],
+      "also": [
+        "mana"
+      ],
       "quiz": true,
-      "role": "One creature untaps and you get another combat, twice with flashback.",
+      "role": "Untap one creature, then add a combat and main phase. Flashback {2}{R} can do this again; it can also untap Loot for another unused exhaust.",
       "partners": [
         "Goldspan Dragon",
         "Helm of the Host",
-        "Smaug the Magnificent"
+        "Loot, the Pathfinder"
       ],
-      "bad": "With nothing attacking it does nothing.",
-      "without": "One fewer way to hit twice in a turn."
+      "bad": "Only one creature untaps per cast, and untapping Loot does not reset an exhaust already used by that object.",
+      "without": "One fewer way to attack again or use a different Loot exhaust."
     },
     {
       "name": "Smaug the Magnificent",
@@ -1282,33 +1042,14 @@
         "mana"
       ],
       "quiz": true,
-      "role": "A hasty flyer that makes Treasures, and burns for how many you have.",
+      "role": "A hasty flyer; your upkeep makes a Treasure, and attacking deals your Treasure count to any target.",
       "partners": [
         "Mox Amber",
         "Goldspan Dragon",
         "Captain Lannery Storm"
       ],
-      "bad": "It is legendary, so Kiki-Jiki cannot copy it.",
-      "without": "One fewer cheap Dragon and a steady Treasure source."
-    },
-    {
-      "name": "Sneak Attack",
-      "qty": 1,
-      "cost": "{3}{R}",
-      "mv": 4,
-      "type": "Enchantment",
-      "text": "{R}: You may put a creature card from your hand onto the battlefield. That creature gains haste. Sacrifice the creature at the beginning of the next end step.",
-      "job": "cheat",
-      "also": [],
-      "quiz": true,
-      "role": "{R} puts a creature from hand in with haste, at instant speed.",
-      "partners": [
-        "Atsushi, the Blazing Sky",
-        "Lathliss, Dragon Queen",
-        "Zealous Conscripts"
-      ],
-      "bad": "The creature is sacrificed at the next end step, and with no creature in hand it does nothing.",
-      "without": "You lose your fastest way to get several Dragons out in one turn."
+      "bad": "Original Smaug is legendary. Visitor stops future Treasure growth, although existing Treasures still count.",
+      "without": "One fewer four-mana Dragon and steady Treasure source."
     },
     {
       "name": "Sol Ring",
@@ -1320,13 +1061,13 @@
       "job": "mana",
       "also": [],
       "quiz": true,
-      "role": "Two extra mana every turn, often Zirda on turn two.",
+      "role": "Tap for two colourless mana; it helps cast expensive pieces but cannot pay Loot's coloured pips.",
       "partners": [
-        "Zirda, the Dawnwaker",
+        "Loot, the Pathfinder",
         "Arcane Signet",
-        "Purphoros, Bronze-Blooded"
+        "Conjurer's Closet"
       ],
-      "bad": "It makes no red.",
+      "bad": "It does not fix colours.",
       "without": "Your fastest starts slow down by a turn or more."
     },
     {
@@ -1343,52 +1084,14 @@
         "treasure"
       ],
       "quiz": true,
-      "role": "Destroys a nonland permanent on entry, and again on each copy.",
+      "role": "Chapter I and II can destroy a nonland permanent; III draws two; IV burns each opponent for the mana value of your other permanents. Blink starts at I again.",
       "partners": [
-        "Kiki-Jiki, Mirror Breaker",
         "Quicksilver Amulet",
-        "Enlightened Tutor"
+        "Deadeye Navigator",
+        "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki"
       ],
-      "bad": "Purphoros cannot put it in, and it is sacrificed after its fourth chapter.",
-      "without": "You lose a Dragon that answers any nonland permanent."
-    },
-    {
-      "name": "Swords to Plowshares",
-      "qty": 1,
-      "cost": "{W}",
-      "mv": 1,
-      "type": "Instant",
-      "text": "Exile target creature. Its controller gains life equal to its power.",
-      "job": "answer",
-      "also": [],
-      "quiz": true,
-      "role": "One white mana exiles any creature.",
-      "partners": [
-        "Command Tower",
-        "Deflecting Swat",
-        "Glorybringer"
-      ],
-      "bad": "The controller gains life, which slows your attack.",
-      "without": "Fewer cheap answers to creatures."
-    },
-    {
-      "name": "Talisman of Conviction",
-      "qty": 1,
-      "cost": "{2}",
-      "mv": 2,
-      "type": "Artifact",
-      "text": "{T}: Add {C}.\n{T}: Add {R} or {W}. This artifact deals 1 damage to you.",
-      "job": "mana",
-      "also": [],
-      "quiz": true,
-      "role": "A two-mana rock for red or white.",
-      "partners": [
-        "Kiki-Jiki, Mirror Breaker",
-        "Sneak Attack",
-        "Zirda, the Dawnwaker"
-      ],
-      "bad": "Coloured mana costs 1 damage each time.",
-      "without": "One fewer cheap red source."
+      "bad": "Purphoros cannot put in this colourless nonartifact. Without a reset it is sacrificed after chapter IV resolves; a blink does not shelter it from a later wipe.",
+      "without": "You lose a Dragon with repeated nonland removal, cards and a finisher."
     },
     {
       "name": "Teeka's Dragon",
@@ -1410,25 +1113,6 @@
       "without": "One fewer Dragon that works with Purphoros under Mycosynth Lattice."
     },
     {
-      "name": "Teferi's Protection",
-      "qty": 1,
-      "cost": "{2}{W}",
-      "mv": 3,
-      "type": "Instant",
-      "text": "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out. (While they're phased out, they're treated as though they don't exist. They phase in before you untap during your untap step.)\nExile Teferi's Protection.",
-      "job": "protect",
-      "also": [],
-      "quiz": true,
-      "role": "Phases out all your permanents and protects your life until your next turn.",
-      "partners": [
-        "Zirda, the Dawnwaker",
-        "Kiki-Jiki, Mirror Breaker",
-        "Terror of the Peaks"
-      ],
-      "bad": "Holding three mana slows your own turn.",
-      "without": "A board wipe can end your game."
-    },
-    {
       "name": "Terror of the Peaks",
       "qty": 1,
       "cost": "{3}{R}{R}",
@@ -1438,17 +1122,18 @@
       "job": "burn",
       "also": [
         "dragon",
-        "answer"
+        "answer",
+        "combo"
       ],
       "quiz": true,
-      "role": "Deals damage equal to the power of each other creature of yours that enters.",
+      "role": "Each other creature entering makes Terror deal that creature's power to a target you choose. Loot returning repeatedly deals 2 each time.",
       "partners": [
-        "Kiki-Jiki, Mirror Breaker",
-        "Helm of the Host",
-        "The Fire Crystal"
+        "Loot, the Pathfinder",
+        "Deadeye Navigator",
+        "Helm of the Host"
       ],
-      "bad": "It does nothing for creatures already out.",
-      "without": "Copies stop dealing damage by power. Dragons can still set off Scourge or Tempest."
+      "bad": "It does not trigger for its own entry, and a blinked token cannot return.",
+      "without": "You lose power-based entry damage; Dragon entries still work with Scourge and Tempest."
     },
     {
       "name": "The Fire Crystal",
@@ -1462,14 +1147,14 @@
         "mana"
       ],
       "quiz": true,
-      "role": "Gives haste and copies any creature you control for {2}{R}{R} with Zirda.",
+      "role": "Red spells cost {1} less; your creatures have haste. Pay {4}{R}{R} and tap to copy any creature you control until the next end step.",
       "partners": [
         "Terror of the Peaks",
         "Scourge of Valkas",
-        "Kiki-Jiki, Mirror Breaker"
+        "Loot, the Pathfinder"
       ],
-      "bad": "A copy of a legendary creature meets the legend rule, and copies are sacrificed.",
-      "without": "You lose a haste source and a copy that works at instant speed."
+      "bad": "The copy preserves legendary status: choose one under the legend rule. Its spell discount does not reduce this six-mana activation.",
+      "without": "One fewer haste source and instant-speed copy engine."
     },
     {
       "name": "Thran Dynamo",
@@ -1505,7 +1190,6 @@
       "role": "A hasty 5/5 that taps down every opposing flyer as it enters.",
       "partners": [
         "Belbe's Portal",
-        "Kiki-Jiki, Mirror Breaker",
         "The Fire Crystal"
       ],
       "bad": "With no opposing flyers the trigger does nothing.",
@@ -1523,14 +1207,14 @@
         "treasure"
       ],
       "quiz": true,
-      "role": "At your upkeep, play the top card of your library free, and any opponent's top card that costs less than yours.",
+      "role": "At your upkeep exile each player's top card. This turn play yours free and opposing cards only with strictly lower mana value than yours; normal timing and land limits apply.",
       "partners": [
         "Summon: Bahamut",
         "Thran Dynamo",
         "Sol Ring"
       ],
-      "bad": "It costs six with three red, and does nothing until your next upkeep.",
-      "without": "One fewer source of free spells."
+      "bad": "Six mana with three red, and no value until your upkeep. If your exiled card is a land, no opposing card has lower mana value.",
+      "without": "One fewer source of free spells and cards."
     },
     {
       "name": "Unexpected Windfall",
@@ -1569,7 +1253,7 @@
         "Scourge of Valkas",
         "Lathliss, Dragon Queen"
       ],
-      "bad": "It does nothing for cheated Dragons, and it also discounts opponents' Dragons.",
+      "bad": "It discounts creature spells of the chosen type, not activated abilities, and applies only to your spells.",
       "without": "Hard-casting a Dragon gets much harder."
     },
     {
@@ -1592,55 +1276,13 @@
       "without": "Artifact decks run over you more easily."
     },
     {
-      "name": "War Room",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "{T}: Add {C}.\n{3}, {T}, Pay life equal to the number of colors in your commanders' color identity: Draw a card.",
-      "job": "land",
-      "also": [
-        "treasure"
-      ],
-      "quiz": true,
-      "role": "Draws a card for {1} and 2 life with Zirda out.",
-      "partners": [
-        "Zirda, the Dawnwaker",
-        "Sol Ring",
-        "Thran Dynamo"
-      ],
-      "bad": "It makes only colourless mana, and drawing costs life.",
-      "without": "You lose a cheap draw when your hand is empty."
-    },
-    {
-      "name": "Yoshimaru, Ever Faithful",
-      "qty": 1,
-      "cost": "{W}",
-      "mv": 1,
-      "type": "Legendary Creature — Dog",
-      "text": "Whenever another legendary permanent you control enters, put a +1/+1 counter on Yoshimaru.\nPartner (You can have two commanders if both have partner.)",
-      "job": "treasure",
-      "also": [
-        "mana"
-      ],
-      "quiz": true,
-      "role": "A cheap legend that turns Mox Amber on and grows.",
-      "partners": [
-        "Mox Amber",
-        "Zirda, the Dawnwaker",
-        "Lathliss, Dragon Queen"
-      ],
-      "bad": "Late in the game a small dog does little.",
-      "without": "One fewer early legend to turn on Mox Amber."
-    },
-    {
       "name": "Young Pyromancer",
       "qty": 1,
       "cost": "{1}{R}",
       "mv": 2,
       "type": "Creature — Human Shaman",
       "text": "Whenever you cast an instant or sorcery spell, create a 1/1 red Elemental creature token.",
-      "job": "treasure",
+      "job": "copy",
       "also": [],
       "quiz": true,
       "role": "Your instants and sorceries also make 1/1 bodies.",
@@ -1653,29 +1295,8 @@
       "without": "Fewer early blockers."
     },
     {
-      "name": "Zealous Conscripts",
-      "qty": 1,
-      "cost": "{4}{R}",
-      "mv": 5,
-      "type": "Creature — Human Warrior",
-      "text": "Haste\nWhen this creature enters, gain control of target permanent until end of turn. Untap that permanent. It gains haste until end of turn.",
-      "job": "combo",
-      "also": [
-        "answer"
-      ],
-      "quiz": true,
-      "role": "Untaps Kiki-Jiki for endless copies, or borrows any permanent.",
-      "partners": [
-        "Kiki-Jiki, Mirror Breaker",
-        "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
-        "Belbe's Portal"
-      ],
-      "bad": "It is not a Dragon, so a Portal named Dragon cannot put it in.",
-      "without": "Kiki-Jiki no longer wins at once."
-    },
-    {
       "name": "Mountain",
-      "qty": 18,
+      "qty": 7,
       "cost": "",
       "mv": 0,
       "type": "Basic Land — Mountain",
@@ -1683,51 +1304,585 @@
       "job": "land",
       "also": [],
       "quiz": false,
-      "role": "Your main red source.",
+      "role": "Red for Dragons, removal and Loot.",
       "partners": [
-        "Sneak Attack",
-        "Kiki-Jiki, Mirror Breaker",
-        "Scourge of Valkas"
+        "Scourge of Valkas",
+        "Triple Triad",
+        "Loot, the Pathfinder"
       ],
-      "bad": "It cannot make white on its own.",
-      "without": "Triple-red cards like Kiki-Jiki get much harder to cast."
+      "bad": "It cannot supply green or blue.",
+      "without": "Heavy red costs are harder to cast."
     },
     {
-      "name": "Plains",
-      "qty": 4,
-      "cost": "",
-      "mv": 0,
-      "type": "Basic Land — Plains",
-      "text": "({T}: Add {W}.)",
+      "name": "Birds of Paradise",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "One green buys a flyer that taps for any colour.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Purphoros, Bronze-Blooded",
+        "The Fire Crystal"
+      ],
+      "bad": "It needs green to cast and must wait to tap unless it has haste.",
+      "without": "One fewer one-mana fixer for Loot.",
+      "qty": 1,
+      "cost": "{G}",
+      "mv": 1,
+      "type": "Creature — Bird",
+      "text": "Flying\n{T}: Add one mana of any color."
+    },
+    {
+      "name": "Bloom Tender",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Tap for one mana of each colour among your permanents; Loot supplies green, blue and red.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "The Fire Crystal",
+        "Mycosynth Lattice"
+      ],
+      "bad": "Lands are usually colourless. With only Bloom Tender as a coloured permanent it makes just green; with Lattice it makes nothing.",
+      "without": "One fewer mana creature that can produce three colours with Loot.",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Creature — Elf Druid",
+      "text": "Vivid — {T}: For each color among permanents you control, add one mana of that color."
+    },
+    {
+      "name": "Breeding Pool",
       "job": "land",
       "also": [],
-      "quiz": false,
-      "role": "White for Enlightened Tutor, Swords, Path and Teferi's Protection.",
+      "quiz": true,
+      "role": "Forest Island for green or blue, fetchable by Wood Elves.",
       "partners": [
-        "Enlightened Tutor",
-        "Teferi's Protection",
-        "Rugged Prairie"
+        "Wood Elves",
+        "Loot, the Pathfinder",
+        "Deadeye Navigator"
       ],
-      "bad": "It makes no red, and most of your Dragons need red.",
-      "without": "White answers are harder to hold up."
+      "bad": "Pay 2 life or it enters tapped.",
+      "without": "One fewer green-blue typed source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Forest Island",
+      "text": "({T}: Add {G} or {U}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+    },
+    {
+      "name": "Cinder Glade",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Mountain Forest for red or green, fetchable by Wood Elves.",
+      "partners": [
+        "Wood Elves",
+        "Mountain",
+        "Forest"
+      ],
+      "bad": "Enters tapped unless you control at least two basic lands; typed nonbasics do not satisfy that count.",
+      "without": "One fewer red-green typed source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Mountain Forest",
+      "text": "({T}: Add {R} or {G}.)\nThis land enters tapped unless you control two or more basic lands."
+    },
+    {
+      "name": "Conjurer's Closet",
+      "job": "blink",
+      "also": [],
+      "quiz": true,
+      "role": "At your end step, optionally blink one creature you control: Loot resets or a Dragon repeats its entry.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Summon: Bahamut",
+        "Thundermaw Hellkite"
+      ],
+      "bad": "Only your end step, and only creatures. A token does not return; shroud prevents targeting.",
+      "without": "One fewer repeatable blink engine.",
+      "qty": 1,
+      "cost": "{5}",
+      "mv": 5,
+      "type": "Artifact",
+      "text": "At the beginning of your end step, you may exile target creature you control, then return that card to the battlefield under your control."
+    },
+    {
+      "name": "Deadeye Navigator",
+      "job": "blink",
+      "also": [
+        "combo",
+        "protect",
+        "dragon"
+      ],
+      "quiz": true,
+      "role": "Pair with another creature. Each may pay {1}{U} to blink itself, then soulbond can pair them again.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Terror of the Peaks",
+        "Wood Elves"
+      ],
+      "bad": "The pairing breaks when either leaves. Re-pairing uses a trigger opponents can answer; a blink returns immediately and does not evade a later wipe.",
+      "without": "You lose instant-speed repeatable blinking and the mana-neutral Loot loop.",
+      "qty": 1,
+      "cost": "{4}{U}{U}",
+      "mv": 6,
+      "type": "Creature — Spirit",
+      "text": "Soulbond (You may pair this creature with another unpaired creature when either enters. They remain paired for as long as you control both of them.)\nAs long as Deadeye Navigator is paired with another creature, each of those creatures has \"{1}{U}: Exile this creature, then return it to the battlefield under your control.\""
+    },
+    {
+      "name": "Displacer Kitten",
+      "job": "blink",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Each noncreature spell you cast can blink one nonland permanent: reset Loot, a Dragon, a rock or a planeswalker.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Sol Ring",
+        "Sarkhan, Dragonsoul"
+      ],
+      "bad": "Casting a creature does not trigger it. It targets, so Greaves can block your own blink.",
+      "without": "One fewer blink engine, and the only one here that resets noncreature permanents.",
+      "qty": 1,
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Creature — Cat Beast",
+      "text": "Avoidance — Whenever you cast a noncreature spell, exile up to one target nonland permanent you control, then return that card to the battlefield under its owner's control."
+    },
+    {
+      "name": "Doubling Season",
+      "job": "copy",
+      "also": [],
+      "quiz": true,
+      "role": "Double tokens and counters placed by effects; Sarkhan, Dragonsoul enters with ten loyalty and can use his −9 at once.",
+      "partners": [
+        "Miirym, Sentinel Wyrm",
+        "Sarkhan, Dragonsoul",
+        "Draconic Visitor"
+      ],
+      "bad": "It does little without tokens or counters. Paying a +2 loyalty cost is not an effect, so that cost is not doubled.",
+      "without": "You lose doubled Dragon and Treasure tokens and the immediate Sarkhan ultimate.",
+      "qty": 1,
+      "cost": "{4}{G}",
+      "mv": 5,
+      "type": "Enchantment",
+      "text": "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.\nIf an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead."
+    },
+    {
+      "name": "Forest",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green for mana creatures and Loot.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Birds of Paradise",
+        "Wood Elves"
+      ],
+      "bad": "It cannot supply blue or red.",
+      "without": "One fewer untapped green source.",
+      "qty": 6,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Forest",
+      "text": "({T}: Add {G}.)"
+    },
+    {
+      "name": "Haven of the Spirit Dragon",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Tap for colourless, or any colour only for a Dragon creature spell. Pay {2}, tap and sacrifice to return a Dragon creature from your graveyard to hand.",
+      "partners": [
+        "Miirym, Sentinel Wyrm",
+        "Old Gnawbone",
+        "Summon: Bahamut"
+      ],
+      "bad": "Its coloured mana cannot pay Loot's cost or an exhaust ability.",
+      "without": "One fewer Dragon fixer and recovery land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a Dragon creature spell.\n{2}, {T}, Sacrifice this land: Return target Dragon creature card or Ugin planeswalker card from your graveyard to your hand."
+    },
+    {
+      "name": "Hinterland Harbor",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green or blue, untapped with a Forest or Island.",
+      "partners": [
+        "Forest",
+        "Island",
+        "Ketria Triome"
+      ],
+      "bad": "As your first land it enters tapped.",
+      "without": "One fewer green-blue land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Forest or an Island.\n{T}: Add {G} or {U}."
+    },
+    {
+      "name": "Island",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue for Loot, Deadeye and blink pieces.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Deadeye Navigator",
+        "Displacer Kitten"
+      ],
+      "bad": "It cannot supply green or red.",
+      "without": "One fewer untapped blue source.",
+      "qty": 3,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Island",
+      "text": "({T}: Add {U}.)"
+    },
+    {
+      "name": "Karplusan Forest",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Colourless freely, or red or green for 1 damage.",
+      "partners": [
+        "Forest",
+        "Mountain",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "Repeated coloured activations cost life.",
+      "without": "One fewer untapped red-green source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {R} or {G}. This land deals 1 damage to you."
+    },
+    {
+      "name": "Ketria Triome",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green, blue or red; Forest Island Mountain supplies all three basic land types for Scion.",
+      "partners": [
+        "Wood Elves",
+        "Scion of Draco",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "Always enters tapped.",
+      "without": "One fewer three-colour typed land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Forest Island Mountain",
+      "text": "({T}: Add {G}, {U}, or {R}.)\nThis land enters tapped.\nCycling {3} ({3}, Discard this card: Draw a card.)"
+    },
+    {
+      "name": "Miirym, Sentinel Wyrm",
+      "job": "copy",
+      "also": [
+        "dragon"
+      ],
+      "quiz": true,
+      "role": "Another nontoken Dragon entering makes a token copy that is not legendary. Blink a real Dragon to repeat this.",
+      "partners": [
+        "Lathliss, Dragon Queen",
+        "Doubling Season",
+        "Conjurer's Closet"
+      ],
+      "bad": "It does not copy itself or token Dragons. Miirym grants no haste; a copied haste ability or another source can still give it.",
+      "without": "One fewer lasting copy engine for Dragon entries.",
+      "qty": 1,
+      "cost": "{3}{G}{U}{R}",
+      "mv": 6,
+      "type": "Legendary Creature — Dragon Spirit",
+      "text": "Flying, ward {2}\nWhenever another nontoken Dragon you control enters, create a token that's a copy of it, except the token isn't legendary."
+    },
+    {
+      "name": "Old Gnawbone",
+      "job": "treasure",
+      "also": [
+        "dragon",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Whenever any of your creatures deals combat damage to a player, create that many Treasures.",
+      "partners": [
+        "Goldspan Dragon",
+        "Hellkite Tyrant",
+        "Draconic Visitor"
+      ],
+      "bad": "Seven mana and it needs combat damage to a player. Visitor replaces those Treasures with Dragons.",
+      "without": "One fewer way to turn combat damage into a large mana reserve.",
+      "qty": 1,
+      "cost": "{5}{G}{G}",
+      "mv": 7,
+      "type": "Legendary Creature — Dragon",
+      "text": "Flying\nWhenever a creature you control deals combat damage to a player, create that many Treasure tokens."
+    },
+    {
+      "name": "Rejuvenating Springs",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green or blue, untapped with two or more opponents.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Deadeye Navigator",
+        "Bloom Tender"
+      ],
+      "bad": "Can enter tapped late in a game after players are eliminated.",
+      "without": "One fewer green-blue land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {G} or {U}."
+    },
+    {
+      "name": "Rootbound Crag",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Red or green, untapped with a Mountain or Forest.",
+      "partners": [
+        "Mountain",
+        "Forest",
+        "Ketria Triome"
+      ],
+      "bad": "As your first land it enters tapped.",
+      "without": "One fewer red-green land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Mountain or a Forest.\n{T}: Add {R} or {G}."
+    },
+    {
+      "name": "Sarkhan, Soul Aflame",
+      "job": "mana",
+      "also": [
+        "copy"
+      ],
+      "quiz": true,
+      "role": "Dragon spells cost {1} less. When a Dragon enters, Sarkhan may copy it until end of turn, keeping his own name and legendary status.",
+      "partners": [
+        "Miirym, Sentinel Wyrm",
+        "Goldspan Dragon",
+        "Scourge of Valkas"
+      ],
+      "bad": "Becoming a copy is not entering: it does not repeat that Dragon's entry trigger. Keeping his name avoids a clash with the original legend.",
+      "without": "One fewer Dragon discount and flexible attacker.",
+      "qty": 1,
+      "cost": "{1}{U}{R}",
+      "mv": 3,
+      "type": "Legendary Creature — Human Shaman",
+      "text": "Dragon spells you cast cost {1} less to cast.\nWhenever a Dragon you control enters, you may have Sarkhan become a copy of it until end of turn, except its name is Sarkhan, Soul Aflame and it's legendary in addition to its other types."
+    },
+    {
+      "name": "Shivan Reef",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Colourless freely, or blue or red for 1 damage.",
+      "partners": [
+        "Island",
+        "Mountain",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "Repeated coloured activations cost life.",
+      "without": "One fewer untapped blue-red source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {U} or {R}. This land deals 1 damage to you."
+    },
+    {
+      "name": "Spire Garden",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Red or green, untapped with two or more opponents.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Birds of Paradise",
+        "Goldspan Dragon"
+      ],
+      "bad": "Can enter tapped late in a game after players are eliminated.",
+      "without": "One fewer red-green land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {R} or {G}."
+    },
+    {
+      "name": "Steam Vents",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Island Mountain for blue or red.",
+      "partners": [
+        "Scion of Draco",
+        "Loot, the Pathfinder",
+        "Scourge of Valkas"
+      ],
+      "bad": "Pay 2 life or it enters tapped.",
+      "without": "One fewer blue-red typed source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Island Mountain",
+      "text": "({T}: Add {U} or {R}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+    },
+    {
+      "name": "Stomping Ground",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Mountain Forest for red or green, fetchable by Wood Elves.",
+      "partners": [
+        "Wood Elves",
+        "Loot, the Pathfinder",
+        "Goldspan Dragon"
+      ],
+      "bad": "Pay 2 life or it enters tapped.",
+      "without": "One fewer red-green typed source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Mountain Forest",
+      "text": "({T}: Add {R} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+    },
+    {
+      "name": "Sulfur Falls",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or red, untapped with an Island or Mountain.",
+      "partners": [
+        "Island",
+        "Mountain",
+        "Ketria Triome"
+      ],
+      "bad": "As your first land it enters tapped.",
+      "without": "One fewer blue-red land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control an Island or a Mountain.\n{T}: Add {U} or {R}."
+    },
+    {
+      "name": "Thassa, Deep-Dwelling",
+      "job": "blink",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "At your end step blink up to one other creature you control; {3}{U} taps another creature.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Summon: Bahamut",
+        "Wood Elves"
+      ],
+      "bad": "It cannot blink itself, and its blink is an end-step trigger rather than a response to removal.",
+      "without": "One fewer repeatable blink engine.",
+      "qty": 1,
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Legendary Enchantment Creature — God",
+      "text": "Indestructible\nAs long as your devotion to blue is less than five, Thassa isn't a creature.\nAt the beginning of your end step, exile up to one other target creature you control, then return that card to the battlefield under your control.\n{3}{U}: Tap another target creature."
+    },
+    {
+      "name": "Training Center",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or red, untapped with two or more opponents.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Displacer Kitten",
+        "Scourge of Valkas"
+      ],
+      "bad": "Can enter tapped late in a game after players are eliminated.",
+      "without": "One fewer blue-red land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {U} or {R}."
+    },
+    {
+      "name": "Wood Elves",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Its entry finds a Forest card: a basic Forest, Breeding Pool, Stomping Ground, Ketria Triome or Cinder Glade.",
+      "partners": [
+        "Deadeye Navigator",
+        "Breeding Pool",
+        "Stomping Ground"
+      ],
+      "bad": "The fetched land follows its own entry conditions: Triome is tapped and shock lands need 2 life to enter untapped.",
+      "without": "One fewer land ramp entry to repeat through blink.",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Creature — Elf Scout",
+      "text": "When this creature enters, search your library for a Forest card, put that card onto the battlefield, then shuffle."
+    },
+    {
+      "name": "Yavimaya Coast",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Colourless freely, or green or blue for 1 damage.",
+      "partners": [
+        "Forest",
+        "Island",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "Repeated coloured activations cost life.",
+      "without": "One fewer untapped green-blue source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {G} or {U}. This land deals 1 damage to you."
     }
   ],
   "checklist": {
     "blue": [
       "Mountain",
-      "Sacred Foundry",
       "Command Tower",
-      "Battlefield Forge",
-      "Inspiring Vantage",
-      "Clifftop Retreat",
-      "Furycalm Snarl",
-      "Arid Mesa",
-      "Path of Ancestry",
       "Exotic Orchard",
+      "Path of Ancestry",
+      "Ketria Triome",
+      "Stomping Ground",
+      "Steam Vents",
+      "Cinder Glade",
+      "Rootbound Crag",
+      "Sulfur Falls",
+      "Spire Garden",
+      "Training Center",
+      "Karplusan Forest",
+      "Shivan Reef",
       "Arcane Signet",
-      "Talisman of Conviction",
       "Fellwar Stone",
-      "Coalition Relic"
+      "Coalition Relic",
+      "Birds of Paradise",
+      "Bloom Tender",
+      "Mox Amber"
     ],
     "blue_label": "Red source",
     "rock": [
@@ -1735,30 +1890,33 @@
       "Arcane Signet",
       "Mind Stone",
       "Fellwar Stone",
-      "Talisman of Conviction",
-      "Coalition Relic"
+      "Coalition Relic",
+      "Thran Dynamo"
     ],
     "tutor": [
-      "Gamble",
-      "Enlightened Tutor"
+      "Gamble"
     ],
     "engine": [
-      "Sneak Attack",
       "Quicksilver Amulet",
       "Belbe's Portal",
       "Purphoros, Bronze-Blooded",
       "The Fire Crystal",
       "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
       "Urza's Incubator",
-      "Dragonspeaker Shaman"
+      "Dragonspeaker Shaman",
+      "Dragonlord's Servant",
+      "Sarkhan, Soul Aflame",
+      "Conjurer's Closet",
+      "Thassa, Deep-Dwelling",
+      "Displacer Kitten"
     ],
     "combo": [
-      "Kiki-Jiki, Mirror Breaker",
-      "Zealous Conscripts",
-      "Aggravated Assault",
+      "Deadeye Navigator",
+      "Terror of the Peaks",
       "Mycosynth Lattice",
       "Hellkite Tyrant",
-      "Sword of Feast and Famine"
+      "Doubling Season",
+      "Sarkhan, Dragonsoul"
     ],
     "pairs": [],
     "lands": {
@@ -1766,27 +1924,55 @@
       "rocks_for_one": 2,
       "max": 5
     },
-    "no_blue_ok": [
-      [
-        "Plains",
-        "Rugged Prairie"
-      ]
-    ],
     "weak_blue": [
       "Fellwar Stone",
-      "Exotic Orchard"
+      "Exotic Orchard",
+      "Birds of Paradise",
+      "Bloom Tender",
+      "Mox Amber"
     ],
-    "note": "Keep two to five lands, or one land with two rocks you can cast, which means Sol Ring and another. Red is the colour you need most. Mox Amber makes red once Zirda is out. Play Zirda as soon as you can.",
     "not_for_one": [
-      "Coalition Relic"
+      "Coalition Relic",
+      "Thran Dynamo"
     ],
     "check_mana": true,
+    "second": {
+      "label": "Green or blue access",
+      "names": [
+        "Forest",
+        "Island",
+        "Command Tower",
+        "Exotic Orchard",
+        "Path of Ancestry",
+        "Ketria Triome",
+        "Breeding Pool",
+        "Stomping Ground",
+        "Steam Vents",
+        "Cinder Glade",
+        "Rootbound Crag",
+        "Hinterland Harbor",
+        "Sulfur Falls",
+        "Rejuvenating Springs",
+        "Spire Garden",
+        "Training Center",
+        "Karplusan Forest",
+        "Shivan Reef",
+        "Yavimaya Coast",
+        "Arcane Signet",
+        "Fellwar Stone",
+        "Coalition Relic",
+        "Birds of Paradise",
+        "Bloom Tender"
+      ]
+    },
+    "note": "Keep two to five lands with red and green or blue, plus useful early mana or an engine. One land requires a verified sequence such as untapped Mountain, Sol Ring and Arcane Signet; two uncastable two-mana rocks are not enough. This screen only checks one secondary source, not all three colours: verify green, blue and red for Loot yourself. Conditional Mox and mana-creature starts stay open when red access is uncertain; each needs its enabling card and casting sequence.",
     "starts": [
       {
         "all": [
-          "Mox Amber",
-          "Plains",
-          "Sol Ring"
+          "Forest",
+          "Birds of Paradise",
+          "Ragavan, Nimble Pilferer",
+          "Mox Amber"
         ]
       }
     ]
@@ -1796,23 +1982,23 @@
       "id": "h01",
       "cards": [
         "Mountain",
-        "Mountain",
-        "Plains",
+        "Forest",
+        "Island",
         "Sol Ring",
-        "Sneak Attack",
+        "Quicksilver Amulet",
         "Goldspan Dragon",
-        "Swords to Plowshares"
+        "Abrade"
       ],
       "call": "keep",
-      "plan": "Turn 1: Mountain and Sol Ring. Turn 2: Zirda. Turn 3: Sneak Attack, then {R} puts in Goldspan Dragon to attack.",
-      "why": "Three lands, Sol Ring, a cheat piece and a Dragon. This attacks in the air on turn 3.",
+      "plan": "T1 Mountain, Sol Ring. T2 Forest plus Ring and Mountain cast Amulet. T3 Island: activate Amulet for four, put in Goldspan and attack.",
+      "why": "Three colours, real acceleration and a cheat with a hasty Dragon; it does not need a fourth land for this sequence.",
       "open": false
     },
     {
       "id": "h02",
       "cards": [
-        "Plains",
-        "Plains",
+        "Forest",
+        "Forest",
         "Glorybringer",
         "Lathliss, Dragon Queen",
         "Terror of the Peaks",
@@ -1820,88 +2006,88 @@
         "Abrade"
       ],
       "call": "ship",
-      "plan": "Zirda on turn 3 if you draw a third land. Nothing else can be cast without red.",
-      "why": "Three strong Dragons and a discount, but no red source. Shaman and every Dragon need red.",
+      "plan": "These two Forests cannot cast the red spells or Loot.",
+      "why": "No red or blue source and no castable acceleration.",
       "open": false
     },
     {
       "id": "h03",
       "cards": [
         "Mountain",
-        "Mountain",
-        "Plains",
+        "Forest",
+        "Island",
         "Mind Stone",
-        "Enlightened Tutor",
+        "Conjurer's Closet",
         "Terror of the Peaks",
-        "Glorybringer"
+        "Wood Elves"
       ],
       "call": "keep",
-      "plan": "Turn 2: Mind Stone. Turn 3: Zirda, keeping the Plains open. In the end step before your turn, Enlightened Tutor for Sneak Attack. Turn 4: Sneak Attack.",
-      "why": "Lands, a rock, a tutor for the missing cheat piece, and two Dragons to use it on.",
+      "plan": "T2 Mind Stone. T3 Wood Elves fetching an appropriate Forest card. The fifth mana casts Closet; find another coloured mana to activate Loot after casting it.",
+      "why": "All three colours, a rock, ramp and a blink engine; the expensive cards have a route into play.",
       "open": false
     },
     {
       "id": "h04",
       "cards": [
         "Mountain",
-        "Sneak Attack",
         "Quicksilver Amulet",
         "Teeka's Dragon",
         "Terror of the Peaks",
         "Helm of the Host",
-        "Seize the Day"
+        "Seize the Day",
+        "Deadeye Navigator"
       ],
       "call": "ship",
-      "plan": "You need three more lands just to cast Sneak Attack.",
-      "why": "The cards are strong together, but one land and no rock is not a hand. Keep one land only with two cheap rocks.",
+      "plan": "One land cannot cast any setup piece here.",
+      "why": "There is no castable acceleration and the hand needs several land draws.",
       "open": false
     },
     {
       "id": "h05",
       "cards": [
         "Mountain",
-        "Mountain",
-        "Mountain",
-        "Talisman of Conviction",
-        "Kiki-Jiki, Mirror Breaker",
-        "Zealous Conscripts",
+        "Forest",
+        "Island",
+        "Arcane Signet",
+        "Deadeye Navigator",
+        "Terror of the Peaks",
         "Big Score"
       ],
       "call": "keep",
-      "plan": "Turn 2: Talisman. Turn 3: Zirda. Turn 4: Big Score, discarding a weak draw. Turn 5: Kiki-Jiki. Turn 6: Zealous Conscripts and win.",
-      "why": "Both combo pieces, the mana to cast them, and a card that draws and makes Treasures.",
+      "plan": "T2 Signet. With a fourth land T4, five sources cast Terror or Loot; Loot needs another coloured mana for exhaust. Big Score helps build toward Deadeye.",
+      "why": "Three colours, a fixer and cards plus Treasure support the finishing package. It still needs more mana, not an immediate combo.",
       "open": false
     },
     {
       "id": "h06",
       "cards": [
         "Mountain",
-        "Plains",
-        "Kiki-Jiki, Mirror Breaker",
-        "Zealous Conscripts",
+        "Forest",
+        "Deadeye Navigator",
+        "Terror of the Peaks",
         "Scion of Draco",
         "Summon: Bahamut",
         "Lathliss, Dragon Queen"
       ],
       "call": "ship",
-      "plan": "Zirda on turn 3 if you draw a third land. Nothing else in hand costs less than five.",
-      "why": "It holds the whole combo, but two lands, no rock and no cheap card means many turns of waiting.",
+      "plan": "Two lands and no blue or acceleration cannot cast the expensive pieces.",
+      "why": "Holding a finish does not pay for it.",
       "open": false
     },
     {
       "id": "h07",
       "cards": [
         "Mountain",
-        "Mountain",
+        "Forest",
         "Sol Ring",
         "Arcane Signet",
         "Scourge of Valkas",
         "Lathliss, Dragon Queen",
-        "Path to Exile"
+        "Abrade"
       ],
       "call": "keep",
-      "plan": "Turn 1: Mountain, Sol Ring, Arcane Signet. Turn 2: Zirda. Turn 3: Scourge of Valkas. Turn 4: with a third land, Lathliss.",
-      "why": "Two rocks on turn 1 give five mana on turn 2. Only two lands, but the hand hardly needs more.",
+      "plan": "T1 Mountain, Ring, Signet. T2 Forest gives five mana but only two red sources: Scourge needs a third red source. Loot is castable using Forest, Mountain, Signet and Ring.",
+      "why": "A strong acceleration sequence and access to Temur. Respect Scourge's triple red rather than counting only total mana.",
       "open": false
     },
     {
@@ -1909,95 +2095,95 @@
       "cards": [
         "Command Tower",
         "Mountain",
-        "Mountain",
-        "Plains",
-        "Battlefield Forge",
-        "Swords to Plowshares",
+        "Forest",
+        "Island",
+        "Spire Garden",
+        "Lightning Bolt",
         "Abrade"
       ],
       "call": "ship",
-      "plan": "Zirda on turn 3, then answers. Nothing builds your own game.",
-      "why": "Five lands and two removal spells. There is no rock, cheat piece or Dragon.",
+      "plan": "The lands can cast Loot on turn five, but leave no mana for its exhaust that turn.",
+      "why": "Five lands and two answers give no acceleration, Dragon or repeatable engine.",
       "open": false
     },
     {
       "id": "h09",
       "cards": [
         "Mountain",
-        "Plains",
-        "Sacred Foundry",
-        "Sneak Attack",
+        "Forest",
+        "Island",
+        "Birds of Paradise",
+        "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
         "Atsushi, the Blazing Sky",
-        "Big Score",
         "Lightning Bolt"
       ],
       "call": "keep",
-      "plan": "Turn 3: Zirda. Turn 4: a fourth land for Sneak Attack. Turn 5: {R} puts in Atsushi, which dies at the end of the turn into three Treasures.",
-      "why": "Three lands, a cheat piece, a Dragon that pays you back, and a draw spell. One more land gets it going.",
+      "plan": "T1 Forest, Birds. T2 Mountain and Birds cast Fable. T3 Island plus Birds can supply Atsushi's two red pips.",
+      "why": "A working mana-creature start with all three colours and a Treasure plan.",
       "open": false
     },
     {
       "id": "h10",
       "cards": [
-        "Plains",
-        "Plains",
-        "Mind Stone",
-        "Sneak Attack",
-        "Kiki-Jiki, Mirror Breaker",
-        "Goldspan Dragon",
-        "Seize the Day"
+        "Ketria Triome",
+        "Breeding Pool",
+        "Mountain",
+        "Wood Elves",
+        "Miirym, Sentinel Wyrm",
+        "Scourge of Valkas",
+        "Gamble"
       ],
-      "call": "ship",
-      "plan": "Turn 3: Zirda, with two Plains and Mind Stone. Then you wait for red.",
-      "why": "It looks ready, but Sneak Attack, Kiki-Jiki and Goldspan all need red and you have none.",
+      "call": "keep",
+      "plan": "T1 Triome. T2 Breeding Pool can enter tapped. T3 Mountain and Wood Elves fetch Stomping Ground; pay 2 life if it must be untapped. Work toward Miirym before adding more Dragons.",
+      "why": "Land ramp fixes the colours and the Dragons form a coherent entry package; it is slower than a Sol Ring start.",
       "open": false
     },
     {
       "id": "h11",
       "cards": [
-        "Arid Mesa",
+        "Island",
+        "Island",
         "Mountain",
-        "Plains",
-        "Fellwar Stone",
-        "Quicksilver Amulet",
-        "Summon: Bahamut",
-        "Thundermaw Hellkite"
+        "Thran Dynamo",
+        "Triple Triad",
+        "Old Gnawbone",
+        "Mycosynth Lattice"
       ],
-      "call": "keep",
-      "plan": "Turn 1: Arid Mesa. Turn 2: Fellwar Stone. Turn 3: Zirda. Turn 4: Quicksilver Amulet. Turn 5: {2} puts in Summon: Bahamut or Thundermaw.",
-      "why": "Lands, a rock, the Amulet and two Dragons. It is slower, but the Dragons it puts in stay.",
+      "call": "ship",
+      "plan": "The shown mana cannot cast the four-mana Dynamo, the green Dragon or triple-red Triad.",
+      "why": "Three lands alone do not make this high-cost, poorly fixed hand functional.",
       "open": false
     },
     {
       "id": "h12",
       "cards": [
         "Mountain",
-        "Mountain",
-        "Sol Ring",
-        "Purphoros, Bronze-Blooded",
+        "Arcane Signet",
+        "Mind Stone",
+        "Quicksilver Amulet",
         "Teeka's Dragon",
-        "Goldspan Dragon",
-        "Abrade"
+        "Terror of the Peaks",
+        "Helm of the Host"
       ],
-      "call": "keep",
-      "plan": "Turn 1: Mountain and Sol Ring. Turn 2: Zirda. Turn 3 or later: a third land for Purphoros. Then {R} puts in Teeka's Dragon or Goldspan with haste.",
-      "why": "Sol Ring makes two lands enough for now. Purphoros and two Dragons are a full plan.",
+      "call": "ship",
+      "plan": "The Mountain cannot cast either two-mana rock.",
+      "why": "Two uncastable rocks do not rescue a one-land hand.",
       "open": false
     },
     {
       "id": "h13",
       "cards": [
-        "Mountain",
-        "Mountain",
-        "Triple Triad",
-        "Planar Bridge",
-        "Mycosynth Lattice",
-        "Sarkhan, Dragonsoul",
-        "Hellkite Tyrant"
+        "Forest",
+        "Forest",
+        "Sol Ring",
+        "Mox Amber",
+        "Birds of Paradise",
+        "Ragavan, Nimble Pilferer",
+        "Quicksilver Amulet"
       ],
-      "call": "ship",
-      "plan": "Zirda on turn 3 if you draw a third land. Every other spell costs six.",
-      "why": "Every card is powerful and none can be cast soon. Two lands and no rock is too few.",
+      "call": "keep",
+      "plan": "T1 Forest, Birds. T2 Forest: cast Ring from one Forest, Ragavan using Birds for red, then Amber. The second Forest, Ring and Amber can cast Amulet.",
+      "why": "A verified conditional Mox route: Ragavan supplies red for Amber. The generic checklist leaves this conditional start open.",
       "open": false
     },
     {
@@ -2006,370 +2192,336 @@
         "Mountain",
         "Sol Ring",
         "Arcane Signet",
+        "Quicksilver Amulet",
+        "Goldspan Dragon",
         "Big Score",
-        "Gamble",
-        "Terror of the Peaks",
-        "Path to Exile"
+        "Abrade"
       ],
       "call": "keep",
-      "plan": "Turn 1: Mountain, Sol Ring, Arcane Signet. Turn 2: Zirda, even with no land. Turn 3: Big Score, discarding Path. Turn 4: Terror of the Peaks.",
-      "why": "One land is enough with Sol Ring and Signet. Big Score digs for more lands and Gamble can find a cheat piece.",
+      "plan": "T1 Mountain, Ring, Signet. T2 the same four mana casts Amulet. T3 activate Amulet and attack with Goldspan.",
+      "why": "This one-land hand has a fully payable sequence without another land draw; only two colours for Loot are available, but Amulet supplies the Dragon plan.",
       "open": false
     },
     {
       "id": "h15",
       "cards": [
         "Mountain",
-        "Mountain",
-        "Plains",
+        "Forest",
+        "Island",
         "Scion of Draco",
         "Teeka's Dragon",
         "Helm of the Host",
-        "Seize the Day"
+        "Planar Bridge"
       ],
       "call": "ship",
-      "plan": "Zirda on turn 3. The two Dragons cost eight and nine to cast.",
-      "why": "Big names and nothing to do with them. There is no cheat piece, tutor or rock.",
+      "plan": "Three basic land types make Scion cost six before other discounts. Bridge costs six, and Helm needs another five to equip.",
+      "why": "The colours work, but there is no acceleration or cheap play to reach the expensive threats and activations.",
       "open": false
     }
   ],
   "third": {
-    "title": "Which Dragon, and how?",
-    "intro": "Pick the Dragon, the piece and the order. Check who is legendary, what leaves at end of turn, and what Zirda makes cheaper.",
+    "title": "Blink, copies and finishing lines",
+    "intro": "Check the costs and timing. A blink resets a real permanent; tokens do not return. Loot and Deadeye sustain blinks without surplus mana, and Terror turns those entries into damage.",
     "items": [
       {
         "id": "d01",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Sneak Attack"
+          "Loot, the Pathfinder"
         ],
-        "hand": [
-          "Goldspan Dragon"
-        ],
-        "mana": "{R} untapped now. It untaps again on your turn.",
+        "hand": [],
+        "mana": "{G}{U}{R}",
         "tutor": "",
-        "question": "When do you use Sneak Attack on Goldspan Dragon?",
+        "question": "How many exhaust abilities can this untapped Loot activate before it needs an untap or blink?",
         "options": [
-          "In combat, after blocks",
-          "Now, in this end step",
-          "In your own end step",
-          "In your main phase, before combat"
+          "Three",
+          "Two",
+          "One"
         ],
-        "best": "Now, in this end step",
+        "best": "One",
         "ok": [],
-        "why": "A sacrifice set up during an end step waits for the next one, which is yours. Goldspan still attacks on your turn.",
+        "why": "All three costs include {T}; unused exhaust permissions do not untap Loot.",
         "wrong": {
-          "In your main phase, before combat": "Same attack, but the {R} you hold now is wasted and you spend mana from your turn.",
-          "In combat, after blocks": "Goldspan would arrive too late to attack.",
-          "In your own end step": "Your combat is over, so Goldspan does not attack this turn."
+          "Three": "One activation taps Loot; the other two cannot pay {T}.",
+          "Two": "Vigilance prevents attack tapping, not the tap cost of exhaust."
         },
         "open": false,
-        "situation": "It is the end step of the player just before you."
+        "situation": "Loot has no used exhaust abilities and no other cards can untap or blink it."
       },
       {
         "id": "d02",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Quicksilver Amulet",
-          "The Fire Crystal"
+          "Loot, the Pathfinder",
+          "Conjurer's Closet"
         ],
-        "hand": [
-          "Hellkite Tyrant"
-        ],
-        "mana": "{R}{R} untapped.",
+        "hand": [],
+        "mana": "{U}",
         "tutor": "",
-        "question": "What can these two mana do right now?",
+        "question": "What does blinking Loot at your end step restore?",
         "options": [
-          "Use the Amulet to put in Hellkite Tyrant",
-          "Cast Hellkite Tyrant",
-          "Nothing, the Amulet needs four mana",
-          "Use The Fire Crystal to copy Zirda"
+          "Only the draw exhaust",
+          "Nothing until your next turn",
+          "All three exhaust abilities, with Loot untapped"
         ],
-        "best": "Use the Amulet to put in Hellkite Tyrant",
+        "best": "All three exhaust abilities, with Loot untapped",
         "ok": [],
-        "why": "Quicksilver Amulet costs {2} with Zirda and works at instant speed.",
+        "why": "It is a new object; haste lets it tap immediately if you can pay the coloured cost.",
         "wrong": {
-          "Use The Fire Crystal to copy Zirda": "The copy costs {2}{R}{R} even with Zirda out. That is four mana.",
-          "Cast Hellkite Tyrant": "A creature spell needs your own turn, and it costs five even with the Crystal.",
-          "Nothing, the Amulet needs four mana": "Zirda takes {2} off, so the Amulet costs {2} to use."
+          "Only the draw exhaust": "All three permissions reset.",
+          "Nothing until your next turn": "Loot has haste and returns untapped."
         },
         "open": false,
-        "situation": "It is an opponent's turn."
+        "situation": "Loot has used all three exhaust abilities over earlier turns."
       },
       {
         "id": "d03",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Kiki-Jiki, Mirror Breaker"
+          "Loot, the Pathfinder",
+          "Deadeye Navigator"
         ],
-        "hand": [
-          "Belbe's Portal",
-          "Zealous Conscripts",
-          "Goldspan Dragon"
-        ],
-        "mana": "Six untapped.",
+        "hand": [],
+        "mana": "{G}{U} floating",
         "tutor": "",
-        "question": "You cast Belbe's Portal and want to win this turn. Which type do you name?",
+        "question": "What can the pair repeat without gaining mana?",
         "options": [
-          "Warrior",
-          "Dragon",
-          "Goblin",
-          "Human"
+          "Make unlimited extra mana",
+          "Draw unlimited cards",
+          "Deal unlimited exhaust damage",
+          "Blink Loot any chosen finite number of times"
         ],
-        "best": "Human",
-        "ok": [
-          "Warrior"
-        ],
-        "why": "Portal costs five, then {1} puts in Conscripts. Kiki-Jiki copies it, the copy untaps Kiki-Jiki, and you repeat. Warrior also works.",
+        "best": "Blink Loot any chosen finite number of times",
+        "ok": [],
+        "why": "GU: pay G, make GGG, blink for GU, leaving GG. Pay G, make UUU, blink for UU, leaving GU. Re-pair after each return.",
         "wrong": {
-          "Dragon": "It puts in Goldspan Dragon, but Zealous Conscripts is not a Dragon, so there is no combo.",
-          "Goblin": "Nothing in your hand is a Goblin."
+          "Make unlimited extra mana": "Each pass costs three mana and produces three.",
+          "Draw unlimited cards": "The tap each pass is used for mana; drawing and another reset spend extra mana.",
+          "Deal unlimited exhaust damage": "The damage ability needs a separate tap, red mana and another paid reset."
         },
-        "open": false
+        "open": false,
+        "situation": "Loot is untapped, mana exhaust unused, and paired with Deadeye. Resolve each soulbond trigger; nobody interferes. Stay within one step."
       },
       {
         "id": "d04",
         "board": [
-          "Kiki-Jiki, Mirror Breaker",
-          "Smaug the Magnificent",
-          "Atsushi, the Blazing Sky",
-          "Goldspan Dragon",
+          "Loot, the Pathfinder",
+          "Deadeye Navigator",
           "Terror of the Peaks"
         ],
         "hand": [],
-        "mana": "",
+        "mana": "{G}{U} floating",
         "tutor": "",
-        "question": "You tap Kiki-Jiki before combat. What do you copy?",
+        "question": "What turns the sustainable blink loop into a win?",
         "options": [
-          "Goldspan Dragon",
-          "Atsushi, the Blazing Sky",
-          "Terror of the Peaks",
-          "Smaug the Magnificent"
+          "Each returning Loot makes Scourge damage",
+          "Loot draws the library for free",
+          "Terror must deal 2 to Loot",
+          "Each returning Loot makes Terror deal 2 to a chosen target"
         ],
-        "best": "Terror of the Peaks",
-        "ok": [
-          "Goldspan Dragon"
-        ],
-        "why": "The first Terror of the Peaks deals 5 damage as the copy enters, and the hasty copy can attack for 5 more. Goldspan gives 4 and 4, plus a Treasure, so it is close.",
+        "best": "Each returning Loot makes Terror deal 2 to a chosen target",
+        "ok": [],
+        "why": "Loot is a 2-power creature. Keep the mana-neutral loop going and assign each Terror trigger to opponents.",
         "wrong": {
-          "Smaug the Magnificent": "Smaug is legendary. Kiki-Jiki cannot target it.",
-          "Atsushi, the Blazing Sky": "Atsushi is legendary. Kiki-Jiki cannot target it."
+          "Each returning Loot makes Scourge damage": "Loot is not a Dragon.",
+          "Loot draws the library for free": "The loop spends its tap on mana.",
+          "Terror must deal 2 to Loot": "Terror may damage any target; the entering creature supplies the amount."
         },
-        "open": false
+        "open": false,
+        "situation": "The pair is ready for the loop, and opponents have no damage prevention or responses."
       },
       {
         "id": "d05",
         "board": [
-          "Zirda, the Dawnwaker",
+          "Loot, the Pathfinder",
+          "Helm of the Host"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "What does Helm create at the beginning of combat?",
+        "options": [
+          "A legendary Loot you must give up",
+          "A copy sharing the original's used exhausts",
+          "A token you should blink to keep",
+          "A nonlegendary hasty Loot with unused exhausts"
+        ],
+        "best": "A nonlegendary hasty Loot with unused exhausts",
+        "ok": [],
+        "why": "Helm's copy exception avoids the legend rule; the token is a fresh object and has no end-step sacrifice.",
+        "wrong": {
+          "A legendary Loot you must give up": "Helm specifically removes legendary.",
+          "A copy sharing the original's used exhausts": "Used exhaust permissions are not copied.",
+          "A token you should blink to keep": "Blinked tokens do not return."
+        },
+        "open": false,
+        "situation": "Helm was equipped to Loot before combat began."
+      },
+      {
+        "id": "d06",
+        "board": [
+          "Loot, the Pathfinder",
           "The Fire Crystal",
           "Scourge of Valkas",
           "Goldspan Dragon"
         ],
         "hand": [],
-        "mana": "{2}{R}{R} untapped.",
+        "mana": "{4}{R}{R}",
         "tutor": "",
-        "question": "The Fire Crystal copies one creature. Which deals the most damage as it enters?",
+        "question": "Which copy gives the most entry damage?",
         "options": [
           "Goldspan Dragon",
-          "Scourge of Valkas",
-          "Nothing, the copy costs six",
-          "Zirda, the Dawnwaker"
+          "Loot, the Pathfinder",
+          "Scourge of Valkas"
         ],
         "best": "Scourge of Valkas",
         "ok": [],
-        "why": "The old Scourge sees a new Dragon and the new one sees itself. That is two triggers of 3, so 6 damage.",
+        "why": "The new Scourge makes two entry triggers, each counting three Dragons: six damage.",
         "wrong": {
-          "Goldspan Dragon": "One Scourge trigger for three Dragons is 3 damage.",
-          "Zirda, the Dawnwaker": "Zirda is not a Dragon, and the legend rule leaves you one Zirda.",
-          "Nothing, the copy costs six": "With Zirda out it costs {2}{R}{R}."
+          "Goldspan Dragon": "It makes one Scourge trigger counting three Dragons: three damage.",
+          "Loot, the Pathfinder": "Loot is not a Dragon, so Scourge does not trigger; its copy also meets the legend rule."
         },
-        "open": false
-      },
-      {
-        "id": "d06",
-        "board": [
-          "Zirda, the Dawnwaker",
-          "Sneak Attack",
-          "Helm of the Host"
-        ],
-        "hand": [
-          "Lathliss, Dragon Queen"
-        ],
-        "mana": "Four untapped, including {R}.",
-        "tutor": "",
-        "question": "How do you end up with a Lathliss that stays?",
-        "options": [
-          "Sneak in Lathliss, equip Helm to it, then go to combat",
-          "Sneak in Lathliss after combat, then equip Helm",
-          "Sneak in Lathliss during combat, then equip Helm",
-          "Equip Helm to Zirda, then sneak in Lathliss"
-        ],
-        "best": "Sneak in Lathliss, equip Helm to it, then go to combat",
-        "ok": [],
-        "why": "Equip costs {3} with Zirda. Helm's copy is not legendary and is not sacrificed, so it stays when Lathliss goes.",
-        "wrong": {
-          "Sneak in Lathliss during combat, then equip Helm": "Equip works only in your main phase with an empty stack.",
-          "Sneak in Lathliss after combat, then equip Helm": "Helm's copy is made at the start of combat, and Lathliss is gone before your next one.",
-          "Equip Helm to Zirda, then sneak in Lathliss": "You get a second Zirda, and Lathliss is still sacrificed."
-        },
-        "open": false
+        "open": false,
+        "situation": ""
       },
       {
         "id": "d07",
         "board": [
-          "Zirda, the Dawnwaker",
+          "Loot, the Pathfinder",
           "Helm of the Host",
           "Terror of the Peaks",
           "Goldspan Dragon",
           "Glorybringer"
         ],
         "hand": [],
-        "mana": "{3} untapped.",
+        "mana": "{5}",
         "tutor": "",
-        "question": "The game looks long. Which creature gets the Helm?",
+        "question": "Which Helm target compounds entry damage over successive combats?",
         "options": [
-          "Glorybringer",
           "Goldspan Dragon",
-          "Zirda, the Dawnwaker",
+          "Glorybringer",
+          "Loot, the Pathfinder",
           "Terror of the Peaks"
         ],
         "best": "Terror of the Peaks",
         "ok": [],
-        "why": "Every Terror already out sees each new copy: 5 damage, then 10, then 15. Helm copies are not sacrificed.",
+        "why": "The first Terror copy deals five through the original; later copies are seen by more Terrors: 5, then 10, then 15.",
         "wrong": {
-          "Goldspan Dragon": "Each new Goldspan copy lets Terror deal 4 damage to a target you choose, and that number never grows.",
-          "Glorybringer": "Each new Glorybringer copy lets Terror deal 4 damage to a target you choose, and that number never grows.",
-          "Zirda, the Dawnwaker": "Each new Zirda copy lets Terror deal 3 damage to a target you choose, and that number never grows."
+          "Goldspan Dragon": "Each Goldspan entry makes the original Terror deal 4 to a target you choose; it does not add another Terror.",
+          "Glorybringer": "Each Glorybringer entry makes Terror deal 4 to a target you choose; it does not multiply the damage engine.",
+          "Loot, the Pathfinder": "Each Loot entry makes Terror deal 2 to a target you choose; the new Loot also has unused exhausts."
         },
         "open": false,
-        "situation": "It is your main phase."
+        "situation": "It is your main phase before combat. You are choosing a lasting damage engine, not trying to solve a mana shortage."
       },
       {
         "id": "d08",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Kiki-Jiki, Mirror Breaker",
-          "Sneak Attack",
+          "Loot, the Pathfinder",
+          "Deadeye Navigator",
           "Lightning Greaves"
         ],
-        "hand": [
-          "Zealous Conscripts"
-        ],
-        "mana": "{R} untapped.",
+        "hand": [],
+        "mana": "{1}{U}",
         "tutor": "",
-        "question": "How do you win this turn?",
+        "question": "Can paired Loot blink itself while Greaves is on it?",
         "options": [
-          "Sneak in Conscripts, move the Greaves onto it, then copy it",
-          "Sneak in Conscripts and copy it, Greaves left on Kiki-Jiki",
-          "Move the Greaves to Zirda, sneak in Conscripts, copy it with Kiki-Jiki",
-          "Sneak in Conscripts, copy it, then move the Greaves with the trigger waiting"
+          "No, all blinking targets",
+          "Only if you move Greaves while removal is on the stack",
+          "Yes, its granted blink ability does not target"
         ],
-        "best": "Move the Greaves to Zirda, sneak in Conscripts, copy it with Kiki-Jiki",
+        "best": "Yes, its granted blink ability does not target",
         "ok": [],
-        "why": "Kiki-Jiki must be a legal target for the untap. Moving the Greaves costs {0}.",
+        "why": "Loot activates its own granted ability. Greaves' shroud stops targeted Closet, Thassa or Kitten blinks, but not this ability.",
         "wrong": {
-          "Sneak in Conscripts, move the Greaves onto it, then copy it": "Shroud stops Kiki-Jiki from targeting Conscripts.",
-          "Sneak in Conscripts and copy it, Greaves left on Kiki-Jiki": "Shroud stops the copy's trigger from targeting Kiki-Jiki, so you get one copy.",
-          "Sneak in Conscripts, copy it, then move the Greaves with the trigger waiting": "Equip needs an empty stack, and the trigger picks its target as it goes on the stack."
+          "No, all blinking targets": "Deadeye's granted ability says this creature, not target.",
+          "Only if you move Greaves while removal is on the stack": "Equip is normally sorcery speed, and no move is needed here."
         },
         "open": false,
-        "situation": "It is your main phase. Lightning Greaves is on Kiki-Jiki."
+        "situation": "Deadeye is paired with Loot, and targeted removal aimed at Deadeye is not involved."
       },
       {
         "id": "d09",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Aggravated Assault",
-          "Goldspan Dragon",
-          "Ragavan, Nimble Pilferer"
+          "Loot, the Pathfinder",
+          "Purphoros, Bronze-Blooded",
+          "Conjurer's Closet",
+          "Atsushi, the Blazing Sky"
         ],
         "hand": [],
-        "mana": "{1}{R}{R} untapped.",
+        "mana": "",
         "tutor": "",
-        "question": "Do the Treasures keep paying for more combats?",
+        "question": "How do you keep the real Atsushi past this end step?",
         "options": [
-          "No, the Assault costs five and two Treasures make four",
-          "Yes, each combat makes four mana and the next costs three",
-          "No, the Assault cannot be used after combat",
-          "Only until your lands run out"
+          "Resolve the sacrifice before blinking",
+          "Blink a token copy instead",
+          "Stack the sacrifice first, then Closet's blink"
         ],
-        "best": "Yes, each combat makes four mana and the next costs three",
+        "best": "Stack the sacrifice first, then Closet's blink",
         "ok": [],
-        "why": "Goldspan makes each Treasure worth two mana. It makes one by attacking, and Ragavan makes one when it connects.",
+        "why": "Closet resolves first. Atsushi returns as a new object that the delayed sacrifice cannot find.",
         "wrong": {
-          "No, the Assault costs five and two Treasures make four": "Zirda takes {2} off, so it costs {1}{R}{R}.",
-          "No, the Assault cannot be used after combat": "It works in your second main phase, and each use gives you another one.",
-          "Only until your lands run out": "Two Treasures cover the whole cost, so you need no lands after the first."
+          "Resolve the sacrifice before blinking": "Atsushi is already gone when Closet tries to blink its target.",
+          "Blink a token copy instead": "A token does not return from exile."
         },
         "open": false,
-        "situation": "Your first combat is over and made two Treasures. Your attacks keep getting through."
+        "situation": "Purphoros put the real Atsushi in this turn. Your end step begins; both triggers are yours and nobody interferes."
       },
       {
         "id": "d10",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Aggravated Assault",
+          "Loot, the Pathfinder",
+          "Miirym, Sentinel Wyrm",
+          "Lathliss, Dragon Queen",
+          "Doubling Season"
+        ],
+        "hand": [
           "Goldspan Dragon"
         ],
-        "hand": [],
-        "mana": "Three Mountains untapped and one Treasure.",
+        "mana": "{3}{R}{R}",
         "tutor": "",
-        "question": "How many more combats can you buy this turn?",
+        "question": "How many additional Dragons do Miirym and Lathliss create when Goldspan enters?",
         "options": [
-          "Three",
-          "One",
-          "As many as you like",
-          "Two"
+          "Two tokens",
+          "An endless chain",
+          "Four tokens"
         ],
-        "best": "Three",
+        "best": "Four tokens",
         "ok": [],
-        "why": "Spend one Treasure with one Mountain each time, never two Treasures. Goldspan attacks again for a new one, and the Mountains run out after three.",
+        "why": "Miirym makes two Goldspan copies; Lathliss makes two 5/5s. Token Dragons trigger neither engine again.",
         "wrong": {
-          "One": "The new combat makes another Treasure, so you can go again.",
-          "Two": "After the second you still hold a Treasure and one Mountain, which is three mana.",
-          "As many as you like": "Each combat makes two mana and the next one costs three."
+          "Two tokens": "Season doubles both token events.",
+          "An endless chain": "Both engines require another nontoken Dragon."
         },
         "open": false,
-        "situation": "Goldspan has attacked once and made that Treasure. You have no other mana source."
+        "situation": ""
       },
       {
         "id": "d11",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Sneak Attack"
+          "Loot, the Pathfinder",
+          "Goldspan Dragon"
         ],
-        "hand": [
-          "Atsushi, the Blazing Sky",
-          "Goldspan Dragon",
-          "Thundermaw Hellkite",
-          "Lathliss, Dragon Queen"
-        ],
-        "mana": "{R} untapped.",
+        "hand": [],
+        "mana": "One Treasure",
         "tutor": "",
-        "question": "You want the most mana next turn. Which do you sneak in?",
+        "question": "When should you spend that Treasure if Goldspan will leave before your next turn?",
         "options": [
-          "Thundermaw Hellkite",
-          "Goldspan Dragon",
-          "Lathliss, Dragon Queen",
-          "Atsushi, the Blazing Sky"
+          "After Goldspan leaves, still for two",
+          "Keep it floating into the next turn",
+          "Before Goldspan leaves, for two mana"
         ],
-        "best": "Goldspan Dragon",
-        "ok": [
-          "Atsushi, the Blazing Sky"
-        ],
-        "why": "Goldspan attacks and makes a Treasure worth {R}{R}. Use it after combat to sneak in Lathliss, then Atsushi. Atsushi dies into three Treasures and Lathliss leaves a 5/5 Dragon. Atsushi alone also leaves three Treasures.",
+        "best": "Before Goldspan leaves, for two mana",
+        "ok": [],
+        "why": "The two-mana ability works while Goldspan remains. Spend that mana in the same step or phase; floating it across a step boundary does not preserve it.",
         "wrong": {
-          "Thundermaw Hellkite": "It hits hard but leaves you no mana.",
-          "Lathliss, Dragon Queen": "Lathliss alone makes no mana."
+          "After Goldspan leaves, still for two": "Without another Goldspan, the ordinary Treasure only makes one.",
+          "Keep it floating into the next turn": "Mana normally empties at step and phase boundaries."
         },
         "open": false,
-        "situation": "It is before combat on your turn, and Goldspan could attack safely."
+        "situation": "No replacement effect, another Goldspan or effect preserving mana is present."
       },
       {
         "id": "d12",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Sneak Attack",
+          "Loot, the Pathfinder",
           "Draconic Visitor",
           "Scourge of Valkas",
           "Atsushi, the Blazing Sky"
@@ -2377,57 +2529,55 @@
         "hand": [],
         "mana": "",
         "tutor": "",
-        "question": "You choose Atsushi's Treasure mode. What happens?",
+        "question": "Atsushi dies and you choose three Treasures. What happens?",
         "options": [
-          "Three Treasures, and no damage",
-          "Three 5/5 Dragons, and no damage",
-          "Three 5/5 Dragons, and 15 damage from Scourge",
-          "Three Treasures and three 5/5 Dragons"
+          "Three Treasures and three Dragons",
+          "Three Dragons and no triggers",
+          "Three Treasures and no damage",
+          "Three 5/5 Dragons and 15 Scourge damage"
         ],
-        "best": "Three 5/5 Dragons, and 15 damage from Scourge",
+        "best": "Three 5/5 Dragons and 15 Scourge damage",
         "ok": [],
-        "why": "Visitor, Scourge and three new Dragons make five, so each of three triggers deals 5. The new Dragons stay.",
+        "why": "Atsushi is gone; Visitor, Scourge and three new tokens make five Dragons. Three triggers each count five.",
         "wrong": {
-          "Three Treasures, and no damage": "Draconic Visitor replaces artifact tokens with Dragons.",
-          "Three Treasures and three 5/5 Dragons": "The Dragons are made instead of the Treasures, not as well as them.",
-          "Three 5/5 Dragons, and no damage": "Scourge of Valkas triggers for each new Dragon."
+          "Three Treasures and three Dragons": "Visitor replaces the Treasures rather than adding Dragons alongside them.",
+          "Three Dragons and no triggers": "Scourge sees token Dragons too.",
+          "Three Treasures and no damage": "Visitor replaces the artifact tokens."
         },
         "open": false,
-        "situation": "Sneak Attack put Atsushi in, and it is being sacrificed at your end step."
+        "situation": ""
       },
       {
         "id": "d13",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Sneak Attack"
+          "Loot, the Pathfinder",
+          "Lathliss, Dragon Queen"
         ],
         "hand": [
-          "Lathliss, Dragon Queen",
           "Scourge of Valkas"
         ],
-        "mana": "{R}{R} untapped.",
+        "mana": "{2}{R}{R}{R}",
         "tutor": "",
-        "question": "Both go in this turn. How?",
+        "question": "For maximum entry damage, which trigger resolves first?",
         "options": [
-          "Only Scourge, and hold Lathliss",
-          "Lathliss, then Scourge, resolving Lathliss's trigger first",
-          "Lathliss, then Scourge, resolving Scourge's own trigger first",
-          "Scourge, then Lathliss"
+          "Scourge's own entry trigger",
+          "Neither triggers until combat",
+          "Lathliss's token trigger"
         ],
-        "best": "Lathliss, then Scourge, resolving Lathliss's trigger first",
+        "best": "Lathliss's token trigger",
         "ok": [],
-        "why": "Lathliss sees Scourge enter and makes a 5/5 that stays. With the token out first, both Scourge triggers deal 3.",
+        "why": "The token enters before Scourge's original trigger resolves, so two triggers each count three Dragons: six damage.",
         "wrong": {
-          "Scourge, then Lathliss": "Lathliss sees no new Dragon. You get 1 damage, then 2, and no token.",
-          "Lathliss, then Scourge, resolving Scourge's own trigger first": "That first trigger counts only two Dragons, for 5 damage in total.",
-          "Only Scourge, and hold Lathliss": "That is 1 damage and no token."
+          "Scourge's own entry trigger": "That deals two first, then the token's trigger deals three: five total.",
+          "Neither triggers until combat": "Both trigger on entering."
         },
-        "open": false
+        "open": false,
+        "situation": ""
       },
       {
         "id": "d14",
         "board": [
-          "Zirda, the Dawnwaker",
+          "Loot, the Pathfinder",
           "Belbe's Portal",
           "Goldspan Dragon",
           "Scourge of Valkas"
@@ -2437,264 +2587,220 @@
           "Glorybringer",
           "Lathliss, Dragon Queen"
         ],
-        "mana": "{1} untapped.",
+        "mana": "{3}",
         "tutor": "",
-        "question": "Belbe's Portal is set to Dragon. Which do you put in to get your attack through?",
+        "question": "Portal is set to Dragon. Which clears the flying blockers for this attack?",
         "options": [
           "Glorybringer",
-          "Thundermaw Hellkite",
-          "Lathliss, Dragon Queen"
+          "Lathliss, Dragon Queen",
+          "Thundermaw Hellkite"
         ],
         "best": "Thundermaw Hellkite",
         "ok": [],
-        "why": "Thundermaw deals 1 damage to every flyer your opponents control, which kills the tokens. It has haste.",
+        "why": "Its entry deals one damage to every opposing flyer and taps those creatures; it also has haste.",
         "wrong": {
-          "Glorybringer": "It removes at most one blocker when it attacks.",
-          "Lathliss, Dragon Queen": "The Portal gives no haste and Lathliss clears no blockers."
+          "Glorybringer": "Exert can remove at most one non-Dragon blocker after attackers are declared.",
+          "Lathliss, Dragon Queen": "It does not remove the blockers and Portal gives it no haste."
         },
         "open": false,
-        "situation": "It is your main phase. Each opponent has several 1/1 flying tokens."
+        "situation": "Each opponent has several 1/1 flying tokens. It is your precombat main phase."
       },
       {
         "id": "d15",
         "board": [
-          "Kiki-Jiki, Mirror Breaker",
+          "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
           "Glorybringer"
         ],
         "hand": [],
-        "mana": "",
+        "mana": "{1}",
         "tutor": "",
-        "question": "How do you kill that creature and lose the least?",
+        "question": "How do you remove the 4-toughness non-Dragon while keeping the real Glorybringer ready next turn?",
         "options": [
-          "Copy it and exert both",
           "Exert only the original",
-          "Copy it and exert neither",
+          "Exert neither",
           "Copy Glorybringer and exert only the copy"
         ],
         "best": "Copy Glorybringer and exert only the copy",
         "ok": [],
-        "why": "The copy is sacrificed at end of turn anyway, so exerting it costs nothing.",
+        "why": "The Reflection copy has haste and is due to be sacrificed anyway; the original need not skip an untap.",
         "wrong": {
-          "Exert only the original": "The original then stays tapped through your next untap step.",
-          "Copy it and exert both": "One 4 damage hit is enough, and the original stays tapped for nothing.",
-          "Copy it and exert neither": "No exert means no damage to the creature."
+          "Exert only the original": "It then skips your next untap.",
+          "Exert neither": "There is no four-damage exert trigger."
         },
         "open": false,
-        "situation": "The defending player has one creature. It has 4 toughness and is not a Dragon."
+        "situation": "Fable is on its untapped Reflection side and can tap. The defending creature can be targeted, and the attack can proceed."
       },
       {
         "id": "d16",
         "board": [
-          "Zirda, the Dawnwaker"
+          "Loot, the Pathfinder"
         ],
         "hand": [
-          "Kiki-Jiki, Mirror Breaker",
-          "Gamble",
-          "Goldspan Dragon"
+          "Gamble"
         ],
-        "mana": "Six untapped, with plenty of red.",
+        "mana": "{R} for Gamble; other resources depend on the position.",
         "tutor": "",
-        "question": "You hold Kiki-Jiki and Gamble. What now?",
+        "question": "Is a small-hand Gamble a guaranteed way to finish a combo?",
         "options": [
-          "Cast Goldspan Dragon, then Gamble for Conscripts",
-          "Cast Kiki-Jiki, then Gamble for Conscripts",
-          "Cast Kiki-Jiki and hold Gamble",
-          "Gamble for Conscripts first"
+          "Yes, searching protects that card",
+          "Yes, Loot can always draw three before Gamble",
+          "No, the random discard can lose the searched card or a held piece"
         ],
-        "best": "Cast Kiki-Jiki and hold Gamble",
+        "best": "No, the random discard can lose the searched card or a held piece",
         "ok": [],
-        "why": "You said you rarely Gamble while holding a combo piece. Wait for more cards in hand.",
+        "why": "Count the hand after the search. The guide favours a large hand, rather than assuming the tutor succeeds.",
         "wrong": {
-          "Cast Kiki-Jiki, then Gamble for Conscripts": "You would hold two cards, so half the time you discard Conscripts.",
-          "Gamble for Conscripts first": "You would hold three cards, so you lose Kiki-Jiki or Conscripts two times in three.",
-          "Cast Goldspan Dragon, then Gamble for Conscripts": "Your hand would be only the two combo pieces, so you lose one for certain."
+          "Yes, searching protects that card": "Nothing excludes the searched card from the discard.",
+          "Yes, Loot can always draw three before Gamble": "Loot needs an unused draw exhaust, an untap and blue mana."
         },
-        "open": false
+        "open": false,
+        "situation": "This is a general sequencing question; no specific combo completion is assumed."
       },
       {
         "id": "d17",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Kiki-Jiki, Mirror Breaker"
+          "Loot, the Pathfinder",
+          "Planar Bridge",
+          "Deadeye Navigator"
         ],
-        "hand": [
-          "Gamble",
-          "Mountain",
-          "Swords to Plowshares",
-          "Path to Exile",
-          "Chaos Warp",
-          "Deflecting Swat",
-          "Lightning Greaves"
-        ],
-        "mana": "Six untapped, with plenty of red.",
-        "tutor": "Gamble",
-        "question": "You cast Gamble. What do you find?",
+        "hand": [],
+        "mana": "{8} for Bridge, plus {G}{U}",
+        "tutor": "Planar Bridge",
+        "question": "What does Bridge find to finish through Loot's blink loop?",
         "options": [
           "Triple Triad",
-          "Zealous Conscripts",
-          "Sneak Attack",
+          "Thran Dynamo",
+          "Mycosynth Lattice",
           "Terror of the Peaks"
         ],
-        "best": "Zealous Conscripts",
+        "best": "Terror of the Peaks",
         "ok": [],
-        "why": "Kiki-Jiki is already out, so this wins now. With seven cards after the search, you lose it only one time in seven.",
+        "why": "Bridge puts Terror in directly. Pair Loot with Deadeye, then run the mana-neutral loop for repeated two-damage Terror triggers.",
         "wrong": {
-          "Sneak Attack": "It does not win by itself, and you hold no Dragon.",
-          "Triple Triad": "It does nothing until your next upkeep.",
-          "Terror of the Peaks": "Strong, but it does not win this turn."
+          "Triple Triad": "It gives no immediate entry damage.",
+          "Thran Dynamo": "More mana alone is not the damage outlet.",
+          "Mycosynth Lattice": "There is no Tyrant here to complete that line."
         },
-        "open": false
+        "open": false,
+        "situation": "Loot is untapped with unused mana exhaust, paired with Deadeye, and no responses or damage prevention interfere."
       },
       {
         "id": "d18",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Goldspan Dragon",
-          "Ragavan, Nimble Pilferer"
+          "Loot, the Pathfinder",
+          "Doubling Season"
         ],
         "hand": [
-          "Enlightened Tutor"
+          "Sarkhan, Dragonsoul"
         ],
-        "mana": "{W} now. Six lands, with red, untap on your turn.",
-        "tutor": "Enlightened Tutor",
-        "question": "What does Enlightened Tutor put on top?",
+        "mana": "{4}{R}{R}",
+        "tutor": "",
+        "question": "What does Sarkhan enter with, and what can he do immediately?",
         "options": [
-          "Aggravated Assault",
-          "Sol Ring",
-          "Sneak Attack",
-          "Helm of the Host"
+          "Five loyalty; wait two turns",
+          "Ten loyalty, but +2 becomes +4",
+          "Ten loyalty; activate twice without blinking",
+          "Ten loyalty; activate −9"
         ],
-        "best": "Aggravated Assault",
+        "best": "Ten loyalty; activate −9",
         "ok": [],
-        "why": "Both Treasure sources are out, so this is the last piece. Cast it, attack, and the Treasures pay {1}{R}{R} each time.",
+        "why": "Entering loyalty counters are doubled by Season, so the −9 can search out all desired Dragon creature cards.",
         "wrong": {
-          "Sneak Attack": "You hold no Dragon to put in with it.",
-          "Helm of the Host": "It copies, but it gives no extra combat.",
-          "Sol Ring": "More mana does not end the game here."
+          "Five loyalty; wait two turns": "Season doubles the entering counters.",
+          "Ten loyalty, but +2 becomes +4": "Adding loyalty to pay an activation cost is not an effect and is not doubled.",
+          "Ten loyalty; activate twice without blinking": "The normal once-per-permanent loyalty-activation limit still applies."
         },
         "open": false,
-        "situation": "It is the end step of the player before you."
+        "situation": "It is your main phase with the stack empty after Sarkhan resolves."
       },
       {
         "id": "d19",
         "board": [
-          "Zirda, the Dawnwaker"
+          "Loot, the Pathfinder",
+          "Displacer Kitten",
+          "Sarkhan, Dragonsoul"
         ],
         "hand": [
-          "Enlightened Tutor",
-          "Terror of the Peaks",
-          "Lathliss, Dragon Queen",
-          "Glorybringer"
+          "Sol Ring"
         ],
-        "mana": "{W} now. Five mana on your turn, two of it red.",
-        "tutor": "Enlightened Tutor",
-        "question": "What does Enlightened Tutor put on top?",
+        "mana": "{1}",
+        "tutor": "",
+        "question": "What can Kitten do when you cast Sol Ring after a loyalty activation?",
         "options": [
-          "Mycosynth Lattice",
-          "Quicksilver Amulet",
-          "Aggravated Assault",
-          "Sneak Attack"
+          "Nothing: Kitten only blinks creatures",
+          "Activate Sarkhan during the Kitten trigger",
+          "Keep the old loyalty total",
+          "Blink Sarkhan; activate the returned walker in your main phase after the stack clears"
         ],
-        "best": "Sneak Attack",
-        "ok": [
-          "Quicksilver Amulet"
-        ],
-        "why": "Sneak Attack costs four, then {R} attacks with a Dragon the same turn. Quicksilver Amulet keeps the Dragons, but you cannot use it until your lands untap again.",
+        "best": "Blink Sarkhan; activate the returned walker in your main phase after the stack clears",
+        "ok": [],
+        "why": "Kitten can blink a nonland permanent. The returned Sarkhan is a fresh object at starting loyalty, with a fresh activation allowance.",
         "wrong": {
-          "Aggravated Assault": "You have none of its mana pieces. You said you do not search for it from scratch.",
-          "Mycosynth Lattice": "It costs six, and without Hellkite Tyrant it does little here."
+          "Nothing: Kitten only blinks creatures": "It targets a nonland permanent.",
+          "Activate Sarkhan during the Kitten trigger": "Loyalty abilities normally require your main phase and an empty stack.",
+          "Keep the old loyalty total": "The new object starts at its starting loyalty, modified by any relevant replacement effects."
         },
         "open": false,
-        "situation": "It is the end step of the player before you."
+        "situation": "You are in your main phase and do not control Doubling Season."
       },
       {
         "id": "d20",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Quicksilver Amulet"
+          "Loot, the Pathfinder",
+          "Deadeye Navigator",
+          "Summon: Bahamut"
         ],
-        "hand": [
-          "Enlightened Tutor"
-        ],
-        "mana": "{W} now. Two more for the Amulet on your turn.",
-        "tutor": "Enlightened Tutor",
-        "question": "Which of these Dragons can Enlightened Tutor find?",
+        "hand": [],
+        "mana": "{1}{U}",
+        "tutor": "",
+        "question": "An opposing enchantment must be removed. What does a Bahamut blink do?",
         "options": [
-          "Goldspan Dragon",
-          "Terror of the Peaks",
-          "Summon: Bahamut",
-          "Lathliss, Dragon Queen"
+          "Return at its previous chapter",
+          "Nothing: a Saga cannot be a creature blink target",
+          "Return at chapter I and destroy up to one target nonland permanent"
         ],
-        "best": "Summon: Bahamut",
+        "best": "Return at chapter I and destroy up to one target nonland permanent",
         "ok": [],
-        "why": "Summon: Bahamut is an enchantment creature. Put it in with the Amulet and destroy a nonland permanent.",
+        "why": "A new Saga enters with its first lore counter; its chapter I trigger can target the enchantment.",
         "wrong": {
-          "Goldspan Dragon": "It is only a creature card.",
-          "Terror of the Peaks": "It is only a creature card.",
-          "Lathliss, Dragon Queen": "It is only a creature card."
+          "Return at its previous chapter": "Lore counters are not retained through exile.",
+          "Nothing: a Saga cannot be a creature blink target": "Bahamut is an enchantment creature."
         },
         "open": false,
-        "situation": "It is the end step of the player before you."
+        "situation": "Deadeye is paired with the real Bahamut, and no other replacement effect changes its lore counters."
       },
       {
         "id": "d21",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Planar Bridge",
-          "Kiki-Jiki, Mirror Breaker"
-        ],
-        "hand": [],
-        "mana": "{6} untapped.",
-        "tutor": "Planar Bridge",
-        "question": "What does Planar Bridge find?",
-        "options": [
-          "Mycosynth Lattice",
-          "Zealous Conscripts",
-          "Sneak Attack",
-          "Terror of the Peaks"
-        ],
-        "best": "Zealous Conscripts",
-        "ok": [],
-        "why": "Conscripts enters, Kiki-Jiki copies it, and each copy untaps Kiki-Jiki. The Bridge costs {6} with Zirda.",
-        "wrong": {
-          "Terror of the Peaks": "Strong, but it does not win now.",
-          "Sneak Attack": "You have no cards in hand to put in.",
-          "Mycosynth Lattice": "Without Hellkite Tyrant it does not win."
-        },
-        "open": false
-      },
-      {
-        "id": "d22",
-        "board": [
-          "Zirda, the Dawnwaker",
+          "Loot, the Pathfinder",
           "Planar Bridge",
           "Hellkite Tyrant"
         ],
         "hand": [],
-        "mana": "{6} untapped.",
+        "mana": "{8}",
         "tutor": "Planar Bridge",
-        "question": "What does Planar Bridge find to win the game?",
+        "question": "What does Bridge fetch to win at your next upkeep?",
         "options": [
-          "Mycosynth Lattice",
           "Thran Dynamo",
           "Terror of the Peaks",
-          "The Fire Crystal"
+          "The Fire Crystal",
+          "Mycosynth Lattice"
         ],
         "best": "Mycosynth Lattice",
         "ok": [],
-        "why": "With Mycosynth Lattice every permanent is an artifact, so Hellkite Tyrant wins at your upkeep.",
+        "why": "All your permanents become artifacts, so the twenty-artifact condition holds when the upkeep trigger would trigger and when it resolves.",
         "wrong": {
-          "The Fire Crystal": "It adds one artifact, far short of twenty.",
-          "Thran Dynamo": "It adds one artifact, far short of twenty.",
-          "Terror of the Peaks": "It adds a big threat, not a win."
+          "Thran Dynamo": "That adds only one artifact.",
+          "Terror of the Peaks": "It does not turn the twenty-two permanents into artifacts.",
+          "The Fire Crystal": "That adds only one artifact."
         },
         "open": false,
-        "situation": "It is the end step of the player before you. You control 22 permanents, lands included. Five are artifacts."
+        "situation": "It is the end step before your turn. You control 22 permanents including five artifacts; nothing leaves before the upkeep trigger resolves."
       },
       {
-        "id": "d23",
+        "id": "d22",
         "board": [
-          "Zirda, the Dawnwaker",
+          "Loot, the Pathfinder",
           "Purphoros, Bronze-Blooded",
           "Mycosynth Lattice"
         ],
@@ -2704,168 +2810,192 @@
           "Teeka's Dragon",
           "Summon: Bahamut"
         ],
-        "mana": "One untapped.",
+        "mana": "{2}{R} worth of mana",
         "tutor": "",
-        "question": "Which can Purphoros put in while Mycosynth Lattice is out?",
+        "question": "Which card can Purphoros put in under Lattice?",
         "options": [
           "Goldspan Dragon",
-          "Summon: Bahamut",
           "Terror of the Peaks",
+          "Summon: Bahamut",
           "Teeka's Dragon"
         ],
         "best": "Teeka's Dragon",
         "ok": [],
-        "why": "Under the Lattice Purphoros can put in only artifact creature cards. Teeka's Dragon is one.",
+        "why": "Cards in hand are colourless, so only artifact creature cards qualify. Teeka's Dragon is one; Bahamut is not.",
         "wrong": {
-          "Goldspan Dragon": "Cards in hand are colourless under the Lattice, so it is not a red card.",
-          "Terror of the Peaks": "Cards in hand are colourless under the Lattice, so it is not a red card.",
-          "Summon: Bahamut": "It is an enchantment creature card, not an artifact card, and it is colourless."
+          "Goldspan Dragon": "It is colourless in hand and not an artifact card.",
+          "Terror of the Peaks": "It is colourless in hand and not an artifact card.",
+          "Summon: Bahamut": "It is an enchantment creature, not an artifact card."
         },
-        "open": false
+        "open": false,
+        "situation": ""
+      },
+      {
+        "id": "d23",
+        "board": [
+          "Loot, the Pathfinder",
+          "Mycosynth Lattice"
+        ],
+        "hand": [
+          "Vandalblast"
+        ],
+        "mana": "{4}{R}",
+        "tutor": "",
+        "question": "Which use respects this deck's Rule 0 agreement?",
+        "options": [
+          "Overload to remove all their boards",
+          "Overload only destroys their originally printed artifacts",
+          "Cast normally at a chosen opposing nonland artifact"
+        ],
+        "best": "Cast normally at a chosen opposing nonland artifact",
+        "ok": [],
+        "why": "Never overload Vandalblast with Lattice out: overload would destroy every opposing permanent, including lands.",
+        "wrong": {
+          "Overload to remove all their boards": "With Lattice this includes their lands, violating the agreement.",
+          "Overload only destroys their originally printed artifacts": "Lattice makes all their permanents artifacts."
+        },
+        "open": false,
+        "situation": ""
       },
       {
         "id": "d24",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Kiki-Jiki, Mirror Breaker",
-          "Summon: Bahamut",
-          "Goldspan Dragon"
+          "Loot, the Pathfinder",
+          "Draconic Visitor",
+          "Doubling Season"
         ],
-        "hand": [],
-        "mana": "",
+        "hand": [
+          "Big Score",
+          "Abrade"
+        ],
+        "mana": "{3}{R}",
         "tutor": "",
-        "question": "You need to remove that enchantment. What does Kiki-Jiki copy?",
+        "question": "After discarding Abrade to Big Score, what tokens do you get?",
         "options": [
-          "Goldspan Dragon",
-          "Nothing, Kiki-Jiki cannot copy a Saga",
-          "Summon: Bahamut",
-          "Zirda, the Dawnwaker"
+          "Four Treasures and four Dragons",
+          "Two Dragons",
+          "An endless chain of Dragons",
+          "Four 5/5 Dragons, no Treasures"
         ],
-        "best": "Summon: Bahamut",
+        "best": "Four 5/5 Dragons, no Treasures",
         "ok": [],
-        "why": "The copy enters as a new Saga at chapter one, which destroys up to one nonland permanent.",
+        "why": "Season doubles the two tokens and Visitor replaces artifact tokens with Dragons; either replacement order gives four Dragons here.",
         "wrong": {
-          "Goldspan Dragon": "A copy of Goldspan removes nothing.",
-          "Zirda, the Dawnwaker": "Zirda is legendary. Kiki-Jiki cannot target it.",
-          "Nothing, Kiki-Jiki cannot copy a Saga": "Summon: Bahamut is a nonlegendary creature, so it can be copied."
+          "Four Treasures and four Dragons": "Replacement creates Dragons instead of Treasures.",
+          "Two Dragons": "Season doubles the token count.",
+          "An endless chain of Dragons": "Neither replacement reapplies to the same event, and these cards have no Treasure-on-Dragon-entry trigger."
         },
         "open": false,
-        "situation": "An opponent's enchantment will win them the game soon."
+        "situation": ""
       },
       {
         "id": "d25",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
-          "Zealous Conscripts"
+          "Loot, the Pathfinder",
+          "The Fire Crystal",
+          "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki"
         ],
         "hand": [],
-        "mana": "{4} untapped.",
+        "mana": "{1}",
         "tutor": "",
-        "question": "How many copies of Zealous Conscripts can you make this turn?",
+        "question": "Can a newly transformed Reflection tap this turn?",
         "options": [
-          "Two",
-          "Four",
-          "One",
-          "As many as you like"
+          "Never: it entered this turn",
+          "Yes, for free",
+          "Yes, if it is untapped and you pay {1}"
         ],
-        "best": "Four",
+        "best": "Yes, if it is untapped and you pay {1}",
         "ok": [],
-        "why": "Each copy untaps the Reflection, but every use costs {1}. It is not a free loop.",
+        "why": "The Fire Crystal grants haste to all your creatures, including the new Reflection.",
         "wrong": {
-          "As many as you like": "The Reflection costs {1} each time, and Zirda cannot lower it.",
-          "One": "Each copy's trigger can untap the Reflection, so you can go again.",
-          "Two": "Each use costs only {1}, so four mana pays four times."
+          "Never: it entered this turn": "Haste permits the tap ability.",
+          "Yes, for free": "Its activation still costs {1}."
         },
         "open": false,
-        "situation": "Fable is on its Reflection side and can tap. It is your main phase."
+        "situation": "Your Fable has just transformed into an untapped Reflection. No shroud prevents its chosen target."
       },
       {
         "id": "d26",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Sneak Attack"
+          "Loot, the Pathfinder",
+          "Wood Elves"
         ],
-        "hand": [
-          "Hellkite Tyrant",
-          "Goldspan Dragon",
-          "Glorybringer",
-          "Lathliss, Dragon Queen"
-        ],
-        "mana": "{R} untapped.",
+        "hand": [],
+        "mana": "",
         "tutor": "",
-        "question": "You will attack that player. Which do you sneak in?",
+        "question": "Which of these can Wood Elves find?",
         "options": [
-          "Hellkite Tyrant",
-          "Glorybringer",
-          "Goldspan Dragon",
-          "Lathliss, Dragon Queen"
+          "Steam Vents",
+          "Command Tower",
+          "Haven of the Spirit Dragon",
+          "Breeding Pool"
         ],
-        "best": "Hellkite Tyrant",
+        "best": "Breeding Pool",
         "ok": [],
-        "why": "Hellkite Tyrant takes all their artifacts on a hit. You keep them after it is sacrificed.",
+        "why": "It searches for a Forest card, not necessarily a basic Forest; Breeding Pool is Forest Island.",
         "wrong": {
-          "Goldspan Dragon": "You get one Treasure instead of all their artifacts.",
-          "Glorybringer": "There is no creature for it to hit.",
-          "Lathliss, Dragon Queen": "A big body, but it takes nothing."
+          "Steam Vents": "Island Mountain has no Forest type.",
+          "Command Tower": "It has no Forest type.",
+          "Haven of the Spirit Dragon": "It has no Forest type."
         },
         "open": false,
-        "situation": "One opponent has eight artifacts and no creatures."
+        "situation": "Wood Elves' entry trigger is resolving and each option is still in your library."
       },
       {
         "id": "d27",
         "board": [
-          "Zirda, the Dawnwaker",
-          "Goldspan Dragon"
+          "Loot, the Pathfinder",
+          "Scion of Draco",
+          "Bloom Tender",
+          "Mox Amber",
+          "Mycosynth Lattice"
         ],
         "hand": [],
-        "mana": "{1} untapped.",
+        "mana": "",
         "tutor": "",
-        "question": "How do you finish that player?",
+        "question": "What mana and protection do these cards provide under Lattice?",
         "options": [
-          "Attack with both and pay nothing",
-          "Attack with Zirda alone and hold Goldspan",
-          "Attack with Goldspan, use Zirda after the flyer blocks",
-          "Before blocks, tap Zirda so the flyer cannot block"
+          "Loot's colour identity still gives Amber three colours",
+          "Tender sees coloured land production",
+          "Scion still gives Loot hexproof",
+          "Amber and Tender make no mana; Scion grants no colour-based abilities"
         ],
-        "best": "Before blocks, tap Zirda so the flyer cannot block",
+        "best": "Amber and Tender make no mana; Scion grants no colour-based abilities",
         "ok": [],
-        "why": "Zirda's {1} ability stops one creature from blocking. Use it before blocks are declared.",
+        "why": "Lattice makes permanents colourless; no colours remain for those abilities to inspect. Other working sources can still pay coloured costs through Lattice.",
         "wrong": {
-          "Attack with both and pay nothing": "The flyer blocks Goldspan and Zirda's 3 damage is not enough.",
-          "Attack with Goldspan, use Zirda after the flyer blocks": "Can't block does nothing once the block is made.",
-          "Attack with Zirda alone and hold Goldspan": "Zirda deals 3, and they have 4 life."
+          "Loot's colour identity still gives Amber three colours": "Amber checks a permanent's colour, not commander identity.",
+          "Tender sees coloured land production": "Producing coloured mana does not make a land coloured.",
+          "Scion still gives Loot hexproof": "Loot is colourless under Lattice."
         },
         "open": false,
-        "situation": "One opponent is at 4 life. Their only creature is an untapped flyer. Zirda has been out since your last turn."
+        "situation": ""
       },
       {
         "id": "d28",
         "board": [
-          "Zirda, the Dawnwaker",
+          "Loot, the Pathfinder",
           "The Fire Crystal",
           "Terror of the Peaks"
         ],
         "hand": [],
-        "mana": "{2}{R}{R} now, and the same again after you untap.",
+        "mana": "{4}{R}{R} available, and the same after untapping",
         "tutor": "",
-        "question": "How do you get the most from The Fire Crystal?",
+        "question": "How do you get two Terror copies from two Crystal activations?",
         "options": [
-          "Copy Terror once now, then hold your mana",
-          "Copy Terror once, in your main phase",
-          "Copy Terror now, and again on your turn",
-          "Copy Terror twice in your main phase"
+          "Copy twice in the same main phase without an untap",
+          "Copy only in your main phase",
+          "Copy in the end step before your turn, then again in your main phase"
         ],
-        "best": "Copy Terror now, and again on your turn",
+        "best": "Copy in the end step before your turn, then again in your main phase",
         "ok": [],
-        "why": "A copy made in this end step lasts until your end step. The second copy is seen by two Terrors: 5 damage, then 10.",
+        "why": "The first delayed sacrifice waits until the next end step. Untap Crystal on your turn, pay six again; entry damage is five then ten.",
         "wrong": {
-          "Copy Terror once, in your main phase": "That is one copy and 5 damage.",
-          "Copy Terror twice in your main phase": "The Crystal taps to copy, so it works once until it untaps.",
-          "Copy Terror once now, then hold your mana": "The Crystal untaps with you, so a second copy is there to take."
+          "Copy twice in the same main phase without an untap": "The Crystal taps as part of each activation cost.",
+          "Copy only in your main phase": "That gives only one new Terror and five entry damage."
         },
         "open": false,
-        "situation": "It is the end step of the player before you."
+        "situation": "It is the end step of the player immediately before you. The Crystal is untapped, and no interference prevents either activation."
       }
     ]
   }
