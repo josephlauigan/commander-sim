@@ -379,7 +379,7 @@ impl ManaPool {
 
 /// The pool with the engine's floating mana (rituals, Birgi, Lion's Eye Diamond) added, without changing the game.
 /// Python's `_gather_floating` moves it into the pool for good; `gather_floating` does that.
-fn gathered(g: &Game, p: PlayerId) -> ManaPool {
+pub(crate) fn gathered(g: &Game, p: PlayerId) -> ManaPool {
     let pl = g.player(p);
     let mut pool = pl.pool.clone();
     let f = &pl.mana;
