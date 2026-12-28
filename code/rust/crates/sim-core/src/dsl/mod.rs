@@ -489,6 +489,12 @@ pub fn choose_target(
     src: Option<PermId>,
     spell: Option<CardId>,
 ) -> Option<PermId> {
+    if let Some((_, t)) = ctx.picked.borrow().iter().find(|(s, _)| s == sel) {
+        return match t {
+            Some(crate::human::Target::Perm(m)) => Some(*m),
+            _ => None,
+        };
+    }
     let f = sel.filter.as_ref();
     if let Some(pre) = ctx.target
         && g.perm(pre).on_bf
@@ -510,12 +516,6 @@ pub fn choose_target(
                         || crate::impls::tymna_cards::hexproof_from(g, m, cols)))
         })
         .collect();
-    if let Some((_, t)) = ctx.picked.borrow().iter().find(|(s, _)| s == sel) {
-        return match t {
-            Some(crate::human::Target::Perm(m)) => Some(*m),
-            _ => None,
-        };
-    }
     if crate::human::is_human(g, p) && !cands.is_empty() {
         let t = ask_target(g, p, &cands, sel, src, spell); // practice mode: the person picks
         if let Some(m) = t {
@@ -614,12 +614,11 @@ pub fn execute(
                 continue;
             }
             let harmful = matches!(e.kind.as_str(), "damage" | "destroy" | "exile" | "bounce" | "tuck" | "tap");
-            if let Some(m) = choose_target(g, p, sel, harmful, ctx, src, spell) {
-                if !ctx.picked.borrow().iter().any(|(s, _)| s == sel) {
-                    ctx.picked.borrow_mut().push((sel.clone(), Some(crate::human::Target::Perm(m))));
-                }
-                targets.push(m);
+            let picked = choose_target(g, p, sel, harmful, ctx, src, spell);
+            if !ctx.picked.borrow().iter().any(|(s, _)| s == sel) {
+                ctx.picked.borrow_mut().push((sel.clone(), picked.map(crate::human::Target::Perm)));
             }
+            targets.extend(picked);
         }
     }
     if targets.is_empty() {

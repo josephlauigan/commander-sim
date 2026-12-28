@@ -181,3 +181,23 @@ fn nested_empty_target_scope_does_not_inherit_outer_ward_payment() {
         assert_eq!(g.player(P).pool.total(), 0);
     }
 }
+
+#[test]
+fn a_missing_target_cannot_become_available_after_an_earlier_effect() {
+    for human in [false, true] {
+        let mut g = game();
+        let m = token(&mut g, P, 1);
+        let h = Arc::new(ScriptHuman::from_fn(|_| Answer::Pick(0)));
+        if human {
+            g.humans.add(P, h.clone());
+        }
+        let effects: Vec<_> = serde_json::from_value(serde_json::json!([
+            {"do":"pump","pow":3,"tgh":0,"what":{"sel":"self"}},
+            {"do":"tap","what":{"sel":"target","filter":{"type":"creature","controller":"you","min_pow":4}}}
+        ]))
+        .unwrap();
+        sim_core::dsl::execute(&mut g, P, &effects, Some(m), &mut Default::default(), None, 0).unwrap();
+        assert!(!g.perm(m).tapped, "human={human}");
+        assert!(h.asked_kind("target").is_empty());
+    }
+}

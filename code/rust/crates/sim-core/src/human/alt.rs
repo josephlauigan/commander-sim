@@ -39,23 +39,43 @@ fn needled(g: &Game, c: CardId) -> bool {
 /// a hook option that is an activated ability (unearth, cycling ...) and not a way to cast the card
 fn activated_label(label: &str) -> bool {
     let l = label.to_lowercase();
-    [
-        "unearth",
-        "eternalize",
-        "embalm",
-        "encore",
-        "scavenge",
-        "cycl",
-        "channel",
-        "transmute",
-        "ninjutsu",
-        "bloodrush",
-        "put talon gates",
-        "put it onto the battlefield", // Talon Gates
-        "exile this card",             // Emrakul, the Exigent Doom's {3}, exile this card from your hand
-    ]
-    .iter()
-    .any(|k| l.contains(k))
+    if l.starts_with("cast ") {
+        return false;
+    }
+    // Whole mechanic words: a card name such as Cyclonic Rift is not cycling.
+    let mechanic = l.split(|c: char| !c.is_ascii_alphabetic()).any(|w| {
+        matches!(
+            w,
+            "unearth"
+                | "encore"
+                | "cycling"
+                | "cycle"
+                | "landcycling"
+                | "plainscycling"
+                | "islandcycling"
+                | "swampcycling"
+                | "mountaincycling"
+                | "forestcycling"
+                | "plainscycle"
+                | "channel"
+                | "transmute"
+        )
+    });
+    mechanic
+        || matches!(
+            l.as_str(),
+            "put talon gates onto the battlefield"
+                | "put it onto the battlefield ({4}, at instant speed)"
+                | "radiant solar (discard: venture, gain 3)"
+                | "return reassembling skeleton"
+                | "{1}{b}: return it to the battlefield tapped"
+                | "gryff's boon (graveyard)"
+                | "multani (graveyard)"
+                | "otharri, suns' glory (return from the graveyard)"
+                | "return crown of skemfar to hand"
+                | "postmortem professor (return)"
+        )
+        || label == crate::impls::exigent_doom::LABEL
 }
 
 /// a card whose cast asks the person (specs.rs) and whose hand hook is only the AI's plan for that cast. Dizzy Spell
@@ -115,7 +135,6 @@ fn instant_ability(label: &str) -> bool {
 /// plain cast is left out).
 pub fn gy_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.gy_options) else { return Ok(vec![]) };
-    let needled = needled(g, c);
     if !timing_ok(g, p, c) || crate::engine::values::silenced(g, p) {
         return Ok(vec![]);
     }
@@ -124,8 +143,8 @@ pub fn gy_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> 
         .filter(|o| o.act.is_some() && !plain_cast(o, c) && hand_activation_problem(g, p, c, &o.label).is_none())
         .map(|o| (named(g, c, &o.label), o))
         .collect();
-    if out.is_empty() && !needled {
-        out.extend(forced_gy(g, c)); // (Reassembling Skeleton: an activated ability)
+    if out.is_empty() {
+        out.extend(forced_gy(g, c).filter(|(_, o)| hand_activation_problem(g, p, c, &o.label).is_none()));
     }
     Ok(out)
 }
@@ -255,4 +274,39 @@ fn forced_land(g: &Game, l: PermId) -> Option<(String, Opt)> {
         ),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod label_tests {
+    use super::activated_label;
+    #[test]
+    fn cast_descriptions_are_not_activated_abilities() {
+        for label in [
+            "Cyclonic Rift (overloaded)",
+            "cast it and put it onto the battlefield",
+            "cast Unearth",
+            "cast it face down for {3} (morph / disguise)",
+            "Demonic Embrace (graveyard)",
+            "escape Uro",
+            "Twinned Vision (flashback)",
+            "Rona, Sheoldred's Faithful (graveyard, discarding two cards)",
+        ] {
+            assert!(!activated_label(label), "{label}");
+        }
+    }
+    #[test]
+    fn nonkeyword_hand_and_graveyard_activations_are_recognized() {
+        for label in [
+            "Radiant Solar (discard: venture, gain 3)",
+            "return Reassembling Skeleton",
+            "{1}{B}: return it to the battlefield tapped",
+            "Gryff's Boon (graveyard)",
+            "Multani (graveyard)",
+            "Otharri, Suns' Glory (return from the graveyard)",
+            "return Crown of Skemfar to hand",
+            "Postmortem Professor (return)",
+        ] {
+            assert!(activated_label(label), "{label}");
+        }
+    }
 }
