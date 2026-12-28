@@ -596,7 +596,6 @@ fn bog_witch_board_in_a_child_process() {
 }
 
 #[test]
-#[ignore = "adv8: Bog Witch's unit asks which card is spare, which asks what the mana can pay: endless recursion, open"]
 fn bog_witch_beside_a_card_that_values_mana_or_discards_does_not_recurse() {
     let mut died = vec![];
     for board in [

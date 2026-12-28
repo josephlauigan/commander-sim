@@ -573,6 +573,26 @@ fn devotion(g: &Game, p: PlayerId, c: char) -> u32 {
         .sum()
 }
 
+/// Card valuation may ask what the mana can pay. Do not value a unit's cost again inside that question:
+/// its availability must not justify itself (including abilities copied by Marvin). The guard is thread-local
+/// because look-ahead games may be evaluated concurrently, and is restored even if valuation unwinds.
+fn unit_value<T>(f: impl FnOnce() -> T) -> Option<T> {
+    thread_local! {
+        static VALUING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    }
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            VALUING.set(false);
+        }
+    }
+    if VALUING.replace(true) {
+        return None;
+    }
+    let _reset = Reset;
+    Some(f())
+}
+
 /// The activated ability of p's source m (`spec`) as the board makes it now, for a payment for `pay_for`. None where it
 /// can't be used: it would make nothing, its mana can't be spent on what is being paid for, it was used already this
 /// turn, or there is no card to discard. `manual`: listed for a person tapping by hand
@@ -592,7 +612,8 @@ fn act_of(
     }
     // (a person discards through the card's own ability; the AI only what it can spare, never what it is casting)
     if spec.gives == ActGives::Card
-        && (crate::human::is_human(g, p) || crate::impls::gix_outlets::spare_discard(g, p, pay_for).is_none())
+        && (crate::human::is_human(g, p)
+            || unit_value(|| crate::impls::gix_outlets::spare_discard(g, p, pay_for)).flatten().is_none())
     {
         return None;
     }
