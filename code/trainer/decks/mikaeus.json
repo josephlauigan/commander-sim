@@ -466,27 +466,6 @@
       "without": "One fewer outlet and one fewer Zombie for Gravecrawler."
     },
     {
-      "name": "Castle Locthwain",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you control a Swamp.\n{T}: Add {B}.\n{1}{B}{B}, {T}: Draw a card, then you lose life equal to the number of cards in your hand.",
-      "job": "land",
-      "also": [
-        "draw"
-      ],
-      "quiz": true,
-      "role": "A black land that can draw a card late.",
-      "partners": [
-        "Swamp",
-        "Urborg, Tomb of Yawgmoth",
-        "Necropotence"
-      ],
-      "bad": "It enters tapped without a Swamp, and drawing costs life equal to your hand size.",
-      "without": "One fewer way to use spare mana."
-    },
-    {
       "name": "Chrome Mox",
       "qty": 1,
       "cost": "{0}",
@@ -602,6 +581,24 @@
       ],
       "bad": "It is a sorcery.",
       "without": "You lose the best tutor."
+    },
+    {
+      "name": "Desert of the Glorified",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Desert",
+      "text": "This land enters tapped.\n{T}: Add {B}.\nCycling {1}{B} ({1}{B}, Discard this card: Draw a card.)",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A black land that cycles for {1}{B} when you have enough lands.",
+      "partners": [
+        "Swamp",
+        "Cabal Coffers"
+      ],
+      "bad": "It enters tapped.",
+      "without": "One fewer land you can turn into a card late."
     },
     {
       "name": "Diabolic Intent",
@@ -1703,7 +1700,7 @@
       "Swamp",
       "Urborg, Tomb of Yawgmoth",
       "Barren Moor",
-      "Castle Locthwain",
+      "Desert of the Glorified",
       "Polluted Mire",
       "Takenuma, Abandoned Mire",
       "Chrome Mox"
@@ -2057,7 +2054,7 @@
           "Swamp",
           "Urborg, Tomb of Yawgmoth",
           "Barren Moor",
-          "Castle Locthwain",
+          "Desert of the Glorified",
           "Polluted Mire",
           "Takenuma, Abandoned Mire",
           "Chrome Mox"
@@ -2072,7 +2069,7 @@
           "Swamp",
           "Urborg, Tomb of Yawgmoth",
           "Barren Moor",
-          "Castle Locthwain",
+          "Desert of the Glorified",
           "Polluted Mire",
           "Takenuma, Abandoned Mire"
         ]
@@ -2151,7 +2148,7 @@
         "Swamp",
         "Urborg, Tomb of Yawgmoth",
         "Cabal Coffers",
-        "Castle Locthwain",
+        "Desert of the Glorified",
         "Phyrexian Tower",
         "Dark Ritual"
       ],
@@ -2200,11 +2197,11 @@
         "Bitterblossom",
         "Viscera Seer",
         "Zulaport Cutthroat",
-        "Castle Locthwain",
+        "Desert of the Glorified",
         "Phyrexian Altar"
       ],
       "call": "keep",
-      "plan": "Turn 1: Seer. Turn 2: Bitterblossom. Turn 3: Castle Locthwain untapped, then Phyrexian Altar. Turn 4: Zulaport Cutthroat.",
+      "plan": "Turn 1: Seer. Turn 2: Bitterblossom. Turn 3: Desert of the Glorified tapped, then Zulaport Cutthroat off the Swamps. Turn 4: Phyrexian Altar.",
       "why": "Three lands, a free outlet, a body that never stops and a payoff. It is slow to win but it builds every turn.",
       "open": false
     },
@@ -2260,7 +2257,7 @@
       "id": "h12",
       "cards": [
         "Barren Moor",
-        "Castle Locthwain",
+        "Desert of the Glorified",
         "Phyrexian Arena",
         "Reassembling Skeleton",
         "Nim Deathmantle",
@@ -2268,7 +2265,7 @@
         "Infernal Tribute"
       ],
       "call": "ship",
-      "plan": "Turn 1: Barren Moor tapped. Turn 2: Castle Locthwain tapped, then nothing until it untaps.",
+      "plan": "Turn 1: Barren Moor tapped. Turn 2: Desert of the Glorified tapped, with one mana and nothing to spend it on.",
       "why": "Close, but both lands enter tapped, there is no rock, no free outlet and no tutor.",
       "open": false
     },
