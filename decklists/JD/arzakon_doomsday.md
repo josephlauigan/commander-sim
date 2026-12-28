@@ -323,19 +323,19 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 
 **Commander (1).** Arzakon
 
-**Lands (29).** Blood Crypt, Breeding Pool, Command Tower, Emergence Zone, Flooded Strand, Godless Shrine, Hallowed Fountain, Indatha Triome, Marsh Flats, Misty Rainforest, Overgrown Tomb, Raffine's Tower, Raugrin Triome, Sacred Foundry, Savai Triome, Scalding Tarn, Temple Garden, Urborg Tomb of Yawgmoth, Watery Grave, Zagoth Triome, 3 Plains, 2 Swamp, 2 Island, 1 Mountain, 1 Forest
+**Lands (29).** Blood Crypt, Breeding Pool, Command Tower, Emergence Zone, Flooded Strand, Godless Shrine, Hallowed Fountain, Indatha Triome, Marsh Flats, Misty Rainforest, Overgrown Tomb, Raffine's Tower, Raugrin Triome, Sacred Foundry, Savai Triome, Scalding Tarn, Temple Garden, Urborg, Tomb of Yawgmoth, Watery Grave, Zagoth Triome, Mountain, Forest, 2 Island, 3 Plains, 2 Swamp
 
-**Creatures (11).** Academy Rector, Blightsteel Colossus, Dockside Extortionist, Garth One-Eye, Geist of Saint Thalia, Grand Abolisher, Hexing Squelcher, Kyodai Soul of Kamigawa, Platinum Angel, Voice of Victory, Walking Ballista
+**Creatures (14).** Academy Rector, Blightsteel Colossus, Dockside Extortionist, Garth One-Eye, Geist of Saint Thalia, Grand Abolisher, Hexing Squelcher, Kiki-Jiki, Mirror Breaker, Kyodai, Soul of Kamigawa, Platinum Angel, Voice of Victory, Walking Ballista, Zealous Conscripts, Zirda, the Dawnwaker
 
-**Planeswalkers (1).** Teferi Time Raveler
+**Planeswalkers (1).** Teferi, Time Raveler
 
-**Artifacts (13).** Arcane Signet, Basalt Monolith, Chromatic Lantern, Chrome Mox, Conqueror's Flail, Fellwar Stone, Lotus Petal, Mana Crypt, Mox Diamond, Relic of Sauron, Rings of Brighthearth, Sol Ring, Vedalken Orrery
+**Artifacts (13).** Arcane Signet, Basalt Monolith, Chromatic Lantern, Chrome Mox, Conqueror's Flail, Fellwar Stone, Lotus Petal, Mana Crypt, Mox Diamond, Relic of Sauron, Rings of Brighthearth, Sol Ring, Sword of Feast and Famine
 
-**Enchantments (5).** Leyline of the Guildpact, Near-Death Experience, Necropotence, Planar Collapse, Yawgmoth's Bargain
+**Enchantments (7).** Aggravated Assault, Leyline of the Guildpact, Near-Death Experience, Necropotence, Planar Collapse, Sneak Attack, Yawgmoth's Bargain
 
-**Instants (25).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Dark Ritual, Disenchant, Dovin's Veto, Enlightened Tutor, Flare of Fortitude, Flusterstorm, Force of Negation, Force of Will, Intuition, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor
+**Instants (23).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Dark Ritual, Disenchant, Enlightened Tutor, Flare of Fortitude, Force of Negation, Force of Will, Intuition, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor
 
-**Sorceries (15).** Beseech the Mirror, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Doomsday, Duress, Grim Tutor, Idyllic Tutor, Imperial Seal, Night's Whisper, Ponder, Preordain, Regrowth, Tinker, Yawgmoth's Will
+**Sorceries (12).** Beseech the Mirror, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Doomsday, Duress, Imperial Seal, Night's Whisper, Ponder, Preordain, Tinker, Yawgmoth's Will
 
 ---
 
@@ -344,6 +344,7 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 ```
 1 Academy Rector
 1 Ad Nauseam
+1 Aggravated Assault
 1 Arcane Signet
 1 Arzakon
 1 Basalt Monolith
@@ -364,27 +365,24 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 1 Disenchant
 1 Dockside Extortionist
 1 Doomsday
-1 Dovin's Veto
 1 Duress
 1 Emergence Zone
 1 Enlightened Tutor
 1 Fellwar Stone
 1 Flare of Fortitude
 1 Flooded Strand
-1 Flusterstorm
 1 Force of Negation
 1 Force of Will
 1 Garth One-Eye
 1 Geist of Saint Thalia
 1 Godless Shrine
 1 Grand Abolisher
-1 Grim Tutor
 1 Hallowed Fountain
 1 Hexing Squelcher
-1 Idyllic Tutor
 1 Imperial Seal
 1 Indatha Triome
 1 Intuition
+1 Kiki-Jiki, Mirror Breaker
 1 Kyodai, Soul of Kamigawa
 1 Leyline of the Guildpact
 1 Lim-Dûl's Vault
@@ -408,16 +406,17 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 1 Preordain
 1 Raffine's Tower
 1 Raugrin Triome
-1 Regrowth
 1 Relic of Sauron
 1 Rings of Brighthearth
 1 Sacred Foundry
 1 Savai Triome
 1 Scalding Tarn
 1 Silence
+1 Sneak Attack
 1 Snuff Out
 1 Sol Ring
 1 Swan Song
+1 Sword of Feast and Famine
 1 Swords to Plowshares
 1 Tainted Pact
 1 Teferi's Protection
@@ -426,16 +425,17 @@ The rules and card text the combo turn relies on. Rule numbers are from the Magi
 1 Tinker
 1 Urborg, Tomb of Yawgmoth
 1 Vampiric Tutor
-1 Vedalken Orrery
 1 Voice of Victory
 1 Walking Ballista
 1 Watery Grave
 1 Yawgmoth's Bargain
 1 Yawgmoth's Will
 1 Zagoth Triome
+1 Zealous Conscripts
+1 Zirda, the Dawnwaker
+1 Mountain
 1 Forest
 2 Island
-1 Mountain
 3 Plains
 2 Swamp
 ```

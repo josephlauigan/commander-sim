@@ -119,103 +119,110 @@ Bracket 4. Tell the table before the game:
 
 ## Decklist by type (100)
 
-**Commander (1).** Zirda, the Dawnwaker
+**Commander (1).** Loot, the Pathfinder
 
-**Lands (34).** Arid Mesa, Battlefield Forge, Clifftop Retreat, Command Tower, Exotic Orchard, Furycalm Snarl, Inspiring Vantage, Minas Tirith, Path of Ancestry, Rugged Prairie, Sacred Foundry, War Room, 18 Mountain, 4 Plains
+**Lands (34).** Breeding Pool, Cinder Glade, Command Tower, Exotic Orchard, Haven of the Spirit Dragon, Hinterland Harbor, Karplusan Forest, Ketria Triome, Path of Ancestry, Rejuvenating Springs, Rootbound Crag, Shivan Reef, Spire Garden, Steam Vents, Stomping Ground, Sulfur Falls, Training Center, Yavimaya Coast, 7 Mountain, 6 Forest, 3 Island
 
-**Artifacts (17).** Arcane Signet, Belbe's Portal, Coalition Relic, Fellwar Stone, Helm of the Host, Lightning Greaves, Mind Stone, Mox Amber, Mycosynth Lattice, Planar Bridge, Quicksilver Amulet, Sol Ring, Sword of Feast and Famine, Talisman of Conviction, The Fire Crystal, Thran Dynamo, Urza's Incubator
+**Artifacts (16).** Arcane Signet, Belbe's Portal, Coalition Relic, Conjurer's Closet, Fellwar Stone, Helm of the Host, Lightning Greaves, Mind Stone, Mox Amber, Mycosynth Lattice, Planar Bridge, Quicksilver Amulet, Sol Ring, The Fire Crystal, Thran Dynamo, Urza's Incubator
 
 **Planeswalkers (1).** Sarkhan, Dragonsoul
 
-**Instants (10).** Abrade, Big Score, Chaos Warp, Deflecting Swat, Enlightened Tutor, Lightning Bolt, Path to Exile, Swords to Plowshares, Teferi's Protection, Unexpected Windfall
+**Instants (6).** Abrade, Big Score, Chaos Warp, Deflecting Swat, Lightning Bolt, Unexpected Windfall
 
 **Sorceries (4).** Gamble, Jeska's Will, Seize the Day, Vandalblast
 
-**Creatures (28).** Atsushi, the Blazing Sky, Beast of Burden, Breeches, Brazen Plunderer, Bygone Colossus, Captain Lannery Storm, Draconic Visitor, Dragon's Rage Channeler, Dragonlord's Servant, Dragonspeaker Shaman, Glorybringer, Goldspan Dragon, Grenzo, Havoc Raiser, Hellkite Tyrant, Kiki-Jiki, Mirror Breaker, Lathliss, Dragon Queen, Manaform Hellkite, Purphoros, Bronze-Blooded, Ragavan, Nimble Pilferer, Scion of Draco, Scourge of Valkas, Smaug the Magnificent, Summon: Bahamut, Teeka's Dragon, Terror of the Peaks, Thundermaw Hellkite, Yoshimaru, Ever Faithful, Young Pyromancer, Zealous Conscripts
+**Creatures (34).** Atsushi, the Blazing Sky, Beast of Burden, Birds of Paradise, Bloom Tender, Breeches, Brazen Plunderer, Bygone Colossus, Captain Lannery Storm, Deadeye Navigator, Displacer Kitten, Draconic Visitor, Dragon's Rage Channeler, Dragonlord's Servant, Dragonspeaker Shaman, Glorybringer, Goldspan Dragon, Grenzo, Havoc Raiser, Hellkite Tyrant, Lathliss, Dragon Queen, Manaform Hellkite, Miirym, Sentinel Wyrm, Old Gnawbone, Purphoros, Bronze-Blooded, Ragavan, Nimble Pilferer, Sarkhan, Soul Aflame, Scion of Draco, Scourge of Valkas, Smaug the Magnificent, Summon: Bahamut, Teeka's Dragon, Terror of the Peaks, Thassa, Deep-Dwelling, Thundermaw Hellkite, Wood Elves, Young Pyromancer
 
-**Enchantments (5).** Aggravated Assault, Dragon Tempest, Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, Sneak Attack, Triple Triad
+**Enchantments (4).** Doubling Season, Dragon Tempest, Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, Triple Triad
 
 ## Import list (100)
 
 ```
 1 Abrade
-1 Aggravated Assault
 1 Arcane Signet
-1 Arid Mesa
 1 Atsushi, the Blazing Sky
-1 Battlefield Forge
 1 Beast of Burden
 1 Belbe's Portal
 1 Big Score
+1 Birds of Paradise
+1 Bloom Tender
 1 Breeches, Brazen Plunderer
+1 Breeding Pool
 1 Bygone Colossus
 1 Captain Lannery Storm
 1 Chaos Warp
-1 Clifftop Retreat
+1 Cinder Glade
 1 Coalition Relic
 1 Command Tower
+1 Conjurer's Closet
+1 Deadeye Navigator
 1 Deflecting Swat
+1 Displacer Kitten
+1 Doubling Season
 1 Draconic Visitor
 1 Dragon Tempest
 1 Dragon's Rage Channeler
 1 Dragonlord's Servant
 1 Dragonspeaker Shaman
-1 Enlightened Tutor
 1 Exotic Orchard
 1 Fable of the Mirror-Breaker // Reflection of Kiki-Jiki
 1 Fellwar Stone
-1 Furycalm Snarl
 1 Gamble
 1 Glorybringer
 1 Goldspan Dragon
 1 Grenzo, Havoc Raiser
+1 Haven of the Spirit Dragon
 1 Hellkite Tyrant
 1 Helm of the Host
-1 Inspiring Vantage
+1 Hinterland Harbor
 1 Jeska's Will
-1 Kiki-Jiki, Mirror Breaker
+1 Karplusan Forest
+1 Ketria Triome
 1 Lathliss, Dragon Queen
 1 Lightning Bolt
 1 Lightning Greaves
+1 Loot, the Pathfinder
 1 Manaform Hellkite
-1 Minas Tirith
+1 Miirym, Sentinel Wyrm
 1 Mind Stone
 1 Mox Amber
 1 Mycosynth Lattice
+1 Old Gnawbone
 1 Path of Ancestry
-1 Path to Exile
 1 Planar Bridge
 1 Purphoros, Bronze-Blooded
 1 Quicksilver Amulet
 1 Ragavan, Nimble Pilferer
-1 Rugged Prairie
-1 Sacred Foundry
+1 Rejuvenating Springs
+1 Rootbound Crag
 1 Sarkhan, Dragonsoul
+1 Sarkhan, Soul Aflame
 1 Scion of Draco
 1 Scourge of Valkas
 1 Seize the Day
+1 Shivan Reef
 1 Smaug the Magnificent
-1 Sneak Attack
 1 Sol Ring
+1 Spire Garden
+1 Steam Vents
+1 Stomping Ground
+1 Sulfur Falls
 1 Summon: Bahamut
-1 Sword of Feast and Famine
-1 Swords to Plowshares
-1 Talisman of Conviction
 1 Teeka's Dragon
-1 Teferi's Protection
 1 Terror of the Peaks
+1 Thassa, Deep-Dwelling
 1 The Fire Crystal
 1 Thran Dynamo
 1 Thundermaw Hellkite
+1 Training Center
 1 Triple Triad
 1 Unexpected Windfall
 1 Urza's Incubator
 1 Vandalblast
-1 War Room
-1 Yoshimaru, Ever Faithful
+1 Wood Elves
+1 Yavimaya Coast
 1 Young Pyromancer
-1 Zealous Conscripts
-1 Zirda, the Dawnwaker
-18 Mountain
-4 Plains
+7 Mountain
+6 Forest
+3 Island
 ```

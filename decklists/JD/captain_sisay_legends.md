@@ -260,17 +260,17 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 ## Decklist by type (100)
 **Commander (1).** Captain Sisay
 
-**Lands (34).** Boseiju Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Karn's Bastion, Path of Ancestry, Sunpetal Grove, Temple Garden, Three Tree City, 11 Forest, 12 Plains
+**Lands (34).** Boseiju, Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Karn's Bastion, Minas Tirith, Path of Ancestry, Sunpetal Grove, Temple Garden, Three Tree City, 11 Forest, 11 Plains
 
-**Creatures (34).** All-Fates Stalker, Avenger of Zendikar, Badgermole Cub, Birds of Paradise, Black Panther Wakandan King, Bloom Tender, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn Mother of Machines, Elvish Archdruid, Elvish Mystic, Emiel the Blessed, Eternal Witness, Eyeless Watcher, Faeburrow Elder, Icetill Explorer, Kozilek's Predator, Llanowar Elves, Meltstrider Eulogist, Mirri Weatherlight Duelist, Mondrak Glory Dominus, Paradise Druid, Priest of Titania, Reclamation Sage, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Selvala Heart of the Wilds, Sunpearl Kirin, Tireless Tracker, Witch Enchanter // Witch-Blessed Meadow, Wood Elves
+**Creatures (33).** All-Fates Stalker, Badgermole Cub, Black Panther, Wakandan King, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn, Mother of Machines, Elvish Archdruid, Elvish Mystic, Emiel the Blessed, Eternal Witness, Faeburrow Elder, Icetill Explorer, Llanowar Elves, Loran of the Third Path, Meltstrider Eulogist, Mirri, Weatherlight Duelist, Mondrak, Glory Dominus, Paradise Druid, Priest of Titania, Reclamation Sage, Reki, the History of Kamigawa, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Selvala, Heart of the Wilds, Shalai, Voice of Plenty, Sunpearl Kirin, Thalia, Heretic Cathar, Tireless Tracker, Witch Enchanter // Witch-Blessed Meadow, Yoshimaru, Ever Faithful
 
-**Planeswalkers (2).** Elspeth Storm Slayer, Elspeth Sun's Champion
+**Planeswalkers (2).** Elspeth, Storm Slayer, Elspeth, Sun's Champion
 
-**Enchantments (11).** Awakening Zone, Cathars' Crusade, Darksteel Mutation, Doubling Season, Elven Chorus, Guardian Project, Parallel Lives, Privileged Position, Song of the Dryads, Sphere of Safety, Sylvan Library
+**Enchantments (9).** Cathars' Crusade, Darksteel Mutation, Elven Chorus, Flowering of the White Tree, Guardian Project, Privileged Position, Song of the Dryads, Sphere of Safety, Sylvan Library
 
-**Artifacts (6).** Birthing Pod, Conjurer's Closet, Sol Ring, Talisman of Unity, The Mind Stone, Umezawa's Jitte
+**Artifacts (9).** Birthing Pod, Heroes' Podium, Patriar's Seal, Relic of Legends, Sol Ring, Talisman of Unity, The Mind Stone, Thousand-Year Elixir, Umezawa's Jitte
 
-**Sorceries (5).** Eldritch Evolution, Finale of Devastation, Natural Order, Overwhelming Stampede, Ultima
+**Sorceries (5).** Finale of Devastation, Natural Order, Overwhelming Stampede, Ultima, Urza's Ruinous Blast
 
 **Instants (7).** Akroma's Will, Chord of Calling, Eladamri's Call, Generous Gift, Heroic Intervention, Path to Exile, Worldly Tutor
 
@@ -279,13 +279,9 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 ```
 1 Akroma's Will
 1 All-Fates Stalker
-1 Avenger of Zendikar
-1 Awakening Zone
 1 Badgermole Cub
-1 Birds of Paradise
 1 Birthing Pod
 1 Black Panther, Wakandan King
-1 Bloom Tender
 1 Boseiju, Who Endures
 1 Captain Sisay
 1 Castle Ardenvale
@@ -293,14 +289,11 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Chord of Calling
 1 Command Tower
 1 Conclave Mentor
-1 Conjurer's Closet
 1 Craterhoof Behemoth
 1 Darksteel Mutation
 1 Delighted Halfling
-1 Doubling Season
 1 Dragonlord Dromoka
 1 Eladamri's Call
-1 Eldritch Evolution
 1 Elesh Norn, Mother of Machines
 1 Elspeth, Storm Slayer
 1 Elspeth, Sun's Champion
@@ -311,33 +304,38 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Eternal Witness
 1 Evolving Wilds
 1 Exotic Orchard
-1 Eyeless Watcher
 1 Fabled Passage
 1 Faeburrow Elder
 1 Finale of Devastation
+1 Flowering of the White Tree
 1 Generous Gift
 1 Guardian Project
+1 Heroes' Podium
 1 Heroic Intervention
 1 Icetill Explorer
 1 Karn's Bastion
-1 Kozilek's Predator
 1 Llanowar Elves
+1 Loran of the Third Path
 1 Meltstrider Eulogist
+1 Minas Tirith
 1 Mirri, Weatherlight Duelist
 1 Mondrak, Glory Dominus
 1 Natural Order
 1 Overwhelming Stampede
 1 Paradise Druid
-1 Parallel Lives
 1 Path of Ancestry
 1 Path to Exile
+1 Patriar's Seal
 1 Priest of Titania
 1 Privileged Position
 1 Reclamation Sage
+1 Reki, the History of Kamigawa
+1 Relic of Legends
 1 Restoration Angel
 1 Satyr Wayfinder
 1 Seedborn Muse
 1 Selvala, Heart of the Wilds
+1 Shalai, Voice of Plenty
 1 Sol Ring
 1 Song of the Dryads
 1 Sphere of Safety
@@ -346,14 +344,17 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Sylvan Library
 1 Talisman of Unity
 1 Temple Garden
+1 Thalia, Heretic Cathar
 1 The Mind Stone
+1 Thousand-Year Elixir
 1 Three Tree City
 1 Tireless Tracker
 1 Ultima
 1 Umezawa's Jitte
+1 Urza's Ruinous Blast
 1 Witch Enchanter // Witch-Blessed Meadow
-1 Wood Elves
 1 Worldly Tutor
+1 Yoshimaru, Ever Faithful
 11 Forest
-12 Plains
+11 Plains
 ```
