@@ -466,12 +466,13 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
     assert!(
-        ownership["deck"]["captain_sisay"]["have"]
+        !ownership["deck"]["captain_sisay"]["have"]
             .as_array()
             .unwrap()
             .iter()
             .any(|v| v.as_str() == Some("Emiel the Blessed"))
     );
+    assert!(proxy.iter().any(|v| v.as_str() == Some("Sting, the Glinting Dagger")));
     // 2026-12-24 (JD): Master Chef (a proxy) left for Conjurer's Closet (JD's copy)
     // 2026-12-26 (JD): Inspiring Leader (a proxy) left for All-Fates Stalker and Ojer Taq for Meltstrider Eulogist (both JD's copies)
     for cut in [

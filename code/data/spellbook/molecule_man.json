@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-27",
+  "fetched": "2026-12-28",
   "deck": "molecule_man",
   "commanders": [
     "Molecule Man"
   ],
-  "request_sha256": "8ffb654ca6d3acc70ba9952f1127785c7f034a5f3894062ba833ca049623b951",
+  "request_sha256": "123997b67590729dcf122785199c4844bc2c6344aef35898819afebeca431fcc",
   "identity": "C",
   "included": [
     {

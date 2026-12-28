@@ -86,11 +86,9 @@
 1 Urza's Mine (2xm) 370
 1 Urza's Power Plant (2xm) 371
 1 Urza's Tower (2xm) 372
-1 Void Winnower (sld) 2122
 1 Wasteland (ema) 248
 5 Wastes (eoc) 191
 1 Wayfarer's Bauble (sld) 7113
 1 Whispersilk Cloak (dst) 160
 1 Worn Powerstone (lcc) 120
-1 Zhalfirin Void (afc) 273
 1 Zhulodok, Void Gorger (cmm) 779

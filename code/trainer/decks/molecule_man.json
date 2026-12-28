@@ -1913,28 +1913,6 @@
       "without": "The seven-mana Urza set is gone."
     },
     {
-      "name": "Void Winnower",
-      "qty": 1,
-      "cost": "{9}",
-      "mv": 9,
-      "type": "Creature — Eldrazi",
-      "text": "Your opponents can't cast spells with even mana values. (Zero is even.)\nYour opponents can't block with creatures with even mana values.",
-      "job": "titan",
-      "also": [
-        "answer",
-        "protect"
-      ],
-      "quiz": true,
-      "role": "Stops opponents from casting spells with even mana values.",
-      "partners": [
-        "Scroll Rack",
-        "Endbringer",
-        "Swiftfoot Boots"
-      ],
-      "bad": "Odd mana values still get through, and it does not stop abilities.",
-      "without": "You lose your best lock on opponents' spells."
-    },
-    {
       "name": "Wasteland",
       "qty": 1,
       "cost": "",
@@ -2015,27 +1993,6 @@
       "without": "Less ramp into six."
     },
     {
-      "name": "Zhalfirin Void",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "When this land enters, scry 1. (Look at the top card of your library. You may put that card on the bottom.)\n{T}: Add {C}.",
-      "job": "land",
-      "also": [
-        "free"
-      ],
-      "quiz": true,
-      "role": "Scry 1 as it enters: keep your next draw or send it to the bottom.",
-      "partners": [
-        "Planetarium of Wan Shi Tong",
-        "Molecule Man",
-        "Sensei's Divining Top"
-      ],
-      "bad": "It looks only once.",
-      "without": "One fewer look at your next draw."
-    },
-    {
       "name": "Zhulodok, Void Gorger",
       "qty": 1,
       "cost": "{5}{C}",
@@ -2074,6 +2031,42 @@
       ],
       "bad": "It has no extra ability.",
       "without": "Less reliable {C}, and nothing for the Bauble to find."
+    },
+    {
+      "name": "Rocket Launcher",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4.0,
+      "type": "Artifact",
+      "text": "{2}: This artifact deals 1 damage to any target. Destroy this artifact at the beginning of the next end step. Activate only if you've controlled this artifact continuously since the beginning of your most recent turn.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "With infinite colourless mana from Basalt Monolith and Forsaken Monument, an eligible Launcher deals lethal damage for {2} per point. Otherwise a one-turn mana sink.",
+      "partners": [
+        "Basalt Monolith",
+        "Forsaken Monument",
+        "Inventors' Fair"
+      ],
+      "bad": "Must have been controlled continuously since your most recent turn began. First use schedules destruction at the next end step.",
+      "without": "One fewer infinite-mana damage outlet."
+    },
+    {
+      "name": "Temple of the False God",
+      "qty": 1,
+      "cost": "",
+      "mv": 0.0,
+      "type": "Land",
+      "text": "{T}: Add {C}{C}. Activate only if you control five or more lands.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Taps for {C}{C} only with five or more lands.",
+      "partners": [
+        "Forsaken Monument"
+      ],
+      "bad": "Makes no mana before five lands; do not count as an early land in a keep.",
+      "without": "One fewer late two-mana land."
     }
   ],
   "checklist": {
@@ -2200,11 +2193,12 @@
       "Mox Opal",
       "Everflowing Chalice"
     ],
-    "note": "Keep two to five lands with early mana, or all three Urza lands, even when every spell is expensive. Keep one land only with two rocks you can cast from it. Dark Depths and Eye of Ugin make no mana and are not counted. Ugin's Labyrinth needs a big colourless card to hide.",
+    "note": "Keep two to five lands with early mana, or all three Urza lands, even when every spell is expensive. Keep one land only with two rocks you can cast from it. Dark Depths and Eye of Ugin make no mana and are not counted. Ugin's Labyrinth needs a big colourless card to hide. Temple of the False God makes nothing before five lands; do not count it as an early land.",
     "check_mana": true,
     "dead_lands": [
       "Dark Depths",
-      "Eye of Ugin"
+      "Eye of Ugin",
+      "Temple of the False God"
     ],
     "starts": [
       {
@@ -2366,7 +2360,7 @@
       "cards": [
         "Wastes",
         "Crystal Grotto",
-        "Zhalfirin Void",
+        "Temple of the False God",
         "Swiftfoot Boots",
         "Whispersilk Cloak",
         "Mithril Coat",
@@ -2374,7 +2368,7 @@
       ],
       "call": "ship",
       "plan": "Play lands. The equipment has no creature to go on for many turns.",
-      "why": "Three lands, no ramp, and only support cards for creatures you do not have.",
+      "why": "Only two early mana lands: Temple makes nothing before five lands. No ramp, and only equipment for creatures you do not have.",
       "open": false
     },
     {
@@ -2804,30 +2798,28 @@
         "id": "m13",
         "board": [
           "Molecule Man",
-          "Scroll Rack",
-          "Endbringer"
+          "Basalt Monolith",
+          "Forsaken Monument",
+          "Rocket Launcher"
         ],
-        "hand": [
-          "Void Winnower",
-          "Kozilek, Butcher of Truth"
-        ],
-        "mana": "{1} and {C}{C} open.",
-        "tutor": "Scroll Rack",
-        "question": "Which card do you rack to the top, and when do you draw it?",
+        "hand": [],
+        "mana": "Infinite colourless mana available.",
+        "tutor": "",
+        "question": "Can Rocket Launcher finish the table now?",
         "options": [
-          "Void Winnower, drawn in your draw step",
-          "Void Winnower, drawn with Endbringer now",
-          "Kozilek, drawn with Endbringer now"
+          "Yes, pay {2} per damage",
+          "No, it taps to fire",
+          "Only once this turn"
         ],
-        "best": "Void Winnower, drawn with Endbringer now",
+        "best": "Yes, pay {2} per damage",
         "ok": [],
-        "why": "Winnower is on the battlefield before their main phase. Farewell has an even mana value, so they cannot cast it.",
+        "why": "There is no tap cost or activation limit. Keep paying {2} to deal lethal damage before the next end step destroys it.",
         "wrong": {
-          "Kozilek, drawn with Endbringer now": "Four cards are good, but Farewell can then exile your board.",
-          "Void Winnower, drawn in your draw step": "Farewell resolves before your draw step."
+          "No, it taps to fire": "The activation costs only {2}.",
+          "Only once this turn": "There is no once-per-turn limit."
         },
         "open": false,
-        "situation": "An opponent searched for Farewell, mana value 6, and showed it. It is now that opponent's upkeep. You have not drawn this turn. Endbringer has been out since before your last turn."
+        "situation": "You controlled Launcher continuously since your most recent turn began. It is your main phase."
       },
       {
         "id": "m14",

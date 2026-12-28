@@ -2,18 +2,16 @@
 # policy (ai/plans.rs `config`). JD's Captain Sisay deck (key `captain_sisay`, tiers t3-t4, Bracket 3:
 # decklists/JD/captain_sisay_legends.md, Selesnya legends toolbox).
 # The plan: mana creatures first, then Captain Sisay ({T}: search for a legendary card: she cannot tap the turn she lands
-# without Thousand-Year Elixir; Seedborn Muse untaps her on each opponent's turn), the legend payoffs (Yoshimaru, Reki),
+# without Thousand-Year Elixir or equipped Sting; Seedborn Muse untaps her on each opponent's turn), the legend payoffs (Yoshimaru, Reki),
 # the doublers and whatever legend the table calls for, with Craterhoof Behemoth or Overwhelming Stampede for a wide board.
-# One infinite line: Selvala + Thousand-Year Elixir + Emiel the Blessed (it gains mana only with 5 power among the deck's
-# creatures that persists through each blink, or 4 with Yoshimaru, Cathars' Crusade or Badgermole Cub; see the guide).
-# The `[[line]]` rows count READINESS ONLY: no catalogue combo resolves them and the simulator plays the fair game.
+# No included Commander Spellbook combination remains; combat is the finish.
 # Urza's Ruinous Blast, Loran, Shalai, Thalia and the other answers have no row.
 # PROVISIONAL (2026-12-27, list change, not simulated): every priority and wish below is unmeasured. The keep rule and the
 # tutor order are the generic ones plus these rows. Card behaviour is card code, not a plan row.
 deck = "captain_sisay"
 default = "plan"
 # card engines the tutors want once no line wants a card: the untappers, the doublers and the legend payoffs (PROVISIONAL)
-engines = ["Seedborn Muse", "Thousand-Year Elixir", "Patriar's Seal", "Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Elesh Norn, Mother of Machines", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Cathars' Crusade"]
+engines = ["Seedborn Muse", "Thousand-Year Elixir", "Patriar's Seal", "Sting, the Glinting Dagger", "Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Elesh Norn, Mother of Machines", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Cathars' Crusade"]
 
 [commander]
 prio = 90
@@ -24,18 +22,10 @@ cards = ["Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Thousand-
 value = 60
 
 [[prio]]
-cards = ["Elesh Norn, Mother of Machines", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Emiel the Blessed", "Cathars' Crusade"]
+cards = ["Elesh Norn, Mother of Machines", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Cathars' Crusade"]
 value = 60
 
-# Win lines, best first (the tutors want the first missing piece of the closest line). All READINESS ONLY.
-# Line 1: Selvala + Thousand-Year Elixir + Emiel the Blessed (Spellbook 527-4499-5295, cache fetched 2026-12-28 UTC). The row does
-# not check the power needed for the loop to gain mana. No tutor finds the Elixir (it is not legendary and not a creature).
-[[line]]
-name = "Selvala + Thousand-Year Elixir + Emiel the Blessed"
-kind = "combo"
-spellbook = "527-4499-5295"
-pieces = [["Selvala, Heart of the Wilds"], ["Thousand-Year Elixir"], ["Emiel the Blessed"]]
-
+# Win lines, best first. Readiness only.
 # No-loop finish from the guide: Overwhelming Stampede once the board is wide. Craterhoof Behemoth (and Natural Order) has no
 # line: a line's `when` does not gate the tutors, so a Craterhoof line would make Natural Order put it onto a small board;
 # the `[[wish]]` row below fetches it only at five or more creatures.
@@ -46,10 +36,9 @@ pieces = [["Overwhelming Stampede"]]
 when = ["creatures>=5"]
 
 # What the tutors fetch (Captain Sisay's {T} finds a legendary card; the creature tutors find creatures). PROVISIONAL.
-# The payoffs first, then the loop's creatures once the Elixir is out, then the doublers, then the finisher.
+# The payoffs, untaps, doublers and combat finisher.
 [[wish]]
-cards = ["Emiel the Blessed", "Selvala, Heart of the Wilds"]
-when = ["out:Thousand-Year Elixir"]
+cards = ["Sting, the Glinting Dagger"]
 score = 92
 
 [[wish]]

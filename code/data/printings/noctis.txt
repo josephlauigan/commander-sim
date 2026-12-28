@@ -34,9 +34,7 @@
 1 Imotekh the Stormlord (40k) 169
 3 Island (3ed) 297
 1 Jidoor, Aristocratic Capital // Overture (fin) 311
-1 Karn, Legacy Reforged (mb2) 255
 1 Karn, Scion of Urza (dom) 1
-1 Karn, the Great Creator (sld) 253
 1 Kitesail Freebooter (xln) 110
 1 Kitsa, Otterball Elite (blb) 304
 1 Mana Confluence (sld) 1012a

@@ -361,7 +361,7 @@ fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
     assert!(!loaded.lines.is_empty());
     assert_eq!(loaded.lines.len(), loaded.groups.len());
     assert!(loaded.plan.key_cards.is_empty(), "Heliod, Sun-Crowned left the deck: no key card row");
-    // The wish rows name the loop creatures, legend payoffs, doublers and finisher, and never an X creature a tutor would put onto the
+    // The wish rows name the untap support, legend payoffs, doublers and finisher, and never an X creature a tutor would put onto the
     // battlefield with X = 0 (Genesis Hydra, Wildwood Scourge die as 0/0)
     let wished: BTreeSet<&str> = loaded.plan.wish.iter().flat_map(|w| w.cards.iter().map(String::as_str)).collect();
     let named: BTreeSet<&str> = wished
@@ -370,8 +370,7 @@ fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
         .chain(loaded.lines.iter().flat_map(|(gs, _)| gs.iter().flatten().map(String::as_str)))
         .collect();
     for want in [
-        "Emiel the Blessed",
-        "Selvala, Heart of the Wilds",
+        "Sting, the Glinting Dagger",
         "Yoshimaru, Ever Faithful",
         "Reki, the History of Kamigawa",
         "Elesh Norn, Mother of Machines",
@@ -444,7 +443,7 @@ fn creature_tutor_shuffles_itself_back_after_finding_a_creature() {
     assert!(!g.player(P0).gy.contains(&c));
 }
 
-/// The former loop remains an engine fixture; the live list's loop is checked separately.
+/// The former loop remains an engine fixture; the live list's support is checked separately.
 #[test]
 fn emiel_loop_pieces_have_no_combo_lines_yet() {
     let mut g = position();
@@ -457,9 +456,9 @@ fn emiel_loop_pieces_have_no_combo_lines_yet() {
 }
 
 #[test]
-fn live_emiel_selvala_elixir_loop_has_no_catalogue_execution_yet() {
+fn live_sting_selvala_elixir_support_has_no_catalogue_combo() {
     let mut g = live_position();
-    for name in ["Emiel the Blessed", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
+    for name in ["Sting, the Glinting Dagger", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
         assert!(deck("captain_sisay").cards.iter().any(|n| n == name));
         perm(&mut g, P0, name);
     }
@@ -598,12 +597,12 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         })
         .collect();
     for (heading, count) in [
-        ("Extra searches", 3),
+        ("Extra searches", 4),
         ("Legend payoffs", 4),
         ("Ramp", 13),
         ("Legendary answers", 5),
         ("Doublers", 3),
-        ("Legendary threats", 5),
+        ("Legendary threats", 4),
         ("Finishers", 3),
         ("Tutors", 6),
         ("Removal", 7),
@@ -613,8 +612,8 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
     }
     assert_eq!(packages.iter().map(|p| p.1).sum::<usize>(), 64);
-    // The pieces of the current three-card infinite line are in the 99 and the guide says Bracket 3.
-    for piece in ["Emiel the Blessed", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
+    // The current search and mana support is in the 99 and the guide says Bracket 3.
+    for piece in ["Sting, the Glinting Dagger", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
         assert!(exported.iter().any(|n| n == piece), "{piece} is in the deck");
     }
     assert!(guide.contains("Bracket 3"));
@@ -630,8 +629,8 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
     assert_eq!(
         (creatures, walkers),
-        (34, 2),
-        "34 creature cards (Captain Sisay and Emiel among them), Elspeth, Sun's Champion and Elspeth, Storm Slayer"
+        (33, 2),
+        "33 creature cards (Captain Sisay among them), Elspeth, Sun's Champion and Elspeth, Storm Slayer"
     );
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();

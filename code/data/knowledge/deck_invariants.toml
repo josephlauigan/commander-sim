@@ -515,7 +515,7 @@ confirmed = "2026-12-26"
 [[deck.molecule_man.invariant]]
 name = "Big Eldrazi"
 count = "cards"
-cards = ["Ulamog, the Infinite Gyre", "Ulamog, the Defiler", "Ulamog, the Ceaseless Hunger", "Ulamog's Crusher", "Ulamog's Dreadsire", "Kozilek, Butcher of Truth", "Kozilek, the Great Distortion", "Emrakul, the Exigent Doom", "Artisan of Kozilek", "Desolation Twin", "Spawnsire of Ulamog", "Void Winnower"]
+cards = ["Ulamog, the Infinite Gyre", "Ulamog, the Defiler", "Ulamog, the Ceaseless Hunger", "Ulamog's Crusher", "Ulamog's Dreadsire", "Kozilek, Butcher of Truth", "Kozilek, the Great Distortion", "Emrakul, the Exigent Doom", "Artisan of Kozilek", "Desolation Twin", "Spawnsire of Ulamog"]
 min = 10
 why = "The deck wins by casting these, most often free off the top."
 source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
@@ -602,14 +602,6 @@ why = "Bracket 3 allows three."
 source = "guide: Bracket and Rule 0"
 
 [[deck.captain_sisay.invariant]]
-name = "Emiel"
-count = "cards"
-cards = ["Emiel the Blessed"]
-min = 1
-why = "Emiel is a piece of the deck's one infinite line (with Thousand-Year Elixir and Selvala)."
-source = "guide: How the deck wins; Commander Spellbook"
-
-[[deck.captain_sisay.invariant]]
 name = "Doublers"
 count = "cards"
 cards = ["Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Elesh Norn, Mother of Machines"]
@@ -645,7 +637,7 @@ name = "Finishers"
 count = "cards"
 cards = ["Craterhoof Behemoth", "Finale of Devastation", "Overwhelming Stampede"]
 min = 2
-why = "A loop or a wide board still needs one of these to kill."
+why = "A wide board still needs one of these to finish the game."
 source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
 
 [[deck.captain_sisay.invariant]]
@@ -653,7 +645,7 @@ name = "Protection"
 count = "cards"
 cards = ["Heroic Intervention", "Akroma's Will", "Restoration Angel", "Sunpearl Kirin", "Privileged Position"]
 min = 4
-why = "Sisay and Emiel have no protection of their own and every line needs them."
+why = "Sisay has no protection of her own and the toolbox needs her searches."
 source = "guide: Weak to, Protecting the engine; JD answer 35; floor confirmed by JD 2026-12-26"
 
 [[deck.captain_sisay.invariant]]

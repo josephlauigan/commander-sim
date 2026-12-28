@@ -2,7 +2,7 @@
   "key": "captain_sisay",
   "name": "Captain Sisay",
   "commander": "Captain Sisay",
-  "summary": "Develop mana, use Sisay repeatedly, grow and draw from legends, then finish with a large attack. The Selvala blink line is a bonus when Elixir is drawn.",
+  "summary": "Develop mana, use Sisay repeatedly, grow and draw from legends, then finish with a large attack. Sting gives haste and an untap at each combat.",
   "jobs": [
     {
       "id": "land",
@@ -15,10 +15,10 @@
     {
       "id": "mana",
       "name": "Mana creatures and rocks",
-      "what": "Land Sisay early and pay for the legends she finds, untaps and blinks.",
+      "what": "Land Sisay early and pay for the legends she finds and extra untaps.",
       "feeds": [
         "tutor",
-        "loop",
+        "untap",
         "double"
       ]
     },
@@ -27,7 +27,7 @@
       "name": "Tutors",
       "what": "Find a legend for this board, a nonlegendary creature engine or a combat finisher.",
       "feeds": [
-        "loop",
+        "untap",
         "double",
         "finish",
         "protect",
@@ -35,13 +35,12 @@
       ]
     },
     {
-      "id": "loop",
-      "name": "Loop pieces",
-      "what": "Selvala, Thousand-Year Elixir and Emiel repeat mana taps and blinks; persistent power above four makes mana.",
+      "id": "untap",
+      "name": "Extra searches",
+      "what": "Sting, Elixir, Seal and Muse let Sisay search repeatedly.",
       "feeds": [
-        "finish",
-        "blink",
-        "flow"
+        "tutor",
+        "mana"
       ]
     },
     {
@@ -67,15 +66,15 @@
     {
       "id": "finish",
       "name": "Finishers",
-      "what": "Turn a wide board or a loop into a kill.",
+      "what": "Turn a wide board into a winning attack.",
       "feeds": []
     },
     {
       "id": "protect",
       "name": "Protection",
-      "what": "Keep Sisay, Emiel and the board alive through your big turn.",
+      "what": "Keep Sisay and the board alive through your big turn.",
       "feeds": [
-        "loop",
+        "untap",
         "tutor",
         "finish"
       ]
@@ -94,7 +93,7 @@
       "what": "Draw from legends, grow Yoshimaru and use untappers for more searches.",
       "feeds": [
         "tutor",
-        "loop"
+        "untap"
       ]
     }
   ],
@@ -153,7 +152,6 @@
       "quiz": true,
       "role": "A creature that exiles a non-Assassin creature, so your creature tutors can find removal.",
       "partners": [
-        "Emiel the Blessed",
         "Eladamri's Call",
         "Elesh Norn, Mother of Machines"
       ],
@@ -170,18 +168,17 @@
       "job": "mana",
       "also": [
         "finish",
-        "loop",
+        "untap",
         "blink"
       ],
       "quiz": true,
-      "role": "Extra {G} from mana creatures. Blinked in a loop, it builds huge hasty lands.",
+      "role": "Extra {G} from mana creatures; earthbend supplies a hasty creature land.",
       "partners": [
-        "Emiel the Blessed",
         "Paradise Druid",
         "Faeburrow Elder"
       ],
       "bad": "A land tapped to cast it stays tapped, and the extra mana is only green.",
-      "without": "Less mana from creatures and earthbent lands, and no repeatable earthbend payoff for excess blink mana."
+      "without": "Less mana from creatures and earthbent lands."
     },
     {
       "name": "Birthing Pod",
@@ -219,11 +216,10 @@
       "quiz": true,
       "role": "Banks counters on a land, then moves them for life and a card.",
       "partners": [
-        "Captain Sisay",
-        "Emiel the Blessed"
+        "Captain Sisay"
       ],
       "bad": "With few creatures entering, the counters build slowly.",
-      "without": "You lose a loop outlet that Sisay can find."
+      "without": "You lose a counter payoff and draw source that Sisay can find."
     },
     {
       "name": "Boseiju, Who Endures",
@@ -240,7 +236,6 @@
       "role": "A green land, or channel from hand to destroy an opposing artifact, enchantment or nonbasic land.",
       "partners": [
         "Captain Sisay",
-        "Emiel the Blessed",
         "Mondrak, Glory Dominus"
       ],
       "bad": "Played as a land too early, you lose the answer.",
@@ -317,8 +312,7 @@
       "role": "Either of your colours, untapped, from turn one.",
       "partners": [
         "Captain Sisay",
-        "Llanowar Elves",
-        "Emiel the Blessed"
+        "Llanowar Elves"
       ],
       "bad": "It has no real downside here.",
       "without": "One fewer land that fixes both colours at once."
@@ -338,8 +332,7 @@
       "role": "Each placement of +1/+1 counters on a creature of yours gets one extra. Noncreature lands get no bonus.",
       "partners": [
         "Cathars' Crusade",
-        "Elspeth, Storm Slayer",
-        "Emiel the Blessed"
+        "Elspeth, Storm Slayer"
       ],
       "bad": "Without counter sources it is a 2/2 for two.",
       "without": "Counter-based swings are a bit smaller."
@@ -363,7 +356,7 @@
         "Elvish Archdruid"
       ],
       "bad": "Eight mana is poor value alone: its own trigger makes it a 6/6 with haste and trample for the turn, but gives no haste to others.",
-      "without": "You lose the main way to end a game without the loop."
+      "without": "You lose the main tutor target for a team combat finish."
     },
     {
       "name": "Darksteel Mutation",
@@ -398,11 +391,10 @@
       "role": "Makes your legendary spells uncounterable, in any colour.",
       "partners": [
         "Captain Sisay",
-        "Emiel the Blessed",
         "Mondrak, Glory Dominus"
       ],
       "bad": "Its coloured mana cannot cast nonlegendary spells.",
-      "without": "Blue players can counter Sisay, Emiel and the legendary doublers more easily."
+      "without": "Blue players can counter Sisay and the legendary doublers more easily."
     },
     {
       "name": "Dragonlord Dromoka",
@@ -419,8 +411,7 @@
       "role": "Cannot be countered, and opponents cannot cast spells on your turn.",
       "partners": [
         "Captain Sisay",
-        "Delighted Halfling",
-        "Emiel the Blessed"
+        "Delighted Halfling"
       ],
       "bad": "At six mana she is slow, and they can still use abilities.",
       "without": "You lose the card that shuts off counterspells for your combo turn."
@@ -437,11 +428,10 @@
       "quiz": true,
       "role": "Any creature to your hand at instant speed.",
       "partners": [
-        "Emiel the Blessed",
         "Reclamation Sage"
       ],
       "bad": "You still have to cast what you find.",
-      "without": "One fewer flexible search for Emiel or an answer."
+      "without": "One fewer flexible search for a creature engine or answer."
     },
     {
       "name": "Elesh Norn, Mother of Machines",
@@ -525,7 +515,6 @@
       "role": "All your creatures make any colour, and you cast creatures off the top.",
       "partners": [
         "Captain Sisay",
-        "Emiel the Blessed",
         "Craterhoof Behemoth"
       ],
       "bad": "With no creatures it does nothing for mana.",
@@ -572,29 +561,6 @@
       "without": "Fewer early Sisays."
     },
     {
-      "name": "Emiel the Blessed",
-      "qty": 1,
-      "cost": "{2}{W}{W}",
-      "mv": 4,
-      "type": "Legendary Creature — Unicorn",
-      "text": "{3}: Exile another target creature you control, then return it to the battlefield under its owner's control.\nWhenever another creature you control enters, you may pay {G/W}. If you do, put a +1/+1 counter on it. If it's a Unicorn, put two +1/+1 counters on it instead. ({G/W} can be paid with either {G} or {W}.)",
-      "job": "loop",
-      "also": [
-        "blink",
-        "mana",
-        "protect"
-      ],
-      "quiz": true,
-      "role": "Blinks another creature for {3}, replaying enters triggers and resetting Sisay or Selvala with Elixir.",
-      "partners": [
-        "Selvala, Heart of the Wilds",
-        "Thousand-Year Elixir",
-        "Loran of the Third Path"
-      ],
-      "bad": "Without spare mana he is a 4/4. He cannot blink himself.",
-      "without": "You lose repeatable instant-speed blinks and the blink/mana line."
-    },
-    {
       "name": "Eternal Witness",
       "qty": 1,
       "cost": "{1}{G}{G}",
@@ -608,7 +574,6 @@
       "quiz": true,
       "role": "Returns any card from your graveyard, again with each blink.",
       "partners": [
-        "Emiel the Blessed",
         "Natural Order",
         "Chord of Calling"
       ],
@@ -645,8 +610,7 @@
       "quiz": true,
       "role": "Makes any colour an opponent's lands could make.",
       "partners": [
-        "Captain Sisay",
-        "Emiel the Blessed"
+        "Captain Sisay"
       ],
       "bad": "Against the wrong table it can make neither of your colours.",
       "without": "Slightly less colour fixing."
@@ -681,8 +645,7 @@
       "quiz": true,
       "role": "Makes green and white by itself. Vigilance allows attacking without tapping, but making mana taps it and prevents blocking until it untaps.",
       "partners": [
-        "Captain Sisay",
-        "Emiel the Blessed"
+        "Captain Sisay"
       ],
       "bad": "It costs three, and needs both colours.",
       "without": "Fewer two-mana bursts and less fixing."
@@ -701,12 +664,11 @@
       "quiz": true,
       "role": "Gets a creature from library or graveyard. At X 10 or more, the whole board gets big and hasty.",
       "partners": [
-        "Emiel the Blessed",
         "Selvala, Heart of the Wilds",
         "Craterhoof Behemoth"
       ],
       "bad": "Without big mana it is only a tutor.",
-      "without": "You lose the cleanest same-turn kill from the loop."
+      "without": "You lose the large-mana finisher that gives the team haste."
     },
     {
       "name": "Flowering of the White Tree",
@@ -723,8 +685,7 @@
       "role": "Your legendary creatures get +2/+1 and ward {1}; your nonlegendary creatures get +1/+1.",
       "partners": [
         "Captain Sisay",
-        "Yoshimaru, Ever Faithful",
-        "Emiel the Blessed"
+        "Yoshimaru, Ever Faithful"
       ],
       "bad": "Ward is a tax, not hexproof, and the enchantment does not protect itself.",
       "without": "You lose a cheap searchable team pump and ward for the legends."
@@ -741,7 +702,6 @@
       "quiz": true,
       "role": "Destroys any permanent at instant speed.",
       "partners": [
-        "Emiel the Blessed",
         "Captain Sisay"
       ],
       "bad": "They get a 3/3 Elephant, and indestructible things survive.",
@@ -759,11 +719,10 @@
       "quiz": true,
       "role": "Draws when a nontoken creature enters with no matching name among your other creatures or creature cards in your graveyard.",
       "partners": [
-        "Emiel the Blessed",
         "Eternal Witness",
         "Loran of the Third Path"
       ],
-      "bad": "Tokens draw nothing, and in a loop it can draw out your library.",
+      "bad": "Tokens draw nothing; the draw is mandatory, so count your remaining library.",
       "without": "Less card flow from your creatures."
     },
     {
@@ -800,7 +759,6 @@
       "role": "Two mana beats removal and destroy sweepers at instant speed.",
       "partners": [
         "Captain Sisay",
-        "Emiel the Blessed",
         "Ultima"
       ],
       "bad": "Non-targeting exile, bounce, toughness reduction and sacrifice get through. Hexproof stops opposing targeted versions; indestructible stops destruction and lethal damage.",
@@ -824,7 +782,7 @@
         "Fabled Passage",
         "Tireless Tracker"
       ],
-      "bad": "Its mill can bin a loop piece or finisher.",
+      "bad": "Its mill can bin a legend or finisher.",
       "without": "Slower mana growth and fewer landfalls."
     },
     {
@@ -847,7 +805,7 @@
         "Elspeth, Sun's Champion"
       ],
       "bad": "It makes only colourless mana, and does nothing without counters.",
-      "without": "Fewer uses for spare or loop mana."
+      "without": "Fewer uses for spare mana."
     },
     {
       "name": "Llanowar Elves",
@@ -884,7 +842,6 @@
       "role": "Destroys up to one artifact or enchantment on entering; tapping her draws for you and one opponent.",
       "partners": [
         "Captain Sisay",
-        "Emiel the Blessed",
         "Elesh Norn, Mother of Machines"
       ],
       "bad": "The draw helps an opponent too, and she cannot normally tap the turn she enters.",
@@ -903,7 +860,6 @@
       "role": "Draws a card when your creatures with +1/+1 counters die.",
       "partners": [
         "Cathars' Crusade",
-        "Emiel the Blessed",
         "Heroic Intervention"
       ],
       "bad": "Without counters it is only a 3/3.",
@@ -1024,8 +980,7 @@
       "quiz": true,
       "role": "A two-drop that makes either colour and is hard to target while untapped.",
       "partners": [
-        "Captain Sisay",
-        "Emiel the Blessed"
+        "Captain Sisay"
       ],
       "bad": "Once it taps, the hexproof is gone.",
       "without": "One fewer creature that makes white."
@@ -1061,8 +1016,7 @@
       "quiz": true,
       "role": "One mana exiles a creature at instant speed.",
       "partners": [
-        "Captain Sisay",
-        "Emiel the Blessed"
+        "Captain Sisay"
       ],
       "bad": "Its controller may get a land, which hurts early.",
       "without": "You lose your cheapest instant answer."
@@ -1120,8 +1074,7 @@
       "quiz": true,
       "role": "Gives your other permanents hexproof with no mana held up.",
       "partners": [
-        "Captain Sisay",
-        "Emiel the Blessed"
+        "Captain Sisay"
       ],
       "bad": "It does not stop sweepers, and it can be removed itself.",
       "without": "One fewer permanent shield; Shalai still protects Sisay and other creatures, but not your artifacts or enchantments."
@@ -1140,7 +1093,6 @@
       "quiz": true,
       "role": "Destroys an artifact or enchantment each time it enters.",
       "partners": [
-        "Emiel the Blessed",
         "Loran of the Third Path",
         "Worldly Tutor"
       ],
@@ -1201,12 +1153,12 @@
       "quiz": true,
       "role": "Flash blink that dodges removal or replays an enters trigger.",
       "partners": [
-        "Emiel the Blessed",
+        "Captain Sisay",
         "Reclamation Sage",
         "Eternal Witness"
       ],
       "bad": "Cannot blink Angels, including Shalai. It cannot save a creature from an unconditional sweeper, though resetting counters can beat a power threshold.",
-      "without": "One fewer instant answer to removal on Emiel."
+      "without": "One fewer instant answer to targeted removal on Sisay."
     },
     {
       "name": "Satyr Wayfinder",
@@ -1222,7 +1174,6 @@
       "quiz": true,
       "role": "A cheap body that finds a land.",
       "partners": [
-        "Emiel the Blessed",
         "Icetill Explorer",
         "Eternal Witness"
       ],
@@ -1261,12 +1212,11 @@
       "job": "mana",
       "also": [
         "flow",
-        "loop"
+        "untap"
       ],
       "quiz": true,
       "role": "Turns your biggest creature into that much mana, in any colours.",
       "partners": [
-        "Emiel the Blessed",
         "Thousand-Year Elixir",
         "Heroes' Podium"
       ],
@@ -1365,7 +1315,6 @@
       "quiz": true,
       "role": "Returns another target nonland permanent of yours to hand, or draws by returning a nonland token.",
       "partners": [
-        "Emiel the Blessed",
         "Tireless Tracker",
         "Flowering of the White Tree"
       ],
@@ -1421,8 +1370,7 @@
       "quiz": true,
       "role": "A two-mana rock that makes either colour.",
       "partners": [
-        "Captain Sisay",
-        "Emiel the Blessed"
+        "Captain Sisay"
       ],
       "bad": "Coloured mana costs 1 damage.",
       "without": "One fewer source that fixes both colours early."
@@ -1495,18 +1443,17 @@
       "job": "flow",
       "also": [
         "tutor",
-        "loop",
+        "untap",
         "mana"
       ],
       "quiz": true,
       "role": "Sisay and mana creatures can activate immediately; {1}, {T} untaps a creature for another use.",
       "partners": [
         "Captain Sisay",
-        "Selvala, Heart of the Wilds",
-        "Emiel the Blessed"
+        "Selvala, Heart of the Wilds"
       ],
       "bad": "Does not let new creatures attack. No tutor in this list finds it.",
-      "without": "You lose immediate searches, one extra untap and the haste permission for the blink line."
+      "without": "You lose immediate creature abilities and one extra untap."
     },
     {
       "name": "Three Tree City",
@@ -1523,8 +1470,7 @@
       "role": "Name Elf: {2} and a tap makes one mana per Elf, all in one colour.",
       "partners": [
         "Elvish Archdruid",
-        "Priest of Titania",
-        "Emiel the Blessed"
+        "Priest of Titania"
       ],
       "bad": "Needs {2} up front for coloured mana. With two Elves it filters rather than gains mana; naming another type can be better for the board.",
       "without": "You lose a searchable way to make {W}{W}."
@@ -1564,7 +1510,7 @@
         "Urza's Ruinous Blast",
         "The Mind Stone"
       ],
-      "bad": "It kills your own mana creatures, Sisay and Emiel unless you protect them.",
+      "bad": "It destroys your mana creatures and Sisay unless you protect them.",
       "without": "You lose the broad artifact-and-creature reset. Ruinous Blast and Sun's Champion sweep narrower sets."
     },
     {
@@ -1620,11 +1566,10 @@
       "quiz": true,
       "role": "A white land, or a creature that destroys an opponent's artifact or enchantment.",
       "partners": [
-        "Emiel the Blessed",
         "Eladamri's Call",
         "Cathars' Crusade"
       ],
-      "bad": "Playing the land face normally gives up removal. With Cub animating Meadow, Emiel can blink it back as Witch Enchanter.",
+      "bad": "Playing the land face normally gives up its removal effect.",
       "without": "One fewer flexible land and answer."
     },
     {
@@ -1683,7 +1628,7 @@
         "Craterhoof Behemoth",
         "Llanowar Elves"
       ],
-      "bad": "It makes no white, so Emiel needs other sources.",
+      "bad": "It makes no white, so Sisay needs another source.",
       "without": "Green costs like {G}{G}{G} get much harder."
     },
     {
@@ -1696,14 +1641,34 @@
       "job": "land",
       "also": [],
       "quiz": false,
-      "role": "White source for Sisay, Emiel and Ultima.",
+      "role": "White source for Sisay, Mondrak and Ultima.",
       "partners": [
-        "Emiel the Blessed",
         "Mondrak, Glory Dominus",
         "Castle Ardenvale"
       ],
       "bad": "It makes no green, so your green one-drops need another land.",
       "without": "White costs like {W}{W} get much harder."
+    },
+    {
+      "name": "Sting, the Glinting Dagger",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2.0,
+      "type": "Legendary Artifact — Equipment",
+      "text": "Equipped creature gets +1/+1 and has haste.\nAt the beginning of each combat, untap equipped creature.\nEquipped creature has first strike as long as it's blocking or blocked by a Goblin or Orc.\nEquip {2}",
+      "job": "untap",
+      "also": [
+        "tutor",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Searchable haste and +1/+1; untaps the equipped creature at the beginning of each combat. Up to five Sisay searches per four-player turn cycle by itself.",
+      "partners": [
+        "Captain Sisay",
+        "Selvala, Heart of the Wilds"
+      ],
+      "bad": "Costs {2} to cast and {2} to equip; gives no protection.",
+      "without": "One fewer source of immediate searches and repeated untaps."
     }
   ],
   "checklist": {
@@ -1735,7 +1700,6 @@
       "Birthing Pod"
     ],
     "engine": [
-      "Emiel the Blessed",
       "Sylvan Library",
       "Guardian Project",
       "Tireless Tracker",
@@ -1746,13 +1710,10 @@
       "Reki, the History of Kamigawa",
       "Yoshimaru, Ever Faithful",
       "Thousand-Year Elixir",
-      "Heroes' Podium"
+      "Heroes' Podium",
+      "Sting, the Glinting Dagger"
     ],
-    "combo": [
-      "Emiel the Blessed",
-      "Selvala, Heart of the Wilds",
-      "Thousand-Year Elixir"
-    ],
+    "combo": [],
     "pairs": [],
     "lands": {
       "min": 2,
@@ -1882,7 +1843,7 @@
         "Delighted Halfling",
         "Eternal Witness",
         "Worldly Tutor",
-        "Emiel the Blessed"
+        "Shalai, Voice of Plenty"
       ],
       "call": "keep",
       "plan": "T1 Forest, Llanowar. T2 use both for Mystic and Halfling. T3 Forest, Llanowar, Mystic and Halfling make four for Sisay, with white from Halfling.",
@@ -1944,13 +1905,13 @@
         "Plains",
         "Temple Garden",
         "Paradise Druid",
-        "Emiel the Blessed",
+        "Shalai, Voice of Plenty",
         "Reclamation Sage",
         "Restoration Angel"
       ],
       "call": "keep",
-      "plan": "Turn 1: Temple Garden, tapped. Turn 2: Plains, Paradise Druid. Turn 3: Plains, Sisay. Then Emiel, with Restoration Angel held to save either.",
-      "why": "Three lands, a mana creature, Emiel and protection. No tutor card, but Sisay is one.",
+      "plan": "Develop the lands and mana creature, cast Sisay, then find the legend the board needs. Hold Restoration Angel for targeted removal.",
+      "why": "Three lands, a mana creature, Shalai and protection. Sisay supplies the tutor.",
       "open": false
     },
     {
@@ -2106,11 +2067,11 @@
           "Priest of Titania"
         ],
         "hand": [
-          "Emiel the Blessed"
+          "Mondrak, Glory Dominus"
         ],
         "mana": "Six untapped sources. Only the Plains makes white.",
         "tutor": "Captain Sisay",
-        "question": "You want Emiel on the battlefield this turn. What do you fetch?",
+        "question": "You want Mondrak on the battlefield this turn. What do you fetch?",
         "options": [
           "Three Tree City",
           "Selvala, Heart of the Wilds",
@@ -2119,14 +2080,14 @@
         ],
         "best": "Three Tree City",
         "ok": [],
-        "why": "Play it and name Elf. Pay {2}, tap it, and your three Elves give three white mana. Emiel is cast this turn.",
+        "why": "Play City naming Elf. Pay {2} and tap it: the three Elves provide three white mana, enough for Mondrak.",
         "wrong": {
-          "The Mind Stone": "Casting it uses your Plains, so you still have only one white.",
-          "Selvala, Heart of the Wilds": "She cannot tap the turn she arrives, so she makes no white yet.",
-          "Black Panther, Wakandan King": "He makes no mana."
+          "Selvala, Heart of the Wilds": "She cannot tap this turn without haste.",
+          "Black Panther, Wakandan King": "He makes no mana.",
+          "The Mind Stone": "Casting it spends your existing white; it does not provide the two white needed together."
         },
         "open": false,
-        "situation": "You have not played a land this turn."
+        "situation": "No land has been played this turn."
       },
       {
         "id": "m04",
@@ -2161,33 +2122,29 @@
         "id": "m05",
         "board": [
           "Captain Sisay",
-          "Emiel the Blessed",
-          "Selvala, Heart of the Wilds",
-          "Thousand-Year Elixir",
-          "Dragonlord Dromoka",
           "Forest",
           "Plains"
         ],
         "hand": [],
-        "mana": "The loop has already produced enough mana of every colour.",
+        "mana": "{2} now, then {2} from other untapped sources.",
         "tutor": "Captain Sisay",
-        "question": "You hold no finisher. Which legend turns repeated creature entries into cards?",
+        "question": "Which searchable legend gives Sisay haste and repeated combat untaps?",
         "options": [
-          "Black Panther, Wakandan King",
+          "Sting, the Glinting Dagger",
           "Mondrak, Glory Dominus",
           "Thalia, Heretic Cathar",
           "Mirri, Weatherlight Duelist"
         ],
-        "best": "Black Panther, Wakandan King",
+        "best": "Sting, the Glinting Dagger",
         "ok": [],
-        "why": "Fetch and cast Panther. Blink Selvala to place land counters, then pay {3} to move counters and draw. Stop at Finale and cast it before combat.",
+        "why": "Search for Sting, cast it for {2}, then equip for {2}. It grants haste and untaps Sisay at each combat.",
         "wrong": {
-          "Mondrak, Glory Dominus": "Token doubling does not draw cards here.",
-          "Thalia, Heretic Cathar": "Slows the opponents but does not draw.",
-          "Mirri, Weatherlight Duelist": "Helps attacks but does not turn the entries into cards."
+          "Mondrak, Glory Dominus": "Doubles tokens, not searches.",
+          "Thalia, Heretic Cathar": "Slows opponents, not an untapper.",
+          "Mirri, Weatherlight Duelist": "Controls combat, not an untapper."
         },
         "open": false,
-        "situation": "Your main phase before combat, opponents tapped out, no draw engine already out. Finale is in the library."
+        "situation": "Sisay is ready to search; before combat."
       },
       {
         "id": "m06",
@@ -2228,7 +2185,7 @@
         "board": [
           "Captain Sisay",
           "Yoshimaru, Ever Faithful",
-          "Emiel the Blessed",
+          "Shalai, Voice of Plenty",
           "Llanowar Elves",
           "Elvish Mystic",
           "Priest of Titania",
@@ -2293,41 +2250,6 @@
         "board": [
           "Captain Sisay",
           "Thousand-Year Elixir",
-          "Emiel the Blessed",
-          "Forest",
-          "Forest",
-          "Forest",
-          "Plains",
-          "Plains"
-        ],
-        "hand": [
-          "Finale of Devastation"
-        ],
-        "mana": "One green now; six mana, including at least {G}{G}{G}, after untapping.",
-        "tutor": "Worldly Tutor",
-        "question": "Which creature completes the mana-tap/blink pieces?",
-        "options": [
-          "Selvala, Heart of the Wilds",
-          "Reclamation Sage",
-          "Craterhoof Behemoth",
-          "Reki, the History of Kamigawa"
-        ],
-        "best": "Selvala, Heart of the Wilds",
-        "ok": [],
-        "why": "Tutor Selvala to the top. She costs {1}{G}{G}; Elixir lets her tap immediately. Emiel supplies only four power here, so this is setup until power or a payoff increases.",
-        "wrong": {
-          "Reclamation Sage": "An answer, not the missing mana creature.",
-          "Craterhoof Behemoth": "Costs eight; the six stated mana cannot cast it.",
-          "Reki, the History of Kamigawa": "Draws from legendary casts but does not supply repeated mana."
-        },
-        "open": false,
-        "situation": "End step before your turn; no relevant artifacts or enchantments need removing. No extra pump is out."
-      },
-      {
-        "id": "m10",
-        "board": [
-          "Thousand-Year Elixir",
-          "Selvala, Heart of the Wilds",
           "Dragonlord Dromoka",
           "Forest",
           "Forest",
@@ -2336,30 +2258,61 @@
           "Plains"
         ],
         "hand": [],
-        "mana": "{G}{W} now, at least four mana with {W}{W} next turn.",
+        "mana": "One green now; at least four mana next turn.",
+        "tutor": "Worldly Tutor",
+        "question": "Which creature turns your five-power Dromoka into coloured mana?",
+        "options": [
+          "Selvala, Heart of the Wilds",
+          "Reclamation Sage",
+          "Craterhoof Behemoth",
+          "Reki, the History of Kamigawa"
+        ],
+        "best": "Selvala, Heart of the Wilds",
+        "ok": [],
+        "why": "Selvala pays {G} and taps for five mana in any combination; Elixir permits the ability immediately.",
+        "wrong": {
+          "Reclamation Sage": "Removes a permanent, not a mana source.",
+          "Craterhoof Behemoth": "Costs eight and is a combat finisher.",
+          "Reki, the History of Kamigawa": "Draws for legendary casts, not mana."
+        },
+        "open": false,
+        "situation": "End step before your turn; no answer is needed."
+      },
+      {
+        "id": "m10",
+        "board": [
+          "Captain Sisay",
+          "Forest",
+          "Forest",
+          "Forest",
+          "Plains",
+          "Plains"
+        ],
+        "hand": [],
+        "mana": "{G}{W} now; five mana next turn.",
         "tutor": "Eladamri's Call",
-        "question": "Which creature completes your blink/mana line?",
+        "question": "Which creature gives searches on each opponent's turn?",
         "options": [
           "Craterhoof Behemoth",
           "Eternal Witness",
-          "Emiel the Blessed",
+          "Seedborn Muse",
           "Mondrak, Glory Dominus"
         ],
-        "best": "Emiel the Blessed",
+        "best": "Seedborn Muse",
         "ok": [],
-        "why": "Emiel blinks Selvala; Elixir lets her tap again. Dromoka keeps the maximum power at five, so each pass gains one mana after its four-mana cost.",
+        "why": "Muse untaps your permanents during each other player's untap step. It does not grant haste.",
         "wrong": {
-          "Craterhoof Behemoth": "A combat payoff, not the missing blinker.",
+          "Craterhoof Behemoth": "A combat finisher.",
           "Eternal Witness": "The graveyard is empty.",
-          "Mondrak, Glory Dominus": "This line needs no token doubler."
+          "Mondrak, Glory Dominus": "Token doubling does not untap Sisay."
         },
         "open": false,
-        "situation": "Sisay is in the command zone after two deaths. Empty graveyard; it is an opponent's end step."
+        "situation": "Opponent's end step; Sisay will be ready next turn."
       },
       {
         "id": "m11",
         "board": [
-          "Emiel the Blessed",
+          "Shalai, Voice of Plenty",
           "Llanowar Elves",
           "Elvish Mystic",
           "Delighted Halfling",
@@ -2382,7 +2335,7 @@
         "ok": [
           "Witch Enchanter // Witch-Blessed Meadow"
         ],
-        "why": "The Sage destroys the Prison for three mana, and Emiel can blink it later for another artifact or enchantment.",
+        "why": "Reclamation Sage destroys the Prison for three mana and is an Elf for your mana creatures.",
         "wrong": {
           "Generous Gift": "The Call finds only creature cards.",
           "Boseiju, Who Endures": "Boseiju is a land, and the Call finds only creature cards."
@@ -2394,7 +2347,7 @@
         "id": "m12",
         "board": [
           "Captain Sisay",
-          "Emiel the Blessed",
+          "Shalai, Voice of Plenty",
           "Thousand-Year Elixir",
           "Dragonlord Dromoka",
           "Llanowar Elves",
@@ -2408,7 +2361,7 @@
         ],
         "mana": "Five untapped creatures to convoke plus three untapped lands.",
         "tutor": "Chord of Calling",
-        "question": "Which missing creature can Chord put straight into this line?",
+        "question": "Which missing creature can Chord put straight onto the battlefield for mana?",
         "options": [
           "Selvala, Heart of the Wilds",
           "Craterhoof Behemoth",
@@ -2417,7 +2370,7 @@
         ],
         "best": "Selvala, Heart of the Wilds",
         "ok": [],
-        "why": "X = 3 costs six. Three green creatures can convoke the green pips; the remaining sources cover the generic cost. Dromoka keeps power at five for the loop.",
+        "why": "X = 3 costs six. Three green creatures can convoke the green pips; the remaining sources cover the generic cost. Dromoka keeps Selvala's output at five.",
         "wrong": {
           "Craterhoof Behemoth": "X = 8 costs eleven, beyond these resources.",
           "Reki, the History of Kamigawa": "A draw payoff, not the missing mana producer.",
@@ -2446,18 +2399,18 @@
           "Reclamation Sage",
           "Loran of the Third Path",
           "Eternal Witness",
-          "Emiel the Blessed"
+          "Shalai, Voice of Plenty"
         ],
         "best": "Eternal Witness",
         "ok": [],
-        "why": "Eternal Witness returns Emiel to your hand, and you can recast him on your turn.",
+        "why": "Eternal Witness returns Shalai to your hand, and you can recast her on your turn.",
         "wrong": {
-          "Emiel the Blessed": "He is in your graveyard. Chord searches only your library, and his mana value is above 3.",
-          "Reclamation Sage": "There is nothing you need to destroy, and Emiel stays dead.",
-          "Loran of the Third Path": "An answer does not return Emiel from the graveyard."
+          "Shalai, Voice of Plenty": "She is in your graveyard. Chord searches only your library, and her mana value is above 3.",
+          "Reclamation Sage": "There is nothing you need to destroy, and Shalai stays dead.",
+          "Loran of the Third Path": "An answer does not return Shalai from the graveyard."
         },
         "open": false,
-        "situation": "Emiel was destroyed and is in your graveyard. It is an opponent's end step."
+        "situation": "Shalai was destroyed and is in your graveyard. It is an opponent's end step."
       },
       {
         "id": "m14",
@@ -2475,20 +2428,20 @@
         "hand": [],
         "mana": "Six mana, including {G}{G}.",
         "tutor": "Finale of Devastation",
-        "question": "Emiel is in your graveyard. What does Finale with X = 4 recover?",
+        "question": "Shalai is in your graveyard. What does Finale with X = 4 recover?",
         "options": [
           "Craterhoof Behemoth",
-          "Emiel the Blessed",
+          "Shalai, Voice of Plenty",
           "Reclamation Sage",
           "Eternal Witness"
         ],
-        "best": "Emiel the Blessed",
+        "best": "Shalai, Voice of Plenty",
         "ok": [],
-        "why": "Finale searches library and/or graveyard, so Emiel goes directly onto the battlefield.",
+        "why": "Finale searches library and/or graveyard, so Shalai goes directly onto the battlefield.",
         "wrong": {
           "Craterhoof Behemoth": "Mana value eight exceeds X.",
           "Reclamation Sage": "No target needs removing.",
-          "Eternal Witness": "Returns Emiel to hand, but the six mana has already been spent."
+          "Eternal Witness": "Returns Shalai to hand, but the six mana has already been spent."
         },
         "open": false,
         "situation": "Sisay is unavailable and there is no opposing artifact or enchantment that needs removal."
@@ -2554,7 +2507,7 @@
       {
         "id": "m17",
         "board": [
-          "Emiel the Blessed",
+          "Captain Sisay",
           "Thousand-Year Elixir",
           "Birthing Pod",
           "Llanowar Elves",
@@ -2705,13 +2658,13 @@
           "Delighted Halfling"
         ],
         "hand": [
-          "Emiel the Blessed",
+          "Overwhelming Stampede",
           "Selvala, Heart of the Wilds",
           "Thousand-Year Elixir"
         ],
         "mana": "Eight available mana, including Halfling.",
         "tutor": "Captain Sisay",
-        "question": "You want protection for a future combo turn. Which legend do you fetch and cast?",
+        "question": "You want protection for a future attack turn. Which legend do you fetch and cast?",
         "options": [
           "Mirri, Weatherlight Duelist",
           "Mondrak, Glory Dominus",
@@ -2720,9 +2673,9 @@
         ],
         "best": "Dragonlord Dromoka",
         "ok": [],
-        "why": "Dromoka cannot be countered and stops opposing spells during your turns while she stays out. Abilities remain live. Spending six leaves only two, so this delays assembling the three cards in hand.",
+        "why": "Dromoka cannot be countered and stops opposing spells during your turns while she stays out. Abilities remain live. Spending six leaves only two for other spells.",
         "wrong": {
-          "Mondrak, Glory Dominus": "Token doubling is not part of this mana line.",
+          "Mondrak, Glory Dominus": "Token doubling does not protect your turn.",
           "Mirri, Weatherlight Duelist": "Helps combat, not your spells.",
           "Three Tree City": "Mana does not stop counterspells."
         },
@@ -2732,7 +2685,7 @@
       {
         "id": "m22",
         "board": [
-          "Emiel the Blessed",
+          "Shalai, Voice of Plenty",
           "Forest"
         ],
         "hand": [],
@@ -2760,101 +2713,78 @@
         "id": "m23",
         "board": [
           "Captain Sisay",
-          "Emiel the Blessed",
-          "Selvala, Heart of the Wilds",
-          "Thousand-Year Elixir",
-          "Yoshimaru, Ever Faithful",
-          "Forest",
-          "Forest",
-          "Forest",
-          "Plains",
-          "Plains"
+          "Sting, the Glinting Dagger"
         ],
         "hand": [],
-        "mana": "{G} available to start; Emiel is initially the biggest creature at four power.",
+        "mana": "No extra untap effects.",
         "tutor": "",
-        "question": "No other pump or draw engine is out. What changes as you repeatedly blink Selvala?",
+        "question": "How many searches can Sting alone permit in a four-player turn cycle?",
         "options": [
-          "Yoshimaru grows until Selvala makes more than four",
-          "You immediately net one mana on the first pass",
-          "Reki draws for every blink",
-          "Elixir must tap for every pass"
+          "Five",
+          "Four",
+          "Unlimited"
         ],
-        "best": "Yoshimaru grows until Selvala makes more than four",
+        "best": "Five",
         "ok": [],
-        "why": "Each return is a legendary permanent entering, so Yoshimaru gets a counter. The four-mana passes initially break even; a 5-power Yoshimaru raises Selvala's output to five.",
+        "why": "Search before our combat and after its untap, then once on each opponent's turn at their combat.",
         "wrong": {
-          "You immediately net one mana on the first pass": "Four produced pays {3} to blink and {G} for the next tap.",
-          "Reki draws for every blink": "Blinking is not casting, and Reki is not on this board.",
-          "Elixir must tap for every pass": "Its static permission suffices."
+          "Four": "Our own turn can supply two searches.",
+          "Unlimited": "Each combat supplies one untap, not an unlimited loop."
         },
         "open": false,
-        "situation": "All pieces are out and Selvala is untapped. Decline Emiel's optional counter payments."
+        "situation": "Sting is equipped before our combat; Sisay is untapped. Each player takes one turn and one combat."
       },
       {
         "id": "m24",
         "board": [
-          "Emiel the Blessed",
-          "Selvala, Heart of the Wilds",
-          "Thousand-Year Elixir",
-          "Dragonlord Dromoka",
-          "Forest",
-          "Forest",
-          "Forest",
-          "Plains",
-          "Plains"
+          "Captain Sisay",
+          "Sting, the Glinting Dagger"
         ],
-        "hand": [],
-        "mana": "Enough mana to start the positive loop.",
+        "hand": [
+          "Heroic Intervention"
+        ],
+        "mana": "{1}{G} open.",
         "tutor": "",
-        "question": "You have no finisher and no usable draw or tutor this turn. What do you do?",
+        "question": "Does Sting protect Sisay from targeted removal?",
         "options": [
-          "Reveal the loop and pass",
-          "Hold the loop until it can win",
-          "Make mana in your main phase and bank it for next turn"
+          "No; hold protection",
+          "Yes; haste stops removal",
+          "Yes; untapping counters the removal"
         ],
-        "best": "Hold the loop until it can win",
+        "best": "No; hold protection",
         "ok": [],
-        "why": "JD's rule is to hold the loop when it cannot win this turn; do not expose it for no finish.",
+        "why": "Sting gives haste, +1/+1 and combat untaps, not protection. Intervention can protect the board from targeted destruction.",
         "wrong": {
-          "Reveal the loop and pass": "Gives the table a full turn cycle to answer the pieces.",
-          "Make mana in your main phase and bank it for next turn": "Mana empties as steps and phases end."
+          "Yes; haste stops removal": "Haste changes when a creature can act.",
+          "Yes; untapping counters the removal": "Untapping does not counter a spell."
         },
         "open": false,
-        "situation": "No attack can win this turn; Sisay is unavailable. All opponents remain at 40."
+        "situation": "Sting is equipped; an opponent holds targeted destruction."
       },
       {
         "id": "m25",
         "board": [
-          "Emiel the Blessed",
-          "Selvala, Heart of the Wilds",
-          "Thousand-Year Elixir",
-          "Dragonlord Dromoka",
-          "Forest",
-          "Forest",
-          "Plains"
+          "Captain Sisay",
+          "Sting, the Glinting Dagger"
         ],
-        "hand": [
-          "Heroic Intervention",
-          "Finale of Devastation"
-        ],
-        "mana": "Only {G} is floating; all three lands are tapped. Selvala is untapped.",
+        "hand": [],
+        "mana": "No extra mana needed.",
         "tutor": "",
-        "question": "An opponent can remove Selvala in response to the first blink. Go now or wait?",
+        "question": "When should you use an untapped Sisay before your combat?",
         "options": [
-          "Wait and keep Heroic Intervention ready",
-          "Go now",
-          "Spend the three lands on Finale for X = 1"
+          "Search before combat, then again after Sting untaps her",
+          "Wait until after combat for only one search",
+          "Attack and search while she is tapped"
         ],
-        "best": "Wait and keep Heroic Intervention ready",
+        "best": "Search before combat, then again after Sting untaps her",
         "ok": [],
-        "why": "Selvala makes five; the first blink costs three, leaving two. Intervention would spend those two before Selvala returns, leaving no {G} to activate her again. Wait until you can protect the attempt and keep the restart green.",
+        "why": "Use the existing tap before the combat trigger gives another. Attacking normally taps her again.",
         "wrong": {
-          "Go now": "Intervention in response to removal spends the green needed to restart after Selvala returns.",
-          "Spend the three lands on Finale for X = 1": "All three lands are tapped, so that cast is unavailable."
+          "Wait until after combat for only one search": "Wastes the pre-combat opportunity.",
+          "Attack and search while she is tapped": "The search requires tapping an untapped Sisay."
         },
         "open": false,
-        "situation": "Elixir and all lands are tapped. Opponents have mana open and can use a targeted removal ability on Selvala in response to the first blink; Dromoka does not stop abilities."
+        "situation": "Main phase before combat; no urgent opposing threat."
       },
       {
         "id": "m26",
@@ -2933,7 +2863,7 @@
         "id": "m28",
         "board": [
           "Captain Sisay",
-          "Emiel the Blessed",
+          "Shalai, Voice of Plenty",
           "Selvala, Heart of the Wilds",
           "Thousand-Year Elixir",
           "Dragonlord Dromoka",
@@ -2944,16 +2874,16 @@
         "hand": [
           "Finale of Devastation"
         ],
-        "mana": "The loop has produced as much coloured mana as needed.",
+        "mana": "Twelve mana available, including {G}{G}, from the mana creatures and Elixir untap.",
         "tutor": "",
         "question": "Before combat, how do you turn Finale into a same-turn attack?",
         "options": [
           "Get Craterhoof with X = 8",
-          "Get Craterhoof with X well above 10",
+          "Get Craterhoof with X = 10",
           "Get Eternal Witness with X = 3",
           "Wait until the second main to cast Finale"
         ],
-        "best": "Get Craterhoof with X well above 10",
+        "best": "Get Craterhoof with X = 10",
         "ok": [],
         "why": "X at least ten gives your current creatures haste and +X/+X. Fetching Craterhoof adds trample. Choose X and attackers to cover blockers and each opponent's life.",
         "wrong": {
@@ -2967,7 +2897,7 @@
       {
         "id": "m29",
         "board": [
-          "Emiel the Blessed",
+          "Shalai, Voice of Plenty",
           "Llanowar Elves",
           "Forest",
           "Forest",

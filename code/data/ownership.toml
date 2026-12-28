@@ -138,6 +138,7 @@ version = 1
 updated = "2026-12-27"
 
 [deck.molecule_man]
+# 2026-12-27 (JD approved; list change only, not simulated): incoming cards below are proxy, PROVISIONAL pending JD's ownership confirmation: Rocket Launcher, Temple of the False God. Outgoing cards leave only this list record; no ownership or destination is inferred.
 # 2026-12-21 (JD, the Library of Leng package, four for four; list change only, not simulated): Crystal Ball, Solemn Simulacrum, Lightning Greaves and Expedition Map (all `proxy`) leave with no spare record (their printing lines go too); Library of Leng, Collector's Vault, Bag of Holding and Currency Converter are `have` (JD: he owns all four; no printing lines yet). Proxy 45 => 41, have 50 => 54.
 # 2026-12-20 (JD, list PR; list change only, not simulated by the engine; five Wastes out is basic lands, never recorded): Mishra's Foundry, Hall of the Bandit Lord and Ring of Three Wishes (all `proxy`; no deck now, no spare record) out for Mutavault, Hall of Echoes and Darksteel Colossus (`have`: JD's own copies, moved here from the Karn deck, printings carried over); five of the ten Wastes out for Field of the Dead, Urza's Factory, Ugin's Labyrinth, Dark Depths and Thespian's Stage (`have`, same source). Ugin, the Spirit Dragon `proxy` => `have` (JD's own copy, printing m21 1 from the Karn file; list unchanged).
 # 2026-12-19 (JD, from his tagged Archidekt list of the Molecule Man deck, each card with a tag and a printing): statuses and printings re-recorded from it, as on 2026-12-18 (Have and Getting are `have`, no tag is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card). No list change. Status changes: `proxy` => `have`: Lavaspur Boots.
@@ -219,13 +220,14 @@ have = [
   "Urza's Mine",
   "Urza's Power Plant",
   "Urza's Tower",
-  "Void Winnower",
   "Wayfarer's Bauble",
   "Whispersilk Cloak",
   "Worn Powerstone",
   "Zhulodok, Void Gorger",
 ]
 proxy = [
+  "Rocket Launcher",
+  "Temple of the False God",
   "Ashnod's Altar",
   "Blasting Station",
   "Cavern of Souls",
@@ -250,12 +252,12 @@ proxy = [
   "Ulamog's Dreadsire",
   "Ulamog, the Ceaseless Hunger",
   "Wasteland",
-  "Zhalfirin Void",
 ]
 missing = []
 
 
 [deck.noctis]
+# 2026-12-27 (JD approved; list change only, not simulated): incoming cards below are proxy, PROVISIONAL pending JD's ownership confirmation: Starscape Cleric, Myr Battlesphere. Outgoing cards leave only this list record; no ownership or destination is inferred.
 # 2026-12-23 (JD: "i own archmage"; list change only, not simulated by the engine): Sauron, the Necromancer (`have`) out, no spare record, for Archmage of Runes (`have`: JD's copy, printing fdn 450).
 # 2026-12-21 (JD, his tagged list): Choked Estuary and Fetid Pools (`proxy`) out for Watery Grave and Morphic Pool (`proxy`, back); Arcane Sanctum is his copy (`have`, brc 173).
 # 2026-12-21 (JD): Adarkar Wastes (`proxy`) out for Port Town (`have`: JD's copy, no printing line yet).
@@ -310,9 +312,7 @@ have = [
   "Ichor Wellspring",
   "Imotekh the Stormlord",
   "Jidoor, Aristocratic Capital // Overture",
-  "Karn, Legacy Reforged",
   "Karn, Scion of Urza",
-  "Karn, the Great Creator",
   "Kitesail Freebooter",
   "Kitsa, Otterball Elite",
   { card = "Marauding Blight-Priest", copies = 2 },
@@ -351,6 +351,8 @@ have = [
   "Urza, Lord High Artificer",
 ]
 proxy = [
+  "Starscape Cleric",
+  "Myr Battlesphere",
   "Entomb",
   "Mana Confluence",
   "Pactdoll Terror",
@@ -713,6 +715,7 @@ proxy = [
 missing = []
 
 [deck.captain_sisay]
+# 2026-12-27 (JD approved; list change only, not simulated): incoming cards below are proxy, PROVISIONAL pending JD's ownership confirmation: Sting, the Glinting Dagger. Outgoing cards leave only this list record; no ownership or destination is inferred.
 # 2026-12-24 (JD, list change only, not simulated): Master Chef (`proxy`) out for Conjurer's Closet (`have`: JD's copy, moved from the Lurrus deck with its printing inr 321). Proxy 20 => 19.
 # 2026-12-21 (JD): Gavony Township (`proxy`) out for Karn's Bastion (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Temple Garden => Canopy Vista. Temple Garden was `proxy` and leaves no spare record. Canopy Vista is `proxy`, PROVISIONAL (JD has not said whether JD owns it; no printing line). Evolving Wilds and Fabled Passage (JD's own copies, landfall fuel) stay.
@@ -754,7 +757,6 @@ have = [
   "Elven Chorus",
   "Elvish Archdruid",
   "Elvish Mystic",
-  "Emiel the Blessed",
   "Evolving Wilds",
   { card = "Exotic Orchard", copies = 3 },
   "Fabled Passage",
@@ -794,6 +796,7 @@ have = [
   "Yoshimaru, Ever Faithful",
 ]
 proxy = [
+  "Sting, the Glinting Dagger",
   "Chord of Calling",
   "Elspeth, Storm Slayer",
   "Eternal Witness",

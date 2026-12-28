@@ -139,25 +139,6 @@
       "without": "You lose a steady source of cards."
     },
     {
-      "name": "Karn, Legacy Reforged",
-      "qty": 1,
-      "cost": "{5}",
-      "mv": 5,
-      "type": "Legendary Artifact Creature — Golem",
-      "text": "Karn's power and toughness are each equal to the greatest mana value among artifacts you control.\nAt the beginning of your upkeep, add {C} for each artifact you control. This mana can't be spent to cast nonartifact spells. Until end of turn, you don't lose this mana as steps and phases end.",
-      "job": "rock",
-      "also": [],
-      "quiz": true,
-      "role": "At your upkeep, gives one mana for each artifact you control.",
-      "partners": [
-        "Noctis, Prince of Lucis",
-        "Urza, Lord High Artificer",
-        "Thopter Foundry"
-      ],
-      "bad": "At five mana it is slow, and its mana cannot cast nonartifact spells.",
-      "without": "You lose a big burst of mana for graveyard casts."
-    },
-    {
       "name": "Foundry Inspector",
       "qty": 1,
       "cost": "{3}",
@@ -843,27 +824,6 @@
       ],
       "bad": "It always enters tapped.",
       "without": "You lose a land that is also a spell late."
-    },
-    {
-      "name": "Karn, the Great Creator",
-      "qty": 1,
-      "cost": "{4}",
-      "mv": 4,
-      "type": "Legendary Planeswalker — Karn",
-      "text": "Activated abilities of artifacts your opponents control can't be activated.\n+1: Until your next turn, up to one target noncreature artifact becomes an artifact creature with power and toughness each equal to its mana value.\n−2: You may reveal an artifact card you own from outside the game or choose a face-up artifact card you own in exile. Put that card into your hand.",
-      "job": "recast",
-      "also": [
-        "protect"
-      ],
-      "quiz": true,
-      "role": "Returns an exiled artifact to your hand and stops enemy artifacts being activated.",
-      "partners": [
-        "Noxious Gearhulk",
-        "The Mightstone and Weakstone",
-        "Noctis, Prince of Lucis"
-      ],
-      "bad": "With nothing in exile and no enemy artifacts it does little.",
-      "without": "A recast artifact is gone for good."
     },
     {
       "name": "Kitesail Freebooter",
@@ -1619,7 +1579,7 @@
         "Pactdoll Terror",
         "Noxious Gearhulk"
       ],
-      "bad": "It cannot find Imotekh, Karn, Legacy Reforged or other legends.",
+      "bad": "It cannot find Imotekh or other legends.",
       "without": "One fewer way to load the graveyard."
     },
     {
@@ -1774,6 +1734,46 @@
       ],
       "bad": "It makes no blue or white for Noctis.",
       "without": "Double black gets harder."
+    },
+    {
+      "name": "Starscape Cleric",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2.0,
+      "type": "Creature — Bat Cleric",
+      "text": "Offspring {2}{B} (You may pay an additional {2}{B} as you cast this spell. If you do, when this creature enters, create a 1/1 token copy of it.)\nFlying\nThis creature can't block.\nWhenever you gain life, each opponent loses 1 life.",
+      "job": "drain",
+      "also": [],
+      "quiz": true,
+      "role": "Each life gain makes every opponent lose 1, alongside Blight-Priest; Pactdoll gains and Noctis lifelink both trigger it.",
+      "partners": [
+        "Pactdoll Terror",
+        "Marauding Blight-Priest",
+        "Noctis, Prince of Lucis"
+      ],
+      "bad": "Cannot block. Offspring costs an additional {2}{B} when casting; Noctis cannot recast this nonartifact creature.",
+      "without": "One fewer life-gain drain payoff."
+    },
+    {
+      "name": "Myr Battlesphere",
+      "qty": 1,
+      "cost": "{7}",
+      "mv": 7.0,
+      "type": "Artifact Creature — Myr Construct",
+      "text": "When this creature enters, create four 1/1 colorless Myr artifact creature tokens.\nWhenever this creature attacks, you may tap X untapped Myr you control. If you do, this creature gets +X/+0 until end of turn and deals X damage to the player or planeswalker it's attacking.",
+      "job": "twocast",
+      "also": [
+        "drain"
+      ],
+      "quiz": true,
+      "role": "Creates four Myr; five artifact entries feed Pactdoll. Gandalf doubles its token trigger to eight Myr, then doubles Pactdoll for all nine entries: eighteen drains.",
+      "partners": [
+        "Pactdoll Terror",
+        "Gandalf the White",
+        "Urza, Lord High Artificer"
+      ],
+      "bad": "Seven mana; cannot be returned by Unearth or Rewrite Regrets. Tezzeret needs seven loyalty to tutor it.",
+      "without": "One fewer artifact token burst for drain, Urza mana and Tezzeret attacks."
     }
   ],
   "checklist": {
@@ -1821,7 +1821,8 @@
       "The Theorist, Jace Beleren",
       "Smothering Tithe",
       "Urza, Lord High Artificer",
-      "Karn, Scion of Urza"
+      "Karn, Scion of Urza",
+      "Starscape Cleric"
     ],
     "combo": [],
     "pairs": [],
@@ -2003,7 +2004,7 @@
         "Arcane Sanctum",
         "Treno, Dark City",
         "Swamp",
-        "Karn, Legacy Reforged",
+        "Myr Battlesphere",
         "Mycosynth Golem",
         "Gandalf the White",
         "Extinguish the Light"
@@ -2068,7 +2069,7 @@
         "Island",
         "Archmage of Runes",
         "Tezzeret the Seeker",
-        "Karn, Legacy Reforged",
+        "Myr Battlesphere",
         "Damnation",
         "Exosuit Savior"
       ],
@@ -2556,28 +2557,29 @@
         "board": [
           "Noctis, Prince of Lucis",
           "Pactdoll Terror",
-          "Karn, the Great Creator"
+          "Starscape Cleric",
+          "Marauding Blight-Priest"
         ],
-        "hand": [],
-        "mana": "From lands: {B}{B} and four more.",
+        "hand": [
+          "Myr Battlesphere"
+        ],
+        "mana": "Seven mana to cast Battlesphere.",
         "tutor": "",
-        "question": "How do you get rid of the flyer?",
+        "question": "How much life does each opponent lose from its entry and four Myr?",
         "options": [
-          "Karn -2 for Sol Ring, then cast Sol Ring",
-          "Karn -2 for Gearhulk, then cast it from hand",
-          "Karn +1, then recast Gearhulk with Noctis",
-          "Karn -2 twice, for Gearhulk and Sol Ring"
+          "15",
+          "5",
+          "10"
         ],
-        "best": "Karn -2 for Gearhulk, then cast it from hand",
+        "best": "15",
         "ok": [],
-        "why": "Karn brings the exiled Gearhulk back to your hand. Cast it from there: destroy the 5/5, gain 5, and Pactdoll drains 1. This cast adds no finality counter, so if Gearhulk dies Noctis can cast it again.",
+        "why": "Five artifact entries each drain 1 and gain 1 from Pactdoll; each gain triggers Cleric and Blight-Priest for two more.",
         "wrong": {
-          "Karn +1, then recast Gearhulk with Noctis": "Gearhulk is in exile. Noctis casts only from your graveyard.",
-          "Karn -2 for Sol Ring, then cast Sol Ring": "A good rock, but the flyer is still there, and Karn is done for the turn.",
-          "Karn -2 twice, for Gearhulk and Sol Ring": "A planeswalker uses one loyalty ability a turn."
+          "5": "Omits both life-gain payoffs.",
+          "10": "Counts only one of the two life-gain payoffs."
         },
         "open": false,
-        "situation": "Noxious Gearhulk and Sol Ring are in exile after their graveyard casts. It is your turn, and an opponent has a 5/5 flyer. Karn has 5 loyalty."
+        "situation": "No Gandalf or other triggers; all three opponents are present."
       },
       {
         "id": "s18",

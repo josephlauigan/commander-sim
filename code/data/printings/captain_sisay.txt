@@ -21,7 +21,6 @@
 1 Elven Chorus (hoc) 26
 1 Elvish Archdruid (m12) 172
 1 Elvish Mystic (cmm) 648
-1 Emiel the Blessed (2x2) 338
 1 Eternal Witness (2x2) 368
 1 Evolving Wilds (dbl) 530
 1 Exotic Orchard (frc) 70

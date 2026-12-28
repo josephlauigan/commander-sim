@@ -15,9 +15,12 @@ fn captain_sisay_cards_mode_accepts_the_new_key_and_prints_the_new_list() {
     let stdout = String::from_utf8_lossy(&out.stdout);
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(out.status.success(), "{stdout}\n{stderr}");
-    for name in ["Emiel the Blessed", "Mirri, Weatherlight Duelist", "Eternal Witness", "Yoshimaru, Ever Faithful"] {
+    for name in
+        ["Sting, the Glinting Dagger", "Mirri, Weatherlight Duelist", "Eternal Witness", "Yoshimaru, Ever Faithful"]
+    {
         assert!(stdout.contains(name), "missing {name}: {stdout}");
     }
+    assert!(!stdout.contains("Emiel the Blessed"));
     assert!(!stdout.contains("Heliod, Sun-Crowned"));
     assert!(!stdout.contains("Wood Elves"), "Wood Elves left the list on 2026-12-27");
 }
