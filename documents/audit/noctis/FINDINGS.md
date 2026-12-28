@@ -12,7 +12,7 @@ plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 - **Job gained:** Ray of Erasure ({U}, instant): target player mills a card, draw a card at the beginning of the next turn's upkeep. It answers a tutor that puts a card on top of a library, or mills one of our own cards for the graveyard casts, and replaces itself a turn later.
 - **Roles (census, 12 cards seen of 99):** drain family 6 => 5 (55% => 48%); every other family unchanged. All recorded minimums and maximums hold with no number changed ("Drain pieces Noctis waits for" 3, min 3; it never counted Cleric).
 - **Counts:** creatures 25 => 24, instants 13 => 14, instants and sorceries for Archmage of Runes 22 => 23.
-- **Ownership:** Ray of Erasure is `proxy`, PROVISIONAL (JD has not said whether they own it); proxies stay 11.
+- **Ownership:** Ray of Erasure is `have` (JD owns it); proxies 11 => 10.
 - **Engine facts (after the verdict):** Ray of Erasure is Full-auto (compiled from Oracle text, not hand-checked). Spellbook refetched: 0 included, 43 near-misses. No sim.
 - **KB:** `cardgen find --name "Ray of Erasure" --full`; `cardgen census --deck noctis --swap "Starscape Cleric=>Ray of Erasure"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
