@@ -219,10 +219,15 @@ pub(crate) fn fuse_second(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -
             cands.into_iter().filter(|&m| g.perm(m).owner != p && !indestructible(g, m)).collect();
         max_by(&theirs, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
     };
-    if let Some(second) = second
-        && (free || pay_spell(g, p, c, 0, "W", false)?)
-    {
-        ctx.perms.push(second);
+    if let Some(second) = second {
+        let spent = (g.mana_spent, g.mana_colored);
+        if free || pay_spell(g, p, c, 0, "W", false)? {
+            if !free {
+                g.mana_spent += spent.0;
+                g.mana_colored |= spent.1;
+            }
+            ctx.perms.push(second);
+        }
     }
     Ok(())
 }

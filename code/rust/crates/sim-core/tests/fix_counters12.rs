@@ -380,3 +380,63 @@ fn a_persons_loyalty_targets_are_not_limited_to_the_ais_value_threshold() {
     assert!(f(&mut g, src, P1, arg).unwrap());
     assert!(!g.perm(t).on_bf);
 }
+
+#[test]
+fn fused_mana_spent_includes_both_halves_with_taxes_and_reducers() {
+    for (extra, expected) in [(None, 3), (Some("Thalia, Guardian of Thraben"), 4), (Some("Goblin Electromancer"), 2)] {
+        let mut g = game();
+        if let Some(name) = extra {
+            perm(&mut g, P1, name);
+        }
+        perm(&mut g, P0, "Sol Ring");
+        perm(&mut g, P0, "Phyrexian Arena");
+        let c = hand(&mut g, P1, &["Wear // Tear"])[0];
+        person(&mut g, P1, &["Sol Ring", "Phyrexian Arena"]);
+        mana(&mut g, P1);
+        let seen = Arc::new(Mutex::new(None));
+        let eye = seen.clone();
+        watch(&mut g, P0, move |g, r| {
+            if priority(r) {
+                if let Some(it) = g.stack.iter().find(|it| it.card == Some(c)) {
+                    *eye.lock().unwrap() = Some(it.ctx.mana_spent);
+                }
+                Answer::Action(json!({"do":"pass"}))
+            } else {
+                Answer::Pick(0)
+            }
+        });
+        sim_core::human::human::cast(&mut g, P1, c, "hand").unwrap();
+        assert_eq!(*seen.lock().unwrap(), Some(expected), "{extra:?}: both halves, one tax/reduction: {}", log(&g));
+    }
+}
+
+#[test]
+fn a_regenerated_attacker_deals_no_combat_damage() {
+    let mut g = game();
+    let m = perm(&mut g, P1, "Serra Angel");
+    let stamp = g.turn_stamp();
+    g.perm_mut(m).data.set(DataKey::RegenShield, Val::Stamp(stamp));
+    g.in_combat = vec![m];
+    zones::die(&mut g, m, "destroy").unwrap();
+    let life = g.player(P0).life;
+    sim_core::engine::combat::resolve_combat(&mut g, P1, &[m], P0, &[m]).unwrap();
+    assert_eq!(g.player(P0).life, life, "an attacker removed from combat deals no damage");
+}
+
+#[test]
+fn garruk_can_announce_two_lands_with_only_one_of_its_controllers() {
+    let mut g = game();
+    let m = perm(&mut g, P1, "Garruk Wildspeaker");
+    lands(&mut g, P1, "Forest", 1, true);
+    lands(&mut g, P0, "Island", 1, false);
+    let act = sim_core::impls::common::walker_options(&mut g, m, P1, Some(false))
+        .unwrap()
+        .into_iter()
+        .filter_map(|o| o.act)
+        .find(|a| matches!(a, Action::Ability { arg: 0, .. }))
+        .unwrap();
+    let Action::Ability { src, f, arg } = act else { unreachable!() };
+    assert!(f(&mut g, src, P1, arg).unwrap(), "Garruk can target an opponent's land too");
+    assert!(!g.perm(g.player(P1).lands[0]).tapped);
+    assert_eq!(g.perm(m).loyalty, Some(4));
+}

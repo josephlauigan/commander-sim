@@ -995,6 +995,8 @@ fn grace_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
 fn regenerated(g: &mut Game, m: PermId) {
     g.perm_mut(m).tapped = true;
     g.perm_mut(m).data.remove(DataKey::Marked);
+    let stamp = g.turn_stamp();
+    g.perm_mut(m).data.set(DataKey::LeftCombat, Val::Stamp(stamp));
     g.in_combat.retain(|&x| x != m);
     g.blocking.retain(|&x| x != m);
 }

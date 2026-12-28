@@ -2172,7 +2172,19 @@ fn walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Option<Vec<Tgt>> 
         ("Freyalise, Llanowar's Fury", 1) => {
             one(best_opp_nonland(g, p, |m| crate::engine::stack::rule::artifact_or_enchantment(g, m)))
         }
-        ("Garruk Wildspeaker", 0) => g.player(p).lands.iter().take(2).copied().map(Tgt::Perm).collect(),
+        ("Garruk Wildspeaker", 0) => {
+            let mut others: Vec<_> = g.opps(p).flat_map(|q| g.player(q).lands.iter().copied()).collect();
+            others.sort_by_key(|&m| g.perm(m).tapped); // an already untapped opposing land gives away no mana
+            g.player(p)
+                .lands
+                .iter()
+                .copied()
+                .chain(others)
+                .filter(|&m| may_hit(g, p, src, m))
+                .take(2)
+                .map(Tgt::Perm)
+                .collect()
+        }
         ("Kaito, Bane of Nightmares", 2) => one(super::t45_yuriko::stun_target(g, p)),
         ("Kaya, Geist Hunter", 0) => one(max_by(
             &g.player(p).perms.iter().copied().filter(|&m| g.perm(m).token && g.is_creature(m)).collect::<Vec<_>>(),

@@ -916,6 +916,10 @@ struct DamageCombat {
     ringblk: Vec<PermId>,
     to_walker: Vec<(PermId, PermId)>,
 }
+fn left_combat(g: &Game, m: PermId) -> bool {
+    g.perm(m).data.get(DataKey::LeftCombat) == Some(&Val::Stamp(g.turn_stamp()))
+}
+
 struct DamageStep {
     first: bool,
     first_strikers: Vec<PermId>,
@@ -943,6 +947,10 @@ fn resolve_blocks_inner(
     tot: &mut i32,
     pending: Option<&mut Vec<DamageCombat>>,
 ) -> Res<Vec<PermId>> {
+    g.blocking = assign.iter().map(|x| x.1).collect();
+    for &b in &g.blocking.clone() {
+        g.perm_mut(b).data.remove(DataKey::LeftCombat);
+    }
     cardcode::blocks_hooks(g, p, &atk, d, &mut assign)?; // card code that changes blocks
     for &(a, b) in &assign.clone() {
         // flanking: a blocker without flanking gets -1/-1
@@ -954,7 +962,6 @@ fn resolve_blocks_inner(
             }
         }
     }
-    g.blocking = assign.iter().map(|x| x.1).collect();
     let ringblk: Vec<PermId> =
         assign.iter().filter(|&&(a, b)| cardcode::ring_blocked(g, p, a, b)).map(|x| x.1).collect();
     let to_walker =
@@ -1024,6 +1031,7 @@ fn resolve_damage(
     let r = (|| -> Res {
         for &a in atk {
             if !g.perm(a).on_bf
+                || left_combat(g, a)
                 || !g.player(d).alive
                 || (damage_step.is_some() && (g.perm(a).phased || g.perm(a).owner != p))
             {
@@ -1055,7 +1063,7 @@ fn resolve_damage(
             let mut jit_cov = [false; 2];
             let mut dmg = match blocker_of(&assign, a) {
                 None => ap,
-                Some(b) if !(g.perm(b).on_bf && g.perm(b).owner == d) => {
+                Some(b) if !(g.perm(b).on_bf && g.perm(b).owner == d) || left_combat(g, b) => {
                     if tr { ap } else { 0 } // its blocker is gone: still blocked (trample: all to the player)
                 }
                 Some(b) => {
@@ -1935,6 +1943,10 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
                 crate::impls::t3_marwyn::on_tapped(g, m)?; // --- Tier 3 (marwyn): Dionus, Legolas
             }
         }
+        for &m in &atk {
+            g.perm_mut(m).data.remove(DataKey::LeftCombat);
+        }
+        g.in_combat = atk.clone();
         let new = attack_triggers(g, p, &atk, d)?; // once for the whole attack, naming the main defender
         atk.extend(&new);
         crate::impls::t0_zurgo::route_new_attackers(g, p, &atk, &new, d, &mut groups)?; // t0-zurgo: tokens attack their own player
@@ -1943,7 +1955,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
         if g.over || !groups.iter().any(|x| g.player(x.0).alive) {
             continue;
         }
-        g.in_combat = atk.clone(); // attacking creatures (Divine Verdict's targets)
+        g.in_combat.extend(new.iter().copied()); // newly attacking tokens; a regenerated attacker stays out
         let mut conn = vec![];
         let r = (|| -> Res {
             let fblthp = !crate::impls::library_out::fblthp_sources(g, p).is_empty();
