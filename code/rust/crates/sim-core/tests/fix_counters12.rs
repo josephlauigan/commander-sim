@@ -440,3 +440,14 @@ fn garruk_can_announce_two_lands_with_only_one_of_its_controllers() {
     assert!(!g.perm(g.player(P1).lands[0]).tapped);
     assert_eq!(g.perm(m).loyalty, Some(4));
 }
+
+#[test]
+fn colored_mana_spent_on_x_is_recorded_as_colored() {
+    let mut g = game();
+    perm(&mut g, P0, "Void Mirror");
+    let c = hand(&mut g, P1, &["Walking Ballista"])[0];
+    person(&mut g, P1, &["X = 1"]);
+    pool(&mut g, P1, &[('U', 2)]);
+    sim_core::human::human::cast(&mut g, P1, c, "hand").unwrap();
+    assert!(!perms_named(&g, P1, "Walking Ballista").is_empty(), "blue mana paid X: {}", log(&g));
+}

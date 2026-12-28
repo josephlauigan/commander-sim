@@ -379,7 +379,7 @@ impl ManaPool {
 
 /// The pool with the engine's floating mana (rituals, Birgi, Lion's Eye Diamond) added, without changing the game.
 /// Python's `_gather_floating` moves it into the pool for good; `gather_floating` does that.
-pub(crate) fn gathered(g: &Game, p: PlayerId) -> ManaPool {
+fn gathered(g: &Game, p: PlayerId) -> ManaPool {
     let pl = g.player(p);
     let mut pool = pl.pool.clone();
     let f = &pl.mana;
@@ -455,9 +455,26 @@ pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &
 pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
     let (generic, pips) = owed(g, p, c, generic, pips);
     let pips = pips.as_str();
+    let before = gathered(g, p);
     let prev = g.player_mut(p).pool.spending.replace(Spending::Card(c));
     let result = pay_from_pool(g, p, generic, pips);
     g.player_mut(p).pool.spending = prev;
+    if result.is_none() {
+        let colored = |pool: &ManaPool| {
+            pool.m[..5].iter().sum::<u32>()
+                + pool.m[6]
+                + pool.k[..5].iter().sum::<u32>()
+                + pool.spell
+                + pool.dragon.iter().sum::<u32>()
+                + pool.creature.iter().sum::<u32>()
+        };
+        let after = &g.player(p).pool;
+        let spent = before.total().saturating_sub(after.total());
+        let colored_spent = colored(&before) > colored(after);
+        // A cast starts a fresh record; subsequent X and additional-cost payments add to it.
+        g.mana_spent += spent;
+        g.mana_colored |= colored_spent;
+    }
     result
 }
 

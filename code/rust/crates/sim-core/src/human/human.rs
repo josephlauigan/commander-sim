@@ -1650,6 +1650,8 @@ fn mockingbird_pick(g: &mut Game, p: PlayerId, spent: u32, ctx: &mut Ctx) -> Res
 /// cast card c from zone (its costs from your pool); restricted mana (Secluded Courtyard) may pay for it if it's a
 /// creature spell of the named type
 pub fn cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<String>> {
+    g.mana_spent = 0;
+    g.mana_colored = false;
     // Twincast and Flare of Duplication copy a spell on the stack: cast as a response is, at the one they pick. With
     // nothing there to copy the cast is refused and costs nothing
     if zone == "hand" && cards::plain_copy(g, c) {
@@ -1665,6 +1667,8 @@ pub fn cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<Stri
 /// like any other with no mana cost, so the modes and targets are asked, the additional costs are paid and X is 0. No
 /// card moves; cancelling a choice casts nothing
 pub fn cast_copy(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    g.mana_spent = 0;
+    g.mana_colored = false;
     let prev = std::mem::replace(&mut g.player_mut(p).pool.spending, Some(Spending::Card(c)));
     let r = cast_inner(g, p, c, "copy");
     g.player_mut(p).pool.spending = prev;
@@ -2119,25 +2123,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             return Ok(None); // cancelled
         }
     }
-    let before_payment = mana::gathered(g, p);
     if let Some(why) = mana::pay_card_from_pool(g, p, c, gn, &pips) {
         return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
     }
-    // Pool payments do not keep the engine's cast-payment record. Announcing further choices (fuse) and cast
-    // triggers need the amount actually paid, including when that amount is zero.
-    let colored = |pool: &mana::ManaPool| {
-        pool.m[..5].iter().sum::<u32>()
-            + pool.m[6]
-            + pool.k[..5].iter().sum::<u32>()
-            + pool.spell
-            + pool.dragon.iter().sum::<u32>()
-            + pool.creature.iter().sum::<u32>()
-    };
-    let after_payment = &g.player(p).pool;
-    let spent = before_payment.total().saturating_sub(after_payment.total());
-    let colored_spent = colored(&before_payment) > colored(after_payment);
-    g.mana_spent = spent;
-    g.mana_colored = colored_spent;
     if life > 0 {
         engine::life::lose_life(g, p, life, Some(p), "other", None)?;
         crate::glog!(g, "  {me} pays {life} life for {cname}'s Phyrexian mana");
@@ -2193,13 +2181,8 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let x_paid = if gy_x.is_some() { 0 } else { per * x }; // (already in `gn` for a graveyard permission)
         mana::pay_card_from_pool(g, p, c, x_paid, "");
         ctx.x = x as i32;
-        if !tagged_x {
-            // the mana spent on it, which an enters effect reads (Chalice of the Void; Hangarback Walker reads `Enter::x`
-            // instead); the pool payment keeps no such record
-            g.mana_spent = gn + pips.chars().count() as u32 + x_paid;
-        }
         if &*d.name == "Mockingbird" {
-            mockingbird_pick(g, p, gn + pips.chars().count() as u32 + x_paid, &mut ctx)?;
+            mockingbird_pick(g, p, g.mana_spent, &mut ctx)?;
         }
     }
     specs::pay_costs(g, p, c, &spec_costs)?;
