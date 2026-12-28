@@ -1366,7 +1366,7 @@ fn hit_player(
         return Ok(0);
     }
     conn.push(a);
-    *tot = tot.saturating_add(base);
+    *tot = tot.saturating_add(amount);
     jitte_once(g, dealt, a)?; // Umezawa's Jitte: combat damage to the player
     crate::impls::tymna_cards::toxic_hit(g, a, d); // toxic: compiled, Mite tokens, granted by Skrelv
     if g.dsl_on {

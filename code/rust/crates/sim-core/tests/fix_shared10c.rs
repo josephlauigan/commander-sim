@@ -303,3 +303,14 @@ fn unpaid_ward_on_one_enter_trigger_target_counters_all_its_exiles() {
         assert!(g.player(P).perms.iter().any(|&x| g.perm(x).cd == Some(c)));
     }
 }
+
+#[test]
+fn combat_total_reports_damage_after_replacements() {
+    let mut g = game();
+    perm(&mut g, P, "Gisela, Blade of Goldnight");
+    let a = token(&mut g, P, 3);
+    let mut total = 0;
+    sim_core::engine::combat::resolve_blocks(&mut g, P, vec![a], Q, vec![], &mut total).unwrap();
+    assert_eq!(g.player(Q).life, 34);
+    assert_eq!(total, 6);
+}
