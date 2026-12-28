@@ -239,11 +239,18 @@ const TO_FIX: &[&str] = &[
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
     "tymna_esior: City of Shadows", // found 2026-12-21 (JD put it in the Tymna/Esior list, the steal-and-exile package): Partial: the {T}, exile-a-creature storage-counter ability is not offered to a person in the driven state (the land taps for {C}); cause not investigated, open for JD (not accepted).
     "mikaeus: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
-    "zirda: Sarkhan, Dragonsoul",   // engine4-walkers: no person activation in the driven state.
-    "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the {3}, {T} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
-    "zirda: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", // found 2026-12-19 (JD put it in the Zirda list): the Reflection's {1}, {T} copy ability is not offered to a person in the driven state (no nonlegendary copy target); cause not investigated, open for JD (not accepted).
-    "zirda: Purphoros, Bronze-Blooded", // found 2026-12-19 (JD put it in the Zirda list): Partial: the {2}{R} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
-    "zirda: Zirda, the Dawnwaker", // found 2026-12-19 (JD put it in the Zirda list): Partial, body only: the {1}, {T} can't-block ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "loot: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
+    "loot: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the {3}, {T} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "loot: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", // found 2026-12-19 (JD put it in the Zirda list): the Reflection's {1}, {T} copy ability is not offered to a person in the driven state (no nonlegendary copy target); cause not investigated, open for JD (not accepted).
+    "loot: Purphoros, Bronze-Blooded", // found 2026-12-19 (JD put it in the Zirda list): Partial: the {2}{R} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "arzakon: Zirda, the Dawnwaker", // found 2026-12-27 (JD put it in the Arzakon list): Partial, body only: the {1}, {T} can't-block ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "captain_sisay: Heroes' Podium", // found 2026-12-27 (JD put it in the Captain Sisay list): Unmodeled: the {X}, {T} look-at-the-top ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "captain_sisay: Patriar's Seal", // found 2026-12-27 (JD put it in the Captain Sisay list): the {1}, {T} untap is the AI's hand-written path (impls/t45_krenko.rs), so a person is offered nothing to activate; open for JD (not accepted).
+    "captain_sisay: Shalai, Voice of Plenty", // found 2026-12-27 (JD put it in the Captain Sisay list): no person activation in the driven state: the {4}{G}{G} counter ability is the AI's hand-written path (impls/legends.rs); open for JD (not accepted).
+    "captain_sisay: Thousand-Year Elixir", // found 2026-12-27 (JD put it in the Captain Sisay list): the {1}, {T} untap is the AI's hand-written path (impls/t45_krenko.rs), so a person is offered nothing to activate; open for JD (not accepted).
+    "loot: Deadeye Navigator", // found 2026-12-27 (JD put it in the Loot list): the soulbound {1}{U} blink is the AI's hand-written path (impls/t2.rs), so a person is offered nothing to activate; open for JD (not accepted).
+    "loot: Haven of the Spirit Dragon", // found 2026-12-27 (JD put it in the Loot list): no person activation in the driven state: the {2}, {T}, sacrifice return is the AI's hand-written path (impls/t45_urdragon.rs); open for JD (not accepted).
+    "loot: Thassa, Deep-Dwelling", // found 2026-12-27 (JD put it in the Loot list): the {3}{U} tap ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
 ];
 
 /// listed by the probe but not a gap, each with why

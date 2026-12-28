@@ -1,5 +1,6 @@
 1 Academy Rector (uds) 1
 1 Ad Nauseam (ala) 63
+1 Aggravated Assault (ons) 185
 1 Arcane Signet (soc) 127
 1 Arzakon (mbc) 33
 1 Basalt Monolith (3ed) 235
@@ -20,14 +21,12 @@
 1 Disenchant (bro) 6
 1 Dockside Extortionist (2x2) 360
 1 Doomsday (sld) 1115
-1 Dovin's Veto (war) 193
 1 Duress (sta) 29
 1 Emergence Zone (war) 245
 1 Enlightened Tutor (dmr) 263
 1 Fellwar Stone (4ed) 319
 1 Flare of Fortitude (mh3) 26
 1 Flooded Strand (mh3) 220
-1 Flusterstorm (plst) CMD-46
 1 Force of Negation (2x2) 50
 1 Force of Will (dmr) 284
 1 Forest (dmr) 411
@@ -35,14 +34,13 @@
 1 Geist of Saint Thalia (fra) 299
 1 Godless Shrine (trk) 285
 1 Grand Abolisher (big) 2
-1 Grim Tutor (m21) 103
 1 Hallowed Fountain (trk) 286
 1 Hexing Squelcher (ecl) 317
-1 Idyllic Tutor (thb) 24
 1 Imperial Seal (2x2) 79
 1 Indatha Triome (iko) 248
 1 Intuition (tmp) 70
 2 Island (dmr) 404
+1 Kiki-Jiki, Mirror Breaker (sld) 1659
 1 Kyodai, Soul of Kamigawa (neo) 407
 1 Leyline of the Guildpact (mkm) 217
 1 Lim-Dûl's Vault (all) 107
@@ -68,29 +66,31 @@
 1 Preordain (sch) 39
 1 Raffine's Tower (snc) 254
 1 Raugrin Triome (iko) 251
-1 Regrowth (3ed) 214
 1 Relic of Sauron (hoc) 46
 1 Rings of Brighthearth (ltc) 352
 1 Sacred Foundry (trk) 295
 1 Savai Triome (iko) 253
 1 Scalding Tarn (mh2) 439
 1 Silence (m14) 35
+1 Sneak Attack (sld) 2178
 1 Snuff Out (mb2) 187
 1 Sol Ring (trc) 499
 2 Swamp (mdd) 296
 1 Swan Song (eoc) 46
+1 Sword of Feast and Famine (plst) 2XM-296
 1 Swords to Plowshares (ice) 54
 1 Tainted Pact (slc) 59
-1 Teferi, Time Raveler (rvr) 232
 1 Teferi's Protection (2x2) 424
+1 Teferi, Time Raveler (rvr) 232
 1 Temple Garden (trk) 301
 1 Tinker (plst) ULG-45
 1 Urborg, Tomb of Yawgmoth (tsr) 287
 1 Vampiric Tutor (dmr) 108
-1 Vedalken Orrery (2x2) 399
 1 Voice of Victory (tdm) 33
 1 Walking Ballista (sld) 58
 1 Watery Grave (trk) 306
 1 Yawgmoth's Bargain (uds) 75
 1 Yawgmoth's Will (usg) 171
 1 Zagoth Triome (iko) 259
+1 Zealous Conscripts (avr) 166
+1 Zirda, the Dawnwaker (mul) 65

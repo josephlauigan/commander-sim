@@ -1,0 +1,4100 @@
+{
+  "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
+  "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
+  "fetched": "2026-12-28",
+  "deck": "loot",
+  "commanders": [
+    "Loot, the Pathfinder"
+  ],
+  "request_sha256": "9d06d981fa05d53224363aa63ba8eee8225dd7ece2c59236a7883f2fac0dfb87",
+  "identity": "GUR",
+  "included": [
+    {
+      "id": "2552-3263",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Vandalblast",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 22993
+    },
+    {
+      "id": "523-3263",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hellkite Tyrant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Gain control of all permanents an opponent controls during each of your turns",
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent cannot block Hellkite Tyrant.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 12474
+    },
+    {
+      "id": "1409-6253",
+      "cards": [
+        {
+          "name": "Loot, the Pathfinder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with Loot.",
+      "mana": "{G}{G/U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 4905
+    }
+  ],
+  "included_by_changing_commanders": [],
+  "almost_included": [
+    {
+      "id": "513-5034--46",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [
+        "Permanent Castable for {C}"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 387982,
+      "missing": [
+        "Hullbreaker Horror"
+      ]
+    },
+    {
+      "id": "513-3682",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mox Amber",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a legendary creature that has a color that matches the mana symbol in the other permanent's mana cost.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 71454,
+      "missing": [
+        "Hullbreaker Horror"
+      ]
+    },
+    {
+      "id": "1409-3821",
+      "cards": [
+        {
+          "name": "Peregrine Drake",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Peregrine Drake.\nYou control up to five lands that can tap to produce {2}{U}.",
+      "mana": "{1}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 50875,
+      "missing": [
+        "Peregrine Drake"
+      ]
+    },
+    {
+      "id": "1878-3368",
+      "cards": [
+        {
+          "name": "Reiterate",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Jeska's Will",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite red mana",
+        "Exile your library with the ability to play the exiled cards until end of turn"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent has six or more cards in their hand.",
+      "mana": "{6}{R}{R}{R}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 40869,
+      "missing": [
+        "Reiterate"
+      ]
+    },
+    {
+      "id": "542-5034",
+      "cards": [
+        {
+          "name": "Tidespout Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a nontoken permanent that can be cast using {C} or {0}.",
+      "mana": "{1}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 39391,
+      "missing": [
+        "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "1692-2105",
+      "cards": [
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite mana creatures you control can produce",
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Helm of the Host attached to Combat Celebrant.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 27665,
+      "missing": [
+        "Combat Celebrant"
+      ]
+    },
+    {
+      "id": "1692-4251",
+      "cards": [
+        {
+          "name": "Godo, Bandit Warlord",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Put all Equipment cards from your library onto the battlefield"
+      ],
+      "requires": [],
+      "prerequisites": "Helm of the Host attached to Godo.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 26584,
+      "missing": [
+        "Godo, Bandit Warlord"
+      ]
+    },
+    {
+      "id": "4222-5168",
+      "cards": [
+        {
+          "name": "Bloom Tender",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Freed from the Real",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite non-blue mana of colors among permanents you control",
+        "Infinite mana of colors among permanents you control"
+      ],
+      "requires": [],
+      "prerequisites": "Freed from the Real attached to Bloom Tender.\nBloom Tender does not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 26092,
+      "missing": [
+        "Freed from the Real"
+      ]
+    },
+    {
+      "id": "1800-3750",
+      "cards": [
+        {
+          "name": "Aggravated Assault",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Old Gnawbone",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite combat phases",
+        "Infinite Treasure tokens",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "You control creatures that can deal at least 6 combat damage that cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 25929,
+      "missing": [
+        "Aggravated Assault"
+      ]
+    },
+    {
+      "id": "3263-5089",
+      "cards": [
+        {
+          "name": "Karn, the Great Creator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 23623,
+      "missing": [
+        "Karn, the Great Creator"
+      ]
+    },
+    {
+      "id": "1800-3398",
+      "cards": [
+        {
+          "name": "Old Gnawbone",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hellkite Charger",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Old Gnawbone does not have summoning sickness.\nAn opponent can not block Old Gnawbone.\nAn opponent can not block Hellkite Charger.",
+      "mana": "{5}{R}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 21993,
+      "missing": [
+        "Hellkite Charger"
+      ]
+    },
+    {
+      "id": "1409-1741",
+      "cards": [
+        {
+          "name": "Cloud of Faeries",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Cloud of Faeries.\nYou control up to two lands that can tap to produce at least {1}{U}.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 20467,
+      "missing": [
+        "Cloud of Faeries"
+      ]
+    },
+    {
+      "id": "1110-2136",
+      "cards": [
+        {
+          "name": "Orthion, Hero of Lavabrink",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{6}{R}{R}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 16561,
+      "missing": [
+        "Orthion, Hero of Lavabrink"
+      ]
+    },
+    {
+      "id": "618-1692",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Helm of the Host attached to Kiki-Jiki.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 16152,
+      "missing": [
+        "Kiki-Jiki, Mirror Breaker"
+      ]
+    },
+    {
+      "id": "2645-5168",
+      "cards": [
+        {
+          "name": "Bloom Tender",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifegain",
+        "Infinite card draw",
+        "Infinite mana creatures you control can produce",
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "Bloom Tender does not have summoning sickness. You control a permanent of each color.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 16014,
+      "missing": [
+        "Staff of Domination"
+      ]
+    },
+    {
+      "id": "3525-5168",
+      "cards": [
+        {
+          "name": "Bloom Tender",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pemmin's Aura",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite non-blue mana of colors among permanents you control",
+        "Infinite mana of colors among permanents you control"
+      ],
+      "requires": [],
+      "prerequisites": "Pemmin's Aura attached to Bloom Tender.\nBloom Tender does not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 15837,
+      "missing": [
+        "Pemmin's Aura"
+      ]
+    },
+    {
+      "id": "542-3682",
+      "cards": [
+        {
+          "name": "Tidespout Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mox Amber",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least one colored legendary creature or planeswalker.\nYou control a nontoken permanent that can be cast using one mana that can be generated by Mox Amber.",
+      "mana": "{1}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 12866,
+      "missing": [
+        "Tidespout Tyrant"
+      ]
+    },
+    {
+      "id": "1548-1692",
+      "cards": [
+        {
+          "name": "Port Razer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite creature tokens with haste",
+        "Infinite damage",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Helm of the Host attached to Port Razer.\nAn opponent is unable to block Port Razer.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 9868,
+      "missing": [
+        "Port Razer"
+      ]
+    },
+    {
+      "id": "1110-1908",
+      "cards": [
+        {
+          "name": "Rionya, Fire Dancer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 9156,
+      "missing": [
+        "Rionya, Fire Dancer"
+      ]
+    },
+    {
+      "id": "1110-6785",
+      "cards": [
+        {
+          "name": "Devastating Onslaught",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{10}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 8520,
+      "missing": [
+        "Devastating Onslaught"
+      ]
+    },
+    {
+      "id": "2972-8168",
+      "cards": [
+        {
+          "name": "Ganax, Astral Hunter",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Draconic Visitor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Draw the game",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}{R}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 8107,
+      "missing": [
+        "Ganax, Astral Hunter"
+      ]
+    },
+    {
+      "id": "1405-1692",
+      "cards": [
+        {
+          "name": "Scourge of the Throne",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at most five.\nYou have the lowest life total or are tied for the lowest life total.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 7878,
+      "missing": [
+        "Scourge of the Throne"
+      ]
+    },
+    {
+      "id": "1409-3542",
+      "cards": [
+        {
+          "name": "Palinchron",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with Palinchron. You control up to seven lands that can tap to produce at least {1}{U}.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 7628,
+      "missing": [
+        "Palinchron"
+      ]
+    },
+    {
+      "id": "2105-3337--140",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [
+        "Mana Dork or Mana Dork Creator"
+      ],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 7171,
+      "missing": [
+        "Combat Celebrant"
+      ]
+    },
+    {
+      "id": "1692-4367",
+      "cards": [
+        {
+          "name": "Akki Battle Squad",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste",
+        "Infinite untap of modified creatures you control"
+      ],
+      "requires": [],
+      "prerequisites": "You control another modified creature that can attack this turn, and that cannot be blocked and killed by an opponent.\nHelm of the Host attached to Akki Battle Squad.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 6519,
+      "missing": [
+        "Akki Battle Squad"
+      ]
+    },
+    {
+      "id": "1409-1636",
+      "cards": [
+        {
+          "name": "Intruder Alarm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with another creature.\nCreatures you control can tap for at least enough mana to activate your blink effect.",
+      "mana": "{1}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 5918,
+      "missing": [
+        "Intruder Alarm"
+      ]
+    },
+    {
+      "id": "1110-1744",
+      "cards": [
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rite of Replication",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{7}{U}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 5740,
+      "missing": [
+        "Rite of Replication"
+      ]
+    },
+    {
+      "id": "1170-7494",
+      "cards": [
+        {
+          "name": "Blazing Firesinger // Seething Song",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite red mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{R}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 5023,
+      "missing": [
+        "Blazing Firesinger // Seething Song"
+      ]
+    },
+    {
+      "id": "876-4944",
+      "cards": [
+        {
+          "name": "Crackdown Construct",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinitely large creature until end of turn"
+      ],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 4260,
+      "missing": [
+        "Crackdown Construct"
+      ]
+    },
+    {
+      "id": "1883-4772",
+      "cards": [
+        {
+          "name": "Replication Technique",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to create a creature token.",
+      "mana": "{4}{U}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 3988,
+      "missing": [
+        "Replication Technique"
+      ]
+    },
+    {
+      "id": "1692-6188",
+      "cards": [
+        {
+          "name": "Fear of Missing Out",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite rummaging",
+        "Near-infinite combat phases",
+        "Near-infinite mana creatures you control can produce",
+        "Near-infinite tapped creature tokens",
+        "Near-infinite untap of creatures you control"
+      ],
+      "requires": [],
+      "prerequisites": "There are four or more card types among cards in your graveyard",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 3936,
+      "missing": [
+        "Fear of Missing Out"
+      ]
+    },
+    {
+      "id": "380-703-4772",
+      "cards": [
+        {
+          "name": "Miirym, Sentinel Wyrm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Astral Dragon",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{6}{U}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3838,
+      "missing": [
+        "Astral Dragon"
+      ]
+    },
+    {
+      "id": "1409-2792",
+      "cards": [
+        {
+          "name": "Great Whale",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with Great Whale. You control up to seven lands that can tap to produce at least {2}{U}.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3619,
+      "missing": [
+        "Great Whale"
+      ]
+    },
+    {
+      "id": "1692-3259",
+      "cards": [
+        {
+          "name": "Breath of Fury",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Breath of Fury attached to any other creature you control that can attack this turn and that cannot be blocked by an opponent.\nHelm of the Host attached to any creature except the creature that has Breath of Fury attached.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 3184,
+      "missing": [
+        "Breath of Fury"
+      ]
+    },
+    {
+      "id": "1744-2676",
+      "cards": [
+        {
+          "name": "Scourge of Valkas",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rite of Replication",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{7}{U}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 3136,
+      "missing": [
+        "Rite of Replication"
+      ]
+    },
+    {
+      "id": "1170-4987",
+      "cards": [
+        {
+          "name": "Neera, Wild Mage",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Cast any spell of your choice from your library",
+        "Infinite cast triggers for all spells in your library"
+      ],
+      "requires": [],
+      "prerequisites": "An additional noncreature nonland card in hand.\nEvery nonland card in library can be cast as a noncreature spell with valid targets.\nEnough mana available to cast the noncreature nonland card in hand.",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 2452,
+      "missing": [
+        "Neera, Wild Mage"
+      ]
+    },
+    {
+      "id": "1170-7520",
+      "cards": [
+        {
+          "name": "Goblin Glasswright // Craft with Pride",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{R}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 2417,
+      "missing": [
+        "Goblin Glasswright // Craft with Pride"
+      ]
+    },
+    {
+      "id": "876-2904",
+      "cards": [
+        {
+          "name": "Cephalid Illusionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "You control an additional creature.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 2322,
+      "missing": [
+        "Cephalid Illusionist"
+      ]
+    },
+    {
+      "id": "380-4846",
+      "cards": [
+        {
+          "name": "Miirym, Sentinel Wyrm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Worldgorger Dragon",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana permanents you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}{R}{R}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 2295,
+      "missing": [
+        "Worldgorger Dragon"
+      ]
+    },
+    {
+      "id": "1110-3356",
+      "cards": [
+        {
+          "name": "Polyraptor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{6}{G}{G}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2285,
+      "missing": [
+        "Polyraptor"
+      ]
+    },
+    {
+      "id": "996-2105-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ragavan, Nimble Pilferer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness. An opponent cannot block Ragavan.",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1951,
+      "missing": [
+        "Combat Celebrant"
+      ]
+    },
+    {
+      "id": "3263-7259",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Anzrag's Rampage",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1825,
+      "missing": [
+        "Anzrag's Rampage"
+      ]
+    },
+    {
+      "id": "600-4772",
+      "cards": [
+        {
+          "name": "Jace, Cunning Castaway",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite copies of a specific planeswalker",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}{U}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1754,
+      "missing": [
+        "Jace, Cunning Castaway"
+      ]
+    },
+    {
+      "id": "1409-6586",
+      "cards": [
+        {
+          "name": "Vivi Ornitier",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite red mana",
+        "Infinite blue mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control any number of static effects that increase Vivi's power by at least 2.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1723,
+      "missing": [
+        "Vivi Ornitier"
+      ]
+    },
+    {
+      "id": "2105-3337-3809",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite Treasure tokens",
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki and Goldspan Dragon do not have summoning sickness. Goldspan Dragon cannot be blocked and killed by an opponent.",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1709,
+      "missing": [
+        "Combat Celebrant"
+      ]
+    },
+    {
+      "id": "5168-5200",
+      "cards": [
+        {
+          "name": "Bloom Tender",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce",
+        "Infinite mana of colors among permanents you control"
+      ],
+      "requires": [],
+      "prerequisites": "There are at least four colors among permanents you control.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1681,
+      "missing": [
+        "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "2136-2676",
+      "cards": [
+        {
+          "name": "Scourge of Valkas",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Orthion, Hero of Lavabrink",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{6}{R}{R}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1606,
+      "missing": [
+        "Orthion, Hero of Lavabrink"
+      ]
+    },
+    {
+      "id": "1061-1692",
+      "cards": [
+        {
+          "name": "Timestream Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "Helm of the Host attached to Timestream Navigator.\nYou have the City's Blessing.",
+      "mana": "{2}{U}{U}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1572,
+      "missing": [
+        "Timestream Navigator"
+      ]
+    },
+    {
+      "id": "1800-2047",
+      "cards": [
+        {
+          "name": "Old Gnawbone",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mechanized Production",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Old Gnawbone does not have summoning sickness.\nAn opponent is unable to block and kill Old Gnawbone.",
+      "mana": "{2}{U}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1196,
+      "missing": [
+        "Mechanized Production"
+      ]
+    },
+    {
+      "id": "3263-4694",
+      "cards": [
+        {
+          "name": "March of the Machines",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 1191,
+      "missing": [
+        "March of the Machines"
+      ]
+    },
+    {
+      "id": "2676-6785",
+      "cards": [
+        {
+          "name": "Scourge of Valkas",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Devastating Onslaught",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{10}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1167,
+      "missing": [
+        "Devastating Onslaught"
+      ]
+    },
+    {
+      "id": "380-1409-2972",
+      "cards": [
+        {
+          "name": "Miirym, Sentinel Wyrm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ganax, Astral Hunter",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite copies of most nontoken Dragons you control",
+        "Infinite creature tokens",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Ganax is paired with Deadeye Navigator.",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1165,
+      "missing": [
+        "Ganax, Astral Hunter"
+      ]
+    },
+    {
+      "id": "4019-5168",
+      "cards": [
+        {
+          "name": "Vigean Graftmage",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloom Tender",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite non-blue mana of colors among permanents you control"
+      ],
+      "requires": [],
+      "prerequisites": "Bloom Tender does not have summoning sickness.\nBloom Tender has at least one +1/+1 counter on it.\nYou control a white, black and/or red permanent.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1145,
+      "missing": [
+        "Vigean Graftmage"
+      ]
+    },
+    {
+      "id": "2143-4772",
+      "cards": [
+        {
+          "name": "Spawnsire of Ulamog",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1122,
+      "missing": [
+        "Spawnsire of Ulamog"
+      ]
+    },
+    {
+      "id": "2105-3337-4737",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Captain Lannery Storm",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki and Captain Lannery Storm do not have summoning sickness.\nCaptain Lannery Storm cannot be blocked and killed by an opponent.",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1008,
+      "missing": [
+        "Combat Celebrant"
+      ]
+    },
+    {
+      "id": "3263-7277",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Broadcast Takeover",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{R}{R}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 819,
+      "missing": [
+        "Broadcast Takeover"
+      ]
+    },
+    {
+      "id": "1645-3809",
+      "cards": [
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Crown of Flames",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 800,
+      "missing": [
+        "Crown of Flames"
+      ]
+    },
+    {
+      "id": "1409-2972-3809",
+      "cards": [
+        {
+          "name": "Ganax, Astral Hunter",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Ganax.",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 783,
+      "missing": [
+        "Ganax, Astral Hunter"
+      ]
+    },
+    {
+      "id": "2764-3263",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hurkyl's Recall",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 775,
+      "missing": [
+        "Hurkyl's Recall"
+      ]
+    },
+    {
+      "id": "1409-3456",
+      "cards": [
+        {
+          "name": "Rapacious Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Rapacious Dragon.",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 681,
+      "missing": [
+        "Rapacious Dragon"
+      ]
+    },
+    {
+      "id": "1409-2972-6693",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ganax, Astral Hunter",
+          "zones": [
+            "H",
+            "C"
+          ]
+        },
+        {
+          "name": "Sarkhan, Soul Aflame",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{R} plus commander tax if applicable",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 681,
+      "missing": [
+        "Ganax, Astral Hunter"
+      ]
+    },
+    {
+      "id": "523-3263-3851",
+      "cards": [
+        {
+          "name": "Hellkite Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blade of Selves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Gain control of all permanents an opponent controls during each of your turns",
+        "Gain control of all permanents",
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Blade of Selves attached to Hellkite Tyrant.\nOpponents are unable to block and kill creatures you control.\nThere are at least twenty permanents on the battlefield.\nHellkite Tyrant does not have summoning sickness.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 680,
+      "missing": [
+        "Blade of Selves"
+      ]
+    },
+    {
+      "id": "2508-3263",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Collector Ouphe",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 613,
+      "missing": [
+        "Collector Ouphe"
+      ]
+    },
+    {
+      "id": "195-5168",
+      "cards": [
+        {
+          "name": "Chain Stasis",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Bloom Tender",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite non-blue mana of colors among permanents you control"
+      ],
+      "requires": [],
+      "prerequisites": "Bloom Tender does not have summoning sickness.\nThere are at least three colors among permanents you control, one of which must be blue.",
+      "mana": "{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 565,
+      "missing": [
+        "Chain Stasis"
+      ]
+    },
+    {
+      "id": "1061-3592",
+      "cards": [
+        {
+          "name": "Timestream Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Planar Bridge",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "You have the city's blessing.\nTimestream Navigator does not have summoning sickness.",
+      "mana": "{10}{U}{U} each turn",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 483,
+      "missing": [
+        "Timestream Navigator"
+      ]
+    },
+    {
+      "id": "3263-4246",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Null Rod",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 478,
+      "missing": [
+        "Null Rod"
+      ]
+    },
+    {
+      "id": "1110-3748",
+      "cards": [
+        {
+          "name": "Hornet Nest",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Hornet Nest indestructible.\nYou have a way to deal damage to Hornet Nest.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 406,
+      "missing": [
+        "Hornet Nest"
+      ]
+    },
+    {
+      "id": "1170-6513",
+      "cards": [
+        {
+          "name": "Chancellor of the Spires",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "An opponent has an instant or sorcery in their graveyard.\nYou have a noncreature spell in hand with the mana to cast it.",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 400,
+      "missing": [
+        "Chancellor of the Spires"
+      ]
+    },
+    {
+      "id": "1245-4772",
+      "cards": [
+        {
+          "name": "Tooth and Claw",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least two additional creatures",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 398,
+      "missing": [
+        "Tooth and Claw"
+      ]
+    },
+    {
+      "id": "1636-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Intruder Alarm",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste",
+        "Infinite mana creatures you control can produce",
+        "Infinite untap of creatures"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.\nCreatures you control can tap to produce at least {2}.\nYou control at least one additional nonlegendary creature.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 370,
+      "missing": [
+        "Intruder Alarm"
+      ]
+    },
+    {
+      "id": "1409-4685",
+      "cards": [
+        {
+          "name": "Prosperous Pirates",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Prosperous Pirates.",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 359,
+      "missing": [
+        "Prosperous Pirates"
+      ]
+    },
+    {
+      "id": "248-380",
+      "cards": [
+        {
+          "name": "Miirym, Sentinel Wyrm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Changeling Berserker",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 356,
+      "missing": [
+        "Changeling Berserker"
+      ]
+    },
+    {
+      "id": "1061-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Timestream Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.\nYou control at least eight other permanents and/or have the city's blessing.",
+      "mana": "{3}{U}{U} each turn",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 330,
+      "missing": [
+        "Timestream Navigator"
+      ]
+    },
+    {
+      "id": "1409-6252",
+      "cards": [
+        {
+          "name": "Boommobile",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}{U}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 322,
+      "missing": [
+        "Boommobile"
+      ]
+    },
+    {
+      "id": "1061-6633",
+      "cards": [
+        {
+          "name": "Timestream Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Fire Crystal",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least nine permanents and/or have the city's blessing.",
+      "mana": "{6}{U}{U}{R}{R} each turn",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 277,
+      "missing": [
+        "Timestream Navigator"
+      ]
+    },
+    {
+      "id": "876-1409-2691",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ilysian Caryatid",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Ilysian Caryatid.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 258,
+      "missing": [
+        "Ilysian Caryatid"
+      ]
+    },
+    {
+      "id": "876-2796",
+      "cards": [
+        {
+          "name": "Cephalid Aristocrat",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "You control an additional creature.",
+      "mana": "",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 215,
+      "missing": [
+        "Cephalid Aristocrat"
+      ]
+    },
+    {
+      "id": "3809-4124",
+      "cards": [
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Whip Silk",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{G}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 202,
+      "missing": [
+        "Whip Silk"
+      ]
+    },
+    {
+      "id": "380-1916",
+      "cards": [
+        {
+          "name": "Miirym, Sentinel Wyrm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Changeling Titan",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{G}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 202,
+      "missing": [
+        "Changeling Titan"
+      ]
+    },
+    {
+      "id": "457-1409-4772",
+      "cards": [
+        {
+          "name": "Urza, Lord High Artificer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with Urza.",
+      "mana": "{1}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 174,
+      "missing": [
+        "Urza, Lord High Artificer"
+      ]
+    },
+    {
+      "id": "773-1409-3809",
+      "cards": [
+        {
+          "name": "Galazeth Prismari",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Galazeth Prismari.",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 159,
+      "missing": [
+        "Galazeth Prismari"
+      ]
+    },
+    {
+      "id": "2-1170-3682-5034",
+      "cards": [
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ancestral Statue",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mox Amber",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana among colors of legendary creatures and planeswalkers you control"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 154,
+      "missing": [
+        "Ancestral Statue"
+      ]
+    },
+    {
+      "id": "876-1409-2661",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gwenna, Eyes of Gaea",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Gwenna.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 147,
+      "missing": [
+        "Gwenna, Eyes of Gaea"
+      ]
+    },
+    {
+      "id": "2733-3809",
+      "cards": [
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Shimmering Wings",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 93,
+      "missing": [
+        "Shimmering Wings"
+      ]
+    },
+    {
+      "id": "1110-1724",
+      "cards": [
+        {
+          "name": "Sekki, Seasons' Guide",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}{G}{G}{G}",
+      "bracket": "C",
+      "legal": true,
+      "popularity": 93,
+      "missing": [
+        "Sekki, Seasons' Guide"
+      ]
+    },
+    {
+      "id": "487-1110",
+      "cards": [
+        {
+          "name": "Sporeweb Weaver",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens",
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Sporeweb Weaver indestructible.\nYou have a way to cause a creature to enter the battlefield under your control.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 88,
+      "missing": [
+        "Sporeweb Weaver"
+      ]
+    },
+    {
+      "id": "1110-3760",
+      "cards": [
+        {
+          "name": "Broodhatch Nantuko",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Broodhatch Nantuko indestructible.\nYou have a way to deal damage to Broodhatch Nantuko.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 79,
+      "missing": [
+        "Broodhatch Nantuko"
+      ]
+    },
+    {
+      "id": "7124-7651",
+      "cards": [
+        {
+          "name": "Bruce Banner // The Incredible Hulk",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Smaug the Magnificent",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature",
+        "Infinite combat phases"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent cannot block and kill The Incredible Hulk or Smaug.\nYou control a Treasure. Smaug the Magnificent has vigilance.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 66,
+      "missing": [
+        "Bruce Banner // The Incredible Hulk"
+      ]
+    },
+    {
+      "id": "1800-2105-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Old Gnawbone",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite Treasure tokens",
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness. An opponent cannot block at least one creature you control.",
+      "mana": "{1}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 58,
+      "missing": [
+        "Combat Celebrant"
+      ]
+    },
+    {
+      "id": "1858-3809",
+      "cards": [
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "View from Above",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control a white permanent.",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 56,
+      "missing": [
+        "View from Above"
+      ]
+    },
+    {
+      "id": "1409-4772-5422",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Third Doctor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 55,
+      "missing": [
+        "The Third Doctor"
+      ]
+    },
+    {
+      "id": "1409-4716-4772",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Prosperous Innkeeper",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 55,
+      "missing": [
+        "Prosperous Innkeeper"
+      ]
+    },
+    {
+      "id": "1409-3809-6348",
+      "cards": [
+        {
+          "name": "Sarkhan, Dragon Ascendant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with Sarkhan.",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 53,
+      "missing": [
+        "Sarkhan, Dragon Ascendant"
+      ]
+    },
+    {
+      "id": "933-4772-7009",
+      "cards": [
+        {
+          "name": "The Legend of Kuruk // Avatar Kuruk",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Conjurer's Closet",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{20} minus {1} for each creature and artifact you control each turn available",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 44,
+      "missing": [
+        "The Legend of Kuruk // Avatar Kuruk"
+      ]
+    },
+    {
+      "id": "1110-3046",
+      "cards": [
+        {
+          "name": "Overgrown Armasaur",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Overgrown Armasaur indestructible.\nYou have a way to deal damage to Overgrown Armasaur.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 43,
+      "missing": [
+        "Overgrown Armasaur"
+      ]
+    },
+    {
+      "id": "1766-4772-7282",
+      "cards": [
+        {
+          "name": "Chrome Dome",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thran Dynamo",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite copies of artifacts you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 42,
+      "missing": [
+        "Chrome Dome"
+      ]
+    },
+    {
+      "id": "1110-5199",
+      "cards": [
+        {
+          "name": "Saber Ants",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Terror of the Peaks",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Saber Ants indestructible.\nYou have a way to deal damage to Saber Ants.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 38,
+      "missing": [
+        "Saber Ants"
+      ]
+    },
+    {
+      "id": "1409-7332",
+      "cards": [
+        {
+          "name": "Casey & Raph, Hotheads",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Exile each opponent's library"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 34,
+      "missing": [
+        "Casey & Raph, Hotheads"
+      ]
+    },
+    {
+      "id": "1409-1652-4772",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Patron of the Arts",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 27,
+      "missing": [
+        "Patron of the Arts"
+      ]
+    },
+    {
+      "id": "527-1409-6633",
+      "cards": [
+        {
+          "name": "Selvala, Heart of the Wilds",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Fire Crystal",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{G}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 21,
+      "missing": [
+        "Selvala, Heart of the Wilds"
+      ]
+    },
+    {
+      "id": "4428-4772-7009",
+      "cards": [
+        {
+          "name": "The Legend of Kuruk // Avatar Kuruk",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thassa, Deep-Dwelling",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{20} minus {1} for each creature and artifact you control each turn available",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 19,
+      "missing": [
+        "The Legend of Kuruk // Avatar Kuruk"
+      ]
+    },
+    {
+      "id": "773-1409-4772",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Galazeth Prismari",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 18,
+      "missing": [
+        "Galazeth Prismari"
+      ]
+    },
+    {
+      "id": "1170-1319-3682-5034",
+      "cards": [
+        {
+          "name": "Brinelin, the Moon Kraken",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sol Ring",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mox Amber",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana among colors of legendary creatures and planeswalkers you control"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 15,
+      "missing": [
+        "Brinelin, the Moon Kraken"
+      ]
+    },
+    {
+      "id": "1409-2208-3809",
+      "cards": [
+        {
+          "name": "Charming Scoundrel",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Charming Scoundrel.",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 15,
+      "missing": [
+        "Charming Scoundrel"
+      ]
+    },
+    {
+      "id": "1409-4772-5423",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Swashbuckler Extraordinaire",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 15,
+      "missing": [
+        "Swashbuckler Extraordinaire"
+      ]
+    },
+    {
+      "id": "1409-2506-4891",
+      "cards": [
+        {
+          "name": "Atsushi, the Blazing Sky",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Molten Echoes",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens",
+        "Cast all spells in your library"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Atsushi.\n\"Dragon\" or \"Spirit\" chosen with Molten Echoes.",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 12,
+      "missing": [
+        "Molten Echoes"
+      ]
+    },
+    {
+      "id": "527-1409-3480",
+      "cards": [
+        {
+          "name": "Selvala, Heart of the Wilds",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Purphoros, Bronze-Blooded",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{G}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 10,
+      "missing": [
+        "Selvala, Heart of the Wilds"
+      ]
+    },
+    {
+      "id": "1409-4772-7009",
+      "cards": [
+        {
+          "name": "The Legend of Kuruk // Avatar Kuruk",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U} plus an additional {20} minus {1} for each creature and artifact you control each turn available",
+      "bracket": "R",
+      "legal": true,
+      "popularity": 9,
+      "missing": [
+        "The Legend of Kuruk // Avatar Kuruk"
+      ]
+    },
+    {
+      "id": "1409-5007",
+      "cards": [
+        {
+          "name": "Morselhoarder",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 8,
+      "missing": [
+        "Morselhoarder"
+      ]
+    },
+    {
+      "id": "1409-4772-6348",
+      "cards": [
+        {
+          "name": "Sarkhan, Dragon Ascendant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with Sarkhan. You control a Dragon and/or have a Dragon card in hand.",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 8,
+      "missing": [
+        "Sarkhan, Dragon Ascendant"
+      ]
+    },
+    {
+      "id": "114-3263-4772",
+      "cards": [
+        {
+          "name": "Jetfire, Ingenious Scientist // Jetfire, Air Guardian",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana that can't be spent to cast nonartifact spells",
+        "Infinite colorless mana that can't be spent to cast nonartifact spells"
+      ],
+      "requires": [],
+      "prerequisites": "Jetfire has no +1/+1 counters on it.",
+      "mana": "{3}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 7,
+      "missing": [
+        "Jetfire, Ingenious Scientist // Jetfire, Air Guardian"
+      ]
+    },
+    {
+      "id": "1409-2440-3263",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Echoes",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with another creature.\nYou control at least two additional Spirits.",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 6,
+      "missing": [
+        "Mana Echoes"
+      ]
+    },
+    {
+      "id": "1409-4772-5424",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sailor of Means",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2,
+      "missing": [
+        "Sailor of Means"
+      ]
+    },
+    {
+      "id": "775-1409-4772",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Jewel Thief",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2,
+      "missing": [
+        "Jewel Thief"
+      ]
+    },
+    {
+      "id": "1409-2208-4772",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Charming Scoundrel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Charming Scoundrel.",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2,
+      "missing": [
+        "Charming Scoundrel"
+      ]
+    },
+    {
+      "id": "1409-2307-4772",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Corsair Captain",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Corsair Captain"
+      ]
+    },
+    {
+      "id": "1409-1780-4772",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Burdened Aerialist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Burdened Aerialist"
+      ]
+    },
+    {
+      "id": "1409-3671-4772",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Wily Goblin",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Wily Goblin"
+      ]
+    },
+    {
+      "id": "1409-1449-4772",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Plundering Barbarian",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Plundering Barbarian"
+      ]
+    },
+    {
+      "id": "1170-2814-4772",
+      "cards": [
+        {
+          "name": "Chandra Ablaze",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displacer Kitten",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Cast a subset of spells in your graveyard"
+      ],
+      "requires": [],
+      "prerequisites": "Chandra in hand.You have at least one red instant and/or sorcery in your graveyard.",
+      "mana": "{4}{R}{R}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Chandra Ablaze"
+      ]
+    },
+    {
+      "id": "5534--28",
+      "cards": [
+        {
+          "name": "Stella Lee, Wild Card",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite copies of one instant or sorcery"
+      ],
+      "requires": [
+        "Instant or Sorcery that untaps a Creature"
+      ],
+      "prerequisites": "You have cast at least two spells this turn.\nStella Lee does not have summoning sickness.\nYou have enough mana to cast the instant or sorcery card.\nYou have additional legal target(s) for the instant or sorcery card, if applicable.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Stella Lee, Wild Card"
+      ]
+    },
+    {
+      "id": "914-1409",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with Dockside Extortionist. Your opponents control at least two artifacts and/or enchantments.",
+      "mana": "{1}{U}",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Dockside Extortionist"
+      ]
+    },
+    {
+      "id": "1409-3263-4813",
+      "cards": [
+        {
+          "name": "Famished Foragers",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator is paired with Famished Foragers.\nAn opponent has lost life this turn.",
+      "mana": "{2}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Famished Foragers"
+      ]
+    },
+    {
+      "id": "1409-3263-4617",
+      "cards": [
+        {
+          "name": "Soulbright Flamekin",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with Soulbright Flamekin.",
+      "mana": "{6}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Soulbright Flamekin"
+      ]
+    },
+    {
+      "id": "1409-4772-5421",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Redcap Thief",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Redcap Thief"
+      ]
+    },
+    {
+      "id": "1409-4772-5420",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Plundering Pirate",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Plundering Pirate"
+      ]
+    },
+    {
+      "id": "1409-4772-6463",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Meticulous Artisan",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Meticulous Artisan"
+      ]
+    },
+    {
+      "id": "1409-4772-5418",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Exhibition Magician",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Exhibition Magician"
+      ]
+    },
+    {
+      "id": "582-1409-4772",
+      "cards": [
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Brazen Freebooter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Brazen Freebooter"
+      ]
+    }
+  ]
+}

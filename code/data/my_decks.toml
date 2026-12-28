@@ -24,11 +24,11 @@ commander2 = "Esior, Wardwing Familiar"
 ident = "WUB"
 tiers = ["t5", "t6"]
 
-[zirda]
-file = "JD/zirda_dragon_foundry.md"
-name = "Zirda"
-commander = "Zirda, the Dawnwaker"
-ident = "WR"
+[loot]
+file = "JD/loot_dragon_hoard.md"
+name = "Loot"
+commander = "Loot, the Pathfinder"
+ident = "URG"
 tiers = ["t4", "t5"]
 
 [lurrus]
@@ -39,7 +39,7 @@ ident = "WB"
 tiers = ["t3", "t4"]
 
 [captain_sisay]
-file = "JD/captain_sisay_tokens.md"
+file = "JD/captain_sisay_legends.md"
 name = "Captain Sisay"
 commander = "Captain Sisay"
 ident = "WG"

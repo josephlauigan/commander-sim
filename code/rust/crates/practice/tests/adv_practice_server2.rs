@@ -253,7 +253,7 @@ fn a_cancel_that_loses_to_a_join_shows_the_running_game() {
     let site = Site::new(h.clone(), dir.0.clone(), dir.0.clone());
     let (_, lobby) = call(&site, "GET", "/api/state", json!({}));
     assert!(lobby["lobby"].is_object(), "{lobby}");
-    assert_eq!(h.join("guest", &json!(code), &json!("zirda")), None);
+    assert_eq!(h.join("guest", &json!(code), &json!("loot")), None);
     let (status, refusal) = call(&site, "POST", "/api/quit", json!({"game_no": lobby["game_no"]}));
     assert_eq!(status, 409, "{refusal}");
     let (_, running) = call(&site, "GET", "/api/state", json!({}));

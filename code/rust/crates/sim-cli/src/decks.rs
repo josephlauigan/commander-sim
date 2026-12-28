@@ -14,16 +14,16 @@ pub const FILES: [(&str, &str, &str); 8] = [
     ("molecule_man", "JD", "molecule_man_eldrazi.md"),
     ("noctis", "JD", "noctis_artifact_recursion.md"),
     ("tymna_esior", "JD", "tymna_esior_replenish.md"),
-    ("zirda", "JD", "zirda_dragon_foundry.md"),
+    ("loot", "JD", "loot_dragon_hoard.md"),
     ("lurrus", "JD", "lurrus_sacrifice_lock.md"),
-    ("captain_sisay", "JD", "captain_sisay_tokens.md"),
+    ("captain_sisay", "JD", "captain_sisay_legends.md"),
     ("mikaeus", "JD", "mikaeus_aristocrats.md"),
     ("arzakon", "JD", "arzakon_doomsday.md"),
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
 pub const MINE: [&str; 8] =
-    ["molecule_man", "noctis", "tymna_esior", "zirda", "lurrus", "captain_sisay", "mikaeus", "arzakon"];
+    ["molecule_man", "noctis", "tymna_esior", "loot", "lurrus", "captain_sisay", "mikaeus", "arzakon"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
@@ -216,10 +216,13 @@ pub fn structural_problems(cards: &[String], commander: &str, size: usize) -> Ve
 pub fn refused_key(key: &str) -> Option<&'static str> {
     match key {
         "urdragon" => Some(
-            "deck key urdragon was renamed to scion on 2026-12-06, and the Scion deck was retired on 2026-12-19 (the Zirda, the Dawnwaker deck replaced it); use --deck zirda",
+            "deck key urdragon was renamed to scion on 2026-12-06, and the Scion deck was retired on 2026-12-19 (the Zirda, the Dawnwaker deck replaced it, and that deck is now Loot, the Pathfinder); use --deck loot",
         ),
         "scion" => Some(
-            "deck key scion was retired on 2026-12-19 (the Zirda, the Dawnwaker deck replaced it; the old list is the test seat scion_dragons_retired); use --deck zirda",
+            "deck key scion was retired on 2026-12-19 (the Zirda, the Dawnwaker deck replaced it, and that deck is now Loot, the Pathfinder; the old list is the test seat scion_dragons_retired); use --deck loot",
+        ),
+        "zirda" => Some(
+            "deck key zirda was renamed to loot on 2026-12-27 (the deck's commander is now Loot, the Pathfinder); use --deck loot",
         ),
         "tymna_thrasios" => Some("deck key tymna_thrasios was renamed to tymna_esior; use --deck tymna_esior"),
         "emiel" => Some("deck key emiel was renamed to captain_sisay; use --deck captain_sisay"),
@@ -267,10 +270,11 @@ mod tests {
         }
         assert_eq!(refused_key("jin_gitaxias_retired"), None);
         assert_eq!(refused_key("karn_gilded"), None);
-        assert!(refused_key("urdragon").unwrap().contains("use --deck zirda"));
-        assert!(refused_key("scion").unwrap().contains("use --deck zirda"));
+        assert!(refused_key("urdragon").unwrap().contains("use --deck loot"));
+        assert!(refused_key("scion").unwrap().contains("use --deck loot"));
         assert_eq!(refused_key("scion_dragons_retired"), None);
-        assert_eq!(refused_key("zirda"), None);
+        assert!(refused_key("zirda").unwrap().contains("use --deck loot"));
+        assert_eq!(refused_key("loot"), None);
         assert!(refused_key("bontu").unwrap().contains("use --deck mikaeus"));
         assert!(refused_key("garth").unwrap().contains("use --deck arzakon"));
         assert!(refused_key("thraximundar").unwrap().contains("use --deck lurrus"));

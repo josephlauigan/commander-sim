@@ -236,7 +236,7 @@ fn a_game_through_the_routes() {
     let (st, _, b) = call(p, "POST", "/api/new", Some("me"), Some(&json!({"deck": "nope", "tier": "t1"})));
     assert_eq!(
         (st, b["error"].as_str()),
-        (400, Some("deck: one of molecule_man, noctis, tymna_esior, zirda, lurrus, captain_sisay, mikaeus, arzakon"))
+        (400, Some("deck: one of molecule_man, noctis, tymna_esior, loot, lurrus, captain_sisay, mikaeus, arzakon"))
     );
     assert_eq!(
         call(p, "POST", "/api/new", Some("me"), Some(&json!({"deck": "noctis", "tier": "t9"}))).2["error"],
@@ -435,7 +435,7 @@ fn lobby_and_join_with_lan() {
     );
     assert_eq!(
         join("guest", &code, "bogus")["error"],
-        "deck: one of molecule_man, noctis, tymna_esior, zirda, lurrus, captain_sisay, mikaeus, arzakon"
+        "deck: one of molecule_man, noctis, tymna_esior, loot, lurrus, captain_sisay, mikaeus, arzakon"
     );
     assert_eq!(join("guest", &code, "molecule_man")["ok"], true);
     assert_eq!(join("guest", &code, "molecule_man")["error"], "There is no game waiting for a second player.");

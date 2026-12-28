@@ -654,7 +654,7 @@ fn an_old_comparison_cannot_complete_the_replacement_entry() {
     use sim_core::sym::intern;
     let gates = COMPARISON_GATES.get_or_init(|| (0..8).map(|_| Gate::default()).collect());
     let e = sess::engine();
-    let seats = ["molecule_man", "noctis", "zirda", "tymna_esior"].map(String::from);
+    let seats = ["molecule_man", "noctis", "loot", "tymna_esior"].map(String::from);
     let (mut g, _) = practice::session::setup::build_game(
         &e,
         sim_core::run::settings("loose", "adaptive", 1.0).unwrap(),
@@ -974,7 +974,7 @@ fn refused_old_join_cannot_restore_its_lobby_over_a_replacement_being_made() {
     let (joined_at, join_go) = f.joining.arm();
     let joining = {
         let h = h.clone();
-        std::thread::spawn(move || h.join("guest", &json!(code), &json!("zirda")))
+        std::thread::spawn(move || h.join("guest", &json!(code), &json!("loot")))
     };
     joined_at.recv_timeout(WAIT).unwrap();
     let (new_at, new_go) = f.replacing.arm();
@@ -1042,10 +1042,10 @@ fn refused_lobby_join_and_load_keep_their_page_number() {
     assert_eq!(h.state(None, false)["game_no"], no);
     let code = h.open_lobby(&json!({"game_no":no,"deck":"noctis","refuse":true,"images":false}), "host", None).unwrap();
     let no = h.state(None, false)["game_no"].as_u64().unwrap();
-    assert_eq!(h.join_from(Some(no), "guest", &json!(code), &json!("zirda")).as_deref(), Some("fixture refusal"));
+    assert_eq!(h.join_from(Some(no), "guest", &json!(code), &json!("loot")).as_deref(), Some("fixture refusal"));
     assert_eq!(h.state(None, false)["game_no"], no);
     factory.allow.store(true, SeqCst);
-    assert_eq!(h.join_from(Some(no), "guest", &json!(code), &json!("zirda")), None);
+    assert_eq!(h.join_from(Some(no), "guest", &json!(code), &json!("loot")), None);
     let no = h.state(None, false)["game_no"].as_u64().unwrap();
     factory.allow.store(false, SeqCst);
     std::fs::create_dir_all(&h.saves).unwrap();
@@ -1055,7 +1055,7 @@ fn refused_lobby_join_and_load_keep_their_page_number() {
     std::fs::write(h.saves.join("retry.json"), "{}").unwrap();
     assert_eq!(h.load_from(Some(no), &json!("retry.json"), false, "host"), Ok(None));
     assert!(h.open_lobby(&json!({"game_no":no,"deck":"noctis"}), "host", None).unwrap_err().contains("another game"));
-    assert!(h.join_from(Some(no), "guest", &json!(code), &json!("zirda")).unwrap().contains("another game"));
+    assert!(h.join_from(Some(no), "guest", &json!(code), &json!("loot")).unwrap().contains("another game"));
     assert!(h.load_from(Some(no), &json!("retry.json"), false, "host").unwrap_err().contains("another game"));
     h.shutdown();
 }
