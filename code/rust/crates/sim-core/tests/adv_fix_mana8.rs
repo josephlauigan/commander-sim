@@ -670,7 +670,6 @@ fn the_ai_spends_the_mana_it_exerted_arena_of_glory_for() {
 }
 
 #[test]
-#[ignore = "adv8: Arena's {R} spent on a cost that is no spell leaves its haste to other {R}, open"]
 fn haste_goes_with_the_mana_spent_on_a_tax() {
     let mut g = with("R", &["Mountain", "Mountain", "Arena of Glory"]);
     hand(&mut g, P0, &["Goblin Lackey"]);
@@ -685,7 +684,6 @@ fn haste_goes_with_the_mana_spent_on_a_tax() {
 }
 
 #[test]
-#[ignore = "adv8: a rock paid with a Mountain's and Arena's {R} floating takes Arena's, open"]
 fn a_noncreature_spell_leaves_arenas_mana_to_the_creature() {
     let mut g = with("R", &["Mountain", "Mountain", "Arena of Glory"]);
     hand(&mut g, P0, &["Goblin Lackey", "Sol Ring"]);

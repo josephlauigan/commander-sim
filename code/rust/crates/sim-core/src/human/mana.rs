@@ -180,6 +180,7 @@ impl ManaPool {
     }
 
     pub fn empty(&mut self) {
+        self.keep = [0; 7];
         self.m = [0; 7];
         self.k = [0; 6];
         self.dragon = [0; 5];
@@ -434,6 +435,14 @@ impl ManaPool {
             None => false,
             Some(l) => {
                 self.keep = [0; 7];
+                let spent_red = self.m[RED].saturating_sub(l.m[RED]);
+                let creature = matches!(self.spending, Some(Spending::Card(c)) if g.db.get(c).creature);
+                let hasty = if creature {
+                    self.haste.min(spent_red)
+                } else {
+                    spent_red.saturating_sub(self.m[RED].saturating_sub(self.haste))
+                };
+                self.haste = self.haste.saturating_sub(hasty);
                 self.m = l.m;
                 self.art = l.art;
                 self.spell = l.spell;
@@ -578,11 +587,9 @@ pub fn pay_from_pool(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Opt
     if pool.spending.is_none() {
         pool.spending = g.pay_for.map(Spending::Card);
     }
-    let red = pool.m[RED];
+    let haste = pool.haste;
     let ok = pool.pay(g, p, generic, pips);
-    // (Arena of Glory's {R} is taken to go first: the payer would have it so)
-    let hasty = pool.haste.min(red - pool.m[RED].min(red));
-    pool.haste -= hasty;
+    let hasty = haste - pool.haste;
     if hasty > 0
         && let Some(Spending::Card(c)) = pool.spending
         && g.db.get(c).creature

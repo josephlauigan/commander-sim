@@ -30,3 +30,38 @@ fn card_valuation_can_ask_for_units_without_reentering_itself() {
         assert!(out.status.success(), "{name}: {}", String::from_utf8_lossy(&out.stderr));
     }
 }
+
+fn bare(ident: &str) -> Game {
+    let mut g = table(&["kefka", "seph"]);
+    g.player_mut(P0).hand.clear();
+    g.player_mut(P0).cmd_in_zone = false;
+    g.player_mut(P0).ident = sim_core::cards::Colors::from_letters(ident);
+    g.active = Some(P0);
+    g.step = sim_core::state::Step::Main1;
+    g
+}
+
+#[test]
+fn empty_pool_forgets_the_previous_payment_reservation() {
+    let mut pool = sim_core::human::mana::ManaPool::default();
+    pool.keep = [1; 7];
+    pool.empty();
+    assert_eq!(pool.keep, [0; 7]);
+}
+
+#[test]
+fn every_pool_payment_consumes_only_the_haste_mana_it_spent() {
+    use sim_core::human::mana::{ManaPool, Spending};
+    let g = bare("R");
+    for (spell, expected) in [(None, 2), (Some("Sol Ring"), 2), (Some("Goblin Lackey"), 1)] {
+        let mut pool = ManaPool::default();
+        pool.add('R', 3);
+        pool.haste = 2;
+        pool.spending = spell.map(|n| Spending::Card(card(&g, n)));
+        assert!(pool.pay(&g, P0, 1, ""));
+        assert_eq!(pool.haste, expected, "{spell:?}");
+        assert!(pool.pay(&g, P0, 2, ""));
+        assert_eq!(pool.haste, 0);
+    }
+}
+
