@@ -19,6 +19,7 @@
 1 Dark Confidant (rav) 81
 1 Dark Ritual (sta) 89
 1 Demonic Tutor (cmm) 696
+1 Desert of the Glorified (hou) 171
 1 Diabolic Intent (mp2) 22
 1 Diabolic Tutor (m14) 95
 1 Enduring Tenacity (dsk) 390

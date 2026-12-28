@@ -10,7 +10,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Job gained:** cycling {1}{B}: a land that becomes a card when the hand has enough lands, with no life cost. It always enters tapped.
 - **Roles (census, 12 cards seen of 99):** `draw` 9 => 8 (70% => 66%); every other role unchanged. All recorded minimums hold with no number changed. The census does not count cycling as draw.
 - **Counts:** lands 33 (33), Swamps 22 (22), lands that make {B} unchanged; lands that always enter tapped 2 => 3 (with Barren Moor and Polluted Mire); Game Changers 8 (8).
-- **Ownership:** Desert of the Glorified is `have` (JD, 2026-12-28: "I own it"; no printings line yet); proxies 15 => 14.
+- **Ownership:** Desert of the Glorified is `have` (JD, 2026-12-28: "I own it"; printing hou 171); proxies 15 => 14.
 - **Spellbook:** refetched 2026-12-28; the same 30 included combos, near-misses 360 => 360.
 - **Engine facts (after the verdict):** Desert of the Glorified is Full. No sim.
 - **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck mikaeus --swap "Castle Locthwain=>Desert of the Glorified"` (data 2026-12-27, roles rules-only, `?` role tags unreviewed).

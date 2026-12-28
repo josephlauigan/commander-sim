@@ -849,7 +849,7 @@ confirmed = "2026-12-27"
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Bloodletter of Aclazotz. Proxies 17.
 # 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): Out => in: Grim Tutor (`proxy`) => Diabolic Tutor (`have`, from the noctis deck). Proxies 17 => 16.
 # 2026-12-27 (JD, from their own tagged list of this deck; list change only, not simulated): statuses and printings re-recorded from it (Have and Getting are `have`; proxy and no tag are `proxy`). Out => in: Bloodline Keeper // Lord of Lineage (`proxy`) => Sauron, the Necromancer (`have`). Proxies 16 => 15.
-# 2026-12-28 (JD; list change only, not simulated): Castle Locthwain (`proxy`; leaves only this list record) out for Desert of the Glorified (`have`: JD, "I own it"; no printings line yet). Proxies 15 => 14.
+# 2026-12-28 (JD; list change only, not simulated): Castle Locthwain (`proxy`; leaves only this list record) out for Desert of the Glorified (`have`: JD, "I own it"; printing hou 171). Proxies 15 => 14.
 have = [
   "Ashnod's Altar",
   "Barren Moor",
