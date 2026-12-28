@@ -634,3 +634,93 @@ fn all_oracle_forced_draw_clauses_have_a_conservative_flag() {
     assert!(checked > 50, "{checked}");
     assert!(misses.is_empty(), "{misses:#?}");
 }
+
+#[test]
+fn krrik_with_x_kicker_flashback_and_rivaz_pays_the_combined_price() {
+    for (name, zone, generic, symbols, answer) in [
+        ("Torment of Hailfire", "hand", 3, 2, "X = 3"),
+        ("Bloodchief's Thirst", "hand", 2, 2, "Ancient Silver Dragon"),
+        ("Lingering Souls", "gy", 1, 1, ""),
+        ("Skithiryx, the Blight Dragon", "gy", 3, 2, ""),
+    ] {
+        let mut g = board();
+        perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+        perm(&mut g, P, if name == "Lingering Souls" { "Pearl Medallion" } else { "Jet Medallion" });
+        perm(&mut g, Q, "Sphere of Resistance");
+        if name == "Skithiryx, the Blight Dragon" {
+            perm(&mut g, P, "Rivaz of the Claw");
+        }
+        if name == "Bloodchief's Thirst" {
+            perm(&mut g, Q, "Ancient Silver Dragon");
+        } else {
+            body(&mut g, Q, 6, 6);
+        }
+        let c = card(&g, name);
+        if zone == "hand" {
+            g.player_mut(P).hand.push(c);
+        } else {
+            zones::put_in_gy(&mut g, P, c);
+        }
+        g.player_mut(P).mana.add(Kind::C, generic + 1);
+        g.player_mut(P).mana.add(Kind::B, symbols);
+        let life_word = if symbols == 1 { "2 life" } else { "4 life" };
+        let h = person(&mut g, if answer.is_empty() { vec![life_word] } else { vec![answer, life_word] });
+        let why = human::cast(&mut g, P, c, zone).unwrap();
+        assert!(why.is_none(), "{name}: {why:?} {:?}", h.seen.lock().unwrap());
+        assert_eq!(g.player(P).life, 40 - 2 * symbols as i32, "{name}: {:?}", h.seen.lock().unwrap());
+        assert_eq!(floating(&g), 1 + symbols, "{name}: {:?}", h.seen.lock().unwrap());
+    }
+}
+
+#[test]
+#[ignore = "a8 adversarial: abilityless Krrik still substitutes life for black mana"]
+fn abilityless_krrik_does_not_substitute_life_for_a_black_symbol() {
+    let mut g = board();
+    let m = perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+    g.perm_mut(m).neutered = true;
+    let c = card(&g, "Demonic Tutor");
+    g.player_mut(P).hand.push(c);
+    person(&mut g, vec![]);
+    g.player_mut(P).mana.add(Kind::C, 1);
+    let (gn, pips) = legal::base_cost(&g, P, c);
+    assert!(
+        legal::payment_ways(&g, P, c, gn, &pips, 0).is_empty(),
+        "no black mana and no ability granting the substitution"
+    );
+}
+
+#[test]
+#[ignore = "a8 adversarial: draw guard refuses a winning draw from an empty library"]
+fn an_optional_draw_that_wins_on_empty_is_allowed() {
+    for name in ["Laboratory Maniac", "Jace, Wielder of Mysteries"] {
+        let mut g = board();
+        perm(&mut g, P, name);
+        g.player_mut(P).library.clear();
+        assert!(guards::may_draw(&g, P, 1), "{name}: drawing from empty wins rather than loses");
+        zones::draw(&mut g, P, 1, false).unwrap();
+        life::check_state(&mut g).unwrap();
+        assert_eq!(g.winner, Some(P));
+    }
+}
+
+#[test]
+#[ignore = "a8 adversarial: missing recruit flag bypasses an exactly-sized reserve"]
+fn recruit_copies_cannot_bypass_the_draw_reserve_shortcut() {
+    let mut g = board();
+    // Twenty-four nonlegendary Helm-of-the-Host copies, with the original Queen still present.
+    for i in 0..25 {
+        let m = perm(&mut g, P, "The Queen of Dale");
+        if i < 24 {
+            g.perm_mut(m).token = true;
+            g.perm_mut(m).exc.not_legendary = true;
+        }
+    }
+    let mirror = perm(&mut g, Q, "Panoptic Mirror");
+    let c = card(&g, "Demonic Tutor");
+    g.player_mut(Q).exile.push(c);
+    g.imprint.push((mirror, c));
+    let w = card(&g, "Wastes");
+    g.player_mut(P).library = vec![w; 26];
+    assert_eq!(guards::library_reserve(&g, P), 26, "25 forced recruits at Q's upkeep, then P's draw step");
+    assert!(!guards::may_draw(&g, P, 1), "the missing recruit flag must not declare 26 cards safe for 27 draws");
+}
