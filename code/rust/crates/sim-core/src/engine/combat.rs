@@ -962,6 +962,7 @@ fn resolve_blocks_inner(
             }
         }
     }
+    g.blocking = assign.iter().filter(|(_, b)| !left_combat(g, *b)).map(|x| x.1).collect();
     let ringblk: Vec<PermId> =
         assign.iter().filter(|&&(a, b)| cardcode::ring_blocked(g, p, a, b)).map(|x| x.1).collect();
     let to_walker =
@@ -1949,13 +1950,14 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
         g.in_combat = atk.clone();
         let new = attack_triggers(g, p, &atk, d)?; // once for the whole attack, naming the main defender
         atk.extend(&new);
+        g.in_combat.extend(new.iter().copied()); // newly attacking tokens; a regenerated attacker stays out
         crate::impls::t0_zurgo::route_new_attackers(g, p, &atk, &new, d, &mut groups)?; // t0-zurgo: tokens attack their own player
         cardcode::ring_attack(g, p, &atk)?; // the Ring, level 2: loot
         cardcode::hand_attack(g, p, &atk, d)?;
         if g.over || !groups.iter().any(|x| g.player(x.0).alive) {
+            g.in_combat.clear();
             continue;
         }
-        g.in_combat.extend(new.iter().copied()); // newly attacking tokens; a regenerated attacker stays out
         let mut conn = vec![];
         let r = (|| -> Res {
             let fblthp = !crate::impls::library_out::fblthp_sources(g, p).is_empty();
