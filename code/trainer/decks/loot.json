@@ -1453,7 +1453,9 @@
     {
       "name": "Doubling Season",
       "job": "copy",
-      "also": [],
+      "also": [
+        "combo"
+      ],
       "quiz": true,
       "role": "Double tokens and counters placed by effects; Sarkhan, Dragonsoul enters with ten loyalty and can use his −9 at once.",
       "partners": [

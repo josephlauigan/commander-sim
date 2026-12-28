@@ -1031,7 +1031,8 @@
       "job": "mana",
       "also": [
         "flow",
-        "tutor"
+        "tutor",
+        "untap"
       ],
       "quiz": true,
       "role": "Makes any colour, or pays {1} and taps to untap your legendary creature.",
@@ -1190,7 +1191,8 @@
       "job": "flow",
       "also": [
         "tutor",
-        "mana"
+        "mana",
+        "untap"
       ],
       "quiz": true,
       "role": "Untaps your permanents in every other untap step, so Sisay searches on every turn.",
@@ -2855,7 +2857,7 @@
           "Darksteel Mutation": "Your Aura is nonlegendary; exiling it frees the enchanted legendary commander."
         },
         "open": false,
-        "situation": "Mutation enchants an opposing legendary commander. The shortened Yoshimaru option refers to Yoshimaru, Ever Faithful."
+        "situation": "Mutation enchants an opposing legendary commander."
       },
       {
         "id": "m28",

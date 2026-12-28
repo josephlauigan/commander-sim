@@ -323,7 +323,9 @@
       "type": "Legendary Creature — Avatar Horror",
       "text": "Menace\nWhenever Sauron attacks, exile target creature card from your graveyard. Create a tapped and attacking token that's a copy of that card, except it's a 3/3 black Wraith with menace. At the beginning of the next end step, exile that token unless Sauron is your Ring-bearer.",
       "job": "finish",
-      "also": [],
+      "also": [
+        "tutor"
+      ],
       "quiz": true,
       "role": "Each attack turns a creature card from your graveyard into an attacking 3/3 Wraith copy, with its enter abilities.",
       "partners": [

@@ -2040,7 +2040,9 @@
       "type": "Artifact",
       "text": "{2}: This artifact deals 1 damage to any target. Destroy this artifact at the beginning of the next end step. Activate only if you've controlled this artifact continuously since the beginning of your most recent turn.",
       "job": "answer",
-      "also": [],
+      "also": [
+        "fodder"
+      ],
       "quiz": true,
       "role": "With infinite colourless mana from Basalt Monolith and Forsaken Monument, an eligible Launcher deals lethal damage for {2} per point. Otherwise a one-turn mana sink.",
       "partners": [
@@ -2059,7 +2061,9 @@
       "type": "Land",
       "text": "{T}: Add {C}{C}. Activate only if you control five or more lands.",
       "job": "land",
-      "also": [],
+      "also": [
+        "mana"
+      ],
       "quiz": true,
       "role": "Taps for {C}{C} only with five or more lands.",
       "partners": [

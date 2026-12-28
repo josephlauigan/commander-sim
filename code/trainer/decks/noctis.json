@@ -1763,7 +1763,8 @@
       "text": "When this creature enters, create four 1/1 colorless Myr artifact creature tokens.\nWhenever this creature attacks, you may tap X untapped Myr you control. If you do, this creature gets +X/+0 until end of turn and deals X damage to the player or planeswalker it's attacking.",
       "job": "twocast",
       "also": [
-        "drain"
+        "drain",
+        "outlet"
       ],
       "quiz": true,
       "role": "Creates four Myr; five artifact entries feed Pactdoll. Gandalf doubles its token trigger to eight Myr, then doubles Pactdoll for all nine entries: eighteen drains.",
