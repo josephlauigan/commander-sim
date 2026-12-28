@@ -108,32 +108,126 @@ fn changes(g: &Game, by: Option<PlayerId>, from: Option<PermId>, to: PlayerId) -
     out.sort_by_key(|c| c.rank());
     out
 }
-fn ordered(n: i32, cs: &[Change]) -> i32 {
-    cs.iter().fold(n.max(0), |n, c| c.apply(n))
+/// Exact extrema over the multiset of effects. Each operation is monotone, including saturation and the
+/// absorbing zero, so only the smallest/largest prefix at each count state can affect the final extrema.
+/// There are four effect kinds: O((h+1)(a+1)(d+1)(t+1)) work, with two rolling half-count planes.
+fn bounds(n: i32, cs: &[Change]) -> (i32, i32) {
+    let mut counts = [0; 4];
+    for c in cs {
+        counts[match c {
+            Change::Half => 0,
+            Change::Add => 1,
+            Change::Multiply(2) => 2,
+            Change::Multiply(3) => 3,
+            Change::Multiply(_) => unreachable!("damage multipliers are individual doubles or triples"),
+        }] += 1;
+    }
+    let [halves, adds, doubles, triples] = counts;
+    let n = n.max(0);
+    if n == 0 {
+        return (0, 0);
+    }
+    if halves == 0 {
+        let multiplied = (0..doubles).fold(n, |v, _| Change::Multiply(2).apply(v));
+        let multiplied = (0..triples).fold(multiplied, |v, _| Change::Multiply(3).apply(v));
+        let low = (0..adds).fold(multiplied, |v, _| Change::Add.apply(v));
+        let high = (0..adds).fold(n, |v, _| Change::Add.apply(v));
+        let high = (0..doubles).fold(high, |v, _| Change::Multiply(2).apply(v));
+        return (low, (0..triples).fold(high, |v, _| Change::Multiply(3).apply(v)));
+    }
+    let idx = |a, d, t| (a * (doubles + 1) + d) * (triples + 1) + t;
+    let mut previous = vec![(0, 0); (adds + 1) * (doubles + 1) * (triples + 1)];
+    let mut current = previous.clone();
+    for h in 0..=halves {
+        for a in 0..=adds {
+            for d in 0..=doubles {
+                for t in 0..=triples {
+                    let i = idx(a, d, t);
+                    if h + a + d + t == 0 {
+                        current[i] = (n, n);
+                        continue;
+                    }
+                    let mut lo = i32::MAX;
+                    let mut hi = 0;
+                    let mut visit = |(l, r), c: Change| {
+                        lo = lo.min(c.apply(l));
+                        hi = hi.max(c.apply(r));
+                    };
+                    if h > 0 {
+                        visit(previous[i], Change::Half);
+                    }
+                    if a > 0 {
+                        visit(current[idx(a - 1, d, t)], Change::Add);
+                    }
+                    if d > 0 {
+                        visit(current[idx(a, d - 1, t)], Change::Multiply(2));
+                    }
+                    if t > 0 {
+                        visit(current[idx(a, d, t - 1)], Change::Multiply(3));
+                    }
+                    current[i] = (lo, hi);
+                }
+            }
+        }
+        std::mem::swap(&mut previous, &mut current);
+    }
+    previous[idx(adds, doubles, triples)]
 }
-/// The damage after replacements, in the order minimizing damage for the affected player. Estimates use this same
-/// calculation; actual events use `chosen_amount` so a person can choose another legal order.
+/// The damage after replacements, minimizing damage for the affected player. Estimates use this same calculation;
+/// actual events use `chosen_amount` so a person can choose another legal order.
 pub fn amount(g: &Game, by: Option<PlayerId>, from: Option<PermId>, to: PlayerId, n: i32) -> i32 {
-    ordered(n, &changes(g, by, from, to))
+    bounds(n, &changes(g, by, from, to)).0
 }
 pub fn chosen_amount(g: &Game, by: Option<PlayerId>, from: Option<PermId>, to: PlayerId, n: i32) -> Res<i32> {
     let mut cs = changes(g, by, from, to);
     let mut n = n.max(0);
     while !cs.is_empty() && n > 0 {
-        let mut high = cs.clone();
-        high.sort_by_key(|c| match c {
-            Change::Add => 0,
-            Change::Multiply(_) => 1,
-            Change::Half => 2,
-        });
-        if !crate::human::is_human(g, to) || ordered(n, &cs) == ordered(n, &high) {
-            return Ok(ordered(n, &cs));
+        let (low, high) = bounds(n, &cs);
+        if !crate::human::is_human(g, to) || low == high {
+            return Ok(low);
         }
         let labels = cs.iter().map(|c| c.label()).collect::<Vec<_>>();
         let i = crate::human::choices::choose_one(g, to, "replacement", "Damage: apply which effect next?", &labels)?;
         n = cs.remove(i).apply(n);
     }
     Ok(n)
+}
+
+#[cfg(test)]
+mod order_tests {
+    use super::{Change, bounds};
+    fn permutations(n: i32, cs: &mut Vec<Change>) -> (i32, i32) {
+        if cs.is_empty() {
+            return (n, n);
+        }
+        let (mut lo, mut hi) = (i32::MAX, 0);
+        for i in 0..cs.len() {
+            let c = cs.remove(i);
+            let (l, h) = permutations(c.apply(n), cs);
+            lo = lo.min(l);
+            hi = hi.max(h);
+            cs.insert(i, c);
+        }
+        (lo, hi)
+    }
+    #[test]
+    fn extrema_match_exhaustive_orders_including_rounding_zero_and_saturation() {
+        for h in 0..=2 {
+            for a in 0..=2 {
+                for d in 0..=2 {
+                    for t in 0..=1 {
+                        let mut cs = vec![Change::Half; h];
+                        cs.extend(vec![Change::Add; a]);
+                        cs.extend(vec![Change::Multiply(2); d]);
+                        cs.extend(vec![Change::Multiply(3); t]);
+                        for n in [0, 1, 2, 3, 4, 7, 15, i32::MAX / 2, i32::MAX] {
+                            assert_eq!(bounds(n, &cs), permutations(n, &mut cs), "{h}/{a}/{d}/{t}, {n}");
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /// Source prevention common to player and permanent damage; combat-only fogs never stop noncombat damage.
