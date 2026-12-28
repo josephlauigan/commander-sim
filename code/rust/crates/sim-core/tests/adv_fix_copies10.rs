@@ -225,3 +225,63 @@ fn infinite_courseworks_enter_trigger_can_be_answered() {
         "the 'when this Aura enters' trigger needs its own window: {result:?}"
     );
 }
+
+#[test]
+#[ignore = "adv10: mana production excludes the only answer to lethal combat"]
+fn removal_preserves_the_only_answer_to_a_lethal_commander_over_coffers() {
+    let mut g = game();
+    g.player_mut(P0).life = 1;
+    let lethal = perm(&mut g, P1, "Serra Angel");
+    g.perm_mut(lethal).is_cmd = true;
+    g.perm_mut(lethal).sick = false;
+    lands(&mut g, P1, "Swamp", 25, false);
+    let coffers = lands(&mut g, P1, "Cabal Coffers", 1, false)[0];
+    lands(&mut g, P0, "Mountain", 3, false);
+    let c = hand(&mut g, P0, &["Chaos Warp"])[0];
+    assert!(sim_core::ai::brain::cast_removal(&mut g, P0, c, &[lethal, coffers], 0, None).unwrap());
+    settle(&mut g);
+    assert!(!g.perm(lethal).on_bf, "mana production must not exclude the only target that avoids lethal combat");
+}
+
+#[test]
+#[ignore = "adv10: animated basics bypass the stated basic-land exclusion"]
+fn a_basic_land_creature_is_excluded_when_a_nonland_target_is_legal() {
+    let mut g = game();
+    let l = lands(&mut g, P1, "Forest", 1, false)[0];
+    let m = sim_core::impls::lands::animate(&mut g, P1, l, 20, 20, &[], false);
+    let other = perm(&mut g, P1, "Grave Pact");
+    lands(&mut g, P0, "Mountain", 3, false);
+    let c = hand(&mut g, P0, &["Chaos Warp"])[0];
+    assert!(sim_core::ai::brain::cast_removal(&mut g, P0, c, &[m, other], 0, None).unwrap());
+    settle(&mut g);
+    assert!(g.perm(m).on_bf, "the brief's basic-land exclusion also covers a land that is a creature");
+}
+
+#[test]
+#[ignore = "adv10: known open question 2, nonland triggers target animated lands"]
+fn nonland_enter_pickers_leave_an_animated_land_alone() {
+    // Known author open question 2: keep a separate assertion for each actual caller, without hiding later rows.
+    let mut bad = vec![];
+    for name in ["Plan for All Outcomes", "Detention Sphere", "Riptide Gearhulk"] {
+        let mut g = game();
+        let l = lands(&mut g, P1, "Mishra's Factory", 1, false)[0];
+        let m = sim_core::impls::lands::animate(&mut g, P1, l, 20, 20, &[], false);
+        let _ = perm(&mut g, P0, name);
+        settle(&mut g);
+        if !g.perm(m).on_bf {
+            bad.push(name);
+        }
+    }
+    assert!(bad.is_empty(), "nonland-only triggers illegally moved a land: {bad:?}");
+}
+
+#[test]
+#[ignore = "adv10: known open question 2, creature callers miss legal creature lands"]
+fn a_nonland_creature_picker_includes_dryad_arbor() {
+    // Loki's Scepter says creature, so a global nonland filter would be an incorrect repair of open question 2.
+    let mut g = game();
+    let land = lands(&mut g, P1, "Dryad Arbor", 1, false)[0];
+    assert!(g.is_creature(land));
+    let got = sim_core::impls::common::best_opp_nonland(&g, P0, |m| g.is_creature(m));
+    assert_eq!(got, Some(land), "creature and artifact callers must scan legal lands too");
+}
