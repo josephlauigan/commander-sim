@@ -994,7 +994,7 @@ fn dakkon_exile_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn dakkon_exile(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_creature(g, p, |_| true) {
+    for t in super::common::aimed_perms(g, p, |g| best_opp_creature(g, p, |_| true).into_iter().collect()) {
         apply_removal(g, Some(p), t, "exile", None)?;
     }
     Ok(())
@@ -1157,13 +1157,16 @@ fn spark_attach_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
     Some(if g.player(p).perms.iter().any(|&m| g.is_creature(m)) { 2.0 } else { 0.5 })
 }
 
-fn spark_attach(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    let t = best_legend(g, p).or_else(|| {
+pub(crate) fn spark_target(g: &Game, p: PlayerId) -> Option<PermId> {
+    best_legend(g, p).or_else(|| {
         let cs: Vec<PermId> =
             g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
         max_by(&cs, |m| epow(g, m) as f64)
-    });
-    if let Some(t) = t {
+    })
+}
+
+fn spark_attach(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    for t in super::common::aimed_perms(g, p, |g| spark_target(g, p).into_iter().collect()) {
         g.perm_mut(src).attached = Some(t);
         repl::put_plus(g, t, 1);
     }

@@ -2122,6 +2122,11 @@ fn walker_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
     if (card_name(g, src), i) == ("Sorin, Imperious Bloodlord", 0) && perm.is_none() {
         return Ok(false);
     }
+    if let Some((count, false)) = walker_targets(card_name(g, src), i as usize)
+        && aim.as_ref().is_none_or(|a| a.len() < count)
+    {
+        return Ok(false);
+    }
     g.walker_aim = aim;
     let r = walker_pay_run(g, src, p, i as usize, perm, &mut |g, now| {
         // a target changed on the stack is the one the ability acts on (CR 115.7)
@@ -2142,6 +2147,24 @@ fn walker_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
 fn walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Option<Vec<Tgt>> {
     let one = |m: Option<PermId>| m.into_iter().map(Tgt::Perm).collect();
     Some(match (card_name(g, src), i) {
+        ("Dakkon, Shadow Slayer", 1) | ("Jace, the Mind Sculptor", 2) | ("Oko, Thief of Crowns", 1) => {
+            one(best_opp_creature(g, p, |_| true))
+        }
+        ("Freyalise, Llanowar's Fury", 1) => {
+            one(best_opp_nonland(g, p, |m| crate::engine::stack::rule::artifact_or_enchantment(g, m)))
+        }
+        ("Garruk Wildspeaker", 0) => g.player(p).lands.iter().take(2).copied().map(Tgt::Perm).collect(),
+        ("Kaito, Bane of Nightmares", 2) => one(super::t45_yuriko::stun_target(g, p)),
+        ("Kaya, Geist Hunter", 0) => one(max_by(
+            &g.player(p).perms.iter().copied().filter(|&m| g.perm(m).token && g.is_creature(m)).collect::<Vec<_>>(),
+            |m| epow(g, m) as f64,
+        )),
+        ("Nissa of Shadowed Boughs", 0) => one(super::t12_windgrace::nissa_land(g, p)),
+        ("Tamiyo, Field Researcher", 1) => super::t3::tamiyo_targets(g, p).into_iter().map(Tgt::Perm).collect(),
+        ("Teferi, Hero of Dominaria", 1) => one(best_opp_nonland(g, p, |_| true)),
+        ("The Aetherspark", 0) => one(super::legends::spark_target(g, p)),
+        ("Tyvar Kell", 0) => one(super::t12_lathril::tyvar_target(g, p)),
+        ("Vraska, Golgari Queen", 1) => one(super::t3::vraska_target(g, p)),
         ("Ugin, the Ineffable", 1) => one(super::karn_cards::ugin_target(g, p)),
         ("Ugin, the Spirit Dragon", 0) => super::t3::best_any_pick(g, p, 3).into_iter().collect(),
         ("Karn Liberated", 0) => super::t3::karn_plus_pick(g, p).map(Tgt::Player).into_iter().collect(),
@@ -2157,9 +2180,49 @@ fn walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Option<Vec<Tgt>> 
     })
 }
 
+/// The newly covered loyalty abilities: target count and whether choosing none is legal.
+fn walker_targets(name: &str, i: usize) -> Option<(usize, bool)> {
+    Some(match (name, i) {
+        ("Dakkon, Shadow Slayer", 1)
+        | ("Freyalise, Llanowar's Fury", 1)
+        | ("Jace, the Mind Sculptor", 2)
+        | ("Kaito, Bane of Nightmares", 2)
+        | ("Nissa of Shadowed Boughs", 0)
+        | ("Oko, Thief of Crowns", 1)
+        | ("Teferi, Hero of Dominaria", 1)
+        | ("Vraska, Golgari Queen", 1) => (1, false),
+        ("Kaya, Geist Hunter", 0) | ("The Aetherspark", 0) | ("Tyvar Kell", 0) => (1, true),
+        ("Garruk Wildspeaker", 0) => (2, false),
+        ("Tamiyo, Field Researcher", 1) => (2, true),
+        _ => return None,
+    })
+}
+
 /// The targets a person names as they activate a loyalty ability here (CR 602.2b). None: the ability asks in its own
 /// effect, or targets nothing
 fn person_walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Res<Option<Vec<Tgt>>> {
+    let name = card_name(g, src);
+    if let Some((count, optional)) = walker_targets(name, i) {
+        let mut cands: Vec<PermId> = g
+            .players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().chain(q.lands.iter().filter(|m| !q.perms.contains(m))).copied())
+            .filter(|&m| may_hit(g, p, src, m) && walker_target(g, name, i, p, m))
+            .collect();
+        let mut picked = vec![];
+        for k in 0..count {
+            let prompt = format!("{name}: choose target {} of {count}", k + 1);
+            let Some(m) =
+                pick_target(g, p, &prompt, &cands, Some(if optional { "no more targets" } else { "cancel" }))?
+            else {
+                break;
+            };
+            picked.push(Tgt::Perm(m));
+            cands.retain(|&x| x != m);
+        }
+        return Ok(Some(picked));
+    }
     if (card_name(g, src), i) == ("Tyvar, Jubilant Brawler", 0) {
         let tg: Vec<PermId> = (0..g.players.len() as u8)
             .flat_map(|q| g.player(PlayerId(q)).perms.iter().copied())
@@ -2256,6 +2319,18 @@ fn walker_target(g: &Game, name: &str, i: usize, p: PlayerId, n: PermId) -> bool
     use crate::engine::stack::rule;
     let colored = || crate::engine::values::colors_of(g, n) != crate::cards::Colors::NONE;
     match (name, i) {
+        ("Dakkon, Shadow Slayer", 1) | ("Jace, the Mind Sculptor", 2) | ("Kaito, Bane of Nightmares", 2) => {
+            g.is_creature(n)
+        }
+        ("Freyalise, Llanowar's Fury", 1) => rule::artifact_or_enchantment(g, n),
+        ("Garruk Wildspeaker", 0) => !rule::nonland(g, n),
+        ("Kaya, Geist Hunter", 0) => g.is_creature(n) && g.perm(n).token,
+        ("Nissa of Shadowed Boughs", 0) => !rule::nonland(g, n) && g.perm(n).owner == p,
+        ("Oko, Thief of Crowns", 1) => rule::artifact_or_creature(g, n),
+        ("Tamiyo, Field Researcher", 1) | ("Teferi, Hero of Dominaria", 1) => rule::nonland(g, n),
+        ("The Aetherspark", 0) => g.is_creature(n) && g.perm(n).owner == p,
+        ("Tyvar Kell", 0) => crate::engine::values::has_type(g, n, "elf"),
+        ("Vraska, Golgari Queen", 1) => rule::nonland(g, n) && crate::engine::values::mv_of(g, n) <= 3,
         ("Ugin, the Ineffable", 1) => colored(),
         ("Ugin, the Spirit Dragon", 0) => rule::creature_or_walker(g, n),
         ("Karn Liberated", 1) => true,
@@ -2325,9 +2400,47 @@ pub(crate) fn walker_pay_run(
     });
     // (a walker's several targets are each acted on alone: `aimed_perms`, `theorist_go`)
     let aim = if more { aim.map(crate::engine::stack::AimCell::each_of_more) } else { aim };
-    crate::engine::stack::ability_run(g, p, Some(src), None, &format!("{delta:+}"), imp, aim, |g| {
-        eff(g, at.as_ref().map(std::cell::Cell::get))
-    })?;
+    if let Some(targets) = g.walker_aim.clone().filter(|_| walker_targets(card_name(g, src), i).is_some()) {
+        let name = card_name(g, src).to_string();
+        let rule = crate::state::AimRule {
+            ok: std::sync::Arc::new(move |g, m| walker_target(g, &name, i, p, m)),
+            more: targets.len() > 1,
+            each: true,
+            any: targets.iter().any(|t| matches!(t, Tgt::Player(_))),
+        };
+        crate::engine::stack::ability_run_at(
+            g,
+            p,
+            Some(src),
+            None,
+            &format!("{delta:+}"),
+            imp,
+            &targets
+                .iter()
+                .map(|t| match *t {
+                    Tgt::Perm(m) => crate::human::Target::Perm(m),
+                    Tgt::Player(q) => crate::human::Target::Player(q),
+                    _ => unreachable!(),
+                })
+                .collect::<Vec<_>>(),
+            rule,
+            |g, ts, _| {
+                g.walker_aim = Some(
+                    ts.iter()
+                        .map(|t| match *t {
+                            crate::human::Target::Perm(m) => Tgt::Perm(m),
+                            crate::human::Target::Player(q) => Tgt::Player(q),
+                        })
+                        .collect(),
+                );
+                eff(g, ts.iter().find_map(|t| if let crate::human::Target::Perm(m) = t { Some(*m) } else { None }))
+            },
+        )?;
+    } else {
+        crate::engine::stack::ability_run(g, p, Some(src), None, &format!("{delta:+}"), imp, aim, |g| {
+            eff(g, at.as_ref().map(std::cell::Cell::get))
+        })?;
+    }
     if on(g, src, p) && g.perm(src).loyalty.unwrap_or(0) <= 0 {
         leave(g, src)?;
         to_zone_card(g, src, Zone::Gy);
@@ -3633,7 +3746,7 @@ pub fn teferi_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 pub fn teferi_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_nonland(g, p, |_| true) {
+    for t in aimed_perms(g, p, |g| best_opp_nonland(g, p, |_| true).into_iter().collect()) {
         apply_removal(g, Some(p), t, "tuck", None)?;
     }
     Ok(())

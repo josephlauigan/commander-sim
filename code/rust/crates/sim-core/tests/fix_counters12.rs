@@ -180,3 +180,66 @@ fn every_regeneration_path_taps_clears_damage_and_leaves_combat() {
         assert_eq!(sim_core::human::combos::marked(&g, m), 0, "{path}: damage removed");
     }
 }
+
+fn walker_announces(name: &str, index: i64, human: bool, expected: usize) {
+    let mut g = game();
+    let m = perm(&mut g, P1, name);
+    g.perm_mut(m).loyalty = Some(30);
+    for c in ["Grave Titan", "Rhystic Study", "Ragavan, Nimble Pilferer"] {
+        perm(&mut g, P0, c);
+    }
+    perm(&mut g, P1, "Elvish Archdruid");
+    zones::amass(&mut g, P1, 1).unwrap();
+    for p in [P0, P1] {
+        lands(&mut g, p, "Forest", 3, true);
+    }
+    if human {
+        person(&mut g, P1, &[]);
+    }
+    let seen = Arc::new(Mutex::new(None));
+    let eye = seen.clone();
+    watch(&mut g, P2, move |g, r| {
+        if priority(r) {
+            if let Some(it) = g.stack.iter().find(|it| it.ctx.source == Some(m)) {
+                *eye.lock().unwrap() = Some(
+                    it.ctx.target.iter().count() + it.ctx.perms.len() + it.ctx.face.iter().count() + it.ctx.faces.len(),
+                );
+            }
+            Answer::Action(json!({"do":"pass"}))
+        } else {
+            Answer::Pick(0)
+        }
+    });
+    let opts = sim_core::impls::common::walker_options(&mut g, m, P1, Some(false)).unwrap();
+    let act = opts
+        .into_iter()
+        .filter_map(|o| o.act)
+        .find(|a| matches!(a, Action::Ability { arg, .. } if *arg == index))
+        .unwrap_or_else(|| panic!("{name}: no ability {index}"));
+    let Action::Ability { src, f, arg } = act else { unreachable!() };
+    assert!(f(&mut g, src, P1, arg).unwrap(), "{name}: {}", log(&g));
+    assert_eq!(*seen.lock().unwrap(), Some(expected), "{name}, human={human}: targets on stack: {}", log(&g));
+}
+macro_rules! announced_walker {
+    ($test:ident, $card:literal, $index:literal, $count:literal) => {
+        #[test]
+        fn $test() {
+            for human in [false, true] {
+                walker_announces($card, $index, human, $count);
+            }
+        }
+    };
+}
+announced_walker!(dakkon_announces, "Dakkon, Shadow Slayer", 1, 1);
+announced_walker!(freyalise_announces, "Freyalise, Llanowar's Fury", 1, 1);
+announced_walker!(garruk_announces, "Garruk Wildspeaker", 0, 2);
+announced_walker!(jace_announces, "Jace, the Mind Sculptor", 2, 1);
+announced_walker!(kaito_announces, "Kaito, Bane of Nightmares", 2, 1);
+announced_walker!(kaya_announces, "Kaya, Geist Hunter", 0, 1);
+announced_walker!(nissa_announces, "Nissa of Shadowed Boughs", 0, 1);
+announced_walker!(oko_announces, "Oko, Thief of Crowns", 1, 1);
+announced_walker!(tamiyo_announces, "Tamiyo, Field Researcher", 1, 2);
+announced_walker!(teferi_announces, "Teferi, Hero of Dominaria", 1, 1);
+announced_walker!(aetherspark_announces, "The Aetherspark", 0, 1);
+announced_walker!(tyvar_kell_announces, "Tyvar Kell", 0, 1);
+announced_walker!(vraska_announces, "Vraska, Golgari Queen", 1, 1);

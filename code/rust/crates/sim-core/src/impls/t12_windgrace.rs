@@ -757,12 +757,15 @@ fn nissa_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// +1: untap target land you control (a tapped one making the most); with an open attack before combat on your turn,
 /// it becomes a 3/3 Elemental creature with haste and menace until end of turn
-fn nissa_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let ls = g.player(p).lands.clone();
-    let Some(l) = max_by(&ls, |l| {
+pub(crate) fn nissa_land(g: &Game, p: PlayerId) -> Option<PermId> {
+    max_by(&g.player(p).lands, |l| {
         let d = g.db.get(g.perm(l).card());
         10.0 * g.perm(l).tapped as i32 as f64 + d.tags.int(Tag::Amt).unwrap_or(1) as f64
-    }) else {
+    })
+}
+
+fn nissa_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    let Some(l) = super::common::aimed_perms(g, p, |g| nissa_land(g, p).into_iter().collect()).first().copied() else {
         return Ok(());
     };
     g.perm_mut(l).tapped = false;

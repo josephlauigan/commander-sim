@@ -680,7 +680,7 @@ fn tyvar_mana(g: &Game, src: Src, p: PlayerId, u: &[Unit]) -> Vec<Unit> {
 }
 
 /// +1: the Elf that gains most: a tapped mana Elf (it untaps for mana), else the strongest
-fn tyvar_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn tyvar_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let es = elves_of(g, p);
     let tapped: Vec<PermId> = es.iter().copied().filter(|&m| g.perm(m).tapped && dork_mana(g, p, m) > 0).collect();
     if let Some(m) = max_by(&tapped, |m| dork_mana(g, p, m) as f64) {
@@ -696,7 +696,10 @@ fn tyvar_plus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn tyvar_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let Some(t) = tyvar_target(g, p) else { return Ok(()) };
+    let Some(t) = super::common::aimed_perms(g, p, |g| tyvar_target(g, p).into_iter().collect()).first().copied()
+    else {
+        return Ok(());
+    };
     repl::put_plus(g, t, 1);
     let x = g.perm_mut(t);
     x.tapped = false;

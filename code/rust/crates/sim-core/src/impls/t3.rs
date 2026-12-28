@@ -848,7 +848,7 @@ fn freyalise_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn freyalise_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_nonland(g, p, |m| ench_or_art(g, m)) {
+    for t in super::common::aimed_perms(g, p, |g| best_opp_nonland(g, p, |m| ench_or_art(g, m)).into_iter().collect()) {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(())
@@ -1170,7 +1170,7 @@ fn jace_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn jace_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_creature(g, p, |_| true) {
+    for t in super::common::aimed_perms(g, p, |g| best_opp_creature(g, p, |_| true).into_iter().collect()) {
         apply_removal(g, Some(p), t, "bounce", None)?;
     }
     Ok(())
@@ -1280,7 +1280,7 @@ fn ttr_lock(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> boo
 }
 
 fn garruk_untap(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    for l in g.player(p).lands.iter().take(2).copied().collect::<Vec<_>>() {
+    for l in super::common::aimed_perms(g, p, |g| g.player(p).lands.iter().take(2).copied().collect()) {
         g.perm_mut(l).tapped = false;
     }
     Ok(())
@@ -1333,7 +1333,7 @@ fn vraska_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     Ok(())
 }
 
-fn vraska_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn vraska_target(g: &Game, p: PlayerId) -> Option<PermId> {
     best_opp_nonland(g, p, |m| g.perm(m).cd.is_some() && crate::engine::values::mv_of(g, m) <= 3)
 }
 
@@ -1343,7 +1343,7 @@ fn vraska_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn vraska_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = vraska_target(g, p) {
+    for t in super::common::aimed_perms(g, p, |g| vraska_target(g, p).into_iter().collect()) {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(())
@@ -1440,10 +1440,19 @@ fn tamiyo_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     Ok(())
 }
 
-fn tamiyo_tap(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let mut cs = opp_creatures(g, p);
+pub(crate) fn tamiyo_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+    let mut cs: Vec<_> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&m| !g.perm(m).phased && !untargetable(g, m))
+        .collect();
     sort_desc(&mut cs, |m| pval(g, m));
-    for m in cs.into_iter().take(2) {
+    cs.truncate(2);
+    cs
+}
+
+fn tamiyo_tap(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    for m in super::common::aimed_perms(g, p, |g| tamiyo_targets(g, p)) {
         g.perm_mut(m).tapped = true;
     }
     Ok(())

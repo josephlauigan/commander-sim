@@ -855,8 +855,9 @@ fn kaya_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
             x.eot_kw.push("kaya_dt");
         }
     }
-    let toks = token_creatures(g, p);
-    if let Some(t) = max_by(&toks, |m| epow(g, m) as f64) {
+    for t in super::common::aimed_perms(g, p, |g| {
+        max_by(&token_creatures(g, p), |m| epow(g, m) as f64).into_iter().collect()
+    }) {
         repl::put_plus(g, t, 1);
     }
     Ok(())

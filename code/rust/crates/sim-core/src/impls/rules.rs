@@ -1404,7 +1404,7 @@ fn oko_elk_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn oko_elk_exact(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_creature(g, p, |_, _| true) {
+    for t in super::common::aimed_perms(g, p, |g| best_opp_creature(g, p, |_, _| true).into_iter().collect()) {
         transform_away(g, t, "elk")?;
     }
     Ok(())
