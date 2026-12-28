@@ -277,7 +277,7 @@ confirmed = "2026-12-27"
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Exosuit Savior; Imotekh the Stormlord. Proxies 13.
 # 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): Out => in: Bolas's Citadel (`proxy`) => Karn, Legacy Reforged (`have`, from the jin_gitaxias deck); Drowned Catacomb (`proxy`) => Urza's Saga (`have`, from the jin_gitaxias deck); Morphic Pool (`proxy`) => Seat of the Synod (`have`, from the jin_gitaxias deck); Diabolic Tutor (`have`) => Tezzeret the Seeker (`have`, from the jin_gitaxias deck); Coalition Relic (`have`) => Urza, Lord High Artificer (`have`, from the jin_gitaxias deck); Geist of Saint Thalia (`have`) => Foundry Inspector (`have`, from the jin_gitaxias deck); Clone (`have`) => Sculpting Steel (`have`, from the jin_gitaxias deck); Impulse (`have`) => Trinket Mage (`have`, from the jin_gitaxias deck); Lunar Insight (`have`) => Karn, Scion of Urza (`have`, from the jin_gitaxias deck); Swords to Plowshares (`proxy`) => Unwinding Clock (`have`, from the jin_gitaxias deck). Proxies 13 => 9.
 # 2026-12-27 (JD, from their own tagged list of this deck; list change only, not simulated): statuses and printings re-recorded from it (Have and Getting are `have`; proxy and no tag are `proxy`). No status change since the records above: Starscape Cleric and Myr Battlesphere are `proxy`, confirmed by this list (they replace Karn, the Great Creator and Karn, Legacy Reforged, which leave only this list record). Proxies 11.
-# 2026-12-27 (JD, later; list change only, not simulated): Starscape Cleric (`proxy`; leaves only this list record) out for Ray of Erasure (`proxy`, PROVISIONAL: JD has not said whether they own it; no printings line yet). Proxies 11.
+# 2026-12-27 (JD, later; list change only, not simulated): Starscape Cleric (`proxy`; leaves only this list record) out for Ray of Erasure (`have`: JD, "I own it"; no printings line yet). Proxies 11 => 10.
 have = [
   "Alpharael, Dreaming Acolyte",
   "An Offer You Can't Refuse",
@@ -327,6 +327,7 @@ have = [
   "Phyrexian Metamorph",
   "Port Town",
   "Prairie Stream",
+  "Ray of Erasure",
   "Rewrite Regrets",
   "Sai, Master Thopterist",
   "Sculpting Steel",
@@ -352,7 +353,6 @@ have = [
   "Urza, Lord High Artificer",
 ]
 proxy = [
-  "Ray of Erasure",
   "Myr Battlesphere",
   "Entomb",
   "Mana Confluence",
