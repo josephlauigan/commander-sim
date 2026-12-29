@@ -51,7 +51,7 @@ than a few seconds, the page draws cards as text.
                      "dead_lands": [names], "also_lands": [names],   optional
                      "check_mana": true,                             optional
                      "second": { "label", "names" },                 optional
-                     "starts": [{ "all": [names], "any": [names] }] }, optional
+                     "starts": [{ "all": [names], "any": [names], "keep" }] }, optional
       "hands": [{ "id", "cards": [7 names], "call": "keep"|"ship", "plan", "why", "open" }],
       "third": { "title", "intro", "items": [{ "id", "board", "hand", "mana", "tutor", "question",
                  "options", "best", "ok", "why", "wrong": { option: reason }, "open",
@@ -91,7 +91,8 @@ commander (or `--guide PATH`). `--oracle` also compares cost, mana value, type a
   `dead_lands` make no mana by themselves and are not counted; `also_lands` are spells with a land on the back and
   are. With `check_mana` a rock counts only when the hand can cast it from its own lands. A keep with no `second`
   source in hand, or whose only main source is a rock it cannot cast, is not settled. A hand holding every card of a
-  `starts` entry (and one of its `any`) is never a ship: it is not settled.
+  `starts` entry (and one of its `any`) is never a ship: it is not settled. When that entry has a `keep` (the reason, in
+  words) and the hand has a land but fewer than `min`, it is a keep.
 
 ## Tests
 

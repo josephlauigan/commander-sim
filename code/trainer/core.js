@@ -118,7 +118,8 @@
   // these are the only blue), "not_for_one" (rocks that do not make up for a missing land),
   // "dead_lands" (lands that make no mana by themselves: not counted), "also_lands" (spells with
   // a land on the back: counted), "check_mana" (a rock counts only if this hand can cast it),
-  // "second" (another source a keep needs) and "starts" (fast starts that lift a ship).
+  // "second" (another source a keep needs) and "starts" (fast starts that lift a ship; one with
+  // "keep", the reason in words, makes a hand with too few lands a keep).
   function judgeHand(deck, names) {
     const map = cardMap(deck);
     const list = deck.checklist || {};
@@ -184,16 +185,21 @@
       keepReasons = [];
       openReasons.unshift('no-second');
     }
-    const start = (list.starts || []).some((s) => s.all.every((n) => names.includes(n))
+    const starts = (list.starts || []).filter((s) => s.all.every((n) => names.includes(n))
       && (!s.any || s.any.some((n) => names.includes(n))));
-    if (start && shipReasons.length) {
+    const sure = limits && lands > 0 && lands < limits.min ? starts.find((s) => s.keep) : undefined;
+    if (sure) {
+      shipReasons.length = 0;
+      openReasons.length = 0;
+      keepReasons = ['start'];
+    } else if (starts.length && shipReasons.length) {
       shipReasons.length = 0;
       keepReasons = [];
       openReasons.unshift('start');
     }
 
     const verdict = shipReasons.length ? 'ship' : keepReasons.length ? 'keep' : 'open';
-    return { verdict, lands, checks, shipReasons, keepReasons, openReasons };
+    return { verdict, lands, checks, shipReasons, keepReasons, openReasons, startWhy: sure ? sure.keep : '' };
   }
 
   /* ---------- items and questions ---------- */

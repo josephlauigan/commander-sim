@@ -91,6 +91,14 @@ class CheckTest(unittest.TestCase):
         self.assert_caught(lambda d: d["checklist"].update(no_blue_ok=["Test Wastes"]), "no_blue_ok[0]")
         self.assert_caught(lambda d: d["checklist"].update(no_blue_ok=[["Ghost"]]), "no_blue_ok: unknown card")
 
+    def test_fast_starts(self):
+        def start(**more):
+            return lambda d: d["checklist"].update(starts=[{"all": ["Test Rock"], **more}])
+        self.assertEqual(self.problems(start(any=["Test Island"], keep="Fixture reason.")), [])
+        self.assert_caught(start(keep=" "), '"keep" must say why')
+        self.assert_caught(start(keep=True), '"keep" must be a string')
+        self.assert_caught(start(any=["Ghost"]), 'checklist.starts: unknown card')
+
     def test_unknown_field_does_not_hide_other_problems(self):
         def change(d):
             d["extra"] = 1

@@ -679,7 +679,7 @@
     let why = openReason(j, low);
     if (j.verdict === 'ship') why = shipReason(j.shipReasons[0], j, low);
     else if (j.verdict === 'keep') {
-      why = j.keepReasons[0] === 'core'
+      why = j.keepReasons[0] === 'start' ? j.startWhy : j.keepReasons[0] === 'core'
         ? 'It has a ' + low + ', a mana rock and a tutor or engine.'
         : 'It has a ' + low + ', and a combo piece with its tutor.';
     }
