@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 6: cEDH (Bracket 5)**. Axis: Turbo combo.
 
 - **Commander:** Rograkh, Son of Rohgahh / Silas Renn, Seeker Adept
 - **Color identity:** Blue, Black, Red
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 24 Game Changers, 9 of them Permanent Fast Mana; Bracket 4 stops at six, three of them Permanent Fast Mana. A cEDH list. The current Game Changers list counts 24: the line below uses the older list, without Demonic Consultation, Gemstone Caverns, Mox Amber, Mox Opal, Tainted Pact.
 - **Game Changers (19):** Ad Nauseam, Ancient Tomb, Chrome Mox, Demonic Tutor, Fierce Guardianship, Force of Will, Gamble, Grim Monolith, Imperial Seal, Jeska's Will, Lion's Eye Diamond, Mana Vault, Mox Diamond, Mystical Tutor, Necropotence, Rhystic Study, Thassa's Oracle, Underworld Breach, Vampiric Tutor
 - **Combos:** written in Stage 2 from the deck's primer.
 - **Lands:** 23 (23 nonbasic + 0 basic)

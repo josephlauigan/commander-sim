@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 5: High Bracket 4**. Axis: Aristocrats combo.
 
 - **Commander:** Yawgmoth, Thran Physician
 - **Color identity:** Black
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 8 Game Changers, 1 of them Permanent Fast Mana; Bracket 4 stops at six. The current Game Changers list counts 8: the line below uses the older list, without Entomb.
 - **Game Changers (7):** Ancient Tomb, Bolas's Citadel, Demonic Tutor, Imperial Seal, Necropotence, Orcish Bowmasters, Vampiric Tutor
 - **Combos:** Yawgmoth + two undying creatures (Geralf's Messenger, Butcher Ghoul, Hancock, Ghoulish Mayor, or any non-Human under Mikaeus, the Unhallowed) + a death payoff. Gravecrawler + Phyrexian Altar + another Zombie + a death payoff. Reassembling Skeleton (or Gravecrawler) + Pitiless Plunderer + Ashnod's Altar, Phyrexian Altar or Warren Soultrader + a death payoff. Payoffs: Blood Artist, Zulaport Cutthroat, Bastion of Remembrance, The Meathook Massacre, Marionette Apprentice.
 - **Lands:** 32 (9 nonbasic + 23 basic)

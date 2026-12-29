@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 4: Low Bracket 4**. Axis: Explosive go-wide / comb
 
 - **Commander:** Krenko, Mob Boss
 - **Color identity:** Red
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: Blood Moon is mass land denial, which Bracket 4 does not allow. Without it the deck fits Bracket 4.
 - **Game Changers (2):** Gamble, Jeska's Will
 - **Combos:** Krenko + Thornbite Staff + a free sacrifice outlet (Skirk Prospector, Goblin Bombardment, Ashnod's Altar): every Goblin sacrificed untaps Krenko, for unbounded Goblins. Krenko + Umbral Mantle or Staff of Domination + Ashnod's Altar or Mana Echoes: the Goblins pay for each untap, for unbounded Goblins and mana. Both win through Goblin Bombardment, Impact Tremors, Purphoros or General Kreat, or a haste giver before combat.
 - **Lands:** 33 (6 nonbasic + 27 basic)

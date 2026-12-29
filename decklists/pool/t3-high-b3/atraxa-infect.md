@@ -4,8 +4,9 @@ Opponent pool deck — **Tier 3: High Bracket 3**. Axis: Proliferate with infect
 
 - **Commander:** Atraxa, Praetors' Voice
 - **Color identity:** White, Blue, Black, Green
+- **Bracket:** 4 under Wizards' 2026-12-14 Brackets update: two-card combos, which Bracket 3 does not allow: Vraska, Betrayal's Sting with Vorinclex, Monstrous Raider or Innkeeper's Talent takes out one player.
 - **Game Changers (3):** Farewell, Narset, Parter of Veils, Rhystic Study
-- **Combos:** None.
+- **Combos:** Vraska, Betrayal's Sting with Vorinclex, Monstrous Raider or Innkeeper's Talent: her -9 the turn she lands gives one player lethal poison.
 - **Lands:** 35 (23 nonbasic + 12 basic)
 
 ## Role in the pool
