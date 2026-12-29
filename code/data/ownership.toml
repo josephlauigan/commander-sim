@@ -321,7 +321,7 @@ have = [
   "Kitsa, Otterball Elite",
   "Liliana, the Last Hope",
   "Lotho, Corrupt Shirriff",
-  "Marauding Blight-Priest",
+  { card = "Marauding Blight-Priest", copies = 2 },
   "Mindbreak Trap",
   "Mycosynth Golem",
   "Mystic Sanctuary",
@@ -634,6 +634,7 @@ confirmed = "2026-12-28"
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Anguished Unmaking; Caves of Koilos; Dictate of Erebos. Proxies 14.
 # 2026-12-27 (JD, from their own tagged list of this deck; list change only, not simulated): statuses and printings re-recorded from it (Have and Getting are `have`; proxy and no tag are `proxy`). No list or status change. Proxies 14.
 # 2026-12-28 (JD; list change only, not simulated): the Mikaeus deck is merged into this deck: the list is the Mikaeus list with Lurrus of the Dream-Den as commander and thirteen swaps (`decklists/CHANGELOG.md`); statuses of the cards that stay come from `[deck.mikaeus]`, which is removed, those of the incoming cards from the old Lurrus list. Sol Ring `proxy` => `have` (the old Lurrus copy). The earlier comments in this section describe the old sacrifice-lock list.
+# 2026-12-28 (JD, later; list change only, not simulated): Reassembling Skeleton (`have`; no deck now, no spare record) out for Marauding Blight-Priest (`have`: JD's second copy, from the Mikaeus deck).
 have = [
   "Animate Dead",
   "Ashnod's Altar",
@@ -668,6 +669,7 @@ have = [
   "Lake of the Dead",
   "Liliana of the Veil",
   "Lurrus of the Dream-Den",
+  { card = "Marauding Blight-Priest", copies = 2 },
   "Mikaeus, the Unhallowed",
   "Mirkwood Bats",
   "Orcish Bowmasters",
@@ -681,7 +683,6 @@ have = [
   "Profane Tutor",
   "Putrid Goblin",
   "Reanimate",
-  "Reassembling Skeleton",
   "Ritual of the Machine",
   "Sanguine Bond",
   "Sheoldred, the Apocalypse",

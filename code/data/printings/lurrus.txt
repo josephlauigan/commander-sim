@@ -40,6 +40,7 @@
 1 Liliana of the Veil (pdmu) 97p
 1 Lurrus of the Dream-Den (mul) 51
 1 Mana Vault (2ed) 260
+1 Marauding Blight-Priest (znr) 112
 1 Mikaeus, the Unhallowed (sld) 490
 1 Mirkwood Bats (ltr) 421
 1 Necropotence (5ed) 182
@@ -55,7 +56,6 @@
 1 Profane Tutor (mh2) 401
 1 Putrid Goblin (plst) MH1-101
 1 Reanimate (plst) TMP-151
-1 Reassembling Skeleton (m19) 116
 1 Ritual of the Machine (all) 59
 1 Sanguine Bond (tsr) 330
 1 Sheoldred, the Apocalypse (dmu) 436

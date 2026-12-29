@@ -6,7 +6,7 @@
   "commanders": [
     "Lurrus of the Dream-Den"
   ],
-  "request_sha256": "afb738306ad9ca7f5a2d27c4bcf72514dba8eaebebaf9783b9dca792e9c915e5",
+  "request_sha256": "7968a3134a4a86c9b042936791a8d03010344b6b9eacaecfa1f2a4c580fed857",
   "identity": "WB",
   "included": [
     {
@@ -146,36 +146,32 @@
       "popularity": 85088
     },
     {
-      "id": "1580-2034-4871",
+      "id": "110-3966",
       "cards": [
         {
-          "name": "Pitiless Plunderer",
+          "name": "Exquisite Blood",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Ashnod's Altar",
+          "name": "Marauding Blight-Priest",
           "zones": [
             "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana"
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
       ],
       "requires": [],
-      "prerequisites": "",
+      "prerequisites": "You have a way to gain life.",
       "mana": "",
-      "bracket": "E",
+      "bracket": "S",
       "legal": true,
-      "popularity": 70476
+      "popularity": 64690
     },
     {
       "id": "2577-2842-5670",
@@ -209,6 +205,34 @@
       "bracket": "E",
       "legal": true,
       "popularity": 54104
+    },
+    {
+      "id": "110-6191",
+      "cards": [
+        {
+          "name": "Bloodthirsty Conqueror",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Marauding Blight-Priest",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to gain life.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 52837
     },
     {
       "id": "628-2034--5",
@@ -270,36 +294,6 @@
       "bracket": "E",
       "legal": true,
       "popularity": 48497
-    },
-    {
-      "id": "1580-4050-4871",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 45781
     },
     {
       "id": "2034-2577-4871",
@@ -420,82 +414,6 @@
       "popularity": 41752
     },
     {
-      "id": "1580-2842-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Artist",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 41550
-    },
-    {
-      "id": "1385-1580-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Zulaport Cutthroat",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 40054
-    },
-    {
       "id": "2438-2577-4871",
       "cards": [
         {
@@ -611,74 +529,6 @@
       "bracket": "E",
       "legal": true,
       "popularity": 31277
-    },
-    {
-      "id": "1580-3025-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bastion of Remembrance",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 28728
-    },
-    {
-      "id": "1580-4050-4314",
-      "cards": [
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pawn of Ulamog",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 25558
     },
     {
       "id": "628-2842-5670--5",
@@ -850,42 +700,6 @@
       "popularity": 10166
     },
     {
-      "id": "1580-2292-4871-6663",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Masamune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 9734
-    },
-    {
       "id": "2842-6215",
       "cards": [
         {
@@ -912,44 +726,6 @@
       "bracket": "S",
       "legal": true,
       "popularity": 7226
-    },
-    {
-      "id": "1580-2438-4871-6663",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Masamune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 6826
     },
     {
       "id": "2034-3968-5003",
@@ -1144,6 +920,41 @@
       ]
     },
     {
+      "id": "1580-2034-4871",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 70476,
+      "missing": [
+        "Reassembling Skeleton"
+      ]
+    },
+    {
       "id": "5755-6191",
       "cards": [
         {
@@ -1172,37 +983,6 @@
       "popularity": 68082,
       "missing": [
         "Enduring Tenacity"
-      ]
-    },
-    {
-      "id": "110-3966",
-      "cards": [
-        {
-          "name": "Exquisite Blood",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Marauding Blight-Priest",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 64690,
-      "missing": [
-        "Marauding Blight-Priest"
       ]
     },
     {
@@ -1267,37 +1047,6 @@
       ]
     },
     {
-      "id": "110-6191",
-      "cards": [
-        {
-          "name": "Bloodthirsty Conqueror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Marauding Blight-Priest",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to gain life.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 52837,
-      "missing": [
-        "Marauding Blight-Priest"
-      ]
-    },
-    {
       "id": "1561-3862",
       "cards": [
         {
@@ -1330,6 +1079,80 @@
       ]
     },
     {
+      "id": "1580-4050-4871",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 45781,
+      "missing": [
+        "Reassembling Skeleton"
+      ]
+    },
+    {
+      "id": "1580-2842-4871-5670",
+      "cards": [
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blood Artist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is 2 or higher.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 41550,
+      "missing": [
+        "Reassembling Skeleton"
+      ]
+    },
+    {
       "id": "4740-6191",
       "cards": [
         {
@@ -1357,6 +1180,47 @@
       "popularity": 40824,
       "missing": [
         "Aetherflux Reservoir"
+      ]
+    },
+    {
+      "id": "1385-1580-4871-5670",
+      "cards": [
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Zulaport Cutthroat",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is 2 or higher.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 40054,
+      "missing": [
+        "Reassembling Skeleton"
       ]
     },
     {
@@ -1520,6 +1384,47 @@
       "popularity": 28771,
       "missing": [
         "Luminous Broodmoth"
+      ]
+    },
+    {
+      "id": "1580-3025-4871-5670",
+      "cards": [
+        {
+          "name": "Warren Soultrader",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bastion of Remembrance",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is 2 or higher.",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 28728,
+      "missing": [
+        "Reassembling Skeleton"
       ]
     },
     {
@@ -1702,6 +1607,39 @@
       "missing": []
     },
     {
+      "id": "1580-4050-4314",
+      "cards": [
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Phyrexian Altar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pawn of Ulamog",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 25558,
+      "missing": [
+        "Reassembling Skeleton"
+      ]
+    },
+    {
       "id": "2498-3260-4691",
       "cards": [
         {
@@ -1841,47 +1779,6 @@
       "popularity": 23415,
       "missing": [
         "Forsaken Miner"
-      ]
-    },
-    {
-      "id": "1580-4871-5670-6578",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "You either have Sephiroth, Fabled SOLDIER on the battlefield or have the emblem granted by Sephiroth, One-Winged Angel.\nYour life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 22885,
-      "missing": [
-        "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel"
       ]
     },
     {
@@ -2104,45 +2001,6 @@
       ]
     },
     {
-      "id": "1580-2292-4871-5111",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Drivnod, Carnage Dominus",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 17705,
-      "missing": [
-        "Drivnod, Carnage Dominus"
-      ]
-    },
-    {
       "id": "314-4141",
       "cards": [
         {
@@ -2169,45 +2027,6 @@
       "popularity": 17521,
       "missing": [
         "Blood Tribute"
-      ]
-    },
-    {
-      "id": "1580-2292-4647-4871",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Teysa Karlov",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 15712,
-      "missing": [
-        "Teysa Karlov"
       ]
     },
     {
@@ -2505,47 +2324,6 @@
       "popularity": 13506,
       "missing": [
         "Metallic Mimic"
-      ]
-    },
-    {
-      "id": "1580-2438-4871-5111",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Drivnod, Carnage Dominus",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 13002,
-      "missing": [
-        "Drivnod, Carnage Dominus"
       ]
     },
     {
@@ -2871,47 +2649,6 @@
       ]
     },
     {
-      "id": "1580-2438-4647-4871",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Teysa Karlov",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 10886,
-      "missing": [
-        "Teysa Karlov"
-      ]
-    },
-    {
       "id": "4789-6191",
       "cards": [
         {
@@ -3000,6 +2737,45 @@
       "popularity": 10386,
       "missing": [
         "Thran Vigil"
+      ]
+    },
+    {
+      "id": "1580-2292-4871-6663",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Masamune",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 9734,
+      "missing": [
+        "Reassembling Skeleton"
       ]
     },
     {
@@ -3133,78 +2909,6 @@
       ]
     },
     {
-      "id": "1580-2018-2292-4871",
-      "cards": [
-        {
-          "name": "Luminous Broodmoth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 9028,
-      "missing": [
-        "Luminous Broodmoth"
-      ]
-    },
-    {
-      "id": "1580-2393-4050",
-      "cards": [
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sifter of Skulls",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 8984,
-      "missing": [
-        "Sifter of Skulls"
-      ]
-    },
-    {
       "id": "997-2577-4871",
       "cards": [
         {
@@ -3300,47 +3004,6 @@
       ]
     },
     {
-      "id": "483-1580-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Cruel Celebrant",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 8827,
-      "missing": [
-        "Cruel Celebrant"
-      ]
-    },
-    {
       "id": "1263-2034-4871",
       "cards": [
         {
@@ -3402,47 +3065,6 @@
       "popularity": 8641,
       "missing": [
         "Grievous Wound"
-      ]
-    },
-    {
-      "id": "1580-4871-5670-6094",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Vengeful Bloodwitch",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 8610,
-      "missing": [
-        "Vengeful Bloodwitch"
       ]
     },
     {
@@ -3928,39 +3550,6 @@
       ]
     },
     {
-      "id": "1580-4050-4619",
-      "cards": [
-        {
-          "name": "Teysa, Orzhov Scion",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 7106,
-      "missing": [
-        "Teysa, Orzhov Scion"
-      ]
-    },
-    {
       "id": "2577-2811-5670",
       "cards": [
         {
@@ -3997,6 +3586,47 @@
       ]
     },
     {
+      "id": "1580-2438-4871-6663",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Reassembling Skeleton",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Masamune",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Carrion Feeder",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 6826,
+      "missing": [
+        "Reassembling Skeleton"
+      ]
+    },
+    {
       "id": "2612-5035",
       "cards": [
         {
@@ -4028,47 +3658,6 @@
       ]
     },
     {
-      "id": "1580-2018-2438-4871",
-      "cards": [
-        {
-          "name": "Luminous Broodmoth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 6638,
-      "missing": [
-        "Luminous Broodmoth"
-      ]
-    },
-    {
       "id": "2131-4050--5",
       "cards": [
         {
@@ -4097,80 +3686,6 @@
       "popularity": 6507,
       "missing": [
         "Thran Vigil"
-      ]
-    },
-    {
-      "id": "1580-4871-5670-5931",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Funeral Room // Awakening Hall",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Funeral Room is unlocked.\nYour life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 6419,
-      "missing": [
-        "Funeral Room // Awakening Hall"
-      ]
-    },
-    {
-      "id": "1580-2018-4050",
-      "cards": [
-        {
-          "name": "Luminous Broodmoth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 6203,
-      "missing": [
-        "Luminous Broodmoth"
       ]
     },
     {
@@ -4617,48 +4132,6 @@
       ]
     },
     {
-      "id": "1580-2292-4556-4871",
-      "cards": [
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blight Mound",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 5398,
-      "missing": [
-        "Blight Mound"
-      ]
-    },
-    {
       "id": "6191-7286",
       "cards": [
         {
@@ -4910,81 +4383,6 @@
       "popularity": 4782,
       "missing": [
         "Cult Conscript"
-      ]
-    },
-    {
-      "id": "1580-2292-4871-5075",
-      "cards": [
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ogre Slumlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 4726,
-      "missing": [
-        "Ogre Slumlord"
-      ]
-    },
-    {
-      "id": "1580-4050-4556",
-      "cards": [
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blight Mound",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 4635,
-      "missing": [
-        "Blight Mound"
       ]
     },
     {
@@ -5275,49 +4673,6 @@
       "popularity": 3747,
       "missing": [
         "Bloodsoaked Champion"
-      ]
-    },
-    {
-      "id": "1580-2438-4556-4871",
-      "cards": [
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blight Mound",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature",
-        "Infinite lifegain",
-        "Infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 3564,
-      "missing": [
-        "Blight Mound"
       ]
     },
     {
@@ -5865,86 +5220,6 @@
       ]
     },
     {
-      "id": "1580-2438-4871-5075",
-      "cards": [
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ogre Slumlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2937,
-      "missing": [
-        "Ogre Slumlord"
-      ]
-    },
-    {
-      "id": "1580-2292-4871-4976",
-      "cards": [
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Open the Graves",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2920,
-      "missing": [
-        "Open the Graves"
-      ]
-    },
-    {
       "id": "628-2921--5",
       "cards": [
         {
@@ -6153,47 +5428,6 @@
       "popularity": 2795,
       "missing": [
         "Oathsworn Vampire"
-      ]
-    },
-    {
-      "id": "1580-4871-6663-6798",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Masamune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Umbral Collar Zealot",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite surveil"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2795,
-      "missing": [
-        "Umbral Collar Zealot"
       ]
     },
     {
@@ -6433,45 +5667,6 @@
       ]
     },
     {
-      "id": "1580-3967-4871-6663",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Masamune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Yahenni, Undying Partisan",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2592,
-      "missing": [
-        "Yahenni, Undying Partisan"
-      ]
-    },
-    {
       "id": "628-2034-6972",
       "cards": [
         {
@@ -6578,47 +5773,6 @@
       "popularity": 2458,
       "missing": [
         "Stridehangar Automaton"
-      ]
-    },
-    {
-      "id": "1580-1829-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Vindictive Vampire",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2418,
-      "missing": [
-        "Vindictive Vampire"
       ]
     },
     {
@@ -6829,48 +5983,6 @@
       ]
     },
     {
-      "id": "1580-4871-5670-5708",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Vein Ripper",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2267,
-      "missing": [
-        "Vein Ripper"
-      ]
-    },
-    {
       "id": "1385-2034-3054-4871",
       "cards": [
         {
@@ -7017,166 +6129,6 @@
       "popularity": 2147,
       "missing": [
         "Stridehangar Automaton"
-      ]
-    },
-    {
-      "id": "997-1580-4871-6663",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Masamune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Woe Strider",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2136,
-      "missing": [
-        "Woe Strider"
-      ]
-    },
-    {
-      "id": "323-1580-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Falkenrath Noble",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2127,
-      "missing": [
-        "Falkenrath Noble"
-      ]
-    },
-    {
-      "id": "1580-2438-4871-4976",
-      "cards": [
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Open the Graves",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2115,
-      "missing": [
-        "Open the Graves"
-      ]
-    },
-    {
-      "id": "1580-2292-4871-6112",
-      "cards": [
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Fumulus, the Infestation",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2110,
-      "missing": [
-        "Fumulus, the Infestation"
       ]
     },
     {
@@ -7460,39 +6412,6 @@
       ]
     },
     {
-      "id": "1580-2267-4050",
-      "cards": [
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Tormod, the Desecrator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2009,
-      "missing": [
-        "Tormod, the Desecrator"
-      ]
-    },
-    {
       "id": "2034-5003-8123",
       "cards": [
         {
@@ -7636,47 +6555,6 @@
       "popularity": 1850,
       "missing": [
         "Elenda, the Dusk Rose"
-      ]
-    },
-    {
-      "id": "1580-4871-5670-6634",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Al Bhed Salvagers",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1822,
-      "missing": [
-        "Al Bhed Salvagers"
       ]
     },
     {
@@ -7862,39 +6740,6 @@
       "popularity": 1774,
       "missing": [
         "Dark Leo & Shredder"
-      ]
-    },
-    {
-      "id": "394-1580-4050",
-      "cards": [
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Desecrated Tomb",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1768,
-      "missing": [
-        "Desecrated Tomb"
       ]
     },
     {
@@ -8180,47 +7025,6 @@
       ]
     },
     {
-      "id": "1580-4871-5670-6794",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Susurian Voidborn",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1548,
-      "missing": [
-        "Susurian Voidborn"
-      ]
-    },
-    {
       "id": "678-2034",
       "cards": [
         {
@@ -8247,45 +7051,6 @@
       "popularity": 1537,
       "missing": [
         "Enduring Renewal"
-      ]
-    },
-    {
-      "id": "1531-1580-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Deathgreeter",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1528,
-      "missing": [
-        "Deathgreeter"
       ]
     },
     {
@@ -8703,86 +7468,6 @@
       ]
     },
     {
-      "id": "1580-4871-5670-7192",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Grave Venerations",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1284,
-      "missing": [
-        "Grave Venerations"
-      ]
-    },
-    {
-      "id": "1580-2292-4871-6026",
-      "cards": [
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Field of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1273,
-      "missing": [
-        "Field of Souls"
-      ]
-    },
-    {
       "id": "690-1162",
       "cards": [
         {
@@ -8840,89 +7525,6 @@
       "popularity": 1213,
       "missing": [
         "Enduring Angel // Angelic Enforcer"
-      ]
-    },
-    {
-      "id": "1580-2438-4871-6112",
-      "cards": [
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Fumulus, the Infestation",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1176,
-      "missing": [
-        "Fumulus, the Infestation"
-      ]
-    },
-    {
-      "id": "1580-4871-5670-7286",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "South Wind Avatar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1164,
-      "missing": [
-        "South Wind Avatar"
       ]
     },
     {
@@ -9001,47 +7603,6 @@
       ]
     },
     {
-      "id": "1580-4871-5670-6559",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Venerated Stormsinger",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1124,
-      "missing": [
-        "Venerated Stormsinger"
-      ]
-    },
-    {
       "id": "2577-5670-6559",
       "cards": [
         {
@@ -9112,45 +7673,6 @@
       "popularity": 1111,
       "missing": [
         "Elenda, the Dusk Rose"
-      ]
-    },
-    {
-      "id": "1580-2292-4871-5542",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Delney, Streetwise Lookout",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1102,
-      "missing": [
-        "Delney, Streetwise Lookout"
       ]
     },
     {
@@ -9256,39 +7778,6 @@
       "popularity": 1089,
       "missing": [
         "Doctor Doom"
-      ]
-    },
-    {
-      "id": "1580-4050-5631",
-      "cards": [
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Skeleton Crew",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1075,
-      "missing": [
-        "Skeleton Crew"
       ]
     },
     {
@@ -9639,39 +8128,6 @@
       ]
     },
     {
-      "id": "1580-2034-3537",
-      "cards": [
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bog Initiate",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 923,
-      "missing": [
-        "Bog Initiate"
-      ]
-    },
-    {
       "id": "5104-6215",
       "cards": [
         {
@@ -9700,47 +8156,6 @@
       "popularity": 920,
       "missing": [
         "Nadier's Nightblade"
-      ]
-    },
-    {
-      "id": "1580-2438-4871-6026",
-      "cards": [
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Field of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 898,
-      "missing": [
-        "Field of Souls"
       ]
     },
     {
@@ -9994,49 +8409,6 @@
       ]
     },
     {
-      "id": "1580-2034-2530-2842",
-      "cards": [
-        {
-          "name": "Carnival of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Artist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss",
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 857,
-      "missing": [
-        "Carnival of Souls"
-      ]
-    },
-    {
       "id": "2034-5003-5004",
       "cards": [
         {
@@ -10072,48 +8444,6 @@
       ]
     },
     {
-      "id": "1580-2530-2842-4050",
-      "cards": [
-        {
-          "name": "Carnival of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blood Artist",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 848,
-      "missing": [
-        "Carnival of Souls"
-      ]
-    },
-    {
       "id": "2677-3862",
       "cards": [
         {
@@ -10142,49 +8472,6 @@
       "popularity": 844,
       "missing": [
         "Flumph"
-      ]
-    },
-    {
-      "id": "1385-1580-2034-2530",
-      "cards": [
-        {
-          "name": "Carnival of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Zulaport Cutthroat",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 837,
-      "missing": [
-        "Carnival of Souls"
       ]
     },
     {
@@ -10218,47 +8505,6 @@
       "popularity": 828,
       "missing": [
         "Ogre Slumlord"
-      ]
-    },
-    {
-      "id": "1580-4871-5332-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Carmen, Cruel Skymarcher",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 821,
-      "missing": [
-        "Carmen, Cruel Skymarcher"
       ]
     },
     {
@@ -10470,89 +8716,6 @@
       "popularity": 790,
       "missing": [
         "Carnifex Demon"
-      ]
-    },
-    {
-      "id": "1385-1580-2530-4050",
-      "cards": [
-        {
-          "name": "Carnival of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Zulaport Cutthroat",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 787,
-      "missing": [
-        "Carnival of Souls"
-      ]
-    },
-    {
-      "id": "1580-2438-4871-5542",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Delney, Streetwise Lookout",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 787,
-      "missing": [
-        "Delney, Streetwise Lookout"
       ]
     },
     {
@@ -10896,48 +9059,6 @@
       ]
     },
     {
-      "id": "1580-4871-5256-6663",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Masamune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Altar of Dementia",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mill",
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 663,
-      "missing": [
-        "Altar of Dementia"
-      ]
-    },
-    {
       "id": "323-628-5670--5",
       "cards": [
         {
@@ -11164,47 +9285,6 @@
       ]
     },
     {
-      "id": "1580-4871-5670-6772",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Syr Vondam, Sunstar Exemplar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 633,
-      "missing": [
-        "Syr Vondam, Sunstar Exemplar"
-      ]
-    },
-    {
       "id": "924-2577-4871",
       "cards": [
         {
@@ -11415,84 +9495,6 @@
       "popularity": 609,
       "missing": [
         "Ratadrabik of Urborg"
-      ]
-    },
-    {
-      "id": "1580-2292-4871-6255",
-      "cards": [
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Zahur, Glory's Past",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You have max speed.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 603,
-      "missing": [
-        "Zahur, Glory's Past"
-      ]
-    },
-    {
-      "id": "1580-2292-4871-5334",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Roaming Throne",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 596,
-      "missing": [
-        "Roaming Throne"
       ]
     },
     {
@@ -11833,49 +9835,6 @@
       ]
     },
     {
-      "id": "1580-2034-2530-3025",
-      "cards": [
-        {
-          "name": "Carnival of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bastion of Remembrance",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 520,
-      "missing": [
-        "Carnival of Souls"
-      ]
-    },
-    {
       "id": "2292-7841--5",
       "cards": [
         {
@@ -12037,48 +9996,6 @@
       "popularity": 480,
       "missing": [
         "Falkenrath Noble"
-      ]
-    },
-    {
-      "id": "1580-2530-3025-4050",
-      "cards": [
-        {
-          "name": "Carnival of Souls",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bastion of Remembrance",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 475,
-      "missing": [
-        "Carnival of Souls"
       ]
     },
     {
@@ -12254,47 +10171,6 @@
       ]
     },
     {
-      "id": "1580-2921-4871-6663",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Masamune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bartolomé del Presidio",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 454,
-      "missing": [
-        "Bartolomé del Presidio"
-      ]
-    },
-    {
       "id": "628-4050-7217",
       "cards": [
         {
@@ -12327,47 +10203,6 @@
       "popularity": 440,
       "missing": [
         "Moonshadow"
-      ]
-    },
-    {
-      "id": "1580-2438-4871-6255",
-      "cards": [
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Zahur, Glory's Past",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "You have max speed.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 440,
-      "missing": [
-        "Zahur, Glory's Past"
       ]
     },
     {
@@ -12828,86 +10663,6 @@
       ]
     },
     {
-      "id": "1580-4063-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Fleshtaker",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 374,
-      "missing": [
-        "Fleshtaker"
-      ]
-    },
-    {
-      "id": "1580-4871-5670-5933",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Popular Egotist",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 373,
-      "missing": [
-        "Popular Egotist"
-      ]
-    },
-    {
       "id": "2028-4050--5",
       "cards": [
         {
@@ -13094,47 +10849,6 @@
       ]
     },
     {
-      "id": "1580-2438-4871-5334",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Roaming Throne",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 360,
-      "missing": [
-        "Roaming Throne"
-      ]
-    },
-    {
       "id": "2438-2730-4871-5006",
       "cards": [
         {
@@ -13279,39 +10993,6 @@
       "popularity": 333,
       "missing": [
         "Phantom Train"
-      ]
-    },
-    {
-      "id": "308-1580-4050",
-      "cards": [
-        {
-          "name": "Embalmer's Tools",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 333,
-      "missing": [
-        "Embalmer's Tools"
       ]
     },
     {
@@ -13612,45 +11293,6 @@
       "popularity": 312,
       "missing": [
         "Moonshadow"
-      ]
-    },
-    {
-      "id": "1580-2292-4871-7316",
-      "cards": [
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Rat King, Pale Piper",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 312,
-      "missing": [
-        "Rat King, Pale Piper"
       ]
     },
     {
@@ -13963,47 +11605,6 @@
       ]
     },
     {
-      "id": "1580-4871-6663-6797",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Masamune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Phantom Train",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 287,
-      "missing": [
-        "Phantom Train"
-      ]
-    },
-    {
       "id": "628-2060-2292",
       "cards": [
         {
@@ -14071,39 +11672,6 @@
       "popularity": 283,
       "missing": [
         "Chainbreaker"
-      ]
-    },
-    {
-      "id": "1580-2034-2948",
-      "cards": [
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Initiates of the Ebon Hand",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 282,
-      "missing": [
-        "Initiates of the Ebon Hand"
       ]
     },
     {
@@ -15208,80 +12776,6 @@
       ]
     },
     {
-      "id": "1580-4050-6277",
-      "cards": [
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "On Wings of Gold",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 199,
-      "missing": [
-        "On Wings of Gold"
-      ]
-    },
-    {
-      "id": "1580-4446-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Relic Vial",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher. You control at least one Cleric",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 198,
-      "missing": [
-        "Relic Vial"
-      ]
-    },
-    {
       "id": "671-2577-5670",
       "cards": [
         {
@@ -15353,80 +12847,6 @@
       ]
     },
     {
-      "id": "1283-1580-2034",
-      "cards": [
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Chromatic Orrery",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 188,
-      "missing": [
-        "Chromatic Orrery"
-      ]
-    },
-    {
-      "id": "1580-2438-4871-7316",
-      "cards": [
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Rat King, Pale Piper",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 188,
-      "missing": [
-        "Rat King, Pale Piper"
-      ]
-    },
-    {
       "id": "2292-8499--5",
       "cards": [
         {
@@ -15453,39 +12873,6 @@
       "popularity": 187,
       "missing": [
         "Deanna Troi, Psychic Counsel"
-      ]
-    },
-    {
-      "id": "1580-2034-3263",
-      "cards": [
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mycosynth Lattice",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 185,
-      "missing": [
-        "Mycosynth Lattice"
       ]
     },
     {
@@ -16043,47 +13430,6 @@
       ]
     },
     {
-      "id": "1580-4871-5670-6273",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Embalmed Ascendant",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifeloss"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher. You have max speed.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 143,
-      "missing": [
-        "Embalmed Ascendant"
-      ]
-    },
-    {
       "id": "2173-2438-3025-5220",
       "cards": [
         {
@@ -16123,47 +13469,6 @@
       "popularity": 142,
       "missing": [
         "Mortuary"
-      ]
-    },
-    {
-      "id": "671-1580-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Daxos, Blessed by the Sun",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 142,
-      "missing": [
-        "Daxos, Blessed by the Sun"
       ]
     },
     {
@@ -16546,47 +13851,6 @@
       ]
     },
     {
-      "id": "640-1580-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Dross Harvester",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 123,
-      "missing": [
-        "Dross Harvester"
-      ]
-    },
-    {
       "id": "1874-2577-5670",
       "cards": [
         {
@@ -16756,47 +14020,6 @@
       "popularity": 117,
       "missing": [
         "Soulstinger"
-      ]
-    },
-    {
-      "id": "1580-2511-4871-6663",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Masamune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bloodflow Connoisseur",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 117,
-      "missing": [
-        "Bloodflow Connoisseur"
       ]
     },
     {
@@ -17014,45 +14237,6 @@
       "popularity": 107,
       "missing": [
         "Angelic Renewal"
-      ]
-    },
-    {
-      "id": "1417-1580-2292-4871",
-      "cards": [
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bridge from Below",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 105,
-      "missing": [
-        "Bridge from Below"
       ]
     },
     {
@@ -17876,127 +15060,6 @@
       ]
     },
     {
-      "id": "443-1580-2292-4871",
-      "cards": [
-        {
-          "name": "Viscera Seer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Magus of the Bridge",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 73,
-      "missing": [
-        "Magus of the Bridge"
-      ]
-    },
-    {
-      "id": "1417-1580-2438-4871",
-      "cards": [
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Bridge from Below",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 71,
-      "missing": [
-        "Bridge from Below"
-      ]
-    },
-    {
-      "id": "413-1580-4871-6663",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Masamune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blasting Station",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 71,
-      "missing": [
-        "Blasting Station"
-      ]
-    },
-    {
       "id": "242-2034-5003",
       "cards": [
         {
@@ -18558,47 +15621,6 @@
       "popularity": 50,
       "missing": [
         "Heirloom Auntie"
-      ]
-    },
-    {
-      "id": "443-1580-2438-4871",
-      "cards": [
-        {
-          "name": "Carrion Feeder",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Magus of the Bridge",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 50,
-      "missing": [
-        "Magus of the Bridge"
       ]
     },
     {
@@ -19317,39 +16339,6 @@
       "popularity": 31,
       "missing": [
         "Archon of Falling Stars"
-      ]
-    },
-    {
-      "id": "1580-4050-8347",
-      "cards": [
-        {
-          "name": "Phyrexian Altar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sela, Tal Shiar Paradox",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{1}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 30,
-      "missing": [
-        "Sela, Tal Shiar Paradox"
       ]
     },
     {
@@ -21190,47 +18179,6 @@
       ]
     },
     {
-      "id": "1580-4871-5686-6663",
-      "cards": [
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "The Masamune",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Shilgengar, Sire of Famine",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite artifact tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 10,
-      "missing": [
-        "Shilgengar, Sire of Famine"
-      ]
-    },
-    {
       "id": "1746-2034-5003",
       "cards": [
         {
@@ -21368,45 +18316,6 @@
       "popularity": 9,
       "missing": [
         "Knight of the Last Breath"
-      ]
-    },
-    {
-      "id": "883-1580-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Ashes of the Abhorrent",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 9,
-      "missing": [
-        "Ashes of the Abhorrent"
       ]
     },
     {
@@ -21577,86 +18486,6 @@
       "popularity": 8,
       "missing": [
         "Moonlit Lamenter"
-      ]
-    },
-    {
-      "id": "1580-2324-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Proper Burial",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 8,
-      "missing": [
-        "Proper Burial"
-      ]
-    },
-    {
-      "id": "1580-3845-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Panicked Bystander // Cackling Culprit",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 8,
-      "missing": [
-        "Panicked Bystander // Cackling Culprit"
       ]
     },
     {
@@ -21934,45 +18763,6 @@
       "popularity": 6,
       "missing": [
         "Burdened Stoneback"
-      ]
-    },
-    {
-      "id": "1580-2403-4871-5670",
-      "cards": [
-        {
-          "name": "Warren Soultrader",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Pitiless Plunderer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Reassembling Skeleton",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Moonlit Wake",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Your life total is 2 or higher.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 6,
-      "missing": [
-        "Moonlit Wake"
       ]
     },
     {

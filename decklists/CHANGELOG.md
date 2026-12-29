@@ -1346,6 +1346,7 @@ Deck key `lurrus`, `decklists/JD/lurrus_aristocrats.md`, tiers t4-t5. Since 2026
 
 ### Changes
 
+- **2026-12-28.** Out: Reassembling Skeleton. In: Marauding Blight-Priest. JD's choice. A third drain half for the life loop, which graveyard hate does not stop; the Skeleton loops leave. List change only, not simulated.
 - **2026-12-28 (JD; two decks become one; list change only, not simulated).** Out: Bone Shards, Corpse Dance, Enduring Tenacity, Falkenrath Noble, Gix, Yawgmoth Praetor, Lash of the Balrog, Liliana, the Last Hope, Marauding Blight-Priest, Overkill, Phyrexian Arena, Priest of Yawgmoth, Ravenous Chupacabra, Sauron, the Necromancer. In: Animate Dead, Grave Pact, Grave Titan, Infernal Grasp, Liliana of the Veil, Lurrus of the Dream-Den, Orcish Bowmasters, Reanimate, Ritual of the Machine, Syr Konrad, the Grim, Tergrid, God of Fright // Tergrid's Lantern, The Masamune, Warren Soultrader. JD: the Mikaeus deck and the Lurrus deck become one: the Mikaeus combo plan with Lurrus of the Dream-Den as commander (castable with black alone) and Mikaeus in the 99. Only cards JD owns came in. Bracket 3 => 4, tiers t3-t4 => t4-t5. The swaps below are against the last Mikaeus list. List change only, not simulated. The Mikaeus cards that left: Priest of Yawgmoth, Liliana, the Last Hope, Gix, Yawgmoth Praetor and Corpse Dance went to Noctis; the others have no deck. Game Changers 8 => 10 (Orcish Bowmasters and Tergrid came in). Details: `documents/audit/lurrus/FINDINGS.md`.
 
 ## Lurrus — Sacrifice Lock and Edicts (Bracket 3)

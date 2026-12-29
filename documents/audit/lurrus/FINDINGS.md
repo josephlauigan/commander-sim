@@ -9,9 +9,19 @@ The deck's living list of strengths and weaknesses and what was tested.
 **The deck changed on 2026-12-28.** Everything below dated before that day is about the old sacrifice-lock and edicts list (Bracket 3, t3-t4; now the test seat `lurrus_edicts_retired`, `decklists/pool/retired/lurrus_edicts_retired.md`). Findings on the combo plan before that day are in `documents/audit/retired/mikaeus/FINDINGS.md`.
 
 ## Plan (what the deck is meant to do)
-- **Engine:** cheap bodies and free outlets feed death and life-gain drains; Lurrus casts one permanent of mana value 2 or less from the graveyard each turn (20 targets).
+- **Engine:** cheap bodies and free outlets feed death and life-gain drains; Lurrus casts one permanent of mana value 2 or less from the graveyard each turn (19 targets).
 - **Wins:** the loops in the guide (Warren Soultrader with Gravecrawler; Mikaeus with Putrid Goblin, Plague Belcher or Yawgmoth; Nim Deathmantle with Ashnod's Altar; the life-gain pairs), Gray Merchant, Bolas's Citadel, combat.
-- **Rule 0:** 35 included Commander Spellbook combinations and 643 near-misses (fetched 2026-12-28).
+- **Rule 0:** 29 included Commander Spellbook combinations and 567 near-misses (fetched 2026-12-28).
+
+## 2026-12-28 (later): Reassembling Skeleton => Marauding Blight-Priest (JD's choice; list change only, not simulated)
+- **Why:** a third drain half for the life loop (with Exquisite Blood or Bloodthirsty Conqueror), the plan that graveyard hate does not stop. Winning pairs 4 => 6.
+- **Job gained:** each life gain drains every opponent for 1, so Blood Artist, Zulaport Cutthroat and Bastion of Remembrance drain more too. Mana value 2 => 3.
+- **Job lost:** all Skeleton loops, among them the only infinite loop with The Masamune, which now only doubles death triggers; an instant-speed body that needs no other Zombie; a Lurrus target.
+- **Roles (at least one in 12 of 99 cards seen):** life loop drain side 2 => 3 (23% => 32%); returning fodder 6 => 5 (min 4); Lurrus targets 20 => 19 (min 15). All recorded minimums hold with no number changed; they are still a draft JD has not confirmed.
+- **Spellbook:** refetched; included 35 => 29, near-misses 643 => 567.
+- **Ownership:** `have` for `have` (JD's second copy; the first is in Noctis); 66 have, 12 proxy.
+- **Engine facts (after the verdict):** both cards are Full.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck lurrus --swap "Reassembling Skeleton=>Marauding Blight-Priest"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## 2026-12-28: the Mikaeus deck merged in, with Lurrus as commander (JD's choice; list change only, not simulated)
 - **Why:** JD wanted one deck of the two: Lurrus as commander with the Mikaeus deck's plan. Only cards JD owns came in, and nothing needs white mana.
