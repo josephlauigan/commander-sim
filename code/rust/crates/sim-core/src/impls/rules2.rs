@@ -638,6 +638,9 @@ fn chariot_copy(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     };
     if atk.contains(&src) && !toks(g).is_empty() && trigger_window(g, p, Some(src), "copy a token", None)? {
         let ts = toks(g);
+        if ts.is_empty() {
+            return Ok(vec![]); // every token may have left during the response window
+        }
         let t = if crate::human::is_human(g, p) {
             let labels: Vec<_> = ts.iter().map(|&m| crate::human::legal::token_name(g, g.perm(m))).collect();
             ts[crate::human::choices::choose_one(g, p, "target", "Esika's Chariot: copy which token?", &labels)?]
