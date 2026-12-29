@@ -1920,7 +1920,7 @@
       "rocks_for_one": 2,
       "max": 5
     },
-    "note": "Keep two to five lands with a black source. One land works only with Sol Ring and a second rock. Mox Opal makes nothing until you control three artifacts. Spire of Industry makes colours only once you control an artifact. Noctis also needs white and blue.",
+    "note": "Keep two to five lands with a black source. One land works with Sol Ring and a second rock, or with Sol Ring, Ornithopter and Mox Opal. Mox Opal makes nothing until you control three artifacts. Spire of Industry makes colours only once you control an artifact. Noctis also needs white and blue.",
     "weak_blue": [
       "Spire of Industry",
       "Mox Opal"
@@ -1928,6 +1928,30 @@
     "check_mana": true,
     "not_for_one": [
       "Mox Opal"
+    ],
+    "starts": [
+      {
+        "all": [
+          "Sol Ring",
+          "Mox Opal",
+          "Ornithopter"
+        ],
+        "any": [
+          "Swamp",
+          "Caves of Koilos",
+          "Isolated Chapel",
+          "Arcane Sanctum",
+          "Command Tower",
+          "Mana Confluence",
+          "Path of Ancestry",
+          "Sunken Hollow",
+          "Treno, Dark City",
+          "Underground River",
+          "Watery Grave",
+          "Spire of Industry"
+        ],
+        "keep": "Sol Ring, Ornithopter and Mox Opal are the three artifacts the Opal needs, so one land is enough."
+      }
     ]
   },
   "hands": [

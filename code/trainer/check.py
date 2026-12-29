@@ -131,7 +131,7 @@ def structure(deck, problems):
         if "second" in checklist:
             usable.append(shape(checklist["second"], SECOND, "checklist.second", problems))
         for i, start in enumerate(checklist.get("starts", [])):
-            usable.append(shape(start, START, f"checklist.starts[{i}]", problems, {"any": NAMES}))
+            usable.append(shape(start, START, f"checklist.starts[{i}]", problems, {"any": NAMES, "keep": STR}))
         for i, group in enumerate(checklist.get("no_blue_ok", [])):
             if not is_kind(group, NAMES) or not group:
                 problems.append(f"checklist.no_blue_ok[{i}]: must be a list of card names, not empty")
@@ -242,6 +242,8 @@ def contents(deck, problems):
     for start in checklist.get("starts", []):
         if not start["all"]:
             problems.append("checklist.starts: \"all\" must not be empty")
+        if not start.get("keep", "x").strip():
+            problems.append("checklist.starts: \"keep\" must say why")
         for name in start["all"] + start.get("any", []):
             known(name, "checklist.starts")
     limits = checklist.get("lands")
