@@ -1020,7 +1020,7 @@ fn tap_source(g: &mut Game, p: PlayerId, source_id: i64, colour: Option<char>) -
     let restricted = (u.shape != Shape::Lent).then(|| restricted_type(g, u.src)).flatten();
     // the ability another card lends the source, for a colour its own does not make (or makes at a price in life): one
     // mana of that colour, with none of the source's own shape, costs or restrictions
-    if !u.lent.is_empty() {
+    if u.lent_n > 0 {
         let c = colour.unwrap_or_else(|| default_colour(g, &u));
         let paid = c.to_string();
         if c != 'C' && crate::engine::mana::uses_lent(g, &u, u.lent_n, &paid) {
@@ -1280,7 +1280,7 @@ pub fn available(g: &Game, p: PlayerId) -> u32 {
             activated.push(((s.land, s.perm), s.amount.saturating_sub(act.cost())));
             continue;
         }
-        let amount = if s.lent.is_empty() { s.amount } else { s.amount.max(s.lent_amount) };
+        let amount = if s.lent_amount == 0 { s.amount } else { s.amount.max(s.lent_amount) };
         if s.land.is_none() && s.perm.is_none() {
             total += amount;
             continue;

@@ -802,7 +802,6 @@ fn the_elf_returned_to_wirewood_symbiote_is_not_counted() {
 }
 
 #[test]
-#[ignore = "adv8: the {B} Urborg lends costs Ancient Tomb no life under Nyxbloom Ancient and Damping Sphere (also on main), open"]
 fn a_lent_ability_under_nyxbloom_and_damping_sphere_costs_no_life() {
     let table = || {
         let mut g = with("WUBRG", &["Ancient Tomb", "Ancient Tomb"]);

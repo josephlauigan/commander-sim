@@ -42,6 +42,26 @@ fn bare(ident: &str) -> Game {
 }
 
 #[test]
+fn lost_land_abilities_also_disable_attached_mana() {
+    let mut g = bare("G");
+    let l = lands(&mut g, P0, "Forest", 1, false)[0];
+    let aura = perm(&mut g, P0, "Wild Growth");
+    g.perm_mut(aura).attached = Some(l);
+    g.perm_mut(l).neutered = true;
+    assert_eq!(sim_core::engine::mana::total_mana(&g, P0, false), 0);
+    assert!(!can_pay(&g, P0, 0, "G", false));
+}
+
+#[test]
+fn lost_land_abilities_keep_the_basic_types_granted_by_dryad() {
+    let mut g = bare("WUBRG");
+    let l = lands(&mut g, P0, "Wastes", 1, false)[0];
+    perm(&mut g, P0, "Dryad of the Ilysian Grove");
+    g.perm_mut(l).neutered = true;
+    assert_eq!(sim_core::engine::mana::land_colors_with_board(&g, P0, l), sim_core::cards::Colors::ALL);
+}
+
+#[test]
 fn empty_pool_forgets_the_previous_payment_reservation() {
     let mut pool = sim_core::human::mana::ManaPool::default();
     pool.keep = [1; 7];
@@ -65,3 +85,14 @@ fn every_pool_payment_consumes_only_the_haste_mana_it_spent() {
     }
 }
 
+#[test]
+fn a_lent_colour_avoids_tomb_damage_even_if_the_tomb_makes_more() {
+    let mut g = bare("B");
+    lands(&mut g, P0, "Ancient Tomb", 2, false);
+    perm(&mut g, P0, "Nyxbloom Ancient");
+    perm(&mut g, P1, "Damping Sphere");
+    lands(&mut g, P1, "Urborg, Tomb of Yawgmoth", 1, true);
+    g.player_mut(P0).life = 1;
+    assert!(sim_core::engine::mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert_eq!(g.player(P0).life, 1);
+}

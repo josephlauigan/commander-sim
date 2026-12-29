@@ -28,7 +28,7 @@ thread_local! {
 
 /// the most mana a tap of unit w can make, by either ability
 fn most_of(w: &Unit) -> u32 {
-    w.amt.max(if w.lent.is_empty() { 0 } else { w.lent_n })
+    w.amt.max(w.lent_n)
 }
 
 /// the most mana of the pip colours in `set` (bits in `PIPS` order) one tap of w makes
