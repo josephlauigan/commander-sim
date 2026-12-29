@@ -319,7 +319,7 @@ source = "guide: Rule 0 (life-gain drain)"
 [[deck.lurrus.invariant]]
 name = "Life loop: drain side"
 count = "cards"
-cards = ["Sanguine Bond", "Vito, Thorn of the Dusk Rose"]
+cards = ["Sanguine Bond", "Vito, Thorn of the Dusk Rose", "Marauding Blight-Priest"]
 min = 2
 why = "The other half of the life-gain loop."
 source = "guide: Rule 0 (life-gain drain)"
@@ -327,7 +327,7 @@ source = "guide: Rule 0 (life-gain drain)"
 [[deck.lurrus.invariant]]
 name = "Returning fodder"
 count = "cards"
-cards = ["Bitterblossom", "Bitterbloom Bearer", "Jadar, Ghoulcaller of Nephalia", "Gravecrawler", "Reassembling Skeleton", "Lurrus of the Dream-Den"]
+cards = ["Bitterblossom", "Bitterbloom Bearer", "Jadar, Ghoulcaller of Nephalia", "Gravecrawler", "Lurrus of the Dream-Den"]
 min = 4
 why = "Bodies that keep coming back feed the outlets."
 source = "guide: At a glance (The engine), Game plan"
@@ -365,7 +365,7 @@ source = "guide: Mana; FINDINGS 2026-12-19 (Lake of the Dead)"
 [[deck.lurrus.invariant]]
 name = "Lurrus targets"
 count = "cards"
-cards = ["Animate Dead", "Bitterbloom Bearer", "Bitterblossom", "Blood Artist", "Carrion Feeder", "Chrome Mox", "Dark Confidant", "Gravecrawler", "Jadar, Ghoulcaller of Nephalia", "Jet Medallion", "Mana Vault", "Nim Deathmantle", "Orcish Bowmasters", "Putrid Goblin", "Reassembling Skeleton", "Skullclamp", "Sol Ring", "The Soul Stone", "Viscera Seer", "Zulaport Cutthroat"]
+cards = ["Animate Dead", "Bitterbloom Bearer", "Bitterblossom", "Blood Artist", "Carrion Feeder", "Chrome Mox", "Dark Confidant", "Gravecrawler", "Jadar, Ghoulcaller of Nephalia", "Jet Medallion", "Mana Vault", "Nim Deathmantle", "Orcish Bowmasters", "Putrid Goblin", "Skullclamp", "Sol Ring", "The Soul Stone", "Viscera Seer", "Zulaport Cutthroat"]
 min = 15
 why = "Lurrus casts one permanent of mana value 2 or less from the graveyard each turn."
 source = "guide: The commander (Targets)"

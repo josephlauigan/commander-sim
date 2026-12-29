@@ -265,10 +265,6 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "harnessing costs {5}{W}: the probe's table does not give that much mana, so nothing is offered in its state",
     ),
     (
-        "lurrus: Reassembling Skeleton",
-        "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
-    ),
-    (
         "molecule_man: Metalworker",
         "a mana ability: its Add follows a reveal, so the probe's text filter misses it; the engine taps it as a mana source (impls/t6_mana.rs dyn_mana_perm), not a menu ability",
     ),

@@ -119,7 +119,7 @@
         "fodder"
       ],
       "quiz": false,
-      "role": "Once each of your turns, casts a permanent card with mana value 2 or less from your graveyard. Twenty cards in the deck qualify.",
+      "role": "Once each of your turns, casts a permanent card with mana value 2 or less from your graveyard. Nineteen cards in the deck qualify.",
       "partners": [
         "Viscera Seer",
         "Blood Artist",
@@ -243,7 +243,7 @@
       "partners": [
         "Ashnod's Altar",
         "Bitterblossom",
-        "Reassembling Skeleton"
+        "Gravecrawler"
       ],
       "bad": "It counts only your own creatures.",
       "without": "Sweepers can leave you with no payoff."
@@ -261,7 +261,7 @@
       "role": "Instant kill for a creature or planeswalker.",
       "partners": [
         "Gravecrawler",
-        "Reassembling Skeleton"
+        "Zulaport Cutthroat"
       ],
       "bad": "It costs a card or 3 life on top of the mana.",
       "without": "Fewer instant answers."
@@ -359,7 +359,8 @@
       "role": "Gain half on a big flying body.",
       "partners": [
         "Sanguine Bond",
-        "Vito, Thorn of the Dusk Rose"
+        "Vito, Thorn of the Dusk Rose",
+        "Marauding Blight-Priest"
       ],
       "bad": "It is a creature, so more removal stops it.",
       "without": "Only Exquisite Blood can be the gain half."
@@ -580,7 +581,7 @@
       "role": "Any card for two mana and a creature.",
       "partners": [
         "Putrid Goblin",
-        "Reassembling Skeleton",
+        "Gravecrawler",
         "Pawn of Ulamog"
       ],
       "bad": "With no creature you cannot cast it, and a counter wastes the sacrifice.",
@@ -599,8 +600,8 @@
       "role": "Gain half: what opponents lose, you gain.",
       "partners": [
         "Vito, Thorn of the Dusk Rose",
-        "Sanguine Bond",
-        "Blood Artist"
+        "Marauding Blight-Priest",
+        "Sanguine Bond"
       ],
       "bad": "Five mana that does little without a drain half or a death payoff.",
       "without": "Only Bloodthirsty Conqueror can be the gain half."
@@ -638,7 +639,7 @@
       "role": "A land that lets everyone loot, to dig or to fill your graveyard.",
       "partners": [
         "Gravecrawler",
-        "Reassembling Skeleton"
+        "Reanimate"
       ],
       "bad": "Opponents loot too, and it makes only colorless mana.",
       "without": "One fewer way to use spare mana."
@@ -759,7 +760,7 @@
       "quiz": true,
       "role": "Pay {2} and sacrifice a nontoken permanent for a card.",
       "partners": [
-        "Reassembling Skeleton",
+        "Gravecrawler",
         "Putrid Goblin",
         "Priest of Gix"
       ],
@@ -801,7 +802,7 @@
         "Mikaeus, the Unhallowed",
         "Bolas's Citadel"
       ],
-      "bad": "It does not make abilities cheaper, such as Skeleton coming back.",
+      "bad": "It does not make abilities cheaper, such as equipping Nim Deathmantle.",
       "without": "Spells cost more on the big turn."
     },
     {
@@ -819,7 +820,7 @@
       "role": "Pay 2 life instead of each {B}, and he grows.",
       "partners": [
         "Dark Ritual",
-        "Reassembling Skeleton",
+        "Gravecrawler",
         "Gray Merchant of Asphodel"
       ],
       "bad": "It drains your life total fast.",
@@ -941,12 +942,12 @@
       "quiz": true,
       "role": "When a nontoken creature of yours dies, you may make a Spawn: one more body and one more mana.",
       "partners": [
-        "Reassembling Skeleton",
         "Phyrexian Altar",
-        "Nim Deathmantle"
+        "Nim Deathmantle",
+        "Ashnod's Altar"
       ],
       "bad": "It does little once everything is already dead. Cast it before the outlet.",
-      "without": "Skeleton loops need another mana source."
+      "without": "You lose its Nim Deathmantle and Ashnod's Altar loop."
     },
     {
       "name": "Phyrexian Altar",
@@ -964,11 +965,11 @@
       "role": "A free outlet that gives colored mana, so things that cost {B} can come back.",
       "partners": [
         "Gravecrawler",
-        "Reassembling Skeleton",
-        "Pitiless Plunderer"
+        "Pitiless Plunderer",
+        "Putrid Goblin"
       ],
       "bad": "Three mana that does nothing without creatures.",
-      "without": "Gravecrawler and Skeleton loops mostly stop."
+      "without": "Gravecrawler loops mostly stop."
     },
     {
       "name": "Phyrexian Tower",
@@ -985,7 +986,7 @@
       "quiz": true,
       "role": "A land that sacrifices a creature for {B}{B}.",
       "partners": [
-        "Reassembling Skeleton",
+        "Gravecrawler",
         "Putrid Goblin",
         "Pawn of Ulamog"
       ],
@@ -1006,12 +1007,12 @@
       "quiz": true,
       "role": "Every other creature of yours that dies leaves a Treasure.",
       "partners": [
-        "Reassembling Skeleton",
         "Gravecrawler",
-        "Ashnod's Altar"
+        "Ashnod's Altar",
+        "Carrion Feeder"
       ],
       "bad": "It is a Human, and Treasure alone wins nothing.",
-      "without": "Gravecrawler and Skeleton loops lose a mana source."
+      "without": "Gravecrawler loops lose a mana source."
     },
     {
       "name": "Plague Belcher",
@@ -1114,25 +1115,25 @@
       "without": "You lose the cheapest Mikaeus loop."
     },
     {
-      "name": "Reassembling Skeleton",
+      "name": "Marauding Blight-Priest",
       "qty": 1,
-      "cost": "{1}{B}",
-      "mv": 2,
-      "type": "Creature — Skeleton Warrior",
-      "text": "{1}{B}: Return this card from your graveyard to the battlefield tapped.",
-      "job": "fodder",
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Creature — Vampire Cleric",
+      "text": "Whenever you gain life, each opponent loses 1 life.",
+      "job": "lifeloop",
       "also": [
-        "loop"
+        "drain"
       ],
       "quiz": true,
-      "role": "Returns for {1}{B} at any time, as often as you pay.",
+      "role": "Drain half that hits every opponent at once.",
       "partners": [
-        "Phyrexian Altar",
-        "Pawn of Ulamog",
-        "Pitiless Plunderer"
+        "Exquisite Blood",
+        "Bloodthirsty Conqueror",
+        "Blood Artist"
       ],
-      "bad": "It costs mana each time unless the loop makes it back.",
-      "without": "One fewer endless body."
+      "bad": "It deals only 1 per life gain without the gain half.",
+      "without": "One fewer cheap drain half."
     },
     {
       "name": "Sanguine Bond",
@@ -1432,9 +1433,9 @@
       "quiz": true,
       "role": "Cheap payoff: each creature of yours that dies drains every opponent for 1.",
       "partners": [
-        "Reassembling Skeleton",
         "Gravecrawler",
-        "Ashnod's Altar"
+        "Ashnod's Altar",
+        "Warren Soultrader"
       ],
       "bad": "It is a Human, so Mikaeus does not bring it back.",
       "without": "Fewer ways for a loop to kill the whole table."
@@ -1638,7 +1639,7 @@
       "quiz": true,
       "role": "Sacrifices a creature to take an opposing nonartifact, nonblack creature for good.",
       "partners": [
-        "Reassembling Skeleton",
+        "Gravecrawler",
         "Putrid Goblin",
         "Blood Artist"
       ],
@@ -1690,19 +1691,17 @@
       "mv": 3,
       "type": "Legendary Artifact — Equipment",
       "text": "As long as equipped creature is attacking, it has first strike and must be blocked if able.\nEquipped creature has \"If a creature dying causes a triggered ability of this creature or an emblem you own to trigger, that ability triggers an additional time.\"\nEquip {2}",
-      "job": "loop",
-      "also": [
-        "drain"
-      ],
+      "job": "drain",
+      "also": [],
       "quiz": true,
-      "role": "Doubles the death triggers of the creature that carries it. On Pitiless Plunderer, each death pays for the Skeleton's return.",
+      "role": "Doubles the death triggers of the creature that carries it, so Blood Artist drains 2 for each death.",
       "partners": [
-        "Pitiless Plunderer",
-        "Reassembling Skeleton",
+        "Blood Artist",
+        "Zulaport Cutthroat",
         "Syr Konrad, the Grim"
       ],
       "bad": "Three mana and {2} to equip. It does nothing for Grave Pact, which is not a creature.",
-      "without": "You lose the Plunderer and Skeleton loop that needs no mana outlet."
+      "without": "Each death drains less."
     }
   ],
   "checklist": {
@@ -1761,7 +1760,8 @@
       "Sanguine Bond",
       "Warren Soultrader",
       "Gravecrawler",
-      "Mikaeus, the Unhallowed"
+      "Mikaeus, the Unhallowed",
+      "Marauding Blight-Priest"
     ],
     "pairs": [
       {
@@ -2043,6 +2043,26 @@
       {
         "piece": "Mikaeus, the Unhallowed",
         "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Marauding Blight-Priest",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Marauding Blight-Priest",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Marauding Blight-Priest",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Marauding Blight-Priest",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Marauding Blight-Priest",
+        "tutor": "Imperial Seal"
       }
     ],
     "lands": {
@@ -2270,7 +2290,7 @@
         "Barren Moor",
         "Desert of the Glorified",
         "Grave Pact",
-        "Reassembling Skeleton",
+        "Marauding Blight-Priest",
         "Nim Deathmantle",
         "Grave Titan",
         "Infernal Tribute"
@@ -2494,10 +2514,13 @@
           "Bloodletter of Aclazotz",
           "Vito, Thorn of the Dusk Rose",
           "Sanguine Bond",
-          "Bloodthirsty Conqueror"
+          "Bloodthirsty Conqueror",
+          "Marauding Blight-Priest"
         ],
         "best": "Vito, Thorn of the Dusk Rose",
-        "ok": [],
+        "ok": [
+          "Marauding Blight-Priest"
+        ],
         "why": "One gain half and one drain half loop on their own. Sacrifice any creature to start it.",
         "wrong": {
           "Bloodthirsty Conqueror": "It is a second gain half, and it costs five.",
@@ -2517,7 +2540,7 @@
         "tutor": "Demonic Tutor",
         "question": "Two life cards are out and nothing is looping. What do you fetch?",
         "options": [
-          "Bloodletter of Aclazotz",
+          "Marauding Blight-Priest",
           "Syr Konrad, the Grim",
           "Sheoldred, the Apocalypse",
           "Bloodthirsty Conqueror",
@@ -2529,9 +2552,9 @@
         ],
         "why": "Both are drain halves. You need a gain half: the enchantment is harder to remove. Any attack that connects then starts it.",
         "wrong": {
-          "Bloodletter of Aclazotz": "It doubles what opponents lose but gives you no life.",
           "Sheoldred, the Apocalypse": "It gains life only when you draw, so it does not loop.",
-          "Syr Konrad, the Grim": "He deals damage on deaths, but nothing turns opponents losing life into your gain."
+          "Syr Konrad, the Grim": "He deals damage on deaths, but nothing turns opponents losing life into your gain.",
+          "Marauding Blight-Priest": "It is a third drain half."
         },
         "open": false
       },
@@ -2662,7 +2685,7 @@
         "question": "No Mikaeus and no Priest. Which creature makes a loop?",
         "options": [
           "Pitiless Plunderer",
-          "Reassembling Skeleton",
+          "Carrion Feeder",
           "Pawn of Ulamog",
           "Gravecrawler",
           "Putrid Goblin"
@@ -2673,9 +2696,9 @@
         ],
         "why": "Two sacrifices of the Goblin make {4}: persist returns it once, then Deathmantle does, with no counter on it.",
         "wrong": {
-          "Reassembling Skeleton": "One death gives {2}, not {4}, and its own return needs {B}.",
           "Gravecrawler": "One death gives {2}, not {4}.",
-          "Pitiless Plunderer": "One Treasure and one death at the Altar make three mana, one short."
+          "Pitiless Plunderer": "One Treasure and one death at the Altar make three mana, one short.",
+          "Carrion Feeder": "One death gives {2}, not {4}."
         },
         "open": false
       },
@@ -2692,7 +2715,7 @@
         "question": "Gravecrawler and a Zombie are out. What do you fetch?",
         "options": [
           "Pitiless Plunderer",
-          "Reassembling Skeleton",
+          "Nim Deathmantle",
           "Phyrexian Altar",
           "Ashnod's Altar",
           "Skullclamp"
@@ -2705,75 +2728,72 @@
         "wrong": {
           "Ashnod's Altar": "{C}{C} cannot pay Gravecrawler's {B}.",
           "Skullclamp": "You draw cards, but each recast still needs a new {B}.",
-          "Reassembling Skeleton": "Its return costs {1}{B}, and Carrion Feeder makes no mana."
+          "Nim Deathmantle": "It costs {4} for each return, and Carrion Feeder makes no mana."
         },
         "open": false
       },
       {
-        "id": "k14",
+        "id": "k34",
         "board": [
-          "Reassembling Skeleton",
-          "Pitiless Plunderer",
+          "The Masamune",
+          "Blood Artist",
+          "Gravecrawler",
           "Viscera Seer",
-          "Zulaport Cutthroat"
+          "Grave Pact"
         ],
         "hand": [],
-        "mana": "{1}{B} for the tutor and {1}{B}{B} more.",
-        "tutor": "Demonic Tutor",
-        "question": "Each death gives one Treasure, but the return costs two. What do you fetch?",
+        "mana": "{2} untapped.",
+        "tutor": "",
+        "question": "No loop is ready. Who carries The Masamune?",
         "options": [
-          "Jet Medallion",
-          "Nim Deathmantle",
-          "Carrion Feeder",
-          "Pawn of Ulamog",
-          "Ashnod's Altar",
-          "Phyrexian Altar"
+          "Viscera Seer",
+          "Blood Artist",
+          "No one: Grave Pact already gets the bonus",
+          "Gravecrawler"
         ],
-        "best": "Ashnod's Altar",
-        "ok": [
-          "Phyrexian Altar",
-          "Pawn of Ulamog"
-        ],
-        "why": "The Treasure pays the {B} and the Altar pays the {1}, with one {C} left over.",
+        "best": "Blood Artist",
+        "ok": [],
+        "why": "Its own trigger from each death happens twice: 2 drained and 2 gained.",
         "wrong": {
-          "Jet Medallion": "The return is an ability, not a spell, so it does not get cheaper.",
-          "Carrion Feeder": "Another outlet that makes no mana.",
-          "Nim Deathmantle": "Deathmantle costs {4} a return, which is even more."
+          "Viscera Seer": "The Seer has no trigger when a creature dies.",
+          "Gravecrawler": "Gravecrawler has no trigger when a creature dies.",
+          "No one: Grave Pact already gets the bonus": "The Masamune doubles triggers of the creature that carries it. Grave Pact is not a creature."
         },
         "open": false
       },
       {
-        "id": "k15",
+        "id": "k35",
         "board": [
           "Mikaeus, the Unhallowed",
-          "Reassembling Skeleton",
+          "Gravecrawler",
           "Phyrexian Altar",
           "Blood Artist"
         ],
         "hand": [],
         "mana": "No untapped mana.",
         "tutor": "",
-        "question": "No mana open. Is this a loop?",
+        "question": "Your main phase, no mana open. Is this a loop?",
         "options": [
           "No: its +1/+1 counter stops it for good",
-          "No: the Altar makes only one mana",
-          "Only with Pawn of Ulamog too",
-          "Yes: two sacrifices make {B}{B}, enough to return it"
+          "No: you need {B} to start",
+          "No: you need another Zombie",
+          "Yes: each sacrifice makes the {B} that casts it again"
         ],
-        "best": "Yes: two sacrifices make {B}{B}, enough to return it",
+        "best": "Yes: each sacrifice makes the {B} that casts it again",
         "ok": [],
-        "why": "Sacrifice it, undying returns it free, sacrifice it again, then pay {1}{B}. It needs Mikaeus: without him this stops.",
+        "why": "Sacrifice it for {B}, undying returns it, sacrifice it again for {B}, then cast it for {B}. You gain one {B} each time around.",
         "wrong": {
-          "No: the Altar makes only one mana": "Undying gives a free second death, so you make two.",
-          "No: its +1/+1 counter stops it for good": "The counter stops undying. The Skeleton can still return itself.",
-          "Only with Pawn of Ulamog too": "Pawn is needed without Mikaeus, not with him."
+          "No: its +1/+1 counter stops it for good": "The counter stops undying, but you can still cast it from the graveyard.",
+          "No: you need {B} to start": "The first sacrifice to the Altar makes it.",
+          "No: you need another Zombie": "Mikaeus is a Zombie."
         },
         "open": false
       },
       {
         "id": "k16",
         "board": [
-          "Reassembling Skeleton",
+          "Gravecrawler",
+          "Carrion Feeder",
           "Pitiless Plunderer",
           "Ashnod's Altar"
         ],
@@ -2795,7 +2815,7 @@
           "Blood Artist",
           "Mirkwood Bats"
         ],
-        "why": "Zulaport drains every opponent each time one of your creatures dies. Pay its {B} with the extra mana and the rest with loop {C}. Every Treasure the loop makes is needed to return Skeleton.",
+        "why": "Zulaport drains every opponent each time one of your creatures dies. Pay its {B} with the extra mana and the rest with loop {C}. Every Treasure the loop makes is needed to cast Gravecrawler.",
         "wrong": {
           "Gray Merchant of Asphodel": "It drains once, when it enters.",
           "Exquisite Blood": "A gain half with nothing that makes opponents lose life.",
@@ -2878,10 +2898,13 @@
           "Vito, Thorn of the Dusk Rose",
           "Sanguine Bond",
           "Bloodletter of Aclazotz",
-          "Bloodthirsty Conqueror"
+          "Bloodthirsty Conqueror",
+          "Marauding Blight-Priest"
         ],
         "best": "Vito, Thorn of the Dusk Rose",
-        "ok": [],
+        "ok": [
+          "Marauding Blight-Priest"
+        ],
         "why": "Your devotion is 3: Exquisite Blood, Bitterblossom and the Servant. That finds a three-drop. Then attack with the token to start.",
         "wrong": {
           "Sanguine Bond": "Its mana value is 5 and your devotion is 3.",
@@ -2926,7 +2949,7 @@
           "Mikaeus, the Unhallowed",
           "Yawgmoth, Thran Physician",
           "Blood Artist",
-          "Reassembling Skeleton"
+          "Gravecrawler"
         ],
         "hand": [],
         "mana": "Nothing untapped.",
@@ -2955,7 +2978,7 @@
           "Mikaeus, the Unhallowed",
           "Yawgmoth, Thran Physician",
           "Blood Artist",
-          "Reassembling Skeleton"
+          "Gravecrawler"
         ],
         "hand": [],
         "mana": "Nothing untapped.",
@@ -2984,7 +3007,7 @@
           "Mikaeus, the Unhallowed",
           "Yawgmoth, Thran Physician",
           "Blood Artist",
-          "Reassembling Skeleton"
+          "Gravecrawler"
         ],
         "hand": [],
         "mana": "{1}{B} for the tutor and {2}{B} more.",
@@ -3231,7 +3254,7 @@
           "Viscera Seer",
           "Skullclamp",
           "Sol Ring",
-          "Reassembling Skeleton"
+          "Animate Dead"
         ],
         "best": "Viscera Seer",
         "ok": [],
@@ -3239,10 +3262,10 @@
         "wrong": {
           "Skullclamp": "With Mikaeus out the Goblin survives being equipped, so it is not an outlet here.",
           "Sol Ring": "More mana, but still no outlet.",
-          "Reassembling Skeleton": "It costs two and you have one. It is another body, not an outlet."
+          "Animate Dead": "It costs two and you have one, and it is not an outlet."
         },
         "open": false,
-        "situation": "Your graveyard: Viscera Seer, Skullclamp, Sol Ring and Reassembling Skeleton. Lurrus has cast nothing this turn."
+        "situation": "Your graveyard: Viscera Seer, Skullclamp, Sol Ring and Animate Dead. Lurrus has cast nothing this turn."
       },
       {
         "id": "k32",
