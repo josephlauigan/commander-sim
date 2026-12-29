@@ -8,113 +8,158 @@
       "id": "land",
       "name": "Lands",
       "what": "Cover green, blue and red, then pay the high Dragon costs.",
-      "feeds": [
-        "mana",
-        "cheat"
-      ]
+      "feeds": {
+        "mana": "Early lands cast the two-mana rocks and Birds of Paradise.",
+        "cheat": "Lands pay {3} for Belbe's Portal or {4} for Quicksilver Amulet."
+      }
     },
     {
       "id": "mana",
       "name": "Mana and discounts",
       "what": "Make mana or discount spells; activated abilities still cost their printed amounts.",
-      "feeds": [
-        "cheat",
-        "copy",
-        "dragon",
-        "blink"
-      ]
+      "feeds": {
+        "cheat": "Extra mana casts and activates Belbe's Portal and Quicksilver Amulet.",
+        "copy": "Helm of the Host and The Fire Crystal need a lot of mana.",
+        "dragon": "The discounts make your Dragon spells cheaper.",
+        "blink": "Deadeye Navigator needs {1}{U} for each blink."
+      }
     },
     {
       "id": "cheat",
       "name": "Cheat pieces",
       "what": "Put a Dragon out without paying its cost.",
-      "feeds": [
-        "dragon",
-        "burn"
-      ]
+      "feeds": {
+        "dragon": "Belbe's Portal puts a Dragon onto the battlefield without casting it.",
+        "burn": "A Dragon you put in this way still sets off the entry damage."
+      }
     },
     {
       "id": "copy",
       "name": "Copies and token engines",
       "what": "Make extra bodies by copying creatures, producing creature tokens or doubling tokens. A copy of Loot has unused exhaust abilities.",
-      "feeds": [
-        "dragon",
-        "burn",
-        "combo"
-      ]
+      "feeds": {
+        "dragon": "Helm of the Host copies a Dragon at each of your combats.",
+        "burn": "Each creature copy that enters sets off Terror of the Peaks.",
+        "combo": "Helm of the Host can make a hasty copy of Hellkite Tyrant."
+      }
     },
     {
       "id": "blink",
       "name": "Blink and reset",
       "what": "Exile and return a nontoken permanent to repeat its entry or reset Loot's exhaust abilities.",
-      "feeds": [
-        "mana",
-        "treasure",
-        "burn",
-        "combo"
-      ]
+      "feeds": {
+        "mana": "Blinking Loot resets the ability that makes three mana.",
+        "treasure": "Blinking Loot resets the ability that draws three cards.",
+        "burn": "Blinking a Dragon repeats its entry damage.",
+        "combo": "Blinking Loot again and again deals 2 each time with Terror of the Peaks."
+      }
     },
     {
       "id": "dragon",
       "name": "Dragons and big bodies",
       "what": "The threats you cheat in or copy.",
-      "feeds": [
-        "burn",
-        "treasure",
-        "combo"
-      ]
+      "feeds": {
+        "burn": "Each Dragon that enters sets off Dragon Tempest and Scourge of Valkas.",
+        "treasure": "Goldspan Dragon and Smaug the Magnificent make Treasure.",
+        "combo": "Seize the Day gives a big Dragon a second attack."
+      }
     },
     {
       "id": "burn",
       "name": "Damage without attacking",
       "what": "Deal damage as Dragons or creatures enter, or from a planeswalker.",
-      "feeds": []
+      "feeds": {}
     },
     {
       "id": "treasure",
       "name": "Treasure, cards and early bodies",
       "what": "Make Treasure or supply cards and filtering to keep the engine running.",
-      "feeds": [
-        "mana",
-        "combo"
-      ]
+      "feeds": {
+        "mana": "Treasures are extra mana.",
+        "combo": "Each Treasure counts toward the twenty artifacts for Hellkite Tyrant."
+      }
     },
     {
       "id": "combo",
       "name": "Finishing lines",
       "what": "Two or more pieces that end the game.",
-      "feeds": []
+      "feeds": {}
     },
     {
       "id": "tutor",
       "name": "Tutors",
       "what": "Find the piece that is missing.",
-      "feeds": [
-        "cheat",
-        "copy",
-        "combo",
-        "blink"
-      ]
+      "feeds": {
+        "cheat": "The tutors find Belbe's Portal or Quicksilver Amulet.",
+        "copy": "The tutors find Helm of the Host.",
+        "combo": "The tutors find Hellkite Tyrant or Mycosynth Lattice.",
+        "blink": "The tutors find Deadeye Navigator."
+      }
     },
     {
       "id": "answer",
       "name": "Removal",
       "what": "Take away the blocker or the permanent that stops you.",
-      "feeds": [
-        "dragon",
-        "combo"
-      ]
+      "feeds": {
+        "dragon": "Removal clears the blocker in a Dragon's way.",
+        "combo": "With Mycosynth Lattice out, Abrade destroys any permanent."
+      }
     },
     {
       "id": "protect",
       "name": "Protection",
       "what": "Protect a creature from targeted removal; this deck has no general shelter from board wipes.",
-      "feeds": [
-        "cheat",
-        "copy",
-        "combo",
-        "blink"
+      "feeds": {
+        "cheat": "Deflecting Swat can turn removal away from Belbe's Portal.",
+        "copy": "Deflecting Swat can turn removal away from the creature you copy.",
+        "combo": "Rhythm of the Wild stops Hellkite Tyrant from being countered.",
+        "blink": "Rhythm of the Wild stops Deadeye Navigator from being countered."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "Set up",
+      "what": "Make mana and Treasure, and cover all three colors.",
+      "jobs": [
+        "land",
+        "mana",
+        "treasure"
       ]
+    },
+    {
+      "name": "Get a Dragon out",
+      "what": "Cast one at a discount, or put one in without paying its cost.",
+      "jobs": [
+        "tutor",
+        "cheat",
+        "dragon"
+      ]
+    },
+    {
+      "name": "Do it again",
+      "what": "Blink or copy it, so its entry happens again and Loot resets.",
+      "jobs": [
+        "blink",
+        "copy"
+      ]
+    },
+    {
+      "name": "Win",
+      "what": "Finish with entry damage, or with Hellkite Tyrant and extra combats.",
+      "jobs": [
+        "burn",
+        "combo"
+      ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Protect the key piece and clear the way.",
+      "jobs": [
+        "protect",
+        "answer"
+      ],
+      "side": true
     }
   ],
   "cards": [

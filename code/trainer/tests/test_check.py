@@ -106,7 +106,7 @@ class CheckTest(unittest.TestCase):
         self.assert_caught(lambda d: d["cards"].append(copy.deepcopy(card(d, "Test Rock"))), 'card name "Test Rock"')
 
     def test_references(self):
-        self.assert_caught(lambda d: d["jobs"][0]["feeds"].append("nope"), 'feeds unknown job "nope"')
+        self.assert_caught(lambda d: d["jobs"][0]["feeds"].update(nope="x"), 'feeds unknown job "nope"')
         self.assert_caught(lambda d: card(d, "Test Rock").update(job="nope"), 'unknown job "nope"')
         self.assert_caught(lambda d: card(d, "Test Rock").update(also=["nope"]), 'unknown job "nope"')
         self.assert_caught(lambda d: card(d, "Test Rock").update(also=["mana"]), "repeats its main job")
@@ -119,6 +119,19 @@ class CheckTest(unittest.TestCase):
         self.assert_caught(
             lambda d: card(d, "Test Rock").update(also=["find", "combo", "finish", "protect"]),
             "fewer than 4 jobs")
+
+    def test_steps_and_reasons(self):
+        self.assert_caught(lambda d: d.pop("steps"), 'missing "steps"')
+        self.assert_caught(lambda d: d["jobs"][0].update(feeds=["find"]), '"feeds" must be an object')
+        self.assert_caught(lambda d: d["jobs"][0]["feeds"].update(find=1), 'every reason in "feeds"')
+        self.assert_caught(lambda d: d["jobs"][0]["feeds"].update(find=" "), 'no reason why it feeds "find"')
+        self.assert_caught(lambda d: d["jobs"][0]["feeds"].update(mana="x"), "feeds itself")
+        self.assert_caught(lambda d: d["steps"][0].update(what=""), '"what" is empty')
+        self.assert_caught(lambda d: d["steps"][0].update(jobs=[]), "has no jobs")
+        self.assert_caught(lambda d: d["steps"][0].update(jobs=[]), 'job "mana" is in no step')
+        self.assert_caught(lambda d: d["steps"][0]["jobs"].append("nope"), 'steps: unknown job "nope"')
+        self.assert_caught(lambda d: d["steps"][0]["jobs"].append("find"), 'job in steps "find" appears 2 times')
+        self.assert_caught(lambda d: d["steps"][0].update(side=True), "may be a side step")
 
     def test_cards_match_the_import_list(self):
         self.assert_caught(lambda d: card(d, "Test Island").update(qty=68), "deck file has 68")

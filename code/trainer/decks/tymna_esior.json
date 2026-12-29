@@ -8,102 +8,146 @@
       "id": "land",
       "name": "Lands",
       "what": "Make the colours, white first. A few also do a second thing.",
-      "feeds": [
-        "tutor",
-        "ret",
-        "protect"
-      ]
+      "feeds": {
+        "tutor": "Black, white and blue lands cast the one-mana tutors.",
+        "ret": "Lands pay for Replenish, white first.",
+        "protect": "Open white and blue mana holds up Silence and the counterspells."
+      }
     },
     {
       "id": "mana",
       "name": "Fast mana and cheaper spells",
       "what": "Rocks and a discount that get you to Replenish and the finish sooner.",
-      "feeds": [
-        "ret",
-        "finish",
-        "board"
-      ]
+      "feeds": {
+        "ret": "Rocks cast Replenish sooner, and Pearl Medallion makes it cheaper.",
+        "finish": "Pearl Medallion makes Test of Endurance and Teferi's Protection cheaper.",
+        "board": "Rocks cast the expensive creatures sooner."
+      }
     },
     {
       "id": "tutor",
       "name": "Tutors",
       "what": "Find Replenish, the finish pieces or protection.",
-      "feeds": [
-        "fill",
-        "ret",
-        "finish",
-        "protect"
-      ]
+      "feeds": {
+        "fill": "Gifts Ungiven puts two enchantments in the graveyard.",
+        "ret": "Mystical Tutor finds Replenish.",
+        "finish": "Enlightened Tutor finds Test of Endurance or Illusions of Grandeur.",
+        "protect": "Mystical Tutor finds Silence or a counterspell."
+      }
     },
     {
       "id": "fill",
       "name": "Fill and use the graveyard",
       "what": "Discard, mill and Sagas stock the graveyard for Replenish. Sagas and Dance also get creatures back.",
-      "feeds": [
-        "ret"
-      ]
+      "feeds": {
+        "ret": "The enchantments in your graveyard are what Replenish returns."
+      }
     },
     {
       "id": "ret",
       "name": "Enchantment return",
       "what": "Brings enchantments back from the graveyard, all at once or one at a time.",
-      "feeds": [
-        "payoff",
-        "finish",
-        "answer"
-      ]
+      "feeds": {
+        "payoff": "Each returned enchantment sets off the payoffs, or is one.",
+        "finish": "Replenish can return Test of Endurance and Illusions of Grandeur together.",
+        "answer": "Replenish brings back Treachery, Control Magic and Parallax Wave."
+      }
     },
     {
       "id": "payoff",
       "name": "Enchantment payoffs",
       "what": "Turn every enchantment into life, creatures or a weaker enemy board.",
-      "feeds": [
-        "finish",
-        "board"
-      ]
+      "feeds": {
+        "finish": "The payoffs gain life toward 50.",
+        "board": "Archon of Sun's Grace makes fliers, and Opalescence turns enchantments into creatures."
+      }
     },
     {
       "id": "finish",
       "name": "The Test of Endurance finish",
       "what": "Reach 50 life and still have it at your upkeep.",
-      "feeds": []
+      "feeds": {}
     },
     {
       "id": "protect",
       "name": "Protect the big turn",
       "what": "Stop counters and removal while you return the graveyard or set up the win.",
-      "feeds": [
-        "ret",
-        "finish"
-      ]
+      "feeds": {
+        "ret": "Silence or a counterspell helps Replenish resolve.",
+        "finish": "Protection keeps Test of Endurance safe until your upkeep."
+      }
     },
     {
       "id": "answer",
       "name": "Answers",
       "what": "Exile, bounce or take what stops you or attacks you.",
-      "feeds": [
-        "board",
-        "finish"
-      ]
+      "feeds": {
+        "board": "Control Magic and Treachery take a creature for your side.",
+        "finish": "Answers stop attackers that would pull you below 50."
+      }
     },
     {
       "id": "draw",
       "name": "Card draw",
       "what": "Keeps cards coming while the graveyard fills.",
-      "feeds": [
-        "fill",
-        "protect",
-        "tutor"
-      ]
+      "feeds": {
+        "fill": "More cards in hand give Attunement and Frantic Search more to discard.",
+        "protect": "More cards find a counterspell, or a blue card for Force of Will.",
+        "tutor": "More cards find a tutor sooner."
+      }
     },
     {
       "id": "board",
       "name": "Creatures and tokens",
       "what": "Block, attack and climb toward 50 without needing the graveyard.",
-      "feeds": [
-        "draw",
+      "feeds": {
+        "draw": "Creatures that connect draw cards with Tymna.",
+        "finish": "Elspeth Tirel gains 1 life for each creature, toward 50."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "Set up",
+      "what": "Make mana, white first, and keep cards coming.",
+      "jobs": [
+        "land",
+        "mana",
+        "draw"
+      ]
+    },
+    {
+      "name": "Fill the graveyard",
+      "what": "Find the key cards and put enchantments in the graveyard.",
+      "jobs": [
+        "tutor",
+        "fill"
+      ]
+    },
+    {
+      "name": "Return everything",
+      "what": "Replenish brings the enchantments back at once, and each one pays you.",
+      "jobs": [
+        "ret",
+        "payoff"
+      ]
+    },
+    {
+      "name": "Win at 50 life",
+      "what": "Reach 50 life with Test of Endurance out, and still have both at your upkeep.",
+      "jobs": [
         "finish"
       ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Hold the board, answer threats and guard the big turn.",
+      "jobs": [
+        "board",
+        "answer",
+        "protect"
+      ],
+      "side": true
     }
   ],
   "cards": [

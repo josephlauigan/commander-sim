@@ -1,7 +1,7 @@
 # Piloting trainer
 
 Short repeated drills for piloting one deck: name a card's job, keep or ship an opening hand, a third drill taken
-from the deck's own strategy, and an engine map of how the jobs feed each other. A static page: no build step, no
+from the deck's own strategy, and an engine map: the deck's plan in steps, and why each job helps another. A static page: no build step, no
 libraries.
 
 ## Run it
@@ -39,7 +39,8 @@ than a few seconds, the page draws cards as text.
 ## Deck file
 
     { "key", "name", "commander", "summary",
-      "jobs":  [{ "id", "name", "what", "feeds": [job ids] }],
+      "jobs":  [{ "id", "name", "what", "feeds": { job id: reason } }],
+      "steps": [{ "name", "what", "jobs": [job ids], "side" }],          "side" optional
       "cards": [{ "name", "qty", "cost", "mv", "type", "text", "job", "also": [job ids], "quiz",
                   "role", "partners": [names], "bad", "without" }],
       "checklist": { "blue": [names], "blue_label", "rock", "tutor", "engine", "combo",
@@ -56,7 +57,9 @@ than a few seconds, the page draws cards as text.
                  "options", "best", "ok", "why", "wrong": { option: reason }, "open",
                  "situation" }] } }                                  "situation" optional
 
-`cost` is written `{2}{U}` (empty for a land); `text` has a newline between abilities. `"quiz": false` keeps a card
+`cost` is written `{2}{U}` (empty for a land); `text` has a newline between abilities. `steps` is the engine map from top to bottom:
+every job is in one step, and a last step with `"side": true` holds the jobs for any time. A reason in `feeds` is one
+sentence shown on both jobs, so it must read well from either side. `"quiz": false` keeps a card
 out of the job drill. `"open": true` marks a hand or question the guide does not settle. `situation` is text shown
 above the board. Partner commanders are written `"A and B"`. `key` is lower-case letters, digits and `_`, and is the
 file name.

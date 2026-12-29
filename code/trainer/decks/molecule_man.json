@@ -8,96 +8,133 @@
       "id": "land",
       "name": "Lands",
       "what": "Make mana, almost all of it colourless, and give a few spare abilities.",
-      "feeds": [
-        "mana",
-        "free",
-        "titan"
-      ]
+      "feeds": {
+        "mana": "Lands cast your first rocks.",
+        "free": "Lands help cast Molecule Man, who makes the free casts.",
+        "titan": "Eldrazi Temple and the Urza lands help pay for a titan in your hand."
+      }
     },
     {
       "id": "mana",
       "name": "Rocks and land ramp",
       "what": "Mana artifacts and the Bauble that put you turns ahead.",
-      "feeds": [
-        "free",
-        "titan",
-        "tutor",
-        "draw"
-      ]
+      "feeds": {
+        "free": "Rocks get Molecule Man out turns sooner.",
+        "titan": "Rocks help pay for a titan in your hand.",
+        "tutor": "Spare mana pays for Planar Portal every turn.",
+        "draw": "Spare mana pays for draws on opponents' turns."
+      }
     },
     {
       "id": "cheaper",
       "name": "Reducers and multipliers",
       "what": "Make big spells cheaper, or make each spell, tap or body count for more.",
-      "feeds": [
-        "titan",
-        "mana",
-        "fodder"
-      ]
+      "feeds": {
+        "titan": "Reducers make titans cheaper, and Echoes of Eternity copies them.",
+        "mana": "Forsaken Monument adds {C} to each tap for {C}, and makes Basalt Monolith endless.",
+        "fodder": "Ugin, the Ineffable makes Spirits you can sacrifice."
+      }
     },
     {
       "id": "free",
       "name": "Free casts and top setup",
       "what": "Molecule Man and the cards that choose or cast the top of your library.",
-      "feeds": [
-        "titan",
-        "draw"
-      ]
+      "feeds": {
+        "titan": "With a titan on top, Molecule Man casts it for {0} when you draw it.",
+        "draw": "Sensei's Divining Top and Scroll Rack choose what you draw next."
+      }
     },
     {
       "id": "draw",
       "name": "Extra draws",
       "what": "Draw outside your draw step, ideally on an opponent's turn for another free cast.",
-      "feeds": [
-        "free",
-        "titan"
-      ]
+      "feeds": {
+        "free": "A draw on an opponent's turn gives you another free cast.",
+        "titan": "The first card you draw each turn can be a titan."
+      }
     },
     {
       "id": "tutor",
       "name": "Tutors and recursion",
       "what": "Find the card you need, or bring a creature back.",
-      "feeds": [
-        "titan",
-        "free",
-        "answer"
-      ]
+      "feeds": {
+        "titan": "Conduit of Ruin puts a titan on top of your library.",
+        "free": "Inventors' Fair finds Sensei's Divining Top or Scroll Rack.",
+        "answer": "Planar Portal finds the answer you need."
+      }
     },
     {
       "id": "titan",
       "name": "Titans and big threats",
       "what": "The huge bodies and cast triggers that win the game.",
-      "feeds": [
-        "fodder",
-        "answer",
-        "draw"
-      ]
+      "feeds": {
+        "fodder": "Ulamog's Dreadsire makes a 10/10 every turn.",
+        "answer": "Some titans destroy or exile permanents when you cast them.",
+        "draw": "Kozilek, Butcher of Truth draws four cards when you cast it."
+      }
     },
     {
       "id": "protect",
       "name": "Protection and haste",
       "what": "Keep your key creature alive and let new ones attack at once.",
-      "feeds": [
-        "free",
-        "titan"
-      ]
+      "feeds": {
+        "free": "Swiftfoot Boots and Mithril Coat keep Molecule Man alive.",
+        "titan": "Haste lets a titan attack the turn it lands."
+      }
     },
     {
       "id": "fodder",
       "name": "Tokens, sacrifice and damage",
       "what": "Make small bodies, then turn them into mana, damage or control.",
-      "feeds": [
-        "mana",
-        "titan"
-      ]
+      "feeds": {
+        "mana": "Ashnod's Altar turns each creature into {C}{C}.",
+        "titan": "Spawn tokens give mana toward the next titan."
+      }
     },
     {
       "id": "answer",
       "name": "Answers and wipes",
       "what": "Remove lands, permanents or whole boards that stand in the way.",
-      "feeds": [
-        "titan"
+      "feeds": {
+        "titan": "All Is Dust clears colored blockers out of a titan's way."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "Ramp",
+      "what": "Get far ahead on colorless mana.",
+      "jobs": [
+        "land",
+        "mana",
+        "cheaper"
       ]
+    },
+    {
+      "name": "Set up the top card",
+      "what": "Put a titan on top, then draw it as your first card of a turn.",
+      "jobs": [
+        "tutor",
+        "free",
+        "draw"
+      ]
+    },
+    {
+      "name": "Win with titans",
+      "what": "Cast it for {0}, use its cast trigger, and attack. Then set up the next one.",
+      "jobs": [
+        "titan",
+        "fodder"
+      ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Keep Molecule Man alive and clear the way.",
+      "jobs": [
+        "protect",
+        "answer"
+      ],
+      "side": true
     }
   ],
   "cards": [

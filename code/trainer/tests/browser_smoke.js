@@ -353,12 +353,26 @@ async function main() {
         await layout('map ' + tag);
         await shot('map-' + tag);
         assert.equal(await has('#back'), false);
-        assert.ok(await js('document.querySelectorAll(".wires path").length') > 0, 'wires drawn');
-        await click('.node-head');
-        await layout('map open ' + tag);
-        assert.ok(await js('document.querySelectorAll(".wires path.out").length') > 0, 'selected job lines');
-        await shot('map-open-' + tag);
-        await click('.feeds .chip');
+        assert.deepEqual(await js('[...document.querySelectorAll(".plan .job")].map((e) => e.id.slice(4))'),
+          DECK.steps.flatMap((s) => s.jobs), 'every job is on the plan, step by step');
+        for (const job of DECK.jobs) {
+          await click('#job-' + job.id);
+          assert.equal(await text('h1'), job.name);
+          assert.match(await text('.step-line'), new RegExp(DECK.steps.find((s) => s.jobs.includes(job.id)).name));
+          const reasons = [...DECK.jobs.filter((j) => job.id in j.feeds).map((j) => j.feeds[job.id]),
+            ...Object.values(job.feeds)];
+          assert.equal(await js('document.querySelectorAll(".links li p").length'), reasons.length, job.id + ': links');
+          await layout('map job ' + job.id + ' ' + tag);
+          if (job === DECK.jobs[2]) await shot('map-job-' + tag);
+          await click('#plan');
+          assert.equal(await js('document.activeElement.id'), 'job-' + job.id, 'back on the job it came from');
+        }
+        await click('#job-' + DECK.jobs[0].id);
+        const linked = await text('.links .job');
+        await click('.links .job');
+        assert.equal(await text('h1'), linked, 'a link opens the other job');
+        await click('#nav-map');
+        assert.equal(await has('.plan'), true, 'the header link shows the plan');
       }
     }
 
@@ -553,11 +567,10 @@ async function main() {
       await press('Escape', 'Escape', 27);
       await click('#nav-home');
       await click('#to-map');
-      await click('.node-head');
+      await click('#job-' + DECK.cards[0].job);
       await layout('picture map ' + width);
       await shot('picture-map-' + width);
       const two = DECK.cards[0].name;
-      await js('(() => { for (const b of document.querySelectorAll(".node-head[aria-expanded=false]")) b.click(); })()');
       await click('[data-card=' + JSON.stringify(two) + ']');
       assert.equal(await js('document.querySelectorAll("dialog .face img").length'), 2, 'both sides in the dialog');
       await press('Escape', 'Escape', 27);

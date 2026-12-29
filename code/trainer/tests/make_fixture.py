@@ -6,13 +6,24 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 JOBS = [
-    ("mana", "Test mana", "Fixture job: makes mana. Test Rock is one.", ["find", "beat"]),
-    ("find", "Test finding", "Fixture job: finds pieces.", ["combo"]),
-    ("combo", "Test combo", "Fixture job: the two test pieces.", ["finish"]),
-    ("finish", "Test finishers", "Fixture job: spends {X} mana.", []),
-    ("protect", "Test protection", "Fixture job: protects the turn.", ["combo", "finish"]),
-    ("cards", "Test cards and sinks", "Fixture job: uses spare mana.", ["find"]),
-    ("beat", "Test beatdown", "Fixture job: attacks.", []),
+    ("mana", "Test mana", "Fixture job: makes mana. Test Rock is one.", {"find": "Test Rock pays for Test Tutor.", "beat": "Fixture reason: mana casts Test Giant."}),
+    ("find", "Test finding", "Fixture job: finds pieces.",
+     {"combo": "Fixture reason: Test Tutor finds a test piece."}),
+    ("combo", "Test combo", "Fixture job: the two test pieces.",
+     {"finish": "Fixture reason: the pieces make {X}."}),
+    ("finish", "Test finishers", "Fixture job: spends {X} mana.", {}),
+    ("protect", "Test protection", "Fixture job: protects the turn.",
+     {"combo": "Fixture reason: a counter protects it.", "finish": "Fixture reason: a counter protects this too."}),
+    ("cards", "Test cards and sinks", "Fixture job: uses spare mana.",
+     {"find": "Fixture reason: more cards."}),
+    ("beat", "Test beatdown", "Fixture job: attacks.", {}),
+]
+
+STEPS = [
+    {"name": "Test the start", "what": "Fixture step: make mana.", "jobs": ["mana"]},
+    {"name": "Test the search", "what": "Fixture step: find the pieces.", "jobs": ["find", "cards"]},
+    {"name": "Test the win", "what": "Fixture step: finish.", "jobs": ["combo", "finish", "beat"]},
+    {"name": "Test the side", "what": "Fixture step: at any time.", "jobs": ["protect"], "side": True},
 ]
 
 # name, qty, cost, mv, type, text, job, also, quiz
@@ -86,6 +97,7 @@ def deck():
         "key": "fixture", "name": "Test fixture deck", "commander": "Test Commander",
         "summary": "A made-up deck for tests. Test Rock makes mana and Test Tutor finds things.",
         "jobs": [{"id": i, "name": n, "what": w, "feeds": f} for i, n, w, f in JOBS],
+        "steps": STEPS,
         "cards": cards,
         "checklist": {
             "blue": ["Test Island"], "blue_label": "Blue source", "rock": ["Test Rock"],

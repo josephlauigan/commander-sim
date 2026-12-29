@@ -8,102 +8,147 @@
       "id": "land",
       "name": "Lands",
       "what": "Make black mana. A few have a spare ability.",
-      "feeds": [
-        "mana",
-        "tutor"
-      ]
+      "feeds": {
+        "mana": "Lake of the Dead and Crypt Ghast need Swamps to make extra mana.",
+        "tutor": "Black lands cast the one-mana and two-mana tutors."
+      }
     },
     {
       "id": "mana",
       "name": "Fast mana",
       "what": "Get the engine out early, or pay to start a loop.",
-      "feeds": [
-        "loop",
-        "tutor",
-        "draw"
-      ]
+      "feeds": {
+        "loop": "Fast mana casts Mikaeus early.",
+        "tutor": "Fast mana lets you tutor and play the card in the same turn.",
+        "draw": "Dark Ritual casts Necropotence on turn 1."
+      }
     },
     {
       "id": "outlet",
       "name": "Sacrifice outlets",
       "what": "Kill your own creature whenever you want to.",
-      "feeds": [
-        "drain",
-        "loop"
-      ]
+      "feeds": {
+        "drain": "Each sacrifice is a death, and each death drains.",
+        "loop": "A loop needs a free way to sacrifice."
+      }
     },
     {
       "id": "fodder",
       "name": "Bodies that come back",
       "what": "Keep giving the outlets something to sacrifice.",
-      "feeds": [
-        "outlet"
-      ]
+      "feeds": {
+        "outlet": "These bodies give the outlets something to sacrifice."
+      }
     },
     {
       "id": "loop",
       "name": "Loop makers",
       "what": "Turn a sacrifice into one that never ends.",
-      "feeds": [
-        "outlet",
-        "drain"
-      ]
+      "feeds": {
+        "outlet": "Loop makers bring the creature back, so the outlet can go again.",
+        "drain": "An endless loop makes endless drains."
+      }
     },
     {
       "id": "drain",
       "name": "Death drains",
       "what": "Turn each death into life your opponents lose.",
-      "feeds": [
-        "lifeloop"
-      ]
+      "feeds": {
+        "lifeloop": "The first drain starts the life loop."
+      }
     },
     {
       "id": "lifeloop",
       "name": "Life loop halves",
       "what": "One gain half and one drain half feed each other once a life gain or an opponent's life loss starts them.",
-      "feeds": []
+      "feeds": {}
     },
     {
       "id": "tutor",
       "name": "Tutors and recursion",
       "what": "Find the missing piece, or get it back.",
-      "feeds": [
-        "loop",
-        "outlet",
-        "drain",
-        "lifeloop"
-      ]
+      "feeds": {
+        "loop": "Tutors find the missing loop piece, and Reanimate brings Mikaeus back.",
+        "outlet": "Tutors find an outlet, and Lurrus can recast Viscera Seer.",
+        "drain": "Tutors find a drain, and Lurrus can recast Blood Artist.",
+        "lifeloop": "Tutors find the half you are missing."
+      }
     },
     {
       "id": "draw",
       "name": "Cards for life",
       "what": "Trade life or spare bodies for more cards.",
-      "feeds": [
-        "tutor",
-        "loop"
-      ]
+      "feeds": {
+        "tutor": "More cards find a tutor sooner.",
+        "loop": "More cards find the loop pieces."
+      }
     },
     {
       "id": "squeeze",
       "name": "Board and hand squeeze",
       "what": "Make opponents sacrifice creatures or discard, and take what they lose.",
-      "feeds": [
-        "finish"
-      ]
+      "feeds": {
+        "finish": "Empty opposing boards let your finishers attack."
+      }
     },
     {
       "id": "answer",
       "name": "Removal and disruption",
       "what": "Clear what stops the engine, or strip a hand.",
-      "feeds": [
-        "loop"
-      ]
+      "feeds": {
+        "loop": "Removal clears the creature that stops your loop."
+      }
     },
     {
       "id": "finish",
       "name": "Other finishers",
       "what": "Press for the win when no loop is there.",
-      "feeds": []
+      "feeds": {}
+    }
+  ],
+  "steps": [
+    {
+      "name": "Set up",
+      "what": "Make plenty of black mana, fast.",
+      "jobs": [
+        "land",
+        "mana"
+      ]
+    },
+    {
+      "name": "Find the pieces",
+      "what": "Tutor or draw into whatever the loop is missing.",
+      "jobs": [
+        "tutor",
+        "draw"
+      ]
+    },
+    {
+      "name": "Build the engine",
+      "what": "Most loops need an outlet, a body and a loop maker.",
+      "jobs": [
+        "outlet",
+        "fodder",
+        "loop"
+      ]
+    },
+    {
+      "name": "Win",
+      "what": "Each death drains the table, or a life loop or a big finisher ends it.",
+      "jobs": [
+        "drain",
+        "lifeloop",
+        "finish"
+      ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Use these when someone is in your way.",
+      "jobs": [
+        "answer",
+        "squeeze"
+      ],
+      "side": true
     }
   ],
   "cards": [

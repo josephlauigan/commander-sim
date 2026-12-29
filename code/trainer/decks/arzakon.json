@@ -8,101 +8,145 @@
       "id": "land",
       "name": "Lands",
       "what": "Give the right colours, above all {B}{B}{B} and {W}{W}{W}.",
-      "feeds": [
-        "mana",
-        "tutor"
-      ]
+      "feeds": {
+        "mana": "Lands of the right color cast Dark Ritual and your rocks.",
+        "tutor": "Black mana casts most of the tutors."
+      }
     },
     {
       "id": "mana",
       "name": "Fast mana",
       "what": "Rocks, rituals and the commander pay for the engine and the big turn.",
-      "feeds": [
-        "tutor",
-        "engine",
-        "win"
-      ]
+      "feeds": {
+        "tutor": "Fast mana lets you tutor and still act in the same turn.",
+        "engine": "Dark Ritual casts Necropotence early.",
+        "win": "Arzakon's Lotus token pays the {W}{W}{W} of Near-Death Experience."
+      }
     },
     {
       "id": "draw",
       "name": "Cantrips and draw",
       "what": "Dig for lands, tutors and the engine in the early turns.",
-      "feeds": [
-        "tutor",
-        "engine",
-        "mana"
-      ]
+      "feeds": {
+        "tutor": "Cheap draw digs to your first tutor.",
+        "engine": "Cheap draw digs to Necropotence.",
+        "mana": "Cheap draw finds your early lands and rocks."
+      }
     },
     {
       "id": "tutor",
       "name": "Tutors",
       "what": "Find Necropotence, Doomsday, a lock, a flash source or a pile piece.",
-      "feeds": [
-        "engine",
-        "win",
-        "lock",
-        "flash"
-      ]
+      "feeds": {
+        "engine": "Tutors find Necropotence.",
+        "win": "Tutors find Doomsday or a missing piece.",
+        "lock": "Mystical Tutor finds Silence, and Enlightened Tutor finds Conqueror's Flail.",
+        "flash": "Mystical Tutor finds Borne Upon a Wind."
+      }
     },
     {
       "id": "engine",
       "name": "Life for cards",
       "what": "Trade life for cards, and pay your life down to exactly 1.",
-      "feeds": [
-        "win"
-      ]
+      "feeds": {
+        "win": "Paying life gets you to exactly 1 for Near-Death Experience."
+      }
     },
     {
       "id": "win",
       "name": "The win and the piles",
       "what": "Doomsday and the pile cards: Near-Death Experience, a mana loop, a creature loop or extra combats.",
-      "feeds": []
+      "feeds": {}
     },
     {
       "id": "flash",
       "name": "Flash sources",
       "what": "Let you cast Near-Death Experience in your end step.",
-      "feeds": [
-        "win"
-      ]
+      "feeds": {
+        "win": "Flash lets you cast Near-Death Experience in your end step."
+      }
     },
     {
       "id": "lock",
       "name": "Locks",
       "what": "Stop opponents from responding while you go.",
-      "feeds": [
-        "win",
-        "engine"
-      ]
+      "feeds": {
+        "win": "A lock stops opponents from answering the win.",
+        "engine": "A lock helps Necropotence resolve."
+      }
     },
     {
       "id": "protect",
       "name": "Counters and shields",
       "what": "Fight a counterspell or removal aimed at your pieces.",
-      "feeds": [
-        "win",
-        "engine",
-        "lock"
-      ]
+      "feeds": {
+        "win": "A counterspell protects the turn you go.",
+        "engine": "A counterspell of your own helps Necropotence resolve.",
+        "lock": "A counterspell of your own helps the lock resolve."
+      }
     },
     {
       "id": "answer",
       "name": "Removal and answers",
       "what": "Clear the hate card, the creature or the table that stops you.",
-      "feeds": [
-        "lock",
-        "engine",
-        "win"
-      ]
+      "feeds": {
+        "lock": "Duress takes the card that would stop your lock.",
+        "engine": "Disenchant clears a hate card that shuts off your engine.",
+        "win": "Removal clears the hate card or creature that stops the win."
+      }
     },
     {
       "id": "backup",
       "name": "Second route and recovery",
       "what": "A second way through: recovery, Blightsteel Colossus, or infinite mana.",
-      "feeds": [
-        "win",
-        "tutor"
+      "feeds": {
+        "win": "Tinker for Blightsteel Colossus wins without a pile.",
+        "tutor": "Yawgmoth's Will casts your used tutors again."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "Set up",
+      "what": "Get your colors and fast mana, and dig for what you need.",
+      "jobs": [
+        "land",
+        "mana",
+        "draw"
       ]
+    },
+    {
+      "name": "Find it and dig deep",
+      "what": "Tutor for Necropotence or Doomsday, then turn life into cards.",
+      "jobs": [
+        "tutor",
+        "engine"
+      ]
+    },
+    {
+      "name": "Make it safe",
+      "what": "Stop opponents from responding before you go.",
+      "jobs": [
+        "lock",
+        "protect"
+      ]
+    },
+    {
+      "name": "Win",
+      "what": "Go with the pile that suits the board, or with a route that needs no pile.",
+      "jobs": [
+        "win",
+        "flash",
+        "backup"
+      ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Clear the card or creature that stops you.",
+      "jobs": [
+        "answer"
+      ],
+      "side": true
     }
   ],
   "cards": [
