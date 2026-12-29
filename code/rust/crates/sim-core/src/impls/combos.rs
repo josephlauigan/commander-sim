@@ -2578,30 +2578,16 @@ fn nonland_colours(g: &Game, p: PlayerId) -> Colors {
 /// combos.nonland_mana: mana p's nonland permanents make, tapped or not (Dramatic Reversal untaps them all), or
 /// (`untapped`) only those that can be tapped now
 fn nonland_mana(g: &Game, p: PlayerId, untapped: bool) -> i32 {
-    use crate::engine::hooks::total_count;
-    use crate::hooks::Event;
-    let hooks = !g.hooks.is_empty();
-    if hooks && total_count(g, Event::ManaLock, p) != 0 {
-        return 0;
+    if !untapped {
+        let perms: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| check::mana_works(g, p, m)).collect();
+        return check::untap_yield(g, p, &perms, perms.len()).min(i32::MAX as u32) as i32;
     }
-    let mut n = 0;
-    for &m in &g.player(p).perms {
-        let x = g.perm(m);
-        let Some(c) = x.cd else { continue };
-        if !check::mana_works(g, p, m) || untapped && x.tapped {
-            continue;
-        }
-        let t = &g.db.get(c).tags;
-        if let Some(rock) = t.str(Tag::Rock) {
-            if hooks && total_count(g, Event::NoArtifactMana, p) != 0 {
-                continue;
-            }
-            n += rock.split(':').next().unwrap_or("0").parse::<i32>().unwrap_or(0);
-        } else if t.has(Tag::Dork) && !x.sick && !(hooks && total_count(g, Event::NoCreatureMana, p) != 0) {
-            n += crate::cardcode::dyn_mana_perm(g, p, m).map_or(1, |v| v as i32);
-        }
-    }
-    n
+    crate::engine::mana::units_for(g, p, None, false)
+        .iter()
+        .filter(|w| !w.convoke && matches!(w.src, crate::engine::mana::Source::Perm(m) if check::mana_works(g, p, m)))
+        .map(|w| w.amt)
+        .sum::<u32>()
+        .min(i32::MAX as u32) as i32
 }
 
 /// combos.SINK_TUTORS: tutors that put Walking Ballista into hand (not to the top of the library, like Enlightened

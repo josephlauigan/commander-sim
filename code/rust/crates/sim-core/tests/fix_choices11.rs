@@ -277,3 +277,25 @@ fn convoke_matches_all_creatures_and_floating_mana() {
         }
     }
 }
+#[test]
+fn scepter_starts_from_modified_repeatable_mana_for_ai_and_person() {
+    use sim_core::state::{DataKey, Val};
+    for human in [false, true] {
+        let mut g = board(human);
+        let scepter = perm(&mut g, P, "Isochron Scepter");
+        let reversal = card(&g, "Dramatic Reversal");
+        g.player_mut(P).exile.push(reversal);
+        g.perm_mut(scepter).data.set(DataKey::Imprint, Val::Card(reversal));
+        perm(&mut g, P, "Sol Ring");
+        perm(&mut g, P, "Nyxbloom Ancient");
+        perm(&mut g, PlayerId(1), "Sphere of Resistance");
+        hand(&mut g, P, &["Walking Ballista"]);
+        lands(&mut g, P, "Island", 3, false);
+        if human {
+            g.player_mut(P).pool.add('U', 10);
+            g.player_mut(P).pool.add('C', 10);
+        }
+        let i = sim_core::impls::combos::combo_index("Isochron Scepter").unwrap();
+        assert!(sim_core::impls::combos::ready_to_go(&g, P, i), "human {human}");
+    }
+}

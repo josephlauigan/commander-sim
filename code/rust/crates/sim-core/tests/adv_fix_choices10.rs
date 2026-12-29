@@ -238,7 +238,6 @@ fn convoke_accepts_summoning_sickness_and_respects_colours() {
 }
 
 #[test]
-#[ignore = "engine audit: Scepter yield checks unmodified rock mana before counting doublers"]
 fn scepter_can_loop_from_one_tripled_sol_ring() {
     let mut g = board("jin_gitaxias");
     let m = perm(&mut g, P, "Isochron Scepter");
