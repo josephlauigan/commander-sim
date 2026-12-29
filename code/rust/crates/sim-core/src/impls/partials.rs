@@ -2059,7 +2059,12 @@ pub fn delve_count(g: &Game, p: PlayerId, c: CardId) -> i32 {
     }
     DELVING.with(|s| s.borrow_mut().push((p, c)));
     let _done = Done; // pops on return and on a caught panic
-    let fodder = g.player(p).gy.iter().filter(|&&x| card_worth(g, p, x, true) < 20.0 && x != c).count();
+    let fodder = g
+        .player(p)
+        .gy
+        .iter()
+        .filter(|&&x| x != c && (crate::human::is_human(g, p) || card_worth(g, p, x, true) < 20.0))
+        .count();
     // it pays the generic part of the total cost, a tax or a minimum included (CR 702.66a): read with no delve
     let total = crate::engine::mana::cost_of(g, p, c).generic();
     (total as usize).min(fodder) as i32
@@ -2071,19 +2076,12 @@ pub(crate) fn is_delve_card(name: &str) -> bool {
     matches!(name, "Treasure Cruise" | "Dig Through Time" | "Temporal Trespass")
 }
 
-/// what delve exiles as `c` resolves: what was counted when it was cast
-pub(crate) fn delved(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> usize {
-    ctx.delved.unwrap_or_else(|| delve_count(g, p, c) as u32) as usize
-}
-
 pub(crate) fn delve_cost(g: &Game, p: PlayerId, c: CardId) -> i32 {
     -delve_count(g, p, c)
 }
 
 /// Full: delve (exiles the least useful graveyard cards); draw three
-fn cruise(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let n = delved(g, p, c, ctx);
-    exile_fodder(g, p, c, n);
+fn cruise(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     draw(g, p, 3, false)?;
     Ok("gy")
 }
@@ -2093,9 +2091,7 @@ fn prio_48(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 }
 
 /// Full: delve; look at the top seven, keep the best two, the rest on the bottom
-fn dig(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let n = delved(g, p, c, ctx);
-    exile_fodder(g, p, c, n);
+fn dig(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let top = crate::ai::topdeck::look(g, p, 7);
     let w: Vec<f64> = top.iter().map(|&x| -crate::ai::topdeck::desire(g, p, x)).collect();
     let mut idx: Vec<usize> = (0..top.len()).collect();

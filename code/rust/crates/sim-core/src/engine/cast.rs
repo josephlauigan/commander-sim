@@ -1895,9 +1895,6 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         g.locks_used = true; // from now on `castable` looks at the stack for it
     }
     let mut ctx = ctx;
-    if zone != "copy" && crate::impls::partials::is_delve_card(&g.db.get(c).name) {
-        ctx.delved = Some(crate::impls::partials::delve_count(g, p, c) as u32);
-    }
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
         && zone != "copy"
         && ctx.target.is_none()
@@ -1927,6 +1924,25 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             return Ok(CastOutcome::NotCast);
         }
         ctx.extra_paid = true;
+    }
+    if zone != "copy" && crate::impls::partials::is_delve_card(&g.db.get(c).name) {
+        let n = ctx.delved.unwrap_or_else(|| crate::impls::partials::delve_count(g, p, c) as u32) as usize;
+        let cards: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&x| x != c).collect();
+        if cards.len() < n {
+            return Ok(CastOutcome::NotCast);
+        }
+        if crate::human::is_human(g, p) && n > 0 {
+            let prompt = format!("{}: exile {n} cards for delve", g.db.get(c).name);
+            for x in crate::human::choices::pick_cards(g, p, &cards, n, &prompt, "choose")? {
+                if let Some(i) = g.player(p).gy.iter().position(|&y| y == x) {
+                    g.player_mut(p).gy.remove(i);
+                }
+                g.player_mut(p).exile.push(x);
+            }
+        } else {
+            crate::impls::partials::exile_fodder(g, p, c, n);
+        }
+        ctx.delved = Some(n as u32);
     }
     crate::impls::t12_brago_meren::note_cast(g, c, zone); // --- Tiers 1/2 (brago-meren): Twilight Diviner's record
     if zone != "gy" && zone != "copy" {

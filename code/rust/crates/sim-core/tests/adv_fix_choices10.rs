@@ -197,7 +197,6 @@ fn delve_under_damping_sphere_exiles_exactly_the_generic_cost() {
 }
 
 #[test]
-#[ignore = "engine audit: cast-counter returns before paying delve"]
 fn delve_is_paid_even_when_the_spell_is_countered() {
     let (g, expected) = cruise(true);
     assert_eq!(g.player(P).exile.len(), expected, "delve is paid while casting (702.66a)");

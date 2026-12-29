@@ -508,8 +508,6 @@ fn extra_turn(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
 
 /// Temporal Trespass: delve (the least useful graveyard cards), then the extra turn
 fn trespass(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let n = crate::impls::partials::delved(g, p, c, ctx);
-    crate::impls::partials::exile_fodder(g, p, c, n);
     extra_turn(g, p, c, ctx)
 }
 

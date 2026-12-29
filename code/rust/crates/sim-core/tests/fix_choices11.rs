@@ -228,3 +228,22 @@ fn a_person_pays_forage_and_discards_for_grab_the_prize_once() {
         }
     }
 }
+#[test]
+fn delve_is_paid_during_casting_for_person_and_ai_even_if_countered() {
+    use sim_core::state::{DataKey, Val};
+    for human in [false, true] {
+        for name in ["Treasure Cruise", "Dig Through Time", "Temporal Trespass"] {
+            let mut g = board(human);
+            let island = card(&g, "Island");
+            g.player_mut(P).gy = vec![island; 12];
+            let c = hand(&mut g, P, &[name])[0];
+            let generic = g.db.get(c).generic;
+            let mv = g.db.get(c).cmc;
+            let chalice = perm(&mut g, PlayerId(1), "Chalice of the Void");
+            g.perm_mut(chalice).data.set(DataKey::Charge, Val::Int(mv as i64));
+            assert_eq!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap(), cast::CastOutcome::Countered);
+            assert_eq!(g.player(P).exile.len(), generic as usize, "{name}, human {human}");
+        }
+    }
+}
+

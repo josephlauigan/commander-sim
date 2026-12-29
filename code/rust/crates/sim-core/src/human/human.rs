@@ -1366,6 +1366,36 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
     }
     // a card with its own resolve code and no Rem tag: what the person must choose (target, mode, cost ...)
+    if crate::impls::partials::is_delve_card(&cname) {
+        let max = if cit || free { 0 } else { crate::impls::partials::delve_count(g, p, c) as u32 };
+        let counts: Vec<u32> = (0..=max)
+            .rev()
+            .filter(|&n| {
+                let price = cost.plus(max - n, "");
+                mana::pool_can_pay(g, p, price.generic(), price.pips())
+            })
+            .collect();
+        if counts.is_empty() {
+            return Ok(Some("Your pool and graveyard cannot pay for delve.".into()));
+        }
+        let labels: Vec<String> = counts.iter().map(|n| format!("exile {n} cards for delve")).collect();
+        let k = if counts.len() > 1 {
+            pick!(choices::choose(
+                g,
+                p,
+                "choose",
+                &format!("{cname}: how many cards for delve?"),
+                &labels,
+                Some("cancel"),
+                None
+            )?)
+        } else {
+            0
+        };
+        let n = counts[k];
+        cost = cost.plus(max - n, "");
+        ctx.delved = Some(n);
+    }
     let spec_costs = match specs::choose_pre(g, p, c, &mut ctx)? {
         specs::Pre::Cancel => return Ok(None),
         specs::Pre::Problem(why) => return Ok(Some(why)),
