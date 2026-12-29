@@ -645,7 +645,6 @@ fn sol_ring_pays_generic_mana_before_seven_swamps() {
 }
 
 #[test]
-#[ignore = "adv8: the AI exerts Arena of Glory for haste, then pays with other mana, open"]
 fn the_ai_spends_the_mana_it_exerted_arena_of_glory_for() {
     let mut bad = vec![];
     for (n, pips) in [(1, "R"), (2, "R")] {

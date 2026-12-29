@@ -171,3 +171,52 @@ fn coloured_leftover_counts_past_five_before_lands_first() {
     }
 }
 
+#[test]
+fn arena_haste_mana_is_spent_on_the_spell_that_requested_it() {
+    for arena_first in [false, true] {
+        let mut g = bare("R");
+        if arena_first {
+            lands(&mut g, P0, "Arena of Glory", 1, false);
+        }
+        lands(&mut g, P0, "Mountain", 3, false);
+        if !arena_first {
+            lands(&mut g, P0, "Arena of Glory", 1, false);
+        }
+        let c = card(&g, "Goblin Piledriver");
+        assert!(sim_core::engine::mana::pay_spell(&mut g, P0, c, 1, "R", false).unwrap());
+        let arena = g.player(P0).lands.iter().copied().find(|&l| g.perm(l).name == "Arena of Glory").unwrap();
+        if g.perm(arena).data.int(sim_core::state::DataKey::Frozen) > 0 {
+            assert!(g.haste_cast.is_some());
+            assert_eq!(g.player(P0).mana.get(sim_core::engine::pool::Kind::R), 0);
+        }
+    }
+}
+
+#[test]
+fn a_combo_that_needs_no_haste_does_not_exert_arena() {
+    let mut g = bare("URG");
+    let arena = lands(&mut g, P0, "Arena of Glory", 1, false)[0];
+    lands(&mut g, P0, "Forest", 1, false);
+    lands(&mut g, P0, "Island", 1, false);
+    lands(&mut g, P0, "Mountain", 2, false);
+    perm(&mut g, P0, "Basalt Monolith");
+    let c = card(&g, "Kinnan, Bonder Prodigy");
+    assert!(sim_core::cardcode::combo_imp(&g, P0, c) >= 9.0);
+    assert!(sim_core::engine::mana::pay_spell(&mut g, P0, c, 0, "GU", false).unwrap());
+    assert_eq!(g.perm(arena).data.int(sim_core::state::DataKey::Frozen), 0);
+}
+
+#[test]
+fn ai_noncreature_payment_preserves_marked_red_for_a_creature() {
+    use sim_core::engine::pool::Kind;
+    let mut g = bare("R");
+    g.player_mut(P0).mana.add(Kind::R, 3);
+    g.player_mut(P0).mana.mark_haste(2);
+    let ring = card(&g, "Sol Ring");
+    assert!(sim_core::engine::mana::pay_spell(&mut g, P0, ring, 1, "", false).unwrap());
+    assert_eq!(g.player(P0).mana.haste(), 2);
+    let goblin = card(&g, "Goblin Lackey");
+    assert!(sim_core::engine::mana::pay_spell(&mut g, P0, goblin, 0, "R", false).unwrap());
+    assert!(g.haste_cast.is_some());
+}
+

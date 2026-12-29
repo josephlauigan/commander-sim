@@ -232,13 +232,20 @@ impl Pool {
     /// take up to `n` mana of `key` out of the pool (spent, or lost); what is left of it stays
     /// Returns how much of what was taken was Arena of Glory's (`mark_haste`)
     pub fn take(&mut self, key: Key, n: u32) -> u32 {
+        self.take_for(key, n, true)
+    }
+
+    /// A noncreature payment uses ordinary red before Arena's marked red.
+    pub(crate) fn take_for(&mut self, key: Key, n: u32, creature: bool) -> u32 {
+        let plain = self.get(Kind::R).saturating_sub(self.haste());
         if let Ok(i) = self.v.binary_search_by(|m| m.key.cmp(&key)) {
             self.v[i].amt = self.v[i].amt.saturating_sub(n);
             if self.v[i].amt == 0 {
                 self.v.remove(i);
             }
         }
-        let hasty = if key.restr == Restr::None && key.kind == Kind::R { self.haste.min(n) } else { 0 };
+        let red = if creature { n } else { n.saturating_sub(plain) };
+        let hasty = if key.restr == Restr::None && key.kind == Kind::R { self.haste.min(red) } else { 0 };
         self.haste -= hasty;
         hasty
     }
