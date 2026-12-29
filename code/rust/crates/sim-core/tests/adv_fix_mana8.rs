@@ -733,7 +733,6 @@ fn an_opponents_ability_does_not_free_restricted_mana() {
 }
 
 #[test]
-#[ignore = "adv8: `land_colors_with_board` gives a land without abilities nothing under Dryad of the Ilysian Grove, open"]
 fn the_colours_of_a_land_without_abilities_are_those_it_pays() {
     let mut g = with("WUBRG", &["Wastes", "Dryad of the Ilysian Grove"]);
     let l = find(&g, "Wastes");

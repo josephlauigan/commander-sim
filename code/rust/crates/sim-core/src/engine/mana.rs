@@ -508,7 +508,14 @@ fn can_feed(g: &Game, p: PlayerId, l: PermId, spec: &'static Spec) -> bool {
 
 fn colours_of_land(g: &Game, p: PlayerId, l: PermId, reading: Reading) -> Colors {
     if g.perm(l).neutered {
-        return if lands_any_colour(g, p) { Colors::ALL } else { granted_cols_for(g, p, granted_cols(g), false) };
+        return lent_colours(
+            g,
+            p,
+            l,
+            lands_any_colour(g, p),
+            !g.hooks.is_empty() && cardcode::dryad_colors(g, p),
+            granted_cols(g),
+        );
     }
     let moon = !g.hooks.is_empty() && cardcode::blood_moon(g);
     let dryad = !g.hooks.is_empty() && cardcode::dryad_colors(g, p);
