@@ -64,10 +64,10 @@ enum Part {
 type Bit = Colors;
 
 /// every way source `w` can be tapped: the mana each way makes
-fn ways(w: &Unit) -> Vec<Vec<Bit>> {
+fn ways(w: &Unit, colourless: bool) -> Vec<Vec<Bit>> {
     let one = |c: char| Colors::from_letters(&c.to_string());
     let letters: Vec<char> = "WUBRG".chars().filter(|&c| w.cols.has(c)).collect();
-    match w.shape {
+    let mut out = match w.shape {
         Shape::Free => vec![vec![w.cols; w.amt as usize]],
         Shape::One => letters.iter().map(|&c| vec![one(c); w.amt as usize]).collect(),
         Shape::Each => {
@@ -80,12 +80,16 @@ fn ways(w: &Unit) -> Vec<Vec<Bit>> {
             vec![v]
         }
         _ => vec![vec![w.cols; w.amt as usize]],
+    };
+    if colourless && !w.cols.is_empty() {
+        out.push(vec![Colors::NONE; w.amt as usize]);
     }
+    out
 }
 
 /// Can the parts be paid, whatever is tapped for what? Each mana pays one symbol; a source may be tapped for any part
 /// from the first on, and what it makes floats. `may[i][k]`: source i's mana may pay part k
-fn brute(units: &[Unit], may: &[Vec<bool>], parts: &[Part]) -> bool {
+fn brute(units: &[Unit], may: &[Vec<bool>], parts: &[Part], g: &Game) -> bool {
     // the demands: (part, colour or None)
     let mut want: Vec<(usize, Option<char>)> = vec![];
     for (k, p) in parts.iter().enumerate() {
@@ -107,15 +111,16 @@ fn brute(units: &[Unit], may: &[Vec<bool>], parts: &[Part]) -> bool {
         may: &[Vec<bool>],
         bits: &mut Vec<(Bit, Vec<bool>, bool)>,
         want: &[(usize, Option<char>)],
+        colourless: &[bool],
     ) -> bool {
         if i == units.len() {
             return matching(bits, want);
         }
-        let real_c = units[i].cols.is_empty();
-        ways(&units[i]).into_iter().any(|way| {
+        let real_c = colourless[i];
+        ways(&units[i], real_c).into_iter().any(|way| {
             let n = bits.len();
             bits.extend(way.into_iter().map(|b| (b, may[i].clone(), real_c)));
-            let r = choose(i + 1, units, may, bits, want);
+            let r = choose(i + 1, units, may, bits, want, colourless);
             bits.truncate(n);
             r
         })
@@ -152,7 +157,11 @@ fn brute(units: &[Unit], may: &[Vec<bool>], parts: &[Part]) -> bool {
         let mut at = vec![None; bits.len()];
         (0..want.len()).all(|w| go(w, bits, want, &fits, &mut vec![false; bits.len()], &mut at))
     }
-    choose(0, units, may, &mut bits, &want)
+    let colourless: Vec<bool> = units
+        .iter()
+        .map(|w| w.cols.is_empty() || matches!(w.src, Source::Perm(m) if g.perm(m).name == "Talisman of Dominance"))
+        .collect();
+    choose(0, units, may, &mut bits, &want, &colourless)
 }
 
 const LANDS: [&str; 18] = [
@@ -333,7 +342,7 @@ fn compare(seeds: u64, first: &[&str]) -> Found {
             continue; // (one land shown as two units)
         }
         n += 1;
-        let truth = brute(&units, &may, &parts);
+        let truth = brute(&units, &may, &parts, &g);
         let later = later_of(&parts);
         let said = reserve::payable(&g, P, &later);
         let text = || format!("seed {seed}: {parts:?} from {added:?}");

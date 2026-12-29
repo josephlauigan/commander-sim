@@ -2532,11 +2532,7 @@ fn scepter_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Take
     // (a tax on the free copy comes out of what the sources make each time round: the activation takes {2} of it, and
     // one at least has to be left over)
     let tax = check::loop_tax(g, p, reversal, true);
-    let perms = &g.player(p).perms;
-    let made = match tax {
-        Some(t) if t > 0 => nonland_mana(g, p, false).max(check::untap_yield(g, p, perms, perms.len()) as i32),
-        _ => nonland_mana(g, p, false),
-    };
+    let made = nonland_mana(g, p, false);
     if tax.is_none_or(|t| t as i32 > made - 3) {
         return None;
     }
@@ -2571,7 +2567,7 @@ fn nonland_colours(g: &Game, p: PlayerId) -> Colors {
     }
     crate::engine::mana::mana_units(&all, p, false)
         .iter()
-        .filter(|u| matches!(u.src, crate::engine::mana::Source::Perm(_)))
+        .filter(|u| matches!(u.src, crate::engine::mana::Source::Perm(m) if check::mana_works(g,p,m)))
         .fold(Colors::NONE, |c, u| c.union(u.cols))
 }
 

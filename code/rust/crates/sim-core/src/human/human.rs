@@ -1367,7 +1367,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     // a card with its own resolve code and no Rem tag: what the person must choose (target, mode, cost ...)
     if crate::impls::partials::is_delve_card(&cname) {
-        let max = if cit || free { 0 } else { crate::impls::partials::delve_count(g, p, c) as u32 };
+        let priced = if cit || free { 0 } else { crate::impls::partials::delve_count(g, p, c) as u32 };
+        let max = priced.saturating_sub(if gymode == Some(legal::GyKind::Escape) { 3 } else { 0 });
+        cost = cost.plus(priced - max, ""); // escape's three cards cannot also pay delve
+
         let counts: Vec<u32> = (0..=max)
             .rev()
             .filter(|&n| {

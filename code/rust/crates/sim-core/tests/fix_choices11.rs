@@ -479,3 +479,78 @@ fn woe_striders_goat_keeps_its_exact_printed_colour_and_type() {
     assert_eq!(sim_core::engine::values::colors_of(&g, m), sim_core::cards::Colors::from_letters("W"));
     assert!(sim_core::engine::values::has_type(&g, m, "goat"));
 }
+
+#[test]
+fn additional_mana_counts_as_mana_spent_on_the_spell() {
+    let mut g = board(false);
+    lands(&mut g, P, "Mountain", 4, false);
+    perm(&mut g, P, "Manaform Hellkite");
+    let c = hand(&mut g, P, &["Redirect Lightning"])[0];
+    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
+    assert!(g.player(P).perms.iter().any(|&m| g.perm(m).token && g.perm(m).pow == 2));
+}
+
+#[test]
+fn escape_and_delve_use_different_graveyard_cards() {
+    for name in ["Treasure Cruise", "Dig Through Time", "Temporal Trespass"] {
+        let mut g = board(true);
+        perm(&mut g, P, "Underworld Breach");
+        let island = card(&g, "Island");
+        let c = card(&g, name);
+        g.player_mut(P).gy = vec![island; 5];
+        g.player_mut(P).gy.push(c);
+        g.player_mut(P).pool.add('U', 10);
+        g.player_mut(P).pool.add('C', 10);
+        assert_eq!(sim_core::human::human::cast(&mut g, P, c, "gy").unwrap(), None);
+        assert_eq!(g.player(P).spells_this_turn, 1, "{name}");
+        assert_eq!(g.player(P).exile.len(), 5 + usize::from(name == "Temporal Trespass"), "{name}");
+    }
+}
+
+#[test]
+fn scepter_never_counts_a_stripped_rock_in_its_modified_yield() {
+    use sim_core::state::{DataKey, Val};
+    let mut g = board(false);
+    let s = perm(&mut g, P, "Isochron Scepter");
+    let reversal = card(&g, "Dramatic Reversal");
+    g.perm_mut(s).data.set(DataKey::Imprint, Val::Card(reversal));
+    perm(&mut g, P, "Sol Ring");
+    perm(&mut g, P, "Mind Stone");
+    let dead = perm(&mut g, P, "Gilded Lotus");
+    g.perm_mut(dead).neutered = true;
+    for _ in 0..3 {
+        perm(&mut g, PlayerId(1), "Sphere of Resistance");
+    }
+    lands(&mut g, P, "Island", 10, false);
+    hand(&mut g, P, &["Walking Ballista"]);
+    let i = sim_core::impls::combos::combo_index("Isochron Scepter").unwrap();
+    assert!(!sim_core::impls::combos::ready_to_go(&g, P, i));
+}
+
+#[test]
+fn crop_rotation_prefers_a_spare_land_to_a_key_mana_engine() {
+    let mut g = board(false);
+    let cradle = lands(&mut g, P, "Gaea's Cradle", 1, true)[0];
+    let forest = lands(&mut g, P, "Forest", 1, false)[0];
+    let c = hand(&mut g, P, &["Crop Rotation"])[0];
+    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    assert!(g.perm(cradle).on_bf);
+    assert!(!g.perm(forest).on_bf);
+}
+
+#[test]
+fn shared_sacrifice_preferences_spare_a_commander_without_making_it_illegal() {
+    for spare in [false, true] {
+        let mut g = board(false);
+        let commander = perm(&mut g, P, "Captain Sisay");
+        g.perm_mut(commander).is_cmd = true;
+        let other = spare.then(|| perm(&mut g, P, "Avacyn, Angel of Hope"));
+        let c = hand(&mut g, P, &["Culling the Weak"])[0];
+        assert!(cast::extra_payable(&g, P, c));
+        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
+        assert_eq!(g.perm(commander).on_bf, spare);
+        if let Some(m) = other {
+            assert!(!g.perm(m).on_bf);
+        }
+    }
+}

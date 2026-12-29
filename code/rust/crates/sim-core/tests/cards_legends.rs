@@ -594,7 +594,7 @@ fn shalai_counters_with_mana_left_late() {
 fn feed_the_cycle_costs_1bb_and_answers_an_attack() {
     let mut g = jodah_table();
     let c = g.db.get(card(&g, "Feed the Cycle"));
-    assert_eq!((c.generic, &*c.pips), (1, "BB"));
+    assert_eq!((c.generic, &*c.pips), (1, "B")); // the additional {B} is paid separately when not foraging
     assert_eq!(c.tags.str(sim_core::tag::Tag::Rem), Some("destroy"));
     assert_eq!(c.tags.str(sim_core::tag::Tag::Tgt), Some("cp"));
     g.active = Some(P1);

@@ -82,7 +82,9 @@ pub(crate) fn sac_or_pay(g: &Game, c: CardId) -> Option<(String, u32)> {
 
 pub fn sac_fodder(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) -> Option<Fodder> {
     let art = what.contains("artifact") || what == "permanent" || what == "nonland permanent";
-    let cands = sac_candidates(g, p, what, exclude);
+    let legal = sac_candidates(g, p, what, exclude);
+    let spare: Vec<PermId> = legal.iter().copied().filter(|&m| !g.perm(m).is_cmd).collect();
+    let cands = if spare.is_empty() { &legal } else { &spare }; // spare the commander when another payment exists
     // --- phase4-values: by the sacrificing player's reading
     let best = crate::ai::values::read_as(g, p, || min_by(&cands, |m| sac_worth(g, m)));
     let worth = |b: PermId| crate::ai::values::read_as(g, p, || sac_worth(g, b));
@@ -214,7 +216,11 @@ fn spare_land(g: &Game, p: PlayerId) -> Option<PermId> {
     // a tapped one first (its mana is had), a basic first
     let key = |l: PermId| {
         let basic = BASIC_LANDS.contains(&&*g.db.get(g.perm(l).card()).name);
-        (!g.perm(l).tapped as i32 as f64) * 2.0 + (!basic as i32 as f64)
+        let keep = matches!(
+            &*g.db.get(g.perm(l).card()).name,
+            "Gaea's Cradle" | "Ancient Tomb" | "Dark Depths" | "Thespian's Stage"
+        );
+        (keep as i32 as f64) * 100.0 + (!g.perm(l).tapped as i32 as f64) * 2.0 + (!basic as i32 as f64)
     };
     min_by(&sac_candidates(g, p, "land", None), key)
 }
@@ -265,6 +271,14 @@ fn return_candidates(g: &Game, p: PlayerId, t: &str) -> Option<Vec<PermId>> {
 fn ai_choice(g: &Game, p: PlayerId, c: CardId, t: &str) -> Option<Choice> {
     let mut choice = None;
     if let Some(cands) = return_candidates(g, p, t) {
+        if &*g.db.get(c).name == "Fear of Isolation" {
+            if let Some((m, value)) = crate::impls::blue_cards::best_own_etb(g, p, None, true)
+                && value >= 4.0
+                && cands.contains(&m)
+            {
+                return Some(Choice::Bounce(m));
+            }
+        }
         choice = min_by(&cands, |m| {
             if g.player(p).lands.contains(&m) { if g.perm(m).tapped { -2.0 } else { 0.0 } } else { sac_worth(g, m) }
         })
@@ -524,7 +538,8 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
                 labels.push("discard a card".into());
             }
             let or = if discard_too { " (or discard a card)" } else { "" };
-            let prompt = format!("{name}: sacrifice which permanent{or}?");
+            let noun = if what == "creature" { "creature" } else { "permanent" };
+            let prompt = format!("{name}: sacrifice which {noun}{or}?");
             // cancelling stops the cast: the person's cast pays this before its mana (`human::cast_inner`)
             let Some(k) = crate::human::choices::choose(g, p, "choose", &prompt, &labels, cancel, None)? else {
                 return Ok(false);
@@ -604,14 +619,14 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
                 crate::impls::partials::exile_fodder(g, p, c, 3);
             }
         }
-        Choice::BlackMana => return Ok(crate::engine::mana::pay(g, p, 0, "B", false)?.ok()),
+        Choice::BlackMana => return pay_additional_mana(g, p, c, 0, "B", ctx),
         Choice::Life(n) => {
             if g.player(p).life < n as i32 {
                 return Ok(false);
             }
             lose_life(g, p, n as i32, Some(p), "other", None)?;
         }
-        Choice::Mana(n) => return Ok(crate::engine::mana::pay(g, p, n, "", false)?.ok()),
+        Choice::Mana(n) => return pay_additional_mana(g, p, c, n, "", ctx),
         Choice::Bounce(m) => {
             if g.player(p).lands.contains(&m) {
                 crate::engine::turn::remove_land(g, p, m, Some(crate::engine::zones::Zone::Hand));
@@ -713,7 +728,7 @@ pub(crate) fn pay_extra_cost(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx
             return Ok(true);
         }
         if let Some((what, n)) = sac_or_pay(g, c) {
-            return pay_sac_or_mana(g, p, c, &what, n);
+            return pay_sac_or_mana(g, p, c, &what, n, ctx);
         }
         let texts: Vec<String> = cost_texts(g, c).filter(|t| takes(t)).map(str::to_string).collect();
         for t in texts {
@@ -729,7 +744,7 @@ pub(crate) fn pay_extra_cost(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx
 
 /// "sacrifice a (what) or pay {n}" at `cast_card`: the AI gives a token or a permanent of no account, else pays, else
 /// gives the cheapest; a person chooses
-fn pay_sac_or_mana(g: &mut Game, p: PlayerId, c: CardId, what: &str, n: u32) -> Res<bool> {
+fn pay_sac_or_mana(g: &mut Game, p: PlayerId, c: CardId, what: &str, n: u32, ctx: &mut Ctx) -> Res<bool> {
     let can = can_pay(g, p, n, "", false);
     let (cands, treasure) = person_sacrifices(g, p, what);
     let mut fodder: Vec<Fodder> = cands.iter().copied().map(Fodder::Perm).collect();
@@ -759,8 +774,30 @@ fn pay_sac_or_mana(g: &mut Game, p: PlayerId, c: CardId, what: &str, n: u32) -> 
     };
     match give {
         Some(f) => pay_fodder(g, p, f),
-        None => Ok(can && crate::engine::mana::pay(g, p, n, "", false)?.ok()),
+        None => {
+            if can {
+                pay_additional_mana(g, p, c, n, "", ctx)
+            } else {
+                Ok(false)
+            }
+        }
     }
+}
+
+/// Additional mana is part of the cast's mana spent (601.2f-h), even when the rest of the cost takes no mana.
+fn pay_additional_mana(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, ctx: &mut Ctx) -> Res<bool> {
+    let saved = take_mana_record(g, p);
+    let paying = g.pay_for.replace(c);
+    let r = crate::engine::mana::pay(g, p, generic, pips, false);
+    g.pay_for = paying;
+    let spent = take_mana_record(g, p);
+    put_mana_record(g, saved);
+    let paid = r?.ok();
+    if paid {
+        ctx.additional_mana.0 += spent.0;
+        ctx.additional_mana.1 |= spent.1;
+    }
+    Ok(paid)
 }
 
 /// Pay a legal sacrifice, including virtual Treasure tokens and lands.
@@ -1955,6 +1992,8 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     }
     // what the payment spent (altcost.rs and mana::pay keep the record); a free cast spent nothing
     (ctx.mana_spent, ctx.mana_colored) = take_mana_record(g, p);
+    ctx.mana_spent += ctx.additional_mana.0;
+    ctx.mana_colored |= ctx.additional_mana.1;
     if g.db.get(c).tag(Tag::Krasis) {
         g.last_x = ctx.x.max(0); // its cast trigger reads the X chosen (`green_cards::krasis_cast`)
     }

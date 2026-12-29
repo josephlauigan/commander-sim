@@ -1229,6 +1229,8 @@ pub enum StackKind {
 pub struct Ctx {
     /// the costs beside the mana (a sacrifice, a discard) are paid: `cast_card` pays those of a cast that did not
     pub extra_paid: bool,
+    /// Mana paid by the shared additional-cost path, retained separately while nonmana payments fire triggers.
+    pub additional_mana: (u32, bool),
     /// the graveyard cards delve exiles for this cast, counted as its cost was paid (a tax that counts this spell, Damping
     /// Sphere's, is one higher by the time it resolves)
     pub delved: Option<u32>,
