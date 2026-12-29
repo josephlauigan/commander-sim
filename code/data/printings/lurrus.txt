@@ -1,84 +1,79 @@
-1 Accursed Marauder (mh3) 80
-1 Anguished Unmaking (soc) 293
+1 Ancient Tomb (tmp) 315
 1 Animate Dead (ema) 78
-1 Arcane Signet (slz) 215
-1 Archon of Cruelty (frc) 47
-1 Ash Barrens (tmc) 60
-1 Ashnod's Altar (cmm) 368
-1 Barad-dûr (ltr) 425
-1 Bitter Triumph (sch) 42
-1 Bojuka Bog (soc) 363
-1 Braids's Frightful Return (dmu) 85
-1 Butcher of Malakir (clb) 741
+1 Ashnod's Altar (chr) 92
+1 Barren Moor (ons) 312
+1 Bastion of Remembrance (iko) 73
+1 Bitter Triumph (lci) 91
+1 Bitterbloom Bearer (ecl) 88
+1 Bitterblossom (wot) 72
+1 Blood Artist (2x2) 352
+1 Bloodletter of Aclazotz (lci) 336
+1 Bloodthirsty Conqueror (fdn) 318
+1 Bolas's Citadel (plg21) 3
+1 Bontu the Glorified (mp2) 20
 1 Cabal Coffers (mh2) 325
-1 Cartel Aristocrat (gtc) 150
-1 Cathar Commando (fdn) 139
-1 Caves of Koilos (m15) 241
-1 Chainer's Edict (wc02) cr57
-1 Chrome Companion (eoe) 236
-1 Command Tower (sld) 1697
-1 Concealed Courtyard (otj) 268
-1 Cruel Celebrant (lcc) 267
-1 Dark Matter Manipulator (fra) 340
-1 Diabolic Edict (tmp) 128
+1 Carrion Feeder (sld) 1114
+1 Chrome Mox (2xm) 240
+1 Crypt Ghast (rvr) 322
+1 Dark Confidant (rav) 81
+1 Dark Ritual (sta) 89
+1 Demonic Tutor (cmm) 696
+1 Desert of the Glorified (hou) 171
 1 Diabolic Intent (mp2) 22
-1 Dictate of Erebos (plst) JOU-65
-1 Elas il-Kor, Sadistic Pilgrim (dmu) 198
-1 Entomb (dmr) 304
-1 Feed the Swarm (soa) 29
-1 Final Parting (cmm) 160
-1 Fleshbag Marauder (cmr) 648
-1 Foot Headquarters (tmt) 185
+1 Diabolic Tutor (m14) 95
+1 Exquisite Blood (sld) 206
+1 Feed the Swarm (mar) 16
+1 Geier Reach Sanitarium (emn) 203
 1 Grave Pact (cmm) 639
 1 Grave Titan (sld) 223
+1 Gravecrawler (plst) DDQ-59
+1 Gray Merchant of Asphodel (slz) 43
+1 Grim Servant (mh3) 97
+1 Hypnotic Specter (3ed) 115
+1 Imperial Seal (2x2) 354
 1 Infernal Grasp (mar) 18
-1 Innocent Blood (ody) 145
-1 Isolated Chapel (soc) 382
+1 Infernal Tribute (wth) 73
+1 Jadar, Ghoulcaller of Nephalia (mid) 315
+1 Jet Medallion (cmm) 610
+1 K'rrik, Son of Yawgmoth (sld) 1204
+1 Lake of the Dead (all) 140
 1 Liliana of the Veil (pdmu) 97p
-1 Liliana the Repentant (fra) 305
-1 Liliana, Dreadhorde General (fdn) 176
-1 Liliana's Triumph (war) 98
-1 Lotho, Corrupt Shirriff (hoc) 34
 1 Lurrus of the Dream-Den (mul) 51
-1 Marionette Apprentice (mh3) 410
-1 Martyr's Cry (drk) 12
-1 Massacre Wurm (m21) 316
-1 Midnight Reaper (moc) 257
-1 Mind Stone (ltc) 282
-1 Mother of Runes (slz) 248
-1 Night's Whisper (ema) 100
-1 Ophiomancer (mh3) 276
+1 Mana Vault (2ed) 260
+1 Mikaeus, the Unhallowed (sld) 490
+1 Mirkwood Bats (ltr) 421
+1 Necropotence (5ed) 182
+1 Nim Deathmantle (2x2) 561
 1 Orcish Bowmasters (hoc) 19
-1 Orzhov Signet (drc) 134
-1 Path of Ancestry (p30a) 25
-1 Phyrexian Delver (inv) 115
-1 Plaguecrafter (grn) 82
-7 Plains (mdd) 292
-1 Priest of Forgotten Gods (rvr) 90
-1 Read the Bones (dmc) 117
+1 Pawn of Ulamog (c17) 120
+1 Phyrexian Altar (2x2) 396
+1 Phyrexian Tower (usg) 322
+1 Pitiless Plunderer (rix) 81
+1 Plague Belcher (drc) 97
+1 Polluted Mire (usg) 323
+1 Priest of Gix (usg) 150
+1 Profane Tutor (mh2) 401
+1 Putrid Goblin (plst) MH1-101
 1 Reanimate (plst) TMP-151
+1 Reassembling Skeleton (m19) 116
 1 Ritual of the Machine (all) 59
-1 Rogue's Passage (plst) MIC-179
-1 Sheoldred's Edict (one) 108
-1 Sign in Blood (m13) 110
-1 Skullclamp (sld) 1663
+1 Sanguine Bond (tsr) 330
+1 Sheoldred, the Apocalypse (dmu) 436
+1 Skullclamp (fic) 355
 1 Sol Ring (fic) 357
-1 Stitcher's Supplier (fic) 287
-1 Susurian Voidborn (eoe) 118
-11 Swamp (mdd) 296
-1 Swords to Plowshares (ice) 54
+1 Sorin, Imperious Bloodlord (sld) 1244
+22 Swamp (mdd) 296
 1 Syr Konrad, the Grim (fca) 10
 1 Takenuma, Abandoned Mire (neo) 416
-1 Talisman of Hierarchy (mh1) 233
-1 Temple of Silence (soc) 415
 1 Tergrid, God of Fright // Tergrid's Lantern (khm) 307
 1 The Masamune (fin) 353
-1 Toxic Deluge (mh3) 412
+1 The Soul Stone (spm) 66
+1 Tombstone Stairwell (mir) 149
 1 Urborg, Tomb of Yawgmoth (ltc) 375
-1 Varragoth, Bloodsky Sire (fca) 37
-1 Victimize (mh3) 413
-1 Vindicate (brc) 131
-1 Vivid Meadow (ncc) 446
-1 Volrath the Fallen (nem) 75
+1 Vampiric Tutor (soa) 100
+1 Viscera Seer (soc) 229
+1 Vito, Thorn of the Dusk Rose (j25) 71
+1 Volrath's Stronghold (sth) 143
 1 Warren Soultrader (mh3) 332
-1 Woe Strider (clb) 774
+1 Yawgmoth, Thran Physician (fca) 11
+1 Zulaport Cutthroat (clb) 775

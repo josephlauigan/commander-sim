@@ -102,10 +102,9 @@ The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot 
 - **Finishers (3):** Craterhoof Behemoth, Overwhelming Stampede, Cathars' Crusade. See "How the deck wins".
 - **Tutors (6):** Worldly Tutor, Natural Order, Eladamri's Call, Finale of Devastation, Chord of Calling, Birthing Pod. They find creatures (see "What to tutor for"); Sisay is the seventh.
 - **Removal (7):** Path to Exile, Generous Gift, Song of the Dryads, Darksteel Mutation, Ultima, All-Fates Stalker, Reclamation Sage. See "Removal".
-- **Protection (6):** Heroic Intervention, Akroma's Will, Restoration Angel, Sunpearl Kirin, Privileged Position, Sphere of Safety. See "Protection".
-- **Cards and value (10):** Sword of Forge and Frontier, Sylvan Library, Guardian Project, Tireless Tracker, Satyr Wayfinder, Icetill Explorer, Eternal Witness, Meltstrider Eulogist, Conclave Mentor, Elven Chorus.
+- **Protection (7):** Mother of Runes, Heroic Intervention, Akroma's Will, Restoration Angel, Sunpearl Kirin, Privileged Position, Sphere of Safety. See "Protection".
+- **Cards and value (9):** Sword of Forge and Frontier, Sylvan Library, Guardian Project, Tireless Tracker, Satyr Wayfinder, Icetill Explorer, Eternal Witness, Conclave Mentor, Elven Chorus.
   - **Sword of Forge and Frontier** ({3}, equip {2}): +2/+2 and protection from red and from green. When the equipped creature deals combat damage to a player, exile the top two cards of your library; you may play them this turn, and you may play an additional land. It is not legendary, so Sisay cannot fetch it.
-  - Meltstrider Eulogist draws a card whenever a creature of yours with a +1/+1 counter dies.
   - Elven Chorus gives every creature "{T}: Add one mana of any color" and lets you cast creature spells from the top of your library.
   - Guardian Project draws when a nontoken creature enters with no matching name among your other creatures or creature cards in your graveyard; the draw is not optional.
   - Icetill Explorer gives an extra land drop, also from your graveyard, and mills a card for each land entering: it can bin a legend, which Sisay cannot search back.
@@ -157,7 +156,7 @@ Sisay finds legendary cards of any type. The other six tutors find creatures, an
 
 ### Protecting the engine
 
-- **Targeted removal on Sisay or a payoff:** Privileged Position or Shalai already out, Heroic Intervention, Restoration Angel, Sunpearl Kirin.
+- **Targeted removal on Sisay or a payoff:** Mother of Runes ({W}, 1/1; {T}: a creature of yours gains protection from a colour until end of turn; cast her the turn before Sisay, since she needs a turn to be ready), Privileged Position or Shalai already out, Heroic Intervention, Restoration Angel, Sunpearl Kirin.
 - **Destroy or damage sweeper:** Heroic Intervention or Akroma's Will (both modes while Sisay is out).
 - ⚠️ **Exile, -X/-X or bounce sweeper** (Toxic Deluge, Farewell, an overloaded Cyclonic Rift): Heroic Intervention does not stop it, and Sunpearl Kirin can save one other nonland permanent to hand. Hold legends back against a table that plays one; Sisay keeps them coming.
 - **The Sword:** its carrier has protection from red and from green, so opposing red and green spells and abilities cannot target it, and red and green creatures cannot block it. Equip only at sorcery speed.
@@ -244,7 +243,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 
 **Lands (34).** Boseiju, Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Karn's Bastion, Minas Tirith, Path of Ancestry, Sunpetal Grove, Temple Garden, Three Tree City, 11 Forest, 11 Plains
 
-**Creatures (32).** All-Fates Stalker, Badgermole Cub, Black Panther, Wakandan King, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn, Mother of Machines, Elvish Archdruid, Elvish Mystic, Eternal Witness, Faeburrow Elder, Icetill Explorer, Llanowar Elves, Loran of the Third Path, Meltstrider Eulogist, Mirri, Weatherlight Duelist, Mondrak, Glory Dominus, Paradise Druid, Priest of Titania, Reclamation Sage, Reki, the History of Kamigawa, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Selvala, Heart of the Wilds, Shalai, Voice of Plenty, Sunpearl Kirin, Thalia, Heretic Cathar, Tireless Tracker, Witch Enchanter // Witch-Blessed Meadow, Yoshimaru, Ever Faithful
+**Creatures (32).** All-Fates Stalker, Badgermole Cub, Black Panther, Wakandan King, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn, Mother of Machines, Elvish Archdruid, Elvish Mystic, Eternal Witness, Faeburrow Elder, Icetill Explorer, Llanowar Elves, Loran of the Third Path, Mirri, Weatherlight Duelist, Mondrak, Glory Dominus, Mother of Runes, Paradise Druid, Priest of Titania, Reclamation Sage, Reki, the History of Kamigawa, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Selvala, Heart of the Wilds, Shalai, Voice of Plenty, Sunpearl Kirin, Thalia, Heretic Cathar, Tireless Tracker, Witch Enchanter // Witch-Blessed Meadow, Yoshimaru, Ever Faithful
 
 **Planeswalkers (2).** Elspeth, Storm Slayer, Elspeth, Sun's Champion
 
@@ -297,10 +296,10 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Karn's Bastion
 1 Llanowar Elves
 1 Loran of the Third Path
-1 Meltstrider Eulogist
 1 Minas Tirith
 1 Mirri, Weatherlight Duelist
 1 Mondrak, Glory Dominus
+1 Mother of Runes
 1 Natural Order
 1 Overwhelming Stampede
 1 Paradise Druid

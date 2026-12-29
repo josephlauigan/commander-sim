@@ -210,9 +210,6 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
-    "lurrus: Cartel Aristocrat", // proposed, not accepted (JD, 2026-12-17: pending): no person activation in the driven state; cause not investigated.
-    "lurrus: Chrome Companion", // found 2026-12-18 (JD put it in the Lurrus list): Partial: the {2},{T} graveyard-to-library activation has no card code (the ability its Partial note names), so a person is offered nothing; open for JD (not accepted).
-    "lurrus: Volrath the Fallen", // found 2026-12-24 (JD put it in the Lurrus list): Partial, body only: the {1}{B}, discard-a-creature-card +X/+X ability is not modelled, so a person is offered nothing to activate; open for JD (not accepted).
     "tymna_esior: Elspeth Tirel", // found 2026-12-14 (JD put it in the Tymna/Esior list): Full-auto (compiled from Oracle text): its loyalty abilities (+2 gain life per creature, -2 three Soldiers) are not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
     "tymna_esior: Stiltzkin, Moogle Merchant", // found 2026-12-18 (JD put it in the Tymna/Esior list): Approximate from regex tags, no card code: the {2},{T} donate-and-draw activation is not offered to a person; open for JD (not accepted).
     "tymna_esior: Sakashima the Impostor", // found 2026-12-20 (JD put it in the Tymna/Esior list): Partial, body only: the {2}{U}{U} return-to-hand activation is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
@@ -221,9 +218,8 @@ const TO_FIX: &[&str] = &[
     "captain_sisay: Elspeth, Storm Slayer", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: her loyalty abilities (+1 Soldier token, 0 counters and flying, -3 destroy) are not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
     "captain_sisay: Mondrak, Glory Dominus", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: the {1}{W/P}{W/P}, sacrifice two other artifacts and/or creatures indestructible-counter ability is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
     "captain_sisay: Three Tree City", // found 2026-12-20 (JD put it in the Captain Sisay list): Approximate: the {2}, {T} chosen-type mana ability is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
-    "mikaeus: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
+    "lurrus: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
     "noctis: Bösium Strip", // Unmodeled: no graveyard-casting activation; added to the list on 2026-12-12, open for JD (not accepted).
-    "lurrus: Varragoth, Bloodsky Sire", // Partial, body only: Boast is unmodelled; the probe also does not attack; ticket PA-varragoth (documents/engine-limits.md, open).
     "tymna_esior: Attunement", // Unmodeled: the bounce/draw/discard activation has no person path, open for JD (not accepted).
     "tymna_esior: Parallax Wave", // Unmodeled: fading and the exile/return abilities are absent, open for JD (not accepted).
     "molecule_man: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
@@ -238,7 +234,7 @@ const TO_FIX: &[&str] = &[
     "molecule_man: Thespian's Stage", // found 2026-12-20 (JD put it in the Molecule Man list): no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
     "tymna_esior: City of Shadows", // found 2026-12-21 (JD put it in the Tymna/Esior list, the steal-and-exile package): Partial: the {T}, exile-a-creature storage-counter ability is not offered to a person in the driven state (the land taps for {C}); cause not investigated, open for JD (not accepted).
-    "mikaeus: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
+    "lurrus: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
     "loot: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
     "loot: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the {3}, {T} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "loot: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", // found 2026-12-19 (JD put it in the Zirda list): the Reflection's {1}, {T} copy ability is not offered to a person in the driven state (no nonlegendary copy target); cause not investigated, open for JD (not accepted).
@@ -269,7 +265,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "harnessing costs {5}{W}: the probe's table does not give that much mana, so nothing is offered in its state",
     ),
     (
-        "mikaeus: Reassembling Skeleton",
+        "lurrus: Reassembling Skeleton",
         "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
     ),
     (

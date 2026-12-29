@@ -125,87 +125,6 @@ min = 2
 why = "The combat pile for a board with a creature that connects: both pieces are needed."
 source = "guide: The packages (Doomsday piles); JD 2026-12-27 (several piles to choose from)"
 
-[deck.mikaeus]
-confirmed = "2026-12-26"
-
-[[deck.mikaeus.invariant]]
-name = "Repeatable free outlets"
-count = "cards"
-cards = ["Viscera Seer", "Carrion Feeder", "Ashnod's Altar", "Phyrexian Altar", "Yawgmoth, Thran Physician"]
-min = 4
-why = "Every Mikaeus loop needs an outlet that can be used again and again."
-source = "guide: How the deck wins (The Mikaeus loops), The packages (Sacrifice outlets)"
-
-[[deck.mikaeus.invariant]]
-name = "Death drains"
-count = "cards"
-cards = ["Blood Artist", "Zulaport Cutthroat", "Falkenrath Noble", "Bastion of Remembrance"]
-min = 3
-why = "A sacrifice loop wins only when a death drains the table."
-source = "guide: Rule 0 (Loops 3 and 6); JD answer 15"
-
-[[deck.mikaeus.invariant]]
-name = "Mikaeus loop cards"
-count = "cards"
-cards = ["Putrid Goblin", "Plague Belcher", "Yawgmoth, Thran Physician"]
-min = 2
-why = "With Mikaeus out, one of these starts an infinite loop."
-source = "guide: At a glance (Mikaeus's job), Rule 0 (Loops 1, 7, 8)"
-
-[[deck.mikaeus.invariant]]
-name = "Life loop: gain side"
-count = "cards"
-cards = ["Exquisite Blood", "Bloodthirsty Conqueror"]
-min = 2
-why = "Only these two can be the gain half of the life-gain loop."
-source = "guide: Rule 0 (Loop 4)"
-
-[[deck.mikaeus.invariant]]
-name = "Life loop: drain side"
-count = "cards"
-cards = ["Sanguine Bond", "Vito, Thorn of the Dusk Rose", "Enduring Tenacity", "Marauding Blight-Priest"]
-min = 3
-why = "The other half of the life-gain loop."
-source = "guide: Rule 0 (Loop 4)"
-
-[[deck.mikaeus.invariant]]
-name = "Returning fodder"
-count = "cards"
-cards = ["Bitterblossom", "Bitterbloom Bearer", "Jadar, Ghoulcaller of Nephalia", "Gravecrawler", "Reassembling Skeleton"]
-min = 4
-why = "Bodies that keep coming back feed the outlets."
-source = "guide: At a glance (The engine), Game plan"
-
-[[deck.mikaeus.invariant]]
-name = "Zombies"
-count = "subtype:Zombie"
-min = 5
-why = "Gravecrawler returns only with a Zombie, and Plague Belcher drains on Zombie deaths."
-source = "guide: The packages (Bodies and tokens; Death payoffs)"
-
-[[deck.mikaeus.invariant]]
-name = "Finishers without a loop"
-count = "cards"
-cards = ["Gray Merchant of Asphodel", "Bolas's Citadel"]
-min = 2
-why = "The two single cards that win without an infinite loop."
-source = "guide: At a glance (Wins), How the deck wins"
-
-[[deck.mikaeus.invariant]]
-name = "Tutors"
-count = "cards"
-cards = ["Demonic Tutor", "Diabolic Intent", "Vampiric Tutor", "Imperial Seal", "Profane Tutor", "Grim Servant", "Diabolic Tutor"]
-min = 5
-why = "They find the missing piece of a loop."
-source = "guide: What to tutor for; JD answer 14"
-
-[[deck.mikaeus.invariant]]
-name = "Swamps"
-count = "subtype:Swamp"
-min = 20
-why = "Lake of the Dead, Cabal Coffers and Crypt Ghast depend on Swamps."
-source = "guide: Mana; FINDINGS 2026-12-19 (Lake of the Dead)"
-
 [deck.tymna_esior]
 confirmed = "2026-12-26"
 
@@ -341,7 +260,7 @@ source = "guide: The packages (Two-cast artifacts)"
 [[deck.noctis.invariant]]
 name = "Engine protection"
 count = "cards"
-cards = ["Counterspell", "Arcane Denial", "An Offer You Can't Refuse", "Mindbreak Trap", "Kitesail Freebooter", "Barrin, Master Wizard"]
+cards = ["Counterspell", "Arcane Denial", "An Offer You Can't Refuse", "Mindbreak Trap", "Barrin, Master Wizard"]
 min = 5
 why = "The guide names counterspells on Noctis and a dead Noctis as weaknesses."
 source = "guide: At a glance (Weak to), Protecting the engine"
@@ -349,9 +268,9 @@ source = "guide: At a glance (Weak to), Protecting the engine"
 [[deck.noctis.invariant]]
 name = "Enchantment-hate answer"
 count = "cards"
-cards = ["Feed the Swarm"]
+cards = ["Feed the Swarm", "Anguished Unmaking"]
 min = 1
-why = "The only card listed for Rest in Peace, Stony Silence or Sulfuric Vortex once they are in play."
+why = "The answers to Rest in Peace, Stony Silence or Sulfuric Vortex once they are in play."
 source = "guide: Protecting the engine, What to tutor for"
 
 [[deck.noctis.invariant]]
@@ -361,87 +280,95 @@ max = 3
 why = "Bracket 3 allows at most three."
 source = "guide: Bracket and Rule 0"
 
+# A draft (2026-12-28, the merged list): the floors come from the Mikaeus deck's confirmed list with the new cards counted; JD has not
+# confirmed them for this list.
 [deck.lurrus]
-confirmed = "2026-12-26"
 
 [[deck.lurrus.invariant]]
-name = "Death-trigger lock"
+name = "Repeatable free outlets"
 count = "cards"
-cards = ["Grave Pact", "Dictate of Erebos", "Butcher of Malakir"]
-min = 3
-why = "With an outlet, these turn each sacrifice into an edict for every opponent."
-source = "guide: The packages (The lock), How the deck wins; lurrus.toml lines 18-20"
-
-[[deck.lurrus.invariant]]
-name = "Sacrifice outlets"
-count = "cards"
-cards = ["Warren Soultrader", "Ashnod's Altar", "Priest of Forgotten Gods", "Woe Strider", "Cartel Aristocrat"]
-min = 4
-why = "The lock needs an outlet to sacrifice on demand."
-source = "guide: The packages (Outlets); lurrus.toml line 20"
-
-[[deck.lurrus.invariant]]
-name = "Edicts"
-count = "cards"
-cards = ["Chainer's Edict", "Diabolic Edict", "Sheoldred's Edict", "Liliana's Triumph", "Innocent Blood", "Fleshbag Marauder", "Plaguecrafter", "Accursed Marauder", "Liliana of the Veil", "Liliana, Dreadhorde General"]
-min = 8
-why = "The deck's main removal and one half of the plan's name."
-source = "guide: The packages (Edicts)"
-
-[[deck.lurrus.invariant]]
-name = "Lurrus targets"
-count = "cards"
-cards = ["Accursed Marauder", "Stitcher's Supplier", "Dark Matter Manipulator", "Priest of Forgotten Gods", "Marionette Apprentice", "Elas il-Kor, Sadistic Pilgrim", "Lotho, Corrupt Shirriff", "Orcish Bowmasters", "Cartel Aristocrat", "Mother of Runes", "Cathar Commando", "Chrome Companion", "Cruel Celebrant", "Animate Dead", "Liliana the Repentant", "Skullclamp", "Sol Ring", "Arcane Signet", "Orzhov Signet", "Talisman of Hierarchy", "Mind Stone"]
-min = 18
-why = "Lurrus needs a permanent of mana value 2 or less in the graveyard each turn."
-source = "guide: The commander (Targets); FINDINGS 2026-12-24"
-
-[[deck.lurrus.invariant]]
-name = "Reanimation targets"
-count = "cards"
-cards = ["Archon of Cruelty", "Grave Titan", "Massacre Wurm", "Butcher of Malakir", "Volrath the Fallen"]
-min = 4
-why = "Finishers worth returning with a reanimation card."
-source = "guide: The packages (Reanimation targets); FINDINGS 2026-12-24; JD answer 21"
-
-[[deck.lurrus.invariant]]
-name = "Reanimation cards"
-count = "cards"
-cards = ["Animate Dead", "Reanimate", "Victimize", "Phyrexian Delver", "Liliana the Repentant"]
-min = 4
-why = "The cards that put a finisher onto the battlefield early or again."
-source = "guide: At a glance (Reanimation)"
+cards = ["Viscera Seer", "Carrion Feeder", "Ashnod's Altar", "Phyrexian Altar", "Yawgmoth, Thran Physician", "Warren Soultrader"]
+min = 5
+why = "Every sacrifice loop needs an outlet that can be used again and again."
+source = "guide: How the deck wins (The sacrifice loops), The packages (Sacrifice outlets)"
 
 [[deck.lurrus.invariant]]
 name = "Death drains"
 count = "cards"
-cards = ["Cruel Celebrant", "Susurian Voidborn", "Syr Konrad, the Grim", "Elas il-Kor, Sadistic Pilgrim", "Marionette Apprentice"]
+cards = ["Blood Artist", "Zulaport Cutthroat", "Bastion of Remembrance", "Syr Konrad, the Grim"]
+min = 3
+why = "A sacrifice loop wins only when a death drains the table."
+source = "guide: Rule 0 (the loops); JD answer 15"
+
+[[deck.lurrus.invariant]]
+name = "Mikaeus loop cards"
+count = "cards"
+cards = ["Putrid Goblin", "Plague Belcher", "Yawgmoth, Thran Physician"]
+min = 2
+why = "With Mikaeus out, one of these starts an infinite loop."
+source = "guide: At a glance (The engine), Rule 0"
+
+[[deck.lurrus.invariant]]
+name = "Life loop: gain side"
+count = "cards"
+cards = ["Exquisite Blood", "Bloodthirsty Conqueror"]
+min = 2
+why = "Only these two can be the gain half of the life-gain loop."
+source = "guide: Rule 0 (life-gain drain)"
+
+[[deck.lurrus.invariant]]
+name = "Life loop: drain side"
+count = "cards"
+cards = ["Sanguine Bond", "Vito, Thorn of the Dusk Rose"]
+min = 2
+why = "The other half of the life-gain loop."
+source = "guide: Rule 0 (life-gain drain)"
+
+[[deck.lurrus.invariant]]
+name = "Returning fodder"
+count = "cards"
+cards = ["Bitterblossom", "Bitterbloom Bearer", "Jadar, Ghoulcaller of Nephalia", "Gravecrawler", "Reassembling Skeleton", "Lurrus of the Dream-Den"]
 min = 4
-why = "Drain creatures that close the game past blockers when the lock alone kills nothing."
-source = "guide: The packages (Drains, Bodies and tokens); FINDINGS 2026-12-21"
+why = "Bodies that keep coming back feed the outlets."
+source = "guide: At a glance (The engine), Game plan"
 
 [[deck.lurrus.invariant]]
-name = "Sweepers"
+name = "Zombies"
+count = "subtype:Zombie"
+min = 5
+why = "Gravecrawler returns only with a Zombie, and Plague Belcher drains on Zombie deaths."
+source = "guide: The packages (Bodies and tokens; Death payoffs)"
+
+[[deck.lurrus.invariant]]
+name = "Finishers without a loop"
 count = "cards"
-cards = ["Toxic Deluge", "Massacre Wurm", "Martyr's Cry"]
-min = 3
-why = "The guide names go-wide token boards as a weakness, which an edict barely dents."
-source = "guide: At a glance (Weak to), Answers"
+cards = ["Gray Merchant of Asphodel", "Bolas's Citadel", "Grave Titan"]
+min = 2
+why = "Single cards that win without an infinite loop."
+source = "guide: At a glance (Wins), How the deck wins"
 
 [[deck.lurrus.invariant]]
-name = "Enchantment answers"
+name = "Tutors"
 count = "cards"
-cards = ["Anguished Unmaking", "Vindicate", "Feed the Swarm", "Cathar Commando"]
-min = 3
-why = "Answers to a graveyard-hate enchantment such as Rest in Peace; the deck has no counterspell."
-source = "guide: The packages (Answers), At a glance (Weak to)"
+cards = ["Demonic Tutor", "Diabolic Intent", "Vampiric Tutor", "Imperial Seal", "Profane Tutor", "Grim Servant", "Diabolic Tutor"]
+min = 5
+why = "They find the missing piece of a loop."
+source = "guide: What to tutor for; JD answer 14"
 
 [[deck.lurrus.invariant]]
-name = "Game Changers"
-count = "game-changers"
-max = 3
-why = "Bracket 3 allows at most three."
-source = "guide: At a glance (Bracket 3); the count is the catalog's flag"
+name = "Swamps"
+count = "subtype:Swamp"
+min = 20
+why = "Lake of the Dead, Cabal Coffers and Crypt Ghast depend on Swamps."
+source = "guide: Mana; FINDINGS 2026-12-19 (Lake of the Dead)"
+
+[[deck.lurrus.invariant]]
+name = "Lurrus targets"
+count = "cards"
+cards = ["Animate Dead", "Bitterbloom Bearer", "Bitterblossom", "Blood Artist", "Carrion Feeder", "Chrome Mox", "Dark Confidant", "Gravecrawler", "Jadar, Ghoulcaller of Nephalia", "Jet Medallion", "Mana Vault", "Nim Deathmantle", "Orcish Bowmasters", "Putrid Goblin", "Reassembling Skeleton", "Skullclamp", "Sol Ring", "The Soul Stone", "Viscera Seer", "Zulaport Cutthroat"]
+min = 15
+why = "Lurrus casts one permanent of mana value 2 or less from the graveyard each turn."
+source = "guide: The commander (Targets)"
 
 # A draft (2026-12-27, the list for the new commander): JD has not confirmed these floors.
 [deck.loot]
@@ -643,7 +570,7 @@ source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
 [[deck.captain_sisay.invariant]]
 name = "Protection"
 count = "cards"
-cards = ["Heroic Intervention", "Akroma's Will", "Restoration Angel", "Sunpearl Kirin", "Privileged Position"]
+cards = ["Mother of Runes", "Heroic Intervention", "Akroma's Will", "Restoration Angel", "Sunpearl Kirin", "Privileged Position"]
 min = 4
 why = "Sisay has no protection of her own and the toolbox needs her searches."
 source = "guide: Weak to, Protecting the engine; JD answer 35; floor confirmed by JD 2026-12-26"

@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-28",
+  "fetched": "2026-12-29",
   "deck": "noctis",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "cb591682bea7bd4e0e3e947c39bba5006fc680c294bad5b75adefd99c0ab048c",
+  "request_sha256": "b9168d0214f648ed26805281e5bbe2c80bc9eff7c485a5443018db68badf8fe2",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,7 +37,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 387982,
+      "popularity": 388449,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -68,7 +68,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 64598,
+      "popularity": 64690,
       "missing": [
         "Exquisite Blood"
       ]
@@ -99,7 +99,7 @@
       "mana": "{4}{B}{B}{B}",
       "bracket": "E",
       "legal": true,
-      "popularity": 56602,
+      "popularity": 56718,
       "missing": [
         "Peer into the Abyss"
       ]
@@ -130,7 +130,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 52767,
+      "popularity": 52837,
       "missing": [
         "Bloodthirsty Conqueror"
       ]
@@ -159,7 +159,7 @@
       "mana": "{1}",
       "bracket": "S",
       "legal": true,
-      "popularity": 39391,
+      "popularity": 39427,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -188,7 +188,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 25681,
+      "popularity": 25739,
       "missing": [
         "Bruvac the Grandiloquent"
       ]
@@ -217,7 +217,7 @@
       "mana": "{6}{U}{U}{U}{U}",
       "bracket": "E",
       "legal": true,
-      "popularity": 20555,
+      "popularity": 20605,
       "missing": [
         "Riverchurn Monument"
       ]
@@ -246,7 +246,7 @@
       "mana": "{4}{U}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 14215,
+      "popularity": 14238,
       "missing": [
         "Fraying Sanity"
       ]
@@ -273,7 +273,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 10735,
+      "popularity": 10747,
       "missing": [
         "Felidar Guardian"
       ]
@@ -304,7 +304,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8859,
+      "popularity": 8942,
       "missing": [
         "Niv-Mizzet, Ghost Counsel"
       ]
@@ -331,7 +331,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 8811,
+      "popularity": 8817,
       "missing": [
         "Stasis"
       ]
@@ -360,7 +360,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 8479,
+      "popularity": 8485,
       "missing": [
         "Dramatic Reversal"
       ]
@@ -387,7 +387,7 @@
       "mana": "{3}{U/P}",
       "bracket": "E",
       "legal": true,
-      "popularity": 7922,
+      "popularity": 7926,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -418,7 +418,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 7480,
+      "popularity": 7690,
       "missing": [
         "Griselbrand"
       ]
@@ -457,7 +457,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 7320,
+      "popularity": 7335,
       "missing": [
         "Sword of the Meek"
       ]
@@ -486,7 +486,7 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 7159,
+      "popularity": 7163,
       "missing": [
         "Mindslaver"
       ]
@@ -517,7 +517,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 6321,
+      "popularity": 6335,
       "missing": [
         "Drogskol Reaver"
       ]
@@ -548,7 +548,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5948,
+      "popularity": 5958,
       "missing": [
         "Lich's Mastery"
       ]
@@ -583,7 +583,7 @@
       "mana": "{7} each turn",
       "bracket": "R",
       "legal": true,
-      "popularity": 5555,
+      "popularity": 5559,
       "missing": [
         "Time Sieve"
       ]
@@ -610,7 +610,7 @@
       "mana": "{3}",
       "bracket": "E",
       "legal": true,
-      "popularity": 5494,
+      "popularity": 5498,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -647,7 +647,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5228,
+      "popularity": 5230,
       "missing": [
         "Drafna, Founder of Lat-Nam"
       ]
@@ -678,7 +678,7 @@
       "mana": "{5}{U}",
       "bracket": "P",
       "legal": true,
-      "popularity": 1943,
+      "popularity": 1942,
       "missing": [
         "Marina Vendrell's Grimoire"
       ]
@@ -716,7 +716,7 @@
       "mana": "{1}{U}",
       "bracket": "S",
       "legal": true,
-      "popularity": 973,
+      "popularity": 975,
       "missing": [
         "Deadeye Navigator"
       ]
@@ -752,7 +752,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 945,
+      "popularity": 944,
       "missing": [
         "The Peregrine Dynamo"
       ]
@@ -779,7 +779,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 751,
+      "popularity": 752,
       "missing": [
         "Ancestral Statue"
       ]
@@ -808,7 +808,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 459,
+      "popularity": 461,
       "missing": [
         "Lich"
       ]
@@ -870,7 +870,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 382,
+      "popularity": 384,
       "missing": [
         "Nefarious Lich"
       ]
@@ -924,7 +924,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 190,
+      "popularity": 191,
       "missing": [
         "Wispweaver Angel"
       ]
@@ -955,7 +955,7 @@
       "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 178,
+      "popularity": 180,
       "missing": [
         "To Arms!"
       ]

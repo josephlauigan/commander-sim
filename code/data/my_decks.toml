@@ -32,11 +32,11 @@ ident = "URG"
 tiers = ["t4", "t5"]
 
 [lurrus]
-file = "JD/lurrus_sacrifice_lock.md"
+file = "JD/lurrus_aristocrats.md"
 name = "Lurrus"
 commander = "Lurrus of the Dream-Den"
 ident = "WB"
-tiers = ["t3", "t4"]
+tiers = ["t4", "t5"]
 
 [captain_sisay]
 file = "JD/captain_sisay_legends.md"
@@ -44,13 +44,6 @@ name = "Captain Sisay"
 commander = "Captain Sisay"
 ident = "WG"
 tiers = ["t3", "t4"]
-
-[mikaeus]
-file = "JD/mikaeus_aristocrats.md"
-name = "Mikaeus"
-commander = "Mikaeus, the Unhallowed"
-ident = "B"
-tiers = ["t4", "t5"]
 
 [arzakon]
 allow_banned = ["Dockside Extortionist", "Mana Crypt", "Tinker", "Yawgmoth's Bargain"]

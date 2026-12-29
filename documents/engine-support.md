@@ -299,9 +299,18 @@ Deck document: `decklists/JD/molecule_man_eldrazi.md`.
 - **Eldrazi Temple and Shrine of the Forsaken Gods (record says Full, mana only):** the mana restriction (Temple's {C}{C} pays only for colourless Eldrazi spells and abilities; Shrine's pays only for colourless spells and needs seven or more lands) is not modelled; the record taps for unrestricted {C}{C}. Open for JD (not accepted).
 - **T3a (2026-12-11):** Ulamog's Dreadsire is Full: its ward (sacrifice a permanent with mana value 1 or greater) is modelled for a person and the AI (T2-9 fixed). Proposed limits T3-WARD-AI and T3-WARD-DSL (compiled targeted effects can still aim at a Dreadsire the AI cannot pay for, as they do for Valgavoth and Emrakul, the Exigent Doom), open for JD (not accepted).
 
-## Lurrus (Thraximundar and Noctis until 2026-12-17)
+## Lurrus (the sacrifice-loop list since 2026-12-28)
 
-Deck document: `decklists/JD/lurrus_sacrifice_lock.md`.
+Deck document: `decklists/JD/lurrus_aristocrats.md`.
+
+- **Simulator:** deck key `lurrus`, tiers t4 and t5; no plan file; findings in `documents/audit/lurrus/FINDINGS.md`. No sims have been run on this list.
+- **Engine status of the list (2026-12-28, `code/scripts/cardgen audit --mine`).** Of the 79 unique cards, 9 are not Full. Unmodeled: Ritual of the Machine. Partial: Bontu the Glorified, Lake of the Dead, Plague Belcher (its enters trigger), Putrid Goblin (persist), The Masamune. Approximate: Jadar, Ghoulcaller of Nephalia, Syr Konrad, the Grim, Tombstone Stairwell. Open for JD (not accepted) unless `documents/engine-limits.md` records his acceptance.
+- **Combos with no catalogue line:** seven included Commander Spellbook combinations, all known from the Mikaeus list (`KNOWN_GAPS` in `code/rust/crates/sim-core/tests/spellbook.rs`).
+- Most cards come from the Mikaeus list: see "Mikaeus" below for their history.
+
+## Lurrus, the old sacrifice-lock list (Thraximundar and Noctis until 2026-12-17; the test seat `lurrus_edicts_retired` since 2026-12-28)
+
+Deck document: `decklists/pool/retired/lurrus_edicts_retired.md`.
 
 - **Simulator:** deck key `lurrus` (tiers t3 and t4; renamed from `noctis` 2026-12-17, which was renamed from `thraximundar` 2026-12-16, a key that was also the Emet-Selch lineage's name 2026-12-03 to 12-05); plan file `code/data/plans/lurrus.toml` (win-line rows only; engine work comes later); findings in `documents/audit/lurrus/FINDINGS.md`. No sims have been run.
 - **Engine status of the list (2026-12-11).** Of the 83 unique cards, 16 are below Full (after the T1 PR, where Exhume and Impulse are Full; Varragoth, Bloodsky Sire is in for Diabolic Tutor, 2026-12-11 later). Approximate: Hexing Squelcher. Full-auto: Baleful Strix, Butcher of Malakir, Chainer's Edict, Damnation, Diabolic Edict, Dictate of Erebos, Fleshbag Marauder, Grave Pact, Raise Dead, Read the Bones, Sheoldred's Edict, Stroke of Genius. Partial: Varragoth, Bloodsky Sire (body only; the boast is not built), Cornered by Black Mages (T1-L1, T1-L10: the Wizard's ping never goes on the stack; a person is not asked which opponent), Phyrexian Metamorph (T1-L7, T1-L9: a person cannot copy a cardless token or an artifact land); both open for JD (not accepted).
@@ -310,9 +319,9 @@ Deck document: `decklists/JD/lurrus_sacrifice_lock.md`.
 
 - **Noctis, Prince of Lucis plan and later swaps (2026-12-12, list only, not simulated; docs sync 2026-12-12).** Thraximundar left the list and Noctis, Prince of Lucis became the commander; the key stays `thraximundar` until a separate rename PR. Recount (`code/scripts/cardgen audit --mine`, 2026-12-12): of the 85 unique cards, 7 are not Full and 6 are Full-auto, so 13 are below Full. Partial: Noctis (body only: the graveyard casting and the finality counter are not modelled), Lurrus of the Dream-Den (body only: the recast is not modelled), Whip of Erebos (the engine's version returns a creature for good, with no haste and no end-step exile), Jidoor, Aristocratic Capital // Overture (the Overture half is not modelled; a sim plays a tapped Island), Varragoth, Bloodsky Sire and Phyrexian Metamorph. Approximate: Syr Konrad, the Grim. Full-auto: Warren Soultrader, Grave Pact, Dictate of Erebos, Sheoldred's Edict, Butcher of Malakir and Skullport Merchant (in for Commissar Severina Raine, Full-auto, on 2026-12-12 later). Full: Orzhov Signet (in for Wayfarer's Bauble), Lotho, Corrupt Shirriff (in for Jet Medallion), Elas il-Kor, Marionette Apprentice, Animate Dead, Skullclamp, Prairie Stream. No paired sim can measure the list: Noctis and Lurrus are body-only, so the engine cannot play the recasts it is built around. Syr Konrad, the Grim (Approximate): the ledger records JD's acceptance on 2026-12-02 (CM-konrad, LIL-L L4), given while he was in the Gix list, carried over to the Noctis list by JD 2026-12-12. Accepted by JD 2026-12-12: the Partial statuses of Noctis, Lurrus, Whip of Erebos and Jidoor (CM-noctis, CM-lurrus, CM-whip, CM-jidoor) and Skullport Merchant (Full-auto). Open for JD (not accepted): Varragoth and Phyrexian Metamorph (Partial).
 
-## Mikaeus
+## Mikaeus (retired 2026-12-28, merged into Lurrus; the test seat `mikaeus_retired`)
 
-Deck document: `decklists/JD/mikaeus_aristocrats.md`.
+Deck document: `decklists/pool/retired/mikaeus_retired.md`.
 
 - **Simulator:** deck key `mikaeus` (renamed `bontu` on 2026-12-11 later and back on 2026-12-19; `--deck bontu` is now refused) (tiers t4 and t5; no banned card since 2026-12-11 later); plan file `code/data/plans/mikaeus.toml` (not written: engine work comes later); findings in `documents/audit/mikaeus/FINDINGS.md`. No sims have been run.
 - **Engine status of the list (2026-12-11).** Of the 79 unique cards, 8 are below Full (recounted after the T2 verification and the Mikaeus PRs: the list below is the authority). Approximate: Eldrazi Monument, Jadar, Ghoulcaller of Nephalia, Tombstone Stairwell. Full-auto: Pitiless Plunderer (Dark Ritual became Full in the T2 hand-verification below). Partial: The Black Gate. Full since the Mikaeus cards PR: Priest of Yawgmoth, Volrath's Stronghold (Dread Presence left the list). No record (unknown, treated as below Full): Bontu the Glorified, the commander since 2026-12-11 (later; Dread Presence left the list), and Corpse Dance (in for Snuff Out, 2026-12-11 later). Full-auto also: Infernal Tribute (in for Phyrexian Arena, 2026-12-11 later; compiled from Oracle text, not hand-verified). Feign Death became Full in the Mikaeus recursion PR. Nim Deathmantle (in for Recurring Nightmare) is Full.

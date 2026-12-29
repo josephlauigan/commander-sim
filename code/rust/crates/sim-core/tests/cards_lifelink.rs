@@ -592,7 +592,9 @@ const IGNORES_LIFELINK: &[&str] = &[
 
 /// pairs awaiting a decision (convert the site, or accept it)
 const KNOWN_OPEN: &[(&str, &str)] = &[
-    // none: the two Lurrus pairs (Vault of the Archangel reaching Midnight Reaper and Syr Konrad, pending since 2026-12-17)
+    // 2026-12-28 (the merged Lurrus list): Vito's {3}{B}{B} gives Konrad lifelink; proposed, not accepted (JD) (LR-8)
+    ("lurrus", "Syr Konrad, the Grim"),
+    // the two older Lurrus pairs (Vault of the Archangel reaching Midnight Reaper and Syr Konrad, pending since 2026-12-17)
     // closed when Vault left the Lurrus list (JD, 2026-12-21: Vault of the Archangel => Rogue's Passage).
 ];
 

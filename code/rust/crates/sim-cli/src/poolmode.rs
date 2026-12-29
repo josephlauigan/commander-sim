@@ -970,14 +970,13 @@ mod tier_tests {
     fn the_repository_decks_have_their_tiers() {
         let root = crate::decks::root().unwrap();
         let f = sim_core::export::load_decks(&crate::decks::data_dir(&root).join("decks.json")).unwrap();
-        let want: [(&str, &[&str], Option<&str>); 8] = [
+        let want: [(&str, &[&str], Option<&str>); 7] = [
             ("molecule_man", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the sheoldred slot)
             ("noctis", &["t3", "t4"], None),
             ("tymna_esior", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
             ("loot", &["t4", "t5"], None),        // Bracket 4, registered 2026-12-19 (took the scion slot)
-            ("lurrus", &["t3", "t4"], None),      // Bracket 3, registered 2026-12-11 (took the karn_gilded slot)
+            ("lurrus", &["t4", "t5"], None),      // Bracket 4 since 2026-12-28 (the Mikaeus deck merged into it)
             ("captain_sisay", &["t3", "t4"], None), // Bracket 3, 2026-12-19
-            ("mikaeus", &["t4", "t5"], None),     // Bracket 4, registered 2026-12-11 (took the gix slot)
             ("arzakon", &["t4", "t5"], None),     // Bracket 4, registered 2026-12-14
         ];
         assert_eq!(f.mine.len(), want.len());
@@ -1048,9 +1047,8 @@ mod tier_tests {
             ("molecule_man".to_string(), v(&["t4", "t5"])),
             ("noctis".to_string(), v(&["t3", "t4"])),
             ("loot".to_string(), v(&["t4", "t5"])),
-            ("lurrus".to_string(), v(&["t3", "t4"])),
+            ("lurrus".to_string(), v(&["t4", "t5"])),
             ("captain_sisay".to_string(), v(&["t3", "t4"])),
-            ("mikaeus".to_string(), v(&["t4", "t5"])),
             ("arzakon".to_string(), v(&["t4", "t5"])),
         ];
         let plan = tier_plan(&sim, &args("--all-decks --pool all")).unwrap();
@@ -1063,14 +1061,14 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool t5")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["molecule_man", "loot", "mikaeus", "arzakon"] // captain_sisay is t3-t4 since 2026-12-19
+            ["molecule_man", "loot", "lurrus", "arzakon"] // captain_sisay is t3-t4 since 2026-12-19
         );
         assert!(tier_plan(&sim, &args("--all-decks --pool t6")).unwrap().per_deck.is_empty());
         // --any-tier lifts the tier limit, not the format one
         let plan = tier_plan(&sim, &args("--all-decks --pool all --any-tier")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["molecule_man", "noctis", "loot", "lurrus", "captain_sisay", "mikaeus", "arzakon"]
+            ["molecule_man", "noctis", "loot", "lurrus", "captain_sisay", "arzakon"]
         );
         assert!(plan.per_deck.iter().all(|(_, t)| t.len() == 7));
         assert_eq!(plan.skipped.len(), 1);

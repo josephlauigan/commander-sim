@@ -848,24 +848,6 @@
       "without": "Sisay loses a cheap creature answer for artifacts and enchantments; Sage and Witch remain."
     },
     {
-      "name": "Meltstrider Eulogist",
-      "qty": 1,
-      "cost": "{2}{G}",
-      "mv": 3,
-      "type": "Creature — Insect Soldier",
-      "text": "Whenever a creature you control with a +1/+1 counter on it dies, draw a card.",
-      "job": "flow",
-      "also": [],
-      "quiz": true,
-      "role": "Draws a card when your creatures with +1/+1 counters die.",
-      "partners": [
-        "Cathars' Crusade",
-        "Heroic Intervention"
-      ],
-      "bad": "Without counters it is only a 3/3.",
-      "without": "A sweeper leaves you with fewer cards."
-    },
-    {
       "name": "Minas Tirith",
       "qty": 1,
       "cost": "",
@@ -999,7 +981,7 @@
       "partners": [
         "Captain Sisay",
         "Eternal Witness",
-        "Meltstrider Eulogist"
+        "Mother of Runes"
       ],
       "bad": "It always enters tapped.",
       "without": "One fewer land that makes both colours."
@@ -1670,6 +1652,24 @@
       ],
       "bad": "It is not legendary, so Sisay cannot fetch it, and protection from green stops your own green targeting of its carrier.",
       "without": "One fewer way to turn an attack into cards and an extra land."
+    },
+    {
+      "name": "Mother of Runes",
+      "qty": 1,
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Creature — Human Cleric",
+      "text": "{T}: Target creature you control gains protection from the color of your choice until end of turn.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Gives one of your creatures protection from a colour, every turn.",
+      "partners": [
+        "Captain Sisay",
+        "Yoshimaru, Ever Faithful"
+      ],
+      "bad": "She waits a turn to tap, and does nothing against colourless removal or sweepers that do not target.",
+      "without": "You lose the one-mana shield for Sisay."
     }
   ],
   "checklist": {

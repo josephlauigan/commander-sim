@@ -45,11 +45,10 @@ fn the_retired_seat_key_is_not_a_cli_deck() {
 }
 
 #[test]
-fn decks_json_has_eight_decks_and_no_jin_gitaxias() {
+fn decks_json_has_no_jin_gitaxias() {
     let text = std::fs::read_to_string(root().join("data/decks.json")).unwrap();
     let doc: Value = serde_json::from_str(&text).unwrap();
     let mine = doc["mine"].as_array().unwrap();
-    assert_eq!(mine.len(), 8);
     assert!(mine.iter().all(|d| d["key"] != "jin_gitaxias"), "the jin_gitaxias key is gone from `mine`");
     assert!(mine.iter().all(|d| d["commander"] != "Jin-Gitaxias, Progress Tyrant"), "no deck replaces it");
 }

@@ -13,6 +13,14 @@ Not measured for the current list (no sim has run on it; see Tested). The strate
 
 ## Tested
 
+### 2026-12-28: Meltstrider Eulogist => Mother of Runes (JD's choice; list change only, not simulated)
+- **Why:** the old Lurrus deck was merged into the Mikaeus list and JD wanted Mother of Runes to keep a deck. Mana value 3 => 1.
+- **Job lost:** a card when a creature with a +1/+1 counter dies. The guide's cards and value package goes 10 => 9.
+- **Job gained:** repeatable protection from a colour for Sisay or a payoff. The guide's protection package goes 6 => 7. She has to be out a turn before she can tap, and does nothing against sweepers that do not target or colourless removal.
+- **Verdict:** a consistency gain for protecting Sisay, who has 2 toughness. All recorded minimums and maximums hold.
+- **Ownership:** `have` for `have`; 59 have, 19 proxy. **Spellbook:** refetched, 0 included, 37 near-misses.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck captain_sisay` with the pair reversed (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ### 2026-12-27: Emiel the Blessed => Sword of Forge and Frontier; JD's choice (list change only, not simulated)
 - **Verdict and package:** Emiel the Blessed => Sword of Forge and Frontier. JD: "I don't want sisay to be a blink deck". This changes the plan, rather than claiming a slot-for-slot upgrade: the repeatable blink and infinite-mana engine leave, and an Equipment that turns an attack into cards and a land drop comes in. Restoration Angel, The Mind Stone and Thousand-Year Elixir stay. No included Commander Spellbook combination remains (0 included, 37 near-misses); combat is the finish.
 - **How the Sword works:** {3} to cast, equip {2}; +2/+2 and protection from red and from green. When the carrier deals combat damage to a player, exile the top two cards, playable this turn, and one additional land. It is not legendary, so Sisay cannot fetch it, and no creature tutor finds it. It gives no untap and no haste. Protection from green also stops our own green spells and abilities that target the carrier (Black Panther's {3} counter move) and our green Auras.
