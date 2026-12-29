@@ -583,7 +583,7 @@ fn restricted_mana_pays_what_its_text_names_and_nothing_else() {
             let m = perm(&mut g, P, name);
             // (the permanent asked for makes no such mana itself)
             g.perm_mut(m).tapped = true;
-            g.paying_ability = Some(m);
+            g.paying_ability = Some((P, m));
             let (generic, pips) = if pips.starts_with('C') { (pips.len() as u32, "") } else { (0, pips) };
             let got = mana::can_pay(&g, P, generic, pips, false);
             if got != want {
@@ -705,7 +705,7 @@ fn shang_chi_taps_for_two_of_one_colour_for_creature_abilities_only() {
     perm(&mut g, P, "Shang-Chi, Master of Kung Fu");
     let elf = perm(&mut g, P, "Llanowar Elves");
     g.perm_mut(elf).tapped = true;
-    g.paying_ability = Some(elf);
+    g.paying_ability = Some((P, elf));
     assert!(mana::can_pay(&g, P, 0, "UU", false));
     assert!(!mana::can_pay(&g, P, 0, "UB", false) && !mana::can_pay(&g, P, 3, "", false));
 }
