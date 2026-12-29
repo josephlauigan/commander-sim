@@ -427,3 +427,36 @@ fn an_animated_land_keeps_its_land_mana_without_double_tapping() {
         assert!(g.perm(m).tapped);
     }
 }
+fn horror_beside_spheres(spheres: usize) {
+    let mut g = board(false);
+    g.log = Some(vec![]);
+    lands(&mut g, P, "Island", 10, false);
+    lands(&mut g, P, "Forest", 10, false);
+    for name in ["Kinnan, Bonder Prodigy", "Hullbreaker Horror", "Sol Ring"] {
+        let m = perm(&mut g, P, name);
+        g.perm_mut(m).sick = false;
+    }
+    hand(&mut g, P, &["Talisman of Curiosity", "Memnite", "Ornithopter", "Walking Ballista"]);
+    perm(&mut g, PlayerId(1), "Grave Titan");
+    let blockers: Vec<_> = (0..spheres).map(|_| perm(&mut g, PlayerId(1), "Damping Sphere")).collect();
+    let i = sim_core::impls::combos::combo_index("Hullbreaker Horror + Kinnan + two rocks cast between each other")
+        .unwrap();
+    assert!(sim_core::impls::combos::ready_to_go(&g, P, i));
+    assert!(sim_core::impls::combos::attempt(&mut g, P, i as i64).unwrap());
+    assert!(g.over && g.winner == Some(P));
+    assert!(blockers.iter().all(|&m| !g.perm(m).on_bf));
+    assert_eq!(
+        g.log.as_ref().unwrap().iter().filter(|l| l.contains("Hullbreaker Horror returns Damping Sphere")).count(),
+        spheres
+    );
+}
+
+#[test]
+fn hullbreaker_prefers_the_sphere_that_unlocks_its_winning_line() {
+    horror_beside_spheres(1);
+}
+
+#[test]
+fn hullbreaker_clears_two_spheres_with_the_available_extra_casts() {
+    horror_beside_spheres(2);
+}

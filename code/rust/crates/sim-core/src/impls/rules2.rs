@@ -276,6 +276,17 @@ fn hullbreaker_cast(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res
     };
     // (no mode is `Some` with no mode: a forced choice would bounce something the AI wants to keep)
     let ai = |g: &Game| {
+        let line = g
+            .line_trial
+            .or_else(|| g.player(o).combo_turn.filter(|(turn, _)| *turn == g.player(o).turns).map(|(_, line)| line));
+        if line.is_some_and(|line| line.starts_with("Hullbreaker Horror")) {
+            if let Some(t) = crate::impls::line_check::horror_spheres(g)
+                .into_iter()
+                .find(|&t| choice::perm_legal(g, o, Some(src), t, &nonland))
+            {
+                return Some(TrigChoice::with_modes(0b10).and(1, Tgt::Perm(t)));
+            }
+        }
         let item = g.stack.iter().filter(|it| spell(g, it.id) && it.imp >= 6.0).max_by(|a, b| a.imp.total_cmp(&b.imp));
         if let Some(it) = item {
             return Some(TrigChoice::with_modes(0b01).and(0, Tgt::Item(it.id)));

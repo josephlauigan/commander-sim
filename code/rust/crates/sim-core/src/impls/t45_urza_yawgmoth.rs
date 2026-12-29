@@ -970,6 +970,10 @@ fn horror_plan(g: &Game, p: PlayerId) -> Plan {
     if free_hand.is_empty() || !(by_urza || by_sol) {
         return None;
     }
+    if !check::horror_spheres(g).is_empty() {
+        casts.extend(check::horror_prefix(g, p, free_hand[0])?);
+        casts.push(free_hand[0]);
+    }
     // with Urza the artifacts tap for {U} each time round; else Sol Ring's loop is colourless
     let cost = casts.first().map(|&h| g.db.get(h));
     let mut line: Vec<(CardId, &'static str)> = casts.iter().map(|&c| (c, "hand")).collect();

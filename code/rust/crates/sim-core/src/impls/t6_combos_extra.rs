@@ -894,6 +894,13 @@ fn horror_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// cast the rock in hand; Hullbreaker Horror's trigger bounces the other one
 fn cast_loop_rock(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some((_, c)) = rock_pair(g, p) else { return Ok(false) };
+    let Some(prefix) = check::horror_prefix(g, p, c) else { return Ok(false) };
+    for extra in prefix {
+        let name = cname(g, extra).to_string();
+        if !cast_hand(g, p, &name)? {
+            return Ok(false);
+        }
+    }
     let name = cname(g, c).to_string();
     cast_hand(g, p, &name)
 }
@@ -1225,7 +1232,10 @@ fn bill_horror(g: &Game, p: PlayerId) -> Vec<Later> {
 }
 
 fn bill_rock(g: &Game, p: PlayerId) -> Vec<Later> {
-    spell_bill(g, p, rock_pair(g, p).map(|x| x.1))
+    let Some((_, c)) = rock_pair(g, p) else { return vec![] };
+    let Some(mut cards) = check::horror_prefix(g, p, c) else { return vec![] };
+    cards.push(c);
+    cards.into_iter().flat_map(|c| spell_bill(g, p, Some(c))).collect()
 }
 
 fn bill_engineer(g: &Game, p: PlayerId) -> Vec<Later> {

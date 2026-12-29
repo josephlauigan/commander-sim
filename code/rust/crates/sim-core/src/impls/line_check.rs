@@ -193,17 +193,59 @@ pub(crate) fn loop_tax(g: &Game, p: PlayerId, c: CardId, free: bool) -> Option<u
     })
 }
 
-/// e: `loop_tax` for a loop behind p's Hullbreaker Horror: the trigger of its first cast returns a Damping Sphere (any
-/// nonland permanent), and no later cast pays it
+/// Live Spheres, including more than one controlled by the same player.
+pub(crate) fn horror_spheres(g: &Game) -> Vec<PermId> {
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && !g.perm(m).neutered && g.perm(m).name == "Damping Sphere")
+        .collect()
+}
+
+/// Additional zero-mana permanent casts to clear all but the last Sphere before the first loop rock is cast.
+/// Retain another starter after clearing multiple Spheres, and never spend the Ballista sink.
+pub(crate) fn horror_prefix(g: &Game, p: PlayerId, rock: CardId) -> Option<Vec<CardId>> {
+    let n = horror_spheres(g).len();
+    if n < 2 {
+        return Some(vec![]);
+    }
+    let cards: Vec<CardId> = g
+        .player(p)
+        .hand
+        .iter()
+        .copied()
+        .filter(|&c| {
+            let d = g.db.get(c);
+            c != rock
+                && d.perm
+                && d.cmc == 0
+                && &*d.name != "Walking Ballista"
+                && (!d.creature || d.tgh > 0)
+                && !crate::engine::cast::has_extra_cost(g, c)
+                && crate::impls::common::cast_target_spec(g, c).is_none()
+                && crate::engine::cast::castable(g, p, c, "hand")
+        })
+        .collect();
+    (cards.len() >= n).then(|| cards[..n - 1].to_vec())
+}
+
+/// The repeatable tax after the startup triggers have returned every legally targetable Sphere.
 pub(crate) fn loop_tax_beside_horror(g: &Game, p: PlayerId, c: CardId) -> Option<u32> {
-    let mut spheres = g.players.iter().filter_map(|q| bf(g, q.id, "Damping Sphere"));
-    let Some(m) = spheres.next() else { return loop_tax(g, p, c, false) };
+    let spheres = horror_spheres(g);
+    if spheres.is_empty() {
+        return loop_tax(g, p, c, false);
+    }
+    horror_prefix(g, p, c)?;
     let any = |_: &Game, _: PermId| true;
-    if spheres.next().is_some() || !crate::engine::choice::perm_legal(g, p, bf(g, p, "Hullbreaker Horror"), m, &any) {
+    if spheres.iter().any(|&m| !crate::engine::choice::perm_legal(g, p, bf(g, p, "Hullbreaker Horror"), m, &any)) {
         return None;
     }
-    let printed = g.db.get(c).cmc + crate::engine::cast::casts_this_turn(g, p).max(0) as u32;
-    Some(crate::engine::mana::cost_of(g, p, c).total().saturating_sub(printed))
+    let mut t = g.clone();
+    for m in spheres {
+        t.perm_mut(m).phased = true;
+    }
+    loop_tax(&t, p, c, false)
 }
 
 /// e: p can cast c from `zone` for no mana: any cost increase can be paid, and it is not countered for what is spent on
