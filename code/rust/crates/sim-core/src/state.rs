@@ -1353,7 +1353,7 @@ pub struct Game {
     /// the card being paid for now (Mishra's Workshop mana is for artifact spells only): Python's `PAY_FOR`
     pub pay_for: Option<CardId>,
     /// the permanent whose activated ability is being paid for (`engine::mana::for_ability`): restricted mana reads it
-    pub paying_ability: Option<PermId>,
+    pub paying_ability: Option<(PlayerId, PermId)>,
     /// --- gycast: a permission to cast one card from its owner's graveyard that exists only while something resolves: (the
     /// caster, the card, the source). Some source: Emet-Selch's trigger (`Way::Emet`, once each turn); None: a card the AI
     /// weighs as if it were granted (Vohar, Bösium Strip, Dralnu choosing a target: `Way::Grant`)

@@ -2032,13 +2032,13 @@ pub(crate) fn ability_of(g: &Game, p: PlayerId) -> Option<PermId> {
     match g.player(p).pool.spending {
         Some(crate::human::mana::Spending::Perm(m)) => Some(m),
         Some(crate::human::mana::Spending::Card(_)) => None,
-        None => g.paying_ability,
+        None => g.paying_ability.filter(|x| x.0 == p).map(|x| x.1),
     }
 }
 
 /// `f` with the activated ability of permanent m as what is being paid for
 pub(crate) fn for_ability<T>(g: &mut Game, m: PermId, f: impl FnOnce(&mut Game) -> T) -> T {
-    let prev = g.paying_ability.replace(m);
+    let prev = g.paying_ability.replace((g.perm(m).owner, m));
     let r = f(g);
     g.paying_ability = prev;
     r
@@ -4660,6 +4660,9 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
             g.mana_spent += generic + pips.chars().count() as u32; // the pool does not say which mana paid
             g.mana_colored |= pips.chars().any(|c| c != 'C'); // a {C} pip is colourless mana
         }
+        if ok {
+            end_ability_payment(g, p);
+        }
         return Ok(ok);
     }
     g.treasure_paid = 0;
@@ -4702,7 +4705,18 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
         land_aura_taps(g, p, &u, &used, &floats)?;
     }
     g.mana_spent = g.mana_spent.saturating_sub(activation_mana(&u, &col));
+    end_ability_payment(g, p);
     Ok(true)
+}
+
+/// Once the activation cost is paid, later taxes and resolving effects are separate payments.
+fn end_ability_payment(g: &mut Game, p: PlayerId) {
+    if g.paying_ability.is_some_and(|x| x.0 == p) {
+        g.paying_ability = None;
+    }
+    if matches!(g.player(p).pool.spending, Some(crate::human::mana::Spending::Perm(_))) {
+        g.player_mut(p).pool.spending = None;
+    }
 }
 
 /// The order a payment's units are spent in: as planned, but with life paid as a cost as well as damage, the taps that

@@ -96,3 +96,25 @@ fn a_lent_colour_avoids_tomb_damage_even_if_the_tomb_makes_more() {
     assert!(sim_core::engine::mana::pay(&mut g, P0, 2, "", false).unwrap());
     assert_eq!(g.player(P0).life, 1);
 }
+
+fn pay_then_tax(g: &mut Game, _: PermId, p: PlayerId, _: i64) -> sim_core::flow::Res<bool> {
+    assert!(sim_core::engine::mana::pay(g, p, 0, "", false)?);
+    Ok(can_pay(g, p, 2, "", false))
+}
+
+fn opponent_tax(g: &mut Game, _: PermId, _: PlayerId, _: i64) -> sim_core::flow::Res<bool> {
+    Ok(can_pay(g, P1, 2, "", false))
+}
+
+#[test]
+fn ability_restriction_ends_at_payment_and_belongs_to_the_payer() {
+    use sim_core::hooks::Action;
+    for other in [false, true] {
+        let mut g = bare("G");
+        let elf = perm(&mut g, P0, "Llanowar Elves");
+        perm(&mut g, if other { P1 } else { P0 }, "Shang-Chi, Master of Kung Fu");
+        let a = Action::Ability { src: elf, f: if other { opponent_tax } else { pay_then_tax }, arg: 0 };
+        assert!(!sim_core::ai::act::perform(&mut g, P0, &a).unwrap(), "opponent {other}");
+        assert!(g.paying_ability.is_none());
+    }
+}

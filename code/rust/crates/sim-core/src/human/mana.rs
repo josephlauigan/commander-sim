@@ -1392,9 +1392,11 @@ pub fn pay_cost_ask(
 ) -> Res<bool> {
     let prev = g.player_mut(p).pool.spending.take();
     let prev_pay = g.pay_for.take();
+    let ability = g.paying_ability.take();
     let result = pay_cost_inner(g, p, generic, pips, what, prompt);
     g.player_mut(p).pool.spending = prev;
     g.pay_for = prev_pay;
+    g.paying_ability = ability;
     result
 }
 

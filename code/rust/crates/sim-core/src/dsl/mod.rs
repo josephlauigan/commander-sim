@@ -2692,9 +2692,7 @@ pub fn ability_options(g: &mut Game, p: PlayerId, sorcery_ok: bool) -> Res<Vec<c
         .collect();
     let mut srcs = g.player(p).perms.clone();
     srcs.extend(lands);
-    let paying = g.paying_ability;
     for src in srcs {
-        g.paying_ability = Some(src); // (restricted mana reads whose ability would be paid)
         let x = g.perm(src);
         let Some(cd) = x.cd else { continue };
         if x.phased || !g.db.get(cd).has_dsl() || crate::engine::values::stopped(g, &g.db.get(cd).name) {
@@ -2751,7 +2749,6 @@ pub fn ability_options(g: &mut Game, p: PlayerId, sorcery_ok: bool) -> Res<Vec<c
             }
         }
     }
-    g.paying_ability = paying;
     Ok(out)
 }
 

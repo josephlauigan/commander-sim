@@ -721,7 +721,6 @@ fn the_other_player_pays_two(g: &mut Game, _: PermId, _: PlayerId, _: i64) -> si
 }
 
 #[test]
-#[ignore = "adv8: `Game::paying_ability` does not say whose ability it is, open"]
 fn an_opponents_ability_does_not_free_restricted_mana() {
     // Shang-Chi's two mana pay only for abilities of creature sources, not for a tax an opponent's creature asks
     let mut g = board("G");
