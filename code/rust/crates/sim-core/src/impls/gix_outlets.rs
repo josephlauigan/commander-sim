@@ -26,7 +26,7 @@ use super::discard_engine::{crew_vehicle, discard_bonus, discard_bonus_after, en
 use super::t3::{ability, tokens};
 use crate::cardcode;
 use crate::cards::CardDb;
-use crate::engine::cast::{cost_discard_pick, discard_worst};
+use crate::engine::cast::discard_worst;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, cost_of, total_mana};
 use crate::engine::pool::Kind;
@@ -402,15 +402,10 @@ pub fn witch_mana(g: &mut Game, p: PlayerId) {
 
 // ------------------------------------------------------------------ Bitter Triumph
 /// "As an additional cost to cast this spell, discard a card or pay 3 life" for the AI, once its mana is paid: it discards
-/// (and no life is paid: `Ctx::paid_otherwise`) when a discard payoff is out or its life is under 10, and a card other
-/// than the spell is in the hand; otherwise it pays the life. A person chooses in `human.rs`.
+/// when a discard payoff is out or its life is under 10, and a card other
+/// than the spell is in the hand; otherwise it pays the life. Both choices are paid by the shared cost path.
 pub fn triumph_discard(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
-    let spare = hand_proper(g, p).iter().any(|&x| x != c);
-    if spare && (engine_on(g, p) || g.player(p).life < 10) {
-        let x = cost_discard_pick(g, p, c);
-        discard_cards(g, p, &[x])?;
-        ctx.paid_otherwise = true;
-    }
+    crate::engine::cast::additional_cost_ctx(g, p, c, false, ctx)?;
     Ok(())
 }
 

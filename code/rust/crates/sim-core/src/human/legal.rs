@@ -235,7 +235,7 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if !cast::castable(g, p, c, zone) {
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
     }
-    if d.tag(Tag::Needsac) && !g.player(p).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased) {
+    if d.tag(Tag::Needsac) && cast::person_sacrifices(g, p, "creature").0.is_empty() {
         return Some(format!("{name} needs a creature to sacrifice as you cast it, and you control none."));
     }
     if cast::has_compiled_cost(g, c) && !cast::additional_cost(g, p, c, true).unwrap_or(false) {

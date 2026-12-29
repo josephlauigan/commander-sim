@@ -146,18 +146,26 @@ fn every_mandatory_cost_in_the_oracle_data_has_a_shared_cost_entry() {
 #[test]
 fn an_unknown_mandatory_cost_is_refused_by_every_shared_entry() {
     use sim_core::cards::CardDb;
-    let mut raw = sim_core::export::load_cards(&data_dir().join("cards.json")).unwrap();
-    raw.iter_mut().find(|c| c.name == "Memnite").unwrap().dsl = Some(serde_json::json!([
-        {"type":"additional_cost","text":"as an additional cost to cast ~, pay two energy counters"}
-    ]));
-    let db = Arc::new(CardDb::from_raw(&raw).unwrap());
-    for human in [false, true] {
-        let mut g = board(human);
-        g.db = db.clone();
-        let c = hand(&mut g, P, &["Memnite"])[0];
-        assert!(!cast::extra_payable(&g, P, c));
-        assert_eq!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap(), cast::CastOutcome::NotCast);
-        assert!(g.player(P).hand.contains(&c));
+    for text in [
+        "as an additional cost to cast ~, pay two energy counters",
+        "as an additional cost to cast ~, discard a card and pay two energy counters",
+        "as an additional cost to cast ~, sacrifice a creature and pay two energy counters",
+    ] {
+        let mut raw = sim_core::export::load_cards(&data_dir().join("cards.json")).unwrap();
+        raw.iter_mut().find(|c| c.name == "Memnite").unwrap().dsl = Some(serde_json::json!([
+            {"type":"additional_cost","text":text}
+        ]));
+        let db = Arc::new(CardDb::from_raw(&raw).unwrap());
+        for human in [false, true] {
+            let mut g = board(human);
+            g.db = db.clone();
+            token(&mut g, P, 1);
+            hand(&mut g, P, &["Mountain"]);
+            let c = hand(&mut g, P, &["Memnite"])[0];
+            assert!(!cast::extra_payable(&g, P, c), "{text}");
+            assert_eq!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap(), cast::CastOutcome::NotCast);
+            assert!(g.player(P).hand.contains(&c));
+        }
     }
 }
 
@@ -355,7 +363,7 @@ fn eris_makes_a_dragon_elemental_with_flying_and_prowess() {
     perm(&mut g, P, "Eris, Roar of the Storm");
     g.player_mut(P).spells_this_turn = 1;
     let c = hand(&mut g, P, &["Memnite"])[0];
-    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
     let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).token).unwrap();
     for ty in ["dragon", "elemental"] {
         assert!(sim_core::engine::values::has_type(&g, m, ty));
@@ -533,7 +541,7 @@ fn crop_rotation_prefers_a_spare_land_to_a_key_mana_engine() {
     let cradle = lands(&mut g, P, "Gaea's Cradle", 1, true)[0];
     let forest = lands(&mut g, P, "Forest", 1, false)[0];
     let c = hand(&mut g, P, &["Crop Rotation"])[0];
-    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
     assert!(g.perm(cradle).on_bf);
     assert!(!g.perm(forest).on_bf);
 }
@@ -553,4 +561,72 @@ fn shared_sacrifice_preferences_spare_a_commander_without_making_it_illegal() {
             assert!(!g.perm(m).on_bf);
         }
     }
+}
+
+#[test]
+fn mandatory_life_payments_are_refused_when_life_cannot_change() {
+    for human in [false, true] {
+        for name in ["Redirect Lightning", "Necrologia", "Toxic Deluge"] {
+            let mut g = board(human);
+            g.player_mut(P).life_locked = true;
+            let c = hand(&mut g, P, &[name])[0];
+            assert_eq!(
+                cast::cast_card(&mut g, P, c, "hand", Ctx { x: 3, deluge_x: Some(3), ..Ctx::default() }).unwrap(),
+                cast::CastOutcome::NotCast,
+                "{name}, human {human}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_creature_land_can_pay_a_creature_sacrifice_for_ai_and_person() {
+    for human in [false, true] {
+        let mut g = board(human);
+        let arbor = lands(&mut g, P, "Dryad Arbor", 1, false)[0];
+        let c = hand(&mut g, P, &["Culling the Weak"])[0];
+        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast(), "human {human}");
+        assert!(!g.perm(arbor).on_bf);
+        assert!(!g.player(P).lands.contains(&arbor));
+    }
+}
+
+#[test]
+fn bitter_triumph_pays_its_life_before_a_counter_for_ai_and_person() {
+    use sim_core::state::{DataKey, Val};
+    for human in [false, true] {
+        let mut g = board(human);
+        let target = perm(&mut g, PlayerId(1), "Avacyn, Angel of Hope");
+        let chalice = perm(&mut g, PlayerId(1), "Chalice of the Void");
+        g.perm_mut(chalice).data.set(DataKey::Charge, Val::Int(2));
+        let c = hand(&mut g, P, &["Bitter Triumph"])[0];
+        let life = g.player(P).life;
+        assert_eq!(
+            cast::cast_card(&mut g, P, c, "hand", Ctx { target: Some(target), ..Ctx::default() }).unwrap(),
+            cast::CastOutcome::Countered
+        );
+        assert_eq!(g.player(P).life, life - 3);
+    }
+}
+
+#[test]
+fn a_persons_normal_cast_preflight_accepts_a_creature_land_sacrifice() {
+    let mut g = board(true);
+    let arbor = lands(&mut g, P, "Dryad Arbor", 1, false)[0];
+    g.player_mut(P).pool.add('B', 2);
+    let c = hand(&mut g, P, &["Diabolic Intent"])[0];
+    assert_eq!(sim_core::human::legal::check_cast(&mut g, P, c, "hand"), None);
+    assert_eq!(sim_core::human::human::cast(&mut g, P, c, "hand").unwrap(), None);
+    assert!(!g.perm(arbor).on_bf);
+}
+
+#[test]
+fn an_unneeded_coupled_mana_source_does_not_hide_a_complete_convoke_matching() {
+    let mut g = board(false);
+    for name in ["Captain Sisay", "Kinnan, Bonder Prodigy", "Brago, King Eternal"] {
+        perm(&mut g, P, name);
+    }
+    lands(&mut g, P, "Izzet Boilerworks", 1, false);
+    assert!(sim_core::engine::mana::can_pay(&g, P, 0, "GWW", true));
+    assert!(sim_core::engine::mana::pay(&mut g, P, 0, "GWW", true).unwrap().ok());
 }

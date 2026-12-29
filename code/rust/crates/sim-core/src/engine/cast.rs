@@ -41,11 +41,12 @@ pub(crate) fn sac_candidates(g: &Game, p: PlayerId, what: &str, exclude: Option<
         .player(p)
         .perms
         .iter()
-        .chain(g.player(p).lands.iter().filter(|_| what == "permanent" || what == "land"))
+        .chain(&g.player(p).lands)
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
             Some(m) != exclude
+                && x.on_bf
                 && !x.phased
                 && !no_sac(g, m)
                 && ((cre && g.is_creature(m))
@@ -62,7 +63,7 @@ pub(crate) fn sac_candidates(g: &Game, p: PlayerId, what: &str, exclude: Option<
         cands.retain(|&m| crate::impls::mine::is_legendary(g, m));
     }
     if what == "nonland permanent" {
-        cands.retain(|&m| !g.perm(m).cd.is_some_and(|c| g.db.get(c).land));
+        cands.retain(|&m| !crate::impls::common::is_land_object(g, m));
     }
     cands
 }
@@ -86,7 +87,7 @@ pub fn sac_fodder(g: &Game, p: PlayerId, what: &str, exclude: Option<PermId>) ->
     let spare: Vec<PermId> = legal.iter().copied().filter(|&m| !g.perm(m).is_cmd).collect();
     let cands = if spare.is_empty() { &legal } else { &spare }; // spare the commander when another payment exists
     // --- phase4-values: by the sacrificing player's reading
-    let best = crate::ai::values::read_as(g, p, || min_by(&cands, |m| sac_worth(g, m)));
+    let best = crate::ai::values::read_as(g, p, || min_by(cands, |m| sac_worth(g, m)));
     let worth = |b: PermId| crate::ai::values::read_as(g, p, || sac_worth(g, b));
     if art && g.player(p).treasures > 0 && best.is_none_or(|b| worth(b) > 0.6) {
         return Some(Fodder::Treasure);
@@ -104,6 +105,7 @@ const MARCH_X_MODELLED: bool = false;
 fn cost_texts(g: &Game, c: CardId) -> impl Iterator<Item = &str> {
     let manual = match &*g.db.get(c).name {
         "Crop Rotation" => Some("as an additional cost to cast ~, sacrifice a land"),
+        "Bitter Triumph" => Some("as an additional cost to cast ~, discard a card or pay 3 life"),
         "Duty Beyond Death" | "Lethal Throwdown" => Some("as an additional cost to cast ~, sacrifice a creature"),
         "Eliminate the Competition" => Some("as an additional cost to cast ~, sacrifice x creatures"),
         "Feed the Cycle" => Some("as an additional cost to cast ~, forage or pay {b}"),
@@ -127,6 +129,37 @@ fn takes(t: &str) -> bool {
     !t.contains("you may ")
 }
 
+/// Whole mandatory clauses understood by the shared payer. Recognizing one fragment must never make an
+/// unread remainder free (for example, "discard a card and pay two energy counters").
+fn understood_cost(t: &str) -> bool {
+    let Some(body) = t.strip_prefix("as an additional cost to cast ~, ") else { return false };
+    matches!(
+        body,
+        "behold an elf and exile it"
+            | "discard a card"
+            | "discard a card or pay 3 life"
+            | "pay 5 life or pay {2}"
+            | "pay x life"
+            | "forage or pay {b}"
+            | "return a land you control to its owner's hand"
+            | "return a permanent you control to its owner's hand"
+            | "sacrifice a creature"
+            | "sacrifice a creature or discard a card"
+            | "sacrifice x creatures"
+            | "sacrifice a creature or planeswalker or pay {3}"
+            | "sacrifice a green creature"
+            | "sacrifice a land"
+            | "sacrifice a legendary creature or pay {2}"
+            | "sacrifice a nonland permanent"
+            | "sacrifice an artifact"
+            | "sacrifice an artifact or creature"
+            | "sacrifice a creature or pay {4}"
+            | "sacrifice an artifact or creature or pay {4}"
+            | "tap an untapped vampire you control"
+            | "tap two untapped artifacts, creatures, and/or lands you control"
+    )
+}
+
 /// does c have a compiled additional cost (those `additional_cost` pays)
 pub fn has_compiled_cost(g: &Game, c: CardId) -> bool {
     cost_texts(g, c).next().is_some()
@@ -147,9 +180,7 @@ pub fn has_extra_cost(g: &Game, c: CardId) -> bool {
 /// is that cost one a payment of c's mana can make unpayable, so that the payment has to leave it alone? (Not "sacrifice
 /// or pay": what is paid instead is in the cost the caller pays. Not Bitter Triumph: 3 life will do)
 pub(crate) fn extra_held_from_mana(g: &Game, c: CardId) -> bool {
-    has_extra_cost(g, c)
-        && sac_or_pay(g, c).is_none()
-        && &*g.db.get(c).name != crate::impls::gix_outlets::BITTER_TRIUMPH
+    has_extra_cost(g, c) && sac_or_pay(g, c).is_none()
 }
 
 const DISPUTE: &str = "Deadly Dispute";
@@ -161,6 +192,9 @@ pub fn extra_payable(g: &Game, p: PlayerId, c: CardId) -> bool {
     if !has_extra_cost(g, c) {
         return true;
     }
+    if cost_texts(g, c).any(|t| takes(t) && !understood_cost(t)) {
+        return false;
+    }
     let d = g.db.get(c);
     let other = || crate::engine::values::hand_proper(g, p).iter().any(|&x| x != c);
     if d.tag(Tag::Needsac) && needsac_candidates(g, p).is_empty() {
@@ -171,9 +205,6 @@ pub fn extra_payable(g: &Game, p: PlayerId, c: CardId) -> bool {
     }
     if &*d.name == DISPUTE {
         return text_payable(g, p, c, DISPUTE_COST);
-    }
-    if &*d.name == crate::impls::gix_outlets::BITTER_TRIUMPH {
-        return g.player(p).life >= 3 || other();
     }
     if let Some((what, n)) = sac_or_pay(g, c) {
         return can_pay(g, p, n, "", false) || sac_or_pay_available(g, p, &what);
@@ -269,15 +300,23 @@ fn return_candidates(g: &Game, p: PlayerId, t: &str) -> Option<Vec<PermId>> {
 
 /// what the AI gives for the cost `t` of c; None: nothing it can or will give
 fn ai_choice(g: &Game, p: PlayerId, c: CardId, t: &str) -> Option<Choice> {
+    if t.ends_with("discard a card or pay 3 life") {
+        let spare = crate::engine::values::hand_proper(g, p).iter().any(|&x| x != c);
+        let life = crate::engine::mana::can_pay_life(g, p, 3);
+        return if spare && (!life || crate::impls::discard_engine::engine_on(g, p) || g.player(p).life < 10) {
+            Some(Choice::Discard)
+        } else {
+            life.then_some(Choice::Life(3))
+        };
+    }
     let mut choice = None;
     if let Some(cands) = return_candidates(g, p, t) {
-        if &*g.db.get(c).name == "Fear of Isolation" {
-            if let Some((m, value)) = crate::impls::blue_cards::best_own_etb(g, p, None, true)
-                && value >= 4.0
-                && cands.contains(&m)
-            {
-                return Some(Choice::Bounce(m));
-            }
+        if &*g.db.get(c).name == "Fear of Isolation"
+            && let Some((m, value)) = crate::impls::blue_cards::best_own_etb(g, p, None, true)
+            && value >= 4.0
+            && cands.contains(&m)
+        {
+            return Some(Choice::Bounce(m));
         }
         choice = min_by(&cands, |m| {
             if g.player(p).lands.contains(&m) { if g.perm(m).tapped { -2.0 } else { 0.0 } } else { sac_worth(g, m) }
@@ -337,7 +376,7 @@ fn ai_choice(g: &Game, p: PlayerId, c: CardId, t: &str) -> Option<Choice> {
         choice = if can_pay(g, p, 2, "", false) {
             Some(Choice::Mana(2))
         } else {
-            (g.player(p).life >= 5).then_some(Choice::Life(5))
+            crate::engine::mana::can_pay_life(g, p, 5).then_some(Choice::Life(5))
         };
     }
     choice
@@ -345,6 +384,9 @@ fn ai_choice(g: &Game, p: PlayerId, c: CardId, t: &str) -> Option<Choice> {
 
 /// can this compiled cost be paid?
 fn text_payable(g: &Game, p: PlayerId, c: CardId, t: &str) -> bool {
+    if takes(t) && !understood_cost(t) {
+        return false;
+    }
     if t.ends_with("pay x life") || t.ends_with("sacrifice x creatures") {
         return true;
     } // X = 0 is legal; the chosen amount is checked before payment.
@@ -371,6 +413,9 @@ pub fn additional_cost(g: &mut Game, p: PlayerId, c: CardId, dry: bool) -> Res<b
 pub(crate) fn additional_cost_ctx(g: &mut Game, p: PlayerId, c: CardId, dry: bool, ctx: &mut Ctx) -> Res<bool> {
     let texts: Vec<String> = cost_texts(g, c).map(str::to_string).collect();
     for t in texts {
+        if takes(&t) && !understood_cost(&t) {
+            return Ok(false);
+        }
         if t.contains("you may ") && !t.contains("exile any number of white cards")
             || MARCH_X_MODELLED && t.contains("you may exile any number of")
         {
@@ -425,7 +470,7 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
             });
             ctx.deluge_x = Some(ctx.x);
         } else if crate::human::is_human(g, p) && ctx.x == 0 {
-            let top = g.player(p).life.max(0).min(40);
+            let top = g.player(p).life.clamp(0, 40);
             let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
             let prompt = format!("{}: choose X (pay X life)", g.db.get(c).name);
             let Some(k) =
@@ -435,7 +480,7 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
             };
             ctx.x = k as i32;
         }
-        if ctx.x < 0 || ctx.x > g.player(p).life {
+        if ctx.x < 0 || !crate::engine::mana::can_pay_life(g, p, ctx.x) {
             return Ok(false);
         }
         lose_life(g, p, ctx.x, Some(p), "other", None)?;
@@ -451,7 +496,35 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
     };
     let name = g.db.get(c).name.clone();
     let returning = return_candidates(g, p, t);
-    let choice = if person && t.ends_with("forage or pay {b}") {
+    let choice = if person && t.ends_with("discard a card or pay 3 life") {
+        let mut ways = vec![];
+        let mut labels = vec![];
+        if crate::engine::mana::can_pay_life(g, p, 3) {
+            ways.push(Choice::Life(3));
+            labels.push("pay 3 life".into());
+        }
+        if crate::engine::values::hand_proper(g, p).iter().any(|&x| x != c) {
+            ways.push(Choice::Discard);
+            labels.push("discard a card".into());
+        }
+        if ways.is_empty() {
+            None
+        } else {
+            let Some(k) = crate::human::choices::choose(
+                g,
+                p,
+                "choose",
+                &format!("{name}: pay its extra cost how?"),
+                &labels,
+                cancel,
+                None,
+            )?
+            else {
+                return Ok(false);
+            };
+            Some(ways.remove(k))
+        }
+    } else if person && t.ends_with("forage or pay {b}") {
         let mut ways = vec![];
         let mut labels = vec![];
         if g.player(p).foods > 0 {
@@ -484,7 +557,7 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
     } else if person && t.ends_with("pay 5 life or pay {2}") {
         let mut ways = vec![];
         let mut labels = vec![];
-        if g.player(p).life >= 5 {
+        if crate::engine::mana::can_pay_life(g, p, 5) {
             ways.push(Choice::Life(5));
             labels.push("pay 5 life".into());
         }
@@ -538,7 +611,7 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
                 labels.push("discard a card".into());
             }
             let or = if discard_too { " (or discard a card)" } else { "" };
-            let noun = if what == "creature" { "creature" } else { "permanent" };
+            let noun = if &*name == "Lethal Throwdown" { "creature" } else { "permanent" };
             let prompt = format!("{name}: sacrifice which {noun}{or}?");
             // cancelling stops the cast: the person's cast pays this before its mana (`human::cast_inner`)
             let Some(k) = crate::human::choices::choose(g, p, "choose", &prompt, &labels, cancel, None)? else {
@@ -588,6 +661,9 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
         ai_choice(g, p, c, t)
     };
     let Some(choice) = choice else { return Ok(false) };
+    if &*name == "Bitter Triumph" {
+        ctx.paid_otherwise = true;
+    } // both choices pay now; resolution pays nothing
     match choice {
         Choice::Food => {
             if g.player(p).foods == 0 {
@@ -621,7 +697,7 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
         }
         Choice::BlackMana => return pay_additional_mana(g, p, c, 0, "B", ctx),
         Choice::Life(n) => {
-            if g.player(p).life < n as i32 {
+            if !crate::engine::mana::can_pay_life(g, p, n as i32) {
                 return Ok(false);
             }
             lose_life(g, p, n as i32, Some(p), "other", None)?;
@@ -722,10 +798,6 @@ pub(crate) fn pay_extra_cost(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx
         }
         if &*name == DISPUTE {
             return pay_text(g, p, c, DISPUTE_COST, false, ctx);
-        }
-        if &*name == crate::impls::gix_outlets::BITTER_TRIUMPH {
-            crate::impls::gix_outlets::triumph_discard(g, p, c, ctx)?;
-            return Ok(true);
         }
         if let Some((what, n)) = sac_or_pay(g, c) {
             return pay_sac_or_mana(g, p, c, &what, n, ctx);

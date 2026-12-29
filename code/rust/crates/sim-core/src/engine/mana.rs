@@ -936,12 +936,10 @@ fn plan_greedy(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u3
 /// pip to another creature; neither source order nor the order of the pips can lose a complete assignment.
 /// Coupled multi-mana abilities keep the existing shape planner.
 pub(crate) fn match_payment(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
-    if u.iter().any(|w| {
-        w.amt > 1
-            && (matches!(w.shape, Shape::Alt(_) | Shape::OrC { .. }) || (w.cols.count() > 1 && w.shape != Shape::Free))
-    }) {
-        return None;
-    }
+    let independent = |w: &Unit| {
+        w.amt <= 1
+            || !matches!(w.shape, Shape::Alt(_) | Shape::OrC { .. }) && (w.cols.count() <= 1 || w.shape == Shape::Free)
+    };
     let mut groups: Vec<Vec<usize>> = vec![];
     for (i, w) in u.iter().enumerate() {
         let paired = match w.src {
@@ -967,7 +965,8 @@ pub(crate) fn match_payment(g: &Game, u: &[Unit], generic: u32, pips: &str) -> O
         need[i] = need[i].checked_add(1)?;
     }
     let total = need.iter().try_fold(0u32, |n, &x| n.checked_add(x))?;
-    let fits = |i: usize, c: char| c == '*' || plan_greedy(g, &u[i..i + 1], 0, &c.to_string()).is_some();
+    let fits =
+        |i: usize, c: char| c == '*' || independent(&u[i]) && plan_greedy(g, &u[i..i + 1], 0, &c.to_string()).is_some();
     #[derive(Clone)]
     struct Edge {
         to: usize,

@@ -906,13 +906,10 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
     crate::engine::reserve::set_held(g, p, None); // the mana is paid: the rest of the cost takes what was held back
     let spent = crate::engine::cast::take_mana_record(g, p);
     // (a card with no compiled cost pays those its tags name below, or at `cast_card`)
-    if crate::engine::cast::has_compiled_cost(g, c) {
-        if !crate::engine::cast::additional_cost_ctx(g, p, c, false, &mut ctx)? {
-            return Ok(false);
-        }
-    }
-    if &*d.name == crate::impls::gix_outlets::BITTER_TRIUMPH {
-        crate::impls::gix_outlets::triumph_discard(g, p, c, &mut ctx)?; // "discard a card or pay 3 life"
+    if crate::engine::cast::has_compiled_cost(g, c)
+        && !crate::engine::cast::additional_cost_ctx(g, p, c, false, &mut ctx)?
+    {
+        return Ok(false);
     }
     if zone == "gy"
         && let Some(l) = fblife
@@ -931,7 +928,9 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
         if !g.perm(f).on_bf || g.perm(f).owner != p {
             return Ok(false);
         }
-        die(g, f, "sac")?;
+        if !crate::engine::cast::pay_fodder(g, p, crate::engine::cast::Fodder::Perm(f))? {
+            return Ok(false);
+        }
     }
     if let Some(w) = &gy_way {
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana

@@ -1445,18 +1445,6 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let k = pick!(choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)?);
         ctx.victim = Some(ps[k]);
     }
-    let mut discard_cost = false;
-    if cname == "Bitter Triumph" {
-        // additional cost: discard a card, or pay 3 life
-        let others = engine::values::hand_proper(g, p).iter().any(|&x| x != c);
-        let mut labels = vec!["pay 3 life".to_string()];
-        if others {
-            labels.push("discard a card".into());
-        }
-        let prompt = format!("{cname}: pay its extra cost how?");
-        let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
-        discard_cost = k == 1;
-    }
     let mut fodder = None;
     let mut treasure_fodder = false;
     // "... sacrifice a (creature) or pay {n}" (Lash of the Balrog, Louisoix's Sacrifice): which
@@ -1821,7 +1809,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     if let Some(f) = fodder {
         crate::glog!(g, "  {me} sacrifices {} for {cname}", perm_name(g, f));
-        zones::die(g, f, "sac")?;
+        if !cast::pay_fodder(g, p, cast::Fodder::Perm(f))? {
+            return Ok(Some("The chosen creature cannot be sacrificed.".into()));
+        }
     }
     if gymode == Some(legal::GyKind::Sac3) {
         // Dread Return's flashback: sacrifice three creatures
@@ -1862,12 +1852,6 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     if std::mem::take(&mut sac_cost) {
         choices::sac_artifact_or_creature(g, p, &cname)?;
-    }
-    if discard_cost {
-        let others: Vec<CardId> = engine::values::hand_proper(g, p).into_iter().filter(|&y| y != c).collect();
-        let x = choices::pick_cards(g, p, &others, 1, &format!("{cname}: discard a card"), "choose")?[0];
-        zones::discard_cards(g, p, &[x])?;
-        ctx.paid_otherwise = true;
     }
     if let Some(w) = &gyway {
         // --- gycast: the way's extra costs after the mana (Noctis's 3 life, Rona's two cards), and what the spell carries
