@@ -715,7 +715,7 @@ pub fn defend_hooks(
             }
         }
     }
-    if !crate::ai::is_main(hand_key(g, p)) && !crate::human::is_human(g, p) {
+    if crate::human::is_human(g, p) || !crate::ai::is_main(hand_key(g, p)) {
         ninjutsu(g, p, atk, d, assign)?;
     }
     Ok(())

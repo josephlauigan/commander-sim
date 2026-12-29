@@ -118,3 +118,43 @@ fn ability_restriction_ends_at_payment_and_belongs_to_the_payer() {
         assert!(g.paying_ability.is_none());
     }
 }
+
+#[test]
+fn person_chooses_ninjutsu_card_and_attacker_before_paying() {
+    use sim_core::state::Step;
+    use std::sync::Arc;
+    for decline in [false, true] {
+        let mut g = bare("UB");
+        hand(&mut g, P0, &["Ninja of the Deep Hours"]);
+        let a = perm(&mut g, P0, "Llanowar Elves");
+        let b = perm(&mut g, P0, "Elvish Visionary");
+        lands(&mut g, P0, "Island", 2, false);
+        g.step = Step::Combat;
+        let h = Arc::new(ScriptHuman::from_fn(move |r| {
+            if r.kind == "priority" || r.kind == "respond" {
+                Answer::Action(json!({"do":"pass"}))
+            } else if decline {
+                Answer::Decline
+            } else if r.choices.iter().any(|x| x.contains("Elvish Visionary")) {
+                Answer::Pick(r.choices.iter().position(|x| x.contains("Elvish Visionary")).unwrap())
+            } else if r.choices.is_empty() {
+                Answer::Yes
+            } else {
+                Answer::Pick(0)
+            }
+        }));
+        g.humans.add(P0, h.clone());
+        let mut atk = vec![a, b];
+        sim_core::cardcode::defend_hooks(&mut g, P0, &mut atk, P1, &mut vec![]).unwrap();
+        assert!(!h.asked().is_empty());
+        if decline {
+            assert_eq!(atk, [a, b]);
+            assert!(g.player(P0).lands.iter().all(|&l| !g.perm(l).tapped));
+        } else {
+            assert!(atk.contains(&a));
+            assert!(!atk.contains(&b));
+            assert!(g.player(P0).hand.contains(&card(&g, "Elvish Visionary")));
+            assert!(atk.iter().any(|&m| g.perm(m).name == "Ninja of the Deep Hours"));
+        }
+    }
+}

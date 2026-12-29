@@ -698,7 +698,6 @@ fn a_noncreature_spell_leaves_arenas_mana_to_the_creature() {
 }
 
 #[test]
-#[ignore = "adv8: a person has no way to use ninjutsu, open"]
 fn a_person_can_use_ninjutsu() {
     let mut g = table(&["yuriko-dimir-ninjas", "seph"]);
     g.player_mut(P0).cmd_in_zone = false;

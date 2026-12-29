@@ -197,11 +197,12 @@ pub fn ninjutsu_costs(g: &Game, p: PlayerId) -> Vec<(u32, String)> {
 /// t4.ninjutsu: after blockers: return an unblocked attacker to hand and put a Ninja onto the battlefield tapped and
 /// attacking (up to three times)
 pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, assign: &[(PermId, PermId)]) -> Res {
+    let human = crate::human::is_human(g, p);
     for _ in 0..3 {
         let unbl: Vec<PermId> = atk
             .iter()
             .copied()
-            .filter(|&a| !assign.iter().any(|x| x.0 == a) && controls(g, p, a) && !g.perm(a).is_cmd)
+            .filter(|&a| !assign.iter().any(|x| x.0 == a) && controls(g, p, a) && (human || !g.perm(a).is_cmd))
             .collect();
         if unbl.is_empty() {
             return Ok(());
@@ -224,6 +225,7 @@ pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, 
             cands.push((pl.cmd, true));
         }
         let mut best: Option<(i32, CardId, bool, u32, &'static str)> = None;
+        let mut payable = vec![];
         for (c, yuri) in cands {
             let n = name(g, c);
             let (mut gen_, mut pips) = ninjutsu_cost(g, p, n);
@@ -233,20 +235,64 @@ pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, 
             if !has_ninjutsu(n) && satoru {
                 (gen_, pips) = (2, "UB");
             }
-            if !can_pay(g, p, gen_, pips, false) {
+            let can = if human {
+                crate::human::mana::can_tap_to_pay(g, p, gen_, pips)
+            } else {
+                can_pay(g, p, gen_, pips, false)
+            };
+            if !can {
                 continue;
             }
+            payable.push((c, yuri, gen_, pips));
             let v = ninja_worth(g, p, c) + if yuri { 6 } else { 0 } + if has_ninjutsu(n) { 3 } else { 0 };
             if best.is_none_or(|b| v > b.0) {
                 best = Some((v, c, yuri, gen_, pips));
             }
         }
-        let Some((_, c, yuri, gen_, pips)) = best else { return Ok(()) };
-        let a = first_min(&unbl, |m| (pval(g, m), -epow(g, m))).unwrap();
-        if pval(g, a) > (ninja_worth(g, p, c) + 3) as f64 && !yuri {
+        let (c, yuri, gen_, pips, a) = if human {
+            if payable.is_empty() {
+                return Ok(());
+            }
+            let labels: Vec<String> = payable
+                .iter()
+                .map(|&(c, _, n, pips)| format!("{}: ninjutsu {}", name(g, c), crate::human::mana::cost_text(n, pips)))
+                .collect();
+            let Some(k) =
+                crate::human::choices::choose(g, p, "ninjutsu", "Use ninjutsu?", &labels, Some("decline"), None)?
+            else {
+                return Ok(());
+            };
+            let (c, yuri, gen_, pips) = payable[k];
+            let labels: Vec<String> = unbl.iter().map(|&m| g.perm(m).name.to_string()).collect();
+            let Some(k) = crate::human::choices::choose(
+                g,
+                p,
+                "ninjutsu",
+                "Ninjutsu: return which unblocked attacker?",
+                &labels,
+                Some("cancel"),
+                None,
+            )?
+            else {
+                return Ok(());
+            };
+            (c, yuri, gen_, pips, unbl[k])
+        } else {
+            let Some((_, c, yuri, gen_, pips)) = best else { return Ok(()) };
+            let a = first_min(&unbl, |m| (pval(g, m), -epow(g, m))).unwrap();
+            if pval(g, a) > (ninja_worth(g, p, c) + 3) as f64 && !yuri {
+                return Ok(());
+            }
+            (c, yuri, gen_, pips, a)
+        };
+        let paid = if human {
+            crate::human::mana::pay_cost_ask(g, p, gen_, pips, "ninjutsu", None)?
+        } else {
+            pay(g, p, gen_, pips, false)?
+        };
+        if !paid {
             return Ok(());
         }
-        pay(g, p, gen_, pips, false)?;
         atk.retain(|&x| x != a);
         if g.perm(a).token {
             leave(g, a)?;
