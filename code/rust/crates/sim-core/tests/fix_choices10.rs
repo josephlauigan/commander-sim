@@ -752,7 +752,7 @@ fn an_animated_land_convokes_as_colourless() {
     let mut g = board("captain_sisay");
     let l = lands(&mut g, P, "Forest", 1, false)[0];
     let m = sim_core::impls::lands::animate(&mut g, P, l, 3, 3, &[], false);
-    g.perm_mut(m).sick = false;
+    g.perm_mut(m).sick = true; // no tap ability: this assertion isolates the colourless body’s convoke.
     assert!(sim_core::engine::values::colors_of(&g, m).is_empty());
     assert!(mana::can_pay(&g, P, 1, "", true));
     assert!(!mana::can_pay(&g, P, 0, "G", true));

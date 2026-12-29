@@ -927,6 +927,70 @@ fn krasis_cast(g: &mut Game, p: PlayerId, _c: CardId) -> Res {
     Ok(())
 }
 
+fn hazezon_etb(g: &mut Game, _src: Src, p: PlayerId, m: PermId) -> Res {
+    let mut pending = match g.perm_mut(m).data.remove(DataKey::HazezonUpkeep) {
+        Some(Val::List(v)) => v,
+        _ => vec![],
+    };
+    pending.push(Val::Player(p));
+    g.perm_mut(m).data.set(DataKey::HazezonUpkeep, Val::List(pending));
+    Ok(())
+}
+
+/// Delayed abilities survive the source leaving, and are captured before any upkeep ability resolves.
+pub fn hazezon_due(g: &mut Game, p: PlayerId) -> Vec<PermId> {
+    let mut due = vec![];
+    for x in &mut g.perms {
+        if let Some(Val::List(mut v)) = x.data.remove(DataKey::HazezonUpkeep) {
+            let n = v.iter().filter(|v| **v == Val::Player(p)).count();
+            due.extend(std::iter::repeat_n(x.id, n));
+            v.retain(|v| *v != Val::Player(p));
+            if !v.is_empty() {
+                x.data.set(DataKey::HazezonUpkeep, Val::List(v));
+            }
+        }
+    }
+    due
+}
+
+pub fn hazezon_upkeep(g: &mut Game, p: PlayerId, due: &[PermId]) -> Res {
+    for &m in due {
+        if trigger_window(g, p, Some(m), "Hazezon Tamar: Sand Warriors", None)? {
+            let n = g.player(p).lands.len() as u32;
+            crate::engine::zones::make_tokens(
+                g,
+                p,
+                crate::engine::zones::Tokens {
+                    color: Some(crate::cards::Colors::from_letters("WRG")),
+                    types: vec!["sand", "warrior"],
+                    ..crate::engine::zones::Tokens::new(n, 1)
+                },
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn hazezon_leaves(g: &mut Game, src: Src, m: PermId) -> Res {
+    if src != m {
+        return Ok(());
+    }
+    let all: Vec<PermId> = g
+        .players
+        .iter()
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| {
+            !g.perm(m).phased
+                && crate::engine::values::has_type(g, m, "sand")
+                && crate::engine::values::has_type(g, m, "warrior")
+        })
+        .collect();
+    for m in all {
+        crate::engine::zones::exile_perm(g, m)?;
+    }
+    Ok(())
+}
+
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Hydroid Krasis")?.self_cast = Some(krasis_cast);
     r.card(db, BILL)?.options = Some(bill_options);
@@ -966,6 +1030,10 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.dyn_mana_perm = Some(lecturer_mana);
     r.card(db, "Vinelasher Adept")?.hand_options = Some(adept_hand);
     r.card(db, KURA)?.self_dies = Some(kura_dies);
+    let c = r.card(db, "Hazezon Tamar")?;
+    c.etb = Some(hazezon_etb);
+    c.leaves = Some(hazezon_leaves);
+    *c = c.enter_trigger(crate::hooks::Event::Leaves);
     Ok(())
 }
 

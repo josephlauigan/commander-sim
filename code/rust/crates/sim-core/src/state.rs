@@ -35,6 +35,8 @@ pub enum DataKey {
     Age,
     Alliance,
     Anim,
+    /// Hazezon Tamar's resolved entry triggers, waiting for each controller's next upkeep.
+    HazezonUpkeep,
     Artifact,
     Attacks,
     Bestow,

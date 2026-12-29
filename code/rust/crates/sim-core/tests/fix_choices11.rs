@@ -299,3 +299,131 @@ fn scepter_starts_from_modified_repeatable_mana_for_ai_and_person() {
         assert!(sim_core::impls::combos::ready_to_go(&g, P, i), "human {human}");
     }
 }
+
+#[test]
+fn elf_spells_count_elves_and_keep_both_types() {
+    for name in ["Elven Ambush", "Elvish Promenade"] {
+        let mut g = board(false);
+        for elf in ["Llanowar Elves", "Elvish Mystic", "Priest of Titania"] {
+            perm(&mut g, P, elf);
+        }
+        let c = hand(&mut g, P, &[name])[0];
+        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().resolved());
+        let made: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+        assert_eq!(made.len(), 3, "{name}");
+        for m in made {
+            for kind in ["elf", "warrior"] {
+                assert!(sim_core::engine::values::has_type(&g, m, kind));
+            }
+        }
+    }
+}
+
+#[test]
+fn summoners_tokens_keep_their_types_and_keywords() {
+    let mut g = board(false);
+    perm(&mut g, P, "Trostani's Summoner");
+    for (pow, ty, kw) in [(2, "knight", Some("vigilance")), (3, "centaur", None), (4, "rhino", Some("trample"))] {
+        let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).token && g.perm(m).pow == pow).unwrap();
+        assert!(sim_core::engine::values::has_type(&g, m, ty));
+        if let Some(kw) = kw {
+            assert!(sim_core::engine::chars::has_keyword(&g, m, kw));
+        }
+    }
+}
+
+#[test]
+fn kemba_makes_one_two_two_cat_per_equipment() {
+    let mut g = board(false);
+    let k = perm(&mut g, P, "Kemba, Kha Regent");
+    for name in ["Skullclamp", "Lightning Greaves"] {
+        let e = perm(&mut g, P, name);
+        g.perm_mut(e).attached = Some(k);
+    }
+    sim_core::engine::turn::upkeep(&mut g, P).unwrap();
+    let cats: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+    assert_eq!(cats.len(), 2);
+    for m in cats {
+        assert_eq!((g.perm(m).pow, g.perm(m).tgh), (2, 2));
+        assert!(sim_core::engine::values::has_type(&g, m, "cat"));
+    }
+}
+
+#[test]
+fn eris_makes_a_dragon_elemental_with_flying_and_prowess() {
+    let mut g = board(false);
+    perm(&mut g, P, "Eris, Roar of the Storm");
+    g.player_mut(P).spells_this_turn = 1;
+    let c = hand(&mut g, P, &["Memnite"])[0];
+    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).token).unwrap();
+    for ty in ["dragon", "elemental"] {
+        assert!(sim_core::engine::values::has_type(&g, m, ty));
+    }
+    assert!(g.perm(m).fly);
+    assert!(g.perm(m).data.truthy(sim_core::state::DataKey::Prowess));
+}
+
+#[test]
+fn hazezon_waits_for_the_next_upkeep_even_after_leaving() {
+    for leave in [false, true] {
+        let mut g = board(false);
+        lands(&mut g, P, "Forest", 2, false);
+        let h = perm(&mut g, P, "Hazezon Tamar");
+        assert!(!g.player(P).perms.iter().any(|&m| g.perm(m).token));
+        if leave {
+            zones::bounce(&mut g, h).unwrap();
+        }
+        lands(&mut g, P, "Forest", 1, false);
+        sim_core::engine::turn::upkeep(&mut g, P).unwrap();
+        let tokens: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+        assert_eq!(tokens.len(), 3, "leave {leave}");
+        for m in tokens {
+            for ty in ["sand", "warrior"] {
+                assert!(sim_core::engine::values::has_type(&g, m, ty));
+            }
+        }
+        if !leave {
+            zones::bounce(&mut g, h).unwrap();
+            assert!(!g.player(P).perms.iter().any(|&m| g.perm(m).token));
+        }
+        sim_core::engine::turn::upkeep(&mut g, P).unwrap();
+        assert_eq!(g.player(P).perms.iter().filter(|&&m| g.perm(m).token).count(), if leave { 3 } else { 0 });
+    }
+}
+
+#[test]
+fn talismans_make_colourless_without_damage_for_ai_and_person() {
+    use sim_core::engine::mana;
+    for human in [false, true] {
+        let mut g = board(human);
+        let m = perm(&mut g, P, "Talisman of Curiosity");
+        let life = g.player(P).life;
+        let units = mana::human_sources(&g, P);
+        let (used, cols) = mana::plan_pay(&g, &units, 0, "C").expect("Talisman has a colourless ability");
+        for (i, &n) in used.iter().enumerate().filter(|(_, n)| **n > 0) {
+            mana::spend_unit(&mut g, P, units[i], n, &cols[i]).unwrap();
+        }
+        assert!(g.perm(m).tapped);
+        assert_eq!(g.player(P).life, life);
+    }
+}
+
+#[test]
+fn an_animated_land_keeps_its_land_mana_without_double_tapping() {
+    use sim_core::engine::mana;
+    for human in [false, true] {
+        let mut g = board(human);
+        let l = lands(&mut g, P, "Forest", 1, false)[0];
+        let m = sim_core::impls::lands::animate(&mut g, P, l, 3, 3, &[], false);
+        let units = mana::human_sources(&g, P);
+        assert!(mana::plan_pay(&g, &units, 0, "G").is_some());
+        let all = mana::mana_units(&g, P, true);
+        assert!(mana::plan_pay(&g, &all, 1, "G").is_none());
+        let (used, cols) = mana::plan_pay(&g, &units, 0, "G").unwrap();
+        for (i, &n) in used.iter().enumerate().filter(|(_, n)| **n > 0) {
+            mana::spend_unit(&mut g, P, units[i], n, &cols[i]).unwrap();
+        }
+        assert!(g.perm(m).tapped);
+    }
+}

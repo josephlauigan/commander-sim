@@ -2712,8 +2712,18 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     }
     if t.has(Tag::Tokbig) {
         // Trostani's Summoner: a 2/2 white Knight, a 3/3 green Centaur, a 4/4 green Rhino
-        for (sz, col) in [(2, "W"), (3, "G"), (4, "G")] {
-            make_tokens(g, p, Tokens { color: Some(Colors::from_letters(col)), ..Tokens::new(1, sz) })?;
+        for (sz, col, kind, kw) in
+            [(2, "W", "knight", "vigilance"), (3, "G", "centaur", ""), (4, "G", "rhino", "trample")]
+        {
+            let mut data = PermData::default();
+            if !kw.is_empty() {
+                data.set(DataKey::Kws, Val::List(vec![Val::Str(kw)]));
+            }
+            make_tokens(
+                g,
+                p,
+                Tokens { color: Some(Colors::from_letters(col)), types: vec![kind], data, ..Tokens::new(1, sz) },
+            )?;
         }
     }
     match t.str(Tag::Fill) {

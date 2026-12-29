@@ -948,7 +948,13 @@ fn run(
             };
             let kws = &e.keywords;
             let attacking = e.attacking == Some(true);
+            let mut data = crate::state::PermData::default();
+            data.set(
+                crate::state::DataKey::Kws,
+                crate::state::Val::List(kws.iter().map(|k| crate::state::Val::Str(intern(k))).collect()),
+            );
             let spec = Tokens {
+                data,
                 tgh: Some(tg),
                 fly: kws.iter().any(|k| k == "flying"),
                 dt: kws.iter().any(|k| k == "deathtouch"),

@@ -42782,7 +42782,25 @@
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": null,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "token",
+       "n": "type_you:elf",
+       "pow": 1,
+       "tgh": 1,
+       "keywords": [],
+       "types": [
+        "elf",
+        "warrior"
+       ],
+       "color": "G"
+      }
+     ]
+    }
+   ],
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -42790,7 +42808,7 @@
    "ward": 0,
    "identity": "G",
    "game_changer": false,
-   "source": "scryfall",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 4,
@@ -64365,10 +64383,7 @@
     "human": true,
     "warrior": true,
     "pow": "2",
-    "tgh": "4",
-    "tok": "3",
-    "tokp": "1",
-    "tokc": "WRG"
+    "tgh": "4"
    },
    "pow": 2,
    "tgh": 4,
@@ -64384,10 +64399,8 @@
    "ward": 0,
    "identity": "GRW",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "When Hazezon leaves the battlefield, exile all Sand Warriors."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 7,
     "land": false,

@@ -1453,7 +1453,12 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
             for x in make_tokens(
                 g,
                 p,
-                Tokens { fly: true, color: Some(crate::cards::Colors::from_letters("R")), ..Tokens::new(n, 4) },
+                Tokens {
+                    fly: true,
+                    color: Some(crate::cards::Colors::from_letters("R")),
+                    types: vec!["dragon", "elemental"],
+                    ..Tokens::new(n, 4)
+                },
             )? {
                 g.perm_mut(x).data.set(DataKey::Prowess, Val::Bool(true)); // Eris: a 4/4 flying Dragon with prowess
             }

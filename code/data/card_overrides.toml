@@ -1626,7 +1626,7 @@ note = "instant {1}{W}: blinks your creature, in response to targeted removal (t
 
 ["Eris, Roar of the Storm"]
 status = "Full"
-note = "costs {2} less per mana value among your graveyard instants/sorceries; flying, prowess; second spell each turn makes a 4/4 flying prowess Dragon (two with Veyran)"
+note = "costs {2} less per mana value among your graveyard instants/sorceries; flying, prowess; second spell each turn makes a 4/4 red Dragon Elemental with flying and prowess (two with Veyran)"
 
 ["Errant Doomsayers"]
 dsl = []
@@ -11080,3 +11080,16 @@ paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fi
 dsl = [] # the compiled activation dropped the delayed destroy and the "since your most recent turn began" clause
 status = "Full"
 note = "{2}: 1 damage to any target, only if controlled since the beginning of your most recent turn; destroyed at the next end step (impls/fix_shared.rs). A person picks the target; the AI uses it to kill a player with the mana to do it, or a valuable X/1 creature. A way to win with infinite mana"
+
+# --- fix-choices-2026-12-22
+["Elven Ambush"]
+tags = "mktok=1:1:0 tokc=G"
+dsl = [{ type = "spell", effects = [{ do = "token", n = "type_you:elf", pow = 1, tgh = 1, keywords = [], types = ["elf", "warrior"], color = "G" }] }]
+status = "Full"
+note = "create one 1/1 green Elf Warrior for each Elf you control, counting when the spell resolves"
+
+["Hazezon Tamar"]
+tags = "leg human warrior pow=2 tgh=4"
+dsl = []
+status = "Full"
+note = "entry creates a delayed trigger for its controller's next upkeep, surviving the source leaving; at resolution create one 1/1 red green white Sand Warrior per land then controlled; leaving exiles all Sand Warriors"

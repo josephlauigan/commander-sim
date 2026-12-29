@@ -284,12 +284,16 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     let moon = hooked && cardcode::blood_moon(g);
     let dryad = hooked && cardcode::dryad_colors(g, p);
     let granted = granted_cols(g); // Urborg / Yavimaya
-    for &l in &pl.lands {
+    for &l in
+        pl.lands.iter().chain(g.animated.iter().filter(|&&(q, m, _)| q == p && g.perm(m).on_bf).map(|(_, _, l)| l))
+    {
+        let actual =
+            g.animated.iter().find(|&&(q, m, land)| q == p && land == l && g.perm(m).on_bf).map_or(l, |&(_, m, _)| m);
         let land = g.perm(l);
-        if land.tapped {
+        if g.perm(actual).tapped {
             continue;
         }
-        if crate::engine::combat::tap_sick(g, l) {
+        if crate::engine::combat::tap_sick(g, actual) || g.perm(actual).phased {
             continue; // a creature land (Astral Dragon's copy) is summoning sick: no {T} ability, its mana included
         }
         let t = &g.db.get(land.card()).tags;
@@ -533,6 +537,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
                 && !u.iter().any(|w| {
                     // (a Priest that taps for mana is not tapped for convoke too, and the artifact it sacrifices is gone)
                     w.src == Source::Perm(m)
+                        || matches!(w.src, Source::Land(l) | Source::RestrLand(l) if g.animated.iter().any(|&(_, a, b)| a == m && b == l))
                         || matches!(w.src, Source::Priest(pm, s) if pm == m || s == crate::impls::mikaeus_cards::Sac::Perm(m))
                 })
             {
@@ -1516,6 +1521,11 @@ fn use_source(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str, grant_paid:
                 mana_rider(g, w.src, w);
             }
             g.perm_mut(l).tapped = true;
+            if let Some((_, m, _)) =
+                g.animated.iter().copied().find(|&(q, m, land)| q == p && land == l && g.perm(m).on_bf)
+            {
+                g.perm_mut(m).tapped = true;
+            }
             g.tap_cols = Colors::from_letters(col);
             if !moon_land(g, l) && (!granted || TAP_TRIGGER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name)) {
                 cardcode::on_tap_land(g, p, l, n)?;
@@ -1529,7 +1539,7 @@ fn use_source(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str, grant_paid:
             if tomb {
                 lose_life(g, p, 2, Some(p), "other", Some(true))?; // Ancient Tomb deals 2 damage to you
             }
-            if !col.is_empty() && pain {
+            if col.chars().any(|c| c != 'C') && pain {
                 lose_life(g, p, 1, Some(p), "other", Some(true))?; // painlands
             }
         }
@@ -1545,7 +1555,7 @@ fn use_source(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str, grant_paid:
                     (imp.mana_tapped.unwrap())(g, src, p, m, n)?;
                 }
             }
-            if !col.is_empty() && mana_card(g, m).is_some_and(|c| g.db.get(c).tag(Tag::Pain)) {
+            if col.chars().any(|c| c != 'C') && mana_card(g, m).is_some_and(|c| g.db.get(c).tag(Tag::Pain)) {
                 lose_life(g, p, 1, Some(p), "other", Some(true))?; // Talismans
             }
             if let Source::Priest(_, s) = w.src {

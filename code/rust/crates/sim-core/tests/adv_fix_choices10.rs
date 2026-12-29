@@ -148,7 +148,6 @@ fn silence_the_echo_can_take_a_planeswalker() {
 }
 
 #[test]
-#[ignore = "engine audit: tag tokens have fixed count and no Elf Warrior types"]
 fn elven_ambush_makes_one_elf_warrior_for_each_elf() {
     for name in ["Elven Ambush", "Elvish Promenade"] {
         let mut g = board("marwyn-mono-green-elves");
@@ -391,7 +390,6 @@ fn a_person_can_pay_return_a_permanent_and_tap_two_permanents() {
 }
 
 #[test]
-#[ignore = "engine audit: Summoner token types are discarded"]
 fn trostanis_summoner_tokens_keep_their_knight_centaur_and_rhino_types() {
     let mut g = board(SISAY);
     perm(&mut g, P, "Trostani's Summoner");

@@ -749,6 +749,7 @@ pub const ACTIVATED_ENGINES: [&str; 5] = [
 
 /// p's upkeep. Python's `ais.upkeep`.
 pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
+    let hazezon = crate::impls::green_cards::hazezon_due(g, p);
     for q in g.players.iter_mut() {
         q.nc_dmg_last = q.nc_dmg_this; // "dealt noncombat damage last turn" (Command the Stage)
         q.nc_dmg_this = false;
@@ -817,6 +818,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         fire_trigger(g, Event::Upkeep, Call::Player { p })?;
         crate::impls::kr_weaponry::echo_lapse(g, p); // a Thran Weaponry with no abilities or phased out had no echo trigger now
     }
+    crate::impls::green_cards::hazezon_upkeep(g, p, &hazezon)?;
     cardcode::gy_upkeep(g)?;
     crate::impls::t6_copies::vanishing_upkeep(g, p)?; // --- card-models-2: vanishing (Flesh Duplicate)
     for m in g.player(p).perms.clone() {
@@ -897,7 +899,17 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
             && trigger_window(g, p, Some(m), "tokens", None)?
         {
             let color = crate::engine::zones::maker_colors(&t);
-            make_tokens(g, p, Tokens { warrior: t.has(Tag::Warrior), color, ..Tokens::new(n.max(0) as u32, 1) })?;
+            if name == "Kemba, Kha Regent" {
+                let n = g
+                    .player(p)
+                    .perms
+                    .iter()
+                    .filter(|&&e| g.perm(e).attached == Some(m) && !g.perm(e).phased && has_type(g, e, "equipment"))
+                    .count() as u32;
+                make_tokens(g, p, Tokens { color, types: vec!["cat"], ..Tokens::new(n, 2) })?;
+            } else {
+                make_tokens(g, p, Tokens { warrior: t.has(Tag::Warrior), color, ..Tokens::new(n.max(0) as u32, 1) })?;
+            }
         }
         if t.has(Tag::SheoW) && trigger_window(g, p, Some(m), "return a creature; each opponent sacrifices", Some(6.0))?
         {
