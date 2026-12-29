@@ -257,3 +257,30 @@ fn exact_leftover_ranking_does_not_change_when_floats_use_more_buckets() {
     assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "WWUU", false).unwrap());
     assert!(can_pay(&g, P0, 0, "BBBBBBBBB", false));
 }
+
+#[test]
+fn reserving_haste_mana_does_not_prevent_a_legal_filter_payment() {
+    use sim_core::engine::pool::Kind;
+    for (red, generic) in [(1, 1), (2, 2)] {
+        let mut g = bare("WU");
+        g.player_mut(P0).mana.add(Kind::R, red);
+        g.player_mut(P0).mana.mark_haste(red);
+        perm(&mut g, P0, "Azorius Signet");
+        let c = card(&g, "Ninja of the Deep Hours");
+        assert!(sim_core::engine::mana::can_pay_spell(&g, P0, c, generic, "U", false));
+        assert!(sim_core::engine::mana::pay_spell(&mut g, P0, c, generic, "U", false).unwrap());
+        assert_eq!(g.haste_cast.is_some(), red == 2);
+    }
+}
+
+#[test]
+fn haste_mana_spent_to_activate_a_filter_does_not_give_the_spell_haste() {
+    use sim_core::engine::pool::Kind;
+    let mut g = bare("WU");
+    g.player_mut(P0).mana.add(Kind::R, 1);
+    g.player_mut(P0).mana.mark_haste(1);
+    perm(&mut g, P0, "Azorius Signet");
+    let c = card(&g, "Ninja of the Deep Hours");
+    assert!(sim_core::engine::mana::pay_spell(&mut g, P0, c, 0, "U", false).unwrap());
+    assert!(g.haste_cast.is_none());
+}

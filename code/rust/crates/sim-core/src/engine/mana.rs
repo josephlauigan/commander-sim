@@ -2689,34 +2689,38 @@ fn last_resorts_needed(u: &[Unit], total: u32) -> u32 {
 pub(crate) fn plan_priced(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
     // Arena's marked mana was made for this creature. Reserve what it can pay before selecting other taps.
     let who = u.iter().find_map(|w| payer(g, w.src));
-    if let Some(p) = who.filter(|&p| !crate::human::is_human(g, p))
+    if let Some(p) = who.filter(|&p| !crate::human::is_human(g, p) && g.player(p).mana.haste() > 0)
         && paying(g).is_some_and(|c| g.db.get(c).creature)
     {
-        let mut haste = g.player(p).mana.haste();
-        let (mut rest, mut symbols) = (generic, pips.to_string());
-        let mut v = u.to_vec();
-        let mut reserved = vec![(0u32, 0usize); u.len()];
-        for (i, w) in v.iter_mut().enumerate() {
-            if !matches!(w.src, Source::Pool(k) if k.restr == Restr::None && k.kind == Kind::R) {
-                continue;
+        let available = g.player(p).mana.haste();
+        // One marked mana suffices for haste if reserving all of it would strand a filter's activation cost.
+        for mut haste in std::iter::once(available).chain((available > 1).then_some(1)) {
+            let (mut rest, mut symbols) = (generic, pips.to_string());
+            let mut v = u.to_vec();
+            let mut reserved = vec![(0u32, 0usize); u.len()];
+            for (i, w) in v.iter_mut().enumerate() {
+                if !matches!(w.src, Source::Pool(k) if k.restr == Restr::None && k.kind == Kind::R) {
+                    continue;
+                }
+                let red = symbols.chars().filter(|&c| c == 'R').count().min(haste.min(w.amt) as usize);
+                for _ in 0..red {
+                    symbols.remove(symbols.find('R').unwrap());
+                }
+                let n = rest.min(haste.min(w.amt) - red as u32);
+                rest -= n;
+                let take = n + red as u32;
+                (w.amt, haste, reserved[i]) = (w.amt - take, haste - take, (take, red));
             }
-            let red = symbols.chars().filter(|&c| c == 'R').count().min(haste.min(w.amt) as usize);
-            for _ in 0..red {
-                symbols.remove(symbols.find('R').unwrap());
+            if reserved.iter().any(|x| x.0 > 0)
+                && let Some(plan) = plan_any(g, &v, rest, &symbols, pool_first)
+            {
+                let mut plan = leaving_more(g, &v, plan, rest, &symbols, pool_first);
+                for (i, (n, red)) in reserved.into_iter().enumerate() {
+                    plan.used[i] += n;
+                    plan.col[i].extend(std::iter::repeat_n('R', red));
+                }
+                return Some(plan);
             }
-            let n = rest.min(haste.min(w.amt) - red as u32);
-            rest -= n;
-            let take = n + red as u32;
-            (w.amt, haste, reserved[i]) = (w.amt - take, haste - take, (take, red));
-        }
-        if reserved.iter().any(|x| x.0 > 0) {
-            let plan = plan_any(g, &v, rest, &symbols, pool_first)?;
-            let mut plan = leaving_more(g, &v, plan, rest, &symbols, pool_first);
-            for (i, (n, red)) in reserved.into_iter().enumerate() {
-                plan.used[i] += n;
-                plan.col[i].extend(std::iter::repeat_n('R', red));
-            }
-            return Some(plan);
         }
     }
     let plan = plan_any(g, u, generic, pips, pool_first)?;
@@ -5454,6 +5458,7 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
     let lent = uses_lent(g, &w, n, col);
     // (a `Shape::Lent` unit is the lent ability itself: `amt` is its mana)
     let produced = if lent && w.shape != Shape::Lent { w.lent_n } else { w.amt }.saturating_sub(w.extra.total());
+    let activation = (col.chars().filter(|&c| activation_pip(c)).count() as u32).min(n);
     let col = &*real_pips(col);
     let trigger_cost = brass_cost(g, w.src); // (City of Brass's own hook deals it)
     // Emrakul's granted {C}{C} is colourless mana even from a land whose own ability makes coloured mana (Void Mirror)
@@ -5488,7 +5493,9 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
         }
         Source::Pool(k) => {
             let creature = g.pay_for.is_some_and(|c| g.db.get(c).creature);
-            if g.player_mut(p).mana.take_for(k, n, creature) > 0
+            // Mana spent on a filter's ability is not spent to cast the spell (CR 106.6).
+            g.player_mut(p).mana.take_for(k, activation, false);
+            if g.player_mut(p).mana.take_for(k, n - activation, creature) > 0
                 && let Some(c) = g.pay_for.filter(|&c| g.db.get(c).creature)
             {
                 g.haste_cast = Some((c, g.turn_stamp()));
