@@ -2190,15 +2190,17 @@ fn adjust_mana(g: &Game, p: PlayerId, mut u: Vec<Unit>, whole: &[PermId]) -> Vec
             && (crate::impls::t45_chulane_kinnan::tapped_source(w.src)
                 || matches!(w.src, Source::Priest(..) | Source::RestrLand(_)))
         {
+            // A one-mana lent ability replaced by the Sphere after Nyxbloom already makes its final {C}.
+            let damped = matches!(w.src, Source::Land(l) if hooks::land_colorless(g, p, l, nyx));
             // only what the permanent itself makes: the extra mana of a trigger is added as it was
             let x = w.extra.total();
             if w.amt.saturating_sub(x) == 1 {
                 one_colour(w);
             }
-            if w.amt > 0 {
+            if w.amt > 0 && !(damped && w.shape == Shape::Lent && w.cols.is_empty()) {
                 w.amt = w.amt.saturating_sub(x).saturating_mul(nyx).saturating_add(x);
             }
-            if w.lent_n > 0 {
+            if w.lent_n > 0 && !(damped && w.lent.is_empty()) {
                 w.lent_n = w.lent_n.saturating_sub(x).saturating_mul(nyx).saturating_add(x);
             }
             // (a land's activated ability was looked at with its Damping Sphere, in `units`)

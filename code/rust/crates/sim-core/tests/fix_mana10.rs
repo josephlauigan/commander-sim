@@ -220,3 +220,16 @@ fn ai_noncreature_payment_preserves_marked_red_for_a_creature() {
     assert!(g.haste_cast.is_some());
 }
 
+
+#[test]
+fn a_damped_lent_ability_is_not_tripled_again() {
+    let mut g = bare("B");
+    lands(&mut g, P0, "Ancient Tomb", 2, false);
+    perm(&mut g, P0, "Nyxbloom Ancient");
+    perm(&mut g, P1, "Damping Sphere");
+    lands(&mut g, P1, "Urborg, Tomb of Yawgmoth", 1, true);
+    g.player_mut(P0).life = 1;
+    assert_eq!(sim_core::engine::mana::total_mana(&g, P0, false), 2);
+    assert!(!can_pay(&g, P0, 3, "", false));
+}
+
