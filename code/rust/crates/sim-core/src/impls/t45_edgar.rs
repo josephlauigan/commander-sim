@@ -1022,7 +1022,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     if has(PROPHET) {
         let c = r.card(db, PROPHET)?;
-        c.sba = Some(crate::impls::lands::ascend_sba);
         c.sba = Some(prophet_sba);
         c.upkeep = Some(prophet_upkeep);
     }
