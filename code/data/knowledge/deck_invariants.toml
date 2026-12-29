@@ -280,9 +280,8 @@ max = 3
 why = "Bracket 3 allows at most three."
 source = "guide: Bracket and Rule 0"
 
-# A draft (2026-12-28, the merged list): the floors come from the Mikaeus deck's confirmed list with the new cards counted; JD has not
-# confirmed them for this list.
 [deck.lurrus]
+confirmed = "2026-12-28"
 
 [[deck.lurrus.invariant]]
 name = "Repeatable free outlets"
@@ -307,6 +306,14 @@ cards = ["Putrid Goblin", "Plague Belcher", "Yawgmoth, Thran Physician"]
 min = 2
 why = "With Mikaeus out, one of these starts an infinite loop."
 source = "guide: At a glance (The engine), Rule 0"
+
+[[deck.lurrus.invariant]]
+name = "Soultrader loop"
+count = "cards"
+cards = ["Warren Soultrader", "Gravecrawler"]
+min = 2
+why = "With a death drain that gains life, these two win without Mikaeus; neither has a substitute."
+source = "guide: How the deck wins (The sacrifice loops), Rule 0; JD 2026-12-28"
 
 [[deck.lurrus.invariant]]
 name = "Life loop: gain side"
