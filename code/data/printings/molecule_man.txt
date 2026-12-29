@@ -48,7 +48,6 @@
 1 Mind Stone (dmr) 385
 1 Mithril Coat (hoc) 43
 1 Molecule Man (msc) 9
-1 Mox Opal (2xm) 275
 1 Mutavault (pgpx) 2018
 1 Mystic Forge (brr) 99
 1 Oblivion Sower (ddp) 41

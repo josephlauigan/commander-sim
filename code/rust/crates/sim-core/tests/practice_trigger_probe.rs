@@ -1197,6 +1197,10 @@ const UNPROBED: &[(&str, &str)] = &[
         "loot: Sarkhan, Soul Aflame",
         "found 2026-12-27 (JD put it in the Loot list): the may-become-a-copy trigger is unparsed; no choice fired in the driven moments; open for JD (not accepted).",
     ),
+    (
+        "noctis: Psychomancer",
+        "found 2026-12-29 (JD put it in the Noctis list): Partial: its drain trigger (it or another nontoken artifact you control dies or is exiled from the battlefield) is not modelled, so no target opponent is asked of the person; open for JD (not accepted).",
+    ),
 ];
 
 fn check(found: &BTreeMap<String, Vec<String>>) {

@@ -708,7 +708,7 @@
       "quiz": true,
       "role": "A rock that grows with the mana you pay, even when miracle casts it for {0}.",
       "partners": [
-        "Mox Opal",
+        "Sol Ring",
         "Inventors' Fair",
         "Tezzeret, Cruel Captain"
       ],
@@ -1168,23 +1168,23 @@
       "without": "Destroy effects and wipes take Molecule Man more easily."
     },
     {
-      "name": "Mox Opal",
+      "name": "Liquimetal Torque",
       "qty": 1,
-      "cost": "{0}",
-      "mv": 0,
-      "type": "Legendary Artifact",
-      "text": "Metalcraft — {T}: Add one mana of any color. Activate only if you control three or more artifacts.",
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add {C}.\n{T}: Target nonland permanent becomes an artifact in addition to its other types until end of turn.",
       "job": "mana",
       "also": [],
       "quiz": true,
-      "role": "Free mana once you control three artifacts.",
+      "role": "A two-mana rock that makes {C} the turn it lands.",
       "partners": [
         "Sol Ring",
-        "Everflowing Chalice",
-        "Mind Stone"
+        "Mind Stone",
+        "Thran Dynamo"
       ],
-      "bad": "It makes nothing until you have three artifacts.",
-      "without": "One fewer free mana source."
+      "bad": "Late in the game it adds only one mana.",
+      "without": "One fewer cheap rock."
     },
     {
       "name": "Mutavault",
@@ -2116,7 +2116,7 @@
       "Mana Vault",
       "Grim Monolith",
       "Metalworker",
-      "Mox Opal",
+      "Liquimetal Torque",
       "Fellwar Stone",
       "Mind Stone",
       "Thought Vessel",
@@ -2136,7 +2136,7 @@
       "Sol Ring",
       "Mana Vault",
       "Grim Monolith",
-      "Mox Opal",
+      "Liquimetal Torque",
       "Fellwar Stone",
       "Mind Stone",
       "Thought Vessel",
@@ -2223,7 +2223,6 @@
       ]
     ],
     "weak_blue": [
-      "Mox Opal",
       "Everflowing Chalice",
       "Wayfarer's Bauble",
       "Metalworker",
@@ -2231,7 +2230,6 @@
       "Eldrazi Temple"
     ],
     "not_for_one": [
-      "Mox Opal",
       "Everflowing Chalice"
     ],
     "note": "Keep two to five lands with early mana, or all three Urza lands, even when every spell is expensive. Keep one land only with two rocks you can cast from it. Dark Depths and Eye of Ugin make no mana and are not counted. Ugin's Labyrinth needs a big colourless card to hide. Temple of the False God makes nothing before five lands; do not count it as an early land.",
@@ -2433,14 +2431,14 @@
       "cards": [
         "Wastes",
         "Metalworker",
-        "Mox Opal",
+        "Everflowing Chalice",
         "Thran Dynamo",
         "Meteor Golem",
         "Ulamog, the Defiler",
         "Kozilek, Butcher of Truth"
       ],
       "call": "ship",
-      "plan": "With one land you cannot cast Metalworker or Thran Dynamo, and Mox Opal has no third artifact.",
+      "plan": "With one land you cannot cast Metalworker or Thran Dynamo, and Everflowing Chalice makes no mana until you can pay {2} to kick it.",
       "why": "It looks like three mana sources. It is really one land and nothing that helps it.",
       "open": false
     },

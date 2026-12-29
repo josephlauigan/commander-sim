@@ -1,7 +1,7 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-28",
+  "fetched": "2026-12-29",
   "deck": "molecule_man",
   "commanders": [
     "Molecule Man"
@@ -33,7 +33,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 71005
+      "popularity": 71218
     },
     {
       "id": "985-5078-5705",
@@ -66,7 +66,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 29091
+      "popularity": 29208
     },
     {
       "id": "985-2604-5078",
@@ -98,7 +98,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 25091
+      "popularity": 25185
     },
     {
       "id": "5078-5642-5705",
@@ -131,7 +131,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 18631
+      "popularity": 18720
     },
     {
       "id": "2604-5078-5642",
@@ -163,7 +163,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 17631
+      "popularity": 17722
     },
     {
       "id": "2034-2143",
@@ -187,7 +187,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1345
+      "popularity": 1346
     }
   ],
   "included_by_changing_commanders": [],
@@ -222,7 +222,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 63680,
+      "popularity": 63899,
       "missing": [
         "Foundry Inspector"
       ]
@@ -251,7 +251,7 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 56721,
+      "popularity": 56864,
       "missing": [
         "Rings of Brighthearth"
       ]
@@ -286,7 +286,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 41040,
+      "popularity": 41183,
       "missing": [
         "Cloud Key"
       ]
@@ -321,7 +321,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 26726,
+      "popularity": 26795,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -356,7 +356,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 14708,
+      "popularity": 14739,
       "missing": [
         "Semblance Anvil"
       ]
@@ -389,7 +389,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 12973,
+      "popularity": 13028,
       "missing": [
         "Staff of Domination"
       ]
@@ -424,7 +424,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 11262,
+      "popularity": 11314,
       "missing": [
         "Foundry Inspector"
       ]
@@ -453,7 +453,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10474,
+      "popularity": 10494,
       "missing": [
         "Mesmeric Orb"
       ]
@@ -488,7 +488,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9635,
+      "popularity": 9650,
       "missing": [
         "Helm of Awakening"
       ]
@@ -523,7 +523,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8492,
+      "popularity": 8533,
       "missing": [
         "Cloud Key"
       ]
@@ -558,7 +558,7 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8273,
+      "popularity": 8308,
       "missing": [
         "Rings of Brighthearth"
       ]
@@ -593,7 +593,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 7669,
+      "popularity": 7694,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -628,7 +628,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5507,
+      "popularity": 5518,
       "missing": [
         "The Immortal Sun"
       ]
@@ -663,7 +663,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4426,
+      "popularity": 4438,
       "missing": [
         "Semblance Anvil"
       ]
@@ -692,7 +692,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4189,
+      "popularity": 4206,
       "missing": [
         "Voltaic Construct"
       ]
@@ -723,7 +723,7 @@
       "mana": "{5}",
       "bracket": "O",
       "legal": true,
-      "popularity": 3355,
+      "popularity": 3370,
       "missing": [
         "Chrome Dome"
       ]
@@ -758,7 +758,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2812,
+      "popularity": 2818,
       "missing": [
         "The Immortal Sun"
       ]
@@ -787,7 +787,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1612,
+      "popularity": 1617,
       "missing": [
         "Crackdown Construct"
       ]
@@ -818,7 +818,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1589,
+      "popularity": 1595,
       "missing": [
         "Umbral Mantle"
       ]
@@ -883,7 +883,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1080,
+      "popularity": 1084,
       "missing": [
         "Cogwork Assembler"
       ]
@@ -913,6 +913,33 @@
       "popularity": 577,
       "missing": [
         "Thornbite Staff"
+      ]
+    },
+    {
+      "id": "131-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Umbilicus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 366,
+      "missing": [
+        "Umbilicus"
       ]
     },
     {
@@ -988,33 +1015,6 @@
       ]
     },
     {
-      "id": "131-3363",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Umbilicus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 361,
-      "missing": [
-        "Umbilicus"
-      ]
-    },
-    {
       "id": "3363-4933",
       "cards": [
         {
@@ -1036,7 +1036,7 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 325,
+      "popularity": 330,
       "missing": [
         "Blood Clock"
       ]
@@ -1163,7 +1163,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 260,
+      "popularity": 261,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
       ]
@@ -1190,7 +1190,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 229,
+      "popularity": 228,
       "missing": [
         "Illusionist's Bracers"
       ]
@@ -1287,7 +1287,7 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 42,
+      "popularity": 43,
       "missing": [
         "Obelisk of Undoing"
       ]

@@ -11,6 +11,9 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-29: bracket label none => 5 (JD's bracket audit; no list change)
+- Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and the list has twelve Game Changers (one Permanent Fast Mana). Tiers unchanged.
+
 ## 2026-12-27 (later): Solitude => Hullbreaker Horror (JD's choice; list change only, not simulated)
 - **Why:** JD got a Hullbreaker Horror and asked which deck fits it; this one, with the cut from the proxies. The other nonland proxies (Enlightened Tutor, Starfield of Nyx, Teferi's Protection) are in confirmed counts at their floor.
 - **Job lost:** a flash creature that exiles a creature, free by evoke, and a lifelink body.

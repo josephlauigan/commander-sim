@@ -909,25 +909,25 @@
       "without": "Five-colour mana gets harder."
     },
     {
-      "name": "Intuition",
+      "name": "Pithing Needle",
       "qty": 1,
-      "cost": "{2}{U}",
-      "mv": 3,
-      "type": "Instant",
-      "text": "Search your library for three cards and reveal them. Target opponent chooses one. Put that card into your hand and the rest into your graveyard. Then shuffle.",
-      "job": "tutor",
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "As this artifact enters, choose a card name.\nActivated abilities of sources with the chosen name can't be activated unless they're mana abilities.",
+      "job": "lock",
       "also": [
-        "backup"
+        "answer"
       ],
       "quiz": true,
-      "role": "Three cards, an opponent picks one. Name three tutors and you always get a way to Doomsday.",
+      "role": "Stops the activated abilities of one card you name, lands and planeswalkers included.",
       "partners": [
-        "Doomsday",
-        "Demonic Tutor",
-        "Yawgmoth's Will"
+        "Conqueror's Flail",
+        "Silence",
+        "Tinker"
       ],
-      "bad": "The wrong three cards let an opponent bin the one you need.",
-      "without": "One fewer instant-speed route to Doomsday."
+      "bad": "It does not stop spells or triggers, and it stops your own copy of the card too.",
+      "without": "Silence, the Flail and Teferi leave activated abilities open."
     },
     {
       "name": "Kiki-Jiki, Mirror Breaker",
@@ -1857,7 +1857,7 @@
       "quiz": true,
       "role": "Cast and play your graveyard for one turn.",
       "partners": [
-        "Intuition",
+        "Demonic Tutor",
         "Doomsday",
         "Dark Ritual"
       ],
@@ -2057,7 +2057,6 @@
       "Diabolic Tutor",
       "Beseech the Mirror",
       "Tainted Pact",
-      "Intuition",
       "Vampiric Tutor",
       "Imperial Seal",
       "Mystical Tutor",
@@ -2425,13 +2424,13 @@
         "Raffine's Tower",
         "Watery Grave",
         "Arcane Signet",
-        "Intuition",
+        "Demonic Tutor",
         "Silence",
         "Ponder"
       ],
       "call": "keep",
-      "plan": "Turn 1: Raffine's Tower, tapped. Turn 2: Watery Grave and Arcane Signet. Turn 3: fetch a Swamp, then Intuition for Demonic Tutor, Diabolic Tutor and Beseech the Mirror.",
-      "why": "Three lands, a rock, a tutor that always ends in a way to Doomsday, and Silence for the turn you go.",
+      "plan": "Turn 1: Raffine's Tower, tapped. Turn 2: Watery Grave and Arcane Signet. Turn 3: fetch a Swamp, then Demonic Tutor for Necropotence or Doomsday.",
+      "why": "Three lands, a rock, a tutor for any card, and Silence for the turn you go.",
       "open": false
     },
     {
@@ -3282,33 +3281,35 @@
         "situation": "You have the Black Lotus token. You are at 34."
       },
       {
-        "id": "b28",
+        "id": "b35",
         "board": [
-          "Necropotence",
-          "Grand Abolisher"
+          "Zirda, the Dawnwaker",
+          "Conqueror's Flail",
+          "Basalt Monolith"
         ],
         "hand": [
-          "Intuition"
+          "Pithing Needle",
+          "Walking Ballista"
         ],
-        "mana": "Plenty of mana, green and black included.",
-        "tutor": "Intuition",
-        "question": "Which three cards for Intuition make sure you get Doomsday?",
+        "mana": "Enough for the Needle and to start the Monolith.",
+        "tutor": "",
+        "question": "You go this turn. What do you name with Pithing Needle?",
         "options": [
-          "Doomsday, Demonic Tutor, Vampiric Tutor",
-          "Doomsday, Yawgmoth's Will, Dark Ritual",
-          "Doomsday, Near-Death Experience, Teferi's Protection",
-          "Demonic Tutor, Diabolic Tutor, Beseech the Mirror"
+          "Walking Ballista",
+          "Goblin Bombardment",
+          "Lightning Bolt",
+          "Basalt Monolith"
         ],
-        "best": "Demonic Tutor, Diabolic Tutor, Beseech the Mirror",
+        "best": "Goblin Bombardment",
         "ok": [],
-        "why": "Whichever one you are given can put Doomsday into your hand, and Doomsday is still in your library.",
+        "why": "The Flail stops their spells but not their activated abilities. Bombardment is the one thing left that can kill Zirda.",
         "wrong": {
-          "Doomsday, Demonic Tutor, Vampiric Tutor": "If you get a tutor, Doomsday is in your graveyard and tutors search only the library.",
-          "Doomsday, Yawgmoth's Will, Dark Ritual": "If you get Dark Ritual, Doomsday and Yawgmoth's Will are both in your graveyard.",
-          "Doomsday, Near-Death Experience, Teferi's Protection": "The opponent gives you another card, and Doomsday stays in the graveyard."
+          "Walking Ballista": "The Needle stops your own copy too, and the Ballista is how you win.",
+          "Lightning Bolt": "The Needle stops activated abilities, not spells, and the Flail already stops spells this turn.",
+          "Basalt Monolith": "Its untap is not a mana ability, so you would stop your own loop."
         },
         "open": false,
-        "situation": "You have the Black Lotus token. Doomsday is in your library."
+        "situation": "Zirda carries the Flail. An opponent has Goblin Bombardment and ten creatures."
       },
       {
         "id": "b29",

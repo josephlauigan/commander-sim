@@ -73,7 +73,7 @@
       "name": "Card draw",
       "what": "Keep cards coming so the engine does not run dry.",
       "feeds": {
-        "drain": "With Sheoldred and Blight-Priest out, each card you draw drains.",
+        "drain": "More cards find Pactdoll Terror and the other drain pieces.",
         "fill": "More cards in hand give you artifacts to discard.",
         "protect": "More cards find a counterspell."
       }
@@ -332,7 +332,7 @@
       "partners": [
         "Noctis, Prince of Lucis",
         "Pactdoll Terror",
-        "Sheoldred, the Apocalypse"
+        "Psychomancer"
       ],
       "bad": "When you need to attack, not block.",
       "without": "Fewer early blocks and cards."
@@ -534,22 +534,22 @@
       "without": "One fewer instant outlet in response to removal."
     },
     {
-      "name": "Dimir Signet",
+      "name": "Mox Opal",
       "qty": 1,
-      "cost": "{2}",
-      "mv": 2,
-      "type": "Artifact",
-      "text": "{1}, {T}: Add {U}{B}.",
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Legendary Artifact",
+      "text": "Metalcraft — {T}: Add one mana of any color. Activate only if you control three or more artifacts.",
       "job": "rock",
       "also": [],
       "quiz": true,
-      "role": "Turns one mana into blue and black.",
+      "role": "Free mana of any colour once you control three artifacts.",
       "partners": [
-        "Noctis, Prince of Lucis",
-        "Emet-Selch of the Third Seat",
-        "Sai, Master Thopterist"
+        "Ornithopter",
+        "Trinket Mage",
+        "Urza, Lord High Artificer"
       ],
-      "bad": "It needs another mana source to work, and makes no white.",
+      "bad": "It makes nothing until you have three artifacts.",
       "without": "One fewer cheap artifact and colour fixer."
     },
     {
@@ -615,25 +615,25 @@
       "without": "You lose the fastest way to load Noctis."
     },
     {
-      "name": "Exosuit Savior",
+      "name": "Ornithopter",
       "qty": 1,
-      "cost": "{2}{W}",
-      "mv": 3,
-      "type": "Creature — Human Soldier",
-      "text": "Flying\nWhen this creature enters, return up to one other target permanent you control to its owner's hand.",
-      "job": "protect",
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact Creature — Thopter",
+      "text": "Flying",
+      "job": "outlet",
       "also": [
-        "recast"
+        "rock"
       ],
       "quiz": true,
-      "role": "Returns your permanent to hand, so a recast artifact starts fresh.",
+      "role": "A free artifact: it turns on Mox Opal, sets off Pactdoll Terror and is cheap to sacrifice.",
       "partners": [
-        "The Mightstone and Weakstone",
-        "Noxious Gearhulk",
-        "Cryogen Relic"
+        "Mox Opal",
+        "Sai, Master Thopterist",
+        "Thopter Foundry"
       ],
-      "bad": "With nothing worth returning it is a 2/2 flier.",
-      "without": "A finality artifact is harder to reuse."
+      "bad": "Alone it is a 0/2 that does nothing.",
+      "without": "One fewer free artifact to cast, recast and sacrifice."
     },
     {
       "name": "Exsanguinate",
@@ -884,7 +884,7 @@
       "role": "Every time you gain life, each opponent loses 1.",
       "partners": [
         "Pactdoll Terror",
-        "Sheoldred, the Apocalypse",
+        "Psychomancer",
         "Thopter Foundry"
       ],
       "bad": "With no source of life gain it is only a 3/2.",
@@ -1149,25 +1149,25 @@
       "without": "One fewer artifact for Urza and affinity."
     },
     {
-      "name": "Sheoldred, the Apocalypse",
+      "name": "Psychomancer",
       "qty": 1,
-      "cost": "{2}{B}{B}",
-      "mv": 4,
-      "type": "Legendary Creature — Phyrexian Praetor",
-      "text": "Deathtouch\nWhenever you draw a card, you gain 2 life.\nWhenever an opponent draws a card, they lose 2 life.",
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Artifact Creature — Necron Wizard",
+      "text": "Flying\nHarbinger of Despair — Whenever this creature or another nontoken artifact you control is put into a graveyard from the battlefield or is put into exile from the battlefield, target opponent loses 1 life and you gain 1 life.",
       "job": "drain",
       "also": [
-        "draw"
+        "recast"
       ],
       "quiz": true,
-      "role": "Your draws gain life and their draws cost them life.",
+      "role": "Drains when a nontoken artifact of yours dies or is exiled, so a recast artifact drains as it leaves.",
       "partners": [
+        "Thopter Foundry",
         "Marauding Blight-Priest",
-        "Gix, Yawgmoth Praetor",
-        "The Theorist, Jace Beleren"
+        "Noctis, Prince of Lucis"
       ],
-      "bad": "It draws removal, and artifacts entering do nothing for it unless they draw cards.",
-      "without": "You lose the drain that works with no artifacts."
+      "bad": "It needs a way to sacrifice artifacts, and it ignores tokens.",
+      "without": "You lose the drain that sees finality artifacts leave."
     },
     {
       "name": "Skullclamp",
@@ -1206,7 +1206,7 @@
       "role": "Makes Treasures when opponents draw, each one an artifact entering.",
       "partners": [
         "Pactdoll Terror",
-        "Sheoldred, the Apocalypse",
+        "Karn, Scion of Urza",
         "Urza, Lord High Artificer"
       ],
       "bad": "Late, against opponents with spare mana to pay.",
@@ -1389,7 +1389,7 @@
       "partners": [
         "Noctis, Prince of Lucis",
         "Gandalf the White",
-        "Exosuit Savior"
+        "Priest of Yawgmoth"
       ],
       "bad": "Its mana cannot cast nonartifact spells.",
       "without": "You lose a flexible card worth casting twice."
@@ -1410,7 +1410,6 @@
       "quiz": true,
       "role": "Draws on each opponent's turn, and can bounce one thing from each opponent.",
       "partners": [
-        "Sheoldred, the Apocalypse",
         "Skullclamp",
         "Barrin, Master Wizard"
       ],
@@ -1754,7 +1753,7 @@
       "quiz": true,
       "role": "Your creatures that connect draw a card for 1 life each. For seven mana, discarded cards become free spells from an opponent.",
       "partners": [
-        "Sheoldred, the Apocalypse",
+        "Psychomancer",
         "Thopter Foundry",
         "Baleful Strix"
       ],
@@ -1876,7 +1875,7 @@
       "Underground River",
       "Watery Grave",
       "Arcane Signet",
-      "Dimir Signet",
+      "Mox Opal",
       "Talisman of Dominance",
       "Spire of Industry"
     ],
@@ -1884,7 +1883,7 @@
     "rock": [
       "Sol Ring",
       "Arcane Signet",
-      "Dimir Signet",
+      "Mox Opal",
       "Talisman of Dominance",
       "Talisman of Progress"
     ],
@@ -1898,7 +1897,7 @@
     "engine": [
       "Pactdoll Terror",
       "Marauding Blight-Priest",
-      "Sheoldred, the Apocalypse",
+      "Psychomancer",
       "Imotekh the Stormlord",
       "Sai, Master Thopterist",
       "Thopter Foundry",
@@ -1919,11 +1918,15 @@
       "rocks_for_one": 2,
       "max": 5
     },
-    "note": "Keep two to five lands with a black source. One land works only with Sol Ring and a second rock. Spire of Industry makes colours only once you control an artifact. Noctis also needs white and blue.",
+    "note": "Keep two to five lands with a black source. One land works only with Sol Ring and a second rock. Mox Opal makes nothing until you control three artifacts. Spire of Industry makes colours only once you control an artifact. Noctis also needs white and blue.",
     "weak_blue": [
-      "Spire of Industry"
+      "Spire of Industry",
+      "Mox Opal"
     ],
-    "check_mana": true
+    "check_mana": true,
+    "not_for_one": [
+      "Mox Opal"
+    ]
   },
   "hands": [
     {
@@ -1948,13 +1951,13 @@
         "Port Town",
         "Swamp",
         "Plains",
-        "Dimir Signet",
+        "Talisman of Dominance",
         "Sai, Master Thopterist",
         "Thopter Foundry",
         "Chromatic Star"
       ],
       "call": "keep",
-      "plan": "Turn 1: Port Town, showing Plains. Turn 2: Swamp and Dimir Signet. Turn 3: Plains, Sai, then Chromatic Star for a Thopter. Turn 4: Thopter Foundry, then sacrifice the Star for a Thopter and a card.",
+      "plan": "Turn 1: Port Town, showing Plains. Turn 2: Swamp and Talisman of Dominance. Turn 3: Plains, Sai, then Chromatic Star for a Thopter. Turn 4: Thopter Foundry, then sacrifice the Star for a Thopter and a card.",
       "why": "All three colours, a ramp artifact and Sai with cheap artifacts behind. The Star stays castable from the graveyard later.",
       "open": false
     },
@@ -2060,13 +2063,13 @@
         "Underground River",
         "Command Tower",
         "Swamp",
-        "Dimir Signet",
+        "Talisman of Dominance",
         "Alpharael, Dreaming Acolyte",
         "Noxious Gearhulk",
         "Pactdoll Terror"
       ],
       "call": "keep",
-      "plan": "Turn 1: Underground River. Turn 2: Swamp and Dimir Signet. Turn 3: Command Tower and Pactdoll Terror. Turn 4: Noctis. Later, Alpharael can discard Noxious Gearhulk for Noctis to cast.",
+      "plan": "Turn 1: Underground River. Turn 2: Swamp and Talisman of Dominance. Turn 3: Command Tower and Pactdoll Terror. Turn 4: Noctis. Later, Alpharael can discard Noxious Gearhulk for Noctis to cast.",
       "why": "Good colours, a rock, a drain piece and a way to put Gearhulk in the graveyard.",
       "open": false
     },
@@ -2159,7 +2162,7 @@
         "Tezzeret the Seeker",
         "Myr Battlesphere",
         "Damnation",
-        "Exosuit Savior"
+        "Barrin, Master Wizard"
       ],
       "call": "ship",
       "plan": "Your first play is on turn 3 at the earliest, and only if you draw a third land.",
@@ -2463,9 +2466,9 @@
         "situation": "Opponents are each at 10."
       },
       {
-        "id": "s27",
+        "id": "s38",
         "board": [
-          "Sheoldred, the Apocalypse",
+          "Psychomancer",
           "Marauding Blight-Priest",
           "Talisman of Progress"
         ],
@@ -2475,7 +2478,7 @@
         ],
         "mana": "From lands: {U}{U}{B} and four more.",
         "tutor": "",
-        "question": "Which order gets the most cards and drain?",
+        "question": "Which order gets the most cards?",
         "options": [
           "Deadly Dispute, then Archmage of Runes",
           "Archmage of Runes, then Deadly Dispute",
@@ -2484,10 +2487,10 @@
         ],
         "best": "Archmage of Runes, then Deadly Dispute",
         "ok": [],
-        "why": "With Archmage out, Deadly Dispute costs one mana less and draws a third card. Each card makes Sheoldred gain you 2, and each gain is 1 drain from Blight-Priest: 3.",
+        "why": "With Archmage out, Deadly Dispute costs one mana less and draws a third card. The drain is the same in either order: the Talisman leaving sets off Psychomancer, and the life you gain sets off Blight-Priest.",
         "wrong": {
-          "Deadly Dispute, then Archmage of Runes": "Dispute resolves before Archmage is in play: two cards and 2 drain, at full price.",
-          "Deadly Dispute alone, holding Archmage": "Two cards and 2 drain, and five mana goes unused.",
+          "Deadly Dispute, then Archmage of Runes": "Dispute resolves before Archmage is in play: two cards, at full price.",
+          "Deadly Dispute alone, holding Archmage": "Two cards, and five mana goes unused.",
           "Archmage alone, holding Deadly Dispute": "No cards and no drain this turn, though you have the mana for the Dispute."
         },
         "open": false,
@@ -2670,34 +2673,34 @@
         "situation": "No Gandalf or other triggers; all three opponents are present."
       },
       {
-        "id": "s18",
+        "id": "s39",
         "board": [
           "Noctis, Prince of Lucis",
-          "Pactdoll Terror",
-          "The Mightstone and Weakstone"
+          "Psychomancer",
+          "Marauding Blight-Priest",
+          "Thopter Foundry",
+          "Ichor Wellspring"
         ],
-        "hand": [
-          "Exosuit Savior"
-        ],
-        "mana": "From lands: {W} and five more. The Mightstone and Weakstone is untapped.",
+        "hand": [],
+        "mana": "{1} untapped.",
         "tutor": "",
-        "question": "Which sequence works?",
+        "question": "You sacrifice the Wellspring to Thopter Foundry. What happens?",
         "options": [
-          "Tap the Stones, cast Savior, return them, cast them again",
-          "Cast Savior, return the Stones, then tap them to help recast them",
-          "Pay for Savior with the Stones' mana, recast them with lands",
-          "Cast Savior as a 2/2 flyer and return nothing"
+          "Each opponent loses 1, and Psychomancer does nothing",
+          "Each opponent loses 2, one of them loses 1 more, and you draw nothing",
+          "Each opponent loses 2, one of them loses 1 more, and you draw a card",
+          "Each opponent loses 3, and you draw nothing"
         ],
-        "best": "Tap the Stones, cast Savior, return them, cast them again",
+        "best": "Each opponent loses 2, one of them loses 1 more, and you draw nothing",
         "ok": [],
-        "why": "Tap the Stones first: {C}{C} floats. Savior (three lands) returns them, and that mana plus three lands casts them from your hand. Two cards, 1 drain, and no finality counter, so they can be recast later.",
+        "why": "Psychomancer sees the Wellspring go to exile: one opponent loses 1 and you gain 1. The Foundry gains you 1 more. Each of those two gains makes every opponent lose 1.",
         "wrong": {
-          "Cast Savior, return the Stones, then tap them to help recast them": "Once they are in your hand they cannot be tapped. Three lands are left, and the Stones cost five.",
-          "Pay for Savior with the Stones' mana, recast them with lands": "That mana cannot be spent on nonartifact spells, and Savior is not an artifact.",
-          "Cast Savior as a 2/2 flyer and return nothing": "No cards. Returning the Stones removes the finality counter and draws two again."
+          "Each opponent loses 1, and Psychomancer does nothing": "Psychomancer also counts artifacts that are exiled from the battlefield.",
+          "Each opponent loses 2, one of them loses 1 more, and you draw a card": "The finality counter exiles the Wellspring. It draws only when it goes to the graveyard.",
+          "Each opponent loses 3, and you draw nothing": "Psychomancer's own drain hits one opponent, not all of them."
         },
         "open": false,
-        "situation": "The Mightstone and Weakstone was cast from your graveyard and has a finality counter. You want cards."
+        "situation": "Ichor Wellspring was cast from your graveyard and has a finality counter."
       },
       {
         "id": "s19",
@@ -2873,7 +2876,7 @@
           "Emry casts both of them this turn": "Emry has to tap, so she gives one card a turn."
         },
         "open": false,
-        "situation": "Ichor Wellspring and Dimir Signet are in your graveyard. Emry is untapped and can tap. You are at 16."
+        "situation": "Ichor Wellspring and Arcane Signet are in your graveyard. Emry is untapped and can tap. You are at 16."
       },
       {
         "id": "s28",

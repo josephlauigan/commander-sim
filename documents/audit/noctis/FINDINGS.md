@@ -7,6 +7,19 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-29: Psychomancer, Mox Opal and Ornithopter; Bracket 3 => 4 (JD's choice; list change only, not simulated)
+- **Swaps:** Sheoldred, the Apocalypse => Psychomancer; Dimir Signet => Mox Opal; Exosuit Savior => Ornithopter.
+- **Why:** JD's table removes Sheoldred at once, so she was a poor drain piece for Noctis to wait for. JD wanted Mox Opal here, where it can be recast.
+- **Jobs lost:** a drain that needs no artifacts (each draw step), a 4/5 deathtouch body and a removal decoy; a rock that works with no other artifact; a return to hand that resets a finality artifact (Barrin still does it, for creatures only).
+- **Jobs gained:** a two-mana drain that also counts artifacts being exiled, so a finality artifact drains as it leaves; mana of any colour for {0}; a free artifact for Mox Opal, Sai, Pactdoll Terror, Urza and Thopter Foundry. Trinket Mage, Tezzeret the Seeker and Urza's Saga find Opal and Ornithopter.
+- **Costs:** Psychomancer hits one opponent, ignores tokens and needs an outlet; Opal is slower than the Signet when artifacts are short.
+- **Counts:** artifacts 24 => 26, white cards 6 => 5, Game Changers 2 => 3 (one Permanent Fast Mana).
+- **Bracket:** 4 under Wizards' 2026-12-14 Brackets update, for Mox Opal alone. Tiers stay t3-t4.
+- **Recorded minimums:** all hold. Psychomancer takes Sheoldred's place in "Drain pieces Noctis waits for" (3, min 3) and "Drain engine"; Mox Opal takes the Signet's in "Mana artifacts" (5, min 5); the Game Changer maximum follows the bracket, 3 => 6.
+- **Ownership:** Mox Opal is `have` (from Molecule Man); Psychomancer and Ornithopter are `proxy`, PROVISIONAL. **Spellbook:** refetched, 0 included, 43 near-misses.
+- **Engine facts (after the verdict):** Psychomancer is Partial (body only; its drain is not modelled), so a sim does not measure it. Mox Opal and Ornithopter are Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck noctis --swap` with the three pairs (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-28: eight cards from the Mikaeus and old Lurrus decks (JD's choice; list change only, not simulated)
 - **Swaps:** Kitesail Freebooter => Lotho, Corrupt Shirriff; Dismember => Anguished Unmaking; Ray of Erasure => Priest of Yawgmoth; Extinguish the Light => Liliana, the Last Hope; Night's Whisper => Gix, Yawgmoth Praetor; Unearth => Corpse Dance; Plains => Isolated Chapel; Swamp => Caves of Koilos.
 - **Why:** the Mikaeus and Lurrus decks became one and JD wanted these cards to keep a deck. All eight are JD's own.

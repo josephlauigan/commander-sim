@@ -29,9 +29,14 @@ fn test_your_decks() {
     );
     assert_eq!(d["noctis"]["name"], "Noctis Prince of Lucis"); // the deck file's commander line
     assert_eq!(d["noctis"]["commander"], "Noctis, Prince of Lucis"); // the card the engine (and image) uses
-    assert_eq!(d["noctis"]["bracket"], 3);
-    assert_eq!(d["arzakon"]["bracket"], 4);
-    assert!(d["arzakon"]["game_changers"].as_array().unwrap().len() > 3); // Bracket 4: above the three of Bracket 3
+    assert_eq!(d["noctis"]["bracket"], 4);
+    assert_eq!(d["arzakon"]["bracket"], 5);
+    assert_eq!(d["lurrus"]["bracket"], 5);
+    assert_eq!(d["tymna_esior"]["bracket"], 5);
+    assert_eq!(d["loot"]["bracket"], 4);
+    assert_eq!(d["molecule_man"]["bracket"], 4);
+    assert_eq!(d["captain_sisay"]["bracket"], 3);
+    assert!(d["arzakon"]["game_changers"].as_array().unwrap().len() > 6); // Bracket 5: above the six of Bracket 4
     for x in d.values() {
         for k in ["key", "commander", "name", "bracket", "game_changers", "win_rates"] {
             assert!(x.get(k).is_some(), "{} lacks {k}", x["key"]);

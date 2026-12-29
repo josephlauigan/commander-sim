@@ -975,9 +975,9 @@ mod tier_tests {
             ("noctis", &["t3", "t4"], None),
             ("tymna_esior", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
             ("loot", &["t4", "t5"], None),        // Bracket 4, registered 2026-12-19 (took the scion slot)
-            ("lurrus", &["t4", "t5"], None),      // Bracket 4 since 2026-12-28 (the Mikaeus deck merged into it)
+            ("lurrus", &["t4", "t5"], None),      // Bracket 5, 2026-12-28 (the Mikaeus deck merged into it)
             ("captain_sisay", &["t3", "t4"], None), // Bracket 3, 2026-12-19
-            ("arzakon", &["t4", "t5"], None),     // Bracket 4, registered 2026-12-14
+            ("arzakon", &["t4", "t5"], None),     // Bracket 5, registered 2026-12-14
         ];
         assert_eq!(f.mine.len(), want.len());
         for (k, t, fmt) in want {

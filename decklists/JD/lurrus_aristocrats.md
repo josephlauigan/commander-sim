@@ -1,13 +1,13 @@
-# Lurrus of the Dream-Den — Sacrifice Loops and Drain (Bracket 4)
+# Lurrus of the Dream-Den — Sacrifice Loops and Drain (Bracket 5)
 
-A Bracket 4 sacrifice deck: cheap bodies and free outlets feed a wall of death and life-gain drains, and several infinite loops end the game. Lurrus of the Dream-Den commands and casts a cheap piece back from the graveyard every turn; Mikaeus, the Unhallowed is in the 99 and turns one body and a free outlet into a loop. Every card and land is black or colourless: Lurrus is cast with black mana alone.
+A Bracket 5 sacrifice deck: cheap bodies and free outlets feed a wall of death and life-gain drains, and several infinite loops end the game. Lurrus of the Dream-Den commands and casts a cheap piece back from the graveyard every turn; Mikaeus, the Unhallowed is in the 99 and turns one body and a free outlet into a loop. Every card and land is black or colourless: Lurrus is cast with black mana alone.
 
 ---
 
 ## At a glance
 
 > - **Commander:** Lurrus of the Dream-Den ({1}{W/B}{W/B}, 3/2 lifelink; {1}{B}{B} casts him).
-> - **Bracket:** 4. Ten Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb,
+> - **Bracket:** 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers. Ten Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb,
 >   Bolas's Citadel, Orcish Bowmasters, Tergrid, God of Fright), six tutor spells, several infinite lines (see "Bracket and Rule 0"), no extra turns, no mass land destruction.
 > - **The engine:** bodies (Bitterblossom, Gravecrawler, Jadar, Pawn of Ulamog's Spawn, Grave Titan's Zombies) go to a free outlet
 >   (Viscera Seer, Carrion Feeder, the Altars, Yawgmoth, Warren Soultrader); each death drains through a payoff.
@@ -180,7 +180,7 @@ Most likely to resolve first. A free outlet here is Viscera Seer, Carrion Feeder
 
 ## Bracket and Rule 0
 
-Bracket 4. Tell the table before the game:
+Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and this deck has ten (three of them Permanent Fast Mana, which Bracket 4 would allow). Bracket 5 has no limits and is not only cEDH; this is not a cEDH list. Tell the table before the game:
 
 - **Ten Game Changers** and six tutor spells (Demonic Tutor, Diabolic Intent, Vampiric Tutor, Imperial Seal, Diabolic Tutor, Profane Tutor).
 - **Several infinite lines:**

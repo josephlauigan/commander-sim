@@ -7,7 +7,7 @@ The deck's living list of strengths and weaknesses and what was tested.
 **List:** `decklists/JD/arzakon_doomsday.md`, registered 2026-12-14 (JD's design; the guide is in PR #533). Commander: Arzakon (Garth One-Eye until 2026-12-14, now in the 99). Tiers t4 and t5 (JD's choice of the Bracket 4 tiers, 2026-12-14).
 
 ## Plan (what the deck is meant to do)
-- **Engine:** tutors (12 since 2026-12-27, Tinker counted) find Doomsday or the pieces; Doomsday builds the five-card pile that suits the board; Necropotence, Brainstorm or the draw step draws it. Yawgmoth's Bargain is a second life-for-cards engine (it draws at once, so no flash source, but it cannot pay more life than the library has cards).
+- **Engine:** tutors (11 since 2026-12-29, Tinker counted) find Doomsday or the pieces; Doomsday builds the five-card pile that suits the board; Necropotence, Brainstorm or the draw step draws it. Yawgmoth's Bargain is a second life-for-cards engine (it draws at once, so no flash source, but it cannot pay more life than the library has cards).
 - **Piles:** Near-Death Experience; Zirda with Basalt Monolith and Walking Ballista; Sneak Attack with Kiki-Jiki and Zealous Conscripts; Aggravated Assault with Sword of Feast and Famine (the weakest).
 - **Without Doomsday:** Tinker or Sneak Attack into Blightsteel Colossus (infect: ten poison loses, so one hit per opponent; Sneak Attack gives it haste but it is shuffled back at the end step); Basalt Monolith with Zirda or Rings of Brighthearth into Walking Ballista.
 - **Win:** Near-Death Experience at the next upkeep, with Teferi's Protection holding the life total at 1 and Silence or a static lock (Grand Abolisher, Conqueror's Flail, Teferi, Time Raveler) stopping responses; Flare of Fortitude covers the upkeep. Arzakon's Black Lotus token (−3, the turn he lands) pays the {W}{W}{W}.
@@ -15,6 +15,15 @@ The deck's living list of strengths and weaknesses and what was tested.
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
+
+## 2026-12-29: Intuition => Pithing Needle; bracket label 4 => 5 (JD's choice; list change only, not simulated)
+- **Job lost:** an instant that always ended in a Doomsday tutor, but cost {2}{U} and then the tutor's own mana. JD keeps Relic of Sauron, JD's own card.
+- **Job gained:** an answer to one card's activated abilities. Silence, Conqueror's Flail and Teferi, Time Raveler stop spells only; Grand Abolisher misses lands and planeswalkers. Enlightened Tutor finds it and Tinker can sacrifice it.
+- **Counts:** tutors 12 => 11; Doomsday finders 10 => 9 (min 9, no room to cut); artifacts 16 => 17; Game Changers 14 => 13. All recorded minimums hold.
+- **Bracket:** 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers. A label change only; tiers stay t4-t5.
+- **Ownership:** Pithing Needle is `proxy`, PROVISIONAL. **Spellbook:** refetched, the same eight included lines.
+- **Engine facts (after the verdict):** Pithing Needle is Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck arzakon --swap "Intuition=>Pithing Needle"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## 2026-12-27 (later again): Voice of Victory => Snap (JD's own tagged list; list change only, not simulated)
 - **Job lost:** a lock on opponents' spells on our turn, on a white creature (also Flare of Fortitude fodder).
