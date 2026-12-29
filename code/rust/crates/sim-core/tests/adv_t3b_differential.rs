@@ -1,4 +1,4 @@
-//! Adversarial T3b differential: whole seeded games, every registered deck (JD's eight live decks and the pool decks) plus
+//! Adversarial T3b differential: whole seeded games, every registered deck (JD's seven live decks and the pool decks) plus
 //! listener-heavy pods, written as per-game files so the T3a tip and T3b can be compared with `diff -r`.
 //!
 //! Run on each build with `T3B_ADV_DIR=<dir>`; without it the test only plays the games and prints the digests.
@@ -101,7 +101,7 @@ fn every_registered_deck_in_a_rotating_pod() {
 #[ignore = "plays about 200 full games; run on demand"]
 fn listener_and_wipe_heavy_pods() {
     let pods: Vec<(&str, Vec<&str>)> = vec![
-        ("jd-listeners", vec!["lurrus", "mikaeus", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"]),
+        ("jd-listeners", vec!["lurrus_edicts_retired", "mikaeus_retired", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"]),
         (
             "vamp-aristo",
             vec![
@@ -118,14 +118,14 @@ fn listener_and_wipe_heavy_pods() {
         (
             "mixed",
             vec![
-                "lurrus",
+                "lurrus_edicts_retired",
                 "edgar-markov-mardu-vampires",
                 "zur-esper-enchantment-control",
                 "tergrid-mono-black-disruption",
             ],
         ),
         ("mine", vec!["jin_gitaxias_retired", "captain_sisay", "scion_dragons_retired", "tymna_esior"]),
-        ("mine2", vec!["sheoldred_unused_placeholder", "molecule_man", "noctis", "mikaeus"]),
+        ("mine2", vec!["sheoldred_unused_placeholder", "molecule_man", "noctis", "mikaeus_retired"]),
     ];
     let mut lines = vec![];
     for (name, keys) in &pods {
@@ -153,7 +153,7 @@ fn random_pods() {
     let all = all_keys();
     let heavy: Vec<&str> = [
         "lurrus",
-        "mikaeus",
+        "mikaeus_retired",
         "noctis",
         "molecule_man",
         "edgar-markov-mardu-vampires",

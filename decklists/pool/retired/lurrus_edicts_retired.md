@@ -1,3 +1,5 @@
+> **Retired 2026-12-28:** the Lurrus deck is rebuilt around the Mikaeus combo plan (`decklists/JD/lurrus_aristocrats.md`, key `lurrus`). This list is kept as the test seat `lurrus_edicts_retired`; it is not simulated.
+
 # Lurrus of the Dream-Den — Sacrifice Lock and Edicts (Bracket 3)
 
 A white-black Bracket 3 deck that makes the table sacrifice its creatures, one body a turn. Lurrus sits in the command zone and recasts a cheap permanent from the graveyard every turn; the bodies feed Grave Pact, Dictate of Erebos and Butcher of Malakir, ten edicts clear the rest, and reanimated finishers and drain creatures close the game. White adds exile and answers for noncreature permanents.

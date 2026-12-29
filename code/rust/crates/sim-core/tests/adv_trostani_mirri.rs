@@ -605,8 +605,8 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         ("Finishers", 3),
         ("Tutors", 6),
         ("Removal", 7),
-        ("Protection", 6),
-        ("Cards and value", 10),
+        ("Protection", 7),
+        ("Cards and value", 9),
     ] {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
     }

@@ -196,18 +196,18 @@ rule file still cites it (the PR text and `decklists/CHANGELOG.md` are the recor
 ## Opponent tiers
 
 Each of JD's decks is simulated only against the opponent tiers listed for it in `code/data/my_decks.toml` (`tiers = [...]`,
-also exported to `code/data/decks.json`). The eight live decks:
+also exported to `code/data/decks.json`). The seven live decks:
 - molecule_man t4-t5 (colourless Eldrazi ramp list, registered 2026-12-11 as `ulamog` with Ulamog, the Infinite Gyre as commander; Molecule Man since 2026-12-14, Ulamog in the 99; renamed to `molecule_man` 2026-12-17, and `--deck ulamog` is now refused);
 - noctis t3-t4 (Noctis, Prince of Lucis Esper artifact-recast list, Bracket 3, W/U/B: every artifact cast once from hand and once from the graveyard; since 2026-12-17 this is the old Emet-Selch deck rebuilt around Noctis; the key was `emet_selch` 12/05-12/17 (the Dimir spells engine, registered 11/26 as a UB sacrifice and recursion list), `thraximundar` until 12/05 and `marchesa` until 12/03; `--deck emet_selch` is now refused and `--deck marchesa` gets the generic unknown-deck error);
 - tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
 - loot t4-t5 (Loot, the Pathfinder R/G/U Dragons, Treasure and blink list, Bracket 4; since 2026-12-27 this is the old Zirda deck rebuilt around Loot; the key was `zirda` 12/19-12/27 (Zirda, the Dawnwaker was its commander and is now in the Arzakon 99) and `--deck zirda` is now refused; it took the slot of the retired `scion` deck, and `--deck scion` and `--deck urdragon` are refused with a pointer to `loot`);
-- lurrus t3-t4 (Lurrus of the Dream-Den W/B sacrifice-lock and edicts list, Bracket 3; since 2026-12-17 this is the old Noctis deck rebuilt around Lurrus; the key was `noctis` 12/16-12/17 and `thraximundar` 12/11-12/16 (Thraximundar was its commander until 12/12, Noctis until 12/17), and `--deck thraximundar` is now refused with a pointer to `lurrus`);
+- lurrus t4-t5 (Lurrus of the Dream-Den sacrifice-loop and drain list, Bracket 4, every card black or colourless; since 2026-12-28 this is the old Mikaeus deck's list and plan with Lurrus as commander and Mikaeus, the Unhallowed in the 99. The W/B sacrifice-lock and edicts list that had the key 2026-12-17 to 2026-12-28 (Bracket 3, t3-t4) is the test seat `lurrus_edicts_retired`; its key was `noctis` 12/16-12/17 and `thraximundar` 12/11-12/16, and `--deck thraximundar` is now refused with a pointer to `lurrus`);
 - captain_sisay t3-t4 (Captain Sisay Bracket 3 legends toolbox list, Bracket 3 and tiers t3-t4 since 2026-12-19 (it was Bracket 4, t4-t5); since 2026-12-20 Captain Sisay is the commander and Emiel the Blessed is in the 99; the key was `emiel` 12/08-12/20 (`--deck emiel` is now refused with a pointer to `captain_sisay`) and `trostani` until 2026-12-08 (`--deck trostani` gets the generic unknown-deck error));
-- arzakon t4-t5 (Arzakon Bracket 4 five-colour Doomsday list (Near-Death Experience and, since 2026-12-27, Zirda, Sneak Attack and extra-combat piles), registered 2026-12-14 as `garth` with Garth One-Eye as commander, Arzakon since 2026-12-14; the key was `garth` until 2026-12-16, and `--deck garth` is now refused; the key `arzakon` was the Cali Arzakon deck's until 2026-11-29);
-- mikaeus t4-t5 (Mikaeus, the Unhallowed mono-black sacrifice and drain list, registered 2026-12-11 as `mikaeus`, renamed `bontu` later that day and back to `mikaeus` on 2026-12-19; `--deck bontu` is now refused; Bontu the Glorified was its commander from 2026-12-11 later until 2026-12-19 and is now in the 99).
+- arzakon t4-t5 (Arzakon Bracket 4 five-colour Doomsday list (Near-Death Experience and, since 2026-12-27, Zirda, Sneak Attack and extra-combat piles), registered 2026-12-14 as `garth` with Garth One-Eye as commander, Arzakon since 2026-12-14; the key was `garth` until 2026-12-16, and `--deck garth` is now refused; the key `arzakon` was the Cali Arzakon deck's until 2026-11-29).
 
 Keys that are no longer in `code/data/my_decks.toml` (retired, not simulated; a retired list that remains is a test seat only,
 and the card code stays in the engine):
+- mikaeus was t4-t5 (Mikaeus, the Unhallowed mono-black sacrifice and drain list, registered 2026-12-11; the key was `bontu` 12/11-12/19 while Bontu the Glorified was the commander), retired 2026-12-28 (JD merged it into `lurrus`), list kept as test seat `mikaeus_retired`; `--deck mikaeus` and `--deck bontu` are now refused with a pointer to `lurrus`;
 - jin_gitaxias was t4-t5 (Jin-Gitaxias, Progress Tyrant mono-blue artifact and infinite-mana list; the key was `karn_reforged` until 2026-12-21), retired 2026-12-27 (JD broke the deck up: its real cards replaced proxies in six other decks, and no deck replaces it), list kept as test seat `jin_gitaxias_retired`; `--deck jin_gitaxias` and `--deck karn_reforged` are now refused;
 - sheoldred was t3-t4 (band 2), gix was t4-t5 (registered 12/01) and karn_gilded was t4-t5: all three retired 2026-12-11 (JD; the four-deck reshuffle; their lists remain as test seats);
 - yshtola was t5 (band 1);
@@ -264,7 +264,7 @@ Before you propose a card for one of JD's decks (or test, model or buy-advise it
 1. **Commander legality**: `legalities.commander` must be `legal` (Scryfall: `code/data/scryfall_cache.json`, or
    `https://api.scryfall.com/cards/named?exact=<name>`). Banned or not legal: don't propose it (Primeval Titan,
    10/18).
-2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Noctis is W/U/B; Molecule Man is colourless; Captain Sisay is G/W).
+2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Lurrus is W/B; Noctis is W/U/B; Molecule Man is colourless; Captain Sisay is G/W).
 3. **The cut is in the current list**: fetch origin/main first and check the card out is in that deck's `cards` in
    `code/data/decks.json`; FINDINGS files can name cards that have since left.
 

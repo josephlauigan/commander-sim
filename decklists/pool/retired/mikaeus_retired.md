@@ -1,3 +1,5 @@
+> **Retired 2026-12-28:** the deck is merged into the Lurrus deck (`decklists/JD/lurrus_aristocrats.md`, key `lurrus`), with Mikaeus in its 99. This list is kept as the test seat `mikaeus_retired`; it is not simulated.
+
 # Mikaeus, the Unhallowed — Mono-Black Sacrifice and Drain (Bracket 4)
 
 A mono-black Bracket 4 deck: cheap bodies and sacrifice outlets feed a wall of death and life-gain drains, and Mikaeus, the Unhallowed commands: once he is out, every non-Human has undying, so a sacrifice engine runs without a card cost and several loops need only Mikaeus, one card and a free outlet. Bontu the Glorified is in the 99 as an indestructible outlet that drains for {1}{B}.

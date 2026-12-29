@@ -1002,7 +1002,7 @@ const TO_FIX: &[&str] = &[
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
     "tymna_esior: Hullbreaker Horror (Main1)", // found 2026-12-27 (JD put it in the Tymna/Esior list): the cast trigger ("choose up to one": return a spell or a nonland permanent) resolves without asking the person; cause not investigated, open for JD (not accepted).
     "noctis: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 in the Jin-Gitaxias list, in the Noctis list since 2026-12-27: the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
-    "mikaeus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
+    "lurrus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
     "loot: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (Start)", // found 2026-12-19 (JD put it in the Zirda list): the driven chapter ("you may discard up to two cards, then draw that many") resolves without asking; cause not investigated, open for JD (not accepted).
     "loot: Goldspan Dragon (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the attack/target Treasure trigger resolves without asking the person; cause not investigated, open for JD (not accepted).
     "loot: Grenzo, Havoc Raiser (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the combat-damage "choose one" resolves without asking the person; cause not investigated, open for JD (not accepted).
@@ -1012,11 +1012,7 @@ const TO_FIX: &[&str] = &[
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
     (
-        "lurrus: Liliana, Dreadhorde General (Activate(0))",
-        "no choice for her controller: the probe drives the -9, where each opponent chooses what they keep (a person who is the opponent is asked, impls/rules.rs); her -4 asks the person through `edict_nth`",
-    ),
-    (
-        "mikaeus: Necropotence (Discard)",
+        "lurrus: Necropotence (Discard)",
         "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
     ),
     (
@@ -1028,7 +1024,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
     ),
     (
-        "mikaeus: Mirkwood Bats (Token)",
+        "lurrus: Mirkwood Bats (Token)",
         "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
     ),
     (
@@ -1073,16 +1069,8 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-13 (JD put it in the Noctis list): Partial: Grand Strategist (beginning of combat, another target artifact creature gets +2/+2 and menace) is unparsed, so no trigger fires in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "mikaeus: The Soul Stone",
+        "lurrus: The Soul Stone",
         "the upkeep return needs Harnessed; the driven moments never harness the stone (common::soul_stone_upkeep asks a person when harnessed); PT-unprobed (documents/engine-limits.md, open)",
-    ),
-    (
-        "lurrus: Chrome Companion",
-        "found 2026-12-18 (JD put it in the Lurrus list): Partial: the {2},{T} graveyard-to-library ability has no card code (the ability its Partial note names), so it did not fire in the driven moments; open for JD (not accepted).",
-    ),
-    (
-        "lurrus: Varragoth, Bloodsky Sire",
-        "Partial, body only: Boast is unmodelled, and the driven moments do not attack; PA-varragoth and PT-unprobed (documents/engine-limits.md, open)",
     ),
     (
         "tymna_esior: Parallax Wave",

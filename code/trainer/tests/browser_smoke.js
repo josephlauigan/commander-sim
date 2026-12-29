@@ -20,7 +20,7 @@ const shotsAt = process.argv.indexOf('--shots');
 const SHOTS = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
 const FIXTURE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixture_deck.json'), 'utf8'));
 const DECK = useFixture ? FIXTURE
-  : JSON.parse(fs.readFileSync(path.join(ROOT, 'decks', 'mikaeus.json'), 'utf8'));
+  : JSON.parse(fs.readFileSync(path.join(ROOT, 'decks', 'lurrus.json'), 'utf8'));
 const KEY = 'piloting-trainer:v1:' + DECK.key;
 // A second deck for the picker: the fixture with two partner commanders.
 const SECOND = Object.assign({}, FIXTURE, {

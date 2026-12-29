@@ -7,6 +7,17 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-28: eight cards from the Mikaeus and old Lurrus decks (JD's choice; list change only, not simulated)
+- **Swaps:** Kitesail Freebooter => Lotho, Corrupt Shirriff; Dismember => Anguished Unmaking; Ray of Erasure => Priest of Yawgmoth; Extinguish the Light => Liliana, the Last Hope; Night's Whisper => Gix, Yawgmoth Praetor; Unearth => Corpse Dance; Plains => Isolated Chapel; Swamp => Caves of Koilos.
+- **Why:** the Mikaeus and Lurrus decks became one and JD wanted these cards to keep a deck. All eight are JD's own.
+- **Jobs lost:** the look at a hand (Freebooter, the only hand disruption), a mana value 3 kill spell that costs one mana and life, a cantrip, and the one-mana return of a small creature.
+- **Jobs gained:** an answer to any nonland permanent (enchantment-hate answers 1 => 2: Anguished Unmaking and Feed the Swarm), a black mana burst from a spent artifact, a Treasure maker whose tokens feed Pactdoll Terror, repeatable cards from small flyers, a graveyard filler that returns a creature card, and a return at any mana value (Corpse Dance can take Myr Battlesphere, which Rewrite Regrets cannot).
+- **Costs:** instants and sorceries for Archmage of Runes and Snapcaster Mage 23 => 20, and white cards 4 => 6. Sources: {W} 14 => 15, {B} 16 => 17, {U} 17 unchanged.
+- **Recorded minimums:** all hold, no number changed; "Engine protection" stays at 5 (min 5) with no room to cut.
+- **Ownership:** 75 `have`, 9 `proxy`; Toxic Deluge is now JD's own copy, from the old Lurrus deck. **Spellbook:** refetched, 0 included, 43 near-misses.
+- **Engine facts (after the verdict):** Corpse Dance is Unmodeled. No sim.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck noctis` with the pairs reversed (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-27 (later): Starscape Cleric => Ray of Erasure; JD's choice (list change only, not simulated)
 - **Job lost:** the second life-gain drain payoff (each gain: 1 from each opponent) on a 2/1 flier that cannot block. Battlesphere with Gandalf, Pactdoll and Blight-Priest out drains 36 from each opponent, not 54.
 - **Job gained:** Ray of Erasure ({U}, instant): target player mills a card, draw a card at the beginning of the next turn's upkeep. It answers a tutor that puts a card on top of a library, or mills one of our own cards for the graveyard casts, and replaces itself a turn later.

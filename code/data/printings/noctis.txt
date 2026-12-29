@@ -1,5 +1,6 @@
 1 Alpharael, Dreaming Acolyte (eoe) 212
 1 An Offer You Can't Refuse (fdn) 311
+1 Anguished Unmaking (soc) 293
 1 Arcane Denial (all) 22a
 1 Arcane Sanctum (brc) 173
 1 Arcane Signet (msc) 191
@@ -8,50 +9,53 @@
 1 Barrin, Master Wizard (usg) 63
 1 Bitter Triumph (soa) 26
 1 Bösium Strip (wth) 147
+1 Caves of Koilos (m15) 241
 1 Chromatic Star (tsp) 251
 1 Command Tower (scd) 297
+1 Corpse Dance (tmp) 116
 1 Counterspell (wc00) tvdl61b
 1 Cryogen Relic (eoe) 52
 1 Cut Down (dmu) 432
 1 Damnation (2x2) 353
 1 Deadly Dispute (sld) 2091
 1 Dimir Signet (rav) 260
-1 Dismember (tsr) 322
 1 Emet-Selch of the Third Seat (fic) 473
 1 Emry, Lurker of the Loch (peld) 43p
 1 Entomb (dmr) 304
 1 Exosuit Savior (eoe) 16
 1 Exsanguinate (cmm) 638
-1 Extinguish the Light (j25) 438
 1 Fact or Fiction (dmr) 283
 1 Fatal Push (fca) 9
 1 Feed the Swarm (soa) 29
 1 Forbidden Alchemy (isd) 55
 1 Foundry Inspector (brr) 79
 1 Gandalf the White (ltr) 442
+1 Gix, Yawgmoth Praetor (mb2) 245
 1 Glacial Fortress (m13) 225
 1 Ichor Wellspring (mbs) 110
 1 Imotekh the Stormlord (40k) 169
 3 Island (3ed) 297
+1 Isolated Chapel (soc) 382
 1 Jidoor, Aristocratic Capital // Overture (fin) 311
 1 Karn, Scion of Urza (dom) 1
-1 Kitesail Freebooter (xln) 110
 1 Kitsa, Otterball Elite (blb) 304
+1 Liliana, the Last Hope (2x2) 333
+1 Lotho, Corrupt Shirriff (hoc) 34
 1 Mana Confluence (sld) 1012a
 1 Marauding Blight-Priest (znr) 112
 1 Mindbreak Trap (mar) 11
 1 Mycosynth Golem (slz) 350
 1 Myr Battlesphere (tdc) 322
 1 Mystic Sanctuary (eld) 247
-1 Night's Whisper (ema) 100
 1 Noctis, Prince of Lucis (fin) 401
 1 Noxious Gearhulk (tdc) 191
 1 Pactdoll Terror (dft) 99
 1 Path of Ancestry (fic) 411
 1 Phyrexian Metamorph (2xm) 341
-7 Plains (mdd) 292
+6 Plains (mdd) 292
 1 Port Town (msc) 256
 1 Prairie Stream (msc) 257
+1 Priest of Yawgmoth (atq) 19
 1 Rewrite Regrets (fra) 62
 1 Sai, Master Thopterist (m19) 69
 1 Sculpting Steel (sld) 864
@@ -64,21 +68,20 @@
 1 Solemn Simulacrum (m21) 319
 1 Spire of Industry (brc) 203
 1 Sunken Hollow (trc) 564
-8 Swamp (3ed) 300
+7 Swamp (3ed) 300
 1 Talisman of Dominance (mic) 164
 1 Talisman of Progress (msc) 221
 1 Tezzeret the Seeker (ddf) 39
 1 The Mightstone and Weakstone (bro) 238
 1 The Theorist, Jace Beleren (fra) 363
 1 Thopter Foundry (plst) C16-237
-1 Toxic Deluge (2xm) 345
+1 Toxic Deluge (mh3) 412
 1 Treno, Dark City (fin) 290
 1 Trinket Mage (som) 48
 1 Underground River (wc98) bs362
-1 Unearth (ulg) 72
 1 Unmarked Grave (mh2) 106
 1 Unwinding Clock (brr) 61
-1 Urza, Lord High Artificer (cmm) 502
 1 Urza's Saga (mh2) 259
+1 Urza, Lord High Artificer (cmm) 502
 1 Watery Grave (trk) 306
 1 Yawgmoth's Will (usg) 171

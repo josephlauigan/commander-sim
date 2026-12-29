@@ -28,7 +28,7 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
 >   - artifact hate that shuts activated abilities (Null Rod, Stony Silence, Collector Ouphe): the rocks, Thopter Foundry and Skullclamp stop;
 >   - a table that kills Noctis (each command-zone cast costs {2} more) or sweeps creatures while the engine pieces are out;
 >   - counterspells on Noctis and the engine creatures;
->   - life-gain stoppers (Sulfuric Vortex) and decks that punish life paid: Noctis, painlands and Night's Whisper all pay.
+>   - life-gain stoppers (Sulfuric Vortex) and decks that punish life paid: Noctis, painlands, Gix and Anguished Unmaking all pay.
 
 ---
 
@@ -67,19 +67,19 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
   combat damage. A sweeper recast through him goes at instant speed.
   - The target is chosen when the trigger goes on the stack, so it must already be in the graveyard. Exsanguinate can target itself.
   - Cast a spell from hand when it does its job; it waits for his trigger. Best recasts: Toxic Deluge, Damnation, Yawgmoth's Will,
-    Night's Whisper, Fact or Fiction, Exsanguinate.
+    Anguished Unmaking, Fact or Fiction, Exsanguinate.
 - **He is a creature, and he is not in the command zone.** Noctis cannot recast him (he is not an artifact). Damnation and Toxic Deluge for X of 4 or more
   kill him; Rewrite Regrets (mana value 4) is the way back. No card in the list searches for him by name except Entomb, which needs Rewrite Regrets to follow.
 
 ### The packages
 
-65 noncommander spells (25 creatures, 14 other artifacts, 13 instants, 9 sorceries, 1 enchantment, 3 planeswalkers) and 34 lands. Nine of the 25 creatures are artifacts and Seat of the Synod is an artifact land, so 24 artifacts in all.
+65 noncommander spells (26 creatures, 14 other artifacts, 13 instants, 7 sorceries, 1 enchantment, 4 planeswalkers) and 34 lands. Nine of the 26 creatures are artifacts and Seat of the Synod is an artifact land, so 24 artifacts in all.
 
 - **Drain engine (5): Pactdoll Terror, Imotekh, Marauding Blight-Priest, Sheoldred, Exsanguinate.**
   - **Pactdoll Terror** ({3}{B}, 3/4 artifact creature): whenever it or another artifact you control enters, each opponent loses 1 and you gain 1. Tokens count.
   - **Imotekh the Stormlord** ({2}{B}{B}, 3/3 legendary artifact creature): whenever one or more artifact cards leave your graveyard, two 2/2 Necron Warrior artifact
     creature tokens. A graveyard cast is one trigger, and it resolves before the spell. Emry's casts, Yawgmoth's Will,
-    and Unearth or Rewrite Regrets returning one trigger it too. At the start of combat another artifact creature gets +2/+2 and menace.
+    and Corpse Dance or Rewrite Regrets returning one trigger it too. At the start of combat another artifact creature gets +2/+2 and menace.
   - **Marauding Blight-Priest** ({2}{B}, 3/2): whenever you gain life, each opponent loses 1. Each gain is one trigger.
   - **Sheoldred, the Apocalypse** ({2}{B}{B}, 4/5 deathtouch): you gain 2 per card you draw, an opponent loses 2 per card they draw.
     Her gains are Blight-Priest triggers and her losses are Emet-Selch triggers on any turn.
@@ -100,16 +100,16 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
   - **Urza's Saga** (enchantment land): chapter I it taps for {C}; chapter II adds {2}, {T}: a Construct; chapter III puts an artifact with mana cost {0} or {1} onto the battlefield: Sol Ring, Chromatic Star or Skullclamp (Seat of the Synod has no mana cost, so the Saga cannot find it). It is sacrificed after chapter III, so it is a land for about two turns.
   - **Trinket Mage** ({2}{U}, 2/2): an artifact card with mana value 1 or less to hand: Sol Ring, Chromatic Star, Skullclamp or Seat of the Synod (a land drop that is an artifact).
 - **Treasure (1): Smothering Tithe.**
-  - **Smothering Tithe** ({3}{W}, Game Changer): whenever an opponent draws a card, that player may pay {2}; if they do not, you create a Treasure. A Treasure is an artifact entering: Pactdoll Terror drains 1 for each one (a gain, so Blight-Priest drains 1 more), and the tokens are fodder for Barrin and Fatal Push, and any-colour mana. Imotekh and Sai do not see it (it is no card leaving the graveyard and no spell cast). It makes a Treasure each draw step per opponent that does not pay, and Sheoldred makes the draws cost them life as well. It is one of the deck's four {W} cards.
-- **Flash, draw, copies and hand disruption (5): Gandalf the White, The Theorist, Archmage of Runes, Sculpting Steel, Kitesail Freebooter.**
+  - **Smothering Tithe** ({3}{W}, Game Changer): whenever an opponent draws a card, that player may pay {2}; if they do not, you create a Treasure. A Treasure is an artifact entering: Pactdoll Terror drains 1 for each one (a gain, so Blight-Priest drains 1 more), and the tokens are fodder for Barrin and Fatal Push, and any-colour mana. Imotekh and Sai do not see it (it is no card leaving the graveyard and no spell cast). It makes a Treasure each draw step per opponent that does not pay, and Sheoldred makes the draws cost them life as well. It is one of the deck's six {W} cards.
+- **Flash, draw and copies (5): Gandalf the White, The Theorist, Archmage of Runes, Gix, Sculpting Steel.**
   - **Gandalf the White** ({3}{W}{W}, 4/5 flash, legendary): you may cast legendary spells and artifact spells as though they had flash, so Noctis's graveyard casts, the artifact creatures and the legendary creatures (Emet-Selch, Imotekh, Sheoldred, Sai) can come at instant speed. If a legendary permanent or an artifact entering or leaving the battlefield causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time: each artifact entering triggers Pactdoll Terror twice, and an artifact's own enters or leaves trigger (Noxious Gearhulk, The Mightstone and Weakstone, Baleful Strix, Cryogen Relic, Ichor Wellspring, Solemn Simulacrum) twice. It does not double Imotekh (a card leaving the graveyard is not a permanent leaving the battlefield). It needs {W}{W}.
   - **The Theorist, Jace Beleren** ({2}{U}{U}, loyalty 3, legendary): you draw a card at the beginning of each opponent's draw step; +1 makes a 1/1 Illusion (a permanent for Barrin); -2 returns up to one artifact or creature of each opponent to its owner's hand; -6 draws three and puts counters on your creatures. It is a draw engine that costs no cards and stacks with Smothering Tithe and Sheoldred's draw triggers.
-  - **Archmage of Runes** ({3}{U}{U}, 3/6): instant and sorcery spells you cast cost {1} less, and whenever you cast one you draw a card. The deck has 23 (14 instants, 9 sorceries), and a cast from the graveyard counts: Emet-Selch's recast, Yawgmoth's Will, Snapcaster Mage, Bösium Strip and Forbidden Alchemy's flashback all draw. The discount takes generic mana only and stacks with Emet-Selch; Exsanguinate gets one more X for the same mana. With Sheoldred out each draw gains 2 life, a Blight-Priest trigger. A copy made by Kitsa is not cast, so it draws nothing. It is not an artifact: Noctis cannot recast it and Pactdoll Terror does not see it. It is the second draw engine beside The Theorist; cast it when a cheap spell can follow the same turn, so it has drawn before it is removed.
+  - **Archmage of Runes** ({3}{U}{U}, 3/6): instant and sorcery spells you cast cost {1} less, and whenever you cast one you draw a card. The deck has 20 (13 instants, 7 sorceries), and a cast from the graveyard counts: Emet-Selch's recast, Yawgmoth's Will, Snapcaster Mage, Bösium Strip and Forbidden Alchemy's flashback all draw. The discount takes generic mana only and stacks with Emet-Selch; Exsanguinate gets one more X for the same mana. With Sheoldred out each draw gains 2 life, a Blight-Priest trigger. A copy made by Kitsa is not cast, so it draws nothing. It is not an artifact: Noctis cannot recast it and Pactdoll Terror does not see it. It is the second draw engine beside The Theorist; cast it when a cheap spell can follow the same turn, so it has drawn before it is removed.
   - **Sculpting Steel** ({3} artifact): enters as a copy of any artifact on the battlefield: a second Pactdoll Terror, Noxious Gearhulk (its enters trigger too), a mana rock or an opponent's best artifact. It is an artifact card, so Noctis can cast it again from the graveyard and it copies something new. Copying a legendary artifact we control (Imotekh, The Mightstone and Weakstone) keeps only one of the two, our choice (legend rule).
-  - **Kitesail Freebooter** ({1}{B}, 1/2 flier): when it enters, look at an opponent's hand and exile a noncreature, nonland card from it until the Freebooter leaves the battlefield: the counterspell or sweeper you would play around. It is a creature and not an artifact, so one cast; if it dies the card returns.
-- **Recast routes and returns (7): Emry, Emet-Selch, Bösium Strip, Yawgmoth's Will, Snapcaster Mage, Unearth, Rewrite Regrets.** See "The recast routes".
+  - **Gix, Yawgmoth Praetor** ({1}{B}{B}, 3/3 legendary): whenever a creature deals combat damage to one of our opponents, its controller may pay 1 life to draw a card. Thopters, Baleful Strix, Exosuit Savior and Noctis each draw one when they connect, and other players' attacks at our opponents tempt them to pay life. {4}{B}{B}{B}, discard X cards: exile the top X cards of an opponent's library and play them free; the artifacts we discard are fuel for Noctis.
+- **Recast routes and returns (7): Emry, Emet-Selch, Bösium Strip, Yawgmoth's Will, Snapcaster Mage, Corpse Dance, Rewrite Regrets.** See "The recast routes".
 - **Two-cast artifacts (10).** What the second cast does:
-  - **Myr Battlesphere** ({7}, 4/7 artifact creature): enters with four 1/1 Myr artifact creatures. Itself plus the Myr are five artifact entries for Pactdoll Terror. With Gandalf, Battlesphere's creation trigger also happens twice: eight Myr plus itself are nine entries, each triggering Pactdoll twice, for eighteen drains and eighteen separate gains. Each gain triggers Blight-Priest once, for 36 from each opponent in all. On attack, tap X untapped Myr to get +X/+0 and deal X damage to the player or planeswalker attacked. Urza can tap the five artifacts for five {U}; Tezzeret's -5 makes them 5/5s, but new creatures still need haste to attack. Tezzeret needs seven loyalty to find Battlesphere with -X; he starts at four. Noctis can recast it; Unearth and Rewrite Regrets cannot return its mana value of seven.
+  - **Myr Battlesphere** ({7}, 4/7 artifact creature): enters with four 1/1 Myr artifact creatures. Itself plus the Myr are five artifact entries for Pactdoll Terror. With Gandalf, Battlesphere's creation trigger also happens twice: eight Myr plus itself are nine entries, each triggering Pactdoll twice, for eighteen drains and eighteen separate gains. Each gain triggers Blight-Priest once, for 36 from each opponent in all. On attack, tap X untapped Myr to get +X/+0 and deal X damage to the player or planeswalker attacked. Urza can tap the five artifacts for five {U}; Tezzeret's -5 makes them 5/5s, but new creatures still need haste to attack. Tezzeret needs seven loyalty to find Battlesphere with -X; he starts at four. Noctis can recast it; Rewrite Regrets cannot return its mana value of seven; Corpse Dance can, with haste.
   - **Cryogen Relic** ({1}{U}): draws on entering and on leaving, and a finality exile still leaves the battlefield: both casts draw twice.
     {1}{U}, sacrifice it (the stun target is optional) to cash in.
   - **Chromatic Star** ({1}) and **Ichor Wellspring** ({2}): the first cast draws (Star when sacrificed, Wellspring on entering and when put into a graveyard); a second cast through Noctis only
@@ -121,18 +121,21 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
     removal. Copying a legend we already control keeps only one of the two (our choice, by the legend rule).
   - **Solemn Simulacrum** ({4}): a basic land on entering, twice; it draws only when it dies, which a finality (Noctis) cast never does; an Emry cast adds no finality.
   - **Mycosynth Golem** ({11}, 4/5 artifact creature, affinity for artifacts): costs {1} less for each artifact we control, and every artifact creature spell we cast has affinity for artifacts too, graveyard casts included: Pactdoll Terror, Imotekh, Noxious Gearhulk, Phyrexian Metamorph, Myr Battlesphere, Foundry Inspector and Solemn Simulacrum get cheaper (Baleful Strix has no generic mana to save). With six artifacts out it costs {5} and Noxious Gearhulk {B}{B}; Necron Warriors, Thopters and Treasures all count (arithmetic from the Oracle text, not simulated).
+- **Black mana and Treasures (2): Priest of Yawgmoth, Lotho.**
+  - **Priest of Yawgmoth** ({1}{B}, 1/2): {T}, sacrifice an artifact: {B} equal to its mana value. Noxious Gearhulk is six {B}, The Mightstone and Weakstone five, Myr Battlesphere seven. An artifact cast from hand goes to the graveyard for Noctis; one with a finality counter is exiled, so sacrifice it last. The mana pays for Exsanguinate, Damnation or the recast itself.
+  - **Lotho, Corrupt Shirriff** ({W}{B}, 2/1 legendary): whenever any player casts their second spell in a turn, we lose 1 life and create a Treasure, an artifact entering for Pactdoll Terror. Noctis's casts count, so our own second spell each turn does it.
 - **Mana artifacts (5): Sol Ring, Arcane Signet, Dimir Signet, Talisman of Dominance, Talisman of Progress.** Each is an artifact entering
   for Pactdoll and Sai. A second cast is worth its 3 life once an engine piece is out, and with Emet-Selch they cost {0}; Sol Ring is the best.
-- **Graveyard fill and flow (7): Entomb, Unmarked Grave, Forbidden Alchemy, Alpharael, Kitsa, Fact or Fiction, Night's Whisper.**
+- **Graveyard fill and flow (7): Entomb, Unmarked Grave, Forbidden Alchemy, Alpharael, Kitsa, Fact or Fiction, Liliana, the Last Hope.**
   - **Entomb** ({B} instant) and **Unmarked Grave** ({1}{B}, nonlegendary only) put an artifact in the graveyard for Noctis; Entomb alone reaches the legendary Imotekh; either can find the nonlegendary Myr Battlesphere.
   - **Forbidden Alchemy**: one to hand, three binned; flashback {6}{B}.
     **Fact or Fiction**: the pile you do not take is ammunition.
   - **Alpharael** ({1}{U}{B}, 2/3): draw two, then discard two unless you discard an artifact (24 in the deck). **Kitsa, Otterball Elite** ({1}{U}, 1/3 vigilance, prowess, legendary): {T}: draw then discard, which bins an artifact for Noctis; {2}, {T}: copy target instant or sorcery spell you control, only if her power is 3 or greater (she is 1/3 and prowess adds +1/+1 for each noncreature spell cast, so two noncreature spells in a turn, artifacts included, turn it on). A copied Exsanguinate, Toxic Deluge or draw spell is the use.
-  - **Night's Whisper** ({1}{B}: draw two, lose 2) finds the pieces.
-- **Mill and cantrip (1): Ray of Erasure** ({U}, instant): target player mills a card, and you draw a card at the beginning of the next turn's upkeep. Cast it after an opponent puts a tutored card on top of their library (Vampiric Tutor, Mystical Tutor), before they draw it; or mill yourself for one more card in the graveyard, unless you have just set up your own top card (Mystic Sanctuary).
+  - **Liliana, the Last Hope** ({1}{B}{B}, loyalty 3): +1: up to one creature gets -2/-1 until our next turn (kills an X/1); -2: mill two cards, then return a creature card from the graveyard to hand (an artifact creature gets a fresh cast from hand); -7: an emblem that makes Zombies at each of our end steps.
 - **Counters (4): Counterspell, Arcane Denial, An Offer You Can't Refuse, Mindbreak Trap.**
   Offer counters a noncreature spell and gives its controller two Treasures. Mindbreak Trap is free if an opponent cast three or more spells this turn. Snapcaster Mage rebuys one.
-- **Removal and sweepers (8): Cut Down, Fatal Push, Bitter Triumph, Feed the Swarm, Extinguish the Light, Dismember, Damnation, Toxic Deluge.**
+- **Removal and sweepers (7): Cut Down, Fatal Push, Bitter Triumph, Feed the Swarm, Anguished Unmaking, Damnation, Toxic Deluge.**
+  - **Anguished Unmaking** ({1}{W}{B} instant): exile any nonland permanent, lose 3 life: Rest in Peace, Null Rod, a commander or an indestructible creature.
   - **Fatal Push** reaches mana value 4 once a permanent left under your control this turn: a sacrificed Star or Treasure turns it on.
     **Feed the Swarm** takes a creature or enchantment (Rest in Peace, Sulfuric Vortex, Rhystic Study) for life equal to its mana value.
   - **Damnation** kills every creature, yours too. **Toxic Deluge** is -X/-X: X of 2 spares Noctis, Imotekh, Pactdoll Terror, Emet-Selch, Sai, Sheoldred, Gearhulk and Mycosynth
@@ -168,7 +171,7 @@ The estimate below is paper, not simulated. Noctis, Pactdoll Terror, Imotekh and
   - Only the top card counts. A sacrificed artifact and milled or discarded cards land on top and can block it; Emry's mill puts four cards above it.
   - It costs {3} to cast and {3} a turn to use, which competes with Exsanguinate's X. Graveyard hate turns it off, and Null Rod or Stony Silence stops the activation.
 - **Forbidden Alchemy's** own flashback ({6}{B}, {4}{B} with Emet-Selch).
-- **Unearth** ({B}, cycling {2}): a creature of mana value 3 or less (Blight-Priest, Strix, Sai, Emry, Kitsa, Kitesail Freebooter, Alpharael, Snapcaster Mage, Barrin, Foundry Inspector, Trinket Mage). **Rewrite Regrets** ({3}{B}):
+- **Corpse Dance** ({2}{B} instant, buyback {2}): the top creature card of the graveyard returns with haste, and is exiled at the next end step. Only the top creature counts, so sacrifice or discard the one you want last. Gearhulk, Solemn, Baleful Strix and Myr Battlesphere do their work on entering; sacrifice the creature (Thopter Foundry, Sai, Deadly Dispute, Priest of Yawgmoth, Barrin) before the end step and it stays available. **Rewrite Regrets** ({3}{B}):
   a creature with mana value 6 or less to the battlefield, and Jace loyalty: Emet-Selch, Sheoldred, Pactdoll Terror, Imotekh, Gearhulk, Archmage of Runes, Urza. Each artifact card leaving the graveyard triggers Imotekh.
 
 ### How the deck wins
@@ -184,7 +187,7 @@ The estimate below is paper, not simulated. Noctis, Pactdoll Terror, Imotekh and
 
 ### Game plan
 
-- **Turns 1-3:** a cheap artifact (Sol Ring, Chromatic Star, Strix, a Signet), Urza's Saga, Foundry Inspector, Trinket Mage for Sol Ring, Kitsa, Kitesail Freebooter, Emry for little with affinity, Thopter Foundry or Sai. Count the {W} source: Noctis needs
+- **Turns 1-3:** a cheap artifact (Sol Ring, Chromatic Star, Strix, a Signet), Urza's Saga, Foundry Inspector, Trinket Mage for Sol Ring, Kitsa, Lotho, Priest of Yawgmoth, Emry for little with affinity, Thopter Foundry or Sai. Count the {W} source: Noctis needs
   all three colours.
 - **Turns 4-6:** Noctis once the mana allows, or Pactdoll Terror and Blight-Priest first when the table is passive. Then Imotekh, Emet-Selch, Sheoldred, Urza, Tezzeret for the missing drain piece. Hold {U}{U} for a counter
   on the turn that matters.
@@ -223,11 +226,11 @@ Sample hands:
 - **No drain piece:** Pactdoll Terror, with Tezzeret the Seeker (X of 4) or Entomb. **Pactdoll and Blight-Priest but no Imotekh:** Tezzeret (X of 4), or Entomb (legendary).
 - **Emet-Selch dead:** Rewrite Regrets from the graveyard; missing: Entomb, then Rewrite Regrets.
 - **Short of mana:** Trinket Mage, Urza's Saga or Tezzeret (X of 1) for Sol Ring. **Short of cards with tokens out:** Skullclamp, with the same three.
-- **A big X or a big turn:** Exsanguinate, or Yawgmoth's Will with artifacts in the graveyard (no card in the list searches for either, so dig with Fact or Fiction, Forbidden Alchemy and Night's Whisper).
+- **A big X or a big turn:** Exsanguinate, or Yawgmoth's Will with artifacts in the graveyard (no card in the list searches for either, so dig with Fact or Fiction and Forbidden Alchemy).
 - **A wipe is the plan:** Toxic Deluge (X of 2 spares Noctis) before Damnation.
-- **The table has counters or wipes:** Mindbreak Trap, Counterspell, Arcane Denial; Kitesail Freebooter to take the counter or the wipe from a hand.
-- **A threat on their side:** Cut Down, Bitter Triumph, Extinguish the Light; Gearhulk or The Mightstone and Weakstone for a creature.
-- **Graveyard hate or artifact hate out:** Feed the Swarm for Rest in Peace or Stony Silence; Null Rod is bounced by The Theorist's -2 (or countered on the way).
+- **The table has counters or wipes:** Mindbreak Trap, Counterspell, Arcane Denial.
+- **A threat on their side:** Cut Down, Bitter Triumph, Anguished Unmaking; Gearhulk or The Mightstone and Weakstone for a creature.
+- **Graveyard hate or artifact hate out:** Feed the Swarm or Anguished Unmaking for Rest in Peace or Stony Silence; Null Rod is exiled by Unmaking or bounced by The Theorist's -2 (or countered on the way).
 - **Opposition Agent out:** no search at all (Entomb, Unmarked Grave, Trinket Mage, Tezzeret, Urza's Saga, Solemn); kill the Agent first.
 
 ### Protecting the engine
@@ -236,10 +239,10 @@ Sample hands:
 - **A creature sweeper:** the artifact creature engine dies (Pactdoll, Imotekh, Blight-Priest), but the cards sit in the graveyard for Noctis, who has to survive: recast him first. Keep
   Sculpting Steel, Thopter Foundry, the Strip and the rocks out of its way (they are not creatures). Finality artifacts are exiled and do not come back.
 - **Graveyard hate:** Rest in Peace stops Noctis, Emry, the Will, Strip and Emet-Selch. Dauthi Voidwalker keeps new cards out but leaves those already there; Farewell and Bojuka Bog empty the graveyard once, and it can be stocked again.
-  - Counter it (Arcane Denial, Mindbreak Trap), or answer it (Feed the Swarm, Fatal Push or Cut Down for a creature).
+  - Counter it (Arcane Denial, Mindbreak Trap), or answer it (Feed the Swarm, Anguished Unmaking, Fatal Push or Cut Down for a creature).
   - Under Dauthi Voidwalker our dying cards are exiled with void counters for its controller: keep the sacrifices to tokens.
   - In response to a graveyard exile, make an opponent lose life (a Pactdoll or Blight-Priest trigger, an instant-speed drain) so Emet-Selch recasts the best instant or sorcery first.
-- **Artifact hate** (Null Rod, Stony Silence, Collector Ouphe): the rocks, Foundry, Skullclamp, Strip and Chromatic Star stop. Pactdoll, Imotekh and the creatures still work. Collector Ouphe is a creature (Cut Down, Fatal Push, Gearhulk, the Mightstone's -5/-5); Stony Silence falls to Feed the Swarm; The Theorist's -2 bounces Null Rod.
+- **Artifact hate** (Null Rod, Stony Silence, Collector Ouphe): the rocks, Foundry, Skullclamp, Strip and Chromatic Star stop. Pactdoll, Imotekh and the creatures still work. Collector Ouphe is a creature (Cut Down, Fatal Push, Gearhulk, the Mightstone's -5/-5); Stony Silence falls to Feed the Swarm, and Anguished Unmaking exiles any of the three; The Theorist's -2 bounces Null Rod.
 - **Counters:** cast Noctis and the engine creatures with a counter's mana up; Snapcaster Mage rebuys one, and Arcane Denial protects Yawgmoth's Will.
 - **Tergrid** (a God whose controller takes any permanent card you sacrifice or discard): discard instants and sorceries, never an artifact to Alpharael or Kitsa; sacrifice tokens
   or finality artifacts (exiled, so nothing to take).
@@ -248,11 +251,10 @@ Sample hands:
 ### Interaction on opponents' turns
 
 - **Counters:** Counterspell, Arcane Denial, An Offer You Can't Refuse, Mindbreak Trap.
-- **Instant removal:** Cut Down, Fatal Push, Bitter Triumph, Extinguish the Light, Dismember.
+- **Instant removal:** Cut Down, Fatal Push, Bitter Triumph, Anguished Unmaking.
 - **Deadly Dispute** in response to removal or an edict. **Barrin** in response to exile, a tuck or a steal.
 - **Snapcaster Mage** in response or at an end step, flashing back a counter or removal spell. **Emet-Selch's trigger** on an opponent's draw step with Sheoldred out.
-- **Card flow at their end step:** Forbidden Alchemy, Fact or Fiction, Entomb, Ray of Erasure (the card comes at the next upkeep, which is yours if you are next).
-- **Ray of Erasure** after a tutor that puts a card on top of its owner's library: mill it before it is drawn.
+- **Card flow at their end step:** Forbidden Alchemy, Fact or Fiction, Entomb, Corpse Dance.
 
 ### Common mistakes
 
@@ -263,7 +265,7 @@ Sample hands:
 5. Casting Damnation, or Toxic Deluge for X of 3 or more, with Noctis out and no way back.
 6. Spending Emet-Selch's one trigger a turn on a small spell when something better is in the graveyard; a second life-loss event in the turn adds nothing.
 7. Using Bösium Strip's {3} expecting Emet-Selch to cut it (it does not), or expecting Strip to cast artifacts (it casts instants and sorceries).
-8. Letting life run down (stay above 12): Noctis, Mana Confluence, Spire, painlands, Talismans, Night's Whisper, Toxic Deluge's X, and Dismember all pay.
+8. Letting life run down (stay above 12): Noctis, Mana Confluence, Spire, painlands, Talismans, Lotho, Gix, Anguished Unmaking and Toxic Deluge's X all pay.
 9. Binning with Unmarked Grave and expecting a legendary card (Imotekh): Entomb.
 10. Tutoring (Entomb and Unmarked Grave included) while an opponent controls Opposition Agent.
 11. Discarding an artifact to Alpharael or Kitsa under Tergrid.
@@ -273,18 +275,18 @@ Sample hands:
 
 ## Mana
 
-34 lands: Arcane Sanctum, Command Tower, Glacial Fortress, Jidoor Aristocratic Capital // Overture, Mana Confluence,
-Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Seat of the Synod, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, Urza's Saga, Watery Grave, 3 Island, 8 Swamp, 7 Plains.
-- **Sources:** {W} 14, {U} 17, {B} 16; Spire of Industry adds any colour once you control an artifact (15, 18, 17). Urza's Saga makes only {C}, and leaves after chapter III.
+34 lands: Arcane Sanctum, Caves of Koilos, Command Tower, Glacial Fortress, Isolated Chapel, Jidoor Aristocratic Capital // Overture, Mana Confluence,
+Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Seat of the Synod, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, Urza's Saga, Watery Grave, 3 Island, 7 Swamp, 6 Plains.
+- **Sources:** {W} 15, {U} 17, {B} 17; Spire of Industry adds any colour once you control an artifact (16, 18, 18). Urza's Saga makes only {C}, and leaves after chapter III.
   Rocks: Arcane Signet makes any of the three, Dimir Signet {U}{B} for {1}, Talisman of Dominance {U} or {B}, Talisman of Progress {W} or {U}, Sol Ring {C}{C};
   Chromatic Star is one mana of any colour; Deadly Dispute and Treasures make any.
-- **Black and blue are about even.** Imotekh, Sheoldred, Noxious Gearhulk, Damnation, Extinguish the Light
+- **Black and blue are about even.** Imotekh, Sheoldred, Noxious Gearhulk, Gix, Liliana, Damnation
   and Exsanguinate need {B}{B}.
 - **Blue:** Counterspell, Mindbreak Trap, The Theorist, Archmage of Runes, Barrin, Urza, Lord High Artificer and Tezzeret the Seeker need {U}{U}; Emet-Selch, Sai, Emry, Kitsa, Trinket Mage, Alpharael, Strix, Snapcaster Mage and the card-flow spells one {U}.
-- **White is four cards:** Noctis, Smothering Tithe, Exosuit Savior and Gandalf the White, who needs {W}{W} (Thopter Foundry's {W/B} takes {B}). Count the {W} source before you plan Noctis: Port Town, Prairie Stream,
-  Glacial Fortress, Arcane Sanctum, Command Tower, Path of Ancestry, Mana Confluence, the seven Plains, Arcane Signet, Talisman of Progress.
-- **Painland:** Underground River ({U} or {B}) taps for {C} free, or a colour for 1 damage.
-- **Port Town:** enters untapped if you reveal a Plains or Island card from your hand (the 7 Plains, 3 Island, Prairie Stream or Mystic Sanctuary).
+- **White is six cards:** Noctis, Smothering Tithe, Exosuit Savior, Lotho, Anguished Unmaking and Gandalf the White, who needs {W}{W} (Thopter Foundry's {W/B} takes {B}). Count the {W} source before you plan Noctis: Port Town, Prairie Stream,
+  Glacial Fortress, Arcane Sanctum, Command Tower, Path of Ancestry, Mana Confluence, Caves of Koilos, Isolated Chapel, the six Plains, Arcane Signet, Talisman of Progress.
+- **Painlands:** Underground River ({U} or {B}) and Caves of Koilos ({W} or {B}) tap for {C} free, or a colour for 1 damage.
+- **Port Town:** enters untapped if you reveal a Plains or Island card from your hand (the 6 Plains, 3 Island, Prairie Stream or Mystic Sanctuary).
 - **Watery Grave:** an Island Swamp: pay 2 life as it enters, or it enters tapped. **Seat of the Synod:** {U}, untapped, and an artifact: it counts for affinity, Urza and the Constructs, but it is played and not cast, and artifact removal hits it.
 - **Mystic Sanctuary:** enters tapped unless you control three other Islands; entering untapped, it may put an instant or sorcery from the graveyard on top of the library (a spell to
   recast or to draw). Six other cards are Islands (the 3 basics, Prairie Stream, Sunken Hollow, Watery Grave), so hold it
@@ -292,15 +294,15 @@ Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Seat of the Synod
 - **Jidoor, Aristocratic Capital // Overture:** a land that enters tapped for {U}. Late in a game, Overture ({4}{U}{U} sorcery) makes an opponent mill half their library, and the land can still be played from exile.
 - **Spire of Industry:** {C}, or any colour for 1 life with an artifact in play. Mana Confluence: any colour for 1 life.
 - **Lands that enter tapped:** Jidoor, Treno, Path of Ancestry and Arcane Sanctum always. Watery Grave unless you pay 2 life; Port Town unless you reveal a Plains or Island. Mystic Sanctuary unless three other Islands.
-  Glacial Fortress unless a Plains or Island. Prairie Stream and Sunken Hollow unless two basic lands.
+  Glacial Fortress unless a Plains or Island. Isolated Chapel unless a Plains or Swamp. Prairie Stream and Sunken Hollow unless two basic lands.
   Plan the turn-4 Noctis around them.
-- **Underground River, Talisman of Dominance and Talisman of Progress** ping you for coloured mana.
+- **Underground River, Caves of Koilos, Talisman of Dominance and Talisman of Progress** ping you for coloured mana.
 
 ---
 
 ## Bracket and Rule 0
 
-Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3 allows up to three Game Changers, none from Permanent Fast Mana, no two-card combos), with a Rule 0 note. Two Game Changers: Smothering Tithe and Entomb (the repo's card data flags only Tithe until its Game Changer refresh). There is no combo: Commander Spellbook (`code/data/spellbook/noctis.json`) finds 0 included combos and 43 near-misses, each needing one card the deck does not play. None names The Theorist, Archmage of Runes or Kitesail Freebooter. Kitsa appears in eight near-misses (with Dramatic Reversal, To Arms!, Rustler Rampage, Energy Arc, Rally of Wings, Roar of the Kha, Thoughtweft Gambit or Call to Glory), Urza, Lord High Artificer in three (with Sword of the Meek and Thopter Foundry, Drafna, Founder of Lat-Nam and Sai, or Deadeye Navigator and Gandalf the White), Tezzeret the Seeker in two (with Time Vault, or The Peregrine Dynamo and Sol Ring) and Sculpting Steel in one (Sharuum the Hegemon); never add those. The other near-misses stand: never add Exquisite Blood or Bloodthirsty Conqueror, which loop Marauding Blight-Priest into infinite drain, Hullbreaker Horror or Tidespout Tyrant, which loop Sol Ring. Noctis's casts exile on the second use and pay 3 life, Emry casts one artifact a turn, Emet-Selch's recast is once each turn, and every chain is finite. The deck wins by drain and by board. Say before the game that it is an artifact deck that casts every artifact twice and
+Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3 allows up to three Game Changers, none from Permanent Fast Mana, no two-card combos), with a Rule 0 note. Two Game Changers: Smothering Tithe and Entomb (the repo's card data flags only Tithe until its Game Changer refresh). There is no combo: Commander Spellbook (`code/data/spellbook/noctis.json`) finds 0 included combos and 43 near-misses, each needing one card the deck does not play. None names The Theorist or Archmage of Runes. Kitsa appears in eight near-misses (with Dramatic Reversal, To Arms!, Rustler Rampage, Energy Arc, Rally of Wings, Roar of the Kha, Thoughtweft Gambit or Call to Glory), Urza, Lord High Artificer in three (with Sword of the Meek and Thopter Foundry, Drafna, Founder of Lat-Nam and Sai, or Deadeye Navigator and Gandalf the White), Tezzeret the Seeker in two (with Time Vault, or The Peregrine Dynamo and Sol Ring) and Sculpting Steel in one (Sharuum the Hegemon); never add those. The other near-misses stand: never add Exquisite Blood or Bloodthirsty Conqueror, which loop Marauding Blight-Priest into infinite drain, Hullbreaker Horror or Tidespout Tyrant, which loop Sol Ring. Noctis's casts exile on the second use and pay 3 life, Emry casts one artifact a turn, Emet-Selch's recast is once each turn, and every chain is finite. The deck wins by drain and by board. Say before the game that it is an artifact deck that casts every artifact twice and
 drains on each one.
 
 Engines to name at Rule 0:
@@ -322,25 +324,26 @@ Engines to name at Rule 0:
 ## Decklist by type (100)
 **Commander (1).** Noctis Prince of Lucis
 
-**Lands (34).** Arcane Sanctum, Command Tower, Glacial Fortress, Jidoor Aristocratic Capital // Overture, Mana Confluence, Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Seat of the Synod, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, Urza's Saga, Watery Grave, 3 Island, 8 Swamp, 7 Plains
+**Lands (34).** Arcane Sanctum, Caves of Koilos, Command Tower, Glacial Fortress, Isolated Chapel, Jidoor Aristocratic Capital // Overture, Mana Confluence, Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Seat of the Synod, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, Urza's Saga, Watery Grave, 3 Island, 7 Swamp, 6 Plains
 
-**Creatures (24).** Alpharael Dreaming Acolyte, Archmage of Runes, Baleful Strix, Barrin Master Wizard, Emet-Selch of the Third Seat, Emry Lurker of the Loch, Exosuit Savior, Foundry Inspector, Gandalf the White, Imotekh the Stormlord, Kitesail Freebooter, Kitsa Otterball Elite, Marauding Blight-Priest, Mycosynth Golem, Myr Battlesphere, Noxious Gearhulk, Pactdoll Terror, Phyrexian Metamorph, Sai Master Thopterist, Sheoldred the Apocalypse, Snapcaster Mage, Solemn Simulacrum, Trinket Mage, Urza Lord High Artificer
+**Creatures (26).** Alpharael Dreaming Acolyte, Archmage of Runes, Baleful Strix, Barrin Master Wizard, Emet-Selch of the Third Seat, Emry Lurker of the Loch, Exosuit Savior, Foundry Inspector, Gandalf the White, Gix Yawgmoth Praetor, Imotekh the Stormlord, Kitsa Otterball Elite, Lotho Corrupt Shirriff, Marauding Blight-Priest, Mycosynth Golem, Myr Battlesphere, Noxious Gearhulk, Pactdoll Terror, Phyrexian Metamorph, Priest of Yawgmoth, Sai Master Thopterist, Sheoldred the Apocalypse, Snapcaster Mage, Solemn Simulacrum, Trinket Mage, Urza Lord High Artificer
 
 **Artifacts (14).** Arcane Signet, Bösium Strip, Chromatic Star, Cryogen Relic, Dimir Signet, Ichor Wellspring, Sculpting Steel, Skullclamp, Sol Ring, Talisman of Dominance, Talisman of Progress, The Mightstone and Weakstone, Thopter Foundry, Unwinding Clock
 
-**Sorceries (9).** Damnation, Exsanguinate, Feed the Swarm, Night's Whisper, Rewrite Regrets, Toxic Deluge, Unearth, Unmarked Grave, Yawgmoth's Will
+**Sorceries (7).** Damnation, Exsanguinate, Feed the Swarm, Rewrite Regrets, Toxic Deluge, Unmarked Grave, Yawgmoth's Will
 
 **Enchantments (1).** Smothering Tithe
 
-**Instants (14).** An Offer You Can't Refuse, Arcane Denial, Bitter Triumph, Counterspell, Cut Down, Deadly Dispute, Dismember, Entomb, Extinguish the Light, Fact or Fiction, Fatal Push, Forbidden Alchemy, Mindbreak Trap, Ray of Erasure
+**Instants (13).** An Offer You Can't Refuse, Anguished Unmaking, Arcane Denial, Bitter Triumph, Corpse Dance, Counterspell, Cut Down, Deadly Dispute, Entomb, Fact or Fiction, Fatal Push, Forbidden Alchemy, Mindbreak Trap
 
-**Planeswalkers (3).** Karn Scion of Urza, Tezzeret the Seeker, The Theorist Jace Beleren
+**Planeswalkers (4).** Karn Scion of Urza, Liliana the Last Hope, Tezzeret the Seeker, The Theorist Jace Beleren
 
 ## Import list (100)
 
 ```
 1 Alpharael, Dreaming Acolyte
 1 An Offer You Can't Refuse
+1 Anguished Unmaking
 1 Arcane Denial
 1 Arcane Sanctum
 1 Arcane Signet
@@ -349,41 +352,43 @@ Engines to name at Rule 0:
 1 Barrin, Master Wizard
 1 Bitter Triumph
 1 Bösium Strip
+1 Caves of Koilos
 1 Chromatic Star
 1 Command Tower
+1 Corpse Dance
 1 Counterspell
 1 Cryogen Relic
 1 Cut Down
 1 Damnation
 1 Deadly Dispute
 1 Dimir Signet
-1 Dismember
 1 Emet-Selch of the Third Seat
 1 Emry, Lurker of the Loch
 1 Entomb
 1 Exosuit Savior
 1 Exsanguinate
-1 Extinguish the Light
 1 Fact or Fiction
 1 Fatal Push
 1 Feed the Swarm
 1 Forbidden Alchemy
 1 Foundry Inspector
 1 Gandalf the White
+1 Gix, Yawgmoth Praetor
 1 Glacial Fortress
 1 Ichor Wellspring
 1 Imotekh the Stormlord
+1 Isolated Chapel
 1 Jidoor, Aristocratic Capital // Overture
 1 Karn, Scion of Urza
-1 Kitesail Freebooter
 1 Kitsa, Otterball Elite
+1 Liliana, the Last Hope
+1 Lotho, Corrupt Shirriff
 1 Mana Confluence
 1 Marauding Blight-Priest
 1 Mindbreak Trap
 1 Mycosynth Golem
 1 Myr Battlesphere
 1 Mystic Sanctuary
-1 Night's Whisper
 1 Noctis, Prince of Lucis
 1 Noxious Gearhulk
 1 Pactdoll Terror
@@ -391,7 +396,7 @@ Engines to name at Rule 0:
 1 Phyrexian Metamorph
 1 Port Town
 1 Prairie Stream
-1 Ray of Erasure
+1 Priest of Yawgmoth
 1 Rewrite Regrets
 1 Sai, Master Thopterist
 1 Sculpting Steel
@@ -414,7 +419,6 @@ Engines to name at Rule 0:
 1 Treno, Dark City
 1 Trinket Mage
 1 Underground River
-1 Unearth
 1 Unmarked Grave
 1 Unwinding Clock
 1 Urza's Saga
@@ -422,6 +426,6 @@ Engines to name at Rule 0:
 1 Watery Grave
 1 Yawgmoth's Will
 3 Island
-7 Plains
-8 Swamp
+6 Plains
+7 Swamp
 ```

@@ -317,7 +317,6 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
             ("captain_sisay", "commander"),
             ("loot", "commander"),
             ("lurrus", "commander"),
-            ("mikaeus", "commander"),
             ("molecule_man", "commander"),
             ("noctis", "commander"),
             ("tymna_esior", "commander")

@@ -1,5 +1,7 @@
 # Mikaeus, the Unhallowed (key `mikaeus`; `bontu` from 2026-12-11 later until 2026-12-19): findings (living file)
 
+**Retired 2026-12-28 (JD):** the deck is merged into Lurrus of the Dream-Den, which plays its combo plan with Mikaeus in the 99 (`documents/audit/lurrus/FINDINGS.md`, `decklists/CHANGELOG.md`). The list is `decklists/pool/retired/mikaeus_retired.md`, the test seat `mikaeus_retired`; paths below are as they were.
+
 The deck's living list of strengths and weaknesses and what was tested.
 
 **List:** `decklists/JD/mikaeus_aristocrats.md`, registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander (Mikaeus, the Unhallowed since 2026-12-19; Bontu the Glorified from 2026-12-11 later to 2026-12-19, now in the 99; Mikaeus before that) plus 99: 33 lands (22 Swamp and Lake of the Dead), eight Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`; no ban waiver: Recurring Nightmare left the list on 2026-12-11). **Ownership:** `code/data/ownership.toml` section `[deck.mikaeus]`, confirmed 2026-12-27 (JD's own tagged list); 64 `have`, 14 `proxy`, no missing cards (basics excluded), none provisional.

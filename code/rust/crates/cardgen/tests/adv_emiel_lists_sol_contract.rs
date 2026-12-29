@@ -123,6 +123,8 @@ const LEGEND_PAIRS: &[(&str, &str)] = &[
 ];
 // 2026-12-27 (JD): remove the blink plan; the Sword is a proxy (JD's tagged list).
 const SWORD_PAIRS: &[(&str, &str)] = &[("Emiel the Blessed", "Sword of Forge and Frontier")];
+// 2026-12-28 (JD): Mother of Runes, JD's copy from the old Lurrus deck, for Meltstrider Eulogist.
+const MOTHER_PAIRS: &[(&str, &str)] = &[("Meltstrider Eulogist", "Mother of Runes")];
 // Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
 const LEGEND_OWNED: &[&str] = &["Yoshimaru, Ever Faithful", "Minas Tirith", "Relic of Legends"];
 
@@ -316,6 +318,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_faster_package_commander_c
         assert_eq!(expected.remove(out), Some(1), "Sword cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Sword card {incoming}");
     }
+    for &(out, incoming) in MOTHER_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Mother of Runes cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Mother of Runes card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     // Captain Sisay is the commander; the Sword occupies the former blink-engine slot
@@ -450,10 +456,16 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     // 2026-12-26: JD owns Mirri and the two incoming cards now, and the cuts have no row; Captain Sisay is JD's copy
     assert_eq!(recorded.get("Mirri, Weatherlight Duelist"), Some(&"have"));
     for &(out, incoming) in DECEMBER_26_PAIRS {
-        assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
+        if !MOTHER_PAIRS.iter().any(|&(cut, _)| cut == incoming) {
+            assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
+        }
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
     assert_eq!(recorded.get("Emiel the Blessed"), None);
+    for &(out, incoming) in MOTHER_PAIRS {
+        assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
+        assert_eq!(recorded.get(out), None, "{out} left the list");
+    }
     // 2026-12-27: the Jitte is JD's copy; Fyndhorn Elves (a proxy) has no row now
     for &(out, incoming) in JITTE_PAIRS {
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
@@ -573,7 +585,7 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let removal = bullet("- **Removal (7):**");
     assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima") && removal.contains("Path to Exile"));
-    let value = bullet("- **Cards and value (10):**");
+    let value = bullet("- **Cards and value (9):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
         guide.contains("**Creatures (32).**")

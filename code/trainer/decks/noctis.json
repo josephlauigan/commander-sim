@@ -265,7 +265,7 @@
       "quiz": true,
       "role": "Instants and sorceries cost {1} less and each one draws a card.",
       "partners": [
-        "Night's Whisper",
+        "Anguished Unmaking",
         "Exsanguinate",
         "Snapcaster Mage"
       ],
@@ -510,24 +510,6 @@
       "without": "One fewer cheap artifact and colour fixer."
     },
     {
-      "name": "Dismember",
-      "qty": 1,
-      "cost": "{1}{B/P}{B/P}",
-      "mv": 3,
-      "type": "Instant",
-      "text": "({B/P} can be paid with either {B} or 2 life.)\nTarget creature gets -5/-5 until end of turn.",
-      "job": "removal",
-      "also": [],
-      "quiz": true,
-      "role": "Gives -5/-5 with as little as one generic mana.",
-      "partners": [
-        "Snapcaster Mage",
-        "Emet-Selch of the Third Seat"
-      ],
-      "bad": "Paying with life costs up to 4.",
-      "without": "One fewer instant answer."
-    },
-    {
       "name": "Emet-Selch of the Third Seat",
       "qty": 1,
       "cost": "{2}{U}{B}",
@@ -628,24 +610,6 @@
       ],
       "bad": "Early, a small X wastes the card.",
       "without": "You lose the biggest finisher from hand."
-    },
-    {
-      "name": "Extinguish the Light",
-      "qty": 1,
-      "cost": "{2}{B}{B}",
-      "mv": 4,
-      "type": "Instant",
-      "text": "Destroy target creature or planeswalker. If its mana value was 3 or less, you gain 3 life.",
-      "job": "removal",
-      "also": [],
-      "quiz": true,
-      "role": "Destroys any creature or planeswalker, and can gain 3 life.",
-      "partners": [
-        "Marauding Blight-Priest",
-        "Snapcaster Mage"
-      ],
-      "bad": "At four mana it is slow.",
-      "without": "One fewer flexible answer."
     },
     {
       "name": "Fact or Fiction",
@@ -826,25 +790,6 @@
       "without": "You lose a land that is also a spell late."
     },
     {
-      "name": "Kitesail Freebooter",
-      "qty": 1,
-      "cost": "{1}{B}",
-      "mv": 2,
-      "type": "Creature — Human Pirate",
-      "text": "Flying\nWhen this creature enters, target opponent reveals their hand. You choose a noncreature, nonland card from it. Exile that card until this creature leaves the battlefield.",
-      "job": "protect",
-      "also": [],
-      "quiz": true,
-      "role": "Looks at a hand and takes the counter or sweeper before your big turn.",
-      "partners": [
-        "Noctis, Prince of Lucis",
-        "Yawgmoth's Will",
-        "Pactdoll Terror"
-      ],
-      "bad": "Its card comes back if it leaves the battlefield.",
-      "without": "You go into big turns blind."
-    },
-    {
       "name": "Kitsa, Otterball Elite",
       "qty": 1,
       "cost": "{1}{U}",
@@ -860,7 +805,7 @@
       "partners": [
         "Noctis, Prince of Lucis",
         "Exsanguinate",
-        "Night's Whisper"
+        "Fact or Fiction"
       ],
       "bad": "She needs a turn before she can tap, and copying needs 3 power.",
       "without": "You lose a repeatable way to filter and bin."
@@ -960,25 +905,6 @@
       ],
       "bad": "It enters tapped and returns nothing without three other Islands.",
       "without": "You lose a way to reuse a spell that costs no card."
-    },
-    {
-      "name": "Night's Whisper",
-      "qty": 1,
-      "cost": "{1}{B}",
-      "mv": 2,
-      "type": "Sorcery",
-      "text": "You draw two cards and lose 2 life.",
-      "job": "draw",
-      "also": [],
-      "quiz": true,
-      "role": "Two cards for two mana and 2 life.",
-      "partners": [
-        "Sheoldred, the Apocalypse",
-        "Emet-Selch of the Third Seat",
-        "Archmage of Runes"
-      ],
-      "bad": "When your life is low.",
-      "without": "Less cheap card draw."
     },
     {
       "name": "Noxious Gearhulk",
@@ -1194,7 +1120,7 @@
       "role": "Your draws gain life and their draws cost them life.",
       "partners": [
         "Marauding Blight-Priest",
-        "Night's Whisper",
+        "Gix, Yawgmoth Praetor",
         "The Theorist, Jace Beleren"
       ],
       "bad": "It draws removal, and artifacts entering do nothing for it unless they draw cards.",
@@ -1543,27 +1469,6 @@
       "without": "One fewer untapped blue and black source."
     },
     {
-      "name": "Unearth",
-      "qty": 1,
-      "cost": "{B}",
-      "mv": 1,
-      "type": "Sorcery",
-      "text": "Return target creature card with mana value 3 or less from your graveyard to the battlefield.\nCycling {2} ({2}, Discard this card: Draw a card.)",
-      "job": "recast",
-      "also": [
-        "draw"
-      ],
-      "quiz": true,
-      "role": "One black mana returns a small creature, or cycle it for a card.",
-      "partners": [
-        "Marauding Blight-Priest",
-        "Baleful Strix",
-        "Sai, Master Thopterist"
-      ],
-      "bad": "With no small creature in the graveyard, you can only cycle it.",
-      "without": "Dead small creatures are harder to get back."
-    },
-    {
       "name": "Unmarked Grave",
       "qty": 1,
       "cost": "{1}{B}",
@@ -1701,7 +1606,7 @@
     },
     {
       "name": "Plains",
-      "qty": 7,
+      "qty": 6,
       "cost": "",
       "mv": 0,
       "type": "Basic Land — Plains",
@@ -1719,7 +1624,7 @@
     },
     {
       "name": "Swamp",
-      "qty": 8,
+      "qty": 7,
       "cost": "",
       "mv": 0,
       "type": "Basic Land — Swamp",
@@ -1734,27 +1639,6 @@
       ],
       "bad": "It makes no blue or white for Noctis.",
       "without": "Double black gets harder."
-    },
-    {
-      "name": "Ray of Erasure",
-      "qty": 1,
-      "cost": "{U}",
-      "mv": 1,
-      "type": "Instant",
-      "text": "Target player mills a card.\nDraw a card at the beginning of the next turn's upkeep.",
-      "job": "draw",
-      "also": [
-        "fill"
-      ],
-      "quiz": true,
-      "role": "Mill one card from any player, then draw a card at the next turn's upkeep. It can mill a card an opponent has just tutored to the top.",
-      "partners": [
-        "Noctis, Prince of Lucis",
-        "Emet-Selch of the Third Seat",
-        "Archmage of Runes"
-      ],
-      "bad": "The card arrives a turn later, and milling yourself is random.",
-      "without": "One fewer cheap card that replaces itself."
     },
     {
       "name": "Myr Battlesphere",
@@ -1775,13 +1659,171 @@
         "Gandalf the White",
         "Urza, Lord High Artificer"
       ],
-      "bad": "Seven mana; cannot be returned by Unearth or Rewrite Regrets. Tezzeret needs seven loyalty to tutor it.",
+      "bad": "Seven mana; Rewrite Regrets cannot return it, though Corpse Dance can. Tezzeret needs seven loyalty to tutor it.",
       "without": "One fewer artifact token burst for drain, Urza mana and Tezzeret attacks."
+    },
+    {
+      "name": "Anguished Unmaking",
+      "qty": 1,
+      "cost": "{1}{W}{B}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Exile target nonland permanent. You lose 3 life.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Exiles any nonland permanent at instant speed, graveyard hate included.",
+      "partners": [
+        "Snapcaster Mage",
+        "Archmage of Runes"
+      ],
+      "bad": "It costs 3 life and needs white.",
+      "without": "You lose the cleanest answer to Rest in Peace and Null Rod."
+    },
+    {
+      "name": "Corpse Dance",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Buyback {2} (You may pay an additional {2} as you cast this spell. If you do, put this card into your hand as it resolves.)\nReturn the top creature card of your graveyard to the battlefield. That creature gains haste until end of turn. Exile it at the beginning of the next end step.",
+      "job": "recast",
+      "also": [],
+      "quiz": true,
+      "role": "Returns the top creature card of your graveyard with haste at instant speed, and buyback lets it repeat.",
+      "partners": [
+        "Noxious Gearhulk",
+        "Myr Battlesphere",
+        "Thopter Foundry"
+      ],
+      "bad": "Only the top creature card returns, and it is exiled at the end step unless you sacrifice it first.",
+      "without": "You lose the way to return a creature of any mana value."
+    },
+    {
+      "name": "Gix, Yawgmoth Praetor",
+      "qty": 1,
+      "cost": "{1}{B}{B}",
+      "mv": 3,
+      "type": "Legendary Creature — Phyrexian Praetor",
+      "text": "Whenever a creature deals combat damage to one of your opponents, its controller may pay 1 life. If they do, they draw a card.\n{4}{B}{B}{B}, Discard X cards: Exile the top X cards of target opponent's library. You may play lands and cast spells from among cards exiled this way without paying their mana costs.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Your creatures that connect draw a card for 1 life each. For seven mana, discarded cards become free spells from an opponent.",
+      "partners": [
+        "Sheoldred, the Apocalypse",
+        "Thopter Foundry",
+        "Baleful Strix"
+      ],
+      "bad": "Without creatures that connect you need seven mana. Opponents who hit each other can draw from it too.",
+      "without": "Fewer cards from your small flyers."
+    },
+    {
+      "name": "Liliana, the Last Hope",
+      "qty": 1,
+      "cost": "{1}{B}{B}",
+      "mv": 3,
+      "type": "Legendary Planeswalker — Liliana",
+      "text": "+1: Up to one target creature gets -2/-1 until your next turn.\n−2: Mill two cards, then you may return a creature card from your graveyard to your hand.\n−7: You get an emblem with \"At the beginning of your end step, create X 2/2 black Zombie creature tokens, where X is two plus the number of Zombies you control.\"",
+      "job": "fill",
+      "also": [
+        "removal",
+        "recast"
+      ],
+      "quiz": true,
+      "role": "Shrinks small creatures, or mills two and returns a creature card to your hand.",
+      "partners": [
+        "Noxious Gearhulk",
+        "Myr Battlesphere",
+        "Noctis, Prince of Lucis"
+      ],
+      "bad": "Against large creatures she dies quickly.",
+      "without": "One fewer way to fill the graveyard and to kill one-toughness threats."
+    },
+    {
+      "name": "Lotho, Corrupt Shirriff",
+      "qty": 1,
+      "cost": "{W}{B}",
+      "mv": 2,
+      "type": "Legendary Creature — Halfling Rogue",
+      "text": "Whenever a player casts their second spell each turn, you lose 1 life and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "rock",
+      "also": [
+        "drain"
+      ],
+      "quiz": true,
+      "role": "Makes a Treasure whenever any player casts a second spell in a turn. Each Treasure is an artifact entering.",
+      "partners": [
+        "Pactdoll Terror",
+        "Noctis, Prince of Lucis",
+        "Urza, Lord High Artificer"
+      ],
+      "bad": "You lose 1 life each time, which adds up.",
+      "without": "One fewer cheap source of mana and artifact entries."
+    },
+    {
+      "name": "Priest of Yawgmoth",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Creature — Phyrexian Human Cleric",
+      "text": "{T}, Sacrifice an artifact: Add an amount of {B} equal to the sacrificed artifact's mana value.",
+      "job": "rock",
+      "also": [
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Turns a spare artifact into black mana equal to its mana value.",
+      "partners": [
+        "Noxious Gearhulk",
+        "Myr Battlesphere",
+        "Exsanguinate"
+      ],
+      "bad": "Treasures and other tokens have mana value 0, so they give nothing. It needs a turn before it can tap.",
+      "without": "One fewer outlet, and less mana for Exsanguinate."
+    },
+    {
+      "name": "Caves of Koilos",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {W} or {B}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "An untapped source of white or black.",
+      "partners": [
+        "Swamp",
+        "Plains"
+      ],
+      "bad": "Coloured mana costs you 1 damage each time.",
+      "without": "One fewer untapped two-colour land."
+    },
+    {
+      "name": "Isolated Chapel",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Plains or a Swamp.\n{T}: Add {W} or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "White or black, untapped when you control a Swamp or a Plains.",
+      "partners": [
+        "Swamp",
+        "Plains"
+      ],
+      "bad": "As your first land it enters tapped.",
+      "without": "One fewer two-colour source."
     }
   ],
   "checklist": {
     "blue": [
       "Swamp",
+      "Caves of Koilos",
+      "Isolated Chapel",
       "Arcane Sanctum",
       "Command Tower",
       "Mana Confluence",
@@ -1824,7 +1866,8 @@
       "The Theorist, Jace Beleren",
       "Smothering Tithe",
       "Urza, Lord High Artificer",
-      "Karn, Scion of Urza"
+      "Karn, Scion of Urza",
+      "Gix, Yawgmoth Praetor"
     ],
     "combo": [],
     "pairs": [],
@@ -1960,7 +2003,7 @@
         "Island",
         "Talisman of Progress",
         "Marauding Blight-Priest",
-        "Night's Whisper",
+        "Ichor Wellspring",
         "Cut Down"
       ],
       "call": "keep",
@@ -2009,7 +2052,7 @@
         "Myr Battlesphere",
         "Mycosynth Golem",
         "Gandalf the White",
-        "Extinguish the Light"
+        "Damnation"
       ],
       "call": "ship",
       "plan": "Nothing to cast before turn 4.",
@@ -2022,13 +2065,13 @@
         "Command Tower",
         "Swamp",
         "Island",
-        "Kitesail Freebooter",
+        "Lotho, Corrupt Shirriff",
         "Kitsa, Otterball Elite",
         "Marauding Blight-Priest",
         "Fatal Push"
       ],
       "call": "keep",
-      "plan": "Turn 1: Swamp, holding Fatal Push. Turn 2: Island and Kitsa. Turn 3: Command Tower and Blight-Priest. Turn 4: Kitesail Freebooter, or loot with Kitsa.",
+      "plan": "Turn 1: Swamp, holding Fatal Push. Turn 2: Island and Kitsa. Turn 3: Command Tower and Blight-Priest. Turn 4: Lotho, or loot with Kitsa.",
       "why": "Three colours and a play each turn, including a drain piece. No rock, but the curve is low.",
       "open": false
     },
@@ -2054,14 +2097,14 @@
         "Watery Grave",
         "Swamp",
         "Baleful Strix",
-        "Night's Whisper",
+        "Cryogen Relic",
         "Kitsa, Otterball Elite",
         "Chromatic Star",
         "Thopter Foundry"
       ],
       "call": "keep",
-      "plan": "Turn 1: Watery Grave, tapped. Turn 2: Swamp and Baleful Strix. Turn 3: Night's Whisper. Turn 4: Kitsa or the Foundry.",
-      "why": "Only two lands, but the spells cost one or two mana, and Strix and Night's Whisper draw into more.",
+      "plan": "Turn 1: Watery Grave, tapped. Turn 2: Swamp and Baleful Strix. Turn 3: Cryogen Relic. Turn 4: Kitsa or the Foundry.",
+      "why": "Only two lands, but the spells cost one or two mana, and Strix and the Relic draw into more.",
       "open": false
     },
     {
@@ -2334,18 +2377,18 @@
           "Recast the Star, then Emet-Selch casts Exsanguinate, X = 5",
           "Recast the Star, then Emet-Selch casts Exsanguinate, X = 7",
           "Cast Exsanguinate from the graveyard first, then the Star",
-          "Recast the Star, take Night's Whisper, then Exsanguinate"
+          "Recast the Star, take Fact or Fiction, then Exsanguinate"
         ],
         "best": "Recast the Star, then Emet-Selch casts Exsanguinate, X = 7",
         "ok": [],
         "why": "The Star costs {0} with Emet-Selch, plus 3 life, and Pactdoll drains 1. That triggers him: Exsanguinate costs {2} less, so seven mana makes X = 7. Total 8.",
         "wrong": {
           "Recast the Star, then Emet-Selch casts Exsanguinate, X = 5": "This forgets the discount. Seven mana pays for X = 7, and 6 drain leaves them alive.",
-          "Recast the Star, take Night's Whisper, then Exsanguinate": "Emet-Selch casts only once each turn. After Night's Whisper, Exsanguinate stays in the graveyard.",
+          "Recast the Star, take Fact or Fiction, then Exsanguinate": "Emet-Selch casts only once each turn. After Fact or Fiction, Exsanguinate stays in the graveyard.",
           "Cast Exsanguinate from the graveyard first, then the Star": "Nothing lets you cast it yet. Emet-Selch needs an opponent to lose life first."
         },
         "open": false,
-        "situation": "Opponents are each at 8. Chromatic Star, Night's Whisper and Exsanguinate are in your graveyard. You are at 30."
+        "situation": "Opponents are each at 8. Chromatic Star, Fact or Fiction and Exsanguinate are in your graveyard. You are at 30."
       },
       {
         "id": "s10",
@@ -2380,31 +2423,32 @@
         "id": "s27",
         "board": [
           "Sheoldred, the Apocalypse",
-          "Marauding Blight-Priest"
+          "Marauding Blight-Priest",
+          "Talisman of Progress"
         ],
         "hand": [
           "Archmage of Runes",
-          "Night's Whisper"
+          "Deadly Dispute"
         ],
         "mana": "From lands: {U}{U}{B} and four more.",
         "tutor": "",
         "question": "Which order gets the most cards and drain?",
         "options": [
-          "Night's Whisper, then Archmage of Runes",
-          "Archmage of Runes, then Night's Whisper",
-          "Night's Whisper alone, holding Archmage",
-          "Archmage alone, holding Night's Whisper"
+          "Deadly Dispute, then Archmage of Runes",
+          "Archmage of Runes, then Deadly Dispute",
+          "Deadly Dispute alone, holding Archmage",
+          "Archmage alone, holding Deadly Dispute"
         ],
-        "best": "Archmage of Runes, then Night's Whisper",
+        "best": "Archmage of Runes, then Deadly Dispute",
         "ok": [],
-        "why": "With Archmage out, Night's Whisper costs one mana less and draws a third card. Each card makes Sheoldred gain you 2, and each gain is 1 drain from Blight-Priest: 3.",
+        "why": "With Archmage out, Deadly Dispute costs one mana less and draws a third card. Each card makes Sheoldred gain you 2, and each gain is 1 drain from Blight-Priest: 3.",
         "wrong": {
-          "Night's Whisper, then Archmage of Runes": "Whisper resolves before Archmage is in play: two cards and 2 drain, at full price.",
-          "Night's Whisper alone, holding Archmage": "Two cards and 2 drain, and five mana goes unused.",
-          "Archmage alone, holding Night's Whisper": "No cards and no drain this turn, though you have the mana for the Whisper."
+          "Deadly Dispute, then Archmage of Runes": "Dispute resolves before Archmage is in play: two cards and 2 drain, at full price.",
+          "Deadly Dispute alone, holding Archmage": "Two cards and 2 drain, and five mana goes unused.",
+          "Archmage alone, holding Deadly Dispute": "No cards and no drain this turn, though you have the mana for the Dispute."
         },
         "open": false,
-        "situation": "Noctis is in the command zone. You are at 30."
+        "situation": "Noctis is in the command zone. The Talisman is tapped, and you can sacrifice it to Deadly Dispute. You are at 30."
       },
       {
         "id": "s12",

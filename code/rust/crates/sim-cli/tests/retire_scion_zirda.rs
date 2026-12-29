@@ -59,7 +59,7 @@ fn decks_json_has_loot_with_a_hundred_cards_and_no_scion_or_zirda() {
     let text = std::fs::read_to_string(root().join("data/decks.json")).unwrap();
     let doc: Value = serde_json::from_str(&text).unwrap();
     let mine = doc["mine"].as_array().unwrap();
-    assert_eq!(mine.len(), 8);
+    assert_eq!(mine.len(), 7);
     assert!(mine.iter().all(|d| d["key"] != "scion"), "the scion key is gone from `mine`");
     assert!(mine.iter().all(|d| d["key"] != "zirda"), "the zirda key is gone from `mine`");
     let z = mine.iter().find(|d| d["key"] == "loot").expect("loot is in `mine`");
