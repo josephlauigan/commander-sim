@@ -158,3 +158,16 @@ fn person_chooses_ninjutsu_card_and_attacker_before_paying() {
         }
     }
 }
+
+#[test]
+fn coloured_leftover_counts_past_five_before_lands_first() {
+    for n in [7, 12] {
+        let mut g = bare("B");
+        let ls = lands(&mut g, P0, "Swamp", n, false);
+        let ring = perm(&mut g, P0, "Sol Ring");
+        assert!(sim_core::engine::mana::pay(&mut g, P0, 2, "", false).unwrap());
+        assert!(g.perm(ring).tapped);
+        assert!(ls.iter().all(|&m| !g.perm(m).tapped));
+    }
+}
+

@@ -2750,10 +2750,10 @@ struct Leave<'a> {
     attack: Vec<u32>,
     stays: Vec<bool>,
     /// `kept` of the sets already asked for, by the bits of the units free
-    valued: Vec<(u128, u64)>,
+    valued: Vec<(u128, u128)>,
     best: ((CostKey, LeftHead), Plan),
     /// the best's `left_after`, worked out only when another ties it in all before
-    after: Option<u64>,
+    after: Option<u128>,
     looks: u32,
     plans: u32,
     /// the search stopped at its bounds: sets were left that it had not weighed
@@ -2787,7 +2787,7 @@ impl Leave<'_> {
     }
 
     /// what the sources `free` picks keep (`worth`)
-    fn kept(&mut self, free: impl Fn(&Self, usize) -> bool) -> u64 {
+    fn kept(&mut self, free: impl Fn(&Self, usize) -> bool) -> u128 {
         let n = self.u.len();
         let bits = (0..n.min(128)).filter(|&j| free(self, j)).fold(0u128, |bits, j| bits | 1 << j);
         if n <= 128
@@ -2970,12 +2970,12 @@ impl Leave<'_> {
     }
 
     /// what the sources out of the set keep (`worth`)
-    fn kept_out(&mut self) -> u64 {
+    fn kept_out(&mut self) -> u128 {
         self.kept(|s, j| !s.set[j] && s.host(j).is_none_or(|h| !s.set[h]))
     }
 
     /// depth first over how many of each group are tapped, fewest first; `taps` are in the set, which keeps `held`
-    fn go(&mut self, k: usize, taps: usize, mut held: Option<u64>) {
+    fn go(&mut self, k: usize, taps: usize, mut held: Option<u128>) {
         if k == self.groups.len() {
             return self.try_set();
         }
@@ -3128,7 +3128,7 @@ const FLOAT_ASIDE: usize = 12;
 /// (`left_after`): a generic mana or a pip moves from one tapped source to another, at no more price. An activation's
 /// cost may also move where that gains nothing by itself (a Signet paid by a filter land's {B} instead of the Forest's
 /// {G} leaves the Forest a generic mana to take)
-fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32, want: bool) -> (Plan, u64) {
+fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32, want: bool) -> (Plan, u128) {
     let letters = |col: &str| col.chars().filter(|&c| c != OWN_FILTER).count() as u32;
     let tapped = |plan: &Plan, i: usize| plan.used[i] > 0 || plan.col[i].contains(OWN_FILTER);
     let made: u32 = {
@@ -3136,7 +3136,7 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32, wan
         left_untapped(g, u, &plan.used, &plan.col).1.into_iter().map(|i| now[i].amt.max(now[i].lent_n)).sum()
     };
     // (one value for each life paid and set of floats: the moves here tap no other source, so it decides alone)
-    let mut valued: Vec<(i32, Vec<Floats>, u64)> = vec![];
+    let mut valued: Vec<(i32, Vec<Floats>, u128)> = vec![];
     let mut value = |plan: &Plan| {
         let planned = as_planned(u, &plan.col);
         let p = u.iter().find_map(|w| payer(g, w.src));
@@ -3155,7 +3155,7 @@ fn float_best(g: &Game, u: &[Unit], sets: &Sets, mut plan: Plan, total: u32, wan
         return (plan, after);
     }
     // (counted once there is a move to weigh it against)
-    let mut after: Option<u64> = None;
+    let mut after: Option<u128> = None;
     // (a land and the Aura on it are one tap: either may be left with nothing while the other pays)
     let one_tap = |i: usize, j: usize| tapped_by(g, &u[i]).is_some_and(|x| tapped_by(g, &u[j]) == Some(x));
     // the units as this plan taps them: one whose activation it did not choose has only what needs none (a filter land
@@ -3487,7 +3487,7 @@ impl Sets {
 
     /// The score of a leftover, from the most mana of each set of kinds it can make. Which pips it can pay together is
     /// Hall's condition on those (exact where each source makes one mana); the spare mana pays generic
-    fn score(&self, most: &[u32; 64]) -> u64 {
+    fn score(&self, most: &[u32; 64]) -> u128 {
         let mut payable = [u64::MAX; 8];
         let mut set = self.asked;
         while set > 0 {
@@ -3496,13 +3496,21 @@ impl Sets {
         }
         // (the cost of nothing aside)
         let (costs, value) = self.costs.count(&payable, most[ANY_KIND as usize]);
-        self.encode(costs.saturating_sub(1), value, (0..6).map(|k| most[1 << k]).sum())
+        self.encode(
+            costs.saturating_sub(1),
+            value,
+            (0..6).map(|k| most[1 << k]).sum(),
+            (0..6).filter(|&k| self.asked & (1 << k) != 0).map(|k| most[1 << k]).sum(),
+        )
     }
 
     /// the costs first, then their mana value summed (of as many costs, the larger ones: {G}{G}{G} over a lone {W}), then
     /// how much of each kind it can make ({C} and a colour outside the identity decide only there)
-    fn encode(&self, costs: u64, value: u64, kinds: u32) -> u64 {
-        costs.min((1 << 24) - 1) << 40 | value.min((1 << 24) - 1) << 16 | u64::from(kinds).min((1 << 16) - 1)
+    fn encode(&self, costs: u64, value: u64, kinds: u32, coloured: u32) -> u128 {
+        u128::from(costs.min((1 << 24) - 1)) << 104
+            | u128::from(value.min((1 << 24) - 1)) << 80
+            | u128::from(coloured) << 32
+            | u128::from(kinds)
     }
 }
 
@@ -3670,7 +3678,7 @@ fn most_of_set(reach: &[Option<Reach>], free: &impl Fn(usize) -> bool, at: usize
 }
 
 /// What the units `free` picks can still make, colours included (`Sets::score`)
-fn worth_of(sets: &Sets, reach: &[Option<Reach>], free: impl Fn(usize) -> bool) -> u64 {
+fn worth_of(sets: &Sets, reach: &[Option<Reach>], free: impl Fn(usize) -> bool) -> u128 {
     let mut most = [0u32; 64];
     if reach.iter().flatten().all(|r| r.act.is_none()) {
         // (with nothing activated each set's most is the free sources' own mana of it: a sum per source)
@@ -3846,7 +3854,7 @@ impl Pools {
     }
 
     /// what the units `free` picks can still make (`Sets::score`), over every pool they can pay out of
-    fn count(&self, sets: &Sets, free: impl Fn(usize) -> bool) -> u64 {
+    fn count(&self, sets: &Sets, free: impl Fn(usize) -> bool) -> u128 {
         let units = || (0..self.ways.len()).filter(|&i| free(i) && !self.ways[i].is_empty());
         let costed = |i: &usize| self.ways[*i].iter().any(|w| w.0.is_some());
         // the sources with no activation: each adds its mana to every pool before it (tapping one never pays less, unless
@@ -3914,13 +3922,18 @@ impl Pools {
             (costs, value) = (costs + more.0, value + more.1);
             counted.iter_mut().zip(&payable).for_each(|(a, b)| *a |= b);
         }
-        sets.encode(costs.saturating_sub(1), value, kinds.iter().sum())
+        sets.encode(
+            costs.saturating_sub(1),
+            value,
+            kinds.iter().sum(),
+            (0..6).filter(|&k| sets.asked & (1 << k) != 0).map(|k| kinds[k]).sum(),
+        )
     }
 }
 
 /// what the units `free` picks of `u` can still make, by the measure that suits `u` (the same for all the leftovers of
 /// one board)
-fn worth(g: &Game, u: &[Unit], sets: &Sets, free: impl Fn(usize) -> bool, life: Option<i32>) -> u64 {
+fn worth(g: &Game, u: &[Unit], sets: &Sets, free: impl Fn(usize) -> bool, life: Option<i32>) -> u128 {
     if let Some(pools) = Pools::of(g, u, life) {
         return pools.count(sets, free);
     }
@@ -3940,9 +3953,9 @@ fn tapped_by(g: &Game, w: &Unit) -> Option<PermId> {
 /// (`attack_weight`: a creature only lent its mana pays after the other sources), as few sources that stay tapped, then
 /// what stays untapped, then as few taps of what is no land as may be (where both leave the same, lands pay first), then
 /// as few taps, then what stays untapped or floats
-type LeftKey = (usize, u32, usize, std::cmp::Reverse<u64>, usize, usize, std::cmp::Reverse<u64>);
+type LeftKey = (usize, u32, usize, std::cmp::Reverse<u128>, usize, usize, std::cmp::Reverse<u128>);
 /// `LeftKey` without its last part, the costly one (`left_after`)
-type LeftHead = (usize, u32, usize, std::cmp::Reverse<u64>, usize, usize);
+type LeftHead = (usize, u32, usize, std::cmp::Reverse<u128>, usize, usize);
 
 /// does a tap of `src` take something other than a land (a rock, a creature, a Treasure, a sacrificed land)?
 fn not_a_land_tap(src: Source) -> bool {
@@ -3993,7 +4006,7 @@ fn untouched<'a>(g: &'a Game, u: &'a [Unit], used: &'a [u32]) -> impl Fn(usize) 
 }
 
 /// `left_key` but for what stays untapped or floats; `untapped`: what the untouched sources can make (`worth`)
-fn left_head(g: &Game, u: &[Unit], plan: &Plan, untapped: u64) -> LeftHead {
+fn left_head(g: &Game, u: &[Unit], plan: &Plan, untapped: u128) -> LeftHead {
     let used = &plan.used;
     // (a land and the Aura on it are one tap; a Drum's takes a creature too)
     let second = (0..u.len()).filter(|&i| used[i] > 0 && taps_a_second(g, &u[i])).count();
@@ -4013,7 +4026,7 @@ fn left_head(g: &Game, u: &[Unit], plan: &Plan, untapped: u64) -> LeftHead {
 }
 
 /// what stays untapped or floats once `plan` is paid (`worth`)
-fn left_after(g: &Game, u: &[Unit], sets: &Sets, plan: &Plan) -> u64 {
+fn left_after(g: &Game, u: &[Unit], sets: &Sets, plan: &Plan) -> u128 {
     let planned = as_planned(u, &plan.col);
     let p = u.iter().find_map(|w| payer(g, w.src));
     let floats = float_plan(g, p, &planned, &plan.used, &plan.col);
@@ -4021,7 +4034,7 @@ fn left_after(g: &Game, u: &[Unit], sets: &Sets, plan: &Plan) -> u64 {
 }
 
 /// `left_after` with what the payment floats already worked out; `planned`: the units as the plan taps them
-fn left_with(g: &Game, u: &[Unit], sets: &Sets, plan: &Plan, planned: &[Unit], floats: &[Floats]) -> u64 {
+fn left_with(g: &Game, u: &[Unit], sets: &Sets, plan: &Plan, planned: &[Unit], floats: &[Floats]) -> u128 {
     let life = life_after(g, u, plan);
     let (mut now, _) = left_untapped(g, planned, &plan.used, &plan.col);
     now.extend(floats.iter().flatten().map(|&(kind, n, _)| float_unit(kind, n)));

@@ -328,7 +328,7 @@ struct Left {
 /// value of those costs summed (the larger costs: {G}{G}{G} before a lone {W}), then how much of each kind. A coloured mana pays its colour or generic, {C} pays {C} or generic. The payer here has a five-colour
 /// identity, no card in hand or command zone and no ability asking {C}: a cost is up to five coloured pips (WUBRG) and any
 /// generic part, {C} only paying generic, so {C} decides only between equals
-fn measure(pools: &[V]) -> (u64, u64, u64) {
+fn measure(pools: &[V]) -> (u64, u64, u64, u64) {
     let total = |m: &V| m.iter().map(|&x| u64::from(x)).sum::<u64>();
     static COSTS: std::sync::OnceLock<Vec<[u8; 5]>> = std::sync::OnceLock::new();
     let every = COSTS.get_or_init(|| {
@@ -347,7 +347,8 @@ fn measure(pools: &[V]) -> (u64, u64, u64) {
         }
     }
     let kinds = (0..6).map(|k| pools.iter().map(|m| u64::from(m[k])).max().unwrap_or(0)).sum();
-    (costs, value, kinds)
+    let coloured = (0..5).map(|k| pools.iter().map(|m| u64::from(m[k])).max().unwrap_or(0)).sum();
+    (costs, value, coloured, kinds)
 }
 /// Is `a` better than `b`: the untapped cards of `a` are worth more; or as much, `a` tapped nothing `b` kept, and with the
 /// floating mana `a` is worth more

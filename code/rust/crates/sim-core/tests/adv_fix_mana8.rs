@@ -633,7 +633,6 @@ fn coffers_mana_is_there_for_the_next_spell_of_the_phase() {
 }
 
 #[test]
-#[ignore = "adv8: past five pips Swamps and a Sol Ring are worth the same, and the tie goes to the lands, open"]
 fn sol_ring_pays_generic_mana_before_seven_swamps() {
     // (seed 810145, Sephiroth: a last {B} was missing)
     let mut g = with("B", &["Swamp", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp", "Sol Ring"]);
