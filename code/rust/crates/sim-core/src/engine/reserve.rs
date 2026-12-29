@@ -76,14 +76,17 @@ const BUDGET: u32 = 4000;
 const WAYS: u32 = 20_000;
 
 /// the most steps of work one question to the solver takes: a payment planned or a way looked at is one, a copy of the
-/// game made to read a position is `COPY_STEPS`. Counted, never timed, so that a game is reproducible. At the limit the
-/// answer is the planner's own: its picks and one or two sources held back, the sources edited and not read again
+/// game made to read a position is `COPY_STEPS`. Counted, never timed, so that a game is reproducible. The bounded
+/// fallback tries the planner's picks, retaining the same dependent-source validation
 const STEPS: u32 = 10_000;
 
 /// the most steps all the questions of one line's trial take together (`counted`)
 const TRIAL_STEPS: u32 = 40_000;
 
 const COPY_STEPS: u32 = 25;
+
+/// Independent of work: recursive branches must fit even the default test-thread stack.
+const MAX_DEPTH: usize = 32;
 
 thread_local! {
     /// what is left of the step limit of the line's trial under way, if one is (`counted`)
@@ -110,7 +113,7 @@ fn limited<T>(g: &Game, p: PlayerId, parts: &[Later], f: impl Fn(&mut Search) ->
     if found.is_some() || search.steps > 0 {
         return found;
     }
-    f(&mut Search { steps: u32::MAX, full: false, reread: false, ..Search::new(g, p, parts) })
+    f(&mut Search { full: false, ..Search::new(g, p, parts) })
 }
 
 /// what a source is used up by: a permanent or card is used once; Treasures and floating mana are counted
@@ -158,6 +161,7 @@ struct Search {
     steps: u32,
     /// looks at every way of paying a cost (`every`), not only the planner's picks
     full: bool,
+    depth: usize,
 }
 
 /// Does what one of p's sources makes hang on the others: a filter land on the untapped land that feeds it, Gaea's
@@ -196,7 +200,17 @@ impl Search {
     fn new(g: &Game, p: PlayerId, parts: &[Later]) -> Search {
         let cards = parts.iter().filter_map(Later::card).collect();
         let appears = appears_later(g, p);
-        Search { p, budget: BUDGET, ways: WAYS, cards, reread: dependent(g, p), appears, steps: STEPS, full: true }
+        Search {
+            p,
+            budget: BUDGET,
+            ways: WAYS,
+            cards,
+            reread: dependent(g, p),
+            appears,
+            steps: STEPS,
+            full: true,
+            depth: 0,
+        }
     }
 
     /// takes `n` steps of work; false (and none left) at the limit
@@ -275,6 +289,23 @@ impl Search {
     /// can `parts` be paid one after another from `lists` (the sources of each, in the position `g`)? The payment of
     /// the first
     fn solve(&mut self, g: &Game, parts: &[Later], lists: &[Vec<Unit>]) -> Option<Choice> {
+        // Zero costs do not change the position. Skip arbitrarily long runs without using the stack.
+        let skip =
+            parts.iter().take_while(|x| matches!(x, Later::Cost { generic: 0, pips, .. } if pips.is_empty())).count();
+        if self.depth >= MAX_DEPTH {
+            return None;
+        }
+        self.depth += 1;
+        let found = self.solve_inner(g, &parts[skip..], &lists[skip..]);
+        self.depth -= 1;
+        if skip == 0 {
+            found
+        } else {
+            found.map(|_| Choice::plain(vec![0; lists[0].len()], vec![String::new(); lists[0].len()], Colors::NONE))
+        }
+    }
+
+    fn solve_inner(&mut self, g: &Game, parts: &[Later], lists: &[Vec<Unit>]) -> Option<Choice> {
         let Some(first) = parts.first() else { return Some(Choice::plain(vec![], vec![], Colors::NONE)) };
         let (generic, pips) = match first {
             Later::Gain(made) => {
@@ -374,6 +405,24 @@ impl Search {
         generic: u32,
         ch: &mut Choice,
     ) -> bool {
+        if self.depth >= MAX_DEPTH {
+            return false;
+        }
+        self.depth += 1;
+        let found = self.every_inner(g, parts, lists, pips, generic, ch);
+        self.depth -= 1;
+        found
+    }
+
+    fn every_inner(
+        &mut self,
+        g: &Game,
+        parts: &[Later],
+        lists: &[Vec<Unit>],
+        pips: &[char],
+        generic: u32,
+        ch: &mut Choice,
+    ) -> bool {
         let u = &lists[0];
         let Some((&c, more)) = pips.split_first() else {
             // generic mana: the sources that can pay the fewest of the later symbols give it first
@@ -419,6 +468,24 @@ impl Search {
 
     /// `every`, for the generic mana: how much each class of like sources gives, the most first
     fn every_generic(
+        &mut self,
+        g: &Game,
+        parts: &[Later],
+        lists: &[Vec<Unit>],
+        classes: &[Vec<usize>],
+        generic: u32,
+        ch: &mut Choice,
+    ) -> bool {
+        if self.depth >= MAX_DEPTH {
+            return false;
+        }
+        self.depth += 1;
+        let found = self.every_generic_inner(g, parts, lists, classes, generic, ch);
+        self.depth -= 1;
+        found
+    }
+
+    fn every_generic_inner(
         &mut self,
         g: &Game,
         parts: &[Later],
@@ -1037,7 +1104,7 @@ pub(crate) fn float_first(g: &mut Game, p: PlayerId, generic: u32, pips: &str, c
         if search.solve(g, &parts, &lists).is_some() {
             return Some(vec![]);
         }
-        search.full.then(|| ahead(g, p, &parts, &search.cards, &mut search.steps)).flatten()
+        ahead(g, p, &parts, &search.cards, &mut search.steps)
     });
     for tap in taps.unwrap_or_default() {
         tap_ahead(g, p, tap)?;
@@ -1177,5 +1244,30 @@ mod tests {
         let said = payable(&g, p, &parts);
         TRIAL.set(None);
         assert!(said);
+    }
+    #[test]
+    fn an_exhausted_trial_preserves_dependent_mana() {
+        let mut g = crate::testkit::table_with(&["sisay-legends-toolbox", "krenko-mono-red-goblins"], 1, 40);
+        let p = PlayerId(0);
+        crate::testkit::lands(&mut g, p, "Gaea's Cradle", 1, false);
+        let elf = crate::testkit::perm(&mut g, p, "Elvish Mystic");
+        g.perm_mut(elf).sick = false;
+        crate::engine::zones::make_tokens(
+            &mut g,
+            p,
+            crate::engine::zones::Tokens {
+                n: 2,
+                types: vec!["eldrazi", "scion"],
+                color: Some(Colors::NONE),
+                ..crate::engine::zones::Tokens::new(1, 1)
+            },
+        )
+        .unwrap();
+        let parts = [Later::ability(0, "CC"), Later::ability(0, "GGG")];
+        TRIAL.set(Some(0));
+        assert!(payable(&g, p, &parts));
+        assert!(pay_part(&mut g, p, &parts[0], &parts[1..]).unwrap().ok());
+        assert!(payable(&g, p, &parts[1..]));
+        TRIAL.set(None);
     }
 }

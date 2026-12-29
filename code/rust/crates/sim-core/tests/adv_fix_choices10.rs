@@ -452,7 +452,6 @@ fn ai_convoke_finds_a_complete_colour_assignment() {
 
 /// A long tail must not make the first payment forget to float Cradle's mana before sacrificing its creatures.
 #[test]
-#[ignore = "engine audit: recursive payment planning overflows the stack before the step limit"]
 fn a_long_tail_preserves_the_mana_needed_after_the_first_payment() {
     const CHILD: &str = "ADV_CHOICES_LONG_TAIL_CHILD";
     const TEST: &str = "a_long_tail_preserves_the_mana_needed_after_the_first_payment";
