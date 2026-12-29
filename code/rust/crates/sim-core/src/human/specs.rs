@@ -88,10 +88,10 @@ const BLOOD: &[(&str, &str)] = &[("destroy all creatures", "creatures"), ("destr
 /// The asks for a card, if the person's cast flow needs any.
 pub fn spec(name: &str) -> Option<&'static [Ask]> {
     Some(match name {
-        "Lethal Throwdown" => &[Ask::Target(Tk::CreatureOrPw), Ask::SacModified],
+        "Lethal Throwdown" => &[Ask::Target(Tk::CreatureOrPw)],
         "Presumed Dead" | "Dark Endurance" => &[Ask::Target(Tk::Creature)],
         "Stargaze" => &[Ask::X],
-        "Grab the Prize" => &[Ask::DiscardNonland],
+        "Grab the Prize" => &[],
         "Splatter Technique" => &[Ask::Mode(SPLATTER)],
         "Blood on the Snow" => &[Ask::Mode(BLOOD)],
         "Comet Storm" => &[Ask::Comet],
@@ -108,7 +108,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Scout the City" => &[Ask::Scout],
         "Orim's Chant" => &[Ask::Target(Tk::Player), Ask::Kick(0, "W")],
         "Sowing Mycospawn" => &[Ask::Kick(1, "C")],
-        "Crop Rotation" => &[Ask::SacLand],
+        "Crop Rotation" => &[],
         "Grow from the Ashes" => &[Ask::Kick(2, "")],
         "Dizzy Spell" => &[Ask::Target(Tk::Creature)],
         "Brain Freeze" | "Grapeshot" => &[Ask::Storm],

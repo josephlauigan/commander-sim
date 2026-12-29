@@ -523,10 +523,6 @@ fn reshape_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// Full: sacrifices the least valuable artifact; X = spare mana; the best artifact with MV X or less onto the
 /// battlefield
 fn reshape(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let arts: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| of_type(g, m, Types::ARTIFACT) && !g.perm(m).phased).collect();
-    let Some(sac) = min_by(&arts, |m| pval(g, m)) else { return Ok("gy") };
-    die(g, sac, "sac")?;
     let x = ctx.x;
     let art = |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x;
     let prompt = "Reshape: search your library for an artifact card";
@@ -746,40 +742,6 @@ pub fn sacrifice_land(g: &mut Game, p: PlayerId, l: PermId, by: &str) -> Res {
     Ok(())
 }
 
-/// The cost, paid as the spell is cast, countered or not: the AI sacrifices its least useful land (tapped first). A
-/// person chose theirs before paying (`human::specs`); a cast that did not come through there asks here.
-fn crop_cost(g: &mut Game, p: PlayerId, _c: CardId) -> Res {
-    let paid = g.player_mut(p).flag_turn.shift_remove(intern("crop_paid")) == Some(g.turn_stamp());
-    g.player_mut(p).flag_turn.shift_remove(intern("crop_unpaid"));
-    let lands = g.player(p).lands.clone();
-    if paid {
-        return Ok(());
-    }
-    if lands.is_empty() {
-        let st = g.turn_stamp();
-        g.player_mut(p).flag_turn.insert(intern("crop_unpaid"), st);
-        return Ok(());
-    }
-    let sac = if crate::human::is_human(g, p) {
-        let labels: Vec<String> =
-            lands.iter().map(|&l| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(l))).collect();
-        lands[crate::human::choices::choose_one(g, p, "choose", "Crop Rotation: sacrifice which land?", &labels)?]
-    } else {
-        let mut keys = vec![];
-        for &l in &lands {
-            let d = g.db.get(g.perm(l).card());
-            // --- Tiers 1/2 (windgrace): Dark Depths and Thespian's Stage stay too
-            let keep = matches!(&*d.name, "Gaea's Cradle" | "Ancient Tomb" | "Dark Depths" | "Thespian's Stage");
-            let k = (keep, !g.perm(l).tapped, d.tags.str(Tag::C).map_or(0, |s| s.chars().count()), g.rng.random());
-            keys.push(k);
-        }
-        lands[first_min(&(0..lands.len()).collect::<Vec<_>>(), |i| keys[i]).unwrap()]
-    };
-    sacrifice_land_cost(g, p, sac, "Crop Rotation")?;
-    g.player_mut(p).flag_turn.shift_remove(intern("crop_paid"));
-    Ok(())
-}
-
 /// the land the AI takes when no line wants a particular one: the most new colours, then a nonbasic
 fn crop_any(g: &Game, p: PlayerId) -> Option<CardId> {
     let colours = |c: CardId| g.db.get(c).tags.str(Tag::C).unwrap_or("").to_string();
@@ -895,7 +857,6 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     at_once(c, Event::Etb, false);
     c.extra_mana = Some(rishkar_mana);
     let c = r.card(db, "Crop Rotation")?;
-    c.self_cast = Some(crop_cost);
     c.resolve = Some(crop_rotation);
     c.prio = Some(crop_prio);
     let c = r.card(db, "Mana Vault")?;

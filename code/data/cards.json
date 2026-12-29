@@ -49454,7 +49454,7 @@
    "name": "Feed the Cycle",
    "types": "I",
    "generic": 1,
-   "pips": "BB",
+   "pips": "B",
    "tags": {
     "rem": "destroy",
     "tgt": "cp"
@@ -49475,7 +49475,7 @@
    "source": "pool",
    "unparsed": [],
    "derived": {
-    "cmc": 3,
+    "cmc": 2,
     "land": false,
     "creature": false,
     "instant": true,

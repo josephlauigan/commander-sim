@@ -238,7 +238,7 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.tag(Tag::Needsac) && !g.player(p).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased) {
         return Some(format!("{name} needs a creature to sacrifice as you cast it, and you control none."));
     }
-    if d.has_dsl() && !cast::additional_cost(g, p, c, true).unwrap_or(false) {
+    if cast::has_compiled_cost(g, c) && !cast::additional_cost(g, p, c, true).unwrap_or(false) {
         return Some(format!("You can't pay {name}'s additional cost."));
     }
     if split {
@@ -283,7 +283,10 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     }
     let cost = base_cost(g, p, c);
     if let Some((what, n)) = cast::sac_or_pay(g, c)
-        && cast::sac_candidates(g, p, &what, None).is_empty()
+        && {
+            let (perms, treasure) = cast::person_sacrifices(g, p, &what);
+            perms.is_empty() && !treasure
+        }
         && let Some(why) = mana::card_cost_problem(g, p, c, &cost.plus(n, ""))
     {
         return Some(format!("Can't cast {name} with no {what} to sacrifice. {why}"));

@@ -550,7 +550,8 @@ pub fn spare_creature(g: &Game, p: PlayerId) -> Option<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            g.is_creature(m) && !x.phased && (!x.is_cmd || free_commander(g, m)) && !x.army
+            crate::engine::cast::sac_candidates(g, p, "creature", None).contains(&m)
+                && (!x.is_cmd || free_commander(g, m))
         })
         .collect();
     let worth = |m: PermId| if free_commander(g, m) { 0.0 } else { super::values::pval_for(g, p, m) };
@@ -569,7 +570,7 @@ pub fn planned_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
         .perms
         .iter()
         .copied()
-        .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).army)
+        .filter(|&m| crate::engine::cast::sac_candidates(g, p, "creature", None).contains(&m))
         .collect();
     let worth = |m: PermId| super::values::pval_for(g, p, m) + if g.perm(m).is_cmd { 100.0 } else { 0.0 };
     min_by(&cands, worth)
@@ -619,8 +620,7 @@ pub(crate) fn do_cast_beside(
 
 /// does the card have an additional cost that takes something p has: a sacrifice, a discard, a tapped creature?
 fn takes_something(g: &Game, c: CardId) -> bool {
-    let d = g.db.get(c);
-    d.tag(Tag::Needsac) || d.abilities.iter().any(|a| matches!(a, crate::dsl::model::Ability::AdditionalCost { .. }))
+    crate::engine::cast::has_extra_cost(g, c)
 }
 
 /// what the mana of p's cast of `c` must leave alone so that its additional cost can be paid after it: nothing for most
@@ -660,7 +660,9 @@ fn play_refuses(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>) -> Res<
         return Ok(true);
     }
     // (with the mana and the cost's fodder both found: a Treasure that pays is not there to be sacrificed)
-    if d.has_dsl() && !additional_cost(g, p, c, true)? || cast_held_back(g, p, c, zone)?.is_none() {
+    if crate::engine::cast::has_compiled_cost(g, c) && !additional_cost(g, p, c, true)?
+        || cast_held_back(g, p, c, zone)?.is_none()
+    {
         return Ok(true);
     }
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
@@ -713,7 +715,7 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
     {
         return Ok(false);
     }
-    if d.has_dsl() && !additional_cost(g, p, c, true)? {
+    if crate::engine::cast::has_compiled_cost(g, c) && !additional_cost(g, p, c, true)? {
         return Ok(false);
     }
     // --- gycast: a card in the graveyard cast under a way (Emet-Selch's trigger, Vohar, Bösium Strip): its mana cost through
@@ -760,7 +762,10 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
     let mut fodder = None;
     if d.tag(Tag::Needsac) {
         // Diabolic Intent: sacrifice a creature as an additional cost
-        fodder = spare_creature(g, p).or_else(|| planned_fodder(g, p));
+        fodder = crate::engine::cast::sac_fodder(g, p, "creature", None).and_then(|f| match f {
+            crate::engine::cast::Fodder::Perm(m) => Some(m),
+            _ => None,
+        });
         if fodder.is_none() {
             return Ok(false);
         }
@@ -901,8 +906,10 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
     crate::engine::reserve::set_held(g, p, None); // the mana is paid: the rest of the cost takes what was held back
     let spent = crate::engine::cast::take_mana_record(g, p);
     // (a card with no compiled cost pays those its tags name below, or at `cast_card`)
-    if d.has_dsl() {
-        additional_cost(g, p, c, false)?;
+    if crate::engine::cast::has_compiled_cost(g, c) {
+        if !crate::engine::cast::additional_cost_ctx(g, p, c, false, &mut ctx)? {
+            return Ok(false);
+        }
     }
     if &*d.name == crate::impls::gix_outlets::BITTER_TRIUMPH {
         crate::impls::gix_outlets::triumph_discard(g, p, c, &mut ctx)?; // "discard a card or pay 3 life"
@@ -1792,7 +1799,7 @@ fn gyp_generic(g: &mut Game, p: PlayerId, s: &Situation, c: CardId) -> Res<Optio
     if d.land || special(g, c) || d.tag(Tag::Rem) || d.tag(Tag::Wipe) || d.tag(Tag::Ctr) {
         return Ok(None);
     }
-    if d.has_dsl() && !additional_cost(g, p, c, true)? {
+    if crate::engine::cast::has_compiled_cost(g, c) && !additional_cost(g, p, c, true)? {
         return Ok(None);
     }
     if !castable(g, p, c, "mgy") || gycast::extra_ok(g, p, &w).is_none() {

@@ -113,7 +113,6 @@ fn an_explicitly_paid_extra_cost_is_not_charged_again() {
 }
 
 #[test]
-#[ignore = "engine audit: compiled sacrifice costs exclude the commander"]
 fn a_sacrifice_cost_can_take_the_only_commander() {
     let mut g = board(SISAY);
     let m = perm(&mut g, P, "Sisay, Weatherlight Captain");
@@ -125,7 +124,6 @@ fn a_sacrifice_cost_can_take_the_only_commander() {
 }
 
 #[test]
-#[ignore = "engine audit: sacrifice-or-pay ignores Treasures"]
 fn stir_up_trouble_can_take_a_treasure_instead_of_four_mana() {
     let mut g = board("mikaeus");
     g.player_mut(P).treasures = 1;
@@ -138,7 +136,6 @@ fn stir_up_trouble_can_take_a_treasure_instead_of_four_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: sacrifice candidates omit planeswalkers"]
 fn silence_the_echo_can_take_a_planeswalker() {
     let mut g = board("mikaeus");
     let food = perm(&mut g, P, "Liliana of the Veil");
@@ -364,7 +361,6 @@ fn every_payable_independent_plan_is_paid_to_its_end() {
 }
 
 #[test]
-#[ignore = "engine audit: compiled return-permanent and tap-two costs are skipped"]
 fn an_unrecognised_compiled_cost_is_not_silently_skipped_by_a_free_cast() {
     let mut bad = vec![];
     for name in ["Fear of Isolation", "Warlord's Elite"] {
@@ -379,7 +375,6 @@ fn an_unrecognised_compiled_cost_is_not_silently_skipped_by_a_free_cast() {
 }
 
 #[test]
-#[ignore = "engine audit: person cannot pay compiled return-permanent and tap-two costs"]
 fn a_person_can_pay_return_a_permanent_and_tap_two_permanents() {
     let mut bad = vec![];
     for name in ["Fear of Isolation", "Warlord's Elite"] {
@@ -418,7 +413,6 @@ fn trostanis_summoner_tokens_keep_their_knight_centaur_and_rhino_types() {
 }
 
 #[test]
-#[ignore = "engine audit: tag sacrifice preflight excludes Army tokens"]
 fn an_army_is_a_legal_creature_for_diabolic_intent() {
     let mut g = board(SISAY);
     sim_core::engine::zones::amass(&mut g, P, 1).unwrap();
@@ -429,7 +423,6 @@ fn an_army_is_a_legal_creature_for_diabolic_intent() {
 }
 
 #[test]
-#[ignore = "engine audit: tag sacrifice cost accepts an unsacrificable creature"]
 fn a_creature_that_cannot_be_sacrificed_does_not_pay_diabolic_intent() {
     let mut g = board(SISAY);
     let m = perm(&mut g, P, "Alexios, Deimos of Kosmos");

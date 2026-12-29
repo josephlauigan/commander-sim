@@ -447,7 +447,7 @@ pub fn apply_wipe(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, ct
     Ok(())
 }
 
-fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, ctx: &Ctx) -> Res {
+fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, _card: Option<CardId>, ctx: &Ctx) -> Res {
     crate::glog!(g, "    board wipe resolves ({})", kind);
     if crate::impls::sweepers::is_kind(kind) {
         return crate::impls::sweepers::resolve(g, p, kind, ctx);
@@ -458,21 +458,6 @@ fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, 
         _ => g.players.iter().filter(|q| q.alive).map(|q| q.id).collect(),
     };
     let deluge_x = ctx.deluge_x;
-    if kind == "minus" && card.is_some_and(|c| g.db.get(c).tag(Tag::Deluge)) {
-        let x = match ctx.deluge_x {
-            Some(x) => x, // practice mode: the person chose X
-            None => {
-                let xs: Vec<i32> = g
-                    .opps(p)
-                    .flat_map(|q| g.player(q).perms.iter().copied())
-                    .filter(|&m| g.is_creature(m))
-                    .map(|m| etgh(g, m))
-                    .collect();
-                xs.iter().copied().max().unwrap_or(1).min(10) // Toxic Deluge: pay X life
-            }
-        };
-        lose_life(g, p, x, Some(p), "other", None)?;
-    }
     let modes: Vec<Sym> = if matches!(kind, "farewell" | "austere2") {
         let m = if crate::human::is_human(g, p) {
             crate::human::choices::wipe_modes(g, p, kind)?

@@ -398,44 +398,6 @@ fn rescue_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 }
 
 // ================================================================== Fear of Isolation
-/// Fear of Isolation: as an additional cost, return a permanent you control to its owner's hand. The cost is taken as
-/// the spell is cast: a creature worth re-entering, else a land that was tapped for the spell.
-fn fear_cost(g: &mut Game, p: PlayerId, c: CardId) -> Res {
-    if cname(g, c) != FEAR {
-        return Ok(());
-    }
-    if let Some((m, s)) = best_own_etb(g, p, None, true)
-        && s >= 4.0
-        && live(g, m)
-    {
-        crate::glog!(g, "    {} returns {} (Fear of Isolation)", g.player(p).name, g.perm(m).name);
-        return bounce(g, m);
-    }
-    // a tapped land first (its mana is already spent), then the cheapest permanent
-    let lands = g.player(p).lands.clone();
-    let pick = max_by(&lands, |l| {
-        let x = g.perm(l);
-        (x.tapped as i32 * 4) as f64 - g.db.get(x.card()).tags.str(Tag::C).map_or(0, |s| s.chars().count()) as f64
-    });
-    if let Some(l) = pick {
-        let cd = g.perm(l).card();
-        crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Hand));
-        crate::glog!(g, "    {} returns {} (Fear of Isolation)", g.player(p).name, g.db.get(cd).name);
-        return Ok(());
-    }
-    let cr: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| live(g, m) && g.perm(m).cd.is_some() && !g.perm(m).is_cmd)
-        .collect();
-    if let Some(m) = max_by(&cr, |m| -(pval(g, m)) + etb_score(g, p, m)) {
-        return bounce(g, m);
-    }
-    Ok(())
-}
-
 // ================================================================== the rest of the creatures
 /// Mindseeker Oculus: when it enters, empower Jace 4
 fn oculus_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
@@ -717,7 +679,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, WASP)?;
     c.etb = Some(wasp_etb);
     c.attack = Some(wasp_attack);
-    let c = r.card(db, FEAR)?;
-    c.self_cast = Some(fear_cost);
+    r.card(db, FEAR)?;
     Ok(())
 }

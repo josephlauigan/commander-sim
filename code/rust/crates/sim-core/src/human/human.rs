@@ -1425,19 +1425,24 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         discard_cost = k == 1;
     }
     let mut fodder = None;
+    let mut treasure_fodder = false;
     // "... sacrifice a (creature) or pay {n}" (Lash of the Balrog, Louisoix's Sacrifice): which
     let mut or_pay = 0;
     if let Some((what, n)) = cast::sac_or_pay(g, c) {
-        let cands = cast::person_sacrifices(g, p, &what).0; // the commander too
+        let (cands, treasure) = cast::person_sacrifices(g, p, &what); // the commander too
         let mut labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+        if treasure {
+            labels.push("a Treasure token".into());
+        }
         labels.push(format!("pay {{{n}}} more"));
         let prompt = format!("{cname}: sacrifice which {what}, or pay {{{n}}}?");
-        let k = match cands.len() {
+        let k = match cands.len() + usize::from(treasure) {
             0 => 0,
             _ => pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?),
         };
         match cands.get(k) {
             Some(&m) => fodder = Some(m),
+            None if treasure && k == cands.len() => treasure_fodder = true,
             None => or_pay = n,
         }
         if or_pay > 0
@@ -1447,10 +1452,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
     }
     // "sacrifice X creatures: destroy X target creatures" (Eliminate the Competition): X, the targets, the creatures
-    let mut also_sac: Vec<PermId> = vec![];
     if cname == "Eliminate the Competition" {
         let mut targets = crate::engine::removal::legal_targets(g, p, "destroy", "c", false, Some(c));
-        let mut mine: Vec<PermId> = cast::person_sacrifices(g, p, "creature").0;
+        let mine: Vec<PermId> = cast::person_sacrifices(g, p, "creature").0;
         let top = mine.len().min(targets.len());
         let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
         let prompt = format!("{cname}: choose X (sacrifice X creatures to destroy X creatures)");
@@ -1460,12 +1464,6 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             let prompt = format!("{cname}: target creature {} of {x}", i + 1);
             let k = pick!(choices::choose(g, p, "target", &prompt, &l, Some("cancel"), None)?);
             ctx.perms.push(targets.remove(k));
-        }
-        for i in 0..x {
-            let l: Vec<String> = mine.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
-            let prompt = format!("{cname}: sacrifice which creature ({} of {x})?", i + 1);
-            let k = pick!(choices::choose(g, p, "choose", &prompt, &l, Some("cancel"), None)?);
-            also_sac.push(mine.remove(k));
         }
         ctx.x = x as i32;
     }
@@ -1532,8 +1530,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     if d.tags.has(Tag::Needsac) {
         // Diabolic Intent: sacrifice a creature as you cast it
-        let cre: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+        let cre = cast::person_sacrifices(g, p, "creature").0;
         if cre.is_empty() {
             return Ok(Some(format!("{cname} needs a creature to sacrifice as you cast it, and you control none.")));
         }
@@ -1542,7 +1539,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
         fodder = Some(cre[k]);
     }
-    if d.has_dsl() && !cast::additional_cost(g, p, c, true)? {
+    if cast::has_compiled_cost(g, c) && !cast::additional_cost(g, p, c, true)? {
         return Ok(Some(format!("You can't pay {cname}'s additional cost.")));
     }
     // an alternative cost instead of the mana cost (Snapback's blue card, Baleful Mastery's {1}{B}, Deadly Rollick free
@@ -1735,9 +1732,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     // the additional cost (a sacrifice, a discard) is paid once every choice is made, so that backing out of one of
     // them (X) leaves nothing paid; it is paid before the mana (601.2h: in any order)
-    if d.has_dsl() {
+    if cast::has_compiled_cost(g, c) {
         let spent = cast::take_mana_record(g, p);
-        if !cast::additional_cost(g, p, c, false)? {
+        if !cast::additional_cost_ctx(g, p, c, false, &mut ctx)? {
             return Ok(None); // cancelled
         }
         cast::put_mana_record(g, spent);
@@ -1786,9 +1783,8 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if let Some(l) = sac_land {
         crate::impls::lands::sac_land(g, p, l)?;
     }
-    for f in also_sac {
-        crate::glog!(g, "  {me} sacrifices {} for {cname}", perm_name(g, f));
-        zones::die(g, f, "sac")?;
+    if treasure_fodder && !cast::pay_fodder(g, p, cast::Fodder::Treasure)? {
+        return Ok(Some("The Treasure chosen for the additional cost is gone.".into()));
     }
     if let Some(f) = fodder {
         crate::glog!(g, "  {me} sacrifices {} for {cname}", perm_name(g, f));

@@ -545,23 +545,7 @@ fn grab_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") {
         return Ok(false);
     }
-    let hand: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
-    let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
-    let nonland = !g.db.get(d).land;
-    // the card discarded is not exiled for mana first
-    let held = Held { cards: vec![d], ..Held::default() };
-    let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
-        Ok(crate::engine::mana::can_pay_cast(g, p, c, 1, "R")
-            && crate::engine::mana::pay_cast(g, p, c, 1, "R")?.checked())
-    })?;
-    if !paid {
-        return Ok(false);
-    }
-    let spent = crate::engine::cast::take_mana_record(g, p);
-    discard_cards(g, p, &[d])?;
-    crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, "hand", Ctx { x: nonland as i32, ..Ctx::default() })?.checked();
-    Ok(true)
+    crate::ai::brain::do_cast_with(g, p, c, None, Ctx::default())
 }
 
 /// **Twinned Vision**: draw a card; if it wasn't cast from your hand, draw two instead (`ctx.x` is 1 for the

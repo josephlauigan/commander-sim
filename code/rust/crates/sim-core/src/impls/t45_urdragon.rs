@@ -1349,7 +1349,7 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
     match costs {
         Some(costs) => crate::human::specs::pay_costs(g, o, c, &costs)?,
         None if crate::engine::cast::has_compiled_cost(g, c) => {
-            additional_cost(g, o, c, false)?;
+            crate::engine::cast::additional_cost_ctx(g, o, c, false, &mut ctx)?;
             ctx.extra_paid = true;
         }
         None => {}

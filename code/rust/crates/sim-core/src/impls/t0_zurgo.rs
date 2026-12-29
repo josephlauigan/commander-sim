@@ -1071,12 +1071,6 @@ fn eliminate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if x == 0 {
         return Ok(false);
     }
-    let mut fod: Vec<PermId> =
-        creatures(g, p).into_iter().filter(|&m| !g.perm(m).is_cmd && !crate::engine::values::no_sac(g, m)).collect();
-    fod.sort_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
-    for &f in fod.iter().take(x) {
-        die(g, f, "sac")?;
-    }
     crate::ai::brain::do_cast_with(g, p, c, None, Ctx { x: x as i32, ..Ctx::default() })
 }
 

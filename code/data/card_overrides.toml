@@ -1814,11 +1814,11 @@ note = "flash; draw a card; +1/+0 and flying (on a creature without flying)"
 
 ["Feed the Cycle"]
 types = "I"
-cost = "1BB"
+cost = "1B"
 tags = "rem=destroy tgt=cp"
 dsl = []
-status = "Approximate"
-note = "instant: destroy target creature or planeswalker; the additional cost is always paid as {B} (forage, exiling three cards from your graveyard, is not modeled), so it costs {1}{B}{B}"
+status = "Full"
+note = "instant: destroy target creature or planeswalker; shared cast payment requires forage (exile three graveyard cards or sacrifice a Food) or an additional {B}; the AI chooses a legal payment and a person chooses the payment and cards"
 
 ["Felidar Guardian"]
 tags = "pow=1 tgh=4"
