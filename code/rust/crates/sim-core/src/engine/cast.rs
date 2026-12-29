@@ -1668,14 +1668,24 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
             make_tokens(
                 g,
                 p,
-                Tokens { fly: true, color: Some(crate::cards::Colors::from_letters("R")), ..Tokens::new(mult, 5) },
+                Tokens {
+                    fly: true,
+                    types: vec!["dragon"],
+                    color: Some(crate::cards::Colors::from_letters("R")),
+                    ..Tokens::new(mult, 5)
+                },
             )?;
         }
         if t.has(Tag::Mystic) {
             make_tokens(
                 g,
                 p,
-                Tokens { fly: true, color: Some(crate::cards::Colors::from_letters("U")), ..Tokens::new(mult, 1) },
+                Tokens {
+                    fly: true,
+                    types: vec!["bird", "illusion"],
+                    color: Some(crate::cards::Colors::from_letters("U")),
+                    ..Tokens::new(mult, 1)
+                },
             )?;
         }
         if let Some(pw) = t.int(Tag::Spelltok) {
@@ -1688,10 +1698,17 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
             } else {
                 "R"
             };
+            let types = if fly {
+                vec!["drake"]
+            } else if name.contains("Iconoclast") {
+                vec!["soldier", "artifact"]
+            } else {
+                vec!["elemental"]
+            };
             make_tokens(
                 g,
                 p,
-                Tokens { fly, color: Some(crate::cards::Colors::from_letters(color)), ..Tokens::new(mult, pw) },
+                Tokens { fly, types, color: Some(crate::cards::Colors::from_letters(color)), ..Tokens::new(mult, pw) },
             )?;
         }
         if t.has(Tag::Spelldraw) {
@@ -2617,9 +2634,16 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             p,
             Tokens {
                 warrior: t.has(Tag::Warrior),
-                sick: false,
+                sick: !t.has(Tag::Haste) && &*g.db.get(c).name != "Tempt with Vengeance",
                 lifelink: t.has(Tag::Toklife),
                 color: maker_colors(&t),
+                types: if t.has(Tag::Toklife) {
+                    vec!["soldier"]
+                } else if &*g.db.get(c).name == "Tempt with Vengeance" {
+                    vec!["elemental"]
+                } else {
+                    vec!["warrior"]
+                },
                 ..Tokens::new(ctx.x.max(0) as u32, 1)
             },
         )?;

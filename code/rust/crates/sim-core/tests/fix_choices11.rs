@@ -6,6 +6,244 @@ use sim_core::testkit::*;
 const P: PlayerId = PlayerId(0);
 
 #[test]
+fn the_remaining_shared_token_paths_preserve_subtypes() {
+    use sim_core::engine::{combat, stack, values::has_type};
+    let mut missing = vec![];
+    for human in [false, true] {
+        let mut g = board(human);
+        let c = card(&g, "Swan Song");
+        stack::counter_side_effects(&mut g, PlayerId(1), P, c).unwrap();
+        if !has_type(&g, *g.player(P).perms.last().unwrap(), "bird") {
+            missing.push("Swan Song");
+        }
+        let mut g = board(human);
+        perm(&mut g, P, "Rabble Rousing");
+        let attacker = token(&mut g, P, 1);
+        combat::attack_triggers(&mut g, P, &[attacker], PlayerId(1)).unwrap();
+        if !has_type(&g, *g.player(P).perms.last().unwrap(), "citizen") {
+            missing.push("Rabble Rousing");
+        }
+        let mut g = board(human);
+        for name in ["Field of the Dead", "Forest", "Island", "Swamp", "Mountain", "Plains", "Wastes"] {
+            lands(&mut g, P, name, 1, false);
+        }
+        zones::landfall(&mut g, P).unwrap();
+        if !has_type(&g, *g.player(P).perms.last().unwrap(), "zombie") {
+            missing.push("Field of the Dead");
+        }
+    }
+    assert!(missing.is_empty(), "missing types: {missing:?}");
+}
+
+#[test]
+fn token_copies_keep_their_printed_keywords() {
+    use sim_core::engine::{combat, values::has_type};
+    for human in [false, true] {
+        let mut g = board(human);
+        let chariot = perm(&mut g, P, "Esika's Chariot");
+        let mut data = sim_core::state::PermData::default();
+        data.set(sim_core::state::DataKey::Kws, sim_core::state::Val::List(vec![sim_core::state::Val::Str("trample")]));
+        let original = zones::make_tokens(
+            &mut g,
+            P,
+            zones::Tokens {
+                data,
+                dt: true,
+                types: vec!["snake"],
+                color: Some(sim_core::cards::Colors::from_letters("B")),
+                ..zones::Tokens::new(1, 5)
+            },
+        )
+        .unwrap()[0];
+        if human {
+            g.humans.add(
+                P,
+                Arc::new(ScriptHuman::from_fn(|r: &Request| {
+                    if r.kind == "priority" {
+                        Answer::Action(serde_json::json!({"do":"pass"}))
+                    } else if r.choices.is_empty() {
+                        Answer::Yes
+                    } else {
+                        Answer::Pick(r.choices.len() - 1)
+                    }
+                })),
+            );
+        }
+        combat::attack_triggers(&mut g, P, &[chariot], PlayerId(1)).unwrap();
+        let copy = *g.player(P).perms.last().unwrap();
+        assert_ne!(copy, original);
+        assert!(has_type(&g, copy, "snake") && g.perm(copy).dt);
+        assert!(sim_core::dsl::has_kw(&g, copy, "trample"));
+    }
+}
+
+#[test]
+fn grists_insects_are_black_and_green() {
+    use sim_core::engine::values::{colors_of, has_type};
+    for human in [false, true] {
+        let mut g = board(human);
+        let grist = perm(&mut g, P, "Grist, the Hunger Tide");
+        g.player_mut(P).library.clear();
+        sim_core::impls::rules2::grist_plus(&mut g, P, grist).unwrap();
+        let insect = *g.player(P).perms.last().unwrap();
+        assert!(has_type(&g, insect, "insect"));
+        assert_eq!(colors_of(&g, insect), sim_core::cards::Colors::from_letters("BG"));
+    }
+}
+
+#[test]
+fn compiled_tokens_preserve_their_printed_card_types() {
+    let mut g = board(false);
+    let c = card(&g, "Sram's Expertise");
+    cast::resolve(&mut g, P, c, &Ctx::default(), "hand").unwrap();
+    let made: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+    assert_eq!(made.len(), 3);
+    assert!(made.iter().all(|&m| sim_core::engine::values::ptypes(&g, m).has(sim_core::cards::Types::ARTIFACT)));
+}
+
+#[test]
+fn the_random_outlaws_have_their_printed_types_and_keywords() {
+    use sim_core::engine::{turn, values::has_type};
+    let mut seen = [false; 3];
+    for seed in 1..=30 {
+        let mut g = table_with(&["sisay-legends-toolbox", "krenko-mono-red-goblins"], seed, 40);
+        for pl in &mut g.players {
+            pl.hand.clear();
+        }
+        perm(&mut g, P, "Outlaws' Merriment");
+        turn::upkeep(&mut g, P).unwrap();
+        let made: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+        assert_eq!(made.len(), 1);
+        let m = made[0];
+        let i = (3 - g.perm(m).pow) as usize;
+        seen[i] = true;
+        assert!(has_type(&g, m, "human"));
+        assert!(has_type(&g, m, ["warrior", "cleric", "rogue"][i]));
+        assert!(!g.perm(m).sick);
+        if i == 0 {
+            assert!(sim_core::dsl::has_kw(&g, m, "trample"));
+        }
+        if i == 1 {
+            assert!(g.perm(m).lifelink);
+        }
+    }
+    assert!(seen.into_iter().all(|x| x));
+}
+
+#[test]
+fn naths_elf_warrior_does_not_gain_deathtouch() {
+    for human in [false, true] {
+        let mut g = board(human);
+        perm(&mut g, P, "Nath of the Gilt-Leaf");
+        hand(&mut g, PlayerId(1), &["Mountain"]);
+        zones::discard_index(&mut g, PlayerId(1), 0).unwrap();
+        let made: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+        assert_eq!(made.len(), 1);
+        assert!(!g.perm(made[0]).dt);
+    }
+}
+
+#[test]
+fn tag_token_makers_keep_their_oracle_creature_types() {
+    use sim_core::engine::values::{has_type, ptypes};
+    for human in [false, true] {
+        for (name, types, artifact) in [
+            ("Rite of the Dragoncaller", vec!["dragon"], false),
+            ("Murmuring Mystic", vec!["bird", "illusion"], false),
+            ("Talrand, Sky Summoner", vec!["drake"], false),
+            ("Young Pyromancer", vec!["elemental"], false),
+            ("Third Path Iconoclast", vec!["soldier"], true),
+        ] {
+            let mut g = board(human);
+            perm(&mut g, P, name);
+            let c = card(&g, "Ponder");
+            cast::magecraft(&mut g, P, Some(c), false).unwrap();
+            let made: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+            assert_eq!(made.len(), 1, "{name}, human {human}");
+            for ty in types {
+                assert!(has_type(&g, made[0], ty), "{name}: {ty}, human {human}");
+            }
+            assert_eq!(ptypes(&g, made[0]).has(sim_core::cards::Types::ARTIFACT), artifact, "{name}");
+        }
+        for (name, ty, count) in [("Grave Titan", "zombie", 2), ("Hornet Queen", "insect", 4)] {
+            let mut g = board(human);
+            perm(&mut g, P, name);
+            let made: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+            assert_eq!(made.len(), count);
+            assert!(made.iter().all(|&m| has_type(&g, m, ty)), "{name}, human {human}");
+        }
+        let mut g = board(human);
+        let c = card(&g, "March of the Multitudes");
+        cast::resolve(&mut g, P, c, &Ctx { x: 3, ..Ctx::default() }, "hand").unwrap();
+        let made: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+        assert_eq!(made.len(), 3);
+        assert!(made.iter().all(|&m| has_type(&g, m, "soldier") && g.perm(m).lifelink && g.perm(m).sick));
+    }
+}
+
+#[test]
+fn attacking_tokens_keep_their_types_and_printed_keywords() {
+    use sim_core::engine::{combat, values::has_type};
+    for human in [false, true] {
+        for (name, types, count) in [
+            ("Brimaz, King of Oreskos", vec!["cat", "soldier"], 1),
+            ("Hanweir Garrison", vec!["human"], 2),
+            ("Adeline, Resplendent Cathar", vec!["human"], 1),
+        ] {
+            let mut g = board(human);
+            let m = perm(&mut g, P, name);
+            combat::attack_triggers(&mut g, P, &[m], PlayerId(1)).unwrap();
+            let made: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+            assert_eq!(made.len(), count, "{name}");
+            for t in made {
+                assert!(types.iter().all(|ty| has_type(&g, t, ty)), "{name}, human {human}");
+                if name.starts_with("Brimaz") {
+                    assert!(sim_core::dsl::has_kw(&g, t, "vigilance"));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn upkeep_tokens_keep_saproling_types_and_changeling() {
+    use sim_core::engine::{turn, values::has_type};
+    for human in [false, true] {
+        let mut g = board(human);
+        let m = perm(&mut g, P, "Mycoloth");
+        g.perm_mut(m).plus = 3;
+        turn::upkeep(&mut g, P).unwrap();
+        let made: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+        assert_eq!(made.len(), 3);
+        assert!(made.iter().all(|&m| has_type(&g, m, "saproling")));
+        let mut g = board(human);
+        perm(&mut g, P, "Black Market Connections");
+        turn::upkeep(&mut g, P).unwrap();
+        let made: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+        assert_eq!(made.len(), 1);
+        assert!(has_type(&g, made[0], "shapeshifter"));
+        assert!(has_type(&g, made[0], "elf") && has_type(&g, made[0], "dragon"), "human {human}");
+    }
+}
+
+#[test]
+fn removal_tokens_have_their_printed_subtypes() {
+    for human in [false, true] {
+        for (name, ty, size) in [("Beast Within", "beast", 3), ("Pongify", "ape", 3), ("Generous Gift", "elephant", 3)]
+        {
+            let mut g = board(human);
+            let victim = perm(&mut g, PlayerId(1), "Llanowar Elves");
+            let c = card(&g, name);
+            cast::resolve(&mut g, P, c, &Ctx { target: Some(victim), ..Ctx::default() }, "hand").unwrap();
+            let made: Vec<_> = g.player(PlayerId(1)).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
+            assert_eq!(made.len(), 1);
+            assert!(sim_core::engine::values::has_type(&g, made[0], ty), "{name}");
+            assert_eq!(g.perm(made[0]).pow, size);
+        }
+    }
+}
+
+#[test]
 fn a_long_sequence_of_zero_costs_keeps_a_simple_payment_payable() {
     let mut g = table_with(&["sisay-legends-toolbox", "krenko-mono-red-goblins"], 1, 40);
     lands(&mut g, P, "Forest", 2, false);

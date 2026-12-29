@@ -302,7 +302,13 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
         }
         if let Some(n) = t.int(Tag::Rtok) {
             let color = if sname.contains("Reality") { "" } else { "G" };
-            make_tokens(g, owner, Tokens { color: Some(Colors::from_letters(color)), ..Tokens::new(1, n) })?;
+            let types = match sname.as_str() {
+                "Pongify" => vec!["ape"],
+                "Generous Gift" => vec!["elephant"],
+                "Beast Within" => vec!["beast"],
+                _ => vec![],
+            };
+            make_tokens(g, owner, Tokens { types, color: Some(Colors::from_letters(color)), ..Tokens::new(1, n) })?;
         }
         if let Some(a) = actor {
             if t.has(Tag::Losemv) {

@@ -57,10 +57,9 @@ fn color_letters(words: &[&str]) -> String {
         .collect()
 }
 
-/// the creature types in a token's description: the words that are not colours or card types
+/// Token types, including the artifact/enchantment markers understood by the token creator.
 fn token_types(words: &[&str]) -> Vec<J> {
-    const NOT: [&str; 11] =
-        ["white", "blue", "black", "red", "green", "colorless", "and", "artifact", "enchantment", "legendary", "snow"];
+    const NOT: [&str; 9] = ["white", "blue", "black", "red", "green", "colorless", "and", "legendary", "snow"];
     words.iter().filter(|w| !NOT.contains(w)).map(|w| J::from(*w)).collect()
 }
 

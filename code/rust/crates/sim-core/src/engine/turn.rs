@@ -893,7 +893,15 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         }
         if t.has(Tag::Mycoloth) && g.perm(m).plus > 0 && trigger_window(g, p, Some(m), "Saprolings", None)? {
             let n = g.perm(m).plus as u32;
-            make_tokens(g, p, Tokens { color: Some(crate::cards::Colors::from_letters("G")), ..Tokens::new(n, 1) })?;
+            make_tokens(
+                g,
+                p,
+                Tokens {
+                    types: vec!["saproling"],
+                    color: Some(crate::cards::Colors::from_letters("G")),
+                    ..Tokens::new(n, 1)
+                },
+            )?;
         }
         if let Some(n) = t.int(Tag::Tokup)
             && trigger_window(g, p, Some(m), "tokens", None)?

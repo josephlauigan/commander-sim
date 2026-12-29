@@ -638,17 +638,13 @@ fn chariot_copy(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     };
     if atk.contains(&src) && !toks(g).is_empty() && trigger_window(g, p, Some(src), "copy a token", None)? {
         let ts = toks(g);
-        if let Some(t) = max_by(&ts, |m| epow(g, m) as f64) {
-            let x = g.perm(t);
-            let spec = Tokens {
-                tgh: Some(x.tgh),
-                fly: x.fly,
-                types: x.ttypes.clone(),
-                color: Some(x.colors),
-                ..Tokens::new(1, x.pow)
-            };
-            make_tokens(g, p, spec)?;
-        }
+        let t = if crate::human::is_human(g, p) {
+            let labels: Vec<_> = ts.iter().map(|&m| crate::human::legal::token_name(g, g.perm(m))).collect();
+            ts[crate::human::choices::choose_one(g, p, "target", "Esika's Chariot: copy which token?", &labels)?]
+        } else {
+            max_by(&ts, |m| epow(g, m) as f64).unwrap()
+        };
+        crate::engine::zones::token_copy_of(g, p, t, &[])?;
     }
     Ok(vec![])
 }
@@ -1766,7 +1762,7 @@ pub(crate) fn fang_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
 /// (a loyalty counter each time)
 pub fn grist_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     loop {
-        let spec = Tokens { color: Some(Colors::from_letters("G")), types: vec!["insect"], ..Tokens::new(1, 1) };
+        let spec = Tokens { color: Some(Colors::from_letters("BG")), types: vec!["insect"], ..Tokens::new(1, 1) };
         make_tokens(g, p, spec)?;
         let Some(c) = g.player_mut(p).library.pop() else { return Ok(()) };
         g.player_mut(p).gy.push(c);

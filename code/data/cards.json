@@ -12345,7 +12345,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "robot"
+        "robot",
+        "artifact"
        ],
        "color": ""
       }
@@ -22223,7 +22224,8 @@
        "pow": 3,
        "color": "",
        "types": [
-        "golem"
+        "golem",
+        "artifact"
        ]
       }
      ],
@@ -40938,7 +40940,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "thopter"
+        "thopter",
+        "artifact"
        ],
        "color": ""
       }
@@ -64805,7 +64808,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "cleric"
+        "cleric",
+        "enchantment"
        ],
        "color": "W"
       }
@@ -94104,7 +94108,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "myr"
+        "myr",
+        "artifact"
        ],
        "color": ""
       }
@@ -94225,7 +94230,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "soldier"
+        "soldier",
+        "artifact"
        ],
        "color": ""
       }
@@ -117517,7 +117523,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "thopter"
+        "thopter",
+        "artifact"
        ],
        "color": ""
       }
@@ -132707,7 +132714,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "servo"
+        "servo",
+        "artifact"
        ],
        "color": ""
       }
@@ -145240,7 +145248,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "thopter"
+        "thopter",
+        "artifact"
        ],
        "color": "U"
       },

@@ -206,7 +206,19 @@ fn brimaz(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> 
         && atk.contains(&src)
         && trigger_window(g, p, Some(src), "create an attacking 1/1 Cat", None)?
     {
-        return attacking_tokens(g, p, 1, 1, "W");
+        let mut data = crate::state::PermData::default();
+        data.set(DataKey::Kws, Val::List(vec![Val::Str("vigilance")]));
+        return make_tokens(
+            g,
+            p,
+            Tokens {
+                data,
+                attacking: true,
+                types: vec!["cat", "soldier"],
+                color: Some(Colors::from_letters("W")),
+                ..Tokens::new(1, 1)
+            },
+        );
     }
     Ok(vec![])
 }
@@ -217,7 +229,16 @@ fn garrison(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -
         && atk.contains(&src)
         && trigger_window(g, p, Some(src), "create two attacking 1/1 Humans", None)?
     {
-        return attacking_tokens(g, p, 2, 1, "R");
+        return make_tokens(
+            g,
+            p,
+            Tokens {
+                attacking: true,
+                types: vec!["human"],
+                color: Some(Colors::from_letters("R")),
+                ..Tokens::new(2, 1)
+            },
+        );
     }
     Ok(vec![])
 }
@@ -264,6 +285,7 @@ fn caesar(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> 
     die(g, victim, "sac")?;
     let made = attacking_tokens(g, p, 2, 1, "RW")?;
     for &m in &made {
+        g.perm_mut(m).ttypes = vec!["human", "soldier"];
         g.perm_mut(m).sick = false;
     }
     let toks = g.player(p).perms.iter().filter(|&&m| g.perm(m).token && g.is_creature(m)).count() as i32;
@@ -456,12 +478,35 @@ fn merriment(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let rw = Some(Colors::from_letters("RW"));
     let k = g.rng.below(3);
+    let mut data = crate::state::PermData::default();
+    data.set(DataKey::Kws, Val::List(vec![Val::Str("haste")]));
     if k == 0 {
-        make_tokens(g, p, Tokens { tgh: Some(1), sick: false, color: rw, ..Tokens::new(1, 3) })?;
+        data.set(DataKey::Kws, Val::List(vec![Val::Str("trample"), Val::Str("haste")]));
+        make_tokens(
+            g,
+            p,
+            Tokens { data, types: vec!["human", "warrior"], tgh: Some(1), sick: false, color: rw, ..Tokens::new(1, 3) },
+        )?;
     } else if k == 1 {
-        make_tokens(g, p, Tokens { tgh: Some(1), sick: false, lifelink: true, color: rw, ..Tokens::new(1, 2) })?;
+        make_tokens(
+            g,
+            p,
+            Tokens {
+                data,
+                types: vec!["human", "cleric"],
+                tgh: Some(1),
+                sick: false,
+                lifelink: true,
+                color: rw,
+                ..Tokens::new(1, 2)
+            },
+        )?;
     } else {
-        make_tokens(g, p, Tokens { tgh: Some(2), sick: false, color: rw, ..Tokens::new(1, 1) })?;
+        make_tokens(
+            g,
+            p,
+            Tokens { data, types: vec!["human", "rogue"], tgh: Some(2), sick: false, color: rw, ..Tokens::new(1, 1) },
+        )?;
         bolt_something(g, p, 1)?;
     }
     Ok(())
@@ -482,14 +527,25 @@ fn bmc(g: &mut Game, src: Src, p: PlayerId) -> Res {
         lose_life(g, p, 2, Some(p), "other", None)?;
     }
     if g.player(p).life > 20 {
-        make_tokens(g, p, Tokens { tgh: Some(2), color: Some(Colors::NONE), ..Tokens::new(1, 3) })?;
+        mercenary(g, p)?;
         lose_life(g, p, 3, Some(p), "other", None)?;
     }
     Ok(())
 }
 
-/// Black Market Connections for a person: "choose one or more" of its three modes (the first is asked for with no way
-/// out, the others are each a yes or no), carried out in the printed order
+/// Black Market Connections' Shapeshifter, shared by both pilots.
+fn mercenary(g: &mut Game, p: PlayerId) -> Res {
+    let mut data = crate::state::PermData::default();
+    data.set(DataKey::Kws, Val::List(vec![Val::Str("changeling")]));
+    make_tokens(
+        g,
+        p,
+        Tokens { data, types: vec!["shapeshifter"], tgh: Some(2), color: Some(Colors::NONE), ..Tokens::new(1, 3) },
+    )?;
+    Ok(())
+}
+
+/// A person chooses one or more modes, carried out in the printed order.
 fn bmc_person(g: &mut Game, p: PlayerId) -> Res {
     const MODES: [&str; 3] = [
         "Sell Contraband: create a Treasure, lose 1 life",
@@ -512,7 +568,7 @@ fn bmc_person(g: &mut Game, p: PlayerId) -> Res {
         lose_life(g, p, 2, Some(p), "other", None)?;
     }
     if on[2] {
-        make_tokens(g, p, Tokens { tgh: Some(2), color: Some(Colors::NONE), ..Tokens::new(1, 3) })?;
+        mercenary(g, p)?;
         lose_life(g, p, 3, Some(p), "other", None)?;
     }
     Ok(())
@@ -521,7 +577,17 @@ fn bmc_person(g: &mut Game, p: PlayerId) -> Res {
 /// Thopter at the beginning of combat while you control your commander
 fn apprentice(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if g.perm(src).owner == p && commander_out(g, p) && trigger_window(g, p, Some(src), "create a 1/1 Thopter", None)? {
-        make_tokens(g, p, Tokens { fly: true, sick: false, color: Some(Colors::NONE), ..Tokens::new(1, 1) })?;
+        make_tokens(
+            g,
+            p,
+            Tokens {
+                fly: true,
+                sick: false,
+                types: vec!["thopter", "artifact"],
+                color: Some(Colors::NONE),
+                ..Tokens::new(1, 1)
+            },
+        )?;
     }
     Ok(())
 }
@@ -1018,16 +1084,11 @@ fn nath_up(g: &mut Game, src: Src, p: PlayerId) -> Res {
     Ok(())
 }
 
-/// an Elf Warrior with deathtouch whenever an opponent discards
+/// an Elf Warrior whenever an opponent discards
 fn nath_disc(g: &mut Game, src: Src, q: PlayerId, _c: CardId) -> Res {
     let o = g.perm(src).owner;
-    if q != o && trigger_window(g, o, Some(src), "create a 1/1 deathtouch Elf Warrior", None)? {
-        let spec = Tokens {
-            dt: true,
-            color: Some(Colors::from_letters("G")),
-            types: ELF_WARRIOR.to_vec(),
-            ..Tokens::new(1, 1)
-        };
+    if q != o && trigger_window(g, o, Some(src), "create a 1/1 Elf Warrior", None)? {
+        let spec = Tokens { color: Some(Colors::from_letters("G")), types: ELF_WARRIOR.to_vec(), ..Tokens::new(1, 1) };
         make_tokens(g, o, spec)?;
     }
     Ok(())

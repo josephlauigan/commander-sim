@@ -2568,7 +2568,11 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         crate::engine::tutors::tutor(g, p, "cre2", "Imperial Recruiter")?; // Imperial Recruiter: creature with power 2 or less
     }
     if t.has(Tag::Titan) {
-        make_tokens(g, p, Tokens { color: Some(Colors::from_letters("B")), ..Tokens::new(2, 2) })?;
+        make_tokens(
+            g,
+            p,
+            Tokens { types: vec!["zombie"], color: Some(Colors::from_letters("B")), ..Tokens::new(2, 2) },
+        )?;
     }
     if t.has(Tag::Archon) && !opps.is_empty() {
         archon_trig(g, p, None)?;
@@ -2685,6 +2689,20 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
                 lifelink: !dt && !t.has(Tag::Tokp),
                 dt,
                 color: maker_colors(&t),
+                types: match &*g.db.get(cd).name {
+                    "Hornet Queen" | "Nest of Scarabs" => vec!["insect"],
+                    "Legion's Landing // Adanto, the First Fort"
+                    | "Charismatic Conqueror"
+                    | "Mavren Fein, Dusk Apostle" => vec!["vampire"],
+                    "Abdel Adrian, Gorion's Ward" | "Firebender Ascension" => vec!["soldier"],
+                    "Jadar, Ghoulcaller of Nephalia" | "Tymaret Calls the Dead" => vec!["zombie"],
+                    "Kazuul, Tyrant of the Cliffs" => vec!["ogre"],
+                    "Moseo, Vein's New Dean" => vec!["pest"],
+                    "Saheeli, Consul of Oversight" => vec!["thopter", "artifact"],
+                    "Three Blind Mice" => vec!["mouse"],
+                    "Urza's Saga" => vec!["construct", "artifact"],
+                    _ => vec![],
+                },
                 ..Tokens::new(n.max(0) as u32, t.int(Tag::Tokp).unwrap_or(1))
             },
         )?;
@@ -2957,7 +2975,11 @@ fn landfall_once(g: &mut Game, p: PlayerId, pass: i32, copies: &[i32], land: Opt
     if own_pass && !blanked && fields > 0 && names.len() >= 7 {
         // Field of the Dead: 7+ lands with different names
         for _ in 0..fields {
-            make_tokens(g, p, Tokens { color: Some(Colors::from_letters("B")), ..Tokens::new(1, 2) })?;
+            make_tokens(
+                g,
+                p,
+                Tokens { types: vec!["zombie"], color: Some(Colors::from_letters("B")), ..Tokens::new(1, 2) },
+            )?;
         }
     }
     if g.dsl_on {

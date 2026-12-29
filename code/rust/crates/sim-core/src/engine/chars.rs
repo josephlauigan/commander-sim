@@ -122,6 +122,12 @@ pub fn card_types(g: &Game, m: PermId) -> Types {
         x.cd.map_or(Types::CREATURE, |c| g.db.get(c).types)
     };
     let base = if station_met(g, x) { Types::union(base, Types::CREATURE) } else { base }; // an artifact creature
+    let base = if x.token && (x.data.truthy(DataKey::Artifact) || x.ttypes.contains(&"artifact")) {
+        Types::union(base, Types::ARTIFACT)
+    } else {
+        base
+    };
+    let base = if x.token && x.ttypes.contains(&"enchantment") { Types::union(base, Types::ENCHANTMENT) } else { base };
     Types::union(base, x.exc.add_types)
 }
 
@@ -198,7 +204,9 @@ pub fn maskwood(g: &Game, p: PlayerId) -> bool {
 
 /// m (a creature) is every creature type: Maskwood Nexus, or Mirror Entity's "all types" this turn
 fn all_creature_types(g: &Game, m: PermId) -> bool {
-    maskwood(g, g.perm(m).owner) || g.perm(m).eot_kw.contains(&"all types")
+    maskwood(g, g.perm(m).owner)
+        || g.perm(m).eot_kw.contains(&"all types")
+        || (!g.perm(m).neutered && has_keyword(g, m, "changeling"))
 }
 
 /// m has subtype t (Mirror Entity and Maskwood Nexus make creatures every type)
