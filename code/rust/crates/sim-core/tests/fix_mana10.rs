@@ -172,6 +172,16 @@ fn coloured_leftover_counts_past_five_before_lands_first() {
 }
 
 #[test]
+fn exactly_equal_payments_use_lands_before_nonlands() {
+    let mut g = bare("");
+    let ls = lands(&mut g, P0, "Wastes", 10, false);
+    let ring = perm(&mut g, P0, "Sol Ring");
+    assert!(sim_core::engine::mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(!g.perm(ring).tapped);
+    assert_eq!(ls.iter().filter(|&&m| g.perm(m).tapped).count(), 2);
+}
+
+#[test]
 fn arena_haste_mana_is_spent_on_the_spell_that_requested_it() {
     for arena_first in [false, true] {
         let mut g = bare("R");
