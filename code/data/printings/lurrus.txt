@@ -16,8 +16,8 @@
 1 Chrome Mox (2xm) 240
 1 Crypt Ghast (rvr) 322
 1 Dark Confidant (rav) 81
-1 Dark Ritual (sta) 89
-1 Demonic Tutor (cmm) 696
+1 Dark Ritual (3ed) 99
+1 Demonic Tutor (3ed) 105
 1 Desert of the Glorified (hou) 171
 1 Diabolic Intent (mp2) 22
 1 Diabolic Tutor (m14) 95
@@ -39,12 +39,12 @@
 1 Lake of the Dead (all) 140
 1 Liliana of the Veil (pdmu) 97p
 1 Lurrus of the Dream-Den (mul) 51
-1 Mana Vault (2ed) 260
+1 Mana Vault (4ed) 334
 1 Marauding Blight-Priest (znr) 112
 1 Mikaeus, the Unhallowed (sld) 490
 1 Mirkwood Bats (ltr) 421
 1 Necropotence (5ed) 182
-1 Nim Deathmantle (2x2) 561
+1 Nim Deathmantle (som) 188
 1 Orcish Bowmasters (hoc) 19
 1 Pawn of Ulamog (c17) 120
 1 Phyrexian Altar (2x2) 396

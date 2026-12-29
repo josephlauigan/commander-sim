@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-27 in `code/data/ownership.toml` (JD's own tagged list); 59 `have`, 19 `proxy`, no missing cards (basics excluded), none provisional.
+**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 in `code/data/ownership.toml` (JD's own tagged list); 59 `have`, 19 `proxy`, no missing cards (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** eight mana creatures, rocks and Badgermole Cub develop Captain Sisay; Thousand-Year Elixir permits immediate searches, Patriar's Seal adds an untap, and Seedborn Muse untaps the board on each opponent's turn. Sisay finds a legend payoff (Yoshimaru, Reki, Flowering, Heroes' Podium), mana or the answer the table needs. Twenty-one legendary cards in the library, including three lands, give the search useful targets across several jobs. Seven Elves include Reclamation Sage, which does not tap for mana; the three doublers are Mondrak, Elspeth, Storm Slayer and Elesh Norn.

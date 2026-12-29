@@ -21,7 +21,7 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **Job gained:** an answer to one card's activated abilities. Silence, Conqueror's Flail and Teferi, Time Raveler stop spells only; Grand Abolisher misses lands and planeswalkers. Enlightened Tutor finds it and Tinker can sacrifice it.
 - **Counts:** tutors 12 => 11; Doomsday finders 10 => 9 (min 9, no room to cut); artifacts 16 => 17; Game Changers 14 => 13. All recorded minimums hold.
 - **Bracket:** 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers. A label change only; tiers stay t4-t5.
-- **Ownership:** Pithing Needle is `proxy`, PROVISIONAL. **Spellbook:** refetched, the same eight included lines.
+- **Ownership:** Pithing Needle is `have` (JD's tagged list of 2026-12-29). **Spellbook:** refetched, the same eight included lines.
 - **Engine facts (after the verdict):** Pithing Needle is Full. No sim.
 - **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck arzakon --swap "Intuition=>Pithing Needle"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 

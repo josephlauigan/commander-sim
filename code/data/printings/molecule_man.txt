@@ -7,7 +7,7 @@
 1 Basalt Monolith (3ed) 235
 1 Blasting Station (plst) 5DN-107
 1 Bonders' Enclave (fic) 376
-1 Cavern of Souls (ltc) 362
+1 Cavern of Souls (2x2) 402
 1 Collector's Vault (woe) 244
 1 Command Beacon (trc) 520
 1 Conduit of Ruin (bfz) 4
@@ -35,13 +35,14 @@
 1 Helm of Possession (tmp) 291
 1 Helm of the Host (brr) 19
 1 Hidden Grotto (blb) 254
-1 Inventors' Fair (sld) 1735
+1 Inventors' Fair (eos) 21
 1 It That Heralds the End (mh3) 385
 1 Kozilek, Butcher of Truth (roe) 6
 1 Kozilek's Command (mh3) 11
 1 Kozilek, the Great Distortion (sld) 493
 1 Lavaspur Boots (otj) 243
 1 Library of Leng (3ed) 261
+1 Liquimetal Torque (sld) 2559
 1 Mana Vault (4ed) 334
 1 Metalworker (wc00) jf135
 1 Meteor Golem (sld) 285
@@ -77,7 +78,7 @@
 1 Ugin, the Spirit Dragon (m21) 1
 1 Ulamog's Crusher (m3c) 161
 1 Ulamog's Dreadsire (m3c) 38
-1 Ulamog, the Ceaseless Hunger (cmm) 5
+1 Ulamog, the Ceaseless Hunger (cmm) 454
 1 Ulamog, the Defiler (mh3) 476
 1 Ulamog, the Infinite Gyre (2x2) 577
 1 Ur-Golem's Eye (dst) 155
