@@ -1126,19 +1126,29 @@ const NEAR_BEST_LAND: f64 = 0.5;
 /// table, so that many worthless ones do not add up to a likely one. A basic land never while a nonland permanent is
 /// legal; a nonbasic land only when it is worth about as much as the best target (Gaea's Cradle, Cabal Coffers).
 fn near_best(g: &Game, p: PlayerId, live: Vec<PermId>) -> Vec<(f64, PermId)> {
-    let land = |m: PermId| !g.is_creature(m) && crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND);
-    let basic = |m: PermId| land(m) && g.perm(m).cd.is_some_and(|c| g.db.get(c).basic);
+    let land = |m: PermId| crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND);
+    let basic = |m: PermId| {
+        let identity = crate::engine::zones::stands_for(g, m).unwrap_or(m);
+        land(m) && g.perm(identity).cd.is_some_and(|c| g.db.get(c).basic)
+    };
     let spells = live.iter().any(|&m| !land(m));
+    let live: Vec<_> = live.into_iter().filter(|&m| !spells || !basic(m)).collect();
+    // A value comparison cannot discard an answer to a public win or lethal attack. Keep every such answer,
+    // including a small attacker in a lethal team, before comparing ordinary permanent values.
+    let urgent: Vec<_> = live.iter().copied().filter(|&m| removal_urgent(g, p, m)).collect();
+    let live = if urgent.is_empty() { live } else { urgent };
     let worth: Vec<(f64, PermId)> = live
         .into_iter()
-        .filter(|&m| !spells || !basic(m))
         .map(|m| {
             let v = super::values::pval_for(g, p, m);
             // what a land that taps for several is worth beyond a land drop
             // (only a card can be asked: a token has none)
             let mana =
                 g.perm(m).cd.filter(|_| land(m)).and_then(|_| crate::cardcode::dyn_mana_land(g, g.perm(m).owner, m));
-            (mana.map_or(v, |n| v.max(f64::from(n) - 1.0)), m)
+            // Price mana against public spells it can enable, rather than valuing an arbitrarily large count.
+            let demand =
+                g.player(g.perm(m).owner).deck_names.iter().map(|&c| g.db.get(c).cmc).max().unwrap_or(0).max(8);
+            (mana.map_or(v, |n| v.max(f64::from(n.min(demand)) - 1.0)), m)
         })
         .collect();
     let best = worth.iter().map(|w| w.0).fold(f64::NEG_INFINITY, f64::max);
@@ -1147,6 +1157,41 @@ fn near_best(g: &Game, p: PlayerId, live: Vec<PermId>) -> Vec<(f64, PermId)> {
         .filter(|&(v, m)| v >= best - if spells && land(m) { NEAR_BEST_LAND } else { NEAR_BEST })
         .map(|(v, m)| (v / 1.5, m))
         .collect()
+}
+
+/// Immediate threats read from the battlefield, never from an opponent's hidden hand.
+fn removal_urgent(g: &Game, p: PlayerId, m: PermId) -> bool {
+    let q = g.perm(m).owner;
+    if q == p {
+        return false;
+    }
+    if crate::impls::combos::line_progress(g, q).1 && crate::impls::combos::piece_gain(g, q, g.perm(m).name) >= 1.0 {
+        return true;
+    }
+    let attackers: Vec<_> = g
+        .creature_field(q)
+        .copied()
+        .filter(|&a| {
+            let x = g.perm(a);
+            g.is_creature(a)
+                && !x.phased
+                && !x.noatk
+                && (!x.sick || crate::dsl::has_kw(g, a, "haste"))
+                && (!x.tapped || g.in_combat.contains(&a))
+                && !crate::engine::combat::blockable(g, p, a)
+        })
+        .collect();
+    if !attackers.contains(&m) {
+        return false;
+    }
+    let damage = |a| epow(g, a).max(0).saturating_mul(if double_strike(g, a) { 2 } else { 1 });
+    let incoming = attackers
+        .iter()
+        .fold(0i32, |n, &a| n.saturating_add(damage(a)))
+        .saturating_mul(crate::engine::combat::fiery(g, q));
+    incoming >= g.player(p).life
+        || crate::engine::combat::poison_share(g, p, &attackers) >= 1.0
+        || g.perm(m).is_cmd && crate::engine::values::cmd_dmg_by(g, p, q, m).saturating_add(damage(m)) >= 21
 }
 
 /// brain.cast_removal: p casts removal spell c at one of tg (sampled by value), kicked for `kick` more

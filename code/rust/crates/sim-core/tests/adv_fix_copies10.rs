@@ -227,7 +227,6 @@ fn infinite_courseworks_enter_trigger_can_be_answered() {
 }
 
 #[test]
-#[ignore = "adv10: mana production excludes the only answer to lethal combat"]
 fn removal_preserves_the_only_answer_to_a_lethal_commander_over_coffers() {
     let mut g = game();
     g.player_mut(P0).life = 1;
@@ -244,7 +243,6 @@ fn removal_preserves_the_only_answer_to_a_lethal_commander_over_coffers() {
 }
 
 #[test]
-#[ignore = "adv10: animated basics bypass the stated basic-land exclusion"]
 fn a_basic_land_creature_is_excluded_when_a_nonland_target_is_legal() {
     let mut g = game();
     let l = lands(&mut g, P1, "Forest", 1, false)[0];
