@@ -28,7 +28,6 @@
   let mapFocus = null;       // { job, card, back }
   let cardStack = [];
   let opener = null;
-  let mapObserver = null;
 
   /* ---------- storage ---------- */
 
@@ -257,7 +256,6 @@
 
   function show(next, ...children) {
     view = next;
-    if (mapObserver) { mapObserver.disconnect(); mapObserver = null; }
     app.className = 'view-' + next;
     app.replaceChildren(...children.flat(Infinity).filter(Boolean));
     // The map would give away the answer to an open question, so it waits until the answer is in.
@@ -746,18 +744,12 @@
 
   /* ---------- engine map ---------- */
 
+  // The plan of the deck, or one job of it when "focus" names a job.
   function openMap(focus) {
     mapFocus = { job: focus && focus.job, card: focus && focus.card, back: !!(focus && focus.back) };
-    renderMap();
-    const target = mapFocus.job && document.getElementById('job-' + mapFocus.job);
-    if (target) {
-      window.scrollTo(0, 0);
-      target.querySelector('.node-head').focus({ preventScroll: true });
-      const marked = target.querySelector('.strip.hl') || target;
-      marked.scrollIntoView({ block: marked === target ? 'start' : 'center' });
-    } else {
-      focusHeading();
-    }
+    if (mapFocus.job) renderJob(jobs.get(mapFocus.job));
+    else renderPlan();
+    focusHeading();
   }
 
   function backToQuestion() {
@@ -768,101 +760,61 @@
     else focusHeading();
   }
 
-  function renderMap() {
-    const open = mapFocus.job || null;
-    const list = h('ol', { class: 'map' }, deck.jobs.map((job) => jobNode(job, job.id === open)));
-    const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    lines.setAttribute('class', 'wires');
-    lines.setAttribute('aria-hidden', 'true');
+  const backBar = () => mapFocus.back ? h('div', { class: 'nextbar' },
+    button('Back to the question', 'btn primary big', backToQuestion, { id: 'back' })) : null;
+
+  const openJob = (id) => openMap({ job: id, back: mapFocus.back });
+
+  function renderPlan() {
     show('map',
       h('h1', { tabindex: '-1' }, 'Engine map'),
-      h('p', { class: 'muted' }, 'Lines run from a job to what it feeds. Tap a job to see its cards.'),
-      h('div', { class: 'mapwrap' }, lines, list),
-      mapFocus.back ? h('div', { class: 'nextbar' },
-        button('Back to the question', 'btn primary big', backToQuestion, { id: 'back' })) : null);
-    mapObserver = new ResizeObserver(() => drawWires(lines, list));
-    mapObserver.observe(list);
-    drawWires(lines, list);
+      h('p', { class: 'muted' }, 'How the deck wins, from top to bottom. Tap a job to see why it matters and its cards.'),
+      h('ol', { class: 'plan' }, deck.steps.map((step, i) =>
+        h('li', { class: 'step' + (step.side ? ' side' : '') },
+          h('span', { class: 'step-no', 'aria-hidden': 'true' }, step.side ? '+' : String(i + 1)),
+          h('h2', {}, step.name),
+          h('p', { class: 'step-what' }, rich(step.what, true)),
+          h('div', { class: 'step-jobs' }, step.jobs.map((id) =>
+            button(jobs.get(id).name, 'job', () => openJob(id), { id: 'job-' + id })))))),
+      backBar());
   }
 
-  function jobNode(job, isOpen) {
+  // Which step a job belongs to, in words.
+  function stepLine(jobId) {
+    const at = deck.steps.findIndex((s) => s.jobs.includes(jobId));
+    const step = deck.steps[at];
+    return step.side ? step.name
+      : 'Step ' + (at + 1) + ' of ' + deck.steps.filter((s) => !s.side).length + ': ' + step.name;
+  }
+
+  function renderJob(job) {
     const own = deck.cards.filter((c) => c.job === job.id).map((c) => c.name);
-    const helps = deck.cards.filter((c) => (c.also || []).includes(job.id)).map((c) => c.name);
-    const body = h('div', { class: 'node-cards', id: 'cards-' + job.id, hidden: !isOpen },
-      h('ul', { class: 'strips compact' }, own.map((n) => strip(n, mapFocus.card === n ? ' hl' : ''))),
-      helps.length ? [h('h3', {}, 'Also helps here'), strips(helps, 'compact')] : null);
-    const head = h('button', {
-      type: 'button', class: 'node-head', 'aria-expanded': String(isOpen), 'aria-controls': 'cards-' + job.id,
-      onclick: (e) => {
-        const expand = body.hidden;
-        body.hidden = !expand;
-        e.currentTarget.setAttribute('aria-expanded', String(expand));
-        li.classList.toggle('is-open', expand);
-        drawWires(app.querySelector('.wires'), app.querySelector('.map'));
-      },
-    },
-    h('span', { class: 'node-name' }, job.name),
-    h('span', { class: 'node-count' }, own.length + (own.length === 1 ? ' card' : ' cards')));
-
-    const feeds = (job.feeds || []).filter((id) => jobs.has(id));
-    const li = h('li', { class: 'node' + (isOpen ? ' is-open' : ''), id: 'job-' + job.id, 'data-job': job.id },
-      head,
-      h('p', { class: 'node-what' }, rich(job.what)),
-      feeds.length ? h('p', { class: 'feeds' }, h('span', {}, 'Feeds'),
-        feeds.map((id) => button(jobs.get(id).name, 'chip', () => {
-          const target = document.getElementById('job-' + id);
-          target.querySelector('.node-head').focus({ preventScroll: true });
-          target.scrollIntoView({ block: 'start' });
-        }))) : null,
-      body);
-    return li;
-  }
-
-  // One trunk per feeding job, in its own lane of the left gutter; arrows into each job it feeds.
-  function drawWires(svg, list) {
-    if (!svg || !list) return;
-    const nodes = new Map(Array.from(list.children).map((li) => [li.dataset.job, li]));
-    const gutter = parseFloat(getComputedStyle(list).paddingLeft);
-    const trunks = [];
-    for (const job of deck.jobs) {
-      const targets = (job.feeds || []).filter((id) => nodes.has(id) && id !== job.id);
-      if (!targets.length) continue;
-      const from = nodes.get(job.id).offsetTop + 20;
-      const to = targets.map((id) => ({ id, y: nodes.get(id).offsetTop + 36 }));
-      const ys = [from, ...to.map((t) => t.y)];
-      trunks.push({ job: job.id, from, to, lo: Math.min(...ys), hi: Math.max(...ys) });
-    }
-    const lanes = [];
-    for (const t of trunks.slice().sort((a, b) => (a.hi - a.lo) - (b.hi - b.lo))) {
-      let lane = lanes.findIndex((l) => l.every((o) => o.hi < t.lo - 4 || o.lo > t.hi + 4));
-      if (lane < 0) { lane = lanes.length; lanes.push([]); }
-      lanes[lane].push(t);
-      t.lane = lane;
-    }
-    const step = Math.min(11, (gutter - 16) / Math.max(lanes.length, 1));
-    const selected = new Set(Array.from(list.querySelectorAll('.node.is-open'), (li) => li.dataset.job));
-    const make = (d, cls) => {
-      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      p.setAttribute('d', d);
-      p.setAttribute('class', cls);
-      return p;
-    };
-    const drawn = [];
-    for (const t of trunks) {
-      const x = gutter - 12 - t.lane * step;
-      for (const target of t.to) {
-        const rank = selected.has(t.job) ? 2 : selected.has(target.id) ? 1 : 0;
-        const cls = ['wire', 'wire in', 'wire out'][rank];
-        const dir = target.y > t.from ? 1 : -1;
-        drawn.push({ rank, el: make('M' + gutter + ' ' + t.from + 'H' + (x + 4) + 'q-4 0 -4 ' + (4 * dir)
-          + 'V' + (target.y - 4 * dir) + 'q0 ' + (4 * dir) + ' 4 ' + (4 * dir) + 'H' + (gutter - 4), cls) });
-        drawn.push({ rank, el: make('M' + (gutter - 7) + ' ' + (target.y - 5) + 'L' + gutter + ' ' + target.y
-          + 'L' + (gutter - 7) + ' ' + (target.y + 5) + 'Z', cls + ' head') });
-      }
-    }
-    svg.setAttribute('width', gutter);
-    svg.setAttribute('height', list.offsetHeight);
-    svg.replaceChildren(...drawn.sort((a, b) => a.rank - b.rank).map((w) => w.el));
+    const helpers = deck.cards.filter((c) => (c.also || []).includes(job.id)).map((c) => c.name);
+    const links = (title, list) => list.length ? h('section', { class: 'links' },
+      h('h2', {}, title),
+      h('ul', {}, list.map(([id, reason]) => h('li', {},
+        button(jobs.get(id).name, 'job', () => openJob(id)),
+        h('p', {}, rich(reason)))))) : null;
+    const section = (title, list) => list.length
+      ? h('section', {}, h('h2', {}, title), strips(list, 'compact')) : null;
+    show('map',
+      button('See the whole plan', 'btn', () => {
+        openMap({ back: mapFocus.back });
+        const from = document.getElementById('job-' + job.id);
+        from.focus({ preventScroll: true });
+        from.scrollIntoView({ block: 'nearest' });
+      }, { id: 'plan' }),
+      h('div', { class: 'job-head' },
+        h('p', { class: 'step-line' }, stepLine(job.id)),
+        h('h1', { tabindex: '-1' }, job.name),
+        h('p', {}, rich(job.what))),
+      mapFocus.card ? h('section', {}, h('h2', {}, 'The card from your question'),
+        h('ul', { class: 'strips compact' }, strip(mapFocus.card, ' hl'))) : null,
+      links('Helped by', deck.jobs.filter((j) => job.id in j.feeds).map((j) => [j.id, j.feeds[job.id]])),
+      links('Helps', Object.entries(job.feeds)),
+      section('Cards with this job', own),
+      section(own.length ? 'Cards that also do this' : 'Cards that do this', helpers),
+      backBar());
   }
 
   /* ---------- start ---------- */

@@ -8,55 +8,89 @@
    "id": "mana",
    "name": "Test mana",
    "what": "Fixture job: makes mana. Test Rock is one.",
-   "feeds": [
-    "find",
-    "beat"
-   ]
+   "feeds": {
+    "find": "Test Rock pays for Test Tutor.",
+    "beat": "Fixture reason: mana casts Test Giant."
+   }
   },
   {
    "id": "find",
    "name": "Test finding",
    "what": "Fixture job: finds pieces.",
-   "feeds": [
-    "combo"
-   ]
+   "feeds": {
+    "combo": "Fixture reason: Test Tutor finds a test piece."
+   }
   },
   {
    "id": "combo",
    "name": "Test combo",
    "what": "Fixture job: the two test pieces.",
-   "feeds": [
-    "finish"
-   ]
+   "feeds": {
+    "finish": "Fixture reason: the pieces make {X}."
+   }
   },
   {
    "id": "finish",
    "name": "Test finishers",
    "what": "Fixture job: spends {X} mana.",
-   "feeds": []
+   "feeds": {}
   },
   {
    "id": "protect",
    "name": "Test protection",
    "what": "Fixture job: protects the turn.",
-   "feeds": [
-    "combo",
-    "finish"
-   ]
+   "feeds": {
+    "combo": "Fixture reason: a counter protects it.",
+    "finish": "Fixture reason: a counter protects this too."
+   }
   },
   {
    "id": "cards",
    "name": "Test cards and sinks",
    "what": "Fixture job: uses spare mana.",
-   "feeds": [
-    "find"
-   ]
+   "feeds": {
+    "find": "Fixture reason: more cards."
+   }
   },
   {
    "id": "beat",
    "name": "Test beatdown",
    "what": "Fixture job: attacks.",
-   "feeds": []
+   "feeds": {}
+  }
+ ],
+ "steps": [
+  {
+   "name": "Test the start",
+   "what": "Fixture step: make mana.",
+   "jobs": [
+    "mana"
+   ]
+  },
+  {
+   "name": "Test the search",
+   "what": "Fixture step: find the pieces.",
+   "jobs": [
+    "find",
+    "cards"
+   ]
+  },
+  {
+   "name": "Test the win",
+   "what": "Fixture step: finish.",
+   "jobs": [
+    "combo",
+    "finish",
+    "beat"
+   ]
+  },
+  {
+   "name": "Test the side",
+   "what": "Fixture step: at any time.",
+   "jobs": [
+    "protect"
+   ],
+   "side": true
   }
  ],
  "cards": [

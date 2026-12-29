@@ -26,9 +26,11 @@ INDEX = "index.json"
 STR, NUM, BOOL, LIST, DICT = "a string", "a number", "true or false", "a list", "an object"
 NAMES = "a list of strings"
 
-DECK = {"key": STR, "name": STR, "commander": STR, "summary": STR, "jobs": LIST, "cards": LIST,
+DECK = {"key": STR, "name": STR, "commander": STR, "summary": STR, "jobs": LIST, "steps": LIST, "cards": LIST,
         "checklist": DICT, "hands": LIST, "third": DICT}
-JOB = {"id": STR, "name": STR, "what": STR, "feeds": NAMES}
+JOB = {"id": STR, "name": STR, "what": STR, "feeds": DICT}
+STEP = {"name": STR, "what": STR, "jobs": NAMES}
+STEP_OPTIONAL = {"side": BOOL}
 CARD = {"name": STR, "qty": NUM, "cost": STR, "mv": NUM, "type": STR, "text": STR, "job": STR,
         "also": NAMES, "quiz": BOOL, "role": STR, "partners": NAMES, "bad": STR, "without": STR}
 CHECKLIST = {"blue": NAMES, "blue_label": STR, "rock": NAMES, "tutor": NAMES, "engine": NAMES,
@@ -48,6 +50,7 @@ ENTRY = {"key": STR, "name": STR}
 
 # Strings that may not be empty: an empty one leaves a blank on the screen or breaks a file name.
 FILLED = {"deck": ("key", "name", "commander", "summary"), "job": ("id", "name", "what"),
+          "step": ("name", "what"),
           "card": ("name", "type", "role", "bad", "without"), "checklist": ("blue_label",),
           "hand": ("id", "plan", "why"), "third": ("title", "intro"), "item": ("id", "question", "why")}
 
@@ -111,6 +114,11 @@ def structure(deck, problems):
     if not shape(deck, DECK, "deck", problems):
         return False
     usable = [shape(job, JOB, f"jobs[{i}]", problems) for i, job in enumerate(deck["jobs"])]
+    for i, job in enumerate(deck["jobs"]):
+        if usable[i] and not all(isinstance(v, str) for v in job["feeds"].values()):
+            problems.append(f"jobs[{i}]: every reason in \"feeds\" must be a string")
+            usable[i] = False
+    usable += [shape(s, STEP, f"steps[{i}]", problems, STEP_OPTIONAL) for i, s in enumerate(deck["steps"])]
     for i, card in enumerate(deck["cards"]):
         label = card.get("name", i) if isinstance(card, dict) else i
         usable.append(shape(card, CARD, f"card \"{label}\"", problems))
@@ -170,9 +178,28 @@ def contents(deck, problems):
             problems.append(f"{where}: unknown card \"{name}\"")
 
     for job in deck["jobs"]:
-        for target in job["feeds"]:
+        for target, reason in job["feeds"].items():
             if target not in jobs:
                 problems.append(f"job \"{job['id']}\": feeds unknown job \"{target}\"")
+            if target == job["id"]:
+                problems.append(f"job \"{job['id']}\": feeds itself")
+            if not reason.strip():
+                problems.append(f"job \"{job['id']}\": no reason why it feeds \"{target}\"")
+
+    # The engine map: every job is in exactly one step, and only the last step may be a side one.
+    placed = [job for step in deck["steps"] for job in step["jobs"]]
+    unique(placed, "job in steps", problems)
+    for i, step in enumerate(deck["steps"]):
+        where = f"step \"{step['name']}\""
+        filled(step, "step", where, problems)
+        if not step["jobs"]:
+            problems.append(f"{where}: has no jobs")
+        if step.get("side") and (i == 0 or i != len(deck["steps"]) - 1):
+            problems.append(f"{where}: only the last of several steps may be a side step")
+    for job in sorted(set(placed) - jobs):
+        problems.append(f"steps: unknown job \"{job}\"")
+    for job in sorted(jobs - set(placed)):
+        problems.append(f"steps: job \"{job}\" is in no step")
 
     for card in deck["cards"]:
         where = f"card \"{card['name']}\""

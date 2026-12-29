@@ -8,93 +8,136 @@
       "id": "land",
       "name": "Lands",
       "what": "Make green and white mana. A few also do something late.",
-      "feeds": [
-        "mana"
-      ]
+      "feeds": {
+        "mana": "A green land on turn 1 casts a mana creature."
+      }
     },
     {
       "id": "mana",
       "name": "Mana creatures and rocks",
       "what": "Land Sisay early and pay for the legends she finds and extra untaps.",
-      "feeds": [
-        "tutor",
-        "untap",
-        "double"
-      ]
+      "feeds": {
+        "tutor": "Mana gets Sisay out early and pays for the legends she finds.",
+        "untap": "Thousand-Year Elixir costs {1} for each untap.",
+        "double": "The doublers cost four mana or more."
+      }
     },
     {
       "id": "tutor",
       "name": "Tutors",
       "what": "Find a legend for this board, a nonlegendary creature engine or a combat finisher.",
-      "feeds": [
-        "untap",
-        "double",
-        "finish",
-        "protect",
-        "remove"
-      ]
+      "feeds": {
+        "untap": "The creature tutors find Seedborn Muse.",
+        "double": "Sisay finds all three doublers, because they are legends.",
+        "finish": "Natural Order puts Craterhoof Behemoth onto the battlefield.",
+        "protect": "Sisay finds Shalai or Dragonlord Dromoka.",
+        "remove": "Sisay finds Loran or Umezawa's Jitte."
+      }
     },
     {
       "id": "untap",
       "name": "Extra searches",
       "what": "Elixir, Seal and Muse let Sisay search repeatedly.",
-      "feeds": [
-        "tutor",
-        "mana"
-      ]
+      "feeds": {
+        "tutor": "Each untap lets Sisay search again.",
+        "mana": "An untapped mana creature can tap for mana again."
+      }
     },
     {
       "id": "double",
       "name": "Token doublers",
       "what": "Multiply Soldiers, Humans, Clues or enters triggers for value and combat.",
-      "feeds": [
-        "finish",
-        "blink",
-        "flow"
-      ]
+      "feeds": {
+        "finish": "More tokens make a wider board for the winning attack.",
+        "blink": "With Elesh Norn out, each of your enters triggers happens twice.",
+        "flow": "Mondrak doubles the Clues from Tireless Tracker."
+      }
     },
     {
       "id": "blink",
       "name": "Enters creatures and blinkers",
       "what": "Replay enters effects, protect a creature or reset Sisay with Elixir out.",
-      "feeds": [
-        "remove",
-        "flow",
-        "mana"
-      ]
+      "feeds": {
+        "remove": "Reclamation Sage destroys something each time it enters.",
+        "flow": "Eternal Witness returns another card with each blink.",
+        "mana": "Badgermole Cub earthbends again each time it enters."
+      }
     },
     {
       "id": "finish",
       "name": "Finishers",
       "what": "Turn a wide board into a winning attack.",
-      "feeds": []
+      "feeds": {}
     },
     {
       "id": "protect",
       "name": "Protection",
       "what": "Keep Sisay and the board alive through your big turn.",
-      "feeds": [
-        "untap",
-        "tutor",
-        "finish"
-      ]
+      "feeds": {
+        "untap": "The extra searches only happen if Sisay survives.",
+        "tutor": "Protection keeps Sisay alive to search each turn.",
+        "finish": "Akroma's Will saves your creatures or makes the attack lethal."
+      }
     },
     {
       "id": "remove",
       "name": "Removal",
       "what": "Answer the permanent that stops your plan.",
-      "feeds": [
-        "finish"
-      ]
+      "feeds": {
+        "finish": "Removal clears the permanent that stops your attack."
+      }
     },
     {
       "id": "flow",
       "name": "Cards and value",
       "what": "Draw from legends, grow Yoshimaru and use untappers for more searches.",
-      "feeds": [
+      "feeds": {
+        "tutor": "More cards find a tutor when Sisay is gone.",
+        "untap": "Seedborn Muse and Thousand-Year Elixir are the cards that untap Sisay."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "Set up",
+      "what": "Use mana creatures and rocks to land Sisay early.",
+      "jobs": [
+        "land",
+        "mana"
+      ]
+    },
+    {
+      "name": "Search every turn",
+      "what": "Tap Sisay for a legend, then untap her and search again.",
+      "jobs": [
         "tutor",
         "untap"
       ]
+    },
+    {
+      "name": "Grow the board",
+      "what": "Turn what you found into cards, tokens and repeated triggers.",
+      "jobs": [
+        "flow",
+        "double",
+        "blink"
+      ]
+    },
+    {
+      "name": "Win",
+      "what": "Make the board huge and attack.",
+      "jobs": [
+        "finish"
+      ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Keep Sisay alive and clear what stops you.",
+      "jobs": [
+        "protect",
+        "remove"
+      ],
+      "side": true
     }
   ],
   "cards": [

@@ -8,93 +8,136 @@
       "id": "land",
       "name": "Lands",
       "what": "Make the three colours for Noctis. Black and blue are needed most.",
-      "feeds": [
-        "rock",
-        "recast"
-      ]
+      "feeds": {
+        "rock": "Early lands cast the two-mana rocks.",
+        "recast": "White, blue and black lands cast Noctis."
+      }
     },
     {
       "id": "rock",
       "name": "Ramp and discounts",
       "what": "Get Noctis and the engine out early. Mana artifacts also count for the drain.",
-      "feeds": [
-        "recast",
-        "drain"
-      ]
+      "feeds": {
+        "recast": "Rocks and discounts get Noctis out early and pay for recasts.",
+        "drain": "Each mana artifact that enters sets off Pactdoll Terror."
+      }
     },
     {
       "id": "drain",
       "name": "Drain and finishers",
       "what": "Turn artifacts, life gain and mana into life loss for your opponents.",
-      "feeds": [
-        "recast"
-      ]
+      "feeds": {
+        "recast": "The life you gain pays the 3 life for each Noctis recast."
+      }
     },
     {
       "id": "recast",
       "name": "Recast engine",
       "what": "Use a card a second time, from the graveyard or from exile.",
-      "feeds": [
-        "drain",
-        "twocast"
-      ]
+      "feeds": {
+        "drain": "A recast artifact enters again, so it drains again.",
+        "twocast": "The recast engine is what casts these artifacts a second time."
+      }
     },
     {
       "id": "twocast",
       "name": "Two-cast artifacts",
       "what": "Artifacts that do something useful each time they are cast.",
-      "feeds": [
-        "drain",
-        "outlet",
-        "draw"
-      ]
+      "feeds": {
+        "drain": "Each cast is another artifact entering.",
+        "outlet": "Once used, these artifacts are good to sacrifice.",
+        "draw": "Baleful Strix and Ichor Wellspring draw a card each time they enter."
+      }
     },
     {
       "id": "outlet",
       "name": "Sacrifice and tokens",
       "what": "Use up spent artifacts and make more bodies and artifacts.",
-      "feeds": [
-        "drain",
-        "recast",
-        "draw"
-      ]
+      "feeds": {
+        "drain": "Thopters and Treasures are artifacts entering, so each one drains.",
+        "recast": "A sacrificed artifact is in the graveyard, ready to recast.",
+        "draw": "Skullclamp and Deadly Dispute turn spent pieces into cards."
+      }
     },
     {
       "id": "fill",
       "name": "Graveyard fill and tutors",
       "what": "Put artifacts in the graveyard and find the missing piece.",
-      "feeds": [
-        "recast",
-        "drain"
-      ]
+      "feeds": {
+        "recast": "The artifacts in your graveyard are what Noctis casts.",
+        "drain": "Tezzeret the Seeker puts an artifact straight onto the battlefield, which drains."
+      }
     },
     {
       "id": "draw",
       "name": "Card draw",
       "what": "Keep cards coming so the engine does not run dry.",
-      "feeds": [
-        "drain",
-        "fill",
-        "protect"
-      ]
+      "feeds": {
+        "drain": "With Sheoldred and Blight-Priest out, each card you draw drains.",
+        "fill": "More cards in hand give you artifacts to discard.",
+        "protect": "More cards find a counterspell."
+      }
     },
     {
       "id": "removal",
       "name": "Removal and sweepers",
       "what": "Clear creatures and hate pieces that stop the plan.",
-      "feeds": [
-        "recast",
-        "drain"
-      ]
+      "feeds": {
+        "recast": "Removal clears graveyard hate such as Rest in Peace.",
+        "drain": "Removal keeps you alive while the drain adds up."
+      }
     },
     {
       "id": "protect",
       "name": "Counters and protection",
       "what": "Stop what would kill the engine, or bring pieces back.",
-      "feeds": [
-        "recast",
+      "feeds": {
+        "recast": "A counterspell protects Noctis and your graveyard.",
+        "drain": "A counterspell keeps Pactdoll Terror on the battlefield."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "Set up",
+      "what": "Get Noctis and the discounts out early.",
+      "jobs": [
+        "land",
+        "rock"
+      ]
+    },
+    {
+      "name": "Stock up",
+      "what": "Put artifacts in the graveyard and cards in your hand.",
+      "jobs": [
+        "fill",
+        "draw"
+      ]
+    },
+    {
+      "name": "Cast it, use it, cast it again",
+      "what": "Cast an artifact, use it up, then recast it from the graveyard.",
+      "jobs": [
+        "twocast",
+        "outlet",
+        "recast"
+      ]
+    },
+    {
+      "name": "Drain",
+      "what": "Each artifact that enters drains the table. Go back to step 3 until the table is dead.",
+      "jobs": [
         "drain"
       ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Stop what would shut off the engine.",
+      "jobs": [
+        "removal",
+        "protect"
+      ],
+      "side": true
     }
   ],
   "cards": [
