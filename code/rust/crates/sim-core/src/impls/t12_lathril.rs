@@ -683,9 +683,7 @@ fn tyvar_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     repl::put_plus(g, t, 1);
     let x = g.perm_mut(t);
     x.tapped = false;
-    if !x.eot_kw.contains(&"deathtouch") {
-        x.eot_kw.push("deathtouch");
-    }
+    crate::engine::remade::keyword(g, t, "deathtouch");
     crate::glog!(g, "    a +1/+1 counter on {}, untapped, deathtouch until end of turn", g.perm(t).name);
     Ok(())
 }

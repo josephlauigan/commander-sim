@@ -1,7 +1,13 @@
 //! Regression coverage for the eleventh copy-effect repair round.
 mod play_common;
 use play_common::*;
-use sim_core::ids::PlayerId;
+use sim_core::cardcode::transform_away;
+use sim_core::cards::Types;
+use sim_core::engine::remade::{self, Gift, Kind};
+use sim_core::engine::{chars, life, stack, values, zones};
+use sim_core::ids::{PermId, PlayerId};
+use sim_core::state::Game;
+use sim_core::sym::intern;
 
 const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
@@ -41,4 +47,178 @@ fn removal_recognizes_the_basic_under_an_animated_land() {
     assert!(sim_core::ai::brain::cast_removal(&mut g, P0, spell, &[animated, target], 0, None).unwrap());
     assert!(g.perm(animated).on_bf);
     assert!(!g.perm(target).on_bf);
+}
+
+fn game() -> Game {
+    let mut g = table(&["sheoldred", "seph", "sauron"]);
+    for p in &mut g.players {
+        p.hand.clear();
+        p.perms.clear();
+        p.lands.clear();
+    }
+    g.active = Some(P0);
+    g
+}
+
+fn settle(g: &mut Game) {
+    life::check_state(g).unwrap();
+    stack::settle_stack(g).unwrap();
+}
+
+fn destroy(g: &mut Game, m: PermId) {
+    zones::die(g, m, "destroy").unwrap();
+    settle(g);
+}
+
+fn aura(g: &mut Game, m: PermId, name: &str, kind: &str) -> PermId {
+    let a = perm(g, P0, name);
+    g.attach(a, m);
+    if !g.auras.contains(&a) {
+        g.auras.push(a);
+    }
+    let prev = g.rem_src.replace(a);
+    transform_away(g, m, intern(kind)).unwrap();
+    g.rem_src = prev;
+    a
+}
+
+fn pt(g: &Game, m: PermId) -> (i32, i32) {
+    (values::epow(g, m), values::etgh(g, m))
+}
+
+#[test]
+fn a_temporary_keyword_returns_after_only_the_newer_loss_ends() {
+    // CR 613.1f, 613.7: first strike was granted between the two losses, and survives the older one.
+    let mut g = game();
+    let m = perm(&mut g, P1, "Serra Angel");
+    let older = perm(&mut g, P0, "Tishana's Tidebinder");
+    remade::apply(&mut g, m, Kind::Bound, Some(older));
+    sim_core::impls::yoshimaru_p7::emp_plus(&mut g, P1, m).unwrap();
+    assert!(chars::has_keyword(&g, m, "first strike"));
+    let newer = perm(&mut g, P0, "Tishana's Tidebinder");
+    remade::apply(&mut g, m, Kind::Bound, Some(newer));
+    assert!(!chars::has_keyword(&g, m, "first strike"));
+    destroy(&mut g, newer);
+    assert!(g.perm(m).neutered, "the older Tidebinder still removes printed abilities");
+    assert!(chars::has_keyword(&g, m, "first strike"), "the newer grant must be restored");
+}
+
+#[test]
+fn a_later_reanimation_of_an_elk_sets_base_pt_before_counters_and_pumps() {
+    // A later land-animation effect sets base 2/2 in layer 7b, rather than correcting its current size.
+    let mut g = game();
+    let l = lands(&mut g, P1, "Mutavault", 1, false)[0];
+    let m = sim_core::impls::lands::animate(&mut g, P1, l, 2, 2, &[], false);
+    transform_away(&mut g, m, intern("elk")).unwrap();
+    g.perm_mut(m).plus = 2;
+    g.perm_mut(m).eot_pt = (1, 1);
+    assert_eq!(pt(&g, m), (6, 6));
+    sim_core::impls::lands::animate(&mut g, P1, m, 2, 2, &[], false);
+    assert_eq!(pt(&g, m), (5, 5), "base 2/2 plus two counters and a +1/+1 pump");
+    remade::apply(&mut g, m, Kind::Kasmina, None);
+    assert_eq!(pt(&g, m), (4, 4), "the later base 1/1 leaves both counters and the earlier pump");
+}
+
+#[test]
+fn an_animated_vraska_treasure_loses_its_mana_ability_to_showdown() {
+    let mut g = game();
+    let m = perm(&mut g, P0, "Serra Angel");
+    remade::make_treasure(&mut g, m);
+    remade::apply(&mut g, m, Kind::Tezzeret, None);
+    assert!(g.is_creature(m));
+    let showdown = card(&g, "Final Showdown");
+    sim_core::engine::cast::resolve(
+        &mut g,
+        P1,
+        showdown,
+        &sim_core::state::Ctx { mode: Some("l"), ..Default::default() },
+        "copy",
+    )
+    .unwrap();
+    assert!(!sim_core::engine::mana::can_pay(&g, P0, 0, "B", false), "a later loss removes the Treasure mana ability");
+}
+
+#[test]
+fn coerced_to_kill_adds_assassin_without_erasing_angel() {
+    let mut g = game();
+    let m = perm(&mut g, P1, "Serra Angel");
+    let c = card(&g, "Coerced to Kill");
+    sim_core::engine::cast::resolve(
+        &mut g,
+        P0,
+        c,
+        &sim_core::state::Ctx { target: Some(m), ..Default::default() },
+        "hand",
+    )
+    .unwrap();
+    settle(&mut g);
+    let types = chars::subtypes(&g, m);
+    assert!(types.contains(&"angel") && types.contains(&"assassin"), "the Aura adds Assassin: {types:?}");
+}
+
+#[test]
+fn okos_elk_replaces_the_previous_card_types() {
+    // CR 205.1a: "becomes a ... creature" replaces card types; Oko does not say "in addition" or "still".
+    let mut g = game();
+    let m = perm(&mut g, P1, "Sol Ring");
+    transform_away(&mut g, m, intern("elk")).unwrap();
+    assert_eq!(values::ptypes(&g, m), Types::CREATURE);
+}
+
+#[test]
+fn a_pump_before_song_applies_when_the_same_permanent_is_animated() {
+    // CR 613.1g, 613.4c: setting a card's types and base size does not end an existing +2/+2 effect.
+    let mut g = game();
+    let m = perm(&mut g, P1, "Serra Angel");
+    g.perm_mut(m).eot_pt = (2, 2);
+    aura(&mut g, m, "Song of the Dryads", "forest");
+    let animated = sim_core::impls::lands::animate(&mut g, P1, m, 2, 2, &[], false);
+    assert_eq!(pt(&g, animated), (4, 4), "the old pump applies above the animation's base 2/2");
+}
+
+#[test]
+fn a_grant_after_song_applies_to_the_land_face_now() {
+    let mut g = game();
+    let m = perm(&mut g, P1, "Serra Angel");
+    aura(&mut g, m, "Song of the Dryads", "forest");
+    // For example, the indestructible mode of Boros Charm applies to all permanents, including this land.
+    remade::give(&mut g, m, Gift::INDESTRUCTIBLE, true, "protection");
+    assert!(values::indestructible(&g, m), "a newer layer-6 grant applies even while Song remains attached");
+}
+
+#[test]
+fn vraskas_treasure_ability_rechecks_that_its_target_is_a_creature() {
+    let mut g = game();
+    let v = perm(&mut g, P0, "Vraska, Betrayal's Sting");
+    let target = perm(&mut g, P1, "Serra Angel");
+    let flash = card(&g, "Borne Upon a Wind");
+    sim_core::engine::cast::resolve(&mut g, P1, flash, &Default::default(), "copy").unwrap();
+    g.player_mut(P1).hand.clear();
+    hand(&mut g, P1, &["Song of the Dryads"]);
+    pool(&mut g, P1, &[('G', 1), ('C', 2)]);
+    let mut responded = false;
+    let h = std::sync::Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" {
+            if !responded {
+                responded = true;
+                Answer::Action(json!({"do": "cast", "card": 0}))
+            } else {
+                Answer::Action(json!({"do": "pass"}))
+            }
+        } else {
+            Answer::Pick(r.choices.iter().position(|s| s.contains("Serra Angel")).unwrap_or(0))
+        }
+    }));
+    g.humans.add(P1, h.clone());
+    let f = g.registry.get(card(&g, "Vraska, Betrayal's Sting")).unwrap().options.unwrap();
+    let opts = f(&mut g, v, P0, Some(false)).unwrap();
+    let action = opts.iter().find(|o| o.label.starts_with("Vraska -2")).unwrap().act.as_ref().unwrap();
+    assert!(sim_core::ai::act::perform(&mut g, P0, action).unwrap());
+    settle(&mut g);
+    assert!(g.perm(target).land_was.is_some(), "Song resolved in response: {:?}", h.asked());
+    assert!(g.perm(target).on_bf, "an illegal creature target cannot be removed");
+    assert_eq!(values::ptypes(&g, target), Types::LAND, "the now-illegal creature target must remain a land");
+    let song = *g.player(P1).perms.iter().find(|&&m| g.perm(m).name == "Song of the Dryads").unwrap();
+    destroy(&mut g, song);
+    assert_eq!(values::ptypes(&g, target), Types::CREATURE, "no Treasure effect may be stored under Song");
 }

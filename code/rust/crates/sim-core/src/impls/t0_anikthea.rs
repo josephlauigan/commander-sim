@@ -273,10 +273,7 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
         }
         (OLD_GODS, _) => {
             for m in creatures(g, p) {
-                let x = g.perm_mut(m);
-                if !x.eot_kw.contains(&"deathtouch") {
-                    x.eot_kw.push("deathtouch");
-                }
+                crate::engine::remade::keyword(g, m, "deathtouch");
             }
             Ok(())
         }
@@ -1003,9 +1000,7 @@ fn cacophony_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         let x = g.perm_mut(src);
         x.data.set(DataKey::Legendary, Val::Bool(true));
         for k in ["menace", "deathtouch"] {
-            if !x.eot_kw.contains(&k) {
-                x.eot_kw.push(k);
-            }
+            crate::engine::remade::keyword(g, src, k);
         }
     }
     Ok(())

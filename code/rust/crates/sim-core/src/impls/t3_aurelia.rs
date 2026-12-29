@@ -72,10 +72,7 @@ fn count_named(g: &Game, p: PlayerId, name: &str) -> usize {
 
 /// an until-end-of-turn keyword, once
 fn grant(g: &mut Game, m: PermId, kw: Sym) {
-    let x = g.perm_mut(m);
-    if !x.eot_kw.contains(&kw) {
-        x.eot_kw.push(kw);
-    }
+    crate::engine::remade::keyword(g, m, kw);
 }
 
 // ================================================================== Chance for Glory

@@ -180,8 +180,11 @@ pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
         && let Some(one) = n.subtype
     {
         let mut s = vec![one];
+        if n.assassin {
+            s.push("assassin");
+        }
         if n.only.is_none() {
-            // Oko's Elk keeps its other card types, and their subtypes
+            // A type addition keeps the original subtypes.
             let printed = x.cd.into_iter().flat_map(|c| g.db.get(c).subtypes.iter().map(|t| crate::sym::intern(t)));
             s.extend(printed.filter(|t| NONCREATURE_TYPES.contains(t)));
         }
@@ -220,6 +223,9 @@ pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
             s.push(t);
         }
     }
+    if remade::now(x).is_some_and(|n| n.assassin) && !s.contains(&"assassin") {
+        s.push("assassin");
+    }
     s
 }
 
@@ -249,6 +255,9 @@ pub fn colors(g: &Game, m: PermId) -> Colors {
     // colour. Lands (manlands and a land's other face too) keep theirs. Only a game with hooked cards pays for the scan
     if !g.hooks.is_empty() && !is_land_perm(g, m) && leyline(g, x.owner) {
         return Colors::from_letters("WUBRG");
+    }
+    if remade::now(x).is_some_and(|n| n.colorless) {
+        return Colors::NONE;
     }
     if remade::now(x).is_some_and(|n| n.green) {
         return Colors::from_letters("G");

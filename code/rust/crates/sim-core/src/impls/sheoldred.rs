@@ -920,10 +920,7 @@ pub fn returns_when_dies(g: &mut Game, x: &Perm, cause: Sym) -> Res<bool> {
 
 pub fn grant_eot(g: &mut Game, m: PermId, kind: &str) {
     let k = intern(kind);
-    let x = g.perm_mut(m);
-    if !x.eot_kw.contains(&k) {
-        x.eot_kw.push(k);
-    }
+    crate::engine::remade::keyword(g, m, k);
 }
 // ------------------------------------------------------------------ Soul Enervation
 /// -4/-4 on the opposing creature it kills (the most valuable), else the one it shrinks most

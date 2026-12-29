@@ -51,7 +51,6 @@ fn pt(g: &Game, m: PermId) -> (i32, i32) {
 }
 
 #[test]
-#[ignore = "adv10: temporary keywords have no timestamp and are not restored over an older loss"]
 fn a_temporary_keyword_returns_after_only_the_newer_loss_ends() {
     // CR 613.1f, 613.7: first strike was granted between the two losses, and survives the older one.
     let mut g = game();
@@ -69,7 +68,6 @@ fn a_temporary_keyword_returns_after_only_the_newer_loss_ends() {
 }
 
 #[test]
-#[ignore = "adv10: reanimating a land creature treats a base setting as a pump"]
 fn a_later_reanimation_of_an_elk_sets_base_pt_before_counters_and_pumps() {
     // A later land-animation effect sets base 2/2 in layer 7b, rather than correcting its current size.
     let mut g = game();
@@ -135,7 +133,6 @@ fn a_later_animation_of_a_songed_permanent_applies_now() {
 }
 
 #[test]
-#[ignore = "adv10: Vraska Treasure mana ability survives a later loss"]
 fn an_animated_vraska_treasure_loses_its_mana_ability_to_showdown() {
     let mut g = game();
     let m = perm(&mut g, P0, "Serra Angel");
@@ -403,7 +400,6 @@ fn rite_of_oblivion_flashback_pays_its_sacrifice_and_exiles_the_spell() {
 }
 
 #[test]
-#[ignore = "adv10: Coerced to Kill never adds the Assassin type"]
 fn coerced_to_kill_adds_assassin_without_erasing_angel() {
     let mut g = game();
     let m = perm(&mut g, P1, "Serra Angel");
@@ -487,7 +483,6 @@ fn expansion_cannot_be_cast_without_a_spell_to_copy_at_its_two_mana_cost() {
 }
 
 #[test]
-#[ignore = "adv10: Oko adds creature without replacing previous card types"]
 fn okos_elk_replaces_the_previous_card_types() {
     // CR 205.1a: "becomes a ... creature" replaces card types; Oko does not say "in addition" or "still".
     let mut g = game();
@@ -497,7 +492,6 @@ fn okos_elk_replaces_the_previous_card_types() {
 }
 
 #[test]
-#[ignore = "adv10: Song hides an existing layer-7c pump from a later animation"]
 fn a_pump_before_song_applies_when_the_same_permanent_is_animated() {
     // CR 613.1g, 613.4c: setting a card's types and base size does not end an existing +2/+2 effect.
     let mut g = game();
@@ -509,7 +503,6 @@ fn a_pump_before_song_applies_when_the_same_permanent_is_animated() {
 }
 
 #[test]
-#[ignore = "adv10: a newer grant is deferred under the Song land face"]
 fn a_grant_after_song_applies_to_the_land_face_now() {
     let mut g = game();
     let m = perm(&mut g, P1, "Serra Angel");
@@ -623,7 +616,6 @@ fn the_ai_can_use_showdowns_indestructible_mode_to_protect_a_creature() {
 }
 
 #[test]
-#[ignore = "adv10: Vraska stores a Treasure change on a now-illegal land target"]
 fn vraskas_treasure_ability_rechecks_that_its_target_is_a_creature() {
     let mut g = game();
     let v = perm(&mut g, P0, "Vraska, Betrayal's Sting");

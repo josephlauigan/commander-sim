@@ -629,7 +629,7 @@ fn sacrifice(g: &mut Game, m: PermId) {
 }
 
 #[test]
-fn an_elk_of_an_artifact_is_still_an_artifact_as_it_dies() {
+fn an_elk_of_an_artifact_is_no_artifact_as_it_dies() {
     let mut g = game();
     perm(&mut g, P0, "Al Bhed Salvagers");
     perm(&mut g, P0, "Susurian Voidborn");
@@ -639,8 +639,9 @@ fn an_elk_of_an_artifact_is_still_an_artifact_as_it_dies() {
     let life = g.player(P1).life + g.player(PlayerId(2)).life;
     let plus = g.perm(snuffler).plus;
     sacrifice(&mut g, ring);
-    assert_eq!(g.perm(snuffler).plus, plus + 1);
-    assert!(life - (g.player(P1).life + g.player(PlayerId(2)).life) >= 2, "both drains");
+    assert_eq!(g.perm(snuffler).plus, plus);
+    // Both drain engines also trigger on a creature dying; only Snuffler requires an artifact.
+    assert!(life - (g.player(P1).life + g.player(PlayerId(2)).life) >= 2, "creature death drains");
 }
 
 #[test]

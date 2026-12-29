@@ -864,10 +864,7 @@ pub fn cast_holy(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
 fn holy_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     flag_now(g, p, crate::engine::zones::TOKENS_INDES);
     for m in g.player(p).perms.clone() {
-        let x = g.perm_mut(m);
-        if !x.eot_kw.contains(&"indestructible") {
-            x.eot_kw.push(intern("indestructible"));
-        }
+        crate::engine::remade::keyword(g, m, "indestructible");
     }
     if flag_is_now(g, p, "white_foretold_cast") {
         flag_now(g, p, "white_damage_shield");
@@ -926,9 +923,7 @@ fn patriot_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if ability_window(g, p, Some(src), "+2/+0 and hexproof", Some(2.0), Some(t))? && live(g, t) {
         let x = g.perm_mut(t);
         x.eot_pt.0 += 2;
-        if !x.eot_kw.contains(&"hexproof") {
-            x.eot_kw.push(intern("hexproof"));
-        }
+        crate::engine::remade::keyword(g, t, "hexproof");
         crate::glog!(g, "    {} gets +2/+0 and hexproof until end of turn", g.perm(t).name);
     }
     Ok(true)

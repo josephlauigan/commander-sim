@@ -217,8 +217,7 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
         crate::glog!(g, "    {was} becomes a {}", g.perm(l).name);
         return crate::engine::life::sba_attachments(g);
     }
-    // an Aura's "is a ... creature" takes the other card types and lasts as long as the Aura; Oko's Elk keeps them and
-    // has no duration
+    // These creature-setting effects replace the other card types; an Aura lasts while attached, Oko indefinitely.
     let aura = g.rem_src.filter(|&a| g.perm(a).on_bf && g.perm(a).cd.is_some_and(|c| g.db.get(c).has_subtype("aura")));
     let made = match kind {
         "elk" if aura.is_none() => Kind::Oko,

@@ -417,10 +417,7 @@ pub fn retreat_counter_mode(g: &mut Game, p: PlayerId) -> Res {
         for m in g.creature_field(p).copied().collect::<Vec<_>>() {
             if g.is_creature(m) {
                 repl::put_plus(g, m, 1);
-                let x = g.perm_mut(m);
-                if !x.eot_kw.contains(&"vigilance") {
-                    x.eot_kw.push("vigilance");
-                }
+                crate::engine::remade::keyword(g, m, "vigilance");
             }
         }
         Ok(())

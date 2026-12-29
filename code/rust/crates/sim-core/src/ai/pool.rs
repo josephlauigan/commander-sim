@@ -1498,7 +1498,7 @@ fn protector_effect(g: &mut Game, p: PlayerId, name: &str, m: Option<PermId>) ->
             for x in mine {
                 g.perm_mut(x).eot_pt.0 += 1;
                 if !g.perm(x).eot_kw.contains(&"indestructible") {
-                    g.perm_mut(x).eot_kw.push("indestructible");
+                    crate::engine::remade::keyword(g, x, "indestructible");
                 }
             }
         }

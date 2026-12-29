@@ -24,7 +24,6 @@ use crate::hooks::{Action, Assign, Call, Event, LandOptionsFn, Opt, Registry};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
 use crate::state::{DataKey, Game, PermData, Val};
-use crate::sym::intern;
 use crate::tag::Tag;
 
 pub const BASICS: [&str; 6] = ["Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes"];
@@ -190,37 +189,25 @@ pub fn revert_animated(g: &mut Game) -> Res {
 /// Python marks it summoning sick only when it is `p.last_land_cd`, an attribute nothing sets, so an animated land is
 /// never sick (the land just played doesn't offer the ability anyway).
 pub fn animate(g: &mut Game, p: PlayerId, l: PermId, pw: i32, tg: i32, kws: &[&'static str], fly: bool) -> PermId {
-    if g.is_creature(l) {
-        // already a creature (a token copy made by Astral Dragon): the ability only sets its size and gives it keywords
-        // until end of turn (a later effect than the copy's 3/3), so it stays the same object
-        let (cp, ct) = (crate::engine::values::epow(g, l), crate::engine::values::etgh(g, l));
-        let plus = g.perm(l).plus;
-        let x = g.perm_mut(l);
-        x.eot_pt = (x.eot_pt.0 + pw + plus - cp, x.eot_pt.1 + tg + plus - ct);
-        for &k in kws {
-            if !x.eot_kw.contains(&k) {
-                x.eot_kw.push(k);
-            }
-        }
-        crate::glog!(g, "  {} animates {}", g.player(p).name, land_name(g, l));
-        return l;
-    }
-    let name = intern(land_name(g, l));
-    let m = stand_in(g, p, l, name, pw, tg);
-    let (dt, lifelink) = (kws.contains(&"deathtouch"), kws.contains(&"lifelink"));
-    if g.perm(m).changes.is_some() {
-        // (an animation is newer than what changed the land: its size and keywords apply over it)
-        use crate::engine::remade::{Gift, give};
-        give(g, m, Gift { pt: Some((pw, tg)), fly, dt, lifelink, ..Gift::NONE }, true, "animation");
-    } else {
-        let x = g.perm_mut(m);
-        (x.fly, x.dt, x.lifelink) = (fly, dt, lifelink);
-    }
-    let x = g.perm_mut(m);
+    let name = g.perm(l).name;
+    let m = if g.is_creature(l) { l } else { stand_in(g, p, l, name, pw, tg) };
+    use crate::engine::remade::{Gift, give, keyword};
+    give(
+        g,
+        m,
+        Gift {
+            pt: Some((pw, tg)),
+            fly,
+            dt: kws.contains(&"deathtouch"),
+            lifelink: kws.contains(&"lifelink"),
+            anim: true,
+            ..Gift::NONE
+        },
+        true,
+        "animation",
+    );
     for &k in kws {
-        if !x.eot_kw.contains(&k) {
-            x.eot_kw.push(k);
-        }
+        keyword(g, m, k);
     }
     crate::glog!(g, "  {} animates {}", g.player(p).name, name);
     m

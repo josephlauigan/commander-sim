@@ -622,7 +622,8 @@ fn vraska_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     };
     go(move |g| {
         if g.perm(t).on_bf
-            && g.creature_field(g.perm(t).owner).any(|&y| y == t)
+            && g.is_creature(t)
+            && super::super::impls::vondam_elspeth::may_target(g, p, t)
             && crate::engine::ward::pay_ward(g, p, t)?
             && g.perm(t).on_bf
         {

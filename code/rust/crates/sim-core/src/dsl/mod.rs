@@ -1510,10 +1510,7 @@ fn run(
                 if !target_ok(g, p, &sel, m)? {
                     continue;
                 }
-                let x = g.perm_mut(m);
-                if !x.eot_kw.contains(&kw) {
-                    x.eot_kw.push(kw);
-                }
+                crate::engine::remade::keyword(g, m, kw);
             }
         }
         "search" => {

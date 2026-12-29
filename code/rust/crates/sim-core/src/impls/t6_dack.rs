@@ -732,9 +732,7 @@ fn paladin_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Playe
         let n = all.len() as i32 - 1;
         let x = g.perm_mut(t);
         x.eot_pt = (x.eot_pt.0 + n, x.eot_pt.1 + n);
-        if !x.eot_kw.contains(&"double strike") {
-            x.eot_kw.push(intern("double strike"));
-        }
+        crate::engine::remade::keyword(g, t, "double strike");
         crate::glog!(g, "    Paladin Class: {} gets +{n}/+{n} and double strike", g.perm(t).name);
     }
     Ok(atk.to_vec())

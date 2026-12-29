@@ -95,7 +95,7 @@ fn invasion_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Play
             continue;
         }
         if trigger_window(g, p, Some(src), &format!("{} gains lifelink", g.perm(m).name), None)? {
-            g.perm_mut(m).eot_kw.push(life);
+            crate::engine::remade::keyword(g, m, life);
         }
     }
     Ok(vec![])

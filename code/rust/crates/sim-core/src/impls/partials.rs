@@ -102,10 +102,7 @@ pub(crate) fn on(g: &Game, p: PlayerId, m: PermId) -> bool {
 
 /// a keyword until end of turn (Python's `g.eot_kw.setdefault(id(m), set()).add(kw)`)
 pub(crate) fn eot_kw(g: &mut Game, m: PermId, kw: Sym) {
-    let x = g.perm_mut(m);
-    if !x.eot_kw.contains(&kw) {
-        x.eot_kw.push(kw);
-    }
+    crate::engine::remade::keyword(g, m, kw);
 }
 
 /// remove card c from a list (Python's `list.remove`: the first copy)

@@ -40,10 +40,10 @@ pub fn make_land(g: &mut Game, m: PermId, kind: Sym, lasting: bool) -> Res<PermI
             g.auras.retain(|&a| a != m);
         }
         unpair(g, m); // a land is paired with nothing, and the pair does not come back (702.95)
-        let was = g.perm(m).clone();
+        let mut was = crate::engine::remade::unchanged(g, m);
+        was.changes = None; // the current object owns the one continuous-effect list
         let x = g.perm_mut(m);
         x.land_was = Some(Box::new(LandWas { perm: was }));
-        x.changes = None; // what had changed it says nothing of the land, and waits with what it was
     }
     let name = intern(&g.db.get(cd).name);
     let x = g.perm_mut(m);
@@ -62,16 +62,17 @@ pub fn make_land(g: &mut Game, m: PermId, kind: Sym, lasting: bool) -> Res<PermI
             x.phys = card; // its card, which is what goes to another zone
         }
         x.data = data;
-        (x.pow, x.tgh, x.eot_pt, x.loyalty, x.attached) = (0, 0, (0, 0), None, None);
+        (x.pow, x.tgh, x.loyalty, x.attached) = (0, 0, None, None);
         (x.fly, x.dt, x.vig, x.lifelink, x.warrior, x.army, x.noatk, x.neutered) =
             (false, false, false, false, false, false, false, false);
         (x.exc, x.under, x.before_copy, x.colors) = (Default::default(), None, None, crate::cards::Colors::NONE);
         x.ttypes.clear();
-        x.eot_kw.clear();
     }
     if !lasting {
         x.land_was = None;
     }
+    let source = g.rem_src.or_else(|| g.land_auras.iter().rev().find(|e| e.1 == m && e.2 == kind).map(|e| e.0));
+    crate::engine::remade::land(g, m, kind == "forest", source);
     relist(g, m); // listed among the lands alone
     g.hooks.retain(|&y| y != m);
     out_of_combat(g, m);
@@ -219,8 +220,8 @@ fn restore(g: &mut Game, h: PermId) -> Res {
         x.data.remove(k);
     }
     x.data.set_all(cur.data);
-    (x.eot_pt.0, x.eot_pt.1) = (x.eot_pt.0 + cur.eot_pt.0, x.eot_pt.1 + cur.eot_pt.1);
-    x.eot_kw.extend(cur.eot_kw);
+    x.eot_pt = cur.eot_pt;
+    x.eot_kw = cur.eot_kw;
     let meanwhile = cur.changes;
     let (o, cd, neutered) = (x.owner, x.cd, x.neutered);
     *g.perm_mut(h) = x;

@@ -668,9 +668,7 @@ fn mound_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
             let x = g.perm_mut(m);
             x.eot_pt.0 += 1;
             let menace = intern("menace");
-            if !x.eot_kw.contains(&menace) {
-                x.eot_kw.push(menace);
-            }
+            crate::engine::remade::keyword(g, m, menace);
         }
     }
     Ok(vec![])

@@ -326,7 +326,7 @@ fn ironman(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) ->
     {
         for &m in atk {
             if m != src && modified(g, m) && !g.perm(m).eot_kw.contains(&"flying") {
-                g.perm_mut(m).eot_kw.push("flying");
+                crate::engine::remade::keyword(g, m, "flying");
             }
         }
     }
@@ -342,7 +342,7 @@ fn warmachine(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId)
     {
         for &m in atk {
             if modified(g, m) && !g.perm(m).eot_kw.contains(&"double strike") {
-                g.perm_mut(m).eot_kw.push("double strike");
+                crate::engine::remade::keyword(g, m, "double strike");
             }
         }
     }
@@ -558,7 +558,7 @@ fn vraska_zero(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 
 fn vraska_minus2(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let t = PermId(arg as u32);
-    if !pw_once(g, src) || !g.perm(t).on_bf {
+    if !pw_once(g, src) || !g.perm(t).on_bf || !g.is_creature(t) {
         return Ok(false);
     }
     let cd = g.perm(src).cd.unwrap();
@@ -566,8 +566,12 @@ fn vraska_minus2(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     crate::glog!(g, "  {} uses Vraska -2: {} becomes a Treasure", g.player(p).name, g.perm(t).name);
     if card_ability_window(g, p, cd, "-2", None, Some(t))?
         && g.perm(t).on_bf
+        && g.is_creature(t)
+        && super::vondam_elspeth::may_target(g, p, t)
         && crate::engine::ward::pay_ward(g, p, t)?
         && g.perm(t).on_bf
+        && g.is_creature(t)
+        && super::vondam_elspeth::may_target(g, p, t)
     {
         crate::engine::remade::make_treasure(g, t);
         crate::engine::life::check_state(g)?; // what was attached to the creature falls off

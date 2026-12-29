@@ -559,10 +559,7 @@ fn ajani_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
         crate::engine::repl::put_plus(g, m, 1);
     }
     for m in ts {
-        let x = g.perm_mut(m);
-        if !x.eot_kw.contains(&"vigilance") {
-            x.eot_kw.push(crate::sym::intern("vigilance"));
-        }
+        crate::engine::remade::keyword(g, m, "vigilance");
     }
     Ok(())
 }

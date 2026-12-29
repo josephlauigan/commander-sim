@@ -3,8 +3,8 @@
 //! from that list, in timestamp order, over what it was before the first of them; when a source leaves, phases out or
 //! loses the ability, or a duration ends, that effect's part ends and the rest still hold.
 //!
-//! Song of the Dryads and Imprisoned in the Moon, which make a land of it, keep their own record (`impls::land_auras`);
-//! a face-down permanent keeps its own too (`galadriel::turn_face_up`).
+//! Land Auras keep the printed identity in `land_auras`; their continuous effects share this list.
+//! A face-down permanent keeps its own record (`galadriel::turn_face_up`).
 //!
 //! While a permanent has changes, its fields say what the changes make of it, and what it is without them is kept
 //! (`Base`). So nothing writes those fields directly: what is its own (a transformation, a crewed Vehicle, a static
@@ -20,7 +20,7 @@ use crate::tag::Tag;
 /// what one effect says
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
-    /// Oko: loses all abilities and is a green 3/3 Elk creature, its other card types kept
+    /// Oko: loses all abilities and is only a green 3/3 Elk creature
     Oko,
     /// Kenrith's Transformation: loses all abilities and is a green 3/3 Elk creature, no other card type
     Kenrith,
@@ -44,6 +44,11 @@ pub enum Kind {
     Coerced,
     /// something given or animated (`give`): no loss, no type but creature
     Gift(Gift),
+    /// A keyword granted until end of turn, with its own timestamp.
+    Keyword(Sym),
+    /// Song of the Dryads / Imprisoned in the Moon, including the land's mana ability.
+    Forest,
+    Moon,
 }
 
 /// what an effect gives a permanent: abilities (the flags the engine keeps on it), a base size, creature-ness
@@ -65,23 +70,11 @@ impl Gift {
     pub const VIGILANCE: Gift = Gift { vig: true, ..Gift::NONE };
     pub const NONE: Gift =
         Gift { pt: None, fly: false, dt: false, vig: false, lifelink: false, indestr: false, anim: false };
-
-    fn onto(self, b: &mut Base) {
-        if let Some(pt) = self.pt {
-            (b.pow, b.tgh) = pt;
-        }
-        b.fly |= self.fly;
-        b.dt |= self.dt;
-        b.vig |= self.vig;
-        b.lifelink |= self.lifelink;
-        b.indestr |= self.indestr;
-        b.anim |= self.anim;
-    }
 }
 
 impl Kind {
     fn loses_abilities(self) -> bool {
-        !matches!(self, Kind::Tezzeret | Kind::Coerced | Kind::Gift(_))
+        !matches!(self, Kind::Tezzeret | Kind::Coerced | Kind::Gift(_) | Kind::Keyword(_))
     }
 
     fn base(self) -> Option<(i32, i32)> {
@@ -91,13 +84,24 @@ impl Kind {
             Kind::Kasmina | Kind::Coerced => Some((1, 1)),
             Kind::Tezzeret => Some((5, 5)),
             Kind::Gift(g) => g.pt,
-            Kind::Bound | Kind::Showdown | Kind::Coursework | Kind::Treasure => None,
+            Kind::Forest | Kind::Moon => Some((0, 0)),
+            Kind::Bound | Kind::Showdown | Kind::Coursework | Kind::Treasure | Kind::Keyword(_) => None,
         }
     }
 
     /// an Aura's static ability: it says nothing while the Aura is phased out or has lost its abilities
     fn is_static(self) -> bool {
-        matches!(self, Kind::Kenrith | Kind::Coward | Kind::Insect | Kind::Kasmina | Kind::Coursework | Kind::Coerced)
+        matches!(
+            self,
+            Kind::Kenrith
+                | Kind::Coward
+                | Kind::Insect
+                | Kind::Kasmina
+                | Kind::Coursework
+                | Kind::Coerced
+                | Kind::Forest
+                | Kind::Moon
+        )
     }
 
     fn until_end_of_turn(self) -> bool {
@@ -170,6 +174,9 @@ pub struct Now {
     /// its one creature type (Vraska's: its one artifact type)
     pub subtype: Option<Sym>,
     pub green: bool,
+    pub colorless: bool,
+    pub assassin: bool,
+    pub treasure_mana: bool,
     /// the timestamp of the latest loss of all abilities
     pub lost_at: Option<u32>,
 }
@@ -178,8 +185,6 @@ pub struct Now {
 pub struct Changes {
     list: Vec<Change>,
     was: Base,
-    /// the keywords until end of turn a loss took: back if the loss ends before the turn does
-    held_kw: Vec<Sym>,
     /// the timestamps of the changes in force when it was last worked out
     applied: Vec<u32>,
     now: Now,
@@ -194,7 +199,7 @@ pub fn now(x: &Perm) -> Option<&Now> {
 
 /// is m a Treasure by Vraska, Betrayal's Sting: it has the Treasure's mana ability and no other
 pub fn is_treasure(g: &Game, m: PermId) -> bool {
-    now(g.perm(m)).is_some_and(|n| n.subtype == Some("treasure"))
+    now(g.perm(m)).is_some_and(|n| n.treasure_mana)
 }
 
 /// Vraska's -2 on m: it becomes a Treasure artifact with no other card type or ability, for good
@@ -224,16 +229,12 @@ pub fn apply(g: &mut Game, m: PermId, kind: Kind, source: Option<PermId>) {
 
 /// an effect gives m `gift`, now: until end of turn if `eot` (`tag` names it for `take_back`)
 pub fn give(g: &mut Game, m: PermId, gift: Gift, eot: bool, tag: &'static str) {
-    if !eot && g.printed(m).changes.is_none() {
-        under(g, m, |b| gift.onto(b));
-    } else {
-        push(g, m, Kind::Gift(gift), None, eot, tag);
-    }
+    push(g, m, Kind::Gift(gift), None, eot, tag);
 }
 
 /// the gifts to m named `tag` end
 pub fn take_back(g: &mut Game, m: PermId, tag: &str) {
-    let Some(c) = g.printed_mut(m).changes.as_deref_mut() else { return };
+    let Some(c) = g.perm_mut(m).changes.as_deref_mut() else { return };
     let n = c.list.len();
     c.list.retain(|ch| ch.tag != tag);
     if c.list.len() != n {
@@ -244,7 +245,7 @@ pub fn take_back(g: &mut Game, m: PermId, tag: &str) {
 
 /// what `source` made of m ends
 pub fn end_from(g: &mut Game, m: PermId, source: PermId) {
-    let Some(c) = g.printed_mut(m).changes.as_deref_mut() else { return };
+    let Some(c) = g.perm_mut(m).changes.as_deref_mut() else { return };
     let n = c.list.len();
     c.list.retain(|ch| ch.source != Some(source));
     if c.list.len() != n {
@@ -255,45 +256,58 @@ pub fn end_from(g: &mut Game, m: PermId, source: PermId) {
 
 fn push(g: &mut Game, m: PermId, kind: Kind, source: Option<PermId>, eot: bool, tag: &'static str) {
     let at = stamp(g);
-    let x = g.printed_mut(m);
-    let was = Base::of(x);
+    let was = Base::of(g.printed(m));
+    let x = g.perm_mut(m);
     let c = x.changes.get_or_insert_with(|| {
-        Box::new(Changes { list: vec![], was, held_kw: vec![], applied: vec![], now: Now::default(), dirty: false })
+        Box::new(Changes { list: vec![], was, applied: vec![], now: Now::default(), dirty: false })
     });
+    // Legacy callers can supply a keyword directly. Capture it before a new loss, rather than parking it
+    // until every loss has ended. New grants use `keyword` below.
+    for &k in &x.eot_kw {
+        if k != "all types" && !c.list.iter().any(|ch| ch.kind == Kind::Keyword(k)) {
+            c.list.push(Change { kind: Kind::Keyword(k), source: None, at: at - 1, eot: true, tag: "" });
+        }
+    }
     c.list.push(Change { kind, source, at, eot, tag });
     c.dirty = true;
-    if kind.loses_abilities() {
-        // what was granted until end of turn before this is lost with the rest (all creature types is no ability)
-        c.held_kw.extend(x.eot_kw.iter().copied().filter(|&k| k != "all types"));
-        x.eot_kw.retain(|&k| k == "all types");
-    }
     if !g.changed.contains(&m) {
         g.changed.push(m);
     }
     rework(g, m);
 }
 
-/// work m out again now, unless an Aura made a land of it (`land_auras::restore` does it then)
+/// All faces of the same permanent use the same layer evaluator.
 fn rework(g: &mut Game, m: PermId) {
-    if g.perm(m).land_was.is_none() {
-        work_out(g, m);
+    work_out(g, m);
+}
+
+pub fn keyword(g: &mut Game, m: PermId, kw: Sym) {
+    push(g, m, Kind::Keyword(kw), None, true, "");
+}
+
+/// Install a land Aura once; phasing suspends the same timestamp instead of making a new effect.
+pub fn land(g: &mut Game, m: PermId, forest: bool, source: Option<PermId>) {
+    let kind = if forest { Kind::Forest } else { Kind::Moon };
+    if g.perm(m).changes.as_ref().is_some_and(|c| c.list.iter().any(|ch| ch.kind == kind && ch.source == source)) {
+        resume(g, m);
+    } else {
+        apply(g, m, kind, source);
     }
 }
 
 /// what m is without the changes
 pub fn base(g: &Game, m: PermId) -> Base {
-    let x = g.printed(m);
-    x.changes.as_deref().map_or_else(|| Base::of(x), |c| c.was)
+    g.perm(m).changes.as_deref().map_or_else(|| Base::of(g.printed(m)), |c| c.was)
 }
 
 /// m as it is without the changes: what a copy takes its values from
 pub fn unchanged(g: &Game, m: PermId) -> Perm {
     let mut x = g.printed(m).clone();
-    if let Some(c) = x.changes.take() {
+    x.changes = None;
+    if let Some(c) = g.perm(m).changes.as_ref() {
         let from = Base::of(&x);
         c.was.write(&mut x, from);
         x.data.remove(DataKey::Elk);
-        x.eot_kw.extend(c.held_kw.iter().copied());
     }
     x
 }
@@ -301,8 +315,7 @@ pub fn unchanged(g: &Game, m: PermId) -> Perm {
 /// write what is m's own, under whatever changed it: a transformation, a crewed Vehicle, its own static ability, the
 /// end of an effect that was given while nothing had changed it
 pub fn under(g: &mut Game, m: PermId, f: impl FnOnce(&mut Base)) {
-    let x = g.printed_mut(m);
-    if let Some(c) = x.changes.as_deref_mut() {
+    if let Some(c) = g.perm_mut(m).changes.as_deref_mut() {
         let before = c.was;
         f(&mut c.was);
         if c.was != before {
@@ -310,6 +323,7 @@ pub fn under(g: &mut Game, m: PermId, f: impl FnOnce(&mut Base)) {
             rework(g, m);
         }
     } else {
+        let x = g.printed_mut(m);
         let before = Base::of(x);
         let mut after = before;
         f(&mut after);
@@ -326,7 +340,6 @@ pub fn turn_ended(x: &mut Perm) {
     let n = c.list.len();
     c.list.retain(|ch| !ch.eot);
     c.dirty |= c.list.len() != n;
-    c.held_kw.clear();
 }
 
 /// every permanent with changes is worked out again: a source may have left, phased out or back in, a turn ended
@@ -373,16 +386,14 @@ pub fn carry(g: &mut Game, from: PermId, to: PermId) {
 pub fn adopt(g: &mut Game, m: PermId, mut c: Box<Changes>) {
     c.applied.clear();
     c.dirty = true;
-    let x = g.printed_mut(m);
+    let x = g.perm_mut(m);
     match x.changes.as_deref_mut() {
         Some(own) => {
             own.list.extend(c.list);
             own.list.sort_by_key(|ch| ch.at);
-            own.held_kw.extend(c.held_kw);
             own.dirty = true;
         }
         None => {
-            c.was = Base::of(x); // under them it is m as it is: its own size, no animation
             x.changes = Some(c);
         }
     }
@@ -420,53 +431,79 @@ fn work_out(g: &mut Game, m: PermId) {
     let mut n = Now::default();
     let creature = Types::CREATURE;
     let mut b = c.was;
-    let mut remade = false; // into another creature
-    // in timestamp order: a loss takes what was given before it, what is given after it stays
+    let mut remade = false;
+    // Layer 4: type and subtype changes. Ability loss never erases an animation's type change.
     for ch in &active {
         match ch.kind {
-            Kind::Oko => {
-                n.adds = n.adds.union(creature);
-                n.subtype = Some("elk");
-                n.green = true;
-            }
-            Kind::Kenrith => {
+            Kind::Oko | Kind::Kenrith => {
                 (n.only, n.adds) = (Some(creature), Types::default());
                 n.subtype = Some("elk");
-                n.green = true;
+                n.assassin = false;
             }
-            Kind::Coward => {
-                (n.only, n.adds) = (Some(creature), Types::default());
-                n.subtype = Some("coward");
-            }
-            Kind::Insect => {
-                (n.only, n.adds) = (Some(Types::union(Types::ARTIFACT, creature)), Types::default());
-                n.subtype = Some("insect");
-            }
-            Kind::Treasure => {
-                (n.only, n.adds) = (Some(Types::ARTIFACT), Types::default());
-                n.subtype = Some("treasure");
+            Kind::Coward | Kind::Insect | Kind::Treasure | Kind::Forest | Kind::Moon => {
+                let (types, subtype) = match ch.kind {
+                    Kind::Coward => (creature, Some("coward")),
+                    Kind::Insect => (Types::union(Types::ARTIFACT, creature), Some("insect")),
+                    Kind::Treasure => (Types::ARTIFACT, Some("treasure")),
+                    Kind::Forest => (Types::LAND, Some("forest")),
+                    _ => (Types::LAND, None),
+                };
+                (n.only, n.adds, n.subtype, n.assassin) = (Some(types), Types::default(), subtype, false);
                 b.anim = false;
             }
             Kind::Tezzeret => {
                 n.adds = n.adds.union(Types::union(Types::ARTIFACT, creature));
                 b.anim = true;
             }
-            Kind::Gift(gift) if gift.anim => n.adds = n.adds.union(creature),
-            Kind::Coerced => b.dt = true,
-            Kind::Kasmina | Kind::Bound | Kind::Showdown | Kind::Coursework | Kind::Gift(_) => {}
+            Kind::Gift(gift) if gift.anim => {
+                n.adds = n.adds.union(creature);
+                b.anim = true;
+            }
+            Kind::Coerced => n.assassin = true,
+            _ => {}
         }
+        remade |= matches!(ch.kind, Kind::Oko | Kind::Kenrith | Kind::Coward | Kind::Insect);
+    }
+    // Layer 5: the latest colour-setting effect wins.
+    for ch in &active {
+        match ch.kind {
+            Kind::Oko | Kind::Kenrith => (n.green, n.colorless) = (true, false),
+            Kind::Forest | Kind::Moon => (n.green, n.colorless) = (false, true),
+            _ => {}
+        }
+    }
+    // Layer 6: grants and losses, independently timestamped, including the Treasure's mana ability.
+    let mut keywords = vec![];
+    for ch in &active {
         if ch.kind.loses_abilities() {
             n.lost_at = Some(ch.at);
             (b.fly, b.dt, b.vig, b.lifelink, b.neutered) = (false, false, false, false, true);
             b.indestr = ch.kind == Kind::Insect;
+            n.treasure_mana = ch.kind == Kind::Treasure;
+            keywords.clear();
         }
+        match ch.kind {
+            Kind::Coerced => b.dt = true,
+            Kind::Gift(gift) => {
+                b.fly |= gift.fly;
+                b.dt |= gift.dt;
+                b.vig |= gift.vig;
+                b.lifelink |= gift.lifelink;
+                b.indestr |= gift.indestr;
+            }
+            Kind::Keyword(kw) => {
+                if !keywords.contains(&kw) {
+                    keywords.push(kw);
+                }
+            }
+            _ => {}
+        }
+    }
+    // Layer 7b: base settings only. Pumps and counters remain on the object for 7c/7d.
+    for ch in &active {
         if let Some(pt) = ch.kind.base() {
             (b.pow, b.tgh) = pt;
         }
-        if let Kind::Gift(gift) = ch.kind {
-            gift.onto(&mut b);
-        }
-        remade |= matches!(ch.kind, Kind::Oko | Kind::Kenrith | Kind::Coward | Kind::Insect);
     }
     let had_lost = g.perm(m).neutered;
     let x = g.perm_mut(m);
@@ -477,13 +514,8 @@ fn work_out(g: &mut Game, m: PermId) {
     } else {
         x.data.remove(DataKey::Elk);
     }
-    if n.lost_at.is_none() {
-        for k in c.held_kw.drain(..) {
-            if !x.eot_kw.contains(&k) {
-                x.eot_kw.push(k);
-            }
-        }
-    }
+    x.eot_kw.retain(|&k| k == "all types");
+    x.eot_kw.extend(keywords);
     c.now = n;
     c.applied = stamps;
     let keep = !c.list.is_empty();

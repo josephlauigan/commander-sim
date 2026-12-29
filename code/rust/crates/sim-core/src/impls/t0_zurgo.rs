@@ -574,7 +574,7 @@ fn forger_combat(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
     let Some(best) = max_by(&cands, |m| pval(g, m) + epow(g, m) as f64) else { return Ok(vec![]) };
     if trigger_window(g, p, Some(src), "lieutenant: a creature gains myriad", Some(3.0))? && on_bf(g, best) {
         crate::glog!(g, "    Ironwill Forger gives {} myriad", g.perm(best).name);
-        g.perm_mut(best).eot_kw.push("myriad");
+        crate::engine::remade::keyword(g, best, "myriad");
     }
     Ok(vec![])
 }
@@ -772,7 +772,7 @@ fn kaya_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     for m in creatures(g, p) {
         if !g.perm(m).dt {
             crate::engine::remade::give(g, m, crate::engine::remade::Gift::DEATHTOUCH, true, "kaya_dt");
-            g.perm_mut(m).eot_kw.push("kaya_dt");
+            crate::engine::remade::keyword(g, m, "kaya_dt");
         }
     }
     let toks = token_creatures(g, p);
