@@ -358,7 +358,7 @@ fn every_token_in_the_card_data_has_its_printed_colours() {
             made.iter().filter_map(|e| e["color"].as_str()).flat_map(str::chars).collect();
         if !made.is_empty() {
             seen += 1;
-            if made.iter().any(|e| e["color"].is_null()) || !got.is_subset(&want) {
+            if made.iter().any(|e| e["color"].is_null()) || got != want {
                 bad.push(format!("{name}: compiled {got:?} (some not stated?), text {want:?}"));
             }
         }

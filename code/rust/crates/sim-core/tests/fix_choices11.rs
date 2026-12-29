@@ -460,3 +460,22 @@ fn hullbreaker_prefers_the_sphere_that_unlocks_its_winning_line() {
 fn hullbreaker_clears_two_spheres_with_the_available_extra_casts() {
     horror_beside_spheres(2);
 }
+
+#[test]
+fn lavinias_free_cast_counter_is_checked_independently_of_her_land_limit() {
+    let mut g = board(false);
+    lands(&mut g, P, "Island", 5, false);
+    perm(&mut g, PlayerId(1), "Lavinia, Azorius Renegade");
+    let c = hand(&mut g, P, &["Misdirection", "Brainstorm"])[0];
+    assert!(cast::cast_allowed(&g, P, c, "hand"), "the printed mana value does not exceed the lands");
+    assert!(cast::free_cast_countered(&g, P, c, 0));
+}
+
+#[test]
+fn woe_striders_goat_keeps_its_exact_printed_colour_and_type() {
+    let mut g = board(false);
+    perm(&mut g, P, "Woe Strider");
+    let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).token).unwrap();
+    assert_eq!(sim_core::engine::values::colors_of(&g, m), sim_core::cards::Colors::from_letters("W"));
+    assert!(sim_core::engine::values::has_type(&g, m, "goat"));
+}

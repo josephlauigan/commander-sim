@@ -609,7 +609,10 @@ fn the_lines_of_the_nine_decks_are_paid_to_their_end_or_not_started() {
     let mut bad = vec![];
     for deck in decks {
         let start = game_of(&[deck, "krenko-mono-red-goblins"], 1);
+        let mut catalogued = 0;
+        let mut started = 0;
         for i in combos::deck_combos(&start, P) {
+            catalogued += 1;
             let cmb = combos::all()[i];
             let held: Vec<&str> = cmb
                 .groups
@@ -660,8 +663,10 @@ fn the_lines_of_the_nine_decks_are_paid_to_their_end_or_not_started() {
                     }
                 }
             }
+            started += offered[0];
             println!("{deck}: {} {held:?}: boards offered, by tax {offered:?} of {}", cmb.name, outs.len());
         }
+        assert!(catalogued == 0 || started > 0, "{deck}: no positive untaxed starts in {catalogued} catalogued lines");
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
