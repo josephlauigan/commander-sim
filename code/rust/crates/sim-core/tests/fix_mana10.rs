@@ -220,7 +220,6 @@ fn ai_noncreature_payment_preserves_marked_red_for_a_creature() {
     assert!(g.haste_cast.is_some());
 }
 
-
 #[test]
 fn a_damped_lent_ability_is_not_tripled_again() {
     let mut g = bare("B");
@@ -233,3 +232,18 @@ fn a_damped_lent_ability_is_not_tripled_again() {
     assert!(!can_pay(&g, P0, 3, "", false));
 }
 
+#[test]
+fn exact_leftover_ranking_does_not_change_when_floats_use_more_buckets() {
+    let mut g = bare("WUBRG");
+    perm(&mut g, P0, "Nyxbloom Ancient");
+    lands(&mut g, P0, "Underground River", 1, false);
+    for n in ["Swamp", "City of Brass"] {
+        let l = lands(&mut g, P0, n, 1, false)[0];
+        let a = perm(&mut g, P0, "Wild Growth");
+        g.perm_mut(a).attached = Some(l);
+    }
+    perm(&mut g, P0, "Dimir Signet");
+    perm(&mut g, P0, "Boros Signet");
+    assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "WWUU", false).unwrap());
+    assert!(can_pay(&g, P0, 0, "BBBBBBBBB", false));
+}

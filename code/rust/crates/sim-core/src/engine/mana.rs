@@ -3780,7 +3780,10 @@ impl Pools {
 
     /// `of`, for units with no activation too: what is left of a board that has one is measured as the board is
     fn any(g: &Game, u: &[Unit], life: Option<i32>) -> Option<Pools> {
-        if u.len() > EXACT_UNITS {
+        // Fixed floating mana adds no choices. Counting its colour buckets as sources made equal leftovers
+        // switch between exact and approximate measures merely by spending the last colourless mana.
+        let choices = u.iter().filter(|w| !matches!(w.src, Source::Pool(_)) || w.cols.count() > 1).count();
+        if choices > EXACT_UNITS {
             return None;
         }
         let most = |w: &Unit| w.amt.max(w.lent_n).max(if w.act.is_some() { activated(w).amt } else { 0 });
