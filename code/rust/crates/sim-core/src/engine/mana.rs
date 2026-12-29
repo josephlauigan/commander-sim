@@ -833,6 +833,11 @@ pub(crate) fn taken(u: &[Unit], used: &[u32], i: usize) -> bool {
 }
 
 pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
+    plan_greedy(g, u, generic, pips)
+        .or_else(|| u.iter().any(|w| w.convoke).then(|| match_payment(g, u, generic, pips)).flatten())
+}
+
+fn plan_greedy(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
     let mut rem: Vec<u32> = u.iter().map(|w| w.amt).collect();
     let mut used = vec![0u32; u.len()];
     let mut col = vec![String::new(); u.len()];
@@ -917,6 +922,121 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
         need -= take;
         if take == 1 && used[i] == 1 && col[i].is_empty() && matches!(u[i].shape, Shape::Alt(a) if a.is_empty()) {
             rem[i] = 0; // paid with Leyline's one mana: the own {C}{C} was not made
+        }
+    }
+    Some((used, col))
+}
+
+/// Capacitated bipartite matching for independent mana and convoke choices. An augmenting path can move an earlier
+/// pip to another creature; neither source order nor the order of the pips can lose a complete assignment.
+/// Coupled multi-mana abilities keep the existing shape planner.
+pub(crate) fn match_payment(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
+    if u.iter().any(|w| {
+        w.amt > 1
+            && (matches!(w.shape, Shape::Alt(_) | Shape::OrC { .. }) || (w.cols.count() > 1 && w.shape != Shape::Free))
+    }) {
+        return None;
+    }
+    let mut groups: Vec<Vec<usize>> = vec![];
+    for (i, w) in u.iter().enumerate() {
+        let paired = match w.src {
+            Source::Scion(m) => {
+                groups.iter().position(|xs| xs.iter().any(|&j| u[j].convoke && u[j].src == Source::Perm(m)))
+            }
+            Source::Perm(m) if w.convoke => {
+                groups.iter().position(|xs| xs.iter().any(|&j| u[j].src == Source::Scion(m)))
+            }
+            _ => None,
+        };
+        if let Some(k) = paired {
+            groups[k].push(i);
+        } else {
+            groups.push(vec![i]);
+        }
+    }
+    let letters = ['W', 'U', 'B', 'R', 'G', 'C', '*'];
+    let mut need = [0u32; 7];
+    need[6] = generic;
+    for c in pips.chars() {
+        let i = letters.iter().position(|&x| x == c)?;
+        need[i] = need[i].checked_add(1)?;
+    }
+    let total = need.iter().try_fold(0u32, |n, &x| n.checked_add(x))?;
+    let fits = |i: usize, c: char| c == '*' || plan_greedy(g, &u[i..i + 1], 0, &c.to_string()).is_some();
+    #[derive(Clone)]
+    struct Edge {
+        to: usize,
+        rev: usize,
+        cap: u32,
+    }
+    fn edge(graph: &mut [Vec<Edge>], a: usize, b: usize, cap: u32) -> usize {
+        let (i, j) = (graph[a].len(), graph[b].len());
+        graph[a].push(Edge { to: b, rev: j, cap });
+        graph[b].push(Edge { to: a, rev: i, cap: 0 });
+        i
+    }
+    let source = groups.len() + 7;
+    let sink = source + 1;
+    let mut graph = vec![vec![]; sink + 1];
+    let mut links = vec![[None; 7]; groups.len()];
+    for (k, xs) in groups.iter().enumerate() {
+        let cap = if xs.len() > 1 { 1 } else { u[xs[0]].amt };
+        edge(&mut graph, source, k, cap);
+        for (c, &letter) in letters.iter().enumerate() {
+            if need[c] > 0 && xs.iter().any(|&i| fits(i, letter)) {
+                links[k][c] = Some(edge(&mut graph, k, groups.len() + c, cap));
+            }
+        }
+    }
+    for (c, &n) in need.iter().enumerate() {
+        edge(&mut graph, groups.len() + c, sink, n);
+    }
+    let mut flow = 0;
+    while flow < total {
+        let mut prev = vec![None; graph.len()];
+        let mut queue = std::collections::VecDeque::from([source]);
+        prev[source] = Some((source, 0));
+        while let Some(a) = queue.pop_front() {
+            for (i, e) in graph[a].iter().enumerate() {
+                if e.cap > 0 && prev[e.to].is_none() {
+                    prev[e.to] = Some((a, i));
+                    queue.push_back(e.to);
+                }
+            }
+        }
+        prev[sink]?;
+        let mut n = total - flow;
+        let mut b = sink;
+        while b != source {
+            let (a, i) = prev[b]?;
+            n = n.min(graph[a][i].cap);
+            b = a;
+        }
+        let mut b = sink;
+        while b != source {
+            let (a, i) = prev[b]?;
+            let rev = graph[a][i].rev;
+            graph[a][i].cap -= n;
+            graph[b][rev].cap += n;
+            b = a;
+        }
+        flow += n;
+    }
+    let mut used = vec![0; u.len()];
+    let mut col = vec![String::new(); u.len()];
+    for (k, xs) in groups.iter().enumerate() {
+        for (c, &letter) in letters.iter().enumerate() {
+            if let Some(e) = links[k][c] {
+                let edge = &graph[k][e];
+                let n = graph[edge.to][edge.rev].cap;
+                if n > 0 {
+                    let i = *xs.iter().find(|&&i| fits(i, letter))?;
+                    used[i] += n;
+                    if letter != '*' {
+                        col[i].extend(std::iter::repeat_n(letter, n as usize));
+                    }
+                }
+            }
         }
     }
     Some((used, col))

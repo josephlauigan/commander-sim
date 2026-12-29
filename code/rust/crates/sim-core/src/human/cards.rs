@@ -1887,9 +1887,39 @@ pub fn convoke_pay(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost) -> Res<Why
         );
         let Some(m) = pick_perm(g, p, "choose", &prompt, &left, Some("pay the rest with mana"))? else { break };
         let cols = crate::engine::values::colors_of(g, m);
-        if let Some(col) = pips.chars().find(|&x| cols.has(x)) {
-            let i = pips.find(col).unwrap();
-            pips.remove(i);
+        let mut ways: Vec<Option<char>> = pips.chars().filter(|&x| cols.has(x)).map(Some).collect();
+        ways.dedup();
+        if gn > 0 {
+            ways.push(None);
+        }
+        let mut excluded = tapped_ms.clone();
+        excluded.push(m);
+        ways.retain(|&letter| {
+            let mut left = pips.clone();
+            if let Some(x) = letter {
+                left.remove(left.find(x).unwrap());
+            }
+            let generic = gn - u32::from(letter.is_none());
+            super::mana::convoke_left_except(g, p, c, &cost.left(generic, left), &excluded).is_some()
+        });
+        if ways.is_empty() {
+            return Ok(Some("That creature cannot complete this convoke payment.".into()));
+        }
+        let labels: Vec<String> =
+            ways.iter().map(|x| x.map_or("pay {1}".to_string(), |c| format!("pay {{{c}}}"))).collect();
+        let k = if ways.len() > 1 {
+            choices::choose_one(
+                g,
+                p,
+                "choose",
+                &format!("{}: which part of the cost does this creature convoke?", cname(g, c)),
+                &labels,
+            )?
+        } else {
+            0
+        };
+        if let Some(letter) = ways[k] {
+            pips.remove(pips.find(letter).unwrap());
         } else {
             gn -= 1;
         }

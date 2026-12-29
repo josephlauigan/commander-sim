@@ -247,3 +247,33 @@ fn delve_is_paid_during_casting_for_person_and_ai_even_if_countered() {
     }
 }
 
+#[test]
+fn convoke_matches_all_creatures_and_floating_mana() {
+    for human in [false, true] {
+        for pooled in [false, true] {
+            let mut g = board(human);
+            perm(&mut g, P, "Captain Sisay");
+            if pooled {
+                if human {
+                    g.player_mut(P).pool.add('G', 1);
+                    g.player_mut(P).pool.add('W', 1);
+                } else {
+                    g.player_mut(P).mana.add(sim_core::engine::pool::Kind::G, 1);
+                    g.player_mut(P).mana.add(sim_core::engine::pool::Kind::W, 1);
+                }
+            } else {
+                perm(&mut g, P, "Kinnan, Bonder Prodigy");
+                perm(&mut g, P, "Brago, King Eternal");
+            }
+            let c = hand(&mut g, P, &["March of the Multitudes"])[0];
+            let cost = sim_core::engine::mana::cost_of(&g, P, c);
+            if human {
+                assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, &cost), None, "pooled {pooled}");
+                assert_eq!(sim_core::human::human::cast(&mut g, P, c, "hand").unwrap(), None);
+            } else {
+                assert!(sim_core::engine::mana::can_pay_spell(&g, P, c, &cost, true), "pooled {pooled}");
+                assert!(sim_core::engine::mana::pay_spell(&mut g, P, c, &cost, true).unwrap().ok());
+            }
+        }
+    }
+}

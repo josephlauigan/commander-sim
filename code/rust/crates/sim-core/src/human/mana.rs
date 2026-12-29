@@ -438,34 +438,80 @@ fn problem(g: &Game, pool: &ManaPool, generic: u32, pips: &str) -> String {
 /// None if p's pool can pay this now, else the reason (nothing is spent).
 pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> Option<String> {
     if g.db.get(c).tag(crate::tag::Tag::Convoke) {
-        let (generic, pips) = convoke_left(g, p, cost);
+        let (generic, pips) =
+            convoke_left_except(g, p, c, cost, &[]).unwrap_or((cost.generic(), cost.pips().to_string()));
         return card_extra_problem(g, p, c, generic, &pips);
     }
     card_extra_problem(g, p, c, cost.generic(), cost.pips())
 }
 
-/// what is left of `cost` for the pool once p's untapped creatures have convoked it (CR 702.51a: {1} or one pip of the
-/// creature's colour each): the pips the pool has least of first, each with the creature of fewest colours that can
-fn convoke_left(g: &Game, p: PlayerId, cost: &Cost) -> (u32, String) {
-    let mut free: Vec<Colors> = g
-        .player(p)
-        .perms
-        .iter()
-        .filter(|&&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased)
-        .map(|&m| crate::engine::values::colors_of(g, m))
-        .collect();
-    free.sort_by_key(|c| c.count());
-    let pool = gathered(g, p);
-    let mut pips: Vec<char> = cost.pips().chars().collect();
-    pips.sort_by_key(|&x| (0..=20).take_while(|&n| pool.can_pay(g, p, 0, &x.to_string().repeat(n + 1))).count());
-    pips.retain(|&x| match free.iter().position(|c| c.has(x)) {
-        Some(i) => {
-            free.remove(i);
-            false
+/// A complete matching of creatures and eligible floating mana. Excluded creatures were already chosen to convoke.
+/// Return the part the pool pays; no object or mana is spent by this check.
+pub(crate) fn convoke_left_except(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    cost: &Cost,
+    excluded: &[PermId],
+) -> Option<(u32, String)> {
+    let mut pool = gathered(g, p);
+    pool.spending = Some(Spending::Card(c));
+    let mut u = vec![];
+    let mut add = |letter: char, n: u32| {
+        if n > 0 {
+            u.push(Unit::free(
+                Source::float(Kind::of_letter(letter)),
+                Colors::from_letters(if letter == 'A' { "WUBRG" } else { "" })
+                    .union(Colors::from_letters(&letter.to_string())),
+                n,
+            ));
         }
-        None => true,
-    });
-    (cost.generic().saturating_sub(free.len() as u32), pips.into_iter().collect())
+    };
+    for (i, letter) in "WUBRGCA".chars().enumerate() {
+        add(letter, pool.m[i]);
+    }
+    if pool.k_ok(g, p) {
+        for (i, letter) in "WUBRGC".chars().enumerate() {
+            add(letter, pool.k[i]);
+        }
+    }
+    if pool.art_ok(g) {
+        add('C', pool.art);
+    }
+    let (eldrazi, cless) = pool.restricted_ok(g);
+    if eldrazi {
+        add('C', pool.eldrazi);
+    }
+    if cless {
+        add('C', pool.cless);
+    }
+    add('A', pool.spell);
+    if g.db.get(c).creature {
+        for (i, letter) in "WUBRG".chars().enumerate() {
+            add(letter, pool.creature[i]);
+        }
+        if crate::impls::galadriel::card_is(g, p, c, "dragon") {
+            for (i, letter) in "WUBRG".chars().enumerate() {
+                add(letter, pool.dragon[i]);
+            }
+        }
+    }
+    let start = u.len();
+    for &m in g.player(p).perms.iter().chain(&g.player(p).lands) {
+        if g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased && !excluded.contains(&m) {
+            u.push(Unit { convoke: true, ..Unit::free(Source::Perm(m), crate::engine::values::colors_of(g, m), 1) });
+        }
+    }
+    let (used, cols) = crate::engine::mana::match_payment(g, &u, cost.generic(), cost.pips())?;
+    let mut generic = cost.generic();
+    let mut pips = cost.pips().to_string();
+    for i in start..u.len() {
+        generic -= used[i] - cols[i].len() as u32;
+        for letter in cols[i].chars() {
+            pips.remove(pips.find(letter)?);
+        }
+    }
+    Some((generic, pips))
 }
 
 /// `card_cost_problem` for a further payment for a spell whose cost is paid (a kicker: `pay_card_extra`)

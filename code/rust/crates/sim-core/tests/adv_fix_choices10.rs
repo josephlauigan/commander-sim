@@ -256,7 +256,6 @@ fn scepter_can_loop_from_one_tripled_sol_ring() {
 
 /// A white/green creature must pay a white pip when the pool already has one green and one white.
 #[test]
-#[ignore = "engine audit: person convoke assigns the wrong pip to a multicoloured creature"]
 fn a_person_can_convoke_white_instead_of_green_from_a_multicoloured_creature() {
     let mut g = board(SISAY);
     let m = perm(&mut g, P, "Captain Sisay");
@@ -273,7 +272,6 @@ fn a_person_can_convoke_white_instead_of_green_from_a_multicoloured_creature() {
 
 /// Three two-colour creatures have a perfect assignment: GU pays G, GW pays W, and UW pays W.
 #[test]
-#[ignore = "engine audit: person convoke preflight misses a legal matching"]
 fn a_persons_convoke_check_finds_a_complete_colour_assignment() {
     let mut g = board(SISAY);
     for n in ["Captain Sisay", "Kinnan, Bonder Prodigy", "Brago, King Eternal"] {
@@ -432,7 +430,6 @@ fn a_creature_that_cannot_be_sacrificed_does_not_pay_diabolic_intent() {
 }
 
 #[test]
-#[ignore = "engine audit: AI convoke planner misses a legal matching"]
 fn ai_convoke_finds_a_complete_colour_assignment() {
     let mut g = board(SISAY);
     for n in ["Captain Sisay", "Kinnan, Bonder Prodigy", "Brago, King Eternal"] {
