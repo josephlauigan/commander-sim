@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 2: Mid Bracket 3**. Axis: Fast threats / combat.
 
 - **Commander:** Kaalia of the Vast
 - **Color identity:** White, Black, Red
+- **Bracket:** 4 under Wizards' 2026-12-14 Brackets update: a two-card combo, which Bracket 3 does not allow: Kaalia of the Vast with Master of Cruelties takes out one player.
 - **Game Changers (2):** Demonic Tutor, Teferi's Protection
 - **Combos:** None (no two-card infinite combo; Avacyn, Angel of Horror and Liesa, Forgotten Archangel with Razaketh, the Foulblooded are value loops, not infinite).
 - **Lands:** 36 (22 nonbasic + 14 basic)

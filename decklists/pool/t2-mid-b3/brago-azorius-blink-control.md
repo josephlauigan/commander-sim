@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 2: Mid Bracket 3**. Axis: Control / interaction-he
 
 - **Commander:** Brago, King Eternal
 - **Color identity:** White, Blue
+- **Bracket:** 3 under Wizards' 2026-12-14 Brackets update: 3 Game Changers, none of them Permanent Fast Mana, no two-card combos. The current Game Changers list counts 3: the line below uses the older list, without Displacer Kitten, Mana Drain and with Consecrated Sphinx.
 - **Game Changers (2):** Consecrated Sphinx, Farewell
 - **Combos:** Peregrine Drake + Archaeomancer + Ghostly Flicker (unbounded mana; EDHREC's Deadeye Navigator, which made a two-card infinite with the Drake, is cut for Skyclave Apparition under the Tier 2 rule). It wins through Agent of Treachery, blinked until it has taken every permanent.
 - **Lands:** 34 (14 nonbasic + 20 basic)

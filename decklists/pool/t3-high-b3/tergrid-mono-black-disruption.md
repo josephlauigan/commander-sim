@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 3: High Bracket 3**. Axis: Disruption / discard & 
 
 - **Commander:** Tergrid, God of Fright // Tergrid's Lantern
 - **Color identity:** Black
+- **Bracket:** 3 under Wizards' 2026-12-14 Brackets update: 3 Game Changers, none of them Permanent Fast Mana, no two-card combos.
 - **Game Changers (3):** Braids, Cabal Minion, Demonic Tutor, Tergrid, God of Fright // Tergrid's Lantern
 - **Combos:** None.
 - **Lands:** 34 (7 nonbasic + 27 basic)

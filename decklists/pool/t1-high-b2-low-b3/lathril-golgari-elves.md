@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 1: High Bracket 2 / Low Bracket 3**. Axis: Go-wide
 
 - **Commander:** Lathril, Blade of the Elves
 - **Color identity:** Black, Green
+- **Bracket:** 2 under Wizards' 2026-12-14 Brackets update: no Game Changers, no two-card combos.
 - **Game Changers (0):** none
 - **Combos:** None (no two- or three-card infinite loops in the list).
 - **Lands:** 34 (13 nonbasic + 21 basic)

@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 1: High Bracket 2 / Low Bracket 3**. Axis: Voltron
 
 - **Commander:** Light-Paws, Emperor's Voice
 - **Color identity:** White
+- **Bracket:** 2 under Wizards' 2026-12-14 Brackets update: no Game Changers, no two-card combos.
 - **Game Changers (0):** none
 - **Combos:** None (no two-card infinite; Flickering Ward's {W} return-and-recast is a repeatable Aura tutor with Light-Paws, not a loop).
 - **Lands:** 33 (4 nonbasic + 29 basic)

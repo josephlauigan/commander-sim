@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 4: Low Bracket 4**. Axis: Treasure / impulse-draw 
 
 - **Commander:** Prosper, Tome-Bound
 - **Color identity:** Black, Red
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 7 Game Changers, 1 of them Permanent Fast Mana; Bracket 4 stops at six.
 - **Game Changers (7):** Ancient Tomb, Bolas's Citadel, Demonic Tutor, Jeska's Will, Opposition Agent, Underworld Breach, Vampiric Tutor
 - **Combos:** Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir (three-card: Top draws and goes back on top, Citadel recasts it for 1 life, every cast gains Reservoir's growing life; the library is drawn and Reservoir shoots 50 at each opponent). Revel in Riches wins at ten Treasures.
 - **Lands:** 32 (18 nonbasic + 14 basic)
