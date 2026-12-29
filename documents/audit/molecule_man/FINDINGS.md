@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/molecule_man_eldrazi.md` (`ulamog_eldrazi.md` until 2026-12-17), registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 32 land slots (27 nonbasic lands and 5 Wastes), 14 mana artifacts, 18 Eldrazi creatures, six Game Changers. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-27 (JD's own tagged list); 75 `have`, 20 `proxy`, no missing (basics excluded), none provisional.
+**List:** `decklists/JD/molecule_man_eldrazi.md` (`ulamog_eldrazi.md` until 2026-12-17), registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 32 land slots (27 nonbasic lands and 5 Wastes), 14 mana artifacts, 18 Eldrazi creatures, five Game Changers. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-27 (JD's own tagged list); 75 `have`, 20 `proxy`, no missing (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** colourless mana (rocks, the Urza lands, Wastes) and five cost reducers (Eye of Ugin, Urza's Incubator, Ugin, the Ineffable, Conduit of Ruin, It That Heralds the End) make the {10}-{13} Eldrazi castable around turn five or six (an estimate, not measured).
@@ -62,6 +62,14 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 ## Limits and open items
 - No plan file (`code/data/plans/molecule_man.toml`) yet; engine work comes later (Commit C).
 - Ownership is confirmed 2026-12-11 (JD's lists with Have and proxy marks and printings; the earlier PROVISIONAL notes in this file are superseded).
+
+## 2026-12-29: Mox Opal => Liquimetal Torque (JD's choice; list change only, not simulated)
+- **Why:** under Wizards' 2026-12-14 Brackets update Bracket 4 allows three Permanent Fast Mana cards and the list had four. Opal was the weakest of them here: one mana, three artifacts needed, never a {C} symbol. It goes to the Noctis deck.
+- **Job lost:** a free rock once three artifacts are out. **Job gained:** a two-mana rock that makes {C} the turn it lands.
+- **Counts:** Game Changers 6 => 5, Permanent Fast Mana 4 => 3 (Ancient Tomb, Grim Monolith, Mana Vault; no room for a fourth). Mana artifacts 14 (min 14), so all recorded minimums hold.
+- **Ownership:** Liquimetal Torque is `proxy`, PROVISIONAL. **Spellbook:** refetched, the same six included lines.
+- **Engine facts (after the verdict):** Liquimetal Torque is Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck molecule_man` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## 2026-12-11 (later): Ghost Quarter => War Room (JD's choice, not simulated)
 - **Job:** a colourless utility land, land for land. War Room draws a card for {3} and {T}, at no life (the commander is colourless); Ghost Quarter was a land-destruction land.

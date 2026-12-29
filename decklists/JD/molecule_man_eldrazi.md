@@ -7,7 +7,7 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 ## At a glance
 
 > - **Commander:** Molecule Man ({6}, 5/5): nonland cards in our hand have miracle {0}, so the first card we draw each turn is cast for {0}, cast triggers included. Ulamog, the Infinite Gyre is in the 99.
-> - **Bracket:** 4. Six Game Changers (Ancient Tomb, Field of the Dead, Grim Monolith, Mana Vault, Mox Opal, The One Ring); several infinite or near-infinite lines (see
+> - **Bracket:** 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Five Game Changers (Ancient Tomb, Field of the Dead, Grim Monolith, Mana Vault, The One Ring), three of them Permanent Fast Mana, the most Bracket 4 allows; several infinite or near-infinite lines (see
 >   "Bracket and Rule 0"); targeted land destruction only.
 > - **The engine:** 40 noncreature artifacts (13 of them mana, and Ashnod's Altar), Metalworker and 27 nonbasic lands plus 5 Wastes make {C} (Dark Depths and Eye of Ugin make none; Temple of the False God needs five lands); five cost reducers make the
 >   {10}-{13} Eldrazi castable by turn 5-6 (an estimate, not simulated).
@@ -47,12 +47,13 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 
 ### The packages
 
-- **Mana artifacts (14):** Sol Ring, Mana Vault, Grim Monolith, Basalt Monolith, Mox Opal (needs three artifacts), Fellwar Stone, Mind Stone, Thought Vessel, Worn Powerstone, Thran Dynamo, Ur-Golem's Eye, Hedron Archive, Everflowing Chalice, Metalworker.
+- **Mana artifacts (14):** Sol Ring, Mana Vault, Grim Monolith, Basalt Monolith, Liquimetal Torque, Fellwar Stone, Mind Stone, Thought Vessel, Worn Powerstone, Thran Dynamo, Ur-Golem's Eye, Hedron Archive, Everflowing Chalice, Metalworker.
   - **Metalworker** ({3}, 1/2 artifact creature): {T}: reveal any number of artifact cards in hand, {C}{C} for each. It is best with a full hand, needs a turn without summoning sickness (the Boots give haste) and dies to creature removal.
-  - Mox Opal and Fellwar Stone make coloured mana: it pays generic costs but never a {C} symbol (see "Mana").
+  - **Liquimetal Torque** ({2}): {T}: {C}, untapped the turn it lands; or {T}: a nonland permanent is also an artifact until end of turn (one more artifact for Inventors' Fair, or a target Tezzeret, Cruel Captain can untap).
+  - Fellwar Stone makes coloured mana: it pays generic costs but never a {C} symbol (see "Mana").
   - Mana Vault, Grim Monolith and Basalt Monolith do not untap by themselves: {4} (Vault, at upkeep), {4} (Grim Monolith) and {3} (Basalt Monolith) untap them. Tezzeret, Cruel Captain untaps one for free each turn.
 - **Untap engine (1):** Tezzeret, Cruel Captain.
-  - **Tezzeret, Cruel Captain** ({3} planeswalker, colourless): one loyalty for each artifact entering under our control. 0: untap target artifact or creature (a Monolith, Mana Vault, Thran Dynamo, Metalworker or a loot). -3: find an artifact card with mana value 1 or less (Sol Ring, Mana Vault, Mox Opal, Sensei's Divining Top, Library of Leng, Bag of Holding, Currency Converter, Lavaspur Boots, Wayfarer's Bauble, Everflowing Chalice). -7: an emblem that puts three +1/+1 counters on an artifact each combat.
+  - **Tezzeret, Cruel Captain** ({3} planeswalker, colourless): one loyalty for each artifact entering under our control. 0: untap target artifact or creature (a Monolith, Mana Vault, Thran Dynamo, Metalworker or a loot). -3: find an artifact card with mana value 1 or less (Sol Ring, Mana Vault, Sensei's Divining Top, Library of Leng, Bag of Holding, Currency Converter, Lavaspur Boots, Wayfarer's Bauble, Everflowing Chalice). -7: an emblem that puts three +1/+1 counters on an artifact each combat.
 - **Land fetch (1):** Wayfarer's Bauble (a basic land, a Wastes, onto the battlefield).
 - **Cost reducers (5) and a doubler (1):** Eye of Ugin, Urza's Incubator, Ugin, the Ineffable, Conduit of Ruin, It That Heralds the End, Forsaken Monument.
   - **Eye of Ugin:** colourless Eldrazi spells cost {2} less; {7}, {T}: search for a colourless creature.
@@ -158,7 +159,7 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 32 land slots: Ancient Tomb, Bonders' Enclave, Cavern of Souls, Command Beacon, Conduit Pylons, Crystal Grotto, Dark Depths, Eldrazi Temple, Eye of Ugin, Field of the Dead, Hall of Echoes, Hidden Grotto, Inventors' Fair, Mutavault, Reliquary Tower, Sanctum of Ugin, Shrine of the Forsaken Gods, Strip Mine, Thespian's Stage, Ugin's Labyrinth, Urza's Factory, Urza's Mine, Urza's Power Plant, Urza's Tower, War Room, Wasteland, Temple of the False God and 5 Wastes.
 
 - **All lands make {C}** except Eye of Ugin and Dark Depths (no mana); Temple of the False God taps for {C}{C} only with five or more lands and for nothing before that; Cavern of Souls makes {C} for anything, and one mana of any colour only for a creature spell of its type. The 5 Wastes are basic: Wayfarer's Bauble fetches one.
-- **Colourless-only costs ({C} symbols)** need real {C}: Wastes, the rocks that make {C} and the colourless lands. Mox Opal and Fellwar Stone cannot pay a {C} symbol.
+- **Colourless-only costs ({C} symbols)** need real {C}: Wastes, the rocks that make {C} and the colourless lands. Fellwar Stone's coloured mana cannot pay a {C} symbol.
 - **Urza lands:** Mine, Tower and Power Plant together make seven mana ({C}{C} from Mine, {C}{C}{C} from Tower, {C}{C} from Power Plant); each alone makes {C}.
 - **Eldrazi Temple and Shrine of the Forsaken Gods** make {C}{C} (Temple for Eldrazi spells and abilities, Shrine for colourless spells with seven or more lands). Ancient Tomb makes {C}{C} for 2 damage.
 - **Utility:** Eye of Ugin (tutor, cost reduction), Sanctum of Ugin (tutor), the three scry and surveil lands, Command Beacon (commander to hand), War Room (draw), Bonders' Enclave (draw) and Mutavault (manland), Reliquary Tower (no maximum hand size), Inventors' Fair (upkeep: gain 1 life with three or more artifacts; {4}, {T}, sacrifice: tutor an artifact), Strip Mine and Wasteland (land destruction).
@@ -174,7 +175,7 @@ A colourless Bracket 4 deck: 14 mana artifacts and the Urza lands ramp into ten-
 
 ## Bracket and Rule 0
 
-Bracket 4. Tell the table before the game:
+Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update (up to six Game Changers, three of them Permanent Fast Mana; combos allowed; no mass land denial). Tell the table before the game:
 
 - **Rocket Launcher:** with the Basalt Monolith / Forsaken Monument infinite mana, an eligible Launcher deals lethal damage for {2} per point; it must already have been under our control when our most recent turn began. Its first use schedules destruction at the next end step.
 - **Infinite or near-infinite lines** (Commander Spellbook variants, `code/data/spellbook/molecule_man.json`):
@@ -185,7 +186,7 @@ Bracket 4. Tell the table before the game:
 - **Free titans:** Molecule Man casts the first card we draw each turn for {0}: from about turn 5 a titan with its cast trigger each turn, and a second on an opponent's turn with an instant-speed draw. Say so before the game.
 - **How it wins:** annihilator and big Eldrazi first; the infinite mana is a bonus that casts the hand, and the lines above are a second way to win, so say so before the game.
 - **Land destruction:** Strip Mine and Wasteland only, one land each; no mass land destruction.
-- **Six Game Changers** (Ancient Tomb, Field of the Dead, Grim Monolith, Mana Vault, Mox Opal, The One Ring), tutors: Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal (repeatable), Inventors' Fair (artifacts only) and Tezzeret, Cruel Captain (artifacts with mana value 1 or less).
+- **Five Game Changers** (Ancient Tomb, Field of the Dead, Grim Monolith, Mana Vault, The One Ring; the first, third and fourth are Permanent Fast Mana, so never add a fourth), tutors: Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal (repeatable), Inventors' Fair (artifacts only) and Tezzeret, Cruel Captain (artifacts with mana value 1 or less).
 - **Marit Lage line:** Dark Depths with Thespian's Stage is a two-card combo (Stage copies Dark Depths for {2}, {T}: Marit Lage, a 20/20 flying indestructible token). It needs no other card; the Spellbook list above does not name it. Say so before the game.
 
 ---
@@ -206,7 +207,7 @@ Bracket 4. Tell the table before the game:
 
 **Instants (1).** Kozilek's Command
 
-**Artifacts (40).** Altar of Dementia, Ashnod's Altar, Bag of Holding, Basalt Monolith, Blasting Station, Collector's Vault, Cosmic Cube, Currency Converter, Eldrazi Monument, Everflowing Chalice, Fellwar Stone, Forsaken Monument, Grim Monolith, Hedron Archive, Helm of Possession, Helm of the Host, Lavaspur Boots, Library of Leng, Mana Vault, Mind Stone, Mithril Coat, Mox Opal, Mystic Forge, Phyrexian Portal, Planar Portal, Planetarium of Wan Shi Tong, Portal to Phyrexia, Rocket Launcher, Scroll Rack, Sensei's Divining Top, Sol Ring, Swiftfoot Boots, The One Ring, Thought Vessel, Thran Dynamo, Ur-Golem's Eye, Urza's Incubator, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
+**Artifacts (40).** Altar of Dementia, Ashnod's Altar, Bag of Holding, Basalt Monolith, Blasting Station, Collector's Vault, Cosmic Cube, Currency Converter, Eldrazi Monument, Everflowing Chalice, Fellwar Stone, Forsaken Monument, Grim Monolith, Hedron Archive, Helm of Possession, Helm of the Host, Lavaspur Boots, Library of Leng, Liquimetal Torque, Mana Vault, Mind Stone, Mithril Coat, Mystic Forge, Phyrexian Portal, Planar Portal, Planetarium of Wan Shi Tong, Portal to Phyrexia, Rocket Launcher, Scroll Rack, Sensei's Divining Top, Sol Ring, Swiftfoot Boots, The One Ring, Thought Vessel, Thran Dynamo, Ur-Golem's Eye, Urza's Incubator, Wayfarer's Bauble, Whispersilk Cloak, Worn Powerstone
 
 ## Import list (100)
 
@@ -255,13 +256,13 @@ Bracket 4. Tell the table before the game:
 1 Kozilek, the Great Distortion
 1 Lavaspur Boots
 1 Library of Leng
+1 Liquimetal Torque
 1 Mana Vault
 1 Metalworker
 1 Meteor Golem
 1 Mind Stone
 1 Mithril Coat
 1 Molecule Man
-1 Mox Opal
 1 Mutavault
 1 Mystic Forge
 1 Oblivion Sower

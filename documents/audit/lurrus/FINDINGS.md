@@ -13,6 +13,9 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Wins:** the loops in the guide (Warren Soultrader with Gravecrawler; Mikaeus with Putrid Goblin, Plague Belcher or Yawgmoth; Nim Deathmantle with Ashnod's Altar; the life-gain pairs), Gray Merchant, Bolas's Citadel, combat.
 - **Rule 0:** 29 included Commander Spellbook combinations and 567 near-misses (fetched 2026-12-28).
 
+## 2026-12-29: bracket label 4 => 5 (JD's bracket audit; no list change)
+- Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and the list has ten Game Changers (three Permanent Fast Mana). Tiers unchanged.
+
 ## 2026-12-28 (minimums): the recorded minimums confirmed by JD (no list change, not simulated)
 - **Confirmed:** all of `[deck.lurrus]` in `code/data/knowledge/deck_invariants.toml`, so a swap that changes one of these counts is now a package.
 - **New minimum:** "Soultrader loop" (Warren Soultrader and Gravecrawler, both needed, 2 of 2). With Blood Artist, Zulaport Cutthroat or Bastion of Remembrance they win without Mikaeus, and the other minimums allowed either card to be cut.

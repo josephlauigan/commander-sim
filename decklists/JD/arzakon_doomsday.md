@@ -1,13 +1,13 @@
-# Arzakon — Doomsday piles (five colours, Bracket 4)
+# Arzakon — Doomsday piles (five colours, Bracket 5)
 
-A five-colour Bracket 4 deck that tutors for Doomsday and builds the five-card pile that suits the board: Near-Death Experience at its own upkeep, Zirda with Basalt Monolith and Walking Ballista, Sneak Attack with Kiki-Jiki and Zealous Conscripts, or Aggravated Assault with Sword of Feast and Famine. Tinker into Blightsteel Colossus and Basalt Monolith with Rings of Brighthearth are routes that need no pile. Arzakon is the commander: his −3 makes a Black Lotus token the turn he lands.
+A five-colour Bracket 5 deck that tutors for Doomsday and builds the five-card pile that suits the board: Near-Death Experience at its own upkeep, Zirda with Basalt Monolith and Walking Ballista, Sneak Attack with Kiki-Jiki and Zealous Conscripts, or Aggravated Assault with Sword of Feast and Famine. Tinker into Blightsteel Colossus and Basalt Monolith with Rings of Brighthearth are routes that need no pile. Arzakon is the commander: his −3 makes a Black Lotus token the turn he lands.
 
 ---
 
 ## At a glance
 
 > - **Commander:** Arzakon ({W}{U}{B}{R}{G}, planeswalker, loyalty 4). *+2: Arzakon deals 3 damage to any other target. −3: Create a Black Lotus token. −7: Each player shuffles their hand and graveyard into their library, then draws seven.* Arzakon can be your commander.
-> - **Bracket:** 4, with four Commander-banned cards allowed by JD's house rule (Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain). Fourteen Game Changers, many tutors, no extra turns, no mass land destruction.
+> - **Bracket:** 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and this deck has thirteen. It also plays four Commander-banned cards allowed by JD's house rule (Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain). Many tutors, no extra turns, no mass land destruction.
 > - **The engine:** Doomsday (five chosen cards become the library, half your life lost), plus Necropotence (pays life for cards and sets life to exactly 1 at instant speed) or Brainstorm to draw them. Yawgmoth's Bargain is a second life-for-cards engine.
 > - **Four piles:** (1) Near-Death Experience: *At the beginning of your upkeep, if you have exactly 1 life, you win the game.* (2) Zirda, Basalt Monolith, Walking Ballista. (3) Sneak Attack, Kiki-Jiki, Zealous Conscripts. (4) Aggravated Assault and Sword of Feast and Famine. See "Which pile when".
 > - **The lock:** Silence, Grand Abolisher and Teferi, Time Raveler stop opponents' responses; **Conqueror's Flail** on a creature is a lock piece that is not a creature. Teferi's Protection holds your life total for pile 1.
@@ -48,10 +48,10 @@ A five-colour Bracket 4 deck that tutors for Doomsday and builds the five-card p
   - **Flare of Fortitude** ({2}{W}{W}, or sacrifice a nontoken white creature): your life total can't change this turn. Never sacrifice Grand Abolisher or the Flail carrier, whose lock is what keeps opponents from responding.
 - **Counterspells (5):** Force of Will, Mana Drain, Pact of Negation, Force of Negation, Swan Song.
   - Cast them from spare mana: no pile's mana count includes one. Force of Will's alternative cost needs 1 life and a blue card, so it cannot be used at 1 life or under a life lock (the {3}{U}{U} cost still can). Pact of Negation only on the combo turn.
-- **Tutors (12):**
-  - **Any card:** Demonic Tutor, Diabolic Intent, Diabolic Tutor, Tainted Pact, Beseech the Mirror, Intuition; to the top: Vampiric Tutor, Imperial Seal, Lim-Dûl's Vault. Tainted Pact is the unreliable one: it stops at the second copy of a basic land, so with 3 Plains, 2 Swamp and 2 Island still in the library it reaches one named card only about 39% of the time (a paper count), and everything it passes is exiled, where Doomsday cannot find it.
+- **Tutors (11):**
+  - **Any card:** Demonic Tutor, Diabolic Intent, Diabolic Tutor, Tainted Pact, Beseech the Mirror; to the top: Vampiric Tutor, Imperial Seal, Lim-Dûl's Vault. Tainted Pact is the unreliable one: it stops at the second copy of a basic land, so with 3 Plains, 2 Swamp and 2 Island still in the library it reaches one named card only about 39% of the time (a paper count), and everything it passes is exiled, where Doomsday cannot find it.
   - **Instant or sorcery:** Mystical Tutor. **Artifact or enchantment:** Enlightened Tutor. **Artifact onto the battlefield:** Tinker.
-  - **Doomsday finders: 10** (the nine any-card tutors and Mystical Tutor). With Doomsday itself that is 11 cards, about a 78% chance of holding one after 12 cards seen.
+  - **Doomsday finders: 9** (the eight any-card tutors and Mystical Tutor). With Doomsday itself that is 10 cards, about a 74% chance of holding one after 12 cards seen.
 - **Draw (4):** Brainstorm, Ponder, Preordain, Night's Whisper. Brainstorm draws three pile cards at once.
 - **Mana (11):** Sol Ring, Mana Crypt, Basalt Monolith, Chrome Mox, Mox Diamond, Lotus Petal, Dark Ritual, Arcane Signet, Fellwar Stone, Chromatic Lantern, Relic of Sauron.
   - **Mana Crypt** averages 1.5 life per upkeep, so count a lost flip against pile 1's life floor.
@@ -67,7 +67,7 @@ A five-colour Bracket 4 deck that tutors for Doomsday and builds the five-card p
   - **Platinum Angel** ({7}): you can't lose and opponents can't win while it is on the battlefield. Teferi's Protection phases it out. It does not fix your life at 1. With Ad Nauseam it is a Spellbook combo.
   - **Kyodai** ({3}{W}, flash, flying): another permanent gains indestructible while Kyodai stays. Exile, bounce and sacrifice still work.
   - **Geist of Saint Thalia** ({1}{U}): your noncreature spells cost {1} less (Near-Death Experience, Teferi's Protection, the Monolith, Sneak Attack, the Sword, Assault).
-- **Locks outside the creatures (2):** **Teferi, Time Raveler** (opponents cast only as sorceries) and **Conqueror's Flail** ({2} Equipment, equip {2}): while it is attached to a creature, opponents can't cast spells during your turn. It phases out with Teferi's Protection and phases back in still attached (rules 702.26g and 702.26h). If the carrier leaves, re-equip.
+- **Locks outside the creatures (3):** **Pithing Needle** ({1}): name one card as it enters; its activated abilities stop, mana abilities excepted. Silence, the Flail and Teferi stop spells only, and Grand Abolisher misses lands and planeswalkers, so name the one ability on the table that breaks up your turn. It stops your own copies too: never name Walking Ballista, Basalt Monolith or another card you need. Enlightened Tutor finds it and Tinker can sacrifice it. **Teferi, Time Raveler** (opponents cast only as sorceries) and **Conqueror's Flail** ({2} Equipment, equip {2}): while it is attached to a creature, opponents can't cast spells during your turn. It phases out with Teferi's Protection and phases back in still attached (rules 702.26g and 702.26h). If the carrier leaves, re-equip.
 - **Tinker (2):** Tinker, Blightsteel Colossus. **Tinker** ({2}{U}, sacrifice an artifact: put an artifact from your library onto the battlefield, then shuffle) for the Colossus ({12}, 11/11 trample, infect, indestructible): ten poison loses, so one hit that gets ten damage through kills an opponent; three hits for three opponents. It is exposed until it attacks. Tinker searches only the library, so a drawn Colossus is stuck unless Brainstorm puts it back, Sneak Attack drops it for {R}, or you pay {12}. Other targets: Basalt Monolith, Rings, the Sword, the Flail, Platinum Angel. Never Walking Ballista (X is 0, so it dies).
 - **Interaction (4):** Swords to Plowshares, Path to Exile, Disenchant (Rule of Law, Torpor Orb, Null Rod and the like, at instant speed), Snap.
   - **Snap** ({1}{U}, instant): return a creature to its owner's hand and untap up to two lands, so two lands spent on it can be used again. It removes a hate creature or a blocker for a turn; it is not a lock.
@@ -199,7 +199,6 @@ Basalt Monolith with **Zirda** (above) or with **Rings of Brighthearth** ({3}; w
 
 - **Necropotence first**, then **Doomsday**, then a **static lock**; a **flash source** for pile 1 (Mystical Tutor finds Borne Upon a Wind; only the any-card tutors find Emergence Zone) or **Brainstorm** for the other piles.
 - **A piece already out or in hand** changes the answer: with Zirda or Rings, the Monolith; with the Monolith, Zirda or Rings; with Sneak Attack, Blightsteel Colossus or the missing creature.
-- **Intuition** for Demonic Tutor, Diabolic Tutor and Beseech the Mirror gives you a tutor for Doomsday whatever the opponent picks.
 - **Beseech the Mirror**, bargaining the token, Lotus Petal or a Treasure, casts Doomsday, Necropotence or Sneak Attack free.
 - After Doomsday, never cast Vampiric Tutor, Imperial Seal, Mystical Tutor, Enlightened Tutor or Tinker: each shuffles the pile. Lim-Dûl's Vault is safe (it sees the whole library and reorders it).
 
@@ -244,11 +243,11 @@ Basalt Monolith with **Zirda** (above) or with **Rings of Brighthearth** ({3}; w
 
 ## Bracket and Rule 0
 
-Bracket 4. Tell the table before the game:
+Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers, three of them Permanent Fast Mana. Bracket 5 has no limits and is not only cEDH; this is a combo deck, not a cEDH list. Tell the table before the game:
 
 - **Four Commander-banned cards, allowed by JD's house rule:** Dockside Extortionist, Mana Crypt, Tinker and Yawgmoth's Bargain. Banned cards sit outside the bracket system, so ask whether the table accepts them.
-- **Fourteen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Enlightened Tutor, Intuition, Tainted Pact, Mana Drain, Chrome Mox, Mox Diamond.
-- **It is a combo deck** with twelve tutors, infinite combos, an infinite-combat loop and a one-hit infect creature. No extra turns, no mass land destruction.
+- **Thirteen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Enlightened Tutor, Tainted Pact, Mana Drain, Chrome Mox, Mox Diamond.
+- **It is a combo deck** with eleven tutors, infinite combos, an infinite-combat loop and a one-hit infect creature. No extra turns, no mass land destruction.
 - **Commander Spellbook lists eight included combos:**
   - Near-Death Experience with Necropotence: win at your next upkeep.
   - Basalt Monolith with Zirda, and Basalt Monolith with Rings of Brighthearth: infinite colorless mana.
@@ -295,11 +294,11 @@ Rule numbers are from the Magic Comprehensive Rules; card text is from the card 
 
 **Planeswalkers (1).** Teferi, Time Raveler
 
-**Artifacts (13).** Arcane Signet, Basalt Monolith, Chromatic Lantern, Chrome Mox, Conqueror's Flail, Fellwar Stone, Lotus Petal, Mana Crypt, Mox Diamond, Relic of Sauron, Rings of Brighthearth, Sol Ring, Sword of Feast and Famine
+**Artifacts (14).** Arcane Signet, Basalt Monolith, Chromatic Lantern, Chrome Mox, Conqueror's Flail, Fellwar Stone, Lotus Petal, Mana Crypt, Mox Diamond, Pithing Needle, Relic of Sauron, Rings of Brighthearth, Sol Ring, Sword of Feast and Famine
 
 **Enchantments (7).** Aggravated Assault, Leyline of the Guildpact, Near-Death Experience, Necropotence, Planar Collapse, Sneak Attack, Yawgmoth's Bargain
 
-**Instants (24).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Dark Ritual, Disenchant, Enlightened Tutor, Flare of Fortitude, Force of Negation, Force of Will, Intuition, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snap, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor
+**Instants (23).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Dark Ritual, Disenchant, Enlightened Tutor, Flare of Fortitude, Force of Negation, Force of Will, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snap, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor
 
 **Sorceries (12).** Beseech the Mirror, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Doomsday, Duress, Imperial Seal, Night's Whisper, Ponder, Preordain, Tinker, Yawgmoth's Will
 
@@ -347,7 +346,6 @@ Rule numbers are from the Magic Comprehensive Rules; card text is from the card 
 1 Hexing Squelcher
 1 Imperial Seal
 1 Indatha Triome
-1 Intuition
 1 Kiki-Jiki, Mirror Breaker
 1 Kyodai, Soul of Kamigawa
 1 Leyline of the Guildpact
@@ -366,6 +364,7 @@ Rule numbers are from the Magic Comprehensive Rules; card text is from the card 
 1 Overgrown Tomb
 1 Pact of Negation
 1 Path to Exile
+1 Pithing Needle
 1 Planar Collapse
 1 Platinum Angel
 1 Ponder

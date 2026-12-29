@@ -38,7 +38,6 @@
 1 Hexing Squelcher (ecl) 317
 1 Imperial Seal (2x2) 79
 1 Indatha Triome (iko) 248
-1 Intuition (tmp) 70
 2 Island (dmr) 404
 1 Kiki-Jiki, Mirror Breaker (sld) 1659
 1 Kyodai, Soul of Kamigawa (neo) 407

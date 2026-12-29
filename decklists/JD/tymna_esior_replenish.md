@@ -7,7 +7,7 @@ A W/U/B partner deck for four-player, 40-life Commander that fills its graveyard
 ## At a glance
 
 > - **Commanders:** Tymna the Weaver ({1}{W}{B}, lifelink) and Esior, Wardwing Familiar ({1}{U}, 1/3 flier), partners; W/U/B together.
-> - **Bracket:** four-seat Commander at 40 life; 12 Game Changers: Chrome Mox, Cyclonic Rift, Demonic Tutor, Enlightened Tutor, Entomb, Fierce Guardianship, Force of Will, Gifts Ungiven, Mystical Tutor, Rhystic Study, Teferi's Protection, Vampiric Tutor.
+> - **Bracket:** 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers. Four-seat Commander at 40 life; 12 Game Changers: Chrome Mox, Cyclonic Rift, Demonic Tutor, Enlightened Tutor, Entomb, Fierce Guardianship, Force of Will, Gifts Ungiven, Mystical Tutor, Rhystic Study, Teferi's Protection, Vampiric Tutor.
 > - **The plan:** fill the graveyard with enchantments (Sagas, self-mill, fillers), then return them with Replenish and Resurgent Belief (all at once) and Starfield of Nyx (one each upkeep). Each enchantment that returns triggers the payoffs.
 > - **The finish:** Test of Endurance wins at your upkeep with 50 or more life. Illusions of Grandeur gives +20, Donate hands it to an opponent, and Teferi's Protection holds your life total and phases your board out.
 > - **The backup:** an independent midrange package (fliers, removal, counters, board-making enchantments, Jin-Gitaxias) needs no graveyard, so the deck always has a play.
@@ -167,6 +167,8 @@ Keep a hand with three or four lands (or two lands and a Sol Ring or Chrome Mox)
 ---
 
 ## Format and Rule 0
+
+Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and this deck has twelve (one, Chrome Mox, is Permanent Fast Mana).
 
 Tell the table before the game: the deck wins with Test of Endurance (50 or more life at your upkeep, reached with Illusions of Grandeur, Donate and Teferi's Protection) or with a board of fliers; it has 12 Game Changers, six tutors and Muddle the Mixture's transmute, Jin-Gitaxias (counters the first artifact, instant or sorcery spell an opponent casts each turn), Replenish (every enchantment card in your graveyard returns at once), Telepathy (your opponents play with their hands revealed), no extra turns and no mass land destruction. Parallax Wave with Opalescence (or Starfield of Nyx at five enchantments) loops: Wave exiles itself and returns with five counters; it can permanently exile every opposing creature it can target (and every opposing non-Aura enchantment it can target under Opalescence), and with Underworld Coinsmith gives unbounded life for Test of Endurance (with Archon of Sun's Grace, unbounded fliers). Hullbreaker Horror with Sol Ring and Chrome Mox makes unbounded colourless mana, and with Shark Typhoon unbounded fliers. Opponents get priority at every activation and every cast. The Parallax Wave loop is from rules memory, unchecked: Scryfall has no rulings for Parallax Wave. Test of Endurance is cast only on the turn the finish is set up, and Teferi's Protection in your end step phases it out until your upkeep; the finishing sequence is Illusions of Grandeur, then Donate, then Teferi's Protection in your end step.
 

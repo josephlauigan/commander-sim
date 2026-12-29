@@ -7,7 +7,7 @@ A Temur (URG) Bracket 4 deck of Dragons, Treasure and blink. Loot's three exhaus
 ## At a glance
 
 > - **Commander:** Loot, the Pathfinder ({2}{G}{U}{R}, 2/4, double strike, vigilance, haste). Exhaust: {G}, {T}: add three mana of any one colour. {U}, {T}: draw three cards. {R}, {T}: Loot deals 3 damage to any target.
-> - **Bracket:** 4, against Tiers 4 and 5. Two Game Changers: Displacer Kitten, Gamble.
+> - **Bracket:** 4 (High-Power) under Wizards' 2026-12-14 Brackets update, against Tiers 4 and 5. Two Game Changers: Displacer Kitten, Gamble.
 > - **The plan:** ramp, get Dragons out (cast at a discount, or through Quicksilver Amulet, Belbe's Portal or Triple Triad), copy them (Helm of the Host, The Fire Crystal; Doubling Season doubles the tokens), and blink Loot and the Dragons (Conjurer's Closet, Thassa, Displacer Kitten, Deadeye Navigator).
 > - **Treasure:** Smaug, Goldspan Dragon, Old Gnawbone, Big Score, Unexpected Windfall, Atsushi, Fable, Captain Lannery Storm and Ragavan.
 > - **Wins:** Dragon combat; damage as Dragons enter (Scourge of Valkas, Dragon Tempest, Terror of the Peaks); Doubling Season with Sarkhan, Dragonsoul; Mycosynth Lattice with Hellkite Tyrant; Hellkite Tyrant at 20 artifacts; Loot, Deadeye Navigator and Terror of the Peaks.
@@ -158,7 +158,7 @@ Visitor turns every artifact token you would create into a 5/5 red Dragon with f
 
 ## Bracket and Rule 0
 
-Bracket 4. Tell the table before the game:
+Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update (up to six Game Changers, three of them Permanent Fast Mana; combos allowed; no mass land denial). Tell the table before the game:
 
 - **Two Game Changers** (Displacer Kitten, Gamble) and two tutors (Gamble, Planar Bridge).
 - **Loot with Deadeye Navigator** (Commander Spellbook 1409-6253) is an endless blink loop; with Terror of the Peaks it kills the table.

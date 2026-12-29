@@ -48,7 +48,7 @@ source = "guide: At a glance (The engine; Weak to), What to tutor for"
 [[deck.arzakon.invariant]]
 name = "Tutors that find Doomsday"
 count = "cards"
-cards = ["Demonic Tutor", "Diabolic Intent", "Diabolic Tutor", "Tainted Pact", "Beseech the Mirror", "Intuition", "Vampiric Tutor", "Imperial Seal", "Mystical Tutor", "Lim-Dûl's Vault"]
+cards = ["Demonic Tutor", "Diabolic Intent", "Diabolic Tutor", "Tainted Pact", "Beseech the Mirror", "Vampiric Tutor", "Imperial Seal", "Mystical Tutor", "Lim-Dûl's Vault"]
 min = 9
 why = "The combo needs Doomsday, so the deck keeps tutoring until it has it."
 source = "guide: The packages (Tutors), Game plan; FINDINGS 2026-12-14 (very high tutor density)"
@@ -205,15 +205,15 @@ confirmed = "2026-12-26"
 [[deck.noctis.invariant]]
 name = "Drain pieces Noctis waits for"
 count = "cards"
-cards = ["Pactdoll Terror", "Marauding Blight-Priest", "Sheoldred, the Apocalypse"]
+cards = ["Pactdoll Terror", "Marauding Blight-Priest", "Marionette Apprentice", "Susurian Voidborn"]
 min = 3
-why = "Noctis waits for a drain piece before it is cast, and JD counts these three."
-source = "JD answer 38; JD 2026-12-26 (which cards count)"
+why = "Noctis waits for a drain piece before it is cast; these are the pieces counted."
+source = "JD answer 38; JD 2026-12-26 (which cards count); JD 2026-12-29 (Marionette Apprentice for Sheoldred; Susurian Voidborn added)"
 
 [[deck.noctis.invariant]]
 name = "Drain engine"
 count = "cards"
-cards = ["Pactdoll Terror", "Imotekh the Stormlord", "Marauding Blight-Priest", "Sheoldred, the Apocalypse", "Exsanguinate"]
+cards = ["Pactdoll Terror", "Imotekh the Stormlord", "Marauding Blight-Priest", "Marionette Apprentice", "Susurian Voidborn", "Exsanguinate"]
 min = 4
 why = "The drain payoffs and the finisher the plan closes with."
 source = "guide: The packages (Drain engine)"
@@ -244,7 +244,7 @@ source = "guide: At a glance (The engine), The packages (Graveyard fill)"
 [[deck.noctis.invariant]]
 name = "Mana artifacts"
 count = "cards"
-cards = ["Sol Ring", "Arcane Signet", "Dimir Signet", "Talisman of Dominance", "Talisman of Progress"]
+cards = ["Sol Ring", "Mox Opal", "Arcane Signet", "Talisman of Dominance", "Talisman of Progress"]
 min = 5
 why = "The guide names mana as a bottleneck, since Noctis is cast from the command zone."
 source = "guide: At a glance (The engine), The packages (Mana artifacts)"
@@ -276,8 +276,8 @@ source = "guide: Protecting the engine, What to tutor for"
 [[deck.noctis.invariant]]
 name = "Game Changers"
 count = "game-changers"
-max = 3
-why = "Bracket 3 allows at most three."
+max = 6
+why = "Bracket 4 allows at most six, three of them Permanent Fast Mana."
 source = "guide: Bracket and Rule 0"
 
 [deck.lurrus]
@@ -472,7 +472,7 @@ source = "guide: At a glance (reducers); JD 2026-12-26 (keep today's number)"
 [[deck.molecule_man.invariant]]
 name = "Mana artifacts"
 count = "cards"
-cards = ["Sol Ring", "Mana Vault", "Grim Monolith", "Basalt Monolith", "Mox Opal", "Fellwar Stone", "Mind Stone", "Thought Vessel", "Worn Powerstone", "Thran Dynamo", "Ur-Golem's Eye", "Hedron Archive", "Everflowing Chalice", "Metalworker"]
+cards = ["Sol Ring", "Mana Vault", "Grim Monolith", "Basalt Monolith", "Liquimetal Torque", "Fellwar Stone", "Mind Stone", "Thought Vessel", "Worn Powerstone", "Thran Dynamo", "Ur-Golem's Eye", "Hedron Archive", "Everflowing Chalice", "Metalworker"]
 min = 14
 why = "The early turns ramp on rocks into Molecule Man and the titans."
 source = "guide: The packages (mana artifacts), Mulligans; JD 2026-12-26 (keep today's number); JD 2026-12-27 (Metalworker counts)"

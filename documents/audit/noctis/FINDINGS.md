@@ -7,6 +7,19 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-29: Marionette Apprentice, Mox Opal, Ornithopter and Susurian Voidborn; Bracket 3 => 4 (JD's choice; list change only, not simulated)
+- **Swaps:** Sheoldred, the Apocalypse => Marionette Apprentice; Dimir Signet => Mox Opal; Exosuit Savior => Ornithopter; Bitter Triumph => Susurian Voidborn.
+- **Why:** JD's table removes Sheoldred at once, so she was a poor drain piece for Noctis to wait for. JD wanted Mox Opal here, where it can be recast. JD was worried that the deck gains too little life for 3 life per recast; Voidborn puts back some of what Sheoldred gave.
+- **Jobs lost:** a drain that needs no artifacts (each draw step), a 4/5 deathtouch body and a removal decoy; a rock that works with no other artifact; a return to hand that resets a finality artifact (Barrin still does it, for creatures only); an instant that destroys any creature or planeswalker (removal roles 10 => 9), at a price of 3 life or a card.
+- **Jobs gained:** a fourth drain piece, which gains 1 life per death (a Blight-Priest trigger) and can be cast for {B} with warp; a two-mana drain on each opponent when another creature or artifact dies (Treasures, Thopters and Servos too), with a Servo of its own; mana of any colour for {0}; a free artifact for Mox Opal, Sai, Pactdoll Terror, Urza and Thopter Foundry. Trinket Mage, Tezzeret the Seeker and Urza's Saga find Opal and Ornithopter.
+- **Costs:** Marionette Apprentice misses finality artifacts (they are exiled), gains no life (no Blight-Priest trigger), needs an outlet and is no artifact, so Noctis cannot recast her. Psychomancer also needs an outlet; it sees exile, gains 1 life and can be recast, but hits one opponent and ignores tokens; JD was not sure of finding a copy and chose the Apprentice, a card JD owns; Voidborn misses exile too, so it does not repay the recast itself: Pactdoll Terror, Thopter Foundry and Noctis's lifelink do most of that; Opal is slower than the Signet when artifacts are short.
+- **Counts:** artifacts 24 => 25, white cards 6 => 5, Game Changers 2 => 3 (one Permanent Fast Mana).
+- **Bracket:** 4 under Wizards' 2026-12-14 Brackets update, for Mox Opal alone. Tiers stay t3-t4.
+- **Recorded minimums:** all hold. Marionette Apprentice takes Sheoldred's place and Susurian Voidborn is added in "Drain pieces Noctis waits for" (4, min 3) and "Drain engine" (6, min 4); Mox Opal takes the Signet's in "Mana artifacts" (5, min 5); the Game Changer maximum follows the bracket, 3 => 6.
+- **Ownership:** Mox Opal is `have` (from Molecule Man) and so are Marionette Apprentice and Susurian Voidborn (freed by the 2026-12-28 Lurrus merge); Ornithopter is `proxy`, PROVISIONAL. **Spellbook:** refetched, 0 included, 36 near-misses.
+- **Engine facts (after the verdict):** Marionette Apprentice, Susurian Voidborn, Mox Opal and Ornithopter are Full (the AI always makes the Servo). No sim.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck noctis --swap` with the pairs (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-28: eight cards from the Mikaeus and old Lurrus decks (JD's choice; list change only, not simulated)
 - **Swaps:** Kitesail Freebooter => Lotho, Corrupt Shirriff; Dismember => Anguished Unmaking; Ray of Erasure => Priest of Yawgmoth; Extinguish the Light => Liliana, the Last Hope; Night's Whisper => Gix, Yawgmoth Praetor; Unearth => Corpse Dance; Plains => Isolated Chapel; Swamp => Caves of Koilos.
 - **Why:** the Mikaeus and Lurrus decks became one and JD wanted these cards to keep a deck. All eight are JD's own.

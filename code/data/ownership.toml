@@ -154,6 +154,7 @@ confirmed = "2026-12-27"
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Scroll Rack. Proxies 40.
 # 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): JD's real copies from the Jin deck replace the proxies (`proxy` => `have`): Ancient Tomb; Basalt Monolith; Grim Monolith; Mana Vault; Mox Opal; Sensei's Divining Top; Sol Ring; The One Ring; Thran Dynamo; Ugin, the Ineffable; Urza's Mine; Urza's Power Plant; Urza's Tower. Out => in: Mox Diamond (`proxy`) => Metalworker (`have`, from the jin_gitaxias deck); Skullclamp (`proxy`) => Tezzeret, Cruel Captain (`have`, from the jin_gitaxias deck). Proxies 40 => 25.
 # 2026-12-27 (JD, from their own tagged list of this deck; list change only, not simulated): statuses and printings re-recorded from it (Have and Getting are `have`; proxy and no tag are `proxy`). Out => in: Surveillance Room (`proxy`) => War Room (`have`). Against main also: Void Winnower => Rocket Launcher, Zhalfirin Void => Temple of the False God (both incoming `have`). `proxy` => `have`: Eldrazi Temple; Kozilek, the Great Distortion; Molecule Man. Proxies 20.
+# 2026-12-29 (JD; list change only, not simulated): Mox Opal (`have`; it moves to the Noctis deck) out for Liquimetal Torque (`proxy`, PROVISIONAL: JD has not said whether JD owns it).
 have = [
   "All Is Dust",
   "Altar of Dementia",
@@ -193,7 +194,6 @@ have = [
   { card = "Mind Stone", copies = 2 },
   "Mithril Coat",
   "Molecule Man",
-  "Mox Opal",
   "Mutavault",
   "Oblivion Sower",
   "Phyrexian Portal",
@@ -244,6 +244,7 @@ proxy = [
   "Helm of the Host",
   "Inventors' Fair",
   "It That Heralds the End",
+  "Liquimetal Torque",
   "Mystic Forge",
   "Planetarium of Wan Shi Tong",
   "Portal to Phyrexia",
@@ -279,6 +280,8 @@ confirmed = "2026-12-28"
 # 2026-12-27 (JD, from their own tagged list of this deck; list change only, not simulated): statuses and printings re-recorded from it (Have and Getting are `have`; proxy and no tag are `proxy`). No status change since the records above: Starscape Cleric and Myr Battlesphere are `proxy`, confirmed by this list (they replace Karn, the Great Creator and Karn, Legacy Reforged, which leave only this list record). Proxies 11.
 # 2026-12-27 (JD, later; list change only, not simulated): Starscape Cleric (`proxy`; leaves only this list record) out for Ray of Erasure (`have`: JD, "I own it"; no printings line yet). Proxies 11 => 10.
 # 2026-12-28 (JD; list change only, not simulated): eight swaps with cards of JD's own from the Mikaeus and old Lurrus decks (`decklists/CHANGELOG.md`). Toxic Deluge `proxy` => `have` (the old Lurrus copy).
+# 2026-12-29 (JD, later; list change only, not simulated): Bitter Triumph (`have`; this deck's copy, no deck now, so the Lurrus record is one copy) out for Susurian Voidborn (`have`: JD's copy, freed by the 2026-12-28 Lurrus merge).
+# 2026-12-29 (JD; list change only, not simulated): Dimir Signet and Exosuit Savior (both `have`; JD's copies, no deck now) and Sheoldred, the Apocalypse (`proxy`) out for Mox Opal (`have`: JD's copy, from the Molecule Man deck), Marionette Apprentice (`have`: JD's copy, freed by the 2026-12-28 Lurrus merge) and Ornithopter (`proxy`, PROVISIONAL: JD has not said whether JD owns it).
 have = [
   "Alpharael, Dreaming Acolyte",
   "An Offer You Can't Refuse",
@@ -289,7 +292,6 @@ have = [
   "Archmage of Runes",
   "Baleful Strix",
   "Barrin, Master Wizard",
-  { card = "Bitter Triumph", copies = 2 },
   "Bösium Strip",
   { card = "Caves of Koilos", copies = 2 },
   "Chromatic Star",
@@ -300,10 +302,8 @@ have = [
   "Cut Down",
   "Damnation",
   "Deadly Dispute",
-  "Dimir Signet",
   "Emet-Selch of the Third Seat",
   "Emry, Lurker of the Loch",
-  "Exosuit Savior",
   "Exsanguinate",
   "Fact or Fiction",
   "Fatal Push",
@@ -322,7 +322,9 @@ have = [
   "Liliana, the Last Hope",
   "Lotho, Corrupt Shirriff",
   { card = "Marauding Blight-Priest", copies = 2 },
+  "Marionette Apprentice",
   "Mindbreak Trap",
+  "Mox Opal",
   "Mycosynth Golem",
   "Mystic Sanctuary",
   "Noctis, Prince of Lucis",
@@ -341,6 +343,7 @@ have = [
   "Snapcaster Mage",
   "Solemn Simulacrum",
   "Spire of Industry",
+  "Susurian Voidborn",
   "Talisman of Dominance",
   "Talisman of Progress",
   "Tezzeret the Seeker",
@@ -360,8 +363,8 @@ proxy = [
   "Entomb",
   "Mana Confluence",
   "Myr Battlesphere",
+  "Ornithopter",
   "Pactdoll Terror",
-  "Sheoldred, the Apocalypse",
   "Sol Ring",
   "Sunken Hollow",
   "Watery Grave",
@@ -640,7 +643,7 @@ have = [
   "Ashnod's Altar",
   "Barren Moor",
   "Bastion of Remembrance",
-  { card = "Bitter Triumph", copies = 2 },
+  "Bitter Triumph",
   "Bitterbloom Bearer",
   "Bitterblossom",
   "Blood Artist",
@@ -842,6 +845,7 @@ confirmed = "2026-12-27"
 # 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): JD's real copies from the Jin deck replace the proxies (`proxy` => `have`): Blightsteel Colossus; Lotus Petal. Out => in: Worldly Tutor (`proxy`) => Rings of Brighthearth (`have`, from the jin_gitaxias deck); Vindicate (`proxy`) => Walking Ballista (`have`, from the jin_gitaxias deck); Cabal Ritual (`proxy`) => Geist of Saint Thalia (`have`, from the noctis deck); Grim Monolith (`proxy`) => Basalt Monolith (`proxy`, from the molecule_man deck). Proxies 53 => 48.
 # 2026-12-27 (JD; list change only, not simulated): Idyllic Tutor, Vedalken Orrery, Flusterstorm, Regrowth, Grim Tutor and Dovin's Veto (all `proxy` here) out for Zirda, the Dawnwaker, Kiki-Jiki, Mirror Breaker, Zealous Conscripts, Sneak Attack, Sword of Feast and Famine (`have`) and Aggravated Assault (`proxy`), all from the zirda deck, printings carried over. Proxies 48 => 43.
 # 2026-12-27 (JD, from their own tagged list of this deck; list change only, not simulated): statuses and printings re-recorded from it (Have and Getting are `have`; proxy and no tag are `proxy`). Out => in: Voice of Victory (`proxy`) => Snap (`have`). Proxies 43 => 42.
+# 2026-12-29 (JD; list change only, not simulated): Intuition (`proxy`) out for Pithing Needle (`proxy`, PROVISIONAL: JD has not said whether JD owns it).
 have = [
   "Ad Nauseam",
   { card = "Arcane Signet", copies = 4 },
@@ -914,7 +918,6 @@ proxy = [
   "Hallowed Fountain",
   "Imperial Seal",
   "Indatha Triome",
-  "Intuition",
   "Mana Drain",
   "Marsh Flats",
   "Misty Rainforest",
@@ -922,6 +925,7 @@ proxy = [
   "Mystical Tutor",
   "Overgrown Tomb",
   "Pact of Negation",
+  "Pithing Needle",
   "Raffine's Tower",
   "Raugrin Triome",
   "Sacred Foundry",
