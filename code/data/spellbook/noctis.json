@@ -6,7 +6,7 @@
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "b9168d0214f648ed26805281e5bbe2c80bc9eff7c485a5443018db68badf8fe2",
+  "request_sha256": "40e9fce19ac72b7baaf6d4fc69e1255ce5a1c86d283465b87f8ed587ad5ad50f",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -71,37 +71,6 @@
       "popularity": 64785,
       "missing": [
         "Exquisite Blood"
-      ]
-    },
-    {
-      "id": "1561-2498",
-      "cards": [
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Peer into the Abyss",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite card draw for target opponent",
-        "Near-infinite lifeloss for target opponent",
-        "Target opponent loses the game"
-      ],
-      "requires": [],
-      "prerequisites": "An opponent has a library size that is at least half their life total.",
-      "mana": "{4}{B}{B}{B}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 56853,
-      "missing": [
-        "Peer into the Abyss"
       ]
     },
     {
@@ -252,6 +221,33 @@
       ]
     },
     {
+      "id": "542-4009",
+      "cards": [
+        {
+          "name": "Tidespout Tyrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mox Opal",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least three artifacts.\nYou control a nontoken permanent that can be cast using one colored mana.",
+      "mana": "",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 12146,
+      "missing": [
+        "Tidespout Tyrant"
+      ]
+    },
+    {
       "id": "2781-3734",
       "cards": [
         {
@@ -276,37 +272,6 @@
       "popularity": 10747,
       "missing": [
         "Felidar Guardian"
-      ]
-    },
-    {
-      "id": "2498-8192",
-      "cards": [
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Niv-Mizzet, Ghost Counsel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain triggers",
-        "Near-infinite lifegain"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to draw a card.",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 9035,
-      "missing": [
-        "Niv-Mizzet, Ghost Counsel"
       ]
     },
     {
@@ -393,37 +358,6 @@
       ]
     },
     {
-      "id": "2498-4322",
-      "cards": [
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Griselbrand",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is at least 8.",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 7914,
-      "missing": [
-        "Griselbrand"
-      ]
-    },
-    {
       "id": "457-2558-4139",
       "cards": [
         {
@@ -489,68 +423,6 @@
       "popularity": 7164,
       "missing": [
         "Mindslaver"
-      ]
-    },
-    {
-      "id": "444-2498",
-      "cards": [
-        {
-          "name": "Drogskol Reaver",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 6339,
-      "missing": [
-        "Drogskol Reaver"
-      ]
-    },
-    {
-      "id": "679-2498",
-      "cards": [
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Lich's Mastery",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 5963,
-      "missing": [
-        "Lich's Mastery"
       ]
     },
     {
@@ -650,37 +522,6 @@
       "popularity": 5225,
       "missing": [
         "Drafna, Founder of Lat-Nam"
-      ]
-    },
-    {
-      "id": "2498-6033",
-      "cards": [
-        {
-          "name": "Marina Vendrell's Grimoire",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{5}{U}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 1941,
-      "missing": [
-        "Marina Vendrell's Grimoire"
       ]
     },
     {
@@ -785,35 +626,6 @@
       ]
     },
     {
-      "id": "202-2498",
-      "cards": [
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Lich",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 460,
-      "missing": [
-        "Lich"
-      ]
-    },
-    {
       "id": "2084-3734",
       "cards": [
         {
@@ -844,35 +656,6 @@
       "popularity": 454,
       "missing": [
         "Mirror-Mad Phantasm"
-      ]
-    },
-    {
-      "id": "2498-4126",
-      "cards": [
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nefarious Lich",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to draw a card.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 385,
-      "missing": [
-        "Nefarious Lich"
       ]
     },
     {
@@ -1199,37 +982,6 @@
       ]
     },
     {
-      "id": "2498-7844",
-      "cards": [
-        {
-          "name": "Sheoldred, the Apocalypse",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Yawgmoth's Bargain",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Near-infinite lifegain",
-        "Near-infinite lifegain triggers"
-      ],
-      "requires": [],
-      "prerequisites": "Your life total is at least 2.",
-      "mana": "",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Yawgmoth's Bargain"
-      ]
-    },
-    {
       "id": "1261-2495",
       "cards": [
         {
@@ -1256,6 +1008,29 @@
       "popularity": 0,
       "missing": [
         "Time Vault"
+      ]
+    },
+    {
+      "id": "513--62",
+      "cards": [
+        {
+          "name": "Hullbreaker Horror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Permanent castable for {0} that survives"
+      ],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Hullbreaker Horror"
       ]
     },
     {

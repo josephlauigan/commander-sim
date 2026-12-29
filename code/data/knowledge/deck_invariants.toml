@@ -205,15 +205,15 @@ confirmed = "2026-12-26"
 [[deck.noctis.invariant]]
 name = "Drain pieces Noctis waits for"
 count = "cards"
-cards = ["Pactdoll Terror", "Marauding Blight-Priest", "Psychomancer"]
+cards = ["Pactdoll Terror", "Marauding Blight-Priest", "Marionette Apprentice", "Susurian Voidborn"]
 min = 3
-why = "Noctis waits for a drain piece before it is cast, and JD counts these three."
-source = "JD answer 38; JD 2026-12-26 (which cards count); JD 2026-12-29 (Psychomancer for Sheoldred)"
+why = "Noctis waits for a drain piece before it is cast; these are the pieces counted."
+source = "JD answer 38; JD 2026-12-26 (which cards count); JD 2026-12-29 (Marionette Apprentice for Sheoldred; Susurian Voidborn added)"
 
 [[deck.noctis.invariant]]
 name = "Drain engine"
 count = "cards"
-cards = ["Pactdoll Terror", "Imotekh the Stormlord", "Marauding Blight-Priest", "Psychomancer", "Exsanguinate"]
+cards = ["Pactdoll Terror", "Imotekh the Stormlord", "Marauding Blight-Priest", "Marionette Apprentice", "Susurian Voidborn", "Exsanguinate"]
 min = 4
 why = "The drain payoffs and the finisher the plan closes with."
 source = "guide: The packages (Drain engine)"

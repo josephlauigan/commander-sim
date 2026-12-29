@@ -280,7 +280,8 @@ confirmed = "2026-12-28"
 # 2026-12-27 (JD, from their own tagged list of this deck; list change only, not simulated): statuses and printings re-recorded from it (Have and Getting are `have`; proxy and no tag are `proxy`). No status change since the records above: Starscape Cleric and Myr Battlesphere are `proxy`, confirmed by this list (they replace Karn, the Great Creator and Karn, Legacy Reforged, which leave only this list record). Proxies 11.
 # 2026-12-27 (JD, later; list change only, not simulated): Starscape Cleric (`proxy`; leaves only this list record) out for Ray of Erasure (`have`: JD, "I own it"; no printings line yet). Proxies 11 => 10.
 # 2026-12-28 (JD; list change only, not simulated): eight swaps with cards of JD's own from the Mikaeus and old Lurrus decks (`decklists/CHANGELOG.md`). Toxic Deluge `proxy` => `have` (the old Lurrus copy).
-# 2026-12-29 (JD; list change only, not simulated): Dimir Signet and Exosuit Savior (both `have`; JD's copies, no deck now) and Sheoldred, the Apocalypse (`proxy`) out for Mox Opal (`have`: JD's copy, from the Molecule Man deck), Ornithopter and Psychomancer (both `proxy`, PROVISIONAL: JD has not said whether JD owns them).
+# 2026-12-29 (JD, later; list change only, not simulated): Bitter Triumph (`have`; this deck's copy, no deck now, so the Lurrus record is one copy) out for Susurian Voidborn (`have`: JD's copy, freed by the 2026-12-28 Lurrus merge).
+# 2026-12-29 (JD; list change only, not simulated): Dimir Signet and Exosuit Savior (both `have`; JD's copies, no deck now) and Sheoldred, the Apocalypse (`proxy`) out for Mox Opal (`have`: JD's copy, from the Molecule Man deck), Marionette Apprentice (`have`: JD's copy, freed by the 2026-12-28 Lurrus merge) and Ornithopter (`proxy`, PROVISIONAL: JD has not said whether JD owns it).
 have = [
   "Alpharael, Dreaming Acolyte",
   "An Offer You Can't Refuse",
@@ -291,7 +292,6 @@ have = [
   "Archmage of Runes",
   "Baleful Strix",
   "Barrin, Master Wizard",
-  { card = "Bitter Triumph", copies = 2 },
   "Bösium Strip",
   { card = "Caves of Koilos", copies = 2 },
   "Chromatic Star",
@@ -322,6 +322,7 @@ have = [
   "Liliana, the Last Hope",
   "Lotho, Corrupt Shirriff",
   { card = "Marauding Blight-Priest", copies = 2 },
+  "Marionette Apprentice",
   "Mindbreak Trap",
   "Mox Opal",
   "Mycosynth Golem",
@@ -342,6 +343,7 @@ have = [
   "Snapcaster Mage",
   "Solemn Simulacrum",
   "Spire of Industry",
+  "Susurian Voidborn",
   "Talisman of Dominance",
   "Talisman of Progress",
   "Tezzeret the Seeker",
@@ -363,7 +365,6 @@ proxy = [
   "Myr Battlesphere",
   "Ornithopter",
   "Pactdoll Terror",
-  "Psychomancer",
   "Sol Ring",
   "Sunken Hollow",
   "Watery Grave",
@@ -642,7 +643,7 @@ have = [
   "Ashnod's Altar",
   "Barren Moor",
   "Bastion of Remembrance",
-  { card = "Bitter Triumph", copies = 2 },
+  "Bitter Triumph",
   "Bitterbloom Bearer",
   "Bitterblossom",
   "Blood Artist",

@@ -1444,7 +1444,7 @@ Deck key `noctis`, `decklists/JD/noctis_artifact_recursion.md`.
 
 ### Changes
 
-- **2026-12-29.** Out: Dimir Signet, Exosuit Savior, Sheoldred, the Apocalypse. In: Mox Opal, Ornithopter, Psychomancer. JD's choice. Sheoldred drew removal at once; Psychomancer also drains when a recast artifact is exiled. Mox Opal is JD's copy, from Molecule Man. Bracket 3 => 4 (Mox Opal is Permanent Fast Mana). List change only, not simulated.
+- **2026-12-29.** Out: Bitter Triumph, Dimir Signet, Exosuit Savior, Sheoldred, the Apocalypse. In: Marionette Apprentice, Mox Opal, Ornithopter, Susurian Voidborn. JD's choice. Sheoldred drew removal at once; Marionette Apprentice drains each opponent when a creature or artifact dies, tokens included. Susurian Voidborn does the same to one opponent and gains 1 life, toward Noctis's 3 life per recast. Both and Mox Opal are JD's copies (from the old Lurrus list and Molecule Man). Bracket 3 => 4 (Mox Opal is Permanent Fast Mana). List change only, not simulated.
 - **2026-12-28.** Out: Dismember, Extinguish the Light, Kitesail Freebooter, Night's Whisper, Ray of Erasure, Unearth. In: Anguished Unmaking, Caves of Koilos, Corpse Dance, Gix, Yawgmoth Praetor, Isolated Chapel, Liliana, the Last Hope, Lotho, Corrupt Shirriff, Priest of Yawgmoth. JD: cards freed by the Lurrus and Mikaeus merge that JD wants in a deck, all owned. Toxic Deluge is now the real copy. List change only, not simulated.
 
 ## Captain Sisay — Legends Toolbox

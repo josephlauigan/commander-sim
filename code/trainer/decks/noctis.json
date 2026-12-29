@@ -332,7 +332,7 @@
       "partners": [
         "Noctis, Prince of Lucis",
         "Pactdoll Terror",
-        "Psychomancer"
+        "Marionette Apprentice"
       ],
       "bad": "When you need to attack, not block.",
       "without": "Fewer early blocks and cards."
@@ -361,22 +361,23 @@
       "without": "Noctis is much easier to remove for good."
     },
     {
-      "name": "Bitter Triumph",
+      "name": "Susurian Voidborn",
       "qty": 1,
-      "cost": "{1}{B}",
-      "mv": 2,
-      "type": "Instant",
-      "text": "As an additional cost to cast this spell, discard a card or pay 3 life.\nDestroy target creature or planeswalker.",
-      "job": "removal",
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Creature — Vampire Soldier",
+      "text": "Whenever this creature or another creature or artifact you control dies, target opponent loses 1 life and you gain 1 life.\nWarp {B} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)",
+      "job": "drain",
       "also": [],
       "quiz": true,
-      "role": "Destroys any creature or planeswalker at instant speed.",
+      "role": "Each creature or artifact of yours that dies takes 1 life from an opponent and gives you 1.",
       "partners": [
-        "Snapcaster Mage",
-        "Emet-Selch of the Third Seat"
+        "Marauding Blight-Priest",
+        "Thopter Foundry",
+        "Sai, Master Thopterist"
       ],
-      "bad": "It costs a discarded card or 3 life.",
-      "without": "One fewer flexible answer."
+      "bad": "It needs a way to sacrifice things, and it does not see an artifact that is exiled.",
+      "without": "Less life to pay for Noctis recasts, and fewer Blight-Priest triggers."
     },
     {
       "name": "Bösium Strip",
@@ -884,7 +885,7 @@
       "role": "Every time you gain life, each opponent loses 1.",
       "partners": [
         "Pactdoll Terror",
-        "Psychomancer",
+        "Noctis, Prince of Lucis",
         "Thopter Foundry"
       ],
       "bad": "With no source of life gain it is only a 3/2.",
@@ -1149,25 +1150,25 @@
       "without": "One fewer artifact for Urza and affinity."
     },
     {
-      "name": "Psychomancer",
+      "name": "Marionette Apprentice",
       "qty": 1,
       "cost": "{1}{B}",
       "mv": 2,
-      "type": "Artifact Creature — Necron Wizard",
-      "text": "Flying\nHarbinger of Despair — Whenever this creature or another nontoken artifact you control is put into a graveyard from the battlefield or is put into exile from the battlefield, target opponent loses 1 life and you gain 1 life.",
+      "type": "Creature — Human Artificer",
+      "text": "Fabricate 1 (When this creature enters, put a +1/+1 counter on it or create a 1/1 colorless Servo artifact creature token.)\nWhenever another creature or artifact you control is put into a graveyard from the battlefield, each opponent loses 1 life.",
       "job": "drain",
       "also": [
-        "recast"
+        "outlet"
       ],
       "quiz": true,
-      "role": "Drains when a nontoken artifact of yours dies or is exiled, so a recast artifact drains as it leaves.",
+      "role": "Each opponent loses 1 whenever another creature or artifact of yours goes to the graveyard, tokens included.",
       "partners": [
         "Thopter Foundry",
-        "Marauding Blight-Priest",
-        "Noctis, Prince of Lucis"
+        "Sai, Master Thopterist",
+        "Deadly Dispute"
       ],
-      "bad": "It needs a way to sacrifice artifacts, and it ignores tokens.",
-      "without": "You lose the drain that sees finality artifacts leave."
+      "bad": "She needs a way to sacrifice things, and she does not see an artifact that is exiled.",
+      "without": "You lose the drain that pays you for sacrificing."
     },
     {
       "name": "Skullclamp",
@@ -1753,7 +1754,7 @@
       "quiz": true,
       "role": "Your creatures that connect draw a card for 1 life each. For seven mana, discarded cards become free spells from an opponent.",
       "partners": [
-        "Psychomancer",
+        "Sai, Master Thopterist",
         "Thopter Foundry",
         "Baleful Strix"
       ],
@@ -1897,7 +1898,8 @@
     "engine": [
       "Pactdoll Terror",
       "Marauding Blight-Priest",
-      "Psychomancer",
+      "Marionette Apprentice",
+      "Susurian Voidborn",
       "Imotekh the Stormlord",
       "Sai, Master Thopterist",
       "Thopter Foundry",
@@ -2468,7 +2470,7 @@
       {
         "id": "s38",
         "board": [
-          "Psychomancer",
+          "Marionette Apprentice",
           "Marauding Blight-Priest",
           "Talisman of Progress"
         ],
@@ -2487,7 +2489,7 @@
         ],
         "best": "Archmage of Runes, then Deadly Dispute",
         "ok": [],
-        "why": "With Archmage out, Deadly Dispute costs one mana less and draws a third card. The drain is the same in either order: the Talisman leaving sets off Psychomancer, and the life you gain sets off Blight-Priest.",
+        "why": "With Archmage out, Deadly Dispute costs one mana less and draws a third card. The drain is the same in either order: the Talisman going to the graveyard sets off Marionette Apprentice, and each opponent loses 1.",
         "wrong": {
           "Deadly Dispute, then Archmage of Runes": "Dispute resolves before Archmage is in play: two cards, at full price.",
           "Deadly Dispute alone, holding Archmage": "Two cards, and five mana goes unused.",
@@ -2676,7 +2678,7 @@
         "id": "s39",
         "board": [
           "Noctis, Prince of Lucis",
-          "Psychomancer",
+          "Marionette Apprentice",
           "Marauding Blight-Priest",
           "Thopter Foundry",
           "Ichor Wellspring"
@@ -2686,18 +2688,18 @@
         "tutor": "",
         "question": "You sacrifice the Wellspring to Thopter Foundry. What happens?",
         "options": [
-          "Each opponent loses 1, and Psychomancer does nothing",
-          "Each opponent loses 2, one of them loses 1 more, and you draw nothing",
-          "Each opponent loses 2, one of them loses 1 more, and you draw a card",
-          "Each opponent loses 3, and you draw nothing"
+          "Each opponent loses 2, and you draw nothing",
+          "Each opponent loses 1, and you draw nothing",
+          "Each opponent loses 2, and you draw a card",
+          "Nobody loses life, and you draw nothing"
         ],
-        "best": "Each opponent loses 2, one of them loses 1 more, and you draw nothing",
+        "best": "Each opponent loses 1, and you draw nothing",
         "ok": [],
-        "why": "Psychomancer sees the Wellspring go to exile: one opponent loses 1 and you gain 1. The Foundry gains you 1 more. Each of those two gains makes every opponent lose 1.",
+        "why": "The finality counter exiles the Wellspring, so Marionette Apprentice does not trigger and you draw nothing. The Foundry still gains you 1, and Blight-Priest turns that into 1 loss for each opponent.",
         "wrong": {
-          "Each opponent loses 1, and Psychomancer does nothing": "Psychomancer also counts artifacts that are exiled from the battlefield.",
-          "Each opponent loses 2, one of them loses 1 more, and you draw a card": "The finality counter exiles the Wellspring. It draws only when it goes to the graveyard.",
-          "Each opponent loses 3, and you draw nothing": "Psychomancer's own drain hits one opponent, not all of them."
+          "Each opponent loses 2, and you draw nothing": "The Apprentice counts only what goes to the graveyard. The Wellspring is exiled.",
+          "Each opponent loses 2, and you draw a card": "The Wellspring draws and the Apprentice drains only when it goes to the graveyard. It is exiled.",
+          "Nobody loses life, and you draw nothing": "The Foundry gains you 1 life, and that sets off Blight-Priest."
         },
         "open": false,
         "situation": "Ichor Wellspring was cast from your graveyard and has a finality counter."
