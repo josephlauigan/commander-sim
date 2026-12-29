@@ -1045,6 +1045,10 @@ macro_rules! pick {
 /// cast c (already checked legal): target and extra costs, pay from the pool, then the engine casts and resolves it.
 /// Choices not yet made by the player (X for now) are made automatically and reported
 fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<String>> {
+    if engine::spell_modes::handles(g, c) {
+        let ok = engine::spell_modes::cast_half(g, p, c, intern(zone), None, None)?;
+        return Ok((!ok).then(|| "The chosen half could not be cast.".into()));
+    }
     let d = g.db.get(c).clone();
     let cname = d.name.to_string();
     let me = name_of(g, p);
@@ -1246,6 +1250,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         ctx.mode = Some(intern(&chosen));
     }
+    crate::dsl::choose_spell_modes(g, p, c, &mut ctx)?;
     match cards::cast_target(g, p, c)? {
         cards::CastTarget::NotNeeded => {}
         cards::CastTarget::Cancelled => return Ok(None),
@@ -1260,10 +1265,14 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         ctx.target = Some(pick!(choices::aura_cast_target(g, p, c, spec, true)?));
     }
     // (a modal spell with a mode that asks for no permanent is cast with no target when there is none)
-    if let Some(tgts) = legal::spell_targets(g, p, c)
+    if let Some(mut tgts) = legal::spell_targets(g, p, c)
         && !(cname == "Fatehold Charm" && ctx.mode.is_some())
         && !(tgts.is_empty() && crate::dsl::has_targetless_mode(g, c))
     {
+        tgts.retain(|t| match *t {
+            Target::Perm(m) => crate::dsl::chosen_mode_allows(g, p, c, &ctx, m),
+            _ => true,
+        });
         // targets are chosen before the spell is paid for
         if tgts.is_empty() {
             return Ok(Some(format!("{cname} has no legal target right now.")));

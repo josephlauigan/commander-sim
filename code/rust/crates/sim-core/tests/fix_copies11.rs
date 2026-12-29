@@ -222,3 +222,104 @@ fn vraskas_treasure_ability_rechecks_that_its_target_is_a_creature() {
     destroy(&mut g, song);
     assert_eq!(values::ptypes(&g, target), Types::CREATURE, "no Treasure effect may be stored under Song");
 }
+
+#[test]
+fn tear_alone_can_be_cast_for_one_white_mana() {
+    let mut g = game();
+    let target = perm(&mut g, P1, "Rhystic Study");
+    hand(&mut g, P0, &["Wear // Tear"]);
+    pool(&mut g, P0, &[('W', 1)]);
+    seat(&mut g, P0, vec![by_text("Rhystic Study")]);
+    let why = sim_core::human::human::apply(&mut g, P0, &json!({"do": "cast", "card": 0})).unwrap();
+    assert!(why.is_none(), "Tear costs W: {why:?}");
+    settle(&mut g);
+    assert!(!g.perm(target).on_bf);
+}
+
+#[test]
+fn a_wear_copy_does_not_invent_a_fused_tear_half() {
+    // CR 707.10: modes/halves copy; a copy may change targets, not add a fused half during resolution.
+    let mut g = game();
+    let artifact = perm(&mut g, P1, "Mana Vault");
+    let enchantment = perm(&mut g, P1, "Rhystic Study");
+    lands(&mut g, P0, "Plains", 1, false);
+    let wear = card(&g, "Wear // Tear");
+    let ctx = sim_core::state::Ctx { target: Some(artifact), ..Default::default() };
+    sim_core::engine::cast::copy_spell(&mut g, P0, wear, Some(&ctx), false).unwrap();
+    assert_ne!(g.perm(artifact).on_bf, g.perm(enchantment).on_bf, "a Wear-only copy destroys exactly one permanent");
+}
+
+#[test]
+fn a_person_chooses_rip_aparts_mode_before_the_spell_goes_on_the_stack() {
+    use play_common::{by_text, pool, seat};
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
+    let mut g = game();
+    perm(&mut g, P1, "Birds of Paradise");
+    hand(&mut g, P0, &["Rip Apart"]);
+    pool(&mut g, P0, &[('R', 1), ('W', 1)]);
+    let asked = Arc::new(AtomicBool::new(false));
+    let mark = asked.clone();
+    let choose_mode = Box::new(move |r: &play_common::Request| {
+        assert!(r.prompt.contains("mode"), "mode must precede target, got {}", r.prompt);
+        mark.store(true, Ordering::SeqCst);
+        play_common::Answer::Pick(0)
+    });
+    seat(&mut g, P0, vec![choose_mode, by_text("Birds of Paradise")]);
+    sim_core::human::human::apply(&mut g, P0, &play_common::json!({"do": "cast", "card": 0})).unwrap();
+    assert!(asked.load(Ordering::SeqCst));
+}
+
+#[test]
+fn a_copied_rip_apart_keeps_its_mode_without_asking_again() {
+    let mut g = game();
+    let t = perm(&mut g, P1, "Birds of Paradise");
+    let c = card(&g, "Rip Apart");
+    let h = std::sync::Arc::new(sim_core::human::script::ScriptHuman::from_fn(|r| {
+        if r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
+    }));
+    g.humans.add(P0, h.clone());
+    let ctx = sim_core::state::Ctx { target: Some(t), mode: Some("damage"), ..Default::default() };
+    sim_core::engine::cast::copy_spell(&mut g, P0, c, Some(&ctx), false).unwrap();
+    assert!(
+        !h.asked().iter().any(|r| r.prompt.contains("choose a mode")),
+        "a copy keeps the original mode: {:?}",
+        h.asked()
+    );
+}
+
+#[test]
+fn expansion_cannot_be_cast_without_a_spell_to_copy_at_its_two_mana_cost() {
+    let mut g = game();
+    let c = hand(&mut g, P0, &["Expansion // Explosion"])[0];
+    pool(&mut g, P0, &[('U', 2)]);
+    let why = sim_core::human::legal::check_cast(&mut g, P0, c, "hand");
+    assert!(why.is_some(), "Expansion has no target spell; Explosion needs UURR before X");
+}
+
+#[test]
+fn the_ai_offers_petty_theft_when_its_only_half_with_a_target_is_payable() {
+    let mut g = game();
+    hand(&mut g, P0, &["Brazen Borrower // Petty Theft"]);
+    perm(&mut g, P1, "Rhystic Study");
+    lands(&mut g, P0, "Island", 2, false);
+    let opts = sim_core::impls::common::adventure_options(&mut g, P0, Some(false)).unwrap();
+    assert!(!opts.is_empty(), "Petty Theft has a legal target and costs 1U; the creature half is unaffordable");
+}
+
+#[test]
+fn the_ai_can_use_showdowns_indestructible_mode_to_protect_a_creature() {
+    let mut g = game();
+    let m = perm(&mut g, P0, "Atraxa, Praetors' Voice");
+    g.perm_mut(m).is_cmd = true;
+    hand(&mut g, P0, &["Final Showdown"]);
+    lands(&mut g, P0, "Plains", 2, false);
+    let doom = card(&g, "Go for the Throat");
+    assert!(
+        sim_core::ai::protect_response(&mut g, P0, m, "destroy", Some(P1), Some(doom)).unwrap(),
+        "the i mode costs 1W and saves the commander"
+    );
+    assert!(values::indestructible(&g, m));
+}

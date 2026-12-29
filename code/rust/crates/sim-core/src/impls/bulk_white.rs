@@ -1353,7 +1353,9 @@ fn showdown_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
         // "choose a creature you control": no target, chosen now
         let mine: Vec<PermId> =
             g.creature_field(p).copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
-        let pick = if crate::human::is_human(g, p) && mine.len() > 1 {
+        let pick = if let Some(m) = ctx.host.filter(|m| mine.contains(m)) {
+            Some(m)
+        } else if crate::human::is_human(g, p) && mine.len() > 1 {
             let why = "Final Showdown: which of your creatures gains indestructible?";
             crate::human::cards::pick_perm(g, p, "choose", why, &mine, None)?
         } else {
@@ -1368,6 +1370,23 @@ fn showdown_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
         crate::engine::removal::apply_wipe(g, p, "destroy", Some(c), ctx)?;
     }
     Ok("gy")
+}
+
+/// The indestructible-only Spree is a response too; it costs {1}{W}, never the sweeper's price.
+pub fn showdown_protect(g: &mut Game, p: PlayerId, m: PermId, kind: Sym) -> Res<bool> {
+    if crate::human::is_human(g, p) || kind != "destroy" || !g.is_creature(m) {
+        return Ok(false);
+    }
+    let Some(c) = g.player(p).hand.iter().copied().find(|&c| &*g.db.get(c).name == SHOWDOWN) else { return Ok(false) };
+    let (gn, pips) = showdown_cost(g, p, c, "i");
+    if !crate::engine::cast::castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+        return Ok(false);
+    }
+    if !pay_spell(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { mode: Some("i"), host: Some(m), ..Default::default() })?;
+    Ok(crate::engine::values::indestructible(g, m))
 }
 
 /// the mode sets the AI casts it with

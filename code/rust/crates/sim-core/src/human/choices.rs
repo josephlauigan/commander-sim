@@ -886,9 +886,24 @@ pub fn alania(g: &Game, p: PlayerId, c: CardId, opps: &[PlayerId]) -> Res<Option
 pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
     let mut ctx = ctx.clone();
     let old = ctx.target.map(Target::Perm).or(ctx.face.map(Target::Player));
-    let Some(tg) = legal::spell_targets(g, p, c) else { return Ok(ctx) };
+    if ctx.mode.is_none() && &*g.db.get(c).name == "Wear // Tear" {
+        ctx.mode = Some(
+            if ctx.target.is_some_and(|m| crate::engine::values::ptypes(g, m).has(crate::cards::Types::ARTIFACT)) {
+                "wear"
+            } else {
+                "tear"
+            },
+        );
+    }
+    let Some(mut tg) = legal::spell_targets(g, p, c) else { return Ok(ctx) };
     if tg.is_empty() {
         return Ok(ctx);
+    }
+    if let Some(mode @ ("wear" | "tear" | "malice" | "adventure")) = ctx.mode
+        && crate::engine::spell_modes::handles(g, c)
+    {
+        let legal = crate::engine::spell_modes::permanent_targets(g, p, c, mode);
+        tg.retain(|t| matches!(t, Target::Perm(m) if legal.contains(m)));
     }
     let keep = old.is_some_and(|o| tg.contains(&o));
     let labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();

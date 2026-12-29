@@ -954,6 +954,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         g.locks_used = true; // from now on `castable` looks at the stack for it
     }
     let mut ctx = ctx;
+    crate::dsl::choose_spell_modes(g, p, c, &mut ctx)?;
     // a target chosen before its land became a creature is that creature (the same object)
     ctx.target = ctx.target.map(|t| crate::engine::refs::standing(g, t));
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
@@ -1273,6 +1274,10 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     } else {
         ctx
     };
+    if super::spell_modes::resolve(g, p, c, ctx)? {
+        to_gy_or_exile(g, p, c, ctx, zone, ctx.mode == Some("adventure"));
+        return Ok(());
+    }
     // Fatehold Charm's draw and team modes (its spell and creature modes are its `ctr` and `rem` tags)
     if let Some(m @ ("draw" | "pump")) = ctx.mode
         && &*g.db.get(c).name == "Fatehold Charm"
@@ -1707,6 +1712,20 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
 pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx {
     let t = &g.db.get(c).tags;
     let mut ctx = ctx.cloned().unwrap_or_default();
+    if crate::engine::spell_modes::handles(g, c) {
+        if ctx.mode.is_none() && &*g.db.get(c).name == "Wear // Tear" {
+            ctx.mode = Some(if ctx.target.is_some_and(|m| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)) {
+                "wear"
+            } else {
+                "tear"
+            });
+        }
+        if let Some(mode @ ("wear" | "tear" | "malice" | "adventure")) = ctx.mode {
+            let tg = crate::engine::spell_modes::permanent_targets(g, p, c, mode);
+            ctx.target = ctx.target.filter(|t| tg.contains(t)).or_else(|| max_by(&tg, |m| pval(g, m)));
+        }
+        return ctx;
+    }
     let old = ctx.target;
     ctx.target = None;
     ctx.face = None;

@@ -1425,6 +1425,8 @@ pub struct Ctx {
     pub mill: Vec<PlayerId>,
     /// a modal spell's chosen mode (Golgari Charm, Mardu Charm: Python's `ctx['mode']`)
     pub mode: Option<Sym>,
+    /// Compiled spell modes chosen before targets/payment; copied without choosing again.
+    pub modes: Vec<usize>,
     /// the creature a spell is cast on without targeting it as removal (Hunter's Insight: `ctx['host']`)
     pub host: Option<PermId>,
     /// Mizzix's Mastery: the graveyard card a person chose as it was cast (Python's `ctx['mastery_pick']`)

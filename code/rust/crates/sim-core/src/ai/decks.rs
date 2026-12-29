@@ -879,6 +879,9 @@ pub fn protect_response_for(
     spell: Option<CardId>,
     targets: bool,
 ) -> Res<bool> {
+    if crate::impls::bulk_white::showdown_protect(g, owner, m, kind)? {
+        return Ok(true);
+    }
     if crate::impls::tymna_cards::protect(g, owner, m, kind, actor, spell, targets)? {
         return Ok(true); // Razia redirects burn, King Darien saves tokens
     }

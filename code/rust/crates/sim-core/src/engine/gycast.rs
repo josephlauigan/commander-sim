@@ -454,8 +454,8 @@ pub fn flashback_price(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)
         cost_of_alt(g, p, c, gn, &pips)
     });
     // (the mark is `Player::fb_grant`, read for a person and for the AI alike)
-    let granted = ((d.instant || d.sorcery) && crate::human::cards::granted_flashback(g, p, c))
-        .then(|| cost_of(g, p, c));
+    let granted =
+        ((d.instant || d.sorcery) && crate::human::cards::granted_flashback(g, p, c)).then(|| cost_of(g, p, c));
     let total = |x: &(u32, String)| x.0 + x.1.chars().count() as u32;
     match (printed, granted) {
         (Some(a), Some(b)) => Some(if total(&b) < total(&a) { b } else { a }),
@@ -607,7 +607,8 @@ pub fn order_batch(g: &mut Game, p: PlayerId, batch: &[CardId]) -> Res {
         let mut rest: Vec<CardId> = tail.iter().rev().copied().collect();
         while rest.len() > 1 {
             let labels: Vec<String> = rest.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-            let prompt = format!("Bösium Strip: which card goes on top of your graveyard ({} left to place)?", rest.len());
+            let prompt =
+                format!("Bösium Strip: which card goes on top of your graveyard ({} left to place)?", rest.len());
             let j = crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)?;
             top_first.push(rest.remove(j));
         }

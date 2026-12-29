@@ -19,15 +19,14 @@
 //! - Slayers' Stronghold, Sunhome, Fortress of the Legion: the lands' pump abilities.
 //! - Sunforger: {R}{W}, unattach: cast a red or white instant with mana value 4 or less from the library, free.
 
-use crate::cards::{CardDb, Types};
+use crate::cards::CardDb;
 use crate::engine::cast::{cast_card, spell_targets};
 use crate::engine::combat::{can_block, first_strike, has_haste};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
-use crate::engine::removal::apply_removal;
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, ptypes, pval, untargetable};
+use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, pval, untargetable};
 use crate::engine::zones::{Enter, draw, enter, max_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Opt, Registry, Src};
@@ -178,35 +177,9 @@ fn trouble_cast(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
 }
 
 // ================================================================== Wear // Tear
-fn is_art(g: &Game, m: PermId) -> bool {
-    ptypes(g, m).has(Types::ARTIFACT)
-}
-
-fn is_ench(g: &Game, m: PermId) -> bool {
-    ptypes(g, m).has(Types::ENCHANTMENT)
-}
-
-/// Wear ({1}{R}): destroy target artifact; Tear ({W}): destroy target enchantment; fuse: both. The AI casts it as
-/// removal at the best opposing artifact or enchantment (tags `rem=destroy tgt=ae`, paying Wear's {1}{R}); as it
-/// resolves, it fuses when the other half has a target worth it and {W} is open (the fused {1}{R}{W} in all). Left
-/// out: Tear alone costs {1}{R} here, not {W}.
+/// The chosen half, payment and both fused targets are determined by `engine::spell_modes` at casting.
 fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let Some(t) = ctx.target.filter(|&t| live(g, t) && (is_art(g, t) || is_ench(g, t))) else { return Ok("gy") };
-    let first_art = is_art(g, t);
-    apply_removal(g, Some(p), t, "destroy", Some(c))?;
-    let other: Vec<PermId> = g
-        .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| live(g, m) && m != t && !untargetable(g, m) && !indestructible(g, m))
-        .filter(|&m| if first_art { is_ench(g, m) } else { is_art(g, m) })
-        .collect();
-    if let Some(b) = max_by(&other, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
-        && can_pay_spell(g, p, c, 0, "W", false)
-    {
-        pay_spell(g, p, c, 0, "W", false)?;
-        crate::glog!(g, "    {} fuses Wear // Tear: {} too", pname(g, p), g.perm(b).name);
-        apply_removal(g, Some(p), b, "destroy", Some(c))?;
-    }
+    crate::engine::spell_modes::resolve(g, p, c, ctx)?;
     Ok("gy")
 }
 

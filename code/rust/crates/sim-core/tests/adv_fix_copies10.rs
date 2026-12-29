@@ -152,7 +152,6 @@ fn an_animated_vraska_treasure_loses_its_mana_ability_to_showdown() {
 }
 
 #[test]
-#[ignore = "adv10: Tear alone is priced as Wear"]
 fn tear_alone_can_be_cast_for_one_white_mana() {
     let mut g = game();
     let target = perm(&mut g, P1, "Rhystic Study");
@@ -166,7 +165,6 @@ fn tear_alone_can_be_cast_for_one_white_mana() {
 }
 
 #[test]
-#[ignore = "adv10: a Wear copy invents and pays for another fused half on resolution"]
 fn a_wear_copy_does_not_invent_a_fused_tear_half() {
     // CR 707.10: modes/halves copy; a copy may change targets, not add a fused half during resolution.
     let mut g = game();
@@ -180,7 +178,6 @@ fn a_wear_copy_does_not_invent_a_fused_tear_half() {
 }
 
 #[test]
-#[ignore = "adv10: modal DSL spells ask their modes after targets and payment"]
 fn a_person_chooses_rip_aparts_mode_before_the_spell_goes_on_the_stack() {
     use play_common::{by_text, pool, seat};
     use std::sync::{
@@ -338,7 +335,6 @@ fn fateholds_draw_mode_empowers_an_existing_jace() {
 }
 
 #[test]
-#[ignore = "adv10: a modal DSL spell copy chooses its mode again"]
 fn a_copied_rip_apart_keeps_its_mode_without_asking_again() {
     let mut g = game();
     let t = perm(&mut g, P1, "Birds of Paradise");
@@ -473,7 +469,6 @@ fn removal_has_a_target_when_only_a_basic_land_is_legal() {
 }
 
 #[test]
-#[ignore = "adv10: Expansion is offered without a target spell and Explosion is not priced as its other half"]
 fn expansion_cannot_be_cast_without_a_spell_to_copy_at_its_two_mana_cost() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Expansion // Explosion"])[0];
@@ -589,7 +584,6 @@ fn a_persons_march_copy_offers_only_targets_within_its_copied_x() {
 }
 
 #[test]
-#[ignore = "adv10: the Adventure lookup uses a name that differs from the exported card name"]
 fn the_ai_offers_petty_theft_when_its_only_half_with_a_target_is_payable() {
     let mut g = game();
     hand(&mut g, P0, &["Brazen Borrower // Petty Theft"]);
@@ -600,7 +594,6 @@ fn the_ai_offers_petty_theft_when_its_only_half_with_a_target_is_payable() {
 }
 
 #[test]
-#[ignore = "adv10: Showdown has no AI response for its indestructible mode"]
 fn the_ai_can_use_showdowns_indestructible_mode_to_protect_a_creature() {
     let mut g = game();
     let m = perm(&mut g, P0, "Atraxa, Praetors' Voice");

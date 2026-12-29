@@ -35,6 +35,7 @@ pub const MAX_DEPTH: u32 = 6;
 /// What an effect knows about why it's happening (Python's ctx dict for the interpreter).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DslCtx {
+    pub modes: Vec<usize>,
     /// X (Python's default: 3)
     pub x: i32,
     /// a target chosen as the spell was cast
@@ -897,6 +898,60 @@ pub fn spell_allows(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
                 _ => false,
             }
         })
+    })
+}
+
+/// A compiled modal spell's cast-time choice. A spell with hand-written resolution owns its choices itself.
+pub fn choose_spell_modes(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+    if !ctx.modes.is_empty() || ctx.mode.is_some() || g.registry.get(c).is_some_and(|i| i.resolve.is_some()) {
+        return Ok(());
+    }
+    let abs = abilities(g, c);
+    let Some(e) = abs.iter().find_map(|a| match a {
+        Ability::Spell { effects } => effects.iter().find(|e| e.kind == "modal"),
+        _ => None,
+    }) else {
+        return Ok(());
+    };
+    let k = (e.choose.unwrap_or(1) as usize).min(e.modes.len());
+    ctx.modes = if crate::human::is_human(g, p) {
+        crate::human::choices::pick_modes(g, p, &e.modes, k, &g.db.get(c).name)?
+    } else {
+        let cols = g.db.get(c).colors;
+        let dctx = DslCtx { target: ctx.target, x: ctx.x, ..Default::default() };
+        let mut order: Vec<_> = e
+            .modes
+            .iter()
+            .enumerate()
+            .map(|(i, ms)| {
+                (
+                    i,
+                    ctx.target.map_or(0, |t| takes_named(g, p, ms, t, None)),
+                    mode_value(g, p, ms, Some(c), &dctx, cols),
+                )
+            })
+            .collect();
+        order.sort_by(|a, b| b.1.cmp(&a.1).then(b.2.total_cmp(&a.2)));
+        order.into_iter().take(k).map(|x| x.0).collect()
+    };
+    Ok(())
+}
+
+/// Permanent targets of the modes already chosen, rather than the union of every mode.
+pub fn chosen_mode_allows(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx, m: PermId) -> bool {
+    if ctx.modes.is_empty() {
+        return true;
+    }
+    abilities(g, c).iter().any(|a| {
+        matches!(a, Ability::Spell { effects } if effects.iter().any(|e| {
+            e.kind == "modal" && ctx.modes.iter().any(|&i| e.modes.get(i).is_some_and(|mode| {
+                mode.iter().any(|e| {
+                    let sel = e.what.as_ref().or(match &e.to { Some(To::Sel(s)) => Some(&**s), _ => None });
+                    sel.is_some_and(|s| matches!(s.sel.as_deref(), Some("target" | "any_target"))
+                        && matches(g, p, m, s.filter.as_ref(), None))
+                })
+            }))
+        }))
     })
 }
 
@@ -1922,6 +1977,16 @@ fn run(
             }
         }
         "modal" => {
+            if !ctx.modes.is_empty() {
+                let mut picked = ctx.modes.clone();
+                picked.sort_unstable(); // modes resolve in printed order (CR 700.2d)
+                for i in picked {
+                    if let Some(mode) = e.modes.get(i) {
+                        execute(g, p, mode, src, ctx, spell, depth + 1)?;
+                    }
+                }
+                return Ok(());
+            }
             let k = (e.choose.unwrap_or(1) as usize).min(e.modes.len());
             if crate::human::is_human(g, p) {
                 let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
@@ -2158,6 +2223,7 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, by: &str) -> Res {
 /// an instant or sorcery with compiled abilities resolves
 pub fn resolve_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res {
     let mut dctx = DslCtx {
+        modes: if ctx.modes.is_empty() && ctx.mode == Some("damage") { vec![0] } else { ctx.modes.clone() },
         x: ctx.x,
         target: ctx.target,
         face: ctx.face,

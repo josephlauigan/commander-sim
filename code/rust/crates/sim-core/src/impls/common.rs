@@ -13,7 +13,7 @@ use crate::cards::{CardDb, CardDef, Colors, Types};
 use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::hooks::{fire_trigger, hooked};
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana, total_mana_spell};
+use crate::engine::mana::{can_pay, can_pay_spell, pay, total_mana, total_mana_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl::{self, Ctr, On, Path};
@@ -2476,7 +2476,7 @@ fn eat_food(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
 /// common.ADVENTURE: (the adventure half's cost (generic, pips), its removal kind, its targets)
 const ADVENTURE: [(&str, (u32, &str), &str, &str); 1] = [
     // Approximate: Petty Theft bounces a threat, then the Faerie is castable (as from exile)
-    ("Brazen Borrower", (1, "U"), "bounce", "nl"),
+    ("Brazen Borrower // Petty Theft", (1, "U"), "bounce", "nl"),
 ];
 
 /// common.adventure_options: cast an adventure card's spell half at a real threat; the creature half is the card's
@@ -2509,23 +2509,7 @@ pub fn adventure_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<
 
 fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = (CardId((arg & 0xffff) as u16), PermId((arg >> 16) as u32));
-    let Some(&(_, (generic, pips), kind, _)) = ADVENTURE.iter().find(|x| *x.0 == *g.db.get(c).name) else {
-        return Ok(false);
-    };
-    if !g.player(p).hand.contains(&c) || !g.perm(t).on_bf || !can_pay_spell(g, p, c, generic, pips, false) {
-        return Ok(false);
-    }
-    pay_spell(g, p, c, generic, pips, false)?;
-    let pl = g.player_mut(p);
-    pl.spells_this_turn += 1;
-    pl.stat("spells_cast", 1);
-    on_cast(g, p, c)?;
-    crate::glog!(g, "  {} casts the adventure of {} -> {}", player_name(g, p), g.db.get(c).name, name_of(g, t));
-    apply_removal(g, Some(p), t, kind, None)?;
-    if !g.player(p).adv_done.contains(&c) {
-        g.player_mut(p).adv_done.push(c);
-    }
-    Ok(true)
+    crate::engine::spell_modes::cast_half(g, p, c, "hand", Some("adventure"), Some(t))
 }
 
 /// pool_ai.special_options' card plays, in the Python's order: common.adventure_options, t2.evoke_options,

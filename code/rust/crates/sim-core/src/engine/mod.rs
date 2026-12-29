@@ -32,6 +32,7 @@ pub mod refs;
 pub mod remade;
 pub mod removal;
 pub mod repl;
+pub mod spell_modes;
 pub mod stack;
 pub mod turn;
 pub mod tutors;
