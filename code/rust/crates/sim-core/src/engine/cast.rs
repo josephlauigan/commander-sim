@@ -2634,7 +2634,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             p,
             Tokens {
                 warrior: t.has(Tag::Warrior),
-                sick: !t.has(Tag::Haste) && &*g.db.get(c).name != "Tempt with Vengeance",
+                sick: &*g.db.get(c).name != "Tempt with Vengeance",
                 lifelink: t.has(Tag::Toklife),
                 color: maker_colors(&t),
                 types: if t.has(Tag::Toklife) {

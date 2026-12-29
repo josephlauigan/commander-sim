@@ -2688,7 +2688,6 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
                 fly: t.has(Tag::Tokfly),
                 lifelink: !dt && !t.has(Tag::Tokp),
                 dt,
-                color: maker_colors(&t),
                 types: match &*g.db.get(cd).name {
                     "Hornet Queen" | "Nest of Scarabs" => vec!["insect"],
                     "Legion's Landing // Adanto, the First Fort"
@@ -2703,6 +2702,7 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
                     "Urza's Saga" => vec!["construct", "artifact"],
                     _ => vec![],
                 },
+                color: maker_colors(&t),
                 ..Tokens::new(n.max(0) as u32, t.int(Tag::Tokp).unwrap_or(1))
             },
         )?;

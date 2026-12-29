@@ -204,9 +204,11 @@ pub fn maskwood(g: &Game, p: PlayerId) -> bool {
 
 /// m (a creature) is every creature type: Maskwood Nexus, or Mirror Entity's "all types" this turn
 fn all_creature_types(g: &Game, m: PermId) -> bool {
-    maskwood(g, g.perm(m).owner)
-        || g.perm(m).eot_kw.contains(&"all types")
-        || (!g.perm(m).neutered && has_keyword(g, m, "changeling"))
+    let x = g.perm(m);
+    let changeling = x.cd.is_none()
+        && !x.neutered
+        && matches!(x.data.get(DataKey::Kws), Some(Val::List(kws)) if kws.contains(&Val::Str("changeling")));
+    maskwood(g, x.owner) || x.eot_kw.contains(&"all types") || changeling
 }
 
 /// m has subtype t (Mirror Entity and Maskwood Nexus make creatures every type)
