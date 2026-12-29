@@ -13,6 +13,11 @@ The deck's living list of strengths and weaknesses and what was tested.
 - **Wins:** the loops in the guide (Warren Soultrader with Gravecrawler; Mikaeus with Putrid Goblin, Plague Belcher or Yawgmoth; Nim Deathmantle with Ashnod's Altar; the life-gain pairs), Gray Merchant, Bolas's Citadel, combat.
 - **Rule 0:** 29 included Commander Spellbook combinations and 567 near-misses (fetched 2026-12-28).
 
+## 2026-12-28 (minimums): the recorded minimums confirmed by JD (no list change, not simulated)
+- **Confirmed:** all of `[deck.lurrus]` in `code/data/knowledge/deck_invariants.toml`, so a swap that changes one of these counts is now a package.
+- **New minimum:** "Soultrader loop" (Warren Soultrader and Gravecrawler, both needed, 2 of 2). With Blood Artist, Zulaport Cutthroat or Bastion of Remembrance they win without Mikaeus, and the other minimums allowed either card to be cut.
+- **KB:** `cardgen find --name Gravecrawler --full`; `cardgen find --name "Warren Soultrader" --full`; `cardgen census --deck lurrus` (data 2026-12-27, roles rules-only).
+
 ## 2026-12-28 (later): Reassembling Skeleton => Marauding Blight-Priest (JD's choice; list change only, not simulated)
 - **Why:** a third drain half for the life loop (with Exquisite Blood or Bloodthirsty Conqueror), the plan that graveyard hate does not stop. Winning pairs 4 => 6.
 - **Job gained:** each life gain drains every opponent for 1, so Blood Artist, Zulaport Cutthroat and Bastion of Remembrance drain more too. Mana value 2 => 3.
