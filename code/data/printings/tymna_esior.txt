@@ -15,7 +15,7 @@
 1 Court of Grace (cmr) 16
 1 Cyclonic Rift (2xm) 339
 1 Dance of the Dead (ice) 118
-1 Demonic Tutor (3ed) 105
+1 Demonic Tutor (cmm) 696
 1 Donate (uds) 31
 1 Doomwake Giant (jou) 66
 1 Dovin's Veto (p30a) 27
@@ -71,7 +71,7 @@
 1 Silence (sld) 7003
 1 Skyclave Apparition (soc) 173
 1 Sol Ring (sld) 2093
-1 Spire of Industry (drc) 172
+1 Spire of Industry (fic) 426
 1 Spirited Companion (neo) 38
 1 Starfield of Nyx (ori) 33
 1 Stiltzkin, Moogle Merchant (fin) 327
@@ -79,7 +79,7 @@
 1 Swords to Plowshares (ice) 54
 1 Talisman of Hierarchy (h1r) 36
 1 Talon Gates of Madara (m3c) 134
-1 Teferi's Protection (mar) 51
+1 Teferi's Protection (2x2) 424
 1 Telepathy (usg) 102
 1 Test of Endurance (jud) 29
 1 The Cruelty of Gix (dmu) 87

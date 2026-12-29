@@ -16,7 +16,7 @@ plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 - **Counts:** artifacts 24 => 25, white cards 6 => 5, Game Changers 2 => 3 (one Permanent Fast Mana).
 - **Bracket:** 4 under Wizards' 2026-12-14 Brackets update, for Mox Opal alone. Tiers stay t3-t4.
 - **Recorded minimums:** all hold. Marionette Apprentice takes Sheoldred's place and Susurian Voidborn is added in "Drain pieces Noctis waits for" (4, min 3) and "Drain engine" (6, min 4); Mox Opal takes the Signet's in "Mana artifacts" (5, min 5); the Game Changer maximum follows the bracket, 3 => 6.
-- **Ownership:** Mox Opal is `have` (from Molecule Man) and so are Marionette Apprentice and Susurian Voidborn (freed by the 2026-12-28 Lurrus merge); Ornithopter is `proxy`, PROVISIONAL. **Spellbook:** refetched, 0 included, 36 near-misses.
+- **Ownership:** Mox Opal is `have` (from Molecule Man) and so are Marionette Apprentice and Susurian Voidborn (freed by the 2026-12-28 Lurrus merge); Ornithopter is `have` (JD's tagged list of 2026-12-29). That list tags every card Have or Getting: 84 `have`, no proxies. **Spellbook:** refetched, 0 included, 36 near-misses.
 - **Engine facts (after the verdict):** Marionette Apprentice, Susurian Voidborn, Mox Opal and Ornithopter are Full (the AI always makes the Servo). No sim.
 - **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck noctis --swap` with the pairs (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 

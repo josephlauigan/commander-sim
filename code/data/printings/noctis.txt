@@ -8,9 +8,9 @@
 1 Baleful Strix (blc) 86
 1 Barrin, Master Wizard (usg) 63
 1 Bösium Strip (wth) 147
-1 Caves of Koilos (m15) 241
+1 Caves of Koilos (drc) 148
 1 Chromatic Star (tsp) 251
-1 Command Tower (scd) 297
+1 Command Tower (sld) 1697
 1 Corpse Dance (tmp) 116
 1 Counterspell (wc00) tvdl61b
 1 Cryogen Relic (eoe) 52
@@ -19,7 +19,7 @@
 1 Deadly Dispute (sld) 2091
 1 Emet-Selch of the Third Seat (fic) 473
 1 Emry, Lurker of the Loch (peld) 43p
-1 Entomb (dmr) 304
+1 Entomb (mp2) 23
 1 Exsanguinate (cmm) 638
 1 Fact or Fiction (dmr) 283
 1 Fatal Push (fca) 9
@@ -44,10 +44,11 @@
 1 Mindbreak Trap (mar) 11
 1 Mox Opal (2xm) 275
 1 Mycosynth Golem (slz) 350
-1 Myr Battlesphere (tdc) 322
+1 Myr Battlesphere (c18) 212
 1 Mystic Sanctuary (eld) 247
 1 Noctis, Prince of Lucis (fin) 401
 1 Noxious Gearhulk (tdc) 191
+1 Ornithopter (dmr) 386
 1 Pactdoll Terror (dft) 99
 1 Path of Ancestry (fic) 411
 1 Phyrexian Metamorph (2xm) 341
@@ -62,10 +63,10 @@
 1 Skullclamp (sld) 1663
 1 Smothering Tithe (p22) 5
 1 Snapcaster Mage (inr) 478
-1 Sol Ring (slz) 356
+1 Sol Ring (fdc) 286
 1 Solemn Simulacrum (m21) 319
 1 Spire of Industry (brc) 203
-1 Sunken Hollow (trc) 564
+1 Sunken Hollow (drc) 174
 7 Swamp (3ed) 300
 1 Susurian Voidborn (eoe) 118
 1 Talisman of Dominance (mic) 164
@@ -82,5 +83,5 @@
 1 Unwinding Clock (brr) 61
 1 Urza's Saga (mh2) 259
 1 Urza, Lord High Artificer (cmm) 502
-1 Watery Grave (trk) 306
+1 Watery Grave (eoe) 286
 1 Yawgmoth's Will (usg) 171

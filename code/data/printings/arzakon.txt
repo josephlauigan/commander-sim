@@ -3,7 +3,7 @@
 1 Aggravated Assault (sld) 1983
 1 Arcane Signet (soc) 127
 1 Arzakon (mbc) 33
-1 Basalt Monolith (ltc) 274
+1 Basalt Monolith (3ed) 235
 1 Beseech the Mirror (woe) 82
 1 Blightsteel Colossus (mbs) 99
 1 Blood Crypt (trk) 278
@@ -56,8 +56,9 @@
 1 Night's Whisper (slz) 169
 1 Orim's Chant (mh3) 323
 1 Overgrown Tomb (trk) 289
-1 Pact of Negation (tsr) 77
+1 Pact of Negation (mb2) 169
 1 Path to Exile (blc) 147
+1 Pithing Needle (2x2) 397
 3 Plains (mdd) 292
 1 Planar Collapse (ulg) 18
 1 Platinum Angel (10e) 339
@@ -80,7 +81,7 @@
 1 Sword of Feast and Famine (plst) 2XM-296
 1 Swords to Plowshares (ice) 54
 1 Tainted Pact (slc) 59
-1 Teferi's Protection (2x2) 424
+1 Teferi's Protection (sta) 74
 1 Teferi, Time Raveler (rvr) 232
 1 Temple Garden (trk) 301
 1 Tinker (plst) ULG-45
