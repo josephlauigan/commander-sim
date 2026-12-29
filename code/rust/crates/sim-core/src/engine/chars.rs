@@ -152,8 +152,26 @@ pub const ALL_TYPES: [&str; 19] = [
     "druid",
     "spirit",
 ];
-pub const NONCREATURE_TYPES: [&str; 9] =
-    ["aura", "equipment", "vehicle", "saga", "treasure", "food", "clue", "curse", "shrine"];
+pub const NONCREATURE_TYPES: [&str; 18] = [
+    "aura",
+    "equipment",
+    "vehicle",
+    "saga",
+    "treasure",
+    "food",
+    "clue",
+    "curse",
+    "shrine",
+    "artifact",
+    "battle",
+    "creature",
+    "enchantment",
+    "instant",
+    "kindred",
+    "land",
+    "planeswalker",
+    "sorcery",
+];
 
 /// m's subtypes (lower case): printed for Scryfall-built cards, set on tokens by their maker (Python's `subtypes`)
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {

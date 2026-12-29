@@ -223,6 +223,9 @@ fn upkeep_tokens_keep_saproling_types_and_changeling() {
         assert_eq!(made.len(), 1);
         assert!(has_type(&g, made[0], "shapeshifter"));
         assert!(has_type(&g, made[0], "elf") && has_type(&g, made[0], "dragon"), "human {human}");
+        for ty in ["artifact", "land", "enchantment", "creature", "equipment"] {
+            assert!(!has_type(&g, made[0], ty), "changeling does not give the card type {ty}, human {human}");
+        }
     }
 }
 
