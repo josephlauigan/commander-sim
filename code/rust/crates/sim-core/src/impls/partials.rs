@@ -2454,21 +2454,63 @@ fn vault_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 /// Full: digs five at a time for 1 life each until a wanted card turns up, then stacks it on top
 fn vault(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    let person = crate::human::is_human(g, p);
     let wish = crate::ai::plans::wish_list(g, p);
-    for i in 0..6 {
+    let mut digs = 0;
+    loop {
+        g.tick()?;
         let top = crate::ai::topdeck::look(g, p, 5);
         if top.is_empty() {
             return Ok("gy");
         }
-        if top.iter().any(|x| wish.contains(x)) || i == 5 || g.player(p).life <= 15 || g.player(p).library.len() < 10 {
+        let repeat = crate::engine::mana::can_pay_life(g, p, 1)
+            && if person {
+                let names = top.iter().map(|&c| g.db.get(c).name.to_string()).collect::<Vec<_>>().join(", ");
+                crate::human::choices::yes_no(
+                    g,
+                    p,
+                    &format!(
+                        "Lim-Dûl's Vault: {names}. Would you pay 1 life to put these on the bottom and look again?"
+                    ),
+                )?
+            } else {
+                digs < 5
+                    && !top.iter().any(|x| wish.contains(x))
+                    && g.player(p).life > 15
+                    && g.player(p).library.len() >= 5
+            };
+        let mut left = top;
+        let mut order = vec![];
+        if person {
+            while left.len() >= 2 {
+                let labels = left.iter().map(|&c| crate::human::choices::card_label(g, c)).collect::<Vec<_>>();
+                let place = if repeat { "bottom" } else { "top" };
+                let k = crate::human::choices::choose_one(
+                    g,
+                    p,
+                    "choose",
+                    &format!("Lim-Dûl's Vault: which card goes on the {place} next?"),
+                    &labels,
+                )?;
+                order.push(left.remove(k));
+            }
+        }
+        order.extend(left);
+        if repeat {
+            // The cost and the bottom order are chosen before anything is paid.
+            lose_life(g, p, 1, Some(p), "other", Some(false))?;
+            g.player_mut(p).library.splice(0..0, order);
+            digs += 1;
+        } else {
             shuffle_library(g, p);
-            crate::ai::topdeck::arrange(g, p, &top);
+            if person {
+                g.player_mut(p).library.extend(order.into_iter().rev());
+            } else {
+                crate::ai::topdeck::arrange(g, p, &order);
+            }
             return Ok("gy");
         }
-        g.player_mut(p).library.splice(0..0, top);
-        lose_life(g, p, 1, Some(p), "other", None)?;
     }
-    Ok("gy")
 }
 
 // ======================================================== Loran of the Third Path

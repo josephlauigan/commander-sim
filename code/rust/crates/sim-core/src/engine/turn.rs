@@ -770,7 +770,9 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         g.player_mut(p).ring_prot = false; // The One Ring's protection ends as its controller's turn starts
         crate::glog!(g, "  {} no longer has protection from everything", g.player(p).name);
     }
-    g.player_mut(p).life_locked = false; // Teferi's Protection
+    if !g.player(p).life_lock_eot {
+        g.player_mut(p).life_locked = false; // Teferi's Protection ends as this turn begins, unlike a current-turn lock.
+    }
     if !g.player(p).suspended.is_empty() {
         cardcode::suspend_upkeep(g, p)?; // suspend (Profane Tutor)
     }
@@ -810,7 +812,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
             crate::engine::mana::can_pay_life(g, p, cost)
                 && crate::human::choices::yes_no(g, p, &format!("Glacial Chasm: pay {cost} life to keep it?"))?
         } else {
-            g.player(p).life - cost >= 10 && chasm_threatened(g, p)
+            crate::engine::mana::can_pay_life(g, p, cost) && g.player(p).life - cost >= 10 && chasm_threatened(g, p)
         };
         if pay {
             lose_life(g, p, cost, Some(p), "other", None)?;

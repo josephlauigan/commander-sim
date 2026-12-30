@@ -250,3 +250,133 @@ fn cancelling_a_cast_keeps_previous_payment_record() {
     human::cast(&mut g, P, c, "hand").unwrap();
     assert_eq!((g.mana_spent, g.mana_colored), (7, true));
 }
+
+#[test]
+fn vault_never_pays_a_locked_life_total_and_a_person_can_stop() {
+    for human_seat in [false, true] {
+        let mut g = board();
+        g.player_mut(P).life_locked = true;
+        if human_seat {
+            person(&mut g, vec!["no"]);
+        }
+        let c = card(&g, "Lim-Dûl's Vault");
+        let f = g.registry.get(c).unwrap().resolve.unwrap();
+        f(&mut g, P, c, &Default::default()).unwrap();
+        assert_eq!(g.player(P).life, 40, "person={human_seat}");
+    }
+    let mut g = board();
+    let h = person(&mut g, vec!["no"]);
+    let c = card(&g, "Lim-Dûl's Vault");
+    let f = g.registry.get(c).unwrap().resolve.unwrap();
+    f(&mut g, P, c, &Default::default()).unwrap();
+    assert_eq!(g.player(P).life, 40);
+    assert!(h.seen.lock().unwrap().iter().any(|(p, _)| p.contains("pay 1 life")));
+}
+
+#[test]
+fn chasm_and_redirect_cannot_buy_effects_with_locked_life() {
+    let mut g = board();
+    let c = card(&g, "Redirect Lightning");
+    g.player_mut(P).hand.push(c);
+    g.player_mut(P).mana.add(Kind::R, 1);
+    g.player_mut(P).life_locked = true;
+    assert_eq!(sim_core::impls::t6_redirects::redirect_lightning_life(&g, P), None);
+    for human_seat in [false, true] {
+        let mut g = board();
+        lands(&mut g, P, "Glacial Chasm", 1, false);
+        lands(&mut g, P, "Wastes", 1, false);
+        body(&mut g, Q, 30, 30);
+        g.player_mut(P).life_locked = true;
+        g.player_mut(P).life_lock_eot = true;
+        if human_seat {
+            person(&mut g, vec!["yes"]);
+        }
+        turn::upkeep(&mut g, P).unwrap();
+        assert_eq!(g.player(P).life, 40);
+        assert!(!sim_core::engine::values::chasm(&g, P), "person={human_seat}");
+    }
+}
+
+#[test]
+fn combat_draws_wait_until_damage_state_actions() {
+    let mut g = table(&["mikaeus", "cloud"]);
+    g.round = 6;
+    (g.active, g.step) = (Some(P), Step::Combat);
+    for p in [P, Q] {
+        g.player_mut(p).hand.clear();
+    }
+    g.player_mut(P).library.clear();
+    g.player_mut(Q).life = 1;
+    let a = body(&mut g, P, 3, 3);
+    g.player_mut(P).insight = Some((g.turn_stamp(), a));
+    combat::resolve_blocks(&mut g, P, vec![a], Q, vec![], &mut 0).unwrap();
+    life::check_state(&mut g).unwrap();
+    assert_eq!(g.winner, Some(P), "the defender loses before the draw trigger resolves");
+    assert!(!g.player(P).decked);
+}
+
+#[test]
+fn krrik_pays_ability_symbols_and_a_person_can_cancel() {
+    use sim_core::engine::mana;
+    for human_seat in [false, true] {
+        for locked in [false, true] {
+            let mut g = board();
+            perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+            g.player_mut(P).mana.add(Kind::C, 1);
+            g.player_mut(P).life_locked = locked;
+            if human_seat {
+                person(&mut g, vec!["2 life"]);
+            }
+            assert_eq!(mana::can_pay(&g, P, 1, "B", false), !locked);
+            assert_eq!(mana::pay(&mut g, P, 1, "B", false).unwrap(), !locked);
+            assert_eq!(g.player(P).life, if locked { 40 } else { 38 });
+        }
+    }
+    let mut g = board();
+    perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+    person(&mut g, vec!["cancel"]);
+    g.player_mut(P).mana.add(Kind::C, 1);
+    assert!(!mana::pay(&mut g, P, 1, "B", false).unwrap());
+    assert_eq!(g.player(P).life, 40);
+    assert_eq!(g.player(P).mana.total(), 1);
+}
+
+#[test]
+fn several_life_lands_are_budgeted_as_one_payment() {
+    use sim_core::engine::mana;
+    for shelter in [false, true] {
+        let mut g = board();
+        if shelter {
+            perm(&mut g, P, "Platinum Angel");
+        }
+        lands(&mut g, P, "Mana Confluence", 1, false);
+        lands(&mut g, P, "Horizon Canopy", 1, false);
+        g.player_mut(P).life = 2;
+        assert_eq!(mana::can_pay(&g, P, 2, "", false), shelter);
+        assert_eq!(mana::pay(&mut g, P, 2, "", false).unwrap(), shelter);
+        assert_eq!(g.player(P).life, if shelter { 0 } else { 2 });
+        assert!(shelter || g.player(P).lands.iter().all(|&l| !g.perm(l).tapped));
+    }
+}
+
+#[test]
+fn a_persons_handwritten_ability_offers_krrik_life_and_cancellation() {
+    for cancel in [false, true] {
+        let mut g = board();
+        perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+        let m = perm(&mut g, P, "Syr Konrad, the Grim");
+        g.player_mut(P).mana.add(Kind::C, 1);
+        person(&mut g, vec![if cancel { "cancel" } else { "2 life" }]);
+        let acts = sim_core::human::model_gaps_a4::abilities(&g, P, m, "Syr Konrad, the Grim").unwrap();
+        let why = (acts[0].act)(&mut g, P, m).unwrap();
+        if cancel {
+            assert_eq!(g.player(P).life, 40);
+            assert_eq!(g.player(P).library.len(), 100);
+            assert_eq!(g.player(P).mana.total() + g.player(P).pool.total(), 1);
+        } else {
+            assert!(why.is_none(), "{why:?}");
+            assert_eq!(g.player(P).life, 38);
+            assert_eq!(g.player(P).library.len(), 99);
+        }
+    }
+}

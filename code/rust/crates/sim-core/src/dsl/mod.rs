@@ -2661,7 +2661,8 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
         gn += k * xv;
         LAST_X.with(|c| c.set(xv as i32));
     }
-    let payable = can(g, gn);
+    let payable =
+        can(g, gn) && !crate::engine::mana::ability_payments(g, p, gn, &pips, cost.life.unwrap_or(0), false).is_empty();
     if !payable {
         return Ok(false);
     }
@@ -2676,14 +2677,23 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
         }
     }
     if land_tap {
-        crate::impls::lands::pay_without(g, p, src, gn, &pips)?;
+        g.perm_mut(src).tapped = true;
+        let paid = crate::engine::mana::pay_ability(g, p, gn, &pips, cost.life.unwrap_or(0), false);
+        g.perm_mut(src).tapped = false;
+        if !paid? {
+            return Ok(false);
+        }
     } else if self_tap {
         g.perm_mut(src).tapped = true;
-        let paid = pay(g, p, gn, &pips, false);
+        let paid = crate::engine::mana::pay_ability(g, p, gn, &pips, cost.life.unwrap_or(0), false);
         g.perm_mut(src).tapped = false; // the {T} cost below taps it, with its tap triggers
-        paid?;
+        if !paid? {
+            return Ok(false);
+        }
     } else {
-        pay(g, p, gn, &pips, false)?;
+        if !crate::engine::mana::pay_ability(g, p, gn, &pips, cost.life.unwrap_or(0), false)? {
+            return Ok(false);
+        }
     }
     if cost.tap == Some(true) {
         g.perm_mut(src).tapped = true;

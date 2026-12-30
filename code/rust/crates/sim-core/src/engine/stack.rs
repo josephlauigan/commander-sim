@@ -383,6 +383,7 @@ fn call(g: &mut Game, t: &Trigger) -> Res {
     // the trigger's permanent is the source of the damage it deals; what that damage triggers waits for the loop that
     // resolves this trigger (CR 603.3)
     let r = crate::impls::noncombat_damage::resolving(g, t.src, |g| match &t.act {
+        TrigAct::CombatCards { p, a, d, dmg } => crate::cardcode::combat_damage_cards(g, *p, *a, *d, *dmg),
         TrigAct::JaxisDraw { p } => crate::engine::zones::draw(g, *p, 1, false),
         TrigAct::RivazExile { m } => crate::impls::t45_urdragon::rivaz_exile(g, *m),
         TrigAct::WarpExile { caster, m } => crate::impls::generic_paths::warp_exile(g, *caster, *m),
@@ -551,6 +552,7 @@ const GAME_READ_STAT_PREFIXES: [&str; 2] = ["ty_tn_", "thanos|powerup"];
 fn act_kind(t: &Trigger) -> String {
     match &t.act {
         TrigAct::Hook { event, .. } => format!("{event:?}"),
+        TrigAct::CombatCards { .. } => "CombatDamageCards".into(),
         TrigAct::JaxisDraw { .. } => "JaxisDraw".into(),
         TrigAct::RivazExile { .. } => "RivazExile".into(),
         TrigAct::WarpExile { .. } => "WarpExile".into(),

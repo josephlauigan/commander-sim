@@ -710,6 +710,14 @@ pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, d: PlayerId, a
     crate::impls::t4::ninjutsu(g, p, atk, d, assign)
 }
 
+/// Whether a legacy granted damage trigger or emblem has something to resolve for this hit.
+pub fn has_combat_damage_cards(g: &Game, p: PlayerId, a: PermId) -> bool {
+    g.player(p).insight == Some((g.turn_stamp(), a))
+        || g.perm(a).eot_kw.contains(&"heirloom_draw")
+        || g.perm(a).data.truthy(crate::state::DataKey::Cipher)
+        || g.player(p).emblems.iter().any(|&e| matches!(e, "vraska" | "kaito"))
+}
+
 /// partials.insight_draw (Hunter's Insight) and rules.emblem_combat (Vraska's and Kaito's emblems) on combat damage
 pub fn combat_damage_cards(g: &mut Game, p: PlayerId, a: PermId, d: PlayerId, dmg: i32) -> Res {
     crate::impls::partials::insight_draw(g, p, a, dmg)?;

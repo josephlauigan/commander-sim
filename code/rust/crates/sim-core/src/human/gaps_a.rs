@@ -47,8 +47,8 @@ fn tap_ok(g: &Game, m: PermId, creature: bool) -> Why {
     None
 }
 
-fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Why {
-    mana::pay_from_pool(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
+fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Res<Why> {
+    Ok(mana::pay_ability_from_pool(g, p, gn, pips)?.map(|why| format!("Can't activate {what}. {why}")))
 }
 
 fn sorcery(g: &Game, p: PlayerId, what: &str) -> Why {
@@ -277,7 +277,7 @@ fn bolas_flip(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = sorcery(g, p, "Nicol Bolas") {
         return Ok(Some(why));
     }
-    if let Some(why) = mana::cost_problem(g, p, 4, "UBR") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 4, "UBR") {
         return Ok(Some(format!("Can't activate Nicol Bolas. {why}")));
     }
     if !card_models::bolas_flip(g, m, p, 0)? {
@@ -293,7 +293,7 @@ fn thanos_power_up(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(Some("Thanos has already powered up (each power-up ability may be activated only once).".into()));
     }
     let (gn, pips) = t6_thanos::cost(g, m);
-    if let Some(why) = mana::cost_problem(g, p, gn, pips) {
+    if let Some(why) = mana::ability_cost_problem(g, p, gn, pips) {
         return Ok(Some(format!("Can't activate Thanos' power-up. {why}")));
     }
     if !t6_thanos::thanos_go(g, m, p, 0)? {
@@ -309,7 +309,7 @@ fn scion_search(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             "Scion of the Ur-Dragon is a copy of another card and has lost this ability for the turn.".into(),
         ));
     }
-    if let Some(why) = pay(g, p, 2, "", "Scion of the Ur-Dragon") {
+    if let Some(why) = pay(g, p, 2, "", "Scion of the Ur-Dragon")? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates Scion of the Ur-Dragon", pname(g, p));
@@ -358,7 +358,7 @@ fn hoard_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 
 // ------------------------------------------------------------------ Faerie Mastermind
 fn mastermind_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = pay(g, p, 3, "U", "Faerie Mastermind") {
+    if let Some(why) = pay(g, p, 3, "U", "Faerie Mastermind")? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates Faerie Mastermind: each player draws a card", pname(g, p));
@@ -466,7 +466,7 @@ fn arisen() -> Vec<PermAbility> {
 }
 
 fn sneak_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = pay(g, p, 0, "R", "Sneak Attack") {
+    if let Some(why) = pay(g, p, 0, "R", "Sneak Attack")? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates Sneak Attack", pname(g, p));
@@ -514,7 +514,7 @@ fn amulet_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(Some("You have no creature card in your hand.".into()));
     }
     let cost = crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0);
-    if let Some(why) = pay(g, p, cost, "", "Quicksilver Amulet") {
+    if let Some(why) = pay(g, p, cost, "", "Quicksilver Amulet")? {
         return Ok(Some(why));
     }
     g.perm_mut(m).tapped = true; // the cost

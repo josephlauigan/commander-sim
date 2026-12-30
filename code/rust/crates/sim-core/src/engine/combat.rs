@@ -1482,7 +1482,13 @@ fn resolve_damage(
                         fire_trigger(g, Event::CombatDamage, Call::CombatDamage { p, a, d, dmg })?;
                         crate::impls::noncombat_damage::combat_dealt(g, p, a, d, dmg)?;
                     }
-                    cardcode::combat_damage_cards(g, p, a, d, dmg)?; // Insight, emblems
+                    if cardcode::has_combat_damage_cards(g, p, a) {
+                        let mut t =
+                            crate::hooks::Trigger::new(p, Some(a), crate::hooks::TrigAct::CombatCards { p, a, d, dmg });
+                        t.known = true;
+                        t.name = Some("combat damage abilities");
+                        crate::engine::stack::queue_triggers(g, vec![t])?;
+                    }
                     if g.monarch == Some(d) {
                         cardcode::become_monarch(g, p)?;
                     }

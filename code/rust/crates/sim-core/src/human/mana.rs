@@ -445,6 +445,22 @@ pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pi
     result
 }
 
+/// Affordability of an ability's cost, including a person's independent K'rrik choices.
+pub fn ability_cost_problem(g: &Game, p: PlayerId, generic: u32, pips: &str) -> Option<String> {
+    if !crate::engine::mana::ability_payments(g, p, generic, pips, 0, false).is_empty() {
+        return None;
+    }
+    cost_problem(g, p, generic, pips).or_else(|| Some("You can't pay the life cost.".into()))
+}
+
+pub fn pay_ability_from_pool(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Res<Option<String>> {
+    if pips.contains('B') && crate::impls::krrik::out(g, p) {
+        return Ok((!crate::engine::mana::pay_ability(g, p, generic, pips, 0, false)?)
+            .then(|| "Payment cancelled or unaffordable.".into()));
+    }
+    Ok(pay_from_pool(g, p, generic, pips))
+}
+
 pub fn cost_problem(g: &Game, p: PlayerId, generic: u32, pips: &str) -> Option<String> {
     let pool = gathered(g, p);
     if pool.can_pay(g, p, generic, pips) {

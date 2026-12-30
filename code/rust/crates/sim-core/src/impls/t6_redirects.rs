@@ -73,7 +73,10 @@ pub fn redirect_lightning_life(g: &Game, p: PlayerId) -> Option<bool> {
     let c = g.db.id("Redirect Lightning")?;
     if can_pay_spell(g, p, c, 2, "R", false) {
         Some(false)
-    } else if can_pay_spell(g, p, c, 0, "R", false) && g.player(p).life > 10 {
+    } else if can_pay_spell(g, p, c, 0, "R", false)
+        && g.player(p).life > 10
+        && crate::engine::mana::can_pay_life(g, p, 5)
+    {
         Some(true)
     } else {
         None

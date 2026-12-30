@@ -792,7 +792,77 @@ fn fits_shape(w: &Unit, col: &str, c: char) -> bool {
     }
 }
 
+/// Life charged by a land's selected mana ability, separate from damage and granted free abilities.
+fn land_payment_life(g: &Game, w: Unit, n: u32, col: &str) -> i32 {
+    let Source::Land(l) = w.src else { return 0 };
+    if n == 0 || moon_land(g, l) || granted_use(g, l, w, n, col) {
+        return 0;
+    }
+    let p = g.perm(l).owner;
+    if lands_any_colour(g, p) || crate::engine::chars::leyline(g, p) || crate::cardcode::dryad_colors(g, p) {
+        return 0;
+    }
+    let basic = crate::engine::chars::lands_are(g, 'B') || crate::engine::chars::lands_are(g, 'G');
+    if basic
+        && col.chars().all(|c| {
+            (c == 'B' && crate::engine::chars::lands_are(g, 'B'))
+                || (c == 'G' && crate::engine::chars::lands_are(g, 'G'))
+        })
+    {
+        return 0;
+    }
+    match &*g.db.get(g.perm(l).card()).name {
+        "Hall of the Bandit Lord" => 3,
+        "Boseiju, Who Shelters All" => 2,
+        "Mana Confluence" | "Mount Doom" | "Horizon Canopy" | "Silent Clearing" | "Sunbaked Canyon"
+        | "Waterlogged Grove" | "Fiery Islet" => 1,
+        "Spire of Industry" | "Starting Town" | "Voldaren Estate" if !col.is_empty() => 1,
+        _ => 0,
+    }
+}
+
+fn life_land(g: &Game, l: PermId) -> bool {
+    matches!(
+        &*g.db.get(g.perm(l).card()).name,
+        "Hall of the Bandit Lord"
+            | "Boseiju, Who Shelters All"
+            | "Mana Confluence"
+            | "Mount Doom"
+            | "Horizon Canopy"
+            | "Silent Clearing"
+            | "Sunbaked Canyon"
+            | "Waterlogged Grove"
+            | "Fiery Islet"
+            | "Spire of Industry"
+            | "Starting Town"
+            | "Voldaren Estate"
+    )
+}
+
 pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
+    let budget_ok = |used: &[u32], col: &[String], i: usize, more: u32, pip: Option<char>| {
+        let life: i32 = u
+            .iter()
+            .enumerate()
+            .map(|(j, w)| {
+                let mut cols = col[j].clone();
+                if j == i {
+                    if let Some(c) = pip {
+                        cols.push(c);
+                    }
+                }
+                land_payment_life(g, *w, used[j] + if j == i { more } else { 0 }, &cols)
+            })
+            .sum();
+        if life == 0 {
+            return true;
+        }
+        let payer = u.iter().find_map(|w| match w.src {
+            Source::Land(l) => Some(g.perm(l).owner),
+            _ => None,
+        });
+        payer.is_none_or(|p| crate::impls::lands::may_pay(g, p, life))
+    };
     let mut rem: Vec<u32> = u.iter().map(|w| w.amt).collect();
     let mut used = vec![0u32; u.len()];
     let mut col = vec![String::new(); u.len()];
@@ -815,7 +885,11 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
         for (i, w) in u.iter().enumerate() {
             // a unit of several mana pays only the colours it can make together (`Shape`): one colour for a Lotus, one
             // of each for a Karoo; the plain case (the common one) is just `fits`
-            if rem[i] > 0 && fits(w, c) && (w.shape == Shape::Free || fits_shape(w, &col[i], c)) {
+            if rem[i] > 0
+                && fits(w, c)
+                && (w.shape == Shape::Free || fits_shape(w, &col[i], c))
+                && budget_ok(&used, &col, i, 1, Some(c))
+            {
                 // a Lotus already paying a colour is that colour only
                 let colours = if w.shape == Shape::One && !col[i].is_empty() { 1 } else { w.cols.count() };
                 // on a tie, a land's Leyline ability (one mana, the land's own is lost) goes after a plain source
@@ -848,7 +922,7 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
         type Key = (bool, bool, bool, bool, u32, u32, i64); // Karn's mana first, Treasure last, pain late, rocks after lands (Emrakul), waste, colours, scarcity
         let mut best: Option<(usize, Key)> = None;
         for (i, w) in u.iter().enumerate() {
-            if rem[i] == 0 {
+            if rem[i] == 0 || !budget_ok(&used, &col, i, rem[i].min(need), None) {
                 continue;
             }
             // an untouched Alt land with a colourless own ability pays one generic mana with Leyline's ability: no waste, no damage
@@ -880,12 +954,41 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
     Some((used, col))
 }
 
-pub fn can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> bool {
+fn can_pay_mana(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> bool {
     if crate::human::is_human(g, p) {
-        return crate::human::mana::pool_can_pay(g, p, generic, pips); // practice mode: from the person's pool
+        return crate::human::mana::pool_can_pay(g, p, generic, pips);
     }
-    let u = mana_units(g, p, convoke);
-    plan_pay(g, &u, generic, pips).is_some()
+    plan_pay(g, &mana_units(g, p, convoke), generic, pips).is_some()
+}
+
+/// All K'rrik substitutions for a non-spell cost, with any other life cost checked in the same sum.
+pub fn ability_payments(
+    g: &Game,
+    p: PlayerId,
+    generic: u32,
+    pips: &str,
+    besides: i32,
+    convoke: bool,
+) -> Vec<(i32, String)> {
+    let phy: String =
+        if crate::impls::krrik::out(g, p) { pips.chars().filter(|&c| c == 'B').collect() } else { String::new() };
+    symbol_choices(pips, &phy)
+        .into_iter()
+        .filter(|(life, left)| {
+            can_pay_life(g, p, life.saturating_add(besides))
+                && (crate::human::is_human(g, p)
+                    || *life == 0
+                    || g.player(p).life - life >= crate::impls::krrik::LIFE_FLOOR)
+                && can_pay_mana(g, p, generic, left, convoke)
+        })
+        .collect()
+}
+
+pub fn can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> bool {
+    if paying(g).is_none() && pips.contains('B') && crate::impls::krrik::out(g, p) {
+        return !ability_payments(g, p, generic, pips, 0, convoke).is_empty();
+    }
+    can_pay_mana(g, p, generic, pips, convoke)
 }
 
 /// Affordability for a spell, including sources restricted to casting it and the colours its mana hooks give for it.
@@ -915,6 +1018,36 @@ pub fn total_mana_spell(g: &Game, p: PlayerId, c: CardId, convoke: bool) -> u32 
 
 /// p pays the cost; false (nothing paid) if it can't
 pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
+    if paying(g).is_none() && pips.contains('B') && crate::impls::krrik::out(g, p) {
+        return pay_ability(g, p, generic, pips, 0, convoke);
+    }
+    pay_mana(g, p, generic, pips, convoke)
+}
+
+/// Pay an ability's mana and K'rrik substitutions; other life is reserved, and paid by the caller.
+pub fn pay_ability(g: &mut Game, p: PlayerId, generic: u32, pips: &str, besides: i32, convoke: bool) -> Res<bool> {
+    let ways = ability_payments(g, p, generic, pips, besides, convoke);
+    if ways.is_empty() {
+        return Ok(false);
+    }
+    let k = if crate::human::is_human(g, p) {
+        let phy: String = pips.chars().filter(|&c| c == 'B').collect();
+        let Some(k) = crate::human::mana::ask_way(g, p, "K'rrik: ability cost", &phy, &ways)? else { return Ok(false) };
+        k
+    } else {
+        0
+    };
+    let (life, left) = &ways[k];
+    if !pay_mana(g, p, generic, left, convoke)? {
+        return Ok(false);
+    }
+    if *life > 0 {
+        lose_life(g, p, *life, Some(p), "life", Some(false))?;
+    }
+    Ok(true)
+}
+
+fn pay_mana(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
     if crate::human::is_human(g, p) {
         let ok = crate::human::mana::pay_from_pool(g, p, generic, pips).is_none();
         if ok {
@@ -1155,17 +1288,26 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             if !granted {
                 mana_rider(g, w.src, w);
             }
+            let life = land_payment_life(g, w, n, col);
+            if life > 0 {
+                lose_life(g, p, life, Some(p), "life", Some(false))?;
+            }
             g.perm_mut(l).tapped = true;
             g.tap_cols = Colors::from_letters(col);
-            if !moon_land(g, l) && (!granted || TAP_TRIGGER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name)) {
+            if !life_land(g, l)
+                && !moon_land(g, l)
+                && (!granted || TAP_TRIGGER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name))
+            {
                 cardcode::on_tap_land(g, p, l, n)?;
             }
             let t = &g.db.get(g.perm(l).card()).tags;
             let plain = moon_land(g, l); // Blood Moon: no Tomb damage, no pain
             // Leyline's one mana of any colour from Ancient Tomb deals no damage (`Shape::Alt`)
             let own = !matches!(w.shape, Shape::Alt(a) if !alt_uses_own(a, n, col));
-            let (tomb, pain) =
-                (!plain && own && t.has(Tag::Tomb) && !exigent_grant(g, l), !plain && t.has(Tag::Pain) && !granted);
+            let (tomb, pain) = (
+                !plain && own && t.has(Tag::Tomb) && !exigent_grant(g, l),
+                !plain && t.has(Tag::Pain) && !granted && !life_land(g, l),
+            );
             if tomb {
                 lose_life(g, p, 2, Some(p), "other", Some(true))?; // Ancient Tomb deals 2 damage to you
             }

@@ -1383,6 +1383,8 @@ impl Trigger {
 /// What a trigger does when it resolves.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TrigAct {
+    /// Granted combat-damage abilities and emblems, queued before state-based actions.
+    CombatCards { p: PlayerId, a: PermId, d: PlayerId, dmg: i32 },
     /// The dies draw granted to a token by Jaxis, independent of its creator.
     JaxisDraw { p: PlayerId },
     /// A dies-exile ability granted to a spell by Rivaz.
