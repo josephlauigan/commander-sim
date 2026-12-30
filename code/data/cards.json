@@ -99995,7 +99995,7 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "pool",
+   "source": "manual",
    "unparsed": [],
    "derived": {
     "cmc": 3,

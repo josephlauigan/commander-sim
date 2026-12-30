@@ -390,6 +390,7 @@ missing = []
 # 2026-12-18 (JD, from his physical Tymna/Esior list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. List change: out Baleful Strix (`proxy`), Diabolic Intent (`proxy`); in Samut, Tyrant of Naktamun (`have`), Stiltzkin, Moogle Merchant (`have`). No spare record is kept for a card that left (JD: no spares file). No status changes.
 # 2026-12-18 (JD, plan approved 2026-12-18; list change only, not simulated): Planar Collapse (`have`; JD owns two copies, one goes to the Arzakon deck, see there; the other has no deck and no spare record) out for Telepathy (`have`: JD owns it; no printing line yet). Slot for slot: an enchantment for an enchantment, mana value 2 to 1.
 # 2026-12-29 (JD, from their own tagged list of this deck, a tag and a printing on each card; no list change): statuses and printings re-recorded from it (Have and Getting are `have`: JD: "getting means owned"; proxy is `proxy`). `proxy` => `have`: Spire of Industry; Teferi's Protection. `have` => `proxy`: Chrome Mox; Demonic Tutor; Entomb; Mana Confluence; Vampiric Tutor. Proxies 18.
+# 2026-12-29 (JD, after the tagged list; list change only, not simulated): Chrome Mox (`proxy`; its other rows are unchanged) out for Oppression (`have`: JD's copy, usg 143). Proxies 17.
 confirmed = "2026-12-29"
 # 2026-12-15 (JD): his tagged list of the Tymna/Esior deck. Out: Clutch of the Undercity. In: Planar Collapse (`have`). Flips from his tags, `proxy` to `have`: Attunement, Cyclonic Rift, Elspeth Tirel, Frantic Search, Opalescence, Parallax Wave, Pearl Medallion, The Queen of Dale. List change only, not simulated.
 # 2026-12-14 (JD, later): Dimir House Guard (`proxy`) out for Elspeth Tirel (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does).
@@ -442,6 +443,7 @@ have = [
   "Mystic Remora",
   "Mystical Tutor",
   "Opalescence",
+  "Oppression",
   "Otawara, Soaring City",
   "Parallax Wave",
   "Pearl Medallion",
@@ -478,7 +480,6 @@ have = [
   "Underworld Coinsmith",
 ]
 proxy = [
-  "Chrome Mox",
   "Concealed Courtyard",
   "Demonic Tutor",
   "Enlightened Tutor",

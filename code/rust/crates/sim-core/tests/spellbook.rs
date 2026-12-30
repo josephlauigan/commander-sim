@@ -51,6 +51,7 @@ const KNOWN_GAPS: &[(&str, &str)] = &[
     ("jin_gitaxias_retired", "4740-5089"), // Karn, the Great Creator + Aetherflux Reservoir (2026-11-27; documents/audit/retired/jin_gitaxias/FINDINGS.md)
     ("lurrus", "2292-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Viscera Seer; no catalogue line for this loop; open for JD (not accepted).
     ("lurrus", "2438-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Carrion Feeder; no catalogue line for this loop; open for JD (not accepted).
+    ("tymna_esior", "513-5034--46"), // Not a gap, a false match (2026-12-29, Chrome Mox left): Hullbreaker Horror + Sol Ring + "Permanent Castable for {C}" (Spellbook template 46: mana cost {0}, {1} or {C}). The only such permanent in the list is Sol Ring itself, which cannot fill both places, so the deck does not have this combo.
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

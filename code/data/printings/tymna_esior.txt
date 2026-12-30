@@ -5,7 +5,6 @@
 1 Caves of Koilos (dmu) 378
 1 Cemetery Tampering (snc) 418
 1 Chromatic Lantern (sld) 202
-1 Chrome Mox (2xm) 240
 1 City of Brass (2x2) 403
 1 City of Shadows (drk) 116
 1 Command Tower (sld) 7030
@@ -52,6 +51,7 @@
 1 Mystic Remora (dmr) 420
 1 Mystical Tutor (dmr) 421
 1 Opalescence (uds) 13
+1 Oppression (usg) 143
 1 Otawara, Soaring City (neo) 414
 1 Parallax Wave (plst) NEM-17
 1 Pearl Medallion (tmp) 300

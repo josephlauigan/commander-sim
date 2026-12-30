@@ -526,7 +526,7 @@ const REVIEWED = [
   ['arzakon', '!keep', 'Swamp', 'Plains', 'Sol Ring', 'Diabolic Intent', 'Silence', 'Pact of Negation', 'Near-Death Experience'],
   ['tymna_esior', '!keep', 'Talisman of Hierarchy', 'City of Shadows', 'Replenish', 'The Queen of Dale', 'Gifts Ungiven', 'The Eldest Reborn', "Hall of Heliod's Generosity"],
   ['tymna_esior', 'ship', 'City of Shadows', 'Sol Ring', 'Arcane Signet', 'Talisman of Hierarchy', 'Entomb', 'Replenish', 'Test of Endurance'],
-  ['tymna_esior', '!ship', 'Chrome Mox', 'Island', 'Swamp', 'Rhystic Study', "Hall of Heliod's Generosity", 'Cyclonic Rift', 'Elspeth Conquers Death'],
+  ['tymna_esior', '!ship', 'Talisman of Hierarchy', 'Island', 'Swamp', 'Rhystic Study', "Hall of Heliod's Generosity", 'Cyclonic Rift', 'Elspeth Conquers Death'],
   ['noctis', 'ship', 'Solemn Simulacrum', 'Imotekh the Stormlord', 'Arcane Denial', 'Deadly Dispute', 'Swamp', 'Talisman of Dominance', 'Talisman of Progress'],
   ['noctis', '!ship', 'Barrin, Master Wizard', 'Plains', 'Spire of Industry', 'Sol Ring', 'Island', 'Pactdoll Terror', 'Emet-Selch of the Third Seat'],
   ['noctis', 'keep', 'Swamp', 'Sol Ring', 'Mox Opal', 'Ornithopter', 'Damnation', 'Counterspell', 'Myr Battlesphere'],

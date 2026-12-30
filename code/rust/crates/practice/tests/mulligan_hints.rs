@@ -140,7 +140,7 @@ fn tymna_zero_lander_is_sent_back_and_the_hint_says_what_it_holds() {
         &[
             "Sol Ring",
             "Arcane Signet",
-            "Chrome Mox",
+            "Talisman of Hierarchy",
             "Demonic Tutor",
             "Restoration Angel",
             "Karmic Justice",

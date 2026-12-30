@@ -360,6 +360,25 @@
       "without": "You lose your biggest dump from hand to graveyard."
     },
     {
+      "name": "Oppression",
+      "qty": 1,
+      "cost": "{1}{B}{B}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "Whenever a player casts a spell, that player discards a card.",
+      "job": "fill",
+      "also": [],
+      "quiz": true,
+      "role": "Every spell costs its caster a card. Your own discards stock the graveyard for Replenish.",
+      "partners": [
+        "Replenish",
+        "The Eldest Reborn",
+        "Starfield of Nyx"
+      ],
+      "bad": "It makes you discard too, so it fights the Test of Endurance finish, which waits in your hand.",
+      "without": "Opponents keep their hands, and your spells no longer fill the graveyard."
+    },
+    {
       "name": "Caves of Koilos",
       "qty": 1,
       "cost": "",
@@ -416,25 +435,6 @@
       ],
       "bad": "At three mana it only adds one.",
       "without": "You lose your best colour fixer."
-    },
-    {
-      "name": "Chrome Mox",
-      "qty": 1,
-      "cost": "{0}",
-      "mv": 0,
-      "type": "Artifact",
-      "text": "Imprint — When this artifact enters, you may exile a nonartifact, nonland card from your hand.\n{T}: Add one mana of any of the exiled card's colors.",
-      "job": "mana",
-      "also": [],
-      "quiz": true,
-      "role": "A free coloured mana, paid for with a spare card in hand.",
-      "partners": [
-        "Esior, Wardwing Familiar",
-        "Mystic Remora",
-        "Grand Abolisher"
-      ],
-      "bad": "It costs a card, and with no spare nonartifact, nonland card it makes nothing.",
-      "without": "You lose your only free mana."
     },
     {
       "name": "City of Brass",
@@ -2102,13 +2102,11 @@
       "Polluted Delta",
       "Arcane Signet",
       "Chromatic Lantern",
-      "Talisman of Hierarchy",
-      "Chrome Mox"
+      "Talisman of Hierarchy"
     ],
     "blue_label": "White source",
     "rock": [
       "Sol Ring",
-      "Chrome Mox",
       "Arcane Signet",
       "Talisman of Hierarchy"
     ],
@@ -2164,10 +2162,9 @@
       "rocks_for_one": 3,
       "max": 5
     },
-    "note": "Keep three or four lands, or two with fast mana you can cast, with a white source and a tutor, engine or plan piece. Replenish, Test of Endurance or Illusions alone is not a plan. City of Shadows makes nothing early, Spire of Industry needs an artifact, and Chrome Mox is white only if you exile a white card.",
+    "note": "Keep three or four lands, or two with fast mana you can cast, with a white source and a tutor, engine or plan piece. Replenish, Test of Endurance or Illusions alone is not a plan. City of Shadows makes nothing early, and Spire of Industry needs an artifact.",
     "weak_blue": [
-      "Spire of Industry",
-      "Chrome Mox"
+      "Spire of Industry"
     ],
     "dead_lands": [
       "City of Shadows"
@@ -2308,15 +2305,15 @@
       "cards": [
         "City of Brass",
         "Underground River",
-        "Chrome Mox",
+        "Sol Ring",
         "Grand Abolisher",
         "Gifts Ungiven",
         "Replenish",
         "Frantic Search"
       ],
       "call": "keep",
-      "plan": "Turn 1: City of Brass and Chrome Mox, exiling Grand Abolisher for a white mana. Turn 2: Underground River and Esior. With a third land, Gifts for only Test of Endurance and Illusions of Grandeur at the end of a turn, then Replenish on yours.",
-      "why": "Two lands with Chrome Mox, a white source, and Gifts with Replenish. That is the shortest route to a big return.",
+      "plan": "Turn 1: City of Brass and Sol Ring. Turn 2: Underground River, then Gifts for only Test of Endurance and Illusions of Grandeur at the end of a turn. Turn 3: Replenish, with City of Brass for the white mana.",
+      "why": "Two lands with Sol Ring, a white source, and Gifts with Replenish. That is the shortest route to a big return.",
       "open": false
     },
     {
@@ -2412,7 +2409,7 @@
       ],
       "call": "ship",
       "plan": "Turn 2: The Queen of Dale or Grand Abolisher. Trouble in Pairs, Return to Dust and Replenish wait for lands that may not come.",
-      "why": "The two-drops are tempting, but the guide keeps two lands only with Sol Ring or Chrome Mox. Everything else costs four.",
+      "why": "The two-drops are tempting, but the guide keeps two lands only with Sol Ring. Everything else costs four.",
       "open": false
     }
   ],
