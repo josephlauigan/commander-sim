@@ -121,13 +121,21 @@ fn ai_grasp_does_not_pay_a_ward_and_then_drop_the_trigger_on_the_next() {
 }
 
 /// Angel of the Ruins, "exile up to two target artifacts and/or enchantments": an unpaid ward on one of the two counters
-/// the whole ability (CR 702.21a), as it now does for the Oblivion Ring family.
+/// the whole ability (CR 702.21a), as it now does for the Oblivion Ring family. A person aims at both: the AI, choosing
+/// its targets with their wards (finding 3's fix), no longer names a ward it cannot pay (fix_shared11.rs).
 #[test]
 fn angel_of_the_ruins_unpaid_ward_counters_both_exiles() {
     let mut g = four("arzakon");
     perm(&mut g, Q, "Bronze Guardian"); // other artifacts have ward {2}
     let ring = perm(&mut g, Q, "Sol Ring");
     let study = perm(&mut g, R, "Rhystic Study");
+    g.humans.add(
+        P,
+        Arc::new(sim_core::human::script::ScriptHuman::from_fn(|r| {
+            let want = if r.prompt.contains("(1 of 2)") { "Sol Ring" } else { "Rhystic" };
+            sim_core::control::Answer::Pick(r.choices.iter().position(|s| s.contains(want)).unwrap_or(0))
+        })),
+    );
     perm(&mut g, P, "Angel of the Ruins");
     stack::settle_stack(&mut g).unwrap();
     assert!(g.perm(ring).on_bf, "ward {{2}} unpaid");

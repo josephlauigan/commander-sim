@@ -6,8 +6,9 @@
 //! `cardcode::become_monarch`. Triggered abilities use `trigger_window` after their conditions (so they go on the
 //! stack); "enters with" replacements and statics run at once.
 
-use super::common::proliferate;
-use crate::cards::{CardDb, Colors};
+use super::common::{may_be_targeted, person_targets, proliferate};
+use crate::cards::{CardDb, Colors, Types};
+use crate::engine::chars::card_types;
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
@@ -234,28 +235,54 @@ fn selfpt_on(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 // ================================================================== Angel of the Ruins
 /// **Angel of the Ruins**: when it enters, exile up to two target artifacts and/or enchantments (the AI takes the
-/// opponents' two most valuable; never its own)
+/// opponents' two most valuable whose wards it pays; never its own). The opponents' candidates, best first.
 fn ruins_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
     let mut c = legal_targets(g, p, "exile", "ae", false, None);
     c.retain(|&m| g.perm(m).cd.is_some() && !g.is_creature(m));
     c.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    c.truncate(2);
     c
 }
 
+/// what a person may target: any artifact or enchantment, their own included
+fn ruins_person_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| {
+            let t = card_types(g, m);
+            (t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)) && may_be_targeted(g, p, src, m)
+        })
+        .collect()
+}
+
 fn ruins_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m != src || p != owner(g, src) || ruins_targets(g, p).is_empty() {
+    if m != src || p != owner(g, src) {
+        return Ok(());
+    }
+    let person = crate::human::is_human(g, p);
+    if if person { ruins_person_targets(g, p, src).is_empty() } else { ruins_targets(g, p).is_empty() } {
         return Ok(());
     }
     if !trigger_window(g, p, Some(src), "exile up to two artifacts and/or enchantments", Some(5.0))? {
         return Ok(());
     }
-    for t in ruins_targets(g, p) {
-        if live(g, t) {
-            apply_removal(g, Some(p), t, "exile", None)?;
+    // one ability: both wards are settled before either is exiled (CR 702.21a)
+    let targets = if person {
+        let cands = ruins_person_targets(g, p, src);
+        person_targets(g, p, "Angel of the Ruins: exile which artifact or enchantment?", &cands, 2, true)?
+    } else {
+        let ranked: Vec<(PermId, usize)> = ruins_targets(g, p).into_iter().map(|m| (m, 0)).collect();
+        crate::engine::ward::ward_picks(g, p, &ranked, &[2])
+    };
+    crate::engine::damage::targeted(g, p, &targets, |g| {
+        for &t in &targets {
+            if live(g, t) {
+                apply_removal(g, Some(p), t, "exile", None)?;
+            }
         }
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
 /// **Plainscycling {2}** ({2}, discard this card: search for a Plains, put it into your hand), at the end of the

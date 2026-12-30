@@ -449,7 +449,13 @@ pub fn hunger_pick(g: &Game, p: PlayerId, legal: &dyn Fn(&Game, PermId) -> bool)
             order.push(m);
         }
     }
-    let (a, b) = (*order.first()?, *order.get(1)?);
+    // one trigger: the two it takes are ones whose wards it pays together (CR 702.21a); both targets are mandatory, so
+    // with fewer than two such, the next in order fills the place
+    let ranked: Vec<(PermId, usize)> = order.iter().map(|&m| (m, 0)).collect();
+    let mut two = ward::ward_picks(g, p, &ranked, &[2]);
+    let fill: Vec<PermId> = order.into_iter().filter(|m| !two.contains(m)).take(2 - two.len()).collect();
+    two.extend(fill);
+    let (a, b) = (*two.first()?, *two.get(1)?);
     Some(TrigChoice::of_perm(a).and(0, Tgt::Perm(b)))
 }
 

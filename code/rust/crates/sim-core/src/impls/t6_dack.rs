@@ -29,7 +29,7 @@ use crate::engine::zones::{Enter, die, discard_cards, enter, enter_token_copy_wi
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::common::{WalkerAb, best_opp_creature, oring_exile, oring_return, walker};
+use crate::impls::common::{ExileText, WalkerAb, best_opp_creature, oring_exile, oring_return, walker};
 use crate::impls::t2::flicker_worth;
 use crate::state::{CopyExc, Ctx, DataKey, Game, Val};
 use crate::sym::intern;
@@ -39,7 +39,7 @@ use crate::sym::intern;
 /// Hunter leaves (a leaves trigger). The AI takes the best opposing creature worth taking (pval >= 1).
 fn hunter_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m == src && trigger_window(g, p, Some(src), "exile another target creature", Some(5.0))? && g.perm(src).on_bf {
-        oring_exile(g, src, p, |g, x| x != src && g.is_creature(x), false, true)?;
+        oring_exile(g, src, p, |g, x| x != src && g.is_creature(x), false, true, ExileText::UP_TO_CREATURE)?;
     }
     Ok(())
 }
@@ -60,7 +60,7 @@ fn has_sub(g: &Game, m: PermId, s: &str) -> bool {
 /// the ETB: exile up to one target non-Assassin creature until Stalker leaves the battlefield
 fn stalker_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m == src && trigger_window(g, p, Some(src), "exile a non-Assassin creature", Some(5.0))? && g.perm(src).on_bf {
-        oring_exile(g, src, p, |g, x| !has_sub(g, x, "assassin"), false, true)?;
+        oring_exile(g, src, p, |g, x| !has_sub(g, x, "assassin"), false, true, ExileText::UP_TO_CREATURE)?;
     }
     Ok(())
 }
@@ -124,7 +124,8 @@ fn is_art_or_creature(g: &Game, m: PermId) -> bool {
 /// takes the best opposing one); Channel is `touch_channel`.
 fn touch_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m == src && trigger_window(g, p, Some(src), "exile an artifact or creature", Some(5.0))? && g.perm(src).on_bf {
-        oring_exile(g, src, p, is_art_or_creature, false, false)?;
+        // "up to one target artifact or creature": a creature land is one
+        oring_exile(g, src, p, is_art_or_creature, false, false, ExileText { nonland: false, ..ExileText::UP_TO_ANY })?;
     }
     Ok(())
 }

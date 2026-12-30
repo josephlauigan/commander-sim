@@ -552,7 +552,7 @@ fn sheltered_etb(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
     if !trigger_window(g, p, Some(a), "exile a nonland permanent", Some(5.0))? || !on(g, a, p) {
         return Ok(());
     }
-    oring_exile(g, a, p, |g, m| g.perm(m).cd.is_some() || g.perm(m).token, false, false)
+    oring_exile(g, a, p, |g, m| g.perm(m).cd.is_some() || g.perm(m).token, false, false, ExileText::OPPONENTS)
 }
 
 /// Cartouche of Solidarity: a 1/1 Warrior
@@ -722,9 +722,72 @@ fn snake_umbra(g: &mut Game, src: Src, _p: PlayerId, a: PermId, _d: PlayerId, _d
     Ok(())
 }
 
+// ======================================================== targets of an ability with several, or a person's
+/// may p's ability from the permanent `src` target m: on the battlefield and phased in, no shroud, no protection from
+/// src's colours and, for another player's, no hexproof
+pub(crate) fn may_be_targeted(g: &Game, p: PlayerId, src: PermId, m: PermId) -> bool {
+    let x = g.perm(m);
+    let cols = colors_of(g, src); // (Leyline of the Guildpact recolours the source)
+    if !x.on_bf || x.phased {
+        false
+    } else if x.owner == p {
+        !crate::engine::values::untargetable_by_its_controller(g, m, cols)
+    } else {
+        !untargetable(g, m) && !protected_from(g, m, cols) && !crate::impls::tymna_cards::hexproof_from(g, m, cols)
+    }
+}
+
+/// The person picks up to `n` of `cands` as targets, one at a time; `optional` ("may", "up to"): they may stop, with
+/// none. Otherwise a target must be chosen.
+pub(crate) fn person_targets(
+    g: &Game,
+    p: PlayerId,
+    prompt: &str,
+    cands: &[PermId],
+    n: usize,
+    optional: bool,
+) -> Res<Vec<PermId>> {
+    let mut left = cands.to_vec();
+    let mut picked: Vec<PermId> = vec![];
+    for i in 0..n.min(cands.len()) {
+        let pr = if n > 1 { format!("{prompt} ({} of {n})", i + 1) } else { prompt.to_string() };
+        let Some(m) = cards::pick_perm(g, p, "target", &pr, &left, optional.then_some("no target"))? else { break };
+        left.retain(|&x| x != m);
+        picked.push(m);
+    }
+    Ok(picked)
+}
+
 // ======================================================== exile-until-it-leaves (Oblivion Ring family)
+/// What an exile-until-it-leaves ability may target, by its card's text. The AI takes opponents' permanents only; a
+/// person makes the choice the card gives.
+#[derive(Debug, Clone, Copy)]
+pub struct ExileText {
+    /// "may", "up to one": no target may be taken
+    pub optional: bool,
+    /// no "an opponent controls": their own permanents are legal targets too
+    pub own: bool,
+    /// "nonland permanent"
+    pub nonland: bool,
+}
+
+impl ExileText {
+    /// "exile target nonland permanent an opponent controls"
+    pub const OPPONENTS: ExileText = ExileText { optional: false, own: false, nonland: true };
+    /// "for each opponent, exile up to one target nonland permanent that player controls"
+    pub const UP_TO_OPPONENTS: ExileText = ExileText { optional: true, own: false, nonland: true };
+    /// "exile up to one target nonland permanent" (anyone's)
+    pub const UP_TO_ANY: ExileText = ExileText { optional: true, own: true, nonland: true };
+    /// "you may exile another target creature" (anyone's)
+    pub const UP_TO_CREATURE: ExileText = ExileText { optional: true, own: true, nonland: false };
+}
+
 /// common.oring_exile: exile the best permanent(s) opponents control until src leaves the battlefield (pred: which
-/// opposing permanents it may take)
+/// permanents its text takes). `per_opponent`: one for each of them (for each player, when the text takes their own).
+///
+/// One ability, so every ward is settled before anything is exiled (CR 702.21a). The AI takes a target only when it
+/// can pay its ward on top of those already taken, else the next best (`ward_picks`); it takes nothing worth less than
+/// 1. A person chooses (`ExileText`), and is asked each ward.
 pub fn oring_exile(
     g: &mut Game,
     src: PermId,
@@ -732,46 +795,63 @@ pub fn oring_exile(
     pred: impl Fn(&Game, PermId) -> bool,
     per_opponent: bool,
     creature_only: bool,
-) -> Res {
-    oring_exile_min(g, src, p, pred, per_opponent, creature_only, 1.0)
-}
-
-/// `oring_exile` with the AI's worth threshold given: the best candidate is exiled only when its `pval` is at least `min_value`
-/// (a person's explicit choice passes `f64::NEG_INFINITY`: any legal target they pick is exiled)
-pub fn oring_exile_min(
-    g: &mut Game,
-    src: PermId,
-    p: PlayerId,
-    pred: impl Fn(&Game, PermId) -> bool,
-    per_opponent: bool,
-    creature_only: bool,
-    min_value: f64,
+    text: ExileText,
 ) -> Res {
     let src_cd = g.perm(src).cd;
-    let pips = colors_of(g, src); // Leyline of the Guildpact recolours the Ring
+    let person = crate::human::is_human(g, p);
+    let players: Vec<PlayerId> = if person && text.own {
+        g.players.iter().filter(|q| q.alive).map(|q| q.id).collect()
+    } else {
+        g.opps(p).collect()
+    };
     let groups: Vec<Vec<PlayerId>> =
-        if per_opponent { g.opps(p).map(|q| vec![q]).collect() } else { vec![g.opps(p).collect()] };
-    let mut targets = vec![];
-    for grp in groups {
-        let cands: Vec<PermId> = grp
-            .iter()
-            .flat_map(|&o| g.player(o).perms.iter().copied())
-            .filter(|&m| {
-                !g.perm(m).phased
-                    && !untargetable(g, m)
-                    && pred(g, m)
-                    && (g.is_creature(m) || !creature_only)
-                    && !protected_from(g, m, pips)
-                    && !crate::impls::tymna_cards::hexproof_from(g, m, pips)
-            })
-            .collect();
-        if let Some(best) = max_by(&cands, |m| pval(g, m))
-            && pval(g, best) >= min_value
-        {
-            targets.push(best);
+        if per_opponent { players.iter().map(|&q| vec![q]).collect() } else { vec![players] };
+    // each group's legal targets ("another": never the source itself)
+    let cands: Vec<Vec<PermId>> = groups
+        .iter()
+        .map(|grp| {
+            grp.iter()
+                .flat_map(|&o| g.player(o).perms.iter().copied())
+                .filter(|&m| {
+                    m != src && may_be_targeted(g, p, src, m) && pred(g, m) && (g.is_creature(m) || !creature_only)
+                })
+                .collect()
+        })
+        .collect();
+    // `targets` in the order the exiles happen, `wards` in the order the wards are settled
+    let (targets, wards) = if person {
+        let what = match (text.nonland, creature_only) {
+            (true, _) => "nonland permanent",
+            (false, true) => "creature",
+            _ => "permanent",
+        };
+        let name = crate::engine::values::card_name(g, src).unwrap_or("Exile").to_string();
+        let mut picked = vec![];
+        for (grp, cs) in groups.iter().zip(&cands) {
+            let cs: Vec<PermId> = cs.iter().copied().filter(|&m| !(text.nonland && is_land_object(g, m))).collect();
+            let whose = match (per_opponent, text.own) {
+                (true, _) if grp[0] == p => " you control".to_string(),
+                (true, _) => format!(" {} controls", g.player(grp[0]).name),
+                (false, false) => " an opponent controls".to_string(),
+                _ => String::new(),
+            };
+            let prompt = format!("{name}: exile which {what}{whose}?");
+            picked.extend(person_targets(g, p, &prompt, &cs, 1, text.optional)?);
         }
-    }
-    crate::engine::damage::targeted(g, p, &targets, |g| {
+        (picked.clone(), picked)
+    } else {
+        let mut ranked: Vec<(PermId, usize)> = cands
+            .iter()
+            .enumerate()
+            .flat_map(|(i, cs)| cs.iter().map(move |&m| (m, i)))
+            .filter(|&(m, _)| pval(g, m) >= 1.0)
+            .collect();
+        ranked.sort_by(|a, b| pval(g, b.0).total_cmp(&pval(g, a.0))); // stable: the first of equals
+        let wards = crate::engine::ward::ward_picks(g, p, &ranked, &vec![1; cands.len()]);
+        let targets = cands.iter().filter_map(|cs| cs.iter().copied().find(|m| wards.contains(m))).collect();
+        (targets, wards)
+    };
+    crate::engine::damage::targeted(g, p, &wards, |g| {
         let mut exiled = vec![];
         for &m in &targets {
             let o = owner(g, m);
@@ -834,16 +914,22 @@ pub fn holds_live_exile(g: &Game, m: PermId) -> bool {
 
 /// common.oring_return: src left the battlefield: what it exiled returns (an effect ending, not a trigger)
 pub fn oring_return(g: &mut Game, src: PermId) -> Res {
-    let Some(Val::List(v)) = g.perm(src).data.get(DataKey::Oring).cloned() else { return Ok(()) };
+    oring_return_entered(g, src).map(|_| ())
+}
+
+/// `oring_return`, with the permanents that came back
+pub(crate) fn oring_return_entered(g: &mut Game, src: PermId) -> Res<Vec<PermId>> {
+    let mut back = vec![];
+    let Some(Val::List(v)) = g.perm(src).data.get(DataKey::Oring).cloned() else { return Ok(back) };
     for e in v {
         let Some((cd, o, i)) = linked(g, &e) else { continue };
         if g.player(o).alive {
             g.player_mut(o).exile.remove(i);
-            enter(g, o, cd, Enter::default())?;
+            back.push(enter(g, o, cd, Enter::default())?);
             crate::glog!(g, "    {} returns to the battlefield", g.db.get(cd).name);
         }
     }
-    Ok(())
+    Ok(back)
 }
 
 /// common._oring's enter trigger
@@ -852,7 +938,16 @@ fn oring_etb(g: &mut Game, src: Src, m: PermId, per_opponent: bool, creature_onl
         && trigger_window(g, owner(g, src), Some(src), "exile a permanent", Some(5.0))?
         && on(g, src, owner(g, src))
     {
-        oring_exile(g, src, owner(g, src), |_, _| true, per_opponent, creature_only)?;
+        use crate::engine::values::card_name;
+        let name = card_name(g, src);
+        let text = match name {
+            Some("Oblivion Ring" | "Journey to Nowhere") => {
+                ExileText { optional: false, own: true, nonland: !creature_only }
+            }
+            Some("Grasp of Fate") => ExileText::UP_TO_OPPONENTS,
+            _ => ExileText::OPPONENTS, // Banishing Light, Cast Out
+        };
+        oring_exile(g, src, owner(g, src), |_, _| true, per_opponent, creature_only, text)?;
     }
     Ok(())
 }

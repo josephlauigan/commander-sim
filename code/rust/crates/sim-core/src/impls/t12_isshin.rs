@@ -39,12 +39,12 @@ use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{epow, has_type, pval, untargetable};
+use crate::engine::values::{epow, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Sacrificed, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::common::eot;
+use crate::impls::common::{eot, may_be_targeted, person_targets};
 use crate::impls::partials::{at_once, remove_card};
 use crate::state::{DataKey, Game, Val};
 use crate::sym::Sym;
@@ -307,20 +307,43 @@ fn hammers_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Playe
     if p != o || !atk.contains(&src) {
         return Ok(vec![]);
     }
-    let pick = |g: &Game, q: PlayerId| -> Option<PermId> {
-        let cs: Vec<PermId> =
-            creatures_of(g, q).into_iter().filter(|&m| !g.perm(m).tapped && !untargetable(g, m)).collect();
-        max_by(&cs, |m| epow(g, m) as f64 + pval(g, m) / 10.0)
+    let person = crate::human::is_human(g, o);
+    // each opponent's creatures it may tap; the AI leaves tapped ones, best blocker first
+    let value = |g: &Game, m: PermId| epow(g, m) as f64 + pval(g, m) / 10.0;
+    let cands = |g: &Game, q: PlayerId| -> Vec<PermId> {
+        let mut cs: Vec<PermId> = creatures_of(g, q)
+            .into_iter()
+            .filter(|&m| may_be_targeted(g, o, src, m) && (person || !g.perm(m).tapped))
+            .collect();
+        cs.sort_by(|&a, &b| value(g, b).total_cmp(&value(g, a)));
+        cs
     };
     let opps: Vec<PlayerId> = g.opps(o).collect();
-    if opps.iter().all(|&q| pick(g, q).is_none()) || !trigger_window(g, o, Some(src), "tap blockers", Some(2.0))? {
+    if opps.iter().all(|&q| cands(g, q).is_empty()) || !trigger_window(g, o, Some(src), "tap blockers", Some(2.0))? {
         return Ok(vec![]);
     }
-    for q in opps {
-        if let Some(m) = pick(g, q) {
-            g.perm_mut(m).tapped = true;
+    let targets = if person {
+        let mut picked = vec![];
+        for &q in &opps {
+            let prompt = format!("Hammers of Moradin: tap which creature {} controls?", g.player(q).name);
+            picked.extend(person_targets(g, o, &prompt, &cands(g, q), 1, true)?);
         }
-    }
+        picked
+    } else {
+        let mut ranked: Vec<(PermId, usize)> =
+            opps.iter().enumerate().flat_map(|(i, &q)| cands(g, q).into_iter().map(move |m| (m, i))).collect();
+        ranked.sort_by(|a, b| value(g, b.0).total_cmp(&value(g, a.0)));
+        crate::engine::ward::ward_picks(g, o, &ranked, &vec![1; opps.len()])
+    };
+    // one ability: every ward is settled before anything is tapped (CR 702.21a)
+    crate::engine::damage::targeted(g, o, &targets, |g| {
+        for &m in &targets {
+            if live(g, m) {
+                g.perm_mut(m).tapped = true;
+            }
+        }
+        Ok(())
+    })?;
     Ok(vec![])
 }
 

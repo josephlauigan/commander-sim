@@ -469,7 +469,8 @@ pub fn thopteryx_ward(g: &Game, m: PermId) -> u32 {
 // ================================================================== The Reaper, King No More
 const REAPER: &str = "The Reaper, King No More";
 
-/// the opposing creatures The Reaper's enter trigger shrinks: the two worth most that can be targeted
+/// the opposing creatures The Reaper's enter trigger shrinks: the two worth most that can be targeted and whose wards
+/// the AI pays, both settled together
 fn reaper_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
     let mut cs: Vec<PermId> = g
         .opps(p)
@@ -477,13 +478,13 @@ fn reaper_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
         .filter(|&m| m != src && live(g, m) && g.is_creature(m) && targetable_by(g, src, m) && repl::minus_ok(g, m))
         .collect();
     cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    cs.truncate(2);
-    cs
+    let ranked: Vec<(PermId, usize)> = cs.into_iter().map(|m| (m, 0)).collect();
+    crate::engine::ward::ward_picks(g, p, &ranked, &[2])
 }
 
 /// "When The Reaper enters, put a -1/-1 counter on each of up to two target creatures." The AI shrinks the two opposing
 /// creatures worth most (a creature with a -1/-1 counter is what its second ability feeds on); a person chooses up to
-/// two creatures. An opposing creature's ward is paid or the creature is skipped.
+/// two creatures. It is one ability: an unpaid ward counters all of it (CR 702.21a).
 fn reaper_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
@@ -510,15 +511,16 @@ fn reaper_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         Some(ch)
     };
     let Some(ch) = target_window(g, o, Some(src), NAME, Some(5.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
-    for t in ch.perms(0) {
-        if !live(g, t) || !targetable_by(g, src, t) || (owner(g, t) != o && !crate::engine::ward::pay_ward(g, o, t)?) {
-            continue;
+    let targets: Vec<PermId> = ch.perms(0).into_iter().filter(|&t| live(g, t) && targetable_by(g, src, t)).collect();
+    crate::engine::damage::targeted(g, o, &targets, |g| {
+        for &t in &targets {
+            if live(g, t) && repl::minus_ok(g, t) {
+                repl::put_counters(g, o, t, -1);
+                crate::glog!(g, "    The Reaper: a -1/-1 counter on {}", g.perm(t).name);
+            }
         }
-        if repl::minus_ok(g, t) {
-            repl::put_counters(g, o, t, -1);
-            crate::glog!(g, "    The Reaper: a -1/-1 counter on {}", g.perm(t).name);
-        }
-    }
+        Ok(())
+    })?;
     g.bf_ver += 1;
     check_state(g)
 }

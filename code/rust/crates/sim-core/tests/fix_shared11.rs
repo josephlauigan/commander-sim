@@ -220,3 +220,334 @@ fn iron_man_offers_a_person_a_creature_whose_ward_is_gone() {
     assert!(h.asked().iter().any(|r| r.choices.iter().any(|c| c.contains("Kappa"))), "{:?}", h.asked());
     assert_eq!(g.perm(m).plus, 1);
 }
+
+// ------------------------------------------------------------------ items 2 and 3: targets chosen with their wards
+#[test]
+fn ai_grasp_takes_the_next_best_of_the_same_opponent() {
+    let mut g = four();
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let next = token(&mut g, Q, 3);
+    enters(&mut g, P, "Grasp of Fate");
+    assert!(g.perm(warded).on_bf && !g.perm(next).on_bf);
+}
+
+#[test]
+fn person_chooses_grasp_targets_and_may_take_none() {
+    let mut g = four();
+    let big = token(&mut g, Q, 9);
+    let small = token(&mut g, Q, 1);
+    let other = token(&mut g, R, 5);
+    let qname = g.player(Q).name.to_string();
+    let rname = g.player(R).name.to_string();
+    let h = person(&mut g, P, move |r| {
+        if r.prompt.contains(&qname) {
+            Some("1/1".into())
+        } else if r.prompt.contains(&rname) {
+            Some("no target".into())
+        } else {
+            None
+        }
+    });
+    enters(&mut g, P, "Grasp of Fate");
+    assert!(
+        prompts(&h).iter().any(|p| p.starts_with("Grasp of Fate: exile which nonland permanent")),
+        "{:?}",
+        h.asked()
+    );
+    assert!(!g.perm(small).on_bf, "the chosen one: {:?}", h.asked());
+    assert!(g.perm(big).on_bf && g.perm(other).on_bf);
+}
+
+#[test]
+fn person_banishing_light_must_take_a_target_and_picks_it() {
+    let mut g = four();
+    let big = token(&mut g, Q, 9);
+    let small = token(&mut g, R, 1);
+    let h = person(&mut g, P, |_| Some("1/1".into()));
+    enters(&mut g, P, "Banishing Light");
+    let asked = h.asked();
+    let r = asked.iter().find(|r| r.prompt.starts_with("Banishing Light")).expect("asked");
+    assert!(!r.choices.iter().any(|c| c == "no target"), "{:?}", r.choices);
+    assert!(g.perm(big).on_bf && !g.perm(small).on_bf);
+}
+
+#[test]
+fn detention_sphere_pays_ward_and_a_person_chooses() {
+    let mut g = four();
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let next = enters(&mut g, R, "Sol Ring");
+    enters(&mut g, P, "Detention Sphere");
+    assert!(g.perm(warded).on_bf && !g.perm(next).on_bf);
+
+    let mut g = four();
+    let mine = enters(&mut g, P, "Sol Ring");
+    let theirs = enters(&mut g, Q, "Sol Ring");
+    let other = enters(&mut g, R, "Rhystic Study");
+    let h =
+        person(&mut g, P, |r| Some(if r.prompt.starts_with("Detention") { "Sol Ring".into() } else { "no".into() }));
+    enters(&mut g, P, "Detention Sphere");
+    assert!(!g.perm(mine).on_bf && !g.perm(theirs).on_bf && g.perm(other).on_bf, "{:?}", h.asked());
+}
+
+#[test]
+fn a_person_chooses_what_calix_waits_on() {
+    let mut g = four();
+    let calix = enters(&mut g, P, "Calix, Destiny's Hand");
+    let cheap = enters(&mut g, P, "Mirari's Wake");
+    let dear = enters(&mut g, P, "Sandwurm Convergence");
+    let small = token(&mut g, Q, 1);
+    let h = person(&mut g, P, |r| Some(if r.prompt.starts_with("Calix") { "Sandwurm".into() } else { "1/1".into() }));
+    let ab = g.registry.get(g.perm(calix).cd.unwrap()).unwrap().walker.unwrap();
+    (ab[1].eff)(&mut g, P, calix).unwrap();
+    assert!(!g.perm(small).on_bf, "{:?}", h.asked());
+    assert!(g.perm(dear).data.get(DataKey::Oring).is_some() && g.perm(cheap).data.get(DataKey::Oring).is_none());
+}
+
+#[test]
+fn person_battle_at_the_helvault_may_take_their_own() {
+    let mut g = four();
+    let mine = token(&mut g, P, 2);
+    let h = person(&mut g, P, |_| None);
+    enters(&mut g, P, "Battle at the Helvault");
+    assert!(!g.perm(mine).on_bf, "{:?}", h.asked());
+}
+
+#[test]
+fn lagrella_puts_two_counters_on_your_returned_creature() {
+    let mut g = four();
+    let elves = enters(&mut g, P, "Llanowar Elves");
+    let h = person(&mut g, P, |r| Some(if r.prompt.contains("you control") { "Llanowar".into() } else { "no".into() }));
+    let l = enters(&mut g, P, "Lagrella, the Magpie");
+    assert!(!g.perm(elves).on_bf, "{:?}", h.asked());
+    zones::die(&mut g, l, "destroy").unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    let back = *g
+        .player(P)
+        .perms
+        .iter()
+        .find(|&&x| g.perm(x).cd.is_some_and(|c| &*g.db.get(c).name == "Llanowar Elves"))
+        .expect("returned");
+    assert_eq!(g.perm(back).plus, 2);
+}
+
+/// the adversarial test's board, with a person who aims at both: one unpaid ward counters both exiles
+#[test]
+fn person_angel_of_the_ruins_unpaid_ward_counters_both_exiles() {
+    let mut g = four();
+    perm(&mut g, Q, "Bronze Guardian");
+    let ring = perm(&mut g, Q, "Sol Ring");
+    let study = perm(&mut g, R, "Rhystic Study");
+    let h =
+        person(&mut g, P, |r| Some(if r.prompt.contains("(1 of 2)") { "Sol Ring".into() } else { "Rhystic".into() }));
+    enters(&mut g, P, "Angel of the Ruins");
+    assert!(g.perm(ring).on_bf && g.perm(study).on_bf, "{:?}", h.asked());
+}
+
+#[test]
+fn ai_angel_of_the_ruins_takes_the_next_best_for_a_ward_it_cannot_pay() {
+    let mut g = four();
+    perm(&mut g, Q, "Bronze Guardian");
+    let ring = perm(&mut g, Q, "The One Ring");
+    let study = perm(&mut g, R, "Rhystic Study");
+    let other = perm(&mut g, S, "Propaganda");
+    enters(&mut g, P, "Angel of the Ruins");
+    assert!(g.perm(ring).on_bf && !g.perm(study).on_bf && !g.perm(other).on_bf);
+}
+
+#[test]
+fn angel_of_serenity_settles_wards_together_and_a_person_chooses() {
+    // the AI: the unpayable ward target is left, the others go
+    let mut g = four();
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let a = enters(&mut g, Q, "Baneslayer Angel");
+    let b = enters(&mut g, R, "Baneslayer Angel");
+    enters(&mut g, P, "Angel of Serenity");
+    let left = (g.perm(warded).on_bf, g.perm(a).on_bf, g.perm(b).on_bf);
+    assert_eq!(left, (true, false, false), "{:?}", g.log);
+    // a person: a creature card in a graveyard
+    let mut g = four();
+    let theirs = token(&mut g, Q, 4);
+    let dead = take(&mut g, P, "Llanowar Elves");
+    g.player_mut(P).gy.push(dead);
+    let h = person(&mut g, P, |r| {
+        Some(if r.prompt.contains("(1 of 3)") { "graveyard".into() } else { "no more targets".into() })
+    });
+    let angel = enters(&mut g, P, "Angel of Serenity");
+    assert!(g.perm(theirs).on_bf, "{:?}", h.asked());
+    assert!(g.player(P).exile.contains(&dead));
+    zones::die(&mut g, angel, "destroy").unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.player(P).hand.contains(&dead));
+}
+
+#[test]
+fn hammers_of_moradin_respects_ward() {
+    let mut g = four();
+    let h = enters(&mut g, P, "Hammers of Moradin");
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let next = token(&mut g, Q, 1);
+    let other = token(&mut g, R, 2);
+    combat::attack_triggers(&mut g, P, &[h], Q).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(warded).tapped && g.perm(next).tapped && g.perm(other).tapped);
+
+    let mut g = four();
+    let h = enters(&mut g, P, "Hammers of Moradin");
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let other = token(&mut g, R, 2);
+    let who = person(&mut g, P, |_| None);
+    combat::attack_triggers(&mut g, P, &[h], Q).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(warded).tapped && !g.perm(other).tapped, "unpaid ward counters all of it: {:?}", who.asked());
+}
+
+#[test]
+fn specimen_freighter_settles_wards_together_and_a_person_chooses() {
+    let mut g = four();
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let next = enters(&mut g, R, "Baneslayer Angel");
+    enters(&mut g, P, "Specimen Freighter");
+    assert!(g.perm(warded).on_bf && !g.perm(next).on_bf);
+
+    let mut g = four();
+    let theirs = token(&mut g, Q, 1);
+    let h = person(&mut g, P, |r| Some(if r.prompt.contains("(1 of 2)") { "1/1".into() } else { "no target".into() }));
+    enters(&mut g, P, "Specimen Freighter");
+    assert!(!g.perm(theirs).on_bf, "{:?}", h.asked());
+}
+
+#[test]
+fn riptide_gearhulk_settles_wards_together_and_a_person_chooses() {
+    let mut g = four();
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let next = enters(&mut g, R, "Baneslayer Angel");
+    enters(&mut g, P, "Riptide Gearhulk");
+    assert!(g.perm(warded).on_bf && !g.perm(next).on_bf);
+
+    let mut g = four();
+    let big = token(&mut g, Q, 9);
+    let small = token(&mut g, Q, 1);
+    let h = person(&mut g, P, |_| Some("1/1".into()));
+    enters(&mut g, P, "Riptide Gearhulk");
+    assert!(g.perm(big).on_bf && !g.perm(small).on_bf, "{:?}", h.asked());
+}
+
+#[test]
+fn inferno_titan_does_not_lose_its_damage_to_an_unpayable_ward() {
+    let mut g = four();
+    perm(&mut g, Q, "Bronze Guardian"); // Q's other artifacts have ward {2}
+    let warded = enters(&mut g, Q, "Solemn Simulacrum"); // 2/2
+    let free = token(&mut g, R, 3); // the two can't both die to 3 damage, and the warded one is worth more
+    enters(&mut g, P, "Inferno Titan");
+    assert!(g.perm(warded).on_bf && !g.perm(free).on_bf, "{:?}", g.log);
+}
+
+#[test]
+fn drakuseth_aims_at_three_different_targets_and_pays_their_wards_together() {
+    let attack = |g: &mut Game| {
+        let d = enters(g, P, "Drakuseth, Maw of Flames");
+        combat::attack_triggers(g, P, &[d], Q).unwrap();
+        stack::settle_stack(g).unwrap();
+    };
+    let mut g = four();
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let before: Vec<i32> = [Q, R, S].iter().map(|&q| g.player(q).life).collect();
+    attack(&mut g);
+    let lost: Vec<i32> = [Q, R, S].iter().zip(&before).map(|(&q, &l)| l - g.player(q).life).collect();
+    assert!(g.perm(warded).on_bf);
+    let mut sorted = lost.clone();
+    sorted.sort_unstable();
+    assert_eq!(sorted, [3, 3, 4], "one hit each: {lost:?}");
+
+    // a person cannot name the same target twice
+    let mut g = four();
+    let h = person(&mut g, P, |_| Some("yes".into()));
+    attack(&mut g);
+    let asked: Vec<Request> = h.asked().into_iter().filter(|r| r.prompt.starts_with("Drakuseth")).collect();
+    assert_eq!(asked.len(), 3, "{asked:?}");
+    assert_eq!(asked[1].choices.len(), asked[0].choices.len(), "one target gone, 'no more targets' added");
+    assert!(!asked[1].choices.contains(&asked[0].choices[0]));
+}
+
+#[test]
+fn the_reaper_pays_both_wards_or_takes_another_creature() {
+    let mut g = four();
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let a = token(&mut g, Q, 4);
+    let b = token(&mut g, R, 3);
+    enters(&mut g, P, "The Reaper, King No More");
+    assert_eq!((g.perm(warded).plus, g.perm(a).plus, g.perm(b).plus), (0, -1, -1));
+
+    // a person who aims at the warded one and cannot pay loses the whole ability
+    let mut g = four();
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let a = token(&mut g, R, 4);
+    let h = person(&mut g, P, |r| {
+        if !r.prompt.starts_with("The Reaper") {
+            return None;
+        }
+        Some(if r.choices.iter().any(|c| c.contains("4/4")) { "4/4".into() } else { "Kappa".into() })
+    });
+    enters(&mut g, P, "The Reaper, King No More");
+    assert_eq!((g.perm(warded).plus, g.perm(a).plus), (0, 0), "{:?}", h.asked());
+}
+
+#[test]
+fn ulamog_names_two_permanents_whose_wards_it_can_pay_together() {
+    let mut g = four();
+    let a = enters(&mut g, Q, "Kappa Cannoneer");
+    let b = enters(&mut g, R, "Kappa Cannoneer");
+    let c = enters(&mut g, S, "Llanowar Elves");
+    lands(&mut g, P, "Wastes", 4, false);
+    let ch = sim_core::impls::eldrazi_cast::hunger_pick(&g, P, &|_, _| true).unwrap();
+    let t = ch.perms(0);
+    assert_eq!(t.len(), 2);
+    assert!(!(t.contains(&a) && t.contains(&b)), "8 mana of ward with 4 lands: {t:?}");
+    assert!(t.contains(&c), "{t:?}");
+}
+
+#[test]
+fn sword_of_sinew_and_steel_skips_the_ward_it_cannot_pay() {
+    let mut g = four();
+    let creature = enters(&mut g, P, "Kitchen Finks");
+    let sword = enters(&mut g, P, "Sword of Sinew and Steel");
+    g.perm_mut(sword).attached = Some(creature);
+    perm(&mut g, Q, "Bronze Guardian");
+    let ring = perm(&mut g, Q, "Sol Ring");
+    let walker = enters(&mut g, R, "Jace, the Mind Sculptor");
+    let fired = sim_core::dsl::Fired { attacker: Some(creature), defender: Some(Q), ..Default::default() };
+    sim_core::dsl::fire(&mut g, "combat_damage", fired).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(ring).on_bf && !g.perm(walker).on_bf);
+}
+
+#[test]
+fn amazing_acrobatics_taps_nothing_when_a_ward_goes_unpaid() {
+    // the AI takes only what it can pay
+    let mut g = four();
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let a = token(&mut g, Q, 2);
+    let b = token(&mut g, R, 2);
+    bulk_blue::acrobatics_tap(&mut g, P).unwrap();
+    assert!(!g.perm(warded).tapped && g.perm(a).tapped && g.perm(b).tapped);
+    // a person who names it and cannot pay loses both
+    let mut g = four();
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let a = token(&mut g, R, 2);
+    let h = person(&mut g, P, |r| Some(if r.prompt.contains("(1 of") { "2/2".into() } else { "Kappa".into() }));
+    bulk_blue::acrobatics_tap(&mut g, P).unwrap();
+    assert!(!g.perm(warded).tapped && !g.perm(a).tapped, "{:?}", h.asked());
+}
+
+#[test]
+fn amazing_acrobatics_as_the_attacker_taps_blockers_whose_wards_it_can_pay() {
+    let mut g = four();
+    lands(&mut g, P, "Island", 3, false); // the spell's cost leaves nothing for ward {4}
+    let warded = enters(&mut g, Q, "Kappa Cannoneer");
+    let a = token(&mut g, Q, 4);
+    let b = token(&mut g, Q, 3);
+    hand(&mut g, P, &["Amazing Acrobatics"]);
+    let atk = vec![token(&mut g, P, 5), token(&mut g, P, 5)];
+    sim_core::cardcode::hand_attack(&mut g, P, &atk, Q).unwrap();
+    assert!(!g.perm(warded).tapped && g.perm(a).tapped && g.perm(b).tapped, "{:?}", g.log);
+}

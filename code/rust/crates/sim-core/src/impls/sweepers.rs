@@ -377,9 +377,9 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     }
     cands.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap());
     cands.truncate(8);
-    // the best subset of at most three targets whose kill costs fit in 3
+    // the best subset of at most three targets whose kill costs fit in 3 and whose wards the AI pays
     let n = cands.len();
-    let mut best: (f64, Vec<usize>) = (0.0, vec![]);
+    let mut subsets: Vec<(f64, Vec<usize>)> = vec![];
     for mask in 1u32..(1 << n) {
         if mask.count_ones() > 3 {
             continue;
@@ -393,30 +393,59 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
                 idx.push(i);
             }
         }
-        if cost <= 3 && val > best.0 {
-            best = (val, idx);
+        if cost <= 3 && val > 0.0 {
+            subsets.push((val, idx));
+        }
+    }
+    subsets.sort_by(|a, b| b.0.total_cmp(&a.0)); // stable: the first of equals
+    // one ability: the wards of all its targets together (CR 702.21a)
+    let pays = |g: &Game, ms: &[PermId]| -> Option<Vec<PermId>> {
+        let ranked: Vec<(PermId, usize)> = ms.iter().map(|&m| (m, 0)).collect();
+        let kept = crate::engine::ward::ward_picks(g, p, &ranked, &[ms.len()]);
+        (kept.len() == ms.len()).then_some(kept)
+    };
+    let (chosen, mut targets) = subsets
+        .iter()
+        .find_map(|(_, idx)| {
+            let ms: Vec<PermId> = idx.iter().map(|&i| cands[i].0).collect();
+            pays(g, &ms).map(|kept| (idx.clone(), kept))
+        })
+        .unwrap_or_default();
+    left -= chosen.iter().map(|&i| cands[i].1).sum::<i32>();
+    // what is left: a planeswalker it cannot kill loses that much loyalty, else the opponent with the least life
+    let mut walker = None;
+    if left > 0 {
+        let mut walkers: Vec<PermId> = opps
+            .iter()
+            .flat_map(|&q| g.player(q).perms.clone())
+            .filter(|&m| {
+                let x = g.perm(m);
+                x.on_bf && !x.phased && x.loyalty.is_some_and(|l| l > 0) && !untargetable(g, m) && !targets.contains(&m)
+            })
+            .collect();
+        walkers.sort_by_key(|&m| std::cmp::Reverse(g.perm(m).loyalty.unwrap_or(0)));
+        for w in walkers {
+            let mut all = targets.clone();
+            all.push(w);
+            if targets.len() < 3
+                && let Some(kept) = pays(g, &all)
+            {
+                targets = kept;
+                walker = Some(w);
+                break;
+            }
         }
     }
     // divided damage is one event: what it kills dies together
     let lifelink = crate::engine::life::has_lifelink(g, src);
     let mut dealt = 0;
-    crate::engine::removal::at_once(g, |g| {
-        for i in best.1 {
+    crate::engine::damage::targeted(g, p, &targets, |g| {
+        for i in chosen {
             let (m, cost, _) = cands[i];
             crate::glog!(g, "    Inferno Titan deals {cost} damage to {}", g.perm(m).name);
             dealt += crate::engine::life::removal_damage(g, p, Some(src), m, cost, None)?;
-            left -= cost;
         }
         if left > 0 {
-            // a planeswalker it cannot kill loses the rest of the loyalty, else the opponent with the least life
-            let walker = opps
-                .iter()
-                .flat_map(|&q| g.player(q).perms.clone())
-                .filter(|&m| {
-                    let x = g.perm(m);
-                    x.on_bf && !x.phased && x.loyalty.is_some() && !untargetable(g, m)
-                })
-                .max_by_key(|&m| g.perm(m).loyalty.unwrap_or(0));
             if let Some(w) = walker {
                 dealt += crate::engine::life::removal_damage(g, p, Some(src), w, left, None)?;
             } else if let Some(q) = crate::engine::life::lowest_face(g, &faces) {

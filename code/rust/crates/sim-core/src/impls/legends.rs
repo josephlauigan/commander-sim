@@ -11,7 +11,9 @@
 //! Plaza of Heroes' and Unclaimed Territory's colours (Python's mine.plaza_colors and territory_colors, which
 //! engine._land_cols calls by name) are here too.
 
-use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, oring_exile, oring_return, walker};
+use super::common::{
+    ExileText, WalkerAb, best_opp_creature, best_opp_nonland, oring_exile, oring_return_entered, walker,
+};
 use super::lands::{can_pay_without, sac_land};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_card, unpack};
 use crate::cards::{CardDb, Colors, Types};
@@ -1437,11 +1439,18 @@ fn lagrella_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), "exile a creature of each opponent", Some(5.0))? || !on(g, o, src) {
         return Ok(());
     }
-    oring_exile(g, src, o, |g, x| g.is_creature(x), true, true)
+    oring_exile(g, src, o, |g, x| g.is_creature(x), true, true, ExileText::UP_TO_CREATURE)
 }
 
+/// "When an exiled card enters under your control this way, put two +1/+1 counters on it."
 fn lagrella_leaves(g: &mut Game, _src: Src, m: PermId) -> Res {
-    oring_return(g, m)
+    let o = owner(g, m);
+    for back in oring_return_entered(g, m)? {
+        if g.perm(back).on_bf && g.perm(back).owner == o {
+            crate::engine::repl::put_plus(g, back, 2);
+        }
+    }
+    Ok(())
 }
 
 /// Mirri: while tapped, no more than one creature can attack you

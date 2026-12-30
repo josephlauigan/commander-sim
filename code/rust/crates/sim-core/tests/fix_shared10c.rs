@@ -299,7 +299,8 @@ fn unpaid_ward_on_one_enter_trigger_target_counters_all_its_exiles() {
         )
         .unwrap();
         assert!(g.perm(a).on_bf);
-        assert!(g.perm(b).on_bf, "the whole enter trigger was countered, human={human}");
+        // a person who names the warded creature loses the whole trigger; the AI no longer names a ward it can't pay
+        assert_eq!(g.perm(b).on_bf, human, "human={human}");
         assert!(g.player(P).perms.iter().any(|&x| g.perm(x).cd == Some(c)));
     }
 }

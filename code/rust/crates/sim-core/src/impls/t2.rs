@@ -2,7 +2,9 @@
 //! they share: the blink helpers (`blink`, `blink_value`, `flicker_worth`), `best_target_any` (Tier 3 and 4 cards use
 //! it too), evoke and the monarch's Palace Jailer.
 
-use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, death_value, n_ench, oring_exile, oring_return};
+use super::common::{
+    ExileText, WalkerAb, best_opp_creature, best_opp_nonland, death_value, n_ench, oring_exile, oring_return,
+};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_card, unpack};
 use super::t1::count_type;
 use crate::cards::{CardDb, Colors, Types};
@@ -789,17 +791,100 @@ fn tempest(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// 4 + 3 + 3 damage split by the any-target heuristic
 fn drakuseth(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
     if atk.contains(&src) && trigger_window(g, p, Some(src), "4, 3 and 3 damage to any targets", Some(6.0))? {
-        // one source dealing all three damages at once is one damage event, one life gain (CR 702.15e)
-        let by = choices::by(g, Some(src));
-        let mut dealt = 0i32;
-        for n in [4, 3, 3] {
-            dealt = dealt.saturating_add(best_target_any_dealt(g, p, n, Some(src))?);
-        }
-        if let Some((s, ll)) = by {
-            crate::engine::life::lifelink(g, s, ll, dealt)?;
-        }
+        drakuseth_damage(g, p, src)?;
     }
     Ok(vec![])
+}
+
+/// "4 damage to any target and 3 damage to each of up to two other targets": three different targets, chosen first;
+/// one ability, so every ward is settled before any damage (CR 702.21a), and one source dealing all of it at once is
+/// one damage event, one life gain (CR 702.15e)
+fn drakuseth_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    if g.opps(p).next().is_none() {
+        return Ok(());
+    }
+    let person = human_of(g, p).is_some();
+    let lifelink = crate::engine::life::has_lifelink(g, src);
+    let picks: Vec<(Tgt, i32)> =
+        if person { drakuseth_person_picks(g, p, src)? } else { drakuseth_ai_picks(g, p, src) };
+    let perms: Vec<PermId> = picks
+        .iter()
+        .filter_map(|x| match x.0 {
+            Tgt::Perm(m) => Some(m),
+            _ => None,
+        })
+        .collect();
+    let mut dealt = 0i32;
+    crate::engine::damage::targeted(g, p, &perms, |g| {
+        for &(t, n) in &picks {
+            if g.over {
+                break;
+            }
+            let d = if person {
+                let t = match t {
+                    Tgt::Perm(m) => crate::human::Target::Perm(m),
+                    Tgt::Player(q) => crate::human::Target::Player(q),
+                    _ => continue,
+                };
+                choices::apply_damage_by(g, p, t, n, "Damage", "triggers", Some((src, false)))?
+            } else {
+                any_target_apply_ai(g, p, &TrigChoice::of(t), n, Some(src))?
+            };
+            dealt = dealt.saturating_add(d);
+        }
+        Ok(())
+    })?;
+    crate::engine::life::lifelink(g, src, lifelink, dealt)?;
+    Ok(())
+}
+
+/// the AI's three targets, each by `any_target_pick_in` among those not yet named whose ward it pays on top of the
+/// others'; an optional one is never a warded creature the damage would not kill
+fn drakuseth_ai_picks(g: &Game, p: PlayerId, src: PermId) -> Vec<(Tgt, i32)> {
+    let legal = choice::any_target(g, p, Some(src));
+    let mut picks: Vec<(Tgt, i32)> = vec![];
+    for (i, n) in [4, 3, 3].into_iter().enumerate() {
+        let named: Vec<(PermId, usize)> = picks
+            .iter()
+            .filter_map(|x| match x.0 {
+                Tgt::Perm(m) => Some((m, 0)),
+                _ => None,
+            })
+            .collect();
+        let ok = |t: Tgt| {
+            if !legal.contains(&t) || picks.iter().any(|x| x.0 == t) {
+                return false;
+            }
+            let Tgt::Perm(m) = t else { return true };
+            if i > 0 && crate::engine::ward::has_ward(g, m) && (!g.is_creature(m) || etgh(g, m) > n) {
+                return false;
+            }
+            let mut all = named.clone();
+            all.push((m, 0));
+            crate::engine::ward::ward_picks(g, p, &all, &[all.len()]).len() == all.len()
+        };
+        if let Some(t) = any_target_pick_in(g, p, n, Some(src), false, &ok).and_then(|ch| ch.slot(0).next()) {
+            picks.push((t, n));
+        }
+    }
+    picks
+}
+
+/// the person's targets: one for the 4 damage, then up to two others for 3 each
+fn drakuseth_person_picks(g: &Game, p: PlayerId, src: PermId) -> Res<Vec<(Tgt, i32)>> {
+    let mut left = choices::targets_by(g, p, choices::by(g, Some(src)));
+    let mut picks: Vec<(Tgt, i32)> = vec![];
+    for n in [4, 3, 3] {
+        if left.is_empty() {
+            break;
+        }
+        let labels: Vec<String> = left.iter().map(|&x| crate::human::legal::describe_target(g, p, x)).collect();
+        let prompt = format!("Drakuseth: deal {n} damage to which target?");
+        let none = (!picks.is_empty()).then_some("no more targets");
+        let Some(k) = choices::choose(g, p, "target", &prompt, &labels, none, None)? else { break };
+        picks.push((Tgt::from(left.remove(k)), n));
+    }
+    Ok(picks)
 }
 
 /// combat damage to a player: that much damage to each creature they control
@@ -841,7 +926,7 @@ fn moc(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId, assign:
 /// landfall: exile a nonland permanent until it leaves
 fn admonition(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p == owner(g, src) && trigger_window(g, p, Some(src), "exile a nonland permanent", Some(5.0))? && on(g, p, src) {
-        oring_exile(g, src, p, |_, m| m != src, false, false)?;
+        oring_exile(g, src, p, |_, m| m != src, false, false, ExileText::UP_TO_ANY)?;
     }
     Ok(())
 }
@@ -860,32 +945,83 @@ fn serenity(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let src_cd = g.perm(src).cd;
-    for _ in 0..3 {
-        let cands: Vec<PermId> = g
+    let (targets, from_gy) = if crate::human::is_human(g, o) {
+        serenity_person_picks(g, o, src)?
+    } else {
+        let mut ranked: Vec<(PermId, usize)> = g
             .opps(o)
             .flat_map(|q| g.player(q).perms.iter().copied())
-            .filter(|&x| g.is_creature(x) && !untargetable(g, x))
+            .filter(|&x| g.is_creature(x) && !untargetable(g, x) && pval(g, x) >= 2.0)
+            .map(|x| (x, 0))
             .collect();
-        let Some(x) = max_by(&cands, |x| pval(g, x)) else { break };
-        if pval(g, x) < 2.0 {
-            break;
+        ranked.sort_by(|a, b| pval(g, b.0).total_cmp(&pval(g, a.0)));
+        (crate::engine::ward::ward_picks(g, o, &ranked, &[3]), vec![])
+    };
+    // one ability: every ward is settled before anything is exiled (CR 702.21a)
+    crate::engine::damage::targeted(g, o, &targets, |g| {
+        let mut entries = vec![];
+        for &x in &targets {
+            let xo = owner(g, x);
+            apply_removal(g, Some(o), x, "exile", src_cd)?;
+            let y = g.perm(x);
+            if !on(g, xo, x) && !y.token && y.cd.is_some_and(|cd| g.player(y.orig).exile.contains(&cd)) {
+                entries.push(super::common::link_exiled(g, y.orig, y.cd.unwrap(), src));
+            }
         }
-        let xo = owner(g, x);
-        apply_removal(g, Some(o), x, "exile", src_cd)?;
-        let y = g.perm(x);
-        if !on(g, xo, x) && !y.token && y.cd.is_some_and(|cd| g.player(y.orig).exile.contains(&cd)) {
-            let (cd, q) = (y.cd.unwrap(), y.orig);
-            let entry = super::common::link_exiled(g, q, cd, src);
+        for &(q, cd) in &from_gy {
+            if remove_card(&mut g.player_mut(q).gy, cd) {
+                g.player_mut(q).exile.push(cd);
+                entries.push(super::common::link_exiled(g, q, cd, src));
+            }
+        }
+        for entry in entries {
             let data = &mut g.perm_mut(src).data;
             match data.get_mut(DataKey::Serenity) {
                 Some(Val::List(v)) => v.push(entry),
                 _ => data.set(DataKey::Serenity, Val::List(vec![entry])),
             }
         }
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
+/// "You may exile up to three other target creatures from the battlefield and/or creature cards from graveyards": the
+/// person's picks, as (creatures on the battlefield, cards in graveyards)
+#[allow(clippy::type_complexity)]
+fn serenity_person_picks(g: &Game, p: PlayerId, src: PermId) -> Res<(Vec<PermId>, Vec<(PlayerId, CardId)>)> {
+    let mut perms: Vec<PermId> = g
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&x| x != src && g.is_creature(x) && super::common::may_be_targeted(g, p, src, x))
+        .collect();
+    let mut cards: Vec<(PlayerId, CardId)> = g
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.gy.iter().filter(|&&c| g.db.get(c).creature).map(move |&c| (q.id, c)))
+        .collect();
+    let (mut targets, mut from_gy) = (vec![], vec![]);
+    for i in 1..=3 {
+        if perms.is_empty() && cards.is_empty() {
+            break;
+        }
+        let mut labels: Vec<String> =
+            perms.iter().map(|&x| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(x))).collect();
+        labels.extend(cards.iter().map(|&(q, c)| format!("{} in {}'s graveyard", g.db.get(c).name, g.player(q).name)));
+        let prompt = format!("Angel of Serenity: exile which creature or creature card? ({i} of 3)");
+        let Some(k) = choices::choose(g, p, "target", &prompt, &labels, Some("no more targets"), None)? else {
+            break;
+        };
+        if k < perms.len() {
+            targets.push(perms.remove(k));
+        } else {
+            from_gy.push(cards.remove(k - perms.len()));
+        }
+    }
+    Ok((targets, from_gy))
+}
 fn serenity_leave(g: &mut Game, src: Src, _m: PermId) -> Res {
     let Some(Val::List(v)) = g.perm(src).data.get(DataKey::Serenity).cloned() else { return Ok(()) };
     for e in v {

@@ -67,7 +67,7 @@ use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::casts_in_a_row;
 use crate::impls::combos::{Combo, Ready};
-use crate::impls::common::{AURA, AuraSpec, aura};
+use crate::impls::common::{AURA, AuraSpec, aura, is_land_object, may_be_targeted, person_targets};
 use crate::impls::line_check as check;
 use crate::impls::t2::{blink, blink_value};
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Step, Val};
@@ -650,13 +650,19 @@ fn acid_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 // ================================================================== Riptide Gearhulk
-/// each opponent's best nonland permanent it can target
-fn gearhulk_picks(g: &Game, p: PlayerId) -> Vec<PermId> {
+/// each opponent's nonland permanents it can target, the AI's best first (those worth taking)
+fn gearhulk_cands(g: &Game, p: PlayerId) -> Vec<Vec<PermId>> {
     g.opps(p)
-        .filter_map(|q| {
-            let cs: Vec<PermId> =
-                g.player(q).perms.iter().copied().filter(|&m| live(g, m) && !untargetable(g, m)).collect();
-            max_by(&cs, |m| worth(g, m)).filter(|&m| worth(g, m) >= 1.0)
+        .map(|q| {
+            let mut cs: Vec<PermId> = g
+                .player(q)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&m| live(g, m) && !untargetable(g, m) && !is_land_object(g, m) && worth(g, m) >= 1.0)
+                .collect();
+            cs.sort_by(|&a, &b| worth(g, b).total_cmp(&worth(g, a)));
+            cs
         })
         .collect()
 }
@@ -668,16 +674,44 @@ fn gearhulk_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    if gearhulk_picks(g, o).is_empty() {
+    let person = crate::human::is_human(g, o);
+    let theirs = |g: &Game, q: PlayerId| -> Vec<PermId> {
+        g.player(q).perms.iter().copied().filter(|&m| may_be_targeted(g, o, src, m) && !is_land_object(g, m)).collect()
+    };
+    let nothing = if person {
+        g.opps(o).all(|q| theirs(g, q).is_empty())
+    } else {
+        gearhulk_cands(g, o).iter().all(Vec::is_empty)
+    };
+    if nothing || !trigger_window(g, o, Some(src), "each opponent's best permanent third from the top", Some(6.0))? {
         return Ok(());
     }
-    if !trigger_window(g, o, Some(src), "each opponent's best permanent third from the top", Some(6.0))? {
-        return Ok(());
-    }
-    for t in gearhulk_picks(g, o) {
-        third_from_top(g, o, t)?;
-    }
-    Ok(())
+    // `targets` in seat order; `wards` in the order the wards are settled
+    let (targets, wards) = if person {
+        let mut picked = vec![];
+        for q in g.opps(o).collect::<Vec<_>>() {
+            let prompt = format!("Riptide Gearhulk: which nonland permanent {} controls?", g.player(q).name);
+            picked.extend(person_targets(g, o, &prompt, &theirs(g, q), 1, true)?);
+        }
+        (picked.clone(), picked)
+    } else {
+        let cands = gearhulk_cands(g, o);
+        let mut ranked: Vec<(PermId, usize)> =
+            cands.iter().enumerate().flat_map(|(i, cs)| cs.iter().map(move |&m| (m, i))).collect();
+        ranked.sort_by(|a, b| worth(g, b.0).total_cmp(&worth(g, a.0)));
+        let wards = crate::engine::ward::ward_picks(g, o, &ranked, &vec![1; cands.len()]);
+        let targets = cands.iter().filter_map(|cs| cs.iter().copied().find(|m| wards.contains(m))).collect();
+        (targets, wards)
+    };
+    // one ability: every ward is settled before anything moves (CR 702.21a)
+    crate::engine::damage::targeted(g, o, &wards, |g| {
+        for &t in &targets {
+            if live(g, t) {
+                third_from_top(g, o, t)?;
+            }
+        }
+        Ok(())
+    })
 }
 
 /// m into its owner's library third from the top (a commander goes to the command zone, a token is gone)

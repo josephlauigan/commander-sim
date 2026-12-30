@@ -150,6 +150,32 @@ pub fn ward_affordable(g: &Game, actor: PlayerId, m: PermId, extra_generic: u32,
         && !crate::impls::fullauto_fixes::mv_ward_blocks(g, actor, m)
 }
 
+/// The AI's targets for one ability with several (CR 702.21a: one unpaid ward counters all of it). `ranked` is
+/// (candidate, its group), best first; `max[group]` is how many targets that group takes. A candidate is kept only when
+/// `actor` can and will pay its ward on top of the wards of those already kept: each is paid in turn, on a copy of the
+/// game, by the code that pays at resolution. Returned in that order, which is the order to settle the wards in.
+pub(crate) fn ward_picks(g: &Game, actor: PlayerId, ranked: &[(PermId, usize)], max: &[usize]) -> Vec<PermId> {
+    let mut left = max.to_vec();
+    let mut paid: Option<Game> = None;
+    let mut out = vec![];
+    for &(m, group) in ranked {
+        if left[group] == 0 || out.contains(&m) {
+            continue;
+        }
+        let now = paid.as_ref().unwrap_or(g);
+        if now.perm(m).owner != actor && has_ward(now, m) {
+            let mut next = crate::impls::near_death::copy_of(now);
+            if !matches!(pay_ward_once(&mut next, actor, m), Ok(true)) {
+                continue;
+            }
+            paid = Some(next);
+        }
+        left[group] -= 1;
+        out.push(m);
+    }
+    out
+}
+
 // ================================================================== Ward—Sacrifice N permanents
 /// The cards with "Ward—Sacrifice N permanents" (any permanents, lands and Treasure, Food, Clue and Blood tokens included),
 /// by name, with N. Ulamog, the Defiler's "Ward—Sacrifice two permanents" uses the same path.

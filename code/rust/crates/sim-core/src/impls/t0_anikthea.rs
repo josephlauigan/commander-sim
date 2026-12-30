@@ -4,7 +4,7 @@
 //!
 //! - Sagas: one shared frame (`saga_enter`, `saga_main1`, `run_chapter`) with a chapter function per Saga.
 
-use super::common::{oring_exile, oring_return};
+use super::common::{ExileText, oring_exile, oring_return};
 use super::partials::remove_card;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
@@ -349,6 +349,7 @@ fn helvault_exile(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         },
         true,
         false,
+        ExileText::UP_TO_ANY, // "for each player, exile up to one": a person's own count
     )
 }
 
@@ -1440,14 +1441,13 @@ const CALIX: &str = "Calix, Destiny's Hand";
 
 /// the enchantments p controls that return what they exiled when they leave (they have a `leaves` hook, which all
 /// the deck's enchantments get in `register`, and share `DataKey::Oring` with the O-Ring family)
+fn calix_links(g: &Game, p: PlayerId) -> Vec<PermId> {
+    let ench = |m: PermId| on_bf(g, m) && g.perm(m).cd.is_some_and(|c| is_ench(g, c) && !is_saga(g, c));
+    g.player(p).perms.iter().copied().filter(|&m| ench(m)).collect()
+}
+
 fn calix_link(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| on_bf(g, m) && g.perm(m).cd.is_some_and(|c| is_ench(g, c) && !is_saga(g, c)))
-        .collect();
+    let cands = calix_links(g, p);
     // the one least likely to leave: the cheapest, not an Aura or a God that can die
     max_by(&cands, |m| {
         10.0 - g.perm(m).cd.map_or(0.0, |c| g.db.get(c).cmc as f64) - g.is_creature(m) as i32 as f64 * 3.0
@@ -1494,9 +1494,17 @@ fn calix_minus3_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 
 /// -3: exile the best opposing creature or enchantment until the linked enchantment you control leaves
 fn calix_minus3(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let Some(link) = calix_link(g, p) else { return Ok(()) };
+    let link = if crate::human::is_human(g, p) {
+        let cands = calix_links(g, p);
+        let prompt = "Calix: until which enchantment you control leaves the battlefield?";
+        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, None)?
+    } else {
+        calix_link(g, p)
+    };
+    let Some(link) = link else { return Ok(()) };
     g.perm_mut(link).data.set(DataKey::CalixLink, Val::Int(1));
-    oring_exile(g, link, p, |g, m| calix_target_ok(g, m), false, false)
+    let text = ExileText { optional: false, own: false, nonland: false };
+    oring_exile(g, link, p, |g, m| calix_target_ok(g, m), false, false, text)
 }
 
 fn calix_ult_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {

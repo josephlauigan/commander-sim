@@ -129,14 +129,14 @@ pub fn tap_creatures(g: &mut Game, p: PlayerId, what: &str) -> Res {
         let Some(m) = pick_perm(g, p, "target", &prompt, &all, Some("no more"))? else { break };
         picked.push(m);
     }
-    for m in picked {
-        if !crate::engine::ward::pay_ward(g, p, m)? {
-            continue;
+    // every ward is settled before any is tapped: an unpaid one counters all of it (CR 702.21a)
+    crate::engine::damage::targeted(g, p, &picked, |g| {
+        for &m in &picked {
+            g.perm_mut(m).tapped = true;
+            crate::glog!(g, "    {} is tapped", g.perm(m).name);
         }
-        g.perm_mut(m).tapped = true;
-        crate::glog!(g, "    {} is tapped", g.perm(m).name);
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
 /// "You may cast it without paying its mana cost", once a person has said yes: they choose its targets and whatever

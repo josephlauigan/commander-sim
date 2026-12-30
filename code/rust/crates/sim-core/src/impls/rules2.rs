@@ -1609,8 +1609,16 @@ pub fn grist_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 }
 
 // ================================================================== Detention Sphere, Eldrazi Displacer, Charming Prince
-fn dsphere_target(g: &Game, o: PlayerId) -> Option<PermId> {
-    best_opp_nonland(g, o, |g, x| !g.perm(x).cd.is_some_and(|c| g.db.get(c).land))
+/// the AI's target: the most valuable opposing nonland permanent whose ward it can pay
+fn dsphere_target(g: &Game, o: PlayerId, src: PermId) -> Option<PermId> {
+    let mut cs: Vec<PermId> = g
+        .opps(o)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&x| !g.perm(x).cd.is_some_and(|c| g.db.get(c).land) && super::common::may_be_targeted(g, o, src, x))
+        .collect();
+    cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+    let ranked: Vec<(PermId, usize)> = cs.into_iter().map(|x| (x, 0)).collect();
+    crate::engine::ward::ward_picks(g, o, &ranked, &[1]).first().copied()
 }
 
 /// exiles a nonland permanent and every other one with its name (tokens are gone for good); they return when it leaves
@@ -1619,18 +1627,46 @@ fn dsphere(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
-    if dsphere_target(g, o).is_none() {
+    let person = crate::human::is_human(g, o);
+    // a person may take any nonland permanent not named Detention Sphere, their own included
+    let theirs = |g: &Game| -> Vec<PermId> {
+        g.players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().copied())
+            .filter(|&x| {
+                x != src
+                    && !super::common::is_land_object(g, x)
+                    && g.perm(x).name != g.perm(src).name
+                    && super::common::may_be_targeted(g, o, src, x)
+            })
+            .collect()
+    };
+    if if person { theirs(g).is_empty() } else { dsphere_target(g, o, src).is_none() } {
         return Ok(());
     }
     if !trigger_window(g, o, Some(src), "exile a nonland permanent and all with its name", Some(5.0))? {
         return Ok(());
     }
-    let Some(t) = dsphere_target(g, o) else { return Ok(()) };
+    let t = if person {
+        let prompt = "Detention Sphere: exile which nonland permanent (and all with its name)?";
+        super::common::person_targets(g, o, prompt, &theirs(g), 1, true)?.first().copied()
+    } else {
+        dsphere_target(g, o, src)
+    };
+    let Some(t) = t else { return Ok(()) };
+    // the one target's ward, then "all other permanents with the same name", whoever controls them
+    crate::engine::damage::targeted(g, o, &[t], |g| dsphere_exile(g, src, t))
+}
+
+fn dsphere_exile(g: &mut Game, src: PermId, t: PermId) -> Res {
     let name = g.perm(t).name;
     let same: Vec<PermId> = g
-        .opps(o)
-        .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&x| g.perm(x).name == name && !g.perm(x).phased)
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&x| x != src && g.perm(x).name == name && !g.perm(x).phased)
         .collect();
     g.perm_mut(src).data.set(DataKey::Held, Val::List(vec![]));
     for x in same {

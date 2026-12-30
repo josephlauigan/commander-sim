@@ -294,14 +294,16 @@ fn tap_best(g: &mut Game, q: PlayerId, n: usize) -> Res {
         .filter(|&m| !crate::engine::values::protected_from(g, m, crate::cards::Colors::from_letters("U")))
         .collect();
     cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    cs.truncate(n);
-    for &m in &cs {
-        if crate::engine::ward::pay_ward(g, q, m)? {
+    let ranked: Vec<(PermId, usize)> = cs.into_iter().map(|m| (m, 0)).collect();
+    let cs = crate::engine::ward::ward_picks(g, q, &ranked, &[n]);
+    // the targets of one spell or ability: every ward is settled before any is tapped (CR 702.21a)
+    crate::engine::damage::targeted(g, q, &cs, |g| {
+        for &m in &cs {
             g.perm_mut(m).tapped = true;
             crate::glog!(g, "    {} is tapped", g.perm(m).name);
         }
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
 // ================================================================== Kasmina's Transmutation
@@ -590,7 +592,9 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
     }
     let mut bs = blockers;
     bs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    bs.truncate(2);
+    // two whose wards it pays together, on what the spell's cost left (one unpaid counters the spell, CR 702.21a)
+    let ranked: Vec<(PermId, usize)> = bs.into_iter().map(|m| (m, 0)).collect();
+    let bs = crate::engine::ward::ward_picks(g, p, &ranked, &[2]);
     crate::engine::damage::with_targets(g, p, &bs, |g| {
         for &m in &bs {
             if g.perm(m).on_bf && crate::engine::ward::pay_ward(g, p, m)? {

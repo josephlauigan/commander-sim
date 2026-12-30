@@ -15,7 +15,7 @@
 //! for t2.blink / blink_value and marchesa.best_steal / steal in `galadriel.rs`.
 
 use super::common::{
-    AURA, AuraSpec, WalkerAb, allowed, aura, best_opp_creature, best_opp_nonland, oring_exile, oring_return,
+    AURA, AuraSpec, ExileText, WalkerAb, allowed, aura, best_opp_creature, best_opp_nonland, oring_exile, oring_return,
     round_stamp, uses, walker,
 };
 use super::galadriel::{best_steal, blink, blink_value, steal};
@@ -772,7 +772,7 @@ fn prison(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let o = g.perm(src).owner;
     if trigger_window(g, o, Some(src), "exile a permanent; you get {E}{E}", Some(5.0))? && controls(g, o, src) {
-        oring_exile(g, src, o, |_, _| true, false, false)?;
+        oring_exile(g, src, o, |_, _| true, false, false, ExileText::OPPONENTS)?;
     }
     g.player_mut(o).energy += 2;
     Ok(())

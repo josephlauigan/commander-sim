@@ -55,7 +55,7 @@ use crate::engine::zones::{Enter, die, draw, enter, leave, max_by};
 use crate::flow::Res;
 use crate::hooks::{Event, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::common::{AURA, AuraSpec, aura, aura_spec, auras_on, oring_exile, oring_return, own_host};
+use crate::impls::common::{AURA, AuraSpec, ExileText, aura, aura_spec, auras_on, oring_exile, oring_return, own_host};
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, LockEnd, LockKind, Val};
 use crate::sym::Sym;
@@ -169,7 +169,7 @@ fn chains_etb(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
     if !trigger_window(g, p, Some(a), "exile a nonland permanent", Some(5.0))? || !live(g, a) {
         return Ok(());
     }
-    oring_exile(g, a, p, |g, m| g.perm(m).cd.is_some() || g.perm(m).token, false, false)
+    oring_exile(g, a, p, |g, m| g.perm(m).cd.is_some() || g.perm(m).token, false, false, ExileText::OPPONENTS)
 }
 
 /// the O-Ring Auras left: what they exiled returns (an effect ending, not a trigger)

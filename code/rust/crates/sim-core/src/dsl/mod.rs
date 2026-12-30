@@ -537,6 +537,34 @@ pub fn choose_target(
     if !mine.is_empty() { max_by(&mine, |m| pval(g, m)) } else { max_by(&cands, |m| pval(g, m)) }
 }
 
+/// The AI's target for one of the optional targets of an ability with several: the most valuable opposing one whose ward
+/// it pays on top of the wards of those already taken (one unpaid ward counters the whole ability, CR 702.21a)
+fn paid_target(
+    g: &Game,
+    p: PlayerId,
+    taken: &[PermId],
+    sel: &Sel,
+    src: Option<PermId>,
+    spell: Option<CardId>,
+) -> Option<PermId> {
+    let cols = src_colors(g, src, spell);
+    let mut cands: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&m| {
+            matches(g, p, m, sel.filter.as_ref(), src)
+                && !untargetable(g, m)
+                && !protected_from(g, m, cols)
+                && !crate::impls::tymna_cards::hexproof_from(g, m, cols)
+        })
+        .collect();
+    cands.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+    let mut ranked: Vec<(PermId, usize)> = taken.iter().map(|&m| (m, 0)).collect();
+    ranked.extend(cands.iter().map(|&m| (m, 1)));
+    let kept = crate::engine::ward::ward_picks(g, p, &ranked, &[taken.len(), 1]);
+    kept.into_iter().find(|m| !taken.contains(m) && cands.contains(m))
+}
+
 pub fn select(
     g: &Game,
     p: PlayerId,
@@ -601,6 +629,7 @@ pub fn execute(
         effects
     };
     let mut targets = vec![];
+    let several = effects.iter().filter_map(effect_target).filter(|s| s.sel.as_deref() != Some("player")).count() > 1;
     for e in effects {
         if let Some(sel) = effect_target(e).filter(|s| s.sel.as_deref() != Some("player")) {
             if e.kind == "blink" {
@@ -614,7 +643,16 @@ pub fn execute(
                 continue;
             }
             let harmful = matches!(e.kind.as_str(), "damage" | "destroy" | "exile" | "bounce" | "tuck" | "tap");
-            let picked = choose_target(g, p, sel, harmful, ctx, src, spell);
+            let mut picked = choose_target(g, p, sel, harmful, ctx, src, spell);
+            if several
+                && harmful
+                && sel.upto == Some(true)
+                && !crate::human::is_human(g, p)
+                && picked.is_some_and(|m| g.perm(m).owner != p)
+                && !ctx.picked.borrow().iter().any(|(s, _)| s == sel)
+            {
+                picked = paid_target(g, p, &targets, sel, src, spell);
+            }
             if !ctx.picked.borrow().iter().any(|(s, _)| s == sel) {
                 ctx.picked.borrow_mut().push((sel.clone(), picked.map(crate::human::Target::Perm)));
             }

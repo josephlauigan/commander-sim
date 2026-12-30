@@ -417,7 +417,8 @@ fn the_recheck_drops_the_plan_when_the_estimate_gets_worse_than_it_was_after_the
 
 /// The release's contract is that casting now eliminates some opponent, not that the attacked one dies. The check
 /// attacks seat 1 (23 life, a Kor Haven that stops one Dragon) and seat 2 (4 life) leaves the game to Drakuseth's attack
-/// trigger; the commit is the attacked seat 1, which survives at 8. Attacking seat 2 instead would waste the attack.
+/// trigger; the commit is the attacked seat 1, which survives at 5 (the trigger's three targets are different, so seat 1
+/// takes one of its 3s). Attacking seat 2 instead would waste the attack.
 #[test]
 fn the_commit_attacks_the_opponent_the_check_attacked_even_when_another_leaves_the_game() {
     let mut g = rel_base();
@@ -434,7 +435,7 @@ fn the_commit_attacks_the_opponent_the_check_attacked_even_when_another_leaves_t
     rel_finish(&mut g, P0);
     assert!(g.player(P0).alive);
     assert!(!g.player(P2).alive, "Drakuseth's trigger killed seat 2");
-    assert!(g.player(P1).alive && g.player(P1).life == 8, "the attacked seat survives at {}", g.player(P1).life);
+    assert!(g.player(P1).alive && g.player(P1).life == 5, "the attacked seat survives at {}", g.player(P1).life);
 }
 
 /// A real attack proof at the token cap: the original alone kills (8 life), the option carries seat 1, and the
