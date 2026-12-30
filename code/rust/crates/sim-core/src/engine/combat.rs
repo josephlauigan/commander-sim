@@ -1540,7 +1540,8 @@ fn resolve_damage(
     })();
     g.resolving -= 1;
     r?;
-    if g.resolving == 0 && !g.over {
+    if g.resolving == 0 && !g.over && (!g.trig_queue.is_empty() || g.stack.last().is_some_and(|it| it.ctx.pending_copy))
+    {
         crate::engine::stack::flush_if_idle(g)?;
         check_state(g)?;
     }
