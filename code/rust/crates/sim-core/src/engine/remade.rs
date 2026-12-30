@@ -504,10 +504,8 @@ fn work_out(g: &mut Game, m: PermId) {
                 b.lifelink |= gift.lifelink;
                 b.indestr |= gift.indestr;
             }
-            Kind::Keyword(kw) => {
-                if !keywords.contains(&kw) {
-                    keywords.push(kw);
-                }
+            Kind::Keyword(kw) if !keywords.contains(&kw) => {
+                keywords.push(kw);
             }
             _ => {}
         }
