@@ -56,7 +56,6 @@
    ],
    "cards": [
     "Academy Rector",
-    "Ad Nauseam",
     "Aggravated Assault",
     "Arcane Signet",
     "Arzakon",
@@ -110,6 +109,7 @@
     "Mox Diamond",
     "Mystical Tutor",
     "Near-Death Experience",
+    "Necrodominance",
     "Necropotence",
     "Night's Whisper",
     "Orim's Chant",
@@ -391,6 +391,7 @@
     "t5"
    ],
    "cards": [
+    "Ad Nauseam",
     "Ancient Tomb",
     "Animate Dead",
     "Ashnod's Altar",
@@ -425,7 +426,6 @@
     "Hypnotic Specter",
     "Imperial Seal",
     "Infernal Grasp",
-    "Infernal Tribute",
     "Jadar, Ghoulcaller of Nephalia",
     "Jet Medallion",
     "K'rrik, Son of Yawgmoth",

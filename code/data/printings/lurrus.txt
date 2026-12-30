@@ -1,3 +1,4 @@
+1 Ad Nauseam (ala) 63
 1 Ancient Tomb (tmp) 315
 1 Animate Dead (ema) 78
 1 Ashnod's Altar (chr) 92
@@ -32,7 +33,6 @@
 1 Hypnotic Specter (3ed) 115
 1 Imperial Seal (2x2) 354
 1 Infernal Grasp (mar) 18
-1 Infernal Tribute (wth) 73
 1 Jadar, Ghoulcaller of Nephalia (mid) 315
 1 Jet Medallion (cmm) 610
 1 K'rrik, Son of Yawgmoth (sld) 1204

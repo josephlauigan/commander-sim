@@ -4,14 +4,25 @@ The key seeds the shuffle, so seeded results of runs before the 2026-12-17 renam
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/lurrus_aristocrats.md`. Commander plus 99: Lurrus of the Dream-Den; 33 lands (22 Swamp); ten Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel, Orcish Bowmasters, Tergrid, God of Fright). Bracket 4. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** `code/data/ownership.toml` section `[deck.lurrus]`: 66 `have`, 12 `proxy`.
+**List:** `decklists/JD/lurrus_aristocrats.md`. Commander plus 99: Lurrus of the Dream-Den; 33 lands (22 Swamp); eleven Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Ad Nauseam, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel, Orcish Bowmasters, Tergrid, God of Fright). Bracket 5. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** `code/data/ownership.toml` section `[deck.lurrus]`: 77 `have`, 1 `proxy`.
 
 **The deck changed on 2026-12-28.** Everything below dated before that day is about the old sacrifice-lock and edicts list (Bracket 3, t3-t4; now the test seat `lurrus_edicts_retired`, `decklists/pool/retired/lurrus_edicts_retired.md`). Findings on the combo plan before that day are in `documents/audit/retired/mikaeus/FINDINGS.md`.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** cheap bodies and free outlets feed death and life-gain drains; Lurrus casts one permanent of mana value 2 or less from the graveyard each turn (19 targets).
 - **Wins:** the loops in the guide (Warren Soultrader with Gravecrawler; Mikaeus with Putrid Goblin, Plague Belcher or Yawgmoth; Nim Deathmantle with Ashnod's Altar; the life-gain pairs), Gray Merchant, Bolas's Citadel, combat.
-- **Rule 0:** 29 included Commander Spellbook combinations and 567 near-misses (fetched 2026-12-28).
+- **Rule 0:** 29 included Commander Spellbook combinations and 577 near-misses (fetched 2026-12-29).
+
+## 2026-12-29 (later): Infernal Tribute => Ad Nauseam (JD's choice; list change only, not simulated)
+- **Why:** Necrodominance takes Ad Nauseam's slot in Arzakon, which frees JD's copy; Lurrus has the lowest curve of the other black decks.
+- **Job lost:** a sacrifice outlet that costs {2} a use (outlets 12 => 11, the free ones unchanged), cards one at a time, and three black pips for Gray Merchant.
+- **Job gained:** one big refill at instant speed. Stopping at 10 life or less it takes about 16 cards from 40 life and 11 from 30 (20,000 random orders of the list, not a game simulation).
+- **Costs:** mana value 3 => 5, so this is a package change, not slot for slot. It leaves us near 10 life with no way to lock the life total, and competes for life with Necropotence and Bolas's Citadel.
+- **Verdict:** an upgrade in the same role: card engines stay at 5 (at least one in 12 of 99 cards: 48%).
+- **Counts:** Game Changers 10 => 11 (Bracket 5); instants 4 => 5; enchantments 9 => 8; average nonland mana value 2.89 => 2.92. All recorded minimums hold with no number changed.
+- **Ownership:** both `have`; Infernal Tribute is in no deck now and JD keeps it (Reserved List). 77 have, 1 proxy. **Spellbook:** refetched; 29 included as before, near-misses 567 => 577.
+- **Engine facts (after the verdict):** Ad Nauseam is Full, but the AI stops at about 25 life, so a sim undersells a deep pull. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck lurrus --swap "Infernal Tribute=>Ad Nauseam"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## 2026-12-29: bracket label 4 => 5 (JD's bracket audit; no list change)
 - Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and the list has ten Game Changers (three Permanent Fast Mana). Tiers unchanged.

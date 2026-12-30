@@ -7,14 +7,26 @@ The deck's living list of strengths and weaknesses and what was tested.
 **List:** `decklists/JD/arzakon_doomsday.md`, registered 2026-12-14 (JD's design; the guide is in PR #533). Commander: Arzakon (Garth One-Eye until 2026-12-14, now in the 99). Tiers t4 and t5 (JD's choice of the Bracket 4 tiers, 2026-12-14).
 
 ## Plan (what the deck is meant to do)
-- **Engine:** tutors (11 since 2026-12-29, Tinker counted) find Doomsday or the pieces; Doomsday builds the five-card pile that suits the board; Necropotence, Brainstorm or the draw step draws it. Yawgmoth's Bargain is a second life-for-cards engine (it draws at once, so no flash source, but it cannot pay more life than the library has cards).
+- **Engine:** tutors (11 since 2026-12-29, Tinker counted) find Doomsday or the pieces; Doomsday builds the five-card pile that suits the board; Necropotence, Brainstorm or the draw step draws it. Yawgmoth's Bargain is a second life-for-cards engine (it draws at once, so no flash source, but it cannot pay more life than the library has cards); Necrodominance is the third (one payment at each of our end steps).
 - **Piles:** Near-Death Experience; Zirda with Basalt Monolith and Walking Ballista; Sneak Attack with Kiki-Jiki and Zealous Conscripts; Aggravated Assault with Sword of Feast and Famine (the weakest).
 - **Without Doomsday:** Tinker or Sneak Attack into Blightsteel Colossus (infect: ten poison loses, so one hit per opponent; Sneak Attack gives it haste but it is shuffled back at the end step); Basalt Monolith with Zirda or Rings of Brighthearth into Walking Ballista.
 - **Win:** Near-Death Experience at the next upkeep, with Teferi's Protection holding the life total at 1 and Silence or a static lock (Grand Abolisher, Conqueror's Flail, Teferi, Time Raveler) stopping responses; Flare of Fortitude covers the upkeep. Arzakon's Black Lotus token (−3, the turn he lands) pays the {W}{W}{W}.
-- **Rule 0:** the guide's "Bracket and Rule 0" lists the eight included Spellbook combos, tells the table it is a combo deck, and names the four Commander-banned cards allowed by JD's house rule (`allow_banned` in `code/data/my_decks.toml`: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain).
+- **Rule 0:** the guide's "Bracket and Rule 0" lists the five included Spellbook combos, tells the table it is a combo deck, and names the four Commander-banned cards allowed by JD's house rule (`allow_banned` in `code/data/my_decks.toml`: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain).
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
+
+## 2026-12-29 (later): Ad Nauseam => Necrodominance (JD's choice; list change only, not simulated)
+- **Why:** the guide named Ad Nauseam the first cut; JD has a Necrodominance and wanted Ad Nauseam in Lurrus.
+- **Job lost:** an instant-speed refill, found by Mystical Tutor, and the trick of taking the whole library with the life total locked or Platinum Angel out.
+- **Job gained:** a three-mana engine (one Dark Ritual pays it) found by Enlightened Tutor and Academy Rector and cast free by a bargained Beseech the Mirror. It draws a whole Doomsday pile in one end step and, from 8 to 12 life when Doomsday is cast, also pays life down to exactly 1.
+- **Costs:** one payment a turn, at our end step only, so it does not replace Necropotence. It draws (Orcish Bowmasters; never more than the library holds). Hand size five. Our cards and tokens are exiled instead of going to the graveyard: Yawgmoth's Will gets nothing new and Academy Rector does not die.
+- **Verdict:** a consistency gain. Three-mana life-for-cards engines 1 => 2 (at least one in 12 of 99 cards, about turn 5: 12% => 23%); all such cards stay at 3.
+- **Counts:** Game Changers 13 => 12; instants 23 => 22; enchantments 7 => 8; mana value 5 => 3. Tutors unchanged.
+- **Recorded minimums:** all hold. "Life-for-cards engines" now names Necrodominance and goes from min 2 to 3 (JD approved, 2026-12-29).
+- **Ownership:** Necrodominance is `have` (JD's copy, spg 165); Ad Nauseam (`have`) moves to Lurrus. 47 have, 44 proxy. **Spellbook:** refetched; included 8 => 5 (the three Ad Nauseam lines leave), near-misses 262 => 259.
+- **Engine facts (after the verdict):** Necrodominance has a record and is Unmodeled: none of its text does anything in a sim, so a run of this list says nothing about it. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck arzakon --swap "Ad Nauseam=>Necrodominance"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## 2026-12-29: Intuition => Pithing Needle; bracket label 4 => 5 (JD's choice; list change only, not simulated)
 - **Job lost:** an instant that always ended in a Doomsday tutor, but cost {2}{U} and then the tutor's own mana. JD keeps Relic of Sauron, JD's own card.

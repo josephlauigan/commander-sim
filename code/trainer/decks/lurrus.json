@@ -174,6 +174,25 @@
       "without": "You lose the steady recasting of outlets, payoffs and bodies."
     },
     {
+      "name": "Ad Nauseam",
+      "qty": 1,
+      "cost": "{3}{B}{B}",
+      "mv": 5,
+      "type": "Instant",
+      "text": "Reveal the top card of your library and put that card into your hand. You lose life equal to its mana value. You may repeat this process any number of times.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "One big refill at instant speed: about 16 cards from 40 life, stopping near 10.",
+      "partners": [
+        "Dark Ritual",
+        "Chrome Mox",
+        "Gray Merchant of Asphodel"
+      ],
+      "bad": "It leaves you near 10 life, and nothing here locks your life total.",
+      "without": "One fewer way to refill your whole hand at once."
+    },
+    {
       "name": "Mikaeus, the Unhallowed",
       "qty": 1,
       "cost": "{3}{B}{B}{B}",
@@ -346,7 +365,7 @@
         "Mirkwood Bats",
         "Zulaport Cutthroat"
       ],
-      "bad": "It costs 1 life a turn while it is out. Only a card like Infernal Tribute can get rid of it for you.",
+      "bad": "It costs 1 life a turn while it is out, and you have almost no way to get rid of it.",
       "without": "Outlets run out of bodies sooner."
     },
     {
@@ -790,27 +809,6 @@
       ],
       "bad": "It is a sorcery and you wait for the card.",
       "without": "One fewer cheap tutor."
-    },
-    {
-      "name": "Infernal Tribute",
-      "qty": 1,
-      "cost": "{B}{B}{B}",
-      "mv": 3,
-      "type": "Enchantment",
-      "text": "{2}, Sacrifice a nontoken permanent: Draw a card.",
-      "job": "draw",
-      "also": [
-        "outlet"
-      ],
-      "quiz": true,
-      "role": "Pay {2} and sacrifice a nontoken permanent for a card.",
-      "partners": [
-        "Gravecrawler",
-        "Putrid Goblin",
-        "Priest of Gix"
-      ],
-      "bad": "It costs mana each time and cannot eat tokens.",
-      "without": "One fewer way to cash in a body in response to removal."
     },
     {
       "name": "Jadar, Ghoulcaller of Nephalia",
@@ -2338,7 +2336,7 @@
         "Marauding Blight-Priest",
         "Nim Deathmantle",
         "Grave Titan",
-        "Infernal Tribute"
+        "Ad Nauseam"
       ],
       "call": "ship",
       "plan": "Turn 1: Barren Moor tapped. Turn 2: Desert of the Glorified tapped, with one mana and nothing to spend it on.",
@@ -2386,7 +2384,7 @@
         "Skullclamp",
         "Grave Titan",
         "Ritual of the Machine",
-        "Infernal Tribute"
+        "Ad Nauseam"
       ],
       "call": "ship",
       "plan": "Turn 1: Skullclamp with no one to wear it. Turn 3: Lurrus, with nothing in the graveyard to cast.",

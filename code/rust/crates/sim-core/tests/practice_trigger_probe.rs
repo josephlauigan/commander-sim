@@ -1061,6 +1061,10 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-14 (JD put it in the Garth list): Approximate (tag only): its dies trigger did not fire in the driven moments; cause not investigated, open for JD (not accepted)",
     ),
     (
+        "arzakon: Necrodominance",
+        "found 2026-12-29 (JD put it in the Arzakon list): Unmodeled: all four lines are unparsed, so its end-step payment never fires; open for JD (not accepted).",
+    ),
+    (
         "noctis: Cryogen Relic",
         "found 2026-12-13 (JD put it in the Noctis list): the sacrifice ability ({1}{U}, stun counter on an opposing tapped creature) did not fire in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
