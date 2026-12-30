@@ -277,10 +277,13 @@ fn rock_worth(g: &Game, m: PermId) -> f64 {
     if rock { 2.0 } else { 0.3 }
 }
 
+/// an aim at an artifact and at a creature, each with its worth, and a land (true: it is tapped, so it untaps)
+type TeferiAims = (Option<(Aim, f64)>, Option<(Aim, f64)>, Option<(PermId, bool)>);
+
 /// the three choices of +1 (an artifact, a creature, a land) with what each is worth to the AI
-fn teferi_aims(g: &Game, p: PlayerId, src: PermId) -> (Option<(Aim, f64)>, Option<(Aim, f64)>, Option<(PermId, bool)>) {
+fn teferi_aims(g: &Game, p: PlayerId, src: PermId) -> TeferiAims {
     let mut tapping: Vec<PermId> = vec![];
-    let art = aim_perm(g, p, src, &tapping, |g, m| is_artifact(g, m), rock_worth);
+    let art = aim_perm(g, p, src, &tapping, is_artifact, rock_worth);
     if let Some((Aim::Tap(m), _)) = art {
         tapping.push(m);
     }

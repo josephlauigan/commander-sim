@@ -34,7 +34,7 @@ fn four() -> Game {
 
 fn person(g: &mut Game, p: PlayerId, want: impl Fn(&Request) -> Option<String> + Send + 'static) -> Arc<ScriptHuman> {
     let h = Arc::new(ScriptHuman::from_fn(move |r| {
-        if &*r.kind == "priority" {
+        if r.kind == "priority" {
             return Answer::Action(serde_json::json!({"do": "pass"}));
         }
         let w = want(r).unwrap_or_else(|| "yes".into());
@@ -356,7 +356,7 @@ fn the_ais_talon_gates_on_defence_can_be_answered() {
     let mut atk = vec![big];
     defend(&mut g, c, Q, P, &mut atk, &mut vec![]).unwrap();
     assert!(g.perm(big).phased, "{}", log(&g));
-    let asked = h.asked().iter().filter(|r| &*r.kind == "priority").count();
+    let asked = h.asked().iter().filter(|r| r.kind == "priority").count();
     assert!(asked >= 2, "only the enter trigger could be answered ({asked} priority)\n{}", log(&g));
 }
 

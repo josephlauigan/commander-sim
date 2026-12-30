@@ -34,7 +34,7 @@ fn four() -> Game {
 
 fn person(g: &mut Game, p: PlayerId, want: impl Fn(&Request) -> Option<String> + Send + 'static) -> Arc<ScriptHuman> {
     let h = Arc::new(ScriptHuman::from_fn(move |r| {
-        if &*r.kind == "priority" {
+        if r.kind == "priority" {
             return Answer::Action(serde_json::json!({"do": "pass"}));
         }
         let w = want(r).unwrap_or_else(|| "yes".into());
