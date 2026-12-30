@@ -1188,19 +1188,39 @@ fn removal_urgent(g: &Game, p: PlayerId, m: PermId) -> bool {
                 && !x.noatk
                 && (!x.sick || crate::dsl::has_kw(g, a, "haste"))
                 && (!x.tapped || g.in_combat.contains(&a))
-                && !crate::engine::combat::blockable(g, p, a)
         })
         .collect();
     if !attackers.contains(&m) {
         return false;
     }
-    let damage = |a| epow(g, a).max(0).saturating_mul(if double_strike(g, a) { 2 } else { 1 });
+    // A blocker can stop only its assigned attacker. Checking each attacker independently misses a lethal team
+    // that outnumbers the blockers. Forecast with a private RNG copy so no decision consumes the game's stream.
+    let mut rng = g.rng.clone();
+    let blocks = crate::engine::combat::ai_blocks(g, q, &attackers, p, &[], &mut rng);
+    let damage = |a| {
+        let power = epow(g, a)
+            .max(0)
+            .saturating_mul(if double_strike(g, a) { 2 } else { 1 })
+            .saturating_mul(crate::engine::combat::fiery(g, q));
+        let assigned: Vec<_> = blocks.iter().filter(|(attacker, _)| *attacker == a).map(|(_, b)| *b).collect();
+        if assigned.is_empty() {
+            return power;
+        }
+        if !crate::engine::combat::kw(g, a, "trample") {
+            return 0;
+        }
+        let absorb = assigned.iter().fold(0i32, |n, &b| {
+            n.saturating_add(if crate::engine::combat::kw(g, a, "deathtouch") { 1 } else { etgh(g, b).max(0) })
+        });
+        power.saturating_sub(absorb).max(0)
+    };
     let incoming = attackers
         .iter()
-        .fold(0i32, |n, &a| n.saturating_add(damage(a)))
-        .saturating_mul(crate::engine::combat::fiery(g, q));
+        .filter(|&&a| !crate::engine::combat::kw(g, a, "infect"))
+        .fold(0i32, |n, &a| n.saturating_add(damage(a)));
+    let connects: Vec<_> = attackers.iter().copied().filter(|&a| damage(a) > 0).collect();
     incoming >= g.player(p).life
-        || crate::engine::combat::poison_share(g, p, &attackers) >= 1.0
+        || crate::engine::combat::poison_share(g, p, &connects) >= 1.0
         || g.perm(m).is_cmd && crate::engine::values::cmd_dmg_by(g, p, q, m).saturating_add(damage(m)) >= 21
 }
 

@@ -1304,3 +1304,31 @@ fn shelob_tracks_heroic_sacrifices_recipient_instead_of_the_original_blocker() {
         );
     }
 }
+
+#[test]
+fn removal_answers_a_lethal_team_that_outnumbers_the_available_blockers() {
+    let mut g = game();
+    g.player_mut(P0).life = 1;
+    let first = perm(&mut g, P1, "Serra Angel");
+    let second = perm(&mut g, P1, "Serra Angel");
+    let blocker = token(&mut g, P0, 10);
+    remade::give(&mut g, blocker, Gift::FLYING, true, "test");
+    assert!(sim_core::engine::combat::blockable(&g, P0, first));
+    assert!(sim_core::engine::combat::blockable(&g, P0, second));
+    lands(&mut g, P1, "Swamp", 30, false);
+    let coffers = lands(&mut g, P1, "Cabal Coffers", 1, false)[0];
+    lands(&mut g, P0, "Mountain", 3, false);
+    let spell = hand(&mut g, P0, &["Chaos Warp"])[0];
+    assert!(sim_core::ai::brain::cast_removal(&mut g, P0, spell, &[coffers, first, second], 0, None).unwrap());
+    assert!(!g.perm(first).on_bf || !g.perm(second).on_bf, "one blocker cannot stop two lethal attackers");
+    assert!(g.perm(coffers).on_bf);
+}
+
+#[test]
+fn a_cast_copy_is_reported_as_a_cast_in_the_trace() {
+    let mut g = game();
+    g.log = Some(vec![]);
+    let c = card(&g, "Sol Ring");
+    sim_core::engine::cast::cast_spell_copy(&mut g, P0, c, None).unwrap();
+    assert!(g.log.as_ref().unwrap().iter().any(|line| line.contains("casts a copy of Sol Ring")));
+}

@@ -554,8 +554,7 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         let src = find(g, p, Tag::Jin)[0];
         let name = format!("copy {}", g.db.get(c).name);
         if trigger_window(g, p, Some(src), &name, Some(5.0))? {
-            // a person's copy starts from the original's targets (and X), so "keep the same target" is offered; the AI's
-            // copy picks its own (it was never given the original's ctx)
+            // Every copy inherits the chosen half, modes, targets and X; either controller may choose new targets.
             let orig = match &g.cur_cast {
                 Some((cc, cx, _)) if *cc == c && crate::human::is_human(g, p) => Some(cx.clone()),
                 _ => None,
@@ -1900,6 +1899,7 @@ fn spell_copy_cast(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> R
     let mut ctx = ctx.cloned().unwrap_or_default();
     crate::dsl::choose_spell_modes(g, p, c, &mut ctx)?;
     // These callers have already chosen the targets of the new cast (prepared, cipher and paradigm copies).
+    crate::glog!(g, "  {} casts a copy of {}", g.player(p).name, g.db.get(c).name);
     put_spell_copy(g, p, c, ctx, true)?;
     Ok(true)
 }
