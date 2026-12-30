@@ -154,10 +154,7 @@ pub(crate) fn is_face_down(g: &Game, m: PermId) -> bool {
 pub fn extra_ward(g: &Game, m: PermId) -> u32 {
     let x = g.perm(m);
     let mut w = 0;
-    if x.loss_time == 0
-        && x.data.truthy(DataKey::Facedown)
-        && x.cd.is_some_and(|c| g.db.get(c).has_kw("disguise"))
-    {
+    if x.loss_time == 0 && x.data.truthy(DataKey::Facedown) && x.cd.is_some_and(|c| g.db.get(c).has_kw("disguise")) {
         w += 2;
     }
     if x.cd.is_some() || x.token {
@@ -307,7 +304,7 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     super::galadriel::turn_face_up(g, p, m);
-    if let Some(cd) = g.perm(m).cd {
+    if let Some(cd) = g.perm(m).cd.filter(|_| !g.perm(m).neutered) {
         let t = g.db.get(cd).tags.clone();
         let x = g.perm_mut(m);
         (x.fly, x.dt, x.vig, x.lifelink) = (t.has(Tag::Fly), t.has(Tag::Dt), t.has(Tag::Vig), t.has(Tag::Lifelink));

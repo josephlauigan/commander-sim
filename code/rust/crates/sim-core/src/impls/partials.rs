@@ -1401,8 +1401,7 @@ pub fn tidebinder_response(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
             return Ok(false);
         }
         let tb = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
-        g.perm_mut(tb).data.set(DataKey::Bound, Val::Perm(m));
-        crate::engine::chars::remove_abilities(g, m);
+        bind(g, tb, m);
         g.last_counter = Some(c); // the combo report names the card that stopped a line
         crate::t6stats::counter_hit(g, q, c, p);
         return Ok(true);
@@ -1468,17 +1467,34 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
                 g.is_creature(src) || t.has(Types::ARTIFACT) || t.has(Types::PLANESWALKER)
             })
         {
-            g.perm_mut(tb).data.set(DataKey::Bound, Val::Perm(src));
-            crate::engine::chars::remove_abilities(g, src);
+            bind(g, tb, src);
         }
     }
     Ok(())
 }
 
-/// the bound permanent gets its abilities back when Tidebinder leaves.
+/// Tidebinder `tb` takes m's abilities for as long as it stays on the battlefield
+fn bind(g: &mut Game, tb: PermId, m: PermId) {
+    crate::engine::chars::remove_abilities(g, m);
+    let at = g.perm(m).loss_time;
+    g.perm_mut(tb).data.set(DataKey::Bound, Val::List(vec![Val::Perm(m), Val::Int(at)]));
+}
+
+/// the permanent whose abilities `tb` has taken, and when it took them
+pub(crate) fn binding(g: &Game, tb: PermId) -> Option<(PermId, i64)> {
+    match g.perm(tb).data.get(DataKey::Bound) {
+        Some(Val::List(v)) => match (v.first(), v.get(1)) {
+            (Some(&Val::Perm(m)), Some(&Val::Int(at))) => Some((m, at)),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// the bound permanent gets its abilities back when Tidebinder leaves, unless something else still takes them
 fn tide_free(g: &mut Game, _src: Src, m: PermId) -> Res {
-    if let Some(&Val::Perm(b)) = g.perm(m).data.get(DataKey::Bound) {
-        g.perm_mut(b).neutered = false;
+    if let Some((b, _)) = binding(g, m) {
+        crate::engine::chars::abilities_return(g, b, m);
     }
     Ok(())
 }
@@ -3413,8 +3429,7 @@ fn tide_etb_you(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if let Some(s) = source
         && g.perm(s).on_bf
     {
-        g.perm_mut(src).data.set(DataKey::Bound, Val::Perm(s));
-        crate::engine::chars::remove_abilities(g, s);
+        bind(g, src, s);
     }
     crate::glog!(g, "    Tishana's Tidebinder counters {}", name);
     Ok(())

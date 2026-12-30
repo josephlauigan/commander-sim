@@ -283,13 +283,36 @@ pub fn remove_abilities(g: &mut Game, m: PermId) {
     g.perm_mut(m).loss_time = at;
 }
 
+/// An effect that had taken m's abilities ended (`ended`: the Aura or Tidebinder that leaves; m itself when it turns
+/// face up). They are back unless something still takes them away: m is face down (a face-down creature has none of its
+/// card's abilities), another source of removal is still there, or one that nothing ends was applied to it.
+pub fn abilities_return(g: &mut Game, m: PermId, ended: PermId) {
+    let mut at = g.perm(m).lost_for_good;
+    for &a in &g.auras {
+        let x = g.perm(a);
+        if a != ended && x.on_bf && x.attached == Some(m) && crate::impls::rules::removes_abilities(g, a) {
+            at = at.max(x.ability_time);
+        }
+    }
+    for &b in g.players.iter().flat_map(|q| &q.perms) {
+        if b != ended
+            && g.perm(b).on_bf
+            && let Some((bound, t)) = crate::impls::partials::binding(g, b)
+            && bound == m
+        {
+            at = at.max(t);
+        }
+    }
+    let x = g.perm_mut(m);
+    x.neutered = x.data.truthy(DataKey::Facedown) || at > 0;
+    x.loss_time = at;
+    g.bf_ver += 1;
+}
+
 /// Does this source grant an ability after the recipient's last ability-removing effect in layer 6?
 pub fn grants_after_loss(g: &Game, src: PermId, m: PermId) -> bool {
     let x = g.perm(src);
-    x.on_bf
-        && !x.phased
-        && !x.neutered
-        && (!g.perm(m).neutered || x.ability_time > g.perm(m).loss_time)
+    x.on_bf && !x.phased && !x.neutered && (!g.perm(m).neutered || x.ability_time > g.perm(m).loss_time)
 }
 
 /// Does m have keyword kw (lower case)? Python's `dsl.has_kw`.

@@ -316,13 +316,12 @@ pub fn kasmina_attach(g: &mut Game, a: PermId, host: PermId) {
         Val::Bool(x.dt),
         Val::Bool(x.vig),
         Val::Bool(x.lifelink),
-        Val::Bool(x.neutered),
     ];
     g.perm_mut(a).data.set(DataKey::Held, Val::List(saved));
     let x = g.perm_mut(host);
     (x.pow, x.tgh) = (1, 1);
-    (x.fly, x.dt, x.vig, x.lifelink, x.neutered) = (false, false, false, false, true);
-    g.bf_ver += 1;
+    (x.fly, x.dt, x.vig, x.lifelink) = (false, false, false, false);
+    crate::engine::chars::remove_abilities(g, host);
 }
 
 /// Kasmina's Transmutation `a` left the battlefield: its creature is itself again
@@ -337,8 +336,8 @@ pub fn kasmina_detach(g: &mut Game, a: PermId) {
     let flag = |i: usize| matches!(v.get(i), Some(Val::Bool(true)));
     let x = g.perm_mut(host);
     (x.pow, x.tgh) = (int(0), int(1));
-    (x.fly, x.dt, x.vig, x.lifelink, x.neutered) = (flag(2), flag(3), flag(4), flag(5), flag(6));
-    g.bf_ver += 1;
+    (x.fly, x.dt, x.vig, x.lifelink) = (flag(2), flag(3), flag(4), flag(5));
+    crate::engine::chars::abilities_return(g, host, a);
 }
 
 // ================================================================== token copies

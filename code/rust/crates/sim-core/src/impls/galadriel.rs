@@ -1701,15 +1701,18 @@ pub fn enter_face_down(g: &mut Game, p: PlayerId, c: CardId) -> Res<PermId> {
 
 /// galadriel.turn_face_up (practice mode, phase 9)
 pub fn turn_face_up(g: &mut Game, p: PlayerId, m: PermId) {
-    let x = g.perm_mut(m);
+    let x = g.perm(m);
     let (pw, tg) = match x.data.get(DataKey::Facedown) {
         Some(Val::List(v)) if v.len() == 2 => (v[0].int() as i32, v[1].int() as i32),
         _ => (x.pow, x.tgh),
     };
-    x.pow = pw;
-    x.tgh = tg;
-    x.neutered = false;
-    x.data.remove(DataKey::Facedown);
+    // under an Aura that sets its base power and toughness, the printed ones are what the Aura gives back; an Oko's
+    // stay for good
+    if !crate::impls::rules::printed_under_aura(g, m, pw, tg) && g.perm(m).lost_for_good == 0 {
+        (g.perm_mut(m).pow, g.perm_mut(m).tgh) = (pw, tg);
+    }
+    g.perm_mut(m).data.remove(DataKey::Facedown);
+    crate::engine::chars::abilities_return(g, m, m);
     crate::glog!(g, "  {} turns {} face up", pname(g, p), name_of(g, m));
 }
 

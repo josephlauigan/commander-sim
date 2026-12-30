@@ -79,3 +79,115 @@ fn a_class_level_gives_no_new_timestamp() {
     g.perm_mut(later).plus = 1;
     assert!(ward::has_ward(&g, later), "control: the level grants ward");
 }
+
+// ------------------------------------------------------------------ item 7: abilities coming back
+/// P flashes in Tidebinder against an ability of m on the stack
+fn tidebind(g: &mut Game, m: PermId) -> PermId {
+    hand(g, P, &["Tishana's Tidebinder"]);
+    lands(g, P, "Island", 3, false);
+    let owner = g.perm(m).owner;
+    g.stack_pushes += 1;
+    let id = g.stack_pushes;
+    g.stack.push(StackItem {
+        id,
+        controller: owner,
+        card: None,
+        ctx: Ctx { source: Some(m), ..Ctx::default() },
+        zone: "trigger",
+        imp: 6.0,
+        aff: vec![],
+        generic: false,
+        kind: StackKind::Ability,
+        name: "an ability".into(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
+    partials::answer_ability(g, P, id).unwrap();
+    g.stack.clear();
+    *g.player(P)
+        .perms
+        .iter()
+        .find(|&&x| g.perm(x).cd.is_some_and(|c| &*g.db.get(c).name == "Tishana's Tidebinder"))
+        .expect("Tidebinder entered")
+}
+
+fn face_down(g: &mut Game, p: PlayerId, name: &str) -> PermId {
+    let c: CardId = take(g, p, name);
+    let m = galadriel::enter_face_down(g, p, c).unwrap();
+    let x = g.perm_mut(m);
+    (x.fly, x.dt, x.vig, x.lifelink) = (false, false, false, false);
+    m
+}
+
+/// a face-down disguise creature has ward {2}; Tidebinder takes it, and it is back when Tidebinder leaves, while the
+/// creature stays face down and without its card's abilities
+#[test]
+fn a_disguise_ward_returns_when_tidebinder_leaves_and_the_face_stays_down() {
+    let mut g = four();
+    let m = face_down(&mut g, Q, "Exit Specialist");
+    assert!(ward::has_ward(&g, m) && g.perm(m).neutered);
+    let tb = tidebind(&mut g, m);
+    assert!(!ward::has_ward(&g, m));
+    zones::die(&mut g, tb, "destroy").unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(ward::has_ward(&g, m), "the ward is back");
+    assert!(g.perm(m).neutered, "a face-down creature gains no printed ability");
+}
+
+#[test]
+fn tidebinder_leaving_does_not_undo_a_darksteel_mutation() {
+    let mut g = four();
+    let m = enters(&mut g, Q, "Kappa Cannoneer");
+    mutate(&mut g, m);
+    let tb = tidebind(&mut g, m);
+    zones::die(&mut g, tb, "destroy").unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(m).neutered && !ward::has_ward(&g, m));
+}
+
+fn kasmina(g: &mut Game, host: PermId) -> PermId {
+    g.skip_etb = true; // the Aura without its enters effect; the test attaches it
+    let a = perm(g, P, "Kasmina's Transmutation");
+    g.skip_etb = false;
+    assert!(sim_core::impls::zur::lock_attach(g, a, host).unwrap(), "{:?} {:?}", g.perm(a).on_bf, g.perm(host).on_bf);
+    stack::settle_stack(g).unwrap();
+    a
+}
+
+#[test]
+fn kasmina_takes_a_face_down_ward_and_gives_back_no_printed_ability() {
+    let mut g = four();
+    let m = face_down(&mut g, Q, "Exit Specialist");
+    let a = kasmina(&mut g, m);
+    assert!(!ward::has_ward(&g, m), "Kasmina takes the disguise ward");
+    zones::die(&mut g, a, "destroy").unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(ward::has_ward(&g, m));
+    assert!(g.perm(m).neutered, "still face down");
+}
+
+#[test]
+fn kasmina_leaving_does_not_free_a_creature_tidebinder_holds() {
+    let mut g = four();
+    let m = enters(&mut g, Q, "Kappa Cannoneer");
+    let a = kasmina(&mut g, m);
+    tidebind(&mut g, m);
+    zones::die(&mut g, a, "destroy").unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(m).neutered && !ward::has_ward(&g, m));
+}
+
+#[test]
+fn a_creature_turned_face_up_under_kasmina_keeps_no_abilities_until_it_leaves() {
+    let mut g = four();
+    let m = face_down(&mut g, Q, "Exalted Angel");
+    let a = kasmina(&mut g, m);
+    galadriel::turn_face_up(&mut g, Q, m);
+    let x = g.perm(m);
+    assert_eq!((x.pow, x.tgh, x.fly, x.neutered), (1, 1, false, true));
+    zones::die(&mut g, a, "destroy").unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    let x = g.perm(m);
+    assert_eq!((x.pow, x.tgh, x.fly, x.neutered), (4, 5, true, false));
+}

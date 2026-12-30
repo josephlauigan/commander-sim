@@ -220,6 +220,9 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
     let aura = g.rem_src.filter(|&a| g.perm(a).on_bf && is_type_aura(g, a, kind));
     let before = transform_state(g, m);
     crate::engine::chars::remove_abilities(g, m);
+    if aura.is_none() {
+        g.perm_mut(m).lost_for_good = g.perm(m).loss_time;
+    }
     let x = g.perm_mut(m);
     // its creature types go (types added from here on are kept on top of the new one); card types stay listed
     x.ttypes.retain(|t| matches!(*t, "artifact" | "enchantment" | "land"));
@@ -272,6 +275,34 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
     Ok(())
 }
 
+/// an Aura under which what it enchants has no abilities: the type-changing ones, and Kasmina's Transmutation
+pub(crate) fn removes_abilities(g: &Game, a: PermId) -> bool {
+    is_type_aura(g, a, "") || g.perm(a).cd.is_some_and(|c| &*g.db.get(c).name == "Kasmina's Transmutation")
+}
+
+/// m turns face up under such an Aura: the Aura keeps the card's printed power, toughness and keywords, to give back
+/// when it leaves (the first one attached holds them: a later one hands over to it). False if there is no such Aura
+pub(crate) fn printed_under_aura(g: &mut Game, m: PermId, pow: i32, tgh: i32) -> bool {
+    let Some(a) =
+        g.auras.iter().copied().find(|&a| g.perm(a).on_bf && g.perm(a).attached == Some(m) && removes_abilities(g, a))
+    else {
+        return false;
+    };
+    // where the keyword flags begin in what the Aura holds (`TransformState::val`; `bulk_blue::kasmina_attach`)
+    let at = if is_type_aura(g, a, "") { 3 } else { 2 };
+    let flags = g.perm(m).cd.map(|c| {
+        let t = &g.db.get(c).tags;
+        [Tag::Fly, Tag::Dt, Tag::Vig, Tag::Lifelink].map(|k| Val::Bool(t.has(k)))
+    });
+    if let Some(Val::List(v)) = g.perm_mut(a).data.get_mut(DataKey::Held) {
+        (v[0], v[1]) = (Val::Int(pow as i64), Val::Int(tgh as i64));
+        for (i, f) in flags.into_iter().flatten().enumerate() {
+            v[at + i] = f;
+        }
+    }
+    true
+}
+
 /// an Aura that changes the types of what it enchants (`rem=elk`, `mutate`, `coward`); `kind` "" is any of them
 fn is_type_aura(g: &Game, a: PermId, kind: &str) -> bool {
     g.perm(a).cd.is_some_and(|c| {
@@ -291,7 +322,6 @@ struct TransformState {
     new_type: Val,
     plus: i32,
     ttypes: Vec<Sym>,
-    loss_time: i64,
 }
 
 fn transform_state(g: &Game, m: PermId) -> TransformState {
@@ -311,7 +341,6 @@ fn transform_state(g: &Game, m: PermId) -> TransformState {
         new_type: x.data.get(DataKey::NewType).cloned().unwrap_or(Val::None),
         plus: x.plus,
         ttypes: x.ttypes.clone(),
-        loss_time: x.loss_time,
     }
 }
 
@@ -320,7 +349,6 @@ impl TransformState {
         let mut v = vec![Val::Int(self.pow as i64), Val::Int(self.tgh as i64), Val::Int(self.plus as i64)];
         v.extend(self.flags.iter().map(|&b| Val::Bool(b)));
         v.push(self.new_type.clone());
-        v.push(Val::Int(self.loss_time));
         v.extend(self.ttypes.iter().map(|&t| Val::Str(t)));
         Val::List(v)
     }
@@ -360,15 +388,14 @@ pub fn transform_detach(g: &mut Game, a: PermId) {
             x.data.remove(DataKey::NewType);
         }
     }
-    x.loss_time = v.get(11).map_or(0, Val::int);
-    for t in v.iter().skip(12) {
+    for t in v.iter().skip(11) {
         if let Val::Str(t) = t
             && !x.ttypes.contains(t)
         {
             x.ttypes.push(t);
         }
     }
-    g.bf_ver += 1;
+    crate::engine::chars::abilities_return(g, host, a);
     crate::glog!(g, "    {} is itself again", g.perm(host).name);
 }
 

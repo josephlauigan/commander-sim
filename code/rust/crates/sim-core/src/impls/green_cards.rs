@@ -714,7 +714,6 @@ fn radical_up(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     super::galadriel::turn_face_up(g, p, m);
-    g.perm_mut(m).neutered = false;
     for x in creatures(g, p) {
         repl::put_plus(g, x, 1);
         super::partials::eot_kw(g, x, "trample");
