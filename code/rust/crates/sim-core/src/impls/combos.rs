@@ -2191,8 +2191,8 @@ fn alike(g: &Game, hosts: &[PermId], x: PermId, y: PermId) -> bool {
         && a.name == b.name
         && (a.token, a.tapped, a.sick, a.fly, a.dt, a.vig, a.lifelink)
             == (b.token, b.tapped, b.sick, b.fly, b.dt, b.vig, b.lifelink)
-        && (a.pow, a.tgh, a.plus, a.eot_pt, a.neutered, a.phys, a.exc)
-            == (b.pow, b.tgh, b.plus, b.eot_pt, b.neutered, b.phys, b.exc)
+        && (a.pow, a.tgh, a.plus, a.eot_pt, a.neutered, a.loss_time, a.phys, a.exc)
+            == (b.pow, b.tgh, b.plus, b.eot_pt, b.neutered, b.loss_time, b.phys, b.exc)
         && (a.colors, &a.ttypes, &a.eot_kw) == (b.colors, &b.ttypes, &b.eot_kw)
         && [x, y].into_iter().all(|m| {
             let z = g.perm(m);

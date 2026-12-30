@@ -272,8 +272,7 @@ pub fn abilities_on(g: &Game, m: PermId) -> bool {
 /// The existing monotone battlefield generation also invalidates characteristic caches.
 pub fn ability_timestamp(g: &mut Game, m: PermId) {
     g.bf_ver += 1;
-    let at = g.bf_ver as i64;
-    g.perm_mut(m).data.set(DataKey::AbilityTime, Val::Int(at));
+    g.perm_mut(m).ability_time = g.bf_ver as i64;
 }
 
 /// Record when a resolving effect removed the permanent's abilities.
@@ -281,7 +280,7 @@ pub fn remove_abilities(g: &mut Game, m: PermId) {
     g.bf_ver += 1;
     let at = g.bf_ver as i64;
     g.perm_mut(m).neutered = true;
-    g.perm_mut(m).data.set(DataKey::AbilityLossTime, Val::Int(at));
+    g.perm_mut(m).loss_time = at;
 }
 
 /// Does this source grant an ability after the recipient's last ability-removing effect in layer 6?
@@ -290,7 +289,7 @@ pub fn grants_after_loss(g: &Game, src: PermId, m: PermId) -> bool {
     x.on_bf
         && !x.phased
         && !x.neutered
-        && (!g.perm(m).neutered || x.data.int(DataKey::AbilityTime) > g.perm(m).data.int(DataKey::AbilityLossTime))
+        && (!g.perm(m).neutered || x.ability_time > g.perm(m).loss_time)
 }
 
 /// Does m have keyword kw (lower case)? Python's `dsl.has_kw`.

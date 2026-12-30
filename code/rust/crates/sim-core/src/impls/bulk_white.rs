@@ -154,7 +154,7 @@ pub(crate) fn is_face_down(g: &Game, m: PermId) -> bool {
 pub fn extra_ward(g: &Game, m: PermId) -> u32 {
     let x = g.perm(m);
     let mut w = 0;
-    if x.data.int(DataKey::AbilityLossTime) == 0
+    if x.loss_time == 0
         && x.data.truthy(DataKey::Facedown)
         && x.cd.is_some_and(|c| g.db.get(c).has_kw("disguise"))
     {

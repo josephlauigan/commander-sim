@@ -31,10 +31,6 @@ pub const MAX_SEATS: usize = 4;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DataKey {
     Abducted,
-    /// Layer-6 source/attachment and ability-removal timestamps (battlefield generation).
-    AbilityTime,
-    AbilityLossTime,
-    RoleTime,
     /// "this ability triggers only once each turn", used by this permanent this turn (a `Val::Stamp`); `Once2` for a
     /// second such ability of the same card
     Once,
@@ -549,6 +545,16 @@ pub struct Perm {
     pub eot_kw: Vec<Sym>,
     /// the exceptions this permanent was copied with (added types, only one creature type, new colour, not legendary)
     pub exc: CopyExc,
+    // layer 6 timestamps (CR 613.7), in battlefield generations; fields, not `data` keys, so that card code that
+    // replaces `data` keeps them and identical permanents still read as one kind (`combos::alike`)
+    /// when its static abilities began: it was made, or became attached
+    pub ability_time: i64,
+    /// the latest effect still removing its abilities (0: none)
+    pub loss_time: i64,
+    /// the latest removal of its abilities that no source's leaving ends (Oko); 0: none
+    pub lost_for_good: i64,
+    /// when its Role was made
+    pub role_time: i64,
 }
 
 impl Perm {
@@ -2084,6 +2090,10 @@ impl Game {
             eot_pt: (0, 0),
             eot_kw: vec![],
             exc: CopyExc::default(),
+            ability_time: 0,
+            loss_time: 0,
+            lost_for_good: 0,
+            role_time: 0,
         };
         if let Some(c) = cd {
             use crate::tag::Tag;
@@ -2100,7 +2110,7 @@ impl Game {
             m.noatk = t.has(Tag::Noatk);
         }
         self.bf_ver += 1;
-        m.data.set(DataKey::AbilityTime, Val::Int(self.bf_ver as i64));
+        m.ability_time = self.bf_ver as i64;
         self.perms.push(m);
         if let Some(b) = self.cur_batch {
             self.batch_entered.push((b, id)); // created inside a wipe: see `batch_entered`

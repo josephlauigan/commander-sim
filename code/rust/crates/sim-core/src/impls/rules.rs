@@ -291,7 +291,7 @@ struct TransformState {
     new_type: Val,
     plus: i32,
     ttypes: Vec<Sym>,
-    loss_time: Val,
+    loss_time: i64,
 }
 
 fn transform_state(g: &Game, m: PermId) -> TransformState {
@@ -311,7 +311,7 @@ fn transform_state(g: &Game, m: PermId) -> TransformState {
         new_type: x.data.get(DataKey::NewType).cloned().unwrap_or(Val::None),
         plus: x.plus,
         ttypes: x.ttypes.clone(),
-        loss_time: x.data.get(DataKey::AbilityLossTime).cloned().unwrap_or(Val::None),
+        loss_time: x.loss_time,
     }
 }
 
@@ -320,7 +320,7 @@ impl TransformState {
         let mut v = vec![Val::Int(self.pow as i64), Val::Int(self.tgh as i64), Val::Int(self.plus as i64)];
         v.extend(self.flags.iter().map(|&b| Val::Bool(b)));
         v.push(self.new_type.clone());
-        v.push(self.loss_time.clone());
+        v.push(Val::Int(self.loss_time));
         v.extend(self.ttypes.iter().map(|&t| Val::Str(t)));
         Val::List(v)
     }
@@ -360,7 +360,7 @@ pub fn transform_detach(g: &mut Game, a: PermId) {
             x.data.remove(DataKey::NewType);
         }
     }
-    x.data.set(DataKey::AbilityLossTime, v.get(11).cloned().unwrap_or(Val::None));
+    x.loss_time = v.get(11).map_or(0, Val::int);
     for t in v.iter().skip(12) {
         if let Val::Str(t) = t
             && !x.ttypes.contains(t)
