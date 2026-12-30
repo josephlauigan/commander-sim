@@ -726,8 +726,12 @@ fn snake_umbra(g: &mut Game, src: Src, _p: PlayerId, a: PermId, _d: PlayerId, _d
 /// may p's ability from the permanent `src` target m: on the battlefield and phased in, no shroud, no protection from
 /// src's colours and, for another player's, no hexproof
 pub(crate) fn may_be_targeted(g: &Game, p: PlayerId, src: PermId, m: PermId) -> bool {
+    may_target_colors(g, p, colors_of(g, src), m) // (Leyline of the Guildpact recolours the source)
+}
+
+/// `may_be_targeted` for p's spell or ability of these colours
+pub(crate) fn may_target_colors(g: &Game, p: PlayerId, cols: Colors, m: PermId) -> bool {
     let x = g.perm(m);
-    let cols = colors_of(g, src); // (Leyline of the Guildpact recolours the source)
     if !x.on_bf || x.phased {
         false
     } else if x.owner == p {

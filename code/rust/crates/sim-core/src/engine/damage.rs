@@ -345,12 +345,17 @@ pub(crate) fn look_later(g: &mut Game, ms: &[PermId]) -> bool {
     true
 }
 
+/// was m's ward asked already for the spell or ability being settled, and paid?
+pub(crate) fn ward_paid(g: &Game, m: PermId) -> Option<bool> {
+    g.dmg_event.as_ref().and_then(|e| e.warded.iter().find(|x| x.0 == m)).map(|x| x.1)
+}
+
 /// `ward::pay_ward`, once for each spell or ability: the same event asks the same target once
 pub fn ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     if actor == g.perm(m).owner || !g.perm(m).on_bf || g.perm(m).phased {
         return Ok(true);
     }
-    if let Some(&(_, paid)) = g.dmg_event.as_ref().and_then(|e| e.warded.iter().find(|x| x.0 == m)) {
+    if let Some(paid) = ward_paid(g, m) {
         return Ok(paid);
     }
     let paid = crate::engine::ward::pay_ward_once(g, actor, m)?;
