@@ -33,8 +33,7 @@ fn live(g: &Game, m: PermId) -> bool {
 fn nonland(g: &Game, p: PlayerId, m: PermId, src: PermId) -> bool {
     live(g, m)
         && g.perm(m).owner == p
-        && !g.player(p).lands.contains(&m)
-        && g.perm(m).cd.is_none_or(|c| !g.db.get(c).land)
+        && !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND)
         && !untargetable_by_its_controller(g, m, colors_of(g, src))
 }
 

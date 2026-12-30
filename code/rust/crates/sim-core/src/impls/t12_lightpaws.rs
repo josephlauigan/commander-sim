@@ -168,7 +168,7 @@ fn chains_etb(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
     if !trigger_window(g, p, Some(a), "exile a nonland permanent", Some(5.0))? || !live(g, a) {
         return Ok(());
     }
-    oring_exile(g, a, p, |g, m| g.perm(m).cd.is_some() || g.perm(m).token, false, false)
+    oring_exile(g, a, p, |g, m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND), false, false)
 }
 
 /// the O-Ring Auras left: what they exiled returns (an effect ending, not a trigger)

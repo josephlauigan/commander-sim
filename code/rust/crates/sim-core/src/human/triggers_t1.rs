@@ -42,7 +42,7 @@ pub fn leveler_cands(g: &Game, p: PlayerId) -> Vec<PermId> {
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&m| {
             live(g, m)
-                && !g.perm(m).cd.is_some_and(|c| g.db.get(c).land)
+                && !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND)
                 && !(g.perm(m).owner != p && untargetable(g, m))
         })
         .collect()

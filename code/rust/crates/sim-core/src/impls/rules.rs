@@ -242,7 +242,7 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
 // ================================================================== Council's Judgment: the vote
 /// cast when the best opposing nonland permanent is worth exiling
 fn judgment_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    match best_opp_nonland(g, p, |_, _| true) {
+    match best_opp_nonland(g, p, |g, m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND)) {
         Some(t) if pval(g, t) >= 4.0 => 58,
         _ => 0,
     }
@@ -1476,7 +1476,7 @@ fn dovin_tax(g: &Game, src: Src, caster: PlayerId, c: CardId) -> i32 {
 /// rules._freeze: Frost Titan taps a creature or artifact; it doesn't untap during its controller's next untap step
 fn freeze(g: &mut Game, src: PermId) -> Res {
     let o = g.perm(src).owner;
-    let Some(t) = best_opp_nonland(g, o, |g, m| g.is_creature(m) || card_is(g, m, Types::ARTIFACT)) else {
+    let Some(t) = best_opp_nonland(g, o, |_, _| true) else {
         return Ok(());
     };
     if !crate::engine::ward::pay_ward(g, o, t)? {

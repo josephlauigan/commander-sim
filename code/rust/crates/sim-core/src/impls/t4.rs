@@ -956,7 +956,7 @@ fn creature_pred(g: &Game, x: PermId) -> bool {
 }
 
 fn nonland_card_pred(g: &Game, x: PermId) -> bool {
-    g.perm(x).cd.is_some_and(|c| !g.db.get(c).land)
+    g.perm(x).on_bf
 }
 
 /// Shrieking Drake (Approximate: returns your best ETB creature, or itself)
@@ -1008,7 +1008,10 @@ fn hullbreaker(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
     if caster != owner(g, src) {
         return Ok(());
     }
-    let Some(t) = best_opp_nonland(g, caster, |_| true) else { return Ok(()) };
+    let Some(t) = best_opp_nonland(g, caster, |m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND))
+    else {
+        return Ok(());
+    };
     if pval(g, t) >= 3.0
         && trigger_window(g, caster, Some(src), &format!("return {} to hand", g.perm(t).name), Some(5.0))?
         && g.perm(t).on_bf

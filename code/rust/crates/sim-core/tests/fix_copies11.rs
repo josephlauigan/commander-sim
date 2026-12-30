@@ -550,3 +550,44 @@ fn compleated_reduces_loyalty_before_counter_replacements_for_both_controllers()
         assert_eq!(g.perm(m).loyalty, Some(8), "human={human}");
     }
 }
+
+#[test]
+fn nonland_enter_pickers_leave_an_animated_land_alone() {
+    // Known author open question 2: keep a separate assertion for each actual caller, without hiding later rows.
+    let mut bad = vec![];
+    for name in ["Plan for All Outcomes", "Detention Sphere", "Riptide Gearhulk"] {
+        let mut g = game();
+        let l = lands(&mut g, P1, "Mishra's Factory", 1, false)[0];
+        let m = sim_core::impls::lands::animate(&mut g, P1, l, 20, 20, &[], false);
+        let _ = perm(&mut g, P0, name);
+        settle(&mut g);
+        if !g.perm(m).on_bf {
+            bad.push(name);
+        }
+    }
+    assert!(bad.is_empty(), "nonland-only triggers illegally moved a land: {bad:?}");
+}
+
+#[test]
+fn a_nonland_creature_picker_includes_dryad_arbor() {
+    // Loki's Scepter says creature, so a global nonland filter would be an incorrect repair of open question 2.
+    let mut g = game();
+    let land = lands(&mut g, P1, "Dryad Arbor", 1, false)[0];
+    assert!(g.is_creature(land));
+    let got = sim_core::impls::common::best_opp_nonland(&g, P0, |m| g.is_creature(m));
+    assert_eq!(got, Some(land), "creature and artifact callers must scan legal lands too");
+}
+
+#[test]
+fn permanent_target_pickers_include_artifact_lands_and_cardless_tokens() {
+    let mut g = game();
+    let land = lands(&mut g, P1, "Seat of the Synod", 1, false)[0];
+    assert_eq!(
+        sim_core::impls::common::best_opp_nonland(&g, P0, |m| values::ptypes(&g, m).has(Types::ARTIFACT)),
+        Some(land)
+    );
+    let token = g.new_perm(P1, None, "Token", 4, 4);
+    g.perm_mut(token).on_bf = true;
+    g.player_mut(P1).perms.push(token);
+    assert_eq!(sim_core::impls::common::best_opp_nonland(&g, P0, |m| m == token), Some(token));
+}

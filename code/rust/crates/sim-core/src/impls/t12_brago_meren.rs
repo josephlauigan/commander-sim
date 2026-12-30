@@ -656,8 +656,17 @@ fn acid_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn gearhulk_picks(g: &Game, p: PlayerId) -> Vec<PermId> {
     g.opps(p)
         .filter_map(|q| {
-            let cs: Vec<PermId> =
-                g.player(q).perms.iter().copied().filter(|&m| live(g, m) && !untargetable(g, m)).collect();
+            let cs: Vec<PermId> = g
+                .player(q)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&m| {
+                    live(g, m)
+                        && !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND)
+                        && !untargetable(g, m)
+                })
+                .collect();
             max_by(&cs, |m| worth(g, m)).filter(|&m| worth(g, m) >= 1.0)
         })
         .collect()

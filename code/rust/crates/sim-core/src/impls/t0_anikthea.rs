@@ -334,8 +334,8 @@ fn helvault_exile(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         src,
         p,
         |g, m| {
-            g.perm(m).cd.is_some_and(|c| !g.db.get(c).land && !is_saga(g, c))
-                || (g.perm(m).token && !g.perm(m).cd.is_some())
+            !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND)
+                && g.perm(m).cd.is_none_or(|c| !is_saga(g, c))
         },
         true,
         false,

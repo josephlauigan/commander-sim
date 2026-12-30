@@ -836,7 +836,14 @@ fn moc(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId, assign:
 /// landfall: exile a nonland permanent until it leaves
 fn admonition(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p == owner(g, src) && trigger_window(g, p, Some(src), "exile a nonland permanent", Some(5.0))? && on(g, p, src) {
-        oring_exile(g, src, p, |_, m| m != src, false, false)?;
+        oring_exile(
+            g,
+            src,
+            p,
+            |g, m| m != src && !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND),
+            false,
+            false,
+        )?;
     }
     Ok(())
 }
@@ -1128,7 +1135,10 @@ fn wg_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 /// -11: destroy up to six nonland permanents, six 2/2 Cat Warriors
 fn wg_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     for _ in 0..6 {
-        let Some(t) = best_opp_nonland(g, p, |_| true) else { break };
+        let Some(t) = best_opp_nonland(g, p, |m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND))
+        else {
+            break;
+        };
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     let spec = Tokens { color: Some(Colors::from_letters("G")), types: vec!["cat", "warrior"], ..Tokens::new(6, 2) };

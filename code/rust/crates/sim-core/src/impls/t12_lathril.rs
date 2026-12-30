@@ -527,7 +527,7 @@ fn miara_self(g: &mut Game, src: Src, _m: PermId, _cause: Sym) -> Res {
 fn shepherd_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let ae = |m: PermId| {
         let t = crate::engine::values::ptypes(g, m);
-        g.perm(m).cd.is_some_and(|c| !g.db.get(c).land) && (t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT))
+        t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
     };
     crate::impls::common::best_opp_nonland(g, p, ae)
 }

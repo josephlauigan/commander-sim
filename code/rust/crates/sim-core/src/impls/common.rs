@@ -83,12 +83,12 @@ pub fn best_opp_creature(g: &Game, p: PlayerId, pred: impl Fn(PermId) -> bool) -
     max_by(&cs, |m| pval(g, m))
 }
 
-/// common.best_opp_nonland: p's opponents' most valuable targetable permanent
+/// Historical name: the predicate determines types; typed lands are legal unless it excludes LAND.
 pub fn best_opp_nonland(g: &Game, p: PlayerId, pred: impl Fn(PermId) -> bool) -> Option<PermId> {
     let cs: Vec<PermId> = g
         .opps(p)
-        .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| !g.perm(m).phased && !untargetable(g, m) && pred(m))
+        .flat_map(|q| g.player(q).perms.iter().chain(g.player(q).lands.iter()).copied())
+        .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && !untargetable(g, m) && pred(m))
         .collect();
     max_by(&cs, |m| pval(g, m))
 }
@@ -853,7 +853,7 @@ fn sheltered_etb(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
     if !trigger_window(g, p, Some(a), "exile a nonland permanent", Some(5.0))? || !on(g, a, p) {
         return Ok(());
     }
-    oring_exile(g, a, p, |g, m| g.perm(m).cd.is_some() || g.perm(m).token, false, false)
+    oring_exile(g, a, p, |g, m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND), false, false)
 }
 
 /// Cartouche of Solidarity: a 1/1 Warrior
@@ -1038,7 +1038,7 @@ pub fn oring_exile_min(
     for grp in groups {
         let cands: Vec<PermId> = grp
             .iter()
-            .flat_map(|&o| g.creature_field(o).copied())
+            .flat_map(|&o| g.player(o).perms.iter().chain(g.player(o).lands.iter()).copied())
             .filter(|&m| {
                 !g.perm(m).phased
                     && !untargetable(g, m)
@@ -1198,7 +1198,14 @@ fn oring_etb(g: &mut Game, src: Src, m: PermId, per_opponent: bool, creature_onl
         && trigger_window(g, owner(g, src), Some(src), "exile a permanent", Some(5.0))?
         && on(g, src, owner(g, src))
     {
-        oring_exile(g, src, owner(g, src), |_, _| true, per_opponent, creature_only)?;
+        oring_exile(
+            g,
+            src,
+            owner(g, src),
+            |g, m| creature_only || !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND),
+            per_opponent,
+            creature_only,
+        )?;
     }
     Ok(())
 }
@@ -3620,11 +3627,14 @@ pub fn teferi_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 }
 
 pub fn teferi_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
-    best_opp_nonland(g, p, |_| true).map(|t| pval(g, t)).filter(|&v| v >= 5.0).map(|v| v - 2.5)
+    best_opp_nonland(g, p, |m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND))
+        .map(|t| pval(g, t))
+        .filter(|&v| v >= 5.0)
+        .map(|v| v - 2.5)
 }
 
 pub fn teferi_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_nonland(g, p, |_| true) {
+    if let Some(t) = best_opp_nonland(g, p, |m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND)) {
         apply_removal(g, Some(p), t, "tuck", None)?;
     }
     Ok(())

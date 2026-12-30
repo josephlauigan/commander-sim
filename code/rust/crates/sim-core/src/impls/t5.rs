@@ -577,7 +577,7 @@ fn conscripts(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let Some(t) = best_opp_nonland(g, o, |x| g.is_creature(x)) else { return Ok(()) };
+    let Some(t) = best_opp_nonland(g, o, |_| true) else { return Ok(()) };
     if pval(g, t) >= 3.0 && !g.perm(t).is_cmd {
         let label = format!("gain control of {}", g.perm(t).name);
         if !trigger_window(g, o, Some(src), &label, Some(6.0))? || !g.perm(t).on_bf {
@@ -648,9 +648,8 @@ fn loran(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let t = best_opp_nonland(g, o, |x| {
-        g.perm(x)
-            .cd
-            .is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT) || g.db.get(c).types.has(Types::ENCHANTMENT))
+        let ty = crate::engine::values::ptypes(g, x);
+        ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT)
     });
     let Some(t) = t else { return Ok(()) };
     if pval(g, t) < 2.0 {

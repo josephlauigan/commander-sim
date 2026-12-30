@@ -1500,7 +1500,9 @@ pub fn grist_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 
 // ================================================================== Detention Sphere, Eldrazi Displacer, Charming Prince
 fn dsphere_target(g: &Game, o: PlayerId) -> Option<PermId> {
-    best_opp_nonland(g, o, |g, x| !g.perm(x).cd.is_some_and(|c| g.db.get(c).land))
+    best_opp_nonland(g, o, |g, m| {
+        !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND) && g.perm(m).name != "Detention Sphere"
+    })
 }
 
 /// exiles a nonland permanent and every other one with its name (tokens are gone for good); they return when it leaves

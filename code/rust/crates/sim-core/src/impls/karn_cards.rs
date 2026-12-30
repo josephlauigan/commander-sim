@@ -1041,7 +1041,10 @@ const LEVELER: &str = "Cityscape Leveler";
 
 /// the permanent Leveler destroys: the opposing nonland permanent worth most (3 or more)
 fn leveler_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    best_opp_nonland(g, p, |x| !indestructible(g, x)).filter(|&t| pval(g, t) >= 3.0)
+    best_opp_nonland(g, p, |m| {
+        !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND) && !indestructible(g, m)
+    })
+    .filter(|&t| pval(g, t) >= 3.0)
 }
 
 /// destroy it; its controller creates a tapped Powerstone token

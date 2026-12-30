@@ -278,7 +278,10 @@ fn plan_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if crate::human::is_human(g, o) {
         return plan_etb_person(g, src, o);
     }
-    let Some(t) = best_opp_nonland(g, o, |_| true) else { return Ok(()) };
+    let Some(t) = best_opp_nonland(g, o, |m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND))
+    else {
+        return Ok(());
+    };
     if pval(g, t) < 2.0 {
         return Ok(());
     }
@@ -303,7 +306,10 @@ fn plan_etb_person(g: &mut Game, src: PermId, o: PlayerId) -> Res {
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&t| {
             let x = g.perm(t);
-            t != src && !x.phased && x.cd.is_none_or(|c| !g.db.get(c).land) && !(x.owner != o && untargetable(g, t))
+            t != src
+                && !x.phased
+                && !crate::engine::values::ptypes(g, t).has(Types::LAND)
+                && !(x.owner != o && untargetable(g, t))
         })
         .collect();
     if cands.is_empty() {
@@ -369,7 +375,8 @@ fn plan_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 }
 
 fn plan_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let v = best_opp_nonland(g, p, |_| true).map_or(0.0, |t| pval(g, t));
+    let v = best_opp_nonland(g, p, |m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND))
+        .map_or(0.0, |t| pval(g, t));
     if v >= 2.0 { 40 + 25.min((5.0 * v) as i32) } else { 28 }
 }
 
@@ -769,7 +776,14 @@ fn prison(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let o = g.perm(src).owner;
     if trigger_window(g, o, Some(src), "exile a permanent; you get {E}{E}", Some(5.0))? && controls(g, o, src) {
-        oring_exile(g, src, o, |_, _| true, false, false)?;
+        oring_exile(
+            g,
+            src,
+            o,
+            |g, m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND),
+            false,
+            false,
+        )?;
     }
     g.player_mut(o).energy += 2;
     Ok(())
@@ -794,7 +808,8 @@ fn prison_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 fn prison_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let v = best_opp_nonland(g, p, |_| true).map_or(0.0, |t| pval(g, t));
+    let v = best_opp_nonland(g, p, |m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND))
+        .map_or(0.0, |t| pval(g, t));
     if v >= 2.0 { 45 + 30.min((6.0 * v) as i32) } else { 0 }
 }
 

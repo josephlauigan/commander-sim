@@ -1269,7 +1269,10 @@ fn vraska_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 }
 
 fn vraska_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    best_opp_nonland(g, p, |m| g.perm(m).cd.is_some() && crate::engine::values::mana_value(g, m) <= 3)
+    best_opp_nonland(g, p, |m| {
+        !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND)
+            && crate::engine::values::mana_value(g, m) <= 3
+    })
 }
 
 fn vraska_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {

@@ -544,7 +544,10 @@ fn sundering(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
     {
         return Ok(vec![]);
     }
-    let Some(t) = best_opp_nonland(g, p, |_| true) else { return Ok(vec![]) };
+    let Some(t) = best_opp_nonland(g, p, |m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND))
+    else {
+        return Ok(vec![]);
+    };
     if pval(g, t) < 3.0 {
         return Ok(vec![]);
     }

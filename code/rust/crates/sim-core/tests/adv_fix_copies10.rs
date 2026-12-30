@@ -249,7 +249,6 @@ fn a_basic_land_creature_is_excluded_when_a_nonland_target_is_legal() {
 }
 
 #[test]
-#[ignore = "adv10: known open question 2, nonland triggers target animated lands"]
 fn nonland_enter_pickers_leave_an_animated_land_alone() {
     // Known author open question 2: keep a separate assertion for each actual caller, without hiding later rows.
     let mut bad = vec![];
@@ -267,7 +266,6 @@ fn nonland_enter_pickers_leave_an_animated_land_alone() {
 }
 
 #[test]
-#[ignore = "adv10: known open question 2, creature callers miss legal creature lands"]
 fn a_nonland_creature_picker_includes_dryad_arbor() {
     // Loki's Scepter says creature, so a global nonland filter would be an incorrect repair of open question 2.
     let mut g = game();

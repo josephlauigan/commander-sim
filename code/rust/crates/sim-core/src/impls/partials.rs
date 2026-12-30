@@ -1702,7 +1702,8 @@ fn chain_ai(g: &mut Game, c: PlayerId, recast: Option<u32>) -> Res<Option<Player
     if g.player(c).lands.len() < 5 {
         return Ok(None);
     }
-    let mut back = best_opp_nonland(g, c, |_, _| true).filter(|&b| pval(g, b) >= 5.0);
+    let mut back = best_opp_nonland(g, c, |g, m| !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND))
+        .filter(|&b| pval(g, b) >= 5.0);
     if back.is_none()
         && let Some(mv) = recast
     {
@@ -2188,7 +2189,10 @@ fn cratermaker(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let t1 = best_opp_creature(g, p, |g, m| etgh(g, m) <= 2);
-    let t2 = best_opp_nonland(g, p, |g, m| g.perm(m).cd.is_some() && crate::engine::chars::colors(g, m).is_empty());
+    let t2 = best_opp_nonland(g, p, |g, m| {
+        !crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND)
+            && crate::engine::chars::colors(g, m).is_empty()
+    });
     let ts: Vec<PermId> = [t1, t2].into_iter().flatten().collect();
     let Some(t) = max_by(&ts, |m| pval(g, m)).filter(|&t| pval(g, t) >= 3.0) else { return Ok(vec![]) };
     let dmg = Some(t) == t1;
