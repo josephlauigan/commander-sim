@@ -11086,7 +11086,7 @@ note = "return target nonland permanent you don't control; and from the graveyar
 tags = "ctr=any remand draw=1"
 dsl = []
 status = "Partial"
-note = "returns a spell to its owner's hand for {1}{W} and draws a card (the Remand return: the engine's counter path, so a spell that can't be countered is not returned either)"
+note = "returns a spell to its owner's hand for {1}{W} and draws a card, including an uncounterable spell; a copy retains its spell target and gets its own response window (tests/fix_copies11.rs)"
 
 ["Bag of Holding"]
 paths_ok = "card code: the discard trigger that exiles the card under it (impls/discard_engine.rs bag_discard); compiled: the two activated abilities"
@@ -11098,7 +11098,7 @@ tags = "rem=exile tgt=ace"
 dsl = []
 paths_ok = "card code resolves it (t6_redirects march_resolve); the rem and tgt tags are what the AI and a person aim with"
 status = "Partial"
-note = "exiles an artifact, creature or enchantment with mana value X or less (the AI casts it with X = its target's mana value). Not modelled: exiling white cards from hand to make it cheaper. Proposed, not accepted."
+note = "exiles an artifact, creature or enchantment with mana value X or less; casts from hand choose optional white-card exiles before payment (each reduces generic cost by two before the minimum); the AI uses the fewest needed, a person chooses X and the cards. Copies retain X and pay no cost. Other-zone optional payment still open. tests/fix_copies11.rs"
 
 ["Infinite Coursework"]
 paths_ok = "rem tag (coursework): attaches the lock as it enters (removal::etb_removal, zur::apply_lock and lock_attach); card code: the aura slot is the lock Aura's spec (no bonus, no enter hook of its own; zur.rs LOCK_AURA)"
@@ -11106,11 +11106,11 @@ types = "E"
 tags = "rem=coursework tgt=c etb"
 dsl = []
 status = "Full"
-note = "Aura on the best opposing creature (a zur.rs lock): it is tapped and unprepared as the Aura enters, loses all abilities and doesn't untap during its controller's untap step; it is itself again when the Aura leaves"
+note = "Aura on the best opposing creature (a zur.rs lock): it loses all abilities and doesn't untap during its controller's untap step while enchanted; the separate enters trigger taps it and makes it unprepared, with a response window. tests/fix_copies11.rs"
 
 ["Final Showdown"]
 types = "I"
 dsl = []
 paths_ok = "card code (bulk_white.rs): resolve carries out the spree modes of ctx.mode, hand_options is the AI's cast; a person's modes and extra mana are asked as it is cast (human::human)"
 status = "Approximate"
-note = "spree: all creatures lose all abilities until end of turn (+{1}), a creature you control gains indestructible (+{1}), destroy all creatures (+{3}{W}{W}); a person picks any set of the three; the AI casts it only as a sweeper in its main phase, never for the indestructible alone as an instant"
+note = "spree: all creatures lose all abilities until end of turn (+{1}), a creature you control gains indestructible (+{1}), destroy all creatures (+{3}{W}{W}); a person picks any set of the three; the AI casts it as a sweeper in its main phase or uses the indestructible-only response to protect a creature; its lose-abilities response choices remain open"
