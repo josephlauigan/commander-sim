@@ -170,8 +170,8 @@ pub fn quoted<T>(g: &Game, _p: PlayerId, _c: CardId, price: impl Fn(&Game) -> T)
     price(g)
 }
 
-/// add the Phyrexian symbols a card's data keeps out of its pips to a price that is paid: Gitaxian Probe's {U/P} (the
-/// AI pays it as the spell resolves, a person as they cast it)
+/// Compatibility for a legacy override that omitted a Phyrexian symbol. Current printed symbol data, including
+/// Gitaxian Probe, enters the shared pipeline before any minimum is computed.
 pub fn unwritten_symbols(g: &Game, p: PlayerId, c: CardId, pips: &mut String) {
     let d = g.db.get(c);
     if !engine::mana::x_free(g, p, c) {

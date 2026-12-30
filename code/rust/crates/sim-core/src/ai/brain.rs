@@ -741,10 +741,11 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         }
         let (gx, px) = cost_of_x(g, p, c, per as i32 * x);
         symbol_life = phyrexian_life(g, p, c, &px);
-        if !can_pay_for(g, p, c, gx, &px, cv) || !pay_spell(g, p, c, gx, &px, cv)? {
+        if !can_pay_for(g, p, c, gx, &px, cv)
+            || !crate::engine::mana::pay_spell_with_life(g, p, c, gx, &px, cv, symbol_life)?
+        {
             return Ok(false);
         }
-        cp = px;
         ctx.x = x;
         if d.tag(Tag::Xtutor) {
             g.last_x = x;
@@ -1190,9 +1191,8 @@ pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
         ways[k].0
     } else {
         let life = phyrexian_life(g, p, c, &pips);
-        if !crate::engine::mana::can_pay_life(g, p, life)
-            || !can_pay_spell(g, p, c, gn, &pips, cv)
-            || !pay_spell(g, p, c, gn, &pips, cv)?
+        if !crate::engine::mana::can_pay_spell_with_life(g, p, c, gn, &pips, cv, life)
+            || !crate::engine::mana::pay_spell_with_life(g, p, c, gn, &pips, cv, life)?
         {
             return Ok(false);
         }
@@ -1214,7 +1214,7 @@ fn can_pay_for(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, cv: bo
 }
 
 fn pay_for(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, cv: bool) -> Res<bool> {
-    pay_spell(g, p, c, gn, pips, cv)
+    crate::engine::mana::pay_spell_with_life(g, p, c, gn, pips, cv, phyrexian_life(g, p, c, pips))
 }
 
 /// brain.cast_removal: p casts removal spell c at one of tg (sampled by value), kicked for `kick` more

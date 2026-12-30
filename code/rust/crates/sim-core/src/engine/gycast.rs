@@ -332,7 +332,7 @@ pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
     } else {
         vec![]
     };
-    if !pay_spell(g, p, c, gn, &pips, false)? {
+    if !crate::engine::mana::pay_spell_with_life(g, p, c, gn, &pips, false, w.life.saturating_add(phy_life))? {
         return Ok(false);
     }
     let db = g.db.clone();

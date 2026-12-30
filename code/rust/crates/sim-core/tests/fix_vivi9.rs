@@ -451,3 +451,47 @@ fn vault_asks_again_for_each_repeat() {
     assert_eq!(g.player(P).life, 38);
     assert_eq!(g.player(P).library.len(), 100);
 }
+
+#[test]
+fn mana_only_spell_helpers_do_not_invent_a_life_cost_for_taxes() {
+    let mut g = board();
+    perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+    g.player_mut(P).life_locked = true;
+    g.player_mut(P).mana.add(Kind::C, 1);
+    let c = card(&g, "Demonic Tutor");
+    // A caller may be paying only the mana tax of an alternative/free cost, with no black symbol due.
+    assert!(sim_core::engine::mana::can_pay_spell(&g, P, c, 1, "", false));
+    assert!(sim_core::engine::mana::pay_spell(&mut g, P, c, 1, "", false).unwrap());
+    assert_eq!(g.player(P).life, 40);
+}
+
+#[test]
+fn the_ai_counter_executor_uses_the_shared_symbol_price() {
+    let mut g = board();
+    perm(&mut g, Q, "K'rrik, Son of Yawgmoth");
+    let c = card(&g, "Undermine");
+    let target = card(&g, "Sol Ring");
+    g.player_mut(Q).hand.push(c);
+    g.player_mut(Q).mana.add(Kind::C, 1);
+    g.player_mut(Q).mana.add(Kind::U, 2);
+    assert!(sim_core::engine::stack::pay_counter(&mut g, Q, c, Some(target)).unwrap());
+    assert_eq!(g.player(Q).life, 38);
+}
+
+#[test]
+fn a_persons_delve_payment_is_not_charged_the_mana_minimum_twice() {
+    for name in ["Treasure Cruise", "Dig Through Time"] {
+        let mut g = board();
+        perm(&mut g, Q, "Trinisphere");
+        let c = card(&g, name);
+        let w = card(&g, "Wastes");
+        g.player_mut(P).hand.push(c);
+        g.player_mut(P).gy = vec![w; 7];
+        person(&mut g, vec![]);
+        let (gn, ps) = legal::base_cost(&g, P, c);
+        assert_eq!(gn, 0);
+        g.player_mut(P).mana.add(Kind::U, ps.len() as u32);
+        assert!(!legal::payment_ways(&g, P, c, gn, &ps, 0).is_empty(), "{name}: payable quote");
+        assert!(legal::check_cast(&mut g, P, c, "hand").is_none(), "{name}");
+    }
+}

@@ -2529,14 +2529,10 @@ fn counter_tag_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
 /// Wizard's Retort: {1} less while q controls a Wizard)
 pub fn counter_cost(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<PlayerId>) -> (u32, String) {
     let (gn, pips) = counter_cost_base(g, ctr, spell, q);
-    // --- gycast P2c: a counterspell cast from its caster's graveyard (it is still there as it is priced) is priced through the
-    // cost pipeline with the cost above as its base: Emet-Selch's {2}, every other reduction, every tax (Defense Grid, Thalia),
-    // the Trinisphere minimum (CR 601.2f). A hand counterspell keeps its raw cost, as before
+    // Every counter's chosen base cost uses the same taxes, reductions, mana minimum and symbol choices.
     match q {
-        Some(q) if g.player(q).gy.contains(&ctr) => {
-            crate::human::legal::quoted(g, q, ctr, |g| crate::engine::mana::cost_of_alt(g, q, ctr, gn, &pips))
-        }
-        _ => (gn, pips),
+        Some(q) => crate::human::legal::quoted(g, q, ctr, |g| crate::engine::mana::cost_of_alt(g, q, ctr, gn, &pips)),
+        None => (gn, pips),
     }
 }
 
@@ -2820,10 +2816,10 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
         // the mana cost through the pipeline; a Phyrexian symbol it left out because the mana was missing (Mental Misstep's
         // {U/P}: not a second alternative cost, CR 107.4f) is paid with 2 life, after the mana
         let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
-        if !crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false)? {
+        let life = crate::engine::mana::phyrexian_life(g, q, ctr, &cp);
+        if !crate::engine::mana::pay_spell_with_life(g, q, ctr, cg, &cp, false, life)? {
             return Ok(false);
         }
-        let life = crate::engine::mana::phyrexian_life(g, q, ctr, &cp);
         if life > 0 {
             lose_life(g, q, life, Some(q), "other", None)?;
         }
@@ -2881,7 +2877,14 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     if altcost::use_alt(g, q, ctr, spell, cg, &cp) {
         return altcost::pay_alt(g, q, ctr, spell); // Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap
     }
-    crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false)
+    let life = crate::engine::mana::phyrexian_life(g, q, ctr, &cp);
+    if !crate::engine::mana::pay_spell_with_life(g, q, ctr, cg, &cp, false, life)? {
+        return Ok(false);
+    }
+    if life > 0 {
+        lose_life(g, q, life, Some(q), "life", Some(false))?;
+    }
+    Ok(true)
 }
 
 /// may q pay `n` life for a cost? A person may pay any life they have (CR 119.4); the AI never its last

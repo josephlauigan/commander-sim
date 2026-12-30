@@ -844,10 +844,12 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
 }
 
 fn plan_pay_reserved(g: &Game, u: &[Unit], generic: u32, pips: &str, reserved: i32) -> Option<(Vec<u32>, Vec<String>)> {
+    let costed: Vec<_> =
+        u.iter().enumerate().filter(|(_, w)| matches!(w.src, Source::Land(l) if life_land(g, l))).collect();
     let budget_ok = |used: &[u32], col: &[String], i: usize, more: u32, pip: Option<char>| {
-        let life: i32 = u
+        let life: i32 = costed
             .iter()
-            .enumerate()
+            .copied()
             .map(|(j, w)| {
                 let mut cols = col[j].clone();
                 if j == i {
@@ -1002,7 +1004,7 @@ pub fn can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
 
 /// Affordability for a spell, including sources restricted to casting it and the colours its mana hooks give for it.
 pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> bool {
-    can_pay_spell_with_life(g, p, c, generic, pips, convoke, phyrexian_life(g, p, c, pips))
+    can_pay_spell_with_life(g, p, c, generic, pips, convoke, 0)
 }
 
 pub fn can_pay_spell_with_life(
@@ -1026,7 +1028,7 @@ pub fn can_pay_spell_with_life(
 
 /// Pay a spell's cost, restoring both payment contexts even if payment is interrupted.
 pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
-    pay_spell_with_life(g, p, c, generic, pips, convoke, phyrexian_life(g, p, c, pips))
+    pay_spell_with_life(g, p, c, generic, pips, convoke, 0)
 }
 
 pub fn pay_spell_with_life(
@@ -1436,6 +1438,9 @@ pub fn symbol_choices(pips: &str, phy: &str) -> Vec<(i32, String)> {
 /// Apply the minimum to the chosen mana cost; K'rrik's black symbols are paid later (601.2h).
 /// `generic` may already include the minimum for the full quote: retaining it gives the same total.
 pub fn symbol_generic(g: &Game, p: PlayerId, c: CardId, generic: u32, full: &str, left: &str) -> u32 {
+    if full == left {
+        return generic;
+    } // the fixed quote already includes the minimum and payment methods such as delve
     let floor = if g.hooks.is_empty() { 0 } else { hooks::max_min_cost(g, p, c) };
     let black = if crate::impls::krrik::out(g, p) {
         full.matches('B').count().saturating_sub(left.matches('B').count())
@@ -1568,7 +1573,8 @@ pub fn x_free(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// reduction, tax, floor and minimum `cost_of` applies, in the same order (a generic reducer such as Jet Medallion
 /// takes its {1} off the generic part that includes X, and off a tax; every increase and reduction is summed and the
 /// generic cost floored at 0 once, see `cost_of_base`). The Trinisphere minimum comes after every reduction and tax and counts every symbol (rule 601.2f); delve, a way of
-/// paying, and the choices to pay life for a Phyrexian or K'rrik {B} come after it. `cost_of` is this at x = 0 (for a
+/// paying, comes after it. Phyrexian/Defiler life choices change each candidate before the minimum;
+/// K'rrik substitutes for its black symbols during payment. `cost_of` is this at x = 0 (for a
 /// card whose own code picks X, see there). Never reads `CardImpl::auto_x`: it is the price at the X it is given.
 /// K'rrik's life payment stays with `phyrexian_life`.
 ///
@@ -1769,8 +1775,9 @@ fn cost_of_pipeline(
     // K'rrik instead substitutes at payment, so its black symbols still count toward that minimum.
     let full = pips.clone();
     let floor = if g.hooks.is_empty() { 0 } else { hooks::max_min_cost(g, p, c) };
-    if !crate::human::is_human(g, p) {
-        let phy = crate::impls::krrik::life_pips_for(g, p, c, &full);
+    gn = gn.max(floor as i64 - full.chars().count() as i64);
+    let phy = crate::impls::krrik::life_pips_for(g, p, c, &full);
+    if !crate::human::is_human(g, p) && !phy.is_empty() {
         let mut ways = symbol_payments(g, p, c, to_u32(gn), &full, &phy, 0);
         let defiler = crate::impls::blue_cards::defiler_discount(g, p, c);
         ways.retain(|w| {

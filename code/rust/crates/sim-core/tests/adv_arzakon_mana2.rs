@@ -261,9 +261,9 @@ fn moon_controls_only_the_two_named_ignored_limits() {
     let mut g = game();
     lands(&mut g, P0, "Mana Confluence", 2, false);
     g.player_mut(P0).life = 2;
-    assert!(mana::can_pay(&g, P0, 0, "WU", false)); // accepted combined-life limit
-    assert!(mana::pay(&mut g, P0, 0, "WU", false).unwrap());
-    assert_eq!(g.player(P0).life, 0);
+    assert!(!mana::can_pay(&g, P0, 0, "WU", false)); // the AI does not spend its last life across two lands
+    assert!(!mana::pay(&mut g, P0, 0, "WU", false).unwrap());
+    assert_eq!(g.player(P0).life, 2);
 }
 
 #[test]
