@@ -165,7 +165,12 @@ fn targets_of(
                 }
                 if &*s.name == crate::impls::t6_redirects::MARCH
                     && !paid
-                    && crate::engine::values::mana_value(g, m) as i32 > crate::ai::brain::max_x(g, p, spell, 1, false)
+                    && !crate::impls::t6_redirects::march_payable(
+                        g,
+                        p,
+                        spell,
+                        crate::engine::values::mana_value(g, m) as i32,
+                    )
                 {
                     continue; // X is its mana value: more than can be paid
                 }

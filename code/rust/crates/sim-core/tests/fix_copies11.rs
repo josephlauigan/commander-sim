@@ -471,3 +471,82 @@ fn a_copy_waits_until_the_current_resolution_finishes() {
     assert!(!g.perm(target).on_bf);
     assert!(g.stack.is_empty());
 }
+
+#[test]
+fn march_can_use_a_white_card_to_make_its_x_payable() {
+    let mut g = game();
+    let target = perm(&mut g, P1, "Sol Ring");
+    let white = hand(&mut g, P0, &["March of Otherworldly Light", "Serra Angel"])[1];
+    pool(&mut g, P0, &[('W', 1)]);
+    seat(&mut g, P0, vec![by_text("Sol Ring"), by_text("X = 1"), by_text("Exile Serra Angel")]);
+    let why = sim_core::human::human::apply(&mut g, P0, &json!({"do": "cast", "card": 0})).unwrap();
+    assert!(why.is_none(), "exiling the white card permits X=1 for W: {why:?}");
+    settle(&mut g);
+    assert!(g.player(P0).exile.contains(&white), "the optional white-card payment must be offered");
+    assert!(!g.perm(target).on_bf);
+}
+
+#[test]
+fn infinite_courseworks_enter_trigger_can_be_answered() {
+    let mut g = game();
+    let target = perm(&mut g, P1, "Serra Angel");
+    let c = card(&g, "Infinite Coursework");
+    g.trig_probe = true;
+    let result = sim_core::engine::cast::resolve(
+        &mut g,
+        P0,
+        c,
+        &sim_core::state::Ctx { target: Some(target), ..Default::default() },
+        "hand",
+    );
+    assert!(
+        matches!(result, Err(sim_core::flow::Stop::Probe(_))),
+        "the 'when this Aura enters' trigger needs its own window: {result:?}"
+    );
+}
+
+#[test]
+fn vraska_paid_with_life_enters_with_four_loyalty() {
+    let mut g = game();
+    hand(&mut g, P0, &["Vraska, Betrayal's Sting"]);
+    pool(&mut g, P0, &[('B', 1), ('C', 4)]);
+    seat(&mut g, P0, vec![]);
+    let why = sim_core::human::human::apply(&mut g, P0, &json!({"do": "cast", "card": 0})).unwrap();
+    assert!(why.is_none(), "{why:?}");
+    settle(&mut g);
+    assert_eq!(g.player(P0).life, 38, "the Phyrexian symbol was paid with life");
+    let v =
+        *g.player(P0).perms.iter().find(|&&m| g.perm(m).name == "Vraska, Betrayal's Sting").expect("Vraska entered");
+    assert_eq!(g.perm(v).loyalty, Some(4), "compleated: two fewer starting loyalty counters");
+}
+
+#[test]
+fn the_ai_can_exile_a_white_card_to_pay_for_march() {
+    let mut g = game();
+    let target = perm(&mut g, P1, "Sol Ring");
+    let cs = hand(&mut g, P0, &["March of Otherworldly Light", "Serra Angel"]);
+    lands(&mut g, P0, "Plains", 1, false);
+    assert!(sim_core::ai::brain::cast_removal(&mut g, P0, cs[0], &[target], 0, None).unwrap());
+    assert!(g.player(P0).exile.contains(&cs[1]));
+    assert!(!g.perm(target).on_bf);
+}
+
+#[test]
+fn compleated_reduces_loyalty_before_counter_replacements_for_both_controllers() {
+    for human in [false, true] {
+        let mut g = game();
+        perm(&mut g, P0, "Doubling Season");
+        let c = hand(&mut g, P0, &["Vraska, Betrayal's Sting"])[0];
+        if human {
+            pool(&mut g, P0, &[('B', 1), ('C', 4)]);
+            seat(&mut g, P0, vec![]);
+            assert!(sim_core::human::human::apply(&mut g, P0, &json!({"do": "cast", "card": 0})).unwrap().is_none());
+        } else {
+            lands(&mut g, P0, "Swamp", 1, false);
+            lands(&mut g, P0, "Wastes", 4, false);
+            assert!(sim_core::ai::brain::do_cast(&mut g, P0, c, None).unwrap());
+        }
+        let m = *g.player(P0).perms.iter().find(|&&m| g.perm(m).cd == Some(c)).expect("Vraska entered");
+        assert_eq!(g.perm(m).loyalty, Some(8), "human={human}");
+    }
+}

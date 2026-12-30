@@ -762,6 +762,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         // graveyard card cast through Yawgmoth's Will; a flashback pays its own printed cost above)
         let life = phyrexian_life(g, p, c, &cp);
         if life > 0 {
+            ctx.compleated = d.start_loyalty.is_some() && !d.phyrexian.is_empty();
             lose_life(g, p, life, Some(p), "life", None)?;
         }
     }
@@ -1201,6 +1202,15 @@ fn removal_urgent(g: &Game, p: PlayerId, m: PermId) -> bool {
 pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u32, kind: Option<Sym>) -> Res<bool> {
     if crate::engine::spell_modes::handles(g, c) {
         return crate::engine::spell_modes::cast_half(g, p, c, "hand", None, tg.first().copied());
+    }
+    if &*g.db.get(c).name == crate::impls::t6_redirects::MARCH && g.player(p).hand.contains(&c) {
+        let legal = crate::engine::removal::targets_past_cost(g, p, "exile", "ace", false, c);
+        let live: Vec<_> = tg.iter().copied().filter(|m| legal.contains(m)).collect();
+        let target = max_by(&live, |m| super::values::pval_for(g, p, m));
+        return match target {
+            Some(m) => crate::impls::t6_redirects::cast_march(g, p, c, Some(m)),
+            None => Ok(false),
+        };
     }
     let db = g.db.clone();
     let d = db.get(c);

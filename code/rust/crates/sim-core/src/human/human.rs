@@ -1049,6 +1049,10 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let ok = engine::spell_modes::cast_half(g, p, c, intern(zone), None, None)?;
         return Ok((!ok).then(|| "The chosen half could not be cast.".into()));
     }
+    if &*g.db.get(c).name == crate::impls::t6_redirects::MARCH && zone == "hand" {
+        crate::impls::t6_redirects::cast_march(g, p, c, None)?;
+        return Ok(None);
+    }
     let d = g.db.get(c).clone();
     let cname = d.name.to_string();
     let me = name_of(g, p);
@@ -1485,6 +1489,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
     }
     if life > 0 {
+        ctx.compleated = d.start_loyalty.is_some() && !d.phyrexian.is_empty();
         engine::life::lose_life(g, p, life, Some(p), "other", None)?;
         crate::glog!(g, "  {me} pays {life} life for {cname}'s Phyrexian mana");
     }

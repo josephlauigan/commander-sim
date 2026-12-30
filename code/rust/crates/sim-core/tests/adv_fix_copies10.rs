@@ -201,7 +201,6 @@ fn a_person_chooses_rip_aparts_mode_before_the_spell_goes_on_the_stack() {
 }
 
 #[test]
-#[ignore = "adv10: Infinite Coursework taps and unprepares without a triggered-ability window"]
 fn infinite_courseworks_enter_trigger_can_be_answered() {
     let mut g = game();
     let target = perm(&mut g, P1, "Serra Angel");
@@ -429,7 +428,6 @@ fn a_tidebinders_duration_ends_for_good_when_only_its_source_phases_out() {
 }
 
 #[test]
-#[ignore = "adv10: compleated does not reduce starting loyalty when paid with life"]
 fn vraska_paid_with_life_enters_with_four_loyalty() {
     let mut g = game();
     hand(&mut g, P0, &["Vraska, Betrayal's Sting"]);
@@ -508,13 +506,12 @@ fn a_grant_after_song_applies_to_the_land_face_now() {
 }
 
 #[test]
-#[ignore = "adv10: March never offers its optional white-card payment"]
 fn march_can_use_a_white_card_to_make_its_x_payable() {
     let mut g = game();
     let target = perm(&mut g, P1, "Sol Ring");
     let white = hand(&mut g, P0, &["March of Otherworldly Light", "Serra Angel"])[1];
     pool(&mut g, P0, &[('W', 1)]);
-    seat(&mut g, P0, vec![by_text("Sol Ring")]);
+    seat(&mut g, P0, vec![by_text("Sol Ring"), by_text("X = 1"), by_text("Exile Serra Angel")]);
     let why = sim_core::human::human::apply(&mut g, P0, &json!({"do": "cast", "card": 0})).unwrap();
     assert!(why.is_none(), "exiling the white card permits X=1 for W: {why:?}");
     settle(&mut g);

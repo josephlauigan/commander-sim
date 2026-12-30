@@ -1668,6 +1668,7 @@ pub struct Enter {
     pub orig: Option<PlayerId>,
     pub sick: bool,
     pub was_cast: bool,
+    pub compleated: bool,
     pub rivaz_exile: u32,
     pub undying: bool,
     pub plus: i32,
@@ -1696,6 +1697,7 @@ impl Default for Enter {
             orig: None,
             sick: true,
             was_cast: false,
+            compleated: false,
             rivaz_exile: 0,
             undying: false,
             plus: 0,
@@ -1898,7 +1900,7 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
     // planeswalker
     let spark = crate::impls::common::spark_bonus(g, phys);
     let (spark_plus, loyalty) = match loyalty {
-        Some(l) => (0, Some(l + spark)),
+        Some(l) => (0, Some(l + spark - if how.compleated { 2 } else { 0 })),
         None => (if d.creature { spark } else { 0 }, None),
     };
     // (the X of a Hangarback or Ballista is its own only when the card itself was cast: a copy of one has none of its
@@ -2491,6 +2493,9 @@ pub fn etb_triggers(g: &Game, cd: CardId) -> bool {
 pub fn etb_other_effects(g: &Game, cd: CardId) -> bool {
     let d = g.db.get(cd);
     let t = &d.tags;
+    if &*d.name == "Infinite Coursework" {
+        return true;
+    }
     if ETB_TRIGGER_TAGS.iter().any(|&k| t.has(k)) || matches!(t.str(Tag::Fill), Some("stitcher" | "wayfinder")) {
         return true;
     }
@@ -2784,6 +2789,14 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let d = g.db.get(cd);
     let t = d.tags.clone();
     let (scryfall, is_spell) = (d.source_scryfall(), d.instant || d.sorcery);
+    if &*d.name == "Infinite Coursework"
+        && trigger_window(g, p, Some(m), "tap enchanted creature; it becomes unprepared", Some(3.0))?
+        && let Some(host) = g.perm(m).attached.filter(|&h| g.perm(h).on_bf && !g.perm(h).phased)
+    {
+        let x = g.perm_mut(host);
+        x.tapped = true;
+        x.data.remove(DataKey::Prepared);
+    }
     let opps: Vec<PlayerId> = g.opps(p).collect();
     if t.has(Tag::Chromemox) {
         crate::engine::tutors::chrome_imprint(g, p, m)?;

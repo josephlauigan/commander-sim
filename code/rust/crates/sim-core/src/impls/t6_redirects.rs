@@ -459,8 +459,133 @@ fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> 
 // ================================================================== March of Otherworldly Light
 pub(crate) const MARCH: &str = "March of Otherworldly Light";
 
+fn march_whites(g: &Game, p: PlayerId, c: CardId) -> Vec<CardId> {
+    g.player(p).hand.iter().copied().filter(|&x| x != c && g.db.get(x).colors.has('W')).collect()
+}
+
+pub fn march_payable(g: &Game, p: PlayerId, c: CardId, x: i32) -> bool {
+    let reduction = (march_whites(g, p, c).len() as u32).saturating_mul(2);
+    let (gn, pips) = crate::engine::mana::cost_of_x_reduced(g, p, c, x, reduction);
+    can_pay_spell(g, p, c, gn, &pips, false)
+}
+
+/// All choices and the additional cost belong to the cast; copies use their stored X and never pay again.
+pub fn cast_march(g: &mut Game, p: PlayerId, c: CardId, preferred: Option<PermId>) -> Res<bool> {
+    use crate::engine::mana;
+    use crate::human::{Target, choices, legal};
+    if !g.player(p).hand.contains(&c) || !crate::engine::cast::castable(g, p, c, "hand") {
+        return Ok(false);
+    }
+    let human = crate::human::is_human(g, p);
+    let targets: Vec<_> = if human {
+        legal::spell_targets(g, p, c)
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|t| match t {
+                Target::Perm(m) => Some(m),
+                _ => None,
+            })
+            .collect()
+    } else {
+        crate::engine::removal::targets_past_cost(g, p, "exile", "ace", false, c)
+    };
+    let targets: Vec<_> = targets
+        .into_iter()
+        .filter(|&m| march_payable(g, p, c, crate::engine::values::mana_value(g, m) as i32))
+        .collect();
+    let target = if human {
+        let labels = targets.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect::<Vec<_>>();
+        if labels.is_empty() {
+            return Ok(false);
+        }
+        let Some(k) = choices::choose(
+            g,
+            p,
+            "target",
+            "March of Otherworldly Light: choose a target",
+            &labels,
+            Some("cancel"),
+            None,
+        )?
+        else {
+            return Ok(false);
+        };
+        targets[k]
+    } else {
+        let Some(m) = preferred.filter(|m| targets.contains(m)).or_else(|| max_by(&targets, |m| pval(g, m))) else {
+            return Ok(false);
+        };
+        m
+    };
+    let mut whites = march_whites(g, p, c);
+    let mut x = crate::engine::values::mana_value(g, target) as i32;
+    if human {
+        let high = g.player(p).pool.total().saturating_add((whites.len() as u32).saturating_mul(2)).saturating_add(64);
+        let mut xs = choices::amount_choices(high)
+            .into_iter()
+            .filter(|&n| n <= i32::MAX as u32 && n as i32 >= x && march_payable(g, p, c, n as i32))
+            .collect::<Vec<_>>();
+        if !xs.contains(&(x as u32)) {
+            xs.insert(0, x as u32);
+        }
+        if xs.len() > 1 {
+            let labels = xs.iter().map(|n| format!("X = {n}")).collect::<Vec<_>>();
+            // A mandatory choice defaults to the minimum legal X in scripted sessions.
+            x = xs[choices::choose(g, p, "choose", "March of Otherworldly Light: choose X", &labels, None, None)?
+                .unwrap_or(0)] as i32;
+        }
+    } else {
+        whites.sort_by(|&a, &b| {
+            crate::engine::tutors::card_worth(g, p, a, false)
+                .total_cmp(&crate::engine::tutors::card_worth(g, p, b, false))
+        });
+    }
+    let mut exiled = vec![];
+    loop {
+        let (gn, pips) = mana::cost_of_x_reduced(g, p, c, x, (exiled.len() as u32).saturating_mul(2));
+        let payable = can_pay_spell(g, p, c, gn, &pips, false);
+        let k = if human && !whites.is_empty() {
+            let mut labels =
+                whites.iter().map(|&w| format!("Exile {} (costs {{2}} less)", g.db.get(w).name)).collect::<Vec<_>>();
+            if payable {
+                labels.push("Pay without exiling another card".into());
+            }
+            // If a card is needed, first option is the white-card payment, never an unaffordable cast.
+            choices::choose(
+                g,
+                p,
+                "choose",
+                "March of Otherworldly Light: optional white-card exile",
+                &labels,
+                None,
+                None,
+            )?
+            .unwrap_or(0)
+        } else if payable {
+            whites.len()
+        } else {
+            0
+        };
+        if k >= whites.len() {
+            if !payable {
+                return Ok(false);
+            }
+            if !pay_spell(g, p, c, gn, &pips, false)? {
+                return Ok(false);
+            }
+            break;
+        }
+        exiled.push(whites.remove(k));
+    }
+    for w in exiled {
+        remove_card(&mut g.player_mut(p).hand, w);
+        g.player_mut(p).exile.push(w);
+    }
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { x, target: Some(target), ..Default::default() })?;
+    Ok(true)
+}
+
 /// March of Otherworldly Light ({X}{W}): exile the target artifact, creature or enchantment with mana value X or less.
-/// (Exiling white cards from hand to make it cheaper is not modelled.)
 fn march_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf)
         && crate::human::legal::tgt_ok(g, "ace", t)

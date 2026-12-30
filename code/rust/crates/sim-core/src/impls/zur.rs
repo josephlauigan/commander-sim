@@ -157,9 +157,6 @@ pub fn lock_attach(g: &mut Game, a: PermId, host: PermId) -> Res<bool> {
         // "When this Aura enters, tap enchanted creature. It becomes unprepared." It loses all abilities for as long as
         // the Aura is on it (not untapping is the lock's `frozen`)
         crate::engine::remade::apply(g, host, crate::engine::remade::Kind::Coursework, Some(a));
-        let x = g.perm_mut(host);
-        x.tapped = true;
-        x.data.remove(crate::state::DataKey::Prepared);
     }
     if card_name(g, a) == "Coerced to Kill" {
         crate::impls::garland_cards::coerce_attach(g, a, host); // you control it; base 1/1, deathtouch (garland_cards.rs)

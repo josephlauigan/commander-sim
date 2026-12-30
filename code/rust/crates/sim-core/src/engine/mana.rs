@@ -1377,6 +1377,11 @@ pub fn cost_of_x(g: &Game, p: PlayerId, c: CardId, x: i32) -> (u32, String) {
     cost_of_with(g, p, c, x, &g.db.get(c).pips)
 }
 
+/// A chosen additional-cost reduction (March's exiled cards), summed before the floor and minimum.
+pub fn cost_of_x_reduced(g: &Game, p: PlayerId, c: CardId, x: i32, reduction: u32) -> (u32, String) {
+    cost_of_pipeline(g, p, c, x, &g.db.get(c).pips, None, false, reduction)
+}
+
 /// `cost_of_x` for a cast whose coloured part is not the printed one: an alternative cost (harmonize's {X}{G}{G}{G}{G}) or
 /// the printed cost with symbols added (strive's {R} for each target beyond the first). The base generic part is still the
 /// printed `generic`, so any difference from it (strive's {2} per extra target, an alternative cost's own generic) must
@@ -1421,7 +1426,7 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
         *g.hybrid_paid.borrow_mut() = kept;
         old
     });
-    let new = cost_of_pipeline(g, p, c, x, pips, None, false);
+    let new = cost_of_pipeline(g, p, c, x, pips, None, false, 0);
     if let Some(old) = old
         && old != new
     {
@@ -1436,14 +1441,14 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
 /// and the rest apply as to any cost. Only for a card cast from the hand under Tamiyo's emblem (the caller checks); it prices
 /// the emblem's {0} base whatever the card's own cost is.
 pub fn cost_of_free_with_extra(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), false)
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), false, 0)
 }
 
 /// what a spell cast for an alternative cost of `generic` and `pips` costs p (601.2f): that cost is the base, then every
 /// increase and reduction applies (Jet Medallion takes {1} off madness {1}{B}) with the Trinisphere minimum and the
 /// rest. The card may be in any zone (a madness card in exile). X is 0; the card's own mana cost is not looked at.
 pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true)
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true, 0)
 }
 
 /// what a spell cast without paying its mana cost still costs p (rule 118.9c, 601.2f): the {0} base with every increase and
@@ -1452,7 +1457,7 @@ pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -
 /// The card may be in any zone (a card Cosmic Cube cast from the library). X is 0; no additional cost is counted. Only the
 /// Cosmic Cube's code calls it (`impls::t45_urdragon::cube_attack`): every other free cast pays nothing, as before
 pub fn cost_of_free(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", None, true)
+    cost_of_pipeline(g, p, c, 0, "", None, true, 0)
 }
 
 /// `PRICE_SHADOW=1` (read once): compare `cost_of_base` with `cost_of_base_legacy`. Temporary, see `cost_of_base`.
@@ -1489,6 +1494,7 @@ fn price_shadow_report(g: &Game, p: PlayerId, c: CardId, old: &(u32, String), ne
 /// `extra` is an additional cost (generic, coloured symbols) added to Tamiyo's emblem's {0} base and to nothing else
 /// (`cost_of_free_with_extra`); every other caller passes `None`. `free` takes the {0} base whatever the card's zone
 /// (`cost_of_free`); every other caller passes `false`
+#[allow(clippy::too_many_arguments)]
 fn cost_of_pipeline(
     g: &Game,
     p: PlayerId,
@@ -1497,6 +1503,7 @@ fn cost_of_pipeline(
     pips: &str,
     extra: Option<(i64, &str)>,
     free: bool,
+    reduction: u32,
 ) -> (u32, String) {
     let d = g.db.get(c);
     let pl = g.player(p);
@@ -1518,7 +1525,7 @@ fn cost_of_pipeline(
         (d.generic as i64 + x.max(0) as i64, pips.to_string())
     };
     // 2. every increase (+) and reduction (-) of the generic part, summed with no floor between them (601.2f)
-    let mut delta: i64 = 0;
+    let mut delta: i64 = -(reduction as i64);
     if t.has(Tag::PerCreature) {
         // Blasphemous Act, Vanquish the Horde
         let n = g

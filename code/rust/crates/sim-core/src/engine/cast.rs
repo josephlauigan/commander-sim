@@ -1398,6 +1398,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             c,
             Enter {
                 was_cast: true,
+                compleated: ctx.compleated,
                 orig: ctx.owner,
                 rivaz_exile: ctx.rivaz_exile,
                 x: ctx.x,

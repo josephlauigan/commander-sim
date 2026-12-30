@@ -1402,6 +1402,8 @@ pub struct Ctx {
     pub exile_after: bool,
     /// A response already moved this spell off the stack; its casting frame must not move the card again.
     pub left_stack: bool,
+    /// Life was paid for a compleated symbol as this spell was cast.
+    pub compleated: bool,
     /// Desertion: the countered artifact or creature enters under this player's control
     pub desert_to: Option<PlayerId>,
     /// the removal kind, when it differs from the card's `rem` tag (a modal spell)
