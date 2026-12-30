@@ -449,6 +449,9 @@ pub fn hand_opp_cast(g: &mut Game, q: PlayerId, c: CardId) -> Res {
 /// CI.SELF_REGEN: m regenerates instead of being destroyed (the caller checks the cause and Rest in Peace-style
 /// `noregen`)
 pub fn self_regen(g: &mut Game, m: PermId) -> Res<bool> {
+    if g.perm(m).neutered {
+        return Ok(false);
+    }
     match g.perm(m).cd.and_then(|c| imp_of(g, c)).and_then(|i| i.self_regen) {
         Some(f) => f(g, m),
         None => Ok(false),

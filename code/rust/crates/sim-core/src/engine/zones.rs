@@ -753,6 +753,7 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
         let imp = g.perm(m).cd.and_then(|c| g.registry.get(c).copied());
         if let Some(imp) = imp
             && imp.leaves.is_some()
+            && (!g.perm(m).neutered || !hooks::leave_hook_is_trigger(&imp, Event::Leaves))
         {
             // a leave-caused trigger happens once more for each Teysa Karlov, Drivnod or Gandalf the White; a duration that
             // ends with the leaving ("until this leaves the battlefield") is not a trigger
@@ -1081,7 +1082,8 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         }
         return exiled_from_bf(g, m, None);
     }
-    let selfdies = g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_dies.is_some());
+    let selfdies =
+        g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_dies.is_some() && !g.perm(m).neutered);
     if repl::no_graveyard(g, p) {
         leave(g, m)?; // Rest in Peace: exiled, so it never dies
         if !token {
@@ -1198,7 +1200,7 @@ fn die_triggers(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, selfdies: bool
     if creature && g.players.iter().any(|pl| pl.emblems.contains(&"seph")) {
         cardcode::emblem_dies(g)?; // Sephiroth, One-Winged Angel's emblem
     }
-    if card_tag_str(g, m, Tag::Fill) == Some("stitcher") {
+    if !g.perm(m).neutered && card_tag_str(g, m, Tag::Fill) == Some("stitcher") {
         for _ in 0..dies_times(g, p, m) {
             mill(g, p, 3)?;
         }
@@ -1286,7 +1288,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
             }
         }
     }
-    if card_tag(g, m, Tag::Wurmcoil) {
+    if !g.perm(m).neutered && card_tag(g, m, Tag::Wurmcoil) {
         for _ in 0..dies_times(g, p, m) {
             if !trigger_window(g, p, Some(m), "two 3/3 Wurms", Some(5.0))? {
                 continue;
@@ -1319,7 +1321,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     let is_cmd_card = g.player(p).is_commander(cd);
     // undying from Mikaeus
     let person = crate::human::is_human(g, p);
-    if has(g, p, Tag::Mikaeus)
+    if has(g, p, Tag::Mikaeus) && !x.neutered
         && d.creature
         && g.is_creature(m) // not a returned Enduring Tenacity / Vitality (an enchantment, `DataKey::NotCreature`)
         && !d.tag(Tag::Human)
@@ -1340,7 +1342,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
         g.player_mut(p).stat("undying", 1);
         return Ok(());
     }
-    let (undying, persist) = (d.has_kw("undying"), d.has_kw("persist"));
+    let (undying, persist) = (crate::engine::combat::kw(g, m, "undying"), crate::engine::combat::kw(g, m, "persist"));
     if (undying || persist) && x.orig == p && !is_cmd_card && !repl::no_graveyard(g, p) && returns_left(g, cd) {
         if undying && x.plus <= 0 && trigger_window(g, p, Some(m), "undying", None)? {
             enter(g, p, cd, Enter { undying: true, ..Enter::default() })?; // back with a +1/+1 counter
@@ -1446,7 +1448,11 @@ fn exiled_from_bf_upto(g: &mut Game, m: PermId, last_born: Option<u32>) -> Res {
     if g.cur_batch.is_some() && g.is_creature(m) {
         crate::impls::vondam_elspeth::left_with(g, m, None)?; // Syr Vondam, if he left earlier in this wipe
     }
-    let imp = g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_exiled.is_some());
+    let imp = g
+        .perm(m)
+        .cd
+        .and_then(|c| g.registry.get(c).copied())
+        .filter(|i| i.self_exiled.is_some() && !g.perm(m).neutered);
     if let Some(imp) = imp {
         let o = g.perm(m).owner;
         // put into exile from the battlefield: a leaving that is not a death

@@ -1928,7 +1928,7 @@ fn fire_inner(g: &mut Game, event: &str, kw: &Fired, keep: &dyn Fn(&Game, Player
         for src in srcs {
             let x = g.perm(src);
             let Some(cd) = x.cd else { continue };
-            if !g.db.get(cd).has_dsl() || (x.phased && Some(src) != kw.dying) {
+            if x.neutered || !g.db.get(cd).has_dsl() || (x.phased && Some(src) != kw.dying) {
                 continue;
             }
             for (idx, a) in abilities(g, cd).iter().enumerate() {
@@ -2140,7 +2140,7 @@ pub(crate) fn statics<'a>(
             .filter_map(move |src| {
                 let x = g.perm(src);
                 let cd = x.cd?;
-                if x.phased || x.owner != q.id {
+                if x.phased || x.neutered || x.owner != q.id {
                     return None;
                 }
                 let ab = &g.db.get(cd).abilities;

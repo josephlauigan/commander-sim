@@ -86,7 +86,11 @@ pub fn first_strike(g: &Game, m: PermId) -> bool {
 /// Marauders doubles it (once per copy)
 pub fn fiery(g: &Game, pl: PlayerId) -> i32 {
     let count = |name: &str| {
-        g.player(pl).perms.iter().filter(|&&m| !g.perm(m).phased && card_name(g, m) == Some(name)).count() as u32
+        g.player(pl)
+            .perms
+            .iter()
+            .filter(|&&m| !g.perm(m).phased && !g.perm(m).neutered && card_name(g, m) == Some(name))
+            .count() as u32
     };
     // --- Tiers 4/5 (urdragon): Twinflame Tyrant doubles it too (once per copy)
     // saturating: a runaway count of copies must not wrap (the callers multiply it saturating too)

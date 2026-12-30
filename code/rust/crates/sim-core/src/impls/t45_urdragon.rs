@@ -178,17 +178,17 @@ pub fn eminence(g: &Game, p: PlayerId, c: CardId) -> i32 {
     }
     let pl = g.player(p);
     let zone = pl.commanders().any(|x| pl.cmd_zone_of(x) && cname(g, x) == UR_DRAGON) as i32;
-    -(zone + named(g, p, UR_DRAGON).len() as i32)
+    -(zone + named(g, p, UR_DRAGON).into_iter().filter(|&m| !g.perm(m).neutered).count() as i32)
 }
 
 /// Dracogenesis: you may cast Dragon spells without paying their mana costs
 pub fn free_dragon(g: &Game, p: PlayerId, c: CardId) -> bool {
-    dragon_card(g, c) && !named(g, p, DRACOGENESIS).is_empty()
+    dragon_card(g, c) && named(g, p, DRACOGENESIS).iter().any(|&m| !g.perm(m).neutered)
 }
 
 /// Morophon: spells of the chosen type cost {W}{U}{B}{R}{G} less (only coloured mana), once per Morophon
 pub fn morophon_pips(g: &Game, p: PlayerId, c: CardId, pips: &mut String) {
-    for m in named(g, p, MOROPHON) {
+    for m in named(g, p, MOROPHON).into_iter().filter(|&m| !g.perm(m).neutered) {
         if chosen(g, m).is_some_and(|t| of_type(g, c, t)) {
             for col in ['W', 'U', 'B', 'R', 'G'] {
                 if let Some(i) = pips.find(col) {

@@ -84,7 +84,7 @@ fn named<'a, T: Copy + 'a>(
     q: PlayerId,
     table: &'a [(&'a str, T)],
 ) -> impl Iterator<Item = (PermId, T)> + 'a {
-    let on = g.player(q).perms.iter().copied().filter(|&m| !g.perm(m).phased);
+    let on = g.player(q).perms.iter().copied().filter(|&m| !g.perm(m).phased && !g.perm(m).neutered);
     on.filter_map(move |m| {
         let name = &g.db.get(g.perm(m).cd?).name;
         table.iter().find(|(n, _)| *n == &**name).map(|&(_, t)| (m, t))
@@ -155,7 +155,11 @@ impl Toll {
     }
 
     pub fn hit(&mut self, g: &Game, b: Blow) {
-        if b.n <= 0 || cannot_be_finished(g, self.q) || crate::engine::life::prevents_damage(g, self.q, Some(b.actor)) {
+        if b.n <= 0
+            || (b.combat && g.fog == Some(g.turn_stamp()) && !g.unpreventable())
+            || cannot_be_finished(g, self.q)
+            || crate::engine::life::prevents_damage(g, self.q, Some(b.actor))
+        {
             return;
         }
         let q = self.q;

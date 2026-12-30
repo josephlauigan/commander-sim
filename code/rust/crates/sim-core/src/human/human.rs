@@ -1039,8 +1039,13 @@ fn mockingbird_pick(g: &mut Game, p: PlayerId, spent: u32, ctx: &mut Ctx) -> Res
 /// creature spell of the named type
 pub fn cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<String>> {
     let prev = std::mem::replace(&mut g.player_mut(p).pool.spending, Some(Spending::Card(c)));
+    let previous = (g.mana_spent, g.mana_colored);
+    let casts = g.player(p).spells_this_turn;
     (g.mana_spent, g.mana_colored) = (0, false); // what this cast's payments spend
     let r = cast_inner(g, p, c, zone);
+    if g.player(p).spells_this_turn == casts {
+        (g.mana_spent, g.mana_colored) = previous;
+    }
     g.player_mut(p).pool.spending = prev;
     r
 }

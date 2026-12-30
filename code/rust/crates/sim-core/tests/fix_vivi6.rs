@@ -467,7 +467,7 @@ fn a_claimed_kill_is_a_kill_however_the_blocks_fall() {
 /// one card more (the opponents' end steps return what was exiled until then, so a whole deck's board draws more than
 /// `SMALL_LIBRARY`: such a board is sized by its permanents)
 #[test]
-fn a_whole_decks_permanents_force_fewer_draws_than_the_size_limit() {
+fn a_whole_decks_exact_reserve_allows_an_extra_draw_only_when_empty_is_safe() {
     let mut worst = (0, "");
     let mut over = vec![];
     for d in decks() {
@@ -485,7 +485,7 @@ fn a_whole_decks_permanents_force_fewer_draws_than_the_size_limit() {
         }
         let c = card(&g, "Wastes");
         g.player_mut(P).library = vec![c; kept];
-        if guards::may_draw(&g, P, 1) {
+        if guards::may_draw(&g, P, 1) == guards::empty_is_loss(&g, P) {
             over.push(format!("{}: {kept}", d.key));
         }
     }

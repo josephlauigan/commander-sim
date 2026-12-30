@@ -804,7 +804,7 @@ pub fn library_reserve(g: &Game, p: PlayerId) -> usize {
 pub fn may_draw(g: &Game, p: PlayerId, n: usize) -> bool {
     let left = g.player(p).library.len();
     !g.sizing
-        && (is_human(g, p)
+        && (is_human(g, p) || !empty_is_loss(g, p)
             // (damage that draws can loop through any library: such a board is always asked)
             || !draws_from_damage(g, p) && safe_size(g, p).is_some_and(|size| left >= size.saturating_add(n))
             // (a library that does not hold them needs no trial)
@@ -818,7 +818,7 @@ pub fn may_draw_keeping(g: &Game, p: PlayerId, n: usize, keep: usize) -> bool {
     if left >= keep || is_human(g, p) {
         may_draw(g, p, n)
     } else {
-        !g.sizing && left >= n && library_reserve(g, p) == 0
+        !g.sizing && (!empty_is_loss(g, p) || left >= n && library_reserve(g, p) == 0)
     }
 }
 

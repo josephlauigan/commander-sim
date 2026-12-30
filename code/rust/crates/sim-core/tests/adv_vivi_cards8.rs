@@ -163,7 +163,6 @@ fn defiler_discount_is_off_when_defiler_loses_abilities() {
     assert_eq!(legal::life_symbols(&g, P, c, "UU"), "");
 }
 #[test]
-#[ignore = "a8 adversarial: open defect, see vivi-cards-a8-adv.md"]
 fn a_neutered_breach_has_no_end_step_sacrifice_trigger() {
     let mut g = board();
     let m = perm(&mut g, P, "Underworld Breach");
@@ -215,7 +214,6 @@ fn reserve_lookahead_changes_no_real_game_state() {
 }
 
 #[test]
-#[ignore = "a8 adversarial: open defect, see vivi-cards-a8-adv.md"]
 fn abilityless_chromatic_star_has_no_self_dies_trigger() {
     let mut g = board();
     let m = perm(&mut g, P, "Chromatic Star");
@@ -226,7 +224,6 @@ fn abilityless_chromatic_star_has_no_self_dies_trigger() {
     assert_eq!(g.player(P).library.len(), before);
 }
 #[test]
-#[ignore = "a8 adversarial: open defect, see vivi-cards-a8-adv.md"]
 fn cancelling_after_choosing_x_preserves_previous_mana_spent() {
     let mut g = board();
     perm(&mut g, P, "K'rrik, Son of Yawgmoth");
@@ -476,7 +473,6 @@ fn draw_reserve_handles_skips_elimination_and_empty_library_wins() {
 }
 
 #[test]
-#[ignore = "a8 adversarial: lethal estimate ignores an active fog"]
 fn a_kill_claim_accounts_for_an_existing_fog() {
     let mut g = board();
     g.step = Step::Combat;
@@ -681,7 +677,6 @@ fn abilityless_krrik_does_not_substitute_life_for_a_black_symbol() {
 }
 
 #[test]
-#[ignore = "a8 adversarial: draw guard refuses a winning draw from an empty library"]
 fn an_optional_draw_that_wins_on_empty_is_allowed() {
     for name in ["Laboratory Maniac", "Jace, Wielder of Mysteries"] {
         let mut g = board();

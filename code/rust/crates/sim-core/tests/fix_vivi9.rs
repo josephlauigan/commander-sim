@@ -166,3 +166,87 @@ fn granted_draw_is_on_death_and_not_on_exile() {
         assert_eq!(g.player(P).library.len(), if die { 99 } else { 100 });
     }
 }
+
+#[test]
+fn optional_empty_library_draws_can_win() {
+    for name in ["Laboratory Maniac", "Jace, Wielder of Mysteries"] {
+        let mut g = board();
+        perm(&mut g, P, name);
+        g.player_mut(P).library.clear();
+        assert!(guards::may_draw_keeping(&g, P, 1, 7), "{name}");
+        zones::draw(&mut g, P, 1, false).unwrap();
+        assert_eq!(g.winner, Some(P));
+    }
+}
+
+#[test]
+fn fog_kill_claims_follow_actual_damage_including_unpreventable_damage() {
+    for unpreventable in [false, true] {
+        let mut g = board();
+        g.step = Step::Combat;
+        g.player_mut(Q).life = 3;
+        let a = body(&mut g, P, 8, 8);
+        g.perm_mut(a).eot_kw.push("trample");
+        let b = body(&mut g, Q, 1, 1);
+        g.fog = Some(g.turn_stamp());
+        if unpreventable {
+            g.no_prevent = Some(g.turn_stamp());
+        }
+        let claim = sim_core::ai::lethal::finishes_through(&g, P, Q, &[a], None);
+        assert_eq!(claim, unpreventable);
+        combat::resolve_blocks(&mut g, P, vec![a], Q, vec![(a, b)], &mut 0).unwrap();
+        life::check_state(&mut g).unwrap();
+        assert_eq!(g.player(Q).alive, !unpreventable);
+    }
+}
+
+#[test]
+fn losing_abilities_removes_static_and_discount_text() {
+    let mut g = board();
+    let medallion = perm(&mut g, P, "Jet Medallion");
+    let c = card(&g, "Demonic Tutor");
+    assert_eq!(sim_core::engine::mana::cost_of(&g, P, c).0, 0);
+    g.perm_mut(medallion).neutered = true;
+    assert_eq!(sim_core::engine::mana::cost_of(&g, P, c).0, 1);
+}
+
+#[test]
+fn abilityless_sources_have_no_compiled_triggers_or_printed_death_triggers() {
+    for name in ["Chromatic Star", "Wurmcoil Engine", "Kitchen Finks"] {
+        let mut g = board();
+        let m = perm(&mut g, P, name);
+        g.perm_mut(m).neutered = true;
+        zones::die(&mut g, m, "sac").unwrap();
+        sim_core::engine::stack::flush_triggers(&mut g).unwrap();
+        assert_eq!(g.player(P).library.len(), 100, "{name}");
+        assert!(g.player(P).perms.is_empty(), "{name}");
+    }
+    let mut g = board();
+    let m = perm(&mut g, P, "Grim Haruspex");
+    g.perm_mut(m).neutered = true;
+    let other = perm(&mut g, P, "Vault Skirge");
+    zones::die(&mut g, other, "sac").unwrap();
+    assert_eq!(g.player(P).library.len(), 100);
+}
+
+#[test]
+fn abilityless_end_step_sources_do_not_fire() {
+    let mut g = board();
+    let m = perm(&mut g, P, "Underworld Breach");
+    g.perm_mut(m).neutered = true;
+    turn::end_step(&mut g, P).unwrap();
+    assert!(g.perm(m).on_bf);
+}
+
+#[test]
+fn cancelling_a_cast_keeps_previous_payment_record() {
+    let mut g = board();
+    person(&mut g, vec!["cancel"]);
+    let c = card(&g, "Dismember");
+    g.player_mut(P).hand.push(c);
+    body(&mut g, Q, 8, 8);
+    g.player_mut(P).mana.add(Kind::C, 1);
+    (g.mana_spent, g.mana_colored) = (7, true);
+    human::cast(&mut g, P, c, "hand").unwrap();
+    assert_eq!((g.mana_spent, g.mana_colored), (7, true));
+}
