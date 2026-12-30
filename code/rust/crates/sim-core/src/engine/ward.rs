@@ -42,7 +42,7 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
         Ok(false)
     };
     // ward {N}
-    let ward = printed_ward(g, m) + cardcode::aura_ward(g, m);
+    let ward = mana_ward(g, m);
     if ward > 0 {
         if crate::human::is_human(g, actor) {
             let prompt = format!("{}: ward {{{ward}}}: pay it or the spell or ability is countered?", shown(g, m));
@@ -103,8 +103,10 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     Ok(true)
 }
 
-fn printed_ward(g: &Game, m: PermId) -> u32 {
-    if crate::engine::chars::abilities_on(g, m) { g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) } else { 0 }
+/// the ward {N} on m now: its card's own while it has its abilities, plus what is granted to it
+pub(crate) fn mana_ward(g: &Game, m: PermId) -> u32 {
+    let own = if crate::engine::chars::abilities_on(g, m) { g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) } else { 0 };
+    own + cardcode::aura_ward(g, m)
 }
 
 /// the name of what m shows (a land permanent has no name of its own)
@@ -119,7 +121,7 @@ pub fn has_ward(g: &Game, m: PermId) -> bool {
     if !g.perm(m).on_bf || g.perm(m).phased {
         return false;
     }
-    printed_ward(g, m) + cardcode::aura_ward(g, m) > 0
+    mana_ward(g, m) > 0
         || (crate::engine::chars::abilities_on(g, m) && card_tag(g, m, Tag::Sauron))
         || crate::impls::t45_krenko::has_life_ward(g, m)
         || crate::impls::t6_scion::has_life_ward(g, m)
@@ -136,7 +138,7 @@ pub fn ward_affordable(g: &Game, actor: PlayerId, m: PermId, extra_generic: u32,
     if g.perm(m).owner == actor {
         return true;
     }
-    let ward = printed_ward(g, m) + cardcode::aura_ward(g, m);
+    let ward = mana_ward(g, m);
     if ward > 0 && !can_pay(g, actor, extra_generic + ward, pips, false) {
         return false;
     }

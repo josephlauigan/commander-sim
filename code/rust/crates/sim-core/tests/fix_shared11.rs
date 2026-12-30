@@ -191,3 +191,32 @@ fn a_creature_turned_face_up_under_kasmina_keeps_no_abilities_until_it_leaves() 
     let x = g.perm(m);
     assert_eq!((x.pow, x.tgh, x.fly, x.neutered), (4, 5, true, false));
 }
+
+// ------------------------------------------------------------------ item 6: one live ward everywhere
+#[test]
+fn removal_targets_are_priced_by_the_live_ward() {
+    let mut g = four();
+    let sheltered = token(&mut g, R, 2);
+    let a = enters(&mut g, R, "Sheltered by Ghosts");
+    assert_eq!(g.perm(a).attached, Some(sheltered));
+    let stripped = enters(&mut g, Q, "Kappa Cannoneer");
+    mutate(&mut g, stripped);
+    let swords = card(&g, "Swords to Plowshares");
+    let t = removal::legal_targets(&g, P, "exile", "c", false, Some(swords));
+    assert!(t.contains(&stripped), "no ward left to pay {t:?} {stripped:?} {sheltered:?}");
+    assert!(!t.contains(&sheltered), "a granted ward it cannot pay");
+}
+
+#[test]
+fn iron_man_offers_a_person_a_creature_whose_ward_is_gone() {
+    let mut g = four();
+    enters(&mut g, P, "Iron Man, Armored Avenger");
+    let m = enters(&mut g, Q, "Kappa Cannoneer");
+    mutate(&mut g, m);
+    g.perm_mut(m).plus = 0;
+    let h = person(&mut g, P, |_| Some("Kappa".into()));
+    zones::draw(&mut g, P, 1, false).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(h.asked().iter().any(|r| r.choices.iter().any(|c| c.contains("Kappa"))), "{:?}", h.asked());
+    assert_eq!(g.perm(m).plus, 1);
+}

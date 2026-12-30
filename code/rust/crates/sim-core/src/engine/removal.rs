@@ -106,13 +106,16 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
             if mv4 && cd.is_some_and(|d| d.cmc > 4) {
                 continue;
             }
-            if let (Some(d), Some(s)) = (cd, st)
-                && d.ward > 0
-                && !can_pay(g, p, s.generic + d.ward, &s.pips, false)
-            {
-                continue;
+            if let Some(s) = st {
+                let ward = crate::engine::ward::mana_ward(g, m);
+                if ward > 0 && !can_pay(g, p, s.generic + ward, &s.pips, false) {
+                    continue;
+                }
             }
-            if cd.is_some_and(|d| d.tag(Tag::Sauron)) && ward_legends(g, p).is_empty() {
+            if crate::engine::chars::abilities_on(g, m)
+                && cd.is_some_and(|d| d.tag(Tag::Sauron))
+                && ward_legends(g, p).is_empty()
+            {
                 continue; // ward: sacrifice a legend
             }
             if crate::impls::t12_kaalia_sythis::ward_blocks(g, p, m) {
