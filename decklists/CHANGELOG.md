@@ -1456,6 +1456,7 @@ Deck key `captain_sisay`, `decklists/JD/captain_sisay_legends.md`.
 
 ### Changes
 
+- **2026-12-29 (later still).** Out: Sword of Forge and Frontier. In: Mask of Memory. JD's choice, slot for slot: a cheaper Equipment that draws on combat damage. The +2/+2, the protection from red and from green and the extra land play leave. List change only, not simulated.
 - **2026-12-29 (later).** Out: Heroes' Podium. In: Aragorn and Arwen, Wed. JD's choice. A legend that grows every other creature, not only legends, for one that grows legends only. Legend payoffs 4 => 3, legendary threats 4 => 5, Elves 7 => 8. List change only, not simulated.
 - **2026-12-29.** Out: Mondrak, Glory Dominus. In: Karn, Scion of Urza. JD's choice: Mondrak goes to Noctis, which makes far more tokens; Karn, from Noctis, is a card engine Sisay can find. Doublers 3 => 2. List change only, not simulated.
 - **2026-12-28.** Out: Meltstrider Eulogist. In: Mother of Runes. JD: Mother of Runes, freed by the Lurrus and Mikaeus merge, protects Captain Sisay. List change only, not simulated.

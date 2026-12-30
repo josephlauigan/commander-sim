@@ -105,10 +105,10 @@ The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot 
 - **Tutors (6):** Worldly Tutor, Natural Order, Eladamri's Call, Finale of Devastation, Chord of Calling, Birthing Pod. They find creatures (see "What to tutor for"); Sisay is the seventh.
 - **Removal (7):** Path to Exile, Generous Gift, Song of the Dryads, Darksteel Mutation, Ultima, All-Fates Stalker, Reclamation Sage. See "Removal".
 - **Protection (7):** Mother of Runes, Heroic Intervention, Akroma's Will, Restoration Angel, Sunpearl Kirin, Privileged Position, Sphere of Safety. See "Protection".
-- **Cards and value (10):** Karn, Scion of Urza, Sword of Forge and Frontier, Sylvan Library, Guardian Project, Tireless Tracker, Satyr Wayfinder, Icetill Explorer, Eternal Witness, Conclave Mentor, Elven Chorus.
+- **Cards and value (10):** Karn, Scion of Urza, Mask of Memory, Sylvan Library, Guardian Project, Tireless Tracker, Satyr Wayfinder, Icetill Explorer, Eternal Witness, Conclave Mentor, Elven Chorus.
   - **Karn, Scion of Urza** ({4}, loyalty 5, legendary): +1: reveal two cards, an opponent picks which goes to your hand, the other is exiled with a silver counter; -1: take a silver-counter card to hand; -2: a 0/0 Construct with +1/+1 for each artifact you control (it counts itself).
     Sisay finds him, any mana casts him, and he stays after Ultima and Urza's Ruinous Blast. Use the +1 and -1 for cards; the Construct is a blocker when he is attacked.
-  - **Sword of Forge and Frontier** ({3}, equip {2}): +2/+2 and protection from red and from green. When the equipped creature deals combat damage to a player, exile the top two cards of your library; you may play them this turn, and you may play an additional land. It is not legendary, so Sisay cannot fetch it.
+  - **Mask of Memory** ({2}, equip {1}): when the equipped creature deals combat damage to a player, you may draw two cards; if you do, discard a card. Put it on a flier (Shalai, Dromoka, Restoration Angel) or on a creature nobody can block well; with Akroma's Will the double strike triggers it twice. It gives no power, evasion or protection, and it is not legendary, so Sisay cannot fetch it.
   - Elven Chorus gives every creature "{T}: Add one mana of any color" and lets you cast creature spells from the top of your library.
   - Guardian Project draws when a nontoken creature enters with no matching name among your other creatures or creature cards in your graveyard; the draw is not optional.
   - Icetill Explorer gives an extra land drop, also from your graveyard, and mills a card for each land entering: it can bin a legend, which Sisay cannot search back.
@@ -163,7 +163,6 @@ Sisay finds legendary cards of any type. The other six tutors find creatures, an
 - **Targeted removal on Sisay or a payoff:** Mother of Runes ({W}, 1/1; {T}: a creature of yours gains protection from a colour until end of turn; cast her the turn before Sisay, since she needs a turn to be ready), Privileged Position or Shalai already out, Heroic Intervention, Restoration Angel, Sunpearl Kirin.
 - **Destroy or damage sweeper:** Heroic Intervention or Akroma's Will (both modes while Sisay is out).
 - ⚠️ **Exile, -X/-X or bounce sweeper** (Toxic Deluge, Farewell, an overloaded Cyclonic Rift): Heroic Intervention does not stop it, and Sunpearl Kirin can save one other nonland permanent to hand. Hold legends back against a table that plays one; Sisay keeps them coming.
-- **The Sword:** its carrier has protection from red and from green, so opposing red and green spells and abilities cannot target it, and red and green creatures cannot block it. Equip only at sorcery speed.
 - **Enchantments and artifacts:** Heroic Intervention protects them from destroy effects and targeting; Privileged Position gives your other permanents hexproof; Akroma's Will covers creatures only.
 
 ### Interaction on opponents' turns
@@ -187,8 +186,8 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 
 - **Urza's Ruinous Blast** ({4}{W}, legendary sorcery): exiles every nonland permanent that is not legendary. Sisay, your legends, both Elspeths, Jitte, the Mind Stone, Flowering and lands stay.
   - ⚠️ You can cast it only while you control a legendary creature or planeswalker.
-  - ⚠️ It exiles your nonlegendary mana creatures, Sol Ring, Talisman of Unity, Relic of Legends, the Elixir, the Seal, the Sword, Birthing Pod, your nonlegendary enchantments, tokens and your Auras on opposing commanders, which frees them. Opposing legendary commanders and other legends survive it. Heroic Intervention does not stop this non-targeting exile.
-- **Ultima** ({3}{W}{W}, sorcery): destroys all artifacts and creatures, then ends the turn. Sisay, your mana creatures, rocks, the Elixir and the Sword die; the Mind Stone is indestructible; planeswalkers, enchantments and ordinary lands stay. Earthbent creature lands also die; ending the turn exiles their pending return triggers. Attack first and cast it in main phase 2. With Heroic Intervention in response (7 mana in all), everything of yours survives.
+  - ⚠️ It exiles your nonlegendary mana creatures, Sol Ring, Talisman of Unity, Relic of Legends, the Elixir, the Seal, Mask of Memory, Birthing Pod, your nonlegendary enchantments, tokens and your Auras on opposing commanders, which frees them. Opposing legendary commanders and other legends survive it. Heroic Intervention does not stop this non-targeting exile.
+- **Ultima** ({3}{W}{W}, sorcery): destroys all artifacts and creatures, then ends the turn. Sisay, your mana creatures, rocks, the Elixir and Mask of Memory die; the Mind Stone is indestructible; planeswalkers, enchantments and ordinary lands stay. Earthbent creature lands also die; ending the turn exiles their pending return triggers. Attack first and cast it in main phase 2. With Heroic Intervention in response (7 mana in all), everything of yours survives.
 
 **Protection**
 
@@ -210,7 +209,7 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 7. Playing Boseiju as a land when an artifact, enchantment or nonbasic land at the table will need it.
 8. Searching with Sisay while an opponent has Opposition Agent or Aven Mindcensor, when you could remove it first.
 9. Using a new creature's {T} ability without the Elixir or haste. Relic of Legends' tap cost and Chord of Calling's convoke do not use that creature's {T} ability.
-10. Equipping the Sword on a creature you then want to target with a green spell or ability: protection from green stops yours too, so Black Panther's {3} cannot move counters onto it.
+10. Counting on Mask of Memory without a way through: a blocked carrier draws nothing, and equipping is sorcery speed, so choose the carrier before combat.
 
 ---
 
@@ -253,7 +252,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 
 **Enchantments (9).** Cathars' Crusade, Darksteel Mutation, Elven Chorus, Flowering of the White Tree, Guardian Project, Privileged Position, Song of the Dryads, Sphere of Safety, Sylvan Library
 
-**Artifacts (9).** Birthing Pod, Patriar's Seal, Relic of Legends, Sol Ring, Sword of Forge and Frontier, Talisman of Unity, The Mind Stone, Thousand-Year Elixir, Umezawa's Jitte
+**Artifacts (9).** Birthing Pod, Mask of Memory, Patriar's Seal, Relic of Legends, Sol Ring, Talisman of Unity, The Mind Stone, Thousand-Year Elixir, Umezawa's Jitte
 
 **Sorceries (5).** Finale of Devastation, Natural Order, Overwhelming Stampede, Ultima, Urza's Ruinous Blast
 
@@ -301,6 +300,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Karn, Scion of Urza
 1 Llanowar Elves
 1 Loran of the Third Path
+1 Mask of Memory
 1 Minas Tirith
 1 Mirri, Weatherlight Duelist
 1 Mother of Runes
@@ -325,7 +325,6 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Sphere of Safety
 1 Sunpearl Kirin
 1 Sunpetal Grove
-1 Sword of Forge and Frontier
 1 Sylvan Library
 1 Talisman of Unity
 1 Temple Garden

@@ -129,6 +129,8 @@ const MOTHER_PAIRS: &[(&str, &str)] = &[("Meltstrider Eulogist", "Mother of Rune
 const KARN_PAIRS: &[(&str, &str)] = &[("Mondrak, Glory Dominus", "Karn, Scion of Urza")];
 // 2026-12-29 (JD): Aragorn and Arwen, Wed (a proxy until JD says otherwise) for Heroes' Podium (a proxy).
 const WED_PAIRS: &[(&str, &str)] = &[("Heroes' Podium", "Aragorn and Arwen, Wed")];
+// 2026-12-29 (JD): Mask of Memory (a proxy until JD says otherwise) for the Sword (a proxy).
+const MASK_PAIRS: &[(&str, &str)] = &[("Sword of Forge and Frontier", "Mask of Memory")];
 // Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
 const LEGEND_OWNED: &[&str] = &["Yoshimaru, Ever Faithful", "Minas Tirith", "Relic of Legends"];
 
@@ -330,13 +332,13 @@ fn live_list_is_exactly_the_approved_pairs_placements_faster_package_commander_c
         assert_eq!(expected.remove(out), Some(1), "Karn cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Karn card {incoming}");
     }
-    for &(out, incoming) in WED_PAIRS {
-        assert_eq!(expected.remove(out), Some(1), "Aragorn and Arwen cut {out}");
-        assert_eq!(expected.insert(incoming, 1), None, "Aragorn and Arwen card {incoming}");
+    for &(out, incoming) in WED_PAIRS.iter().chain(MASK_PAIRS) {
+        assert_eq!(expected.remove(out), Some(1), "2026-12-29 cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "2026-12-29 card {incoming}");
     }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
-    // Captain Sisay is the commander; the Sword occupies the former blink-engine slot
+    // Captain Sisay is the commander; Mask of Memory (after the Sword) occupies the former blink-engine slot
     assert_eq!(d.commander, "Captain Sisay");
     assert_eq!(d.cards.iter().filter(|n| n.as_str() == "Emiel the Blessed").count(), 0);
     assert_eq!(d.tiers, ["t3", "t4"]);
@@ -358,6 +360,7 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
         .chain(LEGEND_PAIRS)
         .chain(SWORD_PAIRS)
         .chain(WED_PAIRS)
+        .chain(MASK_PAIRS)
     {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
@@ -496,8 +499,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         }
     }
     assert_eq!(recorded.get("Emiel the Blessed"), None);
-    assert_eq!(recorded.get("Sword of Forge and Frontier"), Some(&"proxy"));
-    for &(out, incoming) in WED_PAIRS {
+    for &(out, incoming) in WED_PAIRS.iter().chain(MASK_PAIRS) {
         assert_eq!(recorded.get(incoming), Some(&"proxy"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }

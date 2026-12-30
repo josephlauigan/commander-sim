@@ -13,6 +13,15 @@ Not measured for the current list (no sim has run on it; see Tested). The strate
 
 ## Tested
 
+### 2026-12-29 (later still): Sword of Forge and Frontier => Mask of Memory (JD's choice; list change only, not simulated)
+- **Verdict:** slot for slot by the slot rule: one combat-damage card engine for another, both Equipment that Sisay cannot fetch.
+- **Gained:** 3 mana to cast and equip instead of 5; two cards drawn to keep, then one discarded, instead of two exiled cards that must be played the same turn.
+- **Lost:** +2/+2, protection from red and from green (which also stopped our own green targeting), and the additional land play.
+- **Counts:** draw 10 => 10; census protection role 7 => 6 (61% => 55% for at least one in 12 of 99 cards); census nonland ramp 17 => 16 (the Sword's land play); average nonland mana value 3.17 => 3.15. All recorded minimums hold; legendary cards and Game Changers (3) unchanged.
+- **Ownership:** the Sword was `proxy`; Mask of Memory is `proxy`, PROVISIONAL (JD has not said whether they own it). 60 have, 18 proxy. **Spellbook:** not refetched.
+- **Engine facts (after the verdict):** both are Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both; `cardgen census --deck captain_sisay --swap "Sword of Forge and Frontier=>Mask of Memory"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ### 2026-12-29 (later): Heroes' Podium => Aragorn and Arwen, Wed (JD's choice; list change only, not simulated)
 - **Why:** JD asked for the card. Podium was the cut because it is a proxy and grows only legendary creatures.
 - **Job lost:** a legend anthem that scales with the number of legends, and a second way to dig for a legendary creature. Legend payoffs 4 => 3 (at least one in 12 of 99 cards, about turn 5: 41% => 32%); Sisay finds the rest.

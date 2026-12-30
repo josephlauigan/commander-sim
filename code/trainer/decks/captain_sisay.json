@@ -1675,24 +1675,23 @@
       "without": "White costs like {W}{W} get much harder."
     },
     {
-      "name": "Sword of Forge and Frontier",
+      "name": "Mask of Memory",
       "qty": 1,
-      "cost": "{3}",
-      "mv": 3,
+      "cost": "{2}",
+      "mv": 2,
       "type": "Artifact — Equipment",
-      "text": "Equipped creature gets +2/+2 and has protection from red and from green.\nWhenever equipped creature deals combat damage to a player, exile the top two cards of your library. You may play those cards this turn. You may play an additional land this turn.\nEquip {2}",
+      "text": "Whenever equipped creature deals combat damage to a player, you may draw two cards. If you do, discard a card.\nEquip {1}",
       "job": "flow",
-      "also": [
-        "protect"
-      ],
+      "also": [],
       "quiz": true,
-      "role": "+2/+2 and protection from red and from green. Combat damage to a player exiles your top two cards to play this turn and gives an extra land play.",
+      "role": "Combat damage to a player draws two cards, then you discard one.",
       "partners": [
-        "Yoshimaru, Ever Faithful",
-        "Selvala, Heart of the Wilds"
+        "Shalai, Voice of Plenty",
+        "Dragonlord Dromoka",
+        "Akroma's Will"
       ],
-      "bad": "It is not legendary, so Sisay cannot fetch it, and protection from green stops your own green targeting of its carrier.",
-      "without": "One fewer way to turn an attack into cards and an extra land."
+      "bad": "A blocked carrier draws nothing, and it is not legendary, so Sisay cannot fetch it.",
+      "without": "One fewer cheap way to turn an attack into cards."
     },
     {
       "name": "Mother of Runes",
@@ -2171,14 +2170,14 @@
         "tutor": "",
         "question": "Which of these can Captain Sisay not fetch?",
         "options": [
-          "Sword of Forge and Frontier",
+          "Mask of Memory",
           "Umezawa's Jitte",
           "Aragorn and Arwen, Wed",
           "Flowering of the White Tree"
         ],
-        "best": "Sword of Forge and Frontier",
+        "best": "Mask of Memory",
         "ok": [],
-        "why": "Sisay finds only legendary cards, and the Sword is not legendary.",
+        "why": "Sisay finds only legendary cards, and the Mask is not legendary.",
         "wrong": {
           "Umezawa's Jitte": "It is a legendary artifact.",
           "Aragorn and Arwen, Wed": "It is a legendary creature.",
@@ -2753,78 +2752,78 @@
         "id": "m23",
         "board": [
           "Conclave Mentor",
-          "Sword of Forge and Frontier"
+          "Mask of Memory"
         ],
         "hand": [],
         "mana": "",
         "tutor": "",
-        "question": "The creature carrying the Sword deals combat damage to a player. What do you get?",
+        "question": "The creature carrying the Mask deals combat damage to a player, and you use the trigger. What happens?",
         "options": [
-          "Two exiled cards to play this turn and an extra land play",
-          "Two cards to your hand for good",
-          "An extra combat and an untapped carrier"
+          "Draw two cards, then discard one",
+          "Exile two cards and play them this turn",
+          "Draw two cards and keep both"
         ],
-        "best": "Two exiled cards to play this turn and an extra land play",
+        "best": "Draw two cards, then discard one",
         "ok": [],
-        "why": "The top two cards are exiled and may be played this turn only, and you may play one additional land.",
+        "why": "You draw two cards, then discard a card. The discard can be any card in your hand.",
         "wrong": {
-          "Two cards to your hand for good": "The cards are exiled and may be played only this turn.",
-          "An extra combat and an untapped carrier": "The Sword gives neither."
+          "Exile two cards and play them this turn": "The Mask draws the cards to your hand.",
+          "Draw two cards and keep both": "If you draw, you also discard a card."
         },
         "open": false,
-        "situation": "The Sword was equipped before this attack."
+        "situation": "The Mask was equipped before this attack."
       },
       {
         "id": "m24",
         "board": [
           "Captain Sisay",
-          "Sword of Forge and Frontier"
+          "Mask of Memory"
         ],
         "hand": [],
         "mana": "",
         "tutor": "",
-        "question": "Which of these can the Sword on Sisay stop?",
+        "question": "Sisay wears the Mask. What does it do for her against removal?",
         "options": [
-          "A red spell that targets her",
-          "A black spell that targets her",
-          "A white spell that exiles her",
-          "A colourless sweeper that targets nothing"
+          "Nothing",
+          "It gives her protection from red and green",
+          "It gives her hexproof"
         ],
-        "best": "A red spell that targets her",
+        "best": "Nothing",
         "ok": [],
-        "why": "Protection from red and from green stops red and green sources. It does nothing against other colours.",
+        "why": "The Mask only has a combat damage trigger. Mother of Runes, Shalai or Flowering protects her.",
         "wrong": {
-          "A black spell that targets her": "The Sword gives no protection from black.",
-          "A white spell that exiles her": "The Sword gives no protection from white.",
-          "A colourless sweeper that targets nothing": "Protection from a colour does not stop a colourless sweeper."
+          "It gives her protection from red and green": "The Mask gives no protection.",
+          "It gives her hexproof": "The Mask gives no hexproof. Shalai does."
         },
         "open": false,
-        "situation": "The Sword is already equipped."
+        "situation": "The Mask is already equipped."
       },
       {
         "id": "m25",
         "board": [
-          "Black Panther, Wakandan King",
-          "Sword of Forge and Frontier",
+          "Shalai, Voice of Plenty",
+          "Mask of Memory",
           "Llanowar Elves",
           "Forest"
         ],
         "hand": [],
-        "mana": "{3} open.",
+        "mana": "{G} open.",
         "tutor": "",
-        "question": "Black Panther wears the Sword. Where can his {3} ability move the counters on your Forest?",
+        "question": "You want the Mask on Shalai for this attack. When can you equip it?",
         "options": [
-          "Llanowar Elves",
-          "Black Panther, Wakandan King"
+          "In your main phase, with nothing on the stack",
+          "After blockers are declared",
+          "At the end of an opponent's turn"
         ],
-        "best": "Llanowar Elves",
+        "best": "In your main phase, with nothing on the stack",
         "ok": [],
-        "why": "Protection from green stops your own green ability from targeting the Sword's carrier.",
+        "why": "Equip works only as a sorcery, so move the Mask before combat. Shalai flies, so she is hard to block.",
         "wrong": {
-          "Black Panther, Wakandan King": "He has protection from green, so his own ability cannot target him."
+          "After blockers are declared": "Equip works only at sorcery speed.",
+          "At the end of an opponent's turn": "Equip works only on your own turn, in a main phase."
         },
         "open": false,
-        "situation": "Your Forest holds +1/+1 counters."
+        "situation": "The Mask is on Llanowar Elves. Shalai can attack."
       },
       {
         "id": "m26",

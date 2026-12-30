@@ -62,7 +62,6 @@
 1 Sphere of Safety (sld) 588
 1 Sunpearl Kirin (slp) 53
 1 Sunpetal Grove (ltc) 336
-1 Sword of Forge and Frontier (pspl) 3
 1 Sylvan Library (5ed) 329
 1 Talisman of Unity (mrd) 257
 1 Temple Garden (ecl) 351
