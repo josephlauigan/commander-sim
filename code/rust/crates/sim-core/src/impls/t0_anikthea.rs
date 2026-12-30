@@ -1504,7 +1504,7 @@ fn calix_minus3(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let Some(link) = link else { return Ok(()) };
     g.perm_mut(link).data.set(DataKey::CalixLink, Val::Int(1));
     let text = ExileText { optional: false, own: false, nonland: false };
-    oring_exile(g, link, p, |g, m| calix_target_ok(g, m), false, false, text)
+    oring_exile(g, link, p, calix_target_ok, false, false, text)
 }
 
 fn calix_ult_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
