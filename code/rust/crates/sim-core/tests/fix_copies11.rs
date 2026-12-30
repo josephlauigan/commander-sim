@@ -1244,3 +1244,63 @@ fn march_from_a_graveyard_still_offers_its_optional_white_card_payment() {
         }
     }
 }
+
+#[test]
+fn shelob_tracks_spider_damage_redirected_by_pariah() {
+    for combat in [false, true] {
+        let mut g = game();
+        let spider = perm(&mut g, P0, "Shelob, Child of Ungoliant");
+        g.perm_mut(spider).sick = false;
+        g.perm_mut(spider).pow = 20;
+        let victim = perm(&mut g, P1, "Serra Angel");
+        g.perm_mut(victim).tgh = 10; // Pariah's AI host picker needs a durable creature.
+        let a = perm(&mut g, P1, "Pariah");
+        g.attach(a, victim);
+        if combat {
+            let mut total = 0;
+            sim_core::engine::combat::resolve_blocks(&mut g, P0, vec![spider], P1, vec![], &mut total).unwrap();
+        } else {
+            sim_core::human::choices::apply_damage_by(
+                &mut g,
+                P0,
+                sim_core::human::Target::Player(P1),
+                20,
+                "Spider",
+                "burn",
+                Some((spider, false)),
+            )
+            .unwrap();
+        }
+        settle(&mut g);
+        assert!(!g.perm(victim).on_bf);
+        assert!(
+            g.player(P0).perms.iter().any(|&m| g.perm(m).token && g.perm(m).name == "Serra Angel"),
+            "combat={combat}"
+        );
+    }
+}
+
+#[test]
+fn shelob_tracks_heroic_sacrifices_recipient_instead_of_the_original_blocker() {
+    for blocked in [false, true] {
+        let mut g = game();
+        let spider = perm(&mut g, P0, "Shelob, Child of Ungoliant");
+        g.perm_mut(spider).pow = 20;
+        let victim = perm(&mut g, P1, "Serra Angel");
+        let blocker = token(&mut g, P1, 1);
+        g.t0c.sac = Some((P1, victim, g.turn_stamp()));
+        let mut total = 0;
+        let blocks = if blocked { vec![(spider, blocker)] } else { vec![] };
+        sim_core::engine::combat::resolve_blocks(&mut g, P0, vec![spider], P1, blocks, &mut total).unwrap();
+        settle(&mut g);
+        assert!(!g.perm(victim).on_bf);
+        assert!(
+            g.player(P0).perms.iter().any(|&m| g.perm(m).token && g.perm(m).name == "Serra Angel"),
+            "blocked={blocked}"
+        );
+        assert!(
+            g.perm(blocker).data.get(sim_core::state::DataKey::SpiderDamage).is_none(),
+            "redirected damage never reached the blocker"
+        );
+    }
+}

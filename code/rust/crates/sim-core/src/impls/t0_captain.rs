@@ -943,6 +943,8 @@ pub fn sac_creature(g: &mut Game, d: PlayerId, b: PermId, dmg: i32) -> bool {
     match sac_active(g, d) {
         Some(t) if t != b && dmg > 0 => {
             g.t0c.sac_dmg += dmg;
+            let source = g.rem_src;
+            crate::impls::shelob::damaged(g, source, t, dmg);
             true
         }
         _ => false,
@@ -951,8 +953,10 @@ pub fn sac_creature(g: &mut Game, d: PlayerId, b: PermId, dmg: i32) -> bool {
 
 /// Called from combat: d would take `dmg` combat damage; true when it goes to the chosen creature instead
 pub fn sac_player(g: &mut Game, d: PlayerId, dmg: i32) -> bool {
-    if sac_active(g, d).is_some() && dmg > 0 {
+    if let Some(t) = sac_active(g, d).filter(|_| dmg > 0) {
         g.t0c.sac_dmg += dmg;
+        let source = g.rem_src;
+        crate::impls::shelob::damaged(g, source, t, dmg);
         true
     } else {
         false

@@ -300,6 +300,10 @@ pub fn pariah_take(g: &mut Game, p: PlayerId, dmg: i32) -> bool {
     g.perm_mut(a).data.set(DataKey::T12Pariah, Val::List(vec![Val::Stamp(st), Val::Int(before + dmg as i64)]));
     crate::glog!(g, "    Pariah: {dmg} damage to {} is dealt to {} instead", g.player(p).name, g.perm(h).name);
     g.mark_damaged(h); // "dealt damage this turn"
+    let source = g.rem_src;
+    let actor = source.map_or(p, |s| owner(g, s));
+    let dealt = crate::engine::life::creature_damage(g, actor, source, h, dmg);
+    crate::impls::shelob::damaged(g, source, h, dealt);
     true
 }
 

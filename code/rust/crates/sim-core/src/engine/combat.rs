@@ -1100,7 +1100,10 @@ fn resolve_damage(
                     if cardcode::prot_vs(g, b, a) {
                         b_dies = false;
                     }
-                    if b_dies && crate::impls::t0_captain::sac_creature(g, d, b, ap) {
+                    let previous_source = g.rem_src.replace(a);
+                    let redirected = b_dies && crate::impls::t0_captain::sac_creature(g, d, b, ap);
+                    g.rem_src = previous_source;
+                    if redirected {
                         b_dies = false; // Heroic Sacrifice: the damage goes to the chosen creature
                     }
                     if let Some(step) = damage_step.as_ref() {
@@ -1162,7 +1165,7 @@ fn resolve_damage(
                         crate::impls::t0_giada::damaged(g, a, blocker_power(g))?;
                     }
                     for (src, to, k, hits) in [
-                        (a, b, ap, !(damage_step.is_none() && fb && !fa && a_dies) && !zil),
+                        (a, b, ap, !(damage_step.is_none() && fb && !fa && a_dies) && !zil && !redirected),
                         (b, a, blocker_power(g), !(damage_step.is_none() && fa && !fb && b_dies)),
                     ] {
                         if hits
@@ -1350,11 +1353,17 @@ fn resolve_damage(
             if dmg > 0 && crate::human::is_human(g, p) && to_walker.iter().any(|x| x.0 == a) {
                 dmg = 0; // the person's attacker went after a planeswalker that is gone: no damage to the player
             }
-            if dmg > 0 && crate::impls::t0_captain::sac_player(g, d, dmg) {
+            let previous_source = g.rem_src.replace(a);
+            let sacrifice = dmg > 0 && crate::impls::t0_captain::sac_player(g, d, dmg);
+            g.rem_src = previous_source;
+            if sacrifice {
                 carry(&mut ll_carry, dmg, twice_ok && dmg % 2 == 0); // the damage is dealt, to the chosen creature
                 dmg = 0; // Heroic Sacrifice
             }
-            if dmg > 0 && crate::impls::t12_lightpaws::pariah_take(g, d, dmg) {
+            let previous_source = g.rem_src.replace(a);
+            let pariah = dmg > 0 && crate::impls::t12_lightpaws::pariah_take(g, d, dmg);
+            g.rem_src = previous_source;
+            if pariah {
                 carry(&mut ll_carry, dmg, twice_ok && dmg % 2 == 0); // the damage is dealt, to the enchanted creature
                 dmg = 0; // --- Tiers 1/2 (lightpaws): Pariah: dealt to the enchanted creature instead
             }
