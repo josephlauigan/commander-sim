@@ -495,3 +495,67 @@ fn a_persons_delve_payment_is_not_charged_the_mana_minimum_twice() {
         assert!(legal::check_cast(&mut g, P, c, "hand").is_none(), "{name}");
     }
 }
+
+#[test]
+fn a_locked_total_uses_mana_for_a_counters_printed_phyrexian_symbol() {
+    for blue_mana in [false, true] {
+        let mut g = board();
+        let c = card(&g, "Mental Misstep");
+        let target = card(&g, "Sol Ring");
+        g.player_mut(Q).hand.push(c);
+        g.player_mut(Q).life_locked = true;
+        if blue_mana {
+            g.player_mut(Q).mana.add(Kind::U, 1);
+        }
+        assert_eq!(sim_core::engine::stack::pay_counter(&mut g, Q, c, Some(target)).unwrap(), blue_mana);
+        assert_eq!(g.player(Q).life, 40);
+        assert_eq!(g.player(Q).mana.total(), 0);
+    }
+}
+
+#[test]
+fn a_blitz_delayed_sacrifice_survives_ability_loss() {
+    let mut g = board();
+    let c = card(&g, "Jaxis, the Troublemaker");
+    g.player_mut(P).hand.push(c);
+    g.player_mut(P).mana.add(Kind::C, 1);
+    g.player_mut(P).mana.add(Kind::R, 1);
+    assert!(sim_core::impls::partials::jaxis_blitz_go(&mut g, P, c.0 as i64).unwrap());
+    let m = *g.player(P).perms.last().unwrap();
+    g.perm_mut(m).neutered = true;
+    turn::end_step(&mut g, P).unwrap();
+    assert!(!g.perm(m).on_bf, "the independent delayed sacrifice still happens");
+    assert_eq!(g.player(P).library.len(), 100, "the granted draw ability was lost");
+}
+
+#[test]
+fn an_escape_executor_pays_life_for_each_black_symbol_it_drops() {
+    let mut g = board();
+    perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+    let c = card(&g, "Woe Strider");
+    let w = card(&g, "Wastes");
+    zones::put_in_gy(&mut g, P, c);
+    g.player_mut(P).gy.extend([w; 4]);
+    lands(&mut g, P, "Swamp", 4, false);
+    let situation = sim_core::ai::brain::Situation::new(&g, P);
+    let options = sim_core::ai::brain::hook_options(&mut g, P, &situation, Some(false)).unwrap();
+    let action = options.iter().find(|o| o.label == "escape Woe Strider").unwrap().act.as_ref().unwrap();
+    assert!(sim_core::ai::act::perform(&mut g, P, action).unwrap());
+    assert_eq!(g.player(P).life, 38);
+}
+
+#[test]
+fn madness_pays_the_actual_alternative_symbols_for_ai_and_person() {
+    for human_seat in [false, true] {
+        let mut g = board();
+        perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+        let c = card(&g, "Kitchen Imp");
+        if human_seat {
+            person(&mut g, vec!["2 life"]);
+        }
+        sim_core::impls::madness::exile_discarded(&mut g, P, c);
+        sim_core::impls::madness::resolve(&mut g, P, c).unwrap();
+        assert_eq!(g.player(P).life, 38, "person={human_seat}");
+        assert!(g.player(P).perms.iter().any(|&m| g.perm(m).cd == Some(c)), "person={human_seat}");
+    }
+}

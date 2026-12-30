@@ -387,7 +387,6 @@ fn lantern_block(g: &Game, p: PlayerId, c: CardId) -> Option<&'static str> {
 
 fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::cast::on_cast;
-    use crate::engine::mana::pay_spell;
     use crate::engine::stack::counter_window_by;
     use crate::engine::zones::{Enter, enter};
     let c = CardId(arg as u16);
@@ -396,11 +395,12 @@ fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let l = g.db.id(crate::impls::opp_discard::LANTERN).unwrap();
     let (gn, pips) = lantern_price(g, p, c, l);
-    if !pay_spell(g, p, l, gn, &pips, false)? {
+    let life = crate::engine::mana::phyrexian_life_with(g, p, l, "B", &pips);
+    if !crate::engine::mana::pay_spell_with_life(g, p, l, gn, &pips, false, life.saturating_add(3))? {
         return Ok(false);
     }
     crate::impls::partials::remove_card(&mut g.player_mut(p).gy, c);
-    crate::engine::life::lose_life(g, p, 3, Some(p), "life", None)?;
+    crate::engine::life::lose_life(g, p, 3 + life, Some(p), "life", None)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts Tergrid's Lantern from the graveyard (Noctis)", g.player(p).name);
     on_cast(g, p, l)?;

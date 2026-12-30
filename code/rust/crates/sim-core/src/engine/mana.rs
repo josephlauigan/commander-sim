@@ -1073,7 +1073,9 @@ pub fn pay_ability(g: &mut Game, p: PlayerId, generic: u32, pips: &str, besides:
     }
     let k = if crate::human::is_human(g, p) {
         let phy: String = pips.chars().filter(|&c| c == 'B').collect();
-        let Some(k) = crate::human::mana::ask_way(g, p, "K'rrik: ability cost", &phy, &ways)? else { return Ok(false) };
+        let Some(k) = crate::human::mana::ask_way(g, p, "K'rrik: ability cost", &phy, pips, &ways)? else {
+            return Ok(false);
+        };
         k
     } else {
         0
@@ -1653,6 +1655,36 @@ pub fn cost_of_free_with_extra(g: &Game, p: PlayerId, c: CardId, generic: u32, p
 /// rest. The card may be in any zone (a madness card in exile). X is 0; the card's own mana cost is not looked at.
 pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
     cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true)
+}
+
+/// An alternative cost's complete price, including its actual life substitutions.
+pub fn alternative_payment(g: &Game, p: PlayerId, c: CardId, generic: u32, base: &str) -> SymbolPayment {
+    let (generic, pips) = cost_of_alt(g, p, c, generic, base);
+    let life = if crate::human::is_human(g, p) { 0 } else { phyrexian_life_with(g, p, c, base, &pips) };
+    SymbolPayment { generic, pips, life }
+}
+
+/// Pay a chosen alternative cost. `besides` is other life the caller reserves and pays separately.
+pub fn pay_alternative(g: &mut Game, p: PlayerId, c: CardId, generic: u32, base: &str, besides: i32) -> Res<bool> {
+    let mut w = alternative_payment(g, p, c, generic, base);
+    if crate::human::is_human(g, p) {
+        let ways = crate::human::legal::payment_ways(g, p, c, w.generic, &w.pips, besides);
+        if ways.is_empty() {
+            return Ok(false);
+        }
+        let phy = crate::human::legal::life_symbols(g, p, c, &w.pips);
+        let name = g.db.get(c).name.to_string();
+        let Some(k) = crate::human::mana::ask_way(g, p, &name, &phy, &w.pips, &ways)? else { return Ok(false) };
+        w.generic = symbol_generic(g, p, c, w.generic, &w.pips, &ways[k].1);
+        (w.life, w.pips) = ways[k].clone();
+    }
+    if !pay_spell_with_life(g, p, c, w.generic, &w.pips, false, w.life.saturating_add(besides))? {
+        return Ok(false);
+    }
+    if w.life > 0 {
+        lose_life(g, p, w.life, Some(p), "life", Some(false))?;
+    }
+    Ok(true)
 }
 
 /// what a spell cast without paying its mana cost still costs p (rule 118.9c, 601.2f): the {0} base with every increase and

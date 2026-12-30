@@ -39,9 +39,7 @@
 use crate::cards::Types;
 use crate::engine::cast::{cast_card, castable, parse_cost};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{
-    PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_spell, cost_of_alt, cost_of_x, pay_spell, phyrexian_life,
-};
+use crate::engine::mana::{PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_spell, cost_of_x, pay_spell, phyrexian_life};
 use crate::engine::values::{card_name, hand_proper};
 use crate::engine::zones::discard_cards;
 use crate::flow::Res;
@@ -464,15 +462,7 @@ pub fn flashback_payment_with(
     syms: &str,
 ) -> Option<crate::engine::mana::SymbolPayment> {
     let d = g.db.get(c);
-    let quote = |gn, base: String| {
-        let (generic, pips) = cost_of_alt(g, p, c, gn, &base);
-        let life = if crate::human::is_human(g, p) {
-            0
-        } else {
-            crate::engine::mana::phyrexian_life_with(g, p, c, &base, &pips)
-        };
-        crate::engine::mana::SymbolPayment { generic, pips, life }
-    };
+    let quote = |gn, base: String| crate::engine::mana::alternative_payment(g, p, c, gn, &base);
     let printed = d.tags.str(Tag::Fb).filter(|s| !s.is_empty()).map(|s| {
         let (gn, base) = parse_cost(s);
         quote(gn + more, format!("{base}{syms}"))

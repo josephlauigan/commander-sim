@@ -1063,15 +1063,23 @@ pub fn phyrexian_ways_cost(
 /// How p pays the symbols `phy` of a price, one of `ways` (`phyrexian_ways_cost`). Asked when there is a choice, and
 /// when life is the only way the floating mana allows too: life is never paid without the person having chosen it. The
 /// way chosen, or None: cancelled, nothing is paid
-pub fn ask_way(g: &Game, p: PlayerId, name: &str, phy: &str, ways: &[(i32, String)]) -> Res<Option<usize>> {
+pub fn ask_way(g: &Game, p: PlayerId, name: &str, phy: &str, full: &str, ways: &[(i32, String)]) -> Res<Option<usize>> {
     if ways.len() == 1 && ways[0].0 == 0 {
         return Ok(Some(0));
     }
     let sym: String = phy.chars().map(|x| format!("{{{x}/P}}")).collect();
+    let mut fixed = full.to_string();
+    for col in phy.chars() {
+        fixed = fixed.replacen(col, "", 1);
+    }
     let labels: Vec<String> = ways
         .iter()
         .map(|(paid, left)| {
-            let mana_part: String = left.chars().map(|y| format!("{{{y}}}")).collect();
+            let mut variable = left.clone();
+            for col in fixed.chars() {
+                variable = variable.replacen(col, "", 1);
+            }
+            let mana_part: String = variable.chars().map(|y| format!("{{{y}}}")).collect();
             let life_part = if *paid != 0 { format!("{paid} life") } else { String::new() };
             [mana_part, life_part].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" and ")
         })
@@ -1095,7 +1103,7 @@ pub fn pay_phyrexian_ask(g: &mut Game, p: PlayerId, gn: u32, pips: &str, phy: &s
     if ways.is_empty() {
         return Ok(None);
     }
-    let Some(k) = ask_way(g, p, what, phy, &ways)? else { return Ok(None) };
+    let Some(k) = ask_way(g, p, what, phy, pips, &ways)? else { return Ok(None) };
     let (life, left) = ways[k].clone();
     if pay_from_pool(g, p, gn, &left).is_some() {
         return Ok(None);

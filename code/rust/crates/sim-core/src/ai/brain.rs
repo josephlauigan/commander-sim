@@ -1182,7 +1182,7 @@ pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
         }
         let phy = legal::life_symbols(g, p, c, &pips);
         let name = g.db.get(c).name.to_string();
-        let Some(k) = mana::ask_way(g, p, &name, &phy, &ways)? else { return Ok(false) };
+        let Some(k) = mana::ask_way(g, p, &name, &phy, &pips, &ways)? else { return Ok(false) };
         gn = crate::engine::mana::symbol_generic(g, p, c, gn, &pips, &ways[k].1);
         pips = ways[k].1.clone();
         if !pay_spell(g, p, c, gn, &pips, cv)? {

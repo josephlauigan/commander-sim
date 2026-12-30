@@ -2490,7 +2490,7 @@ fn vault(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
                     g,
                     p,
                     "choose",
-                    &format!("Lim-Dûl's Vault: which card goes on the {place} next?"),
+                    &format!("Lim-Dûl's Vault: which card goes on the {place} next ({} cards left)?", left.len()),
                     &labels,
                 )?;
                 order.push(left.remove(k));

@@ -2669,9 +2669,6 @@ fn pick_for(g: &Game, q: PlayerId, c: CardId, it: Option<&StackItem>, only: Opti
         if t.has(Tag::Pact) && crate::impls::t6_plans::is_t6(g, q) {
             continue; // Tier 6: a Pact whose upkeep can't be paid is not cast (the {0} cost fell through to `can_pay` below)
         }
-        if t.has(Tag::Misstep) && g.player(q).life > 10 && taxed_ok {
-            return Some(ctr); // Mental Misstep: 2 life
-        }
         if t.has(Tag::Fon) && g.active != Some(q) && !blue_in_hand(g, q, ctr).is_empty() && taxed_ok {
             return Some(ctr); // Force of Negation: free on others' turns
         }
@@ -2829,7 +2826,6 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     // a cast without paying the mana cost still pays the cost increases (Defense Grid): `altcost::tax`
     let tax_free_cast = (t.has(Tag::Fierce) && commander_out(g, q))
         || t.has(Tag::Pact)
-        || (t.has(Tag::Misstep) && g.player(q).life > 10)
         || (t.has(Tag::Fon) && g.active != Some(q) && !blue_in_hand(g, q, ctr).is_empty());
     if tax_free_cast && !altcost::pay_tax(g, q, ctr)? {
         return Ok(false);
@@ -2839,10 +2835,6 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     }
     if t.has(Tag::Pact) {
         g.player_mut(q).pacts += 1; // pay {3}{U}{U} at the next upkeep or lose
-        return Ok(true);
-    }
-    if t.has(Tag::Misstep) && g.player(q).life > 10 {
-        lose_life(g, q, 2, Some(q), "other", None)?;
         return Ok(true);
     }
     let pitch = |g: &mut Game, blues: Vec<CardId>| -> Res {

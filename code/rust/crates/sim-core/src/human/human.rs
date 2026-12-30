@@ -600,7 +600,7 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
     let mut life = 0;
     if !use_alt && !ways.is_empty() {
         let phy = legal::life_symbols(g, q, c, &pips);
-        let Some(k) = mana::ask_way(g, q, &card_name(g, c), &phy, &ways)? else {
+        let Some(k) = mana::ask_way(g, q, &card_name(g, c), &phy, &pips, &ways)? else {
             return Ok(Some("Cancelled.".into()));
         };
         gn = engine::mana::symbol_generic(g, q, c, gn, &pips, &ways[k].1);
@@ -1499,7 +1499,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         // (what the other costs' life already rules out is not asked: it is refused below)
         let k = if engine::mana::can_pay_life(g, p, ways[0].0 + besides) {
-            pick!(mana::ask_way(g, p, &cname, &phy, &ways)?)
+            pick!(mana::ask_way(g, p, &cname, &phy, &pips, &ways)?)
         } else {
             0
         };
