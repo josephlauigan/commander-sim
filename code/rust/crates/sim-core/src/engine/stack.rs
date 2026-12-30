@@ -2179,6 +2179,35 @@ pub fn mistrised(g: &Game, c: CardId) -> bool {
     g.unc_cast == Some((c, g.turn_stamp()))
 }
 
+/// These spells move their target rather than countering it; uncounterability does not prevent the move.
+pub fn moves_spell(g: &Game, c: CardId) -> bool {
+    matches!(&*g.db.get(c).name, "Reprieve" | "Sudden Setback" | "Venser, Shaper Savant")
+}
+
+/// Copies waiting for the current resolution to finish, each as an independently answerable stack object.
+pub fn resolve_copies(g: &mut Game) -> Res {
+    if g.resolving != 0 || g.draining_copies {
+        return Ok(());
+    }
+    g.draining_copies = true;
+    let result = (|| {
+        while !g.over && g.stack.last().is_some_and(|it| it.zone == "copy") {
+            g.tick()?;
+            let it = g.stack.pop().unwrap();
+            let out = stack_window_item(g, it.controller, it)?;
+            if !out.countered
+                && let Some(c) = out.card
+            {
+                crate::engine::cast::resolve(g, out.controller, c, &out.ctx, "copy")?;
+            }
+            check_state(g)?;
+        }
+        Ok(())
+    })();
+    g.draining_copies = false;
+    result
+}
+
 /// can the spell on the stack be countered: not an uncounterable card, not made uncounterable (Allosaurus Shepherd,
 /// Cavern of Souls) and not under Veil of Summer this turn
 pub fn counterable(g: &Game, it: &StackItem) -> bool {
@@ -2275,6 +2304,18 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     }
     // a spell that can't be countered (Veil of Summer, Cavern of Souls, Shepherd, an uncounterable card): only
     // Mindbreak Trap answers it (it exiles; it does not counter)
+    if !counterable(g, &top) {
+        let moving = hand.iter().copied().find(|&ctr| {
+            moves_spell(g, ctr) && counter_ok_item(g, ctr, &top) && castable(g, q, ctr, "hand") && {
+                let (gn, pips) = counter_cost(g, ctr, top.card, Some(q));
+                crate::engine::mana::can_pay_spell(g, q, ctr, gn, &pips, false)
+            }
+        });
+        if let Some(ctr) = moving {
+            let name = g.db.get(ctr).name.to_string();
+            return answer_with_counter(g, q, top.card.unwrap(), Some(&name), top_id);
+        }
+    }
     let veiled = !counterable(g, &top) && trap_exilable(g, &top) && top.ctx.counter.is_none();
     if !counterable(g, &top) && !veiled {
         return Ok(());
@@ -3073,6 +3114,21 @@ fn resolve_counter_with(
         }
     };
     let (p, c) = (t.controller, t.card.unwrap());
+    if moves_spell(g, ctr) {
+        // Keep the synchronous casting frame's sentinel, but the card leaves now (a copy simply ceases to exist).
+        crate::engine::cast::countered_to_zone(g, p, c, t.zone, &t.ctx, Some(ctr))?;
+        if let Some(it) = g.stack.iter_mut().find(|it| it.id == target) {
+            it.countered = true;
+            it.countered_by = Some(ctr);
+            it.ctx.left_stack = true;
+        }
+        counter_side_effects(g, q, p, ctr)?;
+        return Ok(());
+    }
+    if !counterable(g, &t) && &*g.db.get(ctr).name != "Mindbreak Trap" {
+        return Ok(());
+    }
+
     if crate::engine::values::veil_shield(g, p) && &*g.db.get(ctr).name != "Mindbreak Trap" {
         // Veil of Summer: the spell can't be countered, so the counterspell does nothing (Mindbreak Trap exiles)
         let (sn, cn) = (g.db.get(c).name.to_string(), g.db.get(ctr).name.to_string());
@@ -3143,6 +3199,9 @@ pub fn settle_stack(g: &mut Game) -> Res {
         let Some(it) = g.stack.pop() else { break };
         let p = it.controller;
         if it.countered {
+            if it.zone == "copy" || it.ctx.left_stack {
+                continue;
+            }
             if it.kind != StackKind::Spell {
                 continue;
             }
@@ -3185,17 +3244,13 @@ pub fn settle_stack(g: &mut Game) -> Res {
         }
         let c = it.card.unwrap();
         if let Some(tgt) = it.ctx.counter {
-            let shielded = g.stack.iter().any(|x| {
-                x.id == tgt && x.kind == StackKind::Spell && crate::engine::values::veil_shield(g, x.controller)
-            });
-            if let Some(x) = g.stack.iter_mut().find(|x| x.id == tgt && !shielded) {
-                x.countered = true;
-                x.countered_by = Some(c);
-            }
-            if it.ctx.gy_exile || it.zone == "gy" {
-                g.player_mut(it.ctx.owner.unwrap_or(p)).exile.push(c); // --- gycast P2c: a counterspell cast from the graveyard
-            } else {
-                g.player_mut(it.ctx.owner.unwrap_or(p)).gy.push(c);
+            resolve_counter(g, p, c, tgt)?;
+            if it.zone != "copy" {
+                if it.ctx.gy_exile || it.zone == "gy" {
+                    g.player_mut(it.ctx.owner.unwrap_or(p)).exile.push(c);
+                } else {
+                    g.player_mut(it.ctx.owner.unwrap_or(p)).gy.push(c);
+                }
             }
             continue;
         }

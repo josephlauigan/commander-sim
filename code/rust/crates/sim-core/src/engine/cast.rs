@@ -1113,7 +1113,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         let sent = (item.ctx.target, item.ctx.face);
         let done = stack_window_item(g, p, item)?;
         let (ok, by) = (!done.countered, done.countered_by);
-        if done.controller != p || (done.ctx.target, done.ctx.face) != sent {
+        if done.controller != p || (done.ctx.target, done.ctx.face) != sent || done.ctx.left_stack {
             fin = Some(done);
         }
         Ok(Some((ok, by, ctx.clone())))
@@ -1129,6 +1129,7 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         ctx.target = f.ctx.target;
         ctx.face = f.ctx.face;
         ctx.owner = f.ctx.owner;
+        ctx.left_stack = f.ctx.left_stack;
         rp = f.controller;
     }
     if !ok {
@@ -1148,6 +1149,9 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
 /// which gives way to the counter's own destination). `cast_card` and card code that puts its own spell on the stack through
 /// `stack::counter_window_by` both end a countered spell here.
 pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: &Ctx, by: Option<CardId>) -> Res {
+    if zone == "copy" || ctx.left_stack {
+        return Ok(());
+    }
     let lt = by.map(|x| g.db.get(x));
     let land = g.db.get(c).land;
     let o = gy_of(ctx, p); // its owner: a card cast from another player's deck goes back to their zones
@@ -1223,7 +1227,9 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
 /// never put there. The live path and the look-ahead (`stack::settle_stack`) share it.
 pub fn countered_to_gy(g: &Game, zone: &str, ctx: &Ctx, by: Option<CardId>, land: bool) -> bool {
     let lt = by.map(|x| g.db.get(x));
-    !(zone == "gy"
+    !(zone == "copy"
+        || ctx.left_stack
+        || zone == "gy"
         || ctx.exile_after
         || (lt.is_some_and(|x| x.tag(Tag::Lapse)) && !land)
         || lt.is_some_and(|x| &*x.name == "Venser, Shaper Savant" || x.tag(Tag::Remand))
@@ -1247,6 +1253,7 @@ pub fn resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> Re
         crate::engine::stack::flush_triggers(g)?;
     }
     if g.resolving == 0 {
+        crate::engine::stack::resolve_copies(g)?;
         g.cast_treasure = None; // Kalain has seen the Treasure mana paid for this spell
     }
     Ok(())
@@ -1274,8 +1281,18 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     } else {
         ctx
     };
+    if zone == "copy" && &*g.db.get(c).name == "Twinflame" && crate::human::is_human(g, p) {
+        return crate::human::urdragon::twinflame_tokens(g, p, &ctx.perms, Some((c, ctx)));
+    }
     if super::spell_modes::resolve(g, p, c, ctx)? {
         to_gy_or_exile(g, p, c, ctx, zone, ctx.mode == Some("adventure"));
+        return Ok(());
+    }
+    if let Some(t) = ctx.counter
+        && g.db.get(c).tag(Tag::Ctr)
+    {
+        crate::engine::stack::resolve_counter(g, p, c, t)?;
+        to_gy_or_exile(g, p, c, ctx, zone, false);
         return Ok(());
     }
     // Fatehold Charm's draw and team modes (its spell and creature modes are its `ctr` and `rem` tags)
@@ -1770,12 +1787,8 @@ fn enter_permanent_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>)
         crate::engine::zones::enter_token_copy_x(g, p, c, x)?;
         return Ok(());
     };
-    let kept = ctx.and_then(|x| x.target).filter(|&t| crate::impls::common::cast_target_legal(g, p, c, spec, Some(t)));
-    let target = if crate::human::is_human(g, p) {
-        crate::human::choices::aura_copy_target(g, p, c, spec, kept)?
-    } else {
-        kept.or_else(|| crate::impls::common::ai_cast_host(g, p, c, spec))
-    };
+    let target =
+        ctx.and_then(|x| x.target).filter(|&t| crate::impls::common::cast_target_legal(g, p, c, spec, Some(t)));
     let Some(t) = target else {
         crate::glog!(g, "    the copy of {} has no legal target and ceases to exist", g.db.get(c).name);
         return Ok(());
@@ -1801,9 +1814,6 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
 }
 
 fn copy_spell_as(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: bool) -> Res {
-    if g.db.get(c).perm && !cast {
-        return enter_permanent_copy(g, p, c, ctx);
-    }
     let ctx = if crate::human::is_human(g, p) {
         crate::human::choices::copy_targets(g, p, c, &ctx.cloned().unwrap_or_default())?
     } else {
@@ -1819,16 +1829,32 @@ fn copy_spell_as(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: 
     }
     // a copy is a spell too: what it targets "becomes the target of a spell" (Goldspan Dragon)
     crate::impls::card_models3::spell_targeted(g, &ctx)?;
-    if crate::human::is_human(g, p) && &*g.db.get(c).name == "Twinflame" {
-        // a person's Twinflame has no card code to resolve (the bots' goes through their hand option): its copy
-        return crate::human::urdragon::twinflame_copy(g, p, c, &ctx);
+    if g.over {
+        return Ok(());
     }
-    let t = &g.db.get(c).tags;
-    let counters = t.has(Tag::Ctr) && ctx.target.is_none() && ctx.mode.is_none(); // (a copy of its other mode resolves)
-    if g.over || counters || (t.has(Tag::Crackle) && ctx.x == 0) {
-        return Ok(()); // nothing to counter; X copies as 0
+    let id = g.stack.iter().map(|it| it.id).max().unwrap_or(0).max(g.stack_pushes) + 1;
+    let (imp, aff) = spell_imp(g, p, c, &ctx);
+    g.stack_pushes = id;
+    g.stack.push(StackItem {
+        id,
+        controller: p,
+        card: Some(c),
+        ctx,
+        zone: "copy",
+        imp,
+        aff,
+        generic: true,
+        kind: StackKind::Spell,
+        name: g.db.get(c).name.to_string(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
+    // No priority during another object's resolution. It finishes first, then the copy gets its own window.
+    if g.resolving == 0 {
+        crate::engine::stack::resolve_copies(g)?;
     }
-    resolve(g, p, c, &ctx, "copy")
+    Ok(())
 }
 
 /// cast a copy of instant/sorcery card c (Panoptic Mirror): a real cast that can be countered; no card moves

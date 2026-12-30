@@ -552,7 +552,7 @@ fn twinflame_tokens_in(g: &mut Game, p: PlayerId, targets: &[PermId], spell: Opt
 }
 
 /// A copy of Twinflame resolves for the person: it has as many targets as the spell had, and they may be changed
-pub fn twinflame_copy(g: &mut Game, p: PlayerId, spell: CardId, ctx: &Ctx) -> Res {
+pub fn twinflame_copy_targets(g: &Game, p: PlayerId, ctx: &Ctx) -> Res<Ctx> {
     let slots = ctx.perms.len().max(1);
     let mut chosen: Vec<PermId> = vec![];
     for i in 0..slots {
@@ -573,9 +573,7 @@ pub fn twinflame_copy(g: &mut Game, p: PlayerId, spell: CardId, ctx: &Ctx) -> Re
             None => chosen.extend(keep),
         }
     }
-    let names: Vec<String> = chosen.iter().map(|&m| g.perm(m).name.to_string()).collect();
-    crate::glog!(g, "    the copy of Twinflame makes hasty token copies of {}", names.join(", "));
-    twinflame_tokens(g, p, &chosen, Some((spell, ctx)))
+    Ok(Ctx { perms: chosen, ..ctx.clone() })
 }
 
 fn bf_last_named(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {

@@ -323,3 +323,151 @@ fn the_ai_can_use_showdowns_indestructible_mode_to_protect_a_creature() {
     );
     assert!(values::indestructible(&g, m));
 }
+
+#[test]
+fn a_reprieve_copy_returns_its_target_spell_and_draws() {
+    let mut g = game();
+    let spell = card(&g, "Sol Ring");
+    g.stack.push(sim_core::state::StackItem {
+        id: 1,
+        controller: P1,
+        card: Some(spell),
+        ctx: Default::default(),
+        zone: "hand",
+        imp: 6.0,
+        aff: vec![],
+        generic: true,
+        kind: sim_core::state::StackKind::Spell,
+        name: "Sol Ring".into(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
+    let c = card(&g, "Reprieve");
+    let before = g.player(P0).hand.len();
+    sim_core::engine::cast::copy_spell(
+        &mut g,
+        P0,
+        c,
+        Some(&sim_core::state::Ctx { counter: Some(1), ..Default::default() }),
+        false,
+    )
+    .unwrap();
+    assert!(g.player(P1).hand.contains(&spell), "the copy must return its targeted spell");
+    assert_eq!(g.player(P0).hand.len(), before + 1);
+}
+
+#[test]
+fn a_persons_march_copy_offers_only_targets_within_its_copied_x() {
+    let mut g = game();
+    let cheap = perm(&mut g, P1, "Sol Ring");
+    perm(&mut g, P1, "Talisman of Progress");
+    let c = card(&g, "March of Otherworldly Light");
+    let h = seat(
+        &mut g,
+        P0,
+        vec![Box::new(|r| {
+            assert!(r.choices.iter().all(|s| !s.contains("Talisman")), "X=1: {:?}", r.choices);
+            Answer::Pick(0)
+        })],
+    );
+    sim_core::engine::cast::copy_spell(
+        &mut g,
+        P0,
+        c,
+        Some(&sim_core::state::Ctx { x: 1, target: Some(cheap), ..Default::default() }),
+        false,
+    )
+    .unwrap();
+    assert!(!h.asked().is_empty(), "a legal target is offered without paying for X again");
+    assert!(!g.perm(cheap).on_bf);
+}
+
+#[test]
+fn an_opponent_gets_priority_to_counter_a_spell_copy() {
+    let mut g = game();
+    let target = perm(&mut g, P1, "Sol Ring");
+    hand(&mut g, P1, &["Counterspell"]);
+    pool(&mut g, P1, &[('U', 2)]);
+    let mut answered = false;
+    let h = std::sync::Arc::new(ScriptHuman::from_fn(move |r| {
+        if r.kind == "priority" && !answered {
+            answered = true;
+            Answer::Action(json!({"do": "cast", "card": 0}))
+        } else if r.kind == "priority" {
+            Answer::Action(json!({"do": "pass"}))
+        } else {
+            Answer::Pick(0)
+        }
+    }));
+    g.humans.add(P1, h.clone());
+    let c = card(&g, "Wear // Tear");
+    sim_core::engine::cast::copy_spell(
+        &mut g,
+        P0,
+        c,
+        Some(&sim_core::state::Ctx { mode: Some("wear"), target: Some(target), ..Default::default() }),
+        false,
+    )
+    .unwrap();
+    assert!(h.asked().iter().any(|r| r.kind == "priority"), "a copy has its own priority window");
+    assert!(g.perm(target).on_bf, "the opponent countered the copy");
+    assert!(!g.player(P0).gy.contains(&c), "a copy creates no physical card");
+}
+
+#[test]
+fn reprieve_returns_an_uncounterable_spell_for_ai_and_a_person() {
+    for human in [false, true] {
+        let mut g = game();
+        let spell = card(&g, "Dovin's Veto");
+        g.stack.push(sim_core::state::StackItem {
+            id: 1,
+            controller: P1,
+            card: Some(spell),
+            ctx: Default::default(),
+            zone: "hand",
+            imp: 6.0,
+            aff: vec![],
+            generic: true,
+            kind: sim_core::state::StackKind::Spell,
+            name: "Dovin's Veto".into(),
+            passed: vec![],
+            countered: false,
+            countered_by: None,
+        });
+        g.stack_pushes = 1;
+        let c = hand(&mut g, P0, &["Reprieve"])[0];
+        pool(&mut g, P0, &[('W', 1), ('C', 1)]);
+        lands(&mut g, P0, "Plains", 2, false);
+        if human {
+            seat(&mut g, P0, vec![]);
+            assert!(sim_core::human::human::counter_cands(&g, P0, c).iter().any(|it| it.id == 1));
+        }
+        assert!(stack::cast_counter_spell(&mut g, P0, c, 1).unwrap());
+        assert!(g.player(P1).hand.contains(&spell), "human={human}");
+        assert!(!g.player(P1).gy.contains(&spell));
+    }
+}
+
+#[test]
+fn a_copy_waits_until_the_current_resolution_finishes() {
+    let mut g = game();
+    let target = perm(&mut g, P1, "Sol Ring");
+    let c = card(&g, "Wear // Tear");
+    g.resolving = 1;
+    sim_core::engine::cast::copy_spell(
+        &mut g,
+        P0,
+        c,
+        Some(&sim_core::state::Ctx { mode: Some("wear"), target: Some(target), ..Default::default() }),
+        false,
+    )
+    .unwrap();
+    assert!(g.perm(target).on_bf);
+    assert_eq!(g.stack.len(), 1);
+    assert_eq!(g.stack[0].ctx.target, Some(target));
+    g.resolving = 0;
+    stack::resolve_copies(&mut g).unwrap();
+    assert!(!g.perm(target).on_bf);
+    assert!(g.stack.is_empty());
+}

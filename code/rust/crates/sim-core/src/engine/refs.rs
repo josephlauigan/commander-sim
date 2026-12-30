@@ -274,6 +274,7 @@ pub fn move_refs(g: &mut Game, from: PermId, to: PermId, attached: bool) {
         t12lp: _,
         audit: _,
         probe_audit: _,
+        draining_copies: _,
     } = g;
     for p in players {
         let Player {

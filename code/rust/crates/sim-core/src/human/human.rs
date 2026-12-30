@@ -491,7 +491,7 @@ pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
             // (a counterspell targets a spell: --- gycast P2c: not an ability or a trigger, which has a source card)
             ok && it.kind == StackKind::Spell
                 && stack::counter_ok_item(g, c, it)
-                && (stack::counterable(g, it) || exile)
+                && (stack::counterable(g, it) || exile || stack::moves_spell(g, c))
         })
         .collect()
 }

@@ -884,6 +884,14 @@ pub fn alania(g: &Game, p: PlayerId, c: CardId, opps: &[PlayerId]) -> Res<Option
 /// A copy of spell c (Thousand-Year Storm, Jin-Gitaxias, Ral, Return the Favor, Mizzix's Mastery): you may choose
 /// new targets for it. Returns the copy's ctx.
 pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
+    if &*g.db.get(c).name == "Twinflame" {
+        return super::urdragon::twinflame_copy_targets(g, p, ctx);
+    }
+    if let Some(spec) = crate::impls::common::cast_target_spec(g, c) {
+        let kept = ctx.target.filter(|&m| crate::impls::common::cast_target_legal(g, p, c, spec, Some(m)));
+        let target = aura_copy_target(g, p, c, spec, kept)?;
+        return Ok(Ctx { target, ..ctx.clone() });
+    }
     let mut ctx = ctx.clone();
     let old = ctx.target.map(Target::Perm).or(ctx.face.map(Target::Player));
     if ctx.mode.is_none() && &*g.db.get(c).name == "Wear // Tear" {
@@ -904,6 +912,9 @@ pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
     {
         let legal = crate::engine::spell_modes::permanent_targets(g, p, c, mode);
         tg.retain(|t| matches!(t, Target::Perm(m) if legal.contains(m)));
+    }
+    if &*g.db.get(c).name == crate::impls::t6_redirects::MARCH {
+        tg.retain(|t| matches!(t, Target::Perm(m) if crate::engine::values::mana_value(g, *m) as i32 <= ctx.x));
     }
     let keep = old.is_some_and(|o| tg.contains(&o));
     let labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();

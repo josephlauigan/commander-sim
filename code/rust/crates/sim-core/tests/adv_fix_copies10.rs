@@ -523,7 +523,6 @@ fn march_can_use_a_white_card_to_make_its_x_payable() {
 }
 
 #[test]
-#[ignore = "adv10: a copy of a counter-tagged spell does nothing"]
 fn a_reprieve_copy_returns_its_target_spell_and_draws() {
     let mut g = game();
     let spell = card(&g, "Sol Ring");
@@ -557,7 +556,6 @@ fn a_reprieve_copy_returns_its_target_spell_and_draws() {
 }
 
 #[test]
-#[ignore = "adv10: human copy target selection ignores copied X"]
 fn a_persons_march_copy_offers_only_targets_within_its_copied_x() {
     let mut g = game();
     let cheap = perm(&mut g, P1, "Sol Ring");

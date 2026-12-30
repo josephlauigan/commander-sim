@@ -1400,6 +1400,8 @@ pub struct Ctx {
     pub owner: Option<PlayerId>,
     /// exiled instead of going to the graveyard after it resolves
     pub exile_after: bool,
+    /// A response already moved this spell off the stack; its casting frame must not move the card again.
+    pub left_stack: bool,
     /// Desertion: the countered artifact or creature enters under this player's control
     pub desert_to: Option<PlayerId>,
     /// the removal kind, when it differs from the card's `rem` tag (a modal spell)
@@ -1807,6 +1809,7 @@ pub struct Game {
     pub trig_queue: Vec<crate::hooks::Trigger>,
     /// > 0 while a spell or effect is resolving: its triggers wait until it's done
     pub resolving: u32,
+    pub draining_copies: bool,
     /// engine steps taken, and allowed (Python's `work`, `work_cap`; see `tick`)
     pub work: u64,
     pub work_cap: u64,
@@ -2081,6 +2084,7 @@ impl Game {
             confluence: None,
             trig_queue: vec![],
             resolving: 0,
+            draining_copies: false,
             work: 0,
             work_cap,
             board_cap: None,
