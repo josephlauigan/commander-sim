@@ -7,7 +7,7 @@ A Bracket 5 sacrifice deck: cheap bodies and free outlets feed a wall of death a
 ## At a glance
 
 > - **Commander:** Lurrus of the Dream-Den ({1}{W/B}{W/B}, 3/2 lifelink; {1}{B}{B} casts him).
-> - **Bracket:** 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers. Ten Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Mana Vault, Chrome Mox, Ancient Tomb,
+> - **Bracket:** 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers. Eleven Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Ad Nauseam, Mana Vault, Chrome Mox, Ancient Tomb,
 >   Bolas's Citadel, Orcish Bowmasters, Tergrid, God of Fright), six tutor spells, several infinite lines (see "Bracket and Rule 0"), no extra turns, no mass land destruction.
 > - **The engine:** bodies (Bitterblossom, Gravecrawler, Jadar, Pawn of Ulamog's Spawn, Grave Titan's Zombies) go to a free outlet
 >   (Viscera Seer, Carrion Feeder, the Altars, Yawgmoth, Warren Soultrader); each death drains through a payoff.
@@ -67,14 +67,16 @@ A Bracket 5 sacrifice deck: cheap bodies and free outlets feed a wall of death a
   - **Jadar** makes a 2/2 decayed Zombie at our end step when we have none.
   - **Putrid Goblin** returns once by itself (persist); with Mikaeus out it returns every time (Loop 7).
   - **Plague Belcher** without Mikaeus out has to put its counters on a creature of ours: put them on itself (a 3/2), on a body that is about to be sacrificed, or on a body with a +1/+1 counter. With Mikaeus out it is Loop 8.
-- **Sacrifice outlets (12):** Bontu the Glorified ({1}{B} per sacrifice), Viscera Seer, Carrion Feeder, Ashnod's Altar, Phyrexian Altar, Phyrexian Tower (a land), Yawgmoth, Warren Soultrader (pay 1 life, sacrifice another creature: a Treasure), Skullclamp, Diabolic Intent and Ritual of the Machine (sacrifice a creature as a cost), Infernal Tribute ({2} per sacrifice; nontoken permanents only).
+- **Sacrifice outlets (11):** Bontu the Glorified ({1}{B} per sacrifice), Viscera Seer, Carrion Feeder, Ashnod's Altar, Phyrexian Altar, Phyrexian Tower (a land), Yawgmoth, Warren Soultrader (pay 1 life, sacrifice another creature: a Treasure), Skullclamp, Diabolic Intent and Ritual of the Machine (sacrifice a creature as a cost).
   - **Free outlets** (Seer, Feeder, the Altars, the Tower, Yawgmoth, Soultrader) respond to removal: sacrifice in response to a kill spell. The Tower needs {T}, so it works once a turn and cannot run a loop.
   - **Ashnod's Altar** ({3}, {C}{C}) and **Phyrexian Altar** ({3}, any one colour) and **Phyrexian Tower** ({B}{B} per sacrifice) are mana abilities and work at any time.
   - **Yawgmoth** (pay 1 life, sacrifice another creature: -1/-1 counter on up to one target creature, draw a card; protection from Humans).
 - **Death payoffs (9):** Blood Artist, Zulaport Cutthroat, Syr Konrad ({3}{B}{B} 5/4 Human: 1 damage to each opponent when another creature dies, when a creature card is milled or discarded, and when one leaves our graveyard, so a Lurrus or Gravecrawler recast counts too; he gains no life), Bastion of Remembrance (a Human token, then each of our deaths drains), Mirkwood Bats (each token made or sacrificed), Plague Belcher (each other Zombie of ours that dies: Putrid Goblin, Gravecrawler, Carrion Feeder, Warren Soultrader, Grim Servant, Gray Merchant, the Zombie tokens, Mikaeus), Gray Merchant of Asphodel, Pitiless Plunderer (a Treasure for each other creature that dies), Pawn of Ulamog (a Spawn on a nontoken death).
 - **Life-gain drains (7):** Vito, Thorn of the Dusk Rose; Marauding Blight-Priest ({2}{B} 3/2: each time we gain life, each opponent loses 1); Sanguine Bond; Exquisite Blood; Bloodthirsty Conqueror (flying, deathtouch); Bloodletter of Aclazotz (flying, doubles life loss on our turn); Sheoldred, the Apocalypse (2 life per draw of ours, 2 loss per draw of theirs).
   - Sanguine Bond, Vito or Marauding Blight-Priest with Exquisite Blood or Bloodthirsty Conqueror is an infinite loop on its own (see Rule 0).
-- **Engines and value (5):** Necropotence, Infernal Tribute ({2}, sacrifice a nontoken permanent: draw a card), Dark Confidant, Skullclamp, Bolas's Citadel (cast from the top of the library for life).
+- **Engines and value (5):** Necropotence, Ad Nauseam, Dark Confidant, Skullclamp, Bolas's Citadel (cast from the top of the library for life).
+  - **Ad Nauseam** ({3}{B}{B}, instant): put the top card of your library into your hand and lose life equal to its mana value, as many times as you like. Cast it at the end step before your turn, then untap and look for a loop. Stopping at 10 life or less, it takes about 16 cards from 40 life and 11 from 30 (estimate, not simulated).
+    - Your most expensive card costs seven, so a reveal at 8 or more life never kills you. Below about 25 life, stop early or hold it. The deck has no way to lock its life total.
 - **The squeeze (3):** Grave Pact ({1}{B}{B}{B}: whenever a creature of ours dies, each other player sacrifices a creature), Tergrid, God of Fright ({3}{B}{B} 4/5 menace: a nontoken permanent an opponent sacrifices, or a permanent card they discard, comes onto our side) and Liliana of the Veil ({1}{B}{B}, loyalty 3: +1 each player discards a card, -2 target player sacrifices a creature).
   - Any loop with Grave Pact out empties every opponent's board, and with Tergrid the nontoken creatures become ours. Tergrid's other face, Tergrid's Lantern ({3}{B} artifact), makes a player lose 3 life, sacrifice a nonland permanent or discard; {3}{B} untaps it.
   - Our own discard to Liliana is a card for Lurrus, Reanimate or Animate Dead.
@@ -92,7 +94,7 @@ A Bracket 5 sacrifice deck: cheap bodies and free outlets feed a wall of death a
 - **The Mikaeus loops.** With Mikaeus out, Putrid Goblin or Plague Belcher and one free outlet (Viscera Seer, Carrion Feeder, an Altar, Yawgmoth) die and return without end; one death payoff (Plague Belcher counts the Goblin) drains the table, and with Phyrexian Altar the mana is unbounded too (Loops 7 and 8).
 - **Soultrader and Gravecrawler.** Warren Soultrader is the outlet, the other Zombie and the mana: with Blood Artist, Zulaport Cutthroat or Bastion of Remembrance the table is drained with three cheap cards (Loop 6).
 - **The drain loop.** One death payoff plus a loop (see "Bracket and Rule 0") drains the table; Blood Artist, Zulaport Cutthroat or Bastion of Remembrance gives the 1 life back for each sacrifice, so Yawgmoth's or Warren Soultrader's life cost is neutral; Mirkwood Bats, Pitiless Plunderer and Pawn of Ulamog make tokens or Treasure, not life, and Gray Merchant pays only when it enters.
-- **Gray Merchant of Asphodel.** Devotion to black is high: Necropotence ({B}{B}{B}), Bloodletter ({1}{B}{B}{B}) and the black pips of the board drain for 6 to 10 on entering (Infernal Tribute adds three pips), and Nim Deathmantle, Reanimate or Animate Dead replays it.
+- **Gray Merchant of Asphodel.** Devotion to black is high: Necropotence ({B}{B}{B}), Bloodletter ({1}{B}{B}{B}) and the black pips of the board drain for 6 to 10 on entering, and Nim Deathmantle, Reanimate or Animate Dead replays it.
 - **Life-gain loops.** Vito, Marauding Blight-Priest or Sanguine Bond with Exquisite Blood or Bloodthirsty Conqueror needs no sacrifice: gain 1, lose 1 for an opponent, repeat.
 - **The Citadel finish.** Bolas's Citadel with ten nonland permanents (bodies, tokens, Altars) drains each opponent for 10.
 - **The fall-back is fair:** Bloodthirsty Conqueror and Bloodletter of Aclazotz in the air, Grave Titan on the ground, Sheoldred's 2 per draw, and Grave Pact with an outlet keeping the table's boards empty.
@@ -105,7 +107,7 @@ A Bracket 5 sacrifice deck: cheap bodies and free outlets feed a wall of death a
 - **Turns 5-6 at the latest:** the loop: Mikaeus with Putrid Goblin, Plague Belcher or Yawgmoth, or Soultrader and Gravecrawler with a payoff. Cast the engine pieces before Mikaeus when the table holds a sweeper.
 - **Order the triggers.** With Necropotence out, put its trigger on the stack first so it resolves last.
 - **Keep life above the table's reach.**
-  - **Costs life:** Necropotence, Yawgmoth, Bolas's Citadel, Grim Servant (3), Vampiric Tutor and Imperial Seal (2 each), Dark Confidant (the card's mana value), Bitterblossom and Bitterbloom Bearer (1 per upkeep), Warren Soultrader (1 per sacrifice), Reanimate (the mana value), Infernal Grasp (2), Bitter Triumph (3, or discard a card).
+  - **Costs life:** Necropotence, Ad Nauseam (each card's mana value), Yawgmoth, Bolas's Citadel, Grim Servant (3), Vampiric Tutor and Imperial Seal (2 each), Dark Confidant (the card's mana value), Bitterblossom and Bitterbloom Bearer (1 per upkeep), Warren Soultrader (1 per sacrifice), Reanimate (the mana value), Infernal Grasp (2), Bitter Triumph (3, or discard a card).
   - **Gains life:** the death payoffs, Lurrus's lifelink, Sorin, Sheoldred, Vito, Exquisite Blood, Crypt Ghast's extort.
   - Count next turn's payments before you spend the life.
 
@@ -155,7 +157,7 @@ Most likely to resolve first. A free outlet here is Viscera Seer, Carrion Feeder
 1. Tapping the outlet for value before a payoff is out: cast payoffs first.
 2. Sacrificing a Human (Yawgmoth, Priest of Gix, Zulaport Cutthroat, Syr Konrad) when a non-Human would return.
 3. Using Yawgmoth's -1/-1 counter on a body that has no +1/+1 counter.
-4. Spending life on Necropotence or Bolas's Citadel at a low life total with the table's drain on the board.
+4. Spending life on Necropotence, Ad Nauseam or Bolas's Citadel at a low life total with the table's drain on the board.
 5. Nim Deathmantle's trigger with fewer than {4} open: pay only when the creature is worth {4}, and keep the mana for it when a Human you need dies.
 6. Casting Tombstone Stairwell with a smaller graveyard than the table's (it is symmetric).
 7. Running a Warren Soultrader loop with only Syr Konrad, Mirkwood Bats or Plague Belcher out: none of them gains the life back, so count it first.
@@ -180,9 +182,9 @@ Most likely to resolve first. A free outlet here is Viscera Seer, Carrion Feeder
 
 ## Bracket and Rule 0
 
-Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and this deck has ten (three of them Permanent Fast Mana, which Bracket 4 would allow). Bracket 5 has no limits and is not only cEDH; this is not a cEDH list. Tell the table before the game:
+Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and this deck has eleven (three of them Permanent Fast Mana, which Bracket 4 would allow). Bracket 5 has no limits and is not only cEDH; this is not a cEDH list. Tell the table before the game:
 
-- **Ten Game Changers** and six tutor spells (Demonic Tutor, Diabolic Intent, Vampiric Tutor, Imperial Seal, Diabolic Tutor, Profane Tutor).
+- **Eleven Game Changers** and six tutor spells (Demonic Tutor, Diabolic Intent, Vampiric Tutor, Imperial Seal, Diabolic Tutor, Profane Tutor).
 - **Several infinite lines:**
   - **Loop 1: Yawgmoth, Mikaeus and two non-Human bodies.** Sacrifice the body with no +1/+1 counter and aim Yawgmoth's -1/-1 counter at the other body: the sacrificed body returns by undying with a counter, and the counter cancels the other body's counter, so the next activation swaps the roles. Each pass costs 1 life, draws a card and is a death for every payoff; Blood Artist, Zulaport Cutthroat or Bastion of Remembrance gains the life back (Mirkwood Bats, Pitiless Plunderer and Pawn of Ulamog do not, so with only those the loop spends life and draws toward an empty library). The draw is not optional, so the library limits the passes: with only Blood Artist, which drains one player each time, it runs out before three players at 40 life are dead. Zulaport Cutthroat and Bastion drain every opponent, so they do not have that problem. Gray Merchant of Asphodel as one of the two bodies returns by undying with each swap, draining and gaining its devotion each time; other bodies only trigger the death payoffs. Commander Spellbook lists Mikaeus, Yawgmoth and Gray Merchant of Asphodel (variant 328-628-4279: infinite card draw and near-infinite drain and life gain; it needs life of at least 2 and one more nontoken non-Human with toughness 2 or more).
   - **Loop 2: Gravecrawler, Phyrexian Altar and another Zombie.** Sacrifice Gravecrawler to the Altar for {B} and cast it from the graveyard with that {B}. It breaks even, so it needs a death payoff, and not Mikaeus. With Mikaeus out (himself a Zombie) undying gives a second sacrifice before each recast, so every two sacrifices net {B}, without limit. Commander Spellbook variant 2577-4050.
@@ -214,15 +216,16 @@ Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops
 
 **Sorceries (8).** Demonic Tutor, Diabolic Intent, Diabolic Tutor, Feed the Swarm, Imperial Seal, Profane Tutor, Reanimate, Ritual of the Machine
 
-**Instants (4).** Bitter Triumph, Dark Ritual, Infernal Grasp, Vampiric Tutor
+**Instants (5).** Ad Nauseam, Bitter Triumph, Dark Ritual, Infernal Grasp, Vampiric Tutor
 
 **Creatures (32).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodthirsty Conqueror, Bontu the Glorified, Carrion Feeder, Crypt Ghast, Dark Confidant, Grave Titan, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Mikaeus the Unhallowed, Mirkwood Bats, Orcish Bowmasters, Pawn of Ulamog, Pitiless Plunderer, Plague Belcher, Priest of Gix, Putrid Goblin, Sheoldred the Apocalypse, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Viscera Seer, Vito Thorn of the Dusk Rose, Warren Soultrader, Yawgmoth Thran Physician, Zulaport Cutthroat
 
-**Enchantments (9).** Animate Dead, Bastion of Remembrance, Bitterblossom, Exquisite Blood, Grave Pact, Infernal Tribute, Necropotence, Sanguine Bond, Tombstone Stairwell
+**Enchantments (8).** Animate Dead, Bastion of Remembrance, Bitterblossom, Exquisite Blood, Grave Pact, Necropotence, Sanguine Bond, Tombstone Stairwell
 
 ## Import list (100)
 
 ```
+1 Ad Nauseam
 1 Ancient Tomb
 1 Animate Dead
 1 Ashnod's Altar
@@ -257,7 +260,6 @@ Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops
 1 Hypnotic Specter
 1 Imperial Seal
 1 Infernal Grasp
-1 Infernal Tribute
 1 Jadar, Ghoulcaller of Nephalia
 1 Jet Medallion
 1 K'rrik, Son of Yawgmoth

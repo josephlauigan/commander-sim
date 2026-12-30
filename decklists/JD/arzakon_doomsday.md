@@ -7,13 +7,13 @@ A five-colour Bracket 5 deck that tutors for Doomsday and builds the five-card p
 ## At a glance
 
 > - **Commander:** Arzakon ({W}{U}{B}{R}{G}, planeswalker, loyalty 4). *+2: Arzakon deals 3 damage to any other target. −3: Create a Black Lotus token. −7: Each player shuffles their hand and graveyard into their library, then draws seven.* Arzakon can be your commander.
-> - **Bracket:** 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and this deck has thirteen. It also plays four Commander-banned cards allowed by JD's house rule (Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain). Many tutors, no extra turns, no mass land destruction.
-> - **The engine:** Doomsday (five chosen cards become the library, half your life lost), plus Necropotence (pays life for cards and sets life to exactly 1 at instant speed) or Brainstorm to draw them. Yawgmoth's Bargain is a second life-for-cards engine.
+> - **Bracket:** 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and this deck has twelve. It also plays four Commander-banned cards allowed by JD's house rule (Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain). Many tutors, no extra turns, no mass land destruction.
+> - **The engine:** Doomsday (five chosen cards become the library, half your life lost), plus Necropotence (pays life for cards and sets life to exactly 1 at instant speed) or Brainstorm to draw them. Yawgmoth's Bargain and Necrodominance are the other life-for-cards engines.
 > - **Four piles:** (1) Near-Death Experience: *At the beginning of your upkeep, if you have exactly 1 life, you win the game.* (2) Zirda, Basalt Monolith, Walking Ballista. (3) Sneak Attack, Kiki-Jiki, Zealous Conscripts. (4) Aggravated Assault and Sword of Feast and Famine. See "Which pile when".
 > - **The lock:** Silence, Grand Abolisher and Teferi, Time Raveler stop opponents' responses; **Conqueror's Flail** on a creature is a lock piece that is not a creature. Teferi's Protection holds your life total for pile 1.
 > - **Without Doomsday:** the piles' pieces can simply be tutored. Tinker or Sneak Attack puts Blightsteel Colossus into play; Rings of Brighthearth or Zirda makes Basalt Monolith infinite.
 > - ⚠️ **Weak to:**
->   - removal on Necropotence: pile 1 then needs Yawgmoth's Bargain or a draw spell (piles 2 to 4 never needed it);
+>   - removal on Necropotence: pile 1 then needs Yawgmoth's Bargain, Necrodominance or a draw spell (piles 2 to 4 never needed it);
 >   - a counterspell on Doomsday, or on Teferi's Protection once you are at 1 life (pay down only behind Silence or a static lock; the cover is five counterspells and Hexing Squelcher);
 >   - a library of five or fewer cards: once it is empty, the next draw loses the game;
 >   - in pile 1, life gain, damage or a second effect in your upkeep after Teferi's Protection has ended (Flare of Fortitude and a creature lock answer it), and a symmetrical draw on an opponent's turn after the pay-down;
@@ -38,10 +38,13 @@ A five-colour Bracket 5 deck that tutors for Doomsday and builds the five-card p
 
 ### The packages
 
-- **Pile 1 and engine (7):** Near-Death Experience, Teferi's Protection, Doomsday, Necropotence, Yawgmoth's Bargain, Ad Nauseam, Snuff Out.
+- **Pile 1 and engine (7):** Near-Death Experience, Teferi's Protection, Doomsday, Necropotence, Yawgmoth's Bargain, Necrodominance, Snuff Out.
   - **Necropotence** is the main engine: the only card that sets life to exactly 1 at instant speed for any amount, and it draws cards for life, not mana.
   - **Yawgmoth's Bargain** ({4}{B}{B}: skip your draw step; pay 1 life: draw a card) draws at once, so it needs no flash source, but it cannot pay more life than the library has cards.
-  - **Snuff Out** ({3}{B}, or 4 life with a Swamp) is removal and a life dial. **Ad Nauseam** is the first cut when room is needed.
+  - **Snuff Out** ({3}{B}, or 4 life with a Swamp) is removal and a life dial.
+  - **Necrodominance** ({B}{B}{B}, legendary: skip your draw step; at the beginning of your end step, pay any amount of life and draw that many cards; maximum hand size five) is the engine for a big refill or a whole pile at once. One payment each turn, at your end step only, so it does not replace Necropotence.
+    - ⚠️ It draws: never pay more life than your library has cards, and an opposing Orcish Bowmasters punishes it. Without a flash source you discard down to five that same turn.
+    - ⚠️ While it is out, your cards and tokens are exiled instead of going to your graveyard. Yawgmoth's Will gets nothing new to cast, and Academy Rector does not die, so it finds nothing.
 - **Other pile pieces (8):** Zirda, Walking Ballista, Rings of Brighthearth, Sneak Attack, Kiki-Jiki, Zealous Conscripts, Aggravated Assault, Sword of Feast and Famine, with Basalt Monolith from the mana package.
   - **Zirda, the Dawnwaker** ({1}{R/W}{R/W}): your non-mana activated abilities cost {2} less, to a minimum of one mana. Besides the Monolith, this makes the Flail's and the Sword's equip {1}, Aggravated Assault {1}{R}{R}, Walking Ballista's counter {2} and Relic of Sauron's draw {1}. Zirda is white, so fodder for Flare of Fortitude when it is not needed.
 - **Protection spells (4):** Silence, Orim's Chant, Flare of Fortitude, Borne Upon a Wind, beside Teferi's Protection above.
@@ -63,8 +66,8 @@ A five-colour Bracket 5 deck that tutors for Doomsday and builds the five-card p
 - **Creatures that are not pile pieces (6):** Hexing Squelcher, Grand Abolisher, Academy Rector, Platinum Angel, Kyodai, Geist of Saint Thalia.
   - **Grand Abolisher** is the best lock: on your turn, opponents can't cast spells or activate abilities of artifacts, creatures or enchantments. Triggered and land abilities still work.
   - **Hexing Squelcher** makes your spells uncounterable. It is never a pile card.
-  - **Academy Rector:** when it dies, exile it and put an enchantment onto the battlefield (Near-Death Experience, Necropotence, Bargain, Sneak Attack, Aggravated Assault).
-  - **Platinum Angel** ({7}): you can't lose and opponents can't win while it is on the battlefield. Teferi's Protection phases it out. It does not fix your life at 1. With Ad Nauseam it is a Spellbook combo.
+  - **Academy Rector:** when it dies, exile it and put an enchantment onto the battlefield (Near-Death Experience, Necropotence, Bargain, Necrodominance, Sneak Attack, Aggravated Assault). With Necrodominance out it is exiled instead of dying, so it does nothing.
+  - **Platinum Angel** ({7}): you can't lose and opponents can't win while it is on the battlefield. Teferi's Protection phases it out. It does not fix your life at 1.
   - **Kyodai** ({3}{W}, flash, flying): another permanent gains indestructible while Kyodai stays. Exile, bounce and sacrifice still work.
   - **Geist of Saint Thalia** ({1}{U}): your noncreature spells cost {1} less (Near-Death Experience, Teferi's Protection, the Monolith, Sneak Attack, the Sword, Assault).
 - **Locks outside the creatures (3):** **Pithing Needle** ({1}): name one card as it enters; its activated abilities stop, mana abilities excepted. Silence, the Flail and Teferi stop spells only, and Grand Abolisher misses lands and planeswalkers, so name the one ability on the table that breaks up your turn. It stops your own copies too: never name Walking Ballista, Basalt Monolith or another card you need. Enlightened Tutor finds it and Tinker can sacrifice it. **Teferi, Time Raveler** (opponents cast only as sorceries) and **Conqueror's Flail** ({2} Equipment, equip {2}): while it is attached to a creature, opponents can't cast spells during your turn. It phases out with Teferi's Protection and phases back in still attached (rules 702.26g and 702.26h). If the carrier leaves, re-equip.
@@ -82,7 +85,8 @@ A five-colour Bracket 5 deck that tutors for Doomsday and builds the five-card p
 - Your library is exactly the five cards. Each draw takes the top one; when none is left, the next card you would draw loses you the game. Cards already in your hand or on the battlefield cannot go in the pile.
 - **Brainstorm** draws the top three at once, then puts two cards from your hand back on top, so it needs two spare cards.
 - **Necropotence** takes one card per 1 life (it arrives at your next end step) and skips your draw step.
-- With neither, you draw one pile card in each draw step.
+- **Necrodominance** draws as many pile cards as you pay life for, all at your end step, and skips your draw step. Pay for five at most.
+- With none of these, you draw one pile card in each draw step.
 
 ### Which pile when
 
@@ -136,6 +140,8 @@ This is pile 1, **Near-Death Experience**: be at exactly 1 life when your next u
 - **Academy Rector** sacrificed to Diabolic Intent puts Near-Death Experience onto the battlefield and finds Teferi's Protection (do this before Doomsday, both searches shuffle). Sneak Attack can also put the Rector in during your main phase: it is sacrificed at your end step and fetches the enchantment.
 
 **Yawgmoth's Bargain** draws the pile in your main phase, so no flash is needed. With Necropotence out too, draw what you need with Bargain, then pay the rest with Necropotence while Teferi's Protection is on the stack. Bargain alone can pay only as much as the library has cards: cast Doomsday from 10 to 13 life (first pay Bargain down to 13 or less from the full library), draw Near-Death Experience, Teferi's Protection and Dark Ritual, cast them, hold priority on Teferi's Protection and pay the last 1 or 2. 7 mana from lands with Silence, plus the token. Bargain cannot pay life under Teferi's Protection or Flare.
+
+**Necrodominance** draws the pile at your end step, in one payment that also sets your life to 1. Cast Doomsday from 8 to 12 life, which leaves 4 to 6. In your end step pay all but 1: that draws three to five cards, Near-Death Experience, Teferi's Protection and Dark Ritual first. Then cast Near-Death Experience and Teferi's Protection with a flash source already active and a lock on. From more than 12 life it cannot reach 1, because the library has only five cards. You sit at 1 life until Teferi's Protection resolves.
 
 ### Pile 2: Zirda, Basalt Monolith, Walking Ballista
 
@@ -199,14 +205,14 @@ Basalt Monolith with **Zirda** (above) or with **Rings of Brighthearth** ({3}; w
 
 - **Necropotence first**, then **Doomsday**, then a **static lock**; a **flash source** for pile 1 (Mystical Tutor finds Borne Upon a Wind; only the any-card tutors find Emergence Zone) or **Brainstorm** for the other piles.
 - **A piece already out or in hand** changes the answer: with Zirda or Rings, the Monolith; with the Monolith, Zirda or Rings; with Sneak Attack, Blightsteel Colossus or the missing creature.
-- **Beseech the Mirror**, bargaining the token, Lotus Petal or a Treasure, casts Doomsday, Necropotence or Sneak Attack free.
+- **Beseech the Mirror**, bargaining the token, Lotus Petal or a Treasure, casts Doomsday, Necropotence, Necrodominance or Sneak Attack free.
 - After Doomsday, never cast Vampiric Tutor, Imperial Seal, Mystical Tutor, Enlightened Tutor or Tinker: each shuffles the pile. Lim-Dûl's Vault is safe (it sees the whole library and reorders it).
 
 ### Life rules
 
-- **At exactly 1 life, never cast:** Ad Nauseam, Night's Whisper, Vampiric Tutor, Imperial Seal, Snuff Out for 4 life. Never crack a fetch, pay for a shock, or pay Force of Will's life.
-- **From an empty library** every draw kills: the cantrips, Bargain, Borne Upon a Wind, Relic's draw and Teferi's −3. An active Platinum Angel prevents the loss; a phased-out one does not.
-- **Never activate Bargain at 1 life**, or while Teferi's Protection or Flare holds your life.
+- **At exactly 1 life, never cast:** Night's Whisper, Vampiric Tutor, Imperial Seal, Snuff Out for 4 life. Never crack a fetch, pay for a shock, or pay Force of Will's life.
+- **From an empty library** every draw kills: the cantrips, Bargain, Necrodominance, Borne Upon a Wind, Relic's draw and Teferi's −3. An active Platinum Angel prevents the loss; a phased-out one does not.
+- **Never pay life to Bargain or Necrodominance at 1 life**; you cannot pay while Teferi's Protection or Flare holds your life.
 - **Pay down only with Teferi's Protection on the stack** and only behind Silence or a static lock.
 - **Swords to Plowshares on your creature** gives you life and breaks pile 1.
 
@@ -246,14 +252,13 @@ Basalt Monolith with **Zirda** (above) or with **Rings of Brighthearth** ({3}; w
 Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers, three of them Permanent Fast Mana. Bracket 5 has no limits and is not only cEDH; this is a combo deck, not a cEDH list. Tell the table before the game:
 
 - **Four Commander-banned cards, allowed by JD's house rule:** Dockside Extortionist, Mana Crypt, Tinker and Yawgmoth's Bargain. Banned cards sit outside the bracket system, so ask whether the table accepts them.
-- **Thirteen Game Changers:** Teferi's Protection, Necropotence, Ad Nauseam, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Enlightened Tutor, Tainted Pact, Mana Drain, Chrome Mox, Mox Diamond.
+- **Twelve Game Changers:** Teferi's Protection, Necropotence, Force of Will, Demonic Tutor, Vampiric Tutor, Imperial Seal, Mystical Tutor, Enlightened Tutor, Tainted Pact, Mana Drain, Chrome Mox, Mox Diamond.
 - **It is a combo deck** with eleven tutors, infinite combos, an infinite-combat loop and a one-hit infect creature. No extra turns, no mass land destruction.
-- **Commander Spellbook lists eight included combos:**
+- **Commander Spellbook lists five included combos:**
   - Near-Death Experience with Necropotence: win at your next upkeep.
   - Basalt Monolith with Zirda, and Basalt Monolith with Rings of Brighthearth: infinite colorless mana.
   - Kiki-Jiki with Zealous Conscripts: infinite hasty creature tokens.
   - Sword of Feast and Famine with Aggravated Assault: infinite combat phases.
-  - Ad Nauseam with Teferi's Protection, with Flare of Fortitude, or with Platinum Angel: listed as infinite card draw. With the life lock or the Angel, Ad Nauseam can put your remaining library into your hand. That is finite, it is not drawing, and it is not a win by itself.
 
 ---
 
@@ -265,6 +270,7 @@ Rule numbers are from the Magic Comprehensive Rules; card text is from the card 
 - **Teferi's Protection:** "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out." Ruling: "You can't pay a cost that includes the payment of any amount of life other than 0 life."
 - **Near-Death Experience** (ruling): it triggers only if you have exactly 1 life as your upkeep begins, and does nothing if your life is not 1 when it resolves.
 - **Necropotence:** "Skip your draw step." "Pay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step."
+- **Necrodominance:** "Skip your draw step." "At the beginning of your end step, you may pay any amount of life. If you do, draw that many cards." "Your maximum hand size is five." "If a card or token would be put into your graveyard from anywhere, exile it instead."
 - **Emergence Zone:** "{1}, {T}, Sacrifice this land: You may cast spells this turn as though they had flash."
 - **Zirda:** "Abilities you activate that aren't mana abilities cost {2} less to activate. This effect can't reduce the mana in that cost to less than one mana."
 - **Kiki-Jiki:** "{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step."
@@ -296,9 +302,9 @@ Rule numbers are from the Magic Comprehensive Rules; card text is from the card 
 
 **Artifacts (14).** Arcane Signet, Basalt Monolith, Chromatic Lantern, Chrome Mox, Conqueror's Flail, Fellwar Stone, Lotus Petal, Mana Crypt, Mox Diamond, Pithing Needle, Relic of Sauron, Rings of Brighthearth, Sol Ring, Sword of Feast and Famine
 
-**Enchantments (7).** Aggravated Assault, Leyline of the Guildpact, Near-Death Experience, Necropotence, Planar Collapse, Sneak Attack, Yawgmoth's Bargain
+**Enchantments (8).** Aggravated Assault, Leyline of the Guildpact, Near-Death Experience, Necrodominance, Necropotence, Planar Collapse, Sneak Attack, Yawgmoth's Bargain
 
-**Instants (23).** Ad Nauseam, Borne Upon a Wind, Brainstorm, Dark Ritual, Disenchant, Enlightened Tutor, Flare of Fortitude, Force of Negation, Force of Will, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snap, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor
+**Instants (22).** Borne Upon a Wind, Brainstorm, Dark Ritual, Disenchant, Enlightened Tutor, Flare of Fortitude, Force of Negation, Force of Will, Lim-Dûl's Vault, Mana Drain, Mystical Tutor, Orim's Chant, Pact of Negation, Path to Exile, Silence, Snap, Snuff Out, Swan Song, Swords to Plowshares, Tainted Pact, Teferi's Protection, Vampiric Tutor
 
 **Sorceries (12).** Beseech the Mirror, Demonic Tutor, Diabolic Intent, Diabolic Tutor, Doomsday, Duress, Imperial Seal, Night's Whisper, Ponder, Preordain, Tinker, Yawgmoth's Will
 
@@ -308,7 +314,6 @@ Rule numbers are from the Magic Comprehensive Rules; card text is from the card 
 
 ```
 1 Academy Rector
-1 Ad Nauseam
 1 Aggravated Assault
 1 Arcane Signet
 1 Arzakon
@@ -358,6 +363,7 @@ Rule numbers are from the Magic Comprehensive Rules; card text is from the card 
 1 Mox Diamond
 1 Mystical Tutor
 1 Near-Death Experience
+1 Necrodominance
 1 Necropotence
 1 Night's Whisper
 1 Orim's Chant

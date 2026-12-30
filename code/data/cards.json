@@ -95587,6 +95587,49 @@
    "spell_prio": false
   },
   {
+   "name": "Necrodominance",
+   "types": "E",
+   "generic": 0,
+   "pips": "BBB",
+   "tags": {
+    "leg": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "B",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Skip your draw step.",
+    "At the beginning of your end step, you may pay any amount of life. If you do, draw that many cards.",
+    "Your maximum hand size is five.",
+    "If a card or token would be put into your graveyard from anywhere, exile it instead."
+   ],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Necrologia",
    "types": "I",
    "generic": 3,

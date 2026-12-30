@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-29",
+  "fetched": "2026-12-30",
   "deck": "arzakon",
   "commanders": [
     "Arzakon"
   ],
-  "request_sha256": "8cd73cc8d7d41dc59bb2539f94c42818e135970c5669eef9283743e70df16e35",
+  "request_sha256": "d5a283d5ae6fffbcd06718230cb7d306ad11687b22b7fbe70741281fb5b3cd85",
   "identity": "WUBRG",
   "included": [
     {
@@ -112,84 +112,6 @@
       "bracket": "R",
       "legal": true,
       "popularity": 10567
-    },
-    {
-      "id": "335-5141",
-      "cards": [
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Teferi's Protection",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 8578
-    },
-    {
-      "id": "335-4591",
-      "cards": [
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Platinum Angel",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 2634
-    },
-    {
-      "id": "335-6793",
-      "cards": [
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Flare of Fortitude",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "You have an additional {2}{W}{W} available or control a nontoken white creature that can be sacrificed",
-      "mana": "{3}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 1880
     },
     {
       "id": "1624-3591",
@@ -1338,6 +1260,35 @@
       ]
     },
     {
+      "id": "335-5141",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Teferi's Protection",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 8578,
+      "missing": [
+        "Ad Nauseam"
+      ]
+    },
+    {
       "id": "553-1827",
       "cards": [
         {
@@ -2344,6 +2295,35 @@
       ]
     },
     {
+      "id": "335-4591",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Platinum Angel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 2634,
+      "missing": [
+        "Ad Nauseam"
+      ]
+    },
+    {
       "id": "338-3693",
       "cards": [
         {
@@ -2403,35 +2383,6 @@
       "popularity": 2586,
       "missing": [
         "Elven Chorus"
-      ]
-    },
-    {
-      "id": "335-4551",
-      "cards": [
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Phyrexian Unlife",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 2529,
-      "missing": [
-        "Phyrexian Unlife"
       ]
     },
     {
@@ -2700,6 +2651,35 @@
       "popularity": 1921,
       "missing": [
         "Worldgorger Dragon"
+      ]
+    },
+    {
+      "id": "335-6793",
+      "cards": [
+        {
+          "name": "Ad Nauseam",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Flare of Fortitude",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw"
+      ],
+      "requires": [],
+      "prerequisites": "You have an additional {2}{W}{W} available or control a nontoken white creature that can be sacrificed",
+      "mana": "{3}{B}{B}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 1880,
+      "missing": [
+        "Ad Nauseam"
       ]
     },
     {
@@ -4600,35 +4580,6 @@
       ]
     },
     {
-      "id": "202-335",
-      "cards": [
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Lich",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 451,
-      "missing": [
-        "Lich"
-      ]
-    },
-    {
       "id": "618-3457",
       "cards": [
         {
@@ -4716,93 +4667,6 @@
       ]
     },
     {
-      "id": "335-479",
-      "cards": [
-        {
-          "name": "Triskaidekaphile",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Win the game at the beginning of your next upkeep"
-      ],
-      "requires": [],
-      "prerequisites": "NOTE: This combo could result in you losing the game, please exercise caution while using it.",
-      "mana": "{3}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 405,
-      "missing": [
-        "Triskaidekaphile"
-      ]
-    },
-    {
-      "id": "335-3629",
-      "cards": [
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Cloudsteel Kirin",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "Cloudsteel Kirin attached to a creature you control.",
-      "mana": "{3}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 391,
-      "missing": [
-        "Cloudsteel Kirin"
-      ]
-    },
-    {
-      "id": "335-3333",
-      "cards": [
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Platinum Emperion",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 377,
-      "missing": [
-        "Platinum Emperion"
-      ]
-    },
-    {
       "id": "618-4091",
       "cards": [
         {
@@ -4829,40 +4693,6 @@
       "popularity": 372,
       "missing": [
         "Aphetto Alchemist"
-      ]
-    },
-    {
-      "id": "335-739",
-      "cards": [
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Gideon of the Trials",
-          "zones": [
-            "H",
-            "B",
-            "C",
-            "E",
-            "G",
-            "L"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "You have Gideon of the Trials' emblem.\nYou control a Gideon planeswalker.",
-      "mana": "{3}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 368,
-      "missing": [
-        "Gideon of the Trials"
       ]
     },
     {
@@ -5185,6 +5015,33 @@
       ]
     },
     {
+      "id": "492-2580",
+      "cards": [
+        {
+          "name": "Lethal Vapors",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pithing Needle",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "\"Lethal Vapors\" chosen with Pithing Needle.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 235,
+      "missing": [
+        "Lethal Vapors"
+      ]
+    },
+    {
       "id": "618-753",
       "cards": [
         {
@@ -5432,35 +5289,6 @@
       "popularity": 200,
       "missing": [
         "Natural Affinity"
-      ]
-    },
-    {
-      "id": "335-4695",
-      "cards": [
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Soul Echo",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 197,
-      "missing": [
-        "Soul Echo"
       ]
     },
     {
@@ -6143,35 +5971,6 @@
       ]
     },
     {
-      "id": "335-6532",
-      "cards": [
-        {
-          "name": "Ad Nauseam",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Perch Protection",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{7}{W}{W}{B}{B}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 103,
-      "missing": [
-        "Perch Protection"
-      ]
-    },
-    {
       "id": "618-7626",
       "cards": [
         {
@@ -6462,6 +6261,33 @@
       "popularity": 80,
       "missing": [
         "Dominating Vampire"
+      ]
+    },
+    {
+      "id": "492-524",
+      "cards": [
+        {
+          "name": "Aether Storm",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pithing Needle",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "\"Aether Storm\" chosen with Pithing Needle.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 76,
+      "missing": [
+        "Aether Storm"
       ]
     },
     {

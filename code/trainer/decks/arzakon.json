@@ -193,26 +193,6 @@
       "without": "No free way to put Near-Death Experience into play."
     },
     {
-      "name": "Ad Nauseam",
-      "qty": 1,
-      "cost": "{3}{B}{B}",
-      "mv": 5,
-      "type": "Instant",
-      "text": "Reveal the top card of your library and put that card into your hand. You lose life equal to its mana value. You may repeat this process any number of times.",
-      "job": "engine",
-      "also": [
-        "draw"
-      ],
-      "quiz": true,
-      "role": "A big instant refill for life.",
-      "partners": [
-        "Platinum Angel",
-        "Teferi's Protection"
-      ],
-      "bad": "Five mana, and it can drop you too low to go.",
-      "without": "Very little: it is the first cut for room."
-    },
-    {
       "name": "Aggravated Assault",
       "qty": 1,
       "cost": "{2}{R}",
@@ -909,6 +889,27 @@
       "without": "Five-colour mana gets harder."
     },
     {
+      "name": "Necrodominance",
+      "qty": 1,
+      "cost": "{B}{B}{B}",
+      "mv": 3,
+      "type": "Legendary Enchantment",
+      "text": "Skip your draw step.\nAt the beginning of your end step, you may pay any amount of life. If you do, draw that many cards.\nYour maximum hand size is five.\nIf a card or token would be put into your graveyard from anywhere, exile it instead.",
+      "job": "engine",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "One big payment at each of your end steps: a refill, or the whole pile at once.",
+      "partners": [
+        "Dark Ritual",
+        "Doomsday",
+        "Emergence Zone"
+      ],
+      "bad": "It exiles what would go to your graveyard, so Yawgmoth's Will and Academy Rector stop working. Never pay more life than your library has cards.",
+      "without": "One fewer engine if Necropotence is removed."
+    },
+    {
       "name": "Pithing Needle",
       "qty": 1,
       "cost": "{1}",
@@ -1308,7 +1309,7 @@
       "role": "While it is on the battlefield you cannot lose the game.",
       "partners": [
         "Tinker",
-        "Ad Nauseam",
+        "Yawgmoth's Bargain",
         "Near-Death Experience"
       ],
       "bad": "Seven mana to hard cast, and it phases out with Teferi's Protection.",
@@ -1841,7 +1842,7 @@
         "Necropotence"
       ],
       "bad": "Six mana. Alone, it can never pay more life than your library has cards.",
-      "without": "Removal on Necropotence leaves you with no engine."
+      "without": "Removal on Necropotence leaves you with only Necrodominance."
     },
     {
       "name": "Yawgmoth's Will",
@@ -2067,6 +2068,7 @@
     "engine": [
       "Necropotence",
       "Yawgmoth's Bargain",
+      "Necrodominance",
       "Brainstorm",
       "Ponder",
       "Preordain",
@@ -2472,7 +2474,7 @@
         "Overgrown Tomb",
         "Near-Death Experience",
         "Diabolic Tutor",
-        "Ad Nauseam",
+        "Garth One-Eye",
         "Platinum Angel",
         "Yawgmoth's Bargain"
       ],

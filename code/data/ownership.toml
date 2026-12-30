@@ -639,12 +639,14 @@ missing = []
 # 2026-12-11 (JD, later): Diabolic Tutor (`have`; his second copy stays in the Emet-Selch deck, so its `copies` is 1 again and the freed copy leaves no spare record) out for Varragoth, Bloodsky Sire (`have`, PROVISIONAL: JD owns it, recorded in the dissolved Gix box; he has not confirmed this section or given a printing). Night's Whisper `copies` is now 2 (the Bontu deck's copy left, see the mikaeus section).
 # 2026-12-11 (JD): the karn_gilded box becomes the thraximundar deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 # 2026-12-29 (JD, from their own tagged list of this deck, a tag and a printing on each card; no list change): statuses and printings re-recorded from it (Have and Getting are `have`: JD: "getting means owned"; proxy is `proxy`). `proxy` => `have`: Ancient Tomb; Bloodthirsty Conqueror; Chrome Mox; Crypt Ghast; Dark Ritual; Demonic Tutor; Gravecrawler; Mana Vault; Necropotence; Nim Deathmantle; Vampiric Tutor. Tagged Getting: Gravecrawler. Proxies 1.
+# 2026-12-29 (JD, after the tagged list; list change only, not simulated): Infernal Tribute (`have`; no deck now, JD keeps the card) out for Ad Nauseam (`have`: JD's copy, from the Arzakon deck, with its printing). Proxies 1.
 confirmed = "2026-12-29"
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Anguished Unmaking; Caves of Koilos; Dictate of Erebos. Proxies 14.
 # 2026-12-27 (JD, from their own tagged list of this deck; list change only, not simulated): statuses and printings re-recorded from it (Have and Getting are `have`; proxy and no tag are `proxy`). No list or status change. Proxies 14.
 # 2026-12-28 (JD; list change only, not simulated): the Mikaeus deck is merged into this deck: the list is the Mikaeus list with Lurrus of the Dream-Den as commander and thirteen swaps (`decklists/CHANGELOG.md`); statuses of the cards that stay come from `[deck.mikaeus]`, which is removed, those of the incoming cards from the old Lurrus list. Sol Ring `proxy` => `have` (the old Lurrus copy). The earlier comments in this section describe the old sacrifice-lock list.
 # 2026-12-28 (JD, later; list change only, not simulated): Reassembling Skeleton (`have`; no deck now, no spare record) out for Marauding Blight-Priest (`have`: JD's second copy, from the Mikaeus deck).
 have = [
+  "Ad Nauseam",
   "Ancient Tomb",
   "Animate Dead",
   "Ashnod's Altar",
@@ -678,7 +680,6 @@ have = [
   "Hypnotic Specter",
   "Imperial Seal",
   "Infernal Grasp",
-  "Infernal Tribute",
   "Jadar, Ghoulcaller of Nephalia",
   "Jet Medallion",
   "K'rrik, Son of Yawgmoth",
@@ -844,6 +845,7 @@ missing = []
 # 2026-12-18 (JD, from his physical Arzakon list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. No list change. Status changes: `have` => `proxy`: Snuff Out.
 # 2026-12-18 (JD, plan approved 2026-12-18; list change only, not simulated): Solve the Equation (`proxy`; no deck now, no spare record) out for Planar Collapse (`have`: one of JD's two copies, the other has no deck and no spare record; the printing line is the Tymna/Esior box's tagged copy, ulg 18, PROVISIONAL: confirm both copies are the same printing). A package change: a tutor becomes insurance against creature aggro.
 # 2026-12-29 (JD, from their own tagged list of this deck, a tag and a printing on each card; no list change): statuses and printings re-recorded from it (Have and Getting are `have`: JD: "getting means owned"; proxy is `proxy`). `proxy` => `have`: Basalt Monolith; Pithing Needle. `have` => `proxy`: Dark Ritual; Necropotence; Teferi's Protection; Yawgmoth's Will. Proxies 44.
+# 2026-12-29 (JD, after the tagged list; list change only, not simulated): Ad Nauseam (`have`; JD's copy moves to the Lurrus deck, its printing with it) out for Necrodominance (`proxy`: JD is getting a copy; move it to `have` with its printing when JD says it has arrived). Proxies 44 => 45.
 confirmed = "2026-12-29"
 # 2026-12-16: the key `garth` is renamed `arzakon` (the deck is the Arzakon deck); ownership unchanged. Earlier comments below name the old key.
 # 2026-12-15 (JD): his tagged list of the Arzakon deck; the deck is confirmed (every card tagged). Out, `proxy`: Coalition Relic, Imperial Recruiter, Mind Stone, Mother of Runes, Veil of Summer. In: Mana Crypt, Dockside Extortionist, Tinker (his own copies, `have`, moved here from the Scion deck, with their printings), Yawgmoth's Bargain (`have`) and Blightsteel Colossus (`proxy`: his real copy stays in the Karn Reforged deck). Twenty-one cards flipped from `proxy` to `have` with his tags (including Garth One-Eye, Doomsday, Necropotence, Near-Death Experience and Yawgmoth's Will). Four Commander-banned cards are waived in `allow_banned`. List change only, not simulated.
@@ -856,7 +858,6 @@ confirmed = "2026-12-29"
 # 2026-12-27 (JD, from their own tagged list of this deck; list change only, not simulated): statuses and printings re-recorded from it (Have and Getting are `have`; proxy and no tag are `proxy`). Out => in: Voice of Victory (`proxy`) => Snap (`have`). Proxies 43 => 42.
 # 2026-12-29 (JD; list change only, not simulated): Intuition (`proxy`) out for Pithing Needle (`proxy`, PROVISIONAL then; JD's list of the same day settles it).
 have = [
-  "Ad Nauseam",
   { card = "Arcane Signet", copies = 4 },
   "Arzakon",
   "Basalt Monolith",
@@ -930,6 +931,7 @@ proxy = [
   "Misty Rainforest",
   "Mox Diamond",
   "Mystical Tutor",
+  "Necrodominance",
   "Necropotence",
   "Overgrown Tomb",
   "Pact of Negation",

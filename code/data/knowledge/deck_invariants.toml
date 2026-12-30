@@ -40,10 +40,10 @@ source = "guide: The combo turn (the pile); JD answer 25"
 [[deck.arzakon.invariant]]
 name = "Life-for-cards engines"
 count = "cards"
-cards = ["Necropotence", "Yawgmoth's Bargain"]
-min = 2
-why = "Both turn life into cards; Bargain is the only other engine if Necropotence is removed."
-source = "guide: At a glance (The engine; Weak to), What to tutor for"
+cards = ["Necropotence", "Yawgmoth's Bargain", "Necrodominance"]
+min = 3
+why = "Each turns life into cards; Bargain and Necrodominance are the other engines if Necropotence is removed."
+source = "guide: At a glance (The engine; Weak to), What to tutor for; floor raised from 2 to 3 by JD 2026-12-29"
 
 [[deck.arzakon.invariant]]
 name = "Tutors that find Doomsday"
