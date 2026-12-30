@@ -74,6 +74,7 @@ fn activated_label(label: &str) -> bool {
                 | "otharri, suns' glory (return from the graveyard)"
                 | "return crown of skemfar to hand"
                 | "postmortem professor (return)"
+                | "earthquake dragon: back to hand"
         )
         || label == crate::impls::exigent_doom::LABEL
 }
@@ -135,18 +136,29 @@ fn instant_ability(label: &str) -> bool {
 /// plain cast is left out).
 pub fn gy_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.gy_options) else { return Ok(vec![]) };
-    if !timing_ok(g, p, c) || crate::engine::values::silenced(g, p) {
-        return Ok(vec![]);
-    }
-    let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
+    let (on_time, silenced) = (timing_ok(g, p, c), crate::engine::values::silenced(g, p));
+    let options = f(g, c, p, Some(false))?;
+    // an ability is not cast: "can't cast" does not stop it, and most of these may be used at any time
+    let usable = |g: &Game, label: &str| {
+        let timing = if activated_label(label) { on_time || !sorcery_ability(label) } else { on_time && !silenced };
+        timing && hand_activation_problem(g, p, c, label).is_none()
+    };
+    let mut out: Vec<(String, Opt)> = options
         .into_iter()
-        .filter(|o| o.act.is_some() && !plain_cast(o, c) && hand_activation_problem(g, p, c, &o.label).is_none())
+        .filter(|o| o.act.is_some() && !plain_cast(o, c) && usable(g, &o.label))
         .map(|o| (named(g, c, &o.label), o))
         .collect();
     if out.is_empty() {
-        out.extend(forced_gy(g, c).filter(|(_, o)| hand_activation_problem(g, p, c, &o.label).is_none()));
+        out.extend(forced_gy(g, c).filter(|(_, o)| usable(g, &o.label)));
     }
     Ok(out)
+}
+
+/// the graveyard abilities that are used only as a sorcery (unearth and encore by their rules, Gryff's Boon by its text)
+fn sorcery_ability(label: &str) -> bool {
+    let l = label.to_lowercase();
+    l.split(|c: char| !c.is_ascii_alphabetic()).any(|w| matches!(w, "unearth" | "encore"))
+        || l == "gryff's boon (graveyard)"
 }
 
 /// The hook options of land l.
@@ -248,6 +260,13 @@ fn forced_gy(g: &Game, c: CardId) -> Option<(String, Opt)> {
             forced("mayhem {B}: cast it from your graveyard (discarded this turn)", kefka::mayhem_go, n)
         }
         "Reassembling Skeleton" => forced("{1}{B}: return it to the battlefield tapped", t3::skeleton_go, n),
+        "Earthquake Dragon" => forced("Earthquake Dragon: back to hand", crate::impls::t45_miirym::earthquake_go, n),
+        "Multani, Yavimaya's Avatar" => forced("Multani (graveyard)", crate::impls::partials::multani_go, n),
+        "Crown of Skemfar" => forced("return Crown of Skemfar to hand", crate::impls::t12_lathril::crown_go, n),
+        "Otharri, Suns' Glory" => {
+            forced("Otharri, Suns' Glory (return from the graveyard)", crate::impls::t12_isshin::otharri_return, n)
+        }
+        "Postmortem Professor" => forced("Postmortem Professor (return)", kefka::professor_go, n),
         _ => return None,
     })
 }

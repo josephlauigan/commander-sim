@@ -1498,7 +1498,11 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     }
     for c in g.player(p).gy.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.gy_options) {
-            o.extend(f(g, c, p, post)?);
+            o.extend(
+                f(g, c, p, post)?
+                    .into_iter()
+                    .filter(|o| crate::human::alt::hand_activation_problem(g, p, c, &o.label).is_none()),
+            );
         }
     }
     o.extend(crate::impls::t12_windgrace::emblem_retrace_options(g, p, post)?); // --- urdragon: Wrenn and Six's emblem

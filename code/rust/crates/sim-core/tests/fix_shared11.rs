@@ -551,3 +551,70 @@ fn amazing_acrobatics_as_the_attacker_taps_blockers_whose_wards_it_can_pay() {
     sim_core::cardcode::hand_attack(&mut g, P, &atk, Q).unwrap();
     assert!(!g.perm(warded).tapped && g.perm(a).tapped && g.perm(b).tapped, "{:?}", g.log);
 }
+
+// ------------------------------------------------------------------ item 5: graveyard abilities
+fn to_gy(g: &mut Game, p: PlayerId, name: &str) -> CardId {
+    let c = take(g, p, name);
+    g.player_mut(p).gy.push(c);
+    c
+}
+
+fn needle(g: &mut Game, c: CardId) {
+    let n = perm(g, Q, "Pithing Needle");
+    g.perm_mut(n).data.set(DataKey::Imprint, Val::Card(c));
+}
+
+#[test]
+fn ai_graveyard_abilities_respect_pithing_needle() {
+    for name in ["Reconstructed Thopter", "Earthquake Dragon"] {
+        for needled in [false, true] {
+            let mut g = four();
+            let c = to_gy(&mut g, P, name);
+            lands(&mut g, P, "Forest", 18, false);
+            if needled {
+                needle(&mut g, c);
+            }
+            let s = Situation::new(&g, P);
+            let post = if name == "Earthquake Dragon" { None } else { Some(false) };
+            let offered = brain::hook_options(&mut g, P, &s, post).unwrap().iter().any(|o| o.label.contains(name));
+            assert_eq!(offered, !needled, "{name} needled={needled}");
+        }
+    }
+}
+
+fn gy_labels(g: &mut Game, c: CardId) -> Vec<String> {
+    sim_core::human::alt::gy_alts(g, P, c).unwrap().into_iter().map(|x| x.0).collect()
+}
+
+#[test]
+fn a_person_is_offered_the_graveyard_abilities_the_ai_holds_back() {
+    for name in ["Earthquake Dragon", "Crown of Skemfar", "Otharri, Suns' Glory", "Multani, Yavimaya's Avatar"] {
+        for needled in [false, true] {
+            let mut g = four();
+            g.active = Some(Q); // every one of them is usable at any time
+            let c = to_gy(&mut g, P, name);
+            if needled {
+                needle(&mut g, c);
+            }
+            person(&mut g, P, |_| None);
+            assert_eq!(!gy_labels(&mut g, c).is_empty(), !needled, "{name} needled={needled}");
+        }
+    }
+}
+
+#[test]
+fn a_person_chooses_the_land_earthquake_dragon_sacrifices() {
+    let mut g = four();
+    let c = to_gy(&mut g, P, "Earthquake Dragon");
+    lands(&mut g, P, "Forest", 3, false);
+    let waste = lands(&mut g, P, "Wastes", 1, false)[0];
+    g.player_mut(P).pool.add('G', 3); // a person pays from their pool
+    let h = person(&mut g, P, |_| Some("Wastes".into()));
+    let ways = sim_core::human::alt::gy_alts(&mut g, P, c).unwrap();
+    assert_eq!(ways.len(), 1);
+    assert_eq!(sim_core::human::alt::run(&mut g, P, c, &ways[0].1).unwrap(), None);
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.player(P).lands.contains(&waste), "{:?}", h.asked());
+    assert_eq!(g.player(P).lands.len(), 3);
+    assert!(g.player(P).hand.contains(&c));
+}

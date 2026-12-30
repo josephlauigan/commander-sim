@@ -2697,7 +2697,7 @@ fn multani(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<
     Ok(vec![opt_plan(1.5, "Multani (graveyard)".into(), multani_go, c.0 as i64)])
 }
 
-fn multani_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn multani_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 1, "G", false) || g.player(p).lands.len() < 2 {
         return Ok(false);
@@ -2709,6 +2709,16 @@ fn multani_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         (!x.tapped, g.db.get(x.card()).tags.str(Tag::C).map_or(0, |s| s.chars().count()))
     };
     lands.sort_by_key(|&l| key(g, l)); // stable, as Python's sorted
+    if crate::human::is_human(g, p) {
+        // which two lands go back is theirs
+        let mut left = std::mem::take(&mut lands);
+        for i in 1..=2 {
+            let prompt = format!("Multani: return which land to your hand? ({i} of 2)");
+            let Some(l) = crate::human::cards::pick_perm(g, p, "choose", &prompt, &left, None)? else { break };
+            left.retain(|&x| x != l);
+            lands.push(l);
+        }
+    }
     for l in lands.into_iter().take(2) {
         crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Hand));
     }

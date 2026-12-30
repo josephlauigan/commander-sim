@@ -386,9 +386,25 @@ fn otharri_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     }])
 }
 
-fn otharri_return(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn otharri_return(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let Some(r) = rebel(g, p) else { return Ok(false) };
+    let rebel = if crate::human::is_human(g, p) {
+        // which Rebel to tap is theirs
+        let rebels: Vec<PermId> =
+            creatures_of(g, p).into_iter().filter(|&m| !g.perm(m).tapped && has_type(g, m, "rebel")).collect();
+        if rebels.is_empty() || !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "RW", false) {
+            None
+        } else {
+            let prompt = "Otharri: tap which untapped Rebel?";
+            let Some(r) = crate::human::cards::pick_perm(g, p, "choose", prompt, &rebels, Some("cancel"))? else {
+                return Ok(true);
+            };
+            Some(r)
+        }
+    } else {
+        rebel(g, p)
+    };
+    let Some(r) = rebel else { return Ok(false) };
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "RW", false) || !pay(g, p, 2, "RW", false)? {
         return Ok(false);
     }

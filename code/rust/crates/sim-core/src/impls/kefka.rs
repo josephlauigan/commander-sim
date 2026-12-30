@@ -1012,12 +1012,30 @@ fn professor_fodder(g: &Game, p: PlayerId) -> Option<CardId> {
     min_by(&cs, |x| g.db.get(x).cmc as f64)
 }
 
-fn professor_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn professor_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let Some(f) = professor_fodder(g, p) else { return Ok(false) };
     if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "B", false) {
         return Ok(false);
     }
+    let fodder = if crate::human::is_human(g, p) {
+        // which instant or sorcery to exile is theirs
+        let cs: Vec<CardId> =
+            g.player(p).gy.iter().copied().filter(|&x| g.db.get(x).instant || g.db.get(x).sorcery).collect();
+        let labels: Vec<String> = cs.iter().map(|&x| cname(g, x).to_string()).collect();
+        let prompt = "Postmortem Professor: exile which instant or sorcery card?";
+        let k = if cs.is_empty() {
+            None
+        } else {
+            let Some(k) = crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("cancel"), None)? else {
+                return Ok(true);
+            };
+            Some(k)
+        };
+        k.map(|k| cs[k])
+    } else {
+        professor_fodder(g, p)
+    };
+    let Some(f) = fodder else { return Ok(false) };
     pay_spell(g, p, c, 1, "B", false)?;
     remove_card(&mut g.player_mut(p).gy, f);
     g.player_mut(p).exile.push(f);

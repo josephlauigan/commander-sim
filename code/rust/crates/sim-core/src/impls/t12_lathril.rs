@@ -292,7 +292,7 @@ fn crown_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
     Ok(vec![opt])
 }
 
-fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "G", false) {
         return Ok(false);

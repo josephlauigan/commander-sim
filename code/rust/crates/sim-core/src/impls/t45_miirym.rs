@@ -228,9 +228,25 @@ fn earthquake_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }])
 }
 
-fn earthquake_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn earthquake_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let Some(l) = crate::impls::t3_korvold::worst_land(g, p) else { return Ok(false) };
+    let land = if crate::human::is_human(g, p) {
+        // which land to sacrifice is theirs
+        let lands: Vec<PermId> =
+            g.player(p).lands.clone().into_iter().filter(|&l| can_pay_without(g, p, l, 2, "G")).collect();
+        if !lands.is_empty() && g.player(p).gy.contains(&c) {
+            let prompt = "Earthquake Dragon: sacrifice which land?";
+            let Some(l) = crate::human::cards::pick_perm(g, p, "choose", prompt, &lands, Some("cancel"))? else {
+                return Ok(true);
+            };
+            Some(l)
+        } else {
+            None
+        }
+    } else {
+        crate::impls::t3_korvold::worst_land(g, p)
+    };
+    let Some(l) = land else { return Ok(false) };
     if !g.player(p).gy.contains(&c) || !pay_without(g, p, l, 2, "G")? {
         return Ok(false);
     }
