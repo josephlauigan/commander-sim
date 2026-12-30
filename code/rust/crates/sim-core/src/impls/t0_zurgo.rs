@@ -946,10 +946,14 @@ fn most_creatures(g: &Game, p: PlayerId) -> (PlayerId, i32) {
     best
 }
 
-/// the opposing creature `n` damage kills that is worth the most
-fn burn_target(g: &Game, p: PlayerId, n: i32, spell: Option<CardId>) -> Option<PermId> {
-    let tg: Vec<PermId> =
-        legal_targets(g, p, &format!("dmg{n}"), "c", false, spell).into_iter().filter(|&m| etgh(g, m) <= n).collect();
+/// the opposing creature `n` damage from c kills that is worth the most, of those whose ward p can pay
+fn burn_target(g: &Game, p: PlayerId, n: i32, c: CardId) -> Option<PermId> {
+    let cols = g.db.get(c).colors;
+    let tg: Vec<PermId> = legal_targets(g, p, &format!("dmg{n}"), "c", false, None)
+        .into_iter()
+        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m) && etgh(g, m) <= n)
+        .filter(|&m| crate::engine::ward::pays_all(g, p, &[m]))
+        .collect();
     max_by(&tg, |m| pval(g, m))
 }
 
@@ -959,8 +963,7 @@ fn will_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let both = commander_out(g, p);
     let (_, theirs) = most_creatures(g, p);
     let mine = creatures(g, p).len() as i32;
-    let dmg_a = burn_target(g, p, mine + theirs, Some(c)).map_or(0.0, |m| pval(g, m));
-    let dmg_b = burn_target(g, p, mine, Some(c)).map_or(0.0, |m| pval(g, m));
+    let dmg_b = burn_target(g, p, mine, c).map_or(0.0, |m| pval(g, m));
     let (do_tokens, do_burn) = if both {
         (theirs > 0, true)
     } else if dmg_b >= 3.0 && dmg_b >= 0.8 * theirs as f64 {
@@ -968,23 +971,28 @@ fn will_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     } else {
         (theirs > 0, false)
     };
-    let _ = dmg_a;
-    if do_tokens {
-        let (_, n) = most_creatures(g, p);
-        let spec = Tokens {
-            warrior: true,
-            color: Some(Colors::from_letters("R")),
-            types: vec!["warrior"],
-            ..Tokens::new(n.max(0) as u32, 1)
-        };
-        make_tokens(g, p, spec)?;
-    }
-    if do_burn {
-        let n = creatures(g, p).len() as i32;
-        if let Some(t) = burn_target(g, p, n, Some(c)) {
+    // the target is chosen as the spell is cast (CR 601.2c), for the creatures there will be: an unpaid ward counters
+    // the tokens too
+    let made = if do_tokens { crate::engine::repl::creature_tokens(g, p, theirs.max(0) as u32) as i32 } else { 0 };
+    let target = if do_burn { burn_target(g, p, mine + made, c) } else { None };
+    let targets: Vec<PermId> = target.into_iter().collect();
+    crate::engine::damage::with_targets(g, p, &targets, |g| {
+        if do_tokens {
+            let (_, n) = most_creatures(g, p);
+            let spec = Tokens {
+                warrior: true,
+                color: Some(Colors::from_letters("R")),
+                types: vec!["warrior"],
+                ..Tokens::new(n.max(0) as u32, 1)
+            };
+            make_tokens(g, p, spec)?;
+        }
+        if let Some(t) = target.filter(|&t| g.perm(t).on_bf) {
+            let n = creatures(g, p).len() as i32;
             apply_removal(g, Some(p), t, &format!("dmg{n}"), Some(c))?;
         }
-    }
+        Ok(())
+    })?;
     Ok("gy")
 }
 
@@ -993,17 +1001,27 @@ fn will_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let (_, theirs) = most_creatures(g, p);
     let mine = creatures(g, p).len() as i32;
     let tokens = theirs as f64 * 0.8;
-    let burn = burn_target(g, p, mine, Some(c)).map_or(0.0, |m| pval(g, m));
+    let paid = crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c));
+    let burn = paid.and_then(|g| burn_target(&g, p, mine, c).map(|m| pval(&g, m))).unwrap_or(0.0);
     let v = if both { tokens + burn } else { tokens.max(burn) };
     if v < 3.0 { 0 } else { (35.0 + 5.0 * v).min(75.0) as i32 }
+}
+
+/// the opposing creatures Eliminate the Competition can destroy, best first
+fn eliminate_cands(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
+    let cols = g.db.get(c).colors;
+    let mut tg: Vec<PermId> = legal_targets(g, p, "destroy", "c", false, None)
+        .into_iter()
+        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m))
+        .collect();
+    tg.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+    tg
 }
 
 /// Eliminate the Competition: as an additional cost sacrifice X creatures; destroy X target creatures. The AI picks X
 /// (the cheapest bodies for the best targets) when it casts the spell (`eliminate_options`).
 fn eliminate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let mut tg = legal_targets(g, p, "destroy", "c", false, Some(c));
-    tg.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    tg.truncate(ctx.x.max(0) as usize);
+    let tg = crate::engine::ward::pick_n(g, p, &eliminate_cands(g, p, c), ctx.x.max(0) as usize);
     crate::engine::damage::with_targets(g, p, &tg, |g| {
         for &t in &tg {
             apply_removal(g, Some(p), t, "destroy", Some(c))?;
@@ -1013,24 +1031,31 @@ fn eliminate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym
     Ok("gy")
 }
 
-/// (X, value of what dies, what it costs): sacrificing the cheapest creatures for the best targets while each trade
-/// is worth it
+/// (X, value of what dies, less what it costs): sacrificing the cheapest creatures for the best targets while each
+/// trade is worth it and the wards of the targets can all be paid
 fn eliminate_plan(g: &Game, p: PlayerId, c: CardId) -> (usize, f64) {
-    let mut tg: Vec<f64> = legal_targets(g, p, "destroy", "c", false, Some(c)).iter().map(|&m| pval(g, m)).collect();
-    tg.sort_by(|a, b| b.total_cmp(a));
-    let mut fod: Vec<f64> = creatures(g, p)
-        .into_iter()
-        .filter(|&m| !g.perm(m).is_cmd && !crate::engine::values::no_sac(g, m))
-        .map(|m| pval(g, m))
-        .collect();
-    fod.sort_by(|a, b| a.total_cmp(b));
-    let mut x = 0;
-    let mut gain = 0.0;
-    while x < tg.len() && x < fod.len() && tg[x] >= fod[x] + 1.5 {
-        gain += tg[x] - fod[x];
-        x += 1;
+    let tg = eliminate_cands(g, p, c);
+    let mut fod: Vec<PermId> =
+        creatures(g, p).into_iter().filter(|&m| !g.perm(m).is_cmd && !crate::engine::values::no_sac(g, m)).collect();
+    fod.sort_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
+    for x in (1..=tg.len().min(fod.len())).rev() {
+        let paid = crate::engine::ward::once_paid(g, p, |g| {
+            if !crate::engine::ward::pay_printed(g, p, c)? {
+                return Ok(false);
+            }
+            for &f in &fod[..x] {
+                die(g, f, "sac")?;
+            }
+            Ok(true)
+        });
+        let Some(paid) = paid else { continue };
+        let got = crate::engine::ward::pick_n(&paid, p, &tg, x);
+        let trades: Vec<f64> = got.iter().zip(&fod).map(|(&t, &f)| pval(g, t) - pval(g, f)).collect();
+        if trades.len() == x && trades.iter().all(|&v| v >= 1.5) {
+            return (x, trades.iter().sum());
+        }
     }
-    (x, gain)
+    (0, 0.0)
 }
 
 fn eliminate_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {

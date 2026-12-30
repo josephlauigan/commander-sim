@@ -561,16 +561,17 @@ fn strings_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> 
     let mut targets: Vec<PermId> = if untap {
         mine.into_iter().take(2).flat_map(|(m, l)| m.into_iter().chain(l)).collect()
     } else {
+        let cols = g.db.get(c).colors;
         g.opps(p)
             .flat_map(|q| g.player(q).perms.iter().copied())
             .filter(|&m| {
-                g.perm(m).on_bf && !g.perm(m).phased && !g.perm(m).tapped && g.is_creature(m) && !untargetable(g, m)
+                crate::impls::common::may_target_colors(g, p, cols, m) && !g.perm(m).tapped && g.is_creature(m)
             })
             .collect()
     };
     if !untap {
         targets.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-        targets.truncate(2);
+        targets = crate::engine::ward::pick_n(g, p, &targets, 2);
     }
     let mut dest = "gy";
     crate::engine::damage::with_targets(g, p, &targets, |g| {

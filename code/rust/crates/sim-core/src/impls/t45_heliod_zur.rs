@@ -50,7 +50,7 @@ use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{epow, pval, untargetable};
+use crate::engine::values::{epow, pval};
 use crate::engine::zones::{Enter, Tokens, draw, enter, enter_token_copy, exile_perm, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -189,12 +189,13 @@ fn well_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
 
 // ================================================================== Heliod's Intervention
 /// the opposing artifacts and enchantments worth destroying, best first
-fn intervention_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+fn intervention_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
+    let cols = g.db.get(c).colors;
     let mut ts: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| live(g, m) && (is_artifact(g, m) || card_has(g, m, Types::ENCHANTMENT)) && !untargetable(g, m))
-        .filter(|&m| pval(g, m) >= 1.5)
+        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m))
+        .filter(|&m| (is_artifact(g, m) || card_has(g, m, Types::ENCHANTMENT)) && pval(g, m) >= 1.5)
         .collect();
     ts.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     ts
@@ -220,10 +221,18 @@ fn intervention_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
         return Ok(vec![]);
     }
     let mut out = vec![];
-    let ts = intervention_targets(g, p);
-    let x = (ts.len() as i32).min(max_x);
+    let cands = intervention_targets(g, p, c);
+    // the most targets (X) whose wards can be paid as well
+    let (x, ts) = (1..=(cands.len() as i32).min(max_x))
+        .rev()
+        .find_map(|x| {
+            let paid = crate::engine::ward::once_paid(g, p, |g| crate::ai::brain::pay_x(g, p, c, x, 1, false))?;
+            let got = crate::engine::ward::pick_n(&paid, p, &cands, x as usize);
+            (got.len() == x as usize).then_some((x, got))
+        })
+        .unwrap_or_default();
     if x >= 2 || (x == 1 && pval(g, ts[0]) >= 4.0) {
-        let worth: f64 = ts.iter().take(x as usize).map(|&m| pval(g, m)).sum();
+        let worth: f64 = ts.iter().map(|&m| pval(g, m)).sum();
         out.push(Opt {
             utility: 0.8 + 0.45 * worth,
             label: format!("{INTERVENTION}: destroy {x}"),
@@ -260,7 +269,8 @@ fn intervention_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 fn intervention_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if ctx.rem_kind == Some("destroy") {
-        let targets: Vec<_> = intervention_targets(g, p).into_iter().take(ctx.x.max(0) as usize).collect();
+        let cands = intervention_targets(g, p, c);
+        let targets = crate::engine::ward::pick_n(g, p, &cands, ctx.x.max(0) as usize);
         crate::engine::damage::with_targets(g, p, &targets, |g| {
             for &m in &targets {
                 if live(g, m) {

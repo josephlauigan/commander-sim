@@ -1550,14 +1550,31 @@ fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// the second).
 fn dust(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let t = ctx.target;
-    if let Some(t) = t
-        && on_bf(g, t)
-        && !untargetable(g, t)
-    {
-        apply_removal(g, Some(p), t, "exile", Some(c))?;
-    }
+    // both targets are chosen before anything is exiled (CR 601.2c): the second one's unpaid ward counters all of it
+    let t2 = dust_second(g, p, t)?;
+    let targets: Vec<PermId> = t.iter().chain(t2.iter()).copied().collect();
+    crate::engine::damage::with_targets(g, p, &targets, |g| {
+        if let Some(t) = t
+            && on_bf(g, t)
+            && !untargetable(g, t)
+        {
+            apply_removal(g, Some(p), t, "exile", Some(c))?;
+        }
+        if let Some(t2) = t2
+            && on_bf(g, t2)
+        {
+            apply_removal(g, Some(p), t2, "exile", Some(c))?;
+        }
+        Ok(())
+    })?;
+    Ok("gy")
+}
+
+/// Return to Dust's second target, in your own main phase: a person's choice, the AI's best opposing one whose ward it
+/// can pay
+fn dust_second(g: &Game, p: PlayerId, t: Option<PermId>) -> Res<Option<PermId>> {
     if g.active != Some(p) || !in_main(g) {
-        return Ok("gy");
+        return Ok(None);
     }
     let mut cands = vec![];
     for q in g.players.iter().filter(|q| q.alive) {
@@ -1575,26 +1592,16 @@ fn dust(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             }
         }
     }
-    let t2 = if human_of(g, p).is_some() {
+    if human_of(g, p).is_some() {
         if cands.is_empty() {
-            return Ok("gy");
+            return Ok(None);
         }
-        cards::pick_perm(
-            g,
-            p,
-            "target",
-            "Return to Dust (main phase): exile up to one other artifact or enchantment?",
-            &cands,
-            Some("no second target"),
-        )?
-    } else {
-        let theirs: Vec<PermId> = cands.into_iter().filter(|&m| g.perm(m).owner != p).collect();
-        max_by(&theirs, |m| pval(g, m)).filter(|&m| pval(g, m) >= 1.0)
-    };
-    if let Some(t2) = t2 {
-        apply_removal(g, Some(p), t2, "exile", Some(c))?;
+        let ask = "Return to Dust (main phase): exile up to one other artifact or enchantment?";
+        return cards::pick_perm(g, p, "target", ask, &cands, Some("no second target"));
     }
-    Ok("gy")
+    let mut theirs: Vec<PermId> = cands.into_iter().filter(|&m| g.perm(m).owner != p && pval(g, m) >= 1.0).collect();
+    theirs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+    Ok(crate::engine::ward::pick_n(g, p, &theirs, 1).first().copied())
 }
 
 /// Unbreakable Formation: your creatures gain indestructible; cast in your main phase, also a +1/+1 counter and

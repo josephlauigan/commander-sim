@@ -1603,6 +1603,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             Face(PlayerId),
             Perm(PermId),
         }
+        let red = crate::cards::Colors::from_letters("R");
         let mut cands: Vec<(f64, Tgt)> = vec![];
         for q in crate::engine::choice::target_opps(g, p) {
             let life = g.player(q).life;
@@ -1616,18 +1617,25 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         for q in g.opps(p).collect::<Vec<_>>() {
             for &m in &g.player(q).perms {
                 if g.is_creature(m)
-                    && !g.perm(m).phased
                     && etgh(g, m) <= eff
                     && pval(g, m) >= 3.0
-                    && !untargetable(g, m)
+                    && crate::impls::common::may_target_colors(g, p, red, m)
                 {
                     cands.push((1.5 * pval(g, m), Tgt::Perm(m)));
                 }
             }
         }
         cands.sort_by(|a, b| b.0.total_cmp(&a.0)); // stable, highest first
-        crate::engine::removal::at_once(g, |g| {
-            for (_, tgt) in cands.into_iter().take(x as usize) {
+        // one spell: only the permanents whose wards it can pay together, all settled before any damage
+        let perms: Vec<PermId> =
+            cands.iter().filter_map(|c| if let Tgt::Perm(m) = c.1 { Some(m) } else { None }).collect();
+        let paid = crate::engine::ward::pick_n(g, p, &perms, x as usize);
+        cands.retain(|c| !matches!(c.1, Tgt::Perm(m) if !paid.contains(&m)));
+        cands.truncate(x as usize);
+        let targets: Vec<PermId> =
+            cands.iter().filter_map(|c| if let Tgt::Perm(m) = c.1 { Some(m) } else { None }).collect();
+        crate::engine::damage::with_targets(g, p, &targets, |g| {
+            for (_, tgt) in cands {
                 match tgt {
                     Tgt::Face(q) => lose_life(g, q, dmg, Some(p), "burn", None)?,
                     Tgt::Perm(m) if g.perm(m).on_bf => apply_removal(g, Some(p), m, &format!("dmg{dmg}"), Some(c))?,

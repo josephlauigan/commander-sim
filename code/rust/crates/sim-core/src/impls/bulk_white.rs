@@ -1086,31 +1086,29 @@ fn lay_down_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
 }
 
 // ================================================================== Repel the Darkness
-/// the creatures Repel the Darkness taps: the opponents' most dangerous untapped ones (at most two)
-fn repel_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+/// the creatures Repel the Darkness taps: `first` (the chosen target) and the opponents' most dangerous untapped
+/// ones, at most two in all, whose wards can be paid
+fn repel_targets(g: &Game, p: PlayerId, c: CardId, first: Option<PermId>) -> Vec<PermId> {
+    let cols = g.db.get(c).colors;
     let mut cands: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied().collect::<Vec<_>>())
-        .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !untargetable(g, m))
+        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m) && g.is_creature(m) && !g.perm(m).tapped)
         .collect();
     cands.sort_by(|&a, &b| epow(g, b).cmp(&epow(g, a)));
-    cands.truncate(2);
-    cands
+    if let Some(t) = first {
+        cands.retain(|&m| m != t);
+        cands.insert(0, t);
+    }
+    crate::engine::ward::pick_n(g, p, &cands, 2)
 }
 
 /// Tap up to two target creatures. Draw a card.
-fn repel_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let tg: Vec<PermId> = match ctx.target {
-        Some(t) if live(g, t) => {
-            let mut v = vec![t];
-            v.extend(repel_targets(g, p).into_iter().filter(|&m| m != t).take(1));
-            v
-        }
-        _ => repel_targets(g, p),
-    };
+fn repel_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let tg = repel_targets(g, p, c, ctx.target.filter(|&t| live(g, t)));
     crate::engine::damage::with_targets(g, p, &tg, |g| {
         for &m in &tg {
-            if live(g, m) && !untargetable(g, m) && crate::engine::ward::pay_ward(g, p, m)? {
+            if live(g, m) && !untargetable(g, m) {
                 g.perm_mut(m).tapped = true;
                 crate::glog!(g, "    {} is tapped", g.perm(m).name);
             }
@@ -1126,7 +1124,8 @@ fn repel_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     if !can_pay_spell(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let blockers = repel_targets(g, p);
+    let paid = crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c));
+    let blockers = paid.map_or(vec![], |g| repel_targets(&g, p, c, None));
     let attackers =
         creatures(g, p).into_iter().filter(|&m| !g.perm(m).sick && !g.perm(m).tapped && epow(g, m) >= 2).count();
     let u = match post {

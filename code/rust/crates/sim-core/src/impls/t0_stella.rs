@@ -18,7 +18,7 @@ use crate::engine::cast::{cast_card, casts_this_turn, copy_spell, is_casts, spel
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
-use crate::engine::removal::{apply_removal, legal_targets};
+use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
@@ -557,20 +557,21 @@ fn bombard_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 // ================================================================== Baral's Expertise
 const BARAL: &str = "Baral's Expertise";
 
-/// the artifacts and creatures worth returning: opposing ones by value
+/// the artifacts and creatures worth returning: up to three opposing ones by value whose wards it can pay
 fn baral_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
-    let mut tg: Vec<PermId> = legal_targets(g, p, "bounce", "nl", false, Some(c))
-        .into_iter()
+    let cols = g.db.get(c).colors;
+    let mut tg: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| {
-            let x = g.perm(m);
-            x.owner != p
-                && !x.token
-                && (g.is_creature(m) || x.cd.is_some_and(|cd| g.db.get(cd).types.has(Types::ARTIFACT)))
+            crate::impls::common::may_target_colors(g, p, cols, m)
+                && !g.perm(m).token
+                && (g.is_creature(m) || g.perm(m).cd.is_some_and(|cd| g.db.get(cd).types.has(Types::ARTIFACT)))
+                && pval(g, m) >= 2.0
         })
         .collect();
     tg.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    tg.truncate(3);
-    tg
+    crate::engine::ward::pick_n(g, p, &tg, 3)
 }
 
 /// the best spell with mana value 4 or less in hand to cast free
@@ -590,10 +591,19 @@ fn baral_pick(g: &Game, p: PlayerId, except: CardId) -> Option<CardId> {
 /// Return up to three target artifacts and/or creatures to their owners' hands. You may cast a spell with mana value
 /// 4 or less from your hand without paying its mana cost.
 fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    for m in baral_targets(g, p, c) {
-        if g.perm(m).on_bf && pval(g, m) >= 2.0 {
-            bounce(g, m)?;
+    let tg = baral_targets(g, p, c);
+    let mut countered = true;
+    crate::engine::damage::with_targets(g, p, &tg, |g| {
+        countered = false;
+        for &m in &tg {
+            if g.perm(m).on_bf {
+                bounce(g, m)?;
+            }
         }
+        Ok(())
+    })?;
+    if countered {
+        return Ok(intern("gy"));
     }
     if let Some(x) = baral_pick(g, p, c)
         && remove_card(&mut g.player_mut(p).hand, x)
@@ -611,8 +621,8 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
 }
 
 fn baral_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let tg = baral_targets(g, p, c);
-    let worth: f64 = tg.iter().map(|&m| pval(g, m)).filter(|&v| v >= 2.0).sum();
+    let paid = crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c));
+    let worth: f64 = paid.map_or(0.0, |g| baral_targets(&g, p, c).iter().map(|&m| pval(&g, m)).sum());
     let free = baral_pick(g, p, c).map_or(0, |x| g.db.get(x).cmc as i32);
     if free >= 3 || worth >= 8.0 { 48 + free.min(4) * 2 + (worth as i32).min(10) } else { 0 }
 }
@@ -620,27 +630,34 @@ fn baral_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
 // ================================================================== Curse of the Swine
 const SWINE: &str = "Curse of the Swine";
 
-/// the opposing creatures worth exiling (a 2/2 Boar replaces each)
-fn swine_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
-    let mut tg: Vec<PermId> = legal_targets(g, p, "exile", "c", false, Some(c))
-        .into_iter()
-        .filter(|&m| g.perm(m).owner != p && g.is_creature(m) && pval(g, m) >= 3.0)
+/// the opposing creatures worth exiling (a 2/2 Boar replaces each), best first
+fn swine_cands(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
+    let cols = g.db.get(c).colors;
+    let mut tg: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m) && g.is_creature(m) && pval(g, m) >= 3.0)
         .collect();
     tg.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     tg
+}
+
+/// the most creatures (X) p can exile and still pay their wards, with what they are worth: None for none
+fn swine_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(i32, f64)> {
+    let tg = swine_cands(g, p, c);
+    let top = (tg.len() as i32).min(max_x(g, p, c, 1, false)); // `cost_of_x`: a reducer applies to the generic part
+    (1..=top).rev().find_map(|x| {
+        let paid = crate::engine::ward::once_paid(g, p, |g| pay_x(g, p, c, x, 1, false))?;
+        let got = crate::engine::ward::pick_n(&paid, p, &tg, x as usize);
+        (got.len() == x as usize).then(|| (x, got.iter().map(|&m| pval(g, m) - 1.5).sum()))
+    })
 }
 
 fn swine_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) {
         return Ok(vec![]);
     }
-    let spare = max_x(g, p, c, 1, false); // `cost_of_x`: a reducer applies to the generic part that includes X
-    let tg = swine_targets(g, p, c);
-    let x = (tg.len() as i32).min(spare);
-    if x < 1 {
-        return Ok(vec![]);
-    }
-    let val: f64 = tg.iter().take(x as usize).map(|&m| pval(g, m) - 1.5).sum();
+    let Some((x, val)) = swine_plan(g, p, c) else { return Ok(vec![]) };
     if val < 3.0 {
         return Ok(vec![]);
     }
@@ -652,8 +669,8 @@ fn swine_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    let x = (swine_targets(g, p, c).len() as i32).min(max_x(g, p, c, 1, false));
-    if x < 1 || !pay_x(g, p, c, x, 1, false)? {
+    let Some((x, _)) = swine_plan(g, p, c) else { return Ok(false) };
+    if !pay_x(g, p, c, x, 1, false)? {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?;
@@ -662,7 +679,8 @@ fn swine_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar.
 fn swine_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let tg: Vec<_> = swine_targets(g, p, c).into_iter().take(ctx.x.max(0) as usize).collect();
+    // (the spell is paid for: the mana left is all for the wards)
+    let tg = crate::engine::ward::pick_n(g, p, &swine_cands(g, p, c), ctx.x.max(0) as usize);
     crate::engine::damage::with_targets(g, p, &tg, |g| {
         for &m in &tg {
             let q = g.perm(m).owner;

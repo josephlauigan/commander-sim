@@ -2809,9 +2809,11 @@ fn charm(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         .map(|m| (-pval(g, m), m))
         .collect();
     x1.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
-    let x1: Vec<PermId> = x1.into_iter().take(2).map(|x| x.1).collect();
     let mut faces = crate::engine::choice::target_opps(g, p);
     faces.retain(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, 1));
+    // the permanents it names, with the wards it can pay together
+    let x1: Vec<PermId> = x1.into_iter().map(|x| x.1).collect();
+    let x1 = crate::engine::ward::pick_n(g, p, &x1, 2 - faces.len().min(2));
     let ping_v = x1.iter().map(|&m| pval(g, m)).psum() + 10.0 * faces.len() as f64;
     let bn: Vec<PermId> = opps
         .iter()
@@ -2819,14 +2821,16 @@ fn charm(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         .filter(|&m| !untargetable(g, m) && !g.perm(m).phased && (g.perm(m).is_cmd || g.perm(m).token))
         .collect();
     let bv = |m: PermId| pval(g, m) * if g.perm(m).is_cmd { 1.5 } else { 1.0 };
+    let mut bn = bn;
+    bn.retain(|&m| crate::engine::ward::pays_all(g, p, &[m]));
     let b = first_max(&bn, bv);
     let bounce_v = b.map_or(0.0, bv);
     if ping_v >= 4.0f64.max(bounce_v) {
-        crate::engine::removal::at_once(g, |g| {
+        crate::engine::damage::with_targets(g, p, &x1, |g| {
             for &q in faces.iter().take(2) {
                 lose_life(g, q, 1, Some(p), "burn", None)?;
             }
-            for &m in x1.iter().take(2 - faces.len().min(2)) {
+            for &m in &x1 {
                 if g.perm(m).on_bf {
                     apply_removal(g, Some(p), m, "dmg1", Some(c))?;
                 }

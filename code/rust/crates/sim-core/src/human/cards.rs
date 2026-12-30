@@ -332,7 +332,7 @@ pub fn prismari_charm(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         if let Some(b) = b {
             hit.push(tg[b]);
         }
-        crate::engine::removal::at_once(g, |g| {
+        crate::engine::damage::with_targets(g, p, &target_perms(&hit), |g| {
             for x in hit {
                 damage(g, p, x, 1, "Prismari Charm", "burn")?;
             }
@@ -345,7 +345,10 @@ pub fn prismari_charm(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         .iter()
         .filter(|q| q.alive)
         .flat_map(|q| q.perms.iter().copied())
-        .filter(|&m| !g.perm(m).phased && !(g.perm(m).owner != p && crate::engine::values::untargetable(g, m)))
+        .filter(|&m| {
+            crate::impls::common::may_target_colors(g, p, g.db.get(c).colors, m)
+                && !crate::impls::common::is_land_object(g, m)
+        })
         .collect();
     if tg.is_empty() {
         return Ok(());
@@ -360,6 +363,11 @@ pub fn prismari_charm(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 /// a choice with the page's default 'cancel' (Python's `human.choose` default): the index, None if cancelled
 pub(super) fn pick(g: &Game, p: PlayerId, kind: &str, prompt: &str, labels: &[String]) -> Res<Option<usize>> {
     choices::choose(g, p, kind, prompt, labels, Some("cancel"), None)
+}
+
+/// the permanents among these targets (their wards are settled together)
+fn target_perms(tg: &[Target]) -> Vec<PermId> {
+    tg.iter().filter_map(|&t| if let Target::Perm(m) = t { Some(m) } else { None }).collect()
 }
 
 fn target_labels(g: &Game, p: PlayerId, tg: &[Target]) -> Vec<String> {
@@ -2265,7 +2273,7 @@ pub fn crackle(g: &mut Game, p: PlayerId, _c: CardId, ctx: &crate::state::Ctx) -
         let Some(k) = choices::choose(g, p, "target", &prompt, &labels, cancel, None)? else { break };
         picked.push(tg.remove(k));
     }
-    crate::engine::removal::at_once(g, |g| {
+    crate::engine::damage::with_targets(g, p, &target_perms(&picked), |g| {
         for t in picked {
             damage(g, p, t, 5 * x, "Crackle with Power", "burn")?;
         }

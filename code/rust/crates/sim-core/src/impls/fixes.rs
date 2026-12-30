@@ -23,6 +23,7 @@ use crate::satsum::SatSum;
 use crate::state::{Ctx, Game};
 use crate::sym::Sym;
 use crate::tag::Tag;
+use std::borrow::Cow;
 
 fn pname(g: &Game, p: PlayerId) -> Sym {
     g.player(p).name
@@ -107,26 +108,46 @@ fn aetherize(
 }
 
 // ------------------------------------------------------------------ Casualties of War: every mode with a target
-fn casualties_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let n = g.opps(p).flat_map(|q| g.player(q).perms.iter()).filter(|&&m| pval(g, m) >= 2.0).count();
+/// the opposing permanents of each mode (artifact, creature, enchantment, planeswalker), one each and the best
+/// opposing nonbasic land, of those whose wards can all be paid
+fn casualties_targets(g: &Game, p: PlayerId, c: CardId) -> (Vec<PermId>, Option<(PlayerId, PermId)>) {
+    let cols = g.db.get(c).colors;
+    let mut ranked: Vec<(PermId, usize)> = vec![];
+    for (i, kind) in [Types::ARTIFACT, Types::CREATURE, Types::ENCHANTMENT, Types::PLANESWALKER].into_iter().enumerate()
+    {
+        ranked.extend(
+            g.opps(p)
+                .flat_map(|q| g.player(q).perms.iter().copied())
+                .filter(|&m| {
+                    super::common::may_target_colors(g, p, cols, m)
+                        && if kind == Types::CREATURE { g.is_creature(m) } else { of_type(g, m, kind) }
+                })
+                .map(|m| (m, i)),
+        );
+    }
+    ranked.sort_by(|a, b| pval(g, b.0).total_cmp(&pval(g, a.0)));
+    let land = best_opp_land(g, p);
+    ranked.extend(land.map(|(_, l)| (l, 4)));
+    let mut targets = crate::engine::ward::ward_picks(g, p, &ranked, &[1; 5]);
+    let land = land.filter(|x| targets.contains(&x.1));
+    targets.retain(|&m| Some(m) != land.map(|x| x.1));
+    (targets, land)
+}
+
+fn casualties_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
+    let worth = |g: &Game, m: PermId| pval(g, m) >= 2.0;
+    let n = match crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c)) {
+        Some(Cow::Borrowed(g)) => g.opps(p).flat_map(|q| g.player(q).perms.iter()).filter(|&&m| worth(g, m)).count(),
+        Some(Cow::Owned(paid)) => casualties_targets(&paid, p, c).0.into_iter().filter(|&m| worth(&paid, m)).count(),
+        None => 0,
+    };
     if n >= 2 { 58 } else { 0 }
 }
 
 /// destroys the best opposing artifact, creature, enchantment, planeswalker and nonbasic land (each mode that has a
-/// target)
-fn casualties(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let mut targets = vec![];
-    for kind in [Types::ARTIFACT, Types::CREATURE, Types::ENCHANTMENT, Types::PLANESWALKER] {
-        let t = if kind == Types::CREATURE {
-            best_opp_nonland(g, p, |g, m| !targets.contains(&m) && g.is_creature(m))
-        } else {
-            best_opp_nonland(g, p, |g, m| !targets.contains(&m) && of_type(g, m, kind))
-        };
-        if let Some(t) = t.filter(|&t| g.perm(t).on_bf) {
-            targets.push(t);
-        }
-    }
-    let land = best_opp_land(g, p);
+/// target whose ward it can pay)
+fn casualties(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    let (targets, land) = casualties_targets(g, p, c);
     let mut all = targets.clone();
     all.extend(land.map(|(_, l)| l));
     crate::engine::damage::with_targets(g, p, &all, |g| {
@@ -379,34 +400,52 @@ fn decimate_ok(_g: &Game, _src: Src, _caster: PlayerId, _c: CardId, _zone: Sym) 
     true
 }
 
-type DecimateTargets = (Option<PermId>, Option<PermId>, Option<PermId>, Vec<(PlayerId, PermId)>);
-
-fn decimate_targets(g: &Game, p: PlayerId) -> DecimateTargets {
-    let a = best_opp_nonland(g, p, |g, m| of_type(g, m, Types::ARTIFACT));
-    let cr = best_opp_nonland(g, p, |g, m| g.is_creature(m));
-    let e = best_opp_nonland(g, p, |g, m| of_type(g, m, Types::ENCHANTMENT));
-    let lands = g.players.iter().filter(|q| q.alive).flat_map(|q| q.lands.iter().map(move |&l| (q.id, l))).collect();
-    (a, cr, e, lands)
+/// the AI's Decimate targets, artifact, creature, enchantment and land: the best of each whose wards it can pay all
+/// together (its own land when no opposing nonbasic is worth it); None without a payable set of four
+fn decimate_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<PermId>> {
+    let cols = g.db.get(c).colors;
+    let mut groups: Vec<Vec<PermId>> = [Types::ARTIFACT, Types::CREATURE, Types::ENCHANTMENT]
+        .into_iter()
+        .map(|kind| {
+            let mut ms: Vec<PermId> = g
+                .opps(p)
+                .flat_map(|q| g.player(q).perms.iter().copied())
+                .filter(|&m| {
+                    super::common::may_target_colors(g, p, cols, m)
+                        && if kind == Types::CREATURE { g.is_creature(m) } else { of_type(g, m, kind) }
+                })
+                .collect();
+            ms.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+            ms
+        })
+        .collect();
+    let lands: Vec<(PlayerId, PermId)> =
+        g.players.iter().filter(|q| q.alive).flat_map(|q| q.lands.iter().map(move |&l| (q.id, l))).collect();
+    let best = best_opp_land(g, p).or_else(|| first_min(&lands, |(q, _)| (q != p, 0))).map(|(_, l)| l);
+    let mut ls: Vec<PermId> = best.into_iter().collect();
+    ls.extend(lands.iter().map(|x| x.1).filter(|&l| Some(l) != best));
+    groups.push(ls);
+    crate::engine::ward::ward_picks_each(g, p, &groups)
 }
 
-fn decimate_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let (a, cr, e, lands) = decimate_targets(g, p);
-    let (Some(a), Some(cr), Some(e)) = (a, cr, e) else { return 0 };
-    if lands.is_empty() {
+fn decimate_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
+    let Some(g) = crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c)) else {
         return 0;
-    }
-    if pval(g, a) + pval(g, cr) + pval(g, e) >= 9.0 { 60 } else { 0 }
+    };
+    let Some(t) = decimate_targets(&g, p, c) else { return 0 };
+    if pval(&g, t[0]) + pval(&g, t[1]) + pval(&g, t[2]) >= 9.0 { 60 } else { 0 }
 }
 
 /// Full: needs an artifact, a creature, an enchantment and a land to target; destroys the best of each
-fn decimate(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let (targets, land) = if crate::human::is_human(g, p) && ctx.perms.len() == 4 {
-        (ctx.perms[..3].to_vec(), Some(ctx.perms[3]))
+fn decimate(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let chosen = if crate::human::is_human(g, p) && ctx.perms.len() == 4 {
+        Some(ctx.perms.clone())
     } else {
-        let (a, cr, e, lands) = decimate_targets(g, p);
-        let land = best_opp_land(g, p).or_else(|| first_min(&lands, |(q, _)| (q != p, 0))).map(|(_, l)| l);
-        ([a, cr, e].into_iter().flatten().collect(), land)
+        decimate_targets(g, p, c)
     };
+    // (none it can pay for: the targets were chosen as it was cast, and an unpaid ward counters it)
+    let Some(chosen) = chosen else { return Ok("gy") };
+    let (targets, land) = (chosen[..3].to_vec(), Some(chosen[3]));
     crate::engine::removal::at_once(g, |g| {
         for &m in targets.iter().chain(land.iter()) {
             if g.perm(m).on_bf && !g.perm(m).phased && !crate::engine::damage::ward(g, p, m)? {

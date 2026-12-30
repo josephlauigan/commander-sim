@@ -816,13 +816,16 @@ fn smash_need(g: &Game, m: PermId) -> Option<i32> {
     x.loyalty.map(|l| l.max(1))
 }
 
-/// (target, damage it gets, value): the best one or two opposing targets that `dmg` kills, worth at least 3 each
+/// (target, damage it gets, value): the best one or two opposing targets that `dmg` kills, worth at least 3 each,
+/// whose wards can be paid together
 fn smash_targets(g: &Game, p: PlayerId, dmg: i32) -> Vec<(PermId, i32, f64)> {
+    let red = crate::cards::Colors::from_letters("R");
     let cs: Vec<(PermId, i32, f64)> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&m| crate::impls::common::may_target_colors(g, p, red, m))
         .filter_map(|m| smash_need(g, m).map(|n| (m, n, pval(g, m))))
-        .filter(|&(_, n, v)| n <= dmg && v >= 3.0)
+        .filter(|&(m, n, v)| n <= dmg && v >= 3.0 && crate::engine::ward::pays_all(g, p, &[m]))
         .collect();
     let mut best: Vec<(PermId, i32, f64)> = vec![];
     let mut best_v = 0.0;
@@ -832,7 +835,7 @@ fn smash_targets(g: &Game, p: PlayerId, dmg: i32) -> Vec<(PermId, i32, f64)> {
             best_v = a.2;
         }
         for &b in &cs[i + 1..] {
-            if a.1 + b.1 <= dmg && a.2 + b.2 > best_v {
+            if a.1 + b.1 <= dmg && a.2 + b.2 > best_v && crate::engine::ward::pays_all(g, p, &[a.0, b.0]) {
                 best = vec![a, b];
                 best_v = a.2 + b.2;
             }
@@ -845,7 +848,9 @@ fn smash_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(i32, f64)> {
     let spare = crate::ai::brain::max_x(g, p, c, 1, false); // `cost_of_x`: a reducer applies to the generic part with X
     let mut best: Option<(i32, f64)> = None;
     for x in 1..=spare {
-        let score: f64 = smash_targets(g, p, smash_damage(x)).iter().map(|t| t.2).sum();
+        let paid = crate::engine::ward::once_paid(g, p, |g| crate::ai::brain::pay_x(g, p, c, x, 1, false));
+        let Some(paid) = paid else { continue };
+        let score: f64 = smash_targets(&paid, p, smash_damage(x)).iter().map(|t| t.2).sum();
         if score >= 5.0 && best.is_none_or(|b| score > b.1 + 0.01) {
             best = Some((x, score));
         }
@@ -885,7 +890,8 @@ fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let dmg = smash_damage(ctx.x.max(0));
     let tg = smash_targets(g, p, dmg);
     crate::glog!(g, "    Shatterskull Smashing (X = {}, {dmg} damage)", ctx.x);
-    crate::engine::removal::at_once(g, |g| {
+    let targets: Vec<PermId> = tg.iter().map(|t| t.0).collect();
+    crate::engine::damage::with_targets(g, p, &targets, |g| {
         for (m, need, _) in tg {
             if !g.perm(m).on_bf {
                 continue;
