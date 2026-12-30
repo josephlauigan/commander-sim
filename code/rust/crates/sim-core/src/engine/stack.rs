@@ -2997,10 +2997,13 @@ pub fn resolve_counter(g: &mut Game, q: PlayerId, ctr: CardId, target: u32) -> R
         && crate::human::is_human(g, q)
         && let Some((n, bounce, draws)) = g.confluence.take()
     {
-        if n > 0 {
-            resolve_counter_with(g, q, ctr, target, Some(3 * n as i32), None)?;
-        }
-        return crate::human::confluence::resolve_rest(g, q, &bounce, draws);
+        // one spell: an unpaid ward on a creature to return counters the counter mode too (CR 702.21a)
+        return crate::engine::damage::targeted(g, q, &bounce, |g| {
+            if n > 0 {
+                resolve_counter_with(g, q, ctr, target, Some(3 * n as i32), None)?;
+            }
+            crate::human::confluence::rest(g, q, &bounce, draws)
+        });
     }
     resolve_counter_with(g, q, ctr, target, None, None)
 }

@@ -14,7 +14,7 @@ use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};
+use crate::engine::values::{card_name, once_per_turn, pval, threat};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens, max_by, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
@@ -246,15 +246,18 @@ enum Aim {
 fn aim_perm(
     g: &Game,
     p: PlayerId,
+    src: PermId,
+    tapping: &[PermId],
     pred: impl Fn(&Game, PermId) -> bool,
     worth: impl Fn(&Game, PermId) -> f64,
 ) -> Option<(Aim, f64)> {
-    let own: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.perm(m).tapped && pred(g, m)).collect();
+    let may = |m: PermId| live(g, m) && pred(g, m) && crate::impls::common::may_be_targeted(g, p, src, m);
+    let own: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| g.perm(m).tapped && may(m)).collect();
+    // one ability: an opposing target only when its ward is paid along with those already aimed at
     let opp: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied().collect::<Vec<_>>())
-        .filter(|&m| live(g, m) && !g.perm(m).tapped && pred(g, m) && !untargetable(g, m))
+        .filter(|&m| !g.perm(m).tapped && may(m) && pays_with(g, p, tapping, m))
         .collect();
     let a = max_by(&own, |m| worth(g, m)).map(|m| (Aim::Untap(m), worth(g, m)));
     let b = max_by(&opp, |m| worth(g, m)).map(|m| (Aim::Tap(m), worth(g, m)));
@@ -264,40 +267,62 @@ fn aim_perm(
     }
 }
 
+fn pays_with(g: &Game, p: PlayerId, tapping: &[PermId], m: PermId) -> bool {
+    let all: Vec<PermId> = tapping.iter().copied().filter(|&x| x != m).chain([m]).collect();
+    crate::engine::ward::pays_all(g, p, &all)
+}
+
 fn rock_worth(g: &Game, m: PermId) -> f64 {
     let rock = g.perm(m).cd.is_some_and(|c| g.db.get(c).tags.str(Tag::Rock).is_some());
     if rock { 2.0 } else { 0.3 }
 }
 
 /// the three choices of +1 (an artifact, a creature, a land) with what each is worth to the AI
-fn teferi_aims(g: &Game, p: PlayerId) -> (Option<(Aim, f64)>, Option<(Aim, f64)>, Option<(PermId, bool)>) {
-    let art = aim_perm(g, p, |g, m| is_artifact(g, m), rock_worth);
-    let cre = aim_perm(g, p, |g, m| g.is_creature(m), |g, m| pval(g, m) / 3.0);
-    let own = g.player(p).lands.iter().copied().find(|&l| g.perm(l).on_bf && g.perm(l).tapped);
-    let opp = g.opps(p).flat_map(|q| g.player(q).lands.clone()).find(|&l| g.perm(l).on_bf && !g.perm(l).tapped);
+fn teferi_aims(g: &Game, p: PlayerId, src: PermId) -> (Option<(Aim, f64)>, Option<(Aim, f64)>, Option<(PermId, bool)>) {
+    let mut tapping: Vec<PermId> = vec![];
+    let art = aim_perm(g, p, src, &tapping, |g, m| is_artifact(g, m), rock_worth);
+    if let Some((Aim::Tap(m), _)) = art {
+        tapping.push(m);
+    }
+    let cre = aim_perm(g, p, src, &tapping, |g, m| g.is_creature(m), |g, m| pval(g, m) / 3.0);
+    if let Some((Aim::Tap(m), _)) = cre {
+        tapping.push(m);
+    }
+    let may = |l: PermId| g.perm(l).on_bf && crate::impls::common::may_be_targeted(g, p, src, l);
+    let own = g.player(p).lands.iter().copied().find(|&l| g.perm(l).tapped && may(l));
+    let opp = g
+        .opps(p)
+        .flat_map(|q| g.player(q).lands.clone())
+        .find(|&l| !g.perm(l).tapped && may(l) && pays_with(g, p, &tapping, l));
     let land = own.map(|l| (l, true)).or(opp.map(|l| (l, false)));
     (art, cre, land)
 }
 
-fn teferi_plus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
-    let (a, c, l) = teferi_aims(g, p);
+fn teferi_plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
+    let (a, c, l) = teferi_aims(g, p, src);
     Some(1.0 + a.map_or(0.0, |x| x.1) + c.map_or(0.0, |x| x.1) + l.map_or(0.0, |(_, own)| if own { 1.0 } else { 0.3 }))
 }
 
 /// +1: choose up to one target artifact, creature and land; untap the chosen ones you control, tap the chosen ones you
 /// don't; you gain 2 life
-fn teferi_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let (a, c, l) = teferi_aims(g, p);
-    for aim in [a, c].into_iter().flatten() {
-        match aim.0 {
-            Aim::Untap(m) => g.perm_mut(m).tapped = false,
-            Aim::Tap(m) => g.perm_mut(m).tapped = true,
+fn teferi_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let (a, c, l) = teferi_aims(g, p, src);
+    let mut aims: Vec<(PermId, bool)> = [a, c]
+        .into_iter()
+        .flatten()
+        .map(|aim| match aim.0 {
+            Aim::Untap(m) => (m, false),
+            Aim::Tap(m) => (m, true),
+        })
+        .collect();
+    aims.extend(l.map(|(l, own)| (l, !own)));
+    let targets: Vec<PermId> = aims.iter().map(|x| x.0).collect();
+    crate::engine::damage::targeted(g, p, &targets, |g| {
+        for (m, tap) in aims {
+            g.perm_mut(m).tapped = tap;
         }
-    }
-    if let Some((l, own)) = l {
-        g.perm_mut(l).tapped = !own;
-    }
-    gain(g, p, 2)
+        gain(g, p, 2)
+    })
 }
 
 /// -2: look at the top three cards, one into your hand, the rest on the bottom (the one the deck wants most)

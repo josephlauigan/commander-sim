@@ -1649,23 +1649,34 @@ pub const JWOM_ULT: WalkerAb = WalkerAb {
 };
 
 /// Oko +1, exact (rules replaces t3's vanilla 3/3): the best opposing creature becomes a 3/3 Elk with no abilities
-fn oko_elk_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
-    let t = best_opp_creature(g, p, |_, _| true)?;
+fn oko_elk_target(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
+    best_opp_creature(g, p, |g, m| {
+        super::common::may_be_targeted(g, p, src, m) && crate::engine::ward::pays_all(g, p, &[m])
+    })
+}
+
+fn oko_elk_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
+    let t = oko_elk_target(g, p, src)?;
     (pval(g, t) >= 4.0).then(|| pval(g, t) - 2.0)
 }
 
-fn oko_elk_exact(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_creature(g, p, |_, _| true) {
-        transform_away(g, t, "elk")?;
-    }
-    Ok(())
+fn oko_elk_exact(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let ts: Vec<PermId> = oko_elk_target(g, p, src).into_iter().collect();
+    crate::engine::damage::targeted(g, p, &ts, |g| {
+        for &t in &ts {
+            transform_away(g, t, "elk")?;
+        }
+        Ok(())
+    })
 }
 
 pub const OKO_ELK: WalkerAb =
     WalkerAb { delta: 1, label: "Elk an opposing creature", val: oko_elk_val, eff: oko_elk_exact };
 
-fn oko_steal_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    best_opp_creature(g, p, |g, m| epow(g, m) <= 3)
+fn oko_steal_target(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
+    best_opp_creature(g, p, |g, m| {
+        epow(g, m) <= 3 && super::common::may_be_targeted(g, p, src, m) && crate::engine::ward::pays_all(g, p, &[m])
+    })
 }
 
 /// Oko -5: exchange a spare creature (or Food) for their best creature with power 3 or less (targeted: it can be
@@ -1681,33 +1692,35 @@ fn oko_exchange(g: &mut Game, p: PlayerId, src: PermId) -> Res {
             !x.phased && ((x.token && x.ttypes.contains(&"food")) || (g.is_creature(m) && pval(g, m) < 2.0))
         })
         .collect();
-    let Some(t) = oko_steal_target(g, p) else { return Ok(()) };
-    let q = g.perm(t).owner;
-    let cd = g.perm(src).cd;
-    if crate::ai::protect_response(g, q, t, "steal", Some(p), cd)? || !controls(g, q, t) {
-        return Ok(());
-    }
-    crate::impls::kr_weaponry::control_changed(g, t);
-    g.player_mut(q).perms.retain(|&x| x != t);
-    g.perm_mut(t).owner = p;
-    g.player_mut(p).perms.push(t);
-    g.perm_mut(t).sick = true;
-    if let Some(&x) = mine.first() {
-        crate::impls::kr_weaponry::control_changed(g, x);
-        g.player_mut(p).perms.retain(|&y| y != x);
-        g.perm_mut(x).owner = q;
-        g.player_mut(q).perms.push(x);
-    }
-    g.bf_ver += 1;
-    crate::glog!(g, "    Oko exchanges control: {} takes {}", pname(g, p), g.perm(t).name);
-    Ok(())
+    let Some(t) = oko_steal_target(g, p, src) else { return Ok(()) };
+    crate::engine::damage::targeted(g, p, &[t], |g| {
+        let q = g.perm(t).owner;
+        let cd = g.perm(src).cd;
+        if crate::ai::protect_response(g, q, t, "steal", Some(p), cd)? || !controls(g, q, t) {
+            return Ok(());
+        }
+        crate::impls::kr_weaponry::control_changed(g, t);
+        g.player_mut(q).perms.retain(|&x| x != t);
+        g.perm_mut(t).owner = p;
+        g.player_mut(p).perms.push(t);
+        g.perm_mut(t).sick = true;
+        if let Some(&x) = mine.first() {
+            crate::impls::kr_weaponry::control_changed(g, x);
+            g.player_mut(p).perms.retain(|&y| y != x);
+            g.perm_mut(x).owner = q;
+            g.player_mut(q).perms.push(x);
+        }
+        g.bf_ver += 1;
+        crate::glog!(g, "    Oko exchanges control: {} takes {}", pname(g, p), g.perm(t).name);
+        Ok(())
+    })
 }
 
 pub const OKO_ULT: WalkerAb = WalkerAb {
     delta: -5,
     label: "exchange control",
-    val: |g, p, _| {
-        let t = oko_steal_target(g, p)?;
+    val: |g, p, src| {
+        let t = oko_steal_target(g, p, src)?;
         (pval(g, t) >= 5.0).then(|| pval(g, t) - 1.0)
     },
     eff: oko_exchange,

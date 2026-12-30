@@ -801,6 +801,22 @@ pub fn oring_exile(
     creature_only: bool,
     text: ExileText,
 ) -> Res {
+    oring_exile_by(g, src, src, p, pred, per_opponent, creature_only, text)
+}
+
+/// `oring_exile` by another source's ability (Calix): `source` is what targets (its colours), `src` what the exiled
+/// cards are linked to
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn oring_exile_by(
+    g: &mut Game,
+    source: PermId,
+    src: PermId,
+    p: PlayerId,
+    pred: impl Fn(&Game, PermId) -> bool,
+    per_opponent: bool,
+    creature_only: bool,
+    text: ExileText,
+) -> Res {
     let src_cd = g.perm(src).cd;
     let person = crate::human::is_human(g, p);
     let players: Vec<PlayerId> = if person && text.own {
@@ -817,7 +833,11 @@ pub fn oring_exile(
             grp.iter()
                 .flat_map(|&o| g.player(o).perms.iter().copied())
                 .filter(|&m| {
-                    m != src && may_be_targeted(g, p, src, m) && pred(g, m) && (g.is_creature(m) || !creature_only)
+                    m != src
+                        && may_be_targeted(g, p, source, m)
+                        && !(text.nonland && is_land_object(g, m))
+                        && pred(g, m)
+                        && (g.is_creature(m) || !creature_only)
                 })
                 .collect()
         })
@@ -832,7 +852,6 @@ pub fn oring_exile(
         let name = crate::engine::values::card_name(g, src).unwrap_or("Exile").to_string();
         let mut picked = vec![];
         for (grp, cs) in groups.iter().zip(&cands) {
-            let cs: Vec<PermId> = cs.iter().copied().filter(|&m| !(text.nonland && is_land_object(g, m))).collect();
             let whose = match (per_opponent, text.own) {
                 (true, _) if grp[0] == p => " you control".to_string(),
                 (true, _) => format!(" {} controls", g.player(grp[0]).name),
@@ -840,7 +859,7 @@ pub fn oring_exile(
                 _ => String::new(),
             };
             let prompt = format!("{name}: exile which {what}{whose}?");
-            picked.extend(person_targets(g, p, &prompt, &cs, 1, text.optional)?);
+            picked.extend(person_targets(g, p, &prompt, cs, 1, text.optional)?);
         }
         (picked.clone(), picked)
     } else {
@@ -3307,12 +3326,16 @@ pub fn theorist_legal(g: &Game, p: PlayerId, cols: Colors, m: PermId) -> bool {
 /// -2: for each opponent, the artifact or creature that player controls worth the most (up to one, if it is worth a
 /// bounce at all)
 fn theorist_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
-    g.opps(p)
-        .filter_map(|q| {
-            let cs = theorist_cands(g, p, src, q);
-            max_by(&cs, |m| pval(g, m)).filter(|&m| pval(g, m) >= 2.0)
-        })
-        .collect()
+    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let mut ranked: Vec<(PermId, usize)> = opps
+        .iter()
+        .enumerate()
+        .flat_map(|(i, &q)| theorist_cands(g, p, src, q).into_iter().map(move |m| (m, i)))
+        .filter(|&(m, _)| pval(g, m) >= 2.0)
+        .collect();
+    ranked.sort_by(|a, b| pval(g, b.0).total_cmp(&pval(g, a.0)));
+    // one ability: only targets whose wards are paid together (CR 702.21a)
+    crate::engine::ward::ward_picks(g, p, &ranked, &vec![1; opps.len()])
 }
 
 fn theorist_bounce_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {

@@ -1443,13 +1443,24 @@ fn tamiyo_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     Ok(())
 }
 
-fn tamiyo_tap(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+/// the AI's targets for -2: the two opposing creatures worth the most whose wards it pays together
+fn tamiyo_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
     let mut cs = opp_creatures(g, p);
+    cs.retain(|&m| {
+        super::common::may_be_targeted(g, p, src, m) && !super::common::is_land_object(g, m) // "nonland"
+    });
     sort_desc(&mut cs, |m| pval(g, m));
-    for m in cs.into_iter().take(2) {
-        g.perm_mut(m).tapped = true;
-    }
-    Ok(())
+    crate::engine::ward::pick_n(g, p, &cs, 2)
+}
+
+fn tamiyo_tap(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let cs = tamiyo_targets(g, p, src);
+    crate::engine::damage::targeted(g, p, &cs, |g| {
+        for &m in &cs {
+            g.perm_mut(m).tapped = true;
+        }
+        Ok(())
+    })
 }
 
 /// +1 approximated as a card, -2 taps two threats, -7 draw three and cast spells from hand for free (rules)
@@ -1458,7 +1469,11 @@ static TAMIYO: [WalkerAb; 3] = [
     WalkerAb {
         delta: -2,
         label: "tap two threats",
-        val: |g, p, _| (!opp_creatures(g, p).is_empty()).then_some(1.5),
+        // "up to two": it may be used with no target, which the AI finds worth nothing
+        val: |g, p, src| {
+            let none = tamiyo_targets(g, p, src).is_empty();
+            (!opp_creatures(g, p).is_empty()).then_some(if none { 0.0 } else { 1.5 })
+        },
         eff: tamiyo_tap,
     },
     super::rules::TAMIYO_ULT,

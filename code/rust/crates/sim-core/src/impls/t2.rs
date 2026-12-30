@@ -951,7 +951,7 @@ fn serenity(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         let mut ranked: Vec<(PermId, usize)> = g
             .opps(o)
             .flat_map(|q| g.player(q).perms.iter().copied())
-            .filter(|&x| g.is_creature(x) && !untargetable(g, x) && pval(g, x) >= 2.0)
+            .filter(|&x| g.is_creature(x) && super::common::may_be_targeted(g, o, src, x) && pval(g, x) >= 2.0)
             .map(|x| (x, 0))
             .collect();
         ranked.sort_by(|a, b| pval(g, b.0).total_cmp(&pval(g, a.0)));
@@ -1259,14 +1259,30 @@ fn wg_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 }
 
 /// -11: destroy up to six nonland permanents, six 2/2 Cat Warriors
-fn wg_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    for _ in 0..6 {
-        let Some(t) = best_opp_nonland(g, p, |_| true) else { break };
-        apply_removal(g, Some(p), t, "destroy", None)?;
-    }
-    let spec = Tokens { color: Some(Colors::from_letters("G")), types: vec!["cat", "warrior"], ..Tokens::new(6, 2) };
-    make_tokens(g, p, spec)?;
-    Ok(())
+fn wg_ult(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    // six different permanents it can destroy, the most valuable first, whose wards are paid together
+    let mut cs: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&m| {
+            super::common::may_be_targeted(g, p, src, m)
+                && !super::common::is_land_object(g, m)
+                && !crate::engine::values::indestructible(g, m)
+        })
+        .collect();
+    cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+    let ts = crate::engine::ward::pick_n(g, p, &cs, 6);
+    crate::engine::damage::targeted(g, p, &ts, |g| {
+        for &t in &ts {
+            if g.perm(t).on_bf {
+                apply_removal(g, Some(p), t, "destroy", None)?;
+            }
+        }
+        let spec =
+            Tokens { color: Some(Colors::from_letters("G")), types: vec!["cat", "warrior"], ..Tokens::new(6, 2) };
+        make_tokens(g, p, spec)?;
+        Ok(())
+    })
 }
 
 fn gy_lands(g: &Game, p: PlayerId) -> usize {
