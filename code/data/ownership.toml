@@ -845,7 +845,7 @@ missing = []
 # 2026-12-18 (JD, from his physical Arzakon list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. No list change. Status changes: `have` => `proxy`: Snuff Out.
 # 2026-12-18 (JD, plan approved 2026-12-18; list change only, not simulated): Solve the Equation (`proxy`; no deck now, no spare record) out for Planar Collapse (`have`: one of JD's two copies, the other has no deck and no spare record; the printing line is the Tymna/Esior box's tagged copy, ulg 18, PROVISIONAL: confirm both copies are the same printing). A package change: a tutor becomes insurance against creature aggro.
 # 2026-12-29 (JD, from their own tagged list of this deck, a tag and a printing on each card; no list change): statuses and printings re-recorded from it (Have and Getting are `have`: JD: "getting means owned"; proxy is `proxy`). `proxy` => `have`: Basalt Monolith; Pithing Needle. `have` => `proxy`: Dark Ritual; Necropotence; Teferi's Protection; Yawgmoth's Will. Proxies 44.
-# 2026-12-29 (JD, after the tagged list; list change only, not simulated): Ad Nauseam (`have`; JD's copy moves to the Lurrus deck, its printing with it) out for Necrodominance (`proxy`: JD is getting a copy; move it to `have` with its printing when JD says it has arrived). Proxies 44 => 45.
+# 2026-12-29 (JD, after the tagged list; list change only, not simulated): Ad Nauseam (`have`; JD's copy moves to the Lurrus deck, its printing with it) out for Necrodominance (`have`: JD's copy, spg 165). Proxies 44.
 confirmed = "2026-12-29"
 # 2026-12-16: the key `garth` is renamed `arzakon` (the deck is the Arzakon deck); ownership unchanged. Earlier comments below name the old key.
 # 2026-12-15 (JD): his tagged list of the Arzakon deck; the deck is confirmed (every card tagged). Out, `proxy`: Coalition Relic, Imperial Recruiter, Mind Stone, Mother of Runes, Veil of Summer. In: Mana Crypt, Dockside Extortionist, Tinker (his own copies, `have`, moved here from the Scion deck, with their printings), Yawgmoth's Bargain (`have`) and Blightsteel Colossus (`proxy`: his real copy stays in the Karn Reforged deck). Twenty-one cards flipped from `proxy` to `have` with his tags (including Garth One-Eye, Doomsday, Necropotence, Near-Death Experience and Yawgmoth's Will). Four Commander-banned cards are waived in `allow_banned`. List change only, not simulated.
@@ -883,6 +883,7 @@ have = [
   "Lotus Petal",
   "Mana Crypt",
   "Near-Death Experience",
+  "Necrodominance",
   "Night's Whisper",
   "Orim's Chant",
   { card = "Path to Exile", copies = 2 },
@@ -931,7 +932,6 @@ proxy = [
   "Misty Rainforest",
   "Mox Diamond",
   "Mystical Tutor",
-  "Necrodominance",
   "Necropotence",
   "Overgrown Tomb",
   "Pact of Negation",

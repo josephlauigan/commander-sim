@@ -17,14 +17,14 @@ The deck's living list of strengths and weaknesses and what was tested.
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## 2026-12-29 (later): Ad Nauseam => Necrodominance (JD's choice; list change only, not simulated)
-- **Why:** the guide named Ad Nauseam the first cut; JD is getting a Necrodominance and wanted Ad Nauseam in Lurrus.
+- **Why:** the guide named Ad Nauseam the first cut; JD has a Necrodominance and wanted Ad Nauseam in Lurrus.
 - **Job lost:** an instant-speed refill, found by Mystical Tutor, and the trick of taking the whole library with the life total locked or Platinum Angel out.
 - **Job gained:** a three-mana engine (one Dark Ritual pays it) found by Enlightened Tutor and Academy Rector and cast free by a bargained Beseech the Mirror. It draws a whole Doomsday pile in one end step and, from 8 to 12 life when Doomsday is cast, also pays life down to exactly 1.
 - **Costs:** one payment a turn, at our end step only, so it does not replace Necropotence. It draws (Orcish Bowmasters; never more than the library holds). Hand size five. Our cards and tokens are exiled instead of going to the graveyard: Yawgmoth's Will gets nothing new and Academy Rector does not die.
 - **Verdict:** a consistency gain. Three-mana life-for-cards engines 1 => 2 (at least one in 12 of 99 cards, about turn 5: 12% => 23%); all such cards stay at 3.
 - **Counts:** Game Changers 13 => 12; instants 23 => 22; enchantments 7 => 8; mana value 5 => 3. Tutors unchanged.
 - **Recorded minimums:** all hold. "Life-for-cards engines" now names Necrodominance and goes from min 2 to 3 (JD approved, 2026-12-29).
-- **Ownership:** Necrodominance is `proxy` until JD's copy arrives; Ad Nauseam (`have`) moves to Lurrus. 46 have, 45 proxy. **Spellbook:** refetched; included 8 => 5 (the three Ad Nauseam lines leave), near-misses 262 => 259.
+- **Ownership:** Necrodominance is `have` (JD's copy, spg 165); Ad Nauseam (`have`) moves to Lurrus. 47 have, 44 proxy. **Spellbook:** refetched; included 8 => 5 (the three Ad Nauseam lines leave), near-misses 262 => 259.
 - **Engine facts (after the verdict):** Necrodominance has a record and is Unmodeled: none of its text does anything in a sim, so a run of this list says nothing about it. No sim.
 - **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck arzakon --swap "Ad Nauseam=>Necrodominance"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
