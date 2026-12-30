@@ -51,6 +51,7 @@
 1 Mystic Remora (dmr) 420
 1 Mystical Tutor (dmr) 421
 1 Opalescence (uds) 13
+1 Oppression (usg) 143
 1 Otawara, Soaring City (neo) 414
 1 Parallax Wave (plst) NEM-17
 1 Pearl Medallion (tmp) 300
