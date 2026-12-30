@@ -15,9 +15,7 @@ fn captain_sisay_cards_mode_accepts_the_new_key_and_prints_the_new_list() {
     let stdout = String::from_utf8_lossy(&out.stdout);
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(out.status.success(), "{stdout}\n{stderr}");
-    for name in
-        ["Sword of Forge and Frontier", "Mirri, Weatherlight Duelist", "Eternal Witness", "Yoshimaru, Ever Faithful"]
-    {
+    for name in ["Mask of Memory", "Mirri, Weatherlight Duelist", "Eternal Witness", "Yoshimaru, Ever Faithful"] {
         assert!(stdout.contains(name), "missing {name}: {stdout}");
     }
     assert!(!stdout.contains("Emiel the Blessed"));

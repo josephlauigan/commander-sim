@@ -127,8 +127,14 @@ const SWORD_PAIRS: &[(&str, &str)] = &[("Emiel the Blessed", "Sword of Forge and
 const MOTHER_PAIRS: &[(&str, &str)] = &[("Meltstrider Eulogist", "Mother of Runes")];
 // 2026-12-29 (JD): Karn, Scion of Urza, JD's copy from the Noctis deck, for Mondrak, which goes there.
 const KARN_PAIRS: &[(&str, &str)] = &[("Mondrak, Glory Dominus", "Karn, Scion of Urza")];
+// 2026-12-29 (JD): Aragorn and Arwen, Wed (JD's copy) for Heroes' Podium (a proxy).
+const WED_PAIRS: &[(&str, &str)] = &[("Heroes' Podium", "Aragorn and Arwen, Wed")];
+// 2026-12-29 (JD): Mask of Memory (JD's copy) for the Sword (a proxy).
+const MASK_PAIRS: &[(&str, &str)] = &[("Sword of Forge and Frontier", "Mask of Memory")];
 // Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
-const LEGEND_OWNED: &[&str] = &["Yoshimaru, Ever Faithful", "Minas Tirith", "Relic of Legends"];
+// Flowering of the White Tree since 2026-12-29 (JD is getting it).
+const LEGEND_OWNED: &[&str] =
+    &["Yoshimaru, Ever Faithful", "Minas Tirith", "Relic of Legends", "Flowering of the White Tree"];
 
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
@@ -328,9 +334,13 @@ fn live_list_is_exactly_the_approved_pairs_placements_faster_package_commander_c
         assert_eq!(expected.remove(out), Some(1), "Karn cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Karn card {incoming}");
     }
+    for &(out, incoming) in WED_PAIRS.iter().chain(MASK_PAIRS) {
+        assert_eq!(expected.remove(out), Some(1), "2026-12-29 cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "2026-12-29 card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
-    // Captain Sisay is the commander; the Sword occupies the former blink-engine slot
+    // Captain Sisay is the commander; Mask of Memory (after the Sword) occupies the former blink-engine slot
     assert_eq!(d.commander, "Captain Sisay");
     assert_eq!(d.cards.iter().filter(|n| n.as_str() == "Emiel the Blessed").count(), 0);
     assert_eq!(d.tiers, ["t3", "t4"]);
@@ -351,6 +361,8 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
         .chain(JITTE_PAIRS)
         .chain(LEGEND_PAIRS)
         .chain(SWORD_PAIRS)
+        .chain(WED_PAIRS)
+        .chain(MASK_PAIRS)
     {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
@@ -477,16 +489,22 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
-    // 2026-12-27: the legends toolbox. The cuts have no row; three incoming cards are JD's copies, nine are proxies
+    // 2026-12-27: the legends toolbox. The cuts have no row; three incoming cards are JD's copies, nine were proxies
+    // (2026-12-29: one of them, Heroes' Podium, left for Aragorn and Arwen, Wed, checked below)
     for &(out, incoming) in LEGEND_PAIRS {
         let want = if LEGEND_OWNED.contains(&incoming) { "have" } else { "proxy" };
-        assert_eq!(recorded.get(incoming), Some(&want), "{incoming}");
+        if !WED_PAIRS.iter().any(|&(o, _)| o == incoming) {
+            assert_eq!(recorded.get(incoming), Some(&want), "{incoming}");
+        }
         if out != "Plains" {
             assert_eq!(recorded.get(out), None, "{out} left the list");
         }
     }
     assert_eq!(recorded.get("Emiel the Blessed"), None);
-    assert_eq!(recorded.get("Sword of Forge and Frontier"), Some(&"proxy"));
+    for &(out, incoming) in WED_PAIRS.iter().chain(MASK_PAIRS) {
+        assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
+        assert_eq!(recorded.get(out), None, "{out} left the list");
+    }
     for &(out, _) in SISAY_PAIRS {
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
@@ -556,7 +574,7 @@ fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
 }
 
 #[test]
-fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_seven() {
+fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_eight() {
     let c = cache();
     let d = deck("captain_sisay");
     assert!(d.cards.iter().any(|n| n == "Badgermole Cub") && !d.cards.iter().any(|n| n == "Quirion Ranger"));
@@ -568,12 +586,12 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_seve
             t.split(" // ").next().unwrap().contains("Creature") && t.contains("Elf")
         })
         .collect();
-    assert_eq!(elves.len(), 7, "{elves:?}");
+    assert_eq!(elves.len(), 8, "{elves:?}");
     let guide = include_str!("../../../../../decklists/JD/captain_sisay_legends.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let ramp = bullet("- **Ramp (13):**");
-    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has seven Elves"));
-    let loops = bullet("- **Legendary threats (4):**");
+    assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has eight Elves"));
+    let loops = bullet("- **Legendary threats (5):**");
     assert!(!loops.contains("Badgermole Cub"));
     assert!(!guide.contains("Quirion Ranger"));
 }
@@ -594,7 +612,7 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     let value = bullet("- **Cards and value (10):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (31).**")
+        guide.contains("**Creatures (32).**")
             && guide.contains("**Sorceries (5).**")
             && guide.contains("**Instants (7).**")
     );

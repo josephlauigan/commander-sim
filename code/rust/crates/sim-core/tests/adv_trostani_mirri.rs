@@ -454,9 +454,9 @@ fn emiel_loop_pieces_have_no_combo_lines_yet() {
 }
 
 #[test]
-fn live_sword_selvala_elixir_support_has_no_catalogue_combo() {
+fn live_mask_selvala_elixir_support_has_no_catalogue_combo() {
     let mut g = live_position();
-    for name in ["Sword of Forge and Frontier", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
+    for name in ["Mask of Memory", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
         assert!(deck("captain_sisay").cards.iter().any(|n| n == name));
         perm(&mut g, P0, name);
     }
@@ -596,11 +596,11 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         .collect();
     for (heading, count) in [
         ("Extra searches", 3),
-        ("Legend payoffs", 4),
+        ("Legend payoffs", 3),
         ("Ramp", 13),
         ("Legendary answers", 5),
         ("Doublers", 2),
-        ("Legendary threats", 4),
+        ("Legendary threats", 5),
         ("Finishers", 3),
         ("Tutors", 6),
         ("Removal", 7),
@@ -610,8 +610,8 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
     }
     assert_eq!(packages.iter().map(|p| p.1).sum::<usize>(), 64);
-    // The incoming Sword and the mana support are in the 99 and the guide says Bracket 3.
-    for piece in ["Sword of Forge and Frontier", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
+    // Mask of Memory and the mana support are in the 99 and the guide says Bracket 3.
+    for piece in ["Mask of Memory", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
         assert!(exported.iter().any(|n| n == piece), "{piece} is in the deck");
     }
     assert!(guide.contains("Bracket 3"));
@@ -627,8 +627,8 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
     assert_eq!(
         (creatures, walkers),
-        (32, 3),
-        "32 creature cards (Captain Sisay among them), Elspeth, Sun's Champion, Elspeth, Storm Slayer and Karn, Scion of Urza"
+        (33, 3),
+        "33 creature cards (Captain Sisay among them), Elspeth, Sun's Champion, Elspeth, Storm Slayer and Karn, Scion of Urza"
     );
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();

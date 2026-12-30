@@ -202,6 +202,27 @@
       "without": "You lose creature-tutorable exile for non-Assassins; Loran, Sage and Witch still answer artifact or enchantment creatures."
     },
     {
+      "name": "Aragorn and Arwen, Wed",
+      "qty": 1,
+      "cost": "{4}{G}{W}",
+      "mv": 6,
+      "type": "Legendary Creature — Human Elf Noble",
+      "text": "Vigilance\nWhenever Aragorn and Arwen enters or attacks, put a +1/+1 counter on each other creature you control. You gain 1 life for each other creature you control.",
+      "job": "finish",
+      "also": [
+        "flow"
+      ],
+      "quiz": true,
+      "role": "Grows every other creature of yours and gains life, on entering and on each attack.",
+      "partners": [
+        "Conclave Mentor",
+        "Elesh Norn, Mother of Machines",
+        "Restoration Angel"
+      ],
+      "bad": "Six mana, and with few creatures out it does very little.",
+      "without": "One fewer legend that grows your whole team."
+    },
+    {
       "name": "Badgermole Cub",
       "qty": 1,
       "cost": "{1}{G}",
@@ -769,27 +790,6 @@
       "without": "Less card flow from your creatures."
     },
     {
-      "name": "Heroes' Podium",
-      "qty": 1,
-      "cost": "{5}",
-      "mv": 5.0,
-      "type": "Legendary Artifact",
-      "text": "Each legendary creature you control gets +1/+1 for each other legendary creature you control.\n{X}, {T}: Look at the top X cards of your library. You may reveal a legendary creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
-      "job": "finish",
-      "also": [
-        "flow"
-      ],
-      "quiz": true,
-      "role": "Each legendary creature grows for each other legend creature; {X}, {T} can find one among the top X cards.",
-      "partners": [
-        "Captain Sisay",
-        "Yoshimaru, Ever Faithful",
-        "Selvala, Heart of the Wilds"
-      ],
-      "bad": "Five mana, and looking at the top X can miss.",
-      "without": "One fewer scalable legend anthem and a source of legendary creatures."
-    },
-    {
       "name": "Heroic Intervention",
       "qty": 1,
       "cost": "{1}{G}",
@@ -1243,7 +1243,7 @@
       "role": "Turns your biggest creature into that much mana, in any colours.",
       "partners": [
         "Thousand-Year Elixir",
-        "Heroes' Podium"
+        "Dragonlord Dromoka"
       ],
       "bad": "With only small creatures it gains little, and opponents can draw from it too.",
       "without": "Less coloured mana late, and one fewer legend for Sisay to find."
@@ -1675,24 +1675,23 @@
       "without": "White costs like {W}{W} get much harder."
     },
     {
-      "name": "Sword of Forge and Frontier",
+      "name": "Mask of Memory",
       "qty": 1,
-      "cost": "{3}",
-      "mv": 3,
+      "cost": "{2}",
+      "mv": 2,
       "type": "Artifact — Equipment",
-      "text": "Equipped creature gets +2/+2 and has protection from red and from green.\nWhenever equipped creature deals combat damage to a player, exile the top two cards of your library. You may play those cards this turn. You may play an additional land this turn.\nEquip {2}",
+      "text": "Whenever equipped creature deals combat damage to a player, you may draw two cards. If you do, discard a card.\nEquip {1}",
       "job": "flow",
-      "also": [
-        "protect"
-      ],
+      "also": [],
       "quiz": true,
-      "role": "+2/+2 and protection from red and from green. Combat damage to a player exiles your top two cards to play this turn and gives an extra land play.",
+      "role": "Combat damage to a player draws two cards, then you discard one.",
       "partners": [
-        "Yoshimaru, Ever Faithful",
-        "Selvala, Heart of the Wilds"
+        "Shalai, Voice of Plenty",
+        "Dragonlord Dromoka",
+        "Akroma's Will"
       ],
-      "bad": "It is not legendary, so Sisay cannot fetch it, and protection from green stops your own green targeting of its carrier.",
-      "without": "One fewer way to turn an attack into cards and an extra land."
+      "bad": "A blocked carrier draws nothing, and it is not legendary, so Sisay cannot fetch it.",
+      "without": "One fewer cheap way to turn an attack into cards."
     },
     {
       "name": "Mother of Runes",
@@ -1752,7 +1751,6 @@
       "Reki, the History of Kamigawa",
       "Yoshimaru, Ever Faithful",
       "Thousand-Year Elixir",
-      "Heroes' Podium",
       "Karn, Scion of Urza"
     ],
     "combo": [],
@@ -1820,7 +1818,7 @@
         "Plains",
         "Craterhoof Behemoth",
         "Overwhelming Stampede",
-        "Heroes' Podium",
+        "Aragorn and Arwen, Wed",
         "Cathars' Crusade"
       ],
       "call": "ship",
@@ -1865,7 +1863,7 @@
       "cards": [
         "Plains",
         "Sol Ring",
-        "Heroes' Podium",
+        "Aragorn and Arwen, Wed",
         "Ultima",
         "Sphere of Safety",
         "Craterhoof Behemoth",
@@ -2054,7 +2052,7 @@
         "options": [
           "Yoshimaru, Ever Faithful",
           "Reki, the History of Kamigawa",
-          "Heroes' Podium",
+          "Aragorn and Arwen, Wed",
           "Dragonlord Dromoka"
         ],
         "best": "Yoshimaru, Ever Faithful",
@@ -2062,7 +2060,7 @@
         "why": "Yoshimaru costs {W} and grows from later legendary permanents entering.",
         "wrong": {
           "Reki, the History of Kamigawa": "Costs three.",
-          "Heroes' Podium": "Costs five.",
+          "Aragorn and Arwen, Wed": "Costs six.",
           "Dragonlord Dromoka": "Costs six."
         },
         "open": false,
@@ -2083,7 +2081,7 @@
         "question": "You want a searchable pump that also protects Sisay. Which card fills that job?",
         "options": [
           "Flowering of the White Tree",
-          "Heroes' Podium",
+          "Aragorn and Arwen, Wed",
           "Karn, Scion of Urza",
           "Thalia, Heretic Cathar"
         ],
@@ -2091,7 +2089,7 @@
         "ok": [],
         "why": "Flowering costs {W}{W}, gives your legends +2/+1 and ward {1}, and casting it draws from Reki.",
         "wrong": {
-          "Heroes' Podium": "Pumps legends but gives no ward and costs five.",
+          "Aragorn and Arwen, Wed": "Grows your other creatures but gives no ward and costs six.",
           "Karn, Scion of Urza": "Gives you cards but no ward for Sisay.",
           "Thalia, Heretic Cathar": "Slows opposing entries but gives Sisay no ward."
         },
@@ -2172,17 +2170,17 @@
         "tutor": "",
         "question": "Which of these can Captain Sisay not fetch?",
         "options": [
-          "Sword of Forge and Frontier",
+          "Mask of Memory",
           "Umezawa's Jitte",
-          "Heroes' Podium",
+          "Aragorn and Arwen, Wed",
           "Flowering of the White Tree"
         ],
-        "best": "Sword of Forge and Frontier",
+        "best": "Mask of Memory",
         "ok": [],
-        "why": "Sisay finds only legendary cards, and the Sword is not legendary.",
+        "why": "Sisay finds only legendary cards, and the Mask is not legendary.",
         "wrong": {
           "Umezawa's Jitte": "It is a legendary artifact.",
-          "Heroes' Podium": "It is a legendary artifact.",
+          "Aragorn and Arwen, Wed": "It is a legendary creature.",
           "Flowering of the White Tree": "It is a legendary enchantment."
         },
         "open": false,
@@ -2209,7 +2207,7 @@
           "Seedborn Muse",
           "Shalai, Voice of Plenty",
           "Loran of the Third Path",
-          "Heroes' Podium"
+          "Umezawa's Jitte"
         ],
         "best": "Seedborn Muse",
         "ok": [],
@@ -2217,7 +2215,7 @@
         "wrong": {
           "Shalai, Voice of Plenty": "Shalai is a white card; green in her ability gives identity, not green colour.",
           "Loran of the Third Path": "Loran is white.",
-          "Heroes' Podium": "Podium is not a creature."
+          "Umezawa's Jitte": "Jitte is not a creature."
         },
         "open": false,
         "situation": "Sisay is usable. No immediate threat needs answering."
@@ -2754,78 +2752,78 @@
         "id": "m23",
         "board": [
           "Conclave Mentor",
-          "Sword of Forge and Frontier"
+          "Mask of Memory"
         ],
         "hand": [],
         "mana": "",
         "tutor": "",
-        "question": "The creature carrying the Sword deals combat damage to a player. What do you get?",
+        "question": "The creature carrying the Mask deals combat damage to a player, and you use the trigger. What happens?",
         "options": [
-          "Two exiled cards to play this turn and an extra land play",
-          "Two cards to your hand for good",
-          "An extra combat and an untapped carrier"
+          "Draw two cards, then discard one",
+          "Exile two cards and play them this turn",
+          "Draw two cards and keep both"
         ],
-        "best": "Two exiled cards to play this turn and an extra land play",
+        "best": "Draw two cards, then discard one",
         "ok": [],
-        "why": "The top two cards are exiled and may be played this turn only, and you may play one additional land.",
+        "why": "You draw two cards, then discard a card. The discard can be any card in your hand.",
         "wrong": {
-          "Two cards to your hand for good": "The cards are exiled and may be played only this turn.",
-          "An extra combat and an untapped carrier": "The Sword gives neither."
+          "Exile two cards and play them this turn": "The Mask draws the cards to your hand.",
+          "Draw two cards and keep both": "If you draw, you also discard a card."
         },
         "open": false,
-        "situation": "The Sword was equipped before this attack."
+        "situation": "The Mask was equipped before this attack."
       },
       {
         "id": "m24",
         "board": [
           "Captain Sisay",
-          "Sword of Forge and Frontier"
+          "Mask of Memory"
         ],
         "hand": [],
         "mana": "",
         "tutor": "",
-        "question": "Which of these can the Sword on Sisay stop?",
+        "question": "Sisay wears the Mask. What does it do for her against removal?",
         "options": [
-          "A red spell that targets her",
-          "A black spell that targets her",
-          "A white spell that exiles her",
-          "A colourless sweeper that targets nothing"
+          "Nothing",
+          "It gives her protection from red and green",
+          "It gives her hexproof"
         ],
-        "best": "A red spell that targets her",
+        "best": "Nothing",
         "ok": [],
-        "why": "Protection from red and from green stops red and green sources. It does nothing against other colours.",
+        "why": "The Mask only has a combat damage trigger. Mother of Runes, Shalai or Flowering protects her.",
         "wrong": {
-          "A black spell that targets her": "The Sword gives no protection from black.",
-          "A white spell that exiles her": "The Sword gives no protection from white.",
-          "A colourless sweeper that targets nothing": "Protection from a colour does not stop a colourless sweeper."
+          "It gives her protection from red and green": "The Mask gives no protection.",
+          "It gives her hexproof": "The Mask gives no hexproof. Shalai does."
         },
         "open": false,
-        "situation": "The Sword is already equipped."
+        "situation": "The Mask is already equipped."
       },
       {
         "id": "m25",
         "board": [
-          "Black Panther, Wakandan King",
-          "Sword of Forge and Frontier",
+          "Shalai, Voice of Plenty",
+          "Mask of Memory",
           "Llanowar Elves",
           "Forest"
         ],
         "hand": [],
-        "mana": "{3} open.",
+        "mana": "{G} open.",
         "tutor": "",
-        "question": "Black Panther wears the Sword. Where can his {3} ability move the counters on your Forest?",
+        "question": "You want the Mask on Shalai for this attack. When can you equip it?",
         "options": [
-          "Llanowar Elves",
-          "Black Panther, Wakandan King"
+          "In your main phase, with nothing on the stack",
+          "After blockers are declared",
+          "At the end of an opponent's turn"
         ],
-        "best": "Llanowar Elves",
+        "best": "In your main phase, with nothing on the stack",
         "ok": [],
-        "why": "Protection from green stops your own green ability from targeting the Sword's carrier.",
+        "why": "Equip works only as a sorcery, so move the Mask before combat. Shalai flies, so she is hard to block.",
         "wrong": {
-          "Black Panther, Wakandan King": "He has protection from green, so his own ability cannot target him."
+          "After blockers are declared": "Equip works only at sorcery speed.",
+          "At the end of an opponent's turn": "Equip works only on your own turn, in a main phase."
         },
         "open": false,
-        "situation": "Your Forest holds +1/+1 counters."
+        "situation": "The Mask is on Llanowar Elves. Shalai can attack."
       },
       {
         "id": "m26",

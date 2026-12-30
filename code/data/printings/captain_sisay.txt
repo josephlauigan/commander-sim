@@ -1,5 +1,6 @@
 1 Akroma's Will (soa) 66
 1 All-Fates Stalker (eoe) 3
+1 Aragorn and Arwen, Wed (hoc) 28
 1 Badgermole Cub (tla) 167
 1 Birthing Pod (nph) 104
 1 Black Panther, Wakandan King (mar) 87
@@ -31,13 +32,13 @@
 11 Forest (3ed) 305
 1 Generous Gift (cmr) 620
 1 Guardian Project (rvr) 433
-1 Heroes' Podium (who) 242
 1 Heroic Intervention (sld) 1750
 1 Icetill Explorer (eoe) 192
 1 Karn's Bastion (onc) 156
 1 Karn, Scion of Urza (dom) 1
 1 Llanowar Elves (4ed) 261
 1 Loran of the Third Path (blc) 143
+1 Mask of Memory (fic) 350
 1 Minas Tirith (hoc) 49
 1 Mirri, Weatherlight Duelist (sld) 26
 1 Mother of Runes (slz) 248
@@ -63,7 +64,6 @@
 1 Sphere of Safety (sld) 588
 1 Sunpearl Kirin (slp) 53
 1 Sunpetal Grove (ltc) 336
-1 Sword of Forge and Frontier (pspl) 3
 1 Sylvan Library (5ed) 329
 1 Talisman of Unity (mrd) 257
 1 Temple Garden (ecl) 351

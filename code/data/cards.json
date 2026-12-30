@@ -5306,6 +5306,105 @@
    "spell_prio": false
   },
   {
+   "name": "Aragorn and Arwen, Wed",
+   "types": "C",
+   "generic": 4,
+   "pips": "GW",
+   "tags": {
+    "leg": true,
+    "human": true,
+    "pow": "3",
+    "tgh": "6",
+    "vig": true
+   },
+   "pow": 3,
+   "tgh": 6,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "counters",
+       "n": 1,
+       "what": {
+        "sel": "all",
+        "filter": {
+         "type": "creature",
+         "controller": "you",
+         "other": true
+        }
+       }
+      },
+      {
+       "do": "gain_life",
+       "n": "creatures_you_control",
+       "who": "you",
+       "mult": 1
+      }
+     ],
+     "event": "etb",
+     "source": "self"
+    },
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "counters",
+       "n": 1,
+       "what": {
+        "sel": "all",
+        "filter": {
+         "type": "creature",
+         "controller": "you",
+         "other": true
+        }
+       }
+      },
+      {
+       "do": "gain_life",
+       "n": "creatures_you_control",
+       "who": "you",
+       "mult": 1
+      }
+     ],
+     "event": "attack",
+     "source": "self"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "vigilance"
+   ],
+   "subtypes": [
+    "elf",
+    "human",
+    "noble"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "GW",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Aragorn, the Uniter",
    "types": "C",
    "generic": 0,
