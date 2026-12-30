@@ -596,11 +596,11 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         .collect();
     for (heading, count) in [
         ("Extra searches", 3),
-        ("Legend payoffs", 4),
+        ("Legend payoffs", 3),
         ("Ramp", 13),
         ("Legendary answers", 5),
         ("Doublers", 2),
-        ("Legendary threats", 4),
+        ("Legendary threats", 5),
         ("Finishers", 3),
         ("Tutors", 6),
         ("Removal", 7),
@@ -627,8 +627,8 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
     assert_eq!(
         (creatures, walkers),
-        (32, 3),
-        "32 creature cards (Captain Sisay among them), Elspeth, Sun's Champion, Elspeth, Storm Slayer and Karn, Scion of Urza"
+        (33, 3),
+        "33 creature cards (Captain Sisay among them), Elspeth, Sun's Champion, Elspeth, Storm Slayer and Karn, Scion of Urza"
     );
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();

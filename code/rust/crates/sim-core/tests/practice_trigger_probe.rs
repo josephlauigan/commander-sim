@@ -1182,10 +1182,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-27 (JD put it in the Arzakon list): Partial, body only; no choice fired in the driven moments; open for JD (not accepted).",
     ),
     (
-        "captain_sisay: Heroes' Podium",
-        "found 2026-12-27 (JD put it in the Captain Sisay list): Unmodeled; no choice fired in the driven moments; open for JD (not accepted).",
-    ),
-    (
         "captain_sisay: Patriar's Seal",
         "found 2026-12-27 (JD put it in the Captain Sisay list): the untap is the AI's hand-written path; no choice fired in the driven moments; open for JD (not accepted).",
     ),

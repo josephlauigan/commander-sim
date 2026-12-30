@@ -202,6 +202,27 @@
       "without": "You lose creature-tutorable exile for non-Assassins; Loran, Sage and Witch still answer artifact or enchantment creatures."
     },
     {
+      "name": "Aragorn and Arwen, Wed",
+      "qty": 1,
+      "cost": "{4}{G}{W}",
+      "mv": 6,
+      "type": "Legendary Creature — Human Elf Noble",
+      "text": "Vigilance\nWhenever Aragorn and Arwen enters or attacks, put a +1/+1 counter on each other creature you control. You gain 1 life for each other creature you control.",
+      "job": "finish",
+      "also": [
+        "flow"
+      ],
+      "quiz": true,
+      "role": "Grows every other creature of yours and gains life, on entering and on each attack.",
+      "partners": [
+        "Conclave Mentor",
+        "Elesh Norn, Mother of Machines",
+        "Restoration Angel"
+      ],
+      "bad": "Six mana, and with few creatures out it does very little.",
+      "without": "One fewer legend that grows your whole team."
+    },
+    {
       "name": "Badgermole Cub",
       "qty": 1,
       "cost": "{1}{G}",
@@ -769,27 +790,6 @@
       "without": "Less card flow from your creatures."
     },
     {
-      "name": "Heroes' Podium",
-      "qty": 1,
-      "cost": "{5}",
-      "mv": 5.0,
-      "type": "Legendary Artifact",
-      "text": "Each legendary creature you control gets +1/+1 for each other legendary creature you control.\n{X}, {T}: Look at the top X cards of your library. You may reveal a legendary creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
-      "job": "finish",
-      "also": [
-        "flow"
-      ],
-      "quiz": true,
-      "role": "Each legendary creature grows for each other legend creature; {X}, {T} can find one among the top X cards.",
-      "partners": [
-        "Captain Sisay",
-        "Yoshimaru, Ever Faithful",
-        "Selvala, Heart of the Wilds"
-      ],
-      "bad": "Five mana, and looking at the top X can miss.",
-      "without": "One fewer scalable legend anthem and a source of legendary creatures."
-    },
-    {
       "name": "Heroic Intervention",
       "qty": 1,
       "cost": "{1}{G}",
@@ -1243,7 +1243,7 @@
       "role": "Turns your biggest creature into that much mana, in any colours.",
       "partners": [
         "Thousand-Year Elixir",
-        "Heroes' Podium"
+        "Dragonlord Dromoka"
       ],
       "bad": "With only small creatures it gains little, and opponents can draw from it too.",
       "without": "Less coloured mana late, and one fewer legend for Sisay to find."
@@ -1752,7 +1752,6 @@
       "Reki, the History of Kamigawa",
       "Yoshimaru, Ever Faithful",
       "Thousand-Year Elixir",
-      "Heroes' Podium",
       "Karn, Scion of Urza"
     ],
     "combo": [],
@@ -1820,7 +1819,7 @@
         "Plains",
         "Craterhoof Behemoth",
         "Overwhelming Stampede",
-        "Heroes' Podium",
+        "Aragorn and Arwen, Wed",
         "Cathars' Crusade"
       ],
       "call": "ship",
@@ -1865,7 +1864,7 @@
       "cards": [
         "Plains",
         "Sol Ring",
-        "Heroes' Podium",
+        "Aragorn and Arwen, Wed",
         "Ultima",
         "Sphere of Safety",
         "Craterhoof Behemoth",
@@ -2054,7 +2053,7 @@
         "options": [
           "Yoshimaru, Ever Faithful",
           "Reki, the History of Kamigawa",
-          "Heroes' Podium",
+          "Aragorn and Arwen, Wed",
           "Dragonlord Dromoka"
         ],
         "best": "Yoshimaru, Ever Faithful",
@@ -2062,7 +2061,7 @@
         "why": "Yoshimaru costs {W} and grows from later legendary permanents entering.",
         "wrong": {
           "Reki, the History of Kamigawa": "Costs three.",
-          "Heroes' Podium": "Costs five.",
+          "Aragorn and Arwen, Wed": "Costs six.",
           "Dragonlord Dromoka": "Costs six."
         },
         "open": false,
@@ -2083,7 +2082,7 @@
         "question": "You want a searchable pump that also protects Sisay. Which card fills that job?",
         "options": [
           "Flowering of the White Tree",
-          "Heroes' Podium",
+          "Aragorn and Arwen, Wed",
           "Karn, Scion of Urza",
           "Thalia, Heretic Cathar"
         ],
@@ -2091,7 +2090,7 @@
         "ok": [],
         "why": "Flowering costs {W}{W}, gives your legends +2/+1 and ward {1}, and casting it draws from Reki.",
         "wrong": {
-          "Heroes' Podium": "Pumps legends but gives no ward and costs five.",
+          "Aragorn and Arwen, Wed": "Grows your other creatures but gives no ward and costs six.",
           "Karn, Scion of Urza": "Gives you cards but no ward for Sisay.",
           "Thalia, Heretic Cathar": "Slows opposing entries but gives Sisay no ward."
         },
@@ -2174,7 +2173,7 @@
         "options": [
           "Sword of Forge and Frontier",
           "Umezawa's Jitte",
-          "Heroes' Podium",
+          "Aragorn and Arwen, Wed",
           "Flowering of the White Tree"
         ],
         "best": "Sword of Forge and Frontier",
@@ -2182,7 +2181,7 @@
         "why": "Sisay finds only legendary cards, and the Sword is not legendary.",
         "wrong": {
           "Umezawa's Jitte": "It is a legendary artifact.",
-          "Heroes' Podium": "It is a legendary artifact.",
+          "Aragorn and Arwen, Wed": "It is a legendary creature.",
           "Flowering of the White Tree": "It is a legendary enchantment."
         },
         "open": false,
@@ -2209,7 +2208,7 @@
           "Seedborn Muse",
           "Shalai, Voice of Plenty",
           "Loran of the Third Path",
-          "Heroes' Podium"
+          "Umezawa's Jitte"
         ],
         "best": "Seedborn Muse",
         "ok": [],
@@ -2217,7 +2216,7 @@
         "wrong": {
           "Shalai, Voice of Plenty": "Shalai is a white card; green in her ability gives identity, not green colour.",
           "Loran of the Third Path": "Loran is white.",
-          "Heroes' Podium": "Podium is not a creature."
+          "Umezawa's Jitte": "Jitte is not a creature."
         },
         "open": false,
         "situation": "Sisay is usable. No immediate threat needs answering."
