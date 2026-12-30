@@ -276,7 +276,7 @@ fn picks(g: &Game, actor: PlayerId, ranked: &[(PermId, usize)], max: &[usize], a
         }
         let now = paid.as_ref().unwrap_or(g);
         // (a ward already paid for this spell or ability is not paid again)
-        if now.perm(m).owner != actor && has_ward(now, m) && crate::engine::damage::ward_paid(now, m) != Some(true) {
+        if now.perm(m).owner != actor && has_ward(now, m) && crate::engine::damage::ward_paid(now, actor, m) != Some(true) {
             if person {
                 let n = mana + mana_ward(g, m);
                 if n > 0 && !crate::human::mana::can_tap_to_pay(g, actor, n, "") {
@@ -311,6 +311,12 @@ pub(crate) fn once_paid(g: &Game, p: PlayerId, pay: impl FnOnce(&mut Game) -> Re
     let mut paid = crate::impls::near_death::copy_of(g);
     paid.resolving += 1; // nothing the payment triggers resolves before the spell is cast
     matches!(pay(&mut paid), Ok(true)).then_some(Cow::Owned(paid))
+}
+
+/// `once_paid` for how much a card is worth casting, which is also asked when nobody is about to cast it (a tutor, a
+/// discard): the board as it is when its cost cannot be paid now
+pub(crate) fn once_cast(g: &Game, p: PlayerId, c: CardId) -> Cow<'_, Game> {
+    once_paid(g, p, |g| pay_printed(g, p, c)).unwrap_or(Cow::Borrowed(g))
 }
 
 /// pay c's cost (a spell with no X, for `once_paid`)

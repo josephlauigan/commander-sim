@@ -136,10 +136,9 @@ fn casualties_targets(g: &Game, p: PlayerId, c: CardId) -> (Vec<PermId>, Option<
 
 fn casualties_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let worth = |g: &Game, m: PermId| pval(g, m) >= 2.0;
-    let n = match crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c)) {
-        Some(Cow::Borrowed(g)) => g.opps(p).flat_map(|q| g.player(q).perms.iter()).filter(|&&m| worth(g, m)).count(),
-        Some(Cow::Owned(paid)) => casualties_targets(&paid, p, c).0.into_iter().filter(|&m| worth(&paid, m)).count(),
-        None => 0,
+    let n = match crate::engine::ward::once_cast(g, p, c) {
+        Cow::Borrowed(g) => g.opps(p).flat_map(|q| g.player(q).perms.iter()).filter(|&&m| worth(g, m)).count(),
+        Cow::Owned(paid) => casualties_targets(&paid, p, c).0.into_iter().filter(|&m| worth(&paid, m)).count(),
     };
     if n >= 2 { 58 } else { 0 }
 }
@@ -400,9 +399,9 @@ fn decimate_ok(_g: &Game, _src: Src, _caster: PlayerId, _c: CardId, _zone: Sym) 
     true
 }
 
-/// the AI's Decimate targets, artifact, creature, enchantment and land: the best of each whose wards it can pay all
-/// together (its own land when no opposing nonbasic is worth it); None without a payable set of four
-fn decimate_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<PermId>> {
+/// what the AI's Decimate can target as an artifact, a creature, an enchantment and a land, the best first of each (its
+/// own land when no opposing nonbasic is worth it)
+fn decimate_groups(g: &Game, p: PlayerId, c: CardId) -> Vec<Vec<PermId>> {
     let cols = g.db.get(c).colors;
     let mut groups: Vec<Vec<PermId>> = [Types::ARTIFACT, Types::CREATURE, Types::ENCHANTMENT]
         .into_iter()
@@ -425,14 +424,13 @@ fn decimate_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<PermId>> {
     let mut ls: Vec<PermId> = best.into_iter().collect();
     ls.extend(lands.iter().map(|x| x.1).filter(|&l| Some(l) != best));
     groups.push(ls);
-    crate::engine::ward::ward_picks_each(g, p, &groups)
+    groups
 }
 
 fn decimate_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let Some(g) = crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c)) else {
-        return 0;
-    };
-    let Some(t) = decimate_targets(&g, p, c) else { return 0 };
+    let g = crate::engine::ward::once_cast(g, p, c);
+    // all four are mandatory, and so are their wards
+    let Some(t) = crate::engine::ward::ward_picks_each(&g, p, &decimate_groups(&g, p, c)) else { return 0 };
     if pval(&g, t[0]) + pval(&g, t[1]) + pval(&g, t[2]) >= 9.0 { 60 } else { 0 }
 }
 
@@ -441,25 +439,24 @@ fn decimate(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let chosen = if crate::human::is_human(g, p) && ctx.perms.len() == 4 {
         Some(ctx.perms.clone())
     } else {
-        decimate_targets(g, p, c)
+        // a kind with no target left does not stop the others (CR 608.2b)
+        let mut groups = decimate_groups(g, p, c);
+        groups.retain(|ms| !ms.is_empty());
+        crate::engine::ward::ward_picks_each(g, p, &groups)
     };
-    // (none it can pay for: the targets were chosen as it was cast, and an unpaid ward counters it)
-    let Some(chosen) = chosen else { return Ok("gy") };
-    let (targets, land) = (chosen[..3].to_vec(), Some(chosen[3]));
+    // (wards it cannot pay: the targets were chosen as it was cast, and an unpaid one counters it)
+    let Some(targets) = chosen else { return Ok("gy") };
     crate::engine::removal::at_once(g, |g| {
-        for &m in targets.iter().chain(land.iter()) {
+        for &m in &targets {
             if g.perm(m).on_bf && !g.perm(m).phased && !crate::engine::damage::ward(g, p, m)? {
                 return Ok(());
             }
         }
         for m in targets {
-            if g.perm(m).on_bf && !g.perm(m).phased {
+            if let Some(q) = g.players.iter().find(|q| q.lands.contains(&m)).map(|q| q.id) {
+                destroy_land(g, q, m)?;
+            } else if g.perm(m).on_bf && !g.perm(m).phased {
                 apply_removal(g, Some(p), m, "destroy", None)?;
-            }
-        }
-        if let Some(l) = land {
-            if let Some(q) = g.players.iter().find(|q| q.lands.contains(&l)).map(|q| q.id) {
-                destroy_land(g, q, l)?;
             }
         }
         Ok(())

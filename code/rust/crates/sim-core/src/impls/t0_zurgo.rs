@@ -1001,8 +1001,8 @@ fn will_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let (_, theirs) = most_creatures(g, p);
     let mine = creatures(g, p).len() as i32;
     let tokens = theirs as f64 * 0.8;
-    let paid = crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c));
-    let burn = paid.and_then(|g| burn_target(&g, p, mine, c).map(|m| pval(&g, m))).unwrap_or(0.0);
+    let paid = crate::engine::ward::once_cast(g, p, c);
+    let burn = burn_target(&paid, p, mine, c).map_or(0.0, |m| pval(&paid, m));
     let v = if both { tokens + burn } else { tokens.max(burn) };
     if v < 3.0 { 0 } else { (35.0 + 5.0 * v).min(75.0) as i32 }
 }

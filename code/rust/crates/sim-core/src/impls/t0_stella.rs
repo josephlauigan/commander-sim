@@ -621,8 +621,8 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
 }
 
 fn baral_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let paid = crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c));
-    let worth: f64 = paid.map_or(0.0, |g| baral_targets(&g, p, c).iter().map(|&m| pval(&g, m)).sum());
+    let paid = crate::engine::ward::once_cast(g, p, c);
+    let worth: f64 = baral_targets(&paid, p, c).iter().map(|&m| pval(&paid, m)).sum();
     let free = baral_pick(g, p, c).map_or(0, |x| g.db.get(x).cmc as i32);
     if free >= 3 || worth >= 8.0 { 48 + free.min(4) * 2 + (worth as i32).min(10) } else { 0 }
 }
