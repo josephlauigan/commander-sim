@@ -187,7 +187,7 @@ fn doomwake_and_contagion_engine_kill_together() {
 /// one Grave Pact trigger for each of three creatures that die together
 #[test]
 fn grave_pact_triggers_for_each_death_of_a_batch() {
-    let mut g = seats(&["zirda", EDGAR]);
+    let mut g = seats(&["loot", EDGAR]);
     perm(&mut g, Q, "Grave Pact");
     for _ in 0..3 {
         let m = body(&mut g, Q, 1, 1);
@@ -222,7 +222,7 @@ fn undying_creatures_of_a_batch_come_back_once() {
 /// a person reads why a creature died
 #[test]
 fn a_creature_killed_by_a_batch_is_in_the_log() {
-    let mut g = seats(&["zirda", KR]);
+    let mut g = seats(&["loot", KR]);
     let b = perm(&mut g, Q, "Llanowar Elves");
     life::damage_creatures(&mut g, P, None, &[(b, 1)]).unwrap();
     assert!(!g.perm(b).on_bf);
@@ -234,7 +234,7 @@ fn a_creature_killed_by_a_batch_is_in_the_log() {
 /// CR 702.12b: damage dealt to an indestructible creature is still marked
 #[test]
 fn an_indestructible_creature_keeps_the_damage() {
-    let mut g = seats(&["zirda", KR]);
+    let mut g = seats(&["loot", KR]);
     let b = body(&mut g, Q, 1, 4);
     give(&mut g, b, "indestructible");
     life::removal_damage(&mut g, P, None, b, 4, None).unwrap();
@@ -245,7 +245,7 @@ fn an_indestructible_creature_keeps_the_damage() {
 /// the damage dealt is what lifelink and "dealt damage this way" read, dead or not
 #[test]
 fn removal_damage_reports_what_a_survivor_took() {
-    let mut g = seats(&["zirda", KR]);
+    let mut g = seats(&["loot", KR]);
     let b = body(&mut g, Q, 1, 4);
     let d = life::removal_damage(&mut g, P, None, b, 2, None).unwrap();
     assert_eq!((d, life::marked(&g, b)), (2, 2), "{:?}", g.log);
@@ -254,7 +254,7 @@ fn removal_damage_reports_what_a_survivor_took() {
 /// CR 702.16e: all damage from a red source is prevented
 #[test]
 fn prevented_removal_damage_marks_and_kills_nothing() {
-    let mut g = seats(&["zirda", KR]);
+    let mut g = seats(&["loot", KR]);
     let s = body(&mut g, P, 1, 1);
     g.perm_mut(s).colors = sim_core::cards::Colors::from_letters("R");
     let b = body(&mut g, Q, 1, 4);
@@ -268,7 +268,7 @@ fn prevented_removal_damage_marks_and_kills_nothing() {
 /// CR 120.3d: damage from a source with infect is -1/-1 counters, not marked damage
 #[test]
 fn infect_damage_is_counters() {
-    let mut g = seats(&["zirda", KR]);
+    let mut g = seats(&["loot", KR]);
     let s = body(&mut g, P, 1, 1);
     give(&mut g, s, "infect");
     let b = body(&mut g, Q, 3, 4);
@@ -278,7 +278,7 @@ fn infect_damage_is_counters() {
 
 #[test]
 fn granted_deathtouch_kills_outside_combat() {
-    let mut g = seats(&["zirda", KR]);
+    let mut g = seats(&["loot", KR]);
     let s = body(&mut g, P, 1, 1);
     give(&mut g, s, "deathtouch");
     let b = body(&mut g, Q, 3, 4);
@@ -289,7 +289,7 @@ fn granted_deathtouch_kills_outside_combat() {
 /// regeneration removes the damage, a deathtouch source's too: the next 3 damage does not kill a 3/4
 #[test]
 fn regeneration_clears_the_marks() {
-    let mut g = seats(&["zirda", KR]);
+    let mut g = seats(&["loot", KR]);
     let s = body(&mut g, P, 1, 1);
     g.perm_mut(s).dt = true;
     let b = body(&mut g, Q, 3, 4);
@@ -305,7 +305,7 @@ fn regeneration_clears_the_marks() {
 /// combat, a change of control and burn add up; blinked, the creature is a new object without damage
 #[test]
 fn marks_follow_the_object() {
-    let mut g = seats(&["zirda", KR]);
+    let mut g = seats(&["loot", KR]);
     let (a, b) = (body(&mut g, P, 3, 9), body(&mut g, Q, 0, 5));
     fight(&mut g, &[a], &[(a, b)]);
     assert_eq!(life::marked(&g, b), 3);
@@ -326,7 +326,7 @@ fn marks_follow_the_object() {
 /// toughness that falls later, on a creature and on an animated land
 #[test]
 fn toughness_that_falls_later_meets_the_marks() {
-    let mut g = seats(&["zirda", KR]);
+    let mut g = seats(&["loot", KR]);
     let b = body(&mut g, Q, 2, 2);
     g.perm_mut(b).eot_pt = (0, 3);
     let l = lands(&mut g, Q, "Mutavault", 1, false)[0];
@@ -341,7 +341,7 @@ fn toughness_that_falls_later_meets_the_marks() {
 /// CR 702.19b: lethal damage for a trampler counts what is marked already
 #[test]
 fn trample_counts_the_marks() {
-    let mut g = seats(&["zirda", KR]);
+    let mut g = seats(&["loot", KR]);
     let (a, b) = (body(&mut g, P, 5, 9), body(&mut g, Q, 0, 4));
     give(&mut g, a, "trample");
     life::damage_creatures(&mut g, P, None, &[(b, 3)]).unwrap();
@@ -670,7 +670,7 @@ fn only_working_copies_trigger() {
 /// "This ability triggers only once each turn" is said by each Jin-Gitaxias of itself
 #[test]
 fn a_second_jin_gitaxias_has_its_own_trigger() {
-    let mut g = seats(&["jin_gitaxias", KR]);
+    let mut g = seats(&["jin_gitaxias_retired", KR]);
     lands(&mut g, P, "Island", 12, false);
     perm(&mut g, P, "Jin-Gitaxias, Progress Tyrant");
     for want in [2, 4] {

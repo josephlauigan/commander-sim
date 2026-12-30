@@ -36,6 +36,7 @@ impl SessionApi for Fake {
             partner: self.partner.clone(),
             waiting: true,
             finished: false,
+            failed: false,
         }
     }
     fn autopass_of(&self, _: &str) -> String {
@@ -133,9 +134,9 @@ fn hub_checking(refuse: &'static str, check_refuses: &'static str) -> (Arc<Hub>,
     (Hub::new(true, false, dir.clone(), Images::new(dir.clone()), f.clone()), f, Scratch(dir))
 }
 
-/// the host (browser token "host", jin_gitaxias) opens a lobby; returns its code
+/// the host (browser token "host", molecule_man) opens a lobby; returns its code
 fn open(h: &Hub) -> String {
-    h.open_lobby(&json!({"deck": "jin_gitaxias", "tier": "t2", "images": false}), "host", None).unwrap()
+    h.open_lobby(&json!({"deck": "molecule_man", "tier": "t2", "images": false}), "host", None).unwrap()
 }
 
 fn lobby_code(h: &Hub) -> Option<String> {
@@ -159,12 +160,12 @@ fn a_refused_join_keeps_the_lobby_and_the_code() {
     assert_eq!(lobby_code(&h).as_deref(), Some(code.as_str()), "the host's lobby is gone after a refused join");
     assert!(!game_running(&h));
     // a second guest with another deck joins with the same code and the game starts
-    assert_eq!(join(&h, "guest2", &code, "zirda"), None);
+    assert_eq!(join(&h, "guest2", &code, "loot"), None);
     assert_eq!(lobby_code(&h), None);
     assert!(game_running(&h));
     assert_eq!(f.made.load(Ordering::SeqCst), 1);
-    assert_eq!(h.seat_of("guest2", false).as_deref(), Some("zirda"));
-    assert_eq!(h.seat_of("host", true).as_deref(), Some("jin_gitaxias"));
+    assert_eq!(h.seat_of("guest2", false).as_deref(), Some("loot"));
+    assert_eq!(h.seat_of("host", true).as_deref(), Some("molecule_man"));
     h.shutdown();
 }
 
@@ -185,7 +186,7 @@ fn a_refused_join_can_be_retried_by_the_same_guest() {
 fn a_mirror_is_refused_and_keeps_the_lobby() {
     let (h, _, _dir) = hub("nobody");
     let code = open(&h);
-    assert_eq!(join(&h, "guest1", &code, "jin_gitaxias").as_deref(), Some("The host plays that deck: pick another."));
+    assert_eq!(join(&h, "guest1", &code, "molecule_man").as_deref(), Some("The host plays that deck: pick another."));
     assert_eq!(lobby_code(&h).as_deref(), Some(code.as_str()));
     assert_eq!(join(&h, "guest2", &code, "noctis"), None);
     assert!(game_running(&h));
@@ -218,7 +219,7 @@ fn a_successful_join_starts_the_game_and_closes_the_lobby() {
     assert!(game_running(&h));
     assert_eq!(f.made.load(Ordering::SeqCst), 1);
     // the lobby is used up: a second try is "nothing waiting"
-    assert_eq!(join(&h, "late", &code, "zirda").as_deref(), Some("There is no game waiting for a second player."));
+    assert_eq!(join(&h, "late", &code, "loot").as_deref(), Some("There is no game waiting for a second player."));
     h.shutdown();
 }
 
@@ -239,7 +240,7 @@ fn two_guests_at_once_never_half_take_the_lobby() {
                 join(&h, token, &code, deck)
             })
         };
-        let (bad, good) = (spawn("g1", "noctis"), spawn("g2", "zirda"));
+        let (bad, good) = (spawn("g1", "noctis"), spawn("g2", "loot"));
         let (bad, good) = (bad.join().unwrap(), good.join().unwrap());
         // the refused guest either took the lobby first (the engine's refusal) or came second ("nothing waits")
         let nothing = "There is no game waiting for a second player.";
@@ -255,7 +256,7 @@ fn two_guests_at_once_never_half_take_the_lobby() {
                 assert_eq!(bad.as_deref(), Some(REFUSED), "the good guest can only miss if the bad one held the lobby");
                 assert!(lobby && !game, "the good guest arrived mid-refusal: the lobby is back, no game");
                 // and it still works afterwards
-                assert_eq!(join(&h, "g2", &code, "zirda"), None);
+                assert_eq!(join(&h, "g2", &code, "loot"), None);
                 assert!(game_running(&h));
             }
         }
@@ -277,7 +278,7 @@ fn a_deck_the_check_refuses_never_reaches_new_session() {
     }
     assert_eq!(f.new_calls.load(Ordering::SeqCst), 0, "new_session was called for a deck the check refuses");
     // the same code works for a deck that fits: one session, made once
-    assert_eq!(join(&h, "g1", &code, "zirda"), None);
+    assert_eq!(join(&h, "g1", &code, "loot"), None);
     assert!(game_running(&h));
     assert_eq!((f.new_calls.load(Ordering::SeqCst), f.made.load(Ordering::SeqCst)), (1, 1));
     h.shutdown();
@@ -292,7 +293,7 @@ fn the_pre_check_comes_after_the_other_join_checks() {
     let wrong = if code != "000000" { "000000" } else { "111111" };
     assert_eq!(join(&h, "g", wrong, "noctis").as_deref(), Some("That code is not right: the host's screen shows it."));
     assert!(join(&h, "g", &code, "nonsense").unwrap().starts_with("deck: one of "));
-    assert_eq!(join(&h, "g", &code, "jin_gitaxias").as_deref(), Some("The host plays that deck: pick another."));
+    assert_eq!(join(&h, "g", &code, "molecule_man").as_deref(), Some("The host plays that deck: pick another."));
     assert_eq!(
         join(&h, "host", &code, "noctis").as_deref(),
         Some("This browser is the host's: join from the other computer.")

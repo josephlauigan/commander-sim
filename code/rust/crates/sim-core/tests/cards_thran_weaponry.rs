@@ -28,7 +28,7 @@ const KARN: &str = "Karn, Legacy Reforged";
 
 /// seat 0 plays the Karn, Legacy Reforged deck
 fn tbl() -> Game {
-    table(&["jin_gitaxias", "kefka", "seph", "sauron"])
+    table(&["jin_gitaxias_retired", "kefka", "seph", "sauron"])
 }
 
 /// Karn on the battlefield as P0's commander

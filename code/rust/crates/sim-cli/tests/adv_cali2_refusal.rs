@@ -118,9 +118,9 @@ fn every_pool_mode_refuses_arzakon_at_a_commander_table() {
 fn goldfish_and_oracle_lists_refuse_arzakon_anywhere() {
     for spec in [
         "tymna_esior",
-        "jin_gitaxias,tymna_esior",
-        "tymna_esior,jin_gitaxias",
-        "jin_gitaxias , tymna_esior",
+        "loot,tymna_esior",
+        "tymna_esior,loot",
+        "loot , tymna_esior",
         "t6,tymna_esior",
         "tymna_esior,tymna_esior",
     ] {
@@ -133,7 +133,7 @@ fn goldfish_and_oracle_lists_refuse_arzakon_anywhere() {
         );
         no_game(&out);
     }
-    let (code, _, err) = sim(&["--mulligan-oracle", "jin_gitaxias,tymna_esior", "--vs-tier", "--quiet"]);
+    let (code, _, err) = sim(&["--mulligan-oracle", "loot,tymna_esior", "--vs-tier", "--quiet"]);
     assert_eq!(code, 1);
     assert!(err.contains("Cali Commander"), "{err}");
 }
@@ -152,12 +152,12 @@ fn cards_listing_still_works_for_arzakon() {
         let (code, out, err) = sim(&args);
         assert_eq!(code, 0, "{args:?}\n{out}\n{err}");
         assert!(out.contains("tymna_esior:") && out.contains("unique cards"), "{args:?}: {out}");
-        assert!(out.contains("Chrome Mox"), "{args:?}: {out}");
+        assert!(out.contains("Arcane Signet"), "{args:?}: {out}");
     }
     // another deck is unaffected
-    let (code, out, _) = sim(&["--deck", "jin_gitaxias", "--cards"]);
+    let (code, out, _) = sim(&["--deck", "loot", "--cards"]);
     assert_eq!(code, 0);
-    assert!(out.contains("jin_gitaxias:"));
+    assert!(out.contains("loot:"));
 }
 
 /// `--all-decks` for a tier only tymna_esior plays: no deck left, the deck is named as left out, nothing is played, exit 0
@@ -166,7 +166,7 @@ fn all_decks_t6_leaves_arzakon_out_and_plays_nothing() {
     let (code, out, err) = sim(&["--all-decks", "--pool", "t6", "--quiet", "--games", "1"]);
     eprintln!("exit {code}\nstdout:\n{out}\nstderr:\n{err}");
     assert!(out.contains("leaves out tymna_esior"), "{out}");
-    assert!(!out.contains("leaves out jin_gitaxias") && !out.contains("leaves out noctis"));
+    assert!(!out.contains("leaves out loot") && !out.contains("leaves out noctis"));
     no_game(&out);
 }
 

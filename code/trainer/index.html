@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piloting trainer</title>
+<meta name="claude:search" content="Short repeated drills for piloting a Commander deck: name each card's job, keep or ship an opening hand, a third drill from the deck's own strategy, and an engine map of how the jobs feed each other. Spaced repetition, progress kept in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="trainer.css">
+</head>
+<body>
+<header class="top">
+  <p class="brand">Piloting trainer</p>
+  <nav aria-label="Main">
+    <button type="button" id="nav-home" class="navlink">Start</button>
+    <button type="button" id="nav-map" class="navlink">Engine map</button>
+  </nav>
+</header>
+<main id="app"><p class="muted">Loading the deck.</p></main>
+<dialog id="card" aria-labelledby="card-title"></dialog>
+<noscript><p>This trainer needs JavaScript.</p></noscript>
+<script src="core.js"></script>
+<script src="trainer.js"></script>
+</body>
+</html>

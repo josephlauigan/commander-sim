@@ -11,7 +11,7 @@ use sim_core::state::Step;
 const MM: &str = "Molecule Man";
 
 fn mm_table() -> Game {
-    table(&["jin_gitaxias", "seph", "cloud"])
+    table(&["jin_gitaxias_retired", "seph", "cloud"])
 }
 
 fn top(g: &mut Game, p: PlayerId, name: &str) -> CardId {

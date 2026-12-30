@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 2: Mid Bracket 3**. Axis: Pillowfort / enchantress
 
 - **Commander:** Sythis, Harvest's Hand
 - **Color identity:** White, Green
+- **Bracket:** 3 under Wizards' 2026-12-14 Brackets update: 1 Game Changer, none of them Permanent Fast Mana, no two-card combos.
 - **Game Changers (1):** Aura Shards
 - **Combos:** None (no two-card infinite combo).
 - **Lands:** 35 (15 nonbasic + 20 basic)

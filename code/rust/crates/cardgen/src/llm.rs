@@ -500,6 +500,9 @@ pub fn reports_dir(dir: &Path) -> PathBuf {
     dir.join("reports")
 }
 
+/// Roles that left the taxonomy and still stand in cached rows. Such a row was answered under another prompt, so its
+/// key is never looked up again; reading it must not fail.
+const RETIRED_ROLES: [&str; 1] = ["self-mill"];
 /// Rows of one JSON Lines file keyed by `key`; a missing file is empty.
 pub fn read_rows(path: &Path) -> Result<BTreeMap<String, Row>, String> {
     let text = match std::fs::read_to_string(path) {
@@ -510,7 +513,8 @@ pub fn read_rows(path: &Path) -> Result<BTreeMap<String, Row>, String> {
     let mut rows = BTreeMap::new();
     for (n, line) in text.lines().enumerate().filter(|(_, l)| !l.trim().is_empty()) {
         let row: Row = serde_json::from_str(line).map_err(|e| format!("{} line {}: {e}", path.display(), n + 1))?;
-        if let Some(r) = row.roles.iter().chain(row.evidence.keys()).find(|r| !roles::IDS.contains(&r.as_str())) {
+        let known = |r: &str| roles::IDS.contains(&r) || RETIRED_ROLES.contains(&r);
+        if let Some(r) = row.roles.iter().chain(row.evidence.keys()).find(|r| !known(r)) {
             return Err(format!("{} line {}: role '{r}' is not in the vocabulary", path.display(), n + 1));
         }
         rows.insert(row.key.clone(), row);
@@ -831,7 +835,11 @@ pub fn merge(
             (r.clone(), e)
         })
         .collect();
+    // sub-tags come from the rules only, for the roles that stay
+    let sub_tags =
+        rule.sub_tags.iter().filter(|(r, _)| order.contains(r)).map(|(r, s)| (r.clone(), s.clone())).collect();
     let merged = Assignment {
+        sub_tags,
         primary: order.first().cloned().unwrap_or_default(),
         roles: order,
         evidence,

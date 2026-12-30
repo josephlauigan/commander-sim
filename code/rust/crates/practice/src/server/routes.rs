@@ -3,7 +3,7 @@
 
 use super::api::AUTOPASS;
 use super::http::{Request, Response, set_cookie, static_file};
-use super::hub::{Hub, new_token, truthy};
+use super::hub::{Actor, Hub, OLD_GAME, new_token, truthy};
 use super::lan::lan_addresses;
 use crate::catalog::{self, MY_DECKS, TIERS};
 use crate::images::Images;
@@ -138,8 +138,14 @@ fn kv(pairs: &[(&str, Value)]) -> Map<String, Value> {
     pairs.iter().map(|(k, v)| (k.to_string(), v.clone())).collect()
 }
 
+/// the refusal as a page reads it; `old_game` marks a command from another game, after which the page keeps what it has
 fn err(code: u16, msg: impl Into<String>) -> Response {
-    Response::json(code, &json!({"error": msg.into()}))
+    let msg = msg.into();
+    let mut body = json!({"error": msg});
+    if msg == OLD_GAME {
+        body["old_game"] = json!(true);
+    }
+    Response::json(code, &body)
 }
 
 /// 409 with why, or 200 with ok
@@ -195,7 +201,7 @@ fn get(site: &Site, req: &Request, tok: &Token) -> Result<Reply, Response> {
         return Err(err(403, "Only the host computer can do that."));
     }
     Err(match path {
-        "/api/state" => Response::json(200, &hub.state(seat(tok).as_deref(), req.local())),
+        "/api/state" => Response::json(200, &hub.state_for(tok.get(), req.local())),
         "/api/options" => match site.options() {
             Ok(Value::Object(mut o)) => {
                 o.insert("lan".into(), json!(hub.lan));
@@ -259,7 +265,21 @@ fn post(site: &Site, req: &Request, tok: &Token) -> Response {
     if HOST_ONLY.contains(&path) && !req.local() {
         return err(403, "Only the host computer can do that.");
     }
-    let seat = |tok: &Token| hub.seat_of(tok.get(), req.local());
+    // a page left over from before a restart: its game number may name one of this run's games
+    if body.get("run").is_some_and(|v| v.as_str() != Some(hub.run.as_str())) {
+        return err(409, OLD_GAME);
+    }
+    let game = match body.get("game_no") {
+        Some(v) => match v.as_u64() {
+            Some(n) => Some(n),
+            None => return err(409, "Reload the page to get its game number."),
+        },
+        None => None,
+    };
+    if matches!(path, "/api/undo" | "/api/tryit" | "/api/autopass") && game.is_none() {
+        return err(409, "Reload the page to get its game number.");
+    }
+    let actor = Actor::Browser { game, token: tok.get(), local: req.local() };
     let get = |k: &str| body.get(k).filter(|v| !v.is_null());
     match path {
         "/api/new" => {
@@ -311,7 +331,7 @@ fn post(site: &Site, req: &Request, tok: &Token) -> Response {
                 }
                 return match hub.open_lobby(&Value::Object(o), tok.get(), None) {
                     Ok(code) => Response::json(200, &json!({"ok": true, "code": code, "addresses": lan_addresses()})),
-                    Err(e) => err(400, e),
+                    Err(e) => err(if e.starts_with("This page belongs") { 409 } else { 400 }, e),
                 };
             }
             // a friend joins the table with its code: a partner key here would seat a second person nobody plays
@@ -325,47 +345,45 @@ fn post(site: &Site, req: &Request, tok: &Token) -> Response {
                     let i = s.info();
                     Response::json(200, &json!({"ok": true, "seed": i.seed, "seats": i.seats}))
                 }
-                Err(e) => err(400, e),
+                Err(e) => err(if e.starts_with("This page belongs") { 409 } else { 400 }, e),
             }
         }
         "/api/join" => reply(
-            hub.join(tok.get(), body.get("code").unwrap_or(&Value::Null), body.get("deck").unwrap_or(&Value::Null)),
+            hub.join_from(
+                game,
+                tok.get(),
+                body.get("code").unwrap_or(&Value::Null),
+                body.get("deck").unwrap_or(&Value::Null),
+            ),
             None,
         ),
-        "/api/answer" => {
-            let s = seat(tok);
-            reply(
-                hub.answer(
-                    s.as_deref(),
-                    body.get("id").unwrap_or(&Value::Null),
-                    body.get("answer").cloned().unwrap_or(Value::Null),
-                ),
-                None,
-            )
-        }
+        "/api/answer" => reply(
+            hub.answer_from(
+                actor,
+                body.get("id").unwrap_or(&Value::Null),
+                body.get("answer").cloned().unwrap_or(Value::Null),
+            ),
+            None,
+        ),
         "/api/undo" | "/api/tryit" => {
-            let Some(s) = seat(tok) else { return reply(Some("You have no seat in this game.".into()), None) };
             let (why, asked) = if path == "/api/undo" {
-                hub.request_rewind(&s, "undo", &json!(count(body.get("n"))))
+                hub.request_rewind_from(actor, "undo", &json!(count(body.get("n"))))
             } else {
-                hub.request_rewind(&s, "tryit", body.get("n").unwrap_or(&Value::Null))
+                hub.request_rewind_from(actor, "tryit", body.get("n").unwrap_or(&Value::Null))
             };
             reply(why, asked.map(|a| kv(&[("asked", json!(a))])))
         }
-        "/api/approve" => {
-            let s = seat(tok);
-            reply(
-                hub.approve(s.as_deref(), body.get("id").unwrap_or(&Value::Null), body.get("yes").is_some_and(truthy)),
-                None,
-            )
-        }
-        "/api/save" => match hub.save() {
+        "/api/approve" => reply(
+            hub.approve_from(actor, body.get("id").unwrap_or(&Value::Null), body.get("yes").is_some_and(truthy)),
+            None,
+        ),
+        "/api/save" => match hub.save_from(actor) {
             Ok(name) => reply(None, Some(kv(&[("name", json!(name))]))),
             Err(why) => reply(Some(why), None),
         },
         "/api/load" => {
             let images = body.get("images").is_none_or(|v| *v != Value::Bool(false));
-            match hub.load(body.get("name").unwrap_or(&Value::Null), images, tok.get()) {
+            match hub.load_from(game, body.get("name").unwrap_or(&Value::Null), images, tok.get()) {
                 Ok(Some(code)) => {
                     reply(None, Some(kv(&[("code", json!(code)), ("addresses", json!(lan_addresses()))])))
                 }
@@ -373,19 +391,9 @@ fn post(site: &Site, req: &Request, tok: &Token) -> Response {
                 Err(why) => reply(Some(why), None),
             }
         }
-        "/api/autopass" => {
-            let s = seat(tok);
-            reply(hub.set_autopass(s.as_deref(), body.get("mode").unwrap_or(&Value::Null)), None)
-        }
-        "/api/hint" => {
-            let s = seat(tok);
-            result(hub.hint(s.as_deref()))
-        }
-        "/api/quit" => {
-            hub.quit();
-            hub.forget_autosave();
-            Response::json(200, &json!({"ok": true}))
-        }
+        "/api/autopass" => reply(hub.set_autopass_from(actor, body.get("mode").unwrap_or(&Value::Null)), None),
+        "/api/hint" => result(hub.hint_from(actor)),
+        "/api/quit" => reply(hub.quit_from(actor), None),
         _ => err(404, "not found"),
     }
 }

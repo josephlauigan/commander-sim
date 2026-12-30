@@ -558,6 +558,19 @@ impl Index {
             {
                 return Err(bad());
             }
+            // sub-tags: only on roles the card has, sorted, and known to the catalog's taxonomy
+            for (role, subs) in &a.sub_tags {
+                if !a.roles.contains(role) || subs.is_empty() || subs.windows(2).any(|w| w[0] >= w[1]) {
+                    return Err(bad());
+                }
+                if taxonomy.is_none() {
+                    taxonomy = Some(crate::roles::Taxonomy::parse(&self.taxonomy_src)?);
+                }
+                let tax = taxonomy.as_ref().expect("parsed above");
+                if subs.iter().any(|sub| tax.check_sub(role, sub).is_err()) {
+                    return Err(bad());
+                }
+            }
             let lines = c.lines();
             for role in &a.roles {
                 crate::roles::check_role(role)?;
@@ -602,6 +615,13 @@ impl Index {
         &self.taxonomy_src
     }
 
+    /// Checks a `--role` value, `ROLE` or `ROLE:SUB`; the sub-tags are those of the catalog's taxonomy.
+    pub fn check_role_filter(&self, filter: &str) -> Result<(), String> {
+        match crate::roles::split_filter(filter) {
+            (role, None) => crate::roles::check_role(role),
+            (role, Some(sub)) => crate::roles::Taxonomy::parse(&self.taxonomy_src)?.check_sub(role, sub),
+        }
+    }
     /// Attached roles for a card index; None means no roles file was attached.
     pub fn roles(&self, i: u32) -> Option<&crate::roles::Assignment> {
         self.roles.as_ref()?.get(i as usize)
@@ -878,7 +898,8 @@ impl Query {
                         }
                         "--text" => q.texts.push(v.clone()),
                         "--role" => {
-                            crate::roles::check_role(v).map_err(FindError::Usage)?;
+                            // the sub-tag of ROLE:SUB is checked against the catalog's taxonomy by `search`
+                            crate::roles::check_role(crate::roles::split_filter(v).0).map_err(FindError::Usage)?;
                             q.roles.push(v.clone());
                         }
                         "--deck" => q.deck = Some(v.clone()),
@@ -992,7 +1013,7 @@ impl Index {
         regexes: &[Regex],
     ) -> Result<Vec<u32>, FindError> {
         for role in &q.roles {
-            crate::roles::check_role(role).map_err(FindError::Usage)?;
+            self.check_role_filter(role).map_err(FindError::Usage)?;
         }
         if !q.roles.is_empty() && self.roles.is_none() {
             return usage("--role requires roles.json; run `cardgen roles --rules` first");
@@ -1012,7 +1033,7 @@ impl Index {
                 || exclude.get(i as usize).copied().unwrap_or(false)
                 || q.name_contains.as_deref().is_some_and(|s| !c.keys.contains(s))
                 || !q.types.iter().all(|t| t.split_whitespace().all(|w| c.has_type_word(w)))
-                || !q.roles.iter().all(|r| self.roles(i).is_some_and(|a| a.roles.contains(r)))
+                || !q.roles.iter().all(|r| self.roles(i).is_some_and(|a| a.has_role(r)))
             {
                 continue;
             }
@@ -1125,6 +1146,9 @@ struct OutCard<'a> {
     roles: Option<&'a [String]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     primary: Option<&'a str>,
+    /// `role:sub` for every sub-tag of the card's roles (`roles` keeps the plain ids)
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    sub_tags: Vec<String>,
     /// the keys of the decks of `mine` that play the card (always present, possibly empty)
     decks: Vec<&'a str>,
     /// the lines of the decks' `FINDINGS.md` files that mention the card (always present, possibly empty)
@@ -1188,6 +1212,7 @@ fn out_card(c: &Card) -> OutCard<'_> {
         meld_parts: r.meld_parts.as_deref(),
         roles: None,
         primary: None,
+        sub_tags: vec![],
         decks: vec![],
         findings: vec![],
         status: None,
@@ -1206,6 +1231,7 @@ fn json_array(cards: &[&Card], index: &Index, facts: &Facts) -> String {
             if let Some(a) = id.and_then(|i| index.roles(i)) {
                 row.roles = Some(&a.roles);
                 row.primary = Some(&a.primary);
+                row.sub_tags = a.sub_labels();
             }
             if let Some(i) = id {
                 row.engine = facts.engine_state(i);
@@ -1375,7 +1401,7 @@ fn roles_block(c: &Card, a: Option<&crate::roles::Assignment>) -> String {
     if a.roles.is_empty() {
         return format!("roles: none\n{route}");
     }
-    let mut s = format!("roles: {}\n", a.roles.join(", "));
+    let mut s = format!("roles: {}\n", a.labels().join(", "));
     for role in &a.roles {
         let Some(e) = a.evidence.get(role) else { continue };
         let src = match e.source {
@@ -1384,7 +1410,7 @@ fn roles_block(c: &Card, a: Option<&crate::roles::Assignment>) -> String {
             Source::Llm => "llm".to_string(),
         };
         let line = e.line.map(|l| crate::roles::line_text(c, l)).filter(|t| !t.is_empty());
-        let _ = write!(s, "  {role}: {src}{}", if e.certain { ", certain" } else { "" });
+        let _ = write!(s, "  {}: {src}{}", a.label(role), if e.certain { ", certain" } else { "" });
         match line {
             Some(t) => {
                 let t: String = t.chars().take(160).collect();

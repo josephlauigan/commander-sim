@@ -7,13 +7,68 @@ The deck's living list of strengths and weaknesses and what was tested.
 **List:** `decklists/JD/arzakon_doomsday.md`, registered 2026-12-14 (JD's design; the guide is in PR #533). Commander: Arzakon (Garth One-Eye until 2026-12-14, now in the 99). Tiers t4 and t5 (JD's choice of the Bracket 4 tiers, 2026-12-14).
 
 ## Plan (what the deck is meant to do)
-- **Engine:** tutors (15 since 2026-12-19, Tinker counted) find Necropotence and Doomsday; Doomsday builds a five-card pile; Necropotence draws it and sets life to exactly 1 at instant speed. Yawgmoth's Bargain is a second life-for-cards engine (it draws at once, so no flash source, but it cannot pay more life than the library has cards).
-- **Second win route:** Tinker into Blightsteel Colossus (infect: ten poison loses, so one unblocked hit per opponent, three such hits for three opponents; no haste source in the list).
-- **Win:** Near-Death Experience at the next upkeep, with Teferi's Protection holding the life total at 1 and Silence or a static lock (Grand Abolisher, Voice of Victory, Teferi, Time Raveler) stopping responses; Flare of Fortitude covers the upkeep. Arzakon's Black Lotus token (−3, the turn he lands) pays the {W}{W}{W}.
-- **Rule 0:** the guide's "Bracket and Rule 0" names both win routes, tells the table it is a combo deck, and names the four Commander-banned cards allowed by JD's house rule (`allow_banned` in `code/data/my_decks.toml`: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain).
+- **Engine:** tutors (11 since 2026-12-29, Tinker counted) find Doomsday or the pieces; Doomsday builds the five-card pile that suits the board; Necropotence, Brainstorm or the draw step draws it. Yawgmoth's Bargain is a second life-for-cards engine (it draws at once, so no flash source, but it cannot pay more life than the library has cards); Necrodominance is the third (one payment at each of our end steps).
+- **Piles:** Near-Death Experience; Zirda with Basalt Monolith and Walking Ballista; Sneak Attack with Kiki-Jiki and Zealous Conscripts; Aggravated Assault with Sword of Feast and Famine (the weakest).
+- **Without Doomsday:** Tinker or Sneak Attack into Blightsteel Colossus (infect: ten poison loses, so one hit per opponent; Sneak Attack gives it haste but it is shuffled back at the end step); Basalt Monolith with Zirda or Rings of Brighthearth into Walking Ballista.
+- **Win:** Near-Death Experience at the next upkeep, with Teferi's Protection holding the life total at 1 and Silence or a static lock (Grand Abolisher, Conqueror's Flail, Teferi, Time Raveler) stopping responses; Flare of Fortitude covers the upkeep. Arzakon's Black Lotus token (−3, the turn he lands) pays the {W}{W}{W}.
+- **Rule 0:** the guide's "Bracket and Rule 0" lists the five included Spellbook combos, tells the table it is a combo deck, and names the four Commander-banned cards allowed by JD's house rule (`allow_banned` in `code/data/my_decks.toml`: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain).
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
+
+## 2026-12-29 (later): Ad Nauseam => Necrodominance (JD's choice; list change only, not simulated)
+- **Why:** the guide named Ad Nauseam the first cut; JD has a Necrodominance and wanted Ad Nauseam in Lurrus.
+- **Job lost:** an instant-speed refill, found by Mystical Tutor, and the trick of taking the whole library with the life total locked or Platinum Angel out.
+- **Job gained:** a three-mana engine (one Dark Ritual pays it) found by Enlightened Tutor and Academy Rector and cast free by a bargained Beseech the Mirror. It draws a whole Doomsday pile in one end step and, from 8 to 12 life when Doomsday is cast, also pays life down to exactly 1.
+- **Costs:** one payment a turn, at our end step only, so it does not replace Necropotence. It draws (Orcish Bowmasters; never more than the library holds). Hand size five. Our cards and tokens are exiled instead of going to the graveyard: Yawgmoth's Will gets nothing new and Academy Rector does not die.
+- **Verdict:** a consistency gain. Three-mana life-for-cards engines 1 => 2 (at least one in 12 of 99 cards, about turn 5: 12% => 23%); all such cards stay at 3.
+- **Counts:** Game Changers 13 => 12; instants 23 => 22; enchantments 7 => 8; mana value 5 => 3. Tutors unchanged.
+- **Recorded minimums:** all hold. "Life-for-cards engines" now names Necrodominance and goes from min 2 to 3 (JD approved, 2026-12-29).
+- **Ownership:** Necrodominance is `have` (JD's copy, spg 165); Ad Nauseam (`have`) moves to Lurrus. 47 have, 44 proxy. **Spellbook:** refetched; included 8 => 5 (the three Ad Nauseam lines leave), near-misses 262 => 259.
+- **Engine facts (after the verdict):** Necrodominance has a record and is Unmodeled: none of its text does anything in a sim, so a run of this list says nothing about it. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck arzakon --swap "Ad Nauseam=>Necrodominance"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+## 2026-12-29: Intuition => Pithing Needle; bracket label 4 => 5 (JD's choice; list change only, not simulated)
+- **Job lost:** an instant that always ended in a Doomsday tutor, but cost {2}{U} and then the tutor's own mana. JD keeps Relic of Sauron, JD's own card.
+- **Job gained:** an answer to one card's activated abilities. Silence, Conqueror's Flail and Teferi, Time Raveler stop spells only; Grand Abolisher misses lands and planeswalkers. Enlightened Tutor finds it and Tinker can sacrifice it.
+- **Counts:** tutors 12 => 11; Doomsday finders 10 => 9 (min 9, no room to cut); artifacts 16 => 17; Game Changers 14 => 13. All recorded minimums hold.
+- **Bracket:** 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers. A label change only; tiers stay t4-t5.
+- **Ownership:** Pithing Needle is `have` (JD's tagged list of 2026-12-29). **Spellbook:** refetched, the same eight included lines.
+- **Engine facts (after the verdict):** Pithing Needle is Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck arzakon --swap "Intuition=>Pithing Needle"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+## 2026-12-27 (later again): Voice of Victory => Snap (JD's own tagged list; list change only, not simulated)
+- **Job lost:** a lock on opponents' spells on our turn, on a white creature (also Flare of Fortitude fodder).
+- **Job gained:** Snap ({1}{U}, instant): a creature back to its owner's hand and up to two lands untapped, so it is nearly free. Removal for tempo, not a lock; a blue card for Force of Will and Force of Negation.
+- **Roles (at least one in 12 cards, hypergeometric, 99-card library):** named locks 5 => 4 (48% => 41%), now exactly at the minimum of 4; creature removal and answers gain one card. No Doomsday pile used Voice.
+- **Counts:** creatures 14 => 13, instants 23 => 24; lands 29 (29); total mana value 187 (187); blue cards in the library 17 => 18.
+- **Ownership:** JD's tags: Snap is `have`; Voice of Victory (`proxy`) leaves. Proxies 43 => 42.
+- **Spellbook:** refetched; the same eight included combos.
+- **Engine facts (after the verdict):** Snap is Full. `audit --mine`: arzakon 96 unique cards, 7 not Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for Snap, Voice of Victory and the lock, counter and Flare cards; `cardgen census --deck arzakon`; `cardgen audit --mine` (data 2026-12-27, roles rules-only).
+
+## 2026-12-27 (later): several Doomsday piles (JD's choice; list change only, not simulated)
+- **Why:** JD: "I want to have arzakon to have multiple doomsday piles to choose from so that we can choose based on board state / opponent strategies." The deck had one pile (Near-Death Experience), which needs Necropotence, a flash source and life to pay.
+- **Out => In:** Idyllic Tutor => Zirda, the Dawnwaker; Vedalken Orrery => Kiki-Jiki, Mirror Breaker; Flusterstorm => Zealous Conscripts; Regrowth => Sneak Attack; Grim Tutor => Aggravated Assault; Dovin's Veto => Sword of Feast and Famine (a package change; the pairing is for the record, not slot for slot).
+- **Job lost:** two tutors (an enchantment one that could not find Doomsday, and an any-card one); one flash source, the only one that stayed once used; two counterspells, one of them uncounterable; the only recursion card besides Yawgmoth's Will (Garth's Regrowth copy remains).
+- **Job gained:** three new piles. Zirda with Basalt Monolith and Walking Ballista (no life total, no flash, no combat); Sneak Attack with Kiki-Jiki and Zealous Conscripts (artifact hate does not touch it, the creatures are not cast); Aggravated Assault with the Sword (needs a creature already connecting). Sneak Attack is also a second way to use Blightsteel Colossus, with haste.
+- **Odds (at least one in 12 cards, about turn 5; hypergeometric, 99-card library):** tutors that find Doomsday 11 => 10 (78% => 74%); tutors by the census role 14 => 12 (86% => 81%); counterspells 7 => 5 (61% => 48%), with Hexing Squelcher 8 => 6 (66% => 55%); flash sources 3 => 2 (32% => 23%); recursion 2 => 1 (23% => 12%); cards that make Basalt Monolith endless 1 => 2 (12% => 23%).
+- **Counts:** creatures 11 => 14, enchantment cards 5 => 7, instants 25 => 23, sorceries 15 => 12, artifacts 16 (16), lands 29 (29); Game Changers 14 (14, by the catalog); total mana value 179 => 187; red pips 5 => 13.
+- **Checks:** every card in is Commander-legal and inside the colour identity (`cardgen validate`); `cardgen ownership --check` 0 errors. Commander Spellbook refetched for this list: 8 included combinations (5 before); the new ones are Zirda with Basalt Monolith, Kiki-Jiki with Zealous Conscripts and Sword of Feast and Famine with Aggravated Assault.
+- **Ownership:** Zirda, Kiki-Jiki, Zealous Conscripts, Sneak Attack and the Sword are `have`, Aggravated Assault is `proxy`, all moved from the deck now called `loot` with their printings. Proxies 48 => 43.
+- **Engine facts (after the verdict):** Zirda is Partial (body only: the activation discount, and so the endless mana with the Monolith, is not modelled); the other five are Full. `cardgen audit --mine`: 96 unique cards, 7 not Full. There is no pile line for the AI, so a sim would not measure the piles. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for the pile cards and the cards in; `cardgen census --deck arzakon`; `cardgen validate`; `cardgen ownership --check`; `cardgen audit --mine`; `code/data/spellbook/arzakon.json`.
+
+## 2026-12-27: the Jin-Gitaxias deck is broken up; four swaps and two real copies (JD's choice; list change only, not simulated)
+- **Why:** JD broke up the Jin deck so its real cards replace proxies in the other decks. JD chose the swaps; cuts were proxies first.
+- **Out => In:** Worldly Tutor => Rings of Brighthearth; Vindicate => Walking Ballista; Cabal Ritual => Geist of Saint Thalia; Grim Monolith => Basalt Monolith (the proxy from Molecule Man).
+- **Job lost:** a creature tutor (Grand Abolisher, Voice of Victory, Platinum Angel); a removal spell that hits any permanent; two fast-mana cards.
+- **Job gained:** a third win route that needs no life total and no upkeep: Basalt Monolith with Rings of Brighthearth (infinite colourless mana) into Walking Ballista. Geist takes {2} off the combo turn's end step. JD wants several Doomsday piles chosen by board state; that design is a later step.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 99-card library):** tutors 15 => 14 (88% => 86%); mana 12 => 11 (81% => 78%); interaction 4 => 3 (41% => 32%).
+- **Counts:** creatures 9 => 11, artifacts 14 => 16 (creatures among them), instants 27 => 25, sorceries 16 => 15; Game Changers 16 => 14. Total mana value 179 (179). Recorded minimums all hold.
+- **Checks:** every card in is Commander-legal and inside the colour identity (`cardgen validate`); every card out was in this deck's list on origin/main (db3071839); `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 5 included combinations (4 before): 4131-4235, Basalt Monolith with Rings of Brighthearth, is new.
+- **Engine facts (after the verdict):** Geist of Saint Thalia is Full-auto, the other three are Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen validate`; `cardgen ownership --check`.
 
 ## 2026-12-20: Ranger-Captain of Eos => Platinum Angel (JD's choice, his own card from the Karn deck; list change only, not simulated by the engine)
 - **Why:** JD's own Platinum Angel left the Karn deck in the Jin rebuild (2026-12-20) and goes to this deck, in place of a proxy.

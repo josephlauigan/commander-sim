@@ -9,6 +9,7 @@
 
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -39,6 +40,18 @@ fn wait() {
 
 fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new().timeout(Duration::from_secs(30)).build()
+}
+
+/// One game's image work. Each request checks this after pacing, as well as between jobs.
+#[derive(Default)]
+pub struct Cancellation(std::sync::atomic::AtomicBool);
+impl Cancellation {
+    pub fn cancel(&self) {
+        self.0.store(true, std::sync::atomic::Ordering::SeqCst);
+    }
+    fn cancelled(&self) -> bool {
+        self.0.load(std::sync::atomic::Ordering::SeqCst)
+    }
 }
 
 /// The image cache: a folder with `index.json` and the pictures.
@@ -117,10 +130,25 @@ impl Images {
         lookup: &dyn Fn(Vec<Value>) -> Vec<Value>,
         download: &dyn Fn(&str, &Path) -> Result<(), String>,
     ) -> Result<(BTreeMap<String, Vec<String>>, SeatImages), String> {
+        self.prepare_printed_inner(names, printed, progress, lookup, download, None)
+    }
+
+    fn prepare_printed_inner(
+        &self,
+        names: &[String],
+        printed: &Printings,
+        progress: &mut dyn FnMut(usize, usize),
+        lookup: &dyn Fn(Vec<Value>) -> Vec<Value>,
+        download: &dyn Fn(&str, &Path) -> Result<(), String>,
+        cancel: Option<&Cancellation>,
+    ) -> Result<(BTreeMap<String, Vec<String>>, SeatImages), String> {
+        let check = || if cancel.is_some_and(Cancellation::cancelled) { Err("cancelled".to_string()) } else { Ok(()) };
+        check()?;
         let mut idx = self.load_index();
         let prints: BTreeSet<&String> = printed.values().flat_map(|m| m.values().flatten()).collect();
         let missing: Vec<&&String> = prints.iter().filter(|p| !idx.contains_key(&print_key(p))).collect();
         for batch in missing.chunks(75) {
+            check()?;
             let ids = batch
                 .iter()
                 .filter_map(|p| p.split_once('/'))
@@ -144,6 +172,7 @@ impl Images {
         }
         let want: Vec<&String> = names.iter().filter(|n| !idx.contains_key(&key(n))).collect();
         for batch in want.chunks(75) {
+            check()?;
             let ids = batch.iter().map(|n| json!({"name": n.split(" // ").next().unwrap_or("")})).collect();
             let mut found: BTreeMap<String, Value> = BTreeMap::new();
             for card in lookup(ids) {
@@ -175,6 +204,7 @@ impl Images {
             .filter(|t| idx.get(&format!("token:{t}")).is_none_or(|e| e.get("type_line").is_none()))
             .collect();
         for batch in missing.chunks(75) {
+            check()?;
             for card in lookup(batch.iter().map(|t| json!({"id": t})).collect()) {
                 if let Some(id) = card["id"].as_str() {
                     idx.insert(format!("token:{id}"), entry(&card));
@@ -202,6 +232,7 @@ impl Images {
         progress(0, total);
         std::fs::create_dir_all(&self.dir).map_err(|e| e.to_string())?;
         for (i, (url, f)) in jobs.iter().enumerate() {
+            check()?;
             let _ = download(url, &self.dir.join(f)); // drawn from its name in the page
             progress(i + 1, total);
         }
@@ -215,14 +246,26 @@ impl Images {
         Ok((out, self.cached_printed_in(&idx, printed)))
     }
 
-    /// `prepare_printed` against Scryfall (or `PRACTICE_SCRYFALL`)
-    pub fn prepare_online(
+    /// `prepare_printed` against Scryfall (or `PRACTICE_SCRYFALL`), given up when `cancel` says so
+    pub fn prepare_online_cancellable(
         &self,
         names: &[String],
         printed: &Printings,
         progress: &mut dyn FnMut(usize, usize),
+        cancel: &Cancellation,
     ) -> Result<(BTreeMap<String, Vec<String>>, SeatImages), String> {
-        self.prepare_printed(names, printed, progress, &scryfall_lookup, &scryfall_download)
+        self.prepare_printed_inner(
+            names,
+            printed,
+            progress,
+            &|ids| {
+                if cancel.cancelled() { vec![] } else { lookup_online(ids, Some(cancel)) }
+            },
+            &|url, path| {
+                if cancel.cancelled() { Err("cancelled".into()) } else { download_online(url, path, Some(cancel)) }
+            },
+            Some(cancel),
+        )
     }
 
     /// Download `names` and the `printed` pictures in a background thread, without blocking the caller; fails
@@ -406,7 +449,13 @@ pub fn entry(card: &Value) -> Value {
 
 /// Scryfall `/cards/collection` for up to 75 identifiers; empty if offline
 pub fn scryfall_lookup(identifiers: Vec<Value>) -> Vec<Value> {
+    lookup_online(identifiers, None)
+}
+fn lookup_online(identifiers: Vec<Value>, cancel: Option<&Cancellation>) -> Vec<Value> {
     wait();
+    if cancel.is_some_and(Cancellation::cancelled) {
+        return vec![];
+    }
     let r = agent()
         .post(&format!("{}/cards/collection", base_url()))
         .set("User-Agent", USER_AGENT)
@@ -419,14 +468,26 @@ pub fn scryfall_lookup(identifiers: Vec<Value>) -> Vec<Value> {
 }
 
 pub fn scryfall_download(url: &str, path: &Path) -> Result<(), String> {
+    download_online(url, path, None)
+}
+fn download_online(url: &str, path: &Path, cancel: Option<&Cancellation>) -> Result<(), String> {
     wait();
+    if cancel.is_some_and(Cancellation::cancelled) {
+        return Err("cancelled".into());
+    }
     let r = agent().get(url).set("User-Agent", USER_AGENT).call().map_err(|e| e.to_string())?;
     let mut data = vec![];
-    std::io::Read::read_to_end(&mut r.into_reader(), &mut data).map_err(|e| e.to_string())?;
+    std::io::Read::read_to_end(&mut r.into_reader().take(16 * 1024 * 1024 + 1), &mut data)
+        .map_err(|e| e.to_string())?;
+    if data.len() > 16 * 1024 * 1024 {
+        return Err("image exceeds 16 MiB".into());
+    }
+    static DOWNLOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let mut tmp = path.as_os_str().to_owned();
-    tmp.push(".tmp");
-    std::fs::write(&tmp, data).map_err(|e| e.to_string())?;
-    std::fs::rename(tmp, path).map_err(|e| e.to_string())
+    tmp.push(format!(".{}.{}.tmp", std::process::id(), DOWNLOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    let result = std::fs::write(&tmp, data).and_then(|_| std::fs::rename(&tmp, path)).map_err(|e| e.to_string());
+    let _ = std::fs::remove_file(tmp);
+    result
 }
 
 #[cfg(test)]

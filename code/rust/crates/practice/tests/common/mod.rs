@@ -310,7 +310,11 @@ impl Client {
     pub fn get(&mut self, path: &str) -> Resp {
         self.call("GET", path, None)
     }
-    pub fn post(&mut self, path: &str, body: Value) -> Resp {
+    pub fn post(&mut self, path: &str, mut body: Value) -> Resp {
+        // Match the page's numbered commands; explicit numbers are kept for stale-request tests.
+        if matches!(path, "/api/undo" | "/api/tryit" | "/api/autopass") && body.get("game_no").is_none() {
+            body["game_no"] = self.state()["game_no"].clone();
+        }
         self.call("POST", path, Some(body))
     }
     pub fn quit(&mut self) -> Resp {

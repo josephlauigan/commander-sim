@@ -12,9 +12,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
-/// the decks the setup screen offers, in the order of data/my_decks.toml (error messages list them so) (`captain_sisay` was `emiel` until 2026-12-20 (`--deck emiel` is now refused) and `trostani` until 2026-12-08; the old key is refused, and its list stays a test seat only: `trostani_retired`; `bontu` was `mikaeus` became `bontu` on 2026-12-11 later and was renamed back on 2026-12-19; `bontu` is now refused; `ulamog`, `thraximundar` and `bontu` took the places of `sheoldred`, `karn_gilded` and `gix` on 2026-12-11, and those three keys are test seats only; `thraximundar` was renamed `noctis` and `garth` was renamed `arzakon` on 2026-12-16, and both old keys are refused; `noctis` was renamed `lurrus` on 2026-12-17; `scion` was retired and replaced by `zirda` on 2026-12-19, and its list is the test seat `scion_dragons_retired`)
-pub const MY_DECKS: [&str; 9] =
-    ["molecule_man", "noctis", "tymna_esior", "zirda", "lurrus", "jin_gitaxias", "captain_sisay", "mikaeus", "arzakon"];
+/// the decks the setup screen offers, in the order of data/my_decks.toml (error messages list them so) (`captain_sisay` was `emiel` until 2026-12-20 (`--deck emiel` is now refused) and `trostani` until 2026-12-08; the old key is refused, and its list stays a test seat only: `trostani_retired`; `bontu` was `mikaeus` became `bontu` on 2026-12-11 later and was renamed back on 2026-12-19; `bontu` is now refused; `ulamog`, `thraximundar` and `bontu` took the places of `sheoldred`, `karn_gilded` and `gix` on 2026-12-11, and those three keys are test seats only; `thraximundar` was renamed `noctis` and `garth` was renamed `arzakon` on 2026-12-16, and both old keys are refused; `noctis` was renamed `lurrus` on 2026-12-17; `scion` was retired and replaced by `zirda` on 2026-12-19, and its list is the test seat `scion_dragons_retired`; `zirda` was renamed `loot` on 2026-12-27 and the old key is refused; the `jin_gitaxias` deck was broken up on 2026-12-27 with no replacement, and its list is the test seat `jin_gitaxias_retired`; the `mikaeus` deck was merged into `lurrus` on 2026-12-28, both `mikaeus` and `bontu` are refused, and the two old lists are the test seats `mikaeus_retired` and `lurrus_edicts_retired`)
+pub const MY_DECKS: [&str; 7] =
+    ["molecule_man", "noctis", "tymna_esior", "loot", "lurrus", "captain_sisay", "arzakon"];
 
 fn read(path: &Path) -> Option<String> {
     std::fs::read_to_string(path).ok()

@@ -1102,7 +1102,7 @@ fn ai_does_not_cast_resurgent_belief_for_free() {
 
 #[test]
 fn ai_does_not_cast_profane_tutor_for_free() {
-    let mut g = game_for("mikaeus");
+    let mut g = game_for("mikaeus_retired");
     hand(&mut g, P, &["Profane Tutor"]);
     assert!(!offers(&mut g, "Profane Tutor"), "no mana: neither cast nor suspend is legal");
 }
@@ -1130,7 +1130,7 @@ fn ai_offers_replenish_with_a_full_graveyard() {
 #[test]
 #[ignore = "engine audit: AI fires Bag of Holding as a bounce, open"]
 fn ai_bag_of_holding_is_not_a_board_bounce() {
-    let mut g = game_for("mikaeus");
+    let mut g = game_for("mikaeus_retired");
     lands(&mut g, P, "Swamp", 4, false);
     perm(&mut g, P, "Bag of Holding");
     for n in ["Wurmcoil Engine", "Archangel of Thune", "Platinum Angel"] {
@@ -1172,7 +1172,7 @@ fn ai_offers_wipes_and_tutors_with_no_code() {
 #[test]
 #[ignore = "engine audit: AI Cut Down limit, open"]
 fn ai_cut_down_does_not_aim_at_a_large_creature() {
-    let mut g = game_for("mikaeus");
+    let mut g = game_for("mikaeus_retired");
     lands(&mut g, P, "Swamp", 1, false);
     perm(&mut g, Q, "Archangel of Thune");
     hand(&mut g, P, &["Cut Down"]);
@@ -1801,7 +1801,7 @@ fn clean_talismans_hurt_only_for_colour() {
 
 #[test]
 fn clean_war_room_costs_life_for_each_commander_colour() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     let l = lands(&mut g, P, "War Room", 1, false)[0];
     person(&mut g, P);
     pool(&mut g, P, "CCC");

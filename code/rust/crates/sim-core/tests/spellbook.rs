@@ -28,11 +28,11 @@ use std::fs;
 /// included combos whose cards are all catalogue pieces but that no line plays, in decks that hold them
 /// (deck key, Spellbook variant id): the audit's list, not to model in this PR
 const KNOWN_GAPS: &[(&str, &str)] = &[
-    ("mikaeus", "628-2034--5"), // [deferred] found 2026-12-19 (JD put Putrid Goblin in the Mikaeus list): Mikaeus, the Unhallowed + Ashnod's Altar + a persist creature; no catalogue line for this loop; open for JD (not accepted).
-    ("mikaeus", "628-4050--5"), // [deferred] found 2026-12-19 (JD put Putrid Goblin in the Mikaeus list): Mikaeus, the Unhallowed + Phyrexian Altar + a persist creature; no catalogue line for this loop; open for JD (not accepted).
-    ("mikaeus", "628-2438--5"), // [deferred] found 2026-12-19 (JD put Putrid Goblin in the Mikaeus list): Mikaeus, the Unhallowed + Carrion Feeder + a persist creature; no catalogue line for this loop; open for JD (not accepted).
-    ("mikaeus", "628-2292--5"), // [deferred] found 2026-12-19 (JD put Putrid Goblin in the Mikaeus list): Mikaeus, the Unhallowed + Viscera Seer + a persist creature; no catalogue line for this loop; open for JD (not accepted).
-    ("mikaeus", "586-4050-5003"), // The 2026-12-12 Spellbook refresh (commit 8526047e) adds Priest of Gix + Nim Deathmantle + Phyrexian Altar; no catalogue line covers this Phyrexian Altar variant, open for JD (not accepted). The guide's Loop 3 with Ashnod's Altar IS catalogued (impls/mine.rs, LOOPS "Nim Deathmantle + Ashnod's Altar + Priest of Gix", ~4092), so Loop 3 itself is modelled.
+    ("lurrus", "628-2034--5"), // [deferred] found 2026-12-19 (JD put Putrid Goblin in the Mikaeus list): Mikaeus, the Unhallowed + Ashnod's Altar + a persist creature; no catalogue line for this loop; open for JD (not accepted).
+    ("lurrus", "628-4050--5"), // [deferred] found 2026-12-19 (JD put Putrid Goblin in the Mikaeus list): Mikaeus, the Unhallowed + Phyrexian Altar + a persist creature; no catalogue line for this loop; open for JD (not accepted).
+    ("lurrus", "628-2438--5"), // [deferred] found 2026-12-19 (JD put Putrid Goblin in the Mikaeus list): Mikaeus, the Unhallowed + Carrion Feeder + a persist creature; no catalogue line for this loop; open for JD (not accepted).
+    ("lurrus", "628-2292--5"), // [deferred] found 2026-12-19 (JD put Putrid Goblin in the Mikaeus list): Mikaeus, the Unhallowed + Viscera Seer + a persist creature; no catalogue line for this loop; open for JD (not accepted).
+    ("lurrus", "586-4050-5003"), // The 2026-12-12 Spellbook refresh (commit 8526047e) adds Priest of Gix + Nim Deathmantle + Phyrexian Altar; no catalogue line covers this Phyrexian Altar variant, open for JD (not accepted). The guide's Loop 3 with Ashnod's Altar IS catalogued (impls/mine.rs, LOOPS "Nim Deathmantle + Ashnod's Altar + Priest of Gix", ~4092), so Loop 3 itself is modelled.
     ("karn_gilded", "1368-1414-4856"), // Catalogue-line gap (no owning package): the same Breach/Petal/Freeze gap already tracked for the other seats.
     ("krenko-mono-red-goblins", "38-659-2645"), // Skirk Prospector + Krenko, Mob Boss + Staff of Domination
     ("krenko-mono-red-goblins", "38-659-2816"), // Skirk Prospector + Krenko, Mob Boss + Umbral Mantle
@@ -48,10 +48,10 @@ const KNOWN_GAPS: &[(&str, &str)] = &[
     ("rograkh-silas-turbo-breach", "1368-1414-4856"), // Underworld Breach + Lotus Petal + Brain Freeze
     ("sisay-legends-toolbox", "2364-2608-4499"), // Derevi, Empyrial Tactician + Emiel the Blessed + Mana Vault
     ("sisay-legends-toolbox", "527-2608-4499"), // Derevi, Empyrial Tactician + Emiel the Blessed + Selvala, Heart of the Wilds
-    ("jin_gitaxias", "4740-5089"), // Karn, the Great Creator + Aetherflux Reservoir (2026-11-27; documents/audit/jin_gitaxias/FINDINGS.md)
-    ("mikaeus", "2292-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Viscera Seer; no catalogue line for this loop; open for JD (not accepted).
-    ("mikaeus", "2438-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Carrion Feeder; no catalogue line for this loop; open for JD (not accepted).
-    ("zirda", "618-1692"), // Kiki-Jiki, Mirror Breaker + Helm of the Host (registered 2026-12-19; no catalogue line plays this pair, open for JD, not accepted)
+    ("jin_gitaxias_retired", "4740-5089"), // Karn, the Great Creator + Aetherflux Reservoir (2026-11-27; documents/audit/retired/jin_gitaxias/FINDINGS.md)
+    ("lurrus", "2292-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Viscera Seer; no catalogue line for this loop; open for JD (not accepted).
+    ("lurrus", "2438-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Carrion Feeder; no catalogue line for this loop; open for JD (not accepted).
+    ("tymna_esior", "513-5034--46"), // Not a gap, a false match (2026-12-29, Chrome Mox left): Hullbreaker Horror + Sol Ring + "Permanent Castable for {C}" (Spellbook template 46: mana cost {0}, {1} or {C}). The only such permanent in the list is Sol Ring itself, which cannot fill both places, so the deck does not have this combo.
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

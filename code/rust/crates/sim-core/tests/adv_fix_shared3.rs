@@ -19,7 +19,7 @@ const R: PlayerId = PlayerId(2);
 const S: PlayerId = PlayerId(3);
 const YW: &str = "yawgmoth-mono-black-aristocrats";
 const KIN: &str = "kinnan-bonder-mana-combo";
-const JIN: &str = "jin_gitaxias";
+const JIN: &str = "jin_gitaxias_retired";
 const KR: &str = "kraum-tymna-blue-breach-midrange";
 const SIS: &str = "sisay-legends-toolbox";
 

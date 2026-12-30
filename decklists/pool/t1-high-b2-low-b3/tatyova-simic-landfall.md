@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 1: High Bracket 2 / Low Bracket 3**. Axis: Ramp / 
 
 - **Commander:** Tatyova, Benthic Druid
 - **Color identity:** Blue, Green
+- **Bracket:** 2 under Wizards' 2026-12-14 Brackets update: no Game Changers, no two-card combos.
 - **Game Changers (0):** none
 - **Combos:** None.
 - **Lands:** 38 (13 nonbasic + 25 basic)

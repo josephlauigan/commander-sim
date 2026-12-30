@@ -12,7 +12,7 @@ pub struct SessionHandle(pub Arc<Session>);
 impl SessionApi for SessionHandle {
     fn info(&self) -> Info {
         let s = &self.0;
-        let st = s.st.lock().unwrap();
+        let st = s.st.lock().unwrap_or_else(|e| e.into_inner());
         Info {
             deck: s.deck.clone(),
             tier: s.tier.clone(),
@@ -26,6 +26,7 @@ impl SessionApi for SessionHandle {
             partner: s.partner.clone(),
             waiting: st.current.is_some(),
             finished: st.finished,
+            failed: st.failed,
         }
     }
     fn autopass_of(&self, seat: &str) -> String {
@@ -40,8 +41,20 @@ impl SessionApi for SessionHandle {
     fn answer(&self, seat: &str, value: Value) {
         self.0.answer(seat, &value);
     }
+    fn answer_ask(&self, seat: &str, ask: u64, value: Value) -> bool {
+        self.0.answer_ask(seat, Some(ask), &value)
+    }
+    fn generation(&self) -> u64 {
+        self.0.st.lock().unwrap_or_else(|e| e.into_inner()).generation
+    }
+    fn busy(&self) -> bool {
+        self.0.busy()
+    }
     fn undo(&self, n: i64, seat: &str) -> Option<String> {
         self.0.undo(n, seat)
+    }
+    fn rewind_to(&self, target: usize, generation: u64, what: &str, n: &Value, seat: &str) -> Option<String> {
+        self.0.rewind_to(target, generation, what, n, seat)
     }
     fn try_it(&self, n: &Value, seat: &str) -> Option<String> {
         self.0.try_it(n, seat)
@@ -50,7 +63,7 @@ impl SessionApi for SessionHandle {
         self.0.undo_point(n, seat)
     }
     fn answer_seats(&self) -> Vec<String> {
-        self.0.st.lock().unwrap().answer_seats.clone()
+        self.0.st.lock().unwrap_or_else(|e| e.into_inner()).answer_seats.clone()
     }
     fn has_try_entry(&self, n: &Value, seat: &str) -> bool {
         self.0.try_entry(n, seat).is_some()

@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-22",
+  "fetched": "2026-12-29",
   "deck": "molecule_man",
   "commanders": [
     "Molecule Man"
   ],
-  "request_sha256": "0677727e9abc84a94b1ca76f086321371ed8777cafcf9486ecfbdda751f45435",
+  "request_sha256": "912ad63e91508ffeccf5e861cecce1d1fbc77b3bd5d566782911b64ef21576b2",
   "identity": "C",
   "included": [
     {
@@ -33,7 +33,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 70582
+      "popularity": 71218
     },
     {
       "id": "985-5078-5705",
@@ -66,7 +66,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 28782
+      "popularity": 29208
     },
     {
       "id": "985-2604-5078",
@@ -98,7 +98,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 24891
+      "popularity": 25185
     },
     {
       "id": "5078-5642-5705",
@@ -131,7 +131,7 @@
       "mana": "{1}",
       "bracket": "E",
       "legal": true,
-      "popularity": 18436
+      "popularity": 18720
     },
     {
       "id": "2604-5078-5642",
@@ -163,7 +163,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 17472
+      "popularity": 17722
     },
     {
       "id": "2034-2143",
@@ -187,7 +187,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1344
+      "popularity": 1346
     }
   ],
   "included_by_changing_commanders": [],
@@ -222,7 +222,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 63134,
+      "popularity": 63899,
       "missing": [
         "Foundry Inspector"
       ]
@@ -251,7 +251,7 @@
       "mana": "{2}",
       "bracket": "R",
       "legal": true,
-      "popularity": 56376,
+      "popularity": 56864,
       "missing": [
         "Rings of Brighthearth"
       ]
@@ -286,7 +286,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 40690,
+      "popularity": 41183,
       "missing": [
         "Cloud Key"
       ]
@@ -321,7 +321,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 26543,
+      "popularity": 26795,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -356,9 +356,42 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 14620,
+      "popularity": 14739,
       "missing": [
         "Semblance Anvil"
+      ]
+    },
+    {
+      "id": "578-2645",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Metalworker does not have summoning sickness. You have at least three artifact cards in hand.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 13028,
+      "missing": [
+        "Staff of Domination"
       ]
     },
     {
@@ -391,7 +424,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 11153,
+      "popularity": 11314,
       "missing": [
         "Foundry Inspector"
       ]
@@ -420,7 +453,7 @@
       "mana": "",
       "bracket": "R",
       "legal": true,
-      "popularity": 10438,
+      "popularity": 10494,
       "missing": [
         "Mesmeric Orb"
       ]
@@ -455,7 +488,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 9580,
+      "popularity": 9650,
       "missing": [
         "Helm of Awakening"
       ]
@@ -490,7 +523,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 8408,
+      "popularity": 8533,
       "missing": [
         "Cloud Key"
       ]
@@ -525,7 +558,7 @@
       "mana": "{2}",
       "bracket": "P",
       "legal": true,
-      "popularity": 8189,
+      "popularity": 8308,
       "missing": [
         "Rings of Brighthearth"
       ]
@@ -560,7 +593,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 7609,
+      "popularity": 7694,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -595,7 +628,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 5463,
+      "popularity": 5518,
       "missing": [
         "The Immortal Sun"
       ]
@@ -630,9 +663,69 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 4383,
+      "popularity": 4438,
       "missing": [
         "Semblance Anvil"
+      ]
+    },
+    {
+      "id": "578-1978",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Voltaic Construct",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least two artifact cards in hand.\nMetalworker does not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 4206,
+      "missing": [
+        "Voltaic Construct"
+      ]
+    },
+    {
+      "id": "578-7282",
+      "cards": [
+        {
+          "name": "Chrome Dome",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite copies of artifacts you control with haste",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "You have three or more artifact cards in hand.",
+      "mana": "{5}",
+      "bracket": "O",
+      "legal": true,
+      "popularity": 3370,
+      "missing": [
+        "Chrome Dome"
       ]
     },
     {
@@ -665,7 +758,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2792,
+      "popularity": 2818,
       "missing": [
         "The Immortal Sun"
       ]
@@ -694,9 +787,40 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 1607,
+      "popularity": 1617,
       "missing": [
         "Crackdown Construct"
+      ]
+    },
+    {
+      "id": "578-2816",
+      "cards": [
+        {
+          "name": "Umbral Mantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinitely large creature until end of turn",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Umbral Mantle attached to Metalworker. Metalworker does not have summoning sickness. You have at least two artifact cards in hand.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1595,
+      "missing": [
+        "Umbral Mantle"
       ]
     },
     {
@@ -729,9 +853,39 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1456,
+      "popularity": 1459,
       "missing": [
         "Helm of Awakening"
+      ]
+    },
+    {
+      "id": "152-578",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cogwork Assembler",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least four artifact cards in hand.\nMetalworker does not have summoning sickness.",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 1084,
+      "missing": [
+        "Cogwork Assembler"
       ]
     },
     {
@@ -756,9 +910,36 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 574,
+      "popularity": 577,
       "missing": [
         "Thornbite Staff"
+      ]
+    },
+    {
+      "id": "131-3363",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Umbilicus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4} each turn",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 366,
+      "missing": [
+        "Umbilicus"
       ]
     },
     {
@@ -792,7 +973,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 364,
+      "popularity": 365,
       "missing": [
         "Thornbite Staff"
       ]
@@ -828,36 +1009,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 362,
+      "popularity": 364,
       "missing": [
         "Omarthis, Ghostfire Initiate"
-      ]
-    },
-    {
-      "id": "131-3363",
-      "cards": [
-        {
-          "name": "The One Ring",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Umbilicus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4} each turn",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 357,
-      "missing": [
-        "Umbilicus"
       ]
     },
     {
@@ -882,9 +1036,39 @@
       "mana": "{4} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 326,
+      "popularity": 330,
       "missing": [
         "Blood Clock"
+      ]
+    },
+    {
+      "id": "578-5200",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Metalworker does not have summoning sickness. You have at least two artifact cards in hand.\nSword of the Paruns attached to Metalworker",
+      "mana": "",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 315,
+      "missing": [
+        "Sword of the Paruns"
       ]
     },
     {
@@ -917,7 +1101,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 307,
+      "popularity": 311,
       "missing": [
         "Stone Calendar"
       ]
@@ -952,7 +1136,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 283,
+      "popularity": 285,
       "missing": [
         "Thornbite Staff"
       ]
@@ -979,7 +1163,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 260,
+      "popularity": 261,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
       ]
@@ -1076,7 +1260,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 71,
+      "popularity": 72,
       "missing": [
         "Thornbite Staff"
       ]
@@ -1103,7 +1287,7 @@
       "mana": "{10} each turn",
       "bracket": "S",
       "legal": true,
-      "popularity": 42,
+      "popularity": 43,
       "missing": [
         "Obelisk of Undoing"
       ]
@@ -1142,6 +1326,35 @@
       "popularity": 37,
       "missing": [
         "Omarthis, Ghostfire Initiate"
+      ]
+    },
+    {
+      "id": "1261-6717",
+      "cards": [
+        {
+          "name": "Time Vault",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tezzeret, Cruel Captain",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": "B",
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Time Vault"
       ]
     }
   ]

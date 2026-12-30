@@ -2,20 +2,50 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/molecule_man_eldrazi.md` (`ulamog_eldrazi.md` until 2026-12-17), registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 32 land slots (21 nonbasic lands and 11 Wastes), 16 mana artifacts, 20 Eldrazi, five Game Changers. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** `code/data/ownership.toml` section `[deck.molecule_man]` is PROVISIONAL and unconfirmed: the cards in `toprint` are proxies JD is printing (19), the rest follow `/tmp/handoff/reshuffle-moves.json`.
+**List:** `decklists/JD/molecule_man_eldrazi.md` (`ulamog_eldrazi.md` until 2026-12-17), registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 32 land slots (27 nonbasic lands and 5 Wastes), 14 mana artifacts, 18 Eldrazi creatures, five Game Changers. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 (JD's own tagged list); 72 `have`, 23 `proxy`, no missing (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** colourless mana (rocks, the Urza lands, Wastes) and five cost reducers (Eye of Ugin, Urza's Incubator, Ugin, the Ineffable, Conduit of Ruin, It That Heralds the End) make the {10}-{13} Eldrazi castable around turn five or six (an estimate, not measured).
 - **Wins:** Ulamog, the Infinite Gyre, Kozilek, Butcher of Truth and the other annihilators; cast triggers that resolve even if countered; damage from colourless creatures entering (Glaring Fleshraker) and the infinite lines under Rule 0; All Is Dust and Ugin, the Spirit Dragon sweeping coloured permanents while the deck's colourless ones stay.
-- **Recast engine (2026-12-12):** tutors (Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal, Ring of Three Wishes) find the next big Eldrazi; sacrifice outlets (Altar of Dementia, Blasting Station, Helm of Possession, Ashnod's Altar, Eldrazi Monument) turn Scions and Spawn into a mill, damage, a stolen creature or {C}{C}; Spawnbed Protector, Portal to Phyrexia and Artisan of Kozilek bring creatures back; Crystal Ball, Planetarium of Wan Shi Tong and five scry and surveil lands dig for the tutors.
+- **Recast engine (2026-12-12):** tutors (Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal) find the next big Eldrazi; sacrifice outlets (Altar of Dementia, Blasting Station, Helm of Possession, Ashnod's Altar, Eldrazi Monument) turn Scions and Spawn into a mill, damage, a stolen creature or {C}{C}; Spawnbed Protector, Portal to Phyrexia and Artisan of Kozilek bring creatures back; Planetarium of Wan Shi Tong and three scry and surveil lands dig for the tutors.
 - **Rule 0:** six Commander Spellbook variants (`code/data/spellbook/molecule_man.json`): Basalt Monolith with Forsaken Monument (4131-4547); Sensei's Divining Top with Ugin, the Ineffable and Mystic Forge or Echoes of Eternity (985-2604-5078, 2604-5078-5642); Top with Glaring Fleshraker and Mystic Forge or Echoes of Eternity (985-5078-5705, 5078-5642-5705); Spawnsire of Ulamog with Ashnod's Altar (2034-2143).
 
-- **Free casts (2026-12-14):** Molecule Man is the commander: nonland cards in hand have miracle {0}, so the first card drawn each turn (any turn) is cast for {0} with its cast trigger. Stack a titan on top with Sensei's Divining Top, Scroll Rack, Crystal Ball or Conduit of Ruin; an instant-speed draw on an opponent's turn (Endbringer, The One Ring, Bonders' Enclave, Top) can give a second free cast each turn cycle. The titan sacrifice and recursion engine stays the main plan; Molecule Man feeds it free titans, free fodder and free recasts. All the ramp stays as the backup if he is answered.
+- **Free casts (2026-12-14):** Molecule Man is the commander: nonland cards in hand have miracle {0}, so the first card drawn each turn (any turn) is cast for {0} with its cast trigger. Stack a titan on top with Sensei's Divining Top, Scroll Rack or Conduit of Ruin; an instant-speed draw on an opponent's turn (Endbringer, The One Ring, Bonders' Enclave, War Room, Top) can give a second free cast each turn cycle. The titan sacrifice and recursion engine stays the main plan; Molecule Man feeds it free titans, free fodder and free recasts. All the ramp stays as the backup if he is answered.
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Tested
+
+### 2026-12-27 (later): Surveillance Room => War Room (JD's own tagged list; list change only, not simulated)
+- **Job lost:** a surveil land and one of the lands that filters {1} into any colour.
+- **Job gained:** War Room ({T}: {C}; {3}, {T}, pay life equal to the number of colours in our commander's identity, here none: draw a card), an instant-speed draw, so on an opponent's turn Molecule Man can cast that card for {0}.
+- **Counts:** scry and surveil cards 4 => 3 lands plus Planetarium (5 => 4 with it); census `draw` 11 => 12, land `fixing` 5 => 4; {C} sources, 32 land slots and 5 Wastes unchanged. All recorded minimums and maximums hold with no number changed.
+- **Ownership:** JD's tags: War Room is `have`; Surveillance Room (`proxy`) leaves. `proxy` => `have`: Eldrazi Temple, Kozilek, the Great Distortion, Molecule Man, Rocket Launcher, Temple of the False God. Proxies 26 => 20.
+- **Spellbook:** refetched; the same 6 included combos.
+- **Engine facts (after the verdict):** War Room is Full. `audit --mine`: molecule_man 96 unique cards, 22 not Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for War Room and Surveillance Room; `cardgen census --deck molecule_man` and the reversed pair; `cardgen audit --mine` (data 2026-12-27, roles rules-only, `?` role tags unreviewed).
+
+### 2026-12-27: damage outlet and conditional two-mana land; JD's choice (list change only, not simulated)
+- **Verdict and package:** Void Winnower => Rocket Launcher; Zhalfirin Void => Temple of the False God. Rocket Launcher is JD's own choice: a different finish, not a slot-for-slot upgrade. It gives up the even-mana-value casting/blocking lock and an Eldrazi body. Temple trades immediate one-mana/scry utility for conditional late mana; it is neither an early-mana upgrade nor a consistency gain for early keeps.
+- **Launcher:** {4}; {2}: 1 damage to any target, any number of activations. It is a finisher with infinite colourless mana (Basalt Monolith + Forsaken Monument) only if controlled continuously since our most recent turn began. Otherwise it is a one-turn mana sink once eligible, destroyed at the beginning of the next end step after use. A newly cast Launcher cannot fire this turn, even if cast on an opponent's turn; wait until our own turn begins. No readiness row is added because held-card readiness cannot enforce this age restriction.
+- **Temple and role consistency:** {T}: {C}{C} only with five or more lands; no mana before then. Do not count it as an early land in mana or mulligan advice. Always-available mana land slots 30 => 29 (32 total, less Eye of Ugin and Dark Depths, then Temple); five scry/surveil lands => four (direct access by 12 cards: 48.3% => 40.9%; Planar Portal can find one, cards-or-tutor 54.9% => 48.3%). The unique even-value lock goes 1 => 0 (12.1% => 0%); five creature tutors formerly accessed the body, now cannot find that lock (54.9% => 0%). Launcher itself is 1 new damage outlet (12.1% direct), accessible through Inventors' Fair, Planar Portal or Phyrexian Portal (4 cards-or-tutors, 40.9%); finding it this turn does not bypass its timing. This is a new route for the infinite-mana package, not a measured upgrade.
+- **Counts:** Eldrazi creatures 19 => 18, big Eldrazi creatures (mana value 8+) 12 => 11; the named Big Eldrazi invariant is 11 against min 10, and census subtype Eldrazi is 21 including three kindred spells against min 17. Direct big-Eldrazi access by 12 cards falls 80.8% => 77.8%; the five creature tutors keep access redundant (17 => 16 cards-or-tutors, 91.0% => 89.5%). Creatures in the library 22 => 21, noncreature artifacts 39 => 40, total mana value including commander 324 => 319. Land slots 32, Wastes 5, five reducers, 14 mana artifacts and six Game Changers unchanged. Scry/surveil package including Planetarium is six => five. Spellbook still has six included combinations and 36 near-misses; Launcher is an Oracle-derived outlet for the mana line, not an additional returned Spellbook entry. Ownership: 69 have, 26 proxy, no missing (basics excluded).
+- **Checks and evidence:** incoming cards are Commander-legal and in identity; cuts were present in the saved pre-change exported lists. All recorded minimums and maximums hold with no number changed. JD's own tagged list (2026-12-27) records both incoming cards `have`. Outgoing records leave only these lists; their ownership and destinations are not inferred. List change only, not simulated; no outcome, delta or noise band exists. Read-only census and tool output: `/home/joseph/projects/commander-sim/code/data/saves/2026-12-27-five-swaps/`.
+- **Engine facts (after the verdict):** after export, Temple of the False God is Full; Rocket Launcher is Partial: the damage activation is compiled, but the continuous-control gate and next-end-step destruction are absent from its compiled ability. Those require engine work outside this list task; a paired run cannot validate the real finisher timing. No engine source was changed, and no simulation was run.
+- **KB:** `code/scripts/cardgen map --stdout`; `digest --deck KEY --stdout` (headers); `find --name NAME --full` for all 261 current/incoming cards; `census --deck KEY` and reversed approved pairs (read in reverse); exported list/cache legality and identity checks (data 2026-12-27, roles rules-only; `?` role tags remain unreviewed).
+
+### 2026-12-27: the Jin-Gitaxias deck is broken up; two swaps and 13 real copies (JD's choice; list change only, not simulated)
+- **Why:** JD broke up the Jin deck so its real cards replace proxies in the other decks. JD chose the swaps; cuts were proxies first.
+- **Out => In:** Mox Diamond => Metalworker; Skullclamp => Tezzeret, Cruel Captain.
+- **Job lost:** a turn-1 coloured mana; a draw engine for Spawn.
+- **Job gained:** Tezzeret untaps a Monolith or finds a one-mana artifact; Metalworker makes {C}{C} for each artifact in hand.
+- **Considered and dropped:** Helm of the Host => Unwinding Clock. The Clock untaps Helm of Possession in an opponent's untap step (the Helm's choice covers only our own), so a stolen creature goes back; JD removed the swap and moved the Clock to the Noctis deck (2026-12-27). Blasting Station stays (JD, 2026-12-21).
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 99-card library):** mana artifacts 14 => 14 with Metalworker (JD counts it, 2026-12-27; it needs a turn and dies to creature removal).
+- **Counts:** noncreature artifacts 41 => 39; creatures in the 99 21 => 22; planeswalkers 2 => 3; Game Changers 7 => 6. Total mana value 319 => 324.
+- **Checks:** every card in is Commander-legal and inside the colour identity (`cardgen validate`); every card out was in this deck's list on origin/main (db3071839); `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 6 included combinations as before.
+- **Engine facts (after the verdict):** both are Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen validate`; `cardgen ownership --check`.
 
 ### The registered list (2026-12-11): NOT simulated
 **Goal:** a colourless Eldrazi ramp deck with Ulamog, the Infinite Gyre as commander.
@@ -32,6 +62,14 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 ## Limits and open items
 - No plan file (`code/data/plans/molecule_man.toml`) yet; engine work comes later (Commit C).
 - Ownership is confirmed 2026-12-11 (JD's lists with Have and proxy marks and printings; the earlier PROVISIONAL notes in this file are superseded).
+
+## 2026-12-29: Mox Opal => Liquimetal Torque (JD's choice; list change only, not simulated)
+- **Why:** under Wizards' 2026-12-14 Brackets update Bracket 4 allows three Permanent Fast Mana cards and the list had four. Opal was the weakest of them here: one mana, three artifacts needed, never a {C} symbol. It goes to the Noctis deck.
+- **Job lost:** a free rock once three artifacts are out. **Job gained:** a two-mana rock that makes {C} the turn it lands.
+- **Counts:** Game Changers 6 => 5, Permanent Fast Mana 4 => 3 (Ancient Tomb, Grim Monolith, Mana Vault; no room for a fourth). Mana artifacts 14 (min 14), so all recorded minimums hold.
+- **Ownership:** Liquimetal Torque is `have` (JD's tagged list of 2026-12-29). **Spellbook:** refetched, the same six included lines.
+- **Engine facts (after the verdict):** Liquimetal Torque is Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck molecule_man` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## 2026-12-11 (later): Ghost Quarter => War Room (JD's choice, not simulated)
 - **Job:** a colourless utility land, land for land. War Room draws a card for {3} and {T}, at no life (the commander is colourless); Ghost Quarter was a land-destruction land.

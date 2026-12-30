@@ -19,7 +19,7 @@ const Q: PlayerId = PlayerId(1);
 const R: PlayerId = PlayerId(2);
 const S: PlayerId = PlayerId(3);
 const KR: &str = "kraum-tymna-blue-breach-midrange";
-const JIN: &str = "jin_gitaxias";
+const JIN: &str = "jin_gitaxias_retired";
 const CHU: &str = "chulane-bant-value-combo";
 const BRAGO: &str = "brago-azorius-blink-control";
 const YW: &str = "yawgmoth-mono-black-aristocrats";
@@ -382,7 +382,7 @@ fn attacks_as(g: &mut Game, at: &'static [&'static str]) -> Arc<ScriptHuman> {
 fn first_strike_is_one_step_for_every_defender() {
     let mut seen = vec![];
     for at in [&["Krenko", "Kraum"], &["Kraum", "Krenko"]] {
-        let mut g = seats(&["mikaeus", KR, KRENKO]);
+        let mut g = seats(&["mikaeus_retired", KR, KRENKO]);
         let d = perm(&mut g, P, "Drana, Liberator of Malakir");
         let t = body(&mut g, P, 3, 3);
         for m in [d, t] {
@@ -401,7 +401,7 @@ fn first_strike_is_one_step_for_every_defender() {
 /// Teferi's Protection between the steps phases the blocker out: it deals and is dealt no regular damage (CR 506.4)
 #[test]
 fn a_blocker_phased_out_between_the_steps_fights_no_more() {
-    let mut g = seats(&["mikaeus", KR, KRENKO]);
+    let mut g = seats(&["mikaeus_retired", KR, KRENKO]);
     let d = perm(&mut g, P, "Drana, Liberator of Malakir");
     let a = body(&mut g, P, 3, 3);
     let b = body(&mut g, Q, 9, 9);

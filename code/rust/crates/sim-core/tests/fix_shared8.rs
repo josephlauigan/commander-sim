@@ -491,7 +491,7 @@ fn a_second_venat_draws_for_the_next_legendary_spell() {
 
 #[test]
 fn jins_counter_leaves_an_uncounterable_spell_and_a_second_jin_takes_the_next() {
-    let mut g = seats(&[KR, "jin_gitaxias"]);
+    let mut g = seats(&[KR, "jin_gitaxias_retired"]);
     for l in ["Island", "Swamp", "Forest"] {
         lands(&mut g, P, l, 5, false);
     }

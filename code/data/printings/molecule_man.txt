@@ -3,21 +3,24 @@
 1 Ancient Tomb (tmp) 315
 1 Artisan of Kozilek (arc) 123
 1 Ashnod's Altar (cmm) 368
+1 Bag of Holding (m20) 222
 1 Basalt Monolith (3ed) 235
 1 Blasting Station (plst) 5DN-107
 1 Bonders' Enclave (fic) 376
-1 Cavern of Souls (ltc) 362
+1 Cavern of Souls (2x2) 402
+1 Collector's Vault (woe) 244
 1 Command Beacon (trc) 520
 1 Conduit of Ruin (bfz) 4
 1 Conduit Pylons (otj) 254
 1 Cosmic Cube (msh) 312
 1 Crystal Grotto (woe) 254
+1 Currency Converter (frc) 55
 1 Dark Depths (dmr) 244
 1 Darksteel Colossus (fdn) 671
 1 Desolation Twin (bfz) 6
 1 Echoes of Eternity (mh3) 4
 1 Eldrazi Monument (m3c) 290
-1 Eldrazi Temple (m3c) 339
+1 Eldrazi Temple (eos) 14
 1 Emrakul, the Exigent Doom (fra) 1
 1 Endbringer (ogw) 3
 1 Everflowing Chalice (ddf) 60
@@ -30,21 +33,22 @@
 1 Hall of Echoes (fra) 379
 1 Hedron Archive (cmm) 952
 1 Helm of Possession (tmp) 291
-1 Helm of the Host (msc) 200
+1 Helm of the Host (brr) 19
 1 Hidden Grotto (blb) 254
-1 Inventors' Fair (sld) 1735
+1 Inventors' Fair (eos) 21
 1 It That Heralds the End (mh3) 385
 1 Kozilek, Butcher of Truth (roe) 6
-1 Kozilek, the Great Distortion (cmm) 2
 1 Kozilek's Command (mh3) 11
+1 Kozilek, the Great Distortion (sld) 493
 1 Lavaspur Boots (otj) 243
+1 Library of Leng (3ed) 261
+1 Liquimetal Torque (sld) 2559
 1 Mana Vault (4ed) 334
+1 Metalworker (wc00) jf135
 1 Meteor Golem (sld) 285
 1 Mind Stone (dmr) 385
 1 Mithril Coat (hoc) 43
 1 Molecule Man (msc) 9
-1 Mox Diamond (sth) 138
-1 Mox Opal (2xm) 362
 1 Mutavault (pgpx) 2018
 1 Mystic Forge (brr) 99
 1 Oblivion Sower (ddp) 41
@@ -53,17 +57,18 @@
 1 Planetarium of Wan Shi Tong (tla) 259
 1 Portal to Phyrexia (bro) 240
 1 Reliquary Tower (sld) 7104
+1 Rocket Launcher (3ed) 272
 1 Sanctum of Ugin (bfz) 242
 1 Scroll Rack (tmp) 308
-1 Sensei's Divining Top (2x2) 398
+1 Sensei's Divining Top (mb2) 231
 1 Shrine of the Forsaken Gods (m3c) 376
-1 Skullclamp (sld) 1663
-1 Sol Ring (sld) 2467
+1 Sol Ring (sld) 1696
 1 Spawnbed Protector (m3c) 36
 1 Spawnsire of Ulamog (roe) 11
 1 Strip Mine (4ed) 363
-1 Surveillance Room (msh) 274
 1 Swiftfoot Boots (brr) 58
+1 Temple of the False God (scg) 143
+1 Tezzeret, Cruel Captain (eoe) 287
 1 The One Ring (ltr) 451
 1 Thespian's Stage (who) 531
 1 Thought Vessel (sld) 2561
@@ -71,22 +76,21 @@
 1 Ugin's Labyrinth (pmh3) 233p
 1 Ugin, the Ineffable (sld) 1243
 1 Ugin, the Spirit Dragon (m21) 1
-1 Ulamog, the Ceaseless Hunger (cmm) 5
-1 Ulamog, the Defiler (mh3) 476
-1 Ulamog, the Infinite Gyre (2x2) 577
 1 Ulamog's Crusher (m3c) 161
 1 Ulamog's Dreadsire (m3c) 38
+1 Ulamog, the Ceaseless Hunger (cmm) 454
+1 Ulamog, the Defiler (mh3) 476
+1 Ulamog, the Infinite Gyre (2x2) 577
 1 Ur-Golem's Eye (dst) 155
 1 Urza's Factory (tsp) 280
 1 Urza's Incubator (uds) 142
 1 Urza's Mine (2xm) 370
 1 Urza's Power Plant (2xm) 371
 1 Urza's Tower (2xm) 372
-1 Void Winnower (sld) 2122
+1 War Room (soc) 422
 1 Wasteland (ema) 248
 5 Wastes (eoc) 191
-1 Wayfarer's Bauble (plst) 5DN-165
+1 Wayfarer's Bauble (sld) 7113
 1 Whispersilk Cloak (dst) 160
 1 Worn Powerstone (lcc) 120
-1 Zhalfirin Void (afc) 273
 1 Zhulodok, Void Gorger (cmm) 779

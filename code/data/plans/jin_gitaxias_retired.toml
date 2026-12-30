@@ -1,0 +1,93 @@
+# Retired 2026-12-27: JD broke the deck up. The list is a test seat of its card code (`testkit::retired_decks`, key `jin_gitaxias_retired`); no live deck replaces it.
+# Deck plan (Phase 4, audit/phase4/plans-design.md). Read by rust/crates/sim-core/src/ai/plan_data.rs and the generic
+# policy (ai/plans.rs `config`). JD's Jin-Gitaxias, Progress Tyrant deck (key `jin_gitaxias` until it retired on 2026-12-27:
+# decklists/pool/retired/jin_gitaxias_retired.md, a blue artifact deck with infinite colourless-mana lines, Commander Bracket 4). The deck was the
+# Karn, Legacy Reforged tempo list until 2026-12-20; this file was rewritten for the Jin list the same day (list change only, not
+# simulated by the engine; PROVISIONAL: none of the rows below has been measured). Karn, Legacy Reforged is now one of the 99 and
+# his card code (karn_prio, search_bonus, impls/karn.rs) still sets his cast priority and his mana use; Jin has no [commander] row
+# here, so the generic commander timing and priority apply.
+# What the rows do: the tutors (Fabricate, Whir of Invention, Reshape, Tezzeret the Seeker, Tezzeret, Cruel Captain,
+# Mystical Tutor, Trinket Mage, Tribute Mage, Urza's Saga) fetch the first missing piece of the
+# closest line, then the `engines`; the two `prio` rows and the `wish` row move a few cast priorities. Every card named is in the list.
+deck = "jin_gitaxias_retired"
+retired = true
+default = "plan"
+# card engines the tutors want once no line wants a card: the card-flow pieces and the spare-mana sinks
+engines = ["The One Ring", "Mystic Forge", "Skullclamp", "Endless Atlas", "Retrofitter Foundry"]
+
+# A combo deck with counters held up: it wants its mana pieces early, then casts Jin with spare mana and holds the counterspells.
+[style]
+temp = 1.0
+aggression = 0.5
+caution = 0.6
+
+# Win lines, best first (the tutors want the first missing piece, 2026-12-20, data only, PROVISIONAL). Which rows RESOLVE (the engine
+# plays the line) and which only COUNT READINESS (`pieces` rows: the goldfish's "Ready turn" and "Crude best case" see them, no loop is
+# resolved and no kill is made from them):
+# - resolves: the two `combo` rows (catalogue names in impls/combos.rs); both end in a mana sink (in this list Walking Ballista,
+#   Rocket Launcher, Stroke of Genius or the Staff of Domination);
+# - readiness only: the two Metalworker rows and the draw row (not catalogue combos).
+# Left out on purpose: Voltaic Key / Galvanic Key + Rings + Everflowing Chalice (the Chalice needs 4 or 6 charge counters, so readiness
+# by pieces would overstate it); Blightsteel Colossus (a one-card finish, no line to count); the Staff of Domination draw (it only finds
+# a kill card); Rocket Launcher and Stroke of Genius as `pieces` rows (they are mana sinks of the two `combo` rows, impls/combos.rs).
+
+# Infinite colourless mana, then any mana sink. The sinks in this list are Walking Ballista, Rocket Launcher, Stroke of Genius and the
+# Staff of Domination (combos::mana_sink). Rings of Brighthearth + Basalt Monolith is Spellbook 4131-4235, Power
+# Artifact + a Monolith is the same catalogue row (Basalt Monolith or Grim Monolith).
+[[line]]
+name = "Power Artifact / Rings of Brighthearth + Monolith"
+kind = "combo"
+combo = "Power Artifact / Rings of Brighthearth + Monolith"
+
+# Isochron Scepter imprinting Dramatic Reversal ({1}{U}, mana value 2): infinite mana when three or more mana come from rocks and
+# creatures; the catalogue wants a blue source and the Ballista.
+[[line]]
+name = "Isochron Scepter + Dramatic Reversal"
+kind = "combo"
+combo = "Isochron Scepter + Dramatic Reversal"
+
+# Infinite colourless mana with no Rings (Spellbook 578-2645): an untapped Metalworker that is not summoning sick, three artifact
+# cards in hand besides the Staff. Readiness only; `when` omitted (no condition for "artifact cards in hand" without a set of every
+# artifact). The outlet is Walking Ballista, or the Staff's own draw to find it.
+[[line]]
+name = "Staff of Domination + Metalworker"
+kind = "combo"
+spellbook = "578-2645"
+pieces = [["Staff of Domination"], ["Metalworker"]]
+
+# Spellbook 578-617-4235: two or more artifact cards in hand, Metalworker not summoning sick. Readiness only.
+[[line]]
+name = "Voltaic Key + Rings of Brighthearth + Metalworker"
+kind = "combo"
+spellbook = "578-617-4235"
+pieces = [["Voltaic Key"], ["Rings of Brighthearth"], ["Metalworker"]]
+
+# Infinite card draw (Spellbook 777-985-5078), no kill of its own: it finds the finisher. A value line, readiness only.
+[[line]]
+name = "Sensei's Divining Top + Mystic Forge + Foundry Inspector"
+kind = "value"
+spellbook = "777-985-5078"
+pieces = [["Sensei's Divining Top"], ["Mystic Forge"], ["Foundry Inspector"]]
+
+# What the tutors fetch: the ring early.
+[[wish]]
+cards = ["The One Ring"]
+when = ["turn<=3"]
+score = 80
+
+# Cost reducers before the tutors they discount, after early mana (generic priority 85+). Sapphire Medallion takes {1} off every blue
+# spell, Etherium Sculptor and Foundry Inspector off every artifact spell.
+[[prio]]
+cards = ["Sapphire Medallion", "Etherium Sculptor", "Foundry Inspector"]
+when = ["hand:tutors>=1"]
+value = 84
+
+# Spare-mana sinks once the mana base is up: the deck's "never waste a turn" cards.
+[[prio]]
+cards = ["Endless Atlas", "Retrofitter Foundry"]
+when = ["lands>=3"]
+value = 80
+
+[sets]
+tutors = ["Fabricate", "Whir of Invention", "Reshape", "Tezzeret the Seeker", "Tezzeret, Cruel Captain",
+    "Mystical Tutor", "Trinket Mage", "Tribute Mage"]

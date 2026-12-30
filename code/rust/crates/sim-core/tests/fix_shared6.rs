@@ -103,7 +103,7 @@ fn pass() -> serde_json::Value {
 
 /// P attacks Q with a 3/3 and a 9/9; Q holds `names`, has four of each basic untapped and mana in the pool
 fn attacked(names: &[&str]) -> (Game, PermId, PermId) {
-    let mut g = seats(&["mikaeus", KR, KRENKO]);
+    let mut g = seats(&["mikaeus_retired", KR, KRENKO]);
     let a = body(&mut g, P, 3, 3);
     let b = body(&mut g, P, 9, 9);
     for land in ["Plains", "Island", "Swamp", "Mountain", "Forest"] {
@@ -271,7 +271,7 @@ fn a_person_uses_the_defensive_abilities_of_their_permanents() {
 #[test]
 fn a_person_is_asked_before_a_may_pay() {
     for no in [true, false] {
-        let mut g = seats(&["mikaeus", KR]);
+        let mut g = seats(&["mikaeus_retired", KR]);
         let m = perm(&mut g, Q, "Cromat");
         g.player_mut(Q).pool.add('B', 1);
         g.player_mut(Q).pool.add('G', 1);
@@ -285,7 +285,7 @@ fn a_person_is_asked_before_a_may_pay() {
 /// Archon of Cruelty: the opponent chooses what they discard
 #[test]
 fn a_person_chooses_what_they_discard_to_archon_of_cruelty() {
-    let mut g = seats(&["mikaeus", KR]);
+    let mut g = seats(&["mikaeus_retired", KR]);
     hand(&mut g, Q, &["Brainstorm", "Counterspell", "Ponder"]);
     let h = person(&mut g, Q, pass(), &["Ponder"], false);
     zones::archon_trig(&mut g, P, Some(Q)).unwrap();
@@ -396,7 +396,7 @@ fn close(offered: f64, won: f64, n: u64) -> bool {
 
 #[test]
 fn urzas_odds_are_those_of_the_cards_left() {
-    let lib = |names: &[&str]| odds(&urza_board("jin_gitaxias", 1, Some(names)));
+    let lib = |names: &[&str]| odds(&urza_board("jin_gitaxias_retired", 1, Some(names)));
     let near = |a: f64, b: f64| assert!((a - b).abs() < 1e-9, "{a} != {b}");
     let (b, i) = ("Walking Ballista", "Island");
     // one fetcher and the Ballista: whichever comes first
@@ -438,7 +438,7 @@ fn urzas_loop_wins_as_often_as_its_odds() {
         (&[b, br, tc, tm, ring, "Endless Atlas", "War Room", "Fabricate", sol, "Counterspell", i, i, i, i, i, i, i], 1),
     ];
     for (n, (lib, blue)) in boards.iter().enumerate() {
-        let (offered, won) = played_out_with("jin_gitaxias", Some(lib), *blue, 2000);
+        let (offered, won) = played_out_with("jin_gitaxias_retired", Some(lib), *blue, 2000);
         eprintln!("board {n}: offered {offered:.4}, won {won:.4}");
         assert!(close(offered, won, 2000), "board {n} {lib:?}: offered {offered:.4}, won {won:.4}");
     }
@@ -447,7 +447,7 @@ fn urzas_loop_wins_as_often_as_its_odds() {
 /// the two boards of the review, with the decks' own libraries
 #[test]
 fn urzas_two_lost_wins_are_offered_and_played_out() {
-    for key in ["jin_gitaxias", "urza-mono-blue-artifacts"] {
+    for key in ["jin_gitaxias_retired", "urza-mono-blue-artifacts"] {
         let i = combos::combo_index(MONOLITH).unwrap();
         let g = urza_board(key, 1, None);
         assert!(combos::ready_to_go(&g, P, i), "{key}: offered");
@@ -706,7 +706,7 @@ fn reservoir_board(seed: u64) -> Game {
         "Island",
     ];
     let mut d = Dice(seed.wrapping_mul(0x9E37_79B9) | 1);
-    let mut g = urza_board("jin_gitaxias", seed, Some(&[]));
+    let mut g = urza_board("jin_gitaxias_retired", seed, Some(&[]));
     let mut lib = vec![];
     for _ in 0..12 + d.roll(20) {
         lib.push(card(&g, POOL[d.roll(POOL.len() as u64) as usize]));
@@ -1448,7 +1448,7 @@ fn a_leaving_player_takes_their_own_and_gives_back_what_they_only_controlled() {
 /// the Ballista's damage to them
 #[test]
 fn a_persons_damage_prevention_in_the_loop_window_saves_them() {
-    let mut g = seats(&["jin_gitaxias", KR, KRENKO, "edgar-markov-mardu-vampires"]);
+    let mut g = seats(&["jin_gitaxias_retired", KR, KRENKO, "edgar-markov-mardu-vampires"]);
     for n in ["Rings of Brighthearth", "Basalt Monolith"] {
         let m = perm(&mut g, P, n);
         g.perm_mut(m).sick = false;
@@ -1506,7 +1506,7 @@ fn a_shield_put_up_in_any_window_of_a_line_keeps_its_owner_in() {
             "Teferi's Protection",
         ),
     ] {
-        let deck = if part.starts_with("Heliod") { "zur-esper-enchantment-control" } else { "jin_gitaxias" };
+        let deck = if part.starts_with("Heliod") { "zur-esper-enchantment-control" } else { "jin_gitaxias_retired" };
         let mut g = seats(&[deck, KR, KRENKO, "edgar-markov-mardu-vampires"]);
         for &n in pieces {
             if n == "Walking Ballista" {
@@ -1550,7 +1550,7 @@ fn a_shield_put_up_in_any_window_of_a_line_keeps_its_owner_in() {
 /// D2: Talon Gates from the hand is the person's own ability (any time, any creature or none), not the AI's option
 #[test]
 fn a_person_puts_talon_gates_in_and_picks_what_phases_out() {
-    let mut g = seats(&["jin_gitaxias", KR]);
+    let mut g = seats(&["jin_gitaxias_retired", KR]);
     let c = hand(&mut g, P, &["Talon Gates of Madara"])[0];
     let theirs = body(&mut g, Q, 1, 1); // too small for the AI's choice
     for _ in 0..4 {

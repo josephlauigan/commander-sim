@@ -402,7 +402,7 @@ fn monolith(g: &mut Game) {
 
 #[test]
 fn rocket_launcher_is_a_sink_only_since_your_last_turn_began() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     monolith(&mut g);
     library(&mut g, P, &["Island"; 10]);
     let r = perm(&mut g, P, "Rocket Launcher");
@@ -416,7 +416,7 @@ fn rocket_launcher_is_a_sink_only_since_your_last_turn_began() {
 
 #[test]
 fn staff_of_domination_is_a_sink_when_it_can_draw_into_a_finisher() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     monolith(&mut g);
     perm(&mut g, P, "Staff of Domination");
     library(&mut g, P, &["Island"; 10]);
@@ -430,7 +430,7 @@ fn staff_of_domination_is_a_sink_when_it_can_draw_into_a_finisher() {
 #[test]
 fn stroke_of_genius_cannot_kill_three_players_alone() {
     let mut g = loose(table(&[
-        "jin_gitaxias",
+        "jin_gitaxias_retired",
         "kraum-tymna-blue-breach-midrange",
         "krenko-mono-red-goblins",
         "edgar-markov-mardu-vampires",
@@ -442,7 +442,7 @@ fn stroke_of_genius_cannot_kill_three_players_alone() {
     library(&mut g, P, &["Walking Ballista", "Island"]);
     assert!(line_ready(&g, P, MONOLITH_LINE), "it draws into the Ballista");
 
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     monolith(&mut g);
     library(&mut g, P, &["Island"; 10]);
     hand(&mut g, P, &["Stroke of Genius"]);
@@ -469,7 +469,7 @@ fn person_rocket_launcher_pings_and_is_destroyed_at_the_end_step() {
 
 #[test]
 fn ai_rocket_launcher_finishes_a_low_opponent() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     perm(&mut g, P, "Rocket Launcher");
     lands(&mut g, P, "Island", 4, false);
     assert!(offered(&mut g, P, "Rocket Launcher").is_none(), "1 damage is not worth the card at 40 life");
@@ -526,7 +526,7 @@ fn scepter_with(g: &mut Game, imprint: &str) -> PermId {
 
 #[test]
 fn the_scepter_loop_needs_no_blue_mana() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     let s = scepter_with(&mut g, "Dramatic Reversal");
     perm(&mut g, P, "Sol Ring");
     perm(&mut g, P, "Mind Stone");
@@ -610,7 +610,7 @@ fn a_real_persist_loop_is_not_stopped_at_ten() {
 
 #[test]
 fn an_ai_creature_undies_again_once_its_counter_is_gone() {
-    let mut g = game_for("mikaeus");
+    let mut g = game_for("mikaeus_retired");
     perm(&mut g, P, "Mikaeus, the Unhallowed");
     perm(&mut g, P, "Triskelion");
     for i in 0..3 {

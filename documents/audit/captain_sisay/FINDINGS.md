@@ -2,18 +2,149 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/captain_sisay_tokens.md`, registered 2026-11-27 as the Trostani, Selesnya's Voice list, changed on 2026-12-08 to the Bracket 4 Emiel the Blessed list and on 2026-12-20 to the Captain Sisay list (Captain Sisay is the commander and Emiel the Blessed is in the 99; the commander, 35 land
-slots (34 lands and one modal double-faced card) and 64 spells; three Game Changers since 2026-12-19, when the deck moved to Bracket 3). **Plan:** `data/plans/captain_sisay.toml` (its rows for Emiel and the legendary doublers are PROVISIONAL, unmeasured). **Tiers:** t3 and t4 since 2026-12-19 (t4 and t5 before; `data/my_decks.toml`). **Ownership:**
-only the cards marked `have` in `data/ownership.toml` are known to be owned; the deck is unconfirmed and 18 of the 21 cards added on 2026-12-08 are provisional `proxy` entries (Badgermole Cub, Song of the Dryads and Ultima are `have`, JD owns them). Of the eleven cards added on 2026-12-13 only Elven Chorus is `have` (his copy, from the Ur-Dragon deck); the other ten are provisional `proxy` entries. The seven cards added on 2026-12-19: Delighted Halfling and Dragonlord Dromoka are `have` (his copies, from the retired Scion deck); the other five are provisional `proxy` entries. Doubling Season is `have` again since 2026-12-20 (JD owns a copy; `proxy` from 2026-12-18). On 2026-12-20 (the Captain Sisay list) the eight incoming cards are `proxy` (JD's word, not provisional: Captain Sisay, Mondrak, Elspeth, Storm Slayer, Ojer Taq, Master Chef, Inspiring Leader, Selvala, Three Tree City) and Emiel the Blessed stays `have`.
+**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 in `code/data/ownership.toml` (JD's own tagged list); 63 `have`, 15 `proxy`, no missing cards (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
-- **Engine:** mana (eleven mana creatures, eight of them Elves (the list has ten Elves; Wood Elves and Reclamation Sage do not tap for mana), with Badgermole Cub adding an extra {G} to each creature tapped for mana, and the rocks) first, then Captain Sisay ({T}: search for a legendary card, from the turn after she lands; Seedborn Muse untaps her in each opponent's untap step), which finds Emiel the Blessed (in the 99 since 2026-12-20) and the legendary doublers (Mondrak, Elspeth, Storm Slayer, Ojer Taq, Elesh Norn), then the token doublers (Doubling Season, Parallel Lives and those) and the token makers (Awakening Zone, Elspeth, Sun's Champion, Avenger of Zendikar). Emiel adds a +1/+1 counter to each creature entering under your control for {G/W} and blinks another creature for {3}; Trostani, Selesnya's Voice is in the 99 and gains life equal to the toughness of each creature that enters.
-- **Wins:** the one three-card infinite line with Emiel (Eyeless Watcher or Kozilek's Predator with a doubler; Bracket 3 allows no two-card combination, so Village Bell-Ringer and Dionus left on 2026-12-19), finished by Craterhoof Behemoth, Overwhelming Stampede or Cathars' Crusade counters in combat, and the same finishers on a wide board without a loop. Seven tutors and Birthing Pod find the pieces (Finale of Devastation, Chord of Calling and Eldritch Evolution put the creature onto the battlefield; Elven Chorus makes every creature a mana source), and since 2026-12-20 Captain Sisay finds the legendary pieces (Emiel, the legendary doublers). Bracket 3 per the guide.
+- **Engine:** eight mana creatures, rocks and Badgermole Cub develop Captain Sisay; Thousand-Year Elixir permits immediate searches, Patriar's Seal adds an untap, and Seedborn Muse untaps the board on each opponent's turn. Sisay finds a legend payoff (Yoshimaru, Reki, Flowering), a threat (Aragorn and Arwen grows the whole team), mana or the answer the table needs. Twenty-one legendary cards in the library, including three lands, give the search useful targets across several jobs. Eight Elves include Reclamation Sage and Aragorn and Arwen, which do not tap for mana; the two doublers are Elspeth, Storm Slayer and Elesh Norn. Karn, Scion of Urza is a searchable card engine that works without Sisay.
+- **Wins:** a grown Yoshimaru or a team attack with Akroma's Will, Craterhoof Behemoth, Overwhelming Stampede or Finale of Devastation. A creature tutor finds Muse or Craterhoof; none finds Elixir or Seal. Urza's Ruinous Blast is a searchable reset that also exiles our nonlegendary support and disabling Auras.
 
 ## Strengths and weaknesses
-Not measured for the current list (no sim has run on it; see Tested). Nothing here is a finding yet.
+Not measured for the current list (no sim has run on it; see Tested). The strategic benefits and costs below are from card text and counts, not measured game outcomes.
 
 ## Tested
+
+### 2026-12-29 (later still): Sword of Forge and Frontier => Mask of Memory (JD's choice; list change only, not simulated)
+- **Verdict:** slot for slot by the slot rule: one combat-damage card engine for another, both Equipment that Sisay cannot fetch.
+- **Gained:** 3 mana to cast and equip instead of 5; two cards drawn to keep, then one discarded, instead of two exiled cards that must be played the same turn.
+- **Lost:** +2/+2, protection from red and from green (which also stopped our own green targeting), and the additional land play.
+- **Counts:** draw 10 => 10; census protection role 7 => 6 (61% => 55% for at least one in 12 of 99 cards); census nonland ramp 17 => 16 (the Sword's land play); average nonland mana value 3.17 => 3.15. All recorded minimums hold; legendary cards and Game Changers (3) unchanged.
+- **Ownership:** the Sword was `proxy`; Mask of Memory is `have` (JD's copy, fic 350); Flowering of the White Tree moves `proxy` => `have` (JD is getting it, hoc 14). 63 have, 15 proxy. **Spellbook:** refetched after both swaps; 0 included, 34 near-misses, the same as before.
+- **Engine facts (after the verdict):** both are Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both; `cardgen census --deck captain_sisay --swap "Sword of Forge and Frontier=>Mask of Memory"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+### 2026-12-29 (later): Heroes' Podium => Aragorn and Arwen, Wed (JD's choice; list change only, not simulated)
+- **Why:** JD asked for the card. Podium was the cut because it is a proxy and grows only legendary creatures.
+- **Job lost:** a legend anthem that scales with the number of legends, and a second way to dig for a legendary creature. Legend payoffs 4 => 3 (at least one in 12 of 99 cards, about turn 5: 41% => 32%); Sisay finds the rest.
+- **Job gained:** a +1/+1 counter on each other creature, mana creatures and tokens included, and 1 life for each, on entering and on each attack. Conclave Mentor adds a counter each, Elesh Norn doubles the enters trigger, Restoration Angel and the harnessed Mind Stone repeat it. Green, so Natural Order finds it; an Elf for Priest of Titania and Elvish Archdruid. Legendary threats 4 => 5.
+- **Costs:** mana value 5 => 6; little on an empty board; no evasion or protection.
+- **Verdict:** a package change, not slot for slot: a legend payoff becomes a team-growing threat.
+- **Counts:** creatures 31 => 32; artifacts 10 => 9; legendary cards (21 in the library) and Game Changers (3) unchanged; Elves 7 => 8; average nonland mana value 3.15 => 3.17. All recorded minimums hold with no number changed. Bracket 3.
+- **Ownership:** Podium was `proxy`; Aragorn and Arwen is `have` (JD's copy, hoc 28). 61 have, 17 proxy. **Spellbook:** see the Mask of Memory entry above (fetched after both swaps).
+- **Engine facts (after the verdict):** Aragorn and Arwen is labelled Full-auto (compiled from Oracle text), but each trigger gains 1 life too many: the compiled count includes the card itself, where Oracle says each other creature. Open for JD (not accepted). Podium was Unmodeled. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck captain_sisay --swap "Heroes' Podium=>Aragorn and Arwen, Wed"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+### 2026-12-29: Mondrak, Glory Dominus => Karn, Scion of Urza (JD's choice; list change only, not simulated)
+- **Why:** JD wanted Mondrak in Noctis, which makes far more tokens, and a Noctis card here in return. Only four cards here make tokens for us: both Elspeths, Castle Ardenvale and Tireless Tracker.
+- **Job lost:** a token doubler on a 4/4 body. Doublers 3 => 2 (at least one in 12 cards, about turn 5: 32% => 23%); Sisay still finds both. Creatures 32 => 31, so Birthing Pod and Chord of Calling have one target fewer.
+- **Job gained:** a card every turn that works when Sisay is dead or cannot search. Karn costs only generic mana, grows Yoshimaru, draws from Reki when cast, and stays after Ultima and Urza's Ruinous Blast. The guide's cards and value package goes 9 => 10.
+- **Verdict:** neither a slot-for-slot upgrade nor a copy of a thin role: one weak doubler for card flow. Gandalf the White was the stronger card for this deck; JD chose Karn, so Noctis keeps Gandalf.
+- **Recorded minimums:** "Doublers" was min 3 (JD, 2026-12-27) and is now 2, which this swap implies; "Legendary doublers" stays at min 2 and is exactly met. All the others hold.
+- **Counts:** legendary cards in the library 21, average mana value and Game Changers (3) unchanged; {W} pips 2 fewer. Bracket 3.
+- **Ownership:** Karn is `have` (JD's copy, from Noctis); Mondrak was `proxy`. 60 have, 18 proxy. **Spellbook:** refetched, 0 included, 34 near-misses.
+- **Engine facts (after the verdict):** Karn is Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck captain_sisay --swap` with the pair (roles rules-only; `?` role tags unreviewed).
+
+### 2026-12-28: Meltstrider Eulogist => Mother of Runes (JD's choice; list change only, not simulated)
+- **Why:** the old Lurrus deck was merged into the Mikaeus list and JD wanted Mother of Runes to keep a deck. Mana value 3 => 1.
+- **Job lost:** a card when a creature with a +1/+1 counter dies. The guide's cards and value package goes 10 => 9.
+- **Job gained:** repeatable protection from a colour for Sisay or a payoff. The guide's protection package goes 6 => 7. She has to be out a turn before she can tap, and does nothing against sweepers that do not target or colourless removal.
+- **Verdict:** a consistency gain for protecting Sisay, who has 2 toughness. All recorded minimums and maximums hold.
+- **Ownership:** `have` for `have`; 59 have, 19 proxy. **Spellbook:** refetched, 0 included, 37 near-misses.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck captain_sisay` with the pair reversed (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+### 2026-12-27: Emiel the Blessed => Sword of Forge and Frontier; JD's choice (list change only, not simulated)
+- **Verdict and package:** Emiel the Blessed => Sword of Forge and Frontier. JD: "I don't want sisay to be a blink deck". This changes the plan, rather than claiming a slot-for-slot upgrade: the repeatable blink and infinite-mana engine leave, and an Equipment that turns an attack into cards and a land drop comes in. Restoration Angel, The Mind Stone and Thousand-Year Elixir stay. No included Commander Spellbook combination remains (0 included, 37 near-misses); combat is the finish.
+- **How the Sword works:** {3} to cast, equip {2}; +2/+2 and protection from red and from green. When the carrier deals combat damage to a player, exile the top two cards, playable this turn, and one additional land. It is not legendary, so Sisay cannot fetch it, and no creature tutor finds it. It gives no untap and no haste. Protection from green also stops our own green spells and abilities that target the carrier (Black Panther's {3} counter move) and our green Auras.
+- **Role consistency (cards in a 99-card library, at least one in 12 cards):** extra-search cards 3 (3; 32%); repeatable creature-blink engine 1 => 0 (12% => 0%); census draw role 9 => 10 (70% => 74%), protection 5 => 6 (48% => 55%), counters 9 => 8, blink 3 => 2. Census also tags the Sword as ramp for the extra land (nonland ramp 16 => 17); that needs a combat hit. Role tags marked `?` are unreviewed.
+- **Counts:** legendary cards in the library 22 => 21. Library nonland mana value total 208 => 207; three-drops 17 => 18, four-drops 12 => 11; library creatures 33 => 32, noncreature artifacts 9 => 10. White pips (census) 39 => 37; green 49 unchanged. Lands 34 plus one MDFC, colour sources, three doublers, eight mana creatures, seven Elves and three Game Changers unchanged.
+- **Ownership:** JD's tags: the Sword is `proxy`; Relic of Legends moves `proxy` => `have`. 59 have, 19 proxy, no missing (basics excluded).
+- **Checks and evidence:** the incoming card is Commander-legal and colourless. All recorded minimums and maximums hold with no number changed. List change only, not simulated; no outcome, delta or noise band exists.
+- **Engine facts (after the verdict):** after export the Sword is Full. Existing non-Full support such as Elixir remains as previously recorded. No engine source was changed, and no simulation was run.
+- **KB:** `code/scripts/cardgen find --name NAME --full` for the cards in and out and the targeting cards named; `census --deck captain_sisay` and the reversed pair (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+### Legends toolbox package (2026-12-27): JD's choice; list change only, NOT simulated
+- **Why and verdict:** JD asked for "a different strategy that is more synergistic with sisay's ability". This is one package change: more useful legendary search targets, more searches per turn cycle, and payoffs for casting or resolving those legends. It is a consistency gain for the toolbox plan, not a claim that twelve individual pairs are upgrades. It trades token production and early creature mana for answers and legends. The three doublers, eight mana creatures and seven Elves meet JD's floors exactly; retain those redundancies.
+- **Out => In (all twelve together):** Avenger of Zendikar => Yoshimaru, Ever Faithful; Plains => Minas Tirith; Parallel Lives => Thousand-Year Elixir; Eldritch Evolution => Reki, the History of Kamigawa; Eyeless Watcher => Loran of the Third Path; Kozilek's Predator => Flowering of the White Tree; Awakening Zone => Shalai, Voice of Plenty; Doubling Season => Heroes' Podium; Conjurer's Closet => Thalia, Heretic Cathar; Wood Elves => Urza's Ruinous Blast; Bloom Tender => Patriar's Seal; Birds of Paradise => Relic of Legends.
+- **Jobs lost:** Avenger's Plants and landfall growth; Parallel Lives' token doubling and Doubling Season's token/counter doubling; Evolution's sacrifice tutor; the Watcher's and Predator's two-token enters abilities and the token blink loop; Zone's Spawn on our upkeep; Closet's end-step blink; Wood Elves' Forest onto the battlefield; Birds' early fixing and Bloom Tender's scaling creature mana. A basic white land becomes conditional untapped white mana. The owned cuts are part of JD's chosen plan change, not claimed inferior cards.
+- **Jobs gained:** Yoshimaru turns each other legendary permanent entering into a counter; Minas Tirith is a searchable white land and conditional attack-based draw. Elixir permits immediate tap abilities and one extra untap; Seal is a fixer or legendary-creature untap. Reki draws on legendary casts; Flowering adds +2/+1 and ward {1} to legendary creatures; Podium scales with the number of legendary creatures and digs for more. Loran is searchable, blinkable artifact/enchantment removal; Shalai protects you, your planeswalkers and other creatures; Thalia makes opposing creatures and nonbasic lands enter tapped. Ruinous Blast exiles nonland, nonlegendary permanents on both sides. Relic fixes mana and can tap a newly arrived legend without needing haste. Darksteel Mutation, Song of the Dryads and the other answer suites stay.
+- **Costs and limits:** fewer bodies and mana creatures; token doublers have fewer producers. The Elixir and Seal are nonlegendary and no tutor in this list finds them. Ruinous Blast requires a legendary creature or planeswalker to cast, and removes our Elixir, Seal, Relic, nonlegendary mana creatures, enchantments and disabling Auras too. Shalai does not protect herself; Thalia has no effect on creatures or lands already out. Reki does not draw from lands or blinks, and Podium can miss.
+- **Census odds:** 12 cards seen from a 99-card library (one commander), about turn 5. The following read the current census and a twelve-pair reverse census of the saved earlier list; arrows here are **earlier list => current list**. Tutors are additional library cards that can find at least one member, with costs and sacrifices assumed payable. Sisay is in the command zone and is never added to draw odds. Role tags marked `?` are unreviewed and may omit uses: these are access counts, not guaranteed castability, interchangeable answers or game outcomes.
+
+| Job | Cards before / after | Direct odds before / after | Additional tutors before / after | Cards-or-tutors odds before / after |
+| --- | --- | --- | --- | --- |
+| Nonland mana (census family) | 20 / 16 | 94.5% / 89.5% | 7 / 6 | 98.3% / 96.0% |
+| Answers (census family) | 11 / 13 | 77.8% / 83.5% | 7 / 6 | 92.3% / 93.5% |
+| Cards and selection (census family) | 8 / 11 | 65.9% / 77.8% | 7 / 6 | 87.8% / 91.0% |
+| Creature tutors | 7 / 6 | 60.7% / 54.9% | 0 / 0 | 60.7% / 54.9% |
+| Tokens (census, makers and multipliers) | 11 / 5 | 77.8% / 48.3% | 7 / 6 | 92.3% / 77.8% |
+| Team pump (census anthem) | 7 / 10 | 60.7% / 74.3% | 6 / 5 | 83.5% / 87.8% |
+| Protection (census, excludes blink saves) | 3 / 5 | 32.4% / 48.3% | 0 / 5 | 32.4% / 74.3% |
+| Opponent restrictions (census stax) | 3 / 4 | 32.4% / 40.9% | 7 / 6 | 74.3% / 74.3% |
+| Untappers (Muse; adds Elixir and Seal) | 1 / 3 | 12.1% / 32.4% | 7 / 6 | 65.9% / 70.4% |
+| Blinks (Emiel, Angel, Mind Stone; loses Closet) | 4 / 3 | 40.9% / 32.4% | 6 / 5 | 74.3% / 65.9% |
+| Doublers (Oracle count, includes Norn) | 5 / 3 | 48.3% / 32.4% | 6 / 5 | 77.8% / 65.9% |
+| Mana creatures (Oracle count) | 10 / 8 | 74.3% / 65.9% | 7 / 6 | 91.0% / 85.8% |
+| Elves (Oracle types; Sage is not mana) | 9 / 7 | 70.4% / 60.7% | 7 / 6 | 89.5% / 83.5% |
+
+- **Counts:** legendary cards 14 => 23 including Sisay (13 => 22 library targets; direct access 83.5% => 96.0%); creatures in the library 34 => 33, artifacts 6 => 9, enchantments 11 => 9, sorceries 5, instants 7 and planeswalkers 2 unchanged. Lands 34 plus one MDFC unchanged; basics 23 => 22. Library nonland mana value total 214 => 208; average 3.29 => 3.20. Curve at mana values 1/2/3/4/5/6/7+: 7/16/14/14/10/2/2 => 7/16/17/12/10/2/1. White pips 32 => 39; green 60 => 49. Census land sources are {G} 20 and {W} 21 plus the MDFC, unchanged, but include Three Tree City's conditional coloured activation. Excluding City gives the guide's 19 green and 21 white land slots including Meadow. Nonland white sources 9 unchanged, with Seal and Relic in Birds' and Tender's places. Game Changers exactly three, unchanged: Natural Order, Seedborn Muse, Worldly Tutor. Bracket 3; t3-t4 only.
+- **Checks:** all twelve incoming cards are Commander-legal and within G/W (`code/data/scryfall_cache.json`); all twelve cuts, including the twelfth Plains, occur in `/tmp/handoff/loot-old-lists.json`. Current import list, export and trainer contain the same 100 cards. `cardgen validate`: "all decks passed"; `cardgen ownership --check`: 0 errors, 0 warnings. Commander Spellbook cache fetched 2026-12-28 UTC (2026-12-27 local): one included combination, 527-4499-5295, Selvala + Elixir + Emiel. At X = 4 a pass breaks even, at persistent X >= 5 it gains X - 4. Yoshimaru or Crusade grows a persistent creature past four; Cub adds {G} per mana tap. Priest of Titania or Archdruid can fill the same mana-tap slot with four counted Elves (three with Cub); these Oracle-derived variants are not additional included Spellbook entries and require no two-card combo.
+- **Ownership:** Yoshimaru and Minas Tirith are `have`, JD's copies from the Zirda deck. The other ten incoming cards are provisional `proxy` entries: Elixir, Seal, Relic, Reki, Flowering, Podium, Loran, Shalai, Thalia, Ruinous Blast. Closet, Wood Elves, Doubling Season, Birds and Tender (`have`) go to Loot; Watcher, Predator and Zone (`have`) leave with no spare record; Avenger, Parallel Lives and Evolution were `proxy`. Proxies 12 => 19; `have` 65 => 59 (basics excluded).
+- **Guide, plan and trainer:** the guide is current-list-only and includes a fetch table. The plan removes all cut-card references, has only current readiness pieces, and marks its priorities and wishes PROVISIONAL (unmeasured); the pieces row does not verify the loop's power or mana. Trainer cards, white sources, notes, prepared hands and affected questions follow the legends strategy and Oracle text. No measured result or noise band exists for this package: no simulation was run.
+- **Engine facts (after the verdict; never a reason for or against the package):** the supplied worktree already contains exported records for all twelve incoming cards; no card or engine code was changed in this task. Current KB status for the incoming cards: Full — Yoshimaru, Minas Tirith, Loran, Shalai, Thalia, Relic; Full-auto — Reki and Urza's Ruinous Blast; Approximate — Thousand-Year Elixir and Patriar's Seal; Partial — Flowering of the White Tree; Unmodeled — Heroes' Podium. The complete below-Full list for JD is seventeen cards: Full-auto Captain Sisay, Eladamri's Call, Reclamation Sage, Reki and Ruinous Blast; Approximate Cub, Seal, The Mind Stone, Elixir and Three Tree City; Partial All-Fates Stalker, Storm Slayer, Flowering, Meltstrider Eulogist and Mondrak; Unmodeled Podium and Ultima. `audit --mine` reports twelve excluding the five Full-auto entries. Elixir and Seal untaps are limited to selected hand-written creature abilities, and Elixir's haste permission omits other hand-written tap abilities such as Selvala's. Flowering's legendary pump/ward, Podium's anthem/dig, Storm Slayer's token doubling/flying, Mondrak's abilities and Eulogist's draw need engine work; Cub's earthbend and Ultima are also not represented. The plan's combo row is readiness only. A paired run cannot measure these missing effects or establish this package's merits; none was run.
+- **KB:** `code/scripts/cardgen map --stdout`; `digest --deck captain_sisay --stdout` (header and current-card section); `find --name NAME --full` for every current card, every cut and the opposing examples named in the guide/trainer; `census --deck captain_sisay` and all twelve reversed `--swap` pairs together, read in reverse for the before/after table; legality/identity from the cache and names/counts from the saved lists (data 2026-12-27, roles rules-only; every `?` role tag remains unreviewed).
+
+### Fyndhorn Elves => Umezawa's Jitte (2026-12-27): NOT simulated
+- **Why:** the Jin-Gitaxias deck was broken up so its real cards replace proxies; JD asked where the Jitte fits and chose this swap.
+- **Out => In (a package change, not like for like):** Fyndhorn Elves (`proxy`, mana value 1) => Umezawa's Jitte (`have`, mana value 2).
+- **Job lost:** one of the turn-one mana creatures, and an Elf for Priest of Titania, Elvish Archdruid and Three Tree City.
+- **Job gained:** a legendary card that Sisay finds: -1/-1 on small creatures, 2 life a counter, or +2/+2. It needs a creature to deal combat damage first.
+- **Counts:** ramp 15 => 14 (at least one in 12 cards: 88% => 86%); mana creatures 11 => 10 (minimum 9); Elves 10 => 9 (minimum 8); legendary cards in the 99 12 => 13 (the census counts 14 with the commander; minimum 11); artifacts 5 => 6; creatures 35 => 34.
+- **Ownership:** proxies 13 => 12.
+- **Engine facts:** Umezawa's Jitte is Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name "Umezawa's Jitte" --full`.
+
+### Canopy Vista => Temple Garden (2026-12-26): NOT simulated
+- **Why:** JD's tagged list of 2026-12-26 has Temple Garden where the repo had Canopy Vista; the records follow JD's list. It reverses the Temple Garden => Canopy Vista land swap of the Bracket 3 mana base.
+- **Out => In (land for land, slot for slot):** both are Forest Plains. Temple Garden enters untapped for 2 life; Canopy Vista enters untapped only with two basics out.
+- **Counts:** {G} 19 and {W} 21 sources, lands 34, basics 23 unchanged; Wood Elves still finds 12 Forest cards.
+- **Checks:** Temple Garden is Commander-legal, identity G/W, not a Game Changer.
+- **Ownership:** Temple Garden `proxy` (printing trk 301); Canopy Vista was `proxy`. The same list makes Boseiju, Captain Sisay and Cathars' Crusade `have`: proxies 16 => 13.
+- **Engine facts:** Temple Garden is Full. No engine sim has run on this change.
+- **KB:** `cardgen find --name "Temple Garden" --full` (data 2026-12-23, roles rules-only).
+
+### Ojer Taq, Deepest Foundation => Meltstrider Eulogist (2026-12-26): NOT simulated
+- **Why:** JD's choice, to fit Meltstrider Eulogist beside All-Fates Stalker. The coordinator advised keeping Ojer Taq: a doubler is part of the win, and Eulogist needs a counter source first. Ojer Taq is the dearest doubler (mana value 6) and a proxy.
+- **Job lost:** a doubler (three times as many creature tokens) that Sisay finds, and a 6/6 body that returns as a land.
+- **Job gained:** a card whenever a creature of ours with a +1/+1 counter dies: sweeper insurance with Cathars' Crusade, and a card for each counter-bearing token sacrificed in the loop.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** doublers 6 => 5 (55% => 48%; confirmed min 4), draw 6 => 7 (55% => 61%, an overstatement: it draws only with counters).
+- **Counts:** mana value 6 => 3; legendary doublers 4 => 3 (min 2), legendary cards 14 => 13 (min 11); creatures 35, lands 34, Game Changers (3) unchanged.
+- **Checks:** Meltstrider Eulogist is Commander-legal, identity G, not a Game Changer; Ojer Taq was in the `captain_sisay` list on origin/main (3e5e880a5). Commander Spellbook refetched 2026-12-26: 8 included combinations (10 before; the two with Ojer Taq left).
+- **Plan file:** Ojer Taq leaves the engines, the doubler rows and the loop line.
+- **Ownership:** Eulogist `have` (printing eoe 197); Ojer Taq was `proxy`. Proxies 17 => 16.
+- **Engine facts (after the verdict):** Meltstrider Eulogist is Partial (a body: its draw is not modelled); Ojer Taq was Partial. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Meltstrider Eulogist, Ojer Taq and Eldritch Evolution; `cardgen census --swap` (data 2026-12-23, roles rules-only).
+
+### Inspiring Leader => All-Fates Stalker (2026-12-26): NOT simulated
+- **Why:** JD asked whether All-Fates Stalker has a spot. The list had no creature that removes a creature when it enters, so no creature tutor found removal for one. Mirri was the first cut proposed; JD owns her now, so the cut is a proxy.
+- **Job lost:** +2/+2 on creature tokens, only while Sisay is on the battlefield; one of 14 legendary targets in the 99.
+- **Job gained:** exile a non-Assassin creature until the Stalker leaves; six of the seven creature tutors find it (not Natural Order), and a blink changes the target (the first creature returns).
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** removal 7 => 8 (61% => 66%); team pumps 8 => 7 (66% => 61%).
+- **Counts:** mana value 3 => 4; creatures 34 => 35, enchantments 12 => 11; legendary cards 15 => 14 (confirmed min 11); lands 34, Game Changers (3) unchanged.
+- **Checks:** All-Fates Stalker is Commander-legal, identity W, not a Game Changer; Inspiring Leader was in the `captain_sisay` list on origin/main (3e5e880a5).
+- **Ownership:** Stalker `have` (printing eoe 3); Inspiring Leader was `proxy`; Mirri `proxy` => `have` (JD, 2026-12-26). Proxies 19 => 17.
+- **Engine facts (after the verdict):** All-Fates Stalker is Partial (warp is not offered); Inspiring Leader was Unmodeled. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for All-Fates Stalker, Inspiring Leader, Mirri and Emiel; `cardgen census --swap` (data 2026-12-23, roles rules-only).
+
+### Master Chef => Conjurer's Closet (2026-12-24): NOT simulated
+- **Why:** JD asked to move JD's Closet from the Lurrus deck; blink is part of this deck's plan. The cut is a proxy.
+- **Job lost:** a +1/+1 counter on each creature that enters, only while Sisay is on the battlefield (Cathars' Crusade and Emiel still give counters); one of 15 legendary targets.
+- **Job gained:** a free blink at each of our end steps (Eternal Witness, Avenger of Zendikar, Wood Elves, Reclamation Sage, the Watcher or the Predator). Once a turn, so no new loop; not legendary, so Sisay does not find it.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** repeatable blinks 2 => 3 (23% => 33%; Emiel, the harnessed Mind Stone, the Closet). A consistency gain.
+- **Counts:** mana value 3 => 5; enchantments 13 => 12, artifacts 4 => 5; creatures 34, lands 34, Game Changers (3) unchanged.
+- **Checks:** Conjurer's Closet is Commander-legal, colourless, not a Game Changer; Master Chef was in the `captain_sisay` list on origin/main (59c188f9f). Commander Spellbook refetched 2026-12-24: the same 10 included combinations and 77 near-misses, none naming the Closet.
+- **Ownership:** Closet `have` (printing inr 321, from the Lurrus deck); Master Chef was `proxy`. Proxies 20 => 19.
+- **Engine facts (after the verdict):** the Closet is Full; Master Chef was Unmodeled. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Conjurer's Closet, Master Chef, Mirri, Inspiring Leader and Privileged Position (data 2026-12-23, roles rules-only).
 
 ### Gavony Township => Karn's Bastion (2026-12-21): NOT simulated
 - **Why:** JD owns Karn's Bastion; Gavony Township was a proxy (about $4.52). JD wants the Bracket 3 decks close to proxy-free.

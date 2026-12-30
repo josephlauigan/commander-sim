@@ -181,10 +181,10 @@ pub fn filt(phrase: &str) -> Obj {
     if p.contains("nontoken") {
         f.set("nontoken", true);
     }
-    if p.contains("nonlegendary") {
+    // "nonland permanents that aren't legendary" (Urza's Ruinous Blast) is nonlegendary too
+    if ["nonlegendary", "that aren't legendary", "that isn't legendary"].iter().any(|w| p.contains(w)) {
         f.set("nonlegendary", true);
-    }
-    if p.contains("legendary") && !p.contains("nonlegendary") {
+    } else if p.contains("legendary") {
         f.set("legendary", true);
     }
     if p.contains("tapped") {
@@ -1985,6 +1985,31 @@ mod tests {
         assert!(!rules().is_empty());
         let _ = parse_trigger("x");
         let _ = compile_card("X", "~ enters the battlefield", "C", None);
+    }
+
+    #[test]
+    fn legendary_filters_distinguish_excluded_legends() {
+        for phrase in [
+            "nonlegendary creatures",
+            "nonland permanents that aren't legendary",
+            "target creature that isn't legendary",
+        ] {
+            let f = filt(phrase);
+            assert_eq!(f.get("nonlegendary"), Some(&J::Bool(true)), "{phrase}");
+            assert_eq!(f.get("legendary"), None, "{phrase}");
+        }
+        let f = filt("legendary creatures");
+        assert_eq!(f.get("legendary"), Some(&J::Bool(true)));
+        assert_eq!(f.get("nonlegendary"), None);
+        let (abilities, bad) =
+            compile_card("Urza's Ruinous Blast", "Exile all nonland permanents that aren't legendary.", "S", None);
+        assert!(bad.is_empty());
+        let text = crate::json::dumps(&arr(abilities), None, false);
+        let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(
+            parsed[0]["effects"][0]["what"]["filter"],
+            serde_json::json!({"type": "nonland", "nonlegendary": true})
+        );
     }
 
     #[test]

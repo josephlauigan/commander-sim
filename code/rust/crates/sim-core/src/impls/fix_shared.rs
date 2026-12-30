@@ -110,10 +110,13 @@ fn mondrak_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let Some(f) = picked.or_else(|| mondrak_spare(g, p, m)) else { return Ok(true) };
     sacrifice_all(g, p, f, "to Mondrak")?;
-    if ability_window(g, p, Some(m), "an indestructible counter", Some(4.0), None)? && g.perm(m).on_bf {
-        g.perm_mut(m).data.set(DataKey::Indestr, Val::Bool(true));
-        crate::glog!(g, "    {} gets an indestructible counter", MONDRAK);
-    }
+    ability_run_w(g, p, Some(m), None, "an indestructible counter", Some(4.0), None, 0.0, |g, _| {
+        if g.perm(m).on_bf {
+            g.perm_mut(m).data.set(DataKey::Indestr, Val::Bool(true));
+            crate::glog!(g, "    {} gets an indestructible counter", MONDRAK);
+        }
+        Ok(())
+    })?;
     check_state(g)?;
     Ok(true)
 }

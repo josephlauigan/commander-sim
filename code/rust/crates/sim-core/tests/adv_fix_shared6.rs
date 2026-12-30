@@ -233,7 +233,7 @@ fn the_ai_sends_no_attacker_too_many_at_a_planeswalker() {
 /// Lead (e): Hellkite Tyrant: "gain control of all artifacts that player controls": creatures and lands among them
 #[test]
 fn hellkite_tyrant_takes_artifact_creatures_and_lands() {
-    let mut g = seats(&["zirda", KR]);
+    let mut g = seats(&["loot", KR]);
     let t = perm(&mut g, P, "Hellkite Tyrant");
     let rock = perm(&mut g, Q, "Sol Ring");
     let robot = perm(&mut g, Q, "Solemn Simulacrum");
@@ -248,7 +248,7 @@ fn hellkite_tyrant_takes_artifact_creatures_and_lands() {
 #[test]
 fn hellkite_tyrants_token_artifacts_follow_their_owner() {
     let board = || {
-        let mut g = seats(&["zirda", KR, KRENKO]);
+        let mut g = seats(&["loot", KR, KRENKO]);
         let t = perm(&mut g, P, "Hellkite Tyrant");
         g.player_mut(Q).treasures = 3;
         fight(&mut g, &[t], &[]);
@@ -500,7 +500,7 @@ fn a_leaving_players_triggers_and_combat_end() {
 #[test]
 fn face_breaker_counts_players_and_copies() {
     for (copies, players, want) in [(1, 1, 1), (1, 2, 2), (2, 1, 2), (2, 2, 4)] {
-        let mut g = seats(&["zirda", KR, KRENKO]);
+        let mut g = seats(&["loot", KR, KRENKO]);
         for _ in 0..copies {
             perm(&mut g, P, "Professional Face-Breaker");
         }
@@ -1002,7 +1002,7 @@ fn two_persons_answer_a_loop() {
     big(|| {
         for (holder, other) in [(Q, S), (S, Q)] {
             for spell in ["Teferi's Protection", "Swords to Plowshares"] {
-                let mut g = seats(&["jin_gitaxias", KR, KRENKO, EDGAR]);
+                let mut g = seats(&["jin_gitaxias_retired", KR, KRENKO, EDGAR]);
                 for n in ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"] {
                     let m = perm(&mut g, P, n);
                     g.perm_mut(m).sick = false;
@@ -1036,7 +1036,7 @@ fn two_persons_answer_a_loop() {
 #[test]
 fn a_second_line_in_the_turn_asks_again() {
     big(|| {
-        let mut g = seats(&["jin_gitaxias", KR, KRENKO, EDGAR]);
+        let mut g = seats(&["jin_gitaxias_retired", KR, KRENKO, EDGAR]);
         for n in ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"] {
             let m = perm(&mut g, P, n);
             g.perm_mut(m).sick = false;
@@ -1094,7 +1094,7 @@ fn urza_random(seed: u64) -> (Game, Vec<&'static str>) {
         "Aven Mindcensor",
     ];
     let mut d = Dice::new(seed);
-    let mut g = table_with(&["jin_gitaxias", KR, KRENKO, EDGAR], seed, 40);
+    let mut g = table_with(&["jin_gitaxias_retired", KR, KRENKO, EDGAR], seed, 40);
     let mut s = (*g.settings).clone();
     s.profile = Profile::Loose;
     g.settings = Arc::new(s);
@@ -1227,7 +1227,7 @@ fn urza_with(seed: u64, library: &[&str]) -> Game {
 #[test]
 fn a_ring_with_many_counters_does_not_change_the_kind_of_state() {
     let odds = |burden: i64| {
-        let mut g = seats(&["jin_gitaxias", KR, KRENKO, EDGAR]);
+        let mut g = seats(&["jin_gitaxias_retired", KR, KRENKO, EDGAR]);
         lands(&mut g, P, "Island", 3, false);
         for n in ["Urza, Lord High Artificer", "Basalt Monolith", "Rings of Brighthearth"] {
             perm(&mut g, P, n);

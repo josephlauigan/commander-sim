@@ -5305,6 +5305,105 @@
    "spell_prio": false
   },
   {
+   "name": "Aragorn and Arwen, Wed",
+   "types": "C",
+   "generic": 4,
+   "pips": "GW",
+   "tags": {
+    "leg": true,
+    "human": true,
+    "pow": "3",
+    "tgh": "6",
+    "vig": true
+   },
+   "pow": 3,
+   "tgh": 6,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "counters",
+       "n": 1,
+       "what": {
+        "sel": "all",
+        "filter": {
+         "type": "creature",
+         "controller": "you",
+         "other": true
+        }
+       }
+      },
+      {
+       "do": "gain_life",
+       "n": "creatures_you_control",
+       "who": "you",
+       "mult": 1
+      }
+     ],
+     "event": "etb",
+     "source": "self"
+    },
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "counters",
+       "n": 1,
+       "what": {
+        "sel": "all",
+        "filter": {
+         "type": "creature",
+         "controller": "you",
+         "other": true
+        }
+       }
+      },
+      {
+       "do": "gain_life",
+       "n": "creatures_you_control",
+       "who": "you",
+       "mult": 1
+      }
+     ],
+     "event": "attack",
+     "source": "self"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "vigilance"
+   ],
+   "subtypes": [
+    "elf",
+    "human",
+    "noble"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "GW",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Aragorn, the Uniter",
    "types": "C",
    "generic": 0,
@@ -6240,6 +6339,72 @@
    "unparsed": [],
    "derived": {
     "cmc": 4,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Archmage of Runes",
+   "types": "C",
+   "generic": 3,
+   "pips": "UU",
+   "tags": {
+    "wizard": true,
+    "pow": "3",
+    "tgh": "6",
+    "noatk": true
+   },
+   "pow": 3,
+   "tgh": 6,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "cost",
+     "who": "you",
+     "spell": "instant_or_sorcery",
+     "amount": -1
+    },
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "draw",
+       "n": 1,
+       "who": "you"
+      }
+     ],
+     "event": "cast",
+     "who": "you",
+     "spell": "instant_or_sorcery",
+     "nth": null
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "giant",
+    "wizard"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 5,
     "land": false,
     "creature": true,
     "instant": false,
@@ -19217,11 +19382,12 @@
    "generic": 9,
    "pips": "",
    "tags": {
-    "pow": "1"
+    "pow": "9",
+    "bomb": "9"
    },
-   "pow": 1,
-   "tgh": 1,
-   "bomb": 0,
+   "pow": 9,
+   "tgh": 9,
+   "bomb": 9,
    "dsl": null,
    "start_loyalty": null,
    "kws": [
@@ -24102,9 +24268,10 @@
    "generic": 2,
    "pips": "",
    "tags": {
-    "pow": "1"
+    "pow": "2",
+    "tgh": "1"
    },
-   "pow": 1,
+   "pow": 2,
    "tgh": 1,
    "bomb": 0,
    "dsl": [
@@ -36530,8 +36697,8 @@
    "generic": 3,
    "pips": "U",
    "tags": {
+    "vkitten": true,
     "pow": "2",
-    "tgh": "2",
     "noatk": true
    },
    "pow": 2,
@@ -36548,7 +36715,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "pool",
+   "source": "manual",
    "unparsed": [],
    "derived": {
     "cmc": 4,
@@ -47093,6 +47260,53 @@
    "spell_prio": false
   },
   {
+   "name": "Exosuit Savior",
+   "types": "C",
+   "generic": 2,
+   "pips": "W",
+   "tags": {
+    "human": true,
+    "pow": "2",
+    "fly": true
+   },
+   "pow": 2,
+   "tgh": 2,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "flying"
+   ],
+   "subtypes": [
+    "human",
+    "soldier"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "W",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "When ~ enters, return up to one other target permanent you control to its owner's hand."
+   ],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Exotic Orchard",
    "types": "L",
    "generic": 0,
@@ -52545,6 +52759,59 @@
    "spell_prio": false
   },
   {
+   "name": "Flowering of the White Tree",
+   "types": "E",
+   "generic": 0,
+   "pips": "WW",
+   "tags": {
+    "leg": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "anthem",
+     "filter": {
+      "type": "creature",
+      "controller": "you",
+      "other": false,
+      "subtype": "nonlegendary"
+     },
+     "pow": 1,
+     "tgh": 1
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 1,
+   "identity": "W",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "Legendary creatures you control get +2/+1 and have ward {1}."
+   ],
+   "derived": {
+    "cmc": 2,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Flusterstorm",
    "types": "I",
    "generic": 0,
@@ -55652,10 +55919,11 @@
    "tags": {
     "leg": true,
     "pow": "1",
+    "tgh": "2",
     "fly": true
    },
    "pow": 1,
-   "tgh": 1,
+   "tgh": 2,
    "bomb": 0,
    "dsl": [
     {
@@ -65930,6 +66198,47 @@
    "unparsed": [],
    "derived": {
     "cmc": 2,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Heroes' Podium",
+   "types": "A",
+   "generic": 5,
+   "pips": "",
+   "tags": {
+    "leg": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Each legendary creature you control gets +1/+1 for each other legendary creature you control.",
+    "{X}, {T}: Look at the top X cards of your library. You may reveal a legendary creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order."
+   ],
+   "derived": {
+    "cmc": 5,
     "land": false,
     "creature": false,
     "instant": false,
@@ -83329,6 +83638,93 @@
    "spell_prio": false
   },
   {
+   "name": "Loot, the Pathfinder",
+   "types": "C",
+   "generic": 2,
+   "pips": "GUR",
+   "tags": {
+    "leg": true,
+    "pow": "2",
+    "tgh": "4",
+    "vig": true,
+    "haste": true,
+    "dork": "C",
+    "noatk": true
+   },
+   "pow": 2,
+   "tgh": 4,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "activated",
+     "cost": {
+      "mana": "U",
+      "tap": true
+     },
+     "effects": [
+      {
+       "do": "draw",
+       "n": 3,
+       "who": "you"
+      }
+     ],
+     "sorcery": false,
+     "once": false
+    },
+    {
+     "type": "activated",
+     "cost": {
+      "mana": "R",
+      "tap": true
+     },
+     "effects": [
+      {
+       "do": "damage",
+       "n": 3,
+       "to": {
+        "sel": "any_target"
+       }
+      }
+     ],
+     "sorcery": false,
+     "once": false
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "double strike",
+    "exhaust",
+    "haste",
+    "vigilance"
+   ],
+   "subtypes": [
+    "beast",
+    "noble"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "GRU",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Loran of the Third Path",
    "types": "C",
    "generic": 2,
@@ -86101,12 +86497,12 @@
    "generic": 2,
    "pips": "RR",
    "tags": {
-    "pow": "1",
+    "pow": "4",
     "fly": true,
     "noatk": true
    },
-   "pow": 1,
-   "tgh": 1,
+   "pow": 4,
+   "tgh": 4,
    "bomb": 0,
    "dsl": [
     {
@@ -88275,6 +88671,49 @@
    "unparsed": [],
    "derived": {
     "cmc": 2,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Meltstrider Eulogist",
+   "types": "C",
+   "generic": 2,
+   "pips": "G",
+   "tags": {
+    "pow": "3"
+   },
+   "pow": 3,
+   "tgh": 3,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "insect",
+    "soldier"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "G",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Whenever a creature you control with a +1/+1 counter on it dies, draw a card."
+   ],
+   "derived": {
+    "cmc": 3,
     "land": false,
     "creature": true,
     "instant": false,
@@ -95248,6 +95687,49 @@
    "spell_prio": false
   },
   {
+   "name": "Necrodominance",
+   "types": "E",
+   "generic": 0,
+   "pips": "BBB",
+   "tags": {
+    "leg": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "B",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "Skip your draw step.",
+    "At the beginning of your end step, you may pay any amount of life. If you do, draw that many cards.",
+    "Your maximum hand size is five.",
+    "If a card or token would be put into your graveyard from anywhere, exile it instead."
+   ],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Necrologia",
    "types": "I",
    "generic": 3,
@@ -99098,6 +99580,57 @@
    "spell_prio": false
   },
   {
+   "name": "Omnath, Locus of Mana",
+   "types": "C",
+   "generic": 2,
+   "pips": "G",
+   "tags": {
+    "leg": true,
+    "pow": "1"
+   },
+   "pow": 1,
+   "tgh": 1,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "self_scaling",
+     "pow": 1,
+     "tgh": 1,
+     "per": "X"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "elemental"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "G",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "You don't lose unspent green mana as steps and phases end."
+   ],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Omnath, Locus of Rage",
    "types": "C",
    "generic": 3,
@@ -99463,7 +99996,7 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "pool",
+   "source": "manual",
    "unparsed": [],
    "derived": {
     "cmc": 3,
@@ -111299,6 +111832,62 @@
    "spell_prio": false
   },
   {
+   "name": "Ray of Erasure",
+   "types": "I",
+   "generic": 0,
+   "pips": "U",
+   "tags": {
+    "draw": "1"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "mill",
+       "n": 1,
+       "who": "target_player"
+      },
+      {
+       "do": "draw",
+       "n": 1,
+       "who": "you"
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "mill"
+   ],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 1,
+    "land": false,
+    "creature": false,
+    "instant": true,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Razaketh, the Foulblooded",
    "types": "C",
    "generic": 5,
@@ -112987,6 +113576,66 @@
     "opponents",
     2
    ],
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Reki, the History of Kamigawa",
+   "types": "C",
+   "generic": 2,
+   "pips": "G",
+   "tags": {
+    "leg": true,
+    "human": true,
+    "shaman": true,
+    "pow": "1",
+    "tgh": "2"
+   },
+   "pow": 1,
+   "tgh": 2,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "draw",
+       "n": 1,
+       "who": "you"
+      }
+     ],
+     "event": "cast",
+     "who": "you",
+     "spell": "legendary",
+     "nth": null
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "human",
+    "shaman"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "G",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
    "land_types": [],
    "basic": false,
    "python_hooks": [],
@@ -118045,9 +118694,10 @@
     "leg": true,
     "human": true,
     "wizard": true,
-    "pow": "1"
+    "pow": "2",
+    "tgh": "1"
    },
-   "pow": 1,
+   "pow": 2,
    "tgh": 1,
    "bomb": 0,
    "dsl": null,
@@ -143066,6 +143716,75 @@
    "spell_prio": true
   },
   {
+   "name": "Thassa, Deep-Dwelling",
+   "types": "CE",
+   "generic": 3,
+   "pips": "U",
+   "tags": {
+    "leg": true,
+    "pow": "6",
+    "tgh": "5",
+    "bomb": "6"
+   },
+   "pow": 6,
+   "tgh": 5,
+   "bomb": 6,
+   "dsl": [
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "exile",
+       "what": {
+        "sel": "target",
+        "filter": {
+         "type": "creature",
+         "controller": "you",
+         "other": true
+        },
+        "upto": true
+       }
+      }
+     ],
+     "event": "end_step",
+     "who": "you"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "indestructible"
+   ],
+   "subtypes": [
+    "god"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "As long as your devotion to blue is less than five, ~ isn't a creature.",
+    "At the beginning of your end step, exile up to one other target creature you control, then return that card to the battlefield under your control.   [partly: return that card to the battlefield under your control]",
+    "{3}{U}: Tap another target creature."
+   ],
+   "derived": {
+    "cmc": 4,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "The Aetherspark",
    "types": "AP",
    "generic": 4,
@@ -154070,6 +154789,61 @@
    "spell_prio": false
   },
   {
+   "name": "Urza's Ruinous Blast",
+   "types": "S",
+   "generic": 4,
+   "pips": "W",
+   "tags": {
+    "leg": true,
+    "wipe": "exile"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "exile",
+       "what": {
+        "sel": "all",
+        "filter": {
+         "type": "nonland",
+         "nonlegendary": true
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "W",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": true,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Urza's Saga",
    "types": "LE",
    "generic": 0,
@@ -158188,6 +158962,52 @@
     "instant": false,
     "sorcery": false,
     "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Volrath the Fallen",
+   "types": "C",
+   "generic": 3,
+   "pips": "BBB",
+   "tags": {
+    "leg": true,
+    "pow": "6",
+    "tgh": "4",
+    "bomb": "6"
+   },
+   "pow": 6,
+   "tgh": 4,
+   "bomb": 6,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "phyrexian",
+    "shapeshifter"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "B",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "{1}{B}, Discard a creature card: Volrath gets +X/+X until end of turn, where X is the discarded card's mana value."
+   ],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
    },
    "phyrexian": "",
    "hybrid": [],

@@ -109,7 +109,7 @@ fn open_table(s: &Server) -> (Browser, Browser, String) {
         "/api/new",
         // seed 10: after the Tier 2 list tuning seeds 7, 8, 9 end the game early (seed 7 since the 10-13 lists): they kill both human seats early and the AIs finish the game
         // before the test can pause the bots (the save test then waits for a decision that never comes)
-        json!({"deck": "jin_gitaxias", "tier": "t2", "seed": 10, "ai": "adaptive", "images": false, "two": true}),
+        json!({"deck": "molecule_man", "tier": "t2", "seed": 10, "ai": "adaptive", "images": false, "two": true}),
     );
     assert_eq!(r.status, 200, "{}", String::from_utf8_lossy(&r.body));
     let j = r.json();
@@ -129,7 +129,7 @@ fn test_two_needs_a_server_started_with_lan() {
         return;
     }
     let mut c = s.client();
-    let r = c.post("/api/new", json!({"deck": "jin_gitaxias", "tier": "t2", "two": true}));
+    let r = c.post("/api/new", json!({"deck": "molecule_man", "tier": "t2", "two": true}));
     assert_eq!(r.status, 409);
     assert!(r.error().contains("--lan"), "{}", r.error());
 }
@@ -143,19 +143,19 @@ fn test_the_lobby_and_joining() {
     assert!(st["lobby"]["addresses"].is_array());
     let st = friend.get("/api/state");
     assert!(st["lobby"].get("code").is_none()); // the friend needs it from the host
-    assert_eq!(st["lobby"]["deck"], "jin_gitaxias");
+    assert_eq!(st["lobby"]["deck"], "molecule_man");
     let wrong = if code != "000000" { "000000" } else { "111111" };
     assert_eq!(join(&mut friend, wrong, "noctis"), 409);
-    assert_eq!(join(&mut friend, &code, "jin_gitaxias"), 409);
+    assert_eq!(join(&mut friend, &code, "molecule_man"), 409);
     assert_eq!(join(&mut host, &code, "noctis"), 409);
     assert_eq!(join(&mut friend, &code, "noctis"), 200);
     let a = host.get("/api/state");
     let b = friend.get("/api/state");
-    assert_eq!((a["game"]["you"].as_str(), b["game"]["you"].as_str()), (Some("jin_gitaxias"), Some("noctis")));
+    assert_eq!((a["game"]["you"].as_str(), b["game"]["you"].as_str()), (Some("molecule_man"), Some("noctis")));
     let mut humans: Vec<&str> = a["game"]["humans"].as_array().unwrap().iter().map(|x| x.as_str().unwrap()).collect();
     humans.sort();
-    assert_eq!(humans, ["jin_gitaxias", "noctis"]);
-    assert_eq!(friend.post("/api/new", json!({"deck": "jin_gitaxias", "tier": "t2"})).status, 403);
+    assert_eq!(humans, ["molecule_man", "noctis"]);
+    assert_eq!(friend.post("/api/new", json!({"deck": "molecule_man", "tier": "t2"})).status, 403);
     assert_eq!(friend.post("/api/quit", json!({})).status, 403);
     assert_eq!(friend.post("/api/save", json!({})).status, 403);
     assert_eq!(friend.c.get("/api/saves").status, 403);
@@ -193,7 +193,7 @@ fn test_each_seat_sees_its_own_game() {
     host.stop.store(true, Ordering::Relaxed);
     friend.stop.store(true, Ordering::Relaxed);
     host.post("/api/quit", json!({}));
-    for (b, me) in [(&host, "jin_gitaxias"), (&friend, "noctis")] {
+    for (b, me) in [(&host, "molecule_man"), (&friend, "noctis")] {
         let evs = b.events.lock().unwrap();
         let reqs: Vec<&Value> = evs.iter().filter(|e| e["kind"] == "request").collect();
         assert!(!reqs.is_empty());
@@ -292,7 +292,12 @@ fn test_undo_needs_the_other_persons_ok() {
     // asking again is allowed once it was answered
     let r = friend.post("/api/undo", json!({"n": 1}));
     assert_eq!(r.status, 200, "{}", String::from_utf8_lossy(&r.body));
-    assert!(wait_until(30, || host.count("proposal") >= 2));
+    assert!(wait_until(30, || host
+        .events
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|e| e["kind"] == "proposal" && e["proposal"]["id"] != prop["id"])));
     let prop =
         host.events.lock().unwrap().iter().filter(|e| e["kind"] == "proposal").last().unwrap()["proposal"].clone();
     assert_eq!(host.post("/api/approve", json!({"id": prop["id"], "yes": true})).status, 200);
@@ -339,9 +344,9 @@ fn test_a_saved_two_player_game_waits_for_the_friend() {
     let lb = friend.get("/api/state")["lobby"].clone();
     assert_eq!(
         (lb["deck"].as_str(), lb["partner"].as_str(), lb["loaded"].as_bool()),
-        (Some("jin_gitaxias"), Some("noctis"), Some(true))
+        (Some("molecule_man"), Some("noctis"), Some(true))
     );
-    assert_eq!(join(&mut friend, &code2, "jin_gitaxias"), 409);
+    assert_eq!(join(&mut friend, &code2, "molecule_man"), 409);
     assert_eq!(join(&mut friend, &code2, "noctis"), 200);
     assert_eq!(friend.get("/api/state")["game"]["you"], "noctis");
     host.post("/api/quit", json!({}));
@@ -362,7 +367,7 @@ fn test_one_player_undo_is_at_once() {
     let Some(s) = server() else { return };
     let mut host = Browser::new(s.client());
     host.call("GET", "/", None);
-    host.post("/api/new", json!({"deck": "jin_gitaxias", "tier": "t2", "seed": 10, "ai": "adaptive", "images": false}));
+    host.post("/api/new", json!({"deck": "molecule_man", "tier": "t2", "seed": 10, "ai": "adaptive", "images": false}));
     host.auto.store(false, Ordering::Relaxed);
     host.listen(Arc::default());
     let ev = host.next_request(120).unwrap();
@@ -373,4 +378,15 @@ fn test_one_player_undo_is_at_once() {
     assert!(r.json().get("asked").is_none());
     host.stop.store(true, Ordering::Relaxed);
     host.post("/api/quit", json!({}));
+}
+
+#[test]
+fn guest_connects_to_the_servers_lan_address() {
+    let s = lan!();
+    let address = s.remote_addr.as_ref().unwrap();
+    let destination: std::net::SocketAddr = address.parse().expect("guest must connect directly to the LAN listener");
+    assert!(!destination.ip().is_loopback(), "guest connection targets loopback");
+    let mut guest = s.remote_client().unwrap();
+    assert_eq!(guest.get("/api/state").status, 200);
+    assert_eq!(guest.post("/api/quit", json!({})).status, 403);
 }

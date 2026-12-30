@@ -1071,7 +1071,11 @@ fn guard_regex_hazards_a_backtracking_guard_fails_closed_and_never_hangs_or_pani
     // `fancy_regex` reports a backtrack limit as an error; the stage treats an erroring guard as a failed guard.
     let e = Env::new();
     let hazard = "'(?i)^(?=.)(?:a|aa)+b'";
-    let toml = TAXONOMY.replacen("guard = '(?i)counter|exile.*spells?'", &format!("guard = {hazard}"), 1);
+    let toml = TAXONOMY.replacen(
+        r"guard = '(?i)counter|exile.*spells?|spells?\b.*puts it on'",
+        &format!("guard = {hazard}"),
+        1,
+    );
     assert_ne!(toml, TAXONOMY);
     std::fs::write(e.dir().join("roles.toml"), &toml).unwrap();
     let tax = Taxonomy::parse(&toml).unwrap();
@@ -1958,7 +1962,7 @@ fn rule_evidence(certain: bool, line: usize) -> Evidence {
 fn random_rule(rng: &mut Rng) -> Assignment {
     let mut roles: Vec<String> = vec![];
     for _ in 0..rng.below(5) {
-        let r = roles::IDS[rng.below(26)].to_string();
+        let r = roles::IDS[rng.below(roles::IDS.len())].to_string();
         if !roles.contains(&r) {
             roles.push(r);
         }
@@ -1993,6 +1997,7 @@ fn random_rule(rng: &mut Rng) -> Assignment {
         needs_llm,
         route,
         llm_failed: false,
+        sub_tags: Default::default(),
     }
 }
 /// `hostile` allows what a damaged cache row could hold: more than four roles, repeated roles, a primary outside the
@@ -2004,7 +2009,7 @@ fn random_llm(rng: &mut Rng, rule: &Assignment, hostile: bool) -> LlmCard {
         let r = if !rule.roles.is_empty() && rng.chance(50) {
             rule.roles[rng.below(rule.roles.len())].clone()
         } else {
-            roles::IDS[rng.below(26)].to_string()
+            roles::IDS[rng.below(roles::IDS.len())].to_string()
         };
         if hostile || !roles.contains(&r) {
             roles.push(r);
@@ -2013,7 +2018,7 @@ fn random_llm(rng: &mut Rng, rule: &Assignment, hostile: bool) -> LlmCard {
     let primary = if roles.is_empty() {
         if hostile && rng.chance(20) { Some("banana".into()) } else { None }
     } else if hostile && rng.chance(25) {
-        Some(roles::IDS[rng.below(26)].to_string())
+        Some(roles::IDS[rng.below(roles::IDS.len())].to_string())
     } else {
         Some(roles[0].clone())
     };
@@ -2061,7 +2066,7 @@ fn merge_invariants_hold_over_many_random_inputs() {
         let ovr = rng.chance(6).then(|| {
             let mut roles: Vec<String> = vec![];
             for _ in 0..rng.below(5) {
-                let r = roles::IDS[rng.below(26)].to_string();
+                let r = roles::IDS[rng.below(roles::IDS.len())].to_string();
                 if !roles.contains(&r) {
                     roles.push(r);
                 }
@@ -2085,6 +2090,7 @@ fn merge_invariants_hold_over_many_random_inputs() {
                 needs_llm: false,
                 route: vec![],
                 llm_failed: false,
+                sub_tags: Default::default(),
             }
         });
         let (a, dis) = do_merge(&rule, llm_card.as_ref(), ovr.as_ref());
@@ -2257,6 +2263,7 @@ fn merge_edge_cases_by_hand() {
             needs_llm: routed,
             route: if routed { vec![RouteReason::RiskyRole] } else { vec![] },
             llm_failed: false,
+            sub_tags: Default::default(),
         }
     };
     let said = |roles: &[&str]| LlmCard {
@@ -3379,7 +3386,7 @@ fn real_catalog_pipeline_with_2000_cards_of_pseudo_random_valid_answers_keeps_ev
     let tax = Taxonomy::parse(&test_taxonomy()).unwrap();
     let index = Index::load(&e.dir().join("oracle.json")).unwrap();
     let ovr_text = roles::read_overrides(&e.dir().join("oracle.json")).unwrap();
-    let rules = roles::generate(&index, "").unwrap();
+    let rules = roles::generate(&index, &ovr_text).unwrap();
     let ovr = roles::overrides(&index, &ovr_text).unwrap();
     // a sample: 1,500 routed cards, 500 rules-final cards (the shadow audit) and every tuning gold card
     let ok = |c: &&knowledge::Card| {
@@ -3523,7 +3530,7 @@ fn real_catalog_empty_cache_merge_is_the_rule_table_and_no_routed_card_with_role
     let e = RealEnv::new();
     let index = Index::load(&e.dir().join("oracle.json")).unwrap();
     let ovr_text = roles::read_overrides(&e.dir().join("oracle.json")).unwrap();
-    let rules = roles::generate(&index, "").unwrap();
+    let rules = roles::generate(&index, &ovr_text).unwrap();
     let ovr = roles::overrides(&index, &ovr_text).unwrap();
     e.cmd(&["--merge"]).unwrap();
     let merged = roles::load(&e.dir().join("roles.json")).unwrap();

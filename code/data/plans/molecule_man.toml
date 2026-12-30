@@ -13,14 +13,16 @@
 # Left out on purpose: the annihilation finish (a titan, with Swiftfoot Boots or Lavaspur Boots for haste): the commander
 # sits in the command zone, which counts as held, so a row naming him is ready from turn 1; a row of the other titans is
 # ready in most hands and says nothing about a line. Emrakul, the Promised End's borrowed turn: not a line.
-# Not in the current list, so not named: Glaring Fleshraker (the Top + Mystic Forge + Fleshraker damage line and the
-# Fleshraker version of the Command line) and Thornbite Staff (Dreadsire + Staff + Altar of Dementia or Blasting Station);
-# both are Spellbook near-misses (985-5078-5705; 2178-5256-5698, 413-2178-5698).
+# Glaring Fleshraker is in the list: its Top / Mystic Forge and Top / Echoes damage lines are included Spellbook
+# combinations. Thornbite Staff is absent (the Dreadsire / Staff / outlet combinations remain near-misses).
+# Rocket Launcher is an additional infinite-mana finisher only if controlled continuously since our most recent turn
+# began. No row is added: held-piece readiness cannot check that timing. Otherwise it is a one-turn mana sink once
+# eligible, destroyed at the next end step after use. Temple of the False God is not early mana (five lands required).
 # PROVISIONAL: the rows have not been measured.
 deck = "molecule_man"
 default = "plan"
 
-# The one line that ends the game: Basalt Monolith ({T}: {C}{C}{C}, {3}: untap) with Forsaken Monument (each tap for {C}
+# A line that ends the game: Basalt Monolith ({T}: {C}{C}{C}, {3}: untap) with Forsaken Monument (each tap for {C}
 # adds another {C}) is infinite colourless mana; Kozilek's Command (X, instant) makes X Spawn with it, and every creature
 # that enters untaps Blasting Station, so each Spawn is sacrificed for 1 damage to each target it picks (any target, one
 # opponent at a time): the three opponents die in one turn. Not a Spellbook variant (no `spellbook` id). Readiness only.

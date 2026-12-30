@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 4: Low Bracket 4**. Axis: Tempo / evasive chip dam
 
 - **Commander:** Yuriko, the Tiger's Shadow
 - **Color identity:** Blue, Black
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 8 Game Changers; Bracket 4 stops at six.
 - **Game Changers (8):** Cyclonic Rift, Demonic Tutor, Fierce Guardianship, Force of Will, Imperial Seal, Mystical Tutor, Rhystic Study, Vampiric Tutor
 - **Combos:** None infinite. A Yuriko reveal of Shadow of Mortality (15), Temporal Trespass (11), Dig Through Time or Treasure Cruise (8) is a big hit to every opponent; Temporal Mastery and Temporal Trespass give extra turns of Ninja hits.
 - **Lands:** 30 (17 nonbasic + 13 basic), plus five spell // land cards (Agadeem's Awakening, Sea Gate Restoration, Hydroelectric Specimen, Fell the Profane, Sink into Stupor)
