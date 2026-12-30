@@ -174,20 +174,6 @@ pub fn removal_taxes(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: Sym
     if name == "Terror of the Peaks" {
         lose_life(g, a, 3, Some(a), "other", None)?;
     }
-    if name == "Forum Necroscribe" {
-        // ward: discard a card (a hand-less player can't pay: the removal is countered)
-        if g.player(a).hand.is_empty() {
-            return Ok(false);
-        }
-        crate::engine::cast::discard_worst(g, a, 1)?;
-    }
-    if name == "Strife Scholar" {
-        // ward: pay 2 life (not paid at 2 life or less: the removal is countered)
-        if g.player(a).life <= 2 {
-            return Ok(false);
-        }
-        lose_life(g, a, 2, Some(a), "other", None)?;
-    }
     if name == "Phyrexian Obliterator" && kind.starts_with("dmg") {
         let n: i32 = kind[3..].parse().unwrap_or(0);
         for _ in 0..n {

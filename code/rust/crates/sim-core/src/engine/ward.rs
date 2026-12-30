@@ -79,6 +79,12 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
             die(g, x, "sac")?;
         }
     }
+    // Forum Necroscribe's "Ward—Discard a card" and Strife Scholar's "Ward—Pay 2 life"
+    match card_ward(g, m) {
+        Some(CardWard::Discard) if !pay_discard_ward(g, actor, m)? => return countered(g),
+        Some(CardWard::Life) if !pay_life_ward(g, actor, m)? => return countered(g),
+        _ => {}
+    }
     // --- Tiers 4/5 (krenko): Hexing Squelcher's "Ward—Pay 2 life" (on itself and its controller's other creatures)
     if !crate::impls::t45_krenko::life_ward(g, actor, m)? {
         return countered(g);
@@ -104,6 +110,69 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     Ok(true)
 }
 
+/// the wards printed on one card each that are not mana and not permanents
+#[derive(Clone, Copy, PartialEq)]
+enum CardWard {
+    /// Forum Necroscribe: discard a card
+    Discard,
+    /// Strife Scholar: pay 2 life
+    Life,
+}
+
+fn card_ward(g: &Game, m: PermId) -> Option<CardWard> {
+    let name = &g.db.get(g.perm(m).cd?).name;
+    let ward = match name.split(" // ").next() {
+        Some("Forum Necroscribe") => CardWard::Discard,
+        Some("Strife Scholar") => CardWard::Life,
+        _ => return None,
+    };
+    crate::engine::chars::abilities_on(g, m).then_some(ward)
+}
+
+fn pay_discard_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
+    let hand = hand_proper(g, actor);
+    if hand.is_empty() {
+        return Ok(false);
+    }
+    if crate::human::is_human(g, actor) {
+        let prompt = format!("{}: ward - discard a card, or it is countered", shown(g, m));
+        let cancel = Some("let it be countered");
+        let Some(c) = crate::human::gaps_t2::pick_card(g, actor, &hand, &prompt, cancel)? else { return Ok(false) };
+        discard_cards(g, actor, &[c])?;
+    } else {
+        crate::engine::cast::discard_worst(g, actor, 1)?;
+    }
+    Ok(true)
+}
+
+/// (the AI keeps its life above 0; a person may pay with 2 life or more)
+fn pay_life_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
+    let human = crate::human::is_human(g, actor);
+    if g.player(actor).life < 2 || (!human && g.player(actor).life <= 2) {
+        return Ok(false);
+    }
+    if human {
+        let prompt = format!("Ward (pay 2 life) on {}: pay 2 life, or the spell is countered?", shown(g, m));
+        if !crate::human::choices::yes_no(g, actor, &prompt)? {
+            return Ok(false);
+        }
+    }
+    crate::engine::life::lose_life(g, actor, 2, Some(actor), "life", Some(false))?;
+    Ok(true)
+}
+
+/// a discard or 2-life ward that `actor` cannot pay; `spell`: the card it is casting, no longer in the hand to discard
+pub(crate) fn card_ward_blocks(g: &Game, actor: PlayerId, m: PermId, spell: Option<CardId>) -> bool {
+    match card_ward(g, m) {
+        Some(CardWard::Discard) => {
+            let hand = hand_proper(g, actor);
+            hand.len() <= usize::from(spell.is_some_and(|c| hand.contains(&c)))
+        }
+        Some(CardWard::Life) => g.player(actor).life <= 2,
+        None => false,
+    }
+}
+
 /// the ward {N} on m now: its card's own while it has its abilities, plus what is granted to it
 pub(crate) fn mana_ward(g: &Game, m: PermId) -> u32 {
     let own = if crate::engine::chars::abilities_on(g, m) { g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) } else { 0 };
@@ -124,6 +193,7 @@ pub fn has_ward(g: &Game, m: PermId) -> bool {
     }
     mana_ward(g, m) > 0
         || (crate::engine::chars::abilities_on(g, m) && card_tag(g, m, Tag::Sauron))
+        || card_ward(g, m).is_some()
         || crate::impls::t45_krenko::has_life_ward(g, m)
         || crate::impls::t6_scion::has_life_ward(g, m)
         || crate::impls::t12_kaalia_sythis::has_sac_ward(g, m)
@@ -147,6 +217,7 @@ pub fn ward_affordable(g: &Game, actor: PlayerId, m: PermId, extra_generic: u32,
         return false;
     }
     !crate::impls::t12_kaalia_sythis::ward_blocks(g, actor, m)
+        && !card_ward_blocks(g, actor, m, None)
         && !sac_ward_blocks(g, actor, m)
         && !crate::impls::fullauto_fixes::mv_ward_blocks(g, actor, m)
 }

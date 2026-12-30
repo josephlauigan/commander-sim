@@ -118,6 +118,9 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
             {
                 continue; // ward: sacrifice a legend
             }
+            if crate::engine::ward::card_ward_blocks(g, p, m, spell) {
+                continue; // a card to discard (Forum Necroscribe) or 2 life (Strife Scholar) p does not have
+            }
             if crate::impls::t12_kaalia_sythis::ward_blocks(g, p, m) {
                 continue; // --- Tiers 1/2 (kaalia-sythis): Valgavoth's ward (sacrifice three nonland permanents)
             }
