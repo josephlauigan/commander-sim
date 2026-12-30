@@ -153,3 +153,4 @@ Trail of Crumbs | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not
 Triplicate Titan | SelfDies | T
 Vindictive Vampire | Dies | T
 Voice of Resurgence | SelfDies | T
+Shelob, Child of Ungoliant | Dies | T

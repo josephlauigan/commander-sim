@@ -1842,6 +1842,7 @@ fn copy_spell_as(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: 
     }
     let id = g.stack.iter().map(|it| it.id).max().unwrap_or(0).max(g.stack_pushes) + 1;
     let (imp, aff) = spell_imp(g, p, c, &ctx);
+    let ctx = Ctx { pending_copy: true, ..ctx };
     g.stack_pushes = id;
     g.stack.push(StackItem {
         id,

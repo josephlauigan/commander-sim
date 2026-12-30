@@ -731,8 +731,14 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
     if g.perm(m).data.truthy(DataKey::Bestow) {
         cardcode::bestow_fall(g, m)?;
     }
-    if let Some(i) = g.hooks.iter().position(|&x| x == m) {
+    let was_hooked = if let Some(i) = g.hooks.iter().position(|&x| x == m) {
         g.hooks.remove(i);
+        true
+    } else {
+        false
+    };
+    // Duration cleanup is independent of whether this source still has any abilities to listen with.
+    if on || was_hooked {
         let imp = g.perm(m).cd.and_then(|c| g.registry.get(c).copied());
         if let Some(imp) = imp
             && imp.leaves.is_some()

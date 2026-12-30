@@ -974,3 +974,54 @@ fn spider_damage_history_stays_with_a_victim_through_a_land_face_and_animation()
     destroy(&mut g, m);
     assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).token && g.perm(m).name == "Serra Angel"));
 }
+
+#[test]
+fn every_exile_until_it_leaves_returns_though_the_abilities_went_before_it_resolved() {
+    let cards = [
+        "All-Fates Stalker",
+        "Cast Out",
+        "Citizen's Arrest",
+        "Grasp of Fate",
+        "Hostage Taker",
+        "Ossification",
+        "Portable Hole",
+        "Prayer of Binding",
+        "Static Net",
+        "Static Prison",
+        "Touch the Spirit Realm",
+        "Werefox Bodyguard",
+        "White Auracite",
+        "Lagrella, the Magpie",
+    ];
+    for name in cards {
+        let mut g = game();
+        let theirs = perm(&mut g, P1, if name == "Portable Hole" { "Sol Ring" } else { "Serra Angel" });
+        lands(&mut g, P0, "Plains", 3, false);
+        g.resolving = 1;
+        let c = card(&g, name);
+        sim_core::engine::cast::resolve(&mut g, P0, c, &sim_core::state::Ctx::default(), "hand").unwrap();
+        let src = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).cd == Some(c)).expect(name);
+        transform_away(&mut g, src, "elk").unwrap();
+        g.resolving = 0;
+        stack::flush_if_idle(&mut g).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        assert!(!g.perm(theirs).on_bf, "{name}: the trigger still exiles");
+        destroy(&mut g, src);
+        assert_eq!(g.player(P1).perms.len(), 1, "{name}: and it comes back");
+    }
+}
+
+// ---- 5. the targets a spell has to have
+
+#[test]
+fn a_cast_copy_owns_exactly_one_stack_window() {
+    let mut g = game();
+    let c = card(&g, "Lightning Bolt");
+    let mut item = stack::spell_item(&mut g, P0, c, sim_core::state::Ctx { face: Some(P1), ..Default::default() }, 6.0);
+    item.zone = "copy";
+    let out = stack::stack_window_item(&mut g, P0, item).unwrap();
+    sim_core::engine::cast::resolve(&mut g, P0, c, &out.ctx, "copy").unwrap();
+    assert_eq!(g.player(P1).life, 37);
+    assert!(g.stack.is_empty());
+    assert!(!g.player(P0).gy.contains(&c));
+}

@@ -1413,6 +1413,8 @@ pub struct Ctx {
     pub exile_after: bool,
     /// A response already moved this spell off the stack; its casting frame must not move the card again.
     pub left_stack: bool,
+    /// A newly created copy is queued until its own priority window opens; this is not a casting choice.
+    pub pending_copy: bool,
     /// Life was paid for a compleated symbol as this spell was cast.
     pub compleated: bool,
     /// Desertion: the countered artifact or creature enters under this player's control

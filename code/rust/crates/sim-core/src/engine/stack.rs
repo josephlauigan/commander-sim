@@ -2161,7 +2161,7 @@ fn window_item(g: &mut Game, p: PlayerId, new: StackItem, rings: bool) -> Res<St
     g.stack_pushes = g.stack_pushes.max(id);
     // Cast triggers can have queued copies before the synchronous cast inserts the original. Put those above it.
     let mut copies = vec![];
-    while g.stack.last().is_some_and(|it| it.zone == "copy" && Some(it.id) != g.draining_copy) {
+    while Some(new.id) != g.draining_copy && g.stack.last().is_some_and(|it| it.ctx.pending_copy) {
         copies.push(g.stack.pop().unwrap());
     }
     g.stack.push(new);
@@ -2201,9 +2201,10 @@ pub fn resolve_copies(g: &mut Game) -> Res {
     }
     let previous = g.draining_copy;
     let result = (|| {
-        while !g.over && g.stack.last().is_some_and(|it| it.zone == "copy") {
+        while !g.over && g.stack.last().is_some_and(|it| it.ctx.pending_copy) {
             g.tick()?;
-            let it = g.stack.pop().unwrap();
+            let mut it = g.stack.pop().unwrap();
+            it.ctx.pending_copy = false;
             g.draining_copy = Some(it.id);
             let out = stack_window_item(g, it.controller, it)?;
             if !out.countered
