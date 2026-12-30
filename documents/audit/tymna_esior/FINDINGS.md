@@ -11,6 +11,18 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-29 (later): Chrome Mox => Oppression (JD's choice; list change only, not simulated)
+- **Why:** JD wanted Oppression in for a proxy and chose the Mox; it is the only nonland proxy whose cut breaks no recorded minimum.
+- **Job lost:** a free coloured mana source (nonland ramp 8 => 7, at least one in 12 of 98 cards 66% => 61%; fixing 4 => 3, 41% => 33%), and the unbounded mana loop of Hullbreaker Horror with Sol Ring. Sol Ring with Arcane Signet or Talisman of Hierarchy still breaks even, so the Shark Typhoon loop stays.
+- **Job gained:** a discard for every spell, ours included: a graveyard filler that is itself an enchantment, and pressure on hands (discard 2 => 3, 23% => 33%). An enchantment discarded to Replenish's own trigger comes back with it.
+- **Risks:** it works against holding Test of Endurance, Illusions, Donate and Teferi's Protection together, and each counterspell costs us another card; {B}{B} in the colour with the fewest sources.
+- **Verdict:** a package change, not slot for slot, and an experiment rather than a clear upgrade: speed for a grinding piece.
+- **Counts:** enchantment cards 28 => 29, artifacts 7 => 6, Game Changers 12 => 11 (still Bracket 5), black pips 13 => 15, {B}{B} cards 2 => 3, average nonland mana value 2.94 => 2.99. All recorded minimums hold with no number changed.
+- **Ownership:** both `proxy`; Oppression is PROVISIONAL (JD has not said whether they own it). Proxies 18. **Spellbook:** not refetched (it sends the list to an outside service); the stored file is the previous list's.
+- **Plan file:** Chrome Mox leaves the turn<=4 mana row; Oppression is in no set.
+- **Engine facts (after the verdict):** both are Full; Oppression's AI rule was written for Kefka's deck. No sim.
+- **KB:** `cardgen find --name Oppression --full`; `cardgen census --deck tymna_esior --swap "Chrome Mox=>Oppression"` (data 2026-12-27, roles rules-only; Chrome Mox's tags unreviewed).
+
 ## 2026-12-29: bracket label none => 5 (JD's bracket audit; no list change)
 - Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and the list has twelve Game Changers (one Permanent Fast Mana). Tiers unchanged.
 

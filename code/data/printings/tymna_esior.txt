@@ -5,7 +5,6 @@
 1 Caves of Koilos (dmu) 378
 1 Cemetery Tampering (snc) 418
 1 Chromatic Lantern (sld) 202
-1 Chrome Mox (2xm) 240
 1 City of Brass (2x2) 403
 1 City of Shadows (drk) 116
 1 Command Tower (sld) 7030
