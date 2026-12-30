@@ -41,7 +41,7 @@ fn tap_ok(g: &Game, m: PermId, creature: bool) -> Why {
 
 /// why the mana of an ability can't be paid from the pool now
 fn cost_ok(g: &Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Why {
-    mana::cost_problem(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
+    mana::ability_cost_problem(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
 }
 
 /// the abilities of p's permanent m (card name `nm`), or None when this file doesn't list the card

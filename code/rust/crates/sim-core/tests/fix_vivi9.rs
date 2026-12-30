@@ -1,5 +1,5 @@
 //! Regression tests for the ninth repair round.
-use sim_core::ai::{guards, search};
+use sim_core::ai::guards;
 use sim_core::control::{Answer, Human, Request};
 use sim_core::engine::pool::Kind;
 use sim_core::engine::{combat, life, turn, zones};
@@ -379,4 +379,75 @@ fn a_persons_handwritten_ability_offers_krrik_life_and_cancellation() {
             assert_eq!(g.player(P).library.len(), 99);
         }
     }
+}
+
+#[test]
+fn mana_source_life_and_symbol_life_share_a_single_budget() {
+    let mut g = board();
+    let c = card(&g, "Dismember");
+    g.player_mut(P).hand.push(c);
+    g.player_mut(P).life = 14;
+    lands(&mut g, P, "Horizon Canopy", 11, false);
+    for _ in 0..10 {
+        perm(&mut g, Q, "Sphere of Resistance");
+    }
+    let before = g.clone();
+    assert!(!sim_core::ai::brain::pay_x(&mut g, P, c, 0, 1, false).unwrap());
+    assert_eq!(g.player(P).life, before.player(P).life);
+    assert_eq!(g.player(P).lands, before.player(P).lands);
+    assert!(g.player(P).lands.iter().all(|&l| !g.perm(l).tapped));
+}
+
+#[test]
+fn a_coloured_reduction_is_not_charged_as_life() {
+    use sim_core::state::{DataKey, Val};
+    let mut g = board();
+    let m = perm(&mut g, P, "Morophon, the Boundless");
+    g.perm_mut(m).data.set(DataKey::Ctype, Val::Str("bird"));
+    perm(&mut g, P, "Defiler of Dreams");
+    perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+    let c = card(&g, "Baleful Strix");
+    g.player_mut(P).hand.push(c);
+    assert!(sim_core::ai::brain::pay_x(&mut g, P, c, 0, 1, false).unwrap());
+    assert_eq!(g.player(P).life, 40);
+}
+
+#[test]
+fn krrik_can_pay_black_symbols_of_an_alternative_cost() {
+    let mut g = board();
+    perm(&mut g, P, "K'rrik, Son of Yawgmoth");
+    let c = card(&g, "Lingering Souls");
+    zones::put_in_gy(&mut g, P, c);
+    g.player_mut(P).mana.add(Kind::C, 1);
+    assert!(sim_core::ai::brain::do_cast(&mut g, P, c, Some("gy")).unwrap());
+    assert_eq!(g.player(P).life, 38);
+    assert!(g.player(P).exile.contains(&c));
+}
+
+struct Digs(Mutex<usize>);
+impl Human for Digs {
+    fn ask(&self, _: &Game, _: PlayerId, r: Request) -> Answer {
+        if r.kind == "priority" {
+            return Answer::Action(serde_json::json!({"do":"pass"}));
+        }
+        if r.prompt.contains("pay 1 life") {
+            let mut n = self.0.lock().unwrap();
+            let k = usize::from(*n >= 2);
+            *n += 1;
+            return Answer::Pick(k);
+        }
+        Answer::Pick(0)
+    }
+    fn tell(&self, _: PlayerId, _: &'static str, _: &str) {}
+}
+#[test]
+fn vault_asks_again_for_each_repeat() {
+    let mut g = board();
+    let h = Arc::new(Digs(Mutex::new(0)));
+    g.humans.add(P, h.clone());
+    let c = card(&g, "Lim-Dûl's Vault");
+    g.registry.get(c).unwrap().resolve.unwrap()(&mut g, P, c, &Default::default()).unwrap();
+    assert_eq!(*h.0.lock().unwrap(), 3);
+    assert_eq!(g.player(P).life, 38);
+    assert_eq!(g.player(P).library.len(), 100);
 }

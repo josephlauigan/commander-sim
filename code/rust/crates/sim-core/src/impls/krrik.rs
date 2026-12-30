@@ -5,7 +5,7 @@
 //!   pip it cannot pay with mana, paying 2 life for it only while its life stays at or above `LIFE_FLOOR` afterwards;
 //!   `mana::phyrexian_life` counts the life, which `brain::do_cast` pays with the other Phyrexian life. A person gets
 //!   every black pip as a mana-or-life choice (`human::legal::phyrexian`), with no floor.
-//!   Not covered: costs of abilities, and removal spells (`rem_cost` uses the printed cost).
+//!   Activated costs use the same life/mana candidate enumeration, and removal prices include their life payments.
 //! - "Whenever you cast a black spell, put a +1/+1 counter on K'rrik" (`krrik_cast`). He is not on the battlefield
 //!   while he is cast, so his own cast gives no counter.
 //!
@@ -36,14 +36,19 @@ pub fn out(g: &Game, p: PlayerId) -> bool {
 /// the colours of c's pips p may pay with 2 life: the printed Phyrexian symbols, and with K'rrik out every {B} of a
 /// black spell
 pub fn life_pips(g: &Game, p: PlayerId, c: CardId) -> String {
+    life_pips_for(g, p, c, &g.db.get(c).pips)
+}
+
+/// Symbols eligible for life in this actual base cost (including alternative/additional costs).
+pub fn life_pips_for(g: &Game, p: PlayerId, c: CardId, pips: &str) -> String {
     let d = g.db.get(c);
-    let mut s = d.phyrexian.to_string();
+    let mut s: String = d.phyrexian.chars().filter(|&col| pips.contains(col)).collect();
     if !d.land && out(g, p) {
         s.retain(|x| x != 'B');
-        s.extend(d.pips.chars().filter(|&x| x == 'B'));
+        s.extend(pips.chars().filter(|&x| x == 'B'));
     }
     let blue = crate::impls::blue_cards::defilers(g, p, c)
-        .min(d.pips.matches('U').count().saturating_sub(s.matches('U').count()));
+        .min(pips.matches('U').count().saturating_sub(s.matches('U').count()));
     s.extend(std::iter::repeat_n('U', blue));
     s
 }

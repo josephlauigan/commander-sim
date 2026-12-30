@@ -676,6 +676,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         }
     }
     let fblife = d.tags.int(Tag::Fblife);
+    let mut flashback_life = None;
     let (cg, mut cp) = if zone == "gy" {
         if let Some(l) = fblife
             && g.player(p).life <= l + 5
@@ -684,10 +685,17 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         }
         // the printed flashback cost, or the card's mana cost when flashback was given until end of turn (Snapcaster Mage:
         // the cheaper when both): priced as the base of the cost pipeline, so every tax and reduction applies (601.2f)
-        crate::engine::gycast::flashback_price(g, p, c).unwrap_or_else(|| cost_of(g, p, c))
+        match crate::engine::gycast::flashback_payment_with(g, p, c, 0, "") {
+            Some(w) => {
+                flashback_life = Some(w.life);
+                (w.generic, w.pips)
+            }
+            None => cost_of(g, p, c),
+        }
     } else {
         cost_of(g, p, c)
     };
+    let mut symbol_life = flashback_life.unwrap_or_else(|| phyrexian_life(g, p, c, &cp));
     // an {X} spell of the AI's own choosing is priced by `cost_of_x` at the X it casts with and paid once (a generic
     // reducer takes its {1} off the generic part that includes X; K'rrik's life comes off the pips that go unpaid):
     // X spells of outside decks (`Tokx`: X = all the mana the cost leaves; a flashback keeps its own cost), the planner's
@@ -732,6 +740,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
             return Ok(false); // a spell whose own code chose X = 0 (an instant or sorcery) does nothing: not cast
         }
         let (gx, px) = cost_of_x(g, p, c, per as i32 * x);
+        symbol_life = phyrexian_life(g, p, c, &px);
         if !can_pay_for(g, p, c, gx, &px, cv) || !pay_spell(g, p, c, gx, &px, cv)? {
             return Ok(false);
         }
@@ -746,11 +755,21 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         let plan_x = g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)).unwrap_or(0);
         let mut cg = cg;
         if plan_x > 0 && zone == "gy" {
-            (cg, cp) = crate::engine::gycast::flashback_price_with(g, p, c, plan_x, "")
-                .unwrap_or_else(|| crate::engine::cast::price_with(g, p, c, plan_x, ""));
+            if let Some(w) = crate::engine::gycast::flashback_payment_with(g, p, c, plan_x, "") {
+                (cg, cp, symbol_life) = (w.generic, w.pips, w.life);
+            } else {
+                (cg, cp) = crate::engine::cast::price_with(g, p, c, plan_x, "");
+                symbol_life = phyrexian_life(g, p, c, &cp);
+            }
         }
-        let ok = can_pay_for(g, p, c, cg, &cp, cv);
-        let paid = if ok { pay_spell(g, p, c, cg, &cp, cv) } else { Ok(false) };
+        let life = symbol_life;
+        let besides = if zone == "gy" { fblife.unwrap_or(0) } else { 0 } + gy_way.as_ref().map_or(0, |w| w.life);
+        let ok = crate::engine::mana::can_pay_spell_with_life(g, p, c, cg, &cp, cv, life.saturating_add(besides));
+        let paid = if ok {
+            crate::engine::mana::pay_spell_with_life(g, p, c, cg, &cp, cv, life.saturating_add(besides))
+        } else {
+            Ok(false)
+        };
         if !ok || !paid? {
             return Ok(false);
         }
@@ -789,10 +808,10 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     {
         lose_life(g, p, l, Some(p), "life", None)?;
     }
-    if !crate::impls::krrik::life_pips(g, p, c).is_empty() {
+    if symbol_life > 0 {
         // Phyrexian symbols paid with 2 life each (every zone priced by `cost_of`/`cost_of_x`: hand, command zone, and a
         // graveyard card cast through Yawgmoth's Will; a flashback pays its own printed cost above)
-        let life = phyrexian_life(g, p, c, &cp);
+        let life = symbol_life;
         if life > 0 {
             lose_life(g, p, life, Some(p), "life", None)?;
         }
@@ -1170,13 +1189,14 @@ pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
         }
         ways[k].0
     } else {
-        if !crate::engine::mana::can_pay_life(g, p, phyrexian_life(g, p, c, &pips))
+        let life = phyrexian_life(g, p, c, &pips);
+        if !crate::engine::mana::can_pay_life(g, p, life)
             || !can_pay_spell(g, p, c, gn, &pips, cv)
             || !pay_spell(g, p, c, gn, &pips, cv)?
         {
             return Ok(false);
         }
-        phyrexian_life(g, p, c, &pips)
+        life
     };
     if life > 0 {
         lose_life(g, p, life, Some(p), "life", None)?;

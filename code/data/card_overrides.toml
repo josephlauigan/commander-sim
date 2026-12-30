@@ -2637,7 +2637,7 @@ note = "reach; {T}, tap another untapped creature: any colour"
 
 ["Jaxis, the Troublemaker"]
 status = "Full"
-note = "blitz {1}{R}; {R},{T}, discard: a hasty token copy of another creature (draws when it leaves at end of turn)"
+note = "blitz {1}{R}; {R},{T}, discard: create a hasty token copy of another target creature you control, with a granted dies draw and an independent delayed sacrifice at the next end step. The token's draw triggers on death (not exile) and survives Jaxis leaving. The delayed sacrifice uses the token's CopySac mark."
 
 ["Jester's Cap"]
 types = "A"
@@ -2995,7 +2995,7 @@ types = "I"
 tags = ""
 dsl = []
 status = "Full"
-note = "digs five at a time for 1 life each until a wanted card turns up, then stacks it on top"
+note = "look at five; a person chooses each 1-life repeat and the bottom/top order, with no automatic payment. A locked life total cannot pay. The AI digs at most six batches for a wanted card while retaining its life margin. Shuffle the remaining library, then put the final batch on top."
 
 ["Lin Sivvi, Defiant Hero"]
 dsl = []
@@ -7128,7 +7128,7 @@ note = "flying; evolve: a +1/+1 counter when a creature with greater power or to
 
 ["Defiler of Dreams"]
 status = "Full"
-note = "flying; whenever you cast a blue permanent spell, draw a card; as an additional cost to cast blue permanent spells you may pay 2 life for {U} less (the AI pays with 15 or more life; the life is taken as the draw trigger resolves, the {U} is taken off in mana::cost_of); a spell cast for its warp cost pays no life"
+note = "flying; as an additional cost to a blue permanent spell, pay 2 life for each Defiler used to reduce its cost by {U}. Life is paid during casting, with the mana minimum applied to each candidate after the reduction; a person chooses. The life total must be able to change. Casting a blue permanent spell separately triggers drawing a card; an abilityless Defiler grants neither effect. A spell cast for its warp cost pays no Defiler life."
 
 ["Deluge Virtuoso"]
 dsl = []
@@ -8959,7 +8959,7 @@ note = "{T}: any colour of the identity; whenever it becomes tapped it deals 1 d
 
 ["Mana Confluence"]
 status = "Full"
-note = "{T}, pay 1 life: any colour of the identity; the life is paid on every tap, colourless use included, but not when a Lantern, Leyline or Dryad gives the land a free ability, and the land makes no mana at 1 life or with the life total locked (t6_lands.rs confluence_tap, confluence_mana); the AI taps it late like a painland (mana.rs is_pain). Not modelled: the combined life cost of several such lands in one payment"
+note = "{T}, pay 1 life: any colour of the identity. The shared mana planner budgets all selected life-cost lands together with reserved spell/ability life before spending. Life is paid once for the selected own ability, including generic payment; a granted free mana ability pays no life. A locked life total cannot pay; the AI preserves its last life unless a permanent shelters it."
 
 ["City of Traitors"]
 status = "Full"
@@ -9483,7 +9483,7 @@ note = "read ahead Saga: the AI starts on III at once when any graveyard (an opp
 ["K'rrik, Son of Yawgmoth"]
 dsl = []
 status = "Full"
-note = "lifelink 2/2; with K'rrik out, each {B} of a black spell may be paid with 2 life: the AI does so only for a pip its mana cannot pay and only while its life stays at 15 or more afterwards (a person chooses mana or life per pip, no floor); his own {B/P} costs can be paid with life too (10 life floor, the existing Phyrexian rule); a +1/+1 counter whenever you cast a black spell (code: impls/krrik.rs, engine/mana.rs cost_of / phyrexian_life). Not modeled: life for {B} in abilities' costs and in removal spells' costs"
+note = "lifelink 2/2; each black symbol in a spell or activated cost may be paid with 2 life. The shared payment candidates include alternative costs, require a changeable life total and reserve the sum of symbol, additional and mana-source life costs. The AI substitutes when mana is short while retaining its 15-life floor; a person chooses each independent payment and may cancel. Printed Phyrexian symbols retain their separate AI floor. A black spell cast puts a +1/+1 counter on K'rrik; an abilityless K'rrik supplies no substitution or trigger."
 
 ["Priest of Gix"]
 tags = "pow=2 tgh=1"

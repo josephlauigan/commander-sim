@@ -840,6 +840,10 @@ fn life_land(g: &Game, l: PermId) -> bool {
 }
 
 pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
+    plan_pay_reserved(g, u, generic, pips, 0)
+}
+
+fn plan_pay_reserved(g: &Game, u: &[Unit], generic: u32, pips: &str, reserved: i32) -> Option<(Vec<u32>, Vec<String>)> {
     let budget_ok = |used: &[u32], col: &[String], i: usize, more: u32, pip: Option<char>| {
         let life: i32 = u
             .iter()
@@ -861,7 +865,7 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
             Source::Land(l) => Some(g.perm(l).owner),
             _ => None,
         });
-        payer.is_none_or(|p| crate::impls::lands::may_pay(g, p, life))
+        payer.is_none_or(|p| crate::impls::lands::may_pay(g, p, life.saturating_add(reserved)))
     };
     let mut rem: Vec<u32> = u.iter().map(|w| w.amt).collect();
     let mut used = vec![0u32; u.len()];
@@ -979,7 +983,12 @@ pub fn ability_payments(
                 && (crate::human::is_human(g, p)
                     || *life == 0
                     || g.player(p).life - life >= crate::impls::krrik::LIFE_FLOOR)
-                && can_pay_mana(g, p, generic, left, convoke)
+                && if crate::human::is_human(g, p) {
+                    can_pay_mana(g, p, generic, left, convoke)
+                } else {
+                    plan_pay_reserved(g, &mana_units(g, p, convoke), generic, left, life.saturating_add(besides))
+                        .is_some()
+                }
         })
         .collect()
 }
@@ -993,18 +1002,48 @@ pub fn can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
 
 /// Affordability for a spell, including sources restricted to casting it and the colours its mana hooks give for it.
 pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> bool {
+    can_pay_spell_with_life(g, p, c, generic, pips, convoke, phyrexian_life(g, p, c, pips))
+}
+
+pub fn can_pay_spell_with_life(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    generic: u32,
+    pips: &str,
+    convoke: bool,
+    life: i32,
+) -> bool {
+    if !can_pay_life(g, p, life) {
+        return false;
+    }
     if crate::human::is_human(g, p) {
         return crate::human::mana::card_cost_problem(g, p, c, generic, pips).is_none();
     }
     let _peek = peek(c);
-    plan_pay(g, &units(g, p, convoke, false, Some(c)), generic, pips).is_some()
+    plan_pay_reserved(g, &units(g, p, convoke, false, Some(c)), generic, pips, life).is_some()
 }
 
 /// Pay a spell's cost, restoring both payment contexts even if payment is interrupted.
 pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
+    pay_spell_with_life(g, p, c, generic, pips, convoke, phyrexian_life(g, p, c, pips))
+}
+
+pub fn pay_spell_with_life(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    generic: u32,
+    pips: &str,
+    convoke: bool,
+    life: i32,
+) -> Res<bool> {
+    if !can_pay_life(g, p, life) {
+        return Ok(false);
+    }
     let prev = g.pay_for.replace(c);
     let spending = g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Card(c));
-    let result = pay(g, p, generic, pips, convoke);
+    let result = pay_mana(g, p, generic, pips, convoke, life);
     g.player_mut(p).pool.spending = spending;
     g.pay_for = prev;
     result
@@ -1021,7 +1060,7 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
     if paying(g).is_none() && pips.contains('B') && crate::impls::krrik::out(g, p) {
         return pay_ability(g, p, generic, pips, 0, convoke);
     }
-    pay_mana(g, p, generic, pips, convoke)
+    pay_mana(g, p, generic, pips, convoke, 0)
 }
 
 /// Pay an ability's mana and K'rrik substitutions; other life is reserved, and paid by the caller.
@@ -1038,7 +1077,7 @@ pub fn pay_ability(g: &mut Game, p: PlayerId, generic: u32, pips: &str, besides:
         0
     };
     let (life, left) = &ways[k];
-    if !pay_mana(g, p, generic, left, convoke)? {
+    if !pay_mana(g, p, generic, left, convoke, life.saturating_add(besides))? {
         return Ok(false);
     }
     if *life > 0 {
@@ -1047,7 +1086,7 @@ pub fn pay_ability(g: &mut Game, p: PlayerId, generic: u32, pips: &str, besides:
     Ok(true)
 }
 
-fn pay_mana(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
+fn pay_mana(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool, reserved: i32) -> Res<bool> {
     if crate::human::is_human(g, p) {
         let ok = crate::human::mana::pay_from_pool(g, p, generic, pips).is_none();
         if ok {
@@ -1066,7 +1105,7 @@ fn pay_mana(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) 
         g.mana_colored = false;
     }
     let u = mana_units(g, p, convoke);
-    let Some((used, col)) = plan_pay(g, &u, generic, pips) else { return Ok(false) };
+    let Some((used, col)) = plan_pay_reserved(g, &u, generic, pips, reserved) else { return Ok(false) };
     for (i, w) in u.iter().enumerate() {
         if used[i] > 0 {
             spend_unit(g, p, *w, used[i], &col[i])?;
@@ -1345,13 +1384,24 @@ pub fn total_mana(g: &Game, p: PlayerId, convoke: bool) -> u32 {
 /// life a cast of c paid for Phyrexian symbols, given the pips it paid with mana (cost_of)
 pub fn phyrexian_life(g: &Game, p: PlayerId, c: CardId, pips: &str) -> i32 {
     let d = g.db.get(c);
-    let phys = crate::impls::krrik::life_pips(g, p, c);
+    if (g.player(p).emblems.contains(&"tamiyo") && g.player(p).hand.contains(&c))
+        || crate::impls::t45_urdragon::free_dragon(g, p, c)
+    {
+        return 0;
+    }
+    phyrexian_life_with(g, p, c, &d.pips, pips)
+}
+
+/// Charge only actual substitutions, never a coloured reducer's removed symbol.
+pub fn phyrexian_life_with(g: &Game, p: PlayerId, c: CardId, base: &str, paid: &str) -> i32 {
+    let mut full = base.to_string();
+    crate::impls::t45_urdragon::morophon_pips(g, p, c, &mut full);
+    let phys = crate::impls::krrik::life_pips_for(g, p, c, &full);
     "WUBRG"
         .chars()
         .map(|col| {
-            let printed = d.pips.matches(col).count();
-            let paid = pips.matches(col).count();
-            2 * phys.matches(col).count().min(printed.saturating_sub(paid)) as i32
+            2 * phys.matches(col).count().min(full.matches(col).count().saturating_sub(paid.matches(col).count()))
+                as i32
         })
         .sum()
 }
@@ -1720,7 +1770,7 @@ fn cost_of_pipeline(
     let full = pips.clone();
     let floor = if g.hooks.is_empty() { 0 } else { hooks::max_min_cost(g, p, c) };
     if !crate::human::is_human(g, p) {
-        let phy = crate::impls::krrik::life_pips(g, p, c);
+        let phy = crate::impls::krrik::life_pips_for(g, p, c, &full);
         let mut ways = symbol_payments(g, p, c, to_u32(gn), &full, &phy, 0);
         let defiler = crate::impls::blue_cards::defiler_discount(g, p, c);
         ways.retain(|w| {
@@ -1740,8 +1790,8 @@ fn cost_of_pipeline(
         });
         if let Some(w) = ways
             .iter()
-            .find(|w| can_pay_spell(g, p, c, w.generic, &w.pips, d.tag(Tag::Convoke)))
-            .or_else(|| ways.last())
+            .find(|w| can_pay_spell_with_life(g, p, c, w.generic, &w.pips, d.tag(Tag::Convoke), w.life))
+            .or_else(|| if defiler { ways.first() } else { ways.last() })
         {
             gn = w.generic as i64;
             pips = w.pips.clone();

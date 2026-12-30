@@ -710,7 +710,9 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
                 Box::new(move |g| crate::engine::tutors::tutor(g, p, "is", "Wild Idea"))
             }
         };
-        super::mana::pay_from_pool(g, p, gn, pips);
+        if let Some(why) = super::mana::pay_ability_from_pool(g, p, gn, pips)? {
+            return Ok(Some(why));
+        }
         g.perm_mut(m).data.set(DataKey::Prepared, Val::Bool(false));
         crate::impls::mine::cast_copy_with(g, p, num, Some(spell), instant, 4.0, &mut *eff)?;
         Ok(None)

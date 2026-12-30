@@ -453,20 +453,33 @@ pub fn flashback_price(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)
 
 /// `flashback_price` with `more` generic mana and `syms` symbols of additional cost in the total (CR 601.2f)
 pub fn flashback_price_with(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> Option<(u32, String)> {
+    flashback_payment_with(g, p, c, more, syms).map(|w| (w.generic, w.pips))
+}
+
+pub fn flashback_payment_with(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    more: u32,
+    syms: &str,
+) -> Option<crate::engine::mana::SymbolPayment> {
     let d = g.db.get(c);
-    let printed = d.tags.str(Tag::Fb).filter(|s| !s.is_empty()).map(|s| {
-        let (gn, pips) = parse_cost(s);
-        crate::human::legal::quoted(g, p, c, |g| cost_of_alt(g, p, c, gn + more, &format!("{pips}{syms}")))
-    });
-    // (the mark is `Player::fb_grant`, read for a person and for the AI alike)
-    let granted = ((d.instant || d.sorcery) && crate::human::cards::granted_flashback(g, p, c)).then(|| {
-        if crate::human::is_human(g, p) {
-            crate::human::legal::base_cost_with(g, p, c, more, syms)
+    let quote = |gn, base: String| {
+        let (generic, pips) = cost_of_alt(g, p, c, gn, &base);
+        let life = if crate::human::is_human(g, p) {
+            0
         } else {
-            crate::engine::cast::price_with(g, p, c, more, syms)
-        }
+            crate::engine::mana::phyrexian_life_with(g, p, c, &base, &pips)
+        };
+        crate::engine::mana::SymbolPayment { generic, pips, life }
+    };
+    let printed = d.tags.str(Tag::Fb).filter(|s| !s.is_empty()).map(|s| {
+        let (gn, base) = parse_cost(s);
+        quote(gn + more, format!("{base}{syms}"))
     });
-    let total = |x: &(u32, String)| x.0 + x.1.chars().count() as u32;
+    let granted = ((d.instant || d.sorcery) && crate::human::cards::granted_flashback(g, p, c))
+        .then(|| quote(d.generic + more, format!("{}{syms}", d.pips)));
+    let total = |w: &crate::engine::mana::SymbolPayment| w.generic + w.pips.chars().count() as u32;
     match (printed, granted) {
         (Some(a), Some(b)) => Some(if total(&b) < total(&a) { b } else { a }),
         (a, b) => a.or(b),
@@ -617,7 +630,8 @@ pub fn order_batch(g: &mut Game, p: PlayerId, batch: &[CardId]) -> Res {
         let mut rest: Vec<CardId> = tail.iter().rev().copied().collect();
         while rest.len() > 1 {
             let labels: Vec<String> = rest.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-            let prompt = format!("Bösium Strip: which card goes on top of your graveyard ({} left to place)?", rest.len());
+            let prompt =
+                format!("Bösium Strip: which card goes on top of your graveyard ({} left to place)?", rest.len());
             let j = crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)?;
             top_first.push(rest.remove(j));
         }

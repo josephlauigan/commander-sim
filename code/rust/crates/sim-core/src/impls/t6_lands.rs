@@ -40,8 +40,8 @@ fn brass_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
 /// prevention applies. A cost can't be paid when the life can't change (Teferi's Protection, Flare of Fortitude), and
 /// the AI does not pay its last life where that loses (as with Mount Doom); `confluence_mana` makes the land make no
 /// mana in those cases.
-/// Not charged when another free ability of the land makes the mana (`confluence_free_now`). Not modelled: the combined
-/// cost of several life-cost lands in one payment (two of them at 2 life), a named limit.
+/// Not charged when another free ability of the land makes the mana. The shared mana planner budgets the combined
+/// life of every selected land and any reserved symbol/ability life before spending a source.
 fn confluence_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
     if confluence_free_now(g, p) {
         return Ok(());

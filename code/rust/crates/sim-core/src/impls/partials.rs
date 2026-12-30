@@ -631,6 +631,7 @@ pub fn jaxis_blitz_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let x = g.perm_mut(m);
     x.sick = false;
     x.data.set(DataKey::Blitz, Val::Bool(true));
+    x.data.set(DataKey::CopySac, Val::Player(p));
     Ok(true)
 }
 
