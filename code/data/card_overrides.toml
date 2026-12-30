@@ -11098,7 +11098,7 @@ tags = "rem=exile tgt=ace"
 dsl = []
 paths_ok = "card code resolves it (t6_redirects march_resolve); the rem and tgt tags are what the AI and a person aim with"
 status = "Partial"
-note = "exiles an artifact, creature or enchantment with mana value X or less; casts from hand choose optional white-card exiles before payment (each reduces generic cost by two before the minimum); the AI uses the fewest needed, a person chooses X and the cards. Copies retain X and pay no cost. Other-zone optional payment still open. tests/fix_copies11.rs"
+note = "exiles an artifact, creature or enchantment with mana value X or less; casts from hand or normal-cost graveyard permissions choose optional white-card exiles before payment (each reduces generic cost by two before the minimum); the AI uses the fewest needed, a person chooses X and the cards. Copies retain X and pay no cost. Escape/retrace, library and free-cast additional-cost integration is still open. tests/fix_copies11.rs"
 
 ["Infinite Coursework"]
 paths_ok = "rem tag (coursework): attaches the lock as it enters (removal::etb_removal, zur::apply_lock and lock_attach); card code: the aura slot is the lock Aura's spec (no bonus, no enter hook of its own; zur.rs LOCK_AURA)"
@@ -11113,11 +11113,11 @@ types = "I"
 dsl = []
 paths_ok = "card code (bulk_white.rs): resolve carries out the spree modes of ctx.mode, hand_options is the AI's cast; a person's modes and extra mana are asked as it is cast (human::human)"
 status = "Approximate"
-note = "spree: all creatures lose all abilities until end of turn (+{1}), a creature you control gains indestructible (+{1}), destroy all creatures (+{3}{W}{W}); a person picks any set of the three; the AI casts it as a sweeper in its main phase or uses the indestructible-only response to protect a creature; its lose-abilities response choices remain open"
+note = "spree: all creatures lose all abilities until end of turn (+{1}), a creature you control gains indestructible (+{1}), destroy all creatures (+{3}{W}{W}); a person picks any set of the three; the AI casts it as a sweeper in its main phase, uses the indestructible-only response to protect a creature, or strips abilities to turn a lethal unblocked attack into a blockable one; other response choices remain open"
 
 # --- fix-copies-2026-12-22
 ["Shelob, Child of Ungoliant"]
 dsl = []
 paths_ok = "shelob.rs: damage-event history, dies trigger and Food activation; CopyExc preserves the artifact-only Food exception and its added activation in later copies"
 status = "Partial"
-note = "Spider damage records the controller at the damage event, independently of later type/control changes; Shelob creates a Food copy when another such creature dies this turn. The added Food activation costs {2}, tapping and sacrificing, and is offered to a person and the AI. Other Spiders gain deathtouch and ward {2}. Legacy damage paths without a permanent source, including some redirects, still need exhaustive verification. Proposed, not accepted. tests/fix_copies11.rs"
+note = "Spider damage records the controller at the damage event, independently of later type/control changes; Shelob creates a Food copy when another such creature dies this turn. The added Food activation costs {2}, tapping and sacrificing, and is offered to a person and the AI. Other Spiders gain deathtouch and ward {2}. Pariah and Heroic Sacrifice redirects preserve the Spider source and actual recipient. Other legacy damage paths without a permanent source still need exhaustive verification. Proposed, not accepted. tests/fix_copies11.rs"
