@@ -2536,13 +2536,14 @@ fn trigger_matches(g: &mut Game, q: PlayerId, src: PermId, a: &Ability, kw: &Fir
                 return out;
             }
             let d = g.db.get(c);
+            let ty = crate::engine::cast::current_characteristics(g, c).0;
             let ok = match spell.as_deref().unwrap_or("any") {
-                "instant_or_sorcery" => d.instant || d.sorcery,
-                "noncreature" => !d.creature,
-                "creature" => d.creature,
-                "artifact" => d.types.has(Types::ARTIFACT),
-                "enchantment" => d.types.has(Types::ENCHANTMENT),
-                "legendary" => d.tag(Tag::Leg),
+                "instant_or_sorcery" => ty.has(Types::INSTANT.union(Types::SORCERY)),
+                "noncreature" => !ty.has(Types::CREATURE),
+                "creature" => ty.has(Types::CREATURE),
+                "artifact" => ty.has(Types::ARTIFACT),
+                "enchantment" => ty.has(Types::ENCHANTMENT),
+                "legendary" => ty == d.types && d.tag(Tag::Leg),
                 _ => true,
             };
             if !ok || nth.is_some_and(|k| g.player(caster).spells_this_turn != k) {

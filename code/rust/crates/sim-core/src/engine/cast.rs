@@ -10,7 +10,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, apply_wipe, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{counter_window, counterable, stack_window_item, trigger_window};
+use crate::engine::stack::{counterable, stack_window_item, trigger_window};
 use crate::engine::tutors::{ad_nauseam, card_worth, jeskas_will, pile_tutor, tutor, tutor_to_top};
 use crate::engine::values::*;
 use crate::engine::zones::*;
@@ -466,12 +466,18 @@ pub fn record_cast(g: &mut Game, p: PlayerId, c: CardId) {
     pl.cast_names.insert(c);
 }
 
+/// The chosen spell face while its cast triggers are being dispatched.
+pub fn current_characteristics(g: &Game, c: CardId) -> (Types, crate::cards::Colors, u32) {
+    let ctx = g.cur_cast.as_ref().filter(|(cc, _, _)| *cc == c).map(|(_, ctx, _)| ctx);
+    super::spell_modes::characteristics(g, c, ctx.unwrap_or(&Ctx::default()))
+}
+
 /// what happens when p casts c (cast triggers of tagged cards, magecraft, copies). Python's `on_cast`.
 pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     crate::t6stats::cast(g, p, c);
     crate::holdstats::cast(g, p, c);
     crate::gf_audit::cast(g, p, c); // --- ai-audit
-    if g.db.get(c).creature && crate::impls::t6_redirects::scout_flash_active(g, p) {
+    if current_characteristics(g, c).0.has(Types::CREATURE) && crate::impls::t6_redirects::scout_flash_active(g, p) {
         crate::impls::t6_redirects::scout_flash_used(g, p); // Scout's Warning covers the next creature card only
     }
     let st = g.turn_stamp();
@@ -480,8 +486,9 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         g.unc_cast = Some((c, st));
     }
     let d = g.db.get(c);
-    let (instant_or_sorcery, creature, artifact) = (d.instant || d.sorcery, d.creature, d.types.has(Types::ARTIFACT));
-    let cmc = d.cmc;
+    let (ty, _, cmc) = current_characteristics(g, c);
+    let (instant_or_sorcery, creature, artifact) =
+        (ty.has(Types::INSTANT.union(Types::SORCERY)), ty.has(Types::CREATURE), ty.has(Types::ARTIFACT));
     if let Some(cost) = d.tags.str(Tag::Pactpay) {
         let pc = parse_cost(cost); // Slaughter Pact: pay at your next upkeep or lose the game
         g.player_mut(p).pact_debts.push(pc);
@@ -1066,8 +1073,8 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             return Ok(None);
         }
         let (imp, aff) = spell_imp(g, p, c, &ctx);
-        let d = g.db.get(c);
-        let jin_kind = d.types.has(Types::ARTIFACT) || d.instant || d.sorcery;
+        let ty = super::spell_modes::characteristics(g, c, &ctx).0;
+        let jin_kind = ty.has(Types::ARTIFACT.union(Types::INSTANT).union(Types::SORCERY));
         let jin: Vec<PlayerId> = g.opps(p).filter(|&q| has(g, q, Tag::Jin)).collect();
         if jin_kind && !jin.is_empty() && once_per_turn(g, jin[0], "jincounter") {
             crate::glog!(g, "    Jin-Gitaxias counters {}", g.db.get(c).name);
@@ -1822,16 +1829,31 @@ pub fn copy_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast:
 }
 
 fn copy_spell_as(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: bool) -> Res {
+    // Cast-trigger callers copy the original object even when they did not pass its context explicitly.
+    let mut original = ctx
+        .cloned()
+        .or_else(|| g.cur_cast.as_ref().filter(|(cc, _, _)| *cc == c).map(|(_, ctx, _)| ctx.clone()))
+        .unwrap_or_default();
+    if cast {
+        crate::dsl::choose_spell_modes(g, p, c, &mut original)?;
+    }
     let ctx = if crate::human::is_human(g, p) {
-        crate::human::choices::copy_targets(g, p, c, &ctx.cloned().unwrap_or_default())?
+        crate::human::choices::copy_targets(g, p, c, &original)?
     } else {
-        spell_targets(g, p, c, ctx)
+        spell_targets(g, p, c, Some(&original))
     };
+    put_spell_copy(g, p, c, ctx, cast)
+}
+
+fn put_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Ctx, cast: bool) -> Res {
     if cast {
         let pl = g.player_mut(p);
         pl.spells_this_turn += 1;
         pl.stat("spells_cast", 1);
-        g.keep_object(|g| on_cast(g, p, c))?;
+        let previous = g.cur_cast.replace((c, ctx.clone(), "copy"));
+        let result = g.keep_object(|g| on_cast(g, p, c));
+        g.cur_cast = previous;
+        result?;
     } else {
         magecraft(g, p, Some(c), true)?;
     }
@@ -1875,29 +1897,9 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
 }
 
 fn spell_copy_cast(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Res<bool> {
-    let ctx = ctx.cloned().unwrap_or_default();
-    let pl = g.player_mut(p);
-    pl.spells_this_turn += 1;
-    pl.stat("spells_cast", 1);
-    crate::glog!(g, "  {} casts a copy of {}", g.player(p).name, g.db.get(c).name);
-    g.keep_object(|g| on_cast(g, p, c))?;
-    crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target of a spell"
-    if g.over || !g.player(p).alive {
-        return Ok(false);
-    }
-    let (imp, aff) = spell_imp(g, p, c, &ctx);
-    if (imp > 0.0 || !aff.is_empty()) && !counter_window(g, p, c, imp, aff)? {
-        return Ok(false);
-    }
-    let (n_gy, n_ex) = (g.player(p).gy.len(), g.player(p).exile.len());
-    resolve(g, p, c, &ctx, "hand")?;
-    // the copy ceases to exist instead of going to a zone
-    let pl = g.player_mut(p);
-    if let Some(i) = (n_gy..pl.gy.len()).rev().find(|&i| pl.gy[i] == c) {
-        pl.gy.remove(i);
-    } else if let Some(i) = (n_ex..pl.exile.len()).rev().find(|&i| pl.exile[i] == c) {
-        pl.exile.remove(i);
-    }
-    check_state(g)?;
+    let mut ctx = ctx.cloned().unwrap_or_default();
+    crate::dsl::choose_spell_modes(g, p, c, &mut ctx)?;
+    // These callers have already chosen the targets of the new cast (prepared, cipher and paradigm copies).
+    put_spell_copy(g, p, c, ctx, true)?;
     Ok(true)
 }

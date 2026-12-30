@@ -1142,3 +1142,76 @@ fn a_counter_sees_petty_theft_as_an_instant_and_the_borrower_as_a_creature() {
     assert!(!stack::counter_ok_item(&g, negate, &borrower));
     assert!(stack::counter_ok_item(&g, scatter, &borrower));
 }
+
+#[test]
+fn a_prepared_cast_copy_waits_for_the_current_resolution_and_keeps_its_context() {
+    let mut g = game();
+    let target = perm(&mut g, P1, "Sol Ring");
+    let c = card(&g, "Rip Apart");
+    g.resolving = 1;
+    sim_core::engine::cast::cast_spell_copy(
+        &mut g,
+        P0,
+        c,
+        Some(&sim_core::state::Ctx { target: Some(target), modes: vec![1], ..Default::default() }),
+    )
+    .unwrap();
+    assert!(g.perm(target).on_bf, "the enclosing resolution must finish before the copy resolves");
+    assert_eq!(g.stack.len(), 1);
+    assert_eq!(g.stack[0].ctx.target, Some(target));
+    assert_eq!(g.stack[0].ctx.modes, vec![1]);
+    assert_eq!(g.stack[0].zone, "copy");
+    g.resolving = 0;
+    stack::resolve_copies(&mut g).unwrap();
+    assert!(!g.perm(target).on_bf);
+    assert!(!g.player(P0).gy.contains(&c));
+}
+
+#[test]
+fn petty_theft_triggers_spell_draw_but_does_not_trigger_creature_draw() {
+    for (listener, expect_draw) in [("Beast Whisperer", false), ("Archmage Emeritus", true)] {
+        let mut g = game();
+        perm(&mut g, P0, listener);
+        let target = perm(&mut g, P1, "Grave Pact");
+        lands(&mut g, P0, "Island", 2, false);
+        let c = hand(&mut g, P0, &["Brazen Borrower // Petty Theft"])[0];
+        let before = g.player(P0).library.len();
+        assert!(
+            sim_core::engine::spell_modes::cast_half(&mut g, P0, c, "hand", Some("adventure"), Some(target)).unwrap()
+        );
+        assert_eq!(g.player(P0).library.len(), before - usize::from(expect_draw), "{listener}");
+    }
+}
+
+#[test]
+fn a_cast_trigger_copy_inherits_the_originals_half_x_and_targets_for_the_ai() {
+    let mut g = game();
+    let c = card(&g, "Expansion // Explosion");
+    let original =
+        sim_core::state::Ctx { mode: Some("explosion"), x: 2, face: Some(P1), faces: vec![P0], ..Default::default() };
+    g.cur_cast = Some((c, original.clone(), "hand"));
+    g.resolving = 1;
+    sim_core::engine::cast::copy_spell(&mut g, P0, c, None, false).unwrap();
+    assert_eq!(g.stack.len(), 1);
+    let copied = &g.stack[0].ctx;
+    assert_eq!(copied.mode, original.mode);
+    assert_eq!(copied.x, original.x);
+    assert_eq!(copied.face, original.face);
+    assert_eq!(copied.faces, original.faces);
+}
+
+#[test]
+fn settling_a_copied_counterspell_executes_its_second_mode_too() {
+    let mut g = game();
+    let mut target = spell_item(&g, "Sol Ring", "front", 0, 1);
+    target.controller = P1;
+    let mut copy = spell_item(&g, "Cryptic Command", "cryptic_cd", 0, 2);
+    copy.controller = P0;
+    copy.zone = "copy";
+    copy.ctx.counter = Some(target.id);
+    g.stack = vec![target, copy];
+    let before = g.player(P0).library.len();
+    stack::settle_stack(&mut g).unwrap();
+    assert_eq!(g.player(P0).library.len(), before - 1);
+    assert!(!g.player(P0).gy.contains(&card(&g, "Cryptic Command")));
+}

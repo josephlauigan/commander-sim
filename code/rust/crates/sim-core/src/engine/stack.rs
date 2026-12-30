@@ -3276,17 +3276,6 @@ pub fn settle_stack(g: &mut Game) -> Res {
             continue; // an ability: its effect lives with the code that activated it
         }
         let c = it.card.unwrap();
-        if let Some(tgt) = it.ctx.counter {
-            resolve_counter(g, p, c, tgt)?;
-            if it.zone != "copy" {
-                if it.ctx.gy_exile || it.zone == "gy" {
-                    g.player_mut(it.ctx.owner.unwrap_or(p)).exile.push(c);
-                } else {
-                    g.player_mut(it.ctx.owner.unwrap_or(p)).gy.push(c);
-                }
-            }
-            continue;
-        }
         if g.db.get(c).perm && !it.generic {
             enter(g, p, c, Enter { was_cast: true, finality: it.ctx.finality, ..Enter::default() })?; // (--- gycast: Noctis)
             continue;
