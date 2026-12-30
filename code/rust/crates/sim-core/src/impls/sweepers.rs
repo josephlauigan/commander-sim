@@ -12,13 +12,12 @@ use crate::engine::cast::discard_worst;
 use crate::engine::life::{check_state, damage_creatures, marked};
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
-use crate::engine::values::{
-    army_of, epow, etgh, has_type, indestructible, protected_from, pval, subtypes, untargetable,
-};
+use crate::engine::values::{army_of, epow, etgh, has_type, indestructible, protected_from, pval, subtypes};
 use crate::engine::zones::{Tokens, amass, die, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::common::may_be_targeted;
 use crate::state::{DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
@@ -359,7 +358,7 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     for &q in &opps {
         for &m in &g.player(q).perms {
             let x = g.perm(m);
-            if !x.on_bf || x.phased || untargetable(g, m) || repl::no_damage(g, m) || indestructible(g, m) {
+            if !may_be_targeted(g, p, src, m) || repl::no_damage(g, m) || indestructible(g, m) {
                 continue;
             }
             let walker = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
@@ -420,7 +419,7 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
             .flat_map(|&q| g.player(q).perms.clone())
             .filter(|&m| {
                 let x = g.perm(m);
-                x.on_bf && !x.phased && x.loyalty.is_some_and(|l| l > 0) && !untargetable(g, m) && !targets.contains(&m)
+                x.loyalty.is_some_and(|l| l > 0) && may_be_targeted(g, p, src, m) && !targets.contains(&m)
             })
             .collect();
         walkers.sort_by_key(|&m| std::cmp::Reverse(g.perm(m).loyalty.unwrap_or(0)));

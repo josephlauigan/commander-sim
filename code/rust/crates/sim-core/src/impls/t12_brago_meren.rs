@@ -651,7 +651,7 @@ fn acid_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 // ================================================================== Riptide Gearhulk
 /// each opponent's nonland permanents it can target, the AI's best first (those worth taking)
-fn gearhulk_cands(g: &Game, p: PlayerId) -> Vec<Vec<PermId>> {
+fn gearhulk_cands(g: &Game, p: PlayerId, src: PermId) -> Vec<Vec<PermId>> {
     g.opps(p)
         .map(|q| {
             let mut cs: Vec<PermId> = g
@@ -659,7 +659,7 @@ fn gearhulk_cands(g: &Game, p: PlayerId) -> Vec<Vec<PermId>> {
                 .perms
                 .iter()
                 .copied()
-                .filter(|&m| live(g, m) && !untargetable(g, m) && !is_land_object(g, m) && worth(g, m) >= 1.0)
+                .filter(|&m| may_be_targeted(g, p, src, m) && !is_land_object(g, m) && worth(g, m) >= 1.0)
                 .collect();
             cs.sort_by(|&a, &b| worth(g, b).total_cmp(&worth(g, a)));
             cs
@@ -681,7 +681,7 @@ fn gearhulk_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let nothing = if person {
         g.opps(o).all(|q| theirs(g, q).is_empty())
     } else {
-        gearhulk_cands(g, o).iter().all(Vec::is_empty)
+        gearhulk_cands(g, o, src).iter().all(Vec::is_empty)
     };
     if nothing || !trigger_window(g, o, Some(src), "each opponent's best permanent third from the top", Some(6.0))? {
         return Ok(());
@@ -695,7 +695,7 @@ fn gearhulk_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         }
         (picked.clone(), picked)
     } else {
-        let cands = gearhulk_cands(g, o);
+        let cands = gearhulk_cands(g, o, src);
         let mut ranked: Vec<(PermId, usize)> =
             cands.iter().enumerate().flat_map(|(i, cs)| cs.iter().map(move |&m| (m, i))).collect();
         ranked.sort_by(|a, b| worth(g, b.0).total_cmp(&worth(g, a.0)));

@@ -618,3 +618,24 @@ fn a_person_chooses_the_land_earthquake_dragon_sacrifices() {
     assert_eq!(g.player(P).lands.len(), 3);
     assert!(g.player(P).hand.contains(&c));
 }
+
+#[test]
+fn titan_and_gearhulk_do_not_target_through_protection_from_their_colour() {
+    // Sword of War and Peace: the equipped creature has protection from red and from white
+    let sworded = |g: &mut Game, pow: i32| {
+        let m = token(g, Q, pow); // +2/+2 with the sword
+        let sword = perm(g, Q, "Sword of War and Peace");
+        g.perm_mut(sword).attached = Some(m);
+        m
+    };
+    let mut g = four();
+    let safe = sworded(&mut g, 1);
+    let other = token(&mut g, R, 3);
+    enters(&mut g, P, "Inferno Titan");
+    assert!(g.perm(safe).on_bf && !g.perm(other).on_bf, "{:?}", g.log);
+
+    let mut g = four();
+    let safe = sworded(&mut g, 9); // worth more than the sword, which is Q's only other permanent
+    enters(&mut g, P, "Riptide Gearhulk");
+    assert!(g.perm(safe).on_bf, "{:?}", g.log);
+}
