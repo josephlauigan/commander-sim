@@ -179,6 +179,7 @@ pub struct Now {
     pub treasure_mana: bool,
     /// the timestamp of the latest loss of all abilities
     pub lost_at: Option<u32>,
+    pub land_mana: Option<char>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -282,6 +283,13 @@ fn rework(g: &mut Game, m: PermId) {
 }
 
 pub fn keyword(g: &mut Game, m: PermId, kw: Sym) {
+    if g.perm(m)
+        .changes
+        .as_ref()
+        .is_some_and(|c| c.list.last().is_some_and(|ch| ch.kind == Kind::Keyword(kw) && ch.eot))
+    {
+        return;
+    }
     push(g, m, Kind::Keyword(kw), None, true, "");
 }
 
@@ -480,6 +488,11 @@ fn work_out(g: &mut Game, m: PermId) {
             (b.fly, b.dt, b.vig, b.lifelink, b.neutered) = (false, false, false, false, true);
             b.indestr = ch.kind == Kind::Insect;
             n.treasure_mana = ch.kind == Kind::Treasure;
+            n.land_mana = match ch.kind {
+                Kind::Forest => Some('G'),
+                Kind::Moon => Some('C'),
+                _ => None,
+            };
             keywords.clear();
         }
         match ch.kind {
@@ -520,7 +533,9 @@ fn work_out(g: &mut Game, m: PermId) {
     c.applied = stamps;
     let keep = !c.list.is_empty();
     x.changes = keep.then_some(c);
-    if had_lost && !x.neutered {
+    if x.neutered || x.land_was.is_some() {
+        g.hooks.retain(|&h| h != m);
+    } else if had_lost {
         // it is itself again: its card code is heard again (no enters trigger)
         let live = x.cd.is_some_and(|c| g.registry.get(c).is_some_and(|i| i.live()));
         if live && !g.hooks.contains(&m) {

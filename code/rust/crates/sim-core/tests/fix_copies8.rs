@@ -53,7 +53,7 @@ fn kinds(g: &Game, m: PermId) -> (Types, Vec<&'static str>, Colors) {
 // ---- what is it
 
 #[test]
-fn oko_makes_a_green_elk_that_keeps_its_other_types() {
+fn oko_makes_a_green_elk_that_replaces_its_other_types() {
     let mut g = game();
     let a = perm(&mut g, P1, "Sram, Senior Edificer");
     assert!(chars::has_subtype(&g, a, "dwarf"));
@@ -61,7 +61,7 @@ fn oko_makes_a_green_elk_that_keeps_its_other_types() {
     assert_eq!(kinds(&g, a), (Types::CREATURE, vec!["elk"], Colors::from_letters("G")));
     let w = perm(&mut g, P1, "Wurmcoil Engine");
     oko(&mut g, w);
-    assert_eq!(chars::card_types(&g, w), Types::union(Types::ARTIFACT, Types::CREATURE));
+    assert_eq!(chars::card_types(&g, w), Types::CREATURE);
 }
 
 #[test]

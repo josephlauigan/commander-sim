@@ -517,6 +517,12 @@ pub fn cast_march(g: &mut Game, p: PlayerId, c: CardId, preferred: Option<PermId
         };
         m
     };
+    if !human
+        && g.cast_checks()
+        && crate::engine::cast::ai_cast_countered(g, p, c, crate::engine::values::mana_value(g, target) as i32)
+    {
+        return Ok(false);
+    }
     let mut whites = march_whites(g, p, c);
     let mut x = crate::engine::values::mana_value(g, target) as i32;
     if human {

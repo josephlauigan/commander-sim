@@ -176,6 +176,11 @@ pub fn stack_priority(g: &mut Game, q: PlayerId) -> Res {
     {
         return Ok(());
     }
+    if top.zone == "copy" {
+        let who = if top.controller == q { "Your".to_string() } else { format!("{}'s", name_of(g, top.controller)) };
+        let card = top.card.map(|c| card_name(g, c)).unwrap_or_default();
+        return respond(g, q, &format!("{who} copy of {card} is on the stack"), top.card, Some(top.controller));
+    }
     let who =
         if top.controller == q { "You cast".to_string() } else { format!("{} casts", name_of(g, top.controller)) };
     let tc = top.card.map(|c| card_name(g, c)).unwrap_or_default();
@@ -1278,6 +1283,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     // (a modal spell with a mode that asks for no permanent is cast with no target when there is none)
     if let Some(mut tgts) = legal::spell_targets(g, p, c)
+        && crate::dsl::chosen_modes_need_permanent(g, c, &ctx)
         && !(cname == "Fatehold Charm" && ctx.mode.is_some())
         && !(tgts.is_empty() && crate::dsl::has_targetless_mode(g, c))
     {

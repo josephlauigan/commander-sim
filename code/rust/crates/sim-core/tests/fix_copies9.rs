@@ -277,8 +277,8 @@ fn oko_stays_when_an_older_aura_goes() {
     let a = aura(&mut g, w, "Kenrith's Transformation", "elk");
     oko(&mut g, w);
     zones::die(&mut g, a, "destroy").unwrap();
-    // Oko's Elk keeps the artifact type Kenrith's Transformation had taken
-    assert!(values::ptypes(&g, w).has(Types::ARTIFACT) && values::ptypes(&g, w).has(Types::CREATURE));
+    // CR 205.1a: Oko replaces the former card types with creature.
+    assert_eq!(values::ptypes(&g, w), Types::CREATURE);
     assert_eq!(chars::subtypes(&g, w), ["elk"]);
     assert_eq!((chars::power(&g, w), chars::toughness(&g, w)), (3, 3));
     assert!(g.perm(w).neutered && !g.perm(w).lifelink);
@@ -377,7 +377,7 @@ fn an_oko_elk_made_of_a_mana_rock_attacks_and_taps_for_nothing() {
     g.player_mut(P0).lands.clear();
     let ring = perm(&mut g, P0, "Sol Ring");
     oko(&mut g, ring);
-    assert!(g.is_creature(ring) && values::ptypes(&g, ring).has(Types::ARTIFACT));
+    assert!(g.is_creature(ring) && !values::ptypes(&g, ring).has(Types::ARTIFACT));
     assert_eq!((chars::power(&g, ring), chars::toughness(&g, ring)), (3, 3));
     assert!(!mana::can_pay(&g, P0, 1, "", false));
     assert!(g.creature_field(P0).any(|&m| m == ring));

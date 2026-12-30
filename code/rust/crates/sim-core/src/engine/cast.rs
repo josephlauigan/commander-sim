@@ -1853,7 +1853,7 @@ fn copy_spell_as(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>, cast: 
         aff,
         generic: true,
         kind: StackKind::Spell,
-        name: g.db.get(c).name.to_string(),
+        name: format!("a copy of {}", g.db.get(c).name),
         passed: vec![],
         countered: false,
         countered_by: None,

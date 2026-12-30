@@ -690,7 +690,11 @@ fn invariants(g: &Game) -> Result<(), String> {
             }
         }
         // no state of the creature shows through the Forest
-        if x.land_was.is_some() && (creature || x.loyalty.is_some() || x.attached.is_some() || x.neutered) {
+        if x.land_was.is_some()
+            && ((creature && !sim_core::engine::remade::now(x).is_some_and(|n| n.adds.has(sim_core::cards::Types::CREATURE)))
+                || x.loyalty.is_some()
+                || x.attached.is_some())
+        {
             return Err(format!("{} #{i}: a Forest with a creature's state", x.name));
         }
         if x.land_was.is_none()

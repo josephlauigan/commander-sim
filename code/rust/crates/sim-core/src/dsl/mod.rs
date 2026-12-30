@@ -913,9 +913,22 @@ pub fn choose_spell_modes(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Re
     }) else {
         return Ok(());
     };
-    let k = (e.choose.unwrap_or(1) as usize).min(e.modes.len());
+    let viable: Vec<usize> = (0..e.modes.len())
+        .filter(|&i| {
+            g.db.get(c)
+                .targets
+                .as_ref()
+                .and_then(|t| t.modes.get(i))
+                .is_none_or(|rs| rs.iter().all(|r| has_targets(g, p, c, r)))
+        })
+        .collect();
+    let k = (e.choose.unwrap_or(1) as usize).min(viable.len());
     ctx.modes = if crate::human::is_human(g, p) {
-        crate::human::choices::pick_modes(g, p, &e.modes, k, &g.db.get(c).name)?
+        let offered: Vec<_> = viable.iter().map(|&i| e.modes[i].clone()).collect();
+        crate::human::choices::pick_modes(g, p, &offered, k, &g.db.get(c).name)?
+            .into_iter()
+            .map(|i| viable[i])
+            .collect()
     } else {
         let cols = g.db.get(c).colors;
         let dctx = DslCtx { target: ctx.target, x: ctx.x, ..Default::default() };
@@ -923,6 +936,7 @@ pub fn choose_spell_modes(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Re
             .modes
             .iter()
             .enumerate()
+            .filter(|(i, _)| viable.contains(i))
             .map(|(i, ms)| {
                 (
                     i,
@@ -935,6 +949,19 @@ pub fn choose_spell_modes(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Re
         order.into_iter().take(k).map(|x| x.0).collect()
     };
     Ok(())
+}
+
+/// Whether one of the chosen modes needs a permanent target from the generic cast picker.
+pub fn chosen_modes_need_permanent(g: &Game, c: CardId, ctx: &Ctx) -> bool {
+    if ctx.modes.is_empty() {
+        return true;
+    }
+    let aimed = |s: &Sel| {
+        s.sel.as_deref() == Some("target")
+            && !s.upto.unwrap_or(false)
+            && s.filter.as_ref().and_then(|f| f.kind.as_deref()) != Some("spell")
+    };
+    abilities(g,c).iter().any(|a|matches!(a,Ability::Spell{effects} if effects.iter().any(|e|e.kind=="modal" && ctx.modes.iter().any(|&i|e.modes.get(i).is_some_and(|ms|ms.iter().any(|e|e.what.as_ref().is_some_and(aimed)||matches!(&e.to,Some(To::Sel(s)) if aimed(s))))))))
 }
 
 /// Permanent targets of the modes already chosen, rather than the union of every mode.

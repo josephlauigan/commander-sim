@@ -133,6 +133,7 @@ pub fn left(g: &mut Game, m: PermId) -> Res {
 /// (702.95e). Returns the land (`m` itself if it stands in for no land).
 pub fn end_animation(g: &mut Game, m: PermId) -> PermId {
     let Some(l) = stands_for(g, m) else { return m };
+    crate::engine::remade::take_back(g, m, "animation");
     let o = g.perm(m).owner;
     g.animated.retain(|e| e.1 != m);
     out_of_combat(g, m);

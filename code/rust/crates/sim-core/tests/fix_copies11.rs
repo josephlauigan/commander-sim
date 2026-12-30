@@ -694,3 +694,77 @@ fn a_cryptic_copy_keeps_its_two_modes_without_a_new_choice_or_payment() {
     assert!(!h.asked().iter().any(|r| r.kind == "choose"));
     assert_eq!(pool_total(&g, P0), 0);
 }
+
+#[test]
+fn ending_a_land_animation_removes_its_temporary_type_before_carrying_the_record() {
+    let mut g = game();
+    let land = lands(&mut g, P0, "Forest", 1, false)[0];
+    let m = sim_core::impls::lands::animate(&mut g, P0, land, 2, 2, &[], false);
+    sim_core::impls::lands::revert_animated(&mut g).unwrap();
+    assert!(g.perm(land).on_bf && !g.perm(m).on_bf);
+    assert!(!g.is_creature(land));
+}
+
+#[test]
+fn song_gives_the_land_its_forest_mana_after_removing_earlier_abilities() {
+    let mut g = game();
+    let m = perm(&mut g, P0, "Serra Angel");
+    aura(&mut g, m, "Song of the Dryads", "forest");
+    assert_eq!(sim_core::engine::mana::total_mana(&g, P0, false), 1);
+    assert!(sim_core::human::mana::sources(&g, P0).iter().any(|s| s.colours.contains('G')));
+}
+
+#[test]
+fn march_does_not_spend_cards_on_a_chalice_for_its_chosen_x() {
+    let mut g = game();
+    let ch = perm(&mut g, P1, "Chalice of the Void");
+    g.perm_mut(ch).data.set(sim_core::state::DataKey::Charge, sim_core::state::Val::Int(3));
+    let target = perm(&mut g, P1, "Stoneforge Mystic");
+    lands(&mut g, P0, "Plains", 3, false);
+    let c = hand(&mut g, P0, &["March of Otherworldly Light"])[0];
+    assert!(!sim_core::ai::brain::cast_removal(&mut g, P0, c, &[target], 0, None).unwrap());
+    assert!(g.player(P0).hand.contains(&c));
+}
+
+#[test]
+fn reprieve_returning_a_counterspell_does_not_also_put_it_in_the_graveyard() {
+    let mut g = game();
+    let spell = card(&g, "Sol Ring");
+    g.stack.push(sim_core::state::StackItem {
+        id: 1,
+        controller: P1,
+        card: Some(spell),
+        ctx: Default::default(),
+        zone: "hand",
+        imp: 6.0,
+        aff: vec![],
+        generic: true,
+        kind: sim_core::state::StackKind::Spell,
+        name: "Sol Ring".into(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
+    g.stack_pushes = 1;
+    let c = hand(&mut g, P0, &["Counterspell"])[0];
+    lands(&mut g, P0, "Island", 2, false);
+    hand(&mut g, P1, &["Reprieve"]);
+    pool(&mut g, P1, &[('W', 1), ('C', 1)]);
+    let mut answered = false;
+    g.humans.add(
+        P1,
+        std::sync::Arc::new(ScriptHuman::from_fn(move |r| {
+            if r.kind == "priority" {
+                if !answered && r.prompt.contains("Counterspell") {
+                    answered = true;
+                    return Answer::Action(json!({"do":"cast","card":0}));
+                }
+                return Answer::Action(json!({"do":"pass"}));
+            }
+            Answer::Pick(r.choices.iter().position(|s| s.contains("Counterspell")).unwrap_or(0))
+        })),
+    );
+    assert!(stack::cast_counter_spell(&mut g, P0, c, 1).unwrap());
+    assert!(g.player(P0).hand.contains(&c));
+    assert!(!g.player(P0).gy.contains(&c));
+}

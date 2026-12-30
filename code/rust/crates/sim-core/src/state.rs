@@ -1811,7 +1811,7 @@ pub struct Game {
     pub trig_queue: Vec<crate::hooks::Trigger>,
     /// > 0 while a spell or effect is resolving: its triggers wait until it's done
     pub resolving: u32,
-    pub draining_copies: bool,
+    pub draining_copy: Option<u32>,
     /// engine steps taken, and allowed (Python's `work`, `work_cap`; see `tick`)
     pub work: u64,
     pub work_cap: u64,
@@ -2086,7 +2086,7 @@ impl Game {
             confluence: None,
             trig_queue: vec![],
             resolving: 0,
-            draining_copies: false,
+            draining_copy: None,
             work: 0,
             work_cap,
             board_cap: None,

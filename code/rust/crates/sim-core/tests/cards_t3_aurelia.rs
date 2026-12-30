@@ -348,7 +348,14 @@ fn wear_tear_fuses_when_both_targets_and_white_are_there() {
     let tithe = perm(&mut g, P1, "Smothering Tithe");
     lands(&mut g, P0, "Plains", 1, false);
     let c = hand(&mut g, P0, &["Wear // Tear"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(ring), ..Ctx::default() }).unwrap();
+    cast::cast_card(
+        &mut g,
+        P0,
+        c,
+        "hand",
+        Ctx { mode: Some("fuse"), target: Some(ring), perms: vec![tithe], ..Ctx::default() },
+    )
+    .unwrap();
     assert!(!g.perm(ring).on_bf, "Wear destroys the artifact");
     assert!(!g.perm(tithe).on_bf, "Tear, fused with {{W}}, the enchantment");
 }
@@ -359,7 +366,7 @@ fn wear_tear_without_white_destroys_one() {
     let ring = perm(&mut g, P1, "Sol Ring");
     let tithe = perm(&mut g, P1, "Smothering Tithe");
     let c = hand(&mut g, P0, &["Wear // Tear"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(tithe), ..Ctx::default() }).unwrap();
+    cast::cast_card(&mut g, P0, c, "hand", Ctx { mode: Some("tear"), target: Some(tithe), ..Ctx::default() }).unwrap();
     assert!(!g.perm(tithe).on_bf);
     assert!(g.perm(ring).on_bf, "no {{W}} left to fuse");
 }

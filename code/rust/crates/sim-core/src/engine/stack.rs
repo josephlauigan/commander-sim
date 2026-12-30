@@ -2159,8 +2159,15 @@ pub fn stack_window_item(g: &mut Game, p: PlayerId, new: StackItem) -> Res<Stack
 fn window_item(g: &mut Game, p: PlayerId, new: StackItem, rings: bool) -> Res<StackItem> {
     let id = new.id;
     g.stack_pushes = g.stack_pushes.max(id);
+    // Cast triggers can have queued copies before the synchronous cast inserts the original. Put those above it.
+    let mut copies = vec![];
+    while g.stack.last().is_some_and(|it| it.zone == "copy" && Some(it.id) != g.draining_copy) {
+        copies.push(g.stack.pop().unwrap());
+    }
     g.stack.push(new);
+    g.stack.extend(copies.into_iter().rev());
     let r = (|| {
+        resolve_copies(g)?;
         if !g.trig_queue.is_empty() && g.resolving == 0 {
             flush_triggers(g)?;
         }
@@ -2186,14 +2193,18 @@ pub fn moves_spell(g: &Game, c: CardId) -> bool {
 
 /// Copies waiting for the current resolution to finish, each as an independently answerable stack object.
 pub fn resolve_copies(g: &mut Game) -> Res {
-    if g.resolving != 0 || g.draining_copies {
+    if g.stack.last().is_some_and(|it| Some(it.id) == g.draining_copy) {
         return Ok(());
     }
-    g.draining_copies = true;
+    if g.resolving != 0 || g.draining_copy.is_some_and(|id| !g.stack.iter().any(|it| it.id == id)) {
+        return Ok(());
+    }
+    let previous = g.draining_copy;
     let result = (|| {
         while !g.over && g.stack.last().is_some_and(|it| it.zone == "copy") {
             g.tick()?;
             let it = g.stack.pop().unwrap();
+            g.draining_copy = Some(it.id);
             let out = stack_window_item(g, it.controller, it)?;
             if !out.countered
                 && let Some(c) = out.card
@@ -2204,7 +2215,7 @@ pub fn resolve_copies(g: &mut Game) -> Res {
         }
         Ok(())
     })();
-    g.draining_copies = false;
+    g.draining_copy = previous;
     result
 }
 
@@ -3062,10 +3073,8 @@ fn cast_counter_spell_core(
         } else {
             g.player_mut(q).gy.push(ctr);
         }
-    } else if gp.is_some() {
-        crate::engine::cast::countered_to_zone(g, q, ctr, zone, &ctx, out.countered_by)?; // exile, or where the counter sends it
     } else {
-        g.player_mut(q).gy.push(ctr);
+        crate::engine::cast::countered_to_zone(g, q, ctr, zone, &out.ctx, out.countered_by)?;
     }
     Ok(true)
 }
