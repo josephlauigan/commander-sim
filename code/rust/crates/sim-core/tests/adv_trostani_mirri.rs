@@ -373,7 +373,6 @@ fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
         "Yoshimaru, Ever Faithful",
         "Reki, the History of Kamigawa",
         "Elesh Norn, Mother of Machines",
-        "Mondrak, Glory Dominus",
         "Elspeth, Storm Slayer",
         "Craterhoof Behemoth",
     ] {
@@ -600,13 +599,13 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         ("Legend payoffs", 4),
         ("Ramp", 13),
         ("Legendary answers", 5),
-        ("Doublers", 3),
+        ("Doublers", 2),
         ("Legendary threats", 4),
         ("Finishers", 3),
         ("Tutors", 6),
         ("Removal", 7),
         ("Protection", 7),
-        ("Cards and value", 9),
+        ("Cards and value", 10),
     ] {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
     }
@@ -628,8 +627,8 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
     assert_eq!(
         (creatures, walkers),
-        (33, 2),
-        "33 creature cards (Captain Sisay among them), Elspeth, Sun's Champion and Elspeth, Storm Slayer"
+        (32, 3),
+        "32 creature cards (Captain Sisay among them), Elspeth, Sun's Champion, Elspeth, Storm Slayer and Karn, Scion of Urza"
     );
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();

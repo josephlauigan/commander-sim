@@ -460,9 +460,8 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     for incoming in ["Privileged Position", "Eternal Witness"] {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
-    for incoming in
-        ["Three Tree City", "Elspeth, Storm Slayer", "Mondrak, Glory Dominus", "Selvala, Heart of the Wilds"]
-    {
+    // 2026-12-29 (JD): Mondrak (a proxy) left for Karn, Scion of Urza (JD's copy, from the Noctis deck)
+    for incoming in ["Three Tree City", "Elspeth, Storm Slayer", "Selvala, Heart of the Wilds"] {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
     }
     assert!(
