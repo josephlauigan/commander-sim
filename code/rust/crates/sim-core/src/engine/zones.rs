@@ -473,6 +473,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         x.dt = spec.dt;
         x.colors = color;
         x.ttypes = spec.types.clone();
+        x.born_types = spec.types.clone();
         x.data = spec.data.clone();
         x.vig = angels;
         x.on_bf = true;
@@ -2120,6 +2121,7 @@ pub fn token_copy_of(g: &mut Game, p: PlayerId, src: PermId, marks: &[(DataKey, 
                 for &t in &made {
                     let y = g.perm_mut(t);
                     y.name = x.name;
+                    y.born_types.clone_from(&x.born_types);
                     y.vig |= x.vig;
                     y.army = x.army;
                     y.noatk = x.noatk;

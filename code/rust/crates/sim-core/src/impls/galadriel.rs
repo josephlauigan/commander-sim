@@ -1708,7 +1708,7 @@ pub fn turn_face_up(g: &mut Game, p: PlayerId, m: PermId) {
     };
     // under an Aura that sets its base power and toughness, the printed ones are what the Aura gives back; an Oko's
     // stay for good
-    if !crate::impls::rules::printed_under_aura(g, m, pw, tg) && g.perm(m).lost_for_good == 0 {
+    if g.perm(m).lost_for_good == 0 && !crate::impls::rules::printed_under_aura(g, m, pw, tg) {
         (g.perm_mut(m).pow, g.perm_mut(m).tgh) = (pw, tg);
     }
     g.perm_mut(m).data.remove(DataKey::Facedown);

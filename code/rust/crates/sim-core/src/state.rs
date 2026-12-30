@@ -536,6 +536,8 @@ pub struct Perm {
     pub colors: Colors,
     /// a token's subtypes (lower case)
     pub ttypes: Vec<Sym>,
+    /// the types a token was made with: its name is them (CR 111.4), and a later type change leaves it alone
+    pub born_types: Vec<Sym>,
     pub data: PermData,
     pub born: u32,
     /// is it on the battlefield? (Python: `m in m.owner.perms`)
@@ -2084,6 +2086,7 @@ impl Game {
             loyalty_used: None,
             colors: Colors::NONE,
             ttypes: vec![],
+            born_types: vec![],
             data: PermData::default(),
             born: 0,
             on_bf: false,

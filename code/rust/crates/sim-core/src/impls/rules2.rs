@@ -1609,15 +1609,80 @@ pub fn grist_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 }
 
 // ================================================================== Detention Sphere, Eldrazi Displacer, Charming Prince
-/// the AI's target: the most valuable opposing nonland permanent whose ward it can pay
+/// a permanent's name as "with the same name" compares it (CR 201.2): a card's (or the card it copies), a named
+/// token's, or what an unnamed token was made as: its types (CR 111.4), else its colours and size
+#[derive(PartialEq, Eq)]
+enum Named {
+    Name(Sym),
+    Types(Vec<Sym>, bool),
+    Plain(Colors, i32, i32, bool),
+}
+
+/// None for a face-down permanent, which has no name (CR 708.2)
+fn named(g: &Game, m: PermId) -> Option<Named> {
+    let x = g.perm(m);
+    if x.data.truthy(DataKey::Facedown) {
+        return None;
+    }
+    if x.cd.is_some() || x.name != "Token" {
+        return Some(Named::Name(x.name));
+    }
+    let types = if x.born_types.is_empty() { &x.ttypes } else { &x.born_types };
+    let mut kinds: Vec<Sym> =
+        types.iter().copied().filter(|t| !matches!(*t, "artifact" | "creature" | "enchantment" | "land")).collect();
+    kinds.sort_unstable();
+    Some(if kinds.is_empty() && !x.army {
+        Named::Plain(x.colors, x.pow, x.tgh, x.fly)
+    } else {
+        Named::Types(kinds, x.army)
+    })
+}
+
+/// what goes when t is targeted: it and all other permanents with the same name, whoever controls them
+fn dsphere_same(g: &Game, src: PermId, t: PermId) -> Vec<PermId> {
+    let name = named(g, t);
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&x| x != src && !g.perm(x).phased && (x == t || (name.is_some() && named(g, x) == name)))
+        .collect()
+}
+
+/// "target nonland permanent not named Detention Sphere": the targets o may take, their own included
+fn dsphere_cands(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
+    let sphere = Named::Name(g.perm(src).name);
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&x| {
+            x != src
+                && !super::common::is_land_object(g, x)
+                && named(g, x).as_ref() != Some(&sphere)
+                && super::common::may_be_targeted(g, o, src, x)
+        })
+        .collect()
+}
+
+/// the AI's target: the opposing permanent that takes the most from the opponents, less what goes with it of its
+/// own, whose ward it can pay; none that takes no more from them than from itself
 fn dsphere_target(g: &Game, o: PlayerId, src: PermId) -> Option<PermId> {
-    let mut cs: Vec<PermId> = g
-        .opps(o)
-        .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&x| !g.perm(x).cd.is_some_and(|c| g.db.get(c).land) && super::common::may_be_targeted(g, o, src, x))
+    // (each permanent counts for something, so that a mana rock of worth 0 still counts)
+    let worth = |t: PermId| -> f64 {
+        dsphere_same(g, src, t)
+            .iter()
+            .map(|&x| if g.perm(x).owner == o { -(pval(g, x) + 0.1) } else { pval(g, x) + 0.1 })
+            .sum()
+    };
+    let mut cs: Vec<(PermId, f64)> = dsphere_cands(g, o, src)
+        .into_iter()
+        .filter(|&x| g.perm(x).owner != o)
+        .map(|x| (x, worth(x)))
+        .filter(|&(_, v)| v > 0.0)
         .collect();
-    cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    let ranked: Vec<(PermId, usize)> = cs.into_iter().map(|x| (x, 0)).collect();
+    cs.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let ranked: Vec<(PermId, usize)> = cs.into_iter().map(|(x, _)| (x, 0)).collect();
     crate::engine::ward::ward_picks(g, o, &ranked, &[1]).first().copied()
 }
 
@@ -1628,21 +1693,7 @@ fn dsphere(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let o = g.perm(src).owner;
     let person = crate::human::is_human(g, o);
-    // a person may take any nonland permanent not named Detention Sphere, their own included
-    let theirs = |g: &Game| -> Vec<PermId> {
-        g.players
-            .iter()
-            .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().copied())
-            .filter(|&x| {
-                x != src
-                    && !super::common::is_land_object(g, x)
-                    && g.perm(x).name != g.perm(src).name
-                    && super::common::may_be_targeted(g, o, src, x)
-            })
-            .collect()
-    };
-    if if person { theirs(g).is_empty() } else { dsphere_target(g, o, src).is_none() } {
+    if if person { dsphere_cands(g, o, src).is_empty() } else { dsphere_target(g, o, src).is_none() } {
         return Ok(());
     }
     if !trigger_window(g, o, Some(src), "exile a nonland permanent and all with its name", Some(5.0))? {
@@ -1650,24 +1701,19 @@ fn dsphere(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let t = if person {
         let prompt = "Detention Sphere: exile which nonland permanent (and all with its name)?";
-        super::common::person_targets(g, o, prompt, &theirs(g), 1, true)?.first().copied()
+        super::common::person_targets(g, o, prompt, &dsphere_cands(g, o, src), 1, true)?.first().copied()
     } else {
         dsphere_target(g, o, src)
     };
     let Some(t) = t else { return Ok(()) };
-    // the one target's ward, then "all other permanents with the same name", whoever controls them
+    // the one target's ward, then "all other permanents with the same name"
     crate::engine::damage::targeted(g, o, &[t], |g| dsphere_exile(g, src, t))
 }
 
 fn dsphere_exile(g: &mut Game, src: PermId, t: PermId) -> Res {
-    let name = g.perm(t).name;
-    let same: Vec<PermId> = g
-        .players
-        .iter()
-        .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
-        .filter(|&x| x != src && g.perm(x).name == name && !g.perm(x).phased)
-        .collect();
+    let x = g.perm(t);
+    let name = if x.cd.is_some() { x.name.to_string() } else { crate::human::legal::token_name(g, x) };
+    let same = dsphere_same(g, src, t);
     g.perm_mut(src).data.set(DataKey::Held, Val::List(vec![]));
     for x in same {
         if g.perm(x).token {
