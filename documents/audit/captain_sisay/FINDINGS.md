@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 in `code/data/ownership.toml` (JD's own tagged list); 60 `have`, 18 `proxy`, no missing cards (basics excluded), none provisional.
+**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 in `code/data/ownership.toml` (JD's own tagged list); 63 `have`, 15 `proxy`, no missing cards (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** eight mana creatures, rocks and Badgermole Cub develop Captain Sisay; Thousand-Year Elixir permits immediate searches, Patriar's Seal adds an untap, and Seedborn Muse untaps the board on each opponent's turn. Sisay finds a legend payoff (Yoshimaru, Reki, Flowering), a threat (Aragorn and Arwen grows the whole team), mana or the answer the table needs. Twenty-one legendary cards in the library, including three lands, give the search useful targets across several jobs. Eight Elves include Reclamation Sage and Aragorn and Arwen, which do not tap for mana; the two doublers are Elspeth, Storm Slayer and Elesh Norn. Karn, Scion of Urza is a searchable card engine that works without Sisay.
@@ -18,7 +18,7 @@ Not measured for the current list (no sim has run on it; see Tested). The strate
 - **Gained:** 3 mana to cast and equip instead of 5; two cards drawn to keep, then one discarded, instead of two exiled cards that must be played the same turn.
 - **Lost:** +2/+2, protection from red and from green (which also stopped our own green targeting), and the additional land play.
 - **Counts:** draw 10 => 10; census protection role 7 => 6 (61% => 55% for at least one in 12 of 99 cards); census nonland ramp 17 => 16 (the Sword's land play); average nonland mana value 3.17 => 3.15. All recorded minimums hold; legendary cards and Game Changers (3) unchanged.
-- **Ownership:** the Sword was `proxy`; Mask of Memory is `proxy`, PROVISIONAL (JD has not said whether they own it). 60 have, 18 proxy. **Spellbook:** not refetched.
+- **Ownership:** the Sword was `proxy`; Mask of Memory is `have` (JD's copy, fic 350); Flowering of the White Tree moves `proxy` => `have` (JD is getting it, hoc 14). 63 have, 15 proxy. **Spellbook:** not refetched.
 - **Engine facts (after the verdict):** both are Full. No sim.
 - **KB:** `cardgen find --name NAME --full` for both; `cardgen census --deck captain_sisay --swap "Sword of Forge and Frontier=>Mask of Memory"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
@@ -29,8 +29,8 @@ Not measured for the current list (no sim has run on it; see Tested). The strate
 - **Costs:** mana value 5 => 6; little on an empty board; no evasion or protection.
 - **Verdict:** a package change, not slot for slot: a legend payoff becomes a team-growing threat.
 - **Counts:** creatures 31 => 32; artifacts 10 => 9; legendary cards (21 in the library) and Game Changers (3) unchanged; Elves 7 => 8; average nonland mana value 3.15 => 3.17. All recorded minimums hold with no number changed. Bracket 3.
-- **Ownership:** Podium was `proxy`; Aragorn and Arwen is `proxy`, PROVISIONAL (JD has not said whether they own it). 60 have, 18 proxy. **Spellbook:** not refetched for this swap (it sends the list to an outside service, which needs JD's yes); the stored file is the previous list's.
-- **Engine facts (after the verdict):** Aragorn and Arwen is Full-auto (compiled from Oracle text, not hand-verified); Podium was Unmodeled. No sim.
+- **Ownership:** Podium was `proxy`; Aragorn and Arwen is `have` (JD's copy, hoc 28). 61 have, 17 proxy. **Spellbook:** not refetched for this swap (it sends the list to an outside service, which needs JD's yes); the stored file is the previous list's.
+- **Engine facts (after the verdict):** Aragorn and Arwen is labelled Full-auto (compiled from Oracle text), but each trigger gains 1 life too many: the compiled count includes the card itself, where Oracle says each other creature. Open for JD (not accepted). Podium was Unmodeled. No sim.
 - **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck captain_sisay --swap "Heroes' Podium=>Aragorn and Arwen, Wed"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ### 2026-12-29: Mondrak, Glory Dominus => Karn, Scion of Urza (JD's choice; list change only, not simulated)

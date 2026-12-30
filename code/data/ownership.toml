@@ -741,8 +741,9 @@ missing = []
 # 2026-12-18 (JD, from his physical Emiel list with a tag and a printing on each card): statuses and printings re-recorded from it. Have and Getting are `have` (JD: the Getting cards are owned, so `missing` is empty); a card with no tag (the default colour) is `proxy`; basic lands, snow basics and Wastes are never listed; `copies` is the number of decks that have the card. The deck is `confirmed` 2026-12-18. List change: out Vedalken Orrery (`proxy`); in Icetill Explorer (`have`). No spare record is kept for a card that left (JD: no spares file). Status changes: `have` => `proxy`: Doubling Season; `proxy` => `have`: Paradise Druid.
 # 2026-12-29 (JD, from their own tagged list of this deck, a tag and a printing on each card; no list change): statuses and printings re-recorded from it (Have and Getting are `have`: JD: "getting means owned"; proxy is `proxy`). No status changes. Proxies 19.
 # 2026-12-29 (JD, after the tagged list; list change only, not simulated): Mondrak, Glory Dominus (`proxy`; it moves to the Noctis deck) out for Karn, Scion of Urza (`have`: JD's copy, from the Noctis deck). Printing lines move with the cards. Proxies 19 => 18.
-# 2026-12-29 (JD, after the tagged list; list change only, not simulated): Heroes' Podium (`proxy`; no deck now) out for Aragorn and Arwen, Wed (`proxy`, PROVISIONAL: JD has not said whether they own it; no printing line). Proxies 18.
-# 2026-12-29 (JD; list change only, not simulated): Sword of Forge and Frontier (`proxy`; no deck now) out for Mask of Memory (`proxy`, PROVISIONAL: JD has not said whether they own it; no printing line). Proxies 18.
+# 2026-12-29 (JD, after the tagged list; list change only, not simulated): Heroes' Podium (`proxy`; no deck now) out for Aragorn and Arwen, Wed (`have`: JD's copy, hoc 28). Proxies 17.
+# 2026-12-29 (JD; list change only, not simulated): Sword of Forge and Frontier (`proxy`; no deck now) out for Mask of Memory (`have`: JD's copy, fic 350). Proxies 16.
+# 2026-12-29 (JD): Flowering of the White Tree `proxy` => `have` (JD is getting it, hoc 14). Proxies 15.
 confirmed = "2026-12-29"
 # 2026-12-13 (JD, Bracket 4 speed package, 11 pairs, list change only, not simulated): Cultivate and Ephemerate (`proxy`; Ephemerate stays `have` in `[deck.tymna_esior]`, so no spare record) and Austere Command, Call of the Conclave, Felidar Retreat, Malevolent Rumble, Moss Diamond, Prayer of Binding, Serra Angel and Thalia, the Survivor (`have`; no deck now, no spare record) out; Forest (basic, not recorded) out for Emergence Zone. Elven Chorus is JD's own copy, moving here from the Ur-Dragon deck (`scion`; its PR takes it out there): `have`, printing hoc 26. The ten other incoming cards are `proxy`, PROVISIONAL: JD has not said whether he owns them (the 2026-12-08 note above lists Avacyn's Pilgrim and Paradise Druid among the copies he owned when they left the Tymna deck, so those two are likely `have`: move them if he confirms). No printing lines for them yet.
 # 2026-12-14 (JD, later): Trostani, Selesnya's Voice (`have`, JD's copy, printing sld 2429; no deck now, no spare record) out for Mirri, Weatherlight Duelist (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does; no printing line).
@@ -758,6 +759,7 @@ confirmed = "2026-12-29"
 have = [
   "Akroma's Will",
   "All-Fates Stalker",
+  "Aragorn and Arwen, Wed",
   "Badgermole Cub",
   "Birthing Pod",
   "Black Panther, Wakandan King",
@@ -781,6 +783,7 @@ have = [
   { card = "Exotic Orchard", copies = 3 },
   "Fabled Passage",
   "Faeburrow Elder",
+  "Flowering of the White Tree",
   "Generous Gift",
   "Guardian Project",
   "Heroic Intervention",
@@ -788,6 +791,7 @@ have = [
   "Karn's Bastion",
   "Karn, Scion of Urza",
   "Llanowar Elves",
+  "Mask of Memory",
   "Minas Tirith",
   "Mirri, Weatherlight Duelist",
   "Mother of Runes",
@@ -818,14 +822,11 @@ have = [
   "Yoshimaru, Ever Faithful",
 ]
 proxy = [
-  "Aragorn and Arwen, Wed",
   "Chord of Calling",
   "Elspeth, Storm Slayer",
   "Eternal Witness",
   "Finale of Devastation",
-  "Flowering of the White Tree",
   "Loran of the Third Path",
-  "Mask of Memory",
   "Patriar's Seal",
   "Privileged Position",
   "Reki, the History of Kamigawa",

@@ -127,12 +127,14 @@ const SWORD_PAIRS: &[(&str, &str)] = &[("Emiel the Blessed", "Sword of Forge and
 const MOTHER_PAIRS: &[(&str, &str)] = &[("Meltstrider Eulogist", "Mother of Runes")];
 // 2026-12-29 (JD): Karn, Scion of Urza, JD's copy from the Noctis deck, for Mondrak, which goes there.
 const KARN_PAIRS: &[(&str, &str)] = &[("Mondrak, Glory Dominus", "Karn, Scion of Urza")];
-// 2026-12-29 (JD): Aragorn and Arwen, Wed (a proxy until JD says otherwise) for Heroes' Podium (a proxy).
+// 2026-12-29 (JD): Aragorn and Arwen, Wed (JD's copy) for Heroes' Podium (a proxy).
 const WED_PAIRS: &[(&str, &str)] = &[("Heroes' Podium", "Aragorn and Arwen, Wed")];
-// 2026-12-29 (JD): Mask of Memory (a proxy until JD says otherwise) for the Sword (a proxy).
+// 2026-12-29 (JD): Mask of Memory (JD's copy) for the Sword (a proxy).
 const MASK_PAIRS: &[(&str, &str)] = &[("Sword of Forge and Frontier", "Mask of Memory")];
 // Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
-const LEGEND_OWNED: &[&str] = &["Yoshimaru, Ever Faithful", "Minas Tirith", "Relic of Legends"];
+// Flowering of the White Tree since 2026-12-29 (JD is getting it).
+const LEGEND_OWNED: &[&str] =
+    &["Yoshimaru, Ever Faithful", "Minas Tirith", "Relic of Legends", "Flowering of the White Tree"];
 
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
@@ -500,7 +502,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     }
     assert_eq!(recorded.get("Emiel the Blessed"), None);
     for &(out, incoming) in WED_PAIRS.iter().chain(MASK_PAIRS) {
-        assert_eq!(recorded.get(incoming), Some(&"proxy"), "{incoming}");
+        assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
     for &(out, _) in SISAY_PAIRS {

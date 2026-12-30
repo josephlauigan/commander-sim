@@ -1,5 +1,6 @@
 1 Akroma's Will (soa) 66
 1 All-Fates Stalker (eoe) 3
+1 Aragorn and Arwen, Wed (hoc) 28
 1 Badgermole Cub (tla) 167
 1 Birthing Pod (nph) 104
 1 Black Panther, Wakandan King (mar) 87
@@ -37,6 +38,7 @@
 1 Karn, Scion of Urza (dom) 1
 1 Llanowar Elves (4ed) 261
 1 Loran of the Third Path (blc) 143
+1 Mask of Memory (fic) 350
 1 Minas Tirith (hoc) 49
 1 Mirri, Weatherlight Duelist (sld) 26
 1 Mother of Runes (slz) 248
