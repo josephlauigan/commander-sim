@@ -1485,15 +1485,19 @@ fn calix_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     Ok(())
 }
 
-fn calix_minus3_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
+fn calix_minus3_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     calix_link(g, p)?;
-    let t = super::common::best_opp_nonland(g, p, |m| calix_target_ok(g, m))?;
+    let t = super::common::best_opp_nonland(g, p, |m| {
+        calix_target_ok(g, m)
+            && super::common::may_be_targeted(g, p, src, m)
+            && crate::engine::ward::pays_all(g, p, &[m])
+    })?;
     let v = pval(g, t);
     (v >= 3.0).then_some(4.0 + v.min(6.0))
 }
 
 /// -3: exile the best opposing creature or enchantment until the linked enchantment you control leaves
-fn calix_minus3(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+fn calix_minus3(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let link = if crate::human::is_human(g, p) {
         let cands = calix_links(g, p);
         let prompt = "Calix: until which enchantment you control leaves the battlefield?";
@@ -1504,7 +1508,7 @@ fn calix_minus3(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let Some(link) = link else { return Ok(()) };
     g.perm_mut(link).data.set(DataKey::CalixLink, Val::Int(1));
     let text = ExileText { optional: false, own: false, nonland: false };
-    oring_exile(g, link, p, calix_target_ok, false, false, text)
+    super::common::oring_exile_by(g, src, link, p, calix_target_ok, false, false, text)
 }
 
 fn calix_ult_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {

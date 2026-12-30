@@ -520,10 +520,15 @@ fn razia_redirect(g: &mut Game, owner_p: PlayerId, m: PermId, kind: Sym) -> Res<
     let Some(r) = on_bf_named(g, owner_p, RAZIA).into_iter().find(|&r| !g.perm(r).tapped && r != m) else {
         return Ok(false);
     };
+    // a creature Razia may target, and whose ward its controller can pay (CR 702.21a)
     let victims: Vec<PermId> = g
         .opps(owner_p)
         .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&x| g.perm(x).on_bf && g.is_creature(x) && !untargetable(g, x))
+        .filter(|&x| {
+            g.is_creature(x)
+                && crate::impls::common::may_be_targeted(g, owner_p, r, x)
+                && crate::engine::ward::pays_all(g, owner_p, &[x])
+        })
         .collect();
     let Some(v) = max_by(&victims, |x| pval(g, x) + if etgh(g, x) <= n { 100.0 } else { 0.0 }) else {
         return Ok(false);
@@ -532,8 +537,13 @@ fn razia_redirect(g: &mut Game, owner_p: PlayerId, m: PermId, kind: Sym) -> Res<
     crate::glog!(g, "    Razia redirects {n} damage from {} to {}", g.perm(m).name, g.perm(v).name);
     // `kind` already carries the modified amount. Redirection keeps the original source and never reapplies it.
     let by = g.damage_src.map(|s| g.perm(s).owner);
-    crate::engine::removal::apply_removal_rest(g, by, v, intern(&format!("dmg{n}")), None)?;
-    Ok(true)
+    let mut countered = true;
+    crate::engine::damage::targeted(g, owner_p, &[v], |g| {
+        countered = false;
+        // (the ward is settled: the damage source does not target, so it asks none)
+        crate::engine::removal::apply_removal_rest(g, by, v, intern(&format!("dmg{n}")), None)
+    })?;
+    Ok(!countered)
 }
 
 /// King Darien XLVIII: sacrifice it and creature tokens you control gain hexproof and indestructible until end of
