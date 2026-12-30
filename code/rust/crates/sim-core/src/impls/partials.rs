@@ -7,9 +7,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, casts_this_turn, on_cast};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana, total_mana_spell,
-};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{abilities_answered, ability_window, counter_window, stack_window, trigger_window};
@@ -2134,20 +2132,6 @@ fn mastermind(g: &mut Game, src: Src, p: PlayerId) -> Res {
 // ======================================================== Gitaxian Probe: Phyrexian mana
 /// Full: {U} or 2 life; draw a card (looking at a hand has no effect in the sim)
 fn probe(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    // {U/P}: a person is asked how to pay as they cast it (human::human, phyrexian_ways), so nothing is paid here (it was
-    // paid twice before); the Doomsday pile pays what keeps its line winning; otherwise {U} when three mana is up, else 2 life
-    if !crate::human::is_human(g, p) {
-        let can_u = can_pay_spell(g, p, _c, 0, "U", false);
-        let life = match crate::impls::doomsday::pile_probe_life(g, p) {
-            Some(l) => l || !can_u,
-            None => !(can_u && total_mana_spell(g, p, _c, false) >= 3),
-        };
-        if life {
-            lose_life(g, p, 2, Some(p), "other", None)?;
-        } else {
-            pay_spell(g, p, _c, 0, "U", false)?;
-        }
-    }
     draw(g, p, 1, false)?;
     Ok("gy")
 }

@@ -29,7 +29,7 @@ pub const LIFE_FLOOR: i32 = 15;
 pub fn out(g: &Game, p: PlayerId) -> bool {
     g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && x.owner == p && x.cd.is_some_and(|c| &*g.db.get(c).name == KRRIK)
+        x.on_bf && !x.phased && !x.neutered && x.owner == p && x.cd.is_some_and(|c| &*g.db.get(c).name == KRRIK)
     })
 }
 
@@ -37,11 +37,14 @@ pub fn out(g: &Game, p: PlayerId) -> bool {
 /// black spell
 pub fn life_pips(g: &Game, p: PlayerId, c: CardId) -> String {
     let d = g.db.get(c);
-    if !d.pips.contains('B') || d.land || !out(g, p) {
-        return d.phyrexian.to_string();
+    let mut s = d.phyrexian.to_string();
+    if !d.land && out(g, p) {
+        s.retain(|x| x != 'B');
+        s.extend(d.pips.chars().filter(|&x| x == 'B'));
     }
-    let mut s: String = d.phyrexian.chars().filter(|&x| x != 'B').collect();
-    s.extend(d.pips.chars().filter(|&x| x == 'B'));
+    let blue = crate::impls::blue_cards::defilers(g, p, c)
+        .min(d.pips.matches('U').count().saturating_sub(s.matches('U').count()));
+    s.extend(std::iter::repeat_n('U', blue));
     s
 }
 
@@ -56,6 +59,7 @@ pub fn drop_black(g: &Game, p: PlayerId, c: CardId, gn: i32, pips: &mut String) 
     loop {
         let missing = printed - pips.matches('B').count() as i32;
         if !pips.contains('B')
+            || !crate::engine::mana::can_pay_life(g, p, 2 * (missing + 1))
             || g.player(p).life - 2 * (missing + 1) < LIFE_FLOOR
             || crate::engine::mana::can_pay_spell(g, p, c, gn.max(0) as u32, pips, false)
         {

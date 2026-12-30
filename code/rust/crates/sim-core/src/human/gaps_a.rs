@@ -239,7 +239,9 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     {
         // the costs come out of the pool: tap what it lacks, as the person would at the table
         let (gn, pips) = legal::base_cost_with(g, p, c, x, ""); // X is in the total (601.2f)
-        let pips = legal::tap_way(g, p, c, gn, &pips, 0).unwrap_or(pips);
+        let left = legal::tap_way(g, p, c, gn, &pips, 0).unwrap_or_else(|| pips.clone());
+        let gn = crate::engine::mana::symbol_generic(g, p, c, gn, &pips, &left);
+        let pips = left;
         mana::tap_to_pay(g, p, gn, &pips)?;
     }
     if !garth::cast_copy_at(g, p, c, target, face, x)? {

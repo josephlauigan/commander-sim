@@ -789,7 +789,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     {
         lose_life(g, p, l, Some(p), "life", None)?;
     }
-    if zone != "gy" && !crate::impls::krrik::life_pips(g, p, c).is_empty() {
+    if !crate::impls::krrik::life_pips(g, p, c).is_empty() {
         // Phyrexian symbols paid with 2 life each (every zone priced by `cost_of`/`cost_of_x`: hand, command zone, and a
         // graveyard card cast through Yawgmoth's Will; a flashback pays its own printed cost above)
         let life = phyrexian_life(g, p, c, &cp);
@@ -840,9 +840,6 @@ fn rem_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// its target is known: (generic, pips, the life for Phyrexian symbols)
 fn rem_cost(g: &Game, p: PlayerId, c: CardId, more: u32) -> (u32, String, i32) {
     let (gn, pips) = crate::engine::cast::price_with(g, p, c, more, "");
-    if g.db.get(c).phyrexian.is_empty() {
-        return (gn, pips, 0);
-    }
     let life = phyrexian_life(g, p, c, &pips);
     (gn, pips, life)
 }
@@ -1153,7 +1150,7 @@ pub fn can_pay_x(g: &Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
 /// K'rrik pips cost (2 each, as `do_cast_with` does). False, nothing paid, if the mana can't (or X is too large to price)
 pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -> Res<bool> {
     let Some(xt) = x_total(x, per) else { return Ok(false) };
-    let (gn, mut pips) = cost_of_x(g, p, c, xt);
+    let (mut gn, mut pips) = cost_of_x(g, p, c, xt);
     let life = if crate::human::is_human(g, p) {
         // a person's price keeps every symbol, and they choose the life (Garth One-Eye's Terror under K'rrik)
         use crate::human::{legal, mana};
@@ -1166,13 +1163,17 @@ pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
         let phy = legal::life_symbols(g, p, c, &pips);
         let name = g.db.get(c).name.to_string();
         let Some(k) = mana::ask_way(g, p, &name, &phy, &ways)? else { return Ok(false) };
+        gn = crate::engine::mana::symbol_generic(g, p, c, gn, &pips, &ways[k].1);
         pips = ways[k].1.clone();
         if !pay_spell(g, p, c, gn, &pips, cv)? {
             return Ok(false);
         }
         ways[k].0
     } else {
-        if !can_pay_spell(g, p, c, gn, &pips, cv) || !pay_spell(g, p, c, gn, &pips, cv)? {
+        if !crate::engine::mana::can_pay_life(g, p, phyrexian_life(g, p, c, &pips))
+            || !can_pay_spell(g, p, c, gn, &pips, cv)
+            || !pay_spell(g, p, c, gn, &pips, cv)?
+        {
             return Ok(false);
         }
         phyrexian_life(g, p, c, &pips)
@@ -1186,7 +1187,8 @@ pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
 /// can_pay with spell c being paid for (Karn's mana is not for nonartifact spells: `Game::pay_for`)
 fn can_pay_for(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, cv: bool) -> bool {
     let prev = g.pay_for.replace(c);
-    let ok = can_pay_spell(g, p, c, gn, pips, cv);
+    let ok =
+        crate::engine::mana::can_pay_life(g, p, phyrexian_life(g, p, c, pips)) && can_pay_spell(g, p, c, gn, pips, cv);
     g.pay_for = prev;
     ok
 }

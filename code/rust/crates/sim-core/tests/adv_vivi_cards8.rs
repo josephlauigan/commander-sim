@@ -54,7 +54,6 @@ fn body(g: &mut Game, p: PlayerId, pow: i32, tgh: i32) -> PermId {
     m
 }
 #[test]
-#[ignore = "a8 adversarial: open defect, see vivi-cards-a8-adv.md"]
 fn probe_with_trinisphere_paying_mana_costs_three_mana() {
     // Oracle: a spell that would cost less than three mana costs three mana.
     let mut g = board();
@@ -71,7 +70,6 @@ fn probe_with_trinisphere_paying_mana_costs_three_mana() {
     assert_eq!(g.player(P).life, 40);
 }
 #[test]
-#[ignore = "a8 adversarial: open defect, see vivi-cards-a8-adv.md"]
 fn dismember_with_trinisphere_paying_life_still_costs_three_mana() {
     // Choosing life for both symbols leaves one mana before Trinisphere sets the minimum to three.
     let mut g = board();
@@ -90,7 +88,6 @@ fn dismember_with_trinisphere_paying_life_still_costs_three_mana() {
     );
 }
 #[test]
-#[ignore = "a8 adversarial: open defect, see vivi-cards-a8-adv.md"]
 fn defiler_with_trinisphere_discount_leaves_three_mana_due() {
     // Defiler is a reduction before Trinisphere, not a Phyrexian symbol in the fixed total.
     let mut g = board();
@@ -123,7 +120,6 @@ fn cancel_phyrexian_payment_preserves_game_and_rng() {
     assert!(g.stack.is_empty());
 }
 #[test]
-#[ignore = "a8 adversarial: open defect, see vivi-cards-a8-adv.md"]
 fn locked_life_total_forbids_defiler_discount_for_ai() {
     let mut g = board();
     perm(&mut g, P, "Defiler of Dreams");
@@ -156,7 +152,6 @@ fn jaxis_copies_cannot_bypass_the_draw_reserve_shortcut() {
     assert!(!guards::may_draw(&g, P, 1), "taking one more decks the player");
 }
 #[test]
-#[ignore = "a8 adversarial: open defect, see vivi-cards-a8-adv.md"]
 fn defiler_discount_is_off_when_defiler_loses_abilities() {
     let mut g = board();
     let m = perm(&mut g, P, "Defiler of Dreams");
@@ -246,7 +241,6 @@ fn cancelling_after_choosing_x_preserves_previous_mana_spent() {
 }
 
 #[test]
-#[ignore = "a8 adversarial: open defect, see vivi-cards-a8-adv.md"]
 fn mixed_defiler_krrik_symbols_offer_each_independent_payment() {
     let mut g = board();
     perm(&mut g, P, "Defiler of Dreams");
@@ -262,7 +256,6 @@ fn mixed_defiler_krrik_symbols_offer_each_independent_payment() {
     assert_eq!(g.player(P).life, 38);
 }
 #[test]
-#[ignore = "a8 adversarial: open defect, see vivi-cards-a8-adv.md"]
 fn defiler_pay_life_options_use_the_same_floor_as_trinisphere() {
     let mut g = board();
     perm(&mut g, P, "Defiler of Dreams");

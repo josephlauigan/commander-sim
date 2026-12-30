@@ -556,7 +556,7 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
     // --- gycast P2c: the permission the card is cast under is fixed before the costs are paid (CR 601.2a): a cost that changes
     // the graveyard (Louisoix's Sacrifice) can't take it away
     let gp = if g.player(q).hand.contains(&c) { None } else { engine::gycast::counter_permission(g, q, c) };
-    let (gn, mut pips) = stack::counter_cost(g, c, Some(spell), Some(q));
+    let (mut gn, mut pips) = stack::counter_cost(g, c, Some(spell), Some(q));
     // --- gycast P2c: under a flashback mark only the mana cost
     let mana_only = !g.player(q).hand.contains(&c)
         && engine::gycast::counter_permission(g, q, c).as_ref().is_some_and(engine::gycast::counter_mana_only);
@@ -603,6 +603,7 @@ fn cast_counterspell_inner(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<S
         let Some(k) = mana::ask_way(g, q, &card_name(g, c), &phy, &ways)? else {
             return Ok(Some("Cancelled.".into()));
         };
+        gn = engine::mana::symbol_generic(g, q, c, gn, &pips, &ways[k].1);
         (life, pips) = ways[k].clone();
     }
     // --- gycast P2c: a trigger the payment causes (a pitch's life) waits for the spell to be on the stack (`stack::paying`)
@@ -1498,6 +1499,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             0
         };
         life = ways[k].0;
+        gn = engine::mana::symbol_generic(g, p, c, gn, &pips, &ways[k].1);
         pips = ways[k].1.clone();
     }
     if let Some(w) = &gyway

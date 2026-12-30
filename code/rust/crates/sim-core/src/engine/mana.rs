@@ -1203,20 +1203,76 @@ pub fn total_mana(g: &Game, p: PlayerId, convoke: bool) -> u32 {
 /// life a cast of c paid for Phyrexian symbols, given the pips it paid with mana (cost_of)
 pub fn phyrexian_life(g: &Game, p: PlayerId, c: CardId, pips: &str) -> i32 {
     let d = g.db.get(c);
-    let mut seen = vec![];
-    let mut life = 0;
-    let phys = crate::impls::krrik::life_pips(g, p, c); // K'rrik: every {B} of a black spell too
-    for col in phys.chars() {
-        if seen.contains(&col) {
-            continue;
+    let phys = crate::impls::krrik::life_pips(g, p, c);
+    "WUBRG"
+        .chars()
+        .map(|col| {
+            let printed = d.pips.matches(col).count();
+            let paid = pips.matches(col).count();
+            2 * phys.matches(col).count().min(printed.saturating_sub(paid)) as i32
+        })
+        .sum()
+}
+
+/// A complete candidate for paying a spell. Life choices are independent by colour; identical symbols
+/// are counted rather than expanded into exponentially many identical subsets.
+#[derive(Clone, Debug)]
+pub struct SymbolPayment {
+    pub generic: u32,
+    pub pips: String,
+    pub life: i32,
+}
+
+pub fn symbol_choices(pips: &str, phy: &str) -> Vec<(i32, String)> {
+    let mut ways = vec![(0, pips.to_string())];
+    for col in "WUBRG".chars() {
+        let n = pips.matches(col).count().min(phy.matches(col).count());
+        let mut more = vec![];
+        for (life, left) in &ways {
+            let mut left = left.clone();
+            for k in 1..=n {
+                left = left.replacen(col, "", 1);
+                more.push((life + 2 * k as i32, left.clone()));
+            }
         }
-        seen.push(col);
-        let phy = phys.chars().filter(|&x| x == col).count() as i32;
-        let printed = d.pips.chars().filter(|&x| x == col).count() as i32;
-        let paid = pips.chars().filter(|&x| x == col).count() as i32;
-        life += 2 * phy.min((printed - paid).max(0));
+        ways.extend(more);
     }
-    life
+    ways.sort_by_key(|w| w.0);
+    ways
+}
+
+/// Apply the minimum to the chosen mana cost; K'rrik's black symbols are paid later (601.2h).
+/// `generic` may already include the minimum for the full quote: retaining it gives the same total.
+pub fn symbol_generic(g: &Game, p: PlayerId, c: CardId, generic: u32, full: &str, left: &str) -> u32 {
+    let floor = if g.hooks.is_empty() { 0 } else { hooks::max_min_cost(g, p, c) };
+    let black = if crate::impls::krrik::out(g, p) {
+        full.matches('B').count().saturating_sub(left.matches('B').count())
+    } else {
+        0
+    };
+    generic.max(to_u32(floor as i64 - left.chars().count() as i64 - black as i64))
+}
+
+/// All choices, before testing mana availability. Every life cost is checked as one sum.
+pub fn symbol_payments(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    generic: u32,
+    full: &str,
+    phy: &str,
+    besides: i32,
+) -> Vec<SymbolPayment> {
+    symbol_choices(full, phy)
+        .into_iter()
+        .filter_map(|(life, pips)| {
+            can_pay_life(g, p, life.saturating_add(besides)).then(|| SymbolPayment {
+                generic: symbol_generic(g, p, c, generic, full, &pips),
+                pips,
+                life,
+            })
+        })
+        .collect()
 }
 
 /// The AI pays 2 life for a Phyrexian symbol only while its life is above this total before that payment, so at 11 it
@@ -1502,9 +1558,6 @@ fn cost_of_pipeline(
     delta += crate::impls::t0_stella::kaza_delta(g, p, c) as i64; // Kaza, Roil Chaser
     if !g.hooks.is_empty() {
         delta += hooks::total_cost(g, p, c) as i64;
-        if crate::impls::blue_cards::defiler_discount(g, p, c) {
-            pips = pips.replacen('U', "", 1); // Defiler of Dreams: pay 2 life for {U} less
-        }
     }
     // a card's own reduction (Draco's domain, Emry's affinity, Shadow of Mortality...); delve is a way of paying the total,
     // not a reduction of it (702.66a), so it comes after the minimum
@@ -1520,23 +1573,44 @@ fn cost_of_pipeline(
     }
     // 3. the one floor
     gn = (gn + delta).max(0);
-    // 4. after the floor: Trinisphere's minimum, delve, Phyrexian life, K'rrik, Opposition Agent, hybrid (as before)
-    if !g.hooks.is_empty() {
-        // Trinisphere: the minimum applies to the total cost, every symbol counted (the pips a player may later pay with
-        // life are part of it), after every reduction and tax (601.2f)
-        let floor = hooks::max_min_cost(g, p, c);
-        gn = gn.max(floor as i64 - pips.chars().count() as i64);
+    // Choices of life for printed Phyrexian symbols and Defiler change the mana total before the minimum.
+    // K'rrik instead substitutes at payment, so its black symbols still count toward that minimum.
+    let full = pips.clone();
+    let floor = if g.hooks.is_empty() { 0 } else { hooks::max_min_cost(g, p, c) };
+    if !crate::human::is_human(g, p) {
+        let phy = crate::impls::krrik::life_pips(g, p, c);
+        let mut ways = symbol_payments(g, p, c, to_u32(gn), &full, &phy, 0);
+        let defiler = crate::impls::blue_cards::defiler_discount(g, p, c);
+        ways.retain(|w| {
+            let black = if crate::impls::krrik::out(g, p) {
+                full.matches('B').count().saturating_sub(w.pips.matches('B').count())
+            } else {
+                0
+            };
+            let blue = if defiler { full.matches('U').count().saturating_sub(w.pips.matches('U').count()) } else { 0 };
+            (black == 0 || pl.life - w.life >= crate::impls::krrik::LIFE_FLOOR)
+                && (blue == 0 || defiler)
+                && (w.life == 0 || pl.life - w.life + 2 > PHYREXIAN_LIFE_FLOOR)
+        });
+        ways.sort_by_key(|w| {
+            let blue = if defiler { full.matches('U').count().saturating_sub(w.pips.matches('U').count()) } else { 0 };
+            (std::cmp::Reverse(blue), w.life)
+        });
+        if let Some(w) = ways
+            .iter()
+            .find(|w| can_pay_spell(g, p, c, w.generic, &w.pips, d.tag(Tag::Convoke)))
+            .or_else(|| ways.last())
+        {
+            gn = w.generic as i64;
+            pips = w.pips.clone();
+        } else {
+            gn = gn.max(floor as i64 - full.chars().count() as i64);
+        }
+    } else {
+        gn = gn.max(floor as i64 - full.chars().count() as i64);
     }
     if delve {
         gn = (gn + cardcode::self_cost(g, p, c) as i64).max(0);
-    }
-    // Paying life for a coloured pip is decided against the generic cost as it now stands, after every reduction and tax
-    // above (a reducer such as Jet Medallion may make the mana enough, so no life is paid) and before Opposition Agent
-    phyrexian_split(g, p, to_u32(gn), &mut pips, &d.phyrexian, |gn, pips| can_pay_spell(g, p, c, gn, pips, false));
-    // K'rrik: 2 life for a {B}. Not for an alternative cost (`cost_of_alt`: flashback, escape, madness): `phyrexian_life` counts
-    // K'rrik's life against the card's printed mana-cost pips, so a pip dropped from another cost would be paid for nothing
-    if !(free && extra.is_some()) {
-        crate::impls::krrik::drop_black(g, p, c, gn.clamp(i32::MIN as i64, i32::MAX as i64) as i32, &mut pips);
     }
     if pl.agent_ids.contains(&c) {
         // Opposition Agent: spend mana as though it were mana of any type (a pip turned into generic keeps the total

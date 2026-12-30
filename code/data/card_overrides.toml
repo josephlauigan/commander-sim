@@ -2029,11 +2029,11 @@ note = "flying; a Food on entry; {1}{G},{T}: Food (at end of turn); {T}, sacrifi
 
 ["Gitaxian Probe"]
 types = "S"
-cost = "0"
+cost = "U"
 tags = ""
 dsl = []
 status = "Full"
-note = "{U} or 2 life; draw a card (looking at a hand has no effect in the sim). A person chooses how to pay; the Doomsday pile pays what keeps its line winning; otherwise {U} when three mana is up"
+note = "{U/P} is paid when casting through the shared symbol-payment pipeline (taxes, reductions and Trinisphere included); a person chooses mana or life. Draw a card (looking at a hand has no effect in the sim)."
 
 ["Giver of Runes"]
 status = "Full"

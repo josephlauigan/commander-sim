@@ -21,7 +21,6 @@
 
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::cast_card;
-use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
@@ -186,7 +185,10 @@ fn cloudfin_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res 
 /// c is a blue permanent spell the AI casts for {U} less by paying 2 life (Defiler of Dreams): only with life to spare,
 /// and only for a spell with a blue mana symbol in its cost. A person chooses as they pay (`defilers`)
 pub fn defiler_discount(g: &Game, p: PlayerId, c: CardId) -> bool {
-    !crate::human::is_human(g, p) && g.player(p).life >= 15 && defilers(g, p, c) > 0
+    !crate::human::is_human(g, p)
+        && g.player(p).life >= 15
+        && crate::engine::mana::can_pay_life(g, p, 2)
+        && defilers(g, p, c) > 0
 }
 
 /// how many Defilers of Dreams let p pay 2 life instead of a {U} of c
@@ -198,7 +200,7 @@ pub fn defilers(g: &Game, p: PlayerId, c: CardId) -> usize {
     if g.player(p).flag_turn.get(&intern("elrond_warp_cast")) == Some(&g.turn_stamp()) {
         return 0;
     }
-    g.player(p).perms.iter().filter(|&&m| live(g, m) && card_name(g, m) == Some(DEFILER)).count()
+    g.player(p).perms.iter().filter(|&&m| live(g, m) && !g.perm(m).neutered && card_name(g, m) == Some(DEFILER)).count()
 }
 
 /// Whenever you cast a blue permanent spell, draw a card; when it was cast for {U} less, the 2 life is paid with it
@@ -208,9 +210,6 @@ fn defiler_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let blue = d.perm && !d.land && d.colors.has('U') && !d.kws.iter().any(|k| &**k == "devoid");
     if caster != o || !blue || !live(g, src) {
         return Ok(());
-    }
-    if defiler_discount(g, o, c) {
-        lose_life(g, o, 2, Some(o), "other", None)?; // the cost paid with the spell, even if the draw is countered
     }
     if trigger_window(g, o, Some(src), "draw a card (blue permanent spell)", Some(3.0))? {
         draw(g, o, 1, false)?;

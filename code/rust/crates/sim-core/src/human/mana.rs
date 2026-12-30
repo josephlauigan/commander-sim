@@ -1029,27 +1029,19 @@ pub fn phyrexian_ways_cost(
     phy: &str,
     spend: Option<CardId>,
 ) -> Vec<(i32, String)> {
-    let phy: Vec<char> = phy.chars().collect();
-    let mut out = vec![];
-    for k in 0..=phy.len() {
-        let mut left = pips.to_string();
-        for &col in &phy[..k] {
-            if let Some(i) = left.find(col) {
-                left.remove(i);
-            }
-        }
-        if k > 0 && !crate::engine::mana::can_pay_life(g, p, 2 * k as i32) {
-            continue;
-        }
-        let problem = match spend {
-            Some(c) => card_cost_problem(g, p, c, gn, &left),
-            None => cost_problem(g, p, gn, &left),
-        };
-        if problem.is_none() {
-            out.push((2 * k as i32, left));
-        }
-    }
-    out
+    crate::engine::mana::symbol_choices(pips, phy)
+        .into_iter()
+        .filter(|(life, left)| {
+            crate::engine::mana::can_pay_life(g, p, *life)
+                && match spend {
+                    Some(c) => {
+                        card_cost_problem(g, p, c, crate::engine::mana::symbol_generic(g, p, c, gn, pips, left), left)
+                            .is_none()
+                    }
+                    None => cost_problem(g, p, gn, left).is_none(),
+                }
+        })
+        .collect()
 }
 
 /// How p pays the symbols `phy` of a price, one of `ways` (`phyrexian_ways_cost`). Asked when there is a choice, and
@@ -1062,8 +1054,8 @@ pub fn ask_way(g: &Game, p: PlayerId, name: &str, phy: &str, ways: &[(i32, Strin
     let sym: String = phy.chars().map(|x| format!("{{{x}/P}}")).collect();
     let labels: Vec<String> = ways
         .iter()
-        .map(|(paid, _)| {
-            let mana_part: String = phy.chars().skip((*paid / 2) as usize).map(|y| format!("{{{y}}}")).collect();
+        .map(|(paid, left)| {
+            let mana_part: String = left.chars().map(|y| format!("{{{y}}}")).collect();
             let life_part = if *paid != 0 { format!("{paid} life") } else { String::new() };
             [mana_part, life_part].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" and ")
         })

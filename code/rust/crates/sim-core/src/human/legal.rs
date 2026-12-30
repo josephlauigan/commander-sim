@@ -3,7 +3,6 @@
 
 use super::{Target, mana};
 use crate::cards::Types;
-use crate::engine::pool::Kind;
 use crate::engine::values::{colors_of, epow, etgh, protected_from, untargetable};
 use crate::engine::{self, cast, hooks};
 use crate::hooks::Event;
@@ -166,30 +165,9 @@ pub fn cost_changers(g: &Game, p: PlayerId, c: CardId) -> String {
     }
 }
 
-/// stands for p on the copy a price is worked out on (`quoted`); it is never asked anything
-struct Quoting;
-
-impl crate::control::Human for Quoting {
-    fn ask(&self, _: &Game, _: PlayerId, _: crate::control::Request) -> crate::control::Answer {
-        crate::control::Answer::No
-    }
-    fn tell(&self, _: PlayerId, _: &'static str, _: &str) {}
-}
-
-/// `price` of card c as a person is quoted it, every printed symbol in it. The cost pipeline leaves a Phyrexian symbol
-/// out of a price the mana can't pay (that is how an AI pays it with life), so for a person it is worked out on a copy
-/// of the game in which their pool holds whatever it asks for. (K'rrik's {B} and Defiler of Dreams' {U} are left in a
-/// person's price where they are taken out of an AI's.)
-pub fn quoted<T>(g: &Game, p: PlayerId, c: CardId, price: impl Fn(&Game) -> T) -> T {
-    if g.db.get(c).phyrexian.is_empty() || !crate::human::is_human(g, p) {
-        return price(g);
-    }
-    let mut h = g.clone();
-    h.humans.add(p, std::sync::Arc::new(Quoting));
-    for k in [Kind::W, Kind::U, Kind::B, Kind::R, Kind::G, Kind::C] {
-        h.player_mut(p).mana.add(k, 64);
-    }
-    price(&h)
+/// The shared pipeline leaves every symbol in a person's quote; choices are made by `payment_ways`.
+pub fn quoted<T>(g: &Game, _p: PlayerId, _c: CardId, price: impl Fn(&Game) -> T) -> T {
+    price(g)
 }
 
 /// add the Phyrexian symbols a card's data keeps out of its pips to a price that is paid: Gitaxian Probe's {U/P} (the
@@ -244,35 +222,21 @@ pub fn life_symbols(g: &Game, p: PlayerId, c: CardId, pips: &str) -> String {
 /// graveyard permission's life). Nothing is paid. X and kickers are offered against these, and the payment is one of them
 pub fn payment_ways(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str, besides: i32) -> Vec<(i32, String)> {
     let phy = life_symbols(g, p, c, pips);
-    let mut ways = if !phy.is_empty() {
-        mana::phyrexian_ways_cost(g, p, gn, pips, &phy, Some(c))
-    } else if mana::card_cost_problem(g, p, c, gn, pips).is_none() {
-        vec![(0, pips.to_string())]
-    } else {
-        vec![]
-    };
-    ways.retain(|w| crate::engine::mana::can_pay_life(g, p, w.0.saturating_add(besides)));
-    ways
+    engine::mana::symbol_payments(g, p, c, gn, pips, &phy, besides)
+        .into_iter()
+        .filter(|w| mana::card_cost_problem(g, p, c, w.generic, &w.pips).is_none())
+        .map(|w| (w.life, w.pips))
+        .collect()
 }
 
 /// `payment_ways` for a cast whose mana is still to be made: the pips p's sources are tapped for, with as few symbols
 /// left to life as they allow (None: they can't pay it any way)
 pub fn tap_way(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str, besides: i32) -> Option<String> {
-    let phy: Vec<char> = life_symbols(g, p, c, pips).chars().take(8).collect();
-    let mut sets: Vec<u32> = (0..1u32 << phy.len()).collect();
-    sets.sort_by_key(|x| x.count_ones());
-    sets.into_iter().find_map(|set| {
-        let mut left = pips.to_string();
-        for (i, &col) in phy.iter().enumerate() {
-            if set & (1 << i) != 0
-                && let Some(at) = left.find(col)
-            {
-                left.remove(at);
-            }
-        }
-        let life = 2 * set.count_ones() as i32 + besides;
-        (crate::engine::mana::can_pay_life(g, p, life) && mana::can_tap_to_pay(g, p, gn, &left)).then_some(left)
-    })
+    let phy = life_symbols(g, p, c, pips);
+    engine::mana::symbol_payments(g, p, c, gn, pips, &phy, besides)
+        .into_iter()
+        .find(|w| mana::can_tap_to_pay(g, p, w.generic, &w.pips))
+        .map(|w| w.pips)
 }
 
 /// The ways to pay c's Phyrexian symbols you can afford now: [(life paid, pips left to pay with mana)], each symbol

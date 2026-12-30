@@ -57826,7 +57826,7 @@
    "name": "Gitaxian Probe",
    "types": "S",
    "generic": 0,
-   "pips": "",
+   "pips": "U",
    "tags": {},
    "pow": 0,
    "tgh": 0,
@@ -57842,7 +57842,7 @@
    "source": "pool",
    "unparsed": [],
    "derived": {
-    "cmc": 0,
+    "cmc": 1,
     "land": false,
     "creature": false,
     "instant": false,
