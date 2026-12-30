@@ -1090,3 +1090,55 @@ fn removal_keeps_each_member_of_a_lethal_team_before_the_value_cutoff() {
     }
     assert!(kept_small, "the small attacker is also an answer to this lethal team");
 }
+
+fn spell_item(g: &Game, name: &str, mode: &'static str, x: i32, id: u32) -> sim_core::state::StackItem {
+    sim_core::state::StackItem {
+        id,
+        controller: P1,
+        card: Some(card(g, name)),
+        ctx: sim_core::state::Ctx { mode: Some(mode), x, ..Default::default() },
+        zone: "hand",
+        imp: 6.0,
+        aff: vec![],
+        generic: true,
+        kind: sim_core::state::StackKind::Spell,
+        name: name.into(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    }
+}
+
+#[test]
+fn spell_mana_value_is_the_chosen_half_including_x_and_fuse() {
+    let mut g = game();
+    for (name, mode, x, expected) in [
+        ("Wear // Tear", "wear", 0, 2),
+        ("Wear // Tear", "tear", 0, 1),
+        ("Wear // Tear", "fuse", 0, 3),
+        ("Expansion // Explosion", "expansion", 0, 2),
+        ("Expansion // Explosion", "explosion", 3, 7),
+        ("Brazen Borrower // Petty Theft", "adventure", 0, 2),
+        ("Brazen Borrower // Petty Theft", "front", 0, 3),
+    ] {
+        g.stack.clear();
+        let it = spell_item(&g, name, mode, x, 1);
+        let c = it.card.unwrap();
+        g.stack.push(it);
+        assert_eq!(stack::stack_mv(&g, c), expected, "{name} / {mode}");
+    }
+}
+
+#[test]
+fn a_counter_sees_petty_theft_as_an_instant_and_the_borrower_as_a_creature() {
+    let mut g = game();
+    let theft = spell_item(&g, "Brazen Borrower // Petty Theft", "adventure", 0, 1);
+    let borrower = spell_item(&g, "Brazen Borrower // Petty Theft", "front", 0, 2);
+    g.stack.extend([theft.clone(), borrower.clone()]);
+    let negate = card(&g, "Negate");
+    let scatter = card(&g, "Essence Scatter");
+    assert!(stack::counter_ok_item(&g, negate, &theft));
+    assert!(!stack::counter_ok_item(&g, scatter, &theft));
+    assert!(!stack::counter_ok_item(&g, negate, &borrower));
+    assert!(stack::counter_ok_item(&g, scatter, &borrower));
+}

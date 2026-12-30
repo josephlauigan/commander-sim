@@ -79,9 +79,12 @@ fn spells(g: &Game, c: CardId) -> Vec<u32> {
                 && !it.countered
                 && it.card.is_some_and(|s| {
                     let d = g.db.get(s);
+                    let ty = stack::spell_characteristics(g, it).0;
                     match &*g.db.get(c).name {
-                        "Icy Reception" => d.creature || d.tag(crate::tag::Tag::Leg),
-                        "Warping Wail" => d.sorcery,
+                        "Icy Reception" => {
+                            ty.has(crate::cards::Types::CREATURE) || (ty == d.types && d.tag(crate::tag::Tag::Leg))
+                        }
+                        "Warping Wail" => ty.has(crate::cards::Types::SORCERY),
                         _ => true,
                     }
                 })

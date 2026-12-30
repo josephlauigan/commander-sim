@@ -1,11 +1,32 @@
 //! Cast-time halves: the chosen price and targets travel with the spell and its copies (CR 601.2, 707.10).
-use crate::cards::Types;
+use crate::cards::{Colors, Types};
 use crate::engine::{cast, mana, removal, values, zones};
 use crate::flow::Res;
 use crate::human::{Target, choices, legal};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game, StackKind};
 use crate::sym::Sym;
+
+/// Copiable spell characteristics of the selected half, before any cost changes (CR 709.3, 702.102).
+pub fn characteristics(g: &Game, c: CardId, ctx: &Ctx) -> (Types, Colors, u32) {
+    let d = g.db.get(c);
+    let mode = ctx.mode.unwrap_or("front");
+    if !handles(g, c) || mode == "front" {
+        return (d.types, d.colors, d.cmc.saturating_add(d.xcount.saturating_mul(ctx.x.max(0) as u32)));
+    }
+    let (ty, cols, mv) = match mode {
+        "wear" => (Types::INSTANT, "R", 2),
+        "tear" => (Types::INSTANT, "W", 1),
+        "fuse" => (Types::INSTANT, "RW", 3),
+        "expansion" => (Types::INSTANT, "UR", 2),
+        "explosion" => (Types::INSTANT, "UR", 4u32.saturating_add(ctx.x.max(0) as u32)),
+        "spite" => (Types::INSTANT, "U", 4),
+        "malice" => (Types::INSTANT, "B", 4),
+        "adventure" => (Types::INSTANT, "U", 2),
+        _ => return (d.types, d.colors, d.cmc),
+    };
+    (ty, Colors::from_letters(cols), mv)
+}
 
 pub fn handles(g: &Game, c: CardId) -> bool {
     matches!(
@@ -64,7 +85,11 @@ pub fn permanent_targets(g: &Game, p: PlayerId, c: CardId, mode: &str) -> Vec<Pe
                 _ => false,
             };
             fits && crate::impls::vondam_elspeth::may_target(g, p, m)
-                && !values::protected_from(g, m, g.db.get(c).colors)
+                && !values::protected_from(
+                    g,
+                    m,
+                    characteristics(g, c, &Ctx { mode: Some(crate::sym::intern(mode)), ..Default::default() }).1,
+                )
         })
         .collect()
 }
@@ -77,11 +102,11 @@ fn spells(g: &Game, mode: &str) -> Vec<u32> {
             it.kind == StackKind::Spell
                 && !it.countered
                 && it.card.is_some_and(|c| {
-                    let d = g.db.get(c);
+                    let (ty, _, mv) = characteristics(g, c, &it.ctx);
                     if mode == "spite" {
-                        !d.creature
+                        !ty.has(Types::CREATURE)
                     } else {
-                        (d.instant || d.sorcery) && crate::engine::stack::mv_with_x(g, c, it.ctx.x) <= 4
+                        ty.has(Types::INSTANT.union(Types::SORCERY)) && mv <= 4
                     }
                 })
         })

@@ -2522,9 +2522,18 @@ pub fn mv_with_x(g: &Game, c: CardId, x: i32) -> u32 {
 /// card c's mana value as it lies on the stack (its printed one when it is not there): of the item being answered
 /// (`Game::answered`), else of the uppermost
 pub fn stack_mv(g: &Game, c: CardId) -> u32 {
-    let of = |it: &&StackItem| it.card == Some(c);
-    let it = g.answered.get().and_then(|id| g.stack.iter().filter(of).find(|it| it.id == id));
-    mv_with_x(g, c, it.or_else(|| g.stack.iter().rev().find(of)).map_or(0, |it| it.ctx.x))
+    answered_item(g, c).map_or_else(|| mv_with_x(g, c, 0), |it| spell_characteristics(g, it).2)
+}
+
+fn answered_item(g: &Game, c: CardId) -> Option<&StackItem> {
+    g.answered
+        .get()
+        .and_then(|id| g.stack.iter().find(|it| it.id == id && it.card == Some(c)))
+        .or_else(|| g.stack.iter().rev().find(|it| it.card == Some(c)))
+}
+
+pub fn spell_characteristics(g: &Game, it: &StackItem) -> (crate::cards::Types, crate::cards::Colors, u32) {
+    it.card.map_or(Default::default(), |c| super::spell_modes::characteristics(g, c, &it.ctx))
 }
 
 /// `f` with the stack item `id` as the one being answered
@@ -2538,10 +2547,7 @@ pub fn answering<R>(g: &mut Game, id: u32, f: impl FnOnce(&mut Game) -> R) -> R 
 /// `counter_ok` for this spell on the stack
 pub fn counter_ok_item(g: &Game, ctr: CardId, it: &StackItem) -> bool {
     let Some(c) = it.card else { return false };
-    let prev = g.answered.replace(Some(it.id));
-    let ok = counter_ok_read(g, ctr, c);
-    g.answered.set(prev);
-    ok
+    counter_ok_characteristics(g, ctr, c, spell_characteristics(g, it))
 }
 
 /// can counterspell ctr counter spell c (its `ctr` tag's restriction): the one being answered, else any of that card on
@@ -2557,20 +2563,33 @@ pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
 }
 
 fn counter_ok_read(g: &Game, ctr: CardId, c: CardId) -> bool {
+    let facts = answered_item(g, c)
+        .map_or_else(|| super::spell_modes::characteristics(g, c, &Ctx::default()), |it| spell_characteristics(g, it));
+    counter_ok_characteristics(g, ctr, c, facts)
+}
+
+fn counter_ok_characteristics(
+    g: &Game,
+    ctr: CardId,
+    c: CardId,
+    facts: (crate::cards::Types, crate::cards::Colors, u32),
+) -> bool {
+    use crate::cards::Types;
     let d = g.db.get(c);
+    let (ty, colors, mv) = facts;
+    let creature = ty.has(Types::CREATURE);
+    let instant_sorcery = ty.has(Types::INSTANT.union(Types::SORCERY));
     match g.db.get(ctr).tags.str(Tag::Ctr) {
         Some("any") => true,
-        Some("nc") => !d.creature,
-        Some("ise") => d.instant || d.sorcery || (d.types.has(crate::cards::Types::ENCHANTMENT) && !d.creature),
-        Some("is") => d.instant || d.sorcery, // Muddle the Mixture
-        Some("mv4") => stack_mv(g, c) >= 4,
-        Some("cre") => d.creature,
-        Some("mv1") => stack_mv(g, c) == 1,                       // Mental Misstep
-        Some("cre2") => d.creature && (d.pow <= 2 || d.tgh <= 2), // Stern Scolding
-        Some("blue") => d.colors.has('U'),                        // Pyroblast / Red Elemental Blast
-        Some("crleg") => d.creature || d.tag(Tag::Leg),           // Icy Reception: creature or legendary spell
-        // Disrupting Shoal counters a spell only if its mana value is X. The AI always chooses X equal to the spell's
-        // mana value (`counter_cost`; the pitch needs a blue card of that value, `t6_counters::shoal_pitch`).
+        Some("nc") => !creature,
+        Some("ise") => instant_sorcery || (ty.has(Types::ENCHANTMENT) && !creature),
+        Some("is") => instant_sorcery,
+        Some("mv4") => mv >= 4,
+        Some("cre") => creature,
+        Some("mv1") => mv == 1,
+        Some("cre2") => creature && (d.pow <= 2 || d.tgh <= 2),
+        Some("blue") => colors.has('U'),
+        Some("crleg") => creature || (ty == d.types && d.tag(Tag::Leg)),
         Some("mvx") => true,
         _ => false,
     }
@@ -3171,7 +3190,8 @@ fn resolve_counter_with(
     crate::glog!(g, "    {} counters {} with {}", g.player(q).name, g.db.get(c).name, g.db.get(ctr).name);
     counter_side_effects(g, q, p, ctr)?;
     if &*g.db.get(ctr).name == "Mana Drain" {
-        g.player_mut(q).drain_mana += mv_with_x(g, c, t.ctx.x);
+        let mv = spell_characteristics(g, &t).2;
+        g.player_mut(q).drain_mana += mv;
     }
     g.player_mut(p).stat("spells_countered", 1);
     g.last_counter = Some(ctr);
