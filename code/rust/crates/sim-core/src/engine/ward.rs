@@ -276,7 +276,10 @@ fn picks(g: &Game, actor: PlayerId, ranked: &[(PermId, usize)], max: &[usize], a
         }
         let now = paid.as_ref().unwrap_or(g);
         // (a ward already paid for this spell or ability is not paid again)
-        if now.perm(m).owner != actor && has_ward(now, m) && crate::engine::damage::ward_paid(now, actor, m) != Some(true) {
+        if now.perm(m).owner != actor
+            && has_ward(now, m)
+            && crate::engine::damage::ward_paid(now, actor, m) != Some(true)
+        {
             if person {
                 let n = mana + mana_ward(g, m);
                 if n > 0 && !crate::human::mana::can_tap_to_pay(g, actor, n, "") {
