@@ -1032,7 +1032,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "with two charge counters (`precondition`) the person is offered the three modes as separate abilities in the \"which ability?\" menu (+2/+2, -1/-1, gain 2 life) and picks one there, so no further question follows; the probe skips that menu when it looks for what the person was asked (`cards_kr_model.rs` drives each mode)",
     ),
     (
-        "noctis: Karn, Scion of Urza (Activate(0))",
+        "captain_sisay: Karn, Scion of Urza (Activate(0))",
         "the +1 asks an opponent which revealed card goes to your hand; the opponent is an AI seat, so the person controlling Karn has no further choice (human/walkers.rs karn_su_plus)",
     ),
     (

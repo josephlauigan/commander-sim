@@ -75,7 +75,8 @@ A Selesnya (green-white) Bracket 3 deck built around one ability: Captain Sisay'
 | Small creatures, or a life race | Umezawa's Jitte ({2}, equip {2}) | Counters need combat damage from the carrier. |
 | Counterspells or instant tricks before your big turn | Dragonlord Dromoka ({4}{G}{W}, 5/7 flying lifelink) | Cannot be countered; opponents cannot cast spells on your turn. |
 | An alpha strike that chump blockers would stop | Mirri, Weatherlight Duelist ({1}{G}{W}) | Each opponent blocks with at most one creature. Cast her a turn ahead. |
-| Tokens or enters triggers to double | Mondrak, Elspeth, Storm Slayer or Elesh Norn | See "The packages". |
+| Tokens or enters triggers to double | Elspeth, Storm Slayer or Elesh Norn | See "The packages". |
+| Short of cards, with the board stable | Karn, Scion of Urza ({4}) | A card every turn that does not need Sisay alive. He grows Yoshimaru as he enters. |
 
 ### The packages
 
@@ -91,8 +92,8 @@ The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot 
   - **The Mind Stone** ({1}{W}) is an indestructible white rock. Harnessed ({5}{W}, {T}), it blinks another nonland permanent of yours at each of your end steps.
   - **Badgermole Cub** ({1}{G}) earthbends a land (a 0/0 hasty creature land with a counter) and adds {G} whenever you tap a creature for mana. It supplies its own mana creature. A land tapped to cast the Cub stays tapped: a turn-two Cub usually improves turn three's mana.
 - **Legendary answers (5):** Loran of the Third Path, Shalai, Voice of Plenty, Thalia, Heretic Cathar, Urza's Ruinous Blast, Umezawa's Jitte. What Sisay fetches for a problem. Shalai also has {4}{G}{G}: a +1/+1 counter on each creature you control.
-- **Doublers (3):** Mondrak, Glory Dominus, Elspeth, Storm Slayer, Elesh Norn, Mother of Machines. All three are legendary. Keep the package floors at three doublers, eight mana creatures and seven Elves.
-  - Mondrak ({2}{W}{W}, 4/4) and Storm Slayer double your tokens: Elspeth Soldiers, Castle Ardenvale Humans and Tireless Tracker's Clues. {1}{W/P}{W/P} and two sacrificed artifacts or creatures put an indestructible counter on Mondrak.
+- **Doublers (2):** Elspeth, Storm Slayer, Elesh Norn, Mother of Machines. Both are legendary. Keep the package floors at two doublers, eight mana creatures and seven Elves.
+  - Storm Slayer ({3}{W}{W}) doubles your tokens: Elspeth Soldiers, Castle Ardenvale Humans, Tireless Tracker's Clues and Karn's Constructs.
   - Storm Slayer also makes a Soldier (+1), puts a +1/+1 counter on each of your creatures and gives them flying until your next turn (0), or removes a threat (-3).
   - Elesh Norn ({4}{W}, 4/7 vigilance) doubles your triggers from permanents entering (Yoshimaru, Loran, Eternal Witness, Craterhoof Behemoth, Cathars' Crusade) and stops the opponents' ones.
 - **Legendary threats (4):** Black Panther, Wakandan King, Mirri, Weatherlight Duelist, Dragonlord Dromoka, Elspeth, Sun's Champion.
@@ -103,7 +104,9 @@ The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot 
 - **Tutors (6):** Worldly Tutor, Natural Order, Eladamri's Call, Finale of Devastation, Chord of Calling, Birthing Pod. They find creatures (see "What to tutor for"); Sisay is the seventh.
 - **Removal (7):** Path to Exile, Generous Gift, Song of the Dryads, Darksteel Mutation, Ultima, All-Fates Stalker, Reclamation Sage. See "Removal".
 - **Protection (7):** Mother of Runes, Heroic Intervention, Akroma's Will, Restoration Angel, Sunpearl Kirin, Privileged Position, Sphere of Safety. See "Protection".
-- **Cards and value (9):** Sword of Forge and Frontier, Sylvan Library, Guardian Project, Tireless Tracker, Satyr Wayfinder, Icetill Explorer, Eternal Witness, Conclave Mentor, Elven Chorus.
+- **Cards and value (10):** Karn, Scion of Urza, Sword of Forge and Frontier, Sylvan Library, Guardian Project, Tireless Tracker, Satyr Wayfinder, Icetill Explorer, Eternal Witness, Conclave Mentor, Elven Chorus.
+  - **Karn, Scion of Urza** ({4}, loyalty 5, legendary): +1: reveal two cards, an opponent picks which goes to your hand, the other is exiled with a silver counter; -1: take a silver-counter card to hand; -2: a 0/0 Construct with +1/+1 for each artifact you control (it counts itself).
+    Sisay finds him, any mana casts him, and he stays after Ultima and Urza's Ruinous Blast. Use the +1 and -1 for cards; the Construct is a blocker when he is attacked.
   - **Sword of Forge and Frontier** ({3}, equip {2}): +2/+2 and protection from red and from green. When the equipped creature deals combat damage to a player, exile the top two cards of your library; you may play them this turn, and you may play an additional land. It is not legendary, so Sisay cannot fetch it.
   - Elven Chorus gives every creature "{T}: Add one mana of any color" and lets you cast creature spells from the top of your library.
   - Guardian Project draws when a nontoken creature enters with no matching name among your other creatures or creature cards in your graveyard; the draw is not optional.
@@ -151,8 +154,8 @@ Sisay finds legendary cards of any type. The other six tutors find creatures, an
 - **Eladamri's Call** ({G}{W}, instant): any creature, to hand.
 - **Chord of Calling** ({X}{G}{G}{G}, instant, convoke): a creature of mana value X or less, onto the battlefield.
 - **Finale of Devastation** ({X}{G}{G}): a creature of mana value X or less from library or graveyard, onto the battlefield.
-- **Natural Order** (sacrifice a green creature): a green creature card, onto the battlefield: Craterhoof Behemoth, Seedborn Muse, Selvala, Dragonlord Dromoka, Black Panther or Reki. Not Mondrak, Elesh Norn, Shalai, Thalia, Loran or Yoshimaru (no green).
-- **Birthing Pod** ({3}{G/P}; {1}{G/P}, {T}, sacrifice a creature; sorcery speed): a creature with mana value exactly one higher. A three-drop becomes Mondrak or Shalai; a four-drop becomes Seedborn Muse or Elesh Norn; a five-drop becomes Dromoka.
+- **Natural Order** (sacrifice a green creature): a green creature card, onto the battlefield: Craterhoof Behemoth, Seedborn Muse, Selvala, Dragonlord Dromoka, Black Panther or Reki. Not Elesh Norn, Shalai, Thalia, Loran or Yoshimaru (no green).
+- **Birthing Pod** ({3}{G/P}; {1}{G/P}, {T}, sacrifice a creature; sorcery speed): a creature with mana value exactly one higher. A three-drop becomes Shalai or Restoration Angel; a four-drop becomes Seedborn Muse or Elesh Norn; a five-drop becomes Dromoka.
 
 ### Protecting the engine
 
@@ -217,7 +220,7 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 - **Sources:** 19 lands make {G} (11 Forests, Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage, Evolving Wilds, Boseiju). 21 make {W} (11 Plains, Castle Ardenvale, Minas Tirith, Witch-Blessed Meadow and the same seven fixing lands). Three Tree City is counted for neither: its colour costs {2}.
 - **Ramp on top (14):** eight mana creatures (Delighted Halfling, Elvish Mystic, Llanowar Elves, Paradise Druid, Selvala, Faeburrow Elder, Priest of Titania, Elvish Archdruid), five rocks (Sol Ring, The Mind Stone, Talisman of Unity, Patriar's Seal, Relic of Legends) and Badgermole Cub.
 - **White without a land:** Paradise Druid, Selvala (she needs {G} to start), Faeburrow Elder, The Mind Stone, Talisman of Unity, Patriar's Seal, Relic of Legends, Delighted Halfling (legendary spells only) and every creature once Elven Chorus is out.
-- **Count both colours.** Sisay needs {G}{W}, Mondrak {W}{W}, Ultima {3}{W}{W}, Craterhoof {5}{G}{G}{G}.
+- **Count both colours.** Sisay needs {G}{W}, Flowering {W}{W}, Storm Slayer and Ultima {3}{W}{W}, Craterhoof {5}{G}{G}{G}.
 - **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Minas Tirith unless you control a legendary creature; Fabled Passage and Evolving Wilds (the fetched land is tapped, though Passage untaps it with four or more lands); Temple Garden unless you pay 2 life; Witch-Blessed Meadow unless you pay 3 life.
 - **Exotic Orchard** makes only colours an opponent's land could make, possibly none.
 - **Three Tree City** (legendary land): name Elf when that fits the board; another type can make more mana. It taps for {C}, or for {2} one mana of one colour for each Elf you control.
@@ -243,9 +246,9 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 
 **Lands (34).** Boseiju, Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Karn's Bastion, Minas Tirith, Path of Ancestry, Sunpetal Grove, Temple Garden, Three Tree City, 11 Forest, 11 Plains
 
-**Creatures (32).** All-Fates Stalker, Badgermole Cub, Black Panther, Wakandan King, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn, Mother of Machines, Elvish Archdruid, Elvish Mystic, Eternal Witness, Faeburrow Elder, Icetill Explorer, Llanowar Elves, Loran of the Third Path, Mirri, Weatherlight Duelist, Mondrak, Glory Dominus, Mother of Runes, Paradise Druid, Priest of Titania, Reclamation Sage, Reki, the History of Kamigawa, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Selvala, Heart of the Wilds, Shalai, Voice of Plenty, Sunpearl Kirin, Thalia, Heretic Cathar, Tireless Tracker, Witch Enchanter // Witch-Blessed Meadow, Yoshimaru, Ever Faithful
+**Creatures (31).** All-Fates Stalker, Badgermole Cub, Black Panther, Wakandan King, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn, Mother of Machines, Elvish Archdruid, Elvish Mystic, Eternal Witness, Faeburrow Elder, Icetill Explorer, Llanowar Elves, Loran of the Third Path, Mirri, Weatherlight Duelist, Mother of Runes, Paradise Druid, Priest of Titania, Reclamation Sage, Reki, the History of Kamigawa, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Selvala, Heart of the Wilds, Shalai, Voice of Plenty, Sunpearl Kirin, Thalia, Heretic Cathar, Tireless Tracker, Witch Enchanter // Witch-Blessed Meadow, Yoshimaru, Ever Faithful
 
-**Planeswalkers (2).** Elspeth, Storm Slayer, Elspeth, Sun's Champion
+**Planeswalkers (3).** Elspeth, Storm Slayer, Elspeth, Sun's Champion, Karn, Scion of Urza
 
 **Enchantments (9).** Cathars' Crusade, Darksteel Mutation, Elven Chorus, Flowering of the White Tree, Guardian Project, Privileged Position, Song of the Dryads, Sphere of Safety, Sylvan Library
 
@@ -294,11 +297,11 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Heroic Intervention
 1 Icetill Explorer
 1 Karn's Bastion
+1 Karn, Scion of Urza
 1 Llanowar Elves
 1 Loran of the Third Path
 1 Minas Tirith
 1 Mirri, Weatherlight Duelist
-1 Mondrak, Glory Dominus
 1 Mother of Runes
 1 Natural Order
 1 Overwhelming Stampede

@@ -2,16 +2,27 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 in `code/data/ownership.toml` (JD's own tagged list); 59 `have`, 19 `proxy`, no missing cards (basics excluded), none provisional.
+**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 in `code/data/ownership.toml` (JD's own tagged list); 60 `have`, 18 `proxy`, no missing cards (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
-- **Engine:** eight mana creatures, rocks and Badgermole Cub develop Captain Sisay; Thousand-Year Elixir permits immediate searches, Patriar's Seal adds an untap, and Seedborn Muse untaps the board on each opponent's turn. Sisay finds a legend payoff (Yoshimaru, Reki, Flowering, Heroes' Podium), mana or the answer the table needs. Twenty-one legendary cards in the library, including three lands, give the search useful targets across several jobs. Seven Elves include Reclamation Sage, which does not tap for mana; the three doublers are Mondrak, Elspeth, Storm Slayer and Elesh Norn.
+- **Engine:** eight mana creatures, rocks and Badgermole Cub develop Captain Sisay; Thousand-Year Elixir permits immediate searches, Patriar's Seal adds an untap, and Seedborn Muse untaps the board on each opponent's turn. Sisay finds a legend payoff (Yoshimaru, Reki, Flowering, Heroes' Podium), mana or the answer the table needs. Twenty-one legendary cards in the library, including three lands, give the search useful targets across several jobs. Seven Elves include Reclamation Sage, which does not tap for mana; the two doublers are Elspeth, Storm Slayer and Elesh Norn. Karn, Scion of Urza is a searchable card engine that works without Sisay.
 - **Wins:** a grown Yoshimaru or a team attack with Akroma's Will, Craterhoof Behemoth, Overwhelming Stampede or Finale of Devastation. A creature tutor finds Muse or Craterhoof; none finds Elixir or Seal. Urza's Ruinous Blast is a searchable reset that also exiles our nonlegendary support and disabling Auras.
 
 ## Strengths and weaknesses
 Not measured for the current list (no sim has run on it; see Tested). The strategic benefits and costs below are from card text and counts, not measured game outcomes.
 
 ## Tested
+
+### 2026-12-29: Mondrak, Glory Dominus => Karn, Scion of Urza (JD's choice; list change only, not simulated)
+- **Why:** JD wanted Mondrak in Noctis, which makes far more tokens, and a Noctis card here in return. Only four cards here make tokens for us: both Elspeths, Castle Ardenvale and Tireless Tracker.
+- **Job lost:** a token doubler on a 4/4 body. Doublers 3 => 2 (at least one in 12 cards, about turn 5: 32% => 23%); Sisay still finds both. Creatures 32 => 31, so Birthing Pod and Chord of Calling have one target fewer.
+- **Job gained:** a card every turn that works when Sisay is dead or cannot search. Karn costs only generic mana, grows Yoshimaru, draws from Reki when cast, and stays after Ultima and Urza's Ruinous Blast. The guide's cards and value package goes 9 => 10.
+- **Verdict:** neither a slot-for-slot upgrade nor a copy of a thin role: one weak doubler for card flow. Gandalf the White was the stronger card for this deck; JD chose Karn, so Noctis keeps Gandalf.
+- **Recorded minimums:** "Doublers" was min 3 (JD, 2026-12-27) and is now 2, which this swap implies; "Legendary doublers" stays at min 2 and is exactly met. All the others hold.
+- **Counts:** legendary cards in the library 21, average mana value and Game Changers (3) unchanged; {W} pips 2 fewer. Bracket 3.
+- **Ownership:** Karn is `have` (JD's copy, from Noctis); Mondrak was `proxy`. 60 have, 18 proxy. **Spellbook:** refetched, 0 included, 34 near-misses.
+- **Engine facts (after the verdict):** Karn is Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck captain_sisay --swap` with the pair (roles rules-only; `?` role tags unreviewed).
 
 ### 2026-12-28: Meltstrider Eulogist => Mother of Runes (JD's choice; list change only, not simulated)
 - **Why:** the old Lurrus deck was merged into the Mikaeus list and JD wanted Mother of Runes to keep a deck. Mana value 3 => 1.
