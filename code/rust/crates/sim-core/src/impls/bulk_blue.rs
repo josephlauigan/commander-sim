@@ -331,14 +331,10 @@ pub fn kasmina_detach(g: &mut Game, a: PermId) {
     if g.perm(a).cd.is_none_or(|c| &*g.db.get(c).name != "Kasmina's Transmutation") {
         return;
     }
-    let Some(Val::List(v)) = g.perm(a).data.get(DataKey::Held).cloned() else { return };
+    let Some(held @ Val::List(_)) = g.perm(a).data.get(DataKey::Held).cloned() else { return };
     g.perm_mut(a).data.set(DataKey::Held, Val::None);
     let Some(host) = g.perm(a).attached.filter(|&h| g.perm(h).on_bf) else { return };
-    let int = |i: usize| if let Some(Val::Int(n)) = v.get(i) { *n as i32 } else { 0 };
-    let flag = |i: usize| matches!(v.get(i), Some(Val::Bool(true)));
-    let x = g.perm_mut(host);
-    (x.pow, x.tgh) = (int(0), int(1));
-    (x.fly, x.dt, x.vig, x.lifelink) = (flag(2), flag(3), flag(4), flag(5));
+    crate::impls::rules::hand_over_base(g, a, host, &held);
     crate::engine::chars::abilities_return(g, host, a);
 }
 
