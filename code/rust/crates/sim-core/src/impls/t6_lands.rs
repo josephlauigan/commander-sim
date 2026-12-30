@@ -951,21 +951,30 @@ fn gates_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
 }
 
 /// {4}: put Gates onto the battlefield (not a land play: no land drop, no "play another land" trigger); its enter trigger
-/// phases out `target` when it is still the best choice, else the best opposing creature
-fn gates_put(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<PermId>> {
+/// phases out `target` when it is still the best choice, else the best opposing creature. False: the cost wasn't paid
+fn gates_put(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 4, "", false) || !pay(g, p, 4, "", false)? {
-        return Ok(None);
+        return Ok(false);
     }
-    let i = g.player(p).hand.iter().position(|&x| x == c).unwrap();
-    g.player_mut(p).hand.remove(i);
-    let l = crate::engine::turn::put_land(g, p, c, false)?;
-    crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(p).name);
-    let mut t = None;
-    for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) {
-        t = gates_phase(g, p, l)?;
-    }
-    crate::engine::zones::landfall(g, p)?;
-    Ok(t)
+    gates_ability(g, p, c)?;
+    Ok(true)
+}
+
+/// the {4} paid: the ability on the stack (it may be answered or copied), then the card from the hand onto the
+/// battlefield
+fn gates_ability(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    let name = "put it onto the battlefield";
+    crate::engine::stack::ability_run(g, p, None, Some(c), name, None, None, |g| {
+        let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(()) };
+        g.player_mut(p).hand.remove(i);
+        let l = crate::engine::turn::put_land(g, p, c, false)?;
+        crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(p).name);
+        for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) {
+            gates_phase(g, p, l)?;
+        }
+        crate::engine::zones::landfall(g, p)
+    })?;
+    Ok(())
 }
 
 /// q holds Talon Gates and has the {4} to put it onto the battlefield at instant speed (a person's reason to be given
@@ -985,14 +994,7 @@ pub fn gates_person(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<String>>
     if let Some(why) = crate::human::mana::pay_from_pool(g, p, 4, "") {
         return Ok(Some(format!("Can't put Talon Gates onto the battlefield. {why}")));
     }
-    let i = g.player(p).hand.iter().position(|&x| x == c).unwrap();
-    g.player_mut(p).hand.remove(i);
-    let l = crate::engine::turn::put_land(g, p, c, false)?;
-    crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(p).name);
-    for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) {
-        gates_phase(g, p, l)?;
-    }
-    crate::engine::zones::landfall(g, p)?;
+    gates_ability(g, p, c)?;
     Ok(None)
 }
 
@@ -1016,7 +1018,7 @@ fn gates_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
 }
 
 fn gates_put_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
-    Ok(gates_put(g, p, CardId(arg as u16))?.is_some() || !g.player(p).hand.contains(&CardId(arg as u16)))
+    gates_put(g, p, CardId(arg as u16))
 }
 
 fn gates_defend(
@@ -1038,25 +1040,30 @@ fn gates_defend(
     if !pay(g, d, 4, "", false)? {
         return Ok(());
     }
-    let i = g.player(d).hand.iter().position(|&x| x == c).unwrap();
-    g.player_mut(d).hand.remove(i);
-    let l = crate::engine::turn::put_land(g, d, c, false)?;
-    crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(d).name);
-    // "When this land enters, up to one target creature phases out": a triggered ability
-    for _ in 0..crate::engine::hooks::enters_trigger_times(g, d, Some(l), Some(l)) {
-        let remaining: Vec<_> = mine.iter().copied().filter(|&a| !g.perm(a).phased && g.perm(a).on_bf).collect();
-        let Some(big) = max_by(&remaining, |a| pval(g, a)).filter(|&a| pval(g, a) >= 5.0) else { break };
-        if ability_window_card(g, d, c, "target creature phases out", None, Some(big))? && g.perm(big).on_bf {
-            g.perm_mut(big).phased = true;
-            if !g.control_links.is_empty() {
-                crate::engine::control::end_links(g);
+    let mut left = atk.clone();
+    crate::engine::stack::ability_run(g, d, None, Some(c), "put it onto the battlefield", None, None, |g| {
+        let Some(i) = g.player(d).hand.iter().position(|&x| x == c) else { return Ok(()) };
+        g.player_mut(d).hand.remove(i);
+        let l = crate::engine::turn::put_land(g, d, c, false)?;
+        crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(d).name);
+        // "When this land enters, up to one target creature phases out": a triggered ability
+        for _ in 0..crate::engine::hooks::enters_trigger_times(g, d, Some(l), Some(l)) {
+            let remaining: Vec<_> = mine.iter().copied().filter(|&a| !g.perm(a).phased && g.perm(a).on_bf).collect();
+            let Some(big) = max_by(&remaining, |a| pval(g, a)).filter(|&a| pval(g, a) >= 5.0) else { break };
+            if ability_window_card(g, d, c, "target creature phases out", None, Some(big))? && g.perm(big).on_bf {
+                g.perm_mut(big).phased = true;
+                if !g.control_links.is_empty() {
+                    crate::engine::control::end_links(g);
+                }
+                g.bf_ver += 1;
+                left.retain(|&a| a != big);
+                crate::glog!(g, "    Talon Gates of Madara: {} phases out", g.perm(big).name);
             }
-            g.bf_ver += 1;
-            atk.retain(|&a| a != big);
-            crate::glog!(g, "    Talon Gates of Madara: {} phases out", g.perm(big).name);
         }
-    }
-    crate::engine::zones::landfall(g, d)
+        crate::engine::zones::landfall(g, d)
+    })?;
+    *atk = left;
+    Ok(())
 }
 
 // CODE-HERE

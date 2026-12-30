@@ -23,7 +23,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, restr
 use crate::engine::pool::Restr;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, equip_to, trigger_window};
+use crate::engine::stack::{ability_window, counter_window, equip_to, trigger_window};
 use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{
@@ -328,11 +328,15 @@ pub(crate) fn beacon_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         cname(g, cmd),
         g.player(p).tax
     );
-    if ability_window_card(g, p, cd, &format!("{} to hand", cname(g, cmd)), None, None)? && g.player(p).cmd_in_zone {
+    let name = format!("{} to hand", cname(g, cmd));
+    crate::engine::stack::ability_run(g, p, None, Some(cd), &name, None, None, |g| {
         let pl = g.player_mut(p);
-        pl.cmd_in_zone = false;
-        pl.hand.push(cmd);
-    }
+        if pl.cmd_in_zone {
+            pl.cmd_in_zone = false;
+            pl.hand.push(cmd);
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -1552,12 +1556,19 @@ fn urza_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     pay(g, p, 1, "", false)?;
     g.perm_mut(src).tapped = true;
-    if !ability_window(g, p, Some(src), "draw, then discard", None, None)? {
-        return Ok(true);
-    }
+    crate::engine::stack::ability_run(g, p, Some(src), None, "draw, then discard", None, None, |g| urza_resolve(g, p))?;
+    Ok(true)
+}
+
+/// the loot as the ability resolves
+fn urza_resolve(g: &mut Game, p: PlayerId) -> Res {
     draw(g, p, 1, false)?;
-    let hand = g.player(p).hand.clone();
-    if !hand.is_empty() {
+    let hand = crate::engine::values::hand_proper(g, p);
+    if crate::human::is_human(g, p) {
+        if let Some(x) = crate::human::gaps_t2::pick_card(g, p, &hand, "Urza: discard which card?", None)? {
+            discard_cards(g, p, &[x])?;
+        }
+    } else if !hand.is_empty() {
         let arts: Vec<CardId> = hand
             .iter()
             .copied()
@@ -1567,7 +1578,7 @@ fn urza_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         let x = min_by(pool, |c| card_worth(g, p, c, false)).unwrap();
         discard_cards(g, p, &[x])?;
     }
-    Ok(true)
+    Ok(())
 }
 
 /// Urza: whenever you discard one or more artifact cards (his ability or any other discard), create a tapped

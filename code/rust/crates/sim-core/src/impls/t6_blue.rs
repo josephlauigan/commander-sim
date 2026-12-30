@@ -23,7 +23,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
-use crate::engine::values::{colors_of, has_type, pval, untargetable};
+use crate::engine::values::{colors_of, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, discard_cards, draw, enter, make_tokens, max_by, mill, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -399,11 +399,18 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pay(g, p, 1, "UU", false)?;
     crate::glog!(g, "  {} transmutes Drift of Phantasms", g.player(p).name);
     discard_cards(g, p, &[c])?;
+    // an activated ability: on the stack, where it may be answered or copied
+    crate::engine::stack::ability_run(g, p, None, Some(c), "transmute", None, None, |g| transmute_search(g, p, c))?;
+    Ok(true)
+}
+
+/// search for a card with c's mana value, reveal it, put it into the hand, shuffle
+fn transmute_search(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let mv = g.db.get(c).cmc;
     if crate::human::is_human(g, p) {
         let pred = move |g: &Game, x: CardId| g.db.get(x).cmc == mv;
         crate::impls::t1::tutor_named(g, p, &pred, 1, "hand", "Drift of Phantasms")?;
-        return Ok(true);
+        return Ok(());
     }
     if let Some(t) = transmute_pick(g, p, mv) {
         if crate::engine::zones::take_found(g, p, t) {
@@ -416,7 +423,7 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
     }
     shuffle_library(g, p);
-    Ok(true)
+    Ok(())
 }
 
 // ================================================================== Emrakul, the Promised End

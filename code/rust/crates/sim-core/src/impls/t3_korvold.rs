@@ -43,7 +43,7 @@ use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, may_window_ask, target_window, trigger_window};
+use crate::engine::stack::{ability_window, may_window_ask, target_window, trigger_window};
 use crate::engine::values::{epow, etgh, has, indestructible, no_sac, pval, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, add_treasure, die, discard_cards, discard_index, draw, edict, enter, enter_token_copy,
@@ -267,18 +267,18 @@ fn pilferer_encore(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).gy.remove(i);
     g.player_mut(p).exile.push(c);
     crate::glog!(g, "  {} encores {}", pname(g, p), PILFERER);
-    if !ability_window_card(g, p, c, "encore", None, None)? {
-        return Ok(true);
-    }
-    let now = Val::Stamp(g.turn_stamp());
-    for _ in 0..g.opps(p).count() {
-        if let Some(t) = enter_token_copy(g, p, c)? {
-            let x = g.perm_mut(t);
-            x.sick = false;
-            x.data.set(DataKey::MustAttack, now.clone());
-            x.data.set(DataKey::EotSac, Val::Bool(true));
+    crate::engine::stack::ability_run(g, p, None, Some(c), "encore", None, None, |g| {
+        let now = Val::Stamp(g.turn_stamp());
+        for _ in 0..g.opps(p).count() {
+            if let Some(t) = enter_token_copy(g, p, c)? {
+                let x = g.perm_mut(t);
+                x.sick = false;
+                x.data.set(DataKey::MustAttack, now.clone());
+                x.data.set(DataKey::EotSac, Val::Bool(true));
+            }
         }
-    }
+        Ok(())
+    })?;
     Ok(true)
 }
 

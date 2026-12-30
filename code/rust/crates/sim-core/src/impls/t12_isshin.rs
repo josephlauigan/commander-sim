@@ -409,10 +409,15 @@ pub(crate) fn otharri_return(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(r).tapped = true;
-    remove_card(&mut g.player_mut(p).gy, c);
-    crate::glog!(g, "  {} returns {} from the graveyard", g.player(p).name, OTHARRI);
-    let m = enter(g, p, c, Enter::default())?;
-    g.perm_mut(m).tapped = true;
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return it to the battlefield", None, None, |g| {
+        if !remove_card(&mut g.player_mut(p).gy, c) {
+            return Ok(());
+        }
+        crate::glog!(g, "  {} returns {} from the graveyard", g.player(p).name, OTHARRI);
+        let m = enter(g, p, c, Enter::default())?;
+        g.perm_mut(m).tapped = true;
+        Ok(())
+    })?;
     Ok(true)
 }
 

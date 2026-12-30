@@ -17,7 +17,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana_spe
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{
     epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable,
@@ -473,11 +473,13 @@ pub(crate) fn skeleton_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay(g, p, 1, "B", false)?;
-    if ability_window_card(g, p, c, "return to the battlefield", None, None)? && remove_card(&mut g.player_mut(p).gy, c)
-    {
-        let m = enter(g, p, c, Enter::default())?;
-        g.perm_mut(m).tapped = true;
-    }
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return to the battlefield", None, None, |g| {
+        if remove_card(&mut g.player_mut(p).gy, c) {
+            let m = enter(g, p, c, Enter::default())?;
+            g.perm_mut(m).tapped = true;
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 

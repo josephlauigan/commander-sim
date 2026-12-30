@@ -251,14 +251,14 @@ pub(crate) fn earthquake_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     sac_land(g, p, l)?;
-    if crate::engine::stack::ability_window_card(g, p, c, "return it to hand", None, None)? {
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return it to hand", None, None, |g| {
         let gy = &mut g.player_mut(p).gy;
-        if let Some(i) = gy.iter().position(|&x| x == c) {
-            gy.remove(i);
-            g.player_mut(p).hand.push(c);
-            crate::glog!(g, "  {} returns {} to hand", g.player(p).name, EARTHQUAKE);
-        }
-    }
+        let Some(i) = gy.iter().position(|&x| x == c) else { return Ok(()) };
+        gy.remove(i);
+        g.player_mut(p).hand.push(c);
+        crate::glog!(g, "  {} returns {} to hand", g.player(p).name, EARTHQUAKE);
+        Ok(())
+    })?;
     Ok(true)
 }
 

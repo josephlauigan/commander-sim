@@ -298,12 +298,14 @@ pub(crate) fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay(g, p, 2, "G", false)?;
-    let gy = &mut g.player_mut(p).gy;
-    if let Some(i) = gy.iter().position(|&x| x == c) {
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return it to hand", None, None, |g| {
+        let gy = &mut g.player_mut(p).gy;
+        let Some(i) = gy.iter().position(|&x| x == c) else { return Ok(()) };
         gy.remove(i);
-    }
-    g.player_mut(p).hand.push(c);
-    crate::glog!(g, "  {} returns Crown of Skemfar to their hand", pname(g, p));
+        g.player_mut(p).hand.push(c);
+        crate::glog!(g, "  {} returns Crown of Skemfar to their hand", pname(g, p));
+        Ok(())
+    })?;
     Ok(true)
 }
 

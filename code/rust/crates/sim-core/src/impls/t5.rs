@@ -528,15 +528,33 @@ pub(crate) fn kiki_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
     }
     g.perm_mut(src).tapped = true;
     let label = format!("copy {}", g.perm(t).name);
-    if !ability_window(g, p, Some(src), &label, None, Some(t))? || !on(g, p, t) {
-        return Ok(true);
-    }
-    let cd = g.perm(t).cd.unwrap();
-    if let Some(c) = enter_token_copy(g, p, cd)? {
-        let x = g.perm_mut(c);
-        x.sick = false;
-        x.temp = true;
-    }
+    crate::engine::stack::ability_run_w(g, p, Some(src), None, &label, None, Some(t), 0.0, |g, is_copy| {
+        let mut t = t;
+        // a copy of the ability may take a new target: the person's choice
+        if is_copy && crate::human::is_human(g, p) {
+            let cs: Vec<PermId> = g
+                .player(p)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&c| g.is_creature(c) && g.perm(c).cd.is_some_and(|cd| !g.db.get(cd).tag(crate::tag::Tag::Leg)))
+                .collect();
+            let prompt = "The copy of Kiki-Jiki's ability: copy which creature?";
+            if let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &cs, Some("keep the target"))? {
+                t = x;
+            }
+        }
+        if !on(g, p, t) {
+            return Ok(());
+        }
+        let cd = g.perm(t).cd.unwrap();
+        if let Some(c) = enter_token_copy(g, p, cd)? {
+            let x = g.perm_mut(c);
+            x.sick = false;
+            x.temp = true;
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 

@@ -37,7 +37,8 @@ fn needled(g: &Game, c: CardId) -> bool {
 }
 
 /// a hook option that is an activated ability (unearth, cycling ...) and not a way to cast the card
-fn activated_label(label: &str) -> bool {
+/// an activated ability of the card, not a way to cast it
+pub fn activated_label(label: &str) -> bool {
     let l = label.to_lowercase();
     if l.starts_with("cast ") {
         return false;
@@ -267,6 +268,7 @@ fn forced_gy(g: &Game, c: CardId) -> Option<(String, Opt)> {
             forced("Otharri, Suns' Glory (return from the graveyard)", crate::impls::t12_isshin::otharri_return, n)
         }
         "Postmortem Professor" => forced("Postmortem Professor (return)", kefka::professor_go, n),
+        "Archfiend of Sorrows" => forced("unearth Archfiend of Sorrows", crate::impls::partials::archfiend_go, n),
         _ => return None,
     })
 }

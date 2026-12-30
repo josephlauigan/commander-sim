@@ -287,6 +287,15 @@ fn can_act_abilities(g: &mut Game, q: PlayerId) -> Res<bool> {
             return Ok(true);
         }
     }
+    // an ability of a card in their graveyard, with mana for the cheapest of them ({1} and a colour)
+    let have = engine::mana::total_mana(g, q, false) + g.player(q).mana.spell() + g.player(q).pool.total();
+    if have >= 2 {
+        for c in g.player(q).gy.clone() {
+            if super::alt::gy_alts(g, q, c)?.iter().any(|(_, o)| super::alt::activated_label(&o.label)) {
+                return Ok(true);
+            }
+        }
+    }
     Ok(false)
 }
 

@@ -2,9 +2,7 @@
 //! they share: the blink helpers (`blink`, `blink_value`, `flicker_worth`), `best_target_any` (Tier 3 and 4 cards use
 //! it too), evoke and the monarch's Palace Jailer.
 
-use super::common::{
-    ExileText, WalkerAb, best_opp_creature, best_opp_nonland, death_value, n_ench, oring_exile, oring_return,
-};
+use super::common::{ExileText, WalkerAb, best_opp_creature, death_value, n_ench, oring_exile, oring_return};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_card, unpack};
 use super::t1::count_type;
 use crate::cards::{CardDb, Colors, Types};
@@ -644,9 +642,28 @@ fn blink_option_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool
     }
     pay(g, p, cg, cp, false)?;
     let label = format!("blink {}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &label, None, Some(t))? && on(g, p, t) {
-        blink(g, p, t)?;
-    }
+    let (_, _, other) = blink_option_spec(cname(g, src));
+    crate::engine::stack::ability_run_w(g, p, Some(src), None, &label, None, Some(t), 0.0, |g, is_copy| {
+        let mut t = t;
+        // a copy may take a new target: the person's choice
+        if is_copy && crate::human::is_human(g, p) {
+            let cs: Vec<PermId> = g
+                .player(p)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&m| g.is_creature(m) && (m != src || !other) && !g.perm(m).phased)
+                .collect();
+            let prompt = "The copy of the blink ability: blink which creature?";
+            if let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &cs, Some("keep the target"))? {
+                t = x;
+            }
+        }
+        if on(g, p, t) {
+            blink(g, p, t)?;
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 

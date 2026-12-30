@@ -1488,7 +1488,12 @@ fn radical_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if post.is_none() && g.active == Some(p) {
         return Ok(vec![]);
     }
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) || discard_choice(g, p).is_none() {
+    let can_discard = if crate::human::is_human(g, p) {
+        !crate::engine::values::hand_proper(g, p).is_empty()
+    } else {
+        discard_choice(g, p).is_some()
+    };
+    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) || !can_discard {
         return Ok(vec![]);
     }
     Ok(vec![plan(1.7, "Radical Idea (jump-start)".into(), radical_go, c.0 as i64)])
@@ -1504,10 +1509,21 @@ fn discard_choice(g: &Game, p: PlayerId) -> Option<CardId> {
 
 fn radical_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let Some(d) = discard_choice(g, p) else { return Ok(false) };
     if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) {
         return Ok(false);
     }
+    let d = if crate::human::is_human(g, p) {
+        let cs = crate::engine::values::hand_proper(g, p);
+        let prompt = "Radical Idea (jump-start): discard which card?";
+        let picked = crate::human::gaps_t2::pick_card(g, p, &cs, prompt, Some("cancel"))?;
+        if picked.is_none() && !cs.is_empty() {
+            return Ok(true); // backed out: nothing was paid
+        }
+        picked
+    } else {
+        discard_choice(g, p)
+    };
+    let Some(d) = d else { return Ok(false) };
     pay_spell(g, p, c, 1, "U", false)?;
     discard_cards(g, p, &[d])?;
     cast_card(g, p, c, "gy", Ctx::default())?; // from the graveyard: exiled after it resolves

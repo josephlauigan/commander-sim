@@ -1386,15 +1386,20 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     pay(g, p, cost, "", false)?;
     g.perm_mut(src).tapped = true;
     let n = name(g, c).to_string();
-    if !ability_window(g, p, Some(src), &format!("cast a copy of {n}"), None, None)? {
-        return Ok(true);
-    }
+    let name = format!("cast a copy of {n}");
+    crate::engine::stack::ability_run(g, p, Some(src), None, &name, None, None, |g| scepter_copy(g, p, c, arg))?;
+    Ok(true)
+}
+
+/// Isochron Scepter's ability as it resolves
+fn scepter_copy(g: &mut Game, p: PlayerId, c: CardId, arg: i64) -> Res {
+    let n = self::name(g, c).to_string();
     // the copy is cast from exile as the ability resolves: what stops that cast stops it (Rule of Law, Drannith
     // Magistrate)
     // (and it is cast while the ability resolves, never when a sorcery could be: Teferi, Time Raveler)
     if !cast_allowed(g, p, c, "exile") || !crate::impls::line_check::instant_speed_ok(g, p) {
         crate::glog!(g, "    the copy of {} can't be cast", n);
-        return Ok(true);
+        return Ok(());
     }
     // the {2} paid for the Scepter is not mana spent on the copy
     crate::engine::cast::clear_mana_record(g);
@@ -1406,7 +1411,7 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
         cast_card(g, p, c, "copy", ctx)?;
     }
-    Ok(true)
+    Ok(())
 }
 
 /// a person casts the copy without paying its mana cost: a counterspell at a spell they pick, any other instant with the

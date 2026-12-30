@@ -533,9 +533,12 @@ fn gryff_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, 3, "W", false)?;
     crate::glog!(g, "  {} returns Gryff's Boon from the graveyard", pname(g, p));
-    if ability_window_card(g, p, c, "return to the battlefield")? && remove_card(&mut g.player_mut(p).gy, c) {
-        enter(g, p, c, Enter::default())?;
-    }
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return to the battlefield", None, None, |g| {
+        if remove_card(&mut g.player_mut(p).gy, c) {
+            enter(g, p, c, Enter::default())?;
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -1602,21 +1605,23 @@ fn archfiend_unearth(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
     Ok(vec![opt_plan(small / 3.0, "unearth Archfiend of Sorrows".into(), archfiend_go, c.0 as i64)])
 }
 
-fn archfiend_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn archfiend_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 3, "BB", false) {
         return Ok(false);
     }
     pay(g, p, 3, "BB", false)?;
-    if !ability_window_card(g, p, c, "unearth")? || !g.player(p).gy.contains(&c) {
-        return Ok(true);
-    }
-    remove_card(&mut g.player_mut(p).gy, c);
-    let m = enter(g, p, c, Enter::default())?;
-    let x = g.perm_mut(m);
-    x.sick = false;
-    x.data.set(DataKey::Unearth, Val::Bool(true));
-    crate::glog!(g, "  {} unearths Archfiend of Sorrows", pname(g, p));
+    crate::engine::stack::ability_run(g, p, None, Some(c), "unearth", None, None, |g| {
+        if !remove_card(&mut g.player_mut(p).gy, c) {
+            return Ok(());
+        }
+        let m = enter(g, p, c, Enter::default())?;
+        let x = g.perm_mut(m);
+        x.sick = false;
+        x.data.set(DataKey::Unearth, Val::Bool(true));
+        crate::glog!(g, "  {} unearths Archfiend of Sorrows", pname(g, p));
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -2722,13 +2727,15 @@ pub(crate) fn multani_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     for l in lands.into_iter().take(2) {
         crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Hand));
     }
-    if !ability_window_card(g, p, c, "return to hand")? || !g.player(p).gy.contains(&c) {
-        return Ok(true);
-    }
-    let pl = g.player_mut(p);
-    remove_card(&mut pl.gy, c);
-    pl.hand.push(c);
-    crate::glog!(g, "  {} returns Multani to hand", pname(g, p));
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return to hand", None, None, |g| {
+        let pl = g.player_mut(p);
+        if !remove_card(&mut pl.gy, c) {
+            return Ok(());
+        }
+        pl.hand.push(c);
+        crate::glog!(g, "  {} returns Multani to hand", pname(g, p));
+        Ok(())
+    })?;
     Ok(true)
 }
 

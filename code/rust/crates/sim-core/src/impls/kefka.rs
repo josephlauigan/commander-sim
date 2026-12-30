@@ -983,7 +983,7 @@ fn professor_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Pla
 }
 
 fn professor_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || !can_pay_spell(g, p, c, 1, "B", false) {
+    if post.is_none() || !can_pay(g, p, 1, "B", false) {
         return Ok(vec![]);
     }
     let fodder = professor_fodder(g, p);
@@ -1014,7 +1014,7 @@ fn professor_fodder(g: &Game, p: PlayerId) -> Option<CardId> {
 
 pub(crate) fn professor_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "B", false) {
+    if !g.player(p).gy.contains(&c) || !can_pay(g, p, 1, "B", false) {
         return Ok(false);
     }
     let fodder = if crate::human::is_human(g, p) {
@@ -1036,15 +1036,19 @@ pub(crate) fn professor_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         professor_fodder(g, p)
     };
     let Some(f) = fodder else { return Ok(false) };
-    pay_spell(g, p, c, 1, "B", false)?;
+    pay(g, p, 1, "B", false)?;
     remove_card(&mut g.player_mut(p).gy, f);
     g.player_mut(p).exile.push(f);
     crate::glog!(g, "  {} exiles {} to return Postmortem Professor", pname(g, p), cname(g, f));
-    if trigger_window(g, p, None, "Postmortem Professor returns", Some(3.0))? && remove_card(&mut g.player_mut(p).gy, c)
-    {
-        enter(g, p, c, Enter::default())?;
-    }
-    gy_left(g, p, 2)?;
+    let mut back = false;
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return it to the battlefield", Some(3.0), None, |g| {
+        if remove_card(&mut g.player_mut(p).gy, c) {
+            back = true;
+            enter(g, p, c, Enter::default())?;
+        }
+        Ok(())
+    })?;
+    gy_left(g, p, if back { 2 } else { 1 })?;
     Ok(true)
 }
 
