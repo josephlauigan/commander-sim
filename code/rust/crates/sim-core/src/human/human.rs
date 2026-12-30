@@ -458,6 +458,10 @@ fn answers_a_spell(g: &mut Game, q: PlayerId, c: CardId, zone: &str) -> Res<Opti
 /// q casts counterspell c at a spell on the stack (the top one, or one they pick when there are several it can
 /// counter). None, or why not
 pub fn cast_counterspell(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
+    if engine::counter_modes::handles(g, c) {
+        let ok = engine::counter_modes::cast_modes(g, q, c, "hand", None, None)?;
+        return Ok((!ok).then(|| "The chosen modes could not be cast.".into()));
+    }
     if card_name(g, c) == super::confluence::NAME {
         // Mystic Confluence: the three modes first; with no counter mode it is cast as a plain spell
         let Some(m) = super::confluence::modes(g, q, true)? else { return Ok(Some("Cancelled.".into())) };
@@ -1045,6 +1049,10 @@ macro_rules! pick {
 /// cast c (already checked legal): target and extra costs, pay from the pool, then the engine casts and resolves it.
 /// Choices not yet made by the player (X for now) are made automatically and reported
 fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<String>> {
+    if engine::counter_modes::handles(g, c) {
+        let ok = engine::counter_modes::cast_modes(g, p, c, intern(zone), None, None)?;
+        return Ok((!ok).then(|| "The chosen modes could not be cast.".into()));
+    }
     if engine::spell_modes::handles(g, c) {
         let ok = engine::spell_modes::cast_half(g, p, c, intern(zone), None, None)?;
         return Ok((!ok).then(|| "The chosen half could not be cast.".into()));

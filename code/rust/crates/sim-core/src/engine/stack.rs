@@ -2984,6 +2984,9 @@ fn cast_counter_spell_core(
     also: &[CardId],
     gp: Option<gycast::Gyp>,
 ) -> Res<bool> {
+    if gp.is_none() && crate::engine::counter_modes::handles(g, ctr) {
+        return crate::engine::counter_modes::cast_modes(g, q, ctr, "hand", None, Some(target));
+    }
     // (a refusal before the payment leaves no trigger waiting: `paying` may have held one for a person's payment)
     let Some(t) = item(g, target).cloned() else {
         flush_if_idle(g)?;
@@ -3298,9 +3301,6 @@ pub fn counter_side_effects(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId)
     }
     if name == "Absorb" {
         gain(g, q, 3)?;
-    }
-    if name == "Amazing Acrobatics" {
-        crate::impls::bulk_blue::acrobatics_tap(g, q)?; // its other mode: tap one or two creatures
     }
     if name == "Dismiss" || name == "Reprieve" {
         draw(g, q, 1, false)?; // Dismiss, Reprieve: ... target spell. Draw a card.

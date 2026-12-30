@@ -884,6 +884,9 @@ pub fn alania(g: &Game, p: PlayerId, c: CardId, opps: &[PlayerId]) -> Res<Option
 /// A copy of spell c (Thousand-Year Storm, Jin-Gitaxias, Ral, Return the Favor, Mizzix's Mastery): you may choose
 /// new targets for it. Returns the copy's ctx.
 pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
+    if crate::engine::counter_modes::handles(g, c) {
+        return crate::engine::counter_modes::copy_targets(g, p, c, ctx);
+    }
     if &*g.db.get(c).name == "Twinflame" {
         return super::urdragon::twinflame_copy_targets(g, p, ctx);
     }

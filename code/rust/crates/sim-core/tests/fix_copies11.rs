@@ -591,3 +591,106 @@ fn permanent_target_pickers_include_artifact_lands_and_cardless_tokens() {
     g.player_mut(P1).perms.push(token);
     assert_eq!(sim_core::impls::common::best_opp_nonland(&g, P0, |m| m == token), Some(token));
 }
+
+fn cast_other_mode(name: &str, preferred: &str, mana: &[(char, u32)]) -> Game {
+    let mut g = game();
+    perm(&mut g, P1, "Serra Angel");
+    hand(&mut g, P0, &[name]);
+    pool(&mut g, P0, mana);
+    let preferred = preferred.to_owned();
+    g.humans.add(
+        P0,
+        std::sync::Arc::new(ScriptHuman::from_fn(move |r| {
+            if r.kind == "priority" {
+                return Answer::Action(json!({"do":"pass"}));
+            }
+            Answer::Pick(r.choices.iter().position(|s| s.contains(&preferred)).unwrap_or(0))
+        })),
+    );
+    let why = sim_core::human::human::apply(&mut g, P0, &json!({"do":"cast", "card":0})).unwrap();
+    assert!(why.is_none(), "{name}: {why:?}");
+    g
+}
+
+#[test]
+fn a_person_can_cast_icy_receptions_shrink_mode_without_a_counter_window() {
+    let g = cast_other_mode("Icy Reception", "-5/-0", &[('U', 1), ('C', 1)]);
+    let m = g.player(P1).perms[0];
+    assert_eq!(g.perm(m).eot_pt.0, -5);
+    assert_eq!(values::epow(&g, m), 0);
+}
+
+#[test]
+fn a_person_can_cast_amazing_acrobatics_to_tap_without_a_counter_window() {
+    let g = cast_other_mode("Amazing Acrobatics", "Tap", &[('U', 2), ('C', 1)]);
+    assert!(g.perm(g.player(P1).perms[0]).tapped);
+}
+
+#[test]
+fn a_person_can_cast_cryptic_command_to_tap_and_draw_without_a_counter_window() {
+    let g = cast_other_mode("Cryptic Command", "Tap all creatures; draw", &[('U', 3), ('C', 1)]);
+    assert!(g.perm(g.player(P1).perms[0]).tapped);
+    assert_eq!(g.player(P0).hand.len(), 1);
+}
+
+#[test]
+fn a_person_can_cast_phantom_interference_for_its_spirit_price() {
+    let g = cast_other_mode("Phantom Interference", "Spirit", &[('U', 1), ('C', 3)]);
+    assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).token && g.perm(m).fly));
+    assert_eq!(pool_total(&g, P0), 0);
+}
+
+#[test]
+fn a_person_can_cast_warping_wail_for_a_scion_without_a_counter_window() {
+    let g = cast_other_mode("Warping Wail", "Scion", &[('C', 2)]);
+    assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).token));
+}
+
+#[test]
+fn cryptics_counter_mode_also_chooses_and_keeps_a_second_mode() {
+    let mut g = game();
+    let spell = card(&g, "Sol Ring");
+    g.stack.push(sim_core::state::StackItem {
+        id: 1,
+        controller: P1,
+        card: Some(spell),
+        ctx: Default::default(),
+        zone: "hand",
+        imp: 6.0,
+        aff: vec![],
+        generic: true,
+        kind: sim_core::state::StackKind::Spell,
+        name: "Sol Ring".into(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
+    g.stack_pushes = 1;
+    let c = hand(&mut g, P0, &["Cryptic Command"])[0];
+    pool(&mut g, P0, &[('U', 3), ('C', 1)]);
+    let h = seat(&mut g, P0, vec![by_text("draw")]);
+    assert!(sim_core::human::human::cast_counterspell(&mut g, P0, c).unwrap().is_none());
+    assert!(h.asked().iter().any(|r| r.choices.iter().any(|s| s.contains("draw"))));
+    assert_eq!(g.player(P0).hand.len(), 1);
+    assert!(g.stack[0].countered);
+}
+
+#[test]
+fn a_cryptic_copy_keeps_its_two_modes_without_a_new_choice_or_payment() {
+    let mut g = game();
+    let m = perm(&mut g, P1, "Serra Angel");
+    let c = card(&g, "Cryptic Command");
+    let h = seat(&mut g, P0, vec![]);
+    sim_core::engine::cast::copy_spell(
+        &mut g,
+        P0,
+        c,
+        Some(&sim_core::state::Ctx { mode: Some("cryptic_td"), ..Default::default() }),
+        false,
+    )
+    .unwrap();
+    assert!(g.perm(m).tapped);
+    assert_eq!(g.player(P0).hand.len(), 1);
+    assert!(!h.asked().iter().any(|r| r.kind == "choose"));
+    assert_eq!(pool_total(&g, P0), 0);
+}

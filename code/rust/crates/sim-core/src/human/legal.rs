@@ -199,7 +199,11 @@ pub fn has_other_modes(name: &str) -> bool {
 /// a counterspell and nothing else. A permanent that counters as it enters or by an ability is cast like any other.
 pub fn counters_only(g: &Game, c: CardId) -> bool {
     let d = g.db.get(c);
-    d.tag(Tag::Ctr) && !d.perm && !has_other_modes(&d.name) && !engine::spell_modes::handles(g, c)
+    d.tag(Tag::Ctr)
+        && !d.perm
+        && !has_other_modes(&d.name)
+        && !engine::spell_modes::handles(g, c)
+        && !engine::counter_modes::handles(g, c)
 }
 
 /// Can p cast c from `zone` ('hand' or 'cmd') now? Checks where it is, timing, locks and the mana in the pool.
@@ -242,6 +246,10 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     }
     if !cast::castable(g, p, c, zone) {
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
+    }
+    if engine::counter_modes::handles(g, c) {
+        return (!engine::counter_modes::available(g, p, c))
+            .then(|| format!("{name} has no payable mode with legal targets."));
     }
     if engine::spell_modes::handles(g, c) {
         return engine::spell_modes::available(g, p, c, zone)

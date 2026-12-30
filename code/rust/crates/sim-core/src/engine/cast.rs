@@ -1284,6 +1284,10 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     if zone == "copy" && &*g.db.get(c).name == "Twinflame" && crate::human::is_human(g, p) {
         return crate::human::urdragon::twinflame_tokens(g, p, &ctx.perms, Some((c, ctx)));
     }
+    if super::counter_modes::resolve(g, p, c, ctx)? {
+        to_gy_or_exile(g, p, c, ctx, zone, false);
+        return Ok(());
+    }
     if super::spell_modes::resolve(g, p, c, ctx)? {
         to_gy_or_exile(g, p, c, ctx, zone, ctx.mode == Some("adventure"));
         return Ok(());
@@ -1728,6 +1732,9 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
 /// Fresh targets for a copy of spell c ("you may choose new targets for the copy"): the best opposing permanent for
 /// removal, the lowest life total for burn that kills nothing worthwhile.
 pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx {
+    if super::counter_modes::handles(g, c) {
+        return ctx.cloned().unwrap_or_default();
+    }
     let t = &g.db.get(c).tags;
     let mut ctx = ctx.cloned().unwrap_or_default();
     if crate::engine::spell_modes::handles(g, c) {

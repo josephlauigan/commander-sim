@@ -577,6 +577,9 @@ pub fn do_cast(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>) -> Res<b
 
 /// do_cast with the spell's choices made as it is cast (a bite names its creature and target here)
 pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: Ctx) -> Res<bool> {
+    if crate::engine::counter_modes::handles(g, c) {
+        return crate::engine::counter_modes::cast_modes(g, p, c, zone.unwrap_or("hand"), ctx0.mode, ctx0.counter);
+    }
     if crate::engine::spell_modes::handles(g, c) {
         return crate::engine::spell_modes::cast_half(g, p, c, zone.unwrap_or("hand"), ctx0.mode, ctx0.target);
     }
