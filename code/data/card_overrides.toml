@@ -11114,3 +11114,10 @@ dsl = []
 paths_ok = "card code (bulk_white.rs): resolve carries out the spree modes of ctx.mode, hand_options is the AI's cast; a person's modes and extra mana are asked as it is cast (human::human)"
 status = "Approximate"
 note = "spree: all creatures lose all abilities until end of turn (+{1}), a creature you control gains indestructible (+{1}), destroy all creatures (+{3}{W}{W}); a person picks any set of the three; the AI casts it as a sweeper in its main phase or uses the indestructible-only response to protect a creature; its lose-abilities response choices remain open"
+
+# --- fix-copies-2026-12-22
+["Shelob, Child of Ungoliant"]
+dsl = []
+paths_ok = "shelob.rs: damage-event history, dies trigger and Food activation; CopyExc preserves the artifact-only Food exception and its added activation in later copies"
+status = "Partial"
+note = "Spider damage records the controller at the damage event, independently of later type/control changes; Shelob creates a Food copy when another such creature dies this turn. The added Food activation costs {2}, tapping and sacrificing, and is offered to a person and the AI. Other Spiders gain deathtouch and ward {2}. Legacy damage paths without a permanent source, including some redirects, still need exhaustive verification. Proposed, not accepted. tests/fix_copies11.rs"

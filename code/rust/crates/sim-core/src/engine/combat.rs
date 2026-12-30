@@ -99,8 +99,8 @@ pub fn good_blockers(g: &Game, q: PlayerId, a: PermId, p: PlayerId) -> Vec<PermI
     untapped_creatures(g, q)
         .filter(|&b| {
             can_block(g, b, a)
-                && (epow(g, b).saturating_mul(fiery(g, q)) >= etgh(g, a) || g.perm(b).dt)
-                && !(epow(g, a).saturating_mul(fiery(g, p)) >= etgh(g, b) || g.perm(a).dt)
+                && (epow(g, b).saturating_mul(fiery(g, q)) >= etgh(g, a) || g.perm(b).dt || kw(g, b, "deathtouch"))
+                && !(epow(g, a).saturating_mul(fiery(g, p)) >= etgh(g, b) || g.perm(a).dt || kw(g, a, "deathtouch"))
         })
         .collect()
 }
@@ -798,9 +798,9 @@ pub fn ai_blocks(
             .iter()
             .copied()
             .filter(|&b| {
-                ((epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt)
+                ((epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt || kw(g, b, "deathtouch"))
                     && !(mon_p && !counters(b) && indestructible(g, a)))
-                    && !((ap.saturating_mul(fp) >= etgh(g, b) || g.perm(a).dt)
+                    && !((ap.saturating_mul(fp) >= etgh(g, b) || g.perm(a).dt || kw(g, a, "deathtouch"))
                         && !(mon_d && !counters_a && indestructible(g, b)))
             })
             .collect();
@@ -1075,7 +1075,8 @@ fn resolve_damage(
                                 .saturating_mul(fiery(g, d))
                                 .saturating_mul(crate::engine::life::stagger_mult(g, p)),
                         ) >= if damage_step.is_some() { at } else { etgh(g, a) }
-                            || g.perm(b).dt)
+                            || g.perm(b).dt
+                            || kw(g, b, "deathtouch"))
                         && !protected_from(g, a, colors_of(g, b))
                         && !repl::no_damage(g, a)
                         && !t0(g, a);
@@ -1088,7 +1089,8 @@ fn resolve_damage(
                             d,
                             ap.saturating_mul(fiery(g, p)).saturating_mul(crate::engine::life::stagger_mult(g, d)),
                         ) >= bt
-                            || g.perm(a).dt)
+                            || g.perm(a).dt
+                            || kw(g, a, "deathtouch"))
                         && !protected_from(g, b, colors_of(g, a))
                         && !repl::no_damage(g, b)
                         && !t0(g, b);
@@ -1158,6 +1160,22 @@ fn resolve_damage(
                     }
                     if blocker_power(g) > 0 && !repl::no_damage(g, a) && !t0(g, a) && !repl::source_prevented(g, a) {
                         crate::impls::t0_giada::damaged(g, a, blocker_power(g))?;
+                    }
+                    for (src, to, k, hits) in [
+                        (a, b, ap, !(damage_step.is_none() && fb && !fa && a_dies) && !zil),
+                        (b, a, blocker_power(g), !(damage_step.is_none() && fa && !fb && b_dies)),
+                    ] {
+                        if hits
+                            && k > 0
+                            && !(g.fog == Some(g.turn_stamp()) && !g.unpreventable())
+                            && !repl::source_prevented(g, src)
+                            && !repl::no_damage(g, to)
+                            && !t0(g, to)
+                            && !protected_from(g, to, colors_of(g, src))
+                            && !cardcode::prot_vs(g, to, src)
+                        {
+                            crate::impls::shelob::damaged(g, Some(src), to, k);
+                        }
                     }
                     // --- Tiers 4/5 (urza-yawgmoth): wither: the damage is -1/-1 counters, on a creature it kills too
                     // (Necroskitter sees them); a first striker that kills its foe takes none

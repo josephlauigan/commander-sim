@@ -30,6 +30,8 @@ pub const MAX_SEATS: usize = 4;
 /// code is ported.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DataKey {
+    /// [turn stamp, controllers of Spiders that dealt this creature damage].
+    SpiderDamage,
     /// the cards a permanent exiled and an ability of it looks for (`common::exile_with`): a `Val::List` of entries
     ExiledWith,
     Abducted,
@@ -488,6 +490,9 @@ impl std::fmt::Debug for ObjectId {
 pub struct CopyExc {
     /// card types it has in addition (Copy Artifact: enchantment; Molten Duplication: artifact)
     pub add_types: Types,
+    pub only_types: Option<Types>,
+    /// The Food activation added by Shelob, a copiable ability.
+    pub food: bool,
     /// a creature type it has in addition (Mockingbird: Bird; Phantasmal Image: Illusion)
     pub add_subtype: Option<Sym>,
     /// it has ONLY this creature type (Preston's Illusions)
@@ -551,7 +556,13 @@ impl CopyExc {
     pub fn layer(self, new: CopyExc) -> CopyExc {
         let mut out = CopyExc {
             // "loses all other card types": what an earlier copy effect added goes with them
-            add_types: if new.vehicle { new.add_types } else { self.add_types.union(new.add_types) },
+            add_types: if new.vehicle || new.only_types.is_some() {
+                new.add_types
+            } else {
+                self.add_types.union(new.add_types)
+            },
+            only_types: if new.vehicle { None } else { new.only_types.or(self.only_types) },
+            food: self.food || new.food,
             add_subtype: None,
             more_subtypes: [None; 3],
             only_subtype: if new.vehicle { None } else { new.only_subtype.or(self.only_subtype) },
@@ -567,7 +578,7 @@ impl CopyExc {
             returns: self.returns || new.returns,
             shy: self.shy || new.shy,
             blinks: self.blinks || new.blinks,
-            vehicle: self.vehicle || new.vehicle,
+            vehicle: if new.only_types.is_some() { false } else { self.vehicle || new.vehicle },
             back: self.back || new.back,
             one_face: self.one_face || new.one_face,
             nameless: self.nameless || new.nameless,

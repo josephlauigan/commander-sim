@@ -52,7 +52,7 @@ pub fn make_land(g: &mut Game, m: PermId, kind: Sym, lasting: bool) -> Res<PermI
         let was = &x.land_was.as_ref().expect("just kept").perm;
         let card = was.phys.or(was.cd);
         let mut data = PermData::default();
-        for k in COUNTERS {
+        for k in COUNTERS.into_iter().chain([DataKey::SpiderDamage]) {
             if let Some(v) = was.data.get(k) {
                 data.set(k, v.clone());
             }

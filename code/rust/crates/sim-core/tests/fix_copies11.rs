@@ -768,3 +768,209 @@ fn reprieve_returning_a_counterspell_does_not_also_put_it_in_the_graveyard() {
     assert!(g.player(P0).hand.contains(&c));
     assert!(!g.player(P0).gy.contains(&c));
 }
+
+#[test]
+fn shelob_makes_a_copiable_food_with_its_own_activated_ability() {
+    for human in [false, true] {
+        let mut g = game();
+        let spider = perm(&mut g, P0, "Shelob, Child of Ungoliant");
+        let victim = perm(&mut g, P1, "Serra Angel");
+        if human {
+            seat(&mut g, P0, vec![]);
+        }
+        sim_core::human::choices::apply_damage_by(
+            &mut g,
+            P0,
+            sim_core::human::Target::Perm(victim),
+            4,
+            "Spider",
+            "ability",
+            Some((spider, false)),
+        )
+        .unwrap();
+        settle(&mut g);
+        let food = *g
+            .player(P0)
+            .perms
+            .iter()
+            .find(|&&m| g.perm(m).token && g.perm(m).name == "Serra Angel")
+            .expect("Shelob made the Food copy");
+        assert_eq!(values::ptypes(&g, food), Types::ARTIFACT);
+        assert_eq!(chars::subtypes(&g, food), ["food"]);
+        assert!(!g.is_creature(food));
+        let other = zones::token_copy_with(&mut g, P0, food, &[], Default::default()).unwrap()[0];
+        assert_eq!(values::ptypes(&g, other), Types::ARTIFACT);
+        let abs = sim_core::human::abilities::permanent_abilities(&g, P0, other);
+        let k = abs.iter().position(|a| a.label.contains("gain 3 life")).expect("the added Food ability is copiable");
+        if !human {
+            seat(&mut g, P0, vec![]);
+        }
+        pool(&mut g, P0, &[('C', 2)]);
+        let before = g.player(P0).life;
+        assert!((abs[k].act)(&mut g, P0, other).unwrap().is_none());
+        assert_eq!(g.player(P0).life, before + 3);
+        assert!(!g.perm(other).on_bf);
+    }
+}
+
+#[test]
+fn shelob_remembers_a_spiders_damage_before_it_changed_types_or_controller() {
+    let mut g = game();
+    let spider = token(&mut g, P0, 1);
+    g.perm_mut(spider).ttypes = vec!["spider"];
+    let victim = perm(&mut g, P1, "Serra Angel");
+    sim_core::human::choices::apply_damage_by(
+        &mut g,
+        P0,
+        sim_core::human::Target::Perm(victim),
+        1,
+        "Spider",
+        "ability",
+        Some((spider, false)),
+    )
+    .unwrap();
+    sim_core::engine::control::gain_control(&mut g, P1, spider, sim_core::engine::control::Duration::Permanent);
+    transform_away(&mut g, spider, "elk").unwrap();
+    perm(&mut g, P0, "Shelob, Child of Ungoliant");
+    destroy(&mut g, victim);
+    assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).token && g.perm(m).name == "Serra Angel"));
+}
+
+#[test]
+fn zero_damage_does_not_qualify_a_creature_for_shelob() {
+    let mut g = game();
+    let spider = perm(&mut g, P0, "Shelob, Child of Ungoliant");
+    let victim = perm(&mut g, P1, "Serra Angel");
+    sim_core::human::choices::apply_damage_by(
+        &mut g,
+        P0,
+        sim_core::human::Target::Perm(victim),
+        0,
+        "Spider",
+        "ability",
+        Some((spider, false)),
+    )
+    .unwrap();
+    destroy(&mut g, victim);
+    assert!(!g.player(P0).perms.iter().any(|&m| g.perm(m).token));
+}
+
+#[test]
+fn unpaid_ward_is_not_recorded_as_spider_damage_for_shelob() {
+    let mut g = game();
+    let spider = perm(&mut g, P0, "Shelob, Child of Ungoliant");
+    let victim = perm(&mut g, P1, "Bronze Guardian");
+    sim_core::engine::life::removal_damage(&mut g, P0, Some(spider), victim, 20, None).unwrap();
+    assert!(g.perm(victim).on_bf, "no mana for its ward");
+    destroy(&mut g, victim);
+    assert!(!g.player(P0).perms.iter().any(|&m| g.perm(m).token));
+}
+
+#[test]
+fn a_cardless_food_copy_enters_as_an_artifact_and_ignores_creature_token_replacements() {
+    let mut g = game();
+    perm(&mut g, P0, "Ajani's Welcome");
+    perm(&mut g, P0, "Divine Visitation");
+    perm(&mut g, P0, "Jinnie Fay, Jetmir's Second");
+    let spider = perm(&mut g, P0, "Shelob, Child of Ungoliant");
+    let victim = token(&mut g, P1, 1);
+    let life = g.player(P0).life;
+    sim_core::human::choices::apply_damage_by(
+        &mut g,
+        P0,
+        sim_core::human::Target::Perm(victim),
+        2,
+        "Spider",
+        "ability",
+        Some((spider, false)),
+    )
+    .unwrap();
+    settle(&mut g);
+    let ts = g.player(P0).perms.iter().copied().filter(|&m| g.perm(m).token).collect::<Vec<_>>();
+    assert_eq!(ts.len(), 1);
+    assert_eq!(values::ptypes(&g, ts[0]), Types::ARTIFACT);
+    assert_eq!(chars::subtypes(&g, ts[0]), ["food"]);
+    assert!(!g.is_creature(ts[0]));
+    assert_eq!(g.player(P0).life, life, "a Food entering is no creature entry");
+}
+
+#[test]
+fn explosion_pays_for_its_own_half_and_a_copy_keeps_x_and_both_targets() {
+    let mut g = game();
+    let c = hand(&mut g, P0, &["Expansion // Explosion"])[0];
+    pool(&mut g, P0, &[('U', 2), ('R', 2), ('C', 2)]);
+    seat(&mut g, P0, vec![by_text("X = 2"), by_text("Sephiroth"), by_text("Sheoldred")]);
+    assert!(sim_core::human::human::apply(&mut g, P0, &json!({"do":"cast","card":0})).unwrap().is_none());
+    assert_eq!(g.player(P1).life, 38);
+    assert_eq!(g.player(P0).hand.len(), 2);
+    assert_eq!(pool_total(&g, P0), 0);
+    sim_core::engine::cast::copy_spell(
+        &mut g,
+        P0,
+        c,
+        Some(&sim_core::state::Ctx {
+            mode: Some("explosion"),
+            x: 2,
+            face: Some(P1),
+            faces: vec![P0],
+            ..Default::default()
+        }),
+        false,
+    )
+    .unwrap();
+    assert_eq!(g.player(P1).life, 36);
+    assert_eq!(g.player(P0).hand.len(), 4);
+    assert_eq!(pool_total(&g, P0), 0);
+}
+
+#[test]
+fn settling_a_cloned_stack_releases_the_copy_resolution_frame() {
+    let mut g = game();
+    let a = perm(&mut g, P1, "Sol Ring");
+    let b = perm(&mut g, P1, "Mana Vault");
+    let c = card(&g, "Wear // Tear");
+    g.resolving = 1;
+    sim_core::engine::cast::copy_spell(
+        &mut g,
+        P0,
+        c,
+        Some(&sim_core::state::Ctx { mode: Some("wear"), target: Some(a), ..Default::default() }),
+        false,
+    )
+    .unwrap();
+    g.resolving = 0;
+    g.draining_copy = Some(g.stack[0].id);
+    let mut clone = g.clone();
+    stack::settle_stack(&mut clone).unwrap();
+    assert!(!clone.perm(a).on_bf);
+    sim_core::engine::cast::copy_spell(
+        &mut clone,
+        P0,
+        c,
+        Some(&sim_core::state::Ctx { mode: Some("wear"), target: Some(b), ..Default::default() }),
+        false,
+    )
+    .unwrap();
+    assert!(!clone.perm(b).on_bf, "the clone's next copy must not inherit a finished Rust frame");
+}
+
+#[test]
+fn spider_damage_history_stays_with_a_victim_through_a_land_face_and_animation() {
+    let mut g = game();
+    let spider = perm(&mut g, P0, "Shelob, Child of Ungoliant");
+    let victim = perm(&mut g, P1, "Serra Angel");
+    sim_core::human::choices::apply_damage_by(
+        &mut g,
+        P0,
+        sim_core::human::Target::Perm(victim),
+        1,
+        "Spider",
+        "ability",
+        Some((spider, false)),
+    )
+    .unwrap();
+    aura(&mut g, victim, "Song of the Dryads", "forest");
+    let m = sim_core::impls::lands::animate(&mut g, P1, victim, 2, 2, &[], false);
+    destroy(&mut g, m);
+    assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).token && g.perm(m).name == "Serra Angel"));
+}

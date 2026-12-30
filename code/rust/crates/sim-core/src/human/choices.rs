@@ -669,6 +669,7 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
         super::combos::mark(g, m, n); // a person's damage stays marked on the creature
         crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, n, name);
         dealt = engine::life::creature_damage(g, p, src, m, n);
+        crate::impls::shelob::damaged(g, src, m, dealt);
         crate::impls::smaug::impenetrable_damaged(g, m, dealt)?;
     }
     let x = g.perm(m);

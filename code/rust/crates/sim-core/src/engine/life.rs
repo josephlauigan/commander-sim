@@ -176,7 +176,13 @@ pub fn removal_damage(
         }
     }
     let prev = g.last_removed.take();
-    crate::engine::removal::apply_removal(g, Some(actor), m, &format!("dmg{n}"), spell)?;
+    let previous_source = g.rem_src;
+    if src.is_some() {
+        g.rem_src = src;
+    }
+    let result = crate::engine::removal::apply_removal(g, Some(actor), m, &format!("dmg{n}"), spell);
+    g.rem_src = previous_source;
+    result?;
     let hit = g.last_removed.is_some();
     if !hit {
         g.last_removed = prev;

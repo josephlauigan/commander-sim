@@ -326,6 +326,11 @@ fn remove_one(
         {
             crate::impls::smaug::impenetrable_damaged(g, m, n)?;
         }
+        if let Some(n) = dmg_amount(kind, "dmg") {
+            let by = g.rem_src;
+            let actual = crate::engine::life::creature_damage(g, actor.unwrap_or(owner), by, m, n);
+            crate::impls::shelob::damaged(g, by, m, actual);
+        }
         crate::glog!(g, "    {} ({}) is indestructible", g.perm(m).name, g.player(owner).name);
         return Ok(());
     }
@@ -382,6 +387,9 @@ pub fn apply_removal_rest_for(
     }
     crate::glog!(g, "    {} ({}) is removed: {}", g.perm(m).name, g.player(owner).name, kind);
     if let Some(n) = dmg_amount(kind, "dmg") {
+        let by = g.rem_src;
+        let actual = crate::engine::life::creature_damage(g, actor.unwrap_or(owner), by, m, n);
+        crate::impls::shelob::damaged(g, by, m, actual);
         crate::impls::t0_giada::damaged(g, m, n)?; // Metropolis Reformer
         crate::impls::smaug::impenetrable_damaged(g, m, n)?;
     }

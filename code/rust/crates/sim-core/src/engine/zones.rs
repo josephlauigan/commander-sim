@@ -390,6 +390,7 @@ pub fn token_color(key: &str) -> Colors {
 /// What tokens to make (Python's `make_tokens` keyword arguments).
 #[derive(Debug, Clone)]
 pub struct Tokens {
+    pub exc: CopyExc,
     pub n: u32,
     pub pow: i32,
     pub tgh: Option<i32>,
@@ -410,6 +411,7 @@ pub struct Tokens {
 impl Tokens {
     pub fn new(n: u32, pow: i32) -> Tokens {
         Tokens {
+            exc: CopyExc::default(),
             n,
             pow,
             tgh: None,
@@ -429,7 +431,9 @@ impl Tokens {
 
 /// p creates tokens; returns the ones that stayed on the battlefield. Python's `make_tokens`.
 pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermId>> {
-    if (spec.data.truthy(DataKey::Artifact) || spec.types.contains(&"artifact"))
+    if (spec.data.truthy(DataKey::Artifact)
+        || spec.types.contains(&"artifact")
+        || spec.exc.only_types.is_some_and(|t| t.has(Types::ARTIFACT)))
         && crate::impls::draconic_visitor::active(g, p)
     {
         return crate::impls::draconic_visitor::replace(g, p, spec.n);
@@ -442,10 +446,12 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         return Ok(out);
     }
     let (mut pw, mut tg, mut sick) = (spec.pow, spec.tgh, spec.sick);
-    if has(g, p, Tag::Jinnie) && pw < 2 && !spec.attacking {
+    if spec.exc.only_types.is_none_or(|t| t.has(Types::CREATURE)) && has(g, p, Tag::Jinnie) && pw < 2 && !spec.attacking
+    {
         (pw, tg, sick) = (2, Some(2), false); // Jinnie Fay: 2/2 Cats with haste instead
     }
-    let angels = crate::impls::t0_zurgo::divine_visitation(g, p);
+    let creature = spec.exc.only_types.is_none_or(|t| t.has(Types::CREATURE));
+    let angels = creature && crate::impls::t0_zurgo::divine_visitation(g, p);
     if angels {
         // Divine Visitation: 4/4 white Angels with flying and vigilance instead
         (pw, tg) = (4, Some(4));
@@ -456,6 +462,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         spec.color = Some(Colors::from_letters("W"));
         spec.types = vec!["angel"];
         spec.data = PermData::default();
+        spec.exc = CopyExc::default();
     }
     let color = spec.color.unwrap_or_else(|| token_color(g.player(p).key));
     for _ in 0..n {
@@ -469,6 +476,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         x.colors = color;
         x.ttypes = spec.types.clone();
         x.data = spec.data.clone();
+        stamp_exc(x, spec.exc);
         x.vig = angels;
         x.on_bf = true;
         g.enter_no += 1;
@@ -482,7 +490,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         if repl::enters_tapped(g, p, Some(m)) {
             g.perm_mut(m).tapped = true; // before the tokens' enter triggers
         }
-        if etgh(g, m) <= 0 {
+        if g.is_creature(m) && etgh(g, m) <= 0 {
             die(g, m, "sba")?;
             continue;
         }
@@ -2290,15 +2298,16 @@ pub fn token_copy_with(
         let x = crate::engine::remade::unchanged(g, src);
         let face_down = x.cd.is_some() && x.data.truthy(DataKey::Facedown);
         let carded = x.cd; // (a clone of a token with no card record is on a blank card: `copy_of_perm` reads it)
-        let creature =
-            (x.cd.is_none() || face_down || g.is_creature(src) || own.add_types.has(Types::CREATURE)) && !x.exc.vehicle;
+        let creature = (x.cd.is_none() || face_down || g.is_creature(src) || own.add_types.has(Types::CREATURE))
+            && !x.exc.vehicle
+            && own.only_types.or(x.exc.only_types).is_none_or(|t| t.has(Types::CREATURE));
         let (base_pow, base_tgh) = match x.cd {
             _ if face_down => (2, 2),
             Some(cd) if !crate::impls::t6_copies::is_blank(g, cd) => (g.db.get(cd).pow, g.db.get(cd).tgh),
             _ => (x.pow, x.tgh),
         };
         let replaced =
-            (creature && crate::impls::t0_zurgo::divine_visitation(g, p)) || (has(g, p, Tag::Jinnie) && base_pow < 2);
+            creature && (crate::impls::t0_zurgo::divine_visitation(g, p) || (has(g, p, Tag::Jinnie) && base_pow < 2));
         let made = if replaced {
             make_tokens(g, p, Tokens { tgh: Some(base_tgh), ..Tokens::new(1, base_pow) })? // not a copy
         } else if face_down || carded.is_none() {
@@ -2323,6 +2332,10 @@ pub fn token_copy_with(
                     }
                 }
             }
+            spec.exc = CopyExc {
+                nameless: face_down,
+                ..(if face_down { CopyExc::default() } else { CopyExc { revert_to: None, ..x.exc } }).layer(own)
+            };
             let made = make_tokens(g, p, spec)?; // doublers, TOKEN_CAP
             if !face_down {
                 for &t in &made {
@@ -2762,6 +2775,7 @@ fn bowmasters_apply(g: &mut Game, p: PlayerId, m: PermId, ch: &crate::engine::ch
         Tgt::Perm(b) => {
             if crate::engine::ward::pay_ward(g, p, b)? {
                 dealt = crate::engine::life::creature_damage(g, p, Some(m), b, 1);
+                crate::impls::shelob::damaged(g, Some(m), b, dealt);
                 // one damage: it dies only if that is lethal as the trigger resolves (the target was chosen earlier and
                 // may have grown), counting damage already marked on it (CR 120.3, 704.5g)
                 if etgh(g, b) <= dealt + crate::human::combos::marked(g, b) {

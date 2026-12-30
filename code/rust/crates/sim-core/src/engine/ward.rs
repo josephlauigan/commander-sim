@@ -97,7 +97,7 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
         Ok(false)
     };
     // ward {N}
-    let ward = own_ward(g, m) + cardcode::aura_ward(g, m);
+    let ward = own_ward(g, m) + cardcode::aura_ward(g, m) + 2 * crate::impls::shelob::grants(g, m);
     if ward > 0 {
         if crate::human::is_human(g, actor) {
             let prompt = format!("{}: ward {{{ward}}}: pay it or the spell or ability is countered?", shown(g, m));
@@ -174,7 +174,7 @@ fn shown(g: &Game, m: PermId) -> String {
 /// "sacrifice a legendary artifact or creature", Hexing Squelcher's "pay 2 life", Prismari's "pay 5 life" and Valgavoth's
 /// "sacrifice three nonland permanents": the wards `pay_ward` pays
 pub fn has_ward(g: &Game, m: PermId) -> bool {
-    own_ward(g, m) + cardcode::aura_ward(g, m) > 0
+    own_ward(g, m) + cardcode::aura_ward(g, m) + 2 * crate::impls::shelob::grants(g, m) > 0
         || (!g.perm(m).neutered && card_tag(g, m, Tag::Sauron))
         || crate::impls::t45_krenko::has_life_ward(g, m)
         || crate::impls::t6_scion::has_life_ward(g, m)
@@ -191,7 +191,7 @@ pub fn ward_affordable(g: &Game, actor: PlayerId, m: PermId, extra_generic: u32,
     if g.perm(m).owner == actor {
         return true;
     }
-    let ward = own_ward(g, m) + cardcode::aura_ward(g, m);
+    let ward = own_ward(g, m) + cardcode::aura_ward(g, m) + 2 * crate::impls::shelob::grants(g, m);
     if ward > 0 && !can_pay(g, actor, extra_generic + ward, pips, false) {
         return false;
     }

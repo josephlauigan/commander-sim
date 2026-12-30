@@ -211,6 +211,7 @@ fn deal(
         return Ok(());
     }
     g.mark_damaged(t);
+    crate::impls::shelob::damaged(g, Some(src), t, amount);
     if kills(g, src, amount, t, walker_src) {
         let n = if deathtouch(g, src) && !walker_src { 100_000 } else { amount };
         apply_removal(g, Some(p), t, &format!("dmg{n}"), spell)?;

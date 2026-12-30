@@ -110,6 +110,7 @@ pub fn is_creature(g: &Game, m: PermId) -> bool {
         return false;
     }
     let printed = !m.data.truthy(DataKey::LandFace) // the land face replaces the printed creature type
+        && m.exc.only_types.is_none_or(|t| t.has(Types::CREATURE))
         && !m.exc.vehicle // a Vehicle copy (Imposter Mech) is a creature only while crewed
         && ((m.token && m.cd.is_none_or(|c| g.db.get(c).creature)) // a Powerstone token is an artifact, not a creature
             || m.cd.is_some_and(|c| g.db.get(c).creature));
@@ -138,6 +139,8 @@ pub fn card_types(g: &Game, m: PermId) -> Types {
     } else {
         let base = if x.data.truthy(DataKey::LandFace) {
             Types::LAND // the back face is a land, whatever the front face's card data says
+        } else if let Some(t) = x.exc.only_types {
+            t
         } else if x.exc.vehicle {
             Types::ARTIFACT // and it has lost the copied card's other types
         } else {
@@ -307,6 +310,9 @@ pub fn has_keyword(g: &Game, m: PermId, kw: &str) -> bool {
     let x = g.perm(m);
     if loses_keyword(g, m, kw) {
         return false; // Colossus Hammer
+    }
+    if kw == "deathtouch" && crate::impls::shelob::grants(g, m) > 0 {
+        return true;
     }
     if kw == "haste" && x.data.get(DataKey::SneakAttack).is_some() {
         return true;

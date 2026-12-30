@@ -86,6 +86,7 @@ pub mod rules2;
 pub mod self_mill; // --- marchesa (2026-12-02): Liliana the Repentant, Unmarked Grave, Dark Matter Manipulator
 pub mod sephfs;
 pub mod sephfs_cards;
+pub mod shelob;
 pub mod sheoldred;
 pub mod smaug;
 pub mod snapcaster; // --- Snapcaster Mage: flashback until end of turn (Arzakon deck)
@@ -316,6 +317,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     mikaeus_recursion::register(&mut r, db)?; // --- mikaeus: Recurring Nightmare, Feign Death
     thrax_spells::register(&mut r, db)?; // --- thraximundar: Exhume, Cornered by Black Mages, Impulse, Phyrexian Metamorph
     colourless::register(&mut r, db)?; // --- E3a: Forsaken Monument
+    shelob::register(&mut r, db)?;
     intervening_if::register(&mut r, db)?; // --- PR4: last, so every hook it marks exists
     push_choice::register(&mut r, db)?; // --- T-tgt: after every hook it marks exists
     Ok(r)

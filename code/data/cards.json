@@ -127865,10 +127865,8 @@
    "ward": 2,
    "identity": "BG",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "Other Spiders you control have deathtouch and ward {2}."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 6,
     "land": false,

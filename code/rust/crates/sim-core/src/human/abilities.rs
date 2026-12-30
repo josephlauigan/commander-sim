@@ -824,9 +824,14 @@ fn copy_return(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 
 /// abilities.permanent_abilities: the abilities of permanent m
 pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
-    let Some(cd) = g.perm(m).ability_cd() else { return vec![] };
-    let d = g.db.get(cd);
     let mut out = vec![];
+    if g.perm(m).exc.food && !g.perm(m).neutered {
+        out.push(ability("{2}, {T}, Sacrifice this token: gain 3 life", |g, p, m| {
+            Ok((!crate::impls::shelob::eat(g, p, m)?).then(|| "Can't activate this Food.".into()))
+        }));
+    }
+    let Some(cd) = g.perm(m).ability_cd() else { return out };
+    let d = g.db.get(cd);
     if d.tag(Tag::Archivist) {
         out.push(ability("{U}, {T}: each player discards their hand and draws that many", archivist));
     }

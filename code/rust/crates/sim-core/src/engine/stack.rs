@@ -3281,6 +3281,8 @@ pub fn settle_stack(g: &mut Game) -> Res {
     g.exile_intent = None;
     // the same for the Doomsday line's Gifts Ungiven intent (`impls::doomsday`): a later unrelated Gifts searches normally
     g.gifts_intent = None;
+    // A playout has no Rust frame waiting to drain copies after this inherited stack settles.
+    g.draining_copy = None;
     // and Fblthp's pending-trigger count (`impls::library_out::outlet_live`): a copy made inside the trigger window settles a
     // stack with no Fblthp trigger in it, and the Rust frame that lowers the count is not in the copy
     for pl in &mut g.players {

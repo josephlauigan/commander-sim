@@ -1319,6 +1319,11 @@ fn run(
                             snapshot(g, m, ctx);
                         }
                         let amt = if g.perm(m).owner != p { eff } else { dmg };
+                        if to.sel.as_deref() != Some("target") || etgh(g, m) > amt {
+                            let actual = crate::engine::life::creature_damage(g, p, by.map(|x| x.0), m, amt);
+                            crate::impls::shelob::damaged(g, by.map(|x| x.0), m, actual);
+                        }
+
                         if etgh(g, m) <= amt {
                             if to.sel.as_deref() == Some("target") {
                                 let d = crate::engine::life::removal_damage(g, p, by.map(|x| x.0), m, dmg, spell)?;

@@ -268,6 +268,7 @@ pub fn damage_by(g: &mut Game, p: PlayerId, x: Target, n: i32, source: &str, kin
         }
         crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, n, name);
         dealt = life::creature_damage(g, p, src, m, n);
+        crate::impls::shelob::damaged(g, src, m, dealt);
     }
     let x = g.perm(m);
     let pw = crate::engine::values::ptypes(g, m).has(crate::cards::Types::PLANESWALKER);
