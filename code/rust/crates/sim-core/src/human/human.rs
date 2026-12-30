@@ -1062,9 +1062,11 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let ok = engine::spell_modes::cast_half(g, p, c, intern(zone), None, None)?;
         return Ok((!ok).then(|| "The chosen half could not be cast.".into()));
     }
-    if &*g.db.get(c).name == crate::impls::t6_redirects::MARCH && zone == "hand" {
-        crate::impls::t6_redirects::cast_march(g, p, c, None)?;
-        return Ok(None);
+    if &*g.db.get(c).name == crate::impls::t6_redirects::MARCH
+        && (zone == "hand" || zone == "gy" && engine::gycast::gyp(g, p, c).is_some())
+    {
+        let ok = crate::impls::t6_redirects::cast_march(g, p, c, None)?;
+        return Ok((!ok).then(|| "March has no payable X and legal target.".into()));
     }
     let d = g.db.get(c).clone();
     let cname = d.name.to_string();

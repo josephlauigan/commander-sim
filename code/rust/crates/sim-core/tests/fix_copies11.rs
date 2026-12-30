@@ -1215,3 +1215,32 @@ fn settling_a_copied_counterspell_executes_its_second_mode_too() {
     assert_eq!(g.player(P0).library.len(), before - 1);
     assert!(!g.player(P0).gy.contains(&card(&g, "Cryptic Command")));
 }
+
+#[test]
+fn march_from_a_graveyard_still_offers_its_optional_white_card_payment() {
+    for human in [false, true] {
+        let mut g = game();
+        let target = perm(&mut g, P1, "Grave Pact");
+        let c = card(&g, "March of Otherworldly Light");
+        g.player_mut(P0).gy.push(c);
+        let st = g.turn_stamp();
+        g.player_mut(P0).fb_grant = Some((st, vec![c]));
+        let whites = hand(&mut g, P0, &["Swords to Plowshares", "Path to Exile"]);
+        if human {
+            pool(&mut g, P0, &[('W', 1)]);
+            let h = std::sync::Arc::new(ScriptHuman::from_fn(|r| {
+                if r.kind == "priority" { Answer::Action(json!({"do":"pass"})) } else { Answer::Pick(0) }
+            }));
+            g.humans.add(P0, h);
+            assert_eq!(sim_core::human::human::cast(&mut g, P0, c, "gy").unwrap(), None);
+        } else {
+            lands(&mut g, P0, "Plains", 1, false);
+            assert!(sim_core::ai::brain::cast_removal(&mut g, P0, c, &[target], 0, None).unwrap());
+        }
+        assert!(!g.perm(target).on_bf, "human={human}");
+        assert!(g.player(P0).exile.contains(&c));
+        for w in whites {
+            assert!(g.player(P0).exile.contains(&w), "human={human}");
+        }
+    }
+}

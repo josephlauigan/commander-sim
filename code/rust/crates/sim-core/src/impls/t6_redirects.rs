@@ -473,10 +473,26 @@ pub fn march_payable(g: &Game, p: PlayerId, c: CardId, x: i32) -> bool {
 pub fn cast_march(g: &mut Game, p: PlayerId, c: CardId, preferred: Option<PermId>) -> Res<bool> {
     use crate::engine::mana;
     use crate::human::{Target, choices, legal};
-    if !g.player(p).hand.contains(&c) || !crate::engine::cast::castable(g, p, c, "hand") {
+    let gp = if g.player(p).hand.contains(&c) { None } else { crate::engine::gycast::gyp(g, p, c) };
+    let zone = match &gp {
+        Some(gp) => crate::engine::gycast::gyp_zone(gp),
+        None if g.player(p).hand.contains(&c) => "hand",
+        None => return Ok(false),
+    };
+    if !crate::engine::cast::castable(g, p, c, zone) {
         return Ok(false);
     }
     let human = crate::human::is_human(g, p);
+    let way = match &gp {
+        Some(crate::engine::gycast::Gyp::Way(w)) => Some(w),
+        _ => None,
+    };
+    let discards = if !human && let Some(w) = way {
+        let Some(cards) = crate::engine::gycast::extra_ok(g, p, w) else { return Ok(false) };
+        cards
+    } else {
+        vec![]
+    };
     let targets: Vec<_> = if human {
         legal::spell_targets(g, p, c)
             .unwrap_or_default()
@@ -587,7 +603,18 @@ pub fn cast_march(g: &mut Game, p: PlayerId, c: CardId, preferred: Option<PermId
         remove_card(&mut g.player_mut(p).hand, w);
         g.player_mut(p).exile.push(w);
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { x, target: Some(target), ..Default::default() })?;
+    let mut ctx = Ctx { x, target: Some(target), ..Default::default() };
+    if let Some(w) = way {
+        if human {
+            if !crate::engine::gycast::pay_extra_person(g, p, c, w)? {
+                return Ok(false);
+            }
+        } else {
+            crate::engine::gycast::pay_extra(g, p, w, &discards)?;
+        }
+        crate::engine::gycast::commit(w, &mut ctx);
+    }
+    crate::engine::cast::cast_card(g, p, c, zone, ctx)?;
     Ok(true)
 }
 

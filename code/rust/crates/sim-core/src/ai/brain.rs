@@ -1209,7 +1209,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     if crate::engine::spell_modes::handles(g, c) {
         return crate::engine::spell_modes::cast_half(g, p, c, "hand", None, tg.first().copied());
     }
-    if &*g.db.get(c).name == crate::impls::t6_redirects::MARCH && g.player(p).hand.contains(&c) {
+    if &*g.db.get(c).name == crate::impls::t6_redirects::MARCH {
         let legal = crate::engine::removal::targets_past_cost(g, p, "exile", "ace", false, c);
         let live: Vec<_> = tg.iter().copied().filter(|m| legal.contains(m)).collect();
         let target = max_by(&live, |m| super::values::pval_for(g, p, m));
