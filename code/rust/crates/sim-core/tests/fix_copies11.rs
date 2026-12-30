@@ -1025,3 +1025,68 @@ fn a_cast_copy_owns_exactly_one_stack_window() {
     assert!(g.stack.is_empty());
     assert!(!g.player(P0).gy.contains(&c));
 }
+
+#[test]
+fn a_forest_type_does_not_make_a_nonbasic_permanent_basic_for_removal() {
+    let mut g = game();
+    g.player_mut(P0).life = 1;
+    let victim = perm(&mut g, P1, "Serra Angel");
+    aura(&mut g, victim, "Song of the Dryads", "forest");
+    let animated = sim_core::impls::lands::animate(&mut g, P1, victim, 30, 30, &[], false);
+    g.perm_mut(animated).sick = false;
+    remade::give(&mut g, animated, Gift::FLYING, true, "test");
+    let other = perm(&mut g, P1, "Grave Pact");
+    lands(&mut g, P0, "Mountain", 3, false);
+    let spell = hand(&mut g, P0, &["Chaos Warp"])[0];
+    assert!(sim_core::ai::brain::cast_removal(&mut g, P0, spell, &[animated, other], 0, None).unwrap());
+    assert!(!g.perm(animated).on_bf, "a Forest type does not grant the basic supertype");
+}
+
+#[test]
+fn unpaid_ward_on_an_indestructible_creature_is_not_spider_damage() {
+    let mut g = game();
+    let spider = perm(&mut g, P0, "Shelob, Child of Ungoliant");
+    let victim = perm(&mut g, P1, "Bronze Guardian");
+    remade::give(&mut g, victim, Gift::INDESTRUCTIBLE, true, "test");
+    g.rem_src = Some(spider);
+    sim_core::engine::removal::apply_removal(&mut g, Some(P0), victim, "dmg20", None).unwrap();
+    assert!(g.perm(victim).data.get(sim_core::state::DataKey::SpiderDamage).is_none());
+}
+
+#[test]
+fn the_ai_can_strip_flying_to_answer_a_lethal_attack_with_showdown() {
+    let mut g = game();
+    g.player_mut(P0).life = 1;
+    let attacker = perm(&mut g, P1, "Serra Angel");
+    let blocker = token(&mut g, P0, 10);
+    assert!(!sim_core::engine::combat::blockable(&g, P0, attacker));
+    g.perm_mut(attacker).sick = false;
+    g.in_combat.push(attacker);
+    lands(&mut g, P0, "Plains", 2, false);
+    let spell = hand(&mut g, P0, &["Final Showdown"])[0];
+    assert!(sim_core::ai::brain::attack_response(&mut g, P0, P1, &[attacker]).unwrap());
+    assert!(!g.perm(attacker).fly);
+    assert!(g.perm(blocker).on_bf);
+    assert!(g.player(P0).gy.contains(&spell));
+}
+
+#[test]
+fn removal_keeps_each_member_of_a_lethal_team_before_the_value_cutoff() {
+    let mut initial = game();
+    initial.player_mut(P0).life = 5;
+    let large = perm(&mut initial, P1, "Serra Angel");
+    initial.perm_mut(large).sick = false;
+    let small = token(&mut initial, P1, 1);
+    initial.perm_mut(small).sick = false;
+    remade::give(&mut initial, small, Gift::FLYING, true, "test");
+    lands(&mut initial, P0, "Mountain", 3, false);
+    let spell = hand(&mut initial, P0, &["Chaos Warp"])[0];
+    let mut kept_small = false;
+    for seed in 1..=128 {
+        let mut g = initial.clone();
+        g.rng = sim_core::rng::Rng::from_u64(seed);
+        assert!(sim_core::ai::brain::cast_removal(&mut g, P0, spell, &[large, small], 0, None).unwrap());
+        kept_small |= !g.perm(small).on_bf;
+    }
+    assert!(kept_small, "the small attacker is also an answer to this lethal team");
+}

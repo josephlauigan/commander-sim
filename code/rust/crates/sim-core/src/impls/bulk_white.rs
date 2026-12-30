@@ -1389,6 +1389,51 @@ pub fn showdown_protect(g: &mut Game, p: PlayerId, m: PermId, kind: Sym) -> Res<
     Ok(crate::engine::values::indestructible(g, m))
 }
 
+/// Strip combat abilities only when doing so turns a lethal unblocked attack into a blockable one.
+pub fn showdown_attack(g: &mut Game, p: PlayerId, attackers: &[PermId]) -> Res<bool> {
+    if crate::human::is_human(g, p) || attackers.is_empty() {
+        return Ok(false);
+    }
+    let Some(c) = g.player(p).hand.iter().copied().find(|&c| &*g.db.get(c).name == SHOWDOWN) else { return Ok(false) };
+    let (gn, pips) = showdown_cost(g, p, c, "l");
+    if !crate::engine::cast::castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+        return Ok(false);
+    }
+    let incoming =
+        |g: &Game| {
+            attackers.iter().copied().filter(|&m| g.perm(m).on_bf && !crate::engine::combat::blockable(g, p, m)).fold(
+                0i32,
+                |n, m| {
+                    n.saturating_add(
+                        crate::engine::values::epow(g, m)
+                            .saturating_mul(if crate::engine::combat::double_strike(g, m) { 2 } else { 1 }),
+                    )
+                },
+            )
+        };
+    if incoming(g) < g.player(p).life {
+        return Ok(false);
+    }
+    let mut trial = g.clone();
+    let ms: Vec<_> = trial
+        .players
+        .iter()
+        .flat_map(|q| trial.creature_field(q.id).copied())
+        .filter(|&m| trial.is_creature(m) && !trial.perm(m).phased)
+        .collect();
+    for m in ms {
+        crate::engine::remade::apply(&mut trial, m, crate::engine::remade::Kind::Showdown, None);
+    }
+    if incoming(&trial) >= g.player(p).life {
+        return Ok(false);
+    }
+    if !pay_spell(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
+    cast_card(g, p, c, "hand", Ctx { mode: Some("l"), ..Default::default() })?;
+    Ok(true)
+}
+
 /// the mode sets the AI casts it with
 const SHOWDOWN_AI: [&str; 4] = ["lid", "ld", "id", "d"];
 

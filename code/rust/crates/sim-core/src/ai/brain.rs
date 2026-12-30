@@ -966,6 +966,9 @@ pub fn attack_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     if crate::impls::t3_marwyn::ambush_response(g, d, p, atk)? {
         return Ok(true); // --- Tier 3 (marwyn): Galadhrim Ambush
     }
+    if crate::impls::bulk_white::showdown_attack(g, d, atk)? {
+        return Ok(true);
+    }
     let gand = has(g, d, Tag::Gandalf); // Gandalf: sorceries at instant speed
     if gand && gandalf_wipe_response(g, d, p, atk)? {
         return Ok(true);
@@ -1136,14 +1139,14 @@ fn near_best(g: &Game, p: PlayerId, live: Vec<PermId>) -> Vec<(f64, PermId)> {
     let land = |m: PermId| crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND);
     let basic = |m: PermId| {
         let identity = crate::engine::zones::stands_for(g, m).unwrap_or(m);
-        land(m) && g.perm(identity).cd.is_some_and(|c| g.db.get(c).basic)
+        land(m) && g.printed(identity).cd.is_some_and(|c| g.db.get(c).basic)
     };
     let spells = live.iter().any(|&m| !land(m));
     let live: Vec<_> = live.into_iter().filter(|&m| !spells || !basic(m)).collect();
     // A value comparison cannot discard an answer to a public win or lethal attack. Keep every such answer,
     // including a small attacker in a lethal team, before comparing ordinary permanent values.
     let urgent: Vec<_> = live.iter().copied().filter(|&m| removal_urgent(g, p, m)).collect();
-    let live = if urgent.is_empty() { live } else { urgent };
+    let live = if urgent.is_empty() { live } else { urgent.clone() };
     let worth: Vec<(f64, PermId)> = live
         .into_iter()
         .map(|m| {
@@ -1161,7 +1164,7 @@ fn near_best(g: &Game, p: PlayerId, live: Vec<PermId>) -> Vec<(f64, PermId)> {
     let best = worth.iter().map(|w| w.0).fold(f64::NEG_INFINITY, f64::max);
     worth
         .into_iter()
-        .filter(|&(v, m)| v >= best - if spells && land(m) { NEAR_BEST_LAND } else { NEAR_BEST })
+        .filter(|&(v, m)| urgent.contains(&m) || v >= best - if spells && land(m) { NEAR_BEST_LAND } else { NEAR_BEST })
         .map(|(v, m)| (v / 1.5, m))
         .collect()
 }

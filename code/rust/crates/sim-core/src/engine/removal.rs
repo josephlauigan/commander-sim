@@ -318,6 +318,12 @@ fn remove_one(
         return Ok(()); // --- card-models-2: a Phantasmal Image that became the target is sacrificed
     }
     if (kind == "destroy" || kind.starts_with("dmg") && !walker_only(g, m)) && indestructible(g, m) {
+        if targets
+            && let Some(a) = actor.filter(|&a| a != owner)
+            && !crate::engine::ward::ward_cost(g, a, m)?
+        {
+            return Ok(());
+        }
         if g.perm(m).ability_name(&g.db) == "Smaug the Impenetrable"
             && let Some(n) = dmg_amount(kind, "dmg")
             && !repl::no_damage(g, m)
