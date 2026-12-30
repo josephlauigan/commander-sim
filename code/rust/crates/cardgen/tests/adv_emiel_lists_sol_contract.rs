@@ -125,6 +125,8 @@ const LEGEND_PAIRS: &[(&str, &str)] = &[
 const SWORD_PAIRS: &[(&str, &str)] = &[("Emiel the Blessed", "Sword of Forge and Frontier")];
 // 2026-12-28 (JD): Mother of Runes, JD's copy from the old Lurrus deck, for Meltstrider Eulogist.
 const MOTHER_PAIRS: &[(&str, &str)] = &[("Meltstrider Eulogist", "Mother of Runes")];
+// 2026-12-29 (JD): Karn, Scion of Urza, JD's copy from the Noctis deck, for Mondrak, which goes there.
+const KARN_PAIRS: &[(&str, &str)] = &[("Mondrak, Glory Dominus", "Karn, Scion of Urza")];
 // Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
 const LEGEND_OWNED: &[&str] = &["Yoshimaru, Ever Faithful", "Minas Tirith", "Relic of Legends"];
 
@@ -322,6 +324,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_faster_package_commander_c
         assert_eq!(expected.remove(out), Some(1), "Mother of Runes cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Mother of Runes card {incoming}");
     }
+    for &(out, incoming) in KARN_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Karn cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Karn card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     // Captain Sisay is the commander; the Sword occupies the former blink-engine slot
@@ -448,7 +454,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     // 2026-12-20 (Captain Sisay): JD said every incoming card is a proxy (not provisional); Emiel the Blessed stays his copy;
     // the eight cut cards have no row now (five were his copies, no spares file)
     assert_eq!(recorded.get("Captain Sisay"), Some(&"have"));
-    for n in ["Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Selvala, Heart of the Wilds", "Three Tree City"] {
+    for n in ["Elspeth, Storm Slayer", "Selvala, Heart of the Wilds", "Three Tree City"] {
         assert_eq!(recorded.get(n), Some(&"proxy"), "{n}");
     }
     // 2026-12-24: Master Chef (a proxy) has no row now
@@ -462,7 +468,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
     assert_eq!(recorded.get("Emiel the Blessed"), None);
-    for &(out, incoming) in MOTHER_PAIRS {
+    for &(out, incoming) in MOTHER_PAIRS.iter().chain(KARN_PAIRS) {
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
@@ -585,14 +591,14 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let removal = bullet("- **Removal (7):**");
     assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima") && removal.contains("Path to Exile"));
-    let value = bullet("- **Cards and value (9):**");
+    let value = bullet("- **Cards and value (10):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (32).**")
+        guide.contains("**Creatures (31).**")
             && guide.contains("**Sorceries (5).**")
             && guide.contains("**Instants (7).**")
     );
-    assert!(guide.contains("**Enchantments (9).**") && guide.contains("**Planeswalkers (2).**"));
+    assert!(guide.contains("**Enchantments (9).**") && guide.contains("**Planeswalkers (3).**"));
     assert!(guide.contains("**Commander (1).** Captain Sisay"));
     assert!(!guide.contains("Elder Gargaroth"));
     // Ultima: a sorcery with no engine effect (below Full: the engine cannot end the turn), so the AI never casts it.

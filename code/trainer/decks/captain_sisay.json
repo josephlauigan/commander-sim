@@ -19,7 +19,7 @@
       "feeds": {
         "tutor": "Mana gets Sisay out early and pays for the legends she finds.",
         "untap": "Thousand-Year Elixir costs {1} for each untap.",
-        "double": "The doublers cost four mana or more."
+        "double": "Both doublers cost five mana."
       }
     },
     {
@@ -28,7 +28,7 @@
       "what": "Find a legend for this board, a nonlegendary creature engine or a combat finisher.",
       "feeds": {
         "untap": "The creature tutors find Seedborn Muse.",
-        "double": "Sisay finds all three doublers, because they are legends.",
+        "double": "Sisay finds both doublers, because they are legends.",
         "finish": "Natural Order puts Craterhoof Behemoth onto the battlefield.",
         "protect": "Sisay finds Shalai or Dragonlord Dromoka.",
         "remove": "Sisay finds Loran or Umezawa's Jitte."
@@ -50,7 +50,7 @@
       "feeds": {
         "finish": "More tokens make a wider board for the winning attack.",
         "blink": "With Elesh Norn out, each of your enters triggers happens twice.",
-        "flow": "Mondrak doubles the Clues from Tireless Tracker."
+        "flow": "Elspeth, Storm Slayer doubles the Clues from Tireless Tracker."
       }
     },
     {
@@ -279,7 +279,7 @@
       "role": "A green land, or channel from hand to destroy an opposing artifact, enchantment or nonbasic land.",
       "partners": [
         "Captain Sisay",
-        "Mondrak, Glory Dominus"
+        "Reki, the History of Kamigawa"
       ],
       "bad": "Played as a land too early, you lose the answer.",
       "without": "You lose an answer that a spell counterspell cannot stop."
@@ -298,7 +298,7 @@
       "quiz": true,
       "role": "A white land that makes Human tokens late.",
       "partners": [
-        "Mondrak, Glory Dominus",
+        "Elspeth, Storm Slayer",
         "Cathars' Crusade",
         "Plains"
       ],
@@ -434,7 +434,7 @@
       "role": "Makes your legendary spells uncounterable, in any colour.",
       "partners": [
         "Captain Sisay",
-        "Mondrak, Glory Dominus"
+        "Elesh Norn, Mother of Machines"
       ],
       "bad": "Its coloured mana cannot cast nonlegendary spells.",
       "without": "Blue players can counter Sisay and the legendary doublers more easily."
@@ -518,8 +518,8 @@
         "Cathars' Crusade",
         "Karn's Bastion"
       ],
-      "bad": "At five mana she is slower than Mondrak, and attacks can kill her.",
-      "without": "You lose a doubler that is also removal."
+      "bad": "She costs five mana, and attacks can kill her.",
+      "without": "You lose the only token doubler, which is also removal."
     },
     {
       "name": "Elspeth, Sun's Champion",
@@ -536,7 +536,7 @@
       "quiz": true,
       "role": "Three Soldiers a turn, a sweeper for big creatures or a team emblem.",
       "partners": [
-        "Mondrak, Glory Dominus",
+        "Cathars' Crusade",
         "Elspeth, Storm Slayer",
         "Yoshimaru, Ever Faithful"
       ],
@@ -933,25 +933,23 @@
       "without": "Big swings get chump blocked more easily."
     },
     {
-      "name": "Mondrak, Glory Dominus",
+      "name": "Karn, Scion of Urza",
       "qty": 1,
-      "cost": "{2}{W}{W}",
+      "cost": "{4}",
       "mv": 4,
-      "type": "Legendary Creature — Phyrexian Horror",
-      "text": "If one or more tokens would be created under your control, twice that many of those tokens are created instead.\n{1}{W/P}{W/P}, Sacrifice two other artifacts and/or creatures: Put an indestructible counter on Mondrak. ({W/P} can be paid with either {W} or 2 life.)",
-      "job": "double",
-      "also": [
-        "protect"
-      ],
+      "type": "Legendary Planeswalker — Karn",
+      "text": "+1: Reveal the top two cards of your library. An opponent chooses one of them. Put that card into your hand and exile the other with a silver counter on it.\n−1: Put a card you own with a silver counter on it from exile into your hand.\n−2: Create a 0/0 colorless Construct artifact creature token with \"This token gets +1/+1 for each artifact you control.\"",
+      "job": "flow",
+      "also": [],
       "quiz": true,
-      "role": "Doubles tokens and can sacrifice two other artifacts or creatures for an indestructible counter.",
+      "role": "A legend Sisay can find that gives you a card every turn.",
       "partners": [
         "Captain Sisay",
-        "Elspeth, Sun's Champion",
-        "Tireless Tracker"
+        "Yoshimaru, Ever Faithful",
+        "Reki, the History of Kamigawa"
       ],
-      "bad": "Without tokens it is a 4/4 for four.",
-      "without": "One fewer searchable token doubler; the mana line does not need token doubling."
+      "bad": "Into a wide attacking board he dies fast.",
+      "without": "You lose a card engine that works without Sisay."
     },
     {
       "name": "Natural Order",
@@ -1668,9 +1666,9 @@
       "job": "land",
       "also": [],
       "quiz": false,
-      "role": "White source for Sisay, Mondrak and Ultima.",
+      "role": "White source for Sisay, both Elspeths and Ultima.",
       "partners": [
-        "Mondrak, Glory Dominus",
+        "Elspeth, Storm Slayer",
         "Castle Ardenvale"
       ],
       "bad": "It makes no green, so your green one-drops need another land.",
@@ -1754,7 +1752,8 @@
       "Reki, the History of Kamigawa",
       "Yoshimaru, Ever Faithful",
       "Thousand-Year Elixir",
-      "Heroes' Podium"
+      "Heroes' Podium",
+      "Karn, Scion of Urza"
     ],
     "combo": [],
     "pairs": [],
@@ -1917,12 +1916,12 @@
         "Plains",
         "Sylvan Library",
         "Elvish Mystic",
-        "Mondrak, Glory Dominus",
+        "Karn, Scion of Urza",
         "Heroic Intervention"
       ],
       "call": "keep",
-      "plan": "T1 Forest, Mystic. T2 Plains, Library. T3 Forest, Sisay. T4 search for Reki or the answer needed. Mondrak waits for another white source.",
-      "why": "Smooth mana, card quality, a doubler and protection. Sisay finds the rest.",
+      "plan": "T1 Forest, Mystic. T2 Plains, Library. T3 Forest, Sisay. T4 cast Karn, or search for Reki or the answer needed.",
+      "why": "Smooth mana, card quality, a card engine and protection. Sisay finds the rest.",
       "open": false
     },
     {
@@ -2085,7 +2084,7 @@
         "options": [
           "Flowering of the White Tree",
           "Heroes' Podium",
-          "Mondrak, Glory Dominus",
+          "Karn, Scion of Urza",
           "Thalia, Heretic Cathar"
         ],
         "best": "Flowering of the White Tree",
@@ -2093,7 +2092,7 @@
         "why": "Flowering costs {W}{W}, gives your legends +2/+1 and ward {1}, and casting it draws from Reki.",
         "wrong": {
           "Heroes' Podium": "Pumps legends but gives no ward and costs five.",
-          "Mondrak, Glory Dominus": "Doubles tokens but gives Sisay no protection.",
+          "Karn, Scion of Urza": "Gives you cards but no ward for Sisay.",
           "Thalia, Heretic Cathar": "Slows opposing entries but gives Sisay no ward."
         },
         "open": false,
@@ -2110,11 +2109,11 @@
           "Priest of Titania"
         ],
         "hand": [
-          "Mondrak, Glory Dominus"
+          "Elspeth, Storm Slayer"
         ],
         "mana": "Six untapped sources. Only the Plains makes white.",
         "tutor": "Captain Sisay",
-        "question": "You want Mondrak on the battlefield this turn. What do you fetch?",
+        "question": "You want Elspeth, Storm Slayer on the battlefield this turn. What do you fetch?",
         "options": [
           "Three Tree City",
           "Selvala, Heart of the Wilds",
@@ -2123,7 +2122,7 @@
         ],
         "best": "Three Tree City",
         "ok": [],
-        "why": "Play City naming Elf. Pay {2} and tap it: the three Elves provide three white mana, enough for Mondrak.",
+        "why": "Play City naming Elf. Pay {2} and tap it: the three Elves provide three white mana, enough for Storm Slayer's {W}{W}.",
         "wrong": {
           "Selvala, Heart of the Wilds": "She cannot tap this turn without haste.",
           "Black Panther, Wakandan King": "He makes no mana.",
@@ -2339,7 +2338,7 @@
           "Craterhoof Behemoth",
           "Eternal Witness",
           "Seedborn Muse",
-          "Mondrak, Glory Dominus"
+          "Elesh Norn, Mother of Machines"
         ],
         "best": "Seedborn Muse",
         "ok": [],
@@ -2347,7 +2346,7 @@
         "wrong": {
           "Craterhoof Behemoth": "A combat finisher.",
           "Eternal Witness": "The graveyard is empty.",
-          "Mondrak, Glory Dominus": "Token doubling does not untap Sisay."
+          "Elesh Norn, Mother of Machines": "Doubling enters triggers does not untap Sisay."
         },
         "open": false,
         "situation": "Opponent's end step; Sisay will be ready next turn."
@@ -2425,7 +2424,7 @@
       {
         "id": "m13",
         "board": [
-          "Mondrak, Glory Dominus",
+          "Mirri, Weatherlight Duelist",
           "Selvala, Heart of the Wilds",
           "Llanowar Elves",
           "Elvish Mystic",
@@ -2604,7 +2603,7 @@
         "question": "An opposing enters engine is the problem. Which legend answers it passively?",
         "options": [
           "Elspeth, Storm Slayer",
-          "Mondrak, Glory Dominus",
+          "Karn, Scion of Urza",
           "Elspeth, Sun's Champion",
           "Elesh Norn, Mother of Machines"
         ],
@@ -2613,7 +2612,7 @@
         "why": "Norn stops permanents entering from triggering opposing permanents, and doubles your Loran, Yoshimaru and Crusade enters triggers.",
         "wrong": {
           "Elspeth, Storm Slayer": "Token doubling does not stop their enters triggers.",
-          "Mondrak, Glory Dominus": "Token doubling does not stop their enters triggers.",
+          "Karn, Scion of Urza": "Gives you cards but does not stop their triggers.",
           "Elspeth, Sun's Champion": "Makes bodies but does not stop their triggers."
         },
         "open": false,
@@ -2635,21 +2634,20 @@
         "tutor": "Captain Sisay",
         "question": "You want more tokens from the cards you have out. What do you fetch?",
         "options": [
-          "Mondrak, Glory Dominus",
+          "Karn, Scion of Urza",
           "Elesh Norn, Mother of Machines",
           "Dragonlord Dromoka",
           "Black Panther, Wakandan King",
           "Elspeth, Storm Slayer"
         ],
-        "best": "Mondrak, Glory Dominus",
-        "ok": [
-          "Elspeth, Storm Slayer"
-        ],
-        "why": "Mondrak doubles Sun's Champion's +1 from three to six Soldiers. Storm Slayer also doubles them, but costs one more.",
+        "best": "Elspeth, Storm Slayer",
+        "ok": [],
+        "why": "Storm Slayer doubles Sun's Champion's +1 from three to six Soldiers, and she makes Soldiers herself.",
         "wrong": {
           "Elesh Norn, Mother of Machines": "She only repeats triggers caused by permanents entering. Loyalty abilities and upkeep triggers are not those.",
           "Black Panther, Wakandan King": "He hands out counters, not tokens.",
-          "Dragonlord Dromoka": "She adds no tokens."
+          "Dragonlord Dromoka": "She adds no tokens.",
+          "Karn, Scion of Urza": "He makes one Construct for -2 and does not double the Soldiers."
         },
         "open": false,
         "situation": "Sisay has been out since last turn."
@@ -2710,7 +2708,7 @@
         "question": "You want protection for a future attack turn. Which legend do you fetch and cast?",
         "options": [
           "Mirri, Weatherlight Duelist",
-          "Mondrak, Glory Dominus",
+          "Karn, Scion of Urza",
           "Three Tree City",
           "Dragonlord Dromoka"
         ],
@@ -2718,7 +2716,7 @@
         "ok": [],
         "why": "Dromoka cannot be countered and stops opposing spells during your turns while she stays out. Abilities remain live. Spending six leaves only two for other spells.",
         "wrong": {
-          "Mondrak, Glory Dominus": "Token doubling does not protect your turn.",
+          "Karn, Scion of Urza": "A card engine does not protect your turn.",
           "Mirri, Weatherlight Duelist": "Helps combat, not your spells.",
           "Three Tree City": "Mana does not stop counterspells."
         },

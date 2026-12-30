@@ -161,25 +161,25 @@
       "without": "Most artifacts are cast only once."
     },
     {
-      "name": "Karn, Scion of Urza",
+      "name": "Mondrak, Glory Dominus",
       "qty": 1,
-      "cost": "{4}",
+      "cost": "{2}{W}{W}",
       "mv": 4,
-      "type": "Legendary Planeswalker — Karn",
-      "text": "+1: Reveal the top two cards of your library. An opponent chooses one of them. Put that card into your hand and exile the other with a silver counter on it.\n−1: Put a card you own with a silver counter on it from exile into your hand.\n−2: Create a 0/0 colorless Construct artifact creature token with \"This token gets +1/+1 for each artifact you control.\"",
-      "job": "draw",
+      "type": "Legendary Creature — Phyrexian Horror",
+      "text": "If one or more tokens would be created under your control, twice that many of those tokens are created instead.\n{1}{W/P}{W/P}, Sacrifice two other artifacts and/or creatures: Put an indestructible counter on Mondrak. ({W/P} can be paid with either {W} or 2 life.)",
+      "job": "outlet",
       "also": [
-        "outlet"
+        "drain"
       ],
       "quiz": true,
-      "role": "A card every turn with no life paid, or a Construct that grows with your artifacts.",
+      "role": "Doubles every token you make: Treasures, Thopters, Myr, Constructs and Necron Warriors.",
       "partners": [
-        "Pactdoll Terror",
-        "Urza, Lord High Artificer",
-        "Thopter Foundry"
+        "Imotekh the Stormlord",
+        "Smothering Tithe",
+        "Sai, Master Thopterist"
       ],
-      "bad": "Into a wide attacking board it dies fast.",
-      "without": "You lose a steady source of cards."
+      "bad": "With no token maker out it is a 4/4 for four that needs {W}{W}.",
+      "without": "Fewer Treasures and artifact tokens, so less drain."
     },
     {
       "name": "Foundry Inspector",
@@ -1207,7 +1207,7 @@
       "role": "Makes Treasures when opponents draw, each one an artifact entering.",
       "partners": [
         "Pactdoll Terror",
-        "Karn, Scion of Urza",
+        "Mondrak, Glory Dominus",
         "Urza, Lord High Artificer"
       ],
       "bad": "Late, against opponents with spare mana to pay.",
@@ -1910,7 +1910,6 @@
       "The Theorist, Jace Beleren",
       "Smothering Tithe",
       "Urza, Lord High Artificer",
-      "Karn, Scion of Urza",
       "Gix, Yawgmoth Praetor"
     ],
     "combo": [],

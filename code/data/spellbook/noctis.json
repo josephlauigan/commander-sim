@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-29",
+  "fetched": "2026-12-30",
   "deck": "noctis",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "40e9fce19ac72b7baaf6d4fc69e1255ce5a1c86d283465b87f8ed587ad5ad50f",
+  "request_sha256": "a58ffa42f6dfcf3939823298d65a7999949ed7c3fda6ef8f8e742439c12368ca",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -302,6 +302,43 @@
       ]
     },
     {
+      "id": "4365-4682-7890",
+      "cards": [
+        {
+          "name": "Gleaming Splendor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Smothering Tithe",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mondrak, Glory Dominus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw for any number of players",
+        "Near-infinite Treasure tokens",
+        "Near-infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "At least two opponents cannot pay for Smothering Tithe's trigger.",
+      "mana": "{2}{W}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 8816,
+      "missing": [
+        "Gleaming Splendor"
+      ]
+    },
+    {
       "id": "4821-5803",
       "cards": [
         {
@@ -525,6 +562,44 @@
       ]
     },
     {
+      "id": "184-4365-4682",
+      "cards": [
+        {
+          "name": "Faerie Mastermind",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Smothering Tithe",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mondrak, Glory Dominus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw for all players",
+        "Near-infinite colored mana",
+        "Near-infinite colorless mana",
+        "Near-infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least three opponents. Opponents are unable to pay for Smothering Tithe's trigger.",
+      "mana": "{3}{U}",
+      "bracket": "P",
+      "legal": true,
+      "popularity": 4019,
+      "missing": [
+        "Faerie Mastermind"
+      ]
+    },
+    {
       "id": "457-1409-4840",
       "cards": [
         {
@@ -599,6 +674,33 @@
       ]
     },
     {
+      "id": "2143-4365",
+      "cards": [
+        {
+          "name": "Spawnsire of Ulamog",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mondrak, Glory Dominus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 817,
+      "missing": [
+        "Spawnsire of Ulamog"
+      ]
+    },
+    {
       "id": "2-3003",
       "cards": [
         {
@@ -623,6 +725,41 @@
       "popularity": 752,
       "missing": [
         "Ancestral Statue"
+      ]
+    },
+    {
+      "id": "457-1409-4365",
+      "cards": [
+        {
+          "name": "Urza, Lord High Artificer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Deadeye Navigator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mondrak, Glory Dominus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Deadeye Navigator paired with Urza.",
+      "mana": "{1}{U}",
+      "bracket": "S",
+      "legal": true,
+      "popularity": 548,
+      "missing": [
+        "Deadeye Navigator"
       ]
     },
     {

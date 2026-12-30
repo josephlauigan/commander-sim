@@ -11,7 +11,7 @@
 deck = "captain_sisay"
 default = "plan"
 # card engines the tutors want once no line wants a card: the untappers, the doublers and the legend payoffs (PROVISIONAL)
-engines = ["Seedborn Muse", "Thousand-Year Elixir", "Patriar's Seal", "Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Elesh Norn, Mother of Machines", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Cathars' Crusade"]
+engines = ["Seedborn Muse", "Thousand-Year Elixir", "Patriar's Seal", "Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Elesh Norn, Mother of Machines", "Elspeth, Storm Slayer", "Cathars' Crusade"]
 
 [commander]
 prio = 90
@@ -22,7 +22,7 @@ cards = ["Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Thousand-
 value = 60
 
 [[prio]]
-cards = ["Elesh Norn, Mother of Machines", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer", "Cathars' Crusade"]
+cards = ["Elesh Norn, Mother of Machines", "Elspeth, Storm Slayer", "Cathars' Crusade"]
 value = 60
 
 # Win lines, best first. Readiness only.
@@ -42,7 +42,7 @@ cards = ["Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa"]
 score = 90
 
 [[wish]]
-cards = ["Elesh Norn, Mother of Machines", "Mondrak, Glory Dominus", "Elspeth, Storm Slayer"]
+cards = ["Elesh Norn, Mother of Machines", "Elspeth, Storm Slayer"]
 when = ["lands+rocks>=4"]
 score = 85
 

@@ -34,7 +34,6 @@
 3 Island (3ed) 297
 1 Isolated Chapel (soc) 382
 1 Jidoor, Aristocratic Capital // Overture (fin) 311
-1 Karn, Scion of Urza (dom) 1
 1 Kitsa, Otterball Elite (blb) 304
 1 Liliana, the Last Hope (2x2) 333
 1 Lotho, Corrupt Shirriff (hoc) 34
@@ -42,6 +41,7 @@
 1 Marauding Blight-Priest (znr) 112
 1 Marionette Apprentice (mh3) 410
 1 Mindbreak Trap (mar) 11
+1 Mondrak, Glory Dominus (one) 23
 1 Mox Opal (2xm) 275
 1 Mycosynth Golem (slz) 350
 1 Myr Battlesphere (c18) 212

@@ -7,6 +7,16 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-29 (later): Karn, Scion of Urza => Mondrak, Glory Dominus (JD's choice; list change only, not simulated)
+- **Why:** JD wanted Mondrak in the deck that makes the most tokens. It was in Captain Sisay; Karn goes there.
+- **Job lost:** a card every turn with no life paid, and a Construct on demand. The Theorist, Archmage of Runes and Gix still draw every turn or nearly so.
+- **Job gained:** every token maker makes twice as many: Imotekh, Sai, Thopter Foundry, Myr Battlesphere, Smothering Tithe, Lotho, Deadly Dispute, Urza, Urza's Saga and Marionette Apprentice's Servo. Each extra artifact token is a Pactdoll Terror drain. With Pactdoll, Blight-Priest and Imotekh out, one graveyard cast is about 10 from each opponent (6 without Mondrak; estimate, not simulated). It is also a second way to sacrifice two artifacts at once.
+- **Costs:** it needs {W}{W} (white cards 5 => 6), does nothing for nontoken artifacts, and is not an artifact, so Noctis cannot recast it. With no token maker out it is a 4/4.
+- **Counts:** creatures 27 => 28, planeswalkers 4 => 3; artifacts (25), average mana value and Game Changers (3) unchanged. Bracket 4. Every recorded minimum holds with no number changed.
+- **Ownership:** Mondrak is `have` (JD, 2026-12-29; it was a proxy in Captain Sisay); JD confirmed its printing, one 23. Karn is `have` and moves with its printing. 84 `have`, no proxies. **Spellbook:** refetched, 0 included, 40 near-misses.
+- **Engine facts (after the verdict):** Mondrak is Partial: a 4/4 body; neither the token doubling nor the indestructible ability is modelled, so a sim would undersell it. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck noctis --swap` with the pair (roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-29: Marionette Apprentice, Mox Opal, Ornithopter and Susurian Voidborn; Bracket 3 => 4 (JD's choice; list change only, not simulated)
 - **Swaps:** Sheoldred, the Apocalypse => Marionette Apprentice; Dimir Signet => Mox Opal; Exosuit Savior => Ornithopter; Bitter Triumph => Susurian Voidborn.
 - **Why:** JD's table removes Sheoldred at once, so she was a poor drain piece for Noctis to wait for. JD wanted Mox Opal here, where it can be recast. JD was worried that the deck gains too little life for 3 life per recast; Voidborn puts back some of what Sheoldred gave.

@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-29",
+  "fetched": "2026-12-30",
   "deck": "captain_sisay",
   "commanders": [
     "Captain Sisay"
   ],
-  "request_sha256": "f113127014a508daf638600c336ce6d6a7694b598e71d371cc12c6afbf3fb7e6",
+  "request_sha256": "cfc160b5724c99a26e3d84e8b18d71c0aa7684f8c48736b3afa5d3cba536cdf3",
   "identity": "GW",
   "included": [],
   "included_by_changing_commanders": [],
@@ -33,7 +33,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 58669,
+      "popularity": 58743,
       "missing": [
         "Felidar Guardian"
       ]
@@ -66,7 +66,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 39471,
+      "popularity": 39532,
       "missing": [
         "Staff of Domination"
       ]
@@ -99,7 +99,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 35747,
+      "popularity": 35806,
       "missing": [
         "Staff of Domination"
       ]
@@ -126,7 +126,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 26962,
+      "popularity": 27031,
       "missing": [
         "Glacial Chasm"
       ]
@@ -159,7 +159,7 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 25813,
+      "popularity": 25867,
       "missing": [
         "Staff of Domination"
       ]
@@ -190,7 +190,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 23594,
+      "popularity": 23639,
       "missing": [
         "Umbral Mantle"
       ]
@@ -221,7 +221,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 20541,
+      "popularity": 20583,
       "missing": [
         "Umbral Mantle"
       ]
@@ -252,7 +252,7 @@
       "mana": "{2}{G} at most",
       "bracket": "S",
       "legal": true,
-      "popularity": 16769,
+      "popularity": 16805,
       "missing": [
         "Umbral Mantle"
       ]
@@ -281,7 +281,7 @@
       "mana": "{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 12844,
+      "popularity": 12878,
       "missing": [
         "Jumbo Cactuar"
       ]
@@ -312,7 +312,7 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 12333,
+      "popularity": 12340,
       "missing": [
         "Basking Broodscale"
       ]
@@ -339,7 +339,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10696,
+      "popularity": 10707,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -369,41 +369,9 @@
       "mana": "{2}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 10031,
+      "popularity": 10044,
       "missing": [
         "Scurry Oak"
-      ]
-    },
-    {
-      "id": "4365-5702--143",
-      "cards": [
-        {
-          "name": "Springheart Nantuko",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens",
-        "Infinite tapped land tokens"
-      ],
-      "requires": [
-        "Card that Earthbends"
-      ],
-      "prerequisites": "You have a land card in hand.\nYou are able to play a land this turn.\nYou control a land that doesn't have summoning sickness and that can tap to produce at least {G}.",
-      "mana": "{2}{G} plus enough mana to animate the land",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 6426,
-      "missing": [
-        "Springheart Nantuko"
       ]
     },
     {
@@ -431,7 +399,7 @@
       "mana": "{8}{W}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 6199,
+      "popularity": 6206,
       "missing": [
         "Storm Herd"
       ]
@@ -461,7 +429,7 @@
       "mana": "{3}{G}{G}",
       "bracket": "P",
       "legal": true,
-      "popularity": 6106,
+      "popularity": 6105,
       "missing": [
         "Herd Baloth"
       ]
@@ -491,7 +459,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5836,
+      "popularity": 5848,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -521,7 +489,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5427,
+      "popularity": 5439,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -553,7 +521,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "E",
       "legal": true,
-      "popularity": 4984,
+      "popularity": 5000,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -586,7 +554,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4301,
+      "popularity": 4313,
       "missing": [
         "Staff of Domination"
       ]
@@ -616,7 +584,7 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 4279,
+      "popularity": 4285,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -651,7 +619,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 3081,
+      "popularity": 3089,
       "missing": [
         "Temur Sabertooth"
       ]
@@ -686,7 +654,7 @@
       "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 2673,
+      "popularity": 2683,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -721,7 +689,7 @@
       "mana": "{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 2383,
+      "popularity": 2392,
       "missing": [
         "Temur Sabertooth"
       ]
@@ -756,7 +724,7 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2285,
+      "popularity": 2293,
       "missing": [
         "Temur Sabertooth"
       ]
@@ -792,36 +760,9 @@
       "mana": "{1}{G}{G}{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1029,
+      "popularity": 1033,
       "missing": [
         "The Unbeatable Squirrel Girl"
-      ]
-    },
-    {
-      "id": "2143-4365",
-      "cards": [
-        {
-          "name": "Spawnsire of Ulamog",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 817,
-      "missing": [
-        "Spawnsire of Ulamog"
       ]
     },
     {
@@ -854,7 +795,7 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 746,
+      "popularity": 744,
       "missing": [
         "Emiel the Blessed"
       ]
@@ -915,7 +856,7 @@
       "mana": "{G}, plus an additional {1} available if you do not control a creature with power 5 or greater",
       "bracket": "S",
       "legal": true,
-      "popularity": 548,
+      "popularity": 550,
       "missing": [
         "Seedcradle Witch"
       ]
@@ -942,7 +883,7 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 485,
+      "popularity": 486,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -1001,7 +942,7 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 220,
+      "popularity": 221,
       "missing": [
         "Gauntlets of Light"
       ]
@@ -1030,7 +971,7 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 153,
+      "popularity": 154,
       "missing": [
         "Aerie Ouphes"
       ]
@@ -1065,44 +1006,9 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 103,
+      "popularity": 104,
       "missing": [
         "Pili-Pala"
-      ]
-    },
-    {
-      "id": "4365-6441-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 103,
-      "missing": [
-        "Hollowhenge Overlord"
       ]
     },
     {
