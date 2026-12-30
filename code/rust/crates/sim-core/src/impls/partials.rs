@@ -648,24 +648,11 @@ fn jaxis_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if g.perm(src).owner != p {
         return Ok(());
     }
-    let copies = |g: &Game| -> Vec<PermId> {
-        let o = g.perm(src).owner;
-        g.player(o).perms.iter().copied().filter(|&m| g.perm(m).data.truthy(DataKey::JaxisCopy)).collect()
-    };
-    let blitz = g.perm(src).data.truthy(DataKey::Blitz) && on(g, p, src);
-    if !blitz && copies(g).is_empty() {
-        return Ok(());
-    }
-    if !trigger_window(g, p, Some(src), "sacrifice at end of turn", Some(2.0))? {
-        return Ok(());
-    }
-    if blitz && on(g, p, src) {
+    if g.perm(src).data.truthy(DataKey::Blitz)
+        && on(g, p, src)
+        && trigger_window(g, p, Some(src), "sacrifice at end of turn", Some(2.0))?
+    {
         die(g, src, "sac")?;
-    }
-    for m in copies(g) {
-        let o = g.perm(src).owner;
-        draw(g, o, 1, false)?;
-        leave(g, m)?;
     }
     Ok(())
 }
@@ -732,6 +719,7 @@ fn jaxis_copy_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         let y = g.perm_mut(tok);
         y.sick = false;
         y.data.set(DataKey::JaxisCopy, Val::Bool(true));
+        y.data.set(DataKey::CopySac, Val::Player(p));
     }
     Ok(true)
 }

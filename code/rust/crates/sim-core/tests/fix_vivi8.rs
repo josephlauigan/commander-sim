@@ -924,6 +924,11 @@ fn every_card_that_takes_from_a_library_on_a_board_is_flagged() {
         h.sizing = true;
         let had = (h.player(P).library.len(), h.player(Q).library.len());
         h.work_cap = h.work + 200_000;
+        // Provoke opponent-cast and own-cast triggers as well as step and death triggers.
+        let spell = card(&h, "Demonic Tutor");
+        for caster in [Q, P] {
+            sim_core::engine::cast::on_cast(&mut h, caster, spell).ok()?;
+        }
         h.step = Step::End;
         turn::end_step(&mut h, P).ok()?;
         for q in [Q, R, P] {

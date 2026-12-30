@@ -75,7 +75,7 @@ pub fn xcount(cache: &Cache, cd: &Cd) -> usize {
 /// whose library a card can take cards from with nothing to choose, read from its Oracle text: "s" its controller's, "o"
 /// another player's, both, or "" (`CardDef::takes_own`, `takes_others`). The library reserve's trial runs only for a board
 /// that holds such a card, so a doubtful text is flagged. Not a taking: an activated ability (it is chosen), a "may", and
-/// reminder text
+/// reminder text that cannot take a card
 pub fn takes(cache: &Cache, cd: &Cd) -> String {
     let Some(rec) = rec(cache, &cd.name) else { return String::new() };
     let faces = rec.get("card_faces").and_then(|f| f.as_arr()).filter(|f| !f.is_empty());
@@ -90,11 +90,8 @@ pub fn takes(cache: &Cache, cd: &Cd) -> String {
 pub fn takes_of(text: &str) -> String {
     let (mut own, mut others) = (false, false);
     for line in text.to_lowercase().lines() {
-        let mut line = line.to_string();
-        while let Some(a) = line.find('(') {
-            let b = line[a..].find(')').map_or(line.len(), |b| a + b + 1);
-            line.replace_range(a..b, "");
-        }
+        // Drawing keywords (recruit, connive, learn, blitz, cycling...) may explain the draw only
+        // in reminder text. Keep it conservatively; an extra flag only requests the exact trial.
         // "{2}, {t}: ..." and "+1: ...": a person or the AI chooses to
         let activated = line.find(':').is_some_and(|i| !line[..i].contains(['.', '"']))
             && !["when", "at ", "if "].iter().any(|w| line.starts_with(w));

@@ -145,6 +145,7 @@ fn jaxis_copies_cannot_bypass_the_draw_reserve_shortcut() {
     for _ in 0..20 {
         let m = body(&mut g, P, 1, 1);
         g.perm_mut(m).data.set(DataKey::JaxisCopy, Val::Bool(true));
+        g.perm_mut(m).data.set(DataKey::CopySac, Val::Player(P));
     }
     let w = card(&g, "Wastes");
     g.player_mut(P).library = vec![w; 22];
@@ -506,7 +507,6 @@ fn regeneration_between_double_strike_steps_removes_the_blocker_from_combat() {
 }
 
 #[test]
-#[ignore = "a8 adversarial: AI Krrik spell discount ignores locked life"]
 fn krrik_cannot_pay_a_spells_black_symbol_with_locked_life() {
     let mut g = board();
     perm(&mut g, P, "K'rrik, Son of Yawgmoth");
@@ -583,7 +583,6 @@ fn life_payment_legality_is_independent_of_survival_shelters() {
     }
 }
 #[test]
-#[ignore = "a8 adversarial: Queen of Dale recruit reminder loses its forced-draw flag"]
 fn all_oracle_forced_draw_clauses_have_a_conservative_flag() {
     // Include reminder text and keyword descriptions, in addition to the author's trigger-only scan.
     let cache: serde_json::Value = serde_json::from_str(include_str!("../../../../data/scryfall_cache.json")).unwrap();
@@ -666,7 +665,6 @@ fn krrik_with_x_kicker_flashback_and_rivaz_pays_the_combined_price() {
 }
 
 #[test]
-#[ignore = "a8 adversarial: abilityless Krrik still substitutes life for black mana"]
 fn abilityless_krrik_does_not_substitute_life_for_a_black_symbol() {
     let mut g = board();
     let m = perm(&mut g, P, "K'rrik, Son of Yawgmoth");
@@ -697,7 +695,6 @@ fn an_optional_draw_that_wins_on_empty_is_allowed() {
 }
 
 #[test]
-#[ignore = "a8 adversarial: missing recruit flag bypasses an exactly-sized reserve"]
 fn recruit_copies_cannot_bypass_the_draw_reserve_shortcut() {
     let mut g = board();
     // Twenty-four nonlegendary Helm-of-the-Host copies, with the original Queen still present.

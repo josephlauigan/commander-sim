@@ -120,3 +120,49 @@ fn all_symbol_life_and_other_life_are_checked_together() {
     g.player_mut(P).life_locked = true;
     assert!(legal::payment_ways(&g, P, c, gn, &pips, 0).is_empty());
 }
+
+#[test]
+fn reminder_keyword_draws_are_flagged() {
+    let g = board();
+    let c = card(&g, "The Queen of Dale");
+    assert!(g.db.get(c).takes_own, "recruit's draw is in reminder text");
+}
+
+#[test]
+fn a_copys_granted_death_draw_survives_its_creators_departure() {
+    use sim_core::state::{DataKey, Val};
+    let mut g = board();
+    for _ in 0..24 {
+        let m = perm(&mut g, P, "Vault Skirge");
+        g.perm_mut(m).token = true;
+        g.perm_mut(m).data.set(DataKey::JaxisCopy, Val::Bool(true));
+        g.perm_mut(m).data.set(DataKey::CopySac, Val::Player(P));
+    }
+    // Jaxis has left; the delayed sacrifice and granted dies ability belong to each copy.
+    let w = card(&g, "Wastes");
+    g.player_mut(P).library = vec![w; 25];
+    assert_eq!(guards::library_reserve(&g, P), 25);
+    assert!(!guards::may_draw(&g, P, 1));
+    g.step = Step::End;
+    turn::end_step(&mut g, P).unwrap();
+    assert_eq!(g.player(P).library.len(), 1);
+    assert!(g.player(P).perms.is_empty());
+}
+
+#[test]
+fn granted_draw_is_on_death_and_not_on_exile() {
+    use sim_core::state::{DataKey, Val};
+    for die in [true, false] {
+        let mut g = board();
+        let m = perm(&mut g, P, "Vault Skirge");
+        g.perm_mut(m).token = true;
+        g.perm_mut(m).data.set(DataKey::JaxisCopy, Val::Bool(true));
+        g.perm_mut(m).data.set(DataKey::CopySac, Val::Player(P));
+        if die {
+            zones::die(&mut g, m, "sac").unwrap();
+        } else {
+            zones::exile_perm(&mut g, m).unwrap();
+        }
+        assert_eq!(g.player(P).library.len(), if die { 99 } else { 100 });
+    }
+}

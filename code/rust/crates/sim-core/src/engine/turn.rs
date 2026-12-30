@@ -1038,7 +1038,8 @@ pub fn sacrifice_copies(g: &mut Game, due: Vec<(PlayerId, PermId)>) -> Res {
         if !g.perm(m).on_bf || g.perm(m).phased || g.perm(m).owner != q {
             continue;
         }
-        let name = format!("The Fire Crystal: sacrifice {}", g.perm(m).name);
+        let creator = if g.perm(m).data.truthy(DataKey::JaxisCopy) { "Jaxis" } else { "The Fire Crystal" };
+        let name = format!("{creator}: sacrifice {}", g.perm(m).name);
         if trigger_window(g, q, None, &name, Some(1.0))? && g.perm(m).on_bf && !g.perm(m).phased && g.perm(m).owner == q
         {
             die(g, m, "sac")?;

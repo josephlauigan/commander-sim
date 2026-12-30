@@ -1165,6 +1165,15 @@ fn die_triggers(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, selfdies: bool
             }
         }
     }
+    if creature && !g.perm(m).neutered && g.perm(m).data.truthy(DataKey::JaxisCopy) {
+        for k in 0..dies_times(g, p, m) {
+            let mut t = Trigger::new(p, Some(m), TrigAct::JaxisDraw { p });
+            t.repeat = k > 0;
+            t.name = Some("draw a card (Jaxis's grant)");
+            t.known = true;
+            queue_triggers(g, vec![t])?;
+        }
+    }
     // death triggers of tagged cards
     for i in 0..g.players.len() {
         let q = PlayerId(i as u8);

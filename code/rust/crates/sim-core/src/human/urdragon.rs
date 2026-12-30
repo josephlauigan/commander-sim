@@ -427,7 +427,8 @@ fn jaxis_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         if let Some(tok) = zones::enter_token_copy(g, p, cd)? {
             let y = g.perm_mut(tok);
             y.sick = false; // haste
-            y.data.set(DataKey::JaxisCopy, Val::Bool(true)); // drawn for and sacrificed at the end step (Jaxis's own hook)
+            y.data.set(DataKey::JaxisCopy, Val::Bool(true));
+            y.data.set(DataKey::CopySac, Val::Player(p));
         }
         crate::engine::life::check_state(g)
     })?;

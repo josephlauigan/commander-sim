@@ -765,7 +765,9 @@ fn safe_size(g: &Game, p: PlayerId) -> Option<usize> {
                 return None;
             }
             size += if own { 4 } else { 2 };
-            taker |= perm.cd.is_some_and(|c| takes(g, c, own));
+            taker |= perm.cd.is_some_and(|c| takes(g, c, own))
+                || perm.data.truthy(crate::state::DataKey::JaxisCopy)
+                || perm.data.truthy(crate::state::DataKey::Blitz);
         }
         taker |= q.lands.iter().any(|&l| g.perm(l).cd.is_some_and(|c| takes(g, c, own)));
     }

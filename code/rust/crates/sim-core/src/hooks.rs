@@ -1383,6 +1383,8 @@ impl Trigger {
 /// What a trigger does when it resolves.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TrigAct {
+    /// The dies draw granted to a token by Jaxis, independent of its creator.
+    JaxisDraw { p: PlayerId },
     /// A dies-exile ability granted to a spell by Rivaz.
     RivazExile { m: PermId },
     /// a warped permanent's delayed exile (`generic_paths::warp_exile`), put on the stack with the other
