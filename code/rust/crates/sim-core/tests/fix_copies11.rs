@@ -1332,3 +1332,32 @@ fn a_cast_copy_is_reported_as_a_cast_in_the_trace() {
     sim_core::engine::cast::cast_spell_copy(&mut g, P0, c, None).unwrap();
     assert!(g.log.as_ref().unwrap().iter().any(|line| line.contains("casts a copy of Sol Ring")));
 }
+
+#[test]
+fn cipher_copies_resolve_after_combat_damage_before_the_next_phase() {
+    for human in [false, true] {
+        let mut g = game();
+        let attacker = token(&mut g, P0, 1);
+        let strings = card(&g, "Hidden Strings");
+        g.player_mut(P0).exile.push(strings);
+        g.perm_mut(attacker).data.set(
+            sim_core::state::DataKey::Cipher,
+            sim_core::state::Val::List(vec![sim_core::state::Val::Card(strings)]),
+        );
+        let land = lands(&mut g, P0, "Forest", 1, true)[0];
+        if human {
+            let h = std::sync::Arc::new(ScriptHuman::from_fn(|r| {
+                if r.kind == "priority" { Answer::Action(json!({"do":"pass"})) } else { Answer::Pick(0) }
+            }));
+            g.humans.add(P0, h);
+        }
+        let mut total = 0;
+        sim_core::engine::combat::resolve_blocks(&mut g, P0, vec![attacker], P1, vec![], &mut total).unwrap();
+        assert!(
+            !g.perm(land).tapped,
+            "the cast cipher copy must untap its source before combat finishes; human={human}"
+        );
+        assert!(g.stack.is_empty(), "no copy remains stranded on the stack");
+        assert!(g.player(P0).exile.contains(&strings));
+    }
+}

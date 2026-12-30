@@ -560,9 +560,13 @@ pub fn attack_triggers(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) -
         g.resolving -= 1;
     }
     r?;
-    if hold && g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+    if hold
+        && g.resolving == 0
+        && !g.over
+        && (!g.trig_queue.is_empty() || g.stack.last().is_some_and(|it| it.ctx.pending_copy))
+    {
         g.new_attackers.clear();
-        crate::engine::stack::flush_triggers(g)?;
+        crate::engine::stack::flush_if_idle(g)?;
         new.append(&mut g.new_attackers); // the attacking tokens the held triggers made
     }
     if !g.over {
@@ -1536,8 +1540,8 @@ fn resolve_damage(
     })();
     g.resolving -= 1;
     r?;
-    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
-        crate::engine::stack::flush_triggers(g)?;
+    if g.resolving == 0 && !g.over {
+        crate::engine::stack::flush_if_idle(g)?;
         check_state(g)?;
     }
     Ok(conn)

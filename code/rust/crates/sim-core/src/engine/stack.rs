@@ -66,8 +66,11 @@ pub fn queue_triggers_no_flush(g: &mut Game, mut entries: Vec<Trigger>) {
 
 /// Put what `queue_triggers_no_flush` queued on the stack, when nothing is resolving.
 pub fn flush_if_idle(g: &mut Game) -> Res {
-    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
-        flush_triggers(g)?;
+    if g.resolving == 0 && !g.over {
+        if !g.trig_queue.is_empty() {
+            flush_triggers(g)?;
+        }
+        resolve_copies(g)?;
     }
     Ok(())
 }
