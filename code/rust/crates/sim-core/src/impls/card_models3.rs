@@ -431,10 +431,9 @@ fn innkeeper_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res
     }
     crate::engine::mana::pay(g, p, generic, "G", false)?;
     if crate::engine::stack::ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && live(g, src) {
+        // no new timestamp: the level's ability is granted by the Class's own static ability (CR 613.7a, 716.2a)
         g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
-        if level == 2 {
-            crate::engine::chars::ability_timestamp(g, src);
-        }
+        g.bf_ver += 1;
         crate::glog!(g, "  {} levels {INNKEEPER} to {level}", g.player(p).name);
     }
     Ok(true)
