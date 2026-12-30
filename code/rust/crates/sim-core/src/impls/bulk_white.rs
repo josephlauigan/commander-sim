@@ -1087,7 +1087,8 @@ fn lay_down_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
 
 // ================================================================== Repel the Darkness
 /// the creatures Repel the Darkness taps: `first` (the chosen target) and the opponents' most dangerous untapped
-/// ones, at most two in all, whose wards can be paid
+/// ones, at most two in all, whose wards can be paid; `first` alone when its own ward cannot be (it is chosen, so the
+/// spell is countered)
 fn repel_targets(g: &Game, p: PlayerId, c: CardId, first: Option<PermId>) -> Vec<PermId> {
     let cols = g.db.get(c).colors;
     let mut cands: Vec<PermId> = g
@@ -1100,7 +1101,11 @@ fn repel_targets(g: &Game, p: PlayerId, c: CardId, first: Option<PermId>) -> Vec
         cands.retain(|&m| m != t);
         cands.insert(0, t);
     }
-    crate::engine::ward::pick_n(g, p, &cands, 2)
+    let picked = crate::engine::ward::pick_n(g, p, &cands, 2);
+    match first {
+        Some(t) if !picked.contains(&t) => vec![t],
+        _ => picked,
+    }
 }
 
 /// Tap up to two target creatures. Draw a card.

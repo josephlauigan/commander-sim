@@ -123,29 +123,30 @@ fn repel_unpaid_ward_prevents_both_taps_and_the_draw() {
     let c = card(&g, "Repel the Darkness");
     let f = g.registry.get(c).unwrap().resolve.unwrap();
     let n = g.player(P).hand.len();
-    f(&mut g, P, c, &Ctx::default()).unwrap();
+    // the warded creature is the chosen target (left to choose, the AI names only what it can pay for)
+    f(&mut g, P, c, &Ctx { target: Some(b), ..Default::default() }).unwrap();
     assert!(!g.perm(a).tapped && !g.perm(b).tapped);
     assert_eq!(g.player(P).hand.len(), n);
 }
 #[test]
-fn strings_unpaid_ward_prevents_both_taps() {
+fn strings_never_names_a_ward_it_cannot_pay() {
     let mut g = game();
     let a = token(&mut g, Q, 10);
     let b = perm(&mut g, Q, "Kappa Cannoneer");
     let c = card(&g, "Hidden Strings");
     let f = g.registry.get(c).unwrap().resolve.unwrap();
     f(&mut g, P, c, &Ctx::default()).unwrap();
-    assert!(!g.perm(a).tapped && !g.perm(b).tapped);
+    assert!(g.perm(a).tapped && !g.perm(b).tapped);
 }
 #[test]
-fn casualties_unpaid_ward_counters_every_selected_mode() {
+fn casualties_never_names_a_ward_it_cannot_pay() {
     let mut g = game();
     let a = perm(&mut g, Q, "Sol Ring");
     let b = perm(&mut g, Q, "Sauron, the Dark Lord");
     let c = card(&g, "Casualties of War");
     let f = g.registry.get(c).unwrap().resolve.unwrap();
     f(&mut g, P, c, &Ctx::default()).unwrap();
-    assert!(g.perm(a).on_bf && g.perm(b).on_bf);
+    assert!(!g.perm(a).on_bf && g.perm(b).on_bf);
 }
 #[test]
 fn casualties_selects_distinct_removals_when_one_permanent_has_two_types() {

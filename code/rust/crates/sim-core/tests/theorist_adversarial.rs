@@ -262,7 +262,7 @@ fn minus_two_skips_hexproof_shroud_and_phased_targets() {
 }
 
 #[test]
-fn unpaid_ward_counters_entire_multi_target_ability_ai() {
+fn the_ai_names_no_unpayable_ward_among_several_targets() {
     let mut g = position(3);
     let w = perm(&mut g, P0, THEORIST);
     let warded = perm(&mut g, P1, "Sauron, the Dark Lord");
@@ -270,7 +270,7 @@ fn unpaid_ward_counters_entire_multi_target_ability_ai() {
     // The only legend P0 controls is a noncreature, nonartifact planeswalker: it cannot pay Sauron's ward.
     ai_use(&mut g, w, "-2");
     assert!(g.perm(warded).on_bf);
-    assert!(g.perm(other).on_bf, "ward counters the whole ability, including its other targets");
+    assert!(!g.perm(other).on_bf, "the targets it can pay for are still named");
     assert_eq!(g.perm(w).loyalty, Some(1));
 }
 
@@ -287,14 +287,14 @@ fn unpaid_ward_counters_entire_multi_target_ability_human() {
 }
 
 #[test]
-fn unpaid_ward_on_later_target_prevents_earlier_bounce() {
+fn an_unpayable_ward_on_a_later_opponent_leaves_the_earlier_target() {
     let mut g = position(3);
     let w = perm(&mut g, P0, THEORIST);
     let first = perm(&mut g, P1, "Grave Titan");
     let warded = perm(&mut g, P2, "Sauron, the Dark Lord");
     ai_use(&mut g, w, "-2");
     assert!(g.perm(warded).on_bf);
-    assert!(g.perm(first).on_bf, "ward resolves before any part of the targeted ability");
+    assert!(!g.perm(first).on_bf, "the earlier opponent's creature is named alone");
 }
 
 #[test]

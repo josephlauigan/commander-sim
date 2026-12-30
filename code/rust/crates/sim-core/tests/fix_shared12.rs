@@ -426,3 +426,18 @@ fn a_person_may_refuse_strife_scholars_two_life() {
         assert_eq!(g.player(P).life, if exiled { life - 2 } else { life }, "{answer}");
     }
 }
+
+/// a target already chosen is not swapped for another when its ward cannot be paid: the spell is countered
+#[test]
+fn a_chosen_unpayable_target_counters_repel_and_pyrokinesis() {
+    for spell_name in ["Repel the Darkness", "Pyrokinesis"] {
+        let mut g = four();
+        let chosen = perm(&mut g, Q, "Kappa Cannoneer");
+        g.perm_mut(chosen).tgh = 2;
+        let other = token(&mut g, R, 3);
+        g.perm_mut(other).tgh = 2;
+        spell(&mut g, P, spell_name, Ctx { target: Some(chosen), ..Ctx::default() });
+        assert!(on(&g, chosen) && on(&g, other), "{spell_name}\n{}", log(&g));
+        assert!(!g.perm(other).tapped && g.player(P).hand.is_empty(), "{spell_name}\n{}", log(&g));
+    }
+}

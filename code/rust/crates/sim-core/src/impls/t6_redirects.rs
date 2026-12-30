@@ -311,7 +311,8 @@ pub fn pay_pyro_pitch(g: &mut Game, p: PlayerId, card: CardId) -> Res<bool> {
 }
 
 /// how the AI divides Pyrokinesis' 4 damage: lethal damage to the opposing creatures worth the most (the chosen
-/// target first), each only if what is left kills it and its ward can be paid with those before it
+/// target first), each only if what is left kills it and its ward can be paid with those before it; the chosen target
+/// alone when its own ward cannot be (it is chosen, so the spell is countered)
 pub fn pyro_split(g: &Game, p: PlayerId, first: Option<PermId>) -> Vec<(PermId, i32)> {
     let red = crate::cards::Colors::from_letters("R");
     let mut cs: Vec<PermId> = g
@@ -330,6 +331,9 @@ pub fn pyro_split(g: &Game, p: PlayerId, first: Option<PermId>) -> Vec<(PermId, 
         if need <= left {
             let with: Vec<PermId> = out.iter().map(|x| x.0).chain([m]).collect();
             if !crate::engine::ward::pays_all(g, p, &with) {
+                if Some(m) == first {
+                    return vec![(m, need)];
+                }
                 continue;
             }
             left -= need;
