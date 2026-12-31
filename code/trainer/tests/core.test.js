@@ -543,6 +543,12 @@ const REVIEWED = [
   ['molecule_man', 'ship', 'Wastes', 'Everflowing Chalice', 'Mind Stone', 'Thought Vessel', 'Scroll Rack', 'Conduit of Ruin', 'Desolation Twin'],
   ['molecule_man', '!ship', "Ugin's Labyrinth", 'Wastes', 'Eldrazi Temple', 'It That Heralds the End', "Urza's Incubator", 'Desolation Twin', "Ulamog's Crusher"],
   ['molecule_man', '!ship', "Urza's Mine", "Urza's Power Plant", "Urza's Tower", 'Ulamog, the Infinite Gyre', 'Kozilek, Butcher of Truth', 'Desolation Twin', 'All Is Dust'],
+  ['korvold', 'keep', 'Forest', 'Mountain', 'Overgrown Tomb', 'Birds of Paradise', 'Captain Lannery Storm', 'Demonic Tutor', 'Terminate'],
+  ['korvold', 'ship', 'Forest', 'Mana Crypt', 'Kiki-Jiki, Mirror Breaker', "Yawgmoth's Bargain", 'Old Gnawbone', 'Blasphemous Act', 'Hellkite Tyrant'],
+  ['korvold', '!keep', 'Swamp', 'Swamp', 'Mountain', 'Hellkite Tyrant', 'Old Gnawbone', 'Doubling Season', 'Zealous Conscripts'],
+  ['vren', 'keep', 'Island', 'Swamp', 'Watery Grave', 'Arcane Signet', 'Preordain', 'Bitterblossom', 'Counterspell'],
+  ['vren', 'ship', 'Swamp', 'Swamp', 'Swamp', 'Polymorph', 'Mystic Confluence', 'Rewind', 'Shark Typhoon'],
+  ['vren', '!keep', 'Island', 'Island', 'Swamp', 'Sol Ring', 'Mass Polymorph', 'Kindred Dominance', 'Curtains\' Call'],
   ['retired_loot', 'ship', 'Mountain', 'Arcane Signet', 'Mind Stone', 'Quicksilver Amulet', "Teeka's Dragon", 'Terror of the Peaks', 'Helm of the Host'],
 ];
 for (const [key, want, ...hand] of REVIEWED) {

@@ -1,0 +1,2696 @@
+{
+  "key": "vren",
+  "name": "Vren",
+  "commander": "Vren, the Relentless",
+  "summary": "Answer everything, turn opponents' dead creatures into Rats, then trade your tokens for the three giants in your library.",
+  "jobs": [
+    {
+      "id": "land",
+      "name": "Lands",
+      "what": "Make blue and black early. Most counterspells need {U}{U} and most sweepers {B}{B}.",
+      "feeds": {
+        "counter": "Two blue lands keep a counterspell ready.",
+        "removal": "Blue and black lands cast cheap removal from turn one."
+      }
+    },
+    {
+      "id": "rock",
+      "name": "Mana rocks",
+      "what": "Put Vren out early, and keep mana open for answers later.",
+      "feeds": {
+        "switch": "Rocks help you cast a switch and still hold up a counterspell.",
+        "sweep": "Rocks cast a sweeper on the turn after Vren."
+      }
+    },
+    {
+      "id": "gift",
+      "name": "Cheap gift removal",
+      "what": "Remove any creature for very little. Its controller gets a small one back.",
+      "feeds": {
+        "token": "With Vren out, each creature these remove makes you a Rat."
+      }
+    },
+    {
+      "id": "removal",
+      "name": "Other removal and bounce",
+      "what": "Remove or return one or two problem cards.",
+      "feeds": {
+        "token": "With Vren out, each creature you destroy or exile makes you a Rat."
+      }
+    },
+    {
+      "id": "sweep",
+      "name": "Sweepers",
+      "what": "Clear the opposing board in one spell.",
+      "feeds": {
+        "token": "With Vren out, a sweeper makes a Rat for every opposing creature it removes.",
+        "giant": "An empty board lets the giants attack freely."
+      }
+    },
+    {
+      "id": "token",
+      "name": "Token makers",
+      "what": "Make the small creatures you trade away or attack with.",
+      "feeds": {
+        "switch": "Every switch needs creatures of yours to trade."
+      }
+    },
+    {
+      "id": "switch",
+      "name": "The switch",
+      "what": "Trade your tokens for creature cards from your library, which are always giants.",
+      "feeds": {
+        "giant": "A switch puts giants onto the battlefield without paying seven or eight mana."
+      }
+    },
+    {
+      "id": "giant",
+      "name": "Giants",
+      "what": "The three creature cards that take over the game, and the Amulet that puts one into play from your hand.",
+      "feeds": {
+        "removal": "Hullbreaker Horror and Tidespout Tyrant return something with every spell you cast."
+      }
+    },
+    {
+      "id": "counter",
+      "name": "Counterspells and protection",
+      "what": "Stop the spell that would beat you, and keep the switch safe.",
+      "feeds": {
+        "switch": "A counterspell makes sure that the switch resolves.",
+        "giant": "Protection keeps a giant on the battlefield."
+      }
+    },
+    {
+      "id": "cards",
+      "name": "Cards and selection",
+      "what": "Draw cards, and put a drawn giant back on top of your library.",
+      "feeds": {
+        "switch": "Brainstorm, Scroll Rack and Jace put a drawn giant back, so a switch can find it.",
+        "counter": "More cards keep your hand full of answers."
+      }
+    },
+    {
+      "id": "tutor",
+      "name": "Tutors",
+      "what": "Find a switch, a sweeper or the answer you need.",
+      "feeds": {
+        "switch": "A tutor finds the switch once you have the tokens.",
+        "sweep": "A tutor finds a sweeper when Vren is out and you have no tokens."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "Set up",
+      "what": "Play rocks and look for the right cards on turns one to three.",
+      "jobs": [
+        "land",
+        "rock",
+        "cards"
+      ]
+    },
+    {
+      "name": "Answer and wait",
+      "what": "Remove what matters. With Vren out, each opposing creature that is exiled, or would die, makes a Rat at the end step.",
+      "jobs": [
+        "gift",
+        "removal",
+        "sweep"
+      ]
+    },
+    {
+      "name": "Have tokens ready",
+      "what": "One creature is enough for a single switch. Have three for a mass switch.",
+      "jobs": [
+        "token"
+      ]
+    },
+    {
+      "name": "Switch",
+      "what": "Trade the tokens for giants, with a counterspell ready.",
+      "jobs": [
+        "switch",
+        "giant"
+      ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Protect the switch and find the missing piece.",
+      "jobs": [
+        "counter",
+        "tutor"
+      ],
+      "side": true
+    }
+  ],
+  "cards": [
+    {
+      "name": "Vren, the Relentless",
+      "qty": 1,
+      "cost": "{2}{U}{B}",
+      "mv": 4,
+      "type": "Legendary Creature — Rat Rogue",
+      "text": "Ward {2}\nIf a creature an opponent controls would die, exile it instead.\nAt the beginning of each end step, create X 1/1 black Rat creature tokens with \"This token gets +1/+1 for each other Rat you control,\" where X is the number of creatures that were exiled under your opponents' control this turn.",
+      "job": "token",
+      "also": [
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Exiles opposing creatures that would die, and makes a Rat for each one exiled that turn.",
+      "partners": [
+        "Crippling Fear",
+        "Kindred Dominance",
+        "Pongify"
+      ],
+      "bad": "He must be out when the creature would die, and he does nothing against decks with few creatures.",
+      "without": "Removal only answers threats and no longer builds a board."
+    },
+    {
+      "name": "Hullbreaker Horror",
+      "qty": 1,
+      "cost": "{5}{U}{U}",
+      "mv": 7,
+      "type": "Creature — Kraken Horror",
+      "text": "Flash\nThis spell can't be countered.\nWhenever you cast a spell, choose up to one —\n• Return target spell you don't control to its owner's hand.\n• Return target nonland permanent to its owner's hand.",
+      "job": "giant",
+      "also": [
+        "counter",
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Each spell you cast returns an opposing spell or any nonland permanent. The usual first choice.",
+      "partners": [
+        "Polymorph",
+        "Brainstorm",
+        "Sol Ring"
+      ],
+      "bad": "It does nothing until you cast a spell, so keep cheap ones.",
+      "without": "You lose the giant that protects your whole board."
+    },
+    {
+      "name": "Tidespout Tyrant",
+      "qty": 1,
+      "cost": "{5}{U}{U}{U}",
+      "mv": 8,
+      "type": "Creature — Djinn",
+      "text": "Flying\nWhenever you cast a spell, return target permanent to its owner's hand.",
+      "job": "giant",
+      "also": [
+        "removal"
+      ],
+      "quiz": true,
+      "role": "A 5/5 flier. Each spell you cast returns any permanent, lands included.",
+      "partners": [
+        "Mass Polymorph",
+        "Sol Ring",
+        "Hullbreaker Horror"
+      ],
+      "bad": "It cannot return spells, so it does not stop a sweeper.",
+      "without": "The loop that clears every opposing board is gone."
+    },
+    {
+      "name": "Toxrill, the Corrosive",
+      "qty": 1,
+      "cost": "{5}{B}{B}",
+      "mv": 7,
+      "type": "Legendary Creature — Slug Horror",
+      "text": "At the beginning of each end step, put a slime counter on each creature you don't control.\nCreatures you don't control get -1/-1 for each slime counter on them.\nWhenever a creature you don't control with a slime counter on it dies, create a 1/1 black Slug creature token.\n{U}{B}, Sacrifice a Slug: Draw a card.",
+      "job": "giant",
+      "also": [
+        "sweep"
+      ],
+      "quiz": true,
+      "role": "Shrinks every opposing creature at each end step until the boards are empty.",
+      "partners": [
+        "Vren, the Relentless",
+        "Mass Polymorph",
+        "Scroll Rack"
+      ],
+      "bad": "It needs a turn or two against big creatures.",
+      "without": "You lose the giant that clears creature boards by itself."
+    },
+    {
+      "name": "Polymorph",
+      "qty": 1,
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Destroy target creature. It can't be regenerated. Its controller reveals cards from the top of their library until they reveal a creature card. The player puts that card onto the battlefield, then shuffles all other cards revealed this way into their library.",
+      "job": "switch",
+      "also": [],
+      "quiz": true,
+      "role": "Four mana: trade one creature for a giant right now.",
+      "partners": [
+        "Hard Evidence",
+        "Lazotep Plating",
+        "Bitterblossom"
+      ],
+      "bad": "If the target is removed in response, you get nothing.",
+      "without": "You lose the cheapest switch."
+    },
+    {
+      "name": "Mass Polymorph",
+      "qty": 1,
+      "cost": "{5}{U}",
+      "mv": 6,
+      "type": "Sorcery",
+      "text": "Exile all creatures you control, then reveal cards from the top of your library until you reveal that many creature cards. Put all creature cards revealed this way onto the battlefield, then shuffle the rest of the revealed cards into your library.",
+      "job": "switch",
+      "also": [],
+      "quiz": true,
+      "role": "Trades all your creatures for up to three giants at once.",
+      "partners": [
+        "Vren, the Relentless",
+        "Bitterblossom",
+        "Lazotep Plating"
+      ],
+      "bad": "With one or two creatures you get only that many giants.",
+      "without": "You lose one of the two ways to get all three giants."
+    },
+    {
+      "name": "Synthetic Destiny",
+      "qty": 1,
+      "cost": "{4}{U}{U}",
+      "mv": 6,
+      "type": "Instant",
+      "text": "Exile all creatures you control. At the beginning of the next end step, reveal cards from the top of your library until you reveal that many creature cards, put all creature cards revealed this way onto the battlefield, then shuffle the rest of the revealed cards into your library.",
+      "job": "switch",
+      "also": [],
+      "quiz": true,
+      "role": "A mass switch at instant speed. The giants arrive at the next end step.",
+      "partners": [
+        "Vren, the Relentless",
+        "Bitterblossom",
+        "Fierce Guardianship"
+      ],
+      "bad": "Cast during an end step, it waits for the following one.",
+      "without": "No switch can be cast on an opponent's turn."
+    },
+    {
+      "name": "Proteus Staff",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "{2}{U}, {T}: Put target creature on the bottom of its owner's library. That creature's controller reveals cards from the top of their library until they reveal a creature card. The player puts that card onto the battlefield and the rest on the bottom of their library in any order. Activate only as a sorcery.",
+      "job": "switch",
+      "also": [],
+      "quiz": true,
+      "role": "A switch you can use every turn for {2}{U}.",
+      "partners": [
+        "Retrofitter Foundry",
+        "Bitterblossom",
+        "Hard Evidence"
+      ],
+      "bad": "It works only at sorcery speed and costs six mana the first time.",
+      "without": "You lose the switch that can be used again."
+    },
+    {
+      "name": "Bitterblossom",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Kindred Enchantment — Faerie",
+      "text": "At the beginning of your upkeep, you lose 1 life and create a 1/1 black Faerie Rogue creature token with flying.",
+      "job": "token",
+      "also": [],
+      "quiz": true,
+      "role": "A 1/1 flier every turn from turn two.",
+      "partners": [
+        "Polymorph",
+        "Mass Polymorph",
+        "Proteus Staff"
+      ],
+      "bad": "It costs 1 life each turn and never stops.",
+      "without": "You lose the best early supply of creatures to trade."
+    },
+    {
+      "name": "Retrofitter Foundry",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{3}: Untap this artifact.\n{2}, {T}: Create a 1/1 colorless Servo artifact creature token.\n{1}, {T}, Sacrifice a Servo: Create a 1/1 colorless Thopter artifact creature token with flying.\n{T}, Sacrifice a Thopter: Create a 4/4 colorless Construct artifact creature token.",
+      "job": "token",
+      "also": [],
+      "quiz": true,
+      "role": "A one-mana artifact that makes Servos and turns them into bigger creatures.",
+      "partners": [
+        "Proteus Staff",
+        "Polymorph",
+        "Sol Ring"
+      ],
+      "bad": "It needs spare mana every turn.",
+      "without": "One fewer way to have a creature ready without Vren."
+    },
+    {
+      "name": "Hard Evidence",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Create a 0/3 blue Crab creature token.\nInvestigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+      "job": "token",
+      "also": [
+        "cards"
+      ],
+      "quiz": true,
+      "role": "One mana for a 0/3 blocker and a Clue.",
+      "partners": [
+        "Polymorph",
+        "Proteus Staff",
+        "Swan Song"
+      ],
+      "bad": "It is one small creature, so it does little for a mass switch.",
+      "without": "You lose the one-mana setup for Polymorph."
+    },
+    {
+      "name": "Shark Typhoon",
+      "qty": 1,
+      "cost": "{5}{U}",
+      "mv": 6,
+      "type": "Enchantment",
+      "text": "Whenever you cast a noncreature spell, create an X/X blue Shark creature token with flying, where X is that spell's mana value.\nCycling {X}{1}{U} ({X}{1}{U}, Discard this card: Draw a card.)\nWhen you cycle this card, create an X/X blue Shark creature token with flying.",
+      "job": "token",
+      "also": [
+        "cards"
+      ],
+      "quiz": true,
+      "role": "Cycle it for an instant Shark and a card, or play it and make a Shark with each noncreature spell.",
+      "partners": [
+        "Polymorph",
+        "Hullbreaker Horror",
+        "Tidespout Tyrant"
+      ],
+      "bad": "The full enchantment costs six mana. Cycled with X = 0, the Shark dies at once.",
+      "without": "One bounce giant's rock loop no longer wins the game."
+    },
+    {
+      "name": "Lazotep Plating",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Amass Zombies 1. (Put a +1/+1 counter on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)\nYou and permanents you control gain hexproof until end of turn. (You and they can't be the targets of spells or abilities your opponents control.)",
+      "job": "counter",
+      "also": [
+        "token"
+      ],
+      "quiz": true,
+      "role": "Hexproof for you and all your permanents, and it adds an Army token.",
+      "partners": [
+        "Polymorph",
+        "Hullbreaker Horror",
+        "Mass Polymorph"
+      ],
+      "bad": "Hexproof does not stop sweepers or counterspells.",
+      "without": "You lose a cheap answer to removal aimed at the switch target."
+    },
+    {
+      "name": "Mirrex",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Sphere",
+      "text": "{T}: Add {C}.\n{T}: Add one mana of any color. Activate only if this land entered this turn.\n{3}, {T}: Create a 1/1 colorless Phyrexian Mite artifact creature token with toxic 1 and \"This token can't block.\" (Players dealt combat damage by it also get a poison counter.)",
+      "job": "land",
+      "also": [
+        "token"
+      ],
+      "quiz": true,
+      "role": "A colourless land that makes a Mite for {3} when you have spare mana.",
+      "partners": [
+        "Proteus Staff",
+        "Polymorph"
+      ],
+      "bad": "It makes a colour only on the turn it enters.",
+      "without": "You lose a token maker that no counterspell stops."
+    },
+    {
+      "name": "Pongify",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Destroy target creature. It can't be regenerated. Its controller creates a 3/3 green Ape creature token.",
+      "job": "gift",
+      "also": [],
+      "quiz": true,
+      "role": "One mana to destroy any creature. Its controller gets a 3/3 Ape.",
+      "partners": [
+        "Vren, the Relentless",
+        "Crippling Fear"
+      ],
+      "bad": "It cannot answer an indestructible creature.",
+      "without": "One fewer one-mana answer that also makes a Rat."
+    },
+    {
+      "name": "Rapid Hybridization",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Destroy target creature. It can't be regenerated. That creature's controller creates a 3/3 green Frog Lizard creature token.",
+      "job": "gift",
+      "also": [],
+      "quiz": true,
+      "role": "One mana to destroy any creature. Its controller gets a 3/3 Frog Lizard.",
+      "partners": [
+        "Vren, the Relentless",
+        "Crippling Fear"
+      ],
+      "bad": "It cannot answer an indestructible creature.",
+      "without": "One fewer one-mana answer that also makes a Rat."
+    },
+    {
+      "name": "Reality Shift",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Exile target creature. Its controller manifests the top card of their library. (That player puts the top card of their library onto the battlefield face down as a 2/2 creature. If it's a creature card, it can be turned face up any time for its mana cost.)",
+      "job": "gift",
+      "also": [],
+      "quiz": true,
+      "role": "Exiles any creature for two mana. Its controller gets a face-down 2/2.",
+      "partners": [
+        "Vren, the Relentless",
+        "Snap"
+      ],
+      "bad": "The face-down card can be a real creature that they turn up later.",
+      "without": "One fewer instant that exiles, which beats indestructible."
+    },
+    {
+      "name": "Resculpt",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Exile target artifact or creature. Its controller creates a 4/4 blue and red Elemental creature token.",
+      "job": "gift",
+      "also": [],
+      "quiz": true,
+      "role": "Exiles an artifact or creature for two mana. Its controller gets a 4/4.",
+      "partners": [
+        "Vren, the Relentless",
+        "Crippling Fear"
+      ],
+      "bad": "The 4/4 is the biggest of the gifts.",
+      "without": "One fewer cheap answer to an artifact."
+    },
+    {
+      "name": "Ravenform",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Exile target artifact or creature. Its controller creates a 1/1 blue Bird creature token with flying.\nForetell {U} (During your turn, you may pay {2} and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)",
+      "job": "gift",
+      "also": [],
+      "quiz": true,
+      "role": "Exiles an artifact or creature. Its controller gets a 1/1 flier.",
+      "partners": [
+        "Vren, the Relentless",
+        "Night of Souls' Betrayal"
+      ],
+      "bad": "It is a sorcery, and foretelling it takes two turns.",
+      "without": "One fewer answer that exiles artifacts."
+    },
+    {
+      "name": "Curse of the Swine",
+      "qty": 1,
+      "cost": "{X}{U}{U}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar creature token.",
+      "job": "gift",
+      "also": [
+        "sweep"
+      ],
+      "quiz": true,
+      "role": "Exiles X creatures. Each controller gets a 2/2 Boar for each one.",
+      "partners": [
+        "Vren, the Relentless",
+        "Coalition Relic",
+        "Crippling Fear"
+      ],
+      "bad": "The Boars stay, so a wide board is still wide.",
+      "without": "One fewer spell that makes many Rats at once."
+    },
+    {
+      "name": "Baleful Mastery",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "You may pay {1}{B} rather than pay this spell's mana cost.\nIf the {1}{B} cost was paid, an opponent draws a card.\nExile target creature or planeswalker.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Exiles a creature or planeswalker at instant speed, for two or four mana.",
+      "partners": [
+        "Vren, the Relentless",
+        "Solve the Equation"
+      ],
+      "bad": "For two mana, an opponent draws a card.",
+      "without": "You lose your cleanest answer to a planeswalker."
+    },
+    {
+      "name": "Infernal Grasp",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Destroy target creature. You lose 2 life.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys any creature for two mana.",
+      "partners": [
+        "Vren, the Relentless",
+        "Solve the Equation"
+      ],
+      "bad": "You lose 2 life.",
+      "without": "One fewer cheap instant that leaves nothing behind."
+    },
+    {
+      "name": "Feed the Swarm",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Destroy target creature or enchantment an opponent controls. You lose life equal to that permanent's mana value.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys an opposing creature or enchantment.",
+      "partners": [
+        "Vren, the Relentless",
+        "Personal Tutor"
+      ],
+      "bad": "It is a sorcery, and you lose life equal to the mana value.",
+      "without": "Black has almost no other answer to an enchantment."
+    },
+    {
+      "name": "Curtains' Call",
+      "qty": 1,
+      "cost": "{5}{B}",
+      "mv": 6,
+      "type": "Instant",
+      "text": "Undaunted (This spell costs {1} less to cast for each opponent.)\nDestroy two target creatures.",
+      "job": "removal",
+      "also": [
+        "sweep"
+      ],
+      "quiz": true,
+      "role": "Destroys two creatures, for three mana against three opponents.",
+      "partners": [
+        "Vren, the Relentless",
+        "Solve the Equation"
+      ],
+      "bad": "It costs more as opponents leave the game, and it needs two targets.",
+      "without": "One fewer instant that makes two Rats."
+    },
+    {
+      "name": "Snap",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Return target creature to its owner's hand. Untap up to two lands.",
+      "job": "removal",
+      "also": [
+        "counter"
+      ],
+      "quiz": true,
+      "role": "Returns a creature to its owner's hand and untaps two lands, so it costs nothing in the end.",
+      "partners": [
+        "Hullbreaker Horror",
+        "Shark Typhoon"
+      ],
+      "bad": "The creature can simply be cast again.",
+      "without": "You lose a free spell for the bounce giants."
+    },
+    {
+      "name": "Otawara, Soaring City",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "{T}: Add {U}.\nChannel — {3}{U}, Discard this card: Return target artifact, creature, enchantment, or planeswalker to its owner's hand. This ability costs {1} less to activate for each legendary creature you control.",
+      "job": "land",
+      "also": [
+        "removal"
+      ],
+      "quiz": true,
+      "role": "A blue land, or discard it for up to four mana to return a permanent to its owner's hand.",
+      "partners": [
+        "Vren, the Relentless",
+        "Island"
+      ],
+      "bad": "Played as a land too early, you lose the answer.",
+      "without": "You lose an answer that a normal counterspell cannot stop."
+    },
+    {
+      "name": "Crippling Fear",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Choose a creature type. Creatures that aren't of the chosen type get -3/-3 until end of turn.",
+      "job": "sweep",
+      "also": [],
+      "quiz": true,
+      "role": "Name Rat: everything else gets -3/-3.",
+      "partners": [
+        "Vren, the Relentless",
+        "Personal Tutor"
+      ],
+      "bad": "Bigger creatures survive it, and so does anything of the type you name.",
+      "without": "You lose the four-mana sweeper that keeps your Rats."
+    },
+    {
+      "name": "Kindred Dominance",
+      "qty": 1,
+      "cost": "{5}{B}{B}",
+      "mv": 7,
+      "type": "Sorcery",
+      "text": "Choose a creature type. Destroy all creatures that aren't of the chosen type.",
+      "job": "sweep",
+      "also": [],
+      "quiz": true,
+      "role": "Name Rat: every other creature is destroyed.",
+      "partners": [
+        "Vren, the Relentless",
+        "Coalition Relic"
+      ],
+      "bad": "It costs seven mana and cannot destroy indestructible creatures.",
+      "without": "You lose the sweeper that kills creatures of any size and spares your Rats."
+    },
+    {
+      "name": "The Meathook Massacre",
+      "qty": 1,
+      "cost": "{X}{B}{B}",
+      "mv": 2,
+      "type": "Legendary Enchantment",
+      "text": "When The Meathook Massacre enters, each creature gets -X/-X until end of turn.\nWhenever a creature you control dies, each opponent loses 1 life.\nWhenever a creature an opponent controls dies, you gain 1 life.",
+      "job": "sweep",
+      "also": [],
+      "quiz": true,
+      "role": "Shrinks all creatures by X. After that it drains when your creatures die.",
+      "partners": [
+        "Bitterblossom",
+        "Sol Ring"
+      ],
+      "bad": "With Vren out, opposing creatures are exiled, so you gain no life from them. It shrinks your creatures too.",
+      "without": "You lose the sweeper you can size yourself."
+    },
+    {
+      "name": "Night of Souls' Betrayal",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Legendary Enchantment",
+      "text": "All creatures get -1/-1.",
+      "job": "sweep",
+      "also": [],
+      "quiz": true,
+      "role": "All creatures get -1/-1, so opposing 1/1 tokens die at once.",
+      "partners": [
+        "Vren, the Relentless",
+        "Toxrill, the Corrosive"
+      ],
+      "bad": "Your own lone 1/1 tokens die too. Two or more Rats survive.",
+      "without": "Token decks rebuild freely."
+    },
+    {
+      "name": "Gruesome Realization",
+      "qty": 1,
+      "cost": "{1}{B}{B}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Choose one —\n• You draw two cards and you lose 2 life.\n• Creatures your opponents control get -1/-1 until end of turn.",
+      "job": "sweep",
+      "also": [
+        "cards"
+      ],
+      "quiz": true,
+      "role": "Shrinks opposing creatures by 1, or draws two cards.",
+      "partners": [
+        "Vren, the Relentless",
+        "Night of Souls' Betrayal"
+      ],
+      "bad": "It kills only creatures with 1 toughness.",
+      "without": "You lose a cheap sweeper that is never a dead card."
+    },
+    {
+      "name": "Cyclonic Rift",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Return target nonland permanent you don't control to its owner's hand.\nOverload {6}{U} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+      "job": "sweep",
+      "also": [
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Returns one permanent early, or every opposing nonland permanent for seven mana.",
+      "partners": [
+        "Hullbreaker Horror",
+        "Solve the Equation"
+      ],
+      "bad": "Opponents cast everything again, and bounced creatures make no Rats.",
+      "without": "You lose the best escape from a board that is about to kill you."
+    },
+    {
+      "name": "Counterspell",
+      "qty": 1,
+      "cost": "{U}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Counter target spell.",
+      "job": "counter",
+      "also": [],
+      "quiz": true,
+      "role": "Counters any spell for {U}{U}.",
+      "partners": [
+        "Island",
+        "Polymorph"
+      ],
+      "bad": "It needs two blue mana.",
+      "without": "One fewer clean answer to anything."
+    },
+    {
+      "name": "Swan Song",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Counter target enchantment, instant, or sorcery spell. Its controller creates a 2/2 blue Bird creature token with flying.",
+      "job": "counter",
+      "also": [],
+      "quiz": true,
+      "role": "One mana to counter an enchantment, instant or sorcery.",
+      "partners": [
+        "Polymorph",
+        "Hullbreaker Horror"
+      ],
+      "bad": "It cannot counter creatures or artifacts, and it gives a 2/2 flier.",
+      "without": "One fewer one-mana answer to protect the switch."
+    },
+    {
+      "name": "An Offer You Can't Refuse",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Counter target noncreature spell. Its controller creates two Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "counter",
+      "also": [],
+      "quiz": true,
+      "role": "One mana to counter any noncreature spell.",
+      "partners": [
+        "Polymorph",
+        "Mass Polymorph"
+      ],
+      "bad": "Its controller gets two Treasures.",
+      "without": "One fewer one-mana answer to protect the switch."
+    },
+    {
+      "name": "Arcane Denial",
+      "qty": 1,
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Counter target spell. Its controller may draw up to two cards at the beginning of the next turn's upkeep.\nYou draw a card at the beginning of the next turn's upkeep.",
+      "job": "counter",
+      "also": [
+        "cards"
+      ],
+      "quiz": true,
+      "role": "Counters any spell for one blue mana and one more, and you draw a card.",
+      "partners": [
+        "Hullbreaker Horror",
+        "Coalition Relic"
+      ],
+      "bad": "The other player may draw two cards.",
+      "without": "One fewer counterspell that needs only one blue mana."
+    },
+    {
+      "name": "Fierce Guardianship",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "If you control a commander, you may cast this spell without paying its mana cost.\nCounter target noncreature spell.",
+      "job": "counter",
+      "also": [],
+      "quiz": true,
+      "role": "Free while you control Vren: counters a noncreature spell.",
+      "partners": [
+        "Vren, the Relentless",
+        "Polymorph",
+        "Synthetic Destiny"
+      ],
+      "bad": "Without Vren it costs three mana. A switch that exiles him turns it off.",
+      "without": "You cannot tap out for a switch and still be protected."
+    },
+    {
+      "name": "Three Steps Ahead",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Spree (Choose one or more additional costs.)\n+ {1}{U} — Counter target spell.\n+ {3} — Create a token that's a copy of target artifact or creature you control.\n+ {2} — Draw two cards, then discard a card.",
+      "job": "counter",
+      "also": [
+        "cards"
+      ],
+      "quiz": true,
+      "role": "Counters a spell, draws cards or copies one of your creatures or artifacts.",
+      "partners": [
+        "Tidespout Tyrant",
+        "Hullbreaker Horror"
+      ],
+      "bad": "Each mode costs extra mana.",
+      "without": "You lose a counterspell that is useful when there is nothing to counter."
+    },
+    {
+      "name": "Archmage's Charm",
+      "qty": 1,
+      "cost": "{U}{U}{U}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Choose one —\n• Counter target spell.\n• Target player draws two cards.\n• Gain control of target nonland permanent with mana value 1 or less.",
+      "job": "counter",
+      "also": [
+        "cards",
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Counters a spell, draws two cards or takes a permanent of mana value 1 or less.",
+      "partners": [
+        "Island",
+        "Command Tower"
+      ],
+      "bad": "{U}{U}{U} is hard with twelve Swamps.",
+      "without": "One fewer counterspell that is never a dead card."
+    },
+    {
+      "name": "Mystic Confluence",
+      "qty": 1,
+      "cost": "{3}{U}{U}",
+      "mv": 5,
+      "type": "Instant",
+      "text": "Choose three. You may choose the same mode more than once.\n• Counter target spell unless its controller pays {3}.\n• Return target creature to its owner's hand.\n• Draw a card.",
+      "job": "counter",
+      "also": [
+        "cards",
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Three choices among countering, returning creatures and drawing.",
+      "partners": [
+        "Hullbreaker Horror",
+        "Coalition Relic"
+      ],
+      "bad": "Five mana, and opponents can pay for the counter.",
+      "without": "You lose your most flexible late instant."
+    },
+    {
+      "name": "Rewind",
+      "qty": 1,
+      "cost": "{2}{U}{U}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "Counter target spell. Untap up to four lands.",
+      "job": "counter",
+      "also": [],
+      "quiz": true,
+      "role": "Counters a spell and untaps four lands.",
+      "partners": [
+        "Hullbreaker Horror",
+        "Retrofitter Foundry"
+      ],
+      "bad": "You need four mana open first.",
+      "without": "You cannot counter a spell and still use your mana."
+    },
+    {
+      "name": "Swiftfoot Boots",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature has hexproof and haste. (It can't be the target of spells or abilities your opponents control. It can attack and {T} no matter when it came under your control.)\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+      "job": "counter",
+      "also": [],
+      "quiz": true,
+      "role": "Hexproof and haste for one creature.",
+      "partners": [
+        "Hullbreaker Horror",
+        "Tidespout Tyrant",
+        "Vren, the Relentless"
+      ],
+      "bad": "It is slow to protect a token from removal, because equipping is a sorcery-speed action.",
+      "without": "Giants wait a turn to attack and are easier to remove."
+    },
+    {
+      "name": "Duress",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Target opponent reveals their hand. You choose a noncreature, nonland card from it. That player discards that card.",
+      "job": "counter",
+      "also": [],
+      "quiz": true,
+      "role": "Takes a counterspell or removal spell before you switch.",
+      "partners": [
+        "Polymorph",
+        "Mass Polymorph"
+      ],
+      "bad": "It cannot take creatures, and it sees only one hand.",
+      "without": "One fewer cheap way to clear the way for a switch."
+    },
+    {
+      "name": "Brainstorm",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Draw three cards, then put two cards from your hand on top of your library in any order.",
+      "job": "cards",
+      "also": [],
+      "quiz": true,
+      "role": "Draw three cards and put two back, giants included.",
+      "partners": [
+        "Polymorph",
+        "Hullbreaker Horror",
+        "Choked Estuary"
+      ],
+      "bad": "Without a shuffle you draw the two cards again.",
+      "without": "You lose the cheapest way to put a giant back."
+    },
+    {
+      "name": "Ponder",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Look at the top three cards of your library, then put them back in any order. You may shuffle.\nDraw a card.",
+      "job": "cards",
+      "also": [],
+      "quiz": true,
+      "role": "Sorts the top three cards, or shuffles, then draws one.",
+      "partners": [
+        "Polymorph",
+        "Island"
+      ],
+      "bad": "It cannot put back a giant from your hand.",
+      "without": "One fewer one-mana way to find lands and answers."
+    },
+    {
+      "name": "Preordain",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Scry 2, then draw a card. (To scry 2, look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)",
+      "job": "cards",
+      "also": [],
+      "quiz": true,
+      "role": "Scry 2, then draw a card.",
+      "partners": [
+        "Island",
+        "Hullbreaker Horror"
+      ],
+      "bad": "It cannot put back a giant from your hand.",
+      "without": "One fewer one-mana way to find lands and answers."
+    },
+    {
+      "name": "Frantic Search",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Draw two cards, then discard two cards. Untap up to three lands.",
+      "job": "cards",
+      "also": [],
+      "quiz": true,
+      "role": "Two new cards for two old ones, and it untaps its lands.",
+      "partners": [
+        "Shark Typhoon",
+        "Hullbreaker Horror",
+        "Coalition Relic"
+      ],
+      "bad": "You do not gain a card, and a discarded giant cannot be found by a switch.",
+      "without": "You lose a free spell for the bounce giants."
+    },
+    {
+      "name": "Fact or Fiction",
+      "qty": 1,
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard.",
+      "job": "cards",
+      "also": [],
+      "quiz": true,
+      "role": "Look at five cards and take one of the two piles at instant speed.",
+      "partners": [
+        "Counterspell",
+        "Coalition Relic"
+      ],
+      "bad": "The other pile goes to the graveyard, and a giant there is lost.",
+      "without": "One fewer way to draw several cards on an opponent's turn."
+    },
+    {
+      "name": "Jace, the Mind Sculptor",
+      "qty": 1,
+      "cost": "{2}{U}{U}",
+      "mv": 4,
+      "type": "Legendary Planeswalker — Jace",
+      "text": "+2: Look at the top card of target player's library. You may put that card on the bottom of that player's library.\n0: Draw three cards, then put two cards from your hand on top of your library in any order.\n−1: Return target creature to its owner's hand.\n−12: Exile all cards from target player's library, then that player shuffles their hand into their library.",
+      "job": "cards",
+      "also": [
+        "removal"
+      ],
+      "quiz": true,
+      "role": "A Brainstorm every turn that also returns creatures.",
+      "partners": [
+        "Hullbreaker Horror",
+        "Toxrill, the Corrosive",
+        "Polymorph"
+      ],
+      "bad": "Creatures attack him, so clear the board first.",
+      "without": "You lose a repeatable way to put giants back."
+    },
+    {
+      "name": "Scroll Rack",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{1}, {T}: Exile any number of cards from your hand face down. Put that many cards from the top of your library into your hand. Then look at the exiled cards and put them on top of your library in any order.",
+      "job": "cards",
+      "also": [],
+      "quiz": true,
+      "role": "Trades any cards in hand for new ones, and puts the old ones on top.",
+      "partners": [
+        "Hullbreaker Horror",
+        "Toxrill, the Corrosive",
+        "Polymorph"
+      ],
+      "bad": "Without a shuffle you see the same cards again.",
+      "without": "You lose the best way to choose which giant a switch finds."
+    },
+    {
+      "name": "Necrodominance",
+      "qty": 1,
+      "cost": "{B}{B}{B}",
+      "mv": 3,
+      "type": "Legendary Enchantment",
+      "text": "Skip your draw step.\nAt the beginning of your end step, you may pay any amount of life. If you do, draw that many cards.\nYour maximum hand size is five.\nIf a card or token would be put into your graveyard from anywhere, exile it instead.",
+      "job": "cards",
+      "also": [],
+      "quiz": true,
+      "role": "Pay life at your end step to fill your hand up to five.",
+      "partners": [
+        "Swamp",
+        "Sol Ring"
+      ],
+      "bad": "You skip your draw step, and drawing many cards can draw the giants.",
+      "without": "You lose the refill for an empty hand."
+    },
+    {
+      "name": "Reconnaissance Mission",
+      "qty": 1,
+      "cost": "{2}{U}{U}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "Whenever a creature you control deals combat damage to a player, you may draw a card.\nCycling {2} ({2}, Discard this card: Draw a card.)",
+      "job": "cards",
+      "also": [],
+      "quiz": true,
+      "role": "Draw a card for each creature that connects, or cycle it for {2}.",
+      "partners": [
+        "Vren, the Relentless",
+        "Bitterblossom",
+        "Tidespout Tyrant"
+      ],
+      "bad": "With no attackers it does nothing but cycle.",
+      "without": "Your Rats and Faeries stop drawing cards."
+    },
+    {
+      "name": "Deadly Dispute",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "cards",
+      "also": [],
+      "quiz": true,
+      "role": "Sacrifice a token or a spent rock for two cards and a Treasure.",
+      "partners": [
+        "Mind Stone",
+        "Hard Evidence",
+        "Bitterblossom"
+      ],
+      "bad": "It uses up a creature you may want to switch.",
+      "without": "One fewer cheap instant that draws two cards."
+    },
+    {
+      "name": "Demonic Tutor",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Finds any card for two mana.",
+      "partners": [
+        "Polymorph",
+        "Crippling Fear",
+        "Cyclonic Rift"
+      ],
+      "bad": "It is a sorcery and uses two mana of your turn.",
+      "without": "The switch and the sweepers are harder to find."
+    },
+    {
+      "name": "Diabolic Tutor",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Finds any card for four mana.",
+      "partners": [
+        "Mass Polymorph",
+        "Kindred Dominance"
+      ],
+      "bad": "Four mana is most of a turn.",
+      "without": "One fewer card that finds anything."
+    },
+    {
+      "name": "Lim-Dûl's Vault",
+      "qty": 1,
+      "cost": "{U}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Look at the top five cards of your library. As many times as you choose, you may pay 1 life, put those cards on the bottom of your library in any order, then look at the top five cards of your library. Then shuffle and put the last cards you looked at this way on top in any order.",
+      "job": "tutor",
+      "also": [
+        "cards"
+      ],
+      "quiz": true,
+      "role": "Pay life to look five cards at a time, then keep the best five on top.",
+      "partners": [
+        "Toxrill, the Corrosive",
+        "Hullbreaker Horror",
+        "Polymorph"
+      ],
+      "bad": "You draw nothing now, and the last five cards come in order.",
+      "without": "One fewer way to choose the giant and the switch together."
+    },
+    {
+      "name": "Solve the Equation",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Search your library for an instant or sorcery card, reveal it, put it into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Finds any instant or sorcery.",
+      "partners": [
+        "Polymorph",
+        "Fierce Guardianship",
+        "Synthetic Destiny"
+      ],
+      "bad": "It cannot find Bitterblossom, a rock or Proteus Staff.",
+      "without": "One fewer tutor for a switch or a counterspell."
+    },
+    {
+      "name": "Personal Tutor",
+      "qty": 1,
+      "cost": "{U}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Search your library for a sorcery card, reveal it, then shuffle and put that card on top.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Puts a sorcery on top of your library for one mana.",
+      "partners": [
+        "Polymorph",
+        "Crippling Fear",
+        "Mass Polymorph"
+      ],
+      "bad": "You wait for a draw, and it cannot find instants.",
+      "without": "One fewer one-mana way to find Polymorph."
+    },
+    {
+      "name": "Quicksilver Amulet",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact",
+      "text": "{4}, {T}: You may put a creature card from your hand onto the battlefield.",
+      "job": "giant",
+      "also": [
+        "switch"
+      ],
+      "quiz": true,
+      "role": "Puts a giant from your hand onto the battlefield for {4}.",
+      "partners": [
+        "Hullbreaker Horror",
+        "Tidespout Tyrant",
+        "Toxrill, the Corrosive"
+      ],
+      "bad": "Eight mana in all the first time, and it needs a giant in hand.",
+      "without": "A drawn giant is stuck until you have seven or eight mana."
+    },
+    {
+      "name": "Sol Ring",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "One mana for two mana every turn, and half of the two-rock loop.",
+      "partners": [
+        "Hullbreaker Horror",
+        "Tidespout Tyrant",
+        "Arcane Signet"
+      ],
+      "bad": "It makes no colours, and your spells need many blue and black mana.",
+      "without": "The two-rock loop is gone."
+    },
+    {
+      "name": "Arcane Signet",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "Two-mana rock for both colours, and it works in the loop.",
+      "partners": [
+        "Sol Ring",
+        "Hullbreaker Horror"
+      ],
+      "bad": "Late in the game it only adds one mana.",
+      "without": "One fewer turn-two rock with blue or black."
+    },
+    {
+      "name": "Dimir Signet",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{1}, {T}: Add {U}{B}.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "Turns {1} into {U}{B}.",
+      "partners": [
+        "Mind Stone",
+        "Vren, the Relentless"
+      ],
+      "bad": "It needs {1} first, so it cannot continue the two-rock loop.",
+      "without": "One fewer turn-two rock that fixes both colours."
+    },
+    {
+      "name": "Talisman of Dominance",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add {C}.\n{T}: Add {U} or {B}. This artifact deals 1 damage to you.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "Two-mana rock for blue or black, and it works in the loop.",
+      "partners": [
+        "Sol Ring",
+        "Tidespout Tyrant"
+      ],
+      "bad": "Coloured mana costs you 1 life each time.",
+      "without": "One fewer turn-two rock with blue or black."
+    },
+    {
+      "name": "Fellwar Stone",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock for colours your opponents' lands can make.",
+      "partners": [
+        "Sol Ring",
+        "Exotic Orchard"
+      ],
+      "bad": "Its colours depend on your opponents' lands.",
+      "without": "One fewer turn-two rock."
+    },
+    {
+      "name": "Mind Stone",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+      "job": "rock",
+      "also": [
+        "cards"
+      ],
+      "quiz": true,
+      "role": "A two-mana rock that you can trade for a card later.",
+      "partners": [
+        "Sol Ring",
+        "Deadly Dispute"
+      ],
+      "bad": "It makes no colours.",
+      "without": "One fewer turn-two rock."
+    },
+    {
+      "name": "Coalition Relic",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color.\n{T}: Put a charge counter on this artifact.\nAt the beginning of your first main phase, remove all charge counters from this artifact. Add one mana of any color for each charge counter removed this way.",
+      "job": "rock",
+      "also": [],
+      "quiz": true,
+      "role": "A three-mana rock that can save up a second mana for your next turn.",
+      "partners": [
+        "Kindred Dominance",
+        "Mass Polymorph"
+      ],
+      "bad": "The saved mana comes only in your first main phase.",
+      "without": "Six- and seven-mana spells come a turn later."
+    },
+    {
+      "name": "Command Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped, blue or black.",
+      "partners": [
+        "Archmage's Charm",
+        "Counterspell"
+      ],
+      "bad": "It is not an Island or a Swamp.",
+      "without": "One fewer untapped land for both colours."
+    },
+    {
+      "name": "Watery Grave",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Island Swamp",
+      "text": "({T}: Add {U} or {B}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "An Island and a Swamp, untapped for 2 life.",
+      "partners": [
+        "Drowned Catacomb",
+        "Counterspell"
+      ],
+      "bad": "Untapped it costs 2 life.",
+      "without": "One fewer untapped land for both colours."
+    },
+    {
+      "name": "Sunken Hollow",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Island Swamp",
+      "text": "({T}: Add {U} or {B}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "An Island and a Swamp, untapped once you have two basics.",
+      "partners": [
+        "Island",
+        "Swamp"
+      ],
+      "bad": "On turns one and two it enters tapped.",
+      "without": "One fewer land for both colours."
+    },
+    {
+      "name": "Underground River",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {U} or {B}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped blue or black, for 1 damage.",
+      "partners": [
+        "Ponder",
+        "Duress"
+      ],
+      "bad": "Coloured mana costs you 1 life each time.",
+      "without": "One fewer untapped land for both colours on turn one."
+    },
+    {
+      "name": "Drowned Catacomb",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control an Island or a Swamp.\n{T}: Add {U} or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or black, untapped next to an Island or Swamp.",
+      "partners": [
+        "Island",
+        "Swamp"
+      ],
+      "bad": "On turn one it enters tapped.",
+      "without": "One fewer land for both colours."
+    },
+    {
+      "name": "Choked Estuary",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "As this land enters, you may reveal an Island or Swamp card from your hand. If you don't, this land enters tapped.\n{T}: Add {U} or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or black, untapped if you show an Island or Swamp.",
+      "partners": [
+        "Island",
+        "Watery Grave"
+      ],
+      "bad": "Late, with no such card in hand, it enters tapped.",
+      "without": "One fewer early land for both colours."
+    },
+    {
+      "name": "Shipwreck Marsh",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {U} or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or black, untapped from your third land on.",
+      "partners": [
+        "Island",
+        "Vren, the Relentless"
+      ],
+      "bad": "On turns one and two it enters tapped.",
+      "without": "One fewer land for both colours."
+    },
+    {
+      "name": "Darkslick Shores",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {U} or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or black, untapped as one of your first three lands.",
+      "partners": [
+        "Ponder",
+        "Arcane Signet"
+      ],
+      "bad": "From your fourth land on it enters tapped.",
+      "without": "One fewer untapped land for both colours early."
+    },
+    {
+      "name": "Clearwater Pathway // Murkwater Pathway",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land // Land",
+      "text": "{T}: Add {U}.\n//\n{T}: Add {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped blue or black: you choose once, when you play it.",
+      "partners": [
+        "Counterspell",
+        "Necrodominance"
+      ],
+      "bad": "It never changes colour after that.",
+      "without": "One fewer untapped land that fixes your first turns."
+    },
+    {
+      "name": "Exotic Orchard",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Makes colours your opponents' lands can make.",
+      "partners": [
+        "Fellwar Stone",
+        "Command Tower"
+      ],
+      "bad": "Its colours depend on your opponents.",
+      "without": "One fewer land that can make both colours."
+    },
+    {
+      "name": "Forbidden Orchard",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color.\nWhenever you tap this land for mana, target opponent creates a 1/1 colorless Spirit creature token.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Any colour, and each use gives an opponent a 1/1 Spirit.",
+      "partners": [
+        "Vren, the Relentless",
+        "Night of Souls' Betrayal"
+      ],
+      "bad": "Without Vren, those Spirits only help your opponents.",
+      "without": "One fewer untapped land for both colours."
+    },
+    {
+      "name": "Island",
+      "qty": 11,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Island",
+      "text": "({T}: Add {U}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "Blue for card selection and counterspells.",
+      "partners": [
+        "Counterspell",
+        "Brainstorm"
+      ],
+      "bad": "It makes only blue.",
+      "without": "{U}{U} gets harder."
+    },
+    {
+      "name": "Swamp",
+      "qty": 12,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Swamp",
+      "text": "({T}: Add {B}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "Black for the sweepers and tutors.",
+      "partners": [
+        "Crippling Fear",
+        "Demonic Tutor"
+      ],
+      "bad": "It makes only black.",
+      "without": "{B}{B} gets harder."
+    }
+  ],
+  "checklist": {
+    "blue": [
+      "Island",
+      "Otawara, Soaring City",
+      "Choked Estuary",
+      "Clearwater Pathway // Murkwater Pathway",
+      "Command Tower",
+      "Darkslick Shores",
+      "Drowned Catacomb",
+      "Exotic Orchard",
+      "Forbidden Orchard",
+      "Shipwreck Marsh",
+      "Sunken Hollow",
+      "Underground River",
+      "Watery Grave",
+      "Arcane Signet",
+      "Coalition Relic",
+      "Dimir Signet",
+      "Fellwar Stone",
+      "Talisman of Dominance"
+    ],
+    "blue_label": "Blue source",
+    "rock": [
+      "Sol Ring",
+      "Arcane Signet",
+      "Dimir Signet",
+      "Talisman of Dominance",
+      "Fellwar Stone",
+      "Mind Stone",
+      "Coalition Relic"
+    ],
+    "tutor": [
+      "Demonic Tutor",
+      "Diabolic Tutor",
+      "Lim-Dûl's Vault",
+      "Solve the Equation",
+      "Personal Tutor"
+    ],
+    "engine": [
+      "Brainstorm",
+      "Ponder",
+      "Preordain",
+      "Frantic Search",
+      "Fact or Fiction",
+      "Scroll Rack",
+      "Jace, the Mind Sculptor",
+      "Necrodominance",
+      "Bitterblossom",
+      "Retrofitter Foundry",
+      "Hard Evidence",
+      "Pongify",
+      "Rapid Hybridization",
+      "Reality Shift",
+      "Resculpt",
+      "Infernal Grasp",
+      "Counterspell",
+      "Swan Song",
+      "An Offer You Can't Refuse",
+      "Arcane Denial"
+    ],
+    "combo": [],
+    "pairs": [],
+    "note": "Keep three or four lands with both colours or a rock, and card selection, a token maker or cheap interaction. A giant in hand is a problem unless you also have Brainstorm, Scroll Rack, Jace or Quicksilver Amulet. Mirrex is colourless after its first turn.",
+    "lands": {
+      "min": 2,
+      "rocks_for_one": 2,
+      "max": 5
+    },
+    "weak_blue": [
+      "Exotic Orchard",
+      "Fellwar Stone"
+    ],
+    "check_mana": true,
+    "second": {
+      "label": "Black source",
+      "names": [
+        "Swamp",
+        "Choked Estuary",
+        "Clearwater Pathway // Murkwater Pathway",
+        "Command Tower",
+        "Darkslick Shores",
+        "Drowned Catacomb",
+        "Exotic Orchard",
+        "Forbidden Orchard",
+        "Shipwreck Marsh",
+        "Sunken Hollow",
+        "Underground River",
+        "Watery Grave",
+        "Arcane Signet",
+        "Coalition Relic",
+        "Dimir Signet",
+        "Fellwar Stone",
+        "Talisman of Dominance"
+      ]
+    }
+  },
+  "hands": [
+    {
+      "id": "h01",
+      "cards": [
+        "Island",
+        "Swamp",
+        "Watery Grave",
+        "Arcane Signet",
+        "Preordain",
+        "Bitterblossom",
+        "Counterspell"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Preordain. Turn 2: Bitterblossom. Turn 3: Arcane Signet, or hold up Counterspell. A mass switch has its creatures by turn 6.",
+      "why": "Three lands with both colours, a rock, card selection and the best token maker.",
+      "open": false
+    },
+    {
+      "id": "h02",
+      "cards": [
+        "Island",
+        "Swamp",
+        "Toxrill, the Corrosive",
+        "Mass Polymorph",
+        "Synthetic Destiny",
+        "Kindred Dominance",
+        "Mystic Confluence"
+      ],
+      "call": "ship",
+      "plan": "Turns 1 to 4: lands if you draw them, and nothing to cast.",
+      "why": "Two lands, a giant stuck in hand, and nothing under five mana.",
+      "open": false
+    },
+    {
+      "id": "h03",
+      "cards": [
+        "Island",
+        "Island",
+        "Swamp",
+        "Hard Evidence",
+        "Polymorph",
+        "Swan Song",
+        "Infernal Grasp"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Hard Evidence. Turns 2 and 3: hold up Swan Song or Infernal Grasp. Turn 4 with a fourth land: Polymorph on the Crab.",
+      "why": "Three lands with both colours, a token and its switch, and cheap answers.",
+      "open": false
+    },
+    {
+      "id": "h04",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Swamp",
+        "Hullbreaker Horror",
+        "Tidespout Tyrant",
+        "Archmage's Charm",
+        "Counterspell"
+      ],
+      "call": "ship",
+      "plan": "Lands only. The blue cards wait for blue mana.",
+      "why": "No blue source, and two of the three giants are stuck in your hand.",
+      "open": false
+    },
+    {
+      "id": "h05",
+      "cards": [
+        "Island",
+        "Swamp",
+        "Command Tower",
+        "Hullbreaker Horror",
+        "Brainstorm",
+        "Dimir Signet",
+        "Reality Shift"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: hold Brainstorm. Turn 2: Dimir Signet. Turn 3 or 4: Vren, with Reality Shift ready. Use Brainstorm to put Hullbreaker Horror back before a switch.",
+      "why": "A giant is fine here, because Brainstorm puts it back. The rest is three lands, a rock and removal.",
+      "open": false
+    },
+    {
+      "id": "h06",
+      "cards": [
+        "Island",
+        "Island",
+        "Swamp",
+        "Tidespout Tyrant",
+        "Toxrill, the Corrosive",
+        "Mass Polymorph",
+        "Curtains' Call"
+      ],
+      "call": "ship",
+      "plan": "Turn 4: Curtains' Call, if there are two targets.",
+      "why": "Two giants with no way to put them back, and nothing to do early.",
+      "open": false
+    },
+    {
+      "id": "h07",
+      "cards": [
+        "Island",
+        "Ponder",
+        "Preordain",
+        "Brainstorm",
+        "Counterspell",
+        "Fact or Fiction",
+        "Jace, the Mind Sculptor"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: a one-mana draw spell, and then you hope for lands.",
+      "why": "One land. Three cheap draw spells are tempting, but one miss and you do nothing.",
+      "open": false
+    },
+    {
+      "id": "h08",
+      "cards": [
+        "Underground River",
+        "Drowned Catacomb",
+        "Island",
+        "Talisman of Dominance",
+        "Retrofitter Foundry",
+        "Pongify",
+        "Fierce Guardianship"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Retrofitter Foundry. Turn 2: Talisman. Turn 3: Vren, with Pongify ready next turn and Fierce Guardianship free.",
+      "why": "Three lands with both colours, a rock, a token maker and cheap interaction.",
+      "open": false
+    },
+    {
+      "id": "h09",
+      "cards": [
+        "Island",
+        "Island",
+        "Swamp",
+        "Swamp",
+        "Swamp",
+        "Sunken Hollow",
+        "Duress"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: Duress. Then you play what you draw.",
+      "why": "Six lands and one small spell.",
+      "open": false
+    },
+    {
+      "id": "h10",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Sunken Hollow",
+        "Island",
+        "Crippling Fear",
+        "Fellwar Stone",
+        "Frantic Search"
+      ],
+      "call": "keep",
+      "plan": "Turn 2: Fellwar Stone. Turn 3: Vren. Turn 4: Crippling Fear naming Rat, and you get a Rat for each creature it removes.",
+      "why": "Four lands with both colours, a rock, and a sweeper right after Vren.",
+      "open": false
+    },
+    {
+      "id": "h11",
+      "cards": [
+        "Sol Ring",
+        "Mind Stone",
+        "Arcane Signet",
+        "Rewind",
+        "Fact or Fiction",
+        "Demonic Tutor",
+        "Snap"
+      ],
+      "call": "ship",
+      "plan": "Nothing until you draw a land.",
+      "why": "Three rocks and good spells, but no land.",
+      "open": false
+    },
+    {
+      "id": "h12",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Swamp",
+        "Polymorph",
+        "Mystic Confluence",
+        "Rewind",
+        "Shark Typhoon"
+      ],
+      "call": "ship",
+      "plan": "Lands only until you draw a blue source.",
+      "why": "Every spell is blue and you have no blue source.",
+      "open": false
+    },
+    {
+      "id": "h13",
+      "cards": [
+        "Island",
+        "Island",
+        "Swamp",
+        "Synthetic Destiny",
+        "Mass Polymorph",
+        "The Meathook Massacre",
+        "Kindred Dominance"
+      ],
+      "call": "ship",
+      "plan": "Turns 4 to 6: at best a small Meathook Massacre.",
+      "why": "Only expensive switches and sweepers, and no creature to switch.",
+      "open": false
+    },
+    {
+      "id": "h14",
+      "cards": [
+        "Choked Estuary",
+        "Island",
+        "Swamp",
+        "Proteus Staff",
+        "Lazotep Plating",
+        "Ponder",
+        "Mind Stone"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Choked Estuary, showing an Island, and Ponder. Turn 2: Mind Stone. Turn 3: Proteus Staff. Turn 4 with a fourth land: Lazotep Plating for an Army, then the Staff on it.",
+      "why": "Three lands, a rock, card selection, and a token with its switch: a giant on turn 4.",
+      "open": false
+    },
+    {
+      "id": "h15",
+      "cards": [
+        "Island",
+        "Swamp",
+        "Shipwreck Marsh",
+        "Sol Ring",
+        "Demonic Tutor",
+        "Rapid Hybridization",
+        "Jace, the Mind Sculptor"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Island and Sol Ring. Turn 2: Swamp and Demonic Tutor, with Rapid Hybridization ready. Turn 3: Shipwreck Marsh and Jace, if he is safe.",
+      "why": "Fast mana, both colours, a tutor, cheap removal and a card engine.",
+      "open": false
+    }
+  ],
+  "third": {
+    "title": "Set up the switch",
+    "intro": "Decide what to trade, when to trade it and what protects it, and count the Rats. Unless a question says otherwise, each step resolves before the next one starts.",
+    "items": [
+      {
+        "id": "p01",
+        "board": [
+          "Vren, the Relentless",
+          "Bitterblossom"
+        ],
+        "hand": [
+          "Polymorph"
+        ],
+        "mana": "Four lands.",
+        "tutor": "",
+        "question": "What do you target with Polymorph?",
+        "options": [
+          "Vren, the Relentless",
+          "An opponent's creature",
+          "The Faerie token"
+        ],
+        "best": "The Faerie token",
+        "ok": [],
+        "why": "You trade a 1/1 for a giant, and Vren stays to make Rats.",
+        "wrong": {
+          "Vren, the Relentless": "You get a giant, but you lose Vren's Rats and pay more to cast him again.",
+          "An opponent's creature": "Its controller would get a new creature card from their library."
+        },
+        "open": false,
+        "situation": "You control one Faerie token."
+      },
+      {
+        "id": "p02",
+        "board": [
+          "Vren, the Relentless"
+        ],
+        "hand": [
+          "Mass Polymorph",
+          "Polymorph"
+        ],
+        "mana": "Six lands.",
+        "tutor": "",
+        "question": "Which switch do you cast?",
+        "options": [
+          "Neither: wait for a fourth creature",
+          "Mass Polymorph",
+          "Polymorph"
+        ],
+        "best": "Mass Polymorph",
+        "ok": [],
+        "why": "Three creatures become all three giants. Vren goes to the command zone.",
+        "wrong": {
+          "Polymorph": "It gives one giant and leaves two small Rats.",
+          "Neither: wait for a fourth creature": "Your library has only three creature cards, so a fourth adds nothing."
+        },
+        "open": false,
+        "situation": "You control Vren and two Rat tokens. No opponent has mana open."
+      },
+      {
+        "id": "p03",
+        "board": [
+          "Bitterblossom"
+        ],
+        "hand": [
+          "Mass Polymorph"
+        ],
+        "mana": "Six lands.",
+        "tutor": "",
+        "question": "Do you cast Mass Polymorph now?",
+        "options": [
+          "No: wait one turn for a third Faerie",
+          "Yes: two giants are enough",
+          "No: wait until you have five Faeries"
+        ],
+        "best": "No: wait one turn for a third Faerie",
+        "ok": [],
+        "why": "Bitterblossom makes the third creature at your next upkeep, and then you get all three giants.",
+        "wrong": {
+          "Yes: two giants are enough": "One more turn gives you a third giant for free, and nothing threatens you.",
+          "No: wait until you have five Faeries": "More than three creatures give nothing extra."
+        },
+        "open": false,
+        "situation": "You control two Faerie tokens. No opponent threatens you this turn, and you are at 30."
+      },
+      {
+        "id": "p04",
+        "board": [
+          "Vren, the Relentless"
+        ],
+        "hand": [
+          "Synthetic Destiny"
+        ],
+        "mana": "Six lands.",
+        "tutor": "",
+        "question": "When do you cast Synthetic Destiny so that the giants can attack on your turn?",
+        "options": [
+          "During the end step of the turn before yours",
+          "In your own main phase",
+          "On the turn before yours, before the end step begins"
+        ],
+        "best": "On the turn before yours, before the end step begins",
+        "ok": [],
+        "why": "The giants arrive in that end step, so they are yours when your turn starts and can attack.",
+        "wrong": {
+          "During the end step of the turn before yours": "The next end step is then your own, so the giants cannot attack on your turn.",
+          "In your own main phase": "They arrive at your end step and wait a full turn cycle."
+        },
+        "open": false,
+        "situation": "You control Vren and two Rat tokens."
+      },
+      {
+        "id": "p05",
+        "board": [],
+        "hand": [
+          "Lazotep Plating"
+        ],
+        "mana": "Two lands.",
+        "tutor": "",
+        "question": "You cast Polymorph on your only token. An opponent aims a removal spell at that token. What do you do?",
+        "options": [
+          "Cast Lazotep Plating after the removal resolves",
+          "Cast Lazotep Plating in response",
+          "Let it resolve and keep Lazotep Plating"
+        ],
+        "best": "Cast Lazotep Plating in response",
+        "ok": [],
+        "why": "Your permanents gain hexproof, so the removal spell has no legal target. Your own Polymorph still works.",
+        "wrong": {
+          "Let it resolve and keep Lazotep Plating": "Polymorph then has no target and does nothing.",
+          "Cast Lazotep Plating after the removal resolves": "The token is already gone, so Polymorph does nothing."
+        },
+        "open": false,
+        "situation": "Polymorph is on the stack. You control one Crab token."
+      },
+      {
+        "id": "p06",
+        "board": [],
+        "hand": [
+          "Brainstorm",
+          "Toxrill, the Corrosive",
+          "Polymorph"
+        ],
+        "mana": "Five lands.",
+        "tutor": "",
+        "question": "What is the best order?",
+        "options": [
+          "Brainstorm with Toxrill on top, then Polymorph",
+          "Polymorph, then Brainstorm",
+          "Brainstorm, and keep Toxrill in hand"
+        ],
+        "best": "Brainstorm with Toxrill on top, then Polymorph",
+        "ok": [],
+        "why": "Polymorph reveals the top card first, so it finds Toxrill, the giant you want here.",
+        "wrong": {
+          "Polymorph, then Brainstorm": "You get one of the other two giants, and Toxrill is still stuck in your hand.",
+          "Brainstorm, and keep Toxrill in hand": "A switch finds only creature cards in the library."
+        },
+        "open": false,
+        "situation": "You control one Crab token. Two opponents have wide boards of small creatures."
+      },
+      {
+        "id": "p07",
+        "board": [
+          "Hullbreaker Horror",
+          "Tidespout Tyrant",
+          "Toxrill, the Corrosive"
+        ],
+        "hand": [
+          "Mass Polymorph"
+        ],
+        "mana": "Seven lands.",
+        "tutor": "",
+        "question": "What do you do with Mass Polymorph?",
+        "options": [
+          "Cast it for three new giants",
+          "Cast it to dodge a sweeper later",
+          "Keep it and cast something else"
+        ],
+        "best": "Keep it and cast something else",
+        "ok": [],
+        "why": "Your library has no creature cards left, so it would exile your giants and find nothing.",
+        "wrong": {
+          "Cast it for three new giants": "There are no others. You would lose all three.",
+          "Cast it to dodge a sweeper later": "It is a sorcery, and it finds nothing."
+        },
+        "open": false,
+        "situation": "All three giants are on the battlefield."
+      },
+      {
+        "id": "p08",
+        "board": [
+          "Vren, the Relentless"
+        ],
+        "hand": [
+          "Crippling Fear"
+        ],
+        "mana": "Four lands.",
+        "tutor": "",
+        "question": "You cast Crippling Fear and name Rat. What do you have after the end step?",
+        "options": [
+          "Vren and six 7/7 Rats",
+          "Vren and six 6/6 Rats",
+          "Vren and six 1/1 Rats",
+          "Vren alone"
+        ],
+        "best": "Vren and six 7/7 Rats",
+        "ok": [],
+        "why": "The six creatures are exiled instead of dying, so Vren makes six Rats. Each is a 1/1 with +1/+1 for five other Rats and for Vren.",
+        "wrong": {
+          "Vren and six 6/6 Rats": "Vren is a Rat too, so he adds another +1/+1.",
+          "Vren and six 1/1 Rats": "Each token gets +1/+1 for every other Rat you control.",
+          "Vren alone": "Creatures that would die are exiled by Vren, and he counts those."
+        },
+        "open": false,
+        "situation": "Your opponents control six creatures in total, and none has more than 3 toughness. You have no tokens."
+      },
+      {
+        "id": "p09",
+        "board": [
+          "Vren, the Relentless",
+          "Bitterblossom"
+        ],
+        "hand": [
+          "Crippling Fear"
+        ],
+        "mana": "Four lands.",
+        "tutor": "",
+        "question": "Which creature type do you name?",
+        "options": [
+          "Rat",
+          "Faerie",
+          "The type most opposing creatures share"
+        ],
+        "best": "Rat",
+        "ok": [],
+        "why": "Vren and your Rats are safe, and everything else gets -3/-3. You lose one Faerie.",
+        "wrong": {
+          "Faerie": "You save one 1/1 and lose both of your Rats.",
+          "The type most opposing creatures share": "That type would survive, and those are the creatures you want to remove."
+        },
+        "open": false,
+        "situation": "You control Vren, two Rat tokens and one Faerie token."
+      },
+      {
+        "id": "p10",
+        "board": [
+          "Vren, the Relentless"
+        ],
+        "hand": [
+          "The Meathook Massacre"
+        ],
+        "mana": "Five lands.",
+        "tutor": "",
+        "question": "You cast The Meathook Massacre with X = 3 and five opposing creatures die to it. What do you gain?",
+        "options": [
+          "Five Rats and 5 life",
+          "5 life and no Rats",
+          "Five Rats and no life"
+        ],
+        "best": "Five Rats and no life",
+        "ok": [],
+        "why": "Vren exiles creatures that would die, so the Massacre does not see them die. Vren counts the exiled ones.",
+        "wrong": {
+          "Five Rats and 5 life": "Exiled creatures did not die, so you gain no life.",
+          "5 life and no Rats": "Vren exiles them, and he makes a Rat for each."
+        },
+        "open": false,
+        "situation": "Vren is a 3/4, so he survives. You have no other creatures."
+      },
+      {
+        "id": "p11",
+        "board": [
+          "Vren, the Relentless"
+        ],
+        "hand": [
+          "Night of Souls' Betrayal"
+        ],
+        "mana": "Four lands.",
+        "tutor": "",
+        "question": "You cast Night of Souls' Betrayal. What happens to your creatures?",
+        "options": [
+          "Nothing: it affects only opponents",
+          "The Faerie dies and the Rats live",
+          "All your tokens die"
+        ],
+        "best": "The Faerie dies and the Rats live",
+        "ok": [],
+        "why": "With Vren and three Rats, each token is a 4/4 and becomes a 3/3. The Faerie is a 1/1.",
+        "wrong": {
+          "All your tokens die": "The Rats give each other +1/+1, so they survive.",
+          "Nothing: it affects only opponents": "It gives all creatures -1/-1, yours included."
+        },
+        "open": false,
+        "situation": "You control Vren, three Rat tokens and one Faerie token."
+      },
+      {
+        "id": "p12",
+        "board": [],
+        "hand": [],
+        "mana": "Three lands now, four next turn.",
+        "tutor": "Personal Tutor",
+        "question": "What do you put on top?",
+        "options": [
+          "Polymorph",
+          "Mass Polymorph",
+          "Kindred Dominance",
+          "Crippling Fear"
+        ],
+        "best": "Polymorph",
+        "ok": [],
+        "why": "You draw it next turn and turn the Crab into a giant with your four lands.",
+        "wrong": {
+          "Mass Polymorph": "It costs six, and with one creature it finds only one giant.",
+          "Kindred Dominance": "It costs seven, and it would not win the game.",
+          "Crippling Fear": "There is nothing on the table that you need to remove."
+        },
+        "open": false,
+        "situation": "You control one Crab token. The table is calm, and you have a fourth land in hand."
+      },
+      {
+        "id": "p13",
+        "board": [
+          "Vren, the Relentless"
+        ],
+        "hand": [],
+        "mana": "Six lands.",
+        "tutor": "Demonic Tutor",
+        "question": "What do you fetch?",
+        "options": [
+          "Counterspell",
+          "Crippling Fear",
+          "Polymorph",
+          "Bitterblossom"
+        ],
+        "best": "Crippling Fear",
+        "ok": [],
+        "why": "Two mana for the tutor and four for the sweeper. Name Rat, and you get a Rat for each creature it removes.",
+        "wrong": {
+          "Polymorph": "Your only creature is Vren, and he is what makes the Rats.",
+          "Bitterblossom": "One Faerie each turn is slow. A sweeper makes many Rats right now.",
+          "Counterspell": "It does not answer the creatures that are already out."
+        },
+        "open": false,
+        "situation": "Opponents have eight small creatures between them. You have no tokens."
+      },
+      {
+        "id": "p14",
+        "board": [],
+        "hand": [],
+        "mana": "Four lands.",
+        "tutor": "Demonic Tutor",
+        "question": "What do you fetch and cast?",
+        "options": [
+          "Mass Polymorph",
+          "Toxrill, the Corrosive",
+          "Bitterblossom",
+          "Hard Evidence"
+        ],
+        "best": "Bitterblossom",
+        "ok": [],
+        "why": "It costs two, so you cast it this turn, and it makes a creature every turn from now on.",
+        "wrong": {
+          "Hard Evidence": "It gives one creature, once. Early in the game Bitterblossom gives far more.",
+          "Mass Polymorph": "You have no creatures and not enough mana.",
+          "Toxrill, the Corrosive": "A giant in your hand is where you do not want it."
+        },
+        "open": false,
+        "situation": "Turn 4. You are at 38, you have no token maker, and opponents are still setting up."
+      },
+      {
+        "id": "p15",
+        "board": [
+          "Vren, the Relentless"
+        ],
+        "hand": [
+          "Polymorph"
+        ],
+        "mana": "Seven lands.",
+        "tutor": "Solve the Equation",
+        "question": "You will cast Polymorph on a Rat this turn. What do you fetch to protect it?",
+        "options": [
+          "Counterspell",
+          "Swan Song",
+          "Synthetic Destiny",
+          "Fierce Guardianship"
+        ],
+        "best": "Fierce Guardianship",
+        "ok": [],
+        "why": "Three mana for the tutor and four for Polymorph leave nothing, and Fierce Guardianship is free while you control Vren.",
+        "wrong": {
+          "Counterspell": "You have no mana left for it.",
+          "Swan Song": "You have no mana left for it, not even one.",
+          "Synthetic Destiny": "A second switch does not protect the first one."
+        },
+        "open": false,
+        "situation": "You control Vren and one Rat token. An opponent has two blue mana open."
+      },
+      {
+        "id": "p16",
+        "board": [],
+        "hand": [],
+        "mana": "Nine lands.",
+        "tutor": "Demonic Tutor",
+        "question": "What do you fetch?",
+        "options": [
+          "Cyclonic Rift",
+          "Kindred Dominance",
+          "Crippling Fear",
+          "Counterspell"
+        ],
+        "best": "Cyclonic Rift",
+        "ok": [],
+        "why": "Two mana for the tutor and seven to overload it: every opposing nonland permanent goes back to hand.",
+        "wrong": {
+          "Kindred Dominance": "It cannot destroy indestructible creatures.",
+          "Crippling Fear": "-3/-3 is not enough to kill them.",
+          "Counterspell": "The creatures are already on the battlefield."
+        },
+        "open": false,
+        "situation": "An opponent will attack you for lethal damage next turn with four large indestructible creatures."
+      },
+      {
+        "id": "p17",
+        "board": [
+          "Hullbreaker Horror",
+          "Tidespout Tyrant",
+          "Sol Ring"
+        ],
+        "hand": [
+          "Arcane Signet"
+        ],
+        "mana": "Sol Ring is untapped.",
+        "tutor": "",
+        "question": "You cast Arcane Signet with Sol Ring's mana. What do the two triggers return?",
+        "options": [
+          "Sol Ring, and Hullbreaker Horror",
+          "Sol Ring, and an opponent's permanent",
+          "Two permanents of opponents"
+        ],
+        "best": "Sol Ring, and an opponent's permanent",
+        "ok": [],
+        "why": "Then the Signet pays {1} to cast Sol Ring again. One trigger returns the Signet, the other returns another permanent. Repeat until opponents have nothing left.",
+        "wrong": {
+          "Two permanents of opponents": "Then your rock stays on the battlefield and the loop stops.",
+          "Sol Ring, and Hullbreaker Horror": "You need both giants to make progress on every cast."
+        },
+        "open": false,
+        "situation": "Your main phase, and no opponent has mana open."
+      },
+      {
+        "id": "p18",
+        "board": [
+          "Hullbreaker Horror",
+          "Tidespout Tyrant",
+          "Sol Ring"
+        ],
+        "hand": [
+          "Dimir Signet",
+          "Arcane Signet",
+          "Mind Stone",
+          "Talisman of Dominance"
+        ],
+        "mana": "",
+        "tutor": "",
+        "question": "Which of these rocks cannot continue the loop with Sol Ring?",
+        "options": [
+          "Mind Stone",
+          "Talisman of Dominance",
+          "Dimir Signet",
+          "Arcane Signet"
+        ],
+        "best": "Dimir Signet",
+        "ok": [],
+        "why": "It needs {1} to make mana. After Sol Ring goes back to your hand, you have nothing to start it.",
+        "wrong": {
+          "Arcane Signet": "It taps for mana at once, which casts Sol Ring.",
+          "Mind Stone": "It taps for {C} at once, which casts Sol Ring.",
+          "Talisman of Dominance": "It taps for {C} at once, which casts Sol Ring."
+        },
+        "open": false,
+        "situation": "You have no other mana."
+      },
+      {
+        "id": "p19",
+        "board": [
+          "Vren, the Relentless",
+          "Toxrill, the Corrosive"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "Vren and Toxrill both trigger at the same end step. In which order do you want them to resolve?",
+        "options": [
+          "Vren first, then Toxrill",
+          "It makes no difference",
+          "Toxrill first, then Vren"
+        ],
+        "best": "Toxrill first, then Vren",
+        "ok": [],
+        "why": "The slime counters shrink creatures first. Those that would die are exiled, and Vren then counts them.",
+        "wrong": {
+          "Vren first, then Toxrill": "Vren counts before the slime does anything, so you miss those Rats this turn.",
+          "It makes no difference": "Vren counts the exiled creatures when his trigger resolves."
+        },
+        "open": false,
+        "situation": "Opponents control several 1/1 tokens."
+      },
+      {
+        "id": "p20",
+        "board": [
+          "Proteus Staff",
+          "Hullbreaker Horror"
+        ],
+        "hand": [],
+        "mana": "Three lands.",
+        "tutor": "",
+        "question": "What do you target with Proteus Staff?",
+        "options": [
+          "Nothing: a second giant adds little",
+          "The Crab token",
+          "Hullbreaker Horror"
+        ],
+        "best": "The Crab token",
+        "ok": [],
+        "why": "You trade a small token for one of the two giants left in your library, and keep Hullbreaker Horror.",
+        "wrong": {
+          "Hullbreaker Horror": "You put a giant on the bottom of your library just to get another one.",
+          "Nothing: a second giant adds little": "Another giant for three mana is a very good deal."
+        },
+        "open": false,
+        "situation": "Your main phase. You control Hullbreaker Horror and one Crab token, and the other two giants are in your library."
+      },
+      {
+        "id": "p21",
+        "board": [],
+        "hand": [
+          "Pongify"
+        ],
+        "mana": "Five lands. Vren is in the command zone.",
+        "tutor": "",
+        "question": "You want to remove a creature and get a Rat. In which order?",
+        "options": [
+          "Vren, then Pongify",
+          "Pongify, then Vren",
+          "The order does not matter"
+        ],
+        "best": "Vren, then Pongify",
+        "ok": [],
+        "why": "With Vren out, the creature is exiled instead of dying, and he makes a Rat at the end step.",
+        "wrong": {
+          "Pongify, then Vren": "The creature dies normally, so Vren has no exiled creature to count.",
+          "The order does not matter": "It matters for Pongify, because it destroys and does not exile."
+        },
+        "open": false,
+        "situation": "Your main phase. An opponent has one dangerous creature."
+      },
+      {
+        "id": "p22",
+        "board": [],
+        "hand": [
+          "Reality Shift"
+        ],
+        "mana": "Six lands. Vren is in the command zone.",
+        "tutor": "",
+        "question": "You cast both Reality Shift and Vren this turn. Does the order matter for the Rat?",
+        "options": [
+          "Yes: Vren must come first",
+          "Yes: Reality Shift must come first",
+          "No: you get a Rat either way"
+        ],
+        "best": "No: you get a Rat either way",
+        "ok": [],
+        "why": "Reality Shift exiles the creature itself, and Vren counts every opposing creature exiled this turn, also before he arrived.",
+        "wrong": {
+          "Yes: Vren must come first": "That is true for spells that destroy. This one exiles.",
+          "Yes: Reality Shift must come first": "Vren also counts creatures exiled after he arrives."
+        },
+        "open": false,
+        "situation": "Your main phase. An opponent has one dangerous creature."
+      },
+      {
+        "id": "p23",
+        "board": [
+          "Necrodominance"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "It is your end step. How much life do you pay?",
+        "options": [
+          "5",
+          "10",
+          "0",
+          "3"
+        ],
+        "best": "3",
+        "ok": [],
+        "why": "You draw up to five cards in hand, which is your maximum hand size with Necrodominance.",
+        "wrong": {
+          "5": "You would hold seven cards and lose two of them.",
+          "10": "You would lose seven cards to the hand limit, perhaps giants too.",
+          "0": "You skip your draw step, so this is where your cards come from."
+        },
+        "open": false,
+        "situation": "You are at 30 with two cards in hand."
+      },
+      {
+        "id": "p24",
+        "board": [
+          "Tidespout Tyrant",
+          "Toxrill, the Corrosive"
+        ],
+        "hand": [
+          "Three Steps Ahead"
+        ],
+        "mana": "Four lands.",
+        "tutor": "",
+        "question": "You use the mode that copies a creature. What do you copy?",
+        "options": [
+          "Tidespout Tyrant",
+          "Toxrill, the Corrosive"
+        ],
+        "best": "Tidespout Tyrant",
+        "ok": [],
+        "why": "The copy stays, and then each spell you cast returns two permanents.",
+        "wrong": {
+          "Toxrill, the Corrosive": "Toxrill is legendary, so you keep only one of the two."
+        },
+        "open": false,
+        "situation": "No opponent has mana open."
+      },
+      {
+        "id": "p25",
+        "board": [
+          "Hullbreaker Horror"
+        ],
+        "hand": [
+          "Preordain",
+          "Brainstorm",
+          "Swan Song"
+        ],
+        "mana": "Three lands.",
+        "tutor": "",
+        "question": "It is your turn. How do you use these spells?",
+        "options": [
+          "Cast Preordain and Brainstorm now",
+          "Hold all three",
+          "Preordain now, and hold the two instants for opponents' turns"
+        ],
+        "best": "Preordain now, and hold the two instants for opponents' turns",
+        "ok": [],
+        "why": "Hullbreaker Horror returns something with each spell, so spread them out and stay able to answer a spell.",
+        "wrong": {
+          "Cast Preordain and Brainstorm now": "You return two permanents now, but have less to protect the Horror with.",
+          "Hold all three": "Preordain is a sorcery, so you can use it only on your own turn."
+        },
+        "open": false,
+        "situation": "No opponent threatens you this turn."
+      },
+      {
+        "id": "p26",
+        "board": [
+          "Hullbreaker Horror",
+          "Toxrill, the Corrosive"
+        ],
+        "hand": [
+          "Brainstorm"
+        ],
+        "mana": "One untapped Island.",
+        "tutor": "",
+        "question": "An opponent casts a sweeper that destroys all creatures. What do you do?",
+        "options": [
+          "Nothing: Brainstorm is not a counterspell",
+          "Cast Brainstorm and return the sweeper to its owner's hand",
+          "Cast Brainstorm and return Hullbreaker Horror to your hand"
+        ],
+        "best": "Cast Brainstorm and return the sweeper to its owner's hand",
+        "ok": [],
+        "why": "Hullbreaker Horror's trigger can return a spell you do not control, even one that cannot be countered.",
+        "wrong": {
+          "Cast Brainstorm and return Hullbreaker Horror to your hand": "You save one giant and lose Toxrill, and then the Horror is stuck in your hand.",
+          "Nothing: Brainstorm is not a counterspell": "The trigger does the work, whichever spell you cast."
+        },
+        "open": false,
+        "situation": "The sweeper is on the stack."
+      },
+      {
+        "id": "p27",
+        "board": [],
+        "hand": [
+          "Shark Typhoon",
+          "Polymorph"
+        ],
+        "mana": "Three lands now, four next turn.",
+        "tutor": "",
+        "question": "How do you get a giant next turn?",
+        "options": [
+          "Cycle Shark Typhoon with X = 1 now",
+          "Cycle Shark Typhoon with X = 0 now",
+          "Wait and cast Shark Typhoon first"
+        ],
+        "best": "Cycle Shark Typhoon with X = 1 now",
+        "ok": [],
+        "why": "You draw a card and get a 1/1 Shark, and next turn Polymorph turns it into a giant.",
+        "wrong": {
+          "Cycle Shark Typhoon with X = 0 now": "A 0/0 Shark dies at once, so Polymorph has no target.",
+          "Wait and cast Shark Typhoon first": "It costs six mana, which is turns away."
+        },
+        "open": false,
+        "situation": "The end step before your turn. You have no creatures and a fourth land in hand."
+      }
+    ]
+  }
+}

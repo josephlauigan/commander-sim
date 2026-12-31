@@ -1,0 +1,2798 @@
+{
+  "key": "korvold",
+  "name": "Korvold",
+  "commander": "Korvold, Fae-Cursed King",
+  "summary": "Make Treasures, spend them, and let Korvold draw a card and grow for every one, until he or a drain ends the game.",
+  "jobs": [
+    {
+      "id": "land",
+      "name": "Lands",
+      "what": "Make green early for the ramp, then black and red for Korvold.",
+      "feeds": {
+        "ramp": "A green land casts the mana creatures and ramp spells on turns one and two.",
+        "payoff": "Black, red and green lands cast Korvold."
+      }
+    },
+    {
+      "id": "ramp",
+      "name": "Ramp and rocks",
+      "what": "Mana creatures, land search and rocks that put Korvold out on turn three or four.",
+      "feeds": {
+        "payoff": "Early mana puts Korvold out ahead of time.",
+        "treasure": "Early mana casts a Treasure maker on turn two or three."
+      }
+    },
+    {
+      "id": "treasure",
+      "name": "Treasure makers",
+      "what": "Make Treasures: each one is mana now, and a card once Korvold is out.",
+      "feeds": {
+        "payoff": "Every Treasure you spend is a sacrifice, so it sets off Korvold, Mayhem Devil and Mirkwood Bats.",
+        "multi": "Each time you make Treasures, the multipliers add more.",
+        "win": "Ten Treasures win with Revel in Riches."
+      }
+    },
+    {
+      "id": "multi",
+      "name": "Multipliers",
+      "what": "Turn each Treasure you make into two or more artifacts.",
+      "feeds": {
+        "payoff": "More tokens mean more sacrifices to be paid for.",
+        "win": "Extra artifacts reach ten Treasures or twenty artifacts sooner."
+      }
+    },
+    {
+      "id": "outlet",
+      "name": "Sacrifice outlets",
+      "what": "Sacrifice a creature or Treasure whenever you want to.",
+      "feeds": {
+        "payoff": "A free sacrifice sets off the payoffs at any time.",
+        "treasure": "With Pitiless Plunderer out, each creature you sacrifice makes a Treasure."
+      }
+    },
+    {
+      "id": "payoff",
+      "name": "Sacrifice payoffs",
+      "what": "Get a card, damage or life loss for each permanent you sacrifice.",
+      "feeds": {
+        "draw": "Korvold draws a card for every sacrifice.",
+        "win": "The counters on Korvold and the drains finish players."
+      }
+    },
+    {
+      "id": "draw",
+      "name": "Card draw",
+      "what": "Keep cards coming so the big turn does not stop.",
+      "feeds": {
+        "treasure": "More cards find the next Treasure maker.",
+        "protect": "More cards find protection for the big turn."
+      }
+    },
+    {
+      "id": "win",
+      "name": "Finishers and combat",
+      "what": "Big attackers, extra attacks and cards that win outright.",
+      "feeds": {
+        "treasure": "Damage from your creatures makes Treasures with Old Gnawbone or Professional Face-Breaker."
+      }
+    },
+    {
+      "id": "tutor",
+      "name": "Tutors",
+      "what": "Find the one card this turn needs.",
+      "feeds": {
+        "win": "A tutor finds the missing half of Kiki-Jiki and Zealous Conscripts.",
+        "treasure": "A tutor finds Dockside Extortionist when opponents have many artifacts.",
+        "multi": "A tutor finds a multiplier before a big Treasure turn."
+      }
+    },
+    {
+      "id": "removal",
+      "name": "Removal and sweepers",
+      "what": "Clear blockers, threats and the artifact hate that stops Treasures.",
+      "feeds": {
+        "treasure": "Removal clears Null Rod and Stony Silence, which stop Treasures from making mana."
+      }
+    },
+    {
+      "id": "protect",
+      "name": "Protection",
+      "what": "Keep Korvold and your big turn safe from opponents.",
+      "feeds": {
+        "payoff": "Protection keeps Korvold on the battlefield while you sacrifice.",
+        "win": "Protection stops opponents from answering the winning turn."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "Get going",
+      "what": "Ramp on turns one and two.",
+      "jobs": [
+        "land",
+        "ramp"
+      ]
+    },
+    {
+      "name": "Make Treasures",
+      "what": "Play a Treasure maker, then a multiplier if you have one.",
+      "jobs": [
+        "treasure",
+        "multi"
+      ]
+    },
+    {
+      "name": "Spend them and get paid",
+      "what": "With Korvold out, each Treasure is a mana, a card and a +1/+1 counter. Draw into the next Treasure maker and go back to step 2.",
+      "jobs": [
+        "outlet",
+        "payoff",
+        "draw"
+      ]
+    },
+    {
+      "name": "Win",
+      "what": "Attack with a huge Korvold, or finish with a combo, a drain or an upkeep win.",
+      "jobs": [
+        "win"
+      ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Find the missing piece, clear what stops you and protect the big turn.",
+      "jobs": [
+        "tutor",
+        "removal",
+        "protect"
+      ],
+      "side": true
+    }
+  ],
+  "cards": [
+    {
+      "name": "Korvold, Fae-Cursed King",
+      "qty": 1,
+      "cost": "{2}{B}{R}{G}",
+      "mv": 5,
+      "type": "Legendary Creature — Dragon Noble",
+      "text": "Flying\nWhenever Korvold enters or attacks, sacrifice another permanent.\nWhenever you sacrifice a permanent, put a +1/+1 counter on Korvold and draw a card.",
+      "job": "payoff",
+      "also": [
+        "draw",
+        "win",
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Draws a card and grows for every permanent you sacrifice, Treasures included.",
+      "partners": [
+        "Dockside Extortionist",
+        "Doubling Season",
+        "Mirkwood Bats"
+      ],
+      "bad": "He makes you sacrifice another permanent when he enters and attacks. With no Treasure ready, that is a land or a creature.",
+      "without": "Treasures are only mana, and the deck runs out of cards."
+    },
+    {
+      "name": "Academy Manufactor",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact Creature — Assembly-Worker",
+      "text": "If you would create a Clue, Food, or Treasure token, instead create one of each.",
+      "job": "multi",
+      "also": [
+        "treasure"
+      ],
+      "quiz": true,
+      "role": "Each Treasure you make also brings a Food and a Clue.",
+      "partners": [
+        "Dockside Extortionist",
+        "Hellkite Tyrant",
+        "Korvold, Fae-Cursed King"
+      ],
+      "bad": "It does nothing until something makes a Treasure, Food or Clue.",
+      "without": "Hellkite Tyrant's twenty artifacts are much further away."
+    },
+    {
+      "name": "Arcane Signet",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "Two-mana rock for all three colours.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Forest"
+      ],
+      "bad": "Late in the game it only adds one mana.",
+      "without": "One fewer turn-two play that fixes your colours."
+    },
+    {
+      "name": "Assassin's Trophy",
+      "qty": 1,
+      "cost": "{B}{G}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Destroy target permanent an opponent controls. Its controller may search their library for a basic land card, put it onto the battlefield, then shuffle.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys any permanent an opponent controls, for two mana.",
+      "partners": [
+        "Eternal Witness",
+        "Overgrown Tomb"
+      ],
+      "bad": "It gives that player a basic land.",
+      "without": "You lose the cheapest answer to Null Rod and Stony Silence."
+    },
+    {
+      "name": "Beast Within",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Destroy target permanent. Its controller creates a 3/3 green Beast creature token.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys any permanent at instant speed, enchantments and lands included.",
+      "partners": [
+        "Eternal Witness",
+        "Korvold, Fae-Cursed King"
+      ],
+      "bad": "The permanent's controller gets a 3/3 Beast.",
+      "without": "One fewer answer to artifact hate."
+    },
+    {
+      "name": "Big Score",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "As an additional cost to cast this spell, discard a card.\nDraw two cards and create two Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "treasure",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "An instant that draws two cards and makes two Treasures.",
+      "partners": [
+        "Revel in Riches",
+        "Korvold, Fae-Cursed King",
+        "Doubling Season"
+      ],
+      "bad": "You must discard a card to cast it.",
+      "without": "One fewer way to make Treasures at the end of an opponent's turn."
+    },
+    {
+      "name": "Birds of Paradise",
+      "qty": 1,
+      "cost": "{G}",
+      "mv": 1,
+      "type": "Creature — Bird",
+      "text": "Flying\n{T}: Add one mana of any color.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "A one-mana creature that makes any colour.",
+      "partners": [
+        "Forest",
+        "Korvold, Fae-Cursed King"
+      ],
+      "bad": "It dies to every sweeper, your own included.",
+      "without": "Fewer turn-one plays, and Korvold is a turn slower."
+    },
+    {
+      "name": "Black Market Connections",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "At the beginning of your first main phase, choose one or more —\n• Sell Contraband — Create a Treasure token. You lose 1 life.\n• Buy Information — Draw a card. You lose 2 life.\n• Hire a Mercenary — Create a 3/2 colorless Shapeshifter creature token with changeling. You lose 3 life. (It is every creature type.)",
+      "job": "treasure",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Every turn: a Treasure, a card and a body, for as much life as you choose.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Mirkwood Bats",
+        "Doubling Season"
+      ],
+      "bad": "All three modes cost 6 life a turn.",
+      "without": "You lose steady value that needs no attack."
+    },
+    {
+      "name": "Blasphemous Act",
+      "qty": 1,
+      "cost": "{8}{R}",
+      "mv": 9,
+      "type": "Sorcery",
+      "text": "This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Clears the creatures for as little as one mana.",
+      "partners": [
+        "Pitiless Plunderer",
+        "Revel in Riches"
+      ],
+      "bad": "It kills your own creatures too, unless they are very big.",
+      "without": "You lose the cheap reset against wide boards."
+    },
+    {
+      "name": "Bloom Tender",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Creature — Elf Druid",
+      "text": "Vivid — {T}: For each color among permanents you control, add one mana of that color.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "Taps for one mana of each colour among your permanents: three with Korvold out.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Mayhem Devil"
+      ],
+      "bad": "With only green permanents out it makes one {G}.",
+      "without": "One fewer turn-two ramp creature."
+    },
+    {
+      "name": "Breeches, Brazen Plunderer",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Legendary Creature — Goblin Pirate",
+      "text": "Menace\nWhenever one or more Pirates you control deal damage to your opponents, exile the top card of each of those opponents' libraries. You may play those cards this turn, and you may spend mana as though it were mana of any color to cast those spells.\nPartner (You can have two commanders if both have partner.)",
+      "job": "win",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "When your Pirates deal damage, you may play the top card of each damaged opponent's library this turn.",
+      "partners": [
+        "Ragavan, Nimble Pilferer",
+        "Captain Lannery Storm",
+        "Dockside Extortionist"
+      ],
+      "bad": "It costs four and needs Pirates that connect.",
+      "without": "Your Pirates give less value when they hit."
+    },
+    {
+      "name": "Captain Lannery Storm",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Legendary Creature — Human Pirate",
+      "text": "Haste\nWhenever Captain Lannery Storm attacks, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")\nWhenever you sacrifice a Treasure, Captain Lannery Storm gets +1/+0 until end of turn.",
+      "job": "treasure",
+      "also": [],
+      "quiz": true,
+      "role": "A hasty attacker that makes a Treasure on every attack.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Breeches, Brazen Plunderer",
+        "Doubling Season"
+      ],
+      "bad": "She must attack to make anything, and she is only a 2/2.",
+      "without": "One fewer three-mana play that makes a Treasure at once."
+    },
+    {
+      "name": "Chaos Warp",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "The owner of target permanent shuffles it into their library, then reveals the top card of their library. If it's a permanent card, they put it onto the battlefield.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Removes any permanent at instant speed by shuffling it away.",
+      "partners": [
+        "Eternal Witness",
+        "Hexing Squelcher"
+      ],
+      "bad": "Its owner may get another permanent from the top of the library.",
+      "without": "One fewer answer to an indestructible permanent."
+    },
+    {
+      "name": "Chromatic Lantern",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "Lands you control have \"{T}: Add one mana of any color.\"\n{T}: Add one mana of any color.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "A rock that lets every land make any colour.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Treasure Vault"
+      ],
+      "bad": "At three mana it is your slowest rock.",
+      "without": "{R}{R}{R} for Kiki-Jiki gets harder."
+    },
+    {
+      "name": "Conqueror's Flail",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature gets +1/+1 for each color among permanents you control.\nAs long as this Equipment is attached to a creature, your opponents can't cast spells during your turn.\nEquip {2}",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "While it is on a creature, opponents cannot cast spells on your turn.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "It costs {2} to cast and {2} to equip, and it needs a creature.",
+      "without": "Big turns are open to counterspells and removal."
+    },
+    {
+      "name": "Cultivate",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "One basic onto the battlefield and one into your hand.",
+      "partners": [
+        "Tireless Provisioner",
+        "Forest"
+      ],
+      "bad": "Three mana, and the land enters tapped.",
+      "without": "Fewer land drops and worse colours."
+    },
+    {
+      "name": "Deadly Dispute",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "draw",
+      "also": [
+        "outlet",
+        "treasure"
+      ],
+      "quiz": true,
+      "role": "Sacrifice an artifact or creature for two cards and a Treasure.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Pitiless Plunderer",
+        "Mirkwood Bats"
+      ],
+      "bad": "With nothing spare to sacrifice you cannot cast it.",
+      "without": "One fewer cheap instant that sacrifices, draws and makes a Treasure."
+    },
+    {
+      "name": "Demonic Tutor",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Finds any card for two mana.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Zealous Conscripts",
+        "Dockside Extortionist"
+      ],
+      "bad": "It is a sorcery and uses two mana of your turn.",
+      "without": "The combo and the finishers are harder to find."
+    },
+    {
+      "name": "Dockside Extortionist",
+      "qty": 1,
+      "cost": "{1}{R}",
+      "mv": 2,
+      "type": "Creature — Goblin Pirate",
+      "text": "When this creature enters, create X Treasure tokens, where X is the number of artifacts and enchantments your opponents control. (Treasure tokens are artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "treasure",
+      "also": [],
+      "quiz": true,
+      "role": "Makes a Treasure for each artifact and enchantment your opponents control.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Sneak Attack",
+        "Xorn"
+      ],
+      "bad": "Early it may make only one or two Treasures. Wait for more.",
+      "without": "You lose your biggest burst of Treasures."
+    },
+    {
+      "name": "Doubling Season",
+      "qty": 1,
+      "cost": "{4}{G}",
+      "mv": 5,
+      "type": "Enchantment",
+      "text": "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.\nIf an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead.",
+      "job": "multi",
+      "also": [
+        "payoff"
+      ],
+      "quiz": true,
+      "role": "Doubles the tokens you make and the counters Korvold gets.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Dockside Extortionist",
+        "Revel in Riches"
+      ],
+      "bad": "Five mana that does nothing by itself.",
+      "without": "The big turns are half the size."
+    },
+    {
+      "name": "Eternal Witness",
+      "qty": 1,
+      "cost": "{1}{G}{G}",
+      "mv": 3,
+      "type": "Creature — Human Shaman",
+      "text": "When this creature enters, you may return target card from your graveyard to your hand.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Returns any card from your graveyard to your hand.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Demonic Tutor",
+        "Sneak Attack"
+      ],
+      "bad": "Early, with an empty graveyard, it is only a 2/1.",
+      "without": "A used tutor or a lost Dockside stays gone."
+    },
+    {
+      "name": "Farseek",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "Two mana for a land: a basic Swamp or Mountain, or a dual with one of those types.",
+      "partners": [
+        "Blood Crypt",
+        "Overgrown Tomb"
+      ],
+      "bad": "It cannot find a basic Forest, and the land enters tapped.",
+      "without": "One fewer turn-two ramp spell that fixes colours."
+    },
+    {
+      "name": "Fellwar Stone",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock for colours your opponents' lands can make.",
+      "partners": [
+        "Command Tower",
+        "Sol Ring"
+      ],
+      "bad": "Its colours depend on your opponents' lands.",
+      "without": "One fewer turn-two rock."
+    },
+    {
+      "name": "Gamble",
+      "qty": 1,
+      "cost": "{R}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, discard a card at random, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Finds any card for one mana, then you discard at random.",
+      "partners": [
+        "Eternal Witness",
+        "Dockside Extortionist"
+      ],
+      "bad": "With a small hand you often discard the card you found.",
+      "without": "One fewer one-mana tutor."
+    },
+    {
+      "name": "Goblin Bombardment",
+      "qty": 1,
+      "cost": "{1}{R}",
+      "mv": 2,
+      "type": "Enchantment",
+      "text": "Sacrifice a creature: This enchantment deals 1 damage to any target.",
+      "job": "outlet",
+      "also": [
+        "payoff",
+        "win"
+      ],
+      "quiz": true,
+      "role": "Free sacrifice outlet: 1 damage to any target for each creature.",
+      "partners": [
+        "Pitiless Plunderer",
+        "Kiki-Jiki, Mirror Breaker",
+        "Mayhem Devil"
+      ],
+      "bad": "It sacrifices creatures only, not Treasures.",
+      "without": "You lose an outlet that also kills players."
+    },
+    {
+      "name": "Goldspan Dragon",
+      "qty": 1,
+      "cost": "{3}{R}{R}",
+      "mv": 5,
+      "type": "Creature — Dragon",
+      "text": "Flying, haste\nWhenever this creature attacks or becomes the target of a spell, create a Treasure token.\nTreasures you control have \"{T}, Sacrifice this artifact: Add two mana of any one color.\"",
+      "job": "treasure",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Each Treasure makes two mana, and each attack makes another Treasure.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Kiki-Jiki, Mirror Breaker",
+        "Seize the Day"
+      ],
+      "bad": "Five mana, and removal takes the extra mana away with it.",
+      "without": "Your Treasures make half as much mana on the big turn."
+    },
+    {
+      "name": "Grenzo, Havoc Raiser",
+      "qty": 1,
+      "cost": "{R}{R}",
+      "mv": 2,
+      "type": "Legendary Creature — Goblin Rogue",
+      "text": "Whenever a creature you control deals combat damage to a player, choose one —\n• Goad target creature that player controls.\n• Exile the top card of that player's library. Until end of turn, you may cast that card and you may spend mana as though it were mana of any color to cast that spell.",
+      "job": "win",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Each creature that connects goads a creature or exiles a card you may cast this turn.",
+      "partners": [
+        "Ragavan, Nimble Pilferer",
+        "Mirkwood Bats"
+      ],
+      "bad": "With no attackers that connect, he is a 2/2 for two.",
+      "without": "Your attacks give fewer cards."
+    },
+    {
+      "name": "Hellkite Tyrant",
+      "qty": 1,
+      "cost": "{4}{R}{R}",
+      "mv": 6,
+      "type": "Creature — Dragon",
+      "text": "Flying, trample\nWhenever this creature deals combat damage to a player, gain control of all artifacts that player controls.\nAt the beginning of your upkeep, if you control twenty or more artifacts, you win the game.",
+      "job": "win",
+      "also": [],
+      "quiz": true,
+      "role": "Takes all artifacts of a player it hits, and wins at your upkeep with twenty artifacts.",
+      "partners": [
+        "Academy Manufactor",
+        "Dockside Extortionist",
+        "Sneak Attack"
+      ],
+      "bad": "The win is checked only at your upkeep, so you must keep the artifacts.",
+      "without": "You lose one of the two upkeep wins."
+    },
+    {
+      "name": "Heroic Intervention",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Permanents you control gain hexproof and indestructible until end of turn.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Your permanents gain hexproof and indestructible for the turn.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Doubling Season"
+      ],
+      "bad": "It does not stop -X/-X effects, exile sweepers or forced sacrifices.",
+      "without": "A destroy sweeper costs you the whole board."
+    },
+    {
+      "name": "Hexing Squelcher",
+      "qty": 1,
+      "cost": "{1}{R}",
+      "mv": 2,
+      "type": "Creature — Goblin Sorcerer",
+      "text": "This spell can't be countered.\nWard—Pay 2 life.\nSpells you control can't be countered.\nOther creatures you control have \"Ward—Pay 2 life.\"",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Your spells cannot be countered, and your other creatures get ward.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Zealous Conscripts",
+        "Korvold, Fae-Cursed King"
+      ],
+      "bad": "It does not stop removal: the ward costs opponents only 2 life.",
+      "without": "Blue players can counter the winning spell."
+    },
+    {
+      "name": "Infernal Grasp",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Destroy target creature. You lose 2 life.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys any creature for two mana.",
+      "partners": [
+        "Eternal Witness",
+        "Revel in Riches"
+      ],
+      "bad": "You lose 2 life, and it hits only creatures.",
+      "without": "One fewer cheap instant answer to a creature."
+    },
+    {
+      "name": "Kiki-Jiki, Mirror Breaker",
+      "qty": 1,
+      "cost": "{2}{R}{R}{R}",
+      "mv": 5,
+      "type": "Legendary Creature — Goblin Shaman",
+      "text": "Haste\n{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step.",
+      "job": "win",
+      "also": [
+        "treasure"
+      ],
+      "quiz": true,
+      "role": "Copies a nonlegendary creature each turn. With Zealous Conscripts he makes any number of copies.",
+      "partners": [
+        "Zealous Conscripts",
+        "Dockside Extortionist",
+        "Goldspan Dragon"
+      ],
+      "bad": "He cannot copy legendary creatures, and he costs {R}{R}{R}.",
+      "without": "The two-card win is gone."
+    },
+    {
+      "name": "Kura, the Boundless Sky",
+      "qty": 1,
+      "cost": "{3}{G}{G}",
+      "mv": 5,
+      "type": "Legendary Creature — Dragon Spirit",
+      "text": "Flying, deathtouch\nWhen Kura dies, choose one —\n• Search your library for up to three land cards, reveal them, put them into your hand, then shuffle.\n• Create an X/X green Spirit creature token, where X is the number of lands you control.",
+      "job": "win",
+      "also": [
+        "ramp"
+      ],
+      "quiz": true,
+      "role": "A 4/4 flier that finds three lands or leaves a big Spirit when it dies.",
+      "partners": [
+        "Sneak Attack",
+        "Viscera Seer",
+        "Goblin Bombardment"
+      ],
+      "bad": "It pays you only when it dies, so exile effects waste it.",
+      "without": "Sneak Attack loses a very good target."
+    },
+    {
+      "name": "Lightning Greaves",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature has haste and shroud. (It can't be the target of spells or abilities.)\nEquip {0}",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Haste and shroud for a creature, and it costs {0} to equip.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Old Gnawbone"
+      ],
+      "bad": "Shroud stops your own equips too, so attach the Greaves last.",
+      "without": "Korvold waits a turn to attack and is easier to remove."
+    },
+    {
+      "name": "Lotus Petal",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "{T}, Sacrifice this artifact: Add one mana of any color.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "A free mana, and a card and a counter with Korvold out.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Mayhem Devil"
+      ],
+      "bad": "It works once.",
+      "without": "One fewer free sacrifice."
+    },
+    {
+      "name": "Mana Crypt",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "At the beginning of your upkeep, flip a coin. If you lose the flip, this artifact deals 3 damage to you.\n{T}: Add {C}{C}.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "Two free mana every turn from turn one.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Yawgmoth's Bargain"
+      ],
+      "bad": "A lost coin flip at your upkeep costs 3 life.",
+      "without": "Fewer turn-three Korvolds."
+    },
+    {
+      "name": "Mayhem Devil",
+      "qty": 1,
+      "cost": "{1}{B}{R}",
+      "mv": 3,
+      "type": "Creature — Devil",
+      "text": "Whenever a player sacrifices a permanent, this creature deals 1 damage to any target.",
+      "job": "payoff",
+      "also": [
+        "win",
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Deals 1 damage to any target each time a player sacrifices a permanent.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Dockside Extortionist",
+        "Pitiless Plunderer"
+      ],
+      "bad": "One target at a time: ten sacrifices are 10 damage in total, not to each opponent.",
+      "without": "Your sacrifices stop killing creatures and players."
+    },
+    {
+      "name": "Mirkwood Bats",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Creature — Bat",
+      "text": "Flying\nWhenever you create or sacrifice a token, each opponent loses 1 life.",
+      "job": "payoff",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Each opponent loses 1 life for each token you create and each token you sacrifice.",
+      "partners": [
+        "Dockside Extortionist",
+        "Doubling Season",
+        "Academy Manufactor"
+      ],
+      "bad": "Only tokens count: a sacrificed land or creature card does nothing.",
+      "without": "You lose the drain that hits the whole table."
+    },
+    {
+      "name": "Nature's Lore",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Search your library for a Forest card, put that card onto the battlefield, then shuffle.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "Two mana for an untapped Forest, or a dual with the Forest type.",
+      "partners": [
+        "Overgrown Tomb",
+        "Stomping Ground",
+        "Cinder Glade"
+      ],
+      "bad": "It finds only cards with the Forest type.",
+      "without": "One fewer turn-two ramp spell."
+    },
+    {
+      "name": "Night's Whisper",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "You draw two cards and lose 2 life.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Two cards for two mana and 2 life.",
+      "partners": [
+        "Swamp",
+        "Mana Crypt"
+      ],
+      "bad": "It is a sorcery and does nothing else.",
+      "without": "Fewer cards before Korvold arrives."
+    },
+    {
+      "name": "Old Gnawbone",
+      "qty": 1,
+      "cost": "{5}{G}{G}",
+      "mv": 7,
+      "type": "Legendary Creature — Dragon",
+      "text": "Flying\nWhenever a creature you control deals combat damage to a player, create that many Treasure tokens.",
+      "job": "treasure",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Makes a Treasure for each point of combat damage your creatures deal to players.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Revel in Riches",
+        "Seize the Day"
+      ],
+      "bad": "Seven mana, and it needs damage to a player.",
+      "without": "One fewer way to reach ten Treasures in one attack."
+    },
+    {
+      "name": "Pitiless Plunderer",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Creature — Human Pirate",
+      "text": "Whenever another creature you control dies, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "treasure",
+      "also": [],
+      "quiz": true,
+      "role": "Makes a Treasure each time another creature of yours dies.",
+      "partners": [
+        "Viscera Seer",
+        "Goblin Bombardment",
+        "Korvold, Fae-Cursed King"
+      ],
+      "bad": "Without creatures to sacrifice he does nothing.",
+      "without": "Sacrificing creatures no longer pays you back."
+    },
+    {
+      "name": "Professional Face-Breaker",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Creature — Human Warrior",
+      "text": "Menace\nWhenever one or more creatures you control deal combat damage to a player, create a Treasure token.\nSacrifice a Treasure: Exile the top card of your library. You may play that card this turn.",
+      "job": "treasure",
+      "also": [
+        "outlet",
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Combat damage makes a Treasure, and each Treasure can buy a card from the top of your library.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Ragavan, Nimble Pilferer",
+        "Mirkwood Bats"
+      ],
+      "bad": "The exiled card can be played this turn only.",
+      "without": "You lose an outlet that sacrifices Treasures without spending mana."
+    },
+    {
+      "name": "Ragavan, Nimble Pilferer",
+      "qty": 1,
+      "cost": "{R}",
+      "mv": 1,
+      "type": "Legendary Creature — Monkey Pirate",
+      "text": "Whenever Ragavan deals combat damage to a player, create a Treasure token and exile the top card of that player's library. Until end of turn, you may cast that card.\nDash {1}{R} (You may cast this spell for its dash cost. If you do, it gains haste, and it's returned from the battlefield to its owner's hand at the beginning of the next end step.)",
+      "job": "treasure",
+      "also": [],
+      "quiz": true,
+      "role": "A one-mana Pirate that makes a Treasure and takes a card when it connects.",
+      "partners": [
+        "Breeches, Brazen Plunderer",
+        "Grenzo, Havoc Raiser",
+        "Lightning Greaves"
+      ],
+      "bad": "Later in the game a 2/1 rarely connects.",
+      "without": "You lose the best turn-one Treasure maker."
+    },
+    {
+      "name": "Revel in Riches",
+      "qty": 1,
+      "cost": "{4}{B}",
+      "mv": 5,
+      "type": "Enchantment",
+      "text": "Whenever a creature an opponent controls dies, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")\nAt the beginning of your upkeep, if you control ten or more Treasures, you win the game.",
+      "job": "win",
+      "also": [
+        "treasure"
+      ],
+      "quiz": true,
+      "role": "Wins the game at your upkeep with ten Treasures.",
+      "partners": [
+        "Dockside Extortionist",
+        "Doubling Season",
+        "Old Gnawbone"
+      ],
+      "bad": "Opponents get a turn cycle to answer it, and you cannot spend below ten.",
+      "without": "You lose the win that needs no combat."
+    },
+    {
+      "name": "Sakura-Tribe Elder",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Creature — Snake Shaman",
+      "text": "Sacrifice this creature: Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.",
+      "job": "ramp",
+      "also": [
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Blocks, then sacrifices itself for a basic land. With Korvold out it also draws a card.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Pitiless Plunderer",
+        "Tireless Provisioner"
+      ],
+      "bad": "The land enters tapped.",
+      "without": "One fewer ramp card that is also a sacrifice."
+    },
+    {
+      "name": "Seize the Day",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Untap target creature. After this main phase, there is an additional combat phase followed by an additional main phase.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+      "job": "win",
+      "also": [],
+      "quiz": true,
+      "role": "Untaps a creature and gives another attack, twice with flashback.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Old Gnawbone",
+        "Goldspan Dragon"
+      ],
+      "bad": "With no good attacker it does nothing.",
+      "without": "You lose the second hit that finishes a player."
+    },
+    {
+      "name": "Smaug the Magnificent",
+      "qty": 1,
+      "cost": "{2}{R}{R}",
+      "mv": 4,
+      "type": "Legendary Creature — Dragon",
+      "text": "Flying, haste\nWhenever Smaug attacks, he deals damage equal to the number of Treasures you control to any target.\nAt the beginning of your upkeep, create a Treasure token.",
+      "job": "treasure",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "A Treasure at each upkeep, and damage equal to your Treasures when he attacks.",
+      "partners": [
+        "Doubling Season",
+        "Goldspan Dragon",
+        "Seize the Day"
+      ],
+      "bad": "His damage counts the Treasures you still control, so spend them after the attack.",
+      "without": "One fewer hasty flier that makes Treasures."
+    },
+    {
+      "name": "Sneak Attack",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "{R}: You may put a creature card from your hand onto the battlefield. That creature gains haste. Sacrifice the creature at the beginning of the next end step.",
+      "job": "win",
+      "also": [
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "For {R}, puts a creature from your hand onto the battlefield with haste until the end step.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Kura, the Boundless Sky",
+        "Dockside Extortionist"
+      ],
+      "bad": "You sacrifice the creature at the next end step.",
+      "without": "Your most expensive creatures cost full price again."
+    },
+    {
+      "name": "Snuff Out",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "If you control a Swamp, you may pay 4 life rather than pay this spell's mana cost.\nDestroy target nonblack creature. It can't be regenerated.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys a nonblack creature for 4 life and no mana.",
+      "partners": [
+        "Swamp",
+        "Blood Crypt"
+      ],
+      "bad": "It is free only while you control a Swamp, and it cannot hit black creatures.",
+      "without": "You lose removal you can cast while tapped out."
+    },
+    {
+      "name": "Sol Ring",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "One mana for two mana every turn.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Forest"
+      ],
+      "bad": "It makes no colours.",
+      "without": "Fewer fast starts."
+    },
+    {
+      "name": "Sword of Feast and Famine",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature gets +2/+2 and has protection from black and from green.\nWhenever equipped creature deals combat damage to a player, that player discards a card and you untap all lands you control.\nEquip {2}",
+      "job": "win",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "A hit untaps all your lands and makes the player discard a card.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Goldspan Dragon"
+      ],
+      "bad": "Protection from black and green stops your own black and green cards that target the carrier.",
+      "without": "You lose the attack that gives you a second round of mana."
+    },
+    {
+      "name": "Tainted Pact",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Exile the top card of your library. You may put that card into your hand unless it has the same name as another card exiled this way. Repeat this process until you put a card into your hand or you exile two cards with the same name, whichever comes first.",
+      "job": "tutor",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "An instant that digs until you take a card you like.",
+      "partners": [
+        "Eternal Witness",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "The second card with the same name ends it with nothing, and you have many basics.",
+      "without": "One fewer instant that finds a key card."
+    },
+    {
+      "name": "Terminate",
+      "qty": 1,
+      "cost": "{B}{R}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Destroy target creature. It can't be regenerated.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys any creature for two mana, with no drawback.",
+      "partners": [
+        "Eternal Witness",
+        "Revel in Riches"
+      ],
+      "bad": "It hits only creatures.",
+      "without": "One fewer cheap answer to a creature."
+    },
+    {
+      "name": "Tireless Provisioner",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Creature — Elf Scout",
+      "text": "Landfall — Whenever a land you control enters, create a Food token or a Treasure token. (Food is an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\" Treasure is an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "treasure",
+      "also": [
+        "ramp"
+      ],
+      "quiz": true,
+      "role": "Each land you play makes a Treasure or a Food.",
+      "partners": [
+        "Cultivate",
+        "Sakura-Tribe Elder",
+        "Wood Elves"
+      ],
+      "bad": "On turns without a land it does nothing.",
+      "without": "Land drops and ramp spells stop making Treasures."
+    },
+    {
+      "name": "Toxic Deluge",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "As an additional cost to cast this spell, pay X life.\nAll creatures get -X/-X until end of turn.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "For X life, all creatures get -X/-X, and you choose X.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Kura, the Boundless Sky"
+      ],
+      "bad": "A large X costs a lot of life, and your creatures shrink too.",
+      "without": "You lose the sweeper that beats indestructible creatures."
+    },
+    {
+      "name": "Vampiric Tutor",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for a card, then shuffle and put that card on top. You lose 2 life.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Puts any card on top of your library at instant speed for one mana.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Revel in Riches",
+        "Dockside Extortionist"
+      ],
+      "bad": "You wait for a draw to get the card, and you lose 2 life.",
+      "without": "One fewer one-mana tutor."
+    },
+    {
+      "name": "Viscera Seer",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Creature — Vampire Wizard",
+      "text": "Sacrifice a creature: Scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+      "job": "outlet",
+      "also": [],
+      "quiz": true,
+      "role": "Free outlet: sacrifice a creature to scry 1.",
+      "partners": [
+        "Pitiless Plunderer",
+        "Kura, the Boundless Sky",
+        "Mayhem Devil"
+      ],
+      "bad": "It sacrifices creatures only, not Treasures.",
+      "without": "One fewer free outlet that costs one mana."
+    },
+    {
+      "name": "Woe Strider",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Creature — Horror",
+      "text": "When this creature enters, create a 0/1 white Goat creature token.\nSacrifice another creature: Scry 1.\nEscape—{3}{B}{B}, Exile four other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.)\nThis creature escapes with two +1/+1 counters on it.",
+      "job": "outlet",
+      "also": [],
+      "quiz": true,
+      "role": "A free outlet that brings its own Goat.",
+      "partners": [
+        "Pitiless Plunderer",
+        "Korvold, Fae-Cursed King",
+        "Mayhem Devil"
+      ],
+      "bad": "It cannot sacrifice itself.",
+      "without": "One fewer free outlet with something to feed it."
+    },
+    {
+      "name": "Wood Elves",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Creature — Elf Scout",
+      "text": "When this creature enters, search your library for a Forest card, put that card onto the battlefield, then shuffle.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "A creature that puts a Forest card onto the battlefield untapped.",
+      "partners": [
+        "Overgrown Tomb",
+        "Stomping Ground",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "At three mana it is slower than your other ramp.",
+      "without": "One fewer ramp card that leaves a body to sacrifice."
+    },
+    {
+      "name": "Worldly Tutor",
+      "qty": 1,
+      "cost": "{G}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for a creature card, reveal it, then shuffle and put the card on top.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Puts any creature card on top of your library for {G}.",
+      "partners": [
+        "Dockside Extortionist",
+        "Zealous Conscripts",
+        "Hexing Squelcher"
+      ],
+      "bad": "It finds only creatures, and you wait for a draw.",
+      "without": "Dockside and the Kiki-Jiki combo are harder to find."
+    },
+    {
+      "name": "Xorn",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Creature — Elemental",
+      "text": "If you would create one or more Treasure tokens, instead create those tokens plus an additional Treasure token.",
+      "job": "multi",
+      "also": [
+        "treasure"
+      ],
+      "quiz": true,
+      "role": "Each time you make Treasures, you get one more.",
+      "partners": [
+        "Captain Lannery Storm",
+        "Smaug the Magnificent",
+        "Doubling Season"
+      ],
+      "bad": "With one big burst it adds only one Treasure.",
+      "without": "Your small Treasure makers give half as many."
+    },
+    {
+      "name": "Yawgmoth's Bargain",
+      "qty": 1,
+      "cost": "{4}{B}{B}",
+      "mv": 6,
+      "type": "Enchantment",
+      "text": "Skip your draw step.\nPay 1 life: Draw a card.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Draws a card for each 1 life you pay, at any time.",
+      "partners": [
+        "Mana Crypt",
+        "Korvold, Fae-Cursed King"
+      ],
+      "bad": "You skip your draw step, and it costs six mana.",
+      "without": "You lose the refill that needs no Treasures."
+    },
+    {
+      "name": "Zealous Conscripts",
+      "qty": 1,
+      "cost": "{4}{R}",
+      "mv": 5,
+      "type": "Creature — Human Warrior",
+      "text": "Haste\nWhen this creature enters, gain control of target permanent until end of turn. Untap that permanent. It gains haste until end of turn.",
+      "job": "win",
+      "also": [
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Takes and untaps any permanent for the turn. With Kiki-Jiki it wins the game.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Sneak Attack",
+        "Goblin Bombardment"
+      ],
+      "bad": "Alone it is one attack for five mana.",
+      "without": "Kiki-Jiki no longer wins by himself."
+    },
+    {
+      "name": "Blood Crypt",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Swamp Mountain",
+      "text": "({T}: Add {B} or {R}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Black or red, untapped for 2 life.",
+      "partners": [
+        "Farseek",
+        "Snuff Out"
+      ],
+      "bad": "No green for your early ramp.",
+      "without": "Farseek loses its best target for Korvold's colours."
+    },
+    {
+      "name": "Cinder Glade",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Mountain Forest",
+      "text": "({T}: Add {R} or {G}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Red or green, and Nature's Lore and Farseek can both find it.",
+      "partners": [
+        "Nature's Lore",
+        "Farseek"
+      ],
+      "bad": "It enters tapped unless you control two basics.",
+      "without": "One fewer dual your ramp spells can find."
+    },
+    {
+      "name": "Command Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped, any of your three colours.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Chromatic Lantern"
+      ],
+      "bad": "No search spell of yours can find it except a tutor for any card.",
+      "without": "Your colours get less reliable."
+    },
+    {
+      "name": "Dragonskull Summit",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Swamp or a Mountain.\n{T}: Add {B} or {R}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Black or red, untapped next to a Swamp or Mountain.",
+      "partners": [
+        "Swamp",
+        "Mountain"
+      ],
+      "bad": "On turn one it enters tapped.",
+      "without": "One fewer black and red source."
+    },
+    {
+      "name": "Exotic Orchard",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Makes colours your opponents' lands can make.",
+      "partners": [
+        "Fellwar Stone",
+        "Command Tower"
+      ],
+      "bad": "Its colours depend on your opponents.",
+      "without": "One fewer land that can make all your colours."
+    },
+    {
+      "name": "Game Trail",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "As this land enters, you may reveal a Mountain or Forest card from your hand. If you don't, this land enters tapped.\n{T}: Add {R} or {G}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Red or green, untapped if you show a Mountain or Forest.",
+      "partners": [
+        "Mountain",
+        "Forest"
+      ],
+      "bad": "Late, with no such card in hand, it enters tapped.",
+      "without": "One fewer early green source."
+    },
+    {
+      "name": "Karplusan Forest",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {R} or {G}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped red or green, for 1 damage.",
+      "partners": [
+        "Birds of Paradise",
+        "Ragavan, Nimble Pilferer"
+      ],
+      "bad": "Coloured mana costs you 1 life each time. It has no Forest type.",
+      "without": "One fewer untapped green source on turn one."
+    },
+    {
+      "name": "Llanowar Wastes",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {B} or {G}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped black or green, for 1 damage.",
+      "partners": [
+        "Birds of Paradise",
+        "Vampiric Tutor"
+      ],
+      "bad": "Coloured mana costs you 1 life each time.",
+      "without": "One fewer untapped green source on turn one."
+    },
+    {
+      "name": "Luxury Suite",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {B} or {R}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped black or red while you have two or more opponents.",
+      "partners": [
+        "Terminate",
+        "Blood Crypt"
+      ],
+      "bad": "Against one last opponent it enters tapped, and it makes no green.",
+      "without": "One fewer untapped black and red source."
+    },
+    {
+      "name": "Overgrown Tomb",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Swamp Forest",
+      "text": "({T}: Add {B} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Black or green, and Nature's Lore, Farseek and Wood Elves all find it.",
+      "partners": [
+        "Nature's Lore",
+        "Farseek",
+        "Wood Elves"
+      ],
+      "bad": "Untapped it costs 2 life.",
+      "without": "Your ramp has a harder time finding black."
+    },
+    {
+      "name": "Rootbound Crag",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Mountain or a Forest.\n{T}: Add {R} or {G}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Red or green, untapped next to a Mountain or Forest.",
+      "partners": [
+        "Mountain",
+        "Forest"
+      ],
+      "bad": "On turn one it enters tapped.",
+      "without": "One fewer green source."
+    },
+    {
+      "name": "Stomping Ground",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Mountain Forest",
+      "text": "({T}: Add {R} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Red or green, and Nature's Lore, Farseek and Wood Elves all find it.",
+      "partners": [
+        "Nature's Lore",
+        "Farseek",
+        "Wood Elves"
+      ],
+      "bad": "Untapped it costs 2 life.",
+      "without": "Your ramp has a harder time finding red."
+    },
+    {
+      "name": "Sulfurous Springs",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {B} or {R}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped black or red, for 1 damage.",
+      "partners": [
+        "Terminate",
+        "Mayhem Devil"
+      ],
+      "bad": "Coloured mana costs you 1 life each time, and it makes no green.",
+      "without": "One fewer untapped black and red source."
+    },
+    {
+      "name": "Treasure Vault",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Artifact Land",
+      "text": "{T}: Add {C}.\n{X}{X}, {T}, Sacrifice this land: Create X Treasure tokens.",
+      "job": "land",
+      "also": [
+        "treasure"
+      ],
+      "quiz": true,
+      "role": "An artifact land that turns spare mana into Treasures late.",
+      "partners": [
+        "Doubling Season",
+        "Revel in Riches",
+        "Korvold, Fae-Cursed King"
+      ],
+      "bad": "X Treasures cost twice X mana, and it makes only {C} until then.",
+      "without": "You lose a land that can finish the ten Treasures."
+    },
+    {
+      "name": "Undergrowth Stadium",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {B} or {G}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped black or green while you have two or more opponents.",
+      "partners": [
+        "Birds of Paradise",
+        "Assassin's Trophy"
+      ],
+      "bad": "Against one last opponent it enters tapped.",
+      "without": "One fewer untapped green source on turn one."
+    },
+    {
+      "name": "Woodland Cemetery",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Swamp or a Forest.\n{T}: Add {B} or {G}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Black or green, untapped next to a Swamp or Forest.",
+      "partners": [
+        "Swamp",
+        "Forest"
+      ],
+      "bad": "On turn one it enters tapped.",
+      "without": "One fewer black and green source."
+    },
+    {
+      "name": "Forest",
+      "qty": 6,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Forest",
+      "text": "({T}: Add {G}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "Green for the early ramp.",
+      "partners": [
+        "Birds of Paradise",
+        "Nature's Lore"
+      ],
+      "bad": "It makes only green.",
+      "without": "The turn-one and turn-two ramp fails more often."
+    },
+    {
+      "name": "Mountain",
+      "qty": 7,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Mountain",
+      "text": "({T}: Add {R}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "Red for the Pirates, Goblins and Dragons.",
+      "partners": [
+        "Ragavan, Nimble Pilferer",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "It makes only red.",
+      "without": "{R}{R} costs get harder."
+    },
+    {
+      "name": "Swamp",
+      "qty": 7,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Swamp",
+      "text": "({T}: Add {B}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "Black for the tutors and removal, and it makes Snuff Out free.",
+      "partners": [
+        "Snuff Out",
+        "Demonic Tutor"
+      ],
+      "bad": "It makes only black.",
+      "without": "Snuff Out costs four mana more often."
+    }
+  ],
+  "checklist": {
+    "blue": [
+      "Forest",
+      "Cinder Glade",
+      "Command Tower",
+      "Exotic Orchard",
+      "Game Trail",
+      "Karplusan Forest",
+      "Llanowar Wastes",
+      "Overgrown Tomb",
+      "Rootbound Crag",
+      "Stomping Ground",
+      "Undergrowth Stadium",
+      "Woodland Cemetery",
+      "Arcane Signet",
+      "Chromatic Lantern",
+      "Fellwar Stone"
+    ],
+    "blue_label": "Green source",
+    "rock": [
+      "Mana Crypt",
+      "Sol Ring",
+      "Lotus Petal",
+      "Arcane Signet",
+      "Fellwar Stone",
+      "Chromatic Lantern",
+      "Birds of Paradise",
+      "Bloom Tender",
+      "Wood Elves",
+      "Sakura-Tribe Elder",
+      "Nature's Lore",
+      "Farseek",
+      "Cultivate"
+    ],
+    "tutor": [
+      "Demonic Tutor",
+      "Vampiric Tutor",
+      "Worldly Tutor",
+      "Gamble",
+      "Tainted Pact"
+    ],
+    "engine": [
+      "Dockside Extortionist",
+      "Ragavan, Nimble Pilferer",
+      "Captain Lannery Storm",
+      "Smaug the Magnificent",
+      "Pitiless Plunderer",
+      "Tireless Provisioner",
+      "Professional Face-Breaker",
+      "Goldspan Dragon",
+      "Black Market Connections",
+      "Big Score",
+      "Yawgmoth's Bargain",
+      "Night's Whisper",
+      "Deadly Dispute"
+    ],
+    "combo": [],
+    "pairs": [],
+    "note": "Keep three lands, or two with a mana creature or a rock, with green or a rock for early ramp, and one card that makes Treasures or draws. Ship hands of five- and six-drops with no ramp. Exotic Orchard and Fellwar Stone depend on your opponents' lands.",
+    "lands": {
+      "min": 2,
+      "rocks_for_one": 2,
+      "max": 5
+    },
+    "no_blue_ok": [
+      [
+        "Mana Crypt"
+      ],
+      [
+        "Sol Ring"
+      ],
+      [
+        "Lotus Petal"
+      ],
+      [
+        "Arcane Signet"
+      ],
+      [
+        "Fellwar Stone"
+      ],
+      [
+        "Chromatic Lantern"
+      ]
+    ],
+    "weak_blue": [
+      "Exotic Orchard",
+      "Fellwar Stone"
+    ],
+    "not_for_one": [
+      "Lotus Petal"
+    ],
+    "check_mana": true
+  },
+  "hands": [
+    {
+      "id": "h01",
+      "cards": [
+        "Forest",
+        "Mountain",
+        "Overgrown Tomb",
+        "Birds of Paradise",
+        "Captain Lannery Storm",
+        "Demonic Tutor",
+        "Terminate"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Forest and Birds. Turn 2: Lannery Storm, attack and make a Treasure. Turn 3: attack for a second Treasure, spend one of them on Korvold and feed him the other.",
+      "why": "Three lands with all your colours, a mana creature and a Treasure maker. This is close to the perfect start.",
+      "open": false
+    },
+    {
+      "id": "h02",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Mountain",
+        "Hellkite Tyrant",
+        "Old Gnawbone",
+        "Doubling Season",
+        "Zealous Conscripts"
+      ],
+      "call": "ship",
+      "plan": "Turns 1 to 4: lands, and nothing to cast.",
+      "why": "Only cards that cost five or more, no ramp and no green source.",
+      "open": false
+    },
+    {
+      "id": "h03",
+      "cards": [
+        "Forest",
+        "Stomping Ground",
+        "Swamp",
+        "Sol Ring",
+        "Nature's Lore",
+        "Goldspan Dragon",
+        "Deadly Dispute"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Stomping Ground and Sol Ring. Turn 2: Forest and Nature's Lore for Cinder Glade. Turn 3: Swamp and Goldspan Dragon, and attack for a Treasure.",
+      "why": "Three lands, two ramp cards and a Treasure maker on turn 3.",
+      "open": false
+    },
+    {
+      "id": "h04",
+      "cards": [
+        "Forest",
+        "Mana Crypt",
+        "Kiki-Jiki, Mirror Breaker",
+        "Yawgmoth's Bargain",
+        "Old Gnawbone",
+        "Blasphemous Act",
+        "Hellkite Tyrant"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: Forest and Mana Crypt. Then you wait for lands while the Crypt damages you.",
+      "why": "Mana Crypt is tempting, but this is one land and five expensive cards.",
+      "open": false
+    },
+    {
+      "id": "h05",
+      "cards": [
+        "Command Tower",
+        "Mountain",
+        "Forest",
+        "Arcane Signet",
+        "Dockside Extortionist",
+        "Goblin Bombardment",
+        "Big Score"
+      ],
+      "call": "keep",
+      "plan": "Turn 2: Arcane Signet. Turn 3: Big Score for two cards and two Treasures. Hold Dockside until opponents have more artifacts.",
+      "why": "Three lands, a rock, and two cards that make Treasures.",
+      "open": false
+    },
+    {
+      "id": "h06",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Mountain",
+        "Night's Whisper",
+        "Terminate",
+        "Infernal Grasp",
+        "Snuff Out"
+      ],
+      "call": "ship",
+      "plan": "Turn 2: Night's Whisper. After that you only react.",
+      "why": "Cheap spells, but no green source, no rock and nothing that makes Treasures.",
+      "open": false
+    },
+    {
+      "id": "h07",
+      "cards": [
+        "Forest",
+        "Cinder Glade",
+        "Bloom Tender",
+        "Farseek",
+        "Professional Face-Breaker",
+        "Vampiric Tutor",
+        "Mirkwood Bats"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Cinder Glade tapped. Turn 2: Forest and Bloom Tender. Turn 3: Professional Face-Breaker, or Farseek if you miss a land.",
+      "why": "Two lands are enough with two cheap ramp cards, and Face-Breaker makes Treasures.",
+      "open": false
+    },
+    {
+      "id": "h08",
+      "cards": [
+        "Forest",
+        "Forest",
+        "Mountain",
+        "Mountain",
+        "Swamp",
+        "Swamp",
+        "Revel in Riches"
+      ],
+      "call": "ship",
+      "plan": "Turn 5: Revel in Riches, with nothing that makes Treasures.",
+      "why": "Six lands and one card that needs all the others.",
+      "open": false
+    },
+    {
+      "id": "h09",
+      "cards": [
+        "Forest",
+        "Swamp",
+        "Luxury Suite",
+        "Cultivate",
+        "Black Market Connections",
+        "Viscera Seer",
+        "Assassin's Trophy"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Viscera Seer. Turn 3: Black Market Connections, or Cultivate if you have no fourth land. From then on, a Treasure and a card each turn.",
+      "why": "Three lands with all your colours, ramp, and an engine that makes Treasures and draws.",
+      "open": false
+    },
+    {
+      "id": "h10",
+      "cards": [
+        "Forest",
+        "Swamp",
+        "Pitiless Plunderer",
+        "Sneak Attack",
+        "Goldspan Dragon",
+        "Chaos Warp",
+        "Revel in Riches"
+      ],
+      "call": "ship",
+      "plan": "Turns 1 and 2: lands. Then you need more lands before you can cast anything.",
+      "why": "Two lands need a mana creature or a rock beside them, and the cheapest spell here costs three.",
+      "open": false
+    },
+    {
+      "id": "h11",
+      "cards": [
+        "Swamp",
+        "Woodland Cemetery",
+        "Forest",
+        "Sol Ring",
+        "Tireless Provisioner",
+        "Sakura-Tribe Elder",
+        "Toxic Deluge"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Swamp and Sol Ring. Turn 2: Woodland Cemetery and Tireless Provisioner. Turn 3: Forest makes a Treasure, then Sakura-Tribe Elder for another land and another Treasure.",
+      "why": "Fast mana, ramp and a Treasure maker that every land feeds.",
+      "open": false
+    },
+    {
+      "id": "h12",
+      "cards": [
+        "Lotus Petal",
+        "Mana Crypt",
+        "Sol Ring",
+        "Deadly Dispute",
+        "Revel in Riches",
+        "Kura, the Boundless Sky",
+        "Goldspan Dragon"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: a pile of rocks, and no coloured mana after the Petal.",
+      "why": "Three fast rocks are tempting, but there is no land.",
+      "open": false
+    },
+    {
+      "id": "h13",
+      "cards": [
+        "Mountain",
+        "Overgrown Tomb",
+        "Fellwar Stone",
+        "Ragavan, Nimble Pilferer",
+        "Night's Whisper",
+        "Beast Within",
+        "Smaug the Magnificent"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Ragavan. Turn 2: attack, then Fellwar Stone. Turn 3: Night's Whisper to find lands, then Smaug.",
+      "why": "Two lands with a rock, a turn-one Treasure maker and a cheap draw spell.",
+      "open": false
+    },
+    {
+      "id": "h14",
+      "cards": [
+        "Mountain",
+        "Mountain",
+        "Treasure Vault",
+        "Kiki-Jiki, Mirror Breaker",
+        "Seize the Day",
+        "Blasphemous Act",
+        "Grenzo, Havoc Raiser"
+      ],
+      "call": "ship",
+      "plan": "Turn 2: Grenzo, who attacks alone.",
+      "why": "Grenzo is castable, but there is no green source, no rock and no Treasure maker.",
+      "open": false
+    },
+    {
+      "id": "h15",
+      "cards": [
+        "Swamp",
+        "Treasure Vault",
+        "Mountain",
+        "Conqueror's Flail",
+        "Lightning Greaves",
+        "Sword of Feast and Famine",
+        "Heroic Intervention"
+      ],
+      "call": "ship",
+      "plan": "Turns 2 and 3: equipment with no creature to carry it.",
+      "why": "Protection for a board you do not have, and no green source for Heroic Intervention.",
+      "open": false
+    }
+  ],
+  "third": {
+    "title": "Get the most from this turn",
+    "intro": "Count what each Treasure, sacrifice and attack gives you, then pick the best play or the right number. Unless a question says otherwise, each step resolves before the next one starts.",
+    "items": [
+      {
+        "id": "c01",
+        "board": [],
+        "hand": [
+          "Korvold, Fae-Cursed King",
+          "Night's Whisper"
+        ],
+        "mana": "Five lands with all your colours, and one Treasure.",
+        "tutor": "",
+        "question": "What is the best play?",
+        "options": [
+          "Korvold with four lands and the Treasure",
+          "Night's Whisper, and Korvold next turn",
+          "Korvold with the five lands, then sacrifice the Treasure to him"
+        ],
+        "best": "Korvold with the five lands, then sacrifice the Treasure to him",
+        "ok": [],
+        "why": "The Treasure pays for his enters trigger: you draw a card and he is a 5/5.",
+        "wrong": {
+          "Korvold with four lands and the Treasure": "The Treasure is gone before he is out, so it draws nothing, and his trigger then takes a land.",
+          "Night's Whisper, and Korvold next turn": "You lose a turn of the engine. Korvold draws a card right away."
+        },
+        "open": false,
+        "situation": "Turn 5, your main phase. You control no other permanents."
+      },
+      {
+        "id": "c02",
+        "board": [
+          "Kiki-Jiki, Mirror Breaker"
+        ],
+        "hand": [
+          "Zealous Conscripts"
+        ],
+        "mana": "Five mana: enough for Conscripts.",
+        "tutor": "",
+        "question": "How do you use these two cards?",
+        "options": [
+          "Attack first, and cast Conscripts after combat",
+          "Cast Conscripts, then copy it again and again",
+          "Copy Conscripts once and take the best blocker"
+        ],
+        "best": "Cast Conscripts, then copy it again and again",
+        "ok": [],
+        "why": "Each Conscripts copy untaps Kiki-Jiki when it enters, so he can copy it again. Every copy has haste, so attack with as many as you need.",
+        "wrong": {
+          "Copy Conscripts once and take the best blocker": "You stop a loop that wins the game.",
+          "Attack first, and cast Conscripts after combat": "The hasty copies need the combat step to win."
+        },
+        "open": false,
+        "situation": "Your first main phase. Kiki-Jiki is untapped, and no opponent has mana open."
+      },
+      {
+        "id": "c03",
+        "board": [
+          "Sneak Attack"
+        ],
+        "hand": [
+          "Kiki-Jiki, Mirror Breaker",
+          "Zealous Conscripts"
+        ],
+        "mana": "{R}{R}.",
+        "tutor": "",
+        "question": "Can you win this turn?",
+        "options": [
+          "No: Kiki-Jiki must wait a turn to tap",
+          "No: Sneak Attack makes you sacrifice them before combat",
+          "No: Conscripts is legendary, so it cannot be copied",
+          "Yes: put both in, and Kiki-Jiki copies Conscripts without end"
+        ],
+        "best": "Yes: put both in, and Kiki-Jiki copies Conscripts without end",
+        "ok": [],
+        "why": "Sneak Attack costs {R} for each creature. Both have haste, and the sacrifice comes only at the end step, after combat.",
+        "wrong": {
+          "No: Kiki-Jiki must wait a turn to tap": "He has haste.",
+          "No: Sneak Attack makes you sacrifice them before combat": "The sacrifice is at the beginning of the next end step.",
+          "No: Conscripts is legendary, so it cannot be copied": "Zealous Conscripts is not legendary."
+        },
+        "open": false,
+        "situation": "Your first main phase. No opponent has mana open."
+      },
+      {
+        "id": "c04",
+        "board": [
+          "Kiki-Jiki, Mirror Breaker"
+        ],
+        "hand": [],
+        "mana": "Seven lands.",
+        "tutor": "Demonic Tutor",
+        "question": "What do you fetch?",
+        "options": [
+          "Zealous Conscripts",
+          "Dockside Extortionist",
+          "Goldspan Dragon",
+          "Old Gnawbone"
+        ],
+        "best": "Zealous Conscripts",
+        "ok": [],
+        "why": "Two mana for the tutor and five for Conscripts: the loop with Kiki-Jiki wins this turn.",
+        "wrong": {
+          "Dockside Extortionist": "Kiki-Jiki copies it for a few more Treasures, but that does not win now.",
+          "Goldspan Dragon": "More mana, but no win this turn.",
+          "Old Gnawbone": "You cannot cast it after the tutor."
+        },
+        "open": false,
+        "situation": "Your first main phase. Kiki-Jiki is untapped. Your opponents control two artifacts in total, and none of them has mana open."
+      },
+      {
+        "id": "c05",
+        "board": [
+          "Forest",
+          "Mountain"
+        ],
+        "hand": [
+          "Dockside Extortionist",
+          "Nature's Lore"
+        ],
+        "mana": "{G}{R}.",
+        "tutor": "",
+        "question": "Turn 2. What do you cast?",
+        "options": [
+          "Dockside Extortionist",
+          "Nature's Lore"
+        ],
+        "best": "Nature's Lore",
+        "ok": [],
+        "why": "One Treasure now is a poor use of Dockside. Ramp, and cast him when he makes many more.",
+        "wrong": {
+          "Dockside Extortionist": "He makes one Treasure today. Later he can make eight."
+        },
+        "open": false,
+        "situation": "Your opponents control one artifact and no enchantments."
+      },
+      {
+        "id": "c06",
+        "board": [
+          "Xorn",
+          "Doubling Season"
+        ],
+        "hand": [
+          "Dockside Extortionist"
+        ],
+        "mana": "Two lands.",
+        "tutor": "",
+        "question": "What is the most Treasures Dockside can make?",
+        "options": [
+          "10",
+          "6",
+          "12",
+          "11"
+        ],
+        "best": "12",
+        "ok": [],
+        "why": "You choose the order: Xorn adds one first, then Doubling Season doubles. (5 + 1) x 2 = 12.",
+        "wrong": {
+          "11": "That is doubling first and adding Xorn's Treasure after. The other order is better.",
+          "10": "That leaves out Xorn.",
+          "6": "That leaves out Doubling Season."
+        },
+        "open": false,
+        "situation": "Your opponents control five artifacts and enchantments in total."
+      },
+      {
+        "id": "c07",
+        "board": [
+          "Academy Manufactor"
+        ],
+        "hand": [
+          "Dockside Extortionist"
+        ],
+        "mana": "Two lands.",
+        "tutor": "",
+        "question": "How many artifacts does Dockside give you?",
+        "options": [
+          "4",
+          "8",
+          "6",
+          "12"
+        ],
+        "best": "12",
+        "ok": [],
+        "why": "Academy Manufactor turns each Treasure into a Treasure, a Food and a Clue. 4 x 3 = 12.",
+        "wrong": {
+          "4": "That leaves out the Food and the Clue for each one.",
+          "8": "You get three tokens for each Treasure, not two.",
+          "6": "Every one of the four Treasures is replaced, not only the first."
+        },
+        "open": false,
+        "situation": "Your opponents control four artifacts and enchantments in total."
+      },
+      {
+        "id": "c08",
+        "board": [
+          "Mirkwood Bats"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "You make ten Treasures this turn and spend all ten. How much life does each opponent lose?",
+        "options": [
+          "30",
+          "20",
+          "10"
+        ],
+        "best": "20",
+        "ok": [],
+        "why": "Mirkwood Bats sees each token twice: once when you create it and once when you sacrifice it.",
+        "wrong": {
+          "10": "That counts only making them or only spending them.",
+          "30": "Each Treasure counts twice, not three times."
+        },
+        "open": false,
+        "situation": "All of your opponents are still in the game."
+      },
+      {
+        "id": "c09",
+        "board": [
+          "Revel in Riches"
+        ],
+        "hand": [
+          "Big Score",
+          "Forest"
+        ],
+        "mana": "Four lands, one of them making red.",
+        "tutor": "",
+        "question": "When do you cast Big Score?",
+        "options": [
+          "Now, paying with lands",
+          "On your own turn, after you draw",
+          "Now, paying with Treasures"
+        ],
+        "best": "Now, paying with lands",
+        "ok": [],
+        "why": "Two more Treasures make eleven. Revel in Riches checks at your upkeep, and you win.",
+        "wrong": {
+          "On your own turn, after you draw": "Your upkeep has passed by then, and you had only nine.",
+          "Now, paying with Treasures": "You spend four and make two, so you end with seven."
+        },
+        "open": false,
+        "situation": "The end step of the player just before you. You control nine Treasures."
+      },
+      {
+        "id": "c10",
+        "board": [
+          "Hellkite Tyrant",
+          "Academy Manufactor"
+        ],
+        "hand": [
+          "Dockside Extortionist"
+        ],
+        "mana": "Two lands.",
+        "tutor": "",
+        "question": "You control eight artifacts now. What is the best plan?",
+        "options": [
+          "Cast Dockside, then spend the Treasures on more spells",
+          "Hold Dockside until opponents control more",
+          "Cast Dockside, then keep every artifact until your upkeep"
+        ],
+        "best": "Cast Dockside, then keep every artifact until your upkeep",
+        "ok": [],
+        "why": "Four Treasures become twelve artifacts, so you have exactly twenty. Hellkite Tyrant wins at your next upkeep.",
+        "wrong": {
+          "Cast Dockside, then spend the Treasures on more spells": "You drop below twenty, and the Tyrant's trigger does nothing.",
+          "Hold Dockside until opponents control more": "He already makes exactly what you need."
+        },
+        "open": false,
+        "situation": "Your second main phase. Your opponents control four artifacts and enchantments in total."
+      },
+      {
+        "id": "c11",
+        "board": [
+          "Korvold, Fae-Cursed King",
+          "Lightning Greaves",
+          "Sword of Feast and Famine"
+        ],
+        "hand": [],
+        "mana": "Two lands.",
+        "tutor": "",
+        "question": "How do you equip Korvold before he attacks?",
+        "options": [
+          "Only the Sword",
+          "The Sword first, then the Greaves",
+          "The Greaves first, then the Sword"
+        ],
+        "best": "The Sword first, then the Greaves",
+        "ok": [],
+        "why": "The Greaves give shroud, and then you cannot target him either. Attach them last.",
+        "wrong": {
+          "The Greaves first, then the Sword": "Shroud stops your own Sword from being attached.",
+          "Only the Sword": "The Greaves cost {0} to equip, and shroud protects him from removal."
+        },
+        "open": false,
+        "situation": "Your first main phase. Neither equipment is attached."
+      },
+      {
+        "id": "c12",
+        "board": [
+          "Korvold, Fae-Cursed King",
+          "Conqueror's Flail"
+        ],
+        "hand": [
+          "Dockside Extortionist"
+        ],
+        "mana": "Four lands.",
+        "tutor": "",
+        "question": "What is the right order?",
+        "options": [
+          "Equip the Flail to Korvold, then cast Dockside",
+          "Cast Dockside, then equip the Flail",
+          "Cast Dockside and keep two lands open"
+        ],
+        "best": "Equip the Flail to Korvold, then cast Dockside",
+        "ok": [],
+        "why": "With the Flail on a creature, opponents cannot cast spells on your turn, so Dockside resolves.",
+        "wrong": {
+          "Cast Dockside, then equip the Flail": "The blue player can counter Dockside before the Flail is attached.",
+          "Cast Dockside and keep two lands open": "You have nothing to use them on, and Dockside can be countered."
+        },
+        "open": false,
+        "situation": "Your main phase. An opponent has four blue mana open."
+      },
+      {
+        "id": "c13",
+        "board": [
+          "Korvold, Fae-Cursed King",
+          "Sakura-Tribe Elder"
+        ],
+        "hand": [],
+        "mana": "No mana needed.",
+        "tutor": "",
+        "question": "Korvold attacks and his trigger is on the stack. What gets the most?",
+        "options": [
+          "Sacrifice Elder to Korvold's trigger",
+          "Sacrifice the Treasure and keep Elder home",
+          "Use Elder's own ability, then sacrifice the Treasure to the trigger"
+        ],
+        "best": "Use Elder's own ability, then sacrifice the Treasure to the trigger",
+        "ok": [],
+        "why": "Two sacrifices: two cards, two counters and a land.",
+        "wrong": {
+          "Sacrifice Elder to Korvold's trigger": "You draw one card, but Elder finds no land that way.",
+          "Sacrifice the Treasure and keep Elder home": "You draw only one card this combat."
+        },
+        "open": false,
+        "situation": "You control one Treasure, and you want cards more than a blocker."
+      },
+      {
+        "id": "c14",
+        "board": [
+          "Kiki-Jiki, Mirror Breaker",
+          "Eternal Witness",
+          "Ragavan, Nimble Pilferer",
+          "Old Gnawbone",
+          "Captain Lannery Storm"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "Which of these can Kiki-Jiki copy?",
+        "options": [
+          "Old Gnawbone",
+          "Captain Lannery Storm",
+          "Eternal Witness",
+          "Ragavan, Nimble Pilferer"
+        ],
+        "best": "Eternal Witness",
+        "ok": [],
+        "why": "Kiki-Jiki copies only nonlegendary creatures.",
+        "wrong": {
+          "Ragavan, Nimble Pilferer": "Ragavan is legendary.",
+          "Old Gnawbone": "Old Gnawbone is legendary.",
+          "Captain Lannery Storm": "Lannery Storm is legendary."
+        },
+        "open": false,
+        "situation": "Kiki-Jiki is untapped."
+      },
+      {
+        "id": "c15",
+        "board": [
+          "Goldspan Dragon"
+        ],
+        "hand": [],
+        "mana": "No lands untapped.",
+        "tutor": "",
+        "question": "How much mana can your Treasures make after Goldspan attacks?",
+        "options": [
+          "6",
+          "4",
+          "3",
+          "8"
+        ],
+        "best": "8",
+        "ok": [],
+        "why": "The attack makes a fourth Treasure, and with Goldspan out each one makes two mana.",
+        "wrong": {
+          "6": "That leaves out the Treasure from the attack.",
+          "4": "With Goldspan out each Treasure makes two mana, not one.",
+          "3": "That leaves out the new Treasure and the extra mana."
+        },
+        "open": false,
+        "situation": "You control three Treasures before the attack."
+      },
+      {
+        "id": "c16",
+        "board": [
+          "Korvold, Fae-Cursed King",
+          "Old Gnawbone"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "Korvold attacks alone and is not blocked. How many Treasures does Old Gnawbone make?",
+        "options": [
+          "5",
+          "4",
+          "1",
+          "0"
+        ],
+        "best": "5",
+        "ok": [],
+        "why": "Korvold's attack trigger makes him a 5/5 before damage, and Gnawbone makes a Treasure for each damage.",
+        "wrong": {
+          "4": "The sacrifice adds a counter before damage.",
+          "1": "Gnawbone makes as many Treasures as the damage dealt.",
+          "0": "Gnawbone counts every creature you control. It does not need to attack."
+        },
+        "open": false,
+        "situation": "Korvold has no counters yet. You sacrifice a Food to his attack trigger."
+      },
+      {
+        "id": "c17",
+        "board": [
+          "Korvold, Fae-Cursed King",
+          "Pitiless Plunderer",
+          "Viscera Seer",
+          "Woe Strider"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "You sacrifice Woe Strider's Goat to Viscera Seer, then spend the Treasure you get. How many cards do you draw?",
+        "options": [
+          "3",
+          "2",
+          "1"
+        ],
+        "best": "2",
+        "ok": [],
+        "why": "The Goat is one sacrifice. Its death makes a Treasure, and spending that is a second one.",
+        "wrong": {
+          "1": "The Treasure is a permanent too, so spending it also draws.",
+          "3": "The scry lets you look at a card, but it does not draw one."
+        },
+        "open": false,
+        "situation": "Korvold is on the battlefield."
+      },
+      {
+        "id": "c18",
+        "board": [
+          "Korvold, Fae-Cursed King"
+        ],
+        "hand": [],
+        "mana": "Six lands with all your colours.",
+        "tutor": "Demonic Tutor",
+        "question": "What do you fetch to win now?",
+        "options": [
+          "Revel in Riches",
+          "Doubling Season",
+          "Mirkwood Bats",
+          "Mayhem Devil"
+        ],
+        "best": "Mirkwood Bats",
+        "ok": [],
+        "why": "The lands pay for the tutor and the Bats. Then sacrifice the six Treasures: each opponent loses 6.",
+        "wrong": {
+          "Mayhem Devil": "Six sacrifices are 6 damage in total, enough for only one opponent.",
+          "Revel in Riches": "You need ten Treasures, and it checks only at your upkeep.",
+          "Doubling Season": "It makes no Treasures by itself."
+        },
+        "open": false,
+        "situation": "You control six Treasures. Your three opponents are at 6 life each, and Korvold has already attacked."
+      },
+      {
+        "id": "c19",
+        "board": [],
+        "hand": [],
+        "mana": "Four lands.",
+        "tutor": "Demonic Tutor",
+        "question": "What do you fetch and cast?",
+        "options": [
+          "Captain Lannery Storm",
+          "Xorn",
+          "Black Market Connections",
+          "Dockside Extortionist"
+        ],
+        "best": "Dockside Extortionist",
+        "ok": [],
+        "why": "The tutor costs two and Dockside costs two: nine Treasures on the same turn.",
+        "wrong": {
+          "Captain Lannery Storm": "You cannot cast her after the tutor, and she makes one Treasure each attack.",
+          "Xorn": "It adds a Treasure only when something else makes one.",
+          "Black Market Connections": "One Treasure a turn, and you cannot cast it this turn."
+        },
+        "open": false,
+        "situation": "Your opponents control nine artifacts and enchantments in total."
+      },
+      {
+        "id": "c20",
+        "board": [],
+        "hand": [],
+        "mana": "Seven lands with all your colours.",
+        "tutor": "Demonic Tutor",
+        "question": "What do you fetch?",
+        "options": [
+          "Revel in Riches",
+          "Mirkwood Bats",
+          "Hellkite Tyrant",
+          "Dockside Extortionist"
+        ],
+        "best": "Revel in Riches",
+        "ok": [],
+        "why": "Seven lands pay for both. You keep all eleven Treasures and win at your next upkeep.",
+        "wrong": {
+          "Mirkwood Bats": "Eleven sacrifices are 11 life each, and your opponents are at 30.",
+          "Hellkite Tyrant": "It needs twenty artifacts, or a hit.",
+          "Dockside Extortionist": "More Treasures, but no way to win with them yet."
+        },
+        "open": false,
+        "situation": "You control eleven Treasures. Your opponents are at 30, and none of them can attack you well or has shown an answer."
+      },
+      {
+        "id": "c21",
+        "board": [
+          "Kiki-Jiki, Mirror Breaker"
+        ],
+        "hand": [
+          "Zealous Conscripts"
+        ],
+        "mana": "Seven lands for your next turn.",
+        "tutor": "Worldly Tutor",
+        "question": "What do you put on top?",
+        "options": [
+          "Goldspan Dragon",
+          "Hexing Squelcher",
+          "Dockside Extortionist",
+          "Eternal Witness"
+        ],
+        "best": "Hexing Squelcher",
+        "ok": [],
+        "why": "Draw it, cast it for two, then cast Conscripts with the other five. Neither can be countered.",
+        "wrong": {
+          "Dockside Extortionist": "More mana, but Conscripts can still be countered.",
+          "Eternal Witness": "It could return a countered Conscripts, but you cannot cast all three this turn.",
+          "Goldspan Dragon": "It does not help Conscripts resolve."
+        },
+        "open": false,
+        "situation": "The end step before your turn. A blue player is holding up two mana for a counterspell."
+      },
+      {
+        "id": "c22",
+        "board": [],
+        "hand": [
+          "Tainted Pact"
+        ],
+        "mana": "Two lands.",
+        "tutor": "",
+        "question": "What makes Tainted Pact end with nothing?",
+        "options": [
+          "It exiles a land",
+          "You pass on a tenth card",
+          "It exiles a second card with the same name as one it already exiled"
+        ],
+        "best": "It exiles a second card with the same name as one it already exiled",
+        "ok": [],
+        "why": "You have many copies of each basic, so take a good card early.",
+        "wrong": {
+          "It exiles a land": "You can pass on a land and go on. Only a repeated name ends it.",
+          "You pass on a tenth card": "There is no limit on the number of cards."
+        },
+        "open": false
+      },
+      {
+        "id": "c23",
+        "board": [],
+        "hand": [
+          "Gamble",
+          "Forest",
+          "Terminate"
+        ],
+        "mana": "{R}.",
+        "tutor": "",
+        "question": "How likely are you to discard the card you find with Gamble?",
+        "options": [
+          "1 in 4",
+          "1 in 3",
+          "1 in 2"
+        ],
+        "best": "1 in 3",
+        "ok": [],
+        "why": "After the search you hold three cards: Forest, Terminate and the card you found. One goes at random.",
+        "wrong": {
+          "1 in 2": "Two other cards are in hand with it, not one.",
+          "1 in 4": "Gamble itself is on the stack, not in your hand."
+        },
+        "open": false
+      },
+      {
+        "id": "c24",
+        "board": [
+          "Yawgmoth's Bargain"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "Your draw step comes. What happens?",
+        "options": [
+          "You skip it, and you pay life for cards when you want them",
+          "You draw a card, and may pay life for more",
+          "You must pay 1 life to draw"
+        ],
+        "best": "You skip it, and you pay life for cards when you want them",
+        "ok": [],
+        "why": "Bargain replaces your draw step. Each 1 life is one card, at any time you could cast an instant.",
+        "wrong": {
+          "You draw a card, and may pay life for more": "Bargain says to skip your draw step.",
+          "You must pay 1 life to draw": "Paying is your choice, at any time."
+        },
+        "open": false,
+        "situation": "You are at 25 life."
+      },
+      {
+        "id": "c25",
+        "board": [
+          "Korvold, Fae-Cursed King"
+        ],
+        "hand": [
+          "Seize the Day",
+          "Night's Whisper"
+        ],
+        "mana": "{3}{R}.",
+        "tutor": "",
+        "question": "How do you use the rest of your turn?",
+        "options": [
+          "Seize the Day, and attack another player",
+          "Night's Whisper, and attack again next turn",
+          "Seize the Day, and attack the same player"
+        ],
+        "best": "Seize the Day, and attack the same player",
+        "ok": [],
+        "why": "Korvold hits for 11 after his attack trigger. 10 + 11 = 21 commander damage, and that player is out.",
+        "wrong": {
+          "Seize the Day, and attack another player": "Commander damage counts for each player separately, so no one dies from it.",
+          "Night's Whisper, and attack again next turn": "You give that player a turn to answer Korvold."
+        },
+        "open": false,
+        "situation": "Your second main phase. Korvold is a 10/10 and just dealt his first 10 damage to a player with no fliers. You have one Treasure to sacrifice."
+      },
+      {
+        "id": "c26",
+        "board": [
+          "Korvold, Fae-Cursed King"
+        ],
+        "hand": [
+          "Assassin's Trophy",
+          "Infernal Grasp",
+          "Terminate"
+        ],
+        "mana": "Two lands, making black and green.",
+        "tutor": "",
+        "question": "An opponent has cast Null Rod. What do you do?",
+        "options": [
+          "Terminate",
+          "Nothing: Treasures still make mana",
+          "Assassin's Trophy",
+          "Infernal Grasp"
+        ],
+        "best": "Assassin's Trophy",
+        "ok": [],
+        "why": "It destroys any permanent. Without Null Rod, your eight Treasures work again.",
+        "wrong": {
+          "Infernal Grasp": "It destroys only creatures.",
+          "Terminate": "It destroys only creatures.",
+          "Nothing: Treasures still make mana": "Null Rod stops all activated abilities of artifacts, mana abilities included."
+        },
+        "open": false,
+        "situation": "Your turn. You control eight Treasures."
+      },
+      {
+        "id": "c27",
+        "board": [
+          "Korvold, Fae-Cursed King"
+        ],
+        "hand": [
+          "Heroic Intervention"
+        ],
+        "mana": "Two lands.",
+        "tutor": "",
+        "question": "An opponent casts Toxic Deluge for 5. How do you save Korvold?",
+        "options": [
+          "Sacrifice Treasures for mana in response, so he grows",
+          "Cast Heroic Intervention",
+          "Nothing saves him"
+        ],
+        "best": "Sacrifice Treasures for mana in response, so he grows",
+        "ok": [],
+        "why": "Two or more Treasures make him at least a 6/6, so he lives through -5/-5. You draw the cards too.",
+        "wrong": {
+          "Cast Heroic Intervention": "Indestructible does not save a creature whose toughness is 0 or less.",
+          "Nothing saves him": "He grows each time you sacrifice a permanent, even on an opponent's turn."
+        },
+        "open": false,
+        "situation": "Korvold is a 4/4 with no counters. You control four Treasures."
+      }
+    ]
+  }
+}
