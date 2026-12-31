@@ -406,7 +406,7 @@ fn devotion(g: &Game, p: PlayerId) -> i32 {
 /// it at once; otherwise it climbs with the drain it will make
 fn gray_merchant_prio(g: &Game, p: PlayerId) -> i32 {
     let dev = devotion(g, p);
-    if g.opps(p).any(|q| g.player(q).life <= dev) {
+    if g.opps(p).any(|q| crate::engine::life::would_die(g, q, dev)) {
         return 90;
     }
     (38 + 4 * dev).min(84)

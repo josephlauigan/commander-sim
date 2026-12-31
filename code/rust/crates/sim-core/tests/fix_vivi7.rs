@@ -17,7 +17,7 @@ const Q: PlayerId = PlayerId(1);
 const R: PlayerId = PlayerId(2);
 
 fn board() -> Game {
-    let mut g = table(&["cloud", "yshtola", "mikaeus"]);
+    let mut g = table(&["cloud", "yshtola", "mikaeus_retired"]);
     g.round = 6;
     for q in [P, Q, R] {
         fill(&mut g, q, 40);
@@ -221,6 +221,9 @@ fn a_player_kept_in_the_game_may_pay_the_last_life() {
 fn a_shock_land_needs_a_life_total_that_can_pay() {
     let mut g = board();
     let c = card(&g, "Hallowed Fountain");
+    // (it pays only for a land that casts something this turn)
+    let spell = card(&g, "Brainstorm");
+    g.player_mut(P).hand = vec![spell];
     assert!(turn::pays_for_land(&g, P, c, 2));
     g.player_mut(P).life_locked = true;
     assert!(!turn::pays_for_land(&g, P, c, 2), "a locked total can't pay 2 life");

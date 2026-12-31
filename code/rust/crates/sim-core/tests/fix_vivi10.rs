@@ -13,7 +13,7 @@ const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 
 fn board() -> Game {
-    let mut g = table(&["mikaeus", "cloud", "yshtola"]);
+    let mut g = table(&["mikaeus_retired", "cloud", "yshtola"]);
     g.round = 6;
     (g.active, g.step) = (Some(P), Step::Main1);
     g.log = Some(vec![]);

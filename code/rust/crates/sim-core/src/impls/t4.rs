@@ -6,19 +6,21 @@
 //! Dancer's combat_start, Valakut Exploration's landfall and end_step, and Purphoros, God of the Forge's etb.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, discard_worst};
+use crate::engine::cast::{cast_allowed, cast_card, discard_worst};
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
-use crate::engine::removal::{apply_removal, legal_targets};
+use crate::engine::removal::legal_targets;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
+use crate::engine::values::{
+    epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable,
+};
 use crate::engine::zones::{
-    Enter, Tokens, bounce, die, draw, enter, enter_token_copy, leave, make_artifact_tokens, make_tokens, max_by,
+    Enter, Tokens, bounce, draw, enter, enter_token_copy, leave, make_artifact_tokens, make_tokens, max_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -26,7 +28,7 @@ use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{AURA, AuraSpec, WalkerAb, best_opp_creature, best_opp_nonland, walker};
 use crate::satsum::SatSum;
-use crate::state::{Ctx, DataKey, Game, Val};
+use crate::state::{Ctx, DataKey, Game, TurnStamp, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
@@ -194,14 +196,35 @@ pub fn ninjutsu_costs(g: &Game, p: PlayerId) -> Vec<(u32, String)> {
         .collect()
 }
 
+/// the ninjutsu p can still use this turn: on its turn before combat damage, with a creature that can attack; its
+/// Ninjas in hand, and Yuriko from the command zone
+pub fn ninjutsu_ahead(g: &Game, p: PlayerId) -> Vec<(u32, String)> {
+    let pl = g.player(p);
+    let attacks = || pl.perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).sick);
+    if g.active != Some(p) || matches!(g.step, crate::state::Step::Main2 | crate::state::Step::End) || !attacks() {
+        return vec![];
+    }
+    let mut out = ninjutsu_costs(g, p);
+    if name(g, pl.cmd) == "Yuriko, the Tiger's Shadow" && pl.cmd_in_zone {
+        out.push((0, "UB".to_string()));
+    }
+    out
+}
+
 /// t4.ninjutsu: after blockers: return an unblocked attacker to hand and put a Ninja onto the battlefield tapped and
-/// attacking (up to three times)
+/// attacking (the AI up to three times). A person says which Ninja and which attacker, or none, each time.
 pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, assign: &[(PermId, PermId)]) -> Res {
-    for _ in 0..3 {
+    let person = crate::human::is_human(g, p);
+    for _ in 0..if person { 12 } else { 3 } {
         let unbl: Vec<PermId> = atk
             .iter()
             .copied()
-            .filter(|&a| !assign.iter().any(|x| x.0 == a) && controls(g, p, a) && !g.perm(a).is_cmd)
+            .filter(|&a| {
+                !assign.iter().any(|x| x.0 == a)
+                    && controls(g, p, a)
+                    && (person || !g.perm(a).is_cmd)
+                    && g.perm(a).on_bf
+            })
             .collect();
         if unbl.is_empty() {
             return Ok(());
@@ -223,7 +246,8 @@ pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, 
         if name(g, pl.cmd) == "Yuriko, the Tiger's Shadow" && pl.cmd_in_zone {
             cands.push((pl.cmd, true));
         }
-        let mut best: Option<(i32, CardId, bool, u32, &'static str)> = None;
+        // (card, from the command zone, its cost): the ones p can pay for
+        let mut costed: Vec<(CardId, bool, u32, &'static str)> = vec![];
         for (c, yuri) in cands {
             let n = name(g, c);
             let (mut gen_, mut pips) = ninjutsu_cost(g, p, n);
@@ -233,20 +257,53 @@ pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, 
             if !has_ninjutsu(n) && satoru {
                 (gen_, pips) = (2, "UB");
             }
-            if !can_pay(g, p, gen_, pips, false) {
-                continue;
-            }
-            let v = ninja_worth(g, p, c) + if yuri { 6 } else { 0 } + if has_ninjutsu(n) { 3 } else { 0 };
-            if best.is_none_or(|b| v > b.0) {
-                best = Some((v, c, yuri, gen_, pips));
+            let ok = if person {
+                crate::human::mana::can_tap_to_pay(g, p, gen_, pips)
+            } else {
+                can_pay(g, p, gen_, pips, false)
+            };
+            if ok {
+                costed.push((c, yuri, gen_, pips));
             }
         }
-        let Some((_, c, yuri, gen_, pips)) = best else { return Ok(()) };
-        let a = first_min(&unbl, |m| (pval(g, m), -epow(g, m))).unwrap();
-        if pval(g, a) > (ninja_worth(g, p, c) + 3) as f64 && !yuri {
-            return Ok(());
-        }
-        if !pay(g, p, gen_, pips, false)? {
+        let (c, yuri, gen_, pips, a) = if person {
+            let pairs: Vec<(usize, PermId)> =
+                (0..costed.len()).flat_map(|i| unbl.iter().map(move |&a| (i, a))).collect();
+            if pairs.is_empty() {
+                return Ok(());
+            }
+            let labels: Vec<String> = pairs
+                .iter()
+                .map(|&(i, a)| format!("{} in, {} back to your hand", name(g, costed[i].0), g.perm(a).name))
+                .collect();
+            let prompt = "Ninjutsu: which Ninja, for which unblocked attacker?";
+            let Some(k) = choices::choose(g, p, "choose", prompt, &labels, Some("no ninjutsu"), None)? else {
+                return Ok(());
+            };
+            let (i, a) = pairs[k];
+            let (c, yuri, gen_, pips) = costed[i];
+            (c, yuri, gen_, pips, a)
+        } else {
+            let mut best: Option<(i32, CardId, bool, u32, &'static str)> = None;
+            for &(c, yuri, gen_, pips) in &costed {
+                let n = name(g, c);
+                let v = ninja_worth(g, p, c) + if yuri { 6 } else { 0 } + if has_ninjutsu(n) { 3 } else { 0 };
+                if best.is_none_or(|b| v > b.0) {
+                    best = Some((v, c, yuri, gen_, pips));
+                }
+            }
+            let Some((_, c, yuri, gen_, pips)) = best else { return Ok(()) };
+            let a = first_min(&unbl, |m| (pval(g, m), -epow(g, m))).unwrap();
+            if pval(g, a) > (ninja_worth(g, p, c) + 3) as f64 && !yuri {
+                return Ok(());
+            }
+            (c, yuri, gen_, pips, a)
+        };
+        if person {
+            if !crate::human::mana::pay_cost_ask(g, p, gen_, pips, "ninjutsu", None)? {
+                return Ok(());
+            }
+        } else if !pay(g, p, gen_, pips, false)? {
             return Ok(());
         }
         atk.retain(|&x| x != a);
@@ -319,7 +376,7 @@ fn yuriko(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i3
     let cmc = g.db.get(c).cmc as i32;
     if cmc != 0 {
         for q in opps(g, p) {
-            lose_life(g, q, cmc, Some(p), "triggers", Some(false))?; // "loses life": not damage
+            lose_life(g, q, cmc, Some(p), "triggers", Some(false))?; // life loss, not damage
         }
     }
     crate::glog!(g, "    Yuriko reveals {}: each opponent loses {}", name(g, c), cmc);
@@ -358,14 +415,14 @@ fn hacker(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i3
     Ok(())
 }
 
-/// ninjutsu {1}{U}: a Treasure once per damaged player each turn, when a Ninja or Rogue of yours connects
+/// ninjutsu {1}{U}: a Treasure once per damaged player each damage step, when a Ninja or Rogue of yours connects
 fn thief(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -> Res {
     let k = intern(&format!("thief{}_{}", src.0, d.0));
     if owner(g, a) == owner(g, src)
         && (ninja(g, a) || has_type(g, a, "rogue"))
-        && fresh(g, p, k)
+        && unfired_this_step(g, p, k)
         && trigger_window(g, p, Some(src), "create a Treasure", None)?
-        && once_per_turn(g, p, k)
+        && once_per_step(g, p, k)
     {
         make_artifact_tokens(g, p, "Treasure", 1)?;
     }
@@ -415,7 +472,7 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
             continue;
         }
         if def.perm {
-            enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
+            enter(g, p, c, Enter { was_cast: true, orig: Some(d), ..Enter::default() })?;
         } else if (def.instant || def.sorcery)
             && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(d))?
         {
@@ -445,7 +502,7 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
     let Some(c) = max_by(&cs, |c| card_worth(g, d, c, false)) else { return Ok(()) };
     if g.db.get(c).perm {
         remove_first(&mut g.player_mut(d).hand, c);
-        enter(g, p, c, Enter { orig: Some(d), ..Enter::default() })?;
+        enter(g, p, c, Enter { was_cast: true, orig: Some(d), ..Enter::default() })?;
     } else if let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(d))? {
         // back to d's graveyard (`ctx.owner`); not cast, it stays in d's hand
         let _ = crate::engine::cast::cast_held(g, p, c, "hand", "their_hand", ctx, |h| {
@@ -705,7 +762,7 @@ fn mons(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         && (m == src || has_type(g, m, "goblin"))
         && trigger_window(g, o, Some(src), "1 damage to any target", None)?
     {
-        super::t2::best_target_any(g, o, 1)?;
+        super::t2::best_target_any_by(g, o, 1, Some(src))?;
     }
     Ok(())
 }
@@ -714,7 +771,7 @@ fn mons(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 fn sharpshooter(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     let o = owner(g, src);
     if m != src && trigger_window(g, o, Some(src), "1 damage to any target", None)? {
-        super::t2::best_target_any(g, o, 1)?;
+        super::t2::best_target_any_by(g, o, 1, Some(src))?;
     }
     Ok(())
 }
@@ -723,14 +780,30 @@ fn sharpshooter(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 fn chainwhirler(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = owner(g, src);
     if m == src && trigger_window(g, o, Some(src), "1 damage to each opponent and their creatures", Some(5.0))? {
-        for q in opps(g, o) {
-            lose_life(g, q, 1, Some(o), "triggers", None)?;
-            for x in g.player(q).perms.clone() {
-                if g.is_creature(x) && etgh(g, x) <= 1 {
-                    die(g, x, "destroy")?;
+        let ll = crate::engine::life::has_lifelink(g, src);
+        let mut dealt = 0;
+        // one event: each opponent and each creature and planeswalker they control
+        crate::engine::removal::at_once(g, |g| {
+            let (mut hits, mut walkers) = (vec![], vec![]);
+            for q in opps(g, o) {
+                let prev = g.damage_src.replace(src);
+                dealt += crate::engine::life::lose_life_dealt(g, q, 1, Some(o), "triggers", None)?;
+                g.damage_src = prev;
+                for &x in &g.player(q).perms {
+                    if crate::engine::damage::is_walker(g, x) {
+                        walkers.push(x);
+                    } else {
+                        hits.push((x, 1));
+                    }
                 }
             }
-        }
+            for w in walkers {
+                dealt += crate::engine::damage::walker_hit(g, o, Some(src), w, 1, None)?;
+            }
+            dealt += crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
+            Ok(())
+        })?;
+        crate::engine::life::lifelink(g, src, ll, dealt)?;
     }
     Ok(())
 }
@@ -764,16 +837,12 @@ fn recruiter(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let mut gs: Vec<CardId> =
-        g.player(o).library.iter().copied().filter(|&c| g.db.get(c).has_subtype("goblin")).collect();
+        crate::engine::zones::searchable(g, o).into_iter().filter(|&c| g.db.get(c).has_subtype("goblin")).collect();
     sort_by_key(&mut gs, |c| card_worth(g, o, c, false));
-    let gs: Vec<CardId> = gs[gs.len().saturating_sub(4)..].to_vec();
-    for &c in &gs {
-        remove_first(&mut g.player_mut(o).library, c);
-    }
-    let mut lib = std::mem::take(&mut g.player_mut(o).library);
-    g.rng.shuffle(&mut lib);
-    lib.extend(gs);
-    g.player_mut(o).library = lib;
+    let mut gs: Vec<CardId> = gs[gs.len().saturating_sub(4)..].to_vec();
+    gs.retain(|&c| crate::engine::zones::take_found(g, o, c));
+    crate::engine::tutors::shuffle_library(g, o);
+    g.player_mut(o).library.extend(gs);
     Ok(())
 }
 
@@ -904,10 +973,10 @@ fn chandra_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
     if pval(g, t) >= 4.0 { Some(pval(g, t) - 2.0) } else { None }
 }
 
-fn chandra_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+fn chandra_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     // (Python passes None on to apply_removal when nothing is left to hit; that can't happen right after the value)
     match best_opp_creature(g, p, |m| small_creature(g, m)) {
-        Some(t) => apply_removal(g, Some(p), t, "dmg4", None),
+        Some(t) => crate::engine::life::removal_damage(g, p, Some(src), t, 4, None).map(|_| ()),
         None => Ok(()),
     }
 }
@@ -1242,22 +1311,36 @@ fn imprintable(g: &Game, c: CardId) -> bool {
     d.instant && d.cmc <= 2 && !d.tag(Tag::Ctr)
 }
 
-/// imprint: Dramatic Reversal if in hand, else the best removal / card-draw instant with mana value 2 or less
+/// imprint: you may exile an instant with mana value 2 or less from your hand. A person chooses (any such instant, or
+/// none); the AI takes Dramatic Reversal if in hand, else the best removal / card-draw instant that isn't a counterspell
 fn scepter_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
     let o = owner(g, src);
-    let cands = |g: &Game| -> Vec<CardId> { g.player(o).hand.iter().copied().filter(|&c| imprintable(g, c)).collect() };
+    let human = crate::human::is_human(g, o);
+    let cands = |g: &Game| -> Vec<CardId> {
+        g.player(o)
+            .hand
+            .iter()
+            .copied()
+            .filter(|&c| if human { g.db.get(c).instant && g.db.get(c).cmc <= 2 } else { imprintable(g, c) })
+            .collect()
+    };
     if cands(g).is_empty() || !trigger_window(g, o, Some(src), "imprint an instant", None)? {
         return Ok(());
     }
     let cs = cands(g);
-    let Some(c) = first_max(&cs, |c| {
-        (name(g, c) == "Dramatic Reversal", g.db.get(c).tags.has(Tag::Rem), card_worth(g, o, c, false))
-    }) else {
-        return Ok(());
+    let pick = if human {
+        let labels: Vec<String> = cs.iter().map(|&c| name(g, c).to_string()).collect();
+        let prompt = "Isochron Scepter: exile which instant from your hand?";
+        crate::human::choices::choose(g, o, "choose", prompt, &labels, Some("imprint nothing"), None)?.map(|k| cs[k])
+    } else {
+        first_max(&cs, |c| {
+            (name(g, c) == "Dramatic Reversal", g.db.get(c).tags.has(Tag::Rem), card_worth(g, o, c, false))
+        })
     };
+    let Some(c) = pick else { return Ok(()) };
     let pl = g.player_mut(o);
     remove_first(&mut pl.hand, c);
     pl.exile.push(c);
@@ -1274,7 +1357,8 @@ fn imprinted(g: &Game, src: PermId) -> Option<CardId> {
     }
 }
 
-/// {2}, {T}: cast a copy of the imprinted card (the Reversal loop itself is in the combo framework)
+/// {2}, {T}: cast a copy of the imprinted card (the AI's Reversal loop is in the combo framework; a person activates it
+/// whenever they can pay, the Reversal loop included)
 fn scepter_use(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     if p != owner(g, src)
         || g.perm(src).tapped
@@ -1284,7 +1368,14 @@ fn scepter_use(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let Some(c) = imprinted(g, src) else { return Ok(vec![]) };
-    if name(g, c) == "Dramatic Reversal" {
+    if crate::human::is_human(g, p) {
+        // a counterspell needs a spell to counter
+        if g.db.get(c).tag(Tag::Ctr) && !g.stack.iter().any(|it| it.kind == crate::state::StackKind::Spell) {
+            return Ok(vec![]);
+        }
+        return Ok(vec![ability(1.0, format!("Isochron Scepter ({})", name(g, c)), src, scepter_go, -1)]);
+    }
+    if name(g, c) == "Dramatic Reversal" || !cast_allowed(g, p, c, "exile") {
         return Ok(vec![]);
     }
     let (u, target) = match scepter_target(g, p, c) {
@@ -1321,20 +1412,64 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.perm_mut(src).tapped = true;
     let n = name(g, c).to_string();
-    if !ability_window(g, p, Some(src), &format!("cast a copy of {n}"), None, None)? {
-        return Ok(true);
-    }
-    crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
-    let gy_n = g.player(p).gy.len();
-    let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
-    cast_card(g, p, c, "lib", ctx)?;
-    let pl = g.player_mut(p);
-    if pl.gy.len() > gy_n && pl.gy.last() == Some(&c) {
-        pl.gy.pop(); // the copy ceases to exist
-    } else if pl.exile.last() == Some(&c) {
-        pl.exile.pop();
-    }
+    let name = format!("cast a copy of {n}");
+    crate::engine::stack::ability_run(g, p, Some(src), None, &name, None, None, |g| scepter_copy(g, p, c, arg))?;
     Ok(true)
+}
+
+/// Isochron Scepter's ability as it resolves
+fn scepter_copy(g: &mut Game, p: PlayerId, c: CardId, arg: i64) -> Res {
+    let n = self::name(g, c).to_string();
+    // the copy is cast from exile as the ability resolves: what stops that cast stops it (Rule of Law, Drannith
+    // Magistrate)
+    // (and it is cast while the ability resolves, never when a sorcery could be: Teferi, Time Raveler)
+    if !cast_allowed(g, p, c, "exile") || !crate::impls::line_check::instant_speed_ok(g, p) {
+        crate::glog!(g, "    the copy of {} can't be cast", n);
+        return Ok(());
+    }
+    // the {2} paid for the Scepter is not mana spent on the copy
+    crate::engine::cast::clear_mana_record(g);
+    // the copy is a spell but no card (zone "copy"): wherever it goes it ceases to exist, and no card of its name moves
+    if crate::human::is_human(g, p) {
+        person_copy(g, p, c)?;
+    } else {
+        crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
+        let ctx = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
+        cast_card(g, p, c, "copy", ctx)?;
+    }
+    Ok(())
+}
+
+/// a person casts the copy without paying its mana cost: a counterspell at a spell they pick, any other instant with the
+/// targets and additional costs they choose; or they don't
+fn person_copy(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    let n = name(g, c).to_string();
+    if g.db.get(c).tag(Tag::Ctr) {
+        let (id, _, also) = match crate::human::human::counter_target(g, p, c)? {
+            Ok(x) => x,
+            Err(_) => return Ok(()), // nothing to counter, or they chose not to
+        };
+        // a counterspell is cast from the hand: the copy stands in it for the cast, then ceases to exist where the cast
+        // left it (the graveyard's last card: it goes there as it resolves or is countered, after what it did)
+        g.player_mut(p).hand.push(c);
+        g.free_counter = true;
+        let r = crate::engine::stack::cast_counter_spell_with(g, p, c, id, &also);
+        g.free_counter = false;
+        let pl = g.player_mut(p);
+        if r? {
+            if pl.gy.last() == Some(&c) {
+                pl.gy.pop();
+            }
+        } else if let Some(i) = pl.hand.iter().rposition(|&x| x == c) {
+            pl.hand.remove(i);
+        }
+        return Ok(());
+    }
+    let Some((ctx, costs)) = crate::human::triggers_t1::free_cast(g, p, c)? else { return Ok(()) };
+    crate::human::specs::pay_costs(g, p, c, &costs)?;
+    crate::glog!(g, "  {} casts a copy of {} with Isochron Scepter", pname(g, p), n);
+    cast_card(g, p, c, "copy", ctx)?;
+    Ok(())
 }
 
 /// t4._scepter_prio: with Dramatic Reversal in hand; held while the Reversal is still in the library
@@ -1349,54 +1484,299 @@ fn scepter_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if pl.hand.iter().any(|&x| imprintable(g, x) && g.db.get(x).tags.has(Tag::Rem)) { 30 } else { 0 }
 }
 
-/// Sanguine Bond: your life gain drains the most threatening opponent; with Exquisite Blood a combo
+// ------------------------------------------------------------------ the life-gain / life-loss loop
+// One mechanism for every drain (`DRAINERS`, hand-written or compiled) and every feeder (`FEEDERS`): each effect
+// finishes for all its players with `Game::resolving` held, so what it triggers waits in the queue and the loop runs as a
+// list of effects, never as calls nested in one another. The record of a loop is its controller's (`LoopRecord`).
+
+/// Past this many steps of one player's loop in one turn (a drain, or the life gained from one) the rest of it is taken at
+/// once, as a shortcut (CR 732.2a): a drain takes the rest of the life of the opponents it reaches and who can die
+const LOOP_STEPS: u32 = 40;
+/// "Whenever you gain life, ... opponent(s) lose ... life"
+pub const DRAINERS: [&str; 6] = [
+    "Sanguine Bond",
+    "Vito, Thorn of the Dusk Rose",
+    "Enduring Tenacity",
+    "Marauding Blight-Priest",
+    "Starscape Cleric",
+    "South Wind Avatar",
+];
+/// "Whenever an opponent loses life, you gain that much life"
+pub const FEEDERS: [&str; 2] = ["Exquisite Blood", "Bloodthirsty Conqueror"];
+
+/// This turn's drain loops: (the turn, the loop steps of all players in it, and by seat that player's loop steps and the
+/// opponent a person named for their loop)
+pub type LoopRecord = (Option<TurnStamp>, u32, Vec<(u32, Option<PlayerId>, bool)>);
+
+/// permanent m is one of the loop's drains
+pub fn is_drainer(g: &Game, m: PermId) -> bool {
+    g.perm(m).cd.is_some_and(|c| DRAINERS.contains(&&*g.db.get(c).name))
+}
+
+/// p has both halves of the loop on the battlefield
+fn loop_closed(g: &Game, p: PlayerId) -> bool {
+    let has = |names: &[&str]| {
+        g.player(p).perms.iter().any(|&m| {
+            let x = g.perm(m);
+            !x.phased && !x.neutered && x.cd.is_some_and(|c| names.contains(&&*g.db.get(c).name))
+        })
+    };
+    has(&DRAINERS) && has(&FEEDERS)
+}
+
+/// a permanent of p's left the battlefield: where that opened p's loop, the opponent named for it is forgotten (a loop
+/// closed again is a new one, and its first drain asks for its target)
+pub fn loop_opened(g: &mut Game, p: PlayerId) {
+    let (_, named, windowed) = loop_steps(g, p);
+    if (named.is_some() || windowed) && !loop_closed(g, p) {
+        let r = loop_record(g, p);
+        (r.1, r.2) = (None, false);
+    }
+}
+
+/// losing all of its life would take q out of the game
+pub fn can_die(g: &Game, q: PlayerId) -> bool {
+    g.player(q).alive
+        && !g.player(q).life_locked
+        && !crate::impls::t0_giada::cant_lose(g, q)
+        && !crate::impls::t6_stax::grace_active(g, q)
+        && !crate::impls::tymna_cards::unlife(g, q)
+}
+
+/// (p's loop steps this turn, the opponent a person named for p's loop, whether the table had its window on it)
+fn loop_steps(g: &Game, p: PlayerId) -> (u32, Option<PlayerId>, bool) {
+    if g.drain_loop.0 != Some(g.turn_stamp()) {
+        return (0, None, false);
+    }
+    g.drain_loop.2.get(p.0 as usize).copied().unwrap_or((0, None, false))
+}
+
+/// p's record for this turn
+fn loop_record(g: &mut Game, p: PlayerId) -> &mut (u32, Option<PlayerId>, bool) {
+    let st = g.turn_stamp();
+    if g.drain_loop.0 != Some(st) {
+        g.drain_loop = (Some(st), 0, vec![]);
+    }
+    let n = g.players.len();
+    g.drain_loop.2.resize(n, (0, None, false));
+    &mut g.drain_loop.2[p.0 as usize]
+}
+
+fn loop_step(g: &mut Game, p: PlayerId) {
+    loop_record(g, p).0 += 1;
+    g.drain_loop.1 = g.drain_loop.1.saturating_add(1);
+}
+
+/// p's loop is closed and has gone on past the shortcut
+fn loop_long(g: &Game, p: PlayerId) -> bool {
+    loop_closed(g, p) && loop_steps(g, p).0 >= LOOP_STEPS
+}
+
+/// a drain of p's that targets (Sanguine Bond, Vito, Enduring Tenacity: black) can target q: shroud, hexproof,
+/// protection from everything and Veil of Summer's hexproof from black
+pub(crate) fn drain_targets(g: &Game, p: PlayerId, q: PlayerId) -> bool {
+    // (`player_legal` reads hexproof and shroud already: Veil of Summer's hexproof from black is what is left)
+    choice::player_legal(g, p, q, &|_, _| true) && (q == p || !crate::engine::values::veil_shield(g, q))
+}
+
+/// the opponents a drain of p's can take out of the game: they can die, and a drain that targets can target them
+fn drain_reach(g: &Game, p: PlayerId, targeted: bool) -> Vec<PlayerId> {
+    g.opps(p).filter(|&q| can_die(g, q) && (!targeted || drain_targets(g, p, q))).collect()
+}
+
+/// p can use the free sacrifice outlet now (an altar's mana ability, any other outlet's ability)
+pub(crate) fn outlet_usable(g: &Game, p: PlayerId, outlet: PermId) -> bool {
+    let n = g.perm(outlet).cd.map_or("", |c| &*g.db.get(c).name);
+    if ["Ashnod's Altar", "Phyrexian Altar", "Skirk Prospector"].contains(&n) {
+        super::line_check::mana_works(g, p, outlet)
+    } else {
+        super::line_check::works(g, p, outlet)
+    }
+}
+
+/// How p can break the loop: (an outlet, a creature to sacrifice to it) where one side of the loop is all creatures p
+/// can sacrifice (an enchantment left on that side would keep it going). `casts`: cards of the loop still to be cast.
+pub(crate) fn loop_break(g: &Game, p: PlayerId, casts: &[CardId]) -> Option<(PermId, Option<PermId>)> {
+    let outlets = crate::impls::common::outlets(g, p);
+    for side in [&DRAINERS[..], &FEEDERS[..]] {
+        let named = |c: CardId| side.contains(&&*g.db.get(c).name);
+        let out: Vec<PermId> = g
+            .player(p)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&m| super::line_check::live(g, m) && g.perm(m).cd.is_some_and(named))
+            .collect();
+        let held: Vec<CardId> = casts.iter().copied().filter(|&c| named(c)).collect();
+        let all_go = out.iter().all(|&m| g.is_creature(m) && !crate::engine::values::no_sac(g, m))
+            && held.iter().all(|&c| g.db.get(c).creature);
+        if (out.is_empty() && held.is_empty()) || !all_go {
+            continue;
+        }
+        let outlet = outlets.iter().copied().find(|&m| !out.contains(&m) && outlet_usable(g, p, m));
+        if let Some(outlet) = outlet {
+            return Some((outlet, out.first().copied()));
+        }
+    }
+    None
+}
+
+/// Once p's drain reaches nobody who can die: an opponent whose life can't change, or who can't be targeted, ends the
+/// loop (nothing more happens). One who loses life without losing the game keeps it going for ever: p breaks it with a
+/// sacrifice (a person has priority to), and a mandatory loop nobody stops is a draw (CR 104.4b, 732.4).
+fn loop_spent(g: &mut Game, p: PlayerId, targeted: bool) -> Res<bool> {
+    if !loop_long(g, p) || !drain_reach(g, p, targeted).is_empty() {
+        return Ok(false);
+    }
+    let endless = super::line_check::can_gain(g, p)
+        && g.opps(p).any(|q| !g.player(q).life_locked && (!targeted || drain_targets(g, p, q)));
+    if !endless || g.over {
+        return Ok(true);
+    }
+    if crate::human::is_human(g, p) {
+        crate::human::human::loop_priority(g, p)?;
+    } else if let Some((outlet, Some(half))) = loop_break(g, p, &[]) {
+        crate::impls::common::sac_through(g, p, outlet, half)?;
+        return Ok(true);
+    }
+    for q in g.after(p).collect::<Vec<_>>() {
+        if g.player(q).alive && crate::human::is_human(g, q) {
+            crate::human::human::loop_priority(g, q)?;
+        }
+    }
+    if loop_closed(g, p) && !g.over {
+        // a draw: no winner, and not the turn cap's "timeout"
+        g.over = true;
+        g.winner = None;
+        g.wintype = Some("draw");
+        g.trig_queue.clear();
+        crate::glog!(g, "*** mandatory drain loop: the game is a draw (CR 104.4b)");
+    }
+    Ok(true)
+}
+
+/// one effect of the loop: all of it happens, then the state-based actions, and only then what it triggered (CR 603.3)
+fn held(g: &mut Game, f: impl FnOnce(&mut Game) -> Res) -> Res {
+    g.resolving += 1;
+    let r = f(g).and_then(|()| crate::engine::life::check_state(g));
+    g.resolving -= 1;
+    r
+}
+
+/// the effect of one drain of p's: each of `hit` loses n life; past the shortcut, those who can die lose all they have.
+/// Whether the loop is closed is read here, after the table had its window
+fn drain(g: &mut Game, p: PlayerId, hit: &[PlayerId], n: i32, targeted: bool) -> Res {
+    // past the shortcut the rest of the loop is taken at once: everyone it would take out answers it first, before
+    // anyone is gone (the life each drain is for is still the loop's own)
+    if loop_long(g, p) && !loop_steps(g, p).2 {
+        loop_record(g, p).2 = true;
+        for q in g.after(p).collect::<Vec<_>>() {
+            if can_die(g, q) {
+                crate::engine::zones::loop_window(g, p, q)?;
+                if g.over {
+                    return Ok(());
+                }
+            }
+        }
+    }
+    // read again after the windows: a loop that was opened drains once, and a targeted drain needs a legal target
+    let long = loop_long(g, p);
+    let hit: Vec<PlayerId> =
+        hit.iter().copied().filter(|&q| g.player(q).alive && (!targeted || drain_targets(g, p, q))).collect();
+    let hit = &hit[..];
+    if loop_closed(g, p) {
+        loop_step(g, p);
+    }
+    held(g, |g| {
+        for &q in hit {
+            let k = if long && can_die(g, q) { n.max(g.player(q).life) } else { n };
+            lose_life(g, q, k, Some(p), "drain", None)?;
+        }
+        Ok(())
+    })
+}
+
+/// "each opponent loses N life" on a life gain (Marauding Blight-Priest, Starscape Cleric, South Wind Avatar)
+pub fn drain_each(g: &mut Game, p: PlayerId, n: i32) -> Res {
+    if loop_spent(g, p, false)? {
+        return Ok(());
+    }
+    let opps: Vec<PlayerId> = g.opps(p).collect();
+    drain(g, p, &opps, n, false)
+}
+
+/// Sanguine Bond: your life gain drains an opponent
 fn bond(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    if p == o && g.opps(p).next().is_some() && g.bond_depth < 3 {
+    if p == o && g.opps(p).next().is_some() {
         bond_drain(g, o, src, n, "Sanguine Bond", &format!("an opponent loses {n} life"))?;
     }
     Ok(())
 }
 
 /// "target opponent loses N life" (Sanguine Bond, Vito, Enduring Tenacity): the target is chosen as the trigger goes on the
-/// stack (CR 601.2c; a person is asked when there is more than one opponent) and must still be a legal target as it
-/// resolves (CR 608.2b: an opponent who left the game, or who gained hexproof, means nothing happens)
+/// stack (CR 601.2c; a person is asked when there is more than one opponent, and in a loop only once for each, and again
+/// when the one they named can't die or can't be targeted any more) and must still be a legal target as it resolves (CR
+/// 608.2b: an opponent who left the game, or who gained hexproof, means nothing happens). Past the shortcut only an
+/// opponent the loop can take out is offered
 pub fn bond_drain(g: &mut Game, p: PlayerId, src: PermId, n: i32, card: &str, name: &str) -> Res {
+    if loop_spent(g, p, true)? {
+        return Ok(());
+    }
+    let closed = loop_closed(g, p);
+    let long = loop_long(g, p);
+    let named = loop_steps(g, p).1.filter(|&q| closed && can_die(g, q) && drain_targets(g, p, q));
     let label = format!("{card}: which opponent loses {n} life?");
-    let cands = |g: &Game| choice::players_where(g, p, &|_, q| q != p);
-    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Player(q) if q != p && choice::player_legal(g, p, q, &|_, _| true));
+    let cands = |g: &Game| match named {
+        Some(q) => vec![Tgt::Player(q)],
+        None if long => drain_reach(g, p, true).into_iter().map(Tgt::Player).collect(),
+        None => choice::players_where(g, p, &|g, q| q != p && drain_targets(g, p, q)),
+    };
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Player(q) if q != p && drain_targets(g, p, q));
     let slot = Slot::one(&label, &cands, &legal);
     let ai = |g: &Game| bond_pick(g, p, n).map(TrigChoice::of_player);
     let Some(ch) = target_window(g, p, Some(src), name, Some(5.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
     let Some(q) = ch.player(0) else { return Ok(()) };
-    g.bond_depth += 1;
-    let r = lose_life(g, q, n, Some(p), "drain", None);
-    g.bond_depth -= 1;
-    r
+    if loop_spent(g, p, true)? {
+        return Ok(());
+    }
+    if loop_closed(g, p) && crate::human::is_human(g, p) {
+        loop_record(g, p).1 = Some(q);
+    }
+    drain(g, p, &[q], n, true)
 }
 
-/// the AI's opponent who loses the life: one it kills, else the most threatening, of the opponents it may target. Pure.
+/// the AI's opponent who loses the life: one it kills, else the most threatening, of the opponents it may target (in a
+/// loop, of those who can die, when there is one). Pure.
 pub fn bond_pick(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
-    let os: Vec<PlayerId> = choice::players_where(g, p, &|_, q| q != p)
+    let mut os: Vec<PlayerId> = choice::players_where(g, p, &|g, q| q != p && drain_targets(g, p, q))
         .into_iter()
         .filter_map(|t| if let Tgt::Player(q) = t { Some(q) } else { None })
         .collect();
-    let dead: Vec<PlayerId> =
-        os.iter().copied().filter(|&q| g.player(q).life <= n && !g.player(q).life_locked).collect();
+    if loop_closed(g, p) && os.iter().any(|&q| can_die(g, q)) {
+        os.retain(|&q| can_die(g, q));
+    }
+    let dead: Vec<PlayerId> = os.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, n)).collect();
     if !dead.is_empty() {
         return max_by(&dead, |q| threat(g, p, q));
     }
     max_by(&os, |q| threat(g, p, q))
 }
 
-/// Exquisite Blood: opponents' life loss gains you life; with Sanguine Bond a combo
+/// the life Exquisite Blood and Bloodthirsty Conqueror give o for an opponent's loss of n
+pub fn feed(g: &mut Game, o: PlayerId, n: i32) -> Res {
+    if !loop_closed(g, o) {
+        return gain(g, o, n); // nothing turns the gain back into a loss
+    }
+    loop_step(g, o);
+    held(g, |g| gain(g, o, n))
+}
+
+/// Exquisite Blood: opponents' life loss gains you life
 fn blood(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     let o = owner(g, src);
-    if p != o && g.bond_depth < 3 && trigger_window(g, o, Some(src), &format!("gain {n} life"), Some(4.0))? {
-        g.bond_depth += 1;
-        let r = gain(g, o, n);
-        g.bond_depth -= 1;
-        r?;
+    if p != o && trigger_window(g, o, Some(src), &format!("gain {n} life"), Some(4.0))? {
+        feed(g, o, n)?;
     }
     Ok(())
 }
@@ -1509,7 +1889,7 @@ fn heliod_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     if post != Some(false) || owner(g, src) != p || g.active != Some(p) || !x.on_bf || x.phased {
         return Ok(vec![]);
     }
-    if g.player(p).flag_turn.get(intern("heliod_grant")) == Some(&g.turn_stamp()) || !can_pay(g, p, 1, "W", false) {
+    if crate::engine::values::used_for(g, src, DataKey::Once) || !can_pay(g, p, 1, "W", false) {
         return Ok(vec![]);
     }
     if crate::impls::t6_plans::hold_up(g, p).is_some_and(|u| u > 0.0) {
@@ -1553,7 +1933,7 @@ fn heliod_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         || owner(g, src) != p
         || !heliod_grant_legal(g, p, src, t)
         || !can_pay(g, p, 1, "W", false)
-        || !once_per_turn(g, p, intern("heliod_grant"))
+        || !crate::engine::values::once_for(g, src, DataKey::Once)
     {
         return Ok(false);
     }

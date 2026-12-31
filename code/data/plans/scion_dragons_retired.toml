@@ -1,4 +1,4 @@
-# Retired 2026-12-19: the Scion of the Ur-Dragon Dragons list is a test seat of its card code (`testkit::retired_decks`, key `scion_dragons_retired`); the live deck of that seat is now the Zirda deck (key `zirda`).
+# Retired 2026-12-19: the Scion of the Ur-Dragon Dragons list is a test seat of its card code (`testkit::retired_decks`, key `scion_dragons_retired`); the live deck of that seat is the Loot deck (key `loot`; it was the Zirda deck, key `zirda`, until 2026-12-27).
 # JD's Dragon combat and token-engine deck; retained rows only, not simulated for the final list.
 # Card code behind this plan (restored from the pre-2026-11-29 header). The final list holds none of Spark Double (out 2026-12-18 for Manaform Hellkite), Tiamat (out 2026-12-07 for Thraximundar), Twinflame or Garth One-Eye, so the Twinflame hold, the Spark Double hold and the Garth branches below stay in the engine
 # (they run only for the raw key `scion_dragons_retired`; tests keep them on the frozen fixture list) and do nothing for this list; the Tiamat card-code fix still applies to any list that holds her.

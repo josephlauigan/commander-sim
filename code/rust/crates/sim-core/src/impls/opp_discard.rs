@@ -291,7 +291,7 @@ fn lantern_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// 3 life when its life is over 12, else discards a card worth less than 30, else sacrifices a permanent worth less than
 /// 2, else discards, else sacrifices, else loses the life.
 pub fn lantern_effect(g: &mut Game, p: PlayerId, q: PlayerId) -> Res {
-    if !g.player(q).alive || (q != p && !crate::human::legal::player_targetable(g, q)) {
+    if !crate::engine::values::may_target_player(g, p, q, crate::cards::Colors::from_letters("B")) {
         return Ok(());
     }
     let cards = crate::engine::values::hand_proper(g, q);

@@ -17,9 +17,12 @@ use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana_spe
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
+use crate::engine::values::{
+    epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable,
+};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, edict, enter, enter_token_copy_with, exile_perm, make_artifact_tokens,
     make_tokens, max_by, min_by, searchable,
@@ -30,7 +33,7 @@ use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
-use crate::state::{CopyExc, Ctx, DataKey, Game, PermData, TurnStamp, Val};
+use crate::state::{CopyExc, Ctx, DataKey, Game, PermData, Val};
 use crate::sym::{Sym, intern};
 
 // ------------------------------------------------------------------ helpers (shared with rules.rs and rules2.rs)
@@ -123,15 +126,30 @@ pub(crate) fn top_threat(g: &Game, p: PlayerId) -> Option<PlayerId> {
 /// t2.best_target_any: 'deals n damage to any target': kill the best creature it kills, else the most threatening
 /// opponent's face. A copy until t2.rs has it (Mayhem Devil and Ugin's +2 are t3's).
 pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
+    best_target_any_from(g, p, n, None)
+}
+
+/// `best_target_any` for the damage of the permanent `src`: its colours, deathtouch, infect and lifelink are read
+pub(crate) fn best_target_any_from(g: &mut Game, p: PlayerId, n: i32, src: Option<PermId>) -> Res {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     if opps.is_empty() {
         return Ok(());
     }
     if human_of(g, p).is_some() {
-        return choices::deal_damage_batched(g, p, n, "Damage", "triggers");
+        let by = choices::by(g, src);
+        return choices::deal_damage_batched_by(g, p, n, "Damage", "triggers", by);
     }
-    if let Some(&q) = opps.iter().find(|&&q| g.player(q).life <= n) {
-        return lose_life(g, q, n, Some(p), "triggers", None);
+    let ll = src.is_some_and(|s| crate::engine::life::has_lifelink(g, s));
+    let faces = crate::engine::choice::target_opps(g, p);
+    let face = |g: &mut Game, q: PlayerId| -> Res {
+        let dealt = crate::engine::life::lose_life_dealt(g, q, n, Some(p), intern("triggers"), None)?;
+        match src {
+            Some(s) => crate::engine::life::lifelink(g, s, ll, dealt),
+            None => Ok(()),
+        }
+    };
+    if let Some(&q) = faces.iter().find(|&&q| crate::engine::life::damage_kills(g, Some(p), src, q, n)) {
+        return face(g, q);
     }
     let tg: Vec<PermId> = opps
         .iter()
@@ -139,11 +157,17 @@ pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
         .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n)
         .collect();
     match max_by(&tg, |m| pval(g, m)) {
-        Some(best) if pval(g, best) >= 3.0 => apply_removal(g, Some(p), best, &format!("dmg{n}"), None),
-        _ => {
-            let q = max_by(&opps, |q| threat(g, p, q)).unwrap();
-            lose_life(g, q, n, Some(p), "triggers", None)
+        Some(best) if pval(g, best) >= 3.0 => {
+            let dealt = crate::engine::life::removal_damage(g, p, src, best, n, None)?;
+            match src {
+                Some(s) => crate::engine::life::lifelink(g, s, ll, dealt),
+                None => Ok(()),
+            }
         }
+        _ => match max_by(&faces, |q| threat(g, p, q)) {
+            Some(q) => face(g, q),
+            None => Ok(()),
+        },
     }
 }
 
@@ -259,7 +283,7 @@ fn korvold_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
 fn mayhem(g: &mut Game, src: Src, _p: PlayerId, _what: Sacrificed) -> Res {
     let o = g.perm(src).owner;
     if trigger_window(g, o, Some(src), "1 damage to any target", None)? {
-        best_target_any(g, o, 1)?;
+        best_target_any_from(g, o, 1, Some(src))?;
     }
     Ok(())
 }
@@ -304,15 +328,21 @@ fn trail(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 fn trail_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
     if p != g.perm(src).owner
         || what != Sacrificed::Token("Food")
-        || !can_pay(g, p, 1, "", false)
+        || (!crate::human::is_human(g, p) && !can_pay(g, p, 1, "", false))
         || !crate::ai::guards::may_draw_keeping(g, p, 1, 6)
     {
         return Ok(());
     }
-    if !trigger_window(g, p, Some(src), "pay 1: look at the top two", Some(2.0))? || !can_pay(g, p, 1, "", false) {
+    if !trigger_window(g, p, Some(src), "pay 1: look at the top two", Some(2.0))? {
         return Ok(());
     }
-    if !pay(g, p, 1, "", false)? {
+    let person = crate::human::is_human(g, p);
+    if person {
+        let ask = "Trail of Crumbs: pay {1} to look at the top two cards?";
+        if !crate::human::defense::may_pay(g, p, 1, "", "Trail of Crumbs", ask)? {
+            return Ok(());
+        }
+    } else if !pay(g, p, 1, "", false)? {
         return Ok(());
     }
     let mut top = vec![];
@@ -320,7 +350,14 @@ fn trail_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
         top.push(g.player_mut(p).library.pop().unwrap());
     }
     let perm: Vec<CardId> = top.iter().copied().filter(|&c| g.db.get(c).perm || g.db.get(c).land).collect();
-    if let Some(c) = max_by(&perm, |c| card_worth(g, p, c, false)) {
+    let pick = if person && !perm.is_empty() {
+        let labels: Vec<String> = perm.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+        let ask = "Trail of Crumbs: put which card into your hand?";
+        crate::human::choices::choose(g, p, "choose", ask, &labels, Some("none"), None)?.map(|k| perm[k])
+    } else {
+        max_by(&perm, |c| card_worth(g, p, c, false))
+    };
+    if let Some(c) = pick {
         remove_card(&mut top, c);
         g.player_mut(p).hand.push(c);
     }
@@ -385,8 +422,8 @@ fn savvy_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 fn hireling(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -> Res {
     let o = g.perm(src).owner;
     let key = intern(&format!("hire{}_{}", src.0, d.0));
-    if g.perm(a).owner == o && fresh(g, o, key) {
-        if !trigger_window(g, o, Some(src), "create two Treasures", None)? || !once_per_turn(g, o, key) {
+    if g.perm(a).owner == o && unfired_this_step(g, o, key) {
+        if !trigger_window(g, o, Some(src), "create two Treasures", None)? || !once_per_step(g, o, key) {
             return Ok(());
         }
         make_artifact_tokens(g, o, "Treasure", 2)?;
@@ -435,11 +472,13 @@ pub(crate) fn skeleton_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !pay(g, p, 1, "B", false)? {
         return Ok(false);
     }
-    if ability_window_card(g, p, c, "return to the battlefield", None, None)? && remove_card(&mut g.player_mut(p).gy, c)
-    {
-        let m = enter(g, p, c, Enter::default())?;
-        g.perm_mut(m).tapped = true;
-    }
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return to the battlefield", None, None, |g| {
+        if remove_card(&mut g.player_mut(p).gy, c) {
+            let m = enter(g, p, c, Enter::default())?;
+            g.perm_mut(m).tapped = true;
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -472,7 +511,7 @@ fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     on_cast(g, p, c)?;
     if counter_window(g, p, c, 3.0, vec![])? {
-        enter(g, p, c, Enter::default())?;
+        enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     } else {
         g.player_mut(p).gy.push(c);
     }
@@ -560,7 +599,23 @@ fn fable_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let lore = g.perm(src).data.int(DataKey::Lore);
-    if lore == 2 {
+    if lore == 2 && crate::human::is_human(g, p) {
+        let mut thrown = 0;
+        while thrown < 2 {
+            let hand = crate::engine::values::hand_proper(g, p);
+            let labels: Vec<String> = hand.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+            let ask = "Fable of the Mirror-Breaker II: discard a card (then draw one)?";
+            if hand.is_empty() {
+                break;
+            }
+            let Some(k) = crate::human::choices::choose(g, p, "choose", ask, &labels, Some("no more"), None)? else {
+                break;
+            };
+            discard_cards(g, p, &[hand[k]])?;
+            thrown += 1;
+        }
+        draw(g, p, thrown, false)?;
+    } else if lore == 2 {
         let k = g.player(p).hand.len().min(2);
         let mut hand = g.player(p).hand.clone();
         sort_asc(&mut hand, |c| card_worth(g, p, c, false));
@@ -646,6 +701,7 @@ pub fn put_creature(
 ) -> Res<Option<CardId>> {
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).creature && pred(g, c)).collect();
     if cs.is_empty() {
+        shuffle_library(g, p);
         return Ok(None);
     }
     if crate::human::is_human(g, p) {
@@ -686,8 +742,11 @@ pub fn put_creature(
             }
         }
     };
-    remove_card(&mut g.player_mut(p).library, c);
+    let found = take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(None);
+    }
     g.player_mut(p).stat("tutored", 1);
     enter(g, p, c, Enter::default())?;
     Ok(Some(c))
@@ -733,7 +792,7 @@ fn x_tutor_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
 fn gsz(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x;
     put_creature(g, p, |g, y| g.db.get(y).cmc as i32 <= x && g.db.get(y).colors.has('G'), true)?;
-    Ok("gy")
+    Ok("shuffle") // "Shuffle Green Sun's Zenith into its owner's library."
 }
 
 /// Chord of Calling ({X}{G}{G}{G}, convoke: t3._x_tutor): X = spare mana and creatures; a creature with mana value X
@@ -769,7 +828,7 @@ fn kogla(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     if let Some(t) = best_opp_creature(g, o, |x| etgh(g, x) <= 7) {
-        apply_removal(g, Some(o), t, "dmg7", None)?;
+        crate::engine::life::removal_damage(g, o, Some(src), t, 7, None)?;
     }
     Ok(())
 }
@@ -1150,14 +1209,14 @@ static JTMS: [WalkerAb; 4] = [
     super::rules::JTMS_ULT,
 ];
 
-/// +4: the opponent with the most cards loses its least useful one (Python removes it from the hand without putting
-/// it in exile)
+/// +4: the targetable opponent with the most cards exiles its least useful one
 fn karn_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::NONE);
     let Some(q) = first_max(&opps, |q| g.player(q).hand.len()) else { return Ok(()) };
     let hand = g.player(q).hand.clone();
     if let Some(c) = min_by(&hand, |c| card_worth(g, q, c, false)) {
         remove_card(&mut g.player_mut(q).hand, c);
+        g.player_mut(q).exile.push(c);
     }
     Ok(())
 }
@@ -1334,7 +1393,12 @@ fn ugin_minus(g: &mut Game, _p: PlayerId, _src: PermId) -> Res {
 
 /// +2 3 damage, -X exiles coloured permanents (fixed at 4), -10 gain 7, draw 7, seven permanents (rules)
 static UGIN: [WalkerAb; 3] = [
-    WalkerAb { delta: 2, label: "3 damage", val: |_, _, _| Some(3.0), eff: |g, p, _| best_target_any(g, p, 3) },
+    WalkerAb {
+        delta: 2,
+        label: "3 damage",
+        val: |_, _, _| Some(3.0),
+        eff: |g, p, src| best_target_any_from(g, p, 3, Some(src)),
+    },
     WalkerAb { delta: -4, label: "exile coloured permanents MV 4 or less", val: ugin_minus_val, eff: ugin_minus },
     super::rules::UGIN_ULT,
 ];
@@ -1386,13 +1450,24 @@ fn tamiyo_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     Ok(())
 }
 
-fn tamiyo_tap(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+/// the AI's targets for -2: the two opposing creatures worth the most whose wards it pays together
+fn tamiyo_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
     let mut cs = opp_creatures(g, p);
+    cs.retain(|&m| {
+        super::common::may_be_targeted(g, p, src, m) && !super::common::is_land_object(g, m) // "nonland"
+    });
     sort_desc(&mut cs, |m| pval(g, m));
-    for m in cs.into_iter().take(2) {
-        g.perm_mut(m).tapped = true;
-    }
-    Ok(())
+    crate::engine::ward::pick_n(g, p, &cs, 2)
+}
+
+fn tamiyo_tap(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let cs = tamiyo_targets(g, p, src);
+    crate::engine::damage::targeted(g, p, &cs, |g| {
+        for &m in &cs {
+            g.perm_mut(m).tapped = true;
+        }
+        Ok(())
+    })
 }
 
 /// +1 approximated as a card, -2 taps two threats, -7 draw three and cast spells from hand for free (rules)
@@ -1401,7 +1476,11 @@ static TAMIYO: [WalkerAb; 3] = [
     WalkerAb {
         delta: -2,
         label: "tap two threats",
-        val: |g, p, _| (!opp_creatures(g, p).is_empty()).then_some(1.5),
+        // "up to two": it may be used with no target, which the AI finds worth nothing
+        val: |g, p, src| {
+            let none = tamiyo_targets(g, p, src).is_empty();
+            (!opp_creatures(g, p).is_empty()).then_some(if none { 0.0 } else { 1.5 })
+        },
         eff: tamiyo_tap,
     },
     super::rules::TAMIYO_ULT,
@@ -1434,8 +1513,8 @@ fn hour_rev(g: &mut Game, _p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// `loyalty_used = (round, key)`, which the walker framework's own (round, key, n) never equals: a walker that already
 /// used its ability can still proliferate, and a proliferate counts as one use. Here the framework's use is the round
 /// stamp with its count (LoyaltyN); Ichormoon's is the stamp without one.
-fn ichor_used(g: &Game, p: PlayerId, w: PermId) -> bool {
-    let st = TurnStamp { round: g.round, active: Some(p) };
+fn ichor_used(g: &Game, _p: PlayerId, w: PermId) -> bool {
+    let st = g.turn_stamp();
     g.perm(w).loyalty_used == Some(st) && g.perm(w).data.get(DataKey::LoyaltyN).is_none()
 }
 
@@ -1458,7 +1537,7 @@ fn ichormoon_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if ichor_used(g, p, w) {
         return Ok(false);
     }
-    let st = TurnStamp { round: g.round, active: Some(p) };
+    let st = g.turn_stamp();
     let x = g.perm_mut(w);
     x.loyalty_used = Some(st);
     x.data.remove(DataKey::LoyaltyN);
@@ -1506,7 +1585,8 @@ fn discard_random(g: &mut Game, q: PlayerId, n: i32) -> Res {
 
 /// the opponent with the fullest hand (then the most threatening)
 fn fullest_hand(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    // "target player": Hymn to Tourach and Mind Twist, both black
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B"));
     first_max(&opps, |q| (g.player(q).hand.len(), threat(g, p, q)))
 }
 
@@ -1571,7 +1651,7 @@ static LOTV: [WalkerAb; 3] = [
         delta: -2,
         label: "edict",
         val: |g, p, _| (!opp_creatures(g, p).is_empty()).then_some(3.0),
-        eff: |g, p, _| match top_threat(g, p) {
+        eff: |g, p, _| match max_by(&crate::engine::choice::target_opps(g, p), |q| threat(g, p, q)) {
             Some(q) => edict(g, q, false),
             None => Ok(()),
         },
@@ -1646,7 +1726,8 @@ fn rats(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), name, Some(4.0))? {
         return Ok(());
     }
-    let Some(q) = top_threat(g, o) else { return Ok(()) };
+    let legal = crate::engine::choice::target_opps(g, o);
+    let Some(q) = max_by(&legal, |q| threat(g, o, q)) else { return Ok(()) };
     let hand = g.player(q).hand.clone();
     if crate::human::is_human(g, q) && !hand.is_empty() {
         // practice mode: the person picks the card to put back

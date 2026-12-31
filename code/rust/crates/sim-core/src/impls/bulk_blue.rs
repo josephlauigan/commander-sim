@@ -15,7 +15,7 @@ use super::common::{AURA, AuraSpec, WalkerAb, aura, eot, walker};
 use super::galadriel::blink_value;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, cast_spell_copy, castable, discard_worst, on_cast};
-use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_price, pay_spell};
+use crate::engine::mana::{can_pay_price, cost_of, pay_price, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{counter_window, trigger_window};
@@ -257,10 +257,15 @@ pub fn spirit_token(g: &mut Game, p: PlayerId) -> Res {
 /// Phantom Interference cast as a counterspell ({1}{U}) with {3} to spare: the Spirit mode too (spree). Pays the
 /// extra cost; true if it did.
 pub fn spree_extra(g: &mut Game, q: PlayerId, ctr: CardId) -> Res<bool> {
-    if &*g.db.get(ctr).name != "Phantom Interference" || !can_pay_spell(g, q, ctr, 3, "", false) {
+    if &*g.db.get(ctr).name != "Phantom Interference" {
         return Ok(false);
     }
-    if !pay_spell(g, q, ctr, 3, "", false)? {
+    if crate::human::is_human(g, q) {
+        let ask = "Phantom Interference: pay {3} more for a 2/2 Spirit too?";
+        if !crate::human::defense::may_pay(g, q, 3, "", "the Spirit mode", ask)? {
+            return Ok(false);
+        }
+    } else if !pay_spell(g, q, ctr, 3, "", false)? {
         return Ok(false);
     }
     crate::glog!(g, "    {} also chooses the Spirit mode", pname(g, q));
@@ -270,23 +275,31 @@ pub fn spree_extra(g: &mut Game, q: PlayerId, ctr: CardId) -> Res<bool> {
 /// Amazing Acrobatics countered a spell: its other mode taps one or two target creatures (opposing ones: the biggest
 /// that are untapped)
 pub fn acrobatics_tap(g: &mut Game, q: PlayerId) -> Res {
-    tap_best(g, q, 2);
-    Ok(())
+    if crate::human::is_human(g, q) {
+        // "one or both": whether to tap, and which creatures, is theirs
+        return crate::human::defense::tap_creatures(g, q, "Amazing Acrobatics");
+    }
+    tap_best(g, q, 2)
 }
 
-fn tap_best(g: &mut Game, q: PlayerId, n: usize) -> usize {
+fn tap_best(g: &mut Game, q: PlayerId, n: usize) -> Res {
     let mut cs: Vec<PermId> = g
         .opps(q)
         .flat_map(|o| g.player(o).perms.iter().copied().collect::<Vec<_>>())
         .filter(|&m| g.is_creature(m) && on_bf(g, m) && !g.perm(m).tapped && !untargetable(g, m))
+        .filter(|&m| !crate::engine::values::protected_from(g, m, crate::cards::Colors::from_letters("U")))
         .collect();
     cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    cs.truncate(n);
-    for &m in &cs {
-        g.perm_mut(m).tapped = true;
-        crate::glog!(g, "    {} is tapped", g.perm(m).name);
-    }
-    cs.len()
+    let ranked: Vec<(PermId, usize)> = cs.into_iter().map(|m| (m, 0)).collect();
+    let cs = crate::engine::ward::ward_picks(g, q, &ranked, &[n]);
+    // the targets of one spell or ability: every ward is settled before any is tapped (CR 702.21a)
+    crate::engine::damage::targeted(g, q, &cs, |g| {
+        for &m in &cs {
+            g.perm_mut(m).tapped = true;
+            crate::glog!(g, "    {} is tapped", g.perm(m).name);
+        }
+        Ok(())
+    })
 }
 
 // ================================================================== Kasmina's Transmutation
@@ -301,13 +314,12 @@ pub fn kasmina_attach(g: &mut Game, a: PermId, host: PermId) {
         Val::Bool(x.dt),
         Val::Bool(x.vig),
         Val::Bool(x.lifelink),
-        Val::Bool(x.neutered),
     ];
     g.perm_mut(a).data.set(DataKey::Held, Val::List(saved));
     let x = g.perm_mut(host);
     (x.pow, x.tgh) = (1, 1);
-    (x.fly, x.dt, x.vig, x.lifelink, x.neutered) = (false, false, false, false, true);
-    g.bf_ver += 1;
+    (x.fly, x.dt, x.vig, x.lifelink) = (false, false, false, false);
+    crate::engine::chars::remove_abilities(g, host);
 }
 
 /// Kasmina's Transmutation `a` left the battlefield: its creature is itself again
@@ -315,15 +327,11 @@ pub fn kasmina_detach(g: &mut Game, a: PermId) {
     if g.perm(a).cd.is_none_or(|c| &*g.db.get(c).name != "Kasmina's Transmutation") {
         return;
     }
-    let Some(Val::List(v)) = g.perm(a).data.get(DataKey::Held).cloned() else { return };
+    let Some(held @ Val::List(_)) = g.perm(a).data.get(DataKey::Held).cloned() else { return };
     g.perm_mut(a).data.set(DataKey::Held, Val::None);
     let Some(host) = g.perm(a).attached.filter(|&h| g.perm(h).on_bf) else { return };
-    let int = |i: usize| if let Some(Val::Int(n)) = v.get(i) { *n as i32 } else { 0 };
-    let flag = |i: usize| matches!(v.get(i), Some(Val::Bool(true)));
-    let x = g.perm_mut(host);
-    (x.pow, x.tgh) = (int(0), int(1));
-    (x.fly, x.dt, x.vig, x.lifelink, x.neutered) = (flag(2), flag(3), flag(4), flag(5), flag(6));
-    g.bf_ver += 1;
+    crate::impls::rules::hand_over_base(g, a, host, &held);
+    crate::engine::chars::abilities_return(g, host, a);
 }
 
 // ================================================================== token copies
@@ -396,8 +404,7 @@ fn relm_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             let ls: Vec<_> = g.player(p).lands.clone();
             if let Some(&l) = ls.last() {
                 let cd = g.perm(l).card();
-                crate::glog!(g, "    {} creates a token copy of {}", pname(g, p), g.db.get(cd).name);
-                g.add_land(p, cd, false);
+                crate::engine::turn::enter_token_land_copy(g, p, cd, Default::default())?;
             }
         }
     }
@@ -567,7 +574,9 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
         .copied()
         .filter(|&m| g.is_creature(m) && on_bf(g, m) && !g.perm(m).tapped && !untargetable(g, m))
         .collect();
-    let lethal = power >= g.player(d).life;
+    let dealt = |a: PermId| crate::engine::damage::amount(g, Some(p), Some(a), d, epow(g, a));
+    let dealt: i32 = atk.iter().filter(|&&a| on_bf(g, a)).map(|&a| dealt(a)).ssum();
+    let lethal = crate::engine::life::amount_kills(g, Some(p), d, dealt);
     if blockers.is_empty() || (!lethal && (power < 8 || blockers.len() < 2)) {
         return Ok(());
     }
@@ -583,12 +592,18 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
     }
     let mut bs = blockers;
     bs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    for &m in bs.iter().take(2) {
-        if g.perm(m).on_bf && crate::engine::ward::pay_ward(g, p, m)? {
-            g.perm_mut(m).tapped = true;
-            crate::glog!(g, "    {} is tapped", g.perm(m).name);
+    // two whose wards it pays together, on what the spell's cost left (one unpaid counters the spell, CR 702.21a)
+    let ranked: Vec<(PermId, usize)> = bs.into_iter().map(|m| (m, 0)).collect();
+    let bs = crate::engine::ward::ward_picks(g, p, &ranked, &[2]);
+    crate::engine::damage::with_targets(g, p, &bs, |g| {
+        for &m in &bs {
+            if g.perm(m).on_bf && crate::engine::ward::pay_ward(g, p, m)? {
+                g.perm_mut(m).tapped = true;
+                crate::glog!(g, "    {} is tapped", g.perm(m).name);
+            }
         }
-    }
+        Ok(())
+    })?;
     g.player_mut(p).gy.push(c);
     Ok(())
 }
@@ -614,11 +629,14 @@ fn icy_defend(
         .copied()
         .filter(|&a| on_bf(g, a) && g.perm(a).owner == p && !assign.iter().any(|x| x.0 == a))
         .collect();
-    let dmg: i32 = open.iter().map(|&a| epow(g, a)).ssum();
+    let dmg = crate::engine::combat::dealt_by(g, &open, d);
     let Some(big) = max_by(&open, |a| epow(g, a) as f64) else { return Ok(()) };
     let saved = epow(g, big).min(5);
     let life = g.player(d).life;
-    let worth = (dmg >= life && dmg - saved < life) || (saved >= 5 && dmg * 3 >= life);
+    let by = g.perm(big).owner;
+    let kills = |n: i32| crate::engine::life::amount_kills(g, Some(by), d, n);
+    let stopped = crate::engine::damage::amount(g, Some(by), Some(big), d, saved);
+    let worth = (kills(dmg) && !kills(dmg.saturating_sub(stopped))) || (saved >= 5 && dmg.saturating_mul(3) >= life);
     if !worth {
         return Ok(());
     }
@@ -709,6 +727,7 @@ fn west_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             .collect();
         if let Some(h) = max_by(&heroes, |h| g.db.get(h).cmc as f64 * 10.0 + card_worth(g, p, h, false) / 10.0) {
             crate::glog!(g, "    West Coast Expansion casts {} free", g.db.get(h).name);
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, h, "hand", Ctx::default())?;
         }
     }

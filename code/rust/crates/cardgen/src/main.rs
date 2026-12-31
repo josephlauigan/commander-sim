@@ -33,7 +33,7 @@ const USAGE: &str = "usage:
   cardgen roles --audit [--seed N] [--n 80] [--rule ID] [--certain] [--data-dir DIR]
   cardgen roles --show NAME | --stats | --lint [--data-dir DIR]
   cardgen find [--name N] [--name-contains S] [--ident WU] [--legal legal|banned|not_legal|any] [--cmc '<=2']
-               [--type WORD]... [--text REGEX]... [--role R]... [--gc] [--deck KEY] [--meld]
+               [--type WORD]... [--text REGEX]... [--role R[:SUB]]... [--gc] [--deck KEY] [--meld]
                [--status LIST] [--in-deck KEY] [--not-in-deck KEY]
                [--sort edhrec|name|cmc|usd] [--limit N|all] [--offset N] [--count] [--json] [--full] [--data-dir DIR]
                                                 search the whole Commander catalog (data/knowledge/oracle.json, see
@@ -62,7 +62,7 @@ const USAGE: &str = "usage:
                                                 write the whole-catalog summary (about 3k tokens, under 32 KB) to
                                                 data/knowledge/map.md; needs oracle.json and roles.json; --stdout
                                                 also prints it
-  cardgen digest (--deck KEY | --ident LETTERS) [--role R | --view roleless|new] [--limit N] [--offset N]
+  cardgen digest (--deck KEY | --ident LETTERS) [--role R[:SUB] | --view roleless|new] [--limit N] [--offset N]
                  [--out PATH] [--budget-tokens N] [--stdout] [--data-dir DIR]
                                                 one compact line per card for a deck's colours (or any identity),
                                                 always written to data/knowledge/digests/KEY.txt (a page to
@@ -73,6 +73,12 @@ const USAGE: &str = "usage:
                                                 any position, --view roleless|new through the complete lists;
                                                 --budget-tokens defaults to 42000 (estimated as bytes/4);
                                                 --stdout also prints the text
+  cardgen census --deck KEY [--swap \"Out=>In\" ...] [--seen N] [--json] [--data-dir DIR]
+                                                what a deck is made of: roles and role families with the odds of
+                                                seeing one among N cards (default 12), curve, types, mana sources and
+                                                pips, limits; with --swap (repeatable, one package) before, after and
+                                                change, the slot rule per pair, ownership and engine status of the
+                                                incoming cards. Counts and flags, no verdict; read-only
   cardgen ownership --check [--file PATH] [--data-dir DIR] [--json] [--strict]
                                                 validate data/ownership.toml (JD's record of which cards of his
                                                 decks he has, plays as a proxy or is missing) against the deck
@@ -142,6 +148,7 @@ fn run(args: &[String]) -> Result<(), String> {
         "map" => map(&project, &args),
         "digest" => digest(&project, &args),
         "weekly-report" => weekly_report(&project, &args),
+        "census" => print_text(&cardgen::census::command(&project, &args)?),
         "ownership" => {
             let (out, ok) = cardgen::ownership::command(&project, &args)?;
             print_text(&out)?;

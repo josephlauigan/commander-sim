@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 2: Mid Bracket 3**. Axis: Grind / recursion value.
 
 - **Commander:** Meren of Clan Nel Toth
 - **Color identity:** Black, Green
+- **Bracket:** 3 under Wizards' 2026-12-14 Brackets update: 2 Game Changers, none of them Permanent Fast Mana, no two-card combos. The current Game Changers list counts 2: the line below uses the older list, without Entomb.
 - **Game Changers (1):** Demonic Tutor
 - **Combos:** Yawgmoth, Thran Physician + Mikaeus, the Unhallowed + Blood Artist or Zulaport Cutthroat (three cards and two non-Human creatures: each sacrifice returns by undying and drains the table). No two-card infinite.
 - **Lands:** 35 (17 nonbasic + 18 basic)

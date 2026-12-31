@@ -316,6 +316,7 @@ fn every_counterspell_that_limits_what_it_takes_is_listed() {
         "Absorb",
         "Amazing Acrobatics",
         "Arcane Denial",
+        "Archmage's Charm",
         "Bilbo's Gambit",
         "Brush Off",
         "Cancel",
@@ -340,6 +341,7 @@ fn every_counterspell_that_limits_what_it_takes_is_listed() {
         "Perplex",
         "Phantom Interference",
         "Reprieve",
+        "Rewind",
         "Statute of Denial",
         "Sudden Setback",
         "Tibalt's Trickery",
@@ -498,7 +500,7 @@ fn a_whole_decks_exact_reserve_allows_an_extra_draw_only_when_empty_is_safe() {
 #[test]
 fn no_land_takes_the_ais_last_life() {
     let db = db();
-    let base = seat("arzakon");
+    let base = seat("arzakon_retired");
     let (mut played, mut paid) = (vec![], vec![]);
     for c in (0..db.len()).map(|i| CardId(i as u16)).filter(|&c| db.get(c).land) {
         let name = &*db.get(c).name;

@@ -613,6 +613,8 @@ pub struct CardImpl {
     pub player_shroud: Option<PlayerStaticFn>,
     pub lose_life: Option<LifeFn>,
     pub gain_life: Option<LifeFn>,
+    /// the `gain_life` hook reads "whenever you gain life for the first time each turn": it triggers on no later gain
+    pub first_gain_only: bool,
     pub sba: Option<SbaFn>,
     pub min_cost: Option<CostFn>,
     pub mana_lock: Option<PlayerCountFn>,
@@ -885,6 +887,7 @@ impl CardImpl {
             aura,
             walker,
             at_once: _,
+            first_gain_only: _,
             enter_trigger: _,
             enter_queues: _,
             enter_setup: _,
@@ -1269,6 +1272,8 @@ pub enum Call {
     Life {
         p: PlayerId,
         n: i32,
+        /// a gain that is p's first this turn
+        first: bool,
     },
     Sacrifice {
         p: PlayerId,

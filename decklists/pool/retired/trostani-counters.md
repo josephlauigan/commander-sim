@@ -1,7 +1,7 @@
 # Trostani, Selesnya's Voice — Selesnya Counters, Blink and Lifegain
 
 **Retired 2026-12-08 (JD).** This is the Trostani, Selesnya's Voice counters, blink and lifegain list as it stood when the
-deck became the Emiel the Blessed tokens deck (key `emiel`, now `captain_sisay` since 2026-12-20, `decklists/JD/captain_sisay_tokens.md`). The `trostani` key left the
+deck became the Emiel the Blessed tokens deck (key `emiel`, now `captain_sisay` since 2026-12-20, `decklists/JD/captain_sisay_legends.md`). The `trostani` key left the
 simulator and practice catalog the same day and stays only as a testkit seat of its card code (`testkit::retired_decks`,
 key `trostani_retired`), seated with this guide's Import list, so that list is frozen: the tests read it (`include_str!`),
 and editing or moving this file changes or breaks them. Findings of the deck's history: `audit/captain_sisay/FINDINGS.md`.

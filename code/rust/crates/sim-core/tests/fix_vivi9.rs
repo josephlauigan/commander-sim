@@ -12,7 +12,7 @@ const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 const R: PlayerId = PlayerId(2);
 fn board() -> Game {
-    let mut g = table(&["mikaeus", "cloud", "yshtola"]);
+    let mut g = table(&["mikaeus_retired", "cloud", "yshtola"]);
     g.round = 6;
     (g.active, g.step) = (Some(P), Step::Main1);
     g.log = Some(vec![]);
@@ -299,7 +299,7 @@ fn chasm_and_redirect_cannot_buy_effects_with_locked_life() {
 
 #[test]
 fn combat_draws_wait_until_damage_state_actions() {
-    let mut g = table(&["mikaeus", "cloud"]);
+    let mut g = table(&["mikaeus_retired", "cloud"]);
     g.round = 6;
     (g.active, g.step) = (Some(P), Step::Combat);
     for p in [P, Q] {

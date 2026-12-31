@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 3: High Bracket 3**. Axis: Aggro / extra combats.
 
 - **Commander:** Aurelia, the Warleader
 - **Color identity:** White, Red
+- **Bracket:** 4 under Wizards' 2026-12-14 Brackets update: two-card combos, which Bracket 3 does not allow: endless combats from Helm of the Host with Aurelia, the Warleader or Combat Celebrant, or Sword of Feast and Famine with Aggravated Assault.
 - **Game Changers (3):** Enlightened Tutor, Smothering Tithe, Teferi's Protection
 - **Combos:** Helm of the Host + Combat Celebrant: a hasty Celebrant copy each combat exerts for another combat, unbounded. Two cards, 6+ mana to assemble — late-game only.
 - **Lands:** 34 (16 nonbasic + 18 basic)

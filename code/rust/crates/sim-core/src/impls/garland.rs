@@ -101,9 +101,9 @@ pub fn attack_targets(g: &Game, p: PlayerId, opps: Vec<PlayerId>) -> Vec<PlayerI
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.noatk && !x.sick
         })
-        .map(|&m| epow(g, m))
+        .map(|&m| crate::engine::damage::amount(g, Some(p), Some(m), mon, epow(g, m).max(0)))
         .sum();
-    if power >= g.player(mon).life {
+    if crate::engine::life::amount_kills(g, Some(p), mon, power) {
         return opps;
     }
     opps.into_iter().filter(|&q| q != mon).collect()

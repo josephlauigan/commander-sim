@@ -3,7 +3,7 @@
 //! player: life, poison to 10, commander damage to 21, a life total that can't change, a player who can't lose,
 //! prevented and redirected damage, double strike. It errs towards "no".
 
-use crate::engine::combat::{can_block, double_strike, first_strike, kw, tramples};
+use crate::engine::combat::{can_block, damage_lands, double_strike, first_strike, kw, tramples};
 use crate::engine::values::{cmd_dmg_by, epow, etgh};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Game;
@@ -215,27 +215,29 @@ pub fn finishes(g: &Game, q: PlayerId, blows: &[Blow]) -> bool {
     t.finished(g)
 }
 
-/// the blows attacker m lands unblocked, with `boost` more power: two with double strike
-fn strikes(g: &Game, p: PlayerId, m: PermId, boost: i32) -> impl Iterator<Item = Blow> {
+/// the damage steps m deals damage in: the first-strike step, the regular one
+fn steps(g: &Game, m: PermId) -> [bool; 2] {
+    [first_strike(g, m), !first_strike(g, m) || double_strike(g, m)]
+}
+
+/// the blow attacker m lands unblocked in each damage step, with `boost` more power
+fn strikes(g: &Game, p: PlayerId, m: PermId, boost: i32) -> [Option<Blow>; 2] {
     let blow = Blow { actor: p, source: Some(m), n: (epow(g, m) + boost).max(0), combat: true };
     // (damage a lock or a replacement stops at the source lands nothing)
     let stopped = crate::engine::repl::source_prevented(g, m) || crate::engine::repl::dovin(g, m);
-    std::iter::repeat_n(
-        blow,
-        if stopped {
-            0
-        } else if double_strike(g, m) {
-            2
-        } else {
-            1
-        },
-    )
+    steps(g, m).map(|hits| (hits && !stopped).then_some(blow))
+}
+
+/// the blows of all the attackers in the order the combat deals them: the first-strike step, then the regular one
+fn in_order(blows: &[[Option<Blow>; 2]]) -> impl Iterator<Item = Blow> + '_ {
+    (0..2).flat_map(|step| blows.iter().filter_map(move |b| b[step]))
 }
 
 /// the blows p's `attackers` land when nothing blocks them; `boost` names one of them and the power it gains
 pub fn landed(g: &Game, p: PlayerId, attackers: &[PermId], boost: Option<(PermId, i32)>) -> Vec<Blow> {
     let extra = |m: PermId| boost.filter(|b| b.0 == m).map_or(0, |b| b.1);
-    attackers.iter().flat_map(|&m| strikes(g, p, m, extra(m))).collect()
+    let blows: Vec<_> = attackers.iter().map(|&m| strikes(g, p, m, extra(m))).collect();
+    in_order(&blows).collect()
 }
 
 /// one of the ways a player loses to damage
@@ -269,7 +271,8 @@ impl Way {
 
 /// do p's `attackers`, all sent at q, finish q however q blocks? (`boost` as in `landed`.) Each untapped creature of q's
 /// blocks one attacker it can, and a blocked attacker deals q nothing, but for a trampler's excess over its blocker's
-/// toughness (none when the blocker strikes first and kills it; one blocker is taken to stop a menace creature). One way
+/// toughness (one the blocker kills in the first-strike step deals nothing in the regular one; one blocker is taken to
+/// stop a menace creature). One way
 /// of losing has to hold after the blocks that take the most off that way, with the life q's lifelink blockers and death
 /// triggers could gain back
 pub fn finishes_through(
@@ -309,7 +312,6 @@ pub fn finishes_through_after(
         start.life = start.life.saturating_add(back);
     }
     start.life = start.life.saturating_add(death_gain(g, q, attackers, &blockers)).saturating_add(gain);
-    let hit = |t: &mut Toll, m: PermId| strikes(g, p, m, extra(m)).for_each(|b| t.hit(g, b));
     // Phyrexian Unlife turns the damage past q's last life into poison, so what a blocker stops depends on what got
     // through before it: with a blocker about, only the poison of infect is claimed
     let unsure = crate::impls::tymna_cards::unlife(g, q) && can.iter().any(|c| !c.is_empty());
@@ -319,50 +321,66 @@ pub fn finishes_through_after(
         if unsure && matches!(way, Way::Poison) {
             start.life = i32::MAX; // no damage turns into poison
         }
-        // what gets through attacker a when blocker k blocks it: nothing, or a trampler's excess, a blow for each of
-        // its damage steps
-        let through = |a: usize, k: usize| -> Vec<Blow> {
+        // what gets through attacker a when blocker k blocks it: nothing, or a trampler's excess in each of its damage
+        // steps
+        let through = |a: usize, k: usize| -> [Option<Blow>; 2] {
             let (m, x) = (attackers[a], blockers[k]);
-            let power = (epow(g, m) + extra(m)).max(0);
-            let total = power.saturating_mul(if double_strike(g, m) { 2 } else { 1 });
-            if !tramples(g, p, m) || strikes_down(g, p, q, x, (m, total)) {
-                return vec![];
+            let mut open = strikes(g, p, m, extra(m));
+            if crate::impls::t45_krenko::sting_first_strike(g, m, x) && open[0].is_none() {
+                open.swap(0, 1); // Sting: it strikes first against this blocker
             }
-            let tough = etgh(g, x).max(0);
-            let first = power.saturating_sub(tough);
-            // (the second step: all of it past a blocker the first one removed, else past what is left of it)
-            let second = double_strike(g, m).then(|| power.saturating_sub(tough.saturating_sub(power).max(0)));
-            let stopped = crate::engine::repl::source_prevented(g, m) || crate::engine::repl::dovin(g, m);
-            [Some(first), second]
-                .into_iter()
-                .flatten()
-                .filter(|&n| n > 0 && !stopped)
-                .map(|n| Blow { actor: p, source: Some(m), n, combat: true })
-                .collect()
+            if !tramples(g, p, m) {
+                return [None; 2];
+            }
+            let deadly = crate::engine::life::has_deathtouch(g, m);
+            let lands = damage_lands(g, m, x);
+            let mut left = etgh(g, x).max(0); // what is lethal to the blocker still
+            let mut past = [None; 2];
+            for (step, blow) in open.into_iter().enumerate() {
+                if step == 1 && strikes_down(g, p, q, x, m) {
+                    break; // dead before the regular step
+                }
+                let Some(mut blow) = blow else { continue };
+                if step == 1 && hits_first(g, x, m) && (kw(g, x, "wither") || kw(g, x, "infect")) {
+                    blow.n = blow.n.saturating_sub(dealt_back(g, p, q, x)).max(0); // -1/-1 counters since the first step
+                }
+                let to_it = blow.n.min(if deadly { left.min(1) } else { left });
+                past[step] = (blow.n > to_it).then_some(Blow { n: blow.n - to_it, ..blow });
+                if lands && to_it > 0 {
+                    let gone = deadly && !crate::engine::values::indestructible(g, x);
+                    // (what q's Gisela leaves of it is marked; a doubler is not counted, as in `Toll::hit`)
+                    let marked = to_it.min(crate::impls::t3_aurelia::gisela_scale(g, q, to_it));
+                    left = if gone && marked > 0 { 0 } else { left - marked };
+                }
+            }
+            past
         };
         // what a block takes off this way of losing
         let stops: Vec<Vec<(usize, i64)>> = attackers
             .iter()
             .enumerate()
             .map(|(a, &m)| {
-                let gone = |blows: &mut dyn Iterator<Item = Blow>| {
+                let gone = |blows: [Option<Blow>; 2]| {
                     let mut t = start.clone();
-                    blows.for_each(|b| t.hit(g, b));
+                    blows.into_iter().flatten().for_each(|b| t.hit(g, b));
                     i64::from(way.gone(&start, &t))
                 };
-                let whole = gone(&mut strikes(g, p, m, extra(m)));
-                can[a].iter().map(|&k| (k, (whole - gone(&mut through(a, k).into_iter())).max(0))).collect()
+                let whole = gone(strikes(g, p, m, extra(m)));
+                can[a].iter().map(|&k| (k, (whole - gone(through(a, k))).max(0))).collect()
             })
             .collect();
         // q blocks to take the most off
         let blocking = best_blocks(&stops, blockers.len());
         let mut t = start.clone();
-        for (a, &m) in attackers.iter().enumerate() {
-            match blocking.iter().position(|&x| x == Some(a)) {
-                Some(k) => through(a, k).into_iter().for_each(|b| t.hit(g, b)),
-                None => hit(&mut t, m),
-            }
-        }
+        let blows: Vec<_> = attackers
+            .iter()
+            .enumerate()
+            .map(|(a, &m)| match blocking.iter().position(|&x| x == Some(a)) {
+                Some(k) => through(a, k),
+                None => strikes(g, p, m, extra(m)),
+            })
+            .collect();
+        in_order(&blows).for_each(|b| t.hit(g, b));
         way.met(g, p, &t)
     })
 }
@@ -377,25 +395,19 @@ fn dealt_back(g: &Game, p: PlayerId, q: PlayerId, b: PermId) -> i32 {
     crate::impls::t3_aurelia::gisela_scale(g, p, back)
 }
 
-/// does q's blocker b kill p's trampler a, so that nothing of it gets through? The engine's combat deals a dead
-/// attacker's excess nowhere. Not when a strikes first, b does not, and what a deals (`total`) removes b
-fn strikes_down(g: &Game, p: PlayerId, q: PlayerId, b: PermId, (a, total): (PermId, i32)) -> bool {
-    use crate::engine::{combat::fiery, life::stagger_mult};
-    let sting = crate::impls::t45_krenko::sting_first_strike;
-    let flare = |m: PermId| crate::impls::kuja::flare_star(g, Some(m));
-    let halved = crate::impls::t3_aurelia::gisela_scale;
-    let dealt = dealt_back(g, p, q, b);
-    let lethal = dealt > 0 && (dealt >= etgh(g, a) || crate::engine::combat::deathtouch(g, b));
-    if !lethal {
+/// does m deal its damage to `other` in the first-strike step?
+fn hits_first(g: &Game, m: PermId, other: PermId) -> bool {
+    first_strike(g, m) || crate::impls::t45_krenko::sting_first_strike(g, m, other)
+}
+
+/// does q's blocker b kill p's attacker a in the first-strike step, so that a deals nothing in the regular one? (In one
+/// step both deal their damage: a dying trampler's excess still gets through.)
+fn strikes_down(g: &Game, p: PlayerId, q: PlayerId, b: PermId, a: PermId) -> bool {
+    if !hits_first(g, b, a) {
         return false;
     }
-    let ahead = (first_strike(g, a) || sting(g, a, b)) && !(first_strike(g, b) || sting(g, b, a));
-    let hit = total.saturating_mul(flare(a)).saturating_mul(fiery(g, p).saturating_mul(stagger_mult(g, q)));
-    let removes = halved(g, q, hit) >= etgh(g, b)
-        && !crate::engine::values::indestructible(g, b)
-        && !crate::engine::repl::no_damage(g, b)
-        && !crate::engine::values::protected_from(g, b, crate::engine::values::colors_of(g, a));
-    !(ahead && removes)
+    let dealt = dealt_back(g, p, q, b);
+    dealt > 0 && (dealt >= etgh(g, a) || crate::engine::life::has_deathtouch(g, b))
 }
 
 /// the blocks that take the most off: attacker `a` blocked by blocker k takes `stops[a]`'s weight for k off, each blocker

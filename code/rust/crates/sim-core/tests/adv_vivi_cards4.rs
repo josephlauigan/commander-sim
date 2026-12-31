@@ -379,7 +379,7 @@ fn every_permanent_that_takes_life_for_a_death_is_a_punisher() {
 
 /// P with `rocks` Thran Dynamos at `life_` casts a draw spell beside Q's `watcher`: does it live?
 fn draw_beside(spell: &str, watcher: &str, rocks: usize, life_: i32) -> bool {
-    let mut g = seat3("jin_gitaxias");
+    let mut g = seat3("jin_gitaxias_retired");
     mana(&mut g, P, 2);
     for _ in 0..rocks {
         perm(&mut g, P, "Thran Dynamo");
@@ -500,7 +500,8 @@ fn what_the_punisher_really_does_decides() {
 
 #[test]
 fn an_ai_whose_every_play_is_refused_ends_its_turn() {
-    for key in ["jin_gitaxias", "arzakon", "kraum-tymna-blue-breach-midrange", "stella-lee-quick-draw"] {
+    for key in ["jin_gitaxias_retired", "arzakon_retired", "kraum-tymna-blue-breach-midrange", "stella-lee-quick-draw"]
+    {
         for seed in 0..6 {
             let mut g = table_with(&[key, "yshtola", "cloud"], seed, 40);
             g.round = 6;
@@ -529,7 +530,7 @@ fn needed(g: &Game) -> usize {
 }
 
 fn before_my_turn(board: &[(PlayerId, &str)]) -> Game {
-    let mut g = seat3("arzakon");
+    let mut g = seat3("arzakon_retired");
     for q in SEATS {
         fill(&mut g, q, "Wastes", 40);
         lands(&mut g, q, "Wastes", 4, true);
@@ -555,7 +556,7 @@ fn the_reserve_is_what_the_engine_makes_its_player_draw() {
         &[(P, "Platinum Angel")],
         &[(Q, "Seizan, Perverter of Truth")],
     ] {
-        if board.iter().any(|b| seat3("arzakon").db.id(b.1).is_none()) {
+        if board.iter().any(|b| seat3("arzakon_retired").db.id(b.1).is_none()) {
             continue;
         }
         let g = before_my_turn(board);
@@ -609,7 +610,7 @@ fn ad_nauseam_draws_to_what_must_stay() {
         (&["Phyrexian Arena"][..], 2),
         (&["Howling Mine"][..], 2),
     ] {
-        let mut g = seat3("arzakon");
+        let mut g = seat3("arzakon_retired");
         for b in board {
             perm(&mut g, P, b);
         }

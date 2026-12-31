@@ -504,7 +504,7 @@ fn invent(g: &mut Game, p: PlayerId) -> Res {
         pl.stat("tutored", 1);
         crate::glog!(g, "    Invent finds {}", cname(g, c));
     }
-    choices::shuffle_library(g, p);
+    crate::engine::tutors::shuffle_library(g, p);
     Ok(())
 }
 

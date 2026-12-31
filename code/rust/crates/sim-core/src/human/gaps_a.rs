@@ -220,12 +220,7 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     // Braingeyser: "target player draws X cards" (the person may make an opponent draw out)
     let mut face: Option<PlayerId> = None;
     if name == "Braingeyser" {
-        let ps: Vec<PlayerId> = g
-            .players
-            .iter()
-            .filter(|q| q.alive && (q.id == p || legal::player_targetable(g, q.id)))
-            .map(|q| q.id)
-            .collect();
+        let ps = crate::engine::values::target_players(g, p, crate::cards::Colors::from_letters("U"));
         let labels: Vec<String> = ps.iter().map(|&q| legal::describe_target(g, p, Target::Player(q))).collect();
         let k = choices::choose_one(
             g,

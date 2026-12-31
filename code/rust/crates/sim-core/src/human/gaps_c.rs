@@ -319,7 +319,7 @@ fn voucher(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             }
             pl.library.push(c);
         }
-        engine::tutors::shuffle_library(g, p);
+        engine::tutors::shuffle_only(g, p);
         crate::glog!(g, "    shuffles {} card(s) into the library and draws {}", picked.len(), picked.len());
         zones::draw(g, p, picked.len() as u32, false)
     })?;
@@ -554,7 +554,7 @@ fn gix(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = cost_ok(g, p, 4, "BBB", "Gix") {
         return Ok(Some(why));
     }
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive && legal::player_targetable(g, q)).collect();
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B"));
     if opps.is_empty() {
         return Ok(Some("There is no opponent to target.".into()));
     }

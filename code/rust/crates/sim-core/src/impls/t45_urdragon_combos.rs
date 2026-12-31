@@ -41,6 +41,7 @@
 //! paying for the first Twinflame (the mana must be open), the Regrowth copy's cast triggers.
 
 use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
+use super::line_check::{self as check, Takes};
 use super::t6_combos_godo::{affordable, bf, bf_last, cname, cost, in_hand, in_lib, live, nm, no, ok_ready};
 use crate::cards::Colors;
 use crate::engine::cast::{castable, on_cast};
@@ -247,15 +248,30 @@ fn astral_in_hand(g: &Game, p: PlayerId) -> bool {
     castable(g, p, c, "hand") && affordable(g, p, &[cost(g, p, c)])
 }
 
+/// unbounded hasty attackers, one attack with any number of them
+fn swarm_takes(g: &Game, p: PlayerId) -> Takes {
+    check::token_attack(g, p, true)
+}
+
 fn ready_mirror(g: &Game, p: PlayerId) -> Ready {
-    if !precombat(g, p) || mirror_artifact(g, p).is_none() || !astral_in_hand(g, p) {
+    // the copies are Astral Dragon's enters trigger
+    if !precombat(g, p)
+        || mirror_artifact(g, p).is_none()
+        || !astral_in_hand(g, p)
+        || !check::enters_work(g, p, true)
+        || swarm_takes(g, p).is_empty()
+    {
         return no();
     }
     ok_ready()
 }
 
 fn ready_miirym(g: &Game, p: PlayerId) -> Ready {
-    if bf(g, p, MIIRYM).is_none() || bf(g, p, SEASON).is_none() || !astral_in_hand(g, p) {
+    if bf(g, p, MIIRYM).is_none()
+        || bf(g, p, SEASON).is_none()
+        || !astral_in_hand(g, p)
+        || !check::enters_work(g, p, true)
+    {
         return no();
     }
     ok_ready()
@@ -264,7 +280,15 @@ fn ready_miirym(g: &Game, p: PlayerId) -> Ready {
 /// Twinflame ({1}{R}) and the Regrowth copy ({1}{G}) from open mana, plus the second Twinflame's strive ({2}{R}): the
 /// loop gains mana only once Twinflame copies two or more Garths (see the module comment)
 pub fn ready_garth(g: &Game, p: PlayerId) -> Ready {
-    if !precombat(g, p) || bf(g, p, SEASON).is_none() || plain_garth(g, p).is_none() || spark_garth(g, p).is_none() {
+    // the token Garths' abilities and Twinflame, returned and cast again
+    if !precombat(g, p)
+        || bf(g, p, SEASON).is_none()
+        || plain_garth(g, p).is_none()
+        || !spark_garth(g, p).is_some_and(|m| check::works(g, p, m))
+        || swarm_takes(g, p).is_empty()
+        || !check::graveyard_works(g, p) // Regrowth takes Twinflame back from it
+        || !in_hand(g, p, TWINFLAME).is_some_and(|c| check::recasts(g, p, c, "hand"))
+    {
         return no();
     }
     let (Some(t), Some(rg)) = (in_hand(g, p, TWINFLAME), g.db.id(REGROWTH)) else { return no() };
@@ -337,7 +361,7 @@ fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     if live(g, target) {
         let cd = g.perm(target).cd.unwrap();
         let exc = CopyExc { haste: true, not_legendary: true, ..CopyExc::default() };
-        for _ in 0..repl::tokens(g, p, 1).min(2) {
+        for _ in 0..repl::creature_tokens(g, p, 1).min(6) {
             if let Some(t) = enter_token_copy_with(g, p, cd, Some(exc))?
                 && g.perm(t).on_bf
             {
@@ -482,6 +506,7 @@ pub static COMBOS: [Combo; 3] = [
         finish: None,
         xcost: &[],
         steps: &MIRROR_STEPS,
+        takes: Some(swarm_takes),
     },
     Combo {
         name: "Miirym + Astral Dragon + Doubling Season",
@@ -491,6 +516,7 @@ pub static COMBOS: [Combo; 3] = [
         finish: Some(dragon_flood),
         xcost: &[],
         steps: &MIIRYM_STEPS,
+        takes: None,
     },
     Combo {
         name: "Garth One-Eye + Twinflame + Spark Double + Doubling Season",
@@ -500,5 +526,6 @@ pub static COMBOS: [Combo; 3] = [
         finish: None,
         xcost: &[],
         steps: &GARTH_STEPS,
+        takes: Some(swarm_takes),
     },
 ];

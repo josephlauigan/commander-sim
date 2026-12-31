@@ -54,7 +54,27 @@ impl Sandbox {
         // the knowledge directory with the tracked role files the job reads
         std::fs::create_dir_all(root.join("out")).unwrap();
         std::fs::copy(repo_root().join("data/knowledge/roles.toml"), root.join("out/roles.toml")).unwrap();
-        Sandbox { root }
+        let sb = Sandbox { root };
+        // one role with the model on, so the merge and the LLM stage run whatever the tracked file says
+        sb.set_roles("\nllm_add = false", "\nllm_add = true");
+        sb
+    }
+
+    /// replaces the first `from` in the sandbox's roles.toml (a no-op if the file already has `to` instead)
+    fn set_roles(&self, from: &str, to: &str) {
+        let text = self.read("roles.toml");
+        assert!(text.contains(from) || text.contains(to), "{from:?} not in roles.toml");
+        std::fs::write(self.out("roles.toml"), text.replacen(from, to, 1)).unwrap();
+    }
+
+    /// the tracked roles.toml with the model off for every role
+    fn freeze_roles(&self) -> String {
+        let text = std::fs::read_to_string(repo_root().join("data/knowledge/roles.toml"))
+            .unwrap()
+            .replace("\nllm_add = true", "\nllm_add = false")
+            .replace("\nkeep_rule = false", "\nkeep_rule = true");
+        std::fs::write(self.out("roles.toml"), &text).unwrap();
+        text
     }
 
     fn p(&self, rel: &str) -> PathBuf {
@@ -1146,4 +1166,90 @@ fn a_busy_cargo_lock_is_a_named_failure_not_an_endless_wait() {
     let stages = sb.stages("2026-11-22");
     assert_eq!((stages[0].0.as_str(), stages[0].1.as_str()), ("fetch-build", "fail"), "{stages:?}");
     assert!(stages[0].2.starts_with("heavy lock busy"), "{stages:?}");
+}
+
+// ------------------------------------------------------------------------------------------- the model can change no role
+
+const INERT: &str = "the model can change no role";
+
+#[test]
+fn with_every_role_frozen_the_merge_and_the_llm_stage_are_skipped() {
+    // the roles stage with the real cardgen: a cache from another prompt would make `roles --merge` fail
+    let sb = Sandbox::new();
+    real_catalog(&sb);
+    sb.freeze_roles();
+    let stale = r#"{"key":"k","name":"Fixture","roles":["draw"],"primary":"draw","evidence":{"draw":0},"model":"m","taxonomy":"t","prompt":"p"}"#;
+    std::fs::write(sb.out("llm_roles.jsonl"), format!("{stale}\n")).unwrap();
+    let text = sb.ok(&["--stage", "3"], &sb.env());
+    let stages = sb.stages("2026-11-22");
+    assert_eq!((stages[0].0.as_str(), stages[0].1.as_str()), ("roles", "ok"), "{text}\n{stages:?}");
+    assert!(stages[0].2.contains("merge skipped") && stages[0].2.contains(INERT), "{stages:?}");
+    assert!(roles::load(&sb.out("roles.json")).unwrap().meta.model.is_empty(), "rules only");
+    assert!(!sb.out("reports/merge.json").exists());
+
+    // the LLM stage: skipped before the dry run, the server and the GPU are looked at, at any hour
+    for hour in ["3", "14"] {
+        let mut r = LlmRun::new(5);
+        r.sb.freeze_roles();
+        r.env.insert("KNOWLEDGE_NOW_HOUR".into(), hour.into());
+        let (status, note) = r.stage();
+        assert_eq!(status, "skip", "{note}");
+        assert!(note.contains(INERT), "{note}");
+        assert!(r.calls().is_empty() && !r.sb.p("cardgen.calls").exists(), "{}", r.calls());
+        assert!(!r.sb.out("llm_roles.pending.jsonl").exists());
+    }
+}
+
+#[test]
+fn one_role_with_the_model_on_runs_the_llm_stage_as_before() {
+    for (from, to) in [
+        ("\nllm_add = false", "\nllm_add = true"),
+        ("\nkeep_rule = true", "\nkeep_rule = false"),
+        // a missing line means the default: the model may add, the rule role is not kept
+        ("\nllm_add = false", ""),
+        ("\nkeep_rule = true", ""),
+    ] {
+        let r = LlmRun::new(5);
+        r.sb.freeze_roles();
+        let text = r.sb.read("roles.toml");
+        // the last role, so every table has to be read
+        let at = text.rfind(from).unwrap();
+        std::fs::write(r.sb.out("roles.toml"), format!("{}{to}{}", &text[..at], &text[at + from.len()..])).unwrap();
+        let (status, note) = r.stage();
+        assert_eq!(status, "ok", "{from:?} -> {to:?}: {note}");
+        assert!(r.calls().contains(" start "), "{}", r.calls());
+    }
+}
+
+#[test]
+fn a_malformed_roles_file_is_treated_as_before() {
+    let frozen = |r: &LlmRun| r.sb.freeze_roles();
+    let cases: [(&str, &dyn Fn(String) -> String); 5] = [
+        ("empty", &|_| String::new()),
+        ("no role tables", &|_| "version = 1\n".into()),
+        ("broken header", &|t| format!("{t}\n[[role\n")),
+        ("unterminated string", &|t| format!("{t}\nextra = \"\"\"never closed\n")),
+        // the frozen lines only as the text of a string: the role itself has neither
+        ("lines inside a string", &|t| {
+            format!("{t}\n[[role]]\nid = \"x\"\nno = \"\"\"\nllm_add = false\nkeep_rule = true\n\"\"\"\n")
+        }),
+    ];
+    for (what, damage) in cases {
+        let r = LlmRun::new(5);
+        let text = frozen(&r);
+        std::fs::write(r.sb.out("roles.toml"), damage(text)).unwrap();
+        // not skipped as frozen: the stage goes on to the dry run, where the real cardgen reports the file
+        let (status, note) = r.stage();
+        assert_eq!(status, "fail", "{what}: {note}");
+        assert!(note.starts_with("roles --llm --dry-run failed"), "{what}: {note}");
+        assert!(r.calls().is_empty(), "{what}: {}", r.calls());
+    }
+    // and in the roles stage
+    let sb = Sandbox::new();
+    real_catalog(&sb);
+    std::fs::write(sb.out("roles.toml"), "version = 1\n[[role\n").unwrap();
+    sb.ok(&["--stage", "3"], &sb.env());
+    let stages = sb.stages("2026-11-22");
+    assert_eq!(stages[0].1, "fail", "{stages:?}");
+    assert!(stages[0].2.contains("roles --rules failed"), "{stages:?}");
 }

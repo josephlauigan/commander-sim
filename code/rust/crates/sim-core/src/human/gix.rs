@@ -245,8 +245,7 @@ fn lantern(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if g.perm(m).tapped {
         return Ok(Some("Tergrid's Lantern is tapped.".into()));
     }
-    let ps: Vec<PlayerId> =
-        g.players.iter().filter(|q| q.alive && super::legal::player_targetable(g, q.id)).map(|q| q.id).collect();
+    let ps = crate::engine::values::target_players(g, p, crate::cards::Colors::from_letters("B"));
     let labels: Vec<String> =
         ps.iter().map(|&q| super::legal::describe_target(g, p, super::Target::Player(q))).collect();
     let Some(k) =

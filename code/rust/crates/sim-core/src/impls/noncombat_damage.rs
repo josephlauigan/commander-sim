@@ -16,13 +16,11 @@ use crate::hooks::{Call, Damage, Event};
 use crate::ids::{PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
 
-/// The source of the damage being dealt now, and the damage triggers waiting for the ability that deals it. It belongs
+/// The damage triggers waiting for the ability that deals the damage (its source is `Game::damage_src`). It belongs
 /// to the call stack that is running: a copy of the game (every look-ahead) starts with a clean one, and so does a
 /// response made while the ability waits on the stack (`outside`).
 #[derive(Debug, Default)]
 pub struct DamageState {
-    /// the permanent whose ability is dealing damage (None: a spell, or nothing card code can watch)
-    pub source: Option<PermId>,
     /// > 0 while such an ability resolves: the damage triggers wait until it has finished (CR 603.3)
     hold: u32,
     /// damage triggers are waiting on `hold`
@@ -40,7 +38,9 @@ impl Clone for DamageState {
 /// its own source and what that triggers is not held back.
 pub fn outside<T>(g: &mut Game, f: impl FnOnce(&mut Game) -> Res<T>) -> Res<T> {
     let mut held = std::mem::take(&mut g.dmg);
+    let src = g.damage_src.take();
     let r = f(g);
+    g.damage_src = src;
     held.waiting |= g.dmg.waiting;
     g.dmg = held;
     r
@@ -81,11 +81,11 @@ pub fn note_leaving(g: &mut Game, m: PermId) {
 /// that damage triggers waits until `f` has finished: several players are dealt their damage first, then state-based
 /// actions (a player at 0 is gone before the draws), then the triggers.
 pub fn dealing<T>(g: &mut Game, src: Option<PermId>, f: impl FnOnce(&mut Game) -> Res<T>) -> Res<T> {
-    let prev = std::mem::replace(&mut g.dmg.source, src);
+    let prev = std::mem::replace(&mut g.damage_src, src);
     g.dmg.hold += 1;
     let r = f(g);
     g.dmg.hold -= 1;
-    g.dmg.source = prev;
+    g.damage_src = prev;
     let v = r?;
     if g.dmg.hold == 0 && g.dmg.waiting && g.resolving == 0 {
         g.dmg.waiting = false;
@@ -98,11 +98,11 @@ pub fn dealing<T>(g: &mut Game, src: Option<PermId>, f: impl FnOnce(&mut Game) -
 /// `dealing` for a trigger that the trigger loop is resolving: what its damage triggers stays queued for that loop
 /// instead of going on the stack from in here, so a loop of triggers runs flat however long it lasts.
 pub fn resolving<T>(g: &mut Game, src: Option<PermId>, f: impl FnOnce(&mut Game) -> Res<T>) -> Res<T> {
-    let prev = std::mem::replace(&mut g.dmg.source, src);
+    let prev = std::mem::replace(&mut g.damage_src, src);
     g.dmg.hold += 1;
     let r = f(g);
     g.dmg.hold -= 1;
-    g.dmg.source = prev;
+    g.damage_src = prev;
     let v = r?;
     if g.dmg.hold == 0 && g.dmg.waiting {
         g.dmg.waiting = false;
@@ -124,7 +124,7 @@ pub fn draw(g: &mut Game, p: PlayerId, n: u32) -> Res {
 
 /// `dealing` by `src` when it names a permanent; else the source already set stands
 pub fn dealing_from<T>(g: &mut Game, src: Option<PermId>, f: impl FnOnce(&mut Game) -> Res<T>) -> Res<T> {
-    let src = src.or(g.dmg.source);
+    let src = src.or(g.damage_src);
     dealing(g, src, f)
 }
 
@@ -137,7 +137,7 @@ pub fn dealt(g: &mut Game, actor: Option<PlayerId>, d: PlayerId, n: i32) -> Res 
     if n <= 0 || g.hooks.is_empty() {
         return Ok(());
     }
-    let hit = Damage { actor, source: g.dmg.source, d, n };
+    let hit = Damage { actor, source: g.damage_src, d, n };
     let hold = g.dmg.hold > 0;
     if hold {
         g.resolving += 1; // queued, not put on the stack yet
@@ -166,12 +166,14 @@ pub fn combat_dealt(g: &mut Game, actor: PlayerId, a: PermId, d: PlayerId, n: i3
 
 /// does the source of the damage being dealt have infect? (its noncombat damage to a player is poison counters: CR 120.3b)
 pub fn infects(g: &Game) -> bool {
-    g.dmg.source.is_some_and(|m| source_has(g, m, "infect"))
+    g.damage_src.is_some_and(|m| source_has(g, m, "infect"))
 }
 
 /// the poison counters an infect source's n noncombat damage gives d
 pub fn infect(g: &mut Game, actor: Option<PlayerId>, d: PlayerId, n: i32) {
-    let by = actor.or_else(|| g.dmg.source.map(|m| g.perm(m).owner)).unwrap_or(d);
+    let by = actor.or_else(|| g.damage_src.map(|m| g.perm(m).owner)).unwrap_or(d);
     repl::give_poison(g, by, d, n, repl::Path::POISON);
-    crate::glog!(g, "    {} gets {} poison counters (infect)", g.player(d).name, n);
+    let from = g.damage_src.map_or("a source with infect", |m| &*g.perm(m).name).to_string();
+    let (name, total) = (g.player(d).name.to_string(), g.player(d).poison);
+    crate::glog!(g, "    {from} deals {n} to {name}: {total} poison counters (infect)");
 }

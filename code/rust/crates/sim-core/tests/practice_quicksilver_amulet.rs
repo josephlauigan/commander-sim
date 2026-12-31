@@ -12,7 +12,7 @@ const AMULET: &str = "Quicksilver Amulet";
 const ASK: &str = "Quicksilver Amulet: put which creature card from your hand onto the battlefield?";
 
 fn tbl() -> Game {
-    let mut g = table(&["jin_gitaxias", "sauron", "seph", "kefka"]);
+    let mut g = table(&["jin_gitaxias_retired", "sauron", "seph", "kefka"]);
     g.log = Some(vec![]);
     g
 }

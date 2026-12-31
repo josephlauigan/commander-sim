@@ -94,10 +94,10 @@ pub fn wizard_pings(g: &mut Game, p: PlayerId) -> Res {
         if !live(g, m) {
             continue;
         }
-        let dmg = flare_star(g, Some(m));
+        // (Flare Star: a Wizard's damage is doubled, `damage::amount`)
         crate::impls::noncombat_damage::dealing(g, Some(m), |g| {
             for q in g.opps(p).collect::<Vec<_>>() {
-                lose_life(g, q, dmg, Some(p), "burn", None)?;
+                lose_life(g, q, 1, Some(p), "burn", None)?;
             }
             Ok(())
         })?;

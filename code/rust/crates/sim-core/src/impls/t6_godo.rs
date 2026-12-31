@@ -9,7 +9,6 @@ use crate::engine::cast::discard_worst;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::epow;
 use crate::engine::values::once_per_turn;
 use crate::engine::zones::{Enter, die, enter, max_by, min_by};
@@ -87,7 +86,8 @@ pub(crate) fn godo_wants(g: &Game, p: PlayerId) -> Option<&'static str> {
 /// every Samurai, and there is an additional combat phase (`extra_combats`; the engine caps a turn only at 200 combat
 /// phases, so Godo + Helm of the Host runs until the table is dead).
 fn godo_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) {
+    // (the trigger resolves even if Godo has left since: the legend rule takes a copy before it does, CR 603.10)
+    if m != src || g.perm(src).neutered || g.perm(src).phased {
         return Ok(());
     }
     let o = owner(g, src);
@@ -136,7 +136,7 @@ pub fn godo_fetch(g: &mut Game, o: PlayerId) -> Res {
                 lib.remove(i);
             }
         }
-        shuffle_library(g, o);
+        crate::engine::tutors::shuffle_only(g, o); // `tutor_named` was the search
     }
     for c in got {
         crate::glog!(g, "    Godo puts {} onto the battlefield", g.db.get(c).name);
@@ -389,7 +389,7 @@ fn engineer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         g.player_mut(o).gy.push(c);
         crate::glog!(g, "    Goblin Engineer puts {} into the graveyard", g.db.get(c).name);
     }
-    shuffle_library(g, o);
+    crate::engine::tutors::shuffle_only(g, o); // `tutor_named` was the search
     Ok(())
 }
 

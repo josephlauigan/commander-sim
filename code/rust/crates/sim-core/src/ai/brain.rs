@@ -25,9 +25,7 @@ use crate::engine::mana::{
 };
 use crate::engine::removal::legal_targets;
 use crate::engine::stack::free_counter;
-use crate::engine::values::{
-    commander_out, epow, etgh, has, player_hexproof_from, pval, shielded, threat, untargetable,
-};
+use crate::engine::values::{commander_out, epow, etgh, has, pval, shielded, threat, untargetable};
 use crate::engine::zones::{die, draw, max_by, min_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt};
@@ -1521,7 +1519,7 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         if x < 1 {
             continue;
         }
-        let lethal = s.opps.iter().filter(|&&q| g.player(q).life <= 5 * x).count();
+        let lethal = s.opps.iter().filter(|&&q| crate::engine::life::damage_kills(g, Some(p), None, q, 5 * x)).count();
         o.push(Opt {
             utility: 2.0 + 3.0 * lethal as f64 + x as f64,
             label: format!("Crackle with Power X={x}"),
@@ -1555,9 +1553,10 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         // --- aragorn: with Aragorn out a red burn spell also triggers his 3 damage (to the lowest-life opponent) and
         // Fiery Emancipation triples both; the burn is worth casting at the face then, lethal or not
         let aragorn = crate::impls::aragorn::aragorn_out(g, p);
-        let low_q = s.opps.iter().copied().filter(|&q| g.player(q).life > 0).min_by_key(|&q| g.player(q).life);
+        let live: Vec<PlayerId> = s.opps.iter().copied().filter(|&q| g.player(q).life > 0).collect();
+        let low_q = crate::engine::life::lowest_face(g, &live);
         for &q in &s.opps {
-            if player_hexproof_from(g, q, d.colors) {
+            if !crate::engine::values::may_target_player(g, p, q, d.colors) {
                 continue;
             }
             // (with what q gains as it is cast: Kambal)
@@ -1577,13 +1576,13 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
                 continue;
             }
             let dmg = total;
-            if life <= dmg {
+            if crate::engine::life::damage_kills(g, Some(p), None, q, dmg) {
                 o.push(Opt {
                     utility: 9.0,
                     label: format!("{} to the face ({})", d.name, g.player(q).name),
                     act: Some(Action::Face { card: c, q, kick: 0 }),
                 });
-            } else if kick > 0 && life <= dmg + 2 {
+            } else if kick > 0 && crate::engine::life::damage_kills(g, Some(p), None, q, dmg + 2) {
                 o.push(Opt {
                     utility: 9.0,
                     label: format!("{} kicked to the face ({})", d.name, g.player(q).name),
@@ -1617,7 +1616,11 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     }
     for c in g.player(p).gy.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.gy_options) {
-            o.extend(f(g, c, p, post)?);
+            o.extend(
+                f(g, c, p, post)?
+                    .into_iter()
+                    .filter(|o| crate::human::alt::hand_activation_problem(g, p, c, &o.label).is_none()),
+            );
         }
     }
     o.extend(crate::impls::t12_windgrace::emblem_retrace_options(g, p, post)?); // --- urdragon: Wrenn and Six's emblem
@@ -1625,7 +1628,11 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     o.extend(crate::impls::generic_paths::exile_options(g, p, post)?); // --- generic-paths: a warped Voidborn
     for c in g.player(p).hand.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) {
-            o.extend(f(g, c, p, post)?);
+            o.extend(
+                f(g, c, p, post)?
+                    .into_iter()
+                    .filter(|o| crate::human::alt::hand_activation_problem(g, p, c, &o.label).is_none()),
+            );
         }
     }
     // Omnath also uses the outside decks' generic plays (equip, Dispute, reanimation)
@@ -1746,6 +1753,26 @@ pub fn gy_value(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<f64>> {
 }
 
 /// brain.main_options: every legal main-phase play for p right now; the last is "stop" (act None)
+/// What a main phase of p's offers besides the casts of its cards (`main_options` without pricing and rating each
+/// card, which is most of its cost): the activations `engine::shock` reads. Without `sorcery_later`, only what may be
+/// used at instant speed
+pub(crate) fn activation_options(g: &mut Game, p: PlayerId, sorcery_later: bool) -> Res<Vec<Opt>> {
+    let s = Situation::new(g, p);
+    let mut opts = vec![];
+    if sorcery_later {
+        opts.extend(special_options(g, p, &s, true)?);
+        opts.extend(extra_options(g, p, &s, true, true));
+    }
+    if g.dsl_on {
+        opts.extend(crate::dsl::ability_options(g, p, sorcery_later)?);
+    }
+    opts.extend(hook_options(g, p, &s, sorcery_later.then_some(true))?);
+    if sorcery_later {
+        super::rules::filter_options(g, p, &mut opts)?;
+    }
+    Ok(opts)
+}
+
 pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
     let s = Situation::new(g, p);
     let (hold_card, hold_v) = hold_value(g, p, &s);

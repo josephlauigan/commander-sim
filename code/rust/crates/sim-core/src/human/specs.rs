@@ -9,6 +9,7 @@
 //!
 //! Never reached for an AI seat.
 
+use super::cards::pick_perm;
 use super::{Target, choices, legal, mana};
 use crate::cards::{Colors, Types};
 use crate::engine::values::{protected_from, untargetable};
@@ -31,6 +32,8 @@ pub enum Tk {
     Player,
     /// a creature you don't control
     OppCreature,
+    /// an attacking or blocking creature
+    Fighting,
 }
 
 /// One thing the person is asked as the spell is cast.
@@ -74,6 +77,10 @@ pub enum Ask {
     Overload,
     /// Galadriel's Dismissal: a target creature, or kicked {2}{W}: a target player; `ctx.mode` = kicked when kicked
     Dismissal,
+    /// Constant Mists' buyback: you may sacrifice a land as you cast it; `ctx.mode` = buyback
+    Buyback,
+    /// Amazing Acrobatics: one or two target creatures -> `ctx.perms`
+    Tap,
 }
 
 const SPLATTER: &[(&str, &str)] =
@@ -111,6 +118,11 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Akroma's Will" => &[Ask::Will],
         "Winds of Abandon" => &[Ask::Overload],
         "Galadriel's Dismissal" => &[Ask::Dismissal],
+        "Constant Mists" => &[Ask::Buyback],
+        "Razorgrass Ambush // Razorgrass Field" => &[Ask::Target(Tk::Fighting)],
+        "Dizzy Spell" | "Icy Reception" => &[Ask::Target(Tk::Creature)],
+        "Heroic Sacrifice" => &[Ask::Target(Tk::OwnCreature)],
+        "Amazing Acrobatics" => &[Ask::Tap],
         _ => return None,
     })
 }
@@ -120,6 +132,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
 pub struct Costs {
     pub sac: Option<PermId>,
     pub discard: Option<CardId>,
+    pub land: Option<PermId>,
 }
 
 /// The outcome of the questions before payment.
@@ -133,6 +146,9 @@ pub enum Pre {
 
 fn perm_cands(g: &Game, p: PlayerId, c: CardId, kind: Tk) -> Vec<PermId> {
     let pips = g.db.get(c).colors;
+    if kind == Tk::Fighting {
+        return crate::impls::yoshimaru_p7::combatants(g, p, pips);
+    }
     let mut out = vec![];
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in &q.perms {
@@ -144,7 +160,7 @@ fn perm_cands(g: &Game, p: PlayerId, c: CardId, kind: Tk) -> Vec<PermId> {
                 Tk::CreatureOrPw => cr || pw,
                 Tk::OwnCreature => cr && x.owner == p,
                 Tk::OppCreature => cr && x.owner != p,
-                Tk::Player => false,
+                Tk::Player | Tk::Fighting => false,
             };
             if !ok || x.phased || (x.owner != p && (untargetable(g, m) || protected_from(g, m, pips))) {
                 continue;
@@ -199,8 +215,9 @@ fn my_creatures(g: &Game, p: PlayerId, not: Option<PermId>) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && Some(m) != not).collect()
 }
 
-fn players(g: &Game) -> Vec<PlayerId> {
-    g.players.iter().filter(|q| legal::player_targetable(g, q.id) && q.alive).map(|q| q.id).collect()
+/// the players a spell or ability of p's may target (`values::may_target_player`)
+fn players(g: &Game, p: PlayerId, colours: Colors) -> Vec<PlayerId> {
+    crate::engine::values::target_players(g, p, colours)
 }
 
 /// A creature with a counter, or Equipment/an Aura of yours attached (Lethal Throwdown's "modified").
@@ -214,7 +231,7 @@ pub fn problem(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     let Some(asks) = spec(&d.name) else { return generic_problem(g, p, c) };
     for a in asks {
         match *a {
-            Ask::Target(Tk::Player) if players(g).is_empty() => {
+            Ask::Target(Tk::Player) if players(g, p, d.colors).is_empty() => {
                 return Some(format!("{} has no legal target.", d.name));
             }
             Ask::Target(k) if k != Tk::Player && perm_cands(g, p, c, k).is_empty() => {
@@ -265,21 +282,12 @@ pub fn target_player_effect(g: &Game, c: CardId) -> Option<&'static str> {
     })
 }
 
-/// the players a person may name for `who` (seat order): alive, not protected from everything (Ring, life lock) and not
-/// hexproof from the spell's colours; you too for "target player", never for "target opponent"
+/// the players a person may name for `who` (seat order), by `values::may_target_player`; you too for "target player",
+/// never for "target opponent"
 fn target_player_cands(g: &Game, p: PlayerId, c: CardId, who: &str) -> Vec<PlayerId> {
-    let cols = g.db.get(c).colors;
-    g.players
-        .iter()
-        .filter(|q| q.alive)
-        .map(|q| q.id)
-        .filter(|&q| {
-            (q == p && who == "target_player")
-                || (q != p
-                    && legal::player_targetable(g, q)
-                    && !crate::engine::values::player_hexproof_from(g, q, cols))
-        })
-        .collect()
+    let mut out = players(g, p, g.db.get(c).colors);
+    out.retain(|&q| q != p || who == "target_player");
+    out
 }
 
 /// `problem` for a card with no `spec` row: a compiled target-player spell with nobody to name
@@ -322,7 +330,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
     for a in asks {
         match *a {
             Ask::Target(Tk::Player) => {
-                let ps = players(g);
+                let ps = players(g, p, g.db.get(c).colors);
                 let t: Vec<Target> = ps.iter().map(|&q| Target::Player(q)).collect();
                 let pr = format!("{name}: choose a target (player)");
                 let Some(k) = choices::choose(g, p, "target", &pr, &labels_of(g, p, &t), Some("cancel"), None)? else {
@@ -505,6 +513,32 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                     ctx.target = Some(ms[k]);
                 }
             }
+            Ask::Buyback => {
+                let lands = g.player(p).lands.clone();
+                let pr = format!("{name}: buyback — sacrifice which land? (none: no buyback)");
+                if let Some(l) = pick_perm(g, p, "choose", &pr, &lands, Some("none"))? {
+                    costs.land = Some(l);
+                    ctx.mode = Some(intern("buyback"));
+                }
+            }
+            Ask::Tap => {
+                let ms = perm_cands(g, p, c, Tk::Creature);
+                if ms.is_empty() {
+                    continue; // (the counter mode, or nothing to tap)
+                }
+                for i in 0..2 {
+                    let rest: Vec<PermId> = ms.iter().copied().filter(|m| !ctx.perms.contains(m)).collect();
+                    let pr = format!("{name}: tap which creature? ({} of up to 2)", i + 1);
+                    let done = if i == 0 { "cancel" } else { "no more" };
+                    let Some(m) = pick_perm(g, p, "target", &pr, &rest, Some(done))? else {
+                        if i == 0 {
+                            return Ok(Pre::Cancel);
+                        }
+                        break;
+                    };
+                    ctx.perms.push(m);
+                }
+            }
             Ask::Dismissal => {
                 // kicker {2}{W}: each creature target player controls phases out instead of one target creature
                 let can = mana::card_cost_problem(g, p, c, 2, "WW").is_none();
@@ -522,7 +556,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                     kicked = k == 1;
                 }
                 if kicked {
-                    let ps = players(g);
+                    let ps = players(g, p, g.db.get(c).colors);
                     let t: Vec<Target> = ps.iter().map(|&q| Target::Player(q)).collect();
                     let pr = format!("{name}: choose a target (player)");
                     let Some(k) = choices::choose(g, p, "target", &pr, &labels_of(g, p, &t), Some("cancel"), None)?
@@ -554,6 +588,10 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
 /// Pay the additional costs chosen in `choose_pre`, once the mana is paid.
 pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
     let name = g.db.get(c).name.to_string();
+    if let Some(l) = costs.land {
+        crate::glog!(g, "  {} sacrifices {} for {name} (buyback)", g.player(p).name, g.db.get(g.perm(l).card()).name);
+        crate::impls::lands::sac_land(g, p, l)?;
+    }
     if let Some(f) = costs.sac {
         crate::glog!(g, "  {} sacrifices {} for {name}", g.player(p).name, g.perm(f).name);
         zones::die(g, f, "sac")?;
@@ -697,10 +735,13 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, price: &
     Ok(())
 }
 
-/// The person names a player (any alive, targetable one; you too).
-pub fn ask_player(g: &Game, p: PlayerId, name: &str) -> Res<PlayerId> {
-    let ps = players(g);
+/// The person names a player (any alive, targetable one; you too). None: there is none
+pub fn ask_player(g: &Game, p: PlayerId, name: &str) -> Res<Option<PlayerId>> {
+    let ps = players(g, p, Colors::NONE);
+    if ps.is_empty() {
+        return Ok(None);
+    }
     let t: Vec<Target> = ps.iter().map(|&q| Target::Player(q)).collect();
     let k = choices::choose_one(g, p, "target", &format!("{name}: choose a target (player)"), &labels_of(g, p, &t))?;
-    Ok(ps[k])
+    Ok(Some(ps[k]))
 }

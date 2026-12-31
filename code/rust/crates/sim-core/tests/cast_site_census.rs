@@ -68,7 +68,7 @@ const ASKS: &[&str] = &[
     "impls/partials.rs cast_mode insight_go mardu_go protege_cascade rabble_play snoop_go",
     "impls/t12_kaalia_sythis.rs valg_go",
     "impls/t3_aurelia.rs sunforger_go",
-    "impls/t4.rs scepter_go",
+    "impls/t4.rs scepter_copy",
     "impls/t45_urdragon.rs cube_attack",
     "impls/t6_counters.rs tibalt_after",
 ];
@@ -92,6 +92,7 @@ const PERSON: &[&str] = &[
     "human/gix.rs madness_cast",
     "human/human.rs cast_inner",
     "human/urdragon.rs dualcaster_flash",
+    "impls/t4.rs person_copy",
 ];
 
 fn calls(dir: &Path, root: &Path, out: &mut BTreeSet<String>) {

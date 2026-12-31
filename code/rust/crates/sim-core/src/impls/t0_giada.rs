@@ -6,8 +6,9 @@
 //! `cardcode::become_monarch`. Triggered abilities use `trigger_window` after their conditions (so they go on the
 //! stack); "enters with" replacements and statics run at once.
 
-use super::common::proliferate;
-use crate::cards::{CardDb, Colors};
+use super::common::{may_be_targeted, person_targets, proliferate};
+use crate::cards::{CardDb, Colors, Types};
+use crate::engine::chars::card_types;
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
@@ -115,6 +116,16 @@ pub fn combat_proof(g: &Game, m: PermId) -> bool {
 /// Metropolis Reformer: "Whenever this creature is dealt damage, you gain that much life" (engine/combat.rs for
 /// combat damage, engine/removal.rs for damage spells)
 pub fn damaged(g: &mut Game, m: PermId, dmg: i32) -> Res {
+    damaged_in_wipe(g, m, dmg)?;
+    // --- Tiers 4/5 (miirym): Wrathful Red Dragon: a Dragon of its controller's was dealt damage
+    if dmg > 0 && live(g, m) {
+        crate::impls::t45_miirym::wrathful_damaged(g, m, dmg)?;
+    }
+    Ok(())
+}
+
+/// `damaged` for a wipe, which reads its Wrathful triggers before it deals any damage (`t45_miirym::wrathful_wipe`)
+pub fn damaged_in_wipe(g: &mut Game, m: PermId, dmg: i32) -> Res {
     if dmg > 0 && live(g, m) {
         g.mark_damaged(m); // Rooftop Assassin: "dealt damage this turn"
     }
@@ -122,10 +133,6 @@ pub fn damaged(g: &mut Game, m: PermId, dmg: i32) -> Res {
         let p = owner(g, m);
         crate::glog!(g, "    Metropolis Reformer: {} gains {}", g.player(p).name, dmg);
         gain(g, p, dmg)?;
-    }
-    // --- Tiers 4/5 (miirym): Wrathful Red Dragon: a Dragon of its controller's was dealt damage
-    if dmg > 0 && live(g, m) {
-        crate::impls::t45_miirym::wrathful_damaged(g, m, dmg)?;
     }
     Ok(())
 }
@@ -182,9 +189,18 @@ fn premises_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Playe
 // ================================================================== Secret Rendezvous
 /// **Secret Rendezvous**: you and the target opponent each draw three cards. The opponent is the one with the
 /// weakest board (the least able to use the cards).
-fn rendezvous(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive).collect();
-    let q = opps.iter().copied().min_by_key(|&q| (g.player(q).perms.len(), g.player(q).hand.len()));
+fn rendezvous(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    // "target opponent": with opponents and none that can be targeted, the spell has no legal target and does nothing
+    let cols = g.db.get(c).colors;
+    let opps = crate::engine::values::target_opponents(g, p, cols);
+    if opps.is_empty() && g.opps(p).next().is_some() {
+        return Ok("gy");
+    }
+    let q = if crate::human::is_human(g, p) {
+        crate::human::gaps_t2::pick_opponent(g, p, "Secret Rendezvous", cols)?
+    } else {
+        opps.iter().copied().min_by_key(|&q| (g.player(q).perms.len(), g.player(q).hand.len()))
+    };
     draw(g, p, 3, false)?;
     if let Some(q) = q {
         draw(g, q, 3, false)?;
@@ -194,7 +210,7 @@ fn rendezvous(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 
 fn rendezvous_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let hand = g.player(p).hand.iter().filter(|&&x| x != c).count();
-    if hand >= 5 {
+    if hand >= 5 || crate::engine::values::target_opponents(g, p, g.db.get(c).colors).is_empty() {
         0
     } else if hand >= 3 {
         35
@@ -219,28 +235,54 @@ fn selfpt_on(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 // ================================================================== Angel of the Ruins
 /// **Angel of the Ruins**: when it enters, exile up to two target artifacts and/or enchantments (the AI takes the
-/// opponents' two most valuable; never its own)
+/// opponents' two most valuable whose wards it pays; never its own). The opponents' candidates, best first.
 fn ruins_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
     let mut c = legal_targets(g, p, "exile", "ae", false, None);
     c.retain(|&m| g.perm(m).cd.is_some() && !g.is_creature(m));
     c.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    c.truncate(2);
     c
 }
 
+/// what a person may target: any artifact or enchantment, their own included
+fn ruins_person_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| {
+            let t = card_types(g, m);
+            (t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)) && may_be_targeted(g, p, src, m)
+        })
+        .collect()
+}
+
 fn ruins_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m != src || p != owner(g, src) || ruins_targets(g, p).is_empty() {
+    if m != src || p != owner(g, src) {
+        return Ok(());
+    }
+    let person = crate::human::is_human(g, p);
+    if if person { ruins_person_targets(g, p, src).is_empty() } else { ruins_targets(g, p).is_empty() } {
         return Ok(());
     }
     if !trigger_window(g, p, Some(src), "exile up to two artifacts and/or enchantments", Some(5.0))? {
         return Ok(());
     }
-    for t in ruins_targets(g, p) {
-        if live(g, t) {
-            apply_removal(g, Some(p), t, "exile", None)?;
+    // one ability: both wards are settled before either is exiled (CR 702.21a)
+    let targets = if person {
+        let cands = ruins_person_targets(g, p, src);
+        person_targets(g, p, "Angel of the Ruins: exile which artifact or enchantment?", &cands, 2, true)?
+    } else {
+        let ranked: Vec<(PermId, usize)> = ruins_targets(g, p).into_iter().map(|m| (m, 0)).collect();
+        crate::engine::ward::ward_picks(g, p, &ranked, &[2])
+    };
+    crate::engine::damage::targeted(g, p, &targets, |g| {
+        for &t in &targets {
+            if live(g, t) {
+                apply_removal(g, Some(p), t, "exile", None)?;
+            }
         }
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
 /// **Plainscycling {2}** ({2}, discard this card: search for a Plains, put it into your hand), at the end of the
@@ -273,10 +315,9 @@ fn ruins_cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::impls::partials::remove_card(&mut g.player_mut(p).hand, c);
     g.player_mut(p).gy.push(c);
     crate::glog!(g, "    {} plainscycles Angel of the Ruins", g.player(p).name);
-    let lib = &g.player(p).library;
-    if let Some(i) = lib.iter().rposition(|&x| &*g.db.get(x).name == "Plains") {
+    let plains = crate::engine::zones::searchable(g, p).into_iter().rev().find(|&x| &*g.db.get(x).name == "Plains");
+    if let Some(land) = plains.filter(|&x| crate::engine::zones::take_found(g, p, x)) {
         let pl = g.player_mut(p);
-        let land = pl.library.remove(i);
         pl.hand.push(land);
         pl.seen.insert(land);
     }
@@ -687,21 +728,12 @@ fn aspirant_cost(g: &Game, src: Src, caster: PlayerId, c: CardId) -> i32 {
     if caster == owner(g, src) && g.db.get(c).has_subtype("angel") { -2 } else { 0 }
 }
 
-// ================================================================== Vanguard Seraph
-fn flag_set(g: &Game, p: PlayerId, key: Sym) -> bool {
-    g.player(p).flag_turn.get(key) == Some(&g.turn_stamp())
-}
-
 /// **Vanguard Seraph**: whenever you gain life for the first time each turn, surveil 1
 fn seraph_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
-    let key = intern(&format!("vseraph_{}", src.0));
-    if p != owner(g, src) || n <= 0 || flag_set(g, p, key) {
+    if p != owner(g, src) || n <= 0 || !trigger_window(g, p, Some(src), "surveil 1", None)? {
         return Ok(());
     }
-    if trigger_window(g, p, Some(src), "surveil 1", None)? && crate::engine::values::once_per_turn(g, p, key) {
-        crate::cardcode::scry(g, p, 1, true)?;
-    }
-    Ok(())
+    crate::cardcode::scry(g, p, 1, true)
 }
 
 // ================================================================== Wojek Investigator
@@ -874,7 +906,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.grant_kw = Some(sephara_kw);
     c.hand_options = Some(sephara_hand);
     r.card(db, "Starnheim Aspirant")?.cost = Some(aspirant_cost);
-    r.card(db, "Vanguard Seraph")?.gain_life = Some(seraph_gain);
+    let c = r.card(db, "Vanguard Seraph")?;
+    c.gain_life = Some(seraph_gain);
+    c.first_gain_only = true;
     r.card(db, "Wojek Investigator")?.upkeep = Some(wojek_upkeep);
     let c = r.card(db, "Youthful Valkyrie")?;
     c.etb = Some(youthful_etb);

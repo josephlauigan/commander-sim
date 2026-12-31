@@ -402,7 +402,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         let t = &d.tags;
         if t.has(Tag::Chromemox) {
             // Chrome Mox: one mana of the imprinted card's colours (none if nothing imprinted)
-            if !x.colors.is_empty() {
+            if !no_art_mana && !x.colors.is_empty() {
                 u.push(Unit::free(Source::Perm(m), x.colors, 1));
             }
             continue;

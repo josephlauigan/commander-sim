@@ -37,7 +37,8 @@ use crate::engine::values::{epow, has_type, stopped};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, Ready};
+use crate::impls::combos::{Combo, Ready, casts_in_a_row, draws_freely, stopped_once_out};
+use crate::impls::line_check::{self as check, Takes};
 use crate::state::{Game, Step as TurnStep};
 use crate::tag::Tag;
 
@@ -83,20 +84,10 @@ fn named(g: &Game, m: PermId, name: &str) -> bool {
     g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == name)
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 /// p's live permanent of this name
-fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
-}
-
-/// a card of this name in p's hand or library (with unbounded mana and a Staff draw, both are within reach)
-fn in_hand_or_library(g: &Game, p: PlayerId, name: &str) -> bool {
-    let pl = g.player(p);
-    pl.hand.iter().chain(&pl.library).any(|&c| &*g.db.get(c).name == name)
-}
+use super::line_check::bf as on_bf;
 
 /// p's turn, before combat (no combat yet this turn)
 fn precombat(g: &Game, p: PlayerId) -> bool {
@@ -161,34 +152,60 @@ pub fn korvold_fits(g: &Game, p: PlayerId, each: u32, one: u32, per: u32) -> boo
     need * per as i64 <= g.player(p).library.len() as i64
 }
 
+/// (key permanents, whom it takes out) of a line of this module
+type Plan = Option<(Vec<PermId>, Takes)>;
+
+fn ready_of(plan: Plan) -> Ready {
+    plan.map_or_else(NOT_READY, |(keys, _)| (true, keys, vec![]))
+}
+
+fn takes_of(plan: Plan) -> Takes {
+    plan.map_or_else(Takes::none, |x| x.1)
+}
+
 /// Chatterfang, Pitiless Plunderer, a free sacrifice outlet, a death payoff (Goblin Bombardment is its own) and a
 /// creature to start with
-fn chatter_ready(g: &Game, p: PlayerId) -> Ready {
-    let (Some(chat), Some(pl)) = (on_bf(g, p, CHATTER), on_bf(g, p, PLUNDERER)) else { return NOT_READY() };
-    let Some(outlet) = OUTLETS.iter().filter(|n| !stopped(g, n)).find_map(|n| on_bf(g, p, n)) else {
-        return NOT_READY();
-    };
-    if named(g, outlet, SOULTRADER) && g.player(p).life < 10 {
-        return NOT_READY();
+fn chatter_plan(g: &Game, p: PlayerId) -> Plan {
+    let (chat, pl) = (on_bf(g, p, CHATTER)?, on_bf(g, p, PLUNDERER)?);
+    // the Treasure is a death trigger
+    if !check::deaths_work(g, p) {
+        return None;
     }
-    let payoff = crate::impls::combos::loop_payoff(g, p).or_else(|| named(g, outlet, BOMBARDMENT).then_some(outlet));
-    let Some(payoff) = payoff else { return NOT_READY() };
+    // the outlet's sacrifice is an ability (the Altars' and Soultrader's make mana)
+    let outlet = OUTLETS.iter().filter_map(|n| on_bf(g, p, n)).find(|&m| {
+        if named(g, m, "Phyrexian Altar") || named(g, m, "Ashnod's Altar") {
+            check::mana_works(g, p, m)
+        } else {
+            check::works(g, p, m)
+        }
+    })?;
+    if named(g, outlet, SOULTRADER) && g.player(p).life < 10 {
+        return None;
+    }
+    let bombardment = named(g, outlet, BOMBARDMENT);
+    let payoff = crate::impls::combos::loop_payoff(g, p).or_else(|| bombardment.then_some(outlet))?;
+    let takes = check::death_takes(g, p, bombardment);
     let fodder =
         g.player(p).perms.iter().any(|&m| {
             live(g, m) && g.is_creature(m) && ![chat, pl, outlet, payoff].contains(&m) && !named(g, m, KORVOLD)
         });
-    if !fodder {
-        return NOT_READY();
-    }
     let (each, one) = chatter_rate(g, p, outlet);
-    if !korvold_fits(g, p, each, one, 1) {
-        return NOT_READY();
+    if takes.is_empty() || !fodder || !korvold_fits(g, p, each, one, 1) {
+        return None;
     }
     let mut keys = vec![chat, pl, outlet];
     if payoff != outlet {
         keys.push(payoff);
     }
-    (true, keys, vec![])
+    Some((keys, takes))
+}
+
+fn chatter_ready(g: &Game, p: PlayerId) -> Ready {
+    ready_of(chatter_plan(g, p))
+}
+
+fn chatter_takes(g: &Game, p: PlayerId) -> Takes {
+    takes_of(chatter_plan(g, p))
 }
 
 // ================================================================== Staff of Domination + a big Elf
@@ -216,24 +233,41 @@ fn staff_dork(g: &Game, p: PlayerId, staff: PermId) -> Option<PermId> {
 
 /// unbounded mana before combat: Ezuri (with an Elf to attack), Finale of Devastation (X = 10 or more: haste for all)
 /// or Craterhoof Behemoth (with a creature to attack), in hand, in the library (the Staff draws it) or Ezuri out
-fn staff_ready(g: &Game, p: PlayerId) -> Ready {
-    if !precombat(g, p) || stopped(g, STAFF) {
-        return NOT_READY();
+fn staff_plan(g: &Game, p: PlayerId) -> Plan {
+    if !precombat(g, p) {
+        return None;
     }
-    let Some(staff) = on_bf(g, p, STAFF) else { return NOT_READY() };
-    let Some(dork) = staff_dork(g, p, staff) else { return NOT_READY() };
+    let staff = on_bf(g, p, STAFF).filter(|&m| check::works(g, p, m))?;
+    let dork = staff_dork(g, p, staff).filter(|&m| check::mana_works(g, p, m))?;
     let perms = &g.player(p).perms;
     let elf_attacker =
         perms.iter().any(|&m| (m == dork || can_attack(g, m)) && has_type(g, m, "elf") && !g.perm(m).noatk);
     let attacker = perms.iter().any(|&m| (m == dork || can_attack(g, m)) && !g.perm(m).noatk);
-    let ezuri = on_bf(g, p, EZURI).is_some() || in_hand_or_library(g, p, EZURI);
+    // in hand, or drawn with the Staff
+    let card = |n: &str| {
+        let pl = g.player(p);
+        let drawn = draws_freely(g, p).then_some(&pl.library);
+        pl.hand.iter().chain(drawn.into_iter().flatten()).copied().find(|&c| &*g.db.get(c).name == n)
+    };
+    let cast = |n: &str| card(n).is_some_and(|c| casts_in_a_row(g, p, &[(c, "hand")]));
+    let ezuri = match on_bf(g, p, EZURI) {
+        Some(m) => check::works(g, p, m),
+        None => cast(EZURI) && !stopped_once_out(g, p, EZURI, true),
+    };
     let win = (ezuri && elf_attacker)
-        || (in_hand_or_library(g, p, FINALE) && perms.iter().any(|&m| live(g, m) && g.is_creature(m)))
-        || (in_hand_or_library(g, p, HOOF) && attacker);
-    if !win {
-        return NOT_READY();
-    }
-    (true, vec![staff, dork], vec![])
+        || (cast(FINALE) && perms.iter().any(|&m| live(g, m) && g.is_creature(m)))
+        || (cast(HOOF) && attacker && check::enters_work(g, p, true));
+    // the unbounded mana pays any attack tax
+    let takes = check::swung(g, p);
+    (win && !takes.is_empty()).then(|| (vec![staff, dork], takes))
+}
+
+fn staff_ready(g: &Game, p: PlayerId) -> Ready {
+    ready_of(staff_plan(g, p))
+}
+
+fn staff_takes(g: &Game, p: PlayerId) -> Takes {
+    takes_of(staff_plan(g, p))
 }
 
 // ================================================================== Nim Deathmantle + Ashnod's Altar + Marionette
@@ -248,7 +282,8 @@ fn nim_marionette_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(nim), Some(altar), Some(mar)) = (on_bf(g, p, NIM), on_bf(g, p, ASHNOD), on_bf(g, p, MARIONETTE)) else {
         return NOT_READY();
     };
-    if crate::impls::mine::loops_blocked(g, p) {
+    // the Altar's mana is an ability
+    if crate::impls::mine::loops_blocked(g, p) || !check::mana_works(g, p, altar) || nim_takes(g, p).is_empty() {
         return NOT_READY();
     }
     if crate::engine::hooks::enter_silenced(g, p, Some(mar)) || g.perm(mar).orig != p || !g.is_creature(mar) {
@@ -267,6 +302,11 @@ fn nim_marionette_ready(g: &Game, p: PlayerId) -> Ready {
     (true, vec![nim, altar, mar], vec![])
 }
 
+/// each opponent loses 1 a loop (Marionette Apprentice)
+fn nim_takes(g: &Game, p: PlayerId) -> Takes {
+    check::drained(g, p, true)
+}
+
 pub static COMBOS: [Combo; 3] = [
     Combo {
         name: "Chatterfang + Pitiless Plunderer + a sacrifice outlet + a death payoff",
@@ -281,6 +321,7 @@ pub static COMBOS: [Combo; 3] = [
         finish: None,
         xcost: &[],
         steps: &[],
+        takes: Some(chatter_takes),
     },
     Combo {
         name: "Staff of Domination + an Elf that taps for five + Ezuri / Finale / Craterhoof",
@@ -294,6 +335,7 @@ pub static COMBOS: [Combo; 3] = [
         finish: None,
         xcost: &[],
         steps: &[],
+        takes: Some(staff_takes),
     },
     Combo {
         name: "Nim Deathmantle + Ashnod's Altar + Marionette Apprentice",
@@ -303,6 +345,7 @@ pub static COMBOS: [Combo; 3] = [
         finish: None, // unbounded drain: p wins (combo, through life)
         xcost: &[],
         steps: &[],
+        takes: Some(nim_takes),
     },
 ];
 

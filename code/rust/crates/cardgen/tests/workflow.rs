@@ -102,7 +102,7 @@ fn a_card_without_scryfall_data_is_an_error_offline() {
 fn updating_a_deck_rewrites_its_file_and_the_guard_fixture() {
     let p = scratch("update");
     let inp = Inputs::load(&p).unwrap();
-    let deck = inp.my.iter().find(|d| d.key == "zirda").unwrap().clone();
+    let deck = inp.my.iter().find(|d| d.key == "korvold").unwrap().clone();
     let path = cardgen::decks::deck_path(&p, &deck);
     let mut list = cardgen::decks::load(&path).unwrap();
     let out = list.iter().position(|c| c == "Arcane Signet").unwrap();
@@ -110,13 +110,13 @@ fn updating_a_deck_rewrites_its_file_and_the_guard_fixture() {
     let text = list.join("\n");
     // dry run: reports, writes nothing
     let before = std::fs::read_to_string(&path).unwrap();
-    let o = run(&p, "zirda", &text, &Options { dry: true, log: None, offline: true }).unwrap();
+    let o = run(&p, "korvold", &text, &Options { dry: true, log: None, offline: true }).unwrap();
     assert!(o.ok);
     assert!(o.text.contains("1 out, 1 in"), "{}", o.text);
     assert!(o.text.contains("out: Arcane Signet") && o.text.contains("in:  Prismatic Lens"), "{}", o.text);
     assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
     // for real, with a log line
-    let o = run(&p, "zirda", &text, &Options { dry: false, log: Some("Test.".into()), offline: true }).unwrap();
+    let o = run(&p, "korvold", &text, &Options { dry: false, log: Some("Test.".into()), offline: true }).unwrap();
     assert!(o.ok, "{}", o.text);
     let after = std::fs::read_to_string(&path).unwrap();
     assert!(after.contains("1 Prismatic Lens\n") && !after.contains("1 Arcane Signet\n"));
@@ -137,7 +137,7 @@ fn updating_a_deck_rewrites_its_file_and_the_guard_fixture() {
     let fixture = std::fs::read_to_string(p.root.join("tests/fixtures/my_decks_parsed.json")).unwrap();
     assert!(fixture.contains("\"Prismatic Lens\""));
     // a bad list stops before any file is touched
-    let o = run(&p, "zirda", &format!("{text}\n1 Prismatic Lens"), &Options { dry: false, log: None, offline: true })
+    let o = run(&p, "korvold", &format!("{text}\n1 Prismatic Lens"), &Options { dry: false, log: None, offline: true })
         .unwrap();
     assert!(!o.ok);
     assert!(
@@ -215,7 +215,7 @@ fn audit_never_overwrites_a_decklist() {
     assert!(std::fs::read_to_string(&table).unwrap().starts_with("| Tier | Deck |"));
     assert!(run(&["--md", table.to_str().unwrap()]).status.success(), "an old table can be rewritten");
     // --deck and --mine print to stdout and touch no file
-    let key = "zirda";
+    let key = "korvold";
     assert!(run(&["--deck", key]).status.success());
     assert!(run(&["--mine"]).status.success());
     assert_eq!(std::fs::read_to_string(&doc).unwrap(), before);
@@ -231,7 +231,7 @@ fn list_of(p: &Project, key: &str) -> (PathBuf, Vec<String>) {
 }
 
 /// The deck-wide waiver (`ignore_bans`) is a supported feature that none of JD's decks uses since 2026-12-08 (every banned card sits
-/// in the arzakon deck under `allow_banned`). The tests that need a deck with it add it to the scratch copy of `my_decks.toml` and
+/// in the korvold deck under `allow_banned`). The tests that need a deck with it add it to the scratch copy of `my_decks.toml` and
 /// swap Mana Crypt and Tinker into the Tymna list; this returns that list.
 fn tymna_with_waiver(p: &Project) -> Vec<String> {
     let toml = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
@@ -288,7 +288,7 @@ fn cardgen_deck_checks_a_deck_under_its_own_format() {
 #[test]
 fn a_commander_deck_with_mana_crypt_swapped_in_is_refused() {
     let p = scratch("deck_commander_ban");
-    // no deck of JD's is waived for Mana Crypt except arzakon, so the plain Commander deck is the Tymna one
+    // no deck of JD's is waived for Mana Crypt except korvold, so the plain Commander deck is the Tymna one
     let (_, mut cards) = list_of(&p, "tymna_esior");
     let o = dry(&p, "tymna_esior", &cards);
     assert!(o.ok, "{}", o.text);
@@ -313,15 +313,13 @@ fn validate_covers_each_of_your_decks_under_its_own_format() {
     assert_eq!(
         mine,
         [
-            ("arzakon", "commander"),
             ("captain_sisay", "commander"),
-            ("jin_gitaxias", "commander"),
+            ("korvold", "commander"),
             ("lurrus", "commander"),
-            ("mikaeus", "commander"),
             ("molecule_man", "commander"),
             ("noctis", "commander"),
             ("tymna_esior", "commander"),
-            ("zirda", "commander")
+            ("vren", "commander")
         ]
     );
 }
@@ -341,7 +339,7 @@ fn a_typo_or_an_unknown_format_in_my_decks_is_an_error() {
     std::fs::write(p.data("my_decks.toml"), &toml).unwrap();
     let decks = cardgen::data::load_my_decks(&p).unwrap();
     let fmt: Vec<(&str, &str)> = decks.iter().map(|d| (d.key.as_str(), d.format.as_str())).collect();
-    assert!(fmt.contains(&("tymna_esior", "commander")) && fmt.contains(&("zirda", "commander")), "{fmt:?}");
+    assert!(fmt.contains(&("tymna_esior", "commander")) && fmt.contains(&("korvold", "commander")), "{fmt:?}");
 }
 
 #[test]
@@ -367,10 +365,10 @@ fn export_writes_the_formats_and_owned_decks_default_to_commander() {
 fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colours() {
     let p = scratch("ban_waivers");
     let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
-    let (ur_path, ur_cards) = list_of(&p, "arzakon");
+    let (ur_path, ur_cards) = list_of(&p, "korvold");
     let tt_cards = tymna_with_waiver(&p);
     let (tt_path, _) = list_of(&p, "tymna_esior");
-    for (key, path, cards) in [("arzakon", ur_path, ur_cards), ("tymna_esior", tt_path, tt_cards.clone())] {
+    for (key, path, cards) in [("korvold", ur_path, ur_cards), ("tymna_esior", tt_path, tt_cards.clone())] {
         assert!(dry(&p, key, &cards).ok);
         assert!(dry(&p, path.to_str().unwrap(), &cards).ok);
     }
@@ -378,11 +376,11 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
     assert!(report.iter().all(|(_, probs, _)| probs.is_empty()));
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
     let strict = original
-        .replace("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]\n", "")
+        .replace("allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Yawgmoth's Bargain\"]\n", "")
         .replace("ignore_bans = true\n", "");
     std::fs::write(p.data("my_decks.toml"), strict).unwrap();
     for (key, expected) in
-        [("arzakon", "banned in Commander: Dockside Extortionist, Mana Crypt, Tinker, Yawgmoth's Bargain")]
+        [("korvold", "banned in Commander: Dockside Extortionist, Mana Crypt, Yawgmoth's Bargain")]
     {
         let (_, cards) = list_of(&p, key);
         let result = dry(&p, key, &cards);
@@ -419,13 +417,13 @@ fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
     let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
     let typo = original.replace(
-        "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]",
-        "allow_banned = [\"Dockside Extortionist\", \"Mana Cryp\", \"Tinker\", \"Yawgmoth's Bargain\"]",
+        "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Yawgmoth's Bargain\"]",
+        "allow_banned = [\"Dockside Extortionist\", \"Mana Cryp\", \"Yawgmoth's Bargain\"]",
     );
     assert_ne!(typo, original);
     std::fs::write(p.data("my_decks.toml"), typo).unwrap();
     let report = cardgen::decks::validate_all(&p, &cache).unwrap();
-    let ur = report.iter().find(|(d, ..)| d.key == "arzakon").unwrap();
+    let ur = report.iter().find(|(d, ..)| d.key == "korvold").unwrap();
     assert!(ur.1.contains(&"allow_banned names a card that is not in the deck: Mana Cryp".to_string()), "{:?}", ur.1);
     // the stray name waives nothing: the real Mana Crypt is now banned too
     assert!(ur.1.iter().any(|x| x == "banned in Commander: Mana Crypt"), "{:?}", ur.1);
@@ -440,15 +438,15 @@ fn ban_waiver_fields_reject_wrong_types() {
     for (from, to) in [
         ("ignore_bans = true", "ignore_bans = \"true\""),
         (
-            "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]",
+            "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Yawgmoth's Bargain\"]",
             "allow_banned = true",
         ),
         (
-            "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]",
+            "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Yawgmoth's Bargain\"]",
             "allow_banned = [1]",
         ),
         (
-            "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Tinker\", \"Yawgmoth's Bargain\"]",
+            "allow_banned = [\"Dockside Extortionist\", \"Mana Crypt\", \"Yawgmoth's Bargain\"]",
             "allow_banned = [\"\"]",
         ),
     ] {

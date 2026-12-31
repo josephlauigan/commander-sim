@@ -632,7 +632,7 @@ fn an_error_in_a_damaging_ability_leaves_the_state_clean() {
     let r: sim_core::flow::Res<()> =
         noncombat_damage::dealing(&mut g, Some(vivi), |_| Err(sim_core::flow::Stop::OutOfWork));
     assert!(r.is_err());
-    assert_eq!(g.dmg.source, None);
+    assert_eq!(g.damage_src, None);
     perm(&mut g, P, "Niv-Mizzet, Visionary");
     let n = hand_len(&g, P);
     bolt(&mut g);

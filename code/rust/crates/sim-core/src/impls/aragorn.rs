@@ -72,7 +72,7 @@ fn soldier(g: &mut Game, p: PlayerId) -> Res {
 /// "Aragorn deals 3 damage to target opponent": the person picks the opponent; the AI hits the opponent it can bring
 /// lowest (a kill first), as Kaervek's face damage does
 fn burn(g: &mut Game, p: PlayerId) -> Res {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     if opps.is_empty() {
         return Ok(());
     }
@@ -83,9 +83,12 @@ fn burn(g: &mut Game, p: PlayerId) -> Res {
         opps[i.min(opps.len() - 1)]
     } else {
         // an opponent the damage kills (the lowest such life), else the most threatening board (the combo player)
-        let dmg = 3 * crate::engine::combat::fiery(g, p);
         let live: Vec<PlayerId> = opps.iter().copied().filter(|&q| g.player(q).life > 0).collect();
-        let killable = live.iter().copied().filter(|&q| g.player(q).life <= dmg).min_by_key(|&q| g.player(q).life);
+        let killable = live
+            .iter()
+            .copied()
+            .filter(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, 3))
+            .min_by_key(|&q| g.player(q).life);
         killable.unwrap_or_else(|| {
             *live
                 .iter()

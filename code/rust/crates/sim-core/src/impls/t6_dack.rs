@@ -23,13 +23,13 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
+use crate::engine::tutors::shuffle_only;
 use crate::engine::values::{epow, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{Enter, die, discard_cards, enter, enter_token_copy_with, exile_perm, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::common::{WalkerAb, best_opp_creature, oring_exile, oring_return, walker};
+use crate::impls::common::{ExileText, WalkerAb, best_opp_creature, oring_exile, oring_return, walker};
 use crate::impls::t2::flicker_worth;
 use crate::state::{CopyExc, Ctx, DataKey, Game, Val};
 use crate::sym::intern;
@@ -39,7 +39,7 @@ use crate::sym::intern;
 /// Hunter leaves (a leaves trigger). The AI takes the best opposing creature worth taking (pval >= 1).
 fn hunter_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m == src && trigger_window(g, p, Some(src), "exile another target creature", Some(5.0))? && g.perm(src).on_bf {
-        oring_exile(g, src, p, |g, x| x != src && g.is_creature(x), false, true)?;
+        oring_exile(g, src, p, |g, x| x != src && g.is_creature(x), false, true, ExileText::UP_TO_CREATURE)?;
     }
     Ok(())
 }
@@ -54,13 +54,13 @@ fn pname(g: &Game, p: PlayerId) -> crate::sym::Sym {
 }
 
 fn has_sub(g: &Game, m: PermId, s: &str) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).has_subtype(s))
+    crate::engine::chars::has_subtype(g, m, s)
 }
 
 /// the ETB: exile up to one target non-Assassin creature until Stalker leaves the battlefield
 fn stalker_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m == src && trigger_window(g, p, Some(src), "exile a non-Assassin creature", Some(5.0))? && g.perm(src).on_bf {
-        oring_exile(g, src, p, |g, x| !has_sub(g, x, "assassin"), false, true)?;
+        oring_exile(g, src, p, |g, x| !has_sub(g, x, "assassin"), false, true, ExileText::UP_TO_CREATURE)?;
     }
     Ok(())
 }
@@ -126,7 +126,8 @@ fn is_art_or_creature(g: &Game, m: PermId) -> bool {
 /// takes the best opposing one); Channel is `touch_channel`.
 fn touch_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m == src && trigger_window(g, p, Some(src), "exile an artifact or creature", Some(5.0))? && g.perm(src).on_bf {
-        oring_exile(g, src, p, is_art_or_creature, false, false)?;
+        // "up to one target artifact or creature": a creature land is one
+        oring_exile(g, src, p, is_art_or_creature, false, false, ExileText { nonland: false, ..ExileText::UP_TO_ANY })?;
     }
     Ok(())
 }
@@ -325,7 +326,8 @@ fn preston_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     }
     // stopgap: an infinite loop (Preston + an uncast Felidar Guardian) would overflow the stack; cap the copies per turn
     let (cap_round, cap_n) = (intern("preston_cap_round"), intern("preston_cap_n"));
-    let stamp = (g.round as f64) * 8.0 + g.active.map_or(0.0, |a| a.0 as f64);
+    let st = g.turn_stamp();
+    let stamp = f64::from(st.extra) * 65536.0 + f64::from(st.round) * 8.0 + st.active.map_or(0.0, |a| f64::from(a.0));
     if g.player(p).grudge.get(&cap_round).copied() != Some(stamp) {
         g.player_mut(p).grudge.insert(cap_round, stamp);
         g.player_mut(p).grudge.insert(cap_n, 0.0);
@@ -475,7 +477,7 @@ fn flip_and_donate_inner(g: &mut Game, p: PlayerId) -> Res<Vec<PermId>> {
     for c in found {
         pile.push(enter(g, p, c, Enter::default())?);
     }
-    shuffle_library(g, p);
+    shuffle_only(g, p);
     record_first_flip(g, p, &flipped);
     // the most valuable creature goes to the least threatening opponent; each opponent gets at most one
     let mut order: Vec<PermId> = pile.iter().copied().filter(|&m| g.perm(m).on_bf).collect();
@@ -524,7 +526,8 @@ fn seven_index(g: &Game, c: CardId) -> Option<usize> {
 /// next flip would leave in the library (the top three creature cards of the shuffled library are the next flip; the
 /// fourth is left). Only when the library holds the other four, the case the traces cover. `t6_combos_t6` decides from it.
 fn record_first_flip(g: &mut Game, p: PlayerId, found: &[CardId]) {
-    let stamp = (g.round as f64) * 8.0 + g.active.map_or(0.0, |a| a.0 as f64);
+    let st = g.turn_stamp();
+    let stamp = f64::from(st.extra) * 65536.0 + f64::from(st.round) * 8.0 + st.active.map_or(0.0, |a| f64::from(a.0));
     let (kf, ks) = (intern(FLIP_KEY), intern(FLIP_STAMP_KEY));
     if g.player(p).grudge.get(&ks).copied() == Some(stamp) || found.len() != 3 {
         return;
@@ -721,11 +724,11 @@ fn paladin_pt(g: &Game, m: PermId) -> (i32, i32) {
 /// creature and gains double strike. Once per combat; the AI picks the attacker with the most power.
 fn paladin_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
     if g.perm(src).owner != p || paladin_level(g, src) < 3 || atk.is_empty() {
-        return Ok(atk.to_vec());
+        return Ok(vec![]);
     }
     let key = intern(&format!("paladin_{}_{}", src.0, g.player(p).combat_no));
     if !once_per_turn(g, p, key) {
-        return Ok(atk.to_vec());
+        return Ok(vec![]);
     }
     let all: Vec<PermId> = g
         .player(p)
@@ -747,7 +750,7 @@ fn paladin_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Playe
         }
         crate::glog!(g, "    Paladin Class: {} gets +{n}/+{n} and double strike", g.perm(t).name);
     }
-    Ok(atk.to_vec())
+    Ok(vec![])
 }
 
 // ================================================================== registration

@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 6: cEDH (Bracket 5)**. Axis: Creature engine combo
 
 - **Commander:** Rograkh, Son of Rohgahh / Thrasios, Triton Hero
 - **Color identity:** Blue, Red, Green
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 13 Game Changers, 7 of them Permanent Fast Mana; Bracket 4 stops at six, three of them Permanent Fast Mana. A cEDH list. The current Game Changers list counts 13: the line below uses the older list, without Gemstone Caverns, Mox Amber.
 - **Game Changers (11):** Ancient Tomb, Chrome Mox, Crop Rotation, Fierce Guardianship, Force of Will, Gaea's Cradle, Gamble, Mana Vault, Mox Diamond, Rhystic Study, Seedborn Muse
 - **Combos:** written in Stage 2 from the deck's primer.
 - **Lands:** 27 (25 nonbasic + 2 basic)

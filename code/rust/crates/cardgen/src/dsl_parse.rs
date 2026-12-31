@@ -181,10 +181,10 @@ pub fn filt(phrase: &str) -> Obj {
     if p.contains("nontoken") {
         f.set("nontoken", true);
     }
-    if p.contains("nonlegendary") {
+    // "nonland permanents that aren't legendary" (Urza's Ruinous Blast) is nonlegendary too
+    if ["nonlegendary", "that aren't legendary", "that isn't legendary"].iter().any(|w| p.contains(w)) {
         f.set("nonlegendary", true);
-    }
-    if p.contains("legendary") && !p.contains("nonlegendary") {
+    } else if p.contains("legendary") {
         f.set("legendary", true);
     }
     if p.contains("tapped") {
@@ -493,7 +493,17 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
                 "top"
             };
             let n = if m.gs(1).contains("two") { 2 } else { 1 };
-            let filter = if !what.is_empty() && what != "a" { filt(what) } else { Obj::new() };
+            let mut filter = if !what.is_empty() && what != "a" { filt(what) } else { Obj::new() };
+            // the limit on mana value follows the noun ("a creature card with mana value 1 or less"). A limit on
+            // the total of several cards bounds each of them.
+            if let Some(w) = search(r"\bcards? with (?:total )?mana value (\d+|x) or (less|greater)", m.all()) {
+                let less = w.gs(2) == "less";
+                match w.gs(1) {
+                    "x" if less => filter.set("max_mv_x", true),
+                    "x" => {}
+                    v => filter.set(if less { "max_mv" } else { "min_mv" }, int(v)),
+                }
+            }
             let mut e = obj! {"do" => "search", "filter" => filter, "to" => to, "n" => n, "tapped" => dest.contains("tapped") || rest.contains("tapped")};
             if what.contains("basic land") || search(r"\b(forest|plains|island|swamp|mountain|land)\b", what).is_some()
             {
@@ -1975,6 +1985,31 @@ mod tests {
         assert!(!rules().is_empty());
         let _ = parse_trigger("x");
         let _ = compile_card("X", "~ enters the battlefield", "C", None);
+    }
+
+    #[test]
+    fn legendary_filters_distinguish_excluded_legends() {
+        for phrase in [
+            "nonlegendary creatures",
+            "nonland permanents that aren't legendary",
+            "target creature that isn't legendary",
+        ] {
+            let f = filt(phrase);
+            assert_eq!(f.get("nonlegendary"), Some(&J::Bool(true)), "{phrase}");
+            assert_eq!(f.get("legendary"), None, "{phrase}");
+        }
+        let f = filt("legendary creatures");
+        assert_eq!(f.get("legendary"), Some(&J::Bool(true)));
+        assert_eq!(f.get("nonlegendary"), None);
+        let (abilities, bad) =
+            compile_card("Urza's Ruinous Blast", "Exile all nonland permanents that aren't legendary.", "S", None);
+        assert!(bad.is_empty());
+        let text = crate::json::dumps(&arr(abilities), None, false);
+        let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(
+            parsed[0]["effects"][0]["what"]["filter"],
+            serde_json::json!({"type": "nonland", "nonlegendary": true})
+        );
     }
 
     #[test]

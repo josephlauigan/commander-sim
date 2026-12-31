@@ -167,6 +167,23 @@ pub const LAND_TYPES: [&str; 11] =
 
 fn printed_subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     let x = g.perm(m);
+    if x.data.truthy(DataKey::Facedown) {
+        return vec![]; // a face-down permanent is a creature with no creature types (CR 708.2)
+    }
+    if let Some(Val::Str(s)) = x.data.get(DataKey::NewType) {
+        // an Elk, an Insect, a Coward: that type, and what it became "in addition" since
+        let s: Sym = s;
+        let mut all = vec![s];
+        all.extend(x.ttypes.iter().copied().filter(|t| *t != s));
+        return all;
+    }
+    // The transformed Saga retains its physical card id for its hooks and zone changes; its copiable back face
+    // has Fox and Monk, and no Saga subtype. `as_enters` sets these for copies too.
+    if x.exc.pt == Some((3, 4))
+        && x.cd.is_some_and(|c| &*g.db.get(c).name == "The Restoration of Eiganjo // Architect of Restoration")
+    {
+        return x.ttypes.clone();
+    }
     if let Some(s) = x.exc.only_subtype {
         return vec![s]; // a copy that has only this creature type (Preston's Illusions)
     }
@@ -214,6 +231,12 @@ pub fn has_subtype(g: &Game, m: PermId, t: &str) -> bool {
     is_creature(g, m) && !NONCREATURE_TYPES.contains(&t) && all_creature_types(g, m)
 }
 
+/// m is a Human: its creature types as they are now (`subtypes`: printed, changeling, a token's, the hand tag of a card
+/// built without types; none face down, one after a transforming Aura), or every type (Maskwood Nexus)
+pub fn is_human_creature(g: &Game, m: PermId) -> bool {
+    has_subtype(g, m, "human")
+}
+
 // ================================================================== layer 5: colour
 /// a permanent's colours (cards: coloured mana symbols in the cost; tokens: their token colour)
 pub fn colors(g: &Game, m: PermId) -> Colors {
@@ -258,6 +281,53 @@ pub fn leyline(g: &Game, p: PlayerId) -> bool {
 /// m's abilities are on (not lost to an effect that removes them)
 pub fn abilities_on(g: &Game, m: PermId) -> bool {
     !g.perm(m).neutered
+}
+
+/// Refresh the timestamp of a static ability source when it enters or becomes attached (CR 613.7).
+/// The existing monotone battlefield generation also invalidates characteristic caches.
+pub fn ability_timestamp(g: &mut Game, m: PermId) {
+    g.bf_ver += 1;
+    g.perm_mut(m).ability_time = g.bf_ver as i64;
+}
+
+/// Record when a resolving effect removed the permanent's abilities.
+pub fn remove_abilities(g: &mut Game, m: PermId) {
+    g.bf_ver += 1;
+    let at = g.bf_ver as i64;
+    g.perm_mut(m).neutered = true;
+    g.perm_mut(m).loss_time = at;
+}
+
+/// An effect that had taken m's abilities ended (`ended`: the Aura or Tidebinder that leaves; m itself when it turns
+/// face up). They are back unless something still takes them away: m is face down (a face-down creature has none of its
+/// card's abilities), another source of removal is still there, or one that nothing ends was applied to it.
+pub fn abilities_return(g: &mut Game, m: PermId, ended: PermId) {
+    let mut at = g.perm(m).lost_for_good;
+    for &a in &g.auras {
+        let x = g.perm(a);
+        if a != ended && x.on_bf && x.attached == Some(m) && crate::impls::rules::removes_abilities(g, a) {
+            at = at.max(x.ability_time);
+        }
+    }
+    for &b in g.players.iter().flat_map(|q| &q.perms) {
+        if b != ended
+            && g.perm(b).on_bf
+            && let Some((bound, t)) = crate::impls::partials::binding(g, b)
+            && bound == m
+        {
+            at = at.max(t);
+        }
+    }
+    let x = g.perm_mut(m);
+    x.neutered = x.data.truthy(DataKey::Facedown) || at > 0;
+    x.loss_time = at;
+    g.bf_ver += 1;
+}
+
+/// Does this source grant an ability after the recipient's last ability-removing effect in layer 6?
+pub fn grants_after_loss(g: &Game, src: PermId, m: PermId) -> bool {
+    let x = g.perm(src);
+    x.on_bf && !x.phased && !x.neutered && (!g.perm(m).neutered || x.ability_time > g.perm(m).loss_time)
 }
 
 /// Does m have keyword kw (lower case)? Python's `dsl.has_kw`.
@@ -436,7 +506,7 @@ pub fn static_bonus(g: &Game, m: PermId) -> i32 {
     if has(g, p, Tag::Anthem2) && !tagged(Tag::Anthem2) {
         b += 2; // Elesh Norn, Grand Cenobite
     }
-    if has(g, p, Tag::Anthemnh) && !tagged(Tag::Anthemnh) && !tagged(Tag::Human) {
+    if has(g, p, Tag::Anthemnh) && !tagged(Tag::Anthemnh) && !is_human_creature(g, m) {
         b += 1; // Mikaeus
     }
     if has(g, p, Tag::Warleader) {

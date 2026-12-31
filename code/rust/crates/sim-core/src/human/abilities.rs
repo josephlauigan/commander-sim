@@ -323,12 +323,13 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 && let Some(k) = choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?
             {
                 let c = cands[k];
-                let lib = &mut g.player_mut(p).library;
-                if let Some(at) = lib.iter().position(|&x| x == c) {
-                    lib.remove(at);
+                let found = zones::take_found(g, p, c);
+                engine::tutors::shuffle_library(g, p); // before the creature's arrival sets anything off
+                if found {
                     crate::glog!(g, "    {} finds {}", g.player(p).name, name(g, c));
                     zones::enter(g, p, c, zones::Enter::default())?;
                 }
+                return Ok(());
             }
             engine::tutors::shuffle_library(g, p);
             Ok(())
@@ -714,14 +715,9 @@ fn untap_key(g: &mut Game, p: PlayerId, m: PermId, what: &str, cost: u32) -> Res
     Ok(None)
 }
 
-/// the players p can target with Gleaming Splendor: p themselves and every other living player without hexproof
+/// the players p can target with Gleaming Splendor
 fn splendor_targets(g: &Game, p: PlayerId) -> Vec<PlayerId> {
-    g.players
-        .iter()
-        .filter(|q| q.alive)
-        .map(|q| q.id)
-        .filter(|&q| q == p || (legal::player_targetable(g, q) && !engine::values::player_hexproof(g, q)))
-        .collect()
+    engine::values::target_players(g, p, crate::cards::Colors::from_letters("W"))
 }
 
 /// Gleaming Splendor: {2}{W}: two target players each draw a card. The person picks the two players (themselves
@@ -824,6 +820,43 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
     let Some(cd) = g.perm(m).cd else { return vec![] };
     let d = g.db.get(cd);
     let mut out = vec![];
+    // --- the abilities the AI takes through hooks (`human::defense`)
+    match &*d.name {
+        "Spore Frog" => {
+            out.push(ability("sacrifice it: prevent all combat damage this turn", super::defense::spore_frog))
+        }
+        "Cromat" => {
+            for (k, label) in [
+                "{W}{B}: destroy target creature blocking or blocked by it",
+                "{U}{R}: flying until end of turn",
+                "{R}{W}: +1/+1 until end of turn",
+                "{G}{U}: put it on top of its owner's library",
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                out.push(ability(label, move |g: &mut Game, p: PlayerId, m: PermId| {
+                    super::defense::cromat(g, p, m, k)
+                }));
+            }
+        }
+        "Sisters of Stone Death" => {
+            out.push(ability("{B}{G}: exile target creature blocking or blocked by it", super::defense::sisters))
+        }
+        "Tajic, Legion's Edge" => out.push(ability("{R}{W}: first strike until end of turn", super::defense::tajic)),
+        "Sensei's Divining Top" => {
+            out.push(ability(
+                "{1}: look at the top three cards of your library and reorder them",
+                super::defense::top_look,
+            ));
+            out.push(ability("{T}: draw a card, then put it on top of your library", super::defense::top_draw));
+        }
+        "Scroll Rack" => out.push(ability(
+            "{1}, {T}: exchange cards in your hand with the top of your library",
+            super::defense::scroll_rack,
+        )),
+        _ => {}
+    }
     if d.tag(Tag::Archivist) {
         out.push(ability("{U}, {T}: each player discards their hand and draws that many", archivist));
     }
@@ -982,6 +1015,12 @@ pub fn land_abilities(g: &Game, p: PlayerId, l: PermId) -> Vec<LandAbility> {
     out.extend(super::cloud::land_abilities(g, l));
     out.extend(super::model_gaps::land_abilities(g, l));
     let d = g.db.get(g.perm(l).card());
+    if &*d.name == "Kor Haven" && !engine::mana::moon_land(g, l) {
+        out.push(ability(
+            "{1}{W}, {T}: prevent the combat damage of target attacking creature",
+            super::defense::kor_haven,
+        ));
+    }
     if d.tag(Tag::Passage) {
         out.push(ability("{4}, {T}: target creature can't be blocked this turn", passage));
     }

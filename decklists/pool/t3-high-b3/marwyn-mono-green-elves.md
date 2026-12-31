@@ -4,8 +4,9 @@ Opponent pool deck — **Tier 3: High Bracket 3**. Axis: Go-wide / Craterhoof fi
 
 - **Commander:** Marwyn, the Nurturer
 - **Color identity:** Green
+- **Bracket:** 4 under Wizards' 2026-12-14 Brackets update: Gaea's Cradle is Permanent Fast Mana, and Umbral Mantle or Staff of Domination with a big mana Elf is a two-card combo; Bracket 3 allows neither.
 - **Game Changers (3):** Gaea's Cradle, Natural Order, Worldly Tutor
-- **Combos:** None infinite. Craterhoof Behemoth is the one-turn kill (Natural Order, Finale, Chord, GSZ find it).
+- **Combos:** Umbral Mantle or Staff of Domination with an Elf that taps for enough mana (Marwyn, Priest of Titania, Elvish Archdruid, Circle of Dreams Druid, Wirewood Channeler): unbounded mana or cards. Craterhoof Behemoth is the one-turn kill (Natural Order, Finale, Chord, GSZ find it).
 - **Lands:** 31 (8 nonbasic + 23 basic)
 
 ## Role in the pool

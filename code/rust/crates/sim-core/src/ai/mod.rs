@@ -201,12 +201,65 @@ pub fn note_damage(g: &mut Game, p: PlayerId, src: Option<PlayerId>, n: i32) {
 
 /// ais.win: p wins, every opponent loses. A win through life or damage (a drain, burn or combat loop: through_life,
 /// the default for 'combo') is survived by an opponent whose life can't change (Teferi's Protection, cast now if
-/// they hold it); alternate wins (Thassa's Oracle, Revel in Riches, mill) are not.
+/// they hold it) or who can't lose. An alternate win ("you win the game") ignores life totals, and does not happen
+/// while an opponent says p can't win (Platinum Angel, Herald of Eternal Dawn, Angel's Grace).
 pub fn win(g: &mut Game, p: PlayerId, how: &'static str, through_life: Option<bool>) -> Res {
     let through_life = through_life.unwrap_or(how == "combo");
+    if !through_life && g.opps(p).any(|q| g.player(q).alive && cant_lose_now(g, q)) {
+        crate::glog!(g, "    {} can't win the game", g.player(p).name);
+        return Ok(());
+    }
+    let all = g.opps(p).collect();
+    win_over(
+        g,
+        p,
+        &if through_life {
+            crate::impls::line_check::Takes::life(all)
+        } else {
+            crate::impls::line_check::Takes::alt(all)
+        },
+        how,
+    )
+}
+
+fn cant_lose_now(g: &Game, q: PlayerId) -> bool {
+    crate::impls::t0_giada::cant_lose(g, q) || crate::impls::t6_stax::grace_active(g, q)
+}
+
+/// the opponents a line takes out (`takes`) lose; p wins when none is left
+pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Takes, how: &'static str) -> Res {
+    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let by_life = |q: PlayerId| !takes.alt && !takes.alt_who.contains(&q);
+    // the loop is one shortcut: everyone it would take out through their life answers it before anyone is gone, and
+    // then everything is read again
+    // (only where someone has something to answer with: else nothing can change, and the reading is not free)
+    let answerable = opps.iter().any(|&q| g.humans.get(q).is_some() || !g.player(q).hand.is_empty());
+    let reread = g.loop_takes.filter(|_| answerable);
+    let was = reread.map(|f| f(g, p));
+    for &q in &opps {
+        if takes.who.contains(&q) && by_life(q) && !cant_lose_now(g, q) && !crate::engine::zones::loop_window(g, p, q)?
+        {
+            crate::glog!(g, "    {}'s loop is broken before it finishes", g.player(p).name);
+            return crate::engine::life::check_state(g);
+        }
+    }
+    // whom the windows' answers put out of the line's reach (a shield against its damage, hexproof, a blocker): the
+    // line's own reading of the board dropped them
+    let now = reread.map(|f| f(g, p));
+    let out_of_reach =
+        |q: PlayerId| was.as_ref().zip(now.as_ref()).is_some_and(|(w, n)| w.who.contains(&q) && !n.who.contains(&q));
+    // a random loop (Urza's {5}) is played out card by card: the Ballista comes, or it does not
+    if takes.chance.is_some() && !crate::impls::urza_loop::run(g, p)? {
+        crate::glog!(g, "    {}'s loop does not find a way to win", g.player(p).name);
+        return crate::engine::life::check_state(g);
+    }
     let mut left = vec![];
-    for q in g.opps(p).collect::<Vec<_>>() {
-        if through_life && crate::engine::zones::last_chance(g, q)? {
+    for q in opps {
+        if !takes.who.contains(&q) || cant_lose_now(g, q) || out_of_reach(q) || takes.stopped(g, p, q) {
+            left.push(q);
+            continue;
+        }
+        if by_life(q) && !crate::engine::zones::still_dies(g, q) {
             crate::glog!(g, "    {} survives: its life total can't change", g.player(q).name);
             left.push(q);
             continue;
@@ -464,7 +517,7 @@ pub fn wipe_response(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> 
 /// ais.seph_fill_resolve: a spell that fills the graveyard resolves (Entomb, Buried Alive, Unmarked Grave, Grisly
 /// Salvage; Deadly Dispute's Treasure).
 pub fn seph_fill_resolve(g: &mut Game, p: PlayerId, kind: Sym, _ctx: &Ctx) -> Res {
-    use crate::engine::zones::{add_treasure, agent_for, agent_take};
+    use crate::engine::zones::{add_treasure, searchable, take_found};
     use crate::tag::Tag;
     if crate::human::is_human(g, p) {
         return crate::human::choices::fill(g, p, kind);
@@ -476,42 +529,29 @@ pub fn seph_fill_resolve(g: &mut Game, p: PlayerId, kind: Sym, _ctx: &Ctx) -> Re
     keyed.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal)); // stable, as Python's sorted
     bombs = keyed.into_iter().map(|x| x.1).collect();
     let searches = matches!(kind, "entomb" | "buried" | "unmarked");
-    let take_from = |g: &mut Game, c: CardId| {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-        }
-    };
-    if searches && let Some(a) = agent_for(g, p) {
-        // Opposition Agent takes what they search for
-        let take: Vec<CardId> = if kind == "buried" {
-            bombs.iter().take(3).copied().collect()
-        } else {
-            bombs.iter().copied().filter(|&c| !g.db.get(c).tag(Tag::Leg) || kind == "entomb").take(1).collect()
-        };
-        for c in take {
-            take_from(g, c);
-            agent_take(g, a, p, c);
-        }
-        crate::engine::tutors::shuffle_library(g, p);
-        return Ok(());
+    if searches {
+        let seen = searchable(g, p); // Aven Mindcensor: only the top four can be found
+        bombs.retain(|c| seen.contains(c));
     }
     match kind {
         "entomb" => {
-            if let Some(&c) = bombs.first() {
-                take_from(g, c);
+            if let Some(&c) = bombs.first()
+                && take_found(g, p, c)
+            {
                 g.player_mut(p).gy.push(c);
             }
         }
         "buried" => {
             for &c in bombs.iter().take(3) {
-                take_from(g, c);
-                g.player_mut(p).gy.push(c);
+                if take_found(g, p, c) {
+                    g.player_mut(p).gy.push(c);
+                }
             }
         }
         "unmarked" => {
-            if let Some(&c) = bombs.iter().find(|&&c| !g.db.get(c).tag(Tag::Leg)) {
-                take_from(g, c);
+            if let Some(&c) = bombs.iter().find(|&&c| !g.db.get(c).tag(Tag::Leg))
+                && take_found(g, p, c)
+            {
                 g.player_mut(p).gy.push(c);
             }
         }
@@ -647,8 +687,23 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
         return Ok(true);
     }
     let qs: Vec<PlayerId> = g.after(p).collect();
+    let mut asked = false;
     for q in qs {
-        if !g.player(q).alive || q == p || g.over || crate::engine::values::silenced(g, q) {
+        if !g.player(q).alive || q == p || g.over {
+            continue;
+        }
+        if crate::human::is_human(g, q) {
+            // nothing of a person's is cast for them: they have priority and the board is looked at again
+            if !asked && let Some(&src) = key.first() {
+                asked = true;
+                let countered = crate::engine::stack::persons_window(g, p, src, "the loop's ability")?;
+                if countered || !crate::impls::combos::keys_stand(g, p, key) {
+                    return Ok(true);
+                }
+            }
+            continue;
+        }
+        if crate::engine::values::silenced(g, q) {
             continue;
         }
         if g.rng.random() > 0.95 {

@@ -212,7 +212,7 @@ fn a_look_ahead_copy_is_not_inside_anything_the_game_is_inside() {
     for p in &mut g.players {
         (p.visitor_busy, p.visitor_pending, p.to_top) = (true, 2, true);
     }
-    (g.resolving, g.dsl_depth, g.chatter_depth, g.blink_depth, g.sphinx_depth, g.bond_depth) = (2, 3, 4, 5, 6, 7);
+    (g.resolving, g.dsl_depth, g.chatter_depth, g.blink_depth, g.sphinx_depth) = (2, 3, 4, 5, 6);
     (g.cur_cast, g.cast_target, g.attach_to) = (Some((c, Ctx::default(), "hand")), Some(m), Some(m));
     (g.pay_for, g.sac_reserved, g.cleared) = (Some(c), Some(m), Some(c));
     (g.skip_etb, g.last_cast_etb, g.aura_put) = (true, true, true);
@@ -242,7 +242,6 @@ fn a_look_ahead_copy_is_not_inside_anything_the_game_is_inside() {
         assert_eq!(h.chatter_depth, 0, "chatter_depth");
         assert_eq!(h.blink_depth, 0, "blink_depth");
         assert_eq!(h.sphinx_depth, 0, "sphinx_depth");
-        assert_eq!(h.bond_depth, 0, "bond_depth");
         assert!(h.cur_cast.is_none(), "cur_cast");
         assert_eq!(h.cast_target, None, "cast_target");
         assert_eq!(h.attach_to, None, "attach_to");
@@ -377,6 +376,12 @@ fn a_predicted_kill_is_a_kill_whatever_the_defender_blocks() {
         yes += usize::from(sure);
         missed += usize::from(real && !sure);
         if sure && !real {
+            let show = |m: &PermId| {
+                let x = g.perm(*m);
+                format!("{}/{} {:?} dt {} ll {} cmd {}", x.pow, x.tgh, x.eot_kw, x.dt, x.lifelink, x.is_cmd)
+            };
+            let (a, b): (Vec<_>, Vec<_>) = (atk.iter().map(show).collect(), g.player(Q).perms.iter().map(show).collect());
+            println!("seed {seed}: life {} poison {}: {a:?} into {b:?}", g.player(Q).life, g.player(Q).poison);
             wrong.push(seed);
         }
     }
@@ -787,7 +792,8 @@ fn the_draw_guard_leaves_the_breach_and_necropotence_lines_available() {
         for &n in board {
             perm(&mut g, P, n);
         }
-        gy(&mut g, P, &["Ponder", "Opt", "Island", "Island", "Island", "Island"]);
+        gy(&mut g, P, &["Ponder", "Opt"]);
+        gy(&mut g, P, &["Island"; 60]); // the cards its escapes exile: the line is offered only when they last
         g.player_mut(P).library.truncate(8);
         hand(&mut g, P, hand_);
         let labels = guarded(&mut g);
@@ -799,7 +805,7 @@ fn the_draw_guard_leaves_the_breach_and_necropotence_lines_available() {
 fn ad_nauseam_and_peer_into_the_abyss_draw_nobody_out() {
     // Ad Nauseam reveals into the hand and Peer into the Abyss draws half: neither is a loss by the guard's rule
     for name in ["Ad Nauseam", "Peer into the Abyss"] {
-        let mut g = seat("arzakon");
+        let mut g = seat("arzakon_retired");
         mana(&mut g);
         lands(&mut g, P, "Swamp", 2, false);
         g.player_mut(P).library.truncate(8);
@@ -809,7 +815,7 @@ fn ad_nauseam_and_peer_into_the_abyss_draw_nobody_out() {
         assert!(!guards::kills_player(&g, P, &a), "{name}");
     }
     // and the AI casts Ad Nauseam at the end of the turn before its own, on a small library
-    let mut g = seat("arzakon");
+    let mut g = seat("arzakon_retired");
     mana(&mut g);
     lands(&mut g, P, "Swamp", 2, false);
     g.player_mut(P).library.truncate(30);

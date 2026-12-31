@@ -173,8 +173,8 @@ fn damage_through(g: &Game, p: PlayerId, q: PlayerId, doubled: bool) -> i32 {
 fn lethal_victim(g: &Game, p: PlayerId) -> Option<PlayerId> {
     g.opps(p)
         .filter(|&q| {
-            let life = g.player(q).life;
-            damage_through(g, p, q, false) < life && damage_through(g, p, q, true) >= life
+            let kills = |x| crate::engine::life::amount_kills(g, Some(p), q, x);
+            !kills(damage_through(g, p, q, false)) && kills(damage_through(g, p, q, true))
         })
         .min_by_key(|&q| g.player(q).life)
 }
@@ -243,7 +243,19 @@ pub fn unblockable_by(g: &Game, b: PermId, a: PermId) -> bool {
 
 /// Venomous Brutalizer: when it enters, you may pay {1}{G}; if you do, proliferate
 fn brutalizer_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m != src || !can_pay(g, p, 1, "G", false) {
+    if m != src {
+        return Ok(());
+    }
+    if crate::human::is_human(g, p) {
+        if crate::human::defense::can_pay(g, p, 1, "G")
+            && trigger_window(g, p, Some(src), "pay {1}{G}: proliferate", None)?
+            && crate::human::defense::may_pay(g, p, 1, "G", "Venomous Brutalizer", "Pay {1}{G} to proliferate?")?
+        {
+            super::common::proliferate(g, p, 1)?;
+        }
+        return Ok(());
+    }
+    if !can_pay(g, p, 1, "G", false) {
         return Ok(());
     }
     let (total, _) = doubling_gain(g, p);
@@ -342,7 +354,13 @@ pub fn enters_with(g: &Game, p: PlayerId, cd: CardId, was_cast: bool) -> i32 {
 // ================================================================== Royal Treatment
 /// the Royal Role on m (`DataKey::Role` holding "royal"; a Monster Role is `Bool(true)`): ward {1}
 fn role_ward(g: &Game, m: PermId) -> u32 {
-    if g.perm(m).data.get(DataKey::Role) == Some(&Val::Str(intern("royal"))) { 1 } else { 0 }
+    if g.perm(m).data.get(DataKey::Role) == Some(&Val::Str(intern("royal")))
+        && (!g.perm(m).neutered || g.perm(m).role_time > g.perm(m).loss_time)
+    {
+        1
+    } else {
+        0
+    }
 }
 
 /// Royal Treatment ({G}, instant): the creature gains hexproof until end of turn and gets a Royal Role (+1/+1 and
@@ -350,6 +368,8 @@ fn role_ward(g: &Game, m: PermId) -> u32 {
 /// saving (`protect`), and otherwise to protect a creature in response to nothing it can see: never.
 pub fn royal_apply(g: &mut Game, m: PermId) {
     super::partials::eot_kw(g, m, "hexproof");
+    g.bf_ver += 1;
+    g.perm_mut(m).role_time = g.bf_ver as i64;
     g.perm_mut(m).data.set(DataKey::Role, Val::Str(intern("royal")));
 }
 
@@ -695,7 +715,6 @@ fn radical_up(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     super::galadriel::turn_face_up(g, p, m);
-    g.perm_mut(m).neutered = false;
     for x in creatures(g, p) {
         repl::put_plus(g, x, 1);
         super::partials::eot_kw(g, x, "trample");
@@ -1056,15 +1075,18 @@ fn kura_dies(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
     if lands_mode {
         // nonbasic lands first (they are the deck's best), then basics
         let mut found = 0;
+        let mut seen = crate::engine::zones::searchable(g, p); // one search: what it saw as it began
         for basic in [false, true] {
             while found < 3 {
-                let pick = g.player(p).library.iter().position(|&c| {
+                let pick = seen.iter().position(|&c| {
                     let d = g.db.get(c);
                     d.land && is_basic_name(&d.name) == basic
                 });
                 let Some(i) = pick else { break };
-                let c = g.player_mut(p).library.remove(i);
-                g.player_mut(p).hand.push(c);
+                let c = seen.remove(i);
+                if crate::engine::zones::take_found(g, p, c) {
+                    g.player_mut(p).hand.push(c);
+                }
                 found += 1;
             }
         }

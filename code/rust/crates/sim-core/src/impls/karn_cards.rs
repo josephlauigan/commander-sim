@@ -568,8 +568,10 @@ fn duplicant_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 // ================================================================== Kuldotha Forgemaster
 /// the artifact card in p's library the Forgemaster would fetch (the most powerful), with its value
 fn forge_pick(g: &Game, p: PlayerId) -> Option<(CardId, f64)> {
-    let lib: Vec<CardId> =
-        g.player(p).library.iter().copied().filter(|&c| g.db.get(c).types.has(Types::ARTIFACT)).collect();
+    let lib: Vec<CardId> = crate::engine::zones::searchable(g, p)
+        .into_iter()
+        .filter(|&c| g.db.get(c).types.has(Types::ARTIFACT))
+        .collect();
     let v = |c: CardId| {
         let d = g.db.get(c);
         (d.bomb as f64).max(0.6 * d.cmc as f64)
@@ -637,13 +639,14 @@ fn forgemaster_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
         die(g, m, "sac")?;
     }
     if ability_window(g, p, Some(src), "search for an artifact", Some(6.0), None)? {
-        let pl = g.player_mut(p);
-        if let Some(i) = pl.library.iter().position(|&x| x == c) {
-            pl.library.remove(i);
+        let seen = crate::engine::zones::searchable(g, p);
+        let c = if seen.contains(&c) { Some(c) } else { forge_pick(g, p).map(|x| x.0) };
+        let found = c.filter(|&c| crate::engine::zones::take_found(g, p, c));
+        shuffle_library(g, p); // before the artifact's arrival sets anything off
+        if let Some(c) = found {
             crate::glog!(g, "    Kuldotha Forgemaster fetches {}", g.db.get(c).name);
             enter(g, p, c, Enter::default())?;
         }
-        shuffle_library(g, p);
     }
     Ok(true)
 }
@@ -697,6 +700,12 @@ fn portal_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     for q in g.opps(p).collect::<Vec<_>>() {
+        if crate::human::is_human(g, q) {
+            for i in 1..=3 {
+                crate::engine::zones::edict_nth(g, q, false, i, 3)?; // the person chooses
+            }
+            continue;
+        }
         let mut cs: Vec<PermId> =
             g.player(q).perms.iter().copied().filter(|&x| live(g, x) && g.is_creature(x)).collect();
         cs.sort_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
@@ -941,8 +950,8 @@ pub fn hellkite_pump_lethal(
     }) else {
         return Ok(());
     };
-    let dmg: i32 = atk.iter().filter(|&&m| unblocked(g, m)).map(|&m| epow(g, m).max(0)).sum();
-    let need = g.player(d).life - dmg;
+    let hits: Vec<PermId> = atk.iter().copied().filter(|&m| unblocked(g, m)).collect();
+    let need = g.player(d).life - crate::engine::combat::dealt_by(g, &hits, d);
     let pump_cost = |g: &Game| crate::impls::t45_urza_yawgmoth::act_cost(g, p, h, 2, 0); // {2}, less with a Power Artifact on it
     if need <= 0 || g.player(d).life_locked || need as u32 > crate::engine::mana::total_mana(g, p, false) / pump_cost(g)
     {

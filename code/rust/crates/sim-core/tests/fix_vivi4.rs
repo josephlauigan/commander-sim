@@ -54,7 +54,7 @@ fn a_tag_an_override_writes_is_not_replaced_by_the_one_its_abilities_suggest() {
 #[test]
 fn the_reserve_is_what_the_next_draws_need() {
     let reserve = |board: &[(PlayerId, &str)]| {
-        let mut g = seat3("arzakon");
+        let mut g = seat3("arzakon_retired");
         fill(&mut g, P, "Island", 1); // (a hand: Solitary Confinement is sacrificed without a card to discard)
         let c = g.player_mut(P).library.pop().unwrap();
         g.player_mut(P).hand.push(c);
@@ -76,7 +76,7 @@ fn the_reserve_is_what_the_next_draws_need() {
 #[test]
 fn a_skipped_draw_step_has_no_howling_mine_draw() {
     for (board, drawn) in [(None, 2), (Some("Necropotence"), 0)] {
-        let mut g = seat3("arzakon");
+        let mut g = seat3("arzakon_retired");
         perm(&mut g, Q, "Howling Mine");
         if let Some(b) = board {
             perm(&mut g, P, b);
@@ -91,7 +91,7 @@ fn a_skipped_draw_step_has_no_howling_mine_draw() {
 
 #[test]
 fn a_draw_from_an_empty_library_still_takes_out_a_player_who_can_lose() {
-    let mut g = seat3("arzakon");
+    let mut g = seat3("arzakon_retired");
     g.player_mut(P).library.clear();
     zones::draw(&mut g, P, 1, false).unwrap();
     life::check_state(&mut g).unwrap();
@@ -101,7 +101,7 @@ fn a_draw_from_an_empty_library_still_takes_out_a_player_who_can_lose() {
 // ================================================================== 15. a person's last life
 #[test]
 fn the_ai_at_one_life_keeps_its_last_life() {
-    let mut g = seat3("arzakon");
+    let mut g = seat3("arzakon_retired");
     g.player_mut(P).life = 1;
     let c = hand(&mut g, P, &["Force of Will", "Ponder"])[0];
     let spell = card(&g, "Serra Angel");
@@ -469,7 +469,7 @@ fn ten_life(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
 
 #[test]
 fn a_play_beside_a_punisher_is_tried_as_it_is_made_not_as_it_is_listed() {
-    let mut g = seat3("arzakon");
+    let mut g = seat3("arzakon_retired");
     perm(&mut g, Q, "Sheoldred, the Apocalypse");
     g.player_mut(P).life = 10;
     let a = Action::Plan { f: ten_life, arg: 0 };

@@ -82,12 +82,13 @@ pub fn stream_with(
         return;
     }
     while !hub.stopped() {
-        let evs = hub.events_after(*since, wait);
+        // the seat each time: the page may join a game meanwhile
+        let (evs, seat) = hub.events_for(*since, wait, token, local);
         let io = if evs.is_empty() {
             w.write_all(b": keep-alive\n\n").and_then(|_| w.flush())
         } else {
             *since = evs.last().and_then(|e| e["id"].as_u64()).unwrap_or(*since);
-            let Some(seat) = hub.seat_of(token, local) else { continue }; // each time: the page may join a game meanwhile
+            let Some(seat) = seat else { continue };
             let mut evs: Vec<Value> = evs.iter().filter_map(|e| for_seat(e, &seat)).collect();
             if evs.len() > 20 {
                 evs = catch_up(evs, hub.pending_of(&seat).as_ref());

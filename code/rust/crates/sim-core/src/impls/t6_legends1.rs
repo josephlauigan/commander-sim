@@ -182,7 +182,7 @@ fn selvala_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if all.iter().any(|&x| epow(g, x) >= pw) {
         return Ok(());
     }
-    if trigger_window(g, p, Some(src), "draw a card (greatest power)", None)? {
+    if crate::engine::stack::may_window(g, p, Some(src), "draw a card (greatest power)", None)? {
         draw(g, p, 1, false)?;
     }
     Ok(())

@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 4: Low Bracket 4**. Axis: Value engine / creature-
 
 - **Commander:** Chulane, Teller of Tales
 - **Color identity:** White, Blue, Green
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 9 Game Changers; Bracket 4 stops at six.
 - **Game Changers (9):** Aura Shards, Cyclonic Rift, Drannith Magistrate, Enlightened Tutor, Fierce Guardianship, Rhystic Study, Seedborn Muse, Thassa's Oracle, Worldly Tutor
 - **Combos:** Aluren + Shrieking Drake (or Whitemane Lion) + Chulane: free self-bouncing creature loop. Intruder Alarm + Shrieking Drake (or Whitemane Lion) + a mana creature + Chulane: the bouncer returns itself and every creature untaps. Aluren + Cloudstone Curio + Chulane + two cheap creatures. Each draws the deck and plays every land, into Thassa's Oracle, Laboratory Maniac or Craterhoof Behemoth.
 - **Lands:** 35 (23 nonbasic + 12 basic)

@@ -12,7 +12,7 @@ const Q: PlayerId = PlayerId(1);
 const R: PlayerId = PlayerId(2);
 
 fn board() -> Game {
-    let mut g = table(&["cloud", "yshtola", "mikaeus"]);
+    let mut g = table(&["cloud", "yshtola", "mikaeus_retired"]);
     g.round = 6;
     for q in [P, Q, R] {
         fill(&mut g, q, 40);
@@ -432,7 +432,7 @@ fn replay_eight_of_the_authors_differing_games() {
     };
     for (job, seed, keys) in [
         (27, 4, ["captain_sisay", "yuriko", "chulane", "edgar"]),
-        (47, 8, ["jin_gitaxias", "yawgmoth", "zur-esper", "kinnan"]),
+        (47, 8, ["jin_gitaxias_retired", "yawgmoth", "zur-esper", "kinnan"]),
         (49, 2, ["lurrus", "korvold", "marwyn", "tergrid"]),
         (82, 3, ["molecule_man", "prosper", "yuriko", "chulane"]),
         (115, 4, ["tymna_esior", "zur-esper", "kinnan", "miirym"]),
@@ -639,7 +639,7 @@ fn every_ctr_card_is_checked_against_its_oracle_restriction() {
         }
     }
     eprintln!("Oracle restriction matrix: {n} ctr cards x 10 spells x 2 controllers");
-    assert_eq!(n, 59, "review every newly added ctr card");
+    assert_eq!(n, 61, "review every newly added ctr card");
 }
 
 struct Cancel;

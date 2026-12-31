@@ -70,8 +70,13 @@ pub fn attack_lock(g: &Game) -> bool {
 /// reads: no attackers this turn. Its priority is 0: the AI casts it unkicked, before a winning line
 /// (`t6_table::protect_before_go`).
 fn chant_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
-    let target = ctx.face.or_else(|| max_by(&opps, |o| g.player(o).hand.len() as f64));
+    let opps = crate::engine::choice::target_opps(g, p);
+    // the player it was aimed at, if still a legal target (a spell aimed at yourself stays so)
+    let white = crate::cards::Colors::from_letters("W");
+    let target = match ctx.face {
+        Some(q) => Some(q).filter(|&q| crate::engine::values::may_target_player(g, p, q, white)),
+        None => max_by(&opps, |o| g.player(o).hand.len() as f64),
+    };
     if let Some(t) = target {
         lock_player(g, t);
         crate::glog!(g, "    {} can't cast spells this turn (Orim's Chant)", pname(g, t));
@@ -154,8 +159,11 @@ fn obedience_extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res
     if caster != owner(g, src) || g.perm(src).phased || !g.perm(src).on_bf {
         return Ok(());
     }
+    let person = crate::human::is_human(g, caster);
     let hybrid = |g: &Game| -> Option<&'static str> {
-        if total_mana(g, caster, false) < 3 {
+        if person {
+            ["W", "B"].into_iter().find(|c| crate::human::defense::can_pay(g, caster, 0, c))
+        } else if total_mana(g, caster, false) < 3 {
             None
         } else if can_pay(g, caster, 0, "W", false) {
             Some("W")
@@ -169,7 +177,11 @@ fn obedience_extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res
         return Ok(());
     }
     let Some(sym) = hybrid(g) else { return Ok(()) };
-    if !pay(g, caster, 0, sym, false)? {
+    if person {
+        if !crate::human::defense::may_pay(g, caster, 0, sym, "extort", "Extort: pay {W/B}?")? {
+            return Ok(());
+        }
+    } else if !pay(g, caster, 0, sym, false)? {
         return Ok(());
     }
     let mut n = 0;

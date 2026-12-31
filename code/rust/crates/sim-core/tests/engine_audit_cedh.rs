@@ -192,7 +192,6 @@ fn eternal_witness_can_return_a_land_outside_the_fixed_list() {
 }
 
 #[test]
-#[ignore = "engine audit: green suns zenith shuffles itself into library, open"]
 fn green_suns_zenith_shuffles_itself_into_library() {
     // Oracle final sentence; impls/t3.rs:730.
     let mut g = game();
@@ -223,7 +222,6 @@ fn dispel_rejects_sorcery_and_enchantment_spells() {
 }
 
 #[test]
-#[ignore = "engine audit: praetors grasp searches an opponents library, open"]
 fn praetors_grasp_searches_an_opponents_library() {
     // Oracle opponent's library -> exile; engine/cast.rs:1341 uses draw=1 instead.
     let mut g = game();
@@ -235,7 +233,6 @@ fn praetors_grasp_searches_an_opponents_library() {
 }
 
 #[test]
-#[ignore = "engine audit: dramatic reversal normally untaps nonlands only, open"]
 fn dramatic_reversal_normally_untaps_nonlands_only() {
     // Oracle normal spell, no combo prerequisites; engine/cast.rs:1228.
     let mut g = game();
@@ -252,7 +249,6 @@ fn dramatic_reversal_normally_untaps_nonlands_only() {
 }
 
 #[test]
-#[ignore = "engine audit: lavinia counters a zero mana spell after it is cast, open"]
 fn lavinia_counters_a_zero_mana_spell_after_it_is_cast() {
     // Oracle no mana spent -> counter (not a prohibition on casting); impls/common.rs:3659.
     let mut g = game();
@@ -1602,7 +1598,6 @@ fn clean_diabolic_intent_ai_considers_sacrificing_its_zero_cost_commander() {
 }
 
 #[test]
-#[ignore = "engine audit: boseiju channel can target a nonbasic land, open"]
 fn boseiju_channel_can_target_a_nonbasic_land() {
     let mut g = game();
     person(&mut g, P);

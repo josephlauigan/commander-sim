@@ -1,0 +1,558 @@
+# Deck invariants: counts a deck's plan relies on. `cardgen census` reports them and what a package of swaps does to
+# them (code/rust/crates/cardgen/README.md, "Census").
+#
+# JD confirms each deck's list; until then it is a draft, which is shown and does not decide a swap. A swap PR that
+# changes a count updates this file in the same PR.
+#
+#   [deck.zirda]
+#   confirmed = "2026-12-27"          # JD's date; the line is absent while the list is a draft
+#
+#   [[deck.zirda.invariant]]
+#   name = "Dragons"                  # short, unique within the deck
+#   count = "subtype:Dragon"          # what is counted, see below
+#   min = 12                          # at least one of min and max; whole numbers
+#   why = "Belbe's Portal names Dragon; Scourge of Valkas and Lathliss need them"
+#   source = "guide: The packages"    # where the plan says so
+#
+# `count` is one of:
+# - `cards`: with `cards = ["Name", ...]`, how many of these named cards the deck has (a combo whose every piece is
+#   needed: min = the number of names; pieces that replace each other: one invariant per interchangeable group)
+# - `subtype:X`, `type:X` (any word before the dash of the front face's type line: artifact, creature, ..., and the
+#   supertypes: legendary, basic, snow), `role:ID`, `family:ID` (families of the slot rule), `lands`, `basics`,
+#   `nonbasic-lands`, `game-changers`
+#
+# Counting: the 100-card deck, commanders included, every copy counted. Types are read from the front face, as in the
+# census. Role and family counts depend on tags the weekly refresh can change, so named cards, types or subtypes are
+# preferred. `min` is a floor and `max` a cap. Any change of a count is reported as "moves"; crossing min or max is
+# reported apart, louder.
+
+[deck.tymna_esior]
+confirmed = "2026-12-26"
+
+[[deck.tymna_esior.invariant]]
+name = "Test of Endurance finish"
+count = "cards"
+cards = ["Test of Endurance", "Illusions of Grandeur", "Teferi's Protection"]
+min = 3
+why = "The win card, its life boost and the card that holds the life total."
+source = "guide: The Test of Endurance finish; plan file line 1; JD answer 30"
+
+[[deck.tymna_esior.invariant]]
+name = "Ways to give Illusions away"
+count = "cards"
+cards = ["Donate", "Stiltzkin, Moogle Merchant"]
+min = 2
+why = "Giving Illusions of Grandeur away is part of the finish, and JD keeps both cards that do it."
+source = "guide: The Test of Endurance finish, The packages (Stiltzkin); JD 2026-12-26 (keep both)"
+
+[[deck.tymna_esior.invariant]]
+name = "Enchantment return"
+count = "cards"
+cards = ["Replenish", "Resurgent Belief", "Starfield of Nyx"]
+min = 3
+why = "The plan is these three cards: two return every enchantment at once, Starfield of Nyx one each upkeep."
+source = "guide: At a glance (The plan), When you are stopped; FINDINGS 2026-12-14"
+
+[[deck.tymna_esior.invariant]]
+name = "Enchantment cards"
+count = "type:enchantment"
+min = 24
+why = "Replenish, Starfield of Nyx and the constellation payoffs need enchantment density."
+source = "guide: The packages; FINDINGS 2026-12-14"
+
+[[deck.tymna_esior.invariant]]
+name = "Graveyard fuel"
+count = "cards"
+cards = ["Elspeth Conquers Death", "The Cruelty of Gix", "Tymaret Calls the Dead", "The Restoration of Eiganjo // Architect of Restoration", "Cemetery Tampering", "Entomb", "Attunement", "Frantic Search", "Gifts Ungiven"]
+min = 9
+why = "Replenish does nothing until enchantments are in the graveyard."
+source = "guide: The packages (Graveyard fuel); FINDINGS 2026-12-12; min 10 to 9 when JD cut The Eldest Reborn, 2026-12-30"
+
+[[deck.tymna_esior.invariant]]
+name = "Protection for the go turn"
+count = "cards"
+cards = ["Counterspell", "Force of Will", "Fierce Guardianship", "Dovin's Veto", "Silence", "Orim's Chant", "Abeyance", "Grand Abolisher", "Samut, Tyrant of Naktamun"]
+min = 8
+why = "A counterspell on the Replenish turn is a named weakness."
+source = "guide: At a glance (Weak to), Protect the spell; FINDINGS 2026-12-21 (Abeyance)"
+
+[[deck.tymna_esior.invariant]]
+name = "Tutors"
+count = "cards"
+cards = ["Demonic Tutor", "Vampiric Tutor", "Enlightened Tutor", "Mystical Tutor", "Grim Tutor", "Gifts Ungiven"]
+min = 6
+why = "They find Replenish and the finish pieces."
+source = "guide: What to tutor for; plan file [sets] tutors; FINDINGS 2026-12-24"
+
+[[deck.tymna_esior.invariant]]
+name = "Answers to a graveyard stopper"
+count = "cards"
+cards = ["Return to Dust", "Skyclave Apparition", "Cyclonic Rift"]
+min = 2
+why = "Graveyard hate is a named weakness and these remove the permanent."
+source = "guide: At a glance (Weak to), When you are stopped"
+
+[[deck.tymna_esior.invariant]]
+name = "Life gain toward 50"
+count = "cards"
+cards = ["Leyline of Hope", "Underworld Coinsmith", "Archon of Sun's Grace", "The Wind Crystal"]
+min = 3
+why = "Illusions alone reaches 50 only from 30 life; these close the gap."
+source = "guide: The finish (The packages), The Test of Endurance finish"
+
+[deck.noctis]
+confirmed = "2026-12-26"
+
+[[deck.noctis.invariant]]
+name = "Drain pieces Noctis waits for"
+count = "cards"
+cards = ["Pactdoll Terror", "Marauding Blight-Priest", "Marionette Apprentice", "Susurian Voidborn"]
+min = 3
+why = "Noctis waits for a drain piece before it is cast; these are the pieces counted."
+source = "JD answer 38; JD 2026-12-26 (which cards count); JD 2026-12-29 (Marionette Apprentice for Sheoldred; Susurian Voidborn added)"
+
+[[deck.noctis.invariant]]
+name = "Drain engine"
+count = "cards"
+cards = ["Pactdoll Terror", "Imotekh the Stormlord", "Marauding Blight-Priest", "Marionette Apprentice", "Susurian Voidborn", "Exsanguinate"]
+min = 4
+why = "The drain payoffs and the finisher the plan closes with."
+source = "guide: The packages (Drain engine)"
+
+[[deck.noctis.invariant]]
+name = "Artifacts"
+count = "type:artifact"
+min = 19
+why = "Noctis, Emry, Sai, Mycosynth Golem, Alpharael and Pactdoll Terror all work from the artifact count."
+source = "guide: The packages; floor confirmed by JD 2026-12-26"
+
+[[deck.noctis.invariant]]
+name = "Two-cast artifacts"
+count = "cards"
+cards = ["Chromatic Star", "Ichor Wellspring", "Cryogen Relic", "Baleful Strix", "Noxious Gearhulk", "Phyrexian Metamorph", "Solemn Simulacrum", "Mycosynth Golem", "The Mightstone and Weakstone"]
+min = 8
+why = "Artifacts that pay off on both the hand cast and the graveyard cast."
+source = "guide: At a glance, The packages (Two-cast artifacts)"
+
+[[deck.noctis.invariant]]
+name = "Graveyard fill"
+count = "cards"
+cards = ["Entomb", "Unmarked Grave", "Fact or Fiction", "Alpharael, Dreaming Acolyte", "Kitsa, Otterball Elite", "Emry, Lurker of the Loch"]
+min = 5
+why = "Noctis needs artifacts in the graveyard."
+source = "guide: At a glance (The engine), The packages (Graveyard fill)"
+
+[[deck.noctis.invariant]]
+name = "Mana artifacts"
+count = "cards"
+cards = ["Sol Ring", "Mox Opal", "Arcane Signet", "Talisman of Dominance", "Talisman of Progress"]
+min = 5
+why = "The guide names mana as a bottleneck, since Noctis is cast from the command zone."
+source = "guide: At a glance (The engine), The packages (Mana artifacts)"
+
+[[deck.noctis.invariant]]
+name = "Artifact outlets"
+count = "cards"
+cards = ["Thopter Foundry", "Sai, Master Thopterist", "Deadly Dispute", "Barrin, Master Wizard"]
+min = 3
+why = "The two-cast and spent artifacts need an outlet to leave the battlefield."
+source = "guide: The packages (Two-cast artifacts)"
+
+[[deck.noctis.invariant]]
+name = "Engine protection"
+count = "cards"
+cards = ["Counterspell", "Arcane Denial", "An Offer You Can't Refuse", "Mindbreak Trap", "Barrin, Master Wizard"]
+min = 5
+why = "The guide names counterspells on Noctis and a dead Noctis as weaknesses."
+source = "guide: At a glance (Weak to), Protecting the engine"
+
+[[deck.noctis.invariant]]
+name = "Enchantment-hate answer"
+count = "cards"
+cards = ["Feed the Swarm", "Anguished Unmaking"]
+min = 1
+why = "The answers to Rest in Peace, Stony Silence or Sulfuric Vortex once they are in play."
+source = "guide: Protecting the engine, What to tutor for"
+
+[[deck.noctis.invariant]]
+name = "Game Changers"
+count = "game-changers"
+max = 6
+why = "Bracket 4 allows at most six, three of them Permanent Fast Mana."
+source = "guide: Bracket and Rule 0"
+
+[deck.lurrus]
+confirmed = "2026-12-28"
+
+[[deck.lurrus.invariant]]
+name = "Repeatable free outlets"
+count = "cards"
+cards = ["Viscera Seer", "Carrion Feeder", "Ashnod's Altar", "Phyrexian Altar", "Yawgmoth, Thran Physician", "Warren Soultrader"]
+min = 5
+why = "Every sacrifice loop needs an outlet that can be used again and again."
+source = "guide: How the deck wins (The sacrifice loops), The packages (Sacrifice outlets)"
+
+[[deck.lurrus.invariant]]
+name = "Death drains"
+count = "cards"
+cards = ["Blood Artist", "Zulaport Cutthroat", "Vengeful Bloodwitch", "Bastion of Remembrance", "Syr Konrad, the Grim"]
+min = 3
+why = "A sacrifice loop wins only when a death drains the table."
+source = "guide: Rule 0 (the loops); JD answer 15"
+
+[[deck.lurrus.invariant]]
+name = "Mikaeus loop cards"
+count = "cards"
+cards = ["Putrid Goblin", "Plague Belcher", "Yawgmoth, Thran Physician"]
+min = 2
+why = "With Mikaeus out, one of these starts an infinite loop."
+source = "guide: At a glance (The engine), Rule 0"
+
+[[deck.lurrus.invariant]]
+name = "Soultrader loop"
+count = "cards"
+cards = ["Warren Soultrader", "Gravecrawler"]
+min = 2
+why = "With a death drain that gains life, these two win without Mikaeus; neither has a substitute."
+source = "guide: How the deck wins (The sacrifice loops), Rule 0; JD 2026-12-28"
+
+[[deck.lurrus.invariant]]
+name = "Life loop: gain side"
+count = "cards"
+cards = ["Exquisite Blood", "Bloodthirsty Conqueror"]
+min = 2
+why = "Only these two can be the gain half of the life-gain loop."
+source = "guide: Rule 0 (life-gain drain)"
+
+[[deck.lurrus.invariant]]
+name = "Life loop: drain side"
+count = "cards"
+cards = ["Sanguine Bond", "Vito, Thorn of the Dusk Rose", "Marauding Blight-Priest"]
+min = 2
+why = "The other half of the life-gain loop."
+source = "guide: Rule 0 (life-gain drain)"
+
+[[deck.lurrus.invariant]]
+name = "Returning fodder"
+count = "cards"
+cards = ["Bitterblossom", "Bitterbloom Bearer", "Jadar, Ghoulcaller of Nephalia", "Gravecrawler", "Lurrus of the Dream-Den"]
+min = 4
+why = "Bodies that keep coming back feed the outlets."
+source = "guide: At a glance (The engine), Game plan"
+
+[[deck.lurrus.invariant]]
+name = "Zombies"
+count = "subtype:Zombie"
+min = 5
+why = "Gravecrawler returns only with a Zombie, and Plague Belcher drains on Zombie deaths."
+source = "guide: The packages (Bodies and tokens; Death payoffs)"
+
+[[deck.lurrus.invariant]]
+name = "Finishers without a loop"
+count = "cards"
+cards = ["Gray Merchant of Asphodel", "Bolas's Citadel", "Grave Titan"]
+min = 2
+why = "Single cards that win without an infinite loop."
+source = "guide: At a glance (Wins), How the deck wins"
+
+[[deck.lurrus.invariant]]
+name = "Tutors"
+count = "cards"
+cards = ["Demonic Tutor", "Diabolic Intent", "Vampiric Tutor", "Imperial Seal", "Profane Tutor", "Grim Servant", "Diabolic Tutor"]
+min = 5
+why = "They find the missing piece of a loop."
+source = "guide: What to tutor for; JD answer 14"
+
+[[deck.lurrus.invariant]]
+name = "Swamps"
+count = "subtype:Swamp"
+min = 20
+why = "Lake of the Dead, Cabal Coffers and Crypt Ghast depend on Swamps."
+source = "guide: Mana; FINDINGS 2026-12-19 (Lake of the Dead)"
+
+[[deck.lurrus.invariant]]
+name = "Lurrus targets"
+count = "cards"
+cards = ["Animate Dead", "Bitterbloom Bearer", "Bitterblossom", "Blood Artist", "Carrion Feeder", "Chrome Mox", "Dark Confidant", "Gravecrawler", "Jadar, Ghoulcaller of Nephalia", "Jet Medallion", "Mana Vault", "Nim Deathmantle", "Orcish Bowmasters", "Putrid Goblin", "Skullclamp", "Sol Ring", "The Soul Stone", "Vengeful Bloodwitch", "Viscera Seer", "Zulaport Cutthroat"]
+min = 15
+why = "Lurrus casts one permanent of mana value 2 or less from the graveyard each turn."
+source = "guide: The commander (Targets)"
+
+# A draft (2026-12-27, the list for the new commander): JD has not confirmed these floors.
+[deck.molecule_man]
+confirmed = "2026-12-26"
+
+[[deck.molecule_man.invariant]]
+name = "Big Eldrazi"
+count = "cards"
+cards = ["Ulamog, the Infinite Gyre", "Ulamog, the Defiler", "Ulamog, the Ceaseless Hunger", "Ulamog's Crusher", "Kozilek, Butcher of Truth", "Kozilek, the Great Distortion", "Emrakul, the Exigent Doom", "Artisan of Kozilek", "Desolation Twin", "Spawnsire of Ulamog"]
+min = 10
+why = "The deck wins by casting these, most often free off the top."
+source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
+
+[[deck.molecule_man.invariant]]
+name = "Eldrazi"
+count = "subtype:Eldrazi"
+min = 17
+why = "Eye of Ugin, Urza's Incubator, Eldrazi Temple and Spawnbed Protector name Eldrazi."
+source = "guide: The packages; floor confirmed by JD 2026-12-26"
+
+[[deck.molecule_man.invariant]]
+name = "Cost reducers"
+count = "cards"
+cards = ["Eye of Ugin", "Urza's Incubator", "Ugin, the Ineffable", "Conduit of Ruin", "It That Heralds the End"]
+min = 5
+why = "They make the big spells castable by turn 5 or 6."
+source = "guide: At a glance (reducers); JD 2026-12-26 (keep today's number)"
+
+[[deck.molecule_man.invariant]]
+name = "Mana artifacts"
+count = "cards"
+cards = ["Sol Ring", "Mana Vault", "Grim Monolith", "Basalt Monolith", "Liquimetal Torque", "Fellwar Stone", "Mind Stone", "Thought Vessel", "Worn Powerstone", "Thran Dynamo", "Ur-Golem's Eye", "Hedron Archive", "Everflowing Chalice", "Metalworker"]
+min = 14
+why = "The early turns ramp on rocks into Molecule Man and the titans."
+source = "guide: The packages (mana artifacts), Mulligans; JD 2026-12-26 (keep today's number); JD 2026-12-27 (Metalworker counts)"
+
+[[deck.molecule_man.invariant]]
+name = "Titan on top"
+count = "cards"
+cards = ["Sensei's Divining Top", "Scroll Rack", "Planetarium of Wan Shi Tong", "Conduit of Ruin", "Library of Leng"]
+min = 5
+why = "A free titan needs one on top of the library; the Planetarium scries and casts the top card itself."
+source = "guide: Free casts, Free titans; JD 2026-12-26 (keep today's number)"
+
+[[deck.molecule_man.invariant]]
+name = "Creature tutors"
+count = "cards"
+cards = ["Eye of Ugin", "Conduit of Ruin", "Sanctum of Ugin", "Planar Portal", "Phyrexian Portal"]
+min = 5
+why = "They find and refind the titans."
+source = "guide: Recast engine, What to tutor for; JD 2026-12-26 (keep today's number)"
+
+[[deck.molecule_man.invariant]]
+name = "Commander protection"
+count = "cards"
+cards = ["Mithril Coat", "Swiftfoot Boots", "Whispersilk Cloak", "Lavaspur Boots", "Command Beacon"]
+min = 4
+why = "Losing Molecule Man stops the free casts."
+source = "guide: Weak to, Protecting the engine; floor confirmed by JD 2026-12-26"
+
+[[deck.molecule_man.invariant]]
+name = "Sacrifice outlets"
+count = "cards"
+cards = ["Altar of Dementia", "Helm of Possession", "Ashnod's Altar"]
+min = 3
+why = "They turn Scions and Spawn into mana, damage, mill or a stolen creature."
+source = "guide: The packages (sacrifice outlets); floor confirmed by JD 2026-12-26"
+
+[[deck.molecule_man.invariant]]
+name = "Marit Lage"
+count = "cards"
+cards = ["Dark Depths", "Thespian's Stage"]
+min = 2
+why = "A two-card combo that JD makes as soon as possible."
+source = "guide: Bracket and Rule 0; JD answer 10"
+
+[[deck.molecule_man.invariant]]
+name = "Creature-enters damage"
+count = "cards"
+cards = ["Glaring Fleshraker"]
+min = 1
+why = "The one card that damages each opponent for every colourless creature entering."
+source = "guide: At a glance, Damage from colourless creatures"
+
+[deck.captain_sisay]
+confirmed = "2026-12-26"
+
+[[deck.captain_sisay.invariant]]
+name = "Game Changers"
+count = "game-changers"
+max = 3
+why = "Bracket 3 allows three."
+source = "guide: Bracket and Rule 0"
+
+[[deck.captain_sisay.invariant]]
+name = "Doublers"
+count = "cards"
+cards = ["Elspeth, Storm Slayer", "Elesh Norn, Mother of Machines"]
+min = 2
+why = "They double the tokens and enters triggers the deck still makes, and Captain Sisay finds both."
+source = "guide: What Captain Sisay finds; floor set by JD 2026-12-27 at 3; 2 follows from JD's Mondrak and Karn swap, 2026-12-29"
+
+[[deck.captain_sisay.invariant]]
+name = "Legendary doublers"
+count = "cards"
+cards = ["Elspeth, Storm Slayer", "Elesh Norn, Mother of Machines"]
+min = 2
+why = "These are the doublers Captain Sisay can find."
+source = "guide: What Captain Sisay finds; floor confirmed by JD 2026-12-26"
+
+[[deck.captain_sisay.invariant]]
+name = "Legendary cards"
+count = "type:legendary"
+min = 11
+why = "Captain Sisay only finds legendary cards; the count includes her, whom she cannot find."
+source = "guide: What Captain Sisay finds; floor confirmed by JD 2026-12-26"
+
+[[deck.captain_sisay.invariant]]
+name = "Creature tutors"
+count = "cards"
+cards = ["Worldly Tutor", "Natural Order", "Eladamri's Call", "Chord of Calling", "Finale of Devastation", "Birthing Pod"]
+min = 5
+why = "They find the creatures that Captain Sisay cannot, Craterhoof Behemoth first."
+source = "guide: What to tutor for; floor confirmed by JD 2026-12-26"
+
+[[deck.captain_sisay.invariant]]
+name = "Finishers"
+count = "cards"
+cards = ["Craterhoof Behemoth", "Finale of Devastation", "Overwhelming Stampede"]
+min = 2
+why = "A wide board still needs one of these to finish the game."
+source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"
+
+[[deck.captain_sisay.invariant]]
+name = "Protection"
+count = "cards"
+cards = ["Mother of Runes", "Heroic Intervention", "Akroma's Will", "Restoration Angel", "Sunpearl Kirin", "Privileged Position"]
+min = 4
+why = "Sisay has no protection of her own and the toolbox needs her searches."
+source = "guide: Weak to, Protecting the engine; JD answer 35; floor confirmed by JD 2026-12-26"
+
+[[deck.captain_sisay.invariant]]
+name = "Mana creatures"
+count = "cards"
+cards = ["Llanowar Elves", "Elvish Mystic", "Delighted Halfling", "Paradise Druid", "Selvala, Heart of the Wilds", "Faeburrow Elder", "Priest of Titania", "Elvish Archdruid"]
+min = 8
+why = "They land Captain Sisay early and pay for the legends she finds."
+source = "guide: Game plan, Mulligans; floor set by JD 2026-12-27"
+
+[[deck.captain_sisay.invariant]]
+name = "Elves"
+count = "subtype:Elf"
+min = 7
+why = "Priest of Titania, Elvish Archdruid and Three Tree City count Elves."
+source = "guide: The packages (ramp), Mana; floor set by JD 2026-12-27"
+
+[deck.vren]
+confirmed = "2026-12-30"
+
+[[deck.vren.invariant]]
+name = "Creature cards"
+count = "type:creature"
+min = 4
+max = 4
+why = "Vren and the three giants: any other creature card in the library makes the switches miss."
+source = "guide: The switch, The giants"
+
+[[deck.vren.invariant]]
+name = "Switches"
+count = "cards"
+cards = ["Polymorph", "Mass Polymorph", "Synthetic Destiny", "Proteus Staff"]
+min = 4
+why = "The ways to turn tokens into giants."
+source = "guide: The switch"
+
+[[deck.vren.invariant]]
+name = "Tutors"
+count = "cards"
+cards = ["Demonic Tutor", "Diabolic Tutor", "Lim-Dûl's Vault", "Solve the Equation", "Personal Tutor"]
+min = 5
+why = "Each one finds a switch or a sweeper."
+source = "guide: The packages (Tutors)"
+
+[[deck.vren.invariant]]
+name = "Gift removal"
+count = "cards"
+cards = ["Pongify", "Rapid Hybridization", "Reality Shift", "Resculpt", "Ravenform", "Curse of the Swine"]
+min = 5
+why = "Cheap removal that also makes Rats with Vren out."
+source = "guide: At a glance (The gift)"
+
+[[deck.vren.invariant]]
+name = "Token makers"
+count = "cards"
+cards = ["Bitterblossom", "Retrofitter Foundry", "Hard Evidence", "Shark Typhoon"]
+min = 3
+why = "Fodder for a switch when Vren is not out."
+source = "guide: The packages (Token makers)"
+
+[[deck.vren.invariant]]
+name = "Ways to use a drawn giant"
+count = "cards"
+cards = ["Brainstorm", "Scroll Rack", "Jace, the Mind Sculptor", "Quicksilver Amulet"]
+min = 3
+why = "A giant in hand is not in the library for a switch."
+source = "guide: When you draw a giant"
+
+[[deck.vren.invariant]]
+name = "Game Changers"
+count = "game-changers"
+max = 3
+why = "Bracket 3 allows three."
+source = "guide: Bracket and Rule 0"
+
+[deck.korvold]
+confirmed = "2026-12-30"
+
+[[deck.korvold.invariant]]
+name = "Treasure makers"
+count = "cards"
+cards = ["Dockside Extortionist", "Ragavan, Nimble Pilferer", "Captain Lannery Storm", "Smaug the Magnificent", "Pitiless Plunderer", "Tireless Provisioner", "Professional Face-Breaker", "Goldspan Dragon", "Old Gnawbone", "Black Market Connections", "Big Score"]
+min = 9
+why = "Korvold draws from the Treasures they make."
+source = "guide: The packages (Treasure makers)"
+
+[[deck.korvold.invariant]]
+name = "Multipliers"
+count = "cards"
+cards = ["Doubling Season", "Academy Manufactor", "Xorn"]
+min = 2
+why = "They turn each Treasure into more."
+source = "guide: The packages (Multipliers)"
+
+[[deck.korvold.invariant]]
+name = "Kiki-Jiki combo"
+count = "cards"
+cards = ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"]
+min = 2
+why = "A two-card win line; neither piece has a substitute."
+source = "guide: How the deck wins"
+
+[[deck.korvold.invariant]]
+name = "Upkeep wins"
+count = "cards"
+cards = ["Revel in Riches", "Hellkite Tyrant"]
+min = 2
+why = "The wins that need no attack or combo."
+source = "guide: How the deck wins"
+
+[[deck.korvold.invariant]]
+name = "Sacrifice payoffs"
+count = "cards"
+cards = ["Mayhem Devil", "Mirkwood Bats"]
+min = 2
+why = "They turn spent Treasures into damage."
+source = "guide: How the deck wins"
+
+[[deck.korvold.invariant]]
+name = "Tutors"
+count = "cards"
+cards = ["Demonic Tutor", "Vampiric Tutor", "Worldly Tutor", "Gamble", "Tainted Pact"]
+min = 4
+why = "They find the missing combo piece or Dockside Extortionist."
+source = "guide: What to tutor for"
+
+[[deck.korvold.invariant]]
+name = "Removal"
+count = "cards"
+cards = ["Snuff Out", "Lash of the Balrog", "Terminate", "Grub's Command", "Beast Within", "Chaos Warp"]
+min = 5
+why = "Spot answers to a creature or a hate piece; the two sweepers are not counted."
+source = "guide: The packages (Removal); floor confirmed by JD 2026-12-30"
+
+[[deck.korvold.invariant]]
+name = "Game Changers"
+count = "game-changers"
+max = 6
+why = "Bracket 4 allows six."
+source = "guide: Bracket and Rule 0"

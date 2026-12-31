@@ -116,7 +116,7 @@ fn a_play_that_painless_lands_can_pay_is_made_at_one_life() {
 fn a_draw_spell_is_not_cast_to_death_into_an_opposing_sheoldred() {
     let mut dead = vec![];
     for (key, spell) in [
-        ("jin_gitaxias", "Stroke of Genius"),
+        ("jin_gitaxias_retired", "Stroke of Genius"),
         ("rograkh-silas-turbo-breach", "Timetwister"),
         ("rograkh-silas-turbo-breach", "Windfall"),
         ("urza-mono-blue-artifacts", "Windfall"),
@@ -167,8 +167,17 @@ fn a_trial_does_not_see_the_real_random_numbers() {
     assert_ne!(seen.get(), g.rng.below(1_000_000));
 }
 
-const MINE: [&str; 9] =
-    ["arzakon", "captain_sisay", "jin_gitaxias", "lurrus", "mikaeus", "molecule_man", "noctis", "tymna_esior", "zirda"];
+const MINE: [&str; 9] = [
+    "arzakon_retired",
+    "captain_sisay",
+    "jin_gitaxias_retired",
+    "lurrus",
+    "mikaeus_retired",
+    "molecule_man",
+    "noctis",
+    "tymna_esior",
+    "loot_retired",
+];
 
 /// P's deck against two others: 3 to 8 of its own lands, up to 4 of its own permanents and 7 spells in every hand
 fn random_board(key: &str, opps: [&str; 2], seed: u64, life_: i32) -> Game {
@@ -266,7 +275,7 @@ fn phyrexian_delver_leaves_its_player_alive() {
 fn a_tax_on_casting_stops_only_the_plays_it_kills() {
     // Kambal takes 2 for each noncreature spell
     for (at, spells) in [(1, false), (2, false), (3, true)] {
-        let mut g = seat3("zirda");
+        let mut g = seat3("loot_retired");
         mana(&mut g);
         perm(&mut g, Q, "Kambal, Consul of Allocation");
         g.player_mut(P).life = at;
@@ -281,7 +290,7 @@ fn a_tax_on_casting_stops_only_the_plays_it_kills() {
 
 #[test]
 fn beseech_the_mirror_is_cast_at_any_life_and_its_player_lives() {
-    for key in ["arzakon", "kraum-tymna-blue-breach-midrange", "rograkh-silas-turbo-breach"] {
+    for key in ["arzakon_retired", "kraum-tymna-blue-breach-midrange", "rograkh-silas-turbo-breach"] {
         for at in [1, 2, 3, 6, 7] {
             for seed in 0..10 {
                 let mut g = table_with(&[key, "yshtola", "cloud"], seed, at);
@@ -337,7 +346,7 @@ fn a_card_not_cast_free_from_the_hand_stays_there() {
 #[test]
 fn ad_nauseam_leaves_a_card_for_a_draw_step_that_comes() {
     for library in [3, 5, 8] {
-        let mut g = ad_nauseam_at_end_of_turn("arzakon", &[], library);
+        let mut g = ad_nauseam_at_end_of_turn("arzakon_retired", &[], library);
         assert!(g.player(P).hand.len() > 1, "it was cast");
         turn::take_turn(&mut g, P).unwrap();
         assert!(still_in(&g), "{library} cards: drew from an empty library in its own draw step");
@@ -347,7 +356,7 @@ fn ad_nauseam_leaves_a_card_for_a_draw_step_that_comes() {
 #[test]
 fn with_the_draw_step_skipped_or_no_way_to_lose_ad_nauseam_may_take_the_whole_library() {
     for board in ["Necropotence", "Platinum Angel"] {
-        let mut g = ad_nauseam_at_end_of_turn("arzakon", &[board], 8);
+        let mut g = ad_nauseam_at_end_of_turn("arzakon_retired", &[board], 8);
         assert_eq!(g.player(P).library.len(), 0, "{board}: no card is held back");
         turn::take_turn(&mut g, P).unwrap();
         assert!(still_in(&g), "{board}");
@@ -383,7 +392,7 @@ fn the_draw_guard_counts_draws_the_same_with_necropotence_out() {
 
 #[test]
 fn a_player_who_cannot_lose_is_not_drawn_out() {
-    let mut g = seat3("arzakon");
+    let mut g = seat3("arzakon_retired");
     mana(&mut g);
     perm(&mut g, P, "Platinum Angel");
     fill(&mut g, P, "Island", 1);
@@ -449,7 +458,7 @@ fn the_draw_guard_sees_a_cast_from_the_top_of_the_library() {
 #[test]
 fn a_draw_from_an_empty_library_is_forgotten_once_the_state_was_checked() {
     // CR 704.5b looks at draws since the last check; Platinum Angel kept P in at that one
-    let mut g = seat3("arzakon");
+    let mut g = seat3("arzakon_retired");
     let angel = perm(&mut g, P, "Platinum Angel");
     g.player_mut(P).library.clear();
     zones::draw(&mut g, P, 1, false).unwrap();
@@ -586,7 +595,7 @@ fn the_oath_against_opponents_with_cards_in_hand_rarely_loses() {
 // ================================================================== 6. payments and card data
 #[test]
 fn a_person_at_one_life_may_pay_it_for_force_of_will() {
-    let mut g = seat3("arzakon");
+    let mut g = seat3("arzakon_retired");
     person(&mut g);
     g.player_mut(P).life = 1;
     let c = hand(&mut g, P, &["Force of Will", "Ponder"])[0];

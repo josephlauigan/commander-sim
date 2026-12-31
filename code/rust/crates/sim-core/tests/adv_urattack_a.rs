@@ -314,8 +314,7 @@ fn slot_accounting_lists_and_classifies_the_new_rule_exactly_once() {
     let (g, _) = setup();
     let imp = g.registry.get(card(&g, UR)).unwrap();
     let filled = imp.slot_fill();
-    // 108: the `damage_opp` slot (noncombat damage to an opponent, the Vivi Ornitier list, 2026-12-23), class Rule
-    // 109: the `player_shroud` slot (Solitary Confinement), class Rule
+    // 109: with `damage_opp` (noncombat damage to an opponent) and `player_shroud` (Solitary Confinement), class Rule
     assert_eq!(filled.len(), 109);
     assert_eq!(SLOT_CLASS.len(), 109);
     assert_eq!(filled.map(|(n, _)| n), SLOT_CLASS.map(|(n, _)| n));

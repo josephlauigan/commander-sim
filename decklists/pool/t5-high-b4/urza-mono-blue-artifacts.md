@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 5: High Bracket 4**. Axis: Artifact combo + stax.
 
 - **Commander:** Urza, Lord High Artificer
 - **Color identity:** Blue
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 13 Game Changers, 4 of them Permanent Fast Mana; Bracket 4 stops at six, three of them Permanent Fast Mana. Winter Orb, Static Orb and Back to Basics are also mass land denial. The current Game Changers list counts 13: the line below uses the older list, without Displacer Kitten, Mana Drain, Mox Opal.
 - **Game Changers (10):** Ancient Tomb, Chrome Mox, Cyclonic Rift, Fierce Guardianship, Force of Will, Mana Vault, Mystical Tutor, Narset, Parter of Veils, Rhystic Study, The One Ring
 - **Combos:** Isochron Scepter + Dramatic Reversal; Basalt Monolith + Rings of Brighthearth; Basalt Monolith + Forensic Gadgeteer (its untap costs {2}); Hullbreaker Horror + Urza (or Sol Ring) + free artifacts cast between each other. All are unbounded mana into Walking Ballista or Urza's shuffle-and-play ability. Winter Orb or Static Orb + Unwinding Clock is a soft lock that Urza's artifacts ignore.
 - **Lands:** 32 (11 nonbasic + 21 basic)

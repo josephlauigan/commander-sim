@@ -367,7 +367,10 @@ fn prevented_damage_gains_nothing() {
     g.perm_mut(b).lifelink = true;
     g.player_mut(P1).life = 2;
     lands(&mut g, P1, "Glacial Chasm", 1, false);
-    ai_uses(&mut g, b, "ping");
+    // the AI is offered no ping: it kills nobody. A person may ping into the prevention all the same
+    assert!(options(&mut g, b, P0).iter().all(|o| !o.label.contains("ping")), "a ping that kills nobody");
+    person(&mut g, None);
+    assert_eq!(use_ability(&mut g, b, "remove a +1/+1 counter"), None);
     assert_eq!(g.player(P1).life, 2, "Glacial Chasm prevents all damage to its controller");
     assert_eq!(g.player(P0).life, 40, "nothing was dealt: nothing gained");
 }
@@ -593,7 +596,9 @@ const IGNORES_LIFELINK: &[&str] = &[
 
 /// pairs awaiting a decision (convert the site, or accept it)
 const KNOWN_OPEN: &[(&str, &str)] = &[
-    // none: the two Lurrus pairs (Vault of the Archangel reaching Midnight Reaper and Syr Konrad, pending since 2026-12-17)
+    // 2026-12-28 (the merged Lurrus list): Vito's {3}{B}{B} gives Konrad lifelink; proposed, not accepted (JD) (LR-8)
+    ("lurrus", "Syr Konrad, the Grim"),
+    // the two older Lurrus pairs (Vault of the Archangel reaching Midnight Reaper and Syr Konrad, pending since 2026-12-17)
     // closed when Vault left the Lurrus list (JD, 2026-12-21: Vault of the Archangel => Rogue's Passage).
 ];
 
@@ -827,7 +832,8 @@ fn a_double_striking_lifelink_blocker_gains_twice() {
     g.perm_mut(b).lifelink = true;
     give(&mut g, b, "double strike");
     duel(&mut g, a, Some(b));
-    assert_eq!(g.player(P1).life, 44, "2 damage in each of two steps");
+    // (Heliod's counter from the first gain is on the blocker before the second step: 2 damage, then 3)
+    assert_eq!(g.player(P1).life, 45, "a gain in each of two steps");
     assert_eq!(counters(&g, P1), 2, "two gain events");
 }
 
@@ -890,7 +896,8 @@ fn unblocked_double_strike_causes_two_gains() {
     g.perm_mut(a).lifelink = true;
     give(&mut g, a, "double strike");
     duel(&mut g, a, None);
-    assert_eq!(g.player(P0).life, 44);
+    // (Heliod's counter from the first gain is on the attacker before the second step: 2 damage, then 3)
+    assert_eq!(g.player(P0).life, 45);
     assert_eq!(counters(&g, P0), 2, "two damage steps, two gain events");
 }
 
@@ -1046,15 +1053,18 @@ fn dragon_tempest_gains_when_the_entering_dragon_has_lifelink() {
 // ------------------------------------------------------------------ fix round 2: one damage event, saturation
 #[test]
 fn drakuseths_attack_trigger_is_one_damage_event_for_lifelink() {
-    let mut g = tbl();
+    // three opponents: the trigger's three targets are different
+    let mut g = table(&["heliod-mono-white-stax", "seph", "sauron", "seph"]);
+    g.active = Some(P0);
     perm(&mut g, P0, HELIOD);
     let d = perm(&mut g, P0, "Drakuseth, Maw of Flames");
     g.perm_mut(d).lifelink = true;
-    let theirs = g.player(P1).life + g.player(P2).life;
+    let theirs = g.player(P1).life + g.player(P2).life + g.player(PlayerId(3)).life;
     let cd = g.perm(d).cd.unwrap();
     let attack = g.registry.get(cd).and_then(|i| i.attack).expect("Drakuseth has an attack hook");
     attack(&mut g, d, P0, &[d], P1).unwrap();
-    assert_eq!(g.player(P1).life + g.player(P2).life, theirs - 10, "4, 3 and 3 damage to players");
+    let after = g.player(P1).life + g.player(P2).life + g.player(PlayerId(3)).life;
+    assert_eq!(after, theirs - 10, "4, 3 and 3 damage to players");
     assert_eq!(g.player(P0).life, 50, "all of it is gained");
     assert_eq!(counters(&g, P0), 1, "one source, one damage event: one life gain (Heliod counts the events)");
 }

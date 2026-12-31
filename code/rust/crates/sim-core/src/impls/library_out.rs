@@ -10,6 +10,7 @@ use crate::engine::{combat, life, repl, stack, zones};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::line_check::{self as check, Takes};
 use crate::state::{Ctx, Game, Step};
 
 const DOOM: &str = "Doctor Doom, Unrivaled";
@@ -160,8 +161,14 @@ fn own_main(g: &Game, p: PlayerId) -> bool {
 fn doom_for_line(g: &Game, p: PlayerId) -> Option<PermId> {
     doom_ready(g, p).or_else(|| doom_greavable(g, p).map(|x| x.0))
 }
+/// Doctor Doom's "you win the game"
+fn doom_takes(g: &Game, p: PlayerId) -> Takes {
+    check::outright(g, p)
+}
+
 fn doom_exile_ready(g: &Game, p: PlayerId) -> Ready {
     if own_main(g, p)
+        && !doom_takes(g, p).is_empty()
         && !g.player(p).library.is_empty()
         && let Some(d) = doom_for_line(g, p)
         && let Some(c) = exile_spells(g, p, true).into_iter().find(|&c| {
@@ -175,6 +182,7 @@ fn doom_exile_ready(g: &Game, p: PlayerId) -> Ready {
 }
 fn doom_necro_ready(g: &Game, p: PlayerId) -> Ready {
     if own_main(g, p)
+        && !doom_takes(g, p).is_empty()
         && necro(g, p).is_some()
         && let Some(d) = doom_for_line(g, p)
     {
@@ -225,6 +233,7 @@ pub static COMBOS: [Combo; 2] = [
         ready: doom_exile_ready,
         mana: (0, ""),
         finish: Some(finish),
+        takes: Some(doom_takes),
         xcost: &[],
         steps: &[
             step("Lightning Greaves onto Doctor Doom", greaves_step),
@@ -238,6 +247,7 @@ pub static COMBOS: [Combo; 2] = [
         ready: doom_necro_ready,
         mana: (0, ""),
         finish: Some(finish),
+        takes: Some(doom_takes),
         xcost: &[],
         steps: &[
             step("Lightning Greaves onto Doctor Doom", greaves_step),

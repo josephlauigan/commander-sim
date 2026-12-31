@@ -308,7 +308,7 @@ fn torment_option(g: &Game, c: CardId, p: PlayerId, go: crate::hooks::PlanFn) ->
             continue;
         }
         let (l, w) = torment_sim(g, q, x);
-        if g.player(q).life - l <= 0 {
+        if crate::engine::life::would_die(g, q, l) {
             kills += 1;
         }
         loss += l;
@@ -356,7 +356,10 @@ fn comet_score(g: &Game, p: PlayerId, t: Tgt, x: i32, cast: Option<CardId>) -> (
             let pl = g.player(q);
             if !pl.alive || pl.life_locked || crate::engine::life::prevents_damage(g, q, Some(p)) {
                 (0.0, false)
-            } else if pl.life <= x - cast.map_or(0, |c| crate::ai::lethal::cast_gain(g, q, p, c)) {
+            } else if {
+                let gained = cast.map_or(0, |c| crate::ai::lethal::cast_gain(g, q, p, c));
+                crate::engine::life::damage_kills(g, Some(p), None, q, x - gained)
+            } {
                 (100.0, true)
             } else {
                 (0.25 * x as f64 * (25.0 / pl.life.max(1) as f64).min(2.0), false)
@@ -381,7 +384,7 @@ fn comet_targets(g: &Game, p: PlayerId, x: i32, n: usize, cast: Option<CardId>) 
     let mut all: Vec<(Tgt, f64, bool)> = vec![];
     for q in g.opps(p).collect::<Vec<_>>() {
         let (s, k) = comet_score(g, p, Tgt::Face(q), x, cast);
-        if s > 0.0 {
+        if s > 0.0 && crate::engine::choice::target_opps(g, p).contains(&q) {
             all.push((Tgt::Face(q), s, k));
         }
         for &m in &g.player(q).perms {
@@ -392,6 +395,12 @@ fn comet_targets(g: &Game, p: PlayerId, x: i32, n: usize, cast: Option<CardId>) 
         }
     }
     all.sort_by(|a, b| b.1.total_cmp(&a.1));
+    // one spell: a permanent is a target only when its ward can be paid with those before it
+    let red = crate::cards::Colors::from_letters("R");
+    all.retain(|t| !matches!(t.0, Tgt::Perm(m) if !crate::impls::common::may_target_colors(g, p, red, m)));
+    let perms: Vec<PermId> = all.iter().filter_map(|t| if let Tgt::Perm(m) = t.0 { Some(m) } else { None }).collect();
+    let paid = crate::engine::ward::pick_n(g, p, &perms, n);
+    all.retain(|t| !matches!(t.0, Tgt::Perm(m) if !paid.contains(&m)));
     all.truncate(n);
     all
 }
@@ -409,54 +418,89 @@ fn comet_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
             .map(|&m| crate::human::Target::Perm(m))
             .chain(ctx.faces.iter().map(|&q| crate::human::Target::Player(q)))
             .collect();
-        for t in ts {
-            if g.over {
-                break;
+        crate::engine::removal::at_once(g, |g| {
+            for &m in &ctx.perms {
+                if g.perm(m).on_bf && !crate::engine::damage::ward(g, p, m)? {
+                    return Ok(());
+                }
             }
-            let alive = match t {
-                crate::human::Target::Perm(m) => g.perm(m).on_bf,
-                crate::human::Target::Player(q) => g.player(q).alive,
-            };
-            if alive && x > 0 {
-                crate::human::choices::apply_damage(g, p, t, x, "Comet Storm", "burn")?;
+            for t in ts {
+                if g.over {
+                    break;
+                }
+                let alive = match t {
+                    crate::human::Target::Perm(m) => g.perm(m).on_bf,
+                    crate::human::Target::Player(q) => g.player(q).alive,
+                };
+                if alive && x > 0 {
+                    crate::human::choices::apply_damage(g, p, t, x, "Comet Storm", "burn")?;
+                }
             }
-        }
+            Ok(())
+        })?;
         crate::engine::life::check_state(g)?;
         return Ok("gy");
     }
     // the AI picks its targets; with none worth hitting the first opponent still takes it
     let mut tg = comet_targets(g, p, x, n, None);
     if tg.is_empty() {
-        if let Some(q) = g.opps(p).find(|&q| g.player(q).alive) {
+        if let Some(&q) = crate::engine::choice::target_opps(g, p).first() {
             tg.push((Tgt::Face(q), 0.0, false));
         }
     }
-    for (t, _, _) in tg {
-        if g.over {
-            break;
-        }
-        match t {
-            Tgt::Face(q) => {
-                if g.player(q).alive && x > 0 {
-                    crate::glog!(g, "      {} takes {x}", g.player(q).name);
-                    lose_life(g, q, x, Some(p), "burn", None)?;
+    // one damage event: the deaths are simultaneous
+    crate::engine::removal::at_once(g, |g| {
+        for &(t, _, _) in &tg {
+            if let Tgt::Perm(m) = t {
+                if g.perm(m).on_bf && !crate::engine::damage::ward(g, p, m)? {
+                    return Ok(());
                 }
             }
-            Tgt::Perm(m) if g.perm(m).on_bf && g.is_creature(m) => {
-                apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
-            }
-            Tgt::Perm(m) if g.perm(m).on_bf => {
-                let l = g.perm(m).loyalty.unwrap_or(0) - x;
-                g.perm_mut(m).loyalty = Some(l.max(0));
-                if l <= 0 {
-                    die(g, m, "sba")?;
-                }
-            }
-            Tgt::Perm(_) => {}
         }
-    }
+        for (t, _, _) in tg {
+            if g.over {
+                break;
+            }
+            match t {
+                Tgt::Face(q) => {
+                    if g.player(q).alive && x > 0 {
+                        crate::glog!(g, "      {} takes {x}", g.player(q).name);
+                        lose_life(g, q, x, Some(p), "burn", None)?;
+                    }
+                }
+                Tgt::Perm(m) if g.perm(m).on_bf && g.is_creature(m) => {
+                    apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
+                }
+                Tgt::Perm(m) if g.perm(m).on_bf => {
+                    crate::engine::damage::planeswalker(g, p, None, m, x, None)?;
+                }
+                Tgt::Perm(_) => {}
+            }
+        }
+        Ok(())
+    })?;
     crate::engine::life::check_state(g)?;
     Ok("gy")
+}
+
+/// the mana worth keeping back from an X spell for ward {N}: none, or what the first few warded targets ask together
+fn ward_reserves(g: &Game, p: PlayerId, spare: i32) -> Vec<i32> {
+    let mut wards: Vec<i32> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter())
+        .map(|&m| if g.perm(m).phased { 0 } else { crate::engine::ward::mana_ward(g, m) as i32 })
+        .filter(|&w| w > 0)
+        .collect();
+    wards.sort_unstable();
+    let mut out = vec![0];
+    let mut sum = 0;
+    for w in wards.into_iter().take(3) {
+        sum += w;
+        if sum < spare {
+            out.push(sum);
+        }
+    }
+    out
 }
 
 /// the AI's (X, kicks) for Comet Storm with all its mana: the split that scores best (kills first), ties to more X
@@ -464,13 +508,18 @@ fn comet_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(i32, u32, f64, i32)> 
     // X and the kicks are both generic mana in the cost: `cost_of_x` prices their sum (a reducer applies to it)
     let spare = crate::ai::brain::max_x(g, p, c, 1, false);
     let mut best: Option<(i32, u32, f64, i32)> = None;
-    for k in 0..spare.max(0) {
-        let x = spare - k;
-        let tg = comet_targets(g, p, x, 1 + k as usize, Some(c));
-        let score: f64 = tg.iter().map(|t| t.1).sum();
-        let kills = tg.iter().filter(|t| t.2).count() as i32;
-        if best.is_none_or(|b| score > b.2) {
-            best = Some((x, k as u32, score, kills));
+    // all of it, or with some kept back for the wards of what it aims at
+    for keep in ward_reserves(g, p, spare) {
+        for k in 0..(spare - keep).max(0) {
+            let x = spare - keep - k;
+            let paid = crate::engine::ward::once_paid(g, p, |g| crate::ai::brain::pay_x(g, p, c, x + k, 1, false));
+            let Some(paid) = paid else { continue };
+            let tg = comet_targets(&paid, p, x, 1 + k as usize, Some(c));
+            let score: f64 = tg.iter().map(|t| t.1).sum();
+            let kills = tg.iter().filter(|t| t.2).count() as i32;
+            if best.is_none_or(|b| score > b.2) {
+                best = Some((x, k as u32, score, kills));
+            }
         }
     }
     best

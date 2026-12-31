@@ -21,7 +21,7 @@ const NOCTIS: &str = "Noctis, Prince of Lucis";
 const RONA: &str = "Rona, Sheoldred's Faithful";
 
 fn game() -> Game {
-    let mut g = table(&["noctis_retired", "mikaeus", "molecule_man"]);
+    let mut g = table(&["noctis_retired", "mikaeus_retired", "molecule_man"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);
@@ -497,10 +497,12 @@ fn lurrus_refreshes_on_a_consecutive_extra_turn() {
     let stamp = g.turn_stamp();
     g.step = Step::End;
     turn::end_step(&mut g, P0).unwrap();
-    // an extra turn right after this one: the round and the active player are the same, the stamp repeats
+    // an extra turn right after this one: the round and the active player are the same
     g.step = Step::Start;
     turn::step_start(&mut g, P0).unwrap();
-    assert_eq!(g.turn_stamp(), stamp, "the actual consecutive-turn stamp collision");
+    let now = g.turn_stamp();
+    assert_eq!((now.round, now.active), (stamp.round, stamp.active), "an extra turn: the same round and player");
+    assert_ne!(now, stamp, "and a new turn all the same");
     assert!(!gycast::used_this_turn(&g, l), "a new turn: Lurrus may be used again");
     assert!(gycast::ways(&g, P0, b).iter().any(|w| matches!(w.way, Way::Lurrus(m) if m == l)));
 }

@@ -16,7 +16,7 @@ const R: PlayerId = PlayerId(2);
 const KRRIK: &str = "K'rrik, Son of Yawgmoth";
 
 fn board() -> Game {
-    let mut g = table(&["mikaeus", "cloud", "yshtola"]);
+    let mut g = table(&["mikaeus_retired", "cloud", "yshtola"]);
     g.round = 6;
     (g.active, g.step) = (Some(P), Step::Main1);
     for q in [P, Q, R] {
@@ -1007,7 +1007,7 @@ fn the_memo_is_checked_against_a_fresh_trial() {
     guards::RECHECK_RESERVE.store(true, Ordering::Relaxed);
     let before = guards::RESERVE_RECHECKED.load(Ordering::Relaxed);
     for seed in [4, 5, 6] {
-        sim_core::testkit::play(&["mikaeus", "cloud", "yshtola", "seph"], seed, false);
+        sim_core::testkit::play(&["mikaeus_retired", "cloud", "yshtola", "seph"], seed, false);
     }
     let mut g = board();
     perm(&mut g, P, "Phyrexian Arena");
@@ -1050,18 +1050,21 @@ fn a_kill_claim_reads_the_blockers_damage_after_gisela() {
 
 #[test]
 fn a_kill_claim_reads_what_removes_the_blocker_after_gisela() {
-    // Gisela, Q's: the first striker's 6 is halved to 3 on the 4/4 blocker, which lives and kills it: nothing tramples over
+    // Gisela, Q's: 4 of the first striker's 6 are assigned to the 4/4 blocker (halved to 2: it lives and kills it) and 2
+    // go past it in the same step (halved to 1): that is all Q takes
     let mut g = board();
     g.step = Step::Combat;
     let gis = perm(&mut g, Q, "Gisela, Blade of Goldnight");
     g.perm_mut(gis).tapped = true;
-    g.player_mut(Q).life = 1;
     let a = body(&mut g, P, 6, 4);
     with_kws(&mut g, a, 2 | 4); // trample, first strike
     let b = body(&mut g, Q, 4, 4);
-    let claimed = lethal::finishes_through(&g, P, Q, &[a], None);
-    combat::resolve_blocks(&mut g, P, vec![a], Q, vec![(a, b)], &mut 0).unwrap();
-    life::check_state(&mut g).unwrap();
-    assert!(!claimed || !g.player(Q).alive, "claimed, and the defender is at {}", g.player(Q).life);
-    assert!(!claimed, "a blocker that lives through the first strike is read as removed");
+    for (life_, kill) in [(1, true), (2, false)] {
+        let mut h = g.clone();
+        h.player_mut(Q).life = life_;
+        let claimed = lethal::finishes_through(&h, P, Q, &[a], None);
+        combat::resolve_blocks(&mut h, P, vec![a], Q, vec![(a, b)], &mut 0).unwrap();
+        life::check_state(&mut h).unwrap();
+        assert_eq!((claimed, !h.player(Q).alive), (kill, kill), "at {life_} life");
+    }
 }

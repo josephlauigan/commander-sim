@@ -645,9 +645,9 @@ fn planeswalker_minus_ability_at_or_above_starting_loyalty_gives_no_role() {
     // ASCII hyphen-minus is accepted as a minus too
     let a = walker("3", &["-3: Destroy target creature.", "-2: Counter target spell."]);
     assert_eq!(roles_sorted(&a), ["counter"], "{a:?}");
-    // a loyalty of 0 never makes a cost 0 line an ultimate ("0:" is not a minus), and -0 is
-    let a = walker("0", &["0: Draw two cards.", "+1: Counter target spell."]);
-    assert_eq!(roles_sorted(&a), ["counter", "draw"], "{a:?}");
+    // a printed loyalty of 0 is set as the card enters (Dakkon), so no minus ability is known to be an ultimate
+    let a = walker("0", &["0: Draw two cards.", "+1: Counter target spell.", "−3: Destroy target creature."]);
+    assert_eq!(roles_sorted(&a), ["counter", "draw", "removal"], "{a:?}");
 }
 
 #[test]
@@ -936,7 +936,11 @@ fn real_index_fresh() -> Index {
 }
 fn real_map() -> &'static roles::RoleMap {
     static M: OnceLock<roles::RoleMap> = OnceLock::new();
-    M.get_or_init(|| roles::generate(real_index(), "").unwrap())
+    // with the hand overrides: the index is stamped with them, so a table without them does not attach
+    M.get_or_init(|| roles::generate(real_index(), &real_overrides()).unwrap())
+}
+fn real_overrides() -> String {
+    std::fs::read_to_string(repo_root().join("data/knowledge/roles_overrides.toml")).unwrap()
 }
 
 #[test]
@@ -984,10 +988,10 @@ fn real_catalog_generation_is_independent_of_catalog_order() {
     std::fs::write(&p, serde_json::to_vec(&doc).unwrap()).unwrap();
     let shuffled = Index::load(&p).unwrap();
     let a = roles::bytes(real_map()).unwrap();
-    let b = roles::bytes(&roles::generate(&shuffled, "").unwrap()).unwrap();
+    let b = roles::bytes(&roles::generate(&shuffled, &real_overrides()).unwrap()).unwrap();
     assert!(a == b, "role table depends on catalog order");
     // and a second pass over the same index is identical
-    assert!(a == roles::bytes(&roles::generate(real_index(), "").unwrap()).unwrap());
+    assert!(a == roles::bytes(&roles::generate(real_index(), &real_overrides()).unwrap()).unwrap());
 }
 
 #[test]
@@ -1015,7 +1019,8 @@ fn real_catalog_evidence_never_comes_from_land_backs_prepare_bodies_or_ultimates
                 bad.push(format!("{}: {role} cites an MDFC land back", c.raw.name));
             }
         }
-        for (role, e) in &a.evidence {
+        // a hand patch cites no line
+        for (role, e) in a.evidence.iter().filter(|(_, e)| e.source == roles::Source::Rule) {
             let (face, line) = lines[e.line.unwrap()];
             let loyalty = face
                 .and_then(|i| c.raw.card_faces.as_ref()?.get(i)?.loyalty.as_deref())
@@ -1024,7 +1029,7 @@ fn real_catalog_evidence_never_comes_from_land_backs_prepare_bodies_or_ultimates
             let cost =
                 line.strip_prefix(['−', '-']).and_then(|s| s.split_once(':')).and_then(|(c, _)| c.parse::<u32>().ok());
             if let (Some(l), Some(cost)) = (loyalty, cost) {
-                if cost >= l {
+                if l > 0 && cost >= l {
                     bad.push(format!("{}: {role} cites ultimate {line:?} (loyalty {l})", c.raw.name));
                 }
             }
@@ -2409,7 +2414,7 @@ fn taxonomy_ids_match_the_classifier_and_every_rule_names_a_taxonomy_role() {
     assert_eq!(rule_ids.len(), RULES.len(), "rule ids must be unique");
     // every rule's role has at least one rule and roles.json evidence can only cite these ids
     for id in IDS {
-        assert!(RULES.iter().any(|r| r.role == id), "role {id} has no rule (stax/finisher etc. are rule-backed too)");
+        assert!(RULES.iter().any(|r| r.role == id), "role {id}: rule-backed (stax/finisher too)");
     }
     assert!(roles::check_role("ramp").is_ok());
     for bad in ["", "RAMP", "ramp ", "Ramp"] {

@@ -7,7 +7,7 @@ use crate::flow::Res;
 use crate::hooks::{Call, Event};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::noncombat_damage;
-use crate::state::{DataKey, Game};
+use crate::state::{DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 
 /// lose_life kinds that are damage (prevented by protection); 'drain' and 'other' are life loss. 'triggers' is mostly
@@ -25,6 +25,76 @@ pub const LIFE_CAP: i32 = 1 << 30;
 /// for the opponents who lose life together
 pub fn loss_event_key(g: &Game) -> (i64, i64) {
     (g.work as i64, g.stack_pushes as i64)
+}
+
+/// Would losing n life put q out of the game? The question behind every drain chosen to kill (for damage ask
+/// `damage_kills`): a life total that can't change loses nothing, and a player who can't lose stays in, Phyrexian
+/// Unlife's controller at 0 or less life included. Bloodletter of Aclazotz doubles the loss.
+pub fn would_die(g: &Game, q: PlayerId, n: i32) -> bool {
+    let x = g.player(q);
+    !x.life_locked
+        && x.life <= crate::impls::t45_edgar::bloodletter(g, q, n)
+        && !crate::impls::t0_giada::cant_lose(g, q)
+        && !crate::impls::tymna_cards::unlife(g, q)
+}
+
+/// Would n damage from `actor`'s permanent `from` (None: a spell or ability with no permanent) put q out of the game?
+/// The question behind every burn and ping chosen to kill: what is really dealt, and where it goes.
+pub fn damage_kills(g: &Game, actor: Option<PlayerId>, from: Option<PermId>, q: PlayerId, n: i32) -> bool {
+    if crate::engine::damage::source_prevented(g, from, false) || crate::impls::t12_lightpaws::pariah_of(g, q).is_some()
+    {
+        return false;
+    }
+    let n = crate::engine::damage::amount(g, actor, from, q, n);
+    if from.is_some_and(|s| crate::engine::combat::kw(g, s, "infect")) {
+        return poison_kills(g, actor.unwrap_or(q), q, n);
+    }
+    amount_kills(g, actor, q, n)
+}
+
+/// `damage_kills` for an amount the multipliers have already been applied to (attackers' damage, added up)
+pub fn amount_kills(g: &Game, actor: Option<PlayerId>, q: PlayerId, n: i32) -> bool {
+    if n <= 0 || prevents_damage(g, q, actor) || crate::impls::t12_lightpaws::pariah_of(g, q).is_some() {
+        return false;
+    }
+    let x = g.player(q);
+    if x.life <= 0 && crate::impls::tymna_cards::unlife(g, q) {
+        // Phyrexian Unlife: the damage is dealt as poison counters
+        let k = repl::counters(g, actor.unwrap_or(q), repl::On::Player(q), repl::Ctr::Poison, n, repl::Path::POISON);
+        return repl::poison_ok(g, q)
+            && (x.poison as i32).saturating_add(k) >= 10
+            && !crate::impls::t0_giada::cant_lose(g, q);
+    }
+    let mut left = n;
+    if x.life >= 1 && crate::impls::alela::serra_floor(g, q, &mut left) {
+        return false;
+    }
+    if crate::impls::t6_stax::grace_active(g, q) {
+        return false; // Angel's Grace: damage leaves 1 life
+    }
+    would_die(g, q, left)
+}
+
+/// The face a burn or drain takes when it kills nobody: the lowest life among those it can still take from, else the
+/// lowest (it has to aim somewhere)
+pub fn lowest_face(g: &Game, faces: &[PlayerId]) -> Option<PlayerId> {
+    let spared = |q: PlayerId| g.player(q).life_locked || crate::impls::t0_giada::cant_lose(g, q);
+    faces.iter().copied().min_by_key(|&q| (spared(q), g.player(q).life))
+}
+
+fn poison_kills(g: &Game, by: PlayerId, q: PlayerId, n: i32) -> bool {
+    n > 0
+        && !prevents_damage(g, q, Some(by))
+        && repl::poison_ok(g, q)
+        && (g.player(q).poison as i32).saturating_add(repl::counters(
+            g,
+            by,
+            repl::On::Player(q),
+            repl::Ctr::Poison,
+            n,
+            repl::Path::POISON,
+        )) >= 10
+        && !crate::impls::t0_giada::cant_lose(g, q)
 }
 
 /// p loses n life (or is dealt n damage) from src. Python's `lose_life`.
@@ -63,27 +133,43 @@ pub fn lose_life_dealt(
     }
     let damage = damage.unwrap_or(DAMAGE_KINDS.contains(&kind));
     let mut n = n;
-    if damage && let Some(s) = src.filter(|&s| s != p) {
-        // Fiery Emancipation: triple damage, once per copy (--- Tiers 4/5 (winota): Angrath's Marauders: double)
-        n = n.saturating_mul(crate::engine::combat::fiery(g, s));
-    }
     if damage {
-        n = n.saturating_mul(stagger_mult(g, p)); // Lightning, Army of One
-    }
-    if damage && kind != "combat" {
-        n = crate::impls::t3_aurelia::gisela_scale(g, p, n); // Gisela, Blade of Goldnight (combat.rs scales combat damage)
-    }
-    let dealt_n = n; // the damage dealt: Bloodletter's doubling below is of the life lost
-    let noncombat = damage && kind != "combat"; // raises `Event::DamageOpp` when it reaches p
-    let infect = noncombat && noncombat_damage::infects(g);
-    if locked {
-        // the life total can't change: nothing is lost, but damage that is not prevented was dealt
-        if !damage || prevents_damage(g, p, src) {
+        // (the permanent dealing it, where the caller says: `Game::damage_src`)
+        if crate::engine::damage::source_prevented(g, g.damage_src, kind == "combat") {
             return Ok(0);
         }
-        if infect {
-            noncombat_damage::infect(g, src, p, dealt_n);
+        n = crate::engine::damage::chosen_amount(g, src, g.damage_src, p, n)?;
+        if n <= 0 {
+            return Ok(0);
         }
+    }
+    let dealt_n = n; // the damage dealt: Bloodletter's doubling below is of the life lost
+    if damage && prevents_damage(g, p, src) {
+        g.player_mut(p).stat("dmg_prevented", n as i64);
+        crate::glog!(g, "    {} damage to {} is prevented", n, g.player(p).name);
+        return Ok(0);
+    }
+    let noncombat = damage && kind != "combat"; // raises `Event::DamageOpp` when it reaches p
+    if damage && noncombat_damage::infects(g) {
+        // poison counters instead of life loss (CR 120.3b), a locked life total or not
+        if noncombat && crate::impls::t12_lightpaws::pariah_take(g, p, dealt_n) {
+            crate::impls::t12_lightpaws::pariah_finish(g)?;
+            return Ok(dealt_n);
+        }
+        noncombat_damage::infect(g, src, p, dealt_n);
+        if noncombat {
+            noncombat_marks(g, p, src, dealt_n)?;
+            noncombat_damage::dealt(g, src, p, dealt_n)?;
+            check_state(g)?;
+        }
+        return Ok(dealt_n);
+    }
+    if locked {
+        // the life total can't change: nothing is lost, but damage that is not prevented was dealt
+        if !damage {
+            return Ok(0);
+        }
+        crate::impls::tymna_cards::unlife_infect(g, src.unwrap_or(p), p, dealt_n);
         if noncombat {
             noncombat_marks(g, p, src, dealt_n)?;
             noncombat_damage::dealt(g, src, p, dealt_n)?;
@@ -101,13 +187,6 @@ pub fn lose_life_dealt(
         crate::impls::t12_lightpaws::pariah_finish(g)?; // --- Tiers 1/2 (lightpaws): Pariah
         return Ok(dealt);
     }
-    if infect {
-        noncombat_damage::infect(g, src, p, dealt_n); // poison counters instead of life loss
-        noncombat_marks(g, p, src, dealt_n)?;
-        noncombat_damage::dealt(g, src, p, dealt_n)?;
-        check_state(g)?;
-        return Ok(dealt);
-    }
     if damage && crate::impls::alela::serra_floor(g, p, &mut n) {
         if noncombat {
             noncombat_marks(g, p, src, dealt_n)?;
@@ -118,7 +197,8 @@ pub fn lose_life_dealt(
     if damage && kind != "combat" {
         g.player_mut(p).nc_dmg_this = true;
     }
-    if damage && crate::impls::tymna_cards::unlife_infect(g, p, n) {
+    // (as many counters as the damage dealt: Bloodletter doubles a life loss, and there is none)
+    if damage && crate::impls::tymna_cards::unlife_infect(g, src.unwrap_or(p), p, dealt_n) {
         if noncombat {
             noncombat_marks(g, p, src, dealt_n)?;
             noncombat_damage::dealt(g, src, p, dealt_n)?;
@@ -138,7 +218,7 @@ pub fn lose_life_dealt(
     let before = pl.lost_turn.filter(|x| x.0 == st).map_or(0, |x| x.1);
     pl.lost_turn = Some((st, before.saturating_add(n))); // Bloodsoaked Insight, Archfiend, Y'shtola
     if !g.hooks.is_empty() && n > 0 {
-        hooks::fire_trigger(g, Event::LoseLife, Call::Life { p, n })?;
+        hooks::fire_trigger(g, Event::LoseLife, Call::Life { p, n, first: false })?;
     }
     match src {
         Some(s) if s != p => {
@@ -167,32 +247,112 @@ pub fn lose_life_dealt(
     Ok(dealt)
 }
 
-/// the damage `n` from p's permanent `src` (if any) to the creature `m` as it is dealt: Fiery Emancipation, Stagger and
-/// Gisela change the amount, and damage that is prevented (a prevention effect on `m`, protection, a source whose damage
+/// the damage `n` from p's permanent `src` (if any) to the creature `m` as it is dealt: `damage::amount` changes the
+/// amount, and damage that is prevented (a prevention effect on `m`, protection, a source whose damage
 /// is prevented) is 0. Lifelink gains this, however much toughness `m` has. Only Old Fat Spider's prevention of all of a
 /// creature's damage applies (not the combat-only fogs: this is not combat damage).
 pub fn creature_damage(g: &Game, actor: PlayerId, src: Option<PermId>, m: PermId, n: i32) -> i32 {
     if n <= 0 {
         return 0;
     }
-    let owner = g.perm(m).owner;
-    let mut n = n;
-    if actor != owner {
-        n = n.saturating_mul(crate::engine::combat::fiery(g, actor));
-    }
-    n = n.saturating_mul(stagger_mult(g, owner));
-    n = crate::impls::t3_aurelia::gisela_scale(g, owner, n);
-    if repl::no_damage(g, m) || repl::tajic_prevents(g, m) {
-        return 0;
-    }
-    if let Some(s) = src
-        && ((!g.unpreventable() && crate::impls::mine::damage_prevented(g, s))
-            || crate::engine::values::protected_from(g, m, crate::engine::values::colors_of(g, s))
-            || crate::cardcode::prot_vs(g, m, s))
-    {
+    let n = crate::engine::damage::amount(g, Some(actor), src, g.perm(m).owner, n);
+    if damage_is_prevented(g, src, m) {
         return 0;
     }
     n
+}
+
+fn chosen_creature_damage(g: &Game, actor: PlayerId, src: Option<PermId>, m: PermId, n: i32) -> Res<i32> {
+    if damage_is_prevented(g, src, m) {
+        return Ok(0);
+    }
+    crate::engine::damage::chosen_amount(g, Some(actor), src, g.perm(m).owner, n)
+}
+
+/// is all damage from `src` to creature m prevented: by what protects m, what silences the source, or protection?
+pub fn damage_is_prevented(g: &Game, src: Option<PermId>, m: PermId) -> bool {
+    repl::no_damage(g, m)
+        || repl::tajic_prevents(g, m)
+        || repl::dovin(g, m) // (a spell's damage too; `prot_vs` below covers a permanent's)
+        || src.is_some_and(|s| {
+            crate::engine::damage::source_prevented(g, Some(s), false)
+                || crate::engine::values::protected_from(g, m, crate::engine::values::colors_of(g, s))
+                || crate::cardcode::prot_vs(g, m, s)
+        })
+}
+
+/// does s deal damage with deathtouch, printed or granted?
+pub fn has_deathtouch(g: &Game, s: PermId) -> bool {
+    g.perm(s).dt || crate::engine::chars::has_keyword(g, s, "deathtouch")
+}
+
+/// the toughness creature m has left once the damage marked on it is counted
+pub fn toughness_left(g: &Game, m: PermId) -> i32 {
+    crate::engine::values::etgh(g, m).saturating_sub(marked(g, m))
+}
+
+/// `n` damage from `src` aimed at creature m, a target: when it would destroy it, a removal (`removal_damage`: ward, the
+/// owner's protection answers); otherwise ward, and dealt and marked as any damage. Returns the damage dealt, what
+/// lifelink reads. Every "n damage to" one creature comes here or to `removal_damage`.
+/// `spell`: the spell the damage is part of, if any (a protection may answer the spell itself).
+pub fn aimed_damage(
+    g: &mut Game,
+    actor: PlayerId,
+    src: Option<PermId>,
+    m: PermId,
+    n: i32,
+    spell: Option<CardId>,
+) -> Res<i32> {
+    if crate::engine::damage::is_walker(g, m) {
+        return removal_damage(g, actor, src, m, n, spell); // loyalty, not toughness
+    }
+    let d = creature_damage(g, actor, src, m, n);
+    if d <= 0 {
+        // (ward triggers on being targeted, whatever becomes of the damage)
+        if crate::engine::damage::ward(g, actor, m)? {
+            crate::glog!(g, "    the damage to {} is prevented", g.perm(m).name);
+        }
+        return Ok(0);
+    }
+    if d >= toughness_left(g, m) || src.is_some_and(|s| has_deathtouch(g, s)) {
+        return removal_damage(g, actor, src, m, n, spell);
+    }
+    if !crate::engine::damage::ward(g, actor, m)? {
+        return Ok(0);
+    }
+    damage_creatures(g, actor, src, &[(m, n)])
+}
+
+/// `n` damage from `src` (what is dealt, after prevention and doubling) lands on creature m (CR 120.3): -1/-1 counters
+/// from a source with wither or infect, marked damage otherwise. The caller then calls `damaged_creature`
+pub fn put_damage(g: &mut Game, src: Option<PermId>, m: PermId, n: i32) {
+    match src.filter(|&s| crate::engine::combat::kw(g, s, "wither") || crate::engine::combat::kw(g, s, "infect")) {
+        // (the source's controller puts them: their Vorinclex and the like change the number, not the creature's)
+        Some(s) => {
+            repl::put_counters(g, g.perm(s).owner, m, -n);
+        }
+        None => mark(g, m, n),
+    }
+}
+
+/// `n` damage from `src` to creature m, one part of an event whose deaths the caller brings about (a sweeper): has
+/// it done m in?
+pub fn strike(g: &mut Game, actor: PlayerId, src: Option<PermId>, m: PermId, n: i32) -> Res<bool> {
+    let d = chosen_creature_damage(g, actor, src, m, n)?;
+    if d <= 0 {
+        return Ok(false);
+    }
+    let deathtouch = src.is_some_and(|s| has_deathtouch(g, s));
+    put_damage(g, src, m, d);
+    crate::impls::t0_giada::damaged_in_wipe(g, m, d)?;
+    crate::impls::smaug::impenetrable_damaged(g, m, d)?;
+    Ok(deathtouch || toughness_left(g, m) <= 0)
+}
+
+/// what creature m's own card does when it is dealt damage
+pub fn damaged_creature(g: &mut Game, m: PermId, n: i32) -> Res {
+    crate::impls::t0_giada::damaged(g, m, n)?; // Metropolis Reformer
+    crate::impls::smaug::impenetrable_damaged(g, m, n)
 }
 
 /// `apply_removal(.., "dmgN")`, returning the damage it dealt to `m` (0 when ward, a protection response or a
@@ -206,24 +366,151 @@ pub fn removal_damage(
     n: i32,
     spell: Option<CardId>,
 ) -> Res<i32> {
-    let dealt = creature_damage(g, actor, src, m, n);
-    if g.perm(m).on_bf && crate::engine::values::indestructible(g, m) {
-        // `apply_removal` stops at "indestructible" before it pays ward: an untargetable creature is no target, and an
-        // opponent's ability pays the ward here (a ward it can't pay counters the ability)
-        let owner = g.perm(m).owner;
-        if crate::engine::values::untargetable(g, m) || (actor != owner && !crate::engine::ward::pay_ward(g, actor, m)?)
-        {
-            return Ok(0);
-        }
-    }
     let prev = g.last_removed.take();
-    crate::engine::removal::apply_removal(g, Some(actor), m, &format!("dmg{n}"), spell)?;
-    let hit = g.last_removed.is_some();
-    if !hit {
+    let outer = (std::mem::replace(&mut g.damage_src, src), std::mem::take(&mut g.damage_dealt));
+    let r = crate::engine::removal::apply_removal(g, Some(actor), m, &format!("dmg{n}"), spell);
+    let dealt = std::mem::replace(&mut g.damage_dealt, outer.1);
+    g.damage_src = outer.0;
+    r?;
+    if g.last_removed.is_none() {
         g.last_removed = prev;
     }
-    let indestructible = g.perm(m).on_bf && crate::engine::values::indestructible(g, m);
-    Ok(if hit || indestructible { dealt } else { 0 })
+    Ok(dealt)
+}
+
+/// the damage marked on creature m this turn (CR 120.3): it stays until the cleanup step, whatever dealt it, for every
+/// combat of the turn
+pub fn marked(g: &Game, m: PermId) -> i32 {
+    match g.perm(m).data.get(DataKey::Marked) {
+        Some(Val::List(v)) if v.len() == 2 && v[0] == Val::Stamp(g.turn_stamp()) => v[1].int() as i32,
+        _ => 0,
+    }
+}
+
+/// mark n more damage on creature m (it wears off with the turn)
+pub fn mark(g: &mut Game, m: PermId, n: i32) {
+    if n <= 0 {
+        return;
+    }
+    let total = marked(g, m).saturating_add(n);
+    let st = g.turn_stamp();
+    g.perm_mut(m).data.set(DataKey::Marked, Val::List(vec![Val::Stamp(st), Val::Int(total as i64)]));
+}
+
+/// the damage is removed from creature m (it regenerated, or its umbra was destroyed in its place)
+pub fn unmark(g: &mut Game, m: PermId) {
+    g.perm_mut(m).data.remove(DataKey::Marked);
+}
+
+/// Several creatures dealt damage at once, `n` each from actor's `src` (CR 120.3, 704.3): every amount is dealt and kept
+/// on its creature first, then those with lethal damage marked die together. Returns the damage dealt, what lifelink
+/// reads. Every "damage to each creature" comes here.
+pub fn damage_creatures(g: &mut Game, actor: PlayerId, src: Option<PermId>, hits: &[(PermId, i32)]) -> Res<i32> {
+    let from: Vec<(Option<PermId>, PermId, i32)> = hits.iter().map(|&(m, n)| (src, m, n)).collect();
+    Ok(damage_by_sources(g, actor, &from)?.into_iter().fold(0, i32::saturating_add))
+}
+
+/// `damage_creatures` with a source for each amount (several creatures of actor's dealing damage at the same time).
+/// Returns what each amount dealt.
+pub fn damage_by_sources(g: &mut Game, actor: PlayerId, hits: &[(Option<PermId>, PermId, i32)]) -> Res<Vec<i32>> {
+    let mut each = vec![0; hits.len()];
+    // (creature, damage dealt to it, was some of it deathtouch)
+    let mut dealt: Vec<(PermId, i32, bool)> = vec![];
+    for (i, &(src, m, n)) in hits.iter().enumerate() {
+        if !g.perm(m).on_bf || g.perm(m).phased || !g.is_creature(m) {
+            continue;
+        }
+        let deathtouch = src.is_some_and(|s| has_deathtouch(g, s));
+        let d = chosen_creature_damage(g, actor, src, m, n)?;
+        if d > 0 {
+            put_damage(g, src, m, d);
+            each[i] = d;
+            match dealt.iter_mut().find(|x| x.0 == m) {
+                Some(x) => (x.1, x.2) = (x.1.saturating_add(d), x.2 || deathtouch),
+                None => dealt.push((m, d, deathtouch)),
+            }
+        }
+    }
+    for &(m, d, _) in &dealt {
+        damaged_creature(g, m, d)?;
+    }
+    let batch = crate::engine::removal::batch_begin(g);
+    g.resolving += 1; // nothing their deaths trigger resolves before all of them have died
+    let prev = g.destroyer.replace(actor);
+    let r = (|| -> Res {
+        for &(m, d, deathtouch) in &dealt {
+            if !g.perm(m).on_bf || !(deathtouch || toughness_left(g, m) <= 0) {
+                continue;
+            }
+            // (-1/-1 counters may have left it no toughness: not a destruction, CR 704.5f)
+            let cause = if crate::engine::values::etgh(g, m) <= 0 { "sba" } else { "destroy" };
+            if (cause == "sba" || !crate::engine::values::indestructible(g, m)) && !crate::engine::damage::dying(g, m) {
+                let (name, owner) = (g.perm(m).name, g.perm(m).owner);
+                crate::glog!(g, "    {name} ({}) is dealt {d} damage and dies", g.player(owner).name);
+            }
+            let by = g.destroyer;
+            crate::engine::damage::kill(g, m, crate::sym::intern(cause), by, false, false)?;
+        }
+        Ok(())
+    })();
+    g.destroyer = prev;
+    g.resolving -= 1;
+    crate::engine::removal::batch_end(g, batch);
+    r?;
+    check_state(g)?;
+    flush_waiting(g)?;
+    Ok(each)
+}
+
+/// Several creatures get -n/-n at once, `n` each, until end of turn (`counters`: as -1/-1 counters): all of them are
+/// changed first, then those left with no toughness die together (CR 704.3). Every "creatures get -X/-X" comes here.
+pub fn shrink_creatures(g: &mut Game, hits: &[(PermId, i32)], counters: bool) -> Res {
+    for &(m, n) in hits {
+        if !g.perm(m).on_bf || g.perm(m).phased || !g.is_creature(m) || n <= 0 {
+            continue;
+        }
+        if counters {
+            repl::put_plus(g, m, -n);
+        } else {
+            let x = g.perm_mut(m);
+            x.eot_pt = (x.eot_pt.0 - n, x.eot_pt.1 - n);
+        }
+    }
+    die_without_toughness(g, &hits.iter().map(|x| x.0).collect::<Vec<_>>())?;
+    check_state(g)?;
+    flush_waiting(g)
+}
+
+/// those of `ms` with toughness 0 or less die, all at once (CR 704.3, 704.5f: indestructible does not save them)
+pub fn die_without_toughness(g: &mut Game, ms: &[PermId]) -> Res {
+    if crate::engine::damage::look_later(g, ms) {
+        return Ok(()); // the damage event under way looks once all of it is dealt
+    }
+    // (a check inside combat damage or a wipe belongs to that event)
+    let opened = g.cur_batch.is_none().then(|| crate::engine::removal::batch_begin(g));
+    g.resolving += 1; // nothing their deaths trigger resolves before all of them have died
+    let r = (|| -> Res {
+        for &m in ms {
+            if g.perm(m).on_bf && !g.perm(m).phased && g.is_creature(m) && crate::engine::values::etgh(g, m) <= 0 {
+                crate::glog!(g, "    {} has toughness 0 or less and dies", g.perm(m).name);
+                crate::engine::zones::die(g, m, "sba")?;
+            }
+        }
+        Ok(())
+    })();
+    g.resolving -= 1;
+    if let Some(prev) = opened {
+        crate::engine::removal::batch_end(g, prev);
+    }
+    r
+}
+
+/// what the deaths of a batch triggered resolves now, unless something is still resolving
+fn flush_waiting(g: &mut Game) -> Res {
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
 }
 
 /// does the permanent `src` have lifelink now (printed, granted until end of turn or by a static such as Sorin's)?
@@ -267,8 +554,8 @@ pub fn prevents_damage(g: &Game, p: PlayerId, src: Option<PlayerId>) -> bool {
     if crate::impls::cloud::judgment_shield(g, p, src) {
         return true; // Judgment of Alexander: from sources an opponent controls
     }
-    if !g.hooks.is_empty() && src != Some(p) && hooks::any_prevent_damage(g, p) {
-        return true; // Solitary Confinement
+    if !g.hooks.is_empty() && hooks::any_prevent_damage(g, p) {
+        return true; // Solitary Confinement: all damage to its controller, their own sources' too
     }
     // protection from everything stops damage from every source, our own included (Pestilence, Ancient Tomb)
     g.player(p).ring_prot
@@ -285,14 +572,16 @@ pub fn gain(g: &mut Game, p: PlayerId, n: i32) -> Res {
     let pl = g.player_mut(p);
     pl.life = pl.life.saturating_add(n).clamp(-LIFE_CAP, LIFE_CAP);
     // (recorded with no hooked permanent out too: infusion cards cast later this turn read it)
+    let mut first = false;
     if n > 0 {
         let st = g.turn_stamp();
         let pl = g.player_mut(p);
         let before = pl.gained_turn.filter(|x| x.0 == st).map_or(0, |x| x.1);
+        first = before == 0;
         pl.gained_turn = Some((st, before.saturating_add(n).min(LIFE_CAP))); // huge gains (Exquisite Blood off doubled damage) stay in range
     }
     if !g.hooks.is_empty() {
-        hooks::fire_trigger(g, Event::GainLife, Call::Life { p, n })?;
+        hooks::fire_trigger(g, Event::GainLife, Call::Life { p, n, first })?;
     }
     if n > 0 {
         // --- Tiers 4/5 (heliod-zur): the compiled "whenever you gain life" triggers
@@ -308,6 +597,10 @@ pub fn check_state(g: &mut Game) -> Res {
         return Ok(());
     }
     g.tick()?;
+    if let Some(e) = g.dmg_event.as_mut() {
+        e.skipped = true; // nothing is looked at until all of the event's damage is dealt (`removal::at_once`)
+        return Ok(());
+    }
     if !g.hooks.is_empty() {
         hooks::fire_sba(g)?;
     }
@@ -348,6 +641,9 @@ pub fn check_state(g: &mut Game) -> Res {
             g.players[i].decked = false;
         }
     }
+    if g.players.iter().any(|q| !q.alive) {
+        crate::engine::control::drop_orphans(g)?;
+    }
     // the monarch left the game: the player whose turn it is becomes the monarch; if that player has left too, the next
     // one in turn order
     if let Some(m) = g.monarch.filter(|&m| !g.player(m).alive) {
@@ -368,35 +664,63 @@ pub fn check_state(g: &mut Game) -> Res {
     Ok(())
 }
 
+/// has creature m lethal damage marked on it (CR 704.5g)?
+fn lethal_marks(g: &Game, m: PermId) -> bool {
+    let n = marked(g, m);
+    n > 0 && n >= crate::engine::values::etgh(g, m) && !crate::engine::values::indestructible(g, m)
+}
+
 /// 704.5f: a creature with toughness 0 or less is put into its owner's graveyard, at every check (not only as it
 /// enters). `die(.., "sba")` ignores indestructible and regeneration. Cheap: the full `etgh` runs only for a creature
 /// whose stored toughness (base + counters + until-end-of-turn bonus) is below 6, since static effects shift it by
 /// a few points at most. Armies (amass) are skipped as on entering.
 fn sba_toughness(g: &mut Game) -> Res {
-    for i in 0..g.players.len() {
-        if !g.players[i].alive {
-            continue;
-        }
-        let doomed: Vec<_> = g.players[i]
-            .perms
-            .iter()
-            .copied()
-            .filter(|&m| {
-                let x = g.perm(m);
-                x.on_bf
-                    && !x.phased
-                    && !x.army
-                    && (x.tgh + x.plus + x.eot_pt.1 < 6 || x.eot_switch || x.eot_base.is_some())
-                    && g.is_creature(m)
-                    && crate::engine::values::etgh(g, m) <= 0
-            })
-            .collect();
+    // every player's doomed creatures die at the same time (704.3)
+    let doomed: Vec<_> = g
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| {
+            let x = g.perm(m);
+            if !x.on_bf || x.phased || !g.is_creature(m) {
+                return false;
+            }
+            // damage marked and now lethal (its toughness fell after it was dealt); a resolving effect or damage step
+            // finishes first
+            (!x.army
+                && (x.tgh + x.plus + x.eot_pt.1 < 6 || x.eot_switch || x.eot_base.is_some())
+                && crate::engine::values::etgh(g, m) <= 0)
+                || (g.resolving == 0 && lethal_marks(g, m))
+        })
+        .collect();
+    if doomed.is_empty() {
+        return Ok(());
+    }
+    // (a check inside combat damage or a wipe belongs to that event)
+    let opened = g.cur_batch.is_none().then(|| crate::engine::removal::batch_begin(g));
+    g.resolving += 1; // nothing their deaths trigger resolves before all of them have died
+    let r = (|| -> Res {
         for m in doomed {
             if g.perm(m).on_bf {
-                crate::glog!(g, "    {} has toughness 0 or less and dies", g.perm(m).name);
-                crate::engine::zones::die(g, m, "sba")?;
+                if crate::engine::values::etgh(g, m) <= 0 {
+                    crate::glog!(g, "    {} has toughness 0 or less and dies", g.perm(m).name);
+                    crate::engine::zones::die(g, m, "sba")?;
+                } else {
+                    crate::glog!(g, "    {} has lethal damage marked on it and dies", g.perm(m).name);
+                    crate::engine::zones::die(g, m, "destroy")?;
+                }
             }
         }
+        Ok(())
+    })();
+    g.resolving -= 1;
+    if let Some(prev) = opened {
+        crate::engine::removal::batch_end(g, prev);
+    }
+    r?;
+    if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
+        crate::engine::stack::flush_triggers(g)?;
     }
     Ok(())
 }
@@ -543,11 +867,7 @@ pub fn eliminate(g: &mut Game, p: PlayerId) {
     if !g.control_links.is_empty() {
         crate::engine::control::end_links(g);
     }
-    for m in std::mem::take(&mut g.player_mut(p).perms) {
-        g.perm_mut(m).on_bf = false;
-        g.perm_mut(m).data.remove(DataKey::PhaseInWith);
-    }
-    g.bf_ver += 1;
+    crate::engine::control::leave_game(g, p);
     if g.garland {
         crate::cardcode::garland_check(g); // Garland's steals from (or owned by) p end
     }

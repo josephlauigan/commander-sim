@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 1: High Bracket 2 / Low Bracket 3**. Axis: Aggro /
 
 - **Commander:** Isshin, Two Heavens as One
 - **Color identity:** White, Black, Red
+- **Bracket:** 2 under Wizards' 2026-12-14 Brackets update: no Game Changers, no two-card combos.
 - **Game Changers (0):** none
 - **Combos:** None. No two-card infinite; the extra combats (Aurelia, the Warleader, Karlach, Raiyuu) are finite, even doubled by Isshin.
 - **Lands:** 36 (19 nonbasic + 17 basic)

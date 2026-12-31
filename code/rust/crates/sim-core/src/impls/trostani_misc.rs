@@ -214,8 +214,7 @@ fn aetherflux_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
 fn still_kills(g: &Game, p: PlayerId, q: PlayerId) -> bool {
     g.player(p).life > 50
         && !g.player(p).life_locked
-        && crate::human::legal::player_targetable(g, q)
-        && !crate::engine::values::player_hexproof(g, q)
+        && crate::engine::values::may_target_player(g, p, q, crate::cards::Colors::NONE)
         && g.player(q).life <= 50
         && !crate::engine::life::prevents_damage(g, q, Some(p))
         && !crate::impls::t0_giada::cant_lose(g, q)
@@ -393,7 +392,7 @@ pub fn retreat_counters(g: &Game, p: PlayerId) -> bool {
     let hydras = g.player(p).perms.iter().filter(|&&m| live(g, m) && g.perm(m).name == "Kalonian Hydra").count() as f64;
     let grown = scourges * (non_hydra - 1.0).max(0.0) + hydras;
     let counters = mult * (creatures + grown);
-    let tokens = repl::tokens(g, p, 1) as f64;
+    let tokens = repl::creature_tokens(g, p, 1) as f64;
     let payoff = CAT_PAYOFFS.iter().filter(|n| controls(g, p, n)).count() as f64;
     let cat = tokens * (2.0 + 0.5 * payoff) + 1.0;
     counters > cat

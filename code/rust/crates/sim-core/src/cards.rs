@@ -556,6 +556,15 @@ pub fn engine_made() -> Vec<RawCard> {
         f.derived = f.compute_derived();
         out.push(f);
     }
+    let mut overture = r.clone();
+    overture.name = "Overture".into();
+    overture.types = "S".into();
+    overture.generic = 4;
+    overture.pips = "UU".into();
+    overture.tags.clear();
+    overture.subtypes = vec!["adventure".into()];
+    overture.derived = overture.compute_derived();
+    out.push(overture);
     out
 }
 

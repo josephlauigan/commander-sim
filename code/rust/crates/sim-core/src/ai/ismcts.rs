@@ -852,7 +852,7 @@ pub fn choose_blocks(
             g2.in_combat.clear();
             g2.end_combat = false;
             g2.blocking.clear();
-            g2.blocked.clear();
+            g2.block_pairs.clear();
             let pl = g2.player_mut(p);
             pl.haste_all = false;
             pl.trample = false;

@@ -45,6 +45,7 @@ pub const SOWER: &str = "Oblivion Sower";
 pub const TWIN: &str = "Desolation Twin";
 pub const RESHAPER: &str = "Matter Reshaper";
 pub const HUNGER: &str = "Ulamog, the Ceaseless Hunger";
+pub const DEFILER: &str = "Ulamog, the Defiler";
 
 // ------------------------------------------------------------------ PROVISIONAL AI constants
 /// the enters trigger's item importance (what an opponent's ability answer weighs it at)
@@ -134,26 +135,9 @@ fn names_of(g: &Game, cs: &[CardId]) -> String {
 /// land drop; a shock land asks a person about the life; its enters ability and landfall), but its owner is `owner` from the
 /// moment it exists, so an effect that destroys it as it enters puts the card where it belongs
 fn land_enters_owned(g: &mut Game, p: PlayerId, owner: PlayerId, cd: CardId) -> Res<PermId> {
-    let tapped = match turn::shock_cost(g, p, cd) {
-        Some(n) => {
-            let pay = if crate::human::is_human(g, p) {
-                crate::engine::mana::can_pay_life(g, p, n)
-                    && crate::human::choices::yes_no(
-                        g,
-                        p,
-                        &format!("{}: pay {n} life so it enters untapped?", g.db.get(cd).name),
-                    )?
-            } else {
-                turn::pays_for_land(g, p, cd, n)
-            };
-            if pay {
-                crate::engine::life::lose_life(g, p, n, Some(p), "other", None)?;
-            }
-            !pay
-        }
-        None => turn::land_enters_tapped(g, p, cd),
-    };
+    let tapped = crate::engine::turn::entering_tapped(g, p, cd)?;
     let l = g.add_land(p, cd, tapped);
+    g.owners_exile(l, p, owner);
     g.perm_mut(l).orig = owner;
     crate::cardcode::land_etb(g, p, l)?;
     turn::land_arrives(g, p, l, cd)?;
@@ -465,7 +449,13 @@ pub fn hunger_pick(g: &Game, p: PlayerId, legal: &dyn Fn(&Game, PermId) -> bool)
             order.push(m);
         }
     }
-    let (a, b) = (*order.first()?, *order.get(1)?);
+    // one trigger: the two it takes are ones whose wards it pays together (CR 702.21a); both targets are mandatory, so
+    // with fewer than two such, the next in order fills the place
+    let ranked: Vec<(PermId, usize)> = order.iter().map(|&m| (m, 0)).collect();
+    let mut two = ward::ward_picks(g, p, &ranked, &[2]);
+    let fill: Vec<PermId> = order.into_iter().filter(|m| !two.contains(m)).take(2 - two.len()).collect();
+    two.extend(fill);
+    let (a, b) = (*two.first()?, *two.get(1)?);
     Some(TrigChoice::of_perm(a).and(0, Tgt::Perm(b)))
 }
 
@@ -569,6 +559,56 @@ fn hunger_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerI
     Ok(vec![])
 }
 
+// ------------------------------------------------------------------ Ulamog, the Defiler
+/// "When you cast this spell, target opponent exiles the top half of their library, rounded up." The AI aims at the
+/// opponent with the most cards left, ties to the more threatening board
+fn defiler_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    let cands = |g: &Game| choice::players_where(g, p, &|_, q| q != p);
+    let legal = |g: &Game, t: Tgt| is_opp_target(g, p, t);
+    let slot = Slot::one("Ulamog, the Defiler: which opponent exiles the top half of their library?", &cands, &legal);
+    let ai = |g: &Game| {
+        best_player(&opp_players(g, p), |q| (g.player(q).library.len() as f64, threat(g, p, q)))
+            .map(TrigChoice::of_player)
+    };
+    let name = "target opponent exiles the top half of their library";
+    let Some(ch) = target_window_card(g, p, c, name, Some(HUNGER_IMP), &Spec::single(&slot), &ai, false)? else {
+        return Ok(());
+    };
+    let Some(q) = ch.player(0) else { return Ok(()) };
+    if g.over || !g.player(q).alive {
+        return Ok(());
+    }
+    let n = g.player(q).library.len().div_ceil(2);
+    let batch = exile_top(g, q, n)?;
+    crate::glog!(
+        g,
+        "    {} exiles the top {} cards of their library (Ulamog, the Defiler)",
+        g.player(q).name,
+        batch.len()
+    );
+    Ok(())
+}
+
+/// Ulamog's as-enters counter replacement, before enter_counters applies counter replacements (CR 614.12).
+pub(crate) fn defiler_counters(g: &Game, c: CardId) -> i32 {
+    if &*g.db.get(c).name != DEFILER {
+        return 0;
+    }
+    g.players
+        .iter()
+        .flat_map(|p| {
+            p.exile
+                .iter()
+                .copied()
+                .chain(p.impulse.iter().copied())
+                .chain(p.impulse_long.iter().map(|x| x.0))
+                .chain(p.agent_ids.iter().copied())
+        })
+        .map(|c| g.db.get(c).cmc as i32)
+        .max()
+        .unwrap_or(0)
+}
+
 // ------------------------------------------------------------------ registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     {
@@ -577,6 +617,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         c.leaves = Some(tks_leaves);
     }
     r.card(db, SOWER)?.self_cast = Some(sower_cast);
+    r.card(db, DEFILER)?.self_cast = Some(defiler_cast);
     r.card(db, TWIN)?.self_cast = Some(twin_cast);
     r.card(db, RESHAPER)?.self_dies = Some(reshaper_dies);
     let c = r.card(db, HUNGER)?;

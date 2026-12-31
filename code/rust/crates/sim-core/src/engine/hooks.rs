@@ -421,6 +421,9 @@ pub fn fire_trigger_entering(
         if !keep(g, src) {
             continue;
         }
+        if e == Event::GainLife && imp.first_gain_only && !matches!(call, Call::Life { first: true, .. }) {
+            continue;
+        }
         let owner = g.perm(src).owner;
         let now = imp.runs_at_once(e) || !e.is_trigger();
         let trig = enter_hook_is_trigger(&imp, e);
@@ -556,8 +559,8 @@ fn run_hook_from(g: &mut Game, src: PermId, e: Event, call: &Call) -> Res {
         (Event::Crew, Call::Player { p }) => imp.crew.map_or(Ok(()), |f| f(g, src, *p)),
         (Event::Monarch, Call::Player { p }) => imp.monarch.map_or(Ok(()), |f| f(g, src, *p)),
         (Event::Cast, Call::Cast { caster, c }) => imp.cast.map_or(Ok(()), |f| f(g, src, *caster, *c)),
-        (Event::LoseLife, Call::Life { p, n }) => imp.lose_life.map_or(Ok(()), |f| f(g, src, *p, *n)),
-        (Event::GainLife, Call::Life { p, n }) => imp.gain_life.map_or(Ok(()), |f| f(g, src, *p, *n)),
+        (Event::LoseLife, Call::Life { p, n, .. }) => imp.lose_life.map_or(Ok(()), |f| f(g, src, *p, *n)),
+        (Event::GainLife, Call::Life { p, n, .. }) => imp.gain_life.map_or(Ok(()), |f| f(g, src, *p, *n)),
         (Event::CombatDamage, Call::CombatDamage { p, a, d, dmg }) => {
             imp.combat_damage.map_or(Ok(()), |f| f(g, src, *p, *a, *d, *dmg))
         }

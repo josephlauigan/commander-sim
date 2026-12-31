@@ -16,7 +16,7 @@ use sim_core::{
 const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 fn tbl() -> Game {
-    table(&["jin_gitaxias", "scion_dragons_retired", "miirym-temur-dragons"])
+    table(&["jin_gitaxias_retired", "scion_dragons_retired", "miirym-temur-dragons"])
 }
 fn land(g: &mut Game) -> PermId {
     lands(g, P, HALL, 1, false)[0]
@@ -94,12 +94,14 @@ fn h4_karn_survives_turn_boundary_with_real_commander_tapped_and_copy_untapped()
     assert!(!g.player(P).cmd_in_zone);
     assert_eq!(g.perm(l).name, HALL);
     assert!(g.player(P).gy.is_empty());
-    // Consecutive extra turn uses the same round/active stamp: the flag must still end.
+    // Consecutive extra turn has the same round and active player: the flag must still end.
     turn::step_start(&mut g, P).unwrap();
     assert!(hall::hall_become(&mut g, P, l, k));
     let stamp = g.turn_stamp();
     turn::step_start(&mut g, P).unwrap();
-    assert_eq!(g.turn_stamp(), stamp);
+    let now = g.turn_stamp();
+    assert_eq!((now.round, now.active), (stamp.round, stamp.active), "an extra turn: the same round and player");
+    assert_ne!(now, stamp, "and a new turn all the same");
     assert!(!g.player(P).flag_turn.contains_key("hall_no_legend"));
 }
 #[test]

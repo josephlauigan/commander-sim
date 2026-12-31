@@ -17,6 +17,7 @@ pub mod cloud;
 pub mod combat;
 pub mod combos;
 pub mod confluence;
+pub mod defense;
 pub mod fetch;
 pub mod gaps_a;
 pub mod gaps_c;

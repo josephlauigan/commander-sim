@@ -15,7 +15,7 @@ const Q: PlayerId = PlayerId(1);
 const R: PlayerId = PlayerId(2);
 
 fn board() -> Game {
-    let mut g = table(&["cloud", "yshtola", "mikaeus"]);
+    let mut g = table(&["cloud", "yshtola", "mikaeus_retired"]);
     g.round = 6;
     for q in [P, Q, R] {
         fill(&mut g, q, 40);

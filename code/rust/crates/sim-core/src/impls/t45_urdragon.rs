@@ -297,8 +297,7 @@ fn ur_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
         crate::glog!(g, "    {} puts {} onto the battlefield (The Ur-Dragon)", pname(g, p), cname(g, c));
         if g.db.get(c).land {
             // a land put onto the battlefield is not a land drop: its enters effect, landfall, a fetch land
-            let tapped = crate::engine::turn::land_enters_tapped(g, p, c);
-            crate::impls::t12_windgrace::land_onto_bf(g, p, c, tapped)?;
+            crate::impls::t12_windgrace::land_onto_bf(g, p, c, false)?;
         } else {
             enter(g, p, c, Enter::default())?;
         }
@@ -861,7 +860,10 @@ pub fn rith_ward(g: &Game, m: PermId) -> u32 {
     if !g.is_creature(m) || !has_type(g, m, "dragon") {
         return 0;
     }
-    2 * named(g, g.perm(m).owner, RITH).into_iter().filter(|&r| r != m).count() as u32
+    2 * named(g, g.perm(m).owner, RITH)
+        .into_iter()
+        .filter(|&r| r != m && crate::engine::chars::grants_after_loss(g, r, m))
+        .count() as u32
 }
 
 /// your end step, if an opponent's creature died this turn (the engine's stand-in for "was dealt excess damage"):
@@ -1062,19 +1064,18 @@ fn scion_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "a Dragon into the graveyard", None, None)? {
         return Ok(true);
     }
-    let cs: Vec<CardId> = g.player(p).library.iter().copied().filter(|&c| dragon_creature_card(g, c)).collect();
-    if let Some(c) = crate::engine::zones::max_by(&cs, |c| body_worth(g, p, c)) {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-            g.player_mut(p).gy.push(c);
-            crate::glog!(g, "    {} puts {} into the graveyard (Scion of the Ur-Dragon)", pname(g, p), cname(g, c));
-            if live(g, src) {
-                crate::impls::t6_scion::become_copy(g, src, c); // "Scion becomes a copy of that card until end of turn"
-            }
+    let cs: Vec<CardId> =
+        crate::engine::zones::searchable(g, p).into_iter().filter(|&c| dragon_creature_card(g, c)).collect();
+    let found = crate::engine::zones::max_by(&cs, |c| body_worth(g, p, c))
+        .filter(|&c| crate::engine::zones::take_found(g, p, c));
+    shuffle_library(g, p);
+    if let Some(c) = found {
+        g.player_mut(p).gy.push(c);
+        crate::glog!(g, "    {} puts {} into the graveyard (Scion of the Ur-Dragon)", pname(g, p), cname(g, c));
+        if live(g, src) {
+            crate::impls::t6_scion::become_copy(g, src, c); // "Scion becomes a copy of that card until end of turn"
         }
     }
-    shuffle_library(g, p);
     Ok(true)
 }
 
@@ -1103,8 +1104,10 @@ fn tiamat_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         }
         return Ok(());
     }
-    let mut cs: Vec<CardId> =
-        g.player(p).library.iter().copied().filter(|&c| dragon_card(g, c) && cname(g, c) != TIAMAT).collect();
+    let mut cs: Vec<CardId> = crate::engine::zones::searchable(g, p)
+        .into_iter()
+        .filter(|&c| dragon_card(g, c) && cname(g, c) != TIAMAT)
+        .collect();
     cs.sort_by(|&a, &b| body_worth(g, p, b).total_cmp(&body_worth(g, p, a)));
     let mut got: Vec<CardId> = vec![];
     for c in cs {
@@ -1112,13 +1115,10 @@ fn tiamat_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
             got.push(c);
         }
     }
+    got.retain(|&c| crate::engine::zones::take_found(g, p, c));
     for &c in &got {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-            g.player_mut(p).hand.push(c);
-            crate::engine::tutors::log_found(g, p, c, "hand", "Tiamat");
-        }
+        g.player_mut(p).hand.push(c);
+        crate::engine::tutors::log_found(g, p, c, "hand", "Tiamat");
     }
     let names: Vec<&str> = got.iter().map(|&c| cname(g, c)).collect();
     crate::glog!(g, "    Tiamat finds {}", names.join(", "));
@@ -1357,6 +1357,7 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
     crate::glog!(g, "    {} casts {} free (Cosmic Cube, up to mana value {})", pname(g, o), cname(g, c), cap);
     g.player_mut(o).stat("jr_cube_cast", 1);
     g.player_mut(o).stat("jr_cube_mv", mv);
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, o, c, "lib", ctx)?;
     Ok(vec![])
 }

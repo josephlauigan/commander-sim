@@ -110,7 +110,7 @@ fn the_reserve_counts_the_theorists_draws() {
 
 #[test]
 fn the_reserve_counts_bahamuts_third_chapter() {
-    let mut g = seat("zirda");
+    let mut g = seat("loot_retired");
     let b = perm(&mut g, P, "Summon: Bahamut");
     turn::step_start(&mut g, P).unwrap(); // chapter II
     (g.step, g.active) = (Step::Main1, Some(P));
@@ -141,7 +141,7 @@ fn the_reserve_covers_the_draws_of_the_next_upkeep_and_draw_step() {
         ("cloud", &["Howling Mine"]),
         ("cloud", &["Phyrexian Arena", "Howling Mine", "Sylvan Library"]),
         ("cloud", &["Necropotence"]),
-        ("mikaeus", &["Phyrexian Arena", "Necropotence"]),
+        ("mikaeus_retired", &["Phyrexian Arena", "Necropotence"]),
         ("cloud", &["Solitary Confinement"]),
     ]);
     assert!(short.is_empty(), "{short:#?}");
@@ -149,7 +149,7 @@ fn the_reserve_covers_the_draws_of_the_next_upkeep_and_draw_step() {
 
 #[test]
 fn staff_of_domination_leaves_what_the_next_draws_take() {
-    let mut g = seat("jin_gitaxias");
+    let mut g = seat("jin_gitaxias_retired");
     perm(&mut g, P, "Phyrexian Arena");
     g.player_mut(P).delayed_draws = 3; // ("draw a card at the beginning of the next turn's upkeep")
     let need = guards::library_reserve(&g, P);
@@ -390,7 +390,7 @@ fn every_punisher_sees_the_deaths_it_shares() {
         ("Vindictive Vampire", 5),
     ] {
         for first in [true, false] {
-            let mut g = table(&["mikaeus", "yshtola"]);
+            let mut g = table(&["mikaeus_retired", "yshtola"]);
             g.active = Some(P);
             g.step = Step::Main1;
             if first {
@@ -420,7 +420,7 @@ fn every_punisher_sees_the_deaths_it_shares() {
 fn infect_is_still_a_claimed_kill_through_phyrexian_unlife() {
     // one blocker stops one attacker: the other Blightsteel's eleven poison is enough, a second Angel's damage is not
     for (attacker, kills) in [("Blightsteel Colossus", true), ("Serra Angel", false)] {
-        let mut g = seat("arzakon");
+        let mut g = seat("arzakon_retired");
         perm(&mut g, Q, "Phyrexian Unlife");
         token(&mut g, Q, 1);
         let atk = [perm(&mut g, P, attacker), perm(&mut g, P, attacker)];
@@ -434,7 +434,7 @@ fn infect_is_still_a_claimed_kill_through_phyrexian_unlife() {
 
 #[test]
 fn a_trampling_infect_kill_over_a_blocker_is_claimed() {
-    let mut g = seat("arzakon");
+    let mut g = seat("arzakon_retired");
     let b = token(&mut g, Q, 1);
     let a = perm(&mut g, P, "Blightsteel Colossus");
     g.perm_mut(a).sick = false;
@@ -493,7 +493,7 @@ fn sink_into_stupor_takes_only_an_opponents_spell() {
 /// a fetch land costs 1 life to use: at 1 life the AI does not use it, and nobody acts at 0 life
 #[test]
 fn the_ai_does_not_pay_its_last_life_for_a_land() {
-    for key in ["arzakon", "sisay-legends-toolbox"] {
+    for key in ["arzakon_retired", "sisay-legends-toolbox"] {
         let mut g = seat(key);
         g.player_mut(P).life = 1;
         lands(&mut g, P, "Swamp", 3, false);

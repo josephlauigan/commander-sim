@@ -1205,7 +1205,21 @@ fn the_commander_pair_json_has_the_keys_it_always_had_plus_the_lobby_format() {
     assert_eq!(st["game"]["format"], "commander");
     assert_eq!(
         keys(&st),
-        vec!["busy", "game", "host", "images", "lan", "last_event", "lobby", "pending", "printed", "proposal", "view"],
+        vec![
+            "busy",
+            "game",
+            "game_no",
+            "host",
+            "images",
+            "lan",
+            "last_event",
+            "lobby",
+            "pending",
+            "printed",
+            "proposal",
+            "run",
+            "view"
+        ],
         "/api/state"
     );
     // the saves list row for a Commander pair has a tier
@@ -1282,6 +1296,10 @@ fn guarded(
     })
 }
 
+/// the pause between one joiner's or poller's requests: every request is a new connection, and without it a run
+/// opens some 35,000 and can use up the machine's ports and connection table
+const PACE: Duration = Duration::from_millis(10);
+
 #[test]
 fn lobby_and_join_stress_with_a_watchdog_never_hangs() {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
@@ -1338,6 +1356,7 @@ fn lobby_and_join_stress_with_a_watchdog_never_hangs() {
                     joined.fetch_add(1, SeqCst);
                 }
                 i += 1;
+                std::thread::sleep(PACE);
             }
         }));
     }
@@ -1349,6 +1368,7 @@ fn lobby_and_join_stress_with_a_watchdog_never_hangs() {
                 for path in ["/api/state", "/api/saves", "/api/review"] {
                     let r = b.get(path);
                     assert!(r.status < 500, "{path}: {}", r.status);
+                    std::thread::sleep(PACE);
                 }
             }
         }));
@@ -1369,6 +1389,7 @@ fn lobby_and_join_stress_with_a_watchdog_never_hangs() {
     let (o, j) = (opened.load(SeqCst), joined.load(SeqCst));
     eprintln!("RECORD stress: {o} lobbies opened, {j} joins accepted; {done:?}");
     assert!(done.iter().all(|m| m.ends_with(" ok")), "{done:?}");
+    assert!(j >= 10, "stress accepted only {j} joins; at least 10 are required");
     assert!(j <= o, "more joins accepted ({j}) than lobbies opened ({o}): a lobby was taken twice");
     s.client().quit();
     assert!(

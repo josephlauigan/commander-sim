@@ -27,6 +27,7 @@ use crate::engine::cast::{cast_card, castable};
 use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay_price};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::line_check as check;
 use crate::state::{Ctx, Game};
 
 const BREACH: &str = "Underworld Breach";
@@ -121,7 +122,7 @@ fn freeze_targets(g: &Game, p: PlayerId) -> Vec<PlayerId> {
     let need = (FUEL + escaping).saturating_sub(fuel(g, p)).div_ceil(3);
     let spare = g.player(p).library.len().saturating_sub(2 * n + 4) / 3; // Manamorphose's draws come out of it
     let mut whom: Vec<PlayerId> = std::iter::repeat_n(p, need.min(spare)).collect();
-    for q in g.opps(p).collect::<Vec<_>>() {
+    for q in crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("U")) {
         whom.extend(std::iter::repeat_n(q, g.player(q).library.len().div_ceil(3)));
     }
     whom.truncate(n); // copies past the list mill the opponent with the fewest cards (Brain Freeze's default)
@@ -200,7 +201,8 @@ fn table_loop(g: &mut Game, p: PlayerId) -> Res<bool> {
 
 /// the opponents' libraries are empty: they lose at their next draw
 fn table_finish(g: &mut Game, p: PlayerId) -> Res {
-    crate::ai::win(g, p, "combo", Some(false))
+    let takes = check::milled(g, p);
+    crate::ai::win_over(g, p, &takes, "combo")
 }
 
 const fn step(label: &'static str, kind: StepKind, run: fn(&mut Game, PlayerId) -> Res<bool>) -> Step {
@@ -230,6 +232,9 @@ fn ready_prismari(g: &Game, p: PlayerId) -> Ready {
     if act && (scion_of(g, p).is_none() || !in_lib(g, p, PRISMARI)) {
         return no();
     }
+    if !check::graveyard_works(g, p) {
+        return no();
+    }
     let breach_out = bf(g, p, BREACH).is_some();
     let breach_hand = in_hand(g, p, BREACH).filter(|&c| castable(g, p, c, "hand"));
     if !breach_out && breach_hand.is_none() {
@@ -237,7 +242,14 @@ fn ready_prismari(g: &Game, p: PlayerId) -> Ready {
     }
     let mm_hand = in_hand(g, p, MANAMORPHOSE);
     let (mm, bfz) = (mm_hand.or(in_gy(g, p, MANAMORPHOSE)), in_hand(g, p, BRAIN_FREEZE).or(in_gy(g, p, BRAIN_FREEZE)));
-    let (Some(mm), Some(_)) = (mm, bfz) else { return no() };
+    let (Some(mm), Some(bfz)) = (mm, bfz) else { return no() };
+    // Scion's {2} ability, and Manamorphose and Brain Freeze cast over and over (escape casts from the graveyard)
+    if act && !scion_of(g, p).is_some_and(|m| check::works(g, p, m)) {
+        return no();
+    }
+    if !check::recasts(g, p, mm, "gy") || !check::recasts(g, p, bfz, "gy") || check::milled(g, p).is_empty() {
+        return no();
+    }
     let from_gy = usize::from(mm_hand.is_none()) + usize::from(in_hand(g, p, BRAIN_FREEZE).is_none());
     if fuel(g, p) < 3 * from_gy || g.player(p).library.len() < 12 && crate::ai::guards::library_reserve(g, p) > 0 {
         // (Brain Freeze mills its caster for the escapes' fuel: a margin, kept only while an empty library loses)
@@ -251,10 +263,28 @@ fn ready_prismari(g: &Game, p: PlayerId) -> Ready {
         gn += bg;
         pips.push_str(&bp);
     }
-    if !can_pay(g, p, gn, &pips, false) {
+    if !can_pay(g, p, gn, &pips, false) || !loop_reaches(g, p, act) {
         return no();
     }
     ok_ready()
+}
+
+/// whether the loop's mana, fuel and cards last until every opponent's library is empty: the steps played on a copy of
+/// the game in which p's library holds as many plain cards (and Prismari), so no order is read and nothing milled adds
+/// mana, and the opponents hold no cards (they answer at the real steps)
+fn loop_reaches(g: &Game, p: PlayerId, act: bool) -> bool {
+    let Some(plain) = g.db.id("Island") else { return false };
+    let mut c = g.clone();
+    c.log = None;
+    let mut lib = vec![plain; c.player(p).library.len()];
+    if act && let (Some(top), Some(x)) = (lib.last_mut(), g.db.id(PRISMARI)) {
+        *top = x;
+    }
+    c.player_mut(p).library = lib;
+    for q in g.opps(p) {
+        c.player_mut(q).hand.clear();
+    }
+    PRISMARI_STEPS.iter().all(|s| matches!((s.run)(&mut c, p), Ok(true)))
 }
 
 /// the combos of this module (chained after the others by `combos::all`)
@@ -265,5 +295,6 @@ pub static COMBOS: [Combo; 1] = [Combo {
     mana: (0, ""),
     finish: Some(table_finish),
     xcost: &[],
+    takes: Some(check::milled),
     steps: &PRISMARI_STEPS,
 }];

@@ -123,6 +123,8 @@ pub fn clone(g: &mut Game) -> Game {
     g.audit = audit; // --- ai-audit
     g.probe_audit = probe_audit;
     new_call_stack(&mut g2);
+    // (a failure here is the work limit, which the playout meets again at its next step)
+    let _ = crate::engine::damage::settle(&mut g2);
     g2
 }
 
@@ -144,7 +146,7 @@ fn new_call_stack(g: &mut Game) {
         (p.visitor_busy, p.visitor_pending, p.to_top) = (false, 0, false);
     }
     // nothing is resolving, and no chain is nested (pending triggers come along: `play_on` settles them)
-    (g.resolving, g.dsl_depth, g.chatter_depth, g.blink_depth, g.sphinx_depth, g.bond_depth) = (0, 0, 0, 0, 0, 0);
+    (g.resolving, g.dsl_depth, g.chatter_depth, g.blink_depth, g.sphinx_depth) = (0, 0, 0, 0, 0);
     // no cast, payment or entering permanent is under way
     (g.cur_cast, g.cast_target, g.attach_to, g.pay_for, g.sac_reserved) = (None, None, None, None, None);
     g.cleared = None;
@@ -158,6 +160,8 @@ fn new_call_stack(g: &mut Game) {
     // no removal, wipe or departure is under way
     (g.cur_batch, g.dying, g.exiling, g.leaving, g.rem_src, g.destroyer) = (None, None, None, None, None, None);
     g.noregen = false;
+    // nothing is dealing damage
+    (g.damage_src, g.damage_dealt) = (None, 0);
     // no trigger is being probed, chosen for or resolved
     (g.trig_probe, g.trig_choosing, g.probe_chooses) = (false, false, false);
     (g.trig_current, g.trig_ctl, g.trig_choice, g.damage_batch, g.t6_going) = (None, None, None, None, None);

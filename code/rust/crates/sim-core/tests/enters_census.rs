@@ -153,6 +153,7 @@ fn snapshot<const N: usize>(g: &Game, sentinels: [PermId; N], template: &Game) -
             p.perms.retain(|&x| x != m);
         }
         s.hooks.retain(|&x| x != m);
+        s.dmg_marks.retain(|x| x.0 != m);
     }
     // Identical immutable Arcs need not be rendered thousands of times.
     static EMPTY_DB: OnceLock<Arc<sim_core::cards::CardDb>> = OnceLock::new();

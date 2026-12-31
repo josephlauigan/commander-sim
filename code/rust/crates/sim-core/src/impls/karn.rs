@@ -316,7 +316,7 @@ fn pump_source(g: &Game, q: PlayerId, s: PermId) -> Option<(i32, u32, bool)> {
 }
 
 fn is_worker(g: &Game, w: PermId) -> bool {
-    live(g, w) && g.is_creature(w) && g.perm(w).ttypes.contains(&"assembly-worker")
+    live(g, w) && g.is_creature(w) && crate::engine::chars::has_subtype(g, w, "assembly-worker")
 }
 
 /// what `by` more power and toughness is worth to worker w in its combat with o: it survives a fight it lost (its

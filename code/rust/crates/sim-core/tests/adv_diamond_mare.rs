@@ -446,9 +446,9 @@ fn blood_bond_loop_terminates_for_multiple_opponents_and_unwinds_the_guard() {
     perm(&mut g, P0, "Exquisite Blood");
     perm(&mut g, P0, "Sanguine Bond");
     event(&mut g, P0, "Dark Ritual");
-    assert_eq!(g.bond_depth, 0);
+    assert_eq!(g.resolving, 0); // the loop holds nothing back
     assert!(g.player(P0).life > 40);
-    assert!(g.trig_queue.is_empty());
+    assert!(g.over, "the loop runs until every opponent is dead");
 }
 
 #[test]

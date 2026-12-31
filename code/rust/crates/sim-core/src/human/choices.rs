@@ -6,11 +6,10 @@
 //! `Err(Stop::Cancelled)`, which unwinds the whole game through the engine's `?`.
 
 use super::{Target, human_of, legal};
-use crate::cards::Types;
+use crate::cards::{Colors, Types};
 use crate::control::{Answer, Request};
 use crate::dsl::model::{Effect, Num, To};
-use crate::engine::repl;
-use crate::engine::values::{etgh, protected_from, untargetable, untargetable_by_its_controller};
+use crate::engine::values::{protected_from, untargetable, untargetable_by_its_controller};
 use crate::engine::zones::{self, Zone};
 use crate::engine::{self};
 use crate::flow::{Probe, Res, Stop};
@@ -255,8 +254,9 @@ pub fn sacrifice_permanent(g: &mut Game, q: PlayerId, cands: &[PermId], why: &st
 }
 
 // ------------------------------------------------------------------ searching the library
-/// p searches their library for up to k cards matching `pred`; returns them (taken out of the library, not yet put
-/// anywhere). Then the library is shuffled.
+/// p searches their library for up to k cards matching `pred`, no two with one name; returns them (taken out of the
+/// library, not yet put anywhere). Then the library is shuffled, found or not (`tutors::shuffle_library`: what watches
+/// searches sees it). `allow_none`: only where the card's text names a quality, or says "up to" (CR 701.23b, d).
 pub fn search(
     g: &mut Game,
     p: PlayerId,
@@ -265,46 +265,57 @@ pub fn search(
     prompt: &str,
     allow_none: bool,
 ) -> Res<Vec<CardId>> {
-    let mut pool: Vec<CardId> = vec![];
-    for c in zones::searchable(g, p) {
-        if pred(g, c) && !pool.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
-            pool.push(c);
-        }
-    }
-    pool.sort_by(|&a, &b| g.db.get(a).name.cmp(&g.db.get(b).name));
+    search_cards(g, p, pred, k, prompt, allow_none, true)
+}
+
+/// `search`, taking two cards with one name where the text allows it (`distinct` false). What Opposition Agent takes is
+/// not returned (`zones::take_found`).
+pub fn search_cards(
+    g: &mut Game,
+    p: PlayerId,
+    pred: &dyn Fn(&Game, CardId) -> bool,
+    k: usize,
+    prompt: &str,
+    allow_none: bool,
+    distinct: bool,
+) -> Res<Vec<CardId>> {
     let mut got = vec![];
+    let mut taken: Vec<CardId> = vec![]; // every card picked, what an Opposition Agent took too
+    let mut seen = zones::searchable(g, p); // what the search saw as it began (Aven Mindcensor: the top four)
     for i in 0..k {
+        let mut pool: Vec<CardId> = vec![];
+        for &c in &seen {
+            let same = |x: CardId| g.db.get(x).name == g.db.get(c).name;
+            if pred(g, c) && !pool.iter().any(|&x| same(x)) && !(distinct && taken.iter().any(|&x| same(x))) {
+                pool.push(c);
+            }
+        }
         if pool.is_empty() {
             break;
         }
+        pool.sort_by(|&a, &b| g.db.get(a).name.cmp(&g.db.get(b).name));
         let labels: Vec<String> = pool.iter().map(|&c| card_label(g, c)).collect();
         let pr = if k > 1 { format!("{prompt} ({} of {k})", i + 1) } else { prompt.to_string() };
         let j = choose(g, p, "search", &pr, &labels, if allow_none { Some("find nothing") } else { None }, None)?;
         let Some(j) = j else { break };
-        let c = pool.remove(j);
-        let lib = &mut g.player_mut(p).library;
-        let at = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(at);
-        got.push(c);
+        let c = pool[j];
+        seen.remove(seen.iter().position(|&x| x == c).unwrap());
+        taken.push(c);
+        if zones::take_found(g, p, c) {
+            got.push(c);
+        }
     }
-    shuffle_library(g, p);
+    crate::engine::tutors::shuffle_library(g, p);
     Ok(got)
 }
 
-/// `g.rng.shuffle(p.library)`
-pub fn shuffle_library(g: &mut Game, p: PlayerId) {
-    let mut lib = std::mem::take(&mut g.player_mut(p).library);
-    g.rng.shuffle(&mut lib);
-    g.player_mut(p).library = lib;
-}
-
-/// One basic land card of p's choice (by name), taken out of the library, or None.
-pub fn pick_basic(g: &mut Game, p: PlayerId, prompt: &str) -> Res<Option<CardId>> {
-    let cands = zones::searchable(g, p);
+/// One basic land card of p's choice (by name) among `basics` (what the search saw), removed from `basics`, or None.
+/// The caller takes it (`zones::take_found`) and shuffles.
+pub fn pick_basic(g: &mut Game, p: PlayerId, prompt: &str, basics: &mut Vec<CardId>) -> Res<Option<CardId>> {
     let mut names: Vec<&str> = vec![];
-    for &c in &cands {
+    for &c in basics.iter() {
         let d = g.db.get(c);
-        if d.land && BASICS.contains(&&*d.name) && !names.contains(&&*d.name) {
+        if BASICS.contains(&&*d.name) && !names.contains(&&*d.name) {
             names.push(&d.name);
         }
     }
@@ -314,11 +325,8 @@ pub fn pick_basic(g: &mut Game, p: PlayerId, prompt: &str) -> Res<Option<CardId>
     }
     let labels: Vec<String> = names.iter().map(|s| s.to_string()).collect();
     let Some(j) = choose(g, p, "search", prompt, &labels, Some("find nothing"), None)? else { return Ok(None) };
-    let c = cands.iter().copied().find(|&c| *g.db.get(c).name == *labels[j]).unwrap();
-    let lib = &mut g.player_mut(p).library;
-    let at = lib.iter().position(|&x| x == c).unwrap();
-    lib.remove(at);
-    Ok(Some(c))
+    let at = basics.iter().position(|&c| *g.db.get(c).name == *labels[j]).unwrap();
+    Ok(Some(basics.remove(at)))
 }
 
 // ------------------------------------------------------------------ the top of the library
@@ -490,7 +498,7 @@ pub fn damage_targets(g: &Game, p: PlayerId, colours: crate::cards::Colors) -> V
         for &m in &q.perms {
             let x = g.perm(m);
             let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
-            if x.phased || !(g.is_creature(m) || pw) {
+            if x.phased || !(g.is_creature(m) || pw || crate::impls::model_gaps_a4::is_battle(g, m)) {
                 continue;
             }
             // shroud (the keyword, Lightning Greaves, Whispersilk Cloak) stops its controller too; hexproof does not
@@ -501,7 +509,7 @@ pub fn damage_targets(g: &Game, p: PlayerId, colours: crate::cards::Colors) -> V
             out.push(Target::Perm(m));
         }
     }
-    out.extend(g.players.iter().filter(|q| legal::player_targetable(g, q.id)).map(|q| Target::Player(q.id)));
+    out.extend(crate::engine::values::target_players(g, p, colours).into_iter().map(Target::Player));
     out
 }
 
@@ -545,7 +553,7 @@ pub fn deal_damage_batched_by(g: &mut Game, p: PlayerId, n: i32, source: &str, k
         return Ok(());
     }
     let Some(mut b) = g.damage_batch.clone() else { return deal_damage_by(g, p, n, source, kind, by) };
-    let tg = damage_targets(g, p, Default::default());
+    let tg = targets_by(g, p, by);
     if let Some(t) = b.same {
         if tg.contains(&t) {
             return apply_damage_by(g, p, t, n, source, kind, by).map(|_| ());
@@ -580,6 +588,20 @@ pub fn by(g: &Game, m: Option<PermId>) -> By {
     m.map(|m| (m, engine::life::has_lifelink(g, m)))
 }
 
+/// what damage from `by` may target: its colours count (protection, hexproof from them), and a creature can't target a
+/// player protected from creatures (Serra's Emissary)
+pub fn targets_by(g: &Game, p: PlayerId, by: By) -> Vec<Target> {
+    let src = by.map(|b| b.0);
+    let colours = src.map_or(Default::default(), |m| crate::engine::values::colors_of(g, m));
+    let mut out = damage_targets(g, p, colours);
+    if let Some(m) = src
+        && g.is_creature(m)
+    {
+        out.retain(|&t| !matches!(t, Target::Player(q) if crate::impls::t12_kaalia_sythis::emissary_shields(g, q)));
+    }
+    out
+}
+
 /// p's `source` deals n damage to a target p picks: a creature dies if n reaches its toughness, a planeswalker
 /// loses that much loyalty, a player loses that much life.
 pub fn deal_damage(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str) -> Res {
@@ -591,7 +613,7 @@ pub fn deal_damage_by(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &st
     if n <= 0 {
         return Ok(());
     }
-    let tg = damage_targets(g, p, Default::default());
+    let tg = targets_by(g, p, by);
     if tg.is_empty() {
         return Ok(());
     }
@@ -604,34 +626,44 @@ pub fn deal_damage_by(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &st
 /// prompt itself, or from its ability), until the turn ends; the prompt offers each opponent as "all of its pings".
 /// `src` is the source of the damage: if it has lifelink, its controller gains what it dealt.
 pub fn deal_damage_from(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str, src: Option<PermId>) -> Res {
-    let by = by(g, src);
-    let Some(s) = src.filter(|&s| g.perm(s).cd.is_some() && super::combos::is_niv(g, s)) else {
-        return deal_damage_by(g, p, n, source, kind, by);
-    };
+    if let Some(t) = pick_damage_from(g, p, n, source, src)? {
+        apply_damage_by(g, p, t, n, source, kind, by(g, src))?;
+    }
+    Ok(())
+}
+
+/// Choose the recipient without applying damage; multi-effect abilities settle all of their wards first.
+pub fn pick_damage_from(g: &mut Game, p: PlayerId, n: i32, source: &str, src: Option<PermId>) -> Res<Option<Target>> {
     if n <= 0 {
-        return Ok(());
+        return Ok(None);
     }
-    if let Some(q) = super::combos::standing_ping(g, s) {
-        crate::glog!(g, "  {source}: {n} damage to {} (your standing choice)", g.player(q).name);
-        return apply_damage_by(g, p, Target::Player(q), n, source, kind, by).map(|_| ());
+    let niv = src.filter(|&s| g.perm(s).cd.is_some() && super::combos::is_niv(g, s));
+    if let Some(s) = niv {
+        if let Some(q) = super::combos::standing_ping(g, s) {
+            crate::glog!(g, "  {source}: {n} damage to {} (your standing choice)", g.player(q).name);
+            return Ok(Some(Target::Player(q)));
+        }
     }
-    let tg = damage_targets(g, p, Default::default());
+    let tg = targets_by(g, p, by(g, src));
     if tg.is_empty() {
-        return Ok(());
+        return Ok(None);
     }
     let mut labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
-    let opps: Vec<PlayerId> =
-        tg.iter().filter_map(|x| if let Target::Player(q) = x { Some(*q).filter(|&q| q != p) } else { None }).collect();
-    for &q in &opps {
-        labels.push(format!("every {source} ping this turn: {} ({} life)", g.player(q).name, g.player(q).life));
+    let opps: Vec<_> =
+        tg.iter().filter_map(|x| if let Target::Player(q) = x { (*q != p).then_some(*q) } else { None }).collect();
+    if niv.is_some() {
+        for &q in &opps {
+            labels.push(format!("every {source} ping this turn: {} ({} life)", g.player(q).name, g.player(q).life));
+        }
     }
     let k = choose_one(g, p, "target", &format!("{source}: deal {n} damage to which target?"), &labels)?;
     if k >= tg.len() {
         let q = opps[k - tg.len()];
-        super::combos::set_standing_ping(g, s, Some(q));
-        return apply_damage_by(g, p, Target::Player(q), n, source, kind, by).map(|_| ());
+        super::combos::set_standing_ping(g, niv.unwrap(), Some(q));
+        Ok(Some(Target::Player(q)))
+    } else {
+        Ok(Some(tg[k]))
     }
-    apply_damage_by(g, p, tg[k], n, source, kind, by).map(|_| ())
 }
 
 /// `n` damage from p's `source` to one target (a creature dies if n reaches its toughness, a planeswalker loses that
@@ -658,32 +690,39 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
         }
         Target::Perm(m) => m,
     };
+    if crate::impls::model_gaps_a4::is_battle(g, m) {
+        let d = engine::damage::battle(g, p, src, m, n)?;
+        if let Some((s, ll)) = by {
+            engine::life::lifelink(g, s, ll, d)?;
+        }
+        return Ok(d);
+    }
     let name = g.perm(m).name;
     let creature = g.is_creature(m);
     let mut dealt = 0;
-    if g.is_creature(m) && repl::no_damage(g, m) {
-        crate::glog!(g, "    the damage to {} is prevented", name);
-    } else if g.is_creature(m) && etgh(g, m) <= n + super::combos::marked(g, m) {
-        dealt = engine::life::removal_damage(g, p, src, m, n, None)?;
-    } else if g.is_creature(m) {
-        super::combos::mark(g, m, n); // a person's damage stays marked on the creature
-        crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, n, name);
-        dealt = engine::life::creature_damage(g, p, src, m, n);
-        crate::impls::smaug::impenetrable_damaged(g, m, dealt)?;
+    if creature {
+        dealt = engine::life::aimed_damage(g, p, src, m, n, None)?;
+        if dealt > 0 && g.perm(m).on_bf && !crate::engine::damage::dying(g, m) && engine::values::etgh(g, m) > 0 {
+            crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, dealt, name);
+        }
     }
     let x = g.perm(m);
     let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
     if x.on_bf && pw && x.loyalty.is_some() {
-        let l = x.loyalty.unwrap() - n;
-        g.perm_mut(m).loyalty = Some(l);
-        crate::glog!(g, "    {} deals {} damage to {} (loyalty {})", source, n, name, l.max(0));
-        if l <= 0 {
-            zones::leave(g, m)?;
-            zones::to_zone_card(g, m, Zone::Gy);
+        // a planeswalker that is a creature too loses that much loyalty as well
+        let d = if creature { dealt } else { crate::engine::damage::planeswalker(g, p, src, m, n, None)? };
+        if creature && d > 0 {
+            crate::engine::damage::lose_loyalty(g, m, d);
+            if g.perm(m).loyalty.is_some_and(|l| l <= 0) && g.perm(m).on_bf {
+                zones::leave(g, m)?;
+                zones::to_zone_card(g, m, Zone::Gy);
+            }
         }
-        if !creature {
-            dealt = n; // a planeswalker that is not a creature: the damage is the loyalty it lost
+        if d > 0 {
+            let l = g.perm(m).loyalty.unwrap_or(0).max(0);
+            crate::glog!(g, "    {} deals {} damage to {} (loyalty {})", source, d, name, l);
         }
+        dealt = d;
     }
     if let Some((s, ll)) = by {
         engine::life::lifelink(g, s, ll, dealt)?;
@@ -694,8 +733,8 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
 
 /// "N damage divided as you choose among any number of targets" (Inferno Titan): one question per point, so a
 /// target may take several. Damage is dealt to each target chosen, in the order first picked.
-pub fn divide_damage(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str) -> Res {
-    let tg = damage_targets(g, p, Default::default());
+pub fn divide_damage(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str, src: Option<PermId>) -> Res {
+    let tg = targets_by(g, p, by(g, src));
     if tg.is_empty() || n <= 0 {
         return Ok(());
     }
@@ -709,13 +748,23 @@ pub fn divide_damage(g: &mut Game, p: PlayerId, n: i32, source: &str, kind: &str
             None => shares.push((tg[k], 1)),
         }
     }
-    for (t, d) in shares {
-        if g.over {
-            break;
+    let targets: Vec<_> = shares
+        .iter()
+        .filter_map(|s| match s.0 {
+            Target::Perm(m) => Some(m),
+            _ => None,
+        })
+        .collect();
+    crate::engine::damage::targeted(g, p, &targets, |g| {
+        for (t, d) in shares {
+            if g.over {
+                break;
+            }
+            let by = by(g, src);
+            apply_damage_by(g, p, t, d, source, kind, by)?;
         }
-        apply_damage(g, p, t, d, source, kind)?;
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
 // ------------------------------------------------------------------ the Ring
@@ -796,7 +845,8 @@ pub fn choose_rean(g: &Game, p: PlayerId, c: CardId) -> Res<Option<(CardId, Play
 pub fn fill(g: &mut Game, p: PlayerId, kind: &str) -> Res {
     match kind {
         "entomb" => {
-            for c in search(g, p, &|_, _| true, 1, "Entomb: put a card from your library into your graveyard", true)? {
+            // "a card", no quality named: one must be found (CR 701.23d)
+            for c in search(g, p, &|_, _| true, 1, "Entomb: put a card from your library into your graveyard", false)? {
                 g.player_mut(p).gy.push(c);
             }
         }
@@ -865,14 +915,15 @@ pub fn sac_artifact_or_creature(g: &mut Game, p: PlayerId, what: &str) -> Res<bo
     Ok(true)
 }
 
-/// p picks a target opponent (Archon of Cruelty).
-pub fn target_opponent(g: &Game, p: PlayerId, source: &str) -> Res<PlayerId> {
-    let all: Vec<PlayerId> = g.opps(p).collect();
-    let t: Vec<PlayerId> = all.iter().copied().filter(|&q| legal::player_targetable(g, q)).collect();
-    let opps = if t.is_empty() { all } else { t };
+/// p picks a target opponent (Archon of Cruelty). None: no opponent can be targeted, and nothing happens
+pub fn target_opponent(g: &Game, p: PlayerId, source: &str, colours: Colors) -> Res<Option<PlayerId>> {
+    let opps = crate::engine::values::target_opponents(g, p, colours);
+    if opps.is_empty() {
+        return Ok(None);
+    }
     let labels: Vec<String> = opps.iter().map(|&q| legal::describe_target(g, p, Target::Player(q))).collect();
     let k = choose_one(g, p, "target", &format!("{source}: target opponent?"), &labels)?;
-    Ok(opps[k])
+    Ok(Some(opps[k]))
 }
 
 /// Alania, Divergent Storm: copy spell c by having a target opponent draw a card? That opponent, or None.

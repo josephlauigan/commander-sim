@@ -37,7 +37,7 @@ fn each_kind_of_history_is_caught() {
         ("Snap was swapped in for the Forgemaster.", "swapped in"),
         ("Mana Vault was swapped out.", "swapped out"),
         ("Rebuilt from the Karn list.", "Rebuilt from"),
-        ("The deck key was renamed to jin_gitaxias.", "renamed to"),
+        ("The deck key was renamed to zirda.", "renamed to"),
         ("Emiel used to be the commander.", "used to be the commander"),
         ("The deck was rebuilt around Lurrus.", "rebuilt around"),
         ("The Bridge took the slot of a Dragon.", "took the slot of"),
@@ -156,11 +156,11 @@ fn validate_fails_on_a_guide_with_history() {
     let (ok, said) = validate(&root);
     assert!(ok && said.contains("all decks passed"), "{said}");
 
-    let guide = root.join("decklists/JD/jin_gitaxias_artifacts.md");
+    let guide = root.join("decklists/JD/korvold_treasure_hoard.md");
     let at = append(&guide);
     let (ok, said) = validate(&root);
     assert!(!ok, "{said}");
-    assert!(said.contains("ERR guide decklists/JD/jin_gitaxias_artifacts.md"), "{said}");
+    assert!(said.contains("ERR guide decklists/JD/korvold_treasure_hoard.md"), "{said}");
     assert!(said.contains(&format!("line {at}: \"2026-12-20\"")), "{said}");
     assert!(said.contains(&format!("line {at}: \"Artifact => Muddle\"")), "{said}");
     assert!(said.contains("move it to decklists/CHANGELOG.md"), "{said}");
