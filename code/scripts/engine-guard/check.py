@@ -7,7 +7,6 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import quote
 
 ENGINE = "code/rust/crates/sim-core/src"
 MAIN = "refs/remotes/origin/main"
@@ -88,7 +87,8 @@ def check():
     me = ref.strip().removeprefix("refs/heads/") if rc == 0 else None
     head = git("rev-parse", "-q", "--verify", "HEAD", ok=(0, 1))[1].strip()
     merge_file = Path(git("rev-parse", "--git-path", "MERGE_HEAD")[1].rstrip("\n"))
-    tips = ([head] if head else []) + (merge_file.read_text().split() if merge_file.exists() else [])
+    merged = merge_file.read_text().split() if merge_file.exists() else []
+    tips = ([head] if head else []) + merged
 
     main = engine_files(MAIN)
     before = engine_files(head) if head else {}
@@ -96,10 +96,15 @@ def check():
     mine = changed(index, main, [b for t in tips for b in merge_bases(t)])
     if all(index.get(p) == before.get(p) for p in mine):
         return 0  # this commit adds no engine change
+    if head and len(merged) == 1 and is_ancestor(merged[0], MAIN):
+        # finishing a merge of main: a file is no engine work if it is what git itself combines from the two sides
+        auto = engine_files(git("merge-tree", "--write-tree", "--no-messages", *tips, ok=(0, 1))[1].split()[0])
+        if all(index.get(p) in (before.get(p), auto.get(p)) for p in mine):
+            return 0
 
-    # HEAD counts as something a branch can be stacked on only if it has commits of its own: a new branch still at a
-    # commit of main is "contained" by every branch forked after it
-    own_head = head and not is_ancestor(head, MAIN)
+    # HEAD counts as something a branch can be stacked on only if it has engine work of its own: otherwise branches that
+    # merely start from the same commit (of main, or of an audit or docs branch) would all "contain" it
+    own_head = head and changed(before, main, merge_bases(head))
     open_branches = []
     for branch, tip, path in other_branches():
         if branch == me:

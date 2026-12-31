@@ -2,11 +2,13 @@
 # engine-guard plan-approve (installed as ~/.claude/bin/plan-approve by code/scripts/engine-guard/install.sh)
 """Record JD's approval for the engine-guard pre-commit hook. Claude Code asks JD before running it.
 
-  plan-approve PLAN.md BRANCH [BRANCH ...]     approve a plan: its branches, in its order
-  plan-approve --exception BRANCH "REASON"     let one small branch commit although others are open
-  plan-approve --hash PLAN.md                  the hash the review file must name
-  plan-approve --status                        what is approved now
+  ~/.claude/bin/plan-approve PLAN.md BRANCH [BRANCH ...] [--together A,B ...]
+      approve a plan: its branches in its order, and one --together per "together:" line of the plan, written the same
+  ~/.claude/bin/plan-approve --exception BRANCH "REASON"    let one small branch commit although others are open
+  ~/.claude/bin/plan-approve --hash PLAN.md                 the hash the review file must name
+  ~/.claude/bin/plan-approve --status                       what is approved now
   (all take --repo PATH; default: the repository of the current directory)
+Approvals are recorded by the installed copy only; the repository's copy does just --hash and --status.
 
 The plan holds one fenced block, and PLAN.review.md beside it names the plan's hash and has a "Reviewer:" line:
 
@@ -33,10 +35,19 @@ def die(message):
     sys.exit(f"plan-approve: {message}")
 
 
-def guard_dir(repo):
+def git(repo, *args):
     env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE")}
-    r = subprocess.run(["git", "-C", repo, "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                       capture_output=True, text=True, env=env)
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, env=env)
+
+
+def installed_only():
+    """JD's click is an ask rule on the installed command: a copy beside check.py (the repository's) records nothing"""
+    if (Path(__file__).resolve().parent / "check.py").exists():
+        die("this is the repository's copy, which records nothing: run ~/.claude/bin/plan-approve")
+
+
+def guard_dir(repo):
+    r = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
     if r.returncode:
         die(f"{repo}: not a git repository ({r.stderr.strip()})")
     return Path(r.stdout.rstrip("\n")) / "engine-guard"
@@ -83,12 +94,15 @@ def parse_plan(text):
     return order, groups
 
 
-def approve(guard, plan, branches):
+def approve(guard, plan, branches, together):
     data = read(plan)
     digest = hashlib.sha256(data).hexdigest()
     order, groups = parse_plan(data.decode(errors="replace"))
     if branches != order:
         die(f"the branches given are not the plan's branches in the plan's order, which is: {' '.join(order)}")
+    if together != groups:
+        die("the --together arguments are not the plan's together: lines; give: " +
+            (" ".join("--together " + ",".join(g) for g in groups) or "none"))
     review = plan.with_name(plan.stem + ".review.md")
     if not review.is_file():
         die(f"no review: {review} does not exist")
@@ -127,9 +141,10 @@ def status(guard):
 
 
 def main():
-    p = argparse.ArgumentParser(prog="plan-approve", allow_abbrev=False, description=__doc__,
+    p = argparse.ArgumentParser(prog="~/.claude/bin/plan-approve", allow_abbrev=False, description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--repo", default=".")
+    p.add_argument("--together", action="append", default=[], metavar="A,B")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--exception", nargs=2, metavar=("BRANCH", "REASON"))
     mode.add_argument("--hash", metavar="PLAN.md")
@@ -137,8 +152,8 @@ def main():
     p.add_argument("plan_and_branches", nargs="*", metavar="PLAN.md BRANCH")
     a = p.parse_args()
     rest = a.plan_and_branches
-    if (a.exception or a.hash or a.status) and rest:
-        p.error("unexpected arguments: " + " ".join(rest))
+    if (a.exception or a.hash or a.status) and (rest or a.together):
+        p.error("unexpected arguments: " + " ".join(rest + a.together))
     if a.hash:
         print(hashlib.sha256(read(Path(a.hash))).hexdigest())
     elif a.status:
@@ -147,11 +162,17 @@ def main():
         branch, reason = a.exception[0].strip(), a.exception[1].strip()
         if not branch or not reason:
             die("an exception needs a branch and a reason")
-        write(guard_dir(a.repo) / "exceptions" / f"{quote(branch, safe='')}.json",
+        installed_only()
+        guard = guard_dir(a.repo)
+        if git(a.repo, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}").returncode:
+            die(f"{branch} is not a local branch of this repository (give the name as `git branch` shows it)")
+        write(guard / "exceptions" / f"{quote(branch, safe='')}.json",
               json.dumps({"branch": branch, "reason": reason, "time": now()}).encode())
         print(f"exception recorded: {branch}: {reason}")
     elif len(rest) >= 2:
-        approve(guard_dir(a.repo), Path(rest[0]), rest[1:])
+        installed_only()
+        groups = [[b.strip() for b in g.split(",") if b.strip()] for g in a.together]
+        approve(guard_dir(a.repo), Path(rest[0]), rest[1:], groups)
     else:
         p.error("give a plan and its branches, --exception, --hash or --status")
 

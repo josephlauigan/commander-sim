@@ -117,8 +117,9 @@ class Case(unittest.TestCase):
         digest = digest or hashlib.sha256(plan.read_bytes()).hexdigest()
         plan.with_name(plan.stem + ".review.md").write_text(f"{reviewer}\nsha256: {digest}\nfine\n")
 
-    def approve(self, branches, **kw):
-        r = self.approve_cmd(self.plan(branches, **kw), *branches)
+    def approve(self, branches, together=(), **kw):
+        flags = [a for g in together for a in ("--together", ",".join(g))]
+        r = self.approve_cmd(self.plan(branches, together, **kw), *branches, *flags)
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout
 
@@ -138,6 +139,27 @@ class OneBranch(Case):
         self.refused(counters)
         self.edit(mana, "b.rs")
         self.allowed(mana)
+
+    def test_branches_from_a_docs_commit_that_is_not_on_main_still_conflict(self):
+        audit = self.wt("audit")
+        self.put(audit, "docs/audit.md", "plan\n")
+        self.allowed(audit)
+        trees = [self.wt(b, start="audit") for b in ("mana", "copies", "counters")]
+        for tree, name in zip(trees, ("a.rs", "b.rs", "c.rs")):
+            self.edit(tree, name)
+        self.allowed(trees[0])
+        self.assertIn("mana:", self.refused(trees[1]))
+        self.refused(trees[2])
+
+    def test_a_docs_branch_is_not_under_the_engine_branch_forked_from_it(self):
+        deck = self.wt("deck")
+        self.put(deck, "docs/deck.md", "swap\n")
+        self.allowed(deck)
+        eng = self.wt("eng", start="deck")
+        self.edit(eng, "a.rs")
+        self.allowed(eng)
+        self.edit(deck, "b.rs")
+        self.assertIn("eng:", self.refused(deck))
 
     def test_landing_the_open_branch_frees_the_next(self):
         one, two = self.open_branch("one", "a.rs"), self.wt("two")
@@ -204,6 +226,40 @@ class MergesAndAge(Case):
         self.open_branch("one", "a.rs")
         self.main_edits("c.rs")
         self.git(two, "merge", "-q", "--no-ff", "--no-commit", "main")
+        self.allowed(two)
+
+    def both_edited_b(self):
+        """two open branches; main then edits another line of the file `two` changed, so git combines the two"""
+        self.open_branch("one", "a.rs")
+        two = self.open_branch("two", "b.rs")
+        f = self.repo / ENGINE / "b.rs"
+        self.put(self.repo, f"{ENGINE}/b.rs", "// main's first line\n" + f.read_text())
+        self.put(self.repo, "docs/deck.md", "theirs\n")
+        self.git(self.repo, "commit", "-qm", "main moves", "--no-verify")
+        self.publish()
+        return two
+
+    def test_merge_of_main_that_git_combined_in_an_engine_file(self):
+        two = self.both_edited_b()
+        self.git(two, "merge", "-q", "--no-ff", "--no-commit", "main")
+        self.allowed(two)
+
+    def test_the_same_with_a_conflict_in_a_document_only(self):
+        two = self.both_edited_b()
+        self.put(two, "docs/deck.md", "ours\n")
+        self.allowed(two)
+        self.assertNotEqual(self.run_(two, "git", "merge", "main").returncode, 0)
+        self.put(two, "docs/deck.md", "both\n")
+        self.allowed(two)
+
+    def test_a_hand_edit_slipped_into_a_merge_of_main_is_refused(self):
+        two = self.both_edited_b()
+        self.git(two, "merge", "-q", "--no-ff", "--no-commit", "main")
+        for name in ("b.rs", "c.rs", "new.rs"):  # the combined file, one the merge left alone, a new one
+            self.edit(two, name, "by hand")
+            self.assertIn("one:", self.refused(two))
+            self.git(two, "reset", "-q", "--hard")
+            self.git(two, "merge", "-q", "--no-ff", "--no-commit", "main")
         self.allowed(two)
 
     def test_merge_with_a_hand_resolved_deck_conflict(self):
@@ -458,12 +514,50 @@ class Plans(Case):
 
         # exceptions survive a plan, and a second one does not replace the first
         self.approve(["one", "third"])
+        self.git(self.repo, "branch", "late/fix")
         self.assertEqual(self.approve_cmd("--exception", "late/fix", "typo").returncode, 0)
         status = self.approve_cmd("--status").stdout
         for part in ("plan approved", "one third", "exception", "deck: deck PR, two cards", "late/fix: typo"):
             self.assertIn(part, status)
         self.edit(deck, "new2.rs")
         self.allowed(deck)
+
+    def test_an_exception_needs_a_local_branch(self):
+        self.wt("two")
+        for name in ("tow", "refs/heads/two", "origin/main"):
+            r = self.approve_cmd("--exception", name, "reason")
+            self.assertNotEqual(r.returncode, 0, name)
+            self.assertIn("not a local branch", r.stderr)
+        self.assertFalse((self.guard / "exceptions").exists())
+        self.assertEqual(self.approve_cmd("--exception", "two", "reason").returncode, 0)
+
+    def test_the_repository_copy_records_nothing(self):
+        self.wt("one")
+        plan = self.plan(["one"])
+        for args in ([plan, "one"], ["--exception", "one", "no click"]):
+            r = self.run_(self.tmp, SOURCE / "plan-approve", "--repo", self.repo, *args)
+            self.assertNotEqual(r.returncode, 0, args)
+            self.assertIn("~/.claude/bin/plan-approve", r.stderr)
+        self.assertEqual(sorted(p.name for p in self.guard.iterdir()), ["check.py"])
+        for args in (["--hash", plan], ["--status"]):
+            r = self.run_(self.tmp, SOURCE / "plan-approve", "--repo", self.repo, *args)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_together_must_be_on_the_command_line(self):
+        plan = self.plan(["a", "b", "c", "d"], together=[("a", "b"), ("c", "d")])
+        good = ["--together", "a,b", "--together", "c,d"]
+        for flags in ([], good[:2], good + ["--together", "a,c"], good + good[:2], ["--together", "c,d", "--together", "a,b"],
+                      ["--together", "b,a", "--together", "c,d"], ["--together", "a,b", "--together", "b,d"],
+                      ["--together", "a,b,c", "--together", "c,d"]):
+            r = self.approve_cmd(plan, "a", "b", "c", "d", *flags)
+            self.assertNotEqual(r.returncode, 0, flags)
+            self.assertIn("--together a,b --together c,d", r.stderr)
+            self.assertFalse((self.guard / "approval.json").exists())
+        r = self.approve_cmd(plan, "a", "b", "c", "d", *good)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = self.approve_cmd(self.plan(["a", "b"]), "a", "b", "--together", "a,b")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("give: none", r.stderr)
 
     def test_hash_status_and_running_from_a_worktree(self):
         self.assertIn("no plan approved", self.approve_cmd("--status").stdout)
@@ -484,6 +578,8 @@ class Install(Case):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn('"Bash(plan-approve:*)"', r.stdout)
         self.assertIn(f'"Bash({self.bin}/plan-approve:*)"', r.stdout)
+        self.assertIn('"Bash(*/plan-approve *)"', r.stdout)
+        self.assertIn(r'"Bash(*/plan-approve\" *)"', r.stdout)
         self.assertFalse((self.tmp / ".claude").exists())
         self.assertEqual(self.install("--check").returncode, 0)
         with open(self.files()[0], "a") as f:
@@ -493,13 +589,34 @@ class Install(Case):
         self.assertIn("differs", r.stdout)
         self.assertEqual(self.install().returncode, 0)
         self.assertEqual(self.install("--check").returncode, 0)
-        self.assertEqual(self.approve_cmd("--exception", "x", "y").returncode, 0)
+        self.assertEqual(self.approve_cmd("--exception", "main", "y").returncode, 0)
         r = self.install("--uninstall")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual([f.exists() for f in self.files()], [False] * 3)
         self.assertEqual(len(list(self.guard.glob("exceptions/*.json"))), 1)
         self.assertEqual(self.install("--check").returncode, 1)
         self.assertEqual(self.install("--uninstall").returncode, 0)
+
+    def test_a_failed_copy_is_not_reported_as_installed(self):
+        self.assertEqual(self.install("--uninstall").returncode, 0)
+        os.chmod(self.bin, 0o500)
+        self.addCleanup(os.chmod, self.bin, 0o700)
+        r = self.install()
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn("installed", r.stdout)
+        self.assertEqual([f.exists() for f in self.files()], [False] * 3)
+
+    def test_check_reports_a_hook_git_would_not_run(self):
+        os.chmod(self.files()[2], 0o644)
+        r = self.install("--check")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn(f"not executable: {self.files()[2]}", r.stdout)
+        os.chmod(self.files()[2], 0o755)
+        self.assertEqual(self.install("--check").returncode, 0)
+        self.git(self.repo, "config", "core.hooksPath", "elsewhere")
+        r = self.install("--check")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("NOT ACTIVE", r.stdout)
 
     def test_foreign_files_are_not_overwritten_or_removed(self):
         for i, foreign in ((2, self.files()[2]), (1, self.files()[1])):

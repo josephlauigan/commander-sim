@@ -17,11 +17,11 @@ while (($#)); do
   shift
 done
 common=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)
-files=(check.py plan-approve pre-commit)   # the checker before the hook that runs it
-dests=("$common/engine-guard/check.py" "$bin/plan-approve" "$common/hooks/pre-commit")
+files=(plan-approve check.py pre-commit)   # the checker before the hook that runs it
+dests=("$bin/plan-approve" "$common/engine-guard/check.py" "$common/hooks/pre-commit")
 # ours FILE NAME: a plain file that carries our marker line for NAME
 ours() { [[ -f $1 && ! -L $1 ]] && grep -qE "^# engine-guard $2( |,)" "$1"; }
-names=(checker plan-approve pre-commit)
+names=(plan-approve checker pre-commit)
 hooks_path_set() { git -C "$repo" config --get core.hooksPath >/dev/null; }
 
 case $mode in
@@ -34,7 +34,9 @@ install)
   for i in "${!files[@]}"; do
     d=${dests[i]}
     mkdir -p "$(dirname "$d")"
-    cp "$src/${files[i]}" "$d.new" && chmod 755 "$d.new" && mv -f "$d.new" "$d"
+    cp "$src/${files[i]}" "$d.new"   # one command a line: set -e ignores a failure inside an && list
+    chmod 755 "$d.new"
+    mv -f "$d.new" "$d"
     echo "installed $d"
   done
   cat <<RULES
@@ -43,7 +45,9 @@ Add these to "permissions" -> "ask" in ~/.claude/settings.json, so every approva
   "Bash(plan-approve:*)",
   "Bash(~/.claude/bin/plan-approve:*)",
   "Bash(\$HOME/.claude/bin/plan-approve:*)",
-  "Bash($bin/plan-approve:*)"
+  "Bash($bin/plan-approve:*)",
+  "Bash(*/plan-approve *)",
+  "Bash(*/plan-approve\" *)"
 RULES
   ;;
 check)

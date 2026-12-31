@@ -122,14 +122,16 @@ Only one open branch at a time changes the engine (`code/rust/crates/sim-core/sr
 would open a second one (`code/scripts/engine-guard/`; `install.sh` sets it up once per machine, `--check` checks it).
 - **When refused, also overnight:** continue the work in the open branch (or stack on it, or wait for it to merge).
 - **A second branch** needs a one-page plan (why a split is needed, the order, the shared pieces and which branch builds
-  each first; an `engine-plan` block, format in `plan-approve --help`), one independent review (`<plan>.review.md`), then
-  JD's click on `plan-approve <plan.md> <branches>`. An overnight go-ahead does not cover a new split.
+  each first; an `engine-plan` block, format in `~/.claude/bin/plan-approve --help`), one independent review
+  (`<plan>.review.md`), then JD's click on `~/.claude/bin/plan-approve <plan.md> <branches>`, with one
+  `--together a,b` for each `together:` line of the plan. An overnight go-ahead does not cover a new split.
 - **A small deck PR** that also touches the engine needs an exception, also JD's click:
-  `plan-approve --exception <branch> "<reason>"`.
+  `~/.claude/bin/plan-approve --exception <branch> "<reason>"`.
 - Each engine branch gets one review and one round of fixes. Tell JD when one has been open more than two days.
-- Never use another spelling of `plan-approve`, edit its records, or skip the hook.
+- Type the command as `~/.claude/bin/plan-approve`, never another way; never edit its records or skip the hook.
 - **Limits:** this stops forgotten steps, not a deliberate bypass. It sees only branches checked out in a worktree, and
-  does not cover commits git makes without running the pre-commit hook (clean merges and cherry-picks, rebases) or `gh api`.
+  does not cover commits git makes without running the pre-commit hook (clean merges, cherry-picks and reverts,
+  `git am`, rebases) or `gh api`.
 
 ## Running heavy commands
 
