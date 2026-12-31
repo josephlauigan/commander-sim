@@ -68,7 +68,7 @@
       "name": "Titans and big threats",
       "what": "The huge bodies and cast triggers that win the game.",
       "feeds": {
-        "fodder": "Ulamog's Dreadsire makes a 10/10 every turn.",
+        "fodder": "Desolation Twin brings a second 10/10 when you cast it.",
         "answer": "Some titans destroy or exile permanents when you cast them.",
         "draw": "Kozilek, Butcher of Truth draws four cards when you cast it."
       }
@@ -208,7 +208,7 @@
       "role": "Turns a creature into a mill equal to its power.",
       "partners": [
         "Ulamog, the Infinite Gyre",
-        "Ulamog's Dreadsire",
+        "Desolation Twin",
         "Spawnbed Protector"
       ],
       "bad": "Spawn have 0 power, so alone they mill nothing.",
@@ -338,6 +338,25 @@
       ],
       "bad": "With no new creatures entering it works once per turn cycle.",
       "without": "One fewer sacrifice outlet that deals damage."
+    },
+    {
+      "name": "Blightsteel Colossus",
+      "qty": 1,
+      "cost": "{12}",
+      "mv": 12,
+      "type": "Artifact Creature — Phyrexian Golem",
+      "text": "Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.",
+      "job": "titan",
+      "also": [],
+      "quiz": true,
+      "role": "One unblocked hit gives 11 poison counters, and ten is a loss.",
+      "partners": [
+        "Conduit of Ruin",
+        "Swiftfoot Boots",
+        "Whispersilk Cloak"
+      ],
+      "bad": "It is not an Eldrazi, so Eye of Ugin and the Incubator do not discount it, and poison does not add to other damage.",
+      "without": "No creature of yours kills a player in one hit."
     },
     {
       "name": "Bonders' Enclave",
@@ -483,7 +502,7 @@
       "role": "Each time you attack, casts a spell from your top six free, up to your biggest attacker's power in mana value.",
       "partners": [
         "Kozilek, Butcher of Truth",
-        "Ulamog's Dreadsire",
+        "Blightsteel Colossus",
         "Scroll Rack"
       ],
       "bad": "It sends the rest to the bottom, which undoes a stacked top.",
@@ -555,23 +574,23 @@
       "without": "The Marit Lage combo is gone."
     },
     {
-      "name": "Blightsteel Colossus",
+      "name": "Darksteel Colossus",
       "qty": 1,
-      "cost": "{12}",
-      "mv": 12,
-      "type": "Artifact Creature — Phyrexian Golem",
-      "text": "Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.",
+      "cost": "{11}",
+      "mv": 11,
+      "type": "Artifact Creature — Golem",
+      "text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)\nIndestructible (Damage and effects that say \"destroy\" don't destroy this creature.)\nIf Darksteel Colossus would be put into a graveyard from anywhere, reveal Darksteel Colossus and shuffle it into its owner's library instead.",
       "job": "titan",
       "also": [],
       "quiz": true,
-      "role": "One unblocked hit gives 11 poison counters, and ten is a loss.",
+      "role": "A trampling, indestructible body that shuffles back when it would hit a graveyard.",
       "partners": [
         "Conduit of Ruin",
         "Swiftfoot Boots",
-        "Whispersilk Cloak"
+        "Ugin, the Ineffable"
       ],
-      "bad": "It is not an Eldrazi, so Eye of Ugin and the Incubator do not discount it, and poison does not add to other damage.",
-      "without": "No creature of yours kills a player in one hit."
+      "bad": "It is not an Eldrazi, so Eye of Ugin and the Incubator do not discount it.",
+      "without": "One fewer big body that is hard to kill."
     },
     {
       "name": "Desolation Twin",
@@ -1063,7 +1082,7 @@
       "role": "A cheap haste source that adds ward {1}.",
       "partners": [
         "Ulamog, the Infinite Gyre",
-        "Ulamog's Dreadsire",
+        "Blightsteel Colossus",
         "Glaring Fleshraker"
       ],
       "bad": "Ward {1} only taxes removal.",
@@ -1745,27 +1764,6 @@
       "without": "One fewer big threat that comes down early."
     },
     {
-      "name": "Ulamog's Dreadsire",
-      "qty": 1,
-      "cost": "{10}",
-      "mv": 10,
-      "type": "Creature — Eldrazi",
-      "text": "Vigilance\nWard—Sacrifice a permanent with mana value 1 or greater.\n{T}: Create a 10/10 colorless Eldrazi creature token.",
-      "job": "titan",
-      "also": [
-        "fodder"
-      ],
-      "quiz": true,
-      "role": "Makes a new 10/10 every turn.",
-      "partners": [
-        "Lavaspur Boots",
-        "Swiftfoot Boots",
-        "Ashnod's Altar"
-      ],
-      "bad": "It has no cast trigger, so a free cast gives only the body.",
-      "without": "You lose a threat that keeps growing your board."
-    },
-    {
       "name": "Ulamog, the Ceaseless Hunger",
       "qty": 1,
       "cost": "{10}",
@@ -2274,10 +2272,10 @@
         "Thran Dynamo",
         "Mind Stone",
         "Ur-Golem's Eye",
-        "Ulamog's Dreadsire"
+        "Desolation Twin"
       ],
       "call": "keep",
-      "plan": "Turn 1: Ancient Tomb and Grim Monolith. Turn 2: Wastes; use both lands and the Monolith for Thran Dynamo and Mind Stone, then use those for Ur-Golem's Eye. Turn 3: nine mana, for Molecule Man, or Ulamog's Dreadsire with one more land.",
+      "plan": "Turn 1: Ancient Tomb and Grim Monolith. Turn 2: Wastes; use both lands and the Monolith for Thran Dynamo and Mind Stone, then use those for Ur-Golem's Eye. Turn 3: nine mana, for Molecule Man, or Desolation Twin with one more land.",
       "why": "This is the ramp hand, and you keep it. There is no tutor and no draw, but nine mana on turn 3 makes every later draw count.",
       "open": false
     },

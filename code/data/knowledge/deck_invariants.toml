@@ -285,7 +285,7 @@ confirmed = "2026-12-26"
 [[deck.molecule_man.invariant]]
 name = "Big Eldrazi"
 count = "cards"
-cards = ["Ulamog, the Infinite Gyre", "Ulamog, the Defiler", "Ulamog, the Ceaseless Hunger", "Ulamog's Crusher", "Ulamog's Dreadsire", "Kozilek, Butcher of Truth", "Kozilek, the Great Distortion", "Emrakul, the Exigent Doom", "Artisan of Kozilek", "Desolation Twin", "Spawnsire of Ulamog"]
+cards = ["Ulamog, the Infinite Gyre", "Ulamog, the Defiler", "Ulamog, the Ceaseless Hunger", "Ulamog's Crusher", "Kozilek, Butcher of Truth", "Kozilek, the Great Distortion", "Emrakul, the Exigent Doom", "Artisan of Kozilek", "Desolation Twin", "Spawnsire of Ulamog"]
 min = 10
 why = "The deck wins by casting these, most often free off the top."
 source = "guide: How the deck wins; floor confirmed by JD 2026-12-26"

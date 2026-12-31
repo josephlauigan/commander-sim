@@ -6,7 +6,7 @@
   "commanders": [
     "Molecule Man"
   ],
-  "request_sha256": "a369e788119c771f1226423e1e95480310b1238dfeadc7e9e529de00eb623a32",
+  "request_sha256": "e409625ff19ebcd0ecbc060d21f9bf1d0751bae7747afe86b5022d05e9b7d6e7",
   "identity": "C",
   "included": [
     {
@@ -1151,42 +1151,6 @@
       ]
     },
     {
-      "id": "2178-5256-5698",
-      "cards": [
-        {
-          "name": "Ulamog's Dreadsire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thornbite Staff",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Altar of Dementia",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mill",
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "Thornbite Staff attached to Ulamog's Dreadsire.\nUlamog's Dreadsire does not have summoning sickness.",
-      "mana": "",
-      "bracket": null,
-      "legal": true,
-      "popularity": 365,
-      "missing": [
-        "Thornbite Staff"
-      ]
-    },
-    {
       "id": "3363-4933",
       "cards": [
         {
@@ -1276,41 +1240,6 @@
       "popularity": 311,
       "missing": [
         "Stone Calendar"
-      ]
-    },
-    {
-      "id": "2034-2178-5698",
-      "cards": [
-        {
-          "name": "Ulamog's Dreadsire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thornbite Staff",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "Thornbite Staff attached to Ulamog's Dreadsire.\nUlamog's Dreadsire does not have summoning sickness.",
-      "mana": "",
-      "bracket": null,
-      "legal": true,
-      "popularity": 285,
-      "missing": [
-        "Thornbite Staff"
       ]
     },
     {
@@ -1436,41 +1365,6 @@
       "popularity": 160,
       "missing": [
         "Stone Calendar"
-      ]
-    },
-    {
-      "id": "413-2178-5698",
-      "cards": [
-        {
-          "name": "Ulamog's Dreadsire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thornbite Staff",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blasting Station",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Thornbite Staff attached to Ulamog's Dreadsire.\nUlamog's Dreadsire does not have summoning sickness.",
-      "mana": "",
-      "bracket": null,
-      "legal": true,
-      "popularity": 72,
-      "missing": [
-        "Thornbite Staff"
       ]
     },
     {

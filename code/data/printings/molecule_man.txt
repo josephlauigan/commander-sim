@@ -17,6 +17,7 @@
 1 Crystal Grotto (woe) 254
 1 Currency Converter (frc) 55
 1 Dark Depths (dmr) 244
+1 Darksteel Colossus (fdn) 671
 1 Desolation Twin (bfz) 6
 1 Echoes of Eternity (mh3) 4
 1 Eldrazi Monument (m3c) 290
@@ -77,7 +78,6 @@
 1 Ugin, the Ineffable (sld) 1243
 1 Ugin, the Spirit Dragon (m21) 1
 1 Ulamog's Crusher (m3c) 161
-1 Ulamog's Dreadsire (m3c) 38
 1 Ulamog, the Ceaseless Hunger (cmm) 454
 1 Ulamog, the Defiler (mh3) 476
 1 Ulamog, the Infinite Gyre (2x2) 577

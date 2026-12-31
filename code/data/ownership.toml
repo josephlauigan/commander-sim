@@ -138,7 +138,7 @@ version = 1
 updated = "2026-12-28"
 
 [deck.molecule_man]
-# 2026-12-30 (JD; list change only, not simulated): Darksteel Colossus (`have`; no deck now) and Helm of the Host (`proxy`; no spare record) out for Blightsteel Colossus and Rings of Brighthearth (`have`: JD's copies, from the Arzakon deck, printings carried over). Basalt Monolith `proxy` => `have` (JD's copy, from the Arzakon deck, 3ed 235). Proxies 23 => 21.
+# 2026-12-30 (JD; list change only, not simulated): Ulamog's Dreadsire and Helm of the Host (both `proxy`; no spare record) out for Blightsteel Colossus and Rings of Brighthearth (`have`: JD's copies, from the Arzakon deck, printings carried over). Basalt Monolith `proxy` => `have` (JD's copy, from the Arzakon deck, 3ed 235). Proxies 23 => 20.
 # 2026-12-30 (JD; no list change): the Urza's Incubator here is now JD's foil dmr 453, from the Loot deck; the uds 142 copy was on the trade list for Vren.
 # 2026-12-21 (JD, the Library of Leng package, four for four; list change only, not simulated): Crystal Ball, Solemn Simulacrum, Lightning Greaves and Expedition Map (all `proxy`) leave with no spare record (their printing lines go too); Library of Leng, Collector's Vault, Bag of Holding and Currency Converter are `have` (JD: he owns all four; no printing lines yet). Proxy 45 => 41, have 50 => 54.
 # 2026-12-20 (JD, list PR; list change only, not simulated by the engine; five Wastes out is basic lands, never recorded): Mishra's Foundry, Hall of the Bandit Lord and Ring of Three Wishes (all `proxy`; no deck now, no spare record) out for Mutavault, Hall of Echoes and Darksteel Colossus (`have`: JD's own copies, moved here from the Karn deck, printings carried over); five of the ten Wastes out for Field of the Dead, Urza's Factory, Ugin's Labyrinth, Dark Depths and Thespian's Stage (`have`, same source). Ugin, the Spirit Dragon `proxy` => `have` (JD's own copy, printing m21 1 from the Karn file; list unchanged).
@@ -171,6 +171,7 @@ have = [
   "Crystal Grotto",
   "Currency Converter",
   "Dark Depths",
+  "Darksteel Colossus",
   "Desolation Twin",
   "Eldrazi Monument",
   "Eldrazi Temple",
@@ -253,7 +254,6 @@ proxy = [
   "Portal to Phyrexia",
   "Shrine of the Forsaken Gods",
   "Strip Mine",
-  "Ulamog's Dreadsire",
   "Ulamog, the Ceaseless Hunger",
   "Wasteland",
 ]

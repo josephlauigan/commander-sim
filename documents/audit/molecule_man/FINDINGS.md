@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/molecule_man_eldrazi.md` (`ulamog_eldrazi.md` until 2026-12-17), registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 32 land slots (27 nonbasic lands and 5 Wastes), 14 mana artifacts, 18 Eldrazi creatures, five Game Changers. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 (JD's own tagged list); 74 `have`, 21 `proxy`, no missing (basics excluded), none provisional.
+**List:** `decklists/JD/molecule_man_eldrazi.md` (`ulamog_eldrazi.md` until 2026-12-17), registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 32 land slots (27 nonbasic lands and 5 Wastes), 14 mana artifacts, 17 Eldrazi creatures, five Game Changers. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 (JD's own tagged list); 75 `have`, 20 `proxy`, no missing (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** colourless mana (rocks, the Urza lands, Wastes) and five cost reducers (Eye of Ugin, Urza's Incubator, Ugin, the Ineffable, Conduit of Ruin, It That Heralds the End) make the {10}-{13} Eldrazi castable around turn five or six (an estimate, not measured).
@@ -18,11 +18,11 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 ## Tested
 
 ### 2026-12-30: Blightsteel Colossus and Rings of Brighthearth (JD's choice; list change only, not simulated)
-- **Swaps:** Darksteel Colossus => Blightsteel Colossus (slot for slot: same body and shuffle, mana value 11 => 12); Helm of the Host => Rings of Brighthearth (package change: a proxy out for JD's own card).
-- **Jobs gained:** a one-hit kill (infect); a second partner for Basalt Monolith's infinite mana (12% => 23% to see one of the two in 12 cards, before tutors); a copy of any non-mana ability for {2} (Eye of Ugin, Planar Portal, Ulamog's Dreadsire, Spawnsire of Ulamog).
-- **Jobs lost:** the hasty copy of a titan each combat; haste sources 3 => 2 (32% => 23%). Poison does not add to other damage.
-- **Counts:** proxies 23 => 21 (JD's own Basalt Monolith also replaces a proxy), have 72 => 74; Eldrazi, reducers, mana artifacts, tutors and every other recorded minimum unchanged. Game Changers 5.
-- **Rule 0:** Rings with Basalt Monolith is a new two-card infinite combo (4131-4235). **Spellbook:** refetched, included combinations 6 => 8, 39 near-misses.
+- **Swaps:** Ulamog's Dreadsire => Blightsteel Colossus (a big threat for a big threat, mana value 10 => 12); Helm of the Host => Rings of Brighthearth (package change). Both cards out were proxies and both in are JD's own. Darksteel Colossus stays (JD), so two Colossi share the tutors.
+- **Jobs gained:** a one-hit kill (infect); a second partner for Basalt Monolith's infinite mana (12% => 23% to see one of the two in 12 cards, before tutors); a copy of any non-mana ability for {2} (Eye of Ugin, Planar Portal, Spawnsire of Ulamog).
+- **Jobs lost:** a 10/10 Eldrazi token each turn (Dreadsire has no cast trigger and must survive a turn first); the hasty copy of a titan each combat; haste sources 3 => 2 (32% => 23%). Poison does not add to other damage.
+- **Counts:** proxies 23 => 20 (JD's own Basalt Monolith also replaces a proxy), have 72 => 75; Eldrazi cards 21 => 20 (minimum 17; creatures 18 => 17); big Eldrazi 11 => 10, now at the minimum of 10 (78% => 75% to see one in 12 cards); reducers, mana artifacts, tutors and every other recorded minimum unchanged. Game Changers 5.
+- **Rule 0:** Rings with Basalt Monolith is a new two-card infinite combo (4131-4235). **Spellbook:** refetched, included combinations 6 => 8, 36 near-misses.
 - **Engine facts (after the verdict):** Blightsteel Colossus, Rings of Brighthearth and Basalt Monolith are Full. The engine's Rings and Basalt line needs one of its listed mana sinks, and this list has none, so the infinite mana is not played; open for JD (not accepted).
 - **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck molecule_man` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
