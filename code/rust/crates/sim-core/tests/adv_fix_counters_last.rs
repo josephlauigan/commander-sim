@@ -461,7 +461,7 @@ fn the_ais_stage_leaves_a_legendary_land_it_already_has() {
 
 /// Lightning Greaves gives shroud, so equipping its wearer is no legal activation. The AI still offers it (the Boots,
 /// the Cloak, a second Greaves), pays, and (now that its own Rings send the equip through the ability window) the equip
-/// does nothing. A free equip repeats until its actions run out (jin_gitaxias-716: 58 equips of Lightning Greaves).
+/// does nothing. A free equip repeats until its actions run out (jin_gitaxias-716: 32 equips in turn 9, 30 in turn 10).
 #[test]
 #[ignore = "engine audit: the AI offers and pays for an equip onto a shrouded creature, which its Rings window now stops"]
 fn the_ai_does_not_pay_to_equip_a_shrouded_creature() {
