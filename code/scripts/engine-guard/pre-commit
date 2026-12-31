@@ -1,0 +1,13 @@
+#!/bin/sh
+# engine-guard pre-commit (installed by code/scripts/engine-guard/install.sh)
+# Quick exit first: a commit with no engine difference never starts Python, so a broken checker cannot stop it.
+base=HEAD
+git rev-parse -q --verify HEAD >/dev/null || base=$(git hash-object -t tree /dev/null)
+git diff-index --cached --quiet "$base" -- code/rust/crates/sim-core/src && exit 0
+python3 -I "$(git rev-parse --git-common-dir)/engine-guard/check.py"
+case $? in
+0) exit 0 ;;
+10) exit 1 ;;
+esac
+echo "engine-guard: commit refused: the guard itself failed (see above). Tell JD." >&2
+exit 1

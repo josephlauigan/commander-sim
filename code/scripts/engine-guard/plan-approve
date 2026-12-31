@@ -1,0 +1,160 @@
+#!/usr/bin/env -S python3 -I
+# engine-guard plan-approve (installed as ~/.claude/bin/plan-approve by code/scripts/engine-guard/install.sh)
+"""Record JD's approval for the engine-guard pre-commit hook. Claude Code asks JD before running it.
+
+  plan-approve PLAN.md BRANCH [BRANCH ...]     approve a plan: its branches, in its order
+  plan-approve --exception BRANCH "REASON"     let one small branch commit although others are open
+  plan-approve --hash PLAN.md                  the hash the review file must name
+  plan-approve --status                        what is approved now
+  (all take --repo PATH; default: the repository of the current directory)
+
+The plan holds one fenced block, and PLAN.review.md beside it names the plan's hash and has a "Reviewer:" line:
+
+  ```engine-plan
+  1. first-branch
+  2. second-branch
+  together: first-branch, second-branch
+  ```
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import quote
+
+
+def die(message):
+    sys.exit(f"plan-approve: {message}")
+
+
+def guard_dir(repo):
+    env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE")}
+    r = subprocess.run(["git", "-C", repo, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                       capture_output=True, text=True, env=env)
+    if r.returncode:
+        die(f"{repo}: not a git repository ({r.stderr.strip()})")
+    return Path(r.stdout.rstrip("\n")) / "engine-guard"
+
+
+def write(path, data):
+    """atomic: a reader sees the old file or the new one"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+    os.replace(tmp, path)
+
+
+def read(path):
+    try:
+        return path.read_bytes()
+    except OSError as e:
+        die(f"cannot read {path}: {e.strerror}")
+
+
+def now():
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def parse_plan(text):
+    """-> (branches in order, together groups)"""
+    blocks = re.findall(r"^```engine-plan[ \t]*\n(.*?)^```[ \t]*$", text.replace("\r\n", "\n"), re.M | re.S)
+    if len(blocks) != 1:
+        die(f"the plan must have exactly one ```engine-plan block; it has {len(blocks)}")
+    order, groups = [], []
+    for line in filter(None, map(str.strip, blocks[0].split("\n"))):
+        step = re.fullmatch(r"(\d+)\.\s+(\S+)", line)
+        if step and int(step[1]) == len(order) + 1:
+            order.append(step[2])
+        elif line.startswith("together:"):
+            groups.append([b.strip() for b in line.removeprefix("together:").split(",") if b.strip()])
+        else:
+            die(f"line not understood in the engine-plan block (numbers run 1, 2, 3): {line}")
+    if not order or len(set(order)) != len(order):
+        die("the plan must list each branch once, and at least one")
+    if any(len(g) < 2 or not set(g) <= set(order) for g in groups):
+        die("a together: line names two or more branches of the numbered list")
+    return order, groups
+
+
+def approve(guard, plan, branches):
+    data = read(plan)
+    digest = hashlib.sha256(data).hexdigest()
+    order, groups = parse_plan(data.decode(errors="replace"))
+    if branches != order:
+        die(f"the branches given are not the plan's branches in the plan's order, which is: {' '.join(order)}")
+    review = plan.with_name(plan.stem + ".review.md")
+    if not review.is_file():
+        die(f"no review: {review} does not exist")
+    text = review.read_text(errors="replace")
+    reviewer = re.search(r"^Reviewer:[ \t]*\S.*$", text, re.M)
+    if not reviewer:
+        die(f"{review} has no 'Reviewer:' line")
+    if digest not in text:
+        die(f"{review} does not name this plan's sha256 {digest} (was the plan changed after the review?)")
+    write(guard / "plan.md", data)
+    write(guard / "approval.json",
+          json.dumps({"hash": digest, "branches": order, "together": groups, "time": now()}).encode())
+    print(f"approved: {' '.join(order)}")
+    for g in groups:
+        print(f"side by side: {', '.join(g)}")
+    print(reviewer[0].strip())
+    print(f"sha256: {digest}")
+
+
+def status(guard):
+    try:
+        record = json.loads((guard / "approval.json").read_text())
+    except FileNotFoundError:
+        print("no plan approved")
+    else:
+        copy = guard / "plan.md"
+        good = copy.is_file() and hashlib.sha256(copy.read_bytes()).hexdigest() == record["hash"]
+        print(f"plan approved {record['time']}: {' '.join(record['branches'])}" if good else
+              "NOT approved: the stored copy of the plan has changed")
+        for g in record["together"] if good else []:
+            print(f"side by side: {', '.join(g)}")
+        print(f"sha256: {record['hash']}")
+    for p in sorted(guard.glob("exceptions/*.json")):
+        e = json.loads(p.read_text())
+        print(f"exception {e['time']}: {e['branch']}: {e['reason']}")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="plan-approve", allow_abbrev=False, description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--repo", default=".")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--exception", nargs=2, metavar=("BRANCH", "REASON"))
+    mode.add_argument("--hash", metavar="PLAN.md")
+    mode.add_argument("--status", action="store_true")
+    p.add_argument("plan_and_branches", nargs="*", metavar="PLAN.md BRANCH")
+    a = p.parse_args()
+    rest = a.plan_and_branches
+    if (a.exception or a.hash or a.status) and rest:
+        p.error("unexpected arguments: " + " ".join(rest))
+    if a.hash:
+        print(hashlib.sha256(read(Path(a.hash))).hexdigest())
+    elif a.status:
+        status(guard_dir(a.repo))
+    elif a.exception:
+        branch, reason = a.exception[0].strip(), a.exception[1].strip()
+        if not branch or not reason:
+            die("an exception needs a branch and a reason")
+        write(guard_dir(a.repo) / "exceptions" / f"{quote(branch, safe='')}.json",
+              json.dumps({"branch": branch, "reason": reason, "time": now()}).encode())
+        print(f"exception recorded: {branch}: {reason}")
+    elif len(rest) >= 2:
+        approve(guard_dir(a.repo), Path(rest[0]), rest[1:])
+    else:
+        p.error("give a plan and its branches, --exception, --hash or --status")
+
+
+if __name__ == "__main__":
+    main()
