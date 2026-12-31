@@ -237,37 +237,6 @@ pub fn battlesphere_tap(g: &Game, p: PlayerId, myr: &[PermId]) -> Res<Vec<PermId
     Ok(tapped)
 }
 
-// ------------------------------------------------------------------ Portal to Phyrexia
-/// "put target creature card from a graveyard onto the battlefield under your control": the card (and whose graveyard)
-pub fn portal_pick(g: &Game, p: PlayerId) -> Res<Option<(CardId, PlayerId)>> {
-    let mut cands: Vec<(CardId, PlayerId)> = vec![];
-    for q in g.players.iter().filter(|q| q.alive || q.id == p) {
-        for &c in &q.gy {
-            if g.db.get(c).creature {
-                cands.push((c, q.id));
-            }
-        }
-    }
-    if cands.is_empty() {
-        return Ok(None);
-    }
-    let labels: Vec<String> = cands
-        .iter()
-        .map(|&(c, q)| {
-            let whose = if q == p { "your graveyard".to_string() } else { format!("{}'s graveyard", g.player(q).name) };
-            format!("{} ({whose})", choices::card_label(g, c))
-        })
-        .collect();
-    let k = choices::choose_one(
-        g,
-        p,
-        "target",
-        "Portal to Phyrexia: put which creature card onto the battlefield?",
-        &labels,
-    )?;
-    Ok(Some(cands[k]))
-}
-
 // ------------------------------------------------------------------ Scarlet Witch
 /// a spell cast without paying its mana cost from Scarlet Witch's exiled cards: the person's target (and any other
 /// choice the cast asks before paying). None: they cancelled, so the card stays exiled with her. The additional costs
@@ -341,15 +310,6 @@ pub fn drawn_in_hand(g: &Game, p: PlayerId) -> Vec<CardId> {
         }
     }
     out
-}
-
-// ------------------------------------------------------------------ Susurian Voidborn
-/// "target opponent loses 1 life": with more than one opponent the person picks
-pub fn voidborn_target(g: &Game, p: PlayerId, opps: &[PlayerId]) -> Res<PlayerId> {
-    if opps.len() == 1 {
-        return Ok(opps[0]);
-    }
-    cards::pick_player(g, p, "target", "Susurian Voidborn: target which opponent loses 1 life?", opps)
 }
 
 // ------------------------------------------------------------------ Sylvan Library

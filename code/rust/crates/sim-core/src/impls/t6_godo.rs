@@ -3,7 +3,6 @@
 //! card's doc comment says how it is modeled and what is left out; what needs the shared engine is in
 //! rust/agents/engine-needs-godo.md). Helm of the Host itself is already modeled (`t3::helm`, `combat_start`).
 
-use super::t5::is_artifact;
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::mana::{can_pay, pay};
@@ -11,6 +10,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::epow;
 use crate::engine::values::once_per_turn;
+use crate::engine::values::{artifact_perms, is_artifact_perm as is_artifact};
 use crate::engine::zones::{Enter, die, enter, max_by, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -341,7 +341,16 @@ pub(crate) fn welder_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Re
     }
     let Some((s, c)) = swap_plan(g, p, None) else { return Ok(false) };
     g.perm_mut(src).tapped = true;
-    if ability_window(g, p, Some(src), "swap an artifact with an artifact card in the graveyard", Some(6.0), Some(s))? {
+    let mut s = s;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "swap an artifact with an artifact card in the graveyard",
+        Some(6.0),
+        crate::engine::stack::aim(&mut s, crate::engine::stack::rule::artifact)
+            .map(crate::engine::stack::Aim::one_of_more),
+    )? {
         swap(g, p, s, c)?;
     }
     Ok(true)
@@ -450,7 +459,7 @@ fn rock_amt(g: &Game, p: PlayerId, m: PermId) -> u32 {
 
 /// the tapped artifact (a spent mana rock) or creature worth untapping, with its worth: a rock that makes two or
 /// more mana, or one, or a tapped creature that is not Godo (the engine untaps him between combats)
-fn tez_untap_target(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, f64)> {
+pub(crate) fn tez_untap_target(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, f64)> {
     let xs: Vec<PermId> = g
         .player(p)
         .perms
@@ -477,7 +486,8 @@ fn tez_zero_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 }
 
 fn tez_zero(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    let Some((t, _)) = tez_untap_target(g, p, src) else { return Ok(()) };
+    let pick = |g: &Game| tez_untap_target(g, p, src).map(|x| x.0).into_iter().collect();
+    let Some(&t) = super::common::aimed_perms(g, p, pick).first() else { return Ok(()) };
     g.perm_mut(t).tapped = false;
     if is_artifact(g, t) && g.is_creature(t) {
         repl::put_plus(g, t, 1);
@@ -749,7 +759,8 @@ fn extra_turn_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let fortune = crate::engine::mana::cost_of(g, p, c);
     let now = crate::engine::mana::total_mana(g, p, false).saturating_sub(fortune.0 + fortune.1.len() as u32);
     let tapped = pl.lands.iter().filter(|&&l| g.perm(l).tapped).count() as u32
-        + pl.perms.iter().filter(|&&m| live(g, m) && g.perm(m).tapped && is_artifact(g, m)).count() as u32;
+        // (an artifact land is already among the tapped lands)
+        + artifact_perms(g, p).filter(|&m| g.perm(m).tapped && !pl.lands.contains(&m)).count() as u32;
     let all = crate::engine::mana::total_mana(g, p, false) + tapped;
     let equip = on_bf_named(g, p, "Helm of the Host")
         || on_bf_named(g, p, "Hammer of Nazahn")

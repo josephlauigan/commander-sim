@@ -40,7 +40,7 @@
 //!   copies of other triggered and activated abilities.
 
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, casts_this_turn};
+use crate::engine::cast::casts_this_turn;
 use crate::engine::life::{check_state, lose_life};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
@@ -53,7 +53,7 @@ use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{AURA, AuraSpec, aura};
 use crate::impls::partials::{at_once, remove_card};
-use crate::impls::t3::{ability, plan};
+use crate::impls::t3::ability;
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 
@@ -106,7 +106,7 @@ fn anyone(g: &Game, name: &str) -> Option<(PlayerId, PermId)> {
 }
 
 fn is_ench(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ENCHANTMENT))
+    crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT)
 }
 
 /// the card a dying permanent puts in the graveyard (a clone's own card), with its owner; None for a token
@@ -501,7 +501,7 @@ fn valg_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
         .filter(|&(c, _)| {
             (g.db.get(c).cmc as i32) + 10 <= life
                 && crate::engine::mana::can_pay_life(g, p, g.db.get(c).cmc as i32)
-                && crate::engine::cast::castable(g, p, c, "lib")
+                && crate::engine::cast::castable(g, p, c, "exile")
         })
         .collect();
     let Some((c, q)) = max_by(&cs, |(c, _)| card_worth(g, p, c, false) + g.db.get(c).cmc as f64 * 5.0) else {
@@ -518,29 +518,21 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let mv = g.db.get(c).cmc as i32;
-    if !crate::engine::mana::can_pay_life(g, p, mv) {
-        return Ok(false);
-    }
-    let mut ctx = Ctx { owner: Some(q), ..Ctx::default() };
-    if !crate::impls::vivi_cards::free_choices(g, p, c, "lib", &mut ctx)?
-        || crate::ai::guards::kills_caster(g, p, c, |h| {
-            lose_life(h, p, mv, Some(p), "life", Some(false))?; // the life is the cost
-            cast_card(h, p, c, "lib", ctx.clone())
-        })
-    {
-        return Ok(false); // not cast: nothing is paid and it stays exiled with its mark
-    }
-    g.player_mut(q).exile.take(c);
-    if let Some(i) = g.t12_void.iter().position(|&e| e == (c, q)) {
-        g.t12_void.remove(i);
-    }
-    g.t12_pass.push((c, q)); // its controller controlled it: back to q's graveyard for good
-    crate::glog!(g, "  {} casts {} with Valgavoth, paying {} life", pname(g, p), cname(g, c), mv);
-    lose_life(g, p, mv, Some(p), "life", Some(false))?;
-    g.cleared = Some(c); // tried out above, the life with it
-    crate::engine::cast::clear_mana_record(g);
-    cast_card(g, p, c, "lib", ctx)?;
-    Ok(true)
+    let ctx = Ctx { owner: Some(q), ..Ctx::default() };
+    let cast = crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |h| {
+        if !crate::engine::mana::can_pay_life(h, p, mv) {
+            return Ok(false);
+        }
+        h.player_mut(q).exile.take(c);
+        if let Some(i) = h.t12_void.iter().position(|&e| e == (c, q)) {
+            h.t12_void.remove(i);
+        }
+        h.t12_pass.push((c, q)); // its controller controlled it: back to q's graveyard for good
+        crate::glog!(h, "  {} casts {} with Valgavoth, paying {} life", pname(h, p), cname(h, c), mv);
+        lose_life(h, p, mv, Some(p), "life", Some(false))?;
+        Ok(true)
+    })?;
+    Ok(cast.was_cast())
 }
 
 // ================================================================== Vilis, Broker of Blood
@@ -592,7 +584,16 @@ fn vilis_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     lose_life(g, p, 2, Some(p), "life", Some(false))?;
-    if ability_window(g, p, Some(src), "target creature gets -1/-1", None, Some(t))? && live(g, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "target creature gets -1/-1",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && live(g, t)
+    {
         let x = g.perm_mut(t);
         x.eot_pt = (x.eot_pt.0 - 1, x.eot_pt.1 - 1);
         if g.is_creature(t) && etgh(g, t) <= 0 {
@@ -618,13 +619,14 @@ fn harvest_land_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     if post.is_none() || g.active != Some(p) || pl.lands_played >= allowed || !pl.hand.contains(&c) {
         return Ok(vec![]);
     }
-    if pl.lands.len() >= 5 || pl.hand.iter().any(|&x| g.db.get(x).land) {
+    // (holding the face back for the spell is the AI's judgement)
+    if !crate::human::is_human(g, p) && (pl.lands.len() >= 5 || pl.hand.iter().any(|&x| g.db.get(x).land)) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
         utility: 2.5,
         label: "play Haven of the Harvest as a land".into(),
-        act: Some(Action::Plan { f: harvest_land_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: harvest_land_go, arg: c.0 as i64 }),
     }])
 }
 
@@ -704,7 +706,13 @@ fn belief_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if ench.len() < 2 && best < 4 {
         return Ok(vec![]);
     }
-    Ok(vec![plan(1.8 + 0.3 * ench.len() as f64, "suspend Resurgent Belief".into(), belief_go, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        1.8 + 0.3 * ench.len() as f64,
+        "suspend Resurgent Belief".into(),
+        crate::hooks::CardUse::Suspend,
+        belief_go,
+        c.0 as i64,
+    )])
 }
 
 fn belief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

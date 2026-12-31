@@ -24,6 +24,8 @@ pub enum Tgt {
     Player(PlayerId),
     Card(CardId, PlayerId),
     Item(u32),
+    /// one of its controller's counted tokens (Treasure, Food, Clue, Blood), which has no permanent of its own
+    Token(&'static str),
 }
 
 impl From<Target> for Tgt {
@@ -46,6 +48,8 @@ pub struct TrigChoice {
     pub split: Vec<i32>,
     /// it had at least one target as it went on the stack (CR 608.2b: with all of them gone it does nothing at all)
     pub had_targets: bool,
+    /// who takes these targets for which effect, where a second one on the same target is wasted (`claim_of`)
+    pub claim: Option<(PlayerId, String)>,
 }
 
 impl TrigChoice {
@@ -74,6 +78,10 @@ impl TrigChoice {
         self.targets.push((slot, t));
         self.had_targets = true;
         self
+    }
+    /// every permanent it targets
+    pub fn all_perms(&self) -> Vec<PermId> {
+        self.targets.iter().filter_map(|&(_, t)| if let Tgt::Perm(m) = t { Some(m) } else { None }).collect()
     }
     pub fn mode(&self, i: u8) -> bool {
         self.modes >> i & 1 == 1
@@ -150,7 +158,9 @@ pub fn describe(g: &Game, viewer: PlayerId, t: Tgt) -> String {
     match t {
         Tgt::Perm(m) => legal::describe_target(g, viewer, Target::Perm(m)),
         Tgt::Player(q) => legal::describe_target(g, viewer, Target::Player(q)),
-        Tgt::Card(c, _) => choices::card_label(g, c),
+        Tgt::Card(c, q) if q == viewer => choices::card_label(g, c),
+        Tgt::Card(c, q) => format!("{} ({}'s graveyard)", choices::card_label(g, c), g.player(q).name),
+        Tgt::Token(kind) => format!("a {kind} token"),
         Tgt::Item(id) => g.stack.iter().find(|it| it.id == id).map_or_else(|| "a spell".into(), |it| it.name.clone()),
     }
 }
@@ -161,6 +171,68 @@ pub fn pending_choices(g: &Game) -> Vec<&TrigChoice> {
     let mut v: Vec<&TrigChoice> = g.trig_pending.iter().collect();
     v.extend(g.stack.iter().filter_map(|it| it.ctx.trigger.as_deref().and_then(|t| t.choice.as_deref())));
     v
+}
+
+// ------------------------------------------------------------------ two waiting effects, one target
+/// the key all removal shares: exile, destroy, bounce, tuck, gain control
+pub const REMOVAL: &str = "removal";
+
+/// The effect a trigger's window name stands for, where a second one on the same permanent is wasted: all removal is
+/// one effect, anything else its own name. None: damage, counters and pump add up on one target
+pub fn claim_of(name: &str) -> Option<String> {
+    let n = name.to_ascii_lowercase();
+    let removes = n.split(|c: char| !c.is_ascii_alphabetic()).any(|w| matches!(w, "exile" | "destroy" | "bounce"))
+        && !["return it", "blink", "flicker"].iter().any(|w| n.contains(w));
+    if removes || n.contains("gain control") || n.contains("owner's hand") {
+        return Some(REMOVAL.to_string());
+    }
+    const ADDS: [&str; 8] = ["damage", "deals", "counter", "gets", "+", "life", "fight", "copy"];
+    (!ADDS.iter().any(|w| n.contains(w))).then_some(n)
+}
+
+/// the permanents p's waiting, uncountered items already take for effect `key`
+pub fn claimed(g: &Game, p: PlayerId, key: &str) -> Vec<PermId> {
+    let mine = |c: &&TrigChoice| c.claim.as_ref().is_some_and(|(q, k)| *q == p && k == key);
+    let mut out: Vec<PermId> = g.trig_pending.iter().filter(mine).flat_map(TrigChoice::all_perms).collect();
+    for it in g.stack.iter().filter(|it| it.controller == p && !it.countered) {
+        if let Some((cd, idx)) = it.ctx.dsl_ab {
+            out.extend(it.ctx.target.filter(|&t| crate::dsl::takes(g, it, cd, idx, t, key)));
+        } else if let Some(c) = it.ctx.trigger.as_deref().and_then(|t| t.choice.as_deref()).filter(mine) {
+            out.extend(c.all_perms());
+        }
+    }
+    out
+}
+
+/// The AI's pick, kept off what its waiting items already take: `pick` as it is, unless it names a claimed permanent
+/// and the same pick without those finds another (for removal of an opponent's permanent, an opponent's again)
+pub fn spread<T>(
+    g: &Game,
+    p: PlayerId,
+    key: &str,
+    pick: &dyn Fn(&Game) -> Option<T>,
+    perms: fn(&T) -> Vec<PermId>,
+) -> Option<T> {
+    let first = pick(g)?;
+    let named = perms(&first);
+    let taken = claimed(g, p, key);
+    if !named.iter().any(|m| taken.contains(m)) {
+        return Some(first);
+    }
+    let mut without = g.clone();
+    for &m in &taken {
+        let o = without.perm(m).owner;
+        let pl = without.player_mut(o);
+        pl.perms.retain(|&x| x != m);
+        pl.lands.retain(|&x| x != m);
+        without.perm_mut(m).on_bf = false;
+    }
+    let theirs = |ms: &[PermId]| ms.iter().all(|&m| g.perm(m).owner != p);
+    let other = pick(&without).filter(|o| {
+        let ms = perms(o);
+        !ms.is_empty() && !ms.iter().any(|m| taken.contains(m)) && (key != REMOVAL || !theirs(&named) || theirs(&ms))
+    });
+    Some(other.unwrap_or(first))
 }
 
 // ------------------------------------------------------------------ legality
@@ -225,6 +297,8 @@ pub struct Slot<'a> {
     /// a trigger that a batch of tokens makes many of (Terror of the Peaks): a person is asked once whether every one of
     /// them goes to the same target (`human::choices::DamageBatch`)
     pub batched: bool,
+    /// a person is asked even when only one target is legal (the card's question has always been put to them)
+    pub asked: bool,
 }
 
 impl<'a> Slot<'a> {
@@ -234,7 +308,7 @@ impl<'a> Slot<'a> {
         cands: &'a dyn Fn(&Game) -> Vec<Tgt>,
         legal: &'a dyn Fn(&Game, Tgt) -> bool,
     ) -> Slot<'a> {
-        Slot { label, min: 1, max: 1, mode: None, cands, legal, batched: false }
+        Slot { label, min: 1, max: 1, mode: None, cands, legal, batched: false, asked: false }
     }
     /// up to `n` targets (zero is a legal choice)
     pub fn up_to(
@@ -243,11 +317,16 @@ impl<'a> Slot<'a> {
         cands: &'a dyn Fn(&Game) -> Vec<Tgt>,
         legal: &'a dyn Fn(&Game, Tgt) -> bool,
     ) -> Slot<'a> {
-        Slot { label, min: 0, max: n, mode: None, cands, legal, batched: false }
+        Slot { label, min: 0, max: n, mode: None, cands, legal, batched: false, asked: false }
     }
     /// ask a person once per batch whether every trigger of it takes the same target
     pub fn batched(mut self) -> Slot<'a> {
         self.batched = true;
+        self
+    }
+    /// ask a person even when only one target is legal
+    pub fn always_asked(mut self) -> Slot<'a> {
+        self.asked = true;
         self
     }
     /// this slot belongs to mode `i`
@@ -429,6 +508,7 @@ impl<'a> Spec<'a> {
                 Tgt::Player(q) => q != p,
                 Tgt::Card(_, o) => o != p,
                 Tgt::Item(_) => true,
+                Tgt::Token(_) => false,
             };
             cs.sort_by_key(|t| !foreign(t)); // stable: opponents' first
             if cs.len() < s.min as usize {
@@ -542,7 +622,7 @@ impl<'a> Spec<'a> {
                 if left.is_empty() {
                     break;
                 }
-                if s.min == 1 && s.max == 1 && left.len() == 1 {
+                if s.min == 1 && s.max == 1 && left.len() == 1 && !s.asked {
                     ch.targets.push((k as u8, left[0])); // the only target there is: no question (as for a single mode)
                     break;
                 }
@@ -555,7 +635,8 @@ impl<'a> Spec<'a> {
                 let prompt =
                     if s.max > 1 { format!("{} ({} of up to {})", s.label, n + 1, s.max) } else { s.label.into() };
                 let pick = if n >= s.min as usize {
-                    choices::choose(g, p, "target", &prompt, &labels, Some("no (more) targets"), None)?
+                    let out = if s.max == 1 { "none (no target)" } else { "no (more) targets" };
+                    choices::choose(g, p, "target", &prompt, &labels, Some(out), None)?
                 } else {
                     Some(choices::choose_one(g, p, "target", &prompt, &labels)?)
                 };

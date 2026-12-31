@@ -14,8 +14,9 @@
 //!   one mana (the tapped count lives on the Merchant, DataKey::Burden, reset at its controller's upkeep).
 
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::on_cast;
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{Source, Unit, can_pay, can_pay_price, cost_of, land_colors_now, pay, total_mana_spell};
+use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::zones::searchable;
@@ -76,7 +77,7 @@ fn cloud_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     Ok(vec![Opt {
         utility: 0.9,
         label: "cycle Cloud of Faeries".into(),
-        act: Some(Action::Plan { f: cloud_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: cloud_cycle, arg: c.0 as i64 }),
     }])
 }
 
@@ -221,10 +222,19 @@ fn endurance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
-    let Some(q) = endurance_target(g, o) else { return Ok(()) };
-    if !trigger_window(g, o, Some(src), "a graveyard goes to the bottom of its library", Some(3.0))? {
-        return Ok(());
-    }
+    let cands = |g: &Game| -> Vec<Tgt> {
+        (0..g.players.len() as u8)
+            .map(PlayerId)
+            .filter(|&q| g.player(q).alive && choice::player_legal(g, o, q, &|_, _| true))
+            .map(Tgt::Player)
+            .collect()
+    };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::up_to(1, "Endurance: whose graveyard goes to the bottom of their library?", &cands, &legal);
+    let ai = |g: &Game| endurance_target(g, o).map(TrigChoice::of_player);
+    let what = "a graveyard goes to the bottom of its library";
+    let ch = target_window(g, o, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)?;
+    let Some(q) = ch.and_then(|c| c.player(0)) else { return Ok(()) };
     let mut gy = std::mem::take(&mut g.player_mut(q).gy);
     g.rng.shuffle(&mut gy);
     crate::glog!(
@@ -271,8 +281,11 @@ fn endurance_evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).exile.push(x);
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} evokes Endurance (exiling {})", pname(g, p), cname(g, x));
-    on_cast(g, p, c)?;
-    let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
+    g.player_mut(p).spells_this_turn += 1;
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
+        return Ok(true);
+    };
+    let m = enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     if g.perm(m).on_bf {
         die(g, m, "sac")?;
     }

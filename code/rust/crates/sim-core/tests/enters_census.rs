@@ -235,7 +235,6 @@ fn every_card_enters_as_its_oracle_text_says_under_an_opponents_elesh() {
                 g.player_mut(p).perms.push(m);
                 g.hooks.push(m);
             }
-            g.last_x = 2;
             legal_window(&mut g, name);
             let target = template.player(P1).perms[1];
             let ctx =
@@ -468,7 +467,6 @@ fn double_modes(
                         _ => unreachable!(),
                     }
                 } else {
-                    g.last_x = 2;
                     legal_window(&mut g, name);
                     let d = g.db.get(cd);
                     let ctx = Ctx {

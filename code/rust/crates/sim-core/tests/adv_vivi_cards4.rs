@@ -180,11 +180,17 @@ fn a_spell_cast_in_a_cards_own_way_ends_in_one_zone() {
         for by in COUNTERS.into_iter().chain(["Silence"]) {
             let mut g = own_way(spell);
             if by == "Silence" {
-                silence(&mut g)
+                // (a locked play is not offered at all, `brain::unlocked`: one picked before the lock is still performed,
+                // and moves nothing)
+                let opts = brain::main_options(&mut g, P, false).unwrap();
+                let o = opts.iter().find(|o| o.label.contains(spell)).unwrap_or_else(|| panic!("{spell}: not offered"));
+                silence(&mut g);
+                act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap();
+                life::check_state(&mut g).unwrap();
             } else {
-                answers_with(&mut g, by, "")
+                answers_with(&mut g, by, "");
+                play(&mut g, spell);
             }
-            play(&mut g, spell);
             let at = places(&g, spell);
             if at.len() != 1 {
                 wrong.push(format!("{spell} against {by}: {at:?}"));

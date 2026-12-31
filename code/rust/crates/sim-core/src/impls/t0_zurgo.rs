@@ -17,13 +17,16 @@
 //!   - "a creature token leaves the battlefield" (`token_left`, called by `zones::leave`): Zurgo, Twilight Drover.
 
 use crate::cards::{CardDb, Colors};
+use crate::engine::choice::{Modes, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, total_mana};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
+use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
+use crate::engine::values::colors_of;
 use crate::engine::values::{card_name, commander_out, epow, etgh, has_type, once_per_step, pval, unfired_this_step};
-use crate::engine::zones::{Tokens, die, draw, enter_token_copy, exile_perm, make_tokens, max_by, min_by};
+use crate::engine::zones::{Tokens, die, draw, exile_perm, make_tokens, max_by, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -285,12 +288,12 @@ fn myriad_copies(g: &mut Game, p: PlayerId, m: PermId, q: PlayerId) -> Res<Vec<P
             g.perm_mut(t).vig |= x.vig;
             made.push(t);
         }
-    } else if let Some(cd) = g.perm(m).cd {
+    } else if g.perm(m).cd.is_some() {
         if divine_visitation(g, p) {
             made = make_tokens(g, p, Tokens { attacking: true, sick: false, ..Tokens::new(1, 4) })?;
         } else {
             for _ in 0..repl::creature_token_mult(g, p) {
-                if let Some(t) = enter_token_copy(g, p, cd)? {
+                if let Some(t) = crate::engine::zones::enter_copy_of(g, p, m, None)? {
                     let x = g.perm_mut(t);
                     x.tapped = true;
                     x.sick = false;
@@ -559,7 +562,15 @@ fn witch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     die(g, f, "sac")?;
-    if ability_window(g, p, Some(src), "-2/-2", None, Some(t))? {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "-2/-2",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? {
         shrink(g, p, t, 2)?;
     }
     Ok(true)
@@ -631,21 +642,38 @@ fn grenzo_damage(g: &mut Game, src: Src, p: PlayerId, _a: PermId, d: PlayerId, _
     if o != p || d == o || !on_bf(g, src) || !g.player(d).alive {
         return Ok(());
     }
-    let goadable: Vec<PermId> =
-        creatures(g, d).into_iter().filter(|&m| epow(g, m) > 0 && goaded_by(g, m).is_none_or(|q| q != o)).collect();
+    let worth = |&m: &PermId| epow(g, m) > 0 && goaded_by(g, m).is_none_or(|q| q != o);
+    let colors = colors_of(g, src);
+    let goadable: Vec<PermId> = creatures(g, d)
+        .into_iter()
+        .filter(|&m| worth(&m) && crate::engine::values::may_target(g, o, colors, m))
+        .collect();
     let can_exile = !g.player(d).library.is_empty();
     let spare = total_mana(g, o, false) as usize;
     let held = g.player(o).impulse.len();
     let best = max_by(&goadable, |m| pval(g, m));
     let exile =
         can_exile && (best.is_none() || (spare >= 3 && held <= spare / 3) || best.is_some_and(|m| pval(g, m) < 2.0));
-    if !exile && best.is_none() {
-        return Ok(());
-    }
-    if !trigger_window(g, o, Some(src), "goad, or exile the top card of their library", Some(3.0))? {
-        return Ok(());
-    }
-    if exile {
+    let cands = |g: &Game| -> Vec<Tgt> {
+        let colors = colors_of(g, src);
+        let theirs = creatures(g, d).into_iter();
+        theirs.filter(|&m| crate::engine::values::may_target(g, o, colors, m)).map(Tgt::Perm).collect()
+    };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slots = [Slot::one("Grenzo: goad which creature?", &cands, &legal).in_mode(0)];
+    let labels =
+        ["goad target creature that player controls", "exile the top card of their library; cast it this turn"];
+    let modes = Modes { labels: &labels, min: 1, max: 1, each: "" };
+    let ai = |_: &Game| match best {
+        Some(t) if !exile => {
+            Some(TrigChoice { modes: 1, targets: vec![(0, Tgt::Perm(t))], had_targets: true, ..Default::default() })
+        }
+        _ => exile.then(|| TrigChoice::with_modes(2)), // (nothing to goad and nothing to exile: nothing)
+    };
+    let what = "goad, or exile the top card of their library";
+    let spec = Spec::modal(modes, &slots);
+    let Some(ch) = target_window(g, o, Some(src), what, Some(3.0), &spec, &ai)? else { return Ok(()) };
+    if ch.mode(1) {
         let Some(c) = g.player_mut(d).library.pop() else { return Ok(()) };
         if g.db.get(c).land {
             g.player_mut(d).exile.push(c); // a land can't be cast
@@ -653,7 +681,7 @@ fn grenzo_damage(g: &mut Game, src: Src, p: PlayerId, _a: PermId, d: PlayerId, _
             crate::impls::yshtola::take_card(g, o, c, d, "Grenzo");
             g.player_mut(o).impulse.push(c);
         }
-    } else if let Some(t) = best.filter(|&t| on_bf(g, t)) {
+    } else if let Some(t) = ch.perm(0).filter(|&t| on_bf(g, t)) {
         crate::engine::control::goad(g, o, t, crate::engine::control::GoadFor::NextTurn);
         crate::glog!(g, "    {} is goaded by {}", g.perm(t).name, g.player(o).name);
     }
@@ -830,8 +858,9 @@ fn kaya_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
             x.eot_kw.push("kaya_dt");
         }
     }
-    let toks = token_creatures(g, p);
-    if let Some(t) = max_by(&toks, |m| epow(g, m) as f64) {
+    for t in super::common::aimed_perms(g, p, |g| {
+        max_by(&token_creatures(g, p), |m| epow(g, m) as f64).into_iter().collect()
+    }) {
         repl::put_plus(g, t, 1);
     }
     Ok(())
@@ -955,7 +984,7 @@ fn burn_target(g: &Game, p: PlayerId, n: i32, c: CardId) -> Option<PermId> {
     let cols = g.db.get(c).colors;
     let tg: Vec<PermId> = legal_targets(g, p, &format!("dmg{n}"), "c", false, None)
         .into_iter()
-        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m) && etgh(g, m) <= n)
+        .filter(|&m| crate::engine::values::may_target(g, p, cols, m) && etgh(g, m) <= n)
         .filter(|&m| crate::engine::ward::pays_all(g, p, &[m]))
         .collect();
     max_by(&tg, |m| pval(g, m))
@@ -1016,7 +1045,7 @@ fn eliminate_cands(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
     let cols = g.db.get(c).colors;
     let mut tg: Vec<PermId> = legal_targets(g, p, "destroy", "c", false, None)
         .into_iter()
-        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m))
+        .filter(|&m| crate::engine::values::may_target(g, p, cols, m))
         .collect();
     tg.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     tg

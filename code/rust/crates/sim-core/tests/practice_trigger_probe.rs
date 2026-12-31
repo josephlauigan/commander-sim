@@ -560,13 +560,12 @@ fn run(key: &str, name: &str, put: &str, land: bool, saga: bool, equip: bool, sc
         lands(&mut g, P0, put, 1, false)[0]
     } else if put == "Walking Ballista" {
         // cast with X = 6: it enters with three counters (a card put onto the battlefield enters with none and dies)
-        g.last_x = 6;
         let c = take(&mut g, P0, put);
         sim_core::engine::zones::enter(
             &mut g,
             P0,
             c,
-            sim_core::engine::zones::Enter { sick: false, was_cast: true, ..Default::default() },
+            sim_core::engine::zones::Enter { sick: false, was_cast: true, x: 3, ..Default::default() },
         )
         .unwrap()
     } else if put == "Guiding Hydra" {
@@ -1000,13 +999,10 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
     "noctis: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 in the Jin-Gitaxias list, in the Noctis list since 2026-12-27: the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
-    "lurrus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
     "korvold: Goldspan Dragon (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the attack/target Treasure trigger resolves without asking the person; cause not investigated, open for JD (not accepted).
     "molecule_man: Bag of Holding (Activate(1))", // found 2026-12-21 (JD put it in the Molecule Man list, the Library of Leng package): the {2}, {T} loot (draw, then discard) resolves without asking the person; Bag of Holding is Partial (its discard-exile trigger is not modelled); cause not investigated, open for JD (not accepted).
-    "korvold: Grenzo, Havoc Raiser (Combat)", // found 2026-12-30 (JD put it in the Korvold list): the combat-damage "choose one" resolves without asking the person; cause not investigated, open for JD (not accepted).
     "lurrus: Vengeful Bloodwitch (DieSelf, DieOwn)", // found 2026-12-30 (JD put it in the Lurrus list): the "target opponent" of its death drain is chosen without asking the person; cause not investigated, open for JD (not accepted).
-    "vren: Hullbreaker Horror (Main1)", // found 2026-12-30 (JD put it in the Vren list): the cast trigger ("choose up to one": return a spell or a nonland permanent) resolves without asking the person; cause not investigated, open for JD (not accepted).
-    "vren: Jace, the Mind Sculptor (Activate(0), Activate(1))", // found 2026-12-30 (JD put it in the Vren list): the +2 (which player, and the "may" put on the bottom) and the 0 (which two cards go back) resolve without asking the person; cause not investigated, open for JD (not accepted).
+    "vren: Jace, the Mind Sculptor (Activate(0))", // found 2026-12-30 (JD put it in the Vren list): the +2's "may" put on the bottom resolves without asking the person (its player is now chosen as it is activated; the 0 now asks); open for JD (not accepted).
     "vren: Reconnaissance Mission (Combat)", // found 2026-12-30 (JD put it in the Vren list): the "may draw a card" on combat damage resolves without asking the person; cause not investigated, open for JD (not accepted).
 ];
 
@@ -1024,10 +1020,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "korvold: Korvold, Fae-Cursed King (SacOwn (state only))",
         "\"whenever you sacrifice a permanent, put a +1/+1 counter on Korvold and draw a card\": a mandatory trigger with no target and no choice (the probe matched \"sacrifice another permanent\" in his enters/attacks ability)",
     ),
-    (
-        "korvold: Mirkwood Bats (Token)",
-        "a mandatory drain with no target and no choice, as for the Lurrus copy",
-    ),
+    ("korvold: Mirkwood Bats (Token)", "a mandatory drain with no target and no choice, as for the Lurrus copy"),
     (
         "lurrus: Mirkwood Bats (Token)",
         "a mandatory drain with no target and no choice (\"sacrifice a\" and \"token\" only matched the trigger condition)",
@@ -1051,7 +1044,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
 /// abilities), the `OppDestroy` / `OppCast` / `UseAbility` moments and the placements in `run` (Jocasta, Urza's Saga,
 /// Walking Ballista) give each card what its trigger waits for. Rings of Brighthearth is driven with Grim Monolith's
 /// untap: the person's Rings offer exists only for the abilities that carry out their copies (`stack::ability_run`,
-/// `ability_window_ex`, `ability_window_rc`), see `tests/play_rings.rs`.
+/// `ability_window_ex`, `ability_window_card_rc`), see `tests/play_rings.rs`.
 const UNPROBED: &[(&str, &str)] = &[
     (
         "captain_sisay: Elspeth, Storm Slayer",
@@ -1148,10 +1141,6 @@ const UNPROBED: &[(&str, &str)] = &[
     (
         "molecule_man: Hall of Echoes",
         "engine4-practice: no choice fired in the driven moments (found 2026-12-20: JD put it in the Molecule Man list)",
-    ),
-    (
-        "molecule_man: Thespian's Stage",
-        "engine4-practice: no choice fired in the driven moments (the {2}, {T} copy of Dark Depths is the AI's hand-written path, impls/t12_windgrace.rs; found 2026-12-20: JD put it in the Molecule Man list)",
     ),
     (
         "molecule_man: Eye of Ugin",

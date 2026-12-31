@@ -432,6 +432,20 @@ fn escape_fuel(g: &mut Game, p: PlayerId, skip: Option<CardId>) -> bool {
     true
 }
 
+/// nothing forbids the cast the step `act` begins with (Silence, Teferi, Drannith Magistrate and the like)
+fn act_castable(g: &Game, p: PlayerId, st: &LineState, act: &LineAct) -> bool {
+    let next = match act {
+        LineAct::Breach => {
+            g.player(p).hand.iter().copied().find(|&x| g.db.get(x).tag(Tag::Breach)).map(|c| (c, "hand"))
+        }
+        LineAct::Card(LED) if st.led_bf => None,
+        LineAct::Card(name) => st.w(name).zip(g.db.id(name)).map(|(w, c)| (c, zone_sym(w))),
+        LineAct::Setup => st.setup_hand.as_ref().map(|x| (x.0, "hand")),
+        LineAct::Draw => draw_ready(st).map(|(c, w, _, _)| (c, zone_sym(w))),
+    };
+    next.is_none_or(|(c, zone)| castable(g, p, c, zone))
+}
+
 fn zone_sym(w: Wh) -> Sym {
     if w == Wh::Gy { "escape" } else { "hand" }
 }
@@ -538,7 +552,7 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
         let st0 = line_state(g, p);
         g.line_no_setup = saved;
         let target = st0.lib.iter().any(|&(q, n)| n > 0 && st0.life_of(q) > 0); // (the line's own test of who's left)
-        if !target || line_step(&st0).is_none() {
+        if !target || !line_step(&st0).is_some_and(|a| act_castable(g, p, &st0, &a)) {
             return Ok(false);
         }
         return dry_run(g, p);
@@ -554,6 +568,9 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
         }
         let st = line_state(g, p);
         let Some(act) = line_step(&st) else { break };
+        if !act_castable(g, p, &st, &act) {
+            break; // a lock: nothing is exiled or paid for it
+        }
         match act {
             LineAct::Breach => {
                 let c = *g.player(p).hand.iter().find(|&&x| g.db.get(x).tag(Tag::Breach)).unwrap();

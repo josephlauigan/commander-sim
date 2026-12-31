@@ -13,7 +13,7 @@ use crate::flow::Res;
 use crate::hooks::{Call, Event, Sacrificed, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{CopyExc, DataKey, Game, PermData, Val};
+use crate::state::{CopyExc, DataKey, Game, PermData, StackKind, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -363,10 +363,18 @@ pub fn heard_in_gy(g: &mut Game, p: PlayerId, cards: Vec<CardId>) -> Res {
 
 /// amass n: put +1/+1 counters on p's Army, making a 0/0 Orc Army first if there is none
 pub fn amass(g: &mut Game, p: PlayerId, n: i32) -> Res {
+    let before = g.amassing;
+    let r = amass_go(g, p, n);
+    g.amassing = before;
+    r
+}
+
+fn amass_go(g: &mut Game, p: PlayerId, n: i32) -> Res {
     let a = match army_of(g, p) {
         Some(a) => a,
         None => {
             let a = g.new_perm(p, None, "Orc Army", 0, 0);
+            g.amassing = Some(a);
             let mimic = has(g, p, Tag::Mimic);
             let x = g.perm_mut(a);
             x.army = true;
@@ -585,10 +593,9 @@ pub fn shards_trigger(g: &mut Game, p: PlayerId, k: i32, entering: Option<PermId
                 .flat_map(|q| q.perms.iter().copied())
                 .filter(|&m| {
                     let x = g.perm(m);
-                    x.cd.is_some_and(|c| {
-                        let d = g.db.get(c);
-                        d.types.has(crate::cards::Types::ARTIFACT) || d.types.has(crate::cards::Types::ENCHANTMENT)
-                    }) && !x.phased
+                    let t = crate::engine::values::ptypes(g, m);
+                    (t.has(crate::cards::Types::ARTIFACT) || t.has(crate::cards::Types::ENCHANTMENT))
+                        && !x.phased
                         && !(x.owner != p && untargetable(g, m))
                 })
                 .collect();
@@ -615,10 +622,9 @@ pub fn shards_trigger(g: &mut Game, p: PlayerId, k: i32, entering: Option<PermId
             .flat_map(|q| g.player(q).perms.iter().copied())
             .filter(|&m| {
                 let x = g.perm(m);
-                x.cd.is_some_and(|c| {
-                    let d = g.db.get(c);
-                    d.types.has(crate::cards::Types::ARTIFACT) || d.types.has(crate::cards::Types::ENCHANTMENT)
-                }) && !x.phased
+                let t = crate::engine::values::ptypes(g, m);
+                (t.has(crate::cards::Types::ARTIFACT) || t.has(crate::cards::Types::ENCHANTMENT))
+                    && !x.phased
                     && !untargetable(g, m)
                     && !indestructible(g, m)
             })
@@ -748,9 +754,7 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
     }
     if on {
         g.player_mut(p).perms.retain(|&x| x != m);
-        if g.perm(m).token {
-            g.player_mut(p).lands.retain(|&x| x != m); // (a creature token land is listed in both: Astral Dragon)
-        }
+        g.player_mut(p).lands.retain(|&x| x != m); // (a land is listed there, a land creature token in both)
         g.perm_mut(m).on_bf = false;
         g.perm_mut(m).data.remove(DataKey::PhaseInWith);
         if !g.control_links.is_empty() {
@@ -1010,15 +1014,13 @@ pub fn cast_teferis_protection_then(
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    crate::engine::cast::on_cast(g, q, c)?;
-    g.player_mut(q).exile.push(c);
+    let spell = crate::engine::stack::cast_begin(g, q, c, "hand", crate::state::Ctx::default(), imp, vec![])?;
     pre(g)?;
-    if !crate::engine::stack::counter_window(g, q, c, imp, vec![])? {
-        return Ok(false);
-    }
-    teferis_protection(g, q);
-    g.player_mut(q).stat("protection_used", 1);
-    Ok(true)
+    let Some((who, _)) = crate::engine::stack::cast_finish(g, q, spell)? else { return Ok(false) };
+    g.player_mut(q).exile.push(c); // "Exile Teferi's Protection": its owner's exile, whoever took it
+    teferis_protection(g, who); // (taken: its new controller is protected)
+    g.player_mut(who).stat("protection_used", 1);
+    Ok(who == q)
 }
 
 /// q is about to lose to damage or life loss: Teferi's Protection if it has it
@@ -1091,6 +1093,9 @@ pub(crate) fn regenerated(g: &mut Game, m: PermId) {
     g.perm_mut(m).tapped = true;
     crate::engine::life::unmark(g, m);
     g.out_of_combat.push(m);
+    g.in_combat.retain(|&x| x != m);
+    g.blocking.retain(|&x| x != m);
+    g.block_pairs.retain(|x| x.0 != m); // (an attacker removed from combat is no longer blocked, CR 506.4c)
 }
 
 /// m dies (cause: 'destroy', 'sac', 'sba', 'combat' ...). Python's `die`.
@@ -1112,8 +1117,19 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         crate::engine::life::unmark(g, m); // umbra armor: the Aura is destroyed instead, and the damage removed
         return Ok(());
     }
+    // a shield already on it (CR 701.19): the destruction is replaced
+    if matches!(cause, "destroy" | "combat")
+        && !g.noregen
+        && g.perm(m).data.get(DataKey::RegenShield) == Some(&Val::Stamp(g.turn_stamp()))
+    {
+        g.perm_mut(m).data.remove(DataKey::RegenShield);
+        crate::glog!(g, "    {} regenerates", g.perm(m).name);
+        regenerated(g, m);
+        return Ok(());
+    }
     // --- Tiers 4/5 (urza-yawgmoth): Welding Jar regenerates an artifact
     if matches!(cause, "destroy" | "combat") && !g.noregen && crate::impls::t45_urza_yawgmoth::welding_jar(g, m)? {
+        regenerated(g, m);
         return Ok(());
     }
     let creature = g.is_creature(m);
@@ -1124,14 +1140,17 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         && !g.noregen
         && (cardcode::try_regenerate(g, m)? || cardcode::ezuri_regen(g, m)?)
     {
+        regenerated(g, m);
         return Ok(());
     }
     if matches!(cause, "destroy" | "combat") && !g.noregen && cardcode::self_regen(g, m)? {
+        regenerated(g, m);
         return Ok(());
     }
-    if cause == "destroy" && creature && g.player(p).regen_turn == Some(g.turn_stamp()) && !g.noregen {
-        crate::engine::zones::regenerated(g, m);
+    if matches!(cause, "destroy" | "combat") && creature && g.player(p).regen_turn == Some(g.turn_stamp()) && !g.noregen
+    {
         crate::glog!(g, "    {} regenerates", g.perm(m).name);
+        regenerated(g, m);
         return Ok(());
     }
     // Darksteel and Blightsteel Colossus (CR 614): "if it would be put into a graveyard from anywhere, reveal it and shuffle it
@@ -1208,6 +1227,10 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     } else {
         vec![]
     };
+    // an earthbent land's card, and how many of it lie in its owner's graveyard before it goes there
+    let in_gy = |g: &Game, (o, cd): (PlayerId, CardId)| g.player(o).gy.iter().filter(|&&c| c == cd).count();
+    let bent = (!token && g.perm(m).data.truthy(DataKey::Earthbent)).then(|| (g.perm(m).orig, g.perm(m).real_card()));
+    let lay_there = bent.map_or(0, |x| in_gy(g, x));
     let prev = g.dying.replace(m); // Auras that care how their creature left (Gift of Immortality)
     let r = leave(g, m);
     g.dying = prev;
@@ -1219,6 +1242,10 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     let r = die_triggers(g, m, p, cause, selfdies.is_some(), creature).and_then(|()| clamp_draws(g, m, &clamps));
     g.resolving -= 1;
     r?;
+    // an earthbent land returns, unless its card never reached the graveyard (undying took it back first)
+    if bent.is_some_and(|x| in_gy(g, x) > lay_there) {
+        crate::engine::turn::earthbent_returns(g, m, Zone::Gy);
+    }
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         crate::engine::stack::flush_triggers(g)?;
     }
@@ -1600,6 +1627,9 @@ fn exiled_from_bf_upto(g: &mut Game, m: PermId, last_born: Option<u32>) -> Res {
         }
         queue_triggers(g, entries)?;
     }
+    if last_born.is_none() {
+        crate::engine::turn::earthbent_returns(g, m, Zone::Exile); // (a blink has its card back already)
+    }
     Ok(())
 }
 
@@ -1642,6 +1672,8 @@ pub struct Enter {
     /// it enters with a finality counter (`DataKey::Finality`: Noctis, Prince of Lucis): if it would die it is exiled
     /// instead (`die`, `to_zone_card_inner`)
     pub finality: bool,
+    /// its kicker was paid as it was cast (kept as `DataKey::Kicked`)
+    pub kicked: bool,
     /// it was cast by escape (`DataKey::Escaped`, Uro): set before its enter trigger, which may resolve later or in a
     /// copy of the game
     pub escaped: bool,
@@ -1658,6 +1690,7 @@ impl Default for Enter {
             plus: 0,
             exc: None,
             token: false,
+            kicked: false,
             x: 0,
             not_creature: false,
             finality: false,
@@ -1693,13 +1726,46 @@ struct Entry {
 /// copy, counters), `place_entry` (it is on the battlefield) and `entry_events` (what it triggers); `enter_together` runs
 /// each step for every card before the next, for cards that enter at the same time.
 pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
+    // a land card an effect brings back or puts in (a blink's return, Sun Titan) is listed in `Player::lands`, never here
+    if g.db.get(cd).land && !how.token {
+        return enter_land(g, p, cd, how);
+    }
+    // what a countering creature was cast to counter is this entry's alone, taken before anything else can enter
+    let aim = g.aim_intent.take();
     let e = match make_entry(g, p, cd, how)? {
         Made::Gone(m) => return Ok(m),
         Made::On(e) => e,
     };
     place_entry(g, &e)?;
+    if let Some(id) = aim {
+        g.perm_mut(e.m).data.set(DataKey::CounterAim, Val::Int(id.into()));
+    }
     entry_events(g, &e, false)?;
     held_triggers_go(g, e.m)
+}
+
+/// `enter` for a land card: by the lands' own path (`turn::land_put_in`), with the owner and the counters `how` names
+fn enter_land(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
+    g.tick()?;
+    let owner = how.orig.filter(|&o| o != p);
+    let l = crate::engine::turn::land_put_in(g, p, cd, crate::engine::turn::PutIn { tapped: false, owner })?;
+    if g.perm(l).on_bf {
+        let (_, undying, plus) = repl::enter_counters(g, p, l, None, how.plus);
+        let x = g.perm_mut(l);
+        if owner.is_some() {
+            x.data.set(DataKey::EnteredUnder, Val::Player(p));
+        }
+        if how.finality {
+            x.data.set(DataKey::Finality, Val::Bool(true));
+        }
+        if how.undying {
+            (x.plus, x.undying) = (undying, true); // (Dryad Arbor under Mikaeus)
+        }
+        if how.plus != 0 {
+            x.plus = plus;
+        }
+    }
+    held_triggers_go(g, l)
 }
 
 /// The seats in APNAP order (CR 101.4): the active player, then each other seat in turn order; every seat in seat order
@@ -1844,9 +1910,11 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         Some(l) => (0, Some(l + spark)),
         None => (if d.creature { spark } else { 0 }, None),
     };
-    let plus = how.plus + spark_plus + crate::impls::green_cards::enters_with(g, p, cd, how.was_cast) // Wildgrowth Archaic
-        + crate::impls::karn_engines::hangar_counters(g, cd, how.was_cast, how.x)
-        + crate::impls::eldrazi_cast::defiler_counters(g, cd); // Hangarback Walker: X counters
+    // only a spell has an X: the one that resolved, or a spell copy (a token); any other entry's is 0 (CR 107.3m)
+    let x = if how.was_cast || how.token { how.x } else { 0 };
+    let plus = how.plus + spark_plus + crate::impls::green_cards::enters_with(g, p, cd, how.was_cast, x) // Wildgrowth Archaic
+        + crate::impls::karn_engines::hangar_counters(g, cd, how.was_cast, x) // Hangarback Walker: X counters
+        + crate::impls::eldrazi_cast::defiler_counters(g, cd);
     // the enter step's counters (614.1c): Doubling Season doubles a planeswalker's loyalty (once: the old `etb` hook
     // in impls/t3.rs doubled it again), undying's counter and the counters it enters with; Scales, Vorinclex, Solemnity
     let (v_loy, v_undying, v_plus) = repl::enter_counters(g, p, m, loyalty, plus);
@@ -1860,6 +1928,9 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
     x.born = born;
     if how.rivaz_exile > 0 {
         x.data.set(DataKey::RivazExile, Val::Int(how.rivaz_exile as i64));
+    }
+    if how.kicked {
+        x.data.set(DataKey::Kicked, Val::Bool(true));
     }
     if how.x > 0 {
         x.data.set(DataKey::CastX, Val::Int(how.x as i64));
@@ -1895,6 +1966,9 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
         }
         if e.vanishing > 0 {
             x.data.set(DataKey::Vanish, crate::state::Val::Int(e.vanishing as i64)); // --- card-models-2
+        }
+        if e.blank {
+            crate::impls::galadriel::make_blank(g, m, Some(())); // before anything of the card's sees it enter
         }
     }
     Ok(Made::On(Entry {
@@ -1945,7 +2019,9 @@ fn place_entry(g: &mut Game, e: &Entry) -> Res {
         g.perm_mut(m).tapped = true;
     }
     let entered = g.perm(m).plus; // the counters it entered with (the enter step's, undying's, Hangarback's X)
-    cardcode::as_enters(g, p, m)?; // naming a creature type
+    if !g.perm(m).data.truthy(DataKey::Facedown) {
+        cardcode::as_enters(g, p, m)?; // naming a creature type
+    }
     if entered > 0 && g.perm(m).on_bf {
         repl::scourge_grows(g, m); // counters it enters with are counters put on it (CR 122.6): Wildwood Scourge
     }
@@ -1969,7 +2045,7 @@ fn entry_events(g: &mut Game, e: &Entry, together: bool) -> Res {
         let d = g.db.get(cd);
         if let Some(imp) = g.registry.get(cd).copied()
             && g.perm(m).on_bf
-            && d.types.has(crate::cards::Types::ENCHANTMENT)
+            && ptypes(g, m).has(crate::cards::Types::ENCHANTMENT)
             && !d.creature
             && let Some(f) = imp.etb
         {
@@ -1984,7 +2060,8 @@ fn entry_events(g: &mut Game, e: &Entry, together: bool) -> Res {
             creature_entered(g, p, m)?;
         }
     }
-    if g.perm(m).on_bf {
+    // (a copy of a face-down permanent has none of its card's abilities)
+    if g.perm(m).on_bf && !g.perm(m).data.truthy(DataKey::Facedown) {
         do_etb(g, p, m)?;
     }
     if g.dsl_on && g.perm(m).on_bf {
@@ -2062,18 +2139,36 @@ pub fn mox_discard_key(g: &Game, p: PlayerId, c: CardId) -> f64 {
 
 /// a token that's a copy of card cd (Scute Swarm, Kiki-Jiki, Helm of the Host ...)
 pub fn enter_token_copy(g: &mut Game, p: PlayerId, cd: CardId) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, None, 0)
+    enter_token_copy_inner(g, p, cd, Enter::default())
 }
 
 /// the token a copy of a permanent spell becomes: it keeps the spell's X (CR 707.10)
 pub fn enter_token_copy_x(g: &mut Game, p: PlayerId, cd: CardId, x: i32) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, None, x)
+    enter_token_copy_inner(g, p, cd, Enter { x, ..Enter::default() })
+}
+
+/// a copy of a permanent spell resolving: the token has that spell's X, and was kicked if it was (CR 707.10)
+pub fn enter_spell_copy(g: &mut Game, p: PlayerId, cd: CardId, x: i32, kicked: bool) -> Res<Option<PermId>> {
+    enter_token_copy_inner(g, p, cd, Enter { x, kicked, ..Enter::default() })
 }
 
 /// a token copy with exceptions ("except it's a 0/1 white Illusion", "it's an artifact in addition"): they apply as it
 /// enters, so its own enters triggers see them
 pub fn enter_token_copy_with(g: &mut Game, p: PlayerId, cd: CardId, exc: Option<CopyExc>) -> Res<Option<PermId>> {
-    enter_token_copy_inner(g, p, cd, exc, 0)
+    enter_token_copy_inner(g, p, cd, Enter { exc, ..Enter::default() })
+}
+
+/// the exceptions of a copy of permanent `src`: `exc`, and what a face-down permanent gives a copy (nothing of its card:
+/// CR 707.2, 708.2). Every copy of a card-backed permanent takes its exceptions from here
+pub fn copy_exc(g: &Game, src: PermId, exc: CopyExc) -> CopyExc {
+    CopyExc { blank: exc.blank || g.perm(src).data.truthy(DataKey::Facedown), ..exc }
+}
+
+/// p creates a token that's a copy of card-backed permanent `src`'s card, with the exceptions `exc`
+pub fn enter_copy_of(g: &mut Game, p: PlayerId, src: PermId, exc: Option<CopyExc>) -> Res<Option<PermId>> {
+    let Some(cd) = g.perm(src).cd else { return Ok(None) };
+    let exc = copy_exc(g, src, exc.unwrap_or_default());
+    enter_token_copy_with(g, p, cd, (exc != CopyExc::default()).then_some(exc))
 }
 
 /// Data keys that define a token made by `make_tokens` (abilities or characteristics its creator gave it in `spec.data`,
@@ -2203,14 +2298,18 @@ pub fn token_copy_of(g: &mut Game, p: PlayerId, src: PermId, marks: &[(DataKey, 
     Ok(made)
 }
 
-fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, exc: Option<CopyExc>, x: i32) -> Res<Option<PermId>> {
+fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Option<PermId>> {
+    // a token copy of a land is a land (Flash Photography, Mirrorworks on an artifact land)
+    if g.db.get(cd).land && !how.exc.is_some_and(|e| e.blank) {
+        return crate::engine::turn::enter_token_land_copy(g, p, cd, how.exc.unwrap_or_default());
+    }
     let have = g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count();
     if have >= TOKEN_CAP {
         return Ok(None);
     }
     // --- Tiers 4/5 (urdragon): its enter triggers wait until it is a token ("another nontoken Dragon": Miirym)
     g.resolving += 1;
-    let r = enter(g, p, cd, Enter { exc, token: true, x, ..Enter::default() });
+    let r = enter(g, p, cd, Enter { token: true, ..how });
     if let Ok(m) = r {
         g.perm_mut(m).token = true;
     }
@@ -2231,7 +2330,9 @@ pub fn do_etb(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         return Ok(()); // the ability language handles its abilities
     }
     etb_static(g, p, m)?; // as it enters, not triggered: an opponent's Elesh Norn leaves it alone
-    if hooks::enter_silenced(g, p, Some(m)) || !etb_triggers(g, cd) {
+    // ("when this enters, if it was kicked": the trigger does not exist without the kicker, CR 603.4)
+    let unkicked = kicked_only(g, cd).is_some() && g.perm(m).data.get(DataKey::Kicked).is_none();
+    if hooks::enter_silenced(g, p, Some(m)) || !etb_triggers(g, cd) || unkicked {
         return Ok(());
     }
     let (name, imp) = etb_text(g, cd);
@@ -2253,6 +2354,14 @@ pub fn do_etb(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         queue_triggers(g, vec![t])?;
     }
     Ok(())
+}
+
+/// the cards whose whole enters trigger is "if it was kicked", with the kicker's coloured pips
+const KICKED_ENTERS: [(&str, &str); 1] = [("Kor Sanctifiers", "W")];
+
+pub fn kicked_only(g: &Game, cd: CardId) -> Option<&'static str> {
+    let name = &*g.db.get(cd).name;
+    KICKED_ENTERS.iter().find(|x| x.0 == name).map(|x| x.1)
 }
 
 /// enters-the-battlefield tags that are triggered abilities (the rest: as it enters, or static)
@@ -2392,6 +2501,64 @@ pub enum EtbTarget {
     Bowmasters,
     /// a removal creature or artifact: "when this enters, destroy/exile/... target ..."
     Removal,
+    /// Archon of Cruelty: "target opponent ..."
+    Opponent,
+    /// Eternal Witness, Archaeomancer, Sun Titan: "return target card from your graveyard ..."
+    Grave,
+}
+
+/// the tags whose enters trigger returns a card from the graveyard
+const GRAVE_TAGS: [Tag; 3] = [Tag::Witness, Tag::Wall, Tag::Suntitan];
+
+/// may graveyard card `c` be the target of the return ability with tags `t`
+fn grave_card_fits(g: &Game, t: &crate::cards::Tags, c: CardId) -> bool {
+    let d = g.db.get(c);
+    if t.has(Tag::Suntitan) {
+        (d.perm || d.land) && d.cmc <= 3 // a permanent card with mana value 3 or less
+    } else if t.has(Tag::Wall) {
+        d.instant || d.sorcery
+    } else {
+        true
+    }
+}
+
+/// the AI's card for the return ability with tags `t`, of those in p's graveyard
+pub fn grave_pick(g: &Game, p: PlayerId, t: &crate::cards::Tags) -> Option<CardId> {
+    if t.has(Tag::Suntitan) {
+        let cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| grave_card_fits(g, t, c)).collect();
+        return max_by(&cs, |c| {
+            let d = g.db.get(c);
+            (d.creature as i32 as f64) * 1000.0 + d.pow as f64 * 10.0 + d.cmc as f64
+        });
+    }
+    ai::regrow_pick(g, p, t.has(Tag::Wall))
+}
+
+/// the targets an attack trigger of tags names, chosen as it goes on the stack (CR 601.2c): the opponent (Archon of
+/// Cruelty; the one attacked for the AI), the graveyard card (Sun Titan, Sauron the Necromancer)
+pub fn attack_targets(
+    g: &mut Game,
+    p: PlayerId,
+    d: PlayerId,
+    t: &crate::cards::Tags,
+) -> Res<(Option<PlayerId>, Option<CardId>)> {
+    let person = crate::human::is_human(g, p);
+    let black = crate::cards::Colors::from_letters("B");
+    let face = match t.has(Tag::Archon) {
+        true if person => crate::human::choices::target_opponent(g, p, "Archon of Cruelty attacks", black)?,
+        true => Some(d)
+            .filter(|&q| crate::engine::values::may_target_player(g, p, q, black))
+            .or_else(|| crate::engine::values::target_opponents(g, p, black).first().copied()),
+        false => None,
+    };
+    let card = if t.has(Tag::Suntitan) {
+        sun_titan_target(g, p, t)?
+    } else if t.has(Tag::Necromancer) {
+        crate::impls::mine::necromancer_target(g, p)?
+    } else {
+        None
+    };
+    Ok((face, card))
 }
 
 /// the targeted tag of the card of `m`, if it has one this player can use
@@ -2400,6 +2567,12 @@ fn etb_target(g: &Game, p: PlayerId, m: PermId) -> Option<EtbTarget> {
     let t = &g.db.get(cd).tags;
     if t.has(Tag::Bowmasters) && g.opps(p).next().is_some() {
         return Some(EtbTarget::Bowmasters);
+    }
+    if t.has(Tag::Archon) && g.opps(p).next().is_some() {
+        return Some(EtbTarget::Opponent);
+    }
+    if GRAVE_TAGS.iter().any(|&k| t.has(k)) {
+        return Some(EtbTarget::Grave);
     }
     match t.str(Tag::Rem) {
         Some(r) if t.has(Tag::Etb) && !rem_is_static(r) => Some(EtbTarget::Removal),
@@ -2444,7 +2617,7 @@ pub fn opposing_perm_pick(
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| {
-            let walker = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER));
+            let walker = crate::engine::values::ptypes(g, m).has(crate::cards::Types::PLANESWALKER);
             (g.is_creature(m) || walker) && legal.contains(&Tgt::Perm(m))
         })
         .collect();
@@ -2491,6 +2664,31 @@ fn with_etb_spec_mut<R>(
     let cd = g.perm(m).cd.unwrap();
     let label = format!("{} enters: choose a target", g.perm(m).name);
     match kind {
+        EtbTarget::Opponent => {
+            let ok = move |g: &Game, q: PlayerId| g.player(q).alive && choice::player_legal(g, p, q, &|_, _| true);
+            let cands = move |g: &Game| -> Vec<Tgt> { g.opps(p).filter(|&q| ok(g, q)).map(Tgt::Player).collect() };
+            let legal = move |g: &Game, t: Tgt| matches!(t, Tgt::Player(q) if q != p && ok(g, q));
+            let slot = Slot::one("Archon of Cruelty: target opponent?", &cands, &legal);
+            f(g, &Spec::single(&slot), &|g: &Game| {
+                let opps: Vec<PlayerId> = g.opps(p).filter(|&q| ok(g, q)).collect();
+                max_by(&opps, |o| threat(g, p, o)).map(TrigChoice::of_player)
+            })
+        }
+        EtbTarget::Grave => {
+            let t = g.db.get(cd).tags.clone();
+            let what = format!("{} enters: choose a target card in your graveyard", g.perm(m).name);
+            let cands = |g: &Game| -> Vec<Tgt> {
+                let gy = g.player(p).gy.iter().copied().filter(|&c| grave_card_fits(g, &t, c));
+                gy.map(|c| Tgt::Card(c, p)).collect()
+            };
+            let legal = |g: &Game, x: Tgt| matches!(x, Tgt::Card(c, o) if o == p && g.player(p).gy.contains(&c));
+            let slot = Slot::up_to(1, &what, &cands, &legal); // ("you may")
+            f(g, &Spec::single(&slot), &|g: &Game| {
+                let pick =
+                    |c| TrigChoice { targets: vec![(0, Tgt::Card(c, p))], had_targets: true, ..Default::default() };
+                grave_pick(g, p, &t).map(pick)
+            })
+        }
         EtbTarget::Bowmasters => {
             let cands = |g: &Game| choice::any_target(g, p, Some(m));
             let legal = |g: &Game, t: Tgt| choice::any_target_legal(g, p, Some(m), t);
@@ -2498,13 +2696,34 @@ fn with_etb_spec_mut<R>(
             f(g, &Spec::single(&slot), &|g: &Game| bowmasters_pick(g, p, m))
         }
         EtbTarget::Removal => {
+            // Venser: the spells on the stack too
+            let returns = &*g.db.get(cd).name == crate::engine::stack::RETURNS_ON_ENTER;
+            let spells = move |g: &Game| {
+                let it = g.stack.iter().rev().filter(move |x| returns && !x.countered && x.kind == StackKind::Spell);
+                it.filter(|x| x.card.is_some()).map(|x| (x.id, x.controller, x.imp)).collect::<Vec<_>>()
+            };
             let cands = move |g: &Game| -> Vec<Tgt> {
-                crate::engine::removal::etb_removal_cands(g, p, m, cd).into_iter().map(Tgt::Perm).collect()
+                let perms = crate::engine::removal::etb_removal_cands(g, p, m, cd).into_iter().map(Tgt::Perm);
+                spells(g).into_iter().map(|x| Tgt::Item(x.0)).chain(perms).collect()
             };
             let legal = move |g: &Game, t: Tgt| cands(g).contains(&t);
-            let slot = Slot::up_to(1, &label, &cands, &legal);
+            // (a person is offered "none" only where the card says so, CR 603.3d; the AI takes none when nothing is
+            // worth it either way)
+            let may = !crate::human::is_human(g, p) || crate::engine::removal::etb_target_optional(g, cd);
+            let slot = if may { Slot::up_to(1, &label, &cands, &legal) } else { Slot::one(&label, &cands, &legal) };
             let ai = move |g: &Game| -> Option<TrigChoice> {
-                crate::engine::removal::etb_removal_ai(g, p, cd).map(TrigChoice::of_perm)
+                // the spell it was cast to answer; else a permanent worth it; else an opponent's spell
+                let item = |id| TrigChoice { targets: vec![(0, Tgt::Item(id))], ..TrigChoice::default() };
+                let theirs = spells(g).into_iter().filter(|x| x.1 != p);
+                if let Some(id) = crate::engine::stack::counter_aim(g, m)
+                    && theirs.clone().any(|x| x.0 == id)
+                {
+                    return Some(item(id));
+                }
+                crate::engine::removal::etb_removal_ai(g, p, cd)
+                    .map(TrigChoice::of_perm)
+                    .or_else(|| theirs.max_by(|a, b| a.2.total_cmp(&b.2)).map(|x| item(x.0)))
+                    .or_else(|| crate::engine::removal::etb_forced_target(g, p, m, cd).map(TrigChoice::of_perm))
             };
             f(g, &Spec::single(&slot), &ai)
         }
@@ -2609,8 +2828,12 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if t.has(Tag::Titan) {
         make_tokens(g, p, Tokens { color: Some(Colors::from_letters("B")), ..Tokens::new(2, 2) })?;
     }
-    if t.has(Tag::Archon) && !opps.is_empty() {
-        archon_trig(g, p, None)?;
+    if t.has(Tag::Archon)
+        && !opps.is_empty()
+        && let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Opponent, stored.take())?
+        && let Some(q) = ch.player(0)
+    {
+        archon_trig(g, p, Some(q))?;
     }
     if t.has(Tag::Gray) {
         let dev: i32 = 2 + g
@@ -2636,11 +2859,11 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if t.has(Tag::Rsd) {
         crate::engine::tutors::tutor(g, p, "any", "Rune-Scarred Demon")?;
     }
-    if t.has(Tag::Witness) {
-        ai::regrow(g, p, false)?;
-    }
-    if t.has(Tag::Wall) {
-        ai::regrow(g, p, true)?;
+    if (t.has(Tag::Witness) || t.has(Tag::Wall))
+        && let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Grave, stored.take())?
+        && let Some(c) = ch.card(0)
+    {
+        ai::regrow_take(g, p, c);
     }
     if t.has(Tag::Atraxa) {
         crate::engine::tutors::atraxa_reveal(g, p)?;
@@ -2670,17 +2893,27 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         && t.has(Tag::Etb)
         && !rem_is_static(r)
         && let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Removal, stored.take())?
-        && let Some(x) = ch.perm(0)
     {
-        crate::engine::removal::etb_removal_apply(g, p, m, x)?;
+        match ch.targets.first().map(|x| x.1) {
+            // "return target spell": it leaves the stack for its owner's hand (not a counter)
+            Some(crate::engine::choice::Tgt::Item(id)) => crate::engine::stack::resolve_counter(g, p, cd, id)?,
+            _ => {
+                if let Some(x) = ch.perm(0) {
+                    crate::engine::removal::etb_removal_apply(g, p, m, x)?;
+                }
+            }
+        }
     }
     if t.has(Tag::Heir) {
         // Sephiroth, Planet's Heir: opponents' creatures get -2/-2
         let hits: Vec<(PermId, i32)> = opps.iter().flat_map(|&q| g.player(q).perms.iter().map(|&x| (x, 2))).collect();
         crate::engine::life::shrink_creatures(g, &hits, false)?;
     }
-    if t.has(Tag::Suntitan) {
-        sun_titan(g, p, m)?;
+    if t.has(Tag::Suntitan)
+        && let Some(ch) = etb_take_choice(g, p, m, EtbTarget::Grave, stored.take())?
+        && let Some(c) = ch.card(0)
+    {
+        sun_titan_return(g, p, c)?;
     }
     if t.has(Tag::Dualcaster) {
         // copy a spell: approximated as copying your last instant/sorcery (no card carries the tag now: Dualcaster Mage
@@ -3226,37 +3459,24 @@ pub fn make_artifact_tokens_tapped(g: &mut Game, p: PlayerId, kind: Sym, n: i32,
     Ok(())
 }
 
+/// Sun Titan's target as it attacks: the person's permanent card with mana value 3 or less, or none; the AI's best
+fn sun_titan_target(g: &mut Game, p: PlayerId, t: &crate::cards::Tags) -> Res<Option<CardId>> {
+    let cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| grave_card_fits(g, t, c)).collect();
+    if !crate::human::is_human(g, p) || cs.is_empty() {
+        return Ok(grave_pick(g, p, t));
+    }
+    let labels: Vec<String> = cs.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+    let prompt =
+        "Sun Titan: return which permanent card with mana value 3 or less from your graveyard to the battlefield?";
+    Ok(crate::human::choices::choose(g, p, "target", prompt, &labels, Some("none"), None)?.map(|k| cs[k]))
+}
+
 /// return the best permanent card with mana value 3 or less from graveyard to the battlefield (a person picks one, or
 /// none: "you may return target permanent card")
-pub fn sun_titan(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    let cs: Vec<CardId> = g
-        .player(p)
-        .gy
-        .iter()
-        .copied()
-        .filter(|&c| (g.db.get(c).perm || g.db.get(c).land) && g.db.get(c).cmc <= 3)
-        .collect();
-    let key = |c: CardId| {
-        let d = g.db.get(c);
-        (d.creature as i32 as f64) * 1000.0 + d.pow as f64 * 10.0 + d.cmc as f64
-    };
-    let human = crate::human::is_human(g, p);
-    let x = if human && !cs.is_empty() {
-        if !trigger_window(g, p, Some(src), "return a permanent card with mana value 3 or less", None)? {
-            return Ok(());
-        }
-        let cs: Vec<CardId> = cs.iter().copied().filter(|c| g.player(p).gy.contains(c)).collect(); // (the window)
-        let labels: Vec<String> = cs.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-        let prompt =
-            "Sun Titan: return which permanent card with mana value 3 or less from your graveyard to the battlefield?";
-        match crate::human::choices::choose(g, p, "target", prompt, &labels, Some("none"), None)? {
-            Some(k) => cs[k],
-            None => return Ok(()),
-        }
-    } else {
-        let Some(x) = max_by(&cs, key) else { return Ok(()) };
-        x
-    };
+pub fn sun_titan_return(g: &mut Game, p: PlayerId, x: CardId) -> Res {
+    if !g.player(p).gy.contains(&x) {
+        return Ok(()); // its target left the graveyard
+    }
     let gy = &mut g.player_mut(p).gy;
     let i = gy.iter().position(|&c| c == x).unwrap();
     gy.remove(i);
@@ -3412,12 +3632,26 @@ fn take_play_mark(g: &mut Game, p: PlayerId, c: CardId) -> bool {
     false
 }
 
+/// is the c p casts from the hand an exiled card held there with a permission (`played_from_hand` says which copy)
+pub(crate) fn held_from_exile(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player(p);
+    pl.adv_done.contains(&c)
+        || pl.impulse.contains(&c)
+        || pl.impulse_long.iter().any(|x| x.0 == c && x.1 < u32::MAX / 2)
+}
+
 /// card c leaves p's hand to be cast or played: when it is held there as an exiled card with a permission to play it
 /// (`impulse`, `impulse_long`), that is the copy played. The mark is used up (it would otherwise hide the next real copy
 /// of the card drawn, and the end step would exile that copy) and the card counts as cast from exile this turn
 /// (`t45_prosper::cast_from_exile`). A card taken from another player (`stolen`, `agent_ids`) is left to the cast code,
-/// which has its own rule for it. True if a mark was used up.
+/// which has its own rule for it. A card on an adventure (`adv_done`) is one too. True if a mark was used up.
 pub fn played_from_hand(g: &mut Game, p: PlayerId, c: CardId) -> bool {
+    // a card on an adventure is cast from exile, and is on it no longer
+    if let Some(i) = g.player(p).adv_done.iter().position(|&x| x == c) {
+        g.player_mut(p).adv_done.remove(i);
+        crate::impls::t45_prosper::mark_exile_cast(g, p, c);
+        return true;
+    }
     let pl = g.player(p);
     if pl.stolen.contains_key(&c) || pl.agent_ids.contains(&c) || !take_play_mark(g, p, c) {
         return false;

@@ -31,6 +31,7 @@ pub mod mana;
 pub mod pool;
 pub mod removal;
 pub mod repl;
+mod required;
 pub mod shock;
 pub mod stack;
 pub mod turn;

@@ -8,7 +8,6 @@
 //!   as Deflecting Swat / Return the Favor in `mine.rs`, plus `redirect_spell` for a spell on the stack.
 
 use crate::cards::CardDb;
-use crate::engine::cast::on_cast;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::apply_removal;
@@ -17,6 +16,7 @@ use crate::engine::values::{pval, untargetable};
 use crate::engine::zones::max_by;
 use crate::flow::Res;
 use crate::hooks::{Opt, Registry, Src};
+use crate::human::Target;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Ctx;
 use crate::state::Game;
@@ -37,17 +37,22 @@ fn remove_card(v: &mut Vec<CardId>, c: CardId) {
     }
 }
 
-/// p casts `card` from the hand as a response: the cast is counted (storm, magecraft, cast triggers) and the card
-/// goes to the graveyard; the cost was paid by the caller
-fn cast_from_hand(g: &mut Game, p: PlayerId, card: CardId) -> Res {
+/// p casts `card` from the hand as a response: the cast is counted (storm, magecraft, cast triggers), the spell gets
+/// its window and the card goes to the graveyard; the cost was paid by the caller. True if it resolves for p
+fn cast_from_hand(g: &mut Game, p: PlayerId, card: CardId) -> Res<bool> {
     remove_card(&mut g.player_mut(p).hand, card);
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(card);
     pl.stat("spells_cast", 1);
-    on_cast(g, p, card)?;
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, card, "hand", Ctx::default(), 6.0, vec![])? else {
+        return Ok(false);
+    };
+    if who != p {
+        crate::engine::cast::resolve(g, who, card, &now, crate::sym::intern("copy"))?;
+    }
     g.player_mut(p).gy.push(card);
-    Ok(())
+    Ok(who == p)
 }
 
 // ================================================================== redirecting removal
@@ -143,7 +148,9 @@ pub fn redirect_removal(
                 }
             }
         }
-        cast_from_hand(g, owner, c)?;
+        if !cast_from_hand(g, owner, c)? || !g.perm(t).on_bf {
+            return Ok(false);
+        }
         crate::glog!(g, "    {} casts {}: {} now targets {}", pname(g, owner), name, cname(g, spell), g.perm(t).name);
         apply_removal(g, Some(actor), t, &kind, Some(spell))?;
         return Ok(true);
@@ -191,13 +198,21 @@ fn cast_redirect(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     pl.stat("spells_cast", 1);
-    on_cast(g, q, c)?;
     let name = g.stack.iter().find(|x| x.id == id).map_or(String::new(), |x| x.name.clone());
     crate::glog!(g, "    {} casts {REDIRECT} at {name}", pname(g, q));
-    let ok = !g.over && crate::engine::stack::counter_window(g, q, c, 6.0, vec![])?;
-    g.player_mut(q).gy.push(c);
+    let cast = crate::engine::stack::cast_window(g, q, c, "hand", Ctx::default(), 6.0, vec![])?;
+    if cast.is_some() {
+        g.player_mut(q).gy.push(c);
+    }
     g.stack_pushes += 1; // q acted: the exchange of responses goes another round (`stack::priority`)
-    Ok(ok && !g.over && g.stack.iter().any(|x| x.id == id && !x.countered))
+    let there = !g.over && g.stack.iter().any(|x| x.id == id && !x.countered);
+    match cast {
+        Some((who, _)) if there && who != q => {
+            crate::human::redirect::retarget_by(g, who, id)?; // taken: its new controller redirects
+            Ok(false)
+        }
+        cast => Ok(cast.is_some() && there),
+    }
 }
 
 /// "Change the target of target spell or ability with a single target", on an opponent's ability on the stack (item
@@ -260,7 +275,7 @@ pub fn redirect_counter(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
                 && x.kind == StackKind::Spell
                 && x.controller != q
                 && !x.countered
-                && x.card.is_some_and(|s| crate::engine::stack::counter_ok(g, ctr, s))
+                && crate::engine::stack::counter_ok_item(g, it.controller, ctr, x)
                 && crate::engine::stack::counter_aim_ok(g, it.controller, ctr, x)
                 && crate::engine::stack::counterable(g, x)
         })
@@ -288,7 +303,7 @@ pub fn redirect_counter(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
 /// (the creatures that stop the most damage: toughness then power).
 fn malfunction_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf && g.perm(t).owner != p) {
-        let artifact = g.perm(t).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::ARTIFACT));
+        let artifact = crate::engine::values::ptypes(g, t).has(crate::cards::Types::ARTIFACT);
         if artifact {
             apply_removal(g, Some(p), t, "destroy", None)?;
             return Ok("gy");
@@ -298,7 +313,7 @@ fn malfunction_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<S
     let mut blockers: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m) && !g.perm(m).tapped && g.is_creature(m))
+        .filter(|&m| crate::engine::values::may_target(g, p, cols, m) && !g.perm(m).tapped && g.is_creature(m))
         .collect();
     blockers.sort_by_key(|&m| std::cmp::Reverse(etgh(g, m) * 4 + epow(g, m)));
     let blockers = crate::engine::ward::pick_n(g, p, &blockers, 2);
@@ -342,7 +357,7 @@ pub fn pyro_split(g: &Game, p: PlayerId, first: Option<PermId>) -> Vec<(PermId, 
     let mut cs: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| crate::impls::common::may_target_colors(g, p, red, m) && g.is_creature(m) && pval(g, m) >= 0.5)
+        .filter(|&m| crate::engine::values::may_target(g, p, red, m) && g.is_creature(m) && pval(g, m) >= 0.5)
         .collect();
     cs.sort_by(|&a, &b| {
         let key = |m: PermId| (Some(m) == first, pval(g, m));
@@ -424,9 +439,9 @@ fn exile_target_for(g: &Game, p: PlayerId, c: CardId, x: i32) -> Option<PermId> 
         .opps(p)
         .flat_map(|q| g.player(q).perms.clone())
         .filter(|&m| {
-            crate::impls::common::may_target_colors(g, p, cols, m)
+            crate::engine::values::may_target(g, p, cols, m)
                 && g.is_creature(m)
-                && g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc as i32) <= x
+                && crate::engine::values::mv_of(g, m) as i32 <= x
         })
         .collect();
     cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
@@ -444,10 +459,72 @@ fn gy_exile_picks(g: &Game, p: PlayerId, x: i32) -> Vec<(PlayerId, CardId)> {
     all
 }
 
+// The modes of the two commands, by their printed order. A spell carries what was chosen as it was cast (CR 601.2b-c):
+// `Ctx::modes`, `Ctx::slots` (one entry a mode, empty for a mode with no permanent or player target) and `Ctx::cards`
+// (Kozilek's graveyard cards)
+pub(crate) const KOZILEK: &str = "Kozilek's Command";
+pub(crate) const CONFLUENCE: &str = "Eldrazi Confluence";
+pub(crate) const SPAWN: usize = 0;
+pub(crate) const SCRY: usize = 1;
+pub(crate) const EXILE: usize = 2;
+pub(crate) const GRAVES: usize = 3;
+pub(crate) const SHRINK: usize = 0;
+pub(crate) const FLICKER: usize = 1;
+pub(crate) const SCION: usize = 2;
+
+pub(crate) type Pick = (Option<PermId>, Option<PlayerId>);
+
+/// what mode `mode` of p's command c may target now (`x`: the X chosen). Empty for a mode that targets no permanent
+/// or player, and for a card that is neither
+pub(crate) fn command_targets(g: &Game, p: PlayerId, c: CardId, mode: usize, x: i32) -> Vec<Target> {
+    let cols = g.db.get(c).colors;
+    let perms = |ok: &dyn Fn(PermId) -> bool| {
+        g.players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().chain(q.lands.iter().filter(|l| !q.perms.contains(l))).copied())
+            .filter(|&m| {
+                g.perm(m).on_bf && !g.perm(m).phased && ok(m) && crate::engine::values::may_target(g, p, cols, m)
+            })
+            .map(Target::Perm)
+            .collect::<Vec<_>>()
+    };
+    let players = || {
+        g.players
+            .iter()
+            .filter(|q| crate::engine::values::may_target_player(g, p, q.id, cols))
+            .map(|q| Target::Player(q.id))
+            .collect::<Vec<_>>()
+    };
+    let creature = |m: PermId| g.is_creature(m);
+    match (&*g.db.get(c).name, mode) {
+        (KOZILEK, SPAWN | SCRY) => players(),
+        (KOZILEK, EXILE) => perms(&|m| creature(m) && crate::engine::values::mv_of(g, m) as i32 <= x),
+        (CONFLUENCE, SHRINK) => perms(&creature),
+        (CONFLUENCE, FLICKER) => perms(&|m| !has_type(g, m, crate::cards::Types::LAND)),
+        _ => vec![],
+    }
+}
+
+/// record the modes and their targets on the cast
+pub(crate) fn set_command(ctx: &mut Ctx, picks: Vec<(usize, Pick)>) {
+    ctx.modes = Some(picks.iter().map(|x| x.0).collect());
+    crate::engine::cast::set_targets(ctx, picks.into_iter().map(|x| x.1).collect());
+}
+
+/// the AI's modes and targets for the command it is casting (nothing for another card)
+pub(crate) fn ai_command(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) {
+    match &*g.db.get(c).name {
+        KOZILEK => ai_kozilek(g, p, c, ctx),
+        CONFLUENCE => ai_confluence(g, p, c, ctx),
+        _ => {}
+    }
+}
+
 /// Kozilek's Command ({X}{C}{C}, choose two): the AI scores the four modes and takes the best two. Exile a creature
 /// with mana value X or less: the creature's value; scry X then draw: 2; X Eldrazi Spawn: 0.4 per Spawn (up to 5);
 /// exile up to X cards from graveyards: 1.5 when an opponent has a creature card there.
-fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+fn ai_kozilek(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) {
     let x = ctx.x.max(0);
     // the creature it was aimed at as it was cast, else the best X reaches
     let target = ctx
@@ -455,66 +532,92 @@ fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> 
         .filter(|&m| g.perm(m).on_bf && g.is_creature(m) && crate::engine::removal::x_allows(g, c, x, m))
         .or_else(|| exile_target_for(g, p, c, x));
     let picks = gy_exile_picks(g, p, x);
-    let mut modes: Vec<(f64, u8)> = vec![
-        (2.0 + 0.01, 1),                                  // scry X, draw a card
-        (0.4 * x.min(5) as f64, 2),                       // X Spawn
-        (if picks.is_empty() { 0.0 } else { 1.5 }, 3),    // graveyards
-        (target.map_or(0.0, |m| pval(g, m).max(2.5)), 0), // exile a creature
-    ];
+    let mut modes: Vec<(f64, usize)> =
+        vec![(2.0 + 0.01, SCRY), (0.4 * x.min(5) as f64, SPAWN), (if picks.is_empty() { 0.0 } else { 1.5 }, GRAVES)];
+    if let Some(m) = target {
+        modes.push((pval(g, m).max(2.5), EXILE)); // (a mode with no legal target can't be chosen)
+    }
     modes.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-    modes.truncate(2);
-    // carried out in the printed order (CR 608.2c): Spawn, scry and draw, exile a creature, graveyards
-    modes.sort_by_key(|&(_, mode)| [2, 1, 0, 3][mode as usize]);
-    // an unpaid ward on the creature counters the whole spell (CR 702.21a)
-    let warded: Vec<PermId> = target.filter(|_| modes.iter().any(|m| m.1 == 0)).into_iter().collect();
-    crate::engine::damage::with_targets(g, p, &warded, |g| kozilek_modes(g, p, c, x, target, &modes, &picks))?;
-    Ok("gy")
+    let mut chosen: Vec<usize> = modes.iter().take(2).map(|m| m.1).collect();
+    chosen.sort_unstable();
+    ctx.cards = if chosen.contains(&GRAVES) { picks.into_iter().map(|x| x.1).collect() } else { vec![] };
+    let targets = chosen.iter().map(|&m| match m {
+        EXILE => (m, (target, None)),
+        SPAWN | SCRY => (m, (None, Some(p))),
+        _ => (m, (None, None)),
+    });
+    set_command(ctx, targets.collect());
 }
 
-fn kozilek_modes(
-    g: &mut Game,
-    p: PlayerId,
-    c: CardId,
-    x: i32,
-    target: Option<PermId>,
-    modes: &[(f64, u8)],
-    picks: &[(PlayerId, CardId)],
-) -> Res {
-    for &(_, mode) in modes {
-        match mode {
-            0 => {
-                if let Some(m) = target.filter(|&m| g.perm(m).on_bf) {
-                    apply_removal(g, Some(p), m, "exile", Some(c))?;
+/// is the target a mode was given still one it may have
+fn command_legal(g: &Game, p: PlayerId, c: CardId, mode: usize, x: i32, t: Pick) -> bool {
+    let all = command_targets(g, p, c, mode, x);
+    t.0.is_some_and(|m| all.contains(&Target::Perm(m))) || t.1.is_some_and(|q| all.contains(&Target::Player(q)))
+}
+
+/// each mode chosen with its target, legal ones only. None: it had targets and none is legal any more (CR 608.2b)
+fn command_picks(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Option<Vec<(usize, Pick)>> {
+    let picks: Vec<(usize, Pick)> = ctx.modes.iter().flatten().copied().zip(ctx.slots.iter().copied()).collect();
+    let targeted = picks.iter().any(|x| x.1.0.is_some() || x.1.1.is_some()) || !ctx.cards.is_empty();
+    let held = |card: &CardId| g.players.iter().any(|q| q.gy.contains(card));
+    let legal: Vec<(usize, Pick)> = picks
+        .into_iter()
+        .map(|(mode, t)| {
+            let ok = command_legal(g, p, c, mode, ctx.x, t);
+            (mode, if ok { t } else { (None, None) })
+        })
+        .collect();
+    let any = legal.iter().any(|x| x.1.0.is_some() || x.1.1.is_some()) || ctx.cards.iter().any(held);
+    (!targeted || any).then_some(legal)
+}
+
+fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let mut ctx = ctx.clone();
+    if ctx.modes.is_none() {
+        ai_kozilek(g, p, c, &mut ctx);
+    }
+    let x = ctx.x.max(0);
+    let Some(picks) = command_picks(g, p, c, &ctx) else {
+        crate::glog!(g, "    Kozilek's Command fizzles (its targets are gone or no longer legal)");
+        return Ok("gy");
+    };
+    // carried out in the printed order (CR 608.2c: the mode numbers are in it); an unpaid ward on the creature counters
+    // the whole spell (CR 702.21a)
+    let warded: Vec<PermId> = picks.iter().filter(|x| x.0 == EXILE).filter_map(|x| x.1.0).collect();
+    crate::engine::damage::with_targets(g, p, &warded, |g| {
+        for &(mode, t) in &picks {
+            match (mode, t) {
+                (EXILE, (Some(m), _)) => apply_removal(g, Some(p), m, "exile", Some(c))?,
+                (SCRY, (_, Some(q))) => {
+                    crate::cardcode::scry(g, q, x, false)?;
+                    crate::engine::zones::draw(g, q, 1, false)?;
                 }
-            }
-            1 => {
-                crate::cardcode::scry(g, p, x, false)?;
-                crate::engine::zones::draw(g, p, 1, false)?;
-            }
-            2 => {
-                if x > 0 {
+                (SPAWN, (_, Some(q))) if x > 0 => {
                     let spec = crate::engine::zones::Tokens {
                         tgh: Some(1),
                         color: Some(crate::cards::Colors::NONE),
                         types: vec!["eldrazi", "spawn"],
                         ..crate::engine::zones::Tokens::new(x as u32, 0)
                     };
-                    crate::engine::zones::make_tokens(g, p, spec)?;
+                    crate::engine::zones::make_tokens(g, q, spec)?;
                 }
-            }
-            _ => {
-                for &(q, card) in picks {
-                    let pl = g.player_mut(q);
-                    if pl.gy.contains(&card) {
-                        remove_card(&mut pl.gy, card);
-                        pl.exile.push(card);
+                (GRAVES, _) => {
+                    let mut n = 0;
+                    for &card in &ctx.cards {
+                        if let Some(pl) = g.players.iter_mut().find(|q| q.gy.contains(&card)) {
+                            remove_card(&mut pl.gy, card);
+                            pl.exile.push(card);
+                            n += 1;
+                        }
                     }
+                    crate::glog!(g, "    {} exiles {n} cards from graveyards (Kozilek's Command)", pname(g, p));
                 }
-                crate::glog!(g, "    {} exiles {} cards from graveyards (Kozilek's Command)", pname(g, p), picks.len());
+                _ => {}
             }
         }
-    }
-    Ok(())
+        Ok(())
+    })?;
+    Ok("gy")
 }
 
 // ================================================================== Eldrazi Confluence
@@ -523,17 +626,17 @@ fn kozilek_modes(
 /// two choices, 7 to 9 three), each only if the choices left can kill it; then each remaining choice exiles and returns
 /// (tapped) a different permanent of its own with an enters effect worth at least 3 (`t2::blink_value`), else it makes
 /// a 1/1 Eldrazi Scion.
-fn confluence_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+fn ai_confluence(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) {
     let mut left = 3;
     let cols = g.db.get(c).colors;
     let mut cs: Vec<(PermId, i32, f64)> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m) && g.is_creature(m))
+        .filter(|&m| crate::engine::values::may_target(g, p, cols, m) && g.is_creature(m))
         .map(|m| (m, (etgh(g, m).max(1) + 2) / 3, pval(g, m)))
         .collect();
     cs.sort_by(|a, b| (b.2 / b.1 as f64).partial_cmp(&(a.2 / a.1 as f64)).unwrap());
-    let mut chosen = vec![];
+    let mut picks: Vec<(usize, Pick)> = vec![];
     let mut targets: Vec<PermId> = vec![];
     for (m, k, v) in cs {
         if k <= left && v >= 0.5 {
@@ -543,19 +646,8 @@ fn confluence_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<S
                 continue;
             }
             left -= k;
-            chosen.push((m, k));
+            picks.extend((0..k).map(|_| (SHRINK, (Some(m), None))));
         }
-    }
-    crate::engine::damage::with_targets(g, p, &targets, |g| confluence_modes(g, p, &chosen, left))?;
-    Ok("gy")
-}
-
-fn confluence_modes(g: &mut Game, p: PlayerId, chosen: &[(PermId, i32)], left: i32) -> Res {
-    for &(m, k) in chosen {
-        for _ in 0..k {
-            super::common::eot(g, m, 3, -3);
-        }
-        crate::glog!(g, "    {} gets +{}/-{} (Eldrazi Confluence)", g.perm(m).name, 3 * k, 3 * k);
     }
     // the rest: blink our best enters-effect permanents, else Scions
     let mut own: Vec<(PermId, i32)> = g
@@ -568,23 +660,59 @@ fn confluence_modes(g: &mut Game, p: PlayerId, chosen: &[(PermId, i32)], left: i
         .filter(|&(m, v)| v >= 3 && g.perm(m).cd.is_some_and(|c| !g.db.get(c).land))
         .collect();
     own.sort_by_key(|&(_, v)| std::cmp::Reverse(v));
-    for _ in 0..left {
-        if let Some((m, _)) = own.first().copied() {
-            own.remove(0);
-            if let Some(n) = crate::impls::t2::blink(g, p, m)? {
-                g.perm_mut(n).tapped = true; // "return it to the battlefield tapped"
-            }
-        } else {
-            let spec = crate::engine::zones::Tokens {
-                tgh: Some(1),
-                color: Some(crate::cards::Colors::NONE),
-                types: vec!["eldrazi", "scion"],
-                ..crate::engine::zones::Tokens::new(1, 1)
-            };
-            crate::engine::zones::make_tokens(g, p, spec)?;
-        }
+    for i in 0..left as usize {
+        picks.push(match own.get(i) {
+            Some(&(m, _)) => (FLICKER, (Some(m), None)),
+            None => (SCION, (None, None)),
+        });
     }
-    Ok(())
+    picks.sort_by_key(|x| x.0);
+    set_command(ctx, picks);
+}
+
+fn confluence_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let mut ctx = ctx.clone();
+    if ctx.modes.is_none() {
+        ai_confluence(g, p, c, &mut ctx);
+    }
+    let Some(picks) = command_picks(g, p, c, &ctx) else {
+        crate::glog!(g, "    Eldrazi Confluence fizzles (its targets are gone or no longer legal)");
+        return Ok("gy");
+    };
+    let mut warded: Vec<PermId> = picks.iter().filter_map(|x| x.1.0).collect();
+    warded.sort_by_key(|m| m.0);
+    warded.dedup();
+    crate::engine::damage::with_targets(g, p, &warded, |g| {
+        let shrunk: Vec<PermId> = picks.iter().filter(|x| x.0 == SHRINK).filter_map(|x| x.1.0).collect();
+        for (i, &m) in shrunk.iter().enumerate() {
+            super::common::eot(g, m, 3, -3);
+            if !shrunk[i + 1..].contains(&m) {
+                let k = shrunk.iter().filter(|&&x| x == m).count();
+                crate::glog!(g, "    {} gets +{}/-{} (Eldrazi Confluence)", g.perm(m).name, 3 * k, 3 * k);
+            }
+        }
+        for &(mode, (t, _)) in &picks {
+            match (mode, t) {
+                (FLICKER, Some(m)) if g.perm(m).on_bf => {
+                    if let Some(n) = crate::impls::t2::blink(g, p, m)? {
+                        g.perm_mut(n).tapped = true; // "return it to the battlefield tapped"
+                    }
+                }
+                (SCION, _) => {
+                    let spec = crate::engine::zones::Tokens {
+                        tgh: Some(1),
+                        color: Some(crate::cards::Colors::NONE),
+                        types: vec!["eldrazi", "scion"],
+                        ..crate::engine::zones::Tokens::new(1, 1)
+                    };
+                    crate::engine::zones::make_tokens(g, p, spec)?;
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    })?;
+    Ok("gy")
 }
 
 // ================================================================== removal with a price
@@ -599,7 +727,7 @@ fn best_opposing(g: &Game, p: PlayerId, ok: impl Fn(&Game, PermId) -> bool) -> O
 }
 
 fn has_type(g: &Game, m: PermId, t: crate::cards::Types) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(t))
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 // ================================================================== Get Lost
@@ -608,9 +736,10 @@ fn has_type(g: &Game, m: PermId, t: crate::cards::Types) -> bool {
 /// creates are not modeled: the engine has no noncreature artifact tokens or explore-on-Map.)
 fn get_lost_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     use crate::cards::Types;
-    let t = ctx.target.filter(|&t| g.perm(t).on_bf).or_else(|| {
-        best_opposing(g, p, |g, m| has_type(g, m, Types::ENCHANTMENT) || has_type(g, m, Types::PLANESWALKER))
-    });
+    let t = match ctx.target {
+        Some(t) => Some(t).filter(|&t| g.perm(t).on_bf),
+        None => best_opposing(g, p, |g, m| has_type(g, m, Types::ENCHANTMENT) || has_type(g, m, Types::PLANESWALKER)),
+    };
     if let Some(t) = t {
         apply_removal(g, Some(p), t, "destroy", Some(c))?;
     }
@@ -677,12 +806,14 @@ fn non_aura_enchantment(g: &Game, m: PermId) -> bool {
 /// else untap target permanent (one of the caster's own: a land, else its best tapped permanent). The third mode, a
 /// creature loses flying until end of turn, is not chosen (engine need: no way to remove a keyword for a turn).
 fn emerald_charm_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let ench = ctx
-        .target
-        .filter(|&t| g.perm(t).on_bf && g.perm(t).owner != p && non_aura_enchantment(g, t))
-        .or_else(|| best_opposing(g, p, non_aura_enchantment));
+    let ench = match ctx.target {
+        Some(t) => Some(t).filter(|&t| g.perm(t).on_bf && non_aura_enchantment(g, t)),
+        None => best_opposing(g, p, non_aura_enchantment),
+    };
     if let Some(t) = ench {
         apply_removal(g, Some(p), t, "destroy", Some(c))?;
+    }
+    if ench.is_some() || ctx.target.is_some() {
         return Ok("gy");
     }
     if let Some(l) = g.player(p).lands.iter().copied().find(|&l| g.perm(l).tapped) {
@@ -822,8 +953,8 @@ fn pitch_lost(g: &Game, _p: PlayerId, card: CardId, _spell: Option<CardId>) -> f
 /// the alternative-cost slots of Pyrokinesis and Sunscour (set in `register`)
 pub fn register_alt_costs(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Pyrokinesis")?.alt_cost =
-        Some(crate::hooks::AltCost { ok: pyro_alt_ok, pay: pyro_alt_pay, lost: pitch_lost });
+        Some(crate::hooks::AltCost { mana: None, ok: pyro_alt_ok, pay: pyro_alt_pay, lost: pitch_lost });
     r.card(db, "Sunscour")?.alt_cost =
-        Some(crate::hooks::AltCost { ok: sunscour_alt_ok, pay: sunscour_alt_pay, lost: pitch_lost });
+        Some(crate::hooks::AltCost { mana: None, ok: sunscour_alt_ok, pay: sunscour_alt_pay, lost: pitch_lost });
     Ok(())
 }

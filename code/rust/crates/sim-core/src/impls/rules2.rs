@@ -10,7 +10,7 @@ use super::partials::{
 };
 use super::t3::{ability, card_is, plan};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{castable, on_cast, record_cast};
+use crate::engine::cast::{castable, record_cast};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
     Source, Unit, can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, pay_spell, total_mana,
@@ -18,9 +18,12 @@ use crate::engine::mana::{
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
-use crate::engine::values::{colors_of, epow, etgh, has_type, protected_from, pval, untargetable};
+use crate::engine::values::{
+    artifact_perms, artifact_tokens, colors_of, epow, etgh, has_type, protected_from, pval, untargetable,
+};
 use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, die, draw, enter, enter_token_copy, exile_perm, land_ramp, leave, make_artifact_tokens, make_tokens,
@@ -269,8 +272,7 @@ pub fn hullbreaker_counter(g: &mut Game, q: PlayerId, c: CardId) -> Res<bool> {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, x);
-    g.player_mut(q).gy.push(x);
-    on_cast(g, q, x)?;
+    g.player_mut(q).spells_this_turn += 1;
     crate::glog!(
         g,
         "    {} casts {}: Hullbreaker Horror returns {} to its owner's hand",
@@ -278,6 +280,10 @@ pub fn hullbreaker_counter(g: &mut Game, q: PlayerId, c: CardId) -> Res<bool> {
         g.db.get(x).name,
         g.db.get(c).name
     );
+    // (the instant gets its own window; Horror's trigger does its work whatever becomes of it)
+    if crate::engine::stack::cast_window(g, q, x, "hand", Ctx::default(), 2.0, vec![])?.is_some() {
+        g.player_mut(q).gy.push(x);
+    }
     Ok(true)
 }
 
@@ -407,14 +413,10 @@ fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     exile_fodder(g, p, c, 4);
     remove_card(&mut g.player_mut(p).gy, c);
     crate::glog!(g, "  {} escapes Woe Strider", pname(g, p));
-    on_cast(g, p, c)?;
-    let (ok, by) = crate::engine::stack::counter_window_by(g, p, c, 3.0, vec![])?;
-    if ok {
-        enter(g, p, c, Enter { was_cast: true, plus: 2, ..Enter::default() })?;
-    } else {
-        // countered: an escaped spell goes where the counter sends it, the graveyard for an ordinary one (the library for
-        // Memory Lapse, the hand for Remand); escape exiles nothing afterwards
-        crate::engine::cast::countered_to_zone(g, p, c, "mgy", &Ctx::default(), by)?;
+    // countered: an escaped spell goes where the counter sends it, the graveyard for an ordinary one (the library for
+    // Memory Lapse, the hand for Remand); escape exiles nothing afterwards
+    if let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "escape", Ctx::default(), 3.0, vec![])? {
+        enter(g, who, c, Enter { was_cast: true, plus: 2, orig: (who != p).then_some(p), ..Enter::default() })?;
     }
     Ok(true)
 }
@@ -620,13 +622,14 @@ fn cleave_flash(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
         return Ok(());
     }
     crate::glog!(g, "  {} flashes in Embercleave", pname(g, p));
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 5.0, vec![])? {
-        g.player_mut(p).gy.push(c);
-        return Ok(());
-    }
-    let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
-    if let Some(host) = max_by(atk, |a| epow(g, a) as f64) {
+    let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 5.0, vec![])? else { return Ok(()) };
+    let m = enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
+    let hosts: Vec<PermId> = if who == p {
+        atk.to_vec()
+    } else {
+        g.player(who).perms.iter().copied().filter(|&x| g.is_creature(x) && !g.perm(x).phased).collect()
+    };
+    if let Some(host) = max_by(&hosts, |a| epow(g, a) as f64) {
         g.perm_mut(m).attached = Some(host);
     }
     Ok(())
@@ -663,9 +666,10 @@ fn emperor_flash(
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} flashes in The Wandering Emperor", pname(g, d));
     record_cast(g, d, c);
-    on_cast(g, d, c)?;
-    if !counter_window(g, d, c, 5.0, vec![])? {
-        g.player_mut(d).gy.push(c);
+    let Some((who, _)) = cast_window(g, d, c, "hand", Ctx::default(), 5.0, vec![])? else { return Ok(()) };
+    if who != d {
+        // taken: it enters for them, and its loyalty abilities are theirs to use
+        enter(g, who, c, Enter { was_cast: true, orig: Some(d), ..Enter::default() })?;
         return Ok(());
     }
     let m = enter(g, d, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -691,6 +695,11 @@ fn white_cards(g: &Game, p: PlayerId, c: CardId) -> Vec<CardId> {
 /// Teferi, Time Raveler, split second ...) apply, and so do the cost increases (Sphere of Resistance, Defense Grid)
 fn evoke_allowed(g: &Game, p: PlayerId, c: CardId) -> bool {
     castable(g, p, c, "hand") && crate::engine::altcost::tax_payable(g, p, c)
+}
+
+/// could p evoke Solitude c now, taxes aside: a white card to exile and nothing forbidding the cast
+pub(crate) fn evoke_ready(g: &Game, p: PlayerId, c: CardId) -> bool {
+    !white_cards(g, p, c).is_empty() && castable(g, p, c, "hand")
 }
 
 /// evoke by exiling a white card from hand (free, instant speed). A person may evoke whenever they hold a white card
@@ -769,11 +778,9 @@ fn evoke_solitude(g: &mut Game, p: PlayerId, c: CardId, x: CardId) -> Res<bool> 
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} evokes Solitude (exiling {})", pname(g, p), g.db.get(x).name);
     record_cast(g, p, c);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 6.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+    let Some((p, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 6.0, vec![])? else {
         return Ok(true);
-    }
+    };
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     // the sacrifice is a triggered ability that uses the stack: it can be responded to (a blink in response keeps
     // Solitude: the new object is not sacrificed)
@@ -805,11 +812,9 @@ pub(crate) fn ragavan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "  {} dashes Ragavan", pname(g, p));
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 3.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+    let Some((p, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
         return Ok(true);
-    }
+    };
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     g.perm_mut(m).sick = false;
     g.perm_mut(m).data.set(DataKey::Dash, Val::Bool(true));
@@ -1073,13 +1078,13 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let xx = paid_x + r;
     remove_card(&mut g.player_mut(p).gy, c);
-    g.player_mut(p).exile.push(c);
     crate::glog!(g, "  {} harmonizes Nature's Rhythm (X={})", pname(g, p), xx);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 5.0, vec![])? {
+    // (harmonize exiles the card as it leaves the stack, countered or not: the zone "gy")
+    let Some((who, _)) = cast_window(g, p, c, "gy", Ctx { x: xx, ..Ctx::default() }, 5.0, vec![])? else {
         return Ok(true);
-    }
-    super::t3::put_creature(g, p, |g, y| g.db.get(y).cmc as i32 <= xx, true)?;
+    };
+    g.player_mut(p).exile.push(c);
+    super::t3::put_creature(g, who, |g, y| g.db.get(y).cmc as i32 <= xx, true)?;
     Ok(true)
 }
 
@@ -1157,18 +1162,14 @@ fn whir_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// --- t6-ai: the untapped artifacts Whir of Invention's improvise taps: every untapped artifact that is not a mana rock
 /// (a rock is tapped for mana instead) and every artifact token. Each pays for {1} of X.
 pub fn improvise_arts(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| {
-            let y = g.perm(m);
-            !y.tapped
-                && !y.phased
-                && ((card_is(g, m, Types::ARTIFACT) && !y.cd.is_some_and(|c| g.db.get(c).tag(Tag::Rock)))
-                    || (y.token && y.ttypes.contains(&"artifact")))
-        })
+    artifact_perms(g, p)
+        .filter(|&m| !g.perm(m).tapped && !g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Rock)))
         .collect()
+}
+
+/// the artifact tokens that can improvise and that no payment uses (a Treasure may be spent for mana instead)
+pub fn improvise_tokens(g: &Game, p: PlayerId) -> u32 {
+    artifact_tokens(g, p).saturating_sub(g.player(p).treasures)
 }
 
 /// X = spare mana (improvise: untapped artifacts help pay); the best artifact with mana value X or less. The line
@@ -1179,7 +1180,8 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     for &m in &arts {
         g.perm_mut(m).tapped = true;
     }
-    x += arts.len() as i32;
+    // the tokens too; a Treasure the mana payment did not sacrifice is untapped
+    x += arts.len() as i32 + artifact_tokens(g, p) as i32;
     if crate::human::is_human(g, p) {
         let pred = move |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x;
         let prompt = format!("Whir of Invention: search your library for an artifact card with mana value {x} or less");
@@ -1219,7 +1221,7 @@ fn transmute_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 pub fn transmute_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
     let arts: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| card_is(g, m, Types::ARTIFACT) && !g.perm(m).phased).collect();
-    let cmc = |m: PermId| g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc);
+    let cmc = |m: PermId| crate::engine::values::mv_of(g, m);
     if g.player(p).plan_tutor.is_some() {
         let cheap: Vec<PermId> = arts.iter().copied().filter(|&m| pval(g, m) < 3.0).collect();
         if let Some(m) = cheap.iter().copied().max_by_key(|&m| cmc(m)) {
@@ -1244,7 +1246,7 @@ fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         transmute_fodder(g, p)
     };
     let Some(s) = s else { return Ok("gy") };
-    let mv = g.db.get(g.perm(s).cd.unwrap()).cmc;
+    let mv = crate::engine::values::mv_of(g, s);
     die(g, s, "sac")?;
     if person {
         let pred = |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT);
@@ -1296,7 +1298,7 @@ fn unearth_cycle(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> R
     if target || !can_pay(g, p, 2, "", false) {
         return Ok(vec![]);
     }
-    Ok(vec![plan(0.8, "cycle Unearth".into(), unearth_go, c.0 as i64)])
+    Ok(vec![Opt::uses(0.8, "cycle Unearth".into(), crate::hooks::CardUse::Ability, unearth_go, c.0 as i64)])
 }
 
 fn unearth_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -1428,7 +1430,16 @@ fn aura_silence_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool
     die(g, src, "sac")?;
     let cd = g.perm(src).cd.unwrap();
     let name = format!("destroy {}", g.perm(t).name);
-    if crate::engine::stack::ability_window_card(g, p, cd, &name, None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if crate::engine::stack::ability_window_card(
+        g,
+        p,
+        cd,
+        &name,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::artifact_or_enchantment),
+    )? && g.perm(t).on_bf
+    {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(true)
@@ -1610,7 +1621,16 @@ pub(crate) fn fang_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
         die(g, m, "sac")?;
     }
     let name = format!("+{x}/-{x} to {}", g.perm(t).name);
-    if !ability_window(g, p, Some(src), &name, None, Some(t))? || !g.perm(t).on_bf {
+    let mut t = t;
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        &name,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? || !g.perm(t).on_bf
+    {
         return Ok(true);
     }
     if !untargetable(g, t) && crate::engine::ward::pay_ward(g, p, t)? {
@@ -1812,10 +1832,24 @@ fn displacer_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let name = format!("blink {}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &name, None, Some(t))? && g.perm(t).on_bf {
-        leave(g, t)?;
-        crate::engine::zones::exiled_from_bf(g, t, None)?;
-        crate::glog!(g, "  {} blinks {} with Eldrazi Displacer (a token: gone)", pname(g, p), g.perm(t).name);
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &name,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::other(src)),
+    )? && g.perm(t).on_bf
+    {
+        if g.perm(t).token {
+            leave(g, t)?;
+            crate::engine::zones::exiled_from_bf(g, t, None)?;
+            crate::glog!(g, "  {} blinks {} with Eldrazi Displacer (a token: gone)", pname(g, p), g.perm(t).name);
+        } else if let Some(n) = crate::impls::t2::blink(g, p, t)? {
+            g.perm_mut(n).tapped = true; // "return it to the battlefield tapped under its owner's control"
+            crate::glog!(g, "  {} blinks {} with Eldrazi Displacer", pname(g, p), g.perm(n).name);
+        }
     }
     Ok(true)
 }
@@ -2067,10 +2101,9 @@ fn rionya_x(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
     let cs = rionya_cands(g, p, src);
     let Some(t) = max_by(&cs, |m| epow(g, m) as f64 + etb_val(g, m)) else { return Ok(vec![]) };
     let x = 1 + casts_isc(g, p);
-    let cd = g.perm(t).cd.unwrap();
     let mut out = vec![];
     for _ in 0..x {
-        if let Some(tok) = enter_token_copy(g, p, cd)? {
+        if let Some(tok) = crate::engine::zones::enter_copy_of(g, p, t, None)? {
             g.perm_mut(tok).sick = false;
             g.perm_mut(tok).data.set(DataKey::Rionya, Val::Bool(true));
             out.push(tok);

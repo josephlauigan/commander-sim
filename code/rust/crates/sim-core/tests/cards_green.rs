@@ -510,8 +510,9 @@ fn scales_adds_to_increment_and_the_hydra() {
     // the Hydra enters with X counters (X = 3 here), plus one
     let mut g = game();
     perm(&mut g, P0, "Hardened Scales");
-    g.last_x = 3;
-    let h = perm(&mut g, P0, "Genesis Hydra");
+    let c = take(&mut g, P0, "Genesis Hydra");
+    let how = sim_core::engine::zones::Enter { x: 3, was_cast: true, ..Default::default() };
+    let h = sim_core::engine::zones::enter(&mut g, P0, c, how).unwrap();
     assert_eq!(g.perm(h).plus, 4);
     // increment: a counter for a spell that cost more than its power or toughness
     let mut g = game();

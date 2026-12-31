@@ -23,7 +23,7 @@ use crate::cards::CardDb;
 use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl::{self, Ctr, On, Path};
-use crate::engine::stack::{counter_window, may_window, trigger_window};
+use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::values::{card_name, epow, etgh, pval};
 use crate::engine::zones::{discard_cards, land_to_hand};
 use crate::engine::zones::{draw, max_by};
@@ -278,25 +278,26 @@ fn canopy_ok(g: &Game, m: PermId, artifacts: bool) -> bool {
         return false;
     }
     let flier = g.is_creature(m) && (x.fly || crate::dsl::has_kw(g, m, "flying"));
-    let Some(c) = x.cd else { return flier };
-    let d = g.db.get(c);
-    flier || d.types.has(crate::cards::Types::ENCHANTMENT) || (artifacts && d.types.has(crate::cards::Types::ARTIFACT))
+    let t = crate::engine::values::ptypes(g, m);
+    flier || t.has(crate::cards::Types::ENCHANTMENT) || (artifacts && t.has(crate::cards::Types::ARTIFACT))
 }
 
-/// the permanent a Canopy destroys: the chosen target if it is still legal, else the best of theirs
+/// the permanent a Canopy destroys: the chosen target, if it is still legal (else nothing); the best of theirs for a
+/// spell that was given none
 fn canopy_target(g: &Game, p: PlayerId, ctx: &Ctx, artifacts: bool) -> Option<PermId> {
-    ctx.target.filter(|&t| canopy_ok(g, t, artifacts)).or_else(|| {
-        let cands: Vec<PermId> =
-            g.opps(p).flat_map(|q| g.player(q).perms.clone()).filter(|&m| canopy_ok(g, m, artifacts)).collect();
-        max_by(&cands, |m| pval(g, m) + if g.is_creature(m) { 1.0 } else { 0.0 })
-    })
+    if let Some(t) = ctx.target {
+        return Some(t).filter(|&t| canopy_ok(g, t, artifacts));
+    }
+    let cands: Vec<PermId> =
+        g.opps(p).flat_map(|q| g.player(q).perms.clone()).filter(|&m| canopy_ok(g, m, artifacts)).collect();
+    max_by(&cands, |m| pval(g, m) + if g.is_creature(m) { 1.0 } else { 0.0 })
 }
 
 /// Carnivorous Canopy: destroy target artifact, enchantment or creature with flying; if its mana value was 3 or less,
 /// proliferate
 fn canopy_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(t) = canopy_target(g, p, ctx, true) {
-        let mv = g.perm(t).cd.map_or(0, |c| g.db.get(c).cmc);
+        let mv = crate::engine::values::mv_of(g, t);
         apply_removal(g, Some(p), t, "destroy", Some(c))?;
         if mv <= 3 {
             super::common::proliferate(g, p, 1)?;
@@ -342,13 +343,17 @@ fn archaic_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 /// +1/+1 counters a creature card enters with because of Wildgrowth Archaic (`engine::zones::enter`, for a card that was
 /// cast): the Archaic itself enters with one per color spent (converge); any creature cast while an Archaic was out
 /// (the flag its cast hook set) enters with that many more. Hardened Scales applies to the total.
-pub fn enters_with(g: &Game, p: PlayerId, cd: CardId, was_cast: bool) -> i32 {
-    if !was_cast || !g.db.get(cd).creature {
+pub fn enters_with(g: &Game, p: PlayerId, cd: CardId, was_cast: bool, x: i32) -> i32 {
+    if !g.db.get(cd).creature {
         return 0;
+    }
+    let x = crate::impls::karn_engines::enters_with(g, cd, x); // Walking Ballista's X, a copy's included
+    if !was_cast {
+        return x;
     }
     let own = if &*g.db.get(cd).name == "Wildgrowth Archaic" { colors_spent(g, p, cd) } else { 0 };
     let more = i32::from(g.player(p).flag_turn.get(&archaic_key(cd)) == Some(&g.turn_stamp()));
-    own + more + crate::impls::karn_engines::enters_with(g, cd, was_cast) // Hangarback Walker's X
+    own + more + x
 }
 
 // ================================================================== Royal Treatment
@@ -453,7 +458,8 @@ fn plot_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     Ok(match exiled_turn(g, p, c) {
         Some(t) if turns > t => {
             let u = plot_value(g, p, &name);
-            if u <= 0.0 {
+            // (a person may cast it even when it would do nothing)
+            if u <= 0.0 && !crate::human::is_human(g, p) {
                 vec![]
             } else {
                 vec![Opt {
@@ -464,11 +470,14 @@ fn plot_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
             }
         }
         Some(_) => vec![],
-        None if post && can_pay(g, p, gn, pips, false) && (name == FREESTRIDER || greatest_power(g, p) >= 3) => {
+        None if post
+            && can_pay(g, p, gn, pips, false)
+            && (name == FREESTRIDER || greatest_power(g, p) >= 3 || crate::human::is_human(g, p)) =>
+        {
             vec![Opt {
                 utility: 1.3,
                 label: format!("plot {name}"),
-                act: Some(Action::Plan { f: plot_go, arg: c.0 as i64 }),
+                act: Some(Action::Use { how: crate::hooks::CardUse::Plot, f: plot_go, arg: c.0 as i64 }),
             }]
         }
         None => vec![],
@@ -495,13 +504,14 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || exiled_turn(g, p, c).is_none_or(|t| g.player(p).turns <= t) {
         return Ok(false);
     }
-    clear_mark(g, p, c);
-    crate::glog!(g, "  {} casts the plotted {} for free", pname(g, p), g.db.get(c).name);
-    set_flag(g, p, "green_plot_free");
-    let r = crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default());
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "exile", Ctx::default(), |h| {
+        clear_mark(h, p, c);
+        crate::glog!(h, "  {} casts the plotted {} for free", pname(h, p), h.db.get(c).name);
+        set_flag(h, p, "green_plot_free");
+        Ok(true)
+    });
     clear_flag(g, p, "green_plot_free");
-    r?;
-    Ok(true)
+    Ok(r?.was_cast())
 }
 
 /// Freestrider Commando enters with two +1/+1 counters if it wasn't cast or no mana was spent to cast it (a free
@@ -551,8 +561,11 @@ fn lifestream_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) 
     let x = greatest_power(g, p);
     let turns = g.player(p).turns;
     let mine = g.active == Some(p);
+    // when to foretell and when to cast it are the person's choice: the size of X is the AI's judgement
+    let person = crate::human::is_human(g, p);
+    let worth = x >= 3 || person;
     Ok(match exiled_turn(g, p, c) {
-        Some(t) if (turns > t || !mine) && x >= 3 && can_pay(g, p, 4, "G", false) => {
+        Some(t) if (turns > t || !mine) && worth && can_pay(g, p, 4, "G", false) => {
             let u = 1.5 + 0.35 * x as f64 + if post.is_none() { 1.5 } else { 0.0 };
             vec![Opt {
                 utility: u,
@@ -561,10 +574,10 @@ fn lifestream_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) 
             }]
         }
         Some(_) => vec![],
-        None if mine && post == Some(true) && x >= 3 && can_pay(g, p, 2, "", false) => vec![Opt {
+        None if mine && (post == Some(true) || person) && worth && can_pay(g, p, 2, "", false) => vec![Opt {
             utility: 1.4,
             label: "foretell Lifestream's Blessing".into(),
-            act: Some(Action::Plan { f: lifestream_foretell, arg: c.0 as i64 }),
+            act: Some(Action::Use { how: crate::hooks::CardUse::Foretell, f: lifestream_foretell, arg: c.0 as i64 }),
         }],
         None => vec![],
     })
@@ -697,11 +710,11 @@ fn spider_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ================================================================== disguise (Greenbelt Radical)
-const RADICAL: &str = "Greenbelt Radical";
+pub(crate) const RADICAL: &str = "Greenbelt Radical";
 
 /// a face-down Greenbelt Radical (a 2/2 with ward {2}; `galadriel::enter_face_down`)
 fn is_face_down_radical(g: &Game, m: PermId) -> bool {
-    live(g, m) && g.perm(m).data.truthy(DataKey::Facedown) && card_name(g, m) == Some(RADICAL)
+    live(g, m) && super::galadriel::face_down(g.perm(m)) && card_name(g, m) == Some(RADICAL)
 }
 
 /// turn a face-down Radical face up for {5}{G}{G}: a +1/+1 counter on each creature you control, which gain trample
@@ -715,11 +728,19 @@ fn radical_up(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     super::galadriel::turn_face_up(g, p, m);
+    if !g.perm(m).neutered {
+        radical_turned(g, p); // (turned into something with no abilities: nothing more happens)
+    }
+    Ok(true)
+}
+
+/// "When this creature is turned face up": a +1/+1 counter on each creature you control, which gain trample until end
+/// of turn
+pub(crate) fn radical_turned(g: &mut Game, p: PlayerId) {
     for x in creatures(g, p) {
         repl::put_plus(g, x, 1);
         super::partials::eot_kw(g, x, "trample");
     }
-    Ok(true)
 }
 
 /// Greenbelt Radical's turn-face-up option for p's own turn (a deck's `special_options` offers it)
@@ -785,12 +806,11 @@ fn radical_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts a face-down creature (disguise)", pname(g, p));
-    crate::engine::cast::on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 3.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+    // (a creature spell: nothing takes it)
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
         return Ok(true);
-    }
-    super::galadriel::enter_face_down(g, p, c)?;
+    };
+    super::galadriel::enter_face_down(g, who, c)?;
     Ok(true)
 }
 
@@ -812,6 +832,7 @@ fn firstyear_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
         || !x.data.truthy(DataKey::Prepared)
         || g.active != Some(p)
         || !can_pay(g, p, 1, "G", false)
+        || !crate::impls::mine::copy_allowed(g, p, "Rampant Growth")
         || g.player(p).library.is_empty()
         || !super::mine::copy_allowed(g, p, "Rampant Growth")
     {
@@ -826,14 +847,19 @@ fn firstyear_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
 }
 
 fn firstyear_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 1, "G", false) {
+    if !g.perm(src).data.truthy(DataKey::Prepared)
+        || !can_pay(g, p, 1, "G", false)
+        || !crate::impls::mine::copy_allowed(g, p, "Rampant Growth")
+    {
         return Ok(false);
     }
     if !crate::engine::mana::pay(g, p, 1, "G", false)? {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, None, false, 2.0, &mut |g| crate::engine::zones::land_ramp(g, p, 1, true))?;
+    super::mine::cast_copy_with(g, p, None, Some("Rampant Growth"), false, 2.0, &mut |g, who| {
+        crate::engine::zones::land_ramp(g, who, 1, true)
+    })?;
     Ok(true)
 }
 
@@ -1025,7 +1051,7 @@ fn adept_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     Ok(vec![Opt {
         utility: u,
         label: "Vinelasher Adept (basic landcycling)".into(),
-        act: Some(Action::Plan { f: adept_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: adept_cycle, arg: c.0 as i64 }),
     }])
 }
 

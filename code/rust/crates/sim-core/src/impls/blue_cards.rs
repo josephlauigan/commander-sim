@@ -87,7 +87,7 @@ fn mana_spent(g: &Game, p: PlayerId, c: CardId) -> u32 {
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 // ================================================================== the Ring
@@ -225,7 +225,7 @@ pub fn stun(g: &mut Game, m: PermId) {
 }
 
 /// the opposing creature worth tapping and stunning: the one that blocks or attacks best, untapped
-fn stun_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn stun_target(g: &Game, p: PlayerId) -> Option<PermId> {
     super::common::best_opp_creature(g, p, |m| !g.perm(m).tapped)
         .or_else(|| super::common::best_opp_creature(g, p, |_| true))
 }
@@ -264,7 +264,8 @@ fn virtuoso_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 /// own, or the best untapped creature an opponent controls.)
 fn wit_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let t = ctx.target.filter(|&t| live(g, t) && g.is_creature(t) && !crate::engine::values::untargetable(g, t));
-    if let Some(t) = t.or_else(|| stun_target(g, p)) {
+    let t = if ctx.target.is_some() { t } else { stun_target(g, p) };
+    if let Some(t) = t {
         if !crate::engine::ward::pay_ward(g, p, t)? {
             return Ok("gy"); // (a ward countered the spell: no card either)
         }

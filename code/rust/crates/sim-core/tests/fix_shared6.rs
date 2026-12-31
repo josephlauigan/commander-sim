@@ -214,7 +214,8 @@ fn a_person_targets_razorgrass_ambush_and_the_shrinkers() {
 fn a_person_taps_with_amazing_acrobatics_and_redirects_with_heroic_sacrifice() {
     let (mut g, a, b) = attacked(&["Amazing Acrobatics"]);
     let idle = body(&mut g, P, 1, 1);
-    let h = person(&mut g, Q, cast0(), &["1/1", "no more"], false);
+    // ("done": the creatures are targets, named as the spell is cast, CR 601.2c, not picked as it resolves)
+    let h = person(&mut g, Q, cast0(), &["1/1", "done"], false);
     fight(&mut g, &[a, b], &[]);
     assert!(g.perm(idle).tapped, "{}", h.log());
 
@@ -636,7 +637,6 @@ fn play_finish(g: &Game, finisher: &str) -> Game {
     h.player_mut(P).library.retain(|&x| x != c);
     if finisher == "Finale of Devastation" {
         h.player_mut(P).hand.push(c);
-        h.last_x = 10;
         cast::cast_card(&mut h, P, c, "hand", Ctx { x: 10, ..Ctx::default() }).unwrap();
     } else {
         zones::enter(&mut h, P, c, zones::Enter::default()).unwrap();
@@ -892,7 +892,6 @@ fn a_kinnan_finales_takes_hold_up_in_play() {
         h.player_mut(P).library.retain(|&x| x != c);
         h.player_mut(P).hand.push(c);
         h.player_mut(P).mana.add(sim_core::engine::pool::Kind::C, 200);
-        h.last_x = 100;
         cast::cast_card(&mut h, P, c, "hand", Ctx { x: 100, ..Ctx::default() }).unwrap();
         settle(&mut h);
         let (claimed, most) = best_attack(&h, &claim);

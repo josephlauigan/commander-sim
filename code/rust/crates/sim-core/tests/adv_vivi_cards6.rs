@@ -633,7 +633,10 @@ fn every_ctr_card_is_checked_against_its_oracle_restriction() {
                 let person = !sim_core::human::human::counter_cands(&g, P, ctr).is_empty();
                 // The human UI omits its sole own spell; the predicate above still checks that controller.
                 if caster != P {
-                    assert_eq!(person, kind && aim, "person: {} at {spell}", d.name);
+                    // Pyroblast "counters target spell if it's blue": a person may aim it at any spell (CR 608.2c), and
+                    // it then does nothing. Red Elemental Blast's "target blue spell" may not
+                    let offered = kind && aim || d.name.as_ref() == "Pyroblast";
+                    assert_eq!(person, offered, "person: {} at {spell}", d.name);
                 }
             }
         }

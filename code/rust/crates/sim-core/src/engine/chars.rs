@@ -22,7 +22,9 @@
 use crate::cards::{Colors, Types};
 use crate::dsl::model::Ability;
 use crate::dsl::{self, DslCtx};
+use crate::engine::hooks::hooked;
 use crate::engine::values::{card_tag, equipped, has, norn_vs};
+use crate::hooks::Event;
 use crate::ids::{PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
 use crate::sym::Sym;
@@ -92,10 +94,11 @@ pub fn chars(g: &Game, m: PermId) -> Chars {
 /// are the permanent's own `pow`/`tgh` (set as it enters, by the card's `as_enters` hook), so a later base-setting
 /// effect (Darksteel Mutation, Kenrith's Transformation, Tezzeret's emblem) wins as it does for any creature.
 pub(crate) fn station_met(g: &Game, m: &crate::state::Perm) -> bool {
-    m.cd.is_some_and(|c| {
-        let d = g.db.get(c);
-        d.tag(Tag::Station) && m.data.int(DataKey::Charge) >= d.tags.int_or_0(Tag::Station) as i64
-    })
+    !m.data.truthy(DataKey::Facedown)
+        && m.cd.is_some_and(|c| {
+            let d = g.db.get(c);
+            d.tag(Tag::Station) && m.data.int(DataKey::Charge) >= d.tags.int_or_0(Tag::Station) as i64
+        })
 }
 
 /// Is m a creature now (Python's `Perm.creature`): a token, a creature card, or animated. A modal card played as its
@@ -107,22 +110,39 @@ pub fn is_creature(g: &Game, m: PermId) -> bool {
         && ((m.token && m.cd.is_none_or(|c| g.db.get(c).creature)) // a Powerstone token is an artifact, not a creature
             || m.cd.is_some_and(|c| g.db.get(c).creature));
     (printed
+        || m.data.truthy(DataKey::Facedown)
         || m.data.truthy(DataKey::Anim)
         || station_met(g, m) // a Spacecraft with enough charge counters (The Seriema)
         || m.exc.add_types.has(Types::CREATURE)) // --- urdragon: Astral Dragon's tokens are creatures as they enter
         && !m.data.truthy(DataKey::NotCreature) // --- Tiers 4/5 (chulane-kinnan): Enduring Vitality's return
 }
 
-/// m's card types, including those a copy has in addition (Copy Artifact's enchantment); a token has creature
+/// m's card types, including those a copy has in addition (Copy Artifact's enchantment) and Liquimetal Torque's; a
+/// token has creature and what its maker gave it (a Construct is an artifact)
 pub fn card_types(g: &Game, m: PermId) -> Types {
     let x = g.perm(m);
+    let mut also = x.exc.add_types;
+    // made an artifact: a token made as one (a Construct, a Thopter), Liquimetal Torque's mark (until the end of the turn
+    // it was put on), or Mycosynth Lattice's "all permanents are artifacts"
+    let marked = match x.data.get(DataKey::Artifact) {
+        Some(Val::Stamp(st)) => *st == g.turn_stamp(),
+        _ => x.data.truthy(DataKey::Artifact),
+    };
+    if marked || x.cd.is_none() && x.ttypes.contains(&"artifact") || !hooked(g, Event::AllArtifacts).is_empty() {
+        also = Types::union(also, Types::ARTIFACT);
+    }
+    if x.cd.is_none() && x.ttypes.contains(&"enchantment") {
+        also = Types::union(also, Types::ENCHANTMENT);
+    }
     let base = if x.data.truthy(DataKey::LandFace) {
         Types::LAND // the back face is a land, whatever the front face's card data says
+    } else if x.data.truthy(DataKey::Facedown) {
+        Types::CREATURE // face down: a 2/2 creature and nothing else (CR 708.2)
     } else {
         x.cd.map_or(Types::CREATURE, |c| g.db.get(c).types)
     };
     let base = if station_met(g, x) { Types::union(base, Types::CREATURE) } else { base }; // an artifact creature
-    Types::union(base, x.exc.add_types)
+    Types::union(base, also)
 }
 
 pub const ALL_TYPES: [&str; 19] = [
@@ -188,7 +208,7 @@ fn printed_subtypes(g: &Game, m: PermId) -> Vec<Sym> {
         return vec![s]; // a copy that has only this creature type (Preston's Illusions)
     }
     let Some(c) = x.cd else { return x.ttypes.clone() };
-    if x.data.truthy(DataKey::LandFace) {
+    if x.data.truthy(DataKey::LandFace) || x.data.truthy(DataKey::Facedown) {
         return x.ttypes.clone(); // the land face has no creature types
     }
     let d = g.db.get(c);
@@ -249,8 +269,8 @@ pub fn colors(g: &Game, m: PermId) -> Colors {
     if let Some(c) = x.exc.colors {
         return c;
     }
-    if x.data.truthy(DataKey::LandFace) {
-        return Colors::NONE; // a land has no colour, whatever the front face costs
+    if x.data.truthy(DataKey::LandFace) || x.data.truthy(DataKey::Facedown) {
+        return Colors::NONE; // a land has no colour, whatever the front face costs; nor has a face-down permanent
     }
     match x.cd {
         Some(c) if g.db.get(c).kws.iter().any(|k| &**k == "devoid") => Colors::NONE, // Spawn-Gang Commander

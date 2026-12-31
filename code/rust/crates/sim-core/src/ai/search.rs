@@ -153,7 +153,6 @@ fn new_call_stack(g: &mut Game) {
     g.cast_depth = 0;
     (g.skip_etb, g.last_cast_etb, g.aura_put, g.no_fang, g.spent_keep, g.in_rtf) =
         (false, false, false, false, false, false);
-    g.entering_spent = 0;
     g.tap_cols = Default::default();
     g.keep_untapped.clear();
     g.thief_chain.clear();
@@ -164,6 +163,9 @@ fn new_call_stack(g: &mut Game) {
     (g.damage_src, g.damage_dealt) = (None, 0);
     // no trigger is being probed, chosen for or resolved
     (g.trig_probe, g.trig_choosing, g.probe_chooses) = (false, false, false);
+    // the triggers a cast's own triggers were put above come along too
+    let held = std::mem::take(&mut g.held_triggers);
+    g.trig_queue.splice(0..0, held);
     (g.trig_current, g.trig_ctl, g.trig_choice, g.damage_batch, g.t6_going) = (None, None, None, None, None);
     (g.trig_abs, g.discard_ev, g.draw_ord, g.responding) = (0, 0, 0, 0);
     g.probe_wins.clear();
@@ -1181,7 +1183,7 @@ pub(crate) fn playout_counter(
             }
             counter_side_effects(&mut g2, q, p, ctr)?;
             if &*g2.db.get(ctr).name == "Mana Drain" {
-                let n = g2.db.get(c).cmc;
+                let n = crate::engine::stack::stack_mv(&g2, c);
                 g2.player_mut(q).drain_mana += n;
             }
             if let Some(id) = it2

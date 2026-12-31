@@ -84,7 +84,7 @@ Stinkweed Imp|C|2B|pow=1 tgh=2 fly dt dredge noatk
 Stitcher's Supplier|C|B|fill=stitcher pow=1 noatk
 Strip Mine|L|-|c=C
 Sunpetal Grove|L|-|c=GW ck
-Swan Song|I|U|ctr=ise swan
+Swan Song|I|U|ctr=eis swan
 Swiftfoot Boots|A|2|prot=boots
 Swords to Plowshares|I|W|rem=exile tgt=c rgain
 Talisman of Hierarchy|A|2|rock=1:WB

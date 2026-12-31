@@ -719,7 +719,7 @@ fn nonland_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&m| {
             let x = g.perm(m);
-            let land = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::LAND));
+            let land = crate::engine::values::ptypes(g, m).has(Types::LAND);
             let hidden = if x.owner == p { untargetable_by_its_controller(g, m, blue()) } else { untargetable(g, m) };
             !x.phased && !land && !hidden && !protected_from(g, m, blue())
         })
@@ -764,7 +764,8 @@ pub fn pyro_person_split(g: &mut Game, p: PlayerId, ctx: &Ctx) -> Res {
 
 fn ask_pyro(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
     let targets = creature_targets(g, p, red());
-    if targets.is_empty() {
+    // (a free cast an effect offers may still be made with no target, CR 115.6: "any number of target creatures")
+    if targets.is_empty() && !way.free {
         return Ok(Asked::Refused(format!("{PYRO} needs a creature to damage.")));
     }
     let mut pay = way.pay();
@@ -795,7 +796,7 @@ fn ask_pyro(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> R
     }
     let names: Vec<String> = targets.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
     let mut points: Vec<PermId> = vec![];
-    for i in 1..=4 {
+    for i in 1..=if targets.is_empty() { 0 } else { 4 } {
         let prompt = format!("{PYRO}: point {i} of 4 of the damage goes to which creature?");
         let Some(k) = choices::choose(g, p, "target", &prompt, &names, Some("cancel"), None)? else {
             return Ok(Asked::Backed);
@@ -953,11 +954,11 @@ pub fn ai_own_options(g: &Game, c: CardId) -> bool {
 // ================================================================== registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, CAVE)?;
-    c.alt_cost = Some(AltCost { ok: cave_ok, pay: cave_pay, lost: one_card });
+    c.alt_cost = Some(AltCost { mana: None, ok: cave_ok, pay: cave_pay, lost: one_card });
     c.hand_options = Some(cave_options);
-    r.card(db, "Mogg Salvage")?.alt_cost = Some(AltCost { ok: salvage_ok, pay: free_pay, lost: nothing });
-    r.card(db, "Submerge")?.alt_cost = Some(AltCost { ok: submerge_ok, pay: free_pay, lost: nothing });
-    r.card(db, "Thunderclap")?.alt_cost = Some(AltCost { ok: clap_ok, pay: clap_pay, lost: land_lost });
+    r.card(db, "Mogg Salvage")?.alt_cost = Some(AltCost { mana: None, ok: salvage_ok, pay: free_pay, lost: nothing });
+    r.card(db, "Submerge")?.alt_cost = Some(AltCost { mana: None, ok: submerge_ok, pay: free_pay, lost: nothing });
+    r.card(db, "Thunderclap")?.alt_cost = Some(AltCost { mana: None, ok: clap_ok, pay: clap_pay, lost: land_lost });
     let c = r.card(db, SHOAL)?;
     c.resolve = Some(shoal_resolve);
     c.hand_blocks = Some(shoal_blocks);

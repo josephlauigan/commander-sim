@@ -10,7 +10,7 @@ use crate::cards::Colors;
 use crate::engine::hooks;
 use crate::engine::life::lose_life;
 use crate::engine::pool::{Keep, Key, Kind, Restr, Rider};
-use crate::engine::values::has;
+use crate::engine::values::{has, is_artifact_perm};
 use crate::flow::Res;
 use crate::hooks::{Call, Event};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -281,9 +281,11 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
     let moon = hooked && cardcode::blood_moon(g);
     let dryad = hooked && cardcode::dryad_colors(g, p);
     let granted = granted_cols(g); // Urborg / Yavimaya
+    // Collector Ouphe: no mana ability of an artifact works, an artifact land's (Mycosynth Lattice: every land's) either
+    let no_art_mana = hooked && hooks::total_count(g, Event::NoArtifactMana, p) != 0;
     for &l in &pl.lands {
         let land = g.perm(l);
-        if land.tapped {
+        if land.tapped || (no_art_mana && is_artifact_perm(g, l)) {
             continue;
         }
         if crate::engine::combat::tap_sick(g, l) {
@@ -377,10 +379,9 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         u.extend(with_exigent_grant(g, p, l, Some(own), hooked, manual));
     }
     let rite = has(g, p, Tag::Rite);
-    let no_art_mana = hooked && hooks::total_count(g, Event::NoArtifactMana, p) != 0;
     for &m in &pl.perms {
         let x = g.perm(m);
-        if x.tapped || x.phased {
+        if x.tapped || x.phased || (no_art_mana && is_artifact_perm(g, m)) {
             continue;
         }
         if !g.auras.is_empty() && cardcode::locked(g, m, "noact") {
@@ -408,9 +409,6 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
             continue;
         }
         if let Some(rock) = t.str(Tag::Rock) {
-            if no_art_mana && d.types.has(crate::cards::Types::ARTIFACT) {
-                continue;
-            }
             if !restr_ok_for(g, p, pay_for, d.mana_restr) && !(manual && d.mana_restr == Restr::CreatureSpell) {
                 continue; // Powerstone, The Mightstone and Weakstone: not for nonartifact spells; Herd Heirloom: creature spells
             }
@@ -962,7 +960,10 @@ fn plan_pay_reserved(g: &Game, u: &[Unit], generic: u32, pips: &str, reserved: i
 
 fn can_pay_mana(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> bool {
     if crate::human::is_human(g, p) {
-        return crate::human::mana::pool_can_pay(g, p, generic, pips);
+        if g.reach == Some(p) {
+            return crate::human::mana::could_pay(g, p, generic, pips);
+        }
+        return crate::human::mana::pool_can_pay(g, p, generic, pips); // practice mode: from the person's pool
     }
     plan_pay(g, &mana_units(g, p, convoke), generic, pips).is_some()
 }
@@ -1020,6 +1021,9 @@ pub fn can_pay_spell_with_life(
         return false;
     }
     if crate::human::is_human(g, p) {
+        if g.reach == Some(p) {
+            return crate::human::mana::could_pay_card(g, p, c, generic, pips);
+        }
         return crate::human::mana::card_cost_problem(g, p, c, generic, pips).is_none();
     }
     let _peek = peek(c);
@@ -1132,6 +1136,13 @@ fn pay_mana(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool, 
     if !g.spent_keep {
         g.mana_spent = 0;
         g.mana_colored = false;
+    }
+    // the X an {X}{X} permanent is priced at, read before the sources are tapped (`Game::priced_x`)
+    if let Some(c) = g.pay_for.filter(|&c| g.db.get(c).xcount > 0)
+        && let Some(Some(x)) = cardcode::auto_x(g, p, c)
+        && generic >= cost_of(g, p, c).0
+    {
+        g.priced_x = Some((c, x.max(0)));
     }
     let u = mana_units(g, p, convoke);
     let Some((used, col)) = plan_pay_reserved(g, &u, generic, pips, reserved) else { return Ok(false) };
@@ -1368,6 +1379,12 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             {
                 cardcode::on_tap_land(g, p, l, n)?;
             }
+            // a land that is a creature (Dryad Arbor, an earthbent land) is a creature tapped for mana
+            if !g.hooks.is_empty() && g.is_creature(l) {
+                for (src, imp) in hooks::hooked(g, Event::ManaTapped) {
+                    (imp.mana_tapped.unwrap())(g, src, p, l, n)?;
+                }
+            }
             let t = &g.db.get(g.perm(l).card()).tags;
             let plain = moon_land(g, l); // Blood Moon: no Tomb damage, no pain
             // Leyline's one mana of any colour from Ancient Tomb deals no damage (`Shape::Alt`)
@@ -1379,7 +1396,8 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             if tomb {
                 lose_life(g, p, 2, Some(p), "other", Some(true))?; // Ancient Tomb deals 2 damage to you
             }
-            if !col.is_empty() && pain {
+            // (a {C} pip is the painless {C}: the unit a player at 1 life is left with)
+            if pain && col.chars().any(|c| c != 'C') {
                 lose_life(g, p, 1, Some(p), "other", Some(true))?; // painlands
             }
         }

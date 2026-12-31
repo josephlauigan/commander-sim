@@ -268,22 +268,20 @@ fn every_choice_of_the_owned_decks_is_asked_of_a_person() {
 }
 
 /// cards whose text really asks the same question twice in a row: Hazel's Nocturne returns up to two creature cards, built
-/// as two regrows (data/card_overrides.toml), so a person is asked "return which card" once for each.
-const ASKS_TWICE_BY_DESIGN: &[&str] = &[];
+/// as two regrows (data/card_overrides.toml), so a person is asked "return which card" once for each. Grub's Command's two
+/// chosen modes each name a target as it is cast (CR 601.2c): "choose a target" once for each.
+const ASKS_TWICE_BY_DESIGN: &[&str] = &["korvold: Grub's Command"];
 
 /// gaps found on 2026-11-04 and not yet fixed: the AI chooses for the person. Fixing one means taking it off this list;
 /// a new gap fails the test.
 /// (2026-11-05: Doomsday and Ponder, listed by the rewire, were fixed by the doomsday branch.)
 const TO_FIX: &[&str] = &[
-    "captain_sisay: Eternal Witness", // found 2026-12-19 (JD put it in the Emiel list): the optional return of a card from the graveyard resolves without asking the person; cause not investigated, open for JD (not accepted).
     "molecule_man: Belbe's Portal", // found 2026-12-30 (JD put it in the Molecule Man list): Unmodeled: the creature type is not chosen as it enters; open for JD (not accepted).
     "molecule_man: Inventors' Fair", // found 2026-12-13 (JD put it in the Ulamog list): the search is an activated ability, not an enter effect, so the probe never uses it, exactly as for the Karn list's copy (whose person path play_karn_abilities inventors_fair_searches_with_three_artifacts pins on the Karn table); listed here as not yet probed on this deck, open for JD (not accepted).
     "tymna_esior: Abeyance", // found 2026-12-21 (JD put it in the Tymna/Esior list): the target player resolves without asking the person (the engine picks the opponent with the most cards in hand); cause not investigated, open for JD (not accepted).
     "tymna_esior: Donate", // found 2026-12-09 (JD put it in the Tymna/Esior list): resolves without asking the person for the player/permanent targets; cause not investigated, open for JD (not accepted).
-    "korvold: Zealous Conscripts", // found 2026-12-27 (JD put it in the Arzakon list): the target of its enters trigger (gain control of target permanent until end of turn) resolves without asking the person; cause not investigated, open for JD (not accepted).
     "korvold: Seize the Day", // found 2026-12-15 (JD put it in the Scion list, now in the Zirda list): the creature to untap resolves without asking the person; cause not investigated, open for JD (not accepted).
     "lurrus: Plague Belcher", // found 2026-12-19 (JD put it in the Mikaeus list): Partial: its enters trigger (two -1/-1 counters on target creature you control) is not modelled, so no target is asked of the person; open for JD (not accepted).
-    "korvold: Eternal Witness", // found 2026-12-30 (JD put it in the Korvold list): as for the Captain Sisay copy, the optional return of a card from the graveyard resolves without asking the person; open for JD (not accepted).
     "vren: Crippling Fear", // found 2026-12-30 (JD put it in the Vren list): the creature type to choose resolves without asking the person; cause not investigated, open for JD (not accepted).
     "vren: Curtains' Call", // found 2026-12-30 (JD put it in the Vren list): Unmodeled: the two targets are not asked of the person; open for JD (not accepted).
 ];

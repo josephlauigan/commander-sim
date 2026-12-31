@@ -420,8 +420,7 @@ pub fn braids_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
                 .perms
                 .iter()
                 .filter(|&&m| {
-                    !g.perm(m).phased
-                        && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                    !g.perm(m).phased && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
                 })
                 .count() as i32
         })
@@ -437,10 +436,7 @@ pub fn shards_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
         .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| {
             !g.perm(m).phased
-                && g.perm(m).cd.is_some_and(|c| {
-                    let t = g.db.get(c).types;
-                    t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
-                })
+                && crate::engine::values::ptypes(g, m).has(Types::union(Types::ARTIFACT, Types::ENCHANTMENT))
         })
         .map(|m| pval(g, m))
         .sum();

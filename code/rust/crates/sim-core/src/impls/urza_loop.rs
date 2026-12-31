@@ -146,7 +146,7 @@ fn usable(g: &Game, p: PlayerId, c: CardId) -> bool {
 }
 
 fn artifacts(g: &Game, p: PlayerId) -> i32 {
-    crate::impls::karn_engines::artifact_total(g, p)
+    crate::engine::values::artifact_count(g, p) as i32
 }
 
 /// the card can be got at for free (from exile), and does its work once it is out
@@ -983,7 +983,7 @@ fn cast_from(g: &mut Game, p: PlayerId, c: CardId, zone: &'static str) -> Res<bo
         return Ok(true);
     }
     let (gn, pips) = cost_of(g, p, c);
-    cast_out(g, p, c, zone, |h| Ok(zone == "exile" || pay_price(h, p, c, gn, &pips, false)?))
+    cast_out(g, p, c, zone, Ctx::default(), |h| Ok(zone == "exile" || pay_price(h, p, c, gn, &pips, false)?))
 }
 
 /// p casts c from `zone` (taken off its library or out of its exile already), paying with `pay`. True: it resolved. Not
@@ -993,10 +993,11 @@ fn cast_out(
     p: PlayerId,
     c: CardId,
     zone: &'static str,
+    ctx: Ctx,
     pay: impl Fn(&mut Game) -> Res<bool>,
 ) -> Res<bool> {
     let exiled = g.player(p).exile.len();
-    let cast = cast_held(g, p, c, zone, zone, Ctx::default(), pay)?;
+    let cast = cast_held(g, p, c, zone, zone, ctx, pay)?;
     if !cast.was_cast() && zone != "hand" && g.player(p).exile.len() == exiled {
         g.player_mut(p).exile.push(c);
     }
@@ -1239,10 +1240,9 @@ fn cast_ballista(g: &mut Game, p: PlayerId, b: CardId, zone: &'static str, x: i3
         return Ok(false);
     }
     g.combo_spell = true;
-    let r = cast_out(g, p, b, zone, |h| {
-        h.last_x = 2 * x; // {X}{X}: what the Ballista reads as it enters
-        pay_price(h, p, b, gn, &pips, false)
-    });
+    // {X}{X}: the Ballista enters with the X it was cast with
+    let ctx = Ctx { x, ..Ctx::default() };
+    let r = cast_out(g, p, b, zone, ctx, |h| pay_price(h, p, b, gn, &pips, false));
     g.combo_spell = false;
     Ok(r? && permanent(g, p, BALLISTA).is_some())
 }

@@ -16,7 +16,7 @@ use super::{act, decks, explain, gumbel_order, is_main, pool, sample, search, si
 use super::{hand_key, jd_deck}; // --- phase4-hand-off
 use crate::cards::Types;
 use crate::engine::altcost;
-use crate::engine::cast::{additional_cost, cast_card, castable, on_cast, pact_affordable};
+use crate::engine::cast::{additional_cost, cast_card, castable, pact_affordable};
 use crate::engine::combat::double_strike;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
@@ -30,6 +30,7 @@ use crate::engine::zones::{die, draw, max_by, min_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::t45_chulane_kinnan::{winnower_x, winnower_x_ok};
 use crate::pysum::PySum;
 use crate::state::{Ctx, Game};
 use crate::sym::{Sym, intern};
@@ -723,7 +724,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         }
     }
     if zone != "gy" && (d.tag(Tag::Tokx) || d.tag(Tag::Xtutor) || hook_x.is_some()) {
-        let per = if hook_x.is_some() { d.xcount } else { 1 };
+        let per = d.xcount.max(1); // ({X}{X}: two mana for each, Walking Ballista)
         let x = match g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)) {
             Some(x) => x as i32, // --- t6-xtutor: paid with the cost
             None => {
@@ -734,6 +735,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
                 }
             }
         };
+        let Some(x) = winnower_x(g, p, c, x, max_x(g, p, c, per, cv)) else { return Ok(false) };
         if x == 0 && hook_x.is_some() && !d.perm {
             return Ok(false); // a spell whose own code chose X = 0 (an instant or sorcery) does nothing: not cast
         }
@@ -745,13 +747,13 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
             return Ok(false);
         }
         ctx.x = x;
-        if d.tag(Tag::Xtutor) {
-            g.last_x = x;
-        }
     } else {
         // --- t6-xtutor: the planner pays X = its target's mana value (set only around its cast), not all the spare mana;
         // the X is paid with the cost (here only a flashback cast, so it is in that price's total: CR 601.2f)
         let plan_x = g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)).unwrap_or(0);
+        if !d.tag(Tag::Tokx) && !d.tag(Tag::Xtutor) && hook_x.is_none() && !winnower_x_ok(g, p, c, ctx.x) {
+            return Ok(false);
+        }
         let mut cg = cg;
         if plan_x > 0 && zone == "gy" {
             if let Some(w) = crate::engine::gycast::flashback_payment_with(g, p, c, plan_x, "") {
@@ -777,17 +779,21 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
             let x = match g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)) {
                 Some(x) => x, // --- t6-xtutor: paid with the cost
                 None => {
-                    let x = total_mana_spell(g, p, c, cv);
-                    if !pay_spell(g, p, c, x, "", cv)? {
+                    let per = d.xcount.max(1);
+                    let mut x = total_mana_spell(g, p, c, cv) / per;
+                    if !winnower_x_ok(g, p, c, x as i32) {
+                        if x == 0 {
+                            return Ok(false);
+                        }
+                        x -= 1;
+                    }
+                    if !pay_spell(g, p, c, x * per, "", cv)? {
                         return Ok(false);
                     }
                     x
                 }
             };
             ctx.x = x as i32;
-            if d.tag(Tag::Xtutor) {
-                g.last_x = x as i32;
-            }
         }
         if let Some(f) = hook_x {
             let spare = total_mana_spell(g, p, c, cv) / d.xcount;
@@ -932,14 +938,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         if !free && !alt && !can_pay_price(g, p, c, rg, &rp, t.has(Tag::Convoke)) {
             continue;
         }
-        if t.has(Tag::Needart3)
-            && g.player(p)
-                .perms
-                .iter()
-                .filter(|&&m| g.perm(m).cd.is_some_and(|x| g.db.get(x).types.has(Types::ARTIFACT)))
-                .count()
-                < 3
-        {
+        if t.has(Tag::Needart3) && crate::engine::values::artifact_count(g, p) < 3 {
             continue;
         }
         let (rk, tgt, mv4) = rem_spec(g, c);
@@ -1033,6 +1032,9 @@ pub fn attack_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     }
     if crate::impls::t3_marwyn::ambush_response(g, d, p, atk)? {
         return Ok(true); // --- Tier 3 (marwyn): Galadhrim Ambush
+    }
+    if settle_response(g, d, p, atk)? {
+        return Ok(true);
     }
     let gand = has(g, d, Tag::Gandalf); // Gandalf: sorceries at instant speed
     if gand && gandalf_wipe_response(g, d, p, atk)? {
@@ -1147,6 +1149,10 @@ pub fn max_x_upto(g: &Game, p: PlayerId, c: CardId, per: u32, cv: bool, cap: i32
             hi = mid - 1;
         }
     }
+    // (Void Winnower: X counts in the spell's mana value, so only an X of one parity can be cast)
+    if lo > 0 && g.db.get(c).xcount == per as u32 && !winnower_x_ok(g, p, c, lo) {
+        lo -= 1;
+    }
     // a cast that costs the same whatever X is (Tamiyo's emblem from the hand, Dracogenesis: no mana cost) has X = 0 (107.3b)
     if lo > 0 && crate::engine::mana::x_free(g, p, c) {
         return 0;
@@ -1217,6 +1223,37 @@ fn pay_for(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, cv: bool) 
     crate::engine::mana::pay_price(g, p, c, gn, pips, cv)
 }
 
+/// How far below the best value on the table a nonland permanent, and a nonbasic land, may be and still be drawn.
+const NEAR_BEST: f64 = 1.5;
+const NEAR_BEST_LAND: f64 = 0.5;
+
+/// What removal is aimed at among the legal targets `live`, each with its weight. A basic land never while a nonland
+/// permanent is legal; a nonbasic land only when it is worth about as much as the best target (Gaea's Cradle, Cabal
+/// Coffers).
+fn near_best(g: &Game, p: PlayerId, live: Vec<PermId>) -> Vec<(f64, PermId)> {
+    let land = |m: PermId| !g.is_creature(m) && crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND);
+    let basic = |m: PermId| land(m) && g.perm(m).cd.is_some_and(|c| g.db.get(c).basic);
+    let spells = live.iter().any(|&m| !land(m));
+    let worth: Vec<(f64, PermId)> = live
+        .into_iter()
+        .filter(|&m| !spells || !basic(m))
+        .map(|m| {
+            let v = super::values::pval_for(g, p, m);
+            // what a land that taps for several is worth beyond a land drop
+            // (only a card can be asked: a token has none)
+            let mana =
+                g.perm(m).cd.filter(|_| land(m)).and_then(|_| crate::cardcode::dyn_mana_land(g, g.perm(m).owner, m));
+            (mana.map_or(v, |n| v.max(f64::from(n) - 1.0)), m)
+        })
+        .collect();
+    let best = worth.iter().map(|w| w.0).fold(f64::NEG_INFINITY, f64::max);
+    worth
+        .into_iter()
+        .filter(|&(v, m)| !land(m) || v >= best - if spells { NEAR_BEST_LAND } else { NEAR_BEST })
+        .map(|(v, m)| (v / 1.5, m))
+        .collect()
+}
+
 /// brain.cast_removal: p casts removal spell c at one of tg (sampled by value), kicked for `kick` more
 pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u32, kind: Option<Sym>) -> Res<bool> {
     let db = g.db.clone();
@@ -1254,13 +1291,13 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     if g.cast_checks() && !castable(g, p, c, cz) {
         return Ok(false);
     }
-    let live: Vec<(f64, PermId)> = tg
+    let live = tg
         .iter()
         .copied()
         .filter(|&m| g.perm(m).on_bf && !untargetable(g, m))
         .filter(|&m| !free || crate::engine::removal::x_allows(g, c, 0, m)) // (cast free: X = 0)
-        .map(|m| (super::values::pval_for(g, p, m) / 1.5, m))
         .collect();
+    let live = near_best(g, p, live);
     if live.is_empty() {
         return Ok(false);
     }
@@ -1512,7 +1549,10 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     o.extend(crate::impls::snapcaster::granted_options(g, p, s, sorcery_ok));
     // Crackle with Power ({X}{X}{X}{R}{R}): the most X its cost allows
     for &c in &g.player(p).hand {
-        if !g.db.get(c).tag(Tag::Crackle) || !(sorcery_ok || has(g, p, Tag::Gandalf)) {
+        if !g.db.get(c).tag(Tag::Crackle)
+            || !(sorcery_ok || has(g, p, Tag::Gandalf))
+            || (g.cast_checks() && !castable(g, p, c, "hand"))
+        {
             continue;
         }
         let x = max_x(g, p, c, 3, false);
@@ -1616,11 +1656,9 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     }
     for c in g.player(p).gy.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.gy_options) {
-            o.extend(
-                f(g, c, p, post)?
-                    .into_iter()
-                    .filter(|o| crate::human::alt::hand_activation_problem(g, p, c, &o.label).is_none()),
-            );
+            let mut plays = f(g, c, p, post)?;
+            unlocked(g, p, c, "gy", &mut plays);
+            o.extend(plays);
         }
     }
     o.extend(crate::impls::t12_windgrace::emblem_retrace_options(g, p, post)?); // --- urdragon: Wrenn and Six's emblem
@@ -1628,11 +1666,9 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     o.extend(crate::impls::generic_paths::exile_options(g, p, post)?); // --- generic-paths: a warped Voidborn
     for c in g.player(p).hand.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) {
-            o.extend(
-                f(g, c, p, post)?
-                    .into_iter()
-                    .filter(|o| crate::human::alt::hand_activation_problem(g, p, c, &o.label).is_none()),
-            );
+            let mut plays = f(g, c, p, post)?;
+            unlocked(g, p, c, "hand", &mut plays);
+            o.extend(plays);
         }
     }
     // Omnath also uses the outside decks' generic plays (equip, Dispute, reanimation)
@@ -1648,6 +1684,21 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     o.extend(crate::cardcode::land_options(g, p, post)?);
     o.extend(crate::cardcode::combo_options(g, p, s.ctr_risk, post)?);
     Ok(o)
+}
+
+/// Drop the plays of card c that a lock forbids. A spell cast by the card's own code is barred as any other (Teferi,
+/// Silence), and so is a suspend; Pithing Needle stops its activated abilities; a foretell, a plot and a land drop are
+/// neither
+fn unlocked(g: &Game, p: PlayerId, c: CardId, zone: &str, plays: &mut Vec<Opt>) {
+    if plays.is_empty() {
+        return;
+    }
+    // (an ability is always asked, for Pithing Needle; a cast only when something may forbid one)
+    let casts_locked = g.cast_checks() || crate::engine::values::silenced(g, p);
+    plays.retain(|x| {
+        let how = crate::human::alt::use_of(x);
+        how.is_none() && !casts_locked || crate::engine::cast::use_allowed(g, p, c, zone, how)
+    });
 }
 
 /// Gandalf, Friend of the Shire: flexible sorceries (card draw, tutors, token makers, targeted removal) with no
@@ -1793,7 +1844,7 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
             continue;
         }
         let d = g.db.get(c);
-        if d.land || crate::impls::vivi_cards::ai_own_options(g, c) {
+        if d.land || crate::impls::vivi_cards::ai_own_options(g, c) || crate::engine::removal::x_aimed(g, c) {
             continue;
         }
         let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };
@@ -1802,6 +1853,12 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         }
         if d.tag(Tag::Needsac) && spare_creature(g, p).is_none() {
             continue; // Diabolic Intent with nothing to sacrifice: do_cast would refuse it
+        }
+        if crate::engine::cast::lacks_targets(g, p, c, &crate::state::Ctx::default()) {
+            continue; // no target it must have (CR 601.2c)
+        }
+        if crate::impls::slotted::nothing_to_aim(g, p, c) {
+            continue; // legal with no target ("up to", "any number of"), but it would do nothing
         }
         let Some(mut u) = card_utility(g, p, &s, c) else { continue };
         let (cg, cp) = cost_of(g, p, c);
@@ -2212,7 +2269,7 @@ pub fn choose_defender(g: &mut Game, p: PlayerId) -> PlayerId {
             .iter()
             .filter_map(|&m| {
                 let x = g.perm(m);
-                let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+                let pw = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
                 if !pw || x.loyalty.unwrap_or(0) == 0 {
                     return None;
                 }
@@ -2468,12 +2525,42 @@ fn confluence_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let pl = g.player_mut(p);
-    pl.gy.push(c);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c); // the card report counts a card as cast from this set
-    on_cast(g, p, c)?;
-    draw(g, p, n as u32, false)?;
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 4.0, vec![])? else {
+        return Ok(true);
+    };
+    g.player_mut(p).gy.push(c);
+    draw(g, who, n as u32, false)?;
+    Ok(true)
+}
+
+/// Settle the Wreckage held by the attacked d: cast on the attacking player p when the attackers are worth it or the
+/// attack would be lethal. True if it was cast.
+fn settle_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -> Res<bool> {
+    let held = g.player(d).hand.iter().copied().find(|&c| g.db.get(c).tags.str(Tag::Wipe) == Some("settle"));
+    let Some(c) = held else { return Ok(false) };
+    let (ol, _, victim) = decks::wipe_eval(g, d, "settle");
+    if victim != Some(p) {
+        return Ok(false);
+    }
+    // the attack it stops is worth something too
+    let incoming: i32 = atk
+        .iter()
+        .filter(|&&m| g.perm(m).on_bf && g.perm(m).owner == p)
+        .map(|&m| epow(g, m) * if double_strike(g, m) { 2 } else { 1 })
+        .sum();
+    let danger = Situation::new(g, d).danger;
+    let lethal = incoming >= g.player(d).life;
+    if !lethal && (ol + 0.5 * incoming as f64) / 2.2 - 2.5 + 2.0 * danger.min(1.5) <= 0.0 {
+        return Ok(false);
+    }
+    crate::glog!(g, "  {} answers the attack: {}", g.player(d).name, g.db.get(c).name);
+    if !cast_wipe(g, d, c, victim)? {
+        return Ok(false);
+    }
+    g.player_mut(d).stat("attack_removal", 1);
     Ok(true)
 }
 

@@ -522,10 +522,11 @@ pub fn engine_made() -> Vec<RawCard> {
     // the halves of split cards and the spells of adventure cards (`impls/faces.rs`), with their printed costs
     // name, types, generic, pips, hybrid pips, tags
     type Face<'a> = (&'a str, &'a str, u32, &'a str, &'a str, &'a [(&'a str, &'a str)]);
-    let faces: [Face; 14] = [
+    let faces: [Face; 15] = [
         ("Embereth Blaze", "I", 1, "R", "", &[]),
         ("Petty Theft", "I", 1, "U", "", &[]),
         ("Fertile Footsteps", "S", 2, "G", "", &[]),
+        ("Faith & Grief", "S", 3, "WW", "", &[]),
         ("Invert", "I", 0, "U", "UR", &[]),
         ("Invent", "I", 4, "UR", "", &[]),
         ("Wear", "I", 1, "R", "", &[("rem", "destroy"), ("tgt", "a")]),

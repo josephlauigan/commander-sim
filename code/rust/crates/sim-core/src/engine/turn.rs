@@ -309,10 +309,9 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
             pl.perms.iter().any(|&m| !g.perm(m).phased && g.is_creature(m) && crate::impls::legends::legendary(g, m))
         }
         EnterRule::Pay(n) => pays_for_land(g, p, cd, n),
-        EnterRule::Planeswalker => pl
-            .perms
-            .iter()
-            .any(|&m| !g.perm(m).phased && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))),
+        EnterRule::Planeswalker => {
+            pl.perms.iter().any(|&m| !g.perm(m).phased && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER))
+        }
     }
 }
 
@@ -686,7 +685,7 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
         return Ok(None);
     }
     let tapped = entering_tapped(g, p, cd)?;
-    let l = g.add_land(p, cd, tapped);
+    let l = g.add_land_of(p, cd, tapped, true);
     g.enter_no += 1;
     let born = g.enter_no;
     let x = g.perm_mut(l);
@@ -700,7 +699,8 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
     if let Some(s) = exc.add_subtype.or(exc.only_subtype) {
         x.ttypes.push(s);
     }
-    let creature = exc.add_types.has(Types::CREATURE);
+    let creature = exc.add_types.has(Types::CREATURE) || g.db.get(cd).creature; // (Dryad Arbor's copy)
+    let x = g.perm_mut(l);
     if creature {
         x.sick = !exc.haste; // a creature land is summoning sick: no attack, no {T} ability (its mana) until next turn
         g.player_mut(p).perms.push(l);
@@ -744,19 +744,46 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
 /// True when a card went to a zone (a "land card put into the graveyard" trigger fires only then).
 pub fn remove_land(g: &mut Game, p: PlayerId, l: PermId, to: Option<crate::engine::zones::Zone>) -> bool {
     g.player_mut(p).lands.retain(|&x| x != l);
+    g.player_mut(p).perms.retain(|&x| x != l); // (an Astral Dragon land is a creature too: listed in both)
     let token = g.perm(l).token;
-    if token {
-        g.player_mut(p).perms.retain(|&x| x != l); // (an Astral Dragon land is a creature too: listed in both)
-    }
     g.perm_mut(l).on_bf = false;
     g.perm_mut(l).data.remove(DataKey::PhaseInWith);
     match to {
         Some(z) if !token => {
             crate::engine::zones::to_zone_card(g, l, z);
+            use crate::engine::zones::Zone;
+            if matches!(z, Zone::Gy | Zone::Exile) {
+                earthbent_returns(g, l, z);
+            }
             true
         }
         _ => false,
     }
+}
+
+/// "when it dies or is exiled, return it to the battlefield tapped": the earthbent land `l`, just gone to its owner's
+/// graveyard or exile (`to`), comes back under its last controller (landfall with the next state check). Once: the mark
+/// goes with the first call
+pub(crate) fn earthbent_returns(g: &mut Game, l: PermId, to: crate::engine::zones::Zone) {
+    let p = g.perm(l).owner;
+    if g.perm(l).token || !g.player(p).alive || g.perm_mut(l).data.remove(DataKey::Earthbent).is_none() {
+        return;
+    }
+    let (cd, o) = (g.perm(l).real_card(), g.perm(l).orig);
+    let pl = g.player_mut(o);
+    let (in_gy, in_exile) = (pl.gy.iter().rposition(|&c| c == cd), pl.exile.iter().rposition(|&c| c == cd));
+    let exiled = matches!(to, crate::engine::zones::Zone::Exile);
+    match (in_gy, in_exile) {
+        (Some(i), x) if x.is_none() || !exiled => {
+            pl.gy.remove(i);
+        }
+        (_, Some(i)) => {
+            pl.exile.remove(i);
+        }
+        _ => return, // (it went elsewhere: the command zone)
+    }
+    g.add_land_entering(p, cd, true);
+    crate::glog!(g, "    the earthbent {} returns tapped", g.db.get(cd).name);
 }
 
 /// fetch lands' basic land types (Prismatic Vista fetches a basic)
@@ -1636,8 +1663,7 @@ pub(crate) fn rest_of_draw_step(g: &mut Game, p: PlayerId) -> Res {
 pub fn main1_begins(g: &mut Game, p: PlayerId) -> Res {
     end_step_pools(g); // the draw step ends (rule 500.4): the upkeep's and draw step's mana is gone
     g.turn_ahead = 0; // the main phase has begun: what is drawn from here on, its triggers' draws too, is this turn's
-    let drain = std::mem::take(&mut g.player_mut(p).drain_mana);
-    g.player_mut(p).mana.add(Kind::C, drain); // Mana Drain: at the beginning of your next main phase
+    mana_drain_due(g, p);
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::Main1, Call::Player { p })?; // at the beginning of your precombat main phase (Sagas)
     }
@@ -1704,8 +1730,20 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     phase_in_for(g, p); // before Winter Orb and the other untap locks look at the table
     let orbs = crate::impls::t45_urza_yawgmoth::untap_lock(g, p); // --- Tiers 4/5 (urza-yawgmoth): Winter / Static Orb
     for l in g.player(p).lands.clone() {
+        if g.player(p).perms.contains(&l) {
+            continue; // a creature land token: the permanents' loop below
+        }
         if !g.perm(l).phased || g.perm(l).data.get(DataKey::PhaseInWith).is_none() {
-            g.perm_mut(l).tapped = false;
+            let x = g.perm(l);
+            let (frozen, stun) = (x.data.int(DataKey::Frozen), x.data.int(DataKey::Stun));
+            let x = g.perm_mut(l);
+            if frozen > 0 {
+                x.data.set(DataKey::Frozen, Val::Int(frozen - 1)); // Frost Titan, Tamiyo
+            } else if x.tapped && stun > 0 {
+                x.data.set(DataKey::Stun, Val::Int(stun - 1));
+            } else {
+                x.tapped = false;
+            }
         }
     }
     g.player_mut(p).tapped_treasures = 0; // tapped Treasures untap
@@ -1856,7 +1894,20 @@ fn step_main1(g: &mut Game, p: PlayerId) -> Res {
     Ok(())
 }
 
+/// Mana Drain's delayed trigger: at the beginning of p's next main phase, this turn's second one included
+fn mana_drain_due(g: &mut Game, p: PlayerId) {
+    let drain = std::mem::take(&mut g.player_mut(p).drain_mana);
+    if crate::human::is_human(g, p) {
+        g.player_mut(p).pool.add('C', drain); // a person's mana is in their pool, where they see it
+    } else {
+        g.player_mut(p).mana.add(Kind::C, drain);
+    }
+}
+
 fn step_main2(g: &mut Game, p: PlayerId) -> Res {
+    if !g.over && g.player(p).alive {
+        mana_drain_due(g, p);
+    }
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::Main2, Call::Player { p })?; // at the beginning of your postcombat main phase (Tymna)
     }

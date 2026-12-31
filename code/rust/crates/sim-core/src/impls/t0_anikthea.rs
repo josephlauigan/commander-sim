@@ -8,10 +8,11 @@ use super::common::{ExileText, oring_exile, oring_return};
 use super::partials::remove_card;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::repl;
 use crate::engine::stack::ability_window;
-use crate::engine::stack::trigger_window;
+use crate::engine::stack::{target_window, trigger_window};
 use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, pval};
@@ -136,12 +137,19 @@ fn saga_wants(g: &Game, p: PlayerId, m: PermId) -> bool {
 /// chapter n triggers; once the final chapter has resolved the Saga is sacrificed
 fn run_chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
     if n <= 3 {
-        let (text, imp) = chapter_text(&cname(g, src).to_string(), n);
-        if trigger_window(g, p, Some(src), text, Some(imp))? {
+        let name = cname(g, src).to_string();
+        let (text, imp) = chapter_text(&name, n);
+        // a chapter with a target names it on the stack; the others just wait there
+        let resolved = if name == ELDEST && n == 3 {
+            eldest_reanimate(g, p, src, text, imp)?
+        } else if trigger_window(g, p, Some(src), text, Some(imp))? {
             chapter(g, p, src, n)?;
-            if n == 3 {
-                saga_final(g, p, src)?;
-            }
+            true
+        } else {
+            false
+        };
+        if resolved && n == 3 {
+            saga_final(g, p, src)?;
         }
     }
     if n >= 3 && on_bf(g, src) {
@@ -205,7 +213,6 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
             }
             Ok(())
         }
-        (ELDEST, _) => eldest_reanimate(g, p),
         (MENDING, 1 | 2) => {
             mill(g, p, 2)?;
             let cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).creature).collect();
@@ -320,7 +327,7 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
 /// Narci: the final chapter ability of a Saga p controls resolved: each opponent loses X, p gains X (X = the Saga's
 /// mana value)
 fn saga_final(g: &mut Game, p: PlayerId, saga: PermId) -> Res {
-    let x = g.perm(saga).cd.map_or(0, |c| g.db.get(c).cmc as i32);
+    let x = crate::engine::values::mv_of(g, saga) as i32;
     for n in g.player(p).perms.clone() {
         if !on_bf(g, n) || cname(g, n) != NARCI || owner(g, n) != p {
             continue;
@@ -412,25 +419,42 @@ fn edict_creature_or_walker(g: &mut Game, q: PlayerId) -> Res {
     Ok(())
 }
 
-/// The Eldest Reborn III: the best creature or planeswalker card in any graveyard onto the battlefield under p's
-/// control
-fn eldest_reanimate(g: &mut Game, p: PlayerId) -> Res {
-    let mut cands: Vec<(PlayerId, CardId)> = vec![];
-    for q in g.players.iter().filter(|q| q.alive || q.id == p).map(|q| q.id).collect::<Vec<_>>() {
-        for &c in &g.player(q).gy {
-            let d = g.db.get(c);
-            if d.creature || d.start_loyalty.is_some() {
-                cands.push((q, c));
+/// The Eldest Reborn III: "put target creature or planeswalker card from a graveyard onto the battlefield under your
+/// control", the card named as the chapter goes on the stack (CR 603.3d). The AI's: the best one. False when the chapter
+/// did not resolve (no card to name, countered, or the card gone)
+fn eldest_reanimate(g: &mut Game, p: PlayerId, src: PermId, text: &str, imp: f64) -> Res<bool> {
+    let cands = |g: &Game| -> Vec<Tgt> {
+        let mut out = vec![];
+        for q in g.players.iter().filter(|q| q.alive || q.id == p) {
+            for &c in &q.gy {
+                let d = g.db.get(c);
+                if d.creature || d.start_loyalty.is_some() {
+                    out.push(Tgt::Card(c, q.id));
+                }
             }
         }
-    }
-    let Some((q, c)) = max_by(&cands, |(_, c)| card_worth(g, p, c, true) + g.db.get(c).cmc as f64 * 0.2) else {
-        return Ok(());
+        out
     };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let prompt = "The Eldest Reborn III: put which creature or planeswalker card onto the battlefield?";
+    let slot = Slot::one(prompt, &cands, &legal).always_asked();
+    let ai = |g: &Game| {
+        let all = cands(g);
+        let best = max_by(&all, |t| match t {
+            Tgt::Card(c, _) => card_worth(g, p, c, true) + g.db.get(c).cmc as f64 * 0.2,
+            _ => 0.0,
+        });
+        best.map(TrigChoice::of)
+    };
+    let Some(ch) = target_window(g, p, Some(src), text, Some(imp), &Spec::single(&slot), &ai)? else {
+        return Ok(false);
+    };
+    let Some(&(_, Tgt::Card(c, q))) = ch.targets.first() else { return Ok(false) };
+    g.player_mut(p).stat(intern("t0a_chapters"), 1);
     remove_card(&mut g.player_mut(q).gy, c);
     crate::glog!(g, "    {} reanimates {}", g.player(p).name, g.db.get(c).name);
-    enter(g, p, c, Enter::default())?;
-    Ok(())
+    enter(g, p, c, Enter { orig: (q != p).then_some(q), ..Default::default() })?;
+    Ok(true)
 }
 
 /// Battle for Bretagard III: for each creature token with a different name (types and colours) and each kind of
@@ -661,11 +685,10 @@ fn khalni_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Counters, Val::Int(0));
+    die(g, src, "sac")?; // the sacrifice is a cost
     if !ability_window(g, p, Some(src), "search for two basic lands", None, None)? {
-        die(g, src, "sac")?;
         return Ok(true);
     }
-    die(g, src, "sac")?; // the sacrifice is a cost
     crate::engine::zones::land_ramp(g, p, 2, true)?;
     Ok(true)
 }
@@ -813,7 +836,7 @@ fn tanuki_channel(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     Ok(vec![Opt {
         utility: 1.5,
         label: "channel Greater Tanuki".into(),
-        act: Some(Action::Plan { f: tanuki_go, arg: 0 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: tanuki_go, arg: 0 }),
     }])
 }
 
@@ -824,7 +847,10 @@ fn tanuki_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Greater Tanuki", g.player(p).name);
-    crate::engine::zones::land_ramp(g, p, 1, true)?;
+    let what = "search for a basic land card, put it onto the battlefield tapped";
+    if crate::engine::stack::ability_window_card(g, p, c, what, None, None)? {
+        crate::engine::zones::land_ramp(g, p, 1, true)?;
+    }
     Ok(true)
 }
 
@@ -1407,7 +1433,10 @@ fn rhetoric_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
             }
         } else if d.cmc > 0 && !crate::engine::mana::can_pay_spell(g, p, c, d.generic, &d.pips, false) {
             // not payable with its own colours: pay the whole mana value as generic
-            if crate::engine::mana::can_pay_spell(g, p, c, d.cmc, "", false) && !d.tag(crate::tag::Tag::Ctr) {
+            if crate::engine::cast::castable(g, p, c, "exile")
+                && crate::engine::mana::can_pay_spell(g, p, c, d.cmc, "", false)
+                && !d.tag(crate::tag::Tag::Ctr)
+            {
                 out.push(Opt {
                     utility: 1.0 + 0.5 * d.cmc as f64,
                     label: format!("Cunning Rhetoric: cast {} with any colour", d.name),
@@ -1434,12 +1463,15 @@ fn rhetoric_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         crate::engine::turn::play_land_card(g, p, c, "plays")?;
         return Ok(true);
     }
-    if !crate::engine::mana::pay_spell(g, p, c, d.cmc, "", false)? {
-        return Ok(false);
-    }
-    g.player_mut(p).impulse_long.retain(|x| x.0 != c);
-    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
-    Ok(true)
+    let mv = d.cmc;
+    let cast = crate::engine::cast::cast_held(g, p, c, "hand", "exile", crate::state::Ctx::default(), |h| {
+        let paid = crate::engine::mana::pay_spell(h, p, c, mv, "", false)?;
+        if paid {
+            h.player_mut(p).impulse_long.retain(|x| x.0 != c);
+        }
+        Ok(paid)
+    })?;
+    Ok(cast.was_cast())
 }
 
 pub fn register_rhetoric_demon(r: &mut Registry, db: &CardDb) -> Result<(), String> {
@@ -1463,9 +1495,7 @@ fn calix_links(g: &Game, p: PlayerId) -> Vec<PermId> {
 fn calix_link(g: &Game, p: PlayerId) -> Option<PermId> {
     let cands = calix_links(g, p);
     // the one least likely to leave: the cheapest, not an Aura or a God that can die
-    max_by(&cands, |m| {
-        10.0 - g.perm(m).cd.map_or(0.0, |c| g.db.get(c).cmc as f64) - g.is_creature(m) as i32 as f64 * 3.0
-    })
+    max_by(&cands, |m| 10.0 - crate::engine::values::mv_of(g, m) as f64 - g.is_creature(m) as i32 as f64 * 3.0)
 }
 
 fn calix_target_ok(g: &Game, m: PermId) -> bool {
@@ -1501,28 +1531,51 @@ fn calix_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 
 fn calix_minus3_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     calix_link(g, p)?;
-    let t = super::common::best_opp_nonland(g, p, |m| {
-        calix_target_ok(g, m)
-            && super::common::may_be_targeted(g, p, src, m)
-            && crate::engine::ward::pays_all(g, p, &[m])
-    })?;
+    let t = calix_victim(g, p, src)?;
     let v = pval(g, t);
     (v >= 3.0).then_some(4.0 + v.min(6.0))
 }
 
-/// -3: exile the best opposing creature or enchantment until the linked enchantment you control leaves
+/// the best opposing creature or enchantment Calix (`src`, whose colours protection reads) may target, its ward paid
+fn calix_victim(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
+    super::common::best_opp_nonland(g, p, |m| {
+        calix_target_ok(g, m)
+            && super::common::may_be_targeted(g, p, src, m)
+            && crate::engine::ward::pays_all(g, p, &[m])
+    })
+}
+
+/// target `k` of the -3: "target creature or enchantment you don't control" (0), "target enchantment you control" (1)
+pub(crate) fn calix_slot_ok(g: &Game, p: PlayerId, k: usize, m: PermId) -> bool {
+    let x = g.perm(m);
+    match k {
+        0 => x.owner != p && calix_target_ok(g, m),
+        _ => x.owner == p && x.cd.is_some_and(|c| is_ench(g, c)),
+    }
+}
+
+/// the AI's two targets of the -3: the best opposing creature or enchantment, and the enchantment of its own least
+/// likely to leave. Empty when either is missing
+pub(crate) fn calix_minus3_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
+    match (calix_victim(g, p, src), calix_link(g, p)) {
+        (Some(v), Some(l)) => vec![v, l],
+        _ => vec![],
+    }
+}
+
+/// -3: exile the opposing creature or enchantment until the linked enchantment you control leaves. Both were targeted
+/// as it was activated; with either one illegal nothing is exiled (the duration would have no end to wait for)
 fn calix_minus3(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    let link = if crate::human::is_human(g, p) {
-        let cands = calix_links(g, p);
-        let prompt = "Calix: until which enchantment you control leaves the battlefield?";
-        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, None)?
-    } else {
-        calix_link(g, p)
+    let ts = super::common::aimed_perms(g, p, |g| calix_minus3_targets(g, p, src));
+    let at = |g: &Game, k: i32| {
+        ts.iter().copied().enumerate().find(|&(i, m)| super::common::aim_number(g, m).unwrap_or(i as i32) == k)
     };
-    let Some(link) = link else { return Ok(()) };
+    let (Some((_, victim)), Some((_, link))) = (at(g, 0), at(g, 1)) else { return Ok(()) };
+    if !calix_slot_ok(g, p, 0, victim) || !calix_slot_ok(g, p, 1, link) {
+        return Ok(());
+    }
     g.perm_mut(link).data.set(DataKey::CalixLink, Val::Int(1));
-    let text = ExileText { optional: false, own: false, nonland: false };
-    super::common::oring_exile_by(g, src, link, p, calix_target_ok, false, false, text)
+    super::common::exile_linked(g, link, p, vec![victim])
 }
 
 fn calix_ult_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {

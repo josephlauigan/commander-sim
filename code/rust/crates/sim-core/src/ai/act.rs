@@ -19,6 +19,15 @@ pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
     if super::guards::locked_as_made(g, p, a) || super::guards::kills_as_made(g, p, a) {
         return Ok(false);
     }
+    let done = perform_one(g, p, a)?;
+    // state-based actions before anything more is done (CR 704.3): a player with no life or ten poison has lost
+    if done && crate::engine::life::someone_is_losing(g) {
+        crate::engine::life::check_state(g)?;
+    }
+    Ok(done)
+}
+
+fn perform_one(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
     match a {
         Action::Cast { card, zone } => brain::do_cast(g, p, *card, *zone),
         Action::Removal { card, targets, kick, kind } => brain::cast_removal(g, p, *card, targets, *kick, *kind),
@@ -26,7 +35,7 @@ pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
         Action::Face { card, q, kick } => face(g, p, *card, *q, *kick),
         Action::Crackle { card, x } => crackle(g, p, *card, *x),
         Action::Clue => clue(g, p),
-        Action::Plan { f, arg } => f(g, p, *arg),
+        Action::Plan { f, arg } | Action::Use { f, arg, .. } => f(g, p, *arg),
         Action::Ability { src, f, arg } => {
             crate::impls::noncombat_damage::dealing(g, Some(*src), |g| f(g, *src, p, *arg))
         }
@@ -61,7 +70,10 @@ fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32
 
 /// Crackle with Power for X
 fn crackle(g: &mut Game, p: PlayerId, c: CardId, x: u32) -> Res<bool> {
-    if !g.player(p).hand.contains(&c) || !brain::pay_x(g, p, c, x as i32, 3, false)? {
+    if !g.player(p).hand.contains(&c)
+        || (g.cast_checks() && !crate::engine::cast::castable(g, p, c, "hand"))
+        || !brain::pay_x(g, p, c, x as i32, 3, false)?
+    {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { x: x as i32, ..Ctx::default() })?;

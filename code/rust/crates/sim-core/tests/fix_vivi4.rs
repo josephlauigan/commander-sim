@@ -223,13 +223,14 @@ fn a_limit_read_from_the_text_holds_the_ai_and_a_person() {
     let mut g = seat3("cloud");
     let titan = perm(&mut g, Q, "Grave Titan");
     let thalia = perm(&mut g, Q, "Thalia, Guardian of Thraben");
-    // (a person's cast: Valorous Stance and Warping Wail have another mode, so any creature may be named)
+    // (a person's cast: Valorous Stance has another mode that takes any creature, so any creature may be named. Warping
+    // Wail's other modes take a sorcery spell or nothing: a creature named is its exile mode's, CR 601.2c)
     for (spell, on_titan, on_thalia, person) in [
         ("Cut Down", false, true, None),
         ("Destroy Evil", true, false, None),
         ("Valorous Stance", true, false, Some(true)),
         ("Repel Calamity", true, false, None),
-        ("Warping Wail", false, true, Some(true)),
+        ("Warping Wail", false, true, None),
         ("Heartless Act", true, true, None),
         ("Divine Verdict", false, false, None),
     ] {

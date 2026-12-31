@@ -11,13 +11,14 @@ use crate::cards::CardDb;
 use crate::engine::hooks as eh;
 use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::trigger_window;
 use crate::engine::turn::remove_land;
 use crate::engine::zones::min_by;
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
+use crate::human::Target;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::Game;
+use crate::state::{AimRule, DataKey, Game, Val};
 use crate::tag::Tag;
 
 fn owner(g: &Game, m: PermId) -> PlayerId {
@@ -121,10 +122,8 @@ fn oboro_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let cd = g.perm(b).card();
     remove_land(g, p, b, Some(crate::engine::zones::Zone::Hand));
-    if !ability_window(g, p, Some(src), "untap target land", None, None)? {
-        return Ok(true);
-    }
-    if land_on(g, p, t) {
+    let land = |g: &Game, n| !crate::engine::stack::rule::nonland(g, n);
+    crate::engine::stack::ability_run_on(g, p, src, "untap target land", t, land, |g, t| {
         g.perm_mut(t).tapped = false;
         crate::glog!(
             g,
@@ -133,21 +132,60 @@ fn oboro_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             g.db.get(cd).name,
             g.db.get(g.perm(t).card()).name
         );
-    }
+        Ok(())
+    })?;
     Ok(true)
 }
 
 // ================================================================== Badgermole Cub
 /// **Badgermole Cub** ({1}{G}, 2/2): "whenever you tap a creature for mana, add an additional {G}" (a floating {G}
 /// each time one of your creatures is tapped for mana, for each Cub; Gaea's Cradle is a land, not a creature, so it
-/// does not count). The planner does not count the extra {G} when it plans a payment; it floats afterwards. Left out:
-/// "when this creature enters, earthbend 1" (a land becomes a 0/0 creature with haste and a +1/+1 counter, and
-/// returns tapped when it dies or is exiled), which needs lands that are creatures (engine-needs-green1.md).
+/// does not count unless it is earthbent). The planner does not count the extra {G} when it plans a payment; it floats
+/// afterwards. "When this creature enters, earthbend 1": `cub_etb`.
 fn cub_tapped(g: &mut Game, src: Src, p: PlayerId, m: PermId, _n: u32) -> Res {
     if live(g, src) && owner(g, src) == p && g.is_creature(m) {
         g.player_mut(p).mana.add(Kind::G, 1);
         crate::glog!(g, "    Badgermole Cub adds an additional {{G}}");
     }
+    Ok(())
+}
+
+/// earthbend 1: target land you control becomes a 0/0 creature with haste that's still a land and gets a +1/+1
+/// counter; when it dies or is exiled it returns to the battlefield tapped (`turn::remove_land`, `life::check_state`).
+/// The land stays among its controller's lands, as Dryad Arbor does: it taps for mana (and the Cub adds its {G}), and
+/// like Arbor it does not attack, block or meet creature removal
+fn cub_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
+    if m != src {
+        return Ok(());
+    }
+    let p = owner(g, src);
+    let cands: Vec<PermId> = g.player(p).lands.iter().copied().filter(|&l| !g.perm(l).phased).collect();
+    if cands.is_empty() {
+        return Ok(());
+    }
+    let t = if crate::human::is_human(g, p) {
+        let labels: Vec<String> =
+            cands.iter().map(|&l| crate::human::legal::describe_target(g, p, Target::Perm(l))).collect();
+        let prompt = "Badgermole Cub: earthbend which land you control?";
+        cands[crate::human::choices::choose_one(g, p, "target", prompt, &labels)?]
+    } else {
+        // a basic land that is no creature yet, else any that is no creature yet
+        let plain = |g: &Game, l: PermId| !g.is_creature(l);
+        let basic = cands.iter().copied().find(|&l| plain(g, l) && is_basic_land(g, l));
+        basic.or_else(|| cands.iter().copied().find(|&l| plain(g, l))).unwrap_or(cands[0])
+    };
+    if !trigger_window(g, p, Some(src), "earthbend 1", None)? || !g.player(p).lands.contains(&t) {
+        return Ok(());
+    }
+    if !g.is_creature(t) {
+        let x = g.perm_mut(t);
+        (x.pow, x.tgh, x.sick) = (0, 0, false);
+        x.data.set(DataKey::Anim, Val::Bool(true));
+    }
+    g.perm_mut(t).data.set(DataKey::Earthbent, Val::Bool(true));
+    crate::engine::repl::put_counters(g, p, t, 1);
+    g.bf_ver += 1;
+    crate::glog!(g, "    {} is earthbent: a land creature", g.db.get(g.perm(t).card()).name);
     Ok(())
 }
 
@@ -200,13 +238,11 @@ fn earthcraft_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         return Ok(false);
     }
     g.perm_mut(c).tapped = true; // the cost
-    if !ability_window(g, p, Some(src), "untap target basic land", None, None)? {
-        return Ok(true);
-    }
-    if land_on(g, p, l) && is_basic_land(g, l) {
+    crate::engine::stack::ability_run_on(g, p, src, "untap target basic land", l, is_basic_land, |g, l| {
         g.perm_mut(l).tapped = false;
         crate::glog!(g, "    Earthcraft: {} taps to untap {}", g.perm(c).name, g.db.get(g.perm(l).card()).name);
-    }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -269,15 +305,24 @@ fn candelabra_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the cost
-    if !ability_window(g, p, Some(src), "untap target lands", None, None)? {
-        return Ok(true);
-    }
-    for l in ls {
-        if land_on(g, p, l) {
-            g.perm_mut(l).tapped = false;
+    let aimed: Vec<Target> = ls.iter().copied().map(Target::Perm).collect();
+    let rule = AimRule {
+        ok: std::sync::Arc::new(|g: &Game, n| !crate::engine::stack::rule::nonland(g, n)),
+        more: ls.len() > 1,
+        each: true,
+        any: false,
+        numbered: None,
+    };
+    let name = "untap target lands";
+    crate::engine::stack::ability_run_at(g, p, Some(src), None, name, None, &aimed, rule, |g, ts, _| {
+        for &t in ts {
+            if let Target::Perm(l) = t {
+                g.perm_mut(l).tapped = false;
+            }
         }
-    }
-    crate::glog!(g, "    {} untaps {} lands ({})", g.player(p).name, arg, g.perm(src).name);
+        crate::glog!(g, "    {} untaps {} lands ({})", g.player(p).name, ts.len(), g.perm(src).name);
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -387,20 +432,19 @@ fn speaker_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    if !ability_window(g, p, Some(src), "untap target permanent", None, None)? {
-        return Ok(true);
-    }
-    if let Some(m) = target {
-        if untap_perm(g, m) {
-            crate::glog!(g, "    Formidable Speaker untaps {}", g.perm(m).name);
+    let m = target.unwrap_or(PermId(arg.max(0) as u32));
+    let another = move |_: &Game, n| n != src;
+    crate::engine::stack::ability_run_on(g, p, src, "untap target permanent", m, another, |g, m| {
+        if target.is_some() {
+            if untap_perm(g, m) {
+                crate::glog!(g, "    Formidable Speaker untaps {}", g.perm(m).name);
+            }
+        } else if land_on(g, p, m) {
+            g.perm_mut(m).tapped = false;
+            crate::glog!(g, "    Formidable Speaker untaps {}", g.db.get(g.perm(m).card()).name);
         }
-    } else {
-        let l = PermId(arg as _);
-        if land_on(g, p, l) {
-            g.perm_mut(l).tapped = false;
-            crate::glog!(g, "    Formidable Speaker untaps {}", g.db.get(g.perm(l).card()).name);
-        }
-    }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -421,7 +465,7 @@ fn vibrance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(()); // "if {R}{R} was spent to cast it": not when it entered without being cast
     }
     let p = owner(g, src);
-    let mut mode = VIBRANCE_MODE.with(|c| c.replace(0));
+    let mut mode = VIBRANCE_MODE.with(|c| c.get()); // (not taken: the choose pass reads it too)
     if mode == 0 {
         mode = match crate::engine::hybrid::priced(g, g.perm(src).card()).as_deref() {
             None | Some("RR") => 1,
@@ -429,8 +473,13 @@ fn vibrance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             Some(_) => 3,
         };
     }
-    if mode == 1 && trigger_window(g, p, Some(src), "3 damage to any target", None)? {
-        super::t2::best_target_any_by(g, p, 3, Some(src))?;
+    if mode == 1 {
+        let label = "Vibrance: 3 damage to which target?";
+        let what = "3 damage to any target";
+        let by = Some(src);
+        if let Some(ch) = super::t2::any_target_window(g, p, by, by, what, None, label, &|_| 3, false)? {
+            super::t2::any_target_apply(g, p, &ch, 3, by)?;
+        }
     }
     if mode == 2 && trigger_window(g, p, Some(src), "search for a land, gain 2 life", None)? {
         let want = vibrance_land_wanted(g, p);
@@ -504,14 +553,21 @@ fn vibrance_evoke(g: &mut Game, p: PlayerId, mode: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).spells_this_turn += 1;
-    crate::engine::cast::on_cast(g, p, c)?;
     crate::glog!(g, "  {} evokes Vibrance ({})", g.player(p).name, pips);
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", crate::state::Ctx::default(), 3.0, vec![])?
+    else {
+        return Ok(true);
+    };
     VIBRANCE_MODE.with(|v| v.set(mode as u8));
     let m = crate::engine::zones::enter(
         g,
-        p,
+        who,
         c,
-        crate::engine::zones::Enter { was_cast: true, ..crate::engine::zones::Enter::default() },
+        crate::engine::zones::Enter {
+            was_cast: true,
+            orig: (who != p).then_some(p),
+            ..crate::engine::zones::Enter::default()
+        },
     );
     VIBRANCE_MODE.with(|v| v.set(0));
     let m = m?;
@@ -545,7 +601,9 @@ fn nantuko_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Oboro Breezecaller")?.options = Some(oboro_options);
-    r.card(db, "Badgermole Cub")?.mana_tapped = Some(cub_tapped);
+    let cub = r.card(db, "Badgermole Cub")?;
+    cub.mana_tapped = Some(cub_tapped);
+    cub.etb = Some(cub_etb);
     r.card(db, "Earthcraft")?.options = Some(earthcraft_options);
     r.card(db, "Candelabra of Tawnos")?.options = Some(candelabra_options);
     r.card(db, "Magus of the Candelabra")?.options = Some(candelabra_options);

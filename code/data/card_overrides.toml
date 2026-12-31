@@ -267,7 +267,7 @@ note = "Aura: the creature can't attack or block, and its activated abilities ca
 ["Arzakon"]
 dsl = []
 status = "Full"
-note = "Legendary planeswalker commander (loyalty 4; the engine casts, taxes and returns any commander card, and a planeswalker deals no commander damage); card code in impls/arzakon.rs on the walker framework: +2: 3 damage to any other target (player, creature, planeswalker or battle: model_gaps_a4::ping, the target committed on activation and re-checked as it resolves; the AI takes an opponent at 3 life or less, else a creature 3 damage kills or a planeswalker at 3 loyalty or less when worth 3+, else the lowest-life opponent's face; a battle is a legal target for a person and loses defense counters, the AI never aims at one); -3: a Black Lotus token (the Garth One-Eye token: three mana of one colour, sacrificed as it taps; the AI scores what the mana enables this turn via brain::extra_mana_play, else banks it while loyalty allows; PROVISIONAL: a -3 that leaves loyalty 1 or less is taken only for a catalogued line, a tutor, the commander or a plan engine, otherwise the +2 wins); -7: Timetwister's resolution (t6_blue::twister_all; the AI wheels only against no draw punisher, with at most 2 nonland cards and a hand 3+ smaller than an opponent's); a person is asked the +2's target before the loyalty is paid (human/walkers.rs). Accepted limits: Rings of Brighthearth does not copy its abilities for the AI (a person's copy asks again); planeswalker attacks are assigned after blockers; generic burn never aims at planeswalkers; damage to planeswalkers skips prevention and ward; opponents over-value it (the symmetric -7 reads as a game-ending ultimate); the Lotus token is spent like a Lotus Petal (nothing saves it for the combo turn); the AI rules and the commander priority are provisional, never tuned by a sim. KNOWN GAP (JD accepted 2026-11-23): a person's +2 can target an opposing battle and defeat it, but the engine gives that battle's owner no transformed cast (card_models3 `zilortha_cast` fires only when the owner dealt the last damage; pre-existing; the AI never aims the +2 at a battle)"
+note = "Legendary planeswalker commander (loyalty 4; the engine casts, taxes and returns any commander card, and a planeswalker deals no commander damage); card code in impls/arzakon.rs on the walker framework: +2: 3 damage to any other target (player, creature, planeswalker or battle: model_gaps_a4::ping, the target committed on activation and re-checked as it resolves; the AI takes an opponent at 3 life or less, else a creature 3 damage kills or a planeswalker at 3 loyalty or less when worth 3+, else the lowest-life opponent's face; a battle is a legal target for a person and loses defense counters, the AI never aims at one); -3: a Black Lotus token (the Garth One-Eye token: three mana of one colour, sacrificed as it taps; the AI scores what the mana enables this turn via brain::extra_mana_play, else banks it while loyalty allows; PROVISIONAL: a -3 that leaves loyalty 1 or less is taken only for a catalogued line, a tutor, the commander or a plan engine, otherwise the +2 wins); -7: Timetwister's resolution (t6_blue::twister_all; the AI wheels only against no draw punisher, with at most 2 nonland cards and a hand 3+ smaller than an opponent's); a person is asked the +2's target before the loyalty is paid (human/walkers.rs). Accepted limits: a person's Rings of Brighthearth copy asks again (the AI's copy keeps the targets); planeswalker attacks are assigned after blockers; generic burn never aims at planeswalkers; damage to planeswalkers skips prevention and ward; opponents over-value it (the symmetric -7 reads as a game-ending ultimate); the Lotus token is spent like a Lotus Petal (nothing saves it for the combo turn); the AI rules and the commander priority are provisional, never tuned by a sim. KNOWN GAP (JD accepted 2026-11-23): a person's +2 can target an opposing battle and defeat it, but the engine gives that battle's owner no transformed cast (card_models3 `zilortha_cast` fires only when the owner dealt the last damage; pre-existing; the AI never aims the +2 at a battle)"
 
 ["Ashnod's Altar"]
 status = "Full"
@@ -1862,8 +1862,8 @@ status = "Full"
 note = "enters tapped; taps for {R}"
 
 ["Flawless Maneuver"]
-status = "Full"
-note = "free with your commander: your creatures indestructible (against destroy removal and wipes)"
+status = "Approximate"
+note = "your creatures indestructible (against destroy removal and wipes), cast for {2}{W}: the free cast with your commander is not modelled"
 
 ["Flicker"]
 types = "S"
@@ -1890,8 +1890,11 @@ status = "Full"
 note = "top three: one to hand (two with an instant and a sorcery in the graveyard), the rest to the bottom"
 
 ["Flusterstorm"]
+types = "I"
+tags = "ctr=is soft=1"
+dsl = []
 status = "Full"
-note = "counter unless its controller pays {1} per copy (storm: a copy per spell cast before it this turn)"
+note = "counter target instant or sorcery spell unless its controller pays {1}; storm: a trigger above it puts a copy on the stack per spell cast before it this turn, each countering on its own (a person may choose new targets per copy; the AI keeps the target and pays only when it can pay them all)"
 
 ["Flux Channeler"]
 status = "Full"
@@ -2887,7 +2890,7 @@ note = "menace; Elf Warrior tokens equal to combat damage; tap ten Elves: drain 
 tags = "leg human pow=2 tgh=2"
 dsl = []
 status = "Full"
-note = "opponents can't cast noncreature spells above their land count; free spells are countered"
+note = "opponents can't cast noncreature spells above their land count; a spell no mana was spent on is countered (not one cast by its own card code)"
 
 ["Lawbringer"]
 dsl = []
@@ -3447,7 +3450,7 @@ note = "enters untapped with three other Islands, then puts the best instant or 
 tags = "pow=2 flash ctr=any"
 dsl = []
 status = "Full"
-note = "flash; used as a counterspell (the Snake enters the battlefield)"
+note = "flash; when it enters, counter target spell: cast in response as a creature spell (countering it stops the counter), and the enters ability targets as it enters, however it entered (stack::ETB_COUNTERS, t6_counters::counter_etb)"
 
 ["Narset, Parter of Veils"]
 tags = "leg narset"
@@ -3553,7 +3556,7 @@ note = "{2},{T}: mana equal to devotion"
 # exiled another permanent of yours for good, on top of the blink
 dsl = []
 status = "Full"
-note = "blinks a permanent with an ETB or a used planeswalker until the end step; planeswalkers activate twice each turn"
+note = "blinks a permanent with an ETB or a used planeswalker until the end step; planeswalkers activate twice each turn; a person names any other permanent they control"
 
 ["Ob Nixilis, the Adversary"]
 tags = "leg"
@@ -4184,7 +4187,7 @@ types = "I"
 tags = "rem=exile tgt=ae"
 dsl = []
 status = "Full"
-note = "exile target artifact or enchantment; cast in your main phase, a second one too"
+note = "exile target artifact or enchantment; cast in your main phase, a second one too, both chosen as it is cast"
 
 ["Revel in Riches"]
 types = "E"
@@ -4567,9 +4570,11 @@ status = "Full"
 note = "{1},{T}: two mana of its colours (net one coloured mana)"
 
 ["Siren Stormtamer"]
+types = "C"
 tags = "wizard pow=1 fly"
+dsl = []
 status = "Full"
-note = "flying; {U}, sacrifice: counters a spell targeting you or one of your creatures"
+note = "flying; {U}, sacrifice: counter target spell or ability that targets you or a creature you control (a person picks; the AI uses it against a spell or ability aimed at its creature worth the Stormtamer or more, or a dangerous one aimed at its player: t6_counters::stormtamer_respond)"
 
 ["Sisay's Ring"]
 types = "A"
@@ -5215,7 +5220,7 @@ status = "Full"
 note = "draw two, then proliferate (your creatures' +1/+1 counters, loyalty, opponents' -1/-1 and poison); {U/P} is paid with 2 life when blue is short"
 
 ["Thalia, Guardian of Thraben"]
-tags = "human pow=2 tgh=1"
+tags = "leg human pow=2 tgh=1"
 kws = ["first strike"]
 dsl = []
 status = "Full"
@@ -5615,8 +5620,9 @@ status = "Full"
 note = "whenever you cast a legendary spell, draw a card (once each turn); {7}, {T}, as a sorcery: exile the best opposing nonland permanent (worth 3 or more; Jodah is cast first when it can be), then it transforms into Hydaelyn: a 4/4 indestructible that at the beginning of your combat puts a +1/+1 counter on another creature of yours (Jodah first, else the most valuable, legends preferred), which is indestructible until your next turn and draws a card if legendary"
 
 ["Venser, Shaper Savant"]
+tags = "leg pow=2 rem=bounce tgt=p etb flash"
 status = "Full"
-note = "flash; bounces a spell (as a counter, the spell returns to hand) or a permanent"
+note = "flash; when it enters, return target spell or permanent to its owner's hand: a trigger of its own, for the AI and a person, that can be countered and that Hushbringer stops"
 
 ["Venser, the Sojourner"]
 tags = "leg"
@@ -7144,7 +7150,7 @@ note = "when it enters, tap target creature an opponent controls and put a stun 
 ["Rapier Wit"]
 dsl = []
 status = "Full"
-note = "tap target creature; if it's your turn, a stun counter on it; draw a card (the target is the cast's own or the best untapped creature an opponent controls)"
+note = "tap target creature; if it's your turn, a stun counter on it; draw a card (the target is named as it is cast: a person chooses, the AI takes the best untapped creature an opponent controls)"
 
 ["Matterbending Mage"]
 status = "Full"
@@ -7198,9 +7204,9 @@ status = "Full"
 note = "flash, flying; when it enters, target Hero gains hexproof until end of turn (the Ring-bearer if a Hero, else the best Hero); whenever it attacks, tap target creature defending player controls"
 
 ["Hope-Ender Coatl"]
-add_tags = ["soft=1"]
+tags = "pow=2 fly flash ctr=opp soft=1"
 status = "Full"
-note = "devoid, flash, flying; when you cast it, counter target spell an opponent controls unless they pay {1} (cast as a counterspell with the soft tag; Mystic Snake pattern), then it enters"
+note = "devoid, flash, flying; when you cast it, counter target spell an opponent controls unless they pay {1}: a cast trigger of its own, resolving above the creature spell (the AI casts it as a counterspell; a person casts it and picks the target)"
 
 ["Dune Mover"]
 status = "Full"
@@ -7992,7 +7998,7 @@ note = "flash; enters if cast: the next instant or sorcery spell this turn has s
 
 ["Cursed Mirror"]
 status = "Full"
-note = "{T}: add {R}; as it enters it may become a copy of a creature on the battlefield until end of turn, with haste, as a replacement effect (impls/t0_stella.rs mirror_copy, engine/zones.rs enter): the permanent is the copied card, so it has that creature's abilities and its enters triggers fire (and no mana ability while it is a copy); the Mirror card stays under it, goes to the graveyard as the Mirror, and the permanent is the Mirror again as the next turn starts (mirror_revert). The AI copies the creature worth most to copy when it has 3 power or is worth 5 or more; a person picks or declines. Sculpting Steel copying the Mirror, or a token copy of it, does the same"
+note = "{T}: add {R}; as it enters it may become a copy of a creature on the battlefield until end of turn, with haste, as a replacement effect (impls/t0_stella.rs mirror_copy, engine/zones.rs enter): the permanent is the copied card, so it has that creature's abilities and its enters triggers fire (and no mana ability while it is a copy); the Mirror card stays under it, goes to the graveyard as the Mirror, and the permanent is the Mirror again as the next turn starts (mirror_revert). The AI copies the creature worth most to copy when it has 3 power or is worth 5 or more, and stops once it has 12 of that card (the Astral Dragon loop has no end of its own); a person picks or declines. Sculpting Steel copying the Mirror, or a token copy of it, does the same"
 
 ["Curse of the Swine"]
 status = "Full"
@@ -8146,8 +8152,10 @@ status = "Full"
 note = "Hero spells cost {1} less; whenever you attack, a Hero card from the top four to hand, the rest to the bottom in a random order (card code in impls/t0_captain.rs)"
 
 ["Dismantling Wave"]
+tags = "rem=destroy tgt=nl"
+dsl = []
 status = "Full"
-note = "destroy up to one target artifact or enchantment (compiled); cycling {6}{W}{W} (the AI when it takes more from opponents than from itself, or with spare mana at the end of turn): draw, and destroy all artifacts and enchantments (card code in impls/t0_captain.rs)"
+note = "for each opponent, destroy up to one target artifact or enchantment that player controls (card code in impls/slotted.rs); cycling {6}{W}{W} (the AI when it takes more from opponents than from itself, or with spare mana at the end of turn): draw, and destroy all artifacts and enchantments (card code in impls/t0_captain.rs)"
 
 ["Hawkeye, Avenging Archer"]
 dsl = []
@@ -8709,7 +8717,7 @@ types = "I"
 tags = "ctr=mvx"
 dsl = []
 status = "Full"
-note = "counter target spell if its mana value is X; cast for {X}{U}{U} or by exiling a blue card with mana value X (alternative-cost slot, counter kind ctr=mvx); the AI always chooses X equal to the spell's mana value"
+note = "counter target spell if its mana value is X; cast for {X}{U}{U} or by exiling a blue card with mana value X (alternative-cost slot, counter kind ctr=mvx); the AI always chooses X equal to the spell's mana value and pitches only a card that counters; a person may pitch any blue card (X is its mana value), and is asked for X when the matching one can't be paid"
 
 ["Snapback"]
 paths_ok = "compiled: the bounce; card code: the alt_cost, exiling a blue card from hand (t6_counters.rs)"
@@ -8732,7 +8740,7 @@ dsl = []
 
 ["Commandeer"]
 status = "Full"
-note = "gain control of a noncreature spell, new targets chosen, and it resolves under the new controller (cast_card uses the stack item's controller; the card still goes to its owner's zones); cast for {5}{U}{U} or by exiling two blue cards (alternative-cost slot); the AI takes a noncreature permanent spell worth 3 or more, or removal aimed at it"
+note = "gain control of a noncreature spell, new targets chosen, and it resolves under the new controller (cast_card uses the stack item's controller; the card still goes to its owner's zones); cast for {5}{U}{U} or by exiling two blue cards (alternative-cost slot); the AI takes a noncreature permanent spell worth 3 or more, or removal aimed at it; a person may also take an instant or sorcery whose effect is in the card's own code, which then loses what only that code does (open)"
 types = "I"
 tags = ""
 dsl = []
@@ -8809,7 +8817,7 @@ note = "not played by the AI: it needs vehicles with crew and a copy that loses 
 
 ["Flash Photography"]
 status = "Full"
-note = "a token copy of the best nonland permanent (any controller's), which stays; the AI casts it on its own permanent with flash (opponent's turn or end of turn) when the copy is worth 4 or more; flashback {4}{U}{U}"
+note = "a token copy of the best nonland permanent (any controller's), which stays; the AI casts it on its own permanent with flash (opponent's turn or end of turn) when the copy is worth 4 or more; a person names any permanent; flashback {4}{U}{U}"
 
 ["Peter Parker's Camera"]
 status = "Full"
@@ -8910,7 +8918,7 @@ note = "draws a card and lets the next creature card this turn be cast as though
 paths_ok = "the hand-written resolve does the card; the compiled spell, two of draw / exile a creature (no Spawn, scry, X limit or graveyard exile), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
 tags = "tokx rem=exile tgt=c draw=1"
 status = "Full"
-note = "X = all spare mana; takes the best two of four modes: exile the best opposing creature with mana value X or less, scry X then draw, X 0/1 Eldrazi Spawn, exile up to X creature cards from opposing graveyards (its {X}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
+note = "X, the two modes and their targets chosen as it is cast (a person chooses each). The AI: X = all spare mana; takes the best two of four modes: exile the best opposing creature with mana value X or less, scry X then draw, X 0/1 Eldrazi Spawn, exile up to X creature cards from opposing graveyards (its {X}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
 ["Eldrazi Confluence"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, an exile mode and a Scion mode (no return, no +3/-3), never resolves and stays as the AI's value of the card (dsl::card_value, ai::guards::other_uses) until the AI phase"
@@ -8919,7 +8927,7 @@ dsl = [
 ]
 tags = "rem=shrink3 tgt=c"
 status = "Full"
-note = "three choices: +3/-3 on the opposing creatures worth the most per choice (two or three choices for a bigger creature, toughness 0 dies), then each left over exiles and returns tapped a different own permanent with an enters effect worth 3 or more, else makes a 1/1 Eldrazi Scion; cast when an opposing creature of toughness 3 or less can be killed (its {2}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
+note = "modes and targets chosen as it is cast (a person chooses each). The AI: three choices: +3/-3 on the opposing creatures worth the most per choice (two or three choices for a bigger creature, toughness 0 dies), then each left over exiles and returns tapped a different own permanent with an enters effect worth 3 or more, else makes a 1/1 Eldrazi Scion; cast when an opposing creature of toughness 3 or less can be killed (its {2}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
 ["Get Lost"]
 tags = "rem=destroy tgt=cep"
@@ -8928,7 +8936,7 @@ dsl = [
 ]
 paths_ok = "the hand-written resolve does the card; the compiled spell gives its targets and the AI's value of the card (dsl::card_value): destroy target creature, enchantment or planeswalker, no Maps"
 status = "Approximate"
-note = "destroy target creature, enchantment, or planeswalker: the engine's removal aims it at any of the three (target kind cep, card-models-3), and with no target chosen it takes the best opposing enchantment or planeswalker; left out: the two Map tokens its controller creates (the engine has no Map tokens or explore from them), a small gift to the opponent"
+note = "destroy target creature, enchantment, or planeswalker: the engine's removal aims it at any of the three (target kind cep, card-models-3), and when its removal named none the AI names the best opposing enchantment or planeswalker as it casts; left out: the two Map tokens its controller creates (the engine has no Map tokens or explore from them), a small gift to the opponent"
 
 ["Erode"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, the destroy only (no basic land for its controller), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
@@ -8948,7 +8956,7 @@ note = "exiles all graveyards and itself, and puts the engine cast lock (LockKin
 ["Emerald Charm"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, untap or destroy an enchantment (Auras too, no loses-flying mode), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
 status = "Partial"
-note = "destroys the best opposing non-Aura enchantment (the chosen target first), else untaps one of your tapped lands or your best tapped permanent; missing: the third mode (a creature loses flying until end of turn; no way to remove a keyword for a turn) and the AI aims it with the old nonland-target tag"
+note = "destroys the non-Aura enchantment it was cast at (the AI names the best opposing one), else untaps one of your tapped lands or your best tapped permanent; missing: the third mode (a creature loses flying until end of turn; no way to remove a keyword for a turn) and the AI aims it with the old nonland-target tag"
 
 ["Sunscour"]
 paths_ok = "compiled: destroy all creatures; card code: the alt_cost, exiling two white cards from hand (t6_redirects.rs)"
@@ -9159,7 +9167,7 @@ note = "flying 2/2; Venom Blast: artifact and creature permanents and tokens tha
 
 ["Ertai Resurrected"]
 status = "Full"
-note = "flash 3/2. Counter a spell: the card's ctr=any tag makes the engine cast it in response like Mystic Snake, and its enter hook gives the spell's controller the card. Counter an activated or triggered ability: the AI flashes it in against an opponent's important (importance 6+) ability or trigger on the stack (cardcode::answer_ability -> ertai_answer). Destroy mode: the opponents' best creature or planeswalker when worth 3+, its controller draws (t6_legends2.rs)"
+note = "flash 3/2. Counter a spell: the card's ctr=any tag makes the engine cast it in response like Mystic Snake, and its enters ability counters the spell and gives its controller the card (also when it enters without being cast and something worth countering is on the stack; a spell that can't be countered still gives the card). Counter an activated or triggered ability: the AI flashes it in against an opponent's important (importance 6+) ability or trigger on the stack (cardcode::answer_ability -> ertai_answer). Destroy mode: the opponents' best creature or planeswalker when worth 3+, its controller draws (t6_legends2.rs)"
 
 ["Legolas's Quick Reflexes"]
 dsl = []
@@ -9219,7 +9227,7 @@ note = "{2} (less with Training Grounds / Biomancer's Familiar, never under {1})
 
 ["Badgermole Cub"]
 status = "Partial"
-note = "2/2 body; whenever a creature of yours is tapped for mana, an additional {G} floats (per Cub; lands are not creatures); missing: 'when it enters, earthbend 1' (a land becomes a 0/0 haste creature with a +1/+1 counter and returns tapped when it dies), see rust/agents/engine-needs-green1.md"
+note = "2/2 body; when it enters, earthbend 1 (a person picks the land, the AI a basic): it becomes a 0/0 creature land with a +1/+1 counter that returns tapped if it dies or is exiled; whenever a creature of yours is tapped for mana, an earthbent land included, an additional {G} floats (per Cub); missing: the earthbent land does not attack or block, and creature removal and wipes do not reach it"
 
 ["Biomancer's Familiar"]
 status = "Partial"
@@ -9401,7 +9409,7 @@ note = "2/2 flash; whenever you cast a noncreature spell your Birds, Frogs, Otte
 
 ["Louisoix's Sacrifice"]
 status = "Full"
-note = "instant {U}: additional cost sacrifice a legendary creature or pay {2}; counter target activated ability, triggered ability or noncreature spell. Spells: the ctr=nc tag, the engine pays {2} extra (stack::counter_cost). Abilities: the AI casts it against an important ability or trigger (cardcode::answer_ability -> t6_counters::louisoix_answer), paying {2}, or sacrificing its least valuable legendary creature when it cannot pay and that is worth less than the ability"
+note = "instant {U}: additional cost sacrifice a legendary creature or pay {2}; counter target activated ability, triggered ability or noncreature spell. Spells: the ctr=nc tag, the engine pays {2} extra (stack::counter_cost). Abilities: the AI casts it against an important ability or trigger (cardcode::answer_ability -> t6_counters::louisoix_answer), paying {2}, or sacrificing its least valuable legendary creature when it cannot pay and that is worth less than the ability (never one whose mana the {U} needs)"
 ["Smaug the Magnificent"]
 paths_ok = "compiled: the upkeep Treasure; card code: the attack damage (smaug.rs)"
 status = "Full"
@@ -10533,7 +10541,7 @@ note = "flying, vigilance, toxic 2 (compiled); corrupted: at the beginning of yo
 
 ["Garth One-Eye"]
 status = "Full"
-note = "{T}: choose one of Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, Black Lotus not yet chosen by this Garth, create a copy and cast it, paying its costs (eminence applies); an uncast copy ceases to exist; the AI taps it only for a copy it can cast and use now (impls/garth.rs)"
+note = "{T}: choose one of Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, Black Lotus not yet chosen by this Garth, create a copy and cast it, paying its costs (eminence applies); an uncast copy ceases to exist; the AI taps it only for a copy it can cast and use now; its Braingeyser draws for itself, or for an opponent it can deck (impls/garth.rs)"
 
 ["Black Lotus"]
 tags = "rock=3:A oneclr"
@@ -10544,7 +10552,7 @@ note = "{T}, sacrifice: three mana of any one colour (garth.rs: only ever cast a
 ["Braingeyser"]
 dsl = [{ type = "spell", effects = [{ do = "draw", n = "X", who = "you" }] }]
 status = "Full"
-note = "{X}{U}{U}: draw X cards; the compiled \"target player\" is an opponent in the ability language, so the effect is written as \"you draw\" (the AI targets itself)"
+note = "{X}{U}{U}: draw X cards; the compiled \"target player\" is an opponent in the ability language, so the effect is written as \"you draw\" (it draws for its caster, or the player named as it is cast: a person, or Garth's AI decking an opponent)"
 
 ["Regrowth"]
 status = "Full"
@@ -10555,10 +10563,10 @@ status = "Full"
 note = "5/5 flier; {R}: +1/+0 until end of turn"
 
 ["Terror"]
-tags = "rem=destroy tgt=cna nonblack"
+tags = "rem=destroy tgt=cna nonblack noregen"
 dsl = []
 status = "Full"
-note = "destroy target nonartifact, nonblack creature (the removal tags: tgt=cna and nonblack; it can't be regenerated is not modeled)"
+note = "destroy target nonartifact, nonblack creature, which can't be regenerated (the removal tags: tgt=cna, nonblack and noregen)"
 
 # --- cloud-gaps (rust/agents/cloud-gaps.md): the Cloud deck's two audit gaps
 
@@ -11079,6 +11087,95 @@ note = "taps for {B} only: the {T}, sacrifice a Swamp: add {B}{B}{B}{B} ability 
 ["Foot Headquarters"]
 paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3, land_etb_fx is gone); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 
+# --- fix-counters-2026-12-22: each counterspell's printed restriction
+["Dispel"]
+types = "I"
+tags = "ctr=inst"
+dsl = []
+status = "Full"
+note = "counter target instant spell"
+
+["Warping Wail"]
+types = "I"
+tags = "ctr=sor rem=exile tgt=c1"
+dsl = []
+status = "Full"
+note = "choose one: exile a creature with power or toughness 1 or less, counter a sorcery spell, or a 1/1 Eldrazi Scion"
+
+["Precise Redaction"]
+types = "I"
+tags = "ctr=wb"
+dsl = []
+status = "Full"
+note = "counter target white or black spell"
+
+["Rebuff the Wicked"]
+types = "I"
+tags = "ctr=yours"
+dsl = []
+status = "Full"
+note = "counter target spell that targets a permanent you control"
+
+["Spellstutter Sprite"]
+tags = "wizard pow=1 fly flash ctr=faeries"
+dsl = []
+status = "Full"
+note = "flash, flying; when it enters, counter target spell with mana value X or less, X = the Faeries you control: cast in response as a creature spell, the enters ability targets as it enters, however it entered (stack::ETB_COUNTERS, t6_counters::counter_etb)"
+
+["Kozilek, the Great Distortion"]
+# no `ctr` tag: it is not cast as a counterspell; its counter is an ability of the permanent
+tags = "leg pow=12 bomb=9"
+dsl = []
+status = "Full"
+note = "menace; cast trigger: draw up to seven cards; discard a card with mana value X: counter target spell with mana value X"
+
+# --- fix-counters-2026-12-22
+["Reprieve"]
+types = "I"
+tags = "ctr=any remand"
+dsl = []
+status = "Full"
+note = "returns target spell (one that can't be countered too) to its owner's hand and draws a card"
+
+["Sink into Stupor // Soporific Springs"]
+types = "I"
+tags = "ctr=opp remand rem=bounce tgt=nl"
+dsl = []
+status = "Full"
+note = "returns an opponent's spell (one that can't be countered too) or nonland permanent to its owner's hand; the back face is a land"
+
+["Thor, Asgard's Avenger"]
+tags = "leg pow=4 thor"
+
+["Kitsa, Otterball Elite"]
+paths_ok = "compiled: {T}, draw a card then discard a card; card code: the {2}, {T} copy of your instant or sorcery (t0_stella.rs for the AI, human/abilities.rs for a person)"
+
+["Settle the Wreckage"]
+types = "I"
+tags = "wipe=settle"
+dsl = []
+status = "Full"
+note = "card code in impls/slotted.rs: exiles the attacking creatures of its target player, who may search for as many basic lands, tapped, then shuffles; the AI casts it as it is attacked"
+
+["Fissure Vent"]
+dsl = [{ type = "spell", effects = [{ do = "modal", choose = 2, modes = [[{ do = "destroy", what = { sel = "target", filter = { type = "artifact" }, upto = false } }], [{ do = "destroy", what = { sel = "target", filter = { type = "land", basic = false }, upto = false } }]] }] }]
+status = "Full"
+note = "destroy target artifact, or target nonbasic land, or both"
+
+["Icefall"]
+# (tgt=p: a land is a target too; the ability's own filter narrows it to an artifact or a land)
+tags = "rem=destroy tgt=p"
+dsl = [{ type = "spell", effects = [{ do = "destroy", what = { sel = "target", filter = { type = "permanent", any_of = [{ type = "artifact" }, { type = "land" }] }, upto = false } }] }]
+status = "Partial"
+note = "destroys target artifact or land; recover is not modeled"
+
+["Pillage"]
+tags = "rem=destroy tgt=p noregen"
+dsl = [{ type = "spell", effects = [{ do = "destroy", what = { sel = "target", filter = { type = "permanent", any_of = [{ type = "artifact" }, { type = "land" }] }, upto = false } }] }]
+status = "Full"
+note = "destroys target artifact or land, which can't be regenerated"
+
+
 # --- vivi-cards-2026-12-23
 ["Fiery Islet"]
 dsl = [] # as Horizon Canopy: impls/lands.rs's land_options does the draw
@@ -11239,17 +11336,6 @@ tags = "pow=2 tgh=3 rem=destroy tgt=ae etb"
 status = "Partial"
 note = "enters: destroys an artifact or enchantment; the kicker ({W}) is neither asked nor charged"
 
-["Reprieve"]
-tags = "ctr=any remand"
-dsl = []
-status = "Full"
-note = "a response to a spell: it returns to its owner's hand (one that can't be countered too) and Reprieve's caster draws a card"
-
-["Sink into Stupor // Soporific Springs"]
-tags = "rem=bounce tgt=nl ctr=any remand"
-status = "Full"
-note = "returns an opponent's spell or nonland permanent to its owner's hand; Soporific Springs is played as a land"
-
 ["Lava Axe"]
 tags = "rem=dmg5 tgt=pw face"
 dsl = []
@@ -11266,12 +11352,6 @@ note = "one of: a player draws two, destroy an artifact, 5 damage to a creature;
 tags = "rem=dmg6 tgt=cp"
 status = "Full"
 note = "6 damage to a creature or planeswalker"
-
-["Kozilek, the Great Distortion"]
-# no `ctr` tag: it is not cast as a counterspell; its counter is an ability of the permanent
-tags = "leg pow=12 bomb=9"
-status = "Partial"
-note = "menace; the cast trigger (draw until seven) and discarding a card to counter a spell of its mana value are not modelled"
 
 # --- fix-shared-2026-12-22: engine audit, cards several of JD's decks share
 

@@ -30,7 +30,8 @@
 //!   instance (a doubled trigger) takes a permanent that has no grant yet when there is one.
 
 use crate::cards::CardDb;
-use crate::engine::stack::trigger_window;
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
+use crate::engine::stack::target_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{colors_of, protected_from, pval};
 use crate::flow::Res;
@@ -97,7 +98,7 @@ fn ai_pick(g: &Game, o: PlayerId, src: PermId, cs: &[PermId]) -> Option<PermId> 
 }
 
 /// "When Kyodai enters, another target permanent gains indestructible for as long as you control Kyodai." The target is
-/// chosen (a person asked) as the trigger goes on the stack, before anyone may respond (Heliod's pattern, `t4::heliod_gain`);
+/// chosen (a person asked) as the trigger goes on the stack, before anyone may respond (`stack::target_window`);
 /// at resolution the source must still be here under the same controller and the target still a legal choice, else
 /// nothing happens (it is never re-picked).
 fn kyodai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
@@ -105,27 +106,18 @@ fn kyodai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = crate::engine::hooks::trigger_controller(g, src);
-    let cs = candidates(g, src, o);
-    if cs.is_empty() {
-        return Ok(()); // no target: the ability is not put on the stack
-    }
+    let cands = |g: &Game| candidates(g, src, o).into_iter().map(Tgt::Perm).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Kyodai: which permanent gains indestructible?", &cands, &legal);
+    let ai = |g: &Game| ai_pick(g, o, src, &candidates(g, src, o)).map(|t| TrigChoice::of(Tgt::Perm(t)));
     const NAME: &str = "another target permanent gains indestructible";
-    if g.trig_probe {
-        // only whether the trigger goes on the stack: its target is chosen (and a person asked) once, as it does
-        return trigger_window(g, o, Some(src), NAME, Some(5.0)).map(|_| ());
-    }
-    let to = if crate::human::is_human(g, o) {
-        crate::human::gaps_t2::pick_target(g, o, &cs, "Kyodai: which permanent gains indestructible?", None)?
-    } else {
-        ai_pick(g, o, src, &cs)
+    let Some(ch) = target_window(g, o, Some(src), NAME, Some(5.0), &Spec::single(&slot), &ai)? else {
+        return Ok(()); // no target, countered, or the target gone
     };
-    let Some(t) = to else { return Ok(()) };
-    if !trigger_window(g, o, Some(src), NAME, Some(5.0))? {
-        return Ok(()); // countered
-    }
+    let Some(t) = ch.perm(0) else { return Ok(()) };
     // the duration "for as long as you control Kyodai" ended before it began (he left, phased out or changed hands in
     // response), or the target is gone or no longer legal (hexproof, protection, phased out): nothing happens
-    if !g.perm(src).on_bf || g.perm(src).phased || g.perm(src).owner != o || !candidates(g, src, o).contains(&t) {
+    if !g.perm(src).on_bf || g.perm(src).phased || g.perm(src).owner != o {
         return Ok(());
     }
     if g.perm(t).owner != o && !crate::engine::ward::pay_ward(g, o, t)? {

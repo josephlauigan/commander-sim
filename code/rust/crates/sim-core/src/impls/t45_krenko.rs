@@ -219,7 +219,23 @@ pub fn chirurgeon_regen(g: &mut Game, m: PermId) -> Res<bool> {
     crate::glog!(g, "    {} sacrifices {} to Goblin Chirurgeon", g.player(p).name, g.perm(f).name);
     die(g, f, "sac")?;
     let label = format!("regenerate {}", g.perm(m).name);
-    if !ability_window(g, p, Some(ch), &label, Some(4.0), Some(m))? || !g.perm(m).on_bf {
+    let (dying, mut m) = (m, m);
+    if !ability_window(
+        g,
+        p,
+        Some(ch),
+        &label,
+        Some(4.0),
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::creature),
+    )? || !g.perm(m).on_bf
+    {
+        return Ok(false);
+    }
+    if m != dying {
+        // (moved on the stack: the shield is the new target's, and what was being destroyed is destroyed)
+        let turn = Val::Stamp(g.turn_stamp());
+        g.perm_mut(m).data.set(DataKey::RegenShield, turn);
+        crate::glog!(g, "    {} regenerates the next time it would be destroyed (Goblin Chirurgeon)", g.perm(m).name);
         return Ok(false);
     }
     crate::engine::zones::regenerated(g, m);
@@ -440,7 +456,16 @@ fn untap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.perm_mut(src).tapped = true;
     let label = format!("untap {}", g.perm(m).name);
-    if ability_window(g, p, Some(src), &label, None, Some(m))? && live(g, m) {
+    let mut m = m;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::creature), // "target creature": anyone's
+    )? && live(g, m)
+    {
         g.perm_mut(m).tapped = false;
         crate::glog!(g, "    {} untaps {}", g.perm(src).name, g.perm(m).name);
     }
@@ -458,7 +483,7 @@ pub fn sting_first_strike(g: &Game, m: PermId, other: PermId) -> bool {
 
 // ------------------------------------------------------------------ Treasure Nabber
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 /// an opponent tapped an artifact for mana: take it until the end of your next turn (it stays tapped; the borrowed

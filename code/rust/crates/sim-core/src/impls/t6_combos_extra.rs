@@ -936,7 +936,7 @@ const HORROR_STEPS: [Step; 5] = [
 
 // ================================================================== Godo: Goblin Welder + Goblin Engineer
 fn is_art(g: &Game, m: PermId) -> bool {
-    super::t5::is_artifact(g, m)
+    crate::engine::values::is_artifact_perm(g, m)
 }
 
 /// an artifact the Welder can give up that is not one of the two Equipment

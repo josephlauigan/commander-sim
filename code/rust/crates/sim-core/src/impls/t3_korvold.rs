@@ -36,11 +36,12 @@
 //!   activation is compiled).
 
 use crate::cards::{CardDb, Colors, Types};
+use crate::engine::altcost;
 use crate::engine::cast::{cast_card, castable, discard_worst};
 use crate::engine::choice::{Modes, Spec, Tgt, TrigChoice};
 use crate::engine::combat::has_haste;
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_price, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, may_window_ask, target_window, trigger_window};
@@ -83,8 +84,7 @@ fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 /// a permanent that is an artifact (a card's type, or an artifact token: Servo, Thopter)
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 /// the living players in turn order from p (APNAP for p's spell)
@@ -176,14 +176,7 @@ fn spare_artifacts(g: &Game, q: PlayerId, keep: Option<PermId>) -> u32 {
         .iter()
         .filter(|&&m| Some(m) != keep && live(g, m) && is_artifact(g, m) && !g.perm(m).is_cmd && pval(g, m) < 2.5)
         .count() as u32;
-    pl.treasures + pl.clues + pl.foods + perms
-}
-
-/// the artifacts q controls (Smaug's X): artifact permanents and its Treasure, Food and Clue tokens
-fn artifacts_of(g: &Game, q: PlayerId) -> i32 {
-    let pl = g.player(q);
-    let perms = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() as u32;
-    (perms + pl.treasures + pl.foods + pl.clues) as i32
+    pl.treasures + pl.clues + pl.foods + pl.bloods + perms
 }
 
 /// a symmetric "each player loses / discards / sacrifices" spell or trigger: what player q gives up, in cards' worth
@@ -252,7 +245,7 @@ fn pilferer_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     Ok(vec![Opt {
         utility: 0.6 + 0.9 * n as f64,
         label: format!("{PILFERER} (encore)"),
-        act: Some(Action::Plan { f: pilferer_encore, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::SorceryAbility, f: pilferer_encore, arg: c.0 as i64 }),
     }])
 }
 
@@ -506,9 +499,10 @@ fn smaug_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let x: i32 = g.opps(o).map(|q| artifacts_of(g, q)).sum();
-    if x > 0 && trigger_window(g, o, Some(src), &format!("{x} tapped Treasures"), None)? {
-        let x: i32 = g.opps(o).map(|q| artifacts_of(g, q)).sum();
+    let x: i32 = g.opps(o).map(|q| crate::engine::values::artifact_count(g, q) as i32).sum();
+    // (counted as it resolves: with nothing to count now and nobody at the table it would make none)
+    if (x > 0 || g.humans.any()) && trigger_window(g, o, Some(src), &format!("{x} tapped Treasures"), None)? {
+        let x: i32 = g.opps(o).map(|q| crate::engine::values::artifact_count(g, q) as i32).sum();
         make_artifact_tokens_tapped(g, o, "Treasure", x, true)?;
     }
     Ok(())
@@ -528,7 +522,7 @@ fn smaug_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 }
 
 // ================================================================== Blasphemous Edict
-const EDICT: &str = "Blasphemous Edict";
+pub(crate) const EDICT: &str = "Blasphemous Edict";
 
 fn creatures_on_bf(g: &Game) -> usize {
     g.players.iter().filter(|pl| pl.alive).map(|pl| creatures_of(g, pl.id).len()).sum()
@@ -575,24 +569,20 @@ fn edict_value(g: &Game, p: PlayerId) -> f64 {
     theirs / g.opps(p).count().max(1) as f64 * 1.5 - lost(p)
 }
 
-fn edict_alt_ok(g: &Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bool {
-    creatures_on_bf(g) >= 13 && can_pay_spell(g, p, _c, 0, "B", false)
+/// "If there are thirteen or more creatures on the battlefield, you may pay {B} rather than pay this spell's mana cost."
+fn edict_alt_ok(g: &Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bool {
+    creatures_on_bf(g) >= 13
 }
 
-fn edict_alt_pay(g: &mut Game, p: PlayerId, c: CardId, s: Option<CardId>) -> Res<bool> {
-    if !edict_alt_ok(g, p, c, s) {
-        return Ok(false);
-    }
-    pay_spell(g, p, c, 0, "B", false)
-}
-
-const EDICT_ALT: AltCost = AltCost { ok: edict_alt_ok, pay: edict_alt_pay, lost: |_, _, _, _| 0.0 };
+const EDICT_ALT: AltCost =
+    AltCost { mana: Some((0, "B")), ok: edict_alt_ok, pay: |_, _, _, _| Ok(true), lost: |_, _, _, _| 0.0 };
 
 fn edict_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    if !(edict_alt_ok(g, p, c, None) || can_pay_spell(g, p, c, 3, "BB", false)) {
+    let (generic, pips) = crate::engine::mana::cost_of(g, p, c);
+    if !(altcost::available(g, p, c, None) || can_pay_price(g, p, c, generic, &pips, false)) {
         return Ok(vec![]);
     }
     let v = edict_value(g, p);
@@ -611,8 +601,12 @@ fn edict_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    let paid =
-        if edict_alt_ok(g, p, c, None) { edict_alt_pay(g, p, c, None)? } else { pay_spell(g, p, c, 3, "BB", false)? };
+    let paid = if altcost::available(g, p, c, None) {
+        altcost::pay_alt(g, p, c, None)?
+    } else {
+        let (generic, pips) = crate::engine::mana::cost_of(g, p, c);
+        pay_price(g, p, c, generic, &pips, false)?
+    };
     if !paid {
         return Ok(false);
     }
@@ -757,10 +751,10 @@ fn flare_cands(g: &Game, q: PlayerId) -> Vec<PermId> {
         .filter(|&m| {
             live(g, m)
                 && !no_sac(g, m)
-                && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
+                && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER))
         })
         .collect();
-    let mv = |m: PermId| g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc);
+    let mv = |m: PermId| crate::engine::values::mv_of(g, m);
     let Some(top) = cp.iter().map(|&m| mv(m)).max() else { return vec![] };
     cp.into_iter().filter(|&m| mv(m) == top).collect()
 }
@@ -987,7 +981,7 @@ fn rebirth_land_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     Ok(vec![Opt {
         utility: 2.5,
         label: "play Malakir Mire as a land".into(),
-        act: Some(Action::Plan { f: rebirth_land_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: rebirth_land_go, arg: c.0 as i64 }),
     }])
 }
 

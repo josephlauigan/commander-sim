@@ -61,7 +61,7 @@ fn key_count(g: &Game, m: PermId, k: DataKey) -> i64 {
 }
 
 fn is_walker(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER))
+    crate::engine::values::ptypes(g, m).has(crate::cards::Types::PLANESWALKER)
 }
 
 /// Urza's Saga (a land): its lore counters, which the engine keeps on its controller

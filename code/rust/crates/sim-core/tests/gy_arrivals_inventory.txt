@@ -14,7 +14,7 @@ dsl/mod.rs | use_loyalty | 1 | ticket |
 engine/cast.rs | resolve_inner | 1 | resolved-spell | an instant or sorcery that fizzled
 engine/cast.rs | to_gy_or_exile | 1 | resolved-spell | an instant or sorcery that finished resolving
 engine/stack.rs | cast_counter | 1 | resolved-spell | the counterspell that resolved goes to its owner graveyard
-engine/stack.rs | cast_counter_spell_core | 2 | resolved-spell | the counterspell that resolved, or was countered itself, goes to its owner graveyard (gycast P2c moved the cast here from `cast_counter_spell_from_hand`; a graveyard cast exiles instead and never reaches either push)
+engine/stack.rs | counter_cast | 1 | resolved-spell | the counterspell that resolved goes to its owner graveyard (countered itself, it goes through `cast::countered_to_zone`; a graveyard cast exiles instead and never reaches the push)
 engine/stack.rs | settle_stack | 1 | resolved-spell | the counterspell that resolved goes to its owner graveyard
 engine/turn.rs | upkeep | 2 | own-card | Mystic Remora and the age-counter enchantments (Tag::Eng) sacrifice themselves
 engine/tutors.rs | finish_pile | 1 | ticket | 
@@ -28,52 +28,44 @@ human/cards.rs | ephemerate_rebound | 1 | ticket |
 human/cards.rs | gy_push | 1 | ticket | 
 human/choices.rs | fill | 4 | ticket | 
 human/gaps_a.rs | scion_search | 1 | ticket | 
-human/human.rs | cast_counterspell_free | 1 | ticket | 
-human/human.rs | cast_rean | 2 | ticket | 
+human/human.rs | cast_rean | 1 | ticket | 
+human/human.rs | cast_waived | 1 | ticket | moves a card the cast put into its taker's graveyard on to its owner's
+human/modes.rs | louisoix | 1 | resolved-spell |
+human/modes.rs | spell | 1 | resolved-spell |
 human/protect.rs | deflecting_swat | 1 | ticket | 
+human/redirect.rs | bend | 1 | resolved-spell |
+human/redirect.rs | cast_at | 2 | resolved-spell |
 impls/alela.rs | fatehold_go | 1 | ticket | 
 impls/alela.rs | ray_go | 1 | ticket | 
 impls/alela.rs | transmute_go | 1 | ticket | 
-impls/bulk_blue.rs | acrobatics_attack | 2 | ticket | 
-impls/bulk_blue.rs | icy_defend | 2 | ticket | 
-impls/bulk_white.rs | cast_down | 1 | ticket | 
+impls/bulk_blue.rs | acrobatics_attack | 1 | ticket | 
+impls/bulk_blue.rs | icy_defend | 1 | ticket | 
 impls/common.rs | aura_etb | 1 | ticket | 
 impls/common.rs | ephemerate_rebound | 1 | ticket | 
 impls/common.rs | fof | 1 | ticket | 
-impls/fixes.rs | aetherize | 2 | ticket | 
-impls/green_cards.rs | radical_down | 1 | ticket | 
+impls/fixes.rs | aetherize | 1 | ticket | 
 impls/kefka.rs | stargaze | 2 | ticket | 
 impls/lands.rs | tolaria_go | 1 | ticket | 
 impls/legends.rs | jar_go | 1 | ticket | 
 impls/legends.rs | purge_go | 1 | ticket | 
 impls/mine.rs | cast_response | 1 | ticket | 
 impls/mine.rs | crack_led | 1 | ticket | 
-impls/mine.rs | ephemerate_cast | 1 | ticket | 
-impls/mine.rs | harnfel_go | 1 | ticket | 
+impls/mine.rs | ephemerate_cast | 1 | own-card | Ephemerate moves itself (taken, fizzled or resolved; countered, `cast::countered_to_zone` moves it): a card with neither rule
 impls/mine.rs | insight_go | 1 | ticket | 
 impls/mine.rs | led_go | 1 | ticket | 
 impls/mine.rs | led_wheel_go | 1 | ticket | 
 impls/mine.rs | momentary_blink_cast | 2 | ticket | one of them puts the card back when its payment is refused
-impls/mine.rs | necro_flash_go | 2 | ticket | 
+impls/mine.rs | necro_flash_go | 2 | own-card | Necromancy moves itself (taken, fizzled or resolved; countered, `cast::countered_to_zone` moves it): a card with neither rule
 impls/mine.rs | recon_cycle_go | 1 | ticket | 
 impls/mine.rs | rtf_copy_go | 1 | ticket | 
-impls/mine.rs | twinflame_go | 2 | ticket | 
-impls/opp_discard.rs | lantern_go | 1 | ticket | 
-impls/partials.rs | answer_ability | 1 | ticket | 
-impls/partials.rs | bestow_go | 1 | ticket | 
-impls/partials.rs | jaxis_blitz_go | 1 | ticket | 
+impls/mine.rs | twinflame_go | 2 | own-card | Twinflame moves itself (taken, fizzled or resolved; countered, `cast::countered_to_zone` moves it): a card with neither rule
+impls/partials.rs | eyes_go | 1 | own-card | Sentinel's Eyes moves itself (its target gone): a card with neither rule
 impls/partials.rs | jaxis_copy_go | 1 | ticket | 
-impls/partials.rs | tidebinder_response | 1 | ticket | 
 impls/partials.rs | wheel | 1 | ticket | 
 impls/rules.rs | boros_go | 1 | ticket | 
-impls/rules.rs | chalice_go | 1 | ticket | 
 impls/rules.rs | fof | 3 | ticket | 
-impls/rules2.rs | cleave_flash | 1 | ticket | 
-impls/rules2.rs | emperor_flash | 1 | ticket | 
-impls/rules2.rs | evoke_solitude | 1 | ticket | 
 impls/rules2.rs | grist_plus | 1 | ticket | 
 impls/rules2.rs | hullbreaker_counter | 1 | ticket | 
-impls/rules2.rs | ragavan_go | 1 | ticket | 
 impls/rules2.rs | transmute | 1 | ticket | 
 impls/rules2.rs | valakut_end | 1 | ticket | 
 impls/self_mill.rs | unmarked_resolve | 1 | ticket | 
@@ -81,37 +73,34 @@ impls/t0_captain.rs | sac_defend | 1 | ticket |
 impls/t0_captain.rs | wave_go | 1 | ticket | 
 impls/t0_giada.rs | ruins_cycle_go | 1 | ticket | 
 impls/t0_stella.rs | experiment_resolve | 1 | ticket | 
-impls/t1.rs | uro_escape_go | 2 | ticket | one of them puts the card back when its payment is refused
+impls/t1.rs | uro_escape_go | 1 | ticket | it puts the card back when its payment is refused
 impls/t12_brago_meren.rs | buried_resolve | 1 | ticket | 
-impls/t12_tatyova_teysa.rs | indebted_go | 1 | ticket | 
 impls/t12_tatyova_teysa.rs | wrenn_plus | 1 | ticket | 
-impls/t12_windgrace.rs | mists_defend | 2 | ticket | 
+impls/t12_windgrace.rs | mists_defend | 1 | ticket | 
 impls/t12_windgrace.rs | realms_resolve | 1 | ticket | 
 impls/t2.rs | mulch | 1 | ticket | 
-impls/t3.rs | gravecrawler_go | 2 | ticket | one of them puts the card back when its payment is refused
+impls/t2.rs | value_blink_go | 1 | own-card | Ephemerate moves itself (taken: no rebound): a card with neither rule
+impls/t3.rs | gravecrawler_go | 1 | ticket | it puts the card back when its payment is refused
 impls/t3.rs | war_rebound | 1 | ticket | 
 impls/t3_marwyn.rs | wave_resolve | 1 | ticket | 
 impls/t45_chulane_kinnan.rs | vastlands_go | 1 | ticket | 
 impls/t45_urdragon.rs | scion_go | 1 | ticket | 
-impls/t45_urdragon_combos.rs | cast_twinflame | 2 | ticket | 
+impls/t45_urdragon_combos.rs | cast_twinflame | 2 | own-card | Twinflame moves itself (taken, fizzled or resolved; countered, `cast::countered_to_zone` moves it): a card with neither rule
 impls/t45_urza_yawgmoth.rs | entomb_resolve | 1 | ticket | 
 impls/t45_winota.rs | flare_last_chance | 1 | ticket | 
 impls/t6_blue.rs | betrayal_return | 1 | ticket | 
 impls/t6_combos_extra.rs | crack_led | 1 | ticket | 
-impls/t6_combos_godo.rs | cast_copy_spell | 2 | ticket | 
-impls/t6_combos_godo.rs | cast_mirror | 1 | ticket | 
-impls/t6_combos_t6.rs | cast_abstract | 2 | ticket | 
+impls/t6_combos_godo.rs | cast_copy_spell | 2 | own-card | the copy spell it casts moves itself (taken, fizzled or resolved; countered, `cast::countered_to_zone` moves it): a card with neither rule
+impls/t6_combos_t6.rs | cast_abstract | 1 | ticket | 
 impls/t6_combos_t6.rs | cast_witness | 1 | ticket | 
-impls/t6_copies.rs | copier_go | 2 | ticket | 
-impls/t6_counters.rs | dizzy_defend | 2 | ticket | 
+impls/t6_copies.rs | copier_go | 1 | ticket | 
+impls/t6_counters.rs | dizzy_defend | 1 | ticket | 
 impls/t6_counters.rs | dizzy_transmute_go | 1 | ticket | 
-impls/t6_counters.rs | louisoix_answer | 2 | ticket | 
+impls/t6_counters.rs | louisoix_answer | 1 | ticket | 
 impls/t6_counters.rs | pay_response | 1 | ticket | 
 impls/t6_godo.rs | engineer_etb | 1 | ticket | 
-impls/t6_lands.rs | razorgrass_cast | 2 | ticket | 
-impls/t6_legends2.rs | ertai_answer | 1 | ticket | 
+impls/t6_lands.rs | razorgrass_cast | 1 | ticket | 
 impls/t6_legends2.rs | legolas_cast | 1 | ticket | 
-impls/t6_legends2.rs | wan_go | 1 | ticket | 
 impls/t6_redirects.rs | cast_from_hand | 1 | ticket | 
 impls/t6_redirects.rs | cast_redirect | 1 | ticket | 
 impls/t6_scion.rs | activate | 1 | ticket | 

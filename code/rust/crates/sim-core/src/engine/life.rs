@@ -590,6 +590,18 @@ pub fn gain(g: &mut Game, p: PlayerId, n: i32) -> Res {
     Ok(())
 }
 
+/// does a living player meet a way to lose the game? Cheap: asked after every action of the AI's, so that such a
+/// player has lost before anything more is done (the rest of `check_state` runs as things resolve)
+pub(crate) fn someone_is_losing(g: &Game) -> bool {
+    g.players.iter().any(|p| {
+        p.alive
+            && (p.life <= 0
+                || p.decked
+                || p.poison >= 10
+                || p.cmd_dmg.iter().chain(p.cmd2_dmg.iter()).any(|&d| d >= 21))
+    })
+}
+
 /// State-based checks: lands that entered without their enter effects, then each player at 0 life, decked, with 21
 /// commander damage from one commander or 10 poison is out; the last player standing wins. Python's `check_state`.
 pub fn check_state(g: &mut Game) -> Res {
@@ -673,23 +685,25 @@ fn lethal_marks(g: &Game, m: PermId) -> bool {
 /// 704.5f: a creature with toughness 0 or less is put into its owner's graveyard, at every check (not only as it
 /// enters). `die(.., "sba")` ignores indestructible and regeneration. Cheap: the full `etgh` runs only for a creature
 /// whose stored toughness (base + counters + until-end-of-turn bonus) is below 6, since static effects shift it by
-/// a few points at most. Armies (amass) are skipped as on entering.
+/// a few points at most. An Army (amass) is made as a 0/0 and gets its counters afterwards, so the one still being made
+/// is skipped.
 fn sba_toughness(g: &mut Game) -> Res {
     // every player's doomed creatures die at the same time (704.3)
     let doomed: Vec<_> = g
         .players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        // (a creature land is listed in `lands`; a token one in both)
+        .flat_map(|q| q.perms.iter().chain(q.lands.iter().filter(|l| !q.perms.contains(l))).copied())
         .filter(|&m| {
             let x = g.perm(m);
-            if !x.on_bf || x.phased || !g.is_creature(m) {
+            // (the Army an amass is still making has no counters yet)
+            if !x.on_bf || x.phased || g.amassing == Some(m) || !g.is_creature(m) {
                 return false;
             }
             // damage marked and now lethal (its toughness fell after it was dealt); a resolving effect or damage step
             // finishes first
-            (!x.army
-                && (x.tgh + x.plus + x.eot_pt.1 < 6 || x.eot_switch || x.eot_base.is_some())
+            ((x.tgh + x.plus + x.eot_pt.1 < 6 || x.eot_switch || x.eot_base.is_some())
                 && crate::engine::values::etgh(g, m) <= 0)
                 || (g.resolving == 0 && lethal_marks(g, m))
         })

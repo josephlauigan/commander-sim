@@ -100,9 +100,8 @@ fn aura_on(g: &mut Game, p: PlayerId, host: PermId) -> PermId {
 
 /// a Walking Ballista with two counters (a 0/0 with none dies as it enters)
 fn ballista(g: &mut Game, p: PlayerId) -> PermId {
-    g.last_x = 4; // half the mana its cast paid
     let c = take(g, p, "Walking Ballista");
-    let how = sim_core::engine::zones::Enter { sick: false, was_cast: true, ..Default::default() };
+    let how = sim_core::engine::zones::Enter { sick: false, was_cast: true, x: 2, ..Default::default() };
     let b = sim_core::engine::zones::enter(g, p, c, how).unwrap();
     assert!(g.perm(b).on_bf, "the Ballista entered with counters");
     b

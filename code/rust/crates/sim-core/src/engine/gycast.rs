@@ -341,9 +341,6 @@ pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
     }
     discard_cards(g, p, &discards)?;
     let mut ctx = Ctx { x, ..Ctx::default() };
-    if d.tag(Tag::Xtutor) {
-        g.last_x = d.xcount.max(1) as i32 * x; // Walking Ballista reads the X mana paid
-    }
     commit(w, &mut ctx);
     crate::glog!(g, "  {} casts {} from the graveyard ({})", g.player(p).name, name, label(g, w));
     cast_card(g, p, c, "mgy", ctx)?;
@@ -566,11 +563,7 @@ pub fn ai_cast_gyp(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if !castable(g, p, c, "gy") || !affordable(g, p, c, gn, &pips) || !pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
-    let d = g.db.get(c);
-    if d.tag(Tag::Xtutor) {
-        g.last_x = d.xcount.max(1) as i32 * x;
-    }
-    crate::glog!(g, "  {} casts {} from the graveyard", g.player(p).name, d.name);
+    crate::glog!(g, "  {} casts {} from the graveyard", g.player(p).name, g.db.get(c).name);
     cast_card(g, p, c, "gy", Ctx { x, ..Ctx::default() })?;
     Ok(true)
 }

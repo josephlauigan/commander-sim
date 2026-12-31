@@ -377,8 +377,8 @@ pub fn boseiju_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
                     t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
                 })
                 .chain(x.lands.iter().copied().filter(|&l| {
-                    let d = g.db.get(g.perm(l).card());
-                    !d.basic || d.types.has(Types::ARTIFACT) || d.types.has(Types::ENCHANTMENT)
+                    let t = crate::engine::values::ptypes(g, l); // (its types now: a Lattice, a copy)
+                    !g.db.get(g.perm(l).card()).basic || t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
                 }))
                 .collect::<Vec<_>>()
         })
@@ -410,12 +410,19 @@ fn boseiju(g: &mut Game, _c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Ve
         if targets.is_empty() {
             return Ok(vec![]);
         }
-        return Ok(vec![opt(0.0, "channel Boseiju".into(), boseiju_go, BOSEIJU_ASK)]);
+        let how = crate::hooks::CardUse::Ability;
+        return Ok(vec![Opt::uses(0.0, "channel Boseiju".into(), how, boseiju_go, BOSEIJU_ASK)]);
     }
     let lands: Vec<PermId> = g.opps(p).flat_map(|q| g.player(q).lands.clone()).collect();
     let nonland: Vec<PermId> = targets.iter().copied().filter(|m| !lands.contains(m)).collect();
     if let Some(t) = max_by(&nonland, |m| pval(g, m)).filter(|&t| pval(g, t) >= 4.0) {
-        return Ok(vec![opt(pval(g, t) - 2.0, "channel Boseiju".into(), boseiju_go, t.0 as i64)]);
+        return Ok(vec![Opt::uses(
+            pval(g, t) - 2.0,
+            "channel Boseiju".into(),
+            crate::hooks::CardUse::Ability,
+            boseiju_go,
+            t.0 as i64,
+        )]);
     }
     let key: Vec<PermId> = targets
         .into_iter()
@@ -423,7 +430,8 @@ fn boseiju(g: &mut Game, _c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Ve
         .filter(|&l| !indestructible(g, l))
         .collect();
     let Some(t) = max_by(&key, |l| threat(g, p, g.perm(l).owner)) else { return Ok(vec![]) };
-    Ok(vec![opt(2.0, "channel Boseiju".into(), boseiju_go, t.0 as i64)])
+    let how = crate::hooks::CardUse::Ability;
+    Ok(vec![Opt::uses(2.0, "channel Boseiju".into(), how, boseiju_go, t.0 as i64)])
 }
 
 fn boseiju_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -463,7 +471,7 @@ pub(crate) fn boseiju_person(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option
     }
     let labels: Vec<String> = targets
         .iter()
-        .map(|&m| format!("{} ({})", g.db.get(g.perm(m).card()).name, g.player(g.perm(m).owner).name))
+        .map(|&m| format!("{} ({})", g.perm(m).name, g.player(g.perm(m).owner).name)) // a token has no card
         .collect();
     let prompt = "Boseiju: destroy which artifact, enchantment or nonbasic land?";
     let Some(k) = crate::human::choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else {
@@ -479,8 +487,11 @@ fn boseiju_channel(g: &mut Game, p: PlayerId, c: CardId, t: PermId) -> Res {
     channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Boseiju", g.player(p).name);
     let worth = pval(g, t);
-    let what = format!("destroy {}", g.db.get(g.perm(t).card()).name);
-    ability_run_w(g, p, None, Some(c), &what, Some(worth), Some(t), 0.0, move |g, _| {
+    let what = format!("destroy {}", g.perm(t).name); // a token has no card
+    let at = std::cell::Cell::new(t);
+    let legal = move |g: &Game, n: PermId| boseiju_targets(g, p).contains(&n);
+    ability_run_w(g, p, None, Some(c), &what, Some(worth), crate::engine::stack::aim_cell(&at, legal), 0.0, |g, _| {
+        let t = at.get(); // (a response may have changed the target)
         crate::engine::damage::targeted(g, p, &[t], |g| {
             if !boseiju_targets(g, p).contains(&t) {
                 return Ok(()); // no longer a legal target: nothing happens, the search included
@@ -531,7 +542,8 @@ fn barrens(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<
     {
         return Ok(vec![]);
     }
-    let act = opt(0.0, "Ash Barrens (basic landcycling)".into(), barrens_cycle, c.0 as i64);
+    let how = crate::hooks::CardUse::Ability;
+    let act = Opt::uses(0.0, "Ash Barrens (basic landcycling)".into(), how, barrens_cycle, c.0 as i64);
     if crate::human::is_human(g, p) {
         return Ok(vec![act]);
     }
@@ -640,7 +652,7 @@ fn sokenzan(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
     if post != Some(false) || !can_pay(g, p, cost, "R", false) || lands < 6 {
         return Ok(vec![]);
     }
-    Ok(vec![opt(1.5, "channel Sokenzan".into(), sokenzan_go, cost as i64)])
+    Ok(vec![Opt::uses(1.5, "channel Sokenzan".into(), crate::hooks::CardUse::Ability, sokenzan_go, cost as i64)])
 }
 
 fn sokenzan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -1019,7 +1031,20 @@ fn pendelhaven_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    if ability_window_card(g, p, g.perm(l).card(), "+1/+2", None, Some(m))? && g.perm(m).on_bf && g.perm(m).owner == p {
+    let mut m = m;
+    if ability_window_card(
+        g,
+        p,
+        g.perm(l).card(),
+        "+1/+2",
+        None,
+        crate::engine::stack::aim(&mut m, move |g: &Game, n| {
+            g.is_creature(n) // "target 1/1 creature": anyone's
+                && crate::engine::values::epow(g, n) == 1
+                && crate::engine::values::etgh(g, n) == 1
+        }),
+    )? && g.perm(m).on_bf
+    {
         let x = g.perm_mut(m);
         x.eot_pt.0 += 1;
         x.eot_pt.1 += 2;
@@ -1319,7 +1344,8 @@ fn tolaria(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
         return Ok(vec![]);
     }
     if crate::human::is_human(g, p) {
-        return Ok(vec![opt(1.0, "transmute Tolaria West".into(), tolaria_go, 0)]);
+        let how = crate::hooks::CardUse::SorceryAbility;
+        return Ok(vec![Opt::uses(1.0, "transmute Tolaria West".into(), how, tolaria_go, 0)]);
     }
     let wish = crate::ai::plans::wish_list(g, p);
     let zero: Vec<CardId> = searchable(g, p).into_iter().filter(|&x| g.db.get(x).cmc == 0).collect();
@@ -1335,7 +1361,13 @@ fn tolaria(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
         return Ok(vec![]);
     }
     let label = format!("transmute Tolaria West ({})", name_of(g, t));
-    Ok(vec![opt(if in_wish { 2.5 } else { 1.5 }, label, tolaria_go, t.0 as i64)])
+    Ok(vec![Opt::uses(
+        if in_wish { 2.5 } else { 1.5 },
+        label,
+        crate::hooks::CardUse::SorceryAbility,
+        tolaria_go,
+        t.0 as i64,
+    )])
 }
 
 fn tolaria_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -1459,7 +1491,7 @@ fn pay_one_for_two(g: &Game, p: PlayerId, l: PermId) -> u32 {
 /// **Spire of Industry**: {T}: Add {C}. {T}, Pay 1 life: any colour, only if you control an artifact (the life is the
 /// `pain` tag's). Without an artifact it makes colourless only
 fn spire_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    let art = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)));
+    let art = crate::engine::values::artifact_count(g, p) > 0;
     if art && may_pay(g, p, 1) { g.player(p).ident } else { Colors::NONE }
 }
 
@@ -1667,6 +1699,15 @@ fn overture_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
                 zone[at] = c;
             }
         }
+        return Ok(true);
+    }
+    // "target opponent", still one as it resolves (CR 608.2b): with no legal target it does not resolve, so the card
+    // goes to the graveyard and not on its adventure
+    let colors = g.db.get(spell).colors;
+    if !crate::engine::values::target_opponents(g, p, colors).contains(&q) {
+        crate::glog!(g, "    Overture fizzles (its target is gone or no longer legal)");
+        crate::engine::zones::put_in_gy(g, p, c);
+        crate::engine::stack::flush_gy_shuffles(g)?;
         return Ok(true);
     }
     overture_resolve(g, p, spell, &ctx)?;

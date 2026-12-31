@@ -186,6 +186,12 @@ fn prep(g: &mut Game, name: &str, m: PermId) {
         "Kiki-Jiki, Mirror Breaker" => {
             perm(g, P0, "Llanowar Elves"); // a nonlegendary creature card to copy
         }
+        "Kozilek, the Great Distortion" => {
+            // its discard counters a spell of that mana value: an opposing one-mana spell (Sol Ring is in hand)
+            let c = take(g, P1, "Lightning Bolt");
+            let it = sim_core::engine::stack::spell_item(g, P1, c, sim_core::state::Ctx::default(), 3.0);
+            g.stack.push(it);
+        }
         "Otherworld Atlas" => g.perm_mut(m).data.set(DataKey::Charge, Val::Int(2)),
         "Dragon's Hoard" => g.perm_mut(m).data.set(DataKey::T45Dragon, Val::Int(2)),
         "Dauthi Voidwalker" => {
@@ -220,7 +226,13 @@ fn ways(g: &mut Game, name: &str, spot: Spot) -> (CardId, Vec<(String, Opt)>) {
         alt::gy_alts(g, P0, c)
     };
     // an ability of the card (transmute, unearth, "{1}{B}: return it" ...), not a way to cast it
-    (c, v.unwrap_or_default().into_iter().filter(|w| alt::activated_label(&w.1.label)).collect())
+    (
+        c,
+        v.unwrap_or_default()
+            .into_iter()
+            .filter(|w| alt::use_of(&w.1).is_some_and(sim_core::hooks::CardUse::activated))
+            .collect(),
+    )
 }
 
 struct Probe {

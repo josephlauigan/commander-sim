@@ -58,6 +58,11 @@ fn sorcery(g: &Game, p: PlayerId, what: &str) -> Why {
 /// the abilities of p's permanent m named `nm` that this file provides, or None
 pub fn abilities(g: &Game, p: PlayerId, m: PermId, nm: &str) -> Option<Vec<PermAbility>> {
     Some(match nm {
+        "Koma, Cosmos Serpent" => vec![
+            ability("Sacrifice another Serpent: tap target permanent", koma_tap),
+            ability("Sacrifice another Serpent: Koma gains indestructible until end of turn", koma_shield),
+        ],
+        "Staff of Compleation" => vec![ability("{T}, pay 1 life: destroy target permanent you own", staff_destroy)],
         "Garth One-Eye" => vec![ability(
             "{T}: choose a card name (Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, Black Lotus), create a copy and cast it",
             garth_person,
@@ -115,6 +120,93 @@ pub fn abilities(g: &Game, p: PlayerId, m: PermId, nm: &str) -> Option<Vec<PermA
         }
         _ => return None,
     })
+}
+
+/// the rule of an ability's one target permanent
+fn one_perm(ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static) -> crate::state::AimRule {
+    crate::state::AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false, numbered: None }
+}
+
+// ------------------------------------------------------------------ Koma, Cosmos Serpent
+/// the person's Serpent to sacrifice for Koma, sacrificed; false: cancelled
+fn koma_cost(g: &mut Game, p: PlayerId, koma: PermId) -> Res<bool> {
+    let cands = crate::impls::t45_chulane_kinnan::serpents(g, p, koma);
+    let prompt = "Koma: sacrifice which other Serpent?";
+    let Some(s) = super::cards::pick_perm(g, p, "choose", prompt, &cands, Some("cancel"))? else { return Ok(false) };
+    crate::glog!(g, "    {} sacrifices {} (Koma)", pname(g, p), g.perm(s).name);
+    zones::die(g, s, "sac")?;
+    Ok(true)
+}
+
+fn koma_tap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if crate::impls::t45_chulane_kinnan::serpents(g, p, m).is_empty() {
+        return Ok(Some("There is no other Serpent to sacrifice.".into()));
+    }
+    let cols = crate::engine::values::colors_of(g, m);
+    let cands = super::cards::any_target(g, p, cols, &|_| true);
+    let prompt = "Koma: tap which permanent?";
+    let Some(t) = super::cards::pick_perm(g, p, "target", prompt, &cands, Some("cancel"))? else { return Ok(None) };
+    if !koma_cost(g, p, m)? {
+        return Ok(None);
+    }
+    let what = format!("Koma taps {}", g.perm(t).name);
+    let rule = one_perm(|_, _| true);
+    stack::ability_run_at(g, p, Some(m), None, &what, None, &[Target::Perm(t)], rule, |g, now, _| {
+        for &x in now {
+            if let Target::Perm(x) = x {
+                g.perm_mut(x).tapped = true;
+                crate::glog!(g, "    Koma taps {}", g.perm(x).name);
+            }
+        }
+        Ok(())
+    })?;
+    Ok(None)
+}
+
+fn koma_shield(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if crate::impls::t45_chulane_kinnan::serpents(g, p, m).is_empty() {
+        return Ok(Some("There is no other Serpent to sacrifice.".into()));
+    }
+    if !koma_cost(g, p, m)? {
+        return Ok(None);
+    }
+    stack::ability_run(g, p, Some(m), None, "Koma gains indestructible", Some(5.0), None, |g| {
+        if g.perm(m).on_bf {
+            crate::impls::partials::eot_kw(g, m, "indestructible");
+            crate::glog!(g, "    Koma gains indestructible");
+        }
+        Ok(())
+    })?;
+    Ok(None)
+}
+
+// ------------------------------------------------------------------ Staff of Compleation
+/// {T}, pay 1 life: destroy target permanent you own (one another player controls included)
+fn staff_destroy(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if let Some(why) = tap_ok(g, m, false) {
+        return Ok(Some(why));
+    }
+    if !crate::engine::mana::can_pay_life(g, p, 1) {
+        return Ok(Some("You can't pay 1 life.".into()));
+    }
+    let cols = crate::engine::values::colors_of(g, m);
+    let cands = super::cards::any_target(g, p, cols, &|n| g.perm(n).orig == p);
+    let prompt = "Staff of Compleation: destroy which permanent you own?";
+    let Some(t) = super::cards::pick_perm(g, p, "target", prompt, &cands, Some("cancel"))? else { return Ok(None) };
+    g.perm_mut(m).tapped = true;
+    crate::engine::life::lose_life(g, p, 1, Some(p), "pay", None)?;
+    crate::glog!(g, "  {} activates Staff of Compleation", pname(g, p));
+    let rule = one_perm(move |g, n| g.perm(n).orig == p);
+    stack::ability_run_at(g, p, Some(m), None, "destroy", None, &[Target::Perm(t)], rule, |g, now, _| {
+        for &x in now {
+            if let Target::Perm(x) = x {
+                zones::die(g, x, "destroy")?;
+            }
+        }
+        Ok(())
+    })?;
+    crate::engine::life::check_state(g)?;
+    Ok(None)
 }
 
 // ------------------------------------------------------------------ Garth One-Eye

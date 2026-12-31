@@ -431,17 +431,16 @@ pub fn cycling_cost(g: &Game, c: CardId) -> Option<(u32, &'static str)> {
 pub fn can_cycle(g: &Game, p: PlayerId, c: CardId) -> bool {
     cycling_cost(g, c).is_some()
         && hand_proper(g, p).contains(&c)
-        && !crate::impls::t6_stax::needle_stops(g, &g.db.get(c).name)
-        && !crate::engine::cast::abilities_locked(g, p)
+        && crate::engine::cast::use_allowed(g, p, c, "hand", Some(crate::hooks::CardUse::Ability))
 }
 
 /// can p cycle c now and pay its cost, colours included: a person's priority stops list it only then. `can_pay` is the
-/// AI's test (`cycle_options`); a person's `can_pay` counts only the floating pool, so a person is asked whether the pool
-/// and the untapped sources (which the person taps at the stop) can pay.
+/// AI's test (`cycle_options`); a person's `can_pay` counts only the floating pool, so a person is asked whether the pool,
+/// the untapped sources and their Treasures (which the person taps at the stop) can pay.
 pub fn cycle_ready(g: &Game, p: PlayerId, c: CardId) -> bool {
     let payable = |generic, pips| {
         if crate::human::is_human(g, p) {
-            crate::human::mana::can_tap_to_pay(g, p, generic, pips)
+            crate::human::mana::could_pay(g, p, generic, pips)
         } else {
             can_pay(g, p, generic, pips, false)
         }
@@ -476,7 +475,7 @@ fn cycle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     if !can_cycle(g, p, c) || !can_pay(g, p, generic, pips, false) {
         return Ok(vec![]);
     }
-    let act = Some(Action::Plan { f: cycle_go, arg: c.0 as i64 });
+    let act = Some(Action::Use { how: crate::hooks::CardUse::Ability, f: cycle_go, arg: c.0 as i64 });
     let cost = crate::human::mana::cost_text(generic, pips);
     if crate::human::is_human(g, p) {
         return Ok(vec![Opt { utility: 0.0, label: format!("Cycling {cost}: discard it, draw a card"), act }]);

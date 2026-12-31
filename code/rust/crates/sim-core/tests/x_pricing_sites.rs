@@ -224,9 +224,12 @@ fn a_planned_xtutor_x_is_priced_with_the_reducer_too() {
     let ls = lands(&mut g, P0, "Forest", 3, false);
     let c = hand(&mut g, P0, &["Green Sun's Zenith"])[0];
     g.player_mut(P0).plan_x = Some(3);
+    // (the library holds one green creature of mana value 3: finding it takes X = 3)
+    let w = take(&mut g, P0, "Eternal Witness");
+    g.player_mut(P0).library = vec![w];
     assert!(brain::do_cast(&mut g, P0, c, None).unwrap());
     assert_eq!(tapped(&g, &ls), 3);
-    assert_eq!(g.last_x, 3);
+    assert_eq!(g.player(P0).perms.iter().filter(|&&m| g.perm(m).name == "Eternal Witness").count(), 1);
 }
 
 #[test]

@@ -20,6 +20,12 @@ fn game() -> Game {
     }
     g
 }
+/// cast P's card and let it resolve: its targets are chosen as it is cast (`impls::slotted`), not as it resolves
+fn cast_now(g: &mut Game, name: &str, ctx: Ctx) {
+    let c = hand(g, P, &[name])[0];
+    cast::cast_card(g, P, c, "hand", ctx).unwrap();
+    stack::settle_stack(g).unwrap();
+}
 #[test]
 fn phased_permanents_do_not_charge_ward() {
     let mut g = game();
@@ -110,9 +116,7 @@ fn intervention_settles_all_target_wards_before_destroying_anything() {
     let mut g = game();
     let a = perm(&mut g, Q, "Thran Dynamo");
     let b = perm(&mut g, Q, "Kappa Cannoneer");
-    let c = card(&g, "Heliod's Intervention");
-    let f = g.registry.get(c).unwrap().resolve.unwrap();
-    f(&mut g, P, c, &Ctx { x: 2, rem_kind: Some("destroy"), ..Default::default() }).unwrap();
+    cast_now(&mut g, "Heliod's Intervention", Ctx { x: 2, rem_kind: Some("destroy"), ..Default::default() });
     assert!(g.perm(a).on_bf && g.perm(b).on_bf);
 }
 #[test]
@@ -120,11 +124,9 @@ fn repel_unpaid_ward_prevents_both_taps_and_the_draw() {
     let mut g = game();
     let a = token(&mut g, Q, 10);
     let b = perm(&mut g, Q, "Kappa Cannoneer");
-    let c = card(&g, "Repel the Darkness");
-    let f = g.registry.get(c).unwrap().resolve.unwrap();
     let n = g.player(P).hand.len();
     // the warded creature is the chosen target (left to choose, the AI names only what it can pay for)
-    f(&mut g, P, c, &Ctx { target: Some(b), ..Default::default() }).unwrap();
+    cast_now(&mut g, "Repel the Darkness", Ctx { target: Some(b), ..Default::default() });
     assert!(!g.perm(a).tapped && !g.perm(b).tapped);
     assert_eq!(g.player(P).hand.len(), n);
 }
@@ -133,9 +135,8 @@ fn strings_never_names_a_ward_it_cannot_pay() {
     let mut g = game();
     let a = token(&mut g, Q, 10);
     let b = perm(&mut g, Q, "Kappa Cannoneer");
-    let c = card(&g, "Hidden Strings");
-    let f = g.registry.get(c).unwrap().resolve.unwrap();
-    f(&mut g, P, c, &Ctx::default()).unwrap();
+    token(&mut g, R, 1); // (two targets are named as it is cast, CR 601.2c: a second one that has no ward)
+    cast_now(&mut g, "Hidden Strings", Ctx::default());
     assert!(g.perm(a).tapped && !g.perm(b).tapped);
 }
 #[test]
@@ -143,9 +144,7 @@ fn casualties_never_names_a_ward_it_cannot_pay() {
     let mut g = game();
     let a = perm(&mut g, Q, "Sol Ring");
     let b = perm(&mut g, Q, "Sauron, the Dark Lord");
-    let c = card(&g, "Casualties of War");
-    let f = g.registry.get(c).unwrap().resolve.unwrap();
-    f(&mut g, P, c, &Ctx::default()).unwrap();
+    cast_now(&mut g, "Casualties of War", Ctx::default());
     assert!(!g.perm(a).on_bf && g.perm(b).on_bf);
 }
 #[test]
@@ -153,8 +152,6 @@ fn casualties_selects_distinct_removals_when_one_permanent_has_two_types() {
     let mut g = game();
     let a = perm(&mut g, Q, "Platinum Angel");
     let b = perm(&mut g, Q, "Meren of Clan Nel Toth");
-    let c = card(&g, "Casualties of War");
-    let f = g.registry.get(c).unwrap().resolve.unwrap();
-    f(&mut g, P, c, &Ctx::default()).unwrap();
+    cast_now(&mut g, "Casualties of War", Ctx::default());
     assert!(!g.perm(a).on_bf && !g.perm(b).on_bf);
 }

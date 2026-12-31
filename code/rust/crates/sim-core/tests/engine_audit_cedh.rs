@@ -204,7 +204,6 @@ fn green_suns_zenith_shuffles_itself_into_library() {
 }
 
 #[test]
-#[ignore = "engine audit: dispel rejects sorcery and enchantment spells, open"]
 fn dispel_rejects_sorcery_and_enchantment_spells() {
     // Oracle: target instant spell; engine/stack.rs:2413.
     let g = game();
@@ -855,7 +854,6 @@ fn sylvan_library_does_not_trigger_from_an_upkeep_draw() {
 }
 
 #[test]
-#[ignore = "engine audit: teferi time raveler stops instants during opponents own upkeep, open"]
 fn teferi_time_raveler_stops_instants_during_opponents_own_upkeep() {
     let mut g = game();
     perm(&mut g, Q, "Teferi, Time Raveler");
@@ -928,7 +926,6 @@ fn sandstone_needle_is_sacrificed_after_second_use() {
 }
 
 #[test]
-#[ignore = "engine audit: person pyroblast can use destroy mode without a counter window, open"]
 fn person_pyroblast_can_use_destroy_mode_without_a_counter_window() {
     // Shared ctr-person gate also hits REB and Ertai; human/legal.rs:207.
     let mut g = game();
@@ -1002,7 +999,6 @@ fn on_stack(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> u32 {
 }
 
 #[test]
-#[ignore = "engine audit: misdirection can change a counterspells single stack target, open"]
 fn misdirection_can_change_a_counterspells_single_stack_target() {
     let mut g = game();
     let target = on_stack(&mut g, P, "Demonic Tutor", Ctx::default());
@@ -1016,7 +1012,6 @@ fn misdirection_can_change_a_counterspells_single_stack_target() {
 }
 
 #[test]
-#[ignore = "engine audit: commandeer normal resolution changes control of target spell, open"]
 fn commandeer_normal_resolution_changes_control_of_target_spell() {
     let mut g = game();
     let id = on_stack(&mut g, Q, "Sol Ring", Ctx::default());
@@ -1457,7 +1452,6 @@ fn person_chord_can_convoke_with_summoning_sick_creatures() {
 }
 
 #[test]
-#[ignore = "engine audit: person louisoix can target an activated ability, open"]
 fn person_louisoix_can_target_an_activated_ability() {
     let mut g = game();
     let source = perm(&mut g, Q, "Thrasios, Triton Hero");
@@ -1470,7 +1464,6 @@ fn person_louisoix_can_target_an_activated_ability() {
 }
 
 #[test]
-#[ignore = "engine audit: person flare of duplication copies a spell, open"]
 fn person_flare_of_duplication_copies_a_spell() {
     let mut g = game();
     on_stack(&mut g, P, "Brainstorm", Ctx::default());
@@ -1483,7 +1476,6 @@ fn person_flare_of_duplication_copies_a_spell() {
 }
 
 #[test]
-#[ignore = "engine audit: person deflecting swat can target a counterspell, open"]
 fn person_deflecting_swat_can_target_a_counterspell() {
     let mut g = game();
     let spell = on_stack(&mut g, P, "Demonic Tutor", Ctx::default());

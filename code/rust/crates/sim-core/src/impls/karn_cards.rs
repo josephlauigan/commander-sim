@@ -12,9 +12,11 @@
 
 use super::common::{WalkerAb, best_opp_nonland, make_powerstone, walker};
 use crate::cards::{CardDb, Colors, Types};
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
+use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, colors_of, epow, indestructible, ptypes, pval, untargetable};
@@ -44,7 +46,7 @@ fn ability(utility: f64, label: &str, src: PermId, f: crate::hooks::AbilityFn, a
 
 /// an artifact permanent (a token made as an artifact creature has "artifact" among its types)
 pub fn is_art(g: &Game, m: PermId) -> bool {
-    ptypes(g, m).has(Types::ARTIFACT) || g.perm(m).ttypes.contains(&"artifact")
+    ptypes(g, m).has(Types::ARTIFACT)
 }
 
 /// every live nonland permanent, with its controller (lands are listed apart, in `Player::lands`)
@@ -58,7 +60,7 @@ fn all_perms(g: &Game) -> Vec<(PlayerId, PermId)> {
 }
 
 fn mv(g: &Game, m: PermId) -> i32 {
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc as i32)
+    crate::engine::values::mv_of(g, m) as i32
 }
 
 /// what losing m is worth: its value to removal, with a floor (a mana rock or a token still counts for something)
@@ -119,7 +121,7 @@ impl Wipe {
 /// what the opponents lose and what p loses to this wipe, `skip` (the wipe's own source, gone first) aside
 pub fn eval(g: &Game, p: PlayerId, w: Wipe, skip: Option<PermId>) -> (f64, f64) {
     let (mut ol, mut ml) = (0.0, 0.0);
-    for (q, m) in all_perms(g) {
+    for (q, m) in looked_at(g, w) {
         if Some(m) == skip || !w.removes(g, m) {
             continue;
         }
@@ -131,6 +133,15 @@ pub fn eval(g: &Game, p: PlayerId, w: Wipe, skip: Option<PermId>) -> (f64, f64) 
         }
     }
     (ol, ml)
+}
+
+/// what wipe `w` looks at: the nonland permanents, and for the Disk ("all artifacts ... and enchantments") the lands that are either
+fn looked_at(g: &Game, w: Wipe) -> Vec<(PlayerId, PermId)> {
+    let mut out = all_perms(g);
+    if w == Wipe::Disk {
+        out.extend(crate::engine::removal::typed_lands(g));
+    }
+    out
 }
 
 /// the utility of a wipe with this swing (on brain.wipe_options' scale)
@@ -158,13 +169,18 @@ pub fn run(g: &mut Game, p: PlayerId, w: Wipe, skip: Option<PermId>) -> Res {
 
 fn run_inner(g: &mut Game, _p: PlayerId, w: Wipe, skip: Option<PermId>) -> Res {
     let doomed: Vec<PermId> =
-        all_perms(g).into_iter().map(|x| x.1).filter(|&m| Some(m) != skip && w.hits(g, m)).collect();
+        looked_at(g, w).into_iter().map(|x| x.1).filter(|&m| Some(m) != skip && w.hits(g, m)).collect();
     for m in doomed {
         if g.over {
             break;
         }
         if live(g, m) {
             let nm = name_of(g, m).to_string();
+            let q = g.perm(m).owner;
+            if g.player(q).lands.contains(&m) && !g.player(q).perms.contains(&m) {
+                crate::impls::fixes::destroy_land(g, q, m)?;
+                continue;
+            }
             die(g, m, if w.sacrifices() { "sac" } else { "destroy" })?;
             if !g.perm(m).on_bf {
                 crate::glog!(g, "      {} ({}) is removed by {}", nm, g.player(g.perm(m).owner).name, w.label());
@@ -287,25 +303,37 @@ pub(crate) fn stone_mark(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Re
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    ability_run_w(g, p, Some(src), None, "fate counter", None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy && crate::human::is_human(g, p) {
-            // "you may choose a new target for the copy"
-            let now = crate::human::karn::targets(g, p);
-            let prompt = "The copy of Oblivion Stone's ability: a fate counter on which permanent?";
-            if !now.is_empty()
-                && let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    ability_run_w(
+        g,
+        p,
+        Some(src),
+        None,
+        "fate counter",
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::permanent),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy && crate::human::is_human(g, p) {
+                // "you may choose a new target for the copy"
+                let now = crate::human::karn::targets(g, p);
+                let prompt = "The copy of Oblivion Stone's ability: a fate counter on which permanent?";
+                if !now.is_empty()
+                    && let Some(x) =
+                        crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if live(g, t) {
-            let n = fate(g, t) + 1;
-            g.perm_mut(t).data.set(DataKey::Fate, Val::Int(n));
-            crate::glog!(g, "    a fate counter on {} (Oblivion Stone)", name_of(g, t));
-        }
-        Ok(())
-    })?;
+            if live(g, t) {
+                let n = fate(g, t) + 1;
+                g.perm_mut(t).data.set(DataKey::Fate, Val::Int(n));
+                crate::glog!(g, "    a fate counter on {} (Oblivion Stone)", name_of(g, t));
+            }
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 
@@ -740,15 +768,22 @@ fn portal_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != owner(g, src) || !live(g, src) || portal_pick(g, p).is_none() {
         return Ok(());
     }
-    if !trigger_window(g, p, Some(src), "reanimate a creature from a graveyard", Some(6.0))? {
-        return Ok(());
-    }
-    let picked = if crate::human::is_human(g, p) {
-        crate::human::triggers_t1::portal_pick(g, p)? // the person chooses the creature card
-    } else {
-        portal_pick(g, p)
+    let found = |g: &Game| -> Vec<Tgt> {
+        let pls = g.players.iter().filter(|q| q.alive || q.id == p);
+        pls.flat_map(|q| q.gy.iter().filter(|&&c| g.db.get(c).creature).map(move |&c| Tgt::Card(c, q.id))).collect()
     };
-    let Some((c, o)) = picked else { return Ok(()) };
+    let legal = |g: &Game, t: Tgt| found(g).contains(&t);
+    let prompt = "Portal to Phyrexia: put which creature card onto the battlefield?";
+    let slot = Slot::one(prompt, &found, &legal);
+    let ai = |g: &Game| portal_pick(g, p).map(|(c, o)| TrigChoice::of(Tgt::Card(c, o)));
+    let what = "reanimate a creature from a graveyard";
+    let Some(ch) = target_window(g, p, Some(src), what, Some(6.0), &Spec::single(&slot), &ai)? else {
+        return Ok(());
+    };
+    let Some((c, o)) = ch.targets.first().and_then(|&(_, t)| if let Tgt::Card(c, o) = t { Some((c, o)) } else { None })
+    else {
+        return Ok(());
+    };
     let pl = g.player_mut(o);
     let Some(i) = pl.gy.iter().position(|&x| x == c) else { return Ok(()) };
     pl.gy.remove(i);
@@ -834,8 +869,15 @@ fn obelisk_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     g.perm_mut(src).tapped = true;
     die(g, src, "sac")?;
-    if ability_window(g, p, Some(src), "destroy target permanent", Some(6.0), Some(t))?
-        && live(g, t)
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "destroy target permanent",
+        Some(6.0),
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::permanent),
+    )? && live(g, t)
         && !untargetable(g, t)
     {
         crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
@@ -1090,7 +1132,7 @@ fn leveler_unearth_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
     Ok(vec![Opt {
         utility: u,
         label: "unearth Cityscape Leveler".into(),
-        act: Some(Action::Plan { f: leveler_unearth, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::SorceryAbility, f: leveler_unearth, arg: c.0 as i64 }),
     }])
 }
 
@@ -1173,7 +1215,7 @@ pub fn ugin_token_left(g: &mut Game, m: PermId) {
     }
 }
 
-fn ugin_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn ugin_target(g: &Game, p: PlayerId) -> Option<PermId> {
     best_opp_nonland(g, p, |x| !colors_of(g, x).is_empty() && !indestructible(g, x)).filter(|&t| pval(g, t) >= 3.0)
 }
 
@@ -1187,7 +1229,7 @@ fn ugin_minus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 
 /// −3: destroy target permanent that's one or more colours
 fn ugin_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = ugin_target(g, p) {
+    for t in super::common::aimed_perms(g, p, |g| ugin_target(g, p).into_iter().collect()) {
         crate::glog!(g, "    Ugin destroys {}", name_of(g, t));
         crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
     }

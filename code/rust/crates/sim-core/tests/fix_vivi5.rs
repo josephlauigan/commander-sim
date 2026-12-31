@@ -11,7 +11,7 @@
 use sim_core::ai::{act, brain, guards};
 use sim_core::control::{Answer, Human, Request};
 use sim_core::engine::pool::Kind;
-use sim_core::engine::{cast, combat, life, turn, zones};
+use sim_core::engine::{cast, combat, life, stack, turn, zones};
 use sim_core::hooks::{Action, Opt};
 use sim_core::ids::{CardId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game, Step, Val};
@@ -583,9 +583,13 @@ fn rows() -> Vec<Row> {
             "Dualcaster Mage",
             Call(
                 |g, c| {
-                    let spell = card(g, "Divination");
+                    // (the person picks the spell to copy as the enters trigger resolves, so one is on the stack. No test
+                    // body resolves it: one that can't be countered, and whose copy does nothing to p)
+                    let spell = card(g, "Abrupt Decay");
+                    let it = stack::spell_item(g, Q, spell, Ctx::default(), 3.0);
+                    g.stack.push(it);
                     g.player_mut(P).mana.add(Kind::R, 3);
-                    sim_core::human::urdragon::dualcaster_flash(g, P, c, spell, None)?;
+                    sim_core::human::urdragon::dualcaster_flash(g, P, c)?;
                     Ok(())
                 },
                 true,

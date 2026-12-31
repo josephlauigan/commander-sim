@@ -10,6 +10,7 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::vondam_elspeth::may_target;
 use crate::state::{Ctx, Game};
 use crate::sym::intern;
+use std::cell::Cell;
 
 /// "you may pay": p is asked, and pays from their floating mana and untapped sources. False when they can't or won't.
 pub fn may_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, what: &str, prompt: &str) -> Res<bool> {
@@ -144,7 +145,6 @@ pub fn tap_creatures(g: &mut Game, p: PlayerId, what: &str) -> Res {
 pub fn cast_free(g: &mut Game, p: PlayerId, c: CardId, owner: Option<PlayerId>) -> Res<bool> {
     let Some((mut ctx, costs)) = super::triggers_t1::free_cast(g, p, c)? else { return Ok(false) };
     ctx.owner = owner;
-    g.last_x = 0;
     let cast = crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |h| {
         super::specs::pay_costs(h, p, c, &costs)?;
         crate::glog!(h, "    {} casts {} without paying its mana cost", h.player(p).name, h.db.get(c).name);
@@ -221,7 +221,10 @@ pub fn kor_haven(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<String>> {
         return Ok(None);
     }
     let cd = g.perm(l).card();
-    stack::ability_run_w(g, p, None, Some(cd), "prevent its combat damage", None, Some(t), 0.0, |g, _| {
+    let at = Cell::new(t);
+    let aim = stack::aim_cell(&at, move |g, n| attackers(g, p).contains(&n));
+    stack::ability_run_w(g, p, None, Some(cd), "prevent its combat damage", None, aim, 0.0, |g, _| {
+        let t = at.get();
         if stands(g, t) {
             g.perm_mut(t).eot_kw.push(crate::engine::repl::NO_COMBAT_DAMAGE);
             crate::glog!(g, "    Kor Haven: {} deals no combat damage this turn", g.perm(t).name);
@@ -265,8 +268,11 @@ pub fn cromat(g: &mut Game, p: PlayerId, m: PermId, k: usize) -> Res<Option<Stri
     }
     let what =
         ["destroy it", "flying until end of turn", "+1/+1 until end of turn", "on top of its owner's library"][k];
-    stack::ability_run_w(g, p, Some(m), None, what, None, target, 0.0, |g, _| {
-        match (k, target) {
+    // (only the first ability targets: the others are on the source)
+    let at = Cell::new(target.unwrap_or(m));
+    let aim = target.and_then(|_| stack::aim_cell(&at, move |g, n| fighting_with(g, p, m).contains(&n)));
+    stack::ability_run_w(g, p, Some(m), None, what, None, aim, 0.0, |g, _| {
+        match (k, target.map(|_| at.get())) {
             (0, Some(t)) if stands(g, t) => {
                 zones::die(g, t, "destroy")?;
             }
@@ -294,7 +300,10 @@ pub fn sisters(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
     if !crate::engine::ward::pay_ward(g, p, t)? {
         return Ok(None);
     }
-    stack::ability_run_w(g, p, Some(m), None, "exile it", None, Some(t), 0.0, |g, _| {
+    let at = Cell::new(t);
+    let aim = stack::aim_cell(&at, move |g, n| fighting_with(g, p, m).contains(&n));
+    stack::ability_run_w(g, p, Some(m), None, "exile it", None, aim, 0.0, |g, _| {
+        let t = at.get();
         if stands(g, t) {
             let (d, name) = (g.perm(t).owner, g.perm(t).name);
             *g.player_mut(d).lost_names.entry(name).or_insert(0) += 1;

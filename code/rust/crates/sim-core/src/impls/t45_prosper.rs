@@ -83,8 +83,7 @@ fn opps(g: &Game, p: PlayerId) -> Vec<PlayerId> {
 
 /// a permanent that is an artifact (its card's type, or an artifact token: Servo, Thopter)
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 use super::line_check::bf as on_bf;
@@ -245,7 +244,13 @@ fn fireball_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     if !can_pay(g, p, 2, "", false) {
         return Ok(vec![]);
     }
-    Ok(vec![plan(0.8, format!("{FIREBALL} (foretell)"), fireball_foretell, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        0.8,
+        format!("{FIREBALL} (foretell)"),
+        crate::hooks::CardUse::Foretell,
+        fireball_foretell,
+        c.0 as i64,
+    )])
 }
 
 fn fireball_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -474,7 +479,7 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     got.sort_by(|a, b| card_worth(g, o, b.0, false).total_cmp(&card_worth(g, o, a.0, false)));
     let person = crate::human::is_human(g, o);
     for (c, q) in got {
-        if g.over || !g.player(o).alive || g.db.get(c).land || !castable(g, o, c, "lib") {
+        if g.over || !g.player(o).alive || g.db.get(c).land || !castable(g, o, c, "exile") {
             continue;
         }
         if person {
@@ -497,7 +502,6 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         let Some(i) = g.player(q).exile.iter().position(|&x| x == c) else { continue };
         g.player_mut(q).exile.remove(i);
         mark_exile_cast(g, o, c);
-        g.last_x = 0; // cast free: X is 0
         crate::glog!(g, "    {} casts {} free (Etali)", pname(g, o), cname(g, c));
         let ctx = Ctx { owner: (q != o).then_some(q), ..crate::engine::cast::spell_targets(g, o, c, None) };
         crate::engine::cast::clear_mana_record(g);
@@ -580,7 +584,6 @@ fn ignite_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
             if !castable(g, p, c, "hand") {
                 continue;
             }
-            g.last_x = 0;
             crate::glog!(g, "    {} casts {} free (Ignite the Future)", pname(g, p), cname(g, c));
             let ctx = crate::engine::cast::spell_targets(g, p, c, None);
             cast_card(g, p, c, "hand", ctx)?;
@@ -600,11 +603,8 @@ fn master_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), "fabricate 3", None)? || !live(g, src) {
         return Ok(());
     }
-    let pl = g.player(o);
-    let fodder = pl.treasures
-        + pl.clues
-        + pl.foods
-        + pl.perms.iter().filter(|&&x| x != src && live(g, x) && is_artifact(g, x)).count() as u32;
+    let others = crate::engine::values::artifact_perms(g, o).filter(|&x| x != src).count() as u32;
+    let fodder = crate::engine::values::artifact_tokens(g, o) + others;
     if fodder >= 2 {
         repl::put_plus(g, src, 3);
         crate::glog!(g, "    fabricate 3: three +1/+1 counters");
@@ -753,6 +753,7 @@ fn ardent_ping(g: &mut Game, src: Src, n: i32) -> Res {
         for q in opps(g, o) {
             lose_life(g, q, 1, Some(o), "triggers", None)?;
         }
+        crate::engine::life::check_state(g)?; // between two of the triggers
     }
     Ok(())
 }

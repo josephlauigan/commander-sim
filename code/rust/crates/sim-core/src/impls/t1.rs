@@ -1,12 +1,12 @@
 //! Python's `cards/impl/t1.py`: the Tier 1 pool decks (Isshin, Lathril, Light-Paws, Tatyova, Teysa).
 
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{bolt_something_from, cast_card, on_cast};
+use crate::engine::cast::bolt_something_from;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{commander_out, epow, etgh, has_type, once_per_turn, pval, subtypes, threat, untargetable};
 use crate::engine::zones::take_found;
@@ -18,7 +18,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Sacrificed, Src};
 use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{DataKey, Game, PermData, Val};
+use crate::state::{Ctx, DataKey, Game, PermData, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
@@ -913,7 +913,16 @@ fn timberwatch_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
     g.perm_mut(src).tapped = true;
     let Some(t) = first_max(&atk, |m| (g.perm(m).fly || g.perm(m).is_cmd, epow(g, m))) else { return Ok(true) };
     let name = format!("{} gets +{x}/+{x}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &name, None, Some(t))? && controls(g, p, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &name,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && controls(g, p, t)
+    {
         eot(g, t, x, x);
     }
     Ok(true)
@@ -1144,8 +1153,9 @@ fn lightpaws(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// {W}: return to hand, recast for W: each cast re-triggers Light-Paws for a one-mana Aura
 fn ward_loop(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let lp = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == LIGHT_PAWS));
-    if post.is_none() || !lp || !can_pay(g, p, 0, "WW", false) {
-        return Ok(vec![]);
+    let ward = g.perm(src).cd.unwrap();
+    if post.is_none() || !lp || !can_pay(g, p, 0, "WW", false) || !crate::engine::cast::castable(g, p, ward, "hand") {
+        return Ok(vec![]); // (a recast that is forbidden gains nothing)
     }
     let have = aura_names(g, p);
     if !g.player(p).library.iter().any(|&c| {
@@ -1171,11 +1181,9 @@ fn ward_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     leave(g, src)?;
     crate::engine::zones::to_zone_card(g, src, crate::engine::zones::Zone::Hand);
     let c = g.perm(src).cd.unwrap();
-    if !pay_spell(g, p, c, 0, "W", false)? {
-        return Ok(true);
-    }
     if g.player(p).hand.contains(&c) {
-        cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
+        let pay = |h: &mut Game| pay_spell(h, p, c, 0, "W", false);
+        let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?;
     }
     Ok(true)
 }
@@ -1237,7 +1245,7 @@ fn eidolon_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
 fn archon_sg(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
     if g.perm(m).owner == o
-        && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ENCHANTMENT))
+        && crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT)
         && trigger_window(g, o, Some(src), "create a 2/2 flying Pegasus", None)?
     {
         let spec = Tokens {
@@ -1802,11 +1810,9 @@ fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 6.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+    let Some((p, _)) = crate::engine::stack::cast_window(g, p, c, "escape", Ctx::default(), 6.0, vec![])? else {
         return Ok(true);
-    }
+    };
     enter(g, p, c, Enter { was_cast: true, escaped: true, ..Enter::default() })?;
     Ok(true)
 }

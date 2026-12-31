@@ -387,7 +387,17 @@ fn captivating_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
         g.perm_mut(m).tapped = true;
     }
     let label = format!("gain control of {}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &label, Some(5.0), Some(t))? && live(g, t) && owner(g, t) != p {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        Some(5.0),
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && live(g, t)
+        && owner(g, t) != p
+    {
         take_as_vampire(g, p, t, CAPTIVATING)?;
     }
     Ok(true)
@@ -533,12 +543,16 @@ fn emeritus_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
 }
 
 fn emeritus_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 1, "B", false) || !pay(g, p, 1, "B", false)? {
+    if !g.perm(src).data.truthy(DataKey::Prepared)
+        || !crate::impls::mine::copy_allowed(g, p, "Demonic Tutor")
+        || !can_pay(g, p, 1, "B", false)
+        || !pay(g, p, 1, "B", false)?
+    {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    crate::impls::mine::cast_copy_with(g, p, None, Some("Demonic Tutor"), false, 5.0, &mut |g| {
-        tutor(g, p, "any", "Demonic Tutor")
+    crate::impls::mine::cast_copy_with(g, p, None, Some("Demonic Tutor"), false, 5.0, &mut |g, who| {
+        tutor(g, who, "any", "Demonic Tutor")
     })?;
     Ok(true)
 }
@@ -626,7 +640,10 @@ fn new_blood_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 fn new_blood_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let t = ctx.target.filter(|&t| live(g, t) && g.is_creature(t) && owner(g, t) != p).or_else(|| steal_pick(g, p));
+    let t = match ctx.target {
+        Some(t) => Some(t).filter(|&t| live(g, t) && g.is_creature(t)),
+        None => steal_pick(g, p),
+    };
     if let Some(t) = t {
         take_as_vampire(g, p, t, NEW_BLOOD)?;
     }
@@ -679,7 +696,7 @@ fn wrath_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 
 // ------------------------------------------------------------------ Sorin, Imperious Bloodlord
 /// +1's target: the creature of p's that will use deathtouch and lifelink best (a Vampire, the biggest attacker)
-fn sorin_plus_pick(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn sorin_plus_pick(g: &Game, p: PlayerId) -> Option<PermId> {
     let cs: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
     max_by(&cs, |m| epow(g, m) as f64 + if vampire(g, m) { 2.0 } else { 0.0 })
 }
@@ -691,7 +708,8 @@ fn sorin_plus_v(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 
 /// +1: target creature you control gains deathtouch and lifelink until end of turn; a Vampire gets a +1/+1 counter
 fn sorin_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let Some(t) = sorin_plus_pick(g, p) else { return Ok(()) };
+    let pick = |g: &Game| sorin_plus_pick(g, p).into_iter().collect();
+    let Some(&t) = super::common::aimed_perms(g, p, pick).first() else { return Ok(()) };
     eot_kw(g, t, "deathtouch");
     eot_kw(g, t, "lifelink");
     if vampire(g, t) {
@@ -745,13 +763,34 @@ fn sorin_sac(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         return Ok(());
     }
     die(g, f, intern("sac"))?;
-    if !trigger_window(g, p, Some(src), "3 damage to any target and gain 3 life", None)? {
-        return Ok(());
-    }
-    match sorin_hit(g, p) {
-        Some((Hit::Face(q), _)) => lose_life(g, q, 3, Some(p), "burn", Some(true))?,
-        Some((Hit::Creature(m), _)) => drop(crate::engine::life::removal_damage(g, p, Some(src), m, 3, None)?),
-        None => {}
+    // the reflexive trigger: its target is named as it is put on the stack, before anyone responds (CR 603.3d, 603.12)
+    let colors = crate::engine::values::colors_of(g, src);
+    let cands = move |g: &Game| -> Vec<Tgt> {
+        crate::human::choices::damage_targets(g, p, colors).into_iter().map(Tgt::from).collect()
+    };
+    let legal = move |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Sorin, Imperious Bloodlord: 3 damage to which target?", &cands, &legal);
+    let ai = |g: &Game| {
+        sorin_hit(g, p).map(|(h, _)| {
+            TrigChoice::of(match h {
+                Hit::Face(q) => Tgt::Player(q),
+                Hit::Creature(m) => Tgt::Perm(m),
+            })
+        })
+    };
+    let name = "3 damage to any target and gain 3 life";
+    let Some(c) = target_window(g, p, Some(src), name, None, &Spec::single(&slot), &ai)? else { return Ok(()) };
+    let Some(&(_, t)) = c.targets.first() else { return Ok(()) };
+    let person = crate::human::is_human(g, p);
+    match t {
+        Tgt::Perm(m) if person => {
+            let t = crate::human::Target::Perm(m);
+            let by = crate::human::choices::by(g, Some(src));
+            crate::human::choices::apply_damage_by(g, p, t, 3, "Sorin, Imperious Bloodlord", "burn", by)?;
+        }
+        Tgt::Perm(m) => drop(crate::engine::life::removal_damage(g, p, Some(src), m, 3, None)?),
+        Tgt::Player(q) => lose_life(g, q, 3, Some(p), "burn", Some(true))?,
+        _ => return Ok(()),
     }
     gain(g, p, 3)
 }
@@ -787,8 +826,9 @@ static SORIN_ABS: [WalkerAb; 3] = [
 /// p's permanents: the battlefield's, the lands and the Treasure / Clue / Food / Blood tokens
 fn permanents(g: &Game, p: PlayerId) -> u32 {
     let pl = g.player(p);
-    let perms = pl.perms.iter().filter(|&&m| live(g, m)).count() as u32;
-    perms + pl.lands.len() as u32 + pl.treasures + pl.clues + pl.foods + pl.bloods
+    let lands = pl.lands.iter().filter(|l| !pl.perms.contains(l)); // (an animated land is in both lists)
+    let perms = pl.perms.iter().chain(lands).filter(|&&m| live(g, m)).count() as u32;
+    perms + crate::engine::values::artifact_tokens(g, p)
 }
 
 /// ascend: the city's blessing once you control ten permanents (kept on the Prophet)

@@ -1316,7 +1316,9 @@ fn scepter_mental_misstep_reads_the_copys_mana_value() {
         hand(&mut g, Q, &["Mental Misstep"]);
         g.player_mut(Q).hand.rotate_right(1);
         pool(&mut g, Q, "U");
-        responder(&mut g, Q, imprint, 2, imprint);
+        // (the first stop that names it is the copy being cast: the Scepter's ability on the stack is no stop, as a
+        // Misstep can't answer an ability)
+        responder(&mut g, Q, imprint, 1, imprint);
         let _ = use_perm(&mut g, P, s);
         settle(&mut g);
         if hit {

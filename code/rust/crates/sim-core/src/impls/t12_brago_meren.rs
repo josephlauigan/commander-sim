@@ -59,9 +59,7 @@ use crate::engine::removal::{apply_removal, apply_wipe};
 use crate::engine::stack::{ability_window, ability_window_card, flush_triggers, queue_triggers, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, epow, protected_from, pval, untargetable};
-use crate::engine::zones::{
-    Enter, bounce, die, draw, enter, enter_token_copy, exile_perm, exile_perm_keep_cmd, max_by, min_by,
-};
+use crate::engine::zones::{Enter, bounce, die, draw, enter, exile_perm, exile_perm_keep_cmd, max_by, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -69,7 +67,7 @@ use crate::impls::combos::casts_in_a_row;
 use crate::impls::combos::{Combo, Ready};
 use crate::impls::common::{AURA, AuraSpec, aura, is_land_object, may_be_targeted, person_targets};
 use crate::impls::line_check as check;
-use crate::impls::t2::{blink, blink_value};
+use crate::impls::t2::{blink_value, etb_again_value};
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Step, Val};
 use crate::sym::Sym;
 
@@ -244,6 +242,21 @@ fn agent_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
+    if crate::human::is_human(g, o) {
+        // "target permanent": whichever the person names, mandatory
+        let cols = crate::engine::values::colors_of(g, src);
+        let cands = crate::human::cards::any_target(g, o, cols, &|_| true);
+        let prompt = "Agent of Treachery: gain control of which permanent?";
+        let Some(t) = crate::human::cards::pick_perm(g, o, "target", prompt, &cands, None)? else { return Ok(()) };
+        if trigger_window(g, o, Some(src), "gain control of target permanent", Some(6.0))?
+            && g.perm(t).on_bf
+            && crate::engine::values::may_target(g, o, cols, t)
+            && g.perm(t).owner != o
+        {
+            crate::engine::control::steal(g, o, t, Duration::Permanent)?;
+        }
+        return Ok(());
+    }
     if agent_pick(g, o).is_none() {
         return Ok(());
     }
@@ -314,8 +327,15 @@ fn relic_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let t = (arg >= 0).then(|| PermId(arg as u32));
     die(g, src, "sac")?;
-    if ability_window(g, p, Some(src), "put a stun counter on a tapped creature", None, t)?
-        && let Some(t) = t.filter(|&t| live(g, t) && g.perm(t).tapped)
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "put a stun counter on a tapped creature",
+        None,
+        t.as_mut().and_then(|t| crate::engine::stack::aim(t, |g, n| g.is_creature(n) && g.perm(n).tapped)),
+    )? && let Some(t) = t.filter(|&t| live(g, t) && g.perm(t).tapped)
     {
         let n = g.perm(t).data.int(DataKey::Stun);
         g.perm_mut(t).data.set(DataKey::Stun, Val::Int(n + 1));
@@ -522,7 +542,7 @@ fn flicker_picks(g: &Game, p: PlayerId) -> Vec<(f64, PermId)> {
             live(g, m)
                 && !x.token
                 && x.orig == p
-                && (g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
         })
         .map(|m| {
             let x = g.perm(m);
@@ -536,14 +556,45 @@ fn flicker_picks(g: &Game, p: PlayerId) -> Vec<(f64, PermId)> {
     v
 }
 
+/// the AI's targets as it casts Ghostly Flicker: the two worth the most to exile and return (`impls::slotted`)
+pub(crate) fn flicker_spell_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let named = ctx.target.into_iter();
+    let picks = named.chain(flicker_picks(g, p).into_iter().map(|x| x.1));
+    (vec![], picks.map(|m| (Some(m), None)).collect())
+}
+
+/// the second permanent a Ghostly Flicker that saves `m` exiles: the best other one worth it, else the least valuable
+/// (a land first: it comes back untapped)
+pub(crate) fn flicker_second(g: &Game, p: PlayerId, m: PermId) -> Option<PermId> {
+    if let Some(x) = flicker_picks(g, p).into_iter().map(|x| x.1).find(|&x| x != m) {
+        return Some(x);
+    }
+    let lands = g.player(p).lands.iter().copied().filter(|&x| x != m && live(g, x));
+    let mut lands: Vec<PermId> = lands.collect();
+    lands.sort_by_key(|&x| !g.perm(x).tapped);
+    let others = g.player(p).perms.iter().copied().filter(|&x| {
+        x != m && live(g, x) && !g.perm(x).token && (g.is_creature(x) || ptypes_has(g, x, Types::ARTIFACT))
+    });
+    lands.first().copied().or_else(|| min_by(&others.collect::<Vec<_>>(), |x| pval(g, x)))
+}
+
+fn ptypes_has(g: &Game, m: PermId, t: Types) -> bool {
+    crate::engine::values::ptypes(g, m).has(t)
+}
+
 /// Exile two target artifacts, creatures, and/or lands you control, then return those cards to the battlefield under
 /// your control.
-fn flicker_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let ms: Vec<PermId> = flicker_picks(g, p).into_iter().map(|x| x.1).collect();
+fn flicker_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let ms: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
     together(g, |g| {
         for m in ms {
             if live(g, m) {
-                blink(g, p, m)?;
+                crate::impls::t2::blink_to(g, p, m, true)?; // "under your control"
             }
         }
         Ok(())
@@ -766,7 +817,7 @@ pub fn resonator_wants(g: &Game, q: PlayerId, it: &StackItem) -> bool {
         return false;
     }
     let from = it.ctx.source.filter(|&m| g.perm(m).owner == q && !is_named(g, m, RESONATOR));
-    let bv = from.map_or(0.0, |m| blink_value(g, q, m) as f64);
+    let bv = from.map_or(0.0, |m| etb_again_value(g, q, m) as f64);
     it.imp.max(bv) >= 4.0
 }
 
@@ -1025,7 +1076,7 @@ fn diviner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let Some(best) = max_by(&back, |x| pval(g, x)) else { return Ok(()) };
     let Some(cd) = g.perm(best).cd else { return Ok(()) };
     crate::glog!(g, "    {DIVINER}: a token copy of {}", cname(g, cd));
-    enter_token_copy(g, p, cd)?;
+    crate::engine::zones::enter_copy_of(g, p, best, None)?;
     Ok(())
 }
 

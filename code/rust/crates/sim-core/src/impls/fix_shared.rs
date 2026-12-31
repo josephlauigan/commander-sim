@@ -326,7 +326,13 @@ fn launcher_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             return Ok(false);
         }
         launcher_spent(g, m);
-        if ability_window(g, p, Some(m), "1 damage", Some(5.0), Some(x))? && g.perm(x).on_bf {
+        let mut x = x;
+        let still = move |g: &Game, n: PermId| {
+            choices::damage_targets(g, p, crate::engine::values::colors_of(g, m)).contains(&Target::Perm(n))
+        };
+        if ability_window(g, p, Some(m), "1 damage", Some(5.0), crate::engine::stack::aim(&mut x, still))?
+            && g.perm(x).on_bf
+        {
             removal_damage(g, p, Some(m), x, 1, None)?;
         }
         check_state(g)?;
@@ -350,8 +356,18 @@ fn person_launch(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
         return Ok(false);
     }
     launcher_spent(g, m);
-    let tp = if let Tgt::Perm(x) = t { Some(x) } else { None };
-    ability_run_w(g, p, Some(m), None, "1 damage", None, tp, 0.0, |g, _| ping(g, p, m, t, 1))?;
+    let at = std::cell::Cell::new(if let Tgt::Perm(x) = t { x } else { m });
+    let still = move |g: &Game, n: PermId| {
+        choices::damage_targets(g, p, crate::engine::values::colors_of(g, m)).contains(&Target::Perm(n))
+    };
+    let aim = match t {
+        Tgt::Perm(_) => crate::engine::stack::aim_cell(&at, still),
+        _ => None,
+    };
+    ability_run_w(g, p, Some(m), None, "1 damage", None, aim, 0.0, |g, _| {
+        let t = if let Tgt::Perm(_) = t { Tgt::Perm(at.get()) } else { t };
+        ping(g, p, m, t, 1)
+    })?;
     check_state(g)?;
     Ok(true)
 }

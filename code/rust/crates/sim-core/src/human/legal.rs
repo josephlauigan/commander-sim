@@ -3,7 +3,7 @@
 
 use super::{Target, mana};
 use crate::cards::Types;
-use crate::engine::values::{colors_of, epow, etgh, protected_from, untargetable};
+use crate::engine::values::{colors_of, epow, etgh};
 use crate::engine::{self, cast, hooks};
 use crate::hooks::Event;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -253,8 +253,16 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.land {
         return Some(format!("{name} is a land: play it as your land drop instead."));
     }
+    use crate::human::redirect::{BOLT_BEND, COMMANDEER, IMPS, MISDIRECTION, REDIRECT_LIGHTNING};
+    if matches!(&*d.name, COMMANDEER | MISDIRECTION | IMPS | BOLT_BEND | REDIRECT_LIGHTNING) {
+        return Some(format!("{} targets a spell: cast it in response to one.", d.name));
+    }
     // (Icy Reception and Amazing Acrobatics have a mode that counters nothing)
-    if d.tag(Tag::Ctr) && !matches!(&*name, "Icy Reception" | "Amazing Acrobatics") {
+    if d.tag(Tag::Ctr) && !d.creature && !matches!(&*name, "Icy Reception" | "Amazing Acrobatics") {
+        if zone == "hand" && super::modes::has_other_way(g, p, c) {
+            // a card with another use (Pyroblast's destroy mode), asked by `modes::play`
+            return super::modes::may_cast(g, p, c);
+        }
         return Some(format!("{name} counters a spell: cast it when a spell you can counter is cast."));
     }
     if engine::values::silenced(g, p) {
@@ -273,6 +281,34 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
             return Some(why.replace("do that", &format!("cast {name}")));
         }
     }
+    if let Some(why) = cast_blocked(g, p, c, zone) {
+        return Some(why);
+    }
+    let (gn, pips) = base_cost(g, p, c);
+    let phy = life_symbols(g, p, c, &pips);
+    if !payment_ways(g, p, c, gn, &pips, 0).is_empty() {
+        return None; // mana, life, or a mix
+    }
+    if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
+        if zone == "hand" && (spell_alt_label(g, p, c).is_some() || !super::cards::flare_fodder(g, p, c).is_empty()) {
+            return None; // its alternative cost (asked as it is cast)
+        }
+        let extra = if phy.is_empty() {
+            String::new()
+        } else {
+            let syms: Vec<String> = phy.chars().map(|x| format!("{x}/P")).collect();
+            format!(" Its {{{}}} can be paid with 2 life each instead.", syms.join("}{"))
+        };
+        return Some(format!("Can't cast {name}. {why}{}{extra}", cost_changers(g, p, c)));
+    }
+    None
+}
+
+/// why the spell c can't be cast from `zone` for want of a legal target, another cost or a permission, or None: all of
+/// `check_cast` but the timing and the mana (what a priority stop asks, with the price it works out itself)
+pub(super) fn cast_blocked(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<String> {
+    let d = g.db.get(c).clone();
+    let name = d.name.to_string();
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c)
         && crate::impls::common::cast_hosts(g, p, c, spec).is_empty()
     {
@@ -287,11 +323,22 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.has_dsl() && !cast::additional_cost(g, p, c, true).unwrap_or(false) {
         return Some(format!("You can't pay {name}'s additional cost."));
     }
+    if let Some(why) = crate::impls::slotted::lacks_target(g, p, c) {
+        return Some(why);
+    }
+    // (a modal spell needs one mode it can be cast in)
+    let modes = crate::dsl::open_modes(g, p, c);
+    if modes.as_ref().is_some_and(|m| m.is_empty()) {
+        return Some(format!("{name} has no legal target right now."));
+    }
     let tg = spell_targets(g, p, c);
+    let commands = [crate::impls::t6_redirects::KOZILEK, crate::impls::t6_redirects::CONFLUENCE];
     if let Some(t) = &tg
+        && modes.is_none()
+        && !commands.contains(&name.as_str())
         && t.is_empty()
         && !d.tag(Tag::Wipe)
-        && open_modes(g, p, c).is_none_or(|x| x.is_empty())
+        && !crate::impls::slotted::may_cast_none(g, c)
     {
         return Some(format!("{name} has no legal target right now."));
     }
@@ -301,11 +348,8 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
         return Some(format!("{name} has no creature card to return."));
     }
     if name == "Deadly Dispute"
-        && g.player(p).treasures == 0
-        && !g.player(p).perms.iter().any(|&m| {
-            let x = g.perm(m);
-            (g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))) && !x.phased
-        })
+        && crate::engine::values::artifact_count(g, p) == 0
+        && !g.player(p).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased)
     {
         return Some("Deadly Dispute needs an artifact or creature to sacrifice as you cast it.".into());
     }
@@ -315,36 +359,12 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if let Some(why) = super::specs::problem(g, p, c) {
         return Some(why);
     }
-    let (gn, pips) = base_cost(g, p, c);
-    let phy = life_symbols(g, p, c, &pips);
-    if !payment_ways(g, p, c, gn, &pips, 0).is_empty() {
-        return None; // mana, life, or a mix
-    }
-    if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
-        if zone == "hand" && spell_alt_label(g, p, c).is_some() {
-            return None; // its alternative cost (asked as it is cast)
-        }
-        let extra = if phy.is_empty() {
-            String::new()
-        } else {
-            let syms: Vec<String> = phy.chars().map(|x| format!("{x}/P")).collect();
-            format!(" Its {{{}}} can be paid with 2 life each instead.", syms.join("}{"))
-        };
-        return Some(format!("Can't cast {name}. {why}{}{extra}", cost_changers(g, p, c)));
-    }
     None
 }
 
 // ------------------------------------------------------------------ targets
 fn ty_has(g: &Game, m: PermId, t: Types) -> bool {
-    match g.perm(m).cd {
-        Some(c) => g.db.get(c).types.has(t),
-        None => t == Types::CREATURE, // a token's 'C'
-    }
-}
-
-fn flies(g: &Game, m: PermId) -> bool {
-    g.perm(m).fly || crate::dsl::has_kw(g, m, "flying")
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
@@ -358,15 +378,19 @@ fn tgt_ok(g: &Game, kind: &str, m: PermId) -> bool {
         "cep" => cr || e || pw, // --- card-models-3: Get Lost
         "nl" | "p" => true,
         "a" => a,
+        "e" => e, // Tear (the face of Wear // Tear)
         "cna" => cr && !a,
         "cae" => cr || a || e,
-        "fe" => e || cr && flies(g, m),
-        "fa" => a || cr && flies(g, m) && etgh(g, m) <= 4,
-        "fae" => a || e || cr && flies(g, m),
         "pw" => pw,
         "ae" => a || e,
         "blue" => colors_of(g, m).has('U'),
+        "c1" => cr && (engine::values::epow(g, m) <= 1 || etgh(g, m) <= 1), // Warping Wail
         "ac" => cr || a,
+        // Crushing Canopy, Glorious Decay, Carnivorous Canopy: "creature with flying" or an artifact, enchantment
+        "fe" | "fa" | "fae" => {
+            let flies = cr && (g.perm(m).fly || crate::dsl::has_kw(g, m, "flying"));
+            flies || (kind != "fe" && a) || (kind != "fa" && e)
+        }
         _ => cr, // 'c' and anything unknown
     }
 }
@@ -388,10 +412,11 @@ pub fn perm_allowed(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
     if x.phased || !(fits || other) {
         return false;
     }
-    if untargetable(g, m)
-        || protected_from(g, m, pips)
-        || (x.owner != p && crate::impls::tymna_cards::hexproof_from(g, m, pips))
-    {
+    if !engine::values::may_target(g, p, pips, m) {
+        return false;
+    }
+    // "nonland, nontoken permanent you don't control" (Skyclave Apparition)
+    if &*d.name == "Skyclave Apparition" && (x.token || x.owner == p) {
         return false;
     }
     if t.has(Tag::Nonblack) && colors_of(g, m).has('B') {
@@ -403,18 +428,14 @@ pub fn perm_allowed(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
     if t.has(Tag::Verdict) && !crate::engine::removal::fighting(g, m) {
         return false; // Divine Verdict
     }
-    let mcd = x.cd.map(|c| g.db.get(c));
-    if t.has(Tag::Mv4) && mcd.is_some_and(|m| m.cmc > 4) {
+    if t.has(Tag::Mv4) && crate::engine::values::mv_of(g, m) > 4 {
         return false;
     }
     if t.has(Tag::Newonly) && !engine::removal::entered_since_last_turn(g, p, m) {
         return false;
     }
-    if &*d.name == "Fatal Push"
-        && let Some(mc) = mcd
-        && mc.cmc > 2
-        && (mc.cmc > 4 || !crate::cardcode::revolt(g, p))
-    {
+    let mv = crate::engine::values::mv_of(g, m);
+    if &*d.name == "Fatal Push" && mv > 2 && (mv > 4 || !crate::cardcode::revolt(g, p)) {
         return false;
     }
     true
@@ -438,20 +459,30 @@ pub fn could_target(g: &Game, p: PlayerId, c: CardId, it: CardId) -> bool {
 /// What spell c may target, by the rules (not by what the AI would pick): a list of permanents and players, or None
 /// if c doesn't target. Your own permanents count too; hexproof, shroud and protection are respected.
 pub fn spell_targets(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>> {
+    // (a spell card code carries out, whose tags don't say what it targets)
+    if let Some(t) = crate::impls::aimed::candidates(g, p, c) {
+        return Some(t);
+    }
     let d = g.db.get(c);
     let t = &d.tags;
+    let slot = crate::dsl::spell_slot(g, c, None);
     if !t.has(Tag::Rem) {
-        return None;
+        return slot.map(|s| crate::dsl::slot_targets(g, p, &s, None, Some(c)));
     }
     if &*d.name == "Prayer of Binding" {
         return None; // the enchantment is cast with no target: its enters trigger asks for the permanent (and it may take none)
     }
+    let tgt = t.str(Tag::Tgt).unwrap_or("c");
     let pips = d.colors;
     let mut out = vec![];
     for q in g.players.iter().filter(|q| q.alive) {
-        for &m in &q.perms {
+        let lands = engine::removal::reached_lands(g, q.id, tgt, t.has(Tag::Alsoart));
+        for m in q.perms.iter().copied().chain(lands) {
             if !perm_allowed(g, p, c, m) {
                 continue;
+            }
+            if slot.as_ref().is_some_and(|s| !crate::dsl::slot_takes(g, p, s, m, None, Some(c))) {
+                continue; // the words of the card ("mana value 4 or greater")
             }
             out.push(Target::Perm(m));
         }
@@ -488,25 +519,16 @@ pub fn mode_targets(g: &Game, p: PlayerId, c: CardId, mode: &[crate::dsl::model:
     targets.then_some(out)
 }
 
-/// the modes of modal card c that can be chosen as it is cast: those with nothing to target, and those with a target
-/// (a counter mode needs a spell, which only the response window has)
-pub fn open_modes(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<usize>> {
-    let (modes, _) = crate::engine::removal::cast_modes(g, c)?;
-    let open = |i: &usize| {
-        !modes[*i].iter().any(|e| e.kind == "counter_spell")
-            && mode_targets(g, p, c, &modes[*i]).is_none_or(|t| !t.is_empty())
-    };
-    Some((0..modes.len()).filter(open).collect())
-}
-
 /// the new targets a spell or a copy of it may be given: what c may target, within the modes chosen and the X paid
 pub fn new_targets(g: &Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Option<Vec<Target>> {
     let modes = crate::engine::removal::cast_modes(g, c).map(|x| x.0);
     let keeps = |m: PermId| {
         crate::engine::removal::x_allows(g, c, ctx.x, m)
             && modes.is_none_or(|all| {
-                ctx.modes.is_empty()
-                    || ctx.modes.iter().any(|&i| crate::engine::removal::mode_reach(g, p, c, &all[i], m) == Some(true))
+                ctx.modes.as_ref().is_none_or(|ms| {
+                    ms.is_empty()
+                        || ms.iter().any(|&i| crate::engine::removal::mode_reach(g, p, c, &all[i], m) == Some(true))
+                })
             })
     };
     spell_targets(g, p, c).map(|t| t.into_iter().filter(|x| !matches!(x, Target::Perm(m) if !keeps(*m))).collect())
@@ -567,6 +589,9 @@ pub fn check_equip(g: &Game, p: PlayerId, e: PermId, target: PermId) -> Option<S
     if g.perm(e).attached == Some(target) {
         return Some(format!("{} is already on {}.", g.perm(e).name, g.perm(target).name));
     }
+    if !engine::stack::may_equip(g, p, e, target) {
+        return Some(format!("{} can't be targeted by {}.", g.perm(target).name, g.perm(e).name));
+    }
     let cost = equip_cost_to(g, p, e, target).unwrap_or(0);
     mana::cost_problem(g, p, cost, "").map(|why| format!("Can't equip {}. {why}", g.perm(e).name))
 }
@@ -595,7 +620,8 @@ pub fn snuff_alt_open(g: &Game, p: PlayerId, c: CardId) -> bool {
 pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     let d = g.db.get(c);
     let gy = || crate::engine::gycast::gyp(g, p, c).is_some_and(|gp| !crate::engine::gycast::counter_mana_only(&gp));
-    if d.tag(Tag::Ctr) || !(g.player(p).hand.contains(&c) || gy()) {
+    // (a spell cast without paying its mana cost takes no other alternative cost, CR 118.9a)
+    if d.tag(Tag::Ctr) || !(g.player(p).hand.contains(&c) || gy()) || g.waived == Some((p, c)) {
         return None;
     }
     if d.tag(Tag::Freecmd) && engine::values::commander_out(g, p) && engine::altcost::tax_payable(g, p, c) {
@@ -603,6 +629,12 @@ pub fn spell_alt_label(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     }
     if snuff_alt_open(g, p, c) && engine::altcost::tax_payable(g, p, c) {
         return Some("pay 4 life instead (you control a Swamp)".into());
+    }
+    if &*d.name == "Flare of Fortitude"
+        && !crate::impls::t45_winota::flare_sacrifices(g, p).is_empty()
+        && engine::altcost::tax_payable(g, p, c)
+    {
+        return Some("sacrifice a nontoken white creature instead".into());
     }
     if engine::altcost::available(g, p, c, None) {
         let label = match &*d.name {
@@ -634,36 +666,17 @@ pub fn check_counter_at(g: &Game, p: PlayerId, ctr: CardId, it: &crate::state::S
 
 /// `check_counter`; `tapping`: the mana is still to be made (Emet-Selch's trigger taps the person's sources as it resolves), so
 /// the price must be payable by tapping, not only from the pool
-fn check_counter_by(
+pub(super) fn check_counter_by(
     g: &Game,
     p: PlayerId,
     ctr: CardId,
     (spell, it): (CardId, Option<&crate::state::StackItem>),
     tapping: bool,
 ) -> Option<String> {
-    let top = engine::stack::counter_on_top(g, p) == Some(ctr); // (Mystic Forge: cast from the top of the library)
-    // --- gycast P2c: or from the graveyard under a permission (a mana-only mark: no alternative cost)
+    if let Some(why) = counter_barred(g, p, ctr, spell, it) {
+        return Some(why);
+    }
     let gp = if g.player(p).hand.contains(&ctr) { None } else { engine::gycast::counter_permission(g, p, ctr) };
-    if !g.player(p).hand.contains(&ctr) && !top && gp.is_none() {
-        return Some(format!("{} isn't in your hand.", nm(g, ctr)));
-    }
-    if !g.db.get(ctr).tag(Tag::Ctr) {
-        return Some(format!("{} isn't a counterspell.", nm(g, ctr)));
-    }
-    if !engine::stack::counter_ok(g, ctr, spell) || it.is_some_and(|it| !engine::stack::counter_aim_ok(g, p, ctr, it)) {
-        return Some(format!("{} can't counter {}.", nm(g, ctr), nm(g, spell)));
-    }
-    if engine::values::silenced(g, p) {
-        return Some("You can't cast spells during this player's turn (Conqueror's Flail).".into());
-    }
-    let zone = match &gp {
-        Some(gp) => engine::gycast::gyp_zone(gp),
-        None if top => "lib",
-        None => "hand",
-    };
-    if g.cast_checks() && !cast::castable(g, p, ctr, zone) {
-        return Some(format!("Something on the battlefield stops you casting {} right now.", nm(g, ctr)));
-    }
     let (gn, pips) = engine::stack::counter_cost(g, ctr, Some(spell), Some(p));
     let problem = if tapping {
         tap_way(g, p, ctr, gn, &pips, 0)
@@ -681,6 +694,50 @@ fn check_counter_by(
         Some(_) if !mana_only && engine::stack::counter_alt_label(g, p, ctr, Some(spell)).is_some() => None,
         Some(why) => Some(format!("Can't cast {}. {why}", nm(g, ctr))),
     }
+}
+
+/// why p can't cast ctr at `spell` whatever their mana: the card, the target, the timing and locks
+pub(super) fn counter_barred(
+    g: &Game,
+    p: PlayerId,
+    ctr: CardId,
+    spell: CardId,
+    it: Option<&crate::state::StackItem>,
+) -> Option<String> {
+    let top = engine::stack::counter_on_top(g, p) == Some(ctr); // (Mystic Forge: cast from the top of the library)
+    // --- gycast P2c: or from the graveyard under a permission (a mana-only mark: no alternative cost)
+    let gp = if g.player(p).hand.contains(&ctr) { None } else { engine::gycast::counter_permission(g, p, ctr) };
+    if !g.player(p).hand.contains(&ctr) && !top && gp.is_none() {
+        return Some(format!("{} isn't in your hand.", nm(g, ctr)));
+    }
+    // (Venser, a creature, returns a spell as it enters: it carries no counterspell tag)
+    if !g.db.get(ctr).tag(Tag::Ctr) && &*g.db.get(ctr).name != "Venser, Shaper Savant" {
+        return Some(format!("{} isn't a counterspell.", nm(g, ctr)));
+    }
+    if !engine::stack::additional_counter_cost_ok(g, p, ctr) {
+        return Some(format!("{} needs a land of yours to return.", nm(g, ctr)));
+    }
+    // (Pyroblast may be aimed at any spell: it does nothing unless it is blue)
+    // (the spell asked about, not the topmost one of its card: two copies may have different controllers)
+    let kind_ok = || match it {
+        Some(it) => engine::stack::counter_ok_item(g, p, ctr, it),
+        None => engine::stack::counter_ok_by(g, p, ctr, spell),
+    };
+    if nm(g, ctr) != "Pyroblast" && !kind_ok() || it.is_some_and(|it| !engine::stack::counter_aim_ok(g, p, ctr, it)) {
+        return Some(format!("{} can't counter {}.", nm(g, ctr), nm(g, spell)));
+    }
+    if engine::values::silenced(g, p) {
+        return Some("You can't cast spells during this player's turn (Conqueror's Flail).".into());
+    }
+    let zone = match &gp {
+        Some(gp) => engine::gycast::gyp_zone(gp),
+        None if top => "lib",
+        None => "hand",
+    };
+    if g.cast_checks() && !cast::castable(g, p, ctr, zone) {
+        return Some(format!("Something on the battlefield stops you casting {} right now.", nm(g, ctr)));
+    }
+    None
 }
 
 // ------------------------------------------------------------------ casting from the graveyard
@@ -794,16 +851,28 @@ pub fn rivaz_source(g: &Game, p: PlayerId, c: CardId) -> Option<PermId> {
 }
 
 pub fn check_cast_gy(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
-    check_cast_gy_by(g, p, c, false)
+    check_cast_gy_by(g, p, c, Price::Pool)
+}
+
+/// `check_cast_gy` without the mana: what a priority stop asks, with the price it works out itself
+pub(super) fn check_cast_gy_unpriced(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
+    check_cast_gy_by(g, p, c, Price::Unasked)
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Price {
+    Pool,
+    Tapping,
+    Unasked,
 }
 
 /// `check_cast_gy` for a cast whose mana is still to be made: the price must be payable by tapping p's sources (what
 /// Emet-Selch's trigger does as it resolves, CR 608.2g), not only from the mana already in the pool
 pub fn check_cast_gy_tapping(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
-    check_cast_gy_by(g, p, c, true)
+    check_cast_gy_by(g, p, c, Price::Tapping)
 }
 
-fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<String> {
+fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, price: Price) -> Option<String> {
     let name = nm(g, c).to_string();
     let Some((kind, gn, pips)) = gy_mode(g, p, c) else {
         if crate::impls::t45_urdragon::rivaz_used(g, p, c) {
@@ -828,10 +897,8 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         let mut first = None;
         for it in cands {
             let Some(sc) = it.card else { continue };
-            match check_counter_by(g, p, c, (sc, Some(it)), tapping) {
-                None => return None,
-                Some(why) => first = first.or(Some(why)),
-            }
+            let why = check_counter_by(g, p, c, (sc, Some(it)), price == Price::Tapping)?;
+            first = first.or(Some(why));
         }
         return first;
     }
@@ -864,16 +931,17 @@ fn check_cast_gy_by(g: &Game, p: PlayerId, c: CardId, tapping: bool) -> Option<S
         return Some(format!("{name} has no creature card to return."));
     }
     let besides = d.tags.int(Tag::Fblife).filter(|_| kind == GyKind::Flashback).unwrap_or(0);
-    if tapping {
-        return tap_way(g, p, c, gn, &pips, besides)
+    match price {
+        Price::Tapping => tap_way(g, p, c, gn, &pips, besides)
             .is_none()
-            .then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it."));
+            .then(|| format!("Can't cast {name} from your graveyard: your sources can't pay for it.")),
+        // (mana, life, or a mix)
+        Price::Pool => payment_ways(g, p, c, gn, &pips, besides).is_empty().then(|| {
+            let why = mana::card_cost_problem(g, p, c, gn, &pips).unwrap_or_else(|| "You can't pay its life.".into());
+            format!("Can't cast {name} from your graveyard. {why}")
+        }),
+        Price::Unasked => None,
     }
-    if !payment_ways(g, p, c, gn, &pips, besides).is_empty() {
-        return None; // mana, life, or a mix
-    }
-    let why = mana::card_cost_problem(g, p, c, gn, &pips).unwrap_or_else(|| "You can't pay its life.".into());
-    Some(format!("Can't cast {name} from your graveyard. {why}"))
 }
 
 /// Why p can't cast the exiled card c now (a Dauthi Voidwalker permission of the turn: no mana cost; the timing of the
@@ -894,7 +962,7 @@ pub fn check_cast_exile(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     if engine::values::silenced(g, p) {
         return Some("You can't cast spells during this player's turn (Conqueror's Flail).".into());
     }
-    if !cast::castable(g, p, c, "lib") {
+    if !cast::castable(g, p, c, "exile") {
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
     }
     None
@@ -995,7 +1063,7 @@ pub fn check_cast_warp(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     if engine::values::silenced(g, p) {
         return Some("You can't cast spells during this player's turn (Conqueror's Flail).".into());
     }
-    if !cast::castable(g, p, c, "lib") {
+    if !cast::castable(g, p, c, "exile") {
         return Some(format!("Something on the battlefield stops you casting {name} right now."));
     }
     let (gn, pips) = base_cost(g, p, c);

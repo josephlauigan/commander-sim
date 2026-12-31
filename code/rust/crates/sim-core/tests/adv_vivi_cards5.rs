@@ -467,12 +467,14 @@ fn on_stack(g: &Game, who: PlayerId, id: u32, name: &str) -> StackItem {
 
 #[test]
 fn a_spell_that_cant_be_countered_can_be_returned_and_not_countered() {
-    for (ctr, back) in [("Reprieve", true), ("Bilbo's Gambit", true), ("Counterspell", false)] {
+    // (a counterspell may target a spell that can't be countered too: its other effects still happen, CR 101.2 and
+    // 601.2c, so all three are offered it; what differs is what happens as they resolve)
+    for ctr in ["Reprieve", "Bilbo's Gambit", "Counterspell"] {
         let mut g = seat("dack-fayden-white-stax");
         let it = on_stack(&g, Q, 77, "Supreme Verdict");
         g.stack.push(it);
         let r = card(&g, ctr);
-        assert_eq!(sim_core::human::human::counter_cands(&g, P, r).len(), usize::from(back), "{ctr}");
+        assert_eq!(sim_core::human::human::counter_cands(&g, P, r).len(), 1, "{ctr}");
     }
 }
 

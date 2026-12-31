@@ -19,7 +19,7 @@ use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::lands::{can_pay_without, pay_without};
 
-use crate::impls::t5::is_artifact;
+use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::impls::yshtola::{stolen_worth, take_card};
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::Sym;

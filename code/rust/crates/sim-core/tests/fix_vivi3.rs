@@ -217,7 +217,6 @@ fn a_look_ahead_copy_is_not_inside_anything_the_game_is_inside() {
     (g.pay_for, g.sac_reserved, g.cleared) = (Some(c), Some(m), Some(c));
     (g.skip_etb, g.last_cast_etb, g.aura_put) = (true, true, true);
     (g.no_fang, g.spent_keep, g.in_rtf, g.noregen) = (true, true, true, true);
-    g.entering_spent = 4;
     g.keep_untapped = vec![m];
     g.thief_chain = vec![m];
     (g.cur_batch, g.dying, g.exiling, g.leaving) = (Some(1), Some(m), Some(m), Some(m));
@@ -255,7 +254,6 @@ fn a_look_ahead_copy_is_not_inside_anything_the_game_is_inside() {
         assert!(!h.in_rtf, "in_rtf");
         assert!(!h.noregen, "noregen");
         assert_eq!((h.chump_policy, h.tolling), (Some(true), true), "a copy made inside a play-out goes on as one");
-        assert_eq!(h.entering_spent, 0, "entering_spent");
         assert!(h.keep_untapped.is_empty(), "keep_untapped");
         assert!(h.thief_chain.is_empty(), "thief_chain");
         assert_eq!(h.cur_batch, None, "cur_batch");
@@ -380,7 +378,8 @@ fn a_predicted_kill_is_a_kill_whatever_the_defender_blocks() {
                 let x = g.perm(*m);
                 format!("{}/{} {:?} dt {} ll {} cmd {}", x.pow, x.tgh, x.eot_kw, x.dt, x.lifelink, x.is_cmd)
             };
-            let (a, b): (Vec<_>, Vec<_>) = (atk.iter().map(show).collect(), g.player(Q).perms.iter().map(show).collect());
+            let (a, b): (Vec<_>, Vec<_>) =
+                (atk.iter().map(show).collect(), g.player(Q).perms.iter().map(show).collect());
             println!("seed {seed}: life {} poison {}: {a:?} into {b:?}", g.player(Q).life, g.player(Q).poison);
             wrong.push(seed);
         }

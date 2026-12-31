@@ -233,7 +233,10 @@ pub fn pay_x(g: &Game, p: PlayerId, s: Step) -> u32 {
     let x = tutor_x(g, s);
     match s {
         Step::Tutor(c, _) if &*g.db.get(c).name == "Whir of Invention" => {
-            x.saturating_sub(crate::impls::rules2::improvise_arts(g, p).len() as u32)
+            // (a land that is an artifact is left to the payment: it may be tapped for its mana)
+            let arts = crate::impls::rules2::improvise_arts(g, p);
+            let n = arts.iter().filter(|m| !g.player(p).lands.contains(m)).count() as u32;
+            x.saturating_sub(n + crate::impls::rules2::improvise_tokens(g, p))
         }
         _ => x,
     }
@@ -304,7 +307,7 @@ fn tutor_extra(g: &Game, p: PlayerId, tutor: CardId, t: CardId) -> Option<u32> {
     let d = g.db.get(tutor);
     if &*d.name == "Transmute Artifact" {
         let s = crate::impls::rules2::transmute_fodder(g, p)?;
-        let sacked = g.perm(s).cd.map_or(0, |c| g.db.get(c).cmc);
+        let sacked = crate::engine::values::mv_of(g, s);
         return Some(g.db.get(t).cmc.saturating_sub(sacked));
     }
     if d.tag(Tag::Needsac) {

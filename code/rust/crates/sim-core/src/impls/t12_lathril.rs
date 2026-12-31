@@ -287,7 +287,7 @@ fn crown_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
     let opt = Opt {
         utility: 1.2,
         label: "return Crown of Skemfar to hand".into(),
-        act: Some(Action::Plan { f: crown_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: crown_go, arg: c.0 as i64 }),
     };
     Ok(vec![opt])
 }
@@ -576,7 +576,16 @@ fn shepherd_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let Some(ts) = tappers(g, p, 4, |_| true) else { return Ok(false) };
     tap_all(g, &ts)?;
     crate::glog!(g, "  {} taps four creatures: destroy {} (Nullmage Shepherd)", pname(g, p), g.perm(t).name);
-    if ability_window(g, p, Some(src), "destroy target artifact or enchantment", None, Some(t))? && live(g, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "destroy target artifact or enchantment",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::artifact_or_enchantment),
+    )? && live(g, t)
+    {
         crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(true)
@@ -640,7 +649,16 @@ fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     };
     crate::glog!(g, "    {} pays {{B}} and sacrifices {} to regenerate Rhys", pname(g, p), g.perm(f).name);
     die(g, f, "sac")?;
-    if !ability_window(g, p, Some(m), "regenerate Rhys the Exiled", Some(3.0), Some(m))? || !g.perm(m).on_bf {
+    let mut itself = m;
+    if !ability_window(
+        g,
+        p,
+        Some(m),
+        "regenerate Rhys the Exiled",
+        Some(3.0),
+        crate::engine::stack::aim(&mut itself, crate::engine::stack::rule::untargeted),
+    )? || !g.perm(m).on_bf
+    {
         return Ok(false);
     }
     crate::engine::zones::regenerated(g, m);
@@ -702,7 +720,7 @@ fn tyvar_mana(g: &Game, src: Src, p: PlayerId, u: &[Unit]) -> Vec<Unit> {
 }
 
 /// +1: the Elf that gains most: a tapped mana Elf (it untaps for mana), else the strongest
-fn tyvar_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn tyvar_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let es = elves_of(g, p);
     let tapped: Vec<PermId> = es.iter().copied().filter(|&m| g.perm(m).tapped && dork_mana(g, p, m) > 0).collect();
     if let Some(m) = max_by(&tapped, |m| dork_mana(g, p, m) as f64) {
@@ -718,7 +736,10 @@ fn tyvar_plus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn tyvar_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let Some(t) = tyvar_target(g, p) else { return Ok(()) };
+    let Some(t) = super::common::aimed_perms(g, p, |g| tyvar_target(g, p).into_iter().collect()).first().copied()
+    else {
+        return Ok(());
+    };
     repl::put_plus(g, t, 1);
     let x = g.perm_mut(t);
     x.tapped = false;

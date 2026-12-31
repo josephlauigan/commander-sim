@@ -19,14 +19,15 @@
 use super::combos::{Combo, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, stopped_once_out};
 use super::line_check::{self as check, Takes, TakesFn};
 use super::t6_godo::{godo_fetch, godo_wants};
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::castable;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay_price};
-use crate::engine::stack::{camera_ready, counter_window};
+use crate::engine::stack::camera_ready;
+use crate::engine::stack::cast_window;
 use crate::engine::zones::{Enter, enter, enter_token_copy};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{DataKey, Game, Val};
+use crate::state::{Ctx, DataKey, Game, Val};
 
 pub(crate) const GODO: &str = "Godo, Bandit Warlord";
 pub(crate) const HELM: &str = "Helm of the Host";
@@ -370,14 +371,14 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, cname(g, c), nm(g, target));
-    on_cast(g, p, c)?;
-    if g.over || !counter_window(g, p, c, 6.0, vec![])? {
+    let aimed = Ctx { target: Some(target), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(false) };
+    let Some(target) = crate::engine::stack::still_aimed(g, who, p, c, &now) else {
         g.player_mut(p).gy.push(c);
         return Ok(false);
-    }
+    };
     if resolve && live(g, target) {
-        let cd = g.perm(target).cd.unwrap();
-        if let Some(t) = enter_token_copy(g, p, cd)?
+        if let Some(t) = crate::engine::zones::enter_copy_of(g, who, target, None)?
             && g.perm(t).on_bf
         {
             let x = g.perm_mut(t);
@@ -391,7 +392,7 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
     }
     g.player_mut(p).gy.push(c);
     check_state(g)?;
-    Ok(true)
+    Ok(who == p)
 }
 
 /// (c) a copy spell on Godo: the token's own enter trigger runs for real (fetches Helm; Hammer attaches it)
@@ -420,12 +421,8 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     g.player_mut(p).cast_names.insert(c);
     crate::glog!(g, "  {} casts {} as a copy of Godo", g.player(p).name, cname(g, c));
-    on_cast(g, p, c)?;
-    if g.over || !counter_window(g, p, c, 6.0, vec![])? {
-        g.player_mut(p).gy.push(c);
-        return Ok(false);
-    }
-    enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
+    let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 6.0, vec![])? else { return Ok(false) };
+    enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     Ok(bf(g, p, GODO).is_some())
 }
 

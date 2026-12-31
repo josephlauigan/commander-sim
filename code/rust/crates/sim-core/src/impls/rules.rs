@@ -14,16 +14,17 @@ use super::partials::{
 };
 use super::t3::{card_is, controls, eot, live_creatures, sort_desc};
 use crate::cards::{CardDb, Colors, Types};
+use crate::engine::cast::castable;
 use crate::engine::cast::discard_worst;
-use crate::engine::cast::{castable, on_cast};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_price, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::{counter_window, trigger_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::trigger_window;
 use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{colors_of, epow, equipped, etgh, has_type, pval, shielded, threat};
+use crate::engine::values::{artifact_perms, colors_of, epow, equipped, etgh, has_type, pval, shielded, threat};
 use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, Zone, add_treasure, die, discard_cards, draw, enter, exile_perm, leave, make_tokens, max_by, min_by,
@@ -100,7 +101,7 @@ pub fn veil_respond(g: &mut Game, q: PlayerId, top_id: u32) -> Res<bool> {
     if crate::human::is_human(g, q) || CTHRESH.contains(&g.player(q).key) {
         return Ok(false);
     }
-    let Some(target) = g.stack.iter().find(|x| x.id == top_id).and_then(|x| x.ctx.counter) else {
+    let Some(target) = g.stack.iter().find(|x| x.id == top_id).and_then(|x| x.ctx.counter.or(x.ctx.aim)) else {
         return Ok(false);
     };
     let Some(spell) = g.stack.iter().find(|x| x.id == target).cloned() else { return Ok(false) };
@@ -235,6 +236,7 @@ pub fn transform_away(g: &mut Game, m: PermId, kind: Sym) -> Res {
     if kind == "mutate" {
         x.plus = x.plus.min(0);
     }
+    crate::impls::galadriel::transformed_face_down(g, m);
     g.bf_ver += 1;
     let lost_plus = before.plus - g.perm(m).plus;
     match aura {
@@ -692,11 +694,11 @@ fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
         return Ok(false);
     }
-    on_cast(g, p, c)?;
-    if counter_window(g, p, c, 6.0, vec![])? {
-        lose_life(g, q, 4, Some(p), "burn", Some(true))?;
+    let aimed = Ctx { face: Some(q), ..Ctx::default() };
+    if let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? {
+        lose_life(g, now.face.unwrap_or(q), 4, Some(who), "burn", Some(true))?;
+        g.player_mut(p).gy.push(c);
     }
-    g.player_mut(p).gy.push(c);
     Ok(true)
 }
 
@@ -742,7 +744,7 @@ pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
     if g.hooks.is_empty() || x.cd.is_none() && !g.is_creature(src) {
         return false;
     }
-    let art = of_type(g, src, Types::ARTIFACT) || (x.token && x.ttypes.contains(&"artifact"));
+    let art = of_type(g, src, Types::ARTIFACT);
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in &q.perms {
             let y = g.perm(m);
@@ -812,9 +814,19 @@ pub fn emblem_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 
 /// rules.emblem_draw: Teferi's emblem exiles an opposing permanent whenever you draw
 pub fn emblem_draw(g: &mut Game, p: PlayerId) -> Res {
-    if g.player(p).emblems.contains(&"teferi")
-        && let Some(t) = best_opp_nonland(g, p, |_, _| true)
-    {
+    if !g.player(p).emblems.contains(&"teferi") {
+        return Ok(());
+    }
+    let target = if crate::human::is_human(g, p) {
+        // "exile target permanent an opponent controls": a land too
+        let cols = crate::cards::Colors::default();
+        let cands = crate::human::cards::any_target(g, p, cols, &|m| g.perm(m).owner != p);
+        let prompt = "Teferi's emblem: exile which permanent?";
+        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, None)?
+    } else {
+        best_opp_nonland(g, p, |_, _| true)
+    };
+    if let Some(t) = target {
         apply_removal(g, Some(p), t, "exile", None)?;
     }
     Ok(())
@@ -997,7 +1009,7 @@ fn bats_make(g: &mut Game, src: Src, p: PlayerId, _kinds: &[Sym], n: i32) -> Res
 /// more (ai/brain::cast_removal, human/legal::target_extra_cost). Record that choice here for the resolve.
 fn thirst_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let target = g.cur_cast.as_ref().filter(|x| x.0 == c).and_then(|x| x.1.target);
-    let needs = target.is_some_and(|t| g.perm(t).cd.is_some_and(|x| g.db.get(x).cmc > 2));
+    let needs = target.is_some_and(|t| g.perm(t).cd.is_some() && crate::engine::values::mv_of(g, t) > 2);
     g.player_mut(p).thirst_kicked = needs;
     Ok(())
 }
@@ -1009,7 +1021,7 @@ fn thirst_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 /// `thirst_cast` as it's cast.
 fn thirst(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
-    let mv = g.perm(t).cd.map_or(0, |x| g.db.get(x).cmc);
+    let mv = crate::engine::values::mv_of(g, t);
     let kicked = g.player(p).thirst_kicked;
     if mv > 2 && !kicked {
         return Ok("gy");
@@ -1029,11 +1041,11 @@ fn moxamber(g: &Game, p: PlayerId, _m: PermId) -> u32 {
     }) as u32
 }
 
-/// Mox Opal: metalcraft: mana only with three or more artifacts. `karn::artifacts` counts them all: artifact cards and
+/// Mox Opal: metalcraft: mana only with three or more artifacts. `values::artifact_count` counts them all: artifact cards and
 /// tokens, artifact lands, and the Treasure, Food, Clue and Blood tokens (counters on the player: Dockside Extortionist's
 /// Treasures make metalcraft)
 fn moxopal(g: &Game, p: PlayerId, _m: PermId) -> u32 {
-    (crate::impls::karn::artifacts(g, p) >= 3) as u32
+    (crate::engine::values::artifact_count(g, p) >= 3) as u32
 }
 
 /// Sanctum Weaver: {T}: X mana of one colour, X = enchantments you control
@@ -1268,23 +1280,10 @@ fn stuff_is(g: &Game, s: Stuff, t: Types) -> bool {
         Stuff::Perm(m) => {
             let x = g.perm(m);
             (t == Types::CREATURE && g.is_creature(m))
-                || match x.cd {
-                    Some(c) => g.db.get(c).types.has(t),
-                    None => {
-                        let word = if t == Types::ARTIFACT {
-                            "artifact"
-                        } else if t == Types::ENCHANTMENT {
-                            "enchantment"
-                        } else if t == Types::PLANESWALKER {
-                            "planeswalker"
-                        } else if t == Types::LAND {
-                            "land"
-                        } else {
-                            "creature"
-                        };
-                        x.ttypes.contains(&word)
-                    }
-                }
+                || crate::engine::values::ptypes(g, m).has(t)
+                || (x.cd.is_none()
+                    && ((t == Types::PLANESWALKER && x.ttypes.contains(&"planeswalker"))
+                        || (t == Types::LAND && x.ttypes.contains(&"land"))))
         }
     }
 }
@@ -1606,13 +1605,16 @@ pub const NISSA_ULT: WalkerAb =
 /// Tezzeret the Seeker -5: your artifacts become 5/5 creatures (Python sets `p.tezz_turn`, which nothing reads, so
 /// they stay creatures)
 fn tezz_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    for m in g.player(p).perms.clone() {
-        if card_is(g, m, Types::ARTIFACT) || (g.perm(m).token && g.perm(m).ttypes.contains(&"artifact")) {
-            let x = g.perm_mut(m);
-            x.data.set(DataKey::Anim, Val::Bool(true));
-            (x.pow, x.tgh) = (5, 5);
-            x.sick = false;
+    for mut m in artifact_perms(g, p).collect::<Vec<_>>() {
+        if !g.player(p).perms.contains(&m) {
+            // an artifact land: a creature stands in for it, as for any land that becomes one (`lands::animate`)
+            m = crate::impls::lands::animate(g, p, m, 5, 5, &[], false);
+            g.perm_mut(m).ttypes.push("artifact");
         }
+        let x = g.perm_mut(m);
+        x.data.set(DataKey::Anim, Val::Bool(true));
+        (x.pow, x.tgh) = (5, 5);
+        x.sick = false;
     }
     Ok(())
 }
@@ -1622,7 +1624,7 @@ pub const TEZZ_ULT: WalkerAb = WalkerAb {
     delta: -5,
     label: "artifacts become 5/5",
     val: |g, p, src| {
-        let n = g.player(p).perms.iter().filter(|&&m| card_is(g, m, Types::ARTIFACT) && !g.is_creature(m)).count();
+        let n = artifact_perms(g, p).filter(|&m| !g.is_creature(m)).count();
         (g.perm(src).loyalty.unwrap_or(0) >= 5).then(|| 1.5 * n as f64)
     },
     eff: tezz_ult,
@@ -1646,7 +1648,7 @@ pub const JWOM_ULT: WalkerAb = WalkerAb {
 };
 
 /// Oko +1, exact (rules replaces t3's vanilla 3/3): the best opposing creature becomes a 3/3 Elk with no abilities
-fn oko_elk_target(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
+pub(crate) fn oko_elk_target(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
     best_opp_creature(g, p, |g, m| {
         super::common::may_be_targeted(g, p, src, m) && crate::engine::ward::pays_all(g, p, &[m])
     })
@@ -1658,7 +1660,7 @@ fn oko_elk_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 }
 
 fn oko_elk_exact(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    let ts: Vec<PermId> = oko_elk_target(g, p, src).into_iter().collect();
+    let ts = super::common::aimed_perms(g, p, |g| oko_elk_target(g, p, src).into_iter().collect());
     crate::engine::damage::targeted(g, p, &ts, |g| {
         for &t in &ts {
             transform_away(g, t, "elk")?;
@@ -1758,12 +1760,27 @@ fn dovin_tax(g: &Game, src: Src, caster: PlayerId, c: CardId) -> i32 {
 }
 
 // ================================================================== more single-card clauses
-/// rules._freeze: Frost Titan taps a creature or artifact; it doesn't untap during its controller's next untap step
+/// rules._freeze: Frost Titan taps a permanent; it doesn't untap during its controller's next untap step. The AI takes a
+/// creature or artifact of an opponent's as the ability resolves; a person names any permanent as it goes on the stack
 fn freeze(g: &mut Game, src: PermId) -> Res {
     let o = g.perm(src).owner;
-    let Some(t) = best_opp_nonland(g, o, |g, m| g.is_creature(m) || card_is(g, m, Types::ARTIFACT)) else {
-        return Ok(());
+    let cols = crate::engine::values::colors_of(g, src);
+    let named = if crate::human::is_human(g, o) {
+        let cands = crate::human::cards::any_target(g, o, cols, &|_| true);
+        let prompt = "Frost Titan: tap which permanent? (it doesn't untap next time)";
+        let Some(t) = crate::human::cards::pick_perm(g, o, "target", prompt, &cands, None)? else { return Ok(()) };
+        Some(t)
+    } else {
+        None
     };
+    if !trigger_window(g, o, Some(src), "tap a permanent", None)? {
+        return Ok(());
+    }
+    let target = match named {
+        Some(t) => Some(t).filter(|&t| g.perm(t).on_bf && crate::engine::values::may_target(g, o, cols, t)),
+        None => best_opp_nonland(g, o, |g, m| g.is_creature(m) || card_is(g, m, Types::ARTIFACT)),
+    };
+    let Some(t) = target else { return Ok(()) };
     g.perm_mut(t).tapped = true;
     g.perm_mut(t).data.set(DataKey::Frozen, Val::Int(1));
     crate::glog!(g, "    Frost Titan taps {} (it doesn't untap next turn)", g.perm(t).name);
@@ -1771,16 +1788,14 @@ fn freeze(g: &mut Game, src: PermId) -> Res {
 }
 
 fn frost(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    let o = g.perm(src).owner;
-    if m == src && trigger_window(g, o, Some(src), "tap a permanent", None)? {
+    if m == src {
         freeze(g, src)?;
     }
     Ok(())
 }
 
 fn frost_atk(g: &mut Game, src: Src, _p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
-    let o = g.perm(src).owner;
-    if atk.contains(&src) && trigger_window(g, o, Some(src), "tap a permanent", None)? {
+    if atk.contains(&src) {
         freeze(g, src)?;
     }
     Ok(vec![])
@@ -1992,12 +2007,8 @@ pub(crate) fn chalice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c); // the card report counts it as cast (it read "never cast: untagged")
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 2.0, vec![])? {
-        g.player_mut(p).gy.push(c);
-        return Ok(true);
-    }
-    let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
+    let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 2.0, vec![])? else { return Ok(true) };
+    let m = enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     g.perm_mut(m).data.set(DataKey::Kicks, Val::Int(k as i64));
     Ok(true)
 }

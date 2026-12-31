@@ -39,6 +39,8 @@ pub enum DataKey {
     Age,
     Alliance,
     Anim,
+    /// a land Badgermole Cub earthbent: it returns tapped when it dies or is exiled
+    Earthbent,
     Artifact,
     Attacks,
     Bestow,
@@ -51,6 +53,8 @@ pub enum DataKey {
     Fate,
     Construct,
     Copy,
+    /// the stack item a countering creature was cast to counter
+    CounterAim,
     /// Spark Double entered as a copy (its own enter hook doesn't copy again)
     Copied,
     Counters,
@@ -230,6 +234,8 @@ pub enum DataKey {
     /// Elrond, Lord of Rivendell: how many times his ability has resolved, and on which turn
     Resolved,
     ResolvedAt,
+    /// a regeneration shield on this permanent, made by an ability aimed at it and not used yet (the turn stamp)
+    RegenShield,
     /// suspected (menace, can't block) until it leaves the battlefield
     Suspect,
     /// Mirage Mirror is a copy of another permanent until end of turn (its own card is in `phys`)
@@ -304,6 +310,8 @@ pub enum DataKey {
     Dauthi,
     /// the X a permanent spell was cast with (Int, set as it enters: `Enter::x`); absent when it did not enter from a cast
     CastX,
+    /// it was cast with its kicker paid (`Enter::kicked`)
+    Kicked,
     /// Kyodai, Soul of Kamigawa: the controller as its enter trigger resolved, then each permanent it made indestructible
     /// (a `Val::List` of `Val::Player` and `Val::Perm`s); read by `impls::kyodai::grants`
     Kyodai,
@@ -482,6 +490,8 @@ pub struct CopyExc {
     /// --- urdragon: the copy lasts until end of turn, then the permanent is this card again (Cursed Mirror;
     /// `t0_stella::mirror_revert`, at the start of the next turn)
     pub revert_to: Option<CardId>,
+    /// it copies a face-down permanent: a 2/2 creature with no name, types, colours or abilities (CR 708.2)
+    pub blank: bool,
 }
 
 /// An "enters as a copy of" replacement: the card that is copied, and the exceptions.
@@ -831,6 +841,8 @@ pub struct Player {
     pub drain_mana: u32,
     /// Arcane Denial: draws at the next upkeep
     pub delayed_draws: u32,
+    /// cards the player may draw at the next upkeep (Arcane Denial's victim)
+    pub may_draws: u32,
     /// the tutor being chosen puts the card on top (tutor_pick reads it)
     pub to_top: bool,
     /// --- ai-fix: B: the cards p put on top of its library itself (Vampiric Tutor, Imperial Seal, Mystical Tutor,
@@ -1094,6 +1106,7 @@ impl Player {
             yawg_gy: vec![],
             drain_mana: 0,
             delayed_draws: 0,
+            may_draws: 0,
             to_top: false,
             known_top: vec![], // --- ai-fix: B
             tutored: vec![],   // --- phase4-rules
@@ -1235,6 +1248,38 @@ pub enum StackKind {
     Trigger,
 }
 
+pub type AimCheck = dyn Fn(&Game, PermId) -> bool + Send + Sync;
+pub type AimNumbered = dyn Fn(&Game, i32, PermId) -> bool + Send + Sync;
+
+/// may permanent `n` be the target of a card-code ability, by the restriction its card states? `stack::rule` names the
+/// common ones
+#[derive(Clone)]
+pub struct AimRule {
+    pub ok: std::sync::Arc<AimCheck>,
+    /// the ability has another target beside this one: not an ability "with a single target"
+    pub more: bool,
+    /// its targets are independent ("untap the chosen ...", "return up to one per opponent"): one that becomes illegal
+    /// is left out, the others are still acted on (CR 608.2b), so the effect checks each itself
+    pub each: bool,
+    /// "any target" (Walking Ballista): a player too, in `Ctx::face`, and a change may go from one to the other
+    pub any: bool,
+    /// its targets have restrictions of their own ("up to one target artifact, up to one target creature ...", Calix):
+    /// whether the target with this number (`Ctx::division`) may be changed to the permanent
+    pub numbered: Option<std::sync::Arc<AimNumbered>>,
+}
+
+impl std::fmt::Debug for AimRule {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("AimRule")
+    }
+}
+
+impl PartialEq for AimRule {
+    fn eq(&self, o: &AimRule) -> bool {
+        std::sync::Arc::ptr_eq(&self.ok, &o.ok) && self.more == o.more
+    }
+}
+
 /// A spell's targets and choices (Python's `ctx` dict). Fields are added as the code that sets them is ported.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Ctx {
@@ -1242,6 +1287,8 @@ pub struct Ctx {
     pub target: Option<PermId>,
     /// the player it targets (burn to the face)
     pub face: Option<PlayerId>,
+    /// the card lies elsewhere and an effect casts it through the hand (Dauthi Voidwalker): not cast from the hand
+    pub lent: bool,
     /// a counterspell: the stack item it counters (by `StackItem::id`)
     pub counter: Option<u32>,
     /// a person's Mindbreak Trap: the stack items it targets besides `counter`
@@ -1267,9 +1314,6 @@ pub struct Ctx {
     pub rean_value: f64,
     /// Muldrotha: the permanent type it was cast as
     pub muld_type: Option<Sym>,
-    /// the modes a person chose as a modal spell was cast, by their place in the card's list (empty: chosen as it
-    /// resolves)
-    pub modes: Vec<usize>,
     /// Mizzix's Mastery overloaded
     pub overload: bool,
     /// Toxic Deluge's X when a person chose it
@@ -1305,12 +1349,19 @@ pub struct Ctx {
     pub perms: Vec<PermId>,
     pub faces: Vec<PlayerId>,
     pub cards: Vec<CardId>,
+    /// Mindbreak Trap: the further spells a person targets, by stack item id (two copies of one card are two targets)
+    pub also: Vec<u32>,
+    /// a creature cast to counter a spell with its enters ability (Mystic Snake): the spell meant, by stack item id. The
+    /// creature spell itself targets nothing (`counter` stays None)
+    pub aim: Option<u32>,
     /// --- card-models-2: an ability on the stack that the ability language runs: its card and ability index (a
     /// copy of it can be resolved again, Peter Parker's Camera; its single `target` can be changed, Redirect Lightning)
     pub dsl_ab: Option<(CardId, u16)>,
     /// --- model-gaps-a3: a hand-written (card code) activated ability on the stack whose caller carries out its copies
     /// (`stack::ability_run_w`): what a Peter Parker's Camera copy is worth to the AI (0: only a person copies it)
     pub copy_worth: Option<f64>,
+    /// such an ability with one target: what else it may be changed to (`stack::Aim`, whose caller reads it back)
+    pub aim_rule: Option<AimRule>,
     /// --- gycast (`engine::gycast`): the spell goes to exile, not the graveyard, where it would have reached one (it
     /// resolved, fizzled or was countered into the graveyard); a counter that sends it to the hand or library still does
     pub gy_exile: bool,
@@ -1318,6 +1369,55 @@ pub struct Ctx {
     pub finality: bool,
     /// --- gycast: the permission used for this cast that is spent once per turn (Lurrus), stamped on the actual cast
     pub gy_once: Option<PermId>,
+    /// the modes of a modal spell, chosen as it was cast, by their place in the card's list (None: chosen as it
+    /// resolves)
+    pub modes: Option<Vec<usize>>,
+    /// the spell's targets were chosen as it was cast (CR 601.2c), "none" for "up to" included: none is chosen anew
+    pub announced: bool,
+    /// a spell with several targets: the one taken for each (`dsl::spell_slots`' order); empty otherwise
+    pub slots: Vec<(Option<PermId>, Option<PlayerId>)>,
+    /// damage divided among its targets as it was cast (CR 601.2d), one amount for each slot
+    pub division: Vec<i32>,
+}
+
+/// What a person passed on: a copy of a spell, and what they could do about it then
+#[derive(Debug, Clone, PartialEq)]
+pub struct CopyPass {
+    pub who: PlayerId,
+    /// the copy: its card and controller
+    pub card: Option<CardId>,
+    pub by: PlayerId,
+    /// what it does: its targets, the spell it answers, the mode and the amounts (a `Ctx` with only those)
+    pub does: Ctx,
+    /// its stack item, and `Game::stack_pushes` then: the next copy of the batch is the only thing that went on since
+    pub id: u32,
+    pub pushes: u32,
+    /// what they could do then (`human::responses`: from hand, graveyard, exile, the command zone and permanents, as
+    /// locks, mana and life allow) ...
+    pub menu: Vec<(u8, u32, String)>,
+    /// ... and what they held, had on the battlefield (with what was tapped), in counted tokens and floating
+    pub held: Vec<CardId>,
+    pub board: Vec<(PermId, bool)>,
+    pub tokens: [u32; 5],
+    pub pool: crate::human::mana::ManaPool,
+    /// resolving it would have put them, or a permanent of theirs it aims at, out of the game
+    pub fatal: bool,
+}
+
+impl CopyPass {
+    /// is `now` the same batch's next copy, with nothing changed for the person in between
+    pub fn covers(&self, now: &CopyPass) -> bool {
+        // pushed one at a time (the next push), or all at once (they resolve from the top down)
+        let next =
+            (now.pushes == self.pushes + 1 && now.id == now.pushes) || (now.pushes == self.pushes && now.id < self.id);
+        next && (self.who, self.card, self.by, &self.does) == (now.who, now.card, now.by, &now.does)
+            && self.menu == now.menu
+            && self.held == now.held
+            && self.board == now.board
+            && self.tokens == now.tokens
+            && self.pool == now.pool
+            && (self.fatal || !now.fatal) // the copy that would end it when the last one would not: always ask
+    }
 }
 
 /// A spell or ability on the stack (Python's `StackItem`).
@@ -1403,22 +1503,25 @@ pub(crate) fn same_for_trial(a: &Game, b: &Game) -> bool {
         garland, control_links, garland_list, marchesa_due, extra_turns, doomed_turn, jar_due, t45_due, beheld,
         t12_due, t12_batch, t12_valg, t12_void, t12_kept, t12_pass, t12_emissary, t12_gy, batch_dead_listeners,
         batch_entered, hooks, stack_pushes, force_stack_path, ttgt_full, discard_events, trig_copies, last_counter,
-        bounced_spell, unc_cast, free_counter, confluence, chump_policy, trial_of_play, turn_ahead, theorist_drawn, cast_watch,
-        jeska_mana, line_no_setup, breach_dry, search_from, last_x, dmg_marks, trig_orders, forced_attack,
+        bounced_spell, unc_cast, confluence, chump_policy, trial_of_play, turn_ahead, theorist_drawn, cast_watch,
+        jeska_mana, line_no_setup, breach_dry, search_from, dmg_marks, trig_orders, forced_attack,
         release_attack, animated, karn_anim, combo_spell, exile_intent, gifts_intent, plan_for, lattice_lock, coat,
         lineage, hybrid_paid, leyline_deck, monument_deck, deaths_turn, zur_due, resto_target, eot_returns, jailed,
         t0c, t12lp, stack, trig_queue, perms, players, token_loans, left_game, batch_left, lands_kept_out, drain_loop,
-        step_fired, targeting, window_passed, loop_wants, loop_blue, loop_groups;
+        step_fired, targeting, window_passed, loop_wants, loop_blue, loop_groups, unblocked, held_triggers;
         not:
         db, settings, registry, log, audit, probe_audit, humans, link, search_tape, reserve_memo, coat_cache, work,
         work_cap, trials, search_n, search_work,
             // the call stack's (`ai::search::copy_of`; `dmg` is put to rest by its own `Clone`)
         resolving, dsl_depth, chatter_depth, blink_depth, sphinx_depth, cur_cast, cast_target, attach_to,
         pay_for, sac_reserved, cleared, cast_depth, skip_etb, last_cast_etb, aura_put, no_fang, spent_keep, in_rtf,
-        entering_spent, tap_cols, keep_untapped, thief_chain, cur_batch, dying, exiling, leaving, rem_src, destroyer,
+        tap_cols, keep_untapped, thief_chain, cur_batch, dying, exiling, leaving, rem_src, destroyer,
         noregen, trig_probe, trig_choosing, probe_chooses, trig_current, trig_ctl, trig_choice, damage_batch,
         t6_going, trig_abs, discard_ev, draw_ord, responding, probe_wins, trig_pending, dmg,
         damage_src, damage_dealt,
+        // what an amass, a payment, a target choice or a person's menu under way hands on
+        amassing, priced_x, person_modes, copy_pass, reach, waived, aimed, aim_x, walker_aim, walker_split, aim_split,
+        aim_intent,
             // compared below
         dmg_event,
             // read with `loop_groups`, which names the line it belongs to
@@ -1529,8 +1632,8 @@ pub struct Game {
     pub mana_colored: bool,
     /// an alternative cost is being paid: its several payments add up instead of restarting the record
     pub spent_keep: bool,
-    /// the mana spent to cast the permanent spell that is entering (Chalice of the Void: X is half of it)
-    pub entering_spent: u32,
+    /// (an AI seat) the X an {X}{X} permanent's payment was priced at, for a cast whose card code did not record it
+    pub priced_x: Option<(CardId, i32)>,
     /// permanents entered, numbered in order (born)
     pub enter_no: u32,
     /// permanents that entered this turn
@@ -1564,6 +1667,10 @@ pub struct Game {
     pub pump_live: bool,
     /// blocking creatures in the combat being resolved
     pub blocking: Vec<PermId>,
+    /// the Army an amass is still making: a 0/0 until its counters are on it, with no state check between (CR 701.47a)
+    pub amassing: Option<PermId>,
+    /// its attackers that stayed unblocked, once blockers are declared (Curtain of Light)
+    pub unblocked: Vec<PermId>,
     /// who blocks whom in that combat: (attacker, blocker)
     pub block_pairs: Vec<(PermId, PermId)>,
     /// a fog this turn (Spore Frog): no combat damage
@@ -1700,12 +1807,39 @@ pub struct Game {
     pub bounced_spell: bool,
     /// a spell made uncounterable by Mistrise Village: (card, turn)
     pub unc_cast: Option<(CardId, TurnStamp)>,
-    /// practice mode: the person paid for a counterspell from their pool
-    pub free_counter: bool,
     /// practice mode: a person's Mystic Confluence modes, set as it is cast and used as it resolves: (counter modes,
     /// creatures to return, cards to draw) (`human::confluence`)
     pub confluence: Option<(u32, Vec<PermId>, u32)>,
+    /// practice mode: the further modes of the counterspell a person is casting (`mode`, `perms`, `kicks`, `victim`),
+    /// moved onto its `Ctx` as it goes on the stack (`human::modes`)
+    pub person_modes: Option<Box<Ctx>>,
+    /// each person's last pass on a copy of a spell (`human::stack_priority`): they aren't asked again about the rest of
+    /// its batch while nothing changes
+    pub copy_pass: Vec<CopyPass>,
+    /// set only on a copy of the game that asks what this person could do (`human::hook_ready`): their mana is what they
+    /// could make, not only what is in their pool
+    pub reach: Option<PlayerId>,
+    /// this person is casting this card without paying its mana cost, through the card's own route
+    /// (`human::human::cast_waived`): they owe only what is added to the cost
+    pub waived: Option<(PlayerId, CardId)>,
+    /// the stack item the counterspell being priced or paid for is aimed at, so that two spells of one card are told
+    /// apart (`stack::spell_of`); and the X its caster chose when it isn't that spell's mana value (Disrupting Shoal)
+    pub aimed: Option<u32>,
+    pub aim_x: Option<i32>,
+    /// the targets an AI's loyalty ability took as it was activated (`common::walker_aim`), until it reads them
+    pub walker_aim: Option<Vec<crate::engine::choice::Tgt>>,
+    /// the split of what a loyalty ability distributes, chosen as it was activated (CR 601.2d), or the number of each
+    /// target's restriction, one for each target in order: handed to the stack item
+    pub walker_split: Vec<i32>,
+    /// while a card-code ability with such numbers resolves: each target still on it with its number
+    pub aim_split: Vec<(crate::human::Target, i32)>,
+    /// while a creature cast to counter a spell is cast or enters: that spell's stack item, for its cast or enters
+    /// trigger to take
+    pub aim_intent: Option<u32>,
     pub trig_queue: Vec<crate::hooks::Trigger>,
+    /// triggers set aside while a cast's own triggers go on the stack above it (`stack::flush_since`); they wait for the
+    /// effect around that cast. Kept here so a copy of the game keeps them (`search::clone`)
+    pub held_triggers: Vec<crate::hooks::Trigger>,
     /// > 0 while a spell or effect is resolving: its triggers wait until it's done
     pub resolving: u32,
     /// engine steps taken, and allowed (Python's `work`, `work_cap`; see `tick`)
@@ -1760,8 +1894,6 @@ pub struct Game {
     pub link: Link,
     /// practice mode: the real game's look-ahead decisions, recorded and replayed (a copy has none)
     pub search_tape: crate::ai::tape::TapeSlot,
-    /// the X paid for the last X spell (card code that reads it: Walking Ballista ...)
-    pub last_x: i32,
     /// creatures dealt damage this turn: (the creature, the turn) (Rooftop Assassin); cleared of old turns on write
     pub dmg_marks: Vec<(PermId, TurnStamp)>,
     /// a creature land a Containment Priest exiled instead of letting it enter, for the `landfall` its caller asks for
@@ -1943,7 +2075,7 @@ impl Game {
             mana_spent: 0,
             mana_colored: false,
             spent_keep: false,
-            entering_spent: 0,
+            priced_x: None,
             enter_no: 0,
             entered: vec![],
             in_combat: vec![],
@@ -1960,6 +2092,8 @@ impl Game {
             selfpt: false,
             pump_live: false,
             blocking: vec![],
+            unblocked: vec![],
+            amassing: None,
             block_pairs: vec![],
             fog: None,
             end_combat: false,
@@ -2019,9 +2153,19 @@ impl Game {
             last_counter: None,
             bounced_spell: false,
             unc_cast: None,
-            free_counter: false,
             confluence: None,
+            person_modes: None,
+            copy_pass: Vec::new(),
+            reach: None,
+            waived: None,
+            aimed: None,
+            aim_x: None,
+            walker_aim: None,
+            walker_split: vec![],
+            aim_split: vec![],
+            aim_intent: None,
             trig_queue: vec![],
+            held_triggers: vec![],
             resolving: 0,
             work: 0,
             work_cap,
@@ -2045,7 +2189,6 @@ impl Game {
             humans: Humans::none(),
             link: Link::default(),
             search_tape: Default::default(),
-            last_x: 0,
             dmg_marks: vec![],
             lands_kept_out: vec![],
             trig_orders: vec![],
@@ -2269,6 +2412,11 @@ impl Game {
     }
 
     pub fn add_land(&mut self, p: PlayerId, cd: CardId, tapped: bool) -> PermId {
+        self.add_land_of(p, cd, tapped, false)
+    }
+
+    /// `add_land`; `token`: a token copy, which no "nontoken creature" replacement exiles
+    pub(crate) fn add_land_of(&mut self, p: PlayerId, cd: CardId, tapped: bool, token: bool) -> PermId {
         // --- Tiers 1/2 (windgrace): Spelunking, "lands you control enter untapped"
         let tapped = tapped && !crate::impls::t12_windgrace::lands_enter_untapped(self, p);
         // a land is a permanent in the one arena, on the battlefield at once; it is listed in `Player::lands`
@@ -2279,7 +2427,7 @@ impl Game {
         x.on_bf = true;
         // a creature land (Dryad Arbor) put onto the battlefield is a creature that wasn't cast: under a Containment
         // Priest it is exiled instead. What this returns then is a permanent that never entered (`on_bf` false)
-        if self.db.get(cd).creature && self.db.get(cd).land && crate::engine::repl::contained(self) {
+        if !token && self.db.get(cd).creature && self.db.get(cd).land && crate::engine::repl::contained(self) {
             self.perm_mut(id).on_bf = false;
             self.player_mut(p).exile.push(cd);
             self.lands_kept_out.push(p);

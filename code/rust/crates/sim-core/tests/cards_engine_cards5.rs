@@ -784,6 +784,9 @@ impl Human for WardObserver {
             Answer::Pick(usize::from(!self.pay))
         } else if r.kind == "target" {
             Answer::Pick(r.choices.iter().position(|s| s.contains("Colossal Skyturtle")).unwrap())
+        } else if r.prompt.contains("choose mode") {
+            // Eldrazi Confluence: the person chooses all three modes
+            Answer::Pick(r.choices.iter().position(|s| s.contains("+3/-3")).unwrap())
         } else if r.kind == "priority" {
             Answer::Action(json!({"do":"pass"}))
         } else {

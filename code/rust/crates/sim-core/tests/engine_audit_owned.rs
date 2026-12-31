@@ -778,7 +778,6 @@ fn coalition_relic_charge_reaches_the_main_phase() {
 }
 
 #[test]
-#[ignore = "engine audit: Elspeth Tirel -5, open"]
 fn elspeth_tirel_destroys_other_nonland_permanents() {
     let mut g = game();
     let e = perm(&mut g, P, "Elspeth Tirel");
@@ -909,7 +908,6 @@ fn person_makes_the_choices_the_engine_makes_for_them() {
 }
 
 #[test]
-#[ignore = "engine audit: The Eldest Reborn chapter III choice, open"]
 fn person_picks_the_card_the_eldest_reborn_returns() {
     let mut g = game();
     yard(&mut g, P, "Solemn Simulacrum");
@@ -972,7 +970,6 @@ fn person_has_every_activated_ability() {
 }
 
 #[test]
-#[ignore = "engine audit: Heroic Intervention for a person, open"]
 fn person_heroic_intervention_protects() {
     let mut g = game();
     let m = token(&mut g, P, 2);
@@ -1443,7 +1440,6 @@ fn clean_paradise_druid_hexproof_only_while_untapped_and_only_against_opponents(
 }
 
 #[test]
-#[ignore = "engine audit: hexproof stops its own controller, open"]
 fn clean_hexproof_does_not_stop_its_controller() {
     // CR 702.11b: hexproof stops only opponents. Paradise Druid and Privileged Position.
     let mut g = game();
@@ -1880,7 +1876,6 @@ fn clean_dragon_cost_reducers_leave_coloured_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: compiled artifact tokens are not artifacts (Urza's Factory), open"]
 fn clean_urzas_factory_makes_an_artifact_creature_for_a_person() {
     let mut g = game();
     let l = lands(&mut g, P, "Urza's Factory", 1, false)[0];

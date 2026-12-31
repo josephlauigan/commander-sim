@@ -110,7 +110,9 @@ fn a_curse_of_the_swine_does_not_name_an_unpayable_ward() {
     let t = perm(&mut g, R, "Inferno Titan");
     stack::settle_stack(&mut g).unwrap();
     lands(&mut g, P, "Island", 2, false); // `legal_targets` asks the spell's own cost again
-    spell(&mut g, P, "Curse of the Swine", Ctx { x: 2, ..Ctx::default() });
+    // (X = 1: "exile X target creatures" names exactly X as it is cast, CR 601.2b-c, so X = 2 here would have to
+    // name Prismari too)
+    spell(&mut g, P, "Curse of the Swine", Ctx { x: 1, ..Ctx::default() });
     assert!(!on(&g, t), "the whole spell was lost\n{}", log(&g));
 }
 
@@ -167,6 +169,7 @@ fn a_hidden_strings_does_not_name_an_unpayable_ward() {
     let mut g = four();
     perm(&mut g, Q, "Kappa Cannoneer");
     let t = token(&mut g, R, 3);
+    token(&mut g, R, 1); // (two targets are named as it is cast, CR 601.2c: a second one that has no ward)
     spell(&mut g, P, "Hidden Strings", Ctx::default());
     assert!(g.perm(t).tapped, "the whole spell was lost\n{}", log(&g));
 }

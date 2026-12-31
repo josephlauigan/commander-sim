@@ -14,10 +14,11 @@ use crate::state::{Ctx, Game};
 use crate::sym::Sym;
 
 /// (face, card)
-pub const FACES: [(&str, &str); 11] = [
+pub const FACES: [(&str, &str); 12] = [
     ("Embereth Blaze", "Virtue of Courage // Embereth Blaze"),
     ("Petty Theft", "Brazen Borrower // Petty Theft"),
     ("Fertile Footsteps", "Beanstalk Giant // Fertile Footsteps"),
+    ("Faith & Grief", "Ishgard, the Holy See // Faith & Grief"),
     ("Invert", "Invert // Invent"),
     ("Invent", "Invert // Invent"),
     ("Wear", "Wear // Tear"),
@@ -45,20 +46,22 @@ pub fn face(g: &Game, name: &str) -> CardId {
 /// the two halves of split card c
 pub fn halves(g: &Game, c: CardId) -> Option<[CardId; 2]> {
     let name = &*g.db.get(c).name;
-    let mut h = FACES.iter().skip(3).filter(|f| f.1 == name).map(|f| face(g, f.0));
+    let mut h = FACES.iter().skip(4).filter(|f| f.1 == name).map(|f| face(g, f.0));
     Some([h.next()?, h.next()?])
 }
 
 /// the adventure of card c, if it has one
 pub fn adventure_of(g: &Game, c: CardId) -> Option<CardId> {
     let name = &*g.db.get(c).name;
-    FACES.iter().take(3).find(|f| f.1 == name).map(|f| face(g, f.0))
+    FACES.iter().take(4).find(|f| f.1 == name).map(|f| face(g, f.0))
 }
 
 /// the spell c is on the stack, cast with these choices
 pub fn cast_as(g: &Game, c: CardId, ctx: &Ctx) -> CardId {
     let mode = ctx.mode;
     let name = match &*g.db.get(c).name {
+        // fused (its second target was named as it was cast, CR 702.102): both halves, so the card itself
+        "Wear // Tear" if !ctx.perms.is_empty() => return c,
         "Invert // Invent" => {
             if mode == Some("invent") {
                 "Invent"
@@ -133,7 +136,26 @@ fn theft_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     Ok("adventure")
 }
 
+/// Faith & Grief: "Return up to two target artifact and/or enchantment cards from your graveyard to your hand." With
+/// no target it resolves; with every target gone it does not (CR 608.2b)
+fn faith_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let mut any = false;
+    for &x in &ctx.cards {
+        if let Some(i) = g.player(p).gy.iter().position(|&y| y == x) {
+            g.player_mut(p).gy.remove(i);
+            g.player_mut(p).hand.push(x);
+            any = true;
+        }
+    }
+    if !any && !ctx.cards.is_empty() {
+        crate::glog!(g, "    Faith & Grief fizzles (no legal target)");
+        return Ok("gy");
+    }
+    Ok("adventure")
+}
+
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    r.card(db, "Faith & Grief")?.resolve = Some(faith_resolve);
     r.card(db, "Petty Theft")?.resolve = Some(theft_resolve);
     Ok(())
 }

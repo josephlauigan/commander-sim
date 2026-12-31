@@ -28,13 +28,13 @@
 //!   dies: a 1/1 white Spirit with flying.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{cast_card, castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{colors_of, epow, pval, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, make_tokens, max_by, sac_worth};
 use crate::flow::Res;
@@ -492,21 +492,17 @@ fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} bestows Indebted Spirit on {}", pname(g, p), g.perm(host).name);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 2.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+    let aimed = Ctx { target: Some(host), ..Ctx::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 2.0, vec![])? else {
         return Ok(true);
-    }
-    if !live(g, host) {
-        enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?; // its target is gone: it resolves as a creature
+    };
+    let Some(host) = crate::engine::stack::still_aimed(g, who, p, c, &now).filter(|&m| live(g, m)) else {
+        // its target is gone: it resolves as a creature
+        enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
+
         return Ok(true);
-    }
-    let data = &mut g.perm_mut(host).data;
-    match data.get_mut(DataKey::Bestow) {
-        Some(Val::List(v)) => v.push(Val::Card(c)),
-        _ => data.set(DataKey::Bestow, Val::List(vec![Val::Card(c)])),
-    }
-    g.selfpt = true;
+    };
+    crate::impls::partials::bestow_on(g, host, c, p);
     Ok(true)
 }
 
@@ -622,7 +618,17 @@ fn scion_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if g.over {
         return Ok(true);
     }
-    if ability_window(g, p, Some(src), "exile target creature", None, Some(t))? && live(g, t) && !untargetable(g, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "exile target creature",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && live(g, t)
+        && !untargetable(g, t)
+    {
         apply_removal(g, Some(p), t, "exile", None)?;
     }
     Ok(true)

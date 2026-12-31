@@ -4,16 +4,23 @@
 
 use super::common::{WalkerAb, walker};
 use super::partials::{at_once, best_opp_creature, best_opp_nonland, eot_kw, first_max, on};
-use super::t5::is_artifact;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::{cast_card, castable};
+use crate::engine::choice::Tgt;
+use crate::engine::choice::{self, Slot, Spec, TrigChoice};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::target_window;
+use crate::engine::stack::{
+    ability_window, ability_window_card, ai_counter_threshold, counter_aim, resolve_counter, trigger_window,
+    value_seen_by,
+};
 use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::engine::values::{card_name, once_per_turn, pval, threat};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens, max_by, min_by, searchable};
 use crate::flow::Res;
@@ -213,10 +220,21 @@ fn tataru_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let mut opps = crate::engine::choice::target_opps(g, o);
-    opps.retain(|&q| !g.player(q).library.is_empty());
-    let Some(t) = min_by(&opps, |q| threat(g, o, q)) else { return Ok(()) };
-    if trigger_window(g, o, Some(src), "target opponent may draw a card", None)? {
+    let cands = |g: &Game| -> Vec<Tgt> {
+        g.opps(o).filter(|&q| choice::player_legal(g, o, q, &|_, _| true)).map(Tgt::Player).collect()
+    };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Tataru Taru: which opponent may draw a card?", &cands, &legal);
+    let ai = |g: &Game| {
+        let mut opps = crate::engine::choice::target_opps(g, o);
+        opps.retain(|&q| !g.player(q).library.is_empty());
+        min_by(&opps, |q| threat(g, o, q)).map(TrigChoice::of_player)
+    };
+    let what = "target opponent may draw a card";
+    let ch = target_window(g, o, Some(src), what, None, &Spec::single(&slot), &ai)?;
+    let Some(t) = ch.and_then(|c| c.player(0)) else { return Ok(()) };
+    // (the opponent's "may": a person is asked)
+    if !crate::human::is_human(g, t) || crate::human::choices::yes_no(g, t, "Tataru Taru: draw a card?")? {
         draw(g, t, 1, false)?;
     }
     Ok(())
@@ -308,21 +326,40 @@ fn teferi_plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 
 /// +1: choose up to one target artifact, creature and land; untap the chosen ones you control, tap the chosen ones you
 /// don't; you gain 2 life
-fn teferi_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+pub(crate) fn teferi_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<Tgt> {
     let (a, c, l) = teferi_aims(g, p, src);
-    let mut aims: Vec<(PermId, bool)> = [a, c]
+    let perms = [a, c].into_iter().flatten().map(|x| match x.0 {
+        Aim::Untap(m) | Aim::Tap(m) => m,
+    });
+    perms.chain(l.map(|x| x.0)).map(Tgt::Perm).collect()
+}
+
+/// which of the three each of `teferi_targets` is (0 artifact, 1 creature, 2 land), in order
+pub(crate) fn teferi_slots(g: &Game, p: PlayerId, src: PermId) -> Vec<i32> {
+    let (a, c, l) = teferi_aims(g, p, src);
+    [a.map(|_| 0), c.map(|_| 1), l.map(|_| 2)].into_iter().flatten().collect()
+}
+
+fn teferi_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let aimed = g.walker_aim.as_ref().is_some_and(|a| !a.is_empty());
+    let ts = super::common::aimed_perms(g, p, |g| {
+        teferi_targets(g, p, src)
+            .into_iter()
+            .filter_map(|t| if let Tgt::Perm(m) = t { Some(m) } else { None })
+            .collect()
+    });
+    if aimed && ts.is_empty() {
+        return Ok(()); // every target is gone: nothing, the life included
+    }
+    // (one that is no longer what it was chosen as is no legal target, CR 608.2b)
+    let ts: Vec<PermId> = ts
         .into_iter()
-        .flatten()
-        .map(|aim| match aim.0 {
-            Aim::Untap(m) => (m, false),
-            Aim::Tap(m) => (m, true),
-        })
+        .filter(|&m| super::common::aim_number(g, m).is_none_or(|k| super::common::teferi_slot_ok(g, k, m)))
         .collect();
-    aims.extend(l.map(|(l, own)| (l, !own)));
-    let targets: Vec<PermId> = aims.iter().map(|x| x.0).collect();
-    crate::engine::damage::targeted(g, p, &targets, |g| {
-        for (m, tap) in aims {
-            g.perm_mut(m).tapped = tap;
+    // every ward is settled, then: untap the chosen ones you control, tap the ones you don't
+    crate::engine::damage::targeted(g, p, &ts, |g| {
+        for &m in &ts {
+            g.perm_mut(m).tapped = g.perm(m).owner != p;
         }
         gain(g, p, 2)
     })
@@ -381,34 +418,75 @@ fn spider_tapped(g: &Game, src: Src, p: PlayerId, m: Option<PermId>) -> bool {
 // ================================================================== Ertai Resurrected
 const ERTAI: &str = "Ertai Resurrected";
 
-/// the spell or ability this Ertai countered as it came in, still on the stack
-fn ertai_countered(g: &Game, src: PermId) -> Option<PlayerId> {
-    let c = g.perm(src).cd?;
-    g.stack.iter().find(|it| it.countered && it.countered_by == Some(c)).map(|it| it.controller)
-}
-
 /// the creature or planeswalker the destroy mode picks: the opponents' best, when it is worth a card to them
 fn ertai_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let t = best_opp_nonland(g, p, |g, m| {
-        g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))
+        g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
     })?;
     (pval(g, t) >= 3.0).then_some(t)
 }
 
+/// the spell or ability the AI's entering Ertai counters: the one meant as it was cast (`aim`), else the most
+/// important of the opponents' that is worth a counterspell
+fn ertai_counter_pick(g: &Game, o: PlayerId, aim: Option<u32>) -> Option<u32> {
+    // (every spell and ability but this enters ability itself: another Ertai spell is a spell like any other)
+    let open = |it: &&crate::state::StackItem| !it.countered && Some(it.id) != g.trig_current;
+    if let Some(x) = g.stack.iter().find(|x| Some(x.id) == aim).filter(open) {
+        return Some(x.id);
+    }
+    let thr = ai_counter_threshold(g, o);
+    g.stack
+        .iter()
+        .filter(open)
+        .filter(|x| x.controller != o && value_seen_by(g, o, x) >= thr)
+        .max_by(|a, b| value_seen_by(g, o, a).total_cmp(&value_seen_by(g, o, b)))
+        .map(|x| x.id)
+}
+
+/// The AI's counter mode: the spell or ability `id` is countered (one that can't be stays), and its controller draws
+fn ertai_counter(g: &mut Game, o: PlayerId, m: PermId, id: u32) -> Res {
+    if !trigger_window(g, o, Some(m), "counter", Some(5.0))? {
+        return Ok(());
+    }
+    let Some(it) = g.stack.iter().find(|x| x.id == id && !x.countered) else { return Ok(()) }; // (no legal target)
+    let (q, spell, what) = (it.controller, it.kind == StackKind::Spell, it.name.clone());
+    let c = g.perm(m).cd;
+    match c {
+        // (the draw is one of `counter_side_effects`)
+        Some(c) if spell => return resolve_counter(g, o, c, id),
+        _ => {
+            if let Some(c) = c {
+                g.last_counter = Some(c);
+                crate::t6stats::counter_hit(g, o, c, q);
+            }
+            if let Some(x) = g.stack.iter_mut().find(|x| x.id == id) {
+                x.countered = true;
+                x.countered_by = c;
+            }
+            crate::glog!(g, "    {what} is countered (Ertai Resurrected)");
+        }
+    }
+    crate::glog!(g, "    Ertai Resurrected: {} draws a card", g.player(q).name);
+    draw(g, q, 1, false)
+}
+
 /// **Ertai Resurrected** ({2}{U}{B}, flash 3/2): when it enters, choose up to one: counter target spell, activated
 /// ability or triggered ability, its controller draws a card; or destroy another target creature or planeswalker, its
-/// controller draws a card. The counter-a-spell mode is the engine's (the card's `ctr=any` tag makes it a flash
-/// counter like Mystic Snake, cast in response; the countered spell is marked `countered_by` Ertai), so on entering
-/// from that response this hook gives the spell's controller their card. Otherwise it takes the destroy mode on the
-/// opponents' best creature or planeswalker when that is worth 3 or more. Countering an ability is `ertai_answer`.
+/// controller draws a card. The AI casts it in response like Mystic Snake (the card's `ctr=any` tag, the spell it
+/// means is noted on the permanent, `stack::counter_aim`) and takes the counter mode then, and however else it enters when something worth
+/// countering is on the stack; otherwise the destroy mode on the opponents' best creature or planeswalker when that is
+/// worth 3 or more. Countering an ability is `ertai_answer`.
 fn ertai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src || !live(g, src) {
         return Ok(());
     }
     let o = owner(g, src);
-    if let Some(q) = ertai_countered(g, src) {
-        crate::glog!(g, "    Ertai Resurrected: {} draws a card", g.player(q).name);
-        return draw(g, q, 1, false);
+    if crate::human::is_human(g, o) {
+        return ertai_person(g, o, m);
+    }
+    // (each enters ability chooses its own mode: a second one, Panharmonicon's, finds the first's spell countered)
+    if let Some(id) = ertai_counter_pick(g, o, counter_aim(g, m)) {
+        return ertai_counter(g, o, m, id);
     }
     let Some(t) = ertai_target(g, o) else { return Ok(()) };
     if trigger_window(g, o, Some(src), &format!("destroy {}", g.perm(t).name), Some(5.0))? && live(g, t) {
@@ -417,6 +495,89 @@ fn ertai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         draw(g, q, 1, false)?;
     }
     Ok(())
+}
+
+/// A person's Ertai enters: choose up to one mode: counter a spell or ability on the stack, destroy another creature or
+/// planeswalker, or neither. Its controller draws a card.
+fn ertai_person(g: &mut Game, o: PlayerId, m: PermId) -> Res {
+    let items: Vec<(u32, String)> = g
+        .stack
+        .iter()
+        .rev()
+        .filter(|it| !it.countered && Some(it.id) != g.trig_current)
+        .map(|it| (it.id, format!("counter {}'s {}", g.player(it.controller).name, it.name)))
+        .collect();
+    let perms: Vec<PermId> = g
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&t| {
+            let x = g.perm(t);
+            t != m
+                && x.on_bf
+                && !x.phased
+                && !(x.owner != o && crate::engine::values::untargetable(g, t))
+                && (g.is_creature(t) || crate::engine::values::ptypes(g, t).has(Types::PLANESWALKER))
+        })
+        .collect();
+    let mut labels: Vec<String> = items.iter().map(|x| x.1.clone()).collect();
+    labels.extend(perms.iter().map(|&t| format!("destroy {} ({}'s)", g.perm(t).name, g.player(owner(g, t)).name)));
+    labels.push("choose neither".into());
+    let k = crate::human::choices::choose_one(g, o, "target", "Ertai Resurrected: choose up to one", &labels)?;
+    let c = g.perm(m).cd;
+    if let Some(&(id, _)) = items.get(k) {
+        if !trigger_window(g, o, Some(m), "counter", Some(5.0))? {
+            return Ok(());
+        }
+        let Some(it) = g.stack.iter().find(|x| x.id == id && !x.countered) else { return Ok(()) };
+        let q = it.controller;
+        if it.kind != StackKind::Spell || crate::engine::stack::counterable(g, it) {
+            let what = it.name.clone();
+            if let Some(x) = g.stack.iter_mut().find(|x| x.id == id) {
+                x.countered = true;
+                x.countered_by = c;
+            }
+            crate::glog!(g, "    {what} is countered (Ertai Resurrected)");
+        }
+        return draw(g, q, 1, false);
+    }
+    if let Some(&t) = perms.get(k - items.len()).filter(|_| k >= items.len())
+        && trigger_window(g, o, Some(m), &format!("destroy {}", g.perm(t).name), Some(5.0))?
+        && g.perm(t).on_bf
+    {
+        let q = owner(g, t);
+        apply_removal(g, Some(o), t, "destroy", None)?;
+        draw(g, q, 1, false)?;
+    }
+    Ok(())
+}
+
+/// the AI casts Ertai in its main phase to destroy an opponent's creature or planeswalker worth more than holding it
+fn ertai_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
+        return Ok(vec![]);
+    }
+    let (gn, pips) = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, gn, &pips, false) {
+        return Ok(vec![]);
+    }
+    let Some(t) = ertai_target(g, p).filter(|&t| pval(g, t) >= ERTAI_DESTROY) else { return Ok(vec![]) };
+    let label = format!("Ertai Resurrected: destroy {}", g.perm(t).name);
+    Ok(vec![plan(pval(g, t) - ERTAI_DESTROY + 0.5, &label, ertai_cast, c.0 as i64)])
+}
+
+/// what the destroy mode must be worth before the AI spends its counterspell on it
+const ERTAI_DESTROY: f64 = 5.0;
+
+fn ertai_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let c = CardId(arg as u16);
+    let (gn, pips) = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !pay_price(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
+    cast_card(g, p, c, "hand", Ctx::default())?;
+    Ok(true)
 }
 
 /// The AI q with Ertai in hand answers an opponent's important ability or trigger on the stack (item `item`): flash
@@ -437,21 +598,12 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);
-    crate::glog!(g, "    {} flashes in Ertai Resurrected: {} is countered", g.player(q).name, it.name);
-    on_cast(g, q, c)?;
-    if !counter_window(g, q, c, 4.0, vec![])? {
-        g.player_mut(q).gy.push(c);
+    crate::glog!(g, "    {} flashes in Ertai Resurrected to counter {}", g.player(q).name, it.name);
+    let Some((who, _)) = crate::engine::stack::cast_window(g, q, c, "hand", Ctx::default(), 4.0, vec![])? else {
         return Ok(true);
-    }
-    g.last_counter = Some(c);
-    if let Some(owner) = g.stack.iter().find(|x| x.id == item).map(|x| x.controller) {
-        crate::t6stats::counter_hit(g, q, c, owner);
-    }
-    if let Some(x) = g.stack.iter_mut().find(|x| x.id == item) {
-        x.countered = true;
-        x.countered_by = Some(c);
-    }
-    enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?; // the enter hook draws for the ability's controller
+    };
+    g.aim_intent = Some(item); // its enters ability counters it (`ertai_etb`), and its controller draws
+    enter(g, who, c, Enter { was_cast: true, orig: (who != q).then_some(q), ..Enter::default() })?;
     Ok(true)
 }
 
@@ -479,7 +631,10 @@ fn legolas_effect(g: &mut Game, t: PermId) {
 
 /// when it resolves (cast by the engine's usual path, or by a person): the chosen creature, else the best of ours
 fn legolas_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let t = ctx.target.filter(|&m| live(g, m) && g.is_creature(m)).or_else(|| legolas_pick(g, p));
+    let t = match ctx.target {
+        Some(m) => Some(m).filter(|&m| live(g, m) && g.is_creature(m)),
+        None => legolas_pick(g, p),
+    };
     if let Some(t) = t {
         legolas_effect(g, t);
     }
@@ -503,8 +658,11 @@ pub fn legolas_cast(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res<bo
     }
     remove_card(&mut g.player_mut(who).hand, c);
     crate::glog!(g, "  {} casts {} on {}", g.player(who).name, LEGOLAS, g.perm(t).name);
-    on_cast(g, who, c)?;
-    if counter_window(g, who, c, 5.0, vec![])? && live(g, t) {
+    let aimed = Ctx { target: Some(t), ..Ctx::default() };
+    let Some((by, now)) = cast_window(g, who, c, "hand", aimed, 5.0, vec![])? else { return Ok(true) };
+    if let Some(t) = crate::engine::stack::still_aimed(g, by, who, c, &now)
+        && live(g, t)
+    {
         legolas_effect(g, t);
     }
     g.player_mut(who).gy.push(c);
@@ -539,13 +697,25 @@ fn turtle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         && let Some(t) = turtle_regrow_pick(g, p, c)
     {
         let u = (card_worth(g, p, t, false) / 10.0 - 1.5).min(7.0);
-        o.push(plan(u, &format!("channel Colossal Skyturtle: {}", g.db.get(t).name), turtle_regrow_go, t.0 as i64));
+        o.push(Opt::uses(
+            u,
+            format!("channel Colossal Skyturtle: {}", g.db.get(t).name),
+            crate::hooks::CardUse::Ability,
+            turtle_regrow_go,
+            t.0 as i64,
+        ));
     }
     if can_pay(g, p, 1, "U", false)
         && let Some(t) = best_opp_creature(g, p, |_, _| true)
         && pval(g, t) >= 5.0
     {
-        o.push(plan(pval(g, t) - 2.0, "channel Colossal Skyturtle: bounce", turtle_bounce_go, t.0 as i64));
+        o.push(Opt::uses(
+            pval(g, t) - 2.0,
+            "channel Colossal Skyturtle: bounce".into(),
+            crate::hooks::CardUse::Ability,
+            turtle_bounce_go,
+            t.0 as i64,
+        ));
     }
     Ok(o)
 }
@@ -582,7 +752,16 @@ fn turtle_bounce_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "  {} channels Colossal Skyturtle: bounces {}", g.player(p).name, g.perm(t).name);
-    if ability_window_card(g, p, c, "return target creature to its owner's hand", None, Some(t))? && live(g, t) {
+    let mut t = t;
+    if ability_window_card(
+        g,
+        p,
+        c,
+        "return target creature to its owner's hand",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && live(g, t)
+    {
         apply_removal(g, Some(p), t, "bounce", None)?;
     }
     Ok(true)
@@ -626,18 +805,17 @@ pub fn wan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
-    g.last_x = x;
     crate::glog!(g, "  {} casts Wan Shi Tong for X={}", g.player(p).name, x);
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 5.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+    let aimed = Ctx { x, ..Ctx::default() };
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 5.0, vec![])? else {
         return Ok(true);
-    }
-    let m = enter(g, p, c, Enter { was_cast: true, sick: false, ..Enter::default() })?;
+    };
+    let orig = (who != p).then_some(p);
+    let m = enter(g, who, c, Enter { was_cast: true, sick: false, orig, x, ..Enter::default() })?;
     // "When Wan Shi Tong enters, put X +1/+1 counters on him. Then draw half X cards": a triggered ability
     for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(m), Some(m)) {
         repl::put_plus(g, m, x);
-        draw(g, p, (x / 2) as u32, false)?;
+        draw(g, who, (x / 2) as u32, false)?;
     }
     Ok(true)
 }
@@ -717,6 +895,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.prio = Some(zero_prio); // the AI holds it: only a response uses it (legolas_cast)
     let c = r.card(db, ERTAI)?;
     c.etb = Some(ertai_etb);
+    c.hand_options = Some(ertai_hand);
     at_once(c, Event::Etb, true);
     *c = c.enter_trigger(Event::Etb); // its enters trigger, run at once
     let c = r.card(db, SPIDER_WOMAN)?;

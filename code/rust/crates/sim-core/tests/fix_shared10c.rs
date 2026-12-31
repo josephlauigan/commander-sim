@@ -118,7 +118,8 @@ fn every_external_mana_ward_grant_obeys_the_same_timestamps() {
         for later in [false, true] {
             let mut g = game();
             let m = perm(&mut g, Q, "Rith, Liberated Primeval");
-            g.perm_mut(m).ttypes.push(sim_core::sym::intern("artifact"));
+            // (made an artifact too: a card is by `DataKey::Artifact`, `ttypes` are a token's, `chars::card_types`)
+            g.perm_mut(m).data.set(DataKey::Artifact, Val::Int(1));
             g.perm_mut(m).plus = 1;
             if later {
                 sim_core::engine::chars::remove_abilities(&mut g, m);

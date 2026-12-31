@@ -26,7 +26,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{DataKey, Game, Val};
+use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
@@ -279,6 +279,20 @@ fn counter_target(g: &Game, p: PlayerId) -> Option<PermId> {
     })
 }
 
+/// what Heroic Stanza may target: a person, any creature; the AI, its own to put the counter on
+fn stanza_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+    if !crate::human::is_human(g, p) {
+        return counter_target(g, p).into_iter().collect();
+    }
+    let white = crate::cards::Colors::from_letters("W");
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| !g.perm(m).phased && g.is_creature(m) && crate::engine::values::may_target(g, p, white, m))
+        .collect()
+}
+
 fn abigale_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none()
         || p != owner(g, src)
@@ -287,7 +301,8 @@ fn abigale_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         || !g.perm(src).data.truthy(DataKey::Prepared)
         || !super::mine::copy_allowed(g, p, "Heroic Stanza")
         || stanza_pip(g, p).is_none()
-        || counter_target(g, p).is_none()
+        || stanza_targets(g, p).is_empty()
+        || !crate::impls::mine::copy_allowed(g, p, "Heroic Stanza")
     {
         return Ok(vec![]);
     }
@@ -297,13 +312,18 @@ fn abigale_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
 
 fn abigale_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some(pip) = stanza_pip(g, p) else { return Ok(false) };
-    let Some(t) = counter_target(g, p) else { return Ok(false) };
-    if !g.perm(src).data.truthy(DataKey::Prepared) || !pay(g, p, 1, pip, false)? {
+    if !g.perm(src).data.truthy(DataKey::Prepared) || !crate::impls::mine::copy_allowed(g, p, "Heroic Stanza") {
+        return Ok(false);
+    }
+    let prompt = "Heroic Stanza: a +1/+1 counter on which creature?";
+    let Some(t) = super::mine::copy_target(g, p, &stanza_targets(g, p), prompt)? else { return Ok(false) };
+    if !pay(g, p, 1, pip, false)? {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, None, false, 2.0, &mut |g| {
-        if g.perm(t).on_bf {
+    let aim = Ctx { target: Some(t), ..Ctx::default() };
+    super::mine::cast_copy_aimed(g, p, None, Some("Heroic Stanza"), false, 2.0, aim, &mut |g, _, now| {
+        if let Some(t) = now.target.filter(|&t| g.is_creature(t)) {
             crate::glog!(g, "    Heroic Stanza: a +1/+1 counter on {}", g.perm(t).name);
             repl::put_plus(g, t, 1);
         }
@@ -561,11 +581,11 @@ fn darien_save(g: &mut Game, owner_p: PlayerId, worth: f64) -> Res<bool> {
     if worth <= pval(g, k) + 0.5 {
         return Ok(false);
     }
+    crate::glog!(g, "    King Darien is sacrificed: tokens gain hexproof and indestructible");
+    die(g, k, "sac")?; // the sacrifice is a cost
     if !ability_window(g, owner_p, Some(k), "creature tokens gain hexproof and indestructible", None, None)? {
         return Ok(false);
     }
-    crate::glog!(g, "    King Darien is sacrificed: tokens gain hexproof and indestructible");
-    die(g, k, "sac")?;
     for m in g.player(owner_p).perms.clone() {
         if g.perm(m).on_bf && g.perm(m).token && g.is_creature(m) {
             eot_kw(g, m, intern("hexproof"));
@@ -858,19 +878,30 @@ fn charm_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::ai::brain::do_cast_with(g, p, c, None, ctx)
 }
 
-fn charm_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Res<Sym> {
+/// the AI's mode and target as it casts Silverquill Charm: those `charm_go` names, else the best now
+pub(crate) fn silverquill_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &crate::state::Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
     let (mode, target) = if (1..=3).contains(&ctx.x) {
         (ctx.x as i64, ctx.target)
     } else {
         let best = charm_modes(g, p).into_iter().max_by(|a, b| a.0.total_cmp(&b.0));
         best.map_or((3, None), |(_, m, t)| (m, t))
     };
-    match (mode, target) {
-        (1, Some(t)) if g.perm(t).on_bf => repl::put_plus(g, t, 2),
-        (2, Some(t)) if g.perm(t).on_bf && g.is_creature(t) && epow(g, t) <= 2 => {
+    (vec![mode as usize - 1], vec![(target, None)])
+}
+
+fn charm_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Res<Sym> {
+    let target = ctx.slots.iter().find_map(|x| x.0).filter(|&t| g.perm(t).on_bf);
+    match (ctx.modes.as_deref(), target) {
+        (Some(&[0]), Some(t)) => repl::put_plus(g, t, 2),
+        (Some(&[1]), Some(t)) => {
             apply_removal(g, Some(p), t, "exile", Some(c))?;
         }
-        (3, _) => {
+        (Some(&[2]), _) => {
             for q in g.opps(p).collect::<Vec<_>>() {
                 if g.player(q).alive {
                     crate::engine::life::lose_life(g, q, 3, Some(p), "drain", None)?;
@@ -923,7 +954,7 @@ fn witherbloom_victim(g: &Game, p: PlayerId) -> Option<PermId> {
                 && !y.is_cmd
                 && !untargetable(g, x)
                 && !y.cd.is_some_and(|c| g.db.get(c).land)
-                && y.cd.is_none_or(|c| g.db.get(c).cmc <= 2)
+                && crate::engine::values::mv_of(g, x) <= 2
         })
         .collect();
     max_by(&vs, |x| pval(g, x))
@@ -965,27 +996,53 @@ fn witherbloom_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>)
         .collect())
 }
 
-/// **Witherbloom Charm**: all three modes. Mode 1 sacrifices the cheapest worthless token (the AI never sacrifices a
-/// real permanent for it); the mode is chosen as the spell is cast (`Ctx::x`), as for Silverquill Charm.
-fn witherbloom_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Res<Sym> {
+/// the AI's mode and target as it casts Witherbloom Charm: those `charm_go` names, else the best now
+pub(crate) fn witherbloom_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &crate::state::Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
     let (mode, target) = if (1..=3).contains(&ctx.x) {
         (ctx.x as i64, ctx.target)
     } else {
         let best = witherbloom_modes(g, p).into_iter().max_by(|a, b| a.0.total_cmp(&b.0));
         best.map_or((2, None), |(_, m, t)| (m, t))
     };
-    match (mode, target) {
-        (1, _) => {
-            if let Some(f) = witherbloom_fodder(g, p) {
+    (vec![mode as usize - 1], vec![(target, None)])
+}
+
+/// **Witherbloom Charm**: all three modes. "You may sacrifice a permanent" is chosen as it resolves: a person picks
+/// one or none; the AI gives up its cheapest worthless token and never a real permanent.
+fn witherbloom_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> Res<Sym> {
+    match ctx.modes.as_deref() {
+        Some(&[0]) => {
+            let fodder = if crate::human::is_human(g, p) {
+                let mine = g.player(p).perms.iter().chain(&g.player(p).lands).copied();
+                let mut mine: Vec<PermId> = mine.filter(|&m| g.perm(m).on_bf && !g.perm(m).phased).collect();
+                mine.dedup();
+                crate::human::cards::pick_perm(
+                    g,
+                    p,
+                    "choose",
+                    "Witherbloom Charm: sacrifice which permanent?",
+                    &mine,
+                    Some("none"),
+                )?
+            } else {
+                witherbloom_fodder(g, p)
+            };
+            if let Some(f) = fodder {
                 die(g, f, "sac")?;
                 draw(g, p, 2, false)?;
             }
         }
-        (2, _) => crate::engine::life::gain(g, p, 5)?,
-        (3, Some(t)) if g.perm(t).on_bf && g.perm(t).cd.is_none_or(|c| g.db.get(c).cmc <= 2) => {
-            apply_removal(g, Some(p), t, "destroy", Some(c))?;
+        Some(&[1]) => crate::engine::life::gain(g, p, 5)?,
+        _ => {
+            if let Some(t) = ctx.slots.iter().find_map(|x| x.0).filter(|&t| g.perm(t).on_bf) {
+                apply_removal(g, Some(p), t, "destroy", Some(c))?;
+            }
         }
-        _ => {}
     }
     Ok(intern("gy"))
 }
@@ -1310,7 +1367,7 @@ fn blocked_by(g: &Game, p: PlayerId, e: Option<&str>, m: PermId) -> usize {
                     Some("Trailblazer's Boots") => !nonbasic,
                     Some("Nim Deathmantle") => {
                         crate::engine::values::colors_of(g, b).has('B')
-                            || g.db.get(y.cd.unwrap_or(CardId(0))).types.has(crate::cards::Types::ARTIFACT)
+                            || crate::engine::values::ptypes(g, b).has(crate::cards::Types::ARTIFACT)
                     }
                     _ => true,
                 }
@@ -1464,8 +1521,13 @@ pub fn equip_utility_value(g: &Game, p: PlayerId, e: PermId, m: PermId) -> f64 {
 
 /// the creature that should wear Equipment `e` (the kraum seat), if any
 fn best_wearer(g: &Game, p: PlayerId, e: PermId) -> Option<PermId> {
-    let cs: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk).collect();
+    let cs: Vec<PermId> = g
+        .player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk && crate::engine::stack::may_equip(g, p, e, m))
+        .collect();
     max_by(&cs, |m| equip_holder_value(g, p, e, m) - if g.perm(m).sick { 0.5 } else { 0.0 })
 }
 
@@ -1628,7 +1690,7 @@ fn farmland_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     Ok(vec![Opt {
         utility: if post.is_none() { 1.4 } else { 0.5 },
         label: "Irrigated Farmland (cycling)".into(),
-        act: Some(Action::Plan { f: farmland_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: farmland_cycle, arg: c.0 as i64 }),
     }])
 }
 
@@ -1689,7 +1751,7 @@ fn blessing_protect(
     {
         return Ok(false);
     }
-    let art = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::ARTIFACT));
+    let art = crate::engine::values::ptypes(g, m).has(crate::cards::Types::ARTIFACT);
     if !g.is_creature(m) && !art {
         return Ok(false);
     }
@@ -1726,14 +1788,17 @@ fn blessing_protect(
         crate::engine::life::lose_life(g, owner_p, 2, Some(owner_p), "life", None)?;
     }
     let pl = g.player_mut(owner_p);
-    pl.gy.push(c);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(owner_p).name, BLESSING);
-    crate::engine::cast::on_cast(g, owner_p, c)?;
-    if !crate::engine::stack::counter_window(g, owner_p, c, 6.0, vec![])? || !g.perm(m).on_bf {
+    let aimed = crate::state::Ctx { target: Some(m), ..Default::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, owner_p, c, "hand", aimed, 6.0, vec![])? else {
         return Ok(false);
-    }
+    };
+    g.player_mut(owner_p).gy.push(c);
+    let Some(m) = crate::engine::stack::still_aimed(g, who, owner_p, c, &now).filter(|&m| g.perm(m).on_bf) else {
+        return Ok(false);
+    };
     match choice {
         Some(ch) => eot_kw(g, m, pro_kw(ch).unwrap()),
         None => eot_kw(g, m, intern("pro_artifacts")),
@@ -1744,15 +1809,15 @@ fn blessing_protect(
         g.perm(m).name,
         choice.map_or("artifacts".into(), |c| c.to_string())
     );
-    g.player_mut(owner_p).stat("protection_used", 1);
-    Ok(true)
+    g.player_mut(who).stat("protection_used", 1);
+    Ok(who == owner_p)
 }
 
 /// protection from artifacts until end of turn (Apostle's Blessing): `m` can't be dealt damage by artifact creature
 /// `other` (called from `rules2::prot_vs`)
 pub fn pro_artifacts_vs(g: &Game, m: PermId, other: PermId) -> bool {
     g.perm(m).eot_kw.contains(&"pro_artifacts")
-        && g.perm(other).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::ARTIFACT))
+        && crate::engine::values::ptypes(g, other).has(crate::cards::Types::ARTIFACT)
 }
 
 pub fn register_phyrexian(r: &mut Registry, db: &CardDb) -> Result<(), String> {
@@ -1957,8 +2022,15 @@ pub(crate) fn skrelv_activate(
         g.perm(target).name,
         ch
     );
-    if !ability_window(g, p, Some(s), "toxic 1 and hexproof from a colour", Some(3.0), Some(target))?
-        || !g.perm(target).on_bf
+    let mut target = target;
+    if !ability_window(
+        g,
+        p,
+        Some(s),
+        "toxic 1 and hexproof from a colour",
+        Some(3.0),
+        crate::engine::stack::aim(&mut target, move |g: &Game, n| crate::engine::stack::rule::yours(p)(g, n) && n != s),
+    )? || !g.perm(target).on_bf
     {
         return Ok(true); // countered; the cost is paid
     }
@@ -2264,13 +2336,16 @@ pub fn cast_endurance(g: &mut Game, owner_p: PlayerId, c: CardId, m: PermId) -> 
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} on {}", g.player(owner_p).name, ENDURANCE, g.perm(m).name);
-    crate::engine::cast::on_cast(g, owner_p, c)?;
-    let ok = crate::engine::stack::counter_window(g, owner_p, c, 6.0, vec![])?;
+    let aimed = crate::state::Ctx { target: Some(m), ..Default::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, owner_p, c, "hand", aimed, 6.0, vec![])? else {
+        return Ok(false);
+    };
     g.player_mut(owner_p).gy.push(c);
-    if ok && g.perm(m).on_bf {
-        endurance_apply(g, m);
-    }
-    Ok(ok && g.perm(m).on_bf)
+    let Some(t) = crate::engine::stack::still_aimed(g, who, owner_p, c, &now).filter(|&t| g.perm(t).on_bf) else {
+        return Ok(false);
+    };
+    endurance_apply(g, t);
+    Ok(who == owner_p)
 }
 
 /// Dark Endurance for a commander a destroy sweeper would kill (the kraum seat): indestructible until the
@@ -2436,7 +2511,10 @@ fn stiltzkin_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.perm_mut(src).tapped = true;
     crate::impls::t0_captain::became_tapped(g, src);
-    ability_run(g, p, Some(src), None, "give a permanent away, draw a card", Some(2.0), Some(m), |g| {
+    let at = std::cell::Cell::new(m);
+    let aim = crate::engine::stack::aim_cell(&at, move |g, n| stiltzkin_gifts(g, p, src).contains(&n));
+    ability_run(g, p, Some(src), None, "give a permanent away, draw a card", Some(2.0), aim, |g| {
+        let m = at.get();
         if g.player(q).alive
             && crate::engine::values::target_opponents(g, p, colors_of(g, src)).contains(&q)
             && stiltzkin_gifts(g, p, src).contains(&m)

@@ -90,6 +90,8 @@ const BLOOD: &[(&str, &str)] = &[("destroy all creatures", "creatures"), ("destr
 /// The asks for a card, if the person's cast flow needs any.
 pub fn spec(name: &str) -> Option<&'static [Ask]> {
     Some(match name {
+        "Kor Sanctifiers" => &[Ask::Kick("W")],
+        "Ray of Command" => &[Ask::Target(Tk::OppCreature)],
         "Lethal Throwdown" => &[Ask::Target(Tk::CreatureOrPw), Ask::SacModified],
         "Presumed Dead" | "Dark Endurance" => &[Ask::Target(Tk::Creature)],
         "Stargaze" => &[Ask::X],
@@ -106,7 +108,8 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Rewrite Regrets" => &[Ask::Gy { n: 1, min: 0, max_cmc: Some(6), pw: true }],
         "Raise Dead" => &[Ask::GyTarget],
         "Helping Hand" => &[Ask::Gy { n: 1, min: 0, max_cmc: Some(3), pw: false }],
-        "Victimize" => &[Ask::Gy { n: 2, min: 2, max_cmc: None, pw: false }, Ask::Sac],
+        // (the sacrifice is part of its resolution, `t2::victimize`)
+        "Victimize" => &[Ask::Gy { n: 2, min: 2, max_cmc: None, pw: false }],
         "Daydream" => &[Ask::Target(Tk::OwnCreature)],
         "Scout the City" => &[Ask::Scout],
         "Orim's Chant" => &[Ask::Target(Tk::Player), Ask::Kick("W")],
@@ -114,12 +117,12 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Glimpse the Unthinkable" | "Hymn to Tourach" => &[Ask::Target(Tk::Player)],
         "Chandra's Ignition" | "Nibelheim Aflame" => &[Ask::Host],
         "Slip Out the Back" => &[Ask::Target(Tk::Creature)],
+        "Razorgrass Ambush // Razorgrass Field" => &[Ask::Target(Tk::Fighting)],
         "Decimate" => &[Ask::Decimate],
         "Akroma's Will" => &[Ask::Will],
         "Winds of Abandon" => &[Ask::Overload],
         "Galadriel's Dismissal" => &[Ask::Dismissal],
         "Constant Mists" => &[Ask::Buyback],
-        "Razorgrass Ambush // Razorgrass Field" => &[Ask::Target(Tk::Fighting)],
         "Dizzy Spell" | "Icy Reception" => &[Ask::Target(Tk::Creature)],
         "Heroic Sacrifice" => &[Ask::Target(Tk::OwnCreature)],
         "Amazing Acrobatics" => &[Ask::Tap],
@@ -153,7 +156,7 @@ fn perm_cands(g: &Game, p: PlayerId, c: CardId, kind: Tk) -> Vec<PermId> {
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in &q.perms {
             let x = g.perm(m);
-            let pw = x.cd.is_some_and(|cd| g.db.get(cd).types.has(Types::PLANESWALKER));
+            let pw = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
             let cr = g.is_creature(m);
             let ok = match kind {
                 Tk::Creature => cr,
@@ -199,7 +202,16 @@ fn decimate_cands(g: &Game, p: PlayerId, c: CardId) -> [Vec<PermId>; 4] {
     out
 }
 
-fn gy_cands(g: &Game, p: PlayerId, max_cmc: Option<u32>, pw: bool) -> Vec<CardId> {
+/// a spell that targets cards in "your graveyard": how many, the mana value limit and whether planeswalkers count
+pub(crate) fn gy_spec(name: &str) -> Option<(usize, Option<u32>, bool)> {
+    spec(name)?.iter().find_map(|a| match *a {
+        Ask::Gy { n, max_cmc, pw, .. } => Some((n, max_cmc, pw)),
+        Ask::GyTarget => Some((1, None, false)),
+        _ => None,
+    })
+}
+
+pub(super) fn gy_cands(g: &Game, p: PlayerId, max_cmc: Option<u32>, pw: bool) -> Vec<CardId> {
     g.player(p)
         .gy
         .iter()
@@ -344,6 +356,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                 let what = match kind {
                     Tk::CreatureOrPw => "creature or planeswalker",
                     Tk::OwnCreature => "creature you control",
+                    Tk::Fighting => "attacking or blocking creature",
                     _ => "creature",
                 };
                 let pr = format!("{name}: choose a target ({what})");

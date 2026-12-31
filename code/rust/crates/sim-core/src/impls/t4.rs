@@ -7,6 +7,7 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_allowed, cast_card, discard_worst};
+use crate::engine::choice::Modes;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
@@ -16,6 +17,7 @@ use crate::engine::removal::legal_targets;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::card_worth;
+use crate::engine::values::colors_of;
 use crate::engine::values::{
     epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable,
 };
@@ -28,6 +30,8 @@ use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{AURA, AuraSpec, WalkerAb, best_opp_creature, best_opp_nonland, walker};
 use crate::satsum::SatSum;
+use crate::state::StackItem;
+use crate::state::StackKind;
 use crate::state::{Ctx, DataKey, Game, TurnStamp, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
@@ -538,8 +542,7 @@ fn thousand_faced(g: &mut Game, src: Src, _p: PlayerId, m: PermId, atk: &mut Vec
     let others: Vec<PermId> =
         atk.iter().copied().filter(|&x| x != src && g.perm(x).cd.is_some() && controls(g, owner(g, x), x)).collect();
     if let Some(b) = max_by(&others, |x| pval(g, x)) {
-        let cd = g.perm(b).cd.unwrap();
-        if let Some(t) = enter_token_copy(g, owner(g, src), cd)? {
+        if let Some(t) = crate::engine::zones::enter_copy_of(g, owner(g, src), b, None)? {
             let x = g.perm_mut(t);
             x.tapped = true;
             x.sick = false;
@@ -1100,9 +1103,41 @@ fn hullbreaker(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
     if caster != owner(g, src) {
         return Ok(());
     }
-    let Some(t) = best_opp_nonland(g, caster, |_| true) else { return Ok(()) };
-    if pval(g, t) >= 3.0
-        && trigger_window(g, caster, Some(src), &format!("return {} to hand", g.perm(t).name), Some(5.0))?
+    let ai = |g: &Game| {
+        let legal = |t: PermId| crate::engine::values::may_target(g, caster, colors_of(g, src), t);
+        best_opp_nonland(g, caster, legal).filter(|&t| pval(g, t) >= 3.0).map(|t| TrigChoice {
+            modes: 2,
+            targets: vec![(1, Tgt::Perm(t))],
+            had_targets: true,
+            ..Default::default()
+        })
+    };
+    let spells = |g: &Game| -> Vec<Tgt> {
+        let theirs = |it: &&StackItem| !it.countered && it.kind == StackKind::Spell && it.controller != caster;
+        g.stack.iter().rev().filter(theirs).map(|it| Tgt::Item(it.id)).collect()
+    };
+    let spell_legal = |g: &Game, t: Tgt| spells(g).contains(&t);
+    let perms = |g: &Game| -> Vec<Tgt> {
+        let colors = colors_of(g, src);
+        let all = g.players.iter().filter(|x| x.alive).flat_map(|x| x.perms.iter().copied());
+        all.filter(|&m| crate::engine::values::may_target(g, caster, colors, m)).map(Tgt::Perm).collect()
+    };
+    let perm_legal = |g: &Game, t: Tgt| perms(g).contains(&t);
+    let slots = [
+        Slot::one("Hullbreaker Horror: return which spell?", &spells, &spell_legal).in_mode(0),
+        Slot::one("Hullbreaker Horror: return which nonland permanent?", &perms, &perm_legal).in_mode(1),
+    ];
+    let labels = ["return target spell you don't control", "return target nonland permanent"];
+    let modes = Modes { labels: &labels, min: 0, max: 1, each: "" };
+    let what = "return a spell or nonland permanent";
+    let spec = Spec::modal(modes, &slots);
+    let Some(ch) = target_window(g, caster, Some(src), what, Some(5.0), &spec, &ai)? else { return Ok(()) };
+    if let Some(Tgt::Item(id)) = ch.slot(0).next() {
+        let cd = g.perm(src).cd;
+        if let Some(cd) = cd {
+            crate::engine::stack::resolve_counter(g, caster, cd, id)?; // returned, not countered
+        }
+    } else if let Some(t) = ch.perm(1)
         && g.perm(t).on_bf
     {
         bounce(g, t)?;
@@ -1417,6 +1452,20 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
+/// Dramatic Reversal: untap all nonland permanents you control (a stun counter comes off instead)
+fn reversal(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    for m in g.player(p).perms.clone() {
+        let stun = g.perm(m).data.int(DataKey::Stun);
+        if g.perm(m).phased || !g.perm(m).tapped {
+        } else if stun > 0 {
+            g.perm_mut(m).data.set(DataKey::Stun, Val::Int(stun - 1));
+        } else {
+            g.perm_mut(m).tapped = false;
+        }
+    }
+    Ok("gy")
+}
+
 /// Isochron Scepter's ability as it resolves
 fn scepter_copy(g: &mut Game, p: PlayerId, c: CardId, arg: i64) -> Res {
     let n = self::name(g, c).to_string();
@@ -1452,9 +1501,9 @@ fn person_copy(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         // a counterspell is cast from the hand: the copy stands in it for the cast, then ceases to exist where the cast
         // left it (the graveyard's last card: it goes there as it resolves or is countered, after what it did)
         g.player_mut(p).hand.push(c);
-        g.free_counter = true;
-        let r = crate::engine::stack::cast_counter_spell_with(g, p, c, id, &also);
-        g.free_counter = false;
+        // (paid already: there is no mana cost to pay)
+        let mark = g.trig_queue.len();
+        let r = crate::engine::stack::cast_counter_spell_paid(g, p, c, id, &also, None, None, mark);
         let pl = g.player_mut(p);
         if r? {
             if pl.gy.last() == Some(&c) {
@@ -1940,10 +1989,21 @@ fn heliod_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !pay(g, p, 1, "W", false)? {
         return Ok(false);
     }
-    if ability_window(g, p, Some(src), "lifelink", None, None)? && heliod_grant_legal(g, p, src, t) {
-        crate::impls::partials::eot_kw(g, t, intern("lifelink"));
-        crate::glog!(g, "    {} gains lifelink until end of turn (Heliod)", g.perm(t).name);
-    }
+    crate::engine::stack::ability_run_on(
+        g,
+        p,
+        src,
+        "lifelink",
+        t,
+        move |g, m| g.is_creature(m) && m != src,
+        |g, t| {
+            if heliod_grant_legal(g, p, src, t) {
+                crate::impls::partials::eot_kw(g, t, intern("lifelink"));
+                crate::glog!(g, "    {} gains lifelink until end of turn (Heliod)", g.perm(t).name);
+            }
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 
@@ -2037,7 +2097,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.etb = Some(scepter_etb);
     c.options = Some(scepter_use);
     c.prio = Some(scepter_prio);
-    r.card(db, "Dramatic Reversal")?.prio = Some(prio_0);
+    let c = r.card(db, "Dramatic Reversal")?;
+    c.prio = Some(prio_0);
+    c.resolve = Some(reversal);
     r.card(db, "Sanguine Bond")?.gain_life = Some(bond);
     r.card(db, "Exquisite Blood")?.lose_life = Some(blood);
     // Heliod, Sun-Crowned

@@ -158,7 +158,7 @@ pub fn context(g: &Game, p: PlayerId, eot: bool, spare: u32) -> Ctx {
     let exile_mv = g.players.iter().flat_map(|q| q.exile.iter().copied()).map(|c| g.db.get(c).cmc).max().unwrap_or(0);
     // the deck's own artifact count (Karn's upkeep mana uses it): artifact permanents, artifact tokens (Treasure, Clue,
     // Food, Blood) and artifact lands. A size proxy for Darksteel Forge, not what a destroy sweeper would really spare.
-    let arts = crate::impls::karn::artifacts(g, p) as usize;
+    let arts = crate::engine::values::artifact_count(g, p) as usize;
     Ctx { eot, haste, danger: s.danger >= 0.5 || s.combo_near, wipe, exile_mv, arts, opps: g.opps(p).next().is_some() }
 }
 

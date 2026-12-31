@@ -15,12 +15,12 @@
 //!   proliferate twice is compiled).
 //! - **Cankerbloom**: {1}, sacrifice: proliferate when that adds poison or counters, else destroy the best opposing
 //!   artifact or enchantment.
-//! - **Phyresis Outbreak**: each opponent gets a poison counter, then their creatures get -X/-X (X = their
-//!   controller's poison). Left out: the shrink on creatures that survive it (it ends with the turn).
+//! - **Phyresis Outbreak**: each opponent gets a poison counter, then their creatures get -X/-X until end of turn (X =
+//!   their controller's poison).
 //! - **Infectious Bite**: your biggest creature kills the best opposing creature its power can, then a poison counter
 //!   for each opponent.
-//! - **Drown in Ichor**: -4/-4 on the best opposing creature it kills, then proliferate. Left out: the shrink on a
-//!   creature it doesn't kill.
+//! - **Drown in Ichor**: -4/-4 until end of turn on target creature (the AI: the best opposing one it kills), then
+//!   proliferate.
 
 use crate::cards::{CardDb, Types};
 use crate::engine::mana::{can_pay, pay};
@@ -130,7 +130,7 @@ fn brokers_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
         if g.is_creature(m) {
             repl::put_plus(g, m, 1);
         }
-        if g.db.get(g.perm(m).cd.unwrap_or(CardId(0))).types.has(Types::PLANESWALKER)
+        if crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
             && let Some(l) = g.perm(m).loyalty
         {
             g.perm_mut(m).loyalty = Some(l + 1);
@@ -168,10 +168,10 @@ fn canker_target(g: &Game, p: PlayerId) -> Option<PermId> {
     g.opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| {
-            let t = g.perm(m).cd.map(|c| g.db.get(c).types);
+            let t = crate::engine::values::ptypes(g, m);
             live(g, m)
                 && !g.is_creature(m)
-                && t.is_some_and(|t| t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT))
+                && (t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT))
                 && !untargetable(g, m)
                 && pval(g, m) >= 3.0
         })
@@ -231,17 +231,25 @@ fn outbreak_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sy
 
 // ================================================================== Drown in Ichor
 /// the best opposing creature that -4/-4 kills
-fn ichor_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn ichor_target(g: &Game, p: PlayerId) -> Option<PermId> {
     g.opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && etgh(g, m) <= 4 && !untargetable(g, m))
         .max_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)))
 }
 
-fn ichor_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some(t) = ichor_target(g, p) {
+fn ichor_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let t = match ctx.target {
+        Some(t) => Some(t).filter(|&t| live(g, t) && g.is_creature(t)),
+        None => ichor_target(g, p),
+    };
+    if let Some(t) = t {
         crate::glog!(g, "    Drown in Ichor: {} gets -4/-4", name(g, t));
-        die(g, t, intern("sba"))?;
+        if etgh(g, t) <= 4 {
+            die(g, t, intern("sba"))?;
+        } else {
+            super::common::eot(g, t, -4, -4);
+        }
     }
     proliferate(g, p, 1)?;
     Ok(intern("gy"))
@@ -274,12 +282,29 @@ fn bite_pair(g: &Game, p: PlayerId) -> Option<(PermId, PermId)> {
     Some((mine, t))
 }
 
-/// **Infectious Bite**: your creature deals damage equal to its power to an opposing creature (the best one it
-/// kills), then each opponent gets a poison counter. Left out: damage to a creature it doesn't kill.
-fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some((mine, t)) = bite_pair(g, p) {
+/// the AI's targets as it casts Infectious Bite: the pair it kills with (`impls::slotted`)
+pub(crate) fn infectious_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let pair = bite_pair(g, p);
+    (vec![], vec![(pair.map(|x| x.0), None), (pair.map(|x| x.1), None)])
+}
+
+/// **Infectious Bite**: your creature deals damage equal to its power to a creature you don't control, then each
+/// opponent gets a poison counter. Both are targets of the cast. Left out: damage to a creature it doesn't kill.
+fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let slot = |i: usize| ctx.slots.get(i).and_then(|x| x.0).filter(|&m| live(g, m));
+    if let (Some(mine), Some(t)) = (slot(0), slot(1)) {
+        let power = crate::engine::values::epow(g, mine);
+        let lethal = power > 0 && (power >= etgh(g, t) || crate::engine::combat::kw(g, mine, "deathtouch"));
         crate::glog!(g, "    {} bites {} (Infectious Bite)", name(g, mine), name(g, t));
-        crate::engine::removal::apply_removal(g, Some(p), t, "destroy", Some(c))?;
+        g.mark_damaged(t);
+        if lethal {
+            crate::engine::removal::apply_removal(g, Some(p), t, "destroy", Some(c))?;
+        }
     }
     for q in g.opps(p).collect::<Vec<_>>() {
         repl::give_poison(g, p, q, 1, repl::Path::POISON); // Melira, Vorinclex
@@ -288,7 +313,11 @@ fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     Ok(intern("gy"))
 }
 
-fn bite_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
+fn bite_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
+    // two targets, a creature of yours and one you don't control: without both it can't be cast (CR 601.2c)
+    if crate::impls::slotted::cant_cast(g, p, c).is_some() {
+        return 0;
+    }
     match bite_pair(g, p) {
         Some((_, t)) if pval(g, t) >= 3.0 => 60,
         Some(_) => 35,

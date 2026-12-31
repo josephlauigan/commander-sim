@@ -9,10 +9,11 @@ use super::{Target, human_of, legal};
 use crate::cards::{Colors, Types};
 use crate::control::{Answer, Request};
 use crate::dsl::model::{Effect, Num, To};
-use crate::engine::values::{protected_from, untargetable, untargetable_by_its_controller};
+use crate::engine::values::{is_artifact_perm, no_sac, protected_from, untargetable, untargetable_by_its_controller};
 use crate::engine::zones::{self, Zone};
 use crate::engine::{self};
 use crate::flow::{Probe, Res, Stop};
+use crate::hooks::{Call, Event, Sacrificed};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game};
 use crate::sym::intern;
@@ -436,7 +437,7 @@ pub fn describe_mode(ms: &[Effect]) -> String {
             _ => None,
         };
         if let Some(t) = filter.and_then(|f| f.kind.as_ref()).filter(|t| !t.is_empty()) {
-            let t = t.replace('_', " ");
+            let t = if t == "ae" { "artifact or enchantment".to_string() } else { t.replace('_', " ") };
             // a sacrifice mode names the tokens it takes or spares, so a person can tell the modes apart
             match filter {
                 Some(f) if e.kind == "sacrifice" && f.nontoken == Some(true) => w += &format!(" (nontoken {t})"),
@@ -470,19 +471,14 @@ pub fn pick_modes(g: &Game, p: PlayerId, modes: &[Vec<Effect>], k: usize, name: 
 /// (CR 601.2b-c). None: it targets nothing, the chosen modes included
 pub fn cast_aim(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Option<Vec<Target>>> {
     let all = legal::spell_targets(g, p, c);
-    let d = g.db.get(c);
     let Some((modes, k)) = crate::engine::removal::cast_modes(g, c).filter(|_| all.is_some()) else { return Ok(all) };
-    let open = legal::open_modes(g, p, c).unwrap_or_default();
+    let open = crate::dsl::open_modes(g, p, c).unwrap_or_default();
     if open.is_empty() {
         return Ok(Some(vec![]));
     }
-    if open.len() <= k {
-        ctx.modes = open; // nothing to choose between
-    } else {
-        let offered: Vec<Vec<Effect>> = open.iter().map(|&i| modes[i].clone()).collect();
-        ctx.modes = pick_modes(g, p, &offered, k, &d.name)?.into_iter().map(|j| open[j]).collect();
-    }
-    Ok(ctx.modes.iter().find_map(|&i| legal::mode_targets(g, p, c, &modes[i])))
+    // (nothing to choose between: not asked)
+    ctx.modes = if open.len() <= k { Some(open) } else { crate::dsl::cast_modes(g, p, c, ctx)? };
+    Ok(ctx.modes.iter().flatten().find_map(|&i| legal::mode_targets(g, p, c, &modes[i])))
 }
 
 pub fn yes_no(g: &Game, p: PlayerId, prompt: &str) -> Res<bool> {
@@ -497,7 +493,7 @@ pub fn damage_targets(g: &Game, p: PlayerId, colours: crate::cards::Colors) -> V
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in &q.perms {
             let x = g.perm(m);
-            let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+            let pw = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
             if x.phased || !(g.is_creature(m) || pw || crate::impls::model_gaps_a4::is_battle(g, m)) {
                 continue;
             }
@@ -707,7 +703,7 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
         }
     }
     let x = g.perm(m);
-    let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+    let pw = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
     if x.on_bf && pw && x.loyalty.is_some() {
         // a planeswalker that is a creature too loses that much loyalty as well
         let d = if creature { dealt } else { crate::engine::damage::planeswalker(g, p, src, m, n, None)? };
@@ -772,6 +768,34 @@ pub fn ring_bearer(g: &Game, p: PlayerId, cands: &[PermId]) -> Res<PermId> {
     let labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
     let k = choose_one(g, p, "choose", "The Ring tempts you: choose your Ring-bearer", &labels)?;
     Ok(cands[k])
+}
+
+// ------------------------------------------------------------------ the one target of the ability language
+/// p's pick for the target slot (`dsl::Slot`) of `name`. None: backed out (`cancel`). "No target" is an empty pair
+pub fn slot_target(
+    g: &Game,
+    p: PlayerId,
+    slot: &crate::dsl::Slot,
+    src: Option<PermId>,
+    spell: Option<CardId>,
+    name: &str,
+    cancel: Option<&'static str>,
+) -> Res<Option<(Option<PermId>, Option<PlayerId>)>> {
+    let tg = crate::dsl::slot_targets(g, p, slot, src, spell);
+    if tg.is_empty() {
+        return Ok(Some((None, None)));
+    }
+    let mut labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
+    if slot.upto {
+        labels.push("no target".to_string());
+    }
+    let prompt = format!("{name}: choose a target");
+    let Some(k) = choose(g, p, "target", &prompt, &labels, cancel, None)? else { return Ok(None) };
+    Ok(Some(match tg.get(k) {
+        Some(&Target::Perm(m)) => (Some(m), None),
+        Some(&Target::Player(q)) => (None, Some(q)),
+        None => (None, None),
+    }))
 }
 
 // ------------------------------------------------------------------ creatures that remove something when they enter
@@ -885,34 +909,65 @@ pub fn fill(g: &mut Game, p: PlayerId, kind: &str) -> Res {
     Ok(())
 }
 
-/// An additional cost: sacrifice an artifact or creature (a Treasure counts). False if p has none.
+/// An additional cost: sacrifice an artifact or creature (an artifact land and every artifact token count). False if p
+/// has none.
 pub fn sac_artifact_or_creature(g: &mut Game, p: PlayerId, what: &str) -> Res<bool> {
-    let cands: Vec<PermId> = g
-        .player(p)
+    let pl = g.player(p);
+    let lands = pl.lands.iter().filter(|l| !pl.perms.contains(l));
+    let cands: Vec<PermId> = pl
         .perms
         .iter()
+        .chain(lands)
         .copied()
-        .filter(|&m| {
-            let x = g.perm(m);
-            (g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))) && !x.phased
-        })
+        .filter(|&m| (g.is_creature(m) || is_artifact_perm(g, m)) && !g.perm(m).phased && !no_sac(g, m))
         .collect();
     let mut labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
-    if g.player(p).treasures > 0 {
-        labels.push("a Treasure token".into());
-    }
+    let held = [pl.treasures > 0, pl.clues > 0, pl.foods > 0, pl.bloods > 0, pl.incubator > 0];
+    let tokens: Vec<&str> =
+        ["Treasure", "Clue", "Food", "Blood", "Incubator"].into_iter().zip(held).filter(|x| x.1).map(|x| x.0).collect();
+    labels.extend(tokens.iter().map(|t| format!("a {t} token")));
     if labels.is_empty() {
         return Ok(false);
     }
     let k = choose_one(g, p, "choose", &format!("{what}: sacrifice an artifact or creature"), &labels)?;
-    if k == cands.len() {
-        crate::impls::model_gaps_a4::sac_treasure(g, p)?; // fires the Sacrifice event (Mirkwood Bats, Marionette Apprentice)
-        let name = g.player(p).name;
-        crate::glog!(g, "  {} sacrifices a Treasure", name);
+    let Some(&m) = cands.get(k) else {
+        sac_artifact_token(g, p, tokens[k - cands.len()])?;
+        return Ok(true);
+    };
+    if g.player(p).perms.contains(&m) {
+        zones::die(g, m, "sac")?;
     } else {
-        zones::die(g, cands[k], "sac")?;
+        // an artifact land
+        let cd = g.perm(m).card();
+        crate::engine::turn::remove_land(g, p, m, Some(Zone::Gy));
+        if !g.hooks.is_empty() {
+            let what = Call::Sacrifice { p, what: Sacrificed::Card(cd) };
+            crate::engine::hooks::fire_trigger_for_land(g, m, Event::Sacrifice, what)?;
+        }
     }
     Ok(true)
+}
+
+/// p sacrifices one artifact token of `kind` that they have (the engine keeps them as numbers)
+fn sac_artifact_token(g: &mut Game, p: PlayerId, kind: &'static str) -> Res {
+    let name = g.player(p).name;
+    crate::glog!(g, "  {} sacrifices a {kind} token", name);
+    if kind == "Treasure" {
+        crate::impls::model_gaps_a4::sac_treasure(g, p)?; // fires the Sacrifice event (Mirkwood Bats, Marionette Apprentice)
+        return Ok(());
+    }
+    let pl = g.player_mut(p);
+    match kind {
+        "Clue" => pl.clues -= 1,
+        "Food" => pl.foods -= 1,
+        "Blood" => pl.bloods -= 1,
+        _ => pl.incubator = 0,
+    }
+    if !g.hooks.is_empty() {
+        let what = Call::Sacrifice { p, what: Sacrificed::Token(kind) };
+        crate::engine::hooks::fire_trigger(g, Event::Sacrifice, what)?;
+    }
+    Ok(())
 }
 
 /// p picks a target opponent (Archon of Cruelty). None: no opponent can be targeted, and nothing happens
@@ -938,8 +993,64 @@ pub fn alania(g: &Game, p: PlayerId, c: CardId, opps: &[PlayerId]) -> Res<Option
 /// new targets for it. Returns the copy's ctx.
 pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
     let mut ctx = ctx.clone();
+    // card code's spells with several targets or modes
+    if crate::impls::slotted::copy_person(g, p, c, &mut ctx)? {
+        return Ok(ctx);
+    }
+    // several targets: each may be changed on its own, to what its own words allow (CR 707.10c)
+    if ctx.slots.len() > 1 {
+        let slots = crate::dsl::spell_slots(g, c, ctx.modes.as_deref());
+        let mut picks = ctx.slots.clone();
+        for (i, pick) in picks.iter_mut().enumerate() {
+            let old = pick.0.map(Target::Perm).or(pick.1.map(Target::Player));
+            let Some(old) = old else { continue };
+            let tg = match (slots.get(i), ctx.modes.as_ref().and_then(|m| m.get(i))) {
+                (Some(s), _) => crate::dsl::slot_targets(g, p, s, None, Some(c)),
+                (None, Some(&mode)) => crate::impls::t6_redirects::command_targets(g, p, c, mode, ctx.x),
+                (None, None) => continue,
+            };
+            let labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
+            let keep = format!("keep the same target ({})", legal::describe_target(g, p, old));
+            let pr = format!("The copy of {}: choose target {}", g.db.get(c).name, i + 1);
+            match choose(g, p, "target", &pr, &labels, Some(&keep), None)?.map(|k| tg[k]) {
+                Some(Target::Player(q)) => *pick = (None, Some(q)),
+                Some(Target::Perm(m)) => *pick = (Some(m), None),
+                None => {}
+            }
+        }
+        crate::engine::cast::set_targets(&mut ctx, picks);
+        return Ok(ctx);
+    }
     let old = ctx.target.map(Target::Perm).or(ctx.face.map(Target::Player));
-    let Some(tg) = legal::new_targets(g, p, c, &ctx) else { return Ok(ctx) };
+    // a spell that took no target ("up to") has none to change: a copy never gets more (CR 707.10c)
+    if old.is_none() && ctx.announced {
+        return Ok(ctx);
+    }
+    // its second targets (Return to Dust, fused Wear // Tear), each kept or changed on its own
+    for i in 0..ctx.perms.len() {
+        let o = ctx.perms[i];
+        let mut tg = legal::spell_targets(g, p, c).unwrap_or_default();
+        tg.retain(|t| match *t {
+            Target::Perm(n) => {
+                Some(n) != ctx.target && !ctx.perms.contains(&n) && crate::engine::removal::keeps_mode(g, c, o, n)
+            }
+            Target::Player(_) => false,
+        });
+        if tg.is_empty() {
+            continue;
+        }
+        let labels: Vec<String> = tg.iter().map(|&x| legal::describe_target(g, p, x)).collect();
+        let keep = format!("keep the same target ({})", legal::describe_target(g, p, Target::Perm(o)));
+        let pr = format!("The copy of {}: choose target {}", g.db.get(c).name, i + 2);
+        if let Some(Target::Perm(n)) = choose(g, p, "target", &pr, &labels, Some(&keep), None)?.map(|k| tg[k]) {
+            ctx.perms[i] = n;
+        }
+    }
+    let Some(mut tg) = legal::new_targets(g, p, c, &ctx) else { return Ok(ctx) };
+    tg.retain(|t| !matches!(*t, Target::Perm(n) if ctx.perms.contains(&n)));
+    if let Some(Target::Perm(o)) = old {
+        tg.retain(|t| !matches!(*t, Target::Perm(n) if !crate::engine::removal::keeps_mode(g, c, o, n)));
+    }
     if tg.is_empty() {
         return Ok(ctx);
     }

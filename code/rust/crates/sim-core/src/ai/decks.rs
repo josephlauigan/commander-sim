@@ -4,11 +4,9 @@
 use super::{is_main, pool};
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::Types;
-use crate::engine::cast::on_cast;
 use crate::engine::combat::blocked;
 use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::legal_targets;
-use crate::engine::stack::counter_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{army_of, epow, etgh, find, has, pval, silenced, threat};
 use crate::engine::zones::{max_by, searchable};
@@ -16,7 +14,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Opt};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
-use crate::state::Game;
+use crate::state::{Ctx, Game};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -591,7 +589,7 @@ impl WipeRule {
                 mode_hit(g, &self.modes, m)
                     && !(self.kind == "austere2" && crate::impls::marchesa::monument_shields(g, m))
             }
-            "vandal" => q != self.caster && cd.is_some_and(|d| d.types.has(Types::ARTIFACT)),
+            "vandal" => q != self.caster && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT),
             "rift" => q != self.caster,
             "rebuke" => Some(q) == self.victim,
             k => {
@@ -605,8 +603,10 @@ impl WipeRule {
                     return false;
                 }
                 match k {
+                    // Settle the Wreckage: the attacking creatures
+                    "settle" => q != self.caster && g.in_combat.contains(&m),
                     "dmg13" => etgh(g, m) <= 13,
-                    "austere" => cd.is_some_and(|d| d.cmc >= 4),
+                    "austere" => cd.is_some() && crate::engine::values::mv_of(g, m) >= 4,
                     "nib" => self.biggest.is_some() && etgh(g, m) <= self.x,
                     _ => true,
                 }
@@ -617,14 +617,14 @@ impl WipeRule {
 
 /// Farewell's and Austere Command's modes: does the wipe hit m?
 fn mode_hit(g: &Game, modes: &[Sym], m: PermId) -> bool {
-    let cd = g.perm(m).cd.map(|c| g.db.get(c));
-    let ty = |t: Types| cd.map_or(t == Types::CREATURE, |d| d.types.has(t));
+    let types = crate::engine::values::ptypes(g, m);
+    let ty = |t: Types| types.has(t);
     let cre = g.is_creature(m);
     (modes.contains(&"art") && ty(Types::ARTIFACT))
         || (modes.contains(&"ench") && ty(Types::ENCHANTMENT))
         || (modes.contains(&"cre") && cre)
-        || (modes.contains(&"le3") && cre && cd.is_none_or(|d| d.cmc <= 3))
-        || (modes.contains(&"ge4") && cre && cd.is_some_and(|d| d.cmc >= 4))
+        || (modes.contains(&"le3") && cre && crate::engine::values::mv_of(g, m) <= 3)
+        || (modes.contains(&"ge4") && cre && crate::engine::values::mv_of(g, m) >= 4)
 }
 
 /// ais.wipe_loss: what q loses to caster's wipe of this kind, by the wipe's own rule: bounced cards count half (they
@@ -632,7 +632,7 @@ fn mode_hit(g: &Game, modes: &[Sym], m: PermId) -> bool {
 pub fn wipe_loss(g: &Game, q: PlayerId, kind: &str, caster: PlayerId) -> f64 {
     let rule = WipeRule::new(g, caster, kind);
     let mut loss = 0.0;
-    for &m in &g.player(q).perms {
+    for m in crate::engine::removal::in_reach(g, q, kind) {
         let x = g.perm(m);
         if x.phased || !rule.hits(g, m, q) {
             continue;
@@ -656,7 +656,7 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
         let modes = wipe_modes(g, p, kind);
         let (mut ol, mut ml) = (0.0, 0.0);
         for &q in &alive {
-            for &m in &g.player(q).perms {
+            for m in crate::engine::removal::in_reach(g, q, kind) {
                 if !g.perm(m).phased
                     && mode_hit(g, &modes, m)
                     && !(kind == "austere2" && crate::impls::marchesa::monument_shields(g, m))
@@ -674,11 +674,27 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
     if kind == "vandal" {
         let ol = g
             .opps(p)
-            .flat_map(|q| g.player(q).perms.iter().copied())
-            .filter(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+            .flat_map(|q| crate::engine::removal::in_reach(g, q, kind))
+            .filter(|&m| crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
             .map(|m| pval(g, m))
             .sum();
         return (ol, 0.0, None);
+    }
+    if kind == "settle" {
+        // one player's attacking creatures: nothing outside combat, and only a player p's white spell may target
+        let white = crate::cards::Colors::from_letters("W");
+        let vals: Vec<(PlayerId, f64)> = g
+            .opps(p)
+            .filter(|&q| crate::engine::values::may_target_player(g, p, q, white))
+            .map(|q| {
+                let mine = g.player(q).perms.iter().copied().filter(|&m| g.in_combat.contains(&m) && !g.perm(m).phased);
+                (q, mine.map(|m| pval(g, m)).sum())
+            })
+            .collect();
+        return match max_by(&vals, |x| x.1) {
+            Some(v) if v.1 > 0.0 => (v.1, 0.0, Some(v.0)),
+            _ => (0.0, 0.0, None),
+        };
     }
     if matches!(kind, "rift" | "rebuke") {
         let bounced = |m: PermId| pval(g, m) * if g.perm(m).token || kind != "rift" { 1.0 } else { 0.5 };
@@ -721,7 +737,7 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
             {
                 continue;
             }
-            let cmc = pm.cd.map(|c| g.db.get(c).cmc);
+            let cmc = pm.cd.map(|_| crate::engine::values::mv_of(g, m));
             let hit = match kind {
                 "dmg13" => etgh(g, m) <= 13,
                 "austere" | "austere2" => cmc.is_some_and(|v| v >= 4),
@@ -771,7 +787,7 @@ pub fn wipe_modes(g: &Game, p: PlayerId, kind: &str) -> Vec<Sym> {
     };
     let ty =
         |m: PermId, t: Types| g.perm(m).cd.map_or(t == Types::CREATURE, |_| crate::engine::values::ptypes(g, m).has(t));
-    let cmc = |m: PermId| g.perm(m).cd.map(|c| g.db.get(c).cmc);
+    let cmc = |m: PermId| g.perm(m).cd.map(|_| crate::engine::values::mv_of(g, m));
     let mut opts: Vec<(Sym, f64)> =
         vec![("art", val(&|m| ty(m, Types::ARTIFACT))), ("ench", val(&|m| ty(m, Types::ENCHANTMENT)))];
     if kind == "farewell" {
@@ -802,25 +818,32 @@ pub fn wipe_modes(g: &Game, p: PlayerId, kind: &str) -> Vec<Sym> {
 // ------------------------------------------------------------------ answers to removal and wipes
 /// ais.pay_card: cast c in response (protection, a board-saving spell): pay, then it goes on the stack where
 /// others may counter it. True if it resolves (the caller carries out its effect).
-pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32) -> Res<bool> {
+/// The AI p casts c from hand with `aimed` (its targets). Some: it resolves, for that player and with that `Ctx` (an
+/// instant or sorcery has been put into its owner's graveyard); None: not cast, or countered
+pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32, aimed: Ctx) -> Res<Option<(PlayerId, Ctx)>> {
     let d = g.db.get(c);
     let pips = format!("{}{}", d.pips, if kicked > 0 { "W" } else { "" });
     let gn = d.generic + kicked;
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
-        return Ok(false);
+        return Ok(None);
     }
     remove_from_hand(g, p, c);
     if !pay_spell(g, p, c, gn, &pips, false)? {
         g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
-        return Ok(false);
+        return Ok(None);
     }
     let pl = g.player_mut(p);
-    pl.gy.push(c);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, g.db.get(c).name);
-    on_cast(g, p, c)?;
-    counter_window(g, p, c, 6.0, vec![])
+    let Some(done) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(None) };
+    // (an instant or sorcery is put away here; a permanent's caller enters it)
+    let d = g.db.get(c);
+    if d.instant || d.sorcery {
+        let owner = done.1.owner.unwrap_or(p);
+        g.player_mut(owner).gy.push(c);
+    }
+    Ok(Some(done))
 }
 
 pub fn remove_from_hand(g: &mut Game, p: PlayerId, c: CardId) {
@@ -1025,7 +1048,7 @@ pub fn braids_sacrifice(g: &mut Game, p: PlayerId) -> Res {
         if g.is_creature(m) {
             opts.push((pval(g, m), X::Perm(m)));
         } else if let Some(c) = g.perm(m).cd
-            && g.db.get(c).types.has(Types::ARTIFACT)
+            && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
         {
             let v = if g.db.get(c).tag(Tag::Rock) { 2.5 } else { pval(g, m).max(1.0) };
             opts.push((v, X::Perm(m)));

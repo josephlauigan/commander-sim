@@ -14,14 +14,15 @@
 use super::common::{AURA, AuraSpec, WalkerAb, aura, eot, walker};
 use super::galadriel::blink_value;
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, cast_spell_copy, castable, discard_worst, on_cast};
-use crate::engine::mana::{can_pay_price, cost_of, pay_price, pay_spell};
+use crate::engine::cast::{cast_card, cast_spell_copy, castable, discard_worst};
+use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_price, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
-use crate::engine::stack::{counter_window, trigger_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, epow, pval, untargetable};
-use crate::engine::zones::{Tokens, Zone, draw, enter_token_copy, leave, make_tokens, max_by, to_zone_card};
+use crate::engine::zones::{Tokens, Zone, draw, leave, make_tokens, max_by, to_zone_card};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, PlanFn, Registry};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -210,14 +211,24 @@ fn wants_back(g: &Game, owner: PlayerId, c: CardId) -> bool {
     d.cmc <= lands + 2 && card_worth(g, owner, c, false) >= 45.0
 }
 
+/// its owner's choice of the top of their library (true) or the bottom: a person is asked
+fn owner_takes_top(g: &Game, owner: PlayerId, c: CardId) -> Res<bool> {
+    if !crate::human::is_human(g, owner) {
+        return Ok(wants_back(g, owner, c));
+    }
+    let prompt = format!("{}: put it on top of your library (no: on the bottom)?", g.db.get(c).name);
+    crate::human::choices::yes_no(g, owner, &prompt)
+}
+
 /// the card goes into its owner's library: on top, or (choose: its owner decides) on the bottom
-pub fn spell_to_library(g: &mut Game, o: PlayerId, c: CardId, choose: bool) {
-    let top = !choose || wants_back(g, o, c);
+pub fn spell_to_library(g: &mut Game, o: PlayerId, c: CardId, choose: bool) -> Res {
+    let top = !choose || owner_takes_top(g, o, c)?;
     if top {
         g.player_mut(o).library.push(c);
     } else {
         g.player_mut(o).library.insert(0, c);
     }
+    Ok(())
 }
 
 /// "the owner puts it on their choice of the top or bottom of their library" (a permanent): tokens cease to exist and
@@ -229,7 +240,10 @@ pub fn top_or_bottom(g: &mut Game, m: PermId) -> Res {
         return Ok(());
     }
     let owner = g.perm(m).orig;
-    let top = g.perm(m).cd.is_some_and(|c| !g.perm(m).token && wants_back(g, owner, c));
+    let top = match g.perm(m).cd.filter(|_| !g.perm(m).token) {
+        Some(c) => owner_takes_top(g, owner, c)?,
+        None => false,
+    };
     leave(g, m)?;
     let before = g.player(owner).library.len();
     to_zone_card(g, m, Zone::Top);
@@ -257,15 +271,14 @@ pub fn spirit_token(g: &mut Game, p: PlayerId) -> Res {
 /// Phantom Interference cast as a counterspell ({1}{U}) with {3} to spare: the Spirit mode too (spree). Pays the
 /// extra cost; true if it did.
 pub fn spree_extra(g: &mut Game, q: PlayerId, ctr: CardId) -> Res<bool> {
-    if &*g.db.get(ctr).name != "Phantom Interference" {
+    // (a person chooses the Spirit mode themselves, `human::modes`)
+    if &*g.db.get(ctr).name != "Phantom Interference"
+        || crate::human::is_human(g, q)
+        || !can_pay_spell(g, q, ctr, 3, "", false)
+    {
         return Ok(false);
     }
-    if crate::human::is_human(g, q) {
-        let ask = "Phantom Interference: pay {3} more for a 2/2 Spirit too?";
-        if !crate::human::defense::may_pay(g, q, 3, "", "the Spirit mode", ask)? {
-            return Ok(false);
-        }
-    } else if !pay_spell(g, q, ctr, 3, "", false)? {
+    if !pay_spell(g, q, ctr, 3, "", false)? {
         return Ok(false);
     }
     crate::glog!(g, "    {} also chooses the Spirit mode", pname(g, q));
@@ -382,9 +395,11 @@ fn land_copy_value(g: &Game, p: PlayerId) -> f64 {
 }
 
 fn token_copy(g: &mut Game, p: PlayerId, m: PermId) -> Res {
-    let Some(cd) = g.perm(m).cd else { return Ok(()) };
+    if g.perm(m).cd.is_none() {
+        return Ok(());
+    }
     crate::glog!(g, "    {} creates a token copy of {}", pname(g, p), g.perm(m).name);
-    let tok = enter_token_copy(g, p, cd)?;
+    let tok = crate::engine::zones::enter_copy_of(g, p, m, None)?;
     if let Some(t) =
         tok.filter(|&t| super::garland::is_my_garland(g, t) && super::garland::garland_of(g, p).is_some_and(|o| o != t))
     {
@@ -397,7 +412,10 @@ fn token_copy(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 /// Relm's Sketching: a token copy of target artifact, creature or land (the target chosen as it resolves when none was
 /// named: the best creature or artifact on the table, else one of our lands)
 fn relm_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let named = ctx.target.filter(|&t| copy_value(g, p, t) > 0.0);
+    let named = ctx.target.filter(|&t| g.perm(t).on_bf);
+    if ctx.target.is_some() && named.is_none() {
+        return Ok("gy");
+    }
     match named.map(|t| (t, 1.0)).or_else(|| best_copy(g, p, false)) {
         Some((t, v)) if v >= land_copy_value(g, p) || named.is_some() => token_copy(g, p, t)?,
         _ => {
@@ -422,12 +440,16 @@ fn relm_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn echo_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let para = ctx.mode == Some("para");
     let who = ctx.face.filter(|&q| g.player(q).alive).unwrap_or(p);
-    let named = ctx.target.filter(|&t| g.perm(t).owner == p && g.is_creature(t) && copy_value(g, p, t) > 0.0);
-    if let Some(t) = named.or_else(|| best_copy(g, p, true).map(|b| b.0)) {
+    let named = match ctx.target {
+        Some(t) => Some(t).filter(|&t| g.perm(t).on_bf && g.is_creature(t) && g.perm(t).owner == p),
+        None => best_copy(g, p, true).map(|b| b.0),
+    };
+    if let Some(t) = named {
         token_copy(g, who, t)?;
     }
-    if para {
-        return Ok("gy"); // a copy: no card moves
+    // a copy (the paradigm card is waiting in the rebound list): no card moves
+    if para || g.player(p).rebound.contains(&c) {
+        return Ok("gy");
     }
     g.player_mut(p).rebound.push(c);
     crate::glog!(g, "    {} exiles Echocasting Symposium (paradigm)", pname(g, p));
@@ -441,6 +463,10 @@ fn echo_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// the paradigm: cast a copy of the exiled spell for free (it stays in exile and comes back next turn)
 fn echo_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     g.player_mut(p).rebound.push(c);
+    if crate::human::is_human(g, p) {
+        // "you may cast the copy": the person's targets, or none of it
+        return crate::engine::cast::copy_spell(g, p, c, None, true);
+    }
     let Some((t, v)) = best_copy(g, p, true) else { return Ok(()) };
     if v < 2.0 {
         return Ok(()); // "you may": nothing worth copying
@@ -585,12 +611,11 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
     }
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} casts Amazing Acrobatics: taps blockers", pname(g, p));
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 4.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 4.0, vec![])? else {
         return Ok(());
-    }
-    let mut bs = blockers;
+    };
+    // (taken: its new controller taps their pick, which is none of these)
+    let mut bs = if who == p { blockers } else { vec![] };
     bs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     // two whose wards it pays together, on what the spell's cost left (one unpaid counters the spell, CR 702.21a)
     let ranked: Vec<(PermId, usize)> = bs.into_iter().map(|m| (m, 0)).collect();
@@ -645,12 +670,11 @@ fn icy_defend(
     }
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Icy Reception: {} gets -5/-0", pname(g, d), g.perm(big).name);
-    on_cast(g, d, c)?;
-    if !counter_window(g, d, c, 4.0, vec![])? {
-        g.player_mut(d).gy.push(c);
-        return Ok(());
-    }
-    if g.perm(big).on_bf {
+    let aimed = Ctx { target: Some(big), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, d, c, "hand", aimed, 4.0, vec![])? else { return Ok(()) };
+    if let Some(big) = crate::engine::stack::still_aimed(g, who, d, c, &now)
+        && g.perm(big).on_bf
+    {
         eot(g, big, -5, 0);
     }
     g.player_mut(d).gy.push(c);

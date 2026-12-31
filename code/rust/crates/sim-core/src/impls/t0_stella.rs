@@ -154,7 +154,6 @@ pub(crate) fn free_cast(
     exile_after: bool,
     take: impl Fn(&mut Game) -> Res<bool>,
 ) -> Res<CastOutcome> {
-    g.last_x = 0; // X is 0
     let ctx = Ctx { exile_after, ..spell_targets(g, p, c, None) };
     crate::engine::cast::cast_held(g, p, c, "lib", from, ctx, |h| {
         let taken = take(h)?;
@@ -323,12 +322,47 @@ fn stella_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
             pl.impulse_long.push((top, until));
         }
     }
-    if n >= 3 && is_isc(g, c) && can_tap(g, src) && free_worth(g, o, c).is_some() {
-        let label = format!("copy {}", cname(g, c));
-        if ability_window(g, o, Some(src), &label, None, None)? && can_tap(g, src) {
-            g.perm_mut(src).tapped = true;
-            copy_spell(g, o, c, None, false)?;
-        }
+    // (a person activates it themselves, `human::abilities`)
+    if n >= 3 && !crate::human::is_human(g, o) && is_isc(g, c) && can_tap(g, src) && free_worth(g, o, c).is_some() {
+        copy_own(g, src, o, c, None)?;
+    }
+    Ok(())
+}
+
+// ================================================================== Kitsa, Otterball Elite
+const KITSA: &str = "Kitsa, Otterball Elite";
+
+/// {2}, {T}: copy target instant or sorcery spell you control, at power 3 or more (prowess gets it there): the AI uses
+/// it on its own spell as it is cast; a person activates it themselves (`human::abilities`). The loot is the card's
+/// compiled ability
+fn kitsa_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
+    let o = owner(g, src);
+    let ready =
+        |g: &Game| caster == o && can_tap(g, src) && epow(g, src) >= 3 && can_pay(g, o, 2, "", false) && is_isc(g, c);
+    if crate::human::is_human(g, o) || !ready(g) || free_worth(g, o, c).is_none() {
+        return Ok(());
+    }
+    copy_own(g, src, o, c, Some(2))
+}
+
+/// the AI's "{T}: copy target instant or sorcery spell you control" (`mana`: a generic mana cost on top) at its spell c:
+/// {T} and the mana are paid as it is activated (CR 602.2b), the table may respond, and nothing is copied if the spell
+/// is gone by then
+fn copy_own(g: &mut Game, src: PermId, p: PlayerId, c: CardId, mana: Option<u32>) -> Res {
+    let item = crate::engine::stack::spell_item_of(g, c);
+    let countered = g.stack.iter().any(|x| x.card == Some(c) && x.countered);
+    if item.is_none() && countered {
+        return Ok(()); // countered before the ability could target it
+    }
+    if let Some(n) = mana
+        && !pay(g, p, n, "", false)?
+    {
+        return Ok(());
+    }
+    g.perm_mut(src).tapped = true;
+    let label = format!("copy {}", cname(g, c));
+    if ability_window(g, p, Some(src), &label, None, None)? && crate::engine::stack::still_copyable(g, item) {
+        copy_spell(g, p, c, None, false)?;
     }
     Ok(())
 }
@@ -577,9 +611,9 @@ fn baral_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| {
-            crate::impls::common::may_target_colors(g, p, cols, m)
+            crate::engine::values::may_target(g, p, cols, m)
                 && !g.perm(m).token
-                && (g.is_creature(m) || g.perm(m).cd.is_some_and(|cd| g.db.get(cd).types.has(Types::ARTIFACT)))
+                && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
                 && pval(g, m) >= 2.0
         })
         .collect();
@@ -601,10 +635,21 @@ fn baral_pick(g: &Game, p: PlayerId, except: CardId) -> Option<CardId> {
         })
 }
 
+/// the AI's targets as it casts Baral's Expertise: the best opposing artifacts and creatures worth returning
+pub(crate) fn baral_picks(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let tg = baral_targets(g, p, c).into_iter().filter(|&m| pval(g, m) >= 2.0);
+    (vec![], tg.map(|m| (Some(m), None)).collect())
+}
+
 /// Return up to three target artifacts and/or creatures to their owners' hands. You may cast a spell with mana value
 /// 4 or less from your hand without paying its mana cost.
-fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let tg = baral_targets(g, p, c);
+fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let tg = ctx.slots.iter().filter_map(|x| x.0).collect::<Vec<_>>();
     let mut countered = true;
     crate::engine::damage::with_targets(g, p, &tg, |g| {
         countered = false;
@@ -619,7 +664,6 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         return Ok(intern("gy"));
     }
     if let Some(x) = baral_pick(g, p, c) {
-        g.last_x = 0; // X is 0
         let ctx = if g.db.get(x).perm { Ctx::default() } else { spell_targets(g, p, x, None) };
         // from the hand: not cast, it stays there
         let _ = crate::engine::cast::cast_held(g, p, x, "hand", "hand", ctx, |_| Ok(true))?;
@@ -643,7 +687,7 @@ fn swine_cands(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
     let mut tg: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m) && g.is_creature(m) && pval(g, m) >= 3.0)
+        .filter(|&m| crate::engine::values::may_target(g, p, cols, m) && g.is_creature(m) && pval(g, m) >= 3.0)
         .collect();
     tg.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     tg
@@ -684,12 +728,26 @@ fn swine_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
+/// the AI's targets as it casts Curse of the Swine: the best X opposing creatures
+pub(crate) fn swine_picks(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let tg = crate::engine::ward::pick_n(g, p, &swine_cands(g, p, c), ctx.x.max(0) as usize);
+    (vec![], tg.into_iter().map(|m| (Some(m), None)).collect())
+}
+
 /// Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar.
 fn swine_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    // (the spell is paid for: the mana left is all for the wards)
-    let tg = crate::engine::ward::pick_n(g, p, &swine_cands(g, p, c), ctx.x.max(0) as usize);
+    let tg: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).filter(|&m| g.perm(m).on_bf).collect();
+    // every ward is settled before the first exile
     crate::engine::damage::with_targets(g, p, &tg, |g| {
         for &m in &tg {
+            if !g.perm(m).on_bf {
+                continue;
+            }
             let q = g.perm(m).owner;
             apply_removal(g, Some(p), m, "exile", Some(c))?;
             if !g.perm(m).on_bf {
@@ -935,10 +993,17 @@ fn refrain_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
         return Ok(vec![]);
     }
     let theirs = refrain_targets(g, p).into_iter().map(|q| g.player(q).hand.len()).max().unwrap_or(0);
-    if theirs < 3 || g.player(p).suspended.iter().any(|e| e.0 == c) {
+    // (when to suspend is the person's choice; the AI waits for three cards)
+    if (theirs < 3 && !crate::human::is_human(g, p)) || g.player(p).suspended.iter().any(|e| e.0 == c) {
         return Ok(vec![]);
     }
-    Ok(vec![plan(1.3 + 0.1 * theirs as f64, "suspend Rousing Refrain".into(), refrain_go, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        1.3 + 0.1 * theirs as f64,
+        "suspend Rousing Refrain".into(),
+        crate::hooks::CardUse::Suspend,
+        refrain_go,
+        c.0 as i64,
+    )])
 }
 
 fn refrain_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -1096,6 +1161,7 @@ const MIRROR: &str = "Cursed Mirror";
 /// next turn starts. The AI copies the creature worth most to copy (`t6_copies::best_creature_copy_perm`: its worth
 /// plus what entering again does) when that is a 3-power body or worth 5 or more; a person picks it or declines.
 fn mirror_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<crate::state::CopyOf> {
+    const MIRROR_STOP: usize = 12;
     let all = crate::impls::t6_copies::creature_copies(g, p);
     let t = if crate::human::is_human(g, p) {
         // "you may have it become a copy of any creature": the person picks the creature, or declines
@@ -1116,11 +1182,18 @@ fn mirror_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<crate::state::Cop
         if epow(g, t) < 3 && v < 5.0 {
             return None;
         }
+        // "may": with Astral Dragon each copy's enters trigger makes two more Mirrors, with no end. The AI stops its
+        // own loop here (unchecked, it ran the thread out of stack)
+        let cd = g.perm(t).cd;
+        let have = g.player(p).perms.iter().filter(|&&x| g.perm(x).on_bf && g.perm(x).cd == cd).count();
+        if have >= MIRROR_STOP {
+            return None;
+        }
         t
     };
     crate::glog!(g, "    Cursed Mirror becomes a copy of {} until end of turn", g.perm(t).name);
     let exc = crate::state::CopyExc { haste: true, revert_to: Some(c), ..Default::default() };
-    Some(crate::state::CopyOf { cd: g.perm(t).cd?, exc })
+    Some(crate::state::CopyOf { cd: g.perm(t).cd?, exc: crate::engine::zones::copy_exc(g, t, exc) })
 }
 
 /// engine/turn.rs, at the start of every turn: a Cursed Mirror that was a copy is the artifact again (the Mirror's card
@@ -1263,6 +1336,10 @@ fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
                 g.player_mut(p).hand.push(c);
                 crate::glog!(g, "    Leyline Dowser puts {} into the hand", cname(g, c));
             }
+        }
+        crate::engine::life::check_state(g)?; // between two activations
+        if g.over || !g.player(p).alive {
+            break;
         }
         // untap by tapping a legendary creature that has nothing better to do
         if arg == 0 || !can_pay(g, p, 1, "", false) {
@@ -1443,7 +1520,7 @@ fn plot_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         }
         Some(_) => vec![],
         None if post && can_pay(g, p, gn, pips, false) => {
-            vec![plan(1.35, format!("plot {name}"), plot_go, c.0 as i64)]
+            vec![Opt::uses(1.35, format!("plot {name}"), crate::hooks::CardUse::Plot, plot_go, c.0 as i64)]
         }
         None => vec![],
     })
@@ -1470,12 +1547,12 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || plotted_turn(g, p, c).is_none_or(|t| g.player(p).turns <= t) {
         return Ok(false);
     }
-    g.player_mut(p).impulse_long.retain(|x| x.0 != c);
-    crate::glog!(g, "  {} casts the plotted {} for free", pname(g, p), cname(g, c));
-    crate::engine::cast::clear_mana_record(g);
-    g.last_x = 0;
-    cast_card(g, p, c, "hand", Ctx::default())?;
-    Ok(true)
+    let cast = crate::engine::cast::cast_held(g, p, c, "hand", "exile", Ctx::default(), |h| {
+        h.player_mut(p).impulse_long.retain(|x| x.0 != c);
+        crate::glog!(h, "  {} casts the plotted {} for free", pname(h, p), cname(h, c));
+        Ok(true)
+    })?;
+    Ok(cast.was_cast())
 }
 
 /// a plotted card waits for its free cast
@@ -1600,8 +1677,17 @@ fn typhoon_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 }
 
 /// Cycling {X}{1}{U}: discard it, draw a card, and when you cycle it, create an X/X Shark with flying. At the end of an
-/// opponent's turn, or after combat, with the mana to spare.
+/// opponent's turn, or after combat, with the mana to spare. A person is offered it whenever they can pay {1}{U}, and
+/// chooses X.
 fn typhoon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if crate::human::is_human(g, p) {
+        if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "U", false) {
+            return Ok(vec![]);
+        }
+        let label = "cycle Shark Typhoon ({X}{1}{U}: you choose X)".to_string();
+        let how = crate::hooks::CardUse::Ability;
+        return Ok(vec![Opt::uses(0.8, label, how, typhoon_cycle, c.0 as i64)]);
+    }
     if !g.player(p).hand.contains(&c) || !(post.is_none() && g.active != Some(p) || post == Some(true)) {
         return Ok(vec![]);
     }
@@ -1609,13 +1695,30 @@ fn typhoon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if x < 3 {
         return Ok(vec![]);
     }
-    Ok(vec![plan(0.8 + 0.5 * x.min(8) as f64, format!("cycle Shark Typhoon (X = {x})"), typhoon_cycle, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        0.8 + 0.5 * x.min(8) as f64,
+        format!("cycle Shark Typhoon (X = {x})"),
+        crate::hooks::CardUse::Ability,
+        typhoon_cycle,
+        c.0 as i64,
+    )])
 }
 
 fn typhoon_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let x = total_mana(g, p, false) as i32 - 2;
-    if !g.player(p).hand.contains(&c) || x < 1 || !can_pay(g, p, 1 + x as u32, "U", false) {
+    let x = if crate::human::is_human(g, p) {
+        let max = (0..200).take_while(|&n| can_pay(g, p, 1 + n, "U", false)).count();
+        let labels: Vec<String> = (0..max).map(|n| format!("X = {n}")).collect();
+        let prompt = "Shark Typhoon: X = ?";
+        let Some(n) = crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("cancel"), None)? else {
+            return Ok(false);
+        };
+        n as i32
+    } else {
+        total_mana(g, p, false) as i32 - 2
+    };
+    let least = i32::from(!crate::human::is_human(g, p));
+    if !g.player(p).hand.contains(&c) || x < least || !can_pay(g, p, 1 + x as u32, "U", false) {
         return Ok(false);
     }
     if !pay(g, p, 1 + x as u32, "U", false)? {
@@ -1626,7 +1729,10 @@ fn typhoon_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if trigger_window(g, p, None, &format!("cycle: a {x}/{x} flying Shark"), Some(4.0))? {
         shark(g, p, x)?;
     }
-    draw(g, p, 1, false)?;
+    // cycling is an activated ability: its draw uses the stack (Rings of Brighthearth may copy it)
+    crate::engine::stack::ability_run(g, p, None, Some(c), "cycling: draw a card", None, None, |g| {
+        draw(g, p, 1, false)
+    })?;
     Ok(true)
 }
 
@@ -1705,6 +1811,7 @@ fn stagecoach_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Pl
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     // Stella Lee, Wild Card
     r.card(db, STELLA)?.cast = Some(stella_cast);
+    r.card(db, KITSA)?.cast = Some(kitsa_cast);
     // Thunderclap Drake (its cost reduction is the compiled static)
     r.card(db, DRAKE)?.options = Some(drake_options);
     // Kaza

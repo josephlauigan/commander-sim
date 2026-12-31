@@ -614,6 +614,7 @@ fn attack_triggers_once(
         let mut skip_animist = false;
         // Isshin's later passes are additional instances too: source extras apply only to the original.
         for k in 0..1 + if repeat { 0 } else { crate::engine::stack::extra_for(g, m) } {
+            let (face, card) = crate::engine::zones::attack_targets(g, p, d, &t)?; // chosen as it goes on the stack
             if ATTACK_TRIGGER_TAGS.iter().any(|&k| t.has(k))
                 && !trigger_window(g, p, Some(m), "attacks", Some(attack_imp(&t)))?
             {
@@ -623,8 +624,9 @@ fn attack_triggers_once(
             if t.has(Tag::Witchking) {
                 edict(g, d, true)?;
             }
-            if t.has(Tag::Archon) && g.player(d).alive {
-                archon_attack(g, p, d)?;
+            let black = crate::cards::Colors::from_letters("B");
+            if let Some(q) = face.filter(|&q| crate::engine::values::may_target_player(g, p, q, black)) {
+                archon_attack(g, p, q)?;
             }
             if t.has(Tag::Titan) {
                 make_tokens(g, p, Tokens::new(2, 2))?;
@@ -648,11 +650,15 @@ fn attack_triggers_once(
                 }
                 new.extend(made);
             }
-            if t.has(Tag::Suntitan) {
-                sun_titan(g, p, m)?;
+            if t.has(Tag::Suntitan)
+                && let Some(c) = card
+            {
+                sun_titan_return(g, p, c)?;
             }
-            if t.has(Tag::Necromancer) {
-                new.extend(cardcode::necromancer_attack(g, p, m)?); // an attacking token copy of a graveyard creature
+            if t.has(Tag::Necromancer)
+                && let Some(c) = card
+            {
+                new.extend(cardcode::necromancer_attack(g, p, m, c)?); // an attacking token copy of a graveyard creature
             }
             if t.has(Tag::Kylox) {
                 // sacrifice tokens, cast the instants and sorceries among the top X for free
@@ -675,18 +681,12 @@ fn attack_triggers_once(
                         let draws = d2.tags.int(Tag::Draw);
                         let (name, instant) = (d2.name.to_string(), d2.instant);
                         // a named copy goes on the stack, where it can be countered (a counter skips the draw)
-                        crate::impls::mine::cast_copy_with(
-                            g,
-                            p,
-                            None,
-                            Some(&name),
-                            instant,
-                            4.0,
-                            &mut |g| match draws {
-                                Some(k) => draw(g, p, k.max(0) as u32, false),
+                        crate::impls::mine::cast_copy_with(g, p, None, Some(&name), instant, 4.0, &mut |g, who| {
+                            match draws {
+                                Some(k) => draw(g, who, k.max(0) as u32, false),
                                 None => Ok(()),
-                            },
-                        )?;
+                            }
+                        })?;
                     }
                     g.player_mut(p).exile.push(c);
                 }
@@ -748,23 +748,6 @@ fn attack_triggers_once(
 
 /// Archon of Cruelty's attack trigger
 pub fn archon_attack(g: &mut Game, p: PlayerId, d: PlayerId) -> Res {
-    let d = if crate::human::is_human(g, p) {
-        // the person picks the opponent
-        let black = crate::cards::Colors::from_letters("B");
-        let Some(q) = crate::human::choices::target_opponent(g, p, "Archon of Cruelty attacks", black)? else {
-            return Ok(());
-        };
-        q
-    } else if crate::engine::choice::player_legal(g, p, d, &|_, _| true) {
-        d
-    } else {
-        // "target opponent": another one, when the player attacked can't be targeted
-        let opps = crate::engine::choice::target_opps(g, p);
-        let Some(q) = crate::engine::zones::max_by(&opps, |q| crate::engine::values::threat(g, p, q)) else {
-            return Ok(());
-        };
-        q
-    };
     edict(g, d, false)?;
     let n = crate::engine::values::hand_count(g, d) as u64;
     if crate::human::is_human(g, d) {
@@ -1653,7 +1636,7 @@ fn resolve_blocks_inner(
             }
         }
     }
-    g.blocking.extend(assign.iter().map(|x| x.1));
+    g.blocking.extend(assign.iter().map(|x| x.1).filter(|b| !g.out_of_combat.contains(b)));
     g.block_pairs.extend_from_slice(&assign);
     let ringblk: Vec<PermId> =
         assign.iter().filter(|&&(a, b)| cardcode::ring_blocked(g, p, a, b)).map(|x| x.1).collect();
@@ -1665,6 +1648,7 @@ fn resolve_blocks_inner(
         g.block_pairs.clear();
         return Ok(vec![]); // --- card-models-3: Mandate of Peace, cast once the blockers were declared
     }
+    g.unblocked.extend(atk.iter().copied().filter(|&a| !assign.iter().any(|x| x.0 == a)));
     crate::impls::tymna_partners::combat_trick(g, p, &atk, &assign)?; // thrasios, kraum: Blossoming Defense, Dark Endurance
     crate::impls::karn::combat_pumps(g, p, &atk, d, &assign)?; // Mishra's Factory / Foundry pumps
     crate::impls::kr_model::jitte_combat(g, p, &atk, d, &assign)?; // Umezawa's Jitte: counters used in a fight
@@ -1730,7 +1714,7 @@ pub fn walker_attacks(
         .filter(|&m| {
             !g.perm(m).phased
                 && g.perm(m).loyalty.is_some_and(|l| l != 0)
-                && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))
+                && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
         })
         .collect();
     let battles = crate::impls::card_models3::battles_for(g, p, d); // --- card-models-3: the Sieges d protects
@@ -2076,16 +2060,20 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
                 crate::impls::t3_marwyn::on_tapped(g, m)?; // --- Tier 3 (marwyn): Dionus, Legolas
             }
         }
+        g.out_of_combat.clear();
+        g.unblocked.clear();
+        g.in_combat = atk.clone();
         let new = attack_triggers(g, p, &atk, d)?; // once for the whole attack, naming the main defender
         atk.extend(&new);
+        g.in_combat.extend(new.iter().copied()); // newly attacking tokens; a regenerated attacker stays out
         crate::impls::t0_zurgo::route_new_attackers(g, p, &atk, &new, d, &mut groups)?; // t0-zurgo: tokens attack their own player
         cardcode::ring_attack(g, p, &atk)?; // the Ring, level 2: loot
         cardcode::hand_attack(g, p, &atk, d)?;
         if g.over || !groups.iter().any(|x| g.player(x.0).alive) {
+            g.in_combat.clear();
+            g.unblocked.clear();
             continue;
         }
-        g.in_combat = atk.clone(); // attacking creatures (Divine Verdict's targets)
-        g.out_of_combat.clear();
         let mut conn = vec![];
         g.blocking.clear();
         g.block_pairs.clear();
@@ -2111,6 +2099,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
         let r = r.and_then(|_| crate::impls::t0_zurgo::end_of_combat(g, p)); // t0-zurgo: myriad tokens are exiled
         let r = r.and_then(|_| crate::impls::kr_weaponry::end_of_combat(g, p)); // Thran Weaponry: a held-back Key ends the pump
         g.in_combat.clear();
+        g.unblocked.clear();
         if g.end_combat {
             g.end_combat = false; // the attackers and blockers are out of combat; later combat phases still happen
             g.blocking.clear();

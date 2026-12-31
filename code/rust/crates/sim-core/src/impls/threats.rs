@@ -397,7 +397,7 @@ fn comet_targets(g: &Game, p: PlayerId, x: i32, n: usize, cast: Option<CardId>) 
     all.sort_by(|a, b| b.1.total_cmp(&a.1));
     // one spell: a permanent is a target only when its ward can be paid with those before it
     let red = crate::cards::Colors::from_letters("R");
-    all.retain(|t| !matches!(t.0, Tgt::Perm(m) if !crate::impls::common::may_target_colors(g, p, red, m)));
+    all.retain(|t| !matches!(t.0, Tgt::Perm(m) if !crate::engine::values::may_target(g, p, red, m)));
     let perms: Vec<PermId> = all.iter().filter_map(|t| if let Tgt::Perm(m) = t.0 { Some(m) } else { None }).collect();
     let paid = crate::engine::ward::pick_n(g, p, &perms, n);
     all.retain(|t| !matches!(t.0, Tgt::Perm(m) if !paid.contains(&m)));
@@ -405,76 +405,53 @@ fn comet_targets(g: &Game, p: PlayerId, x: i32, n: usize, cast: Option<CardId>) 
     all
 }
 
+/// the AI's targets as it casts Comet Storm: the best it has for each; with none worth hitting an opponent still takes it
+pub(crate) fn comet_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let mut tg = comet_targets(g, p, ctx.x.max(0), 1 + ctx.kicks as usize, None);
+    if tg.is_empty()
+        && let Some(&q) = crate::engine::choice::target_opps(g, p).first()
+    {
+        tg.push((Tgt::Face(q), 0.0, false));
+    }
+    let picks = tg.into_iter().map(|t| match t.0 {
+        Tgt::Face(q) => (None, Some(q)),
+        Tgt::Perm(m) => (Some(m), None),
+    });
+    (vec![], picks.collect())
+}
+
 /// Multikicker {1}: choose any target, then another for each kick; X damage to each of them
 fn comet_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x.max(0);
-    let n = 1 + ctx.kicks as usize;
     crate::glog!(g, "    Comet Storm (X = {x}, {} kick(s))", ctx.kicks);
-    if crate::human::is_human(g, p) {
-        // the targets the person chose as they cast it
-        let ts: Vec<crate::human::Target> = ctx
-            .perms
-            .iter()
-            .map(|&m| crate::human::Target::Perm(m))
-            .chain(ctx.faces.iter().map(|&q| crate::human::Target::Player(q)))
-            .collect();
-        crate::engine::removal::at_once(g, |g| {
-            for &m in &ctx.perms {
-                if g.perm(m).on_bf && !crate::engine::damage::ward(g, p, m)? {
-                    return Ok(());
-                }
-            }
-            for t in ts {
-                if g.over {
-                    break;
-                }
-                let alive = match t {
-                    crate::human::Target::Perm(m) => g.perm(m).on_bf,
-                    crate::human::Target::Player(q) => g.player(q).alive,
-                };
-                if alive && x > 0 {
-                    crate::human::choices::apply_damage(g, p, t, x, "Comet Storm", "burn")?;
-                }
-            }
-            Ok(())
-        })?;
-        crate::engine::life::check_state(g)?;
-        return Ok("gy");
-    }
-    // the AI picks its targets; with none worth hitting the first opponent still takes it
-    let mut tg = comet_targets(g, p, x, n, None);
-    if tg.is_empty() {
-        if let Some(&q) = crate::engine::choice::target_opps(g, p).first() {
-            tg.push((Tgt::Face(q), 0.0, false));
-        }
-    }
-    // one damage event: the deaths are simultaneous
-    crate::engine::removal::at_once(g, |g| {
-        for &(t, _, _) in &tg {
-            if let Tgt::Perm(m) = t {
-                if g.perm(m).on_bf && !crate::engine::damage::ward(g, p, m)? {
-                    return Ok(());
-                }
-            }
-        }
-        for (t, _, _) in tg {
-            if g.over {
+    let targets: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
+    // one damage event, every ward settled before the first damage
+    crate::engine::damage::with_targets(g, p, &targets, |g| {
+        for &(m, q) in &ctx.slots.clone() {
+            if g.over || x == 0 {
                 break;
             }
-            match t {
-                Tgt::Face(q) => {
-                    if g.player(q).alive && x > 0 {
-                        crate::glog!(g, "      {} takes {x}", g.player(q).name);
-                        lose_life(g, q, x, Some(p), "burn", None)?;
-                    }
+            let m = m.filter(|&m| g.perm(m).on_bf);
+            let q = q.filter(|&q| g.player(q).alive);
+            if crate::human::is_human(g, p) {
+                let t = m.map(crate::human::Target::Perm).or(q.map(crate::human::Target::Player));
+                if let Some(t) = t {
+                    crate::human::choices::apply_damage(g, p, t, x, "Comet Storm", "burn")?;
                 }
-                Tgt::Perm(m) if g.perm(m).on_bf && g.is_creature(m) => {
+            } else if let Some(q) = q {
+                crate::glog!(g, "      {} takes {x}", g.player(q).name);
+                lose_life(g, q, x, Some(p), "burn", None)?;
+            } else if let Some(m) = m {
+                if g.is_creature(m) {
                     apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
-                }
-                Tgt::Perm(m) if g.perm(m).on_bf => {
+                } else {
                     crate::engine::damage::planeswalker(g, p, None, m, x, None)?;
                 }
-                Tgt::Perm(_) => {}
             }
         }
         Ok(())
@@ -591,6 +568,7 @@ fn dualcaster_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 
 fn dualcaster_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
+    let item = crate::engine::stack::spell_item_of(g, spell);
     let pay = |h: &mut Game| {
         let paid = pay_spell(h, p, c, 1, "RR", false)?;
         if paid {
@@ -602,7 +580,9 @@ fn dualcaster_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Re
         return Ok(()); // countered, or not cast
     }
     let Some(m) = dualcaster_perm(g, p, c) else { return Ok(()) };
-    if trigger_window(g, p, Some(m), &format!("copy {}", g.db.get(spell).name), Some(5.0))? {
+    if trigger_window(g, p, Some(m), &format!("copy {}", g.db.get(spell).name), Some(5.0))?
+        && crate::engine::stack::still_copyable(g, item)
+    {
         copy_spell(g, p, spell, ctx.as_ref(), false)?;
     }
     Ok(())

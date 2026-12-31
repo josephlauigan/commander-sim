@@ -198,7 +198,8 @@ impl Human for Both {
         if *n > 2 {
             return Answer::Pick(r.choices.len() - 1);
         }
-        Answer::Pick(0)
+        // (the two tokens: Thalia is offered first, and a copy of her dies to the legend rule)
+        Answer::Pick(r.choices.iter().position(|c| c.starts_with("Token")).unwrap_or(0))
     }
     fn tell(&self, _: PlayerId, _: &'static str, _: &str) {}
 }
@@ -228,7 +229,8 @@ fn on_stack(g: &mut Game, who: PlayerId, id: u32, name: &str) -> CardId {
 fn takes(ctr: &str, spell: &str) -> bool {
     let mut g = seat("cloud");
     on_stack(&mut g, Q, 77, spell);
-    let c = card(&g, ctr);
+    // (held in hand, where a counterspell is offered from)
+    let c = hand(&mut g, P, &[ctr])[0];
     let s = card(&g, spell);
     let person = !sim_core::human::human::counter_cands(&g, P, c).is_empty();
     let ai = stack::counter_ok(&g, c, s) && stack::counter_aim_card(&g, P, c, s);
@@ -299,7 +301,11 @@ fn a_counterspell_takes_only_the_spells_its_text_allows_by_controller_and_target
 #[test]
 fn every_counterspell_that_limits_what_it_takes_is_listed() {
     /// the `ctr` kinds that carry their card's whole limit
-    const BY_TAG: &[&str] = &["nc", "ise", "is", "mv4", "cre", "mv1", "cre2", "blue", "crleg", "mvx"];
+    // (merged with the counterspell repairs: the limits this file once held by the card's name are `ctr` kinds now)
+    const BY_TAG: &[&str] = &[
+        "nc", "ise", "is", "mv4", "cre", "mv1", "cre2", "blue", "crleg", "mvx", "inst", "sor", "eis", "wb", "yours",
+        "faeries", "opp",
+    ];
     /// read by name: `counter_text_ok` and `counter_aim_ok`
     const BY_NAME: &[&str] = &[
         "Dispel",

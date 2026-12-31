@@ -360,7 +360,10 @@ fn meadow_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         // the AI's rule for when to play such a card as a land, but this card's own land play (`meadow_go`)
         let opt = super::t6_lands::mdfc_land_opt(g, c, p, post);
         return Ok(opt
-            .map(|o| Opt { act: Some(Action::Plan { f: meadow_go, arg: c.0 as i64 }), ..o })
+            .map(|o| Opt {
+                act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: meadow_go, arg: c.0 as i64 }),
+                ..o
+            })
             .into_iter()
             .collect());
     }
@@ -372,7 +375,7 @@ fn meadow_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     Ok(vec![Opt {
         utility: 2.5,
         label: "play Witch Enchanter as a land (Witch-Blessed Meadow)".into(),
-        act: Some(Action::Plan { f: meadow_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: meadow_go, arg: c.0 as i64 }),
     }])
 }
 

@@ -823,8 +823,18 @@ pub fn bringer_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId) -> Res<boo
     crate::glog!(g, "  {} sacrifices {}: exile {}", pname(g, p), sname, name_of(g, t));
     die(g, src, "sac")?;
     let cd = g.perm(src).cd.unwrap();
-    if ability_window_card(g, p, cd, &format!("exile {}", name_of(g, t)), Some(6.0), Some(t))?
-        && on_bf(g, t)
+    let colour = if name_of(g, src) == "Lawbringer" { 'R' } else { 'B' };
+    let mut t = t;
+    if ability_window_card(
+        g,
+        p,
+        cd,
+        &format!("exile {}", name_of(g, t)),
+        Some(6.0),
+        crate::engine::stack::aim(&mut t, move |g: &Game, n| {
+            g.is_creature(n) && crate::engine::values::colors_of(g, n).has(colour)
+        }),
+    )? && on_bf(g, t)
         && !untargetable(g, t)
     {
         apply_removal(g, Some(p), t, "exile", None)?;
@@ -874,8 +884,18 @@ fn tapper_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, gen_: u32, pips
     }
     g.perm_mut(src).tapped = true;
     crate::glog!(g, "  {} activates {}: tap {}", pname(g, p), name_of(g, src), name_of(g, t));
-    if ability_window(g, p, Some(src), &format!("tap {}", name_of(g, t)), None, Some(t))?
-        && on_bf(g, t)
+    let most = if name_of(g, src) == "Errant Doomsayers" { 2 } else { i32::MAX };
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &format!("tap {}", name_of(g, t)),
+        None,
+        crate::engine::stack::aim(&mut t, move |g: &Game, n| {
+            g.is_creature(n) && (most == i32::MAX || crate::engine::values::etgh(g, n) <= most)
+        }),
+    )? && on_bf(g, t)
         && crate::engine::ward::pay_ward(g, p, t)?
     {
         g.perm_mut(t).tapped = true;
@@ -994,8 +1014,15 @@ fn ballista_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, x: u32) -> Re
     }
     g.perm_mut(src).tapped = true;
     crate::glog!(g, "  {} activates Ballista Squad: {x} damage to {}", pname(g, p), name_of(g, t));
-    if ability_window(g, p, Some(src), &format!("{x} damage to {}", name_of(g, t)), Some(5.0), Some(t))?
-        && on_bf(g, t)
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &format!("{x} damage to {}", name_of(g, t)),
+        Some(5.0),
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::combatant),
+    )? && on_bf(g, t)
         && !repl::no_damage(g, t)
         && etgh(g, t) <= x as i32
     {
@@ -1087,7 +1114,7 @@ fn mangara_cast(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
 /// draw a card
 fn tocasia(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
-    if g.perm(m).owner != o || !g.is_creature(m) || g.perm(m).cd.is_some_and(|cd| g.db.get(cd).cmc > 3) {
+    if g.perm(m).owner != o || !g.is_creature(m) || (g.perm(m).cd.is_some() && crate::engine::values::mv_of(g, m) > 3) {
         return Ok(());
     }
     let k = intern(&format!("tocasia{}", src.0));
@@ -1264,7 +1291,7 @@ fn abduction_sba(g: &mut Game, src: Src) -> Res {
 // ================================================================== spells
 /// Bribery: the best creature in an opponent's library onto the battlefield under your control (a person chooses
 /// the opponent and the card).
-fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+fn bribery(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if g.opps(p).next().is_none() {
         return Ok("gy");
     }
@@ -1273,7 +1300,10 @@ fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         if opps.is_empty() {
             return Ok("gy");
         }
-        let q = cards::pick_player(g, p, "target", "Bribery: search which opponent's library?", &opps)?;
+        let q = match ctx.face {
+            Some(q) => q,
+            None => cards::pick_player(g, p, "target", "Bribery: search which opponent's library?", &opps)?,
+        };
         let mut cs: Vec<CardId> =
             crate::engine::zones::searchable_in(g, p, q).into_iter().filter(|&x| g.db.get(x).creature).collect();
         cs.sort_by(|&a, &b| {
@@ -1292,7 +1322,10 @@ fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         }
         (Some(q), pick)
     } else {
-        bribery_pick(g, p)
+        match ctx.face {
+            Some(q) => (Some(q), bribery_from(g, p, q).map(|x| x.0)),
+            None => bribery_pick(g, p),
+        }
     };
     let Some(q) = q else { return Ok("gy") };
     if let Some(x) = pick {
@@ -1311,22 +1344,28 @@ pub fn bribery_pick(g: &Game, p: PlayerId) -> (Option<PlayerId>, Option<CardId>)
     let mut best: (Option<PlayerId>, Option<CardId>, f64) = (None, None, -1.0);
     let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("U"));
     for &q in &opps {
-        for x in crate::engine::zones::searchable_in(g, p, q) {
-            let d = g.db.get(x);
-            if d.creature {
-                let v = (d.bomb * 2) as f64 + d.cmc as f64 + if d.tag(Tag::Fly) { 3.0 } else { 0.0 };
-                if v > best.2 {
-                    best = (Some(q), Some(x), v);
-                }
-            }
+        if let Some((x, v)) = bribery_from(g, p, q)
+            && v > best.2
+        {
+            best = (Some(q), Some(x), v);
         }
     }
     (best.0.or_else(|| opps.first().copied()), best.1)
 }
 
-/// galadriel.eerie_return: the cards come back at the beginning of the next end step
-fn eerie_return(g: &mut Game, p: PlayerId, cards: &[CardId]) {
-    g.eot_returns.extend(cards.iter().map(|&c| (p, c)));
+/// the best creature card in q's library for Bribery, and its rating
+fn bribery_from(g: &Game, p: PlayerId, q: PlayerId) -> Option<(CardId, f64)> {
+    let mut best: Option<(CardId, f64)> = None;
+    for x in crate::engine::zones::searchable_in(g, p, q) {
+        let d = g.db.get(x);
+        if d.creature {
+            let v = (d.bomb * 2) as f64 + d.cmc as f64 + if d.tag(Tag::Fly) { 3.0 } else { 0.0 };
+            if best.is_none_or(|b| v > b.1) {
+                best = Some((x, v));
+            }
+        }
+    }
+    best
 }
 
 /// galadriel.eot_returns (CI.eot_returns): the beginning of the end step: creatures exiled by Eerie Interlude return
@@ -1367,8 +1406,9 @@ pub fn interlude(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res {
     g.resolving -= 1;
     g.cur_batch = prev_batch;
     let back = back?;
-    eerie_return(g, p, &back);
-    let names: Vec<&str> = back.iter().map(|&c| &*g.db.get(c).name).collect();
+    // (each comes back under its owner's control, `eot_returns`)
+    g.eot_returns.extend(back.iter().copied());
+    let names: Vec<&str> = back.iter().map(|&(_, c)| &*g.db.get(c).name).collect();
     crate::glog!(
         g,
         "    Eerie Interlude exiles {} until the end step",
@@ -1380,46 +1420,39 @@ pub fn interlude(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res {
     Ok(())
 }
 
-/// the cards of the creatures of p's in ms that Eerie Interlude exiled (tokens are gone for good)
-fn interlude_exile(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res<Vec<CardId>> {
+/// (owner, card) of the creatures of p's in ms that Eerie Interlude exiled (tokens are gone for good)
+fn interlude_exile(g: &mut Game, p: PlayerId, ms: &[PermId]) -> Res<Vec<(PlayerId, CardId)>> {
     let mut back = vec![];
     for &m in ms {
         if !controls(g, p, m) {
             continue;
         }
-        let (cd, tok) = (g.perm(m).cd, g.perm(m).token);
+        let (cd, owner, tok) = (g.perm(m).cd, g.perm(m).orig, g.perm(m).token);
         leave(g, m)?;
         if !tok && let Some(cd) = cd {
-            g.player_mut(p).exile.push(cd);
-            back.push(cd);
+            g.player_mut(owner).exile.push(cd);
+            back.push((owner, cd));
         }
         crate::engine::zones::exiled_from_bf(g, m, None)?; // (a token is exiled too, and does not come back)
     }
     Ok(back)
 }
 
-/// Eerie Interlude: exiles any of your creatures; they return at the beginning of the next end step (the AI saves its
-/// board from a wipe or a creature from removal). A person picks any of theirs (Python reads
-/// `ctx['targets']` first, which nothing sets).
-fn eerie(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let mine: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
-    let ms: Vec<PermId> = if human_of(g, p).is_some() {
-        let mut ms: Vec<PermId> = vec![];
-        loop {
-            let left: Vec<PermId> = mine.iter().copied().filter(|m| !ms.contains(m)).collect();
-            if left.is_empty() {
-                break;
-            }
-            let prompt = format!("Eerie Interlude: exile which of your creatures? ({} so far)", ms.len());
-            let Some(t) = cards::pick_perm(g, p, "target", &prompt, &left, Some("done"))? else { break };
-            ms.push(t);
-        }
-        ms
-    } else {
-        mine.into_iter().filter(|&m| !g.perm(m).token && etb_worth(g, p, m) > 0.0).collect()
-    };
-    let ms: Vec<PermId> = ms.into_iter().filter(|&m| controls(g, p, m)).collect();
+/// the AI's targets as it casts Eerie Interlude: its creatures with something to do again (`impls::slotted`)
+pub(crate) fn eerie_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let mine = g.player(p).perms.iter().copied();
+    let mine = mine.filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).token && etb_worth(g, p, m) > 0.0);
+    (vec![], mine.map(|m| (Some(m), None)).collect())
+}
+
+/// Eerie Interlude: exile any number of target creatures you control; they return at the beginning of the next end step
+fn eerie(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let ms: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).filter(|&m| controls(g, p, m)).collect();
     interlude(g, p, &ms)?;
     Ok("gy")
 }
@@ -1561,62 +1594,65 @@ fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-/// Return to Dust: exile target artifact or enchantment; cast in your main phase, a second one too (a person picks
-/// the second).
-fn dust(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let t = ctx.target;
-    // both targets are chosen before anything is exiled (CR 601.2c): the second one's unpaid ward counters all of it
-    let t2 = dust_second(g, p, t)?;
-    let targets: Vec<PermId> = t.iter().chain(t2.iter()).copied().collect();
-    crate::engine::damage::with_targets(g, p, &targets, |g| {
-        if let Some(t) = t
-            && on_bf(g, t)
-            && !untargetable(g, t)
-        {
-            apply_removal(g, Some(p), t, "exile", Some(c))?;
+pub(crate) const RETURN_TO_DUST: &str = "Return to Dust";
+
+/// what a target of Return to Dust must be: an artifact or enchantment p may target
+fn dust_ok(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
+    let ty = crate::engine::values::ptypes(g, m);
+    on_bf(g, m)
+        && !g.perm(m).phased
+        && (ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT))
+        && crate::engine::values::may_target(g, p, g.db.get(c).colors, m)
+}
+
+/// Return to Dust cast in your main phase: "up to one other target", chosen as it is cast (CR 601.2c)
+pub(crate) fn dust_second(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+    let Some(t) = ctx.target else { return Ok(()) };
+    if !ctx.perms.is_empty() || g.active != Some(p) || !in_main(g) {
+        return Ok(());
+    }
+    let cands: Vec<PermId> = g
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().chain(q.lands.iter().filter(|l| !q.perms.contains(l))).copied())
+        .filter(|&m| m != t && dust_ok(g, p, c, m))
+        .collect();
+    let second = if human_of(g, p).is_some() {
+        if cands.is_empty() {
+            return Ok(());
         }
-        if let Some(t2) = t2
-            && on_bf(g, t2)
-        {
-            apply_removal(g, Some(p), t2, "exile", Some(c))?;
+        cards::pick_perm(
+            g,
+            p,
+            "target",
+            "Return to Dust (main phase): exile up to one other artifact or enchantment?",
+            &cands,
+            Some("no second target"),
+        )?
+    } else {
+        // the best opposing one worth it whose ward can be paid
+        let mut theirs: Vec<PermId> =
+            cands.into_iter().filter(|&m| g.perm(m).owner != p && pval(g, m) >= 1.0).collect();
+        theirs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+        crate::engine::ward::pick_n(g, p, &theirs, 1).first().copied()
+    };
+    ctx.perms.extend(second);
+    Ok(())
+}
+
+/// Return to Dust: exile its targets, those that are still legal
+fn dust(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let targets: Vec<PermId> =
+        ctx.target.into_iter().chain(ctx.perms.iter().copied()).filter(|&t| dust_ok(g, p, c, t)).collect();
+    // every ward is settled before the first exile: an unpaid one counters all of it
+    crate::engine::damage::with_targets(g, p, &targets, |g| {
+        for &t in &targets {
+            apply_removal(g, Some(p), t, "exile", Some(c))?;
         }
         Ok(())
     })?;
     Ok("gy")
-}
-
-/// Return to Dust's second target, in your own main phase: a person's choice, the AI's best opposing one whose ward it
-/// can pay
-fn dust_second(g: &Game, p: PlayerId, t: Option<PermId>) -> Res<Option<PermId>> {
-    if g.active != Some(p) || !in_main(g) {
-        return Ok(None);
-    }
-    let mut cands = vec![];
-    for q in g.players.iter().filter(|q| q.alive) {
-        for &m in &q.perms {
-            let x = g.perm(m);
-            let Some(cd) = x.cd else { continue };
-            let ty = g.db.get(cd).types;
-            if Some(m) != t
-                && !x.phased
-                && (ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT))
-                && !g.is_creature(m)
-                && !(x.owner != p && untargetable(g, m))
-            {
-                cands.push(m);
-            }
-        }
-    }
-    if human_of(g, p).is_some() {
-        if cands.is_empty() {
-            return Ok(None);
-        }
-        let ask = "Return to Dust (main phase): exile up to one other artifact or enchantment?";
-        return cards::pick_perm(g, p, "target", ask, &cands, Some("no second target"));
-    }
-    let mut theirs: Vec<PermId> = cands.into_iter().filter(|&m| g.perm(m).owner != p && pval(g, m) >= 1.0).collect();
-    theirs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    Ok(crate::engine::ward::pick_n(g, p, &theirs, 1).first().copied())
 }
 
 /// Unbreakable Formation: your creatures gain indestructible; cast in your main phase, also a +1/+1 counter and
@@ -1712,21 +1748,53 @@ pub fn mirror(g: &mut Game, p: PlayerId, x: i32) -> Res {
 /// up for its morph cost (practice mode, phase 9)
 pub fn enter_face_down(g: &mut Game, p: PlayerId, c: CardId) -> Res<PermId> {
     let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
-    let x = g.perm_mut(m);
-    x.data.set(DataKey::Facedown, Val::List(vec![Val::Int(x.pow as i64), Val::Int(x.tgh as i64)]));
-    x.pow = 2;
-    x.tgh = 2;
-    x.neutered = true;
+    make_blank(g, m, None);
     crate::glog!(g, "    {} has a face-down 2/2 creature", pname(g, p));
     Ok(m)
+}
+
+/// the third element of `DataKey::Facedown`: a copy of a face-down permanent (not face down itself), and a face-down
+/// permanent an effect has since turned into something else with no abilities (it stays that when turned face up)
+const BLANK_COPY: &str = "copy";
+const TRANSFORMED: &str = "transformed";
+
+/// m takes a face-down permanent's characteristics (CR 708.2): a 2/2 creature with no name, types, colours or
+/// abilities; its own power and toughness are kept for when it is turned face up. `copy`: it only copies one
+pub fn make_blank(g: &mut Game, m: PermId, copy: Option<()>) {
+    let x = g.perm_mut(m);
+    let mut kept = vec![Val::Int(x.pow as i64), Val::Int(x.tgh as i64)];
+    if copy.is_some() {
+        kept.push(Val::Str(BLANK_COPY));
+        (x.fly, x.dt, x.vig, x.lifelink) = (false, false, false, false);
+    }
+    x.data.set(DataKey::Facedown, Val::List(kept));
+    (x.pow, x.tgh) = (2, 2);
+    x.neutered = true;
+}
+
+/// is x face down (a copy of a face-down permanent is not: nothing turns it up, and it has no disguise ward)
+pub fn face_down(x: &crate::state::Perm) -> bool {
+    x.data.truthy(DataKey::Facedown)
+        && !matches!(x.data.get(DataKey::Facedown), Some(Val::List(v)) if v.get(2) == Some(&Val::Str(BLANK_COPY)))
+}
+
+/// an effect made the face-down m something else with no abilities, with the power and toughness it has now
+pub fn transformed_face_down(g: &mut Game, m: PermId) {
+    let x = g.perm_mut(m);
+    if x.data.truthy(DataKey::Facedown) {
+        let kept = vec![Val::Int(x.pow as i64), Val::Int(x.tgh as i64), Val::Str(TRANSFORMED)];
+        x.data.set(DataKey::Facedown, Val::List(kept));
+    }
 }
 
 /// galadriel.turn_face_up (practice mode, phase 9)
 pub fn turn_face_up(g: &mut Game, p: PlayerId, m: PermId) {
     let x = g.perm(m);
-    let (pw, tg) = match x.data.get(DataKey::Facedown) {
-        Some(Val::List(v)) if v.len() == 2 => (v[0].int() as i32, v[1].int() as i32),
-        _ => (x.pow, x.tgh),
+    let (pw, tg, blank) = match x.data.get(DataKey::Facedown) {
+        Some(Val::List(v)) if v.len() >= 2 => {
+            (v[0].int() as i32, v[1].int() as i32, v.get(2) == Some(&Val::Str(TRANSFORMED)))
+        }
+        _ => (x.pow, x.tgh, false),
     };
     // under an Aura that sets its base power and toughness, the printed ones are what the Aura gives back; an Oko's
     // stay for good
@@ -1735,6 +1803,10 @@ pub fn turn_face_up(g: &mut Game, p: PlayerId, m: PermId) {
     }
     g.perm_mut(m).data.remove(DataKey::Facedown);
     crate::engine::chars::abilities_return(g, m, m);
+    if blank {
+        g.perm_mut(m).neutered = true; // (a transformed face with no abilities keeps none)
+    }
+
     crate::glog!(g, "  {} turns {} face up", pname(g, p), name_of(g, m));
 }
 

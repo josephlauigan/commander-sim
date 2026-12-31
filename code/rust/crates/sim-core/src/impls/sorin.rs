@@ -74,7 +74,7 @@ fn plus_eff(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 
 // ------------------------------------------------------------------ -X
 /// the creature card of p's graveyard with mana value `x` the AI would return: the one it values most
-fn best_card(g: &Game, p: PlayerId, x: i32) -> Option<CardId> {
+pub(crate) fn best_card(g: &Game, p: PlayerId, x: i32) -> Option<CardId> {
     let cs: Vec<CardId> = g
         .player(p)
         .gy
@@ -119,7 +119,7 @@ fn minus_val<const X: i32>(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 }
 
 fn minus_eff<const X: i32>(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(c) = best_card(g, p, X) {
+    if let Some(&c) = super::common::aimed_cards(g, p, |g| best_card(g, p, X).into_iter().collect()).first() {
         return_as_vampire(g, p, c)?;
     }
     Ok(())

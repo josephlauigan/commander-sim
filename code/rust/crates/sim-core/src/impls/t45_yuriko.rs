@@ -201,7 +201,7 @@ fn kaito_zero(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     Ok(())
 }
 
-fn stun_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn stun_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let cs: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
@@ -218,7 +218,9 @@ fn kaito_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 
 /// -2: tap target creature, two stun counters on it
 fn kaito_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let Some(t) = stun_target(g, p) else { return Ok(()) };
+    let Some(t) = super::common::aimed_perms(g, p, |g| stun_target(g, p).into_iter().collect()).first().copied() else {
+        return Ok(());
+    };
     let n = g.perm(t).data.int(DataKey::Stun);
     let x = g.perm_mut(t);
     x.tapped = true;
@@ -252,7 +254,7 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         .into_iter()
         .filter(|&(c, _)| {
             let d = g.db.get(c);
-            !d.land && (d.cmc as i32) < life - 8 && castable(g, p, c, "hand")
+            !d.land && (d.cmc as i32) < life - 8 && castable(g, p, c, "exile")
         })
         .collect();
     let Some(best) = ok.iter().copied().max_by(|x, y| {
@@ -395,7 +397,16 @@ fn shizo_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    if ability_window_card(g, p, g.perm(l).card(), "gains fear", None, Some(m))? && live(g, m) {
+    let mut m = m;
+    if ability_window_card(
+        g,
+        p,
+        g.perm(l).card(),
+        "gains fear",
+        None,
+        crate::engine::stack::aim(&mut m, |g, n| g.is_creature(n) && crate::cardcode::is_legendary(g, n)),
+    )? && live(g, m)
+    {
         eot_kw(g, m, "fear");
         crate::glog!(g, "    {} gains fear until end of turn (Shizo)", g.perm(m).name);
     }

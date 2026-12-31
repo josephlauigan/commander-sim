@@ -296,9 +296,19 @@ fn a_person_chooses_what_calix_waits_on() {
     let cheap = enters(&mut g, P, "Mirari's Wake");
     let dear = enters(&mut g, P, "Sandwurm Convergence");
     let small = token(&mut g, Q, 1);
-    let h = person(&mut g, P, |r| Some(if r.prompt.starts_with("Calix") { "Sandwurm".into() } else { "1/1".into() }));
-    let ab = g.registry.get(g.perm(calix).cd.unwrap()).unwrap().walker.unwrap();
-    (ab[1].eff)(&mut g, P, calix).unwrap();
+    let h = person(&mut g, P, |r| {
+        Some(if r.choices.iter().any(|c| c.contains("1/1")) { "1/1".into() } else { "Sandwurm".into() })
+    });
+    // (both targets are chosen as the -3 is activated, CR 602.2b, so it is activated and not resolved by hand)
+    g.perm_mut(calix).loyalty = Some(20);
+    let opts = sim_core::impls::common::walker_options(&mut g, calix, P, Some(false)).unwrap();
+    let act = opts
+        .into_iter()
+        .filter_map(|o| o.act)
+        .find(|x| matches!(x, sim_core::hooks::Action::Ability { arg: 1, .. }))
+        .unwrap();
+    assert!(sim_core::ai::act::perform(&mut g, P, &act).unwrap(), "{:?}", h.asked());
+    sim_core::engine::stack::settle_stack(&mut g).unwrap();
     assert!(!g.perm(small).on_bf, "{:?}", h.asked());
     assert!(g.perm(dear).data.get(DataKey::Oring).is_some() && g.perm(cheap).data.get(DataKey::Oring).is_none());
 }

@@ -1,7 +1,7 @@
 //! Card models, part 3 (10-31): engine features and card code for the pool's last Partial and Unmodeled cards. Each
 //! function says which Oracle sentence it plays; `tests/cards_models3.rs` checks them.
 
-use crate::cards::CardDb;
+use crate::cards::{CardDb, Colors};
 use crate::engine::stack::trigger_window;
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
@@ -38,7 +38,10 @@ pub fn cipher_host(g: &Game, p: PlayerId) -> Option<PermId> {
 /// creature you control." Returns where the card goes: "exile" when it was encoded (the creature remembers it in
 /// `DataKey::Cipher`), else "gy". A cipher copy (`CIPHER_COPY`) is not encoded again.
 pub fn cipher_encode(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> &'static str {
-    if ctx.mode == Some(CIPHER_COPY) || ctx.owner.is_some_and(|o| o != p) {
+    // (a copy of an encoded card, which a person casts without the mode: the card is encoded already)
+    let encoded =
+        |m: &PermId| matches!(g.perm(*m).data.get(DataKey::Cipher), Some(Val::List(v)) if v.contains(&Val::Card(c)));
+    if ctx.mode == Some(CIPHER_COPY) || ctx.owner.is_some_and(|o| o != p) || g.player(p).perms.iter().any(encoded) {
         return "gy";
     }
     let Some(m) = cipher_host(g, p) else { return "gy" };
@@ -74,6 +77,13 @@ pub fn cipher_hit(g: &mut Game, p: PlayerId, a: PermId) -> Res {
         }
         let what = format!("cast a copy of {} (cipher)", g.db.get(c).name);
         if !trigger_window(g, p, Some(a), &what, None)? {
+            continue;
+        }
+        if crate::human::is_human(g, p) {
+            // "may cast": asked, and the copy's modes and targets are the person's (cancelled: not cast)
+            if crate::human::choices::yes_no(g, p, &format!("Cipher: cast a copy of {}?", g.db.get(c).name))? {
+                crate::human::human::cast_copy(g, p, c)?;
+            }
             continue;
         }
         let ctx = Ctx { mode: Some(CIPHER_COPY), ..Ctx::default() };
@@ -176,9 +186,14 @@ fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let Some(i) = ex.iter().rposition(|&x| x == c) else { return Ok(()) };
     ex.remove(i);
     crate::glog!(g, "  {} casts {ZILORTHA} (transformed, free)", g.player(p).name);
-    crate::engine::cast::on_cast(g, p, c)?;
-    let how = crate::engine::zones::Enter { was_cast: true, ..Default::default() };
-    let m = crate::engine::zones::enter(g, p, c, how)?;
+    let pl = g.player_mut(p);
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "ex", Ctx::default(), 6.0, vec![])? else {
+        return Ok(());
+    };
+    let how = crate::engine::zones::Enter { was_cast: true, orig: (who != p).then_some(p), ..Default::default() };
+    let m = crate::engine::zones::enter(g, who, c, how)?;
     let x = g.perm_mut(m);
     x.data.set(DataKey::Anim, Val::Bool(true));
     x.name = crate::sym::intern(ZILORTHA);
@@ -283,9 +298,7 @@ pub fn cornucopia_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} casts {CORNUCOPIA} (X = {x})", g.player(p).name);
     let n0 = g.perms.len();
     let ctx = Ctx { x: x as i32, ..Ctx::default() };
-    if !crate::engine::cast::cast_card(g, p, c, "hand", ctx)? {
-        return Ok(true);
-    }
+    crate::engine::cast::cast_card(g, p, c, "hand", ctx)?; // (countered: no new permanent; taken: it has its counters)
     let m = (n0..g.perms.len())
         .map(|i| PermId(i as u32))
         .find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c) && g.perm(m).data.get(DataKey::Charge).is_none());
@@ -547,24 +560,31 @@ fn ajani_plus_val(_g: &Game, _p: PlayerId, _src: PermId) -> Option<f64> {
     Some(1.2)
 }
 
-/// the creatures the -3 puts its counters on: all three on the best infect or toxic creature, else one each on the
-/// three with the most power
-fn ajani_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+/// the creatures the AI's -3 targets: the best infect or toxic creature alone (all three counters), else up to three
+/// with the most power
+pub(crate) fn ajani_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
     use crate::dsl::has_kw;
-    let mut cs: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m)).collect();
+    let may = |m: PermId| crate::engine::values::may_target(g, p, Colors::from_letters("GW"), m);
+    let mut cs: Vec<PermId> =
+        g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && may(m)).collect();
     cs.sort_by_key(|&m| std::cmp::Reverse((crate::engine::values::epow(g, m), m.0)));
     if let Some(&i) = cs.iter().find(|&&m| has_kw(g, m, "infect") || has_kw(g, m, "toxic")) {
-        return vec![i, i, i];
+        return vec![i];
     }
     cs.truncate(3);
     cs
 }
 
 /// -3: "Distribute three +1/+1 counters among up to three target creatures. They gain vigilance until end of turn."
+/// The targets and what each gets are chosen as it is activated (`common::walker_split`); one that has become illegal
+/// gets nothing, and its counters go nowhere else
 fn ajani_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let ts = ajani_targets(g, p);
-    for &m in &ts {
-        crate::engine::repl::put_plus(g, m, 1);
+    let ts = super::common::aimed_perms(g, p, |g| ajani_targets(g, p));
+    // (run with no activation, a test or a granted copy: three spread as evenly as the targets allow)
+    let n = ts.len().max(1) as i32;
+    for (k, &m) in ts.iter().enumerate() {
+        let share = super::common::aim_number(g, m).unwrap_or(3 / n + i32::from((k as i32) < 3 % n));
+        crate::engine::repl::put_plus(g, m, share);
     }
     for m in ts {
         let x = g.perm_mut(m);

@@ -275,7 +275,14 @@ fn crawler_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 
 /// swampcycling {2}: when the hand needs lands, discard it and fetch a Swamp
 fn crawler_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if human(g, p) || !can_pay(g, p, 2, "", false) || post == Some(true) {
+    if !can_pay(g, p, 2, "", false) {
+        return Ok(vec![]);
+    }
+    let act = Some(Action::Use { how: crate::hooks::CardUse::Ability, f: crawler_cycle, arg: c.0 as i64 });
+    if human(g, p) {
+        return Ok(vec![Opt { utility: 0.0, label: "Swampcycling {2}: search for a Swamp".into(), act }]);
+    }
+    if post == Some(true) {
         return Ok(vec![]);
     }
     let pl = g.player(p);
@@ -291,11 +298,7 @@ fn crawler_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     } else {
         return Ok(vec![]);
     };
-    Ok(vec![Opt {
-        utility: u,
-        label: "Canyon Crawler (swampcycling)".into(),
-        act: Some(Action::Plan { f: crawler_cycle, arg: c.0 as i64 }),
-    }])
+    Ok(vec![Opt { utility: u, label: "Canyon Crawler (swampcycling)".into(), act }])
 }
 
 fn crawler_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -308,9 +311,16 @@ fn crawler_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     crate::glog!(g, "  {} swampcycles Canyon Crawler", g.player(p).name);
     discard_cards(g, p, &[c])?;
-    let swamp = crate::engine::zones::searchable(g, p).into_iter().rev().find(|&x| name_of(g, x) == "Swamp");
-    if let Some(s) = swamp.filter(|&s| crate::engine::zones::take_found(g, p, s)) {
+    let found = if human(g, p) {
+        let cs: Vec<CardId> =
+            crate::engine::zones::searchable(g, p).into_iter().filter(|&x| g.db.get(x).has_subtype("swamp")).collect();
+        crate::human::gaps_t2::pick_card(g, p, &cs, "Swampcycling: search for which Swamp?", Some("none"))?
+    } else {
+        crate::engine::zones::searchable(g, p).into_iter().rev().find(|&x| name_of(g, x) == "Swamp")
+    };
+    if let Some(s) = found.filter(|&s| crate::engine::zones::take_found(g, p, s)) {
         g.player_mut(p).hand.push(s);
+        crate::glog!(g, "    {} reveals {}", g.player(p).name, name_of(g, s));
     }
     shuffle_library(g, p);
     Ok(true)
@@ -436,25 +446,9 @@ fn seymour_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 }
 
 // ------------------------------------------------------------------ Al Bhed Salvagers
-/// the artifacts p controls: the permanents (cards and artifact tokens) plus the Treasure, Food, Clue and Blood tokens
-pub fn artifact_count(g: &Game, p: PlayerId) -> i32 {
-    let pl = g.player(p);
-    let perms = pl
-        .perms
-        .iter()
-        .filter(|&&m| {
-            let x = g.perm(m);
-            !x.phased
-                && (x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || x.ttypes.contains(&"artifact"))
-        })
-        .count();
-    (perms as u32 + pl.treasures + pl.foods + pl.clues + pl.bloods) as i32
-}
-
 /// a creature or artifact (a permanent that has just left the battlefield keeps its card)
 fn creature_or_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || x.ttypes.contains(&"artifact")
+    g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 // ------------------------------------------------------------------ Al Bhed Salvagers
@@ -615,7 +609,7 @@ fn apex_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
     Ok(vec![Opt {
         utility: u,
         label: "Apex Witchstalker (basic landcycling)".into(),
-        act: Some(Action::Plan { f: apex_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: apex_cycle, arg: c.0 as i64 }),
     }])
 }
 
@@ -634,12 +628,12 @@ fn apex_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 // ------------------------------------------------------------------ size rules: Gravblade Heavy, Ulna Alley Shopkeep, Bloodseeker
 fn gravblade_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
-    (i32::from(artifact_count(g, p) > 0), 0)
+    (i32::from(crate::engine::values::artifact_count(g, p) > 0), 0)
 }
 
 /// deathtouch is read from the permanent's flag in combat: keep it in step with the artifact count
 fn gravblade_sba(g: &mut Game, src: Src) -> Res {
-    let want = artifact_count(g, owner(g, src)) > 0;
+    let want = crate::engine::values::artifact_count(g, owner(g, src)) > 0;
     if g.perm(src).dt != want {
         g.perm_mut(src).dt = want;
     }
@@ -647,7 +641,7 @@ fn gravblade_sba(g: &mut Game, src: Src) -> Res {
 }
 
 fn gravblade_kw(g: &Game, src: Src, m: PermId, k: Sym) -> bool {
-    m == src && k == "deathtouch" && artifact_count(g, owner(g, src)) > 0
+    m == src && k == "deathtouch" && crate::engine::values::artifact_count(g, owner(g, src)) > 0
 }
 
 fn ulna_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
@@ -800,23 +794,9 @@ pub(crate) fn blood_rummage(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
 // ------------------------------------------------------------------ End of the Hunt
 /// the opponent whose greatest-mana-value creature or planeswalker is worth the most loses it; they exile the least
 /// valuable among those tied for the greatest mana value
-fn hunt_pick(g: &Game, among: &[PlayerId]) -> Option<(PlayerId, PermId)> {
+pub(crate) fn hunt_pick(g: &Game, among: &[PlayerId]) -> Option<(PlayerId, PermId)> {
     let mut best: Option<(PlayerId, PermId, f64)> = None;
-    for &q in among {
-        let cands: Vec<PermId> = g
-            .player(q)
-            .perms
-            .iter()
-            .copied()
-            .filter(|&m| {
-                on_bf(g, m)
-                    && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
-            })
-            .collect();
-        let mv = |m: PermId| g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc);
-        let Some(top) = cands.iter().map(|&m| mv(m)).max() else { continue };
-        let tied: Vec<PermId> = cands.into_iter().filter(|&m| mv(m) == top).collect();
-        let Some(m) = min_by(&tied, |m| pval(g, m)) else { continue };
+    for (q, m) in among.iter().filter_map(|&q| hunt_of(g, q)) {
         let v = pval(g, m);
         if best.is_none_or(|b| v > b.2) {
             best = Some((q, m, v));
@@ -825,19 +805,39 @@ fn hunt_pick(g: &Game, among: &[PlayerId]) -> Option<(PlayerId, PermId)> {
     best.map(|b| (b.0, b.1))
 }
 
-fn hunt_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::Ctx) -> Res<Sym> {
-    // "target opponent": a person names them; the AI takes the one that loses the most
+/// what opponent q would exile: among their creatures and planeswalkers of the greatest mana value, the least
+fn hunt_of(g: &Game, q: PlayerId) -> Option<(PlayerId, PermId)> {
+    let cands: Vec<PermId> = g
+        .player(q)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| on_bf(g, m) && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)))
+        .collect();
+    let mv = |m: PermId| crate::engine::values::mv_of(g, m);
+    let top = cands.iter().map(|&m| mv(m)).max()?;
+    let tied: Vec<PermId> = cands.into_iter().filter(|&m| mv(m) == top).collect();
+    min_by(&tied, |m| pval(g, m)).map(|m| (q, m))
+}
+
+fn hunt_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &crate::state::Ctx) -> Res<Sym> {
+    // "target opponent": named as it is cast; with none named a person names one and the AI takes the one that loses
+    // the most
     let black = crate::cards::Colors::from_letters("B");
-    let among = if crate::human::is_human(g, p) {
-        crate::human::choices::target_opponent(g, p, "End of the Hunt", black)?.into_iter().collect()
-    } else {
-        crate::engine::values::target_opponents(g, p, black)
+    let among = crate::engine::values::target_opponents(g, p, black);
+    let hit = match ctx.face {
+        Some(q) => among.contains(&q).then(|| hunt_of(g, q)).flatten(),
+        None if crate::human::is_human(g, p) => {
+            let q = crate::human::choices::target_opponent(g, p, "End of the Hunt", black)?;
+            q.and_then(|q| hunt_of(g, q))
+        }
+        None => hunt_pick(g, &among),
     };
-    if let Some((q, m)) = hunt_pick(g, &among) {
+    if let Some((q, m)) = hit {
         let mut m = m;
         if crate::human::is_human(g, q) {
             // the person picks among their creatures and planeswalkers tied for the greatest mana value
-            let mv = |g: &Game, x: PermId| g.perm(x).cd.map_or(0, |c| g.db.get(c).cmc);
+            let mv = |g: &Game, x: PermId| crate::engine::values::mv_of(g, x);
             let top = mv(g, m);
             let tied: Vec<PermId> = g
                 .player(q)
@@ -846,8 +846,7 @@ fn hunt_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &crate::state::Ctx)
                 .copied()
                 .filter(|&x| {
                     on_bf(g, x)
-                        && (g.is_creature(x)
-                            || g.perm(x).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
+                        && (g.is_creature(x) || crate::engine::values::ptypes(g, x).has(Types::PLANESWALKER))
                         && mv(g, x) == top
                 })
                 .collect();
@@ -1041,39 +1040,25 @@ fn delver_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
-    // practice mode: the person picks the creature card (any in their graveyard; they lose its mana value in life),
-    // after the trigger's window (the engine's probe run stops at the first window: asking before it asked twice)
-    let c = if human(g, o) {
-        if !g.player(o).gy.iter().any(|&c| g.db.get(c).creature) {
-            return Ok(());
-        }
-        if !trigger_window(g, o, Some(src), "return a creature card from your graveyard", Some(5.0))? {
-            return Ok(());
-        }
-        let cs: Vec<CardId> = g.player(o).gy.iter().copied().filter(|&c| g.db.get(c).creature).collect();
-        if cs.is_empty() {
-            return Ok(());
-        }
-        let labels: Vec<String> = cs
-            .iter()
-            .map(|&c| format!("{} (lose {} life)", crate::human::choices::card_label(g, c), g.db.get(c).cmc))
-            .collect();
-        let k = crate::human::choices::choose_one(
-            g,
-            o,
-            "target",
-            "Phyrexian Delver: return which creature card from your graveyard?",
-            &labels,
-        )?;
-        cs[k]
-    } else {
-        let Some(c) = rean_pick(g, o, 99, true) else { return Ok(()) };
-        if !trigger_window(g, o, Some(src), "return a creature card from your graveyard", Some(5.0))? {
-            return Ok(());
-        }
-        c
+    if !human(g, o) && rean_pick(g, o, 99, true).is_none() {
+        return Ok(());
+    }
+    let cands = |g: &Game| {
+        let mine = g.player(o).gy.iter().copied().filter(|&c| g.db.get(c).creature);
+        mine.map(|c| Tgt::Card(c, o)).collect::<Vec<_>>()
     };
-    if reanimate(g, o, c)?.is_some() {
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let prompt =
+        "Phyrexian Delver: return which creature card from your graveyard? (you lose life equal to its mana value)";
+    let slot = Slot::one(prompt, &cands, &legal);
+    let ai = |g: &Game| rean_pick(g, o, 99, true).map(|c| TrigChoice::of(Tgt::Card(c, o)));
+    let what = "return a creature card from your graveyard";
+    let Some(ch) = target_window(g, o, Some(src), what, Some(5.0), &Spec::single(&slot), &ai)? else {
+        return Ok(());
+    };
+    if let Some(c) = ch.card(0)
+        && reanimate(g, o, c)?.is_some()
+    {
         let mv = g.db.get(c).cmc as i32;
         lose_life(g, o, mv, Some(o), "other", None)?;
     }
@@ -1166,7 +1151,18 @@ fn spray_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 
 /// cast at an opposing creature the -1/-1 kills; otherwise cycle it ({B}) once the turn's real plays are made
 fn spray_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if human(g, p) || g.active != Some(p) || !affordable(g, p, c) {
+    if human(g, p) {
+        // (the person casts it the usual way; cycling {B} is theirs whenever they hold priority)
+        if !can_pay(g, p, 0, "B", false) {
+            return Ok(vec![]);
+        }
+        return Ok(vec![Opt {
+            utility: 0.9,
+            label: "Locust Spray (cycling)".into(),
+            act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: spray_cycle, arg: c.0 as i64 }),
+        }]);
+    }
+    if g.active != Some(p) || !affordable(g, p, c) {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = legal_targets(g, p, "destroy", "c", false, Some(c))
@@ -1184,7 +1180,7 @@ fn spray_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![Opt {
             utility: 0.9,
             label: "Locust Spray (cycling)".into(),
-            act: Some(Action::Plan { f: spray_cycle, arg: c.0 as i64 }),
+            act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: spray_cycle, arg: c.0 as i64 }),
         }]);
     }
     Ok(vec![])
@@ -1208,7 +1204,10 @@ fn spray_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     crate::glog!(g, "  {} cycles Locust Spray", pname(g, p));
     discard_cards(g, p, &[c])?;
-    draw(g, p, 1, false)?;
+    // cycling is an activated ability: it goes on the stack
+    crate::engine::stack::ability_run(g, p, None, Some(c), "cycling: draw a card", None, None, |g| {
+        draw(g, p, 1, false)
+    })?;
     Ok(true)
 }
 
@@ -1415,6 +1414,7 @@ fn leech_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         || post.is_none()
         || g.active != Some(p)
         || !can_pay(g, p, 0, "B", false)
+        || !crate::impls::mine::copy_allowed(g, p, "Bloodletting")
         || human(g, p)
         || !crate::impls::mine::copy_allowed(g, p, "Bloodletting")
     {
@@ -1430,17 +1430,19 @@ fn leech_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 }
 
 fn leech_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 0, "B", false) {
+    if !g.perm(src).data.truthy(DataKey::Prepared)
+        || !can_pay(g, p, 0, "B", false)
+        || !crate::impls::mine::copy_allowed(g, p, "Bloodletting")
+    {
         return Ok(false);
     }
     if !pay(g, p, 0, "B", false)? {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    crate::impls::mine::cast_copy_with(g, p, None, None, false, 3.0, &mut |g| {
-        crate::glog!(g, "  {} casts a copy of Bloodletting", g.player(p).name);
-        for q in g.opps(p).collect::<Vec<_>>() {
-            lose_life(g, q, 2, Some(p), "drain", None)?;
+    crate::impls::mine::cast_copy_with(g, p, None, Some("Bloodletting"), false, 3.0, &mut |g, who| {
+        for q in g.opps(who).collect::<Vec<_>>() {
+            lose_life(g, q, 2, Some(who), "drain", None)?;
         }
         Ok(())
     })?;

@@ -229,6 +229,7 @@ pub fn siege_resolve(g: &mut Game, p: PlayerId, src: PermId, t: Tgt, worth_a_cop
     };
     let tp = if let Tgt::Perm(m) = t { Some(m) } else { None };
     let human = crate::human::is_human(g, p);
+    let at = tp.map(std::cell::Cell::new);
     ability_run_w(
         g,
         p,
@@ -236,10 +237,10 @@ pub fn siege_resolve(g: &mut Game, p: PlayerId, src: PermId, t: Tgt, worth_a_cop
         None,
         &format!("2 damage to {what}"),
         Some(6.0),
-        tp,
+        at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature_or_walker)),
         if worth_a_copy { 3.0 } else { 0.0 },
         |g, is_copy| {
-            let mut t = t;
+            let mut t = at.as_ref().map_or(t, |c| Tgt::Perm(c.get()));
             if is_copy && human {
                 // a copy chooses its target anew
                 let cands = crate::human::choices::damage_targets(g, p, colors_of(g, src));

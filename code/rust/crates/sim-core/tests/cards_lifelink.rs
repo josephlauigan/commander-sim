@@ -21,8 +21,8 @@ fn tbl() -> Game {
 /// a Walking Ballista with `counters` +1/+1 counters, not summoning sick
 fn ballista(g: &mut Game, counters: i32) -> PermId {
     let c = take(g, P0, "Walking Ballista");
-    g.last_x = counters * 2;
-    let b = zones::enter(g, P0, c, zones::Enter { was_cast: true, sick: false, ..Default::default() }).unwrap();
+    let b = zones::enter(g, P0, c, zones::Enter { was_cast: true, sick: false, x: counters, ..Default::default() })
+        .unwrap();
     assert!(g.perm(b).on_bf);
     assert_eq!(g.perm(b).plus, counters);
     b

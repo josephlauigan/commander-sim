@@ -10,22 +10,23 @@
 use super::common::{WalkerAb, best_opp_creature, best_opp_nonland, death_value, outlets, sac_food, walker};
 use super::partials::{at_once, eot_kw, first_max, name_of, remove_card};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{discard_worst, on_cast};
+use crate::engine::cast::{castable, discard_worst};
+use crate::engine::choice::Tgt;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{
     epow, etgh, has_type, once_per_step, once_per_turn, pval, threat, unfired_this_step, untargetable,
 };
 use crate::engine::zones::take_found;
 use crate::engine::zones::{
-    Enter, Tokens, die, discard_cards, draw, edict, enter, enter_token_copy_with, exile_perm, make_artifact_tokens,
-    make_tokens, max_by, min_by, searchable,
+    Enter, Tokens, die, discard_cards, draw, edict, enter, exile_perm, make_artifact_tokens, make_tokens, max_by,
+    min_by, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Sacrificed, Src};
@@ -33,7 +34,7 @@ use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
-use crate::state::{CopyExc, Ctx, DataKey, Game, PermData, Val};
+use crate::state::{CopyExc, Ctx, DataKey, Game, PermData, Step, Val};
 use crate::sym::{Sym, intern};
 
 // ------------------------------------------------------------------ helpers (shared with rules.rs and rules2.rs)
@@ -74,7 +75,7 @@ pub(crate) fn opp_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 /// the card's types include t (Python's `m.cd is not None and 'A' in m.cd.types`)
 pub(crate) fn card_is(g: &Game, m: PermId, t: Types) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(t))
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 /// a spare body: a token or a creature worth little (pval below `under`)
@@ -123,6 +124,11 @@ pub(crate) fn top_threat(g: &Game, p: PlayerId) -> Option<PlayerId> {
     max_by(&opps, |q| threat(g, p, q))
 }
 
+/// the opponent a targeted edict picks: the most threatening one who can be targeted
+pub(crate) fn edict_pick(g: &Game, p: PlayerId) -> Option<PlayerId> {
+    max_by(&crate::engine::choice::target_opps(g, p), |q| threat(g, p, q))
+}
+
 /// t2.best_target_any: 'deals n damage to any target': kill the best creature it kills, else the most threatening
 /// opponent's face. A copy until t2.rs has it (Mayhem Devil and Ugin's +2 are t3's).
 pub(crate) fn best_target_any(g: &mut Game, p: PlayerId, n: i32) -> Res {
@@ -139,36 +145,65 @@ pub(crate) fn best_target_any_from(g: &mut Game, p: PlayerId, n: i32, src: Optio
         let by = choices::by(g, src);
         return choices::deal_damage_batched_by(g, p, n, "Damage", "triggers", by);
     }
-    let ll = src.is_some_and(|s| crate::engine::life::has_lifelink(g, s));
-    let faces = crate::engine::choice::target_opps(g, p);
-    let face = |g: &mut Game, q: PlayerId| -> Res {
-        let dealt = crate::engine::life::lose_life_dealt(g, q, n, Some(p), intern("triggers"), None)?;
-        match src {
-            Some(s) => crate::engine::life::lifelink(g, s, ll, dealt),
-            None => Ok(()),
-        }
-    };
-    if let Some(&q) = faces.iter().find(|&&q| crate::engine::life::damage_kills(g, Some(p), src, q, n)) {
-        return face(g, q);
+    match best_any_pick(g, p, n, src) {
+        Some(t) => hit_any(g, p, t, n, src),
+        None => Ok(()),
     }
-    let tg: Vec<PermId> = opps
-        .iter()
-        .flat_map(|&q| g.player(q).perms.iter().copied())
+}
+
+/// the AI's "n damage to any target" of the permanent `src` (its colours, deathtouch, infect and lifelink are read):
+/// an opponent it kills, else the best creature of theirs it kills, else the most threatening opponent
+pub(crate) fn best_any_pick(g: &Game, p: PlayerId, n: i32, src: Option<PermId>) -> Option<Tgt> {
+    let faces = crate::engine::choice::target_opps(g, p);
+    if let Some(&q) = faces.iter().find(|&&q| crate::engine::life::damage_kills(g, Some(p), src, q, n)) {
+        return Some(Tgt::Player(q));
+    }
+    let tg: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= n)
         .collect();
     match max_by(&tg, |m| pval(g, m)) {
-        Some(best) if pval(g, best) >= 3.0 => {
-            let dealt = crate::engine::life::removal_damage(g, p, src, best, n, None)?;
-            match src {
-                Some(s) => crate::engine::life::lifelink(g, s, ll, dealt),
-                None => Ok(()),
-            }
-        }
-        _ => match max_by(&faces, |q| threat(g, p, q)) {
-            Some(q) => face(g, q),
-            None => Ok(()),
-        },
+        Some(best) if pval(g, best) >= 3.0 => Some(Tgt::Perm(best)),
+        _ => max_by(&faces, |q| threat(g, p, q)).map(Tgt::Player),
     }
+}
+
+pub(crate) fn hit_any(g: &mut Game, p: PlayerId, t: Tgt, n: i32, src: Option<PermId>) -> Res {
+    let ll = src.is_some_and(|s| crate::engine::life::has_lifelink(g, s));
+    let dealt = match t {
+        Tgt::Player(q) if g.player(q).alive => {
+            crate::engine::life::lose_life_dealt(g, q, n, Some(p), intern("triggers"), None)?
+        }
+        Tgt::Perm(m) if g.perm(m).on_bf && !g.perm(m).phased && !untargetable(g, m) => match src {
+            Some(_) => crate::engine::life::removal_damage(g, p, src, m, n, None)?,
+            None => return apply_removal(g, Some(p), m, &format!("dmg{n}"), None),
+        },
+        _ => 0,
+    };
+    match src {
+        Some(s) => crate::engine::life::lifelink(g, s, ll, dealt),
+        None => Ok(()),
+    }
+}
+
+/// Ugin, the Spirit Dragon's +2: at the target it took as it was activated
+fn ugin_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let Some(aim) = g.walker_aim.take() else { return best_target_any_from(g, p, 3, Some(src)) };
+    let Some(&t) = aim.first() else { return Ok(()) };
+    if human_of(g, p).is_none() {
+        return hit_any(g, p, t, 3, Some(src));
+    }
+    // a person's target, checked again as the ability resolves (CR 608.2b)
+    let t = match t {
+        Tgt::Perm(m) => crate::human::Target::Perm(m),
+        Tgt::Player(q) => crate::human::Target::Player(q),
+        _ => return Ok(()),
+    };
+    if !choices::damage_targets(g, p, crate::engine::values::colors_of(g, src)).contains(&t) {
+        return Ok(());
+    }
+    choices::apply_damage_by(g, p, t, 3, "Ugin, the Spirit Dragon", "triggers", choices::by(g, Some(src))).map(|_| ())
 }
 
 // ======================================================== Korvold, Fae-Cursed King (sacrifice value)
@@ -461,7 +496,13 @@ fn skeleton(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
         return Ok(vec![]);
     }
     let u = 0.5 + death_value(g, p, None) / 2.0;
-    Ok(vec![plan(u, "return Reassembling Skeleton".into(), skeleton_go, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        u,
+        "return Reassembling Skeleton".into(),
+        crate::hooks::CardUse::Ability,
+        skeleton_go,
+        c.0 as i64,
+    )])
 }
 
 pub(crate) fn skeleton_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -509,11 +550,8 @@ fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    if counter_window(g, p, c, 3.0, vec![])? {
-        enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
-    } else {
-        g.player_mut(p).gy.push(c);
+    if let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "mgy", Ctx::default(), 3.0, vec![])? {
+        enter(g, who, c, Enter { was_cast: true, ..Enter::default() })?;
     }
     Ok(true)
 }
@@ -525,12 +563,92 @@ fn grist_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
     (pval(g, t) >= 4.0 && fod).then(|| pval(g, t) - 2.0)
 }
 
-/// sacrifice a spare creature: destroy their best creature
-fn grist_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let fod: Vec<PermId> = creatures(g, p).into_iter().filter(|&m| spare(g, m, 2.0)).collect();
-    let t = best_opp_creature(g, p, |_| true);
-    if let (Some(f), Some(t)) = (min_by(&fod, |m| pval(g, m)), t) {
+/// -2 has no target; sacrificing a creature creates a separate reflexive trigger (CR 603.12).
+fn grist_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let person = crate::human::is_human(g, p);
+    let fod: Vec<_> = creatures(g, p).into_iter().filter(|&m| person || spare(g, m, 2.0)).collect();
+    let f = if person {
+        let labels = fod
+            .iter()
+            .map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m)))
+            .collect::<Vec<_>>();
+        crate::human::choices::choose(
+            g,
+            p,
+            "choose",
+            "Grist: sacrifice a creature?",
+            &labels,
+            Some("don't sacrifice"),
+            None,
+        )?
+        .map(|k| fod[k])
+    } else {
+        min_by(&fod, |m| pval(g, m))
+    };
+    // the AI sacrifices only for something to destroy: an opposing creature or planeswalker the reflexive trigger may
+    // target (a response can have taken the last one)
+    let kill = |m: PermId| g.perm(m).owner != p && !crate::engine::values::indestructible(g, m);
+    if !person && !grist_targets(g, p, src).into_iter().any(kill) {
+        return Ok(());
+    }
+    let Some(f) = f else { return Ok(()) };
+    g.resolving += 1;
+    let r = (|| {
         die(g, f, "sac")?;
+        crate::engine::stack::queue_triggers(
+            g,
+            vec![crate::hooks::Trigger::new(p, Some(src), crate::hooks::TrigAct::Grist { p, src })],
+        )
+    })();
+    g.resolving -= 1;
+    r?;
+    if g.resolving == 0 {
+        crate::engine::stack::flush_triggers(g)?;
+    }
+    Ok(())
+}
+
+/// what Grist's reflexive trigger may target: creatures and planeswalkers
+fn grist_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| {
+            crate::engine::stack::rule::creature_or_walker(g, m)
+                && crate::engine::values::may_target(g, p, crate::engine::values::colors_of(g, src), m)
+        })
+        .collect()
+}
+
+pub(crate) fn grist_reflexive(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
+    let cands = |g: &Game| grist_targets(g, p, src).into_iter().map(Tgt::Perm).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Grist: destroy which creature or planeswalker?", &cands, &legal);
+    let ai = |g: &Game| {
+        let ts = cands(g)
+            .into_iter()
+            .filter_map(|t| match t {
+                Tgt::Perm(m) if g.perm(m).owner != p => Some(m),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        // (one that can be destroyed first)
+        let worth = |m| if crate::engine::values::indestructible(g, m) { -1.0 } else { pval(g, m) };
+        max_by(&ts, worth).map(TrigChoice::of_perm)
+    };
+    if let Some(t) = crate::engine::stack::target_window(
+        g,
+        p,
+        Some(src),
+        "destroy target creature or planeswalker",
+        None,
+        &Spec::single(&slot),
+        &ai,
+    )?
+    .and_then(|c| c.perm(0))
+    {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(())
@@ -873,7 +991,7 @@ fn freyalise_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn freyalise_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_nonland(g, p, |m| ench_or_art(g, m)) {
+    for t in super::common::aimed_perms(g, p, |g| best_opp_nonland(g, p, |m| ench_or_art(g, m)).into_iter().collect()) {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(())
@@ -1038,12 +1156,28 @@ fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
-/// World at War's rebound: another additional combat
+/// World at War's rebound: cast it again from exile (a real cast), for another additional combat
 fn war_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
-    if g.player_mut(p).exile.take(c) {
-        let pl = g.player_mut(p);
-        pl.gy.push(c);
-        pl.extra_combats += 1;
+    // (rebound: "you may cast this card from exile")
+    if !castable(g, p, c, "exile") || !g.player(p).exile.contains(&c) {
+        return Ok(());
+    }
+    if crate::human::is_human(g, p)
+        && !crate::human::choices::yes_no(g, p, &format!("Rebound: cast {} from exile?", g.db.get(c).name))?
+    {
+        return Ok(());
+    }
+    if !g.player_mut(p).exile.take(c) {
+        return Ok(());
+    }
+    let pl = g.player_mut(p);
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    pl.cast_names.insert(c);
+    crate::glog!(g, "  {} casts {} from exile (rebound)", g.player(p).name, g.db.get(c).name);
+    if let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "ex", Ctx::default(), 3.0, vec![])? {
+        g.player_mut(now.owner.unwrap_or(p)).gy.push(c);
+        g.player_mut(who).extra_combats += 1;
     }
     Ok(())
 }
@@ -1094,7 +1228,7 @@ fn helm(g: &mut Game, src: Src, p: PlayerId) -> Res<Vec<PermId>> {
     let name = g.perm(a).name; // the copy can make the legend rule remove the equipped original
     // the token is a copy except it isn't legendary
     let exc = CopyExc { not_legendary: true, ..CopyExc::default() };
-    let Some(t) = enter_token_copy_with(g, p, g.perm(a).cd.unwrap(), Some(exc))? else { return Ok(vec![]) };
+    let Some(t) = crate::engine::zones::enter_copy_of(g, p, a, Some(exc))? else { return Ok(vec![]) };
     g.perm_mut(t).sick = false;
     crate::glog!(g, "    Helm of the Host copies {name}");
     // a token that entered tapped (Blind Obedience, Spider-Woman) has haste but can't attack
@@ -1190,7 +1324,7 @@ fn jace_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn jace_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_creature(g, p, |_| true) {
+    for t in super::common::aimed_perms(g, p, |g| best_opp_creature(g, p, |_| true).into_iter().collect()) {
         apply_removal(g, Some(p), t, "bounce", None)?;
     }
     Ok(())
@@ -1209,10 +1343,15 @@ static JTMS: [WalkerAb; 4] = [
     super::rules::JTMS_ULT,
 ];
 
-/// +4: the targetable opponent with the most cards exiles its least useful one
-fn karn_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+/// +4: the targetable opponent with the most cards
+pub(crate) fn karn_plus_pick(g: &Game, p: PlayerId) -> Option<PlayerId> {
     let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::NONE);
-    let Some(q) = first_max(&opps, |q| g.player(q).hand.len()) else { return Ok(()) };
+    first_max(&opps, |q| g.player(q).hand.len())
+}
+
+/// +4: that opponent exiles their least useful card
+fn karn_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    let Some(q) = super::common::aimed_player(g, |g| karn_plus_pick(g, p)) else { return Ok(()) };
     let hand = g.player(q).hand.clone();
     if let Some(c) = min_by(&hand, |c| card_worth(g, q, c, false)) {
         remove_card(&mut g.player_mut(q).hand, c);
@@ -1227,7 +1366,7 @@ fn karn_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn karn_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = best_opp_nonland(g, p, |_| true) {
+    for t in super::common::aimed_perms(g, p, |g| best_opp_nonland(g, p, |_| true).into_iter().collect()) {
         apply_removal(g, Some(p), t, "exile", None)?;
     }
     Ok(())
@@ -1252,7 +1391,7 @@ static OKO: [WalkerAb; 3] = [
     super::rules::OKO_ULT,
 ];
 
-fn ttr_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn ttr_target(g: &Game, p: PlayerId) -> Option<PermId> {
     best_opp_nonland(g, p, |m| g.is_creature(m) || ench_or_art(g, m))
 }
 
@@ -1262,7 +1401,13 @@ fn ttr_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn ttr_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = ttr_target(g, p) {
+    // "up to one": with its target gone the ability does nothing, the draw included (CR 608.2b)
+    let aimed = g.walker_aim.as_ref().is_some_and(|a| !a.is_empty());
+    let ts = super::common::aimed_perms(g, p, |g| ttr_target(g, p).into_iter().collect());
+    if aimed && ts.is_empty() {
+        return Ok(());
+    }
+    for t in ts {
         apply_removal(g, Some(p), t, "bounce", None)?;
     }
     draw(g, p, 1, false)
@@ -1280,12 +1425,17 @@ static TTR: [WalkerAb; 2] = [
     WalkerAb { delta: -3, label: "bounce and draw", val: ttr_minus_val, eff: ttr_minus },
 ];
 
+/// "Each opponent can cast spells only any time they could cast a sorcery"
 fn ttr_lock(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> bool {
-    caster == g.perm(src).owner || g.active == Some(caster)
+    caster == g.perm(src).owner
+        || (g.active == Some(caster)
+            && matches!(g.step, Step::Main1 | Step::Main2)
+            && g.stack.is_empty()
+            && g.resolving == 0)
 }
 
 fn garruk_untap(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    for l in g.player(p).lands.iter().take(2).copied().collect::<Vec<_>>() {
+    for l in super::common::aimed_perms(g, p, |g| g.player(p).lands.iter().take(2).copied().collect()) {
         g.perm_mut(l).tapped = false;
     }
     Ok(())
@@ -1338,8 +1488,8 @@ fn vraska_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     Ok(())
 }
 
-fn vraska_target(g: &Game, p: PlayerId) -> Option<PermId> {
-    best_opp_nonland(g, p, |m| g.perm(m).cd.is_some_and(|c| g.db.get(c).cmc <= 3))
+pub(crate) fn vraska_target(g: &Game, p: PlayerId) -> Option<PermId> {
+    best_opp_nonland(g, p, |m| g.perm(m).cd.is_some() && crate::engine::values::mv_of(g, m) <= 3)
 }
 
 fn vraska_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
@@ -1348,7 +1498,7 @@ fn vraska_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn vraska_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(t) = vraska_target(g, p) {
+    for t in super::common::aimed_perms(g, p, |g| vraska_target(g, p).into_iter().collect()) {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(())
@@ -1393,12 +1543,7 @@ fn ugin_minus(g: &mut Game, _p: PlayerId, _src: PermId) -> Res {
 
 /// +2 3 damage, -X exiles coloured permanents (fixed at 4), -10 gain 7, draw 7, seven permanents (rules)
 static UGIN: [WalkerAb; 3] = [
-    WalkerAb {
-        delta: 2,
-        label: "3 damage",
-        val: |_, _, _| Some(3.0),
-        eff: |g, p, src| best_target_any_from(g, p, 3, Some(src)),
-    },
+    WalkerAb { delta: 2, label: "3 damage", val: |_, _, _| Some(3.0), eff: ugin_plus },
     WalkerAb { delta: -4, label: "exile coloured permanents MV 4 or less", val: ugin_minus_val, eff: ugin_minus },
     super::rules::UGIN_ULT,
 ];
@@ -1422,13 +1567,17 @@ fn emperor_exile(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 
 /// +1: the AI's own best creature (one that can attack first) gets the counter and first strike; with none, nothing
 /// (the ability still adds loyalty). The effect is shared with a person's (`yoshimaru_p7::emp_plus`).
-fn emperor_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+pub(crate) fn emperor_plus_target(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
     let cands: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| super::yoshimaru_p7::emp_legal(g, p, src, m)).collect();
-    let Some(t) = crate::engine::zones::max_by(&cands, |m| pval(g, m) + if g.perm(m).sick { 0.0 } else { 1.0 }) else {
-        return Ok(());
-    };
-    super::yoshimaru_p7::emp_plus(g, p, t)
+    max_by(&cands, |m| pval(g, m) + if g.perm(m).sick { 0.0 } else { 1.0 })
+}
+
+fn emperor_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    for t in super::common::aimed_perms(g, p, |g| emperor_plus_target(g, p, src).into_iter().collect()) {
+        super::yoshimaru_p7::emp_plus(g, p, t)?;
+    }
+    Ok(())
 }
 
 /// used at sorcery speed (its flash is rules2's hand_defend); the -1 Samurai and the +1 are shared with a person's
@@ -1451,7 +1600,7 @@ fn tamiyo_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 }
 
 /// the AI's targets for -2: the two opposing creatures worth the most whose wards it pays together
-fn tamiyo_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
+pub(crate) fn tamiyo_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
     let mut cs = opp_creatures(g, p);
     cs.retain(|&m| {
         super::common::may_be_targeted(g, p, src, m) && !super::common::is_land_object(g, m) // "nonland"
@@ -1461,7 +1610,8 @@ fn tamiyo_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
 }
 
 fn tamiyo_tap(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    let cs = tamiyo_targets(g, p, src);
+    // (the targets taken as it was activated, else the AI's now; their wards are paid together)
+    let cs = super::common::aimed_perms(g, p, |g| tamiyo_targets(g, p, src));
     crate::engine::damage::targeted(g, p, &cs, |g| {
         for &m in &cs {
             g.perm_mut(m).tapped = true;
@@ -1651,7 +1801,7 @@ static LOTV: [WalkerAb; 3] = [
         delta: -2,
         label: "edict",
         val: |g, p, _| (!opp_creatures(g, p).is_empty()).then_some(3.0),
-        eff: |g, p, _| match max_by(&crate::engine::choice::target_opps(g, p), |q| threat(g, p, q)) {
+        eff: |g, p, _| match super::common::aimed_player(g, |g| edict_pick(g, p)) {
             Some(q) => edict(g, q, false),
             None => Ok(()),
         },

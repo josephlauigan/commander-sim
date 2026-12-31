@@ -784,7 +784,7 @@ pub fn taker_cands(g: &Game, o: PlayerId, src: Option<PermId>) -> Vec<PermId> {
             if Some(x) == src || px.phased {
                 continue;
             }
-            let art = px.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT));
+            let art = crate::engine::values::ptypes(g, x).has(Types::ARTIFACT);
             if !(g.is_creature(x) || art) {
                 continue;
             }

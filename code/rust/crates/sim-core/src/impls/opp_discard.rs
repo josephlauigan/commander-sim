@@ -258,9 +258,9 @@ fn lantern_options(g: &mut Game, c: crate::ids::CardId, p: PlayerId, post: Optio
 }
 
 fn lantern_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
-    use crate::engine::cast::{castable, on_cast};
+    use crate::engine::cast::castable;
     use crate::engine::mana::cost_of;
-    use crate::engine::stack::counter_window;
+    use crate::engine::stack::{cast_begin, cast_finish};
     use crate::engine::zones::{Enter, enter};
     let c = crate::ids::CardId(arg as u16);
     let Some(l) = g.db.id(LANTERN) else { return Ok(false) };
@@ -276,12 +276,11 @@ fn lantern_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts {LANTERN} (the back face of Tergrid)", g.player(p).name);
-    on_cast(g, p, l)?;
-    if !counter_window(g, p, l, 3.0, vec![])? {
-        g.player_mut(p).gy.push(c); // countered: the card (Tergrid) goes to the graveyard
-        return Ok(true);
-    }
-    let m = enter(g, p, l, Enter { was_cast: true, sick: false, ..Enter::default() })?;
+    // countered: the card (Tergrid) goes where the counter sends it
+    let spell = cast_begin(g, p, l, "hand", crate::state::Ctx::default(), 3.0, vec![])?.of(c);
+    let Some((who, _)) = cast_finish(g, p, spell)? else { return Ok(true) };
+    let taken = (who != p).then_some(p);
+    let m = enter(g, who, l, Enter { was_cast: true, sick: false, orig: taken, ..Enter::default() })?;
     g.perm_mut(m).phys = Some(c);
     Ok(true)
 }

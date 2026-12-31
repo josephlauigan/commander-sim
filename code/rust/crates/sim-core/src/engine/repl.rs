@@ -380,13 +380,11 @@ fn orcish(g: &Game, m: PermId) -> bool {
 fn solemn_stops(g: &Game, on: On, kind: Ctr) -> bool {
     match (on, kind) {
         (On::Perm(m), Ctr::Loyalty) => {
-            let types = g.perm(m).cd.map(|c| g.db.get(c).types);
+            let t = crate::engine::values::ptypes(g, m);
             g.is_creature(m)
-                || types.is_some_and(|t| {
-                    t.has(crate::cards::Types::ARTIFACT)
-                        || t.has(crate::cards::Types::ENCHANTMENT)
-                        || t.has(crate::cards::Types::LAND)
-                })
+                || t.has(crate::cards::Types::ARTIFACT)
+                || t.has(crate::cards::Types::ENCHANTMENT)
+                || t.has(crate::cards::Types::LAND)
         }
         _ => true,
     }

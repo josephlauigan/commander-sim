@@ -677,6 +677,8 @@ fn urza_reservoir(g: &Game, p: PlayerId, pinged: &Takes, line: &[(CardId, &'stat
         .map(|&c| (c, "exile"))
         .chain(held.into_iter().map(|c| (c, "hand")))
         .filter(|&(c, zone)| !g.db.get(c).land && !ours(c) && cast_allowed(g, p, c, zone))
+        // (CR 601.2c: a counterspell with nothing to counter, a bounce with nothing to take, is not cast and is no shot)
+        .filter(|&(c, _)| !crate::engine::cast::lacks_targets(g, p, c, &crate::state::Ctx::default()))
         .collect();
     // a limit on the number of spells stops the chain: two more after the line's own stand for the rest
     let two = rest.iter().filter(|&&(c, zone)| check::free_cast_ok(g, p, c, zone)).take(2);
@@ -1021,12 +1023,10 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
             }
             return Ok(i > 0); // something already happened: the turn state changed
         }
-        if x > 0 {
-            g.last_x = x as i32;
-        }
         g.combo_spell = true;
+        let chosen = Ctx { x: (x / g.db.get(c).xcount.max(1)) as i32, ..Ctx::default() }; // `x` is the mana spent on X
         let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
-        let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
+        let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", chosen, pay);
         g.combo_spell = false;
         let r = r?;
         if !r.was_cast() {
@@ -2826,18 +2826,22 @@ fn oracle_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if crate::human::is_human(g, p) {
         return crate::human::thanos::oracle_etb(g, p, src); // the trigger waits on the stack for a Consultation or Pact
     }
+    // the trigger goes on the stack whether or not it would win now (worth countering when it would); X and the
+    // library are read as it resolves (CR 608.2h: a permanent destroyed in response no longer counts)
+    let imp = if oracle_devotion(g, p) >= g.player(p).library.len() { 9.0 } else { 0.0 };
+    if !crate::engine::stack::trigger_window(
+        g,
+        p,
+        Some(src),
+        "look at the top cards: win with an empty library",
+        Some(imp),
+    )? || g.over
+        || !g.player(p).alive
+    {
+        return Ok(());
+    }
     let x = oracle_devotion(g, p);
     if x >= g.player(p).library.len() {
-        // the win is a triggered ability on the stack (importance 9): the table can counter it
-        if !crate::engine::stack::trigger_window(
-            g,
-            p,
-            Some(src),
-            "look at the top cards: win with an empty library",
-            Some(9.0),
-        )? {
-            return Ok(());
-        }
         return crate::ai::win(g, p, "combo", Some(false));
     }
     let lib = &mut g.player_mut(p).library;

@@ -194,7 +194,7 @@ fn metamorph_ai_options(g: &Game) -> Vec<PermId> {
             let c = y.cd.unwrap();
             let d = g.db.get(c);
             !g.player(y.owner).is_commander(c)
-                && (g.is_creature(x) || d.types.has(Types::ARTIFACT))
+                && (g.is_creature(x) || crate::engine::values::ptypes(g, x).has(Types::ARTIFACT))
                 && !d.tag(Tag::Clone)
         })
         .collect()
@@ -220,7 +220,7 @@ fn metamorph_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<CopyOf> {
     // and types, CR 707.9b), and an artifact in addition; what only lasts a while (`revert_to`) is not a copiable value
     let o = g.perm(t).exc;
     let exc = CopyExc { add_types: o.add_types.union(Types::ARTIFACT), revert_to: None, ..o };
-    Some(CopyOf { cd: g.perm(t).cd?, exc })
+    Some(CopyOf { cd: g.perm(t).cd?, exc: crate::engine::zones::copy_exc(g, t, exc) })
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {

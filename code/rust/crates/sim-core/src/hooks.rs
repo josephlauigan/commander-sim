@@ -23,6 +23,7 @@ use crate::sym::Sym;
 /// a value at once (cost changes, locks, options).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Event {
+    AllArtifacts,
     Attack,
     AttackCap,
     AttackTax,
@@ -113,7 +114,8 @@ pub enum Event {
     Upkeep,
 }
 
-pub const EVENTS: [(Event, &str); 88] = [
+pub const EVENTS: [(Event, &str); 89] = [
+    (Event::AllArtifacts, "all_artifacts"),
     (Event::Attack, "attack"),
     (Event::AttackCap, "attack_cap"),
     (Event::AttackTax, "attack_tax"),
@@ -422,6 +424,8 @@ pub type PtFn = fn(&Game, PermId) -> (i32, i32);
 pub type GyHateFn = fn(&mut Game, Src, PlayerId, PlayerId) -> Res<bool>;
 /// blood_moon(g, src): true while src makes nonbasic lands tap for R
 pub type BloodMoonFn = fn(&Game, Src) -> bool;
+/// all_artifacts(g, src): true while src makes every permanent an artifact too
+pub type AllArtifactsFn = fn(&Game, Src) -> bool;
 /// CI.SAGA's wants(g, p, m): proliferate should add a lore counter to Saga m
 pub type SagaWantsFn = fn(&Game, PlayerId, PermId) -> bool;
 /// CI.SAGA's add_lore(g, p, m): a lore counter on Saga m (its chapter triggers)
@@ -430,11 +434,13 @@ pub type SagaLoreFn = fn(&mut Game, PlayerId, PermId) -> Res;
 /// Python passes the copy's effect as a closure; here it is the card code's own number for it (impls::mine).
 pub type CopycastFn = fn(&mut Game, Src, PlayerId, u8) -> Res;
 
-/// A card's alternative cost (engine/altcost.rs). `ok(g, p, card, spell)`: can p pay it now (`spell` is the spell the card
-/// answers, if any); `pay` pays it (false, nothing paid, if it can't be); `lost` is the cards' worth of value it gives up,
-/// which the AI weighs against the mana saved.
+/// A card's alternative cost (engine/altcost.rs). `mana`: the mana it costs, generic and pips (`None`: none); the engine
+/// prices it with every increase and reduction and pays it, so `ok` and `pay` never look at mana. `ok(g, p, card, spell)`:
+/// can p pay the rest now (`spell` is the spell the card answers, if any); `pay` pays the rest (false, nothing paid, if it
+/// can't be); `lost` is the cards' worth of value it gives up, which the AI weighs against the mana saved.
 #[derive(Debug, Clone, Copy)]
 pub struct AltCost {
+    pub mana: Option<(u32, &'static str)>,
     pub ok: fn(&Game, PlayerId, CardId, Option<CardId>) -> bool,
     pub pay: fn(&mut Game, PlayerId, CardId, Option<CardId>) -> Res<bool>,
     pub lost: fn(&Game, PlayerId, CardId, Option<CardId>) -> f64,
@@ -452,7 +458,7 @@ pub enum SlotClass {
 /// Every `CardImpl` slot's class, in field order: the one place a slot is classed. `at_once` is not a slot (it marks
 /// how other slots run). `options` / `gy_options` / `hand_options` / `land_options` build the plays the AI may pick;
 /// `prio`, `spell_imp` and `pval` are numbers it ranks by.
-pub const SLOT_CLASS: [(&str, SlotClass); 109] = [
+pub const SLOT_CLASS: [(&str, SlotClass); 110] = [
     ("etb", SlotClass::Rule),
     ("enter_copy", SlotClass::Rule),
     ("leaves", SlotClass::Rule),
@@ -555,6 +561,7 @@ pub const SLOT_CLASS: [(&str, SlotClass); 109] = [
     ("pval", SlotClass::Ai),
     ("gy_hate", SlotClass::Rule),
     ("blood_moon", SlotClass::Rule),
+    ("all_artifacts", SlotClass::Rule),
     ("proliferate_extra", SlotClass::Rule),
     ("saga", SlotClass::Rule),
     ("self_cost", SlotClass::Rule),
@@ -712,6 +719,8 @@ pub struct CardImpl {
     pub gy_hate: Option<GyHateFn>,
     /// blood_moon(g, src): nonbasic lands tap for R (Magus of the Moon)
     pub blood_moon: Option<BloodMoonFn>,
+    /// all_artifacts(g, src): every permanent is an artifact in addition to its other types (Mycosynth Lattice)
+    pub all_artifacts: Option<AllArtifactsFn>,
     /// proliferate_extra(g, src, p): p proliferates this many more times (Tekuthal), summed
     pub proliferate_extra: Option<PlayerCountFn>,
     /// a Saga's proliferate rule (Python's `CI.SAGA`): (wants another lore counter, add it: that chapter)
@@ -775,7 +784,7 @@ pub struct CardImpl {
 impl CardImpl {
     /// Every slot by name, and whether it is filled. Destructuring the struct makes a new field a compile error here
     /// until it is listed, and the test `every_slot_has_a_class` then needs its class in `SLOT_CLASS`.
-    pub fn slot_fill(&self) -> [(&'static str, bool); 109] {
+    pub fn slot_fill(&self) -> [(&'static str, bool); 110] {
         let CardImpl {
             etb,
             enter_copy,
@@ -879,6 +888,7 @@ impl CardImpl {
             pval,
             gy_hate,
             blood_moon,
+            all_artifacts,
             proliferate_extra,
             saga,
             self_cost,
@@ -999,6 +1009,7 @@ impl CardImpl {
             ("pval", pval.is_some()),
             ("gy_hate", gy_hate.is_some()),
             ("blood_moon", blood_moon.is_some()),
+            ("all_artifacts", all_artifacts.is_some()),
             ("proliferate_extra", proliferate_extra.is_some()),
             ("saga", saga.is_some()),
             ("self_cost", self_cost.is_some()),
@@ -1183,6 +1194,7 @@ impl CardImpl {
             Event::Rebound => self.rebound.is_some(),
             Event::GyHate => self.gy_hate.is_some(),
             Event::BloodMoon => self.blood_moon.is_some(),
+            Event::AllArtifacts => self.all_artifacts.is_some(),
             Event::LoyaltyExtra => self.loyalty_extra.is_some(),
             Event::ProliferateExtra => self.proliferate_extra.is_some(),
             Event::CreatureToGy => self.creature_to_gy.is_some(),
@@ -1388,10 +1400,13 @@ impl Trigger {
 /// What a trigger does when it resolves.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TrigAct {
+    /// Grist's reflexive "when you do" after its -2 sacrifices a creature (CR 603.12).
+    Grist { p: PlayerId, src: PermId },
     /// Granted combat-damage abilities and emblems, queued before state-based actions.
     CombatCards { p: PlayerId, a: PermId, d: PlayerId, dmg: i32 },
     /// The dies draw granted to a token by Jaxis, independent of its creator.
     JaxisDraw { p: PlayerId },
+
     /// A dies-exile ability granted to a spell by Rivaz.
     RivazExile { m: PermId },
     /// a warped permanent's delayed exile (`generic_paths::warp_exile`), put on the stack with the other
@@ -1414,6 +1429,9 @@ pub enum TrigAct {
     /// ability is the card's, in the graveyard: a thief who controlled it on the battlefield does not control it, CR
     /// 603.3a); `zones::gy_arrival` queues it, `eldrazi_core::gy_shuffle` resolves it.
     GyShuffle { owner: PlayerId, c: CardId },
+    /// "when you cast this spell, counter target spell" (Hope-Ender Coatl, card `c`, cast by `p` meaning to counter the
+    /// stack item `aim`): an ability of its own, so countering the creature spell doesn't stop it. No source permanent
+    CastCounter { p: PlayerId, c: CardId, aim: u32 },
 }
 
 // ------------------------------------------------------------------ AI options
@@ -1460,8 +1478,16 @@ pub enum Action {
     },
     /// crack a Clue
     Clue,
-    /// a deck plan's play (its function and an argument: a card or permanent id, or 0)
+    /// a deck plan's play (its function and an argument: a card or permanent id, or 0). From the hand or graveyard it
+    /// casts the card: a play that doesn't is an `Action::Use`
     Plan {
+        f: PlanFn,
+        arg: i64,
+    },
+    /// a play with a card in hand or graveyard that doesn't cast it: one of its abilities, a special action, or the
+    /// land face of a modal card. `how` is what decides which locks and what timing apply to it
+    Use {
+        how: CardUse,
         f: PlanFn,
         arg: i64,
     },
@@ -1486,6 +1512,43 @@ pub enum Action {
         target: PermId,
         n: u32,
     },
+}
+
+/// What a play with a card is when it doesn't cast it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CardUse {
+    /// an activated ability (cycling, channel, {cost}, discard or exile this card ...): any time you have priority.
+    /// Pithing Needle stops it; nothing that stops casting does
+    Ability,
+    /// an activated ability only as a sorcery (transmute, unearth, encore)
+    SorceryAbility,
+    /// foretell: a special action, any time you have priority in your own turn
+    Foretell,
+    /// plot: a special action, as a sorcery
+    Plot,
+    /// suspend: a special action, only when you could begin to cast the card (CR 702.62a)
+    Suspend,
+    /// the card played as a land (the back face of a modal double-faced card): as a sorcery
+    Land,
+}
+
+impl CardUse {
+    /// an activated ability, which Pithing Needle can stop (a special action and a land drop are not)
+    pub fn activated(self) -> bool {
+        matches!(self, CardUse::Ability | CardUse::SorceryAbility)
+    }
+
+    /// does it take permission to cast the card
+    pub fn needs_cast(self) -> bool {
+        self == CardUse::Suspend
+    }
+}
+
+impl Opt {
+    /// an option that uses a card without casting it
+    pub fn uses(utility: f64, label: String, how: CardUse, f: PlanFn, arg: i64) -> Opt {
+        Opt { utility, label, act: Some(Action::Use { how, f, arg }) }
+    }
 }
 
 /// A card ability chosen from `options`: returns whether it did anything (Python's `fn()` returning a truth value).

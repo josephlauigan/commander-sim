@@ -19,10 +19,13 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price};
+use crate::engine::stack::target_window;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
+use crate::engine::values::untargetable;
 use crate::engine::values::{colors_of, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, discard_cards, draw, enter, make_tokens, max_by, mill, searchable};
 use crate::flow::Res;
@@ -292,13 +295,21 @@ fn tidecaller_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     let n = if mana_spent_on(g, c) >= 5 { 10 } else { 3 };
-    if !trigger_window(g, o, Some(src), &format!("mill {n}"), Some(2.0))? {
-        return Ok(());
-    }
-    let ctx = crate::dsl::DslCtx::default();
-    let Some(&t) = crate::dsl::players_from(g, o, Some("target_player"), &ctx, colors_of(g, src)).first() else {
-        return Ok(());
+    let ok = move |g: &Game, q: PlayerId| {
+        g.player(q).alive && (q == o || crate::engine::choice::player_legal(g, o, q, &|_, _| true))
     };
+    let cands =
+        move |g: &Game| -> Vec<Tgt> { g.players.iter().map(|q| q.id).filter(|&q| ok(g, q)).map(Tgt::Player).collect() };
+    let legal = move |g: &Game, t: Tgt| matches!(t, Tgt::Player(q) if ok(g, q));
+    let slot = Slot::one("Exhibition Tidecaller: target player?", &cands, &legal);
+    let ai = move |g: &Game| {
+        let ctx = crate::dsl::DslCtx::default();
+        let who = crate::dsl::players_from(g, o, Some("target_player"), &ctx, colors_of(g, src));
+        who.first().copied().map(TrigChoice::of_player)
+    };
+    let name = format!("mill {n}");
+    let ch = target_window(g, o, Some(src), &name, Some(2.0), &Spec::single(&slot), &ai)?;
+    let Some(t) = ch.and_then(|ch| ch.player(0)) else { return Ok(()) };
     crate::glog!(g, "    Exhibition Tidecaller: {} mills {}", g.player(t).name, n);
     mill(g, t, n)
 }
@@ -376,7 +387,7 @@ fn drift_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }
     let mv = g.db.get(c).cmc;
     if crate::human::is_human(g, p) {
-        let act = Some(Action::Plan { f: drift_transmute, arg: c.0 as i64 });
+        let act = Some(Action::Use { how: crate::hooks::CardUse::SorceryAbility, f: drift_transmute, arg: c.0 as i64 });
         return Ok(vec![Opt { utility: 1.0, label: "transmute Drift of Phantasms".into(), act }]);
     }
     let Some(t) = transmute_pick(g, p, mv) else { return Ok(vec![]) };
@@ -387,7 +398,7 @@ fn drift_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     Ok(vec![Opt {
         utility: v,
         label: "transmute Drift of Phantasms".into(),
-        act: Some(Action::Plan { f: drift_transmute, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::SorceryAbility, f: drift_transmute, arg: c.0 as i64 }),
     }])
 }
 
@@ -479,17 +490,17 @@ fn silas_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _d
     if a != src || g.perm(src).owner != p {
         return Ok(());
     }
-    let cands: Vec<CardId> = g
-        .player(p)
-        .gy
-        .iter()
-        .copied()
-        .filter(|&c| g.db.get(c).types.has(Types::ARTIFACT) && !g.db.get(c).land)
-        .collect();
-    let Some(c) = max_by(&cands, |c| silas_value(g, p, c)) else { return Ok(()) };
-    if !trigger_window(g, p, Some(src), "choose an artifact card in your graveyard to cast", Some(3.0))? {
-        return Ok(());
-    }
+    let arts = |g: &Game| -> Vec<CardId> {
+        let art = |&c: &CardId| g.db.get(c).types.has(Types::ARTIFACT) && !g.db.get(c).land;
+        g.player(p).gy.iter().copied().filter(art).collect()
+    };
+    let cands = |g: &Game| arts(g).into_iter().map(|c| Tgt::Card(c, p)).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Silas Renn: cast which artifact card from your graveyard this turn?", &cands, &legal);
+    let ai = |g: &Game| max_by(&arts(g), |c| silas_value(g, p, c)).map(|c| TrigChoice::of(Tgt::Card(c, p)));
+    let what = "choose an artifact card in your graveyard to cast";
+    let ch = target_window(g, p, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)?;
+    let Some(c) = ch.and_then(|c| c.card(0)) else { return Ok(()) };
     let st = g.turn_stamp();
     g.player_mut(p).flag_turn.insert(silas_key(c), st);
     crate::glog!(g, "    Silas Renn: {} may cast {} from the graveyard this turn", g.player(p).name, g.db.get(c).name);
@@ -561,47 +572,72 @@ fn strings_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if tapped_mana_sources(g, p).len() >= 3 { 40 } else { 0 }
 }
 
-/// Hidden Strings: you may tap or untap target permanent, then you may tap or untap another target permanent. The
-/// AI untaps two of its own tapped mana sources; with none tapped it taps down the two best untapped creatures
-/// opponents control. Cipher: then it is encoded on the creature likeliest to connect (`card_models3::cipher_encode`).
-fn strings_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let mine = tapped_mana_sources(g, p);
-    let untap = !mine.is_empty();
-    let mut targets: Vec<PermId> = if untap {
-        mine.into_iter().take(2).flat_map(|(m, l)| m.into_iter().chain(l)).collect()
-    } else {
-        let cols = g.db.get(c).colors;
-        g.opps(p)
-            .flat_map(|q| g.player(q).perms.iter().copied())
-            .filter(|&m| {
-                crate::impls::common::may_target_colors(g, p, cols, m) && !g.perm(m).tapped && g.is_creature(m)
-            })
-            .collect()
-    };
-    if !untap {
-        targets.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-        targets = crate::engine::ward::pick_n(g, p, &targets, 2);
+/// the AI's targets as it casts Hidden Strings: two of its own tapped mana sources to untap, else the two best
+/// untapped creatures opponents control to tap (`impls::slotted`)
+pub(crate) fn strings_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let mine = tapped_mana_sources(g, p).into_iter().filter_map(|(m, l)| m.or(l));
+    let mut picks: Vec<PermId> = mine.take(2).collect();
+    if picks.is_empty() {
+        let theirs = g.opps(p).flat_map(|q| g.player(q).perms.clone());
+        let mut theirs: Vec<PermId> = theirs
+            .filter(|&m| g.perm(m).on_bf && !g.perm(m).tapped && g.is_creature(m) && !untargetable(g, m))
+            .collect();
+        theirs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+        picks.extend(theirs.into_iter().take(2));
     }
+    (vec![], picks.into_iter().map(|m| (Some(m), None)).collect())
+}
+
+/// Hidden Strings: you may tap or untap target permanent, then you may tap or untap another target permanent.
+/// Cipher: then it is encoded on the creature likeliest to connect (`card_models3::cipher_encode`).
+fn strings_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let targets: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
     let mut dest = "gy";
+    // every ward is settled before the first tap: one unpaid counters the whole spell, cipher included
     crate::engine::damage::with_targets(g, p, &targets, |g| {
         for &m in &targets {
-            if g.perm(m).on_bf && !g.perm(m).phased {
-                g.perm_mut(m).tapped = !untap;
-                crate::glog!(
-                    g,
-                    "    Hidden Strings {} {}",
-                    if untap { "untaps" } else { "taps" },
-                    g.perm(m).cd.map_or(g.perm(m).name, |c| &*g.db.get(c).name)
-                );
-            }
-        }
-        if untap {
-            g.bf_ver += 1;
+            strings_one(g, p, m)?;
         }
         dest = crate::impls::card_models3::cipher_encode(g, p, c, ctx);
         Ok(())
     })?;
     Ok(dest)
+}
+
+/// tap or untap one target, or neither: a person's choice; the AI untaps its own and taps another's creature
+fn strings_one(g: &mut Game, p: PlayerId, m: PermId) -> Res {
+    if !g.perm(m).on_bf || g.perm(m).phased {
+        return Ok(());
+    }
+    let tapped = g.perm(m).tapped;
+    let tap = if crate::human::is_human(g, p) {
+        let what = crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m));
+        let labels = vec!["tap it".to_string(), "untap it".to_string(), "leave it".to_string()];
+        match crate::human::choices::choose_one(g, p, "choose", &format!("Hidden Strings: {what}"), &labels)? {
+            0 => true,
+            1 => false,
+            _ => return Ok(()),
+        }
+    } else if g.perm(m).owner == p {
+        false
+    } else if g.is_creature(m) {
+        true
+    } else {
+        return Ok(());
+    };
+    if tap == tapped {
+        return Ok(());
+    }
+    g.perm_mut(m).tapped = tap;
+    g.bf_ver += 1;
+    let name = g.perm(m).cd.map_or(g.perm(m).name, |c| &*g.db.get(c).name);
+    crate::glog!(g, "    Hidden Strings {} {name}", if tap { "taps" } else { "untaps" });
+    Ok(())
 }
 
 // ================================================================== Valley Floodcaller

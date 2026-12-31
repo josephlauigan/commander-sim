@@ -27,7 +27,7 @@ fn imp(g: &Game, name: &str) -> sim_core::hooks::CardImpl {
 
 fn run(g: &mut Game, o: Opt, p: PlayerId) -> bool {
     match o.act.unwrap() {
-        Action::Plan { f, arg } => f(g, p, arg).unwrap(),
+        Action::Plan { f, arg } | Action::Use { f, arg, .. } => f(g, p, arg).unwrap(),
         Action::Ability { src, f, arg } => f(g, src, p, arg).unwrap(),
         other => panic!("unexpected action {other:?}"),
     }

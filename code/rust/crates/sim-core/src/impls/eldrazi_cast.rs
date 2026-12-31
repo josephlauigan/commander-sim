@@ -480,6 +480,7 @@ fn hunger_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         cands: &cands,
         legal: &legal,
         batched: false,
+        asked: false,
     };
     let ai = |g: &Game| hunger_pick(g, p, &|g, m| perm_legal(g, p, None, m, &filter));
     let Some(ch) =

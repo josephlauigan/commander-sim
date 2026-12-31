@@ -308,7 +308,9 @@ fn the_life_is_gained_even_if_the_mare_left_with_the_trigger_on_the_stack() {
     let mut g = game();
     let m = perm(&mut g, P0, MARE);
     g.resolving += 1; // triggers wait on the stack instead of resolving at once
-    cast_spell(&mut g, P0, "Dark Ritual", Ctx::default());
+    // (the cast triggers alone: a whole cast puts them above its spell before it resolves, also here)
+    let ritual = hand(&mut g, P0, &["Dark Ritual"])[0];
+    cast::on_cast(&mut g, P0, ritual).unwrap();
     assert_eq!(g.trig_queue.iter().filter(|t| t.src == Some(m)).count(), 1, "the trigger is waiting");
     zones::die(&mut g, m, "destroy").unwrap();
     assert!(!g.perm(m).on_bf);

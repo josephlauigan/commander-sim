@@ -326,7 +326,8 @@ static ELSPETH_AB: [WalkerAb; 3] = [
 /// (CR 608.2b); it never switches to another one.
 fn pump_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
     let Some(t) = pump_target(g, p, src) else { return Ok(false) };
-    walker_pay_run(g, src, p, i as usize, Some(t), &mut |g| {
+    walker_pay_run(g, src, p, i as usize, Some(t), &mut |g, now| {
+        let t = now.unwrap_or(t);
         if pump_legal(g, p, src, t) {
             pump(g, t);
         }

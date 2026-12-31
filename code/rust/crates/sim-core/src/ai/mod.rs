@@ -283,6 +283,14 @@ pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Tak
 
 /// ais.regrow (Eternal Witness, Mnemonic Wall): the first card of this list in the graveyard back to hand
 pub fn regrow(g: &mut Game, p: PlayerId, only_is: bool) -> Res {
+    if let Some(c) = regrow_pick(g, p, only_is) {
+        regrow_take(g, p, c);
+    }
+    Ok(())
+}
+
+/// the card `regrow` returns: the first of its list that is in p's graveyard
+pub fn regrow_pick(g: &Game, p: PlayerId, only_is: bool) -> Option<CardId> {
     const ORDER: [&str; 17] = [
         "Reanimate",
         "Animate Dead",
@@ -302,24 +310,22 @@ pub fn regrow(g: &mut Game, p: PlayerId, only_is: bool) -> Res {
         "Swords to Plowshares",
         "Assassin's Trophy",
     ];
-    for n in ORDER {
-        let Some(c) = g.db.id(n) else { continue };
+    ORDER.iter().filter_map(|n| g.db.id(n)).find(|&c| {
         let d = g.db.get(c);
-        if only_is && !(d.instant || d.sorcery) {
-            continue;
-        }
-        let key = crate::engine::zones::KEYSPELL.iter().any(|&t| d.tag(t));
-        let pl = g.player_mut(p);
-        if let Some(i) = pl.gy.iter().position(|&x| x == c) {
-            pl.gy.remove(i);
-            pl.hand.push(c);
-            if key {
-                pl.stat("key_regrown", 1);
-            }
-            return Ok(());
-        }
+        (!only_is || d.instant || d.sorcery) && g.player(p).gy.contains(&c)
+    })
+}
+
+/// card c from p's graveyard to p's hand
+pub fn regrow_take(g: &mut Game, p: PlayerId, c: CardId) {
+    let key = crate::engine::zones::KEYSPELL.iter().any(|&t| g.db.get(c).tag(t));
+    let pl = g.player_mut(p);
+    let Some(i) = pl.gy.iter().position(|&x| x == c) else { return };
+    pl.gy.remove(i);
+    pl.hand.push(c);
+    if key {
+        pl.stat("key_regrown", 1);
     }
-    Ok(())
 }
 
 /// ais.necro_floor: the life to keep: the biggest board one opponent could swing at you plus 6, never under 10
@@ -712,7 +718,7 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
         for c in g.player(q).hand.clone() {
             let d = g.db.get(c);
             let Some(rem) = d.tags.str(Tag::Rem) else { continue };
-            if !d.instant {
+            if !d.instant || !crate::engine::cast::castable(g, q, c, "hand") {
                 continue;
             }
             let tgt = d.tags.str(Tag::Tgt).unwrap_or("c");

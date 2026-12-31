@@ -22,16 +22,17 @@
 
 use super::combos::{Combo, QUIET, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, stopped_once_out};
 use super::line_check::{self as check, Takes, TakesFn};
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::castable;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price, pay_spell, seq_cost};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, counter_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::{ability_window, ability_window_card};
 use crate::engine::values::colors_of;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{Game, Step as TurnStep};
+use crate::state::{Ctx, Game, Step as TurnStep};
 use crate::sym::intern;
 use crate::tag::Tag;
 
@@ -145,14 +146,14 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, cname(g, c));
-    on_cast(g, p, c)?;
-    if g.over || !counter_window(g, p, c, 6.0, vec![])? {
-        g.player_mut(p).gy.push(c);
-        return Ok(false);
+    let Some((who, now)) = cast_window(g, p, c, "hand", Ctx::default(), 6.0, vec![])? else { return Ok(false) };
+    if who != p {
+        // taken: its new controller does what the card's tags say; the line this cast was a step of gets nothing
+        crate::engine::cast::resolve(g, who, c, &now, crate::sym::intern("copy"))?;
     }
     g.player_mut(p).gy.push(c);
     check_state(g)?;
-    Ok(true)
+    Ok(who == p)
 }
 
 const fn step(label: &'static str, kind: StepKind, run: fn(&mut Game, PlayerId) -> Res<bool>) -> Step {

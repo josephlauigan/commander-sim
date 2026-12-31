@@ -86,12 +86,8 @@ pub fn in_target_filter(g: &Game, p: PlayerId, c: CardId, m: PermId, kind: Optio
         Some(k) if k.starts_with("dmg") => Some("damage"),
         Some(_) => return true,
     };
-    let flies = |g: &Game| g.perm(m).fly || crate::dsl::has_kw(g, m, "flying");
-    target_filters(g.db.get(c), family).is_none_or(|filters| {
-        filters
-            .into_iter()
-            .any(|f| crate::dsl::matches(g, p, m, Some(f), None) && (f.kw.as_deref() != Some("flying") || flies(g)))
-    })
+    target_filters(g.db.get(c), family)
+        .is_none_or(|filters| filters.into_iter().any(|f| crate::dsl::matches(g, p, m, Some(f), None)))
 }
 
 /// the modes of card c's modal spell and how many are chosen (None: it has no modal spell)
@@ -174,6 +170,13 @@ fn x_limit(name: &str) -> Option<XLimit> {
         "Prismatic Ending" => Some(XLimit::Colours),
         _ => None,
     }
+}
+
+/// a removal spell of one mode whose {X} names what it can hit: cast only as aimed removal, which pays the X its target
+/// asks (a generic cast would choose a target with X = 0)
+pub fn x_aimed(g: &Game, c: CardId) -> bool {
+    let d = g.db.get(c);
+    x_limit(&d.name).is_some() && spell_modes(d).is_none()
 }
 
 fn mana_value(g: &Game, m: PermId) -> u32 {
@@ -268,6 +271,16 @@ pub(crate) fn text_ok(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
 
 /// the opposing permanents p may target with removal of this kind (`tgt`: which permanent types). Python's
 /// `legal_targets`.
+/// q's lands that a removal of target kind `tgt` reaches beside q's permanents: any land for "target permanent", the
+/// lands that are artifacts (an artifact land, every land under Mycosynth Lattice) for a kind that takes an artifact,
+/// and, for a "blue permanent" (Red Elemental Blast), any land: it may have been made blue
+pub fn reached_lands<'a>(g: &'a Game, q: PlayerId, tgt: &'a str, alsoart: bool) -> impl Iterator<Item = PermId> + 'a {
+    let pl = g.player(q);
+    let art = alsoart || matches!(tgt, "a" | "ae" | "ac" | "cae" | "cap" | "fa" | "fae");
+    let lands = pl.lands.iter().copied().filter(|l| !pl.perms.contains(l));
+    lands.filter(move |&l| matches!(tgt, "p" | "blue") || (art && is_artifact_perm(g, l)))
+}
+
 pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, spell: Option<CardId>) -> Vec<PermId> {
     targets_of(g, p, kind, tgt, mv4, spell, None)
 }
@@ -296,8 +309,13 @@ fn targets_of(
     };
     let stag = |t: Tag| st.is_some_and(|s| s.tag(t));
     for q in g.opps(p) {
-        for &m in &g.player(q).perms {
+        let pl = g.player(q);
+        for m in pl.perms.iter().copied().chain(reached_lands(g, q, tgt, stag(Tag::Alsoart))) {
             if untargetable(g, m) {
+                continue;
+            }
+            // a spell of card code takes what its own targets take (Dismantling Wave: no creature)
+            if spell.is_some_and(|s| !crate::impls::slotted::takes_some(g, p, s, m)) {
                 continue;
             }
             let is_c = g.is_creature(m);
@@ -310,6 +328,7 @@ fn targets_of(
                 "ce" => is_c || ty.has(Types::ENCHANTMENT),
                 "cep" => is_c || ty.has(Types::ENCHANTMENT) || ty.has(Types::PLANESWALKER), // --- card-models-3: Get Lost
                 "nl" | "p" | "blue" => true,
+                "c1" => is_c && (crate::engine::values::epow(g, m) <= 1 || etgh(g, m) <= 1), // Warping Wail
                 "a" => ty.has(Types::ARTIFACT),
                 "e" => ty.has(Types::ENCHANTMENT), // Tear
                 "cna" => is_c && !ty.has(Types::ARTIFACT),
@@ -340,6 +359,9 @@ fn targets_of(
             if stag(Tag::Nonblack) && colors_of(g, m).has('B') {
                 continue;
             }
+            if st.is_some_and(|s| &*s.name == "Skyclave Apparition") && g.perm(m).token {
+                continue; // "nontoken permanent"
+            }
             if stag(Tag::Evil) && !(ty.has(Types::ENCHANTMENT) || (is_c && etgh(g, m) >= 4)) {
                 continue;
             }
@@ -349,11 +371,13 @@ fn targets_of(
             if LOCK_KINDS.contains(&kind) && !g.auras.is_empty() && cardcode::lock_factor(g, m) < 1.0 {
                 continue;
             }
-            if let (Some(s), Some(d)) = (st, cd) {
-                if &*s.name == "Fatal Push" && d.cmc > 2 && !cardcode::revolt(g, p) {
+            if let Some(s) = st {
+                if &*s.name == "Fatal Push" && crate::engine::values::mv_of(g, m) > 2 && !cardcode::revolt(g, p) {
                     continue;
                 }
-                if &*s.name == "Lay Down Arms" && d.cmc > crate::impls::bulk_white::plains(g, p) {
+                if &*s.name == "Lay Down Arms"
+                    && crate::engine::values::mv_of(g, m) > crate::impls::bulk_white::plains(g, p)
+                {
                     continue; // mana value at most the Plains you control
                 }
                 if &*s.name == "Depressurize" && crate::engine::values::epow(g, m) > 3 {
@@ -369,7 +393,7 @@ fn targets_of(
             if !other && (!ok || spell.is_some_and(|s| !in_target_filter(g, p, s, m, Some(kind)))) {
                 continue;
             }
-            if mv4 && cd.is_some_and(|d| d.cmc > 4) {
+            if mv4 && crate::engine::values::mv_of(g, m) > 4 {
                 continue;
             }
             if let Some(s) = st {
@@ -437,7 +461,58 @@ fn targets_of(
             res.push(m);
         }
     }
+    if let Some(c) = spell
+        && let Some(slot) = crate::dsl::spell_slot(g, c, None)
+    {
+        res.retain(|&m| crate::dsl::slot_takes(g, p, &slot, m, None, spell)); // the words of the card
+    }
+    if tgt == "p" {
+        // "target permanent": the lands come after every nonland permanent, so the first of equal values is no land
+        res.sort_by_key(|&m| {
+            let pl = g.player(g.perm(m).owner);
+            pl.lands.contains(&m) && !pl.perms.contains(&m)
+        });
+    }
     res
+}
+
+/// Abrade, Suplex, Glorious Decay: the mode of the spell is read from what it is aimed at (damage at a creature,
+/// destroy at an artifact), so a new target may not change that (CR 115.7)
+pub fn keeps_mode(g: &Game, c: CardId, old: PermId, new: PermId) -> bool {
+    let t = &g.db.get(c).tags;
+    !(t.has(Tag::Alsoart) || t.str(Tag::Tgt) == Some("fa")) || g.is_creature(old) == g.is_creature(new)
+}
+
+/// the lands of the lands lists that are artifacts or enchantments too (artifact lands, Urza's Saga; under Mycosynth
+/// Lattice every land), each with its controller: a mass effect that names those types reaches them
+pub fn typed_lands(g: &Game) -> Vec<(PlayerId, PermId)> {
+    let mut out = vec![];
+    for q in g.players.iter().filter(|q| q.alive) {
+        let lands = q.lands.iter().copied().filter(|m| !q.perms.contains(m));
+        let lands = lands.filter(|&m| g.perm(m).on_bf && !g.perm(m).phased);
+        let typed = |m| {
+            let t = crate::engine::values::ptypes(g, m);
+            t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
+        };
+        out.extend(lands.filter(|&m| typed(m)).map(|m| (q.id, m)));
+    }
+    out
+}
+
+/// CR 704.5g, 704.5h, 704.5i: `n` more damage from the current source (`Game::damage_src`) destroys `m`: a creature
+/// then has lethal damage marked on it, or any at all from a deathtouch source; a planeswalker has no loyalty left.
+/// (Damage aimed at anything else is a card's "destroy target artifact" mode, Abrade: it destroys.)
+pub fn damage_destroys(g: &Game, m: PermId, n: i32) -> bool {
+    let creature = g.is_creature(m);
+    let loyalty = g.perm(m).loyalty.filter(|_| crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER));
+    let deadly = || n > 0 && g.damage_src.is_some_and(|s| crate::engine::life::has_deathtouch(g, s));
+    match (creature, loyalty) {
+        (false, None) => true,
+        _ => {
+            (creature && (n >= crate::engine::life::toughness_left(g, m) || deadly()))
+                || loyalty.is_some_and(|l| n >= l)
+        }
+    }
 }
 
 /// actor removes m (kind: 'destroy', 'exile', 'bounce', 'tuck', 'top', 'dmgN', 'shrinkN', 'zero', a lock ...) with
@@ -451,7 +526,15 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
     if let Some(d) = damage {
         kind = intern(&format!("dmg{d}")); // what is dealt, after everything that changes the amount
     }
-    if !g.perm(m).on_bf || untargetable(g, m) {
+    // hexproof doesn't stop its controller's own spell (CR 702.11b); shroud and protection still do (an edict or a wipe
+    // targets nothing)
+    let blocked = if actor == Some(owner) && !matches!(kind, "edict" | "wipe") {
+        let colors = spell.map(|c| g.db.get(c).colors).unwrap_or_default();
+        g.perm(m).phased || crate::engine::values::untargetable_by_its_controller(g, m, colors)
+    } else {
+        untargetable(g, m)
+    };
+    if !g.perm(m).on_bf || blocked {
         return Ok(());
     }
     if let Some(a) = actor.filter(|&a| a != owner) {
@@ -498,7 +581,9 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
         }
         return Ok(());
     }
-    if ai::protect_response(g, owner, m, kind, actor, spell)? {
+    if dmg_amount(kind, "dmg").is_none_or(|n| damage_destroys(g, m, n))
+        && ai::protect_response(g, owner, m, kind, actor, spell)?
+    {
         crate::glog!(g, "    {} protects {}", g.player(owner).name, g.perm(m).name);
         crate::holdstats::protected(g, owner, m);
         return Ok(());
@@ -510,6 +595,9 @@ pub fn apply_removal(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind: &st
 fn survive_damage(g: &mut Game, src: Option<PermId>, m: PermId, n: i32, spell: Option<CardId>) -> Res {
     g.damage_dealt = n;
     crate::engine::life::put_damage(g, src, m, n);
+    if g.is_creature(m) && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER) && g.perm(m).loyalty.is_some() {
+        crate::engine::damage::lose_loyalty(g, m, n); // a creature that is a planeswalker too loses both (CR 120.3c)
+    }
     if spell.is_some_and(|s| g.db.get(s).tags.has(Tag::Exiledie)) {
         let st = g.turn_stamp();
         g.perm_mut(m).data.set(DataKey::ExileIfDies, Val::Stamp(st));
@@ -617,7 +705,7 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
     if pval(g, m) >= 5.0 {
         g.player_mut(owner).stat("threats_lost", 1);
     }
-    let (power, mv, tgh) = (epow(g, m), g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc), g.perm(m).tgh);
+    let (power, mv, tgh) = (epow(g, m), crate::engine::values::mv_of(g, m), g.perm(m).tgh);
     let st = spell.map(|s| g.db.get(s).tags.clone()).unwrap_or_default();
     if kind.starts_with("dmg") {
         // damage: the death waits for the rest of the event's
@@ -632,6 +720,8 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
         if etgh(g, m) - g.perm(m).tgh <= 0 {
             die(g, m, "sba")?; // Multiply by Zero: base 0/0 (counters still count)
         }
+    } else if kind == "destroy" && g.player(owner).lands.contains(&m) {
+        crate::impls::fixes::destroy_land(g, owner, m)?;
     } else if kind == "destroy" {
         g.noregen = st.has(Tag::Noregen);
         let prev = std::mem::replace(&mut g.destroyer, actor); // Karmic Justice: who destroyed it
@@ -694,12 +784,10 @@ pub fn etb_removal(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let db = g.db.clone();
     let rem = db.get(cd).tags.str(Tag::Rem).unwrap_or("destroy");
     if !LOCK_KINDS.contains(&rem) {
-        // a type-changing Aura that was cast enchants what it was aimed at
-        let aimed = STATIC_AURA_KINDS
-            .contains(&rem)
-            .then(|| g.cast_target.filter(|&t| g.perm(t).on_bf && !untargetable(g, t)))
-            .flatten();
         let prev = g.rem_src.replace(m);
+        // (an Aura cast at a target takes that one: `cast::resolve` has checked it)
+        let aimed =
+            g.cast_target.filter(|&t| crate::engine::zones::rem_is_static(rem) && !g.aura_put && g.perm(t).on_bf);
         let r = match aimed {
             Some(t) => apply_removal(g, Some(p), t, rem, Some(cd)),
             None => etb_removal_pick(g, p, m),
@@ -711,7 +799,9 @@ pub fn etb_removal(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         return Ok(()); // put onto the battlefield (Zur): no target; placed by Zur
     }
     let prev = g.rem_src.replace(m);
-    let r = match g.cast_target.filter(|&t| g.perm(t).on_bf && !untargetable(g, t)) {
+    // (their own hexproof permanent may be the target; `apply_removal` asks about shroud and protection)
+    let chosen = g.cast_target.filter(|&t| g.perm(t).on_bf && (g.perm(t).owner == p || !untargetable(g, t)));
+    let r = match chosen {
         Some(t) => apply_removal(g, Some(p), t, rem, Some(cd)), // the target chosen as it was cast
         None => etb_removal_pick(g, p, m),
     };
@@ -746,19 +836,57 @@ pub fn etb_removal_ai(g: &Game, p: PlayerId, cd: CardId) -> Option<PermId> {
 
 /// the permanents an enters trigger of removal (permanent `m`, card `cd`) may target: a person's set is the card's legal
 /// targets (`human::legal::spell_targets`, but not the permanent itself), the AI's is `legal_targets`. Pure.
+/// "return target spell or permanent" (Venser), "return target creature" (Man-o'-War), "1 damage to target creature"
+/// (Forge Devil): the creature that entered is a legal target of its own trigger
+const MAY_TARGET_ITSELF: [&str; 3] = ["Venser, Shaper Savant", "Man-o'-War", "Forge Devil"];
+
+/// the enters triggers of the card tags that say "you may" or "up to one" target: the others must take a target
+const OPTIONAL_TARGET: [&str; 2] = ["Noxious Gearhulk", "Skyclave Apparition"];
+
+pub fn etb_target_optional(g: &Game, cd: CardId) -> bool {
+    OPTIONAL_TARGET.contains(&&*g.db.get(cd).name)
+}
+
 pub fn etb_removal_cands(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Vec<PermId> {
-    if crate::human::human_of(g, p).is_some() {
-        return crate::human::legal::spell_targets(g, p, cd)
-            .unwrap_or_default()
-            .into_iter()
-            .filter_map(|x| match x {
-                crate::human::Target::Perm(x) if x != m => Some(x),
-                _ => None,
-            })
-            .collect();
-    }
     let t = &g.db.get(cd).tags;
-    legal_targets(g, p, t.str(Tag::Rem).unwrap_or("destroy"), t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(cd))
+    if crate::human::human_of(g, p).is_none() {
+        let tg = legal_targets(
+            g,
+            p,
+            t.str(Tag::Rem).unwrap_or("destroy"),
+            t.str(Tag::Tgt).unwrap_or("c"),
+            t.has(Tag::Mv4),
+            Some(cd),
+        );
+        // a trigger that must take a target takes one of its controller's when there is no other (CR 603.3d)
+        if !tg.is_empty() || etb_target_optional(g, cd) {
+            return tg;
+        }
+    }
+    printed_targets(g, p, m, cd)
+}
+
+/// the permanents the card's words allow, whoever controls them
+fn printed_targets(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Vec<PermId> {
+    crate::human::legal::spell_targets(g, p, cd)
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|x| match x {
+            crate::human::Target::Perm(x) if x != m || MAY_TARGET_ITSELF.contains(&&*g.db.get(cd).name) => Some(x),
+            _ => None,
+        })
+        .collect()
+}
+
+/// the target a mandatory enters removal is left with when nothing is worth taking: the best of an opponent's, else
+/// the least of its controller's own
+pub fn etb_forced_target(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Option<PermId> {
+    if etb_target_optional(g, cd) {
+        return None;
+    }
+    let tg = etb_removal_cands(g, p, m, cd);
+    let theirs: Vec<PermId> = tg.iter().copied().filter(|&x| g.perm(x).owner != p).collect();
+    max_by(&theirs, |x| pval(g, x)).or_else(|| max_by(&tg, |x| -pval(g, x)))
 }
 
 /// an enters trigger's removal of the chosen permanent `x` (the source is permanent `m`)
@@ -853,12 +981,16 @@ fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, 
     }
     let mut victims: Vec<PlayerId> = match kind {
         "rift" | "vandal" => g.opps(p).collect(),
-        // the player River's Rebuke targets, still a legal target as it resolves
-        "rebuke" => ctx
+        // the player River's Rebuke / Settle the Wreckage targets, still a legal target as it resolves
+        "rebuke" | "settle" => ctx
             .victim
-            .filter(|&v| crate::engine::values::may_target_player(g, p, v, Colors::from_letters("U")))
+            .filter(|&v| {
+                let c = Colors::from_letters(if kind == "settle" { "W" } else { "U" });
+                crate::engine::values::may_target_player(g, p, v, c)
+            })
             .into_iter()
             .collect(),
+
         _ => g.players.iter().filter(|q| q.alive).map(|q| q.id).collect(),
     };
     let deluge_x = ctx.deluge_x;
@@ -891,8 +1023,8 @@ fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, 
     if kind == "vandal" {
         victims = g.opps(p).collect();
     }
-    // practice mode: Nibelheim Aflame's creature is the one the person chose as they cast it
-    NIB_SRC.with(|c| c.set(if kind == "nib" && crate::human::is_human(g, p) { ctx.host } else { None }));
+    // Nibelheim Aflame's creature is the target chosen as it was cast
+    NIB_SRC.with(|c| c.set(if kind == "nib" { ctx.host } else { None }));
     for (i, &q) in victims.iter().enumerate() {
         if g.over {
             NIB_SRC.with(|c| c.set(None));
@@ -935,6 +1067,17 @@ thread_local! {
     pub static WIPE_CTX: std::cell::RefCell<Option<WipeCtx>> = const { std::cell::RefCell::new(None) };
 }
 
+/// q's permanents a wipe of `kind` looks at: one that names artifacts or enchantments reaches the lands on the lands
+/// list too (an artifact land; under Mycosynth Lattice every land)
+pub fn in_reach(g: &Game, q: PlayerId, kind: &str) -> Vec<PermId> {
+    let pl = g.player(q);
+    let mut out = pl.perms.clone();
+    if matches!(kind, "vandal" | "farewell" | "austere2") {
+        out.extend(pl.lands.iter().copied().filter(|m| !pl.perms.contains(m)));
+    }
+    out
+}
+
 /// p's wipe of `kind` hits q's permanents, q having answered `prot` ('all', 'indes' or none)
 pub fn wipe_victim(
     g: &mut Game,
@@ -958,7 +1101,7 @@ pub fn wipe_victim(
     let mon_q = crate::impls::marchesa::monument_live(g, q); // q's creatures are indestructible: -X/-X still kills them
     // the wipe destroys its victims together (CR 701.8 destroy, 702.12b indestructible: it is checked as they all go), but
     // the engine one at a time: with q's Monument among them, it goes last, or its statics would be off for the creatures after it
-    let mut order = g.player(q).perms.clone();
+    let mut order = in_reach(g, q, kind);
     if mon_q {
         order.sort_by_key(|&m| &*g.perm(m).name == crate::impls::marchesa::MONUMENT); // stable: false first
     }
@@ -971,8 +1114,25 @@ pub fn wipe_victim(
         }
         let ty = crate::engine::values::ptypes(g, m);
         let cre = g.is_creature(m);
-        let cmc = g.perm(m).cd.map(|c| g.db.get(c).cmc);
+        let cmc = g.perm(m).cd.map(|_| crate::engine::values::mv_of(g, m));
         let wiped = g.perm(m).name.to_string();
+        if !g.player(q).perms.contains(&m) {
+            // a land of the lands list: destroyed, or exiled by Farewell
+            let has = |mode: &str, t: Types| modes.contains(&mode) && ty.has(t);
+            let hit = if kind == "vandal" {
+                ty.has(Types::ARTIFACT)
+            } else {
+                has("art", Types::ARTIFACT) || has("ench", Types::ENCHANTMENT)
+            };
+            if hit {
+                if kind == "farewell" {
+                    crate::engine::turn::remove_land(g, q, m, Some(Zone::Exile));
+                } else {
+                    crate::impls::fixes::destroy_land(g, q, m)?;
+                }
+            }
+            continue;
+        }
         match kind {
             "vandal" => {
                 if ty.has(Types::ARTIFACT) {
@@ -1004,14 +1164,15 @@ pub fn wipe_victim(
             }
             "minus" if deluge_x.is_some() => {
                 if etgh(g, m) <= deluge_x.unwrap() {
-                    // -X/-X: only toughness X or less. Under its controller's Eldrazi Monument it dies to toughness,
-                    // not to destroy (indestructible does not stop it)
-                    die(g, m, if mon_q { "sba" } else { "destroy" })?;
+                    // -X/-X: only toughness X or less. That is no destruction (CR 704.5f): neither indestructible nor
+                    // regeneration stops it
+                    die(g, m, "sba")?;
                 }
             }
             "destroy" => die(g, m, "destroy")?,
-            "minus" => die(g, m, if mon_q { "sba" } else { "destroy" })?,
+            "minus" => die(g, m, "sba")?,
             "exile" => exile_perm(g, m)?,
+            "settle" if g.in_combat.contains(&m) => exile_perm(g, m)?, // the attacking creatures only
             "dmg13" => {
                 if crate::engine::life::strike(g, p, None, m, 13)? {
                     crate::engine::damage::kill(g, m, intern("destroy"), Some(p), g.noregen, false)?;

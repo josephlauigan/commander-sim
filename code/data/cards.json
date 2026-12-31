@@ -25174,7 +25174,7 @@
           "what": {
            "sel": "all",
            "filter": {
-            "type": "artifact"
+            "type": "ae"
            }
           }
          }
@@ -25231,7 +25231,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "keyword": "defender"
         },
         "upto": false
        }
@@ -25917,7 +25918,8 @@
          "controller": "you"
         },
         "upto": false
-       }
+       },
+       "yours": true
       }
      ]
     }
@@ -31395,7 +31397,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "max_total": 5
         },
         "upto": false
        }
@@ -35789,7 +35792,8 @@
           "what": {
            "sel": "target",
            "filter": {
-            "type": "creature"
+            "type": "creature",
+            "min_tgh": 4
            },
            "upto": false
           }
@@ -36880,23 +36884,7 @@
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "destroy",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "ae"
-        },
-        "upto": true
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [
     "cycling"
@@ -36906,7 +36894,7 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 3,
@@ -37067,24 +37055,12 @@
    "generic": 0,
    "pips": "U",
    "tags": {
-    "ctr": "ise"
+    "ctr": "inst"
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "counter_spell",
-       "filter": {
-        "type": "instant_or_sorcery"
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -37092,7 +37068,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 1,
@@ -37518,7 +37494,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "combat": true
         },
         "upto": false
        }
@@ -43160,7 +43137,8 @@
        "what": {
         "sel": "all",
         "filter": {
-         "type": "land",
+         "type": "nonland",
+         "nontoken": true,
          "other": true
         }
        }
@@ -52252,7 +52230,8 @@
           "what": {
            "sel": "target",
            "filter": {
-            "type": "land"
+            "type": "land",
+            "basic": false
            },
            "upto": false
           }
@@ -52270,7 +52249,7 @@
    "ward": 0,
    "identity": "R",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 5,
@@ -52662,7 +52641,9 @@
    "identity": "W",
    "game_changer": false,
    "source": "scryfall+dsl",
-   "unparsed": [],
+   "unparsed": [
+    "If you control a commander, you may cast ~ without paying its mana cost."
+   ],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -53398,26 +53379,13 @@
    "generic": 0,
    "pips": "U",
    "tags": {
-    "ctr": "ise",
+    "ctr": "is",
     "soft": "1"
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "counter_spell",
-       "filter": {
-        "type": "instant_or_sorcery"
-       },
-       "unless": 1
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [
     "storm"
@@ -53427,7 +53395,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 1,
@@ -60409,8 +60377,10 @@
        "do": "damage",
        "n": "type_you:goblin",
        "to": {
-        "sel": "player",
-        "who": "target_player"
+        "sel": "any_target",
+        "filter": {
+         "type": "planeswalker"
+        }
        }
       }
      ]
@@ -65343,7 +65313,15 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "noncreature"
+         "type": "noncreature",
+         "any_of": [
+          {
+           "type": "artifact"
+          },
+          {
+           "type": "enchantment"
+          }
+         ]
         },
         "upto": false
        }
@@ -68367,7 +68345,8 @@
     "pow": "2",
     "fly": true,
     "flash": true,
-    "ctr": "any"
+    "ctr": "opp",
+    "soft": "1"
    },
    "pow": 2,
    "tgh": 2,
@@ -68387,7 +68366,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 3,
@@ -69496,7 +69475,7 @@
    "pips": "RR",
    "tags": {
     "rem": "destroy",
-    "tgt": "a"
+    "tgt": "p"
    },
    "pow": 0,
    "tgh": 0,
@@ -69510,7 +69489,15 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "artifact"
+         "type": "permanent",
+         "any_of": [
+          {
+           "type": "artifact"
+          },
+          {
+           "type": "land"
+          }
+         ]
         },
         "upto": false
        }
@@ -69527,10 +69514,8 @@
    "ward": 0,
    "identity": "R",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "Recover {R}{R}"
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -100210,7 +100195,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "keyword": "defender"
         },
         "upto": false
        }
@@ -106014,7 +106000,8 @@
    "pips": "RR",
    "tags": {
     "rem": "destroy",
-    "tgt": "a"
+    "tgt": "p",
+    "noregen": true
    },
    "pow": 0,
    "tgh": 0,
@@ -106028,7 +106015,15 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "artifact"
+         "type": "permanent",
+         "any_of": [
+          {
+           "type": "artifact"
+          },
+          {
+           "type": "land"
+          }
+         ]
         },
         "upto": false
        }
@@ -106043,7 +106038,7 @@
    "ward": 0,
    "identity": "R",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 3,
@@ -108174,24 +108169,12 @@
    "generic": 1,
    "pips": "U",
    "tags": {
-    "ctr": "any"
+    "ctr": "wb"
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "counter_spell",
-       "filter": {
-        "type": "any"
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -108199,7 +108182,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 2,
@@ -110333,7 +110316,8 @@
         "sel": "target",
         "filter": {
          "type": "creature",
-         "max_pow": 3
+         "max_pow": 3,
+         "combat": true
         },
         "upto": false
        }
@@ -114072,24 +114056,12 @@
    "generic": 0,
    "pips": "W",
    "tags": {
-    "ctr": "any"
+    "ctr": "yours"
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "counter_spell",
-       "filter": {
-        "type": "any"
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -114097,7 +114069,7 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 1,
@@ -115605,7 +115577,15 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
+         "type": "creature",
+         "any_of": [
+          {
+           "min_pow": 4
+          },
+          {
+           "min_tgh": 4
+          }
+         ]
         },
         "upto": false
        }
@@ -121190,7 +121170,10 @@
        "do": "damage",
        "n": 4,
        "to": {
-        "sel": "any_target"
+        "sel": "any_target",
+        "filter": {
+         "type": "planeswalker"
+        }
        }
       }
      ]
@@ -125375,27 +125358,12 @@
    "generic": 2,
    "pips": "WW",
    "tags": {
-    "wipe": "exile"
+    "wipe": "settle"
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "exile",
-       "what": {
-        "sel": "all",
-        "filter": {
-         "type": "creature"
-        }
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -125403,10 +125371,8 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "Exile all attacking creatures target player controls. That player may search their library for that many basic land cards, put those cards onto the battlefield tapped, then shuffle.   [partly: that player may search their library for that many basic land cards; that player put those cards onto the battlefield tapped; that player]"
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -129001,32 +128967,15 @@
    "generic": 1,
    "pips": "UU",
    "tags": {
+    "ctr": "opp",
+    "remand": true,
     "rem": "bounce",
-    "tgt": "nl",
-    "ctr": "any",
-    "remand": true
+    "tgt": "nl"
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "bounce",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "nonland",
-         "controller": "opp"
-        },
-        "upto": false
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -133816,7 +133765,7 @@
     "pow": "1",
     "fly": true,
     "flash": true,
-    "ctr": "any"
+    "ctr": "faeries"
    },
    "pow": 1,
    "tgh": 1,
@@ -133835,7 +133784,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 2,
@@ -139495,7 +139444,8 @@
           "what": {
            "sel": "target",
            "filter": {
-            "type": "creature"
+            "type": "creature",
+            "min_tgh": 4
            },
            "upto": false
           }
@@ -139912,7 +139862,7 @@
    "generic": 0,
    "pips": "U",
    "tags": {
-    "ctr": "ise",
+    "ctr": "eis",
     "swan": true
    },
    "pow": 0,
@@ -144898,7 +144848,8 @@
    "tags": {
     "rem": "destroy",
     "tgt": "cna",
-    "nonblack": true
+    "nonblack": true,
+    "noregen": true
    },
    "pow": 0,
    "tgh": 0,
@@ -145473,6 +145424,7 @@
    "generic": 1,
    "pips": "W",
    "tags": {
+    "leg": true,
     "human": true,
     "pow": "2",
     "tgh": "1"
@@ -148035,6 +147987,7 @@
    "generic": 2,
    "pips": "RR",
    "tags": {
+    "leg": true,
     "pow": "4",
     "thor": true
    },
@@ -148053,7 +148006,7 @@
    "ward": 0,
    "identity": "R",
    "game_changer": false,
-   "source": "manual",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 4,
@@ -158038,7 +157991,8 @@
           "what": {
            "sel": "target",
            "filter": {
-            "type": "creature"
+            "type": "creature",
+            "min_tgh": 4
            },
            "upto": false
           }
@@ -159132,9 +159086,10 @@
    "generic": 2,
    "pips": "UU",
    "tags": {
+    "leg": true,
     "pow": "2",
     "rem": "bounce",
-    "tgt": "nl",
+    "tgt": "p",
     "etb": true,
     "flash": true
    },
@@ -159152,7 +159107,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "manual",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 4,
@@ -162567,62 +162522,14 @@
    "generic": 1,
    "pips": "C",
    "tags": {
+    "ctr": "sor",
     "rem": "exile",
-    "tgt": "c",
-    "ctr": "ise"
+    "tgt": "c1"
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "modal",
-       "choose": 1,
-       "modes": [
-        [
-         {
-          "do": "exile",
-          "what": {
-           "sel": "target",
-           "filter": {
-            "type": "creature"
-           },
-           "upto": false
-          }
-         }
-        ],
-        [
-         {
-          "do": "counter_spell",
-          "filter": {
-           "type": "instant_or_sorcery"
-          }
-         }
-        ],
-        [
-         {
-          "do": "token",
-          "n": 1,
-          "pow": 1,
-          "tgh": 1,
-          "keywords": [],
-          "attacking": false,
-          "warrior": false,
-          "types": [
-           "eldrazi",
-           "scion"
-          ],
-          "color": ""
-         }
-        ]
-       ]
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -162630,10 +162537,8 @@
    "ward": 0,
    "identity": "",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "• it has \"sacrifice this token: add {c}.\""
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 2,
     "land": false,

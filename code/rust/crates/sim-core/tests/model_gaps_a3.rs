@@ -309,6 +309,10 @@ fn a_person_can_cast_the_counterspell_from_the_top_in_response() {
     // and the page offers it
     let abs = sim_core::human::karn::perm_abilities(&g, P0, perms_named(&g, P0, "Mystic Forge")[0]);
     assert!(abs.iter().any(|a| a.label.contains("Pact of Negation")), "an ability to cast it from the top");
+    // (with a spell on the stack for it to target)
+    g.player_mut(P1).hand.retain(|&c| c != ugin);
+    let it = sim_core::engine::stack::spell_item(&mut g, P1, ugin, sim_core::state::Ctx::default(), 10.0);
+    g.stack.push(it);
     assert!(sim_core::human::human::can_respond(&g, P0), "the response window opens for the top card");
 }
 

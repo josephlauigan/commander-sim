@@ -48,11 +48,13 @@
 //! infinite combats), `COMBOS`, chained in combos::all.
 
 use crate::cards::{CardDb, Colors};
-use crate::engine::cast::{castable, casts_this_turn, on_cast};
+use crate::engine::cast::{castable, casts_this_turn};
+use crate::engine::choice::Tgt;
 use crate::engine::control::{Duration, GoadFor, gain_control, goad};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window, trigger_window_card};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::{ability_window, trigger_window, trigger_window_card};
 use crate::engine::values::{card_name, epow, etgh, has_type, no_sac, pval, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, make_tokens};
 use crate::flow::Res;
@@ -207,15 +209,38 @@ pub fn flare_fodder(g: &Game, p: PlayerId, name: &str, keep: Option<PermId>) -> 
         .min_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)))
 }
 
+/// every nontoken white creature p may sacrifice rather than pay Flare of Fortitude's mana cost (a person chooses)
+pub fn flare_sacrifices(g: &Game, p: PlayerId) -> Vec<PermId> {
+    creatures_of(g, p)
+        .into_iter()
+        .filter(|&m| {
+            let x = g.perm(m);
+            !x.token && !no_sac(g, m) && crate::engine::values::colors_of(g, m).has('W')
+        })
+        .collect()
+}
+
+/// permanents p controls gain hexproof and indestructible until end of turn (Flare of Fortitude, Heroic Intervention)
+pub fn shield_all(g: &mut Game, p: PlayerId) {
+    let pl = g.player(p);
+    for m in pl.perms.iter().chain(&pl.lands).copied().collect::<Vec<_>>() {
+        eot_kw(g, m, "hexproof");
+        eot_kw(g, m, "indestructible");
+    }
+}
+
+/// the spell resolving for p (a person's cast, a taker, a copy; the AI's own casts call `flare_effect`)
+fn flare_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    flare_effect(g, p);
+    Ok("gy")
+}
+
 /// Until end of turn, your life total can't change, and permanents you control gain hexproof and indestructible.
 fn flare_effect(g: &mut Game, p: PlayerId) {
     let pl = g.player_mut(p);
     pl.life_locked = true;
     pl.life_lock_eot = true;
-    for m in g.player(p).perms.clone() {
-        eot_kw(g, m, "hexproof");
-        eot_kw(g, m, "indestructible");
-    }
+    shield_all(g, p);
     crate::glog!(g, "    {}: life can't change, permanents hexproof and indestructible this turn", FLARE);
 }
 
@@ -223,6 +248,7 @@ fn flare_effect(g: &mut Game, p: PlayerId) {
 pub fn after_protector(g: &mut Game, p: PlayerId, name: &str) -> Res {
     match name {
         FLARE => flare_effect(g, p),
+        "Heroic Intervention" => shield_all(g, p),
         BOROMIR => {
             for m in creatures_of(g, p) {
                 eot_kw(g, m, "indestructible"); // creatures you control gain indestructible until end of turn
@@ -262,14 +288,11 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    on_cast(g, q, c)?;
+    let Some((who, _)) = cast_window(g, q, c, "hand", Ctx::default(), 9.0, vec![])? else { return Ok(false) };
     g.player_mut(q).gy.push(c);
-    if !counter_window(g, q, c, 9.0, vec![])? {
-        return Ok(false);
-    }
-    flare_effect(g, q);
-    g.player_mut(q).stat("protection_used", 1);
-    Ok(true)
+    flare_effect(g, who);
+    g.player_mut(who).stat("protection_used", 1);
+    Ok(who == q)
 }
 
 // ================================================================== High Noon
@@ -313,14 +336,63 @@ fn noon_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res
 
 /// {4}{R}, Sacrifice this enchantment: It deals 5 damage to any target.
 fn noon_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || !pay(g, p, 4, "R", false)? {
+    if !live(g, src) || !can_pay(g, p, 4, "R", false) {
         return Ok(false);
     }
+    let target = if crate::human::is_human(g, p) {
+        let cs = crate::human::choices::damage_targets(g, p, crate::engine::values::colors_of(g, src));
+        let labels = cs.iter().map(|&t| crate::human::legal::describe_target(g, p, t)).collect::<Vec<_>>();
+        let Some(k) = crate::human::choices::choose(
+            g,
+            p,
+            "target",
+            "High Noon: 5 damage to which target?",
+            &labels,
+            Some("cancel"),
+            None,
+        )?
+        else {
+            return Ok(false);
+        };
+        cs.get(k).copied().map(Tgt::from)
+    } else {
+        crate::impls::t3::best_any_pick(g, p, 5, Some(src))
+    };
+    let Some(t) = target else { return Ok(false) };
+    let target = match t {
+        Tgt::Perm(m) => crate::human::Target::Perm(m),
+        Tgt::Player(q) => crate::human::Target::Player(q),
+        _ => unreachable!(),
+    };
+    if !pay(g, p, 4, "R", false)? {
+        return Ok(false);
+    }
+    let cd = g.perm(src).card();
     crate::glog!(g, "  {} sacrifices {NOON}: 5 damage", pname(g, p));
     die(g, src, "sac")?;
-    if ability_window(g, p, None, "5 damage to any target", None, None)? {
-        crate::impls::t3::best_target_any_from(g, p, 5, Some(src))?;
-    }
+    let rule = crate::state::AimRule {
+        ok: std::sync::Arc::new(crate::engine::stack::rule::creature_or_walker),
+        more: false,
+        each: false,
+        any: true,
+        numbered: None,
+    };
+    crate::engine::stack::ability_run_at(
+        g,
+        p,
+        None,
+        Some(cd),
+        "5 damage to any target",
+        None,
+        &[target],
+        rule,
+        |g, ts, _| {
+            for &t in ts {
+                crate::impls::t3::hit_any(g, p, Tgt::from(t), 5, Some(src))?;
+            }
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 
@@ -637,7 +709,7 @@ fn jailer_lock(g: &Game, src: Src, _caster: PlayerId, c: CardId, zone: Sym) -> b
 
 // ================================================================== Sundering Eruption // Volcanic Fissure
 /// the land Sundering Eruption destroys: the best opposing nonbasic, else a land of the most threatening opponent
-fn eruption_target(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
+pub(crate) fn eruption_target(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
     if let Some(x) = crate::impls::fixes::best_opp_land(g, p) {
         return Some(x);
     }
@@ -653,8 +725,12 @@ fn eruption_target(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
 
 /// Destroy target land. Its controller may search their library for a basic land card, put it onto the battlefield
 /// tapped, then shuffle. Creatures without flying can't block this turn.
-fn eruption_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if let Some((q, l)) = eruption_target(g, p) {
+fn eruption_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let t = match ctx.target {
+        Some(l) => g.players.iter().find(|q| q.lands.contains(&l)).map(|q| (q.id, l)),
+        None => eruption_target(g, p),
+    };
+    if let Some((q, l)) = t {
         crate::impls::fixes::destroy_land(g, q, l)?;
         land_ramp(g, q, 1, true)?;
     }
@@ -740,7 +816,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         r.card(db, BREATH)?.combat_damage = Some(breath_damage);
     }
     if has(FLARE) {
-        r.card(db, FLARE)?.prio = Some(|_, _, _| 0); // a response only (PROTECTORS, `flare_last_chance`)
+        let c = r.card(db, FLARE)?;
+        c.prio = Some(|_, _, _| 0); // a response only (PROTECTORS, `flare_last_chance`)
+        c.resolve = Some(flare_resolve);
     }
     if has(NOON) {
         let c = r.card(db, NOON)?;

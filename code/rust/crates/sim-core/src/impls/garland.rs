@@ -260,6 +260,6 @@ pub fn own_turn_recrown(g: &Game, p: PlayerId, spell_mana: u32) -> Option<PermId
     if !stalled || recrown_value(g, p) < 2.5 {
         return None;
     }
-    let cost = g.perm(m).cd.map_or(4, |c| g.db.get(c).cmc);
+    let cost = g.perm(m).cd.map_or(4, |_| crate::engine::values::mv_of(g, m));
     (crate::engine::mana::total_mana(g, p, false) >= spell_mana + cost).then_some(m)
 }

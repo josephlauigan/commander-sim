@@ -22,6 +22,7 @@ use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_price, pay, pay_price, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::repl;
+use crate::engine::stack::cast_window;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::values::{card_name, epow, etgh, has_type, once_per_turn, pval, subtypes, untargetable};
 use crate::engine::zones::{Enter, bounce, die, draw, enter, max_by};
@@ -526,7 +527,15 @@ fn hawkeye_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.perm_mut(src).tapped = true;
     became_tapped(g, src);
     let target = (arg >= 0).then(|| PermId(arg as u32)).filter(|&t| live(g, t) && etgh(g, t) <= 1);
-    if !ability_window(g, p, Some(src), "1 damage to any target", Some(3.0), target)? {
+    let mut target = target;
+    if !ability_window(
+        g,
+        p,
+        Some(src),
+        "1 damage to any target",
+        Some(3.0),
+        target.as_mut().and_then(|t| crate::engine::stack::aim(t, crate::engine::stack::rule::creature_or_walker)),
+    )? {
         return Ok(true);
     }
     if let Some(t) = target {
@@ -798,9 +807,8 @@ fn palisade(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 
 // ------------------------------------------------------------------ Dismantling Wave: cycling
 fn art_or_ench(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    crate::impls::t5::is_artifact(g, m)
-        || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT) || g.db.get(c).types.has(Types::ENCHANTMENT))
+    let t = crate::engine::values::ptypes(g, m);
+    t.has(Types::ARTIFACT) || t.has(Types::ENCHANTMENT)
 }
 
 /// cycling {6}{W}{W}: when you cycle it, destroy all artifacts and enchantments. The AI cycles it when that takes more
@@ -827,7 +835,7 @@ fn wave_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     } else {
         return Ok(vec![]);
     };
-    Ok(vec![opt(u, "cycle Dismantling Wave".into(), wave_go, c.0 as i64)])
+    Ok(vec![Opt::uses(u, "cycle Dismantling Wave".into(), crate::hooks::CardUse::Ability, wave_go, c.0 as i64)])
 }
 
 fn wave_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -904,10 +912,11 @@ fn sac_pick(g: &Game, p: PlayerId) -> Option<PermId> {
 /// chosen creature instead. The AI casts it as the defender, after blocks, when the attack is dangerous
 /// (`sac_defend`); damage is redirected in combat (`sac_active`, `sac_payoff`).
 fn sac_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let chosen = if crate::human::is_human(g, p) {
-        ctx.target.filter(|&t| live(g, t) && g.perm(t).owner == p) // their target (human::specs)
-    } else {
-        sac_pick(g, p)
+    // "target creature you control": the one chosen as it was cast (taken and not changed, it is not the new
+    // controller's, and nothing happens)
+    let chosen = match ctx.target {
+        Some(t) => Some(t).filter(|&t| live(g, t) && g.player(p).perms.contains(&t) && g.is_creature(t)),
+        None => sac_pick(g, p),
     };
     if let Some(t) = chosen {
         g.t0c.sac = Some((p, t, g.turn_stamp()));
@@ -966,9 +975,8 @@ fn sac_defend(
     atk: &mut Vec<PermId>,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    use crate::engine::cast::{castable, on_cast};
+    use crate::engine::cast::castable;
     use crate::engine::mana::cost_of;
-    use crate::engine::stack::counter_window;
     if !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") || g.t0c.sac.is_some_and(|x| x.2 == g.turn_stamp())
     {
         return Ok(());
@@ -1000,11 +1008,11 @@ fn sac_defend(
         g.player_mut(d).hand.remove(i);
     }
     crate::glog!(g, "  {} casts Heroic Sacrifice", pname(g, d));
-    on_cast(g, d, c)?;
-    if counter_window(g, d, c, 4.0, vec![])? {
-        sac_resolve(g, d, c, &Ctx::default())?;
+    let aimed = Ctx { target: Some(t), ..Ctx::default() };
+    if let Some((who, now)) = cast_window(g, d, c, "hand", aimed, 4.0, vec![])? {
+        sac_resolve(g, who, c, &now)?;
+        g.player_mut(d).gy.push(c);
     }
-    g.player_mut(d).gy.push(c);
     Ok(())
 }
 

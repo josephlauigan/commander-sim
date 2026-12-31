@@ -9,7 +9,7 @@
 
 use super::{choices, legal};
 use crate::flow::Res;
-use crate::hooks::{Action, Opt, PlanFn};
+use crate::hooks::{Action, CardOptionsFn, CardUse, Opt, PlanFn};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Game;
 
@@ -31,137 +31,95 @@ fn timing_ok(g: &Game, p: PlayerId, c: CardId) -> bool {
     legal::instant_speed(g, p, c) || legal::sorcery_timing(g, p).is_none()
 }
 
-/// Pithing Needle (or Phyrexian Revoker) names card c: the activated abilities of c, in any zone, can't be activated
-fn needled(g: &Game, c: CardId) -> bool {
-    crate::impls::t6_stax::needle_stops(g, &g.db.get(c).name)
-}
-
-/// a hook option that is an activated ability (unearth, cycling ...) and not a way to cast the card
-/// an activated ability of the card, not a way to cast it
-pub fn activated_label(label: &str) -> bool {
-    let l = label.to_lowercase();
-    if l.starts_with("cast ") {
-        return false;
+/// what an option does with its card without casting it (None: it casts the card)
+pub fn use_of(o: &Opt) -> Option<CardUse> {
+    match o.act {
+        Some(Action::Use { how, .. }) => Some(how),
+        _ => None,
     }
-    // Whole mechanic words: a card name such as Cyclonic Rift is not cycling.
-    let mechanic = l.split(|c: char| !c.is_ascii_alphabetic()).any(|w| {
-        matches!(
-            w,
-            "unearth"
-                | "encore"
-                | "cycling"
-                | "cycle"
-                | "landcycling"
-                | "plainscycling"
-                | "islandcycling"
-                | "swampcycling"
-                | "mountaincycling"
-                | "forestcycling"
-                | "plainscycle"
-                | "channel"
-                | "transmute"
-        )
-    });
-    mechanic
-        || matches!(
-            l.as_str(),
-            "put talon gates onto the battlefield"
-                | "put it onto the battlefield ({4}, at instant speed)"
-                | "radiant solar (discard: venture, gain 3)"
-                | "return reassembling skeleton"
-                | "{1}{b}: return it to the battlefield tapped"
-                | "gryff's boon (graveyard)"
-                | "multani (graveyard)"
-                | "otharri, suns' glory (return from the graveyard)"
-                | "return crown of skemfar to hand"
-                | "postmortem professor (return)"
-                | "earthquake dragon: back to hand"
-        )
-        || label == crate::impls::exigent_doom::LABEL
 }
 
-/// a card whose cast asks the person (specs.rs) and whose hand hook is only the AI's plan for that cast. Dizzy Spell
-/// (transmute) and Razorgrass Ambush (its land face) have another way from the hand besides.
-fn own_cast_only(g: &Game, c: CardId) -> bool {
-    let name = &g.db.get(c).name;
-    crate::impls::vivi_cards::ai_own_options(g, c)
-        || super::specs::spec(name).is_some()
-            && !matches!(&**name, "Dizzy Spell" | "Razorgrass Ambush // Razorgrass Field")
+/// may p take option `o` of card c (in `zone`) now: the timing and the locks of what it does
+fn open_use(g: &Game, p: PlayerId, c: CardId, zone: &str, o: &Opt) -> bool {
+    let how = use_of(o);
+    let sorcery = || legal::sorcery_timing(g, p).is_none();
+    let timing = match how {
+        None | Some(CardUse::Suspend) => timing_ok(g, p, c), // at the card's own casting speed
+        Some(CardUse::Ability) => true,
+        Some(CardUse::Foretell) => g.active == Some(p),
+        Some(CardUse::SorceryAbility | CardUse::Plot | CardUse::Land) => sorcery(),
+    };
+    // (the engine's cast functions ask too, but only after the payment)
+    timing && crate::engine::cast::use_allowed(g, p, c, zone, how)
 }
 
-/// All hand-activation entry points check the same restrictions before spending costs.
-pub(crate) fn hand_activation_problem(g: &Game, p: PlayerId, c: CardId, label: &str) -> Option<String> {
-    if activated_label(label) && needled(g, c) {
+/// What a card's hook offers. A hook also judges when the AI would take a play (after combat, at the end of a turn): a
+/// person is offered the uses of the card whenever the rules let them (`open_use`), so a use the hook only offers
+/// at another time is taken too. (A cast is offered as the hook offers it now.)
+fn in_any_phase(g: &mut Game, f: CardOptionsFn, c: CardId, p: PlayerId) -> Res<Vec<Opt>> {
+    let mut out = f(g, c, p, Some(false))?;
+    for post in [Some(true), None] {
+        let seen: Vec<CardUse> = out.iter().filter_map(use_of).collect();
+        out.extend(f(g, c, p, post)?.into_iter().filter(|o| use_of(o).is_some_and(|how| !seen.contains(&how))));
+    }
+    Ok(out)
+}
+
+/// Why p can't activate an ability of card c (`how` is what the option does with the card). Every hand-activation entry
+/// point asks this before a cost is paid; a cast, a special action and a land drop are never stopped by it.
+pub(crate) fn hand_activation_problem(g: &Game, p: PlayerId, c: CardId, how: Option<CardUse>) -> Option<String> {
+    if !how.is_some_and(CardUse::activated) {
+        return None;
+    }
+    if crate::impls::t6_stax::needle_stops(g, &g.db.get(c).name) {
         return Some(format!(
             "Pithing Needle or Phyrexian Revoker names {}: its activated abilities can't be activated.",
             g.db.get(c).name
         ));
     }
-    if activated_label(label)
-        && (needled(g, c) || crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g))
-    {
-        Some(format!("{}'s activated abilities can't be activated.", g.db.get(c).name))
-    } else {
-        None
-    }
+    (crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g))
+        .then(|| format!("{}'s activated abilities can't be activated.", g.db.get(c).name))
 }
 
 /// The hook options for a card in p's hand, as (label, option).
 pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) else { return Ok(vec![]) };
-    if own_cast_only(g, c) {
-        return Ok(vec![]); // its own cast asks the person (specs.rs); the hook is only the AI's plan for that cast
+    // (a card whose two halves or modes a person is asked about as they cast it: the hook is only the AI's plan)
+    if crate::impls::vivi_cards::ai_own_options(g, c) {
+        return Ok(vec![]);
     }
-    // a "can't cast spells" effect (Conqueror's Flail) leaves the activated abilities: cycling and channel
-    let silenced = crate::engine::values::silenced(g, p);
-    // cycling and channel are activated abilities from the hand: any time the person has priority, not only at the
-    // card's own casting speed
-    let on_time = timing_ok(g, p, c);
-    let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
+    let mut offered = in_any_phase(g, f, c, p)?;
+    if super::specs::spec(&g.db.get(c).name).is_some() {
+        // its own cast asks the person (specs.rs): the hook's casts are only the AI's plan for that cast; a use of the
+        // card that isn't a cast (Razorgrass Field as a land, Dizzy Spell's transmute) is offered
+        offered.retain(|o| use_of(o).is_some());
+    }
+    let mut out: Vec<(String, Opt)> = offered
         .into_iter()
-        .filter(|o| o.act.is_some() && !plain_cast(o, c) && hand_activation_problem(g, p, c, &o.label).is_none())
-        .filter(|o| (on_time && !silenced) || instant_ability(&o.label))
+        .filter(|o| o.act.is_some() && !plain_cast(o, c) && open_use(g, p, c, "hand", o))
         .map(|o| (named(g, c, &o.label), o))
         .collect();
-    if out.is_empty() && on_time && !silenced {
-        out.extend(forced_hand(g, c));
+    if out.is_empty() {
+        out.extend(forced_hand(&g.db.get(c).name, c).filter(|(_, o)| open_use(g, p, c, "hand", o)));
     }
     Ok(out)
-}
-
-/// a hook option that is cycling or channel: an activated ability of a card in the hand, at instant speed
-fn instant_ability(label: &str) -> bool {
-    let l = label.to_lowercase();
-    l.contains("cycling") || l.contains("channel") || l.contains("exile this card")
 }
 
 /// The hook options for a card in p's graveyard. `normal`: the person can already cast it the usual way (so its
 /// plain cast is left out).
 pub fn gy_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.gy_options) else { return Ok(vec![]) };
-    let (on_time, silenced) = (timing_ok(g, p, c), crate::engine::values::silenced(g, p));
-    let options = f(g, c, p, Some(false))?;
-    // an ability is not cast: "can't cast" does not stop it, and most of these may be used at any time
-    let usable = |g: &Game, label: &str| {
-        let timing = if activated_label(label) { on_time || !sorcery_ability(label) } else { on_time && !silenced };
-        timing && hand_activation_problem(g, p, c, label).is_none()
-    };
-    let mut out: Vec<(String, Opt)> = options
+    // (an ability is not cast: "can't cast" does not stop it, and most of these may be used at any time: `open_use`)
+    let offered = in_any_phase(g, f, c, p)?;
+    let mut out: Vec<(String, Opt)> = offered
         .into_iter()
-        .filter(|o| o.act.is_some() && !plain_cast(o, c) && usable(g, &o.label))
+        .filter(|o| o.act.is_some() && !plain_cast(o, c) && open_use(g, p, c, "gy", o))
         .map(|o| (named(g, c, &o.label), o))
         .collect();
     if out.is_empty() {
-        out.extend(forced_gy(g, c).filter(|(_, o)| usable(g, &o.label)));
+        out.extend(forced_gy(&g.db.get(c).name, c).filter(|(_, o)| open_use(g, p, c, "gy", o)));
     }
     Ok(out)
-}
-
-/// the graveyard abilities that are used only as a sorcery (unearth and encore by their rules, Gryff's Boon by its text)
-fn sorcery_ability(label: &str) -> bool {
-    let l = label.to_lowercase();
-    l.split(|c: char| !c.is_ascii_alphabetic()).any(|w| matches!(w, "unearth" | "encore"))
-        || l == "gryff's boon (graveyard)"
 }
 
 /// The hook options of land l.
@@ -183,7 +141,8 @@ pub fn land_alts(g: &mut Game, p: PlayerId, l: PermId) -> Res<Vec<(String, Opt)>
 
 /// Does the card have a hook the person's menus should look at? (a cheap test for the page)
 pub fn hand_hook(g: &Game, c: CardId) -> bool {
-    !own_cast_only(g, c) && g.registry.get(c).is_some_and(|i| i.hand_options.is_some())
+    // (`hand_alts` sorts out a card that specs.rs casts)
+    !crate::impls::vivi_cards::ai_own_options(g, c) && g.registry.get(c).is_some_and(|i| i.hand_options.is_some())
 }
 pub fn gy_hook(g: &Game, c: CardId) -> bool {
     g.registry.get(c).is_some_and(|i| i.gy_options.is_some())
@@ -194,7 +153,7 @@ pub fn land_hook(g: &Game, l: PermId) -> bool {
 
 /// Run one hook option for the person. Ok(None) when it was done (or the person backed out); else why not.
 pub fn run(g: &mut Game, p: PlayerId, c: CardId, o: &Opt) -> Res<Why> {
-    if let Some(why) = hand_activation_problem(g, p, c, &o.label) {
+    if let Some(why) = hand_activation_problem(g, p, c, use_of(o)) {
         return Ok(Some(why));
     }
     let Some(a) = &o.act else { return Ok(None) };
@@ -230,10 +189,15 @@ fn forced(label: &str, f: PlanFn, arg: i64) -> (String, Opt) {
     (label.to_string(), Opt { utility: 0.0, label: label.to_string(), act: Some(Action::Plan { f, arg }) })
 }
 
-fn forced_hand(g: &Game, c: CardId) -> Option<(String, Opt)> {
+/// `forced` for an activated ability that may be used at any time
+fn ability(label: &str, f: PlanFn, arg: i64) -> (String, Opt) {
+    (label.to_string(), Opt::uses(0.0, label.to_string(), CardUse::Ability, f, arg))
+}
+
+fn forced_hand(name: &str, c: CardId) -> Option<(String, Opt)> {
     use crate::impls::{bulk_white, kefka, sheoldred};
     let n = c.0 as i64;
-    Some(match &*g.db.get(c).name {
+    Some(match name {
         "Exalted Angel" | "Forum Familiar" | "Unyielding Gatekeeper" | "Exit Specialist" => {
             forced("cast it face down for {3} (morph / disguise)", bulk_white::cast_down, n)
         }
@@ -252,25 +216,29 @@ fn forced_hand(g: &Game, c: CardId) -> Option<(String, Opt)> {
     })
 }
 
-fn forced_gy(g: &Game, c: CardId) -> Option<(String, Opt)> {
+fn forced_gy(name: &str, c: CardId) -> Option<(String, Opt)> {
     use crate::impls::{kefka, t3};
     let n = c.0 as i64;
-    Some(match &*g.db.get(c).name {
+    Some(match name {
         "Demonic Embrace" => {
             forced("cast it from your graveyard (pay 3 life, discard a card)", super::cards::embrace_person, n)
         }
         "Scarlet Spider, Kaine" => {
             forced("mayhem {B}: cast it from your graveyard (discarded this turn)", kefka::mayhem_go, n)
         }
-        "Reassembling Skeleton" => forced("{1}{B}: return it to the battlefield tapped", t3::skeleton_go, n),
-        "Earthquake Dragon" => forced("Earthquake Dragon: back to hand", crate::impls::t45_miirym::earthquake_go, n),
-        "Multani, Yavimaya's Avatar" => forced("Multani (graveyard)", crate::impls::partials::multani_go, n),
-        "Crown of Skemfar" => forced("return Crown of Skemfar to hand", crate::impls::t12_lathril::crown_go, n),
+        "Reassembling Skeleton" => ability("{1}{B}: return it to the battlefield tapped", t3::skeleton_go, n),
+        "Earthquake Dragon" => ability("Earthquake Dragon: back to hand", crate::impls::t45_miirym::earthquake_go, n),
+        "Multani, Yavimaya's Avatar" => ability("Multani (graveyard)", crate::impls::partials::multani_go, n),
+        "Crown of Skemfar" => ability("return Crown of Skemfar to hand", crate::impls::t12_lathril::crown_go, n),
         "Otharri, Suns' Glory" => {
-            forced("Otharri, Suns' Glory (return from the graveyard)", crate::impls::t12_isshin::otharri_return, n)
+            ability("Otharri, Suns' Glory (return from the graveyard)", crate::impls::t12_isshin::otharri_return, n)
         }
-        "Postmortem Professor" => forced("Postmortem Professor (return)", kefka::professor_go, n),
-        "Archfiend of Sorrows" => forced("unearth Archfiend of Sorrows", crate::impls::partials::archfiend_go, n),
+        "Postmortem Professor" => ability("Postmortem Professor (return)", kefka::professor_go, n),
+        "Archfiend of Sorrows" => {
+            let label = "unearth Archfiend of Sorrows";
+            let go = crate::impls::partials::archfiend_go;
+            (label.to_string(), Opt::uses(0.0, label.to_string(), CardUse::SorceryAbility, go, n))
+        }
         _ => return None,
     })
 }
@@ -300,36 +268,37 @@ fn forced_land(g: &Game, l: PermId) -> Option<(String, Opt)> {
 }
 
 #[cfg(test)]
-mod label_tests {
-    use super::activated_label;
+mod use_tests {
+    // (the two label tests of the merged branch, on the options themselves: what an option does is `CardUse`, not words
+    // in its label. Radiant Solar and Gryff's Boon say so in their own hooks: practice_rings_probe)
+    use super::{forced_gy, forced_hand, use_of};
+    use crate::hooks::CardUse;
+    use crate::ids::CardId;
+
     #[test]
     fn cast_descriptions_are_not_activated_abilities() {
-        for label in [
-            "Cyclonic Rift (overloaded)",
-            "cast it and put it onto the battlefield",
-            "cast Unearth",
-            "cast it face down for {3} (morph / disguise)",
-            "Demonic Embrace (graveyard)",
-            "escape Uro",
-            "Twinned Vision (flashback)",
-            "Rona, Sheoldred's Faithful (graveyard, discarding two cards)",
-        ] {
-            assert!(!activated_label(label), "{label}");
+        let hand = ["Exalted Angel", "Susurian Voidborn", "Haliya, Guided by Light", "Perigee Beckoner"];
+        for name in hand {
+            assert!(use_of(&forced_hand(name, CardId(0)).unwrap().1).is_none(), "{name}");
+        }
+        for name in ["Demonic Embrace", "Scarlet Spider, Kaine"] {
+            assert!(use_of(&forced_gy(name, CardId(0)).unwrap().1).is_none(), "{name}");
         }
     }
+
     #[test]
-    fn nonkeyword_hand_and_graveyard_activations_are_recognized() {
-        for label in [
-            "Radiant Solar (discard: venture, gain 3)",
-            "return Reassembling Skeleton",
-            "{1}{B}: return it to the battlefield tapped",
-            "Gryff's Boon (graveyard)",
-            "Multani (graveyard)",
-            "Otharri, Suns' Glory (return from the graveyard)",
-            "return Crown of Skemfar to hand",
-            "Postmortem Professor (return)",
+    fn nonkeyword_graveyard_activations_are_recognized() {
+        for name in [
+            "Reassembling Skeleton",
+            "Earthquake Dragon",
+            "Multani, Yavimaya's Avatar",
+            "Crown of Skemfar",
+            "Otharri, Suns' Glory",
+            "Postmortem Professor",
+            "Archfiend of Sorrows",
         ] {
-            assert!(activated_label(label), "{label}");
+            let how = use_of(&forced_gy(name, CardId(0)).unwrap().1);
+            assert!(how.is_some_and(CardUse::activated), "{name}");
         }
     }
 }

@@ -74,10 +74,6 @@ fn is_equipment_card(g: &Game, c: CardId) -> bool {
     g.db.get(c).has_subtype("equipment")
 }
 
-fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
-}
-
 /// the Equipment attached to m (all of its controller's)
 pub fn equipment_on(g: &Game, m: PermId) -> Vec<PermId> {
     g.player(owner(g, m))
@@ -191,10 +187,7 @@ pub fn best_holder_from(g: &Game, p: PlayerId, source: crate::cards::Colors) -> 
 }
 
 fn metalcraft(g: &Game, p: PlayerId) -> bool {
-    // three or more artifacts: the Treasure, Food, Clue and Blood tokens (counters on the player) are artifacts too
-    let pl = g.player(p);
-    let tokens = (pl.treasures + pl.foods + pl.clues + pl.bloods) as usize;
-    pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() + tokens >= 3
+    crate::engine::values::artifact_count(g, p) >= 3
 }
 
 /// the equip cost of Equipment e (printed `base`) onto creature m, with the cards that change it; {0} for the first
@@ -625,7 +618,18 @@ fn squire_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     let Some((e, to)) = squire_target(g, p, src) else { return Ok(false) };
     g.perm_mut(src).tapped = true;
-    if ability_window(g, p, Some(src), "attach Equipment", Some(5.0), Some(to))? && live(g, e) && live(g, to) {
+    let mut to = to;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "attach Equipment",
+        Some(5.0),
+        crate::engine::stack::aim(&mut to, crate::engine::stack::rule::yours(p))
+            .map(crate::engine::stack::Aim::one_of_more),
+    )? && live(g, e)
+        && live(g, to)
+    {
         attach(g, e, to);
     }
     Ok(true)
@@ -887,7 +891,7 @@ fn snuffler_sacrifice(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> 
         return Ok(());
     }
     let artifact = match what {
-        Sacrificed::Perm(m) => g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)),
+        Sacrificed::Perm(m) => crate::engine::values::ptypes(g, m).has(Types::ARTIFACT),
         Sacrificed::Token(k) => matches!(&*k, "Treasure" | "Food" | "Clue"),
         Sacrificed::Card(_) => false,
     };
@@ -966,6 +970,7 @@ pub fn zack_sacrifice_with(g: &mut Game, src: PermId, p: PlayerId, target: i64, 
         Some(e) => vec![e],
         None => max_by(&all, |e| pval(g, e)).into_iter().collect(),
     };
+    let at = std::cell::Cell::new(t);
     crate::engine::zones::die(g, src, intern("sac"))?; // Zack is sacrificed as a cost: it happens first
     crate::engine::stack::ability_run_w(
         g,
@@ -974,10 +979,10 @@ pub fn zack_sacrifice_with(g: &mut Game, src: PermId, p: PlayerId, target: i64, 
         None,
         "sacrifice: indestructible",
         Some(8.0),
-        Some(t),
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::yours(p)),
         0.0,
         |g, is_copy| {
-            let mut t = t;
+            let mut t = at.get();
             if is_copy && crate::human::is_human(g, p) {
                 // "you may choose a new target for the copy": another creature you control
                 let now: Vec<PermId> =
@@ -1150,7 +1155,7 @@ pub fn cmd_stays_in_hand(g: &Game, owner: PlayerId) -> bool {
 /// with metalcraft (counting the piece about to be cast), Ardenn on the battlefield (re-attaches every combat) and
 /// Kor Outfitter in hand (attaches on entering) make equips free.
 fn equip_engine(g: &Game, p: PlayerId) -> (bool, u32) {
-    let artifacts = g.player(p).perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count();
+    let artifacts = crate::engine::values::artifact_count(g, p);
     let puresteel = creature_named(g, p, "Puresteel Paladin").is_some() && artifacts + 1 >= 3;
     let ardenn = creature_named(g, p, "Ardenn, Intrepid Archaeologist").is_some();
     let outfitter = in_hand(g, p, "Kor Outfitter");
@@ -1585,11 +1590,12 @@ fn forge_move(g: &Game, p: PlayerId, unbl: &[PermId], atk: &[PermId]) -> Option<
             continue; // already on an attacker: leave it
         }
         let gain = equip_gain(g, e);
-        let Some(t) =
-            max_by(&unbl.iter().copied().filter(|&t| g.perm(e).attached != Some(t)).collect::<Vec<_>>(), |t| {
-                holder_score(g, t)
-            })
-        else {
+        let holders: Vec<PermId> = unbl
+            .iter()
+            .copied()
+            .filter(|&t| g.perm(e).attached != Some(t) && crate::engine::stack::may_equip(g, p, e, t))
+            .collect();
+        let Some(t) = max_by(&holders, |t| holder_score(g, t)) else {
             continue;
         };
         let cost = equip_cost(g, p, e, t, base);
@@ -1661,5 +1667,5 @@ pub fn register_gaps(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 /// a spell aimed at a player's face that holds Judgment of Alexander and could answer it: the spell gets a round of
 /// priority even when nobody else would answer it (`cast::cast_card`)
 pub fn judgment_watch(g: &Game, ctx: &crate::state::Ctx) -> bool {
-    ctx.face.is_some_and(|q| !g.humans.any() && !judgment_up(g, q) && judgment_in_hand(g, q).is_some())
+    ctx.face.is_some_and(|q| !judgment_up(g, q) && judgment_in_hand(g, q).is_some())
 }

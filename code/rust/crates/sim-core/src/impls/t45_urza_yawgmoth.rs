@@ -56,6 +56,7 @@ use crate::engine::life::{check_state, gain};
 use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::engine::values::{epow, etgh, has_type, pval, stopped};
 use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, Tokens, die, enter, make_tokens, max_by};
@@ -65,7 +66,6 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, QUIET, Ready, Supply, mana_sink};
 use crate::impls::line_check::{self as check, Takes};
 use crate::impls::partials::at_once;
-use crate::impls::t5::is_artifact;
 use crate::state::{Ctx, DataKey, Game, Perm, PermData, Step, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
@@ -299,7 +299,7 @@ fn unwinding_clock(g: &mut Game, p: PlayerId) {
             }
         }
         for l in g.player(q).lands.clone() {
-            if g.perm(l).tapped && !g.perm(l).phased && g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT) {
+            if g.perm(l).tapped && !g.perm(l).phased && crate::engine::values::ptypes(g, l).has(Types::ARTIFACT) {
                 g.perm_mut(l).tapped = false;
             }
         }
@@ -323,7 +323,23 @@ pub fn welding_jar(g: &mut Game, m: PermId) -> Res<bool> {
     let Some(jar) = all_named(g, p, JAR).into_iter().find(|&j| j != m) else { return Ok(false) };
     let label = format!("Welding Jar: regenerate {}", g.perm(m).name);
     die(g, jar, intern("sac"))?;
-    if !ability_window(g, p, Some(jar), &label, Some(pval(g, m)), Some(m))? || !g.perm(m).on_bf {
+    let (dying, mut m) = (m, m);
+    if !ability_window(
+        g,
+        p,
+        Some(jar),
+        &label,
+        Some(pval(g, m)),
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::artifact),
+    )? || !g.perm(m).on_bf
+    {
+        return Ok(false);
+    }
+    if m != dying {
+        // (moved on the stack: the shield is the new target's, and what was being destroyed is destroyed)
+        let turn = Val::Stamp(g.turn_stamp());
+        g.perm_mut(m).data.set(DataKey::RegenShield, turn);
+        crate::glog!(g, "    {} regenerates the next time it would be destroyed (Welding Jar)", g.perm(m).name);
         return Ok(false);
     }
     crate::engine::zones::regenerated(g, m);
@@ -381,7 +397,7 @@ fn padeem_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 }
 
 fn mv(g: &Game, m: PermId) -> u32 {
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc)
+    crate::engine::values::mv_of(g, m)
 }
 
 /// your upkeep: draw if you control the artifact with the greatest mana value (or one tied for it)
@@ -493,16 +509,9 @@ fn charge(g: &Game, l: PermId) -> i64 {
     g.perm(l).data.int(DataKey::Charge)
 }
 
-fn artifacts_of(g: &Game, p: PlayerId) -> u32 {
-    let pl = g.player(p);
-    let perms = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() as u32;
-    let lands = pl.lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT)).count() as u32;
-    perms + lands + pl.treasures
-}
-
 /// 12+: {U},{T}: {U} for each artifact you control (net: one less, for the {U} it costs); else {T}: {U}
 fn uthros_mana(g: &Game, p: PlayerId, l: PermId) -> u32 {
-    if charge(g, l) >= 12 { artifacts_of(g, p).saturating_sub(1).max(1) } else { 1 }
+    if charge(g, l) >= 12 { crate::engine::values::artifact_count(g, p).saturating_sub(1).max(1) } else { 1 }
 }
 
 /// station as a sorcery: the strongest untapped creature that won't attack this turn (after combat, or summoning sick)

@@ -95,13 +95,12 @@ fn named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
 }
 
 fn card_has(g: &Game, m: PermId, t: Types) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(t))
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 /// a permanent that is an artifact (a card's type, or an artifact token)
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    card_has(g, m, Types::ARTIFACT) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
+    card_has(g, m, Types::ARTIFACT)
 }
 
 /// p's live creatures
@@ -194,7 +193,7 @@ fn intervention_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
     let mut ts: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m))
+        .filter(|&m| crate::engine::values::may_target(g, p, cols, m))
         .filter(|&m| (is_artifact(g, m) || card_has(g, m, Types::ENCHANTMENT)) && pval(g, m) >= 1.5)
         .collect();
     ts.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
@@ -267,10 +266,26 @@ fn intervention_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-fn intervention_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+/// the AI's mode and targets as it casts Heliod's Intervention (`intervention_go` names the mode: `Ctx::rem_kind`)
+pub(crate) fn intervention_picks(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
     if ctx.rem_kind == Some("destroy") {
         let cands = intervention_targets(g, p, c);
-        let targets = crate::engine::ward::pick_n(g, p, &cands, ctx.x.max(0) as usize);
+        let ts = crate::engine::ward::pick_n(g, p, &cands, ctx.x.max(0) as usize);
+        (vec![0], ts.into_iter().map(|m| (Some(m), None)).collect())
+    } else {
+        (vec![1], vec![(None, Some(p))])
+    }
+}
+
+fn intervention_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if ctx.modes.as_deref() == Some(&[0]) {
+        let targets: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
+        // every ward is settled before the first thing is destroyed
         crate::engine::damage::with_targets(g, p, &targets, |g| {
             for &m in &targets {
                 if live(g, m) {
@@ -279,8 +294,8 @@ fn intervention_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<
             }
             Ok(())
         })?;
-    } else {
-        gain(g, p, 2 * ctx.x.max(0))?;
+    } else if let Some(q) = ctx.slots.iter().find_map(|x| x.1) {
+        gain(g, q, 2 * ctx.x.max(0))?;
     }
     Ok(intern("gy"))
 }

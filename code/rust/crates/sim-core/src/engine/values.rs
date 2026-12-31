@@ -15,15 +15,20 @@ use crate::tag::Tag;
 // ------------------------------------------------------------------ the cards really in a hand
 /// The cards really in p's hand. The engine holds some exiled cards in the hand so that the usual cast logic reaches
 /// them: "you may play it this turn" cards (`impulse`: Ragavan's, Urabrask's, Khans'), Prosper's and the like
-/// (`impulse_long`), and cards taken from another player (`stolen`, Ragavan's; `agent_ids`, Opposition Agent's). They are
-/// in exile as far as the rules go: effects that count "cards in your hand", the maximum hand size, a wheel's draw
+/// (`impulse_long`), cards taken from another player (`stolen`, Ragavan's; `agent_ids`, Opposition Agent's), and cards
+/// on an adventure (`adv_done`). They are in exile as far as the rules go: effects that count "cards in your hand", the maximum hand size, a wheel's draw
 /// count and the like read this, not `hand`. (Code that moves or discards cards still works on `hand`.)
 ///
 /// The marks are by card id, one entry per exiled object, so a card id held both really and in exile hides only as many
 /// copies as are exiled (`exiled_copies`): the last copies met in hand order.
 pub fn hand_proper(g: &Game, p: PlayerId) -> Vec<crate::ids::CardId> {
     let pl = g.player(p);
-    if pl.impulse.is_empty() && pl.impulse_long.is_empty() && pl.stolen.is_empty() && pl.agent_ids.is_empty() {
+    if pl.adv_done.is_empty()
+        && pl.impulse.is_empty()
+        && pl.impulse_long.is_empty()
+        && pl.stolen.is_empty()
+        && pl.agent_ids.is_empty()
+    {
         return pl.hand.clone();
     }
     // copies of each id still to hide, worked out the first time the id is met
@@ -54,13 +59,19 @@ pub fn exiled_copies(g: &Game, p: PlayerId, c: crate::ids::CardId) -> usize {
     let pl = g.player(p);
     let played = pl.impulse.iter().filter(|&&x| x == c).count() + pl.impulse_long.iter().filter(|x| x.0 == c).count();
     let agent = pl.agent_ids.iter().filter(|&&x| x == c).count();
-    played.max(agent).max(pl.stolen.contains_key(&c) as usize)
+    let adventure = pl.adv_done.iter().filter(|&&x| x == c).count();
+    played.max(agent).max(adventure).max(pl.stolen.contains_key(&c) as usize)
 }
 
 /// how many cards p really has in hand (`hand_proper`)
 pub fn hand_count(g: &Game, p: PlayerId) -> usize {
     let pl = g.player(p);
-    if pl.impulse.is_empty() && pl.impulse_long.is_empty() && pl.stolen.is_empty() && pl.agent_ids.is_empty() {
+    if pl.adv_done.is_empty()
+        && pl.impulse.is_empty()
+        && pl.impulse_long.is_empty()
+        && pl.stolen.is_empty()
+        && pl.agent_ids.is_empty()
+    {
         return pl.hand.len();
     }
     hand_proper(g, p).len()
@@ -125,9 +136,32 @@ pub fn card_tag(g: &Game, m: PermId, t: Tag) -> bool {
 /// m is an artifact: an artifact card (also as a copy gives it the type, or a Spacecraft with enough charge), or a token
 /// made as an artifact (a Construct, a Thopter, Wurmcoil Engine's Wurms, Liquimetal Torque's land)
 pub fn is_artifact_perm(g: &Game, m: PermId) -> bool {
-    // a face-down permanent is a 2/2 creature and nothing else (CR 708.2), whatever its card is
-    !g.perm(m).data.truthy(DataKey::Facedown)
-        && (chars::card_types(g, m).has(crate::cards::Types::ARTIFACT) || crate::impls::t5::is_artifact(g, m))
+    chars::card_types(g, m).has(crate::cards::Types::ARTIFACT)
+}
+
+/// p's artifact permanents on the battlefield, each once (an animated land sits in both lists)
+pub fn artifact_perms(g: &Game, p: PlayerId) -> impl Iterator<Item = PermId> + '_ {
+    let pl = g.player(p);
+    let lands = pl.lands.iter().filter(|m| !pl.perms.contains(m));
+    pl.perms
+        .iter()
+        .chain(lands)
+        .copied()
+        .filter(move |&m| g.perm(m).on_bf && !g.perm(m).phased && is_artifact_perm(g, m))
+}
+
+/// how many artifacts p controls, the one count every reader uses (Karn, Mox Opal, affinity, metalcraft): the artifact
+/// permanents (cards, tokens, artifact lands, Liquimetal Torque's marks) and the tokens the engine keeps as numbers on
+/// the player (Treasure, Food, Clue, Blood, and the one Incubator)
+pub fn artifact_count(g: &Game, p: PlayerId) -> u32 {
+    (artifact_perms(g, p).count() as u32).saturating_add(artifact_tokens(g, p))
+}
+
+/// the artifact tokens p has that the engine keeps as numbers: Treasure, Food, Clue, Blood, and the one Incubator
+pub fn artifact_tokens(g: &Game, p: PlayerId) -> u32 {
+    let pl = g.player(p);
+    let tokens = [pl.treasures, pl.foods, pl.clues, pl.bloods, u32::from(pl.incubator > 0)];
+    tokens.iter().fold(0, |n, &t| n.saturating_add(t))
 }
 
 pub fn card_name(g: &Game, m: PermId) -> Option<&str> {
@@ -162,6 +196,16 @@ pub use crate::engine::chars::{ALL_TYPES, NONCREATURE_TYPES, maskwood};
 /// m's subtypes (lower case): `chars::subtypes`
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     chars::subtypes(g, m)
+}
+
+/// the mana value of a permanent: 0 for a token with no card, and for a face-down permanent, which has no mana cost
+/// (CR 708.2a; a copy of a face-down permanent copies that too)
+pub fn mv_of(g: &Game, m: PermId) -> u32 {
+    let x = g.perm(m);
+    if x.data.truthy(DataKey::Facedown) {
+        return 0;
+    }
+    x.cd.map_or(0, |c| g.db.get(c).cmc)
 }
 
 /// m's card types, including those a copy has in addition: `chars::card_types`
@@ -207,10 +251,8 @@ pub fn ward_legends(g: &Game, p: PlayerId) -> Vec<PermId> {
         .filter(|&m| {
             let x = g.perm(m);
             !x.phased
-                && x.cd.is_some_and(|c| {
-                    let d = g.db.get(c);
-                    d.tag(Tag::Leg) && (g.is_creature(m) || d.types.has(crate::cards::Types::ARTIFACT))
-                })
+                && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Leg))
+                && (g.is_creature(m) || ptypes(g, m).has(crate::cards::Types::ARTIFACT))
         })
         .collect()
 }
@@ -250,6 +292,20 @@ pub fn untargetable(g: &Game, m: PermId) -> bool {
 /// (the keyword, Lightning Greaves, Whispersilk Cloak) and protection from one of them. Hexproof does not stop it.
 pub fn untargetable_by_its_controller(g: &Game, m: PermId, source: Colors) -> bool {
     crate::impls::zur::untargetable_by_you(g, m) || equipped(g, m, Tag::Cloak) || protected_from(g, m, source)
+}
+
+/// may `caster`'s spell or ability, from a source of these colours, target permanent m (CR 702.11, 702.16, 702.18)?
+/// Their own: shroud and protection stop it, hexproof doesn't; anyone else's: hexproof does too
+pub fn may_target(g: &Game, caster: PlayerId, source: Colors, m: PermId) -> bool {
+    let x = g.perm(m);
+    if !x.on_bf || x.phased {
+        return false;
+    }
+    if x.owner == caster {
+        !untargetable_by_its_controller(g, m, source)
+    } else {
+        !untargetable(g, m) && !protected_from(g, m, source) && !crate::impls::tymna_cards::hexproof_from(g, m, source)
+    }
 }
 
 /// q can't be the target of opponents' spells and abilities (Shalai, Voice of Plenty; shroud stops them too)
@@ -540,7 +596,7 @@ pub fn pval(g: &Game, m: PermId) -> f64 {
     if !g.auras.is_empty() && cd.creature {
         v += 1.5 * cardcode::own_auras_on(g, m) as f64; // removing it takes the Auras too
     }
-    if cd.types.has(crate::cards::Types::PLANESWALKER) {
+    if ptypes(g, m).has(crate::cards::Types::PLANESWALKER) {
         let loy = x.loyalty.unwrap_or(0) as f64;
         v = v.max(3.0 + 0.4 * loy + if x.is_cmd { 2.0 } else { 0.0 } + 5.0 * cardcode::ult_pressure(g, m).min(1.2));
     }

@@ -5,7 +5,7 @@
 //! - Chance for Glory: your creatures gain indestructible; an extra turn you lose at the end of. Cast only for a win.
 //! - Trouble in Pairs: opponents' extra turns are skipped (`skips_extra_turn`, read by `turn::run_extra_turns`); the
 //!   draw on an opponent's two-creature attack at you, second draw or second spell each turn.
-//! - Wear // Tear: destroy an artifact or an enchantment; fused, both (the {W} paid as it resolves).
+//! - Wear // Tear: destroy an artifact or an enchantment; fused, both (the {W} paid as it is cast from the hand).
 //! - Angelic Skirmisher: each combat, first strike, vigilance or lifelink for your creatures until end of turn.
 //! - Battle Angels of Tyr: the three "more than each other player" rewards on combat damage (myriad is the engine's).
 //! - Bruna, the Fading Light: the cast trigger returns an Angel or Human creature card from your graveyard.
@@ -189,23 +189,63 @@ fn is_ench(g: &Game, m: PermId) -> bool {
     ptypes(g, m).has(Types::ENCHANTMENT)
 }
 
-/// Wear ({1}{R}): destroy target artifact; Tear ({W}): destroy target enchantment; fuse: both. The AI casts it as
-/// removal at the best opposing artifact or enchantment (tags `rem=destroy tgt=ae`, paying Wear's {1}{R}); as it
-/// resolves, it fuses when the other half has a target worth it and {W} is open (the fused {1}{R}{W} in all). Left
-/// out: Tear alone costs {1}{R} here, not {W}.
-fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let Some(t) = ctx.target.filter(|&t| live(g, t) && (is_art(g, t) || is_ench(g, t))) else { return Ok("gy") };
+pub(crate) const WEAR_TEAR: &str = "Wear // Tear";
+
+/// Wear // Tear's other half, announced as the spell is cast from the hand (CR 601.2c, 702.102a): its {W} is paid then
+/// too, so the spell on the stack is fused whoever controls it, and so are copies of it. A person says whether to fuse;
+/// the AI does when the other half has a target worth it
+pub(crate) fn fuse_second(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+    let Some(t) = ctx.target.filter(|_| ctx.perms.is_empty()) else { return Ok(()) };
     let first_art = is_art(g, t);
-    apply_removal(g, Some(p), t, "destroy", Some(c))?;
-    let other: Vec<PermId> = g
-        .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| live(g, m) && m != t && !untargetable(g, m) && !indestructible(g, m))
+    let cols = g.db.get(c).colors;
+    let cands: Vec<PermId> = g
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| live(g, m) && m != t && crate::engine::values::may_target(g, p, cols, m))
         .filter(|&m| if first_art { is_ench(g, m) } else { is_art(g, m) })
         .collect();
-    if let Some(b) = max_by(&other, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
-        && can_pay_spell(g, p, c, 0, "W", false)
-        && pay_spell(g, p, c, 0, "W", false)?
+    // A fused spell cast without paying its mana cost waives both halves (CR 702.102d).
+    let free = g.mana_spent == 0 || crate::engine::mana::x_free(g, p, c);
+    if cands.is_empty() || (!free && !can_pay_spell(g, p, c, 0, "W", false)) {
+        return Ok(());
+    }
+    let second = if crate::human::is_human(g, p) {
+        let prompt = "Wear // Tear: fuse it (+{W})? Destroy which with the other half?";
+        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, Some("don't fuse"))?
+    } else {
+        let theirs: Vec<PermId> =
+            cands.into_iter().filter(|&m| g.perm(m).owner != p && !indestructible(g, m)).collect();
+        max_by(&theirs, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
+    };
+    if let Some(second) = second {
+        let spent = (g.mana_spent, g.mana_colored);
+        if free || pay_spell(g, p, c, 0, "W", false)? {
+            if !free {
+                g.mana_spent += spent.0;
+                g.mana_colored |= spent.1;
+            }
+            ctx.perms.push(second);
+        }
+    }
+    Ok(())
+}
+
+/// Wear ({1}{R}): destroy target artifact; Tear ({W}): destroy target enchantment; fuse: both. The AI casts it as
+/// removal at the best opposing artifact or enchantment (tags `rem=destroy tgt=ae`, paying Wear's {1}{R}). Left out:
+/// Tear alone costs {1}{R} here, not {W}.
+fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let Some(t) = ctx.target else { return Ok("gy") };
+    let first_art = is_art(g, t);
+    let cols = g.db.get(c).colors;
+    let legal = |g: &Game, m: PermId| live(g, m) && crate::engine::values::may_target(g, p, cols, m);
+    if legal(g, t) && (is_art(g, t) || is_ench(g, t)) {
+        apply_removal(g, Some(p), t, "destroy", Some(c))?;
+    }
+    if let Some(&b) = ctx.perms.first()
+        && legal(g, b)
+        && if first_art { is_ench(g, b) } else { is_art(g, b) }
     {
         crate::glog!(g, "    {} fuses Wear // Tear: {} too", pname(g, p), g.perm(b).name);
         apply_removal(g, Some(p), b, "destroy", Some(c))?;
@@ -632,7 +672,16 @@ fn stronghold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    if ability_window_card(g, p, g.perm(l).card(), "+2/+0, vigilance and haste", None, Some(m))? && live(g, m) {
+    let mut m = m;
+    if ability_window_card(
+        g,
+        p,
+        g.perm(l).card(),
+        "+2/+0, vigilance and haste",
+        None,
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::creature),
+    )? && live(g, m)
+    {
         let x = g.perm_mut(m);
         x.eot_pt = (x.eot_pt.0 + 2, x.eot_pt.1);
         grant(g, m, "vigilance");
@@ -679,7 +728,16 @@ fn sunhome_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    if ability_window_card(g, p, g.perm(l).card(), "double strike", None, Some(m))? && live(g, m) {
+    let mut m = m;
+    if ability_window_card(
+        g,
+        p,
+        g.perm(l).card(),
+        "double strike",
+        None,
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::creature),
+    )? && live(g, m)
+    {
         grant(g, m, "double strike");
         crate::glog!(g, "    {} gains double strike (Sunhome)", g.perm(m).name);
     }
@@ -755,7 +813,7 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !found {
         return Ok(true);
     }
-    g.last_x = 0;
+
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
     crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "lib", ctx)?;
