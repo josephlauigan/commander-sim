@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested. (The pool deck `korvold-jund-sacrifice` is a different list with its own folder.)
 
-**List:** `decklists/JD/korvold_treasure_hoard.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). B/R/G, Bracket 4, 36 lands. **Tiers:** t4 and t5 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 51 `have`, 29 `proxy`, none missing (basics excluded); confirmed 2026-12-30 (JD's own tagged list).
+**List:** `decklists/JD/korvold_treasure_hoard.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). B/R/G, Bracket 4, 36 lands. **Tiers:** t4 and t5 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 53 `have`, 27 `proxy`, none missing (basics excluded); confirmed 2026-12-30 (JD's own tagged list).
 
 ## Plan (what the deck is meant to do)
 - **Engine:** Treasure makers and multipliers; each Treasure sacrificed draws a card and grows Korvold.
@@ -13,6 +13,14 @@ The deck's living list of strengths and weaknesses and what was tested. (The poo
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Tested
+
+### 2026-12-30 (later): Lash of the Balrog, Grub's Command (JD's choice, from JD's leftover cards; list change only, not simulated)
+- **Swaps:** Infernal Grasp => Lash of the Balrog (slot for slot; {B} and a creature, or {4}{B}); Assassin's Trophy => Grub's Command (removal for removal, mana value 2 => 5, so not slot for slot).
+- **Jobs lost:** an instant that destroys any permanent: answers to an enchantment 3 => 2 (33% => 23% to see one in 12 cards); two instants become sorceries. **Jobs gained:** a sacrifice that draws with Korvold; a copy of Dockside Extortionist with a removal in one cast.
+- **Counts:** removal 6 => 6, instants 12 => 10, average mana value 2.94 => 2.97; every draft minimum holds with no number changed.
+- **Ownership:** both out were proxies, both in are JD's own (no printing given yet for Grub's Command). Proxies 29 => 27. **Spellbook:** refetched, 3 included and 176 near-misses, unchanged.
+- **Engine facts (after the verdict):** Grub's Command is Partial (the Goblin copy and the +1/+1 and haste modes are not modeled); open for JD, not accepted.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck korvold` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ### 2026-12-30: Atsushi, the Blazing Sky => Big Score (JD's choice; list change only, not simulated)
 - **Why:** JD traded the foil Atsushi and owns Big Score.

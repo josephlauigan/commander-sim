@@ -524,7 +524,7 @@ const REVIEWED = [
   ['retired_arzakon', '!keep', 'Plains', 'Mox Diamond', 'Arcane Signet', 'Tinker', 'Doomsday', 'Near-Death Experience', 'Pact of Negation'],
   ['retired_arzakon', '!ship', 'Island', 'Plains', 'Hallowed Fountain', 'Mana Crypt', 'Tinker', 'Pact of Negation', 'Force of Will'],
   ['retired_arzakon', '!keep', 'Swamp', 'Plains', 'Sol Ring', 'Diabolic Intent', 'Silence', 'Pact of Negation', 'Near-Death Experience'],
-  ['tymna_esior', '!keep', 'Talisman of Hierarchy', 'City of Shadows', 'Replenish', 'The Queen of Dale', 'Gifts Ungiven', 'The Eldest Reborn', "Hall of Heliod's Generosity"],
+  ['tymna_esior', '!keep', 'Talisman of Hierarchy', 'City of Shadows', 'Replenish', 'The Queen of Dale', 'Gifts Ungiven', 'Elspeth Conquers Death', "Hall of Heliod's Generosity"],
   ['tymna_esior', 'ship', 'City of Shadows', 'Sol Ring', 'Arcane Signet', 'Talisman of Hierarchy', 'Entomb', 'Replenish', 'Test of Endurance'],
   ['tymna_esior', '!ship', 'Talisman of Hierarchy', 'Island', 'Swamp', 'Rhystic Study', "Hall of Heliod's Generosity", 'Cyclonic Rift', 'Elspeth Conquers Death'],
   ['noctis', 'ship', 'Solemn Simulacrum', 'Imotekh the Stormlord', 'Arcane Denial', 'Deadly Dispute', 'Swamp', 'Talisman of Dominance', 'Talisman of Progress'],

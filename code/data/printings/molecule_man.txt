@@ -5,7 +5,7 @@
 1 Ashnod's Altar (cmm) 368
 1 Bag of Holding (m20) 222
 1 Basalt Monolith (3ed) 235
-1 Blasting Station (plst) 5DN-107
+1 Belbe's Portal (nem) 127
 1 Blightsteel Colossus (mbs) 99
 1 Bonders' Enclave (fic) 376
 1 Cavern of Souls (2x2) 402

@@ -63,15 +63,15 @@ source = "guide: The packages; FINDINGS 2026-12-14"
 [[deck.tymna_esior.invariant]]
 name = "Graveyard fuel"
 count = "cards"
-cards = ["The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix", "Tymaret Calls the Dead", "The Restoration of Eiganjo // Architect of Restoration", "Cemetery Tampering", "Entomb", "Attunement", "Frantic Search", "Gifts Ungiven"]
-min = 10
+cards = ["Elspeth Conquers Death", "The Cruelty of Gix", "Tymaret Calls the Dead", "The Restoration of Eiganjo // Architect of Restoration", "Cemetery Tampering", "Entomb", "Attunement", "Frantic Search", "Gifts Ungiven"]
+min = 9
 why = "Replenish does nothing until enchantments are in the graveyard."
-source = "guide: The packages (Graveyard fuel); FINDINGS 2026-12-12"
+source = "guide: The packages (Graveyard fuel); FINDINGS 2026-12-12; min 10 to 9 when JD cut The Eldest Reborn, 2026-12-30"
 
 [[deck.tymna_esior.invariant]]
 name = "Protection for the go turn"
 count = "cards"
-cards = ["Counterspell", "Force of Will", "Fierce Guardianship", "Dovin's Veto", "Silence", "Abeyance", "Grand Abolisher", "Samut, Tyrant of Naktamun"]
+cards = ["Counterspell", "Force of Will", "Fierce Guardianship", "Dovin's Veto", "Silence", "Orim's Chant", "Abeyance", "Grand Abolisher", "Samut, Tyrant of Naktamun"]
 min = 8
 why = "A counterspell on the Replenish turn is a named weakness."
 source = "guide: At a glance (Weak to), Protect the spell; FINDINGS 2026-12-21 (Abeyance)"
@@ -137,7 +137,7 @@ source = "guide: At a glance, The packages (Two-cast artifacts)"
 [[deck.noctis.invariant]]
 name = "Graveyard fill"
 count = "cards"
-cards = ["Entomb", "Unmarked Grave", "Forbidden Alchemy", "Fact or Fiction", "Alpharael, Dreaming Acolyte", "Kitsa, Otterball Elite", "Emry, Lurker of the Loch"]
+cards = ["Entomb", "Unmarked Grave", "Fact or Fiction", "Alpharael, Dreaming Acolyte", "Kitsa, Otterball Elite", "Emry, Lurker of the Loch"]
 min = 5
 why = "Noctis needs artifacts in the graveyard."
 source = "guide: At a glance (The engine), The packages (Graveyard fill)"
@@ -340,7 +340,7 @@ source = "guide: Weak to, Protecting the engine; floor confirmed by JD 2026-12-2
 [[deck.molecule_man.invariant]]
 name = "Sacrifice outlets"
 count = "cards"
-cards = ["Altar of Dementia", "Blasting Station", "Helm of Possession", "Ashnod's Altar"]
+cards = ["Altar of Dementia", "Helm of Possession", "Ashnod's Altar"]
 min = 3
 why = "They turn Scions and Spawn into mana, damage, mill or a stolen creature."
 source = "guide: The packages (sacrifice outlets); floor confirmed by JD 2026-12-26"

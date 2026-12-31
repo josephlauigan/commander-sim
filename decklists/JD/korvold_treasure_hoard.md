@@ -45,7 +45,10 @@ A black-red-green deck that makes Treasures, spends them, and is paid each time.
   - **Breeches** plays cards from the top of each opponent's library that a Pirate damages; Ragavan, Lannery Storm, Dockside and Pitiless Plunderer are Pirates too.
 - **Tutors (5):** Demonic Tutor, Vampiric Tutor, Worldly Tutor, Gamble, Tainted Pact.
 - **Cards:** Yawgmoth's Bargain, Night's Whisper, Deadly Dispute, Big Score, Eternal Witness, and Korvold himself.
-- **Removal (6) and sweepers (2):** Snuff Out, Infernal Grasp, Terminate, Assassin's Trophy, Beast Within, Chaos Warp; Blasphemous Act and Toxic Deluge.
+- **Removal (6) and sweepers (2):** Snuff Out, Lash of the Balrog, Terminate, Grub's Command, Beast Within, Chaos Warp; Blasphemous Act and Toxic Deluge.
+  - **Lash of the Balrog** ({B} sorcery): destroy a creature. The extra cost is {4} or a creature, and sacrificing the creature draws a card with Korvold out.
+  - **Grub's Command** ({3}{B}{R} sorcery) does two of four things: destroy an artifact or creature; copy one of your Goblins (Dockside Extortionist is the best; Breeches, Grenzo and Kiki-Jiki are legendary, so you keep only one); give a player's creatures +1/+1 and haste; or mill five cards and take the Goblins.
+  - **Only Beast Within and Chaos Warp** answer an enchantment or a planeswalker, so keep one for that.
 - **Protection (4):** Hexing Squelcher (your spells can't be countered), Lightning Greaves, Conqueror's Flail (no spells from opponents on your turn), Heroic Intervention.
 - **Ramp (7) and rocks (6):** Birds of Paradise, Bloom Tender, Wood Elves, Sakura-Tribe Elder, Nature's Lore, Farseek, Cultivate; Mana Crypt, Sol Ring, Lotus Petal, Arcane Signet, Fellwar Stone, Chromatic Lantern. Sakura-Tribe Elder and Lotus Petal also draw a card with Korvold out.
 
@@ -100,14 +103,14 @@ A black-red-green deck that makes Treasures, spends them, and is paid each time.
 
 | Colour | Lands (of 36) | Pips in nonland costs |
 | --- | --- | --- |
-| Red | 18 | 28 |
+| Red | 18 | 29 |
 | Black | 17 | 19 |
-| Green | 17 | 19 |
+| Green | 17 | 18 |
 
 - **Green first:** the ramp needs it on turn one or two. Red is the main colour after that, with {R}{R} in four cards and {R}{R}{R} for Kiki-Jiki.
 - **Nature's Lore and Wood Elves** find Overgrown Tomb, Stomping Ground, Cinder Glade or a Forest. **Farseek** finds Blood Crypt, Overgrown Tomb, Stomping Ground or Cinder Glade by their other type.
 - **Treasure Vault** makes X Treasures for {X}{X}, and its own sacrifice draws with Korvold.
-- **Average mana value** of the nonland cards: 2.94.
+- **Average mana value** of the nonland cards: 2.97.
 
 ---
 
@@ -133,9 +136,9 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 
 **Enchantments (6).** Black Market Connections, Doubling Season, Goblin Bombardment, Revel in Riches, Sneak Attack, Yawgmoth's Bargain
 
-**Instants (12).** Assassin's Trophy, Beast Within, Big Score, Chaos Warp, Deadly Dispute, Heroic Intervention, Infernal Grasp, Snuff Out, Tainted Pact, Terminate, Vampiric Tutor, Worldly Tutor
+**Instants (10).** Beast Within, Big Score, Chaos Warp, Deadly Dispute, Heroic Intervention, Snuff Out, Tainted Pact, Terminate, Vampiric Tutor, Worldly Tutor
 
-**Sorceries (9).** Blasphemous Act, Cultivate, Demonic Tutor, Farseek, Gamble, Nature's Lore, Night's Whisper, Seize the Day, Toxic Deluge
+**Sorceries (11).** Blasphemous Act, Cultivate, Demonic Tutor, Farseek, Gamble, Grub's Command, Lash of the Balrog, Nature's Lore, Night's Whisper, Seize the Day, Toxic Deluge
 
 **Lands (36).** Blood Crypt, Cinder Glade, Command Tower, Dragonskull Summit, Exotic Orchard, 6 Forest, Game Trail, Karplusan Forest, Llanowar Wastes, Luxury Suite, 7 Mountain, Overgrown Tomb, Rootbound Crag, Stomping Ground, Sulfurous Springs, 7 Swamp, Treasure Vault, Undergrowth Stadium, Woodland Cemetery
 
@@ -146,7 +149,6 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 ```
 1 Academy Manufactor
 1 Arcane Signet
-1 Assassin's Trophy
 1 Beast Within
 1 Big Score
 1 Birds of Paradise
@@ -176,14 +178,15 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Goblin Bombardment
 1 Goldspan Dragon
 1 Grenzo, Havoc Raiser
+1 Grub's Command
 1 Hellkite Tyrant
 1 Heroic Intervention
 1 Hexing Squelcher
-1 Infernal Grasp
 1 Karplusan Forest
 1 Kiki-Jiki, Mirror Breaker
 1 Korvold, Fae-Cursed King
 1 Kura, the Boundless Sky
+1 Lash of the Balrog
 1 Lightning Greaves
 1 Llanowar Wastes
 1 Lotus Petal

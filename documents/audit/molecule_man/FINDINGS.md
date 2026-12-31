@@ -2,12 +2,12 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/molecule_man_eldrazi.md` (`ulamog_eldrazi.md` until 2026-12-17), registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 32 land slots (27 nonbasic lands and 5 Wastes), 14 mana artifacts, 17 Eldrazi creatures, five Game Changers. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 (JD's own tagged list); 75 `have`, 20 `proxy`, no missing (basics excluded), none provisional.
+**List:** `decklists/JD/molecule_man_eldrazi.md` (`ulamog_eldrazi.md` until 2026-12-17), registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 32 land slots (27 nonbasic lands and 5 Wastes), 14 mana artifacts, 17 Eldrazi creatures, five Game Changers. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 (JD's own tagged list); 76 `have`, 19 `proxy`, no missing (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** colourless mana (rocks, the Urza lands, Wastes) and five cost reducers (Eye of Ugin, Urza's Incubator, Ugin, the Ineffable, Conduit of Ruin, It That Heralds the End) make the {10}-{13} Eldrazi castable around turn five or six (an estimate, not measured).
 - **Wins:** Ulamog, the Infinite Gyre, Kozilek, Butcher of Truth and the other annihilators; cast triggers that resolve even if countered; damage from colourless creatures entering (Glaring Fleshraker) and the infinite lines under Rule 0; All Is Dust and Ugin, the Spirit Dragon sweeping coloured permanents while the deck's colourless ones stay.
-- **Recast engine (2026-12-12):** tutors (Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal) find the next big Eldrazi; sacrifice outlets (Altar of Dementia, Blasting Station, Helm of Possession, Ashnod's Altar, Eldrazi Monument) turn Scions and Spawn into a mill, damage, a stolen creature or {C}{C}; Spawnbed Protector, Portal to Phyrexia and Artisan of Kozilek bring creatures back; Planetarium of Wan Shi Tong and three scry and surveil lands dig for the tutors.
+- **Recast engine (2026-12-12):** tutors (Eye of Ugin, Conduit of Ruin, Sanctum of Ugin, Planar Portal, Phyrexian Portal) find the next big Eldrazi; sacrifice outlets (Altar of Dementia, Helm of Possession, Ashnod's Altar, Eldrazi Monument) turn Scions and Spawn into a mill, damage, a stolen creature or {C}{C}; Spawnbed Protector, Portal to Phyrexia and Artisan of Kozilek bring creatures back; Planetarium of Wan Shi Tong and three scry and surveil lands dig for the tutors.
 - **Rule 0:** eight Commander Spellbook variants (`code/data/spellbook/molecule_man.json`): Basalt Monolith with Forsaken Monument (4131-4547) or Rings of Brighthearth (4131-4235); Grim Monolith with both (2585-4235-4547); Sensei's Divining Top with Ugin, the Ineffable and Mystic Forge or Echoes of Eternity (985-2604-5078, 2604-5078-5642); Top with Glaring Fleshraker and Mystic Forge or Echoes of Eternity (985-5078-5705, 5078-5642-5705); Spawnsire of Ulamog with Ashnod's Altar (2034-2143).
 
 - **Free casts (2026-12-14):** Molecule Man is the commander: nonland cards in hand have miracle {0}, so the first card drawn each turn (any turn) is cast for {0} with its cast trigger. Stack a titan on top with Sensei's Divining Top, Scroll Rack or Conduit of Ruin; an instant-speed draw on an opponent's turn (Endbringer, The One Ring, Bonders' Enclave, War Room, Top) can give a second free cast each turn cycle. The titan sacrifice and recursion engine stays the main plan; Molecule Man feeds it free titans, free fodder and free recasts. All the ramp stays as the backup if he is answered.
@@ -16,6 +16,14 @@ The deck's living list of strengths and weaknesses and what was tested.
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Tested
+
+### 2026-12-30 (later): Belbe's Portal (JD's choice, from JD's leftover cards; list change only, not simulated)
+- **Swap:** Blasting Station => Belbe's Portal (mana value 3 => 5). A package change: a sacrifice outlet for a way to put a titan from hand onto the battlefield.
+- **Job lost:** one of four outlets (41% => 33% to see one in 12 cards), the only one that deals damage, and with it the kill from Basalt Monolith, Forsaken Monument and Kozilek's Command. Rocket Launcher and Spawnsire of Ulamog with Ashnod's Altar and Glaring Fleshraker still turn infinite mana into damage. **Job gained:** a second use for a titan stuck in hand, beside Scroll Rack, at instant speed and past counterspells; it gives no cast trigger.
+- **Counts:** sacrifice outlets 4 => 3, now at the confirmed minimum of 3; artifacts 40 => 40; every other recorded minimum unchanged. Game Changers 5.
+- **Ownership:** Blasting Station was a proxy; the Portal is JD's own. 76 have, 19 proxy. **Spellbook:** refetched, 8 included and 36 near-misses, unchanged.
+- **Engine facts (after the verdict):** Belbe's Portal is Unmodeled; open for JD, not accepted.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck molecule_man` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ### 2026-12-30: Blightsteel Colossus and Rings of Brighthearth (JD's choice; list change only, not simulated)
 - **Swaps:** Ulamog's Dreadsire => Blightsteel Colossus (a big threat for a big threat, mana value 10 => 12); Helm of the Host => Rings of Brighthearth (package change). Both cards out were proxies and both in are JD's own. Darksteel Colossus stays (JD), so two Colossi share the tutors.

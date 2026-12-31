@@ -999,7 +999,6 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// Empty since the walker-fixes task (2026-11-04): the eight planeswalker / Blightspeaker gaps are fixed
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
-    "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
     "noctis: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 in the Jin-Gitaxias list, in the Noctis list since 2026-12-27: the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
     "lurrus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
     "korvold: Goldspan Dragon (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the attack/target Treasure trigger resolves without asking the person; cause not investigated, open for JD (not accepted).
@@ -1081,6 +1080,14 @@ const UNPROBED: &[(&str, &str)] = &[
     (
         "tymna_esior: Parallax Wave",
         "Unmodeled: fading, exile and linked leave-the-battlefield returns are absent; open for JD (not accepted)",
+    ),
+    (
+        "molecule_man: Belbe's Portal",
+        "found 2026-12-30 (JD put it in the Molecule Man list): Unmodeled: its {3}, {T} ability is absent; open for JD (not accepted)",
+    ),
+    (
+        "noctis: Karn, Living Legacy",
+        "found 2026-12-30 (JD put it in the Noctis list): Unmodeled: its loyalty abilities are absent; open for JD (not accepted)",
     ),
     (
         "molecule_man: Helm of Possession",

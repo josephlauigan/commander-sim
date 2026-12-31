@@ -62684,6 +62684,85 @@
    "spell_prio": false
   },
   {
+   "name": "Grub's Command",
+   "types": "S",
+   "generic": 3,
+   "pips": "BR",
+   "tags": {
+    "rem": "destroy",
+    "tgt": "cap"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "modal",
+       "choose": 2,
+       "modes": [
+        [
+         {
+          "do": "destroy",
+          "what": {
+           "sel": "target",
+           "filter": {
+            "type": "ac"
+           },
+           "upto": false
+          }
+         }
+        ],
+        [
+         {
+          "do": "mill",
+          "n": 5,
+          "who": "target_player"
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "mill"
+   ],
+   "subtypes": [
+    "goblin"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "BR",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [
+    "• create a token that's a copy of target goblin you control",
+    "• creatures target player controls get +1/+1 and gain haste until end of turn",
+    "• target player",
+    "• puts each goblin card milled this way into their hand"
+   ],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": true,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Gruesome Realization",
    "types": "S",
    "generic": 1,

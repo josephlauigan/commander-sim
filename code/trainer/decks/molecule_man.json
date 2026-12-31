@@ -38,7 +38,7 @@
     {
       "id": "free",
       "name": "Free casts and top setup",
-      "what": "Molecule Man and the cards that choose or cast the top of your library.",
+      "what": "Molecule Man, Belbe's Portal and the cards that choose or cast the top of your library.",
       "feeds": {
         "titan": "With a titan on top, Molecule Man casts it for {0} when you draw it.",
         "draw": "Sensei's Divining Top and Scroll Rack choose what you draw next."
@@ -319,25 +319,25 @@
       "without": "Both endless mana lines are gone."
     },
     {
-      "name": "Blasting Station",
+      "name": "Belbe's Portal",
       "qty": 1,
-      "cost": "{3}",
-      "mv": 3,
+      "cost": "{5}",
+      "mv": 5,
       "type": "Artifact",
-      "text": "{T}, Sacrifice a creature: This artifact deals 1 damage to any target.\nWhenever a creature enters, you may untap this artifact.",
-      "job": "fodder",
+      "text": "As this artifact enters, choose a creature type.\n{3}, {T}: You may put a creature card of the chosen type from your hand onto the battlefield.",
+      "job": "free",
       "also": [
-        "answer"
+        "titan"
       ],
       "quiz": true,
-      "role": "Turns creatures into 1 damage each, and can untap whenever a creature enters.",
+      "role": "Name Eldrazi: for {3} it puts a titan from your hand onto the battlefield, at any time.",
       "partners": [
-        "Glaring Fleshraker",
-        "Spawnbed Protector",
-        "Spawnsire of Ulamog"
+        "Ulamog, the Infinite Gyre",
+        "Kozilek, Butcher of Truth",
+        "Rings of Brighthearth"
       ],
-      "bad": "With no new creatures entering it works once per turn cycle.",
-      "without": "One fewer sacrifice outlet that deals damage."
+      "bad": "The titan is not cast, so its cast trigger does not happen.",
+      "without": "A titan stuck in hand waits for Scroll Rack or full mana."
     },
     {
       "name": "Blightsteel Colossus",
@@ -1220,7 +1220,7 @@
       "role": "A land that turns into a 2/2 with every creature type for {1}.",
       "partners": [
         "Ashnod's Altar",
-        "Blasting Station",
+        "Altar of Dementia",
         "Swiftfoot Boots"
       ],
       "bad": "If it dies or is sacrificed as a creature, you lose a land.",
@@ -1859,7 +1859,7 @@
       "partners": [
         "Glaring Fleshraker",
         "Ashnod's Altar",
-        "Blasting Station"
+        "Altar of Dementia"
       ],
       "bad": "Seven mana for one small body is slow.",
       "without": "One fewer use for spare mana."

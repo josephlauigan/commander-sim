@@ -214,25 +214,23 @@
       "without": "You lose a land that can save a commander from removal."
     },
     {
-      "name": "Shark Typhoon",
+      "name": "Orim's Chant",
       "qty": 1,
-      "cost": "{5}{U}",
-      "mv": 6,
-      "type": "Enchantment",
-      "text": "Whenever you cast a noncreature spell, create an X/X blue Shark creature token with flying, where X is that spell's mana value.\nCycling {X}{1}{U} ({X}{1}{U}, Discard this card: Draw a card.)\nWhen you cycle this card, create an X/X blue Shark creature token with flying.",
-      "job": "fill",
-      "also": [
-        "board"
-      ],
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Kicker {W} (You may pay an additional {W} as you cast this spell.)\nTarget player can't cast spells this turn. If this spell was kicked, creatures can't attack this turn.",
+      "job": "protect",
+      "also": [],
       "quiz": true,
-      "role": "Cycle it for a card and a flying Shark, then return it with Replenish.",
+      "role": "One player cannot cast spells this turn. With the kicker, creatures cannot attack either.",
       "partners": [
         "Replenish",
-        "Starfield of Nyx",
-        "City of Shadows"
+        "Donate",
+        "Telepathy"
       ],
-      "bad": "Hard cast it costs six, and makes nothing until your next noncreature spell.",
-      "without": "You lose an instant-speed flier that also stocks the graveyard."
+      "bad": "It stops one player only, and does not stop abilities.",
+      "without": "One fewer cheap way to force Replenish through."
     },
     {
       "name": "Muddle the Mixture",
@@ -372,7 +370,7 @@
       "role": "Every spell costs its caster a card. Your own discards stock the graveyard for Replenish.",
       "partners": [
         "Replenish",
-        "The Eldest Reborn",
+        "Elspeth Conquers Death",
         "Starfield of Nyx"
       ],
       "bad": "It makes you discard too, so it fights the Test of Endurance finish, which waits in your hand.",
@@ -1197,22 +1195,25 @@
       "without": "White and black get less reliable."
     },
     {
-      "name": "Morphic Pool",
+      "name": "Tolaria West",
       "qty": 1,
       "cost": "",
       "mv": 0,
       "type": "Land",
-      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {U} or {B}.",
+      "text": "This land enters tapped.\n{T}: Add {U}.\nTransmute {1}{U}{U} ({1}{U}{U}, Discard this card: Search your library for a card with mana value 0, reveal it, put it into your hand, then shuffle. Transmute only as a sorcery.)",
       "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "Untapped blue or black while two or more opponents remain.",
-      "partners": [
-        "Entomb",
-        "Frantic Search"
+      "also": [
+        "tutor"
       ],
-      "bad": "It makes no white, and enters tapped against a single opponent.",
-      "without": "One fewer blue and black source."
+      "quiz": true,
+      "role": "A blue land that late in the game can be discarded to find any land.",
+      "partners": [
+        "Hall of Heliod's Generosity",
+        "City of Shadows",
+        "Urborg, Tomb of Yawgmoth"
+      ],
+      "bad": "It enters tapped, and the search costs {1}{U}{U} at sorcery speed.",
+      "without": "One fewer blue source, and no way to find Hall of Heliod's Generosity."
     },
     {
       "name": "Mystic Remora",
@@ -1801,25 +1802,25 @@
       "without": "You lose a returnable tutor."
     },
     {
-      "name": "The Eldest Reborn",
+      "name": "Geist of Saint Thalia",
       "qty": 1,
-      "cost": "{4}{B}",
-      "mv": 5,
-      "type": "Enchantment — Saga",
-      "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Each opponent sacrifices a creature or planeswalker of their choice.\nII — Each opponent discards a card.\nIII — Put target creature or planeswalker card from a graveyard onto the battlefield under your control.",
-      "job": "fill",
+      "cost": "{1}{U}",
+      "mv": 2,
+      "type": "Legendary Creature — Spirit Cleric",
+      "text": "Flying\nNoncreature spells you cast cost {1} less to cast.",
+      "job": "mana",
       "also": [
-        "answer"
+        "board"
       ],
       "quiz": true,
-      "role": "A Saga: each opponent sacrifices, then discards, then you reanimate.",
+      "role": "Noncreature spells cost {1} less, and it flies, so it can connect for Tymna.",
       "partners": [
         "Replenish",
-        "Starfield of Nyx",
-        "Entomb"
+        "Pearl Medallion",
+        "Tymna the Weaver"
       ],
-      "bad": "Five mana, and each opponent chooses what to sacrifice.",
-      "without": "You lose a returnable effect that hits all three opponents."
+      "bad": "It dies to any removal, and it does nothing for costs with no generic mana.",
+      "without": "Replenish and the finish cost one more."
     },
     {
       "name": "The Queen of Dale",
@@ -2181,10 +2182,10 @@
         "Sol Ring",
         "Entomb",
         "Replenish",
-        "The Eldest Reborn"
+        "Elspeth Conquers Death"
       ],
       "call": "keep",
-      "plan": "Turn 1: Command Tower and Sol Ring. Turn 2: Swamp and Esior. Turn 3: Flooded Strand for a Plains, then The Eldest Reborn with five mana. Later Entomb a Saga or Court and Replenish.",
+      "plan": "Turn 1: Command Tower and Sol Ring. Turn 2: Swamp and Esior. Turn 3: Flooded Strand for a Plains, then Elspeth Conquers Death with five mana. Later Entomb a Saga or Court and Replenish.",
       "why": "Sol Ring puts a five-mana Saga on turn 3. Replenish can bring it back after it is sacrificed.",
       "open": false
     },
@@ -2257,7 +2258,7 @@
       "cards": [
         "Island",
         "Island",
-        "Morphic Pool",
+        "Tolaria West",
         "Counterspell",
         "Force of Will",
         "Control Magic",
@@ -2357,7 +2358,7 @@
         "Archon of Sun's Grace",
         "Overlord of the Mistmoors",
         "Thassa, Deep-Dwelling",
-        "The Eldest Reborn"
+        "Elspeth Conquers Death"
       ],
       "call": "ship",
       "plan": "Turn 2: Flooded Strand for an Island and Esior. The other five cards cost four or more, and you have two lands.",
@@ -2455,7 +2456,7 @@
         "tutor": "Gifts Ungiven",
         "question": "What do you search for?",
         "options": [
-          "Four cards: Test of Endurance, Illusions of Grandeur, Court of Grace and The Eldest Reborn",
+          "Four cards: Test of Endurance, Illusions of Grandeur, Court of Grace and Elspeth Conquers Death",
           "Four cards: Test of Endurance, Illusions of Grandeur, Donate and Karmic Justice",
           "Only two cards: Test of Endurance and Illusions of Grandeur",
           "Only two cards: Resurgent Belief and Starfield of Nyx"
@@ -2465,7 +2466,7 @@
         "why": "Find exactly two and both must go to your graveyard. Replenish returns both, you go to 55, Teferi's Protection holds it, and Test wins at your upkeep.",
         "wrong": {
           "Four cards: Test of Endurance, Illusions of Grandeur, Donate and Karmic Justice": "The opponent picks which two go to the graveyard. They can leave Test and Illusions in your hand and bin the others, so Replenish returns only Karmic Justice.",
-          "Four cards: Test of Endurance, Illusions of Grandeur, Court of Grace and The Eldest Reborn": "With four cards the opponent can put the Court and the Saga in the graveyard and leave you to hard cast both win cards.",
+          "Four cards: Test of Endurance, Illusions of Grandeur, Court of Grace and Elspeth Conquers Death": "With four cards the opponent can put the Court and the Saga in the graveyard and leave you to hard cast both win cards.",
           "Only two cards: Resurgent Belief and Starfield of Nyx": "Neither win card is in the graveyard, and Replenish cannot return Resurgent Belief."
         },
         "open": false
@@ -2482,7 +2483,7 @@
         "question": "What do you search for?",
         "options": [
           "Replenish, Resurgent Belief, Test of Endurance and Illusions of Grandeur",
-          "Replenish, Resurgent Belief, Court of Grace and The Eldest Reborn",
+          "Replenish, Resurgent Belief, Court of Grace and Elspeth Conquers Death",
           "Replenish, Test of Endurance, Donate and Teferi's Protection",
           "Only Test of Endurance and Illusions of Grandeur"
         ],
@@ -2492,7 +2493,7 @@
         "wrong": {
           "Only Test of Endurance and Illusions of Grandeur": "Both go to the graveyard with nothing to bring them back, open to graveyard hate while you look for Replenish.",
           "Replenish, Test of Endurance, Donate and Teferi's Protection": "If they bin Donate or Teferi's Protection it is gone: nothing returns an instant or sorcery.",
-          "Replenish, Resurgent Belief, Court of Grace and The Eldest Reborn": "It fetches return spells with little to return, and no win card."
+          "Replenish, Resurgent Belief, Court of Grace and Elspeth Conquers Death": "It fetches return spells with little to return, and no win card."
         },
         "open": false
       },
@@ -2567,7 +2568,7 @@
           "Test of Endurance"
         ],
         "mana": "6 open, with two white.",
-        "situation": "Graveyard: Illusions of Grandeur, Leyline of Hope, Court of Grace, The Eldest Reborn. You are at 30 with no protection spell.",
+        "situation": "Graveyard: Illusions of Grandeur, Leyline of Hope, Court of Grace, Elspeth Conquers Death. You are at 30 with no protection spell.",
         "tutor": "",
         "question": "Is it time for Replenish?",
         "options": [

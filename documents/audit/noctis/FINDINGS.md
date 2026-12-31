@@ -7,6 +7,14 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-30 (later): Forbidden Alchemy => Karn, Living Legacy (JD's choice, from JD's leftover cards; list change only, not simulated)
+- **Job lost:** an instant that keeps one card and puts three in the graveyard, with a late flashback. **Job gained:** an artifact entering each turn (a Pactdoll Terror drain, fodder for the Foundry and Sai, blue mana with Urza) that also makes mana for artifact spells and abilities, but not for Noctis. A package change, not slot for slot (mana value 3 => 4).
+- **Considered:** Volrath the Fallen. JD decided against it, and kept Ornithopter.
+- **Counts:** graveyard fill 7 => 6 (minimum 5; 61% => 55% to see one in 12 cards), artifacts 26 => 26 (Karn's tokens not counted), planeswalkers 3 => 4, average nonland mana value 3.05 => 3.06, Game Changers 3. Every recorded minimum holds with no number changed.
+- **Ownership:** both cards are JD's own; Forbidden Alchemy leaves every deck. 84 have, no proxies. **Spellbook:** refetched, 0 included and 52 near-misses, unchanged.
+- **Engine facts (after the verdict):** Karn is Unmodeled; open for JD, not accepted.
+- **KB:** `cardgen find --name NAME --full` for the cards in, out and considered; `cardgen census --deck noctis` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-30: Conjurer's Closet, Mycosynth Lattice and Dread Return (JD's choice; list change only, not simulated)
 - **Swaps:** Archmage of Runes => Conjurer's Closet; Bösium Strip => Mycosynth Lattice; Rewrite Regrets => Dread Return.
 - **Jobs lost:** a card and {1} off for each instant or sorcery; a repeatable graveyard cast of one instant or sorcery for {3}; a return that also makes a Jace token.

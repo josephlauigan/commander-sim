@@ -30,6 +30,7 @@
 1 Flooded Strand (mh3) 353
 1 Force of Will (dmr) 418
 1 Frantic Search (cmm) 632
+1 Geist of Saint Thalia (fra) 299
 1 Gifts Ungiven (2x2) 347
 1 Glacial Fortress (msc) 248
 1 Gleaming Splendor (hob) 239
@@ -38,13 +39,14 @@
 1 Hall of Heliod's Generosity (h1r) 39
 1 Illusions of Grandeur (ice) 79
 1 Ishgard, the Holy See // Faith & Grief (fin) 310
+1 Orim's Chant (mh3) 323
+1 Tolaria West (fut) 173
 2 Island (mdd) 294
 1 Jin-Gitaxias, Progress Tyrant (neo) 513
 1 Karmic Justice (wot) 65
 1 Leyline of Hope (dsk) 369
 1 Mana Confluence (sld) 1012a
 1 Marsh Flats (spg) 110
-1 Morphic Pool (zne) 17
 1 Muddle the Mixture (rav) 60
 1 Mystic Remora (dmr) 420
 1 Mystical Tutor (dmr) 421
@@ -65,7 +67,6 @@
 1 Samut, Tyrant of Naktamun (fra) 220
 1 Sea of Clouds (trc) 399
 1 Seachrome Coast (one) 374
-1 Shark Typhoon (iko) 67
 1 Silence (sld) 7003
 1 Skyclave Apparition (soc) 173
 1 Sol Ring (sld) 2093
@@ -82,7 +83,6 @@
 1 Test of Endurance (jud) 29
 1 Thassa, Deep-Dwelling (sld) 1279
 1 The Cruelty of Gix (dmu) 87
-1 The Eldest Reborn (dom) 90
 1 The Queen of Dale (hob) 217
 1 The Restoration of Eiganjo // Architect of Restoration (neo) 34
 1 The Wind Crystal (fin) 330

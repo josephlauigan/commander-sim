@@ -56,8 +56,8 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
 
 **Emet-Selch of the Third Seat** ({2}{U}{B}, 3/4, Legendary Creature, Elder Wizard). *Spells you cast from your graveyard cost {2} less to cast. Whenever one or more opponents lose life, you may cast target instant or sorcery card from your graveyard. If that spell would be put into your graveyard, exile it instead. Do this only once each turn.* Everything below applies only while he is on the battlefield.
 
-- **The {2} discount covers every graveyard route and removes generic mana only**: Noctis's artifact casts, Emry's, Yawgmoth's Will, Snapcaster
-  Mage and Forbidden Alchemy's flashback. Dread Return's flashback costs no mana, so there is nothing to reduce.
+- **The {2} discount covers every graveyard route and removes generic mana only**: Noctis's artifact casts, Emry's, Yawgmoth's Will and Snapcaster
+  Mage. Dread Return's flashback costs no mana, so there is nothing to reduce.
   - From the graveyard through Noctis, plus 3 life: Pactdoll Terror {1}{B}, Imotekh {B}{B}, Noxious Gearhulk {2}{B}{B}, The Mightstone and Weakstone {3}, Unwinding Clock {2},
     Mycosynth Golem {9} before its affinity, Phyrexian Metamorph {1}{U/P}, Solemn Simulacrum {2}, Myr Battlesphere {5}, Sculpting Steel {1}, Foundry Inspector {1}, Cryogen Relic {U}.
   - Free (plus the 3 life): Mox Opal and Ornithopter (free without him too), Sol Ring, Arcane Signet, the Talismans, Chromatic Star, Ichor Wellspring, Skullclamp.
@@ -97,7 +97,8 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
   - **Urza, Lord High Artificer** ({2}{U}{U}, 1/4): enters with a 0/0 Construct that gets +1/+1 for each artifact we control (an artifact entering, so Pactdoll Terror drains). Tap an untapped artifact we control: {U}, so Thopters, Necron Warriors, Treasures and rocks all make blue mana, summoning sick or not. {5}: shuffle, exile the top card and play it free this turn. He is not an artifact: Noctis cannot recast him.
   - **Foundry Inspector** ({3}, 3/2 artifact creature): artifact spells cost {1} less, graveyard casts included, on top of Emet-Selch's {2}.
   - **Unwinding Clock** ({4} artifact): untap all artifacts we control during each other player's untap step. The rocks pay for a counterspell, removal or Barrin on every opponent's turn; with Urza out every artifact is also {U} on each of those turns; with Gandalf the White out that mana casts artifacts from the graveyard at instant speed. Artifact creatures that attacked untap to block. Noctis can recast it.
-- **A planeswalker for artifacts (1): Tezzeret the Seeker.** (The Theorist is below.)
+- **Planeswalkers for artifacts (2): Tezzeret the Seeker, Karn, Living Legacy.** (The Theorist is below.)
+  - **Karn, Living Legacy** ({4}, loyalty 4, legendary): +1: a tapped Powerstone, an artifact that taps for {C}, which can't pay for nonartifact spells. Each one entering is a Pactdoll Terror drain, a blue mana with Urza out and fodder for the Foundry and Sai; its mana casts artifacts from hand or graveyard and pays for abilities, but not for Noctis. -1: pay any amount of mana, look at that many cards and keep one. -7: an emblem: tap an untapped artifact you control, 1 damage to any target.
   - **Tezzeret the Seeker** ({3}{U}{U}, loyalty 4): +1: untap up to two artifacts (Sol Ring, The Mightstone and Weakstone). -X: put an artifact with mana value X or less from the library onto the battlefield: X of 4 finds Pactdoll Terror, Imotekh, Phyrexian Metamorph or Solemn Simulacrum the turn he lands. -5: our artifacts are 5/5 creatures until end of turn, which turns a board of Thopters, Warriors and rocks into a lethal attack.
 - **Artifact tutors (3): Tezzeret the Seeker, Urza's Saga, Trinket Mage.**
   - **Urza's Saga** (enchantment land): chapter I it taps for {C}; chapter II adds {2}, {T}: a Construct; chapter III puts an artifact with mana cost {0} or {1} onto the battlefield: Sol Ring, Chromatic Star or Skullclamp (Seat of the Synod has no mana cost, so the Saga cannot find it). It is sacrificed after chapter III, so it is a land for about two turns.
@@ -132,10 +133,9 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
   for Pactdoll and Sai. A second cast is worth its 3 life once an engine piece is out, and with Emet-Selch they cost {0}; Sol Ring is the best.
   - **Mox Opal** ({0}, legendary, Game Changer): one mana of any colour while you control three or more artifacts (it counts itself). Trinket Mage, Tezzeret the Seeker and Urza's Saga find it, and Urza, Lord High Artificer taps it for {U} without metalcraft. Noctis recasts it for the 3 life alone.
 - **Free artifact (1): Ornithopter** ({0}, 0/2 flying artifact creature): it does little alone. It turns on Mox Opal, makes a Thopter with Sai, triggers Pactdoll Terror, taps for Urza, and is fodder for the Foundry (a Marionette Apprentice trigger). Noctis recasts it for the 3 life alone; Trinket Mage, Tezzeret and Urza's Saga find it.
-- **Graveyard fill and flow (7): Entomb, Unmarked Grave, Forbidden Alchemy, Alpharael, Kitsa, Fact or Fiction, Liliana, the Last Hope.**
+- **Graveyard fill and flow (6): Entomb, Unmarked Grave, Alpharael, Kitsa, Fact or Fiction, Liliana, the Last Hope.**
   - **Entomb** ({B} instant) and **Unmarked Grave** ({1}{B}, nonlegendary only) put an artifact in the graveyard for Noctis; Entomb alone reaches the legendary Imotekh; either can find the nonlegendary Myr Battlesphere.
-  - **Forbidden Alchemy**: one to hand, three binned; flashback {6}{B}.
-    **Fact or Fiction**: the pile you do not take is ammunition.
+  - **Fact or Fiction**: the pile you do not take is ammunition.
   - **Alpharael** ({1}{U}{B}, 2/3): draw two, then discard two unless you discard an artifact (25 in the deck). **Kitsa, Otterball Elite** ({1}{U}, 1/3 vigilance, prowess, legendary): {T}: draw then discard, which bins an artifact for Noctis; {2}, {T}: copy target instant or sorcery spell you control, only if her power is 3 or greater (she is 1/3 and prowess adds +1/+1 for each noncreature spell cast, so two noncreature spells in a turn, artifacts included, turn it on). A copied Exsanguinate, Toxic Deluge or draw spell is the use.
   - **Liliana, the Last Hope** ({1}{B}{B}, loyalty 3): +1: up to one creature gets -2/-1 until our next turn (kills an X/1); -2: mill two cards, then return a creature card from the graveyard to hand (an artifact creature gets a fresh cast from hand); -7: an emblem that makes Zombies at each of our end steps.
 - **Counters (4): Counterspell, Arcane Denial, An Offer You Can't Refuse, Mindbreak Trap.**
@@ -171,7 +171,6 @@ The estimate below is paper, not simulated. Noctis, Pactdoll Terror, Imotekh and
   finality counter, and with Imotekh each is three artifacts entering. Nonartifact creatures too: Emet-Selch, Blight-Priest. Cast it on your own turn so the sorceries can go.
 - **Emet-Selch's trigger:** once each turn, instants and sorceries, any turn.
 - **Snapcaster Mage** ({1}{U}, flash): once, when it enters. Keep it for Counterspell, Cut Down or Fatal Push at instant speed, or Toxic Deluge in main phase.
-- **Forbidden Alchemy's** own flashback ({6}{B}, {4}{B} with Emet-Selch).
 - **Corpse Dance** ({2}{B} instant, buyback {2}): the top creature card of the graveyard returns with haste, and is exiled at the next end step. Only the top creature counts, so sacrifice or discard the one you want last. Gearhulk, Solemn, Baleful Strix and Myr Battlesphere do their work on entering; sacrifice the creature (Thopter Foundry, Sai, Deadly Dispute, Priest of Yawgmoth, Barrin) before the end step and it stays available. **Dread Return** ({2}{B}{B} sorcery):
   any creature card from your graveyard to the battlefield, with no limit on size: Mycosynth Golem, Myr Battlesphere, Gearhulk, Emet-Selch, Imotekh, Urza. Its flashback costs no mana: sacrifice three creatures (Thopters, Myr, Necron Warriors), and each one that goes to the graveyard triggers Marionette Apprentice and Susurian Voidborn. A Dread Return milled or discarded is as good as one in hand. Each artifact card leaving the graveyard triggers Imotekh.
 
@@ -227,7 +226,7 @@ Sample hands:
 - **No drain piece:** Pactdoll Terror, with Tezzeret the Seeker (X of 4) or Entomb. **Pactdoll and Blight-Priest but no Imotekh:** Tezzeret (X of 4), or Entomb (legendary).
 - **Emet-Selch dead:** Dread Return. With three spare creatures out, Entomb for Dread Return itself and flash it back.
 - **Short of mana:** Trinket Mage, Urza's Saga or Tezzeret (X of 1) for Sol Ring. **Short of cards with tokens out:** Skullclamp, with the same three.
-- **A big X or a big turn:** Exsanguinate, or Yawgmoth's Will with artifacts in the graveyard (no card in the list searches for either, so dig with Fact or Fiction and Forbidden Alchemy).
+- **A big X or a big turn:** Exsanguinate, or Yawgmoth's Will with artifacts in the graveyard (no card in the list searches for either, so dig with Fact or Fiction and Karn's -1).
 - **A wipe is the plan:** Toxic Deluge (X of 2 spares Noctis) before Damnation.
 - **The table has counters or wipes:** Mindbreak Trap, Counterspell, Arcane Denial.
 - **A threat on their side:** Cut Down, Fatal Push, Anguished Unmaking; Gearhulk or The Mightstone and Weakstone for a creature.
@@ -255,7 +254,7 @@ Sample hands:
 - **Instant removal:** Cut Down, Fatal Push, Anguished Unmaking.
 - **Deadly Dispute** in response to removal or an edict. **Barrin** in response to exile, a tuck or a steal.
 - **Snapcaster Mage** in response or at an end step, flashing back a counter or removal spell. **Emet-Selch's trigger** on an opponent's turn: sacrifice an artifact with Marionette Apprentice or Susurian Voidborn out.
-- **Card flow at their end step:** Forbidden Alchemy, Fact or Fiction, Entomb, Corpse Dance.
+- **Card flow at their end step:** Fact or Fiction, Entomb, Corpse Dance.
 
 ### Common mistakes
 
@@ -333,9 +332,9 @@ Engines to name at Rule 0:
 
 **Enchantments (1).** Smothering Tithe
 
-**Instants (12).** An Offer You Can't Refuse, Anguished Unmaking, Arcane Denial, Corpse Dance, Counterspell, Cut Down, Deadly Dispute, Entomb, Fact or Fiction, Fatal Push, Forbidden Alchemy, Mindbreak Trap
+**Instants (11).** An Offer You Can't Refuse, Anguished Unmaking, Arcane Denial, Corpse Dance, Counterspell, Cut Down, Deadly Dispute, Entomb, Fact or Fiction, Fatal Push, Mindbreak Trap
 
-**Planeswalkers (3).** Liliana the Last Hope, Tezzeret the Seeker, The Theorist Jace Beleren
+**Planeswalkers (4).** Karn Living Legacy, Liliana the Last Hope, Tezzeret the Seeker, The Theorist Jace Beleren
 
 ## Import list (100)
 
@@ -366,7 +365,6 @@ Engines to name at Rule 0:
 1 Fact or Fiction
 1 Fatal Push
 1 Feed the Swarm
-1 Forbidden Alchemy
 1 Foundry Inspector
 1 Gandalf the White
 1 Gix, Yawgmoth Praetor
@@ -375,6 +373,7 @@ Engines to name at Rule 0:
 1 Imotekh the Stormlord
 1 Isolated Chapel
 1 Jidoor, Aristocratic Capital // Overture
+1 Karn, Living Legacy
 1 Kitsa, Otterball Elite
 1 Liliana, the Last Hope
 1 Lotho, Corrupt Shirriff

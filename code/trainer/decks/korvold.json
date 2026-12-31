@@ -212,22 +212,22 @@
       "without": "One fewer turn-two play that fixes your colours."
     },
     {
-      "name": "Assassin's Trophy",
+      "name": "Grub's Command",
       "qty": 1,
-      "cost": "{B}{G}",
-      "mv": 2,
-      "type": "Instant",
-      "text": "Destroy target permanent an opponent controls. Its controller may search their library for a basic land card, put it onto the battlefield, then shuffle.",
+      "cost": "{3}{B}{R}",
+      "mv": 5,
+      "type": "Kindred Sorcery — Goblin",
+      "text": "Choose two —\n• Create a token that's a copy of target Goblin you control.\n• Creatures target player controls get +1/+1 and gain haste until end of turn.\n• Destroy target artifact or creature.\n• Target player mills five cards, then puts each Goblin card milled this way into their hand.",
       "job": "removal",
       "also": [],
       "quiz": true,
-      "role": "Destroys any permanent an opponent controls, for two mana.",
+      "role": "Two of four choices: destroy an artifact or creature, or copy a Goblin such as Dockside Extortionist, among them.",
       "partners": [
-        "Eternal Witness",
-        "Overgrown Tomb"
+        "Dockside Extortionist",
+        "Eternal Witness"
       ],
-      "bad": "It gives that player a basic land.",
-      "without": "You lose the cheapest answer to Null Rod and Stony Silence."
+      "bad": "It costs five mana, and it cannot hit an enchantment or a planeswalker.",
+      "without": "You lose removal that can also make a second Dockside Extortionist."
     },
     {
       "name": "Beast Within",
@@ -729,22 +729,24 @@
       "without": "Blue players can counter the winning spell."
     },
     {
-      "name": "Infernal Grasp",
+      "name": "Lash of the Balrog",
       "qty": 1,
-      "cost": "{1}{B}",
-      "mv": 2,
-      "type": "Instant",
-      "text": "Destroy target creature. You lose 2 life.",
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "As an additional cost to cast this spell, sacrifice a creature or pay {4}.\nDestroy target creature.",
       "job": "removal",
-      "also": [],
-      "quiz": true,
-      "role": "Destroys any creature for two mana.",
-      "partners": [
-        "Eternal Witness",
-        "Revel in Riches"
+      "also": [
+        "outlet"
       ],
-      "bad": "You lose 2 life, and it hits only creatures.",
-      "without": "One fewer cheap instant answer to a creature."
+      "quiz": true,
+      "role": "Destroys any creature for one mana if you also sacrifice a creature, which draws a card with Korvold.",
+      "partners": [
+        "Korvold, Fae-Cursed King",
+        "Eternal Witness"
+      ],
+      "bad": "Without a creature to spare it costs five mana, and it is a sorcery.",
+      "without": "One fewer cheap answer to a creature."
     },
     {
       "name": "Kiki-Jiki, Mirror Breaker",
@@ -1664,7 +1666,7 @@
       "role": "Untapped black or green while you have two or more opponents.",
       "partners": [
         "Birds of Paradise",
-        "Assassin's Trophy"
+        "Korvold, Fae-Cursed King"
       ],
       "bad": "Against one last opponent it enters tapped.",
       "without": "One fewer untapped green source on turn one."
@@ -1924,7 +1926,7 @@
         "Mountain",
         "Night's Whisper",
         "Terminate",
-        "Infernal Grasp",
+        "Lash of the Balrog",
         "Snuff Out"
       ],
       "call": "ship",
@@ -1973,7 +1975,7 @@
         "Cultivate",
         "Black Market Connections",
         "Viscera Seer",
-        "Assassin's Trophy"
+        "Beast Within"
       ],
       "call": "keep",
       "plan": "Turn 1: Viscera Seer. Turn 3: Black Market Connections, or Cultivate if you have no fourth land. From then on, a Treasure and a card each turn.",
@@ -2743,24 +2745,24 @@
           "Korvold, Fae-Cursed King"
         ],
         "hand": [
-          "Assassin's Trophy",
-          "Infernal Grasp",
+          "Beast Within",
+          "Lash of the Balrog",
           "Terminate"
         ],
-        "mana": "Two lands, making black and green.",
+        "mana": "Three lands, making black, red and green.",
         "tutor": "",
         "question": "An opponent has cast Null Rod. What do you do?",
         "options": [
           "Terminate",
           "Nothing: Treasures still make mana",
-          "Assassin's Trophy",
-          "Infernal Grasp"
+          "Beast Within",
+          "Lash of the Balrog"
         ],
-        "best": "Assassin's Trophy",
+        "best": "Beast Within",
         "ok": [],
-        "why": "It destroys any permanent. Without Null Rod, your eight Treasures work again.",
+        "why": "It destroys any permanent. The 3/3 it gives that player matters less than your eight Treasures working again.",
         "wrong": {
-          "Infernal Grasp": "It destroys only creatures.",
+          "Lash of the Balrog": "It destroys only creatures.",
           "Terminate": "It destroys only creatures.",
           "Nothing: Treasures still make mana": "Null Rod stops all activated abilities of artifacts, mana abilities included."
         },

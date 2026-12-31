@@ -226,6 +226,8 @@ const TO_FIX: &[&str] = &[
     "lurrus: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
     "tymna_esior: Attunement", // Unmodeled: the bounce/draw/discard activation has no person path, open for JD (not accepted).
     "tymna_esior: Parallax Wave", // Unmodeled: fading and the exile/return abilities are absent, open for JD (not accepted).
+    "molecule_man: Belbe's Portal", // found 2026-12-30 (JD put it in the Molecule Man list): Unmodeled: the {3}, {T} ability (a creature card of the chosen type from hand onto the battlefield) is absent; open for JD (not accepted).
+    "noctis: Karn, Living Legacy", // found 2026-12-30 (JD put it in the Noctis list): Unmodeled: its three loyalty abilities are absent; open for JD (not accepted).
     "molecule_man: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
     "molecule_man: Phyrexian Portal", // Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12).
     "molecule_man: Kozilek, the Great Distortion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial: the discard-to-counter ability is unparsed, so a person is offered no activation; open for JD (not accepted).

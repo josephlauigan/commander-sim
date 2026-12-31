@@ -538,40 +538,41 @@
       "without": "One fewer spell that makes many Rats at once."
     },
     {
-      "name": "Baleful Mastery",
+      "name": "Innocent Blood",
       "qty": 1,
-      "cost": "{3}{B}",
-      "mv": 4,
-      "type": "Instant",
-      "text": "You may pay {1}{B} rather than pay this spell's mana cost.\nIf the {1}{B} cost was paid, an opponent draws a card.\nExile target creature or planeswalker.",
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Each player sacrifices a creature of their choice.",
       "job": "removal",
       "also": [],
       "quiz": true,
-      "role": "Exiles a creature or planeswalker at instant speed, for two or four mana.",
+      "role": "Every player sacrifices a creature: up to three answers for one mana.",
       "partners": [
         "Vren, the Relentless",
-        "Solve the Equation"
+        "Bitterblossom",
+        "Retrofitter Foundry"
       ],
-      "bad": "For two mana, an opponent draws a card.",
-      "without": "You lose your cleanest answer to a planeswalker."
+      "bad": "You sacrifice one too, and each opponent chooses what to lose.",
+      "without": "You lose a one-mana answer to every opponent at once."
     },
     {
-      "name": "Infernal Grasp",
+      "name": "Bitter Triumph",
       "qty": 1,
       "cost": "{1}{B}",
       "mv": 2,
       "type": "Instant",
-      "text": "Destroy target creature. You lose 2 life.",
+      "text": "As an additional cost to cast this spell, discard a card or pay 3 life.\nDestroy target creature or planeswalker.",
       "job": "removal",
       "also": [],
       "quiz": true,
-      "role": "Destroys any creature for two mana.",
+      "role": "Destroys any creature or planeswalker for two mana.",
       "partners": [
         "Vren, the Relentless",
         "Solve the Equation"
       ],
-      "bad": "You lose 2 life.",
-      "without": "One fewer cheap instant that leaves nothing behind."
+      "bad": "It also costs 3 life or a discarded card. Never discard a giant: a switch cannot find it in the graveyard.",
+      "without": "You lose your cheapest answer to a planeswalker."
     },
     {
       "name": "Feed the Swarm",
@@ -1029,23 +1030,23 @@
       "without": "One fewer one-mana way to find lands and answers."
     },
     {
-      "name": "Frantic Search",
+      "name": "Impulse",
       "qty": 1,
-      "cost": "{2}{U}",
-      "mv": 3,
+      "cost": "{1}{U}",
+      "mv": 2,
       "type": "Instant",
-      "text": "Draw two cards, then discard two cards. Untap up to three lands.",
+      "text": "Look at the top four cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order.",
       "job": "cards",
       "also": [],
       "quiz": true,
-      "role": "Two new cards for two old ones, and it untaps its lands.",
+      "role": "Look at four cards and keep the best one.",
       "partners": [
-        "Shark Typhoon",
+        "Brainstorm",
         "Hullbreaker Horror",
-        "Coalition Relic"
+        "Mass Polymorph"
       ],
-      "bad": "You do not gain a card, and a discarded giant cannot be found by a switch.",
-      "without": "You lose a free spell for the bounce giants."
+      "bad": "A giant you leave goes to the bottom, where a switch can still find it.",
+      "without": "One fewer cheap way to find a switch or an answer."
     },
     {
       "name": "Fact or Fiction",
@@ -1684,7 +1685,7 @@
       "Brainstorm",
       "Ponder",
       "Preordain",
-      "Frantic Search",
+      "Impulse",
       "Fact or Fiction",
       "Scroll Rack",
       "Jace, the Mind Sculptor",
@@ -1696,7 +1697,7 @@
       "Rapid Hybridization",
       "Reality Shift",
       "Resculpt",
-      "Infernal Grasp",
+      "Bitter Triumph",
       "Counterspell",
       "Swan Song",
       "An Offer You Can't Refuse",
@@ -1780,10 +1781,10 @@
         "Hard Evidence",
         "Polymorph",
         "Swan Song",
-        "Infernal Grasp"
+        "Bitter Triumph"
       ],
       "call": "keep",
-      "plan": "Turn 1: Hard Evidence. Turns 2 and 3: hold up Swan Song or Infernal Grasp. Turn 4 with a fourth land: Polymorph on the Crab.",
+      "plan": "Turn 1: Hard Evidence. Turns 2 and 3: hold up Swan Song or Bitter Triumph. Turn 4 with a fourth land: Polymorph on the Crab.",
       "why": "Three lands with both colours, a token and its switch, and cheap answers.",
       "open": false
     },
@@ -1892,7 +1893,7 @@
         "Island",
         "Crippling Fear",
         "Fellwar Stone",
-        "Frantic Search"
+        "Impulse"
       ],
       "call": "keep",
       "plan": "Turn 2: Fellwar Stone. Turn 3: Vren. Turn 4: Crippling Fear naming Rat, and you get a Rat for each creature it removes.",
