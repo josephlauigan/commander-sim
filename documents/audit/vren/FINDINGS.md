@@ -24,4 +24,4 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck vren` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## Counts
-Four creature cards (exactly), four switches, five tutors, six gift removal cards, four token makers, four ways to use a drawn giant, three Game Changers. They are recorded as a draft in `code/data/knowledge/deck_invariants.toml`; JD has not confirmed them.
+Four creature cards (exactly), four switches, five tutors, six gift removal cards, four token makers, four ways to use a drawn giant, three Game Changers. They are recorded in `code/data/knowledge/deck_invariants.toml`; JD confirmed the minimums on 2026-12-30.

@@ -434,6 +434,7 @@ why = "Priest of Titania, Elvish Archdruid and Three Tree City count Elves."
 source = "guide: The packages (ramp), Mana; floor set by JD 2026-12-27"
 
 [deck.vren]
+confirmed = "2026-12-30"
 
 [[deck.vren.invariant]]
 name = "Creature cards"
@@ -491,6 +492,7 @@ why = "Bracket 3 allows three."
 source = "guide: Bracket and Rule 0"
 
 [deck.korvold]
+confirmed = "2026-12-30"
 
 [[deck.korvold.invariant]]
 name = "Treasure makers"
@@ -539,6 +541,14 @@ cards = ["Demonic Tutor", "Vampiric Tutor", "Worldly Tutor", "Gamble", "Tainted 
 min = 4
 why = "They find the missing combo piece or Dockside Extortionist."
 source = "guide: What to tutor for"
+
+[[deck.korvold.invariant]]
+name = "Removal"
+count = "cards"
+cards = ["Snuff Out", "Lash of the Balrog", "Terminate", "Grub's Command", "Beast Within", "Chaos Warp"]
+min = 5
+why = "Spot answers to a creature or a hate piece; the two sweepers are not counted."
+source = "guide: The packages (Removal); floor confirmed by JD 2026-12-30"
 
 [[deck.korvold.invariant]]
 name = "Game Changers"
